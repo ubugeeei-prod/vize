@@ -1,13 +1,12 @@
 name: Options original Program pipeline observations
 on:
-  push:
-    branches: [ci/options-original-program-profile-20261205]
   workflow_dispatch: {}
 permissions: {contents: read}
 env:
   BASE_SHA: 9c51bffef517f75d4cc92010781a633377960fc6
   PREVIOUS_SHA: 0af0e2c09ceecb53c385a2544981493e2991fc52
-  SOURCE_SHA: 502c159728df08601f1916e7fbf0d1410edec788
+  REJECTED_SHA: 502c159728df08601f1916e7fbf0d1410edec788
+  SOURCE_SHA: 278bbddcad301dba5e2eef6ff0e86a170ef82d97
   RUSTUP_TOOLCHAIN: "1.100.0"
   CARGO_BUILD_JOBS: "16"
   CARGO_INCREMENTAL: "0"
@@ -39,6 +38,12 @@ jobs:
           ref: ${{ env.PREVIOUS_SHA }}
           path: previous
           persist-credentials: false
+      - name: Check out retained rejected reuse source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ env.REJECTED_SHA }}
+          path: rejected
+          persist-credentials: false
       - name: Check out exact candidate
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -55,7 +60,9 @@ jobs:
         run: |
           python3 driver/tools/benchmarks/observations/options-original-program/observe.py --self-test > options-original-program-self-test.log 2>&1
           cat options-original-program-self-test.log
-          python3 driver/tools/benchmarks/observations/options-original-program/observe.py base previous head evidence "$BASE_SHA" "$PREVIOUS_SHA" "$SOURCE_SHA"
+          VIZE_OPTIONS_CUSTODY_CONTROL_EVIDENCE="$RUNNER_TEMP/options-original-program-custody-controls" python3 -B driver/tools/benchmarks/observations/options-original-program/custody.test.py > options-original-program-streaming-self-test.log 2>&1
+          cat options-original-program-streaming-self-test.log
+          python3 driver/tools/benchmarks/observations/options-original-program/observe.py base previous rejected head evidence "$BASE_SHA" "$PREVIOUS_SHA" "$REJECTED_SHA" "$SOURCE_SHA"
       - name: Retain complete outputs, counters, source custody and measured ELFs
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
@@ -75,5 +82,7 @@ jobs:
             evidence/Cargo.lock
             evidence/driver/
             options-original-program-self-test.log
+            options-original-program-streaming-self-test.log
+            ${{ runner.temp }}/options-original-program-custody-controls/
           if-no-files-found: error
           retention-days: 90

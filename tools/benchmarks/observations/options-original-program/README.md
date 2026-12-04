@@ -1,64 +1,56 @@
-# Original Program reuse observation
+# Four-source original Program observation review draft
 
-Branch-only scratch observer, not a product or admission change. The workflow
-binds exact original 9c51bff, scope-correct 0af0e2c and reuse 502c159 sources.
-Each gets a fresh independent Cargo target, the identical locked ci-opt recipe,
-and a measured ELF retained before and after the campaign. A benchmark-only
-reexport of the harness's existing optional Valgrind dependency is applied
-identically; original Git sources, exact injection and driver bytes are retained.
+Authorized for one first campaign after full root and peer review. The exact
+material candidate is `278bbddcad301dba5e2eef6ff0e86a170ef82d97`. Three immutable
+controls remain original `9c51bff`, scope-correct `0af0e2c` and rejected `502c159`. Each
+source uses an independent absent Cargo target, identical Rust 1.100 / ci-opt and
+Valgrind 3.22 recipe, original target-cpu=x86-64 and SOURCE_DATE_EPOCH, default
+native features and existing benchmark-only optional dependency reexport.
+Four actual measured ELFs are retained and checked before/finally.
 
-Thirty original SFC inputs exercise the actual public pipeline for DOM, SSR and
-Vapor, with maps off/on: 180 complete rows. Original 16 public cases and their 96
-packets remain byte-identical; appended 14 sources are the exact earlier native
-observer controls, including both unreduced 2,048-level bodies. Independent
-predecessor captures and complete source/options/lock/toolchain provenance are
-retained. The candidate must match all 180 scope-correct predecessor packets,
-including full code/maps/diagnostics/bindings/artifacts/dependencies; no output
-normalization or expected-packet refresh occurs.
+All nine original measured Rust/harness, 180-row expected-packet, 30-source corpus,
+provenance and reviewed-path closure files are byte-identical to driver `72c7`.
+DOM/SSR/Vapor, maps off/on, both 2048-level controls, cold/warm windows, 16 warmups
+and 3 repetitions remain unchanged. The source-side schedule adds rejected 502
+between previous and head, retaining the original forward/reversed order rule.
+There are 720 complete probes before measurement, 8640 measured packets, 9360
+complete packets total and 4320 positive Ir windows. Candidate gates retain 164
+unchanged-output rows against 9c and 180 against 0af, with an additional 180-row gate
+against actual rejected 502. Full packets are compared without normalization.
 
-All 180 outputs on all 3 actual compiled sources are probed before measurements.
-Each source/row gets 3 independent cold and warm 16 executions for allocation and
-instruction modes. Expected totals are 540 probes + 6,480 measurements = 7,020
-complete packets and 3,240 positive Ir windows. Every counter is reconciled
-through unique Ir/header/footer/Collected receipts and exclusive-body sums.
-Zero, duplicate, split, missing and inconsistent evidence fails. All repetitions
-must agree exactly. For unchanged-output rows, candidate instructions, allocation
-calls and peak bytes may not exceed original-base values (164 rows). All 180
-candidate rows must also avoid increases against the corrected predecessor.
+The never-inline Rust routine still includes actual SFC parse, option creation,
+original Program parsing/producer/observer construction+finish/drop, fallback,
+compile, complete Result serialization and owned intermediate destruction. Input
+JSON loading and final returned JSON destruction remain outside as originally
+reviewed. Debug-option formatting and serialization stay measured. No product
+work is moved out of the frozen window. Counter header/footer/Collected/body
+reconciliation and all eight original invalid-counter controls are unchanged.
 
-The same frozen public capture includes options construction, descriptor parse,
-original-script parse/producer/observer construction and finish/drop, recovery,
-compile, complete Result serialization and owned intermediate destruction inside
-the measured never-inline call. Input JSON loading and final returned JSON Value
-destruction remain outside. Debug-option formatting and serialization are part of
-the counted routine; absolute counts, not diluted percentage gates, are compared.
-Instruction cold state preinitializes the harness allocator and stack discovery;
-it is not first-process or cold-start timing. The guest environment is pinned.
+Command output streams directly to raw files using the previously approved LSP
+recorder. Atomic starting/started/completed receipts preserve PID, return code,
+signal, timeout or failed-start state before JSON decoding. Every verified
+source/driver/toolchain phase checkpoints the manifest atomically. Before the
+first Cargo build, all four original Git source archive supersets, Cargo.lock,
+source-byte and effective-configuration receipts and absent-target proofs are
+saved. Actual compiled local packages must be covered by these original archives.
+The exact known reexport and two example overlays remain the only source edits.
+All source/driver/ELF/configuration checks repeat in finally on success or failure.
 
-This provides no wall-time, shipping-binary, generic native admission or whole
-Davinci completion credit. The earlier 22 standalone Options instruction
-regressions in each of 47389726741/47392953980/47397141053 remain held. A successful
-whole-pipeline observation cannot erase those counterexamples. All raw returns,
-signals, packets and counters survive failure through the official artifact.
+All original custody controls remain, with two additional missing/changed fourth
+ELF refusals. Seven streaming/status/failed-spawn controls include a real parent
+SIGKILL during the first long build entry, using the production prepare/build
+helpers and four actual Git control repositories. That control proves all before
+receipts and archives survive while the command stays started and final custody
+stays not-reached; no compiler or product runs. Full control receipts are retained
+in the official artifact. Partial JSON, commands or missing final proof never
+authorize a completed campaign. Summary writes also use atomic replacement.
 
-Before any overlay, the driver and each source must have the exact HEAD/index,
-no dirty, unknown or ignored inputs, and every populated tracked byte must agree
-with its Git blob. Source submodule gitlinks stay explicitly unpopulated; sparse
-driver absences are recorded. A finally audit repeats full source/driver identity
-and byte checks, allowing only the exact harness reexport and two example
-overlays, and rehashes actual/retained ELFs even after build, runtime or parser
-refusal. Missing before/after proof cannot authorize success. Complete, partial
-and refused after receipts and exception chains are retained independently.
-
-The actual Cargo terminal/artifact receipt must bind the source-root package and
-manifest, example source/bin kind, default+native features, opt3/debug0 profile,
-fresh=false and an ELF inside its unique empty target. Counter controls plus real
-missing/changed/ignored/mixed/finally and build-admission controls run first.
-
-Initial preflight run47415728319 at driverd88fc9e refused an empty driver-file
-listing caused by a nested Git pathspec. No source build, ELF or observations
-were reached. Artifact15885271211 retained all four verified finally byte
-audits and three explicit not-reached image slots. Root-relative listing now
-has a real nested-directory control; no corpus/window/budget was changed. The
-candidate is rebound to the test-module-only successor502c159; all product
-source bytes remain identical to the originally reviewed157a047/e79577f.
+This is instruction/allocation observation, not wall timing, process cold start,
+shipping fat-LTO performance, native admission or Davinci completion credit.
+Original standalone runs `47389726741` / `47392953980` / `47397141053` each retain 22 cold/warm
+instruction increases. Original full-pipeline run `47417804846` at 502 retains 168
+refusals: 98 peak-allocation and 70 instruction comparisons. New source measurements
+cannot erase these records. The earlier driver-only preflight `47415728319` remains
+retained separately with zero build, ELF or observation. No favorable retry is
+permitted by this draft. Root and peer review approved this source/driver pair for one first campaign.
+Any further run after actual measurements begin needs a new root decision.

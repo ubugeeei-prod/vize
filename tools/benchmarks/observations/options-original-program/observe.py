@@ -8,9 +8,79 @@ import shutil
 import subprocess
 import sys
 import stat
+import signal
+import time
 import tempfile
 from urllib.parse import unquote, urlsplit
 
+SIDES = ('base', 'previous', 'rejected', 'head')
+
+
+def atomic_json(path, value):
+    temporary=path.with_name(path.name+'.writing')
+    with temporary.open('w') as stream:
+        json.dump(value,stream,indent=2)
+        stream.write('\n')
+        stream.flush()
+        os.fsync(stream.fileno())
+    temporary.replace(path)
+
+def checkpoint(output, manifest, key, value):
+    manifest[key]=value
+    atomic_json(output/'manifest.json',manifest)
+
+def recorded(raw, label, argv, cwd=None, env=None, timeout=None):
+    """Child output goes directly to files; interrupted started status refuses."""
+    raw.mkdir(parents=True,exist_ok=True)
+    status=raw/(label+'.status.json')
+    assert not any((raw/(label+suffix)).exists() for suffix in ['.status.json','.status.json.writing','.stdout','.stderr']), 'refusing reused command output'
+    receipt={'state':'starting','argv':argv,'cwd':None if cwd is None else str(cwd),'timeoutSeconds':timeout,'pid':None}
+    atomic_json(status,receipt)
+    with (raw/(label+'.stdout')).open('wb') as stdout, (raw/(label+'.stderr')).open('wb') as stderr:
+        try:
+            child=subprocess.Popen(argv,cwd=cwd,env=env,stdout=stdout,stderr=stderr,start_new_session=True)
+        except BaseException as error:
+            receipt.update(state='failed-start',error={'type':type(error).__name__,'message':str(error)})
+            atomic_json(status,receipt)
+            raise
+        receipt.update(state='started',pid=child.pid)
+        atomic_json(status,receipt)
+        try:
+            code=child.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            os.killpg(child.pid,signal.SIGTERM)
+            try: code=child.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                os.killpg(child.pid,signal.SIGKILL)
+                code=child.wait()
+            receipt.update(state='timed-out',returncode=code)
+            atomic_json(status,receipt)
+            raise
+        receipt.update(state='completed',returncode=code,signal=(-code if code<0 else None))
+        atomic_json(status,receipt)
+    assert code==0, f'{label} failed with raw returncode {code}'
+    return (raw/(label+'.stdout')).read_bytes()
+
+def config_files(checkout):
+    candidates=set()
+    directory=checkout
+    while True:
+        candidates.update(directory/'.cargo'/name for name in ['config','config.toml'])
+        if directory.parent==directory:break
+        directory=directory.parent
+    home=Path(os.environ.get('CARGO_HOME',str(Path.home()/'.cargo')))
+    candidates.update(home/name for name in ['config','config.toml'])
+    return [{'path':str(path),'sha256':sha(path.read_bytes())} for path in sorted(candidates) if path.exists()]
+
+def source_archive_paths(root, commit):
+    files=git(root,'ls-tree','-r','--full-tree','--name-only',commit).decode().splitlines()
+    directories=sorted({str(Path(path).parent) for path in files if Path(path).name=='Cargo.toml' and str(Path(path).parent)!='.'},key=lambda path:(len(Path(path).parts),path))
+    roots=[]
+    for directory in directories:
+        if not any(Path(directory).is_relative_to(Path(parent)) for parent in roots):roots.append(directory)
+    assert 'crates/vize' in roots and any(Path('crates/vize_maestro').is_relative_to(Path(parent)) for parent in roots), 'missing reviewed CLI source roots'
+    fixed=[path for path in ['Cargo.lock','Cargo.toml','.cargo','rust-toolchain.toml'] if (root/path).exists()]
+    return fixed+roots
 
 def sha(data):
     return hashlib.sha256(data).hexdigest()
@@ -118,7 +188,7 @@ def custody_after(records, binaries, manifest, out, failure):
             row.update(state='refused',error={'type':type(error).__name__,'message':str(error)})
             after['errors'].append(row)
         after['repositories'].append(row)
-    for side in ['base','previous','head']:
+    for side in SIDES:
         row={'side':side}
         try:
             if side not in binaries:
@@ -136,10 +206,18 @@ def custody_after(records, binaries, manifest, out, failure):
             row.update(state='refused',error={'type':type(error).__name__,'message':str(error)})
             after['errors'].append(row)
         after['binaries'].append(row)
+    after['configurations']=[]
+    for checkout,before in manifest.get('configurationsBefore',{}).items():
+        try:
+            current=config_files(Path(checkout))
+            after['configurations'].append({'checkout':checkout,'before':before,'after':current})
+            assert current==before, 'effective Cargo configurations changed'
+        except BaseException as error:
+            after['errors'].append({'configuration':checkout,'error':str(error)})
     after['state']='refused' if after['errors'] else ('partial' if failure is not None or any(row['state']=='not-reached' for row in after['binaries']) else 'complete')
-    (out/'custody-after.json').write_text(json.dumps(after,indent=2)+'\n')
+    atomic_json(out/'custody-after.json',after)
     manifest['custodyAfter']=after
-    (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+    atomic_json(out/'manifest.json',manifest)
     assert not after['errors'], f"final custody refused: {after['errors']}"
 
 
@@ -254,7 +332,7 @@ def custody_controls():
         out.mkdir()
         binaries={}
         manifest={'binaries':{}}
-        for side in ['base','previous','head']:
+        for side in SIDES:
             binary=temporary/f'{side}.elf'
             data=b'\x7fELF control '+side.encode()
             binary.write_bytes(data)
@@ -285,7 +363,7 @@ def custody_controls():
         except AssertionError as error:
             assert isinstance(error.__context__,RuntimeError)
             after=json.loads((out/'custody-after.json').read_text())
-            assert after['state']=='refused' and len(after['binaries'])==3 and after['binaries'][0]['state']=='refused'
+            assert after['state']=='refused' and len(after['binaries'])==4 and after['binaries'][0]['state']=='refused'
             count+=1
         else: raise AssertionError('finally admitted mixed image after runtime failure')
         binaries['base'].write_bytes((out/'binaries/base/options_original_program_profile').read_bytes())
@@ -294,6 +372,15 @@ def custody_controls():
         retained.unlink()
         refuse(lambda:guarded(lambda:'would accept',finish))
         retained.write_bytes(head_bytes)
+        # The retained rejected source is a measured fourth control, not merely
+        # a metadata label: a missing or changed fourth ELF must also refuse.
+        rejected=binaries.pop('rejected')
+        refuse(lambda:guarded(lambda:'would accept',finish))
+        binaries['rejected']=rejected
+        rejected_bytes=rejected.read_bytes()
+        rejected.write_bytes(b'\x7fELF wrong rejected control')
+        refuse(lambda:guarded(lambda:'would accept',finish))
+        rejected.write_bytes(rejected_bytes)
         refuse(lambda:guarded(lambda:'would accept',lambda error:custody_after(records,{},manifest,out,error)))
         package=root/'crates/vize_atelier_sfc'
         package.mkdir(parents=True)
@@ -343,29 +430,86 @@ def self_test():
     custody_controls()
 
 
+def archive_driver(root, commit, paths, out, manifest, command):
+    data=command('driver-original-archive',['git','-C',str(root),'archive','--format=tar.gz',commit,'--',*paths])
+    atomic_bytes(out/'source-closure-driver.tar.gz',data)
+    checkpoint(out,manifest,'driverSourceArchive',{'commit':commit,'sha256':sha(data),'bytes':len(data),'paths':paths,'retainedBeforeFirstBuild':True})
+
+
+def prepare_sources(roots, commits, driver, out, manifest, records, changed, command):
+    """Retain every original source and configuration before any Cargo build."""
+    lock=None
+    for side,root in roots.items():
+        commit=commits[side]
+        assert re.fullmatch('[0-9a-f]{40}',commit)
+        record=next(record for record in records if record['role']==side)
+        assert tracked_receipt(root,commit)['observedSha256']==record['before']['observedSha256']
+        assert command(f'{side}-head',['git','rev-parse','HEAD'],cwd=root).decode().strip()==commit
+        assert not command(f'{side}-clean',['git','status','--porcelain'],cwd=root)
+        data=(root/'Cargo.lock').read_bytes()
+        assert lock is None or data==lock
+        lock=data
+        atomic_bytes(out/'Cargo.lock',data)
+        manifest['lockSha256']=sha(data)
+        manifest.setdefault('configurationsBefore',{})[str(root)]=config_files(root)
+        checkpoint(out,manifest,'sourcePreparation',{'side':side,'phase':'lock-and-effective-configurations-retained'})
+        for rel in changed:
+            path=root/rel
+            if not path.exists(): continue
+            data=path.read_bytes()
+            assert command(f'{side}-source-{len(manifest["sources"])}',['git','show',f'{commit}:{rel}'],cwd=root)==data
+            dest=out/'sources'/side/rel
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            atomic_bytes(dest,data)
+            manifest['sources'].append({'side':side,'path':rel,'sha256':sha(data),'bytes':len(data)})
+            atomic_json(out/'manifest.json',manifest)
+        target=out/f'target-{side}'
+        assert not target.exists() and not target.is_symlink(), 'refusing reused/symlink Cargo target'
+        manifest.setdefault('targetsBefore',{})[side]={'path':str(target),'existed':False,'symlink':False}
+        atomic_json(out/'manifest.json',manifest)
+        closure=source_archive_paths(root,commit)
+        required=['crates/vize_atelier_sfc','davinci/vize_l2','upstream/forks/oxc_parser','tools/benchmarks/crates/davinci_harness']
+        assert all(any(Path(package).is_relative_to(Path(prefix)) for prefix in closure) for package in required), 'missing measured source from prebuild archive'
+        archive=command(side+'-archive-before',['git','archive','--format=tar.gz',commit,'--',*closure],cwd=root)
+        atomic_bytes(out/f'source-closure-{side}.tar.gz',archive)
+        manifest.setdefault('sourceArchives',{})[side]={'gitCommit':commit,'sha256':sha(archive),'bytes':len(archive),'paths':closure,'retainedBeforeFirstBuild':True}
+        checkpoint(out,manifest,'sourcePreparation',{'side':side,'phase':'original-source-archive-retained'})
+    assert set(manifest['sourceArchives'])==set(SIDES)
+    return lock
+
+
+def atomic_bytes(path, data):
+    temporary=path.with_name(path.name+'.writing')
+    with temporary.open('wb') as stream:
+        stream.write(data)
+        stream.flush()
+        os.fsync(stream.fileno())
+    temporary.replace(path)
+
+
+def execute_build(side, argv, root, build_env, out, manifest, command):
+    assert manifest['driverSourceArchive']['retainedBeforeFirstBuild'] is True, 'original driver archive is required before first build'
+    assert set(manifest['sourceArchives'])==set(SIDES), 'every original source archive is required before the first build'
+    assert all(row['retainedBeforeFirstBuild'] for row in manifest['sourceArchives'].values())
+    assert set(manifest['targetsBefore'])==set(SIDES)
+    assert config_files(root)==manifest['configurationsBefore'][str(root)], 'changed effective Cargo configuration'
+    checkpoint(out,manifest,'activeBuild',{'side':side,'argv':argv,'cwd':str(root),'targetStartedEmpty':True,'compilerEnvironment':{key:build_env.get(key) for key in ['CARGO_TARGET_DIR','CARGO_INCREMENTAL','RUSTFLAGS','SOURCE_DATE_EPOCH','RUSTUP_TOOLCHAIN']}})
+    return command(side+'-build',argv,cwd=root,env=build_env)
+
+
 def main():
-    base_dir, previous_dir, head_dir, out = [Path(p).resolve() for p in sys.argv[1:5]]
-    commits = dict(zip(['base', 'previous', 'head'], sys.argv[5:8]))
-    roots = dict(zip(commits, [base_dir, previous_dir, head_dir]))
+    base_dir, previous_dir, rejected_dir, head_dir, out = [Path(p).resolve() for p in sys.argv[1:6]]
+    commits = dict(zip(SIDES, sys.argv[6:10]))
+    roots = dict(zip(commits, [base_dir, previous_dir, rejected_dir, head_dir]))
     driver = Path(__file__).resolve().parent
     out.mkdir(parents=True, exist_ok=False)
     raw = out / 'raw'
     raw.mkdir()
     def command(label, argv, cwd=None, env=None, timeout=7200):
-        try:
-            result = subprocess.run(argv, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
-        except subprocess.TimeoutExpired as error:
-            (raw/f'{label}.stdout').write_bytes(error.stdout or b'')
-            (raw/f'{label}.stderr').write_bytes(error.stderr or b'')
-            (raw/f'{label}.status.json').write_text(json.dumps({'argv':argv,'timeout':timeout}))
-            raise
-        (raw/f'{label}.stdout').write_bytes(result.stdout)
-        (raw/f'{label}.stderr').write_bytes(result.stderr)
-        (raw/f'{label}.status.json').write_text(json.dumps({'argv':argv,'returncode':result.returncode}))
-        assert result.returncode == 0, f'{label} failed: {result.returncode}'
-        return result.stdout
+        return recorded(raw,label,argv,cwd,env,timeout)
     manifest = {
         'schema':'vize.options-original-program.observation', 'commits':commits,
+        'retainedRejectedCampaign':{'source':'502c159728df08601f1916e7fbf0d1410edec788','run':47417804846,'comparisonRefusals':168,'allocationPeak':98,'instructions':70},
         'driver':os.environ['GITHUB_WORKFLOW_SHA'], 'sources':[], 'binaries':{}, 'driverSources':[],
         'custodyAfter':{'state':'not-reached','reason':'finally audit has not completed'},
         'scope':'Complete unchanged public capture: SFC parse and option construction, actual compile, original Program parse/producer/observer construction+finish/drop including fallback, complete Result serialization and owned intermediate destruction. Original input JSON loading and final returned JSON destruction outside. Debug options and JSON serialization are measured identically; absolute instruction counts are compared. No wall timing, shipping-binary or native-product admission credit.',
@@ -373,19 +517,21 @@ def main():
         'warmups':16, 'repetitions':3, 'cache':'Fresh independent target per source, no reusable Actions cache',
     }
     def receipt():
-        (out/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+        atomic_json(out/'manifest.json',manifest)
     binaries={}
     records=[{'role':'driver','root':driver.parents[3],'commit':manifest['driver'],'sparse':True,'overlays':{}}]
     records.extend({'role':side,'root':root,'commit':commits[side],'sparse':False,'overlays':{}} for side,root in roots.items())
     def campaign():
-        assert len(commits)==3 and all(re.fullmatch('[0-9a-f]{40}',commit) for commit in commits.values())
+        assert len(commits)==4 and all(re.fullmatch('[0-9a-f]{40}',commit) for commit in commits.values())
         for record in records:
             record['before']=tracked_receipt(record['root'],record['commit'],sparse=record['sparse'])
             manifest.setdefault('custodyBefore',{})[record['role']]=record['before']
             receipt()
         receipt()
         for name, args in [('rustc',['rustc','-Vv']),('cargo',['cargo','--version']),('valgrind',['valgrind','--version']),('uname',['uname','-a']),('packages',['dpkg-query','-W','valgrind','libc6'])]:
-            command(name,args)
+            output=command(name,args)
+            manifest.setdefault('toolchainBefore',{})[name]={'stdout':output.decode(),'sha256':sha(output)}
+            receipt()
         assert (raw/'valgrind.stdout').read_text().strip() == 'valgrind-3.22.0'
         assert 'release: 1.100.0\n' in (raw/'rustc.stdout').read_text()
         assert 'host: x86_64-unknown-linux-gnu\n' in (raw/'rustc.stdout').read_text()
@@ -394,8 +540,10 @@ def main():
         compiler_keys.extend(sorted(key for key in os.environ if key.startswith(('CARGO_PROFILE_','CARGO_TARGET_','CARGO_BUILD_')) and key!='CARGO_BUILD_JOBS'))
         compiler_keys.extend(['RUSTC_BOOTSTRAP','RUSTDOCFLAGS'])
         manifest['inheritedCompilerEnvironment']={key:os.environ.get(key) for key in compiler_keys}
+        receipt()
         assert not any(os.environ.get(key) for key in compiler_keys if key != 'RUSTFLAGS'), 'unreviewed build override or wrapper'
         manifest['effectiveCompilerEnvironment']={'RUSTFLAGS':'-C target-cpu=x86-64','CARGO_INCREMENTAL':'0','SOURCE_DATE_EPOCH':'1795532544','RUSTUP_TOOLCHAIN':'1.100.0','targetDirectories':'independent source-specific evidence/target-*'}
+        receipt()
         assert command('driver-head',['git','-C',str(driver),'rev-parse','HEAD']).decode().strip() == manifest['driver']
         driver_rel = 'tools/benchmarks/observations/options-original-program/'
         workflow_rel = '.github/workflows/options-original-program-observation.yml'
@@ -409,6 +557,8 @@ def main():
             dest.parent.mkdir(parents=True,exist_ok=True)
             dest.write_bytes(data)
             manifest['driverSources'].append({'path':rel,'sha256':sha(data),'bytes':len(data)})
+            receipt()
+        archive_driver(driver.parents[3],manifest['driver'],files,out,manifest,command)
         spec_bytes=(driver/'cases.json.txt').read_bytes()
         assert sha(spec_bytes)=='c355c7e4c53b4b112f2c31ae4157ad9e80c50860a17121b10989f06215329964'
         spec=json.loads(spec_bytes)
@@ -423,34 +573,18 @@ def main():
         for name in ['control-deep-unrelated-block','control-fixed-deep-var-shadow']:
             case=next(row for row in spec['cases'] if row['id']==name)
             assert '{'*2048 in case['source'] and '}'*2048 in case['source']
-        expected={'base':base_expected['rows'],'previous':previous_expected['rows'],'head':previous_expected['rows']}
+        expected={'base':base_expected['rows'],'previous':previous_expected['rows'],'rejected':previous_expected['rows'],'head':previous_expected['rows']}
         assert sum(a==b for a,b in zip(expected['base'],expected['head']))==164
-        manifest['comparisonRows']={'base..head':164,'previous..head':180,'baseChangedBehaviorRowsHeld':16}
+        manifest['comparisonRows']={'base..head':164,'previous..head':180,'rejected..head':180,'baseChangedBehaviorRowsHeld':16}
         (out/'cases.json').write_bytes(spec_bytes)
         command('fetch-comparison-base',['git','fetch','--depth=1','origin',commits['base']],cwd=head_dir)
         changed=command('candidate-paths',['git','diff','--name-only',commits['base'],commits['head']],cwd=head_dir).decode().splitlines()
         assert changed==json.loads((driver/'reviewed-source-paths.json').read_text()), 'source outside reviewed closure'
         command('candidate-patch',['git','diff','--binary',commits['base'],commits['head']],cwd=head_dir)
-        lock=None
+        lock=prepare_sources(roots,commits,driver,out,manifest,records,changed,command)
         injection='\n#[cfg(all(feature = "instruction-counts", target_os = "linux", target_arch = "x86_64"))]\npub use valgrind_requests;\n'
         for side,root in roots.items():
             commit=commits[side]
-            assert re.fullmatch('[0-9a-f]{40}',commit)
-            assert command(f'{side}-head',['git','rev-parse','HEAD'],cwd=root).decode().strip()==commit
-            assert not command(f'{side}-clean',['git','status','--porcelain'],cwd=root)
-            data=(root/'Cargo.lock').read_bytes()
-            assert lock is None or data==lock
-            lock=data
-            (out/'Cargo.lock').write_bytes(data)
-            for rel in changed:
-                path=root/rel
-                if not path.exists(): continue
-                data=path.read_bytes()
-                assert command(f'{side}-source-{len(manifest["sources"])}',['git','show',f'{commit}:{rel}'],cwd=root)==data
-                dest=out/'sources'/side/rel
-                dest.parent.mkdir(parents=True,exist_ok=True)
-                dest.write_bytes(data)
-                manifest['sources'].append({'side':side,'path':rel,'sha256':sha(data),'bytes':len(data)})
             target=out/f'target-{side}'
             assert not target.exists() and not target.is_symlink(), 'refusing reused/symlink Cargo target'
             example=root/'crates/vize_atelier_sfc/examples/options_original_program_profile.rs'
@@ -468,10 +602,13 @@ def main():
             command(f'{side}-measurement-injection',['git','diff','--binary','--','tools/benchmarks/crates/davinci_harness/src/lib.rs'],cwd=root)
             manifest.setdefault('measurementInjection',{})[side]={'harnessOriginalSha256':sha(original.encode()),'harnessCompiledSha256':sha(harness.read_bytes()),'profileSha256':sha(example.read_bytes()),'publicCaptureSha256':sha(capture.read_bytes())}
             build_env={**os.environ,'CARGO_TARGET_DIR':str(target),'CARGO_INCREMENTAL':'0','RUSTFLAGS':'-C target-cpu=x86-64','SOURCE_DATE_EPOCH':'1795532544'}
-            build=command(f'{side}-build',['cargo','build','--locked','--profile','ci-opt','-p','vize_atelier_sfc','--features','davinci_harness/instruction-counts','--example','options_original_program_profile','--message-format=json'],cwd=root,env=build_env)
+            argv=['cargo','build','--locked','--profile','ci-opt','-p','vize_atelier_sfc','--features','davinci_harness/instruction-counts','--example','options_original_program_profile','--message-format=json']
+            receipt()
+            build=execute_build(side,argv,root,build_env,out,manifest,command)
             rows=[json.loads(line) for line in build.splitlines()]
             binary,artifact=cargo_executable(rows,root,target,example)
             manifest.setdefault('actualCargoArtifacts',{})[side]=artifact
+            receipt()
             binaries[side]=binary
             retained=out/'binaries'/side/'options_original_program_profile'
             retained.parent.mkdir(parents=True,exist_ok=True)
@@ -484,17 +621,12 @@ def main():
             assert harness.read_text()==original.replace('pub mod alloc;\n',injection+'\npub mod alloc;\n')
             packages=sorted({str(Path(row['manifest_path']).parent.relative_to(root)) for row in rows if row.get('reason')=='compiler-artifact' and row.get('manifest_path') and Path(row['manifest_path']).is_relative_to(root)})
             assert {'crates/vize_atelier_sfc','davinci/vize_l2','upstream/forks/oxc_parser','tools/benchmarks/crates/davinci_harness'}.issubset(packages), 'incomplete compiled source closure'
-            closure=['Cargo.lock','Cargo.toml',*packages]
-            closure.extend(rel for rel in ['.cargo','rust-toolchain.toml'] if (root/rel).exists())
-            archive=out/f'source-closure-{side}.tar.gz'
-            with archive.open('wb') as stream:
-                archived=subprocess.run(['git','archive','--format=tar.gz',commit,'--',*closure],cwd=root,stdout=stream,stderr=subprocess.PIPE)
-            (raw/f'{side}-archive.stderr').write_bytes(archived.stderr)
-            assert archived.returncode==0
-            manifest.setdefault('sourceArchives',{})[side]={'gitCommit':commit,'sha256':sha(archive.read_bytes()),'bytes':archive.stat().st_size,'paths':closure}
+            closure=manifest['sourceArchives'][side]['paths']
+            assert all(any(Path(package).is_relative_to(Path(prefix)) for prefix in closure) for package in packages), 'compiled source outside prebuild archive'
+            manifest.setdefault('compiledLocalPackages',{})[side]=packages
             receipt()
         manifest['lockSha256']=sha(lock)
-        assert len({row['beforeSha256'] for row in manifest['binaries'].values()})==3, 'wrong-source/shared binary'
+        assert len({row['beforeSha256'] for row in manifest['binaries'].values()})==4, 'wrong-source/shared binary'
         receipt()
         guest={'PATH':'/usr/bin:/bin','LANG':'C','LC_ALL':'C','MIMALLOC_RESERVE_OS_MEMORY':'128MiB','MIMALLOC_PURGE_DELAY':'-1','MIMALLOC_VERBOSE':'1','GLIBC_TUNABLES':'glibc.cpu.hwcaps=-AVX,-AVX2,-AVX512F,-AVX512VL,-AVX512BW,-AVX_Fast_Unaligned_Load,-ERMS,-FSRM,-Prefer_ERMS,-Prefer_FSRM,-SSSE3,-SSE4_1,-SSE4_2'}
         manifest['guestEnvironment']=guest
@@ -550,21 +682,21 @@ def main():
                         values=[row[key] for row in measured[side]]
                         if not all(value==values[0] for value in values):
                             failures.append({'index':index,'side':side,'window':warm,'mode':mode,'nondeterministic':values})
-                    for before in ['base','previous']:
+                    for before in ['base','previous','rejected']:
                         if expected[before][index]!=expected['head'][index]: continue
                         old,new=measured[before][0][key],measured['head'][0][key]
                         regressed=(any(new[field]>old[field] for field in old)) if mode=='alloc' else new>old
                         if regressed:
                             failures.append({'index':index,'id':spec['cases'][index//6]['id'],'window':warm,'mode':mode,'comparison':before+'..head','before':old,'after':new})
-                    (out/'summary.json').write_text(json.dumps({'state':'measuring','failures':failures,'observations':len(results),'rows':180},indent=2)+'\n')
+                    atomic_json(out/'summary.json',{'state':'measuring','failures':failures,'observations':len(results),'rows':180})
         receipt()
-        assert len(results)==7020
-        (out/'summary.json').write_text(json.dumps({'state':'measurements-complete-custody-pending','failures':failures,'observations':len(results),'rows':180,'instructionWindows':3240},indent=2)+'\n')
+        assert len(results)==9360
+        atomic_json(out/'summary.json',{'state':'measurements-complete-custody-pending','failures':failures,'observations':len(results),'rows':180,'instructionWindows':4320})
         return failures
     failures=guarded(campaign,lambda failure:custody_after(records,binaries,manifest,out,failure))
     summary=json.loads((out/'summary.json').read_text())
     summary['state']='complete'
-    (out/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+    atomic_json(out/'summary.json',summary)
     assert not failures, f'{len(failures)} complete-pipeline deterministic regressions/nondeterministic observations; retained in summary.json'
 
 
@@ -576,13 +708,13 @@ if __name__=='__main__':
         try:
             main()
         except BaseException as error:
-            if len(sys.argv)>4:
-                dest=Path(sys.argv[4])
+            if len(sys.argv)>5:
+                dest=Path(sys.argv[5])
                 if dest.exists():
                     chain=[]
                     cursor=error
                     while cursor is not None and len(chain)<8:
                         chain.append({'type':type(cursor).__name__,'message':str(cursor)})
                         cursor=cursor.__cause__ or cursor.__context__
-                    (dest/'controller-failure.json').write_text(json.dumps({'exceptions':chain},indent=2)+'\n')
+                    atomic_json(dest/'controller-failure.json',{'exceptions':chain})
             raise
