@@ -119,8 +119,10 @@ impl DomLinks for DomRecorded {
 
     #[inline]
     fn split_off(&mut self, (mark, composed): (usize, usize), base: u32) -> Self {
-        let mut split = Self::default();
-        split.authored_tokens_only = self.authored_tokens_only;
+        let mut split = Self {
+            authored_tokens_only: self.authored_tokens_only,
+            ..Self::default()
+        };
         let tail: StdVec<SpanLink> = self.links.links_mut().split_off(mark);
         split.links.links_mut().extend(
             tail.into_iter()
