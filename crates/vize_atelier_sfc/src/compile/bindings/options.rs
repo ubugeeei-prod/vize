@@ -52,13 +52,22 @@ pub(in crate::compile) enum OriginalOptionsBindings {
     Unavailable,
 }
 
+/// A necessary grammar match only; admitted syntax and source authority are
+/// still checked separately before any original-program facts are consumed.
+pub(in crate::compile) fn original_program_profile_matches(
+    source_type: oxc_span::SourceType,
+    lang: Option<&str>,
+) -> bool {
+    source_type == program_options(lang).source_type()
+}
+
 pub(in crate::compile) fn from_original_program<'p, 'a>(
     arena: &'a Allocator,
     admitted: oxc_parser::AdmittedProgram<'p, 'a>,
     content: &'a str,
     lang: Option<&str>,
 ) -> OriginalOptionsBindings {
-    if admitted.source_type() != program_options(lang).source_type() {
+    if !original_program_profile_matches(admitted.source_type(), lang) {
         return OriginalOptionsBindings::Unavailable;
     }
     let Ok(root) = SourceRoot::new(content) else {
@@ -183,6 +192,24 @@ mod tests {
             from_original_program(&arena, typed_module.admitted().unwrap(), source, Some("ts")),
             OriginalOptionsBindings::Observed(Some(_))
         ));
+        let jsx = Parser::new(arena.as_oxc(), source, SourceType::jsx()).parse_observed();
+        let OriginalOptionsBindings::Observed(Some(jsx_bindings)) =
+            from_original_program(&arena, jsx.admitted().unwrap(), source, Some("jsx"))
+        else {
+            panic!("the rewrite-only JSX exclusion must not refuse standalone facts")
+        };
+        assert_eq!(
+            serde_json::to_value(jsx_bindings).unwrap(),
+            serde_json::json!({
+                "bindings": { "value": "data" }, "propsAliases": {}, "isScriptSetup": false,
+            })
+        );
+        assert_eq!(
+            serde_json::to_value(options_api(source, Some("jsx"))).unwrap(),
+            serde_json::json!({
+                "bindings": { "value": "data" }, "propsAliases": {}, "isScriptSetup": false,
+            })
+        );
         let nondefault = Parser::new(arena.as_oxc(), source, SourceType::mjs())
             .with_options(ParseOptions {
                 allow_return_outside_function: true,

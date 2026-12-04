@@ -51,6 +51,8 @@ pub(super) fn compile(
     let requires_generated_component =
         has_template || is_vapor || !compiled_styles.css_modules.is_empty();
     let (mut final_script, script_runs, needs_component_binding, observed_options) = if has_template
+        && !source_type.is_jsx()
+        && bindings::original_program_profile_matches(source_type, script.lang.as_deref())
     {
         module_trace::script_module_with_options(
             &script_content,
