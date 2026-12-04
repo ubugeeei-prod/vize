@@ -1,0 +1,6 @@
+<script setup lang="ts">
+import { FallbackOwner } from './libs';
+</script>
+<template>
+  <FallbackOwner value="valid" :render="item => item.toUpperCase()" :data-index="0" />
+</template>

@@ -1,0 +1,3 @@
+import type { VNode } from 'vue';
+type Props = { value: string; render: (item: string) => string };
+export declare const FallbackOwner: ((props: Props) => VNode) & { __vizeResolveProps: number };

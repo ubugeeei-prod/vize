@@ -67,7 +67,7 @@ import { FallbackOwner } from './libs';
         (
             "src/App.vue".into(),
             Some(2322),
-            cstr!("5:26:error Type 'number' is not assignable to type 'string'."),
+            cstr!("5:19:error Type 'number' is not assignable to type 'string'."),
         ),
         (
             "src/App.vue".into(),

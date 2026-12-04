@@ -1,0 +1,6 @@
+<script setup lang="ts">
+import { FallbackOwner } from './libs';
+</script>
+<template>
+  <FallbackOwner :value="1" :render="item => item.missing" />
+</template>

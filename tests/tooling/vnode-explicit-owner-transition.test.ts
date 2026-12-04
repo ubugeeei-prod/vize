@@ -66,7 +66,7 @@ test("eight complete existing sources and one genuinely added test owner restore
     file = asString(added.path);
   assert.equal(added.before, null);
   assert.equal(added.beforeImage, undefined, "there was no authored predecessor file");
-  assert.deepEqual(identity(read(file)), added.after);
+  assert.deepEqual(identity(beforeVNodeFunctionPropsLeaf(file, read(file))), added.after);
   assert.equal(beforeVNodeExplicitOwner(file, read(file)), "", "absence transport only");
   for (const value of asArray(prior.files)) {
     const row = asRecord(value),

@@ -1,0 +1,6 @@
+
+thread 'batch::type_checker::tests::recent_issues::library_generic_props_fallback::vnode_functions::metadata_owners::explicit_resolver_fallback_retains_all_declared_value_and_callback_errors' (21619) panicked at crates/vize_canon/src/batch/type_checker/tests/recent_issues/library_generic_props_fallback/vnode_functions/metadata_owners.rs:78:5:
+assertion `left == right` failed: all declared owner errors stay precise
+  left: [("src/App.vue", Some(2322), "5:19:error Type 'number' is not assignable to type 'string'."), ("src/App.vue", Some(2339), "5:51:error Property 'missing' does not exist on type 'string'.")]
+ right: [("src/App.vue", Some(2322), "5:26:error Type 'number' is not assignable to type 'string'."), ("src/App.vue", Some(2339), "5:51:error Property 'missing' does not exist on type 'string'.")]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

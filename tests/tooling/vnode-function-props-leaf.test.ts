@@ -203,8 +203,10 @@ test("identical public forwarders cannot authenticate a missing or stale private
   try {
     const files = [
       "tools/support/compat/content-mapper/vnode-function-props-leaf-transition.ts",
+      "tools/support/compat/content-mapper/vnode-resolver-diagnostic-position-transition.ts",
       "tools/support/json-value.ts",
       `${prefix}/source-transition.json`,
+      "tests/_fixtures/tooling/vnode-resolver-diagnostic-position/source-transition.json",
     ];
     for (const file of files) {
       mkdirSync(path.dirname(path.join(temporary, file)), { recursive: true });

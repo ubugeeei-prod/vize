@@ -1,0 +1,39 @@
+{
+  "schema": "vize.vnodeResolverDiagnosticPositionSource.v1",
+  "predecessorSourceRevision": "e53b28006c54abd5698275ab8a0e2dd94a1e0a0a",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "scope": "Only the new metadata fallback test expected authored TS2322 column26 to19; production helpers, authored inputs, all other diagnostics and historical old4 remain unchanged.",
+  "historicalOwnerRecord": {
+    "path": "tests/_fixtures/tooling/vnode-explicit-owner/source-transition.json",
+    "sha256": "710cd50e7becdf438eaacbda76a0b7ab9b62433d7e99d160522a52d2df8c5d0a"
+  },
+  "oracle": {
+    "path": "tests/_fixtures/tooling/vnode-resolver-diagnostic-position/oracle-authority.json",
+    "bytes": 5329,
+    "sha256": "c1f829608906bb50ac3607b69302c62a88537e209eb022ab56d872ee4d9efc16"
+  },
+  "files": [
+    {
+      "path": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/library_generic_props_fallback/vnode_functions/metadata_owners.rs",
+      "beforeImage": "tests/_fixtures/tooling/vnode-resolver-diagnostic-position/before/metadata_owners.rs.txt",
+      "before": {
+        "bytes": 2522,
+        "sha256": "a39d749aec084492dff9da24f5717a07a0b3f6dc57f487f52137f9d5a78eba4c"
+      },
+      "after": {
+        "bytes": 2522,
+        "sha256": "239adb23419c4e92d17d92416817370679734d20c1683323ee41495037ab43d4"
+      },
+      "hunks": [
+        {
+          "before": "cstr!(\"5:26:error Type 'number' is not assignable to type 'string'.\")",
+          "after": "cstr!(\"5:19:error Type 'number' is not assignable to type 'string'.\")"
+        }
+      ]
+    }
+  ]
+}

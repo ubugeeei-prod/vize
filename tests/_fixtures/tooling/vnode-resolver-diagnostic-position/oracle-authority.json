@@ -1,0 +1,140 @@
+{
+  "schema": "vize.vnodeResolverAuthoredPositionOracle.v1",
+  "source": "e53b28006c54abd5698275ab8a0e2dd94a1e0a0a",
+  "sourcePath": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/library_generic_props_fallback/vnode_functions/metadata_owners.rs",
+  "sourceSha256": "a39d749aec084492dff9da24f5717a07a0b3f6dc57f487f52137f9d5a78eba4c",
+  "credit": {
+    "compiled": false,
+    "native": false,
+    "performance": false
+  },
+  "tools": {
+    "vue": "3.6.0-beta.10",
+    "vueTsc": "3.3.14",
+    "typescript": "6.0.3",
+    "identities": [
+      {
+        "file": "package.json",
+        "bytes": 2881,
+        "sha256": "cee6c3f39c78ad85415fa0afbfd19fd3f9fdee0f04d92f1d33ce1fcc3ad757b9"
+      },
+      {
+        "file": "package.json",
+        "bytes": 571,
+        "sha256": "67735278837919c44599f777ecc70f11f5b8bebdb2a789dff41a525bcc67f99c"
+      },
+      {
+        "file": "package.json",
+        "bytes": 3527,
+        "sha256": "9332e97c30d3e53ed54910b89207ed657fb444066484df6e5b6965bf130865e9"
+      },
+      {
+        "file": "vue-tsc.js",
+        "bytes": 50,
+        "sha256": "8abac3bc0ab3cec75fe48dcb893d4afb0906a76447e52fceb9294309a9d35dba"
+      }
+    ]
+  },
+  "corsaObservation": {
+    "source": "e53b28006c54abd5698275ab8a0e2dd94a1e0a0a",
+    "run": 47230300214,
+    "attempt": 1,
+    "job": 144695307815,
+    "artifact": 15786227516,
+    "officialZipSha256": "63e7c5613b0e06cdf272254a851ac7da38a332a2552ff12ef118190c09b8c8a6",
+    "case": 13,
+    "originalStatus": 101,
+    "runConclusion": "failure"
+  },
+  "invalidPacket": [
+    {
+      "code": 2322,
+      "line": 5,
+      "column": 19,
+      "message": "Type 'number' is not assignable to type 'string'."
+    },
+    {
+      "code": 2339,
+      "line": 5,
+      "column": 51,
+      "message": "Property 'missing' does not exist on type 'string'."
+    }
+  ],
+  "validVuePacket": [
+    {
+      "code": 2353,
+      "line": 5,
+      "column": 70,
+      "message": "Object literal may only specify known properties, and 'dataIndex' does not exist in type 'Props'."
+    }
+  ],
+  "intentionalCanonValidPolicy": "The unchanged declared-props fallback accepts global data attributes, so Canon retains zero valid-case diagnostics; this is not Vue parity.",
+  "withdrawnAuthority": "Prior expectedCanon column26 was an unobserved source-position prediction. Direct Parameters established codes/messages, not the Vue authored mapping. Original prediction receipt and failed16 are retained unchanged.",
+  "files": [
+    {
+      "path": "tests/_fixtures/tooling/vnode-resolver-diagnostic-position/oracle/valid/libs.ts.txt",
+      "bytes": 196,
+      "sha256": "f329cec54239940a01dccd9017824b89015c812c4911dc3953c61cf7f7ff243c"
+    },
+    {
+      "path": "tests/_fixtures/tooling/vnode-resolver-diagnostic-position/oracle/valid/App.vue.txt",
+      "bytes": 185,
+      "sha256": "72433d0dc7fabd20e115aef9a508578027ef67165f2481dbaf606ce02221f702"
+    },
+    {
+      "path": "tests/_fixtures/tooling/vnode-resolver-diagnostic-position/oracle/valid/tsconfig.json.txt",
+      "bytes": 297,
+      "sha256": "df97a0916dbc38fd06792d98edf72b1bafef3a5e811d4c00d056de883c031a09"
+    },
+    {
+      "path": "tests/_fixtures/tooling/vnode-resolver-diagnostic-position/oracle/valid/stdout.txt",
+      "bytes": 198,
+      "sha256": "7d20155d246a3e04bd53ded942d91940a827808231f118a0909a18415605e8d1"
+    },
+    {
+      "path": "tests/_fixtures/tooling/vnode-resolver-diagnostic-position/oracle/valid/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests/_fixtures/tooling/vnode-resolver-diagnostic-position/oracle/valid/status.json",
+      "bytes": 39,
+      "sha256": "c26900c2f2daeb26711a5ac0dabe75ad7becd700ff7cf00e687e0e8b0958bbde"
+    },
+    {
+      "path": "tests/_fixtures/tooling/vnode-resolver-diagnostic-position/oracle/invalid/libs.ts.txt",
+      "bytes": 196,
+      "sha256": "f329cec54239940a01dccd9017824b89015c812c4911dc3953c61cf7f7ff243c"
+    },
+    {
+      "path": "tests/_fixtures/tooling/vnode-resolver-diagnostic-position/oracle/invalid/App.vue.txt",
+      "bytes": 160,
+      "sha256": "4aca38f7c50c6f71196f8815b8d0a9dfbe139fe2ba7a453889dccc139cf278d5"
+    },
+    {
+      "path": "tests/_fixtures/tooling/vnode-resolver-diagnostic-position/oracle/invalid/tsconfig.json.txt",
+      "bytes": 297,
+      "sha256": "df97a0916dbc38fd06792d98edf72b1bafef3a5e811d4c00d056de883c031a09"
+    },
+    {
+      "path": "tests/_fixtures/tooling/vnode-resolver-diagnostic-position/oracle/invalid/stdout.txt",
+      "bytes": 306,
+      "sha256": "a4813d3c568b54f6a3918e7e4793446ba57dbf97c77b743158e6b2e58525fa0b"
+    },
+    {
+      "path": "tests/_fixtures/tooling/vnode-resolver-diagnostic-position/oracle/invalid/stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "tests/_fixtures/tooling/vnode-resolver-diagnostic-position/oracle/invalid/status.json",
+      "bytes": 39,
+      "sha256": "c26900c2f2daeb26711a5ac0dabe75ad7becd700ff7cf00e687e0e8b0958bbde"
+    },
+    {
+      "path": "tests/_fixtures/tooling/vnode-resolver-diagnostic-position/oracle/corsa-case-13.stderr.txt",
+      "bytes": 891,
+      "sha256": "0ccb2a30ebe76f27a1fa2fe655ea9649978fe30dc366950b3186e19d43351ceb"
+    }
+  ]
+}

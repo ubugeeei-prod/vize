@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "target": "ESNext",
+    "types": []
+  },
+  "vueCompilerOptions": { "checkUnknownProps": true },
+  "include": ["src/**/*.vue", "src/**/*.ts"]
+}

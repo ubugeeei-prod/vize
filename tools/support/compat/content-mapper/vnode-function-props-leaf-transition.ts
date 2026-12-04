@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { asArray, asNumber, asRecord, asString, parseJson } from "../../json-value.ts";
+import { beforeVNodeResolverDiagnosticPosition } from "./vnode-resolver-diagnostic-position-transition.ts";
 
 type Identity = { bytes: number; sha256: string };
 const raw = readFileSync(
@@ -71,6 +72,7 @@ const identity = (text: string): Identity => ({
 
 /** An empty result for a recorded addition denotes no predecessor file. */
 export function beforeVNodeFunctionPropsLeaf(path: string, current: string): string {
+  current = beforeVNodeResolverDiagnosticPosition(path, current);
   const entry = files.find((row) => row.path === path);
   const addition = additions.find((row) => row.path === path);
   const expected = entry?.after ?? addition?.after;
