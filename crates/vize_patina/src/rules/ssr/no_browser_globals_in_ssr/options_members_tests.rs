@@ -2,13 +2,9 @@
 
 use super::tests::lint_sfc_with_only_this_rule;
 
-/// The names reported for a template that reads `open`, `close`, `history`
-/// and `top`, in report order.
-fn reported(script: &str) -> Vec<std::string::String> {
-    let source = format!(
-        "{script}<template>\n  <div v-if=\"open\" :style=\"{{ top }}\" @click=\"close\">{{{{ history }}}}</div>\n</template>\n"
-    );
-    lint_sfc_with_only_this_rule(&source)
+/// The names `source` reports, in report order.
+fn names(source: &str) -> Vec<std::string::String> {
+    lint_sfc_with_only_this_rule(source)
         .iter()
         .map(|message| {
             message
@@ -21,6 +17,14 @@ fn reported(script: &str) -> Vec<std::string::String> {
                 .to_owned()
         })
         .collect()
+}
+
+/// The names reported for a template that reads `open`, `close`, `history`
+/// and `top` under `script`.
+fn reported(script: &str) -> Vec<std::string::String> {
+    names(&format!(
+        "{script}<template>\n  <div v-if=\"open\" :style=\"{{ top }}\" @click=\"close\">{{{{ history }}}}</div>\n</template>\n"
+    ))
 }
 
 fn options(body: &str) -> std::string::String {
@@ -74,5 +78,29 @@ fn members_from_outside_the_file_may_define_any_template_name() {
     assert_eq!(
         reported("<script>\nimport options from './options'\nexport default options\n</script>\n"),
         none()
+    );
+}
+
+#[test]
+fn pinned_components_report_no_read_of_their_own_members() {
+    for source in [
+        include_str!(
+            "../../../../../../tests/_fixtures/differential/linter/ssr-browser-globals-options-members/OptionsMembers.vue.txt"
+        ),
+        include_str!(
+            "../../../../../../tests/_fixtures/differential/linter/ssr-browser-globals-options-members/DefineComponentSetup.vue.txt"
+        ),
+    ] {
+        assert_eq!(names(source), none(), "{source}");
+    }
+}
+
+#[test]
+fn pinned_control_reports_the_names_its_options_do_not_define() {
+    assert_eq!(
+        names(include_str!(
+            "../../../../../../tests/_fixtures/differential/linter/ssr-browser-globals-options-members/UndefinedMemberControl.vue.txt"
+        )),
+        ["close", "window"]
     );
 }
