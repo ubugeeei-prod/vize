@@ -1,0 +1,62 @@
+import "../../lib/Actions.pkl" as ci
+
+name = "SIMD code run qualification"
+on {
+  workflow_dispatch = null
+  pull_request {
+    paths = List("davinci/vize_l0/src/code_run.rs", "crates/vize/src/commands/content_mapper/dispatch/trivia_scan.rs", "tools/ci/workflows/03-code-runs/**", ".github/workflows/03-code-runs.yml")
+  }
+}
+permissions { contents = "read" }
+concurrency {
+  group = "code-runs-${{ github.event.pull_request.number || github.ref }}"
+  `cancel-in-progress` = true
+}
+env {
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
+  VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-code-runs/scripts"
+}
+jobs {
+  native {
+    `runs-on` = "${{ matrix.runner }}"
+    `timeout-minutes` = 15
+    strategy {
+      `fail-fast` = false
+      matrix { runner = List(ci.linux, ci.macos) }
+    }
+    steps = new Listing {
+      ci.use(ci.checkout)
+      ci.rust("1.100.0")
+      new Dynamic {
+        name = "Compile the actual SIMD implementation and exhaustive differential tests"
+        shell = "bash"
+        run = #"rustc --test --edition 2024 -C opt-level=3 davinci/vize_l0/src/code_run.rs -o "$RUNNER_TEMP/code-run-tests""#
+      }
+      new Dynamic {
+        name = "Check every byte pair, alignment, short tail and Linux guard page"
+        shell = "bash"
+        run = ci.workflowScript("run-native-tests.sh")
+      }
+    }
+  }
+  miri {
+    `runs-on` = ci.linux
+    `timeout-minutes` = 30
+    strategy {
+      `fail-fast` = false
+      matrix { target = List("x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu") }
+    }
+    env { MIRIFLAGS = "-Zmiri-ignore-leaks" }
+    steps = new Listing {
+      ci.use(ci.checkout)
+      new Dynamic {
+        uses = ci.setupRust
+        with {
+          toolchain = "nightly"
+          components = "miri,rust-src"
+        }
+      }
+      ci.command("Interpret the real SIMD path with allocation and pointer checks", "cargo +nightly miri test --locked -p vize_l0 --lib --target ${{ matrix.target }} -- code_run::tests")
+    }
+  }
+}
