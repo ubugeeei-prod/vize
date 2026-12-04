@@ -246,6 +246,7 @@ impl<'a, 'x, P: RootProjection<'a>> ModuleVisitor<'x> for RootLowerer<'_, 'a, '_
         let mode = context.prologue.map(mode_of);
         self.lowerer
             .set_current_output_mode(mode.unwrap_or(self.default_mode));
+        P::root_started(self.lowerer, oxc_root);
         let root = match oxc_root {
             JsxRoot::Element(element) => self.lowerer.lower_element_root(element),
             JsxRoot::Fragment(fragment) => self.lowerer.lower_fragment_root(fragment),

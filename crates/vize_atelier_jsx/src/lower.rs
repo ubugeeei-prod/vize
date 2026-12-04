@@ -40,6 +40,7 @@ use crate::BabelIsCustomElement;
 use crate::compat::JsxCompatMode;
 use crate::diagnostics::JsxDiagnostic;
 use crate::span::SpanMapper;
+pub(crate) use control_flow::{root_profile_is_supported, root_profile_tag_is_supported};
 
 /// The `@vue/babel-plugin-jsx` options that change *lowering* rather than code
 /// generation (#3391).
@@ -117,6 +118,8 @@ pub struct Lowerer<'a, 'm, 's: 'a> {
     retained_map_module_helper_collision: Option<bool>,
     capture_call_envelopes: bool,
     call_envelopes: crate::native_calls::CallEnvelopes<'a>,
+    root_compatibility: Option<&'m dyn crate::native_calls::RootCompatibility>,
+    call_root: Option<crate::native_calls::RootKey>,
 }
 
 impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
@@ -166,6 +169,8 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             retained_map_module_helper_collision: None,
             capture_call_envelopes: false,
             call_envelopes: Default::default(),
+            root_compatibility: None,
+            call_root: None,
         }
     }
 
@@ -191,8 +196,22 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             && self.owns_native_vdom_child_values()
     }
 
-    pub(crate) fn enable_call_envelopes(&mut self) {
+    pub(crate) fn enable_call_envelopes(
+        &mut self,
+        frame: &'m dyn crate::native_calls::RootCompatibility,
+    ) {
         self.capture_call_envelopes = !self.preserve_slot_parameter_types;
+        self.root_compatibility = self.capture_call_envelopes.then_some(frame);
+    }
+
+    pub(crate) fn set_call_root(&mut self, root: Option<crate::native_calls::RootKey>) {
+        self.call_root = root;
+    }
+
+    pub(crate) fn call_root_is_supported(&self) -> bool {
+        self.root_compatibility
+            .zip(self.call_root)
+            .is_some_and(|(frame, root)| frame.supports(self.mapper.source(), root))
     }
 
     pub(crate) fn attach_call_envelope(&mut self, body: &ElementNode<'_>, span: Span) {
@@ -209,6 +228,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
 
     pub(crate) fn finish_call_root(&mut self, ordinal: usize) {
         self.call_envelopes.finish_root(ordinal);
+        self.call_root = None;
     }
 
     pub(crate) fn mark_retained_map_callback(&mut self) {

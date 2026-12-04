@@ -24,6 +24,28 @@ use vize_relief::{
 
 use super::{Lowerer, boxed_in};
 
+pub(crate) fn root_profile_is_supported(
+    root: vize_l1_to_l2::framework::vue::jsx::JsxRoot<'_, '_>,
+) -> bool {
+    match root {
+        vize_l1_to_l2::framework::vue::jsx::JsxRoot::Element(element) => {
+            callback_scope::supports_root(element)
+        }
+        vize_l1_to_l2::framework::vue::jsx::JsxRoot::Fragment(_) => false,
+    }
+}
+
+pub(crate) fn root_profile_tag_is_supported(
+    root: vize_l1_to_l2::framework::vue::jsx::JsxRoot<'_, '_>,
+) -> bool {
+    match root {
+        vize_l1_to_l2::framework::vue::jsx::JsxRoot::Element(element) => {
+            callback_scope::supports_tag(element)
+        }
+        vize_l1_to_l2::framework::vue::jsx::JsxRoot::Fragment(_) => false,
+    }
+}
+
 mod callback_scope;
 
 impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
@@ -257,7 +279,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         {
             return None;
         }
-        if self.module_helper_binding_collision() {
+        if self.module_helper_binding_collision() || !self.call_root_is_supported() {
             return None;
         }
         let body = boxed_in(self.bump(), self.lower_element_node(element));

@@ -1,6 +1,9 @@
 //! Private compile-only call transport. This is current-data correlation,
 //! not a source, syntax-completeness, or native-admission certificate.
 
+mod root_frame;
+pub(crate) use root_frame::{RootCompatibility, RootFrame, RootKey};
+
 use crate::diagnostics::JsxDiagnostic;
 use crate::l2::{JsxL2Root, L2Refusal};
 use crate::syntax::{PlainRoots, RootProjection};
@@ -154,8 +157,16 @@ impl<'a> RootProjection<'a> for NativeRoots {
     type Root = NativeRoot<'a>;
     type Payload = CallEnvelopes<'a>;
 
-    fn configure(lowerer: &mut Lowerer<'a, '_, '_>) {
-        lowerer.enable_call_envelopes();
+    fn configure<'m>(lowerer: &mut Lowerer<'a, 'm, '_>, frame: &'m dyn RootCompatibility) {
+        lowerer.enable_call_envelopes(frame);
+    }
+
+    fn root_started(lowerer: &mut Lowerer<'a, '_, '_>, root: JsxRoot<'_, '_>) {
+        // Components, templates and fragments are already outside this slice.
+        // Do not build a whole-module index merely to rediscover that fact.
+        lowerer.set_call_root(
+            crate::lower::root_profile_tag_is_supported(root).then(|| RootKey::of(root)),
+        );
     }
 
     fn root_finished(lowerer: &mut Lowerer<'a, '_, '_>, ordinal: usize) {

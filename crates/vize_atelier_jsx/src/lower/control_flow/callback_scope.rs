@@ -138,9 +138,32 @@ pub(super) fn supports_element(element: &oxc_ast::ast::JSXElement<'_>) -> bool {
     let mut supported = SupportedMarkup {
         supported: true,
         opaque_expression: false,
+        root_profile: false,
     };
     supported.visit_jsx_element(element);
     supported.supported
+}
+
+/// A retained call changes the emitter for its complete root. Inspect every
+/// authored child, including later or overridden slot content, before doing so.
+pub(super) fn supports_root(element: &oxc_ast::ast::JSXElement<'_>) -> bool {
+    let mut supported = SupportedMarkup {
+        supported: true,
+        opaque_expression: false,
+        root_profile: true,
+    };
+    supported.visit_jsx_element(element);
+    supported.supported
+}
+
+pub(super) fn supports_tag(element: &oxc_ast::ast::JSXElement<'_>) -> bool {
+    let name = match &element.opening_element.name {
+        oxc_ast::ast::JSXElementName::Identifier(name) => name.name.as_str(),
+        oxc_ast::ast::JSXElementName::IdentifierReference(name) => name.name.as_str(),
+        _ => return false,
+    };
+    (vize_l0::is_html_tag(name) || vize_l0::is_svg_tag(name))
+        && !matches!(name, "slot" | "template" | "style")
 }
 
 /// The raw callee/parameter chunks cannot contain another render hole.
@@ -149,6 +172,7 @@ pub(super) fn single_render_hole(call: &CallExpression<'_>, function: &Function<
     let mut header = SupportedMarkup {
         supported: true,
         opaque_expression: true,
+        root_profile: false,
     };
     header.visit_expression(&call.callee);
     header.visit_formal_parameters(&function.params);
@@ -174,6 +198,7 @@ fn attribute_name<'a>(name: &'a oxc_ast::ast::JSXAttributeName<'_>) -> &'a str {
 struct SupportedMarkup {
     supported: bool,
     opaque_expression: bool,
+    root_profile: bool,
 }
 impl SupportedMarkup {
     fn opaque(&mut self, visit: impl FnOnce(&mut Self)) {
@@ -223,6 +248,12 @@ impl<'a> Visit<'a> for SupportedMarkup {
         &mut self,
         container: &oxc_ast::ast::JSXExpressionContainer<'a>,
     ) {
+        if self.root_profile && !self.opaque_expression {
+            // Callback return markup remains a child of this actual root.
+            // Attributes still keep their opaque-expression restriction.
+            ensure_sufficient_stack(|| walk::walk_jsx_expression_container(self, container));
+            return;
+        }
         self.opaque(|this| {
             ensure_sufficient_stack(|| walk::walk_jsx_expression_container(this, container))
         });
@@ -240,16 +271,7 @@ impl<'a> Visit<'a> for SupportedMarkup {
             self.supported = false;
             return;
         }
-        let name = match &element.opening_element.name {
-            oxc_ast::ast::JSXElementName::Identifier(name) => name.name.as_str(),
-            oxc_ast::ast::JSXElementName::IdentifierReference(name) => name.name.as_str(),
-            _ => {
-                self.supported = false;
-                return;
-            }
-        };
-        self.supported &= (vize_l0::is_html_tag(name) || vize_l0::is_svg_tag(name))
-            && !matches!(name, "slot" | "template" | "style");
+        self.supported &= supports_tag(element);
         self.supported &= !element.opening_element.attributes.iter().any(|item| {
             let oxc_ast::ast::JSXAttributeItem::Attribute(attribute) = item else {
                 return false;

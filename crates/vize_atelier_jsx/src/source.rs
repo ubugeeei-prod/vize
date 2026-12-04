@@ -31,9 +31,10 @@ pub(super) fn lower_parts<'a, P: RootProjection<'a>>(
             .into_scoping(),
     );
     let mapper = SpanMapper::new(source);
+    let frame = crate::native_calls::RootFrame::new(&parsed.program, source);
     let mut lowerer = Lowerer::with_compat(bump, &mapper, options.compat, options.babel, scoping)
         .with_slot_parameter_types(options.preserve_slot_parameter_types);
-    P::configure(&mut lowerer);
+    P::configure(&mut lowerer, &frame);
     lowerer.collect_boolean_bindings(&parsed.program);
     for diagnostic in parsed.diagnostics {
         lowerer.report(diagnostic);

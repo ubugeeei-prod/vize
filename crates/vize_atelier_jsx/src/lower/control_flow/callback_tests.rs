@@ -1,6 +1,7 @@
 //! Source-owned classic callbacks; no emitter or runtime execution here.
 
 mod fixture;
+mod root_profile;
 use crate::{JsxCompatMode, JsxLang, JsxOutputMode};
 use fixture::{assert_same_root, children, lower, retained};
 use vize_l0::Allocator;
@@ -44,6 +45,11 @@ fn owner_sensitive_callbacks_keep_the_original_receiver_function_and_exact_sourc
                 JsxOutputMode::Vdom,
             );
             assert!(actual.diagnostics.is_empty(), "{:?}", actual.diagnostics);
+            if tag == "Local" {
+                assert_same_root(actual.roots.first().unwrap(), old.roots.first().unwrap());
+                assert!(actual.payload.take_root(0).unwrap().is_none());
+                continue;
+            }
             assert!(matches!(
                 actual.payload.ensure_consumed(),
                 Err(crate::native_calls::NativeCallsError::UnconsumedRoot(0))

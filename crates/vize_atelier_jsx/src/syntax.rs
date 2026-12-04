@@ -146,7 +146,13 @@ pub(crate) trait RootProjection<'a> {
     type Root;
     type Payload;
 
-    fn configure(_lowerer: &mut Lowerer<'a, '_, '_>) {}
+    fn configure<'m>(
+        _lowerer: &mut Lowerer<'a, 'm, '_>,
+        _frame: &'m dyn crate::native_calls::RootCompatibility,
+    ) {
+    }
+
+    fn root_started(_lowerer: &mut Lowerer<'a, '_, '_>, _root: JsxRoot<'_, '_>) {}
 
     fn root_finished(_lowerer: &mut Lowerer<'a, '_, '_>, _ordinal: usize) {}
 
