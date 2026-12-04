@@ -27,6 +27,13 @@ fn same_offset_insertions_preserve_diagnostic_order_and_replacement_boundaries()
             .eq(["1", "2", "X", "3", "!"])
     );
     assert_eq!(set.apply(source).unwrap(), "12X3b!");
+    assert_eq!(
+        source
+            .apply_selected_edits(source, candidates)
+            .unwrap()
+            .as_deref(),
+        Some("12X3b!")
+    );
     let strict = [
         source.edit(Span::new(0, 0), "1").unwrap(),
         source.edit(Span::new(0, 0), "2").unwrap(),
@@ -51,6 +58,20 @@ fn invalid_utf8_reversed_and_out_of_range_edits_never_displace_a_valid_edit() {
     let set = selected.as_edit_set();
     assert_eq!(set.edits().len(), 1);
     assert_eq!(set.apply(source).unwrap(), "α🌱z");
+    assert_eq!(
+        source
+            .apply_selected_edits(source, candidates)
+            .unwrap()
+            .as_deref(),
+        Some("α🌱z")
+    );
+    assert_eq!(source.apply_selected_edits(source, []).unwrap(), None);
+    assert_eq!(
+        source
+            .apply_selected_edits(source, candidates[..4].iter().copied())
+            .unwrap(),
+        None
+    );
     assert!(source.select_edits([]).unwrap().is_none());
     assert!(
         source
@@ -75,6 +96,7 @@ fn publication_and_application_recheck_version_key_and_buffer() {
             (Span::new(2, 3), "Z"),
         ],
     ] {
+        let compact_candidates = candidates.clone();
         let selected = source.select_edits(candidates).unwrap().unwrap();
         let set = selected.as_edit_set();
         for (current, error) in [
@@ -84,6 +106,10 @@ fn publication_and_application_recheck_version_key_and_buffer() {
         ] {
             assert_eq!(set.check_current(current), Err(error));
             assert_eq!(set.apply(current), Err(error));
+            assert_eq!(
+                source.apply_selected_edits(current, compact_candidates.iter().copied()),
+                Err(error)
+            );
         }
     }
 }
@@ -138,6 +164,13 @@ fn byte_patches_dense_long_ranges_unicode_and_empty_inserts_keep_exact_output() 
         assert_eq!(selected.as_edit_set().apply(source).unwrap(), expected);
         assert_eq!(
             source
+                .apply_selected_edits(source, candidates.iter().copied())
+                .unwrap()
+                .as_deref(),
+            Some(expected)
+        );
+        assert_eq!(
+            source
                 .with_selected_edits(candidates, |set| set.apply(source))
                 .unwrap()
                 .as_deref(),
@@ -148,6 +181,13 @@ fn byte_patches_dense_long_ranges_unicode_and_empty_inserts_keep_exact_output() 
     let source = snapshot("abcdefghijklmnopqrstuvwxyz012345");
     let candidates: [_; 32] =
         core::array::from_fn(|index| (Span::new(index as u32, index as u32 + 1), "X"));
+    assert_eq!(
+        source
+            .apply_selected_edits(source, candidates)
+            .unwrap()
+            .as_deref(),
+        Some("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX")
+    );
     assert_eq!(
         source
             .with_selected_edits(candidates, |set| set.apply(source))
@@ -189,6 +229,13 @@ fn small_batches_keep_stable_order_overlap_and_utf8_policy_in_both_interfaces() 
         assert_eq!(selected.as_edit_set().apply(source).unwrap(), expected);
         assert_eq!(
             source
+                .apply_selected_edits(source, candidates.iter().copied())
+                .unwrap()
+                .as_deref(),
+            Some(expected)
+        );
+        assert_eq!(
+            source
                 .with_selected_edits(candidates, |set| set.apply(source))
                 .unwrap()
                 .as_deref(),
@@ -203,6 +250,12 @@ fn nonescaping_batches_keep_host_refusals_and_do_not_consume_empty_selections() 
     let copy = text.clone();
     let source = snapshot(&text);
     for candidates in [vec![], vec![(Span::new(0, u32::MAX), "invalid")]] {
+        assert_eq!(
+            source
+                .apply_selected_edits(source, candidates.iter().copied())
+                .unwrap(),
+            None
+        );
         assert!(
             source
                 .with_selected_edits(candidates, |_| -> Result<(), EditError> {
@@ -227,5 +280,59 @@ fn nonescaping_batches_keep_host_refusals_and_do_not_consume_empty_selections() 
             source.with_selected_edits([(Span::new(0, 0), "!")], |set| set.apply(current)),
             Err(error),
         );
+        assert_eq!(
+            source.apply_selected_edits(current, [(Span::new(0, 0), "!")]),
+            Err(error)
+        );
     }
+}
+
+#[test]
+fn direct_batches_refuse_before_consuming_and_recheck_before_emission() {
+    use core::cell::Cell;
+    #[derive(Clone, Copy)]
+    struct Epoch<'a>(&'a Cell<u8>);
+    impl PartialEq for Epoch<'_> {
+        fn eq(&self, other: &Self) -> bool {
+            self.0.get() == other.0.get()
+        }
+    }
+    impl Eq for Epoch<'_> {}
+
+    let text = String::from("original source is long enough for distinct physical backed buffers");
+    let copy = text.clone();
+    let source = snapshot(&text);
+    for (current, error) in [
+        (
+            VersionedSource::new(source.key(), 2, source.root()),
+            EditError::StaleVersion,
+        ),
+        (
+            VersionedSource::new(("doc", 5), 3, source.root()),
+            EditError::SnapshotMismatch,
+        ),
+        (snapshot(&copy), EditError::SourceMismatch),
+    ] {
+        let consumed = Cell::new(0);
+        let candidates = core::iter::from_fn(|| {
+            consumed.set(consumed.get() + 1);
+            None::<(Span, &str)>
+        });
+        assert_eq!(source.apply_selected_edits(current, candidates), Err(error));
+        assert_eq!(consumed.get(), 0);
+        assert_eq!(source.root().source(), text.as_str());
+    }
+    // User-provided iteration can invalidate an identity after admission starts.
+    // Rechecking before output still refuses while the original bytes stay held.
+    let original_epoch = Cell::new(1);
+    let current_epoch = Cell::new(1);
+    let root = SourceRoot::new("abc").unwrap();
+    let source = VersionedSource::new(Epoch(&original_epoch), 3, root);
+    let current = VersionedSource::new(Epoch(&current_epoch), 3, root);
+    let candidates = core::iter::once((Span::new(0, 1), "X")).inspect(|_| current_epoch.set(2));
+    assert_eq!(
+        source.apply_selected_edits(current, candidates),
+        Err(EditError::SnapshotMismatch)
+    );
+    assert_eq!(root.source(), "abc");
 }

@@ -11,6 +11,8 @@ use vize_l0::{SourceRoot, Span, String};
 
 use crate::embed::{EmbedSource, SourceError};
 
+mod emission;
+
 /// A refusal leaves the authored snapshot untouched.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EditError {
@@ -235,75 +237,7 @@ impl<'edits, 'source, 'replacement, K: Copy + Eq> EditSet<'edits, 'source, 'repl
     #[inline(always)]
     pub fn apply(self, current: VersionedSource<'_, K>) -> Result<String, EditError> {
         self.check_current(current)?;
-        let inline_capacity = String::default().capacity();
-        if self.edits.len() <= 2 && self.replacements_stay_inline(inline_capacity)
-            || self.edits.len() > 2 && self.single_byte_replacements()
-        {
-            self.emit_replacements()
-        } else {
-            self.emit()
-        }
-    }
-
-    // Reached only after the actual current-host check. Either every
-    // intermediate result fits inline, or every replacement keeps its byte
-    // length. After the fallible clone, reverse replacement cannot allocate.
-    #[inline(always)]
-    fn emit_replacements(self) -> Result<String, EditError> {
-        let source = self.snapshot.root.source();
-        let mut output = String::try_new(source).map_err(|_| EditError::AllocationFailed)?;
-        for edit in self.edits.iter().rev() {
-            output.replace_range(
-                edit.span.start as usize..edit.span.end as usize,
-                edit.replacement,
-            );
-        }
-        Ok(output)
-    }
-
-    // This narrow class avoids many small slice copies. Larger equal-length
-    // replacements retain one-pass emission, including full-source rewrites.
-    #[inline]
-    fn single_byte_replacements(self) -> bool {
-        self.edits
-            .iter()
-            .all(|edit| edit.span.end - edit.span.start == 1 && edit.replacement.len() == 1)
-    }
-
-    // The larger general emission stays shared after the mandatory host check.
-    #[inline]
-    fn emit(self) -> Result<String, EditError> {
-        let source = self.snapshot.root.source();
-        let mut output =
-            String::try_with_capacity(self.output_len).map_err(|_| EditError::AllocationFailed)?;
-        let mut cursor = 0usize;
-        for edit in self.edits {
-            let unchanged = source
-                .get(cursor..edit.span.start as usize)
-                .ok_or(EditError::InvalidRange)?;
-            output.push_str(unchanged);
-            output.push_str(edit.replacement);
-            cursor = edit.span.end as usize;
-        }
-        output.push_str(source.get(cursor..).ok_or(EditError::InvalidRange)?);
-        Ok(output)
-    }
-
-    #[inline]
-    fn replacements_stay_inline(self, capacity: usize) -> bool {
-        let source_len = self.snapshot.root.source().len();
-        if source_len > capacity || self.output_len > capacity {
-            return false;
-        }
-        self.edits
-            .iter()
-            .rev()
-            .try_fold(source_len, |len, edit| {
-                len.checked_sub((edit.span.end - edit.span.start) as usize)
-                    .and_then(|len| len.checked_add(edit.replacement.len()))
-                    .filter(|len| *len <= capacity)
-            })
-            .is_some()
+        emission::emit(self.snapshot, self.edits, self.output_len)
     }
 }
 
