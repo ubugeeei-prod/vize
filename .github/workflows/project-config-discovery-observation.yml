@@ -6,7 +6,7 @@ on:
 permissions: {contents: read}
 env:
   BASE_SHA: 9c51bffef517f75d4cc92010781a633377960fc6
-  SOURCE_SHA: 8f4be7bfbe6185bc0ce71d823ac960884063ac04
+  SOURCE_SHA: b39d021f3552e87afdab2da45578ee0b897d112e
 jobs:
   observe:
     runs-on: blacksmith-32vcpu-ubuntu-2404

@@ -80,9 +80,9 @@ def git(*args):
 command("base-fetch", ["git", "-C", str(SOURCE), "fetch", "--depth=1", "origin", BASE])
 assert git("rev-parse", "HEAD").decode().strip() == HEAD
 allowed = {
-    "davinci/vize_l0/src/lib.rs",
-    "davinci/vize_l0/src/project_config.rs",
-    "davinci/vize_l0/src/project_config/tests.rs",
+    "davinci/vize_l0/src/config.rs",
+    "davinci/vize_l0/src/config/project.rs",
+    "davinci/vize_l0/src/config/project/tests.rs",
     "crates/vize/src/commands/check/runner/resolve/config.rs",
     "crates/vize_atelier_sfc/src/script/context/external_types/resolution/project.rs",
     "crates/vize_maestro/src/ide/tsconfig_paths.rs",
@@ -120,9 +120,11 @@ assert re.search(r"^host: x86_64-unknown-linux-gnu$", (OUT / "rustc.stdout").rea
 
 stage = OUT / "stage"
 stage.mkdir()
-helper = OUT / "sources/new/davinci/vize_l0/src/project_config.rs"
-shutil.copy2(helper, stage / "project_config.rs")
-(stage / "vize_l0.rs").write_text("pub mod project_config;\n")
+helper = OUT / "sources/new/davinci/vize_l0/src/config/project.rs"
+(stage / "config").mkdir()
+shutil.copy2(helper, stage / "config/project.rs")
+(stage / "config.rs").write_text("pub mod project;\n")
+(stage / "vize_l0.rs").write_text("pub mod config;\n")
 parts = ["#![allow(dead_code)]\nuse std::path::{Path,PathBuf};\n"]
 for side in ["old", "new"]:
     path = OUT / f"sources/{side}/crates/vize/src/commands/check/runner/resolve/config.rs"
@@ -143,10 +145,10 @@ parts[0] = "#![allow(dead_code)]\n"
 command("profile-c", ["gcc", "-O3", "-c", str(stage / "profile.c"), "-o", str(stage / "profile.o")])
 common = ["--edition=2024", "-C", "opt-level=3", "-C", "panic=abort"]
 command("helper-build", ["rustc", *common, "--crate-name", "vize_l0", "--crate-type", "rlib", str(stage / "vize_l0.rs"), "-o", str(stage / "libvize_l0.rlib")])
-test_source = OUT / "sources/new/davinci/vize_l0/src/project_config/tests.rs"
-(stage / "project_config").mkdir()
-shutil.copy2(test_source, stage / "project_config/tests.rs")
-(stage / "test.rs").write_text("mod project_config;\n")
+test_source = OUT / "sources/new/davinci/vize_l0/src/config/project/tests.rs"
+(stage / "config/project").mkdir()
+shutil.copy2(test_source, stage / "config/project/tests.rs")
+(stage / "test.rs").write_text("mod config;\n")
 command("host-controls-build", ["rustc", "--edition=2024", "--test", str(stage / "test.rs"), "-o", str(stage / "host-controls")])
 controls = command("host-controls", [str(stage / "host-controls")])
 assert b"test result: ok. 4 passed; 0 failed; 0 ignored" in controls
