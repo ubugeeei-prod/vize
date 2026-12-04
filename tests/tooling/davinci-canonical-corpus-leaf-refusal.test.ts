@@ -6,6 +6,7 @@ import { constants, tmpdir } from "node:os";
 import { join, posix } from "node:path";
 import { test } from "node:test";
 import { gitObjectId } from "../../tools/support/compat/github/canonical-corpus-inventory.mjs";
+import { nativeWalkIdentity } from "../../tools/support/compat/github/canonical-corpus-finite-walk.mjs";
 import {
   cycleOwner,
   resolveLogical,
@@ -144,6 +145,11 @@ await test("a refused owned non-Vue regular leaf needs exact raw metadata and in
     const leafEvidenceSha256 = archiveLeafRefusals(observation, archive, actual.boundary);
     assert(leafEvidenceSha256);
     const receipt = { boundary: actual.boundary, leafEvidenceSha256 } as NativeReceipt;
+    assert.equal(
+      nativeWalkIdentity(receipt).leafEvidenceSha256,
+      leafEvidenceSha256,
+      "The outer native identity seals the first raw leaf archive as well as the boundary",
+    );
     validateLeafRefusalArchive(archive, receipt);
     const retainedPath = join(archive, `native-leaf-refusals-${leafEvidenceSha256}.json`);
     assert.deepEqual(

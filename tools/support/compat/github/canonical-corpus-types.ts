@@ -44,6 +44,7 @@ export interface NativeWalkIdentity extends CollectorDigests {
   boundarySha256: string;
   originalVectorSha256?: string;
   originalFilesSha256?: string;
+  leafEvidenceSha256?: string;
 }
 export interface CorpusIdentity {
   sha: string;
