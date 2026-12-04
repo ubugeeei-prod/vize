@@ -1,6 +1,6 @@
 # DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/pr-performance-observation.pkl.
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: Canonical kernel boundary diagnostic observations
+name: Canonical ignored leaf qualification
 on:
   workflow_dispatch:
     inputs:
@@ -9,20 +9,20 @@ on:
         required: true
         type: string
       head_sha:
-        description: Exact CLI head with the unchanged collector
+        description: Exact authored leaf evidence candidate
         required: true
         type: string
 permissions:
   contents: read
 concurrency:
-  group: kernel-boundary-observations-${{ github.ref }}
+  group: kernel-leaf-qualification-${{ github.ref }}
   cancel-in-progress: false
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   RUSTUP_TOOLCHAIN: 1.100.0
 jobs:
   observe:
-    name: Observe unchanged original kernel metadata and vectors
+    name: Qualify exact base counterexample and candidate canonical controls
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 15
     steps:
@@ -48,14 +48,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with:
           toolchain: 1.100.0
-      - name: Require the kernel syscall tracer
-        run: command -v strace
-      - name: Retain every diagnostic observation without changing refusals
-        run: node driver/tools/benchmarks/scripts/kernel-boundary-observe.mjs
+      - name: Retain frozen base red and exact candidate green observations
+        run: node driver/tools/benchmarks/scripts/kernel-leaf-qualification.mjs
       - if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: kernel-boundary-observations-${{ github.run_id }}-${{ github.run_attempt }}
-          path: kernel-boundary-observations/
+          name: kernel-leaf-qualification-${{ github.run_id }}-${{ github.run_attempt }}
+          path: kernel-leaf-qualification/
           if-no-files-found: error
           retention-days: 90

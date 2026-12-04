@@ -1,6 +1,6 @@
 import "../../../../ci/lib/Actions.pkl" as ci
 
-name = "Canonical kernel boundary diagnostic observations"
+name = "Canonical ignored leaf qualification"
 on {
   workflow_dispatch {
     inputs {
@@ -10,7 +10,7 @@ on {
         type = "string"
       }
       head_sha {
-        description = "Exact CLI head with the unchanged collector"
+        description = "Exact authored leaf evidence candidate"
         required = true
         type = "string"
       }
@@ -19,7 +19,7 @@ on {
 }
 permissions { contents = "read" }
 concurrency {
-  group = "kernel-boundary-observations-${{ github.ref }}"
+  group = "kernel-leaf-qualification-${{ github.ref }}"
   `cancel-in-progress` = false
 }
 env {
@@ -28,7 +28,7 @@ env {
 }
 jobs {
   observe {
-    name = "Observe unchanged original kernel metadata and vectors"
+    name = "Qualify exact base counterexample and candidate canonical controls"
     `runs-on` = "blacksmith-32vcpu-ubuntu-2404"
     `timeout-minutes` = 15
     steps = new Listing {
@@ -53,19 +53,15 @@ jobs {
         with { toolchain = "1.100.0" }
       }
       new Dynamic {
-        name = "Require the kernel syscall tracer"
-        run = "command -v strace"
-      }
-      new Dynamic {
-        name = "Retain every diagnostic observation without changing refusals"
-        run = "node driver/tools/benchmarks/scripts/kernel-boundary-observe.mjs"
+        name = "Retain frozen base red and exact candidate green observations"
+        run = "node driver/tools/benchmarks/scripts/kernel-leaf-qualification.mjs"
       }
       new Dynamic {
         `if` = "always()"
         uses = ci.uploadArtifact
         with {
-          name = "kernel-boundary-observations-${{ github.run_id }}-${{ github.run_attempt }}"
-          path = "kernel-boundary-observations/"
+          name = "kernel-leaf-qualification-${{ github.run_id }}-${{ github.run_attempt }}"
+          path = "kernel-leaf-qualification/"
           `if-no-files-found` = "error"
           `retention-days` = 90
         }
