@@ -21913,6 +21913,44 @@
       }
     },
     {
+      "id": "linter/jsx-attribute-syntax",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "jsx-attribute-syntax",
+        "files": [
+          {
+            "path": "Counter.tsx.txt",
+            "role": "regression-reproduction",
+            "sha256": "02acd5cd2fd8ecf9fc2bbdb3b525fdc85b1f65439f97daaaeeb990ff0bf12230"
+          },
+          {
+            "path": "Counter.vue.txt",
+            "role": "negative-control",
+            "sha256": "2a53b6ff4713b4f2ad13e2cc5708c38ee9e91aa5c277e4bc803ee3bec410d536"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts",
+              "tsx"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/jsx-child-expression-control-6890",
       "state": "active",
       "targets": [
