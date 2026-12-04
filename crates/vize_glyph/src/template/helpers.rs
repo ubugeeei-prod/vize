@@ -3,43 +3,11 @@
 //! Provides byte-level helpers for tag parsing, whitespace detection,
 //! and HTML void element recognition.
 
-use vize_l0::{String, ToCompactString};
+pub(crate) use vize_l1::markup::htmlish::lex::formatting::closing_tag as parse_closing_tag;
 
 /// Find a byte subsequence in a slice.
 pub(crate) fn find_bytes(haystack: &[u8], needle: &[u8]) -> Option<usize> {
     haystack.windows(needle.len()).position(|w| w == needle)
-}
-
-/// Parse a closing tag, returns `(tag_name, end_pos)`.
-pub(crate) fn parse_closing_tag(text: &str, start: usize) -> Option<(String, usize)> {
-    let source = text.as_bytes();
-    let len = source.len();
-    let mut pos = start + 2; // skip '</'
-
-    let tag_start = pos;
-    while pos < len && source.get(pos).copied().is_some_and(is_tag_name_char) {
-        pos += 1;
-    }
-    if pos == tag_start {
-        return None;
-    }
-
-    // The name ends at an ASCII byte of UTF-8 text, so the range is on char
-    // boundaries and needs no revalidation.
-    let tag_name = text
-        .get(tag_start..pos)
-        .unwrap_or_default()
-        .to_compact_string();
-
-    // Skip whitespace and find '>'
-    while source.get(pos).is_some_and(|&byte| byte != b'>') {
-        pos += 1;
-    }
-    if source.get(pos) == Some(&b'>') {
-        pos += 1;
-    }
-
-    Some((tag_name, pos))
 }
 
 /// Check if a byte is a valid tag name character.

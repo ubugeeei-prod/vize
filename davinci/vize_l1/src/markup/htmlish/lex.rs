@@ -9,6 +9,7 @@
 pub mod char_codes;
 mod configuration;
 mod dynamic_arg;
+pub mod formatting;
 mod in_tag_comment;
 mod sequences;
 mod states_special;

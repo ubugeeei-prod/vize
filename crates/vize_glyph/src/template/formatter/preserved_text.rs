@@ -41,7 +41,7 @@ impl TemplateFormatter<'_> {
                 && source.get(end.saturating_sub(1)) == Some(&b'>')
             {
                 output.push_str("</");
-                output.push_str(&tag_name);
+                output.push_str(tag_name);
                 output.push('>');
                 depth = depth.saturating_sub(1);
                 pos = end;
