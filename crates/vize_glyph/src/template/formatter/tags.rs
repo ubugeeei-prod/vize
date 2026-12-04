@@ -215,12 +215,13 @@ impl TemplateFormatter<'_> {
                 pos = val_pos;
                 Some(value)
             } else {
-                // Unquoted value
+                // A slash belongs to an unquoted value, including immediately
+                // before `>`. Only a slash reached outside the value marks a
+                // self-closing tag (for example, after separating whitespace).
                 let value_start = val_pos;
                 while val_pos < len
                     && !is_whitespace(byte_at(source, val_pos))
                     && byte_at(source, val_pos) != b'>'
-                    && byte_at(source, val_pos) != b'/'
                 {
                     val_pos += 1;
                 }

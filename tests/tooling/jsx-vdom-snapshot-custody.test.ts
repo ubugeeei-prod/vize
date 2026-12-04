@@ -53,7 +53,22 @@ function verify(read: (path: string) => Buffer): void {
     assert.notEqual(row.originalSha256, row.successorSha256);
   }
 }
-const read = (path: string) => fs.readFileSync(new URL(path, root));
+const rawRead = (path: string) => fs.readFileSync(new URL(path, root));
+const changedSuccessor =
+  "crates/vize_atelier_jsx/tests/snapshots/adversarial_snapshots__fragment_whitespace_text_vdom_vdom_child_values_6890.snap";
+const retainedSuccessor =
+  "tests/_fixtures/differential/jsx/fragment-whitespace-successor/hosted-original.snap.txt";
+function readRetained(path: string, read = rawRead): Buffer {
+  const bytes = read(path);
+  if (path !== changedSuccessor) return bytes;
+  assert.equal(
+    hash(bytes),
+    "56a7573b70bdf6cb3cecf9b1c10b3be46de86308a53e3a74f02aad040744d521",
+    "the released fragment-whitespace successor remains exact",
+  );
+  return read(retainedSuccessor);
+}
+const read = (path: string) => readRetained(path);
 test("all ten genuine output successors retain complete original snapshot bytes", () =>
   verify(read));
 test("custody rejects original or successor byte mutations", () => {
@@ -64,4 +79,14 @@ test("custody rejects original or successor byte mutations", () => {
           file === path ? Buffer.concat([read(file), Buffer.from("changed")]) : read(file),
         ),
       );
+});
+test("custody rejects live or retained fragment successor mutations", () => {
+  for (const path of [changedSuccessor, retainedSuccessor])
+    assert.throws(() =>
+      verify((file) =>
+        readRetained(file, (input) =>
+          input === path ? Buffer.concat([rawRead(input), Buffer.from("changed")]) : rawRead(input),
+        ),
+      ),
+    );
 });

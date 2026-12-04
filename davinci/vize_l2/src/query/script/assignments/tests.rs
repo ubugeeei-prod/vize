@@ -4,6 +4,26 @@ use oxc_span::SourceType;
 use vize_l0::{Allocator, SourceRoot};
 
 #[test]
+fn original_syntax_refusals_keep_the_public_query_type() {
+    use crate::query::script::DeclarationSyntaxError;
+    use vize_l1::embed::authored_program::initializers::{
+        InitializerSyntaxError, ScriptRefusal as OriginalScriptRefusal,
+    };
+
+    for error in [
+        ScriptRefusal::Grammar,
+        ScriptRefusal::Parse(DeclarationSyntaxError::Panicked),
+        ScriptRefusal::Parse(DeclarationSyntaxError::Recovered),
+        ScriptRefusal::DiagnosticDirective,
+    ] {
+        let original: OriginalScriptRefusal = error;
+        let public: ScriptRefusal = original;
+        let initializer: InitializerSyntaxError = public;
+        assert_eq!(initializer, error);
+    }
+}
+
+#[test]
 fn exact_nine_primitive_judgments_and_original_ranges() {
     use Primitive::{Boolean, Number, String};
     let arena = Allocator::new();

@@ -57,7 +57,7 @@ styled-projection-tests = ["native", "vize_l4/vue-style-projection"]
 davinci-differential = ["legacy-differential"]
 
 # Plan plain-script export bridges over the original checker grammar.
-plain-script-bridges = ["native", "vize_l2/script-declaration-queries"]
+plain-script-bridges = ["native", "vize_l1/authored-script-queries"]
 
 [dependencies]
 vize_carton.workspace = true

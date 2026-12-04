@@ -5,10 +5,10 @@ use vize_l0::expression_guard::expression_is_safe_to_parse;
 
 const ACCEPTED: usize = 256;
 
-fn chain(link: &str, links: usize, tail: &str) -> std::string::String {
+fn chain(link: &str, links: usize, tail: &str) -> vize_l0::String {
     let mut source = link.repeat(links);
     source.push_str(tail);
-    source
+    source.into()
 }
 
 #[test]

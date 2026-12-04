@@ -95,7 +95,7 @@ fn define_macros_order_options_validate_and_merge() {
         .is_err()
     );
     for order in [r#"[""]"#, r#"["defineProps","defineProps"]"#] {
-        let json = format!(r#"{{"script/define-macros-order":{{"order":{order}}}}}"#);
+        let json = vize_l0::cstr!(r#"{{"script/define-macros-order":{{"order":{order}}}}}"#);
         assert!(serde_json::from_str::<ConfigLintRuleOptions>(&json).is_err());
     }
 }
