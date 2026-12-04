@@ -24,6 +24,8 @@ packet, with the source-defined effects of explicit `formatting: false` and
 `fileRename: false`. The dynamic registration expectation retains the complete
 dependency watcher packet. `relativePatternSupport: false` distinguishes this
 registration from the separate configuration-watch controller.
+The first registration observation explicitly awaits one server request before
+comparing its complete packet; the helper's existing timeout stays in effect.
 
 The existing Rust tests retain cold-scan sharing, excluded-tree filtering, hidden
 declaration discovery and create/rename/delete invalidation. The additional

@@ -8,7 +8,11 @@ import {
   validateBuildReceipt,
   type BuildReceipt,
 } from "../differential/build-receipt.ts";
-import { loadHistoryManifest, runHistoryCase } from "../differential/lsp-history.ts";
+import {
+  loadHistoryManifest,
+  runHistoryCase,
+  validateHistoryCase,
+} from "../differential/lsp-history.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const ids = new Set([
@@ -50,6 +54,22 @@ void test("global declaration history preserves the original inputs and complete
     assert.deepEqual(retained.expected, [
       { step: 1, version: 1, diagnostics: original.initialDiagnostics },
     ]);
+  }
+});
+
+void test("server request barriers reject empty, fractional and unsafe counts", () => {
+  const selected = selectedCases().find(({ data }) =>
+    data.steps.some((step) => "serverRequests" in step && step.waitForCount !== undefined),
+  );
+  assert(selected);
+  for (const count of [0, -1, 0.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+    const invalid = structuredClone(selected.data);
+    const step = invalid.steps.find(
+      (candidate) => "serverRequests" in candidate && candidate.waitForCount !== undefined,
+    );
+    assert(step && "serverRequests" in step);
+    step.waitForCount = count;
+    assert.throws(() => validateHistoryCase(invalid), /positive safe server request count/);
   }
 });
 

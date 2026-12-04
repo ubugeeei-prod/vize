@@ -25,7 +25,8 @@
       "diagnostics": "src/App.vue"
     },
     {
-      "serverRequests": "client/registerCapability"
+      "serverRequests": "client/registerCapability",
+      "waitForCount": 1
     },
     {
       "write": "src/components.d.ts",

@@ -615,7 +615,7 @@
       "id": "lsp/fix-history/global-declaration-file-events-3013",
       "commit": "a0e0efd776d16ed02c659ee58c3bc41f041ba299",
       "case": "global-declaration-file-events-3013/case.json",
-      "sha256": "67aefd1f234f383fe1a839d103043c6e34abe0bf57b88c443cbb74b74d4372db",
+      "sha256": "99f7f3e8eacf057fb10652b0a81a1a69b5b9f53e75f9e99e471d12f65f0bbf14",
       "expectedSha256": "8d124890043f189aad82450671cfbbe1d6b91ccdd94ea43cf2720fecf20759d0"
     },
     {
