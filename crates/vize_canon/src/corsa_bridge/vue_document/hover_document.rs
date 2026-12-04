@@ -31,6 +31,11 @@ impl CorsaVueHoverDocument {
         &self.document.request_uri
     }
 
+    /// The immutable generated module, borrowed for presentation of native types.
+    pub fn generated_code(&self) -> &str {
+        &self.document.code
+    }
+
     /// Map an authored byte into the generated LSP coordinate used by Corsa.
     pub fn source_offset_to_position(&self, source_offset: usize) -> Option<(u32, u32)> {
         let mapping = hover_rows(&self.document)

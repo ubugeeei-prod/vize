@@ -137,6 +137,10 @@ impl HoverService {
             )
             .await;
         }
+        super::corsa::instance_return::present(&mut hover, &ctx.content, || {
+            super::corsa::instance_return::has_generated_return(&doc.virtual_result.code)
+                && super::corsa::instance_return::at_context(ctx)
+        });
         let mapped_range = hover
             .range
             .as_ref()

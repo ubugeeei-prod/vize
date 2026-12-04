@@ -1,0 +1,23 @@
+{
+  "schema": "vize.lazyConstructorReturnPublicPropsSource.v1",
+  "source": "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs",
+  "frozen": "tests/_fixtures/byte-custody/lazy-constructor-return-public-props.rs.txt",
+  "before": {
+    "bytes": 13351,
+    "sha256": "12b632fb19ef40ef48780b47ebd2b302dcb1989feb5a523e9fb767c86720c9bb"
+  },
+  "after": {
+    "bytes": 13512,
+    "sha256": "bf62b6127c34d1ff1875baa4ec544f4cdcf322d8310f74eb231b399360bc022d"
+  },
+  "hunks": [
+    {
+      "before": "",
+      "after": "        // Keep instantiation of the public return deferred too: eagerly\n        // inferring it expands unused recursive ComponentCustomProperties.\n"
+    },
+    {
+      "before": "            \"type $ComponentConstructor = new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>(props?: $AuthoredProps & $ComponentInput<{props_ref}, {emit_props_ref}, $AuthoredProps>, ...args: any[]) => ($IsAny<$AuthoredProps> extends true ? true : $IsUnknown<$AuthoredProps> extends true ? $UsePublicInstance<$JsxProps> : false) extends true ? $ComponentInstance : {no_infer}<$ComponentInstanceFor<$ComponentInstance, {own}, {constructor_base}, {props_ref}, {emit_props_ref}, $AuthoredProps, $JsxProps, $JsxSource>>{public_instance};\\n\"\n",
+      "after": "            \"type $ComponentConstructor = new <$AuthoredProps = unknown, $JsxProps = unknown, $JsxSource = unknown>(props?: $AuthoredProps & $ComponentInput<{props_ref}, {emit_props_ref}, $AuthoredProps>, ...args: any[]) => {no_infer}<($IsAny<$AuthoredProps> extends true ? true : $IsUnknown<$AuthoredProps> extends true ? $UsePublicInstance<$JsxProps> : false) extends true ? $ComponentInstance : {no_infer}<$ComponentInstanceFor<$ComponentInstance, {own}, {constructor_base}, {props_ref}, {emit_props_ref}, $AuthoredProps, $JsxProps, $JsxSource>>{public_instance}>;\\n\"\n"
+    }
+  ]
+}

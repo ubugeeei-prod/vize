@@ -1,0 +1,583 @@
+{
+  "schema": "vize.lazyConstructorReturnFixHistory.v1",
+  "sourceIssue": 14325,
+  "qualificationCredit": false,
+  "sourceProducerSha256": "bf62b6127c34d1ff1875baa4ec544f4cdcf322d8310f74eb231b399360bc022d",
+  "cases": [
+    {
+      "pack": "component-template-ref-expose-4489",
+      "case": "unexposed-member-through-use-template-ref",
+      "frozenPack": {
+        "path": "tests/_fixtures/differential/typechecker/component-template-ref-expose-4489/cases.json",
+        "bytes": 2441,
+        "sha256": "c07d0552183b843a124c8e9369b2767b8bd73fdce3a17d6389d03cde2d1a0cc1",
+        "body": "{\n  \"version\": 1,\n  \"issue\": 6879,\n  \"historicalIssue\": 4489,\n  \"regressionCommit\": \"16f992cb64e502db4066cda3003ec5bad0a0b04d\",\n  \"sourceRevision\": \"16f992cb64e502db4066cda3003ec5bad0a0b04d\",\n  \"diagnosticContract\": {\n    \"requiredTier\": \"T1\",\n    \"positionBase\": 1,\n    \"positions\": \"authored UTF16 start\",\n    \"comparison\": \"all production diagnostics in returned order\",\n    \"missingFields\": [\n      \"end\",\n      \"relatedInformation\",\n      \"raw backend diagnostics\"\n    ],\n    \"native\": \"unsupported\"\n  },\n  \"cases\": [\n    {\n      \"id\": \"exposed-member-through-use-template-ref\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Clean.vue\",\n          \"source\": \"Clean.vue.txt\"\n        },\n        {\n          \"file\": \"src/Child.vue\",\n          \"source\": \"Child.vue.txt\"\n        }\n      ],\n      \"diagnostics\": []\n    },\n    {\n      \"id\": \"unexposed-member-through-use-template-ref\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Broken.vue\",\n          \"source\": \"Broken.vue.txt\"\n        },\n        {\n          \"file\": \"src/Child.vue\",\n          \"source\": \"Child.vue.txt\"\n        }\n      ],\n      \"diagnostics\": [\n        {\n          \"file\": \"src/Broken.vue\",\n          \"line\": 7,\n          \"column\": 14,\n          \"severity\": 1,\n          \"code\": 2339,\n          \"message\": \"Property 'hide' does not exist on type '$ComponentInstance'.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"native-refs-named-like-setup-bindings\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/NativeRefs.vue\",\n          \"source\": \"NativeRefs.vue.txt\"\n        }\n      ],\n      \"diagnostics\": []\n    },\n    {\n      \"id\": \"native-canvas-ref-wrong-member\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/NativeRefs.vue\",\n          \"source\": \"NativeRefsWrong.vue.txt\"\n        }\n      ],\n      \"diagnostics\": [\n        {\n          \"file\": \"src/NativeRefs.vue\",\n          \"line\": 7,\n          \"column\": 15,\n          \"severity\": 1,\n          \"code\": 2339,\n          \"message\": \"Property 'decode' does not exist on type 'HTMLCanvasElement'.\"\n        }\n      ]\n    }\n  ]\n}\n"
+      },
+      "inputs": [
+        {
+          "path": "tests/_fixtures/differential/typechecker/component-template-ref-expose-4489/tsconfig.json.txt",
+          "bytes": 232,
+          "sha256": "23b10bbf253b247fef54ea86f4f680823f3044d0837078cadaa4f183021fafd0",
+          "body": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"jsx\": \"preserve\",\n    \"jsxImportSource\": \"vue\",\n    \"noEmit\": true\n  },\n  \"include\": [\"src/**/*\"]\n}"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/component-template-ref-expose-4489/Broken.vue.txt",
+          "bytes": 216,
+          "sha256": "7f0c7853a14fa4585d616f689cd66b302fada0f36360b6270880e734420caf09",
+          "body": "<script setup lang=\"ts\">\nimport { useTemplateRef } from \"vue\";\nimport Child from \"./Child.vue\";\n\nconst child = useTemplateRef(\"child\");\n\nchild.value?.hide();\n</script>\n\n<template>\n  <Child ref=\"child\" />\n</template>\n"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/component-template-ref-expose-4489/Child.vue.txt",
+          "bytes": 131,
+          "sha256": "09496ed74ef7f75ae1fdbcc7e3b832c492bda411d1399b75244fc2235135aed4",
+          "body": "<script setup lang=\"ts\">\nfunction focus() {\n  return \"ok\";\n}\n\ndefineExpose({ focus });\n</script>\n\n<template>\n  <div />\n</template>\n"
+        }
+      ],
+      "previousDiagnostics": [
+        {
+          "file": "src/Broken.vue",
+          "line": 7,
+          "column": 14,
+          "severity": 1,
+          "code": 2339,
+          "message": "Property 'hide' does not exist on type '$ComponentInstance'."
+        }
+      ],
+      "currentDiagnostics": [
+        {
+          "file": "src/Broken.vue",
+          "line": 7,
+          "column": 14,
+          "severity": 1,
+          "code": 2339,
+          "message": "Property 'hide' does not exist on type 'NoInfer<$ComponentInstance>'."
+        }
+      ],
+      "changes": [
+        {
+          "index": 0,
+          "before": "Property 'hide' does not exist on type '$ComponentInstance'.",
+          "after": "Property 'hide' does not exist on type 'NoInfer<$ComponentInstance>'."
+        }
+      ]
+    },
+    {
+      "pack": "exposed-component-instance-1144",
+      "case": "non-exposed-member",
+      "frozenPack": {
+        "path": "tests/_fixtures/differential/typechecker/exposed-component-instance-1144/cases.json",
+        "bytes": 2521,
+        "sha256": "1bf31b5bcc6b3a4a067b6294192dd477b7b640f49bbbc89b487f447fee9944e2",
+        "body": "{\n  \"version\": 1,\n  \"issue\": 6879,\n  \"historicalIssue\": 1144,\n  \"regressionCommit\": \"c493e893338e64efdd7fe4f9f49acffa0c01b3d1\",\n  \"sourceRevision\": \"c493e893338e64efdd7fe4f9f49acffa0c01b3d1\",\n  \"diagnosticContract\": {\n    \"requiredTier\": \"T1\",\n    \"positionBase\": 1,\n    \"positions\": \"authored UTF16 start\",\n    \"comparison\": \"all production diagnostics in returned order\",\n    \"missingFields\": [\n      \"end\",\n      \"relatedInformation\",\n      \"raw backend diagnostics\"\n    ],\n    \"native\": \"unsupported\"\n  },\n  \"cases\": [\n    {\n      \"id\": \"exposed-members-callable\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Child.vue\",\n          \"source\": \"Child.vue.txt\"\n        },\n        {\n          \"file\": \"src/TypedChild.vue\",\n          \"source\": \"TypedChild.vue.txt\"\n        },\n        {\n          \"file\": \"src/Parent.vue\",\n          \"source\": \"valid.Parent.vue.txt\"\n        }\n      ],\n      \"diagnostics\": []\n    },\n    {\n      \"id\": \"non-exposed-member\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Child.vue\",\n          \"source\": \"Child.vue.txt\"\n        },\n        {\n          \"file\": \"src/TypedChild.vue\",\n          \"source\": \"TypedChild.vue.txt\"\n        },\n        {\n          \"file\": \"src/Parent.vue\",\n          \"source\": \"missing-member.Parent.vue.txt\"\n        }\n      ],\n      \"diagnostics\": [\n        {\n          \"file\": \"src/Parent.vue\",\n          \"line\": 10,\n          \"column\": 16,\n          \"severity\": 1,\n          \"code\": 2339,\n          \"message\": \"Property 'show' does not exist on type '$ComponentInstance'.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"typed-exposed-wrong-argument\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Child.vue\",\n          \"source\": \"Child.vue.txt\"\n        },\n        {\n          \"file\": \"src/TypedChild.vue\",\n          \"source\": \"TypedChild.vue.txt\"\n        },\n        {\n          \"file\": \"src/Parent.vue\",\n          \"source\": \"wrong-argument.Parent.vue.txt\"\n        }\n      ],\n      \"diagnostics\": [\n        {\n          \"file\": \"src/Parent.vue\",\n          \"line\": 11,\n          \"column\": 21,\n          \"severity\": 1,\n          \"code\": 2345,\n          \"message\": \"Argument of type 'string' is not assignable to parameter of type 'number'.\"\n        }\n      ]\n    }\n  ]\n}\n"
+      },
+      "inputs": [
+        {
+          "path": "tests/_fixtures/differential/typechecker/exposed-component-instance-1144/tsconfig.json.txt",
+          "bytes": 179,
+          "sha256": "1c527226a15d6c5b6204ece1efc333308251f5e6c21680b355aaaf811d333047",
+          "body": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"noEmit\": true\n  },\n  \"include\": [\"src/**/*\"]\n}"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/exposed-component-instance-1144/Child.vue.txt",
+          "bytes": 126,
+          "sha256": "f37c3dcc4a858f7bd76a00f52c29b3a04699e4b450ef8229d3aee2b4185a7cae",
+          "body": "<script setup lang=\"ts\">\ndefineExpose({\n  hide: () => {\n    console.log()\n  },\n})\n</script>\n\n<template>\n  <div />\n</template>\n"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/exposed-component-instance-1144/TypedChild.vue.txt",
+          "bytes": 152,
+          "sha256": "d92553c130f8cb38ec83645ea23bce764fee36ec6d30ee894ea1ab568bf1dc77",
+          "body": "<script setup lang=\"ts\">\ndefineExpose<{ open: (id: number) => void }>({\n  open: (id) => console.log(id),\n})\n</script>\n\n<template>\n  <div />\n</template>\n"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/exposed-component-instance-1144/missing-member.Parent.vue.txt",
+          "bytes": 443,
+          "sha256": "601ff11243e9266b3aeea41f7613241983ce92e173082ec7ca215d8d34e23ecc",
+          "body": "<script setup lang=\"ts\">\nimport { ref } from 'vue'\nimport Child from './Child.vue'\nimport TypedChild from './TypedChild.vue'\n\nconst child = ref<InstanceType<typeof Child> | null>(null)\nconst typed = ref<InstanceType<typeof TypedChild> | null>(null)\n\nfunction close() {\n  child.value?.show()\n  typed.value?.open(1)\n}\n</script>\n\n<template>\n  <Child ref=\"child\" />\n  <TypedChild ref=\"typed\" />\n  <button @click=\"close\">Close</button>\n</template>\n"
+        }
+      ],
+      "previousDiagnostics": [
+        {
+          "file": "src/Parent.vue",
+          "line": 10,
+          "column": 16,
+          "severity": 1,
+          "code": 2339,
+          "message": "Property 'show' does not exist on type '$ComponentInstance'."
+        }
+      ],
+      "currentDiagnostics": [
+        {
+          "file": "src/Parent.vue",
+          "line": 10,
+          "column": 16,
+          "severity": 1,
+          "code": 2339,
+          "message": "Property 'show' does not exist on type 'NoInfer<$ComponentInstance>'."
+        }
+      ],
+      "changes": [
+        {
+          "index": 0,
+          "before": "Property 'show' does not exist on type '$ComponentInstance'.",
+          "after": "Property 'show' does not exist on type 'NoInfer<$ComponentInstance>'."
+        }
+      ]
+    },
+    {
+      "pack": "imported-component-ref-expose-4250",
+      "case": "absent-and-private-members-and-prop-controls",
+      "frozenPack": {
+        "path": "tests/_fixtures/differential/typechecker/imported-component-ref-expose-4250/cases.json",
+        "bytes": 4735,
+        "sha256": "e93dde95aa3509e2d55cb39527e35648e1f0ecd1704f91c6f5db7644705136e9",
+        "body": "{\n  \"version\": 1,\n  \"issue\": 6879,\n  \"historicalIssue\": 4250,\n  \"regressionCommit\": \"6aef3e8822e398c25fc3409b2c6192a77fe2c51c\",\n  \"sourceRevision\": \"6aef3e8822e398c25fc3409b2c6192a77fe2c51c\",\n  \"diagnosticContract\": {\n    \"requiredTier\": \"T1\",\n    \"positionBase\": 1,\n    \"positions\": \"authored UTF16 start\",\n    \"comparison\": \"all production diagnostics in returned order\",\n    \"missingFields\": [\n      \"end\",\n      \"relatedInformation\",\n      \"raw backend diagnostics\"\n    ],\n    \"native\": \"unsupported\"\n  },\n  \"cases\": [\n    {\n      \"id\": \"repaired-expose-members-clean\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/MkModalWindow.vue\",\n          \"source\": \"MkModalWindow.vue.txt\"\n        },\n        {\n          \"file\": \"src/TypedExpose.vue\",\n          \"source\": \"TypedExpose.vue.txt\"\n        },\n        {\n          \"file\": \"src/GenericList.vue\",\n          \"source\": \"GenericList.vue.txt\"\n        },\n        {\n          \"file\": \"src/PropsChild.vue\",\n          \"source\": \"PropsChild.vue.txt\"\n        },\n        {\n          \"file\": \"src/pkg-widget.d.ts\",\n          \"source\": \"pkg-widget.d.ts.txt\"\n        },\n        {\n          \"file\": \"src/MkImgPreviewDialog.vue\",\n          \"source\": \"MkImgPreviewDialog.vue.txt\"\n        },\n        {\n          \"file\": \"src/valid.ts\",\n          \"source\": \"valid.ts.txt\"\n        },\n        {\n          \"file\": \"src/invalid.ts\",\n          \"source\": \"repaired.ts.txt\"\n        },\n        {\n          \"file\": \"src/NegativeControls.vue\",\n          \"source\": \"repaired.NegativeControls.vue.txt\"\n        }\n      ],\n      \"diagnostics\": []\n    },\n    {\n      \"id\": \"absent-and-private-members-and-prop-controls\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/MkModalWindow.vue\",\n          \"source\": \"MkModalWindow.vue.txt\"\n        },\n        {\n          \"file\": \"src/TypedExpose.vue\",\n          \"source\": \"TypedExpose.vue.txt\"\n        },\n        {\n          \"file\": \"src/GenericList.vue\",\n          \"source\": \"GenericList.vue.txt\"\n        },\n        {\n          \"file\": \"src/PropsChild.vue\",\n          \"source\": \"PropsChild.vue.txt\"\n        },\n        {\n          \"file\": \"src/pkg-widget.d.ts\",\n          \"source\": \"pkg-widget.d.ts.txt\"\n        },\n        {\n          \"file\": \"src/MkImgPreviewDialog.vue\",\n          \"source\": \"MkImgPreviewDialog.vue.txt\"\n        },\n        {\n          \"file\": \"src/valid.ts\",\n          \"source\": \"valid.ts.txt\"\n        },\n        {\n          \"file\": \"src/invalid.ts\",\n          \"source\": \"invalid.ts.txt\"\n        },\n        {\n          \"file\": \"src/NegativeControls.vue\",\n          \"source\": \"NegativeControls.vue.txt\"\n        }\n      ],\n      \"diagnostics\": [\n        {\n          \"file\": \"src/NegativeControls.vue\",\n          \"line\": 6,\n          \"column\": 16,\n          \"severity\": 1,\n          \"code\": 2322,\n          \"message\": \"Type 'number' is not assignable to type 'string'.\"\n        },\n        {\n          \"file\": \"src/NegativeControls.vue\",\n          \"line\": 8,\n          \"column\": 27,\n          \"severity\": 1,\n          \"code\": 2322,\n          \"message\": \"Type 'string' is not assignable to type 'number'.\"\n        },\n        {\n          \"file\": \"src/NegativeControls.vue\",\n          \"line\": 7,\n          \"column\": 4,\n          \"severity\": 1,\n          \"code\": 2345,\n          \"message\": \"Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\\nProperty 'label' is missing in type '{}' but required in type '{ readonly label: string; readonly count?: number | undefined; }'.\"\n        },\n        {\n          \"file\": \"src/invalid.ts\",\n          \"line\": 7,\n          \"column\": 28,\n          \"severity\": 1,\n          \"code\": 2339,\n          \"message\": \"Property 'secret' does not exist on type '$ComponentInstance'.\"\n        },\n        {\n          \"file\": \"src/invalid.ts\",\n          \"line\": 10,\n          \"column\": 28,\n          \"severity\": 1,\n          \"code\": 2339,\n          \"message\": \"Property 'absentMember' does not exist on type '$ComponentInstance'.\"\n        },\n        {\n          \"file\": \"src/invalid.ts\",\n          \"line\": 12,\n          \"column\": 33,\n          \"severity\": 1,\n          \"code\": 2339,\n          \"message\": \"Property 'absentMember' does not exist on type '$ComponentInstance'.\"\n        },\n        {\n          \"file\": \"src/invalid.ts\",\n          \"line\": 14,\n          \"column\": 38,\n          \"severity\": 1,\n          \"code\": 2339,\n          \"message\": \"Property 'absentMember' does not exist on type '$ComponentInstance'.\"\n        }\n      ]\n    }\n  ]\n}\n"
+      },
+      "inputs": [
+        {
+          "path": "tests/_fixtures/differential/typechecker/imported-component-ref-expose-4250/tsconfig.json.txt",
+          "bytes": 179,
+          "sha256": "1c527226a15d6c5b6204ece1efc333308251f5e6c21680b355aaaf811d333047",
+          "body": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"noEmit\": true\n  },\n  \"include\": [\"src/**/*\"]\n}"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/imported-component-ref-expose-4250/MkModalWindow.vue.txt",
+          "bytes": 265,
+          "sha256": "d2d78834ed8fd428cd6ba1009aad8f9312941c228dae767e1c0b0f0baea1e0e7",
+          "body": "<script setup lang=\"ts\">\nimport { ref } from \"vue\";\n\nconst showing = ref(true);\nconst secret = ref(\"private\");\n\nfunction close(): void {\n  showing.value = false;\n}\n\ndefineExpose({ close });\n</script>\n\n<template>\n  <div v-if=\"showing\">{{ secret }}</div>\n</template>\n"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/imported-component-ref-expose-4250/TypedExpose.vue.txt",
+          "bytes": 104,
+          "sha256": "19dd5fe3a6c0ecb31e04a229a54f4457d1ad1e5e883094116e37cf91395faaea",
+          "body": "<script setup lang=\"ts\">\ndefineExpose<{ close(): void }>();\n</script>\n\n<template>\n  <div />\n</template>\n"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/imported-component-ref-expose-4250/GenericList.vue.txt",
+          "bytes": 262,
+          "sha256": "738b540983e74d7e82a4943eed04d5cd84f63172f4d1bf8d9d8e32b88211c075",
+          "body": "<script setup lang=\"ts\" generic=\"T extends { id: string }\">\nconst props = defineProps<{ items: T[] }>();\n\nfunction pick(index: number): T {\n  return props.items[index];\n}\n\ndefineExpose({ pick });\n</script>\n\n<template>\n  <div>{{ items.length }}</div>\n</template>\n"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/imported-component-ref-expose-4250/PropsChild.vue.txt",
+          "bytes": 187,
+          "sha256": "a55b2667e9915da07a98944cab513e8702f65e4be955310016c370ab42018926",
+          "body": "<script setup lang=\"ts\">\ndefineProps<{ label: string; count?: number }>();\n\nfunction reset(): void {}\n\ndefineExpose({ reset });\n</script>\n\n<template>\n  <div>{{ label }}</div>\n</template>\n"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/imported-component-ref-expose-4250/pkg-widget.d.ts.txt",
+          "bytes": 110,
+          "sha256": "f6b9eb2d1ff7717743c683e7939cfb5ceb83a4347e99878270662bce6fb59275",
+          "body": "declare module \"pkg-widget\" {\n  const PkgWidget: new () => { dismiss(): void };\n  export default PkgWidget;\n}\n"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/imported-component-ref-expose-4250/MkImgPreviewDialog.vue.txt",
+          "bytes": 293,
+          "sha256": "49de2883289c77d340111ed604a710e1e4ba3e0c6ad63c100c1ded182997d6c2",
+          "body": "<script setup lang=\"ts\">\nimport { ref } from \"vue\";\nimport MkModalWindow from \"./MkModalWindow.vue\";\n\nconst modal = ref<typeof MkModalWindow | null>(null);\n\nfunction onClose(): void {\n  modal.value?.close();\n}\n</script>\n\n<template>\n  <MkModalWindow ref=\"modal\" @click=\"onClose\" />\n</template>\n"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/imported-component-ref-expose-4250/valid.ts.txt",
+          "bytes": 1488,
+          "sha256": "347eb88dfd97e1b41a2b6bb3eed02f453dd4cdde292ba5edd06129dd03fe6ced",
+          "body": "import { ref, shallowRef, useTemplateRef } from \"vue\";\nimport MkModalWindow from \"./MkModalWindow.vue\";\nimport TypedExpose from \"./TypedExpose.vue\";\nimport PkgWidget from \"pkg-widget\";\n\n// Component value type: Vue's own `LegacyOptions` index signature makes every\n// member access resolve, so none of these may report.\ndeclare const value: typeof MkModalWindow;\nexport const v1 = value.close;\nexport const v2 = value.secret;\nexport const v3 = value.name;\n\n// Nullable template refs written against the component value type (Misskey).\nconst nullableRef = ref<typeof MkModalWindow | null>(null);\nexport const r1 = nullableRef.value?.close();\nconst typedNullableRef = ref<typeof TypedExpose | null>(null);\nexport const r2 = typedNullableRef.value?.close();\n\n// Public instance surfaces resolve the declared expose members.\ndeclare const instance: InstanceType<typeof MkModalWindow>;\nexport const i1 = instance.close();\ndeclare const typedInstance: InstanceType<typeof TypedExpose>;\nexport const i2 = typedInstance.close();\ndeclare const pkgInstance: InstanceType<typeof PkgWidget>;\nexport const i3 = pkgInstance.dismiss();\n\nconst instanceRef = ref<InstanceType<typeof MkModalWindow> | null>(null);\nexport const i4 = instanceRef.value?.close();\nconst shallow = shallowRef<InstanceType<typeof MkModalWindow> | null>(null);\nexport const i5 = shallow.value?.close();\nconst templateRef = useTemplateRef<InstanceType<typeof MkModalWindow>>(\"modal\");\nexport const i6 = templateRef.value?.close();\n"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/imported-component-ref-expose-4250/invalid.ts.txt",
+          "bytes": 631,
+          "sha256": "cf8ce0a6822e6e123cc9c0333f003f21d86bbaf2793495b89fd0c75056083056",
+          "body": "import { ref } from \"vue\";\nimport MkModalWindow from \"./MkModalWindow.vue\";\nimport TypedExpose from \"./TypedExpose.vue\";\n\n// A private setup binding is not part of the expose surface.\ndeclare const instance: InstanceType<typeof MkModalWindow>;\nexport const p1 = instance.secret;\n\n// A genuinely absent member still reports; it is never widened to `any`.\nexport const p2 = instance.absentMember;\ndeclare const typedInstance: InstanceType<typeof TypedExpose>;\nexport const p3 = typedInstance.absentMember;\nconst instanceRef = ref<InstanceType<typeof MkModalWindow> | null>(null);\nexport const p4 = instanceRef.value?.absentMember();\n"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/imported-component-ref-expose-4250/NegativeControls.vue.txt",
+          "bytes": 228,
+          "sha256": "93ad22d2e4228b1d13568a57d40c54f27c033286b62b3f0078e371649b6774d1",
+          "body": "<script setup lang=\"ts\">\nimport PropsChild from \"./PropsChild.vue\";\n</script>\n\n<template>\n  <PropsChild :label=\"1\" />\n  <PropsChild />\n  <PropsChild label=\"ok\" :count=\"'no'\" />\n  <PropsChild label=\"ok\" :count=\"2\" />\n</template>\n"
+        }
+      ],
+      "previousDiagnostics": [
+        {
+          "file": "src/NegativeControls.vue",
+          "line": 6,
+          "column": 16,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'number' is not assignable to type 'string'."
+        },
+        {
+          "file": "src/NegativeControls.vue",
+          "line": 8,
+          "column": 27,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        },
+        {
+          "file": "src/NegativeControls.vue",
+          "line": 7,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'label' is missing in type '{}' but required in type '{ readonly label: string; readonly count?: number | undefined; }'."
+        },
+        {
+          "file": "src/invalid.ts",
+          "line": 7,
+          "column": 28,
+          "severity": 1,
+          "code": 2339,
+          "message": "Property 'secret' does not exist on type '$ComponentInstance'."
+        },
+        {
+          "file": "src/invalid.ts",
+          "line": 10,
+          "column": 28,
+          "severity": 1,
+          "code": 2339,
+          "message": "Property 'absentMember' does not exist on type '$ComponentInstance'."
+        },
+        {
+          "file": "src/invalid.ts",
+          "line": 12,
+          "column": 33,
+          "severity": 1,
+          "code": 2339,
+          "message": "Property 'absentMember' does not exist on type '$ComponentInstance'."
+        },
+        {
+          "file": "src/invalid.ts",
+          "line": 14,
+          "column": 38,
+          "severity": 1,
+          "code": 2339,
+          "message": "Property 'absentMember' does not exist on type '$ComponentInstance'."
+        }
+      ],
+      "currentDiagnostics": [
+        {
+          "file": "src/NegativeControls.vue",
+          "line": 6,
+          "column": 16,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'number' is not assignable to type 'string'."
+        },
+        {
+          "file": "src/NegativeControls.vue",
+          "line": 8,
+          "column": 27,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'string' is not assignable to type 'number'."
+        },
+        {
+          "file": "src/NegativeControls.vue",
+          "line": 7,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'label' is missing in type '{}' but required in type '{ readonly label: string; readonly count?: number | undefined; }'."
+        },
+        {
+          "file": "src/invalid.ts",
+          "line": 7,
+          "column": 28,
+          "severity": 1,
+          "code": 2339,
+          "message": "Property 'secret' does not exist on type '$ComponentInstance'."
+        },
+        {
+          "file": "src/invalid.ts",
+          "line": 10,
+          "column": 28,
+          "severity": 1,
+          "code": 2339,
+          "message": "Property 'absentMember' does not exist on type '$ComponentInstance'."
+        },
+        {
+          "file": "src/invalid.ts",
+          "line": 12,
+          "column": 33,
+          "severity": 1,
+          "code": 2339,
+          "message": "Property 'absentMember' does not exist on type '$ComponentInstance'."
+        },
+        {
+          "file": "src/invalid.ts",
+          "line": 14,
+          "column": 38,
+          "severity": 1,
+          "code": 2339,
+          "message": "Property 'absentMember' does not exist on type 'NoInfer<$ComponentInstance>'."
+        }
+      ],
+      "changes": [
+        {
+          "index": 6,
+          "before": "Property 'absentMember' does not exist on type '$ComponentInstance'.",
+          "after": "Property 'absentMember' does not exist on type 'NoInfer<$ComponentInstance>'."
+        }
+      ]
+    },
+    {
+      "pack": "recent-type-regressions-2651",
+      "case": "issue-2650-exposed-instance-missing-member",
+      "frozenPack": {
+        "path": "tests/_fixtures/differential/typechecker/recent-type-regressions-2651/cases.json",
+        "bytes": 7014,
+        "sha256": "6cbf4872769ea028a76de54382315e57c82dc8dc224e3955cebc206e0a11f482",
+        "body": "{\n  \"version\": 1,\n  \"issue\": 6879,\n  \"historicalIssue\": 2651,\n  \"regressionCommit\": \"984cc2c1c1d0f4e120fc2a968aef04e3c0ee58f0\",\n  \"sourceRevision\": \"984cc2c1c1d0f4e120fc2a968aef04e3c0ee58f0\",\n  \"diagnosticContract\": {\n    \"requiredTier\": \"T1\",\n    \"positionBase\": 1,\n    \"positions\": \"authored UTF16 start\",\n    \"comparison\": \"all production diagnostics in returned order\",\n    \"missingFields\": [\n      \"end\",\n      \"relatedInformation\",\n      \"raw backend diagnostics\"\n    ],\n    \"native\": \"unsupported\"\n  },\n  \"cases\": [\n    {\n      \"id\": \"issue-2645-generic-sfc-props-in-tsx\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.jsx.json.txt\"\n        },\n        {\n          \"file\": \"src/Child.vue\",\n          \"source\": \"generic.Child.vue.txt\"\n        },\n        {\n          \"file\": \"src/usage.tsx\",\n          \"source\": \"usage.tsx.txt\"\n        }\n      ],\n      \"diagnostics\": []\n    },\n    {\n      \"id\": \"issue-2645-generic-sfc-missing-required-prop-in-tsx\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.jsx.json.txt\"\n        },\n        {\n          \"file\": \"src/Child.vue\",\n          \"source\": \"generic.Child.vue.txt\"\n        },\n        {\n          \"file\": \"src/usage.tsx\",\n          \"source\": \"missing-value.usage.tsx.txt\"\n        }\n      ],\n      \"diagnostics\": [\n        {\n          \"file\": \"src/usage.tsx\",\n          \"line\": 3,\n          \"column\": 23,\n          \"severity\": 1,\n          \"code\": 2322,\n          \"message\": \"Type '{}' is not assignable to type 'IntrinsicAttributes & $SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps'.\\nProperty 'value' is missing in type '{}' but required in type '$SetupProps'.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"issue-2646-generic-template-ref-not-widened\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Foo.vue\",\n          \"source\": \"generic-ref.Foo.vue.txt\"\n        }\n      ],\n      \"diagnostics\": []\n    },\n    {\n      \"id\": \"issue-2646-generic-template-ref-keeps-undefined\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Foo.vue\",\n          \"source\": \"generic-ref-strict.Foo.vue.txt\"\n        }\n      ],\n      \"diagnostics\": [\n        {\n          \"file\": \"src/Foo.vue\",\n          \"line\": 10,\n          \"column\": 26,\n          \"severity\": 1,\n          \"code\": 2345,\n          \"message\": \"Argument of type 'T | undefined' is not assignable to parameter of type 'T'.\\n'T' could be instantiated with an arbitrary type which could be unrelated to 'T | undefined'.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"issue-2647-setup-type-import-and-local-alias\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/types.ts\",\n          \"source\": \"types.ts.txt\"\n        },\n        {\n          \"file\": \"src/Foo.vue\",\n          \"source\": \"type-scope.Foo.vue.txt\"\n        }\n      ],\n      \"diagnostics\": []\n    },\n    {\n      \"id\": \"issue-2647-local-alias-still-checked\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/types.ts\",\n          \"source\": \"types.ts.txt\"\n        },\n        {\n          \"file\": \"src/Foo.vue\",\n          \"source\": \"type-scope-wrong-value.Foo.vue.txt\"\n        }\n      ],\n      \"diagnostics\": [\n        {\n          \"file\": \"src/Foo.vue\",\n          \"line\": 10,\n          \"column\": 7,\n          \"severity\": 1,\n          \"code\": 2322,\n          \"message\": \"Type '1' is not assignable to type 'MaybeElement'.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"issue-2648-imported-interface-props-in-template\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Base.vue\",\n          \"source\": \"interface.Base.vue.txt\"\n        },\n        {\n          \"file\": \"src/Foo.vue\",\n          \"source\": \"inherited.Foo.vue.txt\"\n        }\n      ],\n      \"diagnostics\": []\n    },\n    {\n      \"id\": \"issue-2648-imported-interface-prop-wrong-member\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Base.vue\",\n          \"source\": \"interface.Base.vue.txt\"\n        },\n        {\n          \"file\": \"src/Foo.vue\",\n          \"source\": \"inherited-wrong-member.Foo.vue.txt\"\n        }\n      ],\n      \"diagnostics\": [\n        {\n          \"file\": \"src/Foo.vue\",\n          \"line\": 9,\n          \"column\": 17,\n          \"severity\": 1,\n          \"code\": 2339,\n          \"message\": \"Property 'length' does not exist on type 'boolean'.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"issue-2649-v-slot-scope-spread\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Base.vue\",\n          \"source\": \"slot.Base.vue.txt\"\n        },\n        {\n          \"file\": \"src/Foo.vue\",\n          \"source\": \"slot-spread.Foo.vue.txt\"\n        }\n      ],\n      \"diagnostics\": []\n    },\n    {\n      \"id\": \"issue-2649-number-spread-rejected\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Base.vue\",\n          \"source\": \"slot.Base.vue.txt\"\n        },\n        {\n          \"file\": \"src/Foo.vue\",\n          \"source\": \"slot-spread-number.Foo.vue.txt\"\n        }\n      ],\n      \"diagnostics\": [\n        {\n          \"file\": \"src/Foo.vue\",\n          \"line\": 9,\n          \"column\": 21,\n          \"severity\": 1,\n          \"code\": 2698,\n          \"message\": \"Spread types may only be created from object types.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"issue-2650-exposed-instance-cast\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Base.vue\",\n          \"source\": \"expose.Base.vue.txt\"\n        },\n        {\n          \"file\": \"src/Foo.vue\",\n          \"source\": \"cast.Foo.vue.txt\"\n        }\n      ],\n      \"diagnostics\": []\n    },\n    {\n      \"id\": \"issue-2650-exposed-instance-missing-member\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Base.vue\",\n          \"source\": \"expose.Base.vue.txt\"\n        },\n        {\n          \"file\": \"src/Foo.vue\",\n          \"source\": \"cast-typo.Foo.vue.txt\"\n        }\n      ],\n      \"diagnostics\": [\n        {\n          \"file\": \"src/Foo.vue\",\n          \"line\": 12,\n          \"column\": 50,\n          \"severity\": 1,\n          \"code\": 2551,\n          \"message\": \"Property 'syncModelValu' does not exist on type '$ComponentInstance'. Did you mean 'syncModelValue'?\"\n        }\n      ]\n    }\n  ]\n}\n"
+      },
+      "inputs": [
+        {
+          "path": "tests/_fixtures/differential/typechecker/recent-type-regressions-2651/tsconfig.json.txt",
+          "bytes": 179,
+          "sha256": "1c527226a15d6c5b6204ece1efc333308251f5e6c21680b355aaaf811d333047",
+          "body": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"noEmit\": true\n  },\n  \"include\": [\"src/**/*\"]\n}"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/recent-type-regressions-2651/expose.Base.vue.txt",
+          "bytes": 98,
+          "sha256": "d1158d1fd1a021ea5696af0bd0cbbdd6852ac300a56746dd1b4a647e8cddc168",
+          "body": "<script setup lang=\"ts\">\nfunction syncModelValue() {}\ndefineExpose({ syncModelValue });\n</script>\n"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/recent-type-regressions-2651/cast-typo.Foo.vue.txt",
+          "bytes": 371,
+          "sha256": "3f63a340cd32f21aac2ab4db760ede707aee4e43421b924e0b24b9c0c80645aa",
+          "body": "<script setup lang=\"ts\">\nimport { ref, watchEffect } from \"vue\";\nimport type { ComponentPublicInstance } from \"vue\";\nimport Base from \"./Base.vue\";\n\ntype MaybeElement = ComponentPublicInstance | null;\n\nconst current = ref<MaybeElement>(null);\n\nwatchEffect(() => {\n  if (current.value) {\n    (current.value as InstanceType<typeof Base>).syncModelValu();\n  }\n});\n</script>\n"
+        }
+      ],
+      "previousDiagnostics": [
+        {
+          "file": "src/Foo.vue",
+          "line": 12,
+          "column": 50,
+          "severity": 1,
+          "code": 2551,
+          "message": "Property 'syncModelValu' does not exist on type '$ComponentInstance'. Did you mean 'syncModelValue'?"
+        }
+      ],
+      "currentDiagnostics": [
+        {
+          "file": "src/Foo.vue",
+          "line": 12,
+          "column": 50,
+          "severity": 1,
+          "code": 2551,
+          "message": "Property 'syncModelValu' does not exist on type 'NoInfer<$ComponentInstance>'. Did you mean 'syncModelValue'?"
+        }
+      ],
+      "changes": [
+        {
+          "index": 0,
+          "before": "Property 'syncModelValu' does not exist on type '$ComponentInstance'. Did you mean 'syncModelValue'?",
+          "after": "Property 'syncModelValu' does not exist on type 'NoInfer<$ComponentInstance>'. Did you mean 'syncModelValue'?"
+        }
+      ]
+    },
+    {
+      "pack": "tsx-sfc-component-props-5962",
+      "case": "tsx-reserved-key-and-ref-on-sfc",
+      "frozenPack": {
+        "path": "tests/_fixtures/differential/typechecker/tsx-sfc-component-props-5962/cases.json",
+        "bytes": 7123,
+        "sha256": "03017afd1ac88bc95476cfb14f79b5131d141b180899fa1d569fff675ffff49d",
+        "body": "{\n  \"version\": 1,\n  \"issue\": 6879,\n  \"historicalIssue\": 5962,\n  \"regressionCommit\": \"788000753c5c6bab73faedebc979a18d6db735e2\",\n  \"sourceRevision\": \"788000753c5c6bab73faedebc979a18d6db735e2\",\n  \"diagnosticContract\": {\n    \"requiredTier\": \"T1\",\n    \"positionBase\": 1,\n    \"positions\": \"authored UTF16 start\",\n    \"comparison\": \"all production diagnostics in returned order\",\n    \"missingFields\": [\n      \"end\",\n      \"relatedInformation\",\n      \"raw backend diagnostics\"\n    ],\n    \"native\": \"unsupported\"\n  },\n  \"cases\": [\n    {\n      \"id\": \"tsx-catch-all-emit-listener-props\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Child.vue\",\n          \"source\": \"catch-all.Child.vue.txt\"\n        },\n        {\n          \"file\": \"src/Parent.tsx\",\n          \"source\": \"catch-all.Parent.tsx.txt\"\n        }\n      ],\n      \"diagnostics\": []\n    },\n    {\n      \"id\": \"tsx-catch-all-emits-wrong-label-type\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Child.vue\",\n          \"source\": \"catch-all.Child.vue.txt\"\n        },\n        {\n          \"file\": \"src/Parent.tsx\",\n          \"source\": \"catch-all-bad-label.Parent.tsx.txt\"\n        }\n      ],\n      \"diagnostics\": [\n        {\n          \"file\": \"src/Parent.tsx\",\n          \"line\": 5,\n          \"column\": 5,\n          \"severity\": 1,\n          \"code\": 2322,\n          \"message\": \"Type 'number' is not assignable to type 'string'.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"tsx-reserved-key-and-ref-on-sfc\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Child.vue\",\n          \"source\": \"reserved.Child.vue.txt\"\n        },\n        {\n          \"file\": \"src/Parent.tsx\",\n          \"source\": \"reserved.Parent.tsx.txt\"\n        }\n      ],\n      \"diagnostics\": [\n        {\n          \"file\": \"src/Parent.tsx\",\n          \"line\": 5,\n          \"column\": 40,\n          \"severity\": 1,\n          \"code\": 2322,\n          \"message\": \"Type '(value: InstanceType<typeof Child> | null) => void' is not assignable to type 'VNodeRef | undefined'.\\nType '(value: InstanceType<typeof Child> | null) => void' is not assignable to type '(ref: Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null, refs: Record<...>) => void'.\\nTypes of parameters 'value' and 'ref' are incompatible.\\nType 'Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null' is not assignable to type '$ComponentInstance | null'.\\nType 'Element' is not assignable to type '$ComponentInstance'.\\nType 'Element' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots\"\n        }\n      ]\n    },\n    {\n      \"id\": \"tsx-reserved-key-and-ref-wrong-label-type\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Child.vue\",\n          \"source\": \"reserved.Child.vue.txt\"\n        },\n        {\n          \"file\": \"src/Parent.tsx\",\n          \"source\": \"reserved-bad-label.Parent.tsx.txt\"\n        }\n      ],\n      \"diagnostics\": [\n        {\n          \"file\": \"src/Parent.tsx\",\n          \"line\": 5,\n          \"column\": 40,\n          \"severity\": 1,\n          \"code\": 2322,\n          \"message\": \"Type '(value: InstanceType<typeof Child> | null) => void' is not assignable to type 'VNodeRef | undefined'.\\nType '(value: InstanceType<typeof Child> | null) => void' is not assignable to type '(ref: Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null, refs: Record<...>) => void'.\\nTypes of parameters 'value' and 'ref' are incompatible.\\nType 'Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null' is not assignable to type '$ComponentInstance | null'.\\nType 'Element' is not assignable to type '$ComponentInstance'.\\nType 'Element' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots\"\n        },\n        {\n          \"file\": \"src/Parent.tsx\",\n          \"line\": 5,\n          \"column\": 55,\n          \"severity\": 1,\n          \"code\": 2322,\n          \"message\": \"Type 'number' is not assignable to type 'string'.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"tsx-union-component-prop-keys\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Alpha.vue\",\n          \"source\": \"Alpha.vue.txt\"\n        },\n        {\n          \"file\": \"src/Beta.vue\",\n          \"source\": \"Beta.vue.txt\"\n        },\n        {\n          \"file\": \"src/Parent.tsx\",\n          \"source\": \"union.Parent.tsx.txt\"\n        }\n      ],\n      \"diagnostics\": []\n    },\n    {\n      \"id\": \"tsx-union-component-wrong-alpha-type\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Alpha.vue\",\n          \"source\": \"Alpha.vue.txt\"\n        },\n        {\n          \"file\": \"src/Beta.vue\",\n          \"source\": \"Beta.vue.txt\"\n        },\n        {\n          \"file\": \"src/Parent.tsx\",\n          \"source\": \"union-bad-alpha.Parent.tsx.txt\"\n        }\n      ],\n      \"diagnostics\": [\n        {\n          \"file\": \"src/Parent.tsx\",\n          \"line\": 11,\n          \"column\": 11,\n          \"severity\": 1,\n          \"code\": 2322,\n          \"message\": \"Type '{ alpha: number; beta: number; }' is not assignable to type 'IntrinsicAttributes & ((Pick<$AuthoredKeyWitness<{ alpha: unknown; }>, \\\"alpha\\\"> & Partial<Props> & Partial<$KebabProps<Props>> & ... 6 more ... & ComponentCustomProps) | (Pick<...> & ... 9 more ... & { ...; }))'.\\nType '{ alpha: number; beta: number; }' is not assignable to type 'IntrinsicAttributes & Pick<$AuthoredKeyWitness<{ alpha: unknown; }>, never> & Partial<Props> & Partial<$KebabProps<Props>> & ... 7 more ... & { ...; }'.\\nProperty '__vizeInvalidComponentProps' is missing in type '{ alpha: number; beta: number; }' but required in type '{ readonly __vizeInvalidComponentProps: { readonly missing: \\\"beta\\\"; readonly extra: \\\"alpha\\\"; }; }'.\"\n        }\n      ]\n    }\n  ]\n}\n"
+      },
+      "inputs": [
+        {
+          "path": "tests/_fixtures/differential/typechecker/tsx-sfc-component-props-5962/tsconfig.json.txt",
+          "bytes": 258,
+          "sha256": "467d58344712e0ff2d7e747af2c76ee0e2a38d038b1dc779e780e0cc3b5168ce",
+          "body": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"jsx\": \"preserve\",\n    \"jsxImportSource\": \"vue\",\n    \"noEmit\": true,\n    \"skipLibCheck\": true\n  },\n  \"include\": [\"src/**/*\"]\n}"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/tsx-sfc-component-props-5962/reserved.Child.vue.txt",
+          "bytes": 124,
+          "sha256": "f1f24636e677f69ad12081caff95a24d11b93e8c8b4a865fa202c2704888b1dd",
+          "body": "<script setup lang=\"ts\">\ndefineProps<{ label?: string }>()\n</script>\n\n<template>\n  <button>{{ label }}</button>\n</template>\n"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/tsx-sfc-component-props-5962/reserved.Parent.tsx.txt",
+          "bytes": 182,
+          "sha256": "9e12af42f10761936e1db8da1d238ed59c368b9a79dba9aa332f564f2f4c4b8a",
+          "body": "import Child from './Child.vue'\n\nconst childRef = (value: InstanceType<typeof Child> | null) => { void value }\n\nexport default () => <Child key=\"save\" ref={childRef} label=\"Save\" />\n"
+        }
+      ],
+      "previousDiagnostics": [
+        {
+          "file": "src/Parent.tsx",
+          "line": 5,
+          "column": 40,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type '(value: InstanceType<typeof Child> | null) => void' is not assignable to type 'VNodeRef | undefined'.\nType '(value: InstanceType<typeof Child> | null) => void' is not assignable to type '(ref: Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null, refs: Record<...>) => void'.\nTypes of parameters 'value' and 'ref' are incompatible.\nType 'Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null' is not assignable to type '$ComponentInstance | null'.\nType 'Element' is not assignable to type '$ComponentInstance'.\nType 'Element' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots"
+        }
+      ],
+      "currentDiagnostics": [
+        {
+          "file": "src/Parent.tsx",
+          "line": 5,
+          "column": 40,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type '(value: InstanceType<typeof Child> | null) => void' is not assignable to type 'VNodeRef | undefined'.\nType '(value: InstanceType<typeof Child> | null) => void' is not assignable to type '(ref: Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null, refs: Record<...>) => void'.\nTypes of parameters 'value' and 'ref' are incompatible.\nType 'Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null' is not assignable to type 'NoInfer<$ComponentInstance> | null'.\nType 'Element' is not assignable to type '$ComponentInstance'.\nType 'Element' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots"
+        }
+      ],
+      "changes": [
+        {
+          "index": 0,
+          "before": "Type '(value: InstanceType<typeof Child> | null) => void' is not assignable to type 'VNodeRef | undefined'.\nType '(value: InstanceType<typeof Child> | null) => void' is not assignable to type '(ref: Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null, refs: Record<...>) => void'.\nTypes of parameters 'value' and 'ref' are incompatible.\nType 'Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null' is not assignable to type '$ComponentInstance | null'.\nType 'Element' is not assignable to type '$ComponentInstance'.\nType 'Element' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots",
+          "after": "Type '(value: InstanceType<typeof Child> | null) => void' is not assignable to type 'VNodeRef | undefined'.\nType '(value: InstanceType<typeof Child> | null) => void' is not assignable to type '(ref: Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null, refs: Record<...>) => void'.\nTypes of parameters 'value' and 'ref' are incompatible.\nType 'Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null' is not assignable to type 'NoInfer<$ComponentInstance> | null'.\nType 'Element' is not assignable to type '$ComponentInstance'.\nType 'Element' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots"
+        }
+      ]
+    },
+    {
+      "pack": "component-render-h-props-9855",
+      "case": "missing-and-wrong-props",
+      "frozenPack": {
+        "path": "tests/_fixtures/differential/typechecker/component-render-h-props-9855/cases.json",
+        "bytes": 2586,
+        "sha256": "9e5bb91fd64abba40ee30ad3555af02d3b06c521f5ae09eee780f67f0caa4819",
+        "body": "{\n  \"version\": 1,\n  \"issue\": 6879,\n  \"historicalIssue\": 9855,\n  \"regressionCommit\": \"f15ca234a4bdd73bde9caea07e652f3a345eb342\",\n  \"sourceRevision\": \"f15ca234a4bdd73bde9caea07e652f3a345eb342\",\n  \"diagnosticContract\": {\n    \"requiredTier\": \"T1\",\n    \"positionBase\": 1,\n    \"positions\": \"authored UTF16 start\",\n    \"comparison\": \"all production diagnostics in returned order\",\n    \"missingFields\": [\n      \"end\",\n      \"relatedInformation\",\n      \"raw backend diagnostics\"\n    ],\n    \"native\": \"unsupported\"\n  },\n  \"cases\": [\n    {\n      \"id\": \"missing-and-wrong-props\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Counter.vue\",\n          \"source\": \"src/Counter.vue.txt\"\n        },\n        {\n          \"file\": \"src/render.ts\",\n          \"source\": \"src/render.ts.txt\"\n        }\n      ],\n      \"diagnostics\": [\n        {\n          \"file\": \"src/render.ts\",\n          \"line\": 4,\n          \"column\": 35,\n          \"severity\": 1,\n          \"code\": 2769,\n          \"message\": \"No overload matches this call.\\nThe last overload gave the following error.\\nArgument of type '{}' is not assignable to parameter of type 'VNodeProps & { __v_isVNode?: undefined; [Symbol.iterator]?: undefined; } & Record<string, any> & { $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<...>; } & ComponentCustomProperties & Pick<...>'.\\nType '{}' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots\"\n        },\n        {\n          \"file\": \"src/render.ts\",\n          \"line\": 5,\n          \"column\": 33,\n          \"severity\": 1,\n          \"code\": 2769,\n          \"message\": \"No overload matches this call.\\nThe last overload gave the following error.\\nArgument of type '{ count: string; }' is not assignable to parameter of type 'VNodeProps & { __v_isVNode?: undefined; [Symbol.iterator]?: undefined; } & Record<string, any> & { $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<...>; } & ComponentCustomProperties & Pick<...>'.\\nType '{ count: string; }' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots\"\n        }\n      ]\n    }\n  ]\n}\n"
+      },
+      "inputs": [
+        {
+          "path": "tests/_fixtures/differential/typechecker/component-render-h-props-9855/tsconfig.json.txt",
+          "bytes": 230,
+          "sha256": "e36b280dce185f4be85cbff1838c0ee06d8d7a46b38b3e63df995c0decd7b13b",
+          "body": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"noEmit\": true\n  },\n  \"vueCompilerOptions\": { \"strictTemplates\": true }, \"include\": [\"src/**/*\"]\n}"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/component-render-h-props-9855/src/Counter.vue.txt",
+          "bytes": 144,
+          "sha256": "683ecf26044730e8ed0007636d810fd1306d33fd68dad675f26ef44e0f51d852",
+          "body": "<script setup lang=\"ts\">\ndefineProps<{ count: number; label?: string }>();\n</script>\n<template><span>{{ label }}: {{ count }}</span></template>\n"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/component-render-h-props-9855/src/render.ts.txt",
+          "bytes": 202,
+          "sha256": "56b3c17668215a27a6fd32a5f6914bb403413db366e5ceb7393bf2d7e4b95940",
+          "body": "import { h } from \"vue\";\nimport Counter from \"./Counter.vue\";\n\nexport const missing = h(Counter, {});\nexport const wrong = h(Counter, { count: \"three\" });\nexport const valid = h(Counter, { count: 3 });\n"
+        }
+      ],
+      "previousDiagnostics": [
+        {
+          "file": "src/render.ts",
+          "line": 4,
+          "column": 35,
+          "severity": 1,
+          "code": 2769,
+          "message": "No overload matches this call.\nThe last overload gave the following error.\nArgument of type '{}' is not assignable to parameter of type 'VNodeProps & { __v_isVNode?: undefined; [Symbol.iterator]?: undefined; } & Record<string, any> & { $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<...>; } & Readonly<...> & ComponentCustomProperties & Pick<...>'.\nType '{}' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots"
+        },
+        {
+          "file": "src/render.ts",
+          "line": 5,
+          "column": 35,
+          "severity": 1,
+          "code": 2769,
+          "message": "No overload matches this call.\nThe last overload gave the following error.\nType 'string' is not assignable to type 'number'."
+        }
+      ],
+      "currentDiagnostics": [
+        {
+          "file": "src/render.ts",
+          "line": 4,
+          "column": 35,
+          "severity": 1,
+          "code": 2769,
+          "message": "No overload matches this call.\nThe last overload gave the following error.\nArgument of type '{}' is not assignable to parameter of type 'VNodeProps & { __v_isVNode?: undefined; [Symbol.iterator]?: undefined; } & Record<string, any> & NoInfer<$ComponentInstance>'.\nType '{}' is not assignable to type '$ComponentInstance'.\nType '{}' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots"
+        },
+        {
+          "file": "src/render.ts",
+          "line": 5,
+          "column": 35,
+          "severity": 1,
+          "code": 2769,
+          "message": "No overload matches this call.\nThe last overload gave the following error.\nType 'string' is not assignable to type 'number'."
+        }
+      ],
+      "changes": [
+        {
+          "index": 0,
+          "before": "No overload matches this call.\nThe last overload gave the following error.\nArgument of type '{}' is not assignable to parameter of type 'VNodeProps & { __v_isVNode?: undefined; [Symbol.iterator]?: undefined; } & Record<string, any> & { $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<...>; } & Readonly<...> & ComponentCustomProperties & Pick<...>'.\nType '{}' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots",
+          "after": "No overload matches this call.\nThe last overload gave the following error.\nArgument of type '{}' is not assignable to parameter of type 'VNodeProps & { __v_isVNode?: undefined; [Symbol.iterator]?: undefined; } & Record<string, any> & NoInfer<$ComponentInstance>'.\nType '{}' is not assignable to type '$ComponentInstance'.\nType '{}' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots"
+        }
+      ]
+    },
+    {
+      "pack": "tsx-sfc-component-props-5962",
+      "case": "tsx-reserved-key-and-ref-wrong-label-type",
+      "frozenPack": {
+        "path": "tests/_fixtures/differential/typechecker/tsx-sfc-component-props-5962/cases.json",
+        "bytes": 7123,
+        "sha256": "03017afd1ac88bc95476cfb14f79b5131d141b180899fa1d569fff675ffff49d",
+        "body": "{\n  \"version\": 1,\n  \"issue\": 6879,\n  \"historicalIssue\": 5962,\n  \"regressionCommit\": \"788000753c5c6bab73faedebc979a18d6db735e2\",\n  \"sourceRevision\": \"788000753c5c6bab73faedebc979a18d6db735e2\",\n  \"diagnosticContract\": {\n    \"requiredTier\": \"T1\",\n    \"positionBase\": 1,\n    \"positions\": \"authored UTF16 start\",\n    \"comparison\": \"all production diagnostics in returned order\",\n    \"missingFields\": [\n      \"end\",\n      \"relatedInformation\",\n      \"raw backend diagnostics\"\n    ],\n    \"native\": \"unsupported\"\n  },\n  \"cases\": [\n    {\n      \"id\": \"tsx-catch-all-emit-listener-props\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Child.vue\",\n          \"source\": \"catch-all.Child.vue.txt\"\n        },\n        {\n          \"file\": \"src/Parent.tsx\",\n          \"source\": \"catch-all.Parent.tsx.txt\"\n        }\n      ],\n      \"diagnostics\": []\n    },\n    {\n      \"id\": \"tsx-catch-all-emits-wrong-label-type\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Child.vue\",\n          \"source\": \"catch-all.Child.vue.txt\"\n        },\n        {\n          \"file\": \"src/Parent.tsx\",\n          \"source\": \"catch-all-bad-label.Parent.tsx.txt\"\n        }\n      ],\n      \"diagnostics\": [\n        {\n          \"file\": \"src/Parent.tsx\",\n          \"line\": 5,\n          \"column\": 5,\n          \"severity\": 1,\n          \"code\": 2322,\n          \"message\": \"Type 'number' is not assignable to type 'string'.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"tsx-reserved-key-and-ref-on-sfc\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Child.vue\",\n          \"source\": \"reserved.Child.vue.txt\"\n        },\n        {\n          \"file\": \"src/Parent.tsx\",\n          \"source\": \"reserved.Parent.tsx.txt\"\n        }\n      ],\n      \"diagnostics\": [\n        {\n          \"file\": \"src/Parent.tsx\",\n          \"line\": 5,\n          \"column\": 40,\n          \"severity\": 1,\n          \"code\": 2322,\n          \"message\": \"Type '(value: InstanceType<typeof Child> | null) => void' is not assignable to type 'VNodeRef | undefined'.\\nType '(value: InstanceType<typeof Child> | null) => void' is not assignable to type '(ref: Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null, refs: Record<...>) => void'.\\nTypes of parameters 'value' and 'ref' are incompatible.\\nType 'Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null' is not assignable to type '$ComponentInstance | null'.\\nType 'Element' is not assignable to type '$ComponentInstance'.\\nType 'Element' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots\"\n        }\n      ]\n    },\n    {\n      \"id\": \"tsx-reserved-key-and-ref-wrong-label-type\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Child.vue\",\n          \"source\": \"reserved.Child.vue.txt\"\n        },\n        {\n          \"file\": \"src/Parent.tsx\",\n          \"source\": \"reserved-bad-label.Parent.tsx.txt\"\n        }\n      ],\n      \"diagnostics\": [\n        {\n          \"file\": \"src/Parent.tsx\",\n          \"line\": 5,\n          \"column\": 40,\n          \"severity\": 1,\n          \"code\": 2322,\n          \"message\": \"Type '(value: InstanceType<typeof Child> | null) => void' is not assignable to type 'VNodeRef | undefined'.\\nType '(value: InstanceType<typeof Child> | null) => void' is not assignable to type '(ref: Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null, refs: Record<...>) => void'.\\nTypes of parameters 'value' and 'ref' are incompatible.\\nType 'Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null' is not assignable to type '$ComponentInstance | null'.\\nType 'Element' is not assignable to type '$ComponentInstance'.\\nType 'Element' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots\"\n        },\n        {\n          \"file\": \"src/Parent.tsx\",\n          \"line\": 5,\n          \"column\": 55,\n          \"severity\": 1,\n          \"code\": 2322,\n          \"message\": \"Type 'number' is not assignable to type 'string'.\"\n        }\n      ]\n    },\n    {\n      \"id\": \"tsx-union-component-prop-keys\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Alpha.vue\",\n          \"source\": \"Alpha.vue.txt\"\n        },\n        {\n          \"file\": \"src/Beta.vue\",\n          \"source\": \"Beta.vue.txt\"\n        },\n        {\n          \"file\": \"src/Parent.tsx\",\n          \"source\": \"union.Parent.tsx.txt\"\n        }\n      ],\n      \"diagnostics\": []\n    },\n    {\n      \"id\": \"tsx-union-component-wrong-alpha-type\",\n      \"inputs\": [\n        {\n          \"file\": \"tsconfig.json\",\n          \"source\": \"tsconfig.json.txt\"\n        },\n        {\n          \"file\": \"src/Alpha.vue\",\n          \"source\": \"Alpha.vue.txt\"\n        },\n        {\n          \"file\": \"src/Beta.vue\",\n          \"source\": \"Beta.vue.txt\"\n        },\n        {\n          \"file\": \"src/Parent.tsx\",\n          \"source\": \"union-bad-alpha.Parent.tsx.txt\"\n        }\n      ],\n      \"diagnostics\": [\n        {\n          \"file\": \"src/Parent.tsx\",\n          \"line\": 11,\n          \"column\": 11,\n          \"severity\": 1,\n          \"code\": 2322,\n          \"message\": \"Type '{ alpha: number; beta: number; }' is not assignable to type 'IntrinsicAttributes & ((Pick<$AuthoredKeyWitness<{ alpha: unknown; }>, \\\"alpha\\\"> & Partial<Props> & Partial<$KebabProps<Props>> & ... 6 more ... & ComponentCustomProps) | (Pick<...> & ... 9 more ... & { ...; }))'.\\nType '{ alpha: number; beta: number; }' is not assignable to type 'IntrinsicAttributes & Pick<$AuthoredKeyWitness<{ alpha: unknown; }>, never> & Partial<Props> & Partial<$KebabProps<Props>> & ... 7 more ... & { ...; }'.\\nProperty '__vizeInvalidComponentProps' is missing in type '{ alpha: number; beta: number; }' but required in type '{ readonly __vizeInvalidComponentProps: { readonly missing: \\\"beta\\\"; readonly extra: \\\"alpha\\\"; }; }'.\"\n        }\n      ]\n    }\n  ]\n}\n"
+      },
+      "inputs": [
+        {
+          "path": "tests/_fixtures/differential/typechecker/tsx-sfc-component-props-5962/tsconfig.json.txt",
+          "bytes": 258,
+          "sha256": "467d58344712e0ff2d7e747af2c76ee0e2a38d038b1dc779e780e0cc3b5168ce",
+          "body": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"jsx\": \"preserve\",\n    \"jsxImportSource\": \"vue\",\n    \"noEmit\": true,\n    \"skipLibCheck\": true\n  },\n  \"include\": [\"src/**/*\"]\n}"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/tsx-sfc-component-props-5962/reserved.Child.vue.txt",
+          "bytes": 124,
+          "sha256": "f1f24636e677f69ad12081caff95a24d11b93e8c8b4a865fa202c2704888b1dd",
+          "body": "<script setup lang=\"ts\">\ndefineProps<{ label?: string }>()\n</script>\n\n<template>\n  <button>{{ label }}</button>\n</template>\n"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/tsx-sfc-component-props-5962/reserved-bad-label.Parent.tsx.txt",
+          "bytes": 179,
+          "sha256": "52a1810e844e55d27b8a3a3cb301194c8e5b75acdd5b41aba3c1ad23576984cd",
+          "body": "import Child from './Child.vue'\n\nconst childRef = (value: InstanceType<typeof Child> | null) => { void value }\n\nexport default () => <Child key=\"save\" ref={childRef} label={1} />\n"
+        }
+      ],
+      "previousDiagnostics": [
+        {
+          "file": "src/Parent.tsx",
+          "line": 5,
+          "column": 40,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type '(value: InstanceType<typeof Child> | null) => void' is not assignable to type 'VNodeRef | undefined'.\nType '(value: InstanceType<typeof Child> | null) => void' is not assignable to type '(ref: Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null, refs: Record<...>) => void'.\nTypes of parameters 'value' and 'ref' are incompatible.\nType 'Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null' is not assignable to type '$ComponentInstance | null'.\nType 'Element' is not assignable to type '$ComponentInstance'.\nType 'Element' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots"
+        },
+        {
+          "file": "src/Parent.tsx",
+          "line": 5,
+          "column": 55,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'number' is not assignable to type 'string'."
+        }
+      ],
+      "currentDiagnostics": [
+        {
+          "file": "src/Parent.tsx",
+          "line": 5,
+          "column": 40,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type '(value: InstanceType<typeof Child> | null) => void' is not assignable to type 'VNodeRef | undefined'.\nType '(value: InstanceType<typeof Child> | null) => void' is not assignable to type '(ref: Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null, refs: Record<...>) => void'.\nTypes of parameters 'value' and 'ref' are incompatible.\nType 'Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null' is not assignable to type 'NoInfer<$ComponentInstance> | null'.\nType 'Element' is not assignable to type '$ComponentInstance'.\nType 'Element' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots"
+        },
+        {
+          "file": "src/Parent.tsx",
+          "line": 5,
+          "column": 55,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'number' is not assignable to type 'string'."
+        }
+      ],
+      "changes": [
+        {
+          "index": 0,
+          "before": "Type '(value: InstanceType<typeof Child> | null) => void' is not assignable to type 'VNodeRef | undefined'.\nType '(value: InstanceType<typeof Child> | null) => void' is not assignable to type '(ref: Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null, refs: Record<...>) => void'.\nTypes of parameters 'value' and 'ref' are incompatible.\nType 'Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null' is not assignable to type '$ComponentInstance | null'.\nType 'Element' is not assignable to type '$ComponentInstance'.\nType 'Element' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots",
+          "after": "Type '(value: InstanceType<typeof Child> | null) => void' is not assignable to type 'VNodeRef | undefined'.\nType '(value: InstanceType<typeof Child> | null) => void' is not assignable to type '(ref: Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null, refs: Record<...>) => void'.\nTypes of parameters 'value' and 'ref' are incompatible.\nType 'Element | ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, ... 4 more ..., any> | null' is not assignable to type 'NoInfer<$ComponentInstance> | null'.\nType 'Element' is not assignable to type '$ComponentInstance'.\nType 'Element' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots"
+        }
+      ]
+    }
+  ]
+}

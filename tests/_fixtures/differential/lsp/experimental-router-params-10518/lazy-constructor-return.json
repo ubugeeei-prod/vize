@@ -1,0 +1,155 @@
+{
+  "schema": "vize.experimental-router-lazy-constructor-return.v1",
+  "sourceIssue": 14325,
+  "qualificationCredit": false,
+  "sourceProducerSha256": "bf62b6127c34d1ff1875baa4ec544f4cdcf322d8310f74eb231b399360bc022d",
+  "entries": [
+    {
+      "previous": {
+        "file": "lf.valid.public-instance-props.virtual.ts.txt",
+        "bytes": 15802,
+        "sha256": "186252ef6817e2ed8a4ef02ed359de48f0223e7ebaf012dcb0305fd678b30613"
+      },
+      "historicalPrevious": {
+        "file": "lf.valid.public-instance-props.virtual.ts.txt",
+        "bytes": 15802,
+        "sha256": "186252ef6817e2ed8a4ef02ed359de48f0223e7ebaf012dcb0305fd678b30613"
+      },
+      "observedKind": "valid",
+      "current": {
+        "file": "lf.valid.lazy-constructor-return.virtual.ts.txt",
+        "bytes": 15811,
+        "sha256": "d372a8d52bc3e1fec05547efa389833cb52811fa288a88dca1a2db02a2b88982"
+      }
+    },
+    {
+      "previous": {
+        "file": "lf.invalid.public-instance-props.virtual.ts.txt",
+        "bytes": 15806,
+        "sha256": "3a8b21ae0154c1d983f56238e07b77def71e65b93861a25df5d56dbe984ae46c"
+      },
+      "historicalPrevious": {
+        "file": "lf.invalid.public-instance-props.virtual.ts.txt",
+        "bytes": 15806,
+        "sha256": "3a8b21ae0154c1d983f56238e07b77def71e65b93861a25df5d56dbe984ae46c"
+      },
+      "observedKind": "invalid",
+      "current": {
+        "file": "lf.invalid.lazy-constructor-return.virtual.ts.txt",
+        "bytes": 15815,
+        "sha256": "fb4efc85a6a010db050b515e1062414776879ead233efcb8abb0ee8c4ca560d1"
+      }
+    },
+    {
+      "previous": {
+        "file": "crlf.valid.public-instance-props.virtual.ts.txt",
+        "bytes": 15802,
+        "sha256": "3e1ba277a485d83ac24ac2ba79712f8004d01f42d07f6a1aaed5cb67c31d31e6"
+      },
+      "historicalPrevious": {
+        "file": "crlf.valid.public-instance-props.virtual.ts.txt",
+        "bytes": 15802,
+        "sha256": "3e1ba277a485d83ac24ac2ba79712f8004d01f42d07f6a1aaed5cb67c31d31e6"
+      },
+      "observedKind": "valid",
+      "current": {
+        "file": "crlf.valid.lazy-constructor-return.virtual.ts.txt",
+        "bytes": 15811,
+        "sha256": "c4e3e85333fda036293eeb4e06e9c81732f12f4c760297732a7be47b0f3c3b52"
+      }
+    },
+    {
+      "previous": {
+        "file": "crlf.invalid.public-instance-props.virtual.ts.txt",
+        "bytes": 15806,
+        "sha256": "bbe7e68fcfc415a0e732044ceee4234f80ebd5da4a123a6951153db53a1fbd57"
+      },
+      "historicalPrevious": {
+        "file": "crlf.invalid.public-instance-props.virtual.ts.txt",
+        "bytes": 15806,
+        "sha256": "bbe7e68fcfc415a0e732044ceee4234f80ebd5da4a123a6951153db53a1fbd57"
+      },
+      "observedKind": "invalid",
+      "current": {
+        "file": "crlf.invalid.lazy-constructor-return.virtual.ts.txt",
+        "bytes": 15815,
+        "sha256": "4f60fdaa5f5e613f2eed6c1d58f6009b01f10fdcabb3e5461197b32599ef139c"
+      }
+    },
+    {
+      "previous": {
+        "file": "explicit.valid.public-instance-props.virtual.ts.txt",
+        "bytes": 15730,
+        "sha256": "6afb0cf825c4fdfd328cc33f315b0dc42ff6807cc802f690c226ca25ddd9ff12"
+      },
+      "historicalPrevious": {
+        "file": "explicit.valid.public-instance-props.virtual.ts.txt",
+        "bytes": 15730,
+        "sha256": "6afb0cf825c4fdfd328cc33f315b0dc42ff6807cc802f690c226ca25ddd9ff12"
+      },
+      "observedKind": "valid",
+      "current": {
+        "file": "explicit.valid.lazy-constructor-return.virtual.ts.txt",
+        "bytes": 15739,
+        "sha256": "16191b4718ebf10775764dee0b0f49a00c1a4e50cf2106684efd9d0a4c893274"
+      }
+    },
+    {
+      "previous": {
+        "file": "explicit.invalid.public-0.838.0-original-input.virtual.ts.txt",
+        "bytes": 15730,
+        "sha256": "6afb0cf825c4fdfd328cc33f315b0dc42ff6807cc802f690c226ca25ddd9ff12"
+      },
+      "historicalPrevious": {
+        "file": "explicit.invalid.public-instance-props.virtual.ts.txt",
+        "bytes": 15663,
+        "sha256": "c6b49a70ef33a29acb12f841391ae794f35af961e757acce78d867629d975834"
+      },
+      "observedKind": "valid",
+      "current": {
+        "file": "explicit.invalid.lazy-constructor-return.virtual.ts.txt",
+        "bytes": 15739,
+        "sha256": "16191b4718ebf10775764dee0b0f49a00c1a4e50cf2106684efd9d0a4c893274"
+      }
+    }
+  ],
+  "expectedPackets": [
+    {
+      "previous": {
+        "file": "lf.lazy-constructor-return-predecessor.json",
+        "bytes": 12831,
+        "sha256": "4ada5535b29e77a9d7abe6e3e7fa6473f01e69ac4b877f39a83deda9373e33c4"
+      },
+      "current": {
+        "file": "lf.expected.json",
+        "bytes": 12835,
+        "sha256": "805eda6ee608c1f9bb94e3196b6328c2f7262e44987e6e9819433ee6c863491c"
+      }
+    },
+    {
+      "previous": {
+        "file": "crlf.lazy-constructor-return-predecessor.json",
+        "bytes": 12871,
+        "sha256": "7f42be3b1cf53305576f79516af771414650dc6a1cd06453da8f2e722e971859"
+      },
+      "current": {
+        "file": "crlf.expected.json",
+        "bytes": 12875,
+        "sha256": "a685657bb5792ec0792675875e0f2c02e9b20fc2ab5dff48b9439204607d7a20"
+      }
+    },
+    {
+      "previous": {
+        "file": "explicit.lazy-constructor-return-predecessor.json",
+        "bytes": 12863,
+        "sha256": "6b6cb006a3e4cb9fee3a3ffd0440341d3dc97d909867e3b790497a6a9ac75a65"
+      },
+      "current": {
+        "file": "explicit.expected.json",
+        "bytes": 12867,
+        "sha256": "f56009ee35e708904a3fdf20650acc69827b9aa64380cdc28ac8a5a28b441b2c"
+      }
+    }
+  ],
+  "completionDataPositions": {}
+}

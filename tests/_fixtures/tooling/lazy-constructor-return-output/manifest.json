@@ -1,0 +1,1510 @@
+{
+  "schema": "vize.lazyConstructorReturnOutput.v1",
+  "source": {
+    "path": "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs",
+    "sha256": "bf62b6127c34d1ff1875baa4ec544f4cdcf322d8310f74eb231b399360bc022d"
+  },
+  "predecessors": {
+    "file": "predecessors.json.gz",
+    "bytes": 474741,
+    "sha256": "ecc363f368ffe88c45a94b985a729879ac091e55bb4c0679054de15a7d29492f"
+  },
+  "files": [
+    {
+      "path": "crates/vize/tests/snapshots/integration__build_declaration_emit_cli__build_dts_emits_declarations_alongside_compiled_js_slot_reexport.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 18080,
+        "sha256": "e7e5647dfa60ace5d79500b58535cb271d5959df1bbbbfc547eec5574f5066b9"
+      },
+      "after": {
+        "bytes": 18089,
+        "sha256": "7365e93ee46ccdda32c0cb0c17b74b9cb94a2bfb302565e156ee77c8ee210bb4"
+      }
+    },
+    {
+      "path": "crates/vize/tests/snapshots/integration__check_cli__check_can_emit_declarations_slot_reexport.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 17831,
+        "sha256": "bac46f402590733adaaf4ffb41dde368c829bacefdf61551cefe376073efd822"
+      },
+      "after": {
+        "bytes": 17819,
+        "sha256": "f16913dcaf669be0e4fd3f5696cb943dd1cc23b4f87fda5d0bd011dba6834832"
+      }
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__loose_is_listener_tests__loose_is_listener_declared_emit_child.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 23734,
+        "sha256": "4ae66d4049ee2f4ce98f924ea706e4c55a9cbc270b13237a86576a828d932064"
+      },
+      "after": {
+        "bytes": 23724,
+        "sha256": "179e3e9a890685bd4a73619370e6cdfd21002ae6a5f9f01132cd1d04b911da15"
+      }
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__loose_is_listener_tests__loose_is_listener_declared_emit_parent.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 40766,
+        "sha256": "7e476174ff341cb596a0c0650d0346b2656a7507d790642c979745c0ae1a3271"
+      },
+      "after": {
+        "bytes": 40756,
+        "sha256": "b18cf7f8e73212e64c774fd8ba4160f04204e5ca60eb2de9e610c00283d95ed6"
+      }
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__loose_is_listener_tests__loose_is_listener_untyped_targets.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 71648,
+        "sha256": "69b37066590b7806ae85ab68a46d844138eaf97a866fd0a5991ce6a9add1a660"
+      },
+      "after": {
+        "bytes": 71657,
+        "sha256": "4e768c324588083a533a69992fb7e57bdb284a6fe9321f76f11af9a2e2c23583"
+      }
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_auto_import_stubs_skip_imported_names.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 19083,
+        "sha256": "080fe0b97583e88c51eb06d22045fecc2803a2b44ffdabca7207906b0fdafe6a"
+      },
+      "after": {
+        "bytes": 19073,
+        "sha256": "863fc1271ab9f095aa3560e5ad2470268e06af375bb700d2f6ab44ba39a7da60"
+      }
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_component_prop_checks_respect_same_element_vif_guard.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 30117,
+        "sha256": "ba12f19a46907656e785ac69036b72ebc3371cbf12a4dff6956b75b1ce991a13"
+      },
+      "after": {
+        "bytes": 30107,
+        "sha256": "c56264a5533b901f706fa41a62ccea835d4230ec182bf5aff703c60589c826a9"
+      }
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_kebab_case_component_names_typed_registry.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 46258,
+        "sha256": "cfe2a8330b3a3a1ede83c1eb641f75aebf9fbaa9e6b60c129621e99760c94780"
+      },
+      "after": {
+        "bytes": 46248,
+        "sha256": "4842ecb2666022f1eb4a7af9cbb4c3a97fa8fb0294ebb5d6de5d3ffebcf46ebb"
+      }
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_multiple_event_handlers.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 21231,
+        "sha256": "3dbb3d8cbbb621c7cb465d0d19ec6dbc9623820d6dc433ea34277279c237a946"
+      },
+      "after": {
+        "bytes": 21221,
+        "sha256": "4d280f133b3461fddcf560563a2132987a332ce491093212aa01f804c50f5883"
+      }
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_nested_vif_velse_chain.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 20769,
+        "sha256": "ad96aefa159b2485a8de267c208cc795d71bc127b7887d2cde14c05d5a59709f"
+      },
+      "after": {
+        "bytes": 20759,
+        "sha256": "8c6b1b785e11b1d344a68f569ce36451f6af82bdb8c5e68040734a4ae8d7199e"
+      }
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_reserved_prop_and_hyphenated_slot_names.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 37865,
+        "sha256": "3a0e7612dda963d8b5566370f977c7dfedace9775abad6ad35bc4ab6181c09a9"
+      },
+      "after": {
+        "bytes": 37855,
+        "sha256": "8293ace589cf137b15d304c262cee3df8d20b01fe6e3992d74a2aaaf1c202252"
+      }
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_scoped_slot_expressions.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 37363,
+        "sha256": "6020ff3245339325487fc837c13b58ceeb24c055cc8c8f56beb881cac93c970d"
+      },
+      "after": {
+        "bytes": 37353,
+        "sha256": "62a766d0141a8e1adbd58ede43a5b4a7dc6cf52e3d03a1ad5166f8e70d47c1af"
+      }
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_template_binding_unwraps.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 20662,
+        "sha256": "5cb2c1ca644327dfee7dc48f4ee6f3b1647d110b66bf76a389f6c71ec1db0ea0"
+      },
+      "after": {
+        "bytes": 20652,
+        "sha256": "62882ffa60c90861483b5b287bd64d4bf77c7ae743e0fb663eaa5edf52c8cce3"
+      }
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_vfor_component_props_in_scope.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 30498,
+        "sha256": "4650b84e58817f239284ba7deb1d290297c670442497b8532df0bd3a6e863c07"
+      },
+      "after": {
+        "bytes": 30488,
+        "sha256": "e2763678f70f3144e1c3b4d28ac9883e3911687abb6dea4b53f32523563923c2"
+      }
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_vfor_component_props_source_nested_in_vif_is_wrapped_for_narrowing.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 29964,
+        "sha256": "857eab8a185514d824f24c60ea91657e1b381f30d9e2ff1b8151edb20ac219d9"
+      },
+      "after": {
+        "bytes": 29954,
+        "sha256": "c52885e34e7562a5be5475a83e50800da9589762c6e47bb24b2d5fd87e6349f9"
+      }
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_vfor_destructuring_scope.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 21029,
+        "sha256": "8f803d794b831c27f25c1895a934e146366f74c82abfc892f6be276f48784ca0"
+      },
+      "after": {
+        "bytes": 21019,
+        "sha256": "3d5b4bd6dca2ddd8d40073c13f505cda860c8939537b6ccb957fd0dbbf80392e"
+      }
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_vfor_source_nested_in_vif_is_wrapped_for_narrowing.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 20359,
+        "sha256": "89b714edd9f534e6db0b9d7ad9d6ded99c8866114308e6bfe65cde424865c01d"
+      },
+      "after": {
+        "bytes": 20349,
+        "sha256": "343fc116584ce2008ebd814111c056ca28a01fa0ac18ab5993cb5d91e07c3db0"
+      }
+    },
+    {
+      "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_vfor_with_nested_vif_in_body_is_not_wrapped.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 20285,
+        "sha256": "d1547dd131258f40093ff038de78fc8b38dbd9997c7a8f2f935ece8c64874e84"
+      },
+      "after": {
+        "bytes": 20275,
+        "sha256": "bfa104a8aa2d7d271b19b678c2f0eb9e6ace7e4ac06748f1e2ad738e70fd943c"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/component_function_ref_contract.rs",
+      "kind": "diagnostic-source",
+      "before": {
+        "bytes": 7183,
+        "sha256": "6d613a5ba4faadb3f6baa9885ca8c986623edf436373761fe9c794660f1d10b8"
+      },
+      "after": {
+        "bytes": 6055,
+        "sha256": "1bdfd4459c0a5b20260a3c56228136879112c177d40f84ba6163641ba4c2d834"
+      },
+      "diagnosticCount": 10,
+      "previousDiagnostics": [
+        [
+          "src/Invalid.vue",
+          2322,
+          "12:11:error Type '(el: number) => void' is not assignable to type '__Emits_0_prop_ref'.\nTypes of parameters 'el' and 'ref' are incompatible.\nType '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit) | null' is not assignable to type 'number'.\nType 'null' is not assignable to type 'number'."
+        ],
+        [
+          "src/Invalid.vue",
+          2322,
+          "13:11:error Type '(el: HTMLElement | null) => void' is not assignable to type '__Emits_0_prop_ref'.\nTypes of parameters 'el' and 'ref' are incompatible.\nType '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit) | null' is not assignable to type 'HTMLElement | null'.\nType '{ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit' is not assignable to type 'HTMLElement | null'.\nType '{ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 317 more."
+        ],
+        [
+          "src/Invalid.vue",
+          2322,
+          "14:11:error Type '(el: Element | ComponentPublicInstance) => void' is not assignable to type '__Emits_0_prop_ref'.\nTypes of parameters 'el' and 'ref' are incompatible.\nType '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit) | null' is not assignable to type 'Element | ComponentPublicInstance'.\nType 'null' is not assignable to type 'Element | ComponentPublicInstance'."
+        ],
+        [
+          "src/Invalid.vue",
+          2322,
+          "15:11:error Type '(el: ({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit) | null, refs: number) => void' is not assignable to type '__Emits_0_prop_ref'.\nTypes of parameters 'refs' and 'refs' are incompatible.\nType 'Record<string, any>' is not assignable to type 'number'."
+        ],
+        [
+          "src/Invalid.vue",
+          2322,
+          "20:23:error Type '(el: number) => void' is not assignable to type '__Generic_8_prop_ref'.\nTypes of parameters 'el' and 'ref' are incompatible.\nType '({ focus: () => void; } & { $: ComponentInternalInstance; $data: {}; $props: {}; $attrs: Attrs; $refs: Data; $slots: Readonly<InternalSlots>; ... 8 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined): WatchStopHandle; } & ... 4 more ... & {}) | null' is not assignable to type 'number'.\nType 'null' is not assignable to type 'number'."
+        ],
+        [
+          "src/Invalid.vue",
+          2339,
+          "17:30:error Property 'missing' does not exist on type '{ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit'."
+        ],
+        [
+          "src/Invalid.vue",
+          2339,
+          "19:42:error Property 'missing' does not exist on type '$Slots'."
+        ],
+        [
+          "src/Invalid.vue",
+          2339,
+          "21:42:error Property 'missing' does not exist on type '{ focus: () => void; } & { $: ComponentInternalInstance; $data: {}; $props: {}; $attrs: Attrs; $refs: Data; $slots: Readonly<InternalSlots>; ... 8 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined): WatchStopHandle; } & ... 4 more ... & {}'."
+        ],
+        [
+          "src/Invalid.vue",
+          2345,
+          "16:34:error Argument of type '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit) | null' is not assignable to parameter of type 'number'.\nType 'null' is not assignable to type 'number'."
+        ],
+        [
+          "src/Invalid.vue",
+          2345,
+          "18:36:error Argument of type '\"missing\"' is not assignable to parameter of type 'never'."
+        ]
+      ],
+      "currentDiagnostics": [
+        [
+          "src/Invalid.vue",
+          2322,
+          "12:11:error Type '(el: number) => void' is not assignable to type '__Emits_0_prop_ref'.\nTypes of parameters 'el' and 'ref' are incompatible.\nType '(NoInfer<$ComponentInstance> & $ComponentRefEmit) | null' is not assignable to type 'number'.\nType 'null' is not assignable to type 'number'."
+        ],
+        [
+          "src/Invalid.vue",
+          2322,
+          "13:11:error Type '(el: HTMLElement | null) => void' is not assignable to type '__Emits_0_prop_ref'.\nTypes of parameters 'el' and 'ref' are incompatible.\nType '(NoInfer<$ComponentInstance> & $ComponentRefEmit) | null' is not assignable to type 'HTMLElement | null'.\nType 'NoInfer<$ComponentInstance> & $ComponentRefEmit' is not assignable to type 'HTMLElement | null'.\nType 'NoInfer<$ComponentInstance> & $ComponentRefEmit' is not assignable to type 'HTMLElement'.\nType '{ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \"placed\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 317 more."
+        ],
+        [
+          "src/Invalid.vue",
+          2322,
+          "14:11:error Type '(el: Element | ComponentPublicInstance) => void' is not assignable to type '__Emits_0_prop_ref'.\nTypes of parameters 'el' and 'ref' are incompatible.\nType '(NoInfer<$ComponentInstance> & $ComponentRefEmit) | null' is not assignable to type 'Element | ComponentPublicInstance'.\nType 'null' is not assignable to type 'Element | ComponentPublicInstance'."
+        ],
+        [
+          "src/Invalid.vue",
+          2322,
+          "15:11:error Type '(el: (NoInfer<$ComponentInstance> & $ComponentRefEmit) | null, refs: number) => void' is not assignable to type '__Emits_0_prop_ref'.\nTypes of parameters 'refs' and 'refs' are incompatible.\nType 'Record<string, any>' is not assignable to type 'number'."
+        ],
+        [
+          "src/Invalid.vue",
+          2322,
+          "20:23:error Type '(el: number) => void' is not assignable to type '__Generic_8_prop_ref'.\nTypes of parameters 'el' and 'ref' are incompatible.\nType '({ focus: () => void; } & { $: ComponentInternalInstance; $data: {}; $props: {}; $attrs: Attrs; $refs: Data; $slots: Readonly<InternalSlots>; ... 8 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined): WatchStopHandle; } & ... 4 more ... & {}) | null' is not assignable to type 'number'.\nType 'null' is not assignable to type 'number'."
+        ],
+        [
+          "src/Invalid.vue",
+          2339,
+          "17:30:error Property 'missing' does not exist on type 'NoInfer<$ComponentInstance> & $ComponentRefEmit'."
+        ],
+        [
+          "src/Invalid.vue",
+          2339,
+          "19:42:error Property 'missing' does not exist on type '$Slots'."
+        ],
+        [
+          "src/Invalid.vue",
+          2339,
+          "21:42:error Property 'missing' does not exist on type '{ focus: () => void; } & { $: ComponentInternalInstance; $data: {}; $props: {}; $attrs: Attrs; $refs: Data; $slots: Readonly<InternalSlots>; ... 8 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined): WatchStopHandle; } & ... 4 more ... & {}'."
+        ],
+        [
+          "src/Invalid.vue",
+          2345,
+          "16:34:error Argument of type '(NoInfer<$ComponentInstance> & $ComponentRefEmit) | null' is not assignable to parameter of type 'number'.\nType 'null' is not assignable to type 'number'."
+        ],
+        [
+          "src/Invalid.vue",
+          2345,
+          "18:36:error Argument of type '\"missing\"' is not assignable to parameter of type 'never'."
+        ]
+      ],
+      "hunks": [
+        {
+          "before": "\"12:11:error Type '(el: number) => void' is not assignable to type '__Emits_0_prop_ref'.\\nTypes of parameters 'el' and 'ref' are incompatible.\\nType '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit) | null' is not assignable to type 'number'.\\nType 'null' is not assignable to type 'number'.\"",
+          "after": "\"12:11:error Type '(el: number) => void' is not assignable to type '__Emits_0_prop_ref'.\\nTypes of parameters 'el' and 'ref' are incompatible.\\nType '(NoInfer<$ComponentInstance> & $ComponentRefEmit) | null' is not assignable to type 'number'.\\nType 'null' is not assignable to type 'number'.\"",
+          "file": "src/Invalid.vue",
+          "code": 2322,
+          "position": []
+        },
+        {
+          "before": "\"13:11:error Type '(el: HTMLElement | null) => void' is not assignable to type '__Emits_0_prop_ref'.\\nTypes of parameters 'el' and 'ref' are incompatible.\\nType '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit) | null' is not assignable to type 'HTMLElement | null'.\\nType '{ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit' is not assignable to type 'HTMLElement | null'.\\nType '{ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 317 more.\"",
+          "after": "\"13:11:error Type '(el: HTMLElement | null) => void' is not assignable to type '__Emits_0_prop_ref'.\\nTypes of parameters 'el' and 'ref' are incompatible.\\nType '(NoInfer<$ComponentInstance> & $ComponentRefEmit) | null' is not assignable to type 'HTMLElement | null'.\\nType 'NoInfer<$ComponentInstance> & $ComponentRefEmit' is not assignable to type 'HTMLElement | null'.\\nType 'NoInfer<$ComponentInstance> & $ComponentRefEmit' is not assignable to type 'HTMLElement'.\\nType '{ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 317 more.\"",
+          "file": "src/Invalid.vue",
+          "code": 2322,
+          "position": []
+        },
+        {
+          "before": "\"14:11:error Type '(el: Element | ComponentPublicInstance) => void' is not assignable to type '__Emits_0_prop_ref'.\\nTypes of parameters 'el' and 'ref' are incompatible.\\nType '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit) | null' is not assignable to type 'Element | ComponentPublicInstance'.\\nType 'null' is not assignable to type 'Element | ComponentPublicInstance'.\"",
+          "after": "\"14:11:error Type '(el: Element | ComponentPublicInstance) => void' is not assignable to type '__Emits_0_prop_ref'.\\nTypes of parameters 'el' and 'ref' are incompatible.\\nType '(NoInfer<$ComponentInstance> & $ComponentRefEmit) | null' is not assignable to type 'Element | ComponentPublicInstance'.\\nType 'null' is not assignable to type 'Element | ComponentPublicInstance'.\"",
+          "file": "src/Invalid.vue",
+          "code": 2322,
+          "position": []
+        },
+        {
+          "before": "\"15:11:error Type '(el: ({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit) | null, refs: number) => void' is not assignable to type '__Emits_0_prop_ref'.\\nTypes of parameters 'refs' and 'refs' are incompatible.\\nType 'Record<string, any>' is not assignable to type 'number'.\"",
+          "after": "\"15:11:error Type '(el: (NoInfer<$ComponentInstance> & $ComponentRefEmit) | null, refs: number) => void' is not assignable to type '__Emits_0_prop_ref'.\\nTypes of parameters 'refs' and 'refs' are incompatible.\\nType 'Record<string, any>' is not assignable to type 'number'.\"",
+          "file": "src/Invalid.vue",
+          "code": 2322,
+          "position": []
+        },
+        {
+          "before": "\"17:30:error Property 'missing' does not exist on type '{ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit'.\"",
+          "after": "\"17:30:error Property 'missing' does not exist on type 'NoInfer<$ComponentInstance> & $ComponentRefEmit'.\"",
+          "file": "src/Invalid.vue",
+          "code": 2339,
+          "position": []
+        },
+        {
+          "before": "\"16:34:error Argument of type '({ $props: Props & $EmitPropsFromOptions<{ placed: (id: number) => any; }>; readonly __vizeRawProps?: Props | undefined; $emit: (event: \\\"placed\\\", id: number) => void; $slots: $Slots; } & ... 4 more ... & $ComponentRefEmit) | null' is not assignable to parameter of type 'number'.\\nType 'null' is not assignable to type 'number'.\"",
+          "after": "\"16:34:error Argument of type '(NoInfer<$ComponentInstance> & $ComponentRefEmit) | null' is not assignable to parameter of type 'number'.\\nType 'null' is not assignable to type 'number'.\"",
+          "file": "src/Invalid.vue",
+          "code": 2345,
+          "position": []
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/component_function_ref_instance.rs",
+      "kind": "diagnostic-source",
+      "before": {
+        "bytes": 2946,
+        "sha256": "9d10fd71ef7430e408ec655eaaec9be527837ce2461daba8ae2bb5cb0586ee54"
+      },
+      "after": {
+        "bytes": 2965,
+        "sha256": "988a6132de705bcb1f70abee542ba89be6e327c8f2453e9904992ea728001895"
+      },
+      "diagnosticCount": 3,
+      "previousDiagnostics": [
+        [
+          "src/App.vue",
+          2322,
+          "9:44:error Type '$ComponentInstance | null' is not assignable to type 'number'.\nType 'null' is not assignable to type 'number'."
+        ],
+        [
+          "src/App.vue",
+          2339,
+          "11:30:error Property 'missing' does not exist on type '{ $: ComponentInternalInstance; $data: {}; $props: Partial<{}> & Omit<{} & VNodeProps & AllowedComponentProps & ComponentCustomProps, never>; ... 11 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined): WatchStopHandle; } & ... 9 more ... & Pick<...>'."
+        ],
+        [
+          "src/App.vue",
+          2339,
+          "8:40:error Property 'blur' does not exist on type '$ComponentInstance'."
+        ]
+      ],
+      "currentDiagnostics": [
+        [
+          "src/App.vue",
+          2322,
+          "9:44:error Type 'NoInfer<$ComponentInstance> | null' is not assignable to type 'number'.\nType 'null' is not assignable to type 'number'."
+        ],
+        [
+          "src/App.vue",
+          2339,
+          "11:30:error Property 'missing' does not exist on type '{ $: ComponentInternalInstance; $data: {}; $props: Partial<{}> & Omit<{} & VNodeProps & AllowedComponentProps & ComponentCustomProps, never>; ... 11 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined): WatchStopHandle; } & ... 6 more ... & NoInfer...'."
+        ],
+        [
+          "src/App.vue",
+          2339,
+          "8:40:error Property 'blur' does not exist on type 'NoInfer<$ComponentInstance>'."
+        ]
+      ],
+      "hunks": [
+        {
+          "before": "\"9:44:error Type '$ComponentInstance | null' is not assignable to type 'number'.\\nType 'null' is not assignable to type 'number'.\"",
+          "after": "\"9:44:error Type 'NoInfer<$ComponentInstance> | null' is not assignable to type 'number'.\\nType 'null' is not assignable to type 'number'.\"",
+          "file": "src/App.vue",
+          "code": 2322,
+          "position": []
+        },
+        {
+          "before": "\"11:30:error Property 'missing' does not exist on type '{ $: ComponentInternalInstance; $data: {}; $props: Partial<{}> & Omit<{} & VNodeProps & AllowedComponentProps & ComponentCustomProps, never>; ... 11 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined): WatchStopHandle; } & ... 9 more ... & Pick<...>'.\"",
+          "after": "\"11:30:error Property 'missing' does not exist on type '{ $: ComponentInternalInstance; $data: {}; $props: Partial<{}> & Omit<{} & VNodeProps & AllowedComponentProps & ComponentCustomProps, never>; ... 11 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined): WatchStopHandle; } & ... 6 more ... & NoInfer...'.\"",
+          "file": "src/App.vue",
+          "code": 2339,
+          "position": []
+        },
+        {
+          "before": "\"8:40:error Property 'blur' does not exist on type '$ComponentInstance'.\"",
+          "after": "\"8:40:error Property 'blur' does not exist on type 'NoInfer<$ComponentInstance>'.\"",
+          "file": "src/App.vue",
+          "code": 2339,
+          "position": []
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/component_render_h_props.rs",
+      "kind": "diagnostic-source",
+      "before": {
+        "bytes": 4487,
+        "sha256": "20ecfc0444175807b605bb7a4e8656b4709a7f1faf80112a60d7ce9299a859a1"
+      },
+      "after": {
+        "bytes": 4383,
+        "sha256": "a80b7e92c6eb03684f371a148f709ac8c1feb81f4b8c48f63918ff6f5f641736"
+      },
+      "diagnosticCount": 2,
+      "previousDiagnostics": [
+        [
+          "src/render.ts",
+          2769,
+          "4:35:error No overload matches this call.\nThe last overload gave the following error.\nArgument of type '{}' is not assignable to parameter of type 'VNodeProps & { __v_isVNode?: undefined; [Symbol.iterator]?: undefined; } & Record<string, any> & { $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<...>; } & Readonly<...> & ComponentCustomProperties & Pick<...>'.\nType '{}' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots"
+        ],
+        [
+          "src/render.ts",
+          2769,
+          "5:35:error No overload matches this call.\nThe last overload gave the following error.\nType 'string' is not assignable to type 'number'."
+        ]
+      ],
+      "currentDiagnostics": [
+        [
+          "src/render.ts",
+          2769,
+          "4:35:error No overload matches this call.\nThe last overload gave the following error.\nArgument of type '{}' is not assignable to parameter of type 'VNodeProps & { __v_isVNode?: undefined; [Symbol.iterator]?: undefined; } & Record<string, any> & NoInfer<$ComponentInstance>'.\nType '{}' is not assignable to type '$ComponentInstance'.\nType '{}' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots"
+        ],
+        [
+          "src/render.ts",
+          2769,
+          "5:35:error No overload matches this call.\nThe last overload gave the following error.\nType 'string' is not assignable to type 'number'."
+        ]
+      ],
+      "hunks": [
+        {
+          "before": "\"4:35:error No overload matches this call.\\nThe last overload gave the following error.\\nArgument of type '{}' is not assignable to parameter of type 'VNodeProps & { __v_isVNode?: undefined; [Symbol.iterator]?: undefined; } & Record<string, any> & { $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<...>; } & Readonly<...> & ComponentCustomProperties & Pick<...>'.\\nType '{}' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots\"",
+          "after": "\"4:35:error No overload matches this call.\\nThe last overload gave the following error.\\nArgument of type '{}' is not assignable to parameter of type 'VNodeProps & { __v_isVNode?: undefined; [Symbol.iterator]?: undefined; } & Record<string, any> & NoInfer<$ComponentInstance>'.\\nType '{}' is not assignable to type '$ComponentInstance'.\\nType '{}' is missing the following properties from type '{ $props: Props; readonly __vizeRawProps?: Props | undefined; $emit: (event: string, ...args: any[]) => void; $slots: Readonly<InternalSlots>; }': $props, $emit, $slots\"",
+          "file": "src/render.ts",
+          "code": 2769,
+          "position": []
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/imported_component_ref_expose.rs",
+      "kind": "diagnostic-source",
+      "before": {
+        "bytes": 10714,
+        "sha256": "bd1dbb4c639e458a0ad1872b547d48feecf4c2268174ec57f96fa3d5cda5392e"
+      },
+      "after": {
+        "bytes": 10723,
+        "sha256": "7cb5c9483eef95caab226fef54a642abe4710d6897b4b8d3914b1c2bbfa40598"
+      },
+      "diagnosticCount": 7,
+      "previousDiagnostics": [
+        [
+          "src/NegativeControls.vue",
+          2322,
+          "Type 'number' is not assignable to type 'string'.",
+          6,
+          16
+        ],
+        [
+          "src/NegativeControls.vue",
+          2322,
+          "Type 'string' is not assignable to type 'number'.",
+          8,
+          27
+        ],
+        [
+          "src/NegativeControls.vue",
+          2345,
+          "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<Props, $FallthroughAttrs>'.\nProperty 'label' is missing in type '{}' but required in type '{ readonly label: string; readonly count?: number | undefined; }'.",
+          7,
+          4
+        ],
+        [
+          "src/invalid.ts",
+          2339,
+          "Property 'absentMember' does not exist on type '$ComponentInstance'.",
+          10,
+          28
+        ],
+        [
+          "src/invalid.ts",
+          2339,
+          "Property 'absentMember' does not exist on type '$ComponentInstance'.",
+          12,
+          33
+        ],
+        [
+          "src/invalid.ts",
+          2339,
+          "Property 'absentMember' does not exist on type '$ComponentInstance'.",
+          14,
+          38
+        ],
+        [
+          "src/invalid.ts",
+          2339,
+          "Property 'secret' does not exist on type '$ComponentInstance'.",
+          7,
+          28
+        ]
+      ],
+      "currentDiagnostics": [
+        [
+          "src/NegativeControls.vue",
+          2322,
+          "Type 'number' is not assignable to type 'string'.",
+          6,
+          16
+        ],
+        [
+          "src/NegativeControls.vue",
+          2322,
+          "Type 'string' is not assignable to type 'number'.",
+          8,
+          27
+        ],
+        [
+          "src/NegativeControls.vue",
+          2345,
+          "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<Props, $FallthroughAttrs>'.\nProperty 'label' is missing in type '{}' but required in type '{ readonly label: string; readonly count?: number | undefined; }'.",
+          7,
+          4
+        ],
+        [
+          "src/invalid.ts",
+          2339,
+          "Property 'absentMember' does not exist on type '$ComponentInstance'.",
+          10,
+          28
+        ],
+        [
+          "src/invalid.ts",
+          2339,
+          "Property 'absentMember' does not exist on type '$ComponentInstance'.",
+          12,
+          33
+        ],
+        [
+          "src/invalid.ts",
+          2339,
+          "Property 'absentMember' does not exist on type 'NoInfer<$ComponentInstance>'.",
+          14,
+          38
+        ],
+        [
+          "src/invalid.ts",
+          2339,
+          "Property 'secret' does not exist on type '$ComponentInstance'.",
+          7,
+          28
+        ]
+      ],
+      "hunks": [
+        {
+          "before": "\"Property 'absentMember' does not exist on type '$ComponentInstance'.\".into(),\n                14,\n                38,",
+          "after": "\"Property 'absentMember' does not exist on type 'NoInfer<$ComponentInstance>'.\".into(),\n                14,\n                38,",
+          "file": "src/invalid.ts",
+          "code": 2339,
+          "position": [
+            14,
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/instance_input_keys.rs",
+      "kind": "diagnostic-source",
+      "before": {
+        "bytes": 7594,
+        "sha256": "e936d260f31a6c45186198997a08b31b666f6965a9cc38b9686bcb4bf2b3c971"
+      },
+      "after": {
+        "bytes": 7781,
+        "sha256": "cadd107a48fbc8e6e88eb6aa11d4673d9a570872f523fdd10a1dfb9449a8f30d"
+      },
+      "diagnosticCount": 2,
+      "previousDiagnostics": [
+        [
+          "src/UnionHost.vue",
+          2322,
+          "24:41:error Type 'string' is not assignable to type 'number'."
+        ],
+        [
+          "src/UnionHost.vue",
+          2345,
+          "25:4:error Argument of type '{ h: number; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'block' is missing in type '{ h: number; }' but required in type '{ readonly block: { id: string; type: string; }; readonly h: number; }'."
+        ]
+      ],
+      "currentDiagnostics": [
+        [
+          "src/UnionHost.vue",
+          2322,
+          "24:41:error Type 'string' is not assignable to type 'number'."
+        ],
+        [
+          "src/UnionHost.vue",
+          2345,
+          "25:4:error Argument of type '{ h: number; }' is not assignable to parameter of type '$ComponentCheckProps<__pair_CheckProps_1, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{ h: number; }' is not assignable to type '{ readonly block: { id: string; type: string; }; readonly h: number; } & $PublicComponentAttrs & Record<string, unknown>'.\nProperty 'block' is missing in type '{ h: number; }' but required in type '{ readonly block: { id: string; type: string; }; readonly h: number; }'."
+        ]
+      ],
+      "hunks": [
+        {
+          "before": "\"25:4:error Argument of type '{ h: number; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\\nProperty 'block' is missing in type '{ h: number; }' but required in type '{ readonly block: { id: string; type: string; }; readonly h: number; }'.\"",
+          "after": "\"25:4:error Argument of type '{ h: number; }' is not assignable to parameter of type '$ComponentCheckProps<__pair_CheckProps_1, $PublicComponentAttrs & Record<string, unknown>>'.\\nType '{ h: number; }' is not assignable to type '{ readonly block: { id: string; type: string; }; readonly h: number; } & $PublicComponentAttrs & Record<string, unknown>'.\\nProperty 'block' is missing in type '{ h: number; }' but required in type '{ readonly block: { id: string; type: string; }; readonly h: number; }'.\"",
+          "file": "src/UnionHost.vue",
+          "code": 2345,
+          "position": []
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__materialize_virtual_vue.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 4064,
+        "sha256": "a0cc0a93bd41c4b52dd23e377f16f8f4f2c21ede92fd623a4c3aed7fb4ba299c"
+      },
+      "after": {
+        "bytes": 4053,
+        "sha256": "fc6d169107f7fa4ca75a4a165e1a549ed3b8a69c912f44980808a44e6d94da46"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__pruned_generated_vue.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 4025,
+        "sha256": "3282d62d3f2c0106e4450c1b7070deb655a63d6f5df249aeadea16dc0faf31cc"
+      },
+      "after": {
+        "bytes": 4014,
+        "sha256": "738dbbdddc6433b235ec5ce3ca3c3dd686abd482e47caa0e70faa063976b6160"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__reexported_vue_interface_props_virtual_ts.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 7819,
+        "sha256": "95a9c60d31f04e3b2bf7ef249a714974d6e6f2b8de797ca45b15c755780ff6ee"
+      },
+      "after": {
+        "bytes": 7808,
+        "sha256": "56bcc272fa8c0b98f43774370a1a585280888fda5e241f4ba85aa77e2c34d178"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__register_vue_file_rewrites_child_imports.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 6748,
+        "sha256": "580ed54963de73cab12f3fe75fda2c7342ae0e498999f16fecdcf859f64a3ec9"
+      },
+      "after": {
+        "bytes": 6737,
+        "sha256": "9cddf0bc8b9f95585d35c5ed68bd9356f082a2985a6a9106f30adf83e9c2e906"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__register_vue_file_rewrites_options_api_export_default.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 4541,
+        "sha256": "b52032e5419b21a0ae560eba01b8a2f4689e9b25455eb5446dc1f84ee48bb409"
+      },
+      "after": {
+        "bytes": 4530,
+        "sha256": "f68b85a96d3a6e546da7350ed7dfb28dec33047b1cc8c4c623b7cc2db91ca855"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__script_parse_error_authored_virtual_ts.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 3951,
+        "sha256": "ca265719502476abecde87b8fee8699f6ab1840950271392cf6adff0b9775f5e"
+      },
+      "after": {
+        "bytes": 3940,
+        "sha256": "abd2d918c8f1255a7bfea976c3769a40149e38f02723fe6378e6a09209223da7"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__template_as_assertion_prop_virtual_ts.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 4986,
+        "sha256": "3eed750c33e04c1500615568299e788d71c22b76610cdd3a9b9ebf111749f74c"
+      },
+      "after": {
+        "bytes": 4975,
+        "sha256": "54e1d077bbbe3e97af965ad0f09121c4be8a5e5173d20ae23ac25046aa0d4e05"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__template_recovery_no_fallback_virtual_ts.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 4021,
+        "sha256": "cf56d41ff2cfd987571ae9c378dbab55faec944b731c82a24000095a45765e40"
+      },
+      "after": {
+        "bytes": 4010,
+        "sha256": "df69b8d0c8e25ed36407dc8c94a9be2d07a568bdc4f3fa31c66dec2d493afde2"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/batch/virtual_project/tests/snapshots/vize_canon__batch__virtual_project__tests__ref_arity__dialect_default_v3.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 4714,
+        "sha256": "121128ca28c44cf226f635ad731ae49a6bcb14147dd0ae93e1be7078646ab5c8"
+      },
+      "after": {
+        "bytes": 4704,
+        "sha256": "d0023ab8c8213e77da8b695a02840bb9cac7ac70c90868df677e4b4a9c3e3cb3"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/sfc_typecheck/snapshots/vize_canon__sfc_typecheck__tests__type_check_component_with_props_and_events.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 24580,
+        "sha256": "7c2bfd883111deef5eaa1b717c8a3987369b499c5a5f719f408d7d4f6f1910f9"
+      },
+      "after": {
+        "bytes": 24568,
+        "sha256": "eda6c9d4793f9a15fe14eb3bc26882621d8ac08deb3e683830522a6936d3165e"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/sfc_typecheck/snapshots/vize_canon__sfc_typecheck__tests__type_check_v_for_destructuring.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 23241,
+        "sha256": "0fdf4b61e1af4e504671e17ead15310898619015c57e9ba3324fa3f289a9f85f"
+      },
+      "after": {
+        "bytes": 23230,
+        "sha256": "61856e70f13b3c6d0e742f52c8367329eb205c1a62ea99712c9015a4d1f04711"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/sfc_typecheck/snapshots/vize_canon__sfc_typecheck__tests__type_check_virtual_ts_generation.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 21022,
+        "sha256": "8319fe3009780b0de1165498a5b46eb458485d54040d80b14f1543de9b672655"
+      },
+      "after": {
+        "bytes": 21011,
+        "sha256": "8287fb40868066e7c66c9f3d0f52ae0c3e669e719f9809029277451cf1dab7fe"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__batch__type_checker__tests__batch_type_checker_declaration_emit_outputs.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 17666,
+        "sha256": "9dbc1690f2c8d71aaa13b667cc5359da84c9fc03941d2e54a298a4e6128bdfa9"
+      },
+      "after": {
+        "bytes": 17654,
+        "sha256": "cc9e6e920ba17f0c538dd6159fb010d0cac923870d03a8a81545a04309cf27a9"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__batch__type_checker__tests__generic_props__declaration_emit__generic_declaration_emit_outputs.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 25251,
+        "sha256": "2afc711f97e31c35db7c1253b522e7cc05aefb93721b5a432056dfe82c2cdfa5"
+      },
+      "after": {
+        "bytes": 25240,
+        "sha256": "28831bbd33de1dada63a49a9eda4b1e2dfc7a0d5edf3d9d18d345a56eeee460c"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_complex_component.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 26252,
+        "sha256": "9b2c392b7fc53b2171973aebbdda538a1f3171752c6753d439cf918aa21b267e"
+      },
+      "after": {
+        "bytes": 26241,
+        "sha256": "490ab4363b0aba694da66447f8c1f699e6d35eff05c11dd73930101c6bf15ae3"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_dynamic_component.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 30243,
+        "sha256": "ac81d5445e7d541bb014c14edb0801a8a5f9a2ff61ab14945d8c1b6b58e3f87a"
+      },
+      "after": {
+        "bytes": 30232,
+        "sha256": "99315ffa7051531c445de8d78ff5b253c80a9ba01e3e405c7b3f4e326e87ba91"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_nested_v_if_v_else.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 21578,
+        "sha256": "20a57e1b1785a814292681a8983a66275c31d128dea6a94d4920e4a1819543dd"
+      },
+      "after": {
+        "bytes": 21567,
+        "sha256": "652d37c28f392fc086859f73cac539211f7e79a7163762e3a1ee961344bf7199"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_scoped_slots.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 39556,
+        "sha256": "567f245dc723f9c0b6adae8c1f0e7fdc1d154807803b47f45f5766c17287e181"
+      },
+      "after": {
+        "bytes": 39545,
+        "sha256": "9ccb2ad229d37754e8e5c7e139323808c04f56f979ad87cf1cc934dac5c0f8cd"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_simple_component.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 21062,
+        "sha256": "85ae7f4b0105b38a4e589ff44fe91a0a0ebbd87a5b8481dbeb074e1d1d336978"
+      },
+      "after": {
+        "bytes": 21052,
+        "sha256": "9a0587bed514bb931eed3db56347b3790ca233260d147c7dc58e6aecc1663482"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_template_refs.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 20774,
+        "sha256": "ecc4618cec2cf8e0866ff01250d7de77e252aa7a4743cef3503c0d58656ec91d"
+      },
+      "after": {
+        "bytes": 20763,
+        "sha256": "19bec3ff73e5b39424c6f23459769615acd9e7d4b9c7ae63a829fbc93f2d6140"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_v_for_destructuring.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 21063,
+        "sha256": "64d913f30d44fa8bdfda020d65d645b376274c35007f383ba719d9f6fecffee6"
+      },
+      "after": {
+        "bytes": 21052,
+        "sha256": "5aa602e1dddd95170f5abea7d4908c165f3f18d7b4cde19b07ba472dcd7e26b2"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_v_model.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 21253,
+        "sha256": "a0ef41af0091ef685b10fabd76e068a2fef8f7088f09536bc2b1d977e92ec669"
+      },
+      "after": {
+        "bytes": 21242,
+        "sha256": "1133fae4091141c397e78c7688ff11c75c6c7a05a661f63ef6602eb715c561cd"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_with_composables.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 20623,
+        "sha256": "d3061994a9396d006941ff5c7a68d5a206d3a51d0dcf2718c7288d40903881db"
+      },
+      "after": {
+        "bytes": 20612,
+        "sha256": "6fe2d40db3180545efac7249dc8a9fbeabe574d5be66a52fd7ee85ef225bee2a"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_with_define_model.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 24930,
+        "sha256": "4ae32da4ffbc81289471feef32d4df9c466053ad76d37d153366a4c69a09203a"
+      },
+      "after": {
+        "bytes": 24919,
+        "sha256": "985df4a563443dc38c2ac326448932cd353026d6152506843ac44f89bf75f37f"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_with_emits.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 23815,
+        "sha256": "87927bc090b48f3b21a6daf265e8d68b16ee199a39980ff4011c8a5954b337d1"
+      },
+      "after": {
+        "bytes": 23805,
+        "sha256": "7775c5e4dc53a2fd79dedb03cd15104b2d65467f70483775c34b1ee28583f442"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_with_props.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 20168,
+        "sha256": "c6cb38b8a2aadacb0ebf60d7f094bac783267ac66fa6178ffeb8d2399f63acc2"
+      },
+      "after": {
+        "bytes": 20158,
+        "sha256": "41318c02876e97c717ea5330edde63ab29a7bac7da114c671ef94853f0e9802f"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_with_slots.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 20442,
+        "sha256": "2e0d391f6e9b53bd3eab2badc48bb560ebced41c46bc5688358c2a09c6f2ed68"
+      },
+      "after": {
+        "bytes": 20431,
+        "sha256": "00cc011ba36ad12b9a8aff353c66d7d91d0d7d7da0cfee84bf9366f66fd2afde"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_with_v_for.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 21013,
+        "sha256": "11278baef7c3211184d944660676a02b2cffded2d5f5b3789c8111c308af22f2"
+      },
+      "after": {
+        "bytes": 21002,
+        "sha256": "18f00a99355f52f49e32c7107d13142b17b002b223262904e60f9c58ebc72088"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/loose_is_listener_tests/current_output/loose-targets-lazy-return.ts.txt",
+      "beforePath": "crates/vize_canon/src/virtual_ts/loose_is_listener_tests/current_output/loose-targets-public-props.ts.txt",
+      "kind": "raw",
+      "before": {
+        "bytes": 71555,
+        "sha256": "d66f44b9ee37c07d0c158a160f963a0f1adc26c968f795379615e8bc84681fac"
+      },
+      "after": {
+        "bytes": 71564,
+        "sha256": "75a2cd99acc8b99b7c7cffcdee8cf2f83baedbe2043b63b32e112ecaaed197a7"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/scope/component_events/snapshots/vize_canon__virtual_ts__scope__component_events__prop_array_share__tests__shared_listener_array_projection.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 56041,
+        "sha256": "c14a766842736967612616b76a81671ae82b1355a115ac937ba60e8c86939904"
+      },
+      "after": {
+        "bytes": 56030,
+        "sha256": "a580f99dff367cb690e632fc73bcdf65e18705b09c35294a172968f62e2b8109"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/scope/event_handler/contextual_listener/snapshots/loose_listener_complete_source_and_diagnostic_mappings.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 1414364,
+        "sha256": "db343a24bae12c3ce1e45abc5950caf57069314489fcdf0e5bcd00683643bfc6"
+      },
+      "after": {
+        "bytes": 1414561,
+        "sha256": "322ecf9ad35139fb5f0def1bcec896c7d0a9a10dc563496a0cea65590ce3a69d"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_0_Child.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 35940,
+        "sha256": "0ea24279df615739e67e97c5f8b8e610c5346dd2b6644222260edf681e6399c5"
+      },
+      "after": {
+        "bytes": 35929,
+        "sha256": "51f4b9073962554e5d4d0cbe335a69ccf473c4024a80f264dda2905a3637ca5a"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_1_Child.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 35956,
+        "sha256": "e5852b014791e54fb57c5075dfea95d8aadc51db54e9999b646a19b043106b0f"
+      },
+      "after": {
+        "bytes": 35945,
+        "sha256": "1791de6ce6691fca1b8b09d88a3cfa6b362977c1be794f9d4f2264ac70d4315d"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_2_Child.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 35962,
+        "sha256": "95bf6f0b797d94dc6b90f01c51171b49e5ebaac97a87d5395b7834004d181721"
+      },
+      "after": {
+        "bytes": 35951,
+        "sha256": "7d810b9c7e238e06165aac34b1f0d7d502f146411a7adb4e03a364d4d471b752"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_3_Child.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 36789,
+        "sha256": "8e26b4a82f63de4ad50bfa4cceff08d6401caf5158514cdbe0f23ff84866c12d"
+      },
+      "after": {
+        "bytes": 36778,
+        "sha256": "c9040d9f3c02d7e321cf5b5a151bfa49979357ed29d3c17ba4acc37506ebcd21"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_4_Child.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 35966,
+        "sha256": "3e1f1dcd84120efb8a60ce2ad9446cee4ad8d97f50524f3e74ca225d62f7d899"
+      },
+      "after": {
+        "bytes": 35955,
+        "sha256": "9395a6710e9e9cbf9e597543ad34b37b8fe9a522c94a8aa59a463888af9c4f10"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_5_Child.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 35952,
+        "sha256": "0fb3ce89b773e06dca8380c99ac5b05437b120ae23b752a6106ec8d32fe7138b"
+      },
+      "after": {
+        "bytes": 35941,
+        "sha256": "a70d618975f81143548093da357a682773271b6d53ccf96b1dff713d8a6b0729"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_6_button.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 20399,
+        "sha256": "8189e9bd0ebf37e8936550384f01a94edcfdd3035263bdf3c0af7b76bf5da98c"
+      },
+      "after": {
+        "bytes": 20388,
+        "sha256": "59cbdfc0b2ce05b84137c60df583e6610920abe0afb105732e4897b865f35d32"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_7_Transition.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 29615,
+        "sha256": "a1e7c4ef7483a9caa25e774e29c29124ee0d989405f82aa2bb1d6b0995aa76e3"
+      },
+      "after": {
+        "bytes": 29604,
+        "sha256": "9c911be71058836ac3484f72ca314d591bbbb84341e4e1ced50db225dac85680"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__dynamic_component_names_keep_runtime_keys_open.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 45338,
+        "sha256": "61fc870c7c6d1a23dca6be9e17ea0c8a9a324332761aa180d13de080f176f337"
+      },
+      "after": {
+        "bytes": 45328,
+        "sha256": "55660789ade3271a7c86025b7a39806e3c83fb27b7168eef2117864aa12593ab"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_scope_tests__scope_bound_targets_declare_their_alias_inside_that_scope.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 53249,
+        "sha256": "aefe5e31000de07796221441810c2f375f03d56bc962ce69ceeee6efc8404deb"
+      },
+      "after": {
+        "bytes": 53239,
+        "sha256": "3945f4861bc570f1ffa5441a0d7b4015d2ae93707b22bdbcef33ad4924cbd309"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_checks_external_values_with_loose_extra_attributes.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 49372,
+        "sha256": "faddb151a55cf4a2523b19ac04304a39b998c0b75287b5bb4ad2d7333d090c09"
+      },
+      "after": {
+        "bytes": 49361,
+        "sha256": "e6fbe04ce40301c79f02c8e8b5e26d4879c30804096259d30a9387fce72dbf3d"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_component_event_fallback_stays_permissive.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 69404,
+        "sha256": "a31947ce389a2a848bdaf0c07143a5bf5f78b1f23910fb19af8ba2d9f5e81894"
+      },
+      "after": {
+        "bytes": 69393,
+        "sha256": "ad7cefe59afc1e848f0ba8339e38108f94b7aca4bbb04e43acb27a50ce8b8f42"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_unresolved_keyed_props_are_unchecked_kebab_registry.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 42303,
+        "sha256": "8d9e3840234c711051ce8dfdf5d9e6f7c57fd6dd5c892bbb04ff2bc452440bdf"
+      },
+      "after": {
+        "bytes": 42292,
+        "sha256": "d0c8ae3ade383f739d5f88ec175ebb1e5b3036f41aa47af60f1f7256f6790bc3"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__vue2_dialect_unresolved_keyed_props_are_unchecked.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 32546,
+        "sha256": "b5cf74d97f677db0795d9d12bd40ea7d446f3950e0d3d0320f77096168bf6ff6"
+      },
+      "after": {
+        "bytes": 32535,
+        "sha256": "20a065c7e748b4f4b9862e0715c0c3558dbb9e61240f1dbf38140956514c91e2"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__vue2_instance_member_declarations.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 40416,
+        "sha256": "7935ff0e69ed2a46dfe3bc42b41c85736bff14037d8c20e670900f95510f694b"
+      },
+      "after": {
+        "bytes": 40405,
+        "sha256": "12f7a25325d8238faef9aedafeb15d48c05ede45befe0fc7f853ec5a9ea59caa"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/tests/vif_chain/snapshots/vize_canon__virtual_ts__tests__vif_chain__repeated_contracts__repeated_emit_resolver_projection.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 156249,
+        "sha256": "bfa65f3237ebafde45bbdd5a59a337eed0c1fc4da0f07ef26d925d4feb3ae448"
+      },
+      "after": {
+        "bytes": 156247,
+        "sha256": "cc2075b139eed8b718c94c95a98cd07b27cba89d2eef02d4e55e150e7439e13a"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/tests/vif_chain/snapshots/vize_canon__virtual_ts__tests__vif_chain__repeated_contracts__repeated_prop_value_projection.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 71142,
+        "sha256": "b97ded1cdcffa9ac61eb6e1181664622d69ec4a0dc7e23b57fee8761a8daf00c"
+      },
+      "after": {
+        "bytes": 71140,
+        "sha256": "4ab458084164f79893f4905c3764f3a7508a16d8f1b4daf810805d9efa20ce99"
+      }
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/tests/vif_chain/snapshots/vize_canon__virtual_ts__tests__vif_chain__repeated_slot_contract__repeated_slot_contract_projection.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 156253,
+        "sha256": "10a36ce444de2f22cb5331e181b7e9d10018718f93314b19af01153e0488df31"
+      },
+      "after": {
+        "bytes": 156251,
+        "sha256": "e79730d63c428746a3e69cba90cd6521c1b8015bedaf9c3ac2121dfff5c38137"
+      }
+    },
+    {
+      "path": "crates/vize_canon/tests/patterned_typechecking/snapshots/patterned_typechecking__patterned_root_virtual_ts.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 44682,
+        "sha256": "36a59937b830a7de382370adb778e71291161817ee915d6d4e65b02629996663"
+      },
+      "after": {
+        "bytes": 44672,
+        "sha256": "ed48e7354b924c475fcf9d4cd7324651acd438f3eca02c81d81f4bddb6c19058"
+      }
+    },
+    {
+      "path": "crates/vize_canon/tests/snapshots/authored_pick_inline_helpers__authored_pick_fresh_name_projection.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 42513,
+        "sha256": "c26aa372b1b79063ecda6130c3cc7d1e408ef22275c405524e15b45f9a3fb812"
+      },
+      "after": {
+        "bytes": 42502,
+        "sha256": "88dc27ed86d301dce2f2b6297ce4b44c448b8e5ca0b7b290d506add15502376b"
+      }
+    },
+    {
+      "path": "crates/vize_canon/tests/snapshots/authored_pick_inline_helpers__authored_pick_projection.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 43243,
+        "sha256": "3c571d1ff52edd9ab3891ca07163a80355a095e3e06da683c133233e306b7c52"
+      },
+      "after": {
+        "bytes": 43233,
+        "sha256": "6743586b739f214a90d7dedad207a36ba7c2c2550544e9462f9932af1e8ecefa"
+      }
+    },
+    {
+      "path": "crates/vize_canon/tests/snapshots/authored_pick_inline_helpers__uncaptured_pick_projection.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 43104,
+        "sha256": "d8ca383384f1b3a98152f94ad130258466eab072aa3ded21b4d126cbc6cbc226"
+      },
+      "after": {
+        "bytes": 43093,
+        "sha256": "bb89db3a631223420f34cb96de5c4426bc9d9b04162e844d32f334150abc5e67"
+      }
+    },
+    {
+      "path": "crates/vize_canon/tests/snapshots/setup_ambient_declarations__guarded_capture_0.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 4045,
+        "sha256": "069933c67247428295ed277369512e0a2a58854af0aa8ce3cdf3f8a3d3b9de09"
+      },
+      "after": {
+        "bytes": 4034,
+        "sha256": "a48d07b9ba1d22c6f966c1904c7bc0709e5ea53ddd4475b15ff1fb0a928816e9"
+      }
+    },
+    {
+      "path": "crates/vize_canon/tests/snapshots/setup_ambient_declarations__guarded_capture_1.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 4014,
+        "sha256": "3194d0e3f0f6ce73df0bfb64437b00a8e213f1235cd8b43cf311e90060d32784"
+      },
+      "after": {
+        "bytes": 4003,
+        "sha256": "6179fa9ccd2ae231361b70b47d81b494c04c46f5d9c06353a29206364ebff4df"
+      }
+    },
+    {
+      "path": "crates/vize_canon/tests/snapshots/setup_ambient_declarations__overload_capture.snap",
+      "kind": "snapshot",
+      "before": {
+        "bytes": 4283,
+        "sha256": "b82191c99d051709bbc7fc9054cb75a8d80fec3ce99433d521d139a1d6e9f21a"
+      },
+      "after": {
+        "bytes": 4272,
+        "sha256": "45de132227f8c2d361ea5395960887532923f1484bc293bf23a247d3279d6cbf"
+      }
+    },
+    {
+      "path": "crates/vize_maestro/tests/fixtures/split_script_checker.lazy-constructor-return.virtual.ts.txt",
+      "beforePath": "crates/vize_maestro/tests/fixtures/split_script_checker.public-instance-props.virtual.ts.txt",
+      "kind": "raw",
+      "before": {
+        "bytes": 19798,
+        "sha256": "7c5907120eda2708a497f36906989f6a8f765df4e56be9c3350b459b1220d455"
+      },
+      "after": {
+        "bytes": 19807,
+        "sha256": "49820f08db11225cc9e624cc5b2d938069978aed90f33c1c4ddc581426688ca0"
+      }
+    },
+    {
+      "path": "crates/vize_maestro/tests/snapshots/davinci_ts40_projection__davinci_ts40__child-local-import__default.snap",
+      "kind": "projection-record",
+      "before": {
+        "bytes": 2351,
+        "sha256": "2d511cf275e10795b1f2f350344337d0d2176c5895bef1090b42b44e14d1aac4"
+      },
+      "after": {
+        "bytes": 2332,
+        "sha256": "02036d8c6e64ea2672731fc528f719222b479295c9d67095f9c9ab3f049dbb86"
+      }
+    },
+    {
+      "path": "crates/vize_maestro/tests/snapshots/davinci_ts40_projection__davinci_ts40__define-model__default.snap",
+      "kind": "projection-record",
+      "before": {
+        "bytes": 2452,
+        "sha256": "06a54aae4ba0a3ba8c66188e0c976b972d1513f730955197adf5ec983b04262c"
+      },
+      "after": {
+        "bytes": 2433,
+        "sha256": "30ee371fd6dbac74273516a1f86bf7d73bf4644157e5dfb8028322990ceabbe8"
+      }
+    },
+    {
+      "path": "crates/vize_maestro/tests/snapshots/davinci_ts40_projection__davinci_ts40__dual-scripts-emits__default.snap",
+      "kind": "projection-record",
+      "before": {
+        "bytes": 2369,
+        "sha256": "64b3a13de628c744d8b3a43d710b34f8dcf2f70d3a374b20be389010e057dbed"
+      },
+      "after": {
+        "bytes": 2350,
+        "sha256": "15d6d1b37b6159193e0b7bd2086134a5d0d5dc37fd1e5be63effb4ffab8bf58e"
+      }
+    },
+    {
+      "path": "crates/vize_maestro/tests/snapshots/davinci_ts40_projection__davinci_ts40__jsx-script__default.snap",
+      "kind": "projection-record",
+      "before": {
+        "bytes": 2356,
+        "sha256": "b20325657eac47b3cecc4e73be0f3b02f259c80a44cf16323c326b1e5456baf0"
+      },
+      "after": {
+        "bytes": 2337,
+        "sha256": "cf90a3c5ba7c34deffa8a73cfb3d7640518cc385906f0b7fbda339bd7eeb245e"
+      }
+    },
+    {
+      "path": "crates/vize_maestro/tests/snapshots/davinci_ts40_projection__davinci_ts40__options-api-slots__default.snap",
+      "kind": "projection-record",
+      "before": {
+        "bytes": 2350,
+        "sha256": "ee4befca58c3b95d4274251b127b5e08c3da91f394b83516e52bdd1fc0ab40c3"
+      },
+      "after": {
+        "bytes": 2331,
+        "sha256": "47d50dd8667cd5100aacf266a08a33b3a8ecdd3466bfde8284f705264856230d"
+      }
+    },
+    {
+      "path": "crates/vize_maestro/tests/snapshots/davinci_ts40_projection__davinci_ts40__parent-local-import__default.snap",
+      "kind": "projection-record",
+      "before": {
+        "bytes": 2391,
+        "sha256": "2852609a2e6c2d1cf3d6b66f392c10e46ecb6b4253916278467b7f346419e941"
+      },
+      "after": {
+        "bytes": 2372,
+        "sha256": "b64c2a6c04836aa497eb1a6c35cdea95be353244d8891dd745948789059a01cf"
+      }
+    },
+    {
+      "path": "crates/vize_maestro/tests/snapshots/davinci_ts40_projection__davinci_ts40__parse-recovery__default.snap",
+      "kind": "projection-record",
+      "before": {
+        "bytes": 2325,
+        "sha256": "ae345283a88a9e0acb1723a9c830f76383825596b15b251d85b448bc7058ffa1"
+      },
+      "after": {
+        "bytes": 2306,
+        "sha256": "481bcb851e375fb9828056a9142e5b83700854c38deaaa40437bf2c598bfc03c"
+      }
+    },
+    {
+      "path": "crates/vize_maestro/tests/snapshots/davinci_ts40_projection__davinci_ts40__static-slot-name__default.snap",
+      "kind": "projection-record",
+      "before": {
+        "bytes": 2412,
+        "sha256": "c7ebb1be73964f42ca4a5fd4dc67001372535830c45f693bc170fbdeb62ab302"
+      },
+      "after": {
+        "bytes": 2393,
+        "sha256": "f1658448f8a7d0ba1e1f1ba0d23f453365f221413cf7736fb979eb9b7409945d"
+      }
+    },
+    {
+      "path": "crates/vize_maestro/tests/snapshots/davinci_ts40_projection__davinci_ts40__tsx-script__default.snap",
+      "kind": "projection-record",
+      "before": {
+        "bytes": 2361,
+        "sha256": "a490b1aa96abe910b1cca88c6618f49e357a69d9b6749c4d2a00a01649e24817"
+      },
+      "after": {
+        "bytes": 2342,
+        "sha256": "6ed56bfbb864732758db3f173c9d2f25c58bced5acf494cefd955d223caeda28"
+      }
+    },
+    {
+      "path": "crates/vize_maestro/tests/snapshots/davinci_ts40_projection__davinci_ts40__utf8-crlf-props__default.snap",
+      "kind": "projection-record",
+      "before": {
+        "bytes": 2363,
+        "sha256": "451ea813bdc6696a9cb4f3d85ddf2e6c9107b67b741af9ce8ea877bc6de62aee"
+      },
+      "after": {
+        "bytes": 2344,
+        "sha256": "dd5616ba37f621a446a85d604e46c61ca2e242a46d825cd8b45066149793e048"
+      }
+    },
+    {
+      "path": "crates/vize_maestro/tests/snapshots/davinci_ts40_projection__davinci_ts40__vue2-native-event__mixed-vue2__legacy-generators-disabled.snap",
+      "kind": "projection-record",
+      "before": {
+        "bytes": 2422,
+        "sha256": "782aa45c0b81deb84505b74c8a1cf0357b7471bb57c762482507b57ef29b466a"
+      },
+      "after": {
+        "bytes": 2403,
+        "sha256": "a7c1ec23cab65a05556175285c32766c64db3386ed4a2f6b03459c222afaa23d"
+      }
+    },
+    {
+      "path": "crates/vize_maestro/tests/snapshots/davinci_ts40_projection__davinci_ts40__vue2-native-event__mixed-vue2__legacy-generators-enabled.snap",
+      "kind": "projection-record",
+      "before": {
+        "bytes": 2423,
+        "sha256": "7bd7d59cd16946c9fd18386c7a79810f43f1011022adeb51f75f6492a8c8f9ea"
+      },
+      "after": {
+        "bytes": 2423,
+        "sha256": "86917da574a820d996165544530d4895bdc90f53c76e835b4eb2cf26816c1406"
+      }
+    }
+  ]
+}

@@ -5,27 +5,15 @@
 
 use crate::support::lsp_vue_project::Fixture;
 use serde_json::{Map, Value, json};
+mod authored;
 
-const PARENT: &str = r#"<script setup lang="ts">
-import { useTemplateRef } from 'vue'
-import Child from './Child.vue'
-const child = useTemplateRef<InstanceType<typeof Child>>('child')
-type ChildInstance = InstanceType<typeof Child>
-declare const instance: ChildInstance
-console.log(child.value?.$props.title, instance.$props.title)
-</script>
+const PARENT: &str = include_str!(
+    "../../../tests/_fixtures/differential/lsp/instance-hover-lazy-return-14325/Parent.vue.txt"
+);
 
-<template>
-  <Child ref="child" title="t" />
-</template>
-"#;
-
-const CHILD: &str = r#"<script setup lang="ts">
-defineProps<{ title: string }>()
-</script>
-
-<template><span>{{ title }}</span></template>
-"#;
+const CHILD: &str = include_str!(
+    "../../../tests/_fixtures/differential/lsp/instance-hover-lazy-return-14325/Child.vue.txt"
+);
 
 #[test]
 fn instance_hovers_name_the_public_instance() {

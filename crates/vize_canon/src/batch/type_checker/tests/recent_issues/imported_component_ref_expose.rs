@@ -111,7 +111,7 @@ fn imported_component_refs_match_the_vue_tsc_public_surface() {
             (
                 "src/invalid.ts".into(),
                 Some(2339),
-                "Property 'absentMember' does not exist on type '$ComponentInstance'.".into(),
+                "Property 'absentMember' does not exist on type 'NoInfer<$ComponentInstance>'.".into(),
                 14,
                 38,
             ),

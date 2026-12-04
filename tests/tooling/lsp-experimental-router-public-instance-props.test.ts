@@ -6,6 +6,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { custody, generatedGolden } from "./support/lsp/experimental-router-goldens.ts";
 import { beforeReadonlyPublicProps } from "../_helpers/public-instance-props-output-transition.ts";
+import { lazyConstructorReturnExpectedPredecessor } from "./support/lsp/experimental-router-lazy-constructor-return.ts";
 import { publicInstancePropsPredecessor } from "./support/lsp/experimental-router-public-instance-props.ts";
 
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
@@ -17,7 +18,7 @@ test("all six complete router outputs retain their authenticated historical ance
   assert.equal(receipt.entries.length, 6);
   for (const variant of ["lf", "crlf", "explicit"]) {
     const expected = JSON.parse(
-      fs.readFileSync(path.join(custody, `${variant}.expected.json`), "utf8"),
+      lazyConstructorReturnExpectedPredecessor(custody, variant).toString(),
     );
     for (const kind of ["valid", "invalid"] as const) {
       const entry = expected.generated[kind];
@@ -36,7 +37,9 @@ test("every complete router request, response and diagnostic packet remains unch
   assert.equal(receipt.expectedPackets.length, 3);
   for (const packet of receipt.expectedPackets) {
     const read = (entry: { file: string; bytes: number; sha256: string }) => {
-      const bytes = fs.readFileSync(path.join(custody, entry.file));
+      const bytes = /^(lf|crlf|explicit)\.expected\.json$/u.test(entry.file)
+        ? lazyConstructorReturnExpectedPredecessor(custody, entry.file.split(".")[0]!)
+        : fs.readFileSync(path.join(custody, entry.file));
       assert.equal(bytes.length, entry.bytes);
       assert.equal(sha(bytes), entry.sha256);
       return JSON.parse(bytes.toString());

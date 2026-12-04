@@ -1,0 +1,5 @@
+{
+  "compilerOptions": { "strict": true, "module": "preserve", "moduleResolution": "bundler", "target": "es2022", "noEmit": true, "skipLibCheck": true, "lib": ["ES2023", "DOM"] },
+  "contentMappers": [{ "package": "vize", "extensions": [".vue"] }],
+  "include": ["src"]
+}

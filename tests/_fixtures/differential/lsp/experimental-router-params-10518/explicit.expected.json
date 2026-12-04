@@ -447,12 +447,12 @@
   },
   "generated": {
     "valid": {
-      "file": "explicit.valid.public-instance-props.virtual.ts.txt",
-      "sha256": "6afb0cf825c4fdfd328cc33f315b0dc42ff6807cc802f690c226ca25ddd9ff12"
+      "file": "explicit.valid.lazy-constructor-return.virtual.ts.txt",
+      "sha256": "16191b4718ebf10775764dee0b0f49a00c1a4e50cf2106684efd9d0a4c893274"
     },
     "invalid": {
-      "file": "explicit.invalid.public-instance-props.virtual.ts.txt",
-      "sha256": "c6b49a70ef33a29acb12f841391ae794f35af961e757acce78d867629d975834"
+      "file": "explicit.invalid.lazy-constructor-return.virtual.ts.txt",
+      "sha256": "16191b4718ebf10775764dee0b0f49a00c1a4e50cf2106684efd9d0a4c893274"
     }
   }
 }

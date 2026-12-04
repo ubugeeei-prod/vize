@@ -1,0 +1,38 @@
+{
+  "schema": "vize.lazyConstructorReturnDiagnosticSpan.v1",
+  "issue": 14325,
+  "source": "crates/vize/tests/content_mapper_tsgo_cli/custom_properties_lazy_14325.rs",
+  "before": {
+    "bytes": 4874,
+    "sha256": "c246e95e40d982ddf6ca78a032ef4529effaf00f016859974538d3c241649674",
+    "recursiveRead": {
+      "code": 5114,
+      "line": 6,
+      "column": 10
+    }
+  },
+  "after": {
+    "recursiveRead": {
+      "code": 5114,
+      "line": 6,
+      "column": 1
+    },
+    "bytes": 5882,
+    "sha256": "bbdb25bf431f357b53cb9bfc64edeb4b10e61cde35ac14c9c55edf945169391f"
+  },
+  "reference": {
+    "path": "plain-property-read.ts.txt",
+    "bytes": 158,
+    "sha256": "9d9dc7c4a08643af3107b586728d307eb611fec1d77b499d8c5bd438add861bc",
+    "contentMapper": false,
+    "hosts": [
+      "typescript@7.1.0-beta",
+      "tsrs@7.1.0-beta.tsrs8"
+    ],
+    "diagnostic": {
+      "code": 5114,
+      "line": 6,
+      "column": 1
+    }
+  }
+}

@@ -52,17 +52,17 @@ fn function_refs_on_components_receive_the_component_instance() {
             (
                 "src/App.vue",
                 Some(2322),
-                "9:44:error Type '$ComponentInstance | null' is not assignable to type 'number'.\nType 'null' is not assignable to type 'number'.",
+                "9:44:error Type 'NoInfer<$ComponentInstance> | null' is not assignable to type 'number'.\nType 'null' is not assignable to type 'number'.",
             ),
             (
                 "src/App.vue",
                 Some(2339),
-                "11:30:error Property 'missing' does not exist on type '{ $: ComponentInternalInstance; $data: {}; $props: Partial<{}> & Omit<{} & VNodeProps & AllowedComponentProps & ComponentCustomProps, never>; ... 11 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined): WatchStopHandle; } & ... 9 more ... & Pick<...>'.",
+                "11:30:error Property 'missing' does not exist on type '{ $: ComponentInternalInstance; $data: {}; $props: Partial<{}> & Omit<{} & VNodeProps & AllowedComponentProps & ComponentCustomProps, never>; ... 11 more ...; $watch<T extends string | ((...args: any) => any)>(source: T, cb: ..., options?: WatchOptions<...> | undefined): WatchStopHandle; } & ... 6 more ... & NoInfer...'.",
             ),
             (
                 "src/App.vue",
                 Some(2339),
-                "8:40:error Property 'blur' does not exist on type '$ComponentInstance'.",
+                "8:40:error Property 'blur' does not exist on type 'NoInfer<$ComponentInstance>'.",
             ),
         ]
     );

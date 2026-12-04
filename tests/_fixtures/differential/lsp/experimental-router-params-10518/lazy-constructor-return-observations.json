@@ -1,0 +1,86 @@
+{
+  "schema": "vize.experimental-router-lazy-return-observations.v1",
+  "qualificationCredit": false,
+  "scope": "Five unmodified actual source/public0.838.0 pairs. The extra explicit.invalid source operation is retained as a separate observation and is not a counterpart of the legacy explicit.invalid module; its old authored input equals the observed explicit.valid input.",
+  "archive": {
+    "file": "lazy-constructor-return-observations.json.gz",
+    "bytes": 137655,
+    "sha256": "85ed617eb61fecb77d71f4340009683f11b3f564ea1a13e0eaf4708de82e5a14",
+    "uncompressed": {
+      "bytes": 1582131,
+      "sha256": "34c7f629b55aa2d0196f67214cf9b3d8a07b138ea4c0c20ec8ce37a76a3f3340"
+    }
+  },
+  "files": [
+    {
+      "path": "router14325-actual/router.crlf.invalid.json",
+      "bytes": 26246,
+      "sha256": "5e42269c7df8ec7e75eec85652f31431783b26dbdde68dc64564cc069e9bdd20"
+    },
+    {
+      "path": "router14325-actual/router.crlf.valid.json",
+      "bytes": 26242,
+      "sha256": "c15daee7fe0df4488928ffe642589b6cffb428e637d0eaa5626028673e4c5a07"
+    },
+    {
+      "path": "router14325-actual/router.explicit.invalid.json",
+      "bytes": 26172,
+      "sha256": "6a810e48730bf530e3c5668e380afaeb77e309d7e19788bb7dd42fb0d067bf1b"
+    },
+    {
+      "path": "router14325-actual/router.explicit.valid.json",
+      "bytes": 26168,
+      "sha256": "da6356c9c82bbb3d43b6abc3320bd79ee0685512952553737b5d9a2d0cd6abdf"
+    },
+    {
+      "path": "router14325-actual/router.lf.invalid.json",
+      "bytes": 26246,
+      "sha256": "62b023ed3ebb7eb50849277b2a789c5212e925a92ba6965a62eceefa41cc91da"
+    },
+    {
+      "path": "router14325-actual/router.lf.valid.json",
+      "bytes": 26242,
+      "sha256": "fd9d711ffb8602ec9bf2a83fb7d10584a6b5ee193ad7bc9d50c1c43025b09cc8"
+    },
+    {
+      "path": "router14325-complete-observation.json",
+      "bytes": 637910,
+      "sha256": "9e651b0a16b8b98fde3e38583333acf91f33a8cb53e323d61e3b9e2dfce42a89"
+    },
+    {
+      "path": "router14325-public-baseline-comparison.json",
+      "bytes": 3579,
+      "sha256": "9ac4b42c4219cbed1009616972adebdafc21671c6e1318e561daef67396c887b"
+    },
+    {
+      "path": "router14325-public838-actual/router.crlf.invalid.json",
+      "bytes": 26237,
+      "sha256": "0605af83dbc36c233110713bd8bdf31d6a54acbb7b1d3b8edfd4548d390b0a28"
+    },
+    {
+      "path": "router14325-public838-actual/router.crlf.valid.json",
+      "bytes": 26233,
+      "sha256": "15c742fc530d05eb6cbaa6abf80e85d71bc5b41c986dbec3b419418132c5314b"
+    },
+    {
+      "path": "router14325-public838-actual/router.explicit.valid.json",
+      "bytes": 26159,
+      "sha256": "c4157c4036e404867808d06f5d0625bed704ea1751fcfcd2aab83e58772c9314"
+    },
+    {
+      "path": "router14325-public838-actual/router.lf.invalid.json",
+      "bytes": 26237,
+      "sha256": "40764f0f7a053a4d4aa1b170b02bf2dfa0f4980544bfc9b3219ba384286a2a83"
+    },
+    {
+      "path": "router14325-public838-actual/router.lf.valid.json",
+      "bytes": 26233,
+      "sha256": "2679e690375659588299dbea180a6c931090b4f650f2d487b8ecd3ff3d5e78f4"
+    },
+    {
+      "path": "router14325-public838-complete-observation.json",
+      "bytes": 580135,
+      "sha256": "e7fd5238fc7852f328fe068b700f89e632059541eff12c10ecceda467fecd702"
+    }
+  ]
+}

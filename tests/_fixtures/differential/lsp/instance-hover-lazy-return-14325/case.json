@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "lsp/regression/instance-hover-lazy-return-14325",
+  "provenance": {
+    "fixCommit": "1fd6aa6a7cd4b2f3d09b3f0dd189ec698aa59e9b",
+    "issue": 14325,
+    "inputOrigin": "Exact Parent.vue and Child.vue from the existing native instance_hovers_name_the_public_instance regression; no input bytes changed",
+    "contractOrigin": "The unchanged responses.expected.json retains the complete real-Vue native hover packets. The dependency-free differential workspace uses Canon runtime fallback declarations; responses.fallback.expected.json differs only in the first signature spelling (ShallowRef<T, T> rather than Readonly<ShallowRef<T>>), independently reproduced with the same source CLI and TypeScript host by adding only the real Vue package link. All positions, ranges and the InstanceType packet stay identical."
+  },
+  "files": [
+    {
+      "source": "Parent.vue.txt",
+      "runtimePath": "Parent.vue",
+      "sha256": "ee4de5274c39307518a3012dab9e16aaddd947d357efd3ddddacba4c40841661"
+    },
+    {
+      "source": "Child.vue.txt",
+      "runtimePath": "Child.vue",
+      "sha256": "742636fbcda3dc1705e810b0104e8ac2ad817e78f35e86c9b9d288df7886758d"
+    }
+  ],
+  "entry": "Parent.vue",
+  "expected": {
+    "source": "responses.fallback.expected.json",
+    "sha256": "c73211a887c6cb3cf070600aad3975a62cbe929784c14baf8421c748f2aad6dc"
+  },
+  "method": "textDocument/hover",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "lint": false,
+    "typecheck": true,
+    "hover": true,
+    "crossFile": false
+  },
+  "scope": "Two complete native instance-type hover packets retained while making recursive public-instance properties lazy; the existing native test additionally retains its original component-tag packet. Source-inspected registration grants no standalone whole-product execution credit"
+}

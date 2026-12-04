@@ -3665,6 +3665,52 @@
       }
     },
     {
+      "id": "lsp/regression/instance-hover-lazy-return-14325",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "instance-hover-lazy-return-14325",
+        "files": [
+          {
+            "path": "Parent.vue.txt",
+            "sha256": "ee4de5274c39307518a3012dab9e16aaddd947d357efd3ddddacba4c40841661"
+          },
+          {
+            "path": "Child.vue.txt",
+            "sha256": "742636fbcda3dc1705e810b0104e8ac2ad817e78f35e86c9b9d288df7886758d"
+          }
+        ]
+      },
+      "case": {
+        "path": "instance-hover-lazy-return-14325/case.json",
+        "sha256": "73c8049f471303db27b888f9cfcaa5d219e8b55026746c39bf6a3edc5677b8f1"
+      },
+      "requestCount": 2,
+      "initializationOptions": {
+        "lint": false,
+        "typecheck": true,
+        "hover": true,
+        "crossFile": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/jsx-classic-map-scope-control-12477-definition",
       "state": "active",
       "targets": [
