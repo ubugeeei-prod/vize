@@ -178,6 +178,23 @@ impl From<vize_atelier_sfc::module_shape::SfcModuleShape> for ModuleShapeNapi {
     }
 }
 
+/// One compile error on its own, with its place in the source the compile
+/// received when it has one.
+#[napi(object)]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct SfcErrorDetailNapi {
+    /// The error's own message: a template error's, not the rendered list.
+    pub message: String,
+    /// The `SfcError` code, or a template error's `ErrorCode` name.
+    pub code: Option<String>,
+    /// One-based line.
+    pub line: Option<u32>,
+    /// Zero-based column, in UTF-16 code units.
+    pub column: Option<u32>,
+    pub end_line: Option<u32>,
+    pub end_column: Option<u32>,
+}
+
 #[napi(object)]
 pub struct SfcCompileResultNapi {
     /// Project authority for configuration watches shared across components.
@@ -190,6 +207,8 @@ pub struct SfcCompileResultNapi {
     pub map: Option<String>,
     pub css: Option<String>,
     pub errors: Vec<String>,
+    /// What `errors` reports, error by error and located. Absent without errors.
+    pub error_details: Option<Vec<SfcErrorDetailNapi>>,
     pub warnings: Vec<String>,
     pub template_hash: Option<String>,
     pub style_hash: Option<String>,
@@ -313,6 +332,8 @@ pub struct BatchFileResultNapi {
     pub scope_id: String,
     pub has_scoped: bool,
     pub errors: Vec<String>,
+    /// What `errors` reports, error by error and located. Absent without errors.
+    pub error_details: Option<Vec<SfcErrorDetailNapi>>,
     pub warnings: Vec<String>,
     pub template_hash: Option<String>,
     pub style_hash: Option<String>,

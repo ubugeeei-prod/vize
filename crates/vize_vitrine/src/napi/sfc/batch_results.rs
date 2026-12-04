@@ -1,4 +1,5 @@
 use super::codegen_options::sfc_codegen_options;
+use super::error_details::error_details;
 use napi::{Env, Result, Status, bindgen_prelude::Object};
 use napi_derive::napi;
 use rayon::prelude::{IntoParallelIterator, ParallelIterator};
@@ -143,6 +144,11 @@ fn compile_sfc_batch_with_results_inner<M: BatchProducts>(
                             css: None,
                             scope_id: scope_id.into(),
                             has_scoped: false,
+                            error_details: error_details(
+                                &file.source,
+                                None,
+                                std::slice::from_ref(&error),
+                            ),
                             errors: vec![error.message.into()],
                             warnings: vec![],
                             template_hash: None,
@@ -265,6 +271,8 @@ fn compile_sfc_batch_with_results_inner<M: BatchProducts>(
                     // Empty diagnostic vectors are the common case; skip the
                     // per-element map/collect (and the empty-array boundary
                     // crossing) when there is nothing to report.
+                    let error_details =
+                        error_details(&file.source, Some(&descriptor), &result.errors);
                     let errors = if result.errors.is_empty() {
                         vec![]
                     } else {
@@ -312,6 +320,7 @@ fn compile_sfc_batch_with_results_inner<M: BatchProducts>(
                             scope_id: scope_id.into(),
                             has_scoped,
                             errors,
+                            error_details,
                             warnings,
                             template_hash,
                             style_hash,
@@ -332,6 +341,11 @@ fn compile_sfc_batch_with_results_inner<M: BatchProducts>(
                         css: None,
                         scope_id: scope_id.into(),
                         has_scoped,
+                        error_details: error_details(
+                            &file.source,
+                            Some(&descriptor),
+                            std::slice::from_ref(&error),
+                        ),
                         errors: vec![error.message.into()],
                         warnings: vec![],
                         template_hash,

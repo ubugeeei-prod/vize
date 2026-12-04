@@ -19,6 +19,11 @@ import {
   type CompileBatchOptions,
   type CompileFileOptions,
 } from "./compile-options.ts";
+import {
+  fileErrorDetails,
+  formatCompileErrorMessage,
+  VizeSfcCompileError,
+} from "./compile-error.ts";
 import { normalizeCustomBlocks } from "./custom-blocks.ts";
 import { generateScopeId, prependInlineStyleInjection } from "./utils/index.ts";
 import type { CompileJsxFn } from "./types.ts";
@@ -57,25 +62,7 @@ export function registerPluginPlan(config: unknown): string | undefined {
   return digest;
 }
 
-export class VizeSfcCompileError extends Error {
-  readonly filePath: string;
-  readonly diagnostics: readonly string[];
-
-  constructor(filePath: string, diagnostics: readonly string[]) {
-    super(formatCompileErrorMessage(filePath, diagnostics));
-    this.name = "VizeSfcCompileError";
-    this.filePath = filePath;
-    this.diagnostics = diagnostics;
-  }
-}
-
-export function formatCompileErrorMessage(
-  filePath: string,
-  diagnostics: readonly string[],
-): string {
-  const details = diagnostics.map((diagnostic) => `  - ${diagnostic}`).join("\n");
-  return `[vize] Compilation failed in ${filePath}:\n${details}`;
-}
+export { formatCompileErrorMessage, VizeSfcCompileError };
 
 function customBlockFields(
   blocks: Parameters<typeof normalizeCustomBlocks>[0],
@@ -124,7 +111,10 @@ export function compileFile(
   const result = compileSfc(resolved.source, buildCompileFileOptions(filePath, options, scopeId));
 
   if (result.errors.length > 0) {
-    throw new VizeSfcCompileError(filePath, result.errors);
+    throw new VizeSfcCompileError(filePath, result.errors, {
+      details: fileErrorDetails(result.errorDetails, resolved.source, content),
+      source: content,
+    });
   }
   assertSfcStyleSrcImports(filePath, result.styles ?? [], resolved.imports);
 
@@ -332,6 +322,15 @@ export function finishBatch(
 ): NativeBatchResult {
   const { failed, isolate } = batch;
   for (const fileResult of result.results) {
+    if (fileResult.errors.length > 0) {
+      // A host reads the file, not the text its `src` blocks were inlined into.
+      const details = fileErrorDetails(
+        fileResult.errorDetails,
+        batch.inlined.get(fileResult.path)?.source ?? "",
+        batch.sources.get(fileResult.path) ?? "",
+      );
+      if (details) fileResult.errorDetails = details;
+    }
     if (fileResult.errors.length > 0 || failed.has(fileResult.path)) continue;
     const imports = batch.inlined.get(fileResult.path)?.imports;
     isolate(fileResult.path, () =>
@@ -349,7 +348,9 @@ export function finishBatch(
     if (!log) continue;
     // Log errors and warnings
     if (fileResult.errors.length > 0) {
-      console.error(formatCompileErrorMessage(fileResult.path, fileResult.errors));
+      console.error(
+        formatCompileErrorMessage(fileResult.path, fileResult.errors, fileResult.errorDetails),
+      );
     }
     if (fileResult.warnings.length > 0) {
       fileResult.warnings.forEach((warning) => {
