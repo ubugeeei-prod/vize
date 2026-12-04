@@ -169,6 +169,28 @@ void test("duplicate prop keys retain each original parameter property span", ()
   );
 });
 
+void test("cached static trees keep gaps until their writer records provenance directly", () => {
+  const fixture = path.resolve(
+    import.meta.dirname,
+    "../../../../../tests/_fixtures/tsrx/mount/and.tsrx",
+  );
+  const source = fs.readFileSync(fixture, "utf8");
+  const { code, map } = compile(source);
+  assert.ok(map);
+  assert.ok(code.includes("_cache[0]"));
+  const trace = new TraceMap(map);
+  for (const text of ['"before"', '"after"']) {
+    const offset = code.indexOf(text);
+    assert.ok(offset >= 0);
+    assert.equal(originalPositionFor(trace, position(code, offset + 1)).source, null);
+  }
+  const direct = originalPositionFor(trace, position(code, code.indexOf('"div"') + 1));
+  assert.deepEqual(
+    { line: direct.line, column: direct.column },
+    position(source, source.indexOf("<div>") + 1),
+  );
+});
+
 void test("all 30 admitted TSRX fixtures keep identical code with a genuine requested map", () => {
   const root = path.resolve(import.meta.dirname, "../../../../../tests/_fixtures/tsrx");
   const admitted: string[] = [];
