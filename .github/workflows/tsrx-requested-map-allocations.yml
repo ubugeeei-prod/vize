@@ -31,7 +31,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: a179c805c4a1dccfd4a74c65ac44788196a10794
+          ref: 44f4e6fa194e83d8bebd503be5acad4b7602db9f
           path: head
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
@@ -54,3 +54,4 @@ jobs:
             evidence/*-allocations
           if-no-files-found: error
           retention-days: 30
+          include-hidden-files: true
