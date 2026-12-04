@@ -84,10 +84,12 @@ allowed = {
     "davinci/vize_l0/src/config/discovery.rs",
     "davinci/vize_l0/src/config/discovery/tests.rs",
     "crates/vize/src/commands/check/runner/resolve/config.rs",
-    "crates/vize_atelier_sfc/src/script/context/external_types/resolution/project.rs",
     "crates/vize_maestro/src/ide/tsconfig_paths.rs",
 }
 assert set(git("diff", "--name-only", BASE, HEAD).decode().splitlines()) == allowed
+compiler_path = "crates/vize_atelier_sfc/src/script/context/external_types/resolution/project.rs"
+assert git("show", f"{BASE}:{compiler_path}") == git("show", f"{HEAD}:{compiler_path}")
+captured = allowed | {compiler_path}
 (OUT / "candidate.patch").write_bytes(git("diff", "--binary", BASE, HEAD))
 manifest = {"base": BASE, "head": HEAD, "driver": driver_sha, "eventHead": os.environ.get("GITHUB_SHA"), "scope": "exact CLI discovery source modules; other consumers require complete product Check", "sources": [], "driverSources": [], "stage": []}
 for path in [Path(__file__), DRIVER / "harness.rs"]:
@@ -97,7 +99,7 @@ for path in [Path(__file__), DRIVER / "harness.rs"]:
     assert data == original, f"driver source changed: {relative}"
     manifest["driverSources"].append({"path": str(relative), "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)})
 for side, sha in [("old", BASE), ("new", HEAD)]:
-    for name in sorted(allowed):
+    for name in sorted(captured):
         exists = subprocess.run(["git", "-C", str(SOURCE), "cat-file", "-e", f"{sha}:{name}"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
         if not exists:
             continue
