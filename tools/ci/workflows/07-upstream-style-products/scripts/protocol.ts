@@ -18,6 +18,13 @@ export const locks = {
   "tests/formal/creusot/Cargo.lock":
     "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
 } as const;
+// Resolved package counts of the current locks; the qualified Creusot helper keeps its historical counts.
+export const metadataCounts = {
+  "Cargo.lock": 496,
+  "crates/vize_incremental/providers/graph/Cargo.lock": 203,
+  "editors/zed/Cargo.lock": 86,
+  "tests/formal/creusot/Cargo.lock": 44,
+} as const;
 export const runtimeTests = [
   "upstream_style::tests::transport_start_failure_keeps_original_request_custody_without_provider_credit",
   "upstream_style::tests::actual_attempt_authority_rejects_identical_siblings_foreign_and_stale_versions",
@@ -134,7 +141,7 @@ export const planned = {
   originalRequestTests: 5,
   independentProviderRows: 36,
   defaultFeaturesRetained: ["glyph", "maestro"],
-  fullMetadataCounts: [497, 203, 86, 44],
+  fullMetadataCounts: Object.values(metadataCounts),
   hardMinutes: 60,
   bootstrapMinutes: 6,
   workMinutes: 45,

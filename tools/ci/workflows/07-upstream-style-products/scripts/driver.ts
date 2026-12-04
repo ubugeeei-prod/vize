@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { metadataCounts, validateMetadata, verifyCreusot } from "./literal-style-creusot.ts";
+import { validateMetadata, verifyCreusot } from "./literal-style-creusot.ts";
 import { withFinalSource } from "./literal-style-final-source.ts";
 import { runWithRetainedCapture } from "./capture-retention.ts";
 import {
@@ -34,6 +34,7 @@ import {
   docArgs,
   docNames,
   inputsSha256,
+  metadataCounts,
   nodeVersion,
   planned,
   project,
