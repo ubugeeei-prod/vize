@@ -7,11 +7,13 @@ import path from "node:path";
 import { stripVTControlCharacters } from "node:util";
 
 const BASE = "70d043ca33307ce285157ed39a3f9ddc9bd62e4f";
-const HEAD = "aed304a388bcf2adfb65d1b0a45ff682a01e08a5";
+const HEAD = "870fe6fe1b68ba115c96a8a777af993ad0964d70";
 const CONTROL = "tests/tooling/davinci-canonical-corpus-leaf-refusal.test.ts";
+const SUPPORT = "tests/tooling/support/canonical-leaf-fixture.ts";
 const ORIGINAL = "tests/tooling/fixtures/canonical_corpus_collector_original.rs";
 const tests = [
   CONTROL,
+  "tests/tooling/davinci-canonical-corpus-leaf-io.test.ts",
   "tests/tooling/davinci-canonical-corpus-native-walk.test.mjs",
   "tests/tooling/davinci-canonical-corpus-kernel-prefix.test.ts",
   "tests/tooling/davinci-canonical-corpus-recapture-census.test.ts",
@@ -124,14 +126,24 @@ assert(
   !fs.existsSync(path.join(base, CONTROL)),
   "The counterexample must be new to the frozen base",
 );
+const support = fs.readFileSync(path.join(head, SUPPORT));
+assert(!fs.existsSync(path.join(base, SUPPORT)), "The test fixture must be new to the frozen base");
 fs.writeFileSync(path.join(base, CONTROL), test, { flag: "wx" });
+fs.writeFileSync(path.join(base, SUPPORT), support, { flag: "wx" });
+fs.writeFileSync(path.join(out, "exact-counterexample-fixture.ts"), support, { flag: "wx" });
 fs.writeFileSync(path.join(out, "exact-counterexample.test.ts"), test, { flag: "wx" });
 save("counterexample.json", {
   path: CONTROL,
   bytes: test.length,
   sha256: digest(test),
   blob: git(head, ["rev-parse", `HEAD:${CONTROL}`]),
-  overlay: "Only this identical new test is added to the base; no owning source helper is changed",
+  fixture: {
+    path: SUPPORT,
+    sha256: digest(support),
+    blob: git(head, ["rev-parse", `HEAD:${SUPPORT}`]),
+  },
+  overlay:
+    "Only this identical new test and its byte-identical authored test fixture are added to the base; no owning corpus source helper is changed",
 });
 const red = run(
   process.execPath,
@@ -168,14 +180,14 @@ assert.deepEqual(
   "A candidate owning source changed during execution",
 );
 assert.equal(green.status, 0, "Every candidate canonical control must execute successfully");
-for (const marker of [/\btests 35\b/u, /\bpass 35\b/u, /\bfail 0\b/u, /\bskipped 0\b/u])
+for (const marker of [/\btests 39\b/u, /\bpass 39\b/u, /\bfail 0\b/u, /\bskipped 0\b/u])
   assert.match(green.text, marker);
 assert.equal(git(base, ["diff", "--name-only", "HEAD"]), "");
 assert.equal(git(head, ["status", "--porcelain", "--untracked-files=all"]), "");
 save("result.json", {
   baseRed: true,
   headGreen: true,
-  candidatePassed: 35,
+  candidatePassed: 39,
   skipped: 0,
   originalRustBodyBytes: 778,
   sourceUnchanged: true,
@@ -183,5 +195,5 @@ save("result.json", {
   realCorpusQualified: false,
 });
 console.log(
-  "Exact authored counterexample: frozen base RED; candidate 35/35 GREEN; all first raw observations retained.",
+  "Exact authored counterexample: frozen base RED; candidate 39/39 GREEN; all first raw observations retained.",
 );
