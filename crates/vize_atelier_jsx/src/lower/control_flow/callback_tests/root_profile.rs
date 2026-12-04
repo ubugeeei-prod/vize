@@ -102,9 +102,11 @@ fn compatibility_is_attached_to_each_actual_root_including_later_roots() {
         );
         assert_eq!(actual.roots.len(), 2);
         assert_eq!(actual.diagnostics, old.diagnostics);
-        for (ordinal, (actual_root, old_root)) in actual.roots.iter().zip(&old.roots).enumerate() {
+        for ordinal in 0..actual.roots.len() {
             let unsafe_root = (ordinal == 0) == unsafe_first;
             let calls = actual.payload.take_root(ordinal).unwrap();
+            let actual_root = actual.roots.get(ordinal).unwrap();
+            let old_root = old.roots.get(ordinal).unwrap();
             if unsafe_root {
                 assert_same_root(actual_root, old_root);
                 assert!(calls.is_none());
