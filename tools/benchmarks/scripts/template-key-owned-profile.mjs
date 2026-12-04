@@ -160,6 +160,7 @@ try {
     "crates/vize_patina/src/rules/vue/no_template_key.rs",
     "crates/vize_patina/src/markup/element/queries.rs",
     "crates/vize_patina/src/markup/lint_headers.rs",
+    "crates/vize_patina/src/context/callback_order.rs",
     "crates/vize_patina/src/linter/engine/sfc/facade.rs",
     `${ROOT}.rs`,
   ];
