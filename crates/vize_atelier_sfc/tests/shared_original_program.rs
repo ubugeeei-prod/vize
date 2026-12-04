@@ -1,6 +1,5 @@
 //! Immutable predecessor packets cover source, grammar recovery and prepared scripts.
-#[path = "support/shared_original_program.rs"]
-mod public;
+mod shared_program;
 
 #[test]
 fn original_program_sharing_preserves_all_complete_public_results() {
@@ -19,7 +18,7 @@ fn original_program_sharing_preserves_all_complete_public_results() {
     for case in cases["cases"].as_array().unwrap() {
         for target in cases["targets"].as_array().unwrap() {
             for source_map in cases["sourceMaps"].as_array().unwrap() {
-                actual.push(public::capture(
+                actual.push(shared_program::capture(
                     case,
                     cases["filename"].as_str().unwrap(),
                     target.as_str().unwrap(),
