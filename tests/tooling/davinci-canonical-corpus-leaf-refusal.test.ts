@@ -19,12 +19,14 @@ import {
 import {
   archiveLeafRefusals,
   validateLeafRefusalArchive,
+  requireLeafRefusalIdentity,
   verifyLeafRefusalObservation,
 } from "../../tools/support/compat/github/canonical-corpus-leaf-archive.ts";
 import type {
   Boundary,
   CorpusChildren,
   CorpusNodes,
+  CorpusIdentity,
   NativeObservation,
   NativeReceipt,
 } from "../../tools/support/compat/github/canonical-corpus-types.ts";
@@ -149,6 +151,23 @@ await test("a refused owned non-Vue regular leaf needs exact raw metadata and in
       nativeWalkIdentity(receipt).leafEvidenceSha256,
       leafEvidenceSha256,
       "The outer native identity seals the first raw leaf archive as well as the boundary",
+    );
+    const identity = { nativeWalk: nativeWalkIdentity(receipt) } as CorpusIdentity;
+    requireLeafRefusalIdentity(identity, receipt);
+    assert.throws(
+      () => requireLeafRefusalIdentity({ ...identity, nativeWalk: undefined }, receipt),
+      /independently sealed/,
+    );
+    assert.throws(
+      () =>
+        requireLeafRefusalIdentity(
+          {
+            ...identity,
+            nativeWalk: { ...identity.nativeWalk!, leafEvidenceSha256: "0".repeat(64) },
+          },
+          receipt,
+        ),
+      /independently sealed/,
     );
     validateLeafRefusalArchive(archive, receipt);
     const retainedPath = join(archive, `native-leaf-refusals-${leafEvidenceSha256}.json`);

@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Boundary, NativeObservation, NativeReceipt } from "./canonical-corpus-types.ts";
+import type {
+  Boundary,
+  CorpusIdentity,
+  NativeObservation,
+  NativeReceipt,
+} from "./canonical-corpus-types.ts";
 
 const digest = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 const filename = (sha256: string) => `native-leaf-refusals-${sha256}.json`;
@@ -42,6 +47,20 @@ export function validateLeafRefusalArchive(directory: string, receipt: NativeRec
     "Archived first leaf observation bytes changed",
   );
   verifyLeafRefusalObservation(receipt.boundary, JSON.parse(bytes.toString("utf8")));
+}
+
+export function requireLeafRefusalIdentity(identity: CorpusIdentity, receipt: NativeReceipt): void {
+  if (!receipt.boundary?.leafRefusals?.length) return;
+  assert.match(
+    receipt.leafEvidenceSha256 ?? "",
+    /^[0-9a-f]{64}$/u,
+    "Missing first leaf observation digest",
+  );
+  assert.equal(
+    identity.nativeWalk?.leafEvidenceSha256,
+    receipt.leafEvidenceSha256,
+    "First leaf observation lacks an independently sealed native identity",
+  );
 }
 
 // Independently compare boundary evidence with both original raw sequences.
