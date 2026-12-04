@@ -1,0 +1,114 @@
+name: Resident cached report fixed4096 throughput comparison
+on:
+  push:
+    branches: [test/l3-resident-report-throughput-20261204]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - side: B
+            source: 9b4af6523004ea4a5389fd1c1d91ee7dcd4005cb
+          - side: C
+            source: f43c571045e49c4bf96964a9eaaa60a5f77339b0
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: 2
+        with:
+          ref: ${{ github.sha }}
+          path: tools-checkout
+          persist-credentials: false
+          sparse-checkout: |
+            tools/qualification/l3-resident/performance
+            crates/vize_incremental/examples/resident_static_ab
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: 3
+        with:
+          ref: ${{ matrix.source }}
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        timeout-minutes: 2
+        with:
+          node-version: 24.14.0
+      - name: Install build instrumentation, check laws and source-pinned compiler
+        timeout-minutes: 8
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends --yes valgrind
+          node ../tools-checkout/tools/qualification/l3-resident/performance/schema.mts --self-test
+          node --test ../tools-checkout/tools/qualification/l3-resident/performance/runtime.test.mts
+          rustup toolchain install
+      - name: Build both authentic release images and retain complete receipts
+        timeout-minutes: 78
+        shell: bash
+        env:
+          SIDE: ${{ matrix.side }}
+        run: |
+          set -euo pipefail
+          node tools-checkout/tools/qualification/l3-resident/performance/build.mts "$SIDE" "$PWD/source" "$PWD/tools-checkout" "$RUNNER_TEMP/resident-build-$SIDE"
+      - name: Retain all actual outputs and first failed partials
+        if: always()
+        timeout-minutes: 4
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: resident-release-${{ matrix.side }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/resident-build-${{ matrix.side }}/
+          retention-days: 14
+          if-no-files-found: warn
+  measure:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: 2
+        with:
+          ref: ${{ github.sha }}
+          path: tools-checkout
+          persist-credentials: false
+          sparse-checkout: tools/qualification/l3-resident/performance
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        timeout-minutes: 2
+        with:
+          node-version: 24.14.0
+      - name: Install and retain the actual instrumentation owner
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends --yes valgrind
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        timeout-minutes: 3
+        with:
+          name: resident-release-B-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/resident-import-B
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        timeout-minutes: 3
+        with:
+          name: resident-release-C-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/resident-import-C
+      - name: Compare the full fixed public-request schedule on one host
+        timeout-minutes: 18
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools-checkout/tools/qualification/l3-resident/performance/measure.mts "$RUNNER_TEMP/resident-import-B" "$RUNNER_TEMP/resident-import-C" "$PWD/tools-checkout" "$RUNNER_TEMP/resident-measurements"
+      - name: Retain every actual request, dump, source and decision
+        if: always()
+        timeout-minutes: 4
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: resident-comparison-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/resident-measurements/
+          retention-days: 14
+          if-no-files-found: warn
