@@ -61,7 +61,7 @@ impl NoMutatingProps {
     }
 
     fn report_authored_v_model_mutations(&self, ctx: &mut LintContext<'_>, judged: &[u32]) {
-        let (mut prop_names, has_props_object_binding) = ctx
+        let (mut prop_names, props_object) = ctx
             .analysis()
             .and_then(scope::template_props)
             .unwrap_or_default();
@@ -78,7 +78,7 @@ impl NoMutatingProps {
             prop_names.extend(runtime_props);
             local_bindings.extend(runtime_locals);
         }
-        if prop_names.is_empty() && !has_props_object_binding {
+        if prop_names.is_empty() && props_object.is_none() {
             return;
         }
         let Some((template, template_offset)) = ctx.sfc_descriptor().and_then(|descriptor| {
@@ -92,7 +92,7 @@ impl NoMutatingProps {
         let prop_names_ref: FxHashSet<&str> = prop_names.iter().map(|name| name.as_str()).collect();
         let scope = PropScope {
             prop_names: &prop_names_ref,
-            has_props_object_binding,
+            props_object: props_object.as_deref(),
             shadowed: local_bindings.into_iter().collect(),
             two_way_starts: Vec::new(),
         };
@@ -289,15 +289,14 @@ impl Rule for NoMutatingProps {
 
     fn run_on_template<'a>(&self, ctx: &mut LintContext<'a>, root: &RootNode<'a>) {
         let mut judged = Vec::new();
-        if let Some((prop_names, has_props_object_binding)) =
-            ctx.analysis().and_then(scope::template_props)
-            && (!prop_names.is_empty() || has_props_object_binding)
+        if let Some((prop_names, props_object)) = ctx.analysis().and_then(scope::template_props)
+            && (!prop_names.is_empty() || props_object.is_some())
         {
             // Convert to &str set for checking.
             let prop_names_ref: FxHashSet<&str> = prop_names.iter().map(|s| s.as_str()).collect();
             let mut scope = PropScope {
                 prop_names: &prop_names_ref,
-                has_props_object_binding,
+                props_object: props_object.as_deref(),
                 shadowed: Vec::new(),
                 two_way_starts: Vec::new(),
             };
