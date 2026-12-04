@@ -46,17 +46,20 @@ export function digest(value: string | Buffer): string {
 export interface Allocation {
   name: string;
   phase: string;
+  eraseTypes: boolean;
   calls: number;
   requestedBytes: number;
   incrementalPeakBytes: number;
 }
 
-export function compareAllocations(base: Allocation[], head: Allocation[]) {
+export function compareAllocations(base: Allocation[], head: Allocation[], eraseTypes = false) {
   assert.equal(base.length, admitted.length * 2);
   assert.equal(head.length, base.length);
   const rows = base.map((before, index) => {
     const after = head[index]!;
     assert.deepEqual([after.name, after.phase], [before.name, before.phase]);
+    assert.equal(before.eraseTypes, eraseTypes);
+    assert.equal(after.eraseTypes, eraseTypes);
     assert.equal(before.name, admitted[index % admitted.length]);
     assert.equal(before.phase, index < admitted.length ? "cold" : "warm");
     for (const field of ["calls", "requestedBytes", "incrementalPeakBytes"] as const) {
@@ -108,11 +111,20 @@ export function compilerCommand(stderr: string, allocations: boolean): string {
 }
 
 export function sampleNanos(
-  sample: { mode: string; modules: number; iterations: number; bytes: number; nanos: number },
+  sample: {
+    mode: string;
+    eraseTypes: boolean;
+    modules: number;
+    iterations: number;
+    bytes: number;
+    nanos: number;
+  },
   mode: string,
   codeBytes: number,
+  eraseTypes = false,
 ): number {
   assert.equal(sample.mode, mode);
+  assert.equal(sample.eraseTypes, eraseTypes);
   assert.equal(sample.modules, 30);
   assert.equal(sample.iterations, mode === "cold" ? 1 : 8);
   assert.equal(
@@ -265,6 +277,12 @@ export function observe(base: string, head: string, output: string) {
     binaries[`${side}-latency`] = normal;
     sizes[side!] = fs.statSync(normal).size;
     invoke("size", [normal], root!, `size-${side}-observer`);
+    invoke(
+      "nm",
+      ["--print-size", "--size-sort", "--demangle", normal],
+      root!,
+      `symbols-${side}-observer`,
+    );
     invoke("cargo", [...args, "--cfg=tsrx_observe_alloc"], root!, `build-${side}-allocations`, env);
     actualCompilerCommands[`${side}-allocations`] = compilerCommand(
       fs.readFileSync(path.join(raw, `build-${side}-allocations.stderr`), "utf8"),
@@ -275,52 +293,85 @@ export function observe(base: string, head: string, output: string) {
     fs.chmodSync(counted, 0o755);
     binaries[`${side}-allocations`] = counted;
   }
-  const original = JSON.parse(
-    invoke(binaries["base-latency"]!, ["verify", inputFile], base, "verify-base"),
-  );
-  const changed = JSON.parse(
-    invoke(binaries["head-latency"]!, ["verify", inputFile], head, "verify-head"),
-  );
-  assert.deepEqual(changed, original, "every NoMap output byte must match the frozen base");
-  assert.deepEqual(
-    original.map((row: string[]) => row[0]),
-    admitted,
-  );
-  const codeBytes = original.reduce(
-    (bytes: number, [, code]: string[]) => bytes + Buffer.byteLength(code!, "utf8"),
-    0,
-  );
-  const allocations = compareAllocations(
-    JSON.parse(
-      invoke(binaries["base-allocations"]!, ["allocations", inputFile], base, "allocations-base"),
-    ),
-    JSON.parse(
-      invoke(binaries["head-allocations"]!, ["allocations", inputFile], head, "allocations-head"),
-    ),
-  );
-  const latency: Record<string, unknown> = {};
-  for (const mode of ["cold", "warm"]) {
-    const samples: Record<string, number[]> = { base: [], head: [] };
-    for (let block = 0; block < 6; block++) {
-      for (const [index, side] of ["base", "head", "head", "base"].entries()) {
-        const sample = JSON.parse(
-          invoke(
-            binaries[`${side}-latency`]!,
-            [mode, inputFile],
-            side === "base" ? base : head,
-            `${mode}-${block}-${index}-${side}`,
-          ),
-        );
-        samples[side]!.push(sampleNanos(sample, mode, codeBytes));
+  const measure = (eraseTypes: boolean) => {
+    const variantArgs = eraseTypes ? ["true"] : [];
+    const label = (name: string) => (eraseTypes ? `erasure-${name}` : name);
+    const original = JSON.parse(
+      invoke(
+        binaries["base-latency"]!,
+        ["verify", inputFile, ...variantArgs],
+        base,
+        label("verify-base"),
+      ),
+    );
+    const changed = JSON.parse(
+      invoke(
+        binaries["head-latency"]!,
+        ["verify", inputFile, ...variantArgs],
+        head,
+        label("verify-head"),
+      ),
+    );
+    assert.deepEqual(changed, original, "every NoMap output byte must match the frozen base");
+    assert.deepEqual(
+      original.map((row: string[]) => row[0]),
+      admitted,
+    );
+    const codeBytes = original.reduce(
+      (bytes: number, [, code]: string[]) => bytes + Buffer.byteLength(code!, "utf8"),
+      0,
+    );
+    const allocations = compareAllocations(
+      JSON.parse(
+        invoke(
+          binaries["base-allocations"]!,
+          ["allocations", inputFile, ...variantArgs],
+          base,
+          label("allocations-base"),
+        ),
+      ),
+      JSON.parse(
+        invoke(
+          binaries["head-allocations"]!,
+          ["allocations", inputFile, ...variantArgs],
+          head,
+          label("allocations-head"),
+        ),
+      ),
+      eraseTypes,
+    );
+    const latency: Record<string, unknown> = {};
+    for (const mode of ["cold", "warm"]) {
+      const samples: Record<string, number[]> = { base: [], head: [] };
+      for (let block = 0; block < 6; block++) {
+        for (const [index, side] of ["base", "head", "head", "base"].entries()) {
+          const sample = JSON.parse(
+            invoke(
+              binaries[`${side}-latency`]!,
+              [mode, inputFile, ...variantArgs],
+              side === "base" ? base : head,
+              label(`${mode}-${block}-${index}-${side}`),
+            ),
+          );
+          samples[side]!.push(sampleNanos(sample, mode, codeBytes, eraseTypes));
+        }
       }
+      latency[mode] = {
+        rawNanosPerCorpus: samples,
+        baseMedian: median(samples.base!),
+        headMedian: median(samples.head!),
+        ratio: median(samples.head!) / median(samples.base!),
+      };
     }
-    latency[mode] = {
-      rawNanosPerCorpus: samples,
-      baseMedian: median(samples.base!),
-      headMedian: median(samples.head!),
-      ratio: median(samples.head!) / median(samples.base!),
-    };
-  }
+    return { original, codeBytes, allocations, latency };
+  };
+  const { original, codeBytes, allocations, latency } = measure(false);
+  const erased = measure(true);
+  assert.notDeepEqual(
+    erased.original,
+    original,
+    "the erasure variant must actually transform the TypeScript corpus",
+  );
   for (const [side, root] of [
     ["base", base],
     ["head", head],
@@ -343,7 +394,7 @@ export function observe(base: string, head: string, output: string) {
     );
   }
   const report = {
-    schema: 1,
+    schema: 2,
     baseSha,
     headSha,
     toolchain: rustc,
@@ -372,14 +423,25 @@ export function observe(base: string, head: string, output: string) {
     ),
     latency,
     allocations,
+    erasure: {
+      options: { target: "dom", sourceMap: false, eraseTypes: true },
+      codeBytes: erased.codeBytes,
+      outputHashes: erased.original.map(([name, code]: string[]) => ({
+        name,
+        sha256: digest(code!),
+      })),
+      latency: erased.latency,
+      allocations: erased.allocations,
+    },
     latencyIsObservationWithoutNewBudget: true,
   };
   fs.writeFileSync(path.join(output, "report.json"), JSON.stringify(report, null, 2));
-  const summary = `TSRX NoMap ${baseSha} → ${headSha}\n\n30 exact output hashes; 60 cold/warm allocation windows.\n\n${JSON.stringify(latency, null, 2)}\n\nObserver ELF bytes (not shipping artifacts): ${JSON.stringify(sizes)}\nAllocation regression: ${allocations.regressed}\n`;
+  const summary = `TSRX NoMap ${baseSha} → ${headSha}\n\n30 exact output hashes per variant; 120 cold/warm allocation windows.\n\neraseTypes=false\n${JSON.stringify(latency, null, 2)}\n\neraseTypes=true\n${JSON.stringify(erased.latency, null, 2)}\n\nObserver ELF bytes (not shipping artifacts): ${JSON.stringify(sizes)}\nAllocation regression: raw=${allocations.regressed}, erased=${erased.allocations.regressed}\n`;
   fs.writeFileSync(path.join(output, "summary.md"), summary);
+  process.stdout.write(summary);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
   assert.equal(
-    allocations.regressed,
+    allocations.regressed || erased.allocations.regressed,
     false,
     "NoMap allocation traffic or incremental peak grew; preserve the raw evidence",
   );

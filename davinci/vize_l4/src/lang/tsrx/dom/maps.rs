@@ -1,5 +1,4 @@
-//! Optional provenance for TSRX assembly. The plain mode is still a String:
-//! it allocates no link storage and does not evaluate origin closures.
+//! Provenance constructed only by the requested TSRX map assembly.
 
 use alloc::vec::Vec;
 use core::ops::Range;
@@ -10,7 +9,6 @@ use vize_l2::analysis::pass_facts::L2Analyses;
 use super::super::component::Component;
 use crate::targets::dom::artifact::{
     DomEmit, DomEmitOptions, EmitError, RecordedDomEmit, emit_dom_recorded_with_options,
-    emit_dom_with_options,
 };
 use crate::write::{EmitDocument, SpanLink};
 
@@ -25,53 +23,6 @@ pub(super) trait Text: Sized {
     fn named(&mut self, text: &str, origin: impl FnOnce() -> Option<Span>, name: &str);
     fn quoted(&mut self, value: &str, origin: impl FnOnce() -> Option<Span>);
     fn append(&mut self, other: &Self);
-}
-
-impl Text for String {
-    #[inline(always)]
-    fn from_str(text: &str) -> Self {
-        Self::from(text)
-    }
-    #[inline(always)]
-    fn with_capacity(capacity: usize) -> Self {
-        Self::with_capacity(capacity)
-    }
-    #[inline(always)]
-    fn as_str(&self) -> &str {
-        self.as_str()
-    }
-    #[inline(always)]
-    fn push_str(&mut self, text: &str) {
-        self.push_str(text);
-    }
-    #[inline(always)]
-    fn push(&mut self, ch: char) {
-        self.push(ch);
-    }
-    #[inline(always)]
-    fn copy(&mut self, source: &str, span: Span) {
-        self.push_str(
-            source
-                .get(span.start as usize..span.end as usize)
-                .unwrap_or_default(),
-        );
-    }
-    #[inline(always)]
-    fn copy_slice(&mut self, _source: &str, text: &str) {
-        self.push_str(text);
-    }
-    #[inline(always)]
-    fn named(&mut self, text: &str, _origin: impl FnOnce() -> Option<Span>, _name: &str) {
-        self.push_str(text);
-    }
-    #[inline(always)]
-    fn quoted(&mut self, value: &str, _origin: impl FnOnce() -> Option<Span>) {
-        vize_l0::js_string::push_js_string_literal(self, value);
-    }
-    #[inline(always)]
-    fn append(&mut self, other: &Self) {
-        self.push_str(other);
-    }
 }
 
 pub(super) struct Mapped {
@@ -289,28 +240,6 @@ pub(super) trait Mode {
     ) -> Result<Self::Emission, EmitError>;
     fn plain(emission: &Self::Emission) -> &DomEmit;
     fn section(out: &mut Self::Text, emission: &Self::Emission, range: Range<usize>);
-}
-
-pub(super) struct Plain;
-impl Mode for Plain {
-    type Text = String;
-    type Emission = DomEmit;
-    #[inline(always)]
-    fn emit<'f, P>(
-        lowered: &'f Lowered<'_, P>,
-        facts: &'f L2Analyses,
-        options: &DomEmitOptions<'f>,
-    ) -> Result<DomEmit, EmitError> {
-        emit_dom_with_options(lowered, facts, options)
-    }
-    #[inline(always)]
-    fn plain(emission: &DomEmit) -> &DomEmit {
-        emission
-    }
-    #[inline(always)]
-    fn section(out: &mut String, emission: &DomEmit, range: Range<usize>) {
-        out.push_str(emission.code.get(range).unwrap_or_default());
-    }
 }
 
 pub(super) struct Record;

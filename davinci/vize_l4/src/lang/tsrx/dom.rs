@@ -22,11 +22,23 @@ use super::names::{Names, Use};
 use super::props::{Options, Props};
 use super::{EmitIssue, Failure};
 use crate::targets::dom::artifact::{
-    BindingKind, BindingTable, DomEmitMode, DomEmitOptions, RuntimeHelpers,
+    BindingKind, BindingTable, DomEmitMode, DomEmitOptions, RuntimeHelpers, emit_dom_with_options,
 };
 
+mod mapped;
 mod maps;
-use maps::{Mode, Text};
+
+/// Keep optional map assembly outside the original plain emission call graph.
+#[cold]
+#[inline(never)]
+pub(super) fn mapped_module<'a>(
+    allocator: &'a Allocator,
+    module: &'a TsrxModule<'a>,
+    artifacts: TsrxL2Templates<'a>,
+    filename: &str,
+) -> Result<super::Compiled, Failure> {
+    mapped::module(allocator, module, artifacts, filename)
+}
 
 /// Names the module writes besides the runtime helpers.
 const GENERATED: [&str; 5] = ["__props", "_ctx", "_cache", "_defineComponent", "_useAttrs"];
@@ -36,30 +48,6 @@ pub(super) fn module<'a>(
     module: &'a TsrxModule<'a>,
     artifacts: TsrxL2Templates<'a>,
 ) -> Result<String, Failure> {
-    assemble::<maps::Plain>(allocator, module, artifacts)
-}
-
-pub(super) fn mapped_module<'a>(
-    allocator: &'a Allocator,
-    module: &'a TsrxModule<'a>,
-    artifacts: TsrxL2Templates<'a>,
-    filename: &str,
-) -> Result<super::Compiled, Failure> {
-    let mapped = assemble::<maps::Record>(allocator, module, artifacts)?;
-    let source = module.program().source_text;
-    let document = mapped.finish(source);
-    let map = maps::source_map(&document, filename, source);
-    Ok(super::Compiled {
-        code: document.into_string(),
-        map: Some(map),
-    })
-}
-
-fn assemble<'a, M: Mode>(
-    allocator: &'a Allocator,
-    module: &'a TsrxModule<'a>,
-    artifacts: TsrxL2Templates<'a>,
-) -> Result<M::Text, Failure> {
     let source = module.program().source_text;
     let fail = |issue: EmitIssue, span: Span| Failure::emit(issue, span);
     let components = component::collect(module, artifacts.regions())
@@ -90,7 +78,7 @@ fn assemble<'a, M: Mode>(
                 .without_static_analysis()
                 .without_complexity_analysis(),
         );
-        let emission = M::emit(
+        let emit = emit_dom_with_options(
             &lowered,
             &facts,
             &DomEmitOptions {
@@ -107,24 +95,22 @@ fn assemble<'a, M: Mode>(
             },
         )
         .map_err(|_| fail(EmitIssue::Dom, component.region.span))?;
-        let emit = M::plain(&emission);
         // Module-level hoists would be lost; inline emission never makes them.
         if emit.preamble.len() != emit.sections.imports_len {
             return Err(fail(EmitIssue::Dom, component.region.span));
         }
         helpers = helpers.union(emit.helpers);
+        let code = emit.code.as_str();
         let sections = emit.sections;
-        let mut render = M::Text::from_str("(_ctx, _cache) => {");
-        M::section(
-            &mut render,
-            &emission,
-            sections.assets_start..sections.assets_end,
+        let mut render = String::from("(_ctx, _cache) => {");
+        render.push_str(
+            code.get(sections.assets_start..sections.assets_end)
+                .unwrap_or_default(),
         );
         render.push_str("\n  return ");
-        M::section(
-            &mut render,
-            &emission,
-            sections.return_expr_start..sections.return_expr_end,
+        render.push_str(
+            code.get(sections.return_expr_start..sections.return_expr_end)
+                .unwrap_or_default(),
         );
         render.push_str("\n}");
         renders.push((names, render));
@@ -138,12 +124,12 @@ fn assemble<'a, M: Mode>(
         return Err(fail(EmitIssue::GeneratedName, Span::new(0, 0)));
     }
 
-    let mut out = M::Text::with_capacity(source.len() * 2);
+    let mut out = String::with_capacity(source.len() * 2);
     // A hashbang and the directive prologue stay first, so directives keep
     // their meaning (#13131); the runtime import follows their line.
     let mut cursor = prologue_end(module.program());
-    out.copy(source, Span::new(0, cursor));
-    if cursor > 0 && !out.as_str().ends_with('\n') {
+    out.push_str(slice(source, 0, cursor));
+    if cursor > 0 && !out.ends_with('\n') {
         out.push('\n');
     }
     out.push_str("import { defineComponent as _defineComponent");
@@ -161,11 +147,11 @@ fn assemble<'a, M: Mode>(
     }
     out.push_str(" } from \"vue\";\n");
     for (component, (names, render)) in components.iter().zip(&renders) {
-        out.copy(source, Span::new(cursor, component.span.start));
-        definition(&mut out, module, component, names, render);
+        out.push_str(slice(source, cursor, component.span.start));
+        definition(&mut out, source, component, names, render);
         cursor = component.span.end;
     }
-    out.copy(source, Span::new(cursor, source.len() as u32));
+    out.push_str(slice(source, cursor, source.len() as u32));
     Ok(out)
 }
 
@@ -213,39 +199,34 @@ fn bindings(names: &Names<'_>, props: &Props<'_>) -> BindingTable {
     )
 }
 
-fn definition<'a, T: Text>(
-    out: &mut T,
-    module: &'a TsrxModule<'a>,
+fn definition(
+    out: &mut String,
+    source: &str,
     component: &Component<'_>,
     names: &Names<'_>,
-    render: &T,
+    render: &str,
 ) {
-    let source = module.program().source_text;
     if component.form == Form::Declaration {
         out.push_str("const ");
-        out.named(
-            component.name,
-            || maps::name_origin(module.program(), component),
-            component.name,
-        );
+        out.push_str(component.name);
         out.push_str(" = ");
     }
     out.push_str("/* @__PURE__ */ _defineComponent(");
-    out.copy(source, Span::new(component.head.start, component.head.end));
+    out.push_str(slice(source, component.head.start, component.head.end));
     let params = component.params.span;
     match &component.props {
         Props::Destructured { param, .. } => {
-            out.copy(source, Span::new(params.start, param.start));
+            out.push_str(slice(source, params.start, param.start));
             out.push_str("__props");
-            out.copy(source, Span::new(param.end, params.end));
+            out.push_str(slice(source, param.end, params.end));
         }
         Props::None | Props::Identifier { .. } => {
-            out.copy(source, Span::new(params.start, params.end))
+            out.push_str(slice(source, params.start, params.end))
         }
     }
-    out.copy(source, Span::new(component.tail.start, component.tail.end));
+    out.push_str(slice(source, component.tail.start, component.tail.end));
     body(out, source, component, names, render);
-    options(out, source, component);
+    options(out, &component.props);
     out.push(')');
     if component.form != Form::Initializer {
         out.push(';');
@@ -254,8 +235,7 @@ fn definition<'a, T: Text>(
 
 /// `, { inheritAttrs: false, props: … }`: a list of keys, or an object when a
 /// prop has runtime options.
-fn options<T: Text>(out: &mut T, source: &str, component: &Component<'_>) {
-    let props = &component.props;
+fn options(out: &mut String, props: &Props<'_>) {
     let declared = props.declared();
     let inherit = props.rest().is_none();
     if declared.is_empty() && inherit {
@@ -275,11 +255,11 @@ fn options<T: Text>(out: &mut T, source: &str, component: &Component<'_>) {
             if index > 0 {
                 out.push_str(", ");
             }
-            out.quoted(key, || maps::prop_key(component, index, key));
+            vize_l0::js_string::push_js_string_literal(out, key);
             if object {
                 out.push_str(": ");
                 match options {
-                    Some(options) => prop_options(out, source, options),
+                    Some(options) => prop_options(out, options),
                     None => out.push_str("null"),
                 }
             }
@@ -289,7 +269,7 @@ fn options<T: Text>(out: &mut T, source: &str, component: &Component<'_>) {
     out.push_str(" }");
 }
 
-fn prop_options<T: Text>(out: &mut T, source: &str, options: &Options<'_>) {
+fn prop_options(out: &mut String, options: &Options<'_>) {
     out.push_str("{ ");
     if options.required {
         out.push_str("required: true, ");
@@ -302,10 +282,10 @@ fn prop_options<T: Text>(out: &mut T, source: &str, options: &Options<'_>) {
     out.push_str("default: ");
     if options.factory {
         out.push_str("() => (");
-        out.copy_slice(source, options.default);
+        out.push_str(options.default);
         out.push(')');
     } else {
-        out.copy_slice(source, options.default);
+        out.push_str(options.default);
     }
     if options.skip_factory {
         out.push_str(", skipFactory: true");
@@ -317,12 +297,12 @@ fn prop_options<T: Text>(out: &mut T, source: &str, options: &Options<'_>) {
 /// `{ setup return <render>; }` → `{ setup return (_ctx, _cache) => …; }`,
 /// with destructured props in setup read through `__props` and a rest
 /// element bound first, to the attributes.
-fn body<T: Text>(
-    out: &mut T,
+fn body(
+    out: &mut String,
     source: &str,
     component: &Component<'_>,
     names: &Names<'_>,
-    render: &T,
+    render: &str,
 ) {
     let Some(render_node) = component.render() else {
         return;
@@ -339,7 +319,7 @@ fn body<T: Text>(
         // The copied range opens the body's `{`.
         cursor += 1;
         out.push_str("{ const ");
-        out.named(rest, || maps::rest_origin(component), rest);
+        out.push_str(rest);
         out.push_str(" = _useAttrs();");
     }
     let mut reads: Vec<_> = names
@@ -350,20 +330,24 @@ fn body<T: Text>(
         .collect();
     reads.sort_by_key(|(read, _)| read.span.start);
     for (read, prop) in reads {
-        out.copy(source, Span::new(cursor, read.span.start));
+        out.push_str(slice(source, cursor, read.span.start));
         if read.use_ == Use::Shorthand {
-            out.named(read.name, || Some(read.span), read.name);
+            out.push_str(read.name);
             out.push_str(": ");
         }
-        out.named("__props.", || Some(read.span), read.name);
-        out.named(prop.key, || Some(read.span), read.name);
+        out.push_str("__props.");
+        out.push_str(prop.key);
         cursor = read.span.end;
     }
-    out.copy(source, Span::new(cursor, rendered.start));
+    out.push_str(slice(source, cursor, rendered.start));
     out.push_str(prefix);
-    out.append(render);
+    out.push_str(render);
     if component.body.is_none() {
         out.push(';');
     }
-    out.copy(source, Span::new(rendered.end, end));
+    out.push_str(slice(source, rendered.end, end));
+}
+
+fn slice(source: &str, start: u32, end: u32) -> &str {
+    source.get(start as usize..end as usize).unwrap_or_default()
 }
