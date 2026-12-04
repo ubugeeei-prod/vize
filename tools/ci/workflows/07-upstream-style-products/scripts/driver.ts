@@ -100,6 +100,8 @@ async function execute(source: string, artifacts: string): Promise<Json> {
         "--test-reporter=tap",
         join(folder, "protocol.test.ts"),
         join(folder, "controller-retention.test.ts"),
+        join(folder, "final-source.test.ts"),
+        join(folder, "io.test.ts"),
       ],
       source,
       artifacts,
@@ -112,7 +114,7 @@ async function execute(source: string, artifacts: string): Promise<Json> {
       { childTimeoutMs: 30000 },
     ),
   );
-  for (const line of ["# tests 12", "# pass 12", "# fail 0", "# skipped 0"])
+  for (const line of ["# tests 18", "# pass 18", "# fail 0", "# skipped 0"])
     assert(guards.split("\n").includes(line));
   const ownerControls = decode(
     run(
@@ -125,7 +127,7 @@ async function execute(source: string, artifacts: string): Promise<Json> {
       { childTimeoutMs: 30000 },
     ),
   );
-  for (const line of ["# tests 2", "# pass 2", "# fail 0", "# skipped 0"])
+  for (const line of ["# tests 4", "# pass 4", "# fail 0", "# skipped 0"])
     assert(ownerControls.split("\n").includes(line));
   const standard = verifyCreusot(source, artifacts);
   const env = {
@@ -323,8 +325,8 @@ async function execute(source: string, artifacts: string): Promise<Json> {
     docs,
     comparison,
     pureProviderNodeControls: 4,
-    controllerControls: 12,
-    processOwnerControls: 2,
+    controllerControls: 18,
+    processOwnerControls: 4,
     providerDomainControls: 4,
     planned: json(planned),
     finalSourceStateFile: "final-source-state.json",

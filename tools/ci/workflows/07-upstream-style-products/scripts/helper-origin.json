@@ -1,24 +1,24 @@
 {
-  "schema": "vize-upstream-result-helper-origin-v3",
+  "schema": "vize-upstream-result-helper-origin-v4",
   "source": "992bc2d4ae28e14e80386ef10376901d6ec4ce93",
   "sourceRun": 46988630859,
   "sourceArtifactSha256": "c5a40db0979d97cab121de8c8461a25e35b2f7ca4d56725698871bc7bd4a49dc",
   "files": [
     {
       "name": "literal-style-io.ts",
-      "sha256": "18dce7ef2fc687235d16df00fffa609436145ebaf9f706a9735e906c07bc19e2",
+      "sha256": "f0f1f266cd33861cb533249bf66c26af533cf413f62234809db61e070b9185bb",
       "historicalSha256": "a4fe439057991090a15b3ea602ee83fde6c736b7abbac27dec840d75158d7136",
       "historicalPath": "tests/_fixtures/byte-custody/tools/ci/workflows/07-upstream-style-products/scripts/literal-style-io.ts"
     },
     {
       "name": "literal-style-process-owner.ts",
-      "sha256": "029093d67c36570dd50bbd3ae2f09db4a3ec98eae58cd6c0c542794b87b009bf",
+      "sha256": "c5978528f99ec42fac1b10c9500f0fbbc549263f8aa348efbd58d06b87cc6a31",
       "historicalSha256": "127adb36e78faa4627ad5cec777adf75104801c5e41eb54bc9ba89d5639022ee",
       "historicalPath": "tests/_fixtures/byte-custody/tools/ci/workflows/07-upstream-style-products/scripts/literal-style-process-owner.ts"
     },
     {
       "name": "literal-style-final-source.ts",
-      "sha256": "28278485f4fcfffbe48a9bf0e5cf378a7c0a487c50f17814158051281ac0e2fb",
+      "sha256": "aa8440d6859520d7124a0b0b045a309e4de49352770369dddb4187e81d489f98",
       "historicalSha256": "5c87f908aad02d25086b0ec89afa8710ae1ee46b800838e404cdef28f214ea32",
       "historicalPath": "tests/_fixtures/byte-custody/tools/ci/workflows/07-upstream-style-products/scripts/literal-style-final-source.ts"
     },
@@ -39,5 +39,6 @@
       "sha256": "13dd7fee9e26dfea4fdb4c2b6d13e206664b8f4b74f81e1e91fe2c4be0caf6ae"
     }
   ],
-  "byteIdentical": false
+  "byteIdentical": false,
+  "finalizerRetainerPrefixUnchanged": false
 }
