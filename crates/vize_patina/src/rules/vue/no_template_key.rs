@@ -23,7 +23,9 @@
 
 use crate::context::{CallbackSite, LintContext};
 use crate::diagnostic::Severity;
-use crate::markup::{MarkupContext, MarkupDocument, MarkupRule, MarkupTraversal};
+use crate::markup::{
+    MarkupContext, MarkupDocument, MarkupRule, MarkupRuleRequirements, MarkupTraversal,
+};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use vize_relief::{ElementNode, PropNode};
 
@@ -45,6 +47,13 @@ impl MarkupRule for NoTemplateKey {
 
     fn traversal(&self) -> MarkupTraversal {
         MarkupTraversal::Document
+    }
+
+    fn markup_requirements(&self, _: MarkupTraversal) -> MarkupRuleRequirements {
+        MarkupRuleRequirements {
+            source_headers_only: true,
+            ..MarkupRuleRequirements::default()
+        }
     }
 
     fn enter_document(&self, ctx: &mut MarkupContext<'_, '_>, document: &MarkupDocument) {

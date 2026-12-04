@@ -41,6 +41,7 @@ impl MarkupRule for PacketOnly {
             original_element_syntax: self.element,
             original_listener_syntax: self.listener,
             original_jsx_template_phase: false,
+            source_headers_only: false,
         }
     }
 

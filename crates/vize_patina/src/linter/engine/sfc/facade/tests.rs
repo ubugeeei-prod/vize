@@ -286,3 +286,5 @@ fn every_admitted_rule_reaches_only_the_l2_facade() {
         assert_eq!(result.diagnostics[0].message, "facade");
     }
 }
+
+mod header_requirements;

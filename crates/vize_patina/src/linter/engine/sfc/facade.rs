@@ -181,7 +181,13 @@ pub(in crate::linter::engine) fn dispatch_template_rules<'a>(
             }
         }
     }
-    let markup = &*input.header.insert(input.l2.markup());
+    let markup = &*input
+        .header
+        .insert(if selected.iter().all(|rule| rule.source_headers_only()) {
+            input.l2.source_header_markup()
+        } else {
+            input.l2.markup()
+        });
     let mut document = MarkupDocument::from_l2(markup, TemplateSyntax::Vue);
     if let Some(analysis) = input.analysis {
         document = document.with_analysis(analysis);

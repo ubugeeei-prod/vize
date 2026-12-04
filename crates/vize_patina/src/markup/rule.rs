@@ -71,6 +71,10 @@ pub struct MarkupRuleRequirements {
     pub original_jsx_template_phase: bool,
     /// Request original listener names, modifiers and directive extents.
     pub original_listener_syntax: bool,
+    /// This Document consumer reads only borrowed normal L1 opening headers.
+    /// It does not use text, element lookup or authored-tree indexes. False
+    /// keeps the complete indexed facade; L1 or Document alone is not proof.
+    pub source_headers_only: bool,
 }
 
 // One definition of each traversal's callbacks, shared by the single-rule
@@ -209,6 +213,7 @@ pub trait MarkupRule {
             original_element_syntax,
             original_jsx_template_phase,
             original_listener_syntax,
+            source_headers_only: false,
         }
     }
 
