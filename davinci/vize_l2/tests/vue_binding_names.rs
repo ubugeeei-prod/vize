@@ -63,6 +63,148 @@ fn slice(source: &str, base: u32, span: Span) -> Option<String> {
 }
 
 #[test]
+fn escaped_runtime_strings_keep_decoded_keys_in_authored_order_and_contract_gaps()
+-> Result<(), String> {
+    for argument in [
+        r"['z', '\u0061', 'm', '\x62']",
+        r"{ z: String, '\u0061': Number, m: Boolean, '\x62': { default: 1 } }",
+    ] {
+        let source = cstr!("<!-- 日本🌸 --><script setup>defineProps({argument})</script>");
+        let (content, base, facts) = observe(&source)?;
+        assert!(base > 0);
+        let names = facts
+            .runtime_prop_keys()
+            .iter()
+            .map(|span| (slice(&content, base, *span), facts.decoded_name(*span)))
+            .collect::<Vec<_>>();
+        assert_eq!(
+            names,
+            [
+                (Some("z".into()), None),
+                (Some(r"\u0061".into()), Some("a")),
+                (Some("m".into()), None),
+                (Some(r"\x62".into()), Some("b")),
+            ]
+        );
+        assert!(facts.unclassified().is_empty());
+        let props = facts
+            .contract()
+            .props
+            .as_ref()
+            .ok_or_else(|| cstr!("props contract"))?;
+        assert!(
+            !props.is_complete(),
+            "authored-only contract cannot claim decoded-key admission"
+        );
+        assert_eq!(
+            props
+                .props
+                .iter()
+                .map(|prop| slice(&content, base, prop.name))
+                .collect::<Vec<_>>(),
+            [Some("z".into()), Some("m".into())]
+        );
+        assert_eq!(
+            props
+                .unexpanded
+                .iter()
+                .map(|span| slice(&content, base, *span))
+                .collect::<Vec<_>>(),
+            [Some(r"'\u0061'".into()), Some(r"'\x62'".into())]
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn escaped_destructure_strings_keep_original_defaults_and_local_identities() -> Result<(), String> {
+    let source = r"<!-- 日本🌸 --><script setup lang='ts'>
+const { 'mes\u0073age': \u006cocal = '雪🌸', '\u{65e5}': day, '': empty, ...rest } = defineProps<{ message?: string; 日?: string; '': string }>();
+</script>";
+    let (content, base, facts) = observe(source)?;
+    let props = facts
+        .props_destructure()
+        .ok_or_else(|| cstr!("destructure"))?;
+    let fields = props
+        .fields
+        .iter()
+        .map(|field| {
+            (
+                slice(&content, base, field.key),
+                facts.decoded_name(field.key),
+                slice(&content, base, field.local),
+                facts.decoded_name(field.local),
+                field.default.and_then(|span| slice(&content, base, span)),
+            )
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        fields,
+        [
+            (
+                Some(r"mes\u0073age".into()),
+                Some("message"),
+                Some(r"\u006cocal".into()),
+                Some("local"),
+                Some("'雪🌸'".into())
+            ),
+            (
+                Some(r"\u{65e5}".into()),
+                Some("日"),
+                Some("day".into()),
+                None,
+                None
+            ),
+            (Some("".into()), None, Some("empty".into()), None, None),
+        ]
+    );
+    assert!(facts.unclassified().is_empty());
+    assert_eq!(
+        props.rest.and_then(|span| slice(&content, base, span)),
+        Some("rest".into())
+    );
+    let contract = facts
+        .contract()
+        .props
+        .as_ref()
+        .ok_or_else(|| cstr!("props contract"))?;
+    let message = contract
+        .props
+        .iter()
+        .find(|prop| slice(&content, base, prop.name).as_deref() == Some("message"))
+        .ok_or_else(|| cstr!("message prop"))?;
+    assert_eq!(
+        message.default.and_then(|span| slice(&content, base, span)),
+        Some("'雪🌸'".into())
+    );
+    Ok(())
+}
+
+#[test]
+fn lone_surrogate_runtime_keys_remain_unclassified_without_lossy_names() -> Result<(), String> {
+    let (content, base, facts) =
+        observe(r"<script setup>defineProps(['\uD800', '\uDC00'])</script>")?;
+    assert!(facts.runtime_prop_keys().is_empty());
+    assert_eq!(
+        facts
+            .unclassified()
+            .iter()
+            .map(|span| slice(&content, base, *span))
+            .collect::<Vec<_>>(),
+        [Some(r"'\uD800'".into()), Some(r"'\uDC00'".into())]
+    );
+    assert!(
+        !facts
+            .contract()
+            .props
+            .as_ref()
+            .ok_or_else(|| cstr!("props contract"))?
+            .is_complete()
+    );
+    Ok(())
+}
+
+#[test]
 fn original_parser_names_survive_nonzero_script_offsets_and_nested_patterns() -> Result<(), String>
 {
     let source = r"<!-- 日本🌸 --><script setup lang='ts'>

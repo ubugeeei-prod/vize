@@ -5,7 +5,6 @@
 //! binds a local named like its key as a prop, a renamed local as an aliased
 //! prop, and the rest object as a reactive constant.
 
-use super::super::contract::string_key;
 use super::Names;
 use super::bindings::{SetupBinding, SetupBindingKind};
 use alloc::vec::Vec;
@@ -40,7 +39,7 @@ type Destructured<'a> = (PropsDestructure, Vec<SetupBinding>, Vec<(&'a str, Span
 
 /// The destructure, its bindings and each default's prop key, or `None` for
 /// a pattern Vue rejects (computed or numeric key, nested pattern) or one
-/// whose key text is not its source text (an escaped string literal).
+/// whose string key cannot be represented as a Rust string (a lone surrogate).
 pub(super) fn destructure<'a>(
     pattern: &ObjectPattern<'a>,
     names: &mut Names,
@@ -52,7 +51,10 @@ pub(super) fn destructure<'a>(
     for property in &pattern.properties {
         let (key, key_span) = match &property.key {
             PropertyKey::StaticIdentifier(id) if !property.computed => (id.name.as_str(), id.span),
-            PropertyKey::StringLiteral(literal) => (literal.value.as_str(), string_key(literal)?),
+            PropertyKey::StringLiteral(literal) if !literal.lone_surrogates => (
+                literal.value.as_str(),
+                oxc_span::Span::new(literal.span.start + 1, literal.span.end - 1),
+            ),
             _ => return None,
         };
         let (local, default) = match &property.value {
