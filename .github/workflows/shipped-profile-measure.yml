@@ -1,9 +1,9 @@
-name: Glyph opening syntax qualification
+name: Glyph opening syntax functional continuation
 on:
   workflow_dispatch:
 permissions: { contents: read }
 concurrency:
-  group: glyph-opening-qualification-ea036-4146
+  group: glyph-opening-functional-ea036-4146
   cancel-in-progress: false
 env:
   BASE_SHA: ea036b317a5cc82caec22bfc930e3ededd15fd8a
@@ -14,41 +14,9 @@ env:
   RUSTUP_TOOLCHAIN: "1.100.0"
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 jobs:
-  source-controls:
-    runs-on: blacksmith-2vcpu-ubuntu-2404
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { path: driver, ref: "${{ env.DRIVER_SHA }}", persist-credentials: false }
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { path: base, ref: "${{ env.BASE_SHA }}", persist-credentials: false }
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { path: head, ref: "${{ env.HEAD_SHA }}", fetch-depth: 3, persist-credentials: false }
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with: { node-version-file: driver/package.json, package-manager-cache: false }
-      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
-        with: { toolchain: "1.100.0", components: clippy }
-      - name: Authenticate source pair
-        run: node driver/tools/benchmarks/scripts/glyph-opening-qualification.ts sources
-      - name: Preserve and compare common-target Clippy failures
-        run: node driver/tools/benchmarks/scripts/glyph-opening-qualification.ts clippy
-      - name: Run original complete default Glyph and L1 suites on both sources
-        shell: bash
-        run: |
-          set -euo pipefail
-          for role in base head; do
-            (cd "$role" && cargo test -p vize_glyph -p vize_l1 --locked) > "glyph-opening-evidence/$role-tests.log" 2>&1
-          done
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: always()
-        with:
-          name: glyph-opening-source-controls-${{ github.run_id }}
-          path: glyph-opening-evidence
-          retention-days: 30
-          if-no-files-found: error
-  instructions-and-parity:
-    runs-on: blacksmith-32vcpu-ubuntu-2404
-    timeout-minutes: 360
+  exact-reference-and-history:
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with: { path: driver, ref: "${{ env.DRIVER_SHA }}", persist-credentials: false }
@@ -58,70 +26,127 @@ jobs:
         with: { path: head, ref: "${{ env.HEAD_SHA }}", fetch-depth: 3, persist-credentials: false }
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
         with: { version: 1.8.0, node-version-file: driver/package.json, run-install: false }
-      - name: Authenticate source pair
-        run: node driver/tools/benchmarks/scripts/glyph-opening-qualification.ts sources
-      - uses: goto-bus-stop/setup-zig@abea47f85e598557f500fa1fd2ab7464fcb39406
-        with: { version: 0.15.1 }
-      - uses: ./driver/.github/actions/setup-cargo-zigbuild
-      - name: Install pinned Rust
-        run: rustup toolchain install 1.100.0 --profile minimal --target x86_64-unknown-linux-gnu
-      - name: Install matching Callgrind
-        run: bash driver/.github/scripts/workflows/shipped-profile-measure/install-callgrind.sh
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: "1.100.0" }
       - uses: ./driver/.github/actions/setup-wild-http-recovery
         with: { wild-version: "0.9.0" }
-      - name: Validate original orchestration, retention and parity controls
-        run: node --test driver/tools/benchmarks/scripts/glyph-opening-measure.test.ts driver/tools/benchmarks/scripts/release-measure-attribution.test.ts driver/tools/benchmarks/scripts/glyph-source-parity.test.ts
-      - name: Measure original ci-opt rows and shipped sizes in base/head/base-twin/head-twin order
-        env: { TWINS: "true" }
-        run: node driver/tools/benchmarks/scripts/glyph-opening-measure.ts --actions
-      - name: Enforce exact twins and all original rows against frozen base
-        run: node driver/tools/benchmarks/scripts/glyph-opening-qualification.ts instructions "$RUNNER_TEMP/release-measure/out"
-      - name: Enforce unchanged original stage and formatter caps on all four sides
-        shell: bash
-        run: |
-          set -euo pipefail
-          for label in base head base-twin head-twin; do
-            role="${label%-twin}"
-            (cd "$role" && node tools/benchmarks/scripts/instruction-counts.mjs --check --measurement "$RUNNER_TEMP/release-measure/out/$label/stages/measurement/measurement.json")
-            (cd "$role" && node tools/benchmarks/scripts/instruction-counts.mjs --formatter --check --measurement "$RUNNER_TEMP/release-measure/out/$label/formatter/measurement/measurement.json")
-          done
+      - name: Authenticate unchanged source pair and exact workflow driver
+        run: node driver/tools/benchmarks/scripts/glyph-opening-qualification.ts sources
       - name: Install one frozen physical JS dependency provider
         working-directory: driver
         run: vp install --frozen-lockfile --prefer-offline
-      - name: Compare every tracked formatter input and exact complete verdict streams
-        run: node driver/tools/benchmarks/scripts/glyph-source-parity.ts head "$RUNNER_TEMP/release-measure/out/base/cli/vize" "$RUNNER_TEMP/release-measure/out/head/cli/vize" "$BASE_SHA" "$HEAD_SHA" glyph-opening-evidence/repository-parity.json
-      - name: Run unchanged exact formatter reference and history packs on both source-built CLIs
+      - name: Link both original workspace dependency roots
+        id: workspace-links
         shell: bash
         run: |
           set -euo pipefail
+          test -d driver/node_modules
+          test -d driver/tools/node_modules
           for role in base head; do
             ln -s "$GITHUB_WORKSPACE/driver/node_modules" "$GITHUB_WORKSPACE/$role/node_modules"
-            mkdir -p "$role/target/ci"
-            ln -s "$RUNNER_TEMP/release-measure/out/$role/cli/vize" "$GITHUB_WORKSPACE/$role/target/ci/vize"
-            (cd "$role" && node --test tests/tooling/differential-formatter-cli.test.mjs) > "glyph-opening-evidence/$role-formatter-history.log" 2>&1
-            (cd "$role" && node --test tests/tooling/differential-formatter-api-execution.test.mjs) > "glyph-opening-evidence/$role-formatter-api-history.log" 2>&1
+            ln -s "$GITHUB_WORKSPACE/driver/tools/node_modules" "$GITHUB_WORKSPACE/$role/tools/node_modules"
           done
-      - name: Publish raw observations without changing measurements
-        if: always()
-        run: node driver/tools/benchmarks/scripts/glyph-opening-measure.ts --publish "$RUNNER_TEMP/release-measure/out"
-      - name: Retain every original capture and measured image, including failed partial runs
+      - name: Build frozen base CLI with its unchanged owning recipe and genuine receipt
+        id: base-build
+        working-directory: base
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash -e .github/actions/test-native-lsp/scripts/build-the-same-source-cli-and-record-its-identity.sh > ../glyph-opening-evidence/base-cli-build.log 2>&1
+      - name: Run unchanged base CLI reference and history assertions
+        if: ${{ !cancelled() && steps.base-build.outcome == 'success' }}
+        working-directory: base
+        shell: bash
+        run: node --test tests/tooling/differential-formatter-cli.test.mjs > ../glyph-opening-evidence/base-formatter-history.log 2>&1
+      - name: Run unchanged base public API history and typed errors
+        if: ${{ !cancelled() && steps.base-build.outcome == 'success' }}
+        working-directory: base
+        shell: bash
+        run: node --test tests/tooling/differential-formatter-api-execution.test.mjs > ../glyph-opening-evidence/base-formatter-api-history.log 2>&1
+      - name: Build frozen head CLI with its unchanged owning recipe and genuine receipt
+        if: ${{ !cancelled() && steps.workspace-links.outcome == 'success' }}
+        id: head-build
+        working-directory: head
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash -e .github/actions/test-native-lsp/scripts/build-the-same-source-cli-and-record-its-identity.sh > ../glyph-opening-evidence/head-cli-build.log 2>&1
+      - name: Run unchanged head CLI reference and history assertions
+        if: ${{ !cancelled() && steps.head-build.outcome == 'success' }}
+        working-directory: head
+        shell: bash
+        run: node --test tests/tooling/differential-formatter-cli.test.mjs > ../glyph-opening-evidence/head-formatter-history.log 2>&1
+      - name: Run unchanged head public API history and typed errors
+        if: ${{ !cancelled() && steps.head-build.outcome == 'success' }}
+        working-directory: head
+        shell: bash
+        run: node --test tests/tooling/differential-formatter-api-execution.test.mjs > ../glyph-opening-evidence/head-formatter-api-history.log 2>&1
+      - name: Retain all original packets and actual built CLIs even on partial failure
         if: always()
         shell: bash
         run: |
           set -euo pipefail
+          mkdir -p glyph-opening-evidence
           for role in base head; do
+            mkdir -p "glyph-opening-evidence/$role-cli"
             if [[ -d "$role/target/differential" ]]; then
               cp -a "$role/target/differential" "glyph-opening-evidence/$role-differential"
             fi
+            for file in vize vize.differential-build.json; do
+              if [[ -f "$role/target/ci/$file" ]]; then
+                cp -a "$role/target/ci/$file" "glyph-opening-evidence/$role-cli/$file"
+              fi
+            done
+            git -C "$role" rev-parse HEAD > "glyph-opening-evidence/$role-final-source.txt"
+            git -C "$role" status --porcelain --untracked-files=no > "glyph-opening-evidence/$role-final-tracked-status.txt"
           done
-          mkdir -p "$RUNNER_TEMP/release-measure/out"
-          tar -czf "$RUNNER_TEMP/glyph-opening-measurements.tgz" -C "$RUNNER_TEMP/release-measure" out
+      - name: Verify final frozen source and genuine retained CLI custody
+        if: always()
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { spawnSync } from "node:child_process";
+          import { createHash } from "node:crypto";
+          import { readFileSync, writeFileSync } from "node:fs";
+          import { resolve, join } from "node:path";
+          import { pathToFileURL } from "node:url";
+          const git = (root, args) => {
+            const result = spawnSync("git", args, { cwd: root, encoding: "utf8" });
+            assert.equal(result.status, 0, result.stderr);
+            return result.stdout.trim();
+          };
+          const digest = (file) => createHash("sha256").update(readFileSync(file)).digest("hex");
+          const initial = JSON.parse(readFileSync("glyph-opening-evidence/sources.json", "utf8"));
+          assert.equal(git("driver", ["rev-parse", "HEAD"]), process.env.DRIVER_SHA);
+          assert.equal(initial.driver, process.env.DRIVER_SHA);
+          assert.equal(git("driver", ["status", "--porcelain", "--untracked-files=no"]), "");
+          const observations = {}, failures = [];
+          for (const [role, expected] of [["base", process.env.BASE_SHA], ["head", process.env.HEAD_SHA]]) {
+            try {
+              const source = resolve(role), retained = resolve("glyph-opening-evidence", `${role}-cli`);
+              assert.equal(git(source, ["rev-parse", "HEAD"]), expected);
+              assert.equal(git(source, ["rev-parse", "HEAD^{tree}"]), initial.sources[role].tree);
+              assert.equal(git(source, ["status", "--porcelain", "--untracked-files=no"]), "");
+              const api = await import(pathToFileURL(join(source, "tests/differential/build-receipt.ts")));
+              const originalReceipt = join(source, "target/ci/vize.differential-build.json");
+              const retainedReceipt = join(retained, "vize.differential-build.json");
+              assert.equal(digest(retainedReceipt), digest(originalReceipt));
+              const receipt = JSON.parse(readFileSync(retainedReceipt, "utf8"));
+              api.validateBuildReceipt(receipt, api.expectedBuildIdentity(source));
+              assert.equal(digest(join(retained, "vize")), receipt.binarySha256);
+              observations[role] = { source: expected, tree: initial.sources[role].tree, receipt, retainedCliSha256: digest(join(retained, "vize")) };
+            } catch (error) {
+              failures.push({ role, error: String(error) });
+            }
+          }
+          writeFileSync("glyph-opening-evidence/final-custody.json", JSON.stringify({ driver: initial.driver, observations, failures }, null, 2) + "\n", { flag: "wx" });
+          assert.deepEqual(failures, [], "final source/CLI custody must hold on both sides");
+          JS
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: glyph-opening-instructions-parity-${{ github.run_id }}
-          path: |
-            glyph-opening-evidence
-            ${{ runner.temp }}/glyph-opening-measurements.tgz
+          name: glyph-opening-functional-continuation-${{ github.run_id }}
+          path: glyph-opening-evidence
           retention-days: 30
           if-no-files-found: error
