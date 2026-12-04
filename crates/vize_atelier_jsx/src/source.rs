@@ -12,6 +12,7 @@ pub(super) struct LowerParts<'a, P: RootProjection<'a>> {
     pub(super) analysis: Croquis,
     pub(super) diagnostics: std::vec::Vec<JsxDiagnostic>,
     pub(super) custom_element_spans: std::vec::Vec<(u32, u32)>,
+    pub(super) payload: P::Payload,
 }
 
 pub(super) fn lower_parts<'a, P: RootProjection<'a>>(
@@ -30,8 +31,10 @@ pub(super) fn lower_parts<'a, P: RootProjection<'a>>(
             .into_scoping(),
     );
     let mapper = SpanMapper::new(source);
+    let frame = crate::native_calls::RootFrame::new(&parsed.program, source);
     let mut lowerer = Lowerer::with_compat(bump, &mapper, options.compat, options.babel, scoping)
         .with_slot_parameter_types(options.preserve_slot_parameter_types);
+    P::configure(&mut lowerer, &frame);
     lowerer.collect_boolean_bindings(&parsed.program);
     for diagnostic in parsed.diagnostics {
         lowerer.report(diagnostic);
@@ -39,11 +42,12 @@ pub(super) fn lower_parts<'a, P: RootProjection<'a>>(
     let roots =
         finder::lower_program_roots::<P>(&parsed.program, &mut lowerer, options.default_mode);
     let analysis = analyze::analyze_program(&parsed.program, source);
-    let (diagnostics, custom_element_spans) = lowerer.into_compat_parts();
+    let (diagnostics, custom_element_spans, payload) = P::finish(lowerer);
     LowerParts {
         roots,
         analysis,
         diagnostics,
         custom_element_spans,
+        payload,
     }
 }

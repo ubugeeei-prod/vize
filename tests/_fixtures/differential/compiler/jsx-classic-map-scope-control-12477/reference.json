@@ -1,0 +1,90 @@
+{
+  "schema": "vize.jsx-classic-map-sfc-control-reference/v1",
+  "candidateRustOrNativeExecuted": false,
+  "wholeProductNativeParity": false,
+  "origin": {
+    "kind": "cached-packaged-darwin-napi-image",
+    "packageLabel": "@vizejs/native-darwin-arm64@0.474.0",
+    "publicationIntegrityAuthenticated": false,
+    "sourceRevision": null,
+    "imageBytes": 62087056,
+    "imageSha256": "c655ac42cb10d1c34d42fc63886176577bd80cd10adb4e6216c6cef1f0e3d0e5",
+    "buildTokenSha256": "726d5dbc976eb7ee2cf74f1ede9a16681f3f783866b655dd3030350e17f9edaa",
+    "entrypoint": "raw packaged NAPI compileSfc",
+    "node": "v26.13.0",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "input": {
+    "path": "Layout.vue.txt",
+    "sha256": "0bb610080c02fbaae5a12b0c749e8848eca4f5e2f11375305afcc5db57b84c41"
+  },
+  "options": {
+    "filename": "Layout.vue",
+    "ssr": true
+  },
+  "referenceRecipe": {
+    "issue": 10891,
+    "path": "tests/tooling/support/script-setup-default-expose.ts",
+    "sha256": "8194030ca8efe4abf1b1e1ee06b77dc0b6f721c8fc9be9cba692b24a80a28b90",
+    "appliesOnlyToHistoricalReference": true,
+    "candidateOutputRewritten": false
+  },
+  "artifacts": {
+    "historical-observer.raw.json": {
+      "bytes": 1712,
+      "sha256": "30035fc0f5c3e7ec7248302add8d664524f6f879f7e01f90e46526f6f44457c9"
+    },
+    "module.before-10891.expected.txt": {
+      "bytes": 933,
+      "sha256": "5e9aaf69bda1bcecf6038cead07b0cdce9b4a71c5836135e275217bcea70805b"
+    },
+    "module.expected.txt": {
+      "bytes": 969,
+      "sha256": "c629db62c108c06c4da581ab9085931ccd4f4ed47d61ad1b0df79f9fa8578599"
+    }
+  },
+  "calibration": [
+    {
+      "id": "jsx-class-template-control-11516",
+      "rawEqualsPinned": false,
+      "approvedReferenceSuccessorEqualsPinned": true
+    },
+    {
+      "id": "jsx-vdom-template-control-6890",
+      "rawEqualsPinned": false,
+      "approvedReferenceSuccessorEqualsPinned": true
+    }
+  ],
+  "scope": "Ordinary retained script callback and template v-for scope regression control. The six actual JSX fix inputs are executed separately against independent Babel/Vue; this reference does not assert native whole-product JSX/SSR admission.",
+  "unrelatedHistoricalProducerLimitations": [
+    {
+      "id": "escaped-for-bindings-10714",
+      "equal": false,
+      "actualBytes": 379,
+      "expectedBytes": 374,
+      "errors": [],
+      "warnings": [],
+      "sha256": "4f059ceff90901dd9268366e3a4103afcfc7036178276220f687e84454f2ab94"
+    },
+    {
+      "id": "ssr-v-for-erasure-mode-11815",
+      "equal": true,
+      "actualBytes": 404,
+      "expectedBytes": 404,
+      "errors": [],
+      "warnings": [],
+      "sha256": "9b59e55248e63cafcbd4f9aa25937e46765269e00e06333c2d9dae94552d454d"
+    },
+    {
+      "id": "table-authored-rows",
+      "equal": false,
+      "actualBytes": 821,
+      "expectedBytes": 770,
+      "errors": [],
+      "warnings": [],
+      "sha256": "8b56edaa541d85b3abda83b0d310a731c309a0587d4188f84160b24e53e066de"
+    }
+  ],
+  "unrelatedHistoricalProducerLimitationsScope": "Raw mismatches for escaped bindings/table rows are retained, not normalized or used to claim whole-compiler equivalence. The new control uses ordinary v-for bindings, whose existing no-script SSR control also matched."
+}

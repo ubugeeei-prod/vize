@@ -1,0 +1,11 @@
+// 🧭 classic map scope control
+const row = "outer";
+const renderPrivate = "outer private";
+const rows = [1, 2];
+const view = <ul>{rows.map(function renderRow(row, index) {
+  return <li title={row.toFixed()}>{index}</li>;
+})}</ul>;
+const privateView = rows.map(function renderPrivate(row) {
+  return <li title={renderPrivate.name}>{row}</li>;
+});
+export { row, renderPrivate, view, privateView };

@@ -1,0 +1,35 @@
+{
+  "ownKeys": [
+    "code",
+    "errors",
+    "warnings",
+    "hasScoped",
+    "styles",
+    "customBlocks",
+    "macroArtifacts",
+    "templateHash",
+    "scriptHash",
+    "moduleShape"
+  ],
+  "packet": {
+    "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<ul${_ssrRenderAttrs(_attrs)}>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.values, (value, index) => {\n    _push(`<li${_ssrRenderAttr(\"data-index\", index)}><strong>${_ssrInterpolate(value)}</strong></li>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</ul>`)\n}\n\nexport default {\n  __name: 'Layout',\n  ssrRender: ssrRender,\n  setup(__props) {\n\nconst rows = [{ id: 1, label: 'A' }, { id: 2, label: 'B' }]\nconst values = rows.map(function rowLabel(row, index) {\n  return `${row.label}:${arguments[1]}:${rowLabel.name}`\n})\n\nconst __returned__ = { values, rows }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+    "errors": [],
+    "warnings": [],
+    "hasScoped": false,
+    "styles": [],
+    "customBlocks": [],
+    "macroArtifacts": [],
+    "templateHash": "edc12fb7eff4c445",
+    "scriptHash": "94b8776f068f1efc",
+    "moduleShape": {
+      "hasDefaultExport": true,
+      "hasSfcMainDefined": false,
+      "hasNamedRenderExport": false,
+      "hasNamedSsrRenderExport": false,
+      "defaultExportIsSfcMain": false,
+      "defaultExportStart": 522,
+      "defaultExportKeywordEnd": 536,
+      "defaultExportEnd": 933
+    }
+  }
+}

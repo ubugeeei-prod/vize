@@ -37,6 +37,19 @@ use vize_l0::ToCompactString;
 
 /// Generate element code (non-block)
 pub fn generate_element(ctx: &mut CodegenContext, el: &ElementNode<'_>) {
+    match ctx.begin_authored_call(el) {
+        Ok(Some((before, after))) => {
+            ctx.push_authored_call_span(before);
+            generate_element_inner(ctx, el);
+            ctx.push_authored_call_span(after);
+        }
+        Ok(None) => generate_element_inner(ctx, el),
+        // The additive entry returns this retained error instead of a result.
+        Err(_) => {}
+    }
+}
+
+fn generate_element_inner(ctx: &mut CodegenContext, el: &ElementNode<'_>) {
     if crosses_namespace_boundary(ctx, el) {
         super::block::generate_element_block(ctx, el);
         return;

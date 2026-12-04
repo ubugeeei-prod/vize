@@ -53,6 +53,7 @@ mod analyze;
 mod emission;
 mod finder;
 mod forwarded_slots;
+mod native_calls;
 mod spread_children;
 mod tooling_recovery;
 pub use tooling_recovery::lower_source_for_typecheck;
@@ -255,6 +256,29 @@ fn lower_source_with_compat<'a>(
     babel: BabelLoweringOptions<'_>,
 ) -> (LowerOutput<'a>, std::vec::Vec<(u32, u32)>) {
     lower_source_with_options(
+        bump,
+        allocator,
+        source,
+        lang,
+        LoweringOptions {
+            compat,
+            default_mode,
+            babel,
+            preserve_slot_parameter_types: false,
+        },
+    )
+}
+
+fn lower_source_for_compile<'a>(
+    bump: &'a Allocator,
+    allocator: &oxc_allocator::Allocator,
+    source: &'a str,
+    lang: JsxLang,
+    compat: JsxCompatMode,
+    default_mode: JsxOutputMode,
+    babel: BabelLoweringOptions<'_>,
+) -> native_calls::NativeLowerOutput<'a> {
+    source::lower_parts::<native_calls::NativeRoots>(
         bump,
         allocator,
         source,

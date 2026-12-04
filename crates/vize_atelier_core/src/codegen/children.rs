@@ -124,7 +124,7 @@ fn generate_effective_children_inner(
         && !effective.is_empty()
         && effective
             .iter()
-            .all(|child| is_static_cacheable_element(child))
+            .all(|child| is_static_cacheable_element(ctx, child))
     {
         generate_cached_static_children_array(ctx, effective);
         return;
@@ -236,11 +236,11 @@ fn generate_effective_children_inner(
             }
             ctx.newline();
             first_output = false;
-            if !force_array && can_cache_static && is_static_cacheable_element(node) {
+            if !force_array && can_cache_static && is_static_cacheable_element(ctx, node) {
                 if let TemplateChildNode::Element(el) = node {
                     generate_cached_static_element(ctx, el);
                 }
-            } else if ctx.in_cached_static && is_static_cacheable_element(node) {
+            } else if ctx.in_cached_static && is_static_cacheable_element(ctx, node) {
                 // Plain descendant inside an already-cached static subtree.
                 if let TemplateChildNode::Element(el) = node {
                     generate_cached_static_vnode(ctx, el, false);
@@ -257,8 +257,9 @@ fn generate_effective_children_inner(
     ctx.push("]");
 }
 
-fn is_static_cacheable_element(child: &TemplateChildNode<'_>) -> bool {
-    matches!(child, TemplateChildNode::Element(_)) && is_static_node(child)
+fn is_static_cacheable_element(ctx: &CodegenContext, child: &TemplateChildNode<'_>) -> bool {
+    matches!(child, TemplateChildNode::Element(el) if !ctx.is_authored_call(el))
+        && is_static_node(child)
 }
 
 fn generate_cached_static_children_array(

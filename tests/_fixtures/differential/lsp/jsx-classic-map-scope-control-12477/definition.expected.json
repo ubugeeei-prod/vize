@@ -1,0 +1,19 @@
+{
+  "position": {
+    "line": 8,
+    "character": 20
+  },
+  "result": {
+    "uri": "${workspace}/Scope.jsx",
+    "range": {
+      "start": {
+        "line": 7,
+        "character": 38
+      },
+      "end": {
+        "line": 7,
+        "character": 51
+      }
+    }
+  }
+}

@@ -144,6 +144,25 @@ fn lower_with_options<'a>(
 pub(crate) trait RootProjection<'a> {
     type Facts;
     type Root;
+    type Payload;
+
+    fn configure<'m>(
+        _lowerer: &mut Lowerer<'a, 'm, '_>,
+        _frame: &'m dyn crate::native_calls::RootCompatibility,
+    ) {
+    }
+
+    fn root_started(_lowerer: &mut Lowerer<'a, '_, '_>, _root: JsxRoot<'_, '_>) {}
+
+    fn root_finished(_lowerer: &mut Lowerer<'a, '_, '_>, _ordinal: usize) {}
+
+    fn finish(
+        lowerer: Lowerer<'a, '_, '_>,
+    ) -> (
+        std::vec::Vec<JsxDiagnostic>,
+        std::vec::Vec<(u32, u32)>,
+        Self::Payload,
+    );
 
     fn lower(
         lowerer: &Lowerer<'a, '_, '_>,
@@ -166,6 +185,14 @@ pub(crate) struct PlainRoots;
 impl<'a> RootProjection<'a> for PlainRoots {
     type Facts = ();
     type Root = LoweredRoot<'a>;
+    type Payload = ();
+
+    fn finish(
+        lowerer: Lowerer<'a, '_, '_>,
+    ) -> (std::vec::Vec<JsxDiagnostic>, std::vec::Vec<(u32, u32)>, ()) {
+        let (diagnostics, custom_elements) = lowerer.into_compat_parts();
+        (diagnostics, custom_elements, ())
+    }
 
     fn lower(
         lowerer: &Lowerer<'a, '_, '_>,
@@ -194,6 +221,14 @@ struct SyntaxRoots;
 impl<'a> RootProjection<'a> for SyntaxRoots {
     type Facts = RootSyntax<'a>;
     type Root = RetainedSyntaxRoot<'a>;
+    type Payload = ();
+
+    fn finish(
+        lowerer: Lowerer<'a, '_, '_>,
+    ) -> (std::vec::Vec<JsxDiagnostic>, std::vec::Vec<(u32, u32)>, ()) {
+        let (diagnostics, custom_elements) = lowerer.into_compat_parts();
+        (diagnostics, custom_elements, ())
+    }
 
     fn lower(
         lowerer: &Lowerer<'a, '_, '_>,

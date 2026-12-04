@@ -72,6 +72,7 @@ impl CodegenContext {
             v_if_branch_counter: 0,
             source: String::default(),
             escape_names: false,
+            authored_calls: None,
         }
     }
 
