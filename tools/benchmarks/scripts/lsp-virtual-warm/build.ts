@@ -13,15 +13,6 @@ assert.equal(process.env.HEAD_SOURCE_SHA, HEAD);
 assert.equal(process.env.BASE_SOURCE_SHA, BASE);
 const command = (program: string, args: string[], cwd = root) =>
   execFileSync(program, args, { cwd, encoding: "utf8" }).trim();
-command("git", [
-  "fetch",
-  "--no-tags",
-  "--depth",
-  "1",
-  "https://github.com/ubugeeei-prod/vize.git",
-  HEAD,
-  BASE,
-]);
 const target = path.join(scratch, "virtual-warm-build");
 const buildEnvironment = Object.fromEntries(
   Object.entries(process.env).filter(([name]) =>
@@ -54,6 +45,13 @@ for (const [label, source] of [
   const checkout = path.join(scratch, `virtual-warm-${label}-source`);
   assert(!fs.existsSync(checkout), "a prior build checkout cannot authorize this run");
   command("git", ["clone", "--shared", "--no-checkout", "--no-tags", root, checkout]);
+  // The workflow checkout may be shallow; an unreferenced fetched object in
+  // its store is not sufficient custody for an independent source checkout.
+  command(
+    "git",
+    ["fetch", "--no-tags", "--depth", "1", "https://github.com/ubugeeei-prod/vize.git", source],
+    checkout,
+  );
   command("git", ["checkout", "--detach", source], checkout);
   assert.equal(command("git", ["rev-parse", "HEAD"], checkout), source);
   assert.equal(command("git", ["status", "--porcelain"], checkout), "");
