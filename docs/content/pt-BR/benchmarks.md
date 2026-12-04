@@ -21,7 +21,7 @@ Compilado a partir do commit registrado. A versão informada pela própria compi
 
 [Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [Commit do código](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON bruto](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
-As linhas do Linux comparam a configuração máxima registrada do Vize à configuração padrão ou de uma thread da ferramenta existente. O snapshot completo também inclui as variantes de uma thread e com workers. A compilação portável usa um loop sequencial de uma thread para as duas ferramentas.
+Compilação, lint e formatação usam uma thread por ferramenta. Builds mantêm a configuração medida: o Vite pré-compila toda a entrada em um lote, em vez dos blocos padrão. O snapshot completo preserva as medições paralelas e todas as configurações. A compilação portável usa um loop sequencial de uma thread para ambas as ferramentas.
 
 Tempo em cada tarefa: uma barra menor é mais rápida. As larguras são normalizadas separadamente por linha.
 
@@ -29,11 +29,11 @@ Tempo em cada tarefa: uma barra menor é mais rápida. As larguras são normaliz
 
 | Tarefa                                                             | Arquivos | Ferramenta existente   | Existente | Vize    | Comparação                                                      |
 | ------------------------------------------------------------------ | -------- | ---------------------- | --------- | ------- | --------------------------------------------------------------- |
-| Compilação SFC                                                     | 15,000   | @vue/compiler-sfc (1T) | 15.78s    | 340.4ms | 46.3× mais rápido                                               |
-| Compilação de SFC grande                                           | 1        | @vue/compiler-sfc (1T) | 173.8ms   | 31.4ms  | 5.5× mais rápido                                                |
+| Compilação SFC                                                     | 15,000   | @vue/compiler-sfc (1T) | 15.78s    | 3.22s   | 4.9× mais rápido                                                |
+| Compilação de SFC grande                                           | 1        | @vue/compiler-sfc (1T) | 173.8ms   | 34.0ms  | 5.1× mais rápido                                                |
 | Tipos em SFC grande                                                | 1        | vue-tsc                | 2.75s     | 429.1ms | 6.4× mais rápido                                                |
-| Lint                                                               | 15,000   | eslint-plugin-vue (1T) | 96.52s    | 440.9ms | 218.9× mais rápido                                              |
-| Formatação                                                         | 15,000   | Prettier CLI           | 140.11s   | 1.05s   | 133.7× mais rápido                                              |
+| Lint                                                               | 15,000   | eslint-plugin-vue (1T) | 96.52s    | 6.17s   | 15.6× mais rápido                                               |
+| Formatação                                                         | 15,000   | Prettier CLI           | 140.11s   | 3.94s   | 35.6× mais rápido                                               |
 | Verificação de tipos                                               | 500      | vue-tsc                | 7.20s     | 498.5ms | Diagnósticos diferentes; sem comparação (450 vs 0 diagnósticos) |
 | Build Vite                                                         | 1,000    | @vitejs/plugin-vue     | 1.27s     | 473.3ms | 2.7× mais rápido                                                |
 | Vite dev: início do servidor                                       | 1,000    | @vitejs/plugin-vue     | 115.4ms   | 101.6ms | 1.1× mais rápido                                                |

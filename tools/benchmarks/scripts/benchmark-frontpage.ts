@@ -1,19 +1,19 @@
 import type { BenchmarkSnapshot } from "./benchmark-types.ts";
 import type { ShowcaseLocale } from "./benchmark-showcase-locales.ts";
 import { publishedRatio } from "./benchmark-comparability.ts";
-import { comparison } from "./benchmark-showcase.ts";
+import { comparison, showcasePair } from "./benchmark-showcase.ts";
 import { SHOWCASE_LOCALES } from "./benchmark-showcase-locales.ts";
 import { surfaceLabel } from "./published-snapshot-locales.mjs";
 
 /** A short intro whose numbers always come from the same complete snapshot. */
 export function shortReadmeBenchmark(data: BenchmarkSnapshot): string {
-  const rows = ["compile", "lint", "vite"].map((id) =>
+  const rows = ["compile", "lint", "fmt", "vite"].map((id) =>
     data.surfaces.find((surface) => surface.id === id)!,
   );
   const highlights = rows
     .map(
       (surface) =>
-        `${surfaceLabel(surface, "en")} (${surface.files.toLocaleString("en-US")} files): **${comparison(surface.primarySpeedup, "en")}**`,
+        `${surfaceLabel(surface, "en")} (${surface.files.toLocaleString("en-US")} files): **${comparison(showcasePair(surface).ratio, "en")}**`,
     )
     .join("; ");
   const slower = data.surfaces.filter((surface) => {
@@ -23,7 +23,7 @@ export function shortReadmeBenchmark(data: BenchmarkSnapshot): string {
   return [
     "## Benchmarks",
     "",
-    `${highlights}. Source build measured on synthetic Linux workloads, Vize max versus each recorded default/single-thread baseline, at [${data.commit.sha.slice(0, 12)}](https://github.com/ubugeeei-prod/vize/commit/${data.commit.sha}) (${data.generatedAt.slice(0, 10)}).`,
+    `${highlights}. Synthetic Linux workloads, source build at [${data.commit.sha.slice(0, 12)}](https://github.com/ubugeeei-prod/vize/commit/${data.commit.sha}) (${data.generatedAt.slice(0, 10)}). Compiler, lint and format use one thread per tool. Build rows retain the recorded configuration; Vite precompiles one full batch.`,
     "",
     ...(slower.length
       ? [
@@ -38,17 +38,18 @@ export function shortReadmeBenchmark(data: BenchmarkSnapshot): string {
 /** One fixed source workload, with its recorded baseline and parallelism scope. */
 export function heroBenchmarkSummary(data: BenchmarkSnapshot, locale: ShowcaseLocale): string {
   const surface = data.surfaces.find((row) => row.id === "compile");
-  const baseline = surface?.variants.find((row) => row.id === surface.baselineId);
-  if (!surface || !baseline || data.runner.platform !== "linux")
+  const pair = surface ? showcasePair(surface) : undefined;
+  const baseline = pair?.baseline;
+  if (!surface || !pair || !baseline || data.runner.platform !== "linux")
     throw new Error("benchmark hero requires the recorded Linux SFC compilation workload");
   const files = surface.files.toLocaleString("en-US");
-  const ratio = comparison(surface.primarySpeedup, locale);
+  const ratio = comparison(pair.ratio, locale);
   return {
-    en: `Linux · ${files} SFCs · Vize max: ${ratio} vs ${baseline.label}`,
-    ja: `Linux・${files} SFC・Vize 最大並列: ${ratio}（比較: ${baseline.label}）`,
-    "zh-CN": `Linux · ${files} 个 SFC · Vize 最大并行：${ratio}，对比 ${baseline.label}`,
-    fr: `Linux · ${files} SFC · Vize max : ${ratio}, face à ${baseline.label}`,
-    "pt-BR": `Linux · ${files} SFC · Vize máx.: ${ratio} vs ${baseline.label}`,
+    en: `Linux · ${files} SFCs · 1T: ${ratio} vs ${baseline.label}`,
+    ja: `Linux・${files} SFC・1T: ${ratio}（比較: ${baseline.label}）`,
+    "zh-CN": `Linux · ${files} 个 SFC · 1T：${ratio}，对比 ${baseline.label}`,
+    fr: `Linux · ${files} SFC · 1T : ${ratio}, face à ${baseline.label}`,
+    "pt-BR": `Linux · ${files} SFC · 1T: ${ratio} vs ${baseline.label}`,
   }[locale];
 }
 
