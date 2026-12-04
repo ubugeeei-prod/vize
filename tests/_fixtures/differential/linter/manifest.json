@@ -23097,6 +23097,43 @@
       }
     },
     {
+      "id": "linter/no-mutating-props-object-local",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "no-mutating-props-object-local",
+        "files": [
+          {
+            "path": "RenamedLocal.vue.txt",
+            "role": "regression-reproduction",
+            "sha256": "bdb9e773cd6774dab93e19de2ae98e83fe18fbe5239adde1359c4cab983c2c42"
+          },
+          {
+            "path": "ReadonlyState.vue.txt",
+            "role": "negative-control",
+            "sha256": "08c01003cbe67b665b78f8b6a9fb5b7952aa04ada2cf6e2033ed1c411db2b534"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/no-negated-condition-node-12336",
       "state": "active",
       "targets": [
