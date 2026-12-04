@@ -1,6 +1,8 @@
 //! Local complete public two-lane observer; not a product route or budget.
 use vize_atelier_ssr::differential::on_both_lanes;
-use vize_atelier_ssr::{Allocator, SsrCompilerOptions, compile_ssr_with_options};
+use vize_atelier_ssr::{
+    Allocator, CompilerError, SsrCodegenResult, SsrCompilerOptions, compile_ssr_with_options,
+};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let input = std::env::args().nth(1).ok_or("input JSON path")?;
@@ -12,9 +14,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let allocator = Allocator::new();
             let (_, diagnostics, result) =
                 compile_ssr_with_options(&allocator, source, options.clone());
+            // Match the established complete SSR history observer contract.
+            // These exhaustive patterns require explicit handling of new fields.
+            let SsrCodegenResult {
+                code,
+                preamble,
+                map,
+            } = result;
+            let diagnostics = diagnostics
+                .into_iter()
+                .map(|error| {
+                    let CompilerError { code, message, loc } = error;
+                    serde_json::json!({ "code": code as u16, "message": message, "loc": loc })
+                })
+                .collect::<Vec<_>>();
             serde_json::json!({
-                "code": result.code, "preamble": result.preamble,
-                "map": result.map, "diagnostics": diagnostics,
+                "code": code, "preamble": preamble,
+                "map": map, "diagnostics": diagnostics,
             })
         };
         // The existing public harness records actual production verdicts and
