@@ -108,3 +108,4 @@ fn paired_fix_batches() {
 }
 
 mod large;
+mod medium;
