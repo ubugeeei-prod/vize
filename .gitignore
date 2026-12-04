@@ -18,6 +18,8 @@ npm/*/dist/
 npm/*/*/dist/
 # Source registries emitted into the @vizejs/ui and @vizejs/composable tarballs
 npm/ui/registry/
+npm/lib/*/registry/
+npm/lib/*/.registry-*/
 npm/ui/gallery/stories/
 npm/compose/core/registry/
 npm/compose/core/.conformance/

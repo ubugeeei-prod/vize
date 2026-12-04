@@ -3,6 +3,7 @@
 mod examples;
 mod fixture;
 mod lifecycle;
+mod packages;
 mod sources;
 mod v2;
 

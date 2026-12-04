@@ -6,6 +6,7 @@ packages:
   - "npm/formatter/*"
   - "npm/entry/*"
   - "npm/compose/*"
+  - "npm/lib/*"
   - "editors"
   - "editors/*"
   - "npm/framework/*"

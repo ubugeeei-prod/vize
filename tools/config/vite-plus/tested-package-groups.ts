@@ -39,6 +39,8 @@ export const testedPackageGroups = [
   {
     name: "ui",
     packages: [
+      "./npm/lib/button",
+      "./npm/lib/events",
       "./npm/mcp-musea",
       "./npm/fresco",
       "./npm/compose/core",

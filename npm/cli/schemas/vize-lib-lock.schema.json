@@ -45,7 +45,7 @@
         "kind": {
           "description": "Source key: ui, composable, or a third-party @namespace from lib.registries.",
           "type": "string",
-          "pattern": "^(ui|composable|@[a-z0-9][a-z0-9._-]*)$"
+          "pattern": "^([a-z0-9][a-z0-9-]*|@[a-z0-9][a-z0-9._-]*)$"
         },
         "package": {
           "description": "npm package that published the pulled version.",

@@ -1,0 +1,53 @@
+{
+  "name": "@vizejs/lib-button",
+  "version": "0.474.0",
+  "description": "A native Vue button with locally editable behavior and styles",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ubugeeei-prod/vize.git",
+    "directory": "npm/lib/button"
+  },
+  "files": [
+    "src/button.vue",
+    "registry"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "**/*.vue"
+  ],
+  "exports": {
+    "./button": "./src/button.vue"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node ../../../tools/commands/lib/build.ts .",
+    "test": "node --test src/*.test.ts",
+    "check": "node --test src/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:typescript",
+    "@vue/compiler-sfc": "catalog:vue-stable",
+    "happy-dom": "catalog:testing",
+    "typescript": "catalog:typescript",
+    "vue": "catalog:vue-stable"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "metadata": {
+    "vize": {
+      "stability": "experimental",
+      "channel": "early",
+      "stabilityDocs": "https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#package-support-tiers"
+    }
+  },
+  "vize": {
+    "lib": {
+      "kind": "ui",
+      "defaultTargetDirectory": "src/components/button"
+    }
+  }
+}

@@ -238,6 +238,8 @@ export const PRODUCT_CHANNELS = {
       "zh-CN": "应用基础",
     },
     npm: [
+      "@vizejs/lib-button",
+      "@vizejs/lib-events",
       "@vizejs/composable",
       "@vizejs/data",
       "@vizejs/router",

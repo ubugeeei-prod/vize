@@ -71,7 +71,9 @@ fn is_false(value: &bool) -> bool {
 impl LockedItem {
     /// Display form: `ui:switch` or `@acme/button`.
     pub fn label(&self) -> String {
-        if self.kind.starts_with('@') {
+        if self.kind == self.name {
+            self.name.clone()
+        } else if self.kind != "ui" && self.kind != "composable" {
             cstr!("{}/{}", self.kind, self.name)
         } else {
             cstr!("{}:{}", self.kind, self.name)
@@ -146,11 +148,7 @@ impl Lockfile {
 
     /// Locked items whose name or `kind:name` matches `query`.
     pub fn find(&self, query: &str) -> Vec<&LockedItem> {
-        let split = if query.starts_with('@') {
-            query.split_once('/')
-        } else {
-            query.split_once(':')
-        };
+        let split = query.split_once('/').or_else(|| query.split_once(':'));
         let (kind, name) = match split {
             Some((kind, name)) => (Some(kind), name),
             None => (None, query),

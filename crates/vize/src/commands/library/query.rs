@@ -30,7 +30,7 @@ impl ItemSpec {
                 .ok_or_else(|| LibError::new(cstr!("invalid registry namespace {namespace:?}")))?;
             (Some(source), rest)
         } else {
-            match raw.split_once(':') {
+            match raw.split_once('/').or_else(|| raw.split_once(':')) {
                 Some((prefix, rest)) => {
                     let source = Source::parse(prefix)
                         .filter(|source| source.builtin_package().is_some())
@@ -92,6 +92,16 @@ pub fn resolve_spec(context: &mut LibContext, spec: &ItemSpec) -> LibResult<Reso
     }
     let mut failures: Vec<String> = Vec::new();
     if found.is_empty() {
+        // A bare feature name resolves to its small package, without fetching
+        // the legacy aggregate registries merely to search for it.
+        let sources = if spec.source.is_none()
+            && super::validate::is_item_name(&spec.name)
+            && !context.resolver.has_explicit()
+        {
+            vec![Source::Package(spec.name.clone())]
+        } else {
+            sources
+        };
         for source in sources {
             match context.resolver.registry(&source, spec.version.as_deref()) {
                 Ok(registry) => {

@@ -109,14 +109,14 @@ pub enum LibCommand {
 
 #[derive(Args, Debug, Clone, Default)]
 pub struct KindFilter {
-    /// Only show one source: `ui`, `composable`, or a configured `@namespace`
+    /// Only show one feature package, `ui`, `composable`, or a configured `@namespace`
     #[arg(long, value_parser = parse_source)]
     pub kind: Option<Source>,
 }
 
 fn parse_source(value: &str) -> Result<Source, String> {
     Source::parse(value)
-        .ok_or_else(|| vize_l0::cstr!("{value:?} is not ui, composable, or an @namespace"))
+        .ok_or_else(|| vize_l0::cstr!("{value:?} is not a feature package, ui, composable, or an @namespace"))
 }
 
 #[derive(Args, Debug, Clone)]
@@ -152,7 +152,7 @@ pub struct PullArgs {
     /// Also copy the requested items' unstyled usage examples (`examples/*.vue`)
     #[arg(long)]
     pub with_examples: bool,
-    /// Accepted for shadcn compatibility; `vize lib` never prompts
+    /// Accept the already displayed plan; `vize lib` never prompts
     #[arg(long, short = 'y')]
     pub yes: bool,
 }
