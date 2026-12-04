@@ -35,6 +35,7 @@ export const DRIVER_FILES = Object.freeze([
   ...[
     "bindings.json",
     "contract.mjs",
+    "commands.mjs",
     "custody.mjs",
     "extract.py",
     "run.mjs",

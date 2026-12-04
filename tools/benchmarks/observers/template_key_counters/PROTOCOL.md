@@ -28,7 +28,7 @@ The fixed [Callgrind options](https://valgrind.org/docs/manual/cl-manual.html) e
 
 These are simulated guest instructions for the entire process: runtime/linker/libtest, registry construction, fixture I/O, 16 complete lint calls and destruction. They are not existing routine-window counters or hardware instruction measurements. Libtest's incidental elapsed-time text is retained as raw output and is not a new timing sample or performance claim.
 
-Each arm has one 25-minute process limit; timeout is a retained failed attempt, never a replacement opportunity. The job allows 65 minutes and the collection step 55 minutes. Failed preflight, install, download, native test, parser or final custody checks fail the diagnostic. The always-upload step retains setup receipts, physical ZIP, complete original artifact, all raw stdout/stderr/statuses, every graph, annotations, manifest and actual ELF inspection output even after partial failure.
+Each arm has one 25-minute process limit; timeout is a retained failed attempt, never a replacement opportunity. The job allows 65 minutes and the collection step 55 minutes. Failed preflight, install, download, native test, parser or final custody checks fail the diagnostic. A durable append-only `commands.jsonl` start record is fsynced before each spawn, with exact executable, argv, cwd, output paths and timeout. An end record is appended only after the process returns; a hard kill leaves the unfinished start and raw files, without an invented exit or completed-call credit. The original final manifest command rows remain. The always-upload step retains setup receipts, physical ZIP, complete original artifact, all raw stdout/stderr/statuses, every graph, annotations, manifest and actual ELF inspection output even after partial failure.
 
 ## Host and actual ELF receipts
 
@@ -44,6 +44,6 @@ Frozen source enables callback order for both arms. The selected Document consum
 
 ## Preparation validation and limitations
 
-`node --test tools/benchmarks/observers/template_key_counters/contract.test.mjs` exercises immutable metadata, fresh/source/feature/Cargo custody, exact test/positive 16-call status, two-arm/no-retry order, graph grammar/duplicate scope/large exact sums, physical source mutation/missing/symlink cases and ZIP CRC/traversal/duplicate/symlink rejection. Mock data in these controls is not product evidence.
+`node --test tools/benchmarks/observers/template_key_counters/contract.test.mjs` exercises immutable metadata, fresh/source/feature/Cargo custody, exact test/positive 16-call status, two-arm/no-retry order, graph grammar/duplicate scope/large exact sums, physical source mutation/missing/symlink cases and ZIP CRC/traversal/duplicate/symlink rejection. Two additional controls use only short unrelated Node children to verify hard-killed command starts, append-only partial evidence, real nonzero end statuses and complete raw streams. Mock data in these controls is not product evidence.
 
 Local preparation performs no Linux ELF execution or product build. Actual Valgrind/ELF/libc compatibility, expected Ubuntu executable paths and real graph-header grammar remain runtime unknowns until the root-reviewed single diagnostic run. Raw evidence remains authoritative on every failure. No performance readiness is claimed by this driver.

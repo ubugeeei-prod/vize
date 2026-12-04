@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import {
   chmodSync,
   closeSync,
@@ -31,6 +30,7 @@ import {
   validateGraphs,
 } from "./contract.mjs";
 import { artifactBindings, bindProducer, bytesAt, runtimeBindings, sources } from "./custody.mjs";
+import { recordedCommand } from "./commands.mjs";
 const mode = process.argv[2];
 assert(["prepare", "collect"].includes(mode));
 const workspace = realpathSync(process.env.GITHUB_WORKSPACE),
@@ -84,52 +84,19 @@ function command(
   args,
   { cwd = paths.head, env = process.env, timeout = 120000, required = true } = {},
 ) {
-  assert.match(label, /^[a-z0-9-]+$/u);
-  const stdout = path.join(directory, `${label}.stdout`),
-    stderr = path.join(directory, `${label}.stderr`),
-    out = openSync(stdout, "wx"),
-    err = openSync(stderr, "wx");
-  let result;
-  const started_at = new Date().toISOString();
-  try {
-    result = spawnSync(executable, args, {
-      cwd,
-      env,
-      stdio: ["ignore", out, err],
-      timeout,
-      killSignal: "SIGTERM",
-    });
-  } catch (error) {
-    result = { status: null, signal: null, error };
-  } finally {
-    closeSync(out);
-    closeSync(err);
-  }
-  const row = {
-    label,
-    executable,
-    args,
+  const { row, stdout, stderr } = recordedCommand(directory, label, executable, args, {
     cwd,
-    started_at,
-    ended_at: new Date().toISOString(),
-    status: result.status,
-    signal: result.signal,
-    error: result.error?.message ?? null,
-    stdout: path.relative(directory, stdout),
-    stderr: path.relative(directory, stderr),
-    stdout_bytes: readFileSync(stdout).length,
-    stdout_sha256: hash(readFileSync(stdout)),
-    stderr_bytes: readFileSync(stderr).length,
-    stderr_sha256: hash(readFileSync(stderr)),
-  };
+    env,
+    timeout,
+  });
   manifest.commands.push(row);
   save();
   if (required) {
-    assert.ifError(result.error);
-    assert.equal(result.signal, null);
-    assert.equal(result.status, 0, `${label} failed; retained output is authoritative`);
+    assert.equal(row.error, null);
+    assert.equal(row.signal, null);
+    assert.equal(row.status, 0, `${label} failed; retained output is authoritative`);
   }
-  return { ...row, stdout: readFileSync(stdout, "utf8"), stderr: readFileSync(stderr, "utf8") };
+  return { ...row, stdout, stderr };
 }
 const output = (label, program, args, options) => command(label, program, args, options).stdout;
 function physicalExecutable(file) {

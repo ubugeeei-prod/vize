@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import {
+  existsSync,
   mkdtempSync,
   readFileSync,
   realpathSync,
@@ -20,6 +21,7 @@ import {
   TEST,
   ARGV,
   counterArgs,
+  hash,
   graphHeader,
   requireBytes,
   runtimeEnv,
@@ -31,6 +33,8 @@ import {
   validateNative,
 } from "./contract.mjs";
 import { bytesAt, physical } from "./custody.mjs";
+import { recordedCommand } from "./commands.mjs";
+import { setTimeout as delay } from "node:timers/promises";
 const clone = structuredClone;
 const metadata = () => ({
   id: PIN.artifact_id,
@@ -333,6 +337,111 @@ test("ZIP extraction preserves CRC-checked files and rejects traversal/duplicate
       } else assert.notEqual(extract.status, 0, kind);
       assert(Array.isArray(JSON.parse(readFileSync(inventory))));
     }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test(
+  "append-only command starts retain exact argv/cwd before a hard-killed supervisor returns",
+  { timeout: 10000 },
+  async () => {
+    const root = realpathSync(mkdtempSync(path.join(os.tmpdir(), "vize-counter-kill-"))),
+      finished = path.join(root, "unrelated-child-finished"),
+      childCode = `const fs = require("node:fs");fs.writeSync(1,"unrelated child stdout\\n");fs.writeSync(2,"unrelated child stderr\\n");process.kill(Number(process.env.CONTROLLER_PID),"SIGKILL");setTimeout(()=>fs.writeFileSync(${JSON.stringify(finished)},"finished"),25);`,
+      argv = ["-e", childCode],
+      source = `import { recordedCommand } from ${JSON.stringify(new URL("commands.mjs", import.meta.url).href)};recordedCommand(${JSON.stringify(root)},"hard-kill-control",process.execPath,${JSON.stringify(argv)},{cwd:${JSON.stringify(root)},env:{CONTROLLER_PID:String(process.pid)},timeout:5000});`,
+      child = spawn(process.execPath, ["--input-type=module", "-e", source], { stdio: "ignore" });
+    try {
+      const exit = await new Promise((resolve, reject) => {
+        child.once("error", reject);
+        child.once("exit", (status, signal) => resolve({ status, signal }));
+      });
+      assert.deepEqual(exit, { status: null, signal: "SIGKILL" });
+      const deadline = Date.now() + 2000;
+      while (!existsSync(finished) && Date.now() < deadline) await delay(10);
+      assert(existsSync(finished), "the short unrelated child did not finish");
+      const journal = readFileSync(path.join(root, "commands.jsonl"), "utf8"),
+        rows = journal.trim().split("\n").map(JSON.parse);
+      assert.equal(rows.length, 1, "hard-killed command must not invent an end receipt");
+      assert.equal(rows[0].event, "start");
+      assert.equal(rows[0].label, "hard-kill-control");
+      assert.equal(rows[0].executable, process.execPath);
+      assert.deepEqual(rows[0].args, argv);
+      assert.equal(rows[0].cwd, root);
+      assert.equal(rows[0].timeout_ms, 5000);
+      assert.equal(rows[0].kill_signal, "SIGTERM");
+      for (const field of ["status", "signal", "error", "ended_at", "completed_calls"])
+        assert(!Object.hasOwn(rows[0], field));
+      assert.match(
+        readFileSync(path.join(root, rows[0].stdout), "utf8"),
+        /unrelated child stdout/u,
+      );
+      assert.match(
+        readFileSync(path.join(root, rows[0].stderr), "utf8"),
+        /unrelated child stderr/u,
+      );
+      const final = recordedCommand(
+        root,
+        "separate-complete-control",
+        process.execPath,
+        ["-e", "process.exit(7)"],
+        { cwd: root, env: {}, timeout: 5000 },
+      );
+      assert.equal(final.row.status, 7);
+      const after = readFileSync(path.join(root, "commands.jsonl"), "utf8");
+      assert(after.startsWith(journal), "existing start evidence was overwritten");
+      assert.deepEqual(
+        after
+          .trim()
+          .split("\n")
+          .map(JSON.parse)
+          .map((row) => row.event),
+        ["start", "start", "end"],
+      );
+    } finally {
+      if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+      rmSync(root, { recursive: true, force: true });
+    }
+  },
+);
+
+test("ordinary command end records preserve real failure status and both complete raw streams", () => {
+  const root = realpathSync(mkdtempSync(path.join(os.tmpdir(), "vize-counter-end-")));
+  try {
+    const actual = recordedCommand(
+        root,
+        "failure-control",
+        process.execPath,
+        [
+          "-e",
+          "require('node:fs').writeSync(1,'stdout bytes');require('node:fs').writeSync(2,'stderr bytes');process.exit(7)",
+        ],
+        { cwd: root, env: {}, timeout: 5000 },
+      ),
+      rows = readFileSync(path.join(root, "commands.jsonl"), "utf8")
+        .trim()
+        .split("\n")
+        .map(JSON.parse);
+    assert.deepEqual(
+      rows.map((row) => row.event),
+      ["start", "end"],
+    );
+    assert.equal(rows[0].started_at, rows[1].started_at);
+    assert.deepEqual(rows[0].args, rows[1].args);
+    assert.equal(rows[0].cwd, rows[1].cwd);
+    const { event, ...final } = rows[1];
+    assert.equal(event, "end");
+    assert.deepEqual(final, actual.row);
+    assert.equal(final.status, 7);
+    assert.equal(final.signal, null);
+    assert.equal(final.error, null);
+    assert.equal(actual.stdout, "stdout bytes");
+    assert.equal(actual.stderr, "stderr bytes");
+    assert.equal(final.stdout_bytes, 12);
+    assert.equal(final.stderr_bytes, 12);
+    assert.equal(final.stdout_sha256, hash(Buffer.from(actual.stdout)));
+    assert.equal(final.stderr_sha256, hash(Buffer.from(actual.stderr)));
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
