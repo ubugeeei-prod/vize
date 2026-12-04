@@ -9,6 +9,7 @@ import { collectRssStudy } from "./script-binding-rss-study.ts";
 import { collectLatencyStudy } from "./script-binding-latency-study.ts";
 import { collectCpuStudy } from "./script-binding-cpu-study.ts";
 import { collectInstructionStudy } from "./script-binding-instruction-study.ts";
+import { collectCheckAttribution } from "./script-binding-check-attribution.ts";
 import { makeTasks, laneThresholdPercent } from "./compare-pr-lanes.ts";
 import { summarizeBenchmarkRuns } from "./compare-pr-results.ts";
 import { writeObservationReport } from "./pr-performance-observation-report.ts";
@@ -272,6 +273,7 @@ export function main(argv = process.argv.slice(2)) {
         "latency-study-pairs",
         "instruction-study-blocks",
         "cpu-study-pairs",
+        "check-attribution-blocks",
         "threshold-percent",
         "timeout-ms",
         "tasks",
@@ -303,6 +305,10 @@ export function main(argv = process.argv.slice(2)) {
     vueDir: optionalPath("vue-dir"),
     buildReceipts: optionalPath("build-receipts"),
   };
+  if (values["check-attribution-blocks"] !== undefined) {
+    collectCheckAttribution({ ...options, blocks: Number(values["check-attribution-blocks"]) });
+    return;
+  }
   if (values["rss-study-pairs"] !== undefined) {
     collectRssStudy({ ...options, pairs: Number(values["rss-study-pairs"]) });
     return;

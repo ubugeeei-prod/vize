@@ -22,6 +22,7 @@ import {
   withObservationCache,
 } from "./pr-performance-invocation-cache.ts";
 import type { ObservationCache } from "./pr-performance-invocation-cache.ts";
+import { snapshotObservationCache } from "./observation-cache-snapshot.ts";
 
 export function sha256(file: string): string {
   const hash = createHash("sha256"),
@@ -85,6 +86,8 @@ export type Invocation = {
   rawDir: string;
   timeoutMs: number;
   memory?: boolean;
+  /** Investigation only; the normal collector leaves this unset. */
+  cacheSnapshot?: string;
 };
 
 export function parseGnuTime(text: string): number | null {
@@ -93,8 +96,8 @@ export function parseGnuTime(text: string): number | null {
 }
 
 export function runObservation(options: Invocation) {
-  return withObservationCache(options.cwd, (cache) =>
-    runObservationIn(
+  return withObservationCache(options.cwd, (cache) => {
+    const result = runObservationIn(
       { ...options, env: { ...options.env, ...cache.env } },
       {
         policy: OBSERVATION_CACHE_POLICY.id,
@@ -103,8 +106,10 @@ export function runObservation(options: Invocation) {
         roots: cache.env,
         emptyBefore: true,
       },
-    ),
-  );
+    );
+    if (options.cacheSnapshot) snapshotObservationCache(cache.root, options.cacheSnapshot);
+    return result;
+  });
 }
 
 function runObservationIn(
