@@ -98,7 +98,7 @@ function assertLiveInventory(workflow: string, release: string): void {
   assert.deepEqual(
     release.split("\n").filter((row) => row.startsWith("  RELEASE_JS_PACKAGES: ")),
     [expected.replace(" npm/marquette", "")],
-    "release retains the registered Babel package after retiring the unused application package",
+    "release retains every runtime package while source archives await first publication",
   );
 }
 

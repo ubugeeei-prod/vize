@@ -62,7 +62,7 @@ function recordingCli(directory, tsc) {
 }
 
 void test("full partitions validate the actual inventory and retain every original execution guard", () => {
-  const [validate, all, group, build, qualify] = history.runs.steps;
+  const [validate, browser, all, group, build, qualify] = history.runs.steps;
   assert.equal(validate.name, "Validate full JS partition");
   assert.deepEqual(validate.env, { VIZE_JS_PARTITION: "${{ inputs.partition }}" });
   const enabled = (step, partition, prior) =>
@@ -88,17 +88,19 @@ void test("full partitions validate the actual inventory and retain every origin
     );
     assert.equal(result.status, 0, result.stderr);
     for (const prior of ["success", "failure", "cancelled", "skipped"]) {
-      const selected = [all, group, build, qualify].filter((step) =>
+      const selected = [browser, all, group, build, qualify].filter((step) =>
         enabled(step, partition, prior),
       );
       const expected =
         prior !== "success"
           ? []
           : partition === "all"
-            ? [all, qualify]
+            ? [browser, all, qualify]
             : partition === "original-project"
               ? [build, qualify]
-              : [group];
+              : partition === "ui"
+                ? [browser, group]
+                : [group];
       assert.deepEqual(
         selected.map(({ name }) => name),
         expected.map(({ name }) => name),
@@ -123,10 +125,13 @@ void test("full partitions validate the actual inventory and retain every origin
     assert.equal(result.status, 1, result.stderr);
     assert.match(result.stderr, /AssertionError.*unknown full JS partition/);
   }
+  assert.equal(browser.name, "Install source library test browser");
+  assert.equal(browser.uses, "./.github/actions/install-playwright-browsers");
+  assert.deepEqual(browser.with, { workspace: "./npm/lib/button" });
   assert.equal(group.run, groupCommand);
   assert.deepEqual(group.env, { VIZE_JS_PACKAGE_GROUP: "${{ inputs.partition }}" });
   assert.equal(build.run, "vp run --workspace-root build:oxlint-qualification");
-  for (const step of [validate, all, group, build, qualify])
+  for (const step of [validate, browser, all, group, build, qualify])
     assert.equal(step["continue-on-error"], undefined);
   assert.deepEqual(qualify.env, { VIZE_N8N_BASELINE_MODE: "partitioned" });
 });
@@ -274,9 +279,9 @@ void test("public native evidence remains reachable after prior build or package
   // Scheduled and manual qualification retain the complete package history.
   assert.equal(history.runs.using, "composite");
   const original = structuredClone(history.runs);
-  assert.equal(original.steps.length, 10);
+  assert.equal(original.steps.length, 11);
   assert.equal(history.inputs.partition.default, "all");
-  const [, execute, , , qualification, upload, style, oxlint, cleanup, fault] = original.steps;
+  const [, , execute, , , qualification, upload, style, oxlint, cleanup, fault] = original.steps;
   assert.equal(
     execute.if,
     "${{ success() && job.status == 'success' && inputs.partition == 'all' }}",

@@ -4,9 +4,12 @@
   "type": "module",
   "devDependencies": {
     "@iarna/toml": "catalog:repo-tooling",
+    "@vue/compiler-sfc": "catalog:vue-stable",
     "chokidar-braces-oracle": "npm:chokidar@3.6.0",
     "oxlint": "catalog:linting",
     "semver": "catalog:repo-tooling",
+    "typescript": "catalog:typescript",
+    "vitest": "catalog:testing",
     "yaml": "2.9.1"
   }
 }

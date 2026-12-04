@@ -1,0 +1,6 @@
+#!/bin/sh
+# DO NOT EDIT. Generated from tools/config/pkl/scripts/crates/vize/tests/programs/pack-fallback-registry.sh.in.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+echo "$2" >> '{}'
+if [ "$2" != '{}' ]; then exit 1; fi
+tar -czf "$4/registry.tgz" -C '{}' package

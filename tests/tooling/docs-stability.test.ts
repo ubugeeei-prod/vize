@@ -88,6 +88,8 @@ test("npm package support table matches package metadata", () => {
     [
       "@vizejs/data",
       "@vizejs/devtools",
+      "@vizejs/lib-button",
+      "@vizejs/lib-events",
       "@vizejs/parcel-transformer",
       "@vizejs/router",
       "@vizejs/state",

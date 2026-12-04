@@ -1,0 +1,58 @@
+{
+  "name": "@vizejs/lib-events",
+  "version": "0.474.0",
+  "description": "Scoped event subscriptions for Vue applications",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ubugeeei-prod/vize.git",
+    "directory": "npm/lib/events"
+  },
+  "files": [
+    "src/use-event-listener.ts",
+    "registry"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./use-event-listener": "./src/use-event-listener.ts"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node ../../../tools/commands/lib/build.ts .",
+    "test": "vitest run",
+    "check": "vue-tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:typescript",
+    "@vitejs/plugin-vue": "catalog:vite-stack",
+    "@vitest/browser-playwright": "catalog:testing",
+    "playwright": "catalog:testing",
+    "typescript": "catalog:typescript",
+    "vitest": "catalog:testing",
+    "vitest-browser-vue": "catalog:testing",
+    "vue": "catalog:vue-stable",
+    "vue-tsc": "catalog:typescript"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "metadata": {
+    "vize": {
+      "stability": "experimental",
+      "channel": "early",
+      "stabilityDocs": "https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#package-support-tiers"
+    }
+  },
+  "vize": {
+    "lib": {
+      "kind": "composable",
+      "defaultTargetDirectory": "src/composables/events"
+    }
+  }
+}

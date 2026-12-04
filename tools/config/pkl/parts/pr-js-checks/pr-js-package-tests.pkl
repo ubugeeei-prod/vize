@@ -70,6 +70,12 @@ steps = new Listing {
     run = #"node tools/support/compat/github/install-js-checks.ts "$VIZE_JS_PACKAGE_GROUP""#
   }
   new Dynamic {
+    name = "Install source library test browser"
+    `if` = "${{ inputs.run-js && matrix.group == 'ui' }}"
+    uses = "./.github/actions/install-playwright-browsers"
+    with { workspace = "./npm/lib/button" }
+  }
+  new Dynamic {
     name = "Test JS package group"
     id = "tests"
     `if` = "${{ (inputs.run-js && matrix.group != 'none') }}"

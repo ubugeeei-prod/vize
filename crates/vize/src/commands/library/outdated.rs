@@ -46,7 +46,7 @@ fn npm_package(context: &LibContext, source: &Source) -> Option<String> {
             Origin::Npm { package, .. } => Some(package.clone()),
             _ => None,
         },
-        _ => source.builtin_package().map(String::from),
+        _ => source.builtin_package(),
     }
 }
 

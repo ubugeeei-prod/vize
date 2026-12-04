@@ -9,7 +9,7 @@ use super::output::{json, line};
 use super::registry::{LoadedRegistry, NpmDependency, RegistryFile};
 use super::resolve::Source;
 
-/// Parsed `[ui:|composable:]name[@version]` or `@ns/name[@version]`.
+/// Parsed `feature/item[@version]`, `name[@version]`, or `@namespace/item[@version]`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ItemSpec {
     pub source: Option<Source>,
@@ -30,13 +30,13 @@ impl ItemSpec {
                 .ok_or_else(|| LibError::new(cstr!("invalid registry namespace {namespace:?}")))?;
             (Some(source), rest)
         } else {
-            match raw.split_once(':') {
+            match raw.split_once('/').or_else(|| raw.split_once(':')) {
                 Some((prefix, rest)) => {
                     let source = Source::parse(prefix)
                         .filter(|source| source.builtin_package().is_some())
                         .ok_or_else(|| {
                             LibError::new(cstr!(
-                                "unknown kind {prefix:?} (use ui:, composable:, or @ns/)"
+                                "invalid source {prefix:?} (use feature/item or @namespace/item)"
                             ))
                         })?;
                     (Some(source), rest)
@@ -92,14 +92,29 @@ pub fn resolve_spec(context: &mut LibContext, spec: &ItemSpec) -> LibResult<Reso
     }
     let mut failures: Vec<String> = Vec::new();
     if found.is_empty() {
-        for source in sources {
-            match context.resolver.registry(&source, spec.version.as_deref()) {
-                Ok(registry) => {
-                    if let Some(item) = registry.find(&spec.name) {
-                        found.push((source, item.name.clone()));
+        // A bare feature name resolves to its small package, without fetching
+        // the legacy aggregate registries merely to search for it.
+        let preferred = if spec.source.is_none()
+            && super::validate::is_item_name(&spec.name)
+            && !context.resolver.has_explicit()
+        {
+            vec![Source::Package(spec.name.clone())]
+        } else {
+            Vec::new()
+        };
+        for candidates in [preferred, sources] {
+            if !found.is_empty() {
+                break;
+            }
+            for source in candidates {
+                match context.resolver.registry(&source, spec.version.as_deref()) {
+                    Ok(registry) => {
+                        if let Some(item) = registry.find(&spec.name) {
+                            found.push((source, item.name.clone()));
+                        }
                     }
+                    Err(error) => failures.push(error.message().into()),
                 }
-                Err(error) => failures.push(error.message().into()),
             }
         }
     }
@@ -122,7 +137,10 @@ pub fn resolve_spec(context: &mut LibContext, spec: &ItemSpec) -> LibResult<Reso
         _ => {
             let candidates: Vec<String> = found
                 .iter()
-                .map(|(source, name)| source.label(name))
+                .map(|(source, name)| match source {
+                    Source::Package(package) => cstr!("{package}/{name}"),
+                    _ => source.label(name),
+                })
                 .collect();
             Err(LibError::new(cstr!(
                 "{:?} is ambiguous; use one of {}",

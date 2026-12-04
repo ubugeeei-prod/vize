@@ -3,7 +3,7 @@
 //! Musea compiles each `<variant>` body as a template in the
 //! `<script setup>` scope, so a component, prop, or helper named there is a
 //! use just like one named in `<template>`. The `<art>` and `<variant>` tags
-//! carry static metadata only and read nothing.
+//! carry static metadata; a variant's bound `play` also reads setup bindings.
 
 use vize_atelier_sfc::SfcDescriptor;
 use vize_l0::{Allocator, SourceRoot};
@@ -20,6 +20,8 @@ pub(super) fn note_art_uses(content: &str, uses: &mut TemplateUse) {
     }
     let allocator = Allocator::default();
     let (root, _errors) = vize_armature::parse(&allocator, content);
+    uses.reads
+        .extend(crate::markup::art::variant_play_reads(&root));
     note_variants(&root.children, root.source, uses);
 }
 

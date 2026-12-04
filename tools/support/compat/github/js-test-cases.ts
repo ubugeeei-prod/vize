@@ -1,5 +1,5 @@
 /**
- * Count `node --test`, `tsx --test`, and `vp test run` while a package-test
+ * Count `node --test`, `tsx --test`, `vitest run`, and `vp test run` while a package-test
  * command runs, and write one test case packet for the Check test report.
  * Plain assertion scripts have no case list, so record one command-level case.
  */
@@ -20,6 +20,7 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
 import { parseJson } from "../../json-value.ts";
 import {
   ownedPath,
@@ -130,6 +131,11 @@ function isTsxCli(script: string): boolean {
   return base === "cli.mjs" && script.split("\\").join("/").includes("/tsx/");
 }
 
+function isVitestCli(script: string): boolean {
+  const normalized = script.split("\\").join("/");
+  return normalized.endsWith("/vitest/vitest.mjs");
+}
+
 function isPlainTestScript(script: string): boolean {
   const normalized = script.split("\\").join("/");
   if (/(?:^|\/)node_modules\//u.test(normalized)) return false;
@@ -176,9 +182,11 @@ export function wrappedNodeArguments(
   const rewritten =
     base === "vp"
       ? vitestArguments(split.scriptArgs, vitestOutput)
-      : isTsxCli(split.script)
-        ? nodeTestArguments(split.scriptArgs, reporterPath, nodeDestination)
-        : null;
+      : isVitestCli(split.script)
+        ? vitestArguments(["test", ...split.scriptArgs], vitestOutput)?.slice(1)
+        : isTsxCli(split.script)
+          ? nodeTestArguments(split.scriptArgs, reporterPath, nodeDestination)
+          : null;
   if (!rewritten) return null;
   if (
     rewritten.length === split.scriptArgs.length &&

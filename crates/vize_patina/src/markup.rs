@@ -63,9 +63,11 @@
 //! document, whatever the input.
 
 use crate::ir::{ByteRange, TemplateSyntax};
+
 use vize_croquis::Croquis;
 use vize_relief::{RootNode, SourceLocation};
 
+pub(crate) mod art;
 mod attribute;
 mod authored;
 mod batch;

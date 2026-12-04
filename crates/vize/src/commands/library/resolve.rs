@@ -1,6 +1,6 @@
 //! Registry source resolution.
 //!
-//! First-party sources (`ui`, `composable`): `--registry` paths, then the
+//! Feature sources (`button`, `events`): `--registry` paths, then the
 //! project's installed `node_modules/@vizejs/<pkg>/registry/registry.json`,
 //! then (for an explicit version, or when not installed) `npm pack` + `tar`.
 //!
@@ -22,6 +22,8 @@ use super::registry::LoadedRegistry;
 pub enum Source {
     Ui,
     Composable,
+    /// One modular source package, for example `events`.
+    Package(String),
     /// Third-party registry namespace, including the leading `@`.
     Namespace(String),
 }
@@ -29,28 +31,32 @@ pub enum Source {
 impl Source {
     pub const BUILTIN: [Self; 2] = [Self::Ui, Self::Composable];
 
-    /// Lockfile key: `ui`, `composable`, or `@ns`.
+    /// Source key: a feature package, a legacy kind, or an `@namespace`.
     pub fn as_str(&self) -> &str {
         match self {
             Self::Ui => "ui",
             Self::Composable => "composable",
+            Self::Package(name) => name,
             Self::Namespace(namespace) => namespace,
         }
     }
 
     /// Package for first-party sources.
-    pub fn builtin_package(&self) -> Option<&'static str> {
+    pub fn builtin_package(&self) -> Option<String> {
         match self {
-            Self::Ui => Some("@vizejs/ui"),
-            Self::Composable => Some("@vizejs/composable"),
+            Self::Ui => Some("@vizejs/ui".into()),
+            Self::Composable => Some("@vizejs/composable".into()),
+            Self::Package(name) => Some(cstr!("@vizejs/lib-{name}")),
             Self::Namespace(_) => None,
         }
     }
 
-    /// Display form of an item: `ui:switch` or `@acme/button`.
+    /// Display form: `button`, `events/use-event-listener`, or `@acme/button`.
     pub fn label(&self, name: &str) -> String {
         match self {
             Self::Namespace(namespace) => cstr!("{namespace}/{name}"),
+            Self::Package(package) if package == name => package.clone(),
+            Self::Package(package) => cstr!("{package}/{name}"),
             _ => cstr!("{}:{name}", self.as_str()),
         }
     }
@@ -60,8 +66,15 @@ impl Source {
             "ui" => Some(Self::Ui),
             "composable" => Some(Self::Composable),
             namespace if is_namespace(namespace) => Some(Self::Namespace(namespace.into())),
+            name if super::validate::is_item_name(name) => Some(Self::Package(name.into())),
             _ => None,
         }
+    }
+
+    fn for_modular_package(package: &str) -> Option<Self> {
+        let name = package.strip_prefix("@vizejs/lib-")?;
+        let source = Self::parse(name)?;
+        matches!(source, Self::Package(_)).then_some(source)
     }
 }
 
@@ -194,10 +207,12 @@ impl Resolver {
         let mut registries: Vec<LoadedRegistry> = Vec::new();
         for path in explicit {
             let registry = LoadedRegistry::load(&manifest_path_for(path)?, "--registry")?;
-            if registries
-                .iter()
-                .any(|seen| seen.manifest.kind == registry.manifest.kind)
-            {
+            if registries.iter().any(|seen| {
+                seen.manifest.package.name == registry.manifest.package.name
+                    || (Source::for_modular_package(&seen.manifest.package.name).is_none()
+                        && Source::for_modular_package(&registry.manifest.package.name).is_none()
+                        && seen.manifest.kind == registry.manifest.kind)
+            }) {
                 return Err(LibError::new(cstr!(
                     "more than one --registry provides {} items",
                     registry.manifest.kind
@@ -240,6 +255,9 @@ impl Resolver {
     pub fn all_sources(&self) -> Vec<Source> {
         Source::BUILTIN
             .into_iter()
+            .chain(self.explicit.iter().filter_map(|registry| {
+                Source::for_modular_package(&registry.manifest.package.name)
+            }))
             .chain(
                 self.namespaces
                     .keys()
@@ -263,7 +281,14 @@ impl Resolver {
             let registry = self
                 .explicit
                 .iter()
-                .find(|registry| registry.manifest.kind == source.as_str())
+                .find(|registry| match source {
+                    Source::Package(_) => registry.manifest.package.name == package,
+                    _ => {
+                        registry.manifest.kind == source.as_str()
+                            && Source::for_modular_package(&registry.manifest.package.name)
+                                .is_none()
+                    }
+                })
                 .ok_or_else(|| {
                     LibError::new(cstr!("no --registry provides {} items", source.as_str()))
                 })?;
@@ -326,12 +351,12 @@ impl Resolver {
                         }
                         return url_registry(&self.tools.curl, url);
                     }
-                    Origin::Npm { package, range } => (package.as_str(), range.as_deref()),
+                    Origin::Npm { package, range } => (package.clone(), range.clone()),
                 }
             }
             _ => (source.builtin_package().unwrap_or_default(), None),
         };
-        let installed = match installed_manifest(&self.project_root, package) {
+        let installed = match installed_manifest(&self.project_root, &package) {
             Some(path) => Some(LoadedRegistry::load(&path, "node_modules")?),
             None => None,
         };
@@ -349,7 +374,7 @@ impl Resolver {
                 ),
                 None => cstr!("{package} is not installed and --offline forbids npm pack"),
             })),
-            _ => pack_registry(&self.tools.npm, package, version.or(range)),
+            _ => pack_registry(&self.tools.npm, &package, version.or(range.as_deref())),
         }
     }
 

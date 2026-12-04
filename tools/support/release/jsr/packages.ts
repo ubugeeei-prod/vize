@@ -10,7 +10,8 @@ export interface JsrPackageDescriptor {
 }
 
 /**
- * npm-only launchers whose package-manager integration has no JSR equivalent.
+ * npm-only launchers and source archives. Source archives are acquired by the
+ * source distribution CLI and have no executable root entry for a JSR facade.
  */
 export const npmOnlyReleasePackageDirectories = ["npm/create-fresco"] as const;
 

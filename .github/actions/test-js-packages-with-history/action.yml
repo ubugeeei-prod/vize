@@ -14,6 +14,11 @@ runs:
       env: { VIZE_JS_PARTITION: "${{ inputs.partition }}" }
       run: . "$GITHUB_ACTION_PATH/scripts/validate-full-js-partition.sh"
     # Composite success() scopes to this action; also retain the outer job guard.
+    - name: Install source library test browser
+      if: ${{ success() && job.status == 'success' && (inputs.partition == 'all' || inputs.partition == 'ui') }}
+      uses: ./.github/actions/install-playwright-browsers
+      with:
+        workspace: ./npm/lib/button
     - name: Test JS packages
       if: ${{ success() && job.status == 'success' && inputs.partition == 'all' }}
       shell: bash

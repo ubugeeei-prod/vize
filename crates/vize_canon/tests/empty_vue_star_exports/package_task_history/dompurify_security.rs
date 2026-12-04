@@ -79,6 +79,8 @@ fn before_library_security(path: &str, body: &[u8]) -> Option<Vec<u8>> {
 }
 
 pub(super) fn before_dompurify_security(path: &str, body: &[u8]) -> Option<Vec<u8>> {
+    let distribution = super::source_distribution::before_source_distribution(path, body);
+    let body = distribution.as_deref().unwrap_or(body);
     let security = before_library_security(path, body);
     let body = security.as_deref().unwrap_or(body);
     let retired = super::audit_dependencies::before_package_retirement(path, body);
