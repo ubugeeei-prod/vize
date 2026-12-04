@@ -7,6 +7,7 @@ import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
 import { collectRssStudy } from "./script-binding-rss-study.ts";
 import { collectLatencyStudy } from "./script-binding-latency-study.ts";
+import { collectCpuStudy } from "./script-binding-cpu-study.ts";
 import { collectInstructionStudy } from "./script-binding-instruction-study.ts";
 import { makeTasks, laneThresholdPercent } from "./compare-pr-lanes.ts";
 import { summarizeBenchmarkRuns } from "./compare-pr-results.ts";
@@ -270,6 +271,7 @@ export function main(argv = process.argv.slice(2)) {
         "rss-study-pairs",
         "latency-study-pairs",
         "instruction-study-blocks",
+        "cpu-study-pairs",
         "threshold-percent",
         "timeout-ms",
         "tasks",
@@ -311,6 +313,10 @@ export function main(argv = process.argv.slice(2)) {
   }
   if (values["instruction-study-blocks"] !== undefined) {
     collectInstructionStudy({ ...options, blocks: Number(values["instruction-study-blocks"]) });
+    return;
+  }
+  if (values["cpu-study-pairs"] !== undefined) {
+    collectCpuStudy({ ...options, pairs: Number(values["cpu-study-pairs"]) });
     return;
   }
   const report = collectObservation(options);
