@@ -48,11 +48,11 @@ jobs {
       }
       new Dynamic {
         uses = ci.checkout
-        with { ref = "4ebdb35fc401e6b2e0f0782b24afd58af057d921"; path = "base"; `fetch-depth` = 6; `persist-credentials` = false }
+        with { ref = "5f79ff50bf944ed50f453443cdc94644a4e5beb6"; path = "base"; `fetch-depth` = 6; `persist-credentials` = false }
       }
       new Dynamic {
         uses = ci.checkout
-        with { ref = "5b8a89a0ce7ef88d6be4bc9913cc28d0018baf42"; path = "head"; `fetch-depth` = 6; `persist-credentials` = false }
+        with { ref = "0d30d5a63a479bc4984f131544926da11abb88b4"; path = "head"; `fetch-depth` = 6; `persist-credentials` = false }
       }
       new Dynamic {
         name = "Authenticate headers, build both actual libraries and compare fixed windows"

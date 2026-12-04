@@ -5,18 +5,18 @@
     "base": {
       "original": "5f4b7aa078c90d67894e89230e1e76d32e932817",
       "originalTree": "b49c29308788dc9408799d7fb5bca8a82a94cf2c",
-      "sha": "4ebdb35fc401e6b2e0f0782b24afd58af057d921",
-      "tree": "098d05a774c8869157d3e7300772f238d8cabc42"
+      "sha": "5f79ff50bf944ed50f453443cdc94644a4e5beb6",
+      "tree": "97b9ab6241711d248633b06a4fa4b24d0a79af81"
     },
     "candidate": {
       "original": "4f9dfaac60014c908be11c9aff07a5094292e020",
       "originalTree": "c6e50b6b7da250f7383d9a4751cc455df6dd4395",
-      "sha": "5b8a89a0ce7ef88d6be4bc9913cc28d0018baf42",
-      "tree": "50f4ae2bec8fbe50d9f750e915ff86cf94eaa8c9"
+      "sha": "0d30d5a63a479bc4984f131544926da11abb88b4",
+      "tree": "682749fdef680ea3318f8c6d1ccaa832a9877315"
     }
   },
   "probePath": "crates/vize_maestro/src/ide/code_action/versioned_lint_edits/checked_plan_probe.rs",
-  "probeSha256": "be728546e79a6c7b4651a3bcb9bd1b93b0f7ee37f208b256982c1210dc422f6f",
+  "probeSha256": "6cca632a4dede1269f62974bff00c7ce970c13f13d3e8d28af31e5f012f6f4a8",
   "parentPath": "crates/vize_maestro/src/ide/code_action/versioned_lint_edits.rs",
   "payload": "ide::code_action::versioned_lint_edits::checked_plan_probe::whole_workspace_edit_cost",
   "control": "ide::code_action::versioned_lint_edits::checked_plan_probe::allocator_and_instruction_controls",
