@@ -1,3 +1,4 @@
+use vize_l0::cstr;
 use vize_l1::markup::htmlish::lex::formatting::{Attribute, OpeningTag, visit_opening_tag};
 
 fn observe(source: &str, start: usize) -> (Option<OpeningTag<'_>>, Vec<Attribute<'_>>) {
@@ -158,7 +159,7 @@ fn dynamic_arguments_use_shared_vue_grammar_and_keep_unfinished_bytes() {
         "v-on:[events['close']].stop",
         ":[broken[",
     ] {
-        let source = format!("<X {name}");
+        let source = cstr!("<X {name}");
         let (tag, attributes) = observe(&source, 0);
         assert_eq!(
             tag,
