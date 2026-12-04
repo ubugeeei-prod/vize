@@ -2381,6 +2381,7 @@ crates/vize_canon/tests/empty_vue_star_exports/membership/provider_roster/qualif
 crates/vize_canon/tests/empty_vue_star_exports/membership/provider_roster/qualification_graph/strict_checker.rs	0	0	0	0	0	1	0
 crates/vize_canon/tests/empty_vue_star_exports/membership/setup_verbatim_generated.rs	0	0	1	0	0	1	0
 crates/vize_canon/tests/empty_vue_star_exports/package_task_history.rs	0	0	0	0	0	1	0
+crates/vize_canon/tests/empty_vue_star_exports/package_task_history/audit_dependencies.rs	0	0	0	0	0	1	0
 crates/vize_canon/tests/empty_vue_star_exports/projection.rs	0	0	0	0	0	1	0
 crates/vize_canon/tests/empty_vue_star_exports/qualification.rs	0	0	0	0	0	1	0
 crates/vize_canon/tests/empty_vue_star_exports/support.rs	0	0	0	0	0	1	0
@@ -3848,12 +3849,6 @@ crates/vize_maestro/tests/davinci_ts40_projection_support/normalize.rs	0	0	0	0	0
 crates/vize_maestro/tests/versioned_fix_publication/main.rs	0	0	0	0	0	1	0
 crates/vize_maestro/tests/versioned_fix_publication/profile.rs	0	0	0	0	0	1	0
 crates/vize_maestro/tests/workspace_symbol_allocation/mod.rs	0	0	0	0	0	1	0
-crates/vize_marquette/src/native_build/model.rs	0	0	0	0	1	0	0
-crates/vize_marquette/src/test_run/check.rs	0	0	0	0	0	0	1
-crates/vize_marquette/src/test_run/model.rs	0	0	0	0	2	0	0
-crates/vize_marquette/src/test_run/transition/checks.rs	0	0	0	0	0	0	1
-crates/vize_marquette/src/test_run/validate/rules.rs	0	0	0	0	0	0	3
-crates/vize_marquette/src/validate.rs	0	1	0	0	0	0	0
 crates/vize_musea/benches/art_parse.rs	0	0	0	0	0	1	0
 crates/vize_musea/src/autogen.rs	0	0	0	0	1	1	0
 crates/vize_musea/src/autogen/strategy.rs	0	1	0	0	2	1	0
@@ -4974,6 +4969,7 @@ crates/vize_vitrine/src/whitespace.rs	0	0	1	0	0	0	0
 davinci/vize_l0/examples/source_operation_overhead.rs	0	0	0	0	0	0	1
 davinci/vize_l0/examples/source_recovery_benchmark.rs	0	0	0	0	0	0	1
 davinci/vize_l0/examples/source_recovery_clone_benchmark.rs	0	0	0	0	0	0	1
+davinci/vize_l0/src/analysis/alpha.rs	0	0	0	0	1	0	0
 davinci/vize_l0/src/clone_in.rs	0	0	0	0	3	0	0
 davinci/vize_l0/src/compiler_error.rs	0	0	1	0	0	0	0
 davinci/vize_l0/src/config/directive.rs	0	0	1	0	0	0	0
@@ -5004,7 +5000,6 @@ davinci/vize_l0/src/expression_guard.rs	0	0	4	0	0	0	0
 davinci/vize_l0/src/expression_guard/analyze.rs	0	1	16	0	0	0	2
 davinci/vize_l0/src/expression_guard/operators.rs	0	1	0	0	0	0	0
 davinci/vize_l0/src/expression_guard/scan.rs	0	0	8	0	0	0	15
-davinci/vize_l0/src/analysis/alpha.rs	0	0	0	0	1	0	0
 davinci/vize_l0/src/general.rs	0	0	1	0	1	1	0
 davinci/vize_l0/src/hash.rs	0	0	0	1	0	1	0
 davinci/vize_l0/src/js_string_kani.rs	0	0	0	0	0	0	1
@@ -7235,13 +7230,6 @@ npm/linter/oxlint/src/v-on-event-options.test.ts	0	0	0	0	0	1	0
 npm/linter/oxlint/src/v-on-event-tuple-eslint.test.ts	0	0	0	0	0	1	0
 npm/linter/oxlint/src/v-on-event-tuple-options.test.ts	0	0	0	0	0	1	0
 npm/linter/oxlint/src/workaround.ts	0	0	0	0	0	1	0
-npm/marquette/scripts/check-size.ts	0	0	0	0	0	0	12
-npm/marquette/src/native-build-model.ts	0	0	0	0	1	0	0
-npm/marquette/src/native-build-validate.ts	0	1	0	0	0	0	0
-npm/marquette/src/test-run-model.ts	0	0	0	0	2	0	0
-npm/marquette/src/test-run-validate-executions.ts	0	1	0	0	0	0	0
-npm/marquette/src/validate.ts	0	1	0	0	1	0	0
-npm/marquette/vite.config.ts	0	0	0	0	0	1	0
 npm/mcp-musea/src/index.ts	0	0	0	0	0	1	1
 npm/mcp-musea/src/musea.ts	762	0	0	0	0	1	13
 npm/mcp-musea/src/native.ts	0	0	0	0	0	1	0
@@ -9185,6 +9173,7 @@ tests/tooling/report-checkout-closure.test.ts	0	0	1	0	0	1	0
 tests/tooling/repository-config.test.ts	0	0	0	0	0	1	0
 tests/tooling/reserved-prefix-reference.test.mjs	0	0	0	0	0	1	0
 tests/tooling/reserved-suppression-reference.test.mjs	0	0	0	0	0	1	0
+tests/tooling/retired-application-contract.test.ts	0	0	0	0	0	1	0
 tests/tooling/retired-tooling-languages.test.ts	0	0	1	0	0	1	0
 tests/tooling/reuse-rust-target.test.ts	0	0	0	0	0	1	0
 tests/tooling/rolldown-plugin-dts-constructor-emit-export.test.ts	0	0	0	0	0	1	0
@@ -10309,7 +10298,6 @@ tools/commands/levels/ir-identity.ts	0	0	0	0	0	0	1
 tools/commands/levels/native-addon-identity.ts	0	0	0	0	0	1	0
 tools/commands/levels/packed-browser-equivalence.ts	0	0	0	0	0	1	0
 tools/config/vite-plus/root-build-task-plugin.ts	0	0	0	0	0	1	0
-tools/config/vite-plus/task-inputs.ts	0	0	1	0	0	0	0
 tools/config/vite-plus/task-types.ts	0	0	0	0	0	1	0
 tools/config/vite-plus/tasks/test-benchmark.ts	0	0	2	0	0	0	0
 tools/config/vite-plus/tooling-test-scopes.ts	0	0	1	0	0	0	0

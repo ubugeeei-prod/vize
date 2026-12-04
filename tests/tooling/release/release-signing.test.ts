@@ -355,7 +355,8 @@ test("the same uncontained descendant really writes after its successful leader 
     const pid = Number(readFileSync(f.childReady, "utf8"));
     assert.equal(existsSync(f.late), false);
     writeFileSync(f.release, "go");
-    await until(() => existsSync(f.late));
+    // Creating the file and completing its write are separate filesystem events.
+    await until(() => existsSync(f.late) && readFileSync(f.late, "utf8") === "late child wrote");
     assert.equal(readFileSync(f.late, "utf8"), "late child wrote");
     await until(() => {
       try {

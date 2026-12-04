@@ -44,10 +44,6 @@ const packages = [
     entrypoints: frescoEntrypoints,
   },
   {
-    name: "@vizejs/marquette",
-    source: new URL("../../npm/marquette/src/", import.meta.url),
-  },
-  {
     name: "@vizejs/devtools",
     source: new URL("../../npm/devtools/src/", import.meta.url),
   },

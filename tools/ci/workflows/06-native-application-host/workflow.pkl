@@ -82,10 +82,6 @@ jobs {
         run = "node npm/native-host-fixture/scripts/build-compiler.ts"
       }
       new Dynamic {
-        name = "Build the portable application contract"
-        run = "vp run --filter './npm/marquette' build"
-      }
-      new Dynamic {
         name = "Build the native development compiler integration"
         run = "vp run --filter './npm/builder/vite' build"
       }

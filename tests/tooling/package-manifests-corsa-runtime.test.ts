@@ -65,7 +65,6 @@ test("workspace tooling does not depend on the retired native preview package", 
     "package.json",
     "editors/vscode/package.json",
     "npm/fresco/package.json",
-    "npm/marquette/package.json",
   ]) {
     const packageJson = JSON.parse(fs.readFileSync(path.join(root, relative), "utf-8")) as Record<
       string,

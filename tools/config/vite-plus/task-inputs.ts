@@ -28,7 +28,6 @@ export const checkedPackages = [
   "./npm/compose/router",
   "./npm/compose/state",
   "./npm/ui",
-  "./npm/marquette",
   "./npm/builder/vite/example",
   "./npm/builder/rspack/example",
   "./npm/builder/unplugin/example",
@@ -78,7 +77,6 @@ export const packedPackages = [
   "./npm/compose/router",
   "./npm/compose/state",
   "./npm/ui",
-  "./npm/marquette",
 ] satisfies PackagePath[];
 
 export const testedPackages = [
@@ -100,7 +98,6 @@ export const testedPackages = [
   "./npm/compose/router",
   "./npm/compose/state",
   "./npm/ui",
-  "./npm/marquette",
 ] satisfies PackagePath[];
 
 export const floatingPromiseTestPatterns = ["tests/**/*.ts"];

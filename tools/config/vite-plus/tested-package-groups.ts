@@ -46,7 +46,6 @@ export const testedPackageGroups = [
       "./npm/compose/router",
       "./npm/compose/state",
       "./npm/ui",
-      "./npm/marquette",
     ],
     prebuilt: [],
   },

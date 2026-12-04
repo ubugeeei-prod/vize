@@ -7,6 +7,21 @@ import transitions from "./workflow-program-history.json" with { type: "json" };
 type WorkflowName = keyof typeof transitions;
 const digest = (bytes: Buffer) => createHash("sha256").update(generatedBody(bytes)).digest("hex");
 
+/** Restore the one retired package in the exact reviewed native-smoke successor.
+ * This only reconstructs historical evidence; it does not publish the retired package.
+ */
+function beforeApplicationRetirement(owner: string, current: Buffer): Buffer {
+  if (
+    owner !== "06-native-smoke" ||
+    digest(current) !== "65fd7f88d02e3a12619758c13e1b45dfb7393f060b8a9603dd6e5426e1c38f7d"
+  )
+    return current;
+  const source = current.toString("utf8");
+  const boundary = "npm/framework/nuxt npm/compose/core";
+  assert.equal(source.split(boundary).length, 2, "one retired application package boundary");
+  return Buffer.from(source.replace(boundary, "npm/framework/nuxt npm/marquette npm/compose/core"));
+}
+
 /** Follow one reviewed format transition before applying an older whole-workflow byte contract. */
 export function workflowPredecessor(
   owner: string,
@@ -15,6 +30,7 @@ export function workflowPredecessor(
 ): Buffer {
   assert.ok(Object.hasOwn(transitions, owner), "workflow has no registered byte contract");
   const transition = transitions[owner as WorkflowName];
+  current = beforeApplicationRetirement(owner, current);
   const currentDigest = digest(current);
   if (currentDigest === transition.before) return generatedBody(current);
   assert.equal(currentDigest, transition.workflow, owner + ": unreviewed workflow revision");

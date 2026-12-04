@@ -20,7 +20,7 @@ test("crates.io gaps of the prior tag are reported for every published crate", a
     if (crate === "vize_patina") return { kind: "query-failed", message: "HTTP 429" };
     return { kind: "published" };
   });
-  assert.equal(calls, 28);
+  assert.equal(calls, 27);
   assert.deepEqual(lagging, ["crates:vize_oxc_parser@0.510.0", "crates:vize_patina@0.510.0"]);
 });
 

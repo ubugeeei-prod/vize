@@ -40,7 +40,6 @@ export const TEST_AREAS: ReadonlyArray<{
   },
   { area: "Musea", paths: ["crates/vize_musea", "npm/mcp-musea"] },
   { area: "Fresco", paths: ["crates/vize_fresco", "npm/fresco", "npm/fresco-native"] },
-  { area: "Marquette", paths: ["crates/vize_marquette", "npm/marquette"] },
   { area: "UI", paths: ["npm/ui", "npm/compose"] },
   { area: "Playground", paths: ["playground"] },
   { area: "Examples", paths: ["examples"] },

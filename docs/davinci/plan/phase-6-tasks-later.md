@@ -33,7 +33,7 @@
 
 ## P6-8 — Contract versioning and semver policy
 
-**Landed 2026-09-22** — full record: [phase-6-records/p6-8.md](./phase-6-records/p6-8.md).
+**Reopened after retirement of the application-contract classifier.** Historical record: [phase-6-records/p6-8.md](./phase-6-records/p6-8.md). The replacement must live with extension tooling and regain current verification.
 
 **Start gate:** startable now — no open earlier-phase dependency.
 
@@ -43,8 +43,8 @@
 
 **Steps:**
 
-- [x] Classification for WIT world changes and payload schema changes in `crates/vize_marquette/src/contracts*`
-- [x] Policy doc: what is additive, what is breaking, how versions move ([contracts-compat-policy.md](../contracts-compat-policy.md))
+- [ ] Classification for WIT world changes and payload schema changes in `crates/vize_marquette/src/contracts*`
+- [ ] Policy doc: what is additive, what is breaking, how versions move ([contracts-compat-policy.md](../contracts-compat-policy.md))
 
 **Acceptance:** a deliberately breaking contract change is flagged by the classification tooling and a purely additive one is not (both as tests); the policy committed and linked from the WIT package.
 
