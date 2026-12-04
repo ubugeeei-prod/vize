@@ -1,0 +1,197 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import { createServer } from "vite";
+import type { Plugin } from "vite";
+
+import {
+  createNuxtPageMetaModulePlugin,
+  toNuxtPageMetaModuleId,
+  toVizePageMetaModuleId,
+} from "./page-meta-module.ts";
+
+const PAGE = "/app/pages/index.vue";
+
+void test("a page's metadata module maps between Vize's id and the file's id", () => {
+  assert.equal(toNuxtPageMetaModuleId(`\0${PAGE}?macro=true`), `${PAGE}?macro=true`);
+  assert.equal(toNuxtPageMetaModuleId(`${PAGE}?macro=true`), null);
+  assert.equal(toNuxtPageMetaModuleId(`\0${PAGE}?vue&vize`), null);
+  assert.equal(toNuxtPageMetaModuleId(`\0${PAGE}?macro=true&vize-page-meta=1`), null);
+
+  assert.equal(toVizePageMetaModuleId(`\0${PAGE}?macro=true`), `\0${PAGE}?macro=true`);
+  assert.equal(
+    toVizePageMetaModuleId(`/@id/__x00__${PAGE}?macro=true&vize-page-meta=2`),
+    `\0${PAGE}?macro=true&vize-page-meta=2`,
+  );
+  assert.equal(toVizePageMetaModuleId(`${PAGE}?macro=true`), null);
+});
+
+void test("only page metadata requests reach the hooks", () => {
+  const plugin = createNuxtPageMetaModulePlugin();
+  const resolves = (id: string) => plugin.resolveId.filter.id.test(id);
+  const loads = (id: string) => plugin.load.filter.id.test(id);
+
+  assert.deepEqual(
+    [
+      `${PAGE}?macro=true`,
+      `/@id/__x00__${PAGE}?macro=true&vize-page-meta=12`,
+      `${PAGE}?vue&vize`,
+      `${PAGE}?macro=true&lang.ts`,
+      "/app/composables/meta.ts?macro=true",
+    ].map(resolves),
+    [true, true, false, false, false],
+  );
+  assert.deepEqual(
+    [`${PAGE}?macro=true`, `${PAGE}?macro=true&vize-page-meta=12`, `${PAGE}?vue&vize`].map(loads),
+    [true, false, false],
+  );
+});
+
+void test("the request takes the file's id only when Vize owns the module", async () => {
+  const plugin = createNuxtPageMetaModulePlugin();
+  const asked: string[] = [];
+  const resolveWith = (answer: string | null) =>
+    plugin.resolveId.handler.call(
+      {
+        resolve: async (source: string) => {
+          asked.push(source);
+          return answer === null ? null : { id: answer };
+        },
+      },
+      `${PAGE}?macro=true`,
+      "virtual:nuxt:routes.mjs",
+      { ssr: true },
+    );
+
+  assert.equal(await resolveWith(`\0${PAGE}?macro=true`), `${PAGE}?macro=true`);
+  // Nuxt's own compiler already serves the module under the file's id.
+  assert.equal(await resolveWith(`${PAGE}?macro=true`), undefined);
+  assert.equal(await resolveWith(null), undefined);
+  assert.deepEqual(asked, [`${PAGE}?macro=true`, `${PAGE}?macro=true`, `${PAGE}?macro=true`]);
+
+  // A revision names Vize's module directly and asks no other resolver.
+  const revision = await plugin.resolveId.handler.call(
+    { resolve: () => assert.fail("Vize's module needs no resolver") },
+    `/@id/__x00__${PAGE}?macro=true&vize-page-meta=3`,
+    `${PAGE}?macro=true`,
+    undefined,
+  );
+  assert.equal(revision, `\0${PAGE}?macro=true&vize-page-meta=3`);
+});
+
+void test("each load re-exports a new revision of Vize's module", () => {
+  const plugin = createNuxtPageMetaModulePlugin();
+  assert.equal(
+    plugin.load.handler(`${PAGE}?macro=true`),
+    `export { default } from "/@id/__x00__${PAGE}?macro=true&vize-page-meta=1"\n`,
+  );
+  assert.equal(
+    plugin.load.handler(`${PAGE}?macro=true`),
+    `export { default } from "/@id/__x00__${PAGE}?macro=true&vize-page-meta=2"\n`,
+  );
+  assert.equal(plugin.load.handler(`\0${PAGE}?macro=true`), undefined);
+});
+
+/**
+ * The part of the Vize plugin this bridges: a page's metadata under a virtual
+ * id, produced from the compile cache, and a resolver that names the page file
+ * when it is asked for that virtual id.
+ */
+function vizePageMetaModules(compiled: { meta: string }): Plugin {
+  return {
+    name: "vize-page-meta-stand-in",
+    enforce: "pre",
+    resolveId(source) {
+      if (!/\.vue\?macro=true(?:&|$)/.test(source)) return;
+      return source.startsWith("\0") ? source.slice(1) : `\0${source}`;
+    },
+    load(id) {
+      if (id.startsWith("\0") && id.includes(".vue?macro=true")) {
+        return `const __nuxt_page_meta = ${compiled.meta}\nexport default __nuxt_page_meta\n`;
+      }
+    },
+  };
+}
+
+async function servePageMeta(withBridge: boolean) {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "vize-nuxt-page-meta-")));
+  const file = path.join(root, "pages/index.vue").split(path.sep).join("/");
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, "<template><div /></template>\n");
+  const compiled = { meta: '{ title: "first" }' };
+  const server = await createServer({
+    appType: "custom",
+    configFile: false,
+    logLevel: "silent",
+    optimizeDeps: { noDiscovery: true },
+    plugins: [
+      vizePageMetaModules(compiled),
+      ...(withBridge ? [createNuxtPageMetaModulePlugin() as unknown as Plugin] : []),
+    ],
+    root,
+    server: { middlewareMode: true, watch: null },
+  });
+  const request = `${file}?macro=true`;
+
+  /** The metadata a consumer of the request gets, through the modules it imports. */
+  async function readMeta(): Promise<string> {
+    const entry = await server.transformRequest(request);
+    assert.ok(entry);
+    const module = await server.moduleGraph.getModuleByUrl(request);
+    assert.ok(module);
+    const [imported] = module.importedModules;
+    const source = imported ? await server.transformRequest(imported.url) : entry;
+    return /const __nuxt_page_meta = (.*)/.exec(source?.code ?? "")?.[1] ?? "";
+  }
+
+  return {
+    compiled,
+    file,
+    request,
+    readMeta,
+    server,
+    async close() {
+      await server.close();
+      fs.rmSync(root, { recursive: true });
+    },
+  };
+}
+
+void test("a saved page serves its new metadata from the module Nuxt and Vite key on the file", async () => {
+  const page = await servePageMeta(true);
+  try {
+    assert.equal(await page.readMeta(), '{ title: "first" }');
+    const module = await page.server.moduleGraph.getModuleByUrl(page.request);
+    assert.deepEqual(
+      { id: module?.id, file: module?.file },
+      { id: page.request, file: page.file },
+      "Nuxt looks the module up as `file + ?macro=true` and Vite invalidates it by file",
+    );
+
+    // What the Vize plugin's hot update and Vite's watcher do on a save.
+    page.compiled.meta = '{ title: "second" }';
+    page.server.moduleGraph.onFileChange(page.file);
+
+    assert.equal(await page.readMeta(), '{ title: "second" }');
+  } finally {
+    await page.close();
+  }
+});
+
+void test("without the bridge the virtual module outlives the save", async () => {
+  const page = await servePageMeta(false);
+  try {
+    assert.equal(await page.readMeta(), '{ title: "first" }');
+    const module = await page.server.moduleGraph.getModuleByUrl(page.request);
+    assert.equal(module?.id, `\0${page.request}`);
+
+    page.compiled.meta = '{ title: "second" }';
+    page.server.moduleGraph.onFileChange(page.file);
+
+    assert.equal(await page.readMeta(), '{ title: "first" }');
+  } finally {
+    await page.close();
+  }
+});
