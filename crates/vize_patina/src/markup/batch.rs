@@ -80,7 +80,7 @@ pub struct MarkupRules<'r> {
     attributes_and_lists: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
     text_and_exits: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
     interpolations: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
-    directives: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
+    directives: SmallVec<[&'r RankedMarkupRule<'r>; 16]>,
     conditionals: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
     has_bindings: bool,
     requires_original_element_syntax: bool,
@@ -337,6 +337,8 @@ mod tests {
     use super::*;
     use std::cell::{Cell, RefCell};
 
+    mod directive_callbacks;
+
     struct PhaseProbe {
         traversal: Cell<MarkupTraversal>,
         reads: RefCell<Vec<&'static str>>,
@@ -356,12 +358,10 @@ mod tests {
             self.reads.borrow_mut().push("name");
             "test/jsx-phase"
         }
-
         fn traversal(&self) -> MarkupTraversal {
             self.reads.borrow_mut().push("traversal");
             self.traversal.replace(MarkupTraversal::Full)
         }
-
         fn requires_original_element_syntax(&self) -> bool {
             self.reads.borrow_mut().push("original-syntax");
             false
