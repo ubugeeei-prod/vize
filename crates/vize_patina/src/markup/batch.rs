@@ -117,11 +117,7 @@ impl<'r> MarkupRules<'r> {
         let first = rules.first().filter(|_| total != 0);
         let mut batch = Self {
             rules,
-            // Only initialized slots become slice members. The inline prefix
-            // always keeps all 104 slots available without spilling itself.
-            inline: first
-                .map(|entry| SmallVec::from_elem(entry, total.min(CALLBACK_INLINE_CAPACITY)))
-                .unwrap_or_default(),
+            inline: SmallVec::new(),
             overflow: first
                 .map(|entry| {
                     vec![entry; total.saturating_sub(CALLBACK_INLINE_CAPACITY)].into_boxed_slice()
@@ -139,6 +135,13 @@ impl<'r> MarkupRules<'r> {
                 requires_original_listener_syntax,
             ),
         };
+        if let Some(entry) = first {
+            // Initialize only live slots through a mutable receiver; avoid
+            // returning an inline SmallVec through Option before construction.
+            batch
+                .inline
+                .resize(total.min(CALLBACK_INLINE_CAPACITY), entry);
+        }
         batch.populate_callbacks(ends);
         #[cfg(test)]
         tests::record_construction(&batch);
