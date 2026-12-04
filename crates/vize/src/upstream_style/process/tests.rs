@@ -7,6 +7,7 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
+use vize_l0::ToCompactString;
 
 fn node() -> OsString {
     let node = std::env::var_os("VIZE_UPSTREAM_NODE").unwrap_or_else(|| "node".into());
@@ -387,7 +388,7 @@ fn late_direct_child_keeps_a_wait_owner_until_actual_reaping() {
     let deadline = Instant::now() + Duration::from_secs(2);
     loop {
         let state = Command::new("ps")
-            .args(["-o", "stat=", "-p", &pid.to_string()])
+            .args(["-o", "stat=", "-p", pid.to_compact_string().as_str()])
             .output()
             .unwrap();
         assert!(matches!(state.status.code(), Some(0 | 1)));
