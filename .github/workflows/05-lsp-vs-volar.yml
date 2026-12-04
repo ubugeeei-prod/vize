@@ -24,7 +24,7 @@ env:
   BASE_SOURCE_SHA: ${{ inputs.base_sha }}
 jobs:
   warm:
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -42,23 +42,18 @@ jobs:
       - uses: ./.github/actions/setup-wild-http-recovery
         with:
           wild-version: 0.9.0
-      - uses: ./.github/actions/setup-rust-sticky-cache
-        with:
-          key: lsp-virtual-warm-ci-opt
-          cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
-      - name: Build the exact reviewed source pair and retain binary hashes
-        run: node tools/benchmarks/scripts/lsp-virtual-warm/build.ts
-      - name: Install the pinned shared comparison host and Vue provider
-        run: node tools/benchmarks/scripts/lsp-virtual-warm/install.ts
-      - name: Measure complete warm references without periodic client sampling
-        run: taskset -c 0-7 node tools/benchmarks/scripts/lsp-virtual-warm/measure.ts
+      - name: Validate physical custody and interrupted recorder controls
+        run: |
+          python3 -B tools/benchmarks/scripts/lsp-virtual-warm/custody.test.py > "$RUNNER_TEMP/virtual-warm-custody-self-test.log" 2>&1
+          cat "$RUNNER_TEMP/virtual-warm-custody-self-test.log"
+      - name: Build, retain and measure the exact warm source pair under final custody
+        run: python3 -B tools/benchmarks/scripts/lsp-virtual-warm/observe.py
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: ${{ always() }}
         with:
           name: lsp-virtual-warm-${{ github.run_id }}-${{ github.run_attempt }}
           path: |-
-            lsp-virtual-warm-evidence/
-            ${{ runner.temp }}/virtual-warm-head.json
-            ${{ runner.temp }}/virtual-warm-base.json
+            ${{ runner.temp }}/lsp-virtual-warm-custody/
+            ${{ runner.temp }}/virtual-warm-custody-self-test.log
           if-no-files-found: error
           retention-days: 30

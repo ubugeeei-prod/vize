@@ -31,7 +31,8 @@ assert.equal(
   execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim(),
   workflowSha,
 );
-const output = path.join(root, "lsp-virtual-warm-evidence");
+const custody = process.env.VIZE_LSP_WARM_CUSTODY === "1";
+const output = process.env.VIZE_LSP_WARM_EVIDENCE ?? path.join(root, "lsp-virtual-warm-evidence");
 assert(!fs.existsSync(output), "a prior observer output cannot authorize this run");
 fs.mkdirSync(output, { recursive: true });
 const modules = path.join(scratch, "virtual-warm-tools/node_modules");
@@ -41,6 +42,7 @@ const backendPackage = JSON.parse(
 );
 assert.equal(backendPackage.version, "7.0.2");
 const backendSha256 = sha256(fs.readFileSync(backend));
+if (custody) assert.equal(backendSha256, process.env.VIZE_LSP_WARM_NATIVE_SHA256);
 const vueRoot = path.join(modules, "vue");
 const vuePackage = JSON.parse(fs.readFileSync(path.join(vueRoot, "package.json"), "utf8"));
 assert.equal(vuePackage.version, "3.6.0-beta.10");
@@ -308,7 +310,7 @@ const byRequest = cases.map((input) => ({
   })),
 }));
 fs.writeFileSync(
-  path.join(output, "summary.json"),
+  path.join(output, custody ? "summary.unqualified.json" : "summary.json"),
   JSON.stringify(
     { rounds: ROUNDS, warmup: WARMUP, samples: SAMPLES, summaries, byRequest },
     null,
