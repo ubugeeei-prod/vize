@@ -72,6 +72,76 @@ function metadataFailure(path: string) {
   });
 }
 
+await test("an already witnessed terminal ignored leaf is never opened for unnecessary proof", (context) => {
+  const root = fs.mkdtempSync(join(tmpdir(), "canonical-terminal-leaf-"));
+  try {
+    const { nodes, children } = fixture(root);
+    const original = collectNativePhysical(root, nodes, children);
+    assert(original.boundary.firstRejected > 3);
+    const logical = `jellyfin-vue/${Array(original.boundary.firstRejected - 2)
+      .fill("packaging/deb/root")
+      .join("/")}/copy/.vue`;
+    assert.equal(resolveLogical(nodes, logical).followed + 1, original.boundary.firstRejected);
+    const target = join(root, logical);
+    const physical = join(fs.realpathSync(root), "jellyfin-vue/src/.vue");
+    const stat = fs.statSync;
+    const open = fs.openSync;
+    let opened = 0;
+    context.mock.method(fs, "statSync", (path: StatArguments[0], ...args: StatTail) => {
+      if (path === target) throw metadataFailure(target);
+      return stat(path, ...args);
+    });
+    context.mock.method(fs, "openSync", (...args: Parameters<typeof open>) => {
+      if (args[0] === physical) {
+        opened += 1;
+        throw Object.assign(new Error("An ignored terminal leaf must remain unread"), {
+          code: "EACCES",
+        });
+      }
+      return open(...args);
+    });
+    syncBuiltinESMExports();
+    const evidenceRoot = "target/ci-evidence/kernel-prefix";
+    fs.mkdirSync(evidenceRoot, { recursive: true });
+    const evidence = fs.mkdtempSync(join(evidenceRoot, "terminal-open-"));
+    const actual = collectNativePhysical(root, nodes, children, (raw) => {
+      fs.writeFileSync(join(evidence, "raw.json"), JSON.stringify(raw), { flag: "wx" });
+      fs.writeFileSync(
+        join(evidence, "expected-vector.nul"),
+        Buffer.from(original.files.map(([path]) => `${path}\0`).join("")),
+        { flag: "wx" },
+      );
+      fs.writeFileSync(
+        join(evidence, "control.json"),
+        JSON.stringify({
+          logical,
+          physical,
+          firstRejected: original.boundary.firstRejected,
+          opened,
+          ignoredBlob: nodes.get("jellyfin-vue/src/.vue")!.id,
+          deniedError: "EACCES",
+        }),
+        { flag: "wx" },
+      );
+    });
+    assert.equal(
+      opened,
+      0,
+      "Existing terminal refusals need no descriptor or whole-byte read of the ignored leaf",
+    );
+    assert.equal(actual.boundary.leafRefusals, undefined);
+    assert.deepEqual(actual.files, original.files);
+    assert.deepEqual(actual.boundary.rejected, [
+      { path: logical, code: "ELOOP", followed: original.boundary.firstRejected - 1 },
+      ...original.boundary.rejected,
+    ]);
+  } finally {
+    context.mock.restoreAll();
+    syncBuiltinESMExports();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 await test("a refused owned non-Vue regular leaf needs exact raw metadata and independently authenticated whole bytes", async (context) => {
   const root = fs.mkdtempSync(join(tmpdir(), "canonical-leaf-proof-"));
   try {
@@ -342,7 +412,7 @@ await test("changed whole bytes and a physical directory cannot masquerade as th
           collectNativePhysical(root, nodes, children, (value) => {
             raw = value;
           }),
-        directory ? /physical regular file/ : /committed blob/,
+        directory ? /Invalid committed symlink traversal/ : /committed blob/,
       );
       assert(
         raw?.metadata?.some((row) => row.error),

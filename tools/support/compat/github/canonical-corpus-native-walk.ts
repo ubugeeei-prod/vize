@@ -121,6 +121,7 @@ export function collectNativePhysical(
   const files: VueFile[] = [];
   const rejected: Boundary["rejected"] = [];
   const witnesses: KernelPrefixWitness[] = [];
+  const leafCaptures: Array<Parameters<typeof captureLeafRefusal>> = [];
   let successfulFollows = 0;
   // Retain raw logical metadata calls for the witnessed original kernel boundary.
   // Directory enumeration and whole-byte reads use the already shortened parent,
@@ -164,7 +165,8 @@ export function collectNativePhysical(
         );
         if (witness) witnesses.push(witness);
         observed.followed = node.followed;
-        captureLeafRefusal(root, physicalPath, node, observed, physical);
+        if ((node.mode === "100644" || node.mode === "100755") && extname(name) !== ".vue")
+          leafCaptures.push([root, physicalPath, node, observed, physical]);
         isDirectory = false;
       }
       if (isDirectory) {
@@ -189,6 +191,13 @@ export function collectNativePhysical(
   try {
     validatePhysicalLinks(root, nodes, physical);
     visit(root, realpathSync(root));
+    // Preserve the existing no-read path for terminal ignored leaves. Only
+    // an earlier refusal needs whole-byte evidence after the limit is known.
+    const firstRefused = witnesses[0]?.followed;
+    for (const candidate of leafCaptures) {
+      if (firstRefused !== undefined && candidate[2].followed + 1 < firstRefused)
+        captureLeafRefusal(...candidate);
+    }
   } catch (error) {
     traversalFailure = { error };
   }
