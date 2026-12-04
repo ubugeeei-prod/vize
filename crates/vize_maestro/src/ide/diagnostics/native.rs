@@ -180,6 +180,7 @@ impl DiagnosticService {
                     corsa_diags,
                     super::corsa::collect::configuration_disclosures(state),
                     script_syntax,
+                    script_syntax.carried(state, uri),
                 )
             }
             CorsaDiagnostics::Unavailable(hints) => {

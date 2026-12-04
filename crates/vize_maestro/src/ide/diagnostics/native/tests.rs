@@ -203,8 +203,9 @@ fn carried_family_keeps_fresh_script_parser_errors() {
     );
 }
 
-/// A script the parser gave up on has no known bindings. Only the checker's
-/// syntax errors are findings; without one the parser keeps its own error.
+/// A script with no parse left to analyze has no known bindings. Only the
+/// checker's syntax errors are findings of that pass, beside the carried
+/// ones; without a syntax error the parser keeps its own error.
 #[test]
 fn an_unparsed_script_family_keeps_only_checker_syntax_errors() {
     use super::{NativeDiagnostic, NativeFamily, ScriptSyntax};
@@ -245,27 +246,41 @@ fn an_unparsed_script_family_keeps_only_checker_syntax_errors() {
         ..Default::default()
     };
 
+    // What the last pass over a parsed script found stands for this one.
+    let carried = vec![finding(
+        DiagnosticPhase::Semantic,
+        2322,
+        "Type 'string' is not assignable to type 'number'.",
+    )];
+
     let unparsed = NativeFamily::answered(
         checker.clone(),
         vec![disclosure.clone()],
         ScriptSyntax::NativeUnparsed,
+        carried.clone(),
     );
     assert!(unparsed.owns_script_syntax);
     assert_eq!(
         unparsed.diagnostics,
-        vec![syntax, disclosure.clone().into()]
+        [
+            vec![syntax],
+            carried.clone(),
+            vec![disclosure.clone().into()]
+        ]
+        .concat()
     );
 
     let silent = NativeFamily::answered(
         derived,
         vec![disclosure.clone()],
         ScriptSyntax::NativeUnparsed,
+        Vec::new(),
     );
     assert!(!silent.owns_script_syntax);
     assert_eq!(silent.diagnostics, vec![NativeDiagnostic::from(disclosure)]);
 
     for parsed in [ScriptSyntax::Parser, ScriptSyntax::Native] {
-        let family = NativeFamily::answered(checker.clone(), Vec::new(), parsed);
+        let family = NativeFamily::answered(checker.clone(), Vec::new(), parsed, carried.clone());
         assert!(family.owns_script_syntax);
         assert_eq!(family.diagnostics, checker);
     }

@@ -35,6 +35,7 @@ pub(crate) struct PreparedInitialApiDiagnostics {
     content: Arc<String>,
     sync: Vec<Diagnostic>,
     script_syntax: ScriptSyntax,
+    carried: Vec<super::super::NativeDiagnostic>,
     configuration: Vec<Diagnostic>,
 }
 
@@ -73,6 +74,7 @@ impl PreparedInitialApiDiagnostics {
             assemble_corsa_diagnostics(&self.content, &[document], finished),
             self.configuration.clone(),
             self.script_syntax,
+            self.carried.clone(),
         );
         combine(
             self.sync.clone(),
@@ -151,13 +153,15 @@ impl DiagnosticService {
             .prepare_initial_api_diagnostics(&opened.request_uri)
             .await
             .map_err(|error| (Arc::clone(&bridge), error))?;
+        let script_syntax = ScriptSyntax::of(state, uri, native_script_syntax);
         Ok(request.map(|request| PreparedInitialApiDiagnostics {
             bridge,
             revision,
             request: Some(request),
             opened,
             content,
-            script_syntax: ScriptSyntax::of(state, uri, native_script_syntax),
+            script_syntax,
+            carried: script_syntax.carried(state, uri),
             sync,
             configuration: super::collect::configuration_disclosures(state),
         }))
@@ -186,11 +190,15 @@ impl DiagnosticService {
             Self::collect_corsa_diagnostics_with_first_failure(state, uri, Some(failure)).await
         };
         let native = match result {
-            CorsaDiagnostics::Complete(native) => NativeFamily::answered(
-                native,
-                super::collect::configuration_disclosures(state),
-                ScriptSyntax::of(state, uri, native_script_syntax),
-            ),
+            CorsaDiagnostics::Complete(native) => {
+                let script_syntax = ScriptSyntax::of(state, uri, native_script_syntax);
+                NativeFamily::answered(
+                    native,
+                    super::collect::configuration_disclosures(state),
+                    script_syntax,
+                    script_syntax.carried(state, uri),
+                )
+            }
             CorsaDiagnostics::Unavailable(hints) => NativeFamily {
                 diagnostics: hints.into_iter().map(Into::into).collect(),
                 owns_script_syntax: false,
