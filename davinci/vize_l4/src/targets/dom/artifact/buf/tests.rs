@@ -1,5 +1,53 @@
-use super::super::options::DomEmitOptions;
+use super::super::options::{DomEmitMode, DomEmitOptions};
 use super::{Buf, Helper};
+
+#[test]
+fn consuming_finish_keeps_escaped_imports_hoists_and_body() {
+    let runtime = "pkg\"\\\n\r\t\u{08}\u{0c}\u{01}é😀";
+    let options = DomEmitOptions {
+        mode: DomEmitMode::Module,
+        runtime_module_name: runtime,
+        ..DomEmitOptions::DEFAULT
+    };
+    let mut buf = Buf::new(false);
+    buf.use_helper(Helper::WithKeys);
+    buf.prefer(Helper::WithKeys);
+    buf.push("const 名 = _withKeys(handler, [\"enter\"]);");
+    for _ in 0..11 {
+        buf.hoists.push("'é😀'".into());
+    }
+    let imports = format!(
+        "import {{ withKeys as _withKeys }} from {}\n",
+        serde_json::to_string(runtime).unwrap()
+    );
+    let expected = format!(
+        "{}\n{}",
+        imports,
+        (1..=11)
+            .map(|index| format!("const _hoisted_{index} = 'é😀'\n"))
+            .collect::<std::string::String>()
+    );
+    let finished = buf.finish(&options);
+    assert_eq!(finished.preamble.as_str(), expected);
+    assert_eq!(finished.imports_len, imports.len());
+    assert_eq!(finished.preamble.capacity(), expected.len());
+    assert_eq!(finished.code, "const 名 = _withKeys(handler, [\"enter\"]);");
+    assert_eq!(
+        finished.helpers.imports().collect::<Vec<_>>(),
+        [("withKeys", "_withKeys")]
+    );
+}
+
+#[test]
+fn helper_identity_bound_keeps_the_complete_order_inline() {
+    let mut buf = Buf::new(false);
+    for helper in Helper::ALL {
+        buf.use_helper(helper);
+    }
+    let listed = buf.ordered_helpers();
+    assert_eq!(listed.len(), Helper::ALL.len());
+    assert!(!listed.spilled());
+}
 
 #[test]
 fn newline_preserves_indentation_bytes_at_chunk_boundaries() {

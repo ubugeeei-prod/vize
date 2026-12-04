@@ -63,7 +63,7 @@ fn large_helper_module_keeps_ordinary_order_with_one_scan() {
     let shared = buf.ordered_helpers();
     let mut listed = Helper::ALL.to_vec();
     listed.reverse();
-    let ordinary = buf.sort_helpers::<false>(listed, 0);
+    let ordinary = buf.sort_helpers::<false>(listed.into(), 0);
 
     assert!(
         shared

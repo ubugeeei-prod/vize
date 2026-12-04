@@ -361,10 +361,13 @@ pub(super) fn emit_dom_observed_into<'f, P, L: EmitBody>(
     let emit_visits = cx.walk.visits();
     #[cfg(any(test, feature = "legacy-differential"))]
     let patch_fact_entries = cx.patch_facts.materialized_len();
-    let (preamble, imports_len) = cx.buf.preamble_with_imports_len(options);
-    let helpers = cx.buf.helpers();
     let (buf, links) = cx.buf.into_parts();
-    let code = buf.code.into_compact();
+    let super::buf::FinishedBuf {
+        preamble,
+        imports_len,
+        code,
+        helpers,
+    } = buf.finish(options);
     *recorded = links;
     Ok(DomEmitObservation {
         emit: DomEmit {
