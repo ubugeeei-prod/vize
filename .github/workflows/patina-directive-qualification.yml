@@ -22,7 +22,7 @@ jobs:
         run: |
           mkdir -p patina-directive-performance
           git rev-parse HEAD > patina-directive-performance/driver-revision.txt
-          git ls-files -z tools/benchmarks/scripts/patina-\* .github/workflows/patina-directive-qualification.yml .github/actions/qualify-patina-observers/action.yml | xargs -0 sha256sum > patina-directive-performance/driver-files.sha256
+          git ls-files -z tools/benchmarks/scripts/patina-\* tools/benchmarks/scripts/fixtures/patina-header-includes-47240426068.stdout.txt .github/workflows/patina-directive-qualification.yml .github/actions/qualify-patina-observers/action.yml | xargs -0 sha256sum > patina-directive-performance/driver-files.sha256
       - name: Bound base source checkout by remaining work clock
         id: base-budget
         timeout-minutes: 1
