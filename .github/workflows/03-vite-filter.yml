@@ -6,7 +6,7 @@ on:
     paths:
       - npm/builder/vite/src/utils/filter.ts
       - npm/builder/vite/src/utils-filter.test.ts
-      - tools/benchmarks/scripts/vite-filter-paired.mjs
+      - tools/benchmarks/scripts/vite-filter-paired.ts
       - tools/ci/workflows/03-vite-filter/**
       - .github/workflows/03-vite-filter.yml
   workflow_dispatch:
@@ -28,7 +28,7 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 jobs:
   measure:
-    runs-on: blacksmith-16vcpu-ubuntu-2404
+    runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 15
     env:
       BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base }}
@@ -42,11 +42,11 @@ jobs:
           node-version-file: package.json
           package-manager-cache: false
       - name: Verify exact sources and retain their identities
-        run: node tools/benchmarks/scripts/vite-filter-sources.mjs
+        run: node tools/benchmarks/scripts/vite-filter-sources.ts
       - name: Check filter behavior
         run: node --test npm/builder/vite/src/utils-filter.test.ts
       - name: Measure alternating fresh-process requests and separate CPU profiles
-        run: node tools/benchmarks/scripts/vite-filter-paired.mjs --actions
+        run: node tools/benchmarks/scripts/vite-filter-paired.ts --actions
       - name: Retain every sample, full result packets and CPU profiles
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a

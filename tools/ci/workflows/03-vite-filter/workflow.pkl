@@ -3,7 +3,7 @@ import "../../lib/Actions.pkl" as ci
 name = "Benchmark - Vite request filters"
 on {
   pull_request {
-    paths = List("npm/builder/vite/src/utils/filter.ts", "npm/builder/vite/src/utils-filter.test.ts", "tools/benchmarks/scripts/vite-filter-paired.mjs", "tools/ci/workflows/03-vite-filter/**", ".github/workflows/03-vite-filter.yml")
+    paths = List("npm/builder/vite/src/utils/filter.ts", "npm/builder/vite/src/utils-filter.test.ts", "tools/benchmarks/scripts/vite-filter-paired.ts", "tools/ci/workflows/03-vite-filter/**", ".github/workflows/03-vite-filter.yml")
   }
   workflow_dispatch {
     inputs {
@@ -28,7 +28,7 @@ concurrency {
 env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true }
 jobs {
   measure {
-    `runs-on` = "blacksmith-16vcpu-ubuntu-2404"
+    `runs-on` = ci.linux
     `timeout-minutes` = 15
     env {
       BASE_SHA = "${{ github.event.pull_request.base.sha || inputs.base }}"
@@ -46,9 +46,9 @@ jobs {
           `package-manager-cache` = false
         }
       }
-      ci.command("Verify exact sources and retain their identities", "node tools/benchmarks/scripts/vite-filter-sources.mjs")
+      ci.command("Verify exact sources and retain their identities", "node tools/benchmarks/scripts/vite-filter-sources.ts")
       ci.command("Check filter behavior", "node --test npm/builder/vite/src/utils-filter.test.ts")
-      ci.command("Measure alternating fresh-process requests and separate CPU profiles", "node tools/benchmarks/scripts/vite-filter-paired.mjs --actions")
+      ci.command("Measure alternating fresh-process requests and separate CPU profiles", "node tools/benchmarks/scripts/vite-filter-paired.ts --actions")
       new Dynamic {
         name = "Retain every sample, full result packets and CPU profiles"
         `if` = "always()"
