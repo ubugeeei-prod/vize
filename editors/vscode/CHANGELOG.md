@@ -3,7 +3,9 @@
 ## Unreleased
 
 - Add a Vize status bar entry that opens a setup and troubleshooting action hub.
+- Fix an escaped quote in a template expression string, such as `:placeholder="'Don\'t'"`, or an unfinished quote while typing, opening a string that never ended and coloured the rest of the file as a string.
 - Add commands for recommended setup, lint-only setup, server executable selection, and disabling the language server.
+- Fix an unfinished last statement in `<script>` (for example `const label =`, an open call, comment or template literal while typing) hiding `</script>`, which highlighted the rest of the file as script. A script body now ends at a line that starts with `</script>` whatever the embedded grammar is in the middle of, and a one-line `<script>…</script>` is kept within its line.
 - Offer lint-only setup from the first-run prompts and server binary selection when auto-detection fails.
 - Highlight RFC 823 `v-when` values as patterns: `const` / `as` declarations, the `_` wildcard, rest, alternatives and guards use the scope names of the reference grammar.
 - Fix a less-than comparison in a directive value, such as `v-if="count < limit"`, being read as type arguments, which broke highlighting for the rest of the tag.
