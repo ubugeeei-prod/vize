@@ -1,0 +1,56 @@
+import { vModelText as _vModelText, withDirectives as _withDirectives, toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, renderList as _renderList, vShow as _vShow } from "vue"
+
+import { ref } from 'vue'
+
+
+export default {
+  __name: 'Layout',
+  setup(__props) {
+
+const rows = ref([{ id: 1, label: 'one', visible: true, text: '' }])
+const rating = ref(3)
+const vMark = { mounted() {}, updated() {} }
+
+return (_ctx, _cache) => {
+  const _directive_mark = vMark
+
+  return (_openBlock(), _createElementBlock("ul", null, [
+    (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(rows.value, (row) => {
+      return _withDirectives((_openBlock(), _createElementBlock("li", {
+        key: row.id
+      }, _toDisplayString(row.label), 1 /* TEXT */)), [
+        [_vShow, row.visible]
+      ])
+    }), 128 /* KEYED_FRAGMENT */)),
+    (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(rows.value, (row) => {
+      return _withDirectives((_openBlock(), _createElementBlock("input", {
+        key: row.id,
+        "onUpdate:modelValue": $event => ((row.text) = $event)
+      }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+        [_vModelText, row.text]
+      ])
+    }), 128 /* KEYED_FRAGMENT */)),
+    (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(rows.value, (row) => {
+      return _withDirectives((_openBlock(), _createElementBlock("li", {
+        key: row.id
+      }, _toDisplayString(row.label), 1 /* TEXT */)), [
+        [_directive_mark, row.label, "label", { once: true }]
+      ])
+    }), 128 /* KEYED_FRAGMENT */)),
+    (_openBlock(), _createElementBlock(_Fragment, null, _renderList(5, (i) => {
+      return _withDirectives(_createElementVNode("li", { }, "*", 512 /* NEED_PATCH */), [
+        [_vShow, i <= rating.value]
+      ])
+    }), 64 /* STABLE_FRAGMENT */)),
+    (_openBlock(), _createElementBlock(_Fragment, null, _renderList(5, (i) => {
+      return _withDirectives(_createElementVNode("li", {
+        key: i
+      }, null, 512 /* NEED_PATCH */), [
+        [_directive_mark, rating.value]
+      ])
+    }), 64 /* STABLE_FRAGMENT */))
+  ]))
+}
+}
+
+}

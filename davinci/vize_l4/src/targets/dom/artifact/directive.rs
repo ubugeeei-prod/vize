@@ -100,9 +100,6 @@ pub(super) fn wrap_element<L: DomLinks>(
 ) -> Result<(), EmitError> {
     let runtime = runtime_directives(&element.bindings);
     let model = super::model::first_runtime_model(element);
-    if cx.suppress_template_for_child_key && (!runtime.is_empty() || model.is_some()) {
-        return emit(cx);
-    }
     if runtime.is_empty() && model.is_none() {
         return emit(cx);
     }
