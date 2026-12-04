@@ -102,3 +102,6 @@ pub(super) fn workspace_edit(
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(all(test, feature = "micro-profiling"))]
+mod checked_plan_probe;
