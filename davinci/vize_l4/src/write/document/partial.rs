@@ -1,12 +1,15 @@
 //! Requested linked text with finite authored provenance.
+//!
+//! Text and links collect separately, then move into the shared document.
 
 use super::{EmitDocument, SpanLink};
 use alloc::vec::Vec;
 use core::ops::Range;
-use vize_l0::{Span, String};
+use vize_l0::{Span, String, string_builder::TextBuf};
 
 pub(crate) struct Mapped {
-    document: EmitDocument,
+    text: TextBuf,
+    links: Vec<SpanLink>,
 }
 
 impl Mapped {
@@ -17,21 +20,22 @@ impl Mapped {
     }
     pub(crate) fn with_capacity(capacity: usize) -> Self {
         Self {
-            document: EmitDocument::with_capacity(capacity, true),
+            text: TextBuf::with_capacity(capacity),
+            links: Vec::new(),
         }
     }
     pub(crate) fn as_str(&self) -> &str {
-        self.document.as_str()
+        self.text.as_str()
     }
     #[cold]
     #[inline(never)]
     pub(crate) fn push_str(&mut self, text: &str) {
-        self.document.push_str(text);
+        self.text.push_str(text);
     }
     #[cold]
     #[inline(never)]
     pub(crate) fn push(&mut self, ch: char) {
-        self.document.push_char(ch);
+        self.text.push(ch);
     }
     #[cold]
     #[inline(never)]
@@ -43,9 +47,10 @@ impl Mapped {
         // identifiers, literals, comments and every kind of line terminator.
         for (offset, ch) in text.char_indices() {
             let at = span.start + offset as u32;
-            self.document.push_linked(
+            self.linked(
                 text.get(offset..offset + ch.len_utf8()).unwrap_or_default(),
                 Span::new(at, at + ch.len_utf8() as u32),
+                None,
             );
         }
     }
@@ -68,8 +73,8 @@ impl Mapped {
     #[inline(never)]
     pub(crate) fn named(&mut self, text: &str, origin: Option<Span>, name: &str) {
         match origin {
-            Some(span) => self.document.push_named(text, span, name),
-            None => self.document.push_str(text),
+            Some(span) => self.linked(text, span, Some(name)),
+            None => self.text.push_str(text),
         }
     }
     #[cold]
@@ -78,14 +83,28 @@ impl Mapped {
         let mut literal = String::default();
         vize_l0::js_string::push_js_string_literal(&mut literal, value);
         match origin {
-            Some(span) => self.document.push_linked(&literal, span),
-            None => self.document.push_str(&literal),
+            Some(span) => self.linked(&literal, span, None),
+            None => self.text.push_str(&literal),
         }
     }
     #[cold]
     #[inline(never)]
     pub(crate) fn append(&mut self, other: &Self) {
-        self.document.push_spanned(&other.document);
+        let base = self.text.len() as u32;
+        self.links
+            .extend(other.links.iter().map(|link| link.rebased(base)));
+        self.text.push_str(other.as_str());
+    }
+
+    fn linked(&mut self, text: &str, authored: Span, name: Option<&str>) {
+        let start = self.text.len() as u32;
+        self.links.push(SpanLink {
+            generated: Span::new(start, start + text.len() as u32),
+            authored,
+            name: name.map(String::new),
+            segment: true,
+        });
+        self.text.push_str(text);
     }
 }
 
@@ -93,7 +112,8 @@ impl Mapped {
     #[cold]
     #[inline(never)]
     pub(crate) fn finish(self, source: &str) -> EmitDocument {
-        let (text, mut links) = self.document.into_parts();
+        let text = self.text.into_compact();
+        let mut links = self.links;
         if u32::try_from(text.len()).is_err() || u32::try_from(source.len()).is_err() {
             links.clear();
         }
@@ -141,8 +161,10 @@ impl Mapped {
             link.generated = Span::new((start - range.start) as u32, (end - range.start) as u32);
             links.push(link);
         }
-        self.document
-            .push_spanned(&EmitDocument::from_parts(String::from(text), links));
+        let base = self.text.len() as u32;
+        self.links
+            .extend(links.iter().map(|link| link.rebased(base)));
+        self.text.push_str(text);
     }
 }
 
