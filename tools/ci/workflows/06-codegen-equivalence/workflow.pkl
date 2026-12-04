@@ -47,7 +47,8 @@ jobs {
         uses = "./.github/actions/setup-rust-sticky-cache"
         with {
           key = "compiler-wildcard-target-history-capture"
-          `frontend-jobs` = "8"
+          `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}"
+          `frontend-jobs` = "1"
         }
       }
       new Dynamic {

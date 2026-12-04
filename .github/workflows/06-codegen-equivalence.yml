@@ -51,7 +51,8 @@ jobs:
     - uses: ./.github/actions/setup-rust-sticky-cache
       with:
         key: compiler-wildcard-target-history-capture
-        frontend-jobs: '8'
+        cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
+        frontend-jobs: '1'
     - name: Build, capture and verify complete historical SFC results
       run: node "$VIZE_CI_FILES/capture-compiler-wildcard-history.mjs"
     - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
