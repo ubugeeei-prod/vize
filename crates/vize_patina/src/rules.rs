@@ -9,6 +9,7 @@ pub mod html;
 pub mod musea;
 pub(crate) mod name_patterns;
 pub mod opinionated;
+pub(crate) mod options_scope;
 pub mod petite_vue;
 pub(crate) mod props_shape;
 pub mod script;
