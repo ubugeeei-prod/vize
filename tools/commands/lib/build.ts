@@ -1,5 +1,6 @@
 import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+
 import { isEntrypoint } from "../../support/command-runtime.ts";
 import { buildPackageRegistry } from "../../support/lib/package-registry.ts";
 

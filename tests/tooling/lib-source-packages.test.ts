@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
+
 import { buildPackageRegistry } from "../../tools/support/lib/package-registry.ts";
 import { sourceImports } from "../../tools/support/lib/source-imports.ts";
 

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+
 import { parseAllDocuments } from "yaml";
 
 const root = new URL("../../", import.meta.url);

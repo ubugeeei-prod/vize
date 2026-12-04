@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+
 import { effectScope, nextTick, reactive, shallowRef } from "vue";
 
 import { useEventListener } from "./use-event-listener.ts";

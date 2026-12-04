@@ -1,7 +1,8 @@
 //! Modular package discovery and source-owned install/update/remove lifecycle.
+use serde_json::Value;
+
 use super::fixture::{Item, Project, write_registry_as};
 use super::lockfile;
-use serde_json::Value;
 
 fn registry(project: &Project, package: &str, version: &str, body: &str) {
     let directory = project.registry(package);

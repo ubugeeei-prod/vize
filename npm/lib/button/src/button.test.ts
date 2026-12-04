@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
+
 import { compileScript, compileStyle, parse } from "@vue/compiler-sfc";
 import { Window } from "happy-dom";
 import ts from "typescript";
