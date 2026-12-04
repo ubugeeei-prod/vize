@@ -91,14 +91,16 @@ fn assert_type_resolution(target: &str, observation: &Observation, root: &Path, 
             .collect::<Option<Vec<_>>>(),
         Some(
             [
-                "node_modules/wild/types/button.d.ts",
-                "src/tsconfig.json",
+                "project/node_modules/wild/types/button.d.ts",
+                "project/src/tsconfig.json",
+                "project/tsconfig.json",
                 "tsconfig.json"
             ]
             .map(std::path::PathBuf::from)
             .to_vec()
         ),
-        "{target}: exact declaration and absent-config dependency probes"
+        "{target}: exact declaration and controlled ancestor/config dependency probes: {:#?}",
+        result.dependencies
     );
 }
 
@@ -107,16 +109,19 @@ fn complete_wildcard_export_results_for_each_sfc_target() {
     for target in ["dom", "ssr", "vapor"] {
         let case = authored_case(target).expect("strict original authored case");
         let project = write_project(&case).expect("authored project files");
-        let canonical = project
+        let authority = project
             .path()
+            .parent()
+            .expect("controlled fixture ancestor");
+        let canonical = authority
             .canonicalize()
-            .expect("canonical authored project");
+            .expect("canonical fixture ancestor");
         let root = Some(project.path());
         let first = observe(&case, root).expect("valid fixture authority");
-        assert_type_resolution(target, &first, project.path(), &canonical);
+        assert_type_resolution(target, &first, authority, &canonical);
         let first_bytes = relocate(format!("{case:#?}\n{first:#?}"), root).expect("fixture root");
         let repeat = observe(&case, root).expect("valid repeated fixture authority");
-        assert_type_resolution(target, &repeat, project.path(), &canonical);
+        assert_type_resolution(target, &repeat, authority, &canonical);
         assert_eq!(
             first_bytes,
             relocate(format!("{case:#?}\n{repeat:#?}"), root).expect("repeated fixture root"),

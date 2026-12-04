@@ -12,6 +12,11 @@ no diagnostics, and the requested backend. Complete public result packets must
 repeat exactly. DOM compares against its existing immutable snapshot; SSR and
 Vapor compare against two newly observed complete snapshots.
 
+The independent dependency guard compares the complete ordered inventory,
+including the controlled ancestor config probe that the older portable Debug
+packet omits. Only raw/canonical spellings of that controlled ancestor are
+normalized; external or extra dependencies fail the comparison.
+
 The two new snapshots were captured from source
 `ad83acba388c14d9f1a95f86dab37226cecf45f1` by
 [Actions 47357869247](https://github.com/ubugeeei-prod/vize/actions/runs/47357869247).
