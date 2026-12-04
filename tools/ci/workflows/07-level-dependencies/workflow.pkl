@@ -28,7 +28,7 @@ jobs {
           `package-manager-cache` = false
         }
       }
-      ci.rust("stable")
+      ci.rust("1.100.0")
       new Dynamic {
         name = "Fetch dependency policy comparison base"
         env {
