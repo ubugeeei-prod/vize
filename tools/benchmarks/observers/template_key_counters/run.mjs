@@ -83,12 +83,13 @@ function command(
   label,
   executable,
   args,
-  { cwd = paths.head, env = process.env, timeout = 120000, required = true } = {},
+  { cwd = paths.head, env = process.env, timeout = 120000, required = true, readOutput = true } = {},
 ) {
   const { row, stdout, stderr } = recordedCommand(directory, label, executable, args, {
     cwd,
     env,
     timeout,
+    readOutput,
   });
   manifest.commands.push(row);
   save();
@@ -287,7 +288,10 @@ try {
     output("elf-nm", "/usr/bin/nm", ["-n", "-S", elf]);
     output("elf-nm-demangled", "/usr/bin/nm", ["-n", "-S", "-C", elf]);
     output("elf-unwind", "/usr/bin/readelf", ["--debug-dump=frames", elf]);
-    output("elf-actual-disassembly", "/usr/bin/objdump", ["-d", "-C", elf], { timeout: 300000 });
+    command("elf-actual-disassembly", "/usr/bin/objdump", ["-d", "-C", elf], {
+      timeout: 300000,
+      readOutput: false,
+    });
     manifest.scope =
       "Ir across the complete native process: runtime/linker/libtest, fixture I/O, registry construction, 16 complete lint calls and result/checker/source destruction; not the historical timed routine window. Every collected thread/part graph retained. No elapsed-time claim.";
     save();
