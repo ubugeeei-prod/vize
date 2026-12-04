@@ -101,6 +101,9 @@ fn original_unicode_crlf_and_ordered_insertions_match_the_legacy_cli_policy() {
 #[test]
 fn no_plan_is_available_without_a_producer_or_from_an_empty_fix() {
     let mut document = AutofixDocument::new(Path::new("actual/App.vue"), "original".into());
+    assert!(document.result().diagnostics.is_empty());
+    assert_eq!(document.result().error_count, 0);
+    assert_eq!(document.result().warning_count, 0);
     assert!(document.apply_fixes().is_none());
     document.produce(&mut |_, source| {
         assert_eq!(source, "original");

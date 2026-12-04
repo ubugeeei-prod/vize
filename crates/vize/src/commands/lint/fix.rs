@@ -80,7 +80,7 @@ fn stabilize_document(
             // Terminal reporting only: the caller immediately extracts these
             // restored values; the clone is never offered for another checked plan.
             document.source = seen_sources.remove(0);
-            document.result = Some(original_result);
+            document.result = original_result;
             return;
         }
         document.accept(fixed_source, lint);
@@ -94,7 +94,7 @@ pub(super) struct AutofixDocument<'path> {
     path: &'path Path,
     revision: i32,
     source: String,
-    result: Option<LintResult>,
+    result: LintResult,
 }
 
 #[derive(Clone, Copy)]
@@ -116,25 +116,24 @@ impl<'path> AutofixDocument<'path> {
             path,
             revision: 0,
             source,
-            result: None,
+            // No diagnostics exist before the actual owner is first linted.
+            // An empty result needs no allocation and cannot produce an edit.
+            result: empty_lint_result(""),
         }
     }
 
     /// Lint only this owner's original buffer, after the owner is in its final
     /// location. Even an inline source is not moved between lint and planning.
     pub(super) fn produce(&mut self, lint: &mut impl FnMut(&Path, &str) -> LintResult) {
-        self.result = Some(lint(self.path, &self.source));
+        self.result = lint(self.path, &self.source);
     }
 
     fn result(&self) -> &LintResult {
-        self.result.as_ref().expect("the CLI owner has been linted")
+        &self.result
     }
 
     fn into_parts(self) -> (String, LintResult) {
-        (
-            self.source,
-            self.result.expect("the CLI owner has been linted"),
-        )
+        (self.source, self.result)
     }
 
     fn snapshot(&self) -> Option<VersionedSource<'_, AutofixKey<'_, 'path>>> {
@@ -146,7 +145,7 @@ impl<'path> AutofixDocument<'path> {
     }
 
     pub(super) fn apply_fixes(&self) -> Option<String> {
-        let result = self.result.as_ref()?;
+        let result = &self.result;
         let mut raw = result
             .diagnostics
             .iter()
