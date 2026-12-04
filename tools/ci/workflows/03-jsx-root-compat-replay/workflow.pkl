@@ -1,0 +1,134 @@
+import "../../lib/Actions.pkl" as ci
+name = "JSX original root compatibility replay (one-off)"
+`run-name` = "JSX existing normal NAPI originaleed975 versus physicalfb78 ${{ github.run_id }}"
+on { push { branches = List("ci/jsx-root-compat-replay-20261204") } }
+permissions { contents = "read"; actions = "read" }
+concurrency { group = "jsx-root-compat-replay-${{ github.ref }}"; `cancel-in-progress` = false }
+jobs {
+  replay {
+    `runs-on` = "ubuntu-24.04"
+    `timeout-minutes` = 15
+    steps = new Listing {
+      new Dynamic {
+        name = "Anchor first work deadline and evidence before checkout"
+        id = "first"
+        `timeout-minutes` = 1
+        env { NAPI_REPLAY_PHASE = "initialize" }
+        run = #"""
+        node --input-type=module <<'JS'
+        // Pure JavaScript subset: the runner's pre-setup Node executes this via stdin.
+        import assert from "node:assert/strict";
+        import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
+        import { join } from "node:path";
+        const temporary = process.env.RUNNER_TEMP;
+        assert(temporary && process.env.GITHUB_ENV && process.env.GITHUB_OUTPUT);
+        const evidence = join(temporary, "jsx-root-compat-replay");
+        if (process.env.NAPI_REPLAY_PHASE === "initialize") {
+          const first = Date.now(),
+            work = first + 12 * 60_000,
+            job = first + 15 * 60_000;
+          mkdirSync(evidence, { recursive: true });
+          writeFileSync(
+            join(evidence, "first-step-budget.json"),
+            JSON.stringify({
+              firstStepMs: first,
+              workDeadlineMs: work,
+              archiveDeadlineMs: job,
+              workMinutes: 12,
+              archiveReserveMinutes: 3,
+              jobMinutes: 15,
+              source: process.env.GITHUB_SHA,
+              run: process.env.GITHUB_RUN_ID,
+              attempt: process.env.GITHUB_RUN_ATTEMPT,
+            }) + "\n",
+            { flag: "wx" },
+          );
+          appendFileSync(
+            process.env.GITHUB_ENV,
+            `NAPI_REPLAY_WORK_DEADLINE_MS=${work}\nNAPI_REPLAY_ARCHIVE_DEADLINE_MS=${job}\n`,
+          );
+          appendFileSync(process.env.GITHUB_OUTPUT, "minutes=2\n");
+        } else {
+          const archive = process.env.NAPI_REPLAY_PHASE === "archive";
+          const deadline = Number(
+            process.env[archive ? "NAPI_REPLAY_ARCHIVE_DEADLINE_MS" : "NAPI_REPLAY_WORK_DEADLINE_MS"],
+          );
+          const cap = Number(process.env.NAPI_REPLAY_NEXT_CAP);
+          assert(Number.isSafeInteger(deadline) && Number.isSafeInteger(cap) && cap > 0);
+          const minutes = Math.min(cap, Math.floor((deadline - Date.now() - 10_000) / 60_000));
+          assert(minutes >= 1, "remaining fixed phase budget insufficient; no extension or payload launch");
+          appendFileSync(process.env.GITHUB_OUTPUT, `minutes=${minutes}\n`);
+        }
+        JS
+        """#
+      }
+      new Dynamic {
+        uses = ci.checkout
+        `timeout-minutes` = "${{ fromJSON(steps.first.outputs.minutes) }}"
+        with { ref = "${{ github.sha }}"; `persist-credentials` = false }
+      }
+      new Dynamic {
+        name = "Bound remaining Node setup"
+        id = "setup_budget"
+        `timeout-minutes` = 1
+        env { NAPI_REPLAY_PHASE = "setup"; NAPI_REPLAY_NEXT_CAP = "2" }
+        run = "node --input-type=module < tools/ci/workflows/03-jsx-root-compat-replay/scripts/prework.ts"
+      }
+      new Dynamic {
+        uses = ci.setupNode
+        `timeout-minutes` = "${{ fromJSON(steps.setup_budget.outputs.minutes) }}"
+        with { `node-version` = "24.14.0"; `package-manager-cache` = false }
+      }
+      new Dynamic {
+        name = "Bound remaining source controls"
+        id = "controls_budget"
+        `timeout-minutes` = 1
+        env { NAPI_REPLAY_PHASE = "controls"; NAPI_REPLAY_NEXT_CAP = "1" }
+        run = "node --input-type=module < tools/ci/workflows/03-jsx-root-compat-replay/scripts/prework.ts"
+      }
+      new Dynamic {
+        name = "Require packet census raw custody and guardian controls"
+        `timeout-minutes` = "${{ fromJSON(steps.controls_budget.outputs.minutes) }}"
+        run = "node --test tools/ci/workflows/03-jsx-root-compat-replay/scripts/*.test.ts"
+      }
+      new Dynamic {
+        name = "Bound remaining one existing-image capture"
+        id = "replay_budget"
+        `timeout-minutes` = 1
+        env { NAPI_REPLAY_PHASE = "replay"; NAPI_REPLAY_NEXT_CAP = "12" }
+        run = "node --input-type=module < tools/ci/workflows/03-jsx-root-compat-replay/scripts/prework.ts"
+      }
+      new Dynamic {
+        name = "Capture original fixed normal images only, no build or timing"
+        `timeout-minutes` = "${{ fromJSON(steps.replay_budget.outputs.minutes) }}"
+        env {
+          NAPI_REPLAY_GITHUB_TOKEN = "${{ github.token }}"
+          NAPI_REPLAY_PLAN_SHA256 = "0cbb84e52fda653bb561558ad9dfe9cdc526ab0bc6d7a25c952d82e06d81eb48"
+          NAPI_REPLAY_STEP_MINUTES = "${{ steps.replay_budget.outputs.minutes }}"
+        }
+        run = "node tools/ci/workflows/03-jsx-root-compat-replay/scripts/launch.ts"
+      }
+      new Dynamic {
+        name = "Keep upload within the original archive reserve"
+        id = "archive_budget"
+        `if` = "always()"
+        `timeout-minutes` = 1
+        env { NAPI_REPLAY_PHASE = "archive"; NAPI_REPLAY_NEXT_CAP = "2" }
+        run = "node --input-type=module < tools/ci/workflows/03-jsx-root-compat-replay/scripts/prework.ts"
+      }
+      new Dynamic {
+        `if` = "always() && steps.archive_budget.outcome == 'success'"
+        uses = ci.uploadArtifact
+        `timeout-minutes` = "${{ fromJSON(steps.archive_budget.outputs.minutes) }}"
+        with {
+          name = "jsx-root-compat-existing-images-${{ github.run_id }}-${{ github.run_attempt }}"
+          path = "${{ runner.temp }}/jsx-root-compat-replay/"
+          `include-hidden-files` = true
+          `if-no-files-found` = "error"
+          `retention-days` = 30
+          `compression-level` = 0
+        }
+      }
+    }
+  }
+}

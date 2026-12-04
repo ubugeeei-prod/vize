@@ -1,0 +1,26 @@
+{
+  ".qualification/retained-process-capture.ts": {
+    "sourceRef": "3feac3de4fd045eb1d2427fccdd0b8aa730547fa",
+    "sha256": "a41372f13e6c99933b095872d061d892954c48d6fde48a7daa680423ac587cd6"
+  },
+  ".qualification/retained-process-guardian.ts": {
+    "sourceRef": "3feac3de4fd045eb1d2427fccdd0b8aa730547fa",
+    "sha256": "05b696f062520906d0934088fe4f88b82c30c4ef107f179748c155fcf30eb53b"
+  },
+  ".qualification/owned-process-group.ts": {
+    "sourceRef": "3feac3de4fd045eb1d2427fccdd0b8aa730547fa",
+    "sha256": "91c654d1bc3a5c2f6113f9a46c6158cb21760dfc8b3def36680db15ba46a8123"
+  },
+  ".qualification/raw-bytes.ts": {
+    "sourceRef": "3feac3de4fd045eb1d2427fccdd0b8aa730547fa",
+    "sha256": "dbf65705639915a35a460d3869c5ee32d1da3d00def5448de7011cef26d72579"
+  },
+  ".qualification/cache-campaign-schema.ts": {
+    "sourceRef": "3feac3de4fd045eb1d2427fccdd0b8aa730547fa",
+    "sha256": "72d871e3f4d6df5b92c1bf8fc1550a6a5809ce262ea02737c745c8f7eecd8908"
+  },
+  ".qualification/work-budget.ts": {
+    "sourceRef": "3feac3de4fd045eb1d2427fccdd0b8aa730547fa",
+    "sha256": "5e4a18d57b0c61840819bca2bcb57752c9e47ca56e939fd8b4cf8aff3b5d3355"
+  }
+}

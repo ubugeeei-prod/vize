@@ -1,0 +1,331 @@
+{
+  "schema": "vize.jsx-root-compat.two-image-plan",
+  "version": 1,
+  "state": "PREREGISTERED_SOURCE_ONLY_BEFORE_EXECUTION",
+  "priorObserverRef": "fda5bb092b617d5b3d4f237be2bcc58ba464ac56",
+  "host": {
+    "node": "v24.14.0",
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "counts": {
+    "sources": 4,
+    "compatibilityModes": 2,
+    "mapModes": 2,
+    "casesPerImage": 16,
+    "images": 2,
+    "freshProcesses": 32,
+    "compileCallsPerProcess": 1,
+    "plannedCompileCalls": 32
+  },
+  "admission": "Original archive/member/receipt authentication is required before any actor launch. Metadata alone is insufficient. Addon SHA256 and expected token are not guessed from producer logs.",
+  "images": [
+    {
+      "id": "old-eed975",
+      "sourceRef": "eed97573d36431751e11f326b17287b07b15ded2",
+      "sourceTree": "220e8a8c02a1a8125d49afe6ce668de6481042d6",
+      "producerRun": 47227211251,
+      "producerJob": 144684943181,
+      "artifactId": 15783824877,
+      "archiveSha256": "5e250eece3d217b9e6672814fd7c0220ae5574de3e650bb177e07829ac0d7352",
+      "archiveBytes": 102612472,
+      "metadataPath": "/tmp/vize-old-main-source-cli-pointers-20261204/napi-pointers.json",
+      "metadataSha256": "3040b17a273f35ef11f0fae35bf1ee4b4079a58287f0b12259e387b789faad86",
+      "physicalMemberAdmission": "PENDING_ORIGINAL_RECEIPT_AND_IMAGE",
+      "sourceIdentity": {
+        "head": "eed97573d36431751e11f326b17287b07b15ded2",
+        "tree": "220e8a8c02a1a8125d49afe6ce668de6481042d6",
+        "workingDiff": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "cargoLock": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+        "pnpmLock": "24665ef7e98026fee362254627a6ed617aa70a32a5edd59d40767ba45fdb70ae",
+        "vitrineSourceTree": "c5b294102b4686ef7e6f9852cff6f97ad14c6612",
+        "glyphSourceTree": "981bb423c81def32c57f533b4c706423af7b82d3"
+      },
+      "ownerHashes": {
+        "npm/native/scripts/build-ci.mjs": "5e9bf50544adbd1e225f7864bb76ebf73f477eeae19000c74de15edcf3e0ada4",
+        "npm/native/scripts/formatter-history-ci-build.mjs": "f3e47d6bae5cb56d2ba19767a75f82a0fa4641878df361a91493f3723d402556",
+        "npm/native/scripts/formatter-history-build.mts": "a4a85de005b9be010f1a364ca893886c3a2e584ddde2cfe4f98ade406dff6fbe",
+        "npm/native/scripts/formatter-history-toolchain.mts": "2f168e121c039fa89048f9830f9c6c64efb5de32b8ee91b49bbec9a9e87ec14a",
+        "tools/config/pkl/actions/test-js-packages-with-history.pkl": "43745405df318094dcec3a6033481cd286a449907be2fabea37e1bdf5efc2262",
+        "crates/vize_vitrine/src/napi.rs": "85cf6c0dd52cc642d22a5dba15b16f846d720ac2ee39c89da4ce3d446aeb8848",
+        "crates/vize_vitrine/src/napi/jsx.rs": "88519f53c36f91b2a1049514d3195a3561a5e33830aefb9acc4b5abe39c3be26",
+        "npm/native/index.js": "9757695ff72302261996a1066eddac651b0a37fa05a297780aba512626af1767"
+      },
+      "artifactName": "public-native-formatter-eed97573d36431751e11f326b17287b07b15ded2-1-pr-js-package-tests-ui"
+    },
+    {
+      "id": "current-fb78",
+      "sourceRef": "fb78a6adcdf6f0036226ba60deab5e73a074c8b9",
+      "sourceTree": "5681482d6b8668ec2085f10642a255380799a015",
+      "pullRequestHead": "7d53cceab526f010ca4b8964af44afa5744d2fef",
+      "physicalParents": [
+        "eed97573d36431751e11f326b17287b07b15ded2",
+        "7d53cceab526f010ca4b8964af44afa5744d2fef"
+      ],
+      "producerRun": 47234250632,
+      "producerJob": 144709472033,
+      "artifactId": 15788386591,
+      "archiveSha256": "fbf188236757a25748bf002f3cb8ae60d5866ee970d0f7053f05395fc47f2b99",
+      "archiveBytes": 102816281,
+      "metadataPath": "/tmp/vize-old-main-source-cli-pointers-20261204/napi-counterpart-fb78-pointers.json",
+      "metadataSha256": "72b7a28c763fc2651114ab7330de5e343de9d9032fcc8bd5f61937457843777b",
+      "physicalMemberAdmission": "PENDING_ORIGINAL_RECEIPT_AND_IMAGE",
+      "sourceIdentity": {
+        "head": "fb78a6adcdf6f0036226ba60deab5e73a074c8b9",
+        "tree": "5681482d6b8668ec2085f10642a255380799a015",
+        "workingDiff": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "cargoLock": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941",
+        "pnpmLock": "24665ef7e98026fee362254627a6ed617aa70a32a5edd59d40767ba45fdb70ae",
+        "vitrineSourceTree": "c5b294102b4686ef7e6f9852cff6f97ad14c6612",
+        "glyphSourceTree": "981bb423c81def32c57f533b4c706423af7b82d3"
+      },
+      "ownerHashes": {
+        "npm/native/scripts/build-ci.mjs": "5e9bf50544adbd1e225f7864bb76ebf73f477eeae19000c74de15edcf3e0ada4",
+        "npm/native/scripts/formatter-history-ci-build.mjs": "f3e47d6bae5cb56d2ba19767a75f82a0fa4641878df361a91493f3723d402556",
+        "npm/native/scripts/formatter-history-build.mts": "a4a85de005b9be010f1a364ca893886c3a2e584ddde2cfe4f98ade406dff6fbe",
+        "npm/native/scripts/formatter-history-toolchain.mts": "2f168e121c039fa89048f9830f9c6c64efb5de32b8ee91b49bbec9a9e87ec14a",
+        "tools/config/pkl/actions/test-js-packages-with-history.pkl": "43745405df318094dcec3a6033481cd286a449907be2fabea37e1bdf5efc2262",
+        "crates/vize_vitrine/src/napi.rs": "85cf6c0dd52cc642d22a5dba15b16f846d720ac2ee39c89da4ce3d446aeb8848",
+        "crates/vize_vitrine/src/napi/jsx.rs": "88519f53c36f91b2a1049514d3195a3561a5e33830aefb9acc4b5abe39c3be26",
+        "npm/native/index.js": "9757695ff72302261996a1066eddac651b0a37fa05a297780aba512626af1767"
+      },
+      "artifactName": "public-native-formatter-fb78a6adcdf6f0036226ba60deab5e73a074c8b9-1-pr-js-package-tests-ui"
+    }
+  ],
+  "sources": [
+    {
+      "id": "quoted-template-slot",
+      "source": "const App = () => <Comp><template v-slot=\"{_createElementVNode}\">{rows.map(function(value) { return <i title={false && this}/>; })}</template></Comp>;",
+      "purpose": "Minimal original quoted-slot witness. No expectation that either physical image must pass or fail."
+    },
+    {
+      "id": "arrow-bound-helper",
+      "source": "const App = () => <Comp>{(_createElementVNode) => <ul>{rows.map(function(value) { return <i title={false && this}/>; })}</ul>}</Comp>;",
+      "purpose": "Original OXC arrow parameter creates the real helper-named binding, unlike quoted slot text."
+    },
+    {
+      "id": "intrinsic-owner-sensitive",
+      "source": "const App = () => <ul>{rows.map(function(value) { return <i title={false && this}/>; })}</ul>;",
+      "purpose": "Safe intrinsic syntactically owner-sensitive candidate."
+    },
+    {
+      "id": "intrinsic-ordinary-classic",
+      "source": "const App = () => <ul>{rows.map(function(value) { return <i title={value}/>; })}</ul>;",
+      "purpose": "Ordinary classic callback control with the same outer and returned intrinsic tags."
+    }
+  ],
+  "cases": [
+    {
+      "id": "quoted-template-slot--native-unmapped",
+      "sourceId": "quoted-template-slot",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "native",
+        "sourceMap": false
+      }
+    },
+    {
+      "id": "quoted-template-slot--native-mapped",
+      "sourceId": "quoted-template-slot",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "native",
+        "sourceMap": true
+      }
+    },
+    {
+      "id": "quoted-template-slot--babel-unmapped",
+      "sourceId": "quoted-template-slot",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "babel",
+        "sourceMap": false
+      }
+    },
+    {
+      "id": "quoted-template-slot--babel-mapped",
+      "sourceId": "quoted-template-slot",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "babel",
+        "sourceMap": true
+      }
+    },
+    {
+      "id": "arrow-bound-helper--native-unmapped",
+      "sourceId": "arrow-bound-helper",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "native",
+        "sourceMap": false
+      }
+    },
+    {
+      "id": "arrow-bound-helper--native-mapped",
+      "sourceId": "arrow-bound-helper",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "native",
+        "sourceMap": true
+      }
+    },
+    {
+      "id": "arrow-bound-helper--babel-unmapped",
+      "sourceId": "arrow-bound-helper",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "babel",
+        "sourceMap": false
+      }
+    },
+    {
+      "id": "arrow-bound-helper--babel-mapped",
+      "sourceId": "arrow-bound-helper",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "babel",
+        "sourceMap": true
+      }
+    },
+    {
+      "id": "intrinsic-owner-sensitive--native-unmapped",
+      "sourceId": "intrinsic-owner-sensitive",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "native",
+        "sourceMap": false
+      }
+    },
+    {
+      "id": "intrinsic-owner-sensitive--native-mapped",
+      "sourceId": "intrinsic-owner-sensitive",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "native",
+        "sourceMap": true
+      }
+    },
+    {
+      "id": "intrinsic-owner-sensitive--babel-unmapped",
+      "sourceId": "intrinsic-owner-sensitive",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "babel",
+        "sourceMap": false
+      }
+    },
+    {
+      "id": "intrinsic-owner-sensitive--babel-mapped",
+      "sourceId": "intrinsic-owner-sensitive",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "babel",
+        "sourceMap": true
+      }
+    },
+    {
+      "id": "intrinsic-ordinary-classic--native-unmapped",
+      "sourceId": "intrinsic-ordinary-classic",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "native",
+        "sourceMap": false
+      }
+    },
+    {
+      "id": "intrinsic-ordinary-classic--native-mapped",
+      "sourceId": "intrinsic-ordinary-classic",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "native",
+        "sourceMap": true
+      }
+    },
+    {
+      "id": "intrinsic-ordinary-classic--babel-unmapped",
+      "sourceId": "intrinsic-ordinary-classic",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "babel",
+        "sourceMap": false
+      }
+    },
+    {
+      "id": "intrinsic-ordinary-classic--babel-mapped",
+      "sourceId": "intrinsic-ordinary-classic",
+      "options": {
+        "lang": "jsx",
+        "jsxMode": "vdom",
+        "jsxCompat": "babel",
+        "sourceMap": true
+      }
+    }
+  ],
+  "collection": {
+    "order": "images in listed order, then all cases in listed order; one new Node process for each pair",
+    "missingOrFailedRows": "Preserve a route-specific failure/refusal receipt and raw child stdout/stderr/status. Never skip, normalize, replace, or retry a case to select outputs.",
+    "comparison": "Retain every full own-property packet first; no expected-output filter or assertion that current must fail. Source-map and Babel rows characterize preexisting routes.",
+    "notIncluded": [
+      "syntax child process",
+      "mounted Vue execution",
+      "Rust build",
+      "download",
+      "performance measurement",
+      "shipping or merge qualification"
+    ]
+  },
+  "controllerParent": "eed97573d36431751e11f326b17287b07b15ded2",
+  "processCustody": {
+    "jobMinutes": 15,
+    "firstStepWorkMinutes": 12,
+    "archiveReserveMinutes": 3,
+    "uploadCapMinutes": 2,
+    "marginMinutes": 1,
+    "outerKernelRef": "3feac3de4fd045eb1d2427fccdd0b8aa730547fa",
+    "outerGuardian": "one owned process group",
+    "innerChildren": "bounded spawnSync default inherited group, raw FDs, no detached inner group",
+    "actorCapMs": 15000,
+    "syntaxCapMs": 10000,
+    "network": "curl retry0/connect10/max30or120, archive partial bytes retained",
+    "runtimeSelection": "two original fixed UI artifacts only, no build/install/retry/performance",
+    "retention": "original ZIPs retain exact addon recovery; extracted images not duplicated in upload"
+  },
+  "observerClosure": {
+    ".qualification/owned-process-group.ts": "91c654d1bc3a5c2f6113f9a46c6158cb21760dfc8b3def36680db15ba46a8123",
+    ".qualification/retained-process-capture.ts": "a41372f13e6c99933b095872d061d892954c48d6fde48a7daa680423ac587cd6",
+    ".qualification/raw-bytes.ts": "dbf65705639915a35a460d3869c5ee32d1da3d00def5448de7011cef26d72579",
+    ".qualification/work-budget.ts": "5e4a18d57b0c61840819bca2bcb57752c9e47ca56e939fd8b4cf8aff3b5d3355",
+    ".qualification/retained-process-guardian.ts": "05b696f062520906d0934088fe4f88b82c30c4ef107f179748c155fcf30eb53b",
+    ".qualification/cache-campaign-schema.ts": "72d871e3f4d6df5b92c1bf8fc1550a6a5809ce262ea02737c745c8f7eecd8908",
+    "tools/ci/workflows/03-jsx-root-compat-replay/scripts/admission.test.ts": "eac57ad251e76b3e4803fe6236a0ecbe5bec6327c38254411f74f15ccea914a9",
+    "tools/ci/workflows/03-jsx-root-compat-replay/scripts/actor.ts": "b8df6cc619da069486c44c557a9c407984ca13d91d700fa99e820d5a39aac6dd",
+    "tools/ci/workflows/03-jsx-root-compat-replay/scripts/admission.ts": "532af839a52f371bd9ef1df6839bf95f4cb6c837870a5307b3483c76043fcd08",
+    "tools/ci/workflows/03-jsx-root-compat-replay/scripts/command.test.ts": "11e05570f2163833d81daf91b0c9c432453e04c9e81d47b0b04b31981e6816f5",
+    "tools/ci/workflows/03-jsx-root-compat-replay/scripts/packet.ts": "56640205f19bc85ba24afbce5dfaf97a748696bd1d3b98c77c3630c589f792f1",
+    "tools/ci/workflows/03-jsx-root-compat-replay/scripts/launch.ts": "3eacc10d64c866a37dfefd442adbe468517400b043b311f4bfc912033ed9cc5b",
+    "tools/ci/workflows/03-jsx-root-compat-replay/scripts/guardian.test.ts": "dcf73ee4cd2aa23c5f153c33b449d6506b64cd141d6eb4c64b0b49d2d08dd2fc",
+    "tools/ci/workflows/03-jsx-root-compat-replay/scripts/replay.ts": "466417c6ce25bbe139fab9667760df4592b91e624b5af42e267f712aeb996cf8",
+    "tools/ci/workflows/03-jsx-root-compat-replay/scripts/plan.test.ts": "0affb69813ab6748943caf87728da300e1406adba55b426fbe176ea109a65426",
+    "tools/ci/workflows/03-jsx-root-compat-replay/scripts/packet.test.ts": "25fd77308294ce8c25ff1a62239de4752af6a5b2281ffe4e4e6e7301dfbe9ad4",
+    "tools/ci/workflows/03-jsx-root-compat-replay/scripts/command.ts": "3f3226c1b1d3cf3a608b83092b69244ade21fbeb15ccda468f433a5fb66186b3",
+    "tools/ci/workflows/03-jsx-root-compat-replay/scripts/prework.ts": "24ca3117da4190f23faa1a80a03e1dd3b8138f0fb272bd779b36074d7e279bc2",
+    "tools/benchmarks/scripts/pr-performance-observation-evidence.ts": "6425b85ef4d79af2b30d6798ca74ff2aea7f5bf835924b95dd297e876833e0cb",
+    "tools/benchmarks/scripts/compare-pr-lanes.ts": "4aada575c00d7069fd7b8c29f4573a661f1ae43833821d0ff784cbb0b9baa1fb",
+    "tools/benchmarks/scripts/pr-performance-invocation-cache.ts": "6b3e9fb300ca007ce2cfdea501882f067129f1e7c495db8e06fe4d3fe9a3a3c9"
+  }
+}
