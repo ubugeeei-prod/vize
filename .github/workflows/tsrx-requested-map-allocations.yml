@@ -1,0 +1,56 @@
+name: Requested TSRX map allocation qualification
+on:
+  push:
+    branches: [ci/tsrx-requested-map-allocations-20261205]
+  workflow_dispatch: {}
+permissions: {contents: read}
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_BUILD_JOBS: "4"
+      CARGO_TERM_COLOR: never
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
+      RUSTUP_TOOLCHAIN: 1.100.0
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: driver
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/benchmarks/observations/tsrx-requested-maps/
+            /.github/workflows/tsrx-requested-map-allocations.yml
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 889a511e97570e98689ecac9e625e33b81a6fdbe
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: a179c805c4a1dccfd4a74c65ac44788196a10794
+          path: head
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: 1.100.0
+      - name: Reject missing, zero, foreign or inconsistent allocation windows
+        run: python3 driver/tools/benchmarks/observations/tsrx-requested-maps/observe.py --self-test
+      - name: Compare the exact requested-map source pair and retain every window
+        run: python3 driver/tools/benchmarks/observations/tsrx-requested-maps/observe.py base head evidence
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: tsrx-requested-maps-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            evidence/manifest.json
+            evidence/report.json
+            evidence/inputs.json
+            evidence/raw/
+            evidence/sources/
+            evidence/*-allocations
+          if-no-files-found: error
+          retention-days: 30
