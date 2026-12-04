@@ -7,6 +7,54 @@ import shutil
 import subprocess
 import sys
 
+def instructions(content, stderr):
+    events = re.findall(r"^events: (.+)$", content, re.M)
+    summaries = re.findall(r"^summary: ([0-9 ]+)$", content, re.M)
+    totals = re.findall(r"^totals: ([0-9 ]+)$", content, re.M)
+    collected = re.findall(r"^==[0-9]+== Collected :\s+([0-9 ]+)$", stderr, re.M)
+    assert len(events) == len(summaries) == len(totals) == len(collected) == 1, "missing or duplicated instruction receipt"
+    columns = events[0].split()
+    header = list(map(int, summaries[0].split()))
+    footer = list(map(int, totals[0].split()))
+    assert columns.count("Ir") == 1 and len(columns) == len(header) == len(footer), "invalid instruction events"
+    count = footer[columns.index("Ir")]
+    # Program-termination headers can remain zero after instrumentation was
+    # stopped. The actual footer must agree with Callgrind's independent
+    # collected-event receipt; a zero/missing footer cannot qualify a window.
+    assert count > 0, "empty actual instruction window"
+    assert header[columns.index("Ir")] in [0, count], "header/footer instruction mismatch"
+    assert count == int(collected[0].strip()), "collected/footer instruction mismatch"
+    return count
+
+def counter_controls():
+    content = "events: Ir\nsummary: 0\ntotals: 21\n"
+    stderr = "==42== Collected : 21\n"
+    assert instructions(content, stderr) == 21
+    rejected = [
+        (content.replace("totals: 21\n", ""), stderr),
+        (content + "totals: 21\n", stderr),
+        (content.replace("summary: 0", "summary: 20"), stderr),
+        (content, stderr.replace("21", "20")),
+        (content.replace("totals: 21", "totals: 0"), stderr.replace("21", "0")),
+        (content + "events: Ir\n", stderr),
+        (content.replace("Ir", "Dr"), stderr),
+        (content, ""),
+    ]
+    for bad_content, bad_stderr in rejected:
+        try:
+            instructions(bad_content, bad_stderr)
+        except AssertionError:
+            continue
+        raise AssertionError("invalid instruction receipt was admitted")
+    print("eight empty/missing/duplicate/inconsistent instruction receipt controls passed")
+
+if sys.argv[1:] == ["--self-test"]:
+    counter_controls()
+    sys.exit(0)
+if sys.argv[1:2] == ["--check-callgrind"]:
+    print(instructions(Path(sys.argv[2]).read_text(), Path(sys.argv[3]).read_text()))
+    sys.exit(0)
+
 SOURCE = Path(sys.argv[1]).resolve()
 OUT = Path(sys.argv[2]).resolve()
 BASE, HEAD = sys.argv[3:5]
@@ -32,9 +80,9 @@ def git(*args):
 command("base-fetch", ["git", "-C", str(SOURCE), "fetch", "--depth=1", "origin", BASE])
 assert git("rev-parse", "HEAD").decode().strip() == HEAD
 allowed = {
-    "davinci/vize_l0/src/typescript_project.rs",
-    "davinci/vize_l0/src/typescript_project/discovery.rs",
-    "davinci/vize_l0/src/typescript_project/discovery/tests.rs",
+    "davinci/vize_l0/src/lib.rs",
+    "davinci/vize_l0/src/project_config.rs",
+    "davinci/vize_l0/src/project_config/tests.rs",
     "crates/vize/src/commands/check/runner/resolve/config.rs",
     "crates/vize_atelier_sfc/src/script/context/external_types/resolution/project.rs",
     "crates/vize_maestro/src/ide/tsconfig_paths.rs",
@@ -71,11 +119,10 @@ assert re.search(r"^host: x86_64-unknown-linux-gnu$", (OUT / "rustc.stdout").rea
 (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
 
 stage = OUT / "stage"
-(stage / "typescript_project").mkdir(parents=True)
-helper = OUT / "sources/new/davinci/vize_l0/src/typescript_project/discovery.rs"
-shutil.copy2(helper, stage / "typescript_project/discovery.rs")
-(stage / "typescript_project.rs").write_text("pub mod discovery;\npub use discovery::{find_project_config,project_config_in};\n")
-(stage / "vize_l0.rs").write_text("pub mod typescript_project;\n")
+stage.mkdir()
+helper = OUT / "sources/new/davinci/vize_l0/src/project_config.rs"
+shutil.copy2(helper, stage / "project_config.rs")
+(stage / "vize_l0.rs").write_text("pub mod project_config;\n")
 parts = ["#![allow(dead_code)]\nuse std::path::{Path,PathBuf};\n"]
 for side in ["old", "new"]:
     path = OUT / f"sources/{side}/crates/vize/src/commands/check/runner/resolve/config.rs"
@@ -96,10 +143,10 @@ parts[0] = "#![allow(dead_code)]\n"
 command("profile-c", ["gcc", "-O3", "-c", str(stage / "profile.c"), "-o", str(stage / "profile.o")])
 common = ["--edition=2024", "-C", "opt-level=3", "-C", "panic=abort"]
 command("helper-build", ["rustc", *common, "--crate-name", "vize_l0", "--crate-type", "rlib", str(stage / "vize_l0.rs"), "-o", str(stage / "libvize_l0.rlib")])
-test_source = OUT / "sources/new/davinci/vize_l0/src/typescript_project/discovery/tests.rs"
-(stage / "typescript_project/discovery").mkdir()
-shutil.copy2(test_source, stage / "typescript_project/discovery/tests.rs")
-(stage / "test.rs").write_text("mod typescript_project;\n")
+test_source = OUT / "sources/new/davinci/vize_l0/src/project_config/tests.rs"
+(stage / "project_config").mkdir()
+shutil.copy2(test_source, stage / "project_config/tests.rs")
+(stage / "test.rs").write_text("mod project_config;\n")
 command("host-controls-build", ["rustc", "--edition=2024", "--test", str(stage / "test.rs"), "-o", str(stage / "host-controls")])
 controls = command("host-controls", [str(stage / "host-controls")])
 assert b"test result: ok. 4 passed; 0 failed; 0 ignored" in controls
@@ -132,10 +179,7 @@ for case in range(15):
         output = command(stem, ["valgrind", "--tool=callgrind", "--instr-atstart=no", f"--callgrind-out-file={callgrind}", str(binary), side, str(case), str(fixture)])
         row = json.loads(output)
         assert (row["case"], row["selected"]) == expected_cases[case]
-        events = re.search(r"^events: (.+)$", callgrind.read_text(), re.M).group(1).split()
-        totals = list(map(int, re.search(r"^summary: (.+)$", callgrind.read_text(), re.M).group(1).split()))
-        row["instructions"] = totals[events.index("Ir")]
-        assert row["instructions"] > 0, "empty instruction window"
+        row["instructions"] = instructions(callgrind.read_text(), (OUT / f"{stem}.stderr").read_text())
         trace = OUT / f"{stem}.strace"
         observed = command(stem + "-trace", ["strace", "-s", "4096", "-e", "trace=%file,write", "-o", str(trace), str(binary), side, str(case), str(fixture)])
         assert json.loads(observed) == {key: value for key, value in row.items() if key != "instructions"}
