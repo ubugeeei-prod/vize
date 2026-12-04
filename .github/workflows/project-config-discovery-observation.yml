@@ -9,7 +9,7 @@ env:
   SOURCE_SHA: 395a48e1a1f67ed66ed46761e2f6402e0bdf9ff1
 jobs:
   observe:
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
