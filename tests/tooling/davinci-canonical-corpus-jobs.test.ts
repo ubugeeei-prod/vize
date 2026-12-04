@@ -44,6 +44,7 @@ const job = (entry: Check, attempt = 1) => ({
   labels: ["linux"],
 });
 type Job = ReturnType<typeof job>;
+const visibilityWaits = [1, 2, 3, 5, 8, 13, 21, 34, 55].map((seconds) => seconds * 1_000);
 
 function provider(checks: Check[], jobs: Job[]) {
   const requested: string[] = [];
@@ -106,7 +107,8 @@ await test("inventory retains unknown, pending and repeated observer attempts fo
   jobs[1].steps = [];
   const fixture = provider(checks, jobs);
   assert.deepEqual(
-    await readCanonicalJobs({ ...options, ...fixture }, run),
+    // The queued job exhausts the bounded wait; the clock is not under test here.
+    await readCanonicalJobs({ ...options, ...fixture, sleep: async () => {} }, run),
     jobs.map((entry, index) => ({ ...entry, canonicalCheck: checks[index] })),
   );
 });
@@ -193,10 +195,57 @@ await test("persistent pending observer metadata remains fail-closed after a bou
     [{ ...pending, canonicalCheck: entry }],
   );
   assert.equal(jobReads, 10);
+  assert.deepEqual(waits, visibilityWaits);
+});
+
+await test("a completed job is read again while its step list is still a mid-run copy", async () => {
+  const entry = check(1, 21);
+  const complete = job(entry);
+  // Check 46936532122: completed and successful, but the list ended in a running step.
+  const stale = {
+    ...complete,
+    steps: complete.steps
+      .slice(0, -1)
+      .map((step, index, steps) =>
+        index === steps.length - 1 ? { ...step, status: "in_progress", conclusion: "" } : step,
+      ),
+  };
+  const staleReads = 7;
+  const waits: number[] = [];
+  let jobReads = 0;
+  let attemptReads = 0;
+  const fetchImpl: typeof fetch = async (input) => {
+    const url = new URL(input instanceof Request ? input.url : input);
+    // Both endpoints serve the same record.
+    const current = () => (jobReads <= staleReads ? stale : complete);
+    if (url.pathname.endsWith("/actions/jobs/21")) {
+      jobReads += 1;
+      return Response.json(current());
+    }
+    if (url.pathname.includes("/actions/runs/12/attempts/1/jobs")) {
+      attemptReads += 1;
+      return Response.json({ total_count: 1, jobs: [current()] });
+    }
+    return provider([entry], [complete]).fetchImpl(input);
+  };
   assert.deepEqual(
-    waits,
-    Array.from({ length: 9 }, () => 1_000),
+    await readCanonicalJobs(
+      {
+        ...options,
+        fetchImpl,
+        sleep: async (milliseconds) => {
+          waits.push(milliseconds);
+        },
+      },
+      run,
+    ),
+    [{ ...complete, canonicalCheck: entry }],
   );
+  assert.equal(jobReads, staleReads + 1);
+  assert.equal(attemptReads, staleReads);
+  assert.deepEqual(waits, visibilityWaits.slice(0, staleReads));
+  // The observed list was still stale 42 seconds after the job completed.
+  assert.ok(waits.reduce((total, wait) => total + wait, 0) > 42_000);
 });
 
 await test("foreign suites, heads, check URLs and duplicate check IDs are rejected", async () => {
