@@ -105,7 +105,11 @@ test("only the present audited real-TSGO cases leave the PR default filter", () 
   const canon = readRepoFile("crates/vize_canon/tests/fix_history_diagnostics.rs");
   const runner = readRepoFile("crates/vize_canon/tests/support/fix_history_runner.rs");
   assert.ok(canon.includes("pub(crate) mod fix_history_runner;"));
-  assert.ok(canon.includes("use support::fix_history_runner::check_pack;"));
+  assert.ok(
+    canon.includes(
+      "use support::fix_history_runner::{check_pack, native_fixture_runtime_disabled};",
+    ),
+  );
   assert.equal(canon.includes("fn check_pack("), false);
   assert.ok(readRepoFile("crates/vize_canon/Cargo.toml").includes('name = "vize_canon"'));
   assert.equal(new Set(canonDeferred.map(({ name }) => name)).size, canonDeferred.length);

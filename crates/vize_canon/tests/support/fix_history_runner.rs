@@ -176,7 +176,11 @@ pub(crate) fn check_pack_with_capture_policy(
         } else {
             std::fs::canonicalize(project.path()).expect("project identity must resolve")
         };
-        if pack.project_options.is_none() && !uses_router_provider {
+        // The old-library pack's complete packets were authored against the
+        // checker's own Vue facade; real Vue's native attribute set changes
+        // the strict tail of its context-free control component.
+        let uses_checker_vue_facade = name == "library-generic-props-fallback-13021";
+        if pack.project_options.is_none() && !uses_router_provider && !uses_checker_vue_facade {
             std::fs::create_dir(project_root.join("node_modules"))
                 .expect("node_modules must be created");
             link_vue(&vue, &project_root.join("node_modules/vue"));

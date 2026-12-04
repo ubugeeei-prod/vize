@@ -11,7 +11,11 @@ test("capture never replaces the actual diagnostic assertion and the full tier s
     "utf8",
   );
   assert(binary.includes("pub(crate) mod fix_history_runner;"));
-  assert(binary.includes("use support::fix_history_runner::check_pack;"));
+  assert(
+    binary.includes(
+      "use support::fix_history_runner::{check_pack, native_fixture_runtime_disabled};",
+    ),
+  );
   assert(!binary.includes("fn check_pack("));
   const rust = fs.readFileSync(
     path.join(root, "crates/vize_canon/tests/support/fix_history_runner.rs"),
