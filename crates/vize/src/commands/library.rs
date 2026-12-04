@@ -1,5 +1,4 @@
-//! `vize lib` - shadcn-style source distribution for `@vizejs/ui` and
-//! `@vizejs/composable`.
+//! `vize lib` copies versioned feature sources into the application repository.
 //!
 //! Items are copied as source into the project from the versioned registry
 //! each package ships in its npm tarball (`registry/registry.json`). A
@@ -44,7 +43,7 @@ pub struct LibArgs {
     pub root: PathBuf,
 
     /// Registry to use instead of auto-discovery: a registry.json, its directory,
-    /// or an unpacked package directory. Repeat for ui and composable.
+    /// or an unpacked package directory. Repeat for multiple feature packages.
     #[arg(long, global = true, value_name = "PATH")]
     pub registry: Vec<PathBuf>,
 
@@ -83,7 +82,7 @@ pub enum LibCommand {
     },
     /// Show one item: files, dependencies, and version
     Info {
-        /// Item name or alias: `name`, `ui:name`, `@ns/name`, optionally `@version` suffixed
+        /// Item name or alias: `button`, `events/use-event-listener`, `@ns/name`, optionally `@version` suffixed
         name: String,
     },
     /// Copy items (and their registry dependencies) into the project
@@ -110,7 +109,7 @@ pub enum LibCommand {
 #[derive(Args, Debug, Clone, Default)]
 pub struct KindFilter {
     /// Only show one feature package, `ui`, `composable`, or a configured `@namespace`
-    #[arg(long, value_parser = parse_source)]
+    #[arg(long = "source", visible_alias = "kind", value_parser = parse_source)]
     pub kind: Option<Source>,
 }
 
@@ -138,7 +137,7 @@ pub struct InitArgs {
 
 #[derive(Args, Debug, Clone)]
 pub struct PullArgs {
-    /// Items to pull: `name`, `name@version`, `ui:name`, `composable:name@version`, `@ns/name`
+    /// Items to pull: `button`, `button@version`, `events/use-event-listener`, `@ns/name`
     #[arg(required = true)]
     pub items: Vec<String>,
     /// Target directory (default: shared Vize `lib` settings, then the registry default)
@@ -150,7 +149,7 @@ pub struct PullArgs {
     /// Overwrite files that differ from the registry and were not pulled pristine
     #[arg(long, short = 'o')]
     pub overwrite: bool,
-    /// Also copy the requested items' unstyled usage examples (`examples/*.vue`)
+    /// Also copy the requested items' unstyled usage examples
     #[arg(long)]
     pub with_examples: bool,
     /// Accept the already displayed plan; `vize lib` never prompts

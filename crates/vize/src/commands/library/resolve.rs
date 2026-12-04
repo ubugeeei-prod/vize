@@ -1,6 +1,6 @@
 //! Registry source resolution.
 //!
-//! First-party sources (`ui`, `composable`): `--registry` paths, then the
+//! Feature sources (`button`, `events`): `--registry` paths, then the
 //! project's installed `node_modules/@vizejs/<pkg>/registry/registry.json`,
 //! then (for an explicit version, or when not installed) `npm pack` + `tar`.
 //!
@@ -31,7 +31,7 @@ pub enum Source {
 impl Source {
     pub const BUILTIN: [Self; 2] = [Self::Ui, Self::Composable];
 
-    /// Lockfile key: `ui`, `composable`, or `@ns`.
+    /// Source key: a feature package, a legacy kind, or an `@namespace`.
     pub fn as_str(&self) -> &str {
         match self {
             Self::Ui => "ui",
@@ -51,7 +51,7 @@ impl Source {
         }
     }
 
-    /// Display form of an item: `ui:switch` or `@acme/button`.
+    /// Display form: `button`, `events/use-event-listener`, or `@acme/button`.
     pub fn label(&self, name: &str) -> String {
         match self {
             Self::Namespace(namespace) => cstr!("{namespace}/{name}"),

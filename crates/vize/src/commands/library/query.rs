@@ -9,7 +9,7 @@ use super::output::{json, line};
 use super::registry::{LoadedRegistry, NpmDependency, RegistryFile};
 use super::resolve::Source;
 
-/// Parsed `[ui:|composable:]name[@version]` or `@ns/name[@version]`.
+/// Parsed `feature/item[@version]`, `name[@version]`, or `@namespace/item[@version]`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ItemSpec {
     pub source: Option<Source>,
@@ -36,7 +36,7 @@ impl ItemSpec {
                         .filter(|source| source.builtin_package().is_some())
                         .ok_or_else(|| {
                             LibError::new(cstr!(
-                                "unknown kind {prefix:?} (use ui:, composable:, or @ns/)"
+                                "invalid source {prefix:?} (use feature/item or @namespace/item)"
                             ))
                         })?;
                     (Some(source), rest)
