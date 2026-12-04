@@ -22,7 +22,12 @@ jobs {
     `timeout-minutes` = 15
     strategy {
       `fail-fast` = false
-      matrix { runner = List(ci.linux, ci.macos) }
+      matrix {
+        include = List(
+          new Dynamic { runner = ci.linux },
+          new Dynamic { runner = ci.macos }
+        )
+      }
     }
     steps = new Listing {
       ci.use(ci.checkout)
