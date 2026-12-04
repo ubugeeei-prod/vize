@@ -26,6 +26,9 @@ import type {
   NativeReceipt,
 } from "../../tools/support/compat/github/canonical-corpus-types.ts";
 
+type StatArguments = Parameters<typeof fs.statSync>;
+type StatTail = StatArguments extends [unknown, ...infer Rest] ? Rest : never;
+
 function fixture(root: string) {
   const nodes: CorpusNodes = new Map([["", { path: "", mode: "40000" }]]);
   const children: CorpusChildren = new Map([["", new Set()]]);
@@ -84,7 +87,7 @@ await test("a refused owned non-Vue regular leaf needs exact raw metadata and in
     const logical = `${cycleOwner.path}/copy/.vue`;
     const failure = metadataFailure(join(root, logical));
     const stat = fs.statSync;
-    context.mock.method(fs, "statSync", (path, ...args) => {
+    context.mock.method(fs, "statSync", (path: StatArguments[0], ...args: StatTail) => {
       if (path === failure.path) throw failure;
       return stat(path, ...args);
     });
@@ -289,7 +292,7 @@ for (const [name, suffix] of [
       add("jellyfin-vue/src/leaf-link", "120000", Buffer.from(".vue"));
       const target = join(root, cycleOwner.path, suffix!);
       const stat = fs.statSync;
-      context.mock.method(fs, "statSync", (path, ...args) => {
+      context.mock.method(fs, "statSync", (path: StatArguments[0], ...args: StatTail) => {
         if (path === target) throw metadataFailure(target);
         return stat(path, ...args);
       });
@@ -323,7 +326,7 @@ await test("changed whole bytes and a physical directory cannot masquerade as th
         fs.writeFileSync(join(file, "Added.vue"), "<template/>");
       } else fs.writeFileSync(file, "not the committed whole bytes");
       const stat = fs.statSync;
-      context.mock.method(fs, "statSync", (path, ...args) => {
+      context.mock.method(fs, "statSync", (path: StatArguments[0], ...args: StatTail) => {
         if (
           typeof path === "string" &&
           path.includes("/packaging/deb/root/") &&
