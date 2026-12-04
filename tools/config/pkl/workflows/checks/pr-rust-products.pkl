@@ -170,6 +170,13 @@ jobs {
         run = #"node tools/support/compat/github/capture-computed-event-snapshots.ts "$RUNNER_TEMP/rust-build-evidence""#
       }
       new Dynamic {
+        name = "Observe the closed callable-props snapshot owners"
+        // Observation transport only; every drift remains red and qualified=false.
+        `if` = "${{ !cancelled() && (matrix.cohort == 'typechecker' || matrix.cohort == 'language-server') && env.NEXTEST_PROFILE == 'full' && steps.cohort.outcome == 'failure' }}"
+        env { VIZE_ORIGINAL_COHORT_OUTCOME = "${{ steps.cohort.outcome }}" }
+        run = #"node tools/support/compat/github/capture-callable-props-snapshots.ts "$RUNNER_TEMP/rust-build-evidence" "$COHORT""#
+      }
+      new Dynamic {
         name = "Retain genuine pending Canon snapshot observations"
         // Observation transport only; the original failed test remains failed.
         // Pending files are reviewed before any checked-in golden changes.
