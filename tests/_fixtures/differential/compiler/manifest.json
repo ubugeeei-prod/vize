@@ -1738,6 +1738,59 @@
       }
     },
     {
+      "id": "compiler/sfc/escaped-script-binding-identities",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "escaped-script-binding-identities",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "22ea2baf2d221afcb36d9aef1cd124dd8d570aea7b60854e3c53af3faf3e8af2",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "escaped-script-binding-identities/module.expected.txt",
+        "sha256": "29b8f9dcbeb37d04d27ee97c036d39b1e4eb7b37ce5d88cd2c4cd01e787feb98",
+        "source": "Complete public SFC API observation from production source 944cae9d371139f4cd8503112b6d4510726f4884; crates/vize_atelier_sfc/tests/script_binding_fixture.rs reproduces the whole packet and module. Actual CLI differential acceptance remains required."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native SFC compilation remains unavailable; this guards the shipped compiler consumer of the original L2 decoded names."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/for-alias-initializers-10746",
       "state": "active",
       "targets": ["ssr"],
