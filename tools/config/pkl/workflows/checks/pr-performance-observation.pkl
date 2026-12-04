@@ -26,6 +26,12 @@ on {
         type = "boolean"
         ["default"] = false
       }
+      callback_constructor_profile {
+        description = "Run exact-source native64/i686 callback constructor observations"
+        required = false
+        type = "boolean"
+        ["default"] = false
+      }
     }
   }
 }
@@ -49,7 +55,7 @@ env {
 jobs {
   observe {
     name = "Performance observations (optional)"
-    `if` = "${{ !inputs.markup_reuse_profile }}"
+    `if` = "${{ !inputs.markup_reuse_profile && !inputs.callback_constructor_profile }}"
     // Builds and measurements run at most 8 ways (CARGO_BUILD_JOBS, GOMAXPROCS),
     // so the 16-vCPU class leaves headroom without idling a 32-vCPU slot.
     `runs-on` = ci.linuxValidation
@@ -158,7 +164,7 @@ jobs {
   }
   `markup-reuse` {
     name = "Public JSX/TSRX batch reuse observations"
-    `if` = "${{ github.event_name == 'workflow_dispatch' && inputs.markup_reuse_profile }}"
+    `if` = "${{ github.event_name == 'workflow_dispatch' && inputs.markup_reuse_profile && !inputs.callback_constructor_profile }}"
     `runs-on` = ci.linuxValidation
     `timeout-minutes` = 90
     steps = new Listing {
@@ -214,6 +220,82 @@ jobs {
         with {
           name = "markup-reuse-${{ env.HEAD_SHA }}-${{ github.run_attempt }}"
           path = "markup-reuse-evidence/"
+          `if-no-files-found` = "error"
+          `retention-days` = 90
+        }
+      }
+    }
+  }
+
+  `callback-constructor` {
+    name = "Supplementary native64/i686 callback constructor observations"
+    `if` = "${{ github.event_name == 'workflow_dispatch' && inputs.callback_constructor_profile }}"
+    `runs-on` = ci.linuxValidation
+    `timeout-minutes` = 240
+    env {
+      CALLBACK_CONSTRUCTOR_PROFILE = "${{ inputs.callback_constructor_profile }}"
+      MARKUP_REUSE_PROFILE = "${{ inputs.markup_reuse_profile }}"
+    }
+    steps = new Listing {
+      new Dynamic {
+        uses = ci.checkout
+        with {
+          path = "driver"
+          ref = "${{ env.DRIVER_SHA }}"
+          `persist-credentials` = false
+        }
+      }
+      new Dynamic {
+        name = "Initialize evidence and validate exact dispatch schema"
+        run = "node driver/tools/benchmarks/observers/callback_constructor/bootstrap.mjs"
+      }
+      new Dynamic {
+        uses = ci.checkout
+        with {
+          path = "head"
+          ref = "${{ env.HEAD_SHA }}"
+          `fetch-depth` = 0
+          `persist-credentials` = false
+        }
+      }
+      new Dynamic {
+        uses = ci.checkout
+        with {
+          path = "base"
+          ref = "${{ env.BASE_SHA }}"
+          `persist-credentials` = false
+        }
+      }
+      new Dynamic {
+        uses = ci.setupRust
+        with {
+          toolchain = "1.100.0"
+          targets = "x86_64-unknown-linux-gnu,i686-unknown-linux-gnu"
+        }
+      }
+      new Dynamic {
+        uses = ci.setupVp
+        with {
+          version = ci.vpVersion
+          `node-version-file` = "driver/package.json"
+          `run-install` = false
+        }
+      }
+      new Dynamic {
+        name = "Validate constructor protocol and hostile custody controls"
+        run = "node --test driver/tools/benchmarks/observers/callback_constructor/contract.test.mjs driver/tools/benchmarks/observers/callback_constructor/driver.test.mjs"
+      }
+      new Dynamic {
+        name = "Observe original-source native64 and actual i686 product APIs"
+        `timeout-minutes` = 210
+        run = "node driver/tools/benchmarks/observers/callback_constructor/run.mjs"
+      }
+      new Dynamic {
+        uses = ci.uploadArtifact
+        `if` = "always()"
+        with {
+          name = "callback-constructor-${{ env.HEAD_SHA }}-${{ github.run_attempt }}"
+          path = "callback-constructor-evidence/"
           `if-no-files-found` = "error"
           `retention-days` = 90
         }

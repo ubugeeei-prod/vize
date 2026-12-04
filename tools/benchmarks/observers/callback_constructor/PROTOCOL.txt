@@ -1,0 +1,151 @@
+Callback constructor auxiliary observer, protocol 1
+
+Source directory: /tmp/vize-callback-constructor-observer-20261205
+Main example owner: main.rs. Copy it unchanged to
+crates/vize_patina/examples/callback_constructor_observer.rs. Copy the four
+callback_constructor_observer/*.rs files unchanged beneath the example's
+sibling callback_constructor_observer/ directory. No manifest or production
+source edits are required. No controller/workflow is included or dispatched.
+
+All measured constructors and visitors use the actual public product
+MarkupRules/RankedMarkupRule/MarkupDocument APIs. There are no copied storage
+structs, private getters, unsafe blocks, new allocator implementations, counter
+budgets, favorable sampling, artificial inline boundaries or instruction claims.
+This is a supplementary synthetic-consumer observer, not a replacement for
+original source70 qualification or end-to-end production policy workloads.
+
+The eventual exact-source pair must include frozen original70d043ca33307ce285157ed39a3f9ddc9bd62e4f.
+The earlier f4601c2edfee871c9fbb6ed55937d9788a74ce48 and d4 candidates are rejected
+evidence, not qualified replacements for the original baseline. An f460 replay
+may supplement attribution. Record SHA/tree/dirty-state/overlay hashes, Cargo
+JSON executable receipts (source/target/features/profile/fresh), actual rustc
+commands, ELF hashes, toolchain, linker/native package versions, nm/disassembly
+and .eh_frame before any observations. Reverify every receipt afterwards.
+
+Use Rust1.100.0 and the frozen Cargo.lock/Cargo.toml/.cargo/config.toml. Profile
+ci-opt remains opt3, thin LTO,16 codegen units. Targets are actual Linux
+x86_64-unknown-linux-gnu and actual i686-unknown-linux-gnu. Check both ELF class
+and machine; a native64 executable with a narrow metadata alias is not32-bit
+product evidence. Install both rustup targets, gcc-multilib/g++-multilib and
+32-bit libc development/link support on one fixed Actions runner. Native C/ASM
+build dependencies include libmimalloc-sys, psm and alloca even though this
+observer's allocator is System. Preserve all compilation failures. Avoid an
+inherited x86_64-only Wild linker argument on i686; choose and record a supported
+per-target linker equally on both source sides without changing Rust profiles.
+The workspace .cargo/config.toml currently has no Linux linker override.
+
+Ordinary build (distinct clean target directory per source/architecture/mode):
+  cargo +1.100.0 rustc --locked --profile ci-opt --target TARGET \
+    -p vize_patina --example callback_constructor_observer --message-format=json \
+    -- --check-cfg 'cfg(callback_constructor_instrumented)'
+Instrumented build: the identical command in a separate target directory plus
+  --cfg callback_constructor_instrumented
+as an additional final rustc/example argument. This cfg belongs only to the
+example. No production compiler flags/features are added. No retained-tsrx
+feature is needed by this Relief fixture observer.
+
+Normal builds explicitly install std::alloc::System and report allocator=system,
+instrumented=false, with calls/peak_bytes_over_start/live_bytes_change=null.
+Instrumented builds use the existing davinci_harness CountingAllocator<System>,
+mark_installed and measure_returning, reporting allocator=counting-system and
+instrumented=true. Counter instrumentation is excluded from latency evidence.
+The counters measure real allocation-like calls and incremental live requested
+layout-byte peaks, not requested traffic or native hardware instructions.
+
+Every successful command prints exactly one compact JSON line and no stderr.
+`capture` also emits that line and exits2 when its complete independent reference
+mismatches; this is functional failure evidence, never green. Other failures
+panic/exit nonzero; retain stdout/stderr/status without relabeling them success.
+
+  list
+Returns schema=1, observer=callback-constructor, command=list, pointer_bits and
+24 deterministic case plan objects. All IDs are [a-z0-9_-]. Plans include the
+full declarative recipe, entry/unique/duplicate counts, rank_modulus=5, reverse
+source order plus declared repeats, six bucket_lengths, first_five_ends,
+total_memberships and functional_correction_modes. Bucket order is elements+
+bindings,attributes+lists,text+exits,interpolations,directives,conditionals.
+Catalog cases: empty, Document17, Full1, each11 traversal independently17,
+Full17+Directives1/2/3(total103/104/105), e64/d50, two of all11 traversals plus
+two references to the same first instance, flags+total104, Full10923(total65538
+but fifth end54615 so NOT wide ends), Full13108(fifth65540), Elements65536 and
+mixed-category wide. The last three cross the real32-bit compact end bound.
+No natural default-policy group is claimed: this harness measures a fixed
+observable probe consumer for every actual public traversal.
+
+  capture CASE EXISTING_EMPTY_DIR
+Writes source.txt, individual.packet (all11 full ordinary visitor traces),
+registry.json (exact slice IDs/ranks/modes, including repeated actual references),
+reference.packet, cold.packet, repeat.packet, witness.json. Packets are complete
+JSON arrays, no sampled prefixes/hashes replacing the oracle. The independently
+observed Full trace must witness all10 hooks. Each requested category's admission
+is authenticated by actual ordinary visitor events and checked against the
+plan. Expected batched ordering derives from those ordinary traces, preserving
+the established per-rule element+binding grouping, all source-slice/duplicate
+order, Unicode byte ranges, and current-rule attribution. Source parses cleanly;
+original-element/listener flagged probes must retain full callbacks. Cold and
+repeat packets are always retained before comparison/status reporting.
+
+witness.json has schema/command/case_id/pointer_bits/executable/plan/status/parity,
+parser_clean, hook_order, expected/observed {count,checksum}, independent/observed
+hook counts, and repeat_matches. Complete-reference statuses:
+  complete: cold=repeat=independent reference, parity=true, exit0.
+  legacy-missing-batch-elements: cold=repeat exactly equals the full independent
+    reference with ONLY the selected Batch/BatchWithConditionals element hook
+    events absent, parity=false, exit2. Complete reference remains unchanged.
+  independent-reference-mismatch or repeat-mismatch: unclassified failure,
+    parity=false, exit2; measurements are refused.
+Frozen original batch dispatch has this preexisting hole. The corrected
+candidate must produce complete status for these cases. Constructor semantics
+remain comparable; callback work does not. Both complete old/new packets stay.
+
+  observe CASE construct WITNESS_DIR
+  observe CASE callbacks WITNESS_DIR
+Reads only witness.json (<16KB) and exact source.txt, validates case/architecture/
+canonical executable/plan/source and the recognized capture status. No trace
+packet is parsed or retained in the timed/RSS process. Separate capture processes
+must finish before the timing campaign, preserving first actual constructor/
+first actual batch visit in each timed process. Initializing the rule pool,
+ranked entries and any parser/document/context fixtures precedes measured windows.
+
+Both operations report common metadata and cold/warm objects. Each object has
+elapsed_ns,calls,peak_bytes_over_start,live_bytes_change; warm also has fixed
+iterations. Callbacks additionally report observed count/checksum summaries.
+Warmups are exactly3; iterations are catalog-fixed512 constructors/64 visits for
+small cases,16 constructors/2 visits for >10000 entries. No adaptive iterations.
+
+Construct cold window creates the first real MarkupRules, retaining the entire
+batch through counter snapshot and elapsed-time read; checks and drop happen
+afterward. Each warm iteration constructs, black-boxes a reference and drops a
+complete batch within the window. No callback execution or packet serialization
+belongs to constructor windows. All11 traversal constructor cases are included.
+
+Callbacks use one preconstructed batch and one parsed fixture/context outside
+the window, then measure complete public visit_with calls. No Vec trace pushes
+occur; every callback updates one fixed count/checksum sink. Every cold summary
+and warm aggregate is checked against the corresponding complete captured actual
+packet. The checksum is an execution witness, not the parity oracle. Repeated
+visits reset the sink; full source spans/identity were validated in capture.
+
+Callback cases containing Batch/BatchWithConditionals have comparable=false,
+comparability=non-comparable-functional-correction on BOTH source sides,
+regardless of capture status; retain all raw results but claim no same-work
+speedup. Other callbacks and every constructor have comparable=true/same-work,
+provided capture has complete status except the explicitly classified old hole.
+The all-traversals duplicate recipe also contains both corrected variants.
+
+  memory CASE construct WITNESS_DIR
+  memory CASE callbacks WITNESS_DIR
+Runs16 complete construct/drop pairs or16 complete visits, no packet serialization,
+no clock and no in-process RSS claims. Callback summaries are checked each call.
+Returns common metadata, iterations16 and aggregate summary. For constructors
+the summary is {count:0,checksum:0}; iterations counts actual black-boxed batches.
+An eventual controller must use isolated GNU /usr/bin/time peak RSS per child,
+require successful native exit, retain all raw receipts, and distinguish whole
+process peak (including source/fixture/probe setup) from allocator windows.
+
+Campaign policy for the eventual controller:31 fixed alternating base/head
+normal-System process pairs per case/operation/architecture, no filtering or
+repeated favorable sampling; one instrumented cold/warm observation per side and
+three isolated memory pairs. Retain every sample, report slower counts and actual
+paired distributions. Preserve canceled/failed runs as failures. This program
+has no pass thresholds and makes no performance qualification claim.

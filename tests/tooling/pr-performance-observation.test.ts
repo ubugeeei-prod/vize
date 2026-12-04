@@ -15,7 +15,7 @@ type ObservationWorkflow = {
   env: Record<string, string>;
   permissions: Record<string, string>;
   concurrency: { "cancel-in-progress": boolean };
-  jobs: Record<string, { name: string; needs?: unknown; steps: Step[] }>;
+  jobs: Record<string, { name: string; if?: string; needs?: unknown; steps: Step[] }>;
 };
 const source = readAutomationPrograms(
   new URL("../../.github/workflows/pr-performance-observation.yml", import.meta.url),
@@ -27,7 +27,17 @@ function requireIndependentObservation(candidate: ObservationWorkflow): void {
   assert.deepEqual(candidate.on.pull_request, { types: ["opened", "synchronize", "reopened"] });
   assert.deepEqual(candidate.permissions, { contents: "read" });
   assert.equal(candidate.concurrency["cancel-in-progress"], true);
-  assert.deepEqual(Object.keys(candidate.jobs), ["observe"]);
+  assert.deepEqual(Object.keys(candidate.jobs), ["observe", "markup-reuse", "callback-constructor"]);
+  assert.equal(candidate.jobs.observe.if, "${{ !inputs.markup_reuse_profile && !inputs.callback_constructor_profile }}");
+  assert.equal(candidate.jobs["markup-reuse"].if, "${{ github.event_name == 'workflow_dispatch' && inputs.markup_reuse_profile && !inputs.callback_constructor_profile }}");
+  assert.equal(candidate.jobs["callback-constructor"].if, "${{ github.event_name == 'workflow_dispatch' && inputs.callback_constructor_profile }}");
+  for (const owned of Object.values(candidate.jobs)) {
+    assert.equal(owned.needs, undefined);
+    assert.ok(owned.steps.every((step) => !/enforce-pr-budget|comment-pr|gh pr merge/.test(step.run ?? "")));
+    const artifact = owned.steps.find((step) => step.uses?.startsWith("actions/upload-artifact@"));
+    assert.equal(artifact?.if, "always()");
+    assert.equal(artifact?.with?.["retention-days"], 90);
+  }
   const job = candidate.jobs.observe;
   assert.equal(job.needs, undefined);
   assert.match(job.name, /optional/i);
@@ -72,6 +82,17 @@ test("adding a privileged trigger, threshold enforcement, or a gate dependency i
     mutation(changed);
     assert.throws(() => requireIndependentObservation(changed), assert.AssertionError);
   }
+});
+
+test("optional observers keep exact ownership and mutual exclusion", () => {
+  for (const key of ["observe", "markup-reuse", "callback-constructor"]) {
+    const changed = structuredClone(workflow);
+    changed.jobs[key]!.if = "${{ true }}";
+    assert.throws(() => requireIndependentObservation(changed), assert.AssertionError);
+  }
+  const changed = structuredClone(workflow);
+  changed.jobs.unreviewed = structuredClone(changed.jobs.observe!);
+  assert.throws(() => requireIndependentObservation(changed), assert.AssertionError);
 });
 
 test("source roles, isolated fresh builds, and separate measurement artifacts stay explicit", () => {

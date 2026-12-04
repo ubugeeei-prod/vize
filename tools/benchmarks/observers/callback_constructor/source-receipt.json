@@ -1,0 +1,32 @@
+[
+  {
+    "file": "callback_constructor_observer/catalog.rs",
+    "bytes": 6331,
+    "lines": 207,
+    "sha256": "587eca8c28d3c44162888ce2d88edf822300c53e04074bb87d5628b757d6c52b"
+  },
+  {
+    "file": "callback_constructor_observer/probe.rs",
+    "bytes": 6400,
+    "lines": 206,
+    "sha256": "c8ab5b7e77c9303a2d89568ae975cc2d7e22a28883e6cef35ecf748dd76272d5"
+  },
+  {
+    "file": "callback_constructor_observer/trace.rs",
+    "bytes": 12343,
+    "lines": 337,
+    "sha256": "83c3c1be198664466badeb17e1f08d7b96e32febd9936333b8fcb09487802865"
+  },
+  {
+    "file": "callback_constructor_observer/traffic.rs",
+    "bytes": 1934,
+    "lines": 61,
+    "sha256": "b7ff1199f84e732f725ca65168db92f3653c975c9c83ef53c4ac7e812da5eb14"
+  },
+  {
+    "file": "main.rs",
+    "bytes": 10293,
+    "lines": 247,
+    "sha256": "639a545af04c839016252519775bdb3ada4be1cb389d9285a0820954ade45113"
+  }
+]

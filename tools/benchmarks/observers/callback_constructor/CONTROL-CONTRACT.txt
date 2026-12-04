@@ -1,0 +1,107 @@
+Node protocol validation for the prepared supplementary controller
+
+Entry module: contract.mjs. Independent frozen catalog: catalog.mjs. Complete
+capture oracle: capture-contract.mjs. Tests: contract.test.mjs with explicitly
+synthetic unit-only fixtures in contract-fixtures.mjs. Node builtins only.
+Run: node --test /tmp/vize-callback-constructor-observer-20261205/contract.test.mjs
+
+The five frozen Rust overlay hashes and original70 source/tree are pinned by
+these controls. No Rust source, printed protocol, case/window, original oracle,
+feature, profile, budget or source gate has changed. Source receipt SHA256 remains
+e94b9c70cb94e813a939e79daac45cfef8d585ae51c8b4678200f83d1f98f2c2.
+The explicit reviewed head SHA/tree is supplied to validateBuild; the unit-test
+head constant is only a fixture and is not approval to publish a future driver.
+
+The prepared run.mjs controller produces and retains actual source/Git, Cargo JSON,
+rustc, ELF and raw invocation receipts. Validation helpers do not execute builds
+or children and cannot prove a caller actually persisted evidence to disk. The
+complete concrete controller and workflow still need root review before publish.
+Do not substitute test fixtures, metadata declarations, hashes or green unit
+tests for native product execution or original70 qualification.
+
+validateBuild(binding, cargoRecords, rustcCommand, elfBytes, reviewedHead, overlay)
+requires exact fields in binding:
+  id role arch mode sha tree source_root target_root executable elf_sha256
+id is ROLE-ARCH-MODE with roles base/head, arches x86_64/i686, modes
+normal/instrumented. Baseline SHA/tree are fixed original70; candidate must match
+the explicitly reviewed head. Source and target/executable paths are absolute
+and normalized. Executable is the actual Cargo JSON example executable beneath
+TARGET_ROOT/TARGET_TRIPLE/ci-opt/. Eight independent fresh targets execute that exact path;
+retaining an additional byte-identical copy is fine, but executing a copy would
+need a separately reviewed Cargo-to-runtime path binding, not silently changing
+binding.executable. Cargo must have one fresh matching example artifact and one
+successful final build-finished record, actual package/manifest/source/executable
+paths, no feature changes, and original optimized profile properties. Actual
+rustc command must select Rust1.100, the exact target and example, opt3/thinLTO16,
+only the expected example-only instrumentation cfg, with no contradictory
+profile flags. ELF bytes are independently hashed and checked for real32/64
+ELF class, little endian, EM_386/EM_X86_64, a valid executable PT_LOAD and complete
+program-header/file bounds. All five physical overlay file contents must match
+the frozen Rust hashes. The result is an immutable, module-attested handle.
+
+validateBindings requires all eight attested handles in exact role/arch/mode
+order, one source root per source side, different source roots between sides,
+and independent target and executable paths. Plain cloned metadata is refused.
+validateCatalogs requires eight raw envelopes in the same order. Every returned
+native list must equal the complete independently declared24-case table exactly;
+missing/extra/duplicate/reordered/changed cases or pointer widths fail.
+
+Raw native invocation records always have stdout/stderr/status/signal. Every
+successful command must emit one JSON line, empty stderr, native status0 and no
+signal. Capture permits status2 ONLY for the explicit old Batch element hole;
+this remains functional_pass=false and known_baseline_failure=true. A canceled,
+signaled, malformed, timed-out, unknown or other unsuccessful call never passes.
+
+validateCapture checks all seven named full artifacts; extra/missing files fail.
+It parses the complete independent11 ordinary visitor packets and authenticates
+every hook, exact traversal admission/order, rule IDs, Unicode byte boundaries,
+exact source and full registry (including rank duplicates and repeated instances).
+It reconstructs the full grouped independent batch reference without replacing
+it with a checksum. It compares complete reference/cold/repeat arrays and their
+retained bytes, verifies summaries/hook counts, and classifies only the exact
+original Batch/BatchWithConditionals element omissions on base. Candidate must
+be complete. Status2 cannot be relabeled status0/functional green. Returned
+handles retain immutable small witness metadata and artifact hashes only AFTER
+complete packet validation; the underlying complete artifacts must remain on
+disk. The controller, rather than a measured child, reads these full artifacts.
+
+validateCaptures requires192 raw rows, eight variants times24 cases, in exact
+variant/case order. Rows have variant_id/source_sha/case_id/raw/artifacts.
+Source/registry/full-reference/individual packets must match across both source
+sides, architectures and allocator builds. Actual cold/repeat packets must also
+match across architecture/instrumentation for the same source side. Constructor
+same-work status requires these complete independent witnesses. Corrected
+callback cases remain explicitly non-comparable on BOTH sides, including the
+all-traversals duplicate recipe containing the two corrected variants.
+
+validateObservation requires an attested build and complete capture handle.
+Pointer width, source/arch/mode binding, exact plan, capture status/parity,
+comparable status, allocator label and fixed iteration counts are checked.
+Normal fields calls/peak_bytes_over_start/live_bytes_change must be null.
+Instrumented fields must be genuine numeric shapes (zero is valid; live delta
+is signed), with the cfg/counter implementation bound through actual build and
+frozen source custody. Callback cold and warm summaries must equal the complete
+captured actual packet's count/checksum and fixed aggregate. Counts/checksums
+never replace the complete parity oracle. There are no timing or allocation
+pass thresholds in these report-only controls.
+
+validateMemory additionally requires normal System, exactly16 complete calls,
+correct aggregate and one positive GNU maximum-RSS record with exit0, rejecting
+signals, failures, duplicate RSS/status records and overflows. Whole-process
+RSS and incremental allocator peaks remain distinct metrics.
+
+assertCompletePairs requires2976 timing pair rows or288 memory pair rows.
+Order is ARCHES, OPERATIONS,24-case catalog order, then pair index. Timing has31
+pairs, memory3; first side alternates base/head from base at pair0 independently
+for each stratum. Both raw source-side envelopes are mandatory. Pair rows have:
+  arch operation case_id pair first base head
+Timing envelopes have variant_id/source_sha/raw; memory envelopes additionally
+have time_text. Missing/extra/duplicate/reordered/mixed source, architecture or
+instrumentation rows fail. Both source captures must match complete independent
+same-work witnesses before constructor timing can be considered comparable.
+
+assertCompleteAllocations requires192 rows, ordered arch/operation/case/role.
+Rows have arch/operation/case_id/role/observation with an instrumented raw envelope.
+All raw results must be retained, with no filtering, adaptive counts, discarded
+unfavorable samples or repeated favorable sampling. These helpers provide no
+performance approval, and no campaign has been dispatched by this preparation.

@@ -1,0 +1,75 @@
+Concrete supplementary driver review
+
+Owning workflow source: tools/config/pkl/workflows/checks/pr-performance-observation.pkl.
+Generated output: .github/workflows/pr-performance-observation.yml.
+Optional input: callback_constructor_profile=true, markup_reuse_profile=false.
+Base70d043ca33307ce285157ed39a3f9ddc9bd62e4f.
+Reviewed head b2adf78c1dadc9a60266df37f8c798b28b8f420c,
+tree73cb8e7aaf10262131a60c278ee7185b37a3b506.
+Pin lives in reviewed-head.json; dispatch inputs must match exactly.
+No campaign is dispatched by preparation. Root review and actual current-source
+functional green remain prerequisites for publication/first dispatch.
+
+Eight independent fresh Cargo target directories: role(base/head) times actual
+architecture(x86_64/i686) times allocator(normal System/counting System). Same
+Rust1.100, original ci-opt opt3/thinLTO16 profile, frozen Rust overlay unchanged.
+Each original successful Cargo executable is immutable and executed at its exact
+Cargo-receipt path. All8 copies are also retained as ELF artifacts, readonly and
+byte-identical. Original executable and copy hashes/actual ELF target are checked
+after each build, before every measurement phase and in finally. A hostile path,
+wrong-architecture binary or substituted bytes fail explicit runtime tests.
+No shared target overwrite and no unreviewed runtime-path rebinding exists.
+
+The fresh task-owned Cargo home is shared only for source downloads, not build
+targets; external Cargo configuration and compiler-profile overrides are refused.
+Ancestor .cargo configuration is explicitly checked as Cargo may discover it
+even with an isolated CARGO_HOME. No Wild setup or native CPU flags are injected.
+The fixed Blacksmith16vCPU Ubuntu24.04 runner installs gcc/g++ multilib and both
+Rust GNU targets. An actual native list invocation from every ELF authenticates
+32-bit process pointer width before observations. Package, compiler, CPU, kernel,
+linker-tool versions and raw Cargo build commands/status/output are retained.
+
+Source SHA/tree, complete Git tracked/untracked inventory, exact frozen overlay
+bytes and physical owning source blobs are checked before and finally, after
+each build and between capture/timing/allocation/RSS phases. Driver identity is
+workflow_sha, independent of compared product checkouts. No source edits beyond
+the five bounded identical Rust example overlays occur. All original stage/full
+product qualification remains separate and mandatory.
+
+Cohorts:8 catalogs,192 complete named capture directories,2976 alternating normal
+System timing pairs,192 separate instrumented observations with384 cold/warm
+windows,288 memory pairs/576 isolated GNU-RSS child observations. All24 strata,
+all11 constructor traversal cases, all true wide32 cases, e64/d50, duplicates,
+Unicode ranges and original Batch failures remain. Classified baseline exit2 is
+recorded as functional failure, never green. Both source-side corrected callback
+rows stay non-comparable; constructor comparison requires matching complete
+ordinary/independent reference+registry+source packets. No resampling/filtering,
+window, oracle, feature or budget edits. All raw rows are retained.
+
+commands.jsonl appends command start/end records and each command has exclusive
+stdout/stderr files. Partial failures preserve first failed status/error/signal,
+all packets/ELFs already produced, manifest progress and available source/ELF
+custody. Complete report emission happens only after finally custody passes.
+Workflow artifact upload is always(), including bootstrap/preflight/build failure;
+bootstrap writes dispatch identity before checking the candidate pin. Hard runner
+loss/cancellation can prevent finally execution; command-start records and the
+artifact's partial status remain failures, never measurement success.
+
+All8 ELF artifacts include full demangled/mangled symbol tables, actual selected
+optimized function disassemblies with exact ELF symbol bounds, full unwind/FDEs,
+and ELF headers/notes. No artificial inline boundaries are introduced. A removed
+standalone constructor symbol may mean inlining; owning observer functions and
+full symbol/unwind evidence remain, with no inferred whole-process stack claim.
+
+Known executable constraints not yet proven by this preparation: actual frozen
+source i686 native C/ASM dependency graph (psm/alloca/libmimalloc), multilib link
+and runtime compatibility, actual Cargo JSON/native compiler shape, optimized
+GNU symbol availability and eight fresh-build elapsed time. No local product
+build, native performance observation, push, workflow dispatch or qualification
+credit is claimed. First failures will remain intact and unfiltered.
+
+Root separately authorized the stale structural workflow test's exact jobs list
+to match the three actual owned jobs plus mutual-exclusion assertions. Existing
+sample/count/timing/packet/budget expectations are unchanged. The public41 lane's
+code is untouched by this driver; its separate newer source-pin driver remains
+owned/published by the parent. This isolated branch still descends from74f.

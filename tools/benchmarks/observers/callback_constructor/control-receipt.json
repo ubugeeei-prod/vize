@@ -1,0 +1,74 @@
+[
+  {
+    "file": "bootstrap.mjs",
+    "lines": 6,
+    "bytes": 673,
+    "sha256": "b28287e0f44459a511081957efd3538e270bbd9f420d7a462187f3f5fbb9e073"
+  },
+  {
+    "file": "capture-contract.mjs",
+    "lines": 108,
+    "bytes": 7967,
+    "sha256": "e059d21126ff397cb198f2023c6ffa9b907dfd3900c1f8f0397c3404265ea170"
+  },
+  {
+    "file": "catalog.mjs",
+    "lines": 92,
+    "bytes": 6736,
+    "sha256": "bf345d8e83b2f9b786143f92fa8ae4ab7eef89a7045021cad44b002848861249"
+  },
+  {
+    "file": "codegen.mjs",
+    "lines": 27,
+    "bytes": 2067,
+    "sha256": "963b2296c61f05d3b9bf009cc4a9078b677df046389e0ef2569635841d4ea20f"
+  },
+  {
+    "file": "contract-fixtures.mjs",
+    "lines": 76,
+    "bytes": 7723,
+    "sha256": "8a9fe031f1899dda101709d25a5766553441ea23fcbff6eb43c88d0a1906a898"
+  },
+  {
+    "file": "contract.mjs",
+    "lines": 214,
+    "bytes": 17338,
+    "sha256": "fe82f4f411efd34b05640687ef0495ce93cc22f7cebc460b01aa88c3fa8b5986"
+  },
+  {
+    "file": "contract.test.mjs",
+    "lines": 226,
+    "bytes": 19238,
+    "sha256": "46bbb02e33dd4de971aa6ecbca41ba8c2b3ab04920751cdffc73c95524891f1f"
+  },
+  {
+    "file": "custody.mjs",
+    "lines": 65,
+    "bytes": 5092,
+    "sha256": "90d723feeab6019a2fdeefe073a1e022e46eb97ab6f8b59a1e7361ae74d8be74"
+  },
+  {
+    "file": "driver.test.mjs",
+    "lines": 63,
+    "bytes": 5058,
+    "sha256": "1241ec0cc03a1f22bb23c7ce62d29027d50fb2085820acabcf9f5bf6c2c4f182"
+  },
+  {
+    "file": "preflight.mjs",
+    "lines": 15,
+    "bytes": 1247,
+    "sha256": "df18ecf80bc1186a11ede7e286a990289466a114a58c24d4fc579bef386c2d74"
+  },
+  {
+    "file": "report.mjs",
+    "lines": 26,
+    "bytes": 3293,
+    "sha256": "1de4d4b917563d28430c4219b9d7b5080662ab50713a878aa0c8f8206a803e18"
+  },
+  {
+    "file": "run.mjs",
+    "lines": 161,
+    "bytes": 14094,
+    "sha256": "9db39b16c4c1968bfd53b287f2435a9e6dcfbc63c0b308829d357cfad70720ff"
+  }
+]
