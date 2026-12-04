@@ -185,7 +185,7 @@ str_indices = "=0.4.4"
 simdutf8 = "=0.1.5"
 fast-float2 = "=0.2.4"
 regex = "=1.13.1"
-smallvec = { version = "=1.16.3", features = ["union"] }
+smallvec = { version = "=1.16.3", features = ["const_generics", "union"] }
 thin-vec = "=0.2.21"
 index_vec = { version = "=0.1.4", default-features = false }
 fixedbitset = { version = "=0.5.7", default-features = false }

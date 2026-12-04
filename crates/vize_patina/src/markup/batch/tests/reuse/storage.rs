@@ -236,18 +236,19 @@ fn every_callback_matches_independent_visits_across_inline_and_overflow_categori
             "registry mode={mode} count={count}"
         );
         println!(
-            "callback-storage mode={mode} count={count} struct_bytes={} memberships={} overflow_len={} overflow_capacity={}",
+            "callback-storage mode={mode} count={count} struct_bytes={} struct_align={} memberships={} inline_len={} inline_capacity={} overflow_len={}",
             std::mem::size_of_val(&batch),
+            std::mem::align_of_val(&batch),
             batch.total(),
-            batch.overflow.len(),
-            batch.overflow.capacity()
+            batch.inline.len(),
+            batch.inline.capacity(),
+            batch.overflow.len()
         );
-        assert_eq!(
-            batch.total(),
-            batch.state.prefix_len() + batch.overflow.len()
-        );
+        assert_eq!(batch.total(), batch.inline.len() + batch.overflow.len());
+        assert_eq!(batch.inline.len(), batch.total().min(104));
+        assert_eq!(batch.inline.capacity(), 104);
+        assert!(!batch.inline.spilled());
         assert_eq!(batch.overflow.len(), batch.total().saturating_sub(104));
-        assert_eq!(batch.overflow.capacity(), batch.overflow.len());
         // Exercise wide boundary lookup with complete real callbacks without
         // allocating billions of entries on native just to cross u32::MAX.
         batch.wide_ends = Some(Box::new([

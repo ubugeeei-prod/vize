@@ -81,8 +81,8 @@ impl<'r> RankedMarkupRule<'r> {
 /// [`MarkupRule::traversal`] keeps.
 pub struct MarkupRules<'r> {
     rules: &'r [RankedMarkupRule<'r>],
-    inline: Option<[&'r RankedMarkupRule<'r>; CALLBACK_INLINE_CAPACITY]>,
-    overflow: Vec<&'r RankedMarkupRule<'r>>,
+    inline: SmallVec<[&'r RankedMarkupRule<'r>; CALLBACK_INLINE_CAPACITY]>,
+    overflow: Box<[&'r RankedMarkupRule<'r>]>,
     elements_end: CallbackOffset,
     attributes_end: CallbackOffset,
     text_end: CallbackOffset,
@@ -117,9 +117,15 @@ impl<'r> MarkupRules<'r> {
         let first = rules.first().filter(|_| total != 0);
         let mut batch = Self {
             rules,
-            inline: first.map(|entry| [entry; CALLBACK_INLINE_CAPACITY]),
+            // Only initialized slots become slice members. The inline prefix
+            // always keeps all 104 slots available without spilling itself.
+            inline: first
+                .map(|entry| SmallVec::from_elem(entry, total.min(CALLBACK_INLINE_CAPACITY)))
+                .unwrap_or_default(),
             overflow: first
-                .map(|entry| vec![entry; total.saturating_sub(CALLBACK_INLINE_CAPACITY)])
+                .map(|entry| {
+                    vec![entry; total.saturating_sub(CALLBACK_INLINE_CAPACITY)].into_boxed_slice()
+                })
                 .unwrap_or_default(),
             elements_end: compact_elements,
             attributes_end: compact_attributes,
@@ -128,7 +134,6 @@ impl<'r> MarkupRules<'r> {
             directives_end: compact_directives,
             wide_ends,
             state: CallbackState::new(
-                total.min(CALLBACK_INLINE_CAPACITY),
                 has_bindings,
                 requires_original_element_syntax,
                 requires_original_listener_syntax,
@@ -143,9 +148,7 @@ impl<'r> MarkupRules<'r> {
     #[inline]
     fn set_callback(&mut self, position: usize, entry: &'r RankedMarkupRule<'r>) {
         let slot = if position < CALLBACK_INLINE_CAPACITY {
-            self.inline
-                .as_mut()
-                .and_then(|inline| inline.get_mut(position))
+            self.inline.get_mut(position)
         } else {
             self.overflow.get_mut(position - CALLBACK_INLINE_CAPACITY)
         };
@@ -165,16 +168,13 @@ impl<'r> MarkupRules<'r> {
 
     #[inline]
     fn total(&self) -> usize {
-        self.state.prefix_len() + self.overflow.len()
+        self.inline.len() + self.overflow.len()
     }
 
     fn callbacks(&self, start: usize, end: usize) -> CallbackSlices<'_, 'r> {
         let inline = self
             .inline
-            .as_ref()
-            .and_then(|inline| {
-                inline.get(start.min(CALLBACK_INLINE_CAPACITY)..end.min(CALLBACK_INLINE_CAPACITY))
-            })
+            .get(start.min(CALLBACK_INLINE_CAPACITY)..end.min(CALLBACK_INLINE_CAPACITY))
             .unwrap_or_default();
         let overflow = self
             .overflow

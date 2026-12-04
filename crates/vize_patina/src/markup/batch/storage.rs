@@ -17,34 +17,22 @@ pub(super) fn wide_ends(ends: [usize; 5]) -> Option<Box<[usize; 5]>> {
         .then(|| Box::new(ends))
 }
 
-/// Seven low bits hold the used inline prefix; three further bits hold flags.
-/// Keeping these together leaves room for optional wide boundary ownership
+/// The prefix owns its length; only three callback requirement flags remain.
+/// The boxed overflow leaves room for optional wide boundary ownership
 /// without growing the callback plan on native or WebAssembly targets.
-pub(super) struct CallbackState(u16);
+pub(super) struct CallbackState(u8);
 
 impl CallbackState {
-    const PREFIX_MASK: u16 = 0x7f;
-    const HAS_BINDINGS: u16 = 1 << 7;
-    const ORIGINAL_ELEMENT: u16 = 1 << 8;
-    const ORIGINAL_LISTENER: u16 = 1 << 9;
+    const HAS_BINDINGS: u8 = 1;
+    const ORIGINAL_ELEMENT: u8 = 1 << 1;
+    const ORIGINAL_LISTENER: u8 = 1 << 2;
 
-    pub(super) fn new(
-        prefix_len: usize,
-        has_bindings: bool,
-        original_element: bool,
-        original_listener: bool,
-    ) -> Self {
+    pub(super) fn new(has_bindings: bool, original_element: bool, original_listener: bool) -> Self {
         Self(
-            prefix_len as u16
-                | (u16::from(has_bindings) * Self::HAS_BINDINGS)
-                | (u16::from(original_element) * Self::ORIGINAL_ELEMENT)
-                | (u16::from(original_listener) * Self::ORIGINAL_LISTENER),
+            (u8::from(has_bindings) * Self::HAS_BINDINGS)
+                | (u8::from(original_element) * Self::ORIGINAL_ELEMENT)
+                | (u8::from(original_listener) * Self::ORIGINAL_LISTENER),
         )
-    }
-
-    #[inline]
-    pub(super) fn prefix_len(&self) -> usize {
-        (self.0 & Self::PREFIX_MASK) as usize
     }
 
     #[inline]
