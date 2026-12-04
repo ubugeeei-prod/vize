@@ -56,7 +56,7 @@ fn component(source: &str, text: &str) -> JsxComponent {
         component_name: None,
         component_setup: None,
         mode: JsxOutputMode::Vdom,
-        code: format!("!!{text}").into(),
+        code: vize_l0::cstr!("!!{text}"),
         preamble: "".into(),
         map: Some(map.finish(text, "module.jsx", source)),
         scoped_style: None,
