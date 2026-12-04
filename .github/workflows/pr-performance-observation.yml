@@ -112,3 +112,48 @@ jobs:
             performance-observation/measurements/report.json
           if-no-files-found: warn
           retention-days: 90
+  autofix-owned-profile:
+    name: Owned autofix release library observations (optional)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: driver
+          ref: ${{ env.DRIVER_SHA }}
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: head
+          ref: ${{ env.HEAD_SHA }}
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: base
+          ref: ${{ env.BASE_SHA }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: 1.100.0
+      - uses: ./driver/.github/actions/setup-wild-http-recovery
+        with:
+          wild-version: 0.9.0
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        with:
+          version: 1.8.0
+          node-version-file: driver/package.json
+          run-install: false
+      - name: Validate measurement completeness controls
+        working-directory: driver
+        run: node --test tools/benchmarks/scripts/autofix-owned-profile-contract.test.mjs
+      - name: Build and execute the immutable release library test ELF
+        run: node driver/tools/benchmarks/scripts/autofix-owned-profile.mjs
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: autofix-owned-profile-${{ env.HEAD_SHA }}-${{ github.run_attempt }}
+          path: autofix-owned-profile/
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 6

@@ -1,0 +1,147 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  LABELS,
+  TEST,
+  releaseTestCommand,
+  selectExecutable,
+  validateBuildEnvironment,
+  validateHostCargoConfig,
+  validateOutput,
+} from "./autofix-owned-profile-contract.mjs";
+
+const stdout = `\nrunning 1 test\ntest ${TEST} ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 123 filtered out; finished in 0.01s\n`;
+function fixture() {
+  return (
+    LABELS.map((label) =>
+      [
+        ...Array.from(
+          { length: 31 },
+          (_, pair) =>
+            `sample ${label} pair=${pair} first=${pair % 2 ? "selected" : "original"} iterations=256 original_ns=${100 + pair} selected_ns=${200 + pair * 2} selected_over_original=2.000000`,
+        ),
+        `${label}: original_p50_ns=115 selected_p50_ns=230 original_p95_ns=129 selected_p95_ns=258 median_ratio=2.000`,
+      ].join("\n"),
+    ).join("\n") + "\n"
+  );
+}
+
+test("all 217 raw observations remain in the report; p95 uses index 29", () => {
+  const report = validateOutput(stdout, fixture());
+  assert.equal(
+    report.cases.reduce((sum, entry) => sum + entry.samples.length, 0),
+    217,
+  );
+  assert.equal(report.cases[0].selected_p95_ns, 258);
+});
+
+for (const [label, mutate] of [
+  ["missing pair", (text) => text.replace(/^sample empty pair=4 .+\n/mu, "")],
+  ["duplicate pair", (text) => text.replace("pair=4 ", "pair=3 ")],
+  ["wrong order", (text) => text.replace("pair=1 first=selected", "pair=1 first=original")],
+  ["different batch size", (text) => text.replace("iterations=256", "iterations=257")],
+  ["zero timer", (text) => text.replace("original_ns=100", "original_ns=0")],
+  ["unsafe timer", (text) => text.replace("original_ns=100", "original_ns=9007199254740992")],
+  [
+    "forged ratio",
+    (text) => text.replace("selected_over_original=2.000000", "selected_over_original=1.000000"),
+  ],
+  [
+    "nonfinite ratio",
+    (text) => text.replace("selected_over_original=2.000000", "selected_over_original=NaN"),
+  ],
+  ["wrong p95", (text) => text.replace("selected_p95_ns=258", "selected_p95_ns=260")],
+  ["wrong median", (text) => text.replace("median_ratio=2.000", "median_ratio=1.000")],
+  ["old control schema", (text) => `${text}control empty median_ratio=1.000\n`],
+  [
+    "missing case",
+    (text) =>
+      text
+        .split("\n")
+        .filter((line) => !line.includes("128 reversed"))
+        .join("\n"),
+  ],
+  [
+    "extra summary",
+    (text) =>
+      `${text}empty: original_p50_ns=115 selected_p50_ns=230 original_p95_ns=129 selected_p95_ns=258 median_ratio=2.000\n`,
+  ],
+])
+  test(`reject ${label}`, () => assert.throws(() => validateOutput(stdout, mutate(fixture()))));
+
+test("reject zero tests and additional tests", () => {
+  assert.throws(() => validateOutput(stdout.replace("1 passed", "0 passed"), fixture()));
+  assert.throws(() => validateOutput(`${stdout}test unrelated ... ok\n`, fixture()));
+});
+
+const artifact = {
+  reason: "compiler-artifact",
+  target: { name: "vize", kind: ["lib"], src_path: "/head/crates/vize/src/lib.rs" },
+  profile: { test: true, opt_level: "3", debug_assertions: false, overflow_checks: false },
+  executable: "/fresh/release/deps/vize-abc",
+};
+test("bind the executable to exactly one optimized source library artifact", () => {
+  assert.equal(selectExecutable([artifact], "/head", "/fresh"), artifact);
+  for (const records of [
+    [],
+    [artifact, artifact],
+    [{ ...artifact, executable: "/other/release/deps/vize-abc" }],
+    [{ ...artifact, profile: { ...artifact.profile, opt_level: "0" } }],
+    [{ ...artifact, target: { ...artifact.target, src_path: "/driver/crates/vize/src/lib.rs" } }],
+  ]) {
+    assert.throws(() => selectExecutable(records, "/head", "/fresh"));
+  }
+});
+
+test("require the real rustc invocation to use fat LTO and one codegen unit", () => {
+  const command =
+    "     Running `rustc --crate-name vize --edition=2024 crates/vize/src/lib.rs --test -C opt-level=3 -C lto=fat -C codegen-units=1`";
+  assert.equal(releaseTestCommand(command), command);
+  assert.equal(
+    releaseTestCommand(command.replace("lto=fat", "lto")),
+    command.replace("lto=fat", "lto"),
+  );
+  for (const invalid of [
+    "",
+    `${command}\n${command}`,
+    command.replace("lto=fat", "lto=thin"),
+    command.replace("codegen-units=1", "codegen-units=16"),
+    command.replace("opt-level=3", "opt-level=0"),
+  ])
+    assert.throws(() => releaseTestCommand(invalid));
+});
+
+test("reject inherited compiler, target, and profile environment overrides", () => {
+  validateBuildEnvironment({
+    CARGO_BUILD_JOBS: "8",
+    CARGO_INCREMENTAL: "0",
+    RUSTUP_TOOLCHAIN: "1.100.0",
+  });
+  for (const name of [
+    "RUSTFLAGS",
+    "RUSTC_WRAPPER",
+    "RUSTC_UNKNOWN",
+    "CARGO_PROFILE_RELEASE_OPT_LEVEL",
+    "CARGO_BUILD_TARGET",
+    "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS",
+    "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER",
+  ])
+    assert.throws(() => validateBuildEnvironment({ [name]: "override" }));
+});
+
+test("host Cargo config must contain only the pinned Wild action recipe", () => {
+  const config = ["gnu", "musl"]
+    .map(
+      (libc) =>
+        `# Added by wild GitHub Action\n[target.x86_64-unknown-linux-${libc}]\nlinker = "clang"\nrustflags = ["-Clink-arg=--ld-path=/tmp/wild-install/wild"]\n`,
+    )
+    .join("\n");
+  validateHostCargoConfig(config, "/tmp/wild-install/wild");
+  for (const invalid of [
+    config.replace('linker = "clang"', 'linker = "gcc"'),
+    `${config}\n[profile.release]\nlto = false\n`,
+    config.replace('wild"]', 'wild", "--cfg=qualified"]'),
+    "",
+  ])
+    assert.throws(() => validateHostCargoConfig(invalid, "/tmp/wild-install/wild"));
+});

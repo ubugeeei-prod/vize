@@ -1,0 +1,162 @@
+import assert from "node:assert/strict";
+
+// This observer qualifies one immutable campaign, independently of its driver.
+export const HEAD = "da53e78e3d6f3ae44801fc6d8f9362e3a6786d0d";
+export const BASE = "70d043ca33307ce285157ed39a3f9ddc9bd62e4f";
+export const HARNESS = "crates/vize/src/commands/lint/tests/edit_selection/profile.rs";
+export const HARNESS_BLOB = "e27eaa8ae81475a44918ae12c8608a62a78dbfac";
+export const TEST = "commands::lint::tests::edit_selection::profile::paired_fix_batches";
+export const LABELS = ["empty", "no-fix", "invalid", "one", "two", "16 reversed", "128 reversed"];
+
+function positive(value) {
+  const number = Number(value);
+  assert(Number.isSafeInteger(number) && number > 0, `invalid nanoseconds: ${value}`);
+  return number;
+}
+
+export function validateOutput(stdout, stderr) {
+  assert.match(stdout, new RegExp(`^test ${TEST} \\.\\.\\. ok$`, "m"));
+  assert.match(
+    stdout,
+    /^test result: ok\. 1 passed; 0 failed; 0 ignored; 0 measured; \d+ filtered out; finished in .+$/m,
+  );
+  assert.equal((stdout.match(/^test .+ \.\.\. /gm) ?? []).length, 1);
+  const rows = new Map(LABELS.map((label) => [label, []]));
+  const summaries = new Map();
+  const order = [];
+  for (const line of stderr.split(/\r?\n/u).filter(Boolean)) {
+    const sample =
+      /^sample (.+) pair=(\d+) first=(original|selected) iterations=(\d+) original_ns=(\d+) selected_ns=(\d+) selected_over_original=(\d+\.\d{6})$/u.exec(
+        line,
+      );
+    if (sample) {
+      const [, label, pair, first, iterations, old, selected, printedRatio] = sample;
+      assert(rows.has(label), `unknown case: ${label}`);
+      const samples = rows.get(label);
+      assert.equal(pair, String(samples.length), `pair sequence: ${label}`);
+      assert.equal(first, samples.length % 2 ? "selected" : "original");
+      assert.equal(iterations, "256");
+      assert(samples.length < 31, `extra sample: ${label}`);
+      const original_ns = positive(old);
+      const selected_ns = positive(selected);
+      const ratio = selected_ns / original_ns;
+      assert(Math.abs(Number(printedRatio) - ratio) <= 0.000000500001, "sample ratio mismatch");
+      samples.push({ pair: Number(pair), first, iterations: 256, original_ns, selected_ns, ratio });
+      order.push(`sample:${label}`);
+      continue;
+    }
+    const summary =
+      /^(.+): original_p50_ns=(\d+) selected_p50_ns=(\d+) original_p95_ns=(\d+) selected_p95_ns=(\d+) median_ratio=(\d+\.\d{3})$/u.exec(
+        line,
+      );
+    assert(summary, `unexpected measurement output: ${line}`);
+    const [, label, a50, b50, a95, b95, ratio] = summary;
+    assert(rows.has(label) && !summaries.has(label), `unknown or duplicate summary: ${label}`);
+    summaries.set(label, [
+      positive(a50),
+      positive(b50),
+      positive(a95),
+      positive(b95),
+      Number(ratio),
+    ]);
+    order.push(`summary:${label}`);
+  }
+  assert.deepEqual(
+    order,
+    LABELS.flatMap((label) => [...Array(31).fill(`sample:${label}`), `summary:${label}`]),
+  );
+  const cases = LABELS.map((label) => {
+    const samples = rows.get(label);
+    const old = samples.map((row) => row.original_ns).sort((a, b) => a - b);
+    const selected = samples.map((row) => row.selected_ns).sort((a, b) => a - b);
+    const ratios = samples.map((row) => row.ratio).sort((a, b) => a - b);
+    const printed = summaries.get(label);
+    assert.deepEqual(
+      printed.slice(0, 4),
+      [old[15], selected[15], old[29], selected[29]],
+      `summary quantiles: ${label}`,
+    );
+    assert(Math.abs(printed[4] - ratios[15]) <= 0.000500000001, `summary ratio: ${label}`);
+    return {
+      label,
+      samples,
+      original_p50_ns: old[15],
+      selected_p50_ns: selected[15],
+      original_p95_ns: old[29],
+      selected_p95_ns: selected[29],
+      median_ratio: ratios[15],
+    };
+  });
+  return { schema: 1, pairs: 31, iterations: 256, sample_count: 217, cases };
+}
+
+export function selectExecutable(records, sourceRoot, targetRoot) {
+  const artifacts = records.filter(
+    (record) =>
+      record.reason === "compiler-artifact" &&
+      record.target?.name === "vize" &&
+      record.target.kind?.includes("lib") &&
+      record.profile?.test === true,
+  );
+  assert.equal(artifacts.length, 1, "expected exactly one vize library test artifact");
+  const artifact = artifacts[0];
+  assert.equal(artifact.target.src_path, `${sourceRoot}/crates/vize/src/lib.rs`);
+  assert.equal(artifact.profile.opt_level, "3");
+  assert.equal(artifact.profile.debug_assertions, false);
+  assert.equal(artifact.profile.overflow_checks, false);
+  assert.equal(typeof artifact.executable, "string");
+  assert(
+    artifact.executable.startsWith(`${targetRoot}/release/deps/`),
+    "test artifact outside fresh release target",
+  );
+  assert(!artifact.executable.includes("/../"), "artifact path traversal");
+  return artifact;
+}
+
+export function releaseTestCommand(buildStderr) {
+  const commands = buildStderr
+    .split(/\r?\n/u)
+    .filter(
+      (line) =>
+        /^\s+Running `/u.test(line) &&
+        /--crate-name vize /u.test(line) &&
+        /--test(?:\s|`)/u.test(line),
+    );
+  assert.equal(commands.length, 1, "expected one actual vize library test rustc invocation");
+  const command = commands[0];
+  assert.match(command, /crates\/vize\/src\/lib\.rs /u);
+  for (const option of [
+    / -C opt-level=3(?:\s|`)/u,
+    / -C lto(?:=fat)?(?:\s|`)/u,
+    / -C codegen-units=1(?:\s|`)/u,
+  ])
+    assert.match(command, option, "actual rustc release recipe mismatch");
+  assert.doesNotMatch(command, / -C (?:debug-assertions|overflow-checks)=(?:yes|on|true)(?:\s|`)/u);
+  return command;
+}
+
+export function validateBuildEnvironment(environment) {
+  const overridden = Object.entries(environment).filter(
+    ([name, value]) =>
+      value &&
+      (/^CARGO_PROFILE_/u.test(name) ||
+        /^RUSTC/u.test(name) ||
+        /^CARGO_TARGET_.+_(RUSTFLAGS|RUSTDOCFLAGS|LINKER|RUNNER)$/u.test(name) ||
+        (/^CARGO_BUILD_/u.test(name) && name !== "CARGO_BUILD_JOBS") ||
+        ["RUSTFLAGS", "RUSTDOCFLAGS", "CARGO_ENCODED_RUSTFLAGS"].includes(name)),
+  );
+  assert.deepEqual(overridden, [], "release recipe overridden by environment");
+}
+
+export function validateHostCargoConfig(text, wild) {
+  const lines = text
+    .split(/\r?\n/u)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("#"));
+  const expected = ["gnu", "musl"].flatMap((libc) => [
+    `[target.x86_64-unknown-linux-${libc}]`,
+    'linker = "clang"',
+    `rustflags = ["-Clink-arg=--ld-path=${wild}"]`,
+  ]);
+  assert.deepEqual(lines, expected, "host Cargo config differs from the pinned Wild action recipe");
+}
