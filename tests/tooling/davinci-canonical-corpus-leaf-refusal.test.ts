@@ -16,12 +16,6 @@ import {
   collectorHarness,
   collectNativePhysical,
 } from "../../tools/support/compat/github/canonical-corpus-native-walk.ts";
-import {
-  archiveLeafRefusals,
-  validateLeafRefusalArchive,
-  requireLeafRefusalIdentity,
-  verifyLeafRefusalObservation,
-} from "../../tools/support/compat/github/canonical-corpus-leaf-archive.ts";
 import type {
   Boundary,
   CorpusChildren,
@@ -74,7 +68,7 @@ function metadataFailure(path: string) {
   });
 }
 
-await test("a refused owned non-Vue regular leaf needs exact raw metadata and independently authenticated whole bytes", (context) => {
+await test("a refused owned non-Vue regular leaf needs exact raw metadata and independently authenticated whole bytes", async (context) => {
   const root = fs.mkdtempSync(join(tmpdir(), "canonical-leaf-proof-"));
   try {
     const { nodes, children } = fixture(root);
@@ -98,6 +92,14 @@ await test("a refused owned non-Vue regular leaf needs exact raw metadata and in
     const actual = collectNativePhysical(root, nodes, children, (value) => {
       raw = value;
     });
+    // Import the new archive API only after admission. The identical test can
+    // therefore exercise the frozen base and fail at its original refusal.
+    const {
+      archiveLeafRefusals,
+      validateLeafRefusalArchive,
+      requireLeafRefusalIdentity,
+      verifyLeafRefusalObservation,
+    } = await import("../../tools/support/compat/github/canonical-corpus-leaf-archive.ts");
     assert(raw?.physical && raw.metadata);
     assert.deepEqual(
       actual.files,
