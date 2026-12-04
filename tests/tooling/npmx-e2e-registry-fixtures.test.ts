@@ -4,7 +4,10 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { patchNpmxRegistryFixtures } from "../_helpers/app-fixture-runtime.ts";
+import {
+  patchNpmxPackageJson,
+  patchNpmxRegistryFixtures,
+} from "../_helpers/app-fixture-runtime.ts";
 import { resolveVizeE2ENpmRegistryFixture } from "../_fixtures/npmx-e2e-registry-fixtures.ts";
 import {
   collectPatchedBehavior,
@@ -224,4 +227,38 @@ test("npmx registry fixtures close the visual package dependency graph", () => {
       queue.push({ name: depName, version: depRange });
     }
   }
+});
+
+test("npmx install manifest replaces expired pkg.pr.new previews with published releases", (t) => {
+  const fixtureRoot = fs.mkdtempSync(path.join(os.tmpdir(), "vize-npmx-manifest-"));
+  t.after(() => fs.rmSync(fixtureRoot, { recursive: true, force: true }));
+  const manifest = path.join(fixtureRoot, "package.json");
+  fs.writeFileSync(
+    manifest,
+    JSON.stringify({
+      dependencies: {
+        "@lunariajs/core": "https://pkg.pr.new/lunariajs/lunaria/@lunariajs/core@904b935",
+        nuxt: "4.4.8",
+      },
+      devDependencies: {
+        "@storybook-vue/nuxt": "catalog:storybook",
+        storybook: "catalog:storybook",
+      },
+    }),
+  );
+
+  patchNpmxPackageJson(manifest);
+  const patched = fs.readFileSync(manifest, "utf-8");
+  assert.deepEqual(JSON.parse(patched), {
+    dependencies: { "@lunariajs/core": "0.1.1", nuxt: "4.4.8" },
+    devDependencies: { "@storybook-vue/nuxt": "10.0.4", storybook: "catalog:storybook" },
+  });
+  assert.doesNotMatch(patched, /pkg\.pr\.new/);
+
+  patchNpmxPackageJson(manifest);
+  assert.equal(
+    fs.readFileSync(manifest, "utf-8"),
+    patched,
+    "a second setup leaves the manifest alone",
+  );
 });

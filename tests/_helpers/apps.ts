@@ -16,6 +16,7 @@ import {
   VUEFES_E2E_ENV,
   execNpxCommand,
   npmxGeneratorTaskArgs,
+  patchNpmxPackageJson,
   patchNpmxRegistryFixtures,
   patchElkViteOptimizeDeps,
   patchNuxtPrerenderForE2E,
@@ -163,17 +164,6 @@ function patchNpmxLunariaModule(modulePath: string): void {
   if (nextSource !== source) {
     fs.writeFileSync(modulePath, nextSource);
   }
-}
-
-function patchNpmxPackageJson(packageJsonPath: string): void {
-  const pkg = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8"));
-  if (pkg.dependencies?.["@lunariajs/core"] === "0.1.1") {
-    return;
-  }
-
-  pkg.dependencies ??= {};
-  pkg.dependencies["@lunariajs/core"] = "0.1.1";
-  fs.writeFileSync(packageJsonPath, JSON.stringify(pkg, null, "\t") + "\n");
 }
 
 function patchNpmxPrerenderRoutes(configPath: string): void {
@@ -1536,6 +1526,9 @@ function setupVuefesWorktree(opts?: { enableVize?: boolean; variant?: string }):
     timeout: 300_000,
   });
   hoistVueRuntimePackages(path.join(vuefesDir, "node_modules"));
+  // The app reaches vue-i18n only through @nuxtjs/i18n; without a hoisted copy its imports
+  // resolve to the newer one in tests/node_modules, which the fixture's @intlify packages lack.
+  hoistPnpmPackage(path.join(vuefesDir, "node_modules"), "vue-i18n");
 
   if (enableVize) {
     createVizeSymlinks(path.join(vuefesDir, "node_modules"));

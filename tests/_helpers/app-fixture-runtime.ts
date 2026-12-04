@@ -79,6 +79,23 @@ export function npmxGeneratorTaskArgs(task: "generate:lexicons" | "generate:spri
   return ["-y", "pnpm@10", "exec", "vp", "run", "--no-cache", task];
 }
 
+// Upstream pins both to pkg.pr.new previews, which expire (HTTP 404); install the published releases.
+export function patchNpmxPackageJson(packageJsonPath: string): void {
+  const pkg = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8"));
+  pkg.dependencies ??= {};
+  pkg.devDependencies ??= {};
+  if (
+    pkg.dependencies["@lunariajs/core"] === "0.1.1" &&
+    pkg.devDependencies["@storybook-vue/nuxt"] === "10.0.4"
+  ) {
+    return;
+  }
+
+  pkg.dependencies["@lunariajs/core"] = "0.1.1";
+  pkg.devDependencies["@storybook-vue/nuxt"] = "10.0.4";
+  fs.writeFileSync(packageJsonPath, JSON.stringify(pkg, null, "\t") + "\n");
+}
+
 export function patchNpmxRegistryFixtures(npmxDir: string): void {
   const fixtureTarget = path.join(npmxDir, "shared", "utils", "__vize-e2e-npm-fixtures.ts");
   fs.mkdirSync(path.dirname(fixtureTarget), { recursive: true });
