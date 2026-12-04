@@ -47,6 +47,7 @@ impl OpenImportIndex {
         }
     }
 
+    #[cfg(feature = "native")]
     pub(super) fn update(&self, importer: &Url, source: &str) {
         self.commit_update(importer, self.prepare_update(importer, source));
     }
