@@ -153,6 +153,18 @@ runs:
           target/ci/vize.source-use.json
         if-no-files-found: error
         retention-days: 7
+    - name: Retain complete pending source revision session
+      if: ${{ always() && hashFiles('target/differential/lsp-pending-virtual-source/complete-observations.json') != '' }}
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: pending-virtual-source-${{ inputs.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |
+          target/differential/lsp-pending-virtual-source/
+          target/ci/vize.differential-build.json
+          target/ci/vize.source-build.json
+          target/ci/vize.source-use.json
+        if-no-files-found: error
+        retention-days: 7
     - name: Retain complete ecosystem producer qualification
       if: ${{ always() && hashFiles('target/differential/ecosystem-producer-qualification/receipt.json') != '' }}
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
