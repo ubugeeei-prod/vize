@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::config::project::{find_project_config_by, project_config_in};
+use vize_l0::config::discovery::{find_project_config_by, project_config_in};
 
 pub(in super::super) fn project_config_path(dir: &Path) -> Option<PathBuf> {
     match project_config_in(dir, &["tsconfig.json", "jsconfig.json"], |path| {

@@ -1,10 +1,10 @@
 //! In-memory Vize configuration values and projections.
 
 mod directive;
+pub mod discovery;
 mod document;
 mod model;
 mod normalize;
-pub mod project;
 pub use crate::dialect::VueDialect;
 pub use directive::{
     DirectiveContract, DirectiveContractError, DirectiveContracts, DirectiveModifier,
