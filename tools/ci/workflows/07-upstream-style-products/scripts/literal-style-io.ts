@@ -114,29 +114,36 @@ export function run(
   const stderrPath = join(custody, `${name}.stderr.bin`);
   const childStatusPath = join(custody, `${name}.child-status.json`);
   const childStartedPath = join(custody, `${name}.child-started.json`);
+  const statusPath = join(custody, `${name}.status.json`);
   const requestPath = join(custody, `${name}.request.json`);
-  const stdoutFd = openSync(stdoutPath, "w");
-  const stderrFd = openSync(stderrPath, "w");
-  writeJson(join(custody, `${name}.started.json`), {
-    command,
-    args: [...args],
-    startedAt,
-    absoluteDeadline,
-    childTimeout,
-    deadline,
-    stdoutPath,
-    stderrPath,
-  });
-  writeJson(requestPath, {
-    command,
-    args: [...args],
-    cwd,
-    deadline,
-    childStatusPath,
-    childStartedPath,
-  });
-  let result: SpawnSyncReturns<Buffer>;
+  let stdoutFd: number | undefined;
+  let stderrFd: number | undefined;
+  let result: SpawnSyncReturns<Buffer> | undefined;
+  let setupFailure: { error: unknown } | undefined;
+  const retentionErrors: string[] = [];
+  const describe = (error: unknown): string =>
+    error instanceof Error ? error.message : typeof error === "string" ? error : "Unknown failure";
   try {
+    stdoutFd = openSync(stdoutPath, "w");
+    stderrFd = openSync(stderrPath, "w");
+    writeJson(join(custody, `${name}.started.json`), {
+      command,
+      args: [...args],
+      startedAt,
+      absoluteDeadline,
+      childTimeout,
+      deadline,
+      stdoutPath,
+      stderrPath,
+    });
+    writeJson(requestPath, {
+      command,
+      args: [...args],
+      cwd,
+      deadline,
+      childStatusPath,
+      childStartedPath,
+    });
     result = spawnSync(
       process.execPath,
       [
@@ -151,86 +158,174 @@ export function run(
         killSignal: "SIGKILL",
       },
     );
+  } catch (error: unknown) {
+    setupFailure = { error };
   } finally {
-    closeSync(stdoutFd);
-    closeSync(stderrFd);
+    // Include all opens and receipt writes, and attempt both closes independently.
+    for (const fd of [stdoutFd, stderrFd]) {
+      if (fd !== undefined) {
+        try {
+          closeSync(fd);
+        } catch (error: unknown) {
+          retentionErrors.push("close: " + describe(error));
+        }
+      }
+    }
   }
-  const stdout = readFileSync(stdoutPath);
-  const stderr = readFileSync(stderrPath);
+  const ownerTimedOut =
+    result?.error !== undefined && "code" in result.error && result.error.code === "ETIMEDOUT";
   const ownerStatus = {
     command,
     args: [...args],
-    status: result.status,
-    signal: result.signal,
-    spawnError: result.error?.message ?? null,
-    ownerStatus: result.status,
-    ownerSignal: result.signal,
-    ownerError: result.error?.message ?? null,
-    stdoutSha256: sha(stdout),
-    stderrSha256: sha(stderr),
-    timedOut: result.error !== undefined,
+    status: result?.status ?? null,
+    signal: result?.signal ?? null,
+    spawnError:
+      result?.error?.message ?? (setupFailure === undefined ? null : describe(setupFailure.error)),
+    ownerStatus: result?.status ?? null,
+    ownerSignal: result?.signal ?? null,
+    ownerError:
+      result?.error?.message ?? (setupFailure === undefined ? null : describe(setupFailure.error)),
+    stdoutSha256: null as string | null,
+    stderrSha256: null as string | null,
+    timedOut: ownerTimedOut,
     startedAt,
     deadline,
     absoluteDeadline,
     childTimeout,
+    rawComplete: false,
+    hashesProvisional: true,
   };
-  // File-backed raw output and the actual owner status precede all decoding.
-  writeJson(join(custody, `${name}.status.json`), ownerStatus);
-  if (
-    (result.error || result.signal !== null || !existsSync(childStatusPath)) &&
-    existsSync(childStartedPath)
-  ) {
-    const started = keys(readJson(childStartedPath), ["pid"], "child process owner");
-    const pid = integer(started.pid, "child pid");
-    if (pid <= 1) throw new Error("Invalid child process group");
+  const retainStatus = (state: Json): void => {
     try {
-      process.kill(-pid, "SIGKILL");
+      writeJson(statusPath, state);
     } catch (error: unknown) {
-      if (!(error instanceof Error) || !("code" in error) || error.code !== "ESRCH") throw error;
+      retentionErrors.push("status retention: " + describe(error));
     }
-    ownerStatus.stdoutSha256 = sha(readFileSync(stdoutPath));
-    ownerStatus.stderrSha256 = sha(readFileSync(stderrPath));
-    writeJson(join(custody, `${name}.status.json`), ownerStatus);
+  };
+  const recovery: {
+    attempted: boolean;
+    pid: number | null;
+    error: string | null;
+    groupDrained: null;
+  } = {
+    attempted: false,
+    pid: null,
+    error: null,
+    groupDrained: null,
+  };
+  const recoverKnownGroup = (): void => {
+    if (recovery.attempted || !existsSync(childStartedPath)) return;
+    recovery.attempted = true;
+    try {
+      const started = keys(readJson(childStartedPath), ["pid"], "child process owner");
+      const pid = integer(started.pid, "child pid");
+      if (pid <= 1) throw new Error("Invalid child process group");
+      recovery.pid = pid;
+      try {
+        process.kill(-pid, "SIGKILL");
+      } catch (error: unknown) {
+        if (!(error instanceof Error) || !("code" in error) || error.code !== "ESRCH") throw error;
+      }
+    } catch (error: unknown) {
+      recovery.error = describe(error);
+    }
+    // A sent signal does not prove termination. Any snapshot after recovery
+    // stays provisional; no child terminal receipt is created here.
+  };
+  try {
+    // The actual owner outcome is attempted before any raw-byte decoding.
+    retainStatus(ownerStatus);
+  } finally {
+    if (
+      result === undefined ||
+      result.error ||
+      result.signal !== null ||
+      !existsSync(childStatusPath)
+    )
+      recoverKnownGroup();
   }
-  if (!existsSync(childStatusPath))
-    throw new Error(
-      `${name}: process failed before terminal receipt; inspect raw files/started status`,
+  let terminal: {
+    status: number | null;
+    signal: string | null;
+    spawnError: string | null;
+    timedOut: boolean;
+    groupDrained: boolean;
+    forcedCleanup: boolean;
+    groupError: string | null;
+  } | null = null;
+  try {
+    const row = keys(
+      readJson(childStatusPath),
+      ["status", "signal", "spawnError", "timedOut", "groupDrained", "forcedCleanup", "groupError"],
+      "child terminal status",
     );
-  const terminal = keys(
-    readJson(childStatusPath),
-    ["status", "signal", "spawnError", "timedOut", "groupDrained", "forcedCleanup", "groupError"],
-    "child terminal status",
-  );
-  const status = terminal.status === null ? null : integer(terminal.status, "child exit status");
-  const signal = terminal.signal === null ? null : string(terminal.signal, "child exit signal");
-  const spawnError =
-    terminal.spawnError === null ? null : string(terminal.spawnError, "child spawn error");
-  const timedOut = boolean(terminal.timedOut, "child timed out");
-  const groupDrained = boolean(terminal.groupDrained, "owned process group drained");
-  const forcedCleanup = boolean(terminal.forcedCleanup, "group required forced cleanup");
-  const groupError =
-    terminal.groupError === null ? null : string(terminal.groupError, "group drain error");
-  writeJson(join(custody, `${name}.status.json`), {
+    terminal = {
+      status: row.status === null ? null : integer(row.status, "child exit status"),
+      signal: row.signal === null ? null : string(row.signal, "child exit signal"),
+      spawnError: row.spawnError === null ? null : string(row.spawnError, "child spawn error"),
+      timedOut: boolean(row.timedOut, "child timed out"),
+      groupDrained: boolean(row.groupDrained, "owned process group drained"),
+      forcedCleanup: boolean(row.forcedCleanup, "group required forced cleanup"),
+      groupError: row.groupError === null ? null : string(row.groupError, "group drain error"),
+    };
+  } catch (error: unknown) {
+    retentionErrors.push("child terminal: " + describe(error));
+    recoverKnownGroup();
+  }
+  if (terminal !== null && !terminal.groupDrained) recoverKnownGroup();
+  let stdout: Buffer | null = null;
+  for (const [channel, file] of [
+    ["stdout", stdoutPath],
+    ["stderr", stderrPath],
+  ] as const) {
+    try {
+      const bytes = readFileSync(file);
+      if (channel === "stdout") {
+        ownerStatus.stdoutSha256 = sha(bytes);
+        stdout = bytes;
+      } else ownerStatus.stderrSha256 = sha(bytes);
+    } catch (error: unknown) {
+      retentionErrors.push(channel + " retention: " + describe(error));
+      recoverKnownGroup();
+    }
+  }
+  const rawComplete =
+    terminal !== null &&
+    terminal.groupDrained &&
+    !terminal.forcedCleanup &&
+    !recovery.attempted &&
+    retentionErrors.length === 0;
+  retainStatus({
     ...ownerStatus,
-    status,
-    signal,
-    spawnError,
-    timedOut,
-    groupDrained,
-    forcedCleanup,
-    groupError,
+    ...(terminal ?? {
+      groupDrained: false,
+      forcedCleanup: recovery.attempted,
+      groupError: recovery.error,
+    }),
+    timedOut: ownerTimedOut || (terminal?.timedOut ?? false),
+    childOutcomeKnown: terminal !== null,
+    rawComplete,
+    hashesProvisional: !rawComplete,
+    recovery,
+    retentionErrors,
   });
+  if (setupFailure !== undefined) throw setupFailure.error;
   if (
+    result === undefined ||
     result.error ||
     result.status !== 0 ||
     result.signal !== null ||
-    spawnError !== null ||
-    status !== 0 ||
-    signal !== null ||
-    timedOut ||
-    !groupDrained ||
-    forcedCleanup ||
-    groupError !== null
+    terminal === null ||
+    terminal.spawnError !== null ||
+    terminal.status !== 0 ||
+    terminal.signal !== null ||
+    terminal.timedOut ||
+    !terminal.groupDrained ||
+    terminal.forcedCleanup ||
+    terminal.groupError !== null ||
+    !rawComplete ||
+    retentionErrors.length !== 0 ||
+    stdout === null
   )
     throw new Error(`${name}: process failed; inspect retained raw bytes/status`);
   return stdout;

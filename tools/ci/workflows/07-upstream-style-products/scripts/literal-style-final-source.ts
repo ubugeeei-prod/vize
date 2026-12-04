@@ -22,6 +22,9 @@ export type FinalSourceState = {
   >;
   readonly errors: readonly string[];
   readonly matchesExpected: boolean;
+  readonly absoluteDeadline: number;
+  readonly completedAt: number;
+  readonly deadlineExceeded: boolean;
 };
 
 export function retainFinalSource(
@@ -29,14 +32,20 @@ export function retainFinalSource(
   artifacts: string,
   context: SourceContext,
 ): FinalSourceState {
-  mkdirSync(artifacts, { recursive: true });
+  const startedAt = Date.now();
   const finalDeadline = Math.min(
-    Date.now() + 120000,
+    startedAt + 120000,
     (context.workDeadlineMs ?? workDeadline()) + 120000,
   );
+  const checkDeadline = (): void => {
+    if (Date.now() >= finalDeadline) throw new Error("Complete final-source deadline reached");
+  };
+  checkDeadline();
+  mkdirSync(artifacts, { recursive: true });
+  checkDeadline();
   writeJson(join(artifacts, "final-source-started.json"), {
     source,
-    startedAt: Date.now(),
+    startedAt,
     absoluteDeadline: finalDeadline,
     finalizationBudgetMs: 120000,
     workContinuationAllowed: false,
@@ -45,14 +54,23 @@ export function retainFinalSource(
   const failed = (label: string, error: unknown): void => {
     const message = error instanceof Error ? error.message : String(error);
     errors.push(`${label}: ${message}`);
-    writeJson(join(artifacts, `${label}.file.json`), { complete: false, error: message });
+    try {
+      writeJson(join(artifacts, `${label}.file.json`), { complete: false, error: message });
+    } catch (receiptError: unknown) {
+      errors.push(
+        `${label} failure receipt: ${receiptError instanceof Error ? receiptError.message : "unavailable"}`,
+      );
+    }
   };
   const execute = (args: readonly string[], name: string): Buffer | null => {
     try {
-      return run("git", args, source, artifacts, name, process.env, {
+      checkDeadline();
+      const bytes = run("git", args, source, artifacts, name, process.env, {
         childTimeoutMs: 15000,
         absoluteDeadlineMs: finalDeadline,
       });
+      checkDeadline();
+      return bytes;
     } catch (error: unknown) {
       failed(name, error);
       return null;
@@ -74,15 +92,20 @@ export function retainFinalSource(
   for (const [path, expected] of Object.entries(context.expectedLocks ?? locks)) {
     const label = "final-lock-" + path.replaceAll("/", "-");
     try {
+      checkDeadline();
       const bytes = readFileSync(join(source, path));
+      checkDeadline();
       writeFileSync(join(artifacts, `${label}.bin`), bytes);
+      checkDeadline();
       const actual = sha(bytes);
+      checkDeadline();
       writeJson(join(artifacts, `${label}.file.json`), {
         path,
         bytes: bytes.length,
         sha256: actual,
         expected,
       });
+      checkDeadline();
       lockFiles[path] = { expected, actual, bytes: bytes.length };
     } catch (error: unknown) {
       failed(label, error);
@@ -93,6 +116,7 @@ export function retainFinalSource(
   let tree: string | null = null;
   let status: string | null = null;
   try {
+    checkDeadline();
     if (headBytes !== null) {
       const pair = decode(headBytes).trim().split("\n");
       if (pair.length !== 2 || pair.some((value) => !/^[a-f0-9]{40}$/.test(value)))
@@ -104,17 +128,22 @@ export function retainFinalSource(
       tree = second;
     }
     if (statusBytes !== null) status = decode(statusBytes);
+    checkDeadline();
   } catch (error: unknown) {
     failed("final-source-decode", error);
   }
+  const completedAt = Date.now();
+  const deadlineExceeded = completedAt >= finalDeadline;
+  if (deadlineExceeded) errors.push("Complete final-source deadline reached");
   const matchesExpected =
+    !deadlineExceeded &&
     errors.length === 0 &&
     head === context.sourceSha &&
     tree === context.sourceTree &&
     status === "" &&
     diffBytes?.length === 0 &&
     Object.values(lockFiles).every((lock) => lock.actual === lock.expected);
-  const state: FinalSourceState = {
+  let state: FinalSourceState = {
     expectedSource: context.sourceSha,
     expectedTree: context.sourceTree,
     head,
@@ -124,8 +153,18 @@ export function retainFinalSource(
     lockFiles,
     errors,
     matchesExpected,
+    absoluteDeadline: finalDeadline,
+    completedAt,
+    deadlineExceeded,
   };
   writeJson(join(artifacts, "final-source-state.json"), json(state));
+  const afterWrite = Date.now();
+  if (afterWrite >= finalDeadline && !state.deadlineExceeded) {
+    errors.push("Final state retention completed after the full deadline");
+    state = { ...state, matchesExpected: false, deadlineExceeded: true, completedAt: afterWrite };
+    // Reporting refusal cannot authorize further qualification work.
+    writeJson(join(artifacts, "final-source-state.json"), json(state));
+  }
   return state;
 }
 

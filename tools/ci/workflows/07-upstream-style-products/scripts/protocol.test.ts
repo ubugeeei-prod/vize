@@ -1,20 +1,9 @@
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync, mkdirSync, mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import {
-  array,
-  decode,
-  json,
-  object,
-  parse,
-  run,
-  sha,
-  string,
-  type Json,
-} from "./literal-style-io.ts";
+import { array, decode, json, object, parse, string, type Json } from "./literal-style-io.ts";
 import { cases } from "./inputs.ts";
 import { assertStderrBytes, compareNative, expectedInput } from "./native-comparison.ts";
 import { diagnosticFromAst, expectedAssociation, hostedReference } from "./reference-contract.ts";
@@ -28,7 +17,6 @@ import {
 } from "./protocol.ts";
 import { assertDocSourceNames, docSummary, selectedSummary } from "./runtime-summary.ts";
 import { assertRegistryExtension } from "./source-guard.ts";
-import { withFinalSource } from "./literal-style-final-source.ts";
 const source =
   process.env.VIZE_UPSTREAM_PROTOCOL_SOURCE ??
   resolve(fileURLToPath(new URL("../../../../..", import.meta.url)));
@@ -337,98 +325,6 @@ await test("helper custody admits only seven enforced additions and preserves ev
     assert.throws(() => assertRegistryExtension(base, changed, files));
   assert.throws(() => assertRegistryExtension(base, valid, files.slice(1)));
 });
-await test("final retention preserves values and original errors and refuses dirty or unwritable post-state", async (testContext) => {
-  const folder = process.env.VIZE_UPSTREAM_FINAL_CONTROLS ?? join(tmpdir(), "vize-final-controls");
-  mkdirSync(folder, { recursive: true });
-  const root = mkdtempSync(join(folder, "case-"));
-  const source = join(root, "source");
-  const setup = join(root, "setup");
-  mkdirSync(source);
-  const lock = Buffer.from("actual finite lock witness\n");
-  writeFileSync(join(source, "Cargo.lock"), lock);
-  run("git", ["init", "--initial-branch=main"], source, setup, "init");
-  run("git", ["add", "Cargo.lock"], source, setup, "add");
-  run(
-    "git",
-    [
-      "-c",
-      "core.hooksPath=/dev/null",
-      "-c",
-      "user.name=Source control",
-      "-c",
-      "user.email=source-control@example.invalid",
-      "commit",
-      "-m",
-      "retain lock witness",
-    ],
-    source,
-    setup,
-    "commit",
-  );
-  const pair = decode(run("git", ["rev-parse", "HEAD", "HEAD^{tree}"], source, setup, "head"))
-    .trim()
-    .split("\n");
-  const [sourceSha, sourceTree] = pair;
-  assert(pair.length === 2 && sourceSha !== undefined && sourceTree !== undefined);
-  assert(/^[a-f0-9]{40}$/.test(sourceSha) && /^[a-f0-9]{40}$/.test(sourceTree));
-  const context = { sourceSha, sourceTree, expectedLocks: { "Cargo.lock": sha(lock) } };
-  const value = { original: "value" };
-  assert.equal(
-    await withFinalSource(async () => value, source, join(root, "success"), context),
-    value,
-  );
-  const state = (name: string) =>
-    object(
-      parse(readFileSync(join(root, name, "final-source-state.json"))),
-      "actual retained state",
-    );
-  assert.equal(state("success").matchesExpected, true);
-  const original = new Error("original work failure");
-  const failedWork = async (): Promise<never> => {
-    throw original;
-  };
-  await assert.rejects(
-    withFinalSource(failedWork, source, join(root, "work-failure"), context),
-    (error) => error === original,
-  );
-  assert.equal(state("work-failure").matchesExpected, true);
-  writeFileSync(join(source, "Cargo.lock"), "changed bytes\n");
-  await assert.rejects(withFinalSource(async () => value, source, join(root, "dirty"), context));
-  assert.equal(state("dirty").matchesExpected, false);
-  await assert.rejects(
-    withFinalSource(failedWork, source, join(root, "dirty-failure"), context),
-    (error) => error === original,
-  );
-  assert.equal(state("dirty-failure").matchesExpected, false);
-  const blocked = join(root, "not-a-directory");
-  writeFileSync(blocked, "retention and error receipt cannot be written here");
-  const messages: string[] = [];
-  const stderr = testContext.mock.method(process.stderr, "write", (message: unknown) => {
-    assert(typeof message === "string");
-    messages.push(message);
-    return true;
-  });
-  await assert.rejects(
-    withFinalSource(failedWork, source, blocked, context),
-    (error) => error === original,
-  );
-  await assert.rejects(withFinalSource(async () => value, source, blocked, context));
-  assert.equal(messages.length, 2);
-  assert(messages.every((message) => message.includes("Final source verification failed")));
-  stderr.mock.restore();
-  const loggingError = new Error("stderr logging also failed");
-  testContext.mock.method(process.stderr, "write", () => {
-    throw loggingError;
-  });
-  await assert.rejects(
-    withFinalSource(failedWork, source, blocked, context),
-    (error) => error === original,
-  );
-  await assert.rejects(
-    withFinalSource(async () => value, source, blocked, context),
-    (error) => error !== loggingError,
-  );
-});
 await test("original valueless attribute spans keep the owning scanner's separator bytes", () => {
   for (const fixture of input) {
     const expected = object(expectedInput(fixture), "whole expected original input");
@@ -468,8 +364,32 @@ await test("Less normalized source content retains its typed refusal and the ful
   const actual = array(packet.rows, "all rows").find(
     (value) => object(value, "row").id === fixture.id,
   );
-  const outcome = object(object(actual, "Less row").outcome, "complete Less result");
+  const actualRow = object(actual, "Less row");
+  const outcome = object(actualRow.outcome, "complete Less result");
   assert.equal(outcome.rawMap, reference.rawMap);
-  outcome.association = { kind: "body", sources: [] };
-  assert.throws(() => compareNative(packet, input, references, providers));
+  const wrong = { kind: "body", sources: [] };
+  outcome.association = wrong;
+  const process = object(actualRow.process, "Less process");
+  const wire = object(
+    parse(
+      Buffer.from(
+        array(process.response, "response").map((value) => {
+          assert(typeof value === "number");
+          return value;
+        }),
+      ),
+    ),
+    "whole Less wire",
+  );
+  const output = object(object(wire.outcome, "wire result").output, "wire output");
+  const sourceMap = object(output.sourceMap, "unchanged raw Less map");
+  assert.equal(sourceMap.raw, reference.rawMap);
+  sourceMap.association = wrong;
+  const bytes = Buffer.from(JSON.stringify(wire));
+  process.response = [...bytes];
+  process.responseBytes = bytes.length;
+  assert.throws(
+    () => compareNative(packet, input, references, providers),
+    /EntrypointContentMismatch/,
+  );
 });

@@ -1,29 +1,32 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import test from "node:test";
+import test, { type TestContext } from "node:test";
 import { runWithRetainedCapture } from "./capture-retention.ts";
 import { decode, object, parse, run, sha } from "./literal-style-io.ts";
 import { assertExecutedHelpers, assertObserverChanges, observerChanges } from "./source-guard.ts";
 
-function root(): string {
+function root(context: TestContext): string {
   const folder = process.env.VIZE_UPSTREAM_FINAL_CONTROLS ?? tmpdir();
   mkdirSync(folder, { recursive: true });
-  return mkdtempSync(join(folder, "controller-custody-"));
+  const directory = mkdtempSync(join(folder, "controller-custody-"));
+  if (process.env.VIZE_UPSTREAM_FINAL_CONTROLS === undefined)
+    context.after(() => rmSync(directory, { recursive: true, force: true }));
+  return directory;
 }
-await test("capture credit requires retained raw bytes and digest while producer errors stay primary", () => {
-  const directory = root();
-  const capture = join(directory, "actual-capture.json");
+await test("capture credit requires retained raw bytes and digest while producer errors stay primary", (context) => {
+  const directory = root(context);
   const raw = Buffer.from("complete original producer bytes\n");
-  writeFileSync(capture, raw);
   for (const [index, failure] of [new Error("producer failed"), null, undefined].entries()) {
     const artifacts = join(directory, "failed-" + index);
+    const capture = join(directory, "capture-" + index + ".json");
     mkdirSync(artifacts);
     assert.throws(
       () =>
         runWithRetainedCapture(
           () => {
+            writeFileSync(capture, raw);
             throw failure;
           },
           capture,
@@ -40,9 +43,10 @@ await test("capture credit requires retained raw bytes and digest while producer
     assert.equal(receipt.producerErrorPreserved, true);
   }
   const artifacts = join(directory, "successful");
+  const capture = join(directory, "successful-capture.json");
   mkdirSync(artifacts);
   assert.deepEqual(
-    runWithRetainedCapture(() => {}, capture, artifacts),
+    runWithRetainedCapture(() => writeFileSync(capture, raw), capture, artifacts),
     raw,
   );
   const receipt = object(
@@ -54,65 +58,75 @@ await test("capture credit requires retained raw bytes and digest while producer
   assert.equal(receipt.producerErrorPreserved, false);
 });
 await test("failed raw or receipt writes never qualify and even failed fallback logging preserves errors", (context) => {
-  const directory = root();
-  const capture = join(directory, "capture.json");
-  writeFileSync(capture, "complete capture");
+  const directory = root(context);
   const original = new Error("original producer failure");
   const logging = new Error("stderr also unavailable");
   context.mock.method(process.stderr, "write", () => {
     throw logging;
   });
-  for (const file of ["native-capture.raw.json", "native-capture.file.json"]) {
-    const artifacts = join(directory, file);
-    mkdirSync(artifacts);
-    mkdirSync(join(artifacts, file));
-    assert.throws(
-      () => runWithRetainedCapture(() => {}, capture, artifacts),
-      (error) => error instanceof Error && error !== logging,
-    );
+  for (const [index, file] of [
+    "native-capture.raw.json",
+    "native-capture.file.json",
+    "not-a-directory",
+  ].entries()) {
+    for (const fails of [false, true]) {
+      const label = index + "-" + String(fails);
+      const artifacts = join(directory, "artifacts-" + label);
+      const capture = join(directory, "capture-" + label + ".json");
+      if (file === "not-a-directory") writeFileSync(artifacts, "blocked custody");
+      else mkdirSync(artifacts);
+      assert.throws(
+        () =>
+          runWithRetainedCapture(
+            () => {
+              writeFileSync(capture, "complete capture");
+              if (file !== "not-a-directory") mkdirSync(join(artifacts, file));
+              if (fails) throw original;
+            },
+            capture,
+            artifacts,
+          ),
+        (error) => (fails ? error === original : error instanceof Error && error !== logging),
+      );
+      assert.equal(readFileSync(capture, "utf8"), "complete capture");
+      if (file === "native-capture.file.json")
+        assert.deepEqual(
+          readFileSync(join(artifacts, "native-capture.raw.json")),
+          readFileSync(capture),
+        );
+    }
+  }
+});
+await test("preexisting capture or retained evidence is preserved and never attributed to a new attempt", (context) => {
+  const directory = root(context);
+  for (const [index, leaf] of [
+    "capture.json",
+    "native-capture.raw.json",
+    "native-capture.file.json",
+  ].entries()) {
+    const folder = join(directory, String(index));
+    mkdirSync(folder);
+    const capture = join(folder, "capture.json");
+    const witness = join(folder, leaf);
+    writeFileSync(witness, "prior immutable evidence");
+    let called = false;
     assert.throws(
       () =>
         runWithRetainedCapture(
           () => {
-            throw original;
+            called = true;
           },
           capture,
-          artifacts,
+          folder,
         ),
-      (error) => error === original,
+      /fresh paths/,
     );
-    if (file === "native-capture.raw.json") {
-      const receipt = object(
-        parse(readFileSync(join(artifacts, "native-capture.file.json"))),
-        "failed receipt",
-      );
-      assert.equal(receipt.retentionFailed, true);
-    } else
-      assert.deepEqual(
-        readFileSync(join(artifacts, "native-capture.raw.json")),
-        readFileSync(capture),
-      );
+    assert.equal(called, false);
+    assert.equal(readFileSync(witness, "utf8"), "prior immutable evidence");
   }
-  const blocked = join(directory, "not-a-directory");
-  writeFileSync(blocked, "neither raw copy nor fallback receipt can be written");
-  assert.throws(
-    () =>
-      runWithRetainedCapture(
-        () => {
-          throw original;
-        },
-        capture,
-        blocked,
-      ),
-    (error) => error === original,
-  );
-  assert.throws(
-    () => runWithRetainedCapture(() => {}, capture, blocked),
-    (error) => error instanceof Error && error !== logging,
-  );
 });
-await test("staged helper custody rejects changed executed bytes despite matching source pins", () => {
-  const directory = root();
+await test("staged helper custody rejects changed executed bytes despite matching source pins", (context) => {
+  const directory = root(context);
   const source = join(directory, "source");
   const executed = join(directory, "executed");
   const artifacts = join(directory, "artifacts");
@@ -136,14 +150,15 @@ await test("staged helper custody rejects changed executed bytes despite matchin
     /source helper pin/,
   );
 });
-await test("observer boundary checks the forbidden old path of an actual identical-file rename", () => {
-  const directory = root();
+await test("observer boundary checks the forbidden old path of an actual identical-file rename", (context) => {
+  const directory = root(context);
   const source = join(directory, "source");
   const artifacts = join(directory, "artifacts");
   mkdirSync(source);
   const git = (args: readonly string[], name: string): Buffer =>
     run("git", args, source, artifacts, name, process.env, { childTimeoutMs: 15000 });
   git(["init", "--initial-branch=main"], "init");
+  git(["config", "commit.gpgSign", "true"], "enable-signing");
   writeFileSync(join(source, "production.ts"), "export const existing = true;\n");
   const commit = (name: string): void => {
     git(["add", "."], "add-" + name);
@@ -153,6 +168,8 @@ await test("observer boundary checks the forbidden old path of an actual identic
         "core.hooksPath=/dev/null",
         "-c",
         "user.name=Source control",
+        "-c",
+        "commit.gpgSign=false",
         "-c",
         "user.email=source-control@example.invalid",
         "commit",

@@ -1,9 +1,20 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  closeSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  openSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import test from "node:test";
+import test, { after } from "node:test";
+import { observeGroupDrain } from "./literal-style-process-owner.ts";
+import { assertExpectedOwner } from "./literal-style-owner-failure-fixture.ts";
 import { fileURLToPath } from "node:url";
 import { decode, keys, object, readJson, run, sha, writeJson } from "./literal-style-io.ts";
 
@@ -11,6 +22,8 @@ const folder = dirname(fileURLToPath(import.meta.url));
 const root =
   process.env.VIZE_UPSTREAM_OWNER_CONTROLS ?? mkdtempSync(join(tmpdir(), "vize-owner-controls-"));
 mkdirSync(root, { recursive: true });
+if (process.env.VIZE_UPSTREAM_OWNER_CONTROLS === undefined)
+  after(() => rmSync(root, { recursive: true, force: true }));
 await test("failure to retain a spawned child's receipt kills it and retains a refused terminal result", () => {
   const custody = mkdtempSync(join(root, "receipt-failure-"));
   const started = join(custody, "blocked-started.json");
@@ -84,7 +97,12 @@ await test("an externally signalled owner triggers known-group cleanup without i
       { absoluteDeadlineMs: Date.now() + 5000, childTimeoutMs: 4000 },
     ),
   );
+  assert.equal(existsSync(join(custody, "signalled-owner.child-status.json")), false);
   const owner = object(readJson(join(custody, "signalled-owner.status.json")), "raw owner status");
+  assert.equal(owner.rawComplete, false);
+  assert.equal(owner.hashesProvisional, true);
+  assert.equal(owner.childOutcomeKnown, false);
+  assert.equal(object(owner.recovery, "unknown selected-group recovery").groupDrained, null);
   assert.equal(owner.ownerSignal, "SIGKILL");
   assert.equal(owner.ownerStatus, null);
   const pid = readFileSync(pidPath, "utf8");
@@ -118,4 +136,29 @@ await test("an externally signalled owner triggers known-group cleanup without i
     assert(Date.now() < deadline, "selected child still executes after owner failure");
     await new Promise<void>((resolve) => setTimeout(resolve, 5));
   }
+});
+
+await test("fixture signals only an explicitly matching original parent PID", () => {
+  assert.equal(assertExpectedOwner(String(process.ppid)), process.ppid);
+  for (const value of [undefined, "0", "1", "NaN", String(process.ppid + 1)])
+    assert.throws(() => assertExpectedOwner(value), /Expected original owner PID/);
+});
+await test("group absence observed after its deadline is a timeout while on-time absence stays eligible", async (context) => {
+  let now = 100;
+  context.mock.method(Date, "now", () => now);
+  context.mock.method(process, "kill", () => {
+    const error = new Error("group absent");
+    Object.assign(error, { code: "ESRCH" });
+    now = 201;
+    throw error;
+  });
+  const late = await observeGroupDrain(23456, 200);
+  assert.equal(late.groupDrained, true);
+  assert.equal(late.forcedCleanup, false);
+  assert.equal(late.timedOut, true);
+  now = 100;
+  const onTime = await observeGroupDrain(23456, 300);
+  assert.equal(onTime.groupDrained, true);
+  assert.equal(onTime.forcedCleanup, false);
+  assert.equal(onTime.timedOut, false);
 });

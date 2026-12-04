@@ -194,7 +194,15 @@ export function sourceGuard(source: string, artifacts: string): Json {
   );
   const helperOrigin = keys(
     readJson(join(source, prefix, "scripts/helper-origin.json")),
-    ["schema", "source", "sourceRun", "sourceArtifactSha256", "files", "byteIdentical"],
+    [
+      "schema",
+      "source",
+      "sourceRun",
+      "sourceArtifactSha256",
+      "files",
+      "byteIdentical",
+      "finalizerRetainerPrefixUnchanged",
+    ],
     "qualified helper origin",
   );
   assertRegistryExtension(
@@ -217,10 +225,18 @@ export function helperGuard(source: string, artifacts: string): Json {
   const directory = join(source, prefix, "scripts");
   const origin = keys(
     readJson(join(directory, "helper-origin.json")),
-    ["schema", "source", "sourceRun", "sourceArtifactSha256", "files", "byteIdentical"],
+    [
+      "schema",
+      "source",
+      "sourceRun",
+      "sourceArtifactSha256",
+      "files",
+      "byteIdentical",
+      "finalizerRetainerPrefixUnchanged",
+    ],
     "qualified helper provenance",
   );
-  assert.equal(origin.schema, "vize-upstream-result-helper-origin-v3");
+  assert.equal(origin.schema, "vize-upstream-result-helper-origin-v4");
   assert.equal(origin.source, "992bc2d4ae28e14e80386ef10376901d6ec4ce93");
   assert.equal(origin.sourceRun, 46988630859);
   assert.equal(
@@ -228,6 +244,7 @@ export function helperGuard(source: string, artifacts: string): Json {
     "c5a40db0979d97cab121de8c8461a25e35b2f7ca4d56725698871bc7bd4a49dc",
   );
   assert.equal(origin.byteIdentical, false);
+  assert.equal(origin.finalizerRetainerPrefixUnchanged, false);
   const executed = assertExecutedHelpers(
     directory,
     dirname(fileURLToPath(import.meta.url)),
@@ -269,11 +286,11 @@ export function helperGuard(source: string, artifacts: string): Json {
         const marker = Buffer.from("export async function withFinalSource");
         const before = actual.indexOf(marker);
         const after = current.indexOf(marker);
-        assert(before > 0 && before === after);
-        assert.deepEqual(
+        assert(before > 0 && after > 0);
+        assert.notDeepEqual(
           current.subarray(0, after),
           actual.subarray(0, before),
-          "qualified raw final-source retainer unchanged; only wrapper refactored",
+          "v4 whole retainer is changed and needs current deadline/failure controls",
         );
       }
     } else assert.equal(sha(actual), row.sha256);
@@ -300,6 +317,7 @@ export function helperGuard(source: string, artifacts: string): Json {
     unchangedRuntimeCopies: names.length - changedNames.length,
     modifiedRuntimeHelpers: changedNames,
     finalizerWrapperRequiresCurrentControls: true,
+    finalizerWholeRetainerRequiresCurrentControls: true,
     historicalFinalizerPreserved: true,
   });
 }
