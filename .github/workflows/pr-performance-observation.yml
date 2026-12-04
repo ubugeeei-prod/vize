@@ -196,5 +196,6 @@ jobs:
         with:
           name: linked-editing-method-v4-original-roots-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ env.VIZE_LINKED_ROOT }}
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
