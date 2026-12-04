@@ -4,9 +4,9 @@
 //! Embedded markup keeps its existing attribute projection; no Relief nodes,
 //! expression indexes, value decoders or attribute vectors are constructed.
 
-use super::l2::surface::{offset_in, token_range};
+use super::l2::surface::{SurfaceDirective, attr_span, offset_in, token_range};
 use super::lint_listeners::LintListener;
-use super::{MarkupDocument, MarkupDocumentInner, MarkupElement};
+use super::{MarkupBindingKind, MarkupDocument, MarkupDocumentInner, MarkupElement};
 use crate::ir::ByteRange;
 use vize_l1::framework::vue::directive::{DirectivePrefix, DirectiveSyntax, VueDirectives};
 use vize_l1::markup::{Attribute, Element, SurfaceChild};
@@ -35,6 +35,59 @@ pub(crate) struct LintHeaderAttribute<'a> {
 }
 
 impl<'a> LintHeader<'a> {
+    /// Exact authored key findings on a template without its own list directive.
+    /// The L1 plane needs names and ranges only, with no L2 item matching or
+    /// value projection. Embedded projections retain their normalized contract.
+    pub(crate) fn walk_template_keys(&self, visitor: &mut impl FnMut(u32, ByteRange)) {
+        match self.inner {
+            HeaderInner::Surface {
+                element,
+                source,
+                frozen,
+            } => {
+                if element.tag() != "template"
+                    || (!frozen
+                        && element.open.attrs.iter().any(|attribute| {
+                            SurfaceDirective::parse(attribute.name.text)
+                                .is_some_and(|directive| directive.name == "for")
+                        }))
+                {
+                    return;
+                }
+                let start = offset_in(source, element.open.lt_name.text);
+                for attribute in &element.open.attrs {
+                    if attribute.name.text == "key"
+                        || (!frozen
+                            && SurfaceDirective::parse(attribute.name.text).is_some_and(
+                                |directive| {
+                                    directive.name == "bind"
+                                        && directive.arg_static
+                                        && directive.arg == Some("key")
+                                },
+                            ))
+                    {
+                        let span = attr_span(source, attribute);
+                        visitor(start, ByteRange::new(span.start, span.end));
+                    }
+                }
+            }
+            HeaderInner::Markup(element) => {
+                if element.tag() != "template" || element.has_own_v_for() {
+                    return;
+                }
+                element.walk_bindings(&mut |binding| {
+                    if binding.arg_name() == Some("key")
+                        && (binding.kind() == MarkupBindingKind::Attribute
+                            || (binding.kind() == MarkupBindingKind::Bind
+                                && binding.argument_is_static()))
+                    {
+                        visitor(element.range().start, binding.range());
+                    }
+                });
+            }
+        }
+    }
+
     pub(crate) fn walk_listeners(&self, visitor: &mut impl FnMut(LintListener<'a>)) {
         match self.inner {
             HeaderInner::Surface {

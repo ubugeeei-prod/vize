@@ -21,6 +21,7 @@ const TEMPLATES: &[&str] = &[
     r#"<template :key="a"/><template v-bind:key="b"/><template :key/>"#,
     r#"<template :key="a" key="b" v-bind:key="c" :[key]="d" KEY="e"/>"#,
     r#"<template :KEY="a" v-bind:[key]="b" v-key="c" key-name="d"/>"#,
+    r#"<template .key="a" :key.prop="b" v-bind:key.camel="c" :[key].prop="d"/>"#,
     r#"<Template key="a"/><other:template key="b"/><div key="c"/>"#,
     r#"<template v-for="item in items" :key="item.id"><span/></template>"#,
     r#"<template key="a" v-for="item in items"/><template v-for="item in items" key="b"/>"#,

@@ -21,9 +21,9 @@
 //! </template>
 //! ```
 
-use crate::context::LintContext;
+use crate::context::{CallbackSite, LintContext};
 use crate::diagnostic::Severity;
-use crate::markup::{MarkupBindingKind, MarkupContext, MarkupElement, MarkupRule, MarkupTraversal};
+use crate::markup::{MarkupContext, MarkupDocument, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use vize_relief::{ElementNode, PropNode};
 
@@ -44,26 +44,22 @@ impl MarkupRule for NoTemplateKey {
     }
 
     fn traversal(&self) -> MarkupTraversal {
-        MarkupTraversal::Elements
+        MarkupTraversal::Document
     }
 
-    fn enter_element<'a>(&self, ctx: &mut MarkupContext<'_, 'a>, element: &MarkupElement<'a>) {
-        if element.tag() != "template" || element.has_own_v_for() {
-            return;
-        }
-        element.walk_bindings(&mut |binding| {
-            if binding.arg_name() == Some("key")
-                && (binding.kind() == MarkupBindingKind::Attribute
-                    || (binding.kind() == MarkupBindingKind::Bind && binding.argument_is_static()))
-            {
+    fn enter_document(&self, ctx: &mut MarkupContext<'_, '_>, document: &MarkupDocument) {
+        document.walk_lint_headers(&mut |element| {
+            element.walk_template_keys(&mut |start, range| {
                 let lint = ctx.lint();
+                lint.replay_callback_site(CallbackSite::Element(start));
                 lint.error_at_with_help(
                     lint.t("vue/no-template-key.message"),
-                    binding.range(),
+                    range,
                     lint.t("vue/no-template-key.help"),
                 );
-            }
+            });
         });
+        ctx.lint().replay_callback_site(CallbackSite::Template);
     }
 }
 
