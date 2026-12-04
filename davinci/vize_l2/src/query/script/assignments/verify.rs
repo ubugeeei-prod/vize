@@ -49,12 +49,12 @@ impl<'p, 'a> LiteralAssignments<'p, 'a> {
         &self,
         rows: &'r [Row],
     ) -> Result<CheckedAssignments<'r, 'p, 'a>, AssignmentError> {
-        let source = self.original.block();
+        let source = self.original().block();
         let mut claims = rows.iter();
         // Enumerate the original AST independently of the evidence producer.
         // In particular a missed statement cannot silently disappear from a
         // proof that Patina relies on to account for every possible write.
-        for stmt in &self.original.parsed().program.body {
+        for stmt in &self.original().parsed().program.body {
             let (variables, exported) = match stmt {
                 Statement::EmptyStatement(_) => continue,
                 Statement::VariableDeclaration(v) if !v.declare => (Some(v), false),
@@ -88,7 +88,7 @@ impl<'p, 'a> LiteralAssignments<'p, 'a> {
         }
         Ok(CheckedAssignments {
             rows,
-            original: self.original,
+            original: self.original(),
         })
     }
 }

@@ -220,6 +220,7 @@ mod fmt_template_expression_print_width_cli;
 mod fmt_template_sole_child_print_width_cli;
 mod fmt_trailing_line_comment_cli;
 mod fmt_typed_arrow_last_argument_cli;
+mod fmt_unquoted_slashes_cli;
 mod fmt_v_for_alias_cli;
 mod fmt_vue2_filters_cli;
 mod fmt_vue_ownership_cli;
