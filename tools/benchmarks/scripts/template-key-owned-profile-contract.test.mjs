@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import {
   LABELS,
   TEST,
   observations,
   peakRss,
+  releaseTestLayout,
   releaseTestCommand,
   requireTest,
   selectExecutable,
@@ -192,10 +194,64 @@ test("host Cargo config admits only the pinned Wild setup recipe", () => {
 
 const artifact = () => ({
   reason: "compiler-artifact",
+  package_id: "path+file:///head/crates/vize_patina#0.474.0",
+  manifest_path: "/head/crates/vize_patina/Cargo.toml",
   target: { name: "vize_patina", kind: ["lib"], src_path: "/head/crates/vize_patina/src/lib.rs" },
   profile: { test: true, opt_level: "3", debug_assertions: false, overflow_checks: false },
   fresh: false,
-  executable: "/fresh/release/deps/vize_patina-abc",
+  executable: "/fresh/release/deps/vize_patina-0123456789abcdef",
+  filenames: ["/fresh/release/deps/vize_patina-0123456789abcdef"],
+});
+
+test("the unchanged real Cargo 1.100 receipt proves the strict hashed layout", () => {
+  // Exact CLI libtest record from run 47354375072 / job 145114883720.
+  // Only the following adaptation is synthetic; Patina's actual record is
+  // retained by its own campaign before any observation can be accepted.
+  const actual = JSON.parse(
+    readFileSync(
+      new URL("./fixtures/template-key-known-cargo-artifact.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  const source = "/home/runner/_work/vize/vize/head";
+  const target = "/home/runner/_work/_temp/autofix-owned-profile-47354375072-1";
+  releaseTestLayout(actual.executable, target, "vize");
+  const executable = actual.executable
+    .replaceAll("/vize/69", "/vize_patina/69")
+    .replace("/out/vize-", "/out/vize_patina-");
+  const patina = {
+    ...actual,
+    package_id: actual.package_id.replace("/crates/vize#", "/crates/vize_patina#"),
+    manifest_path: `${source}/crates/vize_patina/Cargo.toml`,
+    target: {
+      ...actual.target,
+      name: "vize_patina",
+      src_path: `${source}/crates/vize_patina/src/lib.rs`,
+    },
+    executable,
+    filenames: [executable],
+  };
+  assert.equal(selectExecutable([patina], source, target), patina);
+  for (const changed of [
+    executable.replace("/release/", "/debug/"),
+    executable.replace("/release/", "/release-extra/"),
+    executable.replace("/out/vize_patina-69ba9349817de613", "/out/vize_patina-0000000000000000"),
+    executable.replace("/build/vize_patina/", "/build/vize/"),
+    `${target}/release/../outside/vize_patina-69ba9349817de613`,
+  ])
+    assert.throws(() =>
+      selectExecutable([{ ...patina, executable: changed, filenames: [changed] }], source, target),
+    );
+  assert.throws(() =>
+    selectExecutable([{ ...patina, manifest_path: actual.manifest_path }], source, target),
+  );
+  assert.throws(() =>
+    selectExecutable([{ ...patina, filenames: [actual.executable] }], source, target),
+  );
+  assert.throws(() => selectExecutable([{ ...patina, target: actual.target }], source, target));
+  assert.throws(() =>
+    selectExecutable([{ ...patina, package_id: actual.package_id }], source, target),
+  );
 });
 test("executable must be the one fresh release test artifact from the exact source", () => {
   assert.equal(selectExecutable([artifact()], "/head", "/fresh").executable, artifact().executable);

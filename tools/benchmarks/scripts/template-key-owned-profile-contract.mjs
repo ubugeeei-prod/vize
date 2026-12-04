@@ -141,6 +141,18 @@ export function validateHostCargoConfig(text, wild) {
   );
 }
 
+export function releaseTestLayout(executable, target, crateName) {
+  assert.match(crateName, /^[a-z][a-z0-9_]*$/u);
+  assert.equal(typeof executable, "string");
+  assert(executable.startsWith(`${target}/release/`), "artifact outside the release target");
+  const suffix = executable.slice(`${target}/release/`.length);
+  assert(
+    new RegExp(`^deps/${crateName}-[a-f0-9]{16}$`, "u").test(suffix) ||
+      new RegExp(`^build/${crateName}/([a-f0-9]{16})/out/${crateName}-\\1$`, "u").test(suffix),
+    "unknown release library test layout",
+  );
+}
+
 export function selectExecutable(records, source, target) {
   const entries = records.filter(
     (row) =>
@@ -151,15 +163,16 @@ export function selectExecutable(records, source, target) {
   );
   assert.equal(entries.length, 1);
   const entry = entries[0];
+  assert.equal(entry.package_id, `path+file://${source}/crates/vize_patina#0.474.0`);
+  assert.equal(entry.manifest_path, `${source}/crates/vize_patina/Cargo.toml`);
+  assert.deepEqual(entry.target.kind, ["lib"]);
   assert.equal(entry.target.src_path, `${source}/crates/vize_patina/src/lib.rs`);
   assert.equal(entry.profile.opt_level, "3");
   assert.equal(entry.profile.debug_assertions, false);
   assert.equal(entry.profile.overflow_checks, false);
   assert.equal(entry.fresh, false);
-  assert.equal(typeof entry.executable, "string");
-  assert(
-    entry.executable.startsWith(`${target}/release/deps/`) && !entry.executable.includes("/../"),
-  );
+  releaseTestLayout(entry.executable, target, "vize_patina");
+  assert.deepEqual(entry.filenames, [entry.executable]);
   return entry;
 }
 
