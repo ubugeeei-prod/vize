@@ -2,6 +2,7 @@ import type { VizeNuxtCompilerOptions } from "./compiler-options.ts";
 import type { VizeNuxtOptions } from "./options.ts";
 import { splitNuxtCompilerDefaults } from "./compiler-option-bridge.ts";
 import { placeVizeCompileStage } from "./host-vue-bridge.ts";
+import { patchNuxtSsrStylesPlugin, type NuxtSsrStylesVitePlugin } from "./ssr-styles-bridge.ts";
 import { setupNuxtTemplateDiagnostics } from "./template-diagnostics.ts";
 import { resolve } from "node:path";
 
@@ -64,8 +65,9 @@ export async function setupNuxtViteCompiler(
   // The host compiler's node transforms report Nuxt's template diagnostics.
   setupNuxtTemplateDiagnostics(nuxt, host.vite.plugins);
   const stage = plugins.find((plugin) => plugin.name === "vite-plugin-vize:sfc");
-  if (!stage) return;
   nuxt.hook("vite:configResolved", (config) => {
-    placeVizeCompileStage((config as { plugins: unknown[] }).plugins, stage);
+    const resolved = (config as { plugins: NuxtSsrStylesVitePlugin[] }).plugins;
+    for (const plugin of resolved) patchNuxtSsrStylesPlugin(plugin);
+    if (stage) placeVizeCompileStage(resolved, stage);
   });
 }
