@@ -1,0 +1,279 @@
+{
+  "source": {
+    "base": "2ea06c7ac32ae89ad42ecd63307c4585b6e641a1",
+    "head": "4deda6efd6230870ae1f7df6fa8cda8276a3ec99"
+  },
+  "artifactZipSha256": "b3bb0a13791a3f42f625f1c1243bb01abb4e9865cf01c503f01d77b7348de587",
+  "rawRecords": 98,
+  "phases": {
+    "warmup": 14,
+    "timing": 70,
+    "rss": 14
+  },
+  "distinctEmptySupportedCacheRoots": 98,
+  "completeCheckPacketEquality": {
+    "check": {
+      "fileCount": 1001,
+      "errorCount": 700,
+      "warningCount": 0
+    },
+    "check-max": {
+      "fileCount": 1001,
+      "errorCount": 700,
+      "warningCount": 0
+    }
+  },
+  "builds": {
+    "base": {
+      "sourceSha": "2ea06c7ac32ae89ad42ecd63307c4585b6e641a1",
+      "treeSha": "b4abec0d18dcf2555e5bedf3232b486052fb88ab",
+      "binarySha256": "1a79719c0cf034f24667b5c3f84ac0b44fa2f0bbdce38434ae3ed601f51c2070",
+      "binaryBytes": 82733528,
+      "profile": {
+        "name": "ci-opt",
+        "source": "[profile.release]\n# Release artifacts are benchmarked and shipped from this profile. Fat LTO plus\n# one codegen unit slows local release builds, but it lets LLVM optimize across\n# crate boundaries in the parser/codegen hot paths that dominate CLI and native\n# package benchmarks. The CI profile below stays intentionally cheaper.\nopt-level = 3\nlto = \"fat\"\ncodegen-units = 1\n# CSS and editor boundaries convert dependency panics into diagnostics.\n# Native releases must unwind for those boundaries to protect the process.\npanic = \"unwind\"\ndebug = false\ndebug-assertions = false\noverflow-checks = false\nincremental = false\n\n# Release archives contain the vize CLI directly. Strip the executable's\n# symbols while leaving other release artifacts available for symbolized\n# diagnostics and sampling. For a symbolized CLI build, pass\n# --config 'profile.release.package.vize.strip=\"none\"' to cargo build.\n[profile.release.package.vize]\nstrip = \"symbols\"\n\n# Optimize full-byte fingerprints for ordinary development and inherited CI/test builds.\n[profile.ci-opt]\ninherits = \"release\"\nlto = \"thin\"\ncodegen-units = 16\n\n# TS-44 measures the same stripped CLI payload shipped by the release job.\n[profile.ci-opt.package.vize]\nstrip = \"symbols\"\n\n# Keep transitive upstream consumers (notably the formatter) on the same parser.\n# Published Vize crates use the direct vize_oxc_parser dependency above.",
+        "artifact": {
+          "opt_level": "3",
+          "debuginfo": 0,
+          "debug_assertions": false,
+          "overflow_checks": false,
+          "test": false
+        }
+      },
+      "allocation": false
+    },
+    "head": {
+      "sourceSha": "4deda6efd6230870ae1f7df6fa8cda8276a3ec99",
+      "treeSha": "25f03e424bdefb4c5de6fb461cc9fd62d6d80054",
+      "binarySha256": "e306f3b3406a4f68fa6c3a359738d27923545ee5eda29413f2d34ef2d26f35d4",
+      "binaryBytes": 82732248,
+      "profile": {
+        "name": "ci-opt",
+        "source": "[profile.release]\n# Release artifacts are benchmarked and shipped from this profile. Fat LTO plus\n# one codegen unit slows local release builds, but it lets LLVM optimize across\n# crate boundaries in the parser/codegen hot paths that dominate CLI and native\n# package benchmarks. The CI profile below stays intentionally cheaper.\nopt-level = 3\nlto = \"fat\"\ncodegen-units = 1\n# CSS and editor boundaries convert dependency panics into diagnostics.\n# Native releases must unwind for those boundaries to protect the process.\npanic = \"unwind\"\ndebug = false\ndebug-assertions = false\noverflow-checks = false\nincremental = false\n\n# Release archives contain the vize CLI directly. Strip the executable's\n# symbols while leaving other release artifacts available for symbolized\n# diagnostics and sampling. For a symbolized CLI build, pass\n# --config 'profile.release.package.vize.strip=\"none\"' to cargo build.\n[profile.release.package.vize]\nstrip = \"symbols\"\n\n# Optimize full-byte fingerprints for ordinary development and inherited CI/test builds.\n[profile.ci-opt]\ninherits = \"release\"\nlto = \"thin\"\ncodegen-units = 16\n\n# TS-44 measures the same stripped CLI payload shipped by the release job.\n[profile.ci-opt.package.vize]\nstrip = \"symbols\"\n\n# Keep transitive upstream consumers (notably the formatter) on the same parser.\n# Published Vize crates use the direct vize_oxc_parser dependency above.",
+        "artifact": {
+          "opt_level": "3",
+          "debuginfo": 0,
+          "debug_assertions": false,
+          "overflow_checks": false,
+          "test": false
+        }
+      },
+      "allocation": false
+    }
+  },
+  "sameSource": false,
+  "sameBinaryHash": false,
+  "results": [
+    {
+      "id": "compile",
+      "baseRuns": [
+        211.3524359999999,
+        206.2372109999999,
+        214.036251,
+        194.56560799999988,
+        213.85463800000025
+      ],
+      "headRuns": [
+        209.86318099999994,
+        219.86026000000015,
+        214.43553299999985,
+        210.83373900000015,
+        206.0202419999996
+      ],
+      "pairedRatios": [
+        0.9929536889747513,
+        1.0660552425721093,
+        1.001865487729926,
+        1.0836125724747834,
+        0.9633657886811852
+      ],
+      "medianPairedRatio": 1.001865487729926,
+      "rss": {
+        "base": 31457280,
+        "head": 31195136,
+        "ratio": 0.9916666666666667
+      }
+    },
+    {
+      "id": "lint",
+      "baseRuns": [
+        561.4471279999998,
+        556.5948090000002,
+        571.2195339999998,
+        584.8038189999988,
+        583.2051389999997
+      ],
+      "headRuns": [
+        547.9241280000006,
+        570.31999,
+        556.551907,
+        540.5121279999994,
+        562.5321810000005
+      ],
+      "pairedRatios": [
+        0.9759140276517734,
+        1.0246591969203935,
+        0.9743222594344965,
+        0.924262308895764,
+        0.964552853502892
+      ],
+      "medianPairedRatio": 0.9743222594344965,
+      "rss": {
+        "base": 59244544,
+        "head": 58327040,
+        "ratio": 0.9845132743362832
+      }
+    },
+    {
+      "id": "lint-max",
+      "baseRuns": [
+        55.6589010000007,
+        63.286308000000645,
+        64.21988599999895,
+        58.31286100000034,
+        60.06297600000107
+      ],
+      "headRuns": [
+        59.4098869999998,
+        64.33599499999946,
+        65.86069700000007,
+        56.74548800000048,
+        57.56358999999975
+      ],
+      "pairedRatios": [
+        1.0673923834751795,
+        1.0165863206935504,
+        1.025549889640121,
+        0.97312131538187,
+        0.9583872434159559
+      ],
+      "medianPairedRatio": 1.0165863206935504,
+      "rss": {
+        "base": 95813632,
+        "head": 97779712,
+        "ratio": 1.0205198358413132
+      }
+    },
+    {
+      "id": "fmt",
+      "baseRuns": [
+        194.24191900000005,
+        205.35121299999992,
+        207.8355019999999,
+        206.5443809999997,
+        223.39787200000137
+      ],
+      "headRuns": [
+        202.5517200000013,
+        201.65503100000024,
+        193.73372200000085,
+        201.28654599999936,
+        193.80794100000094
+      ],
+      "pairedRatios": [
+        1.0427806780471585,
+        0.9820006809504471,
+        0.9321493206680393,
+        0.9745438003467141,
+        0.8675460480662043
+      ],
+      "medianPairedRatio": 0.9745438003467141,
+      "rss": {
+        "base": 25296896,
+        "head": 25690112,
+        "ratio": 1.0155440414507773
+      }
+    },
+    {
+      "id": "fmt-max",
+      "baseRuns": [
+        27.544038,
+        29.525400000000445,
+        31.096008000000438,
+        28.632488999999623,
+        30.517469000000347
+      ],
+      "headRuns": [
+        28.88609600000018,
+        29.388412000000244,
+        31.19443500000125,
+        32.03147999999965,
+        26.678938999999446
+      ],
+      "pairedRatios": [
+        1.0487240832299236,
+        0.9953603338142685,
+        1.0031652615988782,
+        1.1187109859712185,
+        0.8742185991898326
+      ],
+      "medianPairedRatio": 1.0031652615988782,
+      "rss": {
+        "base": 36306944,
+        "head": 35782656,
+        "ratio": 0.9855595667870036
+      }
+    },
+    {
+      "id": "check",
+      "baseRuns": [
+        1210.7800459999999,
+        1154.7517090000001,
+        1145.2978729999995,
+        1158.7173079999993,
+        1232.2501239999983
+      ],
+      "headRuns": [
+        1155.4053499999973,
+        1191.4894830000012,
+        1147.7219079999995,
+        1145.5440159999998,
+        1237.3617710000035
+      ],
+      "pairedRatios": [
+        0.9542652720591642,
+        1.031814435703945,
+        1.002116510522848,
+        0.9886311424632663,
+        1.0041482219400493
+      ],
+      "medianPairedRatio": 1.002116510522848,
+      "rss": {
+        "base": 936980480,
+        "head": 933961728,
+        "ratio": 0.9967782124980875
+      }
+    },
+    {
+      "id": "check-max",
+      "baseRuns": [
+        1407.1692970000004,
+        1281.861226000001,
+        1099.0525609999968,
+        1937.1278349999993,
+        1626.9067680000007
+      ],
+      "headRuns": [
+        1299.918555999997,
+        1231.5697639999999,
+        1273.7710380000062,
+        1751.7449079999933,
+        1934.1866809999992
+      ],
+      "pairedRatios": [
+        0.9237826313943492,
+        0.9607668435709428,
+        1.158971902891558,
+        0.9043001067608911,
+        1.1888737074821722
+      ],
+      "medianPairedRatio": 0.9607668435709428,
+      "rss": {
+        "base": 342622208,
+        "head": 336592896,
+        "ratio": 0.9824024483550114
+      }
+    }
+  ],
+  "limitation": "Data-identity audit only; this does not certify performance parity. RSS has one separate GNU time sample per side/lane; combined memory, PSS and allocation windows are absent. Compile/lint/format have no complete semantic packet oracle in this campaign."
+}
