@@ -74,11 +74,6 @@ export const jsrPackages = [
     hasDefault: true,
   },
   {
-    directory: "npm/marquette",
-    jsrName: "@vizejs/marquette",
-    npmName: "@vizejs/marquette",
-  },
-  {
     directory: "npm/compose/core",
     jsrName: "@vizejs/composable",
     npmName: "@vizejs/composable",

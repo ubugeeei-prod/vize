@@ -1,5 +1,10 @@
 # Extension contracts — versioning and compatibility policy
 
+> Status: the application-contract package and its compatibility classifier have been retired.
+> This page records the previous policy and evidence. It does not establish current
+> acceptance for extension-contract compatibility; that implementation and its
+> verification must be provided by the extension tooling before this gate can pass.
+
 > **Scope update (2026-10-17):** the experimental MoonBit dialect, guest SDK
 > and external component host described in older sections have been removed.
 > These sections are historical design context, not current implementation

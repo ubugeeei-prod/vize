@@ -229,7 +229,7 @@ export const PRODUCT_CHANNELS = {
   },
   "app-foundations": {
     channel: "early",
-    owner: "framework/vize_marquette",
+    owner: "library/runtime",
     label: {
       en: "Application foundations",
       ja: "アプリケーション基盤",
@@ -238,14 +238,12 @@ export const PRODUCT_CHANNELS = {
       "zh-CN": "应用基础",
     },
     npm: [
-      "@vizejs/marquette",
       "@vizejs/composable",
       "@vizejs/data",
       "@vizejs/router",
       "@vizejs/state",
       "@vizejs/devtools",
     ],
-    crates: ["vize_marquette"],
   },
   doctor: {
     channel: "early",

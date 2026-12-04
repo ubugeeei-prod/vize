@@ -7,7 +7,6 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { parse } from "yaml";
 import { restoreFullPlaygroundVrtGate } from "./support/frontend-playground-reporting.ts";
-import { restoreMarquetteDocumentationEvidence } from "./support/marquette-docs-workflow.ts";
 import {
   normalizePortabilityRun,
   portabilityRun,
@@ -438,7 +437,6 @@ void test("full-only extraction preserves all seventeen complete original job ob
     0,
   );
   assert.equal(restoredVpPins, 7);
-  restoreMarquetteDocumentationEvidence(original["build-js-packages"]);
   // #7083 extends the authored allocation gate with its helper-rich witness.
   // The complete 17 job objects otherwise stay in authored order.
   assert.equal(Object.keys(original).length, 17);

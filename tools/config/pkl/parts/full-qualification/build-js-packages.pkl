@@ -37,17 +37,6 @@ steps = new Listing {
   }
   ci.command("Build JS packages", "vp run --workspace-root build:packages")
   new Dynamic {
-    name = "Preserve executable Marquette documentation evidence"
-    `if` = "${{ always() }}"
-    uses = ci.uploadArtifact
-    with {
-      name = "marquette-docs-${{ github.sha }}-${{ github.run_attempt }}-${{ github.job }}-build"
-      path = "target/marquette-docs-evidence/**"
-      `if-no-files-found` = "warn"
-      `retention-days` = 14
-    }
-  }
-  new Dynamic {
     name = "Stage shared JS build artifacts"
     run = #". "${{ env.VIZE_CI_FILES }}/stage-shared-js-build-artifacts.sh""#
   }

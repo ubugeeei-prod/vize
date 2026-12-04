@@ -54,7 +54,35 @@ fn reconstruct(entry: &Value, path: &str, current: &[u8], previous: &[u8]) -> Op
     .then(|| previous.to_vec())
 }
 
+fn before_library_security(path: &str, body: &[u8]) -> Option<Vec<u8>> {
+    let (current, previous) = match path {
+        "pnpm-lock.yaml" => (
+            "85daf9f5074413ddfceadb2bbeb71cf222da8509525eb08f9188fb32320f139c",
+            "d1d3e24b134f8a89ddf8d1c8180e7c2e62d0ea98d22a650518f368756d83e79f",
+        ),
+        "pnpm-workspace.yaml" => (
+            "948ecdeddca205c2f2c44f8069ae1999d65cd8c2d5ce89019590c7ad442b2cde",
+            "6193e863563f8a6130726efcd4eed6eacea5574bdf67b6bf8cd88cc02a143d2a",
+        ),
+        _ => return None,
+    };
+    if support::hash(body) != current {
+        return None;
+    }
+    let bytes = std::fs::read(
+        support::repository()
+            .join("tests/_fixtures/tooling/lib-security-update")
+            .join(format!("{path}.before.txt")),
+    )
+    .ok()?;
+    (support::hash(&bytes) == previous).then_some(bytes)
+}
+
 pub(super) fn before_dompurify_security(path: &str, body: &[u8]) -> Option<Vec<u8>> {
+    let security = before_library_security(path, body);
+    let body = security.as_deref().unwrap_or(body);
+    let retired = super::audit_dependencies::before_package_retirement(path, body);
+    let body = retired.as_deref().unwrap_or(body);
     let record = record();
     let entry = record["files"]
         .as_array()?

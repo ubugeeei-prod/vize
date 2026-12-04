@@ -62,8 +62,6 @@ jobs:
         run: node tools/support/github/vp-install.ts --filter @vizejs/native-host-fixture... --filter @vizejs/vite-plugin...
       - name: Build and identify the actual source compiler
         run: node npm/native-host-fixture/scripts/build-compiler.ts
-      - name: Build the portable application contract
-        run: vp run --filter './npm/marquette' build
       - name: Build the native development compiler integration
         run: vp run --filter './npm/builder/vite' build
       - name: Check the native application adapter types

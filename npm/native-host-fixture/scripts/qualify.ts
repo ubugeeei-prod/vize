@@ -11,7 +11,6 @@ const env = {
 const commands: readonly (readonly [string, readonly string[]])[] = [
   [process.execPath, ["tools/ci/workflows/06-native-application-host/scripts/qualify-sdk.ts"]],
   [process.execPath, ["npm/native-host-fixture/scripts/build-compiler.ts"]],
-  ["vp", ["run", "--filter", "./npm/marquette", "build"]],
   ["vp", ["run", "--filter", "./npm/builder/vite", "build"]],
   ["vp", ["run", "--filter", "./npm/native-host-fixture", "check:types"]],
   [process.execPath, ["npm/native-host-fixture/scripts/test-application.ts"]],

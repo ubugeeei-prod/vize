@@ -14,7 +14,7 @@
 > agent-implements / maintainer-reviews regime (charter #25) with
 > machine-checkable acceptance criteria. During migration, a replaced lane
 > survives behind a flag only within its phase and is deleted at exit
-> (charter #26); Fresco and Marquette are feature-frozen for the duration
+> (charter #26); Fresco is feature-frozen; the former application-contract package is retired for the duration
 > (charter #27).
 
 ## Standing gates (every phase)
@@ -254,7 +254,7 @@ smoke suite passes (Neovim headless, Helix, Zed alongside VS Code)**.
 ## Phase 6 — Extension contracts GA
 
 - Publish the three contracts (input dialect, expression dialect, output target)
-  with marquette-style versioning and compatibility classification.
+  with versioned contract surfaces and explicit compatibility classification. The retired classifier provides no current acceptance.
 - One reference foreign consumer validates each boundary: the **MoonBit
   expression dialect** (charter #28 — its first real implementation, and the
   first external validation of the `ExprRef` abstraction; budget review time
