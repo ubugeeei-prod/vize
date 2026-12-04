@@ -7,14 +7,15 @@
 use oxc_span::SourceType;
 use vize_carton::{String, ToCompactString, profile};
 
+use super::bindings;
 use crate::compile_script::artifacts::erase_artifact_macro_statements_traced;
 use crate::compile_script::lazy_hydration::{
     LazyHydrationTransform, transform_lazy_hydration_macros_with_runtime,
 };
 use crate::compile_script::typescript::{transform_script_to_js, transform_script_to_js_traced};
 use crate::module_map::{Runs, edit_runs, module_map_value};
-use crate::rewrite_default::rewrite_default_traced;
-use crate::types::{SfcDescriptor, SfcScriptBlock};
+use crate::rewrite_default::{rewrite_default_traced, rewrite_default_traced_observed};
+use crate::types::{BindingMetadata, SfcDescriptor, SfcScriptBlock};
 
 use super::output_module::{rewrite_client_render_for_sfc_main, rewrite_client_render_traced};
 
@@ -84,6 +85,53 @@ pub(super) fn script_module(
         }
     );
     (script, runs, needs_component_binding)
+}
+
+/// Normal scripts with templates share their clean original Program with binding analysis.
+pub(super) fn script_module_with_options(
+    content: &str,
+    runs: Option<Runs>,
+    source_type: SourceType,
+    is_ts: bool,
+    requires_generated_component: bool,
+    lang: Option<&str>,
+) -> (String, Option<Runs>, bool, Option<BindingMetadata>) {
+    let ((rewritten, has_default_export, rewrite_runs), observed) = profile!(
+        "atelier.sfc.normal_script.rewrite_default",
+        rewrite_default_traced_observed(content, "_sfc_main", source_type, |arena, admitted| {
+            profile!(
+                "atelier.sfc.normal_script.options_api_bindings",
+                bindings::from_original_program(arena, admitted, content, lang)
+            )
+        })
+    );
+    let options_bindings = match observed {
+        Some(bindings::OriginalOptionsBindings::Observed(bindings)) => bindings,
+        Some(bindings::OriginalOptionsBindings::Unavailable) | None => {
+            bindings::options_api(content, lang)
+        }
+    };
+    let needs_component_binding = requires_generated_component || !has_default_export;
+    let (rewritten, rewrite_runs) = if needs_component_binding {
+        (rewritten, rewrite_runs)
+    } else {
+        (content.to_compact_string(), Runs::identity(content.len()))
+    };
+    let runs = runs.map(|runs| rewrite_runs.compose(&runs));
+    if !source_type.is_typescript() || is_ts {
+        return (rewritten, runs, needs_component_binding, options_bindings);
+    }
+    let (script, runs) = profile!(
+        "atelier.sfc.normal_script.ts_to_js",
+        match runs {
+            Some(runs) => {
+                let (js, js_runs) = transform_script_to_js_traced(&rewritten, source_type);
+                (js, Some(js_runs.compose(&runs)))
+            }
+            None => (transform_script_to_js(&rewritten, source_type), None),
+        }
+    );
+    (script, runs, needs_component_binding, options_bindings)
 }
 
 /// Carry `runs` through v-model demotion, which rewrote `const` to `let` at

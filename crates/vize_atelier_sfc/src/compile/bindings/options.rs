@@ -41,10 +41,42 @@ fn observe(content: &str, lang: Option<&str>) -> Option<BindingMetadata> {
         EmbedSource::authored(content, span).ok()?,
         program_options(lang),
     );
-    let block = SourceRoot::new(content).ok()?.whole_block();
-    let input = ProgramInput::checked(syntax.admitted_program()?, block, 0).ok()?;
+    match from_original_program(&arena, syntax.admitted_program()?, content, lang) {
+        OriginalOptionsBindings::Observed(bindings) => bindings,
+        OriginalOptionsBindings::Unavailable => None,
+    }
+}
+
+pub(in crate::compile) enum OriginalOptionsBindings {
+    Observed(Option<BindingMetadata>),
+    Unavailable,
+}
+
+pub(in crate::compile) fn from_original_program<'p, 'a>(
+    arena: &'a Allocator,
+    admitted: oxc_parser::AdmittedProgram<'p, 'a>,
+    content: &'a str,
+    lang: Option<&str>,
+) -> OriginalOptionsBindings {
+    if admitted.source_type() != program_options(lang).source_type() {
+        return OriginalOptionsBindings::Unavailable;
+    }
+    let Ok(root) = SourceRoot::new(content) else {
+        return OriginalOptionsBindings::Unavailable;
+    };
+    let Ok(input) = ProgramInput::checked(admitted, root.whole_block(), 0) else {
+        return OriginalOptionsBindings::Unavailable;
+    };
+    OriginalOptionsBindings::Observed(observe_input(arena, content, input))
+}
+
+fn observe_input<'a>(
+    arena: &'a Allocator,
+    content: &'a str,
+    input: ProgramInput<'_, 'a>,
+) -> Option<BindingMetadata> {
     let mut observer = OptionsObserver::new();
-    L2IrProducer::new(&arena, content)
+    L2IrProducer::new(arena, content)
         .ok()?
         .program_observed(input, ProgramScope::Nested, &mut observer)
         .ok()?;
@@ -104,8 +136,61 @@ fn template_name(name: &str, kind: OptionMemberKind) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::options_api;
+    use super::{OriginalOptionsBindings, from_original_program, options_api};
     use crate::types::BindingType;
+
+    #[test]
+    fn original_program_reuse_requires_the_exact_source_and_default_grammar() {
+        use oxc_parser::{ParseOptions, Parser};
+        use oxc_span::SourceType;
+        use vize_l0::{Allocator, String};
+
+        let arena = Allocator::default();
+        let source = "const state = { value: 1 }; export default { data() { return state } }";
+        let parsed = Parser::new(arena.as_oxc(), source, SourceType::mjs()).parse_observed();
+        let OriginalOptionsBindings::Observed(Some(bindings)) =
+            from_original_program(&arena, parsed.admitted().unwrap(), source, None)
+        else {
+            panic!("clean original data facts")
+        };
+        assert_eq!(
+            serde_json::to_value(bindings).unwrap(),
+            serde_json::json!({
+                "bindings": { "value": "data" }, "propsAliases": {}, "isScriptSetup": false,
+            })
+        );
+        let foreign = String::from(source);
+        assert!(!core::ptr::eq(source, foreign.as_str()));
+        assert!(matches!(
+            from_original_program(&arena, parsed.admitted().unwrap(), &foreign, None),
+            OriginalOptionsBindings::Unavailable
+        ));
+        let typed = Parser::new(arena.as_oxc(), source, SourceType::ts()).parse_observed();
+        assert!(matches!(
+            from_original_program(&arena, typed.admitted().unwrap(), source, None),
+            OriginalOptionsBindings::Unavailable
+        ));
+        let nondefault = Parser::new(arena.as_oxc(), source, SourceType::mjs())
+            .with_options(ParseOptions {
+                allow_return_outside_function: true,
+                ..ParseOptions::default()
+            })
+            .parse_observed();
+        assert!(matches!(
+            from_original_program(&arena, nondefault.admitted().unwrap(), source, None),
+            OriginalOptionsBindings::Unavailable
+        ));
+
+        let empty = "export default {}";
+        let empty_parsed = Parser::new(arena.as_oxc(), empty, SourceType::mjs()).parse_observed();
+        assert!(
+            matches!(
+                from_original_program(&arena, empty_parsed.admitted().unwrap(), empty, None),
+                OriginalOptionsBindings::Observed(None)
+            ),
+            "clean absence is observed, not an unavailable reuse route"
+        );
+    }
 
     #[test]
     fn members_bind_by_option_group() {

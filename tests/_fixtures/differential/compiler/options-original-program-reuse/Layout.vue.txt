@@ -1,0 +1,2 @@
+<script>const state = { value: 1 }; export default { data() { return state } }</script>
+<template><p>{{ value }}</p></template>
