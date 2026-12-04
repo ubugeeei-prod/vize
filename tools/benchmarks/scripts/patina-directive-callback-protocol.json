@@ -1,7 +1,7 @@
 {
   "kind": "source-only-causal-actual-control-packet-successor",
-  "source": "2320cefadd3c61a8a48efc8f55f63fe10bc89aff",
-  "tree": "a153ed478d77c3200e7ea0f364921a4686a84b6d",
+  "source": "1cee42e3db4a0fe3864b52d6bb0024b3577e06d3",
+  "tree": "d5bacf4b01e9790d558ca12652395ace30b9f5d1",
   "parentObserverSha256": "3865d291fc402fd854b0b2e8bdb80628bf9bc28e945ad9668e20db62f608bf9d",
   "parentReviewSha256": "c8ef237cd427b54f6a5fa4804e5d0a19f03b48fab16044919482a33aeb14c188",
   "observerPath": "observer-control.rs",
@@ -17,13 +17,13 @@
     },
     {
       "path": "crates/vize_patina/src/markup/batch.rs",
-      "blob": "08490c92eb1f3a1becdcb2a0f6662c6613e3b73e",
-      "sha256": "7127f594abd34b28152358dbc834df4e6c7034de710d8d4a09409526067dbc02"
+      "blob": "e67ac1685ca159fa5087fb557e63f47c0bd9427c",
+      "sha256": "dd891980fba3c8770ea1577b3056eafbc6d99627bfd67445f630ef641b7cfc3c"
     },
     {
       "path": "crates/vize_patina/src/markup/batch/directive_indices.rs",
-      "blob": "352dfef3fa58f701831b3b8338367ee4ed4e565f",
-      "sha256": "fd82f23fd0d7bce51c3795293956965b0f478e8f41ff1b4e7309c2b63de725f5"
+      "blob": "be26dd23e348ef85d061b8bb323e378007c81d25",
+      "sha256": "8e4c4b17896b67d9119931ca522f84b6dd5e91c439b712ab1537ea0dfaabd1e0"
     },
     {
       "path": "crates/vize_patina/src/markup/rule.rs",

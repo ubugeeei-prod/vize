@@ -42,7 +42,7 @@ jobs:
         run: node --input-type=module < tools/benchmarks/scripts/patina-scoped-budget.ts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         timeout-minutes: ${{ fromJSON(steps.head-budget.outputs.minutes) }}
-        with: { ref: 'a83085c49fb8e9269805acbd445fcd1499243b6a', path: head, fetch-depth: 0 }
+        with: { ref: '1cee42e3db4a0fe3864b52d6bb0024b3577e06d3', path: head, fetch-depth: 0 }
       - name: Bound observer setup and controls by remaining work clock
         id: observer-budget
         timeout-minutes: 1

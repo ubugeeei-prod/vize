@@ -85,7 +85,7 @@ function originalCriterionSamples(directory: string, bench: string, report: Dire
 
 
 const BASE = "a857d191a8a7def3f5390a7f55321df6268b9260";
-const HEAD = "a83085c49fb8e9269805acbd445fcd1499243b6a";
+const HEAD = "1cee42e3db4a0fe3864b52d6bb0024b3577e06d3";
 const PRODUCT_PATH = "crates/vize_patina/src/markup/batch.rs";
 const COMPACT_PATH = "crates/vize_patina/src/markup/batch/directive_indices.rs";
 const COMPACT_TEST_PATH = "crates/vize_patina/src/markup/batch/directive_indices/tests.rs";
@@ -140,16 +140,16 @@ assert.equal(git(["rev-parse", "HEAD"]).trim(), HEAD);
 assert.equal(checked(["git", "rev-parse", "HEAD"], { cwd: join(root, "base") }).trim(), BASE);
 for (const side of ["base", "head"]) assert.equal(checked(["git", "status", "--porcelain=v1", "--untracked-files=all"], { cwd: join(root, side) }), "");
 assert.equal(git(["rev-parse", `${BASE}^{tree}`]).trim(), "cbfd2d1bcf5ce1af070a324940be2f2b94bd27c2");
-assert.equal(git(["rev-parse", `${HEAD}^{tree}`]).trim(), "deaef0da641c128959419499dc9636310900a9ee");
+assert.equal(git(["rev-parse", `${HEAD}^{tree}`]).trim(), "d5bacf4b01e9790d558ca12652395ace30b9f5d1");
 git(["merge-base", "--is-ancestor", BASE, HEAD]);
 const changed = git(["diff", "--no-renames", "--name-only", BASE, HEAD]).trim().split("\n");
 assert.deepEqual(changed, [PRODUCT_PATH, COMPACT_PATH, COMPACT_TEST_PATH]);
 const baselineSource = git(["show", `${BASE}:${PRODUCT_PATH}`]);
 const candidateSource = git(["show", `${HEAD}:${PRODUCT_PATH}`]);
 assert.equal(sha256(baselineSource), "e2f09dd9ea2e42b58fcd522d8ee125e15792cfc09bdca73fedb48c46cbcdd2be");
-assert.equal(sha256(candidateSource), "7127f594abd34b28152358dbc834df4e6c7034de710d8d4a09409526067dbc02");
+assert.equal(sha256(candidateSource), "dd891980fba3c8770ea1577b3056eafbc6d99627bfd67445f630ef641b7cfc3c");
 const compactPins = [
-  { path: COMPACT_PATH, sha256: "fd82f23fd0d7bce51c3795293956965b0f478e8f41ff1b4e7309c2b63de725f5" },
+  { path: COMPACT_PATH, sha256: "8e4c4b17896b67d9119931ca522f84b6dd5e91c439b712ab1537ea0dfaabd1e0" },
   { path: COMPACT_TEST_PATH, sha256: "5fe62925eaea18e2ba27834a3e44adc47e38d1aed0db116c648b0d0c7b06961f" },
 ];
 for (const pin of compactPins) {
@@ -238,7 +238,7 @@ assert.match(git(["show", `${HEAD}:tools/benchmarks/crates/davinci_harness/src/l
 receipt.source = { baseTree: git(["rev-parse", `${BASE}^{tree}`]).trim(), headTree: git(["rev-parse", `${HEAD}^{tree}`]).trim(), changed, common, controlPins, compactPins, compactControls: compactNames, originalBatchTestsSha256: sha256(baseTests), locks, manifests };
 const productPatch = join(out, "product.patch");
 writeFileSync(productPatch, git(["diff", "--binary", "--full-index", "--no-renames", "--no-ext-diff", "--no-textconv", "--diff-algorithm=myers", BASE, HEAD]));
-assert.equal(sha256(readFileSync(productPatch)), "c89be383f3a66a7b55f842e691ea17579252eeaaea01d2d0e365f8a007ef67d3");
+assert.equal(sha256(readFileSync(productPatch)), "51f28c5898bb33583cd1bc29a4653d6a54a26c09f48769d5c1399ab1ecdcff3d");
 const inverse = join(out, `${phase}-inverse.index`), inverseEnv = { ...process.env, GIT_INDEX_FILE: inverse };
 assertFreshTarget(inverse);
 assert.equal(command(`${phase}-inverse-read`, ["git", "read-tree", HEAD], join(root, "head"), inverseEnv).status, 0);
@@ -267,13 +267,13 @@ assert.equal(process.platform, "linux", "directive CPU affinity requires Linux /
 assert.equal(process.arch, "x64"); assert.equal(process.version, "v24.14.0");
 for (const key of ["RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "RUSTC", "RUSTC_WRAPPER", "RUSTC_WORKSPACE_WRAPPER", "CARGO_BUILD_RUSTC", "CARGO_BUILD_RUSTC_WRAPPER", "CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER", "CARGO_BUILD_TARGET", "CARGO_BUILD_BUILD_DIR", "CARGO_BUILD_RUSTFLAGS", "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS"]) assert(!(key in process.env), "unexpected override, including an empty value: " + key);
 verifyValgrindTools(root);
-directLinker(root, false);
 receipt.rustc = checked(["rustc", "-Vv"]);
 assert.match(receipt.rustc, /^rustc 1\.100\.0 /u);
 receipt.cpu = checked(["lscpu"]);
 receipt.affinityCpu = firstAllowedCpu(readText("/proc/self/status"));
 const source = join(root, "measurement-source");
 checked(["git", "clone", "--no-hardlinks", join(root, "head"), source]);
+directLinker(root, false);
 const target = join(requiredEnv("RUNNER_TEMP"), "patina-directive-target");
 assertFreshTarget(target);
 const roles: Role[] = ["base", "head", "base-twin", "head-twin"];
