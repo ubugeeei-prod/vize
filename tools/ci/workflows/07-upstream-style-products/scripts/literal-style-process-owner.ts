@@ -76,6 +76,7 @@ async function main(): Promise<void> {
       groupDrained: true,
       forcedCleanup: false,
       groupError: null,
+      directStatusError: null,
     });
     process.exitCode = 124;
   } else {
@@ -125,6 +126,20 @@ async function main(): Promise<void> {
     });
     child.once("close", async (status, signal) => {
       clearTimeout(timer);
+      let directStatusError: string | null = null;
+      try {
+        // Actual close values must survive an owner failure during later drain.
+        writeJson(statusPath + ".direct.json", {
+          pid: child.pid ?? null,
+          status,
+          signal,
+          spawnError,
+          timedOut,
+        });
+      } catch (error: unknown) {
+        directStatusError =
+          error instanceof Error ? error.message : "Direct status retention failed";
+      }
       const { timedOut: lateDrain, ...group } = await observeGroupDrain(child.pid, deadline);
       timedOut ||= lateDrain;
       writeJson(statusPath, {
@@ -134,10 +149,12 @@ async function main(): Promise<void> {
         timedOut,
         ...group,
         forcedCleanup: group.forcedCleanup || startupCleanup,
+        directStatusError,
       });
       process.exitCode = timedOut
         ? 124
-        : spawnError !== null ||
+        : directStatusError !== null ||
+            spawnError !== null ||
             startupCleanup ||
             !group.groupDrained ||
             group.forcedCleanup ||

@@ -15,7 +15,7 @@ import { dirname, join } from "node:path";
 import test, { after } from "node:test";
 import { observeGroupDrain } from "./literal-style-process-owner.ts";
 import { assertExpectedOwner } from "./literal-style-owner-failure-fixture.ts";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { decode, keys, object, readJson, run, sha, writeJson } from "./literal-style-io.ts";
 
 const folder = dirname(fileURLToPath(import.meta.url));
@@ -67,13 +67,23 @@ await test("failure to retain a spawned child's receipt kills it and retains a r
   assert.equal(result.status, 1);
   const terminal = keys(
     readJson(statusPath),
-    ["status", "signal", "spawnError", "timedOut", "groupDrained", "forcedCleanup", "groupError"],
+    [
+      "status",
+      "signal",
+      "spawnError",
+      "timedOut",
+      "groupDrained",
+      "forcedCleanup",
+      "groupError",
+      "directStatusError",
+    ],
     "actual refused child status",
   );
   assert.equal(terminal.status, null);
   assert.equal(terminal.signal, "SIGKILL");
   assert.equal(terminal.groupDrained, true);
   assert.equal(terminal.forcedCleanup, true);
+  assert.equal(terminal.directStatusError, null);
   assert.equal(typeof terminal.spawnError, "string");
   assert.notEqual(terminal.spawnError, "");
 });
@@ -161,4 +171,115 @@ await test("group absence observed after its deadline is a timeout while on-time
   assert.equal(onTime.groupDrained, true);
   assert.equal(onTime.forcedCleanup, false);
   assert.equal(onTime.timedOut, false);
+});
+
+await test("actual direct exit survives owner death before drain without inventing a group terminal", (context) => {
+  const custody = mkdtempSync(join(root, "direct-exit-failure-"));
+  const pidPath = join(custody, "writer.pid");
+  const marker = join(custody, "cleanup-before-direct.json");
+  const label = "direct-exit-owner";
+  const fixture = join(folder, "literal-style-owner-failure-fixture.ts");
+  const closeFault = join(folder, "literal-style-owner-close-fault.fixture.ts");
+  context.after(() => {
+    if (existsSync(join(custody, label + ".child-started.json"))) {
+      const known = object(
+        readJson(join(custody, label + ".child-started.json")),
+        "owned cleanup PID",
+      );
+      assert(typeof known.pid === "number" && Number.isSafeInteger(known.pid) && known.pid > 1);
+      try {
+        process.kill(-known.pid, "SIGKILL");
+      } catch (error: unknown) {
+        if (!(error instanceof Error) || !("code" in error) || error.code !== "ESRCH") throw error;
+      }
+    }
+  });
+  assert.throws(() =>
+    run(
+      process.execPath,
+      [fixture, "exit-with-writer", pidPath],
+      custody,
+      custody,
+      label,
+      {
+        ...process.env,
+        NODE_OPTIONS: (
+          (process.env.NODE_OPTIONS ?? "") +
+          " --import=" +
+          pathToFileURL(closeFault).href
+        ).trim(),
+        VIZE_LITERAL_TEST_CLOSE_FAULT: "1",
+        VIZE_LITERAL_TEST_DRAIN_MARKER: marker,
+      },
+      { childTimeoutMs: 4000, absoluteDeadlineMs: Date.now() + 5000 },
+    ),
+  );
+  const statusPath = join(custody, label + ".child-status.json");
+  const direct = keys(
+    readJson(statusPath + ".direct.json"),
+    ["pid", "status", "signal", "spawnError", "timedOut"],
+    "retained original close",
+  );
+  assert.equal(direct.status, 7);
+  assert.equal(direct.signal, null);
+  assert.equal(direct.spawnError, null);
+  assert.equal(direct.timedOut, false);
+  const started = keys(
+    readJson(join(custody, label + ".child-started.json")),
+    ["pid"],
+    "actual direct child PID",
+  );
+  assert.equal(direct.pid, started.pid);
+  assert.equal(existsSync(statusPath), false);
+  assert.equal(existsSync(marker), false, "direct status was retained before any drain cleanup");
+  const state = object(readJson(join(custody, label + ".status.json")), "refused owner outcome");
+  assert.equal(state.ownerSignal, "SIGKILL");
+  assert.equal(state.childOutcomeKnown, false);
+  assert.equal(state.rawComplete, false);
+  assert.equal(state.hashesProvisional, true);
+  assert.deepEqual(state.directChildOutcome, direct);
+  assert.equal(object(state.recovery, "unknown selected-group drain").groupDrained, null);
+});
+
+await test("failed direct-status retention still drains a successful payload and refuses continuation", () => {
+  const custody = mkdtempSync(join(root, "direct-retention-failure-"));
+  const closeFault = join(folder, "literal-style-owner-close-fault.fixture.ts");
+  const label = "unretained-direct";
+  assert.throws(() =>
+    run(
+      process.execPath,
+      ["--version"],
+      custody,
+      custody,
+      label,
+      {
+        ...process.env,
+        NODE_OPTIONS: (
+          (process.env.NODE_OPTIONS ?? "") +
+          " --import=" +
+          pathToFileURL(closeFault).href
+        ).trim(),
+        VIZE_LITERAL_TEST_CLOSE_FAULT: "write-failure",
+        VIZE_LITERAL_TEST_DRAIN_MARKER: join(custody, "unexpected-cleanup.json"),
+      },
+      { childTimeoutMs: 4000, absoluteDeadlineMs: Date.now() + 5000 },
+    ),
+  );
+  const terminal = object(
+    readJson(join(custody, label + ".child-status.json")),
+    "actual child and retained drain",
+  );
+  assert.equal(terminal.status, 0);
+  assert.equal(terminal.signal, null);
+  assert.equal(terminal.groupDrained, true);
+  assert.equal(terminal.forcedCleanup, false);
+  assert.equal(terminal.directStatusError, "injected direct-status write failure");
+  assert.equal(existsSync(join(custody, label + ".child-status.json.direct.json")), false);
+  const state = object(readJson(join(custody, label + ".status.json")), "refused retention result");
+  assert.equal(state.ownerStatus, 1);
+  assert.equal(state.status, 0);
+  assert.equal(state.childOutcomeKnown, true);
+  assert.equal(state.directChildOutcome, null);
+  assert.equal(state.rawComplete, false);
+  assert.equal(state.hashesProvisional, true);
 });

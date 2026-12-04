@@ -104,7 +104,7 @@ export const planned = {
   namedCompileFailExamples: 2,
   ignored: 0,
   pureProviderNodeControls: 4,
-  ownedProcessNodeControls: 4,
+  ownedProcessNodeControls: 6,
   independentProviderDomainControls: 4,
   independentProviderDomainCases: 5,
   failedProviderEntryControls: 1,
