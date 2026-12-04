@@ -64,7 +64,8 @@ impl ReferencesService {
         ctx: &IdeContext<'_>,
         include_declaration: bool,
     ) -> Option<Vec<Location>> {
-        canonical::setup_local_references(ctx, include_declaration)
+        structural::component_references(ctx, include_declaration)
+            .or_else(|| canonical::setup_local_references(ctx, include_declaration))
     }
 
     /// A declaration witness for the stricter, query-local private rename path.

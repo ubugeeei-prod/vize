@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "lsp/regression/component-import-rename-static-negative-14311",
+  "provenance": {
+    "fixCommit": "50dd472a877df76a8463073f79ca5f973ad222f1",
+    "witnessPath": "crates/vize_maestro/src/ide/rename/native/component_tests.rs",
+    "witnessTest": "component_tag_anchors_ignore_comments_and_strings; stdio static-value negative",
+    "inputOrigin": "CRLF and same-line supplementary Unicode negative control with fake closing tags, a static title value and unrelated text",
+    "contractOrigin": "A static title value names no lexical binding: both complete prepare-rename and rename results stay null"
+  },
+  "files": [
+    {
+      "source": "Parent.vue.txt",
+      "runtimePath": "Parent.vue",
+      "sha256": "13b780e208ace28a5b2a7da96025a003a029bcce00775b9a354033587da60ffd"
+    },
+    {
+      "source": "MyCard.vue.txt",
+      "runtimePath": "MyCard.vue",
+      "sha256": "c4e75a2b5d0b350bf89669429d287dc39fd987d7405d4118895a8d69443898c4"
+    }
+  ],
+  "entry": "Parent.vue",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": false
+  },
+  "method": "textDocument/rename",
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "aec95b1613e29322654719b0f33ec164aa1c35f97704b6a1fc7418ccbfa86a1e"
+  },
+  "scope": "Full native stdio responses retain the static-value refusal despite a same-spelled default import; CRLF and UTF-16 coordinates are authored bytes"
+}

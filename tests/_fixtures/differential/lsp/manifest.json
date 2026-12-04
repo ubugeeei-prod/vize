@@ -1820,6 +1820,141 @@
       }
     },
     {
+      "id": "lsp/regression/component-import-rename-kebab-14311",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "component-import-rename-kebab-14311",
+        "files": [
+          {
+            "path": "Parent.vue.txt",
+            "sha256": "5ff5ae49021a4028b002ddfae5c5b2b9ce718aaa93087aee1ce195b11b02c191"
+          },
+          {
+            "path": "MyCard.vue.txt",
+            "sha256": "c4e75a2b5d0b350bf89669429d287dc39fd987d7405d4118895a8d69443898c4"
+          }
+        ]
+      },
+      "case": {
+        "path": "component-import-rename-kebab-14311/case.json",
+        "sha256": "fb4ec7ee9d8dfb7bb9489a337c75df4bdaea9b48b0415f8da143b2fa052e6e52"
+      },
+      "requestCount": 2,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lsp/regression/component-import-rename-namespace-negative-14311",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "component-import-rename-namespace-negative-14311",
+        "files": [
+          {
+            "path": "Parent.vue.txt",
+            "sha256": "ff1038e156e0b4a30a85f7d36c6b7ab16a4bb0b1944f0e67690cf4ae6e3ec402"
+          },
+          {
+            "path": "MyCard.vue.txt",
+            "sha256": "c4e75a2b5d0b350bf89669429d287dc39fd987d7405d4118895a8d69443898c4"
+          }
+        ]
+      },
+      "case": {
+        "path": "component-import-rename-namespace-negative-14311/case.json",
+        "sha256": "9369abe39e58e86342722a494abef067968fe3490610ebe088fa57928c9e44c2"
+      },
+      "requestCount": 2,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lsp/regression/component-import-rename-static-negative-14311",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "component-import-rename-static-negative-14311",
+        "files": [
+          {
+            "path": "Parent.vue.txt",
+            "sha256": "13b780e208ace28a5b2a7da96025a003a029bcce00775b9a354033587da60ffd"
+          },
+          {
+            "path": "MyCard.vue.txt",
+            "sha256": "c4e75a2b5d0b350bf89669429d287dc39fd987d7405d4118895a8d69443898c4"
+          }
+        ]
+      },
+      "case": {
+        "path": "component-import-rename-static-negative-14311/case.json",
+        "sha256": "a2708c3c564a8d6a9a6a81d60c22cd791099dec312af78e17572fa883a84ef39"
+      },
+      "requestCount": 2,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/component-member-completion-12581",
       "state": "active",
       "targets": [

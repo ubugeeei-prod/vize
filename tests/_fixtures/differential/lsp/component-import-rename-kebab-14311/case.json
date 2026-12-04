@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "lsp/regression/component-import-rename-kebab-14311",
+  "provenance": {
+    "fixCommit": "f273934579a87dfd46950568e64c63055c2121be",
+    "witnessPath": "crates/vize_maestro/src/ide/rename/native/component_tests.rs",
+    "witnessTest": "component_import_rename_keeps_all_six_sites_and_both_tag_spellings",
+    "inputOrigin": "Source-derived Issue #14311 Parent.vue/MyCard.vue reproduction with all six original binding sites",
+    "contractOrigin": "Closing kebab tag selection returns its exact token and all six authored edits: four NewName and two new-name"
+  },
+  "files": [
+    {
+      "source": "Parent.vue.txt",
+      "runtimePath": "Parent.vue",
+      "sha256": "5ff5ae49021a4028b002ddfae5c5b2b9ce718aaa93087aee1ce195b11b02c191"
+    },
+    {
+      "source": "MyCard.vue.txt",
+      "runtimePath": "MyCard.vue",
+      "sha256": "c4e75a2b5d0b350bf89669429d287dc39fd987d7405d4118895a8d69443898c4"
+    }
+  ],
+  "entry": "Parent.vue",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": false
+  },
+  "method": "textDocument/rename",
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "65bbaeb6352f70b3ce3c0e53cc3d1df4e858969aee559101739a087b168d2a6b"
+  },
+  "scope": "Vize own LSP ordinary script-setup default .vue import only; direct native TypeScript/tsrs mapper rename remains tracked in #14311"
+}

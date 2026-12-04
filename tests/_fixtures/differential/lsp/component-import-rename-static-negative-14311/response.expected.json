@@ -1,0 +1,23 @@
+[
+  {
+    "method": "textDocument/prepareRename",
+    "params": {
+      "position": {
+        "line": 5,
+        "character": 20
+      }
+    },
+    "result": null
+  },
+  {
+    "method": "textDocument/rename",
+    "params": {
+      "position": {
+        "line": 5,
+        "character": 20
+      },
+      "newName": "NewName"
+    },
+    "result": null
+  }
+]
