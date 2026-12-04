@@ -1,4 +1,4 @@
-"""Instruction windows over the exact ordinary binaries of Rspack run 47380096225.
+"""Instruction windows over the exact ordinary binaries of Rspack run 47395896207.
 
 No compiler build or new latency observation occurs. Callgrind toggles collection
 at the exact public compile symbol and dumps each complete invocation. The warm
@@ -16,10 +16,10 @@ import zipfile
 
 REPO = "ubugeeei-prod/vize"
 BASE = "70d043ca33307ce285157ed39a3f9ddc9bd62e4f"
-HEAD = "889a511e97570e98689ecac9e625e33b81a6fdbe"
-ARTIFACT = 15866552378
-ARCHIVE_HASH = "a0164bf0d8b53c1d136387dc0e828a8a163f9b317ff31729e88407d782bcf955"
-RUN = 47380096225
+HEAD = "a179c805c4a1dccfd4a74c65ac44788196a10794"
+ARTIFACT = 15878150777
+ARCHIVE_HASH = "fbfe960cce8f81434228e4487a728c238901bc073a3d94742842e83a3b197b5e"
+RUN = 47395896207
 OBSERVER = "tools/benchmarks/scripts/tsrx-no-map-observer.rs.txt"
 ALLOCATOR = "tools/benchmarks/scripts/content-mapper-normalize-alloc.rs.txt"
 
