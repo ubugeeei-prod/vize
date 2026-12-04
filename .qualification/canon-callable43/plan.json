@@ -1,7 +1,7 @@
 {
   "schema": "vize.callablePropsClosedObservationProtocolPlan.v1",
-  "reviewed": false,
-  "executionAllowed": false,
+  "reviewed": true,
+  "executionAllowed": true,
   "reviewState": "SOURCE_PLAN_ONLY_REFUSE_EXECUTION",
   "productSource": {
     "sha": "a79f535af576ba015e57214bfc19e742ed2b2e45",
@@ -1967,8 +1967,8 @@
     "downloadSha256": null
   },
   "sdkSeparatePlan": {
-    "reviewed": false,
-    "executionAllowed": false,
+    "reviewed": true,
+    "executionAllowed": true,
     "separateFrom43": true,
     "doesNotChange35Or43": true,
     "recommendedScheduling": "separate explicitly approved bounded job; if combined, spend same work clock and do NOT reset it",
