@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { stripVTControlCharacters } from "node:util";
 
 // This observer qualifies one immutable campaign, independently of its driver.
-export const HEAD = "da53e78e3d6f3ae44801fc6d8f9362e3a6786d0d";
+export const HEAD = "0ee5f3261e52731974c72257cd541fe80e0d5d2f";
 export const BASE = "70d043ca33307ce285157ed39a3f9ddc9bd62e4f";
 export const HARNESS = "crates/vize/src/commands/lint/tests/edit_selection/profile.rs";
 export const HARNESS_BLOB = "e27eaa8ae81475a44918ae12c8608a62a78dbfac";
@@ -100,21 +101,29 @@ export function selectExecutable(records, sourceRoot, targetRoot) {
   );
   assert.equal(artifacts.length, 1, "expected exactly one vize library test artifact");
   const artifact = artifacts[0];
+  assert.equal(artifact.manifest_path, `${sourceRoot}/crates/vize/Cargo.toml`);
   assert.equal(artifact.target.src_path, `${sourceRoot}/crates/vize/src/lib.rs`);
   assert.equal(artifact.profile.opt_level, "3");
   assert.equal(artifact.profile.debug_assertions, false);
   assert.equal(artifact.profile.overflow_checks, false);
   assert.equal(typeof artifact.executable, "string");
   assert(
-    artifact.executable.startsWith(`${targetRoot}/release/deps/`),
+    artifact.executable.startsWith(`${targetRoot}/release/`),
     "test artifact outside fresh release target",
   );
   assert(!artifact.executable.includes("/../"), "artifact path traversal");
+  const releasePath = artifact.executable.slice(`${targetRoot}/release/`.length);
+  assert(
+    /^deps\/vize-[a-f0-9]{16}$/u.test(releasePath) ||
+      /^build\/vize\/([a-f0-9]{16})\/out\/vize-\1$/u.test(releasePath),
+    "unknown release library test layout",
+  );
+  assert.deepEqual(artifact.filenames, [artifact.executable]);
   return artifact;
 }
 
 export function releaseTestCommand(buildStderr) {
-  const commands = buildStderr
+  const commands = stripVTControlCharacters(buildStderr)
     .split(/\r?\n/u)
     .filter(
       (line) =>

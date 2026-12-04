@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
   LABELS,
@@ -76,9 +77,11 @@ test("reject zero tests and additional tests", () => {
 
 const artifact = {
   reason: "compiler-artifact",
+  manifest_path: "/head/crates/vize/Cargo.toml",
   target: { name: "vize", kind: ["lib"], src_path: "/head/crates/vize/src/lib.rs" },
   profile: { test: true, opt_level: "3", debug_assertions: false, overflow_checks: false },
-  executable: "/fresh/release/deps/vize-abc",
+  executable: "/fresh/release/deps/vize-0123456789abcdef",
+  filenames: ["/fresh/release/deps/vize-0123456789abcdef"],
 };
 test("bind the executable to exactly one optimized source library artifact", () => {
   assert.equal(selectExecutable([artifact], "/head", "/fresh"), artifact);
@@ -93,10 +96,37 @@ test("bind the executable to exactly one optimized source library artifact", () 
   }
 });
 
+test("accept the real Cargo 1.100 release artifact and reject escapes or another build hash", () => {
+  // Exact compiler-artifact record from run 47354375072 / job 145114883720.
+  const actual = JSON.parse(
+    readFileSync(
+      new URL("./fixtures/autofix-owned-profile-cargo-artifact.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  const source = "/home/runner/_work/vize/vize/head";
+  const target = "/home/runner/_work/_temp/autofix-owned-profile-47354375072-1";
+  assert.equal(selectExecutable([actual], source, target), actual);
+  for (const executable of [
+    actual.executable.replace("/release/", "/debug/"),
+    actual.executable.replace("/out/vize-69ba9349817de613", "/out/vize-0000000000000000"),
+    `${target}/release/../outside/vize-69ba9349817de613`,
+    actual.executable.replace("/release/", "/release-extra/"),
+  ]) {
+    assert.throws(() =>
+      selectExecutable([{ ...actual, executable, filenames: [executable] }], source, target),
+    );
+  }
+});
+
 test("require the real rustc invocation to use fat LTO and one codegen unit", () => {
   const command =
     "     Running `rustc --crate-name vize --edition=2024 crates/vize/src/lib.rs --test -C opt-level=3 -C lto=fat -C codegen-units=1`";
   assert.equal(releaseTestCommand(command), command);
+  assert.equal(
+    releaseTestCommand(command.replace("Running", "\u001b[1m\u001b[92mRunning\u001b[0m")),
+    command,
+  );
   assert.equal(
     releaseTestCommand(command.replace("lto=fat", "lto")),
     command.replace("lto=fat", "lto"),

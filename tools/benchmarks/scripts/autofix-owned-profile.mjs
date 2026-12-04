@@ -157,7 +157,7 @@ try {
   validateBuildEnvironment(process.env);
   manifest.environment = Object.fromEntries(
     Object.entries(process.env).filter(([name]) =>
-      /^(PATH|RUSTUP_TOOLCHAIN|RUSTFLAGS|RUSTC|RUSTC_WRAPPER|RUSTC_WORKSPACE_WRAPPER|CARGO_(BUILD_.*|PROFILE_.*|TARGET_.*|INCREMENTAL|ENCODED_RUSTFLAGS|HOME)|GOMAXPROCS|GITHUB_(RUN_ID|RUN_ATTEMPT|WORKFLOW_SHA)|RUNNER_(OS|ARCH))$/u.test(
+      /^(PATH|RUSTUP_TOOLCHAIN|RUSTFLAGS|RUSTC|RUSTC_WRAPPER|RUSTC_WORKSPACE_WRAPPER|CARGO_(BUILD_.*|PROFILE_.*|TARGET_.*|INCREMENTAL|ENCODED_RUSTFLAGS|HOME|TERM_COLOR)|GOMAXPROCS|GITHUB_(RUN_ID|RUN_ATTEMPT|WORKFLOW_SHA)|RUNNER_(OS|ARCH))$/u.test(
         name,
       ),
     ),
@@ -185,6 +185,7 @@ try {
     "tools/benchmarks/scripts/autofix-owned-profile.mjs",
     "tools/benchmarks/scripts/autofix-owned-profile-contract.mjs",
     "tools/benchmarks/scripts/autofix-owned-profile-contract.test.mjs",
+    "tools/benchmarks/scripts/fixtures/autofix-owned-profile-cargo-artifact.json",
     "tools/config/pkl/workflows/checks/pr-performance-observation.pkl",
     ".github/workflows/pr-performance-observation.yml",
   ].map((file) => physicalBlob(driver, file));
@@ -239,6 +240,8 @@ try {
       "--no-run",
       "--message-format=json",
       "--verbose",
+      "--color",
+      "never",
     ],
     head,
     env,
