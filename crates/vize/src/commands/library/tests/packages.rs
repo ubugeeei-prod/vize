@@ -51,15 +51,13 @@ fn packages_of_the_same_kind_are_resolved_by_identity_and_keep_separate_targets(
             ],
         )
         .unwrap();
-    assert!(
-        project
-            .read("src/composables/events/use-event-listener.ts")
-            .contains("'events'")
+    assert_eq!(
+        project.read("src/composables/events/use-event-listener.ts"),
+        "export const source = 'events';\n"
     );
-    assert!(
-        project
-            .read("src/composables/focus/use-event-listener.ts")
-            .contains("'focus'")
+    assert_eq!(
+        project.read("src/composables/focus/use-event-listener.ts"),
+        "export const source = 'focus';\n"
     );
     let lock = lockfile(&project);
     assert_eq!(lock.items.len(), 2);
@@ -71,7 +69,10 @@ fn packages_of_the_same_kind_are_resolved_by_identity_and_keep_separate_targets(
     let error = project
         .run_with(&["events", "focus"], &["info", "use-event-listener"])
         .unwrap_err();
-    assert!(error.message().contains("ambiguous"), "{error}");
+    assert_eq!(
+        error.message(),
+        "\"use-event-listener\" is ambiguous; use one of events/use-event-listener, focus/use-event-listener"
+    );
 }
 
 #[test]
@@ -121,9 +122,6 @@ fn explicit_package_resolution_never_uses_another_packages_same_named_item() {
             &["--offline", "pull", "events/use-event-listener"],
         )
         .unwrap_err();
-    assert!(
-        error.message().contains("no --registry provides events"),
-        "{error}"
-    );
+    assert_eq!(error.message(), "no --registry provides events items");
     assert!(!project.path("vize-lib.lock.json").exists());
 }
