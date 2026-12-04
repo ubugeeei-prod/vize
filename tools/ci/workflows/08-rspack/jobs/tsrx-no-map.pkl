@@ -1,0 +1,70 @@
+import "../../../lib/Actions.pkl" as ci
+
+name = "Paired TSRX NoMap observations"
+`if` = "${{ github.event_name == 'pull_request' || inputs.base_sha != '' }}"
+`runs-on` = ci.linux
+`timeout-minutes` = 20
+env {
+  NOMAP_BASE_SHA = "${{ github.event.pull_request.base.sha || inputs.base_sha }}"
+  NOMAP_HEAD_SHA = "${{ github.event.pull_request.head.sha || github.sha }}"
+  CARGO_INCREMENTAL = "0"
+  CARGO_BUILD_JOBS = "24"
+  RUSTUP_TOOLCHAIN = "1.100.0"
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
+}
+steps = new Listing {
+  new Dynamic {
+    name = "Check out the immutable candidate and measurement source"
+    uses = ci.checkout
+    with {
+      ref = "${{ env.NOMAP_HEAD_SHA }}"
+      path = "head"
+      `fetch-depth` = 0
+      `persist-credentials` = false
+    }
+  }
+  new Dynamic {
+    name = "Check out the exact baseline"
+    uses = ci.checkout
+    with {
+      ref = "${{ env.NOMAP_BASE_SHA }}"
+      path = "base"
+      `persist-credentials` = false
+    }
+  }
+  ci.rust("1.100.0")
+  new Dynamic {
+    uses = "./head/.github/actions/setup-wild-http-recovery"
+    with { `wild-version` = "0.9.0" }
+  }
+  new Dynamic {
+    uses = ci.setupNode
+    with { `node-version` = "24.14.0" }
+  }
+  new Dynamic {
+    name = "Reject missing allocation evidence and preserve regression verdicts"
+    run = "node --test head/tools/benchmarks/scripts/tsrx-no-map-observation.test.ts"
+  }
+  new Dynamic {
+    name = "Measure identical whole-compile inputs, native allocations and observer sizes"
+    run = #"node head/tools/benchmarks/scripts/tsrx-no-map-observation.ts base head "$RUNNER_TEMP/tsrx-no-map""#
+  }
+  new Dynamic {
+    name = "Retain raw samples, exact outputs, counters and build receipts"
+    `if` = "always()"
+    uses = ci.uploadArtifact
+    with {
+      name = "tsrx-no-map-${{ env.NOMAP_HEAD_SHA }}-${{ github.run_attempt }}"
+      path = """
+      ${{ runner.temp }}/tsrx-no-map/report.json
+      ${{ runner.temp }}/tsrx-no-map/summary.md
+      ${{ runner.temp }}/tsrx-no-map/inputs.json
+      ${{ runner.temp }}/tsrx-no-map/raw/
+      ${{ runner.temp }}/tsrx-no-map/*-latency
+      ${{ runner.temp }}/tsrx-no-map/*-allocations
+      """
+      `if-no-files-found` = "warn"
+      `retention-days` = 30
+    }
+  }
+}

@@ -33,7 +33,11 @@ steps = new Listing {
   ci.use("./.github/actions/setup-rust-script")
   new Dynamic {
     name = "Install the locked adapter and native dependencies"
-    run = "vp install --frozen-lockfile --prefer-offline --filter '@vizejs/rspack-plugin...' --filter '@vizejs/builder-shared...' --filter '@vizejs/native...'"
+    run = ci.workflowScript("src-ranges-install-locked-dependencies.sh")
+  }
+  new Dynamic {
+    name = "Retain TSRX Rust capabilities, maps, mounted bytes and erasure"
+    run = ci.workflowScript("src-ranges-test-tsrx-rust-boundaries.sh")
   }
   new Dynamic {
     name = "Prepare the exact source native image"
@@ -42,5 +46,13 @@ steps = new Listing {
   new Dynamic {
     name = "Retain original src boundaries, complete modules and source maps"
     run = ci.workflowScript("src-ranges-retain-original-src-boundaries-complete-modules-and-source-maps.sh")
+  }
+  new Dynamic {
+    name = "Compose TSRX maps through the dist loader, SWC and standard devtool"
+    run = ci.workflowScript("src-ranges-test-tsrx-dist-loader.sh")
+  }
+  new Dynamic {
+    name = "Retain the pinned TSRX mounted runtime oracle"
+    run = "node --test tests/tooling/tsrx-mount.test.ts"
   }
 }
