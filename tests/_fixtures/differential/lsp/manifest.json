@@ -6830,6 +6830,59 @@
           }
         ]
       }
+    },
+    {
+      "id": "lsp/source-session/pending-virtual-source-14369",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "pending-virtual-source-14369",
+        "files": [
+          {
+            "path": "Warm.art.vue.txt",
+            "sha256": "9ba194ddf4d076b3f9a0acc9474e8b067e7f15a0eda610d61bbac7e3634daf74"
+          },
+          {
+            "path": "changed.art.vue.txt",
+            "sha256": "1be079e168c0a0b403d6b6b7021e19d625e5b31e8a5dfa7ce6dfa9494701d5fd"
+          },
+          {
+            "path": "Child.vue.txt",
+            "sha256": "c4e75a2b5d0b350bf89669429d287dc39fd987d7405d4118895a8d69443898c4"
+          },
+          {
+            "path": "tsconfig.json",
+            "sha256": "419141fe2ebdf10cac9f8a3143e0cb85ee7eb447a0fc3048a642480c779662c1"
+          }
+        ]
+      },
+      "case": {
+        "path": "pending-virtual-source-14369/case.json",
+        "sha256": "9c1d010d5b2be1c9c89e71ceffd78696f22999ed0d81cb092f2c1e1e513fa559"
+      },
+      "requestCount": 0,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": true
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
     }
   ]
 }

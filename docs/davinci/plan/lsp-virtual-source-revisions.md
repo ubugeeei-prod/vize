@@ -36,6 +36,14 @@ reads retain the same Arc and perform no descriptor lookup or parse. The prior
 RED/BLUE lock regression retains all assertions; its simulated edit now updates
 the actual document store before producing BLUE.
 
+The shared LSP manifest also pins the original `.art` input, the unsaved edit,
+and six complete ordered reference responses. Its source executor warms both
+foreign and target projections, sends the edit immediately before references,
+and checks declaration inclusion, shifted UTF-16 ranges, removal, and foreign
+owner isolation. All eight RPC replies and the source-built raw session are
+retained. The initial-document adapter reports this transition unsupported;
+the fixture grants no generic native parity credit.
+
 On 64-bit targets, the compact revision adds eight bytes per cache entry and no extra allocation.
 Warm reads add one current-source lookup and an integer comparison. Functional
 and comparative LSP runtime qualification is required before merge; no speed or
