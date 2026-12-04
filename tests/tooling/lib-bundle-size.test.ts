@@ -186,3 +186,22 @@ void test("the dialog includes native interactions without a theme or other libr
     `dialog: ${Buffer.byteLength(code)} bytes, ${gzipSync(code).length} gzip bytes, ${Buffer.byteLength(css)} CSS bytes; Vue external`,
   );
 });
+
+for (const name of ["button", "dialog"]) {
+  void test(`an unused compiled ${name} adds no JavaScript`, async () => {
+    const file = path.join(root, "npm/lib", name, "src", `${name}.vue`);
+    const { descriptor } = parse(readFileSync(file, "utf8"), { filename: file });
+    const compiled = compileScript(descriptor, { id: `vize-${name}`, inlineTemplate: true });
+    const directory = mkdtempSync(path.join(tmpdir(), "vize-lib-component-bundle-"));
+    try {
+      const module = path.join(directory, "component.ts");
+      writeFileSync(module, compiled.content);
+      assert.deepEqual(
+        await bundleOwned(module, true),
+        await bundle("export const present = true;"),
+      );
+    } finally {
+      rmSync(directory, { recursive: true, force: true });
+    }
+  });
+}

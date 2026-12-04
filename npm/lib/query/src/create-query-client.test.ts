@@ -10,6 +10,57 @@ import { useMutation } from "./use-mutation.ts";
 import QueryExample from "./use-query-example.vue";
 import { sharedQuery } from "./use-query.play.ts";
 
+it("retains a request started by an abort listener instead of orphaning its controller", async () => {
+  const client = createQueryClient();
+  let calls = 0;
+  let replacement: Promise<number> | undefined;
+  let replacementSignal: AbortSignal | undefined;
+  const query = defineQuery({
+    key: ["abort reentry"],
+    load: ({ signal }): Promise<number> => {
+      if (calls++ === 0)
+        signal.addEventListener(
+          "abort",
+          () => {
+            replacement = client.fetch(query, { force: true });
+          },
+          { once: true },
+        );
+      else replacementSignal = signal;
+      return new Promise<number>(() => {});
+    },
+  });
+  const first = client.fetch(query).catch((error: unknown) => error);
+  await nextTick();
+  const forced = client.fetch(query, { force: true });
+  expect(forced).toBe(replacement);
+  expect(await first).toBeInstanceOf(DOMException);
+  await nextTick();
+  expect(calls).toBe(2);
+  client.dispose();
+  expect(replacementSignal?.aborted).toBe(true);
+  await expect(forced).rejects.toBeInstanceOf(DOMException);
+});
+
+it("does not let optimistic rollback overwrite a synchronous replacement cache write", () => {
+  const client = createQueryClient();
+  const query = defineQuery({ key: ["optimistic reentry"], load: async () => 0 });
+  client.setData(query, 1);
+  const stop = watch(
+    client.state(query),
+    (state) => {
+      if (state.data === 2) client.setData(query, 4);
+    },
+    { flush: "sync" },
+  );
+  const rollback = client.optimistic(query, () => 2);
+  expect(client.state(query).value.data).toBe(4);
+  expect(rollback()).toBe(false);
+  expect(client.state(query).value.data).toBe(4);
+  stop();
+  client.dispose();
+});
+
 it("keeps promise ownership when a synchronous state watcher cancels or replaces a request", async () => {
   for (const replace of [false, true]) {
     const client = createQueryClient();

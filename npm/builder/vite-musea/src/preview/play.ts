@@ -2,6 +2,7 @@
 export const MUSEA_PLAY_RUNTIME_CODE = String.raw`
 function __museaCreatePlayContext(canvasElement) {
   const trace = [];
+  const failedAssertions = new WeakMap();
   const describeTarget = (element) => {
     if (!(element instanceof Element)) return undefined;
     const id = element.id ? '#' + element.id : '';
@@ -144,8 +145,13 @@ function __museaCreatePlayContext(canvasElement) {
     const check = (pass, message) => {
       const passed = negate ? !pass : pass;
       const detail = (negate ? 'Expected not: ' : 'Expected: ') + message;
-      trace.push({ kind: 'assertion', name: detail, status: passed ? 'passed' : 'failed', duration: 0 });
-      if (!passed) throw new Error(detail);
+      const entry = { kind: 'assertion', name: detail, status: passed ? 'passed' : 'failed', duration: 0 };
+      trace.push(entry);
+      if (!passed) {
+        const error = new Error(detail);
+        failedAssertions.set(error, entry);
+        throw error;
+      }
     };
     const api = {
       get not() { return createExpectation(actual, !negate); },
@@ -187,14 +193,16 @@ function __museaCreatePlayContext(canvasElement) {
       const deadline = setTimeout(() => finish(() => reject(lastError ?? new Error('waitFor timed out after ' + timeout + ' ms'))), timeout);
       const attempt = async () => {
         if (settled) return;
-        const checkpoint = trace.length;
         try {
           const value = await assert();
           finish(() => resolve(value));
         } catch (error) {
+          // Identify this failure by its error, so an expired callback cannot remove later work.
+          const entry = failedAssertions.get(error);
+          const index = entry === undefined ? -1 : trace.indexOf(entry);
+          if (index >= 0) trace.splice(index, 1);
           if (settled) return;
           lastError = error;
-          trace.length = checkpoint;
           retry = setTimeout(attempt, interval);
         }
       };

@@ -598,7 +598,7 @@ npm/fresco-native/scripts/package.json	sha256:609158e6c5fbc237939fa3ddf7faab80ab
 npm/lib/button/src/button-example.vue	sha256:89c3c539cac547be0fc76c278dd4b9222a967910b2ab2c28699926465618e7bb	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/source-libraries.json
 npm/lib/button/src/button.vue	sha256:feb66ee21d88c108f0c877d87ec673714dfca247cc691afff29db567379c7074	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/source-libraries.json
 npm/lib/dialog/src/dialog-example.vue	sha256:3c5befe074fc4932a3bdd287b870169e25262311d55bb9c0f817ea67dbcf5694	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/source-libraries.json
-npm/lib/dialog/src/dialog.vue	sha256:b95eefd0b2d99640b6b30c2a648f9f75e0da626f378643d3b785c8b873f65196	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/source-libraries.json
+npm/lib/dialog/src/dialog.vue	sha256:80ba57a35d7dce93aae4a227605661aee2dc7e2e50db7e56aba19630ba7db536	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/source-libraries.json
 npm/lib/events/src/use-event-listener-example.vue	sha256:02586f1649cfa436dc3eefd6e010c6215f0cd23aa1b23d8a87ffd2f1269c3828	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/source-libraries.json
 npm/lib/fetch/src/use-fetch-example.vue	sha256:c5adfc47c63d3ec909ead2b516d354212a8e854a4fa878395a77466a0c0f58c2	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/source-libraries.json
 npm/lib/query/src/use-query-example.vue	sha256:0b95ea6a98ec0b5567fd5372fbb346de1514e0eaf6c34cdada9934395a0092fb	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/source-libraries.json

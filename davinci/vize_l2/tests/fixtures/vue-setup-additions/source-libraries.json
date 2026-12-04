@@ -56,6 +56,11 @@
           "oracle": "Some(SetupMaybeRef)"
         },
         {
+          "name": "onDeactivated",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        },
+        {
           "name": "useTemplateRef",
           "native": "Some(SetupConst)",
           "oracle": "Some(SetupMaybeRef)"
@@ -79,7 +84,7 @@
           "oracle": "Some(ShallowRef)"
         }
       ],
-      "sha256": "b95eefd0b2d99640b6b30c2a648f9f75e0da626f378643d3b785c8b873f65196"
+      "sha256": "80ba57a35d7dce93aae4a227605661aee2dc7e2e50db7e56aba19630ba7db536"
     },
     {
       "differences": [

@@ -3,11 +3,15 @@ import { page, userEvent } from "vitest/browser";
 
 import { MUSEA_PLAY_RUNTIME_CODE } from "../../../npm/builder/vite-musea/src/preview/play.ts";
 
+interface PreviewReport {
+  readonly trace: readonly { readonly name: string; readonly status: string }[];
+}
+
 /** Run the exact context injected into Musea previews against a rendered browser example. */
 export async function runMuseaPreviewPlay(
   play: MuseaPlay,
   canvasElement: HTMLElement,
-): Promise<void> {
+): Promise<PreviewReport> {
   const moduleURL = URL.createObjectURL(
     new Blob([MUSEA_PLAY_RUNTIME_CODE, "\nexport { __museaCreatePlayContext };"], {
       type: "text/javascript",
@@ -16,12 +20,14 @@ export async function runMuseaPreviewPlay(
   try {
     const module = (await import(/* @vite-ignore */ moduleURL)) as {
       __museaCreatePlayContext(element: HTMLElement): MuseaPlayContext & {
-        __museaReport(): { trace: { status: string }[] };
+        __museaReport(): PreviewReport;
       };
     };
     const context = module.__museaCreatePlayContext(canvasElement);
     await play(context);
-    expect(context.__museaReport().trace.some((entry) => entry.status === "failed")).toBe(false);
+    const report = context.__museaReport();
+    expect(report.trace.some((entry) => entry.status === "failed")).toBe(false);
+    return report;
   } finally {
     URL.revokeObjectURL(moduleURL);
   }

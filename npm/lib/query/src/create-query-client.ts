@@ -160,6 +160,9 @@ export function createQueryClient(): QueryClient {
       return Promise.resolve(state.data as Value);
     }
     abort(entry);
+    check();
+    // Abort handlers may start a replacement synchronously. Keep that request reachable and deduplicated.
+    if (entry.promise !== undefined) return entry.promise as Promise<Value>;
     clearTimeout(entry.timer);
     const controller = new AbortController();
     entry.controller = controller;
@@ -208,7 +211,7 @@ export function createQueryClient(): QueryClient {
   function write<Value>(
     query: Query<Value>,
     update: Value | ((previous: Value | undefined) => Value),
-  ): Entry {
+  ): number {
     const entry = entryFor(query);
     const data =
       typeof update === "function"
@@ -217,17 +220,17 @@ export function createQueryClient(): QueryClient {
           )
         : update;
     abort(entry);
-    entry.revision++;
+    const revision = ++entry.revision;
     entry.state.value = {
       status: "success",
       data,
       error: undefined,
-      isFetching: false,
+      isFetching: entry.controller !== undefined,
       updatedAt: Date.now(),
       invalidated: false,
     };
     collect(entry);
-    return entry;
+    return revision;
   }
 
   return {
@@ -256,12 +259,12 @@ export function createQueryClient(): QueryClient {
     optimistic(query, update) {
       const entry = entryFor(query);
       const previous = entry.state.value;
-      write(query, update);
-      const revision = entry.revision;
+      const revision = write(query, update);
       return () => {
         if (disposed || entries.get(queryKey(entry.key)) !== entry || entry.revision !== revision)
           return false;
         abort(entry);
+        if (entry.controller !== undefined || entry.revision !== revision) return false;
         entry.revision++;
         entry.state.value = {
           ...previous,

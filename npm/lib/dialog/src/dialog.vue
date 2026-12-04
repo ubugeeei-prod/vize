@@ -1,6 +1,6 @@
 <!-- A native modal or non-modal dialog with explicit ownership of its open state and attributes. -->
 <script setup lang="ts">
-import { onActivated, onBeforeUnmount, useTemplateRef, watch } from "vue";
+import { onActivated, onBeforeUnmount, onDeactivated, useTemplateRef, watch } from "vue";
 
 interface DialogProps {
   /** Accessible dialog name. Keep it concise and meaningful without surrounding context. */
@@ -32,16 +32,22 @@ const open = defineModel<boolean>("open", { default: false });
 const dialog = useTemplateRef<HTMLDialogElement>("dialog");
 let internalCloses = 0;
 let notifiedClosed = false;
+let requestedClose = false;
 let backdropPointer: number | undefined;
 let backdropReleased = false;
 
 function close(returnValue = ""): void {
-  dialog.value?.close(returnValue);
+  const element = dialog.value;
+  if (element?.open) {
+    requestedClose = true;
+    element.close(returnValue);
+  }
 }
 
 function synchronize(): void {
   const element = dialog.value;
   if (element === null || !element.isConnected) return;
+  if (requestedClose) return;
   if (!open.value) {
     if (element.open) element.close();
     return;
@@ -58,8 +64,19 @@ function synchronize(): void {
   }
 }
 
-watch([open, dialog, () => mode], synchronize, { flush: "post" });
+watch(
+  [open, dialog, () => mode],
+  ([visible], previous) => {
+    if (visible && !previous[0]) requestedClose = false;
+    synchronize();
+  },
+  { flush: "post" },
+);
 onActivated(synchronize);
+onDeactivated(() => {
+  // Removal retains an open dialog's attribute. A closed element instead has a native close pending.
+  if (open.value && dialog.value?.open === false && !notifiedClosed) requestedClose = true;
+});
 
 function onCancel(event: Event): void {
   if (preventEscape) event.preventDefault();
@@ -75,6 +92,7 @@ function onClose(): void {
   // Native close events are queued. A previous close must not shut a newly opened dialog.
   if (element === null || element.open || notifiedClosed) return;
   notifiedClosed = true;
+  requestedClose = false;
   open.value = false;
   emit("close", element.returnValue);
 }

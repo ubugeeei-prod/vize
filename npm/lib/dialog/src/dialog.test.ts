@@ -1,4 +1,4 @@
-import { defineComponent, h, KeepAlive, nextTick, ref } from "vue";
+import { h, nextTick, ref } from "vue";
 import { expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-vue";
@@ -18,27 +18,6 @@ it("dismisses a native backdrop pointer click when explicitly enabled", async ()
     .getByRole("dialog", { name: "Native backdrop" })
     .click({ position: { x: -10, y: -10 }, force: true });
   await vi.waitFor(() => expect(close).toHaveBeenCalledExactlyOnceWith(""));
-});
-
-it("restores modal behavior when an open cached view is activated again", async () => {
-  const visible = ref(true);
-  const close = vi.fn();
-  const View = defineComponent({
-    setup: () => () =>
-      h(Dialog, { label: "Cached", open: true, onClose: close }, () => h("button", "Action")),
-  });
-  await render(() => h(KeepAlive, null, () => (visible.value ? h(View) : h("p", "Hidden"))));
-  await expect.element(page.getByRole("dialog", { name: "Cached" })).toBeVisible();
-  const element = page.getByRole("dialog", { name: "Cached" }).element();
-  visible.value = false;
-  await nextTick();
-  expect(element.isConnected).toBe(false);
-  visible.value = true;
-  await nextTick();
-  expect(page.getByRole("dialog", { name: "Cached" }).element()).toBe(element);
-  expect(element.matches(":modal")).toBe(true);
-  await new Promise((resolve) => setTimeout(resolve, 25));
-  expect(close).not.toHaveBeenCalled();
 });
 
 it("emits a genuine close once when mode-switch close events are still queued", async () => {

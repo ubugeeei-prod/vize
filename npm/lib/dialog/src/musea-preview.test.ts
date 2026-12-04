@@ -59,3 +59,29 @@ it("bounds pending asynchronous assertions and ignores their late completion", a
     expect(await waitFor(() => "next")).toBe("next");
   }, screen.container);
 });
+
+it("removes an expired assertion failure while preserving later successful trace entries", async () => {
+  const screen = await render(() => h("p", "Canvas"));
+  const report = await runMuseaPreviewPlay(async ({ waitFor, expect: assert }) => {
+    let release!: () => void;
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const expired = waitFor(
+      async () => {
+        await pending;
+        assert("expired").toBe("expected");
+      },
+      { timeout: 20 },
+    );
+    await expect(expired).rejects.toThrow("timed out");
+    assert("subsequent assertion").toBe("subsequent assertion");
+    release();
+    await pending;
+    await Promise.resolve();
+    await waitFor(() => assert("new wait").toBe("new wait"));
+  }, screen.container);
+  expect(report.trace.some((entry) => entry.name.includes("subsequent assertion"))).toBe(true);
+  expect(report.trace.some((entry) => entry.name.includes("new wait"))).toBe(true);
+  expect(report.trace.some((entry) => entry.name.includes("expired"))).toBe(false);
+});

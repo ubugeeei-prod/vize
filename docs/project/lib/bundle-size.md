@@ -10,14 +10,14 @@ ES2022 の最小出力であり、Vue を含む完成アプリや CLI で取得�
 | --------------------------- | ---------: | -----: | ---: |
 | `events/use-event-listener` |      491 B |  303 B |  0 B |
 | `button`                    |      644 B |  383 B | 13 B |
-| `dialog`                    |     2031 B |  977 B | 13 B |
+| `dialog`                    |     2166 B | 1047 B | 13 B |
 | `state/atom`                |      171 B |  140 B |  0 B |
 | `state/create-store`        |     1301 B |  696 B |  0 B |
 | `state/use-atom`            |      205 B |  158 B |  0 B |
 | `fetch/create-fetch`        |     2050 B |  966 B |  0 B |
 | `fetch/use-fetch`           |      743 B |  435 B |  0 B |
 | `query/define-query`        |      850 B |  438 B |  0 B |
-| `query/create-query-client` |     4658 B | 1775 B |  0 B |
+| `query/create-query-client` |     4752 B | 1799 B |  0 B |
 | `query/use-query`           |     1485 B |  748 B |  0 B |
 | `query/use-mutation`        |      698 B |  427 B |  0 B |
 | `validation/schema`         |      443 B |  289 B |  0 B |
