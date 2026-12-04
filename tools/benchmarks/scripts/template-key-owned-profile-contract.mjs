@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-export const HEAD = "a29bff54357497a811eb6df6883fb3d76c3f4cb5";
+export const HEAD = "c8113d8f2652aa35e810b0feee78d05eef7d68ab";
 export const BASE = "70d043ca33307ce285157ed39a3f9ddc9bd62e4f";
 export const ROOT = "crates/vize_patina/src/linter/tests/relief_parity/template_key";
 export const TEST = "linter::tests::relief_parity::template_key::profile::";
