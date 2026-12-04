@@ -114,7 +114,7 @@ async function execute(source: string, artifacts: string): Promise<Json> {
       { childTimeoutMs: 30000 },
     ),
   );
-  for (const line of ["# tests 18", "# pass 18", "# fail 0", "# skipped 0"])
+  for (const line of ["# tests 19", "# pass 19", "# fail 0", "# skipped 0"])
     assert(guards.split("\n").includes(line));
   const ownerControls = decode(
     run(
@@ -325,7 +325,7 @@ async function execute(source: string, artifacts: string): Promise<Json> {
     docs,
     comparison,
     pureProviderNodeControls: 4,
-    controllerControls: 18,
+    controllerControls: 19,
     processOwnerControls: 4,
     providerDomainControls: 4,
     planned: json(planned),

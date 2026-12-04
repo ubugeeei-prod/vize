@@ -3,7 +3,7 @@ import fs, { existsSync, fstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync
 import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { spawnSync } from "node:child_process";
+import childProcess, { spawnSync } from "node:child_process";
 import test, { type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { object, readJson, run, writeJson } from "./literal-style-io.ts";
@@ -136,4 +136,49 @@ await test("known-group cleanup survives failed owner-status retention and leave
     childTerminalInvented: false,
     positiveContinuation: false,
   });
+});
+
+await test("stale child receipts never launch signal or truncate a new same-name attempt", (context) => {
+  const root = custody(context);
+  let launched = false,
+    killed = false;
+  const spawn = context.mock.method(childProcess, "spawnSync", () => {
+    launched = true;
+    throw new Error("unexpected launch");
+  });
+  const kill = context.mock.method(process, "kill", (): true => {
+    killed = true;
+    return true;
+  });
+  syncBuiltinESMExports();
+  try {
+    for (const [index, kind] of ["started", "terminal", "dangling"].entries()) {
+      const folder = join(root, String(index));
+      mkdirSync(folder);
+      const stale = join(
+        folder,
+        kind === "terminal" ? "same.child-status.json" : "same.child-started.json",
+      );
+      const witness = Buffer.from(JSON.stringify({ pid: process.pid }));
+      if (kind === "dangling") fs.symlinkSync(join(folder, "missing"), stale);
+      else fs.writeFileSync(stale, witness);
+      fs.writeFileSync(join(folder, "same.stdout.bin"), "prior stdout");
+      fs.writeFileSync(join(folder, "same.stderr.bin"), "prior stderr");
+      assert.throws(
+        () => run(process.execPath, ["--version"], folder, folder, "same"),
+        /Fresh child receipts required/,
+      );
+      assert.equal(launched, false);
+      assert.equal(killed, false);
+      assert.equal(readFileSync(join(folder, "same.stdout.bin"), "utf8"), "prior stdout");
+      assert.equal(readFileSync(join(folder, "same.stderr.bin"), "utf8"), "prior stderr");
+      if (kind === "dangling") assert.equal(fs.readlinkSync(stale), join(folder, "missing"));
+      else assert.deepEqual(readFileSync(stale), witness);
+      assert.equal(existsSync(join(folder, "same.request.json")), false);
+    }
+  } finally {
+    spawn.mock.restore();
+    kill.mock.restore();
+    syncBuiltinESMExports();
+  }
 });
