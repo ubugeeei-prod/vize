@@ -121,6 +121,7 @@ jobs:
         with:
           name: callable-props-main43-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/canon-callable43-evidence
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
       - name: Record the actual archive step outcome for terminal API review
@@ -247,6 +248,7 @@ jobs:
         with:
           name: callable-props-sdk7-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/canon-callable43-evidence
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
       - name: Record the actual archive step outcome for terminal API review

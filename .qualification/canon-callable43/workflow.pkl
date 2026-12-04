@@ -126,6 +126,7 @@ function laneJob(lane: String, label: String): Dynamic = new {
       with {
         name = "callable-props-\(lane)-${{ github.run_id }}-${{ github.run_attempt }}"
         path = "${{ runner.temp }}/canon-callable43-evidence"
+        `include-hidden-files` = true
         `if-no-files-found` = "error"
         `retention-days` = 7
       }
