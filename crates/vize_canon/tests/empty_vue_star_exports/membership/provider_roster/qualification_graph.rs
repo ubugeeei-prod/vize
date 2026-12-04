@@ -444,11 +444,7 @@ pub(super) fn authorize(previous: &Value, lock: &[u8], package: &[u8]) -> Checke
     let owner_bytes = OWNER_MANIFESTS
         .iter()
         .map(|path| {
-            fs::read(support::repository().join(path))
-                .map(|bytes| {
-                    crate::package_task_history::before_source_distribution(path, &bytes)
-                        .unwrap_or(bytes)
-                })
+            crate::package_task_history::read_dependency_owner(path)
                 .map_err(|_| "complete root dependency owner manifest")
         })
         .collect::<Result<Vec<_>, _>>()?;
