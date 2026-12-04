@@ -3,6 +3,12 @@
 use alloc::vec::Vec as StdVec;
 
 use vize_l0::Span;
+use vize_l2::op::Region;
+
+use crate::targets::dom::artifact::{
+    EmitCx, EmitError, cache_slots, component, directive, filter, fragment::emit_root,
+    run::EmitBody,
+};
 
 use super::links::DomLinks;
 use crate::targets::dom::artifact::links::{ForSource, collect_loops, compose_loop_aliases};
@@ -64,6 +70,48 @@ impl DomRecorded {
         if !self.authored_tokens_only {
             collect_loops(source, root, &mut self.loops);
         }
+    }
+}
+
+// Keep requested recording entries separate from ordinary emitter instantiations.
+impl EmitBody for DomRecorded {
+    type Root<'r> = &'r Region<'r>;
+
+    #[inline]
+    fn root<'r>(root: &'r Region<'r>) -> &'r Region<'r> {
+        root
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn emit_root(cx: &mut EmitCx<'_, Self>, root: &Region<'_>) -> Result<(), EmitError> {
+        let source = cx.source;
+        cx.buf.links_mut().collect_loops(source, root);
+        emit_root(cx, root)
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn component_resolves(cx: &mut EmitCx<'_, Self>, names: &[&str], root: &Region<'_>) -> bool {
+        component::emit_resolves_linked(cx, names, root)
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn directive_resolves(cx: &mut EmitCx<'_, Self>, names: &[&str]) -> bool {
+        directive::emit_resolves(cx, names)
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn filter_resolves(cx: &mut EmitCx<'_, Self>, names: &[vize_l0::String]) {
+        filter::emit_resolves(cx, names);
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn renumber(cx: &mut EmitCx<'_, Self>) {
+        cache_slots::renumber(cx);
     }
 }
 

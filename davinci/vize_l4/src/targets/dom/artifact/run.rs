@@ -139,42 +139,6 @@ impl EmitBody for NoLinks {
     }
 }
 
-impl EmitBody for DomRecorded {
-    type Root<'r> = &'r Region<'r>;
-
-    #[inline]
-    fn root<'r>(root: &'r Region<'r>) -> &'r Region<'r> {
-        root
-    }
-
-    #[inline]
-    fn emit_root(cx: &mut EmitCx<'_, Self>, root: &Region<'_>) -> Result<(), EmitError> {
-        let source = cx.source;
-        cx.buf.links_mut().collect_loops(source, root);
-        emit_root(cx, root)
-    }
-
-    #[inline]
-    fn component_resolves(cx: &mut EmitCx<'_, Self>, names: &[&str], root: &Region<'_>) -> bool {
-        component::emit_resolves_linked(cx, names, root)
-    }
-
-    #[inline]
-    fn directive_resolves(cx: &mut EmitCx<'_, Self>, names: &[&str]) -> bool {
-        directive::emit_resolves(cx, names)
-    }
-
-    #[inline]
-    fn filter_resolves(cx: &mut EmitCx<'_, Self>, names: &[vize_l0::String]) {
-        filter::emit_resolves(cx, names);
-    }
-
-    #[inline]
-    fn renumber(cx: &mut EmitCx<'_, Self>) {
-        cache_slots::renumber(cx);
-    }
-}
-
 /// [`emit_dom_observed`] with the render code's template links put in
 /// `recorded`: an out-parameter, so a sink that keeps none does not move the
 /// observation to pair it with nothing. Inlined into its callers so the
