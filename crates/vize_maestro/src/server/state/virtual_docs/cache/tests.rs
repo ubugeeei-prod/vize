@@ -34,15 +34,18 @@ fn a_warm_projection_overtaken_by_an_edit_uses_the_whole_current_source() {
     for (name, original) in [("Shared.art.vue", ART), ("Shared.vue", SFC)] {
         for newline in ["\n", "\r\n"] {
             let state = ServerState::new();
-            let uri = Url::parse(&format!("file:///{name}")).unwrap();
+            let uri = Url::parse(&vize_l0::cstr!("file:///{name}")).unwrap();
             let original = original.replace('\n', newline);
             let previous = open(&state, &uri, &original);
             let edited = original
                 .replace(
                     "<art title=",
-                    &format!("<!-- edited Ω🧭 -->{newline}<art title="),
+                    &vize_l0::cstr!("<!-- edited Ω🧭 -->{newline}<art title="),
                 )
-                .replace("<main>", &format!("<!-- edited Ω🧭 -->{newline}<main>"))
+                .replace(
+                    "<main>",
+                    &vize_l0::cstr!("<!-- edited Ω🧭 -->{newline}<main>"),
+                )
                 .replace("<footer>{{ shared }}</footer>", "<footer>removed</footer>");
             pending_edit(&state, &uri, &edited);
 
@@ -50,7 +53,10 @@ fn a_warm_projection_overtaken_by_an_edit_uses_the_whole_current_source() {
             let expected = open(&independent, &uri, &edited);
             let actual = state.get_virtual_docs(&uri).unwrap();
             assert!(!Arc::ptr_eq(&previous, &actual));
-            assert_eq!(format!("{actual:#?}"), format!("{expected:#?}"));
+            assert_eq!(
+                vize_l0::cstr!("{actual:#?}"),
+                vize_l0::cstr!("{expected:#?}")
+            );
 
             state.resident.take_stats();
             for _ in 0..64 {
@@ -78,8 +84,8 @@ fn another_project_consuming_the_pending_claim_cannot_authorize_old_facts() {
     assert!(!Arc::ptr_eq(&previous, &current));
     state.update_virtual_docs(&uri, &edited);
     assert_eq!(
-        format!("{:#?}", state.get_virtual_docs(&uri).unwrap()),
-        format!("{current:#?}"),
+        vize_l0::cstr!("{:#?}", state.get_virtual_docs(&uri).unwrap()),
+        vize_l0::cstr!("{current:#?}"),
     );
 }
 
@@ -107,7 +113,10 @@ fn equal_version_and_bytes_from_a_foreign_or_reopened_document_keep_distinct_own
     state.documents.await_production(&first);
     let reopened = state.get_virtual_docs(&first).unwrap();
     assert!(!Arc::ptr_eq(&previous, &reopened));
-    assert_eq!(format!("{previous:#?}"), format!("{reopened:#?}"));
+    assert_eq!(
+        vize_l0::cstr!("{previous:#?}"),
+        vize_l0::cstr!("{reopened:#?}")
+    );
 }
 
 #[test]
@@ -164,5 +173,8 @@ fn an_explicit_unopened_source_replaces_the_closed_owners_cache() {
     independent.update_virtual_docs(&uri, &edited);
     let expected = independent.get_virtual_docs(&uri).unwrap();
     assert!(!Arc::ptr_eq(&previous, &current));
-    assert_eq!(format!("{current:#?}"), format!("{expected:#?}"));
+    assert_eq!(
+        vize_l0::cstr!("{current:#?}"),
+        vize_l0::cstr!("{expected:#?}")
+    );
 }
