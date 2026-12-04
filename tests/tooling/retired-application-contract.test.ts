@@ -13,7 +13,10 @@ void test("retiring the application contract preserves every other importer and 
   const previous = parseAllDocuments(read(`${fixture}pnpm-lock.yaml.before.txt`)).map((document) =>
     document.toJS(),
   );
-  const current = parseAllDocuments(read("pnpm-lock.yaml")).map((document) => document.toJS());
+  const record = JSON.parse(read(`${fixture}transition.json`));
+  const current = parseAllDocuments(read(record.after.source ?? "pnpm-lock.yaml")).map((document) =>
+    document.toJS(),
+  );
   const graph = previous.find((document) => document?.importers?.["npm/marquette"]);
   assert.ok(graph);
   assert.ok(graph.importers["npm/marquette"]);
@@ -28,7 +31,7 @@ void test("the complete before and after lock bytes retain provenance without na
   assert.equal(record.nativeAcceptanceCredit, false);
   for (const [binding, file] of [
     [record.before, record.before.source],
-    [record.after, record.path],
+    [record.after, record.after.source ?? record.path],
   ]) {
     const bytes = readFileSync(resolve(root, file));
     assert.equal(bytes.length, binding.bytes);

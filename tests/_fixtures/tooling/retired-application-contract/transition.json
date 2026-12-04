@@ -9,7 +9,8 @@
   },
   "after": {
     "bytes": 1128682,
-    "sha256": "d1d3e24b134f8a89ddf8d1c8180e7c2e62d0ea98d22a650518f368756d83e79f"
+    "sha256": "d1d3e24b134f8a89ddf8d1c8180e7c2e62d0ea98d22a650518f368756d83e79f",
+    "source": "tests/_fixtures/tooling/lib-security-update/pnpm-lock.yaml.before.txt"
   },
   "scope": "Remove the retired package importer and its private native-host dependency only; preserve every external resolution."
 }
