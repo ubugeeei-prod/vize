@@ -5,7 +5,11 @@
 use super::{EmitDocument, SpanLink};
 use alloc::vec::Vec;
 use core::ops::Range;
-use vize_l0::{Span, String, string_builder::TextBuf};
+#[cfg(target_pointer_width = "64")]
+use vize_l0::string_builder::TextBuf;
+use vize_l0::{Span, String};
+#[cfg(not(target_pointer_width = "64"))]
+type TextBuf = String;
 
 pub(crate) struct Mapped {
     text: TextBuf,
@@ -20,11 +24,14 @@ impl Mapped {
         mapped
     }
     pub(crate) fn with_capacity(capacity: usize) -> Self {
+        #[cfg(target_pointer_width = "64")]
         let text = if capacity <= core::mem::size_of::<String>() {
             TextBuf::new()
         } else {
             TextBuf::with_capacity(capacity.max(Self::minimum_heap_capacity()))
         };
+        #[cfg(not(target_pointer_width = "64"))]
+        let text = String::with_capacity(capacity);
         Self {
             text,
             links: Vec::new(),
@@ -119,12 +126,14 @@ impl Mapped {
         self.text.push_str(text);
     }
 
+    #[cfg(target_pointer_width = "64")]
     fn minimum_heap_capacity() -> usize {
         // The pinned CompactString has three inline words and requires one
         // additional word for its minimum heap allocation on each platform.
         core::mem::size_of::<String>() + core::mem::size_of::<usize>()
     }
 
+    #[cfg(target_pointer_width = "64")]
     fn reserve_text(&mut self, additional: usize) {
         let len = self.text.len();
         let Some(required) = len.checked_add(additional) else {
@@ -140,13 +149,21 @@ impl Mapped {
             self.text.reserve_exact(capacity - len);
         }
     }
+
+    // CompactString's own push already reserves with its original policy.
+    #[cfg(not(target_pointer_width = "64"))]
+    #[inline(always)]
+    fn reserve_text(&mut self, _additional: usize) {}
 }
 
 impl Mapped {
     #[cold]
     #[inline(never)]
     pub(crate) fn finish(self, source: &str) -> EmitDocument {
+        #[cfg(target_pointer_width = "64")]
         let text = self.text.into_compact();
+        #[cfg(not(target_pointer_width = "64"))]
+        let text = self.text;
         let mut links = self.links;
         if u32::try_from(text.len()).is_err() || u32::try_from(source.len()).is_err() {
             links.clear();
@@ -205,6 +222,46 @@ impl Mapped {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    #[cfg(target_pointer_width = "32")]
+    fn large_32_bit_finish_preserves_original_heap() {
+        let limit = (1usize << 24) - 2;
+        let source = "export const 雪 = '🌸';\n";
+        for capacity in [limit - 1, limit, limit + 1, limit + 1024] {
+            let mut expected = String::with_capacity(capacity);
+            expected.push_str(source);
+            let mut mapped = Mapped::with_capacity(capacity);
+            mapped.copy(source, Span::new(0, source.len() as u32));
+            let capacity_before = mapped.text.capacity();
+            let pointer = mapped.as_str().as_ptr();
+            let document = mapped.finish(source);
+            assert_eq!(document.as_str(), expected.as_str());
+            assert_eq!(document.text.capacity(), expected.capacity());
+            assert_eq!(document.as_str().as_ptr(), pointer);
+            assert_eq!(document.links().len(), source.chars().count());
+            for link in document.links() {
+                assert_eq!(link.generated, link.authored);
+            }
+            eprintln!(
+                "MAPPED32_RECEIPT {}",
+                serde_json::json!({
+                    "requestedCapacity": capacity,
+                    "capacityBefore": capacity_before,
+                    "capacityAfter": document.text.capacity(),
+                    "pointerBefore": pointer as usize,
+                    "pointerAfter": document.as_str().as_ptr() as usize,
+                    "text": document.as_str(),
+                    "links": document.links().iter().map(|link| serde_json::json!({
+                        "generated": [link.generated.start, link.generated.end],
+                        "authored": [link.authored.start, link.authored.end],
+                        "name": link.name.as_ref().map(|name| name.as_str()),
+                        "segment": link.segment,
+                    })).collect::<Vec<_>>(),
+                })
+            );
+        }
+    }
 
     fn link(generated: (u32, u32), authored: (u32, u32)) -> SpanLink {
         SpanLink {
