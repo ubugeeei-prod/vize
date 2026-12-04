@@ -1,6 +1,7 @@
-export const coreSource = "c3963004c663800fb854d43c4f7134047233fc87";
-export const coreTree = "53661dba7b202338625e0c9d8054e9a275840c3c";
-export const registryBaseSource = "3c1b8ec1d950ab870966c5b8a7310b34bf348b8d";
+export const coreSource = "9cbf1233f0d29f5ebd1633ec7b120a93e41ed626";
+export const coreTree = "5ffd56c599d31ea6d7907303f7e673961f0c1d3b";
+// This product child already owns all seven enforced helper registrations.
+export const registryBaseSource = coreSource;
 export const nodeVersion = "v24.14.0";
 export const dataPrefix = "crates/vize/tests/fixtures/upstream_style";
 export const bundleSha256 = "ea36385c4fef39ceb6eba892f0c136c999583f38181e7ccb1ff18bf91ee71ae0";
