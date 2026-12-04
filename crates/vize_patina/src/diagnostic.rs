@@ -8,6 +8,7 @@
 mod compact_help;
 mod entries;
 pub(crate) use entries::DiagnosticBatch;
+mod fix_plan;
 pub mod formatting;
 mod types;
 

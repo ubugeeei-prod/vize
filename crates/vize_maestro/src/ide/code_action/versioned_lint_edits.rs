@@ -6,8 +6,8 @@ use tower_lsp::lsp_types::{
     WorkspaceEdit,
 };
 use vize_l0::line_index::offset_to_line_col;
-use vize_l0::{SourceRoot, Span};
-use vize_l1::edit::{EditSet, VersionedSource};
+use vize_l0::{SmallVec, SourceRoot};
+use vize_l1::edit::VersionedSource;
 
 use super::{CodeActionService, IdeContext};
 
@@ -47,7 +47,8 @@ pub(super) fn workspace_edit(
     edits: &[vize_patina::TextEdit],
 ) -> Option<WorkspaceEdit> {
     let body_end = body_start.checked_add(body.len())?;
-    if ctx.content.get(body_start..body_end)? != body {
+    let original_body = ctx.content.get(body_start..body_end)?;
+    if original_body != body {
         return None;
     }
     let frame = VersionedSource::new(
@@ -55,21 +56,10 @@ pub(super) fn workspace_edit(
         stamp.version,
         SourceRoot::new(&ctx.content).ok()?,
     );
-    let checked = edits
-        .iter()
-        .map(|edit| {
-            let start = u32::try_from(body_start.checked_add(edit.start as usize)?).ok()?;
-            let end = u32::try_from(body_start.checked_add(edit.end as usize)?).ok()?;
-            // Refuse edits outside the actual body even if they fit the SFC.
-            if edit.end as usize > body.len() {
-                return None;
-            }
-            frame
-                .edit(Span::new(start, end), edit.new_text.as_str())
-                .ok()
-        })
-        .collect::<Option<Vec<_>>>()?;
-    let set = EditSet::new(frame, &checked).ok()?;
+    let mut checked = SmallVec::new();
+    let set =
+        vize_patina::TextEdit::checked_plan(frame, original_body, body_start, edits, &mut checked)
+            .ok()?;
 
     // No guard escapes this synchronous boundary or crosses an await.
     let document = ctx.state.documents.get(ctx.uri)?;
