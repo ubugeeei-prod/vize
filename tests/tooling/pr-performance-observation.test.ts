@@ -27,7 +27,28 @@ function requireIndependentObservation(candidate: ObservationWorkflow): void {
   assert.deepEqual(candidate.on.pull_request, { types: ["opened", "synchronize", "reopened"] });
   assert.deepEqual(candidate.permissions, { contents: "read" });
   assert.equal(candidate.concurrency["cancel-in-progress"], true);
-  assert.deepEqual(Object.keys(candidate.jobs), ["observe"]);
+  assert.deepEqual(Object.keys(candidate.jobs), [
+    "observe",
+    "template_key_profile",
+    "template_key_counter_forensics",
+  ]);
+  assert.equal(
+    (candidate.jobs.observe as { if?: string }).if,
+    "!inputs.template_key_profile && !inputs.template_key_counter_forensics",
+  );
+  assert.equal(
+    (candidate.jobs.template_key_profile as { if?: string }).if,
+    "github.event_name == 'workflow_dispatch' && inputs.template_key_profile && !inputs.template_key_counter_forensics",
+  );
+  assert.equal(
+    (candidate.jobs.template_key_counter_forensics as { if?: string }).if,
+    "github.event_name == 'workflow_dispatch' && inputs.template_key_counter_forensics && !inputs.template_key_profile",
+  );
+  assert.deepEqual(
+    (candidate.jobs.template_key_counter_forensics as { permissions?: Record<string, string> })
+      .permissions,
+    { contents: "read", actions: "read" },
+  );
   const job = candidate.jobs.observe;
   assert.equal(job.needs, undefined);
   assert.match(job.name, /optional/i);
@@ -156,5 +177,47 @@ test("older authored heads do not need to contain the measurement driver", () =>
       step.run = step.run!.replaceAll("node driver/tools/", "node head/tools/");
     }
     assert.throws(() => requireWorkflowDriver(changed), assert.AssertionError);
+  }
+});
+
+test("the manual counter diagnosis is exclusive, read-only and never rebuilds or samples latency", () => {
+  const job = workflow.jobs.template_key_counter_forensics as (typeof workflow.jobs)[string] & {
+    permissions: Record<string, string>;
+  };
+  assert.deepEqual(job.permissions, { contents: "read", actions: "read" });
+  assert.equal(job.needs, undefined);
+  const checkouts = job.steps.filter((step) => step.uses?.startsWith("actions/checkout@"));
+  assert.deepEqual(
+    checkouts.map((step) => [step.with?.path, step.with?.ref, step.with?.["persist-credentials"]]),
+    [
+      ["driver", "${{ env.DRIVER_SHA }}", false],
+      ["head", "${{ env.HEAD_SHA }}", false],
+      ["base", "${{ env.BASE_SHA }}", false],
+      ["producer", "64e1ce1dcf5ea76d6f4ccfb04a0869c80564c1ee", false],
+    ],
+  );
+  const invocations = job.steps.filter((step) => /run\.mjs collect/.test(step.run ?? ""));
+  assert.equal(invocations.length, 1);
+  assert.ok(
+    job.steps.every(
+      (step) =>
+        !/cargo |rustc |paired_positive_inputs|pr-performance-observation\.ts|--runs/.test(
+          step.run ?? "",
+        ),
+    ),
+  );
+  const prepare = job.steps.findIndex((step) => /run\.mjs prepare/.test(step.run ?? ""));
+  const install = job.steps.findIndex(
+    (step) => step.name === "Install counter tools with complete setup receipts",
+  );
+  assert.ok(prepare >= 0 && install > prepare);
+  const upload = job.steps.find((step) => step.uses?.startsWith("actions/upload-artifact@"));
+  assert.equal(upload?.if, "always()");
+  assert.equal(upload?.with?.path, "template-key-counter-forensics/");
+  assert.equal(upload?.with?.["retention-days"], 90);
+  for (const name of ["observe", "template_key_profile", "template_key_counter_forensics"]) {
+    const changed = structuredClone(workflow);
+    (changed.jobs[name] as { if?: string }).if = "true";
+    assert.throws(() => requireIndependentObservation(changed));
   }
 });

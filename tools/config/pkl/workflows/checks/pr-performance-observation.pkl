@@ -20,6 +20,12 @@ on {
         required = true
         type = "string"
       }
+      template_key_counter_forensics {
+        description = "Diagnose frozen aa525 NoTemplateKey using two retained-ELF counter processes only"
+        required = false
+        type = "boolean"
+        default = false
+      }
       template_key_profile {
         description = "Run the fixed same-ELF positive NoTemplateKey campaign instead of stock CLI observations"
         required = false
@@ -49,7 +55,7 @@ env {
 jobs {
   observe {
     name = "Performance observations (optional)"
-    `if` = "!inputs.template_key_profile"
+    `if` = "!inputs.template_key_profile && !inputs.template_key_counter_forensics"
     // Builds and measurements run at most 8 ways (CARGO_BUILD_JOBS, GOMAXPROCS),
     // so the 16-vCPU class leaves headroom without idling a 32-vCPU slot.
     `runs-on` = ci.linuxValidation
@@ -158,7 +164,7 @@ jobs {
   }
   template_key_profile {
     name = "Positive NoTemplateKey same-ELF observations (manual)"
-    `if` = "github.event_name == 'workflow_dispatch' && inputs.template_key_profile"
+    `if` = "github.event_name == 'workflow_dispatch' && inputs.template_key_profile && !inputs.template_key_counter_forensics"
     `runs-on` = ci.linuxValidation
     `timeout-minutes` = 50
     env { RAYON_NUM_THREADS = "1" }
@@ -214,6 +220,81 @@ jobs {
         with {
           name = "template-key-owned-profile-${{ env.HEAD_SHA }}-${{ github.run_attempt }}"
           path = "template-key-owned-profile/"
+          `if-no-files-found` = "warn"
+          `retention-days` = 90
+        }
+      }
+    }
+  }
+  template_key_counter_forensics {
+    name = "Frozen NoTemplateKey whole-process instruction diagnosis (manual)"
+    `if` = "github.event_name == 'workflow_dispatch' && inputs.template_key_counter_forensics && !inputs.template_key_profile"
+    `runs-on` = ci.linuxValidation
+    `timeout-minutes` = 65
+    permissions {
+      contents = "read"
+      actions = "read"
+    }
+    env { RAYON_NUM_THREADS = "1" }
+    steps = new Listing {
+      for (role in List("driver", "head", "base", "producer")) {
+        new Dynamic {
+          uses = ci.checkout
+          with {
+            path = role
+            ref = if (role == "producer") "64e1ce1dcf5ea76d6f4ccfb04a0869c80564c1ee" else "${{ env.\(if (role == "driver") "DRIVER" else if (role == "head") "HEAD" else "BASE")_SHA }}"
+            `persist-credentials` = false
+          }
+        }
+      }
+      new Dynamic {
+        name = "Begin fresh evidence and validate frozen source custody before host setup"
+        run = "node driver/tools/benchmarks/observers/template_key_counters/run.mjs prepare"
+      }
+      new Dynamic {
+        uses = ci.setupVp
+        with {
+          version = ci.vpVersion
+          `node-version-file` = "driver/package.json"
+          `run-install` = false
+        }
+      }
+      new Dynamic {
+        name = "Install counter tools with complete setup receipts"
+        run = """
+        set +e
+        sudo apt-get update > template-key-counter-forensics/apt-update.stdout 2> template-key-counter-forensics/apt-update.stderr
+        update_status=$?
+        printf '%s\\n' "$update_status" > template-key-counter-forensics/apt-update.exit
+        if [ "$update_status" -ne 0 ]; then exit "$update_status"; fi
+        sudo apt-get install -y valgrind binutils > template-key-counter-forensics/apt-install.stdout 2> template-key-counter-forensics/apt-install.stderr
+        install_status=$?
+        printf '%s\\n' "$install_status" > template-key-counter-forensics/apt-install.exit
+        exit "$install_status"
+        """
+      }
+      new Dynamic {
+        name = "Validate immutable archive and counter-only protocol controls"
+        run = "node --test driver/tools/benchmarks/observers/template_key_counters/contract.test.mjs"
+      }
+      new Dynamic {
+        name = "Diagnose exact retained normal ELF once per fixed arm"
+        `timeout-minutes` = 55
+        env { GH_TOKEN = "${{ github.token }}" }
+        run = #"""
+        set +e
+        node driver/tools/benchmarks/observers/template_key_counters/run.mjs collect > template-key-counter-forensics/controller.stdout 2> template-key-counter-forensics/controller.stderr
+        collection_status=$?
+        printf '%s\n' "$collection_status" > template-key-counter-forensics/controller.exit
+        exit "$collection_status"
+        """#
+      }
+      new Dynamic {
+        uses = ci.uploadArtifact
+        `if` = "always()"
+        with {
+          name = "template-key-counter-forensics-${{ env.HEAD_SHA }}-${{ github.run_attempt }}"
+          path = "template-key-counter-forensics/"
           `if-no-files-found` = "warn"
           `retention-days` = 90
         }

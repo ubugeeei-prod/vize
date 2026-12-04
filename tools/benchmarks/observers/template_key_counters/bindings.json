@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "repository": "ubugeeei-prod/vize",
+  "artifact_id": 15882292692,
+  "run_id": 47408358224,
+  "artifact_name": "template-key-owned-profile-aa525c2ad5d8a45349406d3a095d542614254754-1",
+  "zip_bytes": 42718379,
+  "zip_sha256": "e0b8c30f0fd7f5e1c94d7b862f137ea6438d120dec24d5caaa9fe853fe39cd9c",
+  "producer": {
+    "sha": "64e1ce1dcf5ea76d6f4ccfb04a0869c80564c1ee",
+    "tree": "6a0f8709f61ab56a7e73b3d0ad57447e229b05a5"
+  },
+  "source": {
+    "sha": "aa525c2ad5d8a45349406d3a095d542614254754",
+    "tree": "225eed9a3fe772206967947ca0c84619912ba05a"
+  },
+  "base": {
+    "sha": "70d043ca33307ce285157ed39a3f9ddc9bd62e4f",
+    "tree": "758a0cbd41dbd82a67a58f3e24507a928c757430"
+  },
+  "hook_sha256": "8e3c8aa489efca162bc6d85362d79779e98b8a29a432a5789d96770f6f2c4331",
+  "entries": {
+    "manifest.json": {
+      "bytes": 128648,
+      "sha256": "316f08a69c573faf4bc78e296cc3479e915714638eea0a6ced27e50ca503f7f3"
+    },
+    "patina-normal-release-lib-test.elf": {
+      "bytes": 55422751,
+      "sha256": "05e644ce5c2bded9ac4c9dadc2b1313135d8a832de0f329cc1e64f73b48134c3"
+    },
+    "normal/single-template-2048.vue": {
+      "bytes": 651279,
+      "sha256": "8d7fc8c0c0d8f7ae7bdbe72f1f3266ce77194c857dc0d21113776e1e9f0a5f8a"
+    },
+    "normal/single-template-2048.original.packet": {
+      "bytes": 4123265,
+      "sha256": "bc8192f42207c8e538490c3af07d2d614254e84928b38add275dd23ea8e79532"
+    },
+    "normal/single-template-2048.selected.packet": {
+      "bytes": 4123265,
+      "sha256": "bc8192f42207c8e538490c3af07d2d614254e84928b38add275dd23ea8e79532"
+    },
+    "build-normal.stdout": {
+      "bytes": 319013,
+      "sha256": "7869aee1e0b1d9ea82afc4180e7624c47ba9323b29b17ac737c91c1e385a48a9"
+    },
+    "build-normal.stderr": {
+      "bytes": 57053,
+      "sha256": "6c009915c917bad1db55bc8cda2d9bc9be4e5cc5340122f245da86dc70963308"
+    },
+    "elf-notes-normal.stdout": {
+      "bytes": 631,
+      "sha256": "96f9c7a7f46730e6b9e092399ef6c50f3f6978a136e4736c8b30ea5ed963b371"
+    }
+  }
+}
