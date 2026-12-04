@@ -94,10 +94,13 @@ impl MarkupRule for Recorder<'_> {
 
 #[test]
 fn every_callback_matches_independent_visits_across_inline_and_overflow_categories() {
-    let source = "<div id='雪' v-probe='value'>text{{ expr }}<template v-if='ok'/><template v-else/><i v-for='item in items'/></div>";
+    let source = "<div id='雪' v-probe='value'>text{{ expr }}<template v-if='ok'></template><template v-else></template><i v-for='item in items'></i></div>";
     let arena = Allocator::new();
     let (root, errors) = vize_armature::Parser::new(&arena, source).parse();
-    assert!(errors.is_empty());
+    assert!(
+        errors.is_empty(),
+        "callback fixture must parse cleanly: {errors:?}"
+    );
     let document = MarkupDocument::new(&root, TemplateSyntax::Vue);
     let reference = RefCell::new(Vec::new());
     let mut lint = LintContext::new(&arena, source, "All.vue");
@@ -152,6 +155,7 @@ fn every_callback_matches_independent_visits_across_inline_and_overflow_categori
         .flat_map(|mode| {
             [0, 1, 17, 18, 21, 24, 26, 27, 40, 52, 65, 104, 105, 128].map(|count| (mode, count))
         })
+        .chain([("e64-d50", 114)])
     {
         let trace = RefCell::new(Vec::new());
         let recorders: Vec<_> = (0..count)
@@ -161,7 +165,14 @@ fn every_callback_matches_independent_visits_across_inline_and_overflow_categori
                 traversal: match mode {
                     "elements" => MarkupTraversal::Elements,
                     "directives" => MarkupTraversal::Directives,
-                    "mixed" => match id % 9 {
+                    "e64-d50" => {
+                        if id < 64 {
+                            MarkupTraversal::Elements
+                        } else {
+                            MarkupTraversal::Directives
+                        }
+                    }
+                    "mixed" => match id % 11 {
                         0 => MarkupTraversal::Full,
                         1 => MarkupTraversal::Elements,
                         2 => MarkupTraversal::Bindings,
@@ -170,6 +181,8 @@ fn every_callback_matches_independent_visits_across_inline_and_overflow_categori
                         5 => MarkupTraversal::ElementsAndText,
                         6 => MarkupTraversal::ElementsAndInterpolations,
                         7 => MarkupTraversal::ElementsAndDirectives,
+                        8 => MarkupTraversal::Batch,
+                        9 => MarkupTraversal::BatchWithConditionals,
                         _ => MarkupTraversal::Document,
                     },
                     _ => MarkupTraversal::Full,
@@ -225,22 +238,47 @@ fn every_callback_matches_independent_visits_across_inline_and_overflow_categori
         println!(
             "callback-storage mode={mode} count={count} struct_bytes={} memberships={} overflow_len={} overflow_capacity={}",
             std::mem::size_of_val(&batch),
-            batch.total,
+            batch.total(),
             batch.overflow.len(),
             batch.overflow.capacity()
         );
-        // Exercise the exact source-scan fallback without allocating billions
-        // of rule entries merely to cross the representation bound.
-        batch.scan_callbacks = true;
-        batch.inline = None;
-        batch.overflow.clear();
+        assert_eq!(
+            batch.total(),
+            batch.state.prefix_len() + batch.overflow.len()
+        );
+        assert_eq!(batch.overflow.len(), batch.total().saturating_sub(104));
+        assert_eq!(batch.overflow.capacity(), batch.overflow.len());
+        // Exercise wide boundary lookup with complete real callbacks without
+        // allocating billions of entries on native just to cross u32::MAX.
+        batch.wide_ends = Some(Box::new([
+            batch.elements_end as usize,
+            batch.attributes_end as usize,
+            batch.text_end as usize,
+            batch.interpolations_end as usize,
+            batch.directives_end as usize,
+        ]));
+        batch.elements_end = 0;
+        batch.attributes_end = 0;
+        batch.text_end = 0;
+        batch.interpolations_end = 0;
+        batch.directives_end = 0;
         trace.borrow_mut().clear();
         let mut lint = LintContext::new(&arena, source, "All.vue");
         document.visit_with(&batch, &mut MarkupContext::new(&mut lint, &document));
         assert_eq!(
             *trace.borrow(),
             expected,
-            "source scan mode={mode} count={count}"
+            "wide boundaries mode={mode} count={count}"
         );
     }
+}
+
+#[test]
+fn wide_boundaries_are_owned_only_after_the_compact_limit() {
+    use super::super::super::storage::{CallbackOffset, wide_ends};
+    let limit = CallbackOffset::MAX as usize;
+    let compact = [0, 1, 2, limit - 1, limit];
+    assert!(wide_ends(compact).is_none());
+    let wide = [0, 1, 2, limit, limit + 1];
+    assert_eq!(wide_ends(wide).as_deref(), Some(&wide));
 }
