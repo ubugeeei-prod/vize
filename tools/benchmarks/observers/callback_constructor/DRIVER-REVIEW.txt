@@ -73,3 +73,13 @@ to match the three actual owned jobs plus mutual-exclusion assertions. Existing
 sample/count/timing/packet/budget expectations are unchanged. The public41 lane's
 code is untouched by this driver; its separate newer source-pin driver remains
 owned/published by the parent. This isolated branch still descends from74f.
+
+Physical owner receipt correction: immutable explicit owner sets select driver,
+base and head. Shared markup/rule.rs is hashed for every role. The reviewed head
+must additionally hash markup/batch/storage.rs; base70 and the74f-derived driver
+explicitly require that new owner to be absent. Receipts record owner role,
+ordered owning/absent lists and byte hashes; every guard including finally
+compares all metadata plus the physical receipts. Source file paths must resolve
+to their exact canonical regular-file paths. Tests prove missing, symlinked and
+mutated head storage fail even when git assume-unchanged hides them from the
+retained broad gitdiff guard; rule.rs mutations fail independently for all roles.

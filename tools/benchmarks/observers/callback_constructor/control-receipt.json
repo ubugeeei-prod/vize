@@ -43,15 +43,15 @@
   },
   {
     "file": "custody.mjs",
-    "lines": 65,
-    "bytes": 5092,
-    "sha256": "90d723feeab6019a2fdeefe073a1e022e46eb97ab6f8b59a1e7361ae74d8be74"
+    "lines": 75,
+    "bytes": 5745,
+    "sha256": "dcdab0d30a49eee002fb35ac5e03628af610f5d51d6381ad5c6841358c53bd7e"
   },
   {
     "file": "driver.test.mjs",
-    "lines": 63,
-    "bytes": 5058,
-    "sha256": "1241ec0cc03a1f22bb23c7ce62d29027d50fb2085820acabcf9f5bf6c2c4f182"
+    "lines": 121,
+    "bytes": 8665,
+    "sha256": "80103c33c7a75362611f55f02a189e057a364caadad1a88090e580e9b7a17934"
   },
   {
     "file": "preflight.mjs",
@@ -68,7 +68,7 @@
   {
     "file": "run.mjs",
     "lines": 161,
-    "bytes": 14094,
-    "sha256": "9db39b16c4c1968bfd53b287f2435a9e6dcfbc63c0b308829d357cfad70720ff"
+    "bytes": 14297,
+    "sha256": "ba54b3810582aced4fc152f8d96f6c8810793006415d131882100151454f2e9f"
   }
 ]

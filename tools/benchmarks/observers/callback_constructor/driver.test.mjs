@@ -1,10 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, realpathSync, readFileSync, rmSync, mkdirSync, writeFileSync, unlinkSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { preflight } from "./preflight.mjs";
-import { executor } from "./custody.mjs";
+import { execFileSync } from "node:child_process";
+import { executor, sourceCustody, SOURCE_OWNERS } from "./custody.mjs";
 import { SOURCE_BASE } from "./contract.mjs";
 const reviewed=JSON.parse(readFileSync(new URL("reviewed-head.json",import.meta.url),"utf8"));
 const env={GITHUB_EVENT_NAME:"workflow_dispatch",CALLBACK_CONSTRUCTOR_PROFILE:"true",MARKUP_REUSE_PROFILE:"false",BASE_SHA:SOURCE_BASE,HEAD_SHA:reviewed.sha,DRIVER_SHA:"1".repeat(40),RUSTUP_TOOLCHAIN:"1.100.0",CARGO_INCREMENTAL:"0",CARGO_BUILD_JOBS:"8"};
@@ -60,4 +61,61 @@ test("owning Pkl and generated workflow retain literal inputs, actual32 target a
   const job=generated.slice(generated.indexOf("\n  callback-constructor:"));
   assert.match(job,/runs-on: blacksmith-16vcpu-ubuntu-2404/u);assert.doesNotMatch(job,/setup-wild|CARGO_PROFILE|actions\/cache/u);
   assert(job.indexOf("bootstrap.mjs")<job.indexOf("path: head"));
+});
+
+
+function sourceFixture(role) {
+  const folder=realpathSync(mkdtempSync(path.join(tmpdir(),"constructor-source-custody-")));
+  const root=path.join(folder,"repo"),evidence=path.join(folder,"evidence");mkdirSync(root);mkdirSync(evidence);
+  const git=(...args)=>execFileSync("git",["-C",root,...args],{encoding:"utf8"}).trim();
+  git("init","--quiet");
+  for(const file of SOURCE_OWNERS[role]){mkdirSync(path.dirname(path.join(root,file)),{recursive:true});writeFileSync(path.join(root,file),`unit-source-owner:${file}\n`);}
+  git("add",".");git("-c","user.name=Control Fixture","-c","user.email=control-fixture@example.invalid","commit","--quiet","--no-gpg-sign","-m","test: source owner fixture");
+  const sha=git("rev-parse","HEAD"),tree=git("rev-parse","HEAD^{tree}"),manifest={command_count:0};
+  return {folder,root,git,sha,tree,run:executor(evidence,manifest,()=>{})};
+}
+
+test("every role physically receipts rule semantics; only explicit reviewed head requires storage",()=>{
+  assert.throws(()=>SOURCE_OWNERS.head.pop());
+  for(const role of["driver","base","head"]){
+    const f=sourceFixture(role);
+    try{
+      const before=sourceCustody(f.run,f.root,f.sha,`${role}-before`,false,f.tree,role);
+      const after=sourceCustody(f.run,f.root,f.sha,`${role}-finally`,false,f.tree,role);
+      assert.deepEqual(after,before);
+      assert(before.owning_files.includes("crates/vize_patina/src/markup/rule.rs"));
+      assert.equal(before.owning_files.includes("crates/vize_patina/src/markup/batch/storage.rs"),role==="head");
+      assert.deepEqual(before.physical.map(row=>row.file),SOURCE_OWNERS[role]);
+      assert.throws(()=>sourceCustody(f.run,f.root,f.sha,"missing-role",false,f.tree));
+    }finally{rmSync(f.folder,{recursive:true,force:true});}
+  }
+});
+
+test("missing, symlinked or physically mutated head storage cannot hide behind clean gitdiff",()=>{
+  const relative="crates/vize_patina/src/markup/batch/storage.rs";
+  for(const mutation of["missing","symlink","modified"]){
+    const f=sourceFixture("head"),file=path.join(f.root,relative);
+    try{
+      sourceCustody(f.run,f.root,f.sha,`${mutation}-before`,false,f.tree,"head");
+      f.git("update-index","--assume-unchanged",relative);
+      if(mutation==="missing")unlinkSync(file);
+      else if(mutation==="symlink"){
+        const copy=path.join(f.folder,"same-bytes.rs");writeFileSync(copy,readFileSync(file));unlinkSync(file);symlinkSync(copy,file);
+      }else writeFileSync(file,"physically changed storage despite unchanged index\n");
+      assert.equal(f.git("diff","HEAD","--name-only"),"","fixture must defeat the broad gitdiff guard");
+      assert.throws(()=>sourceCustody(f.run,f.root,f.sha,`${mutation}-finally`,false,f.tree,"head"));
+    }finally{rmSync(f.folder,{recursive:true,force:true});}
+  }
+});
+
+test("shared rule semantic source is independently hashed even when gitdiff skips its mutation",()=>{
+  for(const role of["driver","base","head"]){
+    const f=sourceFixture(role),file="crates/vize_patina/src/markup/rule.rs";
+    try{
+      sourceCustody(f.run,f.root,f.sha,`${role}-valid`,false,f.tree,role);
+      f.git("update-index","--assume-unchanged",file);writeFileSync(path.join(f.root,file),"changed all11 traversal semantics\n");
+      assert.equal(f.git("diff","HEAD","--name-only"),"");
+      assert.throws(()=>sourceCustody(f.run,f.root,f.sha,`${role}-mutated`,false,f.tree,role));
+    }finally{rmSync(f.folder,{recursive:true,force:true});}
+  }
 });

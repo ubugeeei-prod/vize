@@ -23,7 +23,18 @@ export function executor(evidence, manifest, persist) {
     return { stdout: readOutput ? readFileSync(stdout, "utf8") : undefined, stderr: readOutput ? readFileSync(stderr, "utf8") : undefined, status: result.status, signal: result.signal };
   };
 }
-export function sourceCustody(run, root, sha, label, overlay, expectedTree) {
+const STORAGE_OWNER = "crates/vize_patina/src/markup/batch/storage.rs";
+const COMMON_OWNERS = Object.freeze(["Cargo.toml", "Cargo.lock", ".cargo/config.toml", "crates/vize_patina/Cargo.toml", "crates/vize_patina/src/markup/batch.rs", "crates/vize_patina/src/markup/rule.rs", "tools/benchmarks/crates/davinci_harness/src/alloc.rs"]);
+export const SOURCE_OWNERS = Object.freeze({
+  driver: COMMON_OWNERS,
+  base: COMMON_OWNERS,
+  head: Object.freeze([...COMMON_OWNERS, STORAGE_OWNER]),
+});
+export function sourceCustody(run, root, sha, label, overlay, expectedTree, ownerRole) {
+  assert(Object.hasOwn(SOURCE_OWNERS, ownerRole), "explicit immutable source owner role required");
+  const owners = SOURCE_OWNERS[ownerRole];
+  const absentOwners = ownerRole === "head" ? [] : [STORAGE_OWNER];
+  for (const file of absentOwners) assert(!existsSync(path.join(root, file)), `unexpected owner for ${ownerRole}: ${file}`);
   const git = (suffix, args) => run(`${label}-${suffix}`, "git", ["-C", root, ...args], root, process.env).stdout.trim();
   assert.equal(git("head", ["rev-parse", "HEAD"]), sha);
   const tree = git("tree", ["rev-parse", "HEAD^{tree}"]); if (expectedTree) assert.equal(tree, expectedTree);
@@ -33,14 +44,13 @@ export function sourceCustody(run, root, sha, label, overlay, expectedTree) {
   if (overlay) {
     const files = Object.fromEntries(OVERLAYS.map((name) => [name, readFileSync(path.join(root, overlayDestination(name)))])); validateOverlay(files);
   }
-  const owners = ["Cargo.toml", "Cargo.lock", ".cargo/config.toml", "crates/vize_patina/Cargo.toml", "crates/vize_patina/src/markup/batch.rs", "tools/benchmarks/crates/davinci_harness/src/alloc.rs"];
   const physical = owners.map((file, index) => {
-    const location = path.join(root, file); assert(lstatSync(location).isFile() && !lstatSync(location).isSymbolicLink());
+    const location = path.join(root, file); const bytes = fileBytes(location);
     const expected = git(`blob-${index}`, ["rev-parse", `HEAD:${file}`]);
     assert.equal(git(`physical-${index}`, ["hash-object", "--no-filters", location]), expected);
-    return { file, git_blob: expected, sha256: hash(readFileSync(location)) };
+    return { file, git_blob: expected, sha256: hash(bytes) };
   });
-  return { root, sha, tree, overlay, physical };
+  return { root, sha, tree, overlay, owner_role: ownerRole, owning_files: [...owners], absent_owners: absentOwners, physical };
 }
 export function fileBytes(file) { assert(lstatSync(file).isFile() && !lstatSync(file).isSymbolicLink()); assert.equal(realpathSync(file), file); return readFileSync(file); }
 export function variantCustody(variant, retained) { return assertRuntimeIdentity(variant, variant.executable, fileBytes(variant.executable), fileBytes(retained)); }

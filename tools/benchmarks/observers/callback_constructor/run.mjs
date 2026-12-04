@@ -26,7 +26,7 @@ function guard(name) {
   for(const role of ["driver",...ROLES]) {
     if(!manifest.sources[role]) continue;
     const source=manifest.sources[role];
-    try { const current=sourceCustody(run,source.root,source.sha,`${prefix}-${role}`,installed.has(role),source.tree); assert.deepEqual(current.physical,source.physical); manifest.custody.push({phase:name,role,ok:true}); }
+    try { const current=sourceCustody(run,source.root,source.sha,`${prefix}-${role}`,installed.has(role),source.tree,role); assert.equal(current.owner_role,source.owner_role); assert.deepEqual(current.owning_files,source.owning_files); assert.deepEqual(current.absent_owners,source.absent_owners); assert.deepEqual(current.physical,source.physical); manifest.custody.push({phase:name,role,ok:true}); }
     catch(error) { manifest.custody.push({phase:name,role,ok:false,error:String(error)}); failures.push(error); }
   }
   for(const variant of manifest.variants) {
@@ -55,10 +55,10 @@ try {
   assert.equal(process.platform,"linux"); assert.equal(process.arch,"x64"); assert.equal(realpathSync(owner),path.join(driver,"tools/benchmarks/observers/callback_constructor"));
   assert(!existsSync(campaignRoot),"one fresh campaign target root required"); mkdirSync(campaignRoot);
   manifest.environment={platform:process.platform,architecture:process.arch,rustup_toolchain:process.env.RUSTUP_TOOLCHAIN,cargo_build_jobs:process.env.CARGO_BUILD_JOBS,cargo_incremental:process.env.CARGO_INCREMENTAL,rayon_num_threads:"1",profile:"ci-opt unchanged: opt3/thin LTO/16 codegen units",targets:TARGETS,targets_independent:true};
-  manifest.sources.driver=sourceCustody(run,driver,process.env.DRIVER_SHA,"before-driver",false);
+  manifest.sources.driver=sourceCustody(run,driver,process.env.DRIVER_SHA,"before-driver",false,undefined,"driver");
   for(const [role,sha]of[["base",SOURCE_BASE],["head",reviewed.sha]]) {
     const root=realpathSync(path.join(workspace,role));
-    manifest.sources[role]=sourceCustody(run,root,sha,`before-${role}`,false,role==="head"?reviewed.tree:undefined);
+    manifest.sources[role]=sourceCustody(run,root,sha,`before-${role}`,false,role==="head"?reviewed.tree:undefined,role);
   }
   run("source-ancestry","git",["-C",manifest.sources.head.root,"merge-base","--is-ancestor",SOURCE_BASE,reviewed.sha],driver,process.env);
   const cargoHome=path.join(campaignRoot,"cargo-home"); mkdirSync(cargoHome);
