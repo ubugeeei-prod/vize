@@ -253,7 +253,7 @@ function fakeGitHub(routes: Record<string, { body: unknown; link?: string }>) {
 }
 
 const api = "https://api.github.com/repos/ubugeeei-prod/vize";
-const jobsUrl = `${api}/actions/runs/200/jobs?filter=latest&per_page=100`;
+const jobsUrl = `${api}/actions/runs/200/jobs?filter=latest&per_page=30`;
 const commentsUrl = `${api}/issues/7/comments?per_page=100`;
 function environment(directory: string, pr: string, cases = "success") {
   return readEnv({
@@ -389,6 +389,36 @@ void test(
       [jobsUrl, `${jobsUrl}&page=2`],
     );
     assert.match(summaryOf(directory), /^Test case reports could not be downloaded/m);
+  }),
+);
+
+void test(
+  "smaller job pages retain a cancelled third-page job and the failed required gate",
+  inDirectory(async (directory) => {
+    const name = "level-dependency-direction / Level dependency direction",
+      cancelled = job(name, "cancelled", 73);
+    const github = fakeGitHub({
+      [`GET ${jobsUrl}`]: {
+        body: { total_count: 4, jobs: [apiJobs[0]] },
+        link: `<${jobsUrl}&page=2>; rel="next"`,
+      },
+      [`GET ${jobsUrl}&page=2`]: {
+        body: { total_count: 4, jobs: [apiJobs[2]] },
+        link: `<${jobsUrl}&page=3>; rel="next"`,
+      },
+      [`GET ${jobsUrl}&page=3`]: {
+        body: { total_count: 4, jobs: [cancelled, job("test-report", "failure", 74)] },
+      },
+    });
+    await publishTestReport(environment(directory, "", "failure"), github.fetchImpl);
+    assert.deepEqual(
+      github.calls.map((call) => call.url),
+      [jobsUrl, `${jobsUrl}&page=2`, `${jobsUrl}&page=3`],
+    );
+    const summary = summaryOf(directory);
+    assert.match(summary, /^## Test report: failed$/m);
+    assert.ok(summary.includes("3 jobs: 2 passed, 0 failed, 0 skipped, 1 other"));
+    assert.ok(summary.includes(`- cancelled: [${cancelled.name}](${cancelled.html_url})`));
   }),
 );
 
