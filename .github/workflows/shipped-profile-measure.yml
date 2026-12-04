@@ -6,7 +6,7 @@ on:
         description: Exact reviewed integration source commit
         type: string
         required: true
-        default: 2b156b68333211246b7540bab5eb0188a667c129
+        default: 389fa392915d6699a5b39f0a8bf9fd17b2ad8078
 permissions:
   contents: read
 concurrency:

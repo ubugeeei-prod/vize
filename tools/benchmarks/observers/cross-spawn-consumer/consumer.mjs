@@ -4,7 +4,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
-const EXPECTED_SOURCE = '2b156b68333211246b7540bab5eb0188a667c129';
+const EXPECTED_SOURCE = '389fa392915d6699a5b39f0a8bf9fd17b2ad8078';
 const publishedFiles = {
   "LICENSE": "aaa78451b6fecd1b9c4594c796c133c0e90cad100372ff8bc6de615e9ef9adf1",
   "README.md": "cca0429a9e233f13cfef9726d1f2b3018eb51611e7b2673f3d2527c184224a23",
@@ -94,28 +94,74 @@ try {
     assert.equal(snapshots.length, 6);
     for (const [,v] of snapshots) assert.equal(v.dependencies['cross-spawn'], '7.1.1');
     state.consumerSnapshots = snapshots.map(([key]) => key);
+    // The jiti-1 ESLint row is an orphaned lock cycle, not an installed importer.
+    const reachable = new Set(), queue = [];
+    function admit(name, value) {
+      const version = typeof value === 'string' ? value : value.version;
+      assert.equal(typeof version, 'string');
+      if (version.startsWith('link:')) return; // Every local importer is independently seeded below.
+      const target = [version, name + '@' + version].find(key => Object.hasOwn(lock.snapshots, key));
+      assert(target, 'unknown lock graph reference: ' + name + '@' + version); queue.push(target);
+    }
+    assert.equal(Object.keys(lock.importers).length, 63);
+    for (const importer of Object.values(lock.importers)) for (const group of ['dependencies', 'devDependencies', 'optionalDependencies']) for (const [name, version] of Object.entries(importer[group] ?? {})) admit(name, version);
+    for (let i = 0; i < queue.length; i++) {
+      const key = queue[i]; if (reachable.has(key)) continue; reachable.add(key);
+      for (const group of ['dependencies', 'optionalDependencies']) for (const [name, version] of Object.entries(lock.snapshots[key][group] ?? {})) admit(name, version);
+    }
+    const orphaned = snapshots.filter(([key]) => !reachable.has(key)).map(([key]) => key);
+    assert.deepEqual(orphaned, ['eslint@10.14.0(jiti@1.21.7)(supports-color@10.2.2)']);
+    state.reachability = { importers: 63, reachedSnapshots: reachable.size, allSnapshots: Object.keys(lock.snapshots).length, unreachableConsumers: orphaned, unknownReferences: [] };
     const store = path.join(source, 'node_modules/.pnpm');
     const copies = fs.readdirSync(store).filter(k => k.startsWith('cross-spawn@'));
     assert.deepEqual(copies, ['cross-spawn@7.1.1']);
     installed = fs.realpathSync(path.join(store, copies[0], 'node_modules/cross-spawn'));
     const generatedLaunchers = packageGuard(installed);
-    const consumers = new Map(snapshots.map(([key]) => { const at = key.indexOf('@', 1); return [key.slice(0, at) + '@' + key.slice(at + 1).split('(')[0], false]; }));
+    const consumers = snapshots.filter(([key]) => reachable.has(key)).map(([key]) => {
+      const at = key.indexOf('@', 1), rest = key.slice(at + 1);
+      const peers = [...rest.matchAll(/\(([^()]+)\)/g)].map(m => {
+        const split = m[1].indexOf('@', 1); assert(split > 0);
+        return { name: m[1].slice(0, split), version: m[1].slice(split + 1) };
+      });
+      const name = key.slice(0, at), version = rest.split('(')[0];
+      assert.equal(key, name + '@' + version + peers.map(p => '(' + p.name + '@' + p.version + ')').join(''));
+      return { key, name, version, peers, matched: [] };
+    });
+    function resolvedPackage(from, name) {
+      const entry = fs.realpathSync(from.resolve(name)); let directory = path.dirname(entry);
+      for (let depth = 0; depth < 12; depth++) {
+        const manifest = path.join(directory, 'package.json');
+        if (fs.existsSync(manifest)) { const p = JSON.parse(fs.readFileSync(manifest)); if (p.name === name) return { manifest, version: p.version, entry }; }
+        const parent = path.dirname(directory); assert.notEqual(parent, directory, 'resolved package authority missing'); directory = parent;
+      }
+      assert.fail('resolved package authority exceeded boundary');
+    }
     state.installedResolvers = [];
-    let api;
-    for (const directory of fs.readdirSync(store)) for (const key of consumers.keys()) {
-      const at = key.indexOf('@', 1), name = key.slice(0, at), version = key.slice(at + 1);
+    const seenManifests = new Set(); let api;
+    for (const directory of fs.readdirSync(store)) for (const candidate of consumers) {
+      const { name, version } = candidate;
       if (!directory.startsWith(name.replace('/', '+') + '@' + version)) continue;
       const manifest = path.join(store, directory, 'node_modules', name, 'package.json');
-      if (!fs.existsSync(manifest)) continue;
+      if (!fs.existsSync(manifest) || seenManifests.has(manifest)) continue;
       const actual = JSON.parse(fs.readFileSync(manifest));
       if (actual.name !== name || actual.version !== version) continue;
+      seenManifests.add(manifest);
       const fromConsumer = createRequire(manifest), resolved = fs.realpathSync(path.dirname(fromConsumer.resolve('cross-spawn/package.json')));
       assert.equal(resolved, installed);
-      state.installedResolvers.push({ consumer: key, manifest, resolved });
-      consumers.set(key, true);
+      const matches = [];
+      for (const row of consumers.filter(r => r.name === name && r.version === version)) {
+        const direct = row.peers.filter(peer => Object.hasOwn(actual.peerDependencies ?? {}, peer.name));
+        const inherited = row.peers.filter(peer => !Object.hasOwn(actual.peerDependencies ?? {}, peer.name));
+        const peers = direct.map(peer => ({ ...resolvedPackage(fromConsumer, peer.name), name: peer.name, expected: peer.version }));
+        if (peers.every(peer => peer.version === peer.expected)) matches.push({ row, peers, inherited });
+      }
+      assert.equal(matches.length, 1, 'each physical consumer must bind one exact locked peer context');
+      const { row, peers, inherited } = matches[0]; row.matched.push(manifest);
+      state.installedResolvers.push({ snapshot: row.key, manifest, resolved, peers, inheritedLockedContext: inherited });
       if (name === '@modelcontextprotocol/sdk') api = fromConsumer('cross-spawn');
     }
-    assert([...consumers.values()].every(Boolean), 'each locked consumer name/version must resolve the installed repair');
+    assert(consumers.every(row => row.matched.length === 1), 'every reachable locked context requires exactly one physical consumer');
+    assert.equal(state.installedResolvers.length, 5);
     assert(api, 'actual MCP SDK consumer must resolve cross-spawn');
     state.installed = { root: installed, version: '7.1.1', files: publishedFiles, generatedLaunchers };
     const runtime = path.join(out, 'programs with spaces & percent%'); fs.mkdirSync(runtime);
