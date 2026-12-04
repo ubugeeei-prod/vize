@@ -51,7 +51,7 @@ Lanes own disjoint paths within this phase; registration touchpoints (the worksp
 | D    | P6-4a, P6-4b, P6-5  | `davinci/vize_dialect_moonbit/`, `docs/davinci/plan/exprref-validation.md`                                                                       |
 | E    | P6-6                | `examples/volt-target/`                                                                                                                          |
 | F    | P6-7                | `npm/plugin-sdk/`, `crates/vize_vitrine/src/napi/plugin_sdk*`                                                                                    |
-| G    | P6-8                | Extension contract compatibility tooling; `docs/davinci/contracts-compat-policy.md` records the retired implementation                                                                |
+| G    | P6-8                | Extension contract compatibility tooling; `docs/davinci/contracts-compat-policy.md` records the retired implementation                           |
 | H    | P6-9                | `tests/external-consumers/`                                                                                                                      |
 | I    | P6-10, P6-11        | `docs/davinci/completion-metrics.md`, `docs/release/v1-alpha-go-no-go.md`                                                                        |
 | J    | P6-12               | `docs/davinci/communications.md`                                                                                                                 |
