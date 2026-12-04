@@ -92,6 +92,18 @@ mod tests {
                     }
                     let mut batch = MarkupRules::new(&entries);
                     assert_eq!(batch.directives.len(), count);
+                    let ordinals: Vec<_> = batch
+                        .directives
+                        .iter()
+                        .map(|&ordinal| ordinal as usize)
+                        .collect();
+                    let expected_ordinals: Vec<_> = entries
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, entry)| entry.traversal.enters_directives())
+                        .map(|(ordinal, _)| ordinal)
+                        .collect();
+                    assert_eq!(ordinals, expected_ordinals);
                     assert_eq!(
                         batch.directives.spilled(),
                         count > DIRECTIVE_INLINE_CAPACITY

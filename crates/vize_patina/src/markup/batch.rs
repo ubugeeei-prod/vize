@@ -324,8 +324,12 @@ impl MarkupRule for MarkupRules<'_> {
             self.enter_directive_scan(ctx, element, directive);
             return;
         }
-        for &ordinal in &self.directives {
-            let entry = &self.rules[ordinal as usize];
+        // Every ordinal comes from this same immutable source slice.
+        for entry in self
+            .directives
+            .iter()
+            .filter_map(|&ordinal| self.rules.get(ordinal as usize))
+        {
             ctx.lint().set_callback_rule(entry.rank);
             ctx.lint().current_rule = entry.name;
             entry.rule.enter_directive(ctx, element, directive);
