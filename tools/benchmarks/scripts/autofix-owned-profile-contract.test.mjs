@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
   LABELS,
+  LARGE_LABELS,
+  LARGE_TEST,
   TEST,
   releaseTestCommand,
   selectExecutable,
@@ -12,18 +14,20 @@ import {
 } from "./autofix-owned-profile-contract.mjs";
 
 const stdout = `\nrunning 1 test\ntest ${TEST} ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 123 filtered out; finished in 0.01s\n`;
-function fixture() {
+function fixture(labels = LABELS) {
   return (
-    LABELS.map((label) =>
-      [
-        ...Array.from(
-          { length: 31 },
-          (_, pair) =>
-            `sample ${label} pair=${pair} first=${pair % 2 ? "selected" : "original"} iterations=256 original_ns=${100 + pair} selected_ns=${200 + pair * 2} selected_over_original=2.000000`,
-        ),
-        `${label}: original_p50_ns=115 selected_p50_ns=230 original_p95_ns=129 selected_p95_ns=258 median_ratio=2.000`,
-      ].join("\n"),
-    ).join("\n") + "\n"
+    labels
+      .map((label) =>
+        [
+          ...Array.from(
+            { length: 31 },
+            (_, pair) =>
+              `sample ${label} pair=${pair} first=${pair % 2 ? "selected" : "original"} iterations=256 original_ns=${100 + pair} selected_ns=${200 + pair * 2} selected_over_original=2.000000`,
+          ),
+          `${label}: original_p50_ns=115 selected_p50_ns=230 original_p95_ns=129 selected_p95_ns=258 median_ratio=2.000`,
+        ].join("\n"),
+      )
+      .join("\n") + "\n"
   );
 }
 
@@ -34,6 +38,27 @@ test("all 217 raw observations remain in the report; p95 uses index 29", () => {
     217,
   );
   assert.equal(report.cases[0].selected_p95_ns, 258);
+});
+
+test("the separate large-source contract requires all four fixed cases and 124 raw samples", () => {
+  const largeStdout = stdout.replace(TEST, LARGE_TEST);
+  const largeStderr = fixture(LARGE_LABELS);
+  const report = validateOutput(largeStdout, largeStderr, LARGE_TEST, LARGE_LABELS);
+  assert.equal(report.sample_count, 124);
+  assert.deepEqual(
+    report.cases.map(({ label }) => label),
+    LARGE_LABELS,
+  );
+  assert.throws(() => validateOutput(stdout, largeStderr, LARGE_TEST, LARGE_LABELS));
+  assert.throws(() =>
+    validateOutput(
+      largeStdout,
+      largeStderr.replace(/^sample 1MiB two pair=30 .+\n/mu, ""),
+      LARGE_TEST,
+      LARGE_LABELS,
+    ),
+  );
+  assert.throws(() => validateOutput(largeStdout, largeStderr));
 });
 
 for (const [label, mutate] of [

@@ -18,6 +18,12 @@ import {
   HEAD,
   HARNESS,
   HARNESS_BLOB,
+  BASELINE_HARNESS_BLOB,
+  LARGE_HARNESS,
+  LARGE_HARNESS_BLOB,
+  LARGE_TEST,
+  LARGE_LABELS,
+  LABELS,
   TEST,
   releaseTestCommand,
   selectExecutable,
@@ -174,12 +180,33 @@ try {
     ".cargo/config.toml",
     "crates/vize/Cargo.toml",
     "crates/vize/src/commands/lint/fix.rs",
+    "davinci/vize_l1/src/edit.rs",
+    "davinci/vize_l1/src/edit/selection.rs",
+    "davinci/vize_l1/src/edit/selection/tests.rs",
     HARNESS,
+    LARGE_HARNESS,
   ].map((file) => physicalBlob(head, file));
   assert.equal(
     manifest.source_files.find(({ file }) => file === HARNESS).blob,
     HARNESS_BLOB,
     "campaign harness changed",
+  );
+  assert.equal(
+    manifest.source_files.find(({ file }) => file === LARGE_HARNESS).blob,
+    LARGE_HARNESS_BLOB,
+    "large source harness changed",
+  );
+  const harness = readFileSync(path.join(head, HARNESS));
+  const addedModule = Buffer.from("\nmod large;\n");
+  assert(harness.subarray(-addedModule.length).equals(addedModule));
+  const originalHarness = harness.subarray(0, -addedModule.length);
+  assert.equal(
+    createHash("sha1")
+      .update(`blob ${originalHarness.length}\0`)
+      .update(originalHarness)
+      .digest("hex"),
+    BASELINE_HARNESS_BLOB,
+    "the original seven-case measurement changed",
   );
   manifest.driver_files = [
     "tools/benchmarks/scripts/autofix-owned-profile.mjs",
@@ -270,30 +297,50 @@ try {
   assert.equal(elfIdentity(retained).sha256, manifest.elf.sha256);
   manifest.elf.retained = path.basename(retained);
   save();
-  const listing = execute(
-    "test-list",
-    artifact.executable,
-    [TEST, "--exact", "--ignored", "--list"],
-    head,
-    env,
-  );
-  assert.equal(listing.trim(), `${TEST}: test\n\n1 test, 0 benchmarks`);
-  const stdout = execute(
-    "paired-fix-batches",
-    artifact.executable,
-    [TEST, "--exact", "--ignored", "--nocapture", "--test-threads=1"],
-    head,
-    env,
-  );
-  assert.equal(
-    elfIdentity(artifact.executable).sha256,
-    manifest.elf.sha256,
-    "executed ELF changed",
-  );
-  const report = validateOutput(
-    stdout,
-    readFileSync(path.join(evidence, "paired-fix-batches.stderr"), "utf8"),
-  );
+  const reports = [];
+  for (const { label, test, labels, reportFile } of [
+    { label: "paired-fix-batches", test: TEST, labels: LABELS, reportFile: "report.json" },
+    {
+      label: "large-paired-fix-batches",
+      test: LARGE_TEST,
+      labels: LARGE_LABELS,
+      reportFile: "large-report.json",
+    },
+  ]) {
+    const listing = execute(
+      `${label}-list`,
+      artifact.executable,
+      [test, "--exact", "--ignored", "--list"],
+      head,
+      env,
+    );
+    assert.equal(listing.trim(), `${test}: test\n\n1 test, 0 benchmarks`);
+    assert.equal(
+      elfIdentity(artifact.executable).sha256,
+      manifest.elf.sha256,
+      "ELF changed before measurement",
+    );
+    const stdout = execute(
+      label,
+      artifact.executable,
+      [test, "--exact", "--ignored", "--nocapture", "--test-threads=1"],
+      head,
+      env,
+    );
+    assert.equal(
+      elfIdentity(artifact.executable).sha256,
+      manifest.elf.sha256,
+      "executed ELF changed",
+    );
+    const report = validateOutput(
+      stdout,
+      readFileSync(path.join(evidence, `${label}.stderr`), "utf8"),
+      test,
+      labels,
+    );
+    writeFileSync(path.join(evidence, reportFile), JSON.stringify(report, null, 2) + "\n");
+    reports.push({ label, ...report });
+  }
   manifest.sources_after = {
     driver: sourceIdentity(driver, process.env.DRIVER_SHA),
     head: sourceIdentity(head, HEAD),
@@ -302,7 +349,6 @@ try {
   assert.deepEqual(manifest.sources_after, manifest.sources);
   for (const before of manifest.source_files)
     assert.deepEqual(physicalBlob(head, before.file), before);
-  writeFileSync(path.join(evidence, "report.json"), JSON.stringify(report, null, 2) + "\n");
   const summary = [
     "Observed release library autofix batches",
     "",
@@ -311,14 +357,16 @@ try {
     `Driver: ${process.env.DRIVER_SHA}`,
     `ELF SHA256: ${manifest.elf.sha256}`,
     "",
-    "All 217 raw samples are retained. Ratios compare selected/original; no samples are discarded. This job validates custody and measurement completeness; its success does not assert absence of performance regressions.",
+    "All original 217 raw samples and 124 additional large-source samples are retained separately. Both measurements execute the same ELF. Ratios compare selected/original; no samples are discarded. This job validates custody and measurement completeness; its success does not assert absence of performance regressions.",
     "",
     "| Case | Original p50 ns | Selected p50 ns | Original p95 ns | Selected p95 ns | Median ratio |",
     "|---|---:|---:|---:|---:|---:|",
-    ...report.cases.map(
-      (entry) =>
-        `| ${entry.label} | ${entry.original_p50_ns} | ${entry.selected_p50_ns} | ${entry.original_p95_ns} | ${entry.selected_p95_ns} | ${entry.median_ratio.toFixed(6)} |`,
-    ),
+    ...reports
+      .flatMap((report) => report.cases)
+      .map(
+        (entry) =>
+          `| ${entry.label} | ${entry.original_p50_ns} | ${entry.selected_p50_ns} | ${entry.original_p95_ns} | ${entry.selected_p95_ns} | ${entry.median_ratio.toFixed(6)} |`,
+      ),
     "",
   ].join("\n");
   writeFileSync(path.join(evidence, "summary.md"), summary);

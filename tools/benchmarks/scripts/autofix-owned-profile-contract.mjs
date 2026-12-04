@@ -2,12 +2,18 @@ import assert from "node:assert/strict";
 import { stripVTControlCharacters } from "node:util";
 
 // This observer qualifies one immutable campaign, independently of its driver.
-export const HEAD = "0ee5f3261e52731974c72257cd541fe80e0d5d2f";
+export const HEAD = "5350333d495bb820d6a365a4869299c1a10b54f5";
 export const BASE = "70d043ca33307ce285157ed39a3f9ddc9bd62e4f";
 export const HARNESS = "crates/vize/src/commands/lint/tests/edit_selection/profile.rs";
-export const HARNESS_BLOB = "e27eaa8ae81475a44918ae12c8608a62a78dbfac";
+export const HARNESS_BLOB = "f927690a52a880bd9af8c9c2cae7ce7978b01d78";
+export const BASELINE_HARNESS_BLOB = "e27eaa8ae81475a44918ae12c8608a62a78dbfac";
+export const LARGE_HARNESS = "crates/vize/src/commands/lint/tests/edit_selection/profile/large.rs";
+export const LARGE_HARNESS_BLOB = "2892e32ca1b9280b18ad3400ccc1622c959547ee";
 export const TEST = "commands::lint::tests::edit_selection::profile::paired_fix_batches";
 export const LABELS = ["empty", "no-fix", "invalid", "one", "two", "16 reversed", "128 reversed"];
+export const LARGE_TEST =
+  "commands::lint::tests::edit_selection::profile::large::paired_fix_batches_large_source";
+export const LARGE_LABELS = ["128KiB one", "128KiB two", "1MiB one", "1MiB two"];
 
 function positive(value) {
   const number = Number(value);
@@ -15,14 +21,14 @@ function positive(value) {
   return number;
 }
 
-export function validateOutput(stdout, stderr) {
-  assert.match(stdout, new RegExp(`^test ${TEST} \\.\\.\\. ok$`, "m"));
+export function validateOutput(stdout, stderr, test = TEST, labels = LABELS) {
+  assert.match(stdout, new RegExp(`^test ${test} \\.\\.\\. ok$`, "m"));
   assert.match(
     stdout,
     /^test result: ok\. 1 passed; 0 failed; 0 ignored; 0 measured; \d+ filtered out; finished in .+$/m,
   );
   assert.equal((stdout.match(/^test .+ \.\.\. /gm) ?? []).length, 1);
-  const rows = new Map(LABELS.map((label) => [label, []]));
+  const rows = new Map(labels.map((label) => [label, []]));
   const summaries = new Map();
   const order = [];
   for (const line of stderr.split(/\r?\n/u).filter(Boolean)) {
@@ -64,9 +70,9 @@ export function validateOutput(stdout, stderr) {
   }
   assert.deepEqual(
     order,
-    LABELS.flatMap((label) => [...Array(31).fill(`sample:${label}`), `summary:${label}`]),
+    labels.flatMap((label) => [...Array(31).fill(`sample:${label}`), `summary:${label}`]),
   );
-  const cases = LABELS.map((label) => {
+  const cases = labels.map((label) => {
     const samples = rows.get(label);
     const old = samples.map((row) => row.original_ns).sort((a, b) => a - b);
     const selected = samples.map((row) => row.selected_ns).sort((a, b) => a - b);
@@ -88,7 +94,7 @@ export function validateOutput(stdout, stderr) {
       median_ratio: ratios[15],
     };
   });
-  return { schema: 1, pairs: 31, iterations: 256, sample_count: 217, cases };
+  return { schema: 1, pairs: 31, iterations: 256, sample_count: labels.length * 31, cases };
 }
 
 export function selectExecutable(records, sourceRoot, targetRoot) {
