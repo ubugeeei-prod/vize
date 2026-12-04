@@ -32,7 +32,10 @@ pub(super) fn format(
         // A body the template formatter declines is kept like any other
         // custom block's, without the chunks already laid out.
         output.truncate(body_start);
-        output.push_str(content.trim());
+        output.push_str(&super::block_indent::kept_plain_body(
+            content,
+            options.newline_string(),
+        ));
         output.push_str(options.newline_string());
     }
 

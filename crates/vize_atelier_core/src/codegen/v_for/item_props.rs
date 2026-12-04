@@ -108,3 +108,27 @@ pub(super) fn push_null_props_if_missing(ctx: &mut CodegenContext, emitted_props
         ctx.push(", null");
     }
 }
+
+/// Whether a stable `v-for` item root must stay a block, as Vue's
+/// `isBlockRequired`: a custom directive, or a `@vue:before-update` hook, on
+/// an element with children runs `beforeUpdate` before its children patch
+/// only when the element owns their block.
+pub(super) fn item_requires_block(el: &ElementNode<'_>) -> bool {
+    if el.children.is_empty() {
+        return false;
+    }
+    el.props.iter().any(|prop| {
+        let PropNode::Directive(dir) = prop else {
+            return false;
+        };
+        match dir.name {
+            "on" => matches!(
+                &dir.arg,
+                Some(crate::ExpressionNode::Simple(arg))
+                    if arg.is_static
+                        && matches!(arg.content, "vue:before-update" | "vue:beforeUpdate")
+            ),
+            _ => false,
+        }
+    }) || crate::codegen::element::has_custom_directives(el)
+}

@@ -1,0 +1,53 @@
+import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList, ssrGetDirectiveProps as _ssrGetDirectiveProps } from "@vue/server-renderer"
+import { mergeProps as _mergeProps } from "vue"
+
+
+function ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+  let _temp0
+  _push(`<ul${_ssrRenderAttrs(_attrs)}>`)
+  _push(`<!--[-->`)
+  _ssrRenderList($setup.rows, (row) => {
+    _push(`<li${((row.visible) ? "" : " style=\"display: none;\"")}>${_ssrInterpolate(row.label)}</li>`)
+  })
+  _push(`<!--]-->`)
+  _push(`<!--[-->`)
+  _ssrRenderList($setup.rows, (row) => {
+    _push(`<input${_ssrRenderAttr("value", row.text)}>`)
+  })
+  _push(`<!--]-->`)
+  _push(`<!--[-->`)
+  _ssrRenderList($setup.rows, (row) => {
+    _push(`<li${_ssrRenderAttrs(_ssrGetDirectiveProps(_ctx, $setup["vMark"], row.label, "label", { once: true }))}>${_ssrInterpolate(row.label)}</li>`)
+  })
+  _push(`<!--]-->`)
+  _push(`<!--[-->`)
+  _ssrRenderList(5, (i) => {
+    _push(`<li${((i <= $setup.rating) ? "" : " style=\"display: none;\"")}>*</li>`)
+  })
+  _push(`<!--]-->`)
+  _push(`<!--[-->`)
+  _ssrRenderList(5, (i) => {
+    _push(`<li${_ssrRenderAttrs(_temp0 = _mergeProps({ key: i }, _ssrGetDirectiveProps(_ctx, $setup["vMark"], $setup.rating)))}>${("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''}</li>`)
+  })
+  _push(`<!--]-->`)
+  _push(`</ul>`)
+}
+import { ref } from 'vue'
+
+
+export default {
+  __name: 'Layout',
+  ssrRender: ssrRender,
+  setup(__props, { expose: __expose }) {
+  __expose();
+
+const rows = ref([{ id: 1, label: 'one', visible: true, text: '' }])
+const rating = ref(3)
+const vMark = { mounted() {}, updated() {} }
+
+const __returned__ = { ref, rows, vMark, rating }
+Object.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })
+return __returned__
+}
+
+}

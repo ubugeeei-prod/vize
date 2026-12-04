@@ -38,7 +38,31 @@ void test("stylesheet registration preserves host virtual files and configures c
     );
     assert.deepEqual(options.nitro.virtual, {
       "#existing": "export const value = 1;",
-      "#vizejs/nuxt/dev-stylesheet-links-config": 'export const devAssetBase = "/app/\\\"assets/";',
+      "#vizejs/nuxt/dev-stylesheet-links-config":
+        'export const devAssetBase = "/app/\\\"assets/";\n' +
+        `export const devServedRoot = ${JSON.stringify(root)};`,
+    });
+  } finally {
+    fs.rmSync(root, { recursive: true });
+  }
+});
+
+void test("the stylesheet plugin is told the source directory the dev server serves", async () => {
+  const root = host("export function addNitroPlugin() {}");
+  const options = { rootDir: root, srcDir: path.join(root, 'app "quoted"'), nitro: {} };
+  try {
+    await registerNuxtDevStylesheets(
+      options,
+      "/_nuxt/",
+      { resolve: (file) => path.posix.resolve("/module", file) },
+      () => assert.fail("the host owns variant selection"),
+    );
+    assert.deepEqual(options.nitro, {
+      virtual: {
+        "#vizejs/nuxt/dev-stylesheet-links-config":
+          'export const devAssetBase = "/_nuxt/";\n' +
+          `export const devServedRoot = ${JSON.stringify(path.join(root, 'app "quoted"'))};`,
+      },
     });
   } finally {
     fs.rmSync(root, { recursive: true });

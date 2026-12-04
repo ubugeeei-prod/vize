@@ -1,0 +1,23 @@
+<script setup>
+import { ref } from 'vue'
+
+const rows = ref([{ id: 1, label: 'one', visible: true, text: '' }])
+const rating = ref(3)
+const vMark = { mounted() {}, updated() {} }
+</script>
+
+<template>
+  <ul>
+    <template v-for="row in rows" :key="row.id">
+      <li v-show="row.visible">{{ row.label }}</li>
+    </template>
+    <template v-for="row in rows" :key="row.id">
+      <input v-model="row.text">
+    </template>
+    <template v-for="row in rows" :key="row.id">
+      <li v-mark:label.once="row.label">{{ row.label }}</li>
+    </template>
+    <li v-for="i in 5" v-show="i <= rating">*</li>
+    <li v-for="i in 5" :key="i" v-mark="rating"></li>
+  </ul>
+</template>

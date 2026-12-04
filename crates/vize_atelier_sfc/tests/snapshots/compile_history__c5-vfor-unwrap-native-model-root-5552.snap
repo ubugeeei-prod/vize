@@ -27,7 +27,7 @@ Case {
 }
 Template {
     errors: [],
-    preamble: "import { openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, renderList as _renderList } from \"vue\"\n",
-    code: "export function render(_ctx, _cache) {\n  return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(items, (item) => {\n    return (_openBlock(), _createElementBlock(\"input\", { \"onUpdate:modelValue\": $event => ((item.name) = $event) }, null, 8 /* PROPS */, [\"onUpdate:modelValue\"]))\n  }), 256 /* UNKEYED_FRAGMENT */))\n}",
+    preamble: "import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, renderList as _renderList } from \"vue\"\n",
+    code: "export function render(_ctx, _cache) {\n  return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(items, (item) => {\n    return _withDirectives((_openBlock(), _createElementBlock(\"input\", { \"onUpdate:modelValue\": $event => ((item.name) = $event) }, null, 8 /* PROPS */, [\"onUpdate:modelValue\"])), [\n      [_vModelText, item.name]\n    ])\n  }), 256 /* UNKEYED_FRAGMENT */))\n}",
     map: None,
 }
