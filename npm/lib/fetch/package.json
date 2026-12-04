@@ -54,7 +54,8 @@
   "vize": {
     "lib": {
       "kind": "composable",
-      "defaultTargetDirectory": "src/composables/fetch"
+      "defaultTargetDirectory": "src/composables/fetch",
+      "defaultItem": "create-fetch"
     }
   }
 }

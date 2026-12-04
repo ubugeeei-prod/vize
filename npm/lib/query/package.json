@@ -58,7 +58,8 @@
   "vize": {
     "lib": {
       "kind": "composable",
-      "defaultTargetDirectory": "src/composables/query"
+      "defaultTargetDirectory": "src/composables/query",
+      "defaultItem": "use-query"
     }
   }
 }

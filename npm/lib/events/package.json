@@ -52,7 +52,8 @@
   "vize": {
     "lib": {
       "kind": "composable",
-      "defaultTargetDirectory": "src/composables/events"
+      "defaultTargetDirectory": "src/composables/events",
+      "defaultItem": "use-event-listener"
     }
   }
 }

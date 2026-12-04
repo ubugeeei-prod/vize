@@ -54,7 +54,8 @@
   "vize": {
     "lib": {
       "kind": "composable",
-      "defaultTargetDirectory": "src/composables/validation"
+      "defaultTargetDirectory": "src/composables/validation",
+      "defaultItem": "use-validation"
     }
   }
 }

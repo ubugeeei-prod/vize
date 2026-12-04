@@ -5,6 +5,7 @@ export const sourceLibraryNames = [
   "events",
   "fetch",
   "query",
+  "router",
   "state",
   "validation",
 ] as const;

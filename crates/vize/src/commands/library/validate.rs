@@ -15,7 +15,7 @@ use super::error::{LibError, LibResult};
 use super::fs_ops::{content_hash, validate_relative_path};
 use super::registry::{RegistryItem, RegistryManifest, SUPPORTED_SCHEMA_VERSION};
 
-const ITEM_KINDS: [&str; 2] = ["ui", "composable"];
+const ITEM_KINDS: [&str; 3] = ["ui", "composable", "module"];
 const FILE_ROLES: [&str; 5] = ["entry", "component", "style", "types", "module"];
 const NPM_KINDS: [&str; 2] = ["peer", "runtime"];
 
@@ -51,7 +51,10 @@ fn validate_item(path: &Path, item: &RegistryItem, names: &[&str]) -> LibResult<
         ));
     }
     if !ITEM_KINDS.contains(&item.kind.as_str()) {
-        return Err(fail(path, cstr!("{at}: kind must be ui or composable")));
+        return Err(fail(
+            path,
+            cstr!("{at}: kind must be ui, composable, or module"),
+        ));
     }
     if item.title.is_empty() || item.description.is_empty() {
         return Err(fail(
@@ -122,13 +125,23 @@ fn validate_item(path: &Path, item: &RegistryItem, names: &[&str]) -> LibResult<
             ));
         }
     }
-    for dependency in &item.registry_dependencies {
+    for dependency in item
+        .registry_dependencies
+        .iter()
+        .chain(&item.example_dependencies)
+    {
         if !names.contains(&dependency.as_str()) || *dependency == item.name {
             return Err(fail(
                 path,
                 cstr!("{at}: unknown registry dependency {dependency}"),
             ));
         }
+    }
+    if !item.example_dependencies.is_empty() && item.examples.is_empty() {
+        return Err(fail(
+            path,
+            cstr!("{at}: exampleDependencies requires examples"),
+        ));
     }
     if !is_sha256(&item.content_hash)
         || item.content_hash
@@ -148,7 +161,7 @@ pub fn validate_manifest(path: &Path, manifest: &RegistryManifest) -> LibResult<
     if manifest.registry_kind != "vize-lib" {
         return Err(fail(path, "registryKind must be \"vize-lib\""));
     }
-    if manifest.schema_version != SUPPORTED_SCHEMA_VERSION {
+    if !(1..=SUPPORTED_SCHEMA_VERSION).contains(&manifest.schema_version) {
         return Err(LibError::new(cstr!(
             "{} uses registry schema {}; this vize understands {} (upgrade vize)",
             path.display(),
@@ -160,7 +173,20 @@ pub fn validate_manifest(path: &Path, manifest: &RegistryManifest) -> LibResult<
         return Err(fail(path, "package name and version must be non-empty"));
     }
     if !ITEM_KINDS.contains(&manifest.kind.as_str()) {
-        return Err(fail(path, "kind must be ui or composable"));
+        return Err(fail(path, "kind must be ui, composable, or module"));
+    }
+    if manifest.schema_version == 1
+        && (manifest.kind == "module"
+            || manifest.default_item.is_some()
+            || manifest
+                .items
+                .iter()
+                .any(|item| item.kind == "module" || !item.example_dependencies.is_empty()))
+    {
+        return Err(fail(
+            path,
+            "modules, defaultItem, and exampleDependencies require registry schema 2",
+        ));
     }
     if manifest.files_directory != "files" {
         return Err(fail(path, "filesDirectory must be \"files\""));
@@ -171,6 +197,11 @@ pub fn validate_manifest(path: &Path, manifest: &RegistryManifest) -> LibResult<
         .iter()
         .map(|item| item.name.as_str())
         .collect();
+    if let Some(default) = &manifest.default_item
+        && !names.contains(&default.as_str())
+    {
+        return Err(fail(path, "defaultItem must name a published source entry"));
+    }
     for (index, name) in names.iter().enumerate() {
         if names.iter().skip(index + 1).any(|other| other == name) {
             return Err(fail(path, cstr!("duplicate item {name}")));
@@ -179,6 +210,23 @@ pub fn validate_manifest(path: &Path, manifest: &RegistryManifest) -> LibResult<
     let mut owners: Vec<(&str, &str)> = Vec::new();
     for item in &manifest.items {
         validate_item(path, item, &names)?;
+        for dependency in &item.example_dependencies {
+            let candidate = manifest
+                .items
+                .iter()
+                .find(|entry| entry.name == *dependency)
+                .expect("validated source dependency");
+            if candidate.registry_dependencies.iter().any(|name| {
+                !item.registry_dependencies.contains(name)
+                    && !item.example_dependencies.contains(name)
+                    && *name != item.name
+            }) {
+                return Err(fail(
+                    path,
+                    cstr!("{} has an incomplete example dependency closure", item.name),
+                ));
+            }
+        }
         let published = item
             .files
             .iter()

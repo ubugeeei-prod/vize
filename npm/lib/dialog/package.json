@@ -54,7 +54,8 @@
   "vize": {
     "lib": {
       "kind": "ui",
-      "defaultTargetDirectory": "src/components/dialog"
+      "defaultTargetDirectory": "src/components/dialog",
+      "defaultItem": "dialog"
     }
   }
 }

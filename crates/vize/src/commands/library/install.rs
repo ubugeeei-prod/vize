@@ -112,8 +112,11 @@ fn plan_request(
         .resolver
         .registry(&request.kind, request.version.as_deref())?;
     let mut ordered: Vec<String> = Vec::new();
-    for name in &request.names {
-        let item = registry.item(name).ok_or_else(|| {
+    let mut pending = request.names.clone();
+    let mut cursor = 0;
+    while let Some(name) = pending.get(cursor).cloned() {
+        cursor += 1;
+        let item = registry.item(&name).ok_or_else(|| {
             LibError::new(cstr!(
                 "{} does not publish {name}",
                 registry.package_label()
@@ -122,6 +125,20 @@ fn plan_request(
         for member in registry.closure(item)? {
             if !ordered.contains(&member.name) {
                 ordered.push(member.name.clone());
+                if !pending.contains(&member.name) {
+                    pending.push(member.name.clone());
+                }
+            }
+        }
+        if examples_for.contains(&name)
+            || lockfile
+                .get(request.kind.as_str(), &name)
+                .is_some_and(|locked| locked.examples)
+        {
+            for dependency in &item.example_dependencies {
+                if !pending.contains(dependency) {
+                    pending.push(dependency.clone());
+                }
             }
         }
     }

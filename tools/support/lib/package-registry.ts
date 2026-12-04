@@ -4,6 +4,8 @@ import path from "node:path";
 
 import { sourceImports } from "./source-imports.ts";
 
+type SourceKind = "ui" | "composable" | "module";
+
 interface SourcePackage {
   name: string;
   version: string;
@@ -11,18 +13,19 @@ interface SourcePackage {
   exports: Record<string, string>;
   peerDependencies?: Record<string, string>;
   dependencies?: Record<string, string>;
-  vize: { lib: { kind: "ui" | "composable"; defaultTargetDirectory: string } };
+  vize: { lib: { kind: SourceKind; defaultTargetDirectory: string; defaultItem?: string } };
 }
 
 /** A source archive's manifest and exact file contents. No application runtime is included. */
 export interface PackageRegistry {
   readonly manifest: {
-    readonly schemaVersion: 1;
+    readonly schemaVersion: 1 | 2;
     readonly registryKind: "vize-lib";
     readonly package: { readonly name: string; readonly version: string };
-    readonly kind: "ui" | "composable";
+    readonly kind: SourceKind;
     readonly filesDirectory: "files";
     readonly defaultTargetDirectory: string;
+    readonly defaultItem?: string;
     readonly items: readonly RegistryItem[];
   };
   readonly files: ReadonlyMap<string, Buffer>;
@@ -30,7 +33,7 @@ export interface PackageRegistry {
 
 interface RegistryItem {
   name: string;
-  kind: "ui" | "composable";
+  kind: SourceKind;
   title: string;
   description: string;
   aliases: string[];
@@ -38,6 +41,7 @@ interface RegistryItem {
   entry: string;
   files: { path: string; role: "entry" | "module" | "component"; sha256: string; size: number }[];
   registryDependencies: string[];
+  exampleDependencies?: string[];
   dependencies: { name: string; range: string; kind: "peer" | "runtime" }[];
   contentHash: string;
   examples: { path: string; title: string; description: string; sha256: string; size: number }[];
@@ -63,7 +67,7 @@ function packageManifest(root: string): SourcePackage {
     !manifest.description ||
     !manifest.exports ||
     typeof manifest.exports !== "object" ||
-    !["ui", "composable"].includes(manifest.vize?.lib?.kind)
+    !["ui", "composable", "module"].includes(manifest.vize?.lib?.kind)
   ) {
     throw new Error(`${root}: invalid source package identity, exports, or vize.lib settings`);
   }
@@ -280,13 +284,30 @@ function unitExample(
       candidate.dependencies.map((dependency) => dependency.name),
     ),
   );
-  return examples.map((file) => {
+  const optional = new Set<string>();
+  const includeExampleDependency = (name: string): void => {
+    const candidate = items.find((entry) => entry.name === name)!;
+    for (const dependency of [
+      candidate,
+      ...items.filter((entry) => candidate.registryDependencies.includes(entry.name)),
+    ]) {
+      if (dependency.name !== item.name && !item.registryDependencies.includes(dependency.name))
+        optional.add(dependency.name);
+      for (const file of dependency.files) included.add(file.path);
+      for (const peer of dependency.dependencies) external.add(peer.name);
+    }
+  };
+  const result = examples.map((file) => {
     const bytes = sourceFile(context.sourceRoot, file);
     for (const specifier of sourceImports(file, bytes.toString("utf8"))) {
       if (specifier.startsWith("./") || specifier.startsWith("../")) {
         const dependency = path.posix.normalize(
           path.posix.join(path.posix.dirname(file), specifier),
         );
+        if (!included.has(dependency)) {
+          const name = context.entryForFile.get(dependency);
+          if (name) includeExampleDependency(name);
+        }
         if (!included.has(dependency))
           throw new Error(`${file}: example references source outside its unit: ${specifier}`);
       } else if (!external.has(packageName(specifier))) {
@@ -302,6 +323,8 @@ function unitExample(
       size: bytes.length,
     };
   });
+  if (optional.size) item.exampleDependencies = [...optional].sort();
+  return result;
 }
 
 /** Derive source units and dependency closures from a package's explicit export entries. */
@@ -312,6 +335,10 @@ export function buildPackageRegistry(packageRoot: string): PackageRegistry {
   if (lstatSync(sourceRoot).isSymbolicLink())
     throw new Error(`${sourceRoot}: source symlinks are unsupported`);
   const entries = packageEntries(manifest);
+  const defaultItem = manifest.vize.lib.defaultItem;
+  if (defaultItem !== undefined && !entries.some((entry) => entry.name === defaultItem)) {
+    throw new Error(`${root}: vize.lib.defaultItem must name a published source entry`);
+  }
   const context: PackageSources = {
     sourceRoot,
     manifest,
@@ -329,12 +356,18 @@ export function buildPackageRegistry(packageRoot: string): PackageRegistry {
   for (const item of items) item.examples = unitExample(context, item, items);
   return {
     manifest: {
-      schemaVersion: 1,
+      schemaVersion:
+        manifest.vize.lib.kind === "module" ||
+        defaultItem !== undefined ||
+        items.some((item) => item.exampleDependencies?.length)
+          ? 2
+          : 1,
       registryKind: "vize-lib",
       package: { name: manifest.name, version: manifest.version },
       kind: manifest.vize.lib.kind,
       filesDirectory: "files",
       defaultTargetDirectory: manifest.vize.lib.defaultTargetDirectory,
+      ...(defaultItem === undefined ? {} : { defaultItem }),
       items,
     },
     files: context.files,

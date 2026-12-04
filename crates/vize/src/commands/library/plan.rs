@@ -81,6 +81,8 @@ pub struct ItemPlan {
     pub npm_dependencies: Vec<NpmDependency>,
     #[serde(skip)]
     pub lock: LockedItem,
+    #[serde(skip)]
+    lock_changed: bool,
 }
 
 impl ItemPlan {
@@ -89,15 +91,11 @@ impl ItemPlan {
     }
 
     pub fn changes_anything(&self) -> bool {
-        self.lock_changed()
+        self.lock_changed
             || self
                 .files
                 .iter()
                 .any(|file| !matches!(file.action, FileAction::Unchanged | FileAction::KeepLocal))
-    }
-
-    fn lock_changed(&self) -> bool {
-        self.from_version.as_deref() != Some(self.to_version.as_str())
     }
 }
 
@@ -175,6 +173,18 @@ pub fn plan_item(
         });
     }
     files.sort_by(|left, right| left.path.cmp(&right.path));
+    let lock = LockedItem {
+        name: item.name.clone(),
+        kind: source.into(),
+        package: registry.manifest.package.name.clone(),
+        version: registry.manifest.package.version.clone(),
+        content_hash: item.selected_content_hash(with_examples),
+        dir: dir.into(),
+        direct,
+        examples: with_examples && !item.examples.is_empty(),
+        registry_dependencies: item.selected_dependencies(with_examples),
+        files: locked_files,
+    };
     Ok(ItemPlan {
         kind: source.into(),
         name: item.name.clone(),
@@ -184,18 +194,8 @@ pub fn plan_item(
         dir: dir.into(),
         files,
         npm_dependencies: item.dependencies.clone(),
-        lock: LockedItem {
-            name: item.name.clone(),
-            kind: source.into(),
-            package: registry.manifest.package.name.clone(),
-            version: registry.manifest.package.version.clone(),
-            content_hash: item.selected_content_hash(with_examples),
-            dir: dir.into(),
-            direct,
-            examples: with_examples && !item.examples.is_empty(),
-            registry_dependencies: item.registry_dependencies.clone(),
-            files: locked_files,
-        },
+        lock_changed: existing != Some(&lock),
+        lock,
     })
 }
 

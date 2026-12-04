@@ -56,7 +56,8 @@
   "vize": {
     "lib": {
       "kind": "composable",
-      "defaultTargetDirectory": "src/composables/state"
+      "defaultTargetDirectory": "src/composables/state",
+      "defaultItem": "use-atom"
     }
   }
 }

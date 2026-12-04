@@ -14,7 +14,7 @@ use super::fs_ops::{content_hash, join_relative, sha256_hex};
 use super::validate::validate_manifest;
 
 /// Registry document versions this CLI understands.
-pub const SUPPORTED_SCHEMA_VERSION: u32 = 1;
+pub const SUPPORTED_SCHEMA_VERSION: u32 = 2;
 
 /// Root of `registry.json`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -26,6 +26,9 @@ pub struct RegistryManifest {
     pub kind: String,
     pub files_directory: String,
     pub default_target_directory: String,
+    /// Canonical entry selected by a bare first-party feature package name (schema 2).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub default_item: Option<String>,
     pub items: Vec<RegistryItem>,
 }
 
@@ -50,6 +53,9 @@ pub struct RegistryItem {
     pub entry: String,
     pub files: Vec<RegistryFile>,
     pub registry_dependencies: Vec<String>,
+    /// Extra source units needed only by this item's examples. Their own examples are not implied.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub example_dependencies: Vec<String>,
     pub dependencies: Vec<NpmDependency>,
     pub content_hash: String,
     /// Usage demos, pulled only with `--with-examples` (optional in the schema).
@@ -74,7 +80,7 @@ impl RegistryItem {
         if !with_examples || self.examples.is_empty() {
             return self.content_hash.clone();
         }
-        content_hash(
+        let selected = content_hash(
             self.files
                 .iter()
                 .map(|file| (file.path.as_str(), file.sha256.as_str()))
@@ -83,7 +89,23 @@ impl RegistryItem {
                         .iter()
                         .map(|file| (file.path.as_str(), file.sha256.as_str())),
                 ),
-        )
+        );
+        if self.example_dependencies.is_empty() {
+            selected
+        } else {
+            sha256_hex(cstr!("{selected}\0{}", self.example_dependencies.join("\n")).as_bytes())
+        }
+    }
+
+    /// Actual source ownership graph for an installation with or without examples.
+    pub fn selected_dependencies(&self, with_examples: bool) -> Vec<String> {
+        let mut dependencies = self.registry_dependencies.clone();
+        if with_examples {
+            dependencies.extend(self.example_dependencies.iter().cloned());
+        }
+        dependencies.sort();
+        dependencies.dedup();
+        dependencies
     }
 
     /// Files a pull writes: the item's sources plus, on request, its examples.
@@ -227,6 +249,13 @@ impl LoadedRegistry {
                             .iter()
                             .any(|alias| alias.to_lowercase() == lowered)
                 })
+            })
+            .or_else(|| {
+                let feature = self.manifest.package.name.strip_prefix("@vizejs/lib-")?;
+                if feature != query {
+                    return None;
+                }
+                self.item(self.manifest.default_item.as_deref()?)
             })
     }
 

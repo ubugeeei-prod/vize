@@ -1,0 +1,73 @@
+{
+  "name": "@vizejs/lib-router",
+  "version": "0.474.0",
+  "description": "Typed local navigation with abortable loaders and explicit history",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ubugeeei-prod/vize.git",
+    "directory": "npm/lib/router"
+  },
+  "files": [
+    "src/define-route.ts",
+    "src/history.ts",
+    "src/create-memory-history.ts",
+    "src/create-browser-history.ts",
+    "src/create-router.ts",
+    "src/router-link.vue",
+    "src/router-view.vue",
+    "src/route-path.ts",
+    "src/navigation-task.ts",
+    "registry"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./define-route": "./src/define-route.ts",
+    "./history": "./src/history.ts",
+    "./create-memory-history": "./src/create-memory-history.ts",
+    "./create-browser-history": "./src/create-browser-history.ts",
+    "./create-router": "./src/create-router.ts",
+    "./router-link": "./src/router-link.vue",
+    "./router-view": "./src/router-view.vue"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node ../../../tools/commands/lib/build.ts .",
+    "test": "vitest run",
+    "check": "vue-tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:typescript",
+    "@vitejs/plugin-vue": "catalog:vite-stack",
+    "@vitest/browser-playwright": "catalog:testing",
+    "playwright": "catalog:testing",
+    "typescript": "catalog:typescript",
+    "vitest": "catalog:testing",
+    "vitest-browser-vue": "catalog:testing",
+    "vue": "catalog:vue-stable",
+    "vue-tsc": "catalog:typescript"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "metadata": {
+    "vize": {
+      "stability": "experimental",
+      "channel": "early",
+      "stabilityDocs": "https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#package-support-tiers"
+    }
+  },
+  "vize": {
+    "lib": {
+      "kind": "module",
+      "defaultTargetDirectory": "src/router",
+      "defaultItem": "create-router"
+    }
+  }
+}

@@ -276,6 +276,7 @@ struct ItemInfo<'a> {
     content_hash: &'a str,
     files: &'a [RegistryFile],
     registry_dependencies: &'a [String],
+    example_dependencies: &'a [String],
     dependencies: &'a [NpmDependency],
 }
 
@@ -304,6 +305,7 @@ pub fn info(context: &mut LibContext, raw: &str) -> LibResult<String> {
             content_hash: &item.content_hash,
             files: &item.files,
             registry_dependencies: &item.registry_dependencies,
+            example_dependencies: &item.example_dependencies,
             dependencies: &item.dependencies,
         });
     }
@@ -333,6 +335,15 @@ pub fn info(context: &mut LibContext, raw: &str) -> LibResult<String> {
         String::from(item.registry_dependencies.join(", "))
     };
     line(&mut out, format_args!("  requires  {requires}"));
+    if !item.example_dependencies.is_empty() {
+        line(
+            &mut out,
+            format_args!(
+                "  examples require  {}",
+                item.example_dependencies.join(", ")
+            ),
+        );
+    }
     for dependency in &item.dependencies {
         line(
             &mut out,

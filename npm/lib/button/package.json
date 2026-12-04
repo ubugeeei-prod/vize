@@ -55,7 +55,8 @@
   "vize": {
     "lib": {
       "kind": "ui",
-      "defaultTargetDirectory": "src/components/button"
+      "defaultTargetDirectory": "src/components/button",
+      "defaultItem": "button"
     }
   }
 }

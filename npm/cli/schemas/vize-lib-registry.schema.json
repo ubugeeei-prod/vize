@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/ubugeeei-prod/vize/main/npm/cli/schemas/vize-lib-registry.schema.json",
   "title": "Vize lib source registry",
-  "description": "registry/registry.json shipped inside the @vizejs/ui and @vizejs/composable npm tarballs. Describes every source unit `vize lib pull` can copy into a project. Raw files live under <registry dir>/<filesDirectory>/<files[].path>. The registry is immutable per published package version.",
+  "description": "Source registry shipped by feature packages or configured third-party distributions. Raw files live under filesDirectory. Registries are immutable for each published package version.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -16,8 +16,8 @@
   ],
   "properties": {
     "schemaVersion": {
-      "description": "Document schema version. Consumers must reject versions they do not understand.",
-      "const": 1
+      "description": "Document version. Version 2 adds application modules and optional example source dependencies; current consumers also accept version 1.",
+      "enum": [1, 2]
     },
     "registryKind": {
       "description": "Discriminator for this document type.",
@@ -29,8 +29,14 @@
       "additionalProperties": false,
       "required": ["name", "version"],
       "properties": {
-        "name": { "type": "string", "minLength": 1 },
-        "version": { "type": "string", "minLength": 1 }
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "kind": {
@@ -49,12 +55,19 @@
     "items": {
       "description": "Pullable items sorted by name.",
       "type": "array",
-      "items": { "$ref": "#/$defs/item" }
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    },
+    "defaultItem": {
+      "description": "Canonical source entry selected by a bare feature package name. Version 2 only.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
     }
   },
   "$defs": {
     "itemKind": {
-      "enum": ["ui", "composable"]
+      "enum": ["ui", "composable", "module"]
     },
     "sha256": {
       "description": "Lowercase hexadecimal SHA-256 digest.",
@@ -71,13 +84,20 @@
       "additionalProperties": false,
       "required": ["path", "role", "sha256", "size"],
       "properties": {
-        "path": { "$ref": "#/$defs/relativePath" },
+        "path": {
+          "$ref": "#/$defs/relativePath"
+        },
         "role": {
           "description": "entry: public re-export module; component: Vue SFC; style: side-effect CSS; types: type-only module; module: other runtime module.",
           "enum": ["entry", "component", "style", "types", "module"]
         },
-        "sha256": { "$ref": "#/$defs/sha256" },
-        "size": { "type": "integer", "minimum": 0 }
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "example": {
@@ -86,11 +106,23 @@
       "additionalProperties": false,
       "required": ["path", "title", "description", "sha256", "size"],
       "properties": {
-        "path": { "$ref": "#/$defs/relativePath" },
-        "title": { "type": "string", "minLength": 1 },
-        "description": { "type": "string" },
-        "sha256": { "$ref": "#/$defs/sha256" },
-        "size": { "type": "integer", "minimum": 0 }
+        "path": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "npmDependency": {
@@ -98,9 +130,17 @@
       "additionalProperties": false,
       "required": ["name", "range", "kind"],
       "properties": {
-        "name": { "type": "string", "minLength": 1 },
-        "range": { "type": "string", "minLength": 1 },
-        "kind": { "enum": ["peer", "runtime"] }
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "range": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": ["peer", "runtime"]
+        }
       }
     },
     "item": {
@@ -125,35 +165,55 @@
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9-]*$"
         },
-        "kind": { "$ref": "#/$defs/itemKind" },
-        "title": { "type": "string", "minLength": 1 },
-        "description": { "type": "string", "minLength": 1 },
+        "kind": {
+          "$ref": "#/$defs/itemKind"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
         "aliases": {
           "description": "Alternate names accepted by info/pull, sorted and unique.",
           "type": "array",
-          "items": { "type": "string", "minLength": 1 }
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "packageSubpath": {
           "description": "Package export subpath exposing the same unit.",
           "type": "string",
           "pattern": "^\\.(?:/.+)?$"
         },
-        "entry": { "$ref": "#/$defs/relativePath" },
+        "entry": {
+          "$ref": "#/$defs/relativePath"
+        },
         "files": {
           "description": "Files owned by this item, sorted by path. Test files are never published.",
           "type": "array",
           "minItems": 1,
-          "items": { "$ref": "#/$defs/file" }
+          "items": {
+            "$ref": "#/$defs/file"
+          }
         },
         "registryDependencies": {
           "description": "Complete transitive closure of other item names this item imports through relative paths, sorted.",
           "type": "array",
-          "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" }
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          }
         },
         "dependencies": {
           "description": "npm packages imported by this item's own files, sorted by name.",
           "type": "array",
-          "items": { "$ref": "#/$defs/npmDependency" }
+          "items": {
+            "$ref": "#/$defs/npmDependency"
+          }
         },
         "contentHash": {
           "description": "SHA-256 over path + NUL + sha256 + LF for every file in path order.",
@@ -162,9 +222,53 @@
         "examples": {
           "description": "Usage demos sorted by path. Not part of files or contentHash; optional for third-party registries.",
           "type": "array",
-          "items": { "$ref": "#/$defs/example" }
+          "items": {
+            "$ref": "#/$defs/example"
+          }
+        },
+        "exampleDependencies": {
+          "description": "Extra source units needed only with this item’s examples, including their runtime dependency closure. Their own examples are not implied.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          }
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "schemaVersion": {
+            "const": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "kind": {
+            "enum": ["ui", "composable"]
+          },
+          "items": {
+            "items": {
+              "properties": {
+                "kind": {
+                  "enum": ["ui", "composable"]
+                },
+                "exampleDependencies": {
+                  "maxItems": 0
+                }
+              }
+            }
+          }
+        },
+        "not": {
+          "required": ["defaultItem"]
+        }
+      }
+    }
+  ]
 }

@@ -176,6 +176,53 @@ void test("parser-based references include types and dynamic imports without mat
   );
 });
 
+void test("examples declare optional source units without bloating the runtime closure", () => {
+  const directory = fixture(
+    {
+      "alpha.ts": "/** Alpha. */\nexport const alpha = 1;",
+      "alpha-example.vue":
+        '<!-- Alpha example. -->\n<script setup lang="ts">import { beta } from "./beta.ts";</script>\n<template><output>{{ beta }}</output></template>',
+      "beta.ts": '/** Beta. */\nexport { gamma as beta } from "./gamma.ts";',
+      "gamma.ts": "/** Gamma. */\nexport const gamma = 2;",
+    },
+    { "./alpha": "./src/alpha.ts", "./beta": "./src/beta.ts", "./gamma": "./src/gamma.ts" },
+  );
+  try {
+    const bundle = buildPackageRegistry(directory);
+    const alpha = bundle.manifest.items.find((item) => item.name === "alpha")!;
+    assert.equal(bundle.manifest.schemaVersion, 2);
+    assert.deepEqual(alpha.registryDependencies, []);
+    assert.deepEqual(alpha.exampleDependencies, ["beta", "gamma"]);
+    assert.deepEqual(
+      alpha.files.map((file) => file.path),
+      ["alpha.ts"],
+    );
+    assert.deepEqual(
+      alpha.examples.map((file) => file.path),
+      ["alpha-example.vue"],
+    );
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+void test("default source entries are explicit and validated before distribution", () => {
+  const directory = fixture({ "alpha.ts": "/** Alpha. */\nexport const alpha = 1;" });
+  try {
+    const file = path.join(directory, "package.json");
+    const manifest = JSON.parse(readFileSync(file, "utf8"));
+    manifest.vize.lib.defaultItem = "alpha";
+    writeFileSync(file, JSON.stringify(manifest));
+    assert.equal(buildPackageRegistry(directory).manifest.defaultItem, "alpha");
+    assert.equal(buildPackageRegistry(directory).manifest.schemaVersion, 2);
+    manifest.vize.lib.defaultItem = "unknown";
+    writeFileSync(file, JSON.stringify(manifest));
+    assert.throws(() => buildPackageRegistry(directory), /defaultItem must name/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 void test("unsafe or unresolved source graphs fail before any archive is written", () => {
   const cases: [Record<string, string>, Record<string, string> | undefined, RegExp][] = [
     [
