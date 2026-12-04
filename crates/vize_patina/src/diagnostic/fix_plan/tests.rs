@@ -137,6 +137,7 @@ fn plans_beyond_inline_storage_keep_every_edit_and_reuse_the_heap_buffer() {
             .map(|(offset, text)| TextEdit::insert(offset, text))
             .collect(),
     );
+    let next = Fix::new("reuse", TextEdit::replace(0, 2, "β"));
     let mut scratch = SmallVec::new();
     let plan = fix
         .checked_plan(frame, BODY, BODY_START, &mut scratch)
@@ -145,7 +146,6 @@ fn plans_beyond_inline_storage_keep_every_edit_and_reuse_the_heap_buffer() {
     assert_eq!(plan.apply(frame).unwrap(), "前\r\n1α2=3雪4;\r\n5尾");
     assert!(scratch.spilled());
     let capacity = scratch.capacity();
-    let next = Fix::new("reuse", TextEdit::replace(0, 2, "β"));
     assert_eq!(
         next.checked_plan(frame, BODY, BODY_START, &mut scratch)
             .unwrap()
