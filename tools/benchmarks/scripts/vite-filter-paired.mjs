@@ -71,7 +71,7 @@ if (values.worker) {
   }
   const cpuStart = process.cpuUsage();
   const start = performance.now();
-  for (let repeat = 0; repeat < 4; repeat++) for (const id of paths) checksum += +filter(id);
+  for (let repeat = 0; repeat < 40; repeat++) for (const id of paths) checksum += +filter(id);
   const ms = performance.now() - start;
   const cpu = process.cpuUsage(cpuStart);
   if (session) {
@@ -87,7 +87,7 @@ if (values.worker) {
       checksum,
       inputHash,
       packet: packet.toString("base64"),
-      requests: paths.length * 4,
+      requests: paths.length * 40,
     }),
   );
 } else {
@@ -158,7 +158,7 @@ if (values.worker) {
         cpus: cpus(),
         rounds,
         scope:
-          "30,000 module ids; 120,000 hot filter requests per sample; creation, input generation and warmup excluded; resourceUsage is whole-process high-water; CPU profiles separate",
+          "30,000 module ids; 1,200,000 hot filter requests per sample; creation, input generation and warmup excluded; resourceUsage is whole-process high-water; CPU profiles separate",
       },
       null,
       2,

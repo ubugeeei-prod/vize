@@ -36,16 +36,8 @@ export function createFilter(
       if (typeof pattern !== "string") {
         return matchesRegExp(pattern, id);
       }
-      let compiled = stringPatterns.get(pattern);
-      if (compiled === undefined) {
-        const normalized = normalizeFilterPath(pattern);
-        compiled = GLOB_META.test(normalized) ? stringGlobToRegExp(normalized) : normalized;
-        stringPatterns.set(pattern, compiled);
-      }
       normalizedId ??= normalizeFilterPath(id);
-      return typeof compiled === "string"
-        ? normalizedId.includes(compiled)
-        : compiled.test(normalizedId);
+      return matchesStringFilter(pattern, normalizedId, stringPatterns);
     };
     const matchInclude = includePatterns.some(matches);
     const matchExclude = excludePatterns.some(matches);
@@ -54,6 +46,22 @@ export function createFilter(
 }
 
 const GLOB_META = /[*?]/;
+
+function matchesStringFilter(
+  pattern: string,
+  normalizedId: string,
+  cache: Map<string, string | RegExp>,
+): boolean {
+  let compiled = cache.get(pattern);
+  if (compiled === undefined) {
+    const normalized = normalizeFilterPath(pattern);
+    compiled = GLOB_META.test(normalized) ? stringGlobToRegExp(normalized) : normalized;
+    cache.set(pattern, compiled);
+  }
+  return typeof compiled === "string"
+    ? normalizedId.includes(compiled)
+    : compiled.test(normalizedId);
+}
 
 function matchesRegExp(pattern: RegExp, id: string): boolean {
   pattern.lastIndex = 0;
