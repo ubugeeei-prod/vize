@@ -4,7 +4,8 @@ use crate::context::LintContext;
 use crate::ir::{ByteRange, TemplateSyntax};
 use crate::markup::{
     MarkupBinding, MarkupConditional, MarkupContext, MarkupDirective, MarkupDocument,
-    MarkupElement, MarkupList, MarkupRule, MarkupRules, MarkupText, RankedMarkupRule,
+    MarkupElement, MarkupList, MarkupRule, MarkupRules, MarkupText, MarkupTraversal,
+    RankedMarkupRule,
 };
 use std::cell::RefCell;
 use vize_l0::Allocator;
@@ -13,6 +14,7 @@ type Event = (usize, &'static str, u32, u32, u32);
 
 struct Recorder<'a> {
     id: usize,
+    traversal: MarkupTraversal,
     trace: &'a RefCell<Vec<Event>>,
 }
 
@@ -34,6 +36,9 @@ impl Recorder<'_> {
 impl MarkupRule for Recorder<'_> {
     fn name(&self) -> &'static str {
         "test/all-callbacks"
+    }
+    fn traversal(&self) -> MarkupTraversal {
+        self.traversal
     }
 
     fn enter_document(&self, ctx: &mut MarkupContext<'_, '_>, _: &MarkupDocument) {
@@ -99,6 +104,7 @@ fn every_callback_matches_independent_visits_across_inline_and_overflow_categori
     document.visit_with(
         &Recorder {
             id: 0,
+            traversal: MarkupTraversal::Full,
             trace: &reference,
         },
         &mut MarkupContext::new(&mut lint, &document),
@@ -141,11 +147,54 @@ fn every_callback_matches_independent_visits_across_inline_and_overflow_categori
             groups.push(vec![event]);
         }
     }
-    for count in [0, 1, 17, 18, 40, 65, 128] {
+    for (mode, count) in ["full", "elements", "directives", "mixed"]
+        .into_iter()
+        .flat_map(|mode| {
+            [0, 1, 17, 18, 21, 24, 26, 27, 40, 52, 65, 104, 105, 128].map(|count| (mode, count))
+        })
+    {
         let trace = RefCell::new(Vec::new());
         let recorders: Vec<_> = (0..count)
             .rev()
-            .map(|id| Recorder { id, trace: &trace })
+            .map(|id| Recorder {
+                id,
+                traversal: match mode {
+                    "elements" => MarkupTraversal::Elements,
+                    "directives" => MarkupTraversal::Directives,
+                    "mixed" => match id % 9 {
+                        0 => MarkupTraversal::Full,
+                        1 => MarkupTraversal::Elements,
+                        2 => MarkupTraversal::Bindings,
+                        3 => MarkupTraversal::Directives,
+                        4 => MarkupTraversal::AttributesAndLists,
+                        5 => MarkupTraversal::ElementsAndText,
+                        6 => MarkupTraversal::ElementsAndInterpolations,
+                        7 => MarkupTraversal::ElementsAndDirectives,
+                        _ => MarkupTraversal::Document,
+                    },
+                    _ => MarkupTraversal::Full,
+                },
+                trace: &trace,
+            })
+            .collect();
+        // Reference each actual traversal independently; expected membership
+        // comes from the ordinary visitor's observed callbacks, not predicates
+        // copied from the batched category implementation.
+        let individual: Vec<Vec<Event>> = recorders
+            .iter()
+            .map(|rule| {
+                let events = RefCell::new(Vec::new());
+                let mut lint = LintContext::new(&arena, source, "All.vue");
+                document.visit_with(
+                    &Recorder {
+                        id: rule.id,
+                        traversal: rule.traversal,
+                        trace: &events,
+                    },
+                    &mut MarkupContext::new(&mut lint, &document),
+                );
+                events.into_inner()
+            })
             .collect();
         let rules: Vec<_> = recorders
             .iter()
@@ -157,16 +206,24 @@ fn every_callback_matches_independent_visits_across_inline_and_overflow_categori
         let expected: Vec<_> = groups
             .iter()
             .flat_map(|group| {
-                recorders.iter().flat_map(move |rule| {
-                    group
-                        .iter()
-                        .map(move |event| (rule.id, event.1, event.2, event.3, event.4))
-                })
+                recorders
+                    .iter()
+                    .zip(&individual)
+                    .flat_map(move |(rule, observed)| {
+                        group.iter().filter_map(move |event| {
+                            let expected = (rule.id, event.1, event.2, event.3, event.4);
+                            observed.contains(&expected).then_some(expected)
+                        })
+                    })
             })
             .collect();
-        assert_eq!(*trace.borrow(), expected, "registry count={count}");
+        assert_eq!(
+            *trace.borrow(),
+            expected,
+            "registry mode={mode} count={count}"
+        );
         println!(
-            "callback-storage count={count} struct_bytes={} memberships={} overflow_len={} overflow_capacity={}",
+            "callback-storage mode={mode} count={count} struct_bytes={} memberships={} overflow_len={} overflow_capacity={}",
             std::mem::size_of_val(&batch),
             batch.total,
             batch.overflow.len(),
@@ -180,6 +237,10 @@ fn every_callback_matches_independent_visits_across_inline_and_overflow_categori
         trace.borrow_mut().clear();
         let mut lint = LintContext::new(&arena, source, "All.vue");
         document.visit_with(&batch, &mut MarkupContext::new(&mut lint, &document));
-        assert_eq!(*trace.borrow(), expected, "source scan count={count}");
+        assert_eq!(
+            *trace.borrow(),
+            expected,
+            "source scan mode={mode} count={count}"
+        );
     }
 }

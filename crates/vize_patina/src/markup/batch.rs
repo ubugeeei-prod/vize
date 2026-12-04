@@ -10,28 +10,8 @@ use vize_l0::SmallVec;
 
 const CALLBACK_INLINE_CAPACITY: usize = 104;
 
-#[derive(Clone, Copy)]
-enum CallbackBucket {
-    Elements,
-    Attributes,
-    Text,
-    Interpolations,
-    Directives,
-    Conditionals,
-}
-
-impl CallbackBucket {
-    fn keeps(self, traversal: MarkupTraversal) -> bool {
-        match self {
-            Self::Elements => traversal.enters_elements() || traversal.enters_bindings(),
-            Self::Attributes => traversal.keeps_attributes_and_lists(),
-            Self::Text => traversal.keeps_text_and_exits(),
-            Self::Interpolations => traversal.enters_interpolations(),
-            Self::Directives => traversal.enters_directives(),
-            Self::Conditionals => traversal.enters_conditionals(),
-        }
-    }
-}
+mod storage;
+use storage::{CallbackBucket, CallbackOffset};
 
 /// A markup rule at its registry rank.
 #[derive(Clone, Copy)]
@@ -103,12 +83,12 @@ pub struct MarkupRules<'r> {
     rules: &'r [RankedMarkupRule<'r>],
     inline: Option<[&'r RankedMarkupRule<'r>; CALLBACK_INLINE_CAPACITY]>,
     overflow: Vec<&'r RankedMarkupRule<'r>>,
-    elements_end: u32,
-    attributes_end: u32,
-    text_end: u32,
-    interpolations_end: u32,
-    directives_end: u32,
-    total: u32,
+    elements_end: CallbackOffset,
+    attributes_end: CallbackOffset,
+    text_end: CallbackOffset,
+    interpolations_end: CallbackOffset,
+    directives_end: CallbackOffset,
+    total: CallbackOffset,
     scan_callbacks: bool,
     has_bindings: bool,
     requires_original_element_syntax: bool,
@@ -135,7 +115,7 @@ impl<'r> MarkupRules<'r> {
             requires_original_listener_syntax |= entry.requires_original_listener_syntax;
         }
         // Keep all 104 inline slots alive; only the tail spills to the heap.
-        let scan_callbacks = u32::try_from(memberships).is_err();
+        let scan_callbacks = CallbackOffset::try_from(memberships).is_err();
         let mut batch = Self {
             rules,
             inline: (!scan_callbacks && memberships != 0)
@@ -221,8 +201,8 @@ impl<'r> MarkupRules<'r> {
     fn callbacks(
         &self,
         bucket: CallbackBucket,
-        start: u32,
-        end: u32,
+        start: CallbackOffset,
+        end: CallbackOffset,
     ) -> impl Iterator<Item = &'r RankedMarkupRule<'r>> + '_ {
         let start = start as usize;
         let end = end as usize;
