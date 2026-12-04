@@ -15,7 +15,6 @@ pub(super) use recorded::DomRecorded;
 mod call_position;
 mod helper_order;
 mod preamble;
-pub(super) use preamble::FinishedBuf;
 
 /// Growing JS text plus the helpers the body mentioned.
 pub(super) struct Buf {

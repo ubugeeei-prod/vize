@@ -2,7 +2,7 @@ use super::super::options::{DomEmitMode, DomEmitOptions};
 use super::{Buf, Helper};
 
 #[test]
-fn consuming_finish_keeps_escaped_imports_hoists_and_body() {
+fn final_preamble_keeps_escaped_imports_hoists_and_body() {
     let runtime = "pkg\"\\\n\r\t\u{08}\u{0c}\u{01}é😀";
     let options = DomEmitOptions {
         mode: DomEmitMode::Module,
@@ -16,11 +16,11 @@ fn consuming_finish_keeps_escaped_imports_hoists_and_body() {
     for _ in 0..11 {
         buf.hoists.push("'é😀'".into());
     }
-    let imports = format!(
+    let imports = vize_l0::cstr!(
         "import {{ withKeys as _withKeys }} from {}\n",
         serde_json::to_string(runtime).unwrap()
     );
-    let expected = format!(
+    let expected = vize_l0::cstr!(
         "{}\n{}",
         imports,
         concat!(
@@ -37,26 +37,26 @@ fn consuming_finish_keeps_escaped_imports_hoists_and_body() {
             "const _hoisted_11 = 'é😀'\n",
         )
     );
-    let finished = buf.finish(&options);
-    assert_eq!(finished.preamble.as_str(), expected);
-    assert_eq!(finished.imports_len, imports.len());
-    assert_eq!(finished.preamble.capacity(), expected.len());
-    assert_eq!(finished.code, "const 名 = _withKeys(handler, [\"enter\"]);");
+    let (preamble, imports_len) = buf.preamble_with_imports_len(&options);
+    assert_eq!(preamble.as_str(), expected);
+    assert_eq!(imports_len, imports.len());
+    assert_eq!(preamble.capacity(), expected.len());
+    assert_eq!(buf.code, "const 名 = _withKeys(handler, [\"enter\"]);");
     assert_eq!(
-        finished.helpers.imports().collect::<Vec<_>>(),
+        buf.helpers().imports().collect::<Vec<_>>(),
         [("withKeys", "_withKeys")]
     );
 }
 
 #[test]
-fn helper_identity_bound_keeps_the_complete_order_inline() {
+fn helper_identity_bound_covers_the_complete_order() {
     let mut buf = Buf::new(false);
     for helper in Helper::ALL {
         buf.use_helper(helper);
     }
     let listed = buf.ordered_helpers();
     assert_eq!(listed.len(), Helper::ALL.len());
-    assert!(!listed.spilled());
+    assert!(listed.capacity() <= 64);
 }
 
 #[test]

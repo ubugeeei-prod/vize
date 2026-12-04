@@ -1,18 +1,11 @@
 //! The helper preamble: the function-mode destructure or the module-mode
 //! import, then the hoist block.
 
-use vize_l0::{String, ToCompactString};
+use vize_l0::{SmallVec, String, ToCompactString};
 
-use super::super::helper::{Helper, RuntimeHelpers};
+use super::super::helper::Helper;
 use super::super::options::{DomEmitMode, DomEmitOptions};
 use super::Buf;
-
-pub(in crate::targets::dom::artifact) struct FinishedBuf {
-    pub(in crate::targets::dom::artifact) preamble: String,
-    pub(in crate::targets::dom::artifact) imports_len: usize,
-    pub(in crate::targets::dom::artifact) code: String,
-    pub(in crate::targets::dom::artifact) helpers: RuntimeHelpers,
-}
 
 impl Buf {
     /// Preamble, helpers in import-rank order — the function-mode
@@ -27,30 +20,22 @@ impl Buf {
         preamble(&self.ordered_helpers(), &self.hoists, options).0
     }
 
-    pub(in crate::targets::dom::artifact) fn finish(
-        self,
+    pub(in crate::targets::dom::artifact) fn preamble_with_imports_len(
+        &mut self,
         options: &DomEmitOptions<'_>,
-    ) -> FinishedBuf {
-        let listed = self.ordered_helpers();
-        let helpers = self.helpers();
-        let Self {
-            code,
-            hoists,
-            preferred,
-            preferred_visits,
-            used_order,
-            ..
-        } = self;
-        drop(preferred);
-        drop(preferred_visits);
-        drop(used_order);
-        let (preamble, imports_len) = preamble(&listed, &hoists, options);
-        FinishedBuf {
-            preamble,
-            imports_len,
-            code: code.into_compact(),
-            helpers,
-        }
+    ) -> (String, usize) {
+        // Preserve the original sorting implementation and return layout.
+        // Only the completed, bounded order moves inline, so the temporary
+        // heap list and registration buffers retire before the output grows.
+        let listed = SmallVec::<[Helper; 64]>::from_vec(self.ordered_helpers());
+        debug_assert!(
+            !listed.spilled(),
+            "helper identities occupy at most 64 bits"
+        );
+        drop(core::mem::take(&mut self.preferred));
+        drop(core::mem::take(&mut self.preferred_visits));
+        drop(core::mem::take(&mut self.used_order));
+        preamble(&listed, &self.hoists, options)
     }
 }
 
