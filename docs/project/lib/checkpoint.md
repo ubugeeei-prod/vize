@@ -9,7 +9,15 @@
 - [#14363](https://github.com/ubugeeei-prod/vize/pull/14363): `button`、`events` と機能別のソース配布。マージ済み。
 - [#14364](https://github.com/ubugeeei-prod/vize/pull/14364): `dialog`、`state`、`fetch`、`query`、`validation` と使用例・Art・play の取得。
   最終ソースコミットは `8e9715ad9c63862d3faedc1c5e28290d6985078e`。
-  マージ状態と CI は PR の最終結果を確認する。
+  PR 側の CI は 106 件成功・19 件スキップ、未対応のレビューは 0 件。
+  マージキューへ登録済みで、終了時点では未マージ。
+
+2026-12-04 21:46 JST 時点では、キューの候補コミットは
+`4276cf3f9d1dae57d00bdf8ad635070d1bcedd54`、順位は 1。
+[統合 CI](https://github.com/ubugeeei-prod/vize/actions/runs/47337302119)は待機中だった。
+以前の候補 `9a2ee13dd2b2b3c4bd310e5e5179f5a125e7d0b1` の成功結果とは区別する。
+この状態は保存時点の記録なので、再開時は PR とキューの最新状態を取得する。
+実際のマージ、統合 CI の成功、`origin/main` のソース一致は、まだ確認していない。
 
 7 パッケージの Browser Mode は合計 92 件が成功した。
 本番 ESM のサイズ制限と未使用コードの除去は 18 件が成功した。
