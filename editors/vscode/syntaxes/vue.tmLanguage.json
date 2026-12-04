@@ -257,10 +257,10 @@
         "3": { "name": "punctuation.definition.tag.end.html" }
       },
       "patterns": [
-        { "include": "#vue-script-tag" },
+        { "include": "source.vue.script#vue-script-open-tsx" },
         {
-          "begin": "(?<=>)",
-          "end": "(?=</script>)",
+          "begin": "(?<=>)(?![^\\n]*</script\\s*>)",
+          "while": "^(?!\\s*</script\\s*>)",
           "contentName": "meta.embedded.block.tsx",
           "patterns": [{ "include": "source.tsx" }]
         }
@@ -279,10 +279,10 @@
         "3": { "name": "punctuation.definition.tag.end.html" }
       },
       "patterns": [
-        { "include": "#vue-script-tag" },
+        { "include": "source.vue.script#vue-script-open-ts" },
         {
-          "begin": "(?<=>)",
-          "end": "(?=</script>)",
+          "begin": "(?<=>)(?![^\\n]*</script\\s*>)",
+          "while": "^(?!\\s*</script\\s*>)",
           "contentName": "meta.embedded.block.typescript",
           "patterns": [{ "include": "source.ts" }]
         }
@@ -301,10 +301,10 @@
         "3": { "name": "punctuation.definition.tag.end.html" }
       },
       "patterns": [
-        { "include": "#vue-script-tag" },
+        { "include": "source.vue.script#vue-script-open-jsx" },
         {
-          "begin": "(?<=>)",
-          "end": "(?=</script>)",
+          "begin": "(?<=>)(?![^\\n]*</script\\s*>)",
+          "while": "^(?!\\s*</script\\s*>)",
           "contentName": "meta.embedded.block.jsx",
           "patterns": [{ "include": "source.js.jsx" }]
         }
@@ -323,10 +323,10 @@
         "3": { "name": "punctuation.definition.tag.end.html" }
       },
       "patterns": [
-        { "include": "#vue-script-tag" },
+        { "include": "source.vue.script#vue-script-open-js" },
         {
-          "begin": "(?<=>)",
-          "end": "(?=</script>)",
+          "begin": "(?<=>)(?![^\\n]*</script\\s*>)",
+          "while": "^(?!\\s*</script\\s*>)",
           "contentName": "meta.embedded.block.javascript",
           "patterns": [{ "include": "source.js" }]
         }
