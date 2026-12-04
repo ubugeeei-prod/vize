@@ -25,7 +25,7 @@
   "scripts": {
     "build": "node ../../../tools/commands/lib/build.ts .",
     "test": "node --test src/*.test.ts",
-    "check": "node --test src/*.test.ts"
+    "check": "tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
     "@types/node": "catalog:typescript",

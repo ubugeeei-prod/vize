@@ -9,9 +9,11 @@ import ts from "typescript";
 import type { Component } from "vue";
 
 const window = new Window();
+// Vue consumes standard DOM types; the test window supplies their implementation.
+const document = window.document as unknown as Document;
 Object.assign(globalThis, {
   window,
-  document: window.document,
+  document,
   Element: window.Element,
   HTMLElement: window.HTMLElement,
   SVGElement: window.SVGElement,
@@ -36,8 +38,8 @@ runInNewContext(
 const Button = compiledModule.exports.default;
 
 void test("uses a native non-submitting button and forwards attributes and activation once", () => {
-  const container = window.document.createElement("div");
-  window.document.body.append(container);
+  const container = document.createElement("div");
+  document.body.append(container);
   let clicks = 0;
   const app = createApp(() =>
     h(
@@ -68,7 +70,7 @@ void test("uses a native non-submitting button and forwards attributes and activ
 });
 
 void test("loading and disabled prevent activation and loading can return to idle", async () => {
-  const container = window.document.createElement("div");
+  const container = document.createElement("div");
   const state = reactive({ loading: false, disabled: false });
   let clicks = 0;
   const app = createApp(() => h(Button, { ...state, onClick: () => clicks++ }, () => "Save"));
@@ -100,8 +102,8 @@ void test("loading and disabled prevent activation and loading can return to idl
 
 void test("the selected submit and reset types retain native form behavior", () => {
   for (const type of ["submit", "reset"] as const) {
-    const form = window.document.createElement("form");
-    window.document.body.append(form);
+    const form = document.createElement("form");
+    document.body.append(form);
     let calls = 0;
     form.addEventListener(type, (event) => {
       event.preventDefault();
