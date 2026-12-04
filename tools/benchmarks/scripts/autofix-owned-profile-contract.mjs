@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { stripVTControlCharacters } from "node:util";
 
 // This observer qualifies one immutable campaign, independently of its driver.
-export const HEAD = "a9c19a3a715a117527de586fb98855526f0f459a";
+export const HEAD = "64b4ae89c9991f97ea775fc1dc28a227e12ca091";
 export const BASE = "70d043ca33307ce285157ed39a3f9ddc9bd62e4f";
 export const HARNESS = "crates/vize/src/commands/lint/tests/edit_selection/profile.rs";
 export const HARNESS_BLOB = "7f3045af93d74393042f38ab2edbd1922bc67a52";
