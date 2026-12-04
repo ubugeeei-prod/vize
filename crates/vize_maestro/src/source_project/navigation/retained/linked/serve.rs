@@ -61,7 +61,8 @@ pub(super) fn run(query: &TemplateNames<'_, '_>, receiver: Receiver<Command>, co
                 let _ = entered.send(());
                 let _ = resumed.recv();
             }
-            #[cfg(all(test, feature = "experimental-source-navigation"))]
+            #[cfg(test)]
+            #[cfg(feature = "experimental-source-navigation")]
             Command::Panic => panic!("actual native names worker unwind"),
         }
     }

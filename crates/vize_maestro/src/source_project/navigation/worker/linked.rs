@@ -46,7 +46,8 @@ impl NavigationWorker {
             .await
             .map_err(|_| NavigationRefusal::WorkerUnavailable)?
     }
-    #[cfg(all(test, feature = "experimental-source-navigation"))]
+    #[cfg(test)]
+    #[cfg(feature = "experimental-source-navigation")]
     pub(in crate::source_project::navigation) async fn names_drain_barrier(
         &self,
     ) -> Result<Inspection, NavigationRefusal> {
