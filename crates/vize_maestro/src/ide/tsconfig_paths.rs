@@ -22,7 +22,7 @@ mod ownership;
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::typescript_project::find_project_config;
+use vize_l0::project_config::find_project_config;
 
 /// The effective `paths` map for `source_path`: the directory targets resolve
 /// against (`compilerOptions.baseUrl` when set, otherwise the declaring

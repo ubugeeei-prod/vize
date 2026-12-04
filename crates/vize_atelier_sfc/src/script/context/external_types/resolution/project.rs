@@ -10,9 +10,10 @@ use std::sync::{Arc, LazyLock, Mutex, RwLock};
 
 use sha2::{Digest, Sha256};
 use vize_carton::typescript_project::{
-    CompilerOptionsContext, FlattenedCompilerOptions, find_project_config, normalize_path_lexically,
+    CompilerOptionsContext, FlattenedCompilerOptions, normalize_path_lexically,
 };
 use vize_carton::{FxHashMap, String, ToCompactString, cstr};
+use vize_l0::project_config::find_project_config;
 
 use super::super::super::batch_epoch::{NO_EPOCH, current_batch_epoch};
 use super::super::{FileStamp, file_stamp};

@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::typescript_project::{find_project_config, project_config_in};
+use vize_l0::project_config::{find_project_config, project_config_in};
 
 fn discover(directory: &Path, boundary: Option<&Path>) -> Option<PathBuf> {
     match find_project_config(
