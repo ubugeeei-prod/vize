@@ -4,6 +4,9 @@
 use super::super::{Case, Observation, TestResult, observe};
 use vize_atelier_sfc::{BindingType, SfcCompileResult};
 
+mod runtime;
+use runtime::{CssFacts, observe_css};
+
 const FIX: &str = "e9586daff99ae43ff1e3621829f63e647181a3f1";
 
 fn authored_case(target: &str, production: bool) -> TestResult<Case> {
@@ -58,7 +61,7 @@ fn authored_case(target: &str, production: bool) -> TestResult<Case> {
     Ok(case)
 }
 
-fn assert_css_contract(target: &str, production: bool, result: &SfcCompileResult) {
+fn assert_css_contract(target: &'static str, production: bool, result: &SfcCompileResult) {
     let color_key = if production {
         "v4e67d234"
     } else {
@@ -69,52 +72,27 @@ fn assert_css_contract(target: &str, production: bool, result: &SfcCompileResult
     assert_eq!(result.css.as_deref(), Some(format!(
         ".box[data-v-d165ab82]{{\n  height: var(--e45dfbee);\n  color: var(--{color_key});\n}}\n"
     ).as_str()), "{target}/{production}: complete scoped CSS");
-    for (key, expression) in [("e45dfbee", "height + 'px'"), (color_key, "color")] {
-        assert!(
-            result
-                .code
-                .contains(format!("  \"{key}\": ({expression})").as_str()),
-            "{target}/{production}: injected CSS variable {key}: {}",
-            result.code
-        );
-    }
-    let hook = if target == "vapor" {
-        "_useVaporCssVars(_ctx => ({"
-    } else {
-        "_useCssVars(_ctx => ({"
-    };
     assert_eq!(
-        result.code.matches(hook).count(),
-        1,
-        "{target}/{production}: backend CSS hook"
+        observe_css(&result.code),
+        Some(CssFacts {
+            backend: target,
+            hook: if target == "vapor" {
+                "_useVaporCssVars"
+            } else {
+                "_useCssVars"
+            }
+            .into(),
+            setup: vec![
+                ("e45dfbee".into(), "height + 'px'".into()),
+                (color_key.into(), "color".into())
+            ],
+            ssr: (target == "ssr").then(|| vec![
+                (":--e45dfbee".into(), "$setup.height + 'px'".into()),
+                (format!(":--{color_key}").into(), "$setup.color".into()),
+            ]),
+        }),
+        "{target}/{production}: complete typed backend and CSS-variable facts"
     );
-    if target == "ssr" {
-        assert!(
-            result.code.contains("function ssrRender("),
-            "actual SSR backend"
-        );
-        for (key, expression) in [
-            ("e45dfbee", "$setup.height + 'px'"),
-            (color_key, "$setup.color"),
-        ] {
-            assert!(
-                result
-                    .code
-                    .contains(format!("\":--{key}\": ({expression})").as_str()),
-                "SSR attribute style must use the same CSS variable key"
-            );
-        }
-    } else if target == "vapor" {
-        assert!(
-            result.code.contains("_defineVaporComponent({"),
-            "actual Vapor backend"
-        );
-    } else {
-        assert!(
-            result.code.contains("_createElementBlock("),
-            "actual DOM backend"
-        );
-    }
     let Some(bindings) = result.bindings.as_ref() else {
         panic!("{target}/{production}: authored setup bindings must be present");
     };

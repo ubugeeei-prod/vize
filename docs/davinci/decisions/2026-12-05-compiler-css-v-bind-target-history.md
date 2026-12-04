@@ -17,7 +17,9 @@ Each of the six target/mode combinations requires two exactly equal complete
 observations. Independent assertions check the two CSS property references,
 their corresponding setup expressions, the selected backend's CSS hook and
 rendering entry, SSR's matching style-property keys, and both literal setup
-bindings. Empty errors and warnings are required before comparing the complete
+bindings. The module facts come from the existing OXC parser, with complete
+ordered property/expression vectors and explicit refusal controls for decoys,
+duplicate hooks, computed/spread properties and unsupported module shapes. Empty errors and warnings are required before comparing the complete
 packet. All output fields remain in the oracle, including nullable map,
 CSS, bindings, macro artifacts and dependencies.
 
