@@ -49,7 +49,7 @@ npm/
       src/
         button.vue
         button.test.ts
-        button.example.vue
+        button-example.vue
     dialog/
       package.json
       README.md
@@ -68,7 +68,7 @@ npm/
       src/
         use-event-listener.ts
         use-event-listener.test.ts
-        use-event-listener.example.vue
+        use-event-listener-example.vue
     focus/
       package.json
       README.md

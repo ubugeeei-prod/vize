@@ -25,6 +25,18 @@
         "bytes": 9654,
         "sha256": "2ad6825982fe5715666b9586c392964d0085dd2c79f5d781fb4e28d0885f1796"
       }
+    },
+    {
+      "path": "tools/package.json",
+      "before": {
+        "bytes": 281,
+        "sha256": "1271754ca9c16c7b46d9b611de103d858874115a82774c2e3a042de5c1b98ea0",
+        "source": "tests/_fixtures/byte-custody/tools/package.json"
+      },
+      "after": {
+        "bytes": 368,
+        "sha256": "045c9c843c7124c83b013f6f959453c6fa27a6858112acbecb91c60057b2c0ba"
+      }
     }
   ]
 }

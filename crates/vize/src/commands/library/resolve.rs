@@ -212,8 +212,7 @@ impl Resolver {
                     || (Source::for_modular_package(&seen.manifest.package.name).is_none()
                         && Source::for_modular_package(&registry.manifest.package.name).is_none()
                         && seen.manifest.kind == registry.manifest.kind)
-            })
-            {
+            }) {
                 return Err(LibError::new(cstr!(
                     "more than one --registry provides {} items",
                     registry.manifest.kind
@@ -284,8 +283,11 @@ impl Resolver {
                 .iter()
                 .find(|registry| match source {
                     Source::Package(_) => registry.manifest.package.name == package,
-                    _ => registry.manifest.kind == source.as_str()
-                        && Source::for_modular_package(&registry.manifest.package.name).is_none(),
+                    _ => {
+                        registry.manifest.kind == source.as_str()
+                            && Source::for_modular_package(&registry.manifest.package.name)
+                                .is_none()
+                    }
                 })
                 .ok_or_else(|| {
                     LibError::new(cstr!("no --registry provides {} items", source.as_str()))

@@ -31,6 +31,17 @@ void test("modular libraries add only their importers and build-tool dependencie
       );
       continue;
     }
+    if (entry.path === "tools/package.json") {
+      const previous = JSON.parse(before.toString());
+      const current = JSON.parse(after.toString());
+      for (const dependency of ["@vue/compiler-sfc", "typescript"]) {
+        assert.equal(previous.devDependencies[dependency], undefined);
+        assert.ok(current.devDependencies[dependency]);
+        delete current.devDependencies[dependency];
+      }
+      assert.deepEqual(current, previous);
+      continue;
+    }
     const previous = parseAllDocuments(before.toString()).map((document) => document.toJS());
     const current = parseAllDocuments(after.toString()).map((document) => document.toJS());
     const graph = current.find((document) => document.importers?.tools);

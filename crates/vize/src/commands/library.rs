@@ -115,8 +115,9 @@ pub struct KindFilter {
 }
 
 fn parse_source(value: &str) -> Result<Source, String> {
-    Source::parse(value)
-        .ok_or_else(|| vize_l0::cstr!("{value:?} is not a feature package, ui, composable, or an @namespace"))
+    Source::parse(value).ok_or_else(|| {
+        vize_l0::cstr!("{value:?} is not a feature package, ui, composable, or an @namespace")
+    })
 }
 
 #[derive(Args, Debug, Clone)]

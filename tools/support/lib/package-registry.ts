@@ -55,6 +55,7 @@ function packageManifest(root: string): SourcePackage {
   const manifest = value as SourcePackage;
   if (
     !/^@vizejs\/lib-[a-z0-9][a-z0-9-]*$/.test(manifest.name) ||
+    ["@vizejs/lib-ui", "@vizejs/lib-composable"].includes(manifest.name) ||
     typeof manifest.version !== "string" ||
     !manifest.version ||
     typeof manifest.description !== "string" ||
