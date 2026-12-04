@@ -141,7 +141,7 @@ Vize は `<script>` だけでなく、コンポーネントの型契約、templa
 
 各リンクはテスト対象を示すもので、Vue の全機能や全ホストバージョンの動作を保証するものではありません。
 [準拠性検証](https://github.com/ubugeeei-prod/vize/actions/workflows/04-content-mapper-conformance.yml)は、
-このページの Protocol に示す正確な TypeScript ホストで CLI・build・watch・incremental・editor を検査します。
+このページの[プロトコル](#プロトコル)に示す正確な TypeScript ホストで CLI・build・watch・incremental・editor を検査します。
 tsrs は同じマッパー設定を使いますが、バージョン、通常／`--fast` モード、エディターの動作は個別に確認します。
 
 [vue-tsc を超える型チェック](./type-checking-beyond-vue-tsc.md)では、解決できない prop 型、
