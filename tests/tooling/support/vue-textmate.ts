@@ -32,6 +32,8 @@ export type TextMateGrammar = {
     stoppedEarly?: boolean;
     tokens: Array<{ endIndex: number; scopes: string[]; startIndex: number }>;
   };
+  /** Binary tokens: `[startIndex, metadata, …]`; the low 8 metadata bits are the language id. */
+  tokenizeLine2(lineText: string, prevState: unknown): { ruleStack: unknown; tokens: Uint32Array };
 };
 
 export type TextMateGrammarEvidence = {
@@ -45,8 +47,15 @@ function readJson<T>(relativePath: string): T {
   return JSON.parse(fs.readFileSync(path.join(root, relativePath), "utf8")) as T;
 }
 
-/** Load the exact Vue and Art Vue TextMate grammars shipped by the VS Code extension. */
-export async function loadVueTextMateGrammar(scopeName = "source.vue") {
+/**
+ * Load the exact Vue and Art Vue TextMate grammars shipped by the VS Code extension.
+ * `embeddedLanguages` maps scope names to numeric language ids, as VS Code passes a
+ * grammar contribution's `embeddedLanguages`; the root grammar is language 1.
+ */
+export async function loadVueTextMateGrammar(
+  scopeName = "source.vue",
+  embeddedLanguages?: Record<string, number>,
+) {
   const [textmateNamespace, onigurumaNamespace] = await Promise.all([
     import(pathToFileURL(textmateModulePath).href),
     import(pathToFileURL(onigurumaModulePath).href),
@@ -96,7 +105,11 @@ export async function loadVueTextMateGrammar(scopeName = "source.vue") {
 
   let grammar: TextMateGrammar;
   try {
-    const loaded = (await registry.loadGrammar(scopeName)) as TextMateGrammar | null;
+    const loaded = (await (embeddedLanguages == null
+      ? registry.loadGrammar(scopeName)
+      : registry.loadGrammarWithConfiguration(scopeName, 1, {
+          embeddedLanguages,
+        }))) as TextMateGrammar | null;
     assert.ok(loaded, `failed to load TextMate grammar ${scopeName}`);
     grammar = loaded;
   } catch (error) {
