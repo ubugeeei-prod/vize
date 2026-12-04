@@ -21,7 +21,7 @@
 //! </template>
 //! ```
 
-use crate::context::{CallbackSite, LintContext};
+use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::markup::{
     MarkupContext, MarkupDocument, MarkupRule, MarkupRuleRequirements, MarkupTraversal,
@@ -58,15 +58,12 @@ impl MarkupRule for NoTemplateKey {
 
     fn enter_document(&self, ctx: &mut MarkupContext<'_, '_>, document: &MarkupDocument) {
         document.walk_lint_headers(&mut |element| {
-            element.walk_template_keys(&mut |start, range| {
-                let lint = ctx.lint();
-                lint.at_callback_site(CallbackSite::Element(start), |lint| {
-                    lint.error_at_with_help(
-                        lint.t("vue/no-template-key.message"),
-                        range,
-                        lint.t("vue/no-template-key.help"),
-                    );
-                });
+            element.walk_template_keys(ctx.lint(), &mut |lint, range| {
+                lint.error_at_with_help(
+                    lint.t("vue/no-template-key.message"),
+                    range,
+                    lint.t("vue/no-template-key.help"),
+                );
             });
         });
     }

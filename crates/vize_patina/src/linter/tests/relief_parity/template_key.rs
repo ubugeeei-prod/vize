@@ -165,6 +165,87 @@ fn mixed_legacy_callbacks_and_duplicate_instances_keep_the_complete_stream() {
     }
 }
 
+struct OriginalKey(NoTemplateKey);
+
+impl Rule for OriginalKey {
+    fn meta(&self) -> &'static RuleMeta {
+        self.0.meta()
+    }
+    fn template_hooks(&self) -> RuleHooks {
+        RuleHooks::ELEMENT
+    }
+    fn enter_element<'a>(&self, ctx: &mut LintContext<'a>, element: &ElementNode<'a>) {
+        Rule::enter_element(&self.0, ctx, element);
+    }
+}
+
+#[test]
+fn grouped_key_reports_keep_default_and_mixed_fix_packets() {
+    let source = "<main>\r\n<!-- eslint-disable-next-line vue/no-template-key -->\r\n<template  key='雪' :key='two' v-bind:key='three' v-if/>\r\n<template key='four' :key='five'/><div v-pre><template key='literal' :key='plain'/></div><template v-for='x in xs' key='valid'/></main>";
+    for defaults in [false, true] {
+        for reversed in [false, true] {
+            let checker = |native| {
+                let key = || -> Box<dyn Rule> {
+                    if native {
+                        Box::new(NoTemplateKey)
+                    } else {
+                        Box::new(OriginalKey(NoTemplateKey))
+                    }
+                };
+                if defaults {
+                    let mut checker = Linter::new();
+                    if !native {
+                        checker.registry.replace(key());
+                    }
+                    return checker;
+                }
+                let mut registry = crate::rule::RuleRegistry::new();
+                if reversed {
+                    registry.register(Box::new(crate::rules::vue::NoMultiSpaces::default()));
+                }
+                registry.register(key());
+                registry.register(Box::new(ValidVIf));
+                if !reversed {
+                    registry.register(Box::new(crate::rules::vue::NoMultiSpaces::default()));
+                }
+                registry.register(key());
+                Linter::with_registry(registry)
+            };
+            let actual = checker(true);
+            let original = checker(false);
+            for sfc in [false, true] {
+                let input = if sfc {
+                    format!("<template>{source}</template>")
+                } else {
+                    source.into()
+                };
+                let run = |checker: &Linter| {
+                    if sfc {
+                        checker.lint_sfc(&input, "Grouped.vue")
+                    } else {
+                        checker.lint_template(&input, "Grouped.vue")
+                    }
+                };
+                let expected = run(&original);
+                assert!(expected.diagnostics.iter().any(|entry| entry.fix.is_some()));
+                assert!(
+                    expected
+                        .diagnostics
+                        .iter()
+                        .filter(|entry| entry.rule_name == NAME)
+                        .count()
+                        > 1
+                );
+                assert_eq!(
+                    format!("{:?}", run(&actual)),
+                    format!("{expected:?}"),
+                    "defaults={defaults}/reversed={reversed}/sfc={sfc}"
+                );
+            }
+        }
+    }
+}
+
 /// Any accidental fallback to this actual registered instance's old callback
 /// fails, even if its final diagnostics would happen to equal the native ones.
 struct NativeOnly(NoTemplateKey);

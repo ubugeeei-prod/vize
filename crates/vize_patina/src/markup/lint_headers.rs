@@ -7,6 +7,7 @@
 use super::l2::surface::{attr_span, offset_in, token_range};
 use super::lint_listeners::LintListener;
 use super::{MarkupBindingKind, MarkupDocument, MarkupDocumentInner, MarkupElement};
+use crate::context::{CallbackSite, LintContext};
 use crate::ir::ByteRange;
 use vize_l1::framework::vue::directive::{DirectivePrefix, DirectiveSyntax, VueDirectives};
 use vize_l1::markup::{Attribute, Element, SurfaceChild};
@@ -38,7 +39,11 @@ impl<'a> LintHeader<'a> {
     /// Exact authored key findings on a template without its own list directive.
     /// The L1 plane needs names and ranges only, with no L2 item matching or
     /// value projection. Embedded projections retain their normalized contract.
-    pub(crate) fn walk_template_keys(&self, visitor: &mut impl FnMut(u32, ByteRange)) {
+    pub(crate) fn walk_template_keys<'ctx>(
+        &self,
+        lint: &mut LintContext<'ctx>,
+        visitor: &mut impl FnMut(&mut LintContext<'ctx>, ByteRange),
+    ) {
         match self.inner {
             HeaderInner::Surface {
                 element,
@@ -55,15 +60,23 @@ impl<'a> LintHeader<'a> {
                 {
                     return;
                 }
-                let start = offset_in(source, element.open.lt_name.text);
-                for attribute in &element.open.attrs {
-                    if attribute.name.text == "key"
+                let mut attributes = element.open.attrs.iter().filter(|attribute| {
+                    attribute.name.text == "key"
                         || (!frozen && is_bound_template_key(attribute.name.text))
-                    {
+                });
+                let Some(first) = attributes.next() else {
+                    return;
+                };
+                let start = offset_in(source, element.open.lt_name.text);
+                // All these findings belong to the same original element
+                // visit. Keep its nonconsuming publication site active until
+                // the original attribute sequence is exhausted.
+                lint.at_callback_site(CallbackSite::Element(start), |lint| {
+                    for attribute in std::iter::once(first).chain(attributes) {
                         let span = attr_span(source, attribute);
-                        visitor(start, ByteRange::new(span.start, span.end));
+                        visitor(lint, ByteRange::new(span.start, span.end));
                     }
-                }
+                });
             }
             HeaderInner::Markup(element) => {
                 if element.tag() != "template" || element.has_own_v_for() {
@@ -75,7 +88,10 @@ impl<'a> LintHeader<'a> {
                             || (binding.kind() == MarkupBindingKind::Bind
                                 && binding.argument_is_static()))
                     {
-                        visitor(element.range().start, binding.range());
+                        lint.at_callback_site(
+                            CallbackSite::Element(element.range().start),
+                            |lint| visitor(lint, binding.range()),
+                        );
                     }
                 });
             }
