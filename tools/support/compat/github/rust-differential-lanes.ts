@@ -159,6 +159,7 @@ export const rustDifferentialLanes: readonly Lane[] = [
         "v_pre_freezes_its_subtree",
         "component_v_once",
         "element_v_once",
+        "v_for_item_directives",
       ]),
     ],
   },
