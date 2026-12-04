@@ -56,6 +56,7 @@ exports.runSyntaxHighlightContributionSmoke = async function runSyntaxHighlightC
   assert.equal(vueGrammar.scopeName, "source.vue");
   assert.deepEqual(vueGrammar.patterns, [
     { include: "#vue-comments" },
+    { include: "#vue-self-closing-block" },
     { include: "#vue-template-pug" },
     { include: "#vue-template" },
     { include: "source.vue.script" },
