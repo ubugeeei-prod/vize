@@ -45,7 +45,19 @@ impl<'source, K: Copy + Eq> VersionedSource<'source, K> {
         let Some(first) = valid.next() else {
             return Ok(None);
         };
-        let selected = SelectedEdits::from_first(self, first, valid)?;
+        let Some(mut second) = valid.next() else {
+            // Keep the actual checked edit in place. Returning an owning
+            // SmallVec would move its complete inline snapshot storage.
+            return consume(small_edit_set(self, &[first])?).map(Some);
+        };
+        let Some(third) = valid.next() else {
+            let mut first = first;
+            let count = order_pair(&mut first, &mut second);
+            let edits = [first, second];
+            return consume(small_edit_set(self, &edits[..count])?).map(Some);
+        };
+        let selected =
+            SelectedEdits::from_many(self, first, second, core::iter::once(third).chain(valid))?;
         consume(selected.as_edit_set()).map(Some)
     }
 
@@ -81,16 +93,12 @@ impl<'source, 'replacement, K: Copy + Eq> SelectedEdits<'source, 'replacement, K
             return Self::finish(snapshot, edits, removed, added);
         };
         let Some(third) = rest.next() else {
-            // A strict comparison retains reporting order for equal ranges,
-            // including multiple insertions at the same offset.
-            if (second.span.start, second.span.end) < (first.span.start, first.span.end) {
-                core::mem::swap(&mut first, &mut second);
-            }
+            let count = order_pair(&mut first, &mut second);
             let mut removed = (first.span.end - first.span.start) as usize;
             let mut added = Some(first.replacement.len());
             let mut edits = SmallVec::new();
             edits.push(first);
-            if second.span.start >= first.span.end {
+            if count == 2 {
                 removed += (second.span.end - second.span.start) as usize;
                 added = added.and_then(|len| len.checked_add(second.replacement.len()));
                 edits.push(second);
@@ -163,6 +171,51 @@ impl<'source, 'replacement, K: Copy + Eq> SelectedEdits<'source, 'replacement, K
             output_len: self.output_len,
         }
     }
+}
+
+// Both owning and borrowed selection use the same stable two-edit policy.
+#[inline]
+fn order_pair<'source, 'replacement, K>(
+    first: &mut SpanEdit<'source, 'replacement, K>,
+    second: &mut SpanEdit<'source, 'replacement, K>,
+) -> usize {
+    // A strict comparison retains reporting order for equal ranges,
+    // including multiple insertions at the same offset.
+    if (second.span.start, second.span.end) < (first.span.start, first.span.end) {
+        core::mem::swap(first, second);
+    }
+    if second.span.start >= first.span.end {
+        2
+    } else {
+        1
+    }
+}
+
+// Only reached with the private, already checked and ordered stack edits.
+// The public EditSet keeps the same current-host check on application.
+#[inline]
+fn small_edit_set<'edits, 'source, 'replacement, K: Copy + Eq>(
+    snapshot: VersionedSource<'source, K>,
+    edits: &'edits [SpanEdit<'source, 'replacement, K>],
+) -> Result<EditSet<'edits, 'source, 'replacement, K>, EditError> {
+    let removed = edits
+        .iter()
+        .map(|edit| (edit.span.end - edit.span.start) as usize)
+        .sum::<usize>();
+    let added = edits
+        .iter()
+        .try_fold(0usize, |len, edit| len.checked_add(edit.replacement.len()));
+    let output_len = added
+        .and_then(|len| (snapshot.root.source().len() - removed).checked_add(len))
+        .ok_or(EditError::OutputTooLarge)?;
+    if output_len > u32::MAX as usize {
+        return Err(EditError::OutputTooLarge);
+    }
+    Ok(EditSet {
+        snapshot,
+        edits,
+        output_len,
+    })
 }
 
 #[cfg(test)]
