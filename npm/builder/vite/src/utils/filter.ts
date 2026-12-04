@@ -25,33 +25,41 @@ export function createFilter(
       : [exclude]
     : [DEFAULT_EXCLUDE_PATTERN];
 
+  // Keep the caller's pattern arrays live, but compile each distinct string
+  // once per filter. Vite asks about every module; glob translation belongs to
+  // the configuration, not to each module request.
+  const stringPatterns = new Map<string, string | RegExp>();
+
   return (id: string) => {
-    const matchInclude = includePatterns.some((pattern) => matchesFilterPattern(pattern, id));
-    const matchExclude = excludePatterns.some((pattern) => matchesFilterPattern(pattern, id));
+    let normalizedId: string | undefined;
+    const matches = (pattern: string | RegExp): boolean => {
+      if (typeof pattern !== "string") {
+        return matchesRegExp(pattern, id);
+      }
+      let compiled = stringPatterns.get(pattern);
+      if (compiled === undefined) {
+        const normalized = normalizeFilterPath(pattern);
+        compiled = GLOB_META.test(normalized) ? stringGlobToRegExp(normalized) : normalized;
+        stringPatterns.set(pattern, compiled);
+      }
+      normalizedId ??= normalizeFilterPath(id);
+      return typeof compiled === "string"
+        ? normalizedId.includes(compiled)
+        : compiled.test(normalizedId);
+    };
+    const matchInclude = includePatterns.some(matches);
+    const matchExclude = excludePatterns.some(matches);
     return matchInclude && !matchExclude;
   };
 }
 
 const GLOB_META = /[*?]/;
 
-function matchesFilterPattern(pattern: string | RegExp, id: string): boolean {
-  if (typeof pattern === "string") {
-    return matchesStringFilter(pattern, id);
-  }
-
+function matchesRegExp(pattern: RegExp, id: string): boolean {
   pattern.lastIndex = 0;
   const matched = pattern.test(id);
   pattern.lastIndex = 0;
   return matched;
-}
-
-function matchesStringFilter(pattern: string, id: string): boolean {
-  const normalizedId = normalizeFilterPath(id);
-  const normalizedPattern = normalizeFilterPath(pattern);
-  if (!GLOB_META.test(normalizedPattern)) {
-    return normalizedId.includes(normalizedPattern);
-  }
-  return stringGlobToRegExp(normalizedPattern).test(normalizedId);
 }
 
 function normalizeFilterPath(value: string): string {
