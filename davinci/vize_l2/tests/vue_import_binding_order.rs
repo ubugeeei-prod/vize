@@ -145,3 +145,46 @@ fn type_default_namespace_and_foreign_imports_do_not_become_named_vue_calls() ->
     );
     Ok(())
 }
+
+#[test]
+fn hoisted_escaped_import_atoms_keep_authored_binding_spans() -> Result<(), String> {
+    let import = r"import { 'r\u0065f' as \u0072 } from 'v\u0075e';";
+    let declaration = r"const \u0063ount = r(0);";
+    use SetupBindingKind::{SetupConst, SetupRef};
+    for forward in [false, true] {
+        let body = if forward {
+            format!("{declaration}{import}")
+        } else {
+            format!("{import}{declaration}")
+        };
+        let source = format!("<!-- 日本🌸 --><script setup>{body}</script>");
+        let (content, base, facts) = observe(&source)?;
+        assert!(base > 0);
+        let actual = facts
+            .bindings()
+            .iter()
+            .map(|row| {
+                let start = usize::try_from(row.name.start - base)
+                    .map_err(|error| cstr!("offset: {error}"))?;
+                let end = usize::try_from(row.name.end - base)
+                    .map_err(|error| cstr!("offset: {error}"))?;
+                Ok((
+                    content.get(start..end).ok_or_else(|| cstr!("span"))?,
+                    row.kind,
+                    row.source,
+                ))
+            })
+            .collect::<Result<Vec<_>, String>>()?;
+        let call = (r"\u0063ount", SetupRef, Some(ReactiveSource::Ref));
+        let imported = (r"\u0072", SetupConst, None);
+        assert_eq!(
+            actual,
+            if forward {
+                [call, imported]
+            } else {
+                [imported, call]
+            }
+        );
+    }
+    Ok(())
+}

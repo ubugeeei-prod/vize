@@ -32,3 +32,9 @@ source and pass with this bounded repair. Separate original-parser, native
 observer and paired rollback laws cover the metadata delivery. These local
 functional observations do not qualify performance, historical differential
 coverage, hosted checks, protected integration or the complete script migration.
+
+The native observer also covers an escaped string-named import, escaped local
+alias and escaped module request in both declaration orders. It classifies
+the call from the original decoded atoms while retaining the exact authored
+binding spans after a nonzero Unicode prefix. This does not add whole-File
+completion credit to these diagnostic observer facts.
