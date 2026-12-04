@@ -388,7 +388,9 @@ impl MarkupRule for MarkupRules<'_> {
                     MarkupTraversal::Elements
                     | MarkupTraversal::ElementsAndText
                     | MarkupTraversal::ElementsAndInterpolations
-                    | MarkupTraversal::ElementsAndDirectives => {
+                    | MarkupTraversal::ElementsAndDirectives
+                    | MarkupTraversal::Batch
+                    | MarkupTraversal::BatchWithConditionals => {
                         ctx.lint().set_callback_rule(entry.rank);
                         ctx.lint().current_rule = entry.name;
                         entry.rule.enter_element(ctx, element);
@@ -402,8 +404,6 @@ impl MarkupRule for MarkupRules<'_> {
                     }
                     MarkupTraversal::Directives
                     | MarkupTraversal::AttributesAndLists
-                    | MarkupTraversal::Batch
-                    | MarkupTraversal::BatchWithConditionals
                     | MarkupTraversal::Document => debug_assert!(
                         false,
                         "element dispatch plan contains a traversal without element or binding hooks"
