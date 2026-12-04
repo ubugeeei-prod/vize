@@ -224,6 +224,8 @@ try {
         "--no-run",
         "--message-format=json",
         "--verbose",
+        "--color",
+        "never",
       ],
       head,
       variantEnv,
@@ -298,6 +300,7 @@ try {
     variants[mode] = { report, retained, directory };
   }
   assert.deepEqual(manifest.variants.normal.inputs, manifest.variants.instrumented.inputs);
+  assert.notEqual(manifest.variants.normal.elf.sha256, manifest.variants.instrumented.elf.sha256);
   const report = {
     ...variants.normal.report,
     instrumented: variants.instrumented.report,
