@@ -142,3 +142,39 @@ export function percentile(values: number[], percent: number): number {
     Math.max(1, Math.ceil((percent / 100) * values.length)) - 1
   ]!;
 }
+
+export type ProcessImage = { pid: number; startTicks: string | undefined; sha256: string };
+export function verifyImages(
+  images: ProcessImage[],
+  rootPid: number,
+  cli: string,
+  backend: string,
+) {
+  assert.equal(
+    images.length,
+    2,
+    "one CLI and one shared-project native host; unexpected topology refuses",
+  );
+  assert.equal(new Set(images.map(({ pid }) => pid)).size, 2);
+  for (const image of images) {
+    assert(Number.isSafeInteger(image.pid) && image.pid > 0);
+    assert(image.startTicks && /^[0-9]+$/.test(image.startTicks) && BigInt(image.startTicks) > 0n);
+  }
+  assert.equal(images.find(({ pid }) => pid === rootPid)?.sha256, cli);
+  assert.equal(
+    images.filter(({ pid, sha256 }) => pid !== rootPid && sha256 === backend).length,
+    1,
+    "exactly one pinned actual native host",
+  );
+}
+export function verifyStableImages(before: ProcessImage[], after: ProcessImage[]) {
+  const identity = (images: ProcessImage[]) =>
+    images
+      .map(({ pid, startTicks, sha256 }) => ({ pid, startTicks, sha256 }))
+      .sort((a, b) => a.pid - b.pid);
+  assert.deepEqual(
+    identity(before),
+    identity(after),
+    "both CLI and native host must retain exact process/image identity across timing",
+  );
+}

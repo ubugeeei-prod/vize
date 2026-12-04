@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -16,12 +17,20 @@ import {
   plans,
   sha256,
   verifyWire,
+  verifyImages,
+  verifyStableImages,
   type Input,
 } from "./contract.ts";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const scratch = process.env.RUNNER_TEMP;
 assert(scratch && process.platform === "linux");
+const workflowSha = process.env.GITHUB_WORKFLOW_SHA;
+assert(workflowSha && /^[a-f0-9]{40}$/.test(workflowSha));
+assert.equal(
+  execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim(),
+  workflowSha,
+);
 const output = path.join(root, "lsp-virtual-warm-evidence");
 assert(!fs.existsSync(output), "a prior observer output cannot authorize this run");
 fs.mkdirSync(output, { recursive: true });
@@ -32,6 +41,16 @@ const backendPackage = JSON.parse(
 );
 assert.equal(backendPackage.version, "7.0.2");
 const backendSha256 = sha256(fs.readFileSync(backend));
+const vueRoot = path.join(modules, "vue");
+const vuePackage = JSON.parse(fs.readFileSync(path.join(vueRoot, "package.json"), "utf8"));
+assert.equal(vuePackage.version, "3.6.0-beta.10");
+const vue = {
+  version: vuePackage.version,
+  files: ["package.json", "dist/vue.d.ts", "dist/vue.d.mts"].map((file) => ({
+    file,
+    sha256: sha256(fs.readFileSync(path.join(vueRoot, file))),
+  })),
+};
 const cases = inputs(root);
 const receipts = Object.fromEntries(
   ["head", "base"].map((label) => {
@@ -52,6 +71,7 @@ function loaded(pid: number) {
     .slice(stat.lastIndexOf(")") + 2)
     .trim()
     .split(/\s+/)[19];
+  assert(startTicks && /^[0-9]+$/.test(startTicks) && BigInt(startTicks) > 0n);
   const image = `/proc/${pid}/exe`;
   return {
     pid,
@@ -65,12 +85,15 @@ function processState(pid: number, binarySha256: string) {
   const memory = readTree([pid], true, true);
   assert(memory.pssBytes !== null && memory.pssBytes > 0);
   const images = memory.pids.map(loaded);
-  assert.equal(images.find((entry) => entry.pid === pid)?.sha256, binarySha256);
-  assert(
-    images.some((entry) => entry.pid !== pid && entry.sha256 === backendSha256),
-    "the pinned actual native host must be loaded",
+  const state = { memory, images };
+  fs.writeFileSync(
+    path.join(output, `process-${pid}-${observations.length}.json`),
+    JSON.stringify(state, null, 2) + "\n",
   );
-  return { memory, images };
+  // This fixture has one tsconfig/workspace owner. The existing same-source
+  // scale observer also retains exactly CLI + one native host for this profile.
+  verifyImages(images, pid, binarySha256, backendSha256);
+  return state;
 }
 
 const observations: Array<Record<string, unknown>> = [];
@@ -157,10 +180,7 @@ async function session(input: Input, label: "head" | "base", round: number, leg:
       if (index >= WARMUP) samples.push(elapsed);
     }
     after = processState(pid, receipt.binarySha256);
-    assert.equal(
-      before!.images.find((image) => image.pid === pid)?.startTicks,
-      after.images.find((image) => image.pid === pid)?.startTicks,
-    );
+    verifyStableImages(before!.images, after.images);
     assert.equal(sha256(fs.readFileSync(receipt.binary)), receipt.binarySha256);
     for (const owner of ["Warm", "Foreign"])
       assert.equal(
@@ -223,7 +243,8 @@ async function session(input: Input, label: "head" | "base", round: number, leg:
           schema: "vize.lsp.virtual-warm.observer",
           version: 1,
           scope: "unchanged warm public references; ci-opt; no native acceptance credit",
-          workflowSha: process.env.GITHUB_WORKFLOW_SHA,
+          workflowSha,
+          vue,
           receipts,
           backend: { path: backend, version: backendPackage.version, sha256: backendSha256 },
           sampling:
@@ -263,8 +284,35 @@ const summaries = cases.map((input) => ({
     };
   }),
 }));
+const byRequest = cases.map((input) => ({
+  input: input.name,
+  plans: plans(input).map((plan, index) => ({
+    plan,
+    blocks: Array.from({ length: ROUNDS }, (_, offset) => ({
+      round: offset + 1,
+      rows: ["base", "head"].map((label) => {
+        const samples = rows
+          .filter(
+            (row) => row.input === input.name && row.label === label && row.round === offset + 1,
+          )
+          .flatMap((row) => row.samples.filter((_, sampleIndex) => sampleIndex % 8 === index));
+        assert.equal(samples.length, (2 * SAMPLES) / 8);
+        return {
+          label,
+          n: samples.length,
+          p50Ms: percentile(samples, 50),
+          p99Ms: percentile(samples, 99),
+        };
+      }),
+    })),
+  })),
+}));
 fs.writeFileSync(
   path.join(output, "summary.json"),
-  JSON.stringify({ rounds: ROUNDS, warmup: WARMUP, samples: SAMPLES, summaries }, null, 2) + "\n",
+  JSON.stringify(
+    { rounds: ROUNDS, warmup: WARMUP, samples: SAMPLES, summaries, byRequest },
+    null,
+    2,
+  ) + "\n",
 );
 console.log(JSON.stringify(summaries));

@@ -2,7 +2,16 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { frameMessage } from "../../../../tests/differential/lsp-wire.ts";
-import { expected, inputs, plans, SAMPLES, WARMUP, verifyWire } from "./contract.ts";
+import {
+  expected,
+  inputs,
+  plans,
+  SAMPLES,
+  WARMUP,
+  verifyWire,
+  verifyImages,
+  verifyStableImages,
+} from "./contract.ts";
 
 test("warm observer keeps all complete envelopes and refuses unplanned or stale wire", () => {
   const root = fileURLToPath(new URL("../../../../", import.meta.url));
@@ -73,4 +82,26 @@ test("warm observer keeps all complete envelopes and refuses unplanned or stale 
       assert.throws(() => verifyWire(client, encode(changed), input, uri));
     assert.throws(() => verifyWire(client, server.subarray(0, -1), input, uri));
   }
+});
+
+test("warm host admission refuses idle lookalikes, extra hosts and process reincarnation", () => {
+  const images = [
+    { pid: 11, startTicks: "100", sha256: "cli" },
+    { pid: 22, startTicks: "200", sha256: "backend" },
+  ];
+  verifyImages(images, 11, "cli", "backend");
+  verifyStableImages(images, [...images].reverse());
+  for (const changed of [
+    [...images, { pid: 33, startTicks: "300", sha256: "other-serving-host" }],
+    [images[0]!, { ...images[1]!, sha256: "wrong" }],
+    [images[0]!, { ...images[1]!, startTicks: "NaN" }],
+    [images[0]!, { ...images[1]!, pid: 11 }],
+  ])
+    assert.throws(() => verifyImages(changed, 11, "cli", "backend"));
+  for (const changed of [
+    [images[0]!, { ...images[1]!, pid: 33 }],
+    [images[0]!, { ...images[1]!, startTicks: "201" }],
+    [{ ...images[0]!, startTicks: "101" }, images[1]!],
+  ])
+    assert.throws(() => verifyStableImages(images, changed));
 });
