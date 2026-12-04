@@ -3,11 +3,11 @@ on:
   workflow_dispatch:
 permissions: { contents: read }
 concurrency:
-  group: glyph-opening-functional-ea036-4146
+  group: glyph-opening-functional-93c3cd-17b167
   cancel-in-progress: false
 env:
-  BASE_SHA: ea036b317a5cc82caec22bfc930e3ededd15fd8a
-  HEAD_SHA: 4146c3f682bdb798d6d6b2ac94bdd85346b07706
+  BASE_SHA: 93c3cd377d4cad36fa1f1a24c646fb79f178204c
+  HEAD_SHA: 17b167a1236868a5bbb67379ebc5092c003c60cf
   DRIVER_SHA: ${{ github.workflow_sha }}
   CARGO_INCREMENTAL: "0"
   CARGO_TERM_COLOR: never
@@ -21,9 +21,9 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with: { path: driver, ref: "${{ env.DRIVER_SHA }}", persist-credentials: false }
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { path: base, ref: "${{ env.BASE_SHA }}", persist-credentials: false }
+        with: { path: base, ref: "${{ env.BASE_SHA }}", fetch-depth: 3, persist-credentials: false }
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with: { path: head, ref: "${{ env.HEAD_SHA }}", fetch-depth: 3, persist-credentials: false }
+        with: { path: head, ref: "${{ env.HEAD_SHA }}", fetch-depth: 5, persist-credentials: false }
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
         with: { version: 1.8.0, node-version-file: driver/package.json, run-install: false }
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
@@ -31,7 +31,7 @@ jobs:
       - uses: ./driver/.github/actions/setup-wild-http-recovery
         with: { wild-version: "0.9.0" }
       - name: Authenticate unchanged source pair and exact workflow driver
-        run: node driver/tools/benchmarks/scripts/glyph-opening-qualification.ts sources
+        run: node driver/tools/benchmarks/scripts/glyph-opening-functional-sources.ts
       - name: Install one frozen physical JS dependency provider
         working-directory: driver
         run: vp install --frozen-lockfile --prefer-offline
@@ -46,8 +46,14 @@ jobs:
             ln -s "$GITHUB_WORKSPACE/driver/node_modules" "$GITHUB_WORKSPACE/$role/node_modules"
             ln -s "$GITHUB_WORKSPACE/driver/tools/node_modules" "$GITHUB_WORKSPACE/$role/tools/node_modules"
           done
+      - name: Check original and added base fixture registration controls
+        id: base-registration-controls
+        working-directory: base
+        shell: bash
+        run: node --test tests/tooling/differential-formatter.test.mjs tests/tooling/differential-formatter-api.test.mjs tests/tooling/differential-formatter-current-reference.test.ts tests/tooling/differential-formatter-history-audit.test.mjs tests/tooling/differential-formatter-dynamic-attribute-snapshot.test.mjs > ../glyph-opening-evidence/base-registration-controls.log 2>&1
       - name: Build frozen base CLI with its unchanged owning recipe and genuine receipt
         id: base-build
+        if: ${{ !cancelled() && steps.base-registration-controls.outcome == 'success' }}
         working-directory: base
         shell: bash
         run: |
@@ -63,8 +69,14 @@ jobs:
         working-directory: base
         shell: bash
         run: node --test tests/tooling/differential-formatter-api-execution.test.mjs > ../glyph-opening-evidence/base-formatter-api-history.log 2>&1
-      - name: Build frozen head CLI with its unchanged owning recipe and genuine receipt
+      - name: Check original and added head fixture registration controls
         if: ${{ !cancelled() && steps.workspace-links.outcome == 'success' }}
+        id: head-registration-controls
+        working-directory: head
+        shell: bash
+        run: node --test tests/tooling/differential-formatter.test.mjs tests/tooling/differential-formatter-api.test.mjs tests/tooling/differential-formatter-current-reference.test.ts tests/tooling/differential-formatter-history-audit.test.mjs tests/tooling/differential-formatter-dynamic-attribute-snapshot.test.mjs > ../glyph-opening-evidence/head-registration-controls.log 2>&1
+      - name: Build frozen head CLI with its unchanged owning recipe and genuine receipt
+        if: ${{ !cancelled() && steps.head-registration-controls.outcome == 'success' }}
         id: head-build
         working-directory: head
         shell: bash
