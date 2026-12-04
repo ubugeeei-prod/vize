@@ -60,6 +60,16 @@ impl PlainText {
 
     #[inline]
     pub(crate) fn push_str(&mut self, value: &str) {
+        if let Self::Heap(text) = self
+            && value.len() <= text.capacity() - text.len()
+        {
+            text.push_str(value);
+            return;
+        }
+        self.push_str_slow(value);
+    }
+
+    fn push_str_slow(&mut self, value: &str) {
         match self {
             Self::Compact(text) => {
                 text.push_str(value);
