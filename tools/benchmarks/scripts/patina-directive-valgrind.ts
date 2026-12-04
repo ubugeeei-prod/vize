@@ -12,6 +12,25 @@ export const STRACE_REINSTALL_ARGV = ["sudo", "apt-get", "install", "-y", "--no-
 export function validateToolPackageVersions(stdout: string): void {
   assert.equal(stdout, "binutils 2.42-4ubuntu2.11 install ok installed\nstrace 6.8-0ubuntu2 install ok installed\nvalgrind 1:3.22.0-0ubuntu3 install ok installed\n", "tool package drift from the retained first-run versions refuses qualification");
 }
+/** GCC linemarker flag 1 enters a file: https://gcc.gnu.org/onlinedocs/cpp/Preprocessor-Output.html */
+export function validateIncludedHeaders(stdout: string): { path: string; line: number; flags: number[] }[] {
+  assert(stdout.length > 0 && stdout.endsWith("\n"), "preprocessor output is incomplete");
+  const expected = FILES.slice(0, 2), entries: { path: string; line: number; flags: number[] }[] = [];
+  for (const line of stdout.split("\n")) {
+    if (!line.startsWith("# ")) continue;
+    const marker = /^# ([0-9]+) "([^"\\\r\n]+)"((?: [1-4])*)$/u.exec(line); assert(marker, "unsupported preprocessor linemarker");
+    const path = marker[2], flagText = marker[3]; assert(path !== undefined && flagText !== undefined);
+    const lineNumber = Number(marker[1]), flags = flagText === "" ? [] : flagText.slice(1).split(" ").map(Number); assert(Number.isSafeInteger(lineNumber));
+    for (const [index, flag] of flags.entries()) if (index > 0) { const previous = flags[index - 1]; assert(previous !== undefined && previous < flag, "duplicate or unordered linemarker flags"); }
+    if (!["callgrind.h", "valgrind.h"].includes(path.slice(path.lastIndexOf("/") + 1))) continue;
+    assert(expected.includes(path), "unowned Valgrind header in preprocessor output: " + path);
+    if (!flags.includes(1)) continue;
+    assert.equal(marker[1], "1", "included header must start at its first line"); assert(!flags.includes(2), "entering a header cannot also be a return marker");
+    assert(!entries.some((entry) => entry.path === path), "duplicate header entry marker"); entries.push({ path, line: lineNumber, flags });
+  }
+  assert.deepEqual(entries.map((entry) => entry.path).sort(), [...expected].sort(), "both packaged headers require actual enter-file markers");
+  return entries;
+}
 function gnuplotSnapshot(): { path: string; realpath: string; sha256: string } | null {
   const path = "/usr/bin/gnuplot";
   return existsSync(path) ? { path, realpath: realpathSync(path), sha256: sha256(readFileSync(path)) } : null;
@@ -57,8 +76,9 @@ export function authenticateValgrindTools(root: string): void {
     const version = /^valgrind-(\d+)\.(\d+)\./u.exec(String(receipt.valgrind)); assert(version);
     assert.match(macros, new RegExp("^#define __VALGRIND_MAJOR__ " + version[1] + "$", "mu"));
     assert.match(macros, new RegExp("^#define __VALGRIND_MINOR__ " + version[2] + "$", "mu"));
-    receipt.includeTrace = run("header-includes", ["cc", "-H", "-E", "-x", "c", "-include", "valgrind/callgrind.h", "/dev/null"]).stderr;
-    assert(String(receipt.includeTrace).includes("/usr/include/valgrind/callgrind.h"));
+    const includes = run("header-includes", ["cc", "-H", "-E", "-x", "c", "-include", "valgrind/callgrind.h", "/dev/null"]);
+    receipt.includeTrace = includes.stderr;
+    receipt.includeHeaderEntries = { source: "header-includes.stdout.bin", entries: validateIncludedHeaders(includes.stdout) };
     const propagation = run("strace-status97", ["/usr/bin/strace", "/bin/sh", "-c", "exit 97"], 97);
     receipt.straceExit97 = propagation.status;
     receipt.files = FILES.map((path) => ({ path, realpath: realpathSync(path), sha256: sha256(readFileSync(path)) }));

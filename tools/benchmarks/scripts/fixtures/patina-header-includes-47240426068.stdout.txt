@@ -1,0 +1,188 @@
+# 0 "/dev/null"
+# 0 "<built-in>"
+# 0 "<command-line>"
+# 1 "/usr/include/stdc-predef.h" 1 3 4
+# 0 "<command-line>" 2
+# 1 "/usr/include/valgrind/callgrind.h" 1 3 4
+# 62 "/usr/include/valgrind/callgrind.h" 3 4
+# 1 "/usr/include/valgrind/valgrind.h" 1 3 4
+# 95 "/usr/include/valgrind/valgrind.h" 3 4
+# 1 "/usr/lib/gcc/x86_64-linux-gnu/13/include/stdarg.h" 1 3 4
+# 40 "/usr/lib/gcc/x86_64-linux-gnu/13/include/stdarg.h" 3 4
+
+# 40 "/usr/lib/gcc/x86_64-linux-gnu/13/include/stdarg.h" 3 4
+typedef __builtin_va_list __gnuc_va_list;
+# 103 "/usr/lib/gcc/x86_64-linux-gnu/13/include/stdarg.h" 3 4
+typedef __gnuc_va_list va_list;
+# 96 "/usr/include/valgrind/valgrind.h" 2 3 4
+# 410 "/usr/include/valgrind/valgrind.h" 3 4
+typedef
+   struct {
+      unsigned long int nraddr;
+   }
+   OrigFn;
+# 6631 "/usr/include/valgrind/valgrind.h" 3 4
+typedef
+   enum { VG_USERREQ__RUNNING_ON_VALGRIND = 0x1001,
+          VG_USERREQ__DISCARD_TRANSLATIONS = 0x1002,
+
+
+
+
+
+
+          VG_USERREQ__CLIENT_CALL0 = 0x1101,
+          VG_USERREQ__CLIENT_CALL1 = 0x1102,
+          VG_USERREQ__CLIENT_CALL2 = 0x1103,
+          VG_USERREQ__CLIENT_CALL3 = 0x1104,
+
+
+
+
+          VG_USERREQ__COUNT_ERRORS = 0x1201,
+
+
+
+          VG_USERREQ__GDB_MONITOR_COMMAND = 0x1202,
+
+
+
+          VG_USERREQ__CLO_CHANGE = 0x1203,
+
+
+
+          VG_USERREQ__MALLOCLIKE_BLOCK = 0x1301,
+          VG_USERREQ__RESIZEINPLACE_BLOCK = 0x130b,
+          VG_USERREQ__FREELIKE_BLOCK = 0x1302,
+
+          VG_USERREQ__CREATE_MEMPOOL = 0x1303,
+          VG_USERREQ__DESTROY_MEMPOOL = 0x1304,
+          VG_USERREQ__MEMPOOL_ALLOC = 0x1305,
+          VG_USERREQ__MEMPOOL_FREE = 0x1306,
+          VG_USERREQ__MEMPOOL_TRIM = 0x1307,
+          VG_USERREQ__MOVE_MEMPOOL = 0x1308,
+          VG_USERREQ__MEMPOOL_CHANGE = 0x1309,
+          VG_USERREQ__MEMPOOL_EXISTS = 0x130a,
+# 6680 "/usr/include/valgrind/valgrind.h" 3 4
+          VG_USERREQ__PRINTF = 0x1401,
+          VG_USERREQ__PRINTF_BACKTRACE = 0x1402,
+
+          VG_USERREQ__PRINTF_VALIST_BY_REF = 0x1403,
+          VG_USERREQ__PRINTF_BACKTRACE_VALIST_BY_REF = 0x1404,
+
+
+          VG_USERREQ__STACK_REGISTER = 0x1501,
+          VG_USERREQ__STACK_DEREGISTER = 0x1502,
+          VG_USERREQ__STACK_CHANGE = 0x1503,
+
+
+          VG_USERREQ__LOAD_PDB_DEBUGINFO = 0x1601,
+
+
+          VG_USERREQ__MAP_IP_TO_SRCLOC = 0x1701,
+
+
+
+
+
+
+          VG_USERREQ__CHANGE_ERR_DISABLEMENT = 0x1801,
+
+
+
+
+          VG_USERREQ__VEX_INIT_FOR_IRI = 0x1901,
+
+
+          VG_USERREQ__INNER_THREADS = 0x1902
+   } Vg_ClientRequest;
+# 6749 "/usr/include/valgrind/valgrind.h" 3 4
+static int VALGRIND_PRINTF(const char *format, ...)
+   __attribute__((format(__printf__, 1, 2), __unused__));
+
+static int
+
+
+
+VALGRIND_PRINTF(const char *format, ...)
+{
+
+
+
+
+
+
+
+   unsigned long _qzz_res;
+
+   va_list vargs;
+   __builtin_va_start(vargs,format);
+
+
+
+
+
+
+
+   _qzz_res = __extension__ ({ volatile unsigned long int _zzq_args[6]; volatile unsigned long int _zzq_result; _zzq_args[0] = (unsigned long int)(VG_USERREQ__PRINTF_VALIST_BY_REF); _zzq_args[1] = (unsigned long int)((unsigned long)format); _zzq_args[2] = (unsigned long int)((unsigned long)&vargs); _zzq_args[3] = (unsigned long int)(0); _zzq_args[4] = (unsigned long int)(0); _zzq_args[5] = (unsigned long int)(0); __asm__ volatile("rolq $3,  %%rdi ; rolq $13, %%rdi\n\t" "rolq $61, %%rdi ; rolq $51, %%rdi\n\t" "xchgq %%rbx,%%rbx" : "=d" (_zzq_result) : "a" (&_zzq_args[0]), "0" (0) : "cc", "memory" ); _zzq_result; })
+
+
+
+                                      ;
+
+   __builtin_va_end(vargs);
+   return (int)_qzz_res;
+
+}
+
+
+static int VALGRIND_PRINTF_BACKTRACE(const char *format, ...)
+   __attribute__((format(__printf__, 1, 2), __unused__));
+
+static int
+
+
+
+VALGRIND_PRINTF_BACKTRACE(const char *format, ...)
+{
+
+
+
+
+
+
+
+   unsigned long _qzz_res;
+
+   va_list vargs;
+   __builtin_va_start(vargs,format);
+
+
+
+
+
+
+
+   _qzz_res = __extension__ ({ volatile unsigned long int _zzq_args[6]; volatile unsigned long int _zzq_result; _zzq_args[0] = (unsigned long int)(VG_USERREQ__PRINTF_BACKTRACE_VALIST_BY_REF); _zzq_args[1] = (unsigned long int)((unsigned long)format); _zzq_args[2] = (unsigned long int)((unsigned long)&vargs); _zzq_args[3] = (unsigned long int)(0); _zzq_args[4] = (unsigned long int)(0); _zzq_args[5] = (unsigned long int)(0); __asm__ volatile("rolq $3,  %%rdi ; rolq $13, %%rdi\n\t" "rolq $61, %%rdi ; rolq $51, %%rdi\n\t" "xchgq %%rbx,%%rbx" : "=d" (_zzq_result) : "a" (&_zzq_args[0]), "0" (0) : "cc", "memory" ); _zzq_result; })
+
+
+
+                                      ;
+
+   __builtin_va_end(vargs);
+   return (int)_qzz_res;
+
+}
+# 63 "/usr/include/valgrind/callgrind.h" 2 3 4
+# 74 "/usr/include/valgrind/callgrind.h" 3 4
+typedef
+   enum {
+      VG_USERREQ__DUMP_STATS = ((unsigned int)((('C')&0xff) << 24 | (('T')&0xff) << 16)),
+      VG_USERREQ__ZERO_STATS,
+      VG_USERREQ__TOGGLE_COLLECT,
+      VG_USERREQ__DUMP_STATS_AT,
+      VG_USERREQ__START_INSTRUMENTATION,
+      VG_USERREQ__STOP_INSTRUMENTATION
+   } Vg_CallgrindClientRequest;
+# 0 "<command-line>" 2
+# 1 "/dev/null"

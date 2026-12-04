@@ -5,7 +5,7 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import { authenticateCargoConfigSearch, callbackCases, callbackControls, SOURCE_CARGO_CONFIG_SHA, u64, validateGlobalCargoConfig } from "./patina-directive-callback.ts";
 import { object, sha256 } from "./patina-profile-support.ts";
-import { STRACE_REINSTALL_ARGV, validateToolPackageVersions } from "./patina-directive-valgrind.ts";
+import { STRACE_REINSTALL_ARGV, validateIncludedHeaders, validateToolPackageVersions } from "./patina-directive-valgrind.ts";
 const cases = callbackCases();
 const packet = () => cases.map((row) => ({ d: row.d, n: row.n, total: row.total, work: row.work, metadata: row.metadata, executions: "1" }));
 const stdout = (rows: unknown[]) => rows.map((row) => "CONTROL " + JSON.stringify(row)).join("\n") + "\n";
@@ -65,4 +65,15 @@ test("same-version strace reinstall precedes unchanged complete verification and
   assert.deepEqual(STRACE_REINSTALL_ARGV, ["sudo", "apt-get", "install", "-y", "--no-install-recommends", "--reinstall", "strace=6.8-0ubuntu2"]);
   const source = readFileSync(new URL("./patina-directive-valgrind.ts", import.meta.url), "utf8"), before = source.indexOf('validateToolPackageVersions(String(receipt.packageVersions));'), reinstall = source.indexOf('run("strace-reinstall", [...STRACE_REINSTALL_ARGV]);'), after = source.indexOf('assert.equal(receipt.packageVersionsAfterReinstall, receipt.packageVersions,'), verification = source.indexOf('assert.equal(run("package-verification", ["dpkg", "-V", "valgrind", "strace"]).stdout, "");');
   assert(before >= 0 && before < reinstall && reinstall < after && after < verification);
+});
+const includeBytes = readFileSync(new URL("./fixtures/patina-header-includes-47240426068.stdout.txt", import.meta.url));
+assert.equal(includeBytes.byteLength, 4975); assert.equal(sha256(includeBytes), "da50bdbd879bcc69fbe17c7dcd6baab9c6a8e0ca666b4971563b060601ee4339");
+const included = new TextDecoder("utf-8", { fatal: true }).decode(includeBytes);
+test("actual GCC stdout authenticates both packaged header entries even with empty -H stderr", () => {
+  assert.deepEqual(validateIncludedHeaders(included), [{ path: "/usr/include/valgrind/callgrind.h", line: 1, flags: [1, 3, 4] }, { path: "/usr/include/valgrind/valgrind.h", line: 1, flags: [1, 3, 4] }]);
+  assert.throws(() => validateIncludedHeaders(""));
+});
+test("header tokens, return-only markers, shadow paths, duplicate entries and malformed flags cannot authenticate includes", () => {
+  const enter = '# 1 "/usr/include/valgrind/callgrind.h" 1 3 4';
+  for (const changed of ['const char *paths = "/usr/include/valgrind/callgrind.h /usr/include/valgrind/valgrind.h";\n', included.replaceAll('" 1 3 4', '" 2 3 4'), included.replace(enter, ''), included.replaceAll('/usr/include/valgrind/callgrind.h', '/usr/local/include/valgrind/callgrind.h'), included + '# 1 "/tmp/shadow/callgrind.h" 1 3 4\n', included + enter + '\n', included.replace(enter, enter.replace('1 3 4', '1 2 3 4')), included.replace(enter, enter.replace('1 3 4', '1 1 3 4')), included.replace(enter, enter.replace('1 3 4', '1 9')), included.slice(0, -1)]) assert.throws(() => validateIncludedHeaders(changed));
 });
