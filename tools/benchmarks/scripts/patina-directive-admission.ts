@@ -16,14 +16,14 @@ export const COMPACT_UNITS = [
   "invalid_internal_position_is_an_operational_error_instead_of_a_skipped_callback",
   "an_existing_internal_conversion_failure_stays_visible_after_later_pushes",
 ].map((name) => `markup::batch::directive_indices::tests::${name}`);
-const UNITS = [
+export const SEMANTIC_UNITS = [
   ...["document_phase_is_cached_after_existing_metadata_without_rereading_traversal", "non_document_metadata_never_requests_a_jsx_template_phase", "listener_requirements_append_one_getter_read_and_are_cached_for_both_traversals", "an_explicit_requirement_packet_cannot_enable_the_template_phase_for_full_traversal"].map((name) => `markup::batch::tests::${name}`),
   ...["callback_order_preserves_real_phases_configured_rank_and_nested_exit", "callback_order_retains_all_unsuppressed_complete_diagnostics", "callback_order_preserves_comment_producers_between_real_visits"].map((name) => `linter::engine::sfc::facade::tests::callback_order::${name}`),
   ...["packet_only_requirements_refuse_unqualified_l2_identically_on_direct_and_ranked_routes", "packet_only_requirements_keep_genuine_template_callbacks_on_both_routes"].map((name) => `markup::rule::tests::${name}`),
   "linter::engine::sfc::facade::tests::text_order::text_and_attribute_rules_preserve_both_registry_orders",
   ...COMPACT_UNITS,
 ];
-const INTEGRATION = ["deprecation_report_spans::deprecation_targets_keep_complete_native_packets_and_pinned_reference_spans", "attribute_order_spreads::whole_originals_and_controls_match_complete_service_vectors", "attribute_order_spreads::configured_error_and_disabled_rule_preserve_complete_payloads"];
+export const SEMANTIC_INTEGRATION = ["deprecation_report_spans::deprecation_targets_keep_complete_native_packets_and_pinned_reference_spans", "attribute_order_spreads::whole_originals_and_controls_match_complete_service_vectors", "attribute_order_spreads::configured_error_and_disabled_rule_preserve_complete_payloads"];
 const IDS = ["patina_jsx_markup_one_root", "patina_s2_markup_one_root"];
 const rows = (stdout: string): JsonObject[] => stdout.split(/\r?\n/u).filter(Boolean).map((line) => object(parseJson(line)));
 
@@ -100,7 +100,7 @@ export async function constructorAdmission(root: string, out: string, base: stri
     const testArgv = ["cargo", "test", "--locked", "--profile", "ci-opt", "-p", "vize_patina", "--lib", "--test", "integration", "--no-run", "--message-format=json-render-diagnostics"];
     const compiled = rows(checked("admission-controls-build", testArgv, source, env)).filter((row) => row.reason === "compiler-artifact" && row.executable !== null && string(row.package_id).startsWith("path+" + pathToFileURL(join(source, "crates/vize_patina")).href + "#"));
     assert.equal(compiled.length, 2);
-    for (const [kind, names] of [["vize_patina", UNITS], ["integration", INTEGRATION]] as const) {
+    for (const [kind, names] of [["vize_patina", SEMANTIC_UNITS], ["integration", SEMANTIC_INTEGRATION]] as const) {
       const matches = compiled.filter((row) => object(row.target).name === kind); assert.equal(matches.length, 1); const row = matches[0]; assert(row); assert.deepEqual(row.features, []); assert.equal(object(row.profile).test, true); assert.equal(object(row.profile).opt_level, "3"); assert.equal(object(row.profile).debug_assertions, false); assert.equal(object(row.profile).overflow_checks, false);
       assert.equal(object(row.target).src_path, join(source, kind === "vize_patina" ? "crates/vize_patina/src/lib.rs" : "crates/vize_patina/tests/main.rs"));
       assert.deepEqual(object(row.target).kind, kind === "vize_patina" ? ["lib"] : ["test"]);

@@ -1,4 +1,4 @@
-name: Qualify Patina constructor admission observers
+name: Qualify Patina full comparison observers
 description: Strict TypeScript and existing metadata/process controls before Rust
 runs:
   using: composite
@@ -12,4 +12,4 @@ runs:
     - shell: bash
       run: |
         node "$RUNNER_TEMP/patina-admission-types/node_modules/typescript/bin/tsc" --project tools/benchmarks/scripts/patina-admission-tsconfig.json --typeRoots "$RUNNER_TEMP/patina-admission-types/node_modules/@types"
-        node --test tools/benchmarks/scripts/patina-directive-artifacts.test.ts tools/benchmarks/scripts/patina-directive-admission.test.ts tools/benchmarks/scripts/patina-command.test.ts tools/benchmarks/scripts/patina-profile-support.test.ts tools/benchmarks/scripts/patina-scoped-budget.test.ts
+        node --test tools/benchmarks/scripts/patina-directive-artifacts.test.ts tools/benchmarks/scripts/patina-directive-admission.test.ts tools/benchmarks/scripts/patina-command.test.ts tools/benchmarks/scripts/patina-profile-support.test.ts tools/benchmarks/scripts/patina-scoped-budget.test.ts tools/benchmarks/scripts/patina-directive-callback.test.ts tools/benchmarks/scripts/patina-callgrind-process.test.ts

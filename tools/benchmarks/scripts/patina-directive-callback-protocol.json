@@ -1,0 +1,2871 @@
+{
+  "kind": "source-only-causal-actual-control-packet-successor",
+  "source": "2320cefadd3c61a8a48efc8f55f63fe10bc89aff",
+  "tree": "a153ed478d77c3200e7ea0f364921a4686a84b6d",
+  "parentObserverSha256": "3865d291fc402fd854b0b2e8bdb80628bf9bc28e945ad9668e20db62f608bf9d",
+  "parentReviewSha256": "c8ef237cd427b54f6a5fa4804e5d0a19f03b48fab16044919482a33aeb14c188",
+  "observerPath": "observer-control.rs",
+  "observerSha256": "982b81b510012e092ec27807ac4bf938184b7d43371593fd65bb802cb6b6993c",
+  "observerLines": 176,
+  "protocolPath": "control-protocol.md",
+  "protocolSha256": "8fe74b507a33c24231cb24e4bbbb6f3c3f2a32754db6d7e4e849ec5e1422417a",
+  "owningSources": [
+    {
+      "path": "crates/vize_patina/src/markup.rs",
+      "blob": "0134369f949d5f9e56fb204ea230614feaeaa923",
+      "sha256": "402672e55968f66dc27707a599e560a25ea31571278f0487100c9b3f9b86badf"
+    },
+    {
+      "path": "crates/vize_patina/src/markup/batch.rs",
+      "blob": "08490c92eb1f3a1becdcb2a0f6662c6613e3b73e",
+      "sha256": "7127f594abd34b28152358dbc834df4e6c7034de710d8d4a09409526067dbc02"
+    },
+    {
+      "path": "crates/vize_patina/src/markup/batch/directive_indices.rs",
+      "blob": "352dfef3fa58f701831b3b8338367ee4ed4e565f",
+      "sha256": "fd82f23fd0d7bce51c3795293956965b0f478e8f41ff1b4e7309c2b63de725f5"
+    },
+    {
+      "path": "crates/vize_patina/src/markup/rule.rs",
+      "blob": "9380560dfe4f01937923ce048bad0938ee7bb20e",
+      "sha256": "ad2664ae6d2c700b71c584a9c4f83438433baba5adb856c36f79e32582a43976"
+    },
+    {
+      "path": "crates/vize_patina/src/markup/directive.rs",
+      "blob": "adf70f17f4abc69558149ba406e1affcf85c0e5d",
+      "sha256": "42f9ed137df4613887d31c990c21dfb46ffb666e1d251f41c7aa793e1c5f6693"
+    },
+    {
+      "path": "crates/vize_patina/src/markup/element/opening.rs",
+      "blob": "36da0b65dae318020c771f2fd907095fb55f87f4",
+      "sha256": "14645d612e9e9a41d6cd81e309ffeeeae7b43c9a895f3452ef731d163cc1a640"
+    },
+    {
+      "path": "crates/vize_patina/src/markup/l2/binding.rs",
+      "blob": "121ed6e813b0dd30300247c56a56f9772650b988",
+      "sha256": "ce8725e56992c230465270ab1dcc5d5277754f316b8d4ed3e82cd543e46b00e1"
+    },
+    {
+      "path": "crates/vize_patina/src/context/callback_order.rs",
+      "blob": "ed531c3f82a1c19b6d47d5ad03d41191b9660190",
+      "sha256": "e2babab0de6fd6ce6eddbe4c2767907439352226703bd43f9a6c5580e424e72d"
+    },
+    {
+      "path": "crates/vize_patina/benches/davinci_markup.rs",
+      "blob": "e84a682e857bb79c4c95baa77db28c4a41f21aed",
+      "sha256": "6de42fc9028151ff90f6d7ca462f9cbf3fce24ccab16c8ea4a8a3c1f728a8d1d"
+    },
+    {
+      "path": "tools/benchmarks/crates/davinci_harness/src/stage.rs",
+      "blob": "f165badb9ab133cba21735e34518d1088a8da96a",
+      "sha256": "cd8820e1da5feabb7841f12095dfd82d635f34024947ffc6db4787f236288c93"
+    },
+    {
+      "path": "tools/benchmarks/crates/davinci_harness/src/lib.rs",
+      "blob": "6c6550afac54edcadc95fc9d08f96b7d83a278ea",
+      "sha256": "3a46e92f844fa48c7fb953a815b3da09bae1525bebbc6ed3a67bbb714d45215d"
+    }
+  ],
+  "matrix": [
+    {
+      "sites": 1,
+      "directiveCardinality": 0,
+      "allInputCardinality": 0,
+      "directiveOriginalPositions": [],
+      "originalInput": [],
+      "sourceSha256": "dd3ad7e9a598a43c527a825791cbfbdf4394dc3fcbc647511421cd0656c9edf5",
+      "sourceBytes": 53,
+      "sourceStartOffsets": [
+        17
+      ],
+      "reportId": "patina_callback_d1_n0",
+      "expectedWork": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "expectedMetadata": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "expectedWindowAllocations": 0,
+      "execution": "unexecuted"
+    },
+    {
+      "sites": 1,
+      "directiveCardinality": 1,
+      "allInputCardinality": 3,
+      "directiveOriginalPositions": [
+        1
+      ],
+      "originalInput": [
+        {
+          "position": 0,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 1,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "7"
+        },
+        {
+          "position": 2,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        }
+      ],
+      "sourceSha256": "dd3ad7e9a598a43c527a825791cbfbdf4394dc3fcbc647511421cd0656c9edf5",
+      "sourceBytes": 53,
+      "sourceStartOffsets": [
+        17
+      ],
+      "reportId": "patina_callback_d1_n1",
+      "expectedWork": [
+        "1",
+        "22",
+        "22",
+        "0"
+      ],
+      "expectedMetadata": [
+        3,
+        3,
+        3,
+        0,
+        3
+      ],
+      "expectedWindowAllocations": 0,
+      "execution": "unexecuted"
+    },
+    {
+      "sites": 1,
+      "directiveCardinality": 9,
+      "allInputCardinality": 19,
+      "directiveOriginalPositions": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17
+      ],
+      "originalInput": [
+        {
+          "position": 0,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 1,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "7"
+        },
+        {
+          "position": 2,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 3,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 4,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 5,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "0"
+        },
+        {
+          "position": 6,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 7,
+          "role": "directive:Directives",
+          "objectIndex": 0,
+          "name": "p/a",
+          "weight": "3",
+          "rank": "7"
+        },
+        {
+          "position": 8,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 9,
+          "role": "directive:Directives",
+          "objectIndex": 3,
+          "name": "p/d",
+          "weight": "19",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 10,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 11,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "0"
+        },
+        {
+          "position": 12,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 13,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "7"
+        },
+        {
+          "position": 14,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 15,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 16,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 17,
+          "role": "directive:Directives",
+          "objectIndex": 0,
+          "name": "p/a",
+          "weight": "3",
+          "rank": "0"
+        },
+        {
+          "position": 18,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        }
+      ],
+      "sourceSha256": "dd3ad7e9a598a43c527a825791cbfbdf4394dc3fcbc647511421cd0656c9edf5",
+      "sourceBytes": 53,
+      "sourceStartOffsets": [
+        17
+      ],
+      "reportId": "patina_callback_d1_n9",
+      "expectedWork": [
+        "9",
+        "268",
+        "8856669180842846276",
+        "0"
+      ],
+      "expectedMetadata": [
+        19,
+        19,
+        19,
+        0,
+        19
+      ],
+      "expectedWindowAllocations": 0,
+      "execution": "unexecuted"
+    },
+    {
+      "sites": 1,
+      "directiveCardinality": 17,
+      "allInputCardinality": 35,
+      "directiveOriginalPositions": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31,
+        33
+      ],
+      "originalInput": [
+        {
+          "position": 0,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 1,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "7"
+        },
+        {
+          "position": 2,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 3,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 4,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 5,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "0"
+        },
+        {
+          "position": 6,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 7,
+          "role": "directive:Directives",
+          "objectIndex": 0,
+          "name": "p/a",
+          "weight": "3",
+          "rank": "7"
+        },
+        {
+          "position": 8,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 9,
+          "role": "directive:Directives",
+          "objectIndex": 3,
+          "name": "p/d",
+          "weight": "19",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 10,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 11,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "0"
+        },
+        {
+          "position": 12,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 13,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "7"
+        },
+        {
+          "position": 14,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 15,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 16,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 17,
+          "role": "directive:Directives",
+          "objectIndex": 0,
+          "name": "p/a",
+          "weight": "3",
+          "rank": "0"
+        },
+        {
+          "position": 18,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 19,
+          "role": "directive:Directives",
+          "objectIndex": 3,
+          "name": "p/d",
+          "weight": "19",
+          "rank": "7"
+        },
+        {
+          "position": 20,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 21,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 22,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 23,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "0"
+        },
+        {
+          "position": 24,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 25,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "7"
+        },
+        {
+          "position": 26,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 27,
+          "role": "directive:Directives",
+          "objectIndex": 0,
+          "name": "p/a",
+          "weight": "3",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 28,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 29,
+          "role": "directive:Directives",
+          "objectIndex": 3,
+          "name": "p/d",
+          "weight": "19",
+          "rank": "0"
+        },
+        {
+          "position": 30,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 31,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "7"
+        },
+        {
+          "position": 32,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 33,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 34,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        }
+      ],
+      "sourceSha256": "dd3ad7e9a598a43c527a825791cbfbdf4394dc3fcbc647511421cd0656c9edf5",
+      "sourceBytes": 53,
+      "sourceStartOffsets": [
+        17
+      ],
+      "reportId": "patina_callback_d1_n17",
+      "expectedWork": [
+        "17",
+        "524",
+        "1707677263834432204",
+        "0"
+      ],
+      "expectedMetadata": [
+        35,
+        35,
+        35,
+        0,
+        35
+      ],
+      "expectedWindowAllocations": 0,
+      "execution": "unexecuted"
+    },
+    {
+      "sites": 1,
+      "directiveCardinality": 33,
+      "allInputCardinality": 67,
+      "directiveOriginalPositions": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31,
+        33,
+        35,
+        37,
+        39,
+        41,
+        43,
+        45,
+        47,
+        49,
+        51,
+        53,
+        55,
+        57,
+        59,
+        61,
+        63,
+        65
+      ],
+      "originalInput": [
+        {
+          "position": 0,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 1,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "7"
+        },
+        {
+          "position": 2,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 3,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 4,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 5,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "0"
+        },
+        {
+          "position": 6,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 7,
+          "role": "directive:Directives",
+          "objectIndex": 0,
+          "name": "p/a",
+          "weight": "3",
+          "rank": "7"
+        },
+        {
+          "position": 8,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 9,
+          "role": "directive:Directives",
+          "objectIndex": 3,
+          "name": "p/d",
+          "weight": "19",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 10,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 11,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "0"
+        },
+        {
+          "position": 12,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 13,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "7"
+        },
+        {
+          "position": 14,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 15,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 16,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 17,
+          "role": "directive:Directives",
+          "objectIndex": 0,
+          "name": "p/a",
+          "weight": "3",
+          "rank": "0"
+        },
+        {
+          "position": 18,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 19,
+          "role": "directive:Directives",
+          "objectIndex": 3,
+          "name": "p/d",
+          "weight": "19",
+          "rank": "7"
+        },
+        {
+          "position": 20,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 21,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 22,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 23,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "0"
+        },
+        {
+          "position": 24,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 25,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "7"
+        },
+        {
+          "position": 26,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 27,
+          "role": "directive:Directives",
+          "objectIndex": 0,
+          "name": "p/a",
+          "weight": "3",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 28,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 29,
+          "role": "directive:Directives",
+          "objectIndex": 3,
+          "name": "p/d",
+          "weight": "19",
+          "rank": "0"
+        },
+        {
+          "position": 30,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 31,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "7"
+        },
+        {
+          "position": 32,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 33,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 34,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 35,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "0"
+        },
+        {
+          "position": 36,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 37,
+          "role": "directive:Directives",
+          "objectIndex": 0,
+          "name": "p/a",
+          "weight": "3",
+          "rank": "7"
+        },
+        {
+          "position": 38,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 39,
+          "role": "directive:Directives",
+          "objectIndex": 3,
+          "name": "p/d",
+          "weight": "19",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 40,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 41,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "0"
+        },
+        {
+          "position": 42,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 43,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "7"
+        },
+        {
+          "position": 44,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 45,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 46,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 47,
+          "role": "directive:Directives",
+          "objectIndex": 0,
+          "name": "p/a",
+          "weight": "3",
+          "rank": "0"
+        },
+        {
+          "position": 48,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 49,
+          "role": "directive:Directives",
+          "objectIndex": 3,
+          "name": "p/d",
+          "weight": "19",
+          "rank": "7"
+        },
+        {
+          "position": 50,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 51,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 52,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 53,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "0"
+        },
+        {
+          "position": 54,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 55,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "7"
+        },
+        {
+          "position": 56,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 57,
+          "role": "directive:Directives",
+          "objectIndex": 0,
+          "name": "p/a",
+          "weight": "3",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 58,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 59,
+          "role": "directive:Directives",
+          "objectIndex": 3,
+          "name": "p/d",
+          "weight": "19",
+          "rank": "0"
+        },
+        {
+          "position": 60,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 61,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "7"
+        },
+        {
+          "position": 62,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 63,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 64,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 65,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "0"
+        },
+        {
+          "position": 66,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        }
+      ],
+      "sourceSha256": "dd3ad7e9a598a43c527a825791cbfbdf4394dc3fcbc647511421cd0656c9edf5",
+      "sourceBytes": 53,
+      "sourceStartOffsets": [
+        17
+      ],
+      "reportId": "patina_callback_d1_n33",
+      "expectedWork": [
+        "33",
+        "1008",
+        "9757619612287798524",
+        "0"
+      ],
+      "expectedMetadata": [
+        67,
+        67,
+        67,
+        0,
+        67
+      ],
+      "expectedWindowAllocations": 0,
+      "execution": "unexecuted"
+    },
+    {
+      "sites": 64,
+      "directiveCardinality": 0,
+      "allInputCardinality": 0,
+      "directiveOriginalPositions": [],
+      "originalInput": [],
+      "sourceSha256": "ec16bcb9fed53514f9548c7a2a7a983e0294976ba2ecddae6a142c6a7ad751f4",
+      "sourceBytes": 2195,
+      "sourceStartOffsets": [
+        17,
+        51,
+        85,
+        119,
+        153,
+        187,
+        221,
+        255,
+        289,
+        323,
+        357,
+        391,
+        425,
+        459,
+        493,
+        527,
+        561,
+        595,
+        629,
+        663,
+        697,
+        731,
+        765,
+        799,
+        833,
+        867,
+        901,
+        935,
+        969,
+        1003,
+        1037,
+        1071,
+        1105,
+        1139,
+        1173,
+        1207,
+        1241,
+        1275,
+        1309,
+        1343,
+        1377,
+        1411,
+        1445,
+        1479,
+        1513,
+        1547,
+        1581,
+        1615,
+        1649,
+        1683,
+        1717,
+        1751,
+        1785,
+        1819,
+        1853,
+        1887,
+        1921,
+        1955,
+        1989,
+        2023,
+        2057,
+        2091,
+        2125,
+        2159
+      ],
+      "reportId": "patina_callback_d64_n0",
+      "expectedWork": [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "expectedMetadata": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "expectedWindowAllocations": 0,
+      "execution": "unexecuted"
+    },
+    {
+      "sites": 64,
+      "directiveCardinality": 1,
+      "allInputCardinality": 3,
+      "directiveOriginalPositions": [
+        1
+      ],
+      "originalInput": [
+        {
+          "position": 0,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 1,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "7"
+        },
+        {
+          "position": 2,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        }
+      ],
+      "sourceSha256": "ec16bcb9fed53514f9548c7a2a7a983e0294976ba2ecddae6a142c6a7ad751f4",
+      "sourceBytes": 2195,
+      "sourceStartOffsets": [
+        17,
+        51,
+        85,
+        119,
+        153,
+        187,
+        221,
+        255,
+        289,
+        323,
+        357,
+        391,
+        425,
+        459,
+        493,
+        527,
+        561,
+        595,
+        629,
+        663,
+        697,
+        731,
+        765,
+        799,
+        833,
+        867,
+        901,
+        935,
+        969,
+        1003,
+        1037,
+        1071,
+        1105,
+        1139,
+        1173,
+        1207,
+        1241,
+        1275,
+        1309,
+        1343,
+        1377,
+        1411,
+        1445,
+        1479,
+        1513,
+        1547,
+        1581,
+        1615,
+        1649,
+        1683,
+        1717,
+        1751,
+        1785,
+        1819,
+        1853,
+        1887,
+        1921,
+        1955,
+        1989,
+        2023,
+        2057,
+        2091,
+        2125,
+        2159
+      ],
+      "reportId": "patina_callback_d64_n1",
+      "expectedWork": [
+        "64",
+        "69952",
+        "5730157436071425344",
+        "0"
+      ],
+      "expectedMetadata": [
+        3,
+        3,
+        3,
+        0,
+        3
+      ],
+      "expectedWindowAllocations": 0,
+      "execution": "unexecuted"
+    },
+    {
+      "sites": 64,
+      "directiveCardinality": 9,
+      "allInputCardinality": 19,
+      "directiveOriginalPositions": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17
+      ],
+      "originalInput": [
+        {
+          "position": 0,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 1,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "7"
+        },
+        {
+          "position": 2,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 3,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 4,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 5,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "0"
+        },
+        {
+          "position": 6,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 7,
+          "role": "directive:Directives",
+          "objectIndex": 0,
+          "name": "p/a",
+          "weight": "3",
+          "rank": "7"
+        },
+        {
+          "position": 8,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 9,
+          "role": "directive:Directives",
+          "objectIndex": 3,
+          "name": "p/d",
+          "weight": "19",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 10,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 11,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "0"
+        },
+        {
+          "position": 12,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 13,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "7"
+        },
+        {
+          "position": 14,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 15,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 16,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 17,
+          "role": "directive:Directives",
+          "objectIndex": 0,
+          "name": "p/a",
+          "weight": "3",
+          "rank": "0"
+        },
+        {
+          "position": 18,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        }
+      ],
+      "sourceSha256": "ec16bcb9fed53514f9548c7a2a7a983e0294976ba2ecddae6a142c6a7ad751f4",
+      "sourceBytes": 2195,
+      "sourceStartOffsets": [
+        17,
+        51,
+        85,
+        119,
+        153,
+        187,
+        221,
+        255,
+        289,
+        323,
+        357,
+        391,
+        425,
+        459,
+        493,
+        527,
+        561,
+        595,
+        629,
+        663,
+        697,
+        731,
+        765,
+        799,
+        833,
+        867,
+        901,
+        935,
+        969,
+        1003,
+        1037,
+        1071,
+        1105,
+        1139,
+        1173,
+        1207,
+        1241,
+        1275,
+        1309,
+        1343,
+        1377,
+        1411,
+        1445,
+        1479,
+        1513,
+        1547,
+        1581,
+        1615,
+        1649,
+        1683,
+        1717,
+        1751,
+        1785,
+        1819,
+        1853,
+        1887,
+        1921,
+        1955,
+        1989,
+        2023,
+        2057,
+        2091,
+        2125,
+        2159
+      ],
+      "reportId": "patina_callback_d64_n9",
+      "expectedWork": [
+        "576",
+        "634048",
+        "10471288814152515648",
+        "0"
+      ],
+      "expectedMetadata": [
+        19,
+        19,
+        19,
+        0,
+        19
+      ],
+      "expectedWindowAllocations": 0,
+      "execution": "unexecuted"
+    },
+    {
+      "sites": 64,
+      "directiveCardinality": 17,
+      "allInputCardinality": 35,
+      "directiveOriginalPositions": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31,
+        33
+      ],
+      "originalInput": [
+        {
+          "position": 0,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 1,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "7"
+        },
+        {
+          "position": 2,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 3,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 4,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 5,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "0"
+        },
+        {
+          "position": 6,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 7,
+          "role": "directive:Directives",
+          "objectIndex": 0,
+          "name": "p/a",
+          "weight": "3",
+          "rank": "7"
+        },
+        {
+          "position": 8,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 9,
+          "role": "directive:Directives",
+          "objectIndex": 3,
+          "name": "p/d",
+          "weight": "19",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 10,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 11,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "0"
+        },
+        {
+          "position": 12,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 13,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "7"
+        },
+        {
+          "position": 14,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 15,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 16,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 17,
+          "role": "directive:Directives",
+          "objectIndex": 0,
+          "name": "p/a",
+          "weight": "3",
+          "rank": "0"
+        },
+        {
+          "position": 18,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 19,
+          "role": "directive:Directives",
+          "objectIndex": 3,
+          "name": "p/d",
+          "weight": "19",
+          "rank": "7"
+        },
+        {
+          "position": 20,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 21,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 22,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 23,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "0"
+        },
+        {
+          "position": 24,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 25,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "7"
+        },
+        {
+          "position": 26,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 27,
+          "role": "directive:Directives",
+          "objectIndex": 0,
+          "name": "p/a",
+          "weight": "3",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 28,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 29,
+          "role": "directive:Directives",
+          "objectIndex": 3,
+          "name": "p/d",
+          "weight": "19",
+          "rank": "0"
+        },
+        {
+          "position": 30,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 31,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "7"
+        },
+        {
+          "position": 32,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 33,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 34,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        }
+      ],
+      "sourceSha256": "ec16bcb9fed53514f9548c7a2a7a983e0294976ba2ecddae6a142c6a7ad751f4",
+      "sourceBytes": 2195,
+      "sourceStartOffsets": [
+        17,
+        51,
+        85,
+        119,
+        153,
+        187,
+        221,
+        255,
+        289,
+        323,
+        357,
+        391,
+        425,
+        459,
+        493,
+        527,
+        561,
+        595,
+        629,
+        663,
+        697,
+        731,
+        765,
+        799,
+        833,
+        867,
+        901,
+        935,
+        969,
+        1003,
+        1037,
+        1071,
+        1105,
+        1139,
+        1173,
+        1207,
+        1241,
+        1275,
+        1309,
+        1343,
+        1377,
+        1411,
+        1445,
+        1479,
+        1513,
+        1547,
+        1581,
+        1615,
+        1649,
+        1683,
+        1717,
+        1751,
+        1785,
+        1819,
+        1853,
+        1887,
+        1921,
+        1955,
+        1989,
+        2023,
+        2057,
+        2091,
+        2125,
+        2159
+      ],
+      "reportId": "patina_callback_d64_n17",
+      "expectedWork": [
+        "1088",
+        "1198784",
+        "1001654644950286400",
+        "0"
+      ],
+      "expectedMetadata": [
+        35,
+        35,
+        35,
+        0,
+        35
+      ],
+      "expectedWindowAllocations": 0,
+      "execution": "unexecuted"
+    },
+    {
+      "sites": 64,
+      "directiveCardinality": 33,
+      "allInputCardinality": 67,
+      "directiveOriginalPositions": [
+        1,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        19,
+        21,
+        23,
+        25,
+        27,
+        29,
+        31,
+        33,
+        35,
+        37,
+        39,
+        41,
+        43,
+        45,
+        47,
+        49,
+        51,
+        53,
+        55,
+        57,
+        59,
+        61,
+        63,
+        65
+      ],
+      "originalInput": [
+        {
+          "position": 0,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 1,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "7"
+        },
+        {
+          "position": 2,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 3,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 4,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 5,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "0"
+        },
+        {
+          "position": 6,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 7,
+          "role": "directive:Directives",
+          "objectIndex": 0,
+          "name": "p/a",
+          "weight": "3",
+          "rank": "7"
+        },
+        {
+          "position": 8,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 9,
+          "role": "directive:Directives",
+          "objectIndex": 3,
+          "name": "p/d",
+          "weight": "19",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 10,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 11,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "0"
+        },
+        {
+          "position": 12,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 13,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "7"
+        },
+        {
+          "position": 14,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 15,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 16,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 17,
+          "role": "directive:Directives",
+          "objectIndex": 0,
+          "name": "p/a",
+          "weight": "3",
+          "rank": "0"
+        },
+        {
+          "position": 18,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 19,
+          "role": "directive:Directives",
+          "objectIndex": 3,
+          "name": "p/d",
+          "weight": "19",
+          "rank": "7"
+        },
+        {
+          "position": 20,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 21,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 22,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 23,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "0"
+        },
+        {
+          "position": 24,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 25,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "7"
+        },
+        {
+          "position": 26,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 27,
+          "role": "directive:Directives",
+          "objectIndex": 0,
+          "name": "p/a",
+          "weight": "3",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 28,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 29,
+          "role": "directive:Directives",
+          "objectIndex": 3,
+          "name": "p/d",
+          "weight": "19",
+          "rank": "0"
+        },
+        {
+          "position": 30,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 31,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "7"
+        },
+        {
+          "position": 32,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 33,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 34,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 35,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "0"
+        },
+        {
+          "position": 36,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 37,
+          "role": "directive:Directives",
+          "objectIndex": 0,
+          "name": "p/a",
+          "weight": "3",
+          "rank": "7"
+        },
+        {
+          "position": 38,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 39,
+          "role": "directive:Directives",
+          "objectIndex": 3,
+          "name": "p/d",
+          "weight": "19",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 40,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 41,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "0"
+        },
+        {
+          "position": 42,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 43,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "7"
+        },
+        {
+          "position": 44,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 45,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 46,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 47,
+          "role": "directive:Directives",
+          "objectIndex": 0,
+          "name": "p/a",
+          "weight": "3",
+          "rank": "0"
+        },
+        {
+          "position": 48,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 49,
+          "role": "directive:Directives",
+          "objectIndex": 3,
+          "name": "p/d",
+          "weight": "19",
+          "rank": "7"
+        },
+        {
+          "position": 50,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 51,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 52,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 53,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "0"
+        },
+        {
+          "position": 54,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 55,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "7"
+        },
+        {
+          "position": 56,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 57,
+          "role": "directive:Directives",
+          "objectIndex": 0,
+          "name": "p/a",
+          "weight": "3",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 58,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 59,
+          "role": "directive:Directives",
+          "objectIndex": 3,
+          "name": "p/d",
+          "weight": "19",
+          "rank": "0"
+        },
+        {
+          "position": 60,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 61,
+          "role": "directive:Directives",
+          "objectIndex": 1,
+          "name": "p/b",
+          "weight": "5",
+          "rank": "7"
+        },
+        {
+          "position": 62,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "0"
+        },
+        {
+          "position": 63,
+          "role": "directive:Directives",
+          "objectIndex": 4,
+          "name": "p/e",
+          "weight": "29",
+          "rank": "usize::MAX"
+        },
+        {
+          "position": 64,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "7"
+        },
+        {
+          "position": 65,
+          "role": "directive:Directives",
+          "objectIndex": 2,
+          "name": "p/c",
+          "weight": "11",
+          "rank": "0"
+        },
+        {
+          "position": 66,
+          "role": "non-directive:Elements",
+          "objectIndex": 5,
+          "name": "p/skip",
+          "weight": "97",
+          "rank": "usize::MAX"
+        }
+      ],
+      "sourceSha256": "ec16bcb9fed53514f9548c7a2a7a983e0294976ba2ecddae6a142c6a7ad751f4",
+      "sourceBytes": 2195,
+      "sourceStartOffsets": [
+        17,
+        51,
+        85,
+        119,
+        153,
+        187,
+        221,
+        255,
+        289,
+        323,
+        357,
+        391,
+        425,
+        459,
+        493,
+        527,
+        561,
+        595,
+        629,
+        663,
+        697,
+        731,
+        765,
+        799,
+        833,
+        867,
+        901,
+        935,
+        969,
+        1003,
+        1037,
+        1071,
+        1105,
+        1139,
+        1173,
+        1207,
+        1241,
+        1275,
+        1309,
+        1343,
+        1377,
+        1411,
+        1445,
+        1479,
+        1513,
+        1547,
+        1581,
+        1615,
+        1649,
+        1683,
+        1717,
+        1751,
+        1785,
+        1819,
+        1853,
+        1887,
+        1921,
+        1955,
+        1989,
+        2023,
+        2057,
+        2091,
+        2125,
+        2159
+      ],
+      "reportId": "patina_callback_d64_n33",
+      "expectedWork": [
+        "2112",
+        "2326464",
+        "1508571208889143360",
+        "0"
+      ],
+      "expectedMetadata": [
+        67,
+        67,
+        67,
+        0,
+        67
+      ],
+      "expectedWindowAllocations": 0,
+      "execution": "unexecuted"
+    }
+  ],
+  "prospectivePerObserverProcess": {
+    "timedCases": 10,
+    "positiveControls": 10,
+    "reports": 10,
+    "criterionSamplesPerCase": 60,
+    "rawMeasuredSampleRows": 600,
+    "rankedInputEntriesConstructed": 248,
+    "metadataGetterCalls": 992,
+    "callbacksAcrossOneInvocationPerCase": 3900,
+    "actualWarmupAndIterationTotal": "adaptive; unexecuted; must retain actual iters/times"
+  },
+  "retainedRequirements": {
+    "originalPublicNewInsideMeasuredVisit": true,
+    "originalAllocationCaps": [
+      0,
+      7
+    ],
+    "existingSemanticControls": 18,
+    "committedBudgetChanges": 0,
+    "productEdits": 0
+  },
+  "sourceValidation": {
+    "rustfmt": "passed1.100.0",
+    "RustBuilds": 0,
+    "normalLibraryLinkVerification": "unexecuted",
+    "zeroAllocationReports": "unexecuted",
+    "ASM": "unexecuted",
+    "timing": "unexecuted",
+    "dispatches": 0
+  },
+  "holds": [
+    "same annotations and black-box are not retained-cost proof",
+    "full walk/ancestry/callback-order attachment omitted",
+    "no new threshold or average masking",
+    "no wall/Ir/RSS/adoption qualification"
+  ],
+  "parentProtocolJsonSha256": "ee123b0aa4d17b29771aad2136bd3eef715c30e92cf3dc369edb2330c63f7e87",
+  "sourceDelta": {
+    "replacements": [
+      {
+        "before": "let mut executions = 0;",
+        "after": "let mut executions = 0_u64;"
+      },
+      {
+        "before": "executions += 1;",
+        "after": "executions = executions\n                    .checked_add(1)\n                    .expect(\"observer execution count must fit u64\");"
+      },
+      {
+        "before": "            println!(\"CONTROL d={directives} n={count} calls={}\", expected[0]);",
+        "after": "            let actual = work.get();\n            println!(\n                \"CONTROL {{\\\"d\\\":{directives},\\\"n\\\":{count},\\\"total\\\":{},\\\"work\\\":[\\\"{}\\\",\\\"{}\\\",\\\"{}\\\",\\\"{}\\\"],\\\"metadata\\\":{:?},\\\"executions\\\":\\\"{executions}\\\"}}\",\n                ranked.len(),\n                actual[0],\n                actual[1],\n                actual[2],\n                actual[3],\n                metadata.get()\n            );"
+      }
+    ],
+    "inverseExactParent": true,
+    "measuredWindowCallbackGetterDispatchInputExpectedWorkUnchanged": true
+  },
+  "actualControlPacket": {
+    "prefix": "CONTROL ",
+    "exactFields": [
+      "d",
+      "n",
+      "total",
+      "work",
+      "metadata",
+      "executions"
+    ],
+    "work": "four canonical decimal u64 strings from actual work.get()",
+    "metadata": "five safe integer values from actual metadata.get()",
+    "executions": "positive checked u64 serialized as canonical decimal string",
+    "total": "actual ranked.len()"
+  },
+  "sourceOnlyModeledControls": {
+    "tenPacketFormatAndMatrixValidation": true,
+    "maxU64ExecutionTransport": true,
+    "negativeCases": [
+      "wrong actual work",
+      "wrong actual metadata",
+      "zero executions",
+      "overflow executions",
+      "number work transport",
+      "missing case",
+      "duplicate case"
+    ],
+    "allPassed": true,
+    "RustExecutionCredit": false
+  }
+}

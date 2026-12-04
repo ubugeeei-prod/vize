@@ -30,6 +30,12 @@
     "patina-profile-support.ts",
     "patina-profile-support.test.ts",
     "patina-scoped-budget.ts",
-    "patina-scoped-budget.test.ts"
+    "patina-scoped-budget.test.ts",
+    "patina-directive-callback.ts",
+    "patina-directive-callback.test.ts",
+    "patina-directive-instructions.ts",
+    "patina-directive-valgrind.ts",
+    "patina-callgrind-process.ts",
+    "patina-callgrind-process.test.ts"
   ]
 }
