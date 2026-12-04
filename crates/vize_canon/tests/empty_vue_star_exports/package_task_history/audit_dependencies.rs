@@ -1,4 +1,4 @@
-//! Preserve historical provider evidence across the December dependency fixes.
+//! Preserve historical provider evidence across dependency fixes and package retirement.
 //! These inverses grant no native acceptance credit to the changed graph.
 use crate::support;
 use serde_json::Value;
@@ -17,6 +17,21 @@ fn record() -> Value {
     assert_eq!(value["schema"], "vize.auditDependencyTransition.v1");
     assert_eq!(value["nativeAcceptanceCredit"], false);
     value
+}
+
+pub(super) fn before_package_retirement(path: &str, body: &[u8]) -> Option<Vec<u8>> {
+    if path != "pnpm-lock.yaml"
+        || support::hash(body) != "d1d3e24b134f8a89ddf8d1c8180e7c2e62d0ea98d22a650518f368756d83e79f"
+    {
+        return None;
+    }
+    let previous = std::fs::read(
+        support::repository()
+            .join("tests/_fixtures/tooling/retired-application-contract/pnpm-lock.yaml.before.txt"),
+    )
+    .ok()?;
+    (support::hash(&previous) == "24665ef7e98026fee362254627a6ed617aa70a32a5edd59d40767ba45fdb70ae")
+        .then_some(previous)
 }
 
 pub(crate) fn before_audit_dependencies(path: &str, body: &[u8]) -> Option<Vec<u8>> {

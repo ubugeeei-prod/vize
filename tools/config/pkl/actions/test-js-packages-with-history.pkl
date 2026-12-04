@@ -57,17 +57,6 @@ runs {
       }
     }
     new Dynamic {
-      name = "Preserve executable Marquette documentation evidence"
-      `if` = "${{ always() && (inputs.partition == 'all' || inputs.partition == 'ui') }}"
-      uses = ci.uploadArtifact
-      with {
-        name = "marquette-docs-${{ github.sha }}-${{ github.run_attempt }}-${{ github.job }}-${{ inputs.partition }}"
-        path = "target/marquette-docs-evidence/**"
-        `if-no-files-found` = "warn"
-        `retention-days` = 14
-      }
-    }
-    new Dynamic {
       name = "Preserve original template style fix observations"
       `if` = "${{ always() }}"
       uses = ci.uploadArtifact

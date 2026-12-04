@@ -24,7 +24,7 @@ vp run --filter './npm/native-host-fixture' qualify
 ```
 
 Qualification verifies the SDK, builds the actual checkout compiler with its
-existing producer receipt, builds Marquette, checks adapter types, compiles and
+existing producer receipt, checks host types, compiles and
 tests the SFC application and development server, tests packet/location admission,
 and runs native simulator interactions. It requires eighteen pure XCTest cases,
 three Debug UI cases, and one Release development-option refusal, with no skipped
@@ -51,7 +51,7 @@ runtime versions receive no fallback.
 
 ## Template refresh
 
-After building the checkout compiler, Marquette, and the compiler integration,
+After building the checkout compiler and the compiler integration,
 start the loopback development server:
 
 ```sh

@@ -93,7 +93,7 @@ rule results are content-key cached so user rules participate in
 incrementality. The fused compile path and the Rust rule corpus never wait on
 user JS.
 
-Contract stability follows the `vize_marquette` precedent: versioned,
+Contract stability requires versioned,
 deterministic serialization at the boundary, compatibility classified as
 additive vs breaking. **Decided linking model — two tiers:** first-party
 dialects (Vue family, pug) are compiled in behind Rust traits and cargo

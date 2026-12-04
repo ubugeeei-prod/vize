@@ -92,17 +92,6 @@ steps = new Listing {
     }
   }
   new Dynamic {
-    name = "Preserve executable Marquette documentation evidence"
-    `if` = "${{ !cancelled() && inputs.run-js && matrix.group == 'ui' }}"
-    uses = ci.uploadArtifact
-    with {
-      name = "marquette-docs-${{ github.sha }}-${{ github.run_attempt }}-${{ github.job }}-${{ matrix.group }}"
-      path = "target/marquette-docs-evidence/**"
-      `if-no-files-found` = "warn"
-      `retention-days` = 14
-    }
-  }
-  new Dynamic {
     name = "Test Vite+ rule catalog custody on Bun"
     `if` = "${{ inputs.run-js && matrix.group == 'builders' }}"
     run = "bun test npm/builder/vite/src/vite-plus/runtime.test.ts"

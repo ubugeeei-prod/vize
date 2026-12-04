@@ -33,7 +33,6 @@ Packages can also be installed directly instead of through the combined facade:
 | `@vizejs/musea-nuxt`           | `@vizejs/musea-nuxt`            |
 | `@vizejs/nuxt-lint-config`     | `@vizejs/nuxt-lint-config`      |
 | `@vizejs/nuxt`                 | `@vizejs/nuxt`                  |
-| `@vizejs/marquette`            | `@vizejs/marquette`             |
 | `@vizejs/composable`           | `@vizejs/composable`            |
 | `@vizejs/router`               | `@vizejs/router`                |
 | `@vizejs/data`                 | `@vizejs/data`                  |

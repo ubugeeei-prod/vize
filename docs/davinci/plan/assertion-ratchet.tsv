@@ -395,9 +395,6 @@ crates/vize_maestro/src/server/workspace_files/tests.rs	1
 crates/vize_maestro/src/source_project/project/tests/lifecycle.rs	1
 crates/vize_maestro/src/virtual_code/generator/tests.rs	3
 crates/vize_maestro/src/virtual_code/generator/tests_semantic_bindings.rs	2
-crates/vize_marquette/src/compatibility/fail_closed_tests.rs	1
-crates/vize_marquette/src/test_run/validate/tests.rs	4
-crates/vize_marquette/src/validate/tests.rs	4
 crates/vize_musea/src/transform/to_csf/tests.rs	5
 crates/vize_patina/src/linter/corsa_session/session/tests.rs	1
 crates/vize_patina/src/linter/native_type_aware/public_expression_tests.rs	1

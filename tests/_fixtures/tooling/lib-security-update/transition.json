@@ -1,0 +1,31 @@
+{
+  "schema": "vize.librarySecurityTransition.v1",
+  "nativeAcceptanceCredit": false,
+  "advisory": "GHSA-hrxw-jjj6-2g2j",
+  "files": [
+    {
+      "path": "pnpm-lock.yaml",
+      "before": {
+        "bytes": 1128682,
+        "sha256": "d1d3e24b134f8a89ddf8d1c8180e7c2e62d0ea98d22a650518f368756d83e79f",
+        "source": "tests/_fixtures/tooling/lib-security-update/pnpm-lock.yaml.before.txt"
+      },
+      "after": {
+        "bytes": 1128677,
+        "sha256": "85daf9f5074413ddfceadb2bbeb71cf222da8509525eb08f9188fb32320f139c"
+      }
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "before": {
+        "bytes": 9639,
+        "sha256": "6193e863563f8a6130726efcd4eed6eacea5574bdf67b6bf8cd88cc02a143d2a",
+        "source": "tests/_fixtures/tooling/lib-security-update/pnpm-workspace.yaml.before.txt"
+      },
+      "after": {
+        "bytes": 9638,
+        "sha256": "948ecdeddca205c2f2c44f8069ae1999d65cd8c2d5ce89019590c7ad442b2cde"
+      }
+    }
+  ]
+}
