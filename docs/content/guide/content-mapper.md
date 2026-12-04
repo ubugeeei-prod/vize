@@ -4,6 +4,15 @@ title: TypeScript Content Mapper
 
 # TypeScript Content Mapper
 
+**Vue source. Native type checking.** Pair Vize's Rust Content Mapper with
+[tsrs](https://github.com/oxc-project/tsrs) or TypeScript 7.1 to check scripts and templates
+as one project. Keep your `tsconfig`, imports, and authored `.vue` files.
+
+<picture>
+  <source media="(max-width: 767px)" srcset="/diagrams/native-vue-types-mobile.svg" />
+  <img src="/diagrams/native-vue-types.svg" alt="Vue scripts and templates pass through Vize's Rust Content Mapper to tsrs or TypeScript 7.1; diagnostics return to authored Vue source." style="width:100%;height:auto" />
+</picture>
+
 This is the recommended way to type-check Vue files. Use TypeScript 7.1 or newer.
 [tsrs](https://github.com/oxc-project/tsrs) can run the same `tsconfig`. For editor setup,
 see the [VS Code integration](../integrations/vscode.md). Day-to-day lint and format stay in
@@ -112,6 +121,47 @@ tsc --runExternalCode --noEmit -p tsconfig.app.json
 [`vize check`](./cli.md#check) needs no extra setup here: it selects the referenced project that
 owns each `.vue` file.
 
+## Coverage
+
+Vue's types extend beyond the `<script>` block. Vize projects component contracts, template
+expressions, and their source locations into the host's TypeScript program. These are concrete
+regression areas you can evaluate in your app:
+
+| Area                      | What Vize checks or preserves                                                       | Regression source                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Component props           | Imported types, required props, generics, and contextual callback types             | [Props](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/props_binding.rs) · [Generics](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/quoted_generic_parameters.rs)                                                                                                                                                  |
+| Slots, events, and models | Typed slot props, event callback arguments, and `v-model` prop contracts            | [Slots](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/generic_constructor_slots.rs) · [Events](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/template_callback_event_navigation.rs) · [Models](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/template_model_props.rs) |
+| Script and template scope | Options API bindings, JavaScript `checkJs`, template refs, and real unused locals   | [Options API](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/options_api_diagnostics.rs) · [JavaScript](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/javascript_check_js.rs)                                                                                                                                      |
+| Real project layouts      | Solution-style tsconfigs, imported prop types, aliases, and package references      | [Project references](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/solution_tsconfig_imported_props.rs) · [Aliases](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/project_contracts/aliases.rs)                                                                                                                   |
+| Library delivery          | Declaration output, declaration maps, and consumer navigation back to `.vue` source | [Build and declaration tests](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_build.rs)                                                                                                                                                                                                                                                                             |
+| Editor answers            | Authored-source diagnostics, completion, hover, definitions, and rename             | [Native host LSP suite](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_lsp.rs) · [VS Code setup](../integrations/vscode.md)                                                                                                                                                                                                                                        |
+
+These links identify the tested behavior, not complete Vue coverage or support in every host
+version. The [conformance workflow](https://github.com/ubugeeei-prod/vize/actions/workflows/04-content-mapper-conformance.yml)
+runs CLI, build, watch, incremental, and editor suites against the exact native TypeScript
+host described under [Protocol](#protocol). tsrs shares the mapper configuration; its version,
+default/`--fast` mode, and editor support need their own execution evidence.
+
+See [Type Checking Beyond vue-tsc](./type-checking-beyond-vue-tsc.md) for source examples where
+Vize catches an unresolved prop type, an unknown slot, or a wrongly typed native event handler.
+
+### Performance on Blacksmith
+
+The [benchmark page](../benchmarks.md) includes compilation, linting, formatting, type checking,
+Vite builds and edits, and Nuxt builds. The
+[real-corpus comparison](https://github.com/ubugeeei-prod/vize/actions/workflows/03-typecheck-compare.yml)
+also runs tsrs with Vize and Vue mappers on pinned Misskey, n8n, Nuxt UI, and Reka UI sources.
+
+For a mapper comparison, keep the same checker version, mode, dependencies, project scope, and
+worker budget. Run both mappers on the same Blacksmith runner with alternating fresh-cache
+invocations, and compare complete diagnostics before interpreting elapsed time. Measure CPU,
+memory, mapper wait, and generated-output size alongside latency. `tsrs --fast` is a separate
+setting in both arms. A comparison with vue-tsc measures a different checker engine as well as
+a different Vue integration; name both when reporting it.
+
+Current published type-check rows with different diagnostic results have no speedup ranking.
+The [performance guide](./check-performance.md) shows how to inspect your own project's cost.
+
 ## Options
 
 A mapper entry accepts an `options` object:
@@ -161,7 +211,7 @@ With `noUnusedLocals: true`, this component does not report TS6133:
 
 ```vue
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref } from "vue";
 
 const floatingElement = ref<HTMLElement | null>(null);
 </script>

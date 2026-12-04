@@ -46,6 +46,22 @@ It plugs into the tools you already use: `@vizejs/vite-plugin` for Vite, `@vizej
 the `vize` package for project scripts, `oxlint-plugin-vize` for Oxlint, and
 `@vizejs/vite-plugin-musea` for the component gallery.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="./docs/public/diagrams/vue-toolchain-mobile.svg" />
+  <img src="./docs/public/diagrams/vue-toolchain.svg" alt="Vue sources connect to Vize's Rust foundation for compilation, linting, formatting, type checking, language services, and build integrations." width="960" />
+</picture>
+
+| Your workflow | What Vize brings                                                                              | Start here                                                                                  |
+| ------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Compile       | Vue SFC compilation for Vite, with Nuxt integration                                           | [Vite](https://vizejs.dev/guide/vite-plugin) · [Nuxt](https://vizejs.dev/integrations/nuxt) |
+| Check types   | Script and template checks through `tsrs` or TypeScript 7.1, using Vize's Content Mapper      | [Type checking](https://vizejs.dev/guide/type-checking)                                     |
+| Lint          | Vue, accessibility, SSR, and ecosystem rules; CLI and Oxlint integration                      | [Static analysis](https://vizejs.dev/guide/static-analysis)                                 |
+| Format        | Vue blocks, JavaScript, TypeScript, JSX, TSX, TSRX, JSON, and JSONC                           | [Formatting](https://vizejs.dev/guide/formatter)                                            |
+| Edit          | Diagnostics, completion, navigation, rename, and formatting through LSP and editor extensions | [Language server](https://vizejs.dev/guide/language-server)                                 |
+
+Adopt each tool independently. [Benchmarks](https://vizejs.dev/benchmarks) show the measured
+workloads and conditions; the [support status](https://vizejs.dev/stability) describes current scope.
+
 <!-- benchmark:readme:start -->
 
 ## Benchmarks
@@ -90,11 +106,12 @@ Nuxt apps should use `@vizejs/nuxt` instead of wiring the Vite plugin by hand.
 
 ### Type checking
 
-Type-check `.vue` files with TypeScript 7.1 or newer and Vize's content mapper.
-[tsrs](https://github.com/oxc-project/tsrs) can run the same `tsconfig`.
+Bring Vue to native type checking with [tsrs](https://github.com/oxc-project/tsrs) and Vize's
+Content Mapper. The checker handles TypeScript; Vize supplies Vue's script and template types
+and maps diagnostics back to the original `.vue` file.
 
 ```bash
-npm i -D vize typescript@beta
+npm i -D vize tsrs
 ```
 
 ```json
@@ -104,8 +121,20 @@ npm i -D vize typescript@beta
 ```
 
 ```bash
-npx tsc --runExternalCode --noEmit -p tsconfig.json
 npx tsrs --runExternalCode --noEmit -p tsconfig.json
+```
+
+Imported props, generic components, typed slots, events, `v-model`, template refs, and
+Options API bindings are covered by dedicated regression suites. See the
+[coverage map](https://vizejs.dev/guide/content-mapper#coverage) for the feature boundaries
+and tests, and [beyond vue-tsc](https://vizejs.dev/guide/type-checking-beyond-vue-tsc) for
+examples of more precise diagnostics.
+
+The same config works with TypeScript 7.1 or newer:
+
+```bash
+npm i -D typescript@beta
+npx tsc --runExternalCode --noEmit -p tsconfig.json
 ```
 
 `typescript@beta` is the 7.1 beta, the first release that includes content mappers.

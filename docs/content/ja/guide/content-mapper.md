@@ -6,6 +6,15 @@ title: TypeScript Content Mapper
 
 # TypeScript Content Mapper
 
+**Vue のソースを、そのままネイティブ型チェックへ。** Vize の Rust 製 Content Mapper と
+[tsrs](https://github.com/oxc-project/tsrs)、または TypeScript 7.1 を組み合わせ、script と
+template を 1 つのプロジェクトとして検査します。既存の `tsconfig`、import、`.vue` を使えます。
+
+<picture>
+  <source media="(max-width: 767px)" srcset="/diagrams/native-vue-types-mobile.svg" />
+  <img src="/diagrams/native-vue-types.svg" alt="Vue の script と template を Vize の Rust 製 Content Mapper が tsrs または TypeScript 7.1 に渡し、診断を元の Vue ソースに対応づける図。" style="width:100%;height:auto" />
+</picture>
+
 Vue ファイルの型チェックは、この方法を推奨します。TypeScript 7.1 以降を使ってください。
 [tsrs](https://github.com/oxc-project/tsrs) でも同じ `tsconfig` を実行できます。
 エディターの設定は [VS Code 連携](../integrations/vscode.md)、日常の lint とフォーマットは
@@ -116,6 +125,42 @@ tsc --runExternalCode --noEmit -p tsconfig.app.json
 [`vize check`](./cli.md#check) はこの構成でも追加の設定は不要です。各 `.vue` ファイルが
 属する参照先のプロジェクトを自動で選びます。
 
+## 対応範囲 {#coverage}
+
+Vize は `<script>` だけでなく、コンポーネントの型契約、template 内の式、そのソース位置を
+ホストの TypeScript プログラムに対応づけます。次の領域には専用の回帰テストがあります。
+
+| 領域                        | 検査・保持する内容                                                     | 回帰テスト                                                                                                                                                                                                                                                                                                                                                                                                |
+| --------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Props                       | import した型、必須 props、ジェネリクス、コールバックの文脈型          | [Props](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/props_binding.rs) · [Generics](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/quoted_generic_parameters.rs)                                                                                                                                                  |
+| Slots・events・models       | slot props、イベント引数、`v-model` の prop 契約                       | [Slots](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/generic_constructor_slots.rs) · [Events](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/template_callback_event_navigation.rs) · [Models](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/template_model_props.rs) |
+| Script・template のスコープ | Options API、JavaScript の `checkJs`、template refs、未使用ローカル    | [Options API](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/options_api_diagnostics.rs) · [JavaScript](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/javascript_check_js.rs)                                                                                                                                      |
+| プロジェクト構成            | solution 形式の tsconfig、import した props、alias、package references | [Project references](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/solution_tsconfig_imported_props.rs) · [Aliases](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/project_contracts/aliases.rs)                                                                                                                   |
+| ライブラリー配布            | 宣言出力、declaration maps、利用側から元の `.vue` への移動             | [Build・宣言テスト](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_build.rs)                                                                                                                                                                                                                                                                                       |
+| エディター                  | 元ソース上の診断、補完、hover、定義への移動、rename                    | [ネイティブホストの LSP テスト](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_lsp.rs) · [VS Code の設定](../integrations/vscode.md)                                                                                                                                                                                                                               |
+
+各リンクはテスト対象を示すもので、Vue の全機能や全ホストバージョンの動作を保証するものではありません。
+[準拠性検証](https://github.com/ubugeeei-prod/vize/actions/workflows/04-content-mapper-conformance.yml)は、
+このページの Protocol に示す正確な TypeScript ホストで CLI・build・watch・incremental・editor を検査します。
+tsrs は同じマッパー設定を使いますが、バージョン、通常／`--fast` モード、エディターの動作は個別に確認します。
+
+[vue-tsc を超える型チェック](./type-checking-beyond-vue-tsc.md)では、解決できない prop 型、
+未定義の slot、ネイティブイベントの引数型など、Vize の診断がより正確になる実例を紹介しています。
+
+### Blacksmith での性能比較
+
+[ベンチマーク](../benchmarks.md)では compiler・linter・formatter・type checker・Vite の build と
+更新・Nuxt build を掲載しています。[実プロジェクト比較](https://github.com/ubugeeei-prod/vize/actions/workflows/03-typecheck-compare.yml)では、
+リビジョンを固定した Misskey・n8n・Nuxt UI・Reka UI を tsrs と Vize／Vue マッパーで検査します。
+
+マッパーの比較では、checker のバージョン・モード・依存・対象ファイル・worker 数を揃えます。
+同じ Blacksmith runner でキャッシュを分け、順番を交互に変えて繰り返し実行し、診断全体を比較してから
+時間を評価します。CPU・メモリ・mapper 待機時間・生成出力量も併記します。`tsrs --fast` は両側とも
+独立した設定として測ります。vue-tsc との比較は checker エンジンも異なるため、両方の構成を明記します。
+
+公開中の型チェック結果で診断が異なる行には速度順位を付けていません。
+プロジェクトの解析方法は[性能ガイド](./check-performance.md)を参照してください。
+
 ## オプション
 
 マッパーの設定には `options` オブジェクトを指定できます。
@@ -132,8 +177,8 @@ tsc --runExternalCode --noEmit -p tsconfig.app.json
 }
 ```
 
-| オプション   | デフォルト | 用途                                                            |
-| ------------ | ---------- | --------------------------------------------------------------- |
+| オプション   | デフォルト | 用途                                                              |
+| ------------ | ---------- | ----------------------------------------------------------------- |
 | `optionsApi` | `true`     | テンプレート内で Vue Options API のインスタンスメンバーを解決する |
 
 不正なオプションがあっても、そのためにビルドは失敗しません。Vize は tsconfig の該当箇所に
@@ -164,7 +209,7 @@ TS6133 を報告しません。
 
 ```vue
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref } from "vue";
 
 const floatingElement = ref<HTMLElement | null>(null);
 </script>
