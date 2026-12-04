@@ -3,6 +3,7 @@ use crate::support;
 use serde::Deserialize;
 use std::{collections::BTreeMap, fs, io, sync::OnceLock};
 
+mod application_sources;
 mod audit_dependencies;
 mod docs_source_contracts;
 mod dompurify_security;
