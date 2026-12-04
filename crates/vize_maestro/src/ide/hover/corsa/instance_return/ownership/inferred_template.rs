@@ -105,6 +105,12 @@ fn inferred_key<'a>(semantic: &Semantic<'a>, name: &str) -> Option<&'a str> {
 }
 
 fn vue_component(semantic: &Semantic<'_>, name: &str) -> bool {
+    // Canon resolves these tags to runtime built-ins before setup imports.
+    if vize_croquis::builtins::is_runtime_builtin_component(name)
+        || matches!(name, "Component" | "component")
+    {
+        return false;
+    }
     let Some(symbol) = semantic
         .scoping()
         .get_binding(semantic.scoping().root_scope_id(), name.into())
@@ -135,6 +141,12 @@ fn template_binding(source: &str, cursor: usize) -> Option<(String, Vec<Ref>)> {
             TemplateChildNode::Element(element) => {
                 for prop in &element.props {
                     match prop {
+                        PropNode::Attribute(attribute)
+                            if attribute.name == "slot-scope"
+                                || (element.tag == "template" && attribute.name == "scope") =>
+                        {
+                            return None;
+                        }
                         PropNode::Attribute(attribute) if attribute.name == "ref" => {
                             let value = attribute.value.as_ref()?;
                             refs.push((
@@ -145,7 +157,7 @@ fn template_binding(source: &str, cursor: usize) -> Option<(String, Vec<Ref>)> {
                         }
                         PropNode::Directive(directive) => {
                             // This bounded proof never guesses a composed template scope or ref key.
-                            if matches!(directive.name, "for" | "slot" | "match" | "when")
+                            if matches!(directive.name, "for" | "slot" | "match" | "when" | "scope")
                                 || (directive.name == "bind" && directive.arg.as_ref().is_none_or(|arg| !matches!(arg, ExpressionNode::Simple(arg) if arg.is_static && arg.content != "ref"))) { return None; }
                             if let Some(expression) = &directive.exp
                                 && let Some(found) = expression_name(expression, cursor)

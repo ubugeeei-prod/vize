@@ -107,3 +107,37 @@ fn implicit_event_parameters_and_root_template_scopes_do_not_claim_setup_binding
     let scoped = source(&script, TAG).replace("<template>", "<template v-for=\"child in rows\">");
     assert!(!owns(&scoped, "child?.focus"));
 }
+
+#[test]
+fn legacy_and_petite_template_scopes_cannot_claim_setup_refs() {
+    let script = format!("{IMPORTS}const child = useTemplateRef('child');");
+    for template in [
+        r#"<Widget slot-scope="{ child }"><Child ref="child" @click="child?.focus()" /></Widget>"#,
+        r#"<template scope="{ child }"><Child ref="child" @click="child?.focus()" /></template>"#,
+        r#"<div v-scope="{ child: authored }"><Child ref="child" @click="child?.focus()" /></div>"#,
+    ] {
+        assert!(
+            !owns(&source(&script, template), "child?.focus"),
+            "{template}"
+        );
+    }
+}
+
+#[test]
+fn runtime_builtin_names_cannot_claim_same_named_vue_imports() {
+    for tag in [
+        "Transition",
+        "TransitionGroup",
+        "KeepAlive",
+        "Teleport",
+        "Suspense",
+        "BaseTransition",
+        "Component",
+    ] {
+        let script = format!(
+            "import {{ useTemplateRef }} from 'vue'; import {tag} from './Child.vue'; const child = useTemplateRef('child');"
+        );
+        let template = format!(r#"<{tag} ref="child" @click="child?.focus()" />"#);
+        assert!(!owns(&source(&script, &template), "child?.focus"), "{tag}");
+    }
+}
