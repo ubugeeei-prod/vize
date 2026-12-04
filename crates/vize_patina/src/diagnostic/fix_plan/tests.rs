@@ -20,7 +20,7 @@ fn original_body_plan_borrows_replacements_and_applies_once_in_source_order() {
         ],
     );
     let frame = snapshot(SOURCE);
-    let mut scratch = Vec::new();
+    let mut scratch = SmallVec::new();
     let plan = fix
         .checked_plan(frame, BODY, BODY_START, &mut scratch)
         .unwrap();
@@ -41,7 +41,7 @@ fn snapshot_identity_version_and_original_buffer_remain_required() {
     let equal_copy = source.clone();
     let frame = snapshot(&source);
     let fix = Fix::new("replace", TextEdit::replace(0, 2, "β"));
-    let mut scratch = Vec::new();
+    let mut scratch = SmallVec::new();
     let plan = fix
         .checked_plan(frame, BODY, BODY_START, &mut scratch)
         .unwrap();
@@ -91,18 +91,14 @@ fn invalid_ranges_boundaries_and_conflicts_refuse_the_whole_plan() {
             EditError::Overlap,
         ),
     ] {
-        let mut scratch = Vec::new();
+        let mut scratch = SmallVec::new();
         assert_eq!(
             TextEdit::checked_plan(snapshot(SOURCE), BODY, BODY_START, &edits, &mut scratch)
                 .unwrap_err(),
             expected
         );
         if edits.len() == 1 {
-            assert_eq!(
-                scratch.capacity(),
-                0,
-                "invalid first ranges must not allocate"
-            );
+            assert!(!scratch.spilled(), "invalid first ranges must not allocate");
         }
     }
 }
@@ -111,7 +107,7 @@ fn invalid_ranges_boundaries_and_conflicts_refuse_the_whole_plan() {
 fn empty_plans_still_validate_the_body_and_reusing_scratch_drops_previous_edits() {
     let frame = snapshot(SOURCE);
     let fix = Fix::new("replace", TextEdit::replace(0, 2, "β"));
-    let mut scratch = Vec::new();
+    let mut scratch = SmallVec::new();
     assert_eq!(
         fix.checked_plan(frame, BODY, BODY_START, &mut scratch)
             .unwrap()
@@ -128,4 +124,35 @@ fn empty_plans_still_validate_the_body_and_reusing_scratch_drops_previous_edits(
     for (body, start) in [(BODY, 6), (BODY, usize::MAX), ("different", BODY_START)] {
         assert!(TextEdit::checked_plan(frame, body, start, &[], &mut scratch).is_err());
     }
+}
+
+#[test]
+fn plans_beyond_inline_storage_keep_every_edit_and_reuse_the_heap_buffer() {
+    let frame = snapshot(SOURCE);
+    let fix = Fix::with_edits(
+        "five insertions",
+        [0, 2, 3, 6, 9]
+            .into_iter()
+            .zip(["1", "2", "3", "4", "5"])
+            .map(|(offset, text)| TextEdit::insert(offset, text))
+            .collect(),
+    );
+    let mut scratch = SmallVec::new();
+    let plan = fix
+        .checked_plan(frame, BODY, BODY_START, &mut scratch)
+        .unwrap();
+    assert_eq!(plan.edits().len(), 5);
+    assert_eq!(plan.apply(frame).unwrap(), "前\r\n1α2=3雪4;\r\n5尾");
+    assert!(scratch.spilled());
+    let capacity = scratch.capacity();
+    let next = Fix::new("reuse", TextEdit::replace(0, 2, "β"));
+    assert_eq!(
+        next.checked_plan(frame, BODY, BODY_START, &mut scratch)
+            .unwrap()
+            .apply(frame)
+            .unwrap(),
+        "前\r\nβ=雪;\r\n尾"
+    );
+    assert!(scratch.spilled());
+    assert_eq!(scratch.capacity(), capacity);
 }

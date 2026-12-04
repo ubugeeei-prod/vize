@@ -1,6 +1,6 @@
 //! Borrowed lint replacements checked against the caller's authored snapshot.
 
-use vize_l0::Span;
+use vize_l0::{SmallVec, Span};
 use vize_l1::edit::{EditError, EditSet, SpanEdit, VersionedSource};
 
 use super::{Fix, TextEdit};
@@ -15,8 +15,9 @@ impl TextEdit {
     /// Replacements borrow `edits`, and the returned set borrows `scratch`.
     /// Input order is preserved: unordered or overlapping edits are refused.
     ///
-    /// `scratch` is cleared before preparation and may retain a checked prefix
-    /// on refusal. The authored source is never changed. Before publishing or
+    /// `scratch` keeps four edits inline and grows without an edit-count limit.
+    /// It is cleared before preparation and may retain a checked prefix on
+    /// refusal. The authored source is never changed. Before publishing or
     /// applying the plan, the host must check its current snapshot through
     /// [`EditSet::check_current`] or [`EditSet::apply`] under its usual document
     /// synchronization. This function never creates a host identity or version.
@@ -26,7 +27,7 @@ impl TextEdit {
         body: &str,
         body_start: usize,
         edits: &'replacement [Self],
-        scratch: &'edits mut Vec<SpanEdit<'source, 'replacement, K>>,
+        scratch: &'edits mut SmallVec<[SpanEdit<'source, 'replacement, K>; 4]>,
     ) -> Result<EditSet<'edits, 'source, 'replacement, K>, EditError> {
         scratch.clear();
         let body_end = body_start
@@ -37,7 +38,7 @@ impl TextEdit {
             .source()
             .get(body_start..body_end)
             .ok_or(EditError::InvalidRange)?;
-        if original != body {
+        if !core::ptr::eq(original, body) && original != body {
             return Err(EditError::SourceMismatch);
         }
         for edit in edits {
@@ -55,12 +56,14 @@ impl TextEdit {
             let checked = snapshot.edit(Span::new(start, end), edit.new_text.as_str())?;
             // Do not allocate for an invalid first edit. Existing scratch
             // capacity can be reused, and allocation failure remains a refusal.
-            scratch
-                .try_reserve(1)
-                .map_err(|_| EditError::AllocationFailed)?;
+            if scratch.len() == scratch.capacity() {
+                scratch
+                    .try_reserve(1)
+                    .map_err(|_| EditError::AllocationFailed)?;
+            }
             scratch.push(checked);
         }
-        EditSet::new(snapshot, scratch)
+        EditSet::new(snapshot, scratch.as_slice())
     }
 }
 
@@ -74,7 +77,7 @@ impl Fix {
         snapshot: VersionedSource<'source, K>,
         body: &str,
         body_start: usize,
-        scratch: &'edits mut Vec<SpanEdit<'source, 'replacement, K>>,
+        scratch: &'edits mut SmallVec<[SpanEdit<'source, 'replacement, K>; 4]>,
     ) -> Result<EditSet<'edits, 'source, 'replacement, K>, EditError> {
         TextEdit::checked_plan(snapshot, body, body_start, &self.edits, scratch)
     }
