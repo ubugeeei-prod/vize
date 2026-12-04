@@ -8,7 +8,7 @@ use oxc_ast::{
 use oxc_parser::Parser;
 use oxc_semantic::{Semantic, SemanticBuilder};
 use oxc_span::SourceType;
-use vize_carton::{String, ToCompactString};
+use vize_l0::{String, ToCompactString};
 use vize_relief::{ElementType, ExpressionNode, PropNode, TemplateChildNode};
 
 pub(super) fn at_context(ctx: &IdeContext<'_>) -> bool {
@@ -21,7 +21,7 @@ pub(super) fn at_context(ctx: &IdeContext<'_>) -> bool {
     let Some(template) = descriptor.template.as_ref() else {
         return false;
     };
-    if template.lang.as_deref().is_some_and(|lang| lang != "html")
+    if !vize_l1::container::lang::is_html_template(template.lang.as_deref())
         || template.attrs.keys().any(|name| name.as_ref() != "lang")
     {
         return false;

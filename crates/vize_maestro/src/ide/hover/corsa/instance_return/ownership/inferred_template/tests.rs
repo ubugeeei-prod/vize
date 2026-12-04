@@ -10,7 +10,7 @@ fn owns(source: &str, needle: &str) -> bool {
     ownership::at_context(&ctx)
 }
 
-fn source(script: &str, template: &str) -> vize_carton::String {
+fn source(script: &str, template: &str) -> vize_l0::String {
     format!("<script setup lang=\"ts\">{script}</script><template>{template}</template>").into()
 }
 
@@ -139,5 +139,20 @@ fn runtime_builtin_names_cannot_claim_same_named_vue_imports() {
         );
         let template = format!(r#"<{tag} ref="child" @click="child?.focus()" />"#);
         assert!(!owns(&source(&script, &template), "child?.focus"), "{tag}");
+    }
+}
+
+#[test]
+fn registry_selects_supported_template_grammar_before_ownership() {
+    let script = format!("{IMPORTS}const child = useTemplateRef('child');");
+    for language in ["", "html", "HTML"] {
+        let input =
+            source(&script, TAG).replace("<template>", &format!("<template lang=\"{language}\">"));
+        assert!(owns(&input, "child?.focus"), "{language}");
+    }
+    for language in ["pug", "jade", "authored-unknown"] {
+        let input =
+            source(&script, TAG).replace("<template>", &format!("<template lang=\"{language}\">"));
+        assert!(!owns(&input, "child?.focus"), "{language}");
     }
 }
