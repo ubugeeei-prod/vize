@@ -194,30 +194,38 @@ mod tests {
     }
 
     #[test]
-    fn marker_query_matches_literal_search_across_scalar_and_simd_boundaries() {
+    fn marker_query_matches_exact_cases_across_scalar_and_simd_boundaries() {
         for length in 0..=64 {
             let plain = "a".repeat(length);
-            assert_eq!(has_line_comment_marker(&plain), plain.contains("//"));
+            assert!(!has_line_comment_marker(&plain), "{plain:?}");
             for at in 0..=length {
                 let (before, after) = plain.split_at(at);
-                for marker in ["/", "//", "///", "/x/", "雪/😀/"] {
+                for (marker, expected) in [
+                    ("/", false),
+                    ("//", true),
+                    ("///", true),
+                    ("/x/", false),
+                    ("雪/😀/", false),
+                ] {
                     let source = vize_l0::cstr!("{before}{marker}{after}");
-                    assert_eq!(
-                        has_line_comment_marker(&source),
-                        source.contains("//"),
-                        "{source:?}"
-                    );
+                    assert_eq!(has_line_comment_marker(&source), expected, "{source:?}");
                 }
             }
         }
-        for repeated in ["x", "雪😀café", "a/", "/雪/😀/"] {
+        for (repeated, repeated_has_marker) in [
+            ("x", false),
+            ("雪😀café", false),
+            ("a/", false),
+            // The trailing and leading slashes meet at each repeat boundary.
+            ("/雪/😀/", true),
+        ] {
             let plain = repeated.repeat(8192);
-            for marker in ["", "//"] {
+            for (marker, expected) in [("", repeated_has_marker), ("//", true)] {
                 for source in [
                     vize_l0::cstr!("{marker}{plain}"),
                     vize_l0::cstr!("{plain}{marker}"),
                 ] {
-                    assert_eq!(has_line_comment_marker(&source), source.contains("//"));
+                    assert_eq!(has_line_comment_marker(&source), expected, "{source:?}");
                 }
             }
         }
