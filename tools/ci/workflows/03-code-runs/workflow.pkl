@@ -56,6 +56,11 @@ jobs {
           components = "miri,rust-src"
         }
       }
+      new Dynamic {
+        name = "Install the cross compiler required by C dependency build scripts"
+        `if` = "matrix.target == 'aarch64-unknown-linux-gnu'"
+        run = ci.workflowScript("setup-arm-cross-compiler.sh")
+      }
       ci.command("Interpret the real SIMD path with allocation and pointer checks", "cargo +nightly miri test --locked -p vize_l0 --lib --target ${{ matrix.target }} -- code_run::tests")
     }
   }

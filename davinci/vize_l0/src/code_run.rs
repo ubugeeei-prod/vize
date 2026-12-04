@@ -320,8 +320,7 @@ mod tests {
                 assert_eq!(
                     skip_code(&bytes, at),
                     skip_code_scalar(&bytes, at),
-                    "round {round}, at {at}: {:?}",
-                    String::from_utf8_lossy(&bytes)
+                    "round {round}, at {at}: {bytes:?}"
                 );
             }
         }

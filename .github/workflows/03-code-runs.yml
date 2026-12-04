@@ -55,5 +55,8 @@ jobs:
         with:
           toolchain: nightly
           components: miri,rust-src
+      - name: Install the cross compiler required by C dependency build scripts
+        if: matrix.target == 'aarch64-unknown-linux-gnu'
+        run: . "${{ env.VIZE_CI_FILES }}/setup-arm-cross-compiler.sh"
       - name: Interpret the real SIMD path with allocation and pointer checks
         run: cargo +nightly miri test --locked -p vize_l0 --lib --target ${{ matrix.target }} -- code_run::tests
