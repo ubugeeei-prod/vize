@@ -196,25 +196,13 @@ impl<'a> Reads<'a> {
         options: bool,
         authored: Authored<'_>,
     ) -> usize {
-        self.object_with_keys(object, options, authored).0
-    }
-
-    fn object_with_keys(
-        &mut self,
-        object: &ObjectExpression<'a>,
-        options: bool,
-        authored: Authored<'_>,
-    ) -> (usize, bool) {
         let mut keys = Vec::new();
         let mut groups = Vec::new();
-        let mut complete_keys = true;
         for property in &object.properties {
             let ObjectPropertyKind::ObjectProperty(property) = property else {
-                complete_keys = false;
                 continue;
             };
             let Some((name, entry)) = static_key(&property.key, property.computed, authored) else {
-                complete_keys = false;
                 continue;
             };
             keys.push(entry);
@@ -228,7 +216,7 @@ impl<'a> Reads<'a> {
             keys,
             options: groups,
         });
-        (self.objects.len() - 1, complete_keys)
+        self.objects.len() - 1
     }
 
     fn keys(object: &ObjectExpression<'a>, authored: Authored<'_>) -> Vec<Entry> {

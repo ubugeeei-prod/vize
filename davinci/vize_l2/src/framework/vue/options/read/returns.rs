@@ -60,8 +60,12 @@ impl<'a> Reads<'a> {
                     return;
                 }
                 Ok(Some(object)) => {
-                    let (index, complete) = self.object_with_keys(object, false, authored);
-                    if complete {
+                    let index = self.object(object, false, authored);
+                    if self
+                        .objects
+                        .get(index)
+                        .is_some_and(|read| read.keys.len() == object.properties.len())
+                    {
                         out.push(Target::Object(index));
                     }
                     return;
@@ -86,9 +90,12 @@ impl<'a> Reads<'a> {
                         match local_object(statements, id.name.as_str(), id.span.start, false) {
                             Ok(None) => out.push(Target::Binding(id.name.as_str())),
                             Ok(Some(object)) => {
-                                let (index, complete) =
-                                    self.object_with_keys(object, false, authored);
-                                if !complete {
+                                let index = self.object(object, false, authored);
+                                if !self
+                                    .objects
+                                    .get(index)
+                                    .is_some_and(|read| read.keys.len() == object.properties.len())
+                                {
                                     return;
                                 }
                                 out.push(Target::Object(index));
@@ -119,24 +126,66 @@ impl<'a> Reads<'a> {
     }
 }
 
+#[inline]
 fn parameter_binds(params: &FormalParameters<'_>, name: &str) -> bool {
-    let mut found = false;
-    for param in &params.items {
-        param.pattern.all_binding_identifiers(&mut |id| {
-            found |= id.name == name;
-            !found
-        });
-        if found {
-            return true;
-        }
+    params
+        .items
+        .iter()
+        .any(|param| binding_binds(&param.pattern, name))
+        || params
+            .rest
+            .as_ref()
+            .is_some_and(|rest| binding_binds(&rest.rest.argument, name))
+}
+
+/// Follow only actual binding positions. Keys, types and default expressions
+/// are never bindings in this function's scope.
+#[inline(never)]
+fn binding_binds(mut pattern: &BindingPattern<'_>, name: &str) -> bool {
+    loop {
+        pattern = match pattern {
+            BindingPattern::BindingIdentifier(id) => return id.name == name,
+            BindingPattern::AssignmentPattern(assignment) => &assignment.left,
+            BindingPattern::ArrayPattern(array) => match (array.elements.as_slice(), &array.rest) {
+                ([Some(only)], None) => only,
+                ([], Some(rest)) => &rest.argument,
+                ([], None) => return false,
+                _ => {
+                    return array
+                        .elements
+                        .iter()
+                        .flatten()
+                        .any(|pattern| branching_pattern_binds(pattern, name))
+                        || array
+                            .rest
+                            .as_ref()
+                            .is_some_and(|rest| branching_pattern_binds(&rest.argument, name));
+                }
+            },
+            BindingPattern::ObjectPattern(object) => {
+                match (object.properties.as_slice(), &object.rest) {
+                    ([only], None) => &only.value,
+                    ([], Some(rest)) => &rest.argument,
+                    ([], None) => return false,
+                    _ => {
+                        return object
+                            .properties
+                            .iter()
+                            .any(|property| branching_pattern_binds(&property.value, name))
+                            || object
+                                .rest
+                                .as_ref()
+                                .is_some_and(|rest| branching_pattern_binds(&rest.argument, name));
+                    }
+                }
+            }
+        };
     }
-    if let Some(rest) = &params.rest {
-        rest.rest.argument.all_binding_identifiers(&mut |id| {
-            found |= id.name == name;
-            !found
-        });
-    }
-    found
+}
+
+#[inline(never)]
+fn branching_pattern_binds(pattern: &BindingPattern<'_>, name: &str) -> bool {
+    vize_l0::ensure_sufficient_stack(|| binding_binds(pattern, name))
 }
 
 #[derive(Clone, Copy)]
@@ -163,14 +212,7 @@ fn local_object<'s, 'a>(
                 for (index, declarator) in declaration.declarations.iter().enumerate() {
                     let found = match &declarator.id {
                         BindingPattern::BindingIdentifier(id) => id.name == name,
-                        pattern => {
-                            let mut found = false;
-                            pattern.all_binding_identifiers(&mut |id| {
-                                found |= id.name == name;
-                                !found
-                            });
-                            found
-                        }
+                        pattern => binding_binds(pattern, name),
                     };
                     if found {
                         unknown |= selected.is_some();
@@ -249,53 +291,76 @@ fn local_object<'s, 'a>(
 
 /// Only `var` crosses a nested statement scope. Expressions, types, functions
 /// and classes are never visited: their declarations cannot escape here.
-fn hoisted_var_binds(statement: &Statement<'_>, name: &str) -> bool {
-    vize_l0::ensure_sufficient_stack(|| {
-        let body_binds = |body: &[Statement<'_>]| {
-            body.iter()
-                .any(|statement| hoisted_var_binds(statement, name))
-        };
-        match statement {
-            Statement::VariableDeclaration(declaration) => var_binds(declaration, name),
-            Statement::BlockStatement(block) => body_binds(&block.body),
+fn hoisted_var_binds(mut statement: &Statement<'_>, name: &str) -> bool {
+    loop {
+        statement = match statement {
+            Statement::VariableDeclaration(declaration) => return var_binds(declaration, name),
+            Statement::BlockStatement(block) => match block.body.as_slice() {
+                [only] => only,
+                body => return child_statements_bind(body, name),
+            },
             Statement::IfStatement(branch) => {
-                hoisted_var_binds(&branch.consequent, name)
-                    || branch
-                        .alternate
-                        .as_ref()
-                        .is_some_and(|statement| hoisted_var_binds(statement, name))
+                if let Some(alternate) = &branch.alternate {
+                    return branching_statement_binds(&branch.consequent, name)
+                        || branching_statement_binds(alternate, name);
+                }
+                &branch.consequent
             }
-            Statement::WhileStatement(loop_) => hoisted_var_binds(&loop_.body, name),
-            Statement::DoWhileStatement(loop_) => hoisted_var_binds(&loop_.body, name),
+            Statement::WhileStatement(loop_) => &loop_.body,
+            Statement::DoWhileStatement(loop_) => &loop_.body,
             Statement::ForStatement(loop_) => {
-                let head = matches!(&loop_.init, Some(ForStatementInit::VariableDeclaration(declaration)) if var_binds(declaration, name));
-                head || hoisted_var_binds(&loop_.body, name)
+                if matches!(&loop_.init, Some(ForStatementInit::VariableDeclaration(declaration)) if var_binds(declaration, name))
+                {
+                    return true;
+                }
+                &loop_.body
             }
             Statement::ForInStatement(loop_) => {
-                for_left_binds(&loop_.left, name) || hoisted_var_binds(&loop_.body, name)
+                if for_left_binds(&loop_.left, name) {
+                    return true;
+                }
+                &loop_.body
             }
             Statement::ForOfStatement(loop_) => {
-                for_left_binds(&loop_.left, name) || hoisted_var_binds(&loop_.body, name)
+                if for_left_binds(&loop_.left, name) {
+                    return true;
+                }
+                &loop_.body
             }
             Statement::TryStatement(try_) => {
-                body_binds(&try_.block.body)
+                return child_statements_bind(&try_.block.body, name)
                     || try_
                         .handler
                         .as_ref()
-                        .is_some_and(|handler| body_binds(&handler.body.body))
+                        .is_some_and(|handler| child_statements_bind(&handler.body.body, name))
                     || try_
                         .finalizer
                         .as_ref()
-                        .is_some_and(|finalizer| body_binds(&finalizer.body))
+                        .is_some_and(|finalizer| child_statements_bind(&finalizer.body, name));
             }
             Statement::SwitchStatement(switch) => {
-                switch.cases.iter().any(|case| body_binds(&case.consequent))
+                return switch
+                    .cases
+                    .iter()
+                    .any(|case| child_statements_bind(&case.consequent, name));
             }
-            Statement::LabeledStatement(label) => hoisted_var_binds(&label.body, name),
-            Statement::WithStatement(with) => hoisted_var_binds(&with.body, name),
-            _ => false,
-        }
-    })
+            Statement::LabeledStatement(label) => &label.body,
+            Statement::WithStatement(with) => &with.body,
+            _ => return false,
+        };
+    }
+}
+
+fn child_statements_bind(body: &[Statement<'_>], name: &str) -> bool {
+    body.iter()
+        .any(|statement| branching_statement_binds(statement, name))
+}
+
+/// Linear single-child scopes use the loop above. Only an actual branching
+/// descent consumes another frame and needs stack headroom.
+#[inline(never)]
+fn branching_statement_binds(statement: &Statement<'_>, name: &str) -> bool {
+    vize_l0::ensure_sufficient_stack(|| hoisted_var_binds(statement, name))
 }
 
 fn for_left_binds(left: &ForStatementLeft<'_>, name: &str) -> bool {
@@ -304,12 +369,11 @@ fn for_left_binds(left: &ForStatementLeft<'_>, name: &str) -> bool {
 
 fn var_binds(declaration: &VariableDeclaration<'_>, name: &str) -> bool {
     declaration.kind == VariableDeclarationKind::Var
-        && declaration.declarations.iter().any(|declarator| {
-            let mut found = false;
-            declarator.id.all_binding_identifiers(&mut |id| {
-                found |= id.name == name;
-                !found
-            });
-            found
-        })
+        && declaration
+            .declarations
+            .iter()
+            .any(|declarator| match &declarator.id {
+                BindingPattern::BindingIdentifier(id) => id.name == name,
+                pattern => binding_binds(pattern, name),
+            })
 }
