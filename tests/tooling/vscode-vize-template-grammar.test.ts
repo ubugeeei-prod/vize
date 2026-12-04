@@ -66,6 +66,7 @@ test("vscode-vize template grammar recurses through template content", () => {
     [
       "#vue-comments",
       "#vue-interpolation",
+      "#vue-self-closing-template",
       "#vue-template",
       "#vue-directives",
       "#html-tags",
