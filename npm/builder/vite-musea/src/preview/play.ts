@@ -173,6 +173,25 @@ function __museaCreatePlayContext(canvasElement) {
     };
     return api;
   };
+  const removeFailedAssertions = (error) => {
+    const pending = [error];
+    const visited = new Set();
+    while (pending.length) {
+      const current = pending.pop();
+      if (visited.has(current)) continue;
+      visited.add(current);
+      const entry = failedAssertions.get(current);
+      const index = entry === undefined ? -1 : trace.indexOf(entry);
+      if (index >= 0) trace.splice(index, 1);
+      if (current !== null && typeof current === 'object') {
+        // Standard error causes and aggregate members preserve a failure across wrapper identities.
+        const cause = Object.getOwnPropertyDescriptor(current, 'cause');
+        if (cause && 'value' in cause) pending.push(cause.value);
+        const members = Object.getOwnPropertyDescriptor(current, 'errors');
+        if (members && Array.isArray(members.value)) pending.push(...members.value);
+      }
+    }
+  };
   const waitFor = (assert, options = {}) => {
     const timeout = options.timeout ?? 1000;
     const interval = options.interval ?? 16;
@@ -197,10 +216,8 @@ function __museaCreatePlayContext(canvasElement) {
           const value = await assert();
           finish(() => resolve(value));
         } catch (error) {
-          // Identify this failure by its error, so an expired callback cannot remove later work.
-          const entry = failedAssertions.get(error);
-          const index = entry === undefined ? -1 : trace.indexOf(entry);
-          if (index >= 0) trace.splice(index, 1);
+          // Remove causally linked failures without truncating concurrent or subsequent work.
+          removeFailedAssertions(error);
           if (settled) return;
           lastError = error;
           retry = setTimeout(attempt, interval);

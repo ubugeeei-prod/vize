@@ -60,28 +60,62 @@ it("bounds pending asynchronous assertions and ignores their late completion", a
   }, screen.container);
 });
 
-it("removes an expired assertion failure while preserving later successful trace entries", async () => {
-  const screen = await render(() => h("p", "Canvas"));
-  const report = await runMuseaPreviewPlay(async ({ waitFor, expect: assert }) => {
-    let release!: () => void;
-    const pending = new Promise<void>((resolve) => {
-      release = resolve;
-    });
-    const expired = waitFor(
-      async () => {
-        await pending;
-        assert("expired").toBe("expected");
-      },
-      { timeout: 20 },
-    );
-    await expect(expired).rejects.toThrow("timed out");
-    assert("subsequent assertion").toBe("subsequent assertion");
-    release();
-    await pending;
-    await Promise.resolve();
-    await waitFor(() => assert("new wait").toBe("new wait"));
-  }, screen.container);
-  expect(report.trace.some((entry) => entry.name.includes("subsequent assertion"))).toBe(true);
-  expect(report.trace.some((entry) => entry.name.includes("new wait"))).toBe(true);
-  expect(report.trace.some((entry) => entry.name.includes("expired"))).toBe(false);
-});
+it.each([false, true])(
+  "removes an expired assertion failure (wrapped: %s) while preserving later work",
+  async (wrapped) => {
+    const screen = await render(() => h("p", "Canvas"));
+    const report = await runMuseaPreviewPlay(async ({ waitFor, expect: assert }) => {
+      let release!: () => void;
+      const pending = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const expired = waitFor(
+        async () => {
+          await pending;
+          try {
+            assert("expired").toBe("expected");
+          } catch (cause) {
+            throw wrapped ? new Error("wrapped expired assertion", { cause }) : cause;
+          }
+        },
+        { timeout: 20 },
+      );
+      await expect(expired).rejects.toThrow("timed out");
+      assert("subsequent assertion").toBe("subsequent assertion");
+      release();
+      await pending;
+      await Promise.resolve();
+      await waitFor(() => assert("new wait").toBe("new wait"));
+    }, screen.container);
+    expect(report.trace.some((entry) => entry.name.includes("subsequent assertion"))).toBe(true);
+    expect(report.trace.some((entry) => entry.name.includes("new wait"))).toBe(true);
+    expect(report.trace.some((entry) => entry.name.includes("expired"))).toBe(false);
+  },
+);
+
+it.each(["cause", "aggregate"])(
+  "removes retried expectation failures through %s wrappers",
+  async (kind) => {
+    const screen = await render(() => h("p", "Canvas"));
+    let attempts = 0;
+    const report = await runMuseaPreviewPlay(async ({ waitFor, expect: assert }) => {
+      await waitFor(() => {
+        if (++attempts === 1) {
+          try {
+            assert("loading").toBe("ready");
+          } catch (cause) {
+            const wrapper = new Error("retry", { cause });
+            if (kind === "cause") throw wrapper;
+            const aggregate = new AggregateError([wrapper], "retry aggregate");
+            Object.defineProperty(aggregate, "cause", { value: aggregate });
+            throw aggregate;
+          }
+        }
+        assert("ready").toBe("ready");
+      });
+    }, screen.container);
+    expect(attempts).toBe(2);
+    expect(report.trace.some((entry) => entry.name.includes("loading"))).toBe(false);
+    expect(report.trace.some((entry) => entry.name.includes("ready"))).toBe(true);
+  },
+);
