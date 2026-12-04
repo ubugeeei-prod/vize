@@ -299,13 +299,15 @@ fn mixed_native_lowered_and_legacy_roots_keep_l2_and_relief_fallback_packets() {
             assert_eq!(constructions.len(), 2, "{constructions:?}");
             let expected = original.lint_jsx(source, "Mixed.tsx", lang);
             assert_eq!(format!("{result:?}"), format!("{expected:?}"));
+            let names: Vec<_> = result
+                .diagnostics
+                .iter()
+                .filter(|row| row.rule_name == IR_META.name || row.rule_name == LOWERED_META.name)
+                .map(|row| row.rule_name)
+                .collect();
             assert_eq!(
-                result
-                    .diagnostics
-                    .iter()
-                    .filter(|row| row.rule_name.starts_with("test/shared-"))
-                    .count(),
-                9
+                names,
+                [IR_META.name, LOWERED_META.name, IR_META.name].repeat(3)
             );
             assert_eq!(
                 std::mem::take(&mut *trace.lock().unwrap()),
@@ -317,7 +319,7 @@ fn mixed_native_lowered_and_legacy_roots_keep_l2_and_relief_fallback_packets() {
 
 #[cfg(feature = "retained-tsrx")]
 #[test]
-fn prepared_regions_match_the_independent_unshared_consumer_including_no_regions() {
+fn prepared_tsrx_regions_match_the_independent_unshared_consumer_including_no_regions() {
     let trace = Trace::default();
     let reference_trace = Trace::default();
     let actual = linter(true, true, &trace);

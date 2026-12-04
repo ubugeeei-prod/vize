@@ -5,10 +5,30 @@ import { validateJsxDispatch } from "../../tools/support/compat/davinci/lib/rule
 import { matchBraceBlock } from "../../tools/support/compat/davinci/lib/rule-parity-rust-text.ts";
 import { stripRust } from "../../tools/support/compat/davinci/lib/rust-source.ts";
 
-const engine = fs.readFileSync(
+const engineOwner = fs.readFileSync(
   new URL("../../crates/vize_patina/src/linter/engine.rs", import.meta.url),
   "utf8",
 );
+const markupOwner = fs.readFileSync(
+  new URL("../../crates/vize_patina/src/linter/engine/jsx.rs", import.meta.url),
+  "utf8",
+);
+const engine = `${engineOwner}\n${markupOwner}`;
+
+void test("the moved markup phase remains wired to its actual source owner", () => {
+  assert.doesNotThrow(() => validateJsxDispatch(engineOwner, markupOwner));
+  assert.throws(() => validateJsxDispatch(engineOwner), /expected one lint_jsx_without_types/u);
+  assert.throws(() => validateJsxDispatch(markupOwner), /expected one lint_jsx/u);
+  assert.throws(
+    () => validateJsxDispatch(engineOwner.replace("mod jsx;", "mod absent;"), markupOwner),
+    /owned JSX module declaration/u,
+  );
+  assert.throws(
+    () => validateJsxDispatch(`${engineOwner}\nfn lint_jsx_without_types() {}`, markupOwner),
+    /owned JSX module/u,
+  );
+  assert.throws(() => validateJsxDispatch(engineOwner, ""), /expected one lint_jsx_without_types/u);
+});
 
 function bodyRange(source: string, name: string): [number, number] {
   const stripped = stripRust(source);

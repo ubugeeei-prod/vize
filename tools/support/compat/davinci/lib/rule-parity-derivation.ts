@@ -69,7 +69,7 @@ export function derivationSection(model: DispatchModel): string[] {
   lines.push(
     "- **lint_jsx() (JSX/TSX path)** — markup membership is derived from the" +
       " three-lane partition in `Linter::lint_jsx_without_types`" +
-      " (`linter/engine.rs`): `ir` = overrides" +
+      " (`linter/engine/jsx.rs`): `ir` = overrides" +
       " `as_markup_rule` → runs over the zero-cost OXC projection;" +
       " `ir-lowered` = additionally `jsx_needs_lowering() == true` → runs over" +
       " the lowered relief AST via the markup visitor; `fallback` = no markup" +
