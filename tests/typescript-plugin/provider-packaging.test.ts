@@ -10,6 +10,7 @@ import {
   assertPackageOutput,
   checkBuildReceipt,
   digest,
+  nativeImageMaximum,
   pinnedReleaseCandidate,
   providerFiles,
   stageProvider,
@@ -243,6 +244,94 @@ void test("a release rerun accepts the receipt built for the pinned candidate, n
     );
     assert.throws(() =>
       stageProvider(root, artifacts, path.join(temporary, "foreign"), moved, target, pinned),
+    );
+  } finally {
+    fs.rmSync(temporary, { recursive: true, force: true });
+  }
+});
+void test("a native image past 100MB stages and passes the bundled loader's integrity gate", () => {
+  // Release run 47373150985: the win32-x64 image (99,658,752 bytes at v0.839.0) passed
+  // 100,000,000 bytes. Packaging refused it, and the shipped loader held the same bound.
+  const require = createRequire(import.meta.url);
+  const target = "x86_64-pc-windows-msvc",
+    node = targets[target].node;
+  assert.equal(nativeImageMaximum, 140_000_000);
+  assert.equal(
+    require(path.join(root, "npm/typescript-plugin/provider.cjs")).nativeImageLimit,
+    nativeImageMaximum,
+  );
+  // Stage an image of this size into an authenticated extension layout and report
+  // how far the bundled loader gets with it.
+  const loaderError = (bytes: number) => {
+    const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "vize-provider-image-bound-"));
+    try {
+      const artifacts = path.join(temporary, "artifacts"),
+        extension = path.join(temporary, "extension"),
+        plugin = path.join(extension, "node_modules/@vizejs/typescript-vue-plugin");
+      fs.mkdirSync(artifacts);
+      fs.mkdirSync(plugin, { recursive: true });
+      const image = Buffer.alloc(bytes);
+      image.write(`controlled test image for ${target}: ${token}`);
+      const receipt: BuildReceipt = {
+        schema: "vize.nativeBuildReceipt.v1",
+        source,
+        releaseVersion: version,
+        rustTarget: target,
+        nodeFile: node,
+        bytes,
+        sha256: digest(image),
+        nativeBuildToken: token,
+      };
+      fs.writeFileSync(path.join(artifacts, node), image);
+      fs.writeFileSync(
+        path.join(artifacts, `build-receipt.${target}.json`),
+        JSON.stringify(receipt),
+      );
+      const staged = stageProvider(
+        root,
+        artifacts,
+        path.join(extension, "native/typescript-projection"),
+        source,
+        target,
+      );
+      assert.equal(staged.files.find((entry) => entry.path === node)?.bytes, bytes);
+      for (const name of ["provider.cjs", "package.json"])
+        fs.copyFileSync(path.join(root, "npm/typescript-plugin", name), path.join(plugin, name));
+      fs.writeFileSync(
+        path.join(extension, "package.json"),
+        JSON.stringify({
+          name: "vize",
+          publisher: "ubugeeei",
+          version,
+          main: "./dist/extension.cjs",
+          contributes: { typescriptServerPlugins: [{ name: "@vizejs/typescript-vue-plugin" }] },
+        }),
+      );
+      const { error } = require(path.join(plugin, "provider.cjs")).loadNative(temporary);
+      return String(error)
+        .replaceAll(fs.realpathSync(temporary), "<root>")
+        .replaceAll(temporary, "<root>");
+    } finally {
+      fs.rmSync(temporary, { recursive: true, force: true });
+    }
+  };
+  // Neither controlled image is loadable. One past the old bound must fail where a
+  // small one does, in the platform loader, not in the integrity gate before it.
+  const small = loaderError(1_000_000);
+  assert.notEqual(small, `Bundled native provider changed: ${node}`);
+  assert.equal(loaderError(100_000_001), small);
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "vize-provider-image-bound-"));
+  try {
+    const artifacts = path.join(temporary, "artifacts");
+    fs.mkdirSync(artifacts);
+    const { receipt } = artifact(target);
+    fs.writeFileSync(path.join(artifacts, `build-receipt.${target}.json`), JSON.stringify(receipt));
+    // A sparse file: the bound is checked on the size, before any byte is read.
+    fs.writeFileSync(path.join(artifacts, node), "");
+    fs.truncateSync(path.join(artifacts, node), nativeImageMaximum + 1);
+    assert.throws(
+      () => stageProvider(root, artifacts, path.join(temporary, "stage"), source, target),
+      { message: `File exceeds its bounded size policy: ${path.join(artifacts, node)}` },
     );
   } finally {
     fs.rmSync(temporary, { recursive: true, force: true });

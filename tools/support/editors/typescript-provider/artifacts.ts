@@ -1,9 +1,15 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { artifactName, LAUNCHER_NAME, platformOf } from "../../github/native-cli.ts";
 
+const provider = createRequire(import.meta.url)(
+  "../../../../npm/typescript-plugin/provider.cjs",
+) as { nativeImageLimit: number };
+/** The bound the shipped loader enforces on a bundled image, so packaging cannot ship one it refuses. */
+export const nativeImageMaximum = provider.nativeImageLimit;
 export const targets: Record<string, { platform: string; node: string }> = {
   "x86_64-apple-darwin": { platform: "darwin-x64", node: "vize-vitrine.darwin-x64.node" },
   "aarch64-apple-darwin": { platform: "darwin-arm64", node: "vize-vitrine.darwin-arm64.node" },
@@ -81,7 +87,7 @@ export function assertPackageOutput(root: string, output: string): void {
     "Write platform VSIX outputs outside editors/vscode: VSCE prepublish rebuilds dist, and prior target archives must not enter the next package",
   );
 }
-export function regularBytes(file: string, maximum = 100_000_000): Buffer {
+export function regularBytes(file: string, maximum: number): Buffer {
   const stat = fs.lstatSync(file);
   assert(stat.isFile() && !stat.isSymbolicLink(), `Expected a physical regular file: ${file}`);
   assert(stat.size <= maximum, `File exceeds its bounded size policy: ${file}`);
@@ -166,7 +172,7 @@ export function stageProvider(
     "Extension and adapter versions differ",
   );
   const build = readJson(path.join(artifactDir, `build-receipt.${target}.json`)) as BuildReceipt;
-  const image = regularBytes(path.join(artifactDir, targets[target].node));
+  const image = regularBytes(path.join(artifactDir, targets[target].node), nativeImageMaximum);
   const recorded = providerSource(source, pinnedSource);
   checkBuildReceipt(build, image, source, version, target, pinnedSource);
   const fileBytes: Array<readonly [string, Buffer]> = providerFiles.map((file) => [

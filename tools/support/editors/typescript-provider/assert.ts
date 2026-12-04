@@ -7,6 +7,7 @@ import {
   checkBuildReceipt,
   compareNames,
   digest,
+  nativeImageMaximum,
   providerFiles,
   providerPrefix,
   providerSchema,
@@ -17,7 +18,7 @@ import {
   type ProviderReceipt,
 } from "./artifacts.ts";
 
-export const zipBytes = (vsix: string, name: string, maximum = 100_000_000): Buffer =>
+export const zipBytes = (vsix: string, name: string, maximum: number): Buffer =>
   execFileSync(
     "unzip",
     [
@@ -77,7 +78,11 @@ export function assertPlatformVsix(
     [...names, "provider.json"].map((name) => `${providerPrefix}${name}`).sort(compareNames),
   );
   for (const file of receipt.files) {
-    const bytes = zipBytes(vsix, `${providerPrefix}${file.path}`);
+    const bytes = zipBytes(
+      vsix,
+      `${providerPrefix}${file.path}`,
+      file.path === receipt.nodeFile ? nativeImageMaximum : 2_000_000,
+    );
     assert.equal(bytes.length, file.bytes, `VSIX ${file.path} byte length mismatch`);
     assert.equal(digest(bytes), file.sha256, `VSIX ${file.path} hash mismatch`);
     if (providerFiles.includes(file.path as (typeof providerFiles)[number]))
@@ -87,7 +92,7 @@ export function assertPlatformVsix(
         `VSIX ${file.path} differs from canonical source`,
       );
   }
-  const image = zipBytes(vsix, `${providerPrefix}${receipt.nodeFile}`);
+  const image = zipBytes(vsix, `${providerPrefix}${receipt.nodeFile}`, nativeImageMaximum);
   const build = JSON.parse(
     zipBytes(vsix, `${providerPrefix}build.json`, 1_000_000).toString(),
   ) as BuildReceipt;

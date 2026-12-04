@@ -14,6 +14,9 @@ const canonicalFiles = [
   "language-projection.js",
   "language-projection.d.ts",
 ];
+// One bundled native image. Packaging stages under this same bound, and the 50MB
+// platform VSIX budget is reached first: images compress to about a third there.
+const nativeImageLimit = 140_000_000;
 const targets = {
   "x86_64-apple-darwin": ["darwin-x64", "vize-vitrine.darwin-x64.node"],
   "aarch64-apple-darwin": ["darwin-arm64", "vize-vitrine.darwin-arm64.node"],
@@ -100,7 +103,7 @@ function bundledProvider(root) {
       !stat.isFile() ||
       stat.isSymbolicLink() ||
       stat.size !== file.bytes ||
-      stat.size > (file.path === receipt.nodeFile ? 100_000_000 : 2_000_000) ||
+      stat.size > (file.path === receipt.nodeFile ? nativeImageLimit : 2_000_000) ||
       createHash("sha256").update(fs.readFileSync(filename)).digest("hex") !== file.sha256
     )
       throw new Error(`Bundled native provider changed: ${file.path}`);
@@ -198,4 +201,4 @@ function loadNative(projectRoot, nativePath) {
     return { error: cause instanceof Error ? cause.message : String(cause) };
   }
 }
-module.exports = { loadNative };
+module.exports = { loadNative, nativeImageLimit };
