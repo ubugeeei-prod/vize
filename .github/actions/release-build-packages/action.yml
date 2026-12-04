@@ -14,7 +14,7 @@ runs:
       run: node tools/support/github/vp-install.ts --filter 'vize-workspace' --filter './npm/cli...' --filter './npm/create-fresco...' --filter './npm/builder/vite...' --filter './npm/linter/oxlint...' --filter './npm/builder/unplugin...' --filter './npm/fresco...' --filter './npm/mcp-musea...' --filter './npm/builder/vite-musea...' --filter './npm/builder/rspack...' --filter './npm/framework/musea-nuxt...' --filter './npm/framework/nuxt-lint-config...' --filter './npm/framework/nuxt...' --filter './npm/compose/core...' --filter './npm/compose/router...' --filter './npm/compose/data...' --filter './npm/ui...' --filter './npm/builder/babel...' --filter './npm/lib/*' --filter './tools...'
     - name: Build release npm packages
       shell: bash
-      run: node tools/support/github/run-many.ts vp run --filter './npm/cli' build -- vp run --filter './npm/create-fresco' build -- vp run --filter './npm/builder/vite' build -- vp run --filter './npm/linter/oxlint' build -- vp run --filter './npm/builder/unplugin' build -- vp run --filter './npm/fresco' build -- vp run --filter './npm/mcp-musea' build -- vp run --filter './npm/builder/vite-musea' build -- vp run --filter './npm/builder/vite-musea' build:gallery -- vp run --filter './npm/builder/rspack' build -- vp run --filter './npm/framework/musea-nuxt' build -- vp run --filter './npm/framework/nuxt-lint-config' build -- vp run --filter './npm/framework/nuxt' build -- vp run --filter './npm/compose/core' build -- vp run --filter './npm/compose/router' build -- vp run --filter './npm/compose/data' build -- vp run --filter './npm/ui' build -- vp run --filter './npm/builder/babel' build -- node tools/commands/lib/build.ts npm/lib/button npm/lib/events
+      run: node tools/support/github/run-many.ts vp run --filter './npm/cli' build -- vp run --filter './npm/create-fresco' build -- vp run --filter './npm/builder/vite' build -- vp run --filter './npm/linter/oxlint' build -- vp run --filter './npm/builder/unplugin' build -- vp run --filter './npm/fresco' build -- vp run --filter './npm/mcp-musea' build -- vp run --filter './npm/builder/vite-musea' build -- vp run --filter './npm/builder/vite-musea' build:gallery -- vp run --filter './npm/builder/rspack' build -- vp run --filter './npm/framework/musea-nuxt' build -- vp run --filter './npm/framework/nuxt-lint-config' build -- vp run --filter './npm/framework/nuxt' build -- vp run --filter './npm/compose/core' build -- vp run --filter './npm/compose/router' build -- vp run --filter './npm/compose/data' build -- vp run --filter './npm/ui' build -- vp run --filter './npm/builder/babel' build -- node tools/commands/lib/build.ts --all
     - name: Upload npm packages
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
       with:
@@ -38,8 +38,7 @@ runs:
           npm/ui
           npm/plugin-sdk
           npm/builder/babel
-          npm/lib/button
-          npm/lib/events
+          npm/lib/*
           !npm/**/node_modules
         if-no-files-found: error
         compression-level: 1

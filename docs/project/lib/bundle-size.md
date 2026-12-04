@@ -6,14 +6,27 @@
 `tests/tooling/lib-bundle-size.test.ts` で計測しています。Vue を外部参照にした
 ES2022 の最小出力であり、Vue を含む完成アプリや CLI で取得したアプリ全体の値ではありません。
 
-| 配布単位                    | JavaScript |  gzip |  CSS |
-| --------------------------- | ---------: | ----: | ---: |
-| `events/use-event-listener` |      491 B | 303 B |  0 B |
-| `button`                    |      644 B | 383 B | 13 B |
+| 配布単位                    | JavaScript |   gzip |  CSS |
+| --------------------------- | ---------: | -----: | ---: |
+| `events/use-event-listener` |      491 B |  303 B |  0 B |
+| `button`                    |      644 B |  383 B | 13 B |
+| `dialog`                    |     1489 B |  800 B | 13 B |
+| `state/atom`                |      171 B |  140 B |  0 B |
+| `state/create-store`        |     1089 B |  605 B |  0 B |
+| `state/use-atom`            |      172 B |  135 B |  0 B |
+| `fetch/create-fetch`        |     1793 B |  910 B |  0 B |
+| `fetch/use-fetch`           |      743 B |  435 B |  0 B |
+| `query/define-query`        |      850 B |  438 B |  0 B |
+| `query/create-query-client` |     4333 B | 1660 B |  0 B |
+| `query/use-query`           |     1482 B |  746 B |  0 B |
+| `query/use-mutation`        |      698 B |  427 B |  0 B |
+| `validation/schema`         |      443 B |  289 B |  0 B |
+| `validation/use-validation` |      647 B |  392 B |  0 B |
 
 Vite+ core 0.1.24、Vue SFC compiler 3.5.35、Node 26.13.1 での初期計測です。
 CSS の 13 B はビルドツールが付けるマーカーだけで、編集用セレクターの宣言はありません。
-CI は同じ固定ツールチェーンでサイズ上限と未使用時の除去を確認します。
+CI は同じ固定ツールチェーンで各入口のサイズ上限と未使用時の除去を確認します。
+Composable の全入口について、未使用時の出力が基準と完全に一致することを検証します。
 Brotli、完成アプリとの差分、複数部品の共有、ほかのバンドラーは未計測です。
 
 ## 依存関係を機能ごとに分ける

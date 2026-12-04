@@ -5,6 +5,8 @@ import { test } from "node:test";
 
 import { parseAllDocuments } from "yaml";
 
+import { sourceLibraryNames } from "../../tools/support/lib/packages.ts";
+
 const root = new URL("../../", import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, root));
 
@@ -52,7 +54,7 @@ void test("modular libraries add only their importers, browser test tools, and b
     const current = parseAllDocuments(after.toString()).map((document) => document.toJS());
     const graph = current.find((document) => document.importers?.tools);
     const prior = previous.find((document) => document.importers?.tools);
-    for (const name of ["npm/lib/button", "npm/lib/events"]) {
+    for (const name of sourceLibraryNames.map((name) => `npm/lib/${name}`)) {
       assert.ok(graph.importers[name]);
       assert.equal(prior.importers[name], undefined);
       delete graph.importers[name];

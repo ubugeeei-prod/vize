@@ -99,3 +99,53 @@ void test("an unused subscription adds no implementation code to the application
   const baseline = await bundle("export const present = true;");
   assert.deepEqual(code, baseline);
 });
+
+const sourceBudgets = [
+  ["state", "atom", 600, 350],
+  ["state", "create-store", 3000, 1300],
+  ["state", "use-atom", 600, 350],
+  ["fetch", "create-fetch", 3500, 1600],
+  ["fetch", "use-fetch", 1800, 850],
+  ["query", "define-query", 1800, 850],
+  ["query", "create-query-client", 6500, 2400],
+  ["query", "use-query", 2200, 1000],
+  ["query", "use-mutation", 1800, 850],
+  ["validation", "schema", 1000, 550],
+  ["validation", "use-validation", 1800, 850],
+] as const;
+
+for (const [name, entry, rawBudget, gzipBudget] of sourceBudgets) {
+  void test(`${name}/${entry} stays within its independent production budget`, async (t) => {
+    const file = path.join(root, "npm/lib", name, "src", `${entry}.ts`);
+    const { code } = await bundle(`export * from ${JSON.stringify(file)};`);
+    withinBudget(code, rawBudget, gzipBudget);
+    t.diagnostic(
+      `${name}/${entry}: ${Buffer.byteLength(code)} bytes, ${gzipSync(code).length} gzip bytes; Vue external`,
+    );
+    const unused = await bundle(
+      `import * as unused from ${JSON.stringify(file)}; export const present = true;`,
+    );
+    assert.deepEqual(unused, await bundle("export const present = true;"));
+  });
+}
+
+void test("the dialog includes native interactions without a theme or other library code", async (t) => {
+  const file = path.join(root, "npm/lib/dialog/src/dialog.vue");
+  const { descriptor } = parse(readFileSync(file, "utf8"), { filename: file });
+  const compiled = compileScript(descriptor, { id: "vize-dialog", inlineTemplate: true });
+  const { code, css } = await bundle(
+    compiled.content,
+    descriptor.styles
+      .map(
+        (style) =>
+          compileStyle({ source: style.content, filename: file, id: "vize-dialog", scoped: true })
+            .code,
+      )
+      .join("\n"),
+  );
+  withinBudget(code, 3500, 1500);
+  assert.match(css, /^(?:\s|\/\*\$vite\$:\d+\*\/)*$/);
+  t.diagnostic(
+    `dialog: ${Buffer.byteLength(code)} bytes, ${gzipSync(code).length} gzip bytes, ${Buffer.byteLength(css)} CSS bytes; Vue external`,
+  );
+});

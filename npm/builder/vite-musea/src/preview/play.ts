@@ -38,8 +38,10 @@ function __museaCreatePlayContext(canvasElement) {
       return labelledBy.split(/\s+/).map((id) => document.getElementById(id)?.textContent || '').join(' ');
     }
     return element.getAttribute?.('aria-label')
+      || [...(element.labels || [])].map((label) => label.textContent || '').join(' ')
       || element.getAttribute?.('alt')
       || element.getAttribute?.('title')
+      || (element.tagName === 'INPUT' ? element.value : '')
       || element.textContent
       || '';
   };
@@ -50,10 +52,16 @@ function __museaCreatePlayContext(canvasElement) {
     if (tag === 'img') return 'img';
     if (tag === 'select') return 'combobox';
     if (tag === 'textarea') return 'textbox';
+    if (tag === 'dialog') return 'dialog';
+    if (tag === 'output') return 'status';
     if (tag === 'input') {
       const type = (element.getAttribute('type') || 'text').toLowerCase();
       if (type === 'checkbox') return 'checkbox';
       if (type === 'radio') return 'radio';
+      if (type === 'hidden') return null;
+      if (type === 'range') return 'slider';
+      if (type === 'number') return 'spinbutton';
+      if (type === 'search') return 'searchbox';
       if (type === 'button' || type === 'submit' || type === 'reset') return 'button';
       return 'textbox';
     }
@@ -64,6 +72,8 @@ function __museaCreatePlayContext(canvasElement) {
   };
   const allElements = () => [canvasElement, ...canvasElement.querySelectorAll('*')];
   const queryAllByRole = (role, options = {}) => allElements().filter((element) => {
+    const style = getComputedStyle(element);
+    if (element.closest('[hidden],[inert],[aria-hidden="true"]') || style.visibility === 'hidden' || !element.getClientRects().length) return false;
     const actual = element.getAttribute?.('role') || implicitRole(element);
     return actual === role && (options.name === undefined || matchesText(accessibleName(element), options.name));
   });
@@ -155,12 +165,31 @@ function __museaCreatePlayContext(canvasElement) {
     };
     return api;
   };
+  const waitFor = async (assert, options = {}) => {
+    const timeout = options.timeout ?? 1000;
+    const interval = options.interval ?? 16;
+    if (!Number.isFinite(timeout) || timeout < 0 || !Number.isFinite(interval) || interval <= 0) {
+      throw new RangeError('waitFor requires a nonnegative timeout and a positive interval');
+    }
+    const startedAt = performance.now();
+    while (true) {
+      const checkpoint = trace.length;
+      try {
+        return await assert();
+      } catch (error) {
+        if (performance.now() - startedAt >= timeout) throw error;
+        trace.length = checkpoint;
+        await new Promise((resolve) => setTimeout(resolve, interval));
+      }
+    }
+  };
   return {
     canvas,
     canvasElement,
     user: userEvent,
     userEvent,
     expect: (actual) => createExpectation(actual),
+    waitFor,
     step: (name, run) => record('step', String(name), undefined, run),
     __museaReport: () => ({ trace: trace.map((entry) => ({ ...entry })) }),
   };
