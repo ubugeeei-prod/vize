@@ -33,7 +33,7 @@ fn downstream_expression_variants_and_public_literals_remain_source_compatible()
         is_ref_transformed: false,
     };
     let mut compound = CompoundExpressionNode {
-        children: Vec::new_in(&arena),
+        children: Vec::new_in(&&arena),
         loc: SourceLocation::STUB,
         identifiers: None,
         is_handler_key: false,
@@ -42,8 +42,10 @@ fn downstream_expression_variants_and_public_literals_remain_source_compatible()
     };
     compound
         .children
-        .push(CompoundExpressionChild::Simple(Box::new_in(simple, &arena)));
-    let child = CompoundExpressionChild::Compound(Box::new_in(compound, &arena));
+        .push(CompoundExpressionChild::Simple(Box::new_in(
+            simple, &&arena,
+        )));
+    let child = CompoundExpressionChild::Compound(Box::new_in(compound, &&arena));
     assert_eq!(compound_kind(&child), "compound");
 }
 

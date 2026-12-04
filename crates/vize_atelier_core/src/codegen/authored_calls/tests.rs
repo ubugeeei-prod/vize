@@ -18,7 +18,7 @@ fn body<'a>(allocator: &'a Allocator) -> Box<'a, ElementNode<'a>> {
             "i",
             SourceLocation::new(PREFIX.len() as u32, (PREFIX.len() + 4) as u32),
         ),
-        allocator,
+        &allocator,
     )
 }
 
@@ -145,7 +145,7 @@ fn empty_carrier_uses_full_module_map_basis_with_a_globally_spanned_root_substri
     root.loc = SourceLocation::new(start, start + 4);
     root.children.push(TemplateChildNode::Element(Box::new_in(
         ElementNode::new(&allocator, "i", root.loc.clone()),
-        &allocator,
+        &&allocator,
     )));
     let calls = AuthoredElementCalls::new(FULL_SOURCE);
     assert!(calls.is_empty());

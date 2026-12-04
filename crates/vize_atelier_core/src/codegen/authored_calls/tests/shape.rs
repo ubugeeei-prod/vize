@@ -14,14 +14,14 @@ fn expression<'a>(allocator: &'a Allocator, code: &'a str) -> TemplateChildNode<
     expression
         .children
         .push(CompoundExpressionChild::String(code));
-    TemplateChildNode::CompoundExpression(Box::new_in(expression, allocator))
+    TemplateChildNode::CompoundExpression(Box::new_in(expression, &allocator))
 }
 
 fn template<'a>(allocator: &'a Allocator, child: TemplateChildNode<'a>) -> TemplateChildNode<'a> {
     let mut node = ElementNode::new(allocator, "template", SourceLocation::STUB);
     node.tag_type = ElementType::Template;
     node.children.push(child);
-    TemplateChildNode::Element(Box::new_in(node, allocator))
+    TemplateChildNode::Element(Box::new_in(node, &allocator))
 }
 
 fn conditional<'a>(
@@ -32,13 +32,13 @@ fn conditional<'a>(
     branch.children.push(child);
     let mut node = IfNode::new(allocator, SourceLocation::STUB);
     node.branches.push(branch);
-    TemplateChildNode::If(Box::new_in(node, allocator))
+    TemplateChildNode::If(Box::new_in(node, &allocator))
 }
 
 fn simple<'a>(allocator: &'a Allocator, content: &'a str) -> ExpressionNode<'a> {
     ExpressionNode::Simple(Box::new_in(
         SimpleExpressionNode::new(content, false, SourceLocation::STUB),
-        allocator,
+        &allocator,
     ))
 }
 
@@ -54,11 +54,11 @@ fn list<'a>(allocator: &'a Allocator, child: TemplateChildNode<'a>) -> TemplateC
             None,
             None,
         ),
-        children: vize_l0::Vec::new_in(allocator),
+        children: vize_l0::Vec::new_in(&allocator),
         loc: SourceLocation::STUB,
     };
     node.children.push(child);
-    TemplateChildNode::For(Box::new_in(node, allocator))
+    TemplateChildNode::For(Box::new_in(node, &allocator))
 }
 
 #[test]
@@ -97,7 +97,7 @@ fn list_key_classification_and_template_unwrap_do_not_steal_body_props() {
         let mut key = AttributeNode::new("key", SourceLocation::STUB);
         key.value = Some(TextNode::new("row", SourceLocation::STUB));
         body.props
-            .push(PropNode::Attribute(Box::new_in(key, &allocator)));
+            .push(PropNode::Attribute(Box::new_in(key, &&allocator)));
         let mut actual = context(attach(&body), false);
         let child = TemplateChildNode::Element(body);
         let child = if wrapped {
@@ -129,7 +129,7 @@ fn parent_static_cache_cannot_cache_an_authored_call_as_a_static_body() {
     let body = body(&allocator);
     let mut actual = context(attach(&body), false);
     actual.static_cache = true;
-    let mut children = vize_l0::Vec::new_in(&allocator);
+    let mut children = vize_l0::Vec::new_in(&&allocator);
     children.push(TemplateChildNode::Element(body));
     crate::codegen::children::generate_children(&mut actual, &children);
     assert_eq!(
