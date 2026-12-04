@@ -5,6 +5,7 @@ import { syncBuiltinESMExports } from "node:module";
 import { constants, tmpdir } from "node:os";
 import { join, posix } from "node:path";
 import { test } from "node:test";
+import { kernelPrefixObserver } from "./support/kernel-prefix-observation.ts";
 import { gitObjectId } from "../../tools/support/compat/github/canonical-corpus-inventory.mjs";
 import { nativeWalkIdentity } from "../../tools/support/compat/github/canonical-corpus-finite-walk.mjs";
 import {
@@ -89,8 +90,13 @@ await test("a refused owned non-Vue regular leaf needs exact raw metadata and in
     });
     syncBuiltinESMExports();
     let raw: NativeObservation | undefined;
+    const retain = kernelPrefixObserver("ignored-leaf", root, nodes, children);
     const actual = collectNativePhysical(root, nodes, children, (value) => {
       raw = value;
+      const evidence = retain(value);
+      fs.writeFileSync(join(evidence, "original-vector.nul"), vector);
+      fs.writeFileSync(join(evidence, "original-collector.rs"), harness);
+      fs.copyFileSync(join(root, "original"), join(evidence, "original-collector"));
     });
     // Import the new archive API only after admission. The identical test can
     // therefore exercise the frozen base and fail at its original refusal.
