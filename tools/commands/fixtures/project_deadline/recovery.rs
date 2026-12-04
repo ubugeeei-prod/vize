@@ -200,7 +200,7 @@ pub fn recover(directory: &Path) -> Result<bool, String> {
 
 #[cfg(all(test, target_os = "linux"))]
 mod tests {
-    use super::super::{state_directory, supervise};
+    use super::super::{state_directory, supervise, supervise_with_elapsed};
     use super::*;
     use std::{
         process::{Child, Command},
@@ -279,10 +279,53 @@ mod tests {
     fn sequential_real_children_share_one_parent_deadline() {
         let sandbox = Sandbox::new();
         let state = sandbox.state();
+        let ready = state.join("second-child-ready.json");
         let mut command = node("run-sequential-children.cjs");
-        assert!(supervise_ms(&mut command, &state, 600));
+        command.arg(&ready);
+        let started = Instant::now();
+        let budget = Duration::from_millis(600);
+        let setup_timed_out = std::cell::Cell::new(false);
+        // Advance the one parent clock only after both real children have run.
+        // Node startup and scheduling cannot choose the expected trace prefix.
+        let elapsed = || {
+            if ready.is_file() {
+                budget
+            } else if started.elapsed() >= Duration::from_secs(4) {
+                setup_timed_out.set(true);
+                budget
+            } else {
+                Duration::ZERO
+            }
+        };
+        assert!(supervise_with_elapsed(&mut command, &state, budget, elapsed).unwrap());
+        assert!(
+            !setup_timed_out.get(),
+            "sequential child fixture did not become ready"
+        );
+        assert!(
+            started.elapsed() < Duration::from_secs(4),
+            "real supervisor exceeded cleanup allowance"
+        );
         let output = fs::read_to_string(state.join("producer-stdout.bin")).unwrap();
         assert_eq!(output, "first start\nfirst done\nsecond start\n");
+        let child: Value = serde_json::from_slice(&fs::read(ready).unwrap()).unwrap();
+        let first = child["firstPid"].as_u64().unwrap();
+        let second = child["secondPid"].as_u64().unwrap();
+        assert!(first > 0 && second > 0 && first != second);
+        let evidence: Value =
+            serde_json::from_slice(&fs::read(state.join("supervisor.json")).unwrap()).unwrap();
+        assert_eq!(child["parentPid"], evidence["workerPid"]);
+        assert_eq!(evidence["budgetMs"], 600);
+        assert_eq!(evidence["elapsedMs"], 600);
+        assert_eq!(evidence["timedOut"], true);
+        assert_eq!(evidence["cleanup"]["allWritersStopped"], true);
+        assert!(
+            evidence["cleanup"]["members"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|member| member[0].as_u64() == Some(second))
+        );
     }
     #[test]
     fn separate_owned_process_groups_die_and_unrelated_sentinel_survives() {
