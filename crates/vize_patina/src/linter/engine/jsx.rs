@@ -197,18 +197,18 @@ impl Linter {
                 result = Self::merge_pending_results(result, lower_diags);
             }
 
-            let ir_batch = std::cell::OnceCell::new();
-            let lowered_batch = std::cell::OnceCell::new();
+            let mut ir_batch = None;
+            let mut lowered_batch = None;
             for lowered_root in lowered.roots() {
                 let markup = lowered_root.markup();
                 for (rules, batch, analysis) in [
-                    (&ir_rules, &ir_batch, analysis),
-                    (&lowered_rules, &lowered_batch, None),
+                    (&ir_rules, &mut ir_batch, analysis),
+                    (&lowered_rules, &mut lowered_batch, None),
                 ] {
                     if rules.is_empty() {
                         continue;
                     }
-                    let rules = batch.get_or_init(|| MarkupRules::new(rules));
+                    let rules = batch.get_or_insert_with(|| MarkupRules::new(rules));
                     let markup_result = match &markup {
                         Some(markup) => self
                             .lint_markup_l2(&allocator, source, filename, markup, analysis, rules),
