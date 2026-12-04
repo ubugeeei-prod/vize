@@ -1,4 +1,5 @@
 use super::*;
+use alloc::vec;
 use vize_l0::{SourceRoot, String};
 
 fn snapshot(text: &str) -> VersionedSource<'_, (&str, u64)> {
