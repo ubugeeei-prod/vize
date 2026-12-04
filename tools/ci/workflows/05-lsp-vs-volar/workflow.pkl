@@ -168,7 +168,7 @@ jobs {
       }
       new Dynamic {
         name = "Validate measurement evidence contracts"
-        run = "node --test tests/tooling/lsp-vs-volar-evidence.test.ts tests/tooling/lsp-vs-volar-scale.test.ts tests/tooling/lsp-process-memory.test.ts"
+        run = ci.workflowScript("validate-measurement-evidence-contracts.sh")
       }
       new Dynamic {
         name = "Build this commit"
