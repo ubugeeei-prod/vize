@@ -15,7 +15,7 @@ use vize_canon::{
 use super::super::{
     DiagnosticService,
     native::{
-        CombinedDiagnostics, NativeFamily, combine, has_blocking_parser_error,
+        CombinedDiagnostics, NativeFamily, ScriptSyntax, combine, has_blocking_parser_error,
         native_script_syntax, with_unavailable_hint,
     },
 };
@@ -34,7 +34,7 @@ pub(crate) struct PreparedInitialApiDiagnostics {
     opened: CorsaVueVirtualDocument,
     content: Arc<String>,
     sync: Vec<Diagnostic>,
-    native_script_syntax: bool,
+    script_syntax: ScriptSyntax,
     configuration: Vec<Diagnostic>,
 }
 
@@ -69,18 +69,16 @@ impl PreparedInitialApiDiagnostics {
             .into_iter()
             .filter_map(|diagnostic| finished_from_phased_lsp(&document.code, diagnostic, 0))
             .collect();
-        let mut native = assemble_corsa_diagnostics(&self.content, &[document], finished);
-        native.extend(
-            self.configuration
-                .iter()
-                .cloned()
-                .map(super::super::NativeDiagnostic::from),
+        let native = NativeFamily::answered(
+            assemble_corsa_diagnostics(&self.content, &[document], finished),
+            self.configuration.clone(),
+            self.script_syntax,
         );
-        let native = NativeFamily {
-            diagnostics: native,
-            owns_script_syntax: true,
-        };
-        combine(self.sync.clone(), self.native_script_syntax, Some(native))
+        combine(
+            self.sync.clone(),
+            self.script_syntax.is_native(),
+            Some(native),
+        )
     }
 }
 
@@ -159,8 +157,8 @@ impl DiagnosticService {
             request: Some(request),
             opened,
             content,
+            script_syntax: ScriptSyntax::of(state, uri, native_script_syntax),
             sync,
-            native_script_syntax,
             configuration: super::collect::configuration_disclosures(state),
         }))
     }
@@ -188,17 +186,11 @@ impl DiagnosticService {
             Self::collect_corsa_diagnostics_with_first_failure(state, uri, Some(failure)).await
         };
         let native = match result {
-            CorsaDiagnostics::Complete(mut native) => {
-                native.extend(
-                    super::collect::configuration_disclosures(state)
-                        .into_iter()
-                        .map(super::super::NativeDiagnostic::from),
-                );
-                NativeFamily {
-                    diagnostics: native,
-                    owns_script_syntax: true,
-                }
-            }
+            CorsaDiagnostics::Complete(native) => NativeFamily::answered(
+                native,
+                super::collect::configuration_disclosures(state),
+                ScriptSyntax::of(state, uri, native_script_syntax),
+            ),
             CorsaDiagnostics::Unavailable(hints) => NativeFamily {
                 diagnostics: hints.into_iter().map(Into::into).collect(),
                 owns_script_syntax: false,

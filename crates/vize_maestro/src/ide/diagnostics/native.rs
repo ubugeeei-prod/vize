@@ -11,8 +11,10 @@ use crate::{
 use tower_lsp::lsp_types::{Diagnostic, DiagnosticSeverity, Url};
 
 mod provenance;
+mod script_syntax;
 pub(super) mod timeout;
 pub(crate) use provenance::NativeDiagnostic;
+pub(crate) use script_syntax::ScriptSyntax;
 
 /// The native part of one result, kept to combine with a later sync set.
 pub(crate) struct NativeFamily {
@@ -165,23 +167,20 @@ impl DiagnosticService {
             tracing::info!("collect_async: Corsa diagnostics skipped (disabled by config)");
             return skipped(diagnostics);
         }
+        let script_syntax = ScriptSyntax::of(state, uri, native_script_syntax);
         let corsa_future = Self::collect_corsa_diagnostics(state, uri);
         let native = match corsa_future.await {
-            CorsaDiagnostics::Complete(mut corsa_diags) => {
+            CorsaDiagnostics::Complete(corsa_diags) => {
                 #[cfg(test)]
                 super::assembly_parity_custody::record(state, uri, "native_complete", || {
                     serde_json::json!(corsa_diags)
                 });
                 tracing::info!("corsa diagnostics count: {}", corsa_diags.len());
-                corsa_diags.extend(
-                    super::corsa::collect::configuration_disclosures(state)
-                        .into_iter()
-                        .map(NativeDiagnostic::from),
-                );
-                NativeFamily {
-                    diagnostics: corsa_diags,
-                    owns_script_syntax: true,
-                }
+                NativeFamily::answered(
+                    corsa_diags,
+                    super::corsa::collect::configuration_disclosures(state),
+                    script_syntax,
+                )
             }
             CorsaDiagnostics::Unavailable(hints) => {
                 #[cfg(test)]
