@@ -2,18 +2,24 @@ import assert from "node:assert/strict";
 import { stripVTControlCharacters } from "node:util";
 
 // This observer qualifies one immutable campaign, independently of its driver.
-export const HEAD = "26204a76cd5ae72384bc8c4ef81f629b6e6ec402";
+export const HEAD = "9cbf1233f0d29f5ebd1633ec7b120a93e41ed626";
 export const BASE = "70d043ca33307ce285157ed39a3f9ddc9bd62e4f";
 export const HARNESS = "crates/vize/src/commands/lint/tests/edit_selection/profile.rs";
-export const HARNESS_BLOB = "f927690a52a880bd9af8c9c2cae7ce7978b01d78";
+export const HARNESS_BLOB = "7f3045af93d74393042f38ab2edbd1922bc67a52";
 export const BASELINE_HARNESS_BLOB = "e27eaa8ae81475a44918ae12c8608a62a78dbfac";
 export const LARGE_HARNESS = "crates/vize/src/commands/lint/tests/edit_selection/profile/large.rs";
 export const LARGE_HARNESS_BLOB = "2892e32ca1b9280b18ad3400ccc1622c959547ee";
+export const MEDIUM_HARNESS =
+  "crates/vize/src/commands/lint/tests/edit_selection/profile/medium.rs";
+export const MEDIUM_HARNESS_BLOB = "9ffd3fbf1fa8f2073e70f547c179ff322f003402";
 export const TEST = "commands::lint::tests::edit_selection::profile::paired_fix_batches";
 export const LABELS = ["empty", "no-fix", "invalid", "one", "two", "16 reversed", "128 reversed"];
 export const LARGE_TEST =
   "commands::lint::tests::edit_selection::profile::large::paired_fix_batches_large_source";
 export const LARGE_LABELS = ["128KiB one", "128KiB two", "1MiB one", "1MiB two"];
+export const MEDIUM_TEST =
+  "commands::lint::tests::edit_selection::profile::medium::paired_fix_batches_medium_source";
+export const MEDIUM_LABELS = ["24B 3", "24B 4", "512B 8", "512B 9"];
 
 function positive(value) {
   const number = Number(value);

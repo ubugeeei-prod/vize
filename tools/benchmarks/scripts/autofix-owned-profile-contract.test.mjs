@@ -5,6 +5,8 @@ import {
   LABELS,
   LARGE_LABELS,
   LARGE_TEST,
+  MEDIUM_LABELS,
+  MEDIUM_TEST,
   TEST,
   releaseTestCommand,
   selectExecutable,
@@ -59,6 +61,26 @@ test("the separate large-source contract requires all four fixed cases and 124 r
     ),
   );
   assert.throws(() => validateOutput(largeStdout, largeStderr));
+});
+
+test("the separate medium-source contract retains all 124 spill-boundary pairs", () => {
+  const mediumStdout = stdout.replace(TEST, MEDIUM_TEST);
+  const mediumStderr = fixture(MEDIUM_LABELS);
+  const report = validateOutput(mediumStdout, mediumStderr, MEDIUM_TEST, MEDIUM_LABELS);
+  assert.equal(report.sample_count, 124);
+  assert.deepEqual(
+    report.cases.map(({ label }) => label),
+    MEDIUM_LABELS,
+  );
+  assert.throws(() => validateOutput(mediumStdout, mediumStderr, LARGE_TEST, LARGE_LABELS));
+  assert.throws(() =>
+    validateOutput(
+      mediumStdout,
+      mediumStderr.replace(/^sample 512B 9 pair=30 .+\n/mu, ""),
+      MEDIUM_TEST,
+      MEDIUM_LABELS,
+    ),
+  );
 });
 
 for (const [label, mutate] of [

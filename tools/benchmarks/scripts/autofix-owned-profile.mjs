@@ -23,6 +23,10 @@ import {
   LARGE_HARNESS_BLOB,
   LARGE_TEST,
   LARGE_LABELS,
+  MEDIUM_HARNESS,
+  MEDIUM_HARNESS_BLOB,
+  MEDIUM_TEST,
+  MEDIUM_LABELS,
   LABELS,
   TEST,
   releaseTestCommand,
@@ -185,6 +189,7 @@ try {
     "davinci/vize_l1/src/edit/selection/tests.rs",
     HARNESS,
     LARGE_HARNESS,
+    MEDIUM_HARNESS,
   ].map((file) => physicalBlob(head, file));
   assert.equal(
     manifest.source_files.find(({ file }) => file === HARNESS).blob,
@@ -196,8 +201,13 @@ try {
     LARGE_HARNESS_BLOB,
     "large source harness changed",
   );
+  assert.equal(
+    manifest.source_files.find(({ file }) => file === MEDIUM_HARNESS).blob,
+    MEDIUM_HARNESS_BLOB,
+    "medium source harness changed",
+  );
   const harness = readFileSync(path.join(head, HARNESS));
-  const addedModule = Buffer.from("\nmod large;\n");
+  const addedModule = Buffer.from("\nmod large;\nmod medium;\n");
   assert(harness.subarray(-addedModule.length).equals(addedModule));
   const originalHarness = harness.subarray(0, -addedModule.length);
   assert.equal(
@@ -306,6 +316,12 @@ try {
       labels: LARGE_LABELS,
       reportFile: "large-report.json",
     },
+    {
+      label: "medium-paired-fix-batches",
+      test: MEDIUM_TEST,
+      labels: MEDIUM_LABELS,
+      reportFile: "medium-report.json",
+    },
   ]) {
     const listing = execute(
       `${label}-list`,
@@ -357,7 +373,7 @@ try {
     `Driver: ${process.env.DRIVER_SHA}`,
     `ELF SHA256: ${manifest.elf.sha256}`,
     "",
-    "All original 217 raw samples and 124 additional large-source samples are retained separately. Both measurements execute the same ELF. Ratios compare selected/original; no samples are discarded. This job validates custody and measurement completeness; its success does not assert absence of performance regressions.",
+    "All original 217 raw samples, 124 large-source samples, and 124 medium/spill-boundary samples are retained separately. All three measurements execute the same ELF. Ratios compare selected/original; no samples are discarded. This job validates custody and measurement completeness; its success does not assert absence of performance regressions.",
     "",
     "| Case | Original p50 ns | Selected p50 ns | Original p95 ns | Selected p95 ns | Median ratio |",
     "|---|---:|---:|---:|---:|---:|",
