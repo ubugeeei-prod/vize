@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, linkSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type {
   Boundary,
@@ -26,7 +26,23 @@ export function archiveLeafRefusals(
   const path = join(directory, filename(sha256));
   if (existsSync(path))
     assert.deepEqual(readFileSync(path), bytes, "Retained first leaf observation changed");
-  else writeFileSync(path, bytes, { flag: "wx" });
+  else {
+    const temporary = mkdtempSync(join(directory, ".native-leaf-refusals-"));
+    const complete = join(temporary, "observation.json");
+    try {
+      writeFileSync(complete, bytes, { flag: "wx" });
+      // A link publishes only the complete file and never replaces another
+      // writer's archive. A failed write leaves no digest-named partial file.
+      try {
+        linkSync(complete, path);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+        assert.deepEqual(readFileSync(path), bytes, "Retained first leaf observation changed");
+      }
+    } finally {
+      rmSync(temporary, { recursive: true, force: true });
+    }
+  }
   return sha256;
 }
 

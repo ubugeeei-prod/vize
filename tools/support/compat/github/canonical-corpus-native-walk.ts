@@ -121,8 +121,35 @@ export function collectNativePhysical(
   const files: VueFile[] = [];
   const rejected: Boundary["rejected"] = [];
   const witnesses: KernelPrefixWitness[] = [];
-  const leafCaptures: Array<Parameters<typeof captureLeafRefusal>> = [];
+  const pendingLeaves: Array<{ physicalPath: string; observed: MetadataEntry }> = [];
   let successfulFollows = 0;
+  let leafBoundary: number | undefined;
+  let nextPendingLeaf = 0;
+  const capturePendingLeaves = (): void => {
+    if (leafBoundary === undefined) return;
+    while (nextPendingLeaf < pendingLeaves.length) {
+      const { physicalPath, observed } = pendingLeaves[nextPendingLeaf++]!;
+      if (observed.followed === undefined || observed.followed + 1 >= leafBoundary) continue;
+      try {
+        captureLeafRefusal(
+          root,
+          physicalPath,
+          resolveLogical(nodes, observed.path),
+          observed,
+          physical,
+        );
+      } catch (error) {
+        observed.leafRefusalError = {
+          code: (error as NodeJS.ErrnoException).code,
+          errno: (error as NodeJS.ErrnoException).errno,
+          syscall: (error as NodeJS.ErrnoException).syscall,
+          path: (error as NodeJS.ErrnoException).path,
+          message: (error as NodeJS.ErrnoException).message,
+        };
+        throw error;
+      }
+    }
+  };
   // Retain raw logical metadata calls for the witnessed original kernel boundary.
   // Directory enumeration and whole-byte reads use the already shortened parent,
   // so those syscalls cannot exhaust a different lookup budget on the same alias.
@@ -165,8 +192,18 @@ export function collectNativePhysical(
         );
         if (witness) witnesses.push(witness);
         observed.followed = node.followed;
-        if ((node.mode === "100644" || node.mode === "100755") && extname(name) !== ".vue")
-          leafCaptures.push([root, physicalPath, node, observed, physical]);
+        pendingLeaves.push({ physicalPath, observed });
+        if (witness && leafBoundary === undefined) {
+          // The first actual owned witness authenticates which earlier leaves
+          // need new proof. Final qualification still checks every witness.
+          leafBoundary = qualifyKernelBoundary(
+            nodes,
+            rejected,
+            successfulFollows,
+            witnesses,
+          ).firstRejected;
+        }
+        capturePendingLeaves();
         isDirectory = false;
       }
       if (isDirectory) {
@@ -191,13 +228,6 @@ export function collectNativePhysical(
   try {
     validatePhysicalLinks(root, nodes, physical);
     visit(root, realpathSync(root));
-    // Preserve the existing no-read path for terminal ignored leaves. Only
-    // an earlier refusal needs whole-byte evidence after the limit is known.
-    const firstRefused = witnesses[0]?.followed;
-    for (const candidate of leafCaptures) {
-      if (firstRefused !== undefined && candidate[2].followed + 1 < firstRefused)
-        captureLeafRefusal(...candidate);
-    }
   } catch (error) {
     traversalFailure = { error };
   }

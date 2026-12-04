@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { closeSync, fstatSync, lstatSync, openSync, readFileSync, realpathSync } from "node:fs";
+import {
+  closeSync,
+  constants,
+  fstatSync,
+  lstatSync,
+  openSync,
+  readFileSync,
+  realpathSync,
+} from "node:fs";
 import { posix, relative, sep } from "node:path";
 import type {
   CorpusNode,
@@ -32,7 +40,10 @@ export function captureLeafRefusal(
   assert(census, "Refused leaf is absent from the initial physical census");
   const before = lstatSync(physicalPath);
   assert(before.isFile(), "Refused non-Vue leaf is not a physical regular file");
-  const descriptor = openSync(physicalPath, "r");
+  const descriptor = openSync(
+    physicalPath,
+    constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW,
+  );
   try {
     const opened = fstatSync(descriptor);
     assert(
@@ -111,6 +122,7 @@ export function verifyLeafRefusal(
   );
   assert.equal(typeof error.message, "string", "Missing raw leaf metadata error message");
   assert.equal(observed.isDirectory, undefined, "Refused leaf claims successful metadata");
+  assert.equal(observed.leafRefusalError, undefined, "Leaf proof read failed");
   const proof = observed.leafRefusal;
   assert(proof && typeof proof.bytesBase64 === "string", "Missing whole-byte leaf refusal proof");
   const bytes = Buffer.from(proof.bytesBase64, "base64");

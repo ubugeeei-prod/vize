@@ -83,6 +83,7 @@ export type MetadataEntry = {
   isDirectory?: boolean;
   followed?: number;
   error?: Pick<NodeJS.ErrnoException, "code" | "errno" | "syscall" | "path" | "message">;
+  leafRefusalError?: Pick<NodeJS.ErrnoException, "code" | "errno" | "syscall" | "path" | "message">;
   leafRefusal?: {
     physical: PhysicalEntry;
     bytesBase64: string;

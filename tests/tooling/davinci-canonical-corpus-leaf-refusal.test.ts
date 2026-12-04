@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
-import { constants, tmpdir } from "node:os";
-import { join, posix } from "node:path";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { kernelPrefixObserver } from "./support/kernel-prefix-observation.ts";
-import { gitObjectId } from "../../tools/support/compat/github/canonical-corpus-inventory.mjs";
+import { fixture, metadataFailure } from "./support/canonical-leaf-fixture.ts";
 import { nativeWalkIdentity } from "../../tools/support/compat/github/canonical-corpus-finite-walk.mjs";
 import {
   cycleOwner,
@@ -19,8 +19,6 @@ import {
 } from "../../tools/support/compat/github/canonical-corpus-native-walk.ts";
 import type {
   Boundary,
-  CorpusChildren,
-  CorpusNodes,
   CorpusIdentity,
   NativeObservation,
   NativeReceipt,
@@ -28,49 +26,8 @@ import type {
 
 type StatArguments = Parameters<typeof fs.statSync>;
 type StatTail = StatArguments extends [unknown, ...infer Rest] ? Rest : never;
-
-function fixture(root: string) {
-  const nodes: CorpusNodes = new Map([["", { path: "", mode: "40000" }]]);
-  const children: CorpusChildren = new Map([["", new Set()]]);
-  const add = (path: string, mode: string, bytes = Buffer.alloc(0)) => {
-    const owner = posix.dirname(path) === "." ? "" : posix.dirname(path);
-    if (!nodes.has(owner)) add(owner, "40000");
-    const node = {
-      path,
-      mode,
-      repository: cycleOwner.repository,
-      revision: cycleOwner.revision,
-      ...(mode === "40000" ? {} : { id: gitObjectId("blob", bytes) }),
-      ...(mode === "120000" ? { target: bytes.toString("utf8") } : {}),
-    };
-    nodes.set(path, node);
-    children.get(owner)!.add(posix.basename(path));
-    if (mode === "40000") {
-      children.set(path, new Set());
-      fs.mkdirSync(join(root, path));
-    } else if (mode === "120000") fs.symlinkSync(bytes.toString("utf8"), join(root, path));
-    else fs.writeFileSync(join(root, path), bytes);
-  };
-  add("jellyfin-vue/src/Z.vue", "100644", Buffer.from("<template>authored\r\n雪😀</template>\r\n"));
-  add(
-    "jellyfin-vue/src/.vue",
-    "100644",
-    Buffer.from("not a Rust extension match\0whole leaf bytes\r\n"),
-  );
-  add("jellyfin-vue/z-metadata", "100644", Buffer.from("independent committed non-Vue leaf\n"));
-  add(cycleOwner.path, "120000", Buffer.from(cycleOwner.target));
-  add("jellyfin-vue/copy", "120000", Buffer.from("src"));
-  return { nodes, children, add };
-}
-
-function metadataFailure(path: string) {
-  return Object.assign(new Error(`authored ELOOP control: ${path}`), {
-    code: "ELOOP",
-    errno: -constants.errno.ELOOP,
-    syscall: "stat",
-    path,
-  });
-}
+type WriteArguments = Parameters<typeof fs.writeFileSync>;
+type LinkArguments = Parameters<typeof fs.linkSync>;
 
 await test("an already witnessed terminal ignored leaf is never opened for unnecessary proof", (context) => {
   const root = fs.mkdtempSync(join(tmpdir(), "canonical-terminal-leaf-"));
@@ -227,6 +184,56 @@ await test("a refused owned non-Vue regular leaf needs exact raw metadata and in
     fs.writeFileSync(join(observation, "physical.json"), originalRaw);
     const leafEvidenceSha256 = archiveLeafRefusals(observation, archive, actual.boundary);
     assert(leafEvidenceSha256);
+    // An interrupted write never publishes a partial digest-named archive.
+    const interrupted = join(root, "proof-interrupted");
+    fs.mkdirSync(interrupted);
+    const write = fs.writeFileSync;
+    const noSpace = Object.assign(new Error("authored partial write"), { code: "ENOSPC" });
+    const partial = context.mock.method(fs, "writeFileSync", (...args: WriteArguments) => {
+      write(args[0], originalRaw.subarray(0, 7), args[2]);
+      throw noSpace;
+    });
+    syncBuiltinESMExports();
+    assert.throws(
+      () => archiveLeafRefusals(observation, interrupted, actual.boundary),
+      (e) => e === noSpace,
+    );
+    assert.deepEqual(fs.readdirSync(interrupted), []);
+    partial.mock.restore();
+    syncBuiltinESMExports();
+    assert.equal(
+      archiveLeafRefusals(observation, interrupted, actual.boundary),
+      leafEvidenceSha256,
+    );
+    assert.deepEqual(
+      fs.readFileSync(join(interrupted, `native-leaf-refusals-${leafEvidenceSha256}.json`)),
+      originalRaw,
+    );
+
+    // Publish a competing complete file between the absence check and link.
+    // The real no-replace syscall sees EEXIST; the winner is never overwritten.
+    for (const different of [false, true]) {
+      const raced = join(root, different ? "proof-race-different" : "proof-race-same");
+      fs.mkdirSync(raced);
+      const winner = different ? Buffer.concat([originalRaw, Buffer.from(" ")]) : originalRaw;
+      const link = fs.linkSync;
+      const publication = context.mock.method(fs, "linkSync", (...args: LinkArguments) => {
+        write(args[1], winner, { flag: "wx" });
+        return link(...args);
+      });
+      syncBuiltinESMExports();
+      if (different)
+        assert.throws(
+          () => archiveLeafRefusals(observation, raced, actual.boundary),
+          /Retained first leaf observation changed/,
+        );
+      else
+        assert.equal(archiveLeafRefusals(observation, raced, actual.boundary), leafEvidenceSha256);
+      publication.mock.restore();
+      syncBuiltinESMExports();
+      assert.deepEqual(fs.readdirSync(raced), [`native-leaf-refusals-${leafEvidenceSha256}.json`]);
+      assert.deepEqual(fs.readFileSync(join(raced, fs.readdirSync(raced)[0]!)), winner);
+    }
     const receipt = { boundary: actual.boundary, leafEvidenceSha256 } as NativeReceipt;
     assert.equal(
       nativeWalkIdentity(receipt).leafEvidenceSha256,
@@ -329,6 +336,14 @@ await test("a refused owned non-Vue regular leaf needs exact raw metadata and in
       boundary.leafRefusals![0]!.isDirectory = false;
     });
     changed((boundary) => {
+      boundary.leafRefusals![0]!.leafRefusalError = {
+        code: "EACCES",
+        syscall: "open",
+        path: "/unreadable",
+        message: "retained failed proof read",
+      };
+    });
+    changed((boundary) => {
       boundary.leafRefusals![0]!.followed! += 1;
     });
     changed((boundary) => {
@@ -412,11 +427,7 @@ await test("changed whole bytes and a physical directory cannot masquerade as th
           collectNativePhysical(root, nodes, children, (value) => {
             raw = value;
           }),
-        kind === "vue-directory"
-          ? /Invalid committed symlink traversal/
-          : kind === "empty-directory"
-            ? /physical regular file/
-            : /committed blob/,
+        kind === "changed" ? /committed blob/ : /physical regular file/,
       );
       assert(
         raw?.metadata?.some((row) => row.error),
