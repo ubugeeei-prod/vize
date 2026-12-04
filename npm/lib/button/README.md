@@ -1,7 +1,8 @@
 # Button
 
 A native button whose implementation and styles belong to your application.
-It defaults to `type="button"`, forwards native attributes, and emits native activation once.
+It defaults to `type="button"`, forwards native attributes through an explicit `v-bind="$attrs"`,
+and emits native activation once.
 `disabled` prevents activation; `loading` also sets `aria-busy` and `data-loading`.
 Keep an accessible name in the default slot or supply `aria-label`.
 
@@ -37,3 +38,10 @@ it does not need this distribution package at runtime.
 Use the same registry with `vize lib diff button` and `vize lib update button`.
 Updates preserve local edits when upstream has not changed that file and refuse overlapping changes.
 Automatic merging of overlapping source edits is not implemented yet.
+
+Run `pnpm --dir npm/lib/button exec playwright install chromium` once, then
+`pnpm --dir npm/lib/button test`. Tests import the SFC directly in Vitest Browser Mode;
+Playwright drives Chromium for pointer, keyboard, focus, form, and attribute behavior.
+
+The adjacent `.art.vue` gallery variant and Browser Mode use the same `.play.ts` scenario.
+Edit that play when changing the example's behavior.

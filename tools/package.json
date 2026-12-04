@@ -9,6 +9,7 @@
     "oxlint": "catalog:linting",
     "semver": "catalog:repo-tooling",
     "typescript": "catalog:typescript",
+    "vitest": "catalog:testing",
     "yaml": "2.9.1"
   }
 }

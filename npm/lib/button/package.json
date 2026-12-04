@@ -24,15 +24,20 @@
   },
   "scripts": {
     "build": "node ../../../tools/commands/lib/build.ts .",
-    "test": "node --test src/*.test.ts",
-    "check": "tsc --noEmit -p tsconfig.json"
+    "test": "vitest run",
+    "check": "vue-tsc --noEmit -p tsconfig.json"
   },
   "devDependencies": {
     "@types/node": "catalog:typescript",
+    "@vitejs/plugin-vue": "catalog:vite-stack",
+    "@vitest/browser-playwright": "catalog:testing",
     "@vue/compiler-sfc": "catalog:vue-stable",
-    "happy-dom": "catalog:testing",
+    "playwright": "catalog:testing",
     "typescript": "catalog:typescript",
-    "vue": "catalog:vue-stable"
+    "vitest": "catalog:testing",
+    "vitest-browser-vue": "catalog:testing",
+    "vue": "catalog:vue-stable",
+    "vue-tsc": "catalog:typescript"
   },
   "peerDependencies": {
     "vue": "^3.5.0"

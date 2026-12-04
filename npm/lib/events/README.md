@@ -45,3 +45,10 @@ Edit the copied source directly and commit it with `vize-lib.lock.json`.
 The application imports the local file and Vue. It has no runtime dependency on the distribution.
 Use `vize lib diff events/use-event-listener` and `vize lib update events/use-event-listener`
 with the same registry. Overlapping local and upstream changes are reported before writing.
+
+Run `pnpm --dir npm/lib/events exec playwright install chromium` once, then
+`pnpm --dir npm/lib/events test`. Vitest Browser Mode checks native event behavior,
+reactive targets and options, template refs, and component disposal in Chromium.
+
+The adjacent `.art.vue` gallery variant and Browser Mode use the same `.play.ts` scenario.
+Edit that play when changing the example's behavior.

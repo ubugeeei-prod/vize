@@ -17,6 +17,12 @@ runs {
       env { VIZE_JS_PARTITION = "${{ inputs.partition }}" }
       run = ci.actionScript("validate-full-js-partition.sh")
     }
+    new Dynamic {
+      name = "Install source library test browser"
+      `if` = "${{ success() && job.status == 'success' && (inputs.partition == 'all' || inputs.partition == 'ui') }}"
+      uses = "./.github/actions/install-playwright-browsers"
+      with { workspace = "./npm/lib/button" }
+    }
     // Composite success() scopes to this action; also retain the outer job guard.
     new Dynamic {
       name = "Test JS packages"

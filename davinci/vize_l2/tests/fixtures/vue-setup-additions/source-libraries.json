@@ -3,13 +3,13 @@
   "files": [
     {
       "path": "npm/lib/button/src/button.vue",
-      "sha256": "231995879eb13241d6868faf9a9a2cbe4e4244933f1417e773d2d487989b0032",
+      "sha256": "feb66ee21d88c108f0c877d87ec673714dfca247cc691afff29db567379c7074",
       "differences": [],
       "reactiveSources": []
     },
     {
       "path": "npm/lib/button/src/button-example.vue",
-      "sha256": "4a9cc47e7e9caefee5986d76fe292b1a24c30177243a4345efc2f3928e493c1f",
+      "sha256": "89c3c539cac547be0fc76c278dd4b9222a967910b2ab2c28699926465618e7bb",
       "differences": [
         {
           "name": "ref",
@@ -27,7 +27,7 @@
     },
     {
       "path": "npm/lib/events/src/use-event-listener-example.vue",
-      "sha256": "365038e058523b560c5ef9e2e70c876693ff2557e94e3b1e93405714eeaba0dc",
+      "sha256": "02586f1649cfa436dc3eefd6e010c6215f0cd23aa1b23d8a87ffd2f1269c3828",
       "differences": [
         {
           "name": "ref",
@@ -52,6 +52,18 @@
           "oracle": "Some(Ref)"
         }
       ]
+    },
+    {
+      "path": "npm/lib/button/src/button.art.vue",
+      "sha256": "84947b8e5bde4b9a38a568a47c3307e7a946d70989689d8614cb31a8b6087f10",
+      "differences": [],
+      "reactiveSources": []
+    },
+    {
+      "path": "npm/lib/events/src/use-event-listener.art.vue",
+      "sha256": "061330ad3a15f4170f47914ea346be755bd72bb00cfeef297c3aa5da58e868dc",
+      "differences": [],
+      "reactiveSources": []
     }
   ]
 }

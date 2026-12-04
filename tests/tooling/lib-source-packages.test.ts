@@ -152,6 +152,22 @@ void test("unsafe or unresolved source graphs fail before any archive is written
       undefined,
       /installer rewriting/,
     ],
+    [
+      {
+        "alpha.ts": '/** Alpha. */\nimport "./alpha.play.ts";',
+        "alpha.play.ts": "/** Interaction. */\nexport const play = () => {};",
+      },
+      undefined,
+      /runtime sources cannot import tests, plays, or examples/,
+    ],
+    [
+      {
+        "alpha.ts": '/** Alpha. */\nimport "./alpha.art.vue";',
+        "alpha.art.vue": "<!-- Gallery. --><art />",
+      },
+      undefined,
+      /runtime sources cannot import tests, plays, or examples/,
+    ],
     [{ "alpha.ts": "export const alpha = 1;" }, undefined, /source summary/],
     [
       {

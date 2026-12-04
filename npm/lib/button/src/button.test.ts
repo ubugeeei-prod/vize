@@ -1,141 +1,140 @@
-import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { test } from "node:test";
-import { runInNewContext } from "node:vm";
+import { expect, test, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
+import { render } from "vitest-browser-vue";
+import { h } from "vue";
 
-import { compileScript, compileStyle, parse } from "@vue/compiler-sfc";
-import { Window } from "happy-dom";
-import ts from "typescript";
-import type { Component } from "vue";
+import { runMuseaPlay } from "../../../../tools/support/lib/musea-browser.ts";
+import Example from "./button-example.vue";
+import { activation } from "./button.play.ts";
 
-const window = new Window();
-// Vue consumes standard DOM types; the test window supplies their implementation.
-const document = window.document as unknown as Document;
-Object.assign(globalThis, {
-  window,
-  document,
-  Element: window.Element,
-  HTMLElement: window.HTMLElement,
-  SVGElement: window.SVGElement,
-  Node: window.Node,
-});
-const require = createRequire(import.meta.url);
-// The DOM must exist before the renderer captures its document.
-const { createApp, h, nextTick, reactive } = require("vue") as typeof import("vue");
-const source = readFileSync(new URL("./button.vue", import.meta.url), "utf8");
-const parsed = parse(source, { filename: "button.vue" });
-assert.deepEqual(parsed.errors, []);
-const compiled = compileScript(parsed.descriptor, { id: "button", inlineTemplate: true });
-const script = ts.transpileModule(compiled.content, {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-}).outputText;
-const compiledModule = { exports: {} as { default: Component } };
-runInNewContext(
-  script,
-  { require, module: compiledModule, exports: compiledModule.exports },
-  { filename: "button.cjs" },
-);
-const Button = compiledModule.exports.default;
+import Button from "./button.vue";
 
-void test("uses a native non-submitting button and forwards attributes and activation once", () => {
-  const container = document.createElement("div");
-  document.body.append(container);
-  let clicks = 0;
-  const app = createApp(() =>
-    h(
-      Button,
-      {
-        id: "save",
-        class: "custom",
-        "aria-label": "Save changes",
-        onClick: () => clicks++,
-      },
-      () => "Save",
-    ),
-  );
-  app.mount(container);
-  try {
-    const button = container.querySelector("button")!;
-    assert.equal(button.type, "button");
-    assert.equal(button.id, "save");
-    assert.equal(button.textContent, "Save");
-    assert.equal(button.getAttribute("aria-label"), "Save changes");
-    assert.equal(button.className, "button custom");
-    button.click();
-    assert.equal(clicks, 1);
-  } finally {
-    app.unmount();
-    container.remove();
-  }
-});
-
-void test("loading and disabled prevent activation and loading can return to idle", async () => {
-  const container = document.createElement("div");
-  const state = reactive({ loading: false, disabled: false });
-  let clicks = 0;
-  const app = createApp(() => h(Button, { ...state, onClick: () => clicks++ }, () => "Save"));
-  app.mount(container);
-  try {
-    const button = container.querySelector("button")!;
-    state.loading = true;
-    await nextTick();
-    assert.equal(button.disabled, true);
-    assert.equal(button.getAttribute("aria-busy"), "true");
-    assert.equal(button.getAttribute("data-loading"), "");
-    button.click();
-    assert.equal(clicks, 0);
-    state.loading = false;
-    state.disabled = true;
-    await nextTick();
-    assert.equal(button.hasAttribute("aria-busy"), false);
-    assert.equal(button.hasAttribute("data-loading"), false);
-    button.click();
-    assert.equal(clicks, 0);
-    state.disabled = false;
-    await nextTick();
-    button.click();
-    assert.equal(clicks, 1);
-  } finally {
-    app.unmount();
-  }
-});
-
-void test("the selected submit and reset types retain native form behavior", () => {
-  for (const type of ["submit", "reset"] as const) {
-    const form = document.createElement("form");
-    document.body.append(form);
-    let calls = 0;
-    form.addEventListener(type, (event) => {
-      event.preventDefault();
-      calls++;
-    });
-    const app = createApp(() => h(Button, { type }, () => type));
-    app.mount(form);
-    try {
-      const button = form.querySelector("button")!;
-      assert.equal(button.type, type);
-      button.click();
-      assert.equal(calls, 1);
-    } finally {
-      app.unmount();
-      form.remove();
-    }
-  }
-});
-
-void test("editing selectors creates no default theme CSS", () => {
-  const style = parsed.descriptor.styles[0]!;
-  assert.equal(style.scoped, true);
-  const compiled = compileStyle({
-    source: style.content,
-    filename: "button.vue",
-    id: "button",
-    scoped: true,
+test("forwards native attributes and emits one pointer activation", async () => {
+  const onClick = vi.fn();
+  await render(Button, {
+    attrs: { id: "save", class: "custom", "aria-label": "Save changes" },
+    props: { onClick },
+    slots: { default: () => "Save" },
   });
-  assert.deepEqual(compiled.errors, []);
-  assert.match(style.content, /&:focus-visible/);
-  assert.match(style.content, /&\[data-loading\]/);
-  // Empty nested selectors disappear when a production minifier runs.
-  assert.doesNotMatch(compiled.code, /(?:color|padding|background)\s*:/);
+  const button = page.getByRole("button", { name: "Save changes" });
+
+  await expect.element(button).toHaveAttribute("type", "button");
+  await expect.element(button).toHaveAttribute("id", "save");
+  await expect.element(button).toHaveClass("custom");
+  await expect.element(button).toHaveTextContent("Save");
+  await button.click();
+
+  expect(onClick).toHaveBeenCalledOnce();
+  expect(onClick.mock.calls[0]?.[0]).toBeInstanceOf(MouseEvent);
+});
+
+test("supports native Tab, Enter, and Space activation", async () => {
+  const onClick = vi.fn();
+  await render(Button, { props: { onClick }, slots: { default: () => "Save" } });
+  const button = page.getByRole("button", { name: "Save" });
+
+  await userEvent.tab();
+  await expect.element(button).toHaveFocus();
+  await userEvent.keyboard("{Enter}");
+  expect(onClick).toHaveBeenCalledTimes(1);
+  await userEvent.keyboard(" ");
+  expect(onClick).toHaveBeenCalledTimes(2);
+});
+
+test("forwards undeclared native events to the button", async () => {
+  const onFocus = vi.fn();
+  await render(Button, {
+    attrs: { onFocus, "aria-label": "Save" },
+    slots: { default: () => "Save" },
+  });
+
+  await userEvent.tab();
+
+  await expect.element(page.getByRole("button", { name: "Save" })).toHaveFocus();
+  expect(onFocus).toHaveBeenCalledOnce();
+  expect(onFocus.mock.calls[0]?.[0]).toBeInstanceOf(FocusEvent);
+});
+
+test.each(["disabled", "loading"] as const)(
+  "%s prevents activation and leaves the tab order",
+  async (state) => {
+    const onClick = vi.fn();
+    await render(() =>
+      h("div", [
+        h(Button, { [state]: true, onClick }, () => "Save"),
+        h("button", { type: "button" }, "Next"),
+      ]),
+    );
+    const button = page.getByRole("button", { name: "Save", exact: true });
+
+    await expect.element(button).toBeDisabled();
+    await button.click({ force: true });
+    await userEvent.tab();
+
+    expect(onClick).not.toHaveBeenCalled();
+    await expect.element(page.getByRole("button", { name: "Next" })).toHaveFocus();
+  },
+);
+
+test("loading exposes its state and returns to an enabled idle state", async () => {
+  const onClick = vi.fn();
+  const screen = await render(Button, {
+    props: { loading: true, onClick },
+    slots: { default: () => "Save" },
+  });
+  const button = page.getByRole("button", { name: "Save" });
+
+  await expect.element(button).toHaveAttribute("aria-busy", "true");
+  await expect.element(button).toHaveAttribute("data-loading", "");
+  await screen.rerender({ loading: false });
+  await expect.element(button).toBeEnabled();
+  await expect.element(button).not.toHaveAttribute("aria-busy");
+  await expect.element(button).not.toHaveAttribute("data-loading");
+  await button.click();
+
+  expect(onClick).toHaveBeenCalledOnce();
+});
+
+test("defaults to a non-submitting button inside a form", async () => {
+  const onSubmit = vi.fn((event: Event) => event.preventDefault());
+  await render(() => h("form", { onSubmit }, [h(Button, null, () => "Save")]));
+
+  await page.getByRole("button", { name: "Save" }).click();
+
+  expect(onSubmit).not.toHaveBeenCalled();
+});
+
+test("submit keeps the native form submitter and emits once", async () => {
+  const onClick = vi.fn();
+  const onSubmit = vi.fn((event: SubmitEvent) => event.preventDefault());
+  await render(() =>
+    h("form", { onSubmit }, [h(Button, { type: "submit", onClick }, () => "Save")]),
+  );
+  const button = page.getByRole("button", { name: "Save" });
+
+  await button.click();
+
+  expect(onClick).toHaveBeenCalledOnce();
+  expect(onSubmit).toHaveBeenCalledOnce();
+  expect(onSubmit.mock.calls[0]?.[0].submitter).toBe(button.element());
+});
+
+test("reset restores the native input's default value", async () => {
+  await render(() =>
+    h("form", [
+      h("label", ["Name", h("input", { name: "name", defaultValue: "Initial" })]),
+      h(Button, { type: "reset" }, () => "Reset"),
+    ]),
+  );
+  const input = page.getByRole("textbox", { name: "Name" });
+  await input.fill("Edited");
+
+  await page.getByRole("button", { name: "Reset" }).click();
+
+  await expect.element(input).toHaveValue("Initial");
+});
+
+test("Musea: Button / Activation", async () => {
+  const screen = await render(Example);
+  await runMuseaPlay(activation, screen.container);
 });

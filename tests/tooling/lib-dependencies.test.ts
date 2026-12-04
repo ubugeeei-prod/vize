@@ -8,7 +8,7 @@ import { parseAllDocuments } from "yaml";
 const root = new URL("../../", import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, root));
 
-void test("modular libraries add only their importers and build-tool dependencies", () => {
+void test("modular libraries add only their importers, browser test tools, and build dependencies", () => {
   const record = JSON.parse(
     read("tests/_fixtures/tooling/modular-lib-dependencies/transition.json").toString(),
   );
@@ -28,14 +28,19 @@ void test("modular libraries add only their importers and build-tool dependencie
         after.toString(),
         before
           .toString()
-          .replace('  - "npm/compose/*"\n', '  - "npm/compose/*"\n  - "npm/lib/*"\n'),
+          .replace('  - "npm/compose/*"\n', '  - "npm/compose/*"\n  - "npm/lib/*"\n')
+          .replace("  testing:\n", '  testing:\n    "@vitest/browser-playwright": 4.1.10\n')
+          .replace(
+            "    playwright: 1.65.0\n",
+            "    playwright: 1.65.0\n    vitest: 4.1.10\n    vitest-browser-vue: 3.1.0\n",
+          ),
       );
       continue;
     }
     if (entry.path === "tools/package.json") {
       const previous = JSON.parse(before.toString());
       const current = JSON.parse(after.toString());
-      for (const dependency of ["@vue/compiler-sfc", "typescript"]) {
+      for (const dependency of ["@vue/compiler-sfc", "typescript", "vitest"]) {
         assert.equal(previous.devDependencies[dependency], undefined);
         assert.ok(current.devDependencies[dependency]);
         delete current.devDependencies[dependency];
@@ -52,10 +57,29 @@ void test("modular libraries add only their importers and build-tool dependencie
       assert.equal(prior.importers[name], undefined);
       delete graph.importers[name];
     }
-    for (const dependency of ["@vue/compiler-sfc", "typescript"]) {
+    for (const dependency of ["@vue/compiler-sfc", "typescript", "vitest"]) {
       assert.ok(graph.importers.tools.devDependencies[dependency]);
       assert.equal(prior.importers.tools.devDependencies[dependency], undefined);
       delete graph.importers.tools.devDependencies[dependency];
+    }
+    for (const [name, version] of [
+      ["@vitest/browser-playwright", "4.1.10"],
+      ["vitest", "4.1.10"],
+      ["vitest-browser-vue", "3.1.0"],
+    ]) {
+      assert.deepEqual(graph.catalogs.testing[name], { specifier: version, version });
+      assert.equal(prior.catalogs.testing[name], undefined);
+      delete graph.catalogs.testing[name];
+    }
+    for (const section of ["packages", "snapshots"]) {
+      for (const prefix of ["@vitest/browser-playwright@4.1.10", "vitest-browser-vue@3.1.0"]) {
+        const keys = Object.keys(graph[section]).filter(
+          (name) => name === prefix || name.startsWith(`${prefix}(`),
+        );
+        assert.equal(keys.length, 1);
+        assert.equal(prior[section][keys[0]!], undefined);
+        delete graph[section][keys[0]!];
+      }
     }
     assert.deepEqual(current, previous);
   }

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { test } from "node:test";
+
 import {
   jsPackageRoot,
   nodeTestArguments,
@@ -301,4 +302,37 @@ test("every workspace crate belongs to a named product area", () => {
     for (const other of owners)
       assert.ok(owner === other || !other.startsWith(`${owner}/`), `${other} nests in ${owner}`);
   assert.equal(new Set(owners).size, owners.length);
+});
+
+test("native Vitest CLI reports cases while task-runner invocations keep their arguments", () => {
+  const cli = "/workspace/node_modules/vitest/vitest.mjs";
+  assert.deepEqual(
+    wrappedNodeArguments(
+      [cli, "run", "src/button.test.ts"],
+      "reporter.ts",
+      "node.json",
+      "browser.json",
+    ),
+    [
+      cli,
+      "run",
+      "--reporter=default",
+      "--reporter=json",
+      "--outputFile.json=browser.json",
+      "src/button.test.ts",
+    ],
+  );
+  assert.equal(
+    wrappedNodeArguments([cli, "watch"], "reporter.ts", "node.json", "browser.json"),
+    null,
+  );
+  assert.equal(
+    wrappedNodeArguments(
+      ["/workspace/node_modules/vite-plus/bin/vp", "run", "check"],
+      "reporter.ts",
+      "node.json",
+      "browser.json",
+    ),
+    null,
+  );
 });

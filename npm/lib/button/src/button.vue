@@ -22,7 +22,7 @@ defineSlots<{
   default(): unknown;
 }>();
 
-defineOptions({ name: "BaseButton" });
+defineOptions({ name: "BaseButton", inheritAttrs: false });
 
 function onClick(event: MouseEvent): void {
   emit("click", event);
@@ -31,6 +31,7 @@ function onClick(event: MouseEvent): void {
 
 <template>
   <button
+    v-bind="$attrs"
     class="button"
     :type
     :disabled="disabled || loading"

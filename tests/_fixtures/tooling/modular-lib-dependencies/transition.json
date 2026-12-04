@@ -10,8 +10,8 @@
         "source": "tests/_fixtures/tooling/modular-lib-dependencies/pnpm-lock.yaml.before.txt"
       },
       "after": {
-        "bytes": 1129596,
-        "sha256": "437712e5123cb7d08f58b9f97f26d4a69b953d94a7884e47e24ec0605d3dc795"
+        "bytes": 1134511,
+        "sha256": "90b83e6b5324aa048614ab3b4eb5eba6de5e91a5589e778f96c4d5ebd472e6cf"
       }
     },
     {
@@ -22,8 +22,8 @@
         "source": "tests/_fixtures/tooling/modular-lib-dependencies/pnpm-workspace.yaml.before.txt"
       },
       "after": {
-        "bytes": 9654,
-        "sha256": "2ad6825982fe5715666b9586c392964d0085dd2c79f5d781fb4e28d0885f1796"
+        "bytes": 9744,
+        "sha256": "e46a17b41faf7b2ee5c42f883e0bb77977365e6d7470c716bfb51faac32664ea"
       }
     },
     {
@@ -34,8 +34,8 @@
         "source": "tests/_fixtures/byte-custody/tools/package.json"
       },
       "after": {
-        "bytes": 368,
-        "sha256": "045c9c843c7124c83b013f6f959453c6fa27a6858112acbecb91c60057b2c0ba"
+        "bytes": 401,
+        "sha256": "5bd656017883617836e849cf28b9a1de2c3fcfa3c5e01a11b58f633ccce3e159"
       }
     }
   ]

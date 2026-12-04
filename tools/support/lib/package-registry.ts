@@ -171,8 +171,8 @@ function collectUnit(context: PackageSources, entry: SourceEntry) {
     const previous = context.owners.get(file);
     if (previous && previous !== entry.name)
       throw new Error(`${file}: shared source needs its own explicit export entry`);
-    if (/\.(?:test|types)\.[cm]?[jt]s$|-example\.vue$/.test(file))
-      throw new Error(`${file}: runtime sources cannot import tests or examples`);
+    if (/\.(?:test|types|play)\.[cm]?[jt]s$|(?:-example|\.art)\.vue$/.test(file))
+      throw new Error(`${file}: runtime sources cannot import tests, plays, or examples`);
     context.owners.set(file, entry.name);
     ownFiles.add(file);
     const bytes = sourceFile(context.sourceRoot, file);

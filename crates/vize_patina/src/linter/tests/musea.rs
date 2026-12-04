@@ -139,6 +139,78 @@ fn rule_names(result: &crate::LintResult) -> Vec<&str> {
 }
 
 #[test]
+fn bound_play_reads_setup_imports_without_using_static_metadata_names() {
+    let source = r#"<script setup lang="ts">
+import { activation } from './plays';
+const unused = 1;
+</script>
+<art><variant name="unused" :play="activation"><button /></variant></art>"#;
+    let result = Linter::with_preset(LintPreset::Opinionated).lint_sfc(source, "Button.art.vue");
+    let mut unused: Vec<_> = result
+        .diagnostics
+        .iter()
+        .filter(|diagnostic| {
+            matches!(
+                diagnostic.rule_name,
+                "vue/no-unused-script-vars" | "vue/no-unused-setup-bindings"
+            )
+        })
+        .map(|diagnostic| {
+            (
+                diagnostic.rule_name,
+                source
+                    .get(diagnostic.start as usize..diagnostic.end as usize)
+                    .expect("diagnostic identifier"),
+            )
+        })
+        .collect();
+    unused.sort_unstable();
+    assert_eq!(
+        unused,
+        [
+            ("vue/no-unused-script-vars", "unused"),
+            ("vue/no-unused-setup-bindings", "unused"),
+        ]
+    );
+}
+
+#[test]
+fn inline_play_reads_captures_and_keeps_its_parameters_local() {
+    let source = r#"<script setup lang="ts">
+import { activation } from './plays';
+const canvas = 1;
+</script>
+<art><variant name="Inline" :play="async ({ canvas }) => activation(canvas)"><button /></variant></art>"#;
+    let result = Linter::with_preset(LintPreset::Opinionated).lint_sfc(source, "Button.art.vue");
+    let mut unused: Vec<_> = result
+        .diagnostics
+        .iter()
+        .filter(|diagnostic| {
+            matches!(
+                diagnostic.rule_name,
+                "vue/no-unused-script-vars" | "vue/no-unused-setup-bindings"
+            )
+        })
+        .map(|diagnostic| {
+            (
+                diagnostic.rule_name,
+                source
+                    .get(diagnostic.start as usize..diagnostic.end as usize)
+                    .expect("diagnostic identifier"),
+            )
+        })
+        .collect();
+    unused.sort_unstable();
+    assert_eq!(
+        unused,
+        [
+            ("vue/no-unused-script-vars", "canvas"),
+            ("vue/no-unused-setup-bindings", "canvas"),
+        ]
+    );
+}
+
+#[test]
 fn musea_category_can_disable_enabled_musea_rules() {
     let linter = Linter::with_preset(LintPreset::Incremental)
         .with_enabled_rules(Some(vec!["musea/require-title".into()]))
