@@ -189,7 +189,9 @@ function mapAssociation(raw: string | null, request: Request, dependencies: stri
     } catch {
       return { kind: "refused", issue: "SourceResolution" };
     }
-    if (knownUrls !== null && !knownUrls.has(url.href))
+    // Multiple known files can collapse to one Less-normalized name, even
+    // when that name also matches an existing dependency. Refuse association.
+    if (knownUrls !== null && (knownUrls.size !== 1 || !knownUrls.has(url.href)))
       return { kind: "refused", issue: "SourceResolution" };
     const original = url.href === entrypoint;
     const content = contents?.[index];

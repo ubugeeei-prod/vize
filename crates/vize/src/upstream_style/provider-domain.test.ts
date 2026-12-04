@@ -218,18 +218,23 @@ await test("Less sibling directories sharing an entrypoint prefix retain the act
 await test("Less literal POSIX backslashes refuse changed leaf names and preserve unambiguous parent names", async () => {
   // Pinned Less source-map-output.normalizeFilename replaces every backslash
   // with '/'. A real POSIX filename must not acquire another file's identity.
-  for (const location of ["entry", "parent"] as const) {
+  for (const location of ["entry", "parent", "collision"] as const) {
     const root = project("less-backslash-" + location);
     const folder = location === "parent" ? join(root, "a\\b") : root;
     mkdirSync(folder, { recursive: true });
-    const file = join(folder, location === "entry" ? "a\\b.vue" : "entry.vue");
-    const source = ".a { width: 2px; }\n";
+    const file = join(folder, location === "parent" ? "entry.vue" : "a\\b.vue");
+    if (location === "collision") {
+      mkdirSync(join(root, "a"));
+      writeFileSync(join(root, "a/b.vue"), ".dep { height: 3px; }\n");
+    }
+    const source =
+      (location === "collision" ? '@import (less) "./a/b.vue";\n' : "") + ".a { width: 2px; }\n";
     writeFileSync(file, "<style lang='less'>" + source + "</style>");
     const expected = await lessReference(file, source);
     writeJson(join(root, "independent-reference.json"), expected);
     const actual = produced(root, file, "less", source);
     identity(actual.outcome.provider, "less");
-    if (location === "entry") {
+    if (location !== "parent") {
       assert.deepEqual(actual.outcome.output, {
         css: expected.css,
         sourceMap: {
