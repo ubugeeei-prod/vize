@@ -104,11 +104,7 @@ export function collectCheckAttribution(options: {
     head: binaryEvidence(resolve(options.headBin), join(out, "versions/head"), 120000),
   };
   const backend = binaryEvidence(backendPath, join(out, "versions/backend"), 120000);
-  const tools = {
-    valgrind: binaryEvidence("/usr/bin/valgrind", join(out, "versions/valgrind"), 120000),
-    strace: binaryEvidence("/usr/bin/strace", join(out, "versions/strace"), 120000),
-  };
-  for (const binary of [...Object.values(binaries), backend, ...Object.values(tools)])
+  for (const binary of [...Object.values(binaries), backend])
     assert.equal(binary.versionStatus, 0);
   const binding = verifyObservationBindings(options.buildReceipts, source, binaries);
   assert.ok(binding.qualified);
@@ -118,6 +114,11 @@ export function collectCheckAttribution(options: {
     copyFileSync(binary.path, join(out, "executables", name));
     assert.equal(sha256(join(out, "executables", name)), binary.sha256);
   }
+  const tools = {
+    valgrind: binaryEvidence("/usr/bin/valgrind", join(out, "versions/valgrind"), 120000),
+    strace: binaryEvidence("/usr/bin/strace", join(out, "versions/strace"), 120000),
+  };
+  for (const tool of Object.values(tools)) assert.equal(tool.versionStatus, 0);
   const task = makeTasks(input, "check-max")[0];
   assert.equal(task.id, "check-max");
   const env = observationEnvironment("max");

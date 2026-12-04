@@ -1,0 +1,20 @@
+{
+  "run": 47448281872,
+  "driver": "10b0585a83ea4aa95798be115f3ae32ee2d35448",
+  "source": {
+    "base": "437353f1b4f454ec78d83c460d8979adddede600",
+    "head": "dc1e3e5350594591a5e531c29c92ccf682e21713"
+  },
+  "artifact": 15901951279,
+  "artifactZipSha256": "48d245e6580f1bf7bd081a0ea3cc2c8e2beb3ab1c99469095a1edde6ab628523",
+  "officialDigestAuthenticated": true,
+  "conclusion": "failure",
+  "failure": "Observer attempted /usr/bin/valgrind before ensuring the tool was installed; binaryEvidence stat failed with ENOENT.",
+  "freshNormalBuildsCompleted": true,
+  "processCensusInvocations": 0,
+  "rootInstructionProfiles": 0,
+  "prePostSemanticControlsExecuted": false,
+  "exactExecutableBytesRetained": false,
+  "recovery": "Install valgrind and strace from the runner configured package repositories; retain exact source-bound ELFs before tool probing. Repeat the identical frozen source/task/order protocol with a new infrastructure driver. No adverse measured samples exist in this failed attempt; original ordinary and CPU adverse cohorts remain unchanged.",
+  "acceptance": false
+}
