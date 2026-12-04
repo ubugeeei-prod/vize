@@ -1,3 +1,51 @@
+This setup-only successor preserves failed run47237099193 at exact49de. Both
+builds succeeded, but the measurement host's apt installation hit its unchanged
+5-minute limit while retrieving22.4MB from Azure. No measurement controller or
+guest ran and no comparison artifact existed: f43 has zero samples, not a HOLD.
+
+Before apt on BOTH build hosts and the measurement host, the SHA-pinned setup
+helper requires the existing canonical regular /etc/apt/apt-mirrors.txt, captures
+all original bytes as base64 plus size/SHA256, requires the exact already-owned
+HTTPS archive priority2 line once and selects ONLY that constant line. Original
+cloud-preferred rows remain audit bytes only; no cloud/URL fallback is evaluated.
+Actual prior B used AWS152B while C/measurement used Azure144B, so no guessed
+whole-file144B reconstruction is required. Missing/duplicate/lookalike archive
+rows, symlinks, aliases and unexpected file kinds refuse before modification.
+The selected file bytes/SHA/URL are logged after durable write.
+
+Both prior build logs and the failed measurement selected EXACT valgrind
+1:3.22.0-0ubuntu3 and libc6-dbg2.39-0ubuntu8.12 (0upgrades,2new packages). This
+successor pins that exact pair in install argv. A complete dpkg query must show
+any pre-existing target package already has those versions/amd64/installed status;
+after installation both exact identities are mandatory and logged. Unavailable,
+different or downgraded packages fail; there is no alternate version or mirror.
+Existing header/package/binary/version equality across both builds/measurement
+remains unchanged. No local packages were downloaded during source preparation.
+
+Apt command options use Acquire::Retries=0, Acquire::http::Timeout=30 and
+Acquire::https::Timeout=30; no retry, caught install failure or deadline increase.
+The build setup stays8minutes, measurement setup5minutes; all existing controller
+900s/child120s and source/feature/System/window/threshold conditions are unchanged.
+The setup helper changes ONLY the mirrorlist. Repository suites/components,
+Signed-By/keyrings and apt authentication options are not rewritten. Apt still
+verifies signed release metadata and the package checksum chain; exact package
+versions plus the existing header/tool identity gate constrain payload identity.
+This is a static official transport selection, not an unsigned package source.
+
+Owning source links (read-only source research, not copied package payloads):
+- Exact failed image ubuntu24/20261129.29 resolves to runner-images commit
+  869a8c5bac4db14fb1aa56a3a3aa28db5b23e253. Its source script unconditionally
+  appends the official HTTPS archive row and uses mirror+file routing:
+  https://github.com/actions/runner-images/blob/869a8c5bac4db14fb1aa56a3a3aa28db5b23e253/images/ubuntu/scripts/build/configure-apt-sources.sh
+- The SAME image uses the actual Acquire retry/http/https timeout settings:
+  https://github.com/actions/runner-images/blob/869a8c5bac4db14fb1aa56a3a3aa28db5b23e253/images/ubuntu/scripts/build/configure-apt.sh
+- APT upstream documents mirror rows/priorities, CLI configuration overrides,
+  exact package versions and signed Release→Packages→payload checksum identity:
+  https://manpages.debian.org/bookworm/apt/apt-transport-mirror.1.en.html
+  https://manpages.debian.org/bookworm/apt/apt.conf.5.en.html
+  https://manpages.debian.org/bookworm/apt/apt-get.8.en.html
+  https://manpages.debian.org/bookworm/apt/apt-secure.8.en.html
+
 This source fixes one future comparison of NEW cache-inline product
 `f43c571045e49c4bf96964a9eaaa60a5f77339b0` against merged baseline
 `9b4af6523004ea4a5389fd1c1d91ee7dcd4005cb`. Relative to held C38a, the library
