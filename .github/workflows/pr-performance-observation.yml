@@ -6,9 +6,16 @@ name: PR performance observation
 # merge_group, release gates, and the existing historical benchmark budgets.
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [ opened, synchronize, reopened ]
   workflow_dispatch:
     inputs:
+      method:
+        description: Existing CLI observation or prospectively frozen linked method comparison
+        required: true
+        type: choice
+        options:
+          - cli
+          - linked-editing-v4
       base_sha:
         description: Exact base commit to compare
         required: true
@@ -34,6 +41,7 @@ env:
 
 jobs:
   observe:
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.method != 'linked-editing-v4' }}
     name: Performance observations (optional)
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 50
@@ -112,3 +120,81 @@ jobs:
             performance-observation/measurements/report.json
           if-no-files-found: warn
           retention-days: 90
+  linked:
+    name: Linked method v4 (manual, root-reviewed only)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.method == 'linked-editing-v4' }}
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 95
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Start shared absolute work and archive clocks before checkout
+        timeout-minutes: 1
+        uses: ubugeeei-prod/vize/.github/actions/linked-method-clock@f22724cd4293dc521014cd4d63ef93b47a82e60f
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: 3
+        with:
+          path: driver
+          ref: ${{ env.DRIVER_SHA }}
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: 4
+        with:
+          path: source
+          ref: ${{ env.BASE_SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        timeout-minutes: 4
+        with:
+          toolchain: 1.100.0
+      - uses: ./driver/.github/actions/setup-wild-http-recovery
+        timeout-minutes: 4
+        with:
+          wild-version: 0.9.0
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        timeout-minutes: 4
+        with:
+          version: 1.8.0
+          node-version-file: driver/package.json
+          run-install: false
+      - name: Install one bounded pinned provider and expose literal source links
+        timeout-minutes: 10
+        working-directory: driver
+        run: node .qualification/linked-editing/setup.ts
+      - name: Check strict typed method source
+        timeout-minutes: 3
+        working-directory: driver
+        run: node tests/node_modules/typescript/bin/tsc --project .qualification/linked-editing/tsconfig.json
+      - name: Run exact green-source pair and fixed untimed160-row comparison once
+        working-directory: driver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .qualification/linked-editing/launch.ts
+      - name: Retain complete raw source ELF and failure roots within archive reserve
+        if: always() && env.VIZE_LINKED_ROOT != ''
+        timeout-minutes: 8
+        working-directory: driver
+        run: node .qualification/linked-editing/archive.ts
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always() && env.VIZE_LINKED_ROOT != ''
+        timeout-minutes: 1
+        with:
+          name: linked-editing-method-v4-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |-
+            ${{ runner.temp }}/linked-editing-method-v4.tgz
+            ${{ env.VIZE_LINKED_ROOT }}/archive-*.json
+            ${{ env.VIZE_LINKED_ROOT }}/work-*.json
+            ${{ env.VIZE_LINKED_ROOT }}/budget.json
+            ${{ runner.temp }}/linked-editing-archive-command
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always() && env.VIZE_LINKED_ROOT != ''
+        timeout-minutes: 1
+        with:
+          name: linked-editing-method-v4-original-roots-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.VIZE_LINKED_ROOT }}
+          if-no-files-found: error
+          retention-days: 30

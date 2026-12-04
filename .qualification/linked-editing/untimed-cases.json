@@ -1,0 +1,4199 @@
+{
+  "schema": "vize.linked-editing.untimed-stdio-controls",
+  "version": 1,
+  "state": "source-authenticated-prospective-not-executed",
+  "productSource": "0e983bc4080be598825072332f45ccafcdd896e5",
+  "productTree": "a4c65908765fde433532e4adefc5db0204c218d0",
+  "genericNativeParityChecked": 0,
+  "sourceProof": "source-proof.md",
+  "scope": "Literal full linked/shutdown response controls. All initialize responses and all wire/notifications must be retained; linkedEditingRangeProvider is an explicitly declared capability assertion, not an assertion that all profile initialize packets equal the common timed golden.",
+  "roles": {
+    "base": "Frozen legacy/default source; only explicit legacy controls apply.",
+    "head": "Frozen candidate; explicit legacy plus forced-native controls apply."
+  },
+  "protocol": {
+    "initializeRequestId": 1,
+    "ordinaryRequestTimeoutMs": 30000,
+    "shutdown": "Existing LspSession shutdown/EOF unchanged; response at each frozen shutdownId must equal {jsonrpc:\"2.0\",id:shutdownId,result:null}.",
+    "expectedRpcCountMeaning": "initialize + all linked queries + shutdown per executed case; notifications do not consume IDs.",
+    "sourceSemantics": "Resolve every source by exactly one text/file member and verify UTF8 byte length/SHA before writing or sending. Write the active authored file on open/change; close leaves the physical fixture and removes only the editor document.",
+    "requestSemantics": "Existing LspSession requests textDocument/linkedEditingRange using the case URI and the literal position. After EOF require exact ordered response IDs 1..shutdownId, exact full query responses (or the closed batch alternatives) and full shutdown envelope; no missing/extra/duplicate response.",
+    "notificationSemantics": "Retain every complete notification. No claim that notification delivery order is serialized with queries. The didChangeConfiguration case proves the actual documented no-op, not a live mutation or ABA transition."
+  },
+  "claimBoundaries": [
+    "No execution or measurement has occurred for this corpus. Existing source tests are cited for their actual public envelopes; legacy prefixes/config refusal chains marked in source-proof.md remain source inferences until this exact stdio corpus runs.",
+    "Batched cancellation allows only exact Tower -32800 Canceled or the already-completed correct result; it proves no pending or admitted-owner state. It supplies no claimed-native stale/cancel/configABA credit.",
+    "Actual source-bound Rust admission/config/worker tests remain the independent mandatory authority for claimed-owner stale/cancel/configABA, foreign ticket, bounded-mailbox and retired-owner guarantees.",
+    "Native Unicode-name full spans deliberately differ from legacy ASCII-prefix spans; preserve both modes, do not assert equivalence, and do not turn this into default activation or whole-File/native-parity credit.",
+    "Specific configured Vue2.7 control exercises the modern Names worker using Vue.observe_descriptor/modern descriptor admission; no claim is made that all separate Vue2 APIs are unavailable."
+  ],
+  "inventory": {
+    "caseCount": 28,
+    "caseExecutions": 42,
+    "clientRpcExecutions": 255,
+    "linkedQueryExecutions": 171,
+    "roleExecutions": {
+      "base": 14,
+      "head": 28
+    }
+  },
+  "sources": {
+    "original3471": {
+      "file": "fixtures/small-3471.before.vue.txt",
+      "bytes": 159,
+      "sha256": "a6b9b98ede93ce6a05925dab002db48152949441499a8e362befe2078de3b135"
+    },
+    "largeUnicodeBefore": {
+      "file": "fixtures/unicode-name.before.vue.txt",
+      "bytes": 43046,
+      "sha256": "ff38ab37322a0500c6096d1b4cc53b63d2b893d8e6a2e0deb665a434e457de5f"
+    },
+    "largeUnicodeAfter": {
+      "file": "fixtures/unicode-name.after.vue.txt",
+      "bytes": 43048,
+      "sha256": "b2b800a7344c306b45e62eceb75be528b9137705bea2d25858bc756ad032b178"
+    },
+    "p": {
+      "text": "<template><p></p></template>",
+      "bytes": 28,
+      "sha256": "3343eaaeced52dd4a7581ed1c1b1d96abdd29dff6fe9794930f8a10c2a61900f"
+    },
+    "malformed": {
+      "text": "<template><p></p><div title='unterminated</template>",
+      "bytes": 52,
+      "sha256": "af49360812ad357c3e144f1dd40cd1c2ff1ae4c5793305b903b2059d8a95d0ca"
+    },
+    "repair": {
+      "text": "<template><span></span></template>",
+      "bytes": 34,
+      "sha256": "407019b0997729509f2c6251f1b4262edd18b5fbb7aa64210f6dcca0502eef20"
+    },
+    "voidSelfClosing": {
+      "text": "<template><br><Child/></template>",
+      "bytes": 33,
+      "sha256": "d16d6dace853a4e05968687e896d5890e6e7f2bf3983cdb6e0bb34e415250c9f"
+    },
+    "unclosedChild": {
+      "text": "<template><p></template>",
+      "bytes": 24,
+      "sha256": "dfcd7d7b9ad6af367b94c8878cd80a37d9b9e1102173ffba1667f69690320935"
+    },
+    "caseMismatch": {
+      "text": "<template><DIV></div></template>",
+      "bytes": 32,
+      "sha256": "4e93db3dda41c2f57613aea575c05ec2da85769d7e505c8a12b184cb8f066473"
+    },
+    "frameCaseMismatch": {
+      "text": "<template><p></p></TeMPLATE >",
+      "bytes": 29,
+      "sha256": "7074d6b2b18dfe542d6bd22fe977f640436bbd911c800e7d50ee73120f2a9e04"
+    },
+    "externalTemplate": {
+      "text": "<template src='other.html'></template>",
+      "bytes": 38,
+      "sha256": "b7f8a279ba3deeef1e909cebfaa0ae36ac79e64f7abe7b84cf5490168edfb6e0"
+    },
+    "selfClosingTemplate": {
+      "text": "<template/>",
+      "bytes": 11,
+      "sha256": "4fdc4ec06b80dea7cf66f7b392291e6f64107f2539e4199cabd782396d7730d3"
+    },
+    "unterminatedTemplate": {
+      "text": "<template>x",
+      "bytes": 11,
+      "sha256": "e39577311bb5c34829a47a05f59da893a2a27109ad5fa8aa77fb97f73461b4ca"
+    },
+    "customBlock": {
+      "text": "<template><p></p></template><docs><b></b></docs>",
+      "bytes": 48,
+      "sha256": "529205d3c704e264b1580f802bf6077c0ef408e23560a583716f235baca98baf"
+    },
+    "unicodeCrlf": {
+      "text": "<!--😀日本語-->\r\n<style>.x{}</style>\r\n<template>\r\n<Widget>😀</Widget>\r\n</template \t>",
+      "bytes": 91,
+      "sha256": "32c97756df60b7fb6f1e1d94cbc313c8fa1a48c1a7eb37958d1a87b8d9d156d0"
+    },
+    "unicodeName": {
+      "text": "<template>😀<Card-é></Card-é></template>",
+      "bytes": 44,
+      "sha256": "7f8d026c70f0b39723533594f254b40d08f30cfe7ae3aec0d7ac8b517ef4d97c"
+    },
+    "plainP": {
+      "text": "<p></p>",
+      "bytes": 7,
+      "sha256": "fe04a9dc88d3f3be8d4f6bc63a9a80f45a4c6d8460e7551dab849457c091920a"
+    }
+  },
+  "provenance": [
+    {
+      "path": "crates/vize_maestro/src/server/linked_editing/tests/linked/mod.rs",
+      "gitBlob": "330287efdc0ea637638a293c50974d65bb64c1c6",
+      "sha256": "a3b26151938232bd9b17d5990b0a78f698ef01b0a8baaba18fcdea4a9179def0"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/linked_editing/tests/linked/frame.rs",
+      "gitBlob": "3ef59f9be33e6add701ed2c2751efad639dc551a",
+      "sha256": "03e373164d8ee793116c5d522988ed548aab6be7db6298a1f96d43972ca78794"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/linked_editing/tests/linked/configuration.rs",
+      "gitBlob": "0d6efd83045b5f17f824a8863fffc11135e1f572",
+      "sha256": "5994751f54a95a38b63a46b0821117881d92b21a1226dd857707e1e68937d91c"
+    },
+    {
+      "path": "crates/vize_maestro/src/source_project/navigation/linked_tests.rs",
+      "gitBlob": "6f4e51fc9eb74e119b90faf4850c1ae7a78697a7",
+      "sha256": "a5fadc8bf3d942ba8cda35e41f12e18d30fac3bafee00b374f73327dafd5e21e"
+    },
+    {
+      "path": "crates/vize_maestro/src/source_project/navigation/tests/linked.rs",
+      "gitBlob": "92aa3d3a4d0a6f3254919df349e66561e4a6d5a0",
+      "sha256": "fa085aaaf25c89d59a221c0bf7ca5a9c210947670f764c73840344d40720f4bb"
+    },
+    {
+      "path": "crates/vize_maestro/src/source_project/navigation/tests/linked/configuration/loaders.rs",
+      "gitBlob": "f14a607c59c01575a60e5f6fdf149c5e81481f2f",
+      "sha256": "2262cdb88bfdc24f823fc26896c52df992e9fb9204df07b0f111433b8ec0832b"
+    },
+    {
+      "path": "crates/vize_maestro/src/source_project/navigation/names.rs",
+      "gitBlob": "0a46940ecac5a0e11ce92d24217751037c1f46a1",
+      "sha256": "a6aea4ee9c52385e92f4555d5a64734baf92350b41c9faa32827947bae803cf1"
+    },
+    {
+      "path": "crates/vize_maestro/src/source_project/navigation/profile.rs",
+      "gitBlob": "67ea70e269fa46a11993bc4539fcde24eabb78f4",
+      "sha256": "5b4793e95c262e919934783b8acbc6b57e8efa1b9722aae6346cad6a47e0e7da"
+    },
+    {
+      "path": "crates/vize_maestro/src/source_project/navigation/retained/linked.rs",
+      "gitBlob": "3f3665648f961bbb421047eb8f96f1747c1046c1",
+      "sha256": "4e5abc6e0544f69aecf7f8614012cfc8279d023c75e585905c8d40659e713646"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/linked_editing.rs",
+      "gitBlob": "a955b790ed05dbb0482e27ac66bd5d4aeb7841a6",
+      "sha256": "55a5b03552a1b06bee76be423e3735949c98b73a21210bc6a629b7bb032fbbfb"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/handlers/linked_editing.rs",
+      "gitBlob": "544f080097669339fba99513177ec789d39b5b52",
+      "sha256": "34d926bf773f1f9dc2a581867cfbb416fe953fb2c0bd2189bf3870c9cfb75030"
+    },
+    {
+      "path": "crates/vize_maestro/src/ide/linked_editing.rs",
+      "gitBlob": "6b9002fb8537b6b0b3e87ff4df1988bfc57c2096",
+      "sha256": "03365361a4433b742302e3e582d1188414daea1e058e7631bb5219afd1e0c50f"
+    },
+    {
+      "path": "crates/vize_maestro/src/ide/tag_pair.rs",
+      "gitBlob": "39bdf93646cb6dbfd38c655c92888bdcf4a8498c",
+      "sha256": "0775fc31476c543d3bacd64c905159a7e6d9be5c8b9aef422c56badadc9557a0"
+    },
+    {
+      "path": "crates/vize_maestro/src/ide/sfc_region.rs",
+      "gitBlob": "9b280f218ceef808da095250f1c22ec46e9a7326",
+      "sha256": "7f3deb921e2c022be290996c4fda1dfd883a13242189c2e9b16d2c42409d8ec1"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/open_document.rs",
+      "gitBlob": "d435da77765982cfd8c439f5bda9832fe112e2b2",
+      "sha256": "204c2eda495225c4b866086b25d39ad13140349c22ec882ad00a75f49e80bddc"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/handlers.rs",
+      "gitBlob": "06ee4defd5a0668ec11f88f59bea9e97940984ed",
+      "sha256": "2ac81182d52775db18127ae122af5d627664959247409f9cd6dbc0e87f281def"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/state/features.rs",
+      "gitBlob": "cc918b662978764c247c8149a5bd17d528393b36",
+      "sha256": "f7f688c76789c7533b5e84bb5777a36fbcd8baa200d948f9e03d2adb8ce4990e"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/state/config.rs",
+      "gitBlob": "207bef7c7ebca38503597a1083602f7c1e70142a",
+      "sha256": "25b369ce83d9c7a59fb36982454cdae88cfefd52cab66d5115eb887baeb0e434"
+    },
+    {
+      "path": "davinci/vize_l1/src/container/vue.rs",
+      "gitBlob": "9a105cf80afd84c3eb4bdb76143e3991fa82200e",
+      "sha256": "1e7c06290f11c065fe4c87d763e5931764c6916f02b34dff82527ab7c7efaa9b"
+    },
+    {
+      "path": "davinci/vize_l1/src/container/vue/descriptor.rs",
+      "gitBlob": "62dd859e71b39168bb3fb33b01e70ac036833381",
+      "sha256": "ac8191cf1cba837f4586f9b47e4c11948ef7a527535204cbd932c42eca0b080a"
+    },
+    {
+      "path": "davinci/vize_l1/src/container/vue/descriptor/policy.rs",
+      "gitBlob": "8f60eede9632855bb6dcb730b0d8dc0d12ec1138",
+      "sha256": "7d2f2505a8a83b9438ce099ae9ded88d3d0b00bcb58d18d16e0795ee3748e153"
+    },
+    {
+      "path": "davinci/vize_l1/src/registry.rs",
+      "gitBlob": "ec39391a116e70a4968c5c50dd1d733b00d1d9b9",
+      "sha256": "ff0f8819aca6b2d708996bf4dc8d4540e14e20a65098265257bae4ccd9eeccaf"
+    },
+    {
+      "path": "crates/vize_maestro/src/ide.rs",
+      "gitBlob": "1c71c21f8733839c10ba2bd5783b8d583aed0e2b",
+      "sha256": "5298668e098cedd0b6b14c361b4c4571edb24d905674688be4993ac6fef011cd"
+    },
+    {
+      "path": "crates/vize_maestro/src/source_project/navigation/coordinates.rs",
+      "gitBlob": "d8079e5eb8049cae2cb117d491fa93c55f471646",
+      "sha256": "59ea074967d9d6223c8b89eb4a2d12dd5ac92a9d547d955e1af48f27a5fa04ec"
+    },
+    {
+      "path": "davinci/vize_l0/src/line_index/line_breaks.rs",
+      "gitBlob": "3dd7d7525c2636eef4ea8c740cf85e55db2200f3",
+      "sha256": "2139d5f8e9bf62ed77f93b388c3a6a78b6dc98f00aacf86a0188c0f5756b4608"
+    },
+    {
+      "path": "davinci/vize_l0/src/line_index.rs",
+      "gitBlob": "2fa961e2356701ea29c4882c7da4dc7dfb415463",
+      "sha256": "6ab9a855e5eefaa086b113a027e6599419cfc5ed457413f1522fbcfb1f129fb3"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/capabilities.rs",
+      "gitBlob": "5baa80f1dc74e811bac592028627b465d2bd7874",
+      "sha256": "59713f9477a66a68f15808eff561c8fc3f5df50428a3eb3f4e3588c2766ddaae"
+    },
+    {
+      "path": "davinci/vize_l0/src/line_index/utf16.rs",
+      "gitBlob": "7f4a2ae65bf3f58fcf413cb2c1cccf2a3bf6fbd4",
+      "sha256": "c38ab0c427cac67ef8060fd3dfad57256810c141bc6fbca7408c37b459ff613e"
+    }
+  ],
+  "cases": [
+    {
+      "id": "ordinary-edit-lifecycle-legacy",
+      "roles": [
+        "base",
+        "head"
+      ],
+      "nativeLinkedEditing": false,
+      "fileName": "App.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": false
+      },
+      "workspaceFiles": [],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "original3471",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 6,
+            "character": 6
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 5
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 8
+                  }
+                },
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 32
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 35
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "standard-native-20"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 6,
+            "character": 33
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 5
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 8
+                  }
+                },
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 32
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 35
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "standard-native-20"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 6,
+            "character": 8
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 5
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 8
+                  }
+                },
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 32
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 35
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "standard-native-20"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 5,
+            "character": 4
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 5,
+                    "character": 3
+                  },
+                  "end": {
+                    "line": 5,
+                    "character": 6
+                  }
+                },
+                {
+                  "start": {
+                    "line": 7,
+                    "character": 4
+                  },
+                  "end": {
+                    "line": 7,
+                    "character": 7
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "standard-native-20"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 4,
+            "character": 3
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 4,
+                    "character": 1
+                  },
+                  "end": {
+                    "line": 4,
+                    "character": 9
+                  }
+                },
+                {
+                  "start": {
+                    "line": 9,
+                    "character": 2
+                  },
+                  "end": {
+                    "line": 9,
+                    "character": 10
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "standard-native-20"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 9,
+            "character": 2
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 4,
+                    "character": 1
+                  },
+                  "end": {
+                    "line": 4,
+                    "character": 9
+                  }
+                },
+                {
+                  "start": {
+                    "line": 9,
+                    "character": 2
+                  },
+                  "end": {
+                    "line": 9,
+                    "character": 10
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "standard-native-20"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 6,
+            "character": 4
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "result": null
+          },
+          "evidence": "standard-null-and-legacy-region"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 6,
+            "character": 10
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 9,
+            "result": null
+          },
+          "evidence": "standard-null-and-legacy-region"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 6,
+            "character": 25
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 10,
+            "result": null
+          },
+          "evidence": "standard-null-and-legacy-region"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 1,
+            "character": 8
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 11,
+            "result": null
+          },
+          "evidence": "standard-null-and-legacy-region"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 4
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 12,
+            "result": null
+          },
+          "evidence": "standard-null-and-legacy-region"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 8,
+            "character": 4
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 13,
+            "result": null
+          },
+          "evidence": "standard-null-and-legacy-region"
+        },
+        {
+          "kind": "change",
+          "source": "malformed",
+          "version": 2
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 14,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 11
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 12
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 15
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 16
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "malformed-native-refusal-legacy-pair"
+        },
+        {
+          "kind": "change",
+          "source": "repair",
+          "version": 3
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 12
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 15,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 11
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 15
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 18
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 22
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "standard-native-20"
+        },
+        {
+          "kind": "close"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 12
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 16,
+            "result": null
+          },
+          "evidence": "closed-native-error-legacy-null"
+        },
+        {
+          "kind": "open",
+          "source": "original3471",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 6,
+            "character": 6
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 17,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 5
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 8
+                  }
+                },
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 32
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 35
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "same-client-version-reopen"
+        },
+        {
+          "kind": "change",
+          "source": "caseMismatch",
+          "version": 2
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 12
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 18,
+            "result": null
+          },
+          "evidence": "exact-authored-case"
+        },
+        {
+          "kind": "change",
+          "source": "voidSelfClosing",
+          "version": 3
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 19,
+            "result": null
+          },
+          "evidence": "singles-never-invent-counterpart"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 16
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 20,
+            "result": null
+          },
+          "evidence": "singles-never-invent-counterpart"
+        },
+        {
+          "kind": "change",
+          "source": "unclosedChild",
+          "version": 4
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 21,
+            "result": null
+          },
+          "evidence": "singles-never-invent-counterpart"
+        },
+        {
+          "kind": "change",
+          "source": "frameCaseMismatch",
+          "version": 5
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 1
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 22,
+            "result": null
+          },
+          "evidence": "exact-authored-case"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 23,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 11
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 12
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 15
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 16
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "exact-authored-case"
+        },
+        {
+          "kind": "change",
+          "source": "externalTemplate",
+          "version": 6
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 1
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 24,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 1
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 9
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 29
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 37
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "external-template-refusal"
+        },
+        {
+          "kind": "change",
+          "source": "selfClosingTemplate",
+          "version": 7
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 1
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 25,
+            "result": null
+          },
+          "evidence": "descriptor-frame-refusal"
+        },
+        {
+          "kind": "change",
+          "source": "unterminatedTemplate",
+          "version": 8
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 1
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 26,
+            "result": null
+          },
+          "evidence": "descriptor-frame-refusal"
+        },
+        {
+          "kind": "change",
+          "source": "customBlock",
+          "version": 9
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 27,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 11
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 12
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 15
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 16
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "custom-block-refusal"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 30
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 28,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 29
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 33
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 43
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 47
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "custom-block-refusal"
+        }
+      ],
+      "shutdownId": 29,
+      "expectedClientRpcCount": 29,
+      "expectedLinkedQueryCount": 27
+    },
+    {
+      "id": "ordinary-edit-lifecycle-native",
+      "roles": [
+        "head"
+      ],
+      "nativeLinkedEditing": true,
+      "fileName": "App.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": true
+      },
+      "workspaceFiles": [],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "original3471",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 6,
+            "character": 6
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 5
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 8
+                  }
+                },
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 32
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 35
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "standard-native-20"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 6,
+            "character": 33
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 5
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 8
+                  }
+                },
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 32
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 35
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "standard-native-20"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 6,
+            "character": 8
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 5
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 8
+                  }
+                },
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 32
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 35
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "standard-native-20"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 5,
+            "character": 4
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 5,
+                    "character": 3
+                  },
+                  "end": {
+                    "line": 5,
+                    "character": 6
+                  }
+                },
+                {
+                  "start": {
+                    "line": 7,
+                    "character": 4
+                  },
+                  "end": {
+                    "line": 7,
+                    "character": 7
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "standard-native-20"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 4,
+            "character": 3
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 4,
+                    "character": 1
+                  },
+                  "end": {
+                    "line": 4,
+                    "character": 9
+                  }
+                },
+                {
+                  "start": {
+                    "line": 9,
+                    "character": 2
+                  },
+                  "end": {
+                    "line": 9,
+                    "character": 10
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "standard-native-20"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 9,
+            "character": 2
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 4,
+                    "character": 1
+                  },
+                  "end": {
+                    "line": 4,
+                    "character": 9
+                  }
+                },
+                {
+                  "start": {
+                    "line": 9,
+                    "character": 2
+                  },
+                  "end": {
+                    "line": 9,
+                    "character": 10
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "standard-native-20"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 6,
+            "character": 4
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "result": null
+          },
+          "evidence": "standard-null-and-legacy-region"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 6,
+            "character": 10
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 9,
+            "result": null
+          },
+          "evidence": "standard-null-and-legacy-region"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 6,
+            "character": 25
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 10,
+            "result": null
+          },
+          "evidence": "standard-null-and-legacy-region"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 1,
+            "character": 8
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 11,
+            "result": null
+          },
+          "evidence": "standard-null-and-legacy-region"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 4
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 12,
+            "result": null
+          },
+          "evidence": "standard-null-and-legacy-region"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 8,
+            "character": 4
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 13,
+            "result": null
+          },
+          "evidence": "standard-null-and-legacy-region"
+        },
+        {
+          "kind": "change",
+          "source": "malformed",
+          "version": 2
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 14,
+            "error": {
+              "code": -32012,
+              "message": "Native original template names refused"
+            }
+          },
+          "evidence": "malformed-native-refusal-legacy-pair"
+        },
+        {
+          "kind": "change",
+          "source": "repair",
+          "version": 3
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 12
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 15,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 11
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 15
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 18
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 22
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "standard-native-20"
+        },
+        {
+          "kind": "close"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 12
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 16,
+            "error": {
+              "code": -32602,
+              "message": "Native document unavailable"
+            }
+          },
+          "evidence": "closed-native-error-legacy-null"
+        },
+        {
+          "kind": "open",
+          "source": "original3471",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 6,
+            "character": 6
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 17,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 5
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 8
+                  }
+                },
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 32
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 35
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "same-client-version-reopen"
+        },
+        {
+          "kind": "change",
+          "source": "caseMismatch",
+          "version": 2
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 12
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 18,
+            "result": null
+          },
+          "evidence": "exact-authored-case"
+        },
+        {
+          "kind": "change",
+          "source": "voidSelfClosing",
+          "version": 3
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 19,
+            "result": null
+          },
+          "evidence": "singles-never-invent-counterpart"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 16
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 20,
+            "result": null
+          },
+          "evidence": "singles-never-invent-counterpart"
+        },
+        {
+          "kind": "change",
+          "source": "unclosedChild",
+          "version": 4
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 21,
+            "result": null
+          },
+          "evidence": "singles-never-invent-counterpart"
+        },
+        {
+          "kind": "change",
+          "source": "frameCaseMismatch",
+          "version": 5
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 1
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 22,
+            "result": null
+          },
+          "evidence": "exact-authored-case"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 23,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 11
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 12
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 15
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 16
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "exact-authored-case"
+        },
+        {
+          "kind": "change",
+          "source": "externalTemplate",
+          "version": 6
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 1
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 24,
+            "error": {
+              "code": -32012,
+              "message": "Native original template names refused"
+            }
+          },
+          "evidence": "external-template-refusal"
+        },
+        {
+          "kind": "change",
+          "source": "selfClosingTemplate",
+          "version": 7
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 1
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 25,
+            "error": {
+              "code": -32012,
+              "message": "Native original template names refused"
+            }
+          },
+          "evidence": "descriptor-frame-refusal"
+        },
+        {
+          "kind": "change",
+          "source": "unterminatedTemplate",
+          "version": 8
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 1
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 26,
+            "error": {
+              "code": -32012,
+              "message": "Native original template names refused"
+            }
+          },
+          "evidence": "descriptor-frame-refusal"
+        },
+        {
+          "kind": "change",
+          "source": "customBlock",
+          "version": 9
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 27,
+            "error": {
+              "code": -32012,
+              "message": "Native original template names refused"
+            }
+          },
+          "evidence": "custom-block-refusal"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 30
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 28,
+            "error": {
+              "code": -32012,
+              "message": "Native original template names refused"
+            }
+          },
+          "evidence": "custom-block-refusal"
+        }
+      ],
+      "shutdownId": 29,
+      "expectedClientRpcCount": 29,
+      "expectedLinkedQueryCount": 27
+    },
+    {
+      "id": "unicode-crlf-frame-legacy",
+      "roles": [
+        "base",
+        "head"
+      ],
+      "nativeLinkedEditing": false,
+      "fileName": "App.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": false
+      },
+      "workspaceFiles": [],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "unicodeCrlf",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 2,
+            "character": 1
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 2,
+                    "character": 1
+                  },
+                  "end": {
+                    "line": 2,
+                    "character": 9
+                  }
+                },
+                {
+                  "start": {
+                    "line": 4,
+                    "character": 2
+                  },
+                  "end": {
+                    "line": 4,
+                    "character": 10
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "unicode-crlf-frame"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 4,
+            "character": 10
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 2,
+                    "character": 1
+                  },
+                  "end": {
+                    "line": 2,
+                    "character": 9
+                  }
+                },
+                {
+                  "start": {
+                    "line": 4,
+                    "character": 2
+                  },
+                  "end": {
+                    "line": 4,
+                    "character": 10
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "unicode-crlf-frame"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 3,
+            "character": 2
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 3,
+                    "character": 1
+                  },
+                  "end": {
+                    "line": 3,
+                    "character": 7
+                  }
+                },
+                {
+                  "start": {
+                    "line": 3,
+                    "character": 12
+                  },
+                  "end": {
+                    "line": 3,
+                    "character": 18
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "unicode-crlf-frame"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 3,
+            "character": 9
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "result": null
+          },
+          "evidence": "invalid-utf16"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 1,
+            "character": 2
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "result": null
+          },
+          "evidence": "unicode-crlf-frame"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 2,
+            "character": 0
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": null
+          },
+          "evidence": "unicode-crlf-frame"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 4,
+            "character": 1
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "result": null
+          },
+          "evidence": "unicode-crlf-frame"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 4,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 9,
+            "result": null
+          },
+          "evidence": "unicode-crlf-frame"
+        }
+      ],
+      "shutdownId": 10,
+      "expectedClientRpcCount": 10,
+      "expectedLinkedQueryCount": 8
+    },
+    {
+      "id": "unicode-crlf-frame-native",
+      "roles": [
+        "head"
+      ],
+      "nativeLinkedEditing": true,
+      "fileName": "App.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": true
+      },
+      "workspaceFiles": [],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "unicodeCrlf",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 2,
+            "character": 1
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 2,
+                    "character": 1
+                  },
+                  "end": {
+                    "line": 2,
+                    "character": 9
+                  }
+                },
+                {
+                  "start": {
+                    "line": 4,
+                    "character": 2
+                  },
+                  "end": {
+                    "line": 4,
+                    "character": 10
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "unicode-crlf-frame"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 4,
+            "character": 10
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 2,
+                    "character": 1
+                  },
+                  "end": {
+                    "line": 2,
+                    "character": 9
+                  }
+                },
+                {
+                  "start": {
+                    "line": 4,
+                    "character": 2
+                  },
+                  "end": {
+                    "line": 4,
+                    "character": 10
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "unicode-crlf-frame"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 3,
+            "character": 2
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 3,
+                    "character": 1
+                  },
+                  "end": {
+                    "line": 3,
+                    "character": 7
+                  }
+                },
+                {
+                  "start": {
+                    "line": 3,
+                    "character": 12
+                  },
+                  "end": {
+                    "line": 3,
+                    "character": 18
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "unicode-crlf-frame"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 3,
+            "character": 9
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "error": {
+              "code": -32602,
+              "message": "Invalid native UTF-16 position"
+            }
+          },
+          "evidence": "invalid-utf16"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 1,
+            "character": 2
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 6,
+            "result": null
+          },
+          "evidence": "unicode-crlf-frame"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 2,
+            "character": 0
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 7,
+            "result": null
+          },
+          "evidence": "unicode-crlf-frame"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 4,
+            "character": 1
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 8,
+            "result": null
+          },
+          "evidence": "unicode-crlf-frame"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 4,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 9,
+            "result": null
+          },
+          "evidence": "unicode-crlf-frame"
+        }
+      ],
+      "shutdownId": 10,
+      "expectedClientRpcCount": 10,
+      "expectedLinkedQueryCount": 8
+    },
+    {
+      "id": "unicode-name-mode-specific-legacy",
+      "roles": [
+        "base",
+        "head"
+      ],
+      "nativeLinkedEditing": false,
+      "fileName": "App.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": false
+      },
+      "workspaceFiles": [],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "unicodeName",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 14
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 13
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 18
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 22
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 27
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "unicode-name-divergence"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 23
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 13
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 18
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 22
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 27
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "unicode-name-divergence"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": null
+          },
+          "evidence": "invalid-utf16"
+        }
+      ],
+      "shutdownId": 5,
+      "expectedClientRpcCount": 5,
+      "expectedLinkedQueryCount": 3
+    },
+    {
+      "id": "unicode-name-mode-specific-native",
+      "roles": [
+        "head"
+      ],
+      "nativeLinkedEditing": true,
+      "fileName": "App.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": true
+      },
+      "workspaceFiles": [],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "unicodeName",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 14
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 13
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 19
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 22
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 28
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "unicode-name-divergence"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 23
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 13
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 19
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 22
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 28
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "unicode-name-divergence"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "error": {
+              "code": -32602,
+              "message": "Invalid native UTF-16 position"
+            }
+          },
+          "evidence": "invalid-utf16"
+        }
+      ],
+      "shutdownId": 5,
+      "expectedClientRpcCount": 5,
+      "expectedLinkedQueryCount": 3
+    },
+    {
+      "id": "original-large-unicode-name-mode-specific-legacy",
+      "roles": [
+        "base",
+        "head"
+      ],
+      "nativeLinkedEditing": false,
+      "fileName": "App.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": false
+      },
+      "workspaceFiles": [],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "largeUnicodeBefore",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 1029,
+            "character": 4
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 1029,
+                    "character": 3
+                  },
+                  "end": {
+                    "line": 1029,
+                    "character": 8
+                  }
+                },
+                {
+                  "start": {
+                    "line": 1029,
+                    "character": 30
+                  },
+                  "end": {
+                    "line": 1029,
+                    "character": 35
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "large-unicode-name-divergence"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 1029,
+            "character": 31
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 1029,
+                    "character": 3
+                  },
+                  "end": {
+                    "line": 1029,
+                    "character": 8
+                  }
+                },
+                {
+                  "start": {
+                    "line": 1029,
+                    "character": 30
+                  },
+                  "end": {
+                    "line": 1029,
+                    "character": 35
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "large-unicode-name-divergence"
+        },
+        {
+          "kind": "change",
+          "source": "largeUnicodeAfter",
+          "version": 2
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 1029,
+            "character": 4
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 1029,
+                    "character": 3
+                  },
+                  "end": {
+                    "line": 1029,
+                    "character": 9
+                  }
+                },
+                {
+                  "start": {
+                    "line": 1029,
+                    "character": 31
+                  },
+                  "end": {
+                    "line": 1029,
+                    "character": 37
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "large-unicode-name-divergence"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 1029,
+            "character": 32
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 1029,
+                    "character": 3
+                  },
+                  "end": {
+                    "line": 1029,
+                    "character": 9
+                  }
+                },
+                {
+                  "start": {
+                    "line": 1029,
+                    "character": 31
+                  },
+                  "end": {
+                    "line": 1029,
+                    "character": 37
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "large-unicode-name-divergence"
+        }
+      ],
+      "shutdownId": 6,
+      "expectedClientRpcCount": 6,
+      "expectedLinkedQueryCount": 4
+    },
+    {
+      "id": "original-large-unicode-name-mode-specific-native",
+      "roles": [
+        "head"
+      ],
+      "nativeLinkedEditing": true,
+      "fileName": "App.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": true
+      },
+      "workspaceFiles": [],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "largeUnicodeBefore",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 1029,
+            "character": 4
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 1029,
+                    "character": 3
+                  },
+                  "end": {
+                    "line": 1029,
+                    "character": 9
+                  }
+                },
+                {
+                  "start": {
+                    "line": 1029,
+                    "character": 30
+                  },
+                  "end": {
+                    "line": 1029,
+                    "character": 36
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "large-unicode-name-divergence"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 1029,
+            "character": 31
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 1029,
+                    "character": 3
+                  },
+                  "end": {
+                    "line": 1029,
+                    "character": 9
+                  }
+                },
+                {
+                  "start": {
+                    "line": 1029,
+                    "character": 30
+                  },
+                  "end": {
+                    "line": 1029,
+                    "character": 36
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "large-unicode-name-divergence"
+        },
+        {
+          "kind": "change",
+          "source": "largeUnicodeAfter",
+          "version": 2
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 1029,
+            "character": 4
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 1029,
+                    "character": 3
+                  },
+                  "end": {
+                    "line": 1029,
+                    "character": 10
+                  }
+                },
+                {
+                  "start": {
+                    "line": 1029,
+                    "character": 31
+                  },
+                  "end": {
+                    "line": 1029,
+                    "character": 38
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "large-unicode-name-divergence"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 1029,
+            "character": 32
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 1029,
+                    "character": 3
+                  },
+                  "end": {
+                    "line": 1029,
+                    "character": 10
+                  }
+                },
+                {
+                  "start": {
+                    "line": 1029,
+                    "character": 31
+                  },
+                  "end": {
+                    "line": 1029,
+                    "character": 38
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "large-unicode-name-divergence"
+        }
+      ],
+      "shutdownId": 6,
+      "expectedClientRpcCount": 6,
+      "expectedLinkedQueryCount": 4
+    },
+    {
+      "id": "arbitrary-vue-uri-close-reopen-legacy",
+      "roles": [
+        "base",
+        "head"
+      ],
+      "nativeLinkedEditing": false,
+      "fileName": "App.custom",
+      "languageId": "vue",
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": false
+      },
+      "workspaceFiles": [],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "p",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 11
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 12
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 15
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 16
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "custom-uri-owner"
+        },
+        {
+          "kind": "close"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": null
+          },
+          "evidence": "closed-native-error-legacy-null"
+        },
+        {
+          "kind": "open",
+          "source": "p",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 16
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 11
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 12
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 15
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 16
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "custom-uri-owner"
+        }
+      ],
+      "shutdownId": 5,
+      "expectedClientRpcCount": 5,
+      "expectedLinkedQueryCount": 3
+    },
+    {
+      "id": "arbitrary-vue-uri-close-reopen-native",
+      "roles": [
+        "head"
+      ],
+      "nativeLinkedEditing": true,
+      "fileName": "App.custom",
+      "languageId": "vue",
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": true
+      },
+      "workspaceFiles": [],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "p",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 11
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 12
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 15
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 16
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "custom-uri-owner"
+        },
+        {
+          "kind": "close"
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "error": {
+              "code": -32602,
+              "message": "Native document unavailable"
+            }
+          },
+          "evidence": "closed-native-error-legacy-null"
+        },
+        {
+          "kind": "open",
+          "source": "p",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 16
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 11
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 12
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 15
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 16
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "custom-uri-owner"
+        }
+      ],
+      "shutdownId": 5,
+      "expectedClientRpcCount": 5,
+      "expectedLinkedQueryCount": 3
+    },
+    {
+      "id": "plain-art-body-legacy",
+      "roles": [
+        "base",
+        "head"
+      ],
+      "nativeLinkedEditing": false,
+      "fileName": "App.art.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": false
+      },
+      "workspaceFiles": [],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "plainP",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 1
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 1
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 2
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 5
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 6
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "art-profile"
+        }
+      ],
+      "shutdownId": 3,
+      "expectedClientRpcCount": 3,
+      "expectedLinkedQueryCount": 1
+    },
+    {
+      "id": "standalone-html-legacy",
+      "roles": [
+        "base",
+        "head"
+      ],
+      "nativeLinkedEditing": false,
+      "fileName": "index.html",
+      "languageId": "html",
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": false
+      },
+      "workspaceFiles": [],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "plainP",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 1
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 1
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 2
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 5
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 6
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "html-profile"
+        }
+      ],
+      "shutdownId": 3,
+      "expectedClientRpcCount": 3,
+      "expectedLinkedQueryCount": 1
+    },
+    {
+      "id": "plain-art-body-native",
+      "roles": [
+        "head"
+      ],
+      "nativeLinkedEditing": true,
+      "fileName": "App.art.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": true
+      },
+      "workspaceFiles": [],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "plainP",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 1
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "error": {
+              "code": -32012,
+              "message": "Native original template names refused"
+            }
+          },
+          "evidence": "art-profile"
+        }
+      ],
+      "shutdownId": 3,
+      "expectedClientRpcCount": 3,
+      "expectedLinkedQueryCount": 1
+    },
+    {
+      "id": "standalone-html-native",
+      "roles": [
+        "head"
+      ],
+      "nativeLinkedEditing": true,
+      "fileName": "index.html",
+      "languageId": "html",
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": true
+      },
+      "workspaceFiles": [],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "plainP",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 1
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "error": {
+              "code": -32001,
+              "message": "Native navigation language unsupported"
+            }
+          },
+          "evidence": "html-profile"
+        }
+      ],
+      "shutdownId": 3,
+      "expectedClientRpcCount": 3,
+      "expectedLinkedQueryCount": 1
+    },
+    {
+      "id": "configured-rename-disabled-legacy",
+      "roles": [
+        "base",
+        "head"
+      ],
+      "nativeLinkedEditing": false,
+      "fileName": "App.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": false
+      },
+      "workspaceFiles": [
+        {
+          "path": "vite.config.mjs",
+          "text": "export default {\"vue\":{\"version\":\"3\",\"dialect\":\"vue\",\"languageServer\":{\"rename\":false}}};\n",
+          "bytes": 90,
+          "sha256": "7701407bd929f1ee177d79030f696db4b513edc08f1bc967ff5dee5ada4c0882"
+        }
+      ],
+      "linkedEditingRangeProvider": false,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "p",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": null
+          },
+          "evidence": "real-config-rename-disabled"
+        }
+      ],
+      "shutdownId": 3,
+      "expectedClientRpcCount": 3,
+      "expectedLinkedQueryCount": 1
+    },
+    {
+      "id": "configured-vue-2-7-legacy",
+      "roles": [
+        "base",
+        "head"
+      ],
+      "nativeLinkedEditing": false,
+      "fileName": "App.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": false
+      },
+      "workspaceFiles": [
+        {
+          "path": "vite.config.mjs",
+          "text": "export default {\"vue\":{\"version\":\"2.7\",\"dialect\":\"vue\",\"languageServer\":{\"legacyVue2\":true}}};\n",
+          "bytes": 95,
+          "sha256": "7e10fc84c9227b5850e9c0775ace0fcd646581a058839a8f6032ff2e5d23fc7e"
+        }
+      ],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "p",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 11
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 12
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 15
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 16
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "specific-modern-descriptor-version-refusal"
+        }
+      ],
+      "shutdownId": 3,
+      "expectedClientRpcCount": 3,
+      "expectedLinkedQueryCount": 1
+    },
+    {
+      "id": "configured-patterned-template-legacy",
+      "roles": [
+        "base",
+        "head"
+      ],
+      "nativeLinkedEditing": false,
+      "fileName": "App.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": false
+      },
+      "workspaceFiles": [
+        {
+          "path": "vite.config.mjs",
+          "text": "export default {\"vue\":{\"version\":\"3\",\"dialect\":\"vue\",\"experimentals\":{\"patternedTemplate\":true}}};\n",
+          "bytes": 99,
+          "sha256": "bc481fa9c82d66fd269f2735330ad4d3ee49c93697a12e88661d310aea1027f4"
+        }
+      ],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "p",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 11
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 12
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 15
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 16
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "coarse-config-refusal"
+        }
+      ],
+      "shutdownId": 3,
+      "expectedClientRpcCount": 3,
+      "expectedLinkedQueryCount": 1
+    },
+    {
+      "id": "configured-rename-disabled-native",
+      "roles": [
+        "head"
+      ],
+      "nativeLinkedEditing": true,
+      "fileName": "App.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": true
+      },
+      "workspaceFiles": [
+        {
+          "path": "vite.config.mjs",
+          "text": "export default {\"vue\":{\"version\":\"3\",\"dialect\":\"vue\",\"languageServer\":{\"rename\":false}}};\n",
+          "bytes": 90,
+          "sha256": "7701407bd929f1ee177d79030f696db4b513edc08f1bc967ff5dee5ada4c0882"
+        }
+      ],
+      "linkedEditingRangeProvider": false,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "p",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": null
+          },
+          "evidence": "real-config-rename-disabled"
+        }
+      ],
+      "shutdownId": 3,
+      "expectedClientRpcCount": 3,
+      "expectedLinkedQueryCount": 1
+    },
+    {
+      "id": "configured-vue-2-7-native",
+      "roles": [
+        "head"
+      ],
+      "nativeLinkedEditing": true,
+      "fileName": "App.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": true
+      },
+      "workspaceFiles": [
+        {
+          "path": "vite.config.mjs",
+          "text": "export default {\"vue\":{\"version\":\"2.7\",\"dialect\":\"vue\",\"languageServer\":{\"legacyVue2\":true}}};\n",
+          "bytes": 95,
+          "sha256": "7e10fc84c9227b5850e9c0775ace0fcd646581a058839a8f6032ff2e5d23fc7e"
+        }
+      ],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "p",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "error": {
+              "code": -32012,
+              "message": "Native original template names refused"
+            }
+          },
+          "evidence": "specific-modern-descriptor-version-refusal"
+        }
+      ],
+      "shutdownId": 3,
+      "expectedClientRpcCount": 3,
+      "expectedLinkedQueryCount": 1
+    },
+    {
+      "id": "configured-patterned-template-native",
+      "roles": [
+        "head"
+      ],
+      "nativeLinkedEditing": true,
+      "fileName": "App.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": true
+      },
+      "workspaceFiles": [
+        {
+          "path": "vite.config.mjs",
+          "text": "export default {\"vue\":{\"version\":\"3\",\"dialect\":\"vue\",\"experimentals\":{\"patternedTemplate\":true}}};\n",
+          "bytes": 99,
+          "sha256": "bc481fa9c82d66fd269f2735330ad4d3ee49c93697a12e88661d310aea1027f4"
+        }
+      ],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "p",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "error": {
+              "code": -32009,
+              "message": "Native Vue configuration unavailable or unsupported"
+            }
+          },
+          "evidence": "coarse-config-refusal"
+        }
+      ],
+      "shutdownId": 3,
+      "expectedClientRpcCount": 3,
+      "expectedLinkedQueryCount": 1
+    },
+    {
+      "id": "explicit-rename-disabled-legacy",
+      "roles": [
+        "base",
+        "head"
+      ],
+      "nativeLinkedEditing": false,
+      "fileName": "App.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": false,
+        "rename": false
+      },
+      "workspaceFiles": [],
+      "linkedEditingRangeProvider": false,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "p",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": null
+          },
+          "evidence": "explicit-rename-disabled"
+        }
+      ],
+      "shutdownId": 3,
+      "expectedClientRpcCount": 3,
+      "expectedLinkedQueryCount": 1
+    },
+    {
+      "id": "legacy-switch-with-vue3-policy-legacy",
+      "roles": [
+        "base",
+        "head"
+      ],
+      "nativeLinkedEditing": false,
+      "fileName": "App.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": false,
+        "legacyVue2": true
+      },
+      "workspaceFiles": [],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "p",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 11
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 12
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 15
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 16
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "coarse-config-refusal"
+        }
+      ],
+      "shutdownId": 3,
+      "expectedClientRpcCount": 3,
+      "expectedLinkedQueryCount": 1
+    },
+    {
+      "id": "configuration-notification-remains-noop-legacy",
+      "roles": [
+        "base",
+        "head"
+      ],
+      "nativeLinkedEditing": false,
+      "fileName": "App.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": false
+      },
+      "workspaceFiles": [],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "p",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 11
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 12
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 15
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 16
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "configuration-notification-noop"
+        },
+        {
+          "kind": "notify",
+          "method": "workspace/didChangeConfiguration",
+          "params": {
+            "settings": {
+              "vize": {
+                "nativeLinkedEditing": true,
+                "rename": false
+              }
+            }
+          }
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 11
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 12
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 15
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 16
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "configuration-notification-noop"
+        }
+      ],
+      "shutdownId": 4,
+      "expectedClientRpcCount": 4,
+      "expectedLinkedQueryCount": 2
+    },
+    {
+      "id": "batched-cancel-transport-only-legacy",
+      "roles": [
+        "base",
+        "head"
+      ],
+      "nativeLinkedEditing": false,
+      "fileName": "App.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": false
+      },
+      "workspaceFiles": [],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "original3471",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 6,
+            "character": 6
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 5
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 8
+                  }
+                },
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 32
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 35
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "standard-native-20"
+        },
+        {
+          "kind": "batchQuery",
+          "position": {
+            "line": 6,
+            "character": 6
+          },
+          "following": [
+            {
+              "jsonrpc": "2.0",
+              "method": "$/cancelRequest",
+              "params": {
+                "id": 3
+              }
+            }
+          ],
+          "expectedAlternatives": [
+            {
+              "jsonrpc": "2.0",
+              "id": 3,
+              "error": {
+                "code": -32800,
+                "message": "Canceled"
+              }
+            },
+            {
+              "jsonrpc": "2.0",
+              "id": 3,
+              "result": {
+                "ranges": [
+                  {
+                    "start": {
+                      "line": 6,
+                      "character": 5
+                    },
+                    "end": {
+                      "line": 6,
+                      "character": 8
+                    }
+                  },
+                  {
+                    "start": {
+                      "line": 6,
+                      "character": 32
+                    },
+                    "end": {
+                      "line": 6,
+                      "character": 35
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "evidence": "transport-cancel-race",
+          "claim": "Transport-only: no pending/admitted-owner state is asserted; an already-completed correct pair or exact Tower cancellation is legal."
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 6,
+            "character": 6
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 5
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 8
+                  }
+                },
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 32
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 35
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "fresh-after-transport-cancel"
+        }
+      ],
+      "shutdownId": 5,
+      "expectedClientRpcCount": 5,
+      "expectedLinkedQueryCount": 3
+    },
+    {
+      "id": "explicit-rename-disabled-native",
+      "roles": [
+        "head"
+      ],
+      "nativeLinkedEditing": true,
+      "fileName": "App.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": true,
+        "rename": false
+      },
+      "workspaceFiles": [],
+      "linkedEditingRangeProvider": false,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "p",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": null
+          },
+          "evidence": "explicit-rename-disabled"
+        }
+      ],
+      "shutdownId": 3,
+      "expectedClientRpcCount": 3,
+      "expectedLinkedQueryCount": 1
+    },
+    {
+      "id": "legacy-switch-with-vue3-policy-native",
+      "roles": [
+        "head"
+      ],
+      "nativeLinkedEditing": true,
+      "fileName": "App.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": true,
+        "legacyVue2": true
+      },
+      "workspaceFiles": [],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "p",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "error": {
+              "code": -32009,
+              "message": "Native Vue configuration unavailable or unsupported"
+            }
+          },
+          "evidence": "coarse-config-refusal"
+        }
+      ],
+      "shutdownId": 3,
+      "expectedClientRpcCount": 3,
+      "expectedLinkedQueryCount": 1
+    },
+    {
+      "id": "configuration-notification-remains-noop-native",
+      "roles": [
+        "head"
+      ],
+      "nativeLinkedEditing": true,
+      "fileName": "App.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": true
+      },
+      "workspaceFiles": [],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "p",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 11
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 12
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 15
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 16
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "configuration-notification-noop"
+        },
+        {
+          "kind": "notify",
+          "method": "workspace/didChangeConfiguration",
+          "params": {
+            "settings": {
+              "vize": {
+                "nativeLinkedEditing": false,
+                "rename": false
+              }
+            }
+          }
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 0,
+            "character": 11
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 3,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 11
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 12
+                  }
+                },
+                {
+                  "start": {
+                    "line": 0,
+                    "character": 15
+                  },
+                  "end": {
+                    "line": 0,
+                    "character": 16
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "configuration-notification-noop"
+        }
+      ],
+      "shutdownId": 4,
+      "expectedClientRpcCount": 4,
+      "expectedLinkedQueryCount": 2
+    },
+    {
+      "id": "batched-cancel-transport-only-native",
+      "roles": [
+        "head"
+      ],
+      "nativeLinkedEditing": true,
+      "fileName": "App.vue",
+      "languageId": "vue",
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false,
+        "nativeLinkedEditing": true
+      },
+      "workspaceFiles": [],
+      "linkedEditingRangeProvider": true,
+      "steps": [
+        {
+          "kind": "open",
+          "source": "original3471",
+          "version": 1
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 6,
+            "character": 6
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 5
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 8
+                  }
+                },
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 32
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 35
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "standard-native-20"
+        },
+        {
+          "kind": "batchQuery",
+          "position": {
+            "line": 6,
+            "character": 6
+          },
+          "following": [
+            {
+              "jsonrpc": "2.0",
+              "method": "$/cancelRequest",
+              "params": {
+                "id": 3
+              }
+            }
+          ],
+          "expectedAlternatives": [
+            {
+              "jsonrpc": "2.0",
+              "id": 3,
+              "error": {
+                "code": -32800,
+                "message": "Canceled"
+              }
+            },
+            {
+              "jsonrpc": "2.0",
+              "id": 3,
+              "result": {
+                "ranges": [
+                  {
+                    "start": {
+                      "line": 6,
+                      "character": 5
+                    },
+                    "end": {
+                      "line": 6,
+                      "character": 8
+                    }
+                  },
+                  {
+                    "start": {
+                      "line": 6,
+                      "character": 32
+                    },
+                    "end": {
+                      "line": 6,
+                      "character": 35
+                    }
+                  }
+                ]
+              }
+            }
+          ],
+          "evidence": "transport-cancel-race",
+          "claim": "Transport-only: no pending/admitted-owner state is asserted; an already-completed correct pair or exact Tower cancellation is legal."
+        },
+        {
+          "kind": "query",
+          "position": {
+            "line": 6,
+            "character": 6
+          },
+          "expected": {
+            "jsonrpc": "2.0",
+            "id": 4,
+            "result": {
+              "ranges": [
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 5
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 8
+                  }
+                },
+                {
+                  "start": {
+                    "line": 6,
+                    "character": 32
+                  },
+                  "end": {
+                    "line": 6,
+                    "character": 35
+                  }
+                }
+              ]
+            }
+          },
+          "evidence": "fresh-after-transport-cancel"
+        }
+      ],
+      "shutdownId": 5,
+      "expectedClientRpcCount": 5,
+      "expectedLinkedQueryCount": 3
+    }
+  ]
+}

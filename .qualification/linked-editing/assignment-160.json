@@ -1,0 +1,2086 @@
+{
+  "seed": "davinci-linked-admission-v3-20261204",
+  "pass": "joint-existing-raw-and-rss-observer",
+  "rows": [
+    {
+      "globalRow": 1,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "aa",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "004467d6eb2f2ceb7e040e6ffe98115ad28bb5e60d7b337d99aea86c96359c34",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 2,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "aa",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "004467d6eb2f2ceb7e040e6ffe98115ad28bb5e60d7b337d99aea86c96359c34",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 3,
+      "cell": "admission-small-3471",
+      "cohort": "hh",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "00724759daf2b9c75f585d4d517ef75ebe8ccd30b8270760195cf78346a28024",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 4,
+      "cell": "admission-small-3471",
+      "cohort": "hh",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "00724759daf2b9c75f585d4d517ef75ebe8ccd30b8270760195cf78346a28024",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 5,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 5,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "0073d7cb345a5b7765d6e644a4307ec124c6cba04c3aff8f212d5f97cf3c44d2",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 6,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 5,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "0073d7cb345a5b7765d6e644a4307ec124c6cba04c3aff8f212d5f97cf3c44d2",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 7,
+      "cell": "image-small-3471",
+      "cohort": "aa",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "01f20b514e28d3bb07236356286439cebde2e7e073d1014ae568576a1cb25db1",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 8,
+      "cell": "image-small-3471",
+      "cohort": "aa",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "01f20b514e28d3bb07236356286439cebde2e7e073d1014ae568576a1cb25db1",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 9,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "hh",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "0c64a004a2f7cca23e11f5568d8a699ba45997676742c5a6a9254241799f5394",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 10,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "hh",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "0c64a004a2f7cca23e11f5568d8a699ba45997676742c5a6a9254241799f5394",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 11,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "aa",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "10c376d64b7bffd831c0d62806d2fa07470ed33e8cd9b452ea20d4605d1c02ff",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 12,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "aa",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "10c376d64b7bffd831c0d62806d2fa07470ed33e8cd9b452ea20d4605d1c02ff",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 13,
+      "cell": "image-small-3471",
+      "cohort": "hh",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "1555b2f14436f3d6e63236c23cf53389efffa9f04df2ef21dbf5fe2209e0a731",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 14,
+      "cell": "image-small-3471",
+      "cohort": "hh",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "1555b2f14436f3d6e63236c23cf53389efffa9f04df2ef21dbf5fe2209e0a731",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 15,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 9,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "16cb62582db14709b80bd570d030c11fe8de8a8e6c42995c5cc2ca75255ca524",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 16,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 9,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "16cb62582db14709b80bd570d030c11fe8de8a8e6c42995c5cc2ca75255ca524",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 17,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "178837b34e1d1b149eeca82ad83438b9f1b2ced31d8f65f3149cffb7bb679d97",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 18,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "178837b34e1d1b149eeca82ad83438b9f1b2ced31d8f65f3149cffb7bb679d97",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 19,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 11,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "1a11f91c9872e4cdcd64f9dea8fce922f17f41d76accec961f04d3ef0673ef87",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 20,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 11,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "1a11f91c9872e4cdcd64f9dea8fce922f17f41d76accec961f04d3ef0673ef87",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 21,
+      "cell": "admission-small-3471",
+      "cohort": "hh",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "1d7f4328737c0164fa43831a376d2817ee0e73f11af58ba6d43a6b5abb4fbcd3",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 22,
+      "cell": "admission-small-3471",
+      "cohort": "hh",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "1d7f4328737c0164fa43831a376d2817ee0e73f11af58ba6d43a6b5abb4fbcd3",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 23,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "hh",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "1e616d5516873d87248da0d94db8a5d9b4a7e3d83000e09b5e14aa8cf046cb3f",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 24,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "hh",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "1e616d5516873d87248da0d94db8a5d9b4a7e3d83000e09b5e14aa8cf046cb3f",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 25,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "hh",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "1e8e437f95307e22a6bd10c0da5bcd8027b6cb0c3e550d5326c69da4b72850b7",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 26,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "hh",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "1e8e437f95307e22a6bd10c0da5bcd8027b6cb0c3e550d5326c69da4b72850b7",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 27,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 7,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "20cf544ee10f5bd6a83dbaf0ae3bd880ba64fc810a92be23dc7695a759259e67",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 28,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 7,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "20cf544ee10f5bd6a83dbaf0ae3bd880ba64fc810a92be23dc7695a759259e67",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 29,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "25fcb85724ec755415db4d85faf2492ccca2d22dc2543f432fc8d9e7de953462",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 30,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "25fcb85724ec755415db4d85faf2492ccca2d22dc2543f432fc8d9e7de953462",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 31,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "aa",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "26e102fec4049f4a531458d82abcfd00e7d5fe15ff54e4d1aa41cbf5528fcde9",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 32,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "aa",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "26e102fec4049f4a531458d82abcfd00e7d5fe15ff54e4d1aa41cbf5528fcde9",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 33,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "hh",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "2b25df36e645cc69c1ec64e01e0e5c144ef8bc0b88a389fcf2a1906b877300a2",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 34,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "hh",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "2b25df36e645cc69c1ec64e01e0e5c144ef8bc0b88a389fcf2a1906b877300a2",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 35,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 7,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "2e97afefed22488bcf316eb05cff59e14c72386258e328bec1321a8a35e7f82a",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 36,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 7,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "2e97afefed22488bcf316eb05cff59e14c72386258e328bec1321a8a35e7f82a",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 37,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "346b15f217a5b76eb666131f9df85d1423def55c5ec029c91e54cd5c564c038a",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 38,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "346b15f217a5b76eb666131f9df85d1423def55c5ec029c91e54cd5c564c038a",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 39,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 7,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "347a292a4de50958b28c4e2475a9b5f7cfd7957c06e0bc9378d4a0ee7f954c67",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 40,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 7,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "347a292a4de50958b28c4e2475a9b5f7cfd7957c06e0bc9378d4a0ee7f954c67",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 41,
+      "cell": "admission-small-3471",
+      "cohort": "aa",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "35a24edb02460937ff17c11a98401163c42a61d9028c8baca01a8ced8a027b3f",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 42,
+      "cell": "admission-small-3471",
+      "cohort": "aa",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "35a24edb02460937ff17c11a98401163c42a61d9028c8baca01a8ced8a027b3f",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 43,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 12,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "385c34055c8fd427d1424eb2dff66a3ac5fce1f271acf1561eef49156a8f2bd8",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 44,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 12,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "385c34055c8fd427d1424eb2dff66a3ac5fce1f271acf1561eef49156a8f2bd8",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 45,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "38ca4c8cc94573002b55eee04e475678473cb973b42aff988e59817311add9ce",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 46,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "38ca4c8cc94573002b55eee04e475678473cb973b42aff988e59817311add9ce",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 47,
+      "cell": "image-small-3471",
+      "cohort": "hh",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "3900a0e0f787bbc64c72ba9b44d41d571f76d1875b3981cc412d902d07a29054",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 48,
+      "cell": "image-small-3471",
+      "cohort": "hh",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "3900a0e0f787bbc64c72ba9b44d41d571f76d1875b3981cc412d902d07a29054",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 49,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 9,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "39135b98851114dff54e82a7eb82aaa025299a9bc668e99f9ceed3fa020445b8",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 50,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 9,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "39135b98851114dff54e82a7eb82aaa025299a9bc668e99f9ceed3fa020445b8",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 51,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "3e6a894a84327b985f0b22c9dd70ae6fbbfbec1b2b87c425038ed1b4b7e431d2",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 52,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "3e6a894a84327b985f0b22c9dd70ae6fbbfbec1b2b87c425038ed1b4b7e431d2",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 53,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "406309c88cee056ba944e7e5356ef29b5e8005bfb774bdc12bc57d00efcc7559",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 54,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "406309c88cee056ba944e7e5356ef29b5e8005bfb774bdc12bc57d00efcc7559",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 55,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "4375ef9683f94fa22d318899157fa8ca2ac7d6659652018fc4ba858b30f87d5a",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 56,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "4375ef9683f94fa22d318899157fa8ca2ac7d6659652018fc4ba858b30f87d5a",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 57,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 5,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "471c2a4257dceafc4bb58323bcee8827557e0be8734db0501cc0a37cad4f9358",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 58,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 5,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "471c2a4257dceafc4bb58323bcee8827557e0be8734db0501cc0a37cad4f9358",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 59,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "aa",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "5312e3368f29f1d1c0b66c44de0eed83c4fe3bc8e26b814b91908fcf9c869efb",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 60,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "aa",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "5312e3368f29f1d1c0b66c44de0eed83c4fe3bc8e26b814b91908fcf9c869efb",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 61,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 12,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "56d0267b97245b69b65433c2815055d4074af4eaf1be17eeb9e8e784675b3028",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 62,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 12,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "56d0267b97245b69b65433c2815055d4074af4eaf1be17eeb9e8e784675b3028",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 63,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 5,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "5d622596df98b459148523be879b3f6b6f0bc4ae454605fb303c55c0247f57ff",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 64,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 5,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "5d622596df98b459148523be879b3f6b6f0bc4ae454605fb303c55c0247f57ff",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 65,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "5e3ac03d310bd67f3f50a2cf54542baccb69acb7800edf2675e223f3fe063a13",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 66,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "5e3ac03d310bd67f3f50a2cf54542baccb69acb7800edf2675e223f3fe063a13",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 67,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 6,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "63d83b0dcb57c7964ec2e510c7fb54260194f490cb227595dc47484174347bf4",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 68,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 6,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "63d83b0dcb57c7964ec2e510c7fb54260194f490cb227595dc47484174347bf4",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 69,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "6c07fcc7f39cd3842371f8f9f86f1740bcea851c7fd99a572267809dabf6e435",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 70,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "6c07fcc7f39cd3842371f8f9f86f1740bcea851c7fd99a572267809dabf6e435",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 71,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "aa",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "7373a5f730b282ccb9870a2dc58676e7afd4c3b70441c1913e48c84ac380d768",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 72,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "aa",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "7373a5f730b282ccb9870a2dc58676e7afd4c3b70441c1913e48c84ac380d768",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 73,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "aa",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "796bd838df4e653c450e2a849d0c0dc7932dae69daf1d1feb8c22c0d9efa899a",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 74,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "aa",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "796bd838df4e653c450e2a849d0c0dc7932dae69daf1d1feb8c22c0d9efa899a",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 75,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 8,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "7c6108de6253aaaefeebdc0d81d66119bf0b1d318a0faaef01ecd571cc023ddd",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 76,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 8,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "7c6108de6253aaaefeebdc0d81d66119bf0b1d318a0faaef01ecd571cc023ddd",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 77,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "hh",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "84dbfc22d591fe8f07184f73c72167f160d52c5d9117fcc0b580176ee36d9285",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 78,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "hh",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "84dbfc22d591fe8f07184f73c72167f160d52c5d9117fcc0b580176ee36d9285",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 79,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 12,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "853c9849c7eaafdb2a7fc71537e7c6c068195251a4677ddc9048548fe3dc97a9",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 80,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 12,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "853c9849c7eaafdb2a7fc71537e7c6c068195251a4677ddc9048548fe3dc97a9",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 81,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 8,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "8590f3337fef8e8c5b6771f7ba2797321a2afb0d5a0e868e4ae8426b6aa8142c",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 82,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 8,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "8590f3337fef8e8c5b6771f7ba2797321a2afb0d5a0e868e4ae8426b6aa8142c",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 83,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 5,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "93b4d6c5ee008c7206bd406309e5c3ab9fae9fcb95937edceb0ba7c8f701446e",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 84,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 5,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "93b4d6c5ee008c7206bd406309e5c3ab9fae9fcb95937edceb0ba7c8f701446e",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 85,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 11,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "a332e3df23012825e6123fc29a4473f896b05ed8bc452ba67e22ad816f1f5988",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 86,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 11,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "a332e3df23012825e6123fc29a4473f896b05ed8bc452ba67e22ad816f1f5988",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 87,
+      "cell": "admission-small-3471",
+      "cohort": "hh",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "a8d53143f5c4b69c7d90a238fbb529f7638b4324c30ac823b8e92631dc5f4245",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 88,
+      "cell": "admission-small-3471",
+      "cohort": "hh",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "a8d53143f5c4b69c7d90a238fbb529f7638b4324c30ac823b8e92631dc5f4245",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 89,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "aa",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "aa57b3973bb99974d59a3f5c370570ad3bc7442ebf03d5ac3dd539c3390f0ff5",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 90,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "aa",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "aa57b3973bb99974d59a3f5c370570ad3bc7442ebf03d5ac3dd539c3390f0ff5",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 91,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 10,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "aae13f58e3377e7e24dedb068151038fddd8aa6b818ae1cf1c932b9e87387f49",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 92,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 10,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "aae13f58e3377e7e24dedb068151038fddd8aa6b818ae1cf1c932b9e87387f49",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 93,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 6,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "ab8f963f3f3735b29e753cc3dcdf09f3d00e7d8ce988fa7da6cfa15c3eddad92",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 94,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 6,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "ab8f963f3f3735b29e753cc3dcdf09f3d00e7d8ce988fa7da6cfa15c3eddad92",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 95,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 6,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "acbd972cc13d46f036ffe0b530a9969eb4b88a4c65ae78233b7e9843745a9c66",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 96,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 6,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "acbd972cc13d46f036ffe0b530a9969eb4b88a4c65ae78233b7e9843745a9c66",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 97,
+      "cell": "image-small-3471",
+      "cohort": "aa",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "ae338e4ecf671dc0816d4b1520b1bc6fa8b07af2c4a1663f80c9f3b3f860adf9",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 98,
+      "cell": "image-small-3471",
+      "cohort": "aa",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "ae338e4ecf671dc0816d4b1520b1bc6fa8b07af2c4a1663f80c9f3b3f860adf9",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 99,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "ae7c421ad23049cdfdd57d83faf068a9cb2b4d652f87f694c06ca1bb10f07eed",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 100,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "ae7c421ad23049cdfdd57d83faf068a9cb2b4d652f87f694c06ca1bb10f07eed",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 101,
+      "cell": "image-small-3471",
+      "cohort": "hh",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "afc1f274693bd5bf1e239d5cbe4d45e072963c68049810a033c7d16ac5fb6fb2",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 102,
+      "cell": "image-small-3471",
+      "cohort": "hh",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "afc1f274693bd5bf1e239d5cbe4d45e072963c68049810a033c7d16ac5fb6fb2",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 103,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 11,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "b4cded08243f768edbc33119fb15efefa90fc0e944b30c376c54f4d85c9decb5",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 104,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 11,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "b4cded08243f768edbc33119fb15efefa90fc0e944b30c376c54f4d85c9decb5",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 105,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "b5233bac0a9e9c15a95cf4090d9c91cbbff988ac0ced3d19dc2f9a83257a5f41",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 106,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "b5233bac0a9e9c15a95cf4090d9c91cbbff988ac0ced3d19dc2f9a83257a5f41",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 107,
+      "cell": "admission-small-3471",
+      "cohort": "aa",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "b536efe1139134d35dd65f3c81a9e296e8cddb043f7eaad8250300bbe8ae93fe",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 108,
+      "cell": "admission-small-3471",
+      "cohort": "aa",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "b536efe1139134d35dd65f3c81a9e296e8cddb043f7eaad8250300bbe8ae93fe",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 109,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "hh",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "b6bd03d5ab0b2f3edca4d5d7c3c7ac8b11d64ebdcbf7263b5f16a7e1b490774f",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 110,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "hh",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "b6bd03d5ab0b2f3edca4d5d7c3c7ac8b11d64ebdcbf7263b5f16a7e1b490774f",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 111,
+      "cell": "image-small-3471",
+      "cohort": "hh",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "b7d3e1bd9c5359ca914a27d4c86b284a8044f4ae667a3cb2dcc8958ffd3daf02",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 112,
+      "cell": "image-small-3471",
+      "cohort": "hh",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "b7d3e1bd9c5359ca914a27d4c86b284a8044f4ae667a3cb2dcc8958ffd3daf02",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 113,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "hh",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "c05afe48c153d7314abf1f9a0fcec0f8288aa74d172fa375374eeca9cd70b8b6",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 114,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "hh",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "c05afe48c153d7314abf1f9a0fcec0f8288aa74d172fa375374eeca9cd70b8b6",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 115,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "c3cc9ee86fa55d7995c619169a5f8e05b036c7f7ce34632926683e2a6b66fd18",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 116,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "c3cc9ee86fa55d7995c619169a5f8e05b036c7f7ce34632926683e2a6b66fd18",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 117,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "c8d7ab96c9ffbc5e7bc933cbdd8392aa969d5d0c30e83ceaef80b536c21575a4",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 118,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "c8d7ab96c9ffbc5e7bc933cbdd8392aa969d5d0c30e83ceaef80b536c21575a4",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 119,
+      "cell": "image-small-3471",
+      "cohort": "aa",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "cb72be497ddf5dcad4c231e554d8b27938886908af3a0efba19cdf6de2feeb97",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 120,
+      "cell": "image-small-3471",
+      "cohort": "aa",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "cb72be497ddf5dcad4c231e554d8b27938886908af3a0efba19cdf6de2feeb97",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 121,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 11,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "cbe27b64b2db1d69e87de071af85889d09eb8dcc8724eec36b208dee449c9aba",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 122,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 11,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "cbe27b64b2db1d69e87de071af85889d09eb8dcc8724eec36b208dee449c9aba",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 123,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 7,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "ce809719d84fda5dddc9d8a476a892bdacb29e2c15bb6818141b7af2b62bef28",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 124,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 7,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "ce809719d84fda5dddc9d8a476a892bdacb29e2c15bb6818141b7af2b62bef28",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 125,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "d8ae844a3b0ac1eb9634aa57d2c92d2acced1b108f4c5f1973accfcbd5661957",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 126,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "d8ae844a3b0ac1eb9634aa57d2c92d2acced1b108f4c5f1973accfcbd5661957",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 127,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 10,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "d9da87cc7965bf58abc471bc1909eae14f64f12f0d4a7ca09b155d59016f1fc8",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 128,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 10,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "d9da87cc7965bf58abc471bc1909eae14f64f12f0d4a7ca09b155d59016f1fc8",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 129,
+      "cell": "image-small-3471",
+      "cohort": "aa",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "dae9df3fe3378470e80aa1dac63c623a1cd112cf71fd21b6562ec866edb2faff",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 130,
+      "cell": "image-small-3471",
+      "cohort": "aa",
+      "pair": 2,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "dae9df3fe3378470e80aa1dac63c623a1cd112cf71fd21b6562ec866edb2faff",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 131,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "e050fc9989cf5140a631639ba7183046965cd38ef72e141a08eb7dbf465f80d6",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 132,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "e050fc9989cf5140a631639ba7183046965cd38ef72e141a08eb7dbf465f80d6",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 133,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 12,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "e0fe6bbf6b0319bf2e1259652175c600e1da2945d670b13c0f8edbf1cdfd01a9",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 134,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 12,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "e0fe6bbf6b0319bf2e1259652175c600e1da2945d670b13c0f8edbf1cdfd01a9",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 135,
+      "cell": "admission-small-3471",
+      "cohort": "aa",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "e181f28c8c724f2b2a3f2b4f0d634d1ca32b9489e09142385cce01ebae338e25",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 136,
+      "cell": "admission-small-3471",
+      "cohort": "aa",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "e181f28c8c724f2b2a3f2b4f0d634d1ca32b9489e09142385cce01ebae338e25",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 137,
+      "cell": "admission-small-3471",
+      "cohort": "hh",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "e1b87a81a22e44e0932ccec80006c2de0d87bc9e34016e0ceff2eb21afdd8d4f",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 138,
+      "cell": "admission-small-3471",
+      "cohort": "hh",
+      "pair": 3,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "e1b87a81a22e44e0932ccec80006c2de0d87bc9e34016e0ceff2eb21afdd8d4f",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 139,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 8,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "e1e4a84475a86899e2547c8e87da1dfb9dc3074b613de80cce8d4f83cc40c532",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 140,
+      "cell": "admission-small-3471",
+      "cohort": "candidate",
+      "pair": 8,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "e1e4a84475a86899e2547c8e87da1dfb9dc3074b613de80cce8d4f83cc40c532",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 141,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "aa",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "ec6ac661883db9f9f2e69c13225436d76ddec9e2c875f082d3b16b65c188d709",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 142,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "aa",
+      "pair": 4,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "ec6ac661883db9f9f2e69c13225436d76ddec9e2c875f082d3b16b65c188d709",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 143,
+      "cell": "admission-small-3471",
+      "cohort": "aa",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "f6e59c7807765994972f5cf044e0cea1ec6ed365ce4c27d49a2f0dbe3e12f34a",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 144,
+      "cell": "admission-small-3471",
+      "cohort": "aa",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "f6e59c7807765994972f5cf044e0cea1ec6ed365ce4c27d49a2f0dbe3e12f34a",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 145,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 9,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "f7bbd67cdabb5e56495d195cc5354dc0506856f0779503d5ab60eb1c05e85641",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 146,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 9,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "f7bbd67cdabb5e56495d195cc5354dc0506856f0779503d5ab60eb1c05e85641",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 147,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 10,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "f87acb0a62e6b5da77d3af63ded4e286f3d056f59799588992e541801238cc96",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 148,
+      "cell": "image-small-3471",
+      "cohort": "candidate",
+      "pair": 10,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "f87acb0a62e6b5da77d3af63ded4e286f3d056f59799588992e541801238cc96",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 149,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 8,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "f8f192c3e5451d53cb72e0c373715856f8496fe91c930a77ac93789baba89e97",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 150,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 8,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "f8f192c3e5451d53cb72e0c373715856f8496fe91c930a77ac93789baba89e97",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 151,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 6,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "fa9e5e6a8125d7d93abb4808101643dde328e9b6d2539d07523db953973951be",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 152,
+      "cell": "admission-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 6,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "fa9e5e6a8125d7d93abb4808101643dde328e9b6d2539d07523db953973951be",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 153,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "fadb4c3f4a00e314efe1f4580546cefd09f0650b4ca0240acd92171b0e4135de",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 154,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "fadb4c3f4a00e314efe1f4580546cefd09f0650b4ca0240acd92171b0e4135de",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 155,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 9,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "fbbeb4279159ba7ca4d02eb94ae2a8983276c953da24815d087c27406622e22a",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 156,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 9,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "fbbeb4279159ba7ca4d02eb94ae2a8983276c953da24815d087c27406622e22a",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 157,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 10,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "fbe7046dd9b1eab33ec12f262412fd94140a8f5c00bb8c2f5b159a91b7ad3de5",
+      "pairPosition": 1,
+      "logicalSide": "B"
+    },
+    {
+      "globalRow": 158,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "candidate",
+      "pair": 10,
+      "order": [
+        "B",
+        "A"
+      ],
+      "sortKey": "fbe7046dd9b1eab33ec12f262412fd94140a8f5c00bb8c2f5b159a91b7ad3de5",
+      "pairPosition": 2,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 159,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "hh",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "ffdd09346c86e3173b26f192a58693f654711450a0c6edfce4b3eb9a3c109d1b",
+      "pairPosition": 1,
+      "logicalSide": "A"
+    },
+    {
+      "globalRow": 160,
+      "cell": "image-large-unicode-crlf-1024",
+      "cohort": "hh",
+      "pair": 1,
+      "order": [
+        "A",
+        "B"
+      ],
+      "sortKey": "ffdd09346c86e3173b26f192a58693f654711450a0c6edfce4b3eb9a3c109d1b",
+      "pairPosition": 2,
+      "logicalSide": "B"
+    }
+  ]
+}

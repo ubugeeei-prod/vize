@@ -1,0 +1,10 @@
+<script setup lang="ts">
+const count = 1
+</script>
+
+<template>
+  <div class="a">
+    <span class="b">{{ count }}</span>
+  </div>
+  <div class="c" />
+</template>

@@ -1,0 +1,12 @@
+{
+  "scope": "New pre-data measurement oracle from actual full source-built public initialization packet; source/capability equality still reviewed before execution.",
+  "observedHead": "c1b3203bbce41acf52885cc4f0de1666ca97532e",
+  "sourceTree": "c760477dc5a812a6e46da059bf7c0f738f6efe4a",
+  "actualMergeSource": "ebeda83797b8afa53ecbcfc3b6d95375ee324730",
+  "run": 47229574420,
+  "artifact": 15786785686,
+  "zipSha256": "ee643d30dc5d085cf90311bd48c672160496c25daf1bf6a97eac487050de6679",
+  "expectedSha256": "3310f21e0036f4dce237e56d5aa3ec035226971dc88f5bff279169e4febf1eb3",
+  "nativeModesEqual": true,
+  "originalExpectedFixturesEdited": false
+}

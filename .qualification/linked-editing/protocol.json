@@ -1,0 +1,405 @@
+{
+  "schema": "vize.linked-editing.prospective-method-comparison",
+  "version": 4,
+  "createdAt": "2026-12-04T00:30:55.418Z",
+  "state": "FROZEN_PROSPECTIVE_WHOLE_SOURCE_PEER_AND_ROOT_GO_REQUIRED",
+  "reviewRequired": true,
+  "rootGO": false,
+  "performanceQualified": false,
+  "activationQualified": false,
+  "sourcePair": {
+    "base": "eed97573d36431751e11f326b17287b07b15ded2",
+    "candidate": "7c2adcf10bbbe3c8f3f53fb60c9f7d70132dd679",
+    "proposedBase": "eed97573d36431751e11f326b17287b07b15ded2",
+    "proposedCandidate": "7c2adcf10bbbe3c8f3f53fb60c9f7d70132dd679",
+    "proposedCandidateTree": "8ccb2d71f98a8e06f871eeb0f6950d19984a43cb",
+    "candidateCheckRun": 47234692458,
+    "qualified": false,
+    "meaning": "Prospectively repinned before ANY measurement by explicit root decision to actual tested merge preview and its first parent. Exact full-index binary product patches and all60 path/base/head blob identities equal reviewed authored0e delta on a857. Authorship identity remains separate; both actual owning Check runs green. Whole executable root GO still required.",
+    "authoredBase": "a857d191a8a7def3f5390a7f55321df6268b9260",
+    "authored": "0e983bc4080be598825072332f45ccafcdd896e5",
+    "authoredTree": "a4c65908765fde433532e4adefc5db0204c218d0",
+    "baselineCheckRun": 47230083882,
+    "sourceCompositionSha256": "8359dc7a2caadd55d0ea0aa6fac9a95eb75bc6b27a8f8b3cc7ceffc091df67ad"
+  },
+  "contrasts": {
+    "image": {
+      "A": "base source, nativeLinkedEditing absent (legacy)",
+      "B": "candidate source, nativeLinkedEditing absent (legacy)"
+    },
+    "admission": {
+      "A": "candidate SAME ELF with explicit nativeLinkedEditing false (legacy)",
+      "B": "candidate SAME ELF with explicit nativeLinkedEditing true (admitted/refused native)"
+    }
+  },
+  "fixtures": [
+    {
+      "id": "small-3471",
+      "before": {
+        "file": "fixtures/small-3471.before.vue.txt",
+        "bytes": 159,
+        "sha256": "a6b9b98ede93ce6a05925dab002db48152949441499a8e362befe2078de3b135"
+      },
+      "after": {
+        "file": "fixtures/small-3471.after.vue.txt",
+        "bytes": 161,
+        "sha256": "6eb91394c6e0894111f14937d65c33de1763d1ad07f978a6f891a45328fd82b3"
+      },
+      "beforeRequest": {
+        "position": {
+          "line": 6,
+          "character": 6
+        },
+        "closingPosition": {
+          "line": 6,
+          "character": 33
+        },
+        "result": {
+          "ranges": [
+            {
+              "start": {
+                "line": 6,
+                "character": 5
+              },
+              "end": {
+                "line": 6,
+                "character": 8
+              }
+            },
+            {
+              "start": {
+                "line": 6,
+                "character": 32
+              },
+              "end": {
+                "line": 6,
+                "character": 35
+              }
+            }
+          ]
+        }
+      },
+      "afterRequest": {
+        "position": {
+          "line": 6,
+          "character": 6
+        },
+        "closingPosition": {
+          "line": 6,
+          "character": 34
+        },
+        "result": {
+          "ranges": [
+            {
+              "start": {
+                "line": 6,
+                "character": 5
+              },
+              "end": {
+                "line": 6,
+                "character": 9
+              }
+            },
+            {
+              "start": {
+                "line": 6,
+                "character": 33
+              },
+              "end": {
+                "line": 6,
+                "character": 37
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "large-unicode-crlf-1024",
+      "before": {
+        "file": "fixtures/large-unicode-crlf-1024.before.vue.txt",
+        "bytes": 40998,
+        "sha256": "0875c34de2740783cf771d701c99fced24a8adbe06ad08bc9432d04e940e4241"
+      },
+      "after": {
+        "file": "fixtures/large-unicode-crlf-1024.after.vue.txt",
+        "bytes": 41000,
+        "sha256": "537a64c3864c1cba5e1d21c91ce7bdf315e1bfe79b0c3117e10e0f86fc744958"
+      },
+      "beforeRequest": {
+        "position": {
+          "line": 1029,
+          "character": 4
+        },
+        "closingPosition": {
+          "line": 1029,
+          "character": 31
+        },
+        "result": {
+          "ranges": [
+            {
+              "start": {
+                "line": 1029,
+                "character": 3
+              },
+              "end": {
+                "line": 1029,
+                "character": 9
+              }
+            },
+            {
+              "start": {
+                "line": 1029,
+                "character": 30
+              },
+              "end": {
+                "line": 1029,
+                "character": 36
+              }
+            }
+          ]
+        }
+      },
+      "afterRequest": {
+        "position": {
+          "line": 1029,
+          "character": 4
+        },
+        "closingPosition": {
+          "line": 1029,
+          "character": 32
+        },
+        "result": {
+          "ranges": [
+            {
+              "start": {
+                "line": 1029,
+                "character": 3
+              },
+              "end": {
+                "line": 1029,
+                "character": 10
+              }
+            },
+            {
+              "start": {
+                "line": 1029,
+                "character": 31
+              },
+              "end": {
+                "line": 1029,
+                "character": 38
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "initialization": {
+    "common": {
+      "editor": true,
+      "lint": false,
+      "typecheck": false,
+      "ecosystem": false
+    },
+    "scope": "One actual ordinary Vue3 document; no Corsa startup or full-language-server/nativeFile credit",
+    "responseGolden": {
+      "path": "fixtures/initialize-response.json",
+      "sha256": "3310f21e0036f4dce237e56d5aa3ec035226971dc88f5bff279169e4febf1eb3",
+      "authority": "New measurement golden copied byte-exact from c1 official complete wire; actual measured sources must independently match it. Not a modification to an old oracle."
+    }
+  },
+  "perTimedSession": {
+    "requests": {
+      "initialize": 1,
+      "firstLinked": 1,
+      "warmLinked": 128,
+      "firstLinkedAfterFullTextEdit": 1,
+      "shutdown": 1,
+      "total": 132
+    },
+    "notifications": {
+      "initialized": 1,
+      "didOpen": 1,
+      "didChange": 1,
+      "exit": 1,
+      "total": 4
+    },
+    "workload": "Fresh Node and actual LSP process; initialize; didOpen→first correct linked;128 immediate alternating opening/closing queries; await existing empty version1 diagnostics; one unsaved full-text didChange(version2)→first correct linked; await existing empty version2 diagnostics; fixed2000ms quiescence; unchanged shutdown+actualEOF+sampler drain. No extra RPC or query warmup.",
+    "warmup": "NONE. First-use worker, descriptor/selected parse, snapshot/cache and identity allocations remain inside cold readiness.",
+    "cache": "Inherited host/page/tool/dependency caches; prelaunch ELF integrity and version probes warm file cache. No cold-filesystem claim.",
+    "diskPolicy": "Physical App.vue stays the exact before bytes; version2 is an authored unsaved editor buffer. One same physical workspace path for every role/session, reset between complete process exits."
+  },
+  "primaryEndpoints": [
+    "spawn_ns immediately before actual spawn→complete initialize response",
+    "didOpen attempted write→first complete correct linked response",
+    "nearest-rank p95 of128 warm linked round trips (sorted index121)",
+    "didChange attempted write→first complete correct new-revision linked response",
+    "whole known process-tree sampled max RSS KiB through real stdioEOF in the SAME jointly instrumented session"
+  ],
+  "sampling": {
+    "primitive": "UNMODIFIED tests/performance/support/current-baseline/observer.ts +sample-rss.ts, via existing LspSession/source-receipt transport",
+    "nominalIntervalMs": 50,
+    "actualMonotonicTimestampsAndScanGaps": true,
+    "defaultSamplerDeadlineMs": 330000,
+    "wallAndRss": "SAME jointly instrumented session. Synchronous raw persistence and separate RSS collector overhead are disclosed, identical method on all roles/controls. No unsampled-latency claim.",
+    "clock": "existing BaselineObserver.beforeSpawn records hrtime immediately before real spawn, after source/binary hash and version probe; raw chunk timing precedes decode",
+    "stop": "existing collector stop only on actual server close; wait unchanged LspSession shutdown+EOF and BaselineObserver.closed; status0/no samplererror/no survivors/no forced guardian cleanup required",
+    "limits": "first-sample lag/scan gaps retained; missed short-lived peaks possible; sampled RSS sum is neither true peak nor PSS"
+  },
+  "assignment": {
+    "path": "assignment-160.json",
+    "sha256": "3318e4bd192b7ea51e98a71d297fd43cdd5699ecc9b31fa0cf648751d1697808",
+    "seed": "davinci-linked-admission-v3-20261204",
+    "cells": 4,
+    "candidatePairsPerCell": 12,
+    "aaPairsPerCell": 4,
+    "hhPairsPerCell": 4,
+    "totalPairs": 80,
+    "totalFreshSessions": 160,
+    "balancedOrders": "candidate6AB/6BA; eachAA/HH2AB/2BA; globalSHA256-sorted pairs",
+    "retryPolicy": "all exact rows once; no regeneration/trim/replacement/extension; failed or deadline-unrun rows remain explicit, never substituted"
+  },
+  "statistics": {
+    "estimand": "population median of paired endpoint ratios; warm endpoint is per-session p95, not an overall/tail p95 guarantee",
+    "candidateEndpointFamilies": 20,
+    "samplesPerEndpoint": 12,
+    "upperRank": 12,
+    "lowerRank": 1,
+    "oneSidedPerEndpointSignTail": "1/4096",
+    "familyUpperFailureBound": "20/4096=0.0048828125",
+    "jointTwoSidedFailureBound": "40/4096=0.009765625",
+    "assumptions": "independent paired observations/common median sign probabilities; schedule alone does not establish this and serial OS/cache drift can violate it",
+    "rules": [
+      "All20 upperMax paired-median-ratio bounds must be<=1 together with source/custody/correctness/lifecycle gates and ROOT review. No unsampled latency, all-run/tail or whole-product no-regression guarantee.",
+      "Any lowerMin>1 supports a conditional paired-median increase under the declared model; HOLD the owning route and keep defaultfalse.",
+      "Any upperMax>1 with lowerMin<=1 is UNRESOLVED, not a proven regression and not qualification. Any missing/failed row, source/model/custody/lifecycle uncertainty or deadline-incomplete row: HOLD.",
+      "AA/HH descriptive only, allretained; no correction/subtraction, tolerance, sample/postselection or automaticnewcampaign"
+    ],
+    "qualificationLabel": "All20 registered paired-median-ratio upper bounds<=1 under the declared SAME-method independent-sign assumptions; conditional nonincrease for these endpoints only.",
+    "power": "For a continuous unchanged endpoint whose paired-ratio median is exactly1, max12<=1 passes with probability1/4096. One such endpoint caps whole-family qualification power even if others improve; this is a deliberately strict admission rule, not a generally powerful equivalence test.",
+    "ties": "Retain literal<=1 and>1 with exact integer cross-products and positive denominators. RSS equality ties stay ties; no jitter, epsilon, splitting or fitted adjustment. Bounds are conservative for discrete outcomes.",
+    "calibration": "AA4/HH4 are descriptive only. They do not establish within-endpoint independence, stationarity or absent drift and grant no after-data acceptance override or numeric noise calibration."
+  },
+  "budgets": {
+    "proposedHost": "blacksmith-32vcpu-ubuntu-2404",
+    "rust": "1.100.0",
+    "node": "24.14.0",
+    "cargoJobs": 8,
+    "jobMinutes": 95,
+    "firstStepWorkMinutes": 80,
+    "archiveUploadMinutes": 10,
+    "perSessionProspectiveWorkSeconds": 90,
+    "originalShutdownAndEOFMaxSeconds": 25,
+    "observerFinalizeSeconds": 10,
+    "ownedCommandBoundSeconds": 125,
+    "productRequestTimeouts": "original30000ms; shutdown10000ms/exit5000ms/kill5000ms/EOF5000ms unchanged",
+    "failureMeaning": "observer or shared deadline exhaustion is failed/incomplete evidence; not relabeled as a product timeout or retried",
+    "samplerBudgetMeaning": "unchanged330s sampler exceeds this NEW90work+25shutdown+10observer envelope; not reused for any original600+24 workload. Kernelshared/row exhaustion fails observation; no product-clock extension.",
+    "setupAndJobFinalizationReserveMinutes": 5,
+    "composition": "Prospective95m outer job =80m absolute first-step work +10m archive/upload +5m job-start/finalization reserve. This corrects an unexecuted draft capacity; no product or per-session timeout extension.",
+    "archiveComposition": "At most7m internal inventory/tar, with a hard target at least3m before absolute90m archive deadline;8m outer archive step and two1m uploads, plus95m job cap. Original-root fallback remains, unknown/missing command completion is HOLD and never grants completeness.",
+    "setupComposition": "First named shell clock starts before source checkout. Subsequent checkout/Rust/Wild/vp/provider/strict setup steps have total32m maximum; fixed80m work deadline remains unchanged. Invalid/late global budget refuses the work."
+  },
+  "build": {
+    "command": [
+      "cargo",
+      "build",
+      "--locked",
+      "--release",
+      "-p",
+      "vize",
+      "--message-format=json-render-diagnostics"
+    ],
+    "sourcePath": "same physical source path for both roles; no simultaneous process during checkout/staging",
+    "targets": "two independent previously nonexistent CARGO_TARGET_DIR; no shared target/sticky artifact reuse",
+    "artifactRequirements": [
+      "actual Cargo non-test,fresh=false CLI/Maestro artifacts; opt_level3/debug_assertionsfalse/overflow_checksfalse",
+      "CLI features exactlydefault,glyph,maestro; Maestro exactlydefault,glyph,native,retained-program; experimental-source-navigation/profiling/cache-custody absent",
+      "same actual compiler/linker/config/profile and remaining linked dependency feature sets forboth roles",
+      "retain actual ELF bytes/mode/hash; byte-exact stage into source target/ci/vize and existing SHIPPING_BUILD_RECIPE receipt",
+      "source Git SHA/tree/status/diff+inverse, source file hashes and actual build/config/lock bytes before+after each build and every session; ELF hashes before+after"
+    ]
+  },
+  "capture": {
+    "kernelSource": "cb0adc2fd1e3379bf430dcc9406ecf0645421681:.qualification/canon-fixed-native/capture.ts",
+    "priorHosted": "47213132130/job144635534562;5controls plus22commands pass; does NOT prove this new80m caller composition",
+    "policy": "Exact137-line cb0 kernel and93-line four Linux controls are byte-identical. This caller requires all4 actual Linux group/FD controls plus15 typed pure controls (including exact donor inventory), total19 pass/0skip BEFORE Cargo. First-step absolute clock covers checkout/setup/build/correctness/sessions; no late archive signaling or escaped-setsid authority.",
+    "raw": "UNMODIFIED BaselineObserver persists client/server/stderr and chunk timestamps synchronously before decoding; original LspSessionCapture also retained. Exact cb0 kernel persists command FDs/status BEFORE cleanup/hash/decode. Every request actual await settlement plus original full RPC/error/notification vectors retained before assertions.",
+    "clockAction": "ubugeeei-prod/vize/.github/actions/linked-method-clock@f22724cd4293dc521014cd4d63ef93b47a82e60f"
+  },
+  "untimedRequirements": {
+    "existingExactSourceCI": "20 original whole-RPC +4 real admission controls default+experimental,3lazy/2owner controls, strictClippy/fmt with0ignored and actual nonzero counts; bind exact candidate source/tree",
+    "publicStdio": "Freeze source-custodied supported/UnicodeCRLF/malformed-repair/selfclosing-void/art/HTML/Vue2/external-template/customblock/case/config/cancel/close-reopen packet scripts before any campaign; no generic all-success/native credit",
+    "claimedNative": "Existing actual admitted-owner pause/cancel/source-retirement/config-ABA tests remain separate required evidence. A stdio cancellation that only precedes admission gives NO claimed-native cancellation credit.",
+    "unsupported": "Current forced-native API may genuinely admit some Vue2 subsets or refuse otherprofiles; derive literal expected packets from owning source/old contracts. Do not label ALL Vue2 as intrinsic producer refusal.",
+    "unicodeNames": "Original v3 Unicode-name fixtures retained byte-exact as separate mode-specific controls. Legacy ASCII-prefix and native exact Unicode names have DIFFERENT complete expected ranges; no timed semantic-equivalence claim from those names.",
+    "corpus": {
+      "path": "untimed-cases.json",
+      "sha256": "eba2e74bddcad064fb0e22b603bc50394d5367e943f5c9ca607272421dbb1bc3",
+      "cases": 28,
+      "roleExecutions": 42,
+      "clientRpc": 255,
+      "linkedQueries": 171,
+      "authorshipSource": "0e983bc4080be598825072332f45ccafcdd896e5",
+      "composition": "Exact product delta and changed-file bytes proven on actual measured preview; expected packets are prospective source-derived literals, not yet runtime-observed."
+    }
+  },
+  "minimalSourcePlan": [
+    "Keep reviewed authored0e product and nativeLinkedEditing defaultfalse. Measure ONLY actual green preview7c2adcf versus its first parenteed975, with exact composition proof; no globalactivation flip.",
+    "Method-specific fixture/assignment/session/reader plus thin build/workflow adapter only; strictTS; NO changes to LspSession, BaselineObserver, sampler or owned capture kernel.",
+    "Use unmodified generic BaselineObserver with a new method-specific fixture.json and method-specific reader, not the Misskey-only old audit/acceptance schema. One fresh Node child per session; existing collector singleton remains valid.",
+    "Retain actual exact-source currentCI evidence for20old RPC/4new admission/3lazy/2owner plus existing paused-admitted-owner stale/cancel/config-ABA suites; do not transfer stale old-merge-source passes.",
+    "If cold worker+parser/RSS cannot meet legacy, keepdefaultfalse. Source needed is integration with the genuine original arena/Descriptor/selected-component already owned by actual document production, preserving exact source/frame/profile/retirement/publication. A legacy/shared descriptor or partial SourceSnapshot cannot be promoted to that authority."
+  ],
+  "mustResolveBeforeRootGO": [
+    "Actual Check47234692458 preview7c2/tree8ccb SUCCESS, baseline pushCheck47230083882 eed975 SUCCESS, exact authored/preview product composition, current official fullraw and536 positive executions (not unique tests).",
+    "freeze complete public stdio case packet bytes/oracles and all exact caller dependencies",
+    "finite WHOLE workflow/clock/raw/group/source/ELF/fixture/reader/statistics review and local strict typed controls",
+    "actual5Linux capture controls fornewcaller beforeCargo; no credit from older17m caller",
+    "first experiment remains method-specific evidence; defaultAuto/shippingwideCLI/tail/host-general qualification is not granted merely by upperbounds",
+    "Root finite WHOLE protocol/executable/reader review must approve conditional SAME-instrumented-method qualification, not unconditionally diagnostic labels or unsampled/Auto claims",
+    "Public unsupported/Vue2 packets must be source-authenticated and fixed before execution; no assertion that every Vue2 subset is intrinsically refused",
+    "Correct new80m caller composition +exactcb0 five Linux controls beforeCargo; old17m proof does not certify80m policy"
+  ],
+  "supersedes": {
+    "proposal": "v3",
+    "previousProposalSha256": "7886a4c01c4b06418ae43a85789a08918dd64ac37c65c08c38ffbb481844df1c",
+    "reason": "Pre-data semantic comparability repair: legacy ASCII tag_name_end truncates Card-é/Panel-é. NEW timed Card-q/Panel-q tags keep UTF16 widths and Unicode body/CRLF while UTF8 bytes/SHA are recomputed. Original v3 and assignment160 remain retained; no method-specific measurements observed. Also state exact conditional median bounds/power/ties and remove obsolete RSS-only wording. Runnable caller also explicitly gates edit/quiescence on existing complete diagnostics (without extra queries or changing first-response metrics), and reserves5m outside80+10 for GitHub job setup/finalization."
+  },
+  "scopeAdmission": {
+    "canClear": [
+      "Conditional registered paired-median nonincrease bounds for current candidate normal-image/default-legacy LSP behavior on the two fixed fixtures under this SAME raw+RSS method, if all owning gates pass.",
+      "Conditional registered paired-median bounds for explicit native=true cold/warm/post-edit/sampledRSS versus SAME-candidate-ELF false, if every endpoint and semantic/custody/lifecycle gate passes.",
+      "Complete current supported and refused packet/lifecycle cases, with separate actual claimed-owner stale/cancel/config refusals and no fallback after claim",
+      "This is a usable bounded qualification for current14357 integration; no second campaign is automatically scheduled"
+    ],
+    "cannotClear": [
+      "Unsampled latency, population/all-run tails or host-general behavior beyond stated sign assumptions",
+      "Other projects/editor hosts/full nativeFile/full whole-product matrix claims",
+      "Future Auto compatibility code or absent-setting default activation that is not this exact measured source/path",
+      "Unsupported-fallback performance if that new consumer is not implemented/exercised"
+    ],
+    "failureDisposition": "Any owning supported cold/warm/RSS slowdown or uncertainty: HOLD, keepdefaultfalse; warm wins neveroffset. Identify genuine existing-original-owner integration rather than reparsing on an extra thread. No unchanged retry/extension or automatic follow-up campaign."
+  },
+  "preservedHolds": {
+    "linkedMethodPerformanceQualified": false,
+    "defaultActivationQualified": false,
+    "fullNativeFileCredit": false,
+    "c1OptionalCliCheckMax": "Unresolved +5.672361836728856% paired-median advisory hint at c1 versusa857 (47229573939); later source observations do not erase it.",
+    "oldCacheNineHolds": "All old38c/609 cache holds remain outside this source; none is cleared or positive credit."
+  },
+  "sourcePairRequiredBeforeExecution": "Full exact source-composition proof, both hosted Check metadata, all per-build/per-session source and shipping ELF custody, and whole root GO. No reuse of earlier CLI observations.",
+  "capacityEstimate": {
+    "retainedReference": {
+      "jobId": 144692780534,
+      "host": "Existing optional CLI16CPU observation",
+      "setupSeconds": 46,
+      "twoIndependentNormalBuildSeconds": 524,
+      "measuredPhaseSeconds": 92
+    },
+    "fixedNewLowerBoundSeconds": 320,
+    "explanation": "Existing timings are capacity context only: this method uses32CPU, actual shipping release and different source/full-custody reads. New160 sessions include fixed2s quiescence each (320s),42 additional untimed startups,128x160 warm requests, full tracked source re-reads each row and actual hashes. No genuine same-method per-session/source-custody duration exists before data.80m is an explicit prospective finite cap, not extrapolated proof; any missing row stays HOLD, never extended/retried."
+  }
+}

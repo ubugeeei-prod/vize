@@ -10,6 +10,13 @@ on {
   }
   workflow_dispatch {
     inputs {
+      method {
+        description = "Existing CLI observation or prospectively frozen linked method comparison"
+        required = true
+        type = "choice"
+        default = "cli"
+        options = List("cli", "linked-editing-v4")
+      }
       base_sha {
         description = "Exact base commit to compare"
         required = true
@@ -42,6 +49,7 @@ env {
 
 jobs {
   observe {
+    `if` = "${{ github.event_name != 'workflow_dispatch' || inputs.method != 'linked-editing-v4' }}"
     name = "Performance observations (optional)"
     // Builds and measurements run at most 8 ways (CARGO_BUILD_JOBS, GOMAXPROCS),
     // so the 16-vCPU class leaves headroom without idling a 32-vCPU slot.
@@ -145,6 +153,98 @@ jobs {
           """
           `if-no-files-found` = "warn"
           `retention-days` = 90
+        }
+      }
+    }
+  }
+  linked {
+    name = "Linked method v4 (manual, root-reviewed only)"
+    `if` = "${{ github.event_name == 'workflow_dispatch' && inputs.method == 'linked-editing-v4' }}"
+    `runs-on` = ci.linux
+    `timeout-minutes` = 95
+    permissions { contents = "read"; actions = "read" }
+    steps = new Listing {
+      new Dynamic {
+        name = "Start shared absolute work and archive clocks before checkout"
+        `timeout-minutes` = 1
+        uses = "ubugeeei-prod/vize/.github/actions/linked-method-clock@f22724cd4293dc521014cd4d63ef93b47a82e60f"
+      }
+      new Dynamic {
+        uses = ci.checkout
+        `timeout-minutes` = 3
+        with { path = "driver"; ref = "${{ env.DRIVER_SHA }}"; `persist-credentials` = false }
+      }
+      new Dynamic {
+        uses = ci.checkout
+        `timeout-minutes` = 4
+        with { path = "source"; ref = "${{ env.BASE_SHA }}"; `fetch-depth` = 0; `persist-credentials` = false }
+      }
+      new Dynamic {
+        uses = ci.setupRust
+        `timeout-minutes` = 4
+        with { toolchain = "1.100.0" }
+      }
+      new Dynamic {
+        uses = "./driver/.github/actions/setup-wild-http-recovery"
+        `timeout-minutes` = 4
+        with { `wild-version` = "0.9.0" }
+      }
+      new Dynamic {
+        uses = ci.setupVp
+        `timeout-minutes` = 4
+        with { version = ci.vpVersion; `node-version-file` = "driver/package.json"; `run-install` = false }
+      }
+      new Dynamic {
+        name = "Install one bounded pinned provider and expose literal source links"
+        `timeout-minutes` = 10
+        `working-directory` = "driver"
+        run = "node .qualification/linked-editing/setup.ts"
+      }
+      new Dynamic {
+        name = "Check strict typed method source"
+        `timeout-minutes` = 3
+        `working-directory` = "driver"
+        run = "node tests/node_modules/typescript/bin/tsc --project .qualification/linked-editing/tsconfig.json"
+      }
+      new Dynamic {
+        name = "Run exact green-source pair and fixed untimed160-row comparison once"
+        `working-directory` = "driver"
+        env { GH_TOKEN = "${{ github.token }}" }
+        run = "node .qualification/linked-editing/launch.ts"
+      }
+      new Dynamic {
+        name = "Retain complete raw source ELF and failure roots within archive reserve"
+        `if` = "always() && env.VIZE_LINKED_ROOT != ''"
+        `timeout-minutes` = 8
+        `working-directory` = "driver"
+        run = "node .qualification/linked-editing/archive.ts"
+      }
+      new Dynamic {
+        uses = ci.uploadArtifact
+        `if` = "always() && env.VIZE_LINKED_ROOT != ''"
+        `timeout-minutes` = 1
+        with {
+          name = "linked-editing-method-v4-${{ github.run_id }}-${{ github.run_attempt }}"
+          path = """
+          ${{ runner.temp }}/linked-editing-method-v4.tgz
+          ${{ env.VIZE_LINKED_ROOT }}/archive-*.json
+          ${{ env.VIZE_LINKED_ROOT }}/work-*.json
+          ${{ env.VIZE_LINKED_ROOT }}/budget.json
+          ${{ runner.temp }}/linked-editing-archive-command
+          """
+          `if-no-files-found` = "error"
+          `retention-days` = 30
+        }
+      }
+      new Dynamic {
+        uses = ci.uploadArtifact
+        `if` = "always() && env.VIZE_LINKED_ROOT != ''"
+        `timeout-minutes` = 1
+        with {
+          name = "linked-editing-method-v4-original-roots-${{ github.run_id }}-${{ github.run_attempt }}"
+          path = "${{ env.VIZE_LINKED_ROOT }}"
+          `if-no-files-found` = "error"
+          `retention-days` = 30
         }
       }
     }

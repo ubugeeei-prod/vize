@@ -1,0 +1,439 @@
+{
+  "authoredBase": "a857d191a8a7def3f5390a7f55321df6268b9260",
+  "authored": "0e983bc4080be598825072332f45ccafcdd896e5",
+  "authoredTree": "a4c65908765fde433532e4adefc5db0204c218d0",
+  "measuredBase": "eed97573d36431751e11f326b17287b07b15ded2",
+  "measuredBaseTree": "220e8a8c02a1a8125d49afe6ce668de6481042d6",
+  "candidate": "7c2adcf10bbbe3c8f3f53fb60c9f7d70132dd679",
+  "candidateTree": "8ccb2d71f98a8e06f871eeb0f6950d19984a43cb",
+  "parents": [
+    "eed97573d36431751e11f326b17287b07b15ded2",
+    "0e983bc4080be598825072332f45ccafcdd896e5"
+  ],
+  "exactPatchEqual": true,
+  "authoredPatchSha256": "356b683dcb41d453c78d810c4d6b8ccc6f1a73b359f6af8f5b6a5d761c3dcb63",
+  "candidatePatchSha256": "356b683dcb41d453c78d810c4d6b8ccc6f1a73b359f6af8f5b6a5d761c3dcb63",
+  "samePathStatus": true,
+  "values": [
+    {
+      "path": ".github/actions/test-affected-tooling/action.yml",
+      "authoredBase": "100644 blob 9a5f9622a19fe762196d0fba4b600714bea7d8b3\t.github/actions/test-affected-tooling/action.yml",
+      "measuredBase": "100644 blob 9a5f9622a19fe762196d0fba4b600714bea7d8b3\t.github/actions/test-affected-tooling/action.yml",
+      "authored": "100644 blob e76e2f83c89057faced2581d81d49e42cd833884\t.github/actions/test-affected-tooling/action.yml",
+      "candidate": "100644 blob e76e2f83c89057faced2581d81d49e42cd833884\t.github/actions/test-affected-tooling/action.yml"
+    },
+    {
+      "path": ".github/actions/test-affected-tooling/scripts/clear-prior-named-observations.sh",
+      "authoredBase": "100644 blob 355d69c9163dc2ea3c0bb8d6ff06ca4a849520cc\t.github/actions/test-affected-tooling/scripts/clear-prior-named-observations.sh",
+      "measuredBase": "100644 blob 355d69c9163dc2ea3c0bb8d6ff06ca4a849520cc\t.github/actions/test-affected-tooling/scripts/clear-prior-named-observations.sh",
+      "authored": "100644 blob d3f9cbe07884eaf3c2efa2cb1e5ee385dea11fe9\t.github/actions/test-affected-tooling/scripts/clear-prior-named-observations.sh",
+      "candidate": "100644 blob d3f9cbe07884eaf3c2efa2cb1e5ee385dea11fe9\t.github/actions/test-affected-tooling/scripts/clear-prior-named-observations.sh"
+    },
+    {
+      "path": ".github/actions/test-native-navigation/scripts/test-retained-native-navigation-owners-and-responses.sh",
+      "authoredBase": "100644 blob 0bfb99f9a0ce0b4322cdee49fe4f463b040c20a1\t.github/actions/test-native-navigation/scripts/test-retained-native-navigation-owners-and-responses.sh",
+      "measuredBase": "100644 blob 0bfb99f9a0ce0b4322cdee49fe4f463b040c20a1\t.github/actions/test-native-navigation/scripts/test-retained-native-navigation-owners-and-responses.sh",
+      "authored": "100644 blob 29b9a5c90c55b807c918f123c34a673aa31f7821\t.github/actions/test-native-navigation/scripts/test-retained-native-navigation-owners-and-responses.sh",
+      "candidate": "100644 blob 29b9a5c90c55b807c918f123c34a673aa31f7821\t.github/actions/test-native-navigation/scripts/test-retained-native-navigation-owners-and-responses.sh"
+    },
+    {
+      "path": "crates/vize_maestro/Cargo.toml",
+      "authoredBase": "100644 blob aa9c8552a008511b3ed99ce1e9be45c5ad3119f5\tcrates/vize_maestro/Cargo.toml",
+      "measuredBase": "100644 blob aa9c8552a008511b3ed99ce1e9be45c5ad3119f5\tcrates/vize_maestro/Cargo.toml",
+      "authored": "100644 blob 7295cf1b84206ecf802f45a3ffa5c53f59ba7a05\tcrates/vize_maestro/Cargo.toml",
+      "candidate": "100644 blob 7295cf1b84206ecf802f45a3ffa5c53f59ba7a05\tcrates/vize_maestro/Cargo.toml"
+    },
+    {
+      "path": "crates/vize_maestro/src/document/store/snapshot_tests.rs",
+      "authoredBase": "100644 blob 2d41be9110ad049a4d121cc44b74c7a265dc0fec\tcrates/vize_maestro/src/document/store/snapshot_tests.rs",
+      "measuredBase": "100644 blob 2d41be9110ad049a4d121cc44b74c7a265dc0fec\tcrates/vize_maestro/src/document/store/snapshot_tests.rs",
+      "authored": "100644 blob eece59325eb0bf6d7768d530a7ad78278d658870\tcrates/vize_maestro/src/document/store/snapshot_tests.rs",
+      "candidate": "100644 blob eece59325eb0bf6d7768d530a7ad78278d658870\tcrates/vize_maestro/src/document/store/snapshot_tests.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/ide/completion/template.rs",
+      "authoredBase": "100644 blob 296b5c4f5740f47651ce5f8c06b9cfa77eeeecfb\tcrates/vize_maestro/src/ide/completion/template.rs",
+      "measuredBase": "100644 blob 296b5c4f5740f47651ce5f8c06b9cfa77eeeecfb\tcrates/vize_maestro/src/ide/completion/template.rs",
+      "authored": "100644 blob 3e1dad4c1aff67d8c26a362d335236e490da2db3\tcrates/vize_maestro/src/ide/completion/template.rs",
+      "candidate": "100644 blob 3e1dad4c1aff67d8c26a362d335236e490da2db3\tcrates/vize_maestro/src/ide/completion/template.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/ide/definition/service/import_target.rs",
+      "authoredBase": "100644 blob d4505fe652c04adc14aae3336fb43358e1026fd0\tcrates/vize_maestro/src/ide/definition/service/import_target.rs",
+      "measuredBase": "100644 blob d4505fe652c04adc14aae3336fb43358e1026fd0\tcrates/vize_maestro/src/ide/definition/service/import_target.rs",
+      "authored": "100644 blob b9b4b34cd209d582e241c9ce8cae82252b6137a7\tcrates/vize_maestro/src/ide/definition/service/import_target.rs",
+      "candidate": "100644 blob b9b4b34cd209d582e241c9ce8cae82252b6137a7\tcrates/vize_maestro/src/ide/definition/service/import_target.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/ide/jsx/position.rs",
+      "authoredBase": "100644 blob 65feece8e4fe41a48a28ad298d15de52c81d8ebe\tcrates/vize_maestro/src/ide/jsx/position.rs",
+      "measuredBase": "100644 blob 65feece8e4fe41a48a28ad298d15de52c81d8ebe\tcrates/vize_maestro/src/ide/jsx/position.rs",
+      "authored": "100644 blob f21ae38232098f8291d3290e68bf2f7ae95802d5\tcrates/vize_maestro/src/ide/jsx/position.rs",
+      "candidate": "100644 blob f21ae38232098f8291d3290e68bf2f7ae95802d5\tcrates/vize_maestro/src/ide/jsx/position.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server.rs",
+      "authoredBase": "100644 blob 2d77cabc70c5603ae16ccaf319e43381a8dc9030\tcrates/vize_maestro/src/server.rs",
+      "measuredBase": "100644 blob 2d77cabc70c5603ae16ccaf319e43381a8dc9030\tcrates/vize_maestro/src/server.rs",
+      "authored": "100644 blob 29f1a28f0f6cc3cc21a34386c1ef0c59a57a526e\tcrates/vize_maestro/src/server.rs",
+      "candidate": "100644 blob 29f1a28f0f6cc3cc21a34386c1ef0c59a57a526e\tcrates/vize_maestro/src/server.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/handlers.rs",
+      "authoredBase": "100644 blob 932a3ba1b269d8aab4fa413c660344cda94d0692\tcrates/vize_maestro/src/server/handlers.rs",
+      "measuredBase": "100644 blob 932a3ba1b269d8aab4fa413c660344cda94d0692\tcrates/vize_maestro/src/server/handlers.rs",
+      "authored": "100644 blob 06ee4defd5a0668ec11f88f59bea9e97940984ed\tcrates/vize_maestro/src/server/handlers.rs",
+      "candidate": "100644 blob 06ee4defd5a0668ec11f88f59bea9e97940984ed\tcrates/vize_maestro/src/server/handlers.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/handlers/linked_editing.rs",
+      "authoredBase": "100644 blob ad68ea35b973778b8665168b022b0c12cb4d1e24\tcrates/vize_maestro/src/server/handlers/linked_editing.rs",
+      "measuredBase": "100644 blob ad68ea35b973778b8665168b022b0c12cb4d1e24\tcrates/vize_maestro/src/server/handlers/linked_editing.rs",
+      "authored": "100644 blob 544f080097669339fba99513177ec789d39b5b52\tcrates/vize_maestro/src/server/handlers/linked_editing.rs",
+      "candidate": "100644 blob 544f080097669339fba99513177ec789d39b5b52\tcrates/vize_maestro/src/server/handlers/linked_editing.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/importers.rs",
+      "authoredBase": "100644 blob 4ec5efed1cefb2818f05c46cfca9e4e830ac872a\tcrates/vize_maestro/src/server/importers.rs",
+      "measuredBase": "100644 blob 4ec5efed1cefb2818f05c46cfca9e4e830ac872a\tcrates/vize_maestro/src/server/importers.rs",
+      "authored": "100644 blob 508bcf6ce49c428bb9f8492aa4639d270a010906\tcrates/vize_maestro/src/server/importers.rs",
+      "candidate": "100644 blob 508bcf6ce49c428bb9f8492aa4639d270a010906\tcrates/vize_maestro/src/server/importers.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/intrinsic_hover.rs",
+      "authoredBase": "100644 blob 3afe98f1c9976343a56e1041026db5a3a594c832\tcrates/vize_maestro/src/server/intrinsic_hover.rs",
+      "measuredBase": "100644 blob 3afe98f1c9976343a56e1041026db5a3a594c832\tcrates/vize_maestro/src/server/intrinsic_hover.rs",
+      "authored": "100644 blob 6ea13ce5746601c19f023e4bf51f08e7328dbab0\tcrates/vize_maestro/src/server/intrinsic_hover.rs",
+      "candidate": "100644 blob 6ea13ce5746601c19f023e4bf51f08e7328dbab0\tcrates/vize_maestro/src/server/intrinsic_hover.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/linked_editing.rs",
+      "authoredBase": null,
+      "measuredBase": null,
+      "authored": "100644 blob a955b790ed05dbb0482e27ac66bd5d4aeb7841a6\tcrates/vize_maestro/src/server/linked_editing.rs",
+      "candidate": "100644 blob a955b790ed05dbb0482e27ac66bd5d4aeb7841a6\tcrates/vize_maestro/src/server/linked_editing.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/linked_editing/tests.rs",
+      "authoredBase": null,
+      "measuredBase": null,
+      "authored": "100644 blob c82b02d0c8806b126d42b3e4a58db5fe65bfe699\tcrates/vize_maestro/src/server/linked_editing/tests.rs",
+      "candidate": "100644 blob c82b02d0c8806b126d42b3e4a58db5fe65bfe699\tcrates/vize_maestro/src/server/linked_editing/tests.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/linked_editing/tests/linked/configuration.rs",
+      "authoredBase": null,
+      "measuredBase": null,
+      "authored": "100644 blob 0d6efd83045b5f17f824a8863fffc11135e1f572\tcrates/vize_maestro/src/server/linked_editing/tests/linked/configuration.rs",
+      "candidate": "100644 blob 0d6efd83045b5f17f824a8863fffc11135e1f572\tcrates/vize_maestro/src/server/linked_editing/tests/linked/configuration.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/linked_editing/tests/linked/frame.rs",
+      "authoredBase": null,
+      "measuredBase": null,
+      "authored": "100644 blob 3ef59f9be33e6add701ed2c2751efad639dc551a\tcrates/vize_maestro/src/server/linked_editing/tests/linked/frame.rs",
+      "candidate": "100644 blob 3ef59f9be33e6add701ed2c2751efad639dc551a\tcrates/vize_maestro/src/server/linked_editing/tests/linked/frame.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/linked_editing/tests/linked/mod.rs",
+      "authoredBase": null,
+      "measuredBase": null,
+      "authored": "100644 blob 330287efdc0ea637638a293c50974d65bb64c1c6\tcrates/vize_maestro/src/server/linked_editing/tests/linked/mod.rs",
+      "candidate": "100644 blob 330287efdc0ea637638a293c50974d65bb64c1c6\tcrates/vize_maestro/src/server/linked_editing/tests/linked/mod.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/native_navigation.rs",
+      "authoredBase": "100644 blob f284e5823f8ae732e014b08eca29a66f1bd24241\tcrates/vize_maestro/src/server/native_navigation.rs",
+      "measuredBase": "100644 blob f284e5823f8ae732e014b08eca29a66f1bd24241\tcrates/vize_maestro/src/server/native_navigation.rs",
+      "authored": "100644 blob d7e1c3fa9429e1a93fe68f9b8577ec19ec0fca15\tcrates/vize_maestro/src/server/native_navigation.rs",
+      "candidate": "100644 blob d7e1c3fa9429e1a93fe68f9b8577ec19ec0fca15\tcrates/vize_maestro/src/server/native_navigation.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/native_navigation/tests.rs",
+      "authoredBase": "100644 blob 11131fa9fc1ccce875cb51b847930d796ffbd757\tcrates/vize_maestro/src/server/native_navigation/tests.rs",
+      "measuredBase": "100644 blob 11131fa9fc1ccce875cb51b847930d796ffbd757\tcrates/vize_maestro/src/server/native_navigation/tests.rs",
+      "authored": "100644 blob 6d6a9272191b40061ebcf17b64d71fdffef4adff\tcrates/vize_maestro/src/server/native_navigation/tests.rs",
+      "candidate": "100644 blob 6d6a9272191b40061ebcf17b64d71fdffef4adff\tcrates/vize_maestro/src/server/native_navigation/tests.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/project_contexts/tests.rs",
+      "authoredBase": "100644 blob f8c559a6a7b6cc3672586d9b325bac4116aa2d79\tcrates/vize_maestro/src/server/project_contexts/tests.rs",
+      "measuredBase": "100644 blob f8c559a6a7b6cc3672586d9b325bac4116aa2d79\tcrates/vize_maestro/src/server/project_contexts/tests.rs",
+      "authored": "100644 blob ca8fe302d794c8c83caa8b15b203f9a9eb080e5a\tcrates/vize_maestro/src/server/project_contexts/tests.rs",
+      "candidate": "100644 blob ca8fe302d794c8c83caa8b15b203f9a9eb080e5a\tcrates/vize_maestro/src/server/project_contexts/tests.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/state.rs",
+      "authoredBase": "100644 blob 75a06d3d3cdd163a1b06600d2de0f3787455e910\tcrates/vize_maestro/src/server/state.rs",
+      "measuredBase": "100644 blob 75a06d3d3cdd163a1b06600d2de0f3787455e910\tcrates/vize_maestro/src/server/state.rs",
+      "authored": "100644 blob e14b9be0c06833127f1a766431f12c0bb7a2d74b\tcrates/vize_maestro/src/server/state.rs",
+      "candidate": "100644 blob e14b9be0c06833127f1a766431f12c0bb7a2d74b\tcrates/vize_maestro/src/server/state.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/state/config.rs",
+      "authoredBase": "100644 blob d3fc8549cb85b4567c29fb33e84f1e9dd1be227a\tcrates/vize_maestro/src/server/state/config.rs",
+      "measuredBase": "100644 blob d3fc8549cb85b4567c29fb33e84f1e9dd1be227a\tcrates/vize_maestro/src/server/state/config.rs",
+      "authored": "100644 blob 207bef7c7ebca38503597a1083602f7c1e70142a\tcrates/vize_maestro/src/server/state/config.rs",
+      "candidate": "100644 blob 207bef7c7ebca38503597a1083602f7c1e70142a\tcrates/vize_maestro/src/server/state/config.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/state/config/read.rs",
+      "authoredBase": "100644 blob 9cebb7107a5aa46d6e72745c219f2ad811b62e29\tcrates/vize_maestro/src/server/state/config/read.rs",
+      "measuredBase": "100644 blob 9cebb7107a5aa46d6e72745c219f2ad811b62e29\tcrates/vize_maestro/src/server/state/config/read.rs",
+      "authored": "100644 blob b99dc61857fd554c370e8e27e5da5ea12355c15c\tcrates/vize_maestro/src/server/state/config/read.rs",
+      "candidate": "100644 blob b99dc61857fd554c370e8e27e5da5ea12355c15c\tcrates/vize_maestro/src/server/state/config/read.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/state/default.rs",
+      "authoredBase": "100644 blob 7968523a38df532cdc31d941dd230ca0ca1df403\tcrates/vize_maestro/src/server/state/default.rs",
+      "measuredBase": "100644 blob 7968523a38df532cdc31d941dd230ca0ca1df403\tcrates/vize_maestro/src/server/state/default.rs",
+      "authored": "100644 blob a5b1d36efe9ece0ab98322042b83e8acbd8aaec8\tcrates/vize_maestro/src/server/state/default.rs",
+      "candidate": "100644 blob a5b1d36efe9ece0ab98322042b83e8acbd8aaec8\tcrates/vize_maestro/src/server/state/default.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/state/features.rs",
+      "authoredBase": "100644 blob 23833c756138ded291ca41a882a57271e5015e07\tcrates/vize_maestro/src/server/state/features.rs",
+      "measuredBase": "100644 blob 23833c756138ded291ca41a882a57271e5015e07\tcrates/vize_maestro/src/server/state/features.rs",
+      "authored": "100644 blob cc918b662978764c247c8149a5bd17d528393b36\tcrates/vize_maestro/src/server/state/features.rs",
+      "candidate": "100644 blob cc918b662978764c247c8149a5bd17d528393b36\tcrates/vize_maestro/src/server/state/features.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/state/native_names.rs",
+      "authoredBase": "100644 blob 2e94e3f0a2bafbc8e8cab79c5521bcf1996e3e32\tcrates/vize_maestro/src/server/state/native_names.rs",
+      "measuredBase": "100644 blob 2e94e3f0a2bafbc8e8cab79c5521bcf1996e3e32\tcrates/vize_maestro/src/server/state/native_names.rs",
+      "authored": "100644 blob 741ee6f68a49656ac16b195ec8a800bb3a62d44c\tcrates/vize_maestro/src/server/state/native_names.rs",
+      "candidate": "100644 blob 741ee6f68a49656ac16b195ec8a800bb3a62d44c\tcrates/vize_maestro/src/server/state/native_names.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/state/native_names/tests.rs",
+      "authoredBase": null,
+      "measuredBase": null,
+      "authored": "100644 blob 0291bf0453aaaca39d403d408c850c05405a85e3\tcrates/vize_maestro/src/server/state/native_names/tests.rs",
+      "candidate": "100644 blob 0291bf0453aaaca39d403d408c850c05405a85e3\tcrates/vize_maestro/src/server/state/native_names/tests.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/state/project_contexts/lock_order_tests.rs",
+      "authoredBase": "100644 blob 5c6811bae9340a6a241aaf11a48db96b8689cba4\tcrates/vize_maestro/src/server/state/project_contexts/lock_order_tests.rs",
+      "measuredBase": "100644 blob 5c6811bae9340a6a241aaf11a48db96b8689cba4\tcrates/vize_maestro/src/server/state/project_contexts/lock_order_tests.rs",
+      "authored": "100644 blob 6f9113740eca83194442aaa6d724431ecfbd921a\tcrates/vize_maestro/src/server/state/project_contexts/lock_order_tests.rs",
+      "candidate": "100644 blob 6f9113740eca83194442aaa6d724431ecfbd921a\tcrates/vize_maestro/src/server/state/project_contexts/lock_order_tests.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/state/project_contexts/lock_order_tests/linked_admission.rs",
+      "authoredBase": null,
+      "measuredBase": null,
+      "authored": "100644 blob cbf99b419f8ee5185df986af0c481da863f3388f\tcrates/vize_maestro/src/server/state/project_contexts/lock_order_tests/linked_admission.rs",
+      "candidate": "100644 blob cbf99b419f8ee5185df986af0c481da863f3388f\tcrates/vize_maestro/src/server/state/project_contexts/lock_order_tests/linked_admission.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/workspace_files.rs",
+      "authoredBase": "100644 blob 73b3e70d4989a24d49fddcd9f4cfa128cf8abaef\tcrates/vize_maestro/src/server/workspace_files.rs",
+      "measuredBase": "100644 blob 73b3e70d4989a24d49fddcd9f4cfa128cf8abaef\tcrates/vize_maestro/src/server/workspace_files.rs",
+      "authored": "100644 blob 7803311c56d4f51c5b9f433751787f21d93533d0\tcrates/vize_maestro/src/server/workspace_files.rs",
+      "candidate": "100644 blob 7803311c56d4f51c5b9f433751787f21d93533d0\tcrates/vize_maestro/src/server/workspace_files.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/source_project/navigation.rs",
+      "authoredBase": "100644 blob ffe7b6d21c2eadf22251388656c469aec5bfc350\tcrates/vize_maestro/src/source_project/navigation.rs",
+      "measuredBase": "100644 blob ffe7b6d21c2eadf22251388656c469aec5bfc350\tcrates/vize_maestro/src/source_project/navigation.rs",
+      "authored": "100644 blob 959f321f7de5a02d4a58c3290443b6a810db7ac1\tcrates/vize_maestro/src/source_project/navigation.rs",
+      "candidate": "100644 blob 959f321f7de5a02d4a58c3290443b6a810db7ac1\tcrates/vize_maestro/src/source_project/navigation.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/source_project/navigation/cache.rs",
+      "authoredBase": "100644 blob d462023b05eebff972aef778a7fdad91e61fc861\tcrates/vize_maestro/src/source_project/navigation/cache.rs",
+      "measuredBase": "100644 blob d462023b05eebff972aef778a7fdad91e61fc861\tcrates/vize_maestro/src/source_project/navigation/cache.rs",
+      "authored": "100644 blob f011c697cd587403e69732d239ad96e5538d528c\tcrates/vize_maestro/src/source_project/navigation/cache.rs",
+      "candidate": "100644 blob f011c697cd587403e69732d239ad96e5538d528c\tcrates/vize_maestro/src/source_project/navigation/cache.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/source_project/navigation/linked_tests.rs",
+      "authoredBase": null,
+      "measuredBase": null,
+      "authored": "100644 blob 6f4e51fc9eb74e119b90faf4850c1ae7a78697a7\tcrates/vize_maestro/src/source_project/navigation/linked_tests.rs",
+      "candidate": "100644 blob 6f4e51fc9eb74e119b90faf4850c1ae7a78697a7\tcrates/vize_maestro/src/source_project/navigation/linked_tests.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/source_project/navigation/profile.rs",
+      "authoredBase": "100644 blob 710e05216c4926b64628c0b0bbb7b9bfc80145c5\tcrates/vize_maestro/src/source_project/navigation/profile.rs",
+      "measuredBase": "100644 blob 710e05216c4926b64628c0b0bbb7b9bfc80145c5\tcrates/vize_maestro/src/source_project/navigation/profile.rs",
+      "authored": "100644 blob 67ea70e269fa46a11993bc4539fcde24eabb78f4\tcrates/vize_maestro/src/source_project/navigation/profile.rs",
+      "candidate": "100644 blob 67ea70e269fa46a11993bc4539fcde24eabb78f4\tcrates/vize_maestro/src/source_project/navigation/profile.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/source_project/navigation/retained.rs",
+      "authoredBase": "100644 blob da1f5c6c73b578fb1966316b4ca18c1983decd29\tcrates/vize_maestro/src/source_project/navigation/retained.rs",
+      "measuredBase": "100644 blob da1f5c6c73b578fb1966316b4ca18c1983decd29\tcrates/vize_maestro/src/source_project/navigation/retained.rs",
+      "authored": "100644 blob 89d81576985bf0fb12e2180dd3e3836b44194f4f\tcrates/vize_maestro/src/source_project/navigation/retained.rs",
+      "candidate": "100644 blob 89d81576985bf0fb12e2180dd3e3836b44194f4f\tcrates/vize_maestro/src/source_project/navigation/retained.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/source_project/navigation/retained/linked/serve.rs",
+      "authoredBase": "100644 blob 136acb95c86213e917c26f6c551e06cc00329a01\tcrates/vize_maestro/src/source_project/navigation/retained/linked/serve.rs",
+      "measuredBase": "100644 blob 136acb95c86213e917c26f6c551e06cc00329a01\tcrates/vize_maestro/src/source_project/navigation/retained/linked/serve.rs",
+      "authored": "100644 blob de9f779a9f9a36f8ecf2bf26b6f6730037f013d4\tcrates/vize_maestro/src/source_project/navigation/retained/linked/serve.rs",
+      "candidate": "100644 blob de9f779a9f9a36f8ecf2bf26b6f6730037f013d4\tcrates/vize_maestro/src/source_project/navigation/retained/linked/serve.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/source_project/navigation/worker.rs",
+      "authoredBase": "100644 blob 7258e27eac5ce7e06738d2544dc56ed5893256aa\tcrates/vize_maestro/src/source_project/navigation/worker.rs",
+      "measuredBase": "100644 blob 7258e27eac5ce7e06738d2544dc56ed5893256aa\tcrates/vize_maestro/src/source_project/navigation/worker.rs",
+      "authored": "100644 blob f0ca61c54c970d819572e5f90b8ac6f179c8af70\tcrates/vize_maestro/src/source_project/navigation/worker.rs",
+      "candidate": "100644 blob f0ca61c54c970d819572e5f90b8ac6f179c8af70\tcrates/vize_maestro/src/source_project/navigation/worker.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/source_project/navigation/worker/linked.rs",
+      "authoredBase": "100644 blob 33f41bba59df9aa1ac32fe4f7110c218cfa4be7d\tcrates/vize_maestro/src/source_project/navigation/worker/linked.rs",
+      "measuredBase": "100644 blob 33f41bba59df9aa1ac32fe4f7110c218cfa4be7d\tcrates/vize_maestro/src/source_project/navigation/worker/linked.rs",
+      "authored": "100644 blob 202b787f9c2bded3d7604f5dde0ed18f3f695f0b\tcrates/vize_maestro/src/source_project/navigation/worker/linked.rs",
+      "candidate": "100644 blob 202b787f9c2bded3d7604f5dde0ed18f3f695f0b\tcrates/vize_maestro/src/source_project/navigation/worker/linked.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/source_project/navigation/worker/refusals.rs",
+      "authoredBase": "100644 blob e68f9f5045e5bb5b2f04e55b1fd005bd1e838407\tcrates/vize_maestro/src/source_project/navigation/worker/refusals.rs",
+      "measuredBase": "100644 blob e68f9f5045e5bb5b2f04e55b1fd005bd1e838407\tcrates/vize_maestro/src/source_project/navigation/worker/refusals.rs",
+      "authored": "100644 blob 09196a6a2f05dafd9dda79457a4db831f2c0285e\tcrates/vize_maestro/src/source_project/navigation/worker/refusals.rs",
+      "candidate": "100644 blob 09196a6a2f05dafd9dda79457a4db831f2c0285e\tcrates/vize_maestro/src/source_project/navigation/worker/refusals.rs"
+    },
+    {
+      "path": "crates/vize_maestro/src/source_project/project/host/names.rs",
+      "authoredBase": "100644 blob 88e159f810ed4941b8815408d4a8aa279f287002\tcrates/vize_maestro/src/source_project/project/host/names.rs",
+      "measuredBase": "100644 blob 88e159f810ed4941b8815408d4a8aa279f287002\tcrates/vize_maestro/src/source_project/project/host/names.rs",
+      "authored": "100644 blob 0688f53156bb9cf7d03487a4b9586ef34255ad09\tcrates/vize_maestro/src/source_project/project/host/names.rs",
+      "candidate": "100644 blob 0688f53156bb9cf7d03487a4b9586ef34255ad09\tcrates/vize_maestro/src/source_project/project/host/names.rs"
+    },
+    {
+      "path": "tests/_fixtures/differential/lsp/admitted-linked-editing-14357/App.vue.txt",
+      "authoredBase": null,
+      "measuredBase": null,
+      "authored": "100644 blob 6a658d281ece6a8fd06187b52c2a09ee7d54ec6a\ttests/_fixtures/differential/lsp/admitted-linked-editing-14357/App.vue.txt",
+      "candidate": "100644 blob 6a658d281ece6a8fd06187b52c2a09ee7d54ec6a\ttests/_fixtures/differential/lsp/admitted-linked-editing-14357/App.vue.txt"
+    },
+    {
+      "path": "tests/_fixtures/differential/lsp/admitted-linked-editing-14357/case.json",
+      "authoredBase": null,
+      "measuredBase": null,
+      "authored": "100644 blob dfd1df932f4fc2e5d405a69add8db6aa6c62acd1\ttests/_fixtures/differential/lsp/admitted-linked-editing-14357/case.json",
+      "candidate": "100644 blob dfd1df932f4fc2e5d405a69add8db6aa6c62acd1\ttests/_fixtures/differential/lsp/admitted-linked-editing-14357/case.json"
+    },
+    {
+      "path": "tests/_fixtures/differential/lsp/admitted-linked-editing-14357/initialize.json",
+      "authoredBase": null,
+      "measuredBase": null,
+      "authored": "100644 blob 286930840d9de002dbfddfb2ceafafbc1e0b07d1\ttests/_fixtures/differential/lsp/admitted-linked-editing-14357/initialize.json",
+      "candidate": "100644 blob 286930840d9de002dbfddfb2ceafafbc1e0b07d1\ttests/_fixtures/differential/lsp/admitted-linked-editing-14357/initialize.json"
+    },
+    {
+      "path": "tests/_fixtures/differential/lsp/admitted-linked-editing-14357/malformed.vue.txt",
+      "authoredBase": null,
+      "measuredBase": null,
+      "authored": "100644 blob 78fe8d21500d7d125c735529aa8b10c56eb83154\ttests/_fixtures/differential/lsp/admitted-linked-editing-14357/malformed.vue.txt",
+      "candidate": "100644 blob 78fe8d21500d7d125c735529aa8b10c56eb83154\ttests/_fixtures/differential/lsp/admitted-linked-editing-14357/malformed.vue.txt"
+    },
+    {
+      "path": "tests/_fixtures/differential/lsp/admitted-linked-editing-14357/repaired.vue.txt",
+      "authoredBase": null,
+      "measuredBase": null,
+      "authored": "100644 blob c7f195b5ceee740cf5dfcff4a251ea01d88b4f8e\ttests/_fixtures/differential/lsp/admitted-linked-editing-14357/repaired.vue.txt",
+      "candidate": "100644 blob c7f195b5ceee740cf5dfcff4a251ea01d88b4f8e\ttests/_fixtures/differential/lsp/admitted-linked-editing-14357/repaired.vue.txt"
+    },
+    {
+      "path": "tests/_fixtures/differential/lsp/admitted-linked-editing-14357/session.expected.json",
+      "authoredBase": null,
+      "measuredBase": null,
+      "authored": "100644 blob 694e8b6d0d7abaddbc176ec55c2d063a36a5e635\ttests/_fixtures/differential/lsp/admitted-linked-editing-14357/session.expected.json",
+      "candidate": "100644 blob 694e8b6d0d7abaddbc176ec55c2d063a36a5e635\ttests/_fixtures/differential/lsp/admitted-linked-editing-14357/session.expected.json"
+    },
+    {
+      "path": "tests/_fixtures/differential/lsp/manifest.json",
+      "authoredBase": "100644 blob 47f1b517d3b9a970d834373cbb503aa51a090384\ttests/_fixtures/differential/lsp/manifest.json",
+      "measuredBase": "100644 blob 47f1b517d3b9a970d834373cbb503aa51a090384\ttests/_fixtures/differential/lsp/manifest.json",
+      "authored": "100644 blob f6221451e992821c0b1c196951e2ec10d326ca30\ttests/_fixtures/differential/lsp/manifest.json",
+      "candidate": "100644 blob f6221451e992821c0b1c196951e2ec10d326ca30\ttests/_fixtures/differential/lsp/manifest.json"
+    },
+    {
+      "path": "tests/differential/lsp-admitted-linked-editing.ts",
+      "authoredBase": null,
+      "measuredBase": null,
+      "authored": "100644 blob e74852813b22668338454b8fa2a4e1d824237fdd\ttests/differential/lsp-admitted-linked-editing.ts",
+      "candidate": "100644 blob e74852813b22668338454b8fa2a4e1d824237fdd\ttests/differential/lsp-admitted-linked-editing.ts"
+    },
+    {
+      "path": "tests/differential/lsp-manifest.ts",
+      "authoredBase": "100644 blob 969f2e59dc31f30f2cd815d09b8f06c8d47f67a1\ttests/differential/lsp-manifest.ts",
+      "measuredBase": "100644 blob 969f2e59dc31f30f2cd815d09b8f06c8d47f67a1\ttests/differential/lsp-manifest.ts",
+      "authored": "100644 blob 68a1a6ba44d5a879974998107d22034dab7583d0\ttests/differential/lsp-manifest.ts",
+      "candidate": "100644 blob 68a1a6ba44d5a879974998107d22034dab7583d0\ttests/differential/lsp-manifest.ts"
+    },
+    {
+      "path": "tests/differential/lsp-source-sessions.ts",
+      "authoredBase": "100644 blob 163b5857d3c506e05df127bf484941ccb4e7e69e\ttests/differential/lsp-source-sessions.ts",
+      "measuredBase": "100644 blob 163b5857d3c506e05df127bf484941ccb4e7e69e\ttests/differential/lsp-source-sessions.ts",
+      "authored": "100644 blob c591e80cfce86728c0346a36b0d616466f798db8\ttests/differential/lsp-source-sessions.ts",
+      "candidate": "100644 blob c591e80cfce86728c0346a36b0d616466f798db8\ttests/differential/lsp-source-sessions.ts"
+    },
+    {
+      "path": "tests/tooling/differential-lsp-source-sessions.test.ts",
+      "authoredBase": "100644 blob a888ffefccadb8fbce08fd381bce5b1e16f0423a\ttests/tooling/differential-lsp-source-sessions.test.ts",
+      "measuredBase": "100644 blob a888ffefccadb8fbce08fd381bce5b1e16f0423a\ttests/tooling/differential-lsp-source-sessions.test.ts",
+      "authored": "100644 blob 652531b16b4b47deb1d90f76802acf8b3cfdaa51\ttests/tooling/differential-lsp-source-sessions.test.ts",
+      "candidate": "100644 blob 652531b16b4b47deb1d90f76802acf8b3cfdaa51\ttests/tooling/differential-lsp-source-sessions.test.ts"
+    },
+    {
+      "path": "tests/tooling/lsp-admitted-linked-editing-manifest.test.ts",
+      "authoredBase": null,
+      "measuredBase": null,
+      "authored": "100644 blob 8e6757db223f9ace0c18f797a82e92beb1412707\ttests/tooling/lsp-admitted-linked-editing-manifest.test.ts",
+      "candidate": "100644 blob 8e6757db223f9ace0c18f797a82e92beb1412707\ttests/tooling/lsp-admitted-linked-editing-manifest.test.ts"
+    },
+    {
+      "path": "tests/tooling/lsp-admitted-linked-editing.test.ts",
+      "authoredBase": null,
+      "measuredBase": null,
+      "authored": "100644 blob 8651f1f113aa28c20c9489badc25b0cb1a835007\ttests/tooling/lsp-admitted-linked-editing.test.ts",
+      "candidate": "100644 blob 8651f1f113aa28c20c9489badc25b0cb1a835007\ttests/tooling/lsp-admitted-linked-editing.test.ts"
+    },
+    {
+      "path": "tests/tooling/lsp-native-navigation-workflow.test.ts",
+      "authoredBase": "100644 blob 3c5cd28a364a5a4c4c3c8220a9407035619f7aff\ttests/tooling/lsp-native-navigation-workflow.test.ts",
+      "measuredBase": "100644 blob 3c5cd28a364a5a4c4c3c8220a9407035619f7aff\ttests/tooling/lsp-native-navigation-workflow.test.ts",
+      "authored": "100644 blob 12afc5d2b9818f9fd23ae92e2e7ccedd4a43423f\ttests/tooling/lsp-native-navigation-workflow.test.ts",
+      "candidate": "100644 blob 12afc5d2b9818f9fd23ae92e2e7ccedd4a43423f\ttests/tooling/lsp-native-navigation-workflow.test.ts"
+    },
+    {
+      "path": "tests/tooling/lsp-versioned-lint-manifest.test.ts",
+      "authoredBase": "100644 blob 38c679c75c6ff1201c45f0308ddb5ce89fd24ed2\ttests/tooling/lsp-versioned-lint-manifest.test.ts",
+      "measuredBase": "100644 blob 38c679c75c6ff1201c45f0308ddb5ce89fd24ed2\ttests/tooling/lsp-versioned-lint-manifest.test.ts",
+      "authored": "100644 blob a479315e907d7f9758a5dd6d18a208fb76d9c71b\ttests/tooling/lsp-versioned-lint-manifest.test.ts",
+      "candidate": "100644 blob a479315e907d7f9758a5dd6d18a208fb76d9c71b\ttests/tooling/lsp-versioned-lint-manifest.test.ts"
+    },
+    {
+      "path": "tests/tooling/support/lsp/protocol.ts",
+      "authoredBase": "100644 blob 0ea0881d1d8a39a13627ac9bad55da90c9dac403\ttests/tooling/support/lsp/protocol.ts",
+      "measuredBase": "100644 blob 0ea0881d1d8a39a13627ac9bad55da90c9dac403\ttests/tooling/support/lsp/protocol.ts",
+      "authored": "100644 blob d21d2a5295f0a639ece834a11b3991cf9dc5661f\ttests/tooling/support/lsp/protocol.ts",
+      "candidate": "100644 blob d21d2a5295f0a639ece834a11b3991cf9dc5661f\ttests/tooling/support/lsp/protocol.ts"
+    },
+    {
+      "path": "tools/config/pkl/actions/test-affected-tooling.pkl",
+      "authoredBase": "100644 blob eed4beb8ac30d343bbb5bc22681717a9ef330cd8\ttools/config/pkl/actions/test-affected-tooling.pkl",
+      "measuredBase": "100644 blob eed4beb8ac30d343bbb5bc22681717a9ef330cd8\ttools/config/pkl/actions/test-affected-tooling.pkl",
+      "authored": "100644 blob 05c045c79c385d3a794c088a2c03af519a01167a\ttools/config/pkl/actions/test-affected-tooling.pkl",
+      "candidate": "100644 blob 05c045c79c385d3a794c088a2c03af519a01167a\ttools/config/pkl/actions/test-affected-tooling.pkl"
+    },
+    {
+      "path": "tools/config/pkl/scripts/.github/actions/test-affected-tooling/scripts/clear-prior-named-observations.sh.pkl",
+      "authoredBase": "100644 blob 488d1712cfef1c389eee75b04eb830915340d100\ttools/config/pkl/scripts/.github/actions/test-affected-tooling/scripts/clear-prior-named-observations.sh.pkl",
+      "measuredBase": "100644 blob 488d1712cfef1c389eee75b04eb830915340d100\ttools/config/pkl/scripts/.github/actions/test-affected-tooling/scripts/clear-prior-named-observations.sh.pkl",
+      "authored": "100644 blob 14bcb7ad8a2d8447c80aac1816f2b0c0de7881ea\ttools/config/pkl/scripts/.github/actions/test-affected-tooling/scripts/clear-prior-named-observations.sh.pkl",
+      "candidate": "100644 blob 14bcb7ad8a2d8447c80aac1816f2b0c0de7881ea\ttools/config/pkl/scripts/.github/actions/test-affected-tooling/scripts/clear-prior-named-observations.sh.pkl"
+    },
+    {
+      "path": "tools/config/pkl/scripts/.github/actions/test-native-navigation/scripts/test-retained-native-navigation-owners-and-responses.sh.pkl",
+      "authoredBase": "100644 blob 5cd89ee0e46c254b3a61a9d8a713e028d2f82e9c\ttools/config/pkl/scripts/.github/actions/test-native-navigation/scripts/test-retained-native-navigation-owners-and-responses.sh.pkl",
+      "measuredBase": "100644 blob 5cd89ee0e46c254b3a61a9d8a713e028d2f82e9c\ttools/config/pkl/scripts/.github/actions/test-native-navigation/scripts/test-retained-native-navigation-owners-and-responses.sh.pkl",
+      "authored": "100644 blob 0207e64b7489eb6786654c2b5df551ec03b837f8\ttools/config/pkl/scripts/.github/actions/test-native-navigation/scripts/test-retained-native-navigation-owners-and-responses.sh.pkl",
+      "candidate": "100644 blob 0207e64b7489eb6786654c2b5df551ec03b837f8\ttools/config/pkl/scripts/.github/actions/test-native-navigation/scripts/test-retained-native-navigation-owners-and-responses.sh.pkl"
+    }
+  ]
+}
