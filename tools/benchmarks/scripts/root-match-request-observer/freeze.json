@@ -9,7 +9,7 @@
     "witness.json": "b94c57c77f4775ee1131841fb4b2a0d0d56160f4e7c769aacaa678c6cc512fdc",
     "COST_PROTOCOL.txt": "cf09423e83c7221eb0cbf4b6d23d619aecdf54b10261fb1fad673e3f78566c22",
     "witness-mapping.json": "5bb24f078e46265acf53154a9f62f4dd6bda76c50eb4733fd666d9bec467ae31",
-    "overlay/observer.rs": "382ca6c0e9e170f4a12c17f91f8f8f849e3c4ca6f1ab886dfc6431e78dc1d735",
+    "overlay/observer.rs": "44c1db287680280ba17668d2379006c4a80324a11f4767f924ba9b0c9173069b",
     "overlay/fixtures.rs": "b547680d464924e7160bf0f70c5fe52ee5a29d305f34b81be2894487694e83c5"
   }
 }

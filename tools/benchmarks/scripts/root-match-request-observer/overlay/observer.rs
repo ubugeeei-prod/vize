@@ -97,8 +97,12 @@ fn capture(dir: &Path) -> Value {
 fn measure(dir: &Path, id: &str, enabled: bool, witness_path: &Path) -> Value {
     let bytes = std::fs::read(witness_path).unwrap();
     assert_eq!(
-        format!("{:x}", Sha256::digest(&bytes)),
-        "b94c57c77f4775ee1131841fb4b2a0d0d56160f4e7c769aacaa678c6cc512fdc"
+        Sha256::digest(&bytes).as_slice(),
+        &[
+            0xb9, 0x4c, 0x57, 0xc7, 0x7f, 0x47, 0x75, 0xee, 0x11, 0x31, 0x84, 0x1f, 0xb4, 0xb2,
+            0xa0, 0xd0, 0xd5, 0x61, 0x60, 0xf4, 0xe7, 0xc7, 0x69, 0xaa, 0xca, 0xa6, 0x78, 0xc6,
+            0xcc, 0x51, 0x2f, 0xdc,
+        ]
     );
     let witness: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(
