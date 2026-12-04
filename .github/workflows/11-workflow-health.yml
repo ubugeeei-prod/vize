@@ -1,0 +1,39 @@
+# DO NOT EDIT. Generated from tools/ci/workflows/11-workflow-health/workflow.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+name: Workflow health report
+on:
+  schedule:
+    - cron: 41 6 * * *
+  workflow_dispatch: null
+concurrency:
+  group: workflow-health
+  cancel-in-progress: false
+permissions: {}
+jobs:
+  report:
+    name: Report scheduled, main and merge-queue health
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /tools/package.json
+            /tools/ci/commands/workflow-health.ts
+            /tools/support/ci/workflow-health.ts
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Report workflow health
+        run: node tools/ci/commands/workflow-health.ts $PUBLISH
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH: ${{ github.ref == 'refs/heads/main' && '--publish' || '' }}

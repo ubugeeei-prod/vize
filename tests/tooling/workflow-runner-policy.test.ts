@@ -31,6 +31,7 @@ const approvedRunnerLabels = new Set([
 const hostedZeroComputeJobs: Readonly<Record<string, readonly string[]>> = {
   "check.yml": ["iteration-plan", "test-report"],
   "01-rust-feature-tests.yml": ["rust-feature-plan"],
+  "11-workflow-health.yml": ["report"],
   "06-browser-oracles.yml": ["changes"],
   // Queue cleanup frees Blacksmith slots, so it must not wait for one itself.
   "cleanup-obsolete-merge-groups.yml": ["cleanup"],
