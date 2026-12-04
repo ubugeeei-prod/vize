@@ -152,7 +152,7 @@
     },
     {
       "write": ".nuxt/components.d.cts",
-      "text": "import GlobalBadge from '../src/GlobalBadge.vue'\ndeclare module 'vue' { export interface GlobalComponents { GlobalBadge: typeof GlobalBadge } }\nexport {}\n"
+      "text": "import GlobalBadge from '../src/GlobalBadge.vue'\ndeclare module '@vue/runtime-dom' { export interface GlobalComponents { GlobalBadge: typeof GlobalBadge } }\nexport {}\n"
     },
     {
       "remove": ".nuxt/components.d.ts"

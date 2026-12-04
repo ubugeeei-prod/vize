@@ -102,7 +102,7 @@
     },
     {
       "write": "src/components.d.cts",
-      "text": "import GlobalBadge from './GlobalBadge.vue'\ndeclare module 'vue' { export interface GlobalComponents { GlobalBadge: typeof GlobalBadge } }\nexport {}\n"
+      "text": "import GlobalBadge from './GlobalBadge.vue'\ndeclare module '@vue/runtime-dom' { export interface GlobalComponents { GlobalBadge: typeof GlobalBadge } }\nexport {}\n"
     },
     {
       "notify": "workspace/didChangeWatchedFiles",
@@ -131,6 +131,33 @@
           }
         ]
       }
+    },
+    {
+      "diagnostics": "src/App.vue"
+    },
+    {
+      "write": "src/commonjs-vue.d.cts",
+      "text": "import GlobalBadge from './GlobalBadge.vue'\ndeclare module 'vue' { export interface GlobalComponents { GlobalBadge: typeof GlobalBadge } }\nexport {}\n"
+    },
+    {
+      "notify": "workspace/didChangeWatchedFiles",
+      "params": {
+        "changes": [
+          {
+            "uri": "${workspace}/src/commonjs-vue.d.cts",
+            "type": 1
+          }
+        ]
+      }
+    },
+    {
+      "change": "src/App.vue",
+      "version": 2,
+      "contentChanges": [
+        {
+          "text": "<template><GlobalBadge :level=\"'x'\" /></template>\n"
+        }
+      ]
     },
     {
       "diagnostics": "src/App.vue"

@@ -334,7 +334,12 @@
     "diagnostics": []
   },
   {
-    "step": 22,
+    "step": 25,
+    "version": 2,
+    "diagnostics": []
+  },
+  {
+    "step": 26,
     "serverRequests": [
       {
         "registrations": [

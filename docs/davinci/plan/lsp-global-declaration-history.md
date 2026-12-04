@@ -27,6 +27,23 @@ registration from the separate configuration-watch controller.
 The first registration observation explicitly awaits one server request before
 comparing its complete packet; the helper's existing timeout stays in effect.
 
+Declaration suffixes also determine TypeScript module identity. An augmentation
+of `vue` in `.d.cts` targets Vue's require wrapper, while the ESM host imports its
+other wrapper. The initial candidate incorrectly assumed that augmentation would
+produce the same prop error. The complete failed observation, source/binary
+identity, and immutable candidate revision are retained in
+`global-declaration-module-mode-3013/observed-2224-failures.zip` with its hash in
+`oracle.json`. All 343 prior sessions and both new `.d.ts` repros passed that run.
+
+The corrected positive `.d.cts` inputs augment the shared public
+`@vue/runtime-dom` module. Nine independent TypeScript CLI cases retain exact raw
+diagnostics for all three declaration suffixes, both Vue module targets, and
+valid string-prop controls. Their compiler/Vue package bytes are pinned. They use
+the identical authored tsconfig and package linking as the LSP sessions, with no
+package manifest overriding module mode. A separate `.d.cts` `vue` augmentation
+and fresh host version witness that the require wrapper does not falsely become
+authority for the ESM component.
+
 The existing Rust tests retain cold-scan sharing, excluded-tree filtering, hidden
 declaration discovery and create/rename/delete invalidation. The additional
 `invalidation_during_cold_lookup_discards_the_old_generation` test invalidates the

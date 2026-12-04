@@ -608,15 +608,15 @@
       "id": "lsp/fix-history/global-declaration-excluded-and-nuxt-events-3015",
       "commit": "37d5c18c2af7f0d75e225b77250e0a4e677570e6",
       "case": "global-declaration-excluded-and-nuxt-events-3015/case.json",
-      "sha256": "586b8b9a6d6657ed9516bdada2f6797c0cfb7df7a38853d3828340abc2ed1e88",
+      "sha256": "ba15a2f38fb110bb12f52441a9f248d062f285c55a66cc6223aef5f4cf7edc78",
       "expectedSha256": "3b6b89e2964b77d7c7d77dd9b68dea5373d475b9479def47ccaac1bbcb7beea6"
     },
     {
       "id": "lsp/fix-history/global-declaration-file-events-3013",
       "commit": "a0e0efd776d16ed02c659ee58c3bc41f041ba299",
       "case": "global-declaration-file-events-3013/case.json",
-      "sha256": "99f7f3e8eacf057fb10652b0a81a1a69b5b9f53e75f9e99e471d12f65f0bbf14",
-      "expectedSha256": "8d124890043f189aad82450671cfbbe1d6b91ccdd94ea43cf2720fecf20759d0"
+      "sha256": "9090654862cba202110882e00339a7b02b4891813f606555e812481c9ffa3845",
+      "expectedSha256": "564bdfc47ca0ac4a5de156065ebb84586d9eef64a2f30cd7e3267d778011e972"
     },
     {
       "id": "lsp/fix-history/hover-signature-first-3907",
