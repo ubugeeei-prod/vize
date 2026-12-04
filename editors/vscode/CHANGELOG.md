@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Add a Vize status bar entry that opens a setup and troubleshooting action hub.
+- Fix an escaped quote in a template expression string, such as `:placeholder="'Don\'t'"`, or an unfinished quote while typing, opening a string that never ended and coloured the rest of the file as a string.
 - Add commands for recommended setup, lint-only setup, server executable selection, and disabling the language server.
 - Offer lint-only setup from the first-run prompts and server binary selection when auto-detection fails.
 - Highlight RFC 823 `v-when` values as patterns: `const` / `as` declarations, the `_` wildcard, rest, alternatives and guards use the scope names of the reference grammar.

@@ -171,8 +171,8 @@
     "vue-ts-strings": {
       "patterns": [
         { "begin": "`", "end": "`", "name": "string.quoted.template.ts" },
-        { "begin": "\"", "end": "\"", "name": "string.quoted.double.ts" },
-        { "begin": "'", "end": "'", "name": "string.quoted.single.ts" }
+        { "match": "\"(?:\\\\.|[^\"\\\\])*\"", "name": "string.quoted.double.ts" },
+        { "match": "'(?:\\\\.|[^'\\\\])*'", "name": "string.quoted.single.ts" }
       ]
     },
     "vue-directives": {
