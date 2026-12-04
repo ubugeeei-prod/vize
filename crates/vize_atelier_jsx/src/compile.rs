@@ -179,6 +179,7 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
     let custom_element_spans = lowered.custom_element_spans;
     let mut calls = lowered.payload;
     let mut call_emission_failed = false;
+    let mut dense_authored_maps = false;
     let is_ts = lang.is_typescript();
     let has_vdom_root = !config.ssr
         && lowered.roots.iter().any(|root| {
@@ -301,6 +302,7 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
                             Some(root_calls),
                         );
                         call_emission_failed |= failed;
+                        dense_authored_maps |= !failed && config.vdom.source_map;
                         component
                     } else {
                         compile_root_to_vdom(
@@ -366,7 +368,10 @@ pub(crate) fn compile_jsx_with_babel_customizations_inner(
                 &preamble,
                 source,
                 lang,
-                config.vdom.source_map,
+                authored_module::MapOptions {
+                    enabled: config.vdom.source_map,
+                    dense_authored_calls: dense_authored_maps,
+                },
             )
         ) {
             Ok(Some(module)) => module,

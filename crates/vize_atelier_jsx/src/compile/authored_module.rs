@@ -23,6 +23,12 @@ struct Renderer {
     function_end: usize,
 }
 
+pub(super) struct MapOptions {
+    pub(super) enabled: bool,
+    /// An authored-call backend actually emitted a mapped root successfully.
+    pub(super) dense_authored_calls: bool,
+}
+
 pub(super) fn emit(
     components: &[JsxComponent],
     origins: &[crate::emission::RootSourceMap],
@@ -30,10 +36,16 @@ pub(super) fn emit(
     preamble: &str,
     source: &str,
     lang: JsxLang,
-    source_map: bool,
+    maps: MapOptions,
 ) -> Result<Option<(String, Option<String>)>, JsxDiagnostic> {
     if components.is_empty() {
-        let mut writer = ModuleWriter::new(source, components, origins, source_map)?;
+        let mut writer = ModuleWriter::new(
+            source,
+            components,
+            origins,
+            maps.enabled,
+            maps.dense_authored_calls,
+        )?;
         writer.authored(0, source.len() as u32)?;
         return Ok(Some(writer.finish(if lang.is_typescript() {
             "module.tsx"
@@ -141,7 +153,13 @@ pub(super) fn emit(
             &native_plans
         )
     )?;
-    let mut writer = ModuleWriter::new(source, components, origins, source_map)?;
+    let mut writer = ModuleWriter::new(
+        source,
+        components,
+        origins,
+        maps.enabled,
+        maps.dense_authored_calls,
+    )?;
     // Hashbangs and directives retain their original leading position. Imports
     // inserted before them would change parsing or the module's directive role.
     let prefix_end = parsed
