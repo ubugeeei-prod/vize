@@ -254,6 +254,7 @@ await test("actual Less plugin nested native diagnostic fields produce a structu
   const prototype = object(Reflect.get(ctor, "prototype"), "owning Less error prototype");
   const previous = Object.getOwnPropertyDescriptor(prototype, "input");
   let reference: Record<string, unknown> | undefined;
+  let referenceText: string | undefined;
   try {
     await method(less, "render", [
       source,
@@ -264,9 +265,10 @@ await test("actual Less plugin nested native diagnostic fields produce a structu
       },
     ]);
   } catch (error: unknown) {
+    referenceText = String(error);
     reference = object(error, "actual native Less error");
     writeJson(join(root, "independent-reference.json"), {
-      text: String(error),
+      text: referenceText,
       stack:
         reference.stack === undefined ? null : string(reference.stack, "complete native stack"),
       nativeInputInspection: inspect(reference.input, { depth: null, colors: false }),
@@ -282,6 +284,7 @@ await test("actual Less plugin nested native diagnostic fields produce a structu
     else Object.defineProperty(prototype, "input", previous);
   }
   assert(reference !== undefined, "the original undefined Less variable must fail");
+  assert(referenceText !== undefined);
   const actual = produced(root, file, "less", source, provider, "failed");
   identity(actual.outcome.provider, "less");
   const diagnostic = keys(
@@ -289,7 +292,7 @@ await test("actual Less plugin nested native diagnostic fields produce a structu
     ["text", "message", "name", "stack", "fields"],
     "entire native failed diagnostic",
   );
-  assert.equal(diagnostic.text, String(reference));
+  assert.equal(diagnostic.text, referenceText);
   assert.equal(diagnostic.message, reference.message);
   assert.equal(diagnostic.name, reference.name);
   assert.equal(diagnostic.stack, reference.stack ?? null);
