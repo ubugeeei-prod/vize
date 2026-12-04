@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { posix } from "node:path";
+import { verifyLeafRefusal } from "./canonical-corpus-leaf-refusal.ts";
 
 import type {
   CorpusNode,
@@ -8,6 +9,7 @@ import type {
   Boundary,
   RejectedPath,
   KernelPrefixWitness,
+  MetadataEntry,
 } from "./canonical-corpus-types.ts";
 export type {
   CorpusNode,
@@ -89,6 +91,7 @@ export function qualifyKernelBoundary(
   rejected: RejectedPath[],
   successfulFollows: number,
   witnesses: KernelPrefixWitness[],
+  metadata: MetadataEntry[] = [],
 ): Boundary {
   assert(rejected.length > 0, "Missing actual native kernel boundary observation");
   assert(witnesses.length > 0, "Missing actual owned kernel prefix witness");
@@ -116,7 +119,38 @@ export function qualifyKernelBoundary(
     firstRejected,
     "Native kernel boundary lacks preceding success",
   );
-  return { code: "ELOOP", firstRejected, rejected };
+  const leafRefusals = metadata.filter(
+    (row) => row.leafRefusal && row.followed !== undefined && row.followed + 1 < firstRejected,
+  );
+  const boundary = {
+    code: "ELOOP",
+    firstRejected,
+    rejected,
+    ...(leafRefusals.length ? { leafRefusals } : {}),
+  };
+  verifiedLeafRefusals(nodes, boundary);
+  return boundary;
+}
+
+function verifiedLeafRefusals(nodes: CorpusNodes, boundary: Boundary): Set<string> {
+  const authorized = new Set<string>();
+  assert(
+    boundary.leafRefusals === undefined || Array.isArray(boundary.leafRefusals),
+    "Malformed non-Vue leaf refusal evidence",
+  );
+  for (const observed of boundary.leafRefusals ?? []) {
+    assert(!authorized.has(observed.path), "Duplicate non-Vue leaf refusal evidence");
+    const rejected = boundary.rejected.find((row) => row.path === observed.path);
+    assert(rejected, "Leaf evidence lacks an actual metadata refusal");
+    const resolved = resolveLogical(nodes, observed.path);
+    const owner = resolveLogical(nodes, parent(observed.path));
+    const selected = owner.path
+      ? `${owner.path}/${posix.basename(observed.path)}`
+      : posix.basename(observed.path);
+    verifyLeafRefusal(observed, rejected, resolved, nodes.get(selected), boundary.firstRejected);
+    authorized.add(observed.path);
+  }
+  return authorized;
 }
 
 // Resolve the WHOLE logical path, counting every alias traversal again.
@@ -206,15 +240,17 @@ export function walkCommittedGraph(
     "Missing physical kernel boundary paths",
   );
   validateLogicalGraph(nodes, children);
+  const verifiedLeaves = verifiedLeafRefusals(nodes, boundary);
   const files: Array<[string, string]> = [];
   const rejected: RejectedPath[] = [];
   // Physical stat can refuse a leaf on the last successful owned prefix
   // (followed == firstRejected - 1) while the next owned link is the witness.
   // Only a regular leaf whose logical count matches is retained. A directory
-  // refusal cannot prune a Vue-bearing subtree; earlier finite aliases stay out.
+  // refusal cannot prune a Vue-bearing subtree. Earlier ignored regular leaves
+  // additionally need the exact failed metadata and authenticated whole bytes.
   const retainedLeaf = new Map(
     boundary.rejected
-      .filter((row) => row.followed + 1 === boundary.firstRejected)
+      .filter((row) => row.followed + 1 === boundary.firstRejected || verifiedLeaves.has(row.path))
       .map((row) => [row.path, row]),
   );
   let successfulFollows = 0;
