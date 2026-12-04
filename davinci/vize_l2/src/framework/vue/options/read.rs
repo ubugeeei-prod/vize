@@ -14,6 +14,8 @@ use oxc_ast::ast::{
 use oxc_span::GetSpan;
 use vize_l0::Span;
 
+mod returns;
+
 /// A member key: the name text and the key as written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct Key {
@@ -194,13 +196,25 @@ impl<'a> Reads<'a> {
         options: bool,
         authored: Authored<'_>,
     ) -> usize {
+        self.object_with_keys(object, options, authored).0
+    }
+
+    fn object_with_keys(
+        &mut self,
+        object: &ObjectExpression<'a>,
+        options: bool,
+        authored: Authored<'_>,
+    ) -> (usize, bool) {
         let mut keys = Vec::new();
         let mut groups = Vec::new();
+        let mut complete_keys = true;
         for property in &object.properties {
             let ObjectPropertyKind::ObjectProperty(property) = property else {
+                complete_keys = false;
                 continue;
             };
             let Some((name, entry)) = static_key(&property.key, property.computed, authored) else {
+                complete_keys = false;
                 continue;
             };
             keys.push(entry);
@@ -214,7 +228,7 @@ impl<'a> Reads<'a> {
             keys,
             options: groups,
         });
-        self.objects.len() - 1
+        (self.objects.len() - 1, complete_keys)
     }
 
     fn keys(object: &ObjectExpression<'a>, authored: Authored<'_>) -> Vec<Entry> {
@@ -282,73 +296,6 @@ impl<'a> Reads<'a> {
                 Value::Targets(targets)
             }
             Group::Extends => Value::Targets(self.target(value, authored).into_iter().collect()),
-        }
-    }
-
-    /// The objects a `data`/`asyncData`/`setup` value can return: a concise
-    /// arrow body, each `return` of a function body, an object, or a name.
-    fn returned(
-        &mut self,
-        value: &Expression<'a>,
-        authored: Authored<'_>,
-        out: &mut Vec<Target<'a>>,
-    ) {
-        let statements = match value {
-            Expression::ArrowFunctionExpression(arrow) if arrow.expression => {
-                if let Some(Statement::ExpressionStatement(body)) = arrow.body.statements.first() {
-                    self.candidate(&body.expression, authored, out);
-                }
-                return;
-            }
-            Expression::ArrowFunctionExpression(arrow) => &arrow.body.statements,
-            Expression::FunctionExpression(function) => match &function.body {
-                Some(body) => &body.statements,
-                None => return,
-            },
-            Expression::ObjectExpression(object) => {
-                let index = self.object(object, false, authored);
-                out.push(Target::Object(index));
-                return;
-            }
-            Expression::Identifier(id) => {
-                out.push(Target::Binding(id.name.as_str()));
-                return;
-            }
-            Expression::ParenthesizedExpression(inner) => {
-                return self.returned(&inner.expression, authored, out);
-            }
-            Expression::TSAsExpression(inner) => {
-                return self.returned(&inner.expression, authored, out);
-            }
-            Expression::TSSatisfiesExpression(inner) => {
-                return self.returned(&inner.expression, authored, out);
-            }
-            Expression::TSNonNullExpression(inner) => {
-                return self.returned(&inner.expression, authored, out);
-            }
-            _ => return,
-        };
-        for statement in statements {
-            if let Statement::ReturnStatement(ret) = statement
-                && let Some(argument) = &ret.argument
-            {
-                self.candidate(argument, authored, out);
-            }
-        }
-    }
-
-    /// A returned name, or a returned object inside wrappers.
-    fn candidate(
-        &mut self,
-        expression: &Expression<'a>,
-        authored: Authored<'_>,
-        out: &mut Vec<Target<'a>>,
-    ) {
-        if let Expression::Identifier(id) = expression {
-            out.push(Target::Binding(id.name.as_str()));
-        } else if let Expression::ObjectExpression(object) = wrapped(expression) {
-            let index = self.object(object, false, authored);
-            out.push(Target::Object(index));
         }
     }
 
