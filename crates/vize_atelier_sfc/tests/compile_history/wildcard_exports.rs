@@ -17,18 +17,19 @@ fn authored_case(target: &str) -> TestResult<Case> {
         .into_iter()
         .find(|case| case.get("id").and_then(serde_json::Value::as_str) == Some(CASE_ID))
         .ok_or("the original DOM fixture must remain registered")?;
-    assert_eq!(
-        authored.get("target").and_then(serde_json::Value::as_str),
-        Some("dom")
-    );
+    if authored.get("target").and_then(serde_json::Value::as_str) != Some("dom") {
+        return Err("the original historical case must remain DOM".into());
+    }
     authored
         .as_object_mut()
         .ok_or("authored fixture object")?
         .insert("target".into(), target.into());
     let case: Case = serde_json::from_value(authored)?;
-    assert_eq!(case.history, FIX);
-    assert_eq!(case.entry, "sfc");
-    assert_eq!(case.options.no_project_config, Some(true));
+    if case.history != FIX || case.entry != "sfc" || case.options.no_project_config != Some(true) {
+        return Err(
+            "the original fix, SFC entry and absent-project authority must remain pinned".into(),
+        );
+    }
     Ok(case)
 }
 

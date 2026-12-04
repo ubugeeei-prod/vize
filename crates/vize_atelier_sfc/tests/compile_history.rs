@@ -269,7 +269,7 @@ fn compile_whole_sfc(case: &Case, project: Option<&Path>) -> TestResult<Observat
         "dom" => (false, false),
         "ssr" => (true, false),
         "vapor" => (false, true),
-        target => panic!("unknown fixture target: {target}"),
+        target => return Err(format!("unknown fixture target: {target}").into()),
     };
     let scoped = descriptor.styles.iter().any(|style| style.scoped);
     let is_ts = case.options.preserve_ts.unwrap_or(false);
@@ -294,7 +294,7 @@ fn compile_whole_sfc(case: &Case, project: Option<&Path>) -> TestResult<Observat
                 "3" => VueVersion::V3,
                 "2.7" => VueVersion::V2_7,
                 "2" => VueVersion::V2,
-                version => panic!("unknown fixture Vue version: {version}"),
+                version => return Err(format!("unknown fixture Vue version: {version}").into()),
             },
             compiler_options: (case.options.patterned_template.is_some()
                 || case.options.in_tag_comments.is_some())
@@ -321,7 +321,7 @@ fn compile_whole_sfc(case: &Case, project: Option<&Path>) -> TestResult<Observat
     let script_output = match case.options.script_output.as_deref().unwrap_or("inline") {
         "inline" => SfcScriptOutputMode::InlineTemplate,
         "separate" => SfcScriptOutputMode::SeparateTemplate,
-        mode => panic!("unknown fixture script output: {mode}"),
+        mode => return Err(format!("unknown fixture script output: {mode}").into()),
     };
     if case.options.no_project_config.unwrap_or(false) {
         let root = project.ok_or("no-config cases require a project")?;
@@ -442,7 +442,7 @@ fn observe(case: &Case, project: Option<&Path>) -> TestResult<Observation> {
                 .into(),
         ),
         "vite" => Observation::PipelineCss(vite_helper(case)),
-        entry => panic!("unknown fixture entry: {entry}"),
+        entry => return Err(format!("unknown fixture entry: {entry}").into()),
     })
 }
 
