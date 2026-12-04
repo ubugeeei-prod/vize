@@ -4,7 +4,7 @@
 //! Embedded markup keeps its existing attribute projection; no Relief nodes,
 //! expression indexes, value decoders or attribute vectors are constructed.
 
-use super::l2::surface::{SurfaceDirective, attr_span, offset_in, token_range};
+use super::l2::surface::{attr_span, offset_in, token_range};
 use super::lint_listeners::LintListener;
 use super::{MarkupBindingKind, MarkupDocument, MarkupDocumentInner, MarkupElement};
 use crate::ir::ByteRange;
@@ -47,24 +47,18 @@ impl<'a> LintHeader<'a> {
             } => {
                 if element.tag() != "template"
                     || (!frozen
-                        && element.open.attrs.iter().any(|attribute| {
-                            SurfaceDirective::parse(attribute.name.text)
-                                .is_some_and(|directive| directive.name == "for")
-                        }))
+                        && element
+                            .open
+                            .attrs
+                            .iter()
+                            .any(|attribute| is_for_directive(attribute.name.text)))
                 {
                     return;
                 }
                 let start = offset_in(source, element.open.lt_name.text);
                 for attribute in &element.open.attrs {
                     if attribute.name.text == "key"
-                        || (!frozen
-                            && SurfaceDirective::parse(attribute.name.text).is_some_and(
-                                |directive| {
-                                    directive.name == "bind"
-                                        && directive.arg_static
-                                        && directive.arg == Some("key")
-                                },
-                            ))
+                        || (!frozen && is_bound_template_key(attribute.name.text))
                     {
                         let span = attr_span(source, attribute);
                         visitor(start, ByteRange::new(span.start, span.end));
@@ -206,7 +200,32 @@ fn walk_surface<'a>(
     }
 }
 
+// These queries classify the already authoritative L1 attribute-name token.
+// A full directive value carries argument/modifier strings these two boolean
+// questions do not read. Keep their exact lexical boundaries and leave frozen
+// syntax and embedded markup on their established paths.
+#[inline]
+fn is_for_directive(name: &str) -> bool {
+    name.strip_prefix("v-for")
+        .is_some_and(|tail| tail.is_empty() || tail.starts_with(':') || tail.starts_with('.'))
+}
+
+#[inline]
+fn is_bound_template_key(name: &str) -> bool {
+    name.strip_prefix(':')
+        .or_else(|| name.strip_prefix('.'))
+        .or_else(|| name.strip_prefix("v-bind:"))
+        .and_then(|argument| argument.strip_prefix("key"))
+        .is_some_and(|tail| tail.is_empty() || tail.starts_with('.'))
+}
+
+#[inline]
 fn is_v_pre(name: &str) -> bool {
+    // Full directive names begin with v-. Keep the complete framework parse
+    // for possible v-pre tokens, including its recovered/invalid-tail policy.
+    if !name.starts_with("v-pre") {
+        return false;
+    }
     VueDirectives
         .decompose(name, 0)
         .ok()
@@ -229,3 +248,6 @@ pub(super) fn attribute_range(source: &str, attribute: &Attribute<'_>) -> ByteRa
     );
     ByteRange::new(start, end)
 }
+
+#[cfg(test)]
+mod template_key_tests;
