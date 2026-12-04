@@ -300,7 +300,7 @@ vue/no-shadow-native-events	L1 syntax	relief-visitor+sfc-descriptor	legacy-rule	
 vue/no-sparse-arrays	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/compatibility_template/core_rules/no_sparse_arrays.rs
 vue/no-src-attribute	L1 syntax	relief-visitor+sfc-descriptor	legacy-rule	atelier_sfc	-	opinionated/vue/no_src_attribute.rs
 vue/no-static-inline-styles	L1 syntax	markup-l2	legacy-rule	atelier_jsx,relief	-	vue/no_static_inline_styles.rs
-vue/no-template-key	L1 syntax	relief-visitor	legacy-rule	relief	-	vue/no_template_key.rs
+vue/no-template-key	L1 syntax	markup-l2	legacy-rule	relief	-	vue/no_template_key.rs
 vue/no-template-lang	L1 syntax	relief-visitor+sfc-descriptor	legacy-rule	atelier_sfc	-	opinionated/vue/no_template_lang.rs
 vue/no-template-shadow	L2 semantic	relief-visitor	legacy-rule	armature,croquis,relief	-	opinionated/vue/no_template_shadow.rs
 vue/no-template-target-blank	L1 syntax	markup-l2	legacy-rule	atelier_jsx,relief	-	vue/no_template_target_blank.rs
