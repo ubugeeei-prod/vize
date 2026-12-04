@@ -440,20 +440,11 @@ mod mapped {
                 return Err(fail(EmitIssue::Dom, component.region.span));
             }
             helpers = helpers.union(emit.helpers);
-            let sections = emit.sections;
-            let mut render = Mapped::from_str("(_ctx, _cache) => {");
-            render.section(
-                &emission.emit.code,
+            let render = crate::targets::dom::module_links::render_function(
+                &emit.code,
                 &emission.links,
-                sections.assets_start..sections.assets_end,
+                emit.sections,
             );
-            render.push_str("\n  return ");
-            render.section(
-                &emission.emit.code,
-                &emission.links,
-                sections.return_expr_start..sections.return_expr_end,
-            );
-            render.push_str("\n}");
             renders.push((names, render));
         }
         let mut used = Names::of_program(module.program());
@@ -464,15 +455,19 @@ mod mapped {
             return Err(fail(EmitIssue::GeneratedName, Span::new(0, 0)));
         }
 
-        let mut out = Mapped::with_capacity(source.len() * 2);
         // A hashbang and the directive prologue stay first, so directives keep
         // their meaning (#13131); the runtime import follows their line.
         let mut cursor = component::map_prologue_end(module.program());
+        let mut out = Mapped::with_capacity(crate::targets::dom::module_links::module_capacity(
+            source,
+            cursor,
+            components.is_empty(),
+        ));
         out.copy(source, Span::new(0, cursor));
         if cursor > 0 && !out.as_str().ends_with('\n') {
             out.push('\n');
         }
-        out.push_str("import { defineComponent as _defineComponent");
+        out.push_str(crate::targets::dom::module_links::IMPORT_HEAD);
         if components
             .iter()
             .any(|component| component.props.rest().is_some())
@@ -485,7 +480,7 @@ mod mapped {
             out.push_str(" as ");
             out.push_str(alias);
         }
-        out.push_str(" } from \"vue\";\n");
+        out.push_str(crate::targets::dom::module_links::IMPORT_TAIL);
         for (component, (names, render)) in components.iter().zip(&renders) {
             out.copy(source, Span::new(cursor, component.span.start));
             let linked = component

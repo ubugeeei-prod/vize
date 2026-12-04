@@ -6,7 +6,57 @@
 use alloc::vec::Vec;
 use vize_l0::Span;
 
-use crate::write::document::partial::Mapped;
+use crate::write::{SpanLink, document::partial::Mapped};
+
+pub(crate) const IMPORT_HEAD: &str = "import { defineComponent as _defineComponent";
+pub(crate) const IMPORT_TAIL: &str = " } from \"vue\";\n";
+
+pub(crate) fn module_capacity(source: &str, prologue_end: u32, host_only: bool) -> usize {
+    let estimate = source.len() * 2;
+    if !host_only {
+        return estimate;
+    }
+    let newline = usize::from(
+        prologue_end > 0
+            && !source
+                .get(..prologue_end as usize)
+                .is_some_and(|prefix| prefix.ends_with('\n')),
+    );
+    source
+        .len()
+        .checked_add(IMPORT_HEAD.len())
+        .and_then(|len| len.checked_add(IMPORT_TAIL.len()))
+        .and_then(|len| len.checked_add(newline))
+        .unwrap_or(estimate)
+}
+
+#[cold]
+#[inline(never)]
+pub(crate) fn render_function(
+    code: &str,
+    links: &[SpanLink],
+    sections: super::artifact::DomEmitSections,
+) -> Mapped {
+    const HEAD: &str = "(_ctx, _cache) => {";
+    const RETURN: &str = "\n  return ";
+    const TAIL: &str = "\n}";
+    let assets = sections.assets_start..sections.assets_end;
+    let returned = sections.return_expr_start..sections.return_expr_end;
+    let capacity = HEAD
+        .len()
+        .checked_add(code.get(assets.clone()).map_or(0, str::len))
+        .and_then(|len| len.checked_add(RETURN.len()))
+        .and_then(|len| len.checked_add(code.get(returned.clone()).map_or(0, str::len)))
+        .and_then(|len| len.checked_add(TAIL.len()))
+        .unwrap_or(HEAD.len());
+    let mut render = Mapped::with_capacity(capacity);
+    render.push_str(HEAD);
+    render.section(code, links, assets);
+    render.push_str(RETURN);
+    render.section(code, links, returned);
+    render.push_str(TAIL);
+    render
+}
 
 pub(crate) struct LinkedComponent<'a> {
     pub name: &'a str,

@@ -13,14 +13,20 @@ pub(crate) struct Mapped {
 }
 
 impl Mapped {
+    #[cfg(test)]
     pub(crate) fn from_str(text: &str) -> Self {
         let mut mapped = Self::with_capacity(text.len());
         mapped.push_str(text);
         mapped
     }
     pub(crate) fn with_capacity(capacity: usize) -> Self {
+        let text = if capacity <= core::mem::size_of::<String>() {
+            TextBuf::new()
+        } else {
+            TextBuf::with_capacity(capacity.max(Self::minimum_heap_capacity()))
+        };
         Self {
-            text: TextBuf::with_capacity(capacity),
+            text,
             links: Vec::new(),
         }
     }
@@ -30,11 +36,12 @@ impl Mapped {
     #[cold]
     #[inline(never)]
     pub(crate) fn push_str(&mut self, text: &str) {
-        self.text.push_str(text);
+        self.push_text(text);
     }
     #[cold]
     #[inline(never)]
     pub(crate) fn push(&mut self, ch: char) {
+        self.reserve_text(ch.len_utf8());
         self.text.push(ch);
     }
     #[cold]
@@ -74,7 +81,7 @@ impl Mapped {
     pub(crate) fn named(&mut self, text: &str, origin: Option<Span>, name: &str) {
         match origin {
             Some(span) => self.linked(text, span, Some(name)),
-            None => self.text.push_str(text),
+            None => self.push_text(text),
         }
     }
     #[cold]
@@ -84,7 +91,7 @@ impl Mapped {
         vize_l0::js_string::push_js_string_literal(&mut literal, value);
         match origin {
             Some(span) => self.linked(&literal, span, None),
-            None => self.text.push_str(&literal),
+            None => self.push_text(&literal),
         }
     }
     #[cold]
@@ -93,7 +100,7 @@ impl Mapped {
         let base = self.text.len() as u32;
         self.links
             .extend(other.links.iter().map(|link| link.rebased(base)));
-        self.text.push_str(other.as_str());
+        self.push_text(other.as_str());
     }
 
     fn linked(&mut self, text: &str, authored: Span, name: Option<&str>) {
@@ -104,7 +111,34 @@ impl Mapped {
             name: name.map(String::new),
             segment: true,
         });
+        self.push_text(text);
+    }
+
+    fn push_text(&mut self, text: &str) {
+        self.reserve_text(text.len());
         self.text.push_str(text);
+    }
+
+    fn minimum_heap_capacity() -> usize {
+        // The pinned CompactString has three inline words and requires one
+        // additional word for its minimum heap allocation on each platform.
+        core::mem::size_of::<String>() + core::mem::size_of::<usize>()
+    }
+
+    fn reserve_text(&mut self, additional: usize) {
+        let len = self.text.len();
+        let Some(required) = len.checked_add(additional) else {
+            self.text.reserve_exact(additional);
+            return;
+        };
+        if required > self.text.capacity() {
+            // Retain the prior requested-only 1.5x policy; ordinary TextBuf
+            // clients continue to use their own unchanged growth policy.
+            let capacity = required
+                .max(len.saturating_mul(3) / 2)
+                .max(Self::minimum_heap_capacity());
+            self.text.reserve_exact(capacity - len);
+        }
     }
 }
 
@@ -164,7 +198,7 @@ impl Mapped {
         let base = self.text.len() as u32;
         self.links
             .extend(links.iter().map(|link| link.rebased(base)));
-        self.text.push_str(text);
+        self.push_text(text);
     }
 }
 
