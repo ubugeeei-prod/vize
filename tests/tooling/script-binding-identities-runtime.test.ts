@@ -43,7 +43,10 @@ for (const oracle of [
     fs.symlinkSync(path.dirname(vuePackage), path.join(modules, "vue"), "dir");
     fs.symlinkSync(path.dirname(serverPackage), path.join(modules, "@vue/server-renderer"), "dir");
     const observations = [];
-    for (const [name, packet] of [["before", before], ["after", after]] as const) {
+    for (const [name, packet] of [
+      ["before", before],
+      ["after", after],
+    ] as const) {
       const module = path.join(root, `${name}.mjs`);
       fs.writeFileSync(module, packet.code);
       assert.equal(fs.readFileSync(module, "utf8"), packet.code);
