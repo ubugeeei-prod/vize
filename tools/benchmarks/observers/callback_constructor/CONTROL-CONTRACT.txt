@@ -6,8 +6,8 @@ synthetic unit-only fixtures in contract-fixtures.mjs. Node builtins only.
 Run: node --test /tmp/vize-callback-constructor-observer-20261205/contract.test.mjs
 
 The five frozen Rust overlay hashes and original70 source/tree are pinned by
-these controls. No Rust source, printed protocol, case/window, original oracle,
-feature, profile, budget or source gate has changed. Source receipt SHA256 remains
+these controls. No Rust observer source, printed protocol, case/window, original oracle,
+instrumentation cfg, profile, budget or source gate has changed. Source receipt SHA256 remains
 e94b9c70cb94e813a939e79daac45cfef8d585ae51c8b4678200f83d1f98f2c2.
 The explicit reviewed head SHA/tree is supplied to validateBuild; the unit-test
 head constant is only a fixture and is not approval to publish a future driver.
@@ -31,7 +31,7 @@ retaining an additional byte-identical copy is fine, but executing a copy would
 need a separately reviewed Cargo-to-runtime path binding, not silently changing
 binding.executable. Cargo must have one fresh matching example artifact and one
 successful final build-finished record, actual package/manifest/source/executable
-paths, no feature changes, and original optimized profile properties. Actual
+paths, unchanged empty example features, and original optimized profile properties. Actual
 rustc command must select Rust1.100, the exact target and example, opt3/thinLTO16,
 only the expected example-only instrumentation cfg, with no contradictory
 profile flags. ELF bytes are independently hashed and checked for real32/64
@@ -105,3 +105,19 @@ Rows have arch/operation/case_id/role/observation with an instrumented raw envel
 All raw results must be retained, with no filtering, adaptive counts, discarded
 unfavorable samples or repeated favorable sampling. These helpers provide no
 performance approval, and no campaign has been dispatched by this preparation.
+
+
+The reviewed037152 candidate explicitly changes the product's pinned smallvec
+features. validateBuild additionally requires exactly one actual smallvec1.16.3
+registry-library record. Base effective features are serde+union; candidate adds
+const_generics. Missing/extra/reordered/wrong features, package/version/source,
+non-fresh outputs, wrong actual target/lib/profile or foreign rlib/rmeta paths
+fail. This does not change the example cfg or compiler invocation. Unit-only
+build fixtures now supply an explicit dependency record, preserving all existing
+build-failure controls and unchanged complete packet/schedule oracles.
+
+Dependency physical custody retains and rechecks archive/source bytes bound to
+known package-checksum/source hashes and actual workspace Cargo/lock declarations.
+The registry crate source stays shared only as a download; all eight target builds
+remain independent. The archive and compiled source copies are preserved with
+per-build actual record/feature/source receipts through every final guard.

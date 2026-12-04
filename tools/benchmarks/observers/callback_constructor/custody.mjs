@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { openSync, closeSync, readFileSync, writeFileSync, lstatSync, realpathSync, readdirSync, appendFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { OVERLAY, FROZEN_OVERLAY, validateOverlay, assertRuntimeIdentity } from "./contract.mjs";
+import { SMALLVEC, validateSmallvecWorkspace } from "./dependency-contract.mjs";
 export const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 export const VERSION_COMMANDS = Object.freeze([
   ["version-gcc", "gcc"],
@@ -81,4 +82,24 @@ export function assertNoAmbientCargoConfig(root, cargoHome) {
     const file = path.join(cargoHome, name); assert(!existsSync(file), "isolated Cargo home must not change compiler recipe"); checked.push(file);
   }
   return checked;
+}
+
+
+export function smallvecSourceCustody(variant) {
+  const { cargo_home, source_root, record } = variant.smallvec;
+  validateSmallvecWorkspace(fileBytes(path.join(variant.source_root, "Cargo.toml")), fileBytes(path.join(variant.source_root, "Cargo.lock")), variant.role);
+  const archive = path.join(cargo_home, "registry/cache", SMALLVEC.registry, `smallvec-${SMALLVEC.version}.crate`);
+  const archiveBytes = fileBytes(archive); assert.equal(hash(archiveBytes), SMALLVEC.archive_sha256);
+  assert.equal(record.manifest_path, path.join(source_root, "Cargo.toml"));
+  const files = Object.entries(SMALLVEC.files).map(([file, expected]) => {
+    const location = path.join(source_root, file), bytes = fileBytes(location); assert.equal(hash(bytes), expected);
+    return { file, location, bytes: bytes.length, sha256: expected };
+  });
+  return { role: variant.role, source_sha: variant.sha, features: record.features, archive: { location: archive, bytes: archiveBytes.length, sha256: hash(archiveBytes) }, files };
+}
+export function retainedSmallvecCustody(directory, receipt) {
+  const files = [{ file: "smallvec-1.16.3.crate", ...receipt.archive }, ...receipt.files];
+  for (const item of files) {
+    const bytes = fileBytes(path.join(directory, item.file)); assert.equal(bytes.length, item.bytes); assert.equal(hash(bytes), item.sha256);
+  }
 }

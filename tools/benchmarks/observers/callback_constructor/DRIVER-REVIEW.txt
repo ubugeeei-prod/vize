@@ -4,8 +4,8 @@ Owning workflow source: tools/config/pkl/workflows/checks/pr-performance-observa
 Generated output: .github/workflows/pr-performance-observation.yml.
 Optional input: callback_constructor_profile=true, markup_reuse_profile=false.
 Base70d043ca33307ce285157ed39a3f9ddc9bd62e4f.
-Reviewed head b2adf78c1dadc9a60266df37f8c798b28b8f420c,
-tree73cb8e7aaf10262131a60c278ee7185b37a3b506.
+Reviewed candidate head 037152b143e66cc55592dd3035f0f018c439633a,
+tree42d9340dd6c4bc9e4e5a0041befd65aba7a115c1.
 Pin lives in reviewed-head.json; dispatch inputs must match exactly.
 No campaign is dispatched by preparation. Root review and actual current-source
 functional green remain prerequisites for publication/first dispatch.
@@ -44,7 +44,7 @@ Unicode ranges and original Batch failures remain. Classified baseline exit2 is
 recorded as functional failure, never green. Both source-side corrected callback
 rows stay non-comparable; constructor comparison requires matching complete
 ordinary/independent reference+registry+source packets. No resampling/filtering,
-window, oracle, feature or budget edits. All raw rows are retained.
+window, oracle, observer cfg or budget edits. All raw rows are retained.
 
 commands.jsonl appends command start/end records and each command has exclusive
 stdout/stderr files. Partial failures preserve first failed status/error/signal,
@@ -83,3 +83,26 @@ compares all metadata plus the physical receipts. Source file paths must resolve
 to their exact canonical regular-file paths. Tests prove missing, symlinked and
 mutated head storage fail even when git assume-unchanged hides them from the
 retained broad gitdiff guard; rule.rs mutations fail independently for all roles.
+
+
+Candidate source dependency binding (local preparation only): source037152 adds
+const_generics to existing pinned smallvec1.16.3 union. Each actual fresh Cargo
+build must contain exactly one registry smallvec library artifact with the real
+package/source/target/profile/output paths. Both normal/instrumented and actual
+32/64 builds require base features[serde,union], candidate features
+[const_generics,serde,union], freshfalse, opt3/non-test/no debug assertions or
+overflow checks. The example's feature/cfg/profile recipe remains unchanged.
+The previous b2ad actual records are historical evidence, not candidate receipts.
+
+The artifact record is retained in each immutable build handle and a per-build
+smallvec receipt. Actual physical workspace Cargo.toml/lock, the registry crate
+archive (SHA256 equals the frozen lock checksum), normalized Cargo.toml and
+compiled src/lib.rs are checked against independently archive-derived pins.
+The complete actual crate archive and both source files are retained read-only.
+Every existing guard, including finally, repeats source/dependency/retained-byte
+checks. Any missing, redirected, mutated or feature-substituted dependency fails;
+no cap, constructor/callback recipe, frozen overlay, packet oracle, schedule or
+functional correction classification changes. Node fixture records explicitly
+include this dependency; the old terminal-failure control still targets the real
+terminal build-finished record. Publication and an actual new campaign still need
+parent/root review and exact candidate Actions functional success.

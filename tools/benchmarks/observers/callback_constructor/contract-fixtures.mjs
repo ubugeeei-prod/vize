@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { SOURCE_BASE, SOURCE, HOOKS, TRAVERSALS, ALLOWED, FROZEN_OVERLAY, OVERLAY, EXAMPLE, TARGETS, catalog, registry, instances, isBatch, corrected } from "./catalog.mjs";
 import { summarize, hookCounts, referencePacket } from "./capture-contract.mjs";
 import { validateBuild, variantIds, validateCapture } from "./contract.mjs";
-export const HEAD = { sha: "28303f8a21fcf9a6c562f374678ec16e24379bac", tree: "230772e858d9bfb95eaee53c0fd4578e657885b3" };
+export const HEAD = { sha: "037152b143e66cc55592dd3035f0f018c439633a", tree: "42d9340dd6c4bc9e4e5a0041befd65aba7a115c1" };
 export const OVERLAYS = Object.fromEntries(Object.keys(FROZEN_OVERLAY).map((name) => [name, readFileSync(new URL(name, import.meta.url))]));
 export const raw = (value, status = 0) => ({ stdout: `${JSON.stringify(value)}\n`, stderr: "", status, signal: null });
 export const clone = (value) => structuredClone(value);
@@ -28,6 +28,8 @@ export function buildFixture(id = "head-x86_64-normal") {
   const binary = elf(arch);
   const binding = { id, role, arch, mode, sha: role === "base" ? SOURCE_BASE : HEAD.sha, tree: role === "base" ? "758a0cbd41dbd82a67a58f3e24507a928c757430" : HEAD.tree, source_root: source, target_root: target, executable, elf_sha256: createHash("sha256").update(binary).digest("hex") };
   const records = [{ reason: "compiler-artifact", fresh: false, executable, manifest_path: `${source}/crates/vize_patina/Cargo.toml`, package_id: `path+file://${source}/crates/vize_patina#vize_patina@0.1.0`, target: { name: EXAMPLE, src_path: `${source}/${OVERLAY}`, kind: ["example"], crate_types: ["bin"] }, features: [], profile: { opt_level: "3", test: false, debug_assertions: false, overflow_checks: false, debuginfo: 0 } }, { reason: "build-finished", success: true }];
+  const dependencyRoot = `/targets/cargo-home/registry/src/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.3`;
+  records.splice(1, 0, { reason: "compiler-artifact", package_id: "registry+https://github.com/rust-lang/crates.io-index#smallvec@1.16.3", manifest_path: `${dependencyRoot}/Cargo.toml`, target: { kind: ["lib"], crate_types: ["lib"], name: "smallvec", src_path: `${dependencyRoot}/src/lib.rs`, edition: "2018", doc: true, doctest: true, test: true }, profile: { opt_level: "3", debuginfo: 0, debug_assertions: false, overflow_checks: false, test: false }, features: role === "head" ? ["const_generics", "serde", "union"] : ["serde", "union"], filenames: [`${target}/${triple}/ci-opt/deps/libsmallvec-0123456789abcdef.rlib`, `${target}/${triple}/ci-opt/deps/libsmallvec-0123456789abcdef.rmeta`], executable: null, fresh: false });
   const rustc = `/rustup/toolchains/1.100.0-x86_64-unknown-linux-gnu/bin/rustc --crate-name ${EXAMPLE} --target ${triple} -C opt-level=3 -C lto=thin -C codegen-units=16 --check-cfg 'cfg(callback_constructor_instrumented)'${mode === "instrumented" ? " --cfg callback_constructor_instrumented" : ""}`;
   return { binding, records, rustc, binary };
 }

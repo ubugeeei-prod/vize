@@ -1,4 +1,5 @@
 import test from "node:test";
+import { SMALLVEC, validateSmallvecWorkspace } from "./dependency-contract.mjs";
 import assert from "node:assert/strict";
 import { validateBuild, assertRuntimeIdentity, validateBindings, validateCatalogs, validateCases, validateCapture, validateCapturePair, validateObservation, validateMemory, validateElf, validateOverlay, parseReply, parsePeakRss, assertCompletePairs, assertCompleteAllocations, validateCaptures, catalog, SOURCE_BASE, SOURCE, TARGETS, PAIRS, MEMORY_PAIRS, OPERATIONS, ARCHES, variantIds } from "./contract.mjs";
 import { HEAD, OVERLAYS, raw, clone, elf, buildFixture, build, variants, plans, captureFixture, capture, observation, memory, TIME } from "./contract-fixtures.mjs";
@@ -49,7 +50,7 @@ test("actual Cargo source, executable, freshness, target, features, profile and 
     f => f.records[0].target.src_path += ".copy", f => f.records[0].package_id = "registry+https://registry#vize_patina@0.1.0",
     f => f.records[0].target.kind = ["bin"], f => f.records[0].features = ["retained-tsrx"], f => f.records[0].profile.opt_level = "2",
     f => f.records[0].profile.debug_assertions = true, f => f.records[0].profile.overflow_checks = true, f => f.records[0].profile.test = true,
-    f => f.records[1].success = false, f => f.records.push({ reason: "build-finished", success: true }), f => f.records.push({ reason: "compiler-message" }),
+    f => f.records.at(-1).success = false, f => f.records.push({ reason: "build-finished", success: true }), f => f.records.push({ reason: "compiler-message" }),
     f => f.records.splice(1, 0, clone(f.records[0])), f => f.binding.elf_sha256 = "0".repeat(64), f => f.binary = elf("i686"),
     f => f.rustc += " --target i686-unknown-linux-gnu", f => f.rustc += " --cfg callback_constructor_instrumented",
     f => f.rustc += " --cfg invented_feature", f => f.rustc += " -C opt-level=2", f => f.rustc += " -C panic=abort", f => f.rustc += " -C target-cpu=native",
@@ -223,4 +224,45 @@ test("independent target runtime custody rejects wrong path and hostile ELF subs
   assert.throws(() => assertRuntimeIdentity(variant, variant.executable, f.binary, changed));
   assert.throws(() => assertRuntimeIdentity(variant, variant.executable, elf("x86_64"), f.binary));
   assert.throws(() => assertRuntimeIdentity({ ...variant }, variant.executable, f.binary, f.binary));
+});
+
+test("actual smallvec dependency must have the exact source-side feature set and fresh owning lib receipt", () => {
+  for (const id of variantIds()) {
+    const valid = buildFixture(id), dependency = valid.records[1];
+    assert.deepEqual(checkBuild(valid).smallvec.record, dependency);
+    assert.deepEqual(dependency.features, id.startsWith("head-") ? ["const_generics", "serde", "union"] : ["serde", "union"]);
+    for (const edit of [
+      f => f.records.splice(1, 1), f => f.records.splice(1, 0, clone(f.records[1])),
+      f => f.records[1].features = ["union"], f => f.records[1].features = ["serde"],
+      f => f.records[1].features.push("write"), f => f.records[1].features.reverse(),
+      f => f.records[1].features = id.startsWith("head-") ? ["serde", "union"] : ["const_generics", "serde", "union"],
+      f => f.records[1].package_id = f.records[1].package_id.replace("1.16.3", "1.16.2"),
+      f => f.records[1].package_id = "path+file:///replacement#smallvec@1.16.3",
+      f => f.records[1].manifest_path = "/outside/Cargo.toml", f => f.records[1].target.src_path += ".copy",
+      f => f.records[1].target.kind = ["example"], f => f.records[1].target.crate_types = ["proc-macro"],
+      f => f.records[1].target.edition = "2024", f => f.records[1].target.name = "other",
+      f => f.records[1].fresh = true, f => f.records[1].executable = "/substituted-executable",
+      f => f.records[1].profile.opt_level = "2", f => f.records[1].profile.test = true,
+      f => f.records[1].profile.debug_assertions = true, f => f.records[1].profile.overflow_checks = true,
+      f => f.records[1].profile.debuginfo = 2, f => f.records[1].filenames.pop(),
+      f => f.records[1].filenames.reverse(), f => f.records[1].filenames[0] = "/wrong-target/libsmallvec-0123456789abcdef.rlib",
+      f => f.records[1].filenames[1] = f.records[1].filenames[1].replace("0123456789abcdef", "fedcba9876543210"),
+    ]) { const changed = buildFixture(id); edit(changed); assert.throws(() => checkBuild(changed)); }
+    const attested = checkBuild(buildFixture(id));
+    assert.throws(() => attested.smallvec.record.features.push("write"));
+    assert.throws(() => attested.smallvec.record.profile.opt_level = "2");
+  }
+});
+
+test("physical workspace dependency declaration and lock pin permit only the reviewed const_generics delta", () => {
+  const lock = Buffer.from(`[[package]]\nname = "smallvec"\nversion = "1.16.3"\nsource = "registry+https://github.com/rust-lang/crates.io-index"\nchecksum = "${SMALLVEC.archive_sha256}"\ndependencies = [\n "serde",\n]\n`);
+  for (const role of ["base", "head"]) {
+    const declaration = `smallvec = { version = "=1.16.3", features = ${role === "head" ? '["const_generics", "union"]' : '["union"]'} }\n`, cargo = Buffer.from(declaration);
+    validateSmallvecWorkspace(cargo, lock, role);
+    for (const text of [declaration + declaration, declaration.replace("1.16.3", "1.16.2"), declaration.replace('"union"', '"write"'), declaration.replace('"union"', '"serde", "union"'), ""])
+      assert.throws(() => validateSmallvecWorkspace(Buffer.from(text), lock, role));
+    for (const text of [lock.toString().replace("1.16.3", "1.16.2"), lock.toString().replace(SMALLVEC.archive_sha256, "0".repeat(64)), lock.toString() + lock.toString(), lock.toString().replace(' "serde",', ' "unexpected",'), ""])
+      assert.throws(() => validateSmallvecWorkspace(cargo, Buffer.from(text), role));
+    assert.throws(() => validateSmallvecWorkspace(cargo, lock, role === "head" ? "base" : "head"));
+  }
 });

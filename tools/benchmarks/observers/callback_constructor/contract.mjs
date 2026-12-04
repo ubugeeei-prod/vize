@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { createHash } from "node:crypto";
+import { validateSmallvecArtifact } from "./dependency-contract.mjs";
 import { SOURCE_BASE, EXAMPLE, OVERLAY, PAIRS, MEMORY_PAIRS, OPERATIONS, ARCHES, MODES, ROLES, TARGETS, FROZEN_OVERLAY, catalog, corrected, keys, integer, validateRaw } from "./catalog.mjs";
 import { assertCapture, validateCapture as captureArtifacts, validateCapturePair, validateSummary } from "./capture-contract.mjs";
 export * from "./catalog.mjs";
@@ -80,7 +81,8 @@ export function validateBuild(binding, records, rustc, elf, reviewedHead, overla
   assert.equal(/(?:^|\s)--cfg[ =]+['"]?callback_constructor_instrumented(?:['"]?\s|$)/u.test(rustc), binding.mode === "instrumented");
   assert(!/(?:^|\s)--cfg[ =]+['"]?feature=/u.test(rustc));
   const identity = validateElf(elf, binding.arch); assert.equal(identity.sha256, binding.elf_sha256);
-  const result = Object.freeze({ ...binding, bits: identity.bits }); builds.add(result); return result;
+  const smallvec = validateSmallvecArtifact(records, binding);
+  const result = Object.freeze({ ...binding, bits: identity.bits, smallvec }); builds.add(result); return result;
 }
 export function assertRuntimeIdentity(variant, runtimePath, runtimeBytes, retainedBytes) {
   assert(builds.has(variant), "immutable successful Cargo/ELF receipt required");

@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SOURCE_BASE, EXAMPLE, TARGETS, ARCHES, MODES, ROLES, OPERATIONS, PAIRS, MEMORY_PAIRS, ARTIFACTS, catalog, corrected, validateBuild, validateBindings, validateCatalogs, validateCapture, validateCaptures, validateObservation, validateMemory, assertCompletePairs, assertCompleteAllocations } from "./contract.mjs";
 import { preflight } from "./preflight.mjs";
-import { executor, sourceCustody, fileBytes, variantCustody, artifactBytes, assertNoAmbientCargoConfig, save, hash, OVERLAYS, overlayDestination, VERSION_COMMANDS } from "./custody.mjs";
+import { executor, sourceCustody, fileBytes, variantCustody, artifactBytes, assertNoAmbientCargoConfig, save, hash, OVERLAYS, overlayDestination, VERSION_COMMANDS, smallvecSourceCustody, retainedSmallvecCustody } from "./custody.mjs";
 import { retainCodegen } from "./codegen.mjs";
 import { report } from "./report.mjs";
 
@@ -17,7 +17,7 @@ const reviewed = JSON.parse(readFileSync(path.join(owner,"reviewed-head.json"),"
 const manifest = { schema:1,purpose:"Supplementary exact70d native64+i686 constructor/callback observations, no qualification credit",started_at:new Date().toISOString(),command_count:0,command_log:"commands.jsonl",sources:{},build_attempts:[],variants:[],catalogs:[],captures:[],samples:[],allocations:[],memory:[],custody:[],failure:null };
 const persist = () => save(path.join(evidence,"manifest.json"),manifest);
 const run = executor(evidence,manifest,persist);
-const captures = new Map(); const retained = new Map(); const installed = new Set();
+const captures = new Map(); const retained = new Map(); const dependencies = new Map(); const installed = new Set();
 let phase = 0;
 let childEnv;
 let finished = false;
@@ -32,6 +32,8 @@ function guard(name) {
   for(const variant of manifest.variants) {
     try { manifest.custody.push({phase:name,variant_id:variant.id,ok:true,...variantCustody(variant,retained.get(variant.id))}); }
     catch(error) { manifest.custody.push({phase:name,variant_id:variant.id,ok:false,error:String(error)}); failures.push(error); }
+    try { const current = smallvecSourceCustody(variant); assert.deepEqual(current,dependencies.get(variant.id)); retainedSmallvecCustody(path.join(evidence,"dependencies/smallvec-1.16.3"),current); manifest.custody.push({phase:name,variant_id:variant.id,smallvec_ok:true}); }
+    catch(error) { manifest.custody.push({phase:name,variant_id:variant.id,smallvec_ok:false,error:String(error)}); failures.push(error); }
   }
   if(childEnv)for(const role of ROLES) {
     try {assertNoAmbientCargoConfig(manifest.sources[role].root,childEnv.CARGO_HOME);}
@@ -100,6 +102,13 @@ try {
     assert.equal(rustcs.length,1);
     const binding={id,role,arch,mode,sha:source.sha,tree:source.tree,source_root:source.root,target_root:target,executable:artifact.executable,elf_sha256:hash(bytes)};
     const variant=validateBuild(binding,records,rustcs[0],bytes,reviewed,overlay);
+    const dependency = smallvecSourceCustody(variant), dependencyDirectory = path.join(evidence,"dependencies/smallvec-1.16.3");
+    for (const item of [{ file:"smallvec-1.16.3.crate",...dependency.archive }, ...dependency.files]) {
+      const destination = path.join(dependencyDirectory,item.file); mkdirSync(path.dirname(destination),{recursive:true});
+      if (!existsSync(destination)) { copyFileSync(item.location,destination); chmodSync(destination,0o444); }
+    }
+    retainedSmallvecCustody(dependencyDirectory,dependency); dependencies.set(id,dependency);
+    save(path.join(evidence,`smallvec-receipt-${id}.json`),{variant_id:id,source_sha:source.sha,cargo:variant.smallvec,physical:dependency,retained_directory:dependencyDirectory});
     chmodSync(variant.executable,0o555);attempt.status="validated";persist();
     retained.set(id,destination); manifest.variants.push(variant);
     save(path.join(evidence,`build-receipt-${id}.json`),{binding,artifact,rustc:rustcs[0],retained:destination,identity:variantCustody(variant,destination)});
