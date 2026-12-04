@@ -16,9 +16,9 @@ test("the registered Babel package is published and smoked with the native compi
   assert.ok(packages && smokePackages, "both package inventories are required");
   assert.equal(packages.includes("npm/builder/babel"), true, "the registered plugin is released");
   assert.deepEqual(
-    [...smokePackages, "npm/lib/button", "npm/lib/events"],
+    smokePackages,
     packages,
-    "release adds the independently validated source archives to the native runtime packages",
+    "release preserves the complete native runtime package inventory",
   );
   const build = read(".github/actions/release-build-packages/action.yml");
   assert.ok(
@@ -34,6 +34,10 @@ test("the registered Babel package is published and smoked with the native compi
     /^          npm\/builder\/babel$/m,
     "the built Babel package enters the npm artifact",
   );
+  for (const source of ["npm/lib/button", "npm/lib/events"]) {
+    assert.equal(packages.includes(source), false, "unpublished sources cannot block npm release");
+    assert.ok(build.includes(`          ${source}\n`), "source archive remains a build artifact");
+  }
   const babel = JSON.parse(read("npm/builder/babel/package.json"));
   const native = JSON.parse(read("npm/native/package.json"));
   assert.equal(
