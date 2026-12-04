@@ -1,0 +1,186 @@
+{
+  "run": 47416525413,
+  "driver": "0744bb8df72a4f44c41acfc968377b4c2208e67b",
+  "source": {
+    "base": "ea036b317a5cc82caec22bfc930e3ededd15fd8a",
+    "head": "2ea06c7ac32ae89ad42ecd63307c4585b6e641a1"
+  },
+  "artifact": 15884423566,
+  "artifactZipSha256": "6eeaed68ef3f4be4fcdd0e4a73195834c2967ebf5c472040aa2d272d5d34c263",
+  "originalProfilesVerified": 32,
+  "allOriginalInvocationReceiptsVerified": 35,
+  "distinctInitiallyEmptySupportedCacheRoots": 35,
+  "summaryTotalsAgree": true,
+  "fourArmPositionBalance": true,
+  "normalFreshBuilds": {
+    "base": {
+      "sourceSha": "ea036b317a5cc82caec22bfc930e3ededd15fd8a",
+      "treeSha": "88b45e8a0ceb0494bb186709a17c0f397432d0ac",
+      "binarySha256": "1ca1cbdf08bef4108cbc4082a4cd6267d0f96988d454bfe693b4f171f88e280f",
+      "binaryBytes": 82720728,
+      "profile": {
+        "name": "ci-opt",
+        "source": "[profile.release]\n# Release artifacts are benchmarked and shipped from this profile. Fat LTO plus\n# one codegen unit slows local release builds, but it lets LLVM optimize across\n# crate boundaries in the parser/codegen hot paths that dominate CLI and native\n# package benchmarks. The CI profile below stays intentionally cheaper.\nopt-level = 3\nlto = \"fat\"\ncodegen-units = 1\n# CSS and editor boundaries convert dependency panics into diagnostics.\n# Native releases must unwind for those boundaries to protect the process.\npanic = \"unwind\"\ndebug = false\ndebug-assertions = false\noverflow-checks = false\nincremental = false\n\n# Release archives contain the vize CLI directly. Strip the executable's\n# symbols while leaving other release artifacts available for symbolized\n# diagnostics and sampling. For a symbolized CLI build, pass\n# --config 'profile.release.package.vize.strip=\"none\"' to cargo build.\n[profile.release.package.vize]\nstrip = \"symbols\"\n\n# Optimize full-byte fingerprints for ordinary development and inherited CI/test builds.\n[profile.ci-opt]\ninherits = \"release\"\nlto = \"thin\"\ncodegen-units = 16\n\n# TS-44 measures the same stripped CLI payload shipped by the release job.\n[profile.ci-opt.package.vize]\nstrip = \"symbols\"\n\n# Keep transitive upstream consumers (notably the formatter) on the same parser.\n# Published Vize crates use the direct vize_oxc_parser dependency above.",
+        "artifact": {
+          "opt_level": "3",
+          "debuginfo": 0,
+          "debug_assertions": false,
+          "overflow_checks": false,
+          "test": false
+        }
+      },
+      "targetDir": "/home/runner/_work/_temp/pr-performance-base-47416525413-1",
+      "compilerEnvironment": {
+        "RUSTC": null,
+        "RUSTC_WRAPPER": null,
+        "RUSTC_WORKSPACE_WRAPPER": null,
+        "RUSTFLAGS": null,
+        "CARGO_ENCODED_RUSTFLAGS": null,
+        "CARGO_BUILD_TARGET": null,
+        "CARGO_BUILD_BUILD_DIR": null,
+        "CARGO_PROFILE_CI_OPT_LTO": null,
+        "CARGO_PROFILE_CI_OPT_CODEGEN_UNITS": null,
+        "CARGO_PROFILE_CI_OPT_STRIP": null,
+        "CARGO_PROFILE_CI_OPT_DEBUG": null,
+        "CARGO_PROFILE_CI_OPT_OPT_LEVEL": null
+      },
+      "allocation": false
+    },
+    "head": {
+      "sourceSha": "2ea06c7ac32ae89ad42ecd63307c4585b6e641a1",
+      "treeSha": "b4abec0d18dcf2555e5bedf3232b486052fb88ab",
+      "binarySha256": "4b449e125d7bc5f9576b86c03cdfcf15a254b5983ca603c44ff41ae5f8f852ad",
+      "binaryBytes": 82733528,
+      "profile": {
+        "name": "ci-opt",
+        "source": "[profile.release]\n# Release artifacts are benchmarked and shipped from this profile. Fat LTO plus\n# one codegen unit slows local release builds, but it lets LLVM optimize across\n# crate boundaries in the parser/codegen hot paths that dominate CLI and native\n# package benchmarks. The CI profile below stays intentionally cheaper.\nopt-level = 3\nlto = \"fat\"\ncodegen-units = 1\n# CSS and editor boundaries convert dependency panics into diagnostics.\n# Native releases must unwind for those boundaries to protect the process.\npanic = \"unwind\"\ndebug = false\ndebug-assertions = false\noverflow-checks = false\nincremental = false\n\n# Release archives contain the vize CLI directly. Strip the executable's\n# symbols while leaving other release artifacts available for symbolized\n# diagnostics and sampling. For a symbolized CLI build, pass\n# --config 'profile.release.package.vize.strip=\"none\"' to cargo build.\n[profile.release.package.vize]\nstrip = \"symbols\"\n\n# Optimize full-byte fingerprints for ordinary development and inherited CI/test builds.\n[profile.ci-opt]\ninherits = \"release\"\nlto = \"thin\"\ncodegen-units = 16\n\n# TS-44 measures the same stripped CLI payload shipped by the release job.\n[profile.ci-opt.package.vize]\nstrip = \"symbols\"\n\n# Keep transitive upstream consumers (notably the formatter) on the same parser.\n# Published Vize crates use the direct vize_oxc_parser dependency above.",
+        "artifact": {
+          "opt_level": "3",
+          "debuginfo": 0,
+          "debug_assertions": false,
+          "overflow_checks": false,
+          "test": false
+        }
+      },
+      "targetDir": "/home/runner/_work/_temp/pr-performance-head-47416525413-1",
+      "compilerEnvironment": {
+        "RUSTC": null,
+        "RUSTC_WRAPPER": null,
+        "RUSTC_WORKSPACE_WRAPPER": null,
+        "RUSTFLAGS": null,
+        "CARGO_ENCODED_RUSTFLAGS": null,
+        "CARGO_BUILD_TARGET": null,
+        "CARGO_BUILD_BUILD_DIR": null,
+        "CARGO_PROFILE_CI_OPT_LTO": null,
+        "CARGO_PROFILE_CI_OPT_CODEGEN_UNITS": null,
+        "CARGO_PROFILE_CI_OPT_STRIP": null,
+        "CARGO_PROFILE_CI_OPT_DEBUG": null,
+        "CARGO_PROFILE_CI_OPT_OPT_LEVEL": null
+      },
+      "allocation": false
+    }
+  },
+  "tool": {
+    "path": "/usr/bin/valgrind",
+    "bytes": 528,
+    "sha256": "4652774bd116cb49951ef74115ad4237cad5021b2bd4d80002f09d986ec438b9",
+    "version": "valgrind-3.22.0",
+    "versionStatus": 0
+  },
+  "callgrindBackend": {
+    "path": "/usr/libexec/valgrind/callgrind-amd64-linux",
+    "sha256": "825eb197d519240c112e03ed00f40a8bbe1a0a0614f79ea95e28c67e8695cb03",
+    "bytes": 2482912
+  },
+  "originalInputFiles": 1005,
+  "inputBytesVerifiedFromEquivalentArchivedNormalCohort": true,
+  "scope": "Whole-study input copies were not retained; their pre/post hash manifest agrees with the exact bytes in the independently archived ordinary cohort. Guest instruction counts only; ordinary libc dispatch remains enabled and small address-dependent changes may occur. No normal latency, memory, maximum-thread or Go-work conclusion. Existing instrumented stage protocol remains separate. No thresholds changed.",
+  "results": [
+    {
+      "id": "lint",
+      "samples": {
+        "controlA": [
+          3921093911,
+          3921470357,
+          3921290404,
+          3921326867
+        ],
+        "base": [
+          3921350963,
+          3921269796,
+          3921272155,
+          3921362166
+        ],
+        "head": [
+          3921535853,
+          3921708816,
+          3921590475,
+          3921742006
+        ],
+        "controlB": [
+          3921415304,
+          3921441782,
+          3921328425,
+          3921372457
+        ]
+      },
+      "pairedRatios": [
+        1.00004714956701,
+        1.000111958631474,
+        1.0000811777370755,
+        1.0000968642996797
+      ],
+      "sameBinaryControlRatios": [
+        1.0000819651371007,
+        0.9999927131924001,
+        1.000009696042905,
+        1.0000116261667407
+      ],
+      "medianGuestInstructionChangePct": 0.00890210183777107,
+      "medianSameBinaryControlChangePct": 0.0010661104822951017
+    },
+    {
+      "id": "fmt",
+      "samples": {
+        "controlA": [
+          1750420062,
+          1750417566,
+          1750402913,
+          1750405806
+        ],
+        "base": [
+          1750423493,
+          1750422204,
+          1750413526,
+          1750409594
+        ],
+        "head": [
+          1750448780,
+          1750452680,
+          1750434797,
+          1750437707
+        ],
+        "controlB": [
+          1750421478,
+          1750428629,
+          1750423070,
+          1750404426
+        ]
+      },
+      "pairedRatios": [
+        1.0000144462183587,
+        1.0000174106566577,
+        1.0000121519856218,
+        1.0000160608123358
+      ],
+      "sameBinaryControlRatios": [
+        1.0000008089486807,
+        1.0000063202062268,
+        1.0000115156344007,
+        0.9999992116113902
+      ],
+      "medianGuestInstructionChangePct": 0.0015253515347257718,
+      "medianSameBinaryControlChangePct": 0.0003564577453651907
+    }
+  ]
+}
