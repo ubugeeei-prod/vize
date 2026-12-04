@@ -76,9 +76,7 @@ jobs:
         env:
           NAVIGATION_OUTCOME: ${{ steps.navigation.outcome == 'success' && 'passed' || (steps.navigation.outcome == 'skipped' && 'skipped' || 'failed') }}
         run: >-
-          node tools/support/compat/github/rust-test-cases.ts record
-          --label "Native Program and Vue navigation responses"
-          --path crates/vize_maestro --outcome "$NAVIGATION_OUTCOME"
+          node tools/support/compat/github/rust-test-cases.ts record --label "Native Program and Vue navigation responses" --path crates/vize_maestro --outcome "$NAVIGATION_OUTCOME"
       - name: Require Rust differential test cases
         id: cases
         if: ${{ !cancelled() && matrix.lane != 'none' }}
@@ -102,5 +100,6 @@ jobs:
             target/nextest/*/ssr-v-pre-boundaries/
             target/nextest/*/ssr-component-camel-boundaries/
             target/nextest/*/ssr-literal-slot-boundaries/
+            target/nextest/*/ssr-static-selected/
           if-no-files-found: ignore
           retention-days: 14

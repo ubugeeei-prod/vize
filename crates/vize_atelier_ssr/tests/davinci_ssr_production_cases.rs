@@ -20,6 +20,7 @@ use vize_atelier_ssr::differential::{record_lanes, with_legacy_lane};
 mod component_camel_boundaries;
 mod literal_slot_boundaries;
 mod nested_dynamic_arguments;
+mod static_selected_boundaries;
 mod v_pre_boundaries;
 
 fn compile(source: &str) -> String {

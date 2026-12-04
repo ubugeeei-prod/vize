@@ -26,6 +26,7 @@ use vize_l0::{camelize, is_builtin_directive};
 pub(super) struct MergedAttrs {
     pub(super) attrs: EmitDocument,
     pub(super) content: Option<String>,
+    pub(super) has_static_selected: bool,
 }
 
 /// Vue's `needMergeProps`: an object spread or dynamic-key bind
@@ -102,13 +103,18 @@ impl<'a> SsrCodegenContext<'a> {
 
     /// `_ssrRenderAttrs(props[, "tag"])` for a merged element, plus the
     /// content a directive-props temp owns (`rawChildrenMap` upstream).
-    pub(super) fn merged_element_attrs(
+    pub(super) fn merged_element_attrs<const TRACK_SELECTED: bool>(
         &mut self,
         el: &ElementNode<'a>,
         inherit_attrs: bool,
         css_vars: bool,
     ) -> Option<MergedAttrs> {
-        self.merged_element_attrs_filtered::<false>(el, inherit_attrs, css_vars, None)
+        self.merged_element_attrs_filtered::<false, TRACK_SELECTED>(
+            el,
+            inherit_attrs,
+            css_vars,
+            None,
+        )
     }
 
     /// The authored TransitionGroup `tag` selects its wrapper, not an HTML attr.
@@ -119,17 +125,22 @@ impl<'a> SsrCodegenContext<'a> {
         css_vars: bool,
         tag_index: Option<usize>,
     ) -> Option<MergedAttrs> {
-        self.merged_element_attrs_filtered::<true>(el, inherit_attrs, css_vars, tag_index)
+        self.merged_element_attrs_filtered::<true, false>(el, inherit_attrs, css_vars, tag_index)
     }
 
-    fn merged_element_attrs_filtered<const SKIP_TAG: bool>(
+    fn merged_element_attrs_filtered<const SKIP_TAG: bool, const TRACK_SELECTED: bool>(
         &mut self,
         el: &ElementNode<'a>,
         inherit_attrs: bool,
         css_vars: bool,
         tag_index: Option<usize>,
     ) -> Option<MergedAttrs> {
-        let mut args = self.merged_props_args::<SKIP_TAG>(el, inherit_attrs, css_vars, tag_index);
+        let (mut args, has_static_selected) = self.merged_props_args::<SKIP_TAG, TRACK_SELECTED>(
+            el,
+            inherit_attrs,
+            css_vars,
+            tag_index,
+        );
         let has_directives = custom_directives(el).next().is_some();
         for dir in custom_directives(el) {
             let props = self.directive_props(dir);
@@ -176,24 +187,29 @@ impl<'a> SsrCodegenContext<'a> {
         attrs.push_spanned(&merged);
         attrs.push_str(&tag_arg);
         attrs.push_str(")");
-        Some(MergedAttrs { attrs, content })
+        Some(MergedAttrs {
+            attrs,
+            content,
+            has_static_selected,
+        })
     }
 
     /// `buildProps` over one plain element: source-ordered segments, the
     /// fallthrough `_attrs`, then the moved `v-show` style, then the
     /// dynamic-model props of a modelled input whose type is only known at
     /// runtime.
-    fn merged_props_args<const SKIP_TAG: bool>(
+    fn merged_props_args<const SKIP_TAG: bool, const TRACK_SELECTED: bool>(
         &mut self,
         el: &ElementNode,
         inherit_attrs: bool,
         css_vars: bool,
         tag_index: Option<usize>,
-    ) -> std::vec::Vec<EmitDocument> {
+    ) -> (std::vec::Vec<EmitDocument>, bool) {
         let mut args = std::vec::Vec::new();
         let mut entries: std::vec::Vec<VNodePropEntry> = std::vec::Vec::new();
         let mut show = None;
         let mut dynamic_model = None;
+        let mut has_static_selected = false;
         let has_spread = needs_dynamic_type(el);
         for (index, prop) in el.props.iter().enumerate() {
             if SKIP_TAG && tag_index == Some(index) {
@@ -201,6 +217,9 @@ impl<'a> SsrCodegenContext<'a> {
             }
             match prop {
                 PropNode::Attribute(attr) => {
+                    if TRACK_SELECTED {
+                        has_static_selected |= attr.name == "selected";
+                    }
                     let value = attr
                         .value
                         .as_ref()
@@ -286,7 +305,7 @@ impl<'a> SsrCodegenContext<'a> {
                 "_ssrGetDynamicModelProps({existing}, {model})"
             )));
         }
-        args
+        (args, has_static_selected)
     }
 
     fn flush_entries(

@@ -43,7 +43,11 @@ pub(super) struct Bind<'r, 'a> {
 /// Admit an element's attached segments. Anything the plan emitter does not
 /// own keeps the legacy lane; a segment that does not belong to its element
 /// is a broken plan.
-pub(super) fn admit(attached: &Attached<'_, '_>, owner_fact: u32, tag: &str) -> Result<()> {
+pub(super) fn admit<const TRACK_SELECTED: bool>(
+    attached: &Attached<'_, '_>,
+    owner_fact: u32,
+    tag: &str,
+) -> Result<bool> {
     if attached
         .windows(2)
         .any(|pair| matches!(pair, [left, right] if left.span.start > right.span.start))
@@ -52,9 +56,14 @@ pub(super) fn admit(attached: &Attached<'_, '_>, owner_fact: u32, tag: &str) -> 
             "string plan attached segments are not in authored order",
         ));
     }
+    let mut has_static_selected = false;
     for segment in attached {
         match (segment.kind, segment.source) {
-            (Kind::StaticAttribute, Source::Attribute(_)) if segment.fact == owner_fact => {}
+            (Kind::StaticAttribute, Source::Attribute(attr)) if segment.fact == owner_fact => {
+                if TRACK_SELECTED {
+                    has_static_selected |= attr.name == "selected";
+                }
+            }
             (_, Source::Binding(binding)) => {
                 match binding {
                     l2::BindingOp::Bind(_) => {
@@ -89,7 +98,7 @@ pub(super) fn admit(attached: &Attached<'_, '_>, owner_fact: u32, tag: &str) -> 
             }
         }
     }
-    Ok(())
+    Ok(has_static_selected)
 }
 
 /// A directive value the transform rewrite can own. An opaque value (the L2

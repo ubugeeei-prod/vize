@@ -1,0 +1,34 @@
+[
+  {
+    "id": "selected-before-value",
+    "source": "<select v-model=\"x\"><option selected value=\"a\">A</option></select>"
+  },
+  {
+    "id": "valueless-value-selected",
+    "source": "<select v-model=\"x\"><option value selected>Text</option></select>"
+  },
+  {
+    "id": "spread-before-selected",
+    "source": "<select v-model=\"x\"><option v-bind=\"props\" value=\"a\" selected>A</option><option value=\"b\">B</option></select>"
+  },
+  {
+    "id": "spread-after-selected",
+    "source": "<select v-model=\"x\"><option selected value=\"a\" v-bind=\"props\">A</option><option value=\"b\">B</option></select>"
+  },
+  {
+    "id": "dynamic-key-before-selected",
+    "source": "<select v-model=\"x\"><option :[attr]=\"attrValue\" value=\"a\" selected>A</option></select>"
+  },
+  {
+    "id": "selected-before-dynamic-key",
+    "source": "<select v-model=\"x\"><option selected value=\"a\" :[attr]=\"attrValue\">A</option></select>"
+  },
+  {
+    "id": "spread-without-selected",
+    "source": "<select v-model=\"x\"><option v-bind=\"props\" value=\"a\">A</option></select>"
+  },
+  {
+    "id": "spread-dynamic-selected",
+    "source": "<select v-model=\"x\"><option v-bind=\"props\" value=\"a\" :selected=\"forced\">A</option></select>"
+  }
+]
