@@ -125,7 +125,15 @@ export function selectBinary(raw: string, source: string, target: string) {
   const executable = row.executable;
   assert(typeof executable === "string" && path.isAbsolute(executable));
   assert.equal(fs.realpathSync(executable), executable);
-  assert.equal(path.dirname(executable), path.join(target, "ci-opt/deps"));
+  // Reuse the original cb0 ownership boundary, not an assumed Cargo layout.
+  const profileRoot = path.join(target, "ci-opt");
+  assert.equal(fs.realpathSync(profileRoot), profileRoot);
+  const relative = path.relative(profileRoot, executable);
+  assert(
+    relative && !relative.startsWith("..") && !path.isAbsolute(relative),
+    "foreign Cargo target/profile",
+  );
+  assert(Array.isArray(row.filenames) && row.filenames.includes(executable));
   assert.match(path.basename(executable), /^vize_maestro-[a-f0-9]+$/);
   assert(fs.statSync(executable).isFile() && (fs.statSync(executable).mode & 0o111) !== 0);
   const fd = fs.openSync(executable, "r"),

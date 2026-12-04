@@ -160,7 +160,7 @@ test("Cargo selects the fresh actual lib-test ELF and rejects duplicates/profile
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "checked-plan-cargo-"))),
     source = path.join(root, "source"),
     target = path.join(root, "target");
-  const file = path.join(target, "ci-opt/deps/vize_maestro-1234abcd");
+  const file = path.join(target, "ci-opt/build/vize_maestro/1234abcd/out/vize_maestro-1234abcd");
   fs.mkdirSync(source, { recursive: true });
   fs.writeFileSync(path.join(source, "Cargo.toml"), '[workspace.package]\nversion = "0.1.0"\n');
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -242,6 +242,24 @@ test("Cargo selects the fresh actual lib-test ELF and rejects duplicates/profile
     );
     assert.throws(() =>
       selectBinary(stream(entry, { reason: "build-finished", success: false }), source, target),
+    );
+    const foreign = path.join(root, "foreign/vize_maestro-1234abcd");
+    fs.mkdirSync(path.dirname(foreign), { recursive: true });
+    fs.copyFileSync(file, foreign);
+    fs.chmodSync(foreign, 0o755);
+    assert.throws(
+      () =>
+        selectBinary(
+          stream({ ...entry, executable: foreign, filenames: [foreign] }),
+          source,
+          target,
+        ),
+      /foreign/,
+    );
+    const alias = path.join(target, "ci-opt/vize_maestro-1234abcd");
+    fs.symlinkSync(foreign, alias);
+    assert.throws(() =>
+      selectBinary(stream({ ...entry, executable: alias, filenames: [alias] }), source, target),
     );
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
