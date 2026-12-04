@@ -279,7 +279,6 @@ fn root_match_subject_at(
     offset: usize,
     completion: bool,
 ) -> bool {
-    use vize_relief::{ExpressionNode, PropNode, TemplateChildNode};
     let Some(template) = descriptor.template.as_ref() else {
         return false;
     };
@@ -297,25 +296,10 @@ fn root_match_subject_at(
     else {
         return false;
     };
-    let allocator = vize_l0::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, header);
-    let Some(TemplateChildNode::Element(element)) = root.children.first() else {
-        return false;
-    };
-    element.props.iter().any(|prop| {
-        let PropNode::Directive(dir) = prop else {
-            return false;
-        };
-        let Some(ExpressionNode::Simple(expression)) = &dir.exp else {
-            return false;
-        };
-        dir.name == "match"
-            && dir.arg.is_none()
-            && dir.modifiers.is_empty()
-            && offset >= template.loc.tag_start + expression.loc.span.start as usize
-            && (offset < template.loc.tag_start + expression.loc.span.end as usize
-                || (completion
-                    && offset == template.loc.tag_start + expression.loc.span.end as usize))
+    vize_l1::container::Vue.any_open_tag_directive_value(header, "match", |span| {
+        offset >= template.loc.tag_start + span.start as usize
+            && (offset < template.loc.tag_start + span.end as usize
+                || (completion && offset == template.loc.tag_start + span.end as usize))
     })
 }
 

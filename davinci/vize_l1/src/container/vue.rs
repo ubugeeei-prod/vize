@@ -11,6 +11,7 @@ pub struct Vue;
 pub mod boundary;
 #[doc(hidden)]
 mod descriptor;
+mod directive_values;
 mod scan;
 
 pub use descriptor::{
@@ -35,6 +36,24 @@ impl ContainerFormat for Vue {
 }
 
 impl Vue {
+    /// Test every unqualified directive value in one complete opening header.
+    ///
+    /// Spans are relative to `header` and retain the original lexer geometry,
+    /// including explicit empty values, entities and repeated attributes. A
+    /// semantic `v-pre` anywhere in the header freezes all of its directives.
+    /// Predicate calls short-circuit after their first match, but the header
+    /// keeps lexing: later `v-pre` or EOF recovery can refuse that candidate.
+    /// Recoverable lexical diagnostics keep the original value callbacks. This
+    /// allocation-free lexical query grants no descriptor or native admission.
+    pub fn any_open_tag_directive_value(
+        &self,
+        header: &str,
+        name: &str,
+        matches: impl FnMut(Span) -> bool,
+    ) -> bool {
+        directive_values::any(header, name, matches)
+    }
+
     /// Observe a single template with default Vue policy and an optional
     /// canonical `lang=html` attribute. The original boundary scanner checks
     /// the complete source without an arena.
