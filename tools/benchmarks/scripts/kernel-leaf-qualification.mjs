@@ -8,11 +8,13 @@ import { stripVTControlCharacters } from "node:util";
 
 const BASE = "70d043ca33307ce285157ed39a3f9ddc9bd62e4f";
 const PREVIOUS = "aed304a388bcf2adfb65d1b0a45ff682a01e08a5";
-const HEAD = "c55a53db7906140a3374d972d6722e4f69aaa8b0";
+const HEAD = "870fe6fe1b68ba115c96a8a777af993ad0964d70";
 const CONTROL = "tests/tooling/davinci-canonical-corpus-leaf-refusal.test.ts";
+const FIXTURE = "tests/tooling/support/canonical-leaf-fixture.ts";
 const ORIGINAL = "tests/tooling/fixtures/canonical_corpus_collector_original.rs";
 const tests = [
   CONTROL,
+  "tests/tooling/davinci-canonical-corpus-leaf-io.test.ts",
   "tests/tooling/davinci-canonical-corpus-native-walk.test.mjs",
   "tests/tooling/davinci-canonical-corpus-kernel-prefix.test.ts",
   "tests/tooling/davinci-canonical-corpus-recapture-census.test.ts",
@@ -131,24 +133,41 @@ assert.equal(Buffer.byteLength(bodies[0]), 778);
 fs.writeFileSync(path.join(out, "frozen-original.rs"), frozen, { flag: "wx" });
 save("frozen-body.json", { bytes: 778, sha256: digest(bodies[0]), sourceSha256: digest(frozen) });
 const test = fs.readFileSync(path.join(head, CONTROL));
+const fixture = fs.readFileSync(path.join(head, FIXTURE));
+for (const file of tests)
+  assert(fs.existsSync(path.join(head, file)), `Missing selected control: ${file}`);
 assert(
   !fs.existsSync(path.join(base, CONTROL)),
   "The counterexample must be new to the frozen base",
 );
 fs.writeFileSync(path.join(base, CONTROL), test, { flag: "wx" });
+for (const directory of [base, previous]) {
+  assert(
+    !fs.existsSync(path.join(directory, FIXTURE)),
+    "The shared test fixture must be a new overlay",
+  );
+  fs.writeFileSync(path.join(directory, FIXTURE), fixture, { flag: "wx" });
+}
 save("previous-test-before-overlay.json", {
   blob: git(previous, ["rev-parse", `HEAD:${CONTROL}`]),
   sha256: digest(fs.readFileSync(path.join(previous, CONTROL))),
 });
 fs.writeFileSync(path.join(previous, CONTROL), test);
 fs.writeFileSync(path.join(out, "exact-counterexample.test.ts"), test, { flag: "wx" });
+fs.writeFileSync(path.join(out, "exact-control-fixture.ts"), fixture, { flag: "wx" });
 save("counterexample.json", {
   path: CONTROL,
   bytes: test.length,
   sha256: digest(test),
   blob: git(head, ["rev-parse", `HEAD:${CONTROL}`]),
+  fixture: {
+    path: FIXTURE,
+    bytes: fixture.length,
+    sha256: digest(fixture),
+    blob: git(head, ["rev-parse", `HEAD:${FIXTURE}`]),
+  },
   overlay:
-    "Only this identical test is added to the base and replaces the previous test; no owning source helper is changed",
+    "Only this identical test and its shared authored fixture are backported; no owning source helper is changed",
 });
 const red = run(
   process.execPath,
@@ -211,7 +230,7 @@ assert.deepEqual(
   "A candidate owning source changed during execution",
 );
 assert.equal(green.status, 0, "Every candidate canonical control must execute successfully");
-for (const marker of [/\btests 36\b/u, /\bpass 36\b/u, /\bfail 0\b/u, /\bskipped 0\b/u])
+for (const marker of [/\btests 39\b/u, /\bpass 39\b/u, /\bfail 0\b/u, /\bskipped 0\b/u])
   assert.match(green.text, marker);
 assert.equal(git(base, ["diff", "--name-only", "HEAD"]), "");
 assert.equal(git(head, ["status", "--porcelain", "--untracked-files=all"]), "");
@@ -231,7 +250,7 @@ save("result.json", {
   baseTerminalPreserved: true,
   previousTerminalRegression: true,
   headGreen: true,
-  candidatePassed: 36,
+  candidatePassed: 39,
   skipped: 0,
   originalRustBodyBytes: 778,
   sourceUnchanged: true,
@@ -239,5 +258,5 @@ save("result.json", {
   realCorpusQualified: false,
 });
 console.log(
-  "Earlier leaf: frozen base RED. Terminal preservation: base GREEN, previous RED. Candidate 36/36 GREEN; every first raw observation retained.",
+  "Earlier leaf: frozen base RED. Terminal preservation: base GREEN, previous RED. Candidate 39/39 GREEN; every first raw observation retained.",
 );
