@@ -1,0 +1,378 @@
+{
+  "compiler": {
+    "@tsrx/core": "0.5.5",
+    "@tsrx/vue": "0.3.5"
+  },
+  "rows": [
+    {
+      "file": "tests/_fixtures/tsrx/code-blocks.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nexport const Greeting = defineVaporComponent(({ name }: { name?: string }) => {\n\tconst message = name ? `Hello, ${name}` : 'Hello, stranger';\n\n\treturn <div class=\"greeting\"><p>{message}</p></div>;\n});\n\nexport const Guarded = defineVaporComponent(function Guarded({ user }: { user: { name: string } | null }) {\n\tif (!user) {\n\t\treturn null;\n\t}\n\n\treturn <><h1>{user.name}</h1>{(() => {\n\t\t\tconst initial = user.name.slice(0, 1);\n\n\t\t\treturn <span>{initial}</span>;\n\t\t})()}</>;\n});\n\nexport const Rows = defineVaporComponent(function Rows({ rows }: { rows: string[] }) {\n\treturn <table>{rows.map((row) => {\n\t\t\tconst upper = row.toUpperCase();\n\n\t\t\treturn <tr key={row}><td>{upper}</td></tr>;\n\t\t})}</table>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/components.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nconst Badge = defineVaporComponent(function Badge({ text }: { text: string }) {\n\treturn <span class=\"badge\">{text}</span>;\n});\n\nconst Section = defineVaporComponent(function Section({ as, title }: { as: 'section' | 'article'; title: string }) {\n\treturn <>{(() => {\n\t\t\tconst TsrxDynamic_1 = as;\n\n\t\t\treturn <TsrxDynamic_1 class=\"panel\"><h2>{title}</h2><Badge text={title} /></TsrxDynamic_1>;\n\t\t})()}</>;\n});\n\nexport const App = defineVaporComponent(function App({ title }: { title: string }) {\n\tconst Body = title.length > 3 ? Section : Badge;\n\n\treturn <main><Section as=\"article\" title={title} /><>{(() => {\n\t\t\t\tconst TsrxDynamic_2 = Body;\n\n\t\t\t\treturn <TsrxDynamic_2 as=\"section\" title={title} text={title} />;\n\t\t\t})()}</></main>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/control-flow.tsrx",
+      "code": "import { defineVaporComponent, VaporFor } from 'vue-jsx-vapor';\n\nconst Status__static1 = <p>none</p>;\nconst Status__static2 = <p>some</p>;\nconst Status__static3 = <p>many</p>;\nconst Status__static4 = <li>empty</li>;\n\nexport const Status = defineVaporComponent(function Status(\n\t{ count, items, mode }: { \n\t\tcount: number;\n\t\titems: { id: number; text: string }[];\n\t\tmode: string\n\t }\n) {\n\treturn <section>{count > 2\n\t\t\t? Status__static3\n\t\t\t: count > 0 ? Status__static2 : Status__static1}<ul>{items.length === 0\n\t\t\t\t? (() => {\n\t\t\t\t\treturn Status__static4;\n\t\t\t\t})()\n\t\t\t\t: items.map((item, i) => {\n\t\t\t\t\treturn <li key={item.id}>{i}: {item.text}</li>;\n\t\t\t\t})}</ul><ol>{<VaporFor in={items}>{(item) => <li>{item.text}</li>}</VaporFor>}</ol>{(() => {\n\t\t\tswitch (mode) {\n\t\t\t\tcase 'a':\n\t\t\t\t\treturn <b>a</b>;\n\n\t\t\t\tcase 'b':\n\t\t\t\t\treturn <i>b</i>;\n\n\t\t\t\tdefault:\n\t\t\t\t\treturn <u>other</u>;\n\t\t\t}\n\n\t\t\treturn null;\n\t\t})()}</section>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/elements.tsrx",
+      "code": "import {\n\tnormalize_spread_props_for_ref_attr as __normalize_spread_props_for_ref_attr\n} from '@tsrx/vue/ref';\n\nimport { defineVaporComponent } from 'vue-jsx-vapor';\n\nexport const Card = defineVaporComponent(function Card(\n\t{ title, id, attrs }: { title: string; id: string; attrs: Record<string, string> }\n) {\n\tconst label = title.trim();\n\tlet Card__spread_props1 = __normalize_spread_props_for_ref_attr(attrs);\n\n\treturn <article class=\"card\" data-id={id} {...Card__spread_props1} ref={Card__spread_props1?.ref}><h2 id={id}>{label}</h2><p>\n\t\t\tPlain text &amp; an entity, then {label.length} characters.\n\t\t</p><><span>one</span><span>two</span></><input type=\"text\" disabled value={label} /></article>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/errors/attr-spread-value.tsrx",
+      "code": null,
+      "error": {
+        "code": "TSRX1006",
+        "start": 51,
+        "end": null,
+        "message": "Attribute values cannot be spread. Use a spread attribute (`{...props}`) instead. (2:8)"
+      }
+    },
+    {
+      "file": "tests/_fixtures/tsrx/errors/break-in-switch.tsrx",
+      "code": null,
+      "error": {
+        "code": "TSRX2008",
+        "start": 88,
+        "end": null,
+        "message": "`break` is invalid inside `@switch` cases. (4:3)"
+      }
+    },
+    {
+      "file": "tests/_fixtures/tsrx/errors/code-block-return.tsrx",
+      "code": null,
+      "error": {
+        "code": "TSRX2001",
+        "start": 62,
+        "end": 74,
+        "message": "Return statements are not allowed inside TSRX templates. Move the return before the TSRX return value, or use conditional rendering instead."
+      }
+    },
+    {
+      "file": "tests/_fixtures/tsrx/errors/dynamic-tag-expression.tsrx",
+      "code": null,
+      "error": {
+        "code": "TSRX2014",
+        "start": 65,
+        "end": 71,
+        "message": "A dynamic tag expression must be an identifier, a member access such as `props.as` or `registry[name]`, or a string literal. Compute anything else before the element: `const Tag = c ? Child : Fallback;`, then `<{Tag} />`."
+      }
+    },
+    {
+      "file": "tests/_fixtures/tsrx/errors/else-without-at.tsrx",
+      "code": null,
+      "error": {
+        "code": "TSRX1009",
+        "start": 68,
+        "end": null,
+        "message": "Expected `@else` after `@if` block. (2:24)"
+      }
+    },
+    {
+      "file": "tests/_fixtures/tsrx/errors/for-continue.tsrx",
+      "code": null,
+      "error": {
+        "code": "TSRX2007",
+        "start": 84,
+        "end": 93,
+        "message": "Continue statements are not allowed inside TSRX template for...of loops. Filter the iterable before rendering."
+      }
+    },
+    {
+      "file": "tests/_fixtures/tsrx/errors/generic-closing-tag.tsrx",
+      "code": null,
+      "error": {
+        "code": "TS1005",
+        "start": 129,
+        "end": null,
+        "message": "'>' expected. (6:33)"
+      }
+    },
+    {
+      "file": "tests/_fixtures/tsrx/errors/generic-dynamic-tag.tsrx",
+      "code": null,
+      "error": {
+        "code": "TS1012",
+        "start": 47,
+        "end": null,
+        "message": "Unexpected token (2:5)"
+      }
+    },
+    {
+      "file": "tests/_fixtures/tsrx/errors/generic-empty-arguments.tsrx",
+      "code": null,
+      "error": {
+        "code": "TS1012",
+        "start": 31,
+        "end": null,
+        "message": "Unexpected token (2:6)"
+      }
+    },
+    {
+      "file": "tests/_fixtures/tsrx/errors/index-after-key.tsrx",
+      "code": null,
+      "error": {
+        "code": "TS1012",
+        "start": 78,
+        "end": null,
+        "message": "Unexpected token (2:31)"
+      }
+    },
+    {
+      "file": "tests/_fixtures/tsrx/errors/line-comment-eats-close.tsrx",
+      "code": null,
+      "error": {
+        "code": "TSRX1001",
+        "start": 38,
+        "end": null,
+        "message": "Unclosed tag '<p>'. Expected '</p>' before end of template. (3:0)"
+      }
+    },
+    {
+      "file": "tests/_fixtures/tsrx/errors/mismatched-closing-tag.tsrx",
+      "code": null,
+      "error": {
+        "code": "TSRX1002",
+        "start": 34,
+        "end": null,
+        "message": "Expected closing tag to match opening tag. Expected '</div>' but found '</span>' (2:6)"
+      }
+    },
+    {
+      "file": "tests/_fixtures/tsrx/errors/multiple-outputs.tsrx",
+      "code": null,
+      "error": {
+        "code": "TSRX2011",
+        "start": 38,
+        "end": 43,
+        "message": "A code block renders a single node; wrap multiple nodes or text in a fragment '<>…</>'."
+      }
+    },
+    {
+      "file": "tests/_fixtures/tsrx/errors/namespaced.tsrx",
+      "code": null,
+      "error": {
+        "code": "TSRX1005",
+        "start": 24,
+        "end": null,
+        "message": "Namespaced elements are not supported in TSRX templates: <svg:rect>. (2:1)"
+      }
+    },
+    {
+      "file": "tests/_fixtures/tsrx/errors/return-in-if.tsrx",
+      "code": null,
+      "error": {
+        "code": "TSRX2002",
+        "start": 83,
+        "end": 95,
+        "message": "Return statements are not allowed inside TSRX template @if blocks. Move the return before the template output or render conditionally instead."
+      }
+    },
+    {
+      "file": "tests/_fixtures/tsrx/errors/statement-after-output.tsrx",
+      "code": null,
+      "error": {
+        "code": "TSRX2012",
+        "start": 38,
+        "end": 53,
+        "message": "Code must be at the top of '@{ }'; statements cannot follow the rendered output."
+      }
+    },
+    {
+      "file": "tests/_fixtures/tsrx/errors/switch-fallthrough.tsrx",
+      "code": null,
+      "error": {
+        "code": "TS1012",
+        "start": 71,
+        "end": null,
+        "message": "Unexpected token (4:2)"
+      }
+    },
+    {
+      "file": "tests/_fixtures/tsrx/errors/unclosed-tag.tsrx",
+      "code": null,
+      "error": {
+        "code": "TSRX1001",
+        "start": 35,
+        "end": null,
+        "message": "Unclosed tag '<div>'. Expected '</div>' before end of template. (3:0)"
+      }
+    },
+    {
+      "file": "tests/_fixtures/tsrx/mount/and.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nconst values: Record<string, unknown> = {\n\tzero: 0,\n\tempty: '',\n\tnan: NaN,\n\tnone: null,\n\tmissing: undefined,\n\tno: false,\n\tbig: 0n,\n\ttext: 'x',\n\tyes: true\n};\n\nexport const Count = defineVaporComponent(function Count({ n, label }: { n: number; label: string }) {\n\treturn <p>{n && <b class=\"count\">{label}</b>}</p>;\n});\n\nexport const Values = defineVaporComponent(function Values({ kind }: { kind: string }) {\n\treturn <div><span>before</span>{values[kind] && <em>set</em>}<span>after</span></div>;\n});\n\nexport const Root = defineVaporComponent(function Root({ n }: { n: number }) {\n\treturn <>{n && <i>{n}</i>}</>;\n});\n\nexport const Pair = defineVaporComponent(function Pair({ a, b }: { a: number; b: string }) {\n\treturn <ul>{a && <li class=\"a\">{a}</li>}{b && <li class=\"b\">{b}</li>}</ul>;\n});\n\nconst Badge = defineVaporComponent(function Badge({ text }: { text: string }) {\n\treturn <mark>{text}</mark>;\n});\n\nexport const Tagged = defineVaporComponent(function Tagged({ count, title }: { count: number; title: string }) {\n\treturn <section>{count && <Badge text={title} />}</section>;\n});\n\nexport const Chained = defineVaporComponent(function Chained({ n, m }: { n: number; m: string }) {\n\treturn <p>{n && m && <b>{m}</b>}</p>;\n});\n\nexport const Drawn = defineVaporComponent(function Drawn({ n }: { n: number }) {\n\treturn <svg>{n && <circle r={n} />}</svg>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/mount/attributes.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nexport const Field = defineVaporComponent(function Field(\n\t{ name, value, disabled, tone }: { name: string; value: string; disabled: boolean; tone: string }\n) {\n\tconst id = `field-${name}`;\n\n\treturn <div class={tone} data-name={name}><label for={id}>{name}</label><input id={id} type=\"text\" value={value} disabled={disabled} /><output aria-live=\"polite\" title={value.length > 3 ? 'long' : undefined}>{value}</output></div>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/mount/branches.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nexport const Ternary = defineVaporComponent(function Ternary({ a, b }: { a: boolean; b: boolean }) {\n\treturn <p>{a ? b ? <i>b</i> : <s>not b</s> : <u>not a</u>}</p>;\n});\n\nconst Blocks__static1 = <s>not b</s>;\nconst Blocks__static2 = <i>b</i>;\n\nexport const Blocks = defineVaporComponent(function Blocks({ a, b }: { a: boolean; b: boolean }) {\n\treturn <p>{a ? b ? Blocks__static2 : Blocks__static1 : null}</p>;\n});\n\nexport const Labels = defineVaporComponent(function Labels({ a, b, label }: { a: boolean; b: boolean; label: string }) {\n\treturn <p>{a ? b ? <i>{label}</i> : <s>{label}</s> : null}</p>;\n});\n\nexport const Several = defineVaporComponent(function Several({ a, n }: { a: boolean; n: number }) {\n\treturn <p>{a ? <><i>{n}</i><s>two</s></> : <u>none</u>}</p>;\n});\n\nexport const Texts = defineVaporComponent(function Texts({ a, n }: { a: boolean; n: number }) {\n\treturn <p>{a ? <>count {n}</> : null}</p>;\n});\n\nexport const AndIf = defineVaporComponent(function AndIf({ a, n }: { a: boolean; n: number }) {\n\treturn <p>{n && (a ? <i>a</i> : <s>not a</s>)}</p>;\n});\n\nexport const IfAnd = defineVaporComponent(function IfAnd({ a, n }: { a: boolean; n: number }) {\n\treturn <p>{a ? n && <i>{n}</i> : <u>not a</u>}</p>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/mount/counter.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\nimport { ref } from 'vue';\n\nconst Label = defineVaporComponent(function Label(props: { text: string; count: number }) {\n\treturn <span class=\"label\">{props.text}: {props.count}</span>;\n});\n\nconst Counter__static1 = <p class=\"none\">none</p>;\nconst Counter__static2 = <p class=\"some\">some</p>;\nconst Counter__static3 = <p class=\"many\">many</p>;\n\nexport const Counter = defineVaporComponent(function Counter({ title, step }: { title: string; step: number }) {\n\tconst count = ref(0);\n\tconst heading = title.toUpperCase();\n\n\treturn <section><h1>{heading}</h1><Label text={title} count={count.value} /><button onClick={() => count.value += step}>add</button>{count.value > 2\n\t\t\t? Counter__static3\n\t\t\t: count.value > 0 ? Counter__static2 : Counter__static1}</section>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/mount/default.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nconst Badge = defineVaporComponent(function Badge(props: { text: string }) {\n\treturn <b class=\"badge\">{props.text}</b>;\n});\n\nexport default defineVaporComponent(function App({ title, count }: { title: string; count: number }) {\n\tconst heading = title.toUpperCase();\n\n\treturn <section class=\"app\"><h1>{heading}</h1><Badge text={title} /><p>{count}</p></section>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/mount/directive.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\n'use client';\n\nimport { ref } from 'vue';\n\nexport const Client = defineVaporComponent(function Client({ label }: { label: string }) {\n\tconst count = ref(0);\n\n\treturn <button onClick={() => count.value++}>{label}: {count.value}</button>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/mount/dynamic.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\nimport { ref } from 'vue';\n\nconst Child = defineVaporComponent(function Child(props: { label: string }) {\n\treturn <span class=\"child\">{props.label}</span>;\n});\n\nexport const Host = defineVaporComponent(function Host({ tag }: { tag: string }) {\n\treturn <>{(() => {\n\t\t\tconst TsrxDynamic_1 = tag;\n\n\t\t\treturn <TsrxDynamic_1 class=\"host\" data-tag={tag}>{'dynamic '}<b>{tag}</b></TsrxDynamic_1>;\n\t\t})()}</>;\n});\n\nexport const Toggle = defineVaporComponent(function Toggle() {\n\tconst tag = ref<'section' | 'article'>('section');\n\n\treturn <><>{(() => {\n\t\t\t\tconst TsrxDynamic_2 = tag.value;\n\n\t\t\t\treturn <TsrxDynamic_2 class=\"toggle\">{tag.value}</TsrxDynamic_2>;\n\t\t\t})()}</><button onClick={() => {\n\t\t\ttag.value = tag.value === 'section' ? 'article' : 'section';\n\t\t}}>\n\t\t\ttoggle\n\t\t</button></>;\n});\n\nexport const Pick = defineVaporComponent(function Pick({ label }: { label: string }) {\n\tconst component = Child;\n\n\treturn <>{(() => {\n\t\t\tconst TsrxDynamic_3 = component;\n\n\t\t\treturn <TsrxDynamic_3 label={label} />;\n\t\t})()}</>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/mount/empty-consumers.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nexport const EmptyConsumers = defineVaporComponent(function EmptyConsumers(\n\t{ rows, label }: { rows: { id: number; text: string }[]; label: string }\n) {\n\treturn <main>{rows.length === 0\n\t\t\t? (() => {\n\t\t\t\treturn <section title={label}><svg><title>{label}</title><circle cx=\"1\" cy=\"2\" r=\"3\" /></svg><Badge text={label} /><p>{label.length}</p></section>;\n\t\t\t})()\n\t\t\t: rows.map((row) => {\n\t\t\t\treturn <p key={row.id}>{row.text}</p>;\n\t\t\t})}<aside title={label}>{label}</aside></main>;\n});\n\nconst Badge = defineVaporComponent(function Badge({ text }: { text: string }) {\n\treturn <b>{text}</b>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/mount/empty-fragments.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nexport const EmptyFragments = defineVaporComponent(function EmptyFragments({ items, label }: { items: string[]; label: string }) {\n\treturn <main>{items.length === 0\n\t\t\t? (() => {\n\t\t\t\treturn <><p class=\"empty\">{label}</p><span>{label.length}</span></>;\n\t\t\t})()\n\t\t\t: items.map((item) => {\n\t\t\t\treturn <p key={item}>{item}</p>;\n\t\t\t})}<aside>{label}</aside></main>;\n});\n\nexport const EmptyComponents = defineVaporComponent(function EmptyComponents({ items, label }: { items: string[]; label: string }) {\n\treturn <main>{items.length === 0\n\t\t\t? (() => {\n\t\t\t\treturn <><Badge text={label} /><Badge text=\"waiting\" /></>;\n\t\t\t})()\n\t\t\t: items.map((item) => {\n\t\t\t\treturn <p key={item}>{item}</p>;\n\t\t\t})}<aside>{label}</aside></main>;\n});\n\nconst Badge = defineVaporComponent(function Badge({ text }: { text: string }) {\n\treturn <b>{text}</b>;\n});\n\nexport const EmptyConditional = defineVaporComponent(function EmptyConditional(\n\t{ items, alternate, label }: { items: string[]; alternate: boolean; label: string }\n) {\n\treturn <main>{items.length === 0\n\t\t\t? (() => {\n\t\t\t\treturn alternate ? <p>{label}</p> : <b>{label}</b>;\n\t\t\t})()\n\t\t\t: items.map((item) => {\n\t\t\t\treturn <p key={item}>{item}</p>;\n\t\t\t})}</main>;\n});\n\nexport const EmptyText = defineVaporComponent(function EmptyText({ items, label }: { items: string[]; label: string }) {\n\treturn <main>{items.length === 0\n\t\t\t? (() => {\n\t\t\t\treturn <>waiting: {label}</>;\n\t\t\t})()\n\t\t\t: items.map((item) => {\n\t\t\t\treturn <p key={item}>{item}</p>;\n\t\t\t})}</main>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/mount/empty.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nconst List__static1 = <li class=\"none\">none</li>;\n\nexport const List = defineVaporComponent(function List({ items }: { items: string[] }) {\n\treturn <ul>{items.length === 0\n\t\t\t? (() => {\n\t\t\t\treturn List__static1;\n\t\t\t})()\n\t\t\t: items.map((item) => {\n\t\t\t\treturn <li key={item}>{item}</li>;\n\t\t\t})}</ul>;\n});\n\nexport const Cards = defineVaporComponent(function Cards({ rows }: { rows: { id: number; text: string }[] }) {\n\treturn <><h1>{rows.length}</h1>{rows.length === 0\n\t\t\t? (() => {\n\t\t\t\treturn <Card text=\"nothing\" />;\n\t\t\t})()\n\t\t\t: rows.map((row: { id: number; text: string }) => {\n\t\t\t\treturn <Card text={row.text} key={row.id} />;\n\t\t\t})}</>;\n});\n\nconst Card = defineVaporComponent(function Card({ text }: { text: string }) {\n\treturn <p class=\"card\">{text}</p>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/mount/loops.tsrx",
+      "code": "import { defineVaporComponent, VaporFor } from 'vue-jsx-vapor';\n\nexport const Rows = defineVaporComponent(function Rows({ rows }: { rows: { id: number; text: string }[] }) {\n\treturn <VaporFor in={rows} getKey={(row, i) => row.id}>{(row, i) => <li class=\"row\">{i.value}: {row.value.text}</li>}</VaporFor>;\n});\n\nexport const Pairs = defineVaporComponent(function Pairs({ rows }: { rows: { id: number; text: string }[] }) {\n\treturn <VaporFor in={rows} getKey={({ id, text }) => id}>{(__vapor_item) => <Pair id={__vapor_item.value.id} text={__vapor_item.value.text} />}</VaporFor>;\n});\n\nconst Pair = defineVaporComponent(function Pair({ id, text }: { id: number; text: string }) {\n\treturn <p data-id={id}>{text}</p>;\n});\n\nexport const Nested = defineVaporComponent(function Nested({ rows }: { rows: { id: number; text: string }[] }) {\n\treturn <ul>{<VaporFor in={rows} getKey={(row) => row.id}>{(row) => <li>{row.value.text}</li>}</VaporFor>}</ul>;\n});\n\nexport const Values = defineVaporComponent(function Values({ items }: { items: string[] }) {\n\treturn <VaporFor in={items}>{(item) => <li class=\"value\">{item}</li>}</VaporFor>;\n});\n\nexport const Indexed = defineVaporComponent(function Indexed({ items }: { items: string[] }) {\n\treturn <VaporFor in={items} getKey={(item, i) => i}>{(item, i) => <li>{i.value}: {item.value}</li>}</VaporFor>;\n});\n\nexport const Owned = defineVaporComponent(function Owned({ rows }: { rows: { id: number; text: string }[] }) {\n\treturn <VaporFor in={rows} getKey={(row) => row.id}>{(row) => <Pair id={row.value.id} text={row.value.text} />}</VaporFor>;\n});\n\nexport const Terms = defineVaporComponent(function Terms({ rows }: { rows: { id: number; text: string }[] }) {\n\treturn <VaporFor in={rows} getKey={(row) => row.id}>{(row) => <><dt>{row.value.id}</dt><dd class=\"term\">{row.value.text}</dd></>}</VaporFor>;\n});\n\nexport const Labels = defineVaporComponent(function Labels({ items }: { items: string[] }) {\n\treturn <VaporFor in={items} getKey={(item, i) => i}>{(item, i) => <>{i.value}<b>{item.value}</b></>}</VaporFor>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/mount/map.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\nimport { ref } from 'vue';\n\nexport const Items = defineVaporComponent(function Items({ items }: { items: string[] }) {\n\treturn <><h1>{items.length}</h1>{items.map((item, i) => <li class={i % 2 ? 'odd' : 'even'}>{i}: {item}</li>)}</>;\n});\n\nexport const Rows = defineVaporComponent(function Rows({ rows }: { rows: { id: number; text: string }[] }) {\n\tconst picked = ref(0);\n\n\treturn <><button onClick={() => picked.value += 1}>next</button>{rows.map(function (row) {\n\t\t\treturn <Row key={row.id} text={row.text} on={row.id === picked.value} />;\n\t\t})}</>;\n});\n\nconst Row = defineVaporComponent(function Row({ text, on }: { text: string; on: boolean }) {\n\treturn <p class={on ? 'on' : 'off'}>{text}</p>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/mount/nested.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\nimport { ref } from 'vue';\n\nexport const Toggle = defineVaporComponent(function Toggle({ on, n }: { on: boolean; n: number }) {\n\treturn <><h1>{n}</h1>{on ? <em class=\"on\">yes {n}</em> : <span>no</span>}</>;\n});\n\nconst Modes__static1 = <hr />;\n\nexport const Modes = defineVaporComponent(function Modes({ mode, label }: { mode: string; label: string }) {\n\treturn <>{mode === 'a'\n\t\t\t? <Badge text={label} />\n\t\t\t: mode === 'b' ? <b>{label}</b> : null}{Modes__static1}</>;\n});\n\nconst Badge = defineVaporComponent(function Badge({ text }: { text: string }) {\n\treturn <i class=\"badge\">{text}</i>;\n});\n\nexport const Guard = defineVaporComponent(function Guard({ count, label }: { count: number; label: string }) {\n\treturn <>{count > 0 && <p data-label={label}>{label}</p>}</>;\n});\n\nexport const Disclosure = defineVaporComponent(function Disclosure({ title }: { title: string }) {\n\tconst open = ref(false);\n\n\treturn <><button onClick={() => open.value = !open.value}>{title}</button>{open.value && title.length > 3\n\t\t\t? <section class=\"long\">{title}</section>\n\t\t\t: open.value ? <section>short</section> : null}</>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/mount/props.tsrx",
+      "code": "import {\n\tnormalize_spread_props_for_ref_attr as __normalize_spread_props_for_ref_attr\n} from '@tsrx/vue/ref';\n\nimport { defineVaporComponent } from 'vue-jsx-vapor';\n\nconst FALLBACK = 'fallback';\n\nexport const Defaults = defineVaporComponent(function Defaults(\n\t{\n\t\tlabel = 'none',\n\t\tcount = 1,\n\t\tflag = false,\n\t\ttags = ['a'],\n\t\tformat = (n: number) => `#${n}`,\n\t\tfallback = FALLBACK\n\t}: { \n\t\tlabel?: string;\n\t\tcount?: number;\n\t\tflag?: boolean;\n\t\ttags?: string[];\n\t\tformat?: (n: number) => string;\n\t\tfallback?: string\n\t }\n) {\n\treturn <p data-flag={String(flag)}>{label}: {format(count)} {tags.join(',')} {fallback}</p>;\n});\n\nexport const Renamed = defineVaporComponent(function Renamed(\n\t{ label: text, count: n = 2 }: { label: string; count?: number }\n) {\n\tconst doubled = n * 2;\n\n\treturn <p title={text}>{text}: {n} {doubled} {String(({ text }).text)}</p>;\n});\n\nexport const Rest = defineVaporComponent(function Rest({ label, ...rest }: { label: string }) {\n\tlet Rest__spread_props1 = __normalize_spread_props_for_ref_attr(rest);\n\n\treturn <p {...Rest__spread_props1} ref={Rest__spread_props1?.ref}>{label}</p>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/mount/returns.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\nimport { ref } from 'vue';\n\nconst Child = defineVaporComponent(function Child(props: { text: string }) {\n\treturn <b class=\"child\">{props.text}</b>;\n});\n\nexport const Plain = defineVaporComponent(function Plain({ label, count }: { label: string; count: number }) {\n\tconst upper = label.toUpperCase();\n\n\treturn <p class=\"plain\" data-count={count}>{upper}: <Child text={label} /></p>;\n});\n\nexport const Arrow = defineVaporComponent(({ count }: { count: number }) => <span data-count={count}>{count * 2}</span>);\n\nexport const Grow = (props: { items: string[] }) => {\n\tconst size = ref(1);\n\n\treturn <div><button onClick={() => size.value += 1}>grow</button><p>{props.items.slice(0, size.value).join(',')}</p></div>;\n};",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/mount/shadow.tsrx",
+      "code": "import { defineVaporComponent, VaporFor } from 'vue-jsx-vapor';\n\nexport const Shadow = defineVaporComponent(function Shadow({ label, items }: { label: string; items: string[] }) {\n\tconst upper = label.toUpperCase();\n\tconst pick = (label: string) => label + upper;\n\n\tfunction twice(label: string) {\n\t\treturn label + label;\n\t}\n\n\tlet total = 0;\n\n\tfor (const label of items) {\n\t\ttotal += label.length;\n\t}\n\n\t{\n\t\tconst label = 'block';\n\n\t\ttotal += label.length;\n\t}\n\n\treturn <><h1 title={label}>{pick('x')} {twice('y')} {total}</h1><p>{items.map((label) => label.toUpperCase()).join(',')}</p>{<VaporFor in={items} getKey={(label) => label}>{(label) => <li>{label.value}</li>}</VaporFor>}</>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/mount/slots.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\nimport { useSlots } from 'vue';\n\nconst Card = defineVaporComponent(function Card() {\n\tconst slots = useSlots();\n\n\treturn <>{slots.default?.()}</>;\n});\n\nexport const Panel = defineVaporComponent(function Panel({ title, count }: { title: string; count: number }) {\n\treturn <Card><h2 class=\"title\">{title}</h2><p>count: {count}</p></Card>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/mount/typed.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\nimport { ref } from 'vue';\n\nexport const Typed = defineVaporComponent(function Typed({ size, label }: { size: number; label?: string }) {\n\tconst count = ref<number>(0);\n\n\treturn <button class=\"typed\" data-size={size as unknown as string} onClick={(event: Event) => count.value += event.type === 'click' ? size : 0}>{label!.toUpperCase()}: {count.value satisfies number + 1}<i>{['a', 'b'].map((x: string): string => x + size).join(',')}</i></button>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/mount/values.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nexport const Values = defineVaporComponent(function Values(\n\t{ text, count, flag, items }: { text: string; count: number; flag: boolean; items: string[] }\n) {\n\treturn <ul><li>Text: {text}</li><li>{count} and {count + 1}</li><li>{flag ? 'on' : 'off'}</li><li>{flag ? null : 0}</li><li>{items.join(', ')}</li></ul>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/syntax-adjacent-expr.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nexport const A = defineVaporComponent(function A({ a, b }: { a: string; b: string }) {\n\treturn <p>{a}{b}&nbsp;&#47;</p>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/syntax-arrow-generic.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nconst id = <T,>(x: T) => x;\n\nexport const A = defineVaporComponent(function A() {\n\treturn <p>{id(1)}</p>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/syntax-asi.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nexport const A = defineVaporComponent(function A({ b }: { b: string }) {\n\tconst a = b;\n\n\treturn <div>{a}</div>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/syntax-compare.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nexport const A = defineVaporComponent(function A({ a, b }: { a: number; b: number }) {\n\tconst ok = a < b;\n\tconst m = Math.max<number>(a, b);\n\n\treturn <p>{ok ? m : 0}</p>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/syntax-empty-container.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nconst A__static1 = <div></div>;\n\nexport const A = defineVaporComponent(function A() {\n\treturn A__static1;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/syntax-for-destructure.tsrx",
+      "code": "import { defineVaporComponent, VaporFor } from 'vue-jsx-vapor';\n\nexport const A = defineVaporComponent(function A({ o }: { o: Record<string, number> }) {\n\treturn <ul>{<VaporFor in={Object.entries(o)} getKey={([k, v]) => k}>{(__vapor_item) => <li>{__vapor_item.value[0]}={__vapor_item.value[1]}</li>}</VaporFor>}</ul>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/syntax-generic-tags.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nconst List = defineVaporComponent(function List<T,>({ items }: { items: T[] }) {\n\treturn <ul>{items.length}</ul>;\n});\n\nconst Box = defineVaporComponent(function Box<T,>({ value }: { value: T }) {\n\treturn <p>{String(value)}</p>;\n});\n\nexport const App = defineVaporComponent(function App() {\n\treturn <section><List<string> items={['a']} /><List<number> items={[1]} /><Box<Array<number>> value={[1]}>text</Box><Box<Array<number>>>text</Box><UI.List<string> items={['b']} /><div<string> /></section>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/syntax-gt-text.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nconst A__static1 = <p>a &gt; b</p>;\n\nexport const A = defineVaporComponent(function A() {\n\treturn A__static1;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/syntax-methods.tsrx",
+      "code": "const TSRXTemplate__static1 = <p />;\n\nclass K {\n\trender() {\n\t\treturn TSRXTemplate__static1;\n\t}\n}\n\nconst TSRXTemplate__static1 = <i />;\n\nconst o = {\n\trender() {\n\t\treturn TSRXTemplate__static1;\n\t}\n};\n\nexport { K, o };",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/syntax-nested-code-block.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nexport const A = defineVaporComponent(function A() {\n\treturn <div>{(() => {\n\t\t\treturn (() => {\n\t\t\t\tconst x = 1;\n\n\t\t\t\treturn <p>{x}</p>;\n\t\t\t})();\n\t\t})()}</div>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/syntax-plain-return.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nconst A__static1 = <div class=\"x\" />;\n\nexport const A = defineVaporComponent(function A() {\n\treturn A__static1;\n});\n\nconst TSRXTemplate__static1 = <p />;\n\nexport default function () {\n\treturn TSRXTemplate__static1;\n}",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/syntax-style-apply.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nconst t = { '$class': 'tsrx-96bc2ec0', 'a': 'tsrx-96bc2ec0 a' };\n\nexport const A = defineVaporComponent(function A() {\n\treturn <><p class={`${t.a} tsrx-96bc2ec0`}>x</p></>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/syntax-template-literal-attr.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nexport const A = defineVaporComponent(function A({ b }: { b: string }) {\n\treturn <p class={`a ${b}`} title={(/a}b/).test(b) ? \"y\" : \"n\"}>{b as string}</p>;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/syntax-trailing-semi-render.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nconst A__static1 = <div />;\n\nexport const A = defineVaporComponent(function A() {\n\treturn A__static1;\n});",
+      "error": null
+    },
+    {
+      "file": "tests/_fixtures/tsrx/syntax-url-text.tsrx",
+      "code": "import { defineVaporComponent } from 'vue-jsx-vapor';\n\nconst A__static1 = <a href=\"x//y\">https://x.y a//b</a>;\n\nexport const A = defineVaporComponent(function A() {\n\treturn A__static1;\n});",
+      "error": null
+    }
+  ]
+}

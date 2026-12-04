@@ -1,0 +1,618 @@
+{
+  "schema": "vize.davinci-public-contract.inputs",
+  "version": 1,
+  "mapSource": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+  "cliSource": "0ee5f3261e52731974c72257cd541fe80e0d5d2f",
+  "tsrxTree": "d2542b64c3b18f526f5458f310ffb219e4fc250a",
+  "files": [
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/code-blocks.tsrx",
+      "blob": "61e8abdc6d44231b5bcd71ea5b3f384423dcec23",
+      "sha256": "95ee1fd01e2c740f25965ec79921c1f0387ca83bbe0ab24e4f293883474c4cf1",
+      "bytes": 585
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/components.tsrx",
+      "blob": "4de26c6e4e7bcd15c5ed430e771a003e90cb335e",
+      "sha256": "6b67d39b57d331bf3763d747043973ab7db7bf97f992e6cba1f068ea6eab73e3",
+      "bytes": 460
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/control-flow.tsrx",
+      "blob": "d6cec2d89ea5f121276ad71680fad031cf8e3f4d",
+      "sha256": "390b2955189ddf4f9fb889e7498271d036eb3739c8e87d649e31c23388b389b7",
+      "bytes": 597
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/elements.tsrx",
+      "blob": "816cbead777a76bdd1736c04af073cc8aab9f9ae",
+      "sha256": "79e235c214ad8ce9e08795d3c174b9c05fbaf1121acdac55843b59c0d41bff04",
+      "bytes": 476
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/errors/attr-spread-value.tsrx",
+      "blob": "9983ab7f8dd52c317e197f04fa2c4559ca2602fe",
+      "sha256": "4a20a30dbd7a0ebfc2af75fdaa994db2600ca80321485502f7373b9788d72084",
+      "bytes": 63
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/errors/break-in-switch.tsrx",
+      "blob": "2edb23c2a0d4975c9557fb2967b61d5a0e95e151",
+      "sha256": "b35911d92810b4f4960f343973def474a7e070bf08c8d4e20905387f17e32936",
+      "bytes": 104
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/errors/code-block-return.tsrx",
+      "blob": "ca757cec7425a994d6f6fa0c4add8c70159d2134",
+      "sha256": "000b1d1a15108d948db736949fb5a96036a80cbb200df767e0842ca2dd040cd2",
+      "bytes": 93
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/errors/dynamic-tag-expression.tsrx",
+      "blob": "6aa00cd9db412a3282b6a0531bf3bc7d44458bb5",
+      "sha256": "03b57c4ae185f95e17b87b765850066e1f218b8c31572cc147eb263ccd8f1366",
+      "bytes": 78
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/errors/else-without-at.tsrx",
+      "blob": "0a6c8dd418bff7a616d459f6d21514bcb6ff7dc0",
+      "sha256": "0278de4a4e260d502bfb2e0e1e12c8c981db1a75f7b7ea59ccb6d3c742ed064a",
+      "bytes": 91
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/errors/for-continue.tsrx",
+      "blob": "93debc5319f144261c1d538d395e03bcc6949f9f",
+      "sha256": "3a7f44276f92800cb37490ee449ca39fdaeabdde36b09a836ce82f3c3356ed70",
+      "bytes": 112
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/errors/generic-closing-tag.tsrx",
+      "blob": "1136f2c847d6c34d1d81534767e40cb53ed5ad53",
+      "sha256": "e7d6f47a582930d84eb5b9ecb0ea07c7c3b571d25edd5f0df952bfee8a6defd1",
+      "bytes": 141
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/errors/generic-dynamic-tag.tsrx",
+      "blob": "ee8f32903b0a7dc5ef84196797bb2b9b37f98768",
+      "sha256": "f7eff2ae5692d7b7418ed5d8b16d8b6d46f308fe08195f59136c15b79cfc97f1",
+      "bytes": 71
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/errors/generic-empty-arguments.tsrx",
+      "blob": "ebe66687935995641367268c8e6fa32db43f386a",
+      "sha256": "74a5e0a0f05e89b8f9166e955151eb12e2357eac11496c04e3388b64d5a80466",
+      "bytes": 39
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/errors/index-after-key.tsrx",
+      "blob": "0ab59c69bae160caee5184e5df3abdf3c1f41fec",
+      "sha256": "f8c9dbd92df8ee3f453d95bfc477688a5086f3c468f43d07cd05c68758261250",
+      "bytes": 107
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/errors/line-comment-eats-close.tsrx",
+      "blob": "b947273188f7fb98471f19244ede0aa54f4e7ff2",
+      "sha256": "20d31f7245aaf022c6fcd29831ee11a901db29887b8f7e42b0b74c0dcfcd2a25",
+      "bytes": 40
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/errors/mismatched-closing-tag.tsrx",
+      "blob": "c3570c807ee4db50274d25a7b48e0d42049c6bc2",
+      "sha256": "6efc56e6a18464885f66671eee0717cd112b8f4fb756055b4dc0bddd9a33236b",
+      "bytes": 44
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/errors/multiple-outputs.tsrx",
+      "blob": "7ebd7d851a52fbfd66955700ec459f02660ebf80",
+      "sha256": "aa64c27f085f779ee6d0ac737635c19e655467901bb9cfa1ab6d6d4290d4ec65",
+      "bytes": 46
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/errors/namespaced.tsrx",
+      "blob": "e678eb4ec02382ef04957361662a094aaff8ec27",
+      "sha256": "74fca1abca7e9571130d2ec610b01720c31bf64f1390ba6c66ba491cfc3ac24f",
+      "bytes": 39
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/errors/return-in-if.tsrx",
+      "blob": "62619c21713b8c263e628806abff6304fe4769ab",
+      "sha256": "452a4f867328c03b51dca3d778f2c2dad837ebd682d37ce9c6cc48171b129f29",
+      "bytes": 110
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/errors/statement-after-output.tsrx",
+      "blob": "79682f421a0e5beddbd0bb37fca7e97e06694cc1",
+      "sha256": "a4823b7d587f418c49504baf7300b1cf9b5dff750d02e32df8e95d46184985fd",
+      "bytes": 56
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/errors/switch-fallthrough.tsrx",
+      "blob": "7fb7fbc5f76ba2b064b2ad6c871ac4a51346425c",
+      "sha256": "cb49b05c4912d4b281bea0388522253254e407aa6e33022a8cce43707f1006e6",
+      "bytes": 100
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/errors/unclosed-tag.tsrx",
+      "blob": "add60d069abe5754be63b3de71a35e489a170569",
+      "sha256": "e825d5adf5698c0b6b5c6624ede474bb855b67a6bfe343357435d03e0d120227",
+      "bytes": 37
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/and.dom.ts",
+      "blob": "3d4b311884a5266056dc08048537cd7277ca723f",
+      "sha256": "5a450eed9723d55d3822ee5cdd5f01076a6ee5c4c2c606a2ef6485d10d3002d9",
+      "bytes": 2898
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/and.tsrx",
+      "blob": "103a7a170978e12eef81b7a16ca65ea7952b741a",
+      "sha256": "17faf7ce37ca301df4e3e5944f8b398ec9b5ee241cb49cae41f479eb4f7271cb",
+      "bytes": 1023
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/attributes.dom.ts",
+      "blob": "36c17e53b0ecc1f7502de84bdbee90c0f6f33d0d",
+      "sha256": "053296c92f1a995c22d05d45baea724940bdc0af06b6c326b78b776d45b8d507",
+      "bytes": 975
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/attributes.tsrx",
+      "blob": "3718033272a1294117f8e49a44c2634cc8872ad4",
+      "sha256": "888657724f01160b9cf8a6f2e09d23a3ee8596452759a276041052d3944cf611",
+      "bytes": 397
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/branches.dom.ts",
+      "blob": "9c5ab5000734cc059e78a3a6b1e6960ad7e0ba71",
+      "sha256": "641a7f4a37194298f54ccf96caf36d4f5952eafe9b871f6a1ba5b9d9282d285b",
+      "bytes": 3665
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/branches.tsrx",
+      "blob": "566bc4d81f0bbf9a3ca6a02dadf5a7b81e89cf85",
+      "sha256": "f6714a276f5abceccca8fc5b764ba33a69b44460d15f0545e7eefb7d460b0401",
+      "bytes": 910
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/counter.dom.ts",
+      "blob": "0da1832836f33ac37ef71011725998f52e8ea5e9",
+      "sha256": "3c1889a995b66d0b8672f761ad2653706f7bc6124601d5baf3c4c7e7d359bb29",
+      "bytes": 1447
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/counter.tsrx",
+      "blob": "800ff52733b5a38a712aa8161321f8c7ac85f417",
+      "sha256": "75e1d3ed0527e403e0cf11437bd3de43e44a937a443b05d37802b6644ad2a1ae",
+      "bytes": 595
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/default.dom.ts",
+      "blob": "dd56bea84ad340e31c6a38f7564e58aa6bcfca0f",
+      "sha256": "e8d015af6df1235f90b602480596a098d252c8562fcc3236ff8db9e24f6adb6f",
+      "bytes": 811
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/default.tsrx",
+      "blob": "f707ca9d330b1813f08a349014e67d6874d1d019",
+      "sha256": "7598de1631183d9ae52c7641d4d919fa552483a240c45db90033dc680f177e2c",
+      "bytes": 302
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/directive.dom.ts",
+      "blob": "3383cc9a12c37bed909429fba484a722070464e0",
+      "sha256": "63e45191bfb5adbde6965d5e9116d947ee328c2fd30da2e94aba879c3f6c39f3",
+      "bytes": 518
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/directive.tsrx",
+      "blob": "31717c46ab1b3a057cf0c2aab09c5de9214a6f5f",
+      "sha256": "683a59eb298b260ff1e9579c0b0e75db3620d242c438ccd52b4de028df3f9703",
+      "bytes": 196
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/dynamic.dom.ts",
+      "blob": "b087e875732f8e394a9ac6118f318852f20cb17b",
+      "sha256": "82f90e5c2c268efc8491017dfa8655ce4cb920c9f132f4564fa6c39beddeef4a",
+      "bytes": 1892
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/dynamic.tsrx",
+      "blob": "54f9625d47d06cae6ee83c5d898dddcd6fb12fb0",
+      "sha256": "2a389f190464178e99c0d739d5cb5c81c41549e9bbcb7e5b2f4093b7e436bfda",
+      "bytes": 635
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/empty-consumers.dom.ts",
+      "blob": "9d1acd0c5effdf70f5a11e5e6e6f323cebd896f0",
+      "sha256": "d37e64091f542e5bc4900863af404c6ec68ac8d3463bcfd62141d70ff5230678",
+      "bytes": 1568
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/empty-consumers.tsrx",
+      "blob": "7822f88067473a3e54cb7da91c93647676f233b6",
+      "sha256": "d193b6b19f5dcf4882567536b96904978c7af2b744608289547692e83a2fa185",
+      "bytes": 471
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/empty-fragments.dom.ts",
+      "blob": "3d4d819020df828e248ec06e32063d0f2aba170e",
+      "sha256": "2571a7f2d71d7820432ef4609f2ed8a86fd1c858b9323592670e533c7159225e",
+      "bytes": 3399
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/empty-fragments.tsrx",
+      "blob": "d30adbde0c1ff8d25204a84308a72462d733a847",
+      "sha256": "3fc8e3114e97086a398485538188a6bf3c53180b199fecd88612ae25ed150586",
+      "bytes": 1095
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/empty.dom.ts",
+      "blob": "60046e16b17e452b2d4519168aae9142b046a3a8",
+      "sha256": "8447d61f78b31a2c2bf2064526db8fb8ca6810072e92a39bc5eaca027f404b58",
+      "bytes": 1569
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/empty.tsrx",
+      "blob": "48d9bf6f788b7e2b12fa0e9dad0a196d62878606",
+      "sha256": "696ce86fc015ccc4b3ac2d93ff7ea5199924480a07bd8f0dd0c9e3fb4c87ceac",
+      "bytes": 511
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/loops.dom.ts",
+      "blob": "fd74815145fbb13035566b54d121e90fe291b6e3",
+      "sha256": "56610fb816cf3ae63a98fcbd5de23bcda2c8018f7ee30fbab23fbddf4e564c0c",
+      "bytes": 3824
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/loops.tsrx",
+      "blob": "d1a26f76a59a4e853e526e5c36f1b921a6729860",
+      "sha256": "51149ffe2871f93d6f67c07fbe4f59d4f6df9e3161e4c2826add1a2061defc22",
+      "bytes": 1327
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/map.dom.ts",
+      "blob": "3b13b70c6fb8ef99f1bd542c33f2a58a734d7d31",
+      "sha256": "bb92d313eb84a191af0976375a978fb9c6ad8abc62a4a8a80bde00416626e81f",
+      "bytes": 1878
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/map.tsrx",
+      "blob": "1449d1cdce513c24d6423977845bf6ba4eec8fe1",
+      "sha256": "f5762c5ac5531d81e0dd7110e1659635bc0c8b434abbbce983847bcf33e604c7",
+      "bytes": 592
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/mount.json",
+      "blob": "66b6edc2066a275921db2d3d7edb9b79c04a775d",
+      "sha256": "d2717d78012cfa5d2681b186ae7c65482339ee57bd2a48d6b43cb87f7e5cf769",
+      "bytes": 19667
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/nested.dom.ts",
+      "blob": "3a121232393a4ef990f98edbd9c033aba6ec44c9",
+      "sha256": "465d5201a9e5778dafbd9d8246fb9e74d6db7170a5a086159cf2ce0c45b683a4",
+      "bytes": 2591
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/nested.tsrx",
+      "blob": "f3fbe927c7b4c8995e72df1770212118d78bed48",
+      "sha256": "88bf951cd1c1b7453f73677fc900675400dee4df37232d88521dcbb4e2ed6f08",
+      "bytes": 862
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/props.dom.ts",
+      "blob": "235accc9c88f9dedf13548fc7a4b88490585165a",
+      "sha256": "de65ae17daefedcb045a18130c17382c0a86206adce6f6aafa06dba2d2e91217",
+      "bytes": 1786
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/props.tsrx",
+      "blob": "6cb7c9e0a9f8b73ba98d12c4874ff8a755f27aaf",
+      "sha256": "b6266060e57bfa6e1f0f4a20333cf261c3f56c47c7c026c697dafa1d6f647919",
+      "bytes": 658
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/returns.dom.ts",
+      "blob": "ba9dfac1b7c3fca773eb90dcae0dbff3c43fc99a",
+      "sha256": "0f804010ab19a7f024ca7727fa644d2d0d3405fb736d3ce8168524c298e6d5d8",
+      "bytes": 1542
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/returns.tsrx",
+      "blob": "8d654432ca5021cc339e58b51ce283fe93f64625",
+      "sha256": "c552518ff4f49d7632deb92995ea8ecf8ffe71e26454f28ade36fea6cb97b049",
+      "bytes": 651
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/shadow.dom.ts",
+      "blob": "25ae0fbbda429b07b55681e4cdbe4045ca0c50e9",
+      "sha256": "d538840760ee9449f09c97709211da3ed99c59ec2472df0165c238d1a3a31aca",
+      "bytes": 1210
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/shadow.tsrx",
+      "blob": "c42bf6618b9767f73571cd93cd42bf728bc5b370",
+      "sha256": "1590189d7035ff76b2f535641e86736a1d199101038ac2ce79fc39640e201da2",
+      "bytes": 554
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/slots.dom.ts",
+      "blob": "fec259af97f12c66c057f28611cd8d4350e25b6e",
+      "sha256": "503fdb4d7a7085d8249ad8330032a0d36061ef84863f03b1d06289ad2a55b279",
+      "bytes": 845
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/slots.tsrx",
+      "blob": "29e7c78884d25a116ad743fa0abe0ab82a49685e",
+      "sha256": "8e054e659b2c6e402f60678e09f0892f508eb9be848b4045a38aaf0c62b52ed7",
+      "bytes": 261
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/typed.dom.ts",
+      "blob": "1d0a3d614cecb4cbaf72a2d208b13a70e273e08b",
+      "sha256": "30e2f45eb35619a4781b316266dfa282b4f3f18fd9daf94c2f8e0979ab97fc74",
+      "bytes": 753
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/typed.tsrx",
+      "blob": "c123dadd72c56d87a8ebd0006f2e51386307a8c8",
+      "sha256": "623960836cf76edabe6fe7e0155756bbbb6973f00d3d56359ee6826c3bebc64d",
+      "bytes": 429
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/values.dom.ts",
+      "blob": "beb6c117fd8c00e344078c452bd7e8291f607c72",
+      "sha256": "df57ca6148a3faddc0dde2a2676e5b8519387924ab0fe6eae8726e08088dde0a",
+      "bytes": 808
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/mount/values.tsrx",
+      "blob": "da2dc7a07ec6d674f1df6b378f24137dad4ac953",
+      "sha256": "daacbf022d6c23142a02c9733f946d19070014734664af87531931d0dcb11f04",
+      "bytes": 292
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/reference.json",
+      "blob": "2bce7ac191325db30a3432fa87d769f17ea92c81",
+      "sha256": "e0afe1b3169827bc051fefd9bb4932acad43f75eb6fe2e002c8f3f0465e2a450",
+      "bytes": 34015
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/syntax-adjacent-expr.tsrx",
+      "blob": "4ab99b76224a001a9aa8a52f21e953f943a6d4c6",
+      "sha256": "37e704087f4216521a99130b6d569da1376f69f050c3d30854d66d9570b657df",
+      "bytes": 85
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/syntax-arrow-generic.tsrx",
+      "blob": "9b6e7970b6efb5fcfdd00e7f5adfbf3a66caf446",
+      "sha256": "b8fcfb2e5579bcbdc93b65c30227a9b9715a1b5058439af85ff8dfe38f371b8a",
+      "bytes": 69
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/syntax-asi.tsrx",
+      "blob": "1c02e158dfc94fc0f168e69a524335978c33fa57",
+      "sha256": "c1b57a125fa47f007aa29b22d2c9f7f35c02a81abb9857a3b9dc5f527b228d21",
+      "bytes": 74
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/syntax-compare.tsrx",
+      "blob": "f8ea7fbe4fef239e9eeea6d9be18f08e6ca9d3ed",
+      "sha256": "fec8b56ba5c3da19620ef0d7c9a40a45449d53a74592927a88b47e89e02c99fa",
+      "bytes": 134
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/syntax-empty-container.tsrx",
+      "blob": "b602585bcb58964abe9c80094861b7cfd0155e7f",
+      "sha256": "f1b7c7679fa397aa6e2394a1755228a9f58e91c0653db59f9152d799bf22978d",
+      "bytes": 47
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/syntax-for-destructure.tsrx",
+      "blob": "3d461d8cf647132c8983dcb31f519baab9a3fab8",
+      "sha256": "a9e3d2fd05f02a7f88a3a026c1d8d848e54744502be84e95988b95d97b740f76",
+      "bytes": 150
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/syntax-generic-tags.tsrx",
+      "blob": "e514cabe50c6cc14603dd20c5a6b4362678a92f4",
+      "sha256": "c5888599e0aad45adb7d307678071588a494463d4858b456420be82e2d39f7ed",
+      "bytes": 393
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/syntax-gt-text.tsrx",
+      "blob": "0b2b18642a570d84341199ef4ae87976cc622e7d",
+      "sha256": "1ab47ba7e68cb2547457d9cc2a373fca8896007cef34aaf9e1017f0de80160ab",
+      "bytes": 39
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/syntax-methods.tsrx",
+      "blob": "c0d9fe86bc0a353de7f9123baeae7a108979a39d",
+      "sha256": "c3bb0a75694f76f6d17ca4b814d2f0c2020e41e0a3caeff0aa9395610448b0c2",
+      "bytes": 93
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/syntax-nested-code-block.tsrx",
+      "blob": "421064a62a31c33933ef422cc2c813799433dd34",
+      "sha256": "cbb15a51b4009da71e4123fb55cb5745bccaf7d0535ecb45202609faf3d4ada3",
+      "bytes": 66
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/syntax-plain-return.tsrx",
+      "blob": "35badb2fc000620484f7dbdce2d2c3d5a7ef8b26",
+      "sha256": "3ec77300c82cbfc963efabd7677ed1798e120f279f0ab04ae1a08eb7526bcfeb",
+      "bytes": 90
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/syntax-style-apply.tsrx",
+      "blob": "207b26fa91bce8e20409aaf4cd84512341f4fb74",
+      "sha256": "b9eefb287ac96b5fc61b03012ba4c50c8d2216c42db0e0fe63256b1405b7b472",
+      "bytes": 124
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/syntax-template-literal-attr.tsrx",
+      "blob": "655563e0b1c1a2ede1e3b3969199e317106fab27",
+      "sha256": "a8a576db63e8b636536d2857df0d1d3ed322dc9fa2b9cc712c58935daf19f455",
+      "bytes": 118
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/syntax-trailing-semi-render.tsrx",
+      "blob": "8d45dfba08b1c2e68bd5ce4c5901602fa0c648d3",
+      "sha256": "2fb8a43361ee48f9a5b9fd5669a84776c358927e1cd59bfeae738ee45b3d308a",
+      "bytes": 35
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "tests/_fixtures/tsrx/syntax-url-text.tsrx",
+      "blob": "28ffeeb456d381c047408f596f6e28ce30ad0bb9",
+      "sha256": "a9d57b7a92e68555e161e22b2ee7e5e07ee08157d69d6fe791f669f9b7b5d8e4",
+      "bytes": 62
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "npm/builder/rspack/src/loader/tsrx-loader.test.ts",
+      "blob": "59ba3755a6dba2abb1b887eb134e6d8e84e488df",
+      "sha256": "eedeaf17d987ebf7c814fbc5e8fbbe5d5da1bcd6494194e6d73d599d99ea6244",
+      "bytes": 10077
+    },
+    {
+      "source": "185d93d182a4b3eb0ba06accdaac8a3d68fc7a44",
+      "path": "npm/builder/rspack/src/tsrx.test.ts",
+      "blob": "55be1bf65f890286c95dcb217f791bc0913ee3d0",
+      "sha256": "d1f09009097c8fc9c94fcaae9f94c2b3e3b0f1d9688bdd57a5105b1a246fbf27",
+      "bytes": 6959
+    },
+    {
+      "source": "0ee5f3261e52731974c72257cd541fe80e0d5d2f",
+      "path": "crates/vize_patina/tests/fixtures/issue-7905/cases.json",
+      "blob": "26f36fe3e10bc3905530c4cbb8b2bf45571edb3f",
+      "sha256": "562774614a706183787ec869a164438dff4b8d99e1847c97ffba5b83456cbf6c",
+      "bytes": 8396
+    },
+    {
+      "source": "0ee5f3261e52731974c72257cd541fe80e0d5d2f",
+      "path": "crates/vize_patina/tests/fixtures/issue-7905-slot-style/cases.json",
+      "blob": "0d8f8b55fff412c400875e0fa66f0c0e6c8ac061",
+      "sha256": "3c336f8707bd8cf245ea03effe280ea4bfc452911d9a3f48c9c2bb9d9db23867",
+      "bytes": 21340
+    },
+    {
+      "source": "0ee5f3261e52731974c72257cd541fe80e0d5d2f",
+      "path": "crates/vize_patina/tests/fixtures/issue-7905-template-style/Combined.vue.txt",
+      "blob": "3a8c1f996dc33f7f05e8a0345982a7368bb0aa2b",
+      "sha256": "dbcdd90e106ba6c385251cacd10c13624cc402aefdf41a049ac9e202f8667c92",
+      "bytes": 141
+    },
+    {
+      "source": "0ee5f3261e52731974c72257cd541fe80e0d5d2f",
+      "path": "crates/vize_patina/tests/fixtures/issue-7905-template-style/Combined.fixed.vue.txt",
+      "blob": "63b8f1e5f829fef17eeccb4762fb33ff625b6bfa",
+      "sha256": "f8601546e656b02db41a831a35280619d6e8076d0c4ab036d09b0b20ea51f064",
+      "bytes": 132
+    },
+    {
+      "source": "0ee5f3261e52731974c72257cd541fe80e0d5d2f",
+      "path": "tests/_fixtures/differential/linter/lint-fix-passes-7906/TitleBox.vue.txt",
+      "blob": "f320af7db335aed4255b0cf7f1cb15f5afd3d819",
+      "sha256": "35d277c550906a24d1b330af95628c05441f9dd10beaeb07d35e663627483db3",
+      "bytes": 109
+    },
+    {
+      "source": "0ee5f3261e52731974c72257cd541fe80e0d5d2f",
+      "path": "tests/_fixtures/differential/linter/lint-fix-passes-7906/TitleBox.fixed.vue.txt",
+      "blob": "c6c70104781a693eacf305fc28a3d1e753c7dbb3",
+      "sha256": "085615fa62cae8668335bd9ad27372f623372328bda5347e244febe05fab4da9",
+      "bytes": 95
+    },
+    {
+      "source": "0ee5f3261e52731974c72257cd541fe80e0d5d2f",
+      "path": "crates/vize/src/commands/lint/tests/edit_selection.rs",
+      "blob": "53d514d9c22efa98210a0d0297c19c9f35d6ea42",
+      "sha256": "b407c38eceeaa97f09b7945dcbf0d8687926003d8011ae78c6f208cc4cc007cf",
+      "bytes": 4156
+    },
+    {
+      "source": "0ee5f3261e52731974c72257cd541fe80e0d5d2f",
+      "path": "crates/vize/src/commands/lint/tests/fix_regressions.rs",
+      "blob": "3036a381f843263f9d29cc7bd8d115ed6284ff17",
+      "sha256": "0118baf73c3f4013457682577696bbf8d20460136e5bf6bd4cc4cd5239e98f97",
+      "bytes": 7018
+    }
+  ]
+}
