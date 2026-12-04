@@ -190,7 +190,7 @@ function controlled(t: { after: (callback: () => void) => void }) {
       nextestVersion: "0.9.146",
       environment,
     });
-  const complete = () => {
+  const complete = (capturedBinary = binary) => {
     const receipt = fs.readFileSync(path.join(resultDir, "typechecker-workspace-receipt.json"));
     const captures = Object.entries(TYPECHECKER_TESTS).map(([pack, name]) => {
       const fixtures = loaded.cases.filter((item) => item.pack === pack);
@@ -202,8 +202,8 @@ function controlled(t: { after: (callback: () => void) => void }) {
         test: name,
         fixturePackSha256: fixtures[0].packReference.sha256,
         workspaceReceiptSha256: sha256(receipt),
-        binaryPath: binary,
-        binarySha256: sha256(fs.readFileSync(binary)),
+        binaryPath: capturedBinary,
+        binarySha256: sha256(fs.readFileSync(capturedBinary)),
         missingFields: ["end", "relatedInformation", "raw backend diagnostics"],
         matchedContract: "batch-start-diagnostics-v1",
         unbaselinedFields: ["diagnostics[].blockType", "exitCode", "success"],

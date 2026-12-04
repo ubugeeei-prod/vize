@@ -3,11 +3,18 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { sha256 } from "../../differential/harness.mjs";
+import {
+  finishTypecheckerWorkspace,
+  aggregateTypecheckerWorkspace,
+} from "../../differential/typechecker-workspace.ts";
+import type { WorkspaceExecution } from "../../differential/typechecker.ts";
 import { normalizeWorkspaceInventory } from "../../../tools/support/compat/github/rust-workspace-inventory.ts";
 
 type Cleanup = { after: (callback: () => void) => void };
 type Fixture = {
   repoRoot: string;
+  resultDir: string;
+  expectedExecution: WorkspaceExecution;
   binary: string;
   raw: {
     "rust-suites": {
@@ -21,12 +28,26 @@ type Fixture = {
   inventoryPath: string;
   save: (file: string, value: unknown) => void;
   prepare: () => { receiptPath: string };
+  complete: (binary?: string) => unknown;
 };
 
 // The exact path reported by the Cargo 1.100 full-workspace producer in Actions.
 const hash = "b50721c22298575b";
 const unit = `target/ci/build/vize_canon/${hash}`;
 const leaf = `fix_history_diagnostics-${hash}`;
+
+const rejectedLayouts = [
+  `${unit}/out/fix_history_diagnostics-deadbeef`,
+  `target/ci/build/vize_maestro/${hash}/out/${leaf}`,
+  `target/release/build/vize_canon/${hash}/out/${leaf}`,
+  `target/ci/build/vize_canon/not-hex/out/${leaf}`,
+  "target/ci/build/vize_canon/cafe/out/fix_history_diagnostics-cafe",
+  `${unit}/${leaf}`,
+  `${unit}/out/nested/${leaf}`,
+  `${unit}/out/${leaf}.json`,
+  `${unit}/out/davinci_ts40_projection-${hash}`,
+  `target/ci/deps/${leaf}/out/${leaf}`,
+];
 
 function listBinary(fixture: Fixture, relative: string) {
   const binary = path.join(fixture.repoRoot, relative);
@@ -65,20 +86,32 @@ export function checkBinaryLayouts(controlled: (context: Cleanup) => Fixture) {
         assert.equal(receipt.binary.listedPath, binary);
         assert.equal(receipt.binary.path, fs.realpathSync(binary));
         assert.equal(receipt.binary.sha256, sha256(fs.readFileSync(binary)));
+        fixture.complete(binary);
+        const packet = finishTypecheckerWorkspace(fixture);
+        assert.equal(packet.executable.path, binary);
+        assert.equal(packet.executable.preRunSha256, receipt.binary.sha256);
+        fs.unlinkSync(binary);
+        const downloaded = path.join(fixture.repoRoot, ".artifacts/cargo-layout");
+        fs.cpSync(fixture.resultDir, downloaded, { recursive: true });
+        const consumed = aggregateTypecheckerWorkspace({ ...fixture, resultDir: downloaded });
+        assert.deepEqual(consumed.packet, packet);
+        assert.equal(consumed.acceptance.total.nativeHandled, 0);
+        assert.equal(consumed.acceptance.total.nativeEquivalent, 0);
+        // The actual downloaded consumer must reject the same foreign Cargo
+        // namespaces even though no producer executable exists locally.
+        const downloadedReceipt = path.join(downloaded, "typechecker-workspace-receipt.json");
+        for (const relative of rejectedLayouts) {
+          receipt.binary.path = path.join(fixture.repoRoot, relative);
+          fs.writeFileSync(downloadedReceipt, JSON.stringify(receipt) + "\n");
+          assert.throws(
+            () => aggregateTypecheckerWorkspace({ ...fixture, resultDir: downloaded }),
+            /foreign listed fixture executable/,
+            relative,
+          );
+        }
       });
     isolated((fixture) => {
-      for (const relative of [
-        `${unit}/out/fix_history_diagnostics-deadbeef`,
-        `target/ci/build/vize_maestro/${hash}/out/${leaf}`,
-        `target/release/build/vize_canon/${hash}/out/${leaf}`,
-        `target/ci/build/vize_canon/not-hex/out/${leaf}`,
-        "target/ci/build/vize_canon/cafe/out/fix_history_diagnostics-cafe",
-        `${unit}/${leaf}`,
-        `${unit}/out/nested/${leaf}`,
-        `${unit}/out/${leaf}.json`,
-        `${unit}/out/davinci_ts40_projection-${hash}`,
-        `target/ci/deps/${leaf}/out/${leaf}`,
-      ]) {
+      for (const relative of rejectedLayouts) {
         listBinary(fixture, relative);
         assert.throws(() => fixture.prepare(), /foreign listed fixture executable/, relative);
       }

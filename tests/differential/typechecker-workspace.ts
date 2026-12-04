@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { sha256 } from "./harness.mjs";
-import { physicalBinary } from "./typechecker-workspace-binary.ts";
+import { assertFixtureBinaryLayout, physicalBinary } from "./typechecker-workspace-binary.ts";
 import { renderNativeAcceptanceMarkdown, summarizeNativeAcceptance } from "./acceptance-rates.mjs";
 import { passedFixtureTests, typecheckerSourceIdentity } from "./typechecker-shards.ts";
 import {
@@ -363,10 +363,7 @@ function validate({ repoRoot, resultDir, expectedExecution }: WorkspaceOptions, 
   assert.match(receipt.binary.sha256, /^[a-f0-9]{64}$/);
   // Downloaded consumers validate the original canonical producer path, not a
   // nonexistent local copy of its executable. Only finish performs physical I/O.
-  const relative = path
-    .relative(receipt.source.workspaceRoot, receipt.binary.path)
-    .replaceAll("\\", "/");
-  assert.match(relative, /^target\/ci\/deps\/fix_history_diagnostics-[a-f0-9]+(?:\.exe)?$/);
+  assertFixtureBinaryLayout(receipt.source.workspaceRoot, receipt.binary.path);
   const timingBytes = bytes(locations_.timing);
   const timing = JSON.parse(timingBytes.toString("utf8"));
   assert.deepEqual(timing.execution, {
