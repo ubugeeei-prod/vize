@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
+import { collectRssStudy } from "./script-binding-rss-study.ts";
 import { makeTasks, laneThresholdPercent } from "./compare-pr-lanes.ts";
 import { summarizeBenchmarkRuns } from "./compare-pr-results.ts";
 import { writeObservationReport } from "./pr-performance-observation-report.ts";
@@ -264,6 +265,7 @@ export function main(argv = process.argv.slice(2)) {
         "out",
         "runs",
         "warmups",
+        "rss-study-pairs",
         "threshold-percent",
         "timeout-ms",
         "tasks",
@@ -279,7 +281,7 @@ export function main(argv = process.argv.slice(2)) {
     return value as string;
   };
   const optionalPath = (name: string) => (values[name] ? resolve(values[name] as string) : null);
-  const report = collectObservation({
+  const options = {
     baseBin: resolve(required("base-bin")),
     headBin: resolve(required("head-bin")),
     baseSource: required("base-source"),
@@ -294,7 +296,12 @@ export function main(argv = process.argv.slice(2)) {
     backend: optionalPath("corsa-path"),
     vueDir: optionalPath("vue-dir"),
     buildReceipts: optionalPath("build-receipts"),
-  });
+  };
+  if (values["rss-study-pairs"] !== undefined) {
+    collectRssStudy({ ...options, pairs: Number(values["rss-study-pairs"]) });
+    return;
+  }
+  const report = collectObservation(options);
   console.log(
     JSON.stringify({
       advisory: true,

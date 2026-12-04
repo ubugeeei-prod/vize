@@ -1,0 +1,59 @@
+{
+  "schema": "vize.original-source-fresh-baseline",
+  "version": 1,
+  "productionSource": "9c51bffef517f75d4cc92010781a633377960fc6",
+  "trackedSourceUnchanged": true,
+  "targetStartedAbsent": true,
+  "targetDir": "/private/tmp/vize-script-binding-baseline-fresh-target-20261205",
+  "incremental": false,
+  "status": 101,
+  "failedTests": 7,
+  "failedTargets": 4,
+  "log": "/private/tmp/vize-source-base-fresh-tests-20261205.log",
+  "logSha256": "bf6be81c0c8e2c1856dcd51767663a4bd77ae482c08127af5831200d15e2f1d8",
+  "executables": {
+    "script_binding_fixture": {
+      "path": "/private/tmp/vize-script-binding-baseline-fresh-target-20261205/debug/build/vize_atelier_sfc/8860352f1bdb47f0/out/script_binding_fixture-8860352f1bdb47f0",
+      "sha256": "f5d323e20e8e0e884e796e422dce082cb4f81ae4dfc373c2fdc4eeba42b942f8"
+    },
+    "script_binding_spelling": {
+      "path": "/private/tmp/vize-script-binding-baseline-fresh-target-20261205/debug/build/vize_atelier_sfc/3d04ea14b5d61366/out/script_binding_spelling-3d04ea14b5d61366",
+      "sha256": "33fc0075ba9926b9eb44ea1ed9291716553d441e99d9ccaab9dc224ae18c11ea"
+    },
+    "vue_import_binding_fixture": {
+      "path": "/private/tmp/vize-script-binding-baseline-fresh-target-20261205/debug/build/vize_atelier_sfc/69e0717ac7014dc5/out/vue_import_binding_fixture-69e0717ac7014dc5",
+      "sha256": "cc645e4843037aade007e80c15865dcb0ba5df2cca8297809252ff17daa9aef8"
+    },
+    "vue_import_binding_order": {
+      "path": "/private/tmp/vize-script-binding-baseline-fresh-target-20261205/debug/build/vize_atelier_sfc/93be273a7e631ea1/out/vue_import_binding_order-93be273a7e631ea1",
+      "sha256": "5822868c0d8173ea20e9730f796ccc2f7c77bb73ef2351a38f8b925900e10a2e"
+    }
+  },
+  "escapedOriginalPacketMatchesStoredBaseline": true,
+  "testSources": {
+    "script_binding_fixture": "a27e3d452e818311640ab83c386140a1cc08b81245001fd72a98d9352058b3b2",
+    "script_binding_spelling": "9c30f2733263110869520039e39aed4ddb9e2c83b0aa55de12c7b0c3a069dbe7",
+    "vue_import_binding_fixture": "91858ad155ff6e2f0e1e8890722bc483030970a7e70cc3216bb3d35c1fdeb5bd",
+    "vue_import_binding_order": "6a351b5151c2e168edcec9eb8d823f5436b9d882779f4c4f6c3f6b5e34e31ae8"
+  },
+  "capturedPackets": {
+    "script-binding-identities-result.expected.json": "e94043ab68c1c4ec8fad330992bdb6b0bb4be4e3b60013deb53097e9f2e00fd3",
+    "hoisted-reactivity-imports-module.expected.txt": "e251b261a8eee9090cdb0d69c52532b0278489555f2d05d366fc90abf04bde11",
+    "script-binding-identities-module.expected.txt": "5528589887a02928024748b373271b09bd7a2b7ac15b5558be11bf6136052710",
+    "hoisted-reactivity-imports-result.expected.json": "83107fffc347a3f56c1406189b0309fe6a7233c009e9542e8d2e96437f0ec1d7"
+  },
+  "discardedSharedTargetAttempt": {
+    "discardedAttemptLog": "/private/tmp/vize-forward-vue-import-all-public-base-20261205.log",
+    "status": 0,
+    "reason": "Shared CARGO_TARGET_DIR reused the corrected executable in an unchanged-source checkout; this attempt is not baseline source evidence.",
+    "sameExecutablePath": true,
+    "reusedExecutableSha256": "49fbd924a527a3ad14061fa436c5126913e7a64e03516fc189f93a74c8779ef4",
+    "correctedCaptureSha256": "7ef7cf49f049ed687f982524068dcddb2af482acab38e9cd0d2ea501a927fcf0",
+    "capturePacketsEqual": true
+  },
+  "limitations": [
+    "Only added test/fixture inputs were copied into the original-source checkout. The initially nonexistent target was built with Rust1.100.0 using CARGO_BUILD_JOBS=4 CARGO_INCREMENTAL=0.",
+    "The discarded shared-target attempt was a cache/provenance failure, not functional baseline evidence. This fresh seven-failure observation replaces it.",
+    "This functional evidence is not performance qualification."
+  ]
+}
