@@ -208,3 +208,21 @@ export function validateGraphs(rows) {
   assert(total > 0n, "no positive instruction count");
   return total.toString();
 }
+
+// Ubuntu's observed --version metadata probe exits 255 despite its exact
+// version banner. This exception cannot validate a native or annotation run.
+export function validateAnnotateVersion(raw, valgrindStdout) {
+  assert.equal(raw.error, null);
+  assert.equal(raw.signal, null);
+  assert(raw.status === 0 || raw.status === 255, "unexpected annotate version exit");
+  const version = /^valgrind-(\d+\.\d+\.\d+)\n$/u.exec(valgrindStdout)?.[1];
+  assert(version, "missing exact recorded Valgrind version");
+  assert.equal(raw.stdout, "");
+  assert.equal(raw.stderr, `callgrind_annotate-${version}\n`);
+  return {
+    purpose: "metadata-only",
+    version,
+    observed_exit_status: raw.status,
+    native_execution: false,
+  };
+}

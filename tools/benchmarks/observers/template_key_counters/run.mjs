@@ -22,6 +22,7 @@ import {
   graphHeader,
   hash,
   runtimeEnv,
+  validateAnnotateVersion,
   validateArchive,
   validateArtifact,
   validateAttemptSet,
@@ -231,11 +232,18 @@ try {
     output("kernel", "uname", ["-a"]);
     output("libc-version", "getconf", ["GNU_LIBC_VERSION"]);
     output("libc-packages", "dpkg-query", ["-W", "libc6", "libc-bin", "valgrind", "binutils"]);
-    output("valgrind-version", "/usr/bin/valgrind", ["--version"]);
+    const valgrindVersion = output("valgrind-version", "/usr/bin/valgrind", ["--version"]);
     output("valgrind-help", "/usr/bin/valgrind", ["--tool=callgrind", "--help"]);
     output("readelf-version", "/usr/bin/readelf", ["--version"]);
     output("objdump-version", "/usr/bin/objdump", ["--version"]);
-    output("callgrind-annotate-version", "/usr/bin/callgrind_annotate", ["--version"]);
+    const annotateVersion = command(
+      "callgrind-annotate-version",
+      "/usr/bin/callgrind_annotate",
+      ["--version"],
+      { required: false },
+    );
+    manifest.annotate_version_metadata = validateAnnotateVersion(annotateVersion, valgrindVersion);
+    save();
     manifest.tools = [
       "/usr/bin/valgrind",
       "/usr/bin/valgrind.bin",

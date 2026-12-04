@@ -25,6 +25,7 @@ import {
   graphHeader,
   requireBytes,
   runtimeEnv,
+  validateAnnotateVersion,
   validateArchive,
   validateArtifact,
   validateAttemptSet,
@@ -445,4 +446,41 @@ test("ordinary command end records preserve real failure status and both complet
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("only the exact matching annotate version metadata admits observed exit255 or zero", () => {
+  const raw = {
+    status: 255,
+    signal: null,
+    error: null,
+    stdout: "",
+    stderr: "callgrind_annotate-3.22.0\n",
+  };
+  const receipt = validateAnnotateVersion(raw, "valgrind-3.22.0\n");
+  assert.deepEqual(receipt, {
+    purpose: "metadata-only",
+    version: "3.22.0",
+    observed_exit_status: 255,
+    native_execution: false,
+  });
+  assert.equal(raw.status, 255, "the observed nonzero status must remain raw evidence");
+  assert.equal(
+    validateAnnotateVersion({ ...raw, status: 0 }, "valgrind-3.22.0\n").observed_exit_status,
+    0,
+  );
+  for (const changed of [
+    { status: 1 },
+    { status: null },
+    { status: "255" },
+    { signal: "SIGTERM" },
+    { error: "ETIMEDOUT" },
+    { stdout: raw.stderr },
+    { stderr: "callgrind_annotate-3.23.0\n" },
+    { stderr: raw.stderr + raw.stderr },
+    { stderr: "unknown banner\n" },
+    { stderr: "" },
+  ])
+    assert.throws(() => validateAnnotateVersion({ ...raw, ...changed }, "valgrind-3.22.0\n"));
+  for (const version of ["valgrind-3.23.0\n", "valgrind-3.22.0", "", "unknown\n"])
+    assert.throws(() => validateAnnotateVersion(raw, version));
 });
