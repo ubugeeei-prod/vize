@@ -6,7 +6,7 @@ useEventListener(button, "click", (event) => {
   const x: number = event.clientX;
   void x;
   // @ts-expect-error A mouse event is not a keyboard event.
-  event.key;
+  void event.key;
 });
 
 const socket = shallowRef<WebSocket>();
@@ -19,5 +19,5 @@ useEventListener(new EventTarget(), "custom", (event) => {
   const name: string = event.type;
   void name;
   // @ts-expect-error A custom event needs explicit runtime validation.
-  event.clientX;
+  void event.clientX;
 });

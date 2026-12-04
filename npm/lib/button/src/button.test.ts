@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { test } from "node:test";
+import { runInNewContext } from "node:vm";
 import { compileScript, compileStyle, parse } from "@vue/compiler-sfc";
 import { Window } from "happy-dom";
 import ts from "typescript";
@@ -27,10 +28,10 @@ const script = ts.transpileModule(compiled.content, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText;
 const compiledModule = { exports: {} as { default: Component } };
-new Function("require", "module", "exports", script)(
-  require,
-  compiledModule,
-  compiledModule.exports,
+runInNewContext(
+  script,
+  { require, module: compiledModule, exports: compiledModule.exports },
+  { filename: "button.cjs" },
 );
 const Button = compiledModule.exports.default;
 

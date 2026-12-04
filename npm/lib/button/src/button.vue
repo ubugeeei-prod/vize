@@ -26,7 +26,7 @@ defineSlots<{
 <template>
   <button
     class="button"
-    :type="type"
+    :type
     :disabled="disabled || loading"
     :aria-busy="loading || undefined"
     :data-loading="loading ? '' : undefined"
