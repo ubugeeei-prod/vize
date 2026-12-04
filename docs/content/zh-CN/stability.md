@@ -76,6 +76,8 @@ Tarball 在 NPM 包发布前安装烟雾。运行时烟雾检查`vize --version`
 下面的支持层级说明其当前 API 的成熟度。所有渠道目前仍以同一个版本号一起发布，因此版本相同并不代表成熟度相同。
 大多数 npm 包还会在 `metadata.vize.channel` 中记录其渠道。该表由 `tools/support/release/product-channels.ts` 生成。
 
+该表也包含正在准备首次发布的产物。npm 或 JSR 条目表示登记的分发渠道，并不表示该包已在相应注册表公开。
+
 <!-- product-channels:start -->
 
 | 渠道 | 产品 | 负责人 | 产物 |
@@ -91,7 +93,7 @@ Tarball 在 NPM 包发布前安装烟雾。运行时烟雾检查`vize --version`
 | v0 | Musea | `musea/vize_musea` | npm: `@vizejs/vite-plugin-musea`, `@vizejs/musea-mcp-server`, `@vizejs/musea-nuxt`; crates.io: `vize_musea`; JSR: `@vizejs/vite-plugin-musea`, `@vizejs/musea-mcp-server`, `@vizejs/musea-nuxt`; VS Code Marketplace: `vize-art` |
 | 早期开发 | UI | `ui/@vizejs/ui` | npm: `@vizejs/ui`; JSR: `@vizejs/ui` |
 | 早期开发 | Fresco | `fresco/vize_fresco` | npm: `@vizejs/fresco`, `@vizejs/fresco-native`, `@vizejs/create-fresco`, `@vizejs/tui`; crates.io: `vize_fresco`; JSR: `@vizejs/fresco` |
-| 早期开发 | 应用基础 | `library/runtime` | npm: `@vizejs/lib-button`, `@vizejs/lib-events`, `@vizejs/composable`, `@vizejs/data`, `@vizejs/router`, `@vizejs/state`, `@vizejs/devtools`; JSR: `@vizejs/composable`, `@vizejs/data`, `@vizejs/router` |
+| 早期开发 | 应用基础 | `library/runtime` | npm: `@vizejs/lib-button`, `@vizejs/lib-dialog`, `@vizejs/lib-events`, `@vizejs/lib-fetch`, `@vizejs/lib-query`, `@vizejs/lib-state`, `@vizejs/lib-validation`, `@vizejs/composable`, `@vizejs/data`, `@vizejs/router`, `@vizejs/state`, `@vizejs/devtools`; JSR: `@vizejs/composable`, `@vizejs/data`, `@vizejs/router` |
 | 早期开发 | Doctor 与项目分析 | `doctor/vize_doctor` | npm: `@vizejs/doctor`, `@vizejs/curator`; crates.io: `vize_doctor`, `vize_croquis_cf` |
 | v2 预览 | JSX 与 TSRX 方言 | `compiler/vize_atelier_jsx` | npm: `@vizejs/compile-jsx`, `@vizejs/compile-tsrx`; crates.io: `vize_atelier_jsx` |
 | v2 预览 | 构建工具、ESLint、Prettier 与 Volar 适配器 | `integrations/adapters` | npm: `@vizejs/babel-plugin`, `@vizejs/rspack-plugin`, `@vizejs/turbopack-plugin`, `@vizejs/parcel-transformer`, `@vizejs/parcel-transformer-native`, `eslint-plugin-vize`, `prettier-plugin-vize`, `@vizejs/volar-plugin`; JSR: `@vizejs/babel-plugin`, `@vizejs/rspack-plugin` |
@@ -107,7 +109,7 @@ Tarball 在 NPM 包发布前安装烟雾。运行时烟雾检查`vize --version`
 | 兼容性预览 | `@vizejs/unplugin`，`@vizejs/rspack-plugin`，`@vizejs/nuxt`，`@vizejs/musea-nuxt`                                                                                                                  | 预计适用于常见的主机配置，但主机与框架的兼容性可能会迅速变化。                          |
 | 实验       | `oxlint-plugin-vize`，`@vizejs/vite-plugin-musea`，`@vizejs/musea-mcp-server`，`@vizejs/wasm`                                                                                                      | 公开包，但 API、命令、输出和工作流形状在 alpha 阶段可能会发生变化。                     |
 | 实验性     | `@vizejs/lint`、`@vizejs/fmt`、`@vizejs/typecheck`、`@vizejs/content-mapper`、`@vizejs/compile`、`@vizejs/compile-jsx`、`@vizejs/compile-tsrx`、`@vizejs/doctor`、`@vizejs/curator`、`@vizejs/lsp` | 聚焦于 `vize` 各功能的入口包；命令与 `vize` 相同，但包结构和依赖在 alpha 期间可能变化。 |
-| 实验（仅工作区） | `@vizejs/lib-button`、`@vizejs/lib-events` | 功能级 Vue 源码包；尚未发布。将源码复制到应用中，由您自行维护。 |
+| 实验（仅工作区） | `@vizejs/lib-button`、`@vizejs/lib-dialog`、`@vizejs/lib-events`、`@vizejs/lib-fetch`、`@vizejs/lib-query`、`@vizejs/lib-state`、`@vizejs/lib-validation` | 功能级 Vue 源码包；尚未发布。将源码复制到应用中，由您自行维护。 |
 | 孵化       | `@vizejs/fresco`、`@vizejs/tui`、`@vizejs/fresco-native`、编辑器扩展包                                                                                                                             | 对开发和反馈很有用，但尚未成为v1 alpha Ready Production目标的一部分。                   |
 
 ## 锈箱支撑等级

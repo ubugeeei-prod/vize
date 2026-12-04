@@ -77,6 +77,8 @@ Rust の最低対応バージョン（MSRV）は、`Cargo.toml` の `[workspace.
 `metadata.vize.channel` にもチャンネルを記録します。この表は `tools/support/release/product-channels.ts`
 から生成されます。
 
+この表には初回公開を準備中の成果物も含まれます。npm・JSR の記載は配布先の登録を表し、そのレジストリで公開済みであることを意味しません。
+
 <!-- product-channels:start -->
 
 | チャンネル | プロダクト | オーナー | 成果物 |
@@ -92,7 +94,7 @@ Rust の最低対応バージョン（MSRV）は、`Cargo.toml` の `[workspace.
 | v0 | Musea | `musea/vize_musea` | npm: `@vizejs/vite-plugin-musea`, `@vizejs/musea-mcp-server`, `@vizejs/musea-nuxt`; crates.io: `vize_musea`; JSR: `@vizejs/vite-plugin-musea`, `@vizejs/musea-mcp-server`, `@vizejs/musea-nuxt`; VS Code Marketplace: `vize-art` |
 | 開発初期 | UI | `ui/@vizejs/ui` | npm: `@vizejs/ui`; JSR: `@vizejs/ui` |
 | 開発初期 | Fresco | `fresco/vize_fresco` | npm: `@vizejs/fresco`, `@vizejs/fresco-native`, `@vizejs/create-fresco`, `@vizejs/tui`; crates.io: `vize_fresco`; JSR: `@vizejs/fresco` |
-| 開発初期 | アプリケーション基盤 | `library/runtime` | npm: `@vizejs/lib-button`, `@vizejs/lib-events`, `@vizejs/composable`, `@vizejs/data`, `@vizejs/router`, `@vizejs/state`, `@vizejs/devtools`; JSR: `@vizejs/composable`, `@vizejs/data`, `@vizejs/router` |
+| 開発初期 | アプリケーション基盤 | `library/runtime` | npm: `@vizejs/lib-button`, `@vizejs/lib-dialog`, `@vizejs/lib-events`, `@vizejs/lib-fetch`, `@vizejs/lib-query`, `@vizejs/lib-state`, `@vizejs/lib-validation`, `@vizejs/composable`, `@vizejs/data`, `@vizejs/router`, `@vizejs/state`, `@vizejs/devtools`; JSR: `@vizejs/composable`, `@vizejs/data`, `@vizejs/router` |
 | 開発初期 | Doctor とプロジェクト解析 | `doctor/vize_doctor` | npm: `@vizejs/doctor`, `@vizejs/curator`; crates.io: `vize_doctor`, `vize_croquis_cf` |
 | v2 プレビュー | JSX と TSRX の方言 | `compiler/vize_atelier_jsx` | npm: `@vizejs/compile-jsx`, `@vizejs/compile-tsrx`; crates.io: `vize_atelier_jsx` |
 | v2 プレビュー | ビルダー・ESLint・Prettier・Volar アダプタ | `integrations/adapters` | npm: `@vizejs/babel-plugin`, `@vizejs/rspack-plugin`, `@vizejs/turbopack-plugin`, `@vizejs/parcel-transformer`, `@vizejs/parcel-transformer-native`, `eslint-plugin-vize`, `prettier-plugin-vize`, `@vizejs/volar-plugin`; JSR: `@vizejs/babel-plugin`, `@vizejs/rspack-plugin` |
@@ -108,7 +110,7 @@ Rust の最低対応バージョン（MSRV）は、`Cargo.toml` の `[workspace.
 | 互換性プレビュー               | `@vizejs/unplugin`、`@vizejs/rspack-plugin`、`@vizejs/nuxt`、`@vizejs/nuxt-lint-config`、`@vizejs/musea-nuxt`                                                                                      | 一般的な構成での動作を想定するが、フレームワークとの互換性は変化する可能性がある                                          |
 | 実験的                         | `oxlint-plugin-vize`、`@vizejs/vite-plugin-musea`、`@vizejs/musea-mcp-server`、`@vizejs/wasm`                                                                                                      | 公開済みだが、API・コマンド・生成結果・ワークフローはアルファ版の間に変わる可能性がある                                   |
 | 実験的                         | `@vizejs/composable`、`@vizejs/ui`                                                                                                                                                                 | 公開ライブラリだが、API の構成と生成されるリファレンスデータは変わる可能性がある                                          |
-| 実験的（ワークスペースのみ） | `@vizejs/lib-button`、`@vizejs/lib-events` | 機能別の Vue ソース配布。未公開。ソースをアプリへ追加し、自分の Git で保守します。 |
+| 実験的（ワークスペースのみ） | `@vizejs/lib-button`、`@vizejs/lib-dialog`、`@vizejs/lib-events`、`@vizejs/lib-fetch`、`@vizejs/lib-query`、`@vizejs/lib-state`、`@vizejs/lib-validation` | 機能別の Vue ソース配布。未公開。ソースをアプリへ追加し、自分の Git で保守します。 |
 | 実験的                         | `@vizejs/lint`、`@vizejs/fmt`、`@vizejs/typecheck`、`@vizejs/content-mapper`、`@vizejs/compile`、`@vizejs/compile-jsx`、`@vizejs/compile-tsrx`、`@vizejs/doctor`、`@vizejs/curator`、`@vizejs/lsp` | `vize` の各機能に絞った入り口。コマンドは `vize` と同じだが、パッケージ構成と依存関係はアルファ版の間に変わる可能性がある |
 | 実験的（ワークスペース内のみ） | `@vizejs/data`、`@vizejs/devtools`、`@vizejs/router`、`@vizejs/state`                                                                                                                              | リポジトリ内に実装があるが npm には未公開。レジストリからはインストールできない                                           |
 | 開発初期                       | `@vizejs/fresco`、`@vizejs/tui`、`@vizejs/fresco-native`、エディター拡張                                                                                                                           | 開発と評価に使えるが、v1 アルファ版の本番対応対象には含まれない                                                           |

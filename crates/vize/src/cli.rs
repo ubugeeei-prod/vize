@@ -60,7 +60,7 @@ enum Commands {
     /// Remove Vize-generated cache artifacts
     Clean(crate::commands::clean::CleanArgs),
 
-    /// Pull versioned @vizejs/ui and @vizejs/composable sources into the project
+    /// Copy modular Vue source packages into the project for local ownership
     Lib(crate::commands::library::LibArgs),
 
     /// Inspect experimental plugin API v2 plans (vue.plugins)

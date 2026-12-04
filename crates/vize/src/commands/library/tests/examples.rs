@@ -109,3 +109,61 @@ fn tampered_or_colliding_examples_are_rejected() {
         "{collision}"
     );
 }
+
+#[test]
+fn example_only_updates_are_visible_only_when_examples_are_owned() {
+    for with_examples in [false, true] {
+        let project = Project::new();
+        registry_with_example(&project);
+        let args = if with_examples {
+            vec!["pull", "rating", "--with-examples"]
+        } else {
+            vec!["pull", "rating"]
+        };
+        project.run_with(&["ui"], &args).unwrap();
+        let status = project.json(&["ui"], &["status"]);
+        let rating = status["items"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|item| item["name"] == "rating")
+            .unwrap();
+        assert_eq!(rating["upstream"], "up-to-date");
+
+        let source = EXAMPLE_SOURCE.replace("Five-star rating.", "Updated interaction example.");
+        let dir = project.registry("ui");
+        fs::write(dir.join("files").join(EXAMPLE), &source).unwrap();
+        let path = dir.join("registry.json");
+        let mut manifest: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        let rating = manifest["items"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|item| item["name"] == "rating")
+            .unwrap();
+        rating["examples"][0]["sha256"] = json!(sha256_hex(source.as_bytes()).as_str());
+        rating["examples"][0]["size"] = json!(source.len());
+        fs::write(path, serde_json::to_vec_pretty(&manifest).unwrap()).unwrap();
+
+        let expected = if with_examples {
+            "update-available"
+        } else {
+            "up-to-date"
+        };
+        for command in ["status", "outdated"] {
+            let report = project.json(&["ui"], &["--offline", command]);
+            let rating = report["items"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|item| item["name"] == "rating" || item["item"] == "ui:rating")
+                .unwrap();
+            let field = if command == "status" {
+                "upstream"
+            } else {
+                "state"
+            };
+            assert_eq!(rating[field], expected, "{command}: {report}");
+        }
+    }
+}

@@ -5,6 +5,8 @@ import { test } from "node:test";
 
 import { parseAllDocuments } from "yaml";
 
+import { sourceLibraryNames } from "../../tools/support/lib/packages.ts";
+
 const root = new URL("../../", import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, root));
 
@@ -15,7 +17,10 @@ void test("modular libraries add only their importers, browser test tools, and b
   assert.equal(record.nativeAcceptanceCredit, false);
   for (const entry of record.files) {
     const before = read(entry.before.source);
-    const after = read(entry.path);
+    const after =
+      entry.path === "pnpm-lock.yaml"
+        ? read("tests/_fixtures/tooling/application-lib-dependencies/pnpm-lock.yaml.before.txt")
+        : read(entry.path);
     for (const [bytes, binding] of [
       [before, entry.before],
       [after, entry.after],
@@ -83,4 +88,44 @@ void test("modular libraries add only their importers, browser test tools, and b
     }
     assert.deepEqual(current, previous);
   }
+});
+
+void test("application libraries add only five source importers and preserve the complete frozen predecessor", () => {
+  const record = JSON.parse(
+    read("tests/_fixtures/tooling/application-lib-dependencies/transition.json").toString(),
+  );
+  assert.equal(record.schema, "vize.sourceLibraryImporters.v1");
+  assert.equal(record.nativeAcceptanceCredit, false);
+  assert.deepEqual(
+    record.importers,
+    sourceLibraryNames
+      .filter((name) => name !== "button" && name !== "events")
+      .map((name) => `npm/lib/${name}`),
+  );
+  const before = read(record.before.source);
+  const after = read(record.after.path);
+  for (const [bytes, binding] of [
+    [before, record.before],
+    [after, record.after],
+  ] as const) {
+    assert.equal(bytes.length, binding.bytes);
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), binding.sha256);
+  }
+  const previous = parseAllDocuments(before.toString()).map((document) => document.toJS());
+  const current = parseAllDocuments(after.toString()).map((document) => document.toJS());
+  const graph = current.find((document) => document.importers?.tools);
+  const prior = previous.find((document) => document.importers?.tools);
+  let inverse = after.toString();
+  for (const importer of record.importers) {
+    assert.equal(prior.importers[importer], undefined);
+    assert.deepEqual(graph.importers[importer], prior.importers["npm/lib/events"]);
+    delete graph.importers[importer];
+    const escaped = importer.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const block = new RegExp(`\\n  ${escaped}:\\n[\\s\\S]*?(?=\\n  \\S|\\npackages:|$)`, "g");
+    const matches = [...inverse.matchAll(block)];
+    assert.equal(matches.length, 1, importer);
+    inverse = inverse.replace(block, "");
+  }
+  assert.deepEqual(current, previous);
+  assert.equal(inverse, before.toString());
 });

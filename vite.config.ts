@@ -91,6 +91,9 @@ const config = {
     quoteProps: "preserve",
     ignorePatterns: [
       ...localGeneratedIgnorePatterns,
+      // Source-owned SFCs use Vize's native formatter and opinionated lint together.
+      // crates/vize/tests/library_source_packages.rs enforces both on the whole tree.
+      "npm/lib/**/*.vue",
       "**/__snapshots__/**",
       "**/__snapshot__/**",
       testOutputIgnorePattern,
