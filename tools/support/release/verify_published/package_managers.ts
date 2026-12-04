@@ -36,7 +36,7 @@ type Command = readonly [executable: string, ...args: string[]];
 
 interface PackageManager {
   name: "npm" | "pnpm" | "yarn" | "bun";
-  command: Command;
+  readonly command: Command;
   lockfile: string;
   /** Settings a project needs to install a version published moments ago. */
   settings: Readonly<Record<string, string>>;
@@ -58,7 +58,10 @@ export function packageManagers(tools: string): readonly PackageManager[] {
   return [
     {
       name: "npm",
-      command: [process.execPath, npmCli()],
+      // Read on use: listing the managers must work under a Node.js that ships no npm.
+      get command(): Command {
+        return [process.execPath, npmCli()];
+      },
       lockfile: "package-lock.json",
       settings: {},
     },
