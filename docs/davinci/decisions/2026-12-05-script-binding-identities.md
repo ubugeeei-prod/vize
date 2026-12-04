@@ -33,3 +33,20 @@ normal CLI time/memory/size observations remain required. The added empty
 table changes observer storage; allocation-free plain names alone do not
 prove a performance result. This change does not complete native script
 analysis or the full Davinci migration.
+
+The unchanged production base `9c51bffef517f75d4cc92010781a633377960fc6`
+fails all four added public SFC tests when only the new tests and their
+inputs/goldens are copied into an isolated checkout. Its complete observed
+SSR packet is retained separately as `baseline.observation.json`; it renders
+through `_ctx.count` and registers raw escaped binding names. The corrected
+packet reads `$setup.count` and registers `count`/`r`.
+
+Both whole modules are loaded unmodified by real Vue 3.5.35 and
+3.6.0-beta.10 SSR runtimes using their own matching server-renderer packages.
+The before module renders `<p></p>` with the undefined `count` warning; the
+after module renders `<p>雪🌸</p>` without warnings. The runtime test checks
+the complete HTML/warning observations and authenticates the stored packets
+and module bytes against the capture receipt. The Rust law separately
+requires the actual current compiler to reproduce the complete after packet.
+These local functional observations do not qualify performance or hosted
+protected delivery.
