@@ -45,3 +45,9 @@ fn push_control_escape(output: &mut String, byte: u8) {
 
 #[cfg(test)]
 mod tests;
+
+// Semantic JavaScript values are opt-in; the legacy emitter stays unconditional.
+#[cfg(feature = "js-string-values")]
+mod value;
+#[cfg(feature = "js-string-values")]
+pub use value::{JsStringCodeUnits, JsStringValue, push_js_string_value_literal};

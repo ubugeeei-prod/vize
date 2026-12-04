@@ -77,11 +77,40 @@ const Dashboard = (): JSX.Element => (
   </section>
 );"#;
 
+/// An ordinary classic callback: ownership discovery must keep this path cheap.
+const CLASSIC_PLAIN_JSX: &str = r#"const App = () => (
+  <section class="metrics">
+    <h1>{title}</h1>
+    <ul>{metrics.map(function (metric, index) {
+      return <li key={metric.id} class="metric" data-index={index}>
+        <span class="label">{metric.label}</span>
+        <strong class="value">{metric.value}</strong>
+      </li>;
+    })}</ul>
+  </section>
+);"#;
+
+/// A callback whose original function owns `arguments`. These are compile-time
+/// workloads; runtime correctness is tested separately from Criterion timing.
+const CLASSIC_OWNED_JSX: &str = r#"const App = () => (
+  <section class="metrics">
+    <h1>{title}</h1>
+    <ul>{metrics.map(function (metric, index) {
+      return <li key={metric.id} class="metric" data-index={arguments[1]}>
+        <span class="label">{metric.label}</span>
+        <strong class="value">{metric.value}</strong>
+      </li>;
+    })}</ul>
+  </section>
+);"#;
+
 /// The cases shared across every benchmark group: `(name, source, lang)`.
 const CASES: &[(&str, &str, JsxLang)] = &[
     ("small_jsx", SMALL_JSX, JsxLang::Jsx),
     ("medium_jsx", MEDIUM_JSX, JsxLang::Jsx),
     ("medium_tsx", MEDIUM_TSX, JsxLang::Tsx),
+    ("classic_plain_jsx", CLASSIC_PLAIN_JSX, JsxLang::Jsx),
+    ("classic_owned_jsx", CLASSIC_OWNED_JSX, JsxLang::Jsx),
 ];
 
 fn bench_lower(c: &mut Criterion) {

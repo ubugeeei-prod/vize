@@ -1,0 +1,25 @@
+import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+
+function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
+  return (_openBlock(), _createElementBlock("div", null, _toDisplayString($setup.props.a), 1 /* TEXT */))
+}
+
+export default {
+  __name: 'Layout',
+  props: {
+    a: { type: String, required: true },
+    b: { type: String, required: false }
+  },
+  render: _sfc_render,
+  setup(__props, { expose: __expose }) {
+  __expose();
+
+const props = __props
+
+const __returned__ = { props }
+Object.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })
+return __returned__
+}
+
+}

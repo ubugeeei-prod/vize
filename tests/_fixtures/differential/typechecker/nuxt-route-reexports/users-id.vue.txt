@@ -1,0 +1,10 @@
+<script setup lang="ts">
+import { useRoute } from '#imports';
+
+const route = useRoute();
+const id: string = route.params.id;
+</script>
+
+<template>
+  <p>{{ id }}</p>
+</template>

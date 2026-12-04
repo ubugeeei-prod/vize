@@ -64,11 +64,7 @@ pub(super) fn plan(
         let Statement::ImportDeclaration(import) = statement else {
             continue;
         };
-        if !matches!(
-            import.source.value.as_str(),
-            "vue-router" | "vue-router/auto" | "vue-router/experimental"
-        ) || import.import_kind == ImportOrExportKind::Type
-        {
+        if import.import_kind == ImportOrExportKind::Type {
             continue;
         }
         for specifier in import.specifiers.iter().flatten() {
@@ -81,6 +77,7 @@ pub(super) fn plan(
                     // useRoute still belongs to the stable entry in Router 5.4.
                     ("vue-router/experimental", "definePage") => true,
                     ("vue-router" | "vue-router/auto", "useRoute" | "definePage") => true,
+                    ("#imports" | "#app", "useRoute") => true,
                     _ => false,
                 }
                 && let Some(symbol) = specifier.local.symbol_id.get()

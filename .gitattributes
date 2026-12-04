@@ -307,3 +307,6 @@ tools/benchmarks/fixtures/client-vue-resolution-13795/** -text
 tests/_fixtures/differential/compiler/imported-props-aliased-specifier/** -text
 tests/_fixtures/differential/compiler/imported-props-module-scoped-names/** -text
 tests/_fixtures/differential/compiler/vue-declaration-props-13577/** -text
+tests/_fixtures/differential/compiler/props-trailing-line-comment/** -text
+tests/_fixtures/differential/typechecker/nuxt-route-reexports/** -text
+tests/_fixtures/differential/jsx/fragment-whitespace-successor/** -text

@@ -1,7 +1,7 @@
 //! Per-workspace-folder configuration contexts for multi-root sessions.
 //!
 //! `initialize` may carry several `workspaceFolders` (#3240). The primary
-//! root (rootUri, or the first folder) initializes the primary owner. Native
+//! root (rootUri, or the first file folder) initializes the primary owner. Native
 //! document requests use isolated lazy project owners, while capabilities
 //! cover the session's composite roots. Each folder gets its own linter context:
 //! a folder that ships its own `vite.config.*` uses that config, and a
@@ -139,19 +139,19 @@ impl ServerState {
         roots
     }
 
-    /// Resolve the primary workspace root from `initialize`: `rootUri` when
-    /// present, otherwise the first workspace folder.
+    /// Resolve the primary workspace root from `initialize`: a usable file
+    /// `rootUri`, otherwise the first workspace folder with a file URI.
     pub(crate) fn primary_workspace_path(&self, params: &InitializeParams) -> Option<PathBuf> {
         params
             .root_uri
             .as_ref()
-            .and_then(|u| u.to_file_path().ok())
+            .and_then(workspace_file_path)
             .or_else(|| {
-                params
-                    .workspace_folders
-                    .as_ref()
-                    .and_then(|f| f.first())
-                    .and_then(|f| f.uri.to_file_path().ok())
+                params.workspace_folders.as_ref().and_then(|folders| {
+                    folders
+                        .iter()
+                        .find_map(|folder| workspace_file_path(&folder.uri))
+                })
             })
     }
 
@@ -286,8 +286,16 @@ impl ServerState {
 fn folder_roots(folders: &[WorkspaceFolder]) -> Vec<PathBuf> {
     folders
         .iter()
-        .filter_map(|folder| folder.uri.to_file_path().ok())
+        .filter_map(|folder| workspace_file_path(&folder.uri))
         .collect()
+}
+
+fn workspace_file_path(uri: &Url) -> Option<PathBuf> {
+    // Url::to_file_path also converts hierarchical virtual URIs such as memfs.
+    // Only file URIs identify local configuration and native project roots.
+    (uri.scheme() == "file")
+        .then(|| uri.to_file_path().ok())
+        .flatten()
 }
 
 fn deepest_enclosing_folder<'a>(

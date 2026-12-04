@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "devDependencies": {
+    "nuxt": "4.7.1",
+    "tsrs": "7.1.0-beta.tsrs9",
+    "vize": "0.838.0",
+    "vue-tsc": "3.3.14"
+  }
+}

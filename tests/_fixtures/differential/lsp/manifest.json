@@ -6303,6 +6303,55 @@
       }
     },
     {
+      "id": "lsp/source-session/first-file-workspace-14345",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "first-file-workspace-14345",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "sha256": "fba6fed5365ec15fa93006c7bdb06499cc38b7983b42ae557636bef020431045"
+          },
+          {
+            "path": "vite.config.mjs.txt",
+            "sha256": "15f1cc8d4f41c2d1ed994aa8595e81d07d32571f5cc309d47c1fde1205a44fc1"
+          },
+          {
+            "path": "initialize.json",
+            "sha256": "a166ea86fa43d27eb9c9ba8a0e37e7ce68180c72fa3cbb007add119a15cc723b"
+          }
+        ]
+      },
+      "case": {
+        "path": "first-file-workspace-14345/case.json",
+        "sha256": "081c5dd9592e178f0f7cc4d3d5693faf615abd26b990de4cb49df1cd3020a79a"
+      },
+      "requestCount": 0,
+      "initializationOptions": {
+        "lint": false,
+        "typecheck": false,
+        "ecosystem": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "js"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/source-session/local-completion-resolve-10592",
       "state": "active",
       "targets": [

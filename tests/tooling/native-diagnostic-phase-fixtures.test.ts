@@ -131,3 +131,43 @@ test("the shared report requires the current phase contract beside ordinary fixe
   assert.equal(report(true).products[0]?.state, "new-inputs-registered");
   assert(report(true).products[0]?.cases.includes(DIAGNOSTIC_PHASE_ID));
 });
+
+test("the reviewed provenance peer retains the admitted bodies and both source authorities", () => {
+  const source = "crates/vize_canon/src/lsp_client/diagnostics/provenance/tests.rs";
+  const archive = `tests/_fixtures/byte-custody/${source}`;
+  const admitted = fs.readFileSync(archive, "utf8");
+  const current = fs.readFileSync(source, "utf8");
+  const firstTest = "#[test]\nfn warm_read_view_borrows_retained_sources_and_project_metadata()";
+  const at = admitted.indexOf(firstTest);
+  assert(at >= 0);
+  assert(
+    current.includes(admitted.slice(at).trimEnd()),
+    "all four admitted test bodies remain live",
+  );
+  assert.deepEqual(validate().ids, [DIAGNOSTIC_PHASE_ID]);
+  for (const changed of [source, archive]) {
+    assert.throws(() =>
+      validate(rows, (side, path) =>
+        side === "head" && path === changed
+          ? Buffer.from("unreviewed current or archived peer")
+          : read(side, path),
+      ),
+    );
+    assert.throws(() =>
+      validate(rows, (side, path) =>
+        side === "head" && path === changed ? null : read(side, path),
+      ),
+    );
+  }
+});
+
+test("a historical provenance selector or digest cannot be rewritten to admit another consumer", () => {
+  const source = "crates/vize_canon/src/lsp_client/diagnostics/provenance/tests.rs";
+  for (const field of ["selector", "sha256", "source"] as const) {
+    const candidate = structuredClone(rows);
+    const consumer = candidate[0].tests.find((test: { source: string }) => test.source === source);
+    assert(consumer);
+    consumer[field] = field === "sha256" ? "0".repeat(64) : "unregistered-consumer";
+    assert.throws(() => validate(candidate), "original phase registration remains immutable");
+  }
+});

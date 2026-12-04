@@ -61,3 +61,68 @@ fn reported_interface_props_ignore_comment_delimiters() {
         }
     }
 }
+
+#[test]
+fn trailing_line_comments_preserve_runtime_props() {
+    let reported = include_str!(
+        "../../../../../../tests/_fixtures/differential/compiler/props-trailing-line-comment/App.vue.txt"
+    );
+    for declaration in ["interface Props", "type Props ="] {
+        for (ending, newline) in [
+            ("lf", "\n"),
+            ("crlf", "\r\n"),
+            ("cr", "\r"),
+            ("line-separator", "\u{2028}"),
+            ("paragraph-separator", "\u{2029}"),
+        ] {
+            let source = reported
+                .replace("interface Props", declaration)
+                .replace('\n', newline);
+            let control = source.replace(" // note", "");
+            for ssr in [false, true] {
+                let options = SfcCompileOptions {
+                    parse: SfcParseOptions {
+                        filename: "Layout.vue".into(),
+                        ..Default::default()
+                    },
+                    template: TemplateCompileOptions {
+                        ssr,
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                };
+                let compile = |source: &str| {
+                    let descriptor = parse_sfc(source, options.parse.clone()).unwrap();
+                    let result = compile_sfc_for_adapter_with_project(
+                        &descriptor,
+                        options.clone(),
+                        Default::default(),
+                        Default::default(),
+                        Default::default(),
+                        SfcScriptOutputMode::SeparateTemplate,
+                        Default::default(),
+                        false,
+                        None,
+                    )
+                    .unwrap();
+                    assert!(result.errors.is_empty(), "{:?}", result.errors);
+                    assert!(result.warnings.is_empty(), "{:?}", result.warnings);
+                    result.code
+                };
+                let target = if ssr { "ssr" } else { "dom" };
+                let expected = std::fs::read_to_string(
+                    std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                        .join("../../tests/_fixtures/differential/compiler/props-trailing-line-comment")
+                        .join(format!("{target}-{ending}.expected.txt")),
+                )
+                .unwrap();
+                assert_eq!(compile(&control).as_str(), expected);
+                assert_eq!(
+                    compile(&source).as_str(),
+                    expected,
+                    "{declaration}, {newline:?}, ssr={ssr}"
+                );
+            }
+        }
+    }
+}

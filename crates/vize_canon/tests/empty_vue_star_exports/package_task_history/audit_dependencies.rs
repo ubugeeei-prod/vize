@@ -20,6 +20,8 @@ fn record() -> Value {
 }
 
 pub(crate) fn before_audit_dependencies(path: &str, body: &[u8]) -> Option<Vec<u8>> {
+    let successor = super::dompurify_security::before_dompurify_security(path, body);
+    let body = successor.as_deref().unwrap_or(body);
     let record = record();
     let entry = record["files"]
         .as_array()?
