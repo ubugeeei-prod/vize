@@ -32,6 +32,10 @@ export type TextMateGrammar = {
     stoppedEarly?: boolean;
     tokens: Array<{ endIndex: number; scopes: string[]; startIndex: number }>;
   };
+};
+
+/** A loaded grammar, which also yields each token's language id. */
+export type TextMateLanguageGrammar = TextMateGrammar & {
   /** Binary tokens: `[startIndex, metadata, …]`; the low 8 metadata bits are the language id. */
   tokenizeLine2(lineText: string, prevState: unknown): { ruleStack: unknown; tokens: Uint32Array };
 };
@@ -103,13 +107,13 @@ export async function loadVueTextMateGrammar(
     },
   });
 
-  let grammar: TextMateGrammar;
+  let grammar: TextMateLanguageGrammar;
   try {
     const loaded = (await (embeddedLanguages == null
       ? registry.loadGrammar(scopeName)
       : registry.loadGrammarWithConfiguration(scopeName, 1, {
           embeddedLanguages,
-        }))) as TextMateGrammar | null;
+        }))) as TextMateLanguageGrammar | null;
     assert.ok(loaded, `failed to load TextMate grammar ${scopeName}`);
     grammar = loaded;
   } catch (error) {
