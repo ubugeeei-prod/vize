@@ -1,0 +1,137 @@
+name: L0 root-span resident correctness 20261204
+on:
+  push:
+    branches: [test/l3-resident-root-span-correctness-20261204]
+permissions:
+  contents: read
+jobs:
+  correctness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    env:
+      CARGO_BUILD_JOBS: "2"
+      CARGO_INCREMENTAL: "0"
+      CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+      C_SOURCE: 7cd651198ea073cfa63c8c0c236099d02f00f12f
+    defaults:
+      run:
+        shell: bash
+        working-directory: source
+    steps:
+      - name: Check out the frozen validation tools
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: 2
+        with:
+          ref: ${{ github.sha }}
+          path: tools-checkout
+          persist-credentials: false
+          sparse-checkout: tools/qualification/l3-resident
+      - name: Check out the actual product source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        timeout-minutes: 3
+        with:
+          ref: 7cd651198ea073cfa63c8c0c236099d02f00f12f
+          fetch-depth: 8
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        timeout-minutes: 2
+        with:
+          node-version: 24.14.0
+      - name: Record actual source, runner and toolchain identities
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+          mkdir evidence
+          test "$(git rev-parse HEAD)" = "$C_SOURCE"
+          test -z "$(git status --porcelain --untracked-files=no)"
+          git rev-parse HEAD HEAD^{tree} > evidence/source.txt
+          git merge-base --is-ancestor 9b4af6523004ea4a5389fd1c1d91ee7dcd4005cb HEAD
+          git diff 9b4af6523004ea4a5389fd1c1d91ee7dcd4005cb..HEAD --stat > evidence/source-diff.txt
+          sha256sum Cargo.lock crates/vize_incremental/providers/graph/Cargo.lock rust-toolchain.toml crates/vize_incremental/examples/resident_static_ab/main.rs crates/vize_incremental/examples/resident_static_ab/witness.rs ../tools-checkout/tools/qualification/l3-resident/validate.mts davinci/vize_l0/src/source_frame.rs davinci/vize_l0/src/source_frame/tests/span.rs crates/vize_incremental/src/template/cursor.rs ../tools-checkout/tools/qualification/l3-resident/fixtures/cargo-1.100-l3-all.jsonl > evidence/inputs.sha256
+          uname -a > evidence/host.txt
+          lscpu >> evidence/host.txt
+          df -h >> evidence/host.txt
+          test "$(node --version)" = v24.14.0
+          node --version > evidence/node.txt
+          node ../tools-checkout/tools/qualification/l3-resident/validate.mts --self-test | tee evidence/validator-controls.log
+          rustup toolchain install 2>&1 | tee evidence/rustup.log
+          rustc -Vv > evidence/rustc.txt
+          cargo -Vv > evidence/cargo.txt
+          git --version > evidence/git.txt
+          git ls-files -z -- '*.vue' > evidence/corpus.paths0
+          cargo metadata --locked --format-version 1 --features vize_incremental/resident-template-passes > evidence/metadata.json
+      - name: Test the actual L0 source-frame API and lifetime examples
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+          cargo test --locked --profile ci -p vize_l0 --lib source_frame::tests:: -- --nocapture --test-threads=1 2>&1 | tee evidence/l0-source-frame.log
+          cargo test --locked --profile ci -p vize_l0 --doc source_frame:: -- --nocapture --test-threads=1 2>&1 | tee evidence/l0-source-frame-doc.log
+      - name: Check and test the query-only L3 feature
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+          cargo clippy --locked --profile ci -p vize_l3 --features template-queries --lib --no-deps -- -D warnings 2>&1 | tee evidence/l3-query-clippy.log
+          cargo test --locked --profile ci -p vize_l3 --features template-queries --lib decision::template_queries:: -- --nocapture --test-threads=1 2>&1 | tee evidence/l3-query.log
+      - name: Check and test the combined L3 features
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+          cargo clippy --locked --profile ci -p vize_l3 --features template-queries,static-hoist-decisions,client-server-decisions --lib --no-deps -- -D warnings 2>&1 | tee evidence/l3-combined-clippy.log
+          cargo test --locked --profile ci -p vize_l3 --features template-queries,static-hoist-decisions,client-server-decisions --lib decision::template_queries:: -- --nocapture --test-threads=1 2>&1 | tee evidence/l3-combined.log
+      - name: Run every combined L3 unit from the same physical listed binary
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+          cargo test --locked --profile ci -p vize_l3 --features template-queries,static-hoist-decisions,client-server-decisions --lib --no-run --message-format=json > evidence/l3-all-build.jsonl 2> evidence/l3-all-build.stderr
+          L3_ALL_BIN="$(node ../tools-checkout/tools/qualification/l3-resident/validate.mts --l3-binary evidence/l3-all-build.jsonl "$PWD")"
+          printf '%s\n' "$L3_ALL_BIN" > evidence/l3-all-binary.path
+          sha256sum "$L3_ALL_BIN" > evidence/l3-all-binary.before.sha256
+          "$L3_ALL_BIN" --list > evidence/l3-all.list.log 2> evidence/l3-all.list.stderr
+          "$L3_ALL_BIN" --show-output --test-threads=1 > evidence/l3-all.log 2> evidence/l3-all.stderr
+          sha256sum "$L3_ALL_BIN" > evidence/l3-all-binary.after.sha256
+          cmp evidence/l3-all-binary.before.sha256 evidence/l3-all-binary.after.sha256
+      - name: Preserve the original five static-hoist integration and mandatory smoke corpus checks
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+          export VIZE_DAVINCI_DIFFERENTIAL_CORPUS="$PWD"
+          cargo test --locked --profile ci -p vize_l3 --features template-queries,static-hoist-decisions,client-server-decisions --test static_hoist_decisions -- --show-output --test-threads=1 2>&1 | tee evidence/static-hoist.log
+      - name: Check and test the actual resident consumer
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+          cargo clippy --locked --profile ci -p vize_incremental --features resident-template-passes --lib --example resident_static_ab --no-deps -- -D warnings 2>&1 | tee evidence/resident-clippy.log
+          cargo test --locked --profile ci -p vize_incremental --features resident-template-passes --lib template::tests:: -- --nocapture --test-threads=1 2>&1 | tee evidence/resident.log
+      - name: Compare every tracked Vue frame to the independent original producer
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+          export VIZE_TEMPLATE_PASS_INPUTS="$PWD/evidence/corpus.paths0"
+          cargo test --locked --profile ci -p vize_incremental --features resident-template-passes --lib template::tests::original_files_match_clean_semantic_rows_and_complete_diagnostics -- --ignored --exact --show-output --test-threads=1 2>&1 | tee evidence/corpus.log
+      - name: Validate the public request adapter without measurement windows
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
+          cargo run --locked --profile ci -p vize_incremental --features resident-template-passes --example resident_static_ab -- validate > evidence/adapter.jsonl 2> evidence/adapter.stderr
+          node ../tools-checkout/tools/qualification/l3-resident/validate.mts evidence | tee evidence/validation.json
+          git diff --exit-code
+          df -h > evidence/disk-final.txt
+      - name: Retain all available raw results, including first failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        timeout-minutes: 3
+        with:
+          name: l3-resident-correctness-${{ github.run_id }}-${{ github.run_attempt }}
+          path: source/evidence/
+          if-no-files-found: error
+          retention-days: 14
