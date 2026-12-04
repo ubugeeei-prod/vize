@@ -8,6 +8,10 @@ import type { CommandEvidence } from "./patina-command.ts";
 import { array, object, parseJson, requiredEnv, sha256, string, writeJson } from "./patina-profile-support.ts";
 
 const FILES = ["/usr/include/valgrind/valgrind.h", "/usr/include/valgrind/callgrind.h", "/usr/bin/valgrind", "/usr/bin/valgrind.bin", "/usr/libexec/valgrind/callgrind-amd64-linux", "/usr/bin/strace"];
+export const STRACE_REINSTALL_ARGV = ["sudo", "apt-get", "install", "-y", "--no-install-recommends", "--reinstall", "strace=6.8-0ubuntu2"] as const;
+export function validateToolPackageVersions(stdout: string): void {
+  assert.equal(stdout, "binutils 2.42-4ubuntu2.11 install ok installed\nstrace 6.8-0ubuntu2 install ok installed\nvalgrind 1:3.22.0-0ubuntu3 install ok installed\n", "tool package drift from the retained first-run versions refuses qualification");
+}
 function gnuplotSnapshot(): { path: string; realpath: string; sha256: string } | null {
   const path = "/usr/bin/gnuplot";
   return existsSync(path) ? { path, realpath: realpathSync(path), sha256: sha256(readFileSync(path)) } : null;
@@ -35,7 +39,10 @@ export function authenticateValgrindTools(root: string): void {
     run("apt-tools", ["sudo", "apt-get", "install", "-y", "--no-install-recommends", "valgrind", "strace", "binutils"]);
     receipt.initialGnuplot = { fixedGuestPath: gnuplotSnapshot(), normalPath: process.env.PATH ?? null, scope: "Availability recorded before every normal compile/sample; no GNUplot installation until all normal outputs are retained" };
     receipt.packageVersions = run("package-versions", ["dpkg-query", "-W", "-f=${Package} ${Version} ${Status}\n", "valgrind", "strace", "binutils"]).stdout;
-    assert.match(String(receipt.packageVersions), /valgrind .*install ok installed/u);
+    validateToolPackageVersions(String(receipt.packageVersions));
+    run("strace-reinstall", [...STRACE_REINSTALL_ARGV]);
+    receipt.packageVersionsAfterReinstall = run("package-versions-after-reinstall", ["dpkg-query", "-W", "-f=${Package} ${Version} ${Status}\n", "valgrind", "strace", "binutils"]).stdout;
+    assert.equal(receipt.packageVersionsAfterReinstall, receipt.packageVersions, "reinstall must preserve every authenticated tool package version");
     assert.equal(run("package-verification", ["dpkg", "-V", "valgrind", "strace"]).stdout, "");
     receipt.packageOwnership = run("package-ownership", ["dpkg-query", "-S", ...FILES]).stdout;
     for (const path of FILES) assert(String(receipt.packageOwnership).includes(": " + path));

@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import { authenticateCargoConfigSearch, callbackCases, callbackControls, SOURCE_CARGO_CONFIG_SHA, u64, validateGlobalCargoConfig } from "./patina-directive-callback.ts";
 import { object, sha256 } from "./patina-profile-support.ts";
+import { STRACE_REINSTALL_ARGV, validateToolPackageVersions } from "./patina-directive-valgrind.ts";
 const cases = callbackCases();
 const packet = () => cases.map((row) => ({ d: row.d, n: row.n, total: row.total, work: row.work, metadata: row.metadata, executions: "1" }));
 const stdout = (rows: unknown[]) => rows.map((row) => "CONTROL " + JSON.stringify(row)).join("\n") + "\n";
@@ -54,4 +55,14 @@ test("source or driver config bytes cannot borrow the known source path", () => 
     try { writeFileSync(join(fixture[side], ".cargo/config.toml"), '[profile.release]\nlto = "thin"\n'); assert.throws(() => authenticateCargoConfigSearch(fixture.root, fixture.source, fixture.home, wild), /source\/driver Cargo config differs/u); }
     finally { rmSync(fixture.directory, { recursive: true }); }
   }
+});
+test("tool package versions match the exact retained first-run rows and reject drift or missing packages", () => {
+  const actual = "binutils 2.42-4ubuntu2.11 install ok installed\nstrace 6.8-0ubuntu2 install ok installed\nvalgrind 1:3.22.0-0ubuntu3 install ok installed\n";
+  validateToolPackageVersions(actual);
+  for (const changed of [actual.replace("2.42-4ubuntu2.11", "2.42-4ubuntu2.12"), actual.replace("6.8-0ubuntu2", "6.8-0ubuntu2.1"), actual.replace("1:3.22.0-0ubuntu3", "1:3.22.0-0ubuntu4"), actual.replace("install ok installed", "deinstall ok config-files"), actual.split("\n").slice(1).join("\n"), actual.trimEnd()]) assert.throws(() => validateToolPackageVersions(changed));
+});
+test("same-version strace reinstall precedes unchanged complete verification and retains the version comparison", () => {
+  assert.deepEqual(STRACE_REINSTALL_ARGV, ["sudo", "apt-get", "install", "-y", "--no-install-recommends", "--reinstall", "strace=6.8-0ubuntu2"]);
+  const source = readFileSync(new URL("./patina-directive-valgrind.ts", import.meta.url), "utf8"), before = source.indexOf('validateToolPackageVersions(String(receipt.packageVersions));'), reinstall = source.indexOf('run("strace-reinstall", [...STRACE_REINSTALL_ARGV]);'), after = source.indexOf('assert.equal(receipt.packageVersionsAfterReinstall, receipt.packageVersions,'), verification = source.indexOf('assert.equal(run("package-verification", ["dpkg", "-V", "valgrind", "strace"]).stdout, "");');
+  assert(before >= 0 && before < reinstall && reinstall < after && after < verification);
 });
