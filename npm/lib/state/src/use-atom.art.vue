@@ -7,7 +7,7 @@ defineArt(StateExample, { title: "Atom state", status: "ready" });
 </script>
 
 <art>
-  <variant name="Local counter" default :play="counter">
+  <variant default name="Local counter" :play="counter">
     <StateExample />
   </variant>
 </art>

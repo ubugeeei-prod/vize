@@ -64,6 +64,8 @@ npm/lib/
 
 実装と使用例は `vize lint --preset opinionated --max-warnings 0 npm/lib` を基準にします。
 props の既定値は分割代入に記述し、`withDefaults` は使いません。
+SFC の整形は `vize fmt --no-config --check 'npm/lib/**/*.vue'` で確認します。
+既定のネイティブ整形と opinionated lint を、どちらも CI で検証します。
 
 - [バンドルサイズ](../../docs/project/lib/bundle-size.md)
 

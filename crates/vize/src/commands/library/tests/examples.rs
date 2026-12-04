@@ -151,7 +151,7 @@ fn example_only_updates_are_visible_only_when_examples_are_owned() {
             "up-to-date"
         };
         for command in ["status", "outdated"] {
-            let report = project.json(&["ui"], &[command]);
+            let report = project.json(&["ui"], &["--offline", command]);
             let rating = report["items"]
                 .as_array()
                 .unwrap()

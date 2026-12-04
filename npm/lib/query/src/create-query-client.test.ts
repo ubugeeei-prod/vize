@@ -24,7 +24,9 @@ it("canonicalizes structural keys and rejects values that would collide silently
   expect(queryKey(["users", { page: 1, sort: "name" }])).toBe(
     queryKey(["users", { sort: "name", page: 1 }]),
   );
-  const invalid = [[undefined], [NaN], [new Date()], [Symbol("key")], [() => 1], new Array(2)];
+  const sparse: unknown[] = [];
+  sparse.length = 2;
+  const invalid = [[undefined], [NaN], [new Date()], [Symbol("key")], [() => 1], sparse];
   for (const key of invalid) expect(() => queryKey(key as QueryKey)).toThrow(TypeError);
   const cycle: unknown[] = [];
   cycle.push(cycle);

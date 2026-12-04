@@ -106,7 +106,11 @@ export const testedPackages = [
 
 export const floatingPromiseTestPatterns = ["tests/**/*.ts"];
 
-const taskConfigInputs = ["vite.config.ts", "tools/config/vite-plus/**", "tools/support/lib/packages.ts"];
+const taskConfigInputs = [
+  "vite.config.ts",
+  "tools/config/vite-plus/**",
+  "tools/support/lib/packages.ts",
+];
 const toolingInputs = [
   "package.json",
   ...taskConfigInputs,

@@ -7,7 +7,7 @@ defineArt(DialogExample, { title: "Dialog", status: "ready" });
 </script>
 
 <art>
-  <variant name="Profile form" default :play="dialogForm">
+  <variant default name="Profile form" :play="dialogForm">
     <DialogExample />
   </variant>
 </art>

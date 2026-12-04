@@ -7,7 +7,7 @@ defineArt(EventListenerExample, { title: "Event listener", status: "ready" });
 </script>
 
 <art>
-  <variant name="Subscription" default :play="subscription">
+  <variant default name="Subscription" :play="subscription">
     <EventListenerExample />
   </variant>
 </art>

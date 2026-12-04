@@ -7,7 +7,7 @@ defineArt(ValidationExample, { title: "Schema validation", status: "ready" });
 </script>
 
 <art>
-  <variant name="Transformed input" default :play="validInput">
+  <variant default name="Transformed input" :play="validInput">
     <ValidationExample />
   </variant>
 </art>

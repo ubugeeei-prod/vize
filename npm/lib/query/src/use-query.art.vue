@@ -7,7 +7,7 @@ defineArt(QueryExample, { title: "Query cache", status: "ready" });
 </script>
 
 <art>
-  <variant name="Cached message" default :play="sharedQuery">
+  <variant default name="Cached message" :play="sharedQuery">
     <QueryExample />
   </variant>
 </art>

@@ -20,4 +20,4 @@ defineQuery({ key: [undefined], load: async () => 1 });
 const mutation = useMutation(async (_signal, id: string, count: number) => ({ id, count }));
 expectTypeOf(mutation.mutate("one", 2)).toEqualTypeOf<Promise<{ id: string; count: number }>>();
 // @ts-expect-error Mutation arguments are inferred as a tuple.
-mutation.mutate(2, "one");
+void mutation.mutate(2, "one");

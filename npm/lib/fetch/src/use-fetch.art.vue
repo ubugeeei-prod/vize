@@ -7,7 +7,7 @@ defineArt(FetchExample, { title: "HTTP request", status: "ready" });
 </script>
 
 <art>
-  <variant name="Request state" default :play="requestState">
+  <variant default name="Request state" :play="requestState">
     <FetchExample />
   </variant>
 </art>

@@ -12,6 +12,6 @@ const state = useFetch(async (_signal, id: number) => String(id));
 expectTypeOf(state.execute(1)).toEqualTypeOf<Promise<string>>();
 expectTypeOf(state.data.value).toEqualTypeOf<string | undefined>();
 // @ts-expect-error The operation's arguments remain typed.
-state.execute("wrong");
+void state.execute("wrong");
 // @ts-expect-error Public state is read-only.
 state.data.value = "wrong";

@@ -77,10 +77,11 @@ interface MuseaPlayContext {
   readonly expect: <T>(actual: T) => MuseaExpectation<T>;
   /** Retry an assertion until it passes or its deadline expires. Defaults to 1000 ms. */
   waitFor<T>(
+    this: void,
     assert: () => T | Promise<T>,
     options?: { timeout?: number; interval?: number },
   ): Promise<T>;
-  step<T>(name: string, run: () => T | Promise<T>): Promise<T>;
+  step<T>(this: void, name: string, run: () => T | Promise<T>): Promise<T>;
 }
 
 type MuseaPlay = (context: MuseaPlayContext) => void | Promise<void>;
