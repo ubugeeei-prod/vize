@@ -28,7 +28,7 @@ use vize_l0::{Allocator, String, config::VueVersion};
 
 mod compile_history {
     pub(crate) mod project;
-    mod vite;
+    pub(crate) mod vite;
     mod wildcard_exports;
 }
 use compile_history::project::{relocate, write_project};
