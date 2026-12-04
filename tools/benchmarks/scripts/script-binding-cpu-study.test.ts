@@ -1,42 +1,33 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { nativeCpuUsage } from "./script-binding-cpu-study.ts";
 
-const observer = fileURLToPath(new URL("./script-binding-child-usage.py", import.meta.url));
-const fixture = fileURLToPath(new URL("./script-binding-child-usage-fixture.py", import.meta.url));
+const original = `Command exited with non-zero status 1
+    User time (seconds): 0.72
+    System time (seconds): 0.03
+    Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.79
+    Major (requiring I/O) page faults: 0
+    Minor (reclaiming a frame) page faults: 1447
+    Voluntary context switches: 65
+    Involuntary context switches: 9
+    Exit status: 1
+`;
 
-void test("wait4 observer retains child output, failure status and original resource receipt", () => {
-  const directory = mkdtempSync(join(tmpdir(), "vize-native-child-usage-"));
-  try {
-    const receipt = join(directory, "usage.json");
-    const child = spawnSync(
-      "python3",
-      [observer, receipt, "--", "/usr/bin/python3", fixture, "1"],
-      { encoding: "utf8" },
-    );
-    assert.equal(child.status, 1);
-    assert.equal(child.stdout, "original");
-    assert.equal(child.stderr, "");
-    const bytes = readFileSync(receipt, "utf8");
-    const row = JSON.parse(bytes);
-    assert.equal(row.schema, "vize.native-child-resource-usage");
-    assert.equal(row.exitCode, 1);
-    assert.deepEqual(row.command, ["/usr/bin/python3", fixture, "1"]);
-    assert.ok(row.childElapsedNs > 0);
-    assert.ok(row.userSeconds + row.systemSeconds > 0);
-    assert.ok(row.maxRssKiB > 0);
-    const repeat = spawnSync(
-      "python3",
-      [observer, receipt, "--", "/usr/bin/python3", fixture, "0"],
-      { encoding: "utf8" },
-    );
-    assert.notEqual(repeat.status, 0);
-    assert.equal(readFileSync(receipt, "utf8"), bytes);
-  } finally {
-    rmSync(directory, { recursive: true, force: true });
-  }
+void test("original GNU resource fields retain CPU, child elapsed and nonzero exit independently", () => {
+  assert.deepEqual(nativeCpuUsage(original), {
+    userSeconds: 0.72,
+    systemSeconds: 0.03,
+    elapsedMs: 790,
+    exitCode: 1,
+    voluntaryContextSwitches: 65,
+    involuntaryContextSwitches: 9,
+    minorFaults: 1447,
+    majorFaults: 0,
+  });
+  assert.equal(nativeCpuUsage(original.replace("0:00.79", "1:02:03.45")).elapsedMs, 3723450);
+  assert.throws(() => nativeCpuUsage(original + "User time (seconds): 1.00\n"));
+  assert.throws(() => nativeCpuUsage(original.replace("0.72", "NaN")));
+  assert.throws(() => nativeCpuUsage(original.replace("0.72", "-0.72")));
+  assert.throws(() => nativeCpuUsage(original.replace("0.72", "0.00").replace("0.03", "0.00")));
+  assert.throws(() => nativeCpuUsage(original.replace("Exit status: 1", "")));
 });

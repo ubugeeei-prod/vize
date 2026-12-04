@@ -20,8 +20,37 @@ import {
 } from "./pr-performance-observation-evidence.ts";
 
 import { latencyOrders, latencySummary } from "./script-binding-latency-study.ts";
-import { fileURLToPath } from "node:url";
+
 type Arm = (typeof latencyOrders)[number][number];
+
+export function nativeCpuUsage(text: string) {
+  const field = (label: string, pattern: string) => {
+    const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const matches = [...text.matchAll(new RegExp(`^\\s*${escaped}:\\s*(${pattern})\\s*$`, "gm"))];
+    assert.equal(matches.length, 1, `one original GNU time ${label} field required`);
+    return matches[0][1];
+  };
+  const userSeconds = Number(field("User time (seconds)", "[0-9]+\\.[0-9]{2}"));
+  const systemSeconds = Number(field("System time (seconds)", "[0-9]+\\.[0-9]{2}"));
+  const elapsed = field(
+    "Elapsed (wall clock) time (h:mm:ss or m:ss)",
+    "[0-9]+(?::[0-9]{2}){1,2}\\.[0-9]{2}",
+  );
+  const components = elapsed.split(":").map(Number);
+  const elapsedMs = components.reduce((seconds, part) => seconds * 60 + part, 0) * 1000;
+  const exitCode = Number(field("Exit status", "[0-9]+"));
+  assert.ok(userSeconds + systemSeconds > 0 && elapsedMs > 0);
+  return {
+    userSeconds,
+    systemSeconds,
+    elapsedMs,
+    exitCode,
+    voluntaryContextSwitches: Number(field("Voluntary context switches", "[0-9]+")),
+    involuntaryContextSwitches: Number(field("Involuntary context switches", "[0-9]+")),
+    minorFaults: Number(field("Minor (reclaiming a frame) page faults", "[0-9]+")),
+    majorFaults: Number(field("Major (requiring I/O) page faults", "[0-9]+")),
+  };
+}
 
 export function collectCpuStudy(options: {
   baseBin: string;
@@ -35,7 +64,7 @@ export function collectCpuStudy(options: {
   buildReceipts: string | null;
   pairs: number;
 }) {
-  assert.equal(process.platform, "linux", "wait4 RSS units and the pinned observer are Linux-only");
+  assert.equal(process.platform, "linux", "GNU time resource accounting is Linux-only");
   assert.ok(options.backend && options.vueDir && options.buildReceipts);
   assert.equal(options.pairs, 12);
   const source = { base: options.baseSource, head: options.headSource };
@@ -64,7 +93,8 @@ export function collectCpuStudy(options: {
   writeJson(join(out, "binding.json"), binding);
   writeJson(join(out, "corpus.json"), corpus);
   const results = [];
-  const observer = fileURLToPath(new URL("./script-binding-child-usage.py", import.meta.url));
+  const timer = binaryEvidence("/usr/bin/time", join(out, "versions/gnu-time"), 120000);
+  assert.equal(timer.versionStatus, 0);
   for (const task of makeTasks(input, "").filter(
     (task) => task.id === "lint" || task.id === "check-max",
   )) {
@@ -111,23 +141,21 @@ export function collectCpuStudy(options: {
       const order = latencyOrders[block < 0 ? 0 : block % latencyOrders.length];
       for (const arm of order) {
         const side = arm === "head" ? "head" : "base";
-        const resourceFile = join(out, "usage", task.id, `${block}-${arm}.json`);
         const invocation = runObservation({
-          executable: "/usr/bin/python3",
-          args: [observer, resourceFile, "--", binaries[side].path, ...args],
+          executable: binaries[side].path,
+          args,
+          memory: true,
           cwd: input,
           env,
           rawDir: join(out, "raw", task.id, `${block}-${arm}`),
           timeoutMs: 120000,
         });
-        const usage = JSON.parse(readFileSync(resourceFile, "utf8"));
-        assert.equal(usage.schema, "vize.native-child-resource-usage");
+        const resourceFile = join(invocation.receipt.rawDir!, "gnu-time.txt");
+        const usage = nativeCpuUsage(readFileSync(resourceFile, "utf8"));
         assert.equal(usage.exitCode, invocation.receipt.status);
-        assert.deepEqual(usage.command, [binaries[side].path, ...args]);
         const cpuMs = (usage.userSeconds + usage.systemSeconds) * 1000;
-        const childMs = usage.childElapsedNs / 1000000;
-        assert.ok(Number.isFinite(cpuMs) && cpuMs > 0);
-        assert.ok(Number.isFinite(childMs) && childMs > 0);
+        const childMs = usage.elapsedMs;
+        assert.ok(invocation.receipt.maxRssBytes! > 0);
         raw.push({ block, arm, side, usage, ...invocation.receipt });
         writeJson(join(out, `${task.id}-raw.json`), raw);
         assert.ok(
@@ -195,9 +223,10 @@ export function collectCpuStudy(options: {
     binaries,
     backend,
     resourceObserver: {
-      path: observer,
-      sha256: sha256(observer),
-      executable: binaryEvidence("/usr/bin/python3", join(out, "versions/python3"), 120000),
+      method: "existing runObservation memory=true / GNU time -v",
+      executable: timer,
+      userAndSystemTimeResolutionMs: 10,
+      elapsedTimeResolutionMs: 10,
     },
     corpusSha256: corpus.sha256,
     identitiesUnchanged: true,
@@ -208,8 +237,8 @@ export function collectCpuStudy(options: {
       "Every invocation starts with empty supported caches; HOME and unlisted caches are preserved.",
       "Full normalized check packets and invalid/repair witnesses qualify outside quiet timings.",
       "Lint retains exit and input controls, not a complete semantic packet oracle.",
-      "Outer wall times include the Python observer startup; child elapsed times exclude its startup and include fork/exec/wait.",
-      "wait4 user+system CPU time includes the native child and its reaped descendants, excludes observer CPU, and is not parallel CPU occupancy.",
+      "Outer wall times include GNU time startup; GNU native elapsed times cover the bounded timeout supervisor and child lifetime.",
+      "GNU time user+system CPU includes the native CLI, timeout supervisor and waited descendants. User/system/elapsed fields each have 10 ms display resolution; no sub-resolution claim or parallel occupancy claim.",
       "Resource max RSS is the waited process/child maximum, not simultaneous aggregate RSS/PSS. No shipping-profile conclusion.",
     ],
   };
