@@ -15,7 +15,7 @@ use crate::compile_script::lazy_hydration::{
 use crate::compile_script::typescript::{transform_script_to_js, transform_script_to_js_traced};
 use crate::module_map::{Runs, edit_runs, module_map_value};
 use crate::rewrite_default::{rewrite_default_traced, rewrite_default_traced_observed};
-use crate::types::{BindingMetadata, SfcDescriptor, SfcScriptBlock};
+use crate::types::{SfcDescriptor, SfcScriptBlock};
 
 use super::output_module::{rewrite_client_render_for_sfc_main, rewrite_client_render_traced};
 
@@ -95,7 +95,12 @@ pub(super) fn script_module_with_options(
     is_ts: bool,
     requires_generated_component: bool,
     lang: Option<&str>,
-) -> (String, Option<Runs>, bool, Option<BindingMetadata>) {
+) -> (
+    String,
+    Option<Runs>,
+    bool,
+    bindings::OriginalOptionsBindings,
+) {
     let ((rewritten, has_default_export, rewrite_runs), observed) = profile!(
         "atelier.sfc.normal_script.rewrite_default",
         rewrite_default_traced_observed(content, "_sfc_main", source_type, |arena, admitted| {
@@ -105,12 +110,9 @@ pub(super) fn script_module_with_options(
             )
         })
     );
-    let options_bindings = match observed {
-        Some(bindings::OriginalOptionsBindings::Observed(bindings)) => bindings,
-        Some(bindings::OriginalOptionsBindings::Unavailable) | None => {
-            bindings::options_api(content, lang)
-        }
-    };
+    // Unavailable observations retain the caller's original fallback timing,
+    // after rewrite/TypeScript/lazy temporaries have been dropped.
+    let options_bindings = observed.unwrap_or(bindings::OriginalOptionsBindings::Unavailable);
     let needs_component_binding = requires_generated_component || !has_default_export;
     let (rewritten, rewrite_runs) = if needs_component_binding {
         (rewritten, rewrite_runs)

@@ -84,14 +84,11 @@ pub(crate) fn rewrite_default_traced_observed<T>(
     let Some(admitted) = observation.admitted() else {
         return (rewrite_default_traced(input, as_name, source_type), None);
     };
-    let program = admitted.program();
+    // Rewriting edits text runs only. Complete its temporary buffers before
+    // producing owned observations over the same immutable original syntax.
+    let rewritten = rewrite_original_program(input, as_name, admitted.program());
     let owned = observe(&arena, admitted);
-    // Both consumers borrow immutable original syntax. Rewriting edits text
-    // runs only; later TypeScript transforms parse the rewritten text separately.
-    (
-        rewrite_original_program(input, as_name, program),
-        Some(owned),
-    )
+    (rewritten, Some(owned))
 }
 
 #[inline]

@@ -170,6 +170,19 @@ mod tests {
             from_original_program(&arena, typed.admitted().unwrap(), source, None),
             OriginalOptionsBindings::Unavailable
         ));
+        assert!(
+            matches!(
+                from_original_program(&arena, typed.admitted().unwrap(), source, Some("ts")),
+                OriginalOptionsBindings::Unavailable
+            ),
+            "an original Unambiguous request cannot become module authority"
+        );
+        let typed_module = Parser::new(arena.as_oxc(), source, SourceType::ts().with_module(true))
+            .parse_observed();
+        assert!(matches!(
+            from_original_program(&arena, typed_module.admitted().unwrap(), source, Some("ts")),
+            OriginalOptionsBindings::Observed(Some(_))
+        ));
         let nondefault = Parser::new(arena.as_oxc(), source, SourceType::mjs())
             .with_options(ParseOptions {
                 allow_return_outside_function: true,

@@ -14,7 +14,7 @@ use super::output_module::{
     append_component_render_export, append_css_modules_assignment, finalize_output_mode,
 };
 use super::prelude::{Outputs, Prelude, Target};
-use super::{module_trace, stage_capture};
+use super::{bindings, module_trace, stage_capture};
 
 pub(super) fn compile(
     prelude: &Prelude<'_>,
@@ -50,26 +50,31 @@ pub(super) fn compile(
     // just as compiler-sfc does, including in SSR output.
     let requires_generated_component =
         has_template || is_vapor || !compiled_styles.css_modules.is_empty();
-    let (mut final_script, script_runs, needs_component_binding, options_api_bindings) =
-        if has_template {
-            module_trace::script_module_with_options(
-                &script_content,
-                script_runs,
-                source_type,
-                prelude.is_ts,
-                requires_generated_component,
-                script.lang.as_deref(),
-            )
-        } else {
-            let (code, runs, needs_binding) = module_trace::script_module(
-                &script_content,
-                script_runs,
-                source_type,
-                prelude.is_ts,
-                requires_generated_component,
-            );
-            (code, runs, needs_binding, None)
-        };
+    let (mut final_script, script_runs, needs_component_binding, observed_options) = if has_template
+    {
+        module_trace::script_module_with_options(
+            &script_content,
+            script_runs,
+            source_type,
+            prelude.is_ts,
+            requires_generated_component,
+            script.lang.as_deref(),
+        )
+    } else {
+        let (code, runs, needs_binding) = module_trace::script_module(
+            &script_content,
+            script_runs,
+            source_type,
+            prelude.is_ts,
+            requires_generated_component,
+        );
+        (
+            code,
+            runs,
+            needs_binding,
+            bindings::OriginalOptionsBindings::Unavailable,
+        )
+    };
     // The script's position in the module, for its source-map provenance.
     let mut script_at = 0;
     if let Some(transform) = lazy_hydration_transform {
@@ -78,6 +83,15 @@ pub(super) fn compile(
         script_with_preamble.push_str(&final_script);
         final_script = script_with_preamble;
     }
+
+    let options_api_bindings = has_template
+        .then(|| match observed_options {
+            bindings::OriginalOptionsBindings::Observed(bindings) => bindings,
+            bindings::OriginalOptionsBindings::Unavailable => {
+                bindings::options_api(&script_content, script.lang.as_deref())
+            }
+        })
+        .flatten();
 
     // Compile template if present
     // With a source map requested, `render_at` is where the render block lands

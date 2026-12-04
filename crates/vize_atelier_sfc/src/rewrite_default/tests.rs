@@ -49,11 +49,15 @@ fn original_observation_keeps_complete_rewrite_text_and_runs_without_fallback_cr
         ),
     ] {
         let expected = rewrite_default_traced(source, "_sfc_main", grammar);
+        let original_arena = oxc_allocator::Allocator::default();
+        let original = oxc_parser::Parser::new(&original_arena, source, grammar).parse();
+        let untouched_ast = format!("{:?}", original.program);
         let called = Cell::new(false);
         let (actual, owned_length) =
             rewrite_default_traced_observed(source, "_sfc_main", grammar, |_, original| {
                 called.set(true);
                 assert!(core::ptr::eq(original.source(), source));
+                assert_eq!(format!("{:?}", original.program()), untouched_ast);
                 assert_eq!(original.source_type(), grammar);
                 assert_eq!(original.options(), ParseOptions::default());
                 assert_eq!(
