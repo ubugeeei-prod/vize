@@ -47,6 +47,8 @@ pub fn emit_dom_with_options<'f, P>(
 }
 
 /// Record the same already-lowered emission without parsing or lowering again.
+#[cold]
+#[inline(never)]
 pub(crate) fn emit_dom_recorded_with_options<'f, P>(
     lowered: &'f Lowered<'_, P>,
     facts: &'f L2Analyses,

@@ -23,12 +23,18 @@ impl Mapped {
     pub(crate) fn as_str(&self) -> &str {
         self.document.as_str()
     }
+    #[cold]
+    #[inline(never)]
     pub(crate) fn push_str(&mut self, text: &str) {
         self.document.push_str(text);
     }
+    #[cold]
+    #[inline(never)]
     pub(crate) fn push(&mut self, ch: char) {
         self.document.push_char(ch);
     }
+    #[cold]
+    #[inline(never)]
     pub(crate) fn copy(&mut self, source: &str, span: Span) {
         let Some(text) = source.get(span.start as usize..span.end as usize) else {
             return;
@@ -43,6 +49,8 @@ impl Mapped {
             );
         }
     }
+    #[cold]
+    #[inline(never)]
     pub(crate) fn copy_slice(&mut self, source: &str, text: &str) {
         let start = (text.as_ptr() as usize).checked_sub(source.as_ptr() as usize);
         let span = start.and_then(|start| {
@@ -56,26 +64,34 @@ impl Mapped {
             }
         }
     }
-    pub(crate) fn named(&mut self, text: &str, origin: impl FnOnce() -> Option<Span>, name: &str) {
-        match origin() {
+    #[cold]
+    #[inline(never)]
+    pub(crate) fn named(&mut self, text: &str, origin: Option<Span>, name: &str) {
+        match origin {
             Some(span) => self.document.push_named(text, span, name),
             None => self.document.push_str(text),
         }
     }
-    pub(crate) fn quoted(&mut self, value: &str, origin: impl FnOnce() -> Option<Span>) {
+    #[cold]
+    #[inline(never)]
+    pub(crate) fn quoted(&mut self, value: &str, origin: Option<Span>) {
         let mut literal = String::default();
         vize_l0::js_string::push_js_string_literal(&mut literal, value);
-        match origin() {
+        match origin {
             Some(span) => self.document.push_linked(&literal, span),
             None => self.document.push_str(&literal),
         }
     }
+    #[cold]
+    #[inline(never)]
     pub(crate) fn append(&mut self, other: &Self) {
         self.document.push_spanned(&other.document);
     }
 }
 
 impl Mapped {
+    #[cold]
+    #[inline(never)]
     pub(crate) fn finish(self, source: &str) -> EmitDocument {
         let (text, mut links) = self.document.into_parts();
         if u32::try_from(text.len()).is_err() || u32::try_from(source.len()).is_err() {
@@ -94,6 +110,8 @@ impl Mapped {
 }
 
 impl Mapped {
+    #[cold]
+    #[inline(never)]
     pub(crate) fn section(&mut self, code: &str, recorded: &[SpanLink], range: Range<usize>) {
         let Some(text) = code.get(range.clone()) else {
             return;

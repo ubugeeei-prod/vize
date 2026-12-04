@@ -27,6 +27,7 @@ mod file;
 mod for_head;
 mod handler;
 mod model;
+pub(crate) mod module_links;
 mod output;
 #[cfg(test)]
 mod tests;

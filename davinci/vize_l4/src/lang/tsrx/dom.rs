@@ -25,17 +25,7 @@ use crate::targets::dom::artifact::{
     BindingKind, BindingTable, DomEmitMode, DomEmitOptions, RuntimeHelpers, emit_dom_with_options,
 };
 
-/// Keep optional map assembly outside the original plain emission call graph.
-#[cold]
-#[inline(never)]
-pub(super) fn mapped_module<'a>(
-    allocator: &'a Allocator,
-    module: &'a TsrxModule<'a>,
-    artifacts: TsrxL2Templates<'a>,
-    filename: &str,
-) -> Result<super::Compiled, Failure> {
-    mapped::module(allocator, module, artifacts, filename)
-}
+pub(super) use mapped::module as mapped_module;
 
 /// Names the module writes besides the runtime helpers.
 const GENERATED: [&str; 5] = ["__props", "_ctx", "_cache", "_defineComponent", "_useAttrs"];
@@ -354,16 +344,8 @@ fn slice(source: &str, start: u32, end: u32) -> &str {
 }
 
 mod mapped {
-    //! Requested, partial authored maps for TSRX DOM modules.
-    //!
-    //! Host code is copied byte for byte. Each component definition becomes
-    //! `defineComponent(function Name(params) { setup; return (_ctx, _cache) => render }, { props })`
-    //! (an arrow's markup body becomes `(params) => (_ctx, _cache) => render`):
-    //! setup statements run once per instance, as in the reference's
-    //! `defineVaporComponent`, and the render closure is the region emitted by the
-    //! shared L2 DOM emitter. Markup names are lexical: every name a region reads
-    //! is a closure binding, except destructured props, which read `__props.key`
-    //! like the reference's props restructure.
+    //! Optional component assembly uses the shared finite-span writer. The
+    //! ordinary String assembly above retains its independent call graph.
 
     use alloc::vec::Vec;
     use vize_l0::pass::NoObserver;
@@ -373,9 +355,8 @@ mod mapped {
     use vize_l1_to_l2::{LegacyCaps, Lowered};
     use vize_l2::lang::tsrx::TsrxL2Templates;
 
-    use super::super::component::{self, Component, Form};
-    use super::super::names::{Names, Use};
-    use super::super::props::{Options, Props};
+    use super::super::component;
+    use super::super::names::Names;
     use super::super::{Compiled, EmitIssue, Failure};
     use crate::targets::dom::artifact::{DomEmitMode, DomEmitOptions, RuntimeHelpers};
 
@@ -383,7 +364,9 @@ mod mapped {
     use crate::targets::dom::artifact::emit_dom_recorded_with_options;
     use crate::write::document::partial::Mapped;
 
-    pub(super) fn module<'a>(
+    #[cold]
+    #[inline(never)]
+    pub(in super::super) fn module<'a>(
         allocator: &'a Allocator,
         module: &'a TsrxModule<'a>,
         artifacts: TsrxL2Templates<'a>,
@@ -484,7 +467,7 @@ mod mapped {
         let mut out = Mapped::with_capacity(source.len() * 2);
         // A hashbang and the directive prologue stay first, so directives keep
         // their meaning (#13131); the runtime import follows their line.
-        let mut cursor = prologue_end(module.program());
+        let mut cursor = component::map_prologue_end(module.program());
         out.copy(source, Span::new(0, cursor));
         if cursor > 0 && !out.as_str().ends_with('\n') {
             out.push('\n');
@@ -505,189 +488,13 @@ mod mapped {
         out.push_str(" } from \"vue\";\n");
         for (component, (names, render)) in components.iter().zip(&renders) {
             out.copy(source, Span::new(cursor, component.span.start));
-            definition(&mut out, module, component, names, render);
+            let linked = component
+                .linked(module.program(), names)
+                .ok_or_else(|| fail(EmitIssue::NoRender, component.region.span))?;
+            crate::targets::dom::module_links::write_component(&mut out, source, &linked, render);
             cursor = component.span.end;
         }
         out.copy(source, Span::new(cursor, source.len() as u32));
         Ok(out)
-    }
-
-    fn definition<'a>(
-        out: &mut Mapped,
-        module: &'a TsrxModule<'a>,
-        component: &Component<'_>,
-        names: &Names<'_>,
-        render: &Mapped,
-    ) {
-        let source = module.program().source_text;
-        if component.form == Form::Declaration {
-            out.push_str("const ");
-            out.named(
-                component.name,
-                || component::name_origin(module.program(), component),
-                component.name,
-            );
-            out.push_str(" = ");
-        }
-        out.push_str("/* @__PURE__ */ _defineComponent(");
-        out.copy(source, Span::new(component.head.start, component.head.end));
-        let params = component.params.span;
-        match &component.props {
-            Props::Destructured { param, .. } => {
-                out.copy(source, Span::new(params.start, param.start));
-                out.push_str("__props");
-                out.copy(source, Span::new(param.end, params.end));
-            }
-            Props::None | Props::Identifier { .. } => {
-                out.copy(source, Span::new(params.start, params.end))
-            }
-        }
-        out.copy(source, Span::new(component.tail.start, component.tail.end));
-        body(out, source, component, names, render);
-        options(out, source, component);
-        out.push(')');
-        if component.form != Form::Initializer {
-            out.push(';');
-        }
-    }
-
-    /// `, { inheritAttrs: false, props: … }`: a list of keys, or an object when a
-    /// prop has runtime options.
-    fn options(out: &mut Mapped, source: &str, component: &Component<'_>) {
-        let props = &component.props;
-        let declared = props.declared();
-        let inherit = props.rest().is_none();
-        if declared.is_empty() && inherit {
-            return;
-        }
-        out.push_str(", { ");
-        if !inherit {
-            out.push_str("inheritAttrs: false");
-            if !declared.is_empty() {
-                out.push_str(", ");
-            }
-        }
-        if !declared.is_empty() {
-            let object = declared.iter().any(|(_, options)| options.is_some());
-            out.push_str(if object { "props: { " } else { "props: [" });
-            for (index, (key, options)) in declared.iter().enumerate() {
-                if index > 0 {
-                    out.push_str(", ");
-                }
-                out.quoted(key, || component::prop_key(component, index, key));
-                if object {
-                    out.push_str(": ");
-                    match options {
-                        Some(options) => prop_options(out, source, options),
-                        None => out.push_str("null"),
-                    }
-                }
-            }
-            out.push_str(if object { " }" } else { "]" });
-        }
-        out.push_str(" }");
-    }
-
-    fn prop_options(out: &mut Mapped, source: &str, options: &Options<'_>) {
-        out.push_str("{ ");
-        if options.required {
-            out.push_str("required: true, ");
-        }
-        if let Some(type_) = options.type_ {
-            out.push_str("type: ");
-            out.push_str(type_);
-            out.push_str(", ");
-        }
-        out.push_str("default: ");
-        if options.factory {
-            out.push_str("() => (");
-            out.copy_slice(source, options.default);
-            out.push(')');
-        } else {
-            out.copy_slice(source, options.default);
-        }
-        if options.skip_factory {
-            out.push_str(", skipFactory: true");
-        }
-        out.push_str(" }");
-    }
-
-    /// `@{ setup <render> }` → `{ setup return (_ctx, _cache) => …; }`, and
-    /// `{ setup return <render>; }` → `{ setup return (_ctx, _cache) => …; }`,
-    /// with destructured props in setup read through `__props` and a rest
-    /// element bound first, to the attributes.
-    fn body(
-        out: &mut Mapped,
-        source: &str,
-        component: &Component<'_>,
-        names: &Names<'_>,
-        render: &Mapped,
-    ) {
-        let Some(render_node) = component.render() else {
-            return;
-        };
-        let region = component.region.span;
-        // The replaced range, its replacement's prefix, and the copied range.
-        let (rendered, prefix, start, end) = match component.body {
-            // Skip the `@` of `@{`.
-            None => (render_node.span(), "return ", region.start + 1, region.end),
-            Some(_) => (region, "", component.tail.end, component.span.end),
-        };
-        let mut cursor = start;
-        if let Some(rest) = component.props.rest() {
-            // The copied range opens the body's `{`.
-            cursor += 1;
-            out.push_str("{ const ");
-            out.named(rest, || component::rest_origin(component), rest);
-            out.push_str(" = _useAttrs();");
-        }
-        let mut reads: Vec<_> = names
-            .reads
-            .iter()
-            .filter(|read| read.setup && !read.shadowed)
-            .filter_map(|read| Some((read, component.props.local(read.name)?)))
-            .collect();
-        reads.sort_by_key(|(read, _)| read.span.start);
-        for (read, prop) in reads {
-            out.copy(source, Span::new(cursor, read.span.start));
-            if read.use_ == Use::Shorthand {
-                out.named(read.name, || Some(read.span), read.name);
-                out.push_str(": ");
-            }
-            out.named("__props.", || Some(read.span), read.name);
-            out.named(prop.key, || Some(read.span), read.name);
-            cursor = read.span.end;
-        }
-        out.copy(source, Span::new(cursor, rendered.start));
-        out.push_str(prefix);
-        out.append(render);
-        if component.body.is_none() {
-            out.push(';');
-        }
-        out.copy(source, Span::new(rendered.end, end));
-    }
-
-    /// Where the line of the hashbang or the last directive ends (after its
-    /// line break, unless a statement starts on that line), or 0.
-    /// Kept local so the plain reader retains its original single caller.
-    fn prologue_end(program: &oxc_ast::ast::Program<'_>) -> u32 {
-        let end = program
-            .directives
-            .last()
-            .map(|directive| directive.span.end)
-            .or(program.hashbang.as_ref().map(|hashbang| hashbang.span.end))
-            .unwrap_or(0);
-        if end == 0 {
-            return 0;
-        }
-        let rest = program.source_text.get(end as usize..).unwrap_or_default();
-        let line = match rest.find('\n') {
-            Some(line) => end + line as u32 + 1,
-            None => program.source_text.len() as u32,
-        };
-        match program.body.first() {
-            Some(first) if oxc_span::GetSpan::span(first).start < line => end,
-            _ => line,
-        }
     }
 }
