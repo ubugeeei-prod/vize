@@ -54,11 +54,17 @@ impl<'source, K: Copy + Eq> VersionedSource<'source, K> {
             let mut first = first;
             let count = order_pair(&mut first, &mut second);
             let edits = [first, second];
-            return consume(small_edit_set(self, &edits[..count])?).map(Some);
+            let selected = edits.get(..count).ok_or(EditError::InvalidRange)?;
+            return consume(small_edit_set(self, selected)?).map(Some);
         };
-        let selected =
-            SelectedEdits::from_many(self, first, second, core::iter::once(third).chain(valid))?;
-        consume(selected.as_edit_set()).map(Some)
+        SelectedEdits::with_many(
+            self,
+            first,
+            second,
+            core::iter::once(third).chain(valid),
+            |selected| consume(selected.as_edit_set()),
+        )
+        .map(Some)
     }
 
     #[inline]
@@ -114,6 +120,18 @@ impl<'source, 'replacement, K: Copy + Eq> SelectedEdits<'source, 'replacement, K
         second: SpanEdit<'source, 'replacement, K>,
         rest: impl Iterator<Item = SpanEdit<'source, 'replacement, K>>,
     ) -> Result<Self, EditError> {
+        Self::with_many(snapshot, first, second, rest, Ok)
+    }
+
+    // Keep the selected inline storage in its actual builder's frame until the
+    // consumer finishes. The owning API can still return the same checked set.
+    fn with_many<R>(
+        snapshot: VersionedSource<'source, K>,
+        first: SpanEdit<'source, 'replacement, K>,
+        second: SpanEdit<'source, 'replacement, K>,
+        rest: impl Iterator<Item = SpanEdit<'source, 'replacement, K>>,
+        consume: impl FnOnce(Self) -> Result<R, EditError>,
+    ) -> Result<R, EditError> {
         let mut edits = SmallVec::<[SpanEdit<'source, 'replacement, K>; 2]>::new();
         edits.push(first);
         edits.push(second);
@@ -137,7 +155,7 @@ impl<'source, 'replacement, K: Copy + Eq> SelectedEdits<'source, 'replacement, K
             added = added.and_then(|len| len.checked_add(edit.replacement.len()));
             true
         });
-        Self::finish(snapshot, edits, removed, added)
+        consume(Self::finish(snapshot, edits, removed, added)?)
     }
 
     #[inline]
