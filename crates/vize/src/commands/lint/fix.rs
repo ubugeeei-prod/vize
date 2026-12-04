@@ -168,7 +168,13 @@ impl<'path> AutofixDocument<'path> {
         let candidates = core::iter::once(first)
             .chain(raw)
             .map(|edit| (Span::new(edit.start, edit.end), edit.new_text.as_str()));
-        let prepared = snapshot.with_selected_edits(candidates, |edits| edits.apply(snapshot));
+        // Keep application in the actual owner so the current-host checks can
+        // fold against this same snapshot instead of crossing an outlined callback.
+        let prepared = snapshot.with_selected_edits(
+            candidates,
+            #[inline(always)]
+            |edits| edits.apply(snapshot),
+        );
         match prepared {
             Ok(fixed) => fixed,
             // Preserve the old allocator/output-size behavior outside native admission.
