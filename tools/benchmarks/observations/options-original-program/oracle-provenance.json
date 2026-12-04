@@ -1,0 +1,155 @@
+{
+  "schema": "vize.sfc.exact-authored-controls-provenance",
+  "version": 1,
+  "createdUtc": "2026-12-04T19:33:34.380308+00:00",
+  "casePath": "/private/tmp/vize-options-shared-program-controls-20261205/cases-30.json",
+  "caseSha256": "c355c7e4c53b4b112f2c31ae4157ad9e80c50860a17121b10989f06215329964",
+  "expectedCases": 30,
+  "expectedRows": 180,
+  "original16SpecPath": "/private/tmp/vize-options-shared-program-16-cases.json",
+  "original16SpecSha256": "c9b25e779d69279c532fe9d2765d771e44e3a6114f2f89dcbb3d88e8415dfd3d",
+  "original16CasesExactlyUnchanged": true,
+  "driverPath": "/private/tmp/vize-options-scope-driver-20261205/tools/benchmarks/observations/options-return-scope/observe.py",
+  "driverSourceSha": "55c6e8a73b36eb91a1277bb76801ea8d2534b8a6",
+  "driverSha256": "4782869a8c4fd4d3b35a0c219b0fb2fd929eae12b9dce9067f9f6459c0e7cb60",
+  "casesExpressionLineRange": [
+    64,
+    79
+  ],
+  "extraction": "Restricted Python AST literal evaluation supporting only constants/list/tuple/string addition/string repetition; no observation runner or imports executed",
+  "wrapperPrefix": "<script>",
+  "wrapperSuffix": "</script>\n<template><p>{{ value }} {{ moduleOnly }} {{ localOnly }}</p></template>",
+  "harnessSha256": "8efcd42d84b827ad4ab8153134c20b4542f4df8c13d71040743411d1efc43e6f",
+  "additionalControls": [
+    {
+      "id": "control-props",
+      "controlId": "props",
+      "scriptBytes": 52,
+      "scriptSha256": "205b01faa4763a91dd3754151629b42048559afd9ad9a6745c79fd692b9b55fc",
+      "sfcBytes": 142,
+      "sfcSha256": "6c365374fee4a246bb656daaac90a8fb8152c3382a336a7f9110b0e09735af57"
+    },
+    {
+      "id": "control-direct-object",
+      "controlId": "direct-object",
+      "scriptBytes": 41,
+      "scriptSha256": "f1c612e25c1bbced6cf618fd125ca932790ef3477bc0b444ec955ca93b41f24b",
+      "sfcBytes": 131,
+      "sfcSha256": "e4022229a54779cd0e69c061715ca379751e6c43d40e43ee40e405b09a765c7f"
+    },
+    {
+      "id": "control-module-return",
+      "controlId": "module-return",
+      "scriptBytes": 60,
+      "scriptSha256": "081f63ca7facffb871d0410e574e18f5e777a5990e5b4ecd4b0ff78341a9125d",
+      "sfcBytes": 150,
+      "sfcSha256": "7e6b6b0731fbfc5f510624599bdbde2fd8b3d2c2463ff8423d33e450aab833b6"
+    },
+    {
+      "id": "control-arrow-module-return",
+      "controlId": "arrow-module-return",
+      "scriptBytes": 54,
+      "scriptSha256": "22dd66b5e528f06bb130f43abc1cec5eaf5c8a9bc5d39e955e0abda9f727553e",
+      "sfcBytes": 144,
+      "sfcSha256": "6710ee3254fda9cd6b2030dd35fcc90e1902bfecf006ad276a2dc88df3425a95"
+    },
+    {
+      "id": "control-multi-module-return",
+      "controlId": "multi-module-return",
+      "scriptBytes": 80,
+      "scriptSha256": "f74efcd2af8e86fdf0228803beb0a15d44e74e2d1e6feaac225841434d571bb3",
+      "sfcBytes": 170,
+      "sfcSha256": "352042f4f68c126415a2879ded2268ec44c02e8f6bd467c7c20dff26a042ecc1"
+    },
+    {
+      "id": "control-eight-locals-direct-object",
+      "controlId": "eight-locals-direct-object",
+      "scriptBytes": 121,
+      "scriptSha256": "24eb9952ebfcc7bb5e52d9c8949befcd63122e00e86c135c7ef9dc2b26ea85b5",
+      "sfcBytes": 211,
+      "sfcSha256": "fcf2abfc4be904c34ad2875dc81f51737cfb3ac07018280b2d160988c250dda6"
+    },
+    {
+      "id": "control-eight-locals-module-return",
+      "controlId": "eight-locals-module-return",
+      "scriptBytes": 140,
+      "scriptSha256": "0aec7af3a21e6c3c46e1c3b8fa153e4e6d92976ffb55882dfde335a5557d8422",
+      "sfcBytes": 230,
+      "sfcSha256": "5b3577cc3f54b5687936942586d19877d666810dd357c2f1cb346b6fa1dbba0d"
+    },
+    {
+      "id": "control-fixed-local-shadow",
+      "controlId": "fixed-local-shadow",
+      "scriptBytes": 91,
+      "scriptSha256": "0d494785c007afc9f03f3fe60e283e1fee7d33d789e1c06ec2a2dba569580468",
+      "sfcBytes": 181,
+      "sfcSha256": "a6b60db37d8b353b9d602da721bcf7689edbdbd5fa8890e1b99a1358c813436e"
+    },
+    {
+      "id": "control-unrelated-block",
+      "controlId": "unrelated-block",
+      "scriptBytes": 80,
+      "scriptSha256": "17f26de39674a4ebf189ad542ecbda316ebb6b958c1b1c45516991c9841f022b",
+      "sfcBytes": 170,
+      "sfcSha256": "8fda16d8bbde509e8346f9f3a28dd4926ed74b70542232bdfc8b79430c10802a"
+    },
+    {
+      "id": "control-unrelated-class",
+      "controlId": "unrelated-class",
+      "scriptBytes": 77,
+      "scriptSha256": "b08bfe04c6dcbf150b77988663f2fede44e07307dbb786395154dd1d52cba55e",
+      "sfcBytes": 167,
+      "sfcSha256": "12cdc4277b92032f508c1706a4e70bd11aa506b4de2f0f123e265c63e66c9987"
+    },
+    {
+      "id": "control-nested-function-var",
+      "controlId": "nested-function-var",
+      "scriptBytes": 98,
+      "scriptSha256": "a720d29725600471715a3db21490de0e053fb07831caba1912285bd5000e8fc6",
+      "sfcBytes": 188,
+      "sfcSha256": "93bfc2c82d0a96c1c61912969866237a865b8db4a63f9b53dd05a934b481bb3d"
+    },
+    {
+      "id": "control-deep-unrelated-block",
+      "controlId": "deep-unrelated-block",
+      "scriptBytes": 4174,
+      "scriptSha256": "2af23097f124220252e0c3e08cc4fccdeda946409b73ca4c20182ced07846ae6",
+      "sfcBytes": 4264,
+      "sfcSha256": "67e8919be4c0fcfd1fecc13d71ab8285fe9791fb33c1195cf4e5962eaefc3357"
+    },
+    {
+      "id": "control-fixed-parameter-shadow",
+      "controlId": "fixed-parameter-shadow",
+      "scriptBytes": 70,
+      "scriptSha256": "732fe76ef7e3c78ab5f90341df04c4fba28fe5d2898ff76ca17fb04a543bc7b4",
+      "sfcBytes": 160,
+      "sfcSha256": "6da31a82db49f30764edc0fa145ff18ea81d2a3ab00929327327d7d561f73d3f"
+    },
+    {
+      "id": "control-fixed-deep-var-shadow",
+      "controlId": "fixed-deep-var-shadow",
+      "scriptBytes": 4186,
+      "scriptSha256": "8a143ba0e8af4346e66fb136abb387d1266bde3d289f72314ee366e4d4e8072c",
+      "sfcBytes": 4276,
+      "sfcSha256": "aefde0b137d4465660c092456a8b4b26217e8a57e752b3a5956eceb503a8e7f5"
+    }
+  ],
+  "noDepthReduction": true,
+  "performanceMeasurements": false,
+  "state": "complete",
+  "completedUtc": "2026-12-04T19:35:44.741195+00:00",
+  "allOriginal16FilesUnchanged": {
+    "/private/tmp/vize-options-shared-program-cases.json": "c9b25e779d69279c532fe9d2765d771e44e3a6114f2f89dcbb3d88e8415dfd3d",
+    "/private/tmp/vize-options-shared-program-16-cases.json": "c9b25e779d69279c532fe9d2765d771e44e3a6114f2f89dcbb3d88e8415dfd3d",
+    "/private/tmp/vize-options-shared-program-0af-oracle.json": "af89a1e4800d7c856c56b6e93421fe4a3826112f1dfab9fb2cf72e0b0818d6f4",
+    "/private/tmp/vize-options-shared-program-9c-oracle.json": "890309fa898e0db578795c43c050722d6dcbb82e5081aee0c3a1c7ae595dcca7"
+  },
+  "original96RowsExactlyPreservedOnBothSources": true,
+  "baselineOutputSha256": "4f58d9d9c4a347db2b8da65d7aa0c64a89c4eacc0dcee34336cdc85f200aa16a",
+  "correctedOutputSha256": "635a6048becc0c95d927f7d87dab740011d6461ef0bc1d6b2f0f9f22d6fd154f",
+  "equalRows": 164,
+  "differingRows": 16,
+  "deep2048CasesCompletedOnBothSources": true,
+  "cargoLockSha256": "4a14a7573c5feff07aaf0fbb289be93f0c7b25b997762e90bdbc39fa88fac947",
+  "cargoTomlSha256": "121832cbefcf1444b22ac51b9d10519bcb3390979cbecd1025f747553656496c"
+}
