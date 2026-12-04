@@ -1,0 +1,23 @@
+{
+  "baseline": {
+    "run": 47397150698,
+    "head": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+    "productionEquivalentTo": "ea036b317a5cc82caec22bfc930e3ededd15fd8a"
+  },
+  "candidate": {
+    "run": 47406320161,
+    "head": "917c650cb2830d7acc9e54af5667931949091d34"
+  },
+  "productionDiffPaths": [],
+  "checkTestDiffPaths": [
+    "tests/snapshots/check/vue-element-admin-legacy-oracle.ts"
+  ],
+  "wholeVirtualTsDiffLines": {
+    "baseline": 30,
+    "candidate": 30,
+    "byteIdentical": true,
+    "sha256": "394c57b011eb00cb7795060220a6208daa42dff42df990908666ea9cc0b04787"
+  },
+  "diagnosticDigestBoth": "59e7c9049f49090938dd79091b1ee74381dcfc4c96136ecfaa7b67121d51b03b",
+  "scope": "Existing baseline failure evidence; not a passing full gate or an exact-base full run. Snapshot expectations unchanged. Only complete virtualTs difference lines and pinned production source equality are compared here."
+}
