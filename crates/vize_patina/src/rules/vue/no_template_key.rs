@@ -51,15 +51,15 @@ impl MarkupRule for NoTemplateKey {
         document.walk_lint_headers(&mut |element| {
             element.walk_template_keys(&mut |start, range| {
                 let lint = ctx.lint();
-                lint.replay_callback_site(CallbackSite::Element(start));
-                lint.error_at_with_help(
-                    lint.t("vue/no-template-key.message"),
-                    range,
-                    lint.t("vue/no-template-key.help"),
-                );
+                lint.at_callback_site(CallbackSite::Element(start), |lint| {
+                    lint.error_at_with_help(
+                        lint.t("vue/no-template-key.message"),
+                        range,
+                        lint.t("vue/no-template-key.help"),
+                    );
+                });
             });
         });
-        ctx.lint().replay_callback_site(CallbackSite::Template);
     }
 }
 
