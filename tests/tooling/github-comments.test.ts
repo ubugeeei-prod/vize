@@ -395,11 +395,8 @@ void test(
 void test(
   "smaller job pages retain a cancelled third-page job and the failed required gate",
   inDirectory(async (directory) => {
-    const cancelled = job(
-      "level-dependency-direction / Level dependency direction",
-      "cancelled",
-      73,
-    );
+    const name = "level-dependency-direction / Level dependency direction",
+      cancelled = job(name, "cancelled", 73);
     const github = fakeGitHub({
       [`GET ${jobsUrl}`]: {
         body: { total_count: 4, jobs: [apiJobs[0]] },
