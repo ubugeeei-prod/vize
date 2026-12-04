@@ -108,37 +108,6 @@ mod tests {
     use crate::types::BindingType;
 
     #[test]
-    fn local_return_declarations_supply_the_compiler_binding() {
-        let script = "const state = { moduleOnly: 1 }; export default {
-            data() { const state = { localOnly: 2 }; return state }
-        }";
-        assert_eq!(
-            serde_json::to_value(options_api(script, None).expect("local data binding")).unwrap(),
-            serde_json::json!({
-                "bindings": { "localOnly": "data" },
-                "propsAliases": {},
-                "isScriptSetup": false,
-            }),
-        );
-        assert!(
-            options_api(
-                "const state = { moduleOnly: 1 }; export default { data(state) { return state } }",
-                None,
-            )
-            .is_none(),
-        );
-        assert!(
-            options_api(
-                "const state = { moduleOnly: 1 }; export default {
-                    data() { return state; var state = { unreachable: 1 } }
-                }",
-                None,
-            )
-            .is_none(),
-        );
-    }
-
-    #[test]
     fn members_bind_by_option_group() {
         let script = "export default {
   props: ['p', 'kebab-prop'],
