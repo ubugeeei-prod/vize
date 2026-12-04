@@ -54,7 +54,7 @@ export async function directiveInstructions(
   };
   const guest = Object.fromEntries(Object.entries(record(library.GUEST_ENVIRONMENT)).map(([key, value]) => [key, string(value)]));
   const sourceDateEpoch = string(library.BUILD_SOURCE_DATE_EPOCH);
-  assert(!process.env.CARGO_ENCODED_RUSTFLAGS, "encoded flags would override the fixed instruction target CPU");
+  assert(!("CARGO_ENCODED_RUSTFLAGS" in process.env), "encoded flags, including an empty value, would override the fixed instruction target CPU");
   const buildEnv = { ...process.env, RUSTFLAGS: "-C target-cpu=x86-64", CARGO_INCREMENTAL: "0", SOURCE_DATE_EPOCH: sourceDateEpoch };
   const ids = ["patina_jsx_markup_one_root", "patina_s2_markup_one_root"];
   const fixture = new Map([

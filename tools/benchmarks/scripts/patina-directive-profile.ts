@@ -89,6 +89,8 @@ const HEAD = "a83085c49fb8e9269805acbd445fcd1499243b6a";
 const PRODUCT_PATH = "crates/vize_patina/src/markup/batch.rs";
 const COMPACT_PATH = "crates/vize_patina/src/markup/batch/directive_indices.rs";
 const COMPACT_TEST_PATH = "crates/vize_patina/src/markup/batch/directive_indices/tests.rs";
+const PROTOCOL_TEST = "tests/tooling/level-instruction-counts.test.mjs";
+const PROTOCOL_TEST_SHA = "a546cd72475046397be3f9dc449557aa54929a478bc9fe0ce8a0f4fecd163dbd";
 
 const root = requiredEnv("GITHUB_WORKSPACE");
 const out = join(root, "patina-directive-performance");
@@ -248,12 +250,24 @@ assert.equal(sha256(readFileSync(join(root, "tools/benchmarks/scripts/patina-dir
 assert.equal(sha256(readFileSync(join(root, "tools/benchmarks/scripts/patina-directive-callback.rs"))), CALLBACK_SOURCE_SHA);
 for (const raw of array(callbackPlan.owningSources)) { const pin = object(raw); assert.equal(sha256(git(["show", HEAD + ":" + string(pin.path)])), pin.sha256); }
 Object.assign(receipt.source, { callbackSourceSha256: CALLBACK_SOURCE_SHA, callbackProtocolSha256: CALLBACK_PROTOCOL_SHA, callbackCases: callbackCases() });
+for (const revision of [BASE, HEAD]) assert.equal(sha256(git(["show", revision + ":" + PROTOCOL_TEST])), PROTOCOL_TEST_SHA);
 save();
-if (phase === "preflight") process.exit(0);
+if (phase === "preflight") {
+  assert.equal(sha256(readFileSync(join(root, "head", PROTOCOL_TEST))), PROTOCOL_TEST_SHA);
+  const controls = command("preflight-original-instruction-protocol", [process.execPath, "--test", join(root, "head", PROTOCOL_TEST)], root); assert.equal(controls.status, 0, controls.stderr);
+  const counts = Object.fromEntries([...controls.stdout.matchAll(/^(?:#|ℹ)\s+(tests|pass|fail|cancelled|skipped|todo)\s+([0-9]+)\s*$/gmu)].map((match) => [match[1], Number(match[2])]));
+  assert.deepEqual(counts, { tests: 13, pass: 13, fail: 0, cancelled: 0, skipped: 0, todo: 0 });
+  Object.assign(receipt, { instructionProtocolControls: { sourcePath: PROTOCOL_TEST, sourceSha256: PROTOCOL_TEST_SHA, status: controls.status, counts } }); save(); process.exit(0);
+}
+const preflightPath = join(out, "preflight-receipt.json"), preflight = object(readJson(preflightPath));
+assert.equal(preflight.driver, receipt.driver); assert.equal(preflight.base, BASE); assert.equal(preflight.head, HEAD);
+const protocolControls = object(preflight.instructionProtocolControls); assert.equal(protocolControls.sourceSha256, PROTOCOL_TEST_SHA); assert.equal(protocolControls.status, 0); assert.deepEqual(protocolControls.counts, { tests: 13, pass: 13, fail: 0, cancelled: 0, skipped: 0, todo: 0 });
+Object.assign(receipt, { instructionProtocolPreflight: { path: preflightPath, sha256: sha256(readFileSync(preflightPath)), controls: protocolControls } }); save();
 assert.equal(process.platform, "linux", "directive CPU affinity requires Linux /proc/self/status");
 assert.equal(process.arch, "x64"); assert.equal(process.version, "v24.14.0");
-for (const key of ["RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "RUSTC_WRAPPER", "RUSTC_WORKSPACE_WRAPPER", "CARGO_BUILD_TARGET", "CARGO_BUILD_BUILD_DIR", "CARGO_BUILD_RUSTFLAGS", "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS"]) assert.equal(process.env[key] ?? "", "");
+for (const key of ["RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "RUSTC", "RUSTC_WRAPPER", "RUSTC_WORKSPACE_WRAPPER", "CARGO_BUILD_RUSTC", "CARGO_BUILD_RUSTC_WRAPPER", "CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER", "CARGO_BUILD_TARGET", "CARGO_BUILD_BUILD_DIR", "CARGO_BUILD_RUSTFLAGS", "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS"]) assert(!(key in process.env), "unexpected override, including an empty value: " + key);
 verifyValgrindTools(root);
+directLinker(root, false);
 receipt.rustc = checked(["rustc", "-Vv"]);
 assert.match(receipt.rustc, /^rustc 1\.100\.0 /u);
 receipt.cpu = checked(["lscpu"]);
@@ -389,6 +403,7 @@ for (let pair = 0; pair < 6; pair++) {
       const data = directiveReport(captured.retained);
       assert.equal(data.bench_id, bench);
       assert.equal(data.fixture, family === "callback" ? "synthetic:directive-dispatch" : bench === ids[0] ? "synthetic:jsx-one-root-gallery" : "synthetic:l2-one-root-gallery");
+      if (family === "callback") assert.equal(data.alloc_bytes_peak, 0, "callback zero-call windows must also retain zero peak allocated bytes");
       assert(data.rss_peak_bytes >= 0);
       const samples = originalCriterionSamples(criterion.retained, bench, data);
       writeJson(join(out, `${role}-${pair}-${bench}-raw-wall.json`), samples, true);

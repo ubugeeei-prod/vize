@@ -19,7 +19,7 @@ export function verifyValgrindTools(root: string): void {
   for (const raw of array(receipt.files)) { const row = object(raw), path = string(row.path); assert.equal(realpathSync(path), row.realpath); assert.equal(sha256(readFileSync(path)), row.sha256); }
   assert(!existsSync("/usr/local/include/valgrind"), "unowned local Valgrind headers shadow packaged files");
   assert.deepEqual(Object.keys(process.env).filter((key) => /^(VALGRIND_REQUESTS|GUNGRAUN|IAI_CALLGRIND).*VALGRIND_INCLUDE$/u.test(key)), [], "Valgrind include overrides escape authenticated headers");
-  for (const key of ["CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "CPPFLAGS", "CFLAGS"]) assert.equal(process.env[key] ?? "", "", "header probe overrides are unauthenticated: " + key);
+  for (const key of ["CPATH", "C_INCLUDE_PATH", "CPLUS_INCLUDE_PATH", "CPPFLAGS", "CFLAGS"]) assert(!(key in process.env), "header probe override, including an empty value: " + key);
   assert.deepEqual(Object.keys(process.env).filter((key) => key.startsWith("BINDGEN_EXTRA_CLANG_ARGS")), [], "bindgen header overrides are unauthenticated");
 }
 export function authenticateValgrindTools(root: string): void {

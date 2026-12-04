@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { accessSync, constants, existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { array, number, object, parseJson, readText, requiredEnv, sha256, string, writeJson } from "./patina-profile-support.ts";
 import type { JsonObject } from "./patina-profile-support.ts";
@@ -88,9 +88,19 @@ export function callbackLibraries(stdout: string, source: string, instruction: b
 /** Mirror the actual setup-wild Cargo configuration; RUSTFLAGS overrides its rustflags in Ir only. */
 export function directLinker(root: string, instruction: boolean): string[] {
   const configPath = join(homedir(), ".cargo/config.toml"), legacy = join(homedir(), ".cargo/config"), config = readText(configPath);
+  assert(!("CARGO_HOME" in process.env) || resolve(requiredEnv("CARGO_HOME")) === join(homedir(), ".cargo"));
   assert(!existsSync(legacy), "legacy global Cargo configuration would change precedence");
-  for (const key of ["CARGO_BUILD_RUSTFLAGS", "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS"]) assert.equal(process.env[key] ?? "", "");
-  assert(["", "clang"].includes(process.env.CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER ?? ""));
+  let rootTable = true;
+  for (const raw of config.split("\n")) {
+    const line = raw.trimStart(), header = line.startsWith("["); if (header) rootTable = false;
+    if (!header && !rootTable) continue;
+    const key = /^("(?:[^"\\]|\\.)*"|'[^']*'|[A-Za-z0-9_-]+)/u.exec(header ? line.replace(/^\[{1,2}\s*/u, "") : line)?.[1];
+    if (key === undefined) continue;
+    const decoded: unknown = key.startsWith('"') ? JSON.parse(key.replace(/\\U([0-9a-fA-F]{8})/gu, (_match, hex: string) => String.fromCodePoint(Number.parseInt(hex, 16)))) : key.startsWith("'") ? key.slice(1, -1) : key;
+    assert.notEqual(decoded, "profile", "global Cargo profile overrides escape the source-authenticated shipping profile");
+  }
+  for (const key of ["CARGO_BUILD_RUSTFLAGS", "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS"]) assert(!(key in process.env), "unexpected override, including an empty value: " + key);
+  assert(!("CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER" in process.env) || process.env.CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER === "clang");
   const wild = join(requiredEnv("RUNNER_TEMP"), "wild-install/wild");
   const lines = config.split("\n"), headers = lines.flatMap((line, i) => line === "[target.x86_64-unknown-linux-gnu]" ? [i] : []); assert.equal(headers.length, 1); const index = headers[0]; assert(index !== undefined);
   const rest = lines.slice(index + 1), end = rest.findIndex((line) => line.startsWith("["));
@@ -99,7 +109,9 @@ export function directLinker(root: string, instruction: boolean): string[] {
   const clangCandidates = (process.env.PATH ?? "").split(":").map((directory) => join(directory, "clang"));
   const clang = clangCandidates.find((path) => { try { accessSync(path, constants.X_OK); return true; } catch { return false; } }); assert(clang);
   const argv = ["-C", "linker=clang", ...(instruction ? [] : ["-C", "link-arg=--ld-path=" + wild])];
-  const receipt = { configPath, configSha256: sha256(config), config, clang: { path: clang, realpath: realpathSync(clang), sha256: sha256(readFileSync(clang)) }, wild: { path: wild, realpath: realpathSync(wild), sha256: sha256(readFileSync(wild)) }, instruction, argv, scope: "Exact Cargo linker/config inputs mirrored for this direct rustc link; Ir RUSTFLAGS overrides config rustflags but preserves clang linker" };
+  const driverConfigPath = join(root, ".cargo/config.toml"), driverConfig = readFileSync(driverConfigPath);
+  assert(!existsSync(join(root, ".cargo/config"))); assert(driverConfig.equals(readFileSync(join(root, "head/.cargo/config.toml"))));
+  const receipt = { configPath, configSha256: sha256(config), config, driverConfig: { path: driverConfigPath, sha256: sha256(driverConfig), text: new TextDecoder("utf-8", { fatal: true }).decode(driverConfig) }, clang: { path: clang, realpath: realpathSync(clang), sha256: sha256(readFileSync(clang)) }, wild: { path: wild, realpath: realpathSync(wild), sha256: sha256(readFileSync(wild)) }, instruction, argv, scope: "Exact Cargo linker/config inputs mirrored for this direct rustc link; Ir RUSTFLAGS overrides config rustflags but preserves clang linker" };
   const output = join(root, "patina-directive-performance", instruction ? "instruction-direct-linker.json" : "normal-direct-linker.json");
   if (existsSync(output)) assert.deepEqual(object(parseJson(readText(output))), receipt); else writeJson(output, receipt, true);
   return argv;
