@@ -1,0 +1,79 @@
+# DO NOT EDIT. Generated from tools/ci/workflows/03-name-transforms/workflow.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+name: Benchmark - Rust name transforms
+on:
+  pull_request:
+    paths:
+      - davinci/vize_l0/src/general.rs
+      - davinci/vize_l0/src/general/name_case_tests.rs
+      - tools/benchmarks/src/name_transforms.rs
+      - tools/benchmarks/scripts/name-transforms-paired.ts
+      - tools/ci/workflows/03-name-transforms/**
+      - .github/workflows/03-name-transforms.yml
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Exact base commit
+        type: string
+        required: true
+      head:
+        description: Exact head commit
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: name-transforms-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+jobs:
+  measure:
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 40
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || inputs.head }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: 1.100.0
+      - name: Build authentic source consumers and separate allocation observers
+        run: node tools/benchmarks/scripts/name-transforms-paired.ts prepare
+      - name: Prepare Linux perf and libc symbols
+        run: node tools/benchmarks/scripts/name-transforms-paired.ts setup-perf
+      - name: Collect alternating pairs, allocation traffic, calibrated PMU and CPU stacks
+        run: node tools/benchmarks/scripts/name-transforms-paired.ts measure
+      - name: Retain every source identity, sample, observer and raw profile
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: name-transforms-${{ github.run_id }}
+          path: |-
+            ${{ runner.temp }}/name-transforms/*.json
+            ${{ runner.temp }}/name-transforms/*.time
+            ${{ runner.temp }}/name-transforms/*.stdout
+            ${{ runner.temp }}/name-transforms/*.stderr
+            ${{ runner.temp }}/name-transforms/base/*.json
+            ${{ runner.temp }}/name-transforms/base/*.jsonl
+            ${{ runner.temp }}/name-transforms/base/*.stderr
+            ${{ runner.temp }}/name-transforms/base/Cargo.*
+            ${{ runner.temp }}/name-transforms/base/main.rs
+            ${{ runner.temp }}/name-transforms/base/name-transforms-*
+            ${{ runner.temp }}/name-transforms/head/*.json
+            ${{ runner.temp }}/name-transforms/head/*.jsonl
+            ${{ runner.temp }}/name-transforms/head/*.stderr
+            ${{ runner.temp }}/name-transforms/head/Cargo.*
+            ${{ runner.temp }}/name-transforms/head/main.rs
+            ${{ runner.temp }}/name-transforms/head/name-transforms-*
+            ${{ runner.temp }}/name-transforms/*-perf-*/
+            ${{ runner.temp }}/name-transforms/calibration/
+          if-no-files-found: error
+          retention-days: 90

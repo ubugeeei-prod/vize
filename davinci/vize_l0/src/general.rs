@@ -93,19 +93,21 @@ pub fn is_model_listener(key: &str) -> bool {
 #[inline]
 pub fn camelize(s: &str) -> String {
     let mut result = String::with_capacity(s.len());
-    let mut chars = s.chars().peekable();
-
-    while let Some(c) = chars.next() {
-        if c == '-' {
-            match chars.next_if(|next| next.is_ascii_alphanumeric() || *next == '_') {
-                Some(next) => result.push(next.to_ascii_uppercase()),
-                None => result.push(c),
-            }
-        } else {
-            result.push(c);
+    let mut start = 0;
+    for at in memchr::memchr_iter(b'-', s.as_bytes()) {
+        if let Some(&next) = s
+            .as_bytes()
+            .get(at + 1)
+            .filter(|next| next.is_ascii_alphanumeric() || **next == b'_')
+        {
+            // The delimiter and admitted successor are ASCII, so both ends
+            // are UTF-8 boundaries. Copy unchanged text without decoding it.
+            result.push_str(s.get(start..at).unwrap_or_default());
+            result.push(char::from(next.to_ascii_uppercase()));
+            start = at + 2;
         }
     }
-
+    result.push_str(s.get(start..).unwrap_or_default());
     result
 }
 
@@ -141,7 +143,7 @@ pub fn capitalize(s: &str) -> String {
         Some(first) => {
             let mut result = String::with_capacity(s.len());
             result.push(first.to_ascii_uppercase());
-            result.extend(chars);
+            result.push_str(chars.as_str());
             result
         }
     }
@@ -150,15 +152,21 @@ pub fn capitalize(s: &str) -> String {
 /// Convert a string to an event handler key
 /// Example: "click" -> "onClick"
 pub fn to_handler_key(s: &str) -> String {
-    if s.is_empty() {
+    let mut chars = s.chars();
+    let Some(first) = chars.next() else {
         return String::new("");
-    }
+    };
 
     let mut result = String::with_capacity(s.len() + 2);
     result.push_str("on");
-    result.push_str(&capitalize(s));
+    result.push(first.to_ascii_uppercase());
+    result.push_str(chars.as_str());
     result
 }
+
+#[cfg(test)]
+#[path = "general/name_case_tests.rs"]
+mod name_case_tests;
 
 /// Get the modifiers prop name for v-model
 pub fn get_modifier_prop_name(name: &str) -> String {
