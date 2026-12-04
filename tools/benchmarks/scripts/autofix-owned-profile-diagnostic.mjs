@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { elfTextSection, exactTextIdentity } from "./autofix-owned-profile-elf.mjs";
+import { mapTextSymbols } from "./autofix-owned-profile-mapping.mjs";
 
 // This replay happens only after every measured pair. The original measured ELF
 // is retained and never rebuilt or overwritten. Symbols receive no authority
-// until the entire raw executable section and its address match exactly.
+// until the entire raw executable section matches exactly. A VMA difference
+// requires an explicit section-relative mapping back to the measured ELF.
 export function symbolizedDiagnostic({
   driver,
   head,
@@ -66,7 +68,14 @@ export function symbolizedDiagnostic({
   }
   diagnostic.text.equal = diagnostic.text.measured.sha256 === diagnostic.text.symbolized.sha256;
   record(diagnostic);
-  diagnostic.text.qualified = exactTextIdentity(measuredBytes, diagnosticBytes);
+  assert(
+    elfTextSection(measuredBytes).bytes.equals(elfTextSection(diagnosticBytes).bytes),
+    "unqualified symbols: complete raw .text differs",
+  );
+  diagnostic.text.same_address_identity =
+    diagnostic.text.measured.address === diagnostic.text.symbolized.address
+      ? exactTextIdentity(measuredBytes, diagnosticBytes)
+      : null;
   record(diagnostic);
 
   execute("nm-version", "nm", ["--version"]);
@@ -89,39 +98,44 @@ export function symbolizedDiagnostic({
   ]);
   diagnostic.symbol_selection =
     "all sized text symbols matching the profile module, CLI fix application, or owned edit types; identical address/size aliases share one disassembly";
-  const selected = new Map();
-  const section = diagnostic.text.qualified;
+  const all = new Map();
+  const scoped =
+    /(?:commands::lint::tests::edit_selection::profile|commands::lint::(?:(?:fix::)?apply_.*fixes|fix::AutofixDocument)|vize_l1::edit::(?:selection::)?(?:SelectedEdits|CheckedCandidates|VersionedSource|EditSet))/u;
   for (const line of symbols.split(/\r?\n/u).filter(Boolean)) {
     const match = /^(.+) ([tTwW]) ([a-f0-9]+) ([a-f0-9]+)$/u.exec(line);
-    if (
-      !match ||
-      !/(?:commands::lint::tests::edit_selection::profile|commands::lint::(?:apply_.*fixes|fix::AutofixDocument)|vize_l1::edit::(?:selection::)?(?:SelectedEdits|VersionedSource|EditSet))/u.test(
-        match[1],
-      )
-    )
-      continue;
+    if (!match) continue;
     const address = Number.parseInt(match[3], 16);
     const size = Number.parseInt(match[4], 16);
-    assert(Number.isSafeInteger(address) && Number.isSafeInteger(size) && size > 0);
-    assert(
-      address >= section.address && address - section.address <= section.bytes - size,
-      "selected symbol is outside the authenticated executable section",
-    );
+    assert(Number.isSafeInteger(address) && Number.isSafeInteger(size));
+    if (!size) {
+      assert(!scoped.test(match[1]), "scoped function has no explicit sized range");
+      continue;
+    }
     const key = `${address.toString(16)}-${size.toString(16)}`;
-    const entry = selected.get(key) ?? { address, size, symbols: [] };
-    entry.symbols.push(match[1]);
-    selected.set(key, entry);
+    const entry = all.get(key) ?? { address, size, names: [] };
+    entry.names.push(match[1]);
+    all.set(key, entry);
   }
-  assert(selected.size > 0, "no owned autofix symbols survived in the exact-code diagnostic");
+  const selected = [...all.values()].filter(({ names }) => names.some((name) => scoped.test(name)));
+  diagnostic.symbol_mapping = mapTextSymbols(measuredBytes, diagnosticBytes, selected);
+  diagnostic.text.qualified = {
+    kind: "complete-text-offset-map",
+    bytes: diagnostic.symbol_mapping.measured.text_bytes,
+    sha256: diagnostic.symbol_mapping.measured.text_sha256,
+    address: diagnostic.symbol_mapping.measured.text_address,
+    diagnostic_address: diagnostic.symbol_mapping.diagnostic.text_address,
+    address_delta: diagnostic.symbol_mapping.address_delta,
+  };
+  record(diagnostic);
   diagnostic.functions = [];
-  for (const [key, entry] of selected) {
-    const label = `symbolized-function-${key}`;
+  for (const entry of diagnostic.symbol_mapping.functions) {
+    const label = `measured-function-${entry.measured_address.toString(16)}-${entry.size.toString(16)}`;
     execute(label, "objdump", [
       "--disassemble",
       "--demangle=rust",
-      `--start-address=0x${entry.address.toString(16)}`,
-      `--stop-address=0x${(entry.address + entry.size).toString(16)}`,
-      binary,
+      `--start-address=0x${entry.measured_address.toString(16)}`,
+      `--stop-address=0x${(entry.measured_address + entry.size).toString(16)}`,
+      measured,
     ]);
     diagnostic.functions.push({ ...entry, disassembly: `${label}.stdout` });
     record(diagnostic);

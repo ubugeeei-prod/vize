@@ -227,6 +227,8 @@ try {
     "tools/benchmarks/scripts/autofix-owned-profile-diagnostic.mjs",
     "tools/benchmarks/scripts/autofix-owned-profile-elf.mjs",
     "tools/benchmarks/scripts/autofix-owned-profile-elf.test.mjs",
+    "tools/benchmarks/scripts/autofix-owned-profile-mapping.mjs",
+    "tools/benchmarks/scripts/autofix-owned-profile-mapping.test.mjs",
     "tools/benchmarks/scripts/autofix-owned-profile-replay.py",
     "tools/benchmarks/scripts/autofix-owned-profile-replay.test.py",
     "tools/benchmarks/scripts/fixtures/autofix-owned-profile-cargo-artifact.json",
@@ -268,6 +270,7 @@ try {
   execute("elf-controls", process.execPath, [
     "--test",
     path.join(driver, "tools/benchmarks/scripts/autofix-owned-profile-elf.test.mjs"),
+    path.join(driver, "tools/benchmarks/scripts/autofix-owned-profile-mapping.test.mjs"),
   ]);
   execute("replay-controls", "python3", [
     "-I",
@@ -373,30 +376,37 @@ try {
     writeFileSync(path.join(evidence, reportFile), JSON.stringify(report, null, 2) + "\n");
     reports.push({ label, ...report });
   }
-  symbolizedDiagnostic({
-    driver,
-    head,
-    evidence,
-    measured: artifact.executable,
-    command: manifest.rustc_test_command,
-    env,
-    execute,
-    elfIdentity,
-    sha256,
-    record: (diagnostic) => {
-      manifest.diagnostic = diagnostic;
-      save();
-    },
-  });
-  assert.equal(elfIdentity(retained).sha256, manifest.elf.sha256);
-  manifest.sources_after = {
-    driver: sourceIdentity(driver, process.env.DRIVER_SHA),
-    head: sourceIdentity(head, HEAD),
-    base: sourceIdentity(base, BASE),
-  };
-  assert.deepEqual(manifest.sources_after, manifest.sources);
-  for (const before of manifest.source_files)
-    assert.deepEqual(physicalBlob(head, before.file), before);
+  try {
+    symbolizedDiagnostic({
+      driver,
+      head,
+      evidence,
+      measured: artifact.executable,
+      command: manifest.rustc_test_command,
+      env,
+      execute,
+      elfIdentity,
+      sha256,
+      record: (diagnostic) => {
+        manifest.diagnostic = diagnostic;
+        save();
+      },
+    });
+  } catch (error) {
+    manifest.diagnostic_failure = error.stack || String(error);
+    throw error;
+  } finally {
+    assert.equal(elfIdentity(retained).sha256, manifest.elf.sha256);
+    manifest.sources_after = {
+      driver: sourceIdentity(driver, process.env.DRIVER_SHA),
+      head: sourceIdentity(head, HEAD),
+      base: sourceIdentity(base, BASE),
+    };
+    assert.deepEqual(manifest.sources_after, manifest.sources);
+    for (const before of manifest.source_files)
+      assert.deepEqual(physicalBlob(head, before.file), before);
+    save();
+  }
   const summary = [
     "Observed release library autofix batches",
     "",
