@@ -277,12 +277,35 @@ export function observe(base: string, head: string, output: string) {
     binaries[`${side}-latency`] = normal;
     sizes[side!] = fs.statSync(normal).size;
     invoke("size", [normal], root!, `size-${side}-observer`);
-    invoke(
+    const symbols = invoke(
       "nm",
       ["--print-size", "--size-sort", "--demangle", normal],
       root!,
       `symbols-${side}-observer`,
     );
+    for (const name of ["compile", "dom::module", "erase::erase"]) {
+      const matches = symbols
+        .split("\n")
+        .filter((line) => line.endsWith(` vize_l4::lang::tsrx::${name}`));
+      assert.equal(matches.length, 1, `ambiguous ${side} native call boundary: ${name}`);
+      const [start, length] = matches[0]!.split(/\s+/);
+      assert.match(start!, /^[a-f0-9]+$/);
+      assert.match(length!, /^[a-f0-9]+$/);
+      assert.ok(parseInt(length!, 16) > 0, `empty ${side} native call boundary: ${name}`);
+      const end = (parseInt(start!, 16) + parseInt(length!, 16)).toString(16);
+      invoke(
+        "objdump",
+        [
+          "--disassemble",
+          "--demangle",
+          `--start-address=0x${start}`,
+          `--stop-address=0x${end}`,
+          normal,
+        ],
+        root!,
+        `assembly-${side}-${name.replaceAll("::", "-")}`,
+      );
+    }
     invoke("cargo", [...args, "--cfg=tsrx_observe_alloc"], root!, `build-${side}-allocations`, env);
     actualCompilerCommands[`${side}-allocations`] = compilerCommand(
       fs.readFileSync(path.join(raw, `build-${side}-allocations.stderr`), "utf8"),

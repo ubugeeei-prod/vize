@@ -20,6 +20,8 @@ use oxc_transformer::{TransformOptions, Transformer, TypeScriptOptions};
 use vize_l0::{Allocator, String, cstr};
 
 /// `code` as JavaScript, or why it was refused.
+// Keep the whole-script transformer outside the caller's parse/emit frame.
+#[inline(never)]
 pub(super) fn erase(code: &str) -> Result<String, String> {
     let allocator = Allocator::new();
     let parsed = Parser::new(allocator.as_oxc(), code, SourceType::ts()).parse();

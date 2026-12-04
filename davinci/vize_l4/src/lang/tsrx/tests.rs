@@ -134,8 +134,11 @@ fn raw_dom_maps_are_additive_and_keep_the_authored_module() {
 fn escaped_setup_shorthand_keeps_its_existing_decoded_output_with_maps() {
     let source =
         r"export function Badge({ label: text }) @{ const object = { \u0074ext }; <b>{text}</b> }";
+    let decoded_source =
+        "export function Badge({ label: text }) @{ const object = { text }; <b>{text}</b> }";
+    let decoded = compile(decoded_source, &OPTIONS).unwrap();
     let plain = compile(source, &OPTIONS).unwrap();
-    assert!(plain.code.contains("{ text: __props.label }"));
+    assert_eq!(plain.code, decoded.code);
     let mapped = compile(
         source,
         &CompileOptions {
