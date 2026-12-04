@@ -161,6 +161,56 @@ tsrs は同じマッパー設定を使いますが、バージョン、通常／
 公開中の型チェック結果で診断が異なる行には速度順位を付けていません。
 プロジェクトの解析方法は[性能ガイド](./check-performance.md)を参照してください。
 
+<!-- benchmark:native-checking:start -->
+
+### 記録された checker 比較
+
+同じ Vize マッパーを使い、checker と実行モードを比較しました。4 コーパスすべてで、全 7 回の正規化済み診断（ファイル・重要度・行・列・コード・メッセージ）が一致しました。
+
+実プロジェクトの固定ソースとベンチマーク用依存構成を使います。未解決 import を含み、アプリ全体をインストールした結果ではありません。同じ 32-vCPU VM で各コマンドの通常の worker 方針を使い、`--fast` は別設定として全件掲載しています。worker 数を揃えた比較ではありません。各反復で checker の順番は固定し、マッパーの順番を交互に変えます。アプリのキャッシュは毎回空にし、OS キャッシュは flush していません。
+
+<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/native-vue-checking-ja-mobile.svg"><img src="/benchmarks/native-vue-checking-ja.svg" alt="同じ Vize マッパーを使う各 checker 設定の時間。数値と CPU・メモリは下表。" style="width:100%;height:auto"></picture>
+
+| Corpus (SFCs)          | Checker + Vize mapper        | Wall p50 | Process-tree CPU p50 | Largest-process RSS p50 |
+| ---------------------- | ---------------------------- | -------: | -------------------: | ----------------------: |
+| misskey frontend (583) | TypeScript 7.1 beta (native) |  1191 ms |               9.75 s |                 883 MiB |
+| misskey frontend (583) | tsrs 0.20 · default          |   439 ms |               2.26 s |                 507 MiB |
+| misskey frontend (583) | tsrs 0.20 · --fast           |   280 ms |               2.97 s |                 581 MiB |
+| misskey frontend (583) | tsrs 0.23 · --fast           |   278 ms |               2.90 s |                 574 MiB |
+| n8n editor-ui (1113)   | TypeScript 7.1 beta (native) |  2786 ms |              23.85 s |                2071 MiB |
+| n8n editor-ui (1113)   | tsrs 0.20 · default          |  1021 ms |               5.69 s |                1059 MiB |
+| n8n editor-ui (1113)   | tsrs 0.20 · --fast           |   562 ms |               6.53 s |                1111 MiB |
+| n8n editor-ui (1113)   | tsrs 0.23 · --fast           |   562 ms |               6.46 s |                1105 MiB |
+| nuxt/ui src (187)      | TypeScript 7.1 beta (native) |   811 ms |               6.36 s |                 668 MiB |
+| nuxt/ui src (187)      | tsrs 0.20 · default          |   304 ms |               1.39 s |                 358 MiB |
+| nuxt/ui src (187)      | tsrs 0.20 · --fast           |   213 ms |               2.24 s |                 491 MiB |
+| nuxt/ui src (187)      | tsrs 0.23 · --fast           |   213 ms |               2.28 s |                 487 MiB |
+| reka-ui core (455)     | TypeScript 7.1 beta (native) |   668 ms |               5.16 s |                 540 MiB |
+| reka-ui core (455)     | tsrs 0.20 · default          |   283 ms |               1.34 s |                 302 MiB |
+| reka-ui core (455)     | tsrs 0.20 · --fast           |   195 ms |               1.91 s |                 409 MiB |
+| reka-ui core (455)     | tsrs 0.23 · --fast           |   194 ms |               1.92 s |                 404 MiB |
+
+時間・CPU・RSS はそれぞれ 7 回の中央値です。RSS は最大の単一プロセスの high-water mark で、プロセスツリーの合計ではありません。速い設定が使う CPU とメモリも比較してください。
+
+**実コードへの仕込みエラー 144 件。** TypeScript 7.1 と tsrs 0.20 `--fast` の両方で、指定位置に各診断が 1 回だけ現れ、他の診断に変化がないことを検査しました。全 Vue 機能の網羅率ではありません。tsrs 0.23 と通常モードには、この仕込み検査の結果を転用していません。
+
+| Corpus           | TypeScript + Vize | tsrs 0.20 --fast + Vize | Collateral changes |
+| ---------------- | ----------------: | ----------------------: | -----------------: |
+| misskey frontend |             35/35 |                   35/35 |                  0 |
+| n8n editor-ui    |             36/36 |                   36/36 |                  0 |
+| nuxt/ui src      |             36/36 |                   36/36 |                  0 |
+| reka-ui core     |             37/37 |                   37/37 |                  0 |
+
+Vue マッパーと vue-tsc は参照として実行していますが、診断が異なるため速度順位に含めていません。同一ソースを 2 回配置した A/A 比較であり、Vize の変更前後の高速化を示す計測ではありません。
+
+**2026-12-04** · `blacksmith-32vcpu-ubuntu-2404` · Node `v24.14.0` · Vize source [`9c51bffef517`](https://github.com/ubugeeei-prod/vize/commit/9c51bffef517f75d4cc92010781a633377960fc6)
+
+TypeScript `7.1.0-beta` · tsrs `0.20.1-ts7.1.0-beta` / `0.23.0-ts7.1.0-beta` · Vue `3.5.44` · @vue/content-mapper `4.0.0-alpha.3`.
+
+[Actions and original artifact](https://github.com/ubugeeei-prod/vize/actions/runs/47381314444) · [All 336 samples and source revisions](https://github.com/ubugeeei-prod/vize/tree/main/tools/benchmarks/results/native-vue-checking) · [Reproduce the corpus comparison](https://github.com/ubugeeei-prod/vize/blob/9c51bffef517f75d4cc92010781a633377960fc6/.github/workflows/03-typecheck-compare.yml)
+
+<!-- benchmark:native-checking:end -->
+
 ## オプション
 
 マッパーの設定には `options` オブジェクトを指定できます。

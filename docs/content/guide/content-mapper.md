@@ -162,6 +162,56 @@ a different Vue integration; name both when reporting it.
 Current published type-check rows with different diagnostic results have no speedup ranking.
 The [performance guide](./check-performance.md) shows how to inspect your own project's cost.
 
+<!-- benchmark:native-checking:start -->
+
+### Recorded checker comparison
+
+Keep the Vize mapper fixed and compare checker configurations. All seven runs in every corpus produced the same normalized diagnostics: file, severity, line, column, code, and message.
+
+These are pinned real-project source corpora with benchmark dependencies, including unresolved imports; they are not complete application installations. Each command uses its default worker policy on the same 32-vCPU VM. Every mode is shown, including `--fast`; this is not a worker-normalized comparison. Each round keeps checker order fixed and alternates mapper order. Application caches start empty; OS caches are not flushed.
+
+<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/native-vue-checking-en-mobile.svg"><img src="/benchmarks/native-vue-checking-en.svg" alt="Wall time for every checker configuration using the same Vize mapper; CPU and memory appear in the table below." style="width:100%;height:auto"></picture>
+
+| Corpus (SFCs)          | Checker + Vize mapper        | Wall p50 | Process-tree CPU p50 | Largest-process RSS p50 |
+| ---------------------- | ---------------------------- | -------: | -------------------: | ----------------------: |
+| misskey frontend (583) | TypeScript 7.1 beta (native) |  1191 ms |               9.75 s |                 883 MiB |
+| misskey frontend (583) | tsrs 0.20 · default          |   439 ms |               2.26 s |                 507 MiB |
+| misskey frontend (583) | tsrs 0.20 · --fast           |   280 ms |               2.97 s |                 581 MiB |
+| misskey frontend (583) | tsrs 0.23 · --fast           |   278 ms |               2.90 s |                 574 MiB |
+| n8n editor-ui (1113)   | TypeScript 7.1 beta (native) |  2786 ms |              23.85 s |                2071 MiB |
+| n8n editor-ui (1113)   | tsrs 0.20 · default          |  1021 ms |               5.69 s |                1059 MiB |
+| n8n editor-ui (1113)   | tsrs 0.20 · --fast           |   562 ms |               6.53 s |                1111 MiB |
+| n8n editor-ui (1113)   | tsrs 0.23 · --fast           |   562 ms |               6.46 s |                1105 MiB |
+| nuxt/ui src (187)      | TypeScript 7.1 beta (native) |   811 ms |               6.36 s |                 668 MiB |
+| nuxt/ui src (187)      | tsrs 0.20 · default          |   304 ms |               1.39 s |                 358 MiB |
+| nuxt/ui src (187)      | tsrs 0.20 · --fast           |   213 ms |               2.24 s |                 491 MiB |
+| nuxt/ui src (187)      | tsrs 0.23 · --fast           |   213 ms |               2.28 s |                 487 MiB |
+| reka-ui core (455)     | TypeScript 7.1 beta (native) |   668 ms |               5.16 s |                 540 MiB |
+| reka-ui core (455)     | tsrs 0.20 · default          |   283 ms |               1.34 s |                 302 MiB |
+| reka-ui core (455)     | tsrs 0.20 · --fast           |   195 ms |               1.91 s |                 409 MiB |
+| reka-ui core (455)     | tsrs 0.23 · --fast           |   194 ms |               1.92 s |                 404 MiB |
+
+Wall, CPU and RSS are separate medians of seven runs. RSS is the largest individual process high-water mark, not combined process-tree memory. Compare the CPU and memory cost of each latency setting too.
+
+**144 planted error scenarios in real components.** TypeScript 7.1 and tsrs 0.20 `--fast` each reported every expected diagnostic exactly once at its authored position, with no collateral diagnostic changes. This is fixed-scenario coverage, not a percentage of Vue features. The planted check was not repeated for tsrs 0.23 or default mode.
+
+| Corpus           | TypeScript + Vize | tsrs 0.20 --fast + Vize | Collateral changes |
+| ---------------- | ----------------: | ----------------------: | -----------------: |
+| misskey frontend |             35/35 |                   35/35 |                  0 |
+| n8n editor-ui    |             36/36 |                   36/36 |                  0 |
+| nuxt/ui src      |             36/36 |                   36/36 |                  0 |
+| reka-ui core     |             37/37 |                   37/37 |                  0 |
+
+Vue's mapper and vue-tsc were also run as references. Their diagnostics differ, so they receive no speed ranking here. Base and head use the same source: this A/A control does not demonstrate an optimization to Vize.
+
+**2026-12-04** · `blacksmith-32vcpu-ubuntu-2404` · Node `v24.14.0` · Vize source [`9c51bffef517`](https://github.com/ubugeeei-prod/vize/commit/9c51bffef517f75d4cc92010781a633377960fc6)
+
+TypeScript `7.1.0-beta` · tsrs `0.20.1-ts7.1.0-beta` / `0.23.0-ts7.1.0-beta` · Vue `3.5.44` · @vue/content-mapper `4.0.0-alpha.3`.
+
+[Actions and original artifact](https://github.com/ubugeeei-prod/vize/actions/runs/47381314444) · [All 336 samples and source revisions](https://github.com/ubugeeei-prod/vize/tree/main/tools/benchmarks/results/native-vue-checking) · [Reproduce the corpus comparison](https://github.com/ubugeeei-prod/vize/blob/9c51bffef517f75d4cc92010781a633377960fc6/.github/workflows/03-typecheck-compare.yml)
+
+<!-- benchmark:native-checking:end -->
+
 ## Options
 
 A mapper entry accepts an `options` object:
