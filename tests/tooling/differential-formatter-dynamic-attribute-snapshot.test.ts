@@ -12,6 +12,14 @@ import {
   validateDynamicAttributeSnapshots,
 } from "../differential/formatter-dynamic-attribute-snapshot.ts";
 
+type PathAsset = { path: string };
+type SnapshotAuthority = Record<
+  "originalSnapshot" | "historicalSource" | "currentSource" | "currentSnapshot" | "currentManifest",
+  PathAsset
+>;
+type InputCase = { id: string; input: PathAsset };
+type InputManifest = { cases: InputCase[] };
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const directory = "tests/_fixtures/differential/formatter-history";
 const snapshot =
@@ -33,8 +41,9 @@ void test("original historical input and Git golden remain exact beside the exte
   );
   assert.equal(prepared.cases.length, 82);
   const historical = prepared.cases.find(
-    (row) => row.id === "prepared/template-dynamic-attribute-barriers",
+    (row: { id: string }) => row.id === "prepared/template-dynamic-attribute-barriers",
   );
+  assert(historical);
   assert(historical.input.equals(Buffer.from(snapshots.originalInput)));
   assert(historical.expected.equals(snapshots.original));
   const added = loadFormatterApiManifest(
@@ -59,10 +68,12 @@ void test("snapshot selection rejects unknown declared hashes and preserves ordi
     resolvePreservedDynamicAttributeSnapshot(root, { path: snapshot, sha256: current }),
     null,
   );
-  assert.equal(
-    sha256(resolvePreservedDynamicAttributeSnapshot(root, { path: snapshot, sha256: original })),
-    original,
-  );
+  const preserved = resolvePreservedDynamicAttributeSnapshot(root, {
+    path: snapshot,
+    sha256: original,
+  });
+  assert(preserved);
+  assert.equal(sha256(preserved), original);
   assert.throws(
     () =>
       resolvePreservedDynamicAttributeSnapshot(root, { path: snapshot, sha256: "0".repeat(64) }),
@@ -80,14 +91,20 @@ void test("either preserved or live snapshot mutation is refused without a Git c
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "formatter-attribute-snapshots-"));
   t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
   const authorityPath = `${directory}/dynamic-attribute-snapshot-authority.json`;
-  const authority = JSON.parse(fs.readFileSync(path.join(root, authorityPath)));
+  const authority = JSON.parse(
+    fs.readFileSync(path.join(root, authorityPath), "utf8"),
+  ) as SnapshotAuthority;
   const manifest = JSON.parse(
-    fs.readFileSync(path.join(root, directory, "prepared-manifest.json")),
-  );
-  const originalInput = manifest.cases.find(
+    fs.readFileSync(path.join(root, directory, "prepared-manifest.json"), "utf8"),
+  ) as InputManifest;
+  const originalCase = manifest.cases.find(
     (row) => row.id === "prepared/template-dynamic-attribute-barriers",
-  ).input.path;
-  const added = JSON.parse(fs.readFileSync(path.join(root, authority.currentManifest.path)));
+  );
+  assert(originalCase);
+  const originalInput = originalCase.input.path;
+  const added = JSON.parse(
+    fs.readFileSync(path.join(root, authority.currentManifest.path), "utf8"),
+  ) as InputManifest;
   for (const relative of [
     authorityPath,
     authority.originalSnapshot.path,
