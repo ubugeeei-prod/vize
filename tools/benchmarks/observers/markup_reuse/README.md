@@ -1,7 +1,7 @@
 # Public markup API observer
 
 This temporary measurement driver binds base `70d043ca33307ce285157ed39a3f9ddc9bd62e4f`
-to head `f4601c2edfee871c9fbb6ed55937d9788a74ce48`. It adds no production source,
+to head `b2adf78c1dadc9a60266df37f8c798b28b8f420c`. It adds no production source,
 profile override, benchmark budget or replacement diagnostic oracle.
 
 The manual `markup_reuse_profile` lane in PR performance observation uses the

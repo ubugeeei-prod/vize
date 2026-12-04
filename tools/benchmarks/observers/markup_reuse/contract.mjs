@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 
 export const SOURCE_BASE = "70d043ca33307ce285157ed39a3f9ddc9bd62e4f";
-export const SOURCE_HEAD = "f4601c2edfee871c9fbb6ed55937d9788a74ce48";
+export const SOURCE_HEAD = "b2adf78c1dadc9a60266df37f8c798b28b8f420c";
 export const EXAMPLE = "markup_reuse_observer";
 export const OVERLAY = `crates/vize_patina/examples/${EXAMPLE}.rs`;
 export const PAIRS = 31;

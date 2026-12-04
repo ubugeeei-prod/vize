@@ -105,7 +105,7 @@ try {
   git(path.join(workspace, "head"), ["merge-base", "--is-ancestor", SOURCE_BASE, SOURCE_HEAD]);
   for (const [role, sha] of [["base", SOURCE_BASE], ["head", SOURCE_HEAD]]) {
     const source = realpathSync(path.join(workspace, role));
-    manifest.sources[role] = { ...identity(source, sha), root: source, files: sourceFiles.map((file) => physical(source, file)), overlay: harnessFiles.map((file, index) => index === 0 ? OVERLAY : `crates/vize_patina/examples/${file}`) };
+    manifest.sources[role] = { ...identity(source, sha), root: source, files: [...sourceFiles, ...(role === "head" ? ["crates/vize_patina/src/markup/batch/storage.rs"] : [])].map((file) => physical(source, file)), overlay: harnessFiles.map((file, index) => index === 0 ? OVERLAY : `crates/vize_patina/examples/${file}`) };
     for (const [index, destination] of manifest.sources[role].overlay.entries()) {
       const target = path.join(source, destination);
       assert(!existsSync(target), "never overwrite source examples");
