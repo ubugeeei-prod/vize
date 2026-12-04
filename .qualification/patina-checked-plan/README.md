@@ -1,4 +1,4 @@
-This temporary, never-merge Check driver compares fixed original5f4 and authored4f9
+This temporary, never-merge Check driver compares fixed original5f4 and authored5c7 (the one-inline child of4f9)
 at the same private `workspace_edit` API, using identical reviewed test overlays.
 The ordinary14358 CI stays independent. No source, golden, budget or feature switch
 is changed by this comparison.

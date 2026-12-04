@@ -65,7 +65,7 @@ assert.deepEqual(
 );
 assert.deepEqual(Object.keys(sources).sort(), ["base", "candidate"]);
 assert.equal(object(sources.base).original, "5f4b7aa078c90d67894e89230e1e76d32e932817");
-assert.equal(object(sources.candidate).original, "4f9dfaac60014c908be11c9aff07a5094292e020");
+assert.equal(object(sources.candidate).original, "5c7a345069302cd0247a001953a35fc7e56cf3e0");
 assert.equal(
   gated.join(","),
   "calls,reallocations,requestedBytes,liveDeltaBytes,peakBytesOverStart",
