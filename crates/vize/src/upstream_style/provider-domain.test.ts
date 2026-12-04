@@ -6,10 +6,12 @@ import {
   mkdtempSync,
   openSync,
   readFileSync,
+  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
 import { inspect } from "node:util";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
@@ -215,21 +217,36 @@ await test("Less sibling directories sharing an entrypoint prefix retain the act
   assert.equal(actual.err.length, 0);
 });
 
-await test("Less literal POSIX backslashes refuse changed leaf names and preserve unambiguous parent names", async () => {
+await test("Less literal POSIX backslashes refuse changed leaf names and preserve unambiguous parent names", async (context) => {
   // Pinned Less source-map-output.normalizeFilename replaces every backslash
   // with '/'. A real POSIX filename must not acquire another file's identity.
   for (const location of ["entry", "parent", "collision"] as const) {
     const root = project("less-backslash-" + location);
-    const folder = location === "parent" ? join(root, "a\\b") : root;
+    // ZIP upload normalizes backslashes. Keep these genuine POSIX paths
+    // outside the artifact tree, retaining their exact bytes under ASCII names.
+    const originalProject = mkdtempSync(join(tmpdir(), "vize-less-original-paths-"));
+    context.after(() => rmSync(originalProject, { recursive: true, force: true }));
+    symlinkSync(join(installation, "node_modules"), join(originalProject, "node_modules"), "dir");
+    const folder = location === "parent" ? join(originalProject, "a\\b") : originalProject;
     mkdirSync(folder, { recursive: true });
     const file = join(folder, location === "parent" ? "entry.vue" : "a\\b.vue");
     if (location === "collision") {
-      mkdirSync(join(root, "a"));
-      writeFileSync(join(root, "a/b.vue"), ".dep { height: 3px; }\n");
+      mkdirSync(join(originalProject, "a"));
+      writeFileSync(join(originalProject, "a/b.vue"), ".dep { height: 3px; }\n");
     }
     const source =
       (location === "collision" ? '@import (less) "./a/b.vue";\n' : "") + ".a { width: 2px; }\n";
     writeFileSync(file, "<style lang='less'>" + source + "</style>");
+    const files = location === "collision" ? [file, join(originalProject, "a/b.vue")] : [file];
+    writeJson(
+      join(root, "original-files.json"),
+      files.map((path, index) => {
+        const bytes = readFileSync(path);
+        const retained = "original-file-" + index + ".bin";
+        writeFileSync(join(root, retained), bytes);
+        return { path, retained, bytes: bytes.length, sha256: sha(bytes) };
+      }),
+    );
     const expected = await lessReference(file, source);
     writeJson(join(root, "independent-reference.json"), expected);
     const actual = produced(root, file, "less", source);
