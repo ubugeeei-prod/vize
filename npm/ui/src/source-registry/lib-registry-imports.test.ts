@@ -95,3 +95,47 @@ test("the schema subset validator rejects shape violations", () => {
   assert.equal(validateJsonSchemaSubset(schema, { name: "NO", extra: 1 }).length, 2);
   assert.equal(validateJsonSchemaSubset({ format: "uri" }, "x").length, 1);
 });
+
+test("schema version conditions enforce optional source features and check unused branches", () => {
+  const schema = {
+    type: "object",
+    allOf: [
+      {
+        if: { properties: { version: { const: 1 } } },
+        then: { not: { required: ["defaultItem"] } },
+      },
+    ],
+    properties: {
+      version: { enum: [1, 2] },
+      defaultItem: { type: "string" },
+      dependencies: { type: "array", maxItems: 2, uniqueItems: true },
+    },
+  };
+  assert.deepEqual(validateJsonSchemaSubset(schema, { version: 1 }), []);
+  assert.ok(validateJsonSchemaSubset(schema, { version: 1, defaultItem: "main" }).length);
+  assert.deepEqual(
+    validateJsonSchemaSubset(schema, {
+      version: 2,
+      defaultItem: "main",
+      dependencies: ["main", "helper"],
+    }),
+    [],
+  );
+  assert.ok(
+    validateJsonSchemaSubset(schema, { version: 2, dependencies: ["main", "main"] }).length,
+  );
+  assert.ok(validateJsonSchemaSubset(schema, { version: 2, dependencies: ["a", "b", "c"] }).length);
+  assert.ok(
+    validateJsonSchemaSubset({ if: { const: 1 }, then: { format: "uri" } }, 2).some((error) =>
+      error.includes("unsupported"),
+    ),
+  );
+  assert.deepEqual(
+    validateJsonSchemaSubset({ uniqueItems: true }, [
+      { a: 1, b: 2 },
+      { b: 2, a: 1 },
+    ]).length,
+    1,
+  );
+  assert.equal(validateJsonSchemaSubset(false, null).length, 1);
+});

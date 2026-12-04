@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    {
+      "differences": [
+        {
+          "name": "onScopeDispose",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        }
+      ],
+      "path": "npm/lib/router/src/create-router-example.vue",
+      "reactiveSources": [],
+      "sha256": "f92c1e8295954acd0274a5f6e4116e37d4a973ea94c6dc60b1b3af57593d62ad"
+    },
+    {
+      "differences": [
+        {
+          "name": "onScopeDispose",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        }
+      ],
+      "path": "npm/lib/router/src/router-link-example.vue",
+      "reactiveSources": [],
+      "sha256": "0f82d3771ab7cfe19d8028d975e25ea56ae72b65766f5bc172af5eccb6692a2a"
+    },
+    {
+      "differences": [
+        {
+          "name": "onScopeDispose",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        }
+      ],
+      "path": "npm/lib/router/src/router-view-example.vue",
+      "reactiveSources": [],
+      "sha256": "96c611044c5eff4734b8090c2f295cc4e8d312585e646a9d3eff4aa7e94460e6"
+    }
+  ]
+}

@@ -101,7 +101,14 @@ fn modules_install_only_runtime_sources_unless_the_example_is_requested() {
 
 #[test]
 fn module_and_example_features_require_version_two_and_complete_owned_dependencies() {
-    for mutation in ["version", "unknown", "incomplete", "no-example", "default"] {
+    for mutation in [
+        "version",
+        "unknown",
+        "incomplete",
+        "no-example",
+        "default",
+        "duplicate",
+    ] {
         let project = Project::new();
         let mut manifest = module_registry(&project);
         match mutation {
@@ -109,6 +116,9 @@ fn module_and_example_features_require_version_two_and_complete_owned_dependenci
             "unknown" => manifest["items"][0]["exampleDependencies"] = json!(["missing"]),
             "incomplete" => manifest["items"][0]["exampleDependencies"] = json!(["helper"]),
             "default" => manifest["defaultItem"] = json!("missing"),
+            "duplicate" => {
+                manifest["items"][0]["exampleDependencies"] = json!(["base", "helper", "helper"])
+            }
             _ => manifest["items"][0]["examples"] = json!([]),
         }
         write(&project, &manifest);

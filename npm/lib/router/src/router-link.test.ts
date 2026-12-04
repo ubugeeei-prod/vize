@@ -110,6 +110,30 @@ it("honors a declared click listener's preventDefault", async () => {
   expect(router.state.value.current?.name).toBe("home");
 });
 
+it("recognizes equivalent URL escapes and keeps a mounted root link exact", async () => {
+  const router = createRouter(
+    { home: defineRoute("/"), user: defineRoute("/users/:id") },
+    { history: createMemoryHistory("/app/"), basePath: "/app" },
+  );
+  owners.push(router.dispose);
+  await router.start();
+  await render(() =>
+    h("nav", [
+      h(RouterLink<typeof router.routes>, { router, to: { name: "home" } }, () => "Home"),
+      h(
+        RouterLink<typeof router.routes>,
+        { router, to: { name: "user", params: { id: "a/b" } } },
+        () => "Profile",
+      ),
+    ]),
+  );
+  await router.navigate("/app/users/a%2fb/");
+  await expect
+    .element(page.getByRole("link", { name: "Profile" }))
+    .toHaveAttribute("aria-current", "page");
+  await expect.element(page.getByRole("link", { name: "Home" })).not.toHaveAttribute("data-active");
+});
+
 it("Musea: Router / Typed navigation", async () => {
   const screen = await render(RouterExample);
   await runMuseaPlay(navigation, screen.container);

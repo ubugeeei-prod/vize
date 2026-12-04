@@ -143,6 +143,14 @@ fn validate_item(path: &Path, item: &RegistryItem, names: &[&str]) -> LibResult<
             cstr!("{at}: exampleDependencies requires examples"),
         ));
     }
+    for (index, dependency) in item.example_dependencies.iter().enumerate() {
+        if item.example_dependencies[..index].contains(dependency) {
+            return Err(fail(
+                path,
+                cstr!("{at}: duplicate example dependency {dependency}"),
+            ));
+        }
+    }
     if !is_sha256(&item.content_hash)
         || item.content_hash
             != content_hash(

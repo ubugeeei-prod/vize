@@ -26,6 +26,13 @@ const supportedKeywords = new Set([
   "additionalProperties",
   "properties",
   "items",
+  "allOf",
+  "if",
+  "then",
+  "else",
+  "not",
+  "maxItems",
+  "uniqueItems",
 ]);
 
 function isObject(value: Json | undefined): value is { readonly [key: string]: Json } {
@@ -61,11 +68,60 @@ function resolveRef(root: Json, ref: string): Json {
   return current;
 }
 
-function validateNode(root: Json, schema: Json, value: Json, at: string, errors: string[]): void {
+function sameJson(left: Json, right: Json): boolean {
+  if (left === right) return true;
+  if (Array.isArray(left) && Array.isArray(right))
+    return (
+      left.length === right.length && left.every((value, index) => sameJson(value, right[index]!))
+    );
+  if (isObject(left) && isObject(right)) {
+    const keys = Object.keys(left);
+    return (
+      keys.length === Object.keys(right).length &&
+      keys.every((key) => Object.hasOwn(right, key) && sameJson(left[key]!, right[key]!))
+    );
+  }
+  return false;
+}
+
+/** Check every schema branch, including conditions a particular fixture does not visit. */
+function supportedSchema(schema: Json, at: string, errors: string[]): void {
   if (!isObject(schema)) return;
-  for (const keyword of Object.keys(schema)) {
+  for (const keyword of Object.keys(schema))
     if (!supportedKeywords.has(keyword))
       errors.push(`${at}: unsupported schema keyword ${keyword}`);
+  for (const map of ["$defs", "properties"]) {
+    const children = schema[map];
+    if (isObject(children))
+      for (const [name, child] of Object.entries(children))
+        supportedSchema(child, `${at}.${map}.${name}`, errors);
+  }
+  for (const key of ["items", "additionalProperties", "if", "then", "else", "not"]) {
+    if (schema[key] !== undefined) supportedSchema(schema[key]!, `${at}.${key}`, errors);
+  }
+  const all = schema["allOf"];
+  if (Array.isArray(all))
+    all.forEach((child, index) => supportedSchema(child, `${at}.allOf[${index}]`, errors));
+}
+
+function validateNode(root: Json, schema: Json, value: Json, at: string, errors: string[]): void {
+  if (schema === false) {
+    errors.push(`${at}: rejected by false schema`);
+    return;
+  }
+  if (!isObject(schema)) return;
+  const all = schema["allOf"];
+  if (Array.isArray(all)) for (const child of all) validateNode(root, child, value, at, errors);
+  if (schema["if"] !== undefined) {
+    const condition: string[] = [];
+    validateNode(root, schema["if"]!, value, at, condition);
+    const branch = condition.length === 0 ? schema["then"] : schema["else"];
+    if (branch !== undefined) validateNode(root, branch, value, at, errors);
+  }
+  if (schema["not"] !== undefined) {
+    const forbidden: string[] = [];
+    validateNode(root, schema["not"]!, value, at, forbidden);
+    if (forbidden.length === 0) errors.push(`${at}: matches a forbidden schema`);
   }
   const ref = schema["$ref"];
   if (typeof ref === "string") validateNode(root, resolveRef(root, ref), value, at, errors);
@@ -74,11 +130,11 @@ function validateNode(root: Json, schema: Json, value: Json, at: string, errors:
     errors.push(`${at}: expected ${JSON.stringify(type)}`);
     return;
   }
-  if ("const" in schema && JSON.stringify(schema["const"]) !== JSON.stringify(value)) {
+  if ("const" in schema && !sameJson(schema["const"]!, value)) {
     errors.push(`${at}: expected const ${JSON.stringify(schema["const"])}`);
   }
   const enumValues = schema["enum"];
-  if (Array.isArray(enumValues) && !enumValues.some((candidate) => candidate === value)) {
+  if (Array.isArray(enumValues) && !enumValues.some((candidate) => sameJson(candidate, value))) {
     errors.push(`${at}: ${JSON.stringify(value)} is not one of ${JSON.stringify(enumValues)}`);
   }
   if (typeof value === "string") {
@@ -97,6 +153,14 @@ function validateNode(root: Json, schema: Json, value: Json, at: string, errors:
     const minItems = schema["minItems"];
     if (typeof minItems === "number" && value.length < minItems)
       errors.push(`${at}: too few items`);
+    const maxItems = schema["maxItems"];
+    if (typeof maxItems === "number" && value.length > maxItems)
+      errors.push(`${at}: too many items`);
+    if (
+      schema["uniqueItems"] === true &&
+      value.some((item, index) => value.slice(0, index).some((other) => sameJson(item, other)))
+    )
+      errors.push(`${at}: duplicate items`);
     const items = schema["items"];
     if (items !== undefined) {
       value.forEach((item, index) => validateNode(root, items, item, `${at}[${index}]`, errors));
@@ -123,6 +187,8 @@ export function validateJsonSchemaSubset(schema: unknown, value: unknown): reado
   const errors: string[] = [];
   const rootSchema = JSON.parse(JSON.stringify(schema)) as Json;
   const rootValue = JSON.parse(JSON.stringify(value)) as Json;
+  supportedSchema(rootSchema, "$schema", errors);
+  if (errors.length) return errors;
   validateNode(rootSchema, rootSchema, rootValue, "$", errors);
   return errors;
 }

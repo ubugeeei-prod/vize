@@ -29,7 +29,8 @@ export function createMemoryHistory(initial = "/"): RouterHistory {
       if (next === index || next < 0 || next >= entries.length) return;
       const previous = index;
       index = next;
-      for (const listener of listeners) listener({ href: entries[index]!, delta: next - previous });
+      const change = { href: entries[index]!, delta: next - previous };
+      for (const listener of [...listeners]) if (listeners.has(listener)) listener(change);
     },
     listen(listener) {
       check();

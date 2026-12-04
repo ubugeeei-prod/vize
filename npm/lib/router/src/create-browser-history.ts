@@ -68,11 +68,11 @@ export function createBrowserHistory(
     }
     const previous = index;
     if (stamp?.session === session) index = stamp.index;
-    for (const listener of listeners)
-      listener({
-        href: host.location.href,
-        delta: stamp?.session === session ? index - previous : 0,
-      });
+    const change = {
+      href: host.location.href,
+      delta: stamp?.session === session ? index - previous : 0,
+    };
+    for (const listener of [...listeners]) if (listeners.has(listener)) listener(change);
   }
 
   host.history.replaceState({ ...initial, [key]: { index, session } }, "", host.location.href);
