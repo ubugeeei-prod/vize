@@ -3,6 +3,8 @@ import { parse, type SFCParseResult } from "@vue/compiler-sfc";
 
 /** Read module references with the TypeScript and SFC parsers used by the workspace. */
 export function sourceImports(file: string, source: string): readonly string[] {
+  if (/\.c[jt]s$/.test(file))
+    throw new Error(`${file}: CommonJS source distribution is not supported`);
   const references = new Set<string>();
   const scripts: string[] = [];
   if (file.endsWith(".vue")) {
@@ -30,6 +32,14 @@ export function sourceImports(file: string, source: string): readonly string[] {
       true,
     );
     const visit = (node: typescript.Node): void => {
+      if (
+        typescript.isImportEqualsDeclaration(node) ||
+        (typescript.isCallExpression(node) &&
+          typescript.isIdentifier(node.expression) &&
+          node.expression.text === "require")
+      ) {
+        throw new Error(`${file}: CommonJS source distribution is not supported`);
+      }
       if (
         (typescript.isImportDeclaration(node) || typescript.isExportDeclaration(node)) &&
         node.moduleSpecifier &&

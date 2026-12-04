@@ -46,3 +46,9 @@ npm/lib/
 props の既定値は分割代入に記述し、`withDefaults` は使いません。
 
 - [バンドルサイズ](../../docs/project/lib/bundle-size.md)
+
+Source archives are built and retained by release builds. The experimental packages
+are not in the automatic npm publication list yet. Before adding them, an npm
+owner must complete the first publication and configure the trusted publisher
+following `.github/CONTRIBUTING.md`. This keeps an uncreated package from blocking
+ordinary Vize releases.

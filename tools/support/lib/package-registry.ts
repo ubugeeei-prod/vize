@@ -147,6 +147,8 @@ function packageEntries(manifest: SourcePackage): SourceEntry[] {
           `${manifest.name}: exports must map named entries directly to ./src/ files`,
         );
       }
+      if (/\.c[jt]s$/.test(target))
+        throw new Error(`${target}: CommonJS source distribution is not supported`);
       return { name: subpath.slice(2), subpath, file: relativePath(target.slice(6)) };
     })
     .sort((left, right) => (left.name < right.name ? -1 : left.name > right.name ? 1 : 0));

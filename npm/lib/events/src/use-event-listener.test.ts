@@ -155,3 +155,35 @@ test("Musea: Event listener / Subscription", async () => {
   const screen = await render(Example);
   await runMuseaPlay(subscription, screen.container);
 });
+
+test("unchanged resolved inputs preserve a consumed once listener", async () => {
+  const target = new EventTarget();
+  const current = shallowRef({ target });
+  let calls = 0;
+  const stop = useEventListener(
+    () => current.value.target,
+    "change",
+    () => calls++,
+    { once: true },
+  );
+  stops.push(stop);
+  target.dispatchEvent(new Event("change"));
+  current.value = { target };
+  await nextTick();
+  target.dispatchEvent(new Event("change"));
+  expect(calls).toBe(1);
+});
+
+test("native option dictionaries include inherited accessors", () => {
+  class Options {
+    get once() {
+      return true;
+    }
+  }
+  const target = new EventTarget();
+  const listener = vi.fn();
+  stops.push(useEventListener(target, "change", listener, new Options()));
+  target.dispatchEvent(new Event("change"));
+  target.dispatchEvent(new Event("change"));
+  expect(listener).toHaveBeenCalledOnce();
+});

@@ -125,3 +125,99 @@ fn explicit_package_resolution_never_uses_another_packages_same_named_item() {
     assert_eq!(error.message(), "no --registry provides events items");
     assert!(!project.path("vize-lib.lock.json").exists());
 }
+
+#[test]
+fn ambiguity_candidates_always_select_one_package() {
+    let project = Project::new();
+    for package in ["button", "focus"] {
+        write_registry_as(
+            &project.registry(package),
+            &vize_l0::cstr!("@vizejs/lib-{package}"),
+            "ui",
+            "1.0.0",
+            &[Item::new(
+                "button",
+                &[("button.vue", "<template><button /></template>")],
+                &[],
+            )],
+        );
+    }
+    let error = project
+        .run_with(&["button", "focus"], &["info", "button"])
+        .unwrap_err();
+    assert_eq!(
+        error.message(),
+        "\"button\" is ambiguous; use one of button/button, focus/button"
+    );
+    for package in ["button", "focus"] {
+        let qualified = format!("{package}/button");
+        let info = project.json(&["button", "focus"], &["info", &qualified]);
+        assert_eq!(info["source"], package);
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn a_missing_feature_falls_back_to_legacy_and_configured_npm_sources() {
+    use std::os::unix::fs::PermissionsExt;
+    for kind in ["feature", "legacy", "namespace"] {
+        let namespace = kind == "namespace";
+        let project = Project::new();
+        let package = match kind {
+            "feature" => "@vizejs/lib-locale",
+            "namespace" => "@acme/ui",
+            _ => "@vizejs/ui",
+        };
+        write_registry_as(
+            &project.registry("packed/package/registry"),
+            package,
+            "ui",
+            "1.0.0",
+            &[Item::new(
+                "locale",
+                &[("locale.ts", "export const locale = 'en';")],
+                &[],
+            )],
+        );
+        if namespace {
+            project.write(
+                "vite.config.mjs",
+                r#"export default { vue: { lib: { registries: { "@acme": "npm:@acme/ui" } } } };"#,
+            );
+        }
+        let log = project.registry("npm.log");
+        let npm = project.registry("npm.sh");
+        std::fs::write(
+            &npm,
+            vize_l0::cstr!(
+                include_str!("../../../../tests/programs/pack-fallback-registry.sh.in"),
+                log.display(),
+                format!("{package}@latest"),
+                project.registry("packed").display(),
+            )
+            .as_str(),
+        )
+        .unwrap();
+        std::fs::set_permissions(&npm, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let info = project.json(&[], &["--npm", npm.to_str().unwrap(), "info", "locale"]);
+        assert_eq!(info["package"], package);
+        let calls = std::fs::read_to_string(log).unwrap();
+        let expected = if namespace {
+            vec![
+                "@vizejs/lib-locale@latest",
+                "@vizejs/ui@latest",
+                "@vizejs/composable@latest",
+                "@acme/ui@latest",
+            ]
+        } else if kind == "feature" {
+            vec!["@vizejs/lib-locale@latest"]
+        } else {
+            vec![
+                "@vizejs/lib-locale@latest",
+                "@vizejs/ui@latest",
+                "@vizejs/composable@latest",
+            ]
+        };
+        assert_eq!(calls.lines().collect::<Vec<_>>(), expected);
+    }
+}

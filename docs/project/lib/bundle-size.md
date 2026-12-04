@@ -8,7 +8,7 @@ ES2022 の最小出力であり、Vue を含む完成アプリや CLI で取得�
 
 | 配布単位                    | JavaScript |  gzip |  CSS |
 | --------------------------- | ---------: | ----: | ---: |
-| `events/use-event-listener` |      330 B | 243 B |  0 B |
+| `events/use-event-listener` |      491 B | 303 B |  0 B |
 | `button`                    |      644 B | 383 B | 13 B |
 
 Vite+ core 0.1.24、Vue SFC compiler 3.5.35、Node 26.13.1 での初期計測です。

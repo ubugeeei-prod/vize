@@ -1,7 +1,7 @@
 /**
  * Subscribe to an event target and release the listener with its Vue scope.
  */
-import { toValue, watch, type MaybeRefOrGetter } from "vue";
+import { computed, toValue, watch, type MaybeRefOrGetter } from "vue";
 
 /** Event names supplied by browser targets; other targets accept custom events. */
 export type TargetEventMap<Target extends EventTarget> = Target extends Window
@@ -59,20 +59,25 @@ export function useEventListener<Target extends EventTarget, Name extends string
   listener: (event: TargetEvent<Target, Name>) => void,
   options?: MaybeRefOrGetter<boolean | AddEventListenerOptions | undefined>,
 ): () => void {
+  const resolvedOptions = computed(() => {
+    const value = toValue(options);
+    return typeof value === "boolean" ? { capture: value } : value;
+  });
   return watch(
-    () => {
-      const currentOptions = toValue(options);
-      return [
-        toValue(target),
-        typeof currentOptions === "object" ? { ...currentOptions } : currentOptions,
-      ] as const;
-    },
-    ([currentTarget, currentOptions], _, onCleanup) => {
+    [
+      () => toValue(target),
+      () => resolvedOptions.value?.capture ?? false,
+      () => resolvedOptions.value?.once ?? false,
+      () => resolvedOptions.value?.passive,
+      () => resolvedOptions.value?.signal,
+    ] as const,
+    ([currentTarget, capture, once, passive, signal], _, onCleanup) => {
       if (!currentTarget) return;
       const callback = (event: Event) => listener(event as TargetEvent<Target, Name>);
-      const capture =
-        typeof currentOptions === "boolean" ? currentOptions : (currentOptions?.capture ?? false);
-      currentTarget.addEventListener(name, callback, currentOptions);
+      const snapshot: AddEventListenerOptions = { capture, once };
+      if (passive !== undefined) snapshot.passive = passive;
+      if (signal !== undefined) snapshot.signal = signal;
+      currentTarget.addEventListener(name, callback, snapshot);
       onCleanup(() => currentTarget.removeEventListener(name, callback, capture));
     },
     { immediate: true, flush: "post" },

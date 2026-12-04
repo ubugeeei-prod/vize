@@ -94,22 +94,27 @@ pub fn resolve_spec(context: &mut LibContext, spec: &ItemSpec) -> LibResult<Reso
     if found.is_empty() {
         // A bare feature name resolves to its small package, without fetching
         // the legacy aggregate registries merely to search for it.
-        let sources = if spec.source.is_none()
+        let preferred = if spec.source.is_none()
             && super::validate::is_item_name(&spec.name)
             && !context.resolver.has_explicit()
         {
             vec![Source::Package(spec.name.clone())]
         } else {
-            sources
+            Vec::new()
         };
-        for source in sources {
-            match context.resolver.registry(&source, spec.version.as_deref()) {
-                Ok(registry) => {
-                    if let Some(item) = registry.find(&spec.name) {
-                        found.push((source, item.name.clone()));
+        for candidates in [preferred, sources] {
+            if !found.is_empty() {
+                break;
+            }
+            for source in candidates {
+                match context.resolver.registry(&source, spec.version.as_deref()) {
+                    Ok(registry) => {
+                        if let Some(item) = registry.find(&spec.name) {
+                            found.push((source, item.name.clone()));
+                        }
                     }
+                    Err(error) => failures.push(error.message().into()),
                 }
-                Err(error) => failures.push(error.message().into()),
             }
         }
     }
@@ -132,7 +137,10 @@ pub fn resolve_spec(context: &mut LibContext, spec: &ItemSpec) -> LibResult<Reso
         _ => {
             let candidates: Vec<String> = found
                 .iter()
-                .map(|(source, name)| source.label(name))
+                .map(|(source, name)| match source {
+                    Source::Package(package) => cstr!("{package}/{name}"),
+                    _ => source.label(name),
+                })
                 .collect();
             Err(LibError::new(cstr!(
                 "{:?} is ambiguous; use one of {}",

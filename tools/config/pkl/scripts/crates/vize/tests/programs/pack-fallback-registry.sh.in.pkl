@@ -1,0 +1,11 @@
+amends "../../../../../../../ci/lib/ShellScript.pkl"
+
+interpreter = "sh"
+
+commands {
+  #"""
+  echo "$2" >> '{}'
+  if [ "$2" != '{}' ]; then exit 1; fi
+  tar -czf "$4/registry.tgz" -C '{}' package
+  """#
+}

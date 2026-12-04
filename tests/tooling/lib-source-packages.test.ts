@@ -202,3 +202,23 @@ void test("source symlinks cannot introduce files outside the package", () => {
     rmSync(outside, { recursive: true, force: true });
   }
 });
+
+void test("CommonJS entries and references cannot bypass source closure validation", () => {
+  for (const [file, source] of [
+    ["entry.cjs", 'module.exports = require("./helper.cjs");'],
+    ["entry.cts", 'export = require("dependency");'],
+    ["entry.ts", 'import helper = require("./helper.ts");'],
+    ["entry.js", 'const helper = require("dependency");'],
+  ]) {
+    assert.throws(() => sourceImports(file!, source!), /CommonJS/);
+  }
+  const directory = fixture(
+    { "alpha.cjs": '/** Alpha. */\nmodule.exports = require("./helper.cjs");' },
+    { "./alpha": "./src/alpha.cjs" },
+  );
+  try {
+    assert.throws(() => buildPackageRegistry(directory), /CommonJS/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
