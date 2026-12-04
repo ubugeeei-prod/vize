@@ -38,6 +38,7 @@ jobs {
           /package.json
           /tools/package.json
           /tools/ci/commands/workflow-health.ts
+          /tools/support/ci/github-api.ts
           /tools/support/ci/workflow-health.ts
 
           """
