@@ -1,6 +1,6 @@
 This TEMP branch overrides the already registered `check.yml` for one manual qualification. Never merge its workflow or driver into main. It emits no required PR report contexts and grants no snapshot, performance, native-adoption or deletion credit.
 
-The product checkout is exactly `e53b28006c54abd5698275ab8a0e2dd94a1e0a0a`, tree `0d62d51619ddafa8d77856b2c67e3412632646c9`, composed on actual main `a857d191a8a7def3f5390a7f55321df6268b9260`. Driver files come from the executing immutable workflow SHA and are staged outside that checkout. There are no selector/source inputs. The fixed plan contains fourteen library and two `fix_history_diagnostics` names. The source must be remotely reachable before dispatch.
+The product checkout is exactly `d2a8c713c818e72494c6d8720fac67afb675612f`, tree `809747edc005cfafad19247c514fbfb430537cb7`, composed on actual main `a857d191a8a7def3f5390a7f55321df6268b9260`. Driver files come from the executing immutable workflow SHA and are staged outside that checkout. There are no selector/source inputs. The fixed plan contains fourteen library and two `fix_history_diagnostics` names. The source must be remotely reachable before dispatch.
 
 The normal Typechecker bootstrap uses Rust 1.100.0, Node 24.14.0, nextest 0.9.146, Corsa 7.0.2, tests' actual Vue 3.6.0-beta.10 and the ordinary CI profile. REQUIRE=1 is mandatory and DISABLE is absent. Source admission precedes executable version probes. Provider ELF/hash, real Vue declaration/package hashes, all tracked Cargo/pnpm locks, source tree and flags are retained and rechecked.
 
