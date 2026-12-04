@@ -1,0 +1,657 @@
+{
+  "source": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+  "composedMain": "437353f1b4f454ec78d83c460d8979adddede600",
+  "run": 47435998912,
+  "conclusion": "failure",
+  "jobs": {
+    "total": 92,
+    "success": 70,
+    "failure": 18,
+    "skipped": 4,
+    "allPagesAndUniqueIdsVerified": true
+  },
+  "downloadedFullLogsZipSha256": "1fc37946c526f9d9cc16966df6de28360821ca4c9e14cd5357fbf85dec3f899c",
+  "failedJobs": [
+    {
+      "id": 145401199092,
+      "name": "source-coverage",
+      "failedSteps": [
+        "Source coverage report"
+      ]
+    },
+    {
+      "id": 145401199135,
+      "name": "vue-parity",
+      "failedSteps": [
+        "Run ./.github/actions/check-vue-parity"
+      ]
+    },
+    {
+      "id": 145401199217,
+      "name": "Full qualification / rust-davinci-allocations",
+      "failedSteps": [
+        "Davinci allocation gate"
+      ]
+    },
+    {
+      "id": 145401199273,
+      "name": "Full qualification / Full Rust workspace and doctests",
+      "failedSteps": [
+        "Run and inventory every workspace test and doctest"
+      ]
+    },
+    {
+      "id": 145401200553,
+      "name": "Full qualification / v1-supported-matrix / Generated fail-closed inventory contract",
+      "failedSteps": [
+        "Enforce complete exact-candidate qualification"
+      ]
+    },
+    {
+      "id": 145401411886,
+      "name": "security-audit",
+      "failedSteps": [
+        "Audit production npm dependencies"
+      ]
+    },
+    {
+      "id": 145415885860,
+      "name": "Full qualification / Tooling (differential-linter-api-execution + 68 files)",
+      "failedSteps": [
+        "Run ./.github/actions/test-full-tooling"
+      ]
+    },
+    {
+      "id": 145415885870,
+      "name": "Full qualification / Tooling (typecheck-divergence-report-timeout + 67 files)",
+      "failedSteps": [
+        "Run ./.github/actions/test-full-tooling"
+      ]
+    },
+    {
+      "id": 145415885916,
+      "name": "Full qualification / Tooling (reuse-rust-target + 68 files)",
+      "failedSteps": [
+        "Run ./.github/actions/test-full-tooling"
+      ]
+    },
+    {
+      "id": 145415885943,
+      "name": "Full qualification / Tooling (content-mapper-instance-globals-10617)",
+      "failedSteps": [
+        "Run ./.github/actions/test-full-tooling"
+      ]
+    },
+    {
+      "id": 145415885954,
+      "name": "Full qualification / Tooling (art-lint-public-boundaries + 68 files)",
+      "failedSteps": [
+        "Run ./.github/actions/test-full-tooling"
+      ]
+    },
+    {
+      "id": 145415886042,
+      "name": "Full qualification / Tooling (differential-formatter-api-execution + 68 files)",
+      "failedSteps": [
+        "Run ./.github/actions/test-full-tooling"
+      ]
+    },
+    {
+      "id": 145415886054,
+      "name": "Full qualification / Tooling (differential-compiler-api-execution + 68 files)",
+      "failedSteps": [
+        "Run ./.github/actions/test-full-tooling"
+      ]
+    },
+    {
+      "id": 145415886107,
+      "name": "Full qualification / Tooling (publish-npm-package-tarball + 68 files)",
+      "failedSteps": [
+        "Run ./.github/actions/test-full-tooling"
+      ]
+    },
+    {
+      "id": 145429116616,
+      "name": "Full qualification / clippy-and-test",
+      "failedSteps": [
+        "Require Clippy, portability, allocations and native differential execution"
+      ]
+    },
+    {
+      "id": 145429215492,
+      "name": "Full qualification / full-rust-report",
+      "failedSteps": [
+        "Require workspace and native differential jobs"
+      ]
+    },
+    {
+      "id": 145429448648,
+      "name": "Full qualification / test-scripts",
+      "failedSteps": [
+        "Run ./.github/actions/report-full-js-qualification"
+      ]
+    },
+    {
+      "id": 145431574935,
+      "name": "full-js-report",
+      "failedSteps": [
+        "Run ./.github/actions/report-full-js-qualification"
+      ]
+    }
+  ],
+  "baselineComparison": {
+    "run": 47397150698,
+    "source": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+    "downloadedFullLogsZipSha256": "ef48c2c1f08c0883a15c38a44b35bd708ee239d5370f05cb4dc86ee9c28e124b",
+    "limitation": "Different source, CI and test preparation. Current main has additional Rust changes. Only named complete observations below are compared; this is not a current-main full baseline or proof that every failure predates this PR.",
+    "products": {
+      "compiler": {
+        "cases": 10,
+        "allCompleteLegacyValuesIdentical": true,
+        "completeLegacyCanonicalJsonSha256": "66dd4b364cb1e734397da1896f8a11e3b8f1e596fa3e6e9a4c6de80ea3e81ba1",
+        "currentCompletePacketsSha256": "15820ed2b288c688f9143e418661b8b703bf7dd8a955d558343649417bd6382f",
+        "baselineCompletePacketsSha256": "15820ed2b288c688f9143e418661b8b703bf7dd8a955d558343649417bd6382f",
+        "nativeStates": {
+          "unsupported": 10
+        },
+        "nativeDifferencesLimitedToTwoCustodyFields": []
+      },
+      "formatter": {
+        "cases": 82,
+        "allCompleteLegacyValuesIdentical": true,
+        "completeLegacyCanonicalJsonSha256": "737d6d118a0046ab4ce340b1f036b97c1aa3cd328bc19698b7a27a122e696c04",
+        "currentCompletePacketsSha256": "49409d7745f68229bd0149794df19965efe4a8e074cc6ff0490fbfbb263ca6c5",
+        "baselineCompletePacketsSha256": "49409d7745f68229bd0149794df19965efe4a8e074cc6ff0490fbfbb263ca6c5",
+        "nativeStates": {
+          "unsupported": 82
+        },
+        "nativeDifferencesLimitedToTwoCustodyFields": []
+      },
+      "linter": {
+        "cases": 904,
+        "allCompleteLegacyValuesIdentical": true,
+        "completeLegacyCanonicalJsonSha256": "e3328d6cd5af88b07887e00c5ab198fde503e550d2288983a2f0fd33cdf95a7a",
+        "currentCompletePacketsSha256": "a4a8cb7a748f6e38229d92d58f178177544f6a12366e5a82acc258dbdd8e6d6b",
+        "baselineCompletePacketsSha256": "51e4bd6e2cdc095188e35cf2b43503f8e54fa223cdf5c8d26611680c17738f61",
+        "nativeStates": {
+          "completed": 28,
+          "unsupported": 874,
+          "failed": 2
+        },
+        "nativeDifferencesLimitedToTwoCustodyFields": [
+          {
+            "id": "linter/component-name/invalid-dotted-name",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/component-name/invalid-doubled-hyphen",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/component-name/invalid-leading-hyphen",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/component-name/invalid-mixed-kebab-and-pascal",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/component-name/invalid-trailing-hyphen",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/component-name/valid-kebab-case",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/component-name/valid-kebab-case-with-digits",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/component-name/valid-kebab-case-with-path",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/current-api/form-label-bound-hidden-control",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/current-api/form-label-hidden-input-report-9751",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/current-api/form-label-hidden-select-control",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/current-api/form-label-hidden-textarea-control",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/current-api/form-label-until-found-control",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/current-api/form-label-visible-input-control",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/current-api/h1-definition-name-initialism-filename-6698",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/current-api/h1-definition-name-single-letter-filename-6698",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/current-api/h1-definition-name-underscored-uppercase-filename-6698",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/current-api/h11-name-casing-camel-filename-control-939",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/current-api/h11-name-casing-components-kebab-control-939",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/current-api/h11-name-casing-nuxt-app-pages-route-939",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/current-api/h11-name-casing-nuxt-pages-route-939",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/current-api/h11-name-casing-nuxt-src-pages-route-939",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/current-api/placeholder-label-required-empty-control",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/current-api/placeholder-label-required-nonempty-report",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/current-api/placeholder-label-unrequired-empty-control",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/current-api/ref-string-typed",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/current-api/ref-string-untyped",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          },
+          {
+            "id": "linter/current-api/slot-compat-vue3",
+            "changedPaths": [
+              "/provenance/sourceRevision",
+              "/provenance/buildReceiptSha256"
+            ],
+            "baseline": {
+              "sourceRevision": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+              "buildReceiptSha256": "62df79af1cb1838513b02642b2276de7a48c5b5f0d4f9163bced05aa1c349eb2"
+            },
+            "current": {
+              "sourceRevision": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+              "buildReceiptSha256": "fae9254ebc6d050c14e2a1a39be25f63d832c4e08cbf7c54084dc2a36a7f59f0"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "currentCoverage": {
+    "run": 25421,
+    "passed": 25419,
+    "failed": 2,
+    "skipped": 75,
+    "overflowThreads": [
+      "l4_recorded_links::recorded_cached_trees_keep_deep_links_on_a_small_stack",
+      "server::handlers::tests::css::jsx_style_elements_keep_completion_and_hover_opt_in_precedence"
+    ],
+    "sameNamedOverflowsAsBaseline709": true
+  },
+  "currentAllocationGateFailures": [
+    "FAIL patina_jsx_markup_one_root allocs 0 -> 1 (exact gate against budgets.toml: allocs are deterministic and machine-independent)",
+    "FAIL patina_s2_markup_one_root allocs 7 -> 8 (exact gate against budgets.toml: allocs are deterministic and machine-independent)",
+    "FAIL s1_to_s2_emit_helper_rich_large allocs 656 -> 647 (exact gate against budgets.toml: allocs are deterministic and machine-independent)",
+    "FAIL s1_to_s2_emit_p2_11_dom_surface allocs 60 -> 55 (exact gate against budgets.toml: allocs are deterministic and machine-independent)",
+    "FAIL s1_to_s2_emit_von_two_per_bucket allocs 18 -> 16 (exact gate against budgets.toml: allocs are deterministic and machine-independent)",
+    "FAIL s1_to_s2_emit_von_two_per_bucket alloc_bytes_peak[linux] 648 -> 719 (exact platform-aware peak gate)"
+  ],
+  "sameSixAllocationValuesAsBaseline709": true,
+  "currentFullRust": {
+    "run": 25422,
+    "passed": 25419,
+    "failed": 3,
+    "skipped": 74,
+    "mandatoryUnexecutedCohorts": [
+      "unexecuted memo cohort: VIZE_TEST_REQUIRE_TSGO is set and both VIZE_TEST_MEMO_CONTENT_MAPPER_TSGO and VIZE_TEST_CONTENT_MAPPER_TSGO are absent",
+      "unexecuted projection-mode cohort: VIZE_TEST_REQUIRE_TSGO is set and both VIZE_TEST_PROJECTION_CONTENT_MAPPER_TSGO and VIZE_TEST_CONTENT_MAPPER_TSGO are absent",
+      "unexecuted #11731 cohort: VIZE_TEST_REQUIRE_TSGO is set and both VIZE_TEST_RECOVERED_ATTRIBUTE_CONTENT_MAPPER_TSGO and VIZE_TEST_CONTENT_MAPPER_TSGO are absent"
+    ],
+    "credit": "The missing host cohorts are failures, not skips or acceptance."
+  },
+  "currentV1": {
+    "required": 420,
+    "qualified": 0,
+    "gaps": [
+      "content-mapper-v1-qualification",
+      "case-packet-join",
+      "host-runtime-join",
+      "linter-rule-partition",
+      "vue-baseline-and-maturity",
+      "editor-depth"
+    ]
+  },
+  "security": {
+    "job": 145401411886,
+    "observedAdvisory": "GHSA-w3gc-668g-rf8f",
+    "existingOwnerPr": 14423,
+    "credit": "Still failed; existing owner PR is not merged and is not credited."
+  },
+  "scope": "Full qualification remains failed. Complete legacy packets are unchanged for this bounded history corpus. Unsupported/failed native adapters, missing mapper cohorts, coverage overflows and allocation gates are not qualified. Ordinary dc1 check-max +14.3008% remains unresolved; no threshold or golden changed."
+}
