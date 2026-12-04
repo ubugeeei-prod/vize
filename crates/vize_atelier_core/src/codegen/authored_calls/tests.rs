@@ -40,9 +40,13 @@ fn context(calls: AuthoredElementCalls<'_>, mapped: bool) -> CodegenContext {
         ..Default::default()
     });
     ctx.source = calls.source.into();
-    ctx.authored_calls = calls
-        .calls
-        .map(|calls| std::boxed::Box::new(super::CallState { calls, error: None }));
+    ctx.authored_calls = calls.calls.map(|calls| {
+        std::boxed::Box::new(super::CallState {
+            calls,
+            error: None,
+            gaps: None,
+        })
+    });
     ctx
 }
 
@@ -351,3 +355,5 @@ fn canonical_alias_predicate_uses_the_emitter_registry_and_leaves_other_bindings
 }
 
 mod shape;
+
+mod maps;

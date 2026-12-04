@@ -142,6 +142,8 @@ impl<'src> AuthoredElementCalls<'src> {
 pub(super) struct CallState {
     calls: FxHashMap<usize, Call>,
     error: Option<CallEnvelopeError>,
+    /// Actual verbatim emissions, retained only by mapped contextual calls.
+    gaps: Option<Vec<(Span, Span)>>,
 }
 
 fn address(body: &ElementNode<'_>) -> usize {
@@ -184,7 +186,11 @@ pub fn generate_with_authored_element_calls(
     ctx.jsx_class = true;
     ctx.source = calls.source.into();
     if let Some(calls) = calls.calls {
-        ctx.authored_calls = Some(Box::new(CallState { calls, error: None }));
+        ctx.authored_calls = Some(Box::new(CallState {
+            calls,
+            error: None,
+            gaps: None,
+        }));
     }
     let (preamble, map, _) = generate_with_context(root, &mut ctx, calls.source);
     ctx.finish_authored_calls()?;
@@ -243,12 +249,65 @@ impl CodegenContext {
             .as_str()
             .get(span.start as usize..span.end as usize)
         {
+            let start = self.out.len();
             self.out.push_linked(text, span);
+            if self.out.is_recording()
+                && !text.is_empty()
+                && let Some(state) = &mut self.authored_calls
+            {
+                match (u32::try_from(start), u32::try_from(self.out.len())) {
+                    (Ok(start), Ok(end)) => state
+                        .gaps
+                        .get_or_insert_with(Vec::new)
+                        .push((Span::new(start, end), span)),
+                    _ => {
+                        state.error.get_or_insert(CallEnvelopeError {
+                            kind: ErrorKind::InvalidGeometry,
+                            span,
+                        });
+                    }
+                }
+            }
         } else if let Some(state) = &mut self.authored_calls {
             state.error.get_or_insert(CallEnvelopeError {
                 kind: ErrorKind::InvalidGeometry,
                 span,
             });
+        }
+    }
+
+    /// Keep ordinary maps byte-for-byte; only genuine mapped call gaps get
+    /// verbatim points. No gap ledger or character walk on the unmapped path.
+    pub(in crate::codegen) fn source_map_with_authored_calls(
+        &mut self,
+        source: &str,
+    ) -> Option<vize_l0::String> {
+        if !self.out.is_recording() {
+            return None;
+        }
+        let Some(gaps) = self
+            .authored_calls
+            .as_ref()
+            .and_then(|state| state.gaps.as_deref())
+        else {
+            return self.source_map(self.options.filename.as_str(), source);
+        };
+        match super::document::recorded_map_with_verbatim_gaps(
+            &self.out,
+            self.options.filename.as_str(),
+            source,
+            gaps,
+        ) {
+            Ok(map) => Some(map),
+            Err(span) => {
+                if let Some(state) = &mut self.authored_calls {
+                    state.error.get_or_insert(CallEnvelopeError {
+                        kind: ErrorKind::InvalidGeometry,
+                        span,
+                    });
+                }
+                None
+            }
         }
     }
 

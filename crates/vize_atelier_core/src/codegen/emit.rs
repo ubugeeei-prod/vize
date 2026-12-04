@@ -212,7 +212,7 @@ pub(super) fn generate_with_context(
     // Serialize the document's links (recorded only when the `source_map`
     // flag is on) against the final code before it is moved out. The render
     // `code` itself is unchanged whether or not a map is produced.
-    let map = ctx.source_map(ctx.options.filename.as_str(), map_source);
+    let map = ctx.source_map_with_authored_calls(map_source);
     (
         preamble,
         map,
