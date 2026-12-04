@@ -24,7 +24,7 @@ use super::super::{Compiled, EmitIssue, Failure};
 use crate::targets::dom::artifact::{DomEmitMode, DomEmitOptions, RuntimeHelpers};
 
 use super::maps::{self, Mode, Text};
-use super::{GENERATED, bindings, prologue_end};
+use super::{GENERATED, bindings};
 
 pub(super) fn module<'a>(
     allocator: &'a Allocator,
@@ -309,4 +309,28 @@ fn body<T: Text>(
         out.push(';');
     }
     out.copy(source, Span::new(rendered.end, end));
+}
+
+/// Where the line of the hashbang or the last directive ends (after its
+/// line break, unless a statement starts on that line), or 0.
+/// Kept local so the plain reader retains its original single caller.
+fn prologue_end(program: &oxc_ast::ast::Program<'_>) -> u32 {
+    let end = program
+        .directives
+        .last()
+        .map(|directive| directive.span.end)
+        .or(program.hashbang.as_ref().map(|hashbang| hashbang.span.end))
+        .unwrap_or(0);
+    if end == 0 {
+        return 0;
+    }
+    let rest = program.source_text.get(end as usize..).unwrap_or_default();
+    let line = match rest.find('\n') {
+        Some(line) => end + line as u32 + 1,
+        None => program.source_text.len() as u32,
+    };
+    match program.body.first() {
+        Some(first) if oxc_span::GetSpan::span(first).start < line => end,
+        _ => line,
+    }
 }

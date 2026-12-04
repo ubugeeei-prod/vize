@@ -201,33 +201,29 @@ pub(super) fn name_origin<'a>(
     program: &'a oxc_ast::ast::Program<'a>,
     component: &Component<'_>,
 ) -> Option<Span> {
-    use oxc_ast_visit::Visit;
-    struct Find<'a> {
-        name: &'a str,
-        start: u32,
-        found: Option<Span>,
-    }
-    impl<'a> Visit<'a> for Find<'_> {
-        fn visit_function(
-            &mut self,
-            function: &oxc_ast::ast::Function<'a>,
-            _: oxc_syntax::scope::ScopeFlags,
-        ) {
-            if function.span.start == self.start
-                && let Some(id) = &function.id
-                && id.name == self.name
-            {
-                self.found = Some(Span::new(id.span.start, id.span.end));
-            }
+    use oxc_ast::ast::{Declaration, ExportDefaultDeclarationKind, Statement};
+    program.body.iter().find_map(|statement| {
+        let function = match statement {
+            Statement::FunctionDeclaration(function) => function,
+            Statement::ExportNamedDeclaration(export) => match &export.declaration {
+                Some(Declaration::FunctionDeclaration(function)) => function,
+                _ => return None,
+            },
+            Statement::ExportDefaultDeclaration(export) => match &export.declaration {
+                ExportDefaultDeclarationKind::FunctionDeclaration(function) => function,
+                _ => return None,
+            },
+            _ => return None,
+        };
+        if function.span.start != component.span.start {
+            return None;
         }
-    }
-    let mut find = Find {
-        name: component.name,
-        start: component.span.start,
-        found: None,
-    };
-    find.visit_program(program);
-    find.found
+        let id = function.id.as_ref()?;
+        if id.name != component.name {
+            return None;
+        }
+        Some(Span::new(id.span.start, id.span.end))
+    })
 }
 
 pub(super) trait Mode {
