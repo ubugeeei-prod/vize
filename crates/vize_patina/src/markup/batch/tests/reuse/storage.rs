@@ -127,7 +127,11 @@ fn every_callback_matches_independent_visits_across_inline_and_overflow_categori
     let mut groups: Vec<Vec<Event>> = Vec::new();
     for event in single {
         if event.1 == "binding"
-            && let Some(group) = groups.last_mut()
+            && let Some(group) = groups.iter_mut().rev().find(|group| {
+                group
+                    .first()
+                    .is_some_and(|first| first.1 == "element" && first.2 == event.2)
+            })
             && group
                 .first()
                 .is_some_and(|first| first.1 == "element" && first.2 == event.2)
@@ -147,7 +151,7 @@ fn every_callback_matches_independent_visits_across_inline_and_overflow_categori
             .iter()
             .map(|rule| RankedMarkupRule::new(rule.id % 5, rule))
             .collect();
-        let batch = MarkupRules::new(&rules);
+        let mut batch = MarkupRules::new(&rules);
         let mut lint = LintContext::new(&arena, source, "All.vue");
         document.visit_with(&batch, &mut MarkupContext::new(&mut lint, &document));
         let expected: Vec<_> = groups
@@ -168,5 +172,14 @@ fn every_callback_matches_independent_visits_across_inline_and_overflow_categori
             batch.overflow.len(),
             batch.overflow.capacity()
         );
+        // Exercise the exact source-scan fallback without allocating billions
+        // of rule entries merely to cross the representation bound.
+        batch.scan_callbacks = true;
+        batch.inline = None;
+        batch.overflow.clear();
+        trace.borrow_mut().clear();
+        let mut lint = LintContext::new(&arena, source, "All.vue");
+        document.visit_with(&batch, &mut MarkupContext::new(&mut lint, &document));
+        assert_eq!(*trace.borrow(), expected, "source scan count={count}");
     }
 }
