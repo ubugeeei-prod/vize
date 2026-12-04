@@ -215,7 +215,7 @@ await test("Less sibling directories sharing an entrypoint prefix retain the act
   assert.equal(actual.err.length, 0);
 });
 
-await test("Less literal POSIX backslashes retain full CSS/maps and refuse ambiguous source association", async () => {
+await test("Less literal POSIX backslashes refuse changed leaf names and preserve unambiguous parent names", async () => {
   // Pinned Less source-map-output.normalizeFilename replaces every backslash
   // with '/'. A real POSIX filename must not acquire another file's identity.
   for (const location of ["entry", "parent"] as const) {
@@ -229,11 +229,21 @@ await test("Less literal POSIX backslashes retain full CSS/maps and refuse ambig
     writeJson(join(root, "independent-reference.json"), expected);
     const actual = produced(root, file, "less", source);
     identity(actual.outcome.provider, "less");
-    assert.deepEqual(actual.outcome.output, {
-      css: expected.css,
-      sourceMap: { raw: expected.map, association: { kind: "refused", issue: "SourceResolution" } },
-      reportedDependencies: expected.imports,
-    });
+    if (location === "entry") {
+      assert.deepEqual(actual.outcome.output, {
+        css: expected.css,
+        sourceMap: {
+          raw: expected.map,
+          association: { kind: "refused", issue: "SourceResolution" },
+        },
+        reportedDependencies: expected.imports,
+      });
+    } else {
+      const sources = wholeOutput(actual.outcome, file, expected);
+      assert.deepEqual(sources, [
+        { raw: "entry.vue", resolved: pathToFileURL(file).href, entrypoint: true },
+      ]);
+    }
     assert.equal(actual.out.length, 0);
     assert.equal(actual.err.length, 0);
   }

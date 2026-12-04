@@ -164,13 +164,13 @@ function mapAssociation(raw: string | null, request: Request, dependencies: stri
   } catch {
     return { kind: "refused", issue: "Shape" };
   }
-  // Less replaces literal POSIX backslashes in known filenames with slashes.
-  // That transformation cannot establish which authored file a source names.
-  if (
-    request.lang === "less" &&
-    [request.file, ...dependencies].some((file) => file.includes("\\"))
-  )
-    return { kind: "refused", issue: "SourceResolution" };
+  // Less rewrites literal POSIX backslashes. Accept such a map only when each
+  // resolved source still names an actual known entry/dependency unchanged.
+  const lossyLessNames =
+    request.lang === "less" && [request.file, ...dependencies].some((file) => file.includes("\\"));
+  const knownUrls = lossyLessNames
+    ? new Set([request.file, ...dependencies].map((file) => pathToFileURL(file).href))
+    : null;
   const base = pathToFileURL(resolve(dirname(request.file)) + "/");
   const entrypoint = pathToFileURL(request.file).href;
   const resolved: Json[] = [];
@@ -189,6 +189,8 @@ function mapAssociation(raw: string | null, request: Request, dependencies: stri
     } catch {
       return { kind: "refused", issue: "SourceResolution" };
     }
+    if (knownUrls !== null && !knownUrls.has(url.href))
+      return { kind: "refused", issue: "SourceResolution" };
     const original = url.href === entrypoint;
     const content = contents?.[index];
     if (original && content !== undefined && content !== null && content !== request.source)
