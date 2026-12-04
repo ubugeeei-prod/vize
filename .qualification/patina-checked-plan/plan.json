@@ -1,6 +1,6 @@
 {
   "repository": "ubugeeei-prod/vize",
-  "workflowRef": "ubugeeei-prod/vize/.github/workflows/check.yml@refs/heads/ci/patina-checked-plan-inline-counters-20261204",
+  "workflowRef": "ubugeeei-prod/vize/.github/workflows/check.yml@refs/heads/ci/patina-checked-plan-smallvec-counters-20261204",
   "sources": {
     "base": {
       "original": "5f4b7aa078c90d67894e89230e1e76d32e932817",
@@ -9,10 +9,10 @@
       "tree": "97b9ab6241711d248633b06a4fa4b24d0a79af81"
     },
     "candidate": {
-      "original": "5c7a345069302cd0247a001953a35fc7e56cf3e0",
-      "originalTree": "d8f8db4cbfe363eb0ec3904555ae3aee20cf9e34",
-      "sha": "c3aabd2e5930612b645659c4949ada41dad8cda0",
-      "tree": "fb9ecc33dfc827dbbd3730f935f8c9c8b0672325"
+      "original": "00e1f33dba3440631f4d2b4f41264d95a8d2d9af",
+      "originalTree": "dcb012262a425f7d43476f5c835d004552538421",
+      "sha": "1acb520b530656c853de38f76a4e091e64045352",
+      "tree": "740a8376e606aa8d0650f164aa3182f16efd1384"
     }
   },
   "probePath": "crates/vize_maestro/src/ide/code_action/versioned_lint_edits/checked_plan_probe.rs",
@@ -69,7 +69,7 @@
   "reuse": {
     "captureSha256": "3f1f28364ab243ae25ded4a44590f17479eacf3d0f36711e266483444fc85b9f",
     "captureTestsSha256": "5c3903fb8f574d5b65f6620737d00478449a7d8ff8439f4cade372f074b7d008",
-    "callgrindParser": "tools/benchmarks/scripts/instruction-counts-lib.mjs unchanged5c7 (same4f9 bytes)",
+    "callgrindParser": "tools/benchmarks/scripts/instruction-counts-lib.mjs unchanged5c7/00e1 (same4f9 bytes)",
     "build": "same fresh-role/CargoJSON/ci-opt custody recipe as pr-performance-build.ts, fixedMaestro libtest target; neverCLI substitution",
     "callgrindParserSha256": "d706aad90a1ab3c26974c7001c8a1bd006258968a858be918f352fde126ab5e3"
   }

@@ -35,7 +35,7 @@ jobs {
       }
       new Dynamic {
         name = "Require existing Linux FD controls and counter metadata refusals"
-        run = "node --test .qualification/patina-checked-plan/capture.test.ts .qualification/patina-checked-plan/evidence.test.ts"
+        run = "node --test .qualification/patina-checked-plan/capture.test.ts .qualification/patina-checked-plan/evidence.test.ts .qualification/patina-checked-plan/frames.test.ts"
       }
       ci.rust("1.100.0")
       new Dynamic {
@@ -52,7 +52,7 @@ jobs {
       }
       new Dynamic {
         uses = ci.checkout
-        with { ref = "c3aabd2e5930612b645659c4949ada41dad8cda0"; path = "head"; `fetch-depth` = 6; `persist-credentials` = false }
+        with { ref = "1acb520b530656c853de38f76a4e091e64045352"; path = "head"; `fetch-depth` = 6; `persist-credentials` = false }
       }
       new Dynamic {
         name = "Authenticate headers, build both actual libraries and compare fixed windows"

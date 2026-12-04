@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { capture } from "./capture.ts";
+import { retainFrame } from "./frames.ts";
 import {
   assess,
   hash,
@@ -65,7 +66,7 @@ assert.deepEqual(
 );
 assert.deepEqual(Object.keys(sources).sort(), ["base", "candidate"]);
 assert.equal(object(sources.base).original, "5f4b7aa078c90d67894e89230e1e76d32e932817");
-assert.equal(object(sources.candidate).original, "5c7a345069302cd0247a001953a35fc7e56cf3e0");
+assert.equal(object(sources.candidate).original, "00e1f33dba3440631f4d2b4f41264d95a8d2d9af");
 assert.equal(
   gated.join(","),
   "calls,reallocations,requestedBytes,liveDeltaBytes,peakBytesOverStart",
@@ -220,6 +221,7 @@ try {
   assert.match(text(tools.stdout), /^rustc 1\.100\.0 /);
   await call("cargo-version", ["cargo", "-Vv"]);
   await call("valgrind-version", ["valgrind", "--version"]);
+  await call("objdump-version", ["/usr/bin/objdump", "--version"]);
   await call("tool-packages", ["dpkg-query", "-W", "valgrind", "libc6", "libclang-dev"]);
   initialHeaders = headers();
   save(path.join(evidence, "headers-before.json"), initialHeaders);
@@ -304,6 +306,7 @@ try {
     assert.deepEqual(headers(), initialHeaders);
     binaries[role] = selectBinary(text(built.stdout), roots[role], target);
     save(path.join(evidence, `${role}-binary.json`), binaries[role]);
+    await retainFrame(role, binaries[role], evidence, call);
   }
   assert.deepEqual(
     identities.base?.files,

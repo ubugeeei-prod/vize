@@ -33,7 +33,7 @@ jobs:
       - name: Retain the frozen caller even if setup fails
         run: node .qualification/patina-checked-plan/setup.ts
       - name: Require existing Linux FD controls and counter metadata refusals
-        run: node --test .qualification/patina-checked-plan/capture.test.ts .qualification/patina-checked-plan/evidence.test.ts
+        run: node --test .qualification/patina-checked-plan/capture.test.ts .qualification/patina-checked-plan/evidence.test.ts .qualification/patina-checked-plan/frames.test.ts
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with:
           toolchain: 1.100.0
@@ -52,7 +52,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: c3aabd2e5930612b645659c4949ada41dad8cda0
+          ref: 1acb520b530656c853de38f76a4e091e64045352
           path: head
           fetch-depth: 6
           persist-credentials: false

@@ -1,4 +1,4 @@
-This temporary, never-merge Check driver compares fixed original5f4 and authored5c7 (the one-inline child of4f9)
+This temporary, never-merge Check driver compares fixed original5f4 and authored00e1 (the SmallVec/body-authentication child of5c7)
 at the same private `workspace_edit` API, using identical reviewed test overlays.
 The ordinary14358 CI stays independent. No source, golden, budget or feature switch
 is changed by this comparison.
@@ -30,3 +30,9 @@ These are instrumented System-allocator/API counters. They give no latency, RSS,
 shipped-allocator, whole-RPC, full6876, migration or native-adoption credit. All raw
 outputs, statuses, named dumps, controls, source/lock/header identities and ELF
 hashes are retained; ELF files and Cargo targets are excluded from the artifact.
+
+The same actual Cargo-selected ELF is read by a bounded single-symbol GNU objdump
+command outside all measurement windows. Raw symbol/prologue/stack instructions
+are retained for a separate explicit frame audit, tied to the ELF hash. Missing
+or inlined symbols remain unknown, never a zero-byte frame. This adds no timing,
+allocation trace, acceptance tolerance, or claim of universal memory savings.
