@@ -5,7 +5,11 @@
 //! only the requested target changes. These are legacy regression oracles.
 
 use super::super::{Case, Observation, TestResult, observe, relocate, write_project};
+use std::path::Path;
 use vize_atelier_sfc::BindingType;
+
+mod runtime;
+use runtime::{Backend, RuntimeFacts, RuntimeProp, observe_runtime};
 
 const CASE_ID: &str = "c8-wildcard-exports-types-3843";
 const FIX: &str = "88fcf50776defe1e33b58a69f4161d57cea5b0b6";
@@ -33,7 +37,7 @@ fn authored_case(target: &str) -> TestResult<Case> {
     Ok(case)
 }
 
-fn assert_type_resolution(target: &str, observation: &Observation) {
+fn assert_type_resolution(target: &str, observation: &Observation, root: &Path, canonical: &Path) {
     let Observation::Sfc(Ok(result)) = observation else {
         panic!("{target}: the public SFC compilation failed: {observation:#?}");
     };
@@ -46,11 +50,23 @@ fn assert_type_resolution(target: &str, observation: &Observation) {
     // The declaration in the original fix defines this required string prop;
     // its competing import target exports no type. Do not freeze a failed or
     // declaration-free compilation as a new expected target result.
-    assert!(
-        result
-            .code
-            .contains("label: { type: String, required: true }"),
-        "{target}: the authored declaration must produce the required string prop"
+    let backend = match target {
+        "dom" => Backend::Dom,
+        "ssr" => Backend::Ssr,
+        "vapor" => Backend::Vapor,
+        _ => panic!("unknown historical compiler target: {target}"),
+    };
+    assert_eq!(
+        observe_runtime(&result.code),
+        Some(RuntimeFacts {
+            backend,
+            props: vec![RuntimeProp {
+                name: "label".into(),
+                constructor: "String".into(),
+                required: true,
+            }],
+        }),
+        "{target}: exact public runtime prop and backend facts"
     );
     assert_eq!(
         result
@@ -60,29 +76,29 @@ fn assert_type_resolution(target: &str, observation: &Observation) {
         Some(&BindingType::Props),
         "{target}: the resolved declaration must bind label as a prop"
     );
-    assert!(
+    assert_eq!(
         result
             .dependencies
             .iter()
-            .any(|dependency| dependency.ends_with("/node_modules/wild/types/button.d.ts")),
-        "{target}: the types wildcard must resolve to the authored declaration"
-    );
-    assert!(
-        !result
-            .dependencies
-            .iter()
-            .any(|dependency| dependency.ends_with("/node_modules/wild/dist/button.mjs")),
-        "{target}: the runtime import target must not replace the types target"
-    );
-    let backend = match target {
-        "dom" => "createElementBlock as _createElementBlock",
-        "ssr" => "ssrRender: ssrRender",
-        "vapor" => "render: __vaporRender",
-        _ => panic!("unknown historical compiler target: {target}"),
-    };
-    assert!(
-        result.code.contains(backend),
-        "{target}: the target must select its own emitter"
+            .map(|dependency| {
+                let dependency = Path::new(dependency.as_str());
+                dependency
+                    .strip_prefix(root)
+                    .or_else(|_| dependency.strip_prefix(canonical))
+                    .ok()
+                    .map(Path::to_path_buf)
+            })
+            .collect::<Option<Vec<_>>>(),
+        Some(
+            [
+                "node_modules/wild/types/button.d.ts",
+                "src/tsconfig.json",
+                "tsconfig.json"
+            ]
+            .map(std::path::PathBuf::from)
+            .to_vec()
+        ),
+        "{target}: exact declaration and absent-config dependency probes"
     );
 }
 
@@ -91,12 +107,16 @@ fn complete_wildcard_export_results_for_each_sfc_target() {
     for target in ["dom", "ssr", "vapor"] {
         let case = authored_case(target).expect("strict original authored case");
         let project = write_project(&case).expect("authored project files");
+        let canonical = project
+            .path()
+            .canonicalize()
+            .expect("canonical authored project");
         let root = Some(project.path());
         let first = observe(&case, root).expect("valid fixture authority");
-        assert_type_resolution(target, &first);
+        assert_type_resolution(target, &first, project.path(), &canonical);
         let first_bytes = relocate(format!("{case:#?}\n{first:#?}"), root).expect("fixture root");
         let repeat = observe(&case, root).expect("valid repeated fixture authority");
-        assert_type_resolution(target, &repeat);
+        assert_type_resolution(target, &repeat, project.path(), &canonical);
         assert_eq!(
             first_bytes,
             relocate(format!("{case:#?}\n{repeat:#?}"), root).expect("repeated fixture root"),
