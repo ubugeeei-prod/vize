@@ -15,8 +15,8 @@ from metrics import (HEAP_FIELDS, LATENCY_QUARTETS, LATENCY_T_CRITICAL, heap_win
 
 BASE = "70d043ca33307ce285157ed39a3f9ddc9bd62e4f"
 BASE_TREE = "758a0cbd41dbd82a67a58f3e24507a928c757430"
-HEAD = "44f4e6fa194e83d8bebd503be5acad4b7602db9f"
-HEAD_TREE = "e7ec658ea6677280355c0138826fc0bbf46ef255"
+HEAD = "b43797330e8b68e5be88a629babb06e00194e6fa"
+HEAD_TREE = "251f6fb1b16926998730d3ad0f0c077ae185af4c"
 SYMBOL = "recorded_sfc_compile"
 ALLOCATION_SOURCE = "tools/benchmarks/scripts/content-mapper-normalize-alloc.rs.txt"
 ALLOCATION_HASH = "f5b126d4dc54a930e7b0c1877934887b2df5cab6cdb9f625bef9e4d22ba25e59"
@@ -41,6 +41,9 @@ SNAPSHOT = [
     "davinci/vize_l4/src/targets/dom/artifact/run.rs",
     "davinci/vize_l4/src/targets/dom/artifact/buf/recorded.rs",
     "tools/benchmarks/crates/davinci_harness/src/fixtures.rs", ALLOCATION_SOURCE,
+    "davinci/vize_l0/src/string_builder/text_buf.rs",
+    "davinci/vize_l4/src/lang/tsrx/dom.rs", "davinci/vize_l4/src/write.rs",
+    "davinci/vize_l4/src/write/tests.rs", "docs/davinci/plan/storage-inventory.tsv",
 ]
 DRIVER_PREFIX = "tools/benchmarks/observations/recorded-sfc-cost/"
 WORKFLOW = ".github/workflows/recorded-sfc-cost.yml"
@@ -184,8 +187,7 @@ def main():
             assert (base / filename).read_bytes() == (head / filename).read_bytes()
         boundary = {}
         for side, root in roots.items():
-            filename = "davinci/vize_l4/src/targets/dom/artifact/" + (
-                "run.rs" if side == "base" else "buf/recorded.rs")
+            filename = "davinci/vize_l4/src/targets/dom/artifact/run.rs"
             text = (root / filename).read_text()
             start = text.index("impl EmitBody for DomRecorded {")
             end = text.index("\n}\n", start) + 2
@@ -196,8 +198,10 @@ def main():
             return [line.strip() for line in block.splitlines()
                     if line.strip() and line.strip() not in {"#[inline]", "#[cold]", "#[inline(never)]"}]
         assert normalized_body(boundary["base"]["source"]) == normalized_body(boundary["head"]["source"])
-        assert "#[cold]" not in boundary["base"]["source"]
-        assert boundary["head"]["source"].count("#[cold]") == boundary["head"]["source"].count("#[inline(never)]") == 5
+        assert boundary["base"]["source"] == boundary["head"]["source"]
+        assert "#[cold]" not in boundary["head"]["source"]
+        assert "#[inline(never)]" not in boundary["head"]["source"]
+        manifest["recordingEntryWitnessMode"] = "original recorded EmitBody source restored; actual stable whole-SFC entry and any remaining original recording symbols retained"
         manifest["recordingBoundarySourceWitness"] = boundary
         inputs = []
         for mode in ["inline", "separate"]:
@@ -288,8 +292,6 @@ def main():
             assert len(wrapper) == 1
             candidates = [line for line in symbols.splitlines() if "DomRecorded" in line and "EmitBody" in line and re.search(r"::emit_root(?:\.llvm\.[0-9]+)?$", line)]
             manifest["recordingEntrySymbols"][side] = candidates
-            if side == "head":
-                assert candidates, "new cold recording entry is absent from actual ordinary ELF"
             for index, line in enumerate(wrapper + candidates):
                 start, length, _kind, _name = line.split(maxsplit=3)
                 assert int(length, 16) > 0
