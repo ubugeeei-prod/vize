@@ -78,7 +78,7 @@ test("unchanged ESM distinguishes local prototype setters from every own-propert
         assert.equal(instance.__proto__, data.__proto__, entry.id);
         if (entry.runtimeProtoKind === "setter") {
           assert.equal(typeof descriptor.set, "function", entry.id);
-          assert.equal(descriptor.get, undefined, entry.id);
+          assert.equal(typeof descriptor.get, "undefined", entry.id);
           assert.equal(instance.__proto__, undefined, entry.id);
           instance.__proto__ = 7;
           assert.equal(data.localOnly, 7, entry.id);
@@ -90,7 +90,7 @@ test("unchanged ESM distinguishes local prototype setters from every own-propert
         } else {
           if (entry.runtimeProtoKind === "getter") {
             assert.equal(typeof descriptor.get, "function", entry.id);
-            assert.equal(descriptor.set, undefined, entry.id);
+            assert.equal(typeof descriptor.set, "undefined", entry.id);
           } else assert.equal(descriptor.writable, true, entry.id);
           assert.equal(instance.__proto__, entry.runtimeProtoValue, entry.id);
         }
