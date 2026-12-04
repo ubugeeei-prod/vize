@@ -50,3 +50,37 @@ and module bytes against the capture receipt. The Rust law separately
 requires the actual current compiler to reproduce the complete after packet.
 These local functional observations do not qualify performance or hosted
 protected delivery.
+
+## Initial performance observation: held
+
+[Actions 47379163783](https://github.com/ubugeeei-prod/vize/actions/runs/47379163783)
+compares exact base `9c51bffef517f75d4cc92010781a633377960fc6` to authored
+head `9aa892dcd1d517dee7534fa497d89984eecc90d0`. The artifact ZIP digest is
+`c56191fc32cdc44a0187c8d9b6926024a1ee617ba6431b88d1672c306989f60e`.
+The retained [observation](../evidence/2026-12-05-script-binding-9aa892d-performance.json)
+keeps all 35 timing pairs, both binary identities, separate RSS samples and
+the limitations. All 98 raw invocation receipts match their report rows,
+apart from the campaign's side/phase/index labels; their supported cache
+roots are distinct and initially empty. Both fresh normal build receipts
+match the measured binaries. The two complete normalized check packets match
+at 1,001 files, 700 errors and zero warnings.
+
+Single-thread formatting is slower in four of five pairs: ratios
+`1.057421`, `0.908108`, `1.053899`, `1.072936`, `1.058979`; the median paired
+increase is 5.742%. CLI bytes increase 82,720,728 to 82,732,760. The successful
+workflow therefore does not qualify this candidate. No sample is discarded.
+GNU time resources have one sample per arm and do not measure combined RSS
+or PSS. Compile/lint/format timing has no complete semantic-output oracle.
+
+The formatter does not directly call the changed Vue binding observers.
+Code layout and measurement variance remain hypotheses, not an established
+cause. A separate [base-versus-identical-base control](https://github.com/ubugeeei-prod/vize/actions/runs/47382653847)
+is dispatched with both source inputs fixed to the original base, preserving
+the same measurement protocol. It cannot qualify the candidate by itself.
+
+The next source experiment outlines escaped-name allocation, lookup and
+sorting into cold functions. Plain-name calls keep only the empty/length
+guards, and zero/one-entry tables need no sort. Spans, copied atoms, final
+table contents and all fixed oracles stay unchanged. Fresh actual source
+checks, ordinary CLI measurements and unchanged instruction gates must
+decide the result; outlining is not reported as a performance fix in advance.
