@@ -1,7 +1,7 @@
 use super::{block_indent, opening_tag, write_attr, write_authored_attrs, write_remaining_attrs};
 use crate::{error::FormatError, options::FormatOptions, script};
+use vize_l0::Allocator;
 use vize_l0::string_builder::TextBuf;
-use vize_l0::{Allocator, ToCompactString};
 
 pub(super) fn write_script_block(
     output: &mut TextBuf,
@@ -27,13 +27,7 @@ pub(super) fn write_script_block(
         source_type,
         sort_imports,
     )
-    .unwrap_or_else(|_| {
-        if options.vue_indent_script_and_style {
-            block_indent::kept_block_body(content)
-        } else {
-            trimmed.to_compact_string()
-        }
-    });
+    .unwrap_or_else(|_| block_indent::kept_block_body(content, options.newline_string()));
 
     if let Some(opening_tag) = &opening_tag {
         opening_tag::write_raw(output, opening_tag);
