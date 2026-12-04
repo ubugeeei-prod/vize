@@ -38,10 +38,14 @@ fn collect(directory: &Path, files: &mut Vec<PathBuf>) {
         let name = entry.file_name();
         if path.is_dir() {
             // Source archives repeat files already compared at their authored paths.
+            // They are generated and ignored: the CLI's registry test emits the UI and
+            // composable ones into this checkout when it runs before this walk.
             let source_archive = name == "registry"
-                && directory
-                    .parent()
-                    .is_some_and(|group| group.ends_with("npm/lib"));
+                && (directory.ends_with("npm/ui")
+                    || directory.ends_with("npm/compose/core")
+                    || directory
+                        .parent()
+                        .is_some_and(|group| group.ends_with("npm/lib")));
             if !source_archive && !SKIPPED_DIRECTORIES.iter().any(|skip| name == *skip) {
                 collect(&path, files);
             }
