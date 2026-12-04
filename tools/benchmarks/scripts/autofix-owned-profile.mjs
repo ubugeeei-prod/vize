@@ -13,6 +13,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import path from "node:path";
+import { symbolizedDiagnostic } from "./autofix-owned-profile-diagnostic.mjs";
 import {
   BASE,
   HEAD,
@@ -222,6 +223,11 @@ try {
     "tools/benchmarks/scripts/autofix-owned-profile.mjs",
     "tools/benchmarks/scripts/autofix-owned-profile-contract.mjs",
     "tools/benchmarks/scripts/autofix-owned-profile-contract.test.mjs",
+    "tools/benchmarks/scripts/autofix-owned-profile-diagnostic.mjs",
+    "tools/benchmarks/scripts/autofix-owned-profile-elf.mjs",
+    "tools/benchmarks/scripts/autofix-owned-profile-elf.test.mjs",
+    "tools/benchmarks/scripts/autofix-owned-profile-replay.py",
+    "tools/benchmarks/scripts/autofix-owned-profile-replay.test.py",
     "tools/benchmarks/scripts/fixtures/autofix-owned-profile-cargo-artifact.json",
     "tools/config/pkl/workflows/checks/pr-performance-observation.pkl",
     ".github/workflows/pr-performance-observation.yml",
@@ -257,6 +263,16 @@ try {
   assert.match(execute("rustc-version", "rustc", ["-vV"]), /^release: 1\.100\.0$/mu);
   assert.match(execute("cargo-version", "cargo", ["-vV"]), /^release: 1\.100\.0$/mu);
   execute("node-version", process.execPath, ["--version"]);
+  execute("python-version", "python3", ["--version"]);
+  execute("elf-controls", process.execPath, [
+    "--test",
+    path.join(driver, "tools/benchmarks/scripts/autofix-owned-profile-elf.test.mjs"),
+  ]);
+  execute("replay-controls", "python3", [
+    "-I",
+    "-B",
+    path.join(driver, "tools/benchmarks/scripts/autofix-owned-profile-replay.test.py"),
+  ]);
   execute("host-cpu", "lscpu", []);
   execute("host-kernel", "uname", ["-a"]);
   execute("linker-version", path.join(process.env.RUNNER_TEMP, "wild-install/wild"), ["--version"]);
@@ -276,6 +292,7 @@ try {
       "--lib",
       "--no-run",
       "--message-format=json",
+      "--verbose",
       "--verbose",
       "--color",
       "never",
@@ -357,6 +374,22 @@ try {
     writeFileSync(path.join(evidence, reportFile), JSON.stringify(report, null, 2) + "\n");
     reports.push({ label, ...report });
   }
+  symbolizedDiagnostic({
+    driver,
+    head,
+    evidence,
+    measured: artifact.executable,
+    command: manifest.rustc_test_command,
+    env,
+    execute,
+    elfIdentity,
+    sha256,
+    record: (diagnostic) => {
+      manifest.diagnostic = diagnostic;
+      save();
+    },
+  });
+  assert.equal(elfIdentity(retained).sha256, manifest.elf.sha256);
   manifest.sources_after = {
     driver: sourceIdentity(driver, process.env.DRIVER_SHA),
     head: sourceIdentity(head, HEAD),
@@ -372,6 +405,7 @@ try {
     `Base: ${BASE}`,
     `Driver: ${process.env.DRIVER_SHA}`,
     `ELF SHA256: ${manifest.elf.sha256}`,
+    `Exact-code diagnostic .text SHA256: ${manifest.diagnostic.text.qualified.sha256}`,
     "",
     "All original 217 raw samples, 124 large-source samples, and 124 medium/spill-boundary samples are retained separately. All three measurements execute the same ELF. Ratios compare selected/original; no samples are discarded. This job validates custody and measurement completeness; its success does not assert absence of performance regressions.",
     "",
