@@ -10,7 +10,7 @@
   "crates/vize_atelier_sfc/tests/fixtures/shared-original-program/provenance.json",
   "crates/vize_atelier_sfc/tests/options_return_scope.rs",
   "crates/vize_atelier_sfc/tests/shared_original_program.rs",
-  "crates/vize_atelier_sfc/tests/support/shared_original_program.rs",
+  "crates/vize_atelier_sfc/tests/shared_program/mod.rs",
   "davinci/vize_l2/src/framework/vue/options/read.rs",
   "davinci/vize_l2/src/framework/vue/options/read/returns.rs",
   "davinci/vize_l2/tests/fixtures/vue_options_local_returns.json",

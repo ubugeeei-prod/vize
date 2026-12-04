@@ -20,6 +20,11 @@ def git(root, *argv):
     return subprocess.check_output(['git','-C',str(root),*argv], stderr=subprocess.PIPE)
 
 
+def root_tree_args(directory, commit, *paths):
+    root=Path(git(directory,'rev-parse','--show-toplevel').decode().strip()).resolve()
+    return ['git','-C',str(root),'ls-tree','-r','--name-only',commit,'--',*paths]
+
+
 def blob(data):
     return hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
 
@@ -215,6 +220,11 @@ def custody_controls():
         commit=git(root,'rev-parse','HEAD').decode().strip()
         before=tracked_receipt(root,commit)
         assert before['trackedFilesRead']==1 and before['bytesRead']==len(original)
+        nested=root/'nested/driver/workdir'
+        nested.mkdir(parents=True)
+        assert subprocess.check_output(root_tree_args(nested,commit,'source.rs'))==b'source.rs\n'
+        assert git(nested,'ls-tree','-r','--name-only',commit,'--','source.rs')==b''
+        count+=1
         # Even an assumed-unchanged index/stat-cache entry cannot hide bytes.
         git(root,'update-index','--assume-unchanged','source.rs')
         source.write_bytes(b'fn wrong() {}\n')
@@ -389,7 +399,7 @@ def main():
         assert command('driver-head',['git','-C',str(driver),'rev-parse','HEAD']).decode().strip() == manifest['driver']
         driver_rel = 'tools/benchmarks/observations/options-original-program/'
         workflow_rel = '.github/workflows/options-original-program-observation.yml'
-        files = sorted(command('driver-file-list',['git','-C',str(driver),'ls-tree','-r','--name-only',manifest['driver'],'--',driver_rel,workflow_rel]).decode().splitlines())
+        files = sorted(command('driver-file-list',root_tree_args(driver,manifest['driver'],driver_rel,workflow_rel)).decode().splitlines())
         assert len(files) >= 10 and workflow_rel in files
         for rel in files:
             path = driver/Path(rel).name if rel.startswith(driver_rel) else driver.parents[3]/rel

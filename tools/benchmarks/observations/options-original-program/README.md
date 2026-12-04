@@ -1,7 +1,7 @@
 # Original Program reuse observation
 
 Branch-only scratch observer, not a product or admission change. The workflow
-binds exact original 9c51bff, scope-correct 0af0e2c and reuse e79577f sources.
+binds exact original 9c51bff, scope-correct 0af0e2c and reuse 502c159 sources.
 Each gets a fresh independent Cargo target, the identical locked ci-opt recipe,
 and a measured ELF retained before and after the campaign. A benchmark-only
 reexport of the harness's existing optional Valgrind dependency is applied
@@ -54,3 +54,11 @@ The actual Cargo terminal/artifact receipt must bind the source-root package and
 manifest, example source/bin kind, default+native features, opt3/debug0 profile,
 fresh=false and an ELF inside its unique empty target. Counter controls plus real
 missing/changed/ignored/mixed/finally and build-admission controls run first.
+
+Initial preflight run47415728319 at driverd88fc9e refused an empty driver-file
+listing caused by a nested Git pathspec. No source build, ELF or observations
+were reached. Artifact15885271211 retained all four verified finally byte
+audits and three explicit not-reached image slots. Root-relative listing now
+has a real nested-directory control; no corpus/window/budget was changed. The
+candidate is rebound to the test-module-only successor502c159; all product
+source bytes remain identical to the originally reviewed157a047/e79577f.
