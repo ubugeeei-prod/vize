@@ -1,37 +1,81 @@
 //! Shared admission, stable ordering, overlap and length policy.
 
 use super::super::emission::{Entry, Replacement};
-use super::super::{EditError, SpanEdit, VersionedSource};
+use super::super::{EditError, SpanEdit, TextEdit, VersionedSource};
 use core::marker::PhantomData;
 use vize_l0::{SmallVec, Span};
 
-pub(super) trait BuildEntry<'source, 'replacement, K>: Entry {
-    fn checked(
-        snapshot: VersionedSource<'source, K>,
-        span: Span,
-        replacement: &'replacement str,
-    ) -> Self;
+// Closed to these concrete immutable inputs. No downstream getter can return
+// different coordinates or replacement bytes after admission.
+pub(super) trait Candidate: Copy {
+    fn span(self) -> Span;
 }
-impl<'source, 'replacement, K: Copy> BuildEntry<'source, 'replacement, K>
+impl Candidate for (Span, &str) {
+    #[inline(always)]
+    fn span(self) -> Span {
+        self.0
+    }
+}
+impl Candidate for &TextEdit {
+    #[inline(always)]
+    fn span(self) -> Span {
+        Span::new(self.start, self.end)
+    }
+}
+
+// Only this module constructs the reference, after contains_span accepts the
+// actual immutable record. Its fields cannot change while the borrow is held.
+#[derive(Clone, Copy)]
+pub(super) struct CheckedTextEdit<'edit>(&'edit TextEdit);
+impl Entry for CheckedTextEdit<'_> {
+    #[inline(always)]
+    fn span(&self) -> Span {
+        Span::new(self.0.start, self.0.end)
+    }
+    #[inline(always)]
+    fn replacement(&self) -> &str {
+        self.0.new_text.as_str()
+    }
+}
+
+pub(super) trait BuildEntry<'source, K, C: Candidate>: Entry {
+    fn checked(snapshot: VersionedSource<'source, K>, candidate: C, span: Span) -> Self;
+}
+impl<'source, 'replacement, K: Copy> BuildEntry<'source, K, (Span, &'replacement str)>
     for SpanEdit<'source, 'replacement, K>
 {
     #[inline(always)]
     fn checked(
         snapshot: VersionedSource<'source, K>,
+        candidate: (Span, &'replacement str),
         span: Span,
-        replacement: &'replacement str,
     ) -> Self {
         Self {
             snapshot,
             span,
-            replacement,
+            replacement: candidate.1,
         }
     }
 }
-impl<'source, 'replacement, K> BuildEntry<'source, 'replacement, K> for Replacement<'replacement> {
+impl<'source, 'replacement, K> BuildEntry<'source, K, (Span, &'replacement str)>
+    for Replacement<'replacement>
+{
     #[inline(always)]
-    fn checked(_: VersionedSource<'source, K>, span: Span, replacement: &'replacement str) -> Self {
-        Self { span, replacement }
+    fn checked(
+        _: VersionedSource<'source, K>,
+        candidate: (Span, &'replacement str),
+        span: Span,
+    ) -> Self {
+        Self {
+            span,
+            replacement: candidate.1,
+        }
+    }
+}
+impl<'source, 'edit, K> BuildEntry<'source, K, &'edit TextEdit> for CheckedTextEdit<'edit> {
+    #[inline(always)]
+    fn checked(_: VersionedSource<'source, K>, candidate: &'edit TextEdit, _: Span) -> Self {
+        Self(candidate)
     }
 }
 
@@ -40,18 +84,20 @@ struct CheckedCandidates<'source, K, I, E> {
     candidates: I,
     entry: PhantomData<E>,
 }
-impl<'source, 'replacement, K: Copy + Eq, I, E> Iterator for CheckedCandidates<'source, K, I, E>
+impl<'source, K: Copy + Eq, I, E> Iterator for CheckedCandidates<'source, K, I, E>
 where
-    I: Iterator<Item = (Span, &'replacement str)>,
-    E: BuildEntry<'source, 'replacement, K>,
+    I: Iterator,
+    I::Item: Candidate,
+    E: BuildEntry<'source, K, I::Item>,
 {
     type Item = E;
     #[inline(always)]
     fn next(&mut self) -> Option<Self::Item> {
         loop {
-            let (span, replacement) = self.candidates.next()?;
+            let candidate = self.candidates.next()?;
+            let span = candidate.span();
             if self.snapshot.root.contains_span(span) {
-                return Some(E::checked(self.snapshot, span, replacement));
+                return Some(E::checked(self.snapshot, candidate, span));
             }
         }
     }
@@ -61,9 +107,9 @@ where
     }
 }
 
-// Only these two sealed storage layouts are used. The compact payload is 96 B
-// on the CLI's 64-bit hosts, within the existing two full-token payload's 128 B.
-// Capacity four is the largest power of two within that existing byte budget.
+// Only these two sealed capacities are used. Four compact tuples occupy 96 B
+// and four borrowed records 32 B on 64-bit hosts, within the existing two
+// full-token payload's 128 B. Borrowing does not increase either capacity.
 pub(super) trait Storage<E: Entry>: Sized {
     fn new() -> Self;
     fn push_initial(&mut self, edit: E);
@@ -121,13 +167,14 @@ where
 }
 
 #[inline(always)]
-pub(super) fn select<'source, 'replacement, K: Copy + Eq, E, S, F, R>(
+pub(super) fn select<'source, K: Copy + Eq, E, S, F, R, C>(
     snapshot: VersionedSource<'source, K>,
-    candidates: impl IntoIterator<Item = (Span, &'replacement str)>,
+    candidates: impl IntoIterator<Item = C>,
     consume: F,
 ) -> Result<Option<R>, EditError>
 where
-    E: BuildEntry<'source, 'replacement, K>,
+    C: Candidate,
+    E: BuildEntry<'source, K, C>,
     S: Storage<E>,
     F: Consume<E, S, R>,
 {

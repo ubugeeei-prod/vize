@@ -12,6 +12,8 @@ use vize_l0::{SourceRoot, Span, String};
 use crate::embed::{EmbedSource, SourceError};
 
 mod emission;
+mod text_edit;
+pub use text_edit::TextEdit;
 
 /// A refusal leaves the authored snapshot untouched.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

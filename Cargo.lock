@@ -4943,6 +4943,7 @@ dependencies = [
  "oxc_ast_visit",
  "oxc_diagnostics",
  "oxc_span",
+ "serde",
  "serde_json",
  "vize_armature",
  "vize_l0",

@@ -1,15 +1,45 @@
 //! Select diagnostic edits in their reporting order for one retained document.
 //! Selection and emission share their kernels for full tokens and direct batches.
 
-use super::emission::{self, Replacement};
-use super::{EditError, EditSet, SpanEdit, VersionedSource};
+use super::emission::{self, Entry, Replacement};
+use super::{EditError, EditSet, SpanEdit, TextEdit, VersionedSource};
 use vize_l0::{SmallVec, Span, String};
 
 mod kernel;
-use kernel::{Borrowed, Consume};
+use kernel::{Borrowed, CheckedTextEdit, Consume, Storage};
 
 type FullEntries<'source, 'replacement, K> = SmallVec<[SpanEdit<'source, 'replacement, K>; 2]>;
 type CompactEntries<'replacement> = SmallVec<[Replacement<'replacement>; 4]>;
+type BorrowedEntries<'edit> = SmallVec<[CheckedTextEdit<'edit>; 4]>;
+
+struct Apply<'source, 'current, K> {
+    snapshot: VersionedSource<'source, K>,
+    current: VersionedSource<'current, K>,
+}
+impl<K: Copy + Eq> Apply<'_, '_, K> {
+    #[inline(always)]
+    fn apply<E: Entry>(self, edits: &[E], output_len: usize) -> Result<String, EditError> {
+        self.snapshot.check(self.current)?;
+        emission::emit(self.snapshot, edits, output_len)
+    }
+}
+impl<K: Copy + Eq, E: Entry, S: Storage<E>> Consume<E, S, String> for Apply<'_, '_, K> {
+    #[inline(always)]
+    fn one(self, edit: E, output_len: usize) -> Result<String, EditError> {
+        self.apply(&[edit], output_len)
+    }
+    #[inline(always)]
+    fn pair(self, edits: [E; 2], count: usize, output_len: usize) -> Result<String, EditError> {
+        self.apply(
+            edits.get(..count).ok_or(EditError::InvalidRange)?,
+            output_len,
+        )
+    }
+    #[inline(always)]
+    fn many(self, edits: S, output_len: usize) -> Result<String, EditError> {
+        self.apply(edits.as_slice(), output_len)
+    }
+}
 
 /// Selected edits in byte order. Existing full tokens retain their snapshots.
 pub struct SelectedEdits<'source, 'replacement, K> {
@@ -77,6 +107,7 @@ impl<'source, K: Copy + Eq> VersionedSource<'source, K> {
             FullEntries<'source, 'replacement, K>,
             _,
             _,
+            _,
         >(self, candidates, Owned(self))
     }
 
@@ -94,6 +125,7 @@ impl<'source, K: Copy + Eq> VersionedSource<'source, K> {
             _,
             SpanEdit<'source, 'replacement, K>,
             FullEntries<'source, 'replacement, K>,
+            _,
             _,
             _,
         >(
@@ -123,16 +155,35 @@ impl<'source, K: Copy + Eq> VersionedSource<'source, K> {
         candidates: impl IntoIterator<Item = (Span, &'replacement str)>,
     ) -> Result<Option<String>, EditError> {
         self.check(current)?;
-        kernel::select::<_, Replacement<'replacement>, CompactEntries<'replacement>, _, _>(
+        kernel::select::<_, Replacement<'replacement>, CompactEntries<'replacement>, _, _, _>(
             self,
             candidates,
-            Borrowed(
-                #[inline(always)]
-                |edits: &[Replacement<'replacement>], output_len: usize| {
-                    self.check(current)?;
-                    emission::emit(self, edits, output_len)
-                },
-            ),
+            Apply {
+                snapshot: self,
+                current,
+            },
+        )
+    }
+
+    /// Apply plain immutable diagnostic records through the same checked
+    /// selection and emission policy, retaining references to their actual data.
+    /// The current host is checked before iteration and again before output.
+    /// The host retains the diagnostic producer association and holds its usual
+    /// document synchronization throughout the call.
+    #[inline(always)]
+    pub fn apply_selected_text_edits<'edit>(
+        self,
+        current: VersionedSource<'_, K>,
+        candidates: impl IntoIterator<Item = &'edit TextEdit>,
+    ) -> Result<Option<String>, EditError> {
+        self.check(current)?;
+        kernel::select::<_, CheckedTextEdit<'edit>, BorrowedEntries<'edit>, _, _, _>(
+            self,
+            candidates,
+            Apply {
+                snapshot: self,
+                current,
+            },
         )
     }
 }

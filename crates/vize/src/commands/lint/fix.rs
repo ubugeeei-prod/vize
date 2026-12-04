@@ -5,7 +5,9 @@ use std::path::Path;
 use super::collect::{is_plain_script_path, is_standalone_html_path};
 use super::tsrx::is_tsrx_path;
 use crate::commands::atomic_write::atomic_write_in_project;
-use vize_l0::{SourceRoot, Span, String, ToCompactString, profiler::global_profiler};
+#[cfg(test)]
+use vize_l0::Span;
+use vize_l0::{SourceRoot, String, ToCompactString, profiler::global_profiler};
 use vize_l1::edit::{EditError, VersionedSource};
 use vize_patina::{JsxLang, LintResult, Linter, TextEdit};
 
@@ -165,10 +167,8 @@ impl<'path> AutofixDocument<'path> {
             // Keep the existing behavior beyond the native root's u32 bound.
             return apply_lint_fixes(&self.source, result);
         };
-        let candidates = core::iter::once(first)
-            .chain(raw)
-            .map(|edit| (Span::new(edit.start, edit.end), edit.new_text.as_str()));
-        let prepared = snapshot.apply_selected_edits(snapshot, candidates);
+        let candidates = core::iter::once(first).chain(raw);
+        let prepared = snapshot.apply_selected_text_edits(snapshot, candidates);
         match prepared {
             Ok(fixed) => fixed,
             // Preserve the old allocator/output-size behavior outside native admission.
