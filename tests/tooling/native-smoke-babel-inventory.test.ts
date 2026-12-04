@@ -97,8 +97,8 @@ function assertLiveInventory(workflow: string, release: string): void {
   assert.ok(expected);
   assert.deepEqual(
     release.split("\n").filter((row) => row.startsWith("  RELEASE_JS_PACKAGES: ")),
-    [expected],
-    "release publishes the registered Babel package with every established package",
+    [expected.replace(" npm/marquette", "")],
+    "release retains the registered Babel package after retiring the unused application package",
   );
 }
 
@@ -115,7 +115,10 @@ test("smoke rollback or Babel publication rollback cannot reuse historical admis
     new URL("../../.github/workflows/release.yml", import.meta.url),
   );
   const oldLine = before.split("\n").find((row) => row.startsWith("  RELEASE_JS_PACKAGES: "));
-  const currentLine = workflow.split("\n").find((row) => row.startsWith("  RELEASE_JS_PACKAGES: "));
+  const currentLine = workflow
+    .split("\n")
+    .find((row) => row.startsWith("  RELEASE_JS_PACKAGES: "))
+    ?.replace(" npm/marquette", "");
   assert.ok(oldLine && currentLine);
   assert.throws(() => assertLiveInventory(before, release));
   assert.throws(() => assertLiveInventory(workflow, release.replace(currentLine, oldLine)));
