@@ -5,7 +5,7 @@ use vize_l0::general::{camelize, capitalize, hyphenate, to_handler_key};
 #[cfg(feature = "allocation-probe")]
 #[global_allocator]
 static ALLOCATOR: vize_l0::profiler::ProfilingAllocator<std::alloc::System> =
-    vize_l0::profiler::ProfilingAllocator::new(std::alloc::System);
+    vize_l0::profiler::ProfilingAllocator::from_allocator(std::alloc::System);
 
 fn inputs(shape: &str) -> Result<Vec<String>, Box<dyn Error>> {
     let names = match shape {
