@@ -232,9 +232,17 @@ impl<'edits, 'source, 'replacement, K: Copy + Eq> EditSet<'edits, 'source, 'repl
     /// Check the current host snapshot, then produce one new authored string.
     /// Validation and reservation precede emission; errors never mutate source.
     /// The host must serialize this check/application with its document changes.
-    #[inline]
+    #[inline(always)]
     pub fn apply(self, current: VersionedSource<'_, K>) -> Result<String, EditError> {
         self.check_current(current)?;
+        self.emit()
+    }
+
+    // Keep the mandatory host check at each caller while allowing the larger
+    // emission body to remain shared. This private entry is reached only after
+    // apply has checked the actual current key, version, and source buffer.
+    #[inline]
+    fn emit(self) -> Result<String, EditError> {
         let source = self.snapshot.root.source();
         let inline_capacity = String::default().capacity();
         if self.edits.len() <= 2 && self.replacements_stay_inline(inline_capacity) {
