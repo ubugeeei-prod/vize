@@ -76,10 +76,10 @@ export const docArgs = [
   "upstream_style::",
 ] as const;
 export const docNames = [
-  "crates/vize/src/upstream_style.rs - upstream_style::evaluate (line 180)",
-  "crates/vize/src/upstream_style.rs - upstream_style::evaluate (line 196)",
-  "crates/vize/src/upstream_style.rs - upstream_style::EvaluatedStyle (line 141) - compile fail",
-  "crates/vize/src/upstream_style.rs - upstream_style::EvaluatedStyle (line 146) - compile fail",
+  "crates/vize/src/upstream_style.rs - upstream_style::evaluate (line 179)",
+  "crates/vize/src/upstream_style.rs - upstream_style::evaluate (line 195)",
+  "crates/vize/src/upstream_style.rs - upstream_style::EvaluatedStyle (line 140) - compile fail",
+  "crates/vize/src/upstream_style.rs - upstream_style::EvaluatedStyle (line 145) - compile fail",
 ] as const;
 export const captureArgs = [
   "run",

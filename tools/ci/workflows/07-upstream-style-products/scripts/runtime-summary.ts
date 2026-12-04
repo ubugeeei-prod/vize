@@ -1,6 +1,39 @@
 import assert from "node:assert/strict";
 import { decode, type Json } from "./literal-style-io.ts";
 
+/** Rustdoc identities use the opening fence line, not its first Rust statement. */
+export function assertDocSourceNames(source: Buffer, names: readonly string[]): void {
+  const lines = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true })
+    .decode(source)
+    .split("\n");
+  assert.equal(names.length, 4);
+  assert.equal(new Set(names).size, 4);
+  const items: string[] = [];
+  for (const name of names) {
+    const match =
+      /^crates\/vize\/src\/upstream_style\.rs - upstream_style::(evaluate|EvaluatedStyle) \(line ([1-9][0-9]*)\)( - compile fail)?$/.exec(
+        name,
+      );
+    assert(match !== null, "exact public Rustdoc source identity");
+    const item = match.at(1);
+    assert(item !== undefined);
+    const line = Number(match.at(2));
+    assert(Number.isSafeInteger(line) && line > 0);
+    const compileFail = match.at(3) !== undefined;
+    assert.equal(compileFail, item === "EvaluatedStyle");
+    assert.equal(
+      lines.at(line - 1),
+      compileFail ? "/// ```compile_fail" : "/// ```",
+      "owning source Rustdoc fence line",
+    );
+    items.push(item);
+  }
+  assert.deepEqual(
+    items.sort(),
+    ["EvaluatedStyle", "EvaluatedStyle", "evaluate", "evaluate"].sort(),
+  );
+}
+
 export function selectedSummary(bytes: Buffer, expectedNames: readonly string[]): Json {
   const output = decode(bytes);
   const summaries = [

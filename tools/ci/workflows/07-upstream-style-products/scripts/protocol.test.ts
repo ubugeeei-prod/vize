@@ -26,7 +26,7 @@ import {
   requestTests,
   runtimeTests,
 } from "./protocol.ts";
-import { docSummary, selectedSummary } from "./runtime-summary.ts";
+import { assertDocSourceNames, docSummary, selectedSummary } from "./runtime-summary.ts";
 import { assertRegistryExtension } from "./source-guard.ts";
 import { withFinalSource } from "./literal-style-final-source.ts";
 const source =
@@ -231,6 +231,19 @@ await test("changed code raw map diagnostic tags source version order and forced
   }
 });
 await test("exact runtime names and both two-member Rustdoc groups cannot be skipped or substituted", () => {
+  const rust = readFileSync(join(source, "crates/vize/src/upstream_style.rs"));
+  assertDocSourceNames(rust, docNames);
+  for (const selected of docNames) {
+    const wrong = docNames.map((name) =>
+      name === selected
+        ? name.replace(
+            /\(line ([0-9]+)\)/,
+            (_text: string, digits: string) => "(line " + (Number(digits) + 1) + ")",
+          )
+        : name,
+    );
+    assert.throws(() => assertDocSourceNames(rust, wrong), /owning source Rustdoc fence line/);
+  }
   const requests =
     requestTests.map((name) => `test ${name} ... ok`).join("\n") +
     "\ntest result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 100 filtered out;\n";

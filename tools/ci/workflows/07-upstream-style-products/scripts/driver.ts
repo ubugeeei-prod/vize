@@ -45,11 +45,14 @@ import { helperGuard, sourceGuard, verifyLocks } from "./source-guard.ts";
 import { registryContext } from "./registry-context.ts";
 import { hostedReference } from "./reference-contract.ts";
 import { assertStderrBytes, compareNative } from "./native-comparison.ts";
-import { docSummary, selectedSummary } from "./runtime-summary.ts";
+import { assertDocSourceNames, docSummary, selectedSummary } from "./runtime-summary.ts";
 
 async function execute(source: string, artifacts: string): Promise<Json> {
   const sourceState = sourceGuard(source, artifacts);
   const helpers = helperGuard(source, artifacts);
+  const docSource = readFileSync(join(source, "crates/vize/src/upstream_style.rs"));
+  writeFileSync(join(artifacts, "public-doc-source.bin"), docSource);
+  assertDocSourceNames(docSource, docNames);
   const bundleRaw = readFileSync(join(source, dataPrefix, "bundle.json"));
   const inputRaw = readFileSync(join(source, dataPrefix, "inputs.json"));
   writeFileSync(join(artifacts, "frozen-bundle.bin"), bundleRaw);
@@ -282,10 +285,7 @@ async function execute(source: string, artifacts: string): Promise<Json> {
     run("cargo", runtimeArgs, source, artifacts, "runtime-tests", env),
     runtimeTests,
   );
-  const docs = docSummary(
-    run("cargo", docArgs, source, artifacts, "public-doc-tests", env),
-    docNames,
-  );
+  const docRaw = run("cargo", docArgs, source, artifacts, "public-doc-tests", env);
   const capture = join(artifacts, "native-capture.json");
   const nativeRaw = runWithRetainedCapture(
     () => {
@@ -310,6 +310,7 @@ async function execute(source: string, artifacts: string): Promise<Json> {
     artifacts,
   );
   const comparison = compareNative(parse(nativeRaw), input, references, providers);
+  const docs = docSummary(docRaw, docNames);
   return {
     schema: "vize-upstream-style-result-correctness-v1",
     source: sourceState,
