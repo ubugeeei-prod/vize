@@ -8,6 +8,8 @@
 //! `defineProps` call declares the component's props contract.
 
 mod bindings;
+mod names;
+pub(in crate::framework::vue) use names::Names;
 mod props;
 pub(in crate::framework::vue) use bindings::Bindings;
 pub use bindings::{ReactiveSource, SetupBinding, SetupBindingKind};
@@ -47,6 +49,7 @@ pub struct SetupAnalysis {
     macro_calls: Vec<MacroCall>,
     runtime_prop_keys: Vec<Span>,
     bindings: Vec<SetupBinding>,
+    names: Names,
     props_destructure: Option<PropsDestructure>,
     unclassified: Vec<Span>,
     contract: ComponentContract,
@@ -73,6 +76,13 @@ impl SetupAnalysis {
     #[must_use]
     pub fn bindings(&self) -> &[SetupBinding] {
         &self.bindings
+    }
+
+    /// The original parser's decoded identity for an escaped binding or runtime
+    /// prop key. `None` means its authored spelling is already the identity.
+    #[must_use]
+    pub fn decoded_name(&self, span: Span) -> Option<&str> {
+        self.names.decoded(span)
     }
 
     /// The `defineProps` destructure, when there is one.
@@ -151,7 +161,7 @@ impl<'a> SetupObserver<'a> {
     }
 
     /// The facts, once every top-level statement was seen.
-    pub fn finish(self) -> Result<SetupAnalysis, SetupAnalysisIncomplete> {
+    pub fn finish(mut self) -> Result<SetupAnalysis, SetupAnalysisIncomplete> {
         let Some(program) = self.program else {
             return Err(SetupAnalysisIncomplete::NoProgram);
         };
@@ -167,10 +177,12 @@ impl<'a> SetupObserver<'a> {
                 expected: program.statements,
             });
         }
+        self.bindings.names.finish();
         Ok(SetupAnalysis {
             macro_calls: self.calls,
             runtime_prop_keys: self.runtime_prop_keys,
             bindings: self.bindings.rows,
+            names: self.bindings.names,
             props_destructure: self.bindings.props,
             unclassified: self.bindings.unclassified,
             contract: self.contract.finish(&self.types, self.bindings.defaults),
@@ -249,6 +261,9 @@ impl<'a> SetupObserver<'a> {
             (authored(argument.span()), read)
         });
         if let Some((_, read)) = &runtime {
+            for named in &read.props {
+                self.bindings.names.record(named.prop.name, named.key);
+            }
             self.runtime_prop_keys
                 .extend(read.props.iter().map(|named| named.prop.name));
             self.bindings
@@ -335,6 +350,7 @@ impl<'a> L2IrObserver<'a> for SetupObserver<'a> {
             runtime_prop_keys: self.runtime_prop_keys.len(),
             observed: self.observed,
             bindings: self.bindings.rows.len(),
+            names: self.bindings.names.len(),
             props: self.bindings.props.is_some(),
             unclassified: self.bindings.unclassified.len(),
             defaults: self.bindings.defaults.len(),
@@ -354,6 +370,7 @@ impl<'a> L2IrObserver<'a> for SetupObserver<'a> {
             .truncate(checkpoint.runtime_prop_keys);
         self.observed = checkpoint.observed;
         self.bindings.rows.truncate(checkpoint.bindings);
+        self.bindings.names.truncate(checkpoint.names);
         self.bindings.unclassified.truncate(checkpoint.unclassified);
         if !checkpoint.props {
             self.bindings.props = None;
@@ -371,6 +388,7 @@ pub struct SetupCheckpoint {
     runtime_prop_keys: usize,
     observed: usize,
     bindings: usize,
+    names: usize,
     props: bool,
     unclassified: usize,
     defaults: usize,

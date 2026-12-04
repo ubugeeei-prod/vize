@@ -6,6 +6,7 @@
 //! prop, and the rest object as a reactive constant.
 
 use super::super::contract::string_key;
+use super::Names;
 use super::bindings::{SetupBinding, SetupBindingKind};
 use alloc::vec::Vec;
 use oxc_ast::ast::{BindingPattern, ObjectPattern, PropertyKey};
@@ -42,6 +43,7 @@ type Destructured<'a> = (PropsDestructure, Vec<SetupBinding>, Vec<(&'a str, Span
 /// whose key text is not its source text (an escaped string literal).
 pub(super) fn destructure<'a>(
     pattern: &ObjectPattern<'a>,
+    names: &mut Names,
     mut authored: impl FnMut(oxc_span::Span) -> Span,
 ) -> Option<Destructured<'a>> {
     let mut fields = Vec::with_capacity(pattern.properties.len());
@@ -67,12 +69,15 @@ pub(super) fn destructure<'a>(
             SetupBindingKind::PropsAliased
         };
         let local_span = authored(local.span);
+        let key_span = authored(key_span);
+        names.record(local_span, local.name.as_str());
+        names.record(key_span, key);
         let default = default.map(&mut authored);
         if let Some(default) = default {
             defaults.push((key, default));
         }
         fields.push(PropsField {
-            key: authored(key_span),
+            key: key_span,
             local: local_span,
             default,
         });
@@ -86,6 +91,7 @@ pub(super) fn destructure<'a>(
         None => None,
         Some(BindingPattern::BindingIdentifier(id)) => {
             let name = authored(id.span);
+            names.record(name, id.name.as_str());
             bindings.push(SetupBinding {
                 name,
                 kind: SetupBindingKind::SetupReactiveConst,

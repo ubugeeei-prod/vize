@@ -38,3 +38,9 @@ alias and escaped module request in both declaration orders. It classifies
 the call from the original decoded atoms while retaining the exact authored
 binding spans after a nonzero Unicode prefix. This does not add whole-File
 completion credit to these diagnostic observer facts.
+
+The public composition law in `script_binding_import_composition.rs` combines
+these escaped imports with the decoded binding-identity provider. It requires
+the complete binding map, setup marker and props-alias map to agree in DOM,
+SSR and Vapor for both import positions. The separate original whole-result
+goldens remain unchanged.

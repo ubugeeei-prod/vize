@@ -5,7 +5,7 @@
 //! fact family because module bindings and component-instance bindings have
 //! different access rules.
 
-use super::setup::{Bindings, SetupBinding};
+use super::setup::{Bindings, Names, SetupBinding};
 use crate::file::{ScopeId, ScriptUnit};
 use crate::lang::js::{CallEvent, DeclaredEvent, L2IrObserver, StatementEvent};
 use crate::resolution::ResolutionErrorKind;
@@ -18,9 +18,17 @@ pub type OrdinaryBinding = SetupBinding;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OrdinaryAnalysis {
     bindings: alloc::vec::Vec<OrdinaryBinding>,
+    names: Names,
 }
 
 impl OrdinaryAnalysis {
+    /// The original parser's decoded identity for an escaped binding.
+    /// `None` means its authored spelling is already the identity.
+    #[must_use]
+    pub fn decoded_name(&self, span: vize_l0::Span) -> Option<&str> {
+        self.names.decoded(span)
+    }
+
     /// Runtime imports and direct top-level declarations, in source order.
     #[must_use]
     pub fn bindings(&self) -> &[OrdinaryBinding] {
@@ -74,7 +82,7 @@ impl<'a> OrdinaryObserver<'a> {
         Self::default()
     }
 
-    pub fn finish(self) -> Result<OrdinaryAnalysis, OrdinaryAnalysisIncomplete> {
+    pub fn finish(mut self) -> Result<OrdinaryAnalysis, OrdinaryAnalysisIncomplete> {
         let Some(program) = self.program else {
             return Err(OrdinaryAnalysisIncomplete::NoProgram);
         };
@@ -90,8 +98,10 @@ impl<'a> OrdinaryObserver<'a> {
                 expected: program.statements,
             });
         }
+        self.bindings.names.finish();
         Ok(OrdinaryAnalysis {
             bindings: self.bindings.rows,
+            names: self.bindings.names,
         })
     }
 }
@@ -134,6 +144,7 @@ impl<'a> L2IrObserver<'a> for OrdinaryObserver<'a> {
         OrdinaryCheckpoint {
             observed: self.observed,
             bindings: self.bindings.rows.len(),
+            names: self.bindings.names.len(),
         }
     }
 
@@ -144,6 +155,7 @@ impl<'a> L2IrObserver<'a> for OrdinaryObserver<'a> {
     fn rollback(&mut self, checkpoint: Self::Checkpoint) {
         self.observed = checkpoint.observed;
         self.bindings.rows.truncate(checkpoint.bindings);
+        self.bindings.names.truncate(checkpoint.names);
     }
 }
 
@@ -152,4 +164,5 @@ impl<'a> L2IrObserver<'a> for OrdinaryObserver<'a> {
 pub struct OrdinaryCheckpoint {
     observed: usize,
     bindings: usize,
+    names: usize,
 }
