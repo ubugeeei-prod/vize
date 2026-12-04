@@ -81,6 +81,7 @@ impl TemplateDocument {
         }))
     }
 
+    #[inline(never)]
     fn refresh(
         &mut self,
         source: &str,
