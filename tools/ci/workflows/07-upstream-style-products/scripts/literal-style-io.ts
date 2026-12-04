@@ -1,6 +1,14 @@
 import { createHash } from "node:crypto";
 import { spawnSync, type SpawnSyncReturns } from "node:child_process";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  closeSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -116,6 +124,19 @@ export function run(
   const childStartedPath = join(custody, `${name}.child-started.json`);
   const statusPath = join(custody, `${name}.status.json`);
   const requestPath = join(custody, `${name}.request.json`);
+  // A recovery PID/terminal receipt belongs to exactly this fresh invocation.
+  // Refuse stale files (including dangling links), preserving every old byte.
+  for (const file of [childStartedPath, childStatusPath]) {
+    let absent = false;
+    try {
+      lstatSync(file);
+    } catch (error: unknown) {
+      if (error instanceof Error && "code" in error && error.code === "ENOENT") absent = true;
+      else throw error;
+    }
+    if (!absent)
+      throw new Error("Fresh child receipts required; previous evidence preserved: " + file);
+  }
   let stdoutFd: number | undefined;
   let stderrFd: number | undefined;
   let result: SpawnSyncReturns<Buffer> | undefined;

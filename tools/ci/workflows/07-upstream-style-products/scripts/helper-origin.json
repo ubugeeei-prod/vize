@@ -6,7 +6,7 @@
   "files": [
     {
       "name": "literal-style-io.ts",
-      "sha256": "f0f1f266cd33861cb533249bf66c26af533cf413f62234809db61e070b9185bb",
+      "sha256": "f8cf2fb0b95362fdffb3dce32b12ecf054dfce2c38aa4acecc8c12e4d01d093d",
       "historicalSha256": "a4fe439057991090a15b3ea602ee83fde6c736b7abbac27dec840d75158d7136",
       "historicalPath": "tests/_fixtures/byte-custody/tools/ci/workflows/07-upstream-style-products/scripts/literal-style-io.ts"
     },

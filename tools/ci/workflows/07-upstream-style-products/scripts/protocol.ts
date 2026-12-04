@@ -130,7 +130,7 @@ export const planned = {
   independentProviderDomainCompiledCases: 7,
   independentProviderDomainNativeErrorCases: 1,
   failedProviderEntryControls: 1,
-  pureControllerNodeControls: 18,
+  pureControllerNodeControls: 19,
   originalRequestTests: 5,
   independentProviderRows: 36,
   defaultFeaturesRetained: ["glyph", "maestro"],
