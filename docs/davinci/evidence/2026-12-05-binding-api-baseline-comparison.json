@@ -1,0 +1,41 @@
+{
+  "baseline": {
+    "head": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+    "run": 47397150698,
+    "productionEquivalentTo": "ea036b317a5cc82caec22bfc930e3ededd15fd8a",
+    "compilerJob": 145287345068,
+    "formatterJob": 145287345001
+  },
+  "candidate": {
+    "head": "2ea06c7ac32ae89ad42ecd63307c4585b6e641a1",
+    "run": 47413133123,
+    "compilerJob": 145334419499,
+    "formatterJob": 145334419677
+  },
+  "families": [
+    {
+      "family": "compiler-dom",
+      "cases": 10,
+      "completeLegacyResultEquality": true,
+      "canonicalResultsSha256": "4a12561a35bf9976e74b25f2f080fddbcf251d6d4582eefcec03fcbc82c0932e",
+      "existingNonMatches": [
+        "compiler/sfc/dynamic-loop-ref-for",
+        "compiler/sfc/computed-component-unref",
+        "compiler/sfc/custom-directive-child-patch",
+        "compiler/sfc/dual-script-inline-type-only-imports",
+        "compiler/sfc/separate-template-authored-render-binding",
+        "compiler/sfc/counter-source-map"
+      ]
+    },
+    {
+      "family": "formatter-history",
+      "cases": 82,
+      "completeLegacyResultEquality": true,
+      "canonicalResultsSha256": "a5c727d9910644cf427f9e9b1f5374791a13b294542a1e85f63d4f808dda0946",
+      "existingNonMatches": [
+        "prepared/template-dynamic-attribute-barriers"
+      ]
+    }
+  ],
+  "scope": "Complete decoded legacy result values from both official job logs. Each original compiler API producer repeats its complete packet twice. This establishes no new difference for these 92 cases, not a passing full gate or native admission. Every native adapter remains unsupported. Existing references stay unchanged."
+}
