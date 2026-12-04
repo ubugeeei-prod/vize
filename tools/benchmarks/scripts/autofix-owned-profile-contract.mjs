@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { stripVTControlCharacters } from "node:util";
 
 // This observer qualifies one immutable campaign, independently of its driver.
-export const HEAD = "5784d4be6b3856689301c5338d03b5cbcaf17f4a";
+export const HEAD = "a9c19a3a715a117527de586fb98855526f0f459a";
 export const BASE = "70d043ca33307ce285157ed39a3f9ddc9bd62e4f";
 export const HARNESS = "crates/vize/src/commands/lint/tests/edit_selection/profile.rs";
 export const HARNESS_BLOB = "7f3045af93d74393042f38ab2edbd1922bc67a52";
@@ -20,6 +20,17 @@ export const LARGE_LABELS = ["128KiB one", "128KiB two", "1MiB one", "1MiB two"]
 export const MEDIUM_TEST =
   "commands::lint::tests::edit_selection::profile::medium::paired_fix_batches_medium_source";
 export const MEDIUM_LABELS = ["24B 3", "24B 4", "512B 8", "512B 9"];
+export const EMISSION_HARNESS =
+  "crates/vize/src/commands/lint/tests/edit_selection/emission_profile.rs";
+export const EMISSION_HARNESS_BLOB = "c50c31e02d0226cc51c0d33b3a6d2f6327f7de7f";
+export const EMISSION_TEST =
+  "commands::lint::tests::edit_selection::emission_profile::paired_edit_emission_controls";
+export const EMISSION_LABELS = [
+  "dense 512B byte",
+  "dense 1MiB long",
+  "Unicode 3",
+  "empty insertions 128",
+];
 
 // Cargo -vv preserves its JSON records but also prints package-prefixed build
 // script stdout. Retain each such line and bind it to an actually completed

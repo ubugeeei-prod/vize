@@ -7,6 +7,8 @@ import {
   LARGE_TEST,
   MEDIUM_LABELS,
   MEDIUM_TEST,
+  EMISSION_LABELS,
+  EMISSION_TEST,
   TEST,
   releaseTestCommand,
   parseBuildOutput,
@@ -282,4 +284,37 @@ test("host Cargo config must contain only the pinned Wild action recipe", () => 
     "",
   ])
     assert.throws(() => validateHostCargoConfig(invalid, "/tmp/wild-install/wild"));
+});
+
+test("separate emission countercases retain all 124 pairs and the original four cases", () => {
+  const emissionStdout = stdout.replace(TEST, EMISSION_TEST);
+  const emissionStderr = fixture(EMISSION_LABELS);
+  const report = validateOutput(emissionStdout, emissionStderr, EMISSION_TEST, EMISSION_LABELS);
+  assert.equal(report.sample_count, 124);
+  assert.deepEqual(
+    report.cases.map(({ label }) => label),
+    EMISSION_LABELS,
+  );
+  assert.throws(() => validateOutput(stdout, emissionStderr, EMISSION_TEST, EMISSION_LABELS));
+  for (const label of EMISSION_LABELS) {
+    assert.throws(() =>
+      validateOutput(
+        emissionStdout,
+        emissionStderr
+          .split("\n")
+          .filter((line) => !line.includes(label))
+          .join("\n"),
+        EMISSION_TEST,
+        EMISSION_LABELS,
+      ),
+    );
+    assert.throws(() =>
+      validateOutput(
+        emissionStdout,
+        emissionStderr.replace(`sample ${label} pair=30 `, `sample ${label} pair=29 `),
+        EMISSION_TEST,
+        EMISSION_LABELS,
+      ),
+    );
+  }
 });
