@@ -138,7 +138,7 @@ def actual_libtest_executable(output, metadata, root, target, metadata_target):
     assert artifact['target'] == library and artifact['features'] == ['typescript']
     assert artifact['profile'] == {**PROFILE, 'test': True} and artifact['fresh'] is False
     executable = Path(artifact['executable']).resolve(strict=True)
-    assert executable.is_file() and executable.parent == target / TARGET / 'ci-opt/deps'
+    assert executable.is_file() and executable.is_relative_to(target / TARGET / 'ci-opt')
     assert re.fullmatch(r'vize_l4-[0-9a-f]+', executable.name)
     assert artifact['filenames'] == [artifact['executable']]
     return executable, package, artifact
@@ -291,13 +291,16 @@ def self_test():
                    'src_path': str(root / 'davinci/vize_l4/src/lib.rs')}
         package['targets'].append(library)
         libtarget = root / 'target-libtest'; fresh_target(libtarget)
-        libexec = libtarget / TARGET / 'ci-opt/deps/vize_l4-0123456789abcdef'
+        libexec = libtarget / TARGET / 'ci-opt/build/vize_l4/0123456789abcdef/out/vize_l4-0123456789abcdef'
         libexec.parent.mkdir(parents=True); libexec.write_bytes(native)
         libartifact = {**artifact, 'target': library, 'profile': {**PROFILE, 'test': True},
                        'executable': str(libexec), 'filenames': [str(libexec)]}
         actual_libtest_executable(output(libartifact), metadata, root, libtarget, meta)
-        for field, value in [('fresh', True), ('features', []), ('profile', PROFILE), ('target', example), ('executable', str(executable))]:
+        for field, value in [('fresh', True), ('features', []), ('profile', PROFILE), ('target', example)]:
             rejects(lambda field=field, value=value: actual_libtest_executable(output({**libartifact, field: value}), metadata, root, libtarget, meta))
+        foreign = root / 'foreign-target' / TARGET / 'ci-opt/build/vize_l4/0123456789abcdef/out/vize_l4-0123456789abcdef'
+        foreign.parent.mkdir(parents=True); foreign.write_bytes(native)
+        rejects(lambda: actual_libtest_executable(output({**libartifact, 'executable': str(foreign), 'filenames': [str(foreign)]}), metadata, root, libtarget, meta))
         rejects(lambda: actual_libtest_executable(output(libartifact) + '\n' + json.dumps(libartifact), metadata, root, libtarget, meta))
     source = "export const 雪 = '🌸';\n"
     utf8 = source.encode(); boundaries = [i for i, byte in enumerate(utf8) if byte & 0xc0 != 0x80] + [len(utf8)]
