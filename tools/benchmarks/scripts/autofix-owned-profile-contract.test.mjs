@@ -15,8 +15,27 @@ import {
   selectExecutable,
   validateBuildEnvironment,
   validateHostCargoConfig,
+  validateSourceLock,
+  SOURCE_LOCK_SHA256,
   validateOutput,
 } from "./autofix-owned-profile-contract.mjs";
+
+test("each immutable source role requires its exact independently pinned Cargo lock", () => {
+  const identity = (side) => ({
+    file: "Cargo.lock",
+    blob: "a".repeat(40),
+    sha256: SOURCE_LOCK_SHA256[side],
+  });
+  for (const side of ["base", "head"]) {
+    assert.doesNotThrow(() => validateSourceLock(side, identity(side)));
+    const foreign = side === "base" ? "head" : "base";
+    assert.throws(() => validateSourceLock(side, identity(foreign)));
+    assert.throws(() => validateSourceLock(side, { ...identity(side), sha256: "0".repeat(64) }));
+    assert.throws(() => validateSourceLock(side, { ...identity(side), file: "other.lock" }));
+    assert.throws(() => validateSourceLock(side, { ...identity(side), blob: "not-a-Git-blob" }));
+  }
+  assert.throws(() => validateSourceLock("other", identity("base")));
+});
 
 test("retain verbose build stdout only with its completed Cargo package identity", () => {
   const serde = {

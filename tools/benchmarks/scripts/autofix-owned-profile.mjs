@@ -39,6 +39,7 @@ import {
   selectExecutable,
   validateBuildEnvironment,
   validateHostCargoConfig,
+  validateSourceLock,
   validateOutput,
 } from "./autofix-owned-profile-contract.mjs";
 
@@ -190,16 +191,40 @@ try {
     ".cargo/config.toml",
     "crates/vize/Cargo.toml",
     "crates/vize/src/commands/lint/fix.rs",
+    "crates/vize_patina/src/diagnostic.rs",
+    "crates/vize_patina/src/diagnostic/types.rs",
+    "crates/vize_patina/src/diagnostic/fix_plan.rs",
+    "davinci/vize_l1/Cargo.toml",
     "davinci/vize_l1/src/edit.rs",
+    "davinci/vize_l1/src/edit/text_edit.rs",
     "davinci/vize_l1/src/edit/emission.rs",
     "davinci/vize_l1/src/edit/selection.rs",
     "davinci/vize_l1/src/edit/selection/kernel.rs",
     "davinci/vize_l1/src/edit/selection/tests.rs",
+    "docs/davinci/plan/storage-inventory.tsv",
     HARNESS,
     LARGE_HARNESS,
     MEDIUM_HARNESS,
     EMISSION_HARNESS,
   ].map((file) => physicalBlob(head, file));
+  manifest.base_source_files = [
+    "Cargo.toml",
+    "Cargo.lock",
+    ".cargo/config.toml",
+    "crates/vize/Cargo.toml",
+    "crates/vize/src/commands/lint/fix.rs",
+    "crates/vize_patina/src/diagnostic.rs",
+    "crates/vize_patina/src/diagnostic/types.rs",
+    "crates/vize_patina/src/diagnostic/fix_plan.rs",
+    "davinci/vize_l1/Cargo.toml",
+    "davinci/vize_l1/src/edit.rs",
+  ].map((file) => physicalBlob(base, file));
+  manifest.source_locks = {
+    base: manifest.base_source_files.find(({ file }) => file === "Cargo.lock"),
+    head: manifest.source_files.find(({ file }) => file === "Cargo.lock"),
+  };
+  for (const [side, identity] of Object.entries(manifest.source_locks))
+    validateSourceLock(side, identity);
   assert.equal(
     manifest.source_files.find(({ file }) => file === HARNESS).blob,
     HARNESS_BLOB,
@@ -423,6 +448,15 @@ try {
     assert.deepEqual(manifest.sources_after, manifest.sources);
     for (const before of manifest.source_files)
       assert.deepEqual(physicalBlob(head, before.file), before);
+    for (const before of manifest.base_source_files)
+      assert.deepEqual(physicalBlob(base, before.file), before);
+    manifest.source_locks_after = {
+      base: physicalBlob(base, "Cargo.lock"),
+      head: physicalBlob(head, "Cargo.lock"),
+    };
+    for (const [side, identity] of Object.entries(manifest.source_locks_after))
+      validateSourceLock(side, identity);
+    assert.deepEqual(manifest.source_locks_after, manifest.source_locks);
     save();
   }
   const summary = [

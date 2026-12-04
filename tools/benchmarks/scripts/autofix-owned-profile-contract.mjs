@@ -2,8 +2,18 @@ import assert from "node:assert/strict";
 import { stripVTControlCharacters } from "node:util";
 
 // This observer qualifies one immutable campaign, independently of its driver.
-export const HEAD = "c7af85c929099ad6f8f5ebe59db33c469ab32a1a";
+export const HEAD = "45757f533f197a58fe45d2590258de193cf80070";
 export const BASE = "70d043ca33307ce285157ed39a3f9ddc9bd62e4f";
+export const SOURCE_LOCK_SHA256 = Object.freeze({
+  base: "4a14a7573c5feff07aaf0fbb289be93f0c7b25b997762e90bdbc39fa88fac947",
+  head: "9e55515bd57adefa23e1aa76e32eef28385ec11e45d45a63797151cb1c3bdf3c",
+});
+export function validateSourceLock(side, identity) {
+  assert(Object.hasOwn(SOURCE_LOCK_SHA256, side), "unknown source role");
+  assert.equal(identity.file, "Cargo.lock");
+  assert.match(identity.blob, /^[a-f0-9]{40}$/u, "lock must retain its actual Git blob");
+  assert.equal(identity.sha256, SOURCE_LOCK_SHA256[side], `${side} exact Cargo.lock changed`);
+}
 export const HARNESS = "crates/vize/src/commands/lint/tests/edit_selection/profile.rs";
 export const HARNESS_BLOB = "7f3045af93d74393042f38ab2edbd1922bc67a52";
 export const BASELINE_HARNESS_BLOB = "e27eaa8ae81475a44918ae12c8608a62a78dbfac";

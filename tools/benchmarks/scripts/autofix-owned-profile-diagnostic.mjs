@@ -100,7 +100,7 @@ export function symbolizedDiagnostic({
     "all sized text symbols matching the profile module, CLI fix application, owned edit types or shared edit kernels; identical address/size aliases share one disassembly";
   const all = new Map();
   const scoped =
-    /(?:commands::lint::tests::edit_selection::profile|commands::lint::(?:(?:fix::)?apply_.*fixes|fix::AutofixDocument)|vize_l1::edit::(?:(?:selection::kernel|emission)::|(?:selection::)?(?:SelectedEdits|Owned|CheckedCandidates|VersionedSource|EditSet)))/u;
+    /(?:commands::lint::tests::edit_selection::profile|commands::lint::(?:(?:fix::)?apply_.*fixes|fix::AutofixDocument)|vize_l1::edit::(?:(?:selection::kernel|emission|text_edit)::|(?:selection::)?(?:SelectedEdits|Owned|Apply|CheckedCandidates|VersionedSource|EditSet)))/u;
   for (const line of symbols.split(/\r?\n/u).filter(Boolean)) {
     const match = /^(.+) ([tTwW]) ([a-f0-9]+) ([a-f0-9]+)$/u.exec(line);
     if (!match) continue;
