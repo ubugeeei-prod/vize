@@ -54,7 +54,7 @@ pub(in crate::codegen) fn recorded_map_with_verbatim_gaps(
         visit_points(source, gaps, |generated, authored| {
             builder.add_raw(generated as usize, authored);
         });
-        Ok(builder.finish(doc.as_str(), filename, source))
+        Ok(builder.finish_indexed(doc.as_str(), filename, source))
     }
 }
 
