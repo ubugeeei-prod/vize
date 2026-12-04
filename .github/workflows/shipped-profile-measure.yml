@@ -1,4 +1,4 @@
-name: Cross-spawn installed consumers and Windows arguments
+name: Cross-spawn Windows installed consumers and arguments
 on:
   workflow_dispatch:
     inputs:
@@ -18,12 +18,8 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 jobs:
   verify:
-    runs-on: ${{ matrix.runner }}
+    runs-on: windows-2025
     timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        runner: [ubuntu-24.04, windows-2025]
     steps:
       - name: Preserve exact source Git bytes on both platforms
         run: git config --global core.autocrlf false

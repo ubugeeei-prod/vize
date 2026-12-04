@@ -137,14 +137,17 @@ try {
       assert.fail('resolved package authority exceeded boundary');
     }
     state.installedResolvers = [];
+    state.consumerDiscovery = [];
     const seenManifests = new Set(); let api;
     for (const directory of fs.readdirSync(store)) for (const candidate of consumers) {
       const { name, version } = candidate;
-      if (!directory.startsWith(name.replace('/', '+') + '@' + version)) continue;
-      const manifest = path.join(store, directory, 'node_modules', name, 'package.json');
-      if (!fs.existsSync(manifest) || seenManifests.has(manifest)) continue;
+      const observedManifest = path.join(store, directory, 'node_modules', name, 'package.json');
+      if (!fs.existsSync(observedManifest)) continue;
+      const manifest = fs.realpathSync(observedManifest);
       const actual = JSON.parse(fs.readFileSync(manifest));
       if (actual.name !== name || actual.version !== version) continue;
+      state.consumerDiscovery.push({ directory, observedManifest, manifest, name, version });
+      if (seenManifests.has(manifest)) continue;
       seenManifests.add(manifest);
       const fromConsumer = createRequire(manifest), resolved = fs.realpathSync(path.dirname(fromConsumer.resolve('cross-spawn/package.json')));
       assert.equal(resolved, installed);
