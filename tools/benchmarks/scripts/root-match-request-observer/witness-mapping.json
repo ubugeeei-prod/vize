@@ -1,0 +1,766 @@
+{
+  "sourceRevision": "ea036b317a5cc82caec22bfc930e3ededd15fd8a",
+  "originalCompletePacketSHA256": "485c8b3846d2617ff2684d7db23214199ab102926c312c7e38c57a07862ad5a5",
+  "selection": "Each original normal-cursor row (both patternedTemplate config states); byte offset of first exact ASCII result in its original source, otherwise byte0. No head output or timing participates.",
+  "canonicalPacketEncoding": "UTF8 JSON, keys sorted, ensure_ascii=false, separators comma/colon, no trailing newline",
+  "witnessFile": "request-context-witness.json",
+  "witnessSha256": "b94c57c77f4775ee1131841fb4b2a0d0d56160f4e7c769aacaa678c6cc512fdc",
+  "mapping": [
+    {
+      "case": "ordinary",
+      "enabled": false,
+      "originalCaptureRow": 0,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "ac6483b326df378a37b598eb11de6515aedb101b89ba987dcbf3ef766f064a0c"
+    },
+    {
+      "case": "ordinary",
+      "enabled": true,
+      "originalCaptureRow": 2,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "ac6483b326df378a37b598eb11de6515aedb101b89ba987dcbf3ef766f064a0c"
+    },
+    {
+      "case": "original",
+      "enabled": false,
+      "originalCaptureRow": 4,
+      "originalPacketIndex": 19,
+      "packetCanonicalSha256": "3df3f2cbf7bffad91dbc34a05f826421ef10e0cd44718777d509ba397b9e9227"
+    },
+    {
+      "case": "original",
+      "enabled": true,
+      "originalCaptureRow": 6,
+      "originalPacketIndex": 19,
+      "packetCanonicalSha256": "fb7c2e9ae50d9253f6c0517fb5e258d5d8e473ce6f9b534ded3ffd103c1b2e36"
+    },
+    {
+      "case": "single",
+      "enabled": false,
+      "originalCaptureRow": 8,
+      "originalPacketIndex": 19,
+      "packetCanonicalSha256": "0e0df3acef81098a0c2108c4c70a89b725c8ae56ce5bbdb146073ffac9424ab9"
+    },
+    {
+      "case": "single",
+      "enabled": true,
+      "originalCaptureRow": 10,
+      "originalPacketIndex": 19,
+      "packetCanonicalSha256": "37a6fd863b458e69eb9ad3ae9a0a3804b88f4cd4287ec8dc9e26c368b3613d92"
+    },
+    {
+      "case": "unquoted",
+      "enabled": false,
+      "originalCaptureRow": 12,
+      "originalPacketIndex": 18,
+      "packetCanonicalSha256": "a9da4725c9e5f6d8f01639f8d928d7549de5c1e5bcac6b6378b20ce65961c08f"
+    },
+    {
+      "case": "unquoted",
+      "enabled": true,
+      "originalCaptureRow": 14,
+      "originalPacketIndex": 18,
+      "packetCanonicalSha256": "8e2a29aa050a614cf3940dc1986c49753fcaea7af6ab1c0546174ddcbe29c58e"
+    },
+    {
+      "case": "empty-double",
+      "enabled": false,
+      "originalCaptureRow": 16,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "5d3fd907794d90e2457e552469905706994a7106937e06b8ddbf4f25978f97d6"
+    },
+    {
+      "case": "empty-double",
+      "enabled": true,
+      "originalCaptureRow": 18,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "5d3fd907794d90e2457e552469905706994a7106937e06b8ddbf4f25978f97d6"
+    },
+    {
+      "case": "empty-single",
+      "enabled": false,
+      "originalCaptureRow": 20,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "09b6b176cdf53a47d6a0d1cef4d556d092904048661e230eff96b43971ee58be"
+    },
+    {
+      "case": "empty-single",
+      "enabled": true,
+      "originalCaptureRow": 22,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "09b6b176cdf53a47d6a0d1cef4d556d092904048661e230eff96b43971ee58be"
+    },
+    {
+      "case": "empty-unquoted",
+      "enabled": false,
+      "originalCaptureRow": 24,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "84ff742cabb34fa8ddb63fbd6f69e3d3533bd3095713eedd27569b08b081115e"
+    },
+    {
+      "case": "empty-unquoted",
+      "enabled": true,
+      "originalCaptureRow": 26,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "84ff742cabb34fa8ddb63fbd6f69e3d3533bd3095713eedd27569b08b081115e"
+    },
+    {
+      "case": "bare",
+      "enabled": false,
+      "originalCaptureRow": 28,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "0b50e5f0529898c612878cdf33e9573e7ef628c9612a5ce0c2ca93899b6ce46f"
+    },
+    {
+      "case": "bare",
+      "enabled": true,
+      "originalCaptureRow": 30,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "0b50e5f0529898c612878cdf33e9573e7ef628c9612a5ce0c2ca93899b6ce46f"
+    },
+    {
+      "case": "spaces",
+      "enabled": false,
+      "originalCaptureRow": 32,
+      "originalPacketIndex": 21,
+      "packetCanonicalSha256": "385cde82070c6fffc06557e9c4b4c60911357d5a766581c60b3c99f6be3d9d14"
+    },
+    {
+      "case": "spaces",
+      "enabled": true,
+      "originalCaptureRow": 34,
+      "originalPacketIndex": 21,
+      "packetCanonicalSha256": "e6e1c93034c046978085bc0b7800c34261625adb2de6c0fbdd109eba11ac1a81"
+    },
+    {
+      "case": "whitespace",
+      "enabled": false,
+      "originalCaptureRow": 36,
+      "originalPacketIndex": 25,
+      "packetCanonicalSha256": "ca21642936165d205f8c82dd6600089bdb5b30eeb4a12b96a3f27dd5cc0622d5"
+    },
+    {
+      "case": "whitespace",
+      "enabled": true,
+      "originalCaptureRow": 38,
+      "originalPacketIndex": 25,
+      "packetCanonicalSha256": "4190e6f9be46f951fc62bcdc61a51b3c870004f4f74041e0b1de8440c9f69f70"
+    },
+    {
+      "case": "unicode",
+      "enabled": false,
+      "originalCaptureRow": 40,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "2f6ba46dd8a11d3ae20beb33e7ecbdb655bca1337df48ae30f5dcb3243f1d0a1"
+    },
+    {
+      "case": "unicode",
+      "enabled": true,
+      "originalCaptureRow": 42,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "2f6ba46dd8a11d3ae20beb33e7ecbdb655bca1337df48ae30f5dcb3243f1d0a1"
+    },
+    {
+      "case": "entity-named",
+      "enabled": false,
+      "originalCaptureRow": 44,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "08024204fceb71b8c3055722c7297514286cd255250a835fb028b0cda0bc739c"
+    },
+    {
+      "case": "entity-named",
+      "enabled": true,
+      "originalCaptureRow": 46,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "08024204fceb71b8c3055722c7297514286cd255250a835fb028b0cda0bc739c"
+    },
+    {
+      "case": "entity-numeric",
+      "enabled": false,
+      "originalCaptureRow": 48,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "e30d5e46eb156f338bd10c0c62c93802cdb1b5e1d05aedc557f23ee033cd9fc0"
+    },
+    {
+      "case": "entity-numeric",
+      "enabled": true,
+      "originalCaptureRow": 50,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "e30d5e46eb156f338bd10c0c62c93802cdb1b5e1d05aedc557f23ee033cd9fc0"
+    },
+    {
+      "case": "entity-multiscalar",
+      "enabled": false,
+      "originalCaptureRow": 52,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "240558fda325bdbf9130b2f93e50eeb4ee25e4b05d421f2030892159ebb8e6a9"
+    },
+    {
+      "case": "entity-multiscalar",
+      "enabled": true,
+      "originalCaptureRow": 54,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "240558fda325bdbf9130b2f93e50eeb4ee25e4b05d421f2030892159ebb8e6a9"
+    },
+    {
+      "case": "entity-unknown",
+      "enabled": false,
+      "originalCaptureRow": 56,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "bf2113e67231a3f018fcb4f753b04ab0f20ebf210b8c7c8d353a07175c54c64b"
+    },
+    {
+      "case": "entity-unknown",
+      "enabled": true,
+      "originalCaptureRow": 58,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "bf2113e67231a3f018fcb4f753b04ab0f20ebf210b8c7c8d353a07175c54c64b"
+    },
+    {
+      "case": "duplicate",
+      "enabled": false,
+      "originalCaptureRow": 60,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "a231c59f96d9859e831b6fd24ddaa9dc9ed8177a2cb500d3c413afbba781218f"
+    },
+    {
+      "case": "duplicate",
+      "enabled": true,
+      "originalCaptureRow": 62,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "a231c59f96d9859e831b6fd24ddaa9dc9ed8177a2cb500d3c413afbba781218f"
+    },
+    {
+      "case": "duplicate-bare",
+      "enabled": false,
+      "originalCaptureRow": 64,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "0ceef381c7fd1112c1dbf34898c3fb743942b3595b1a45a27c4f09f94368be5a"
+    },
+    {
+      "case": "duplicate-bare",
+      "enabled": true,
+      "originalCaptureRow": 66,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "0ceef381c7fd1112c1dbf34898c3fb743942b3595b1a45a27c4f09f94368be5a"
+    },
+    {
+      "case": "duplicate-last-bare",
+      "enabled": false,
+      "originalCaptureRow": 68,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "2543f44e99bc483d87701cdcb1d705feafce23e0df5ce49ed3b0608682dfab5c"
+    },
+    {
+      "case": "duplicate-last-bare",
+      "enabled": true,
+      "originalCaptureRow": 70,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "2543f44e99bc483d87701cdcb1d705feafce23e0df5ce49ed3b0608682dfab5c"
+    },
+    {
+      "case": "duplicate-empty",
+      "enabled": false,
+      "originalCaptureRow": 72,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "086f8eb457d6ef1f6410f875ba671c9041303a268ce033de976db1098c31025f"
+    },
+    {
+      "case": "duplicate-empty",
+      "enabled": true,
+      "originalCaptureRow": 74,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "086f8eb457d6ef1f6410f875ba671c9041303a268ce033de976db1098c31025f"
+    },
+    {
+      "case": "qualified-arg",
+      "enabled": false,
+      "originalCaptureRow": 76,
+      "originalPacketIndex": 23,
+      "packetCanonicalSha256": "8c7c0c57d94af4c7240d776e9cdb02e6e5e19b23ca0e4ddef229bddf37ad78ed"
+    },
+    {
+      "case": "qualified-arg",
+      "enabled": true,
+      "originalCaptureRow": 78,
+      "originalPacketIndex": 23,
+      "packetCanonicalSha256": "8c7c0c57d94af4c7240d776e9cdb02e6e5e19b23ca0e4ddef229bddf37ad78ed"
+    },
+    {
+      "case": "qualified-dynamic",
+      "enabled": false,
+      "originalCaptureRow": 80,
+      "originalPacketIndex": 25,
+      "packetCanonicalSha256": "c0d1101bdeb5f259360b2efac509f504f308e757b08d9f0c0c953cb30cb3ada8"
+    },
+    {
+      "case": "qualified-dynamic",
+      "enabled": true,
+      "originalCaptureRow": 82,
+      "originalPacketIndex": 25,
+      "packetCanonicalSha256": "c0d1101bdeb5f259360b2efac509f504f308e757b08d9f0c0c953cb30cb3ada8"
+    },
+    {
+      "case": "qualified-modifier",
+      "enabled": false,
+      "originalCaptureRow": 84,
+      "originalPacketIndex": 24,
+      "packetCanonicalSha256": "619304c3b4bfaddcfab3f62ae28da586f90d619454f41a20c160acd955202db8"
+    },
+    {
+      "case": "qualified-modifier",
+      "enabled": true,
+      "originalCaptureRow": 86,
+      "originalPacketIndex": 24,
+      "packetCanonicalSha256": "619304c3b4bfaddcfab3f62ae28da586f90d619454f41a20c160acd955202db8"
+    },
+    {
+      "case": "qualified-arg-modifier",
+      "enabled": false,
+      "originalCaptureRow": 88,
+      "originalPacketIndex": 28,
+      "packetCanonicalSha256": "8adbbb4330362f9635f172883849e90a12d0d6d94dbe25f288435e3064a8516c"
+    },
+    {
+      "case": "qualified-arg-modifier",
+      "enabled": true,
+      "originalCaptureRow": 90,
+      "originalPacketIndex": 28,
+      "packetCanonicalSha256": "8adbbb4330362f9635f172883849e90a12d0d6d94dbe25f288435e3064a8516c"
+    },
+    {
+      "case": "qualified-first",
+      "enabled": false,
+      "originalCaptureRow": 92,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "72ebbdbebdb55247d0e8cc64f2d9262cd7eef5a66c69e066081f3a56ed73f5db"
+    },
+    {
+      "case": "qualified-first",
+      "enabled": true,
+      "originalCaptureRow": 94,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "72ebbdbebdb55247d0e8cc64f2d9262cd7eef5a66c69e066081f3a56ed73f5db"
+    },
+    {
+      "case": "qualified-last",
+      "enabled": false,
+      "originalCaptureRow": 96,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "153b6bbdb1c6452b495b9228d68c8a6788deac4be28488f853eab62962cb573f"
+    },
+    {
+      "case": "qualified-last",
+      "enabled": true,
+      "originalCaptureRow": 98,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "153b6bbdb1c6452b495b9228d68c8a6788deac4be28488f853eab62962cb573f"
+    },
+    {
+      "case": "empty-modifier",
+      "enabled": false,
+      "originalCaptureRow": 100,
+      "originalPacketIndex": 20,
+      "packetCanonicalSha256": "864ea0bfb5659e1c422117a760b56f7a81909d254a7919d45540bf26b8ddd660"
+    },
+    {
+      "case": "empty-modifier",
+      "enabled": true,
+      "originalCaptureRow": 102,
+      "originalPacketIndex": 20,
+      "packetCanonicalSha256": "b58da86984736ee60093f5d7f550aa5af9edb8c95b96dd6319f5d9a7084606df"
+    },
+    {
+      "case": "two-empty-modifiers",
+      "enabled": false,
+      "originalCaptureRow": 104,
+      "originalPacketIndex": 21,
+      "packetCanonicalSha256": "4031776b62ca687f64f45eff4800798fa88a096313dc47d408447bff43b6f898"
+    },
+    {
+      "case": "two-empty-modifiers",
+      "enabled": true,
+      "originalCaptureRow": 106,
+      "originalPacketIndex": 21,
+      "packetCanonicalSha256": "c953081a72c07f22658abb0d1bd896ad9cdd6a7b5295d510d0f4cc1df31b269c"
+    },
+    {
+      "case": "empty-argument",
+      "enabled": false,
+      "originalCaptureRow": 108,
+      "originalPacketIndex": 20,
+      "packetCanonicalSha256": "d93296f8a0a2cc37ec92217a0313de77b4ab2bff58d5053163b53a7fa7131a48"
+    },
+    {
+      "case": "empty-argument",
+      "enabled": true,
+      "originalCaptureRow": 110,
+      "originalPacketIndex": 20,
+      "packetCanonicalSha256": "c74b1ab01a0d2246b1a75a5a03cc7aae5d08194a458735ec53ec05ce30af0ece"
+    },
+    {
+      "case": "empty-dynamic",
+      "enabled": false,
+      "originalCaptureRow": 112,
+      "originalPacketIndex": 22,
+      "packetCanonicalSha256": "346cec06792404ebff0538ab591c5a89b6d417ea89916c37232dd8a8f528576b"
+    },
+    {
+      "case": "empty-dynamic",
+      "enabled": true,
+      "originalCaptureRow": 114,
+      "originalPacketIndex": 22,
+      "packetCanonicalSha256": "346cec06792404ebff0538ab591c5a89b6d417ea89916c37232dd8a8f528576b"
+    },
+    {
+      "case": "malformed-dynamic",
+      "enabled": false,
+      "originalCaptureRow": 116,
+      "originalPacketIndex": 24,
+      "packetCanonicalSha256": "3dbb896a0ddaaf040efeaa9e3d488c83772289c4f485a6d4722337e707942b50"
+    },
+    {
+      "case": "malformed-dynamic",
+      "enabled": true,
+      "originalCaptureRow": 118,
+      "originalPacketIndex": 24,
+      "packetCanonicalSha256": "3dbb896a0ddaaf040efeaa9e3d488c83772289c4f485a6d4722337e707942b50"
+    },
+    {
+      "case": "frozen-first",
+      "enabled": false,
+      "originalCaptureRow": 120,
+      "originalPacketIndex": 25,
+      "packetCanonicalSha256": "41605bcc3f6461472f1ad754c724d9fe8e4767da956c6b5dd6112ca29f572c12"
+    },
+    {
+      "case": "frozen-first",
+      "enabled": true,
+      "originalCaptureRow": 122,
+      "originalPacketIndex": 25,
+      "packetCanonicalSha256": "41605bcc3f6461472f1ad754c724d9fe8e4767da956c6b5dd6112ca29f572c12"
+    },
+    {
+      "case": "frozen-last",
+      "enabled": false,
+      "originalCaptureRow": 124,
+      "originalPacketIndex": 19,
+      "packetCanonicalSha256": "a1fb8637870d983fa1ec7da2e934106e687b9d733b294e21840e35b642491c8b"
+    },
+    {
+      "case": "frozen-last",
+      "enabled": true,
+      "originalCaptureRow": 126,
+      "originalPacketIndex": 19,
+      "packetCanonicalSha256": "a1fb8637870d983fa1ec7da2e934106e687b9d733b294e21840e35b642491c8b"
+    },
+    {
+      "case": "frozen-arg",
+      "enabled": false,
+      "originalCaptureRow": 128,
+      "originalPacketIndex": 19,
+      "packetCanonicalSha256": "ef1019e212706ba4194e31eb7f6c56d0ab7e7411c0f6019250ccd10d10c6cf14"
+    },
+    {
+      "case": "frozen-arg",
+      "enabled": true,
+      "originalCaptureRow": 130,
+      "originalPacketIndex": 19,
+      "packetCanonicalSha256": "ef1019e212706ba4194e31eb7f6c56d0ab7e7411c0f6019250ccd10d10c6cf14"
+    },
+    {
+      "case": "frozen-modifier",
+      "enabled": false,
+      "originalCaptureRow": 132,
+      "originalPacketIndex": 30,
+      "packetCanonicalSha256": "6a0df1ddc3529a2a77fe8ae78c609e9f0d537fb941d15812bd5a4e664a8c39ba"
+    },
+    {
+      "case": "frozen-modifier",
+      "enabled": true,
+      "originalCaptureRow": 134,
+      "originalPacketIndex": 30,
+      "packetCanonicalSha256": "6a0df1ddc3529a2a77fe8ae78c609e9f0d537fb941d15812bd5a4e664a8c39ba"
+    },
+    {
+      "case": "frozen-empty",
+      "enabled": false,
+      "originalCaptureRow": 136,
+      "originalPacketIndex": 19,
+      "packetCanonicalSha256": "d078118fe06ad04517d618f3b1ff6aad0d08c82248ad386532148f48a27c63ca"
+    },
+    {
+      "case": "frozen-empty",
+      "enabled": true,
+      "originalCaptureRow": 138,
+      "originalPacketIndex": 19,
+      "packetCanonicalSha256": "d078118fe06ad04517d618f3b1ff6aad0d08c82248ad386532148f48a27c63ca"
+    },
+    {
+      "case": "quoted-greater",
+      "enabled": false,
+      "originalCaptureRow": 140,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "2fceb79363002e54ac45506ffc17275ad257efa722f95687d340a3fc6fb86e0e"
+    },
+    {
+      "case": "quoted-greater",
+      "enabled": true,
+      "originalCaptureRow": 142,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "2fceb79363002e54ac45506ffc17275ad257efa722f95687d340a3fc6fb86e0e"
+    },
+    {
+      "case": "quoted-less",
+      "enabled": false,
+      "originalCaptureRow": 144,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "d9c9222e68c514bb96fec8bbfae29feea940f274c00923572daac0e76d7b2f14"
+    },
+    {
+      "case": "quoted-less",
+      "enabled": true,
+      "originalCaptureRow": 146,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "d9c9222e68c514bb96fec8bbfae29feea940f274c00923572daac0e76d7b2f14"
+    },
+    {
+      "case": "invalid-expression",
+      "enabled": false,
+      "originalCaptureRow": 148,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "1b598f318a219891998af52829f52f45e1bbbcad7a018ce098edf7100ff915a5"
+    },
+    {
+      "case": "invalid-expression",
+      "enabled": true,
+      "originalCaptureRow": 150,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "1b598f318a219891998af52829f52f45e1bbbcad7a018ce098edf7100ff915a5"
+    },
+    {
+      "case": "adjacent-attribute",
+      "enabled": false,
+      "originalCaptureRow": 152,
+      "originalPacketIndex": 25,
+      "packetCanonicalSha256": "097f11afd858c49354a39a0d3f2609286cd372df57ea7c262c441532022140b8"
+    },
+    {
+      "case": "adjacent-attribute",
+      "enabled": true,
+      "originalCaptureRow": 154,
+      "originalPacketIndex": 25,
+      "packetCanonicalSha256": "e16f23ad5e45a90e88fc4420880ef542285cd7569dbc22a4a62228e976307a92"
+    },
+    {
+      "case": "unexpected-equals",
+      "enabled": false,
+      "originalCaptureRow": 156,
+      "originalPacketIndex": 21,
+      "packetCanonicalSha256": "9a89fb3c10c6f169c285658c8d451c3923234376af3871d2e22fe115f03680f0"
+    },
+    {
+      "case": "unexpected-equals",
+      "enabled": true,
+      "originalCaptureRow": 158,
+      "originalPacketIndex": 21,
+      "packetCanonicalSha256": "2014212a7fcbaf6124de4436d1d69a17b2fea23d346f697b8b364957a63b8d2f"
+    },
+    {
+      "case": "unexpected-slash",
+      "enabled": false,
+      "originalCaptureRow": 160,
+      "originalPacketIndex": 23,
+      "packetCanonicalSha256": "70ba029b370eedd3955d15da74fd01b93f28f033d253f86c66637d0d5aa23baf"
+    },
+    {
+      "case": "unexpected-slash",
+      "enabled": true,
+      "originalCaptureRow": 162,
+      "originalPacketIndex": 23,
+      "packetCanonicalSha256": "70ba029b370eedd3955d15da74fd01b93f28f033d253f86c66637d0d5aa23baf"
+    },
+    {
+      "case": "uppercase",
+      "enabled": false,
+      "originalCaptureRow": 164,
+      "originalPacketIndex": 19,
+      "packetCanonicalSha256": "91240ed2cf21f7954713894f844b6b3b13415249cd9a9f7f9815d4361f0b400b"
+    },
+    {
+      "case": "uppercase",
+      "enabled": true,
+      "originalCaptureRow": 166,
+      "originalPacketIndex": 19,
+      "packetCanonicalSha256": "91240ed2cf21f7954713894f844b6b3b13415249cd9a9f7f9815d4361f0b400b"
+    },
+    {
+      "case": "lookalike",
+      "enabled": false,
+      "originalCaptureRow": 168,
+      "originalPacketIndex": 24,
+      "packetCanonicalSha256": "2b6161101349a8aeddb7aa33bec9dadc32961fa82eebcde1cf460414d5f09677"
+    },
+    {
+      "case": "lookalike",
+      "enabled": true,
+      "originalCaptureRow": 170,
+      "originalPacketIndex": 24,
+      "packetCanonicalSha256": "2b6161101349a8aeddb7aa33bec9dadc32961fa82eebcde1cf460414d5f09677"
+    },
+    {
+      "case": "pug",
+      "enabled": false,
+      "originalCaptureRow": 172,
+      "originalPacketIndex": 30,
+      "packetCanonicalSha256": "3814ec0a5dcf78d8303e89a87a9e799f8f2ba59c682e6917bc95fb290681e03e"
+    },
+    {
+      "case": "pug",
+      "enabled": true,
+      "originalCaptureRow": 174,
+      "originalPacketIndex": 30,
+      "packetCanonicalSha256": "3814ec0a5dcf78d8303e89a87a9e799f8f2ba59c682e6917bc95fb290681e03e"
+    },
+    {
+      "case": "external",
+      "enabled": false,
+      "originalCaptureRow": 176,
+      "originalPacketIndex": 38,
+      "packetCanonicalSha256": "e5a09bd3692d6b7b9cc956a1a8221a397e98f76dc868234746384c5907551a8d"
+    },
+    {
+      "case": "external",
+      "enabled": true,
+      "originalCaptureRow": 178,
+      "originalPacketIndex": 38,
+      "packetCanonicalSha256": "e5a09bd3692d6b7b9cc956a1a8221a397e98f76dc868234746384c5907551a8d"
+    },
+    {
+      "case": "crlf-prefix",
+      "enabled": false,
+      "originalCaptureRow": 180,
+      "originalPacketIndex": 32,
+      "packetCanonicalSha256": "8a0b6240fa23f10be3cbb9050f0b4f90d29ecb5734d3bc086453702d34b0eb3c"
+    },
+    {
+      "case": "crlf-prefix",
+      "enabled": true,
+      "originalCaptureRow": 182,
+      "originalPacketIndex": 32,
+      "packetCanonicalSha256": "8a0b6240fa23f10be3cbb9050f0b4f90d29ecb5734d3bc086453702d34b0eb3c"
+    },
+    {
+      "case": "bom",
+      "enabled": false,
+      "originalCaptureRow": 184,
+      "originalPacketIndex": 22,
+      "packetCanonicalSha256": "2673a7d44b217befa4abb382a2204b09c413576f1bd3de7ee47f809cd746ba28"
+    },
+    {
+      "case": "bom",
+      "enabled": true,
+      "originalCaptureRow": 186,
+      "originalPacketIndex": 22,
+      "packetCanonicalSha256": "6b24b682758cb2ecbf5490ba4572ee12faffe5ad4ca4597cac8eef2764ea8ee9"
+    },
+    {
+      "case": "self-closing",
+      "enabled": false,
+      "originalCaptureRow": 188,
+      "originalPacketIndex": 19,
+      "packetCanonicalSha256": "6de003e8fb39eac412bf4fed74ac30dee26f8263db55f8984f6a895c2a91c553"
+    },
+    {
+      "case": "self-closing",
+      "enabled": true,
+      "originalCaptureRow": 190,
+      "originalPacketIndex": 19,
+      "packetCanonicalSha256": "984dda543ad988825578c522ef401e4cab55c45f9fba3b24bfa605755e399a2f"
+    },
+    {
+      "case": "missing-close",
+      "enabled": false,
+      "originalCaptureRow": 192,
+      "originalPacketIndex": 19,
+      "packetCanonicalSha256": "4cde9fae41402b75c0abfd211faad6fcbe0394781378af83a5cacc7faf0144ac"
+    },
+    {
+      "case": "missing-close",
+      "enabled": true,
+      "originalCaptureRow": 194,
+      "originalPacketIndex": 19,
+      "packetCanonicalSha256": "4cde9fae41402b75c0abfd211faad6fcbe0394781378af83a5cacc7faf0144ac"
+    },
+    {
+      "case": "unclosed-quote",
+      "enabled": false,
+      "originalCaptureRow": 196,
+      "originalPacketIndex": 19,
+      "packetCanonicalSha256": "58dda3b2bdd3915f3f945ea70e671e6369ba5804cf690c738e6db7911f577333"
+    },
+    {
+      "case": "unclosed-quote",
+      "enabled": true,
+      "originalCaptureRow": 198,
+      "originalPacketIndex": 19,
+      "packetCanonicalSha256": "58dda3b2bdd3915f3f945ea70e671e6369ba5804cf690c738e6db7911f577333"
+    },
+    {
+      "case": "missing-open-end",
+      "enabled": false,
+      "originalCaptureRow": 200,
+      "originalPacketIndex": 19,
+      "packetCanonicalSha256": "57d80c967ed62b9defb81d2582eef3432b46d17289086c91c3ab9c1966710e64"
+    },
+    {
+      "case": "missing-open-end",
+      "enabled": true,
+      "originalCaptureRow": 202,
+      "originalPacketIndex": 19,
+      "packetCanonicalSha256": "57d80c967ed62b9defb81d2582eef3432b46d17289086c91c3ab9c1966710e64"
+    },
+    {
+      "case": "duplicate-template",
+      "enabled": false,
+      "originalCaptureRow": 204,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "7766b1b51d6d571f37188dc7e5d822e2dc65df7828d5920b8a4ea2158a53ad73"
+    },
+    {
+      "case": "duplicate-template",
+      "enabled": true,
+      "originalCaptureRow": 206,
+      "originalPacketIndex": 0,
+      "packetCanonicalSha256": "7766b1b51d6d571f37188dc7e5d822e2dc65df7828d5920b8a4ea2158a53ad73"
+    },
+    {
+      "case": "script-only",
+      "enabled": false,
+      "originalCaptureRow": 208,
+      "originalPacketIndex": 14,
+      "packetCanonicalSha256": "fc9ea5f562147e3be9d6cf5f9a5da174f7f7fc519c63b1d8a329d569bb93ac14"
+    },
+    {
+      "case": "script-only",
+      "enabled": true,
+      "originalCaptureRow": 210,
+      "originalPacketIndex": 14,
+      "packetCanonicalSha256": "fc9ea5f562147e3be9d6cf5f9a5da174f7f7fc519c63b1d8a329d569bb93ac14"
+    },
+    {
+      "case": "body-only",
+      "enabled": false,
+      "originalCaptureRow": 212,
+      "originalPacketIndex": 24,
+      "packetCanonicalSha256": "021bb55e4715198f8df0f2782f26b4a09f28d04b0b9c7afafeb768ab744e6c38"
+    },
+    {
+      "case": "body-only",
+      "enabled": true,
+      "originalCaptureRow": 214,
+      "originalPacketIndex": 24,
+      "packetCanonicalSha256": "021bb55e4715198f8df0f2782f26b4a09f28d04b0b9c7afafeb768ab744e6c38"
+    }
+  ]
+}

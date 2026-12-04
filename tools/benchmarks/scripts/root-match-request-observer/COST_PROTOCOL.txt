@@ -1,0 +1,83 @@
+Root v-match context observer proposal; not built, run, pushed or dispatched.
+
+Product scope: only Maestro root_match_subject_at's original header query.
+Original source: ea036b317a5cc82caec22bfc930e3ededd15fd8a.
+Candidate: the eventual immutable reviewed commit from the isolated local worktree;
+no uncommitted or moving branch source may be used by a hosted campaign.
+No aggregate Maestro completion, native admission or shipping-LSP resource claim.
+
+Observer overlay: cost.rs copied to
+crates/vize_maestro/examples/root_match_context_observer.rs and the unchanged
+fixtures.rs copied beneath its sibling root_match_context_observer/ directory.
+No manifest, product feature, profile, old oracle or budget changes are needed.
+The frozen request-context-witness.json is read from outside both source trees.
+Its literal SHA256 is verified by the observer before any measured context call.
+It derives from all original public-context captures, not the candidate output.
+
+The complete source-built old/new public-context functional comparison is a
+separate process before timing. Preserve all 54 inputs, four configuration/cursor
+strata, 216 rows and 12,564 packets per side. The original capture has full source,
+URI, offset, block_type and has_virtual_docs fields. Only the known project-root
+URI changes when the later cost witness is materialized on another host.
+
+Physical source/custody controller proposal:
+1. Check driver HEAD equals github.workflow_sha. Validate exact 40-hex original
+   and candidate sources, clean source trees and byte-identical Cargo.toml,
+   Cargo.lock and .cargo config. Hash all overlay, witness and source blobs.
+2. Use Rust1.100.0, profile ci-opt (opt3, thin LTO,16 codegen units), unchanged
+   default vize_maestro features and one fixed Linux x86_64 Actions host.
+   Each source/flavor gets its own freshly empty Cargo target directory.
+   Normal System and CountingAllocator<System> are supplementary library
+   observers, not the shipping CLI's mimalloc latency/RSS evidence.
+3. Cargo rustc --locked --profile ci-opt --target x86_64-unknown-linux-gnu
+   -p vize_maestro --example root_match_context_observer --message-format=json
+   -- --check-cfg 'cfg(root_match_context_instrumented)'
+   Counting flavor adds only --cfg root_match_context_instrumented to the final
+   example rustc invocation. No production dependency gets that cfg.
+4. Bind each real executable to fresh=false successful Cargo artifact receipts,
+   actual rustc commands/features/profile, source roots/trees/SHAs, ELF class and
+   machine, whole executable hashes, tool versions and fixed environment. Recheck
+   every source/overlay/witness/executable hash after capture and in finally.
+   Always retain partial stdout/stderr/exit status, raw build logs and binaries.
+5. One actual command is:
+   EXE measure PROJECT CASE enabled|disabled /absolute/request-context-witness.json
+   PROJECT contains exactly the frozen Vite configuration. The observer checks
+   the selected original source and public context against that frozen witness.
+   Every command emits exactly one JSON result and no stderr on success.
+
+Cold boundary: config loading, rule/fixture lookup, witness parsing and opening
+the unchanged document occur outside. The first actual IdeContext::new call
+includes its cold resident descriptor and the complete root-header classification.
+The returned whole context stays alive through counter snapshot and time read.
+Its packet comparison/serialization and final drop happen afterwards. The old
+header parser's own temporary tree destruction remains inside its actual call.
+
+Warm boundary: exactly3 untimed context calls, each checked against the full
+original selected packet; exactly512 actual IdeContext::new calls, black-boxing
+and dropping every full context inside the measured window. No adaptive count,
+trace construction, JSON allocation or response serialization occurs inside.
+The final complete packet is checked again outside the window.
+
+Normal flavor reports elapsed times and null allocator counters. The instrumented
+flavor reports real calls, incremental live-layout-byte peak and signed live-byte
+change, with elapsed times null. No new allocator implementation or counters are
+introduced; it uses davinci_harness::alloc::measure_returning. Instrumented time
+must never be presented as normal latency. Cold and warm are separate rows.
+
+Eventual controller schedule: all54 cases in BOTH runtime patternedTemplate states,31 fixed alternating base/head normal
+process pairs per case; one instrumented cold/warm process per side/case. Retain
+every sample and slower-count distribution. No trimming, resampling unchanged
+sources or cherry-picked favorable rows. This observer supplies no threshold or
+acceptance waiver. Existing optimized level/normal-product qualification remains
+required; global binary layout changes cannot be assumed harmless from source.
+
+Current evidence limitations:
+- Only ci-profile unoptimized LOCAL functional tests have executed.
+- First raw head capture predates the final EOF refusal and short-circuit repair;
+  final product must pass the Rust golden packet test and original offset battery.
+- cost.rs and its controller proposal are not a hosted qualification or a claim
+  of functional/performance completion. No new workflow or automation exists.
+
+The108-row witness includes enabled and disabled normal-context strata from the immutable original capture. selected-offset-policy.json retains original row and packet index plus canonical packet SHA256 for every selected witness. The former54-row enabled-only witness ee2add397b8c1bb096422ac870cc3afa676b11603b1253238557f09006359e44 remains retained, not silently overwritten. Compilation features are identical defaults in both runtime configuration states.
+
+Packet scope: only offset, URI, original content, block_type and whether virtual_docs is present are serialized. The fixtures all have no virtual_docs. The configured temporary project-root URI is parameterized; no other field is normalized. Private descriptor/foreground/pug-scope fields, ServerState identity and actual virtual-document payloads are not serialized. This is no claim of full LSP wire, didOpen or complete private-context equivalence.
