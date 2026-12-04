@@ -9,10 +9,11 @@ mod pattern;
 
 use self::classify::{by_initializer, call, is_static_node};
 use super::super::{MacroKind, lookup};
+use super::Names;
 use super::props::{self, PropsDestructure};
 use alloc::vec::Vec;
 use oxc_ast::ast::{
-    BindingPattern, CallExpression, Declaration, Expression, ImportDeclaration,
+    BindingIdentifier, BindingPattern, CallExpression, Declaration, Expression, ImportDeclaration,
     ImportDeclarationSpecifier, Statement, VariableDeclarationKind, VariableDeclarator,
 };
 use vize_l0::Span;
@@ -124,6 +125,7 @@ fn vue_setup_call(name: &str) -> Option<&'static (&'static str, SetupBindingKind
 #[derive(Debug)]
 pub(in crate::framework::vue) struct Bindings<'a> {
     pub(in crate::framework::vue) rows: Vec<SetupBinding>,
+    pub(in crate::framework::vue) names: Names,
     pub(super) props: Option<PropsDestructure>,
     /// `defineProps` destructures the facts do not cover.
     pub(super) unclassified: Vec<Span>,
@@ -139,6 +141,7 @@ impl Default for Bindings<'_> {
     fn default() -> Self {
         Self {
             rows: Vec::new(),
+            names: Names::default(),
             props: None,
             unclassified: Vec::new(),
             defaults: Vec::new(),
@@ -172,19 +175,24 @@ impl<'a> Bindings<'a> {
         }
     }
 
-    fn push(&mut self, base: u32, name: oxc_span::Span, kind: SetupBindingKind) {
+    fn push(&mut self, base: u32, name: &BindingIdentifier<'_>, kind: SetupBindingKind) {
         self.push_source(base, name, kind, None);
     }
 
     fn push_source(
         &mut self,
         base: u32,
-        name: oxc_span::Span,
+        name: &BindingIdentifier<'_>,
         kind: SetupBindingKind,
         source: Option<ReactiveSource>,
     ) {
-        let name = self.authored(base, name);
-        self.rows.push(SetupBinding { name, kind, source });
+        let span = self.authored(base, name.span);
+        self.names.record(span, name.name.as_str());
+        self.rows.push(SetupBinding {
+            name: span,
+            kind,
+            source,
+        });
     }
 
     pub(in crate::framework::vue) fn statement(&mut self, base: u32, statement: &Statement<'a>) {
@@ -199,12 +207,12 @@ impl<'a> Bindings<'a> {
             }
             Statement::FunctionDeclaration(function) if !function.declare => {
                 if let Some(id) = &function.id {
-                    self.push(base, id.span, SetupBindingKind::SetupConst);
+                    self.push(base, id, SetupBindingKind::SetupConst);
                 }
             }
             Statement::ClassDeclaration(class) if !class.declare => {
                 if let Some(id) = &class.id {
-                    self.push(base, id.span, SetupBindingKind::SetupConst);
+                    self.push(base, id, SetupBindingKind::SetupConst);
                 }
             }
             Statement::TSEnumDeclaration(enumeration) if !enumeration.declare => {
@@ -218,7 +226,7 @@ impl<'a> Bindings<'a> {
                 } else {
                     SetupBindingKind::SetupConst
                 };
-                self.push(base, enumeration.id.span, kind);
+                self.push(base, &enumeration.id, kind);
             }
             Statement::ExportNamedDeclaration(export) if !self.script_setup => {
                 if let Some(declaration) = &export.declaration {
@@ -238,12 +246,12 @@ impl<'a> Bindings<'a> {
             }
             Declaration::FunctionDeclaration(function) if !function.declare => {
                 if let Some(id) = &function.id {
-                    self.push(base, id.span, SetupBindingKind::SetupConst);
+                    self.push(base, id, SetupBindingKind::SetupConst);
                 }
             }
             Declaration::ClassDeclaration(class) if !class.declare => {
                 if let Some(id) = &class.id {
-                    self.push(base, id.span, SetupBindingKind::SetupConst);
+                    self.push(base, id, SetupBindingKind::SetupConst);
                 }
             }
             Declaration::TSEnumDeclaration(enumeration) if !enumeration.declare => {
@@ -257,7 +265,7 @@ impl<'a> Bindings<'a> {
                 } else {
                     SetupBindingKind::SetupConst
                 };
-                self.push(base, enumeration.id.span, kind);
+                self.push(base, &enumeration.id, kind);
             }
             _ => {}
         }
@@ -286,7 +294,7 @@ impl<'a> Bindings<'a> {
                     } else {
                         SetupBindingKind::SetupMaybeRef
                     };
-                    self.push(base, named.local.span, kind);
+                    self.push(base, &named.local, kind);
                 }
                 ImportDeclarationSpecifier::ImportDefaultSpecifier(default) => {
                     let kind = if from_vue || import.source.value.ends_with(".vue") {
@@ -294,10 +302,10 @@ impl<'a> Bindings<'a> {
                     } else {
                         SetupBindingKind::SetupMaybeRef
                     };
-                    self.push(base, default.local.span, kind);
+                    self.push(base, &default.local, kind);
                 }
                 ImportDeclarationSpecifier::ImportNamespaceSpecifier(namespace) => {
-                    self.push(base, namespace.local.span, SetupBindingKind::SetupConst);
+                    self.push(base, &namespace.local, SetupBindingKind::SetupConst);
                 }
             }
         }
@@ -324,13 +332,13 @@ impl<'a> Bindings<'a> {
                 None => (by_initializer(kind, init, self.hoist_static), None),
             },
         };
-        self.push_source(base, id.span, class, source);
+        self.push_source(base, id, class, source);
     }
 
     /// A second destructure, like a pattern Vue rejects, stays unclassified.
     fn props_destructure(&mut self, base: u32, pattern: &oxc_ast::ast::ObjectPattern<'a>) {
         let mut overflow = false;
-        let observed = props::destructure(pattern, |span| {
+        let observed = props::destructure(pattern, &mut self.names, |span| {
             match (base.checked_add(span.start), base.checked_add(span.end)) {
                 (Some(start), Some(end)) => Span::new(start, end),
                 _ => {
