@@ -4,27 +4,32 @@
 //! exactly its authored files and public compile options for SSR and Vapor;
 //! only the requested target changes. These are legacy regression oracles.
 
-use super::super::{Case, Observation, observe, relocate, write_project};
+use super::super::{Case, Observation, TestResult, observe, relocate, write_project};
 use vize_atelier_sfc::BindingType;
 
 const CASE_ID: &str = "c8-wildcard-exports-types-3843";
 const FIX: &str = "88fcf50776defe1e33b58a69f4161d57cea5b0b6";
 
-fn authored_case(target: &str) -> Case {
+fn authored_case(target: &str) -> TestResult<Case> {
     let cases: Vec<serde_json::Value> =
-        serde_json::from_str(include_str!("../fixtures/compile-history/cases.json"))
-            .expect("strict historical fixture array");
+        serde_json::from_str(include_str!("../fixtures/compile-history/cases.json"))?;
     let mut authored = cases
         .into_iter()
-        .find(|case| case["id"] == CASE_ID)
-        .expect("the original DOM fixture must remain registered");
-    assert_eq!(authored["target"], "dom");
-    authored["target"] = target.into();
-    let case: Case = serde_json::from_value(authored).expect("strict historical case schema");
+        .find(|case| case.get("id").and_then(serde_json::Value::as_str) == Some(CASE_ID))
+        .ok_or("the original DOM fixture must remain registered")?;
+    assert_eq!(
+        authored.get("target").and_then(serde_json::Value::as_str),
+        Some("dom")
+    );
+    authored
+        .as_object_mut()
+        .ok_or("authored fixture object")?
+        .insert("target".into(), target.into());
+    let case: Case = serde_json::from_value(authored)?;
     assert_eq!(case.history, FIX);
     assert_eq!(case.entry, "sfc");
     assert_eq!(case.options.no_project_config, Some(true));
-    case
+    Ok(case)
 }
 
 fn assert_type_resolution(target: &str, observation: &Observation) {
@@ -83,17 +88,17 @@ fn assert_type_resolution(target: &str, observation: &Observation) {
 #[test]
 fn complete_wildcard_export_results_for_each_sfc_target() {
     for target in ["dom", "ssr", "vapor"] {
-        let case = authored_case(target);
-        let project = write_project(&case);
+        let case = authored_case(target).expect("strict original authored case");
+        let project = write_project(&case).expect("authored project files");
         let root = Some(project.path());
-        let first = observe(&case, root);
+        let first = observe(&case, root).expect("valid fixture authority");
         assert_type_resolution(target, &first);
-        let first_bytes = relocate(format!("{case:#?}\n{first:#?}"), root);
-        let repeat = observe(&case, root);
+        let first_bytes = relocate(format!("{case:#?}\n{first:#?}"), root).expect("fixture root");
+        let repeat = observe(&case, root).expect("valid repeated fixture authority");
         assert_type_resolution(target, &repeat);
         assert_eq!(
             first_bytes,
-            relocate(format!("{case:#?}\n{repeat:#?}"), root),
+            relocate(format!("{case:#?}\n{repeat:#?}"), root).expect("repeated fixture root"),
             "{target}: complete public results must repeat exactly"
         );
         if target == "dom" {

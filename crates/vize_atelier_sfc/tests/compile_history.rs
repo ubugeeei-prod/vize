@@ -16,10 +16,7 @@ use serde::Deserialize;
 use vize_atelier_core::options::CustomElementMatcher;
 use vize_atelier_core::{CodegenMode, CodegenOptions, CompilerError, TemplateSyntaxMode};
 use vize_atelier_dom::{DomCompilerOptions, compile_template_with_template_syntax};
-use vize_atelier_sfc::vite_plugin::{
-    resolve_css_imports, rewrite_dynamic_template_imports, rewrite_import_meta_glob_base,
-    rewrite_static_asset_urls, scope_css_for_pipeline,
-};
+use vize_atelier_sfc::vite_plugin::scope_css_for_pipeline;
 use vize_atelier_sfc::{
     CssCompileOptions, CssCompileResult, ScriptCompileOptions, SfcCompileExperimentalOptions,
     SfcCompileOptions, SfcCompileResult, SfcError, SfcParseOptions, SfcScriptOutputMode,
@@ -31,9 +28,13 @@ use vize_l0::{Allocator, String, config::VueVersion};
 
 mod compile_history {
     pub(crate) mod project;
+    mod vite;
     mod wildcard_exports;
 }
 use compile_history::project::{relocate, write_project};
+use compile_history::vite::vite_helper;
+
+type TestResult<T> = Result<T, Box<dyn std::error::Error>>;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -245,7 +246,7 @@ impl Observation {
     }
 }
 
-fn compile_whole_sfc(case: &Case, project: Option<&Path>) -> Observation {
+fn compile_whole_sfc(case: &Case, project: Option<&Path>) -> TestResult<Observation> {
     let source_map = case.options.source_map.unwrap_or(false);
     let filename: String = match project {
         Some(root) => root
@@ -262,7 +263,7 @@ fn compile_whole_sfc(case: &Case, project: Option<&Path>) -> Observation {
     };
     let descriptor = match parse_sfc(&case.source, parse.clone()) {
         Ok(descriptor) => descriptor,
-        Err(error) => return Observation::ParseError(error),
+        Err(error) => return Ok(Observation::ParseError(error)),
     };
     let (ssr, vapor) = match case.target.as_str() {
         "dom" => (false, false),
@@ -323,8 +324,10 @@ fn compile_whole_sfc(case: &Case, project: Option<&Path>) -> Observation {
         mode => panic!("unknown fixture script output: {mode}"),
     };
     if case.options.no_project_config.unwrap_or(false) {
-        let root = project.expect("no-config cases require a project");
-        let no_project = SfcTypeProject::without_config(root).expect("empty project authority");
+        let root = project.ok_or("no-config cases require a project")?;
+        let no_project = SfcTypeProject::without_config(root).map_err(|message| {
+            std::io::Error::other(format!("fixture project authority: {message}"))
+        })?;
         let custom_elements = CustomElementMatcher::from_patterns(
             case.options
                 .custom_elements
@@ -333,7 +336,7 @@ fn compile_whole_sfc(case: &Case, project: Option<&Path>) -> Observation {
                 .cloned()
                 .collect(),
         );
-        return Observation::Sfc(compile_sfc_for_adapter_with_project(
+        return Ok(Observation::Sfc(compile_sfc_for_adapter_with_project(
             &descriptor,
             options,
             template_syntax(case),
@@ -343,17 +346,17 @@ fn compile_whole_sfc(case: &Case, project: Option<&Path>) -> Observation {
             SfcCompileExperimentalOptions::default(),
             false,
             Some(&no_project),
-        ));
+        )));
     }
     if script_output == SfcScriptOutputMode::InlineTemplate
         && case.options.custom_elements.is_none()
         && case.options.module_source_map.is_none()
     {
-        return Observation::Sfc(compile_sfc_with_template_syntax(
+        return Ok(Observation::Sfc(compile_sfc_with_template_syntax(
             &descriptor,
             options,
             template_syntax(case),
-        ));
+        )));
     }
     let custom_elements = CustomElementMatcher::from_patterns(
         case.options
@@ -363,14 +366,14 @@ fn compile_whole_sfc(case: &Case, project: Option<&Path>) -> Observation {
             .cloned()
             .collect(),
     );
-    Observation::Sfc(compile_sfc_for_adapter(
+    Ok(Observation::Sfc(compile_sfc_for_adapter(
         &descriptor,
         options,
         template_syntax(case),
         custom_elements,
         codegen,
         script_output,
-    ))
+    )))
 }
 
 fn compile_bare_template(case: &Case) -> Observation {
@@ -428,24 +431,9 @@ fn compile_standalone_css(case: &Case) -> Observation {
     }
 }
 
-/// The Vite plugin's module and CSS rewriting helpers.
-fn vite_helper(case: &Case) -> std::string::String {
-    let importer = "/project/src/App.vue";
-    let source = case.source.as_str();
-    match case.options.vite_helper.as_deref() {
-        Some("importMetaGlobBase") => {
-            rewrite_import_meta_glob_base(source, importer, "/project").into()
-        }
-        Some("cssImports") => resolve_css_imports(source, importer, &[], false, None).into(),
-        Some("staticAssetUrls") => rewrite_static_asset_urls(source, &[]).into(),
-        Some("dynamicTemplateImports") => rewrite_dynamic_template_imports(source, &[]).into(),
-        helper => panic!("unknown fixture Vite helper: {helper:?}"),
-    }
-}
-
-fn observe(case: &Case, project: Option<&Path>) -> Observation {
-    match case.entry.as_str() {
-        "sfc" => compile_whole_sfc(case, project),
+fn observe(case: &Case, project: Option<&Path>) -> TestResult<Observation> {
+    Ok(match case.entry.as_str() {
+        "sfc" => return compile_whole_sfc(case, project),
         "template" => compile_bare_template(case),
         "css" => compile_standalone_css(case),
         "vite-css" => Observation::PipelineCss(
@@ -453,9 +441,9 @@ fn observe(case: &Case, project: Option<&Path>) -> Observation {
                 .as_str()
                 .into(),
         ),
-        "vite" => Observation::PipelineCss(vite_helper(case).as_str().into()),
+        "vite" => Observation::PipelineCss(vite_helper(case)),
         entry => panic!("unknown fixture entry: {entry}"),
-    }
+    })
 }
 
 #[test]
@@ -475,14 +463,17 @@ fn full_current_compile_results() {
         assert_eq!(case.history.len(), 40, "full historical commit identity");
         // Snapshot all public fields via Debug; the only rewrite is the
         // temporary project root of a multi-file case.
-        let project = (!case.files.is_empty()).then(|| write_project(&case));
+        let project = (!case.files.is_empty())
+            .then(|| write_project(&case))
+            .transpose()
+            .expect("authored project files");
         let root = project.as_ref().map(|project| project.path());
-        let first = observe(&case, root);
-        let first_bytes = relocate(format!("{case:#?}\n{first:#?}"), root);
-        let repeat = observe(&case, root);
+        let first = observe(&case, root).expect("valid fixture authority");
+        let first_bytes = relocate(format!("{case:#?}\n{first:#?}"), root).expect("fixture root");
+        let repeat = observe(&case, root).expect("valid repeated fixture authority");
         assert_eq!(
             first_bytes,
-            relocate(format!("{case:#?}\n{repeat:#?}"), root),
+            relocate(format!("{case:#?}\n{repeat:#?}"), root).expect("repeated fixture root"),
             "{}",
             case.id
         );
