@@ -4,6 +4,7 @@ use serde_json::{Value, json};
 use std::{
     collections::BTreeMap,
     ffi::OsStr,
+    io::Write,
     path::{Path, PathBuf},
     time::Duration,
 };
@@ -183,7 +184,24 @@ fn write_capture(
 ) -> Result<(), String> {
     let packet = json!({"schema":"vize-upstream-produced-capture-v1","expectedRows":expected,"complete":complete,"rows":rows,"error":error});
     let bytes = serde_json::to_vec(&packet).map_err(|error| error.to_compact_string())?;
-    std::fs::write(path, bytes).map_err(|error| error.to_compact_string())
+    let mut pending = checkpoint_file(path)?;
+    // A killed writer may leave a partial temporary file, but never truncates
+    // the last complete checkpoint published at the requested capture path.
+    pending
+        .write_all(&bytes)
+        .map_err(|error| error.to_compact_string())?;
+    pending
+        .persist(path)
+        .map_err(|error| error.to_compact_string())?;
+    Ok(())
+}
+
+fn checkpoint_file(path: &Path) -> Result<tempfile::NamedTempFile, String> {
+    let parent = path
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    tempfile::NamedTempFile::new_in(parent).map_err(|error| error.to_compact_string())
 }
 
 fn run() -> Result<(), String> {
@@ -236,5 +254,30 @@ fn main() {
     if let Err(error) = run() {
         eprintln!("{error}");
         std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod checkpoint_tests {
+    use super::{checkpoint_file, write_capture};
+    use std::io::Write;
+
+    #[test]
+    fn last_complete_checkpoint_survives_an_abandoned_partial_replacement() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("capture.json");
+        write_capture(&path, &[], 36, false, None).unwrap();
+        let previous = std::fs::read(&path).unwrap();
+        let mut abandoned = checkpoint_file(&path).unwrap();
+        abandoned.write_all(b"{partial checkpoint").unwrap();
+        assert_eq!(std::fs::read(&path).unwrap(), previous);
+        drop(abandoned);
+        assert_eq!(std::fs::read(&path).unwrap(), previous);
+        write_capture(&path, &[], 36, true, Some("retained failure")).unwrap();
+        let next: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        assert_eq!(next["complete"], true);
+        assert_eq!(next["error"], "retained failure");
+        assert_eq!(std::fs::read_dir(root.path()).unwrap().count(), 1);
     }
 }

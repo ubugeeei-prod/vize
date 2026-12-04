@@ -42,23 +42,26 @@ await test("actual Node entry identity keeps eval and file imports pure while bo
   for (const selected of cases) {
     const stdout = join(directory, selected.name + ".stdout.bin");
     const stderr = join(directory, selected.name + ".stderr.bin");
-    const fds = [openSync(input, "r"), openSync(stdout, "w"), openSync(stderr, "w")];
+    const fds: number[] = [];
     const before = Date.now();
-    writeFileSync(
-      join(directory, selected.name + ".started.json"),
-      JSON.stringify({
-        command: process.execPath,
-        args: selected.args,
-        before,
-        timeoutMs: 3000,
-        inputPath: input,
-        providerUrl,
-        importerSha256: createHash("sha256").update(importerSource).digest("hex"),
-        providerPackageCallPermitted: false,
-      }),
-    );
     let result: ReturnType<typeof spawnSync>;
     try {
+      fds.push(openSync(input, "r"));
+      fds.push(openSync(stdout, "w"));
+      fds.push(openSync(stderr, "w"));
+      writeFileSync(
+        join(directory, selected.name + ".started.json"),
+        JSON.stringify({
+          command: process.execPath,
+          args: selected.args,
+          before,
+          timeoutMs: 3000,
+          inputPath: input,
+          providerUrl,
+          importerSha256: createHash("sha256").update(importerSource).digest("hex"),
+          providerPackageCallPermitted: false,
+        }),
+      );
       result = spawnSync(process.execPath, selected.args, {
         stdio: fds,
         timeout: 3000,
@@ -166,4 +169,39 @@ await test("raw native text and complete stack precede structured refusal while 
   assert.deepEqual(emitted, ["native text\n", "all frames\n"]);
   // Ordinary null/string/finite JSON stays ordinary diagnostic data.
   assert.deepEqual(diagnosticValue([null, "NaN", 1]), [null, "NaN", 1]);
+});
+
+await test("nested diagnostic objects preserve native values without changing ordinary JSON or raw text", () => {
+  const emitted: string[] = [];
+  const error = {
+    input: { a: undefined, b: NaN, nested: [{ plus: Infinity, minus: -Infinity, ordinary: null }] },
+    message: "nested native values",
+    stack: "complete nested stack",
+    toString() {
+      return "complete nested native text";
+    },
+  };
+  assert.deepEqual(
+    diagnostic(error, (text) => emitted.push(text)),
+    {
+      text: "complete nested native text",
+      message: "nested native values",
+      name: null,
+      stack: "complete nested stack",
+      fields: {
+        input: {
+          a: { $native: "undefined" },
+          b: { $native: "non-finite", value: "NaN" },
+          nested: [
+            {
+              plus: { $native: "non-finite", value: "Infinity" },
+              minus: { $native: "non-finite", value: "-Infinity" },
+              ordinary: null,
+            },
+          ],
+        },
+      },
+    },
+  );
+  assert.deepEqual(emitted, ["complete nested native text\n", "complete nested stack\n"]);
 });

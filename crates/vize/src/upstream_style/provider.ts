@@ -60,6 +60,10 @@ export function diagnosticValue(value: unknown): Json {
   if (typeof value === "number" && !Number.isFinite(value))
     return { $native: "non-finite", value: String(value) };
   if (Array.isArray(value)) return Array.from(value, (entry: unknown) => diagnosticValue(entry));
+  if (isObject(value))
+    return Object.fromEntries(
+      Object.entries(value).map(([key, entry]) => [key, diagnosticValue(entry)]),
+    );
   return json(value);
 }
 function strings(value: unknown): string[] {
@@ -138,7 +142,7 @@ export function diagnostic(
     fields,
   };
 }
-function mapAssociation(raw: string | null, request: Request): Json {
+function mapAssociation(raw: string | null, request: Request, dependencies: string[]): Json {
   if (raw === null) return { kind: "absent" };
   let row: Record<string, unknown>;
   let sources: string[];
@@ -160,6 +164,13 @@ function mapAssociation(raw: string | null, request: Request): Json {
   } catch {
     return { kind: "refused", issue: "Shape" };
   }
+  // Less replaces literal POSIX backslashes in known filenames with slashes.
+  // That transformation cannot establish which authored file a source names.
+  if (
+    request.lang === "less" &&
+    [request.file, ...dependencies].some((file) => file.includes("\\"))
+  )
+    return { kind: "refused", issue: "SourceResolution" };
   const base = pathToFileURL(resolve(dirname(request.file)) + "/");
   const entrypoint = pathToFileURL(request.file).href;
   const resolved: Json[] = [];
@@ -186,7 +197,7 @@ function mapAssociation(raw: string | null, request: Request): Json {
   }
   return { kind: "body", sources: resolved };
 }
-function sourceMap(value: unknown, request: Request): Json {
+function sourceMap(value: unknown, request: Request, dependencies: string[] = []): Json {
   const raw =
     value === undefined || value === null
       ? null
@@ -194,7 +205,7 @@ function sourceMap(value: unknown, request: Request): Json {
         ? value
         : JSON.stringify(value);
   if (raw === undefined) throw new Error("Provider map is not serializable");
-  return { raw, association: mapAssociation(raw, request) };
+  return { raw, association: mapAssociation(raw, request, dependencies) };
 }
 function reportedVersion(tool: unknown): Json {
   const value = property(tool, "info") ?? property(tool, "version");
@@ -267,10 +278,11 @@ async function compile(tool: unknown, request: Request): Promise<Json> {
         throw new ProviderFailure(error);
       }),
     );
+    const dependencies = strings(result.imports);
     return {
       css: string(result.css),
-      sourceMap: sourceMap(result.map, request),
-      reportedDependencies: strings(result.imports),
+      sourceMap: sourceMap(result.map, request, dependencies),
+      reportedDependencies: dependencies,
     };
   }
   if (typeof tool !== "function") throw new Error("Stylus module is not callable");

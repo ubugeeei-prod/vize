@@ -9,12 +9,59 @@ use std::{
 };
 
 fn node() -> OsString {
-    std::env::var_os("VIZE_UPSTREAM_NODE").unwrap_or_else(|| "node".into())
+    let node = std::env::var_os("VIZE_UPSTREAM_NODE").unwrap_or_else(|| "node".into());
+    // These controls assert exact raw stderr. Node 24.2 supports the public
+    // entry API but emits its experimental type-stripping warning; 24.3+ is
+    // the explicit test floor. Production evidence is never filtered.
+    static VERSION: std::sync::OnceLock<()> = std::sync::OnceLock::new();
+    VERSION.get_or_init(|| {
+        let output = Command::new(&node).arg("--version").output().unwrap();
+        assert!(output.status.success());
+        let version = core::str::from_utf8(&output.stdout).unwrap().trim();
+        let mut parts = version.strip_prefix('v').unwrap().split('.');
+        let major = parts.next().unwrap().parse::<u32>().unwrap();
+        let minor = parts.next().unwrap().parse::<u32>().unwrap();
+        assert!(
+            major > 24 || (major == 24 && minor >= 3),
+            "exact-stream controls require Node 24.3+, got {version}"
+        );
+    });
+    node
 }
 fn options() -> EvaluationOptions {
     EvaluationOptions {
         work_timeout: Duration::from_secs(2),
         max_evidence_bytes_per_stream: 1024 * 1024,
+    }
+}
+
+struct FixtureCleanup(tempfile::TempDir);
+impl FixtureCleanup {
+    fn new() -> Self {
+        Self(tempfile::tempdir().unwrap())
+    }
+    fn source(&self, body: &str) -> vize_l0::String {
+        let path = serde_json::to_string(&self.0.path().join("group.pid")).unwrap();
+        vize_l0::cstr!(
+            "import {{ writeFileSync as recordFixturePid }} from 'node:fs'; recordFixturePid({path}, String(process.pid)); {body}"
+        )
+    }
+}
+impl Drop for FixtureCleanup {
+    fn drop(&mut self) {
+        if let Ok(text) = std::fs::read_to_string(self.0.path().join("group.pid"))
+            && let Ok(pid) = text.parse::<i32>()
+            && pid > 0
+        {
+            // Independent fixture cleanup also works if the production
+            // kill_group implementation is disabled by a negative mutation.
+            let _ = Command::new("kill")
+                .args(["-KILL", "--"])
+                .arg(vize_l0::cstr!("-{pid}").as_str())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status();
+        }
     }
 }
 
@@ -89,26 +136,30 @@ fn nonzero_invalid_utf8_keeps_both_raw_streams_and_actual_status() {
 
 #[test]
 fn finite_work_deadline_retains_partial_output_and_refuses_forced_cleanup() {
-    let source = "process.stdout.write('before deadline'); process.stderr.write('diagnostic'); setInterval(() => {}, 1000);";
-    let (evidence, failure) = run_source(&node(), b"", &options(), source);
+    let cleanup = FixtureCleanup::new();
+    let source = cleanup.source("process.stdout.write('before deadline'); process.stderr.write('diagnostic'); setInterval(() => {}, 1000);");
+    let (evidence, failure) = run_source(&node(), b"", &options(), source.as_str());
     assert_eq!(failure.unwrap().issue(), TransportIssue::Deadline);
     assert_eq!(evidence.stdout(), b"before deadline");
     assert_eq!(evidence.stderr(), b"diagnostic");
     assert!(evidence.timed_out());
     assert!(evidence.forced_cleanup());
     assert!(!evidence.raw_complete());
-    assert!(!evidence.status().is_some_and(|status| status.success()));
+    assert_eq!(evidence.status().unwrap().signal(), Some(libc::SIGKILL));
 }
 
 #[test]
 fn exit_zero_parent_with_inherited_live_writer_never_qualifies() {
-    let source = "import { spawn } from 'node:child_process'; process.stdout.write('parent'); const child = spawn(process.execPath, ['--eval', `setTimeout(() => process.stdout.write('late'), 2000)`], { stdio: ['ignore', 1, 2] }); process.stderr.write(String(child.pid)); process.exit(0);";
-    let (evidence, failure) = run_source(&node(), b"", &options(), source);
+    let cleanup = FixtureCleanup::new();
+    let source = cleanup.source("import { spawn } from 'node:child_process'; process.stdout.write('parent'); const child = spawn(process.execPath, ['--eval', `setInterval(() => {}, 1000)`], { stdio: ['ignore', 1, 2] }); process.stderr.write(String(child.pid)); process.exit(0);");
+    let (evidence, failure) = run_source(&node(), b"", &options(), source.as_str());
     assert_eq!(failure.unwrap().issue(), TransportIssue::ProcessGroup);
     assert_eq!(evidence.status().unwrap().code(), Some(0));
     assert_eq!(evidence.stdout(), b"parent");
     assert!(evidence.forced_cleanup());
     assert!(!evidence.raw_complete());
+    // Even a failing no-kill mutant cannot leave this deliberately persistent
+    // descendant behind. It has no natural exit inside the observation window.
     let pid = core::str::from_utf8(evidence.stderr()).unwrap();
     assert!(pid.parse::<u32>().unwrap() > 0);
     let deadline = Instant::now() + Duration::from_secs(1);
@@ -293,4 +344,62 @@ fn zero_work_budget_refuses_before_start() {
     assert_eq!(failure.unwrap().issue(), TransportIssue::Options);
     assert!(evidence.status().is_none());
     assert!(evidence.stdout().is_empty());
+}
+
+#[test]
+fn elapsed_setup_deadline_marks_timeout_without_inventing_a_child() {
+    let evidence = super::expired_before_start(Instant::now()).unwrap();
+    assert!(evidence.timed_out());
+    assert!(evidence.status().is_none());
+    assert!(evidence.stdout().is_empty());
+    assert!(evidence.stderr().is_empty());
+    assert!(evidence.response().is_empty());
+    assert!(!evidence.forced_cleanup());
+    assert!(!evidence.raw_complete());
+}
+
+#[test]
+fn late_direct_child_keeps_a_wait_owner_until_actual_reaping() {
+    super::reaper::ensure().unwrap();
+    let gate = tempfile::tempdir().unwrap();
+    let source = "const fs = require('node:fs'); fs.writeFileSync(process.argv[1], 'ready'); const timer = setInterval(() => { if (fs.existsSync(process.argv[2])) { clearInterval(timer); } }, 5);";
+    let child = Command::new(node())
+        .args(["--eval", source])
+        .arg(gate.path().join("ready"))
+        .arg(gate.path().join("exit"))
+        .process_group(0)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .unwrap();
+    let pid = child.id();
+    let setup = Instant::now() + Duration::from_secs(5);
+    super::reaper::submit(child);
+    while !gate.path().join("ready").exists() {
+        if Instant::now() >= setup {
+            super::kill_group(i32::try_from(pid).unwrap()).unwrap();
+            panic!("late direct child did not acknowledge readiness");
+        }
+        thread::sleep(Duration::from_millis(5));
+    }
+    std::fs::write(gate.path().join("exit"), b"exit naturally").unwrap();
+    let deadline = Instant::now() + Duration::from_secs(2);
+    loop {
+        let state = Command::new("ps")
+            .args(["-o", "stat=", "-p", &pid.to_string()])
+            .output()
+            .unwrap();
+        assert!(matches!(state.status.code(), Some(0 | 1)));
+        if state.stdout.is_empty() {
+            break;
+        }
+        // Unlike a residual orphan, this is our direct child: a zombie must
+        // actually be reaped by the retained owner, not accepted as finished.
+        assert!(
+            Instant::now() < deadline,
+            "direct child was not reaped: {state:?}"
+        );
+        thread::sleep(Duration::from_millis(5));
+    }
 }

@@ -10,6 +10,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
+import { inspect } from "node:util";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -44,24 +45,34 @@ function project(name: string): string {
   symlinkSync(join(installation, "node_modules"), join(folder, "node_modules"), "dir");
   return folder;
 }
-function produced(folder: string, file: string, lang: string, source: string, entry = provider) {
+function produced(
+  folder: string,
+  file: string,
+  lang: string,
+  source: string,
+  entry = provider,
+  kind: "compiled" | "failed" = "compiled",
+) {
   const request = { file, lang, source };
   const input = join(folder, "request.json");
   const response = join(folder, "response.bin");
   const stdout = join(folder, "stdout.bin");
   const stderr = join(folder, "stderr.bin");
   writeJson(input, request);
-  const fds = [openSync(input, "r"), openSync(stdout, "w"), openSync(stderr, "w")];
-  writeJson(join(folder, "started.json"), {
-    command: process.execPath,
-    args: [entry],
-    entrySha256: sha(readFileSync(entry)),
-    timeoutMs: 10000,
-    request,
-    response,
-  });
+  const fds: number[] = [];
   let status: ReturnType<typeof spawnSync>;
   try {
+    fds.push(openSync(input, "r"));
+    fds.push(openSync(stdout, "w"));
+    fds.push(openSync(stderr, "w"));
+    writeJson(join(folder, "started.json"), {
+      command: process.execPath,
+      args: [entry],
+      entrySha256: sha(readFileSync(entry)),
+      timeoutMs: 10000,
+      request,
+      response,
+    });
     status = spawnSync(process.execPath, [entry], {
       stdio: fds,
       timeout: 10000,
@@ -103,8 +114,12 @@ function produced(folder: string, file: string, lang: string, source: string, en
   );
   assert.equal(packet.schema, "vize-original-upstream-style-v1");
   assert.deepEqual(packet.request, request);
-  const outcome = keys(packet.outcome, ["kind", "provider", "output"], "complete compiled outcome");
-  assert.equal(outcome.kind, "compiled");
+  const outcome = keys(
+    packet.outcome,
+    ["kind", "provider", kind === "compiled" ? "output" : "error"],
+    "complete provider outcome",
+  );
+  assert.equal(outcome.kind, kind);
   return { outcome, out, err };
 }
 await test("failed domain entry retains actual status and both streams before missing-response refusal", () => {
@@ -198,6 +213,99 @@ await test("Less sibling directories sharing an entrypoint prefix retain the act
   ]);
   assert.equal(actual.out.length, 0);
   assert.equal(actual.err.length, 0);
+});
+
+await test("Less literal POSIX backslashes retain full CSS/maps and refuse ambiguous source association", async () => {
+  // Pinned Less source-map-output.normalizeFilename replaces every backslash
+  // with '/'. A real POSIX filename must not acquire another file's identity.
+  for (const location of ["entry", "parent"] as const) {
+    const root = project("less-backslash-" + location);
+    const folder = location === "parent" ? join(root, "a\\b") : root;
+    mkdirSync(folder, { recursive: true });
+    const file = join(folder, location === "entry" ? "a\\b.vue" : "entry.vue");
+    const source = ".a { width: 2px; }\n";
+    writeFileSync(file, "<style lang='less'>" + source + "</style>");
+    const expected = await lessReference(file, source);
+    writeJson(join(root, "independent-reference.json"), expected);
+    const actual = produced(root, file, "less", source);
+    identity(actual.outcome.provider, "less");
+    assert.deepEqual(actual.outcome.output, {
+      css: expected.css,
+      sourceMap: { raw: expected.map, association: { kind: "refused", issue: "SourceResolution" } },
+      reportedDependencies: expected.imports,
+    });
+    assert.equal(actual.out.length, 0);
+    assert.equal(actual.err.length, 0);
+  }
+});
+
+await test("actual Less plugin nested native diagnostic fields produce a structured failure with full raw text and stack", async () => {
+  const root = project("less-nested-error");
+  writeFileSync(
+    join(root, "plugin.cjs"),
+    "module.exports={install:function(less){less.LessError.prototype.input={a:undefined,b:NaN};}};",
+  );
+  const file = join(root, "entry.vue");
+  const source = '@plugin "./plugin.cjs";\n.a { width: @missing; }\n';
+  writeFileSync(file, "<style lang='less'>" + source + "</style>");
+  const less = object(require("less"), "actual Less module");
+  const ctor: unknown = less.LessError;
+  assert(typeof ctor === "function");
+  const prototype = object(Reflect.get(ctor, "prototype"), "owning Less error prototype");
+  const previous = Object.getOwnPropertyDescriptor(prototype, "input");
+  let reference: Record<string, unknown> | undefined;
+  try {
+    await method(less, "render", [
+      source,
+      {
+        filename: file,
+        paths: [root],
+        sourceMap: { outputSourceFiles: true, sourceMapBasepath: root + "/" },
+      },
+    ]);
+  } catch (error: unknown) {
+    reference = object(error, "actual native Less error");
+    writeJson(join(root, "independent-reference.json"), {
+      text: String(error),
+      stack:
+        reference.stack === undefined ? null : string(reference.stack, "complete native stack"),
+      nativeInputInspection: inspect(reference.input, { depth: null, colors: false }),
+      nativeInspection: inspect(error, {
+        depth: null,
+        colors: false,
+        maxArrayLength: null,
+        maxStringLength: null,
+      }),
+    });
+  } finally {
+    if (previous === undefined) Reflect.deleteProperty(prototype, "input");
+    else Object.defineProperty(prototype, "input", previous);
+  }
+  assert(reference !== undefined, "the original undefined Less variable must fail");
+  const actual = produced(root, file, "less", source, provider, "failed");
+  identity(actual.outcome.provider, "less");
+  const diagnostic = keys(
+    actual.outcome.error,
+    ["text", "message", "name", "stack", "fields"],
+    "entire native failed diagnostic",
+  );
+  assert.equal(diagnostic.text, String(reference));
+  assert.equal(diagnostic.message, reference.message);
+  assert.equal(diagnostic.name, reference.name);
+  assert.equal(diagnostic.stack, reference.stack ?? null);
+  const stack =
+    diagnostic.stack === null ? null : string(diagnostic.stack, "unmodified complete child stack");
+  const fields = object(diagnostic.fields, "all native diagnostic fields");
+  assert.deepEqual(fields.input, {
+    a: { $native: "undefined" },
+    b: { $native: "non-finite", value: "NaN" },
+  });
+  assert.deepEqual(actual.out, Buffer.alloc(0));
+  const text = string(diagnostic.text, "complete native text");
+  assert.deepEqual(
+    actual.err,
+    Buffer.from(text + "\n" + (stack === null || stack === text ? "" : stack + "\n")),
+  );
 });
 await test("Less logging plugins preserve complete CSS/maps and stdout independently, including the quiet control", async () => {
   for (const logging of [false, true]) {

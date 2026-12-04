@@ -11,6 +11,9 @@ use std::{
 };
 use vize_l0::ToCompactString;
 
+#[cfg(unix)]
+mod reaper;
+
 pub(super) fn empty() -> ProcessEvidence {
     ProcessEvidence {
         status: None,
@@ -130,6 +133,15 @@ fn kill_group(pid: i32) -> std::io::Result<()> {
 }
 
 #[cfg(unix)]
+fn expired_before_start(deadline: Instant) -> Option<ProcessEvidence> {
+    (Instant::now() >= deadline).then(|| {
+        let mut evidence = empty();
+        evidence.timed_out = true;
+        evidence
+    })
+}
+
+#[cfg(unix)]
 pub(super) fn run(
     node: &OsStr,
     input: &[u8],
@@ -179,9 +191,14 @@ fn run_source(
         Ok(files) => files,
         Err(error) => return (empty(), Some(issue(TransportIssue::Capture, error))),
     };
-    if Instant::now() >= deadline {
+    // Establish a process-owned waiter before creating any child. A child that
+    // outlives bounded synchronous cleanup must never lose its wait owner.
+    if let Err(error) = reaper::ensure() {
+        return (empty(), Some(issue(TransportIssue::Start, error)));
+    }
+    if let Some(evidence) = expired_before_start(deadline) {
         return (
-            empty(),
+            evidence,
             Some(issue(
                 TransportIssue::Deadline,
                 "work deadline expired before starting Node",
@@ -205,6 +222,9 @@ fn run_source(
         let mut evidence = empty();
         evidence.forced_cleanup = true;
         evidence.status = child.try_wait().ok().flatten();
+        if evidence.status.is_none() {
+            reaper::submit(child);
+        }
         if let Ok((bytes, total)) = capture(&mut stdout, options.max_evidence_bytes_per_stream) {
             evidence.stdout = bytes;
             evidence.stdout_bytes = total;
@@ -309,6 +329,11 @@ fn run_source(
                 "forced cleanup cannot qualify an upstream outcome",
             ));
         }
+    }
+    if evidence.status.is_none() {
+        // The returned refusal remains incomplete. The background waiter owns
+        // the direct child until it can actually reap it; no status is invented.
+        reaper::submit(child);
     }
     finish_capture(
         evidence,

@@ -3,7 +3,10 @@ use super::{
     output::WireOutcome, process,
 };
 use serde::{Deserialize, Serialize};
-use std::{ffi::OsStr, path::Path};
+use std::{
+    ffi::OsStr,
+    path::{Component, Path, PathBuf},
+};
 use vize_l0::{String, ToCompactString};
 use vize_l1_to_l2::style::preprocess_inputs::OriginalPreprocessorInput;
 
@@ -41,13 +44,30 @@ fn no_process(issue: TransportIssue, message: impl std::fmt::Display) -> Evaluat
     failure(issue, message, process::empty())
 }
 
+fn original_file(file: &Path) -> std::io::Result<PathBuf> {
+    let absolute = std::path::absolute(file)?;
+    if file.components().any(|part| part == Component::ParentDir) {
+        // Node resolves '..' lexically. Resolve the real filesystem parent
+        // first, so a symlink followed by '..' cannot select another project.
+        // The filename itself may be virtual and need not exist on disk.
+        let parent = absolute.parent().ok_or_else(|| {
+            std::io::Error::other("original file does not have a parent directory")
+        })?;
+        let name = absolute
+            .file_name()
+            .ok_or_else(|| std::io::Error::other("original file does not have a filename"))?;
+        return Ok(parent.canonicalize()?.join(name));
+    }
+    Ok(absolute)
+}
+
 pub(super) fn evaluate(
     node: &OsStr,
     file: &Path,
     input: &OriginalPreprocessorInput<'_, '_>,
     options: &EvaluationOptions,
 ) -> Evaluation {
-    let file = match std::path::absolute(file) {
+    let file = match original_file(file) {
         Ok(file) => file,
         Err(error) => return no_process(TransportIssue::File, error),
     };
@@ -96,5 +116,28 @@ pub(super) fn evaluate(
     Evaluation {
         process,
         outcome: Ok(response.outcome.into()),
+    }
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::original_file;
+
+    #[test]
+    fn symlink_parent_traversal_selects_the_filesystem_project_with_a_virtual_leaf() {
+        let root = tempfile::tempdir().unwrap();
+        let project = root.path().join("real");
+        std::fs::create_dir_all(project.join("child")).unwrap();
+        std::fs::create_dir(root.path().join("lexical")).unwrap();
+        std::os::unix::fs::symlink(project.join("child"), root.path().join("lexical/link"))
+            .unwrap();
+        let path = root.path().join("lexical/link/../virtual.vue");
+        assert!(!project.join("virtual.vue").exists());
+        assert_eq!(
+            original_file(&path).unwrap(),
+            project.canonicalize().unwrap().join("virtual.vue")
+        );
+        let ordinary = root.path().join("lexical/virtual.vue");
+        assert_eq!(original_file(&ordinary).unwrap(), ordinary);
     }
 }
