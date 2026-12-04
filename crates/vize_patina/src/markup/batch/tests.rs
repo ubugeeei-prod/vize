@@ -2,6 +2,7 @@ use super::*;
 use std::cell::{Cell, RefCell};
 
 mod directive_callbacks;
+mod reuse;
 
 struct PhaseProbe {
     traversal: Cell<MarkupTraversal>,
@@ -160,4 +161,29 @@ fn an_explicit_requirement_packet_cannot_enable_the_template_phase_for_full_trav
     assert!(ranked.requires_original_listener_syntax());
     assert!(!ranked.requires_original_element_syntax());
     assert_eq!(probe.reads.get(), 1);
+}
+
+std::thread_local! {
+    static CONSTRUCTIONS: RefCell<Option<Vec<[usize; 6]>>> = const { RefCell::new(None) };
+}
+
+pub(super) fn record_construction(batch: &MarkupRules<'_>) {
+    CONSTRUCTIONS.with_borrow_mut(|events| {
+        if let Some(events) = events {
+            events.push([
+                batch.elements_and_bindings.len(),
+                batch.attributes_and_lists.len(),
+                batch.text_and_exits.len(),
+                batch.interpolations.len(),
+                batch.directives.len(),
+                batch.conditionals.len(),
+            ]);
+        }
+    });
+}
+
+fn observe_constructions<T>(run: impl FnOnce() -> T) -> (T, Vec<[usize; 6]>) {
+    assert!(CONSTRUCTIONS.replace(Some(Vec::new())).is_none());
+    let result = run();
+    (result, CONSTRUCTIONS.take().unwrap_or_default())
 }

@@ -8,10 +8,6 @@ use crate::context::CallbackSite;
 use crate::ir::ByteRange;
 use vize_l0::SmallVec;
 
-// Keep the original eight-reference inline byte budget on every pointer width.
-const DIRECTIVE_INLINE_CAPACITY: usize =
-    8 * std::mem::size_of::<usize>() / std::mem::size_of::<u32>();
-
 /// A markup rule at its registry rank.
 #[derive(Clone, Copy)]
 pub struct RankedMarkupRule<'r> {
@@ -84,9 +80,8 @@ pub struct MarkupRules<'r> {
     attributes_and_lists: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
     text_and_exits: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
     interpolations: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
-    directives: SmallVec<[u32; DIRECTIVE_INLINE_CAPACITY]>,
+    directives: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
     conditionals: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
-    scan_directives: bool,
     has_bindings: bool,
     requires_original_element_syntax: bool,
     requires_original_listener_syntax: bool,
@@ -103,13 +98,11 @@ impl<'r> MarkupRules<'r> {
             interpolations: SmallVec::new(),
             directives: SmallVec::new(),
             conditionals: SmallVec::new(),
-            scan_directives: false,
             has_bindings: false,
             requires_original_element_syntax: false,
             requires_original_listener_syntax: false,
         };
-        let index_directives = u32::try_from(rules.len()).is_ok();
-        for (ordinal, entry) in rules.iter().enumerate() {
+        for entry in rules {
             let traversal = entry.traversal;
             if traversal.enters_elements() || traversal.enters_bindings() {
                 batch.elements_and_bindings.push(entry);
@@ -124,10 +117,7 @@ impl<'r> MarkupRules<'r> {
                 batch.interpolations.push(entry);
             }
             if traversal.enters_directives() {
-                match u32::try_from(ordinal) {
-                    Ok(ordinal) if index_directives => batch.directives.push(ordinal),
-                    _ => batch.scan_directives = true,
-                }
+                batch.directives.push(entry);
             }
             if traversal.enters_conditionals() {
                 batch.conditionals.push(entry);
@@ -136,6 +126,8 @@ impl<'r> MarkupRules<'r> {
             batch.requires_original_element_syntax |= entry.requires_original_element_syntax;
             batch.requires_original_listener_syntax |= entry.requires_original_listener_syntax;
         }
+        #[cfg(test)]
+        tests::record_construction(&batch);
         batch
     }
 
@@ -143,25 +135,6 @@ impl<'r> MarkupRules<'r> {
     #[inline]
     pub fn is_empty(&self) -> bool {
         self.rules.is_empty()
-    }
-
-    // Slices with more than u32::MAX entries retain the same callback order
-    // without truncating ordinals or building a partial directive index.
-    #[cold]
-    #[inline(never)]
-    fn enter_directive_scan<'a>(
-        &self,
-        ctx: &mut MarkupContext<'_, 'a>,
-        element: &MarkupElement<'a>,
-        directive: &MarkupDirective<'a>,
-    ) {
-        for entry in self.rules {
-            if entry.traversal.enters_directives() {
-                ctx.lint().set_callback_rule(entry.rank);
-                ctx.lint().current_rule = entry.name;
-                entry.rule.enter_directive(ctx, element, directive);
-            }
-        }
     }
 
     /// Point the context at `entry` for every rule `keeps` admits.
@@ -222,7 +195,6 @@ impl MarkupRule for MarkupRules<'_> {
             && self.text_and_exits.is_empty()
             && self.interpolations.is_empty()
             && self.directives.is_empty()
-            && !self.scan_directives
             && self.conditionals.is_empty()
         {
             MarkupTraversal::Document
@@ -320,20 +292,9 @@ impl MarkupRule for MarkupRules<'_> {
             element.range().start,
             directive.range().start,
         ));
-        if self.scan_directives {
-            self.enter_directive_scan(ctx, element, directive);
-            return;
-        }
-        // Every ordinal comes from this same immutable source slice.
-        for entry in self
-            .directives
-            .iter()
-            .filter_map(|&ordinal| self.rules.get(ordinal as usize))
-        {
-            ctx.lint().set_callback_rule(entry.rank);
-            ctx.lint().current_rule = entry.name;
+        self.each(ctx, &self.directives, |entry, ctx| {
             entry.rule.enter_directive(ctx, element, directive);
-        }
+        });
     }
 
     fn enter_conditional<'a>(

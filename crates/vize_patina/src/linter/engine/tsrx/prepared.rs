@@ -26,6 +26,7 @@ impl Linter {
             }
             RegionLowering::Ready(artifacts) => {
                 let rules = self.markup_rules(usize::MAX, |_, _| true);
+                let batch = std::cell::OnceCell::new();
                 for region in artifacts.regions() {
                     let result = self.lint_markup_l2(
                         prepared.arena(),
@@ -33,7 +34,7 @@ impl Linter {
                         filename,
                         &L2Markup::from_tsrx_artifact(region.artifact()),
                         None,
-                        MarkupRules::new(&rules),
+                        batch.get_or_init(|| MarkupRules::new(&rules)),
                     );
                     diagnostics.append(result.diagnostics);
                 }
