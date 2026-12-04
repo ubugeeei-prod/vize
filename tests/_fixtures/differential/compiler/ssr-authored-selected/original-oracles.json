@@ -1,0 +1,20 @@
+{
+  "base": "437353f1b4f454ec78d83c460d8979adddede600",
+  "oracles": [
+    {
+      "file": "crates/vize_atelier_sfc/tests/snapshots/compile_history__ssr-select-model-root-static.snap",
+      "bytes": 1787,
+      "sha256": "d614f8faa74febbcb3c4f45532bcc621cb31626ef97573b4a65ca9d3c5902c40"
+    },
+    {
+      "file": "crates/vize_atelier_sfc/tests/snapshots/compile_history__ssr-select-model-options-and-siblings.snap",
+      "bytes": 2432,
+      "sha256": "64972ba1fc245e93db08260416fb4acc9c3636e9d0ef233b893d9c36bae55cc8"
+    },
+    {
+      "file": "crates/vize_atelier_sfc/tests/snapshots/compile_history__ssr-select-model-nested-scope.snap",
+      "bytes": 2237,
+      "sha256": "ca7dc9128a5fb7ac57b13a861f776f0ffe44cfa3afba1d02f183865b213db31e"
+    }
+  ]
+}

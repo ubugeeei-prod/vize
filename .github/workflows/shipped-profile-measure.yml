@@ -1,118 +1,53 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/performance/shipped-profile-measure.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: Shipped release-profile measure
-
-# Dispatch-only measurement of the shipped release profile (fat LTO, one codegen
-# unit) for an exact base/head source pair: every level instruction row (stages,
-# formatter, SFC parsing) and the shipped `vize` CLI and `vize_vitrine` N-API
-# library bytes. Each side builds in a freshly emptied target as base, head,
-# base twin, head twin, all with SOURCE_DATE_EPOCH pinned to the base commit
-# time. The twins must reproduce their primary side's counts, sizes and bench
-# executable bytes exactly. The benches build through
-# [profile.ci-opt] with Cargo's profile environment
-# overrides, so no temporary branch edits Cargo.toml. Never on PRs or the queue.
+# Scratch driver only. This registered workflow path is restored before any product PR.
+name: SSR authored selected functional reproduction
 on:
   workflow_dispatch:
-    inputs:
-      base_sha:
-        description: Exact base commit (40 hex characters)
-        required: true
-        type: string
-      head_sha:
-        description: Exact head commit (40 hex characters)
-        required: true
-        type: string
-      runner:
-        description: Linux runner size for the exact same measurement
-        required: false
-        default: blacksmith-32vcpu-ubuntu-2404
-        type: choice
-        options:
-          - blacksmith-32vcpu-ubuntu-2404
-          - blacksmith-16vcpu-ubuntu-2404
-      twins:
-        description: Also build and measure an independent A/A twin of each side
-        required: false
-        default: true
-        type: boolean
-
-permissions: { contents: read }
+permissions:
+  contents: read
 concurrency:
-  group: shipped-profile-measure-${{ inputs.base_sha }}-${{ inputs.head_sha }}-${{ inputs.runner || 'blacksmith-32vcpu-ubuntu-2404' }}
+  group: ssr-authored-selected-reproduction-${{ github.sha }}
   cancel-in-progress: false
 env:
-  CARGO_INCREMENTAL: "0"
+  CARGO_INCREMENTAL: '0'
   CARGO_TERM_COLOR: never
+  CARGO_BUILD_JOBS: '4'
+  RAYON_NUM_THREADS: '1'
+  RUSTUP_TOOLCHAIN: '1.100.0'
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  RUSTUP_TOOLCHAIN: "1.100.0"
-  BASE_SHA: ${{ inputs.base_sha }}
-  HEAD_SHA: ${{ inputs.head_sha }}
-
 jobs:
-  measure:
-    name: Release-profile instructions and sizes
-    runs-on: ${{ inputs.runner || 'blacksmith-32vcpu-ubuntu-2404' }}
-    timeout-minutes: 360
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
     steps:
-      - name: Check out the workflow's scripts
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           ref: ${{ github.workflow_sha }}
-          path: .vize-workflow-tools
+          fetch-depth: 2
           persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |-
-            /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /.github/scripts/workflows/shipped-profile-measure/
-      - name: Stage scripts outside the source checkout
-        uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with: { path: driver, persist-credentials: false }
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with: { path: base, ref: "${{ inputs.base_sha }}", persist-credentials: false }
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with: { path: head, ref: "${{ inputs.head_sha }}", persist-credentials: false }
-      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
-        with: { version: 1.8.0, node-version-file: driver/package.json, run-install: false }
-      - name: Validate the source pair
-        run: node driver/tools/benchmarks/scripts/release-measure.ts --validate-inputs
-      - uses: goto-bus-stop/setup-zig@abea47f85e598557f500fa1fd2ab7464fcb39406 # v2
-        with: { version: 0.15.1 }
-      - uses: ./driver/.github/actions/setup-cargo-zigbuild
-      - name: Install pinned Rust
-        run: rustup toolchain install 1.100.0 --profile minimal --target x86_64-unknown-linux-gnu
-      - name: Install Callgrind
-        run: . "${{ env.VIZE_CI_FILES }}/install-callgrind.sh"
-      - uses: ./driver/.github/actions/setup-wild-http-recovery
-        with: { wild-version: "0.9.0" }
-      - name: Test the report renderer
-        run: node --test driver/tools/benchmarks/scripts/release-measure.test.ts driver/tools/benchmarks/scripts/release-measure-attribution.test.ts
-      - name: Measure base, head and twins
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: '1.100.0'
+      - uses: ./.github/actions/setup-wild-http-recovery
+      - name: Validate source custody and Cargo protocol controls without product execution
+        run: |
+          set +e
+          python3 tools/benchmarks/observers/ssr_selected/contract.py > "$RUNNER_TEMP/ssr-selected-controls.stdout" 2> "$RUNNER_TEMP/ssr-selected-controls.stderr"
+          control_status=$?
+          printf '%s\n' "$control_status" > "$RUNNER_TEMP/ssr-selected-controls.exit"
+          exit "$control_status"
+      - name: Build exact source, execute original history and retain complete public SSR packets
+        timeout-minutes: 33
         env:
-          TWINS: ${{ inputs.twins }}
-        run: node driver/tools/benchmarks/scripts/release-measure.ts --actions
-      - name: Publish the report
-        if: always()
-        run: node driver/tools/benchmarks/scripts/release-measure.ts --publish "$RUNNER_TEMP/release-measure/out"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+          CARGO_TARGET_DIR: ${{ runner.temp }}/ssr-authored-selected-fresh-target
+        run: python3 tools/benchmarks/observers/ssr_selected/capture.py
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: release-measure-${{ github.run_id }}
+          name: ssr-authored-selected-${{ github.sha }}-${{ github.run_attempt }}
           path: |
-            ${{ runner.temp }}/release-measure/out/summary.md
-            ${{ runner.temp }}/release-measure/out/pair.json
-            ${{ runner.temp }}/release-measure/out/*/side.json
-            ${{ runner.temp }}/release-measure/out/*/*/measurement/measurement.json
-            ${{ runner.temp }}/release-measure/out/attribution/
-            ${{ runner.temp }}/release-measure/out/*/cli/
+            ${{ runner.temp }}/ssr-authored-selected/
+            ${{ runner.temp }}/ssr-selected-controls.stdout
+            ${{ runner.temp }}/ssr-selected-controls.stderr
+            ${{ runner.temp }}/ssr-selected-controls.exit
           if-no-files-found: warn
-          retention-days: 30
-      - name: Retain failed capture diagnostics
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: failure()
-        with:
-          name: release-measure-failed-captures-${{ github.run_id }}
-          path: ${{ runner.temp }}/release-measure/out/*/*/measurement/
-          if-no-files-found: warn
-          retention-days: 7
+          retention-days: 90
