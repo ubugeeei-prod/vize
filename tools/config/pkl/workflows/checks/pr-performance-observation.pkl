@@ -20,6 +20,12 @@ on {
         required = true
         type = "string"
       }
+      template_key_profile {
+        description = "Run the fixed same-ELF positive NoTemplateKey campaign instead of stock CLI observations"
+        required = false
+        type = "boolean"
+        default = false
+      }
     }
   }
 }
@@ -43,6 +49,7 @@ env {
 jobs {
   observe {
     name = "Performance observations (optional)"
+    `if` = "!inputs.template_key_profile"
     // Builds and measurements run at most 8 ways (CARGO_BUILD_JOBS, GOMAXPROCS),
     // so the 16-vCPU class leaves headroom without idling a 32-vCPU slot.
     `runs-on` = ci.linuxValidation
@@ -143,6 +150,70 @@ jobs {
           performance-observation/measurements/report.json
 
           """
+          `if-no-files-found` = "warn"
+          `retention-days` = 90
+        }
+      }
+    }
+  }
+  template_key_profile {
+    name = "Positive NoTemplateKey same-ELF observations (manual)"
+    `if` = "github.event_name == 'workflow_dispatch' && inputs.template_key_profile"
+    `runs-on` = ci.linuxValidation
+    `timeout-minutes` = 50
+    env { RAYON_NUM_THREADS = "1" }
+    steps = new Listing {
+      new Dynamic {
+        uses = ci.checkout
+        with {
+          path = "driver"
+          ref = "${{ env.DRIVER_SHA }}"
+          `persist-credentials` = false
+        }
+      }
+      new Dynamic {
+        uses = ci.checkout
+        with {
+          path = "head"
+          ref = "${{ env.HEAD_SHA }}"
+          `persist-credentials` = false
+        }
+      }
+      new Dynamic {
+        uses = ci.checkout
+        with {
+          path = "base"
+          ref = "${{ env.BASE_SHA }}"
+          `persist-credentials` = false
+        }
+      }
+      ci.rust("1.100.0")
+      new Dynamic {
+        uses = "./driver/.github/actions/setup-wild-http-recovery"
+        with { `wild-version` = "0.9.0" }
+      }
+      new Dynamic {
+        uses = ci.setupVp
+        with {
+          version = ci.vpVersion
+          `node-version-file` = "driver/package.json"
+          `run-install` = false
+        }
+      }
+      new Dynamic {
+        name = "Validate positive-input measurement controls"
+        run = "node --test driver/tools/benchmarks/scripts/template-key-owned-profile-contract.test.mjs"
+      }
+      new Dynamic {
+        name = "Observe exact-source whole-input latency, allocations and process memory"
+        run = "node driver/tools/benchmarks/scripts/template-key-owned-profile.mjs"
+      }
+      new Dynamic {
+        uses = ci.uploadArtifact
+        `if` = "always()"
+        with {
+          name = "template-key-owned-profile-${{ env.HEAD_SHA }}-${{ github.run_attempt }}"
+          path = "template-key-owned-profile/"
           `if-no-files-found` = "warn"
           `retention-days` = 90
         }

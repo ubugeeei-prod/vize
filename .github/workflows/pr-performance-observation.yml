@@ -6,7 +6,7 @@ name: PR performance observation
 # merge_group, release gates, and the existing historical benchmark budgets.
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [ opened, synchronize, reopened ]
   workflow_dispatch:
     inputs:
       base_sha:
@@ -17,6 +17,10 @@ on:
         description: Exact authored head commit; independent of the measurement driver
         required: true
         type: string
+      template_key_profile:
+        description: Run the fixed same-ELF positive NoTemplateKey campaign instead of stock CLI observations
+        required: false
+        type: boolean
 
 permissions: { contents: read }
 concurrency:
@@ -35,6 +39,7 @@ env:
 jobs:
   observe:
     name: Performance observations (optional)
+    if: "!inputs.template_key_profile"
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 50
     steps:
@@ -110,5 +115,50 @@ jobs:
             performance-observation.tgz
             performance-observation/measurements/summary.md
             performance-observation/measurements/report.json
+          if-no-files-found: warn
+          retention-days: 90
+  template_key_profile:
+    name: Positive NoTemplateKey same-ELF observations (manual)
+    if: github.event_name == 'workflow_dispatch' && inputs.template_key_profile
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 50
+    env:
+      RAYON_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: driver
+          ref: ${{ env.DRIVER_SHA }}
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: head
+          ref: ${{ env.HEAD_SHA }}
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: base
+          ref: ${{ env.BASE_SHA }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: 1.100.0
+      - uses: ./driver/.github/actions/setup-wild-http-recovery
+        with:
+          wild-version: 0.9.0
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        with:
+          version: 1.8.0
+          node-version-file: driver/package.json
+          run-install: false
+      - name: Validate positive-input measurement controls
+        run: node --test driver/tools/benchmarks/scripts/template-key-owned-profile-contract.test.mjs
+      - name: Observe exact-source whole-input latency, allocations and process memory
+        run: node driver/tools/benchmarks/scripts/template-key-owned-profile.mjs
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: template-key-owned-profile-${{ env.HEAD_SHA }}-${{ github.run_attempt }}
+          path: template-key-owned-profile/
           if-no-files-found: warn
           retention-days: 90
