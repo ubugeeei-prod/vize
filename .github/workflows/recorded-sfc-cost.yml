@@ -1,0 +1,64 @@
+name: Supplementary recorded SFC cost qualification
+on:
+  push:
+    branches: [ci/recorded-sfc-cost-20261205]
+  workflow_dispatch: {}
+permissions: {contents: read}
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_BUILD_JOBS: "4"
+      CARGO_TERM_COLOR: never
+      CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER: clang
+      RUSTUP_TOOLCHAIN: 1.100.0
+      RAYON_NUM_THREADS: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: driver
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/benchmarks/observations/recorded-sfc-cost/
+            /.github/workflows/recorded-sfc-cost.yml
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 70d043ca33307ce285157ed39a3f9ddc9bd62e4f
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 44f4e6fa194e83d8bebd503be5acad4b7602db9f
+          path: head
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: 1.100.0
+      - name: Install native instruction observer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends valgrind binutils clang
+      - name: Reject missing, inconsistent and positive cost controls
+        run: python3 driver/tools/benchmarks/observations/recorded-sfc-cost/observe.py --self-test
+      - name: Observe both immutable sources and keep every failed row
+        run: python3 driver/tools/benchmarks/observations/recorded-sfc-cost/observe.py base head evidence
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: recorded-sfc-cost-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            evidence/manifest.json
+            evidence/report.json
+            evidence/inputs.json
+            evidence/raw/
+            evidence/sources/
+            evidence/*-ordinary
+            evidence/*-heap
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 30
