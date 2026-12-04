@@ -95,6 +95,9 @@ pub use compact_str::CompactString as String;
 pub use compact_str::ToCompactString;
 pub use vize_l0_derive::{emit_ts, ts};
 
+// Owned, heap-backed vector with a one-word header for sparse metadata outside the arena.
+pub use thin_vec::ThinVec;
+
 // Re-export smallvec for stack-optimized collections
 pub use smallvec::{SmallVec, smallvec};
 

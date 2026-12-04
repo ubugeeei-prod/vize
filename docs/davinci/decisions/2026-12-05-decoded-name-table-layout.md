@@ -1,0 +1,7 @@
+# Decoded-name table footprint
+
+The initial decoded-name side table adds a three-word vector header to setup and ordinary analysis, including scripts with no escaped identifiers. On the measured 64-bit target that field occupies 24 bytes. The one-word owned `ThinVec` already pinned in the workspace occupies eight bytes and allocates its table on the first exceptional name. L0 exposes this existing 0.2.21 collection for sparse metadata owned outside the arena. No package version or external checksum changes; the lockfile adds only L0's dependency edge.
+
+The original parser's atoms, authored spans, sparse-record condition, sorting, duplicate handling and checkpoint lengths remain the same. The table owns its decoded strings after the original parser arena is dropped. Existing arena `Vec` and `Box` contracts continue to enforce their drop restrictions. The standard-vector storage inventory records the actual removed import and bound use.
+
+Length and capacity move into the allocated table header when exceptions exist. Heap accounting therefore differs from the inline vector header and needs its own allocation/memory checks. The measured ordinary field reduction does not establish an elapsed-time improvement or resolve the check-max regression candidate. Existing instruction ceilings, allocation budgets, whole-result fixtures and native wall-time checks remain unchanged and required before adopting this candidate.
