@@ -51,7 +51,7 @@ test("headline and chart cannot gain speedup from an unrelated max-thread measur
   assert.equal(shortReadmeBenchmark(changed), shortReadmeBenchmark(data));
   assert.equal(heroBenchmarkSummary(changed, "en"), heroBenchmarkSummary(data, "en"));
   assert.equal(showcaseChart(changed, "en"), showcaseChart(data, "en"));
-  assert.match(shortReadmeBenchmark(data), /one thread per tool/u);
+  assert.match(shortReadmeBenchmark(data), /single-thread configurations/u);
   for (const id of ["compile", "lint", "fmt"]) {
     const missing = structuredClone(data.surfaces.find((row) => row.id === id)!);
     missing.vizeSingleId = null;

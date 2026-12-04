@@ -23,7 +23,7 @@ export function shortReadmeBenchmark(data: BenchmarkSnapshot): string {
   return [
     "## Benchmarks",
     "",
-    `${highlights}. Synthetic Linux workloads, source build at [${data.commit.sha.slice(0, 12)}](https://github.com/ubugeeei-prod/vize/commit/${data.commit.sha}) (${data.generatedAt.slice(0, 10)}). Compiler, lint and format use one thread per tool. Build rows retain the recorded configuration; Vite precompiles one full batch.`,
+    `${highlights}. Synthetic Linux workloads, source build at [${data.commit.sha.slice(0, 12)}](https://github.com/ubugeeei-prod/vize/commit/${data.commit.sha}) (${data.generatedAt.slice(0, 10)}). Compiler, lint and format use the recorded single-thread configurations. Lint compares ESLint Vue recommended (API) with Vize ecosystem (CLI); rule sets and startup boundaries differ. Build rows retain the recorded configuration; Vite precompiles one full batch.`,
     "",
     ...(slower.length
       ? [
