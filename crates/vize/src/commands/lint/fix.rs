@@ -168,11 +168,7 @@ impl<'path> AutofixDocument<'path> {
         let candidates = core::iter::once(first)
             .chain(raw)
             .map(|edit| (Span::new(edit.start, edit.end), edit.new_text.as_str()));
-        let prepared = snapshot.select_edits(candidates).and_then(|selected| {
-            selected
-                .map(|edits| edits.as_edit_set().apply(snapshot))
-                .transpose()
-        });
+        let prepared = snapshot.with_selected_edits(candidates, |edits| edits.apply(snapshot));
         match prepared {
             Ok(fixed) => fixed,
             // Preserve the old allocator/output-size behavior outside native admission.

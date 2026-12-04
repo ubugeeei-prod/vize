@@ -23,28 +23,92 @@ impl<'source, K: Copy + Eq> VersionedSource<'source, K> {
         self,
         candidates: impl IntoIterator<Item = (Span, &'replacement str)>,
     ) -> Result<Option<SelectedEdits<'source, 'replacement, K>>, EditError> {
-        let mut valid = candidates.into_iter().filter_map(|(span, replacement)| {
-            self.root.contains_span(span).then_some(SpanEdit {
-                snapshot: self,
-                span,
-                replacement,
-            })
-        });
+        let mut valid = self.valid_edits(candidates);
         let Some(first) = valid.next() else {
             return Ok(None);
         };
         SelectedEdits::from_first(self, first, valid).map(Some)
     }
+
+    /// Use the same checked selection without moving its inline storage out of
+    /// this call. The borrowed set cannot escape the callback. Publication or
+    /// application must still check the host's current snapshot as usual.
+    #[inline]
+    pub fn with_selected_edits<'replacement, R>(
+        self,
+        candidates: impl IntoIterator<Item = (Span, &'replacement str)>,
+        consume: impl for<'edits> FnOnce(
+            EditSet<'edits, 'source, 'replacement, K>,
+        ) -> Result<R, EditError>,
+    ) -> Result<Option<R>, EditError> {
+        let mut valid = self.valid_edits(candidates);
+        let Some(first) = valid.next() else {
+            return Ok(None);
+        };
+        let selected = SelectedEdits::from_first(self, first, valid)?;
+        consume(selected.as_edit_set()).map(Some)
+    }
+
+    #[inline]
+    fn valid_edits<'replacement>(
+        self,
+        candidates: impl IntoIterator<Item = (Span, &'replacement str)>,
+    ) -> impl Iterator<Item = SpanEdit<'source, 'replacement, K>> {
+        candidates
+            .into_iter()
+            .filter_map(move |(span, replacement)| {
+                self.root.contains_span(span).then_some(SpanEdit {
+                    snapshot: self,
+                    span,
+                    replacement,
+                })
+            })
+    }
 }
 
 impl<'source, 'replacement, K: Copy + Eq> SelectedEdits<'source, 'replacement, K> {
+    #[inline]
     fn from_first(
         snapshot: VersionedSource<'source, K>,
+        mut first: SpanEdit<'source, 'replacement, K>,
+        mut rest: impl Iterator<Item = SpanEdit<'source, 'replacement, K>>,
+    ) -> Result<Self, EditError> {
+        let Some(mut second) = rest.next() else {
+            let removed = (first.span.end - first.span.start) as usize;
+            let added = Some(first.replacement.len());
+            let mut edits = SmallVec::new();
+            edits.push(first);
+            return Self::finish(snapshot, edits, removed, added);
+        };
+        let Some(third) = rest.next() else {
+            // A strict comparison retains reporting order for equal ranges,
+            // including multiple insertions at the same offset.
+            if (second.span.start, second.span.end) < (first.span.start, first.span.end) {
+                core::mem::swap(&mut first, &mut second);
+            }
+            let mut removed = (first.span.end - first.span.start) as usize;
+            let mut added = Some(first.replacement.len());
+            let mut edits = SmallVec::new();
+            edits.push(first);
+            if second.span.start >= first.span.end {
+                removed += (second.span.end - second.span.start) as usize;
+                added = added.and_then(|len| len.checked_add(second.replacement.len()));
+                edits.push(second);
+            }
+            return Self::finish(snapshot, edits, removed, added);
+        };
+        Self::from_many(snapshot, first, second, core::iter::once(third).chain(rest))
+    }
+
+    fn from_many(
+        snapshot: VersionedSource<'source, K>,
         first: SpanEdit<'source, 'replacement, K>,
+        second: SpanEdit<'source, 'replacement, K>,
         rest: impl Iterator<Item = SpanEdit<'source, 'replacement, K>>,
     ) -> Result<Self, EditError> {
         let mut edits = SmallVec::<[SpanEdit<'source, 'replacement, K>; 2]>::new();
         edits.push(first);
+        edits.push(second);
         for edit in rest {
             edits
                 .try_reserve(1)
@@ -65,6 +129,16 @@ impl<'source, 'replacement, K: Copy + Eq> SelectedEdits<'source, 'replacement, K
             added = added.and_then(|len| len.checked_add(edit.replacement.len()));
             true
         });
+        Self::finish(snapshot, edits, removed, added)
+    }
+
+    #[inline]
+    fn finish(
+        snapshot: VersionedSource<'source, K>,
+        edits: SmallVec<[SpanEdit<'source, 'replacement, K>; 2]>,
+        removed: usize,
+        added: Option<usize>,
+    ) -> Result<Self, EditError> {
         let output_len = added
             .and_then(|n| (snapshot.root.source().len() - removed).checked_add(n))
             .ok_or(EditError::OutputTooLarge)?;
@@ -81,6 +155,7 @@ impl<'source, 'replacement, K: Copy + Eq> SelectedEdits<'source, 'replacement, K
     /// Obtain the validated view, including all ordered same-offset inserts.
     /// The host supplies its current snapshot when publishing or applying.
     #[must_use]
+    #[inline]
     pub fn as_edit_set(&self) -> EditSet<'_, 'source, 'replacement, K> {
         EditSet {
             snapshot: self.snapshot,

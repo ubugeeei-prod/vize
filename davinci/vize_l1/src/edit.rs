@@ -224,6 +224,7 @@ impl<'edits, 'source, 'replacement, K: Copy + Eq> EditSet<'edits, 'source, 'repl
     /// Adapters that publish the checked edits without materializing a new
     /// source buffer must still perform this check while holding their normal
     /// host synchronization boundary.
+    #[inline]
     pub fn check_current(self, current: VersionedSource<'_, K>) -> Result<(), EditError> {
         self.snapshot.check(current)
     }
@@ -231,6 +232,7 @@ impl<'edits, 'source, 'replacement, K: Copy + Eq> EditSet<'edits, 'source, 'repl
     /// Check the current host snapshot, then produce one new authored string.
     /// Validation and reservation precede emission; errors never mutate source.
     /// The host must serialize this check/application with its document changes.
+    #[inline]
     pub fn apply(self, current: VersionedSource<'_, K>) -> Result<String, EditError> {
         self.check_current(current)?;
         let source = self.snapshot.root.source();

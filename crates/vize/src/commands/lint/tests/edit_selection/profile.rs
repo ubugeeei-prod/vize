@@ -106,3 +106,5 @@ fn paired_fix_batches() {
         profile(&vize_l0::cstr!("{count} reversed"), &source, fixture(edits));
     }
 }
+
+mod large;
