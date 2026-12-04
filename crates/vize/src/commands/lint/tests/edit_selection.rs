@@ -113,4 +113,5 @@ fn original_vue_fix_batches() {
     eprintln!("files={files} fixable={fixed} edits={edits} at_most_two={small}");
 }
 
+mod emission_profile;
 mod profile;

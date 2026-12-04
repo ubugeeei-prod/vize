@@ -67,19 +67,94 @@ fn publication_and_application_recheck_version_key_and_buffer() {
     let source = snapshot(&text);
     let stale = VersionedSource::new(source.key(), 2, source.root());
     let reopened = VersionedSource::new(("doc", 5), 3, source.root());
-    let selected = source
-        .select_edits([(Span::new(0, 0), "!")])
-        .unwrap()
-        .unwrap();
-    let set = selected.as_edit_set();
-    for (current, error) in [
-        (stale, EditError::StaleVersion),
-        (reopened, EditError::SnapshotMismatch),
-        (snapshot(&copy), EditError::SourceMismatch),
+    for candidates in [
+        vec![(Span::new(0, 0), "!")],
+        vec![
+            (Span::new(0, 1), "X"),
+            (Span::new(1, 2), "Y"),
+            (Span::new(2, 3), "Z"),
+        ],
     ] {
-        assert_eq!(set.check_current(current), Err(error));
-        assert_eq!(set.apply(current), Err(error));
+        let selected = source.select_edits(candidates).unwrap().unwrap();
+        let set = selected.as_edit_set();
+        for (current, error) in [
+            (stale, EditError::StaleVersion),
+            (reopened, EditError::SnapshotMismatch),
+            (snapshot(&copy), EditError::SourceMismatch),
+        ] {
+            assert_eq!(set.check_current(current), Err(error));
+            assert_eq!(set.apply(current), Err(error));
+        }
     }
+}
+
+#[test]
+fn byte_patches_dense_long_ranges_unicode_and_empty_inserts_keep_exact_output() {
+    for (text, candidates, expected) in [
+        (
+            "αabc🙂",
+            vec![
+                (Span::new(4, 5), "Z"),
+                (Span::new(2, 3), "X"),
+                (Span::new(3, 4), "Y"),
+            ],
+            "αXYZ🙂",
+        ),
+        (
+            "0123456789abcdef",
+            vec![
+                (Span::new(0, 4), "ABCD"),
+                (Span::new(4, 8), "EFGH"),
+                (Span::new(8, 12), "IJKL"),
+                (Span::new(12, 16), "MNOP"),
+            ],
+            "ABCDEFGHIJKLMNOP",
+        ),
+        (
+            "αβγδ",
+            vec![
+                (Span::new(0, 2), "Ω"),
+                (Span::new(2, 4), "Ψ"),
+                (Span::new(4, 6), "Σ"),
+                (Span::new(6, 8), "Δ"),
+            ],
+            "ΩΨΣΔ",
+        ),
+        (
+            "abc",
+            vec![
+                (Span::new(0, 0), ""),
+                (Span::new(0, 0), ""),
+                (Span::new(3, 3), ""),
+            ],
+            "abc",
+        ),
+    ] {
+        let source = snapshot(text);
+        let selected = source
+            .select_edits(candidates.iter().copied())
+            .unwrap()
+            .unwrap();
+        assert_eq!(selected.as_edit_set().apply(source).unwrap(), expected);
+        assert_eq!(
+            source
+                .with_selected_edits(candidates, |set| set.apply(source))
+                .unwrap()
+                .as_deref(),
+            Some(expected)
+        );
+        assert_eq!(source.root().source(), text);
+    }
+    let source = snapshot("abcdefghijklmnopqrstuvwxyz012345");
+    let candidates: [_; 32] =
+        core::array::from_fn(|index| (Span::new(index as u32, index as u32 + 1), "X"));
+    assert_eq!(
+        source
+            .with_selected_edits(candidates, |set| set.apply(source))
+            .unwrap()
+            .as_deref(),
+        Some("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX")
+    );
 }
 
 #[test]

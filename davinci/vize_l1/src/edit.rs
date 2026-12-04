@@ -235,29 +235,45 @@ impl<'edits, 'source, 'replacement, K: Copy + Eq> EditSet<'edits, 'source, 'repl
     #[inline(always)]
     pub fn apply(self, current: VersionedSource<'_, K>) -> Result<String, EditError> {
         self.check_current(current)?;
-        self.emit()
+        let inline_capacity = String::default().capacity();
+        if self.edits.len() <= 2 && self.replacements_stay_inline(inline_capacity)
+            || self.edits.len() > 2 && self.single_byte_replacements()
+        {
+            self.emit_replacements()
+        } else {
+            self.emit()
+        }
     }
 
-    // Keep the mandatory host check at each caller while allowing the larger
-    // emission body to remain shared. This private entry is reached only after
-    // apply has checked the actual current key, version, and source buffer.
+    // Reached only after the actual current-host check. Either every
+    // intermediate result fits inline, or every replacement keeps its byte
+    // length. After the fallible clone, reverse replacement cannot allocate.
+    #[inline(always)]
+    fn emit_replacements(self) -> Result<String, EditError> {
+        let source = self.snapshot.root.source();
+        let mut output = String::try_new(source).map_err(|_| EditError::AllocationFailed)?;
+        for edit in self.edits.iter().rev() {
+            output.replace_range(
+                edit.span.start as usize..edit.span.end as usize,
+                edit.replacement,
+            );
+        }
+        Ok(output)
+    }
+
+    // This narrow class avoids many small slice copies. Larger equal-length
+    // replacements retain one-pass emission, including full-source rewrites.
+    #[inline]
+    fn single_byte_replacements(self) -> bool {
+        self.edits
+            .iter()
+            .all(|edit| edit.span.end - edit.span.start == 1 && edit.replacement.len() == 1)
+    }
+
+    // The larger general emission stays shared after the mandatory host check.
     #[inline]
     fn emit(self) -> Result<String, EditError> {
         let source = self.snapshot.root.source();
-        let inline_capacity = String::default().capacity();
-        if self.edits.len() <= 2 && self.replacements_stay_inline(inline_capacity) {
-            // The initial copy and every intermediate result fit the real
-            // inline capacity. replace_range therefore cannot allocate, and
-            // reverse order preserves the validated original UTF-8 indices.
-            let mut output = String::try_new(source).map_err(|_| EditError::AllocationFailed)?;
-            for edit in self.edits.iter().rev() {
-                output.replace_range(
-                    edit.span.start as usize..edit.span.end as usize,
-                    edit.replacement,
-                );
-            }
-            return Ok(output);
-        }
         let mut output =
             String::try_with_capacity(self.output_len).map_err(|_| EditError::AllocationFailed)?;
         let mut cursor = 0usize;
