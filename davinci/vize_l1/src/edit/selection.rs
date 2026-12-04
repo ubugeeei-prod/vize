@@ -13,6 +13,40 @@ pub struct SelectedEdits<'source, 'replacement, K> {
     output_len: usize,
 }
 
+// Keep admission at the iterator's call site. The standard FilterMap over the
+// host's candidate chain can outline find_map and move a full SpanEdit across
+// that call even when the host immediately applies the checked set.
+struct CheckedCandidates<'source, K, I> {
+    snapshot: VersionedSource<'source, K>,
+    candidates: I,
+}
+
+impl<'source, 'replacement, K: Copy + Eq, I> Iterator for CheckedCandidates<'source, K, I>
+where
+    I: Iterator<Item = (Span, &'replacement str)>,
+{
+    type Item = SpanEdit<'source, 'replacement, K>;
+
+    #[inline(always)]
+    fn next(&mut self) -> Option<Self::Item> {
+        loop {
+            let (span, replacement) = self.candidates.next()?;
+            if self.snapshot.root.contains_span(span) {
+                return Some(SpanEdit {
+                    snapshot: self.snapshot,
+                    span,
+                    replacement,
+                });
+            }
+        }
+    }
+
+    #[inline]
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        (0, self.candidates.size_hint().1)
+    }
+}
+
 impl<'source, K: Copy + Eq> VersionedSource<'source, K> {
     /// Drop invalid authored ranges, sort by (start, end) while preserving
     /// diagnostic order for ties, and keep the first nonoverlapping edits.
@@ -72,15 +106,10 @@ impl<'source, K: Copy + Eq> VersionedSource<'source, K> {
         self,
         candidates: impl IntoIterator<Item = (Span, &'replacement str)>,
     ) -> impl Iterator<Item = SpanEdit<'source, 'replacement, K>> {
-        candidates
-            .into_iter()
-            .filter_map(move |(span, replacement)| {
-                self.root.contains_span(span).then_some(SpanEdit {
-                    snapshot: self,
-                    span,
-                    replacement,
-                })
-            })
+        CheckedCandidates {
+            snapshot: self,
+            candidates: candidates.into_iter(),
+        }
     }
 }
 
