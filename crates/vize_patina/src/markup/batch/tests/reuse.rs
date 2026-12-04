@@ -171,6 +171,9 @@ fn jsx_reuses_each_nonempty_group_and_keeps_every_root_packet_and_metadata_read(
                     observe_constructions(|| actual.lint_jsx(source, "Roots.tsx", lang));
                 let groups = if lowered { 2 } else { 1 };
                 assert_eq!(constructions.len(), groups, "{constructions:?}");
+                println!(
+                    "shared-jsx {lang:?} groups={groups} constructor_buckets={constructions:?} packet={result:?}"
+                );
                 assert_eq!(
                     format!("{result:?}"),
                     format!("{:?}", original.lint_jsx(source, "Roots.tsx", lang))
@@ -234,6 +237,7 @@ fn tsrx_reuses_one_batch_across_regions_with_identical_complete_packet_and_callb
         );
         let (result, shared) = observe_constructions(|| actual.lint_tsrx(source, "Regions.tsrx"));
         assert_eq!(shared.len(), 1, "{shared:?}");
+        println!("shared-tsrx unshared={unshared:?} shared={shared:?} packet={result:?}");
         assert_eq!(format!("{result:?}"), format!("{expected:?}"));
         assert_eq!(
             std::mem::take(&mut *trace.lock().unwrap()),

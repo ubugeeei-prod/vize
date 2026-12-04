@@ -1,6 +1,12 @@
 # CI uses the same pinned nextest on the archive builder and every shard.
 nextest-version = "0.9.146"
 
+# Retain actual per-input batch constructor counts and complete parity packets.
+# This changes only output custody, not test selection, retries or scheduling.
+[[profile.default.overrides]]
+filter = 'package(=vize_patina) & test(~markup::batch::tests::reuse::)'
+junit.store-success-output = true
+
 # Retain complete immediate conditional-arm API packets.
 [[profile.default.overrides]]
 filter = "package(=vize_patina) & test(~require_slots_as_functions::conditional_tests::)"
