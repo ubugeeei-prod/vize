@@ -31,6 +31,7 @@ import {
   LABELS,
   TEST,
   releaseTestCommand,
+  parseBuildOutput,
   selectExecutable,
   validateBuildEnvironment,
   validateHostCargoConfig,
@@ -300,10 +301,8 @@ try {
     head,
     env,
   );
-  const records = buildLog
-    .split(/\r?\n/u)
-    .filter(Boolean)
-    .map((line) => JSON.parse(line));
+  const { records, verbose } = parseBuildOutput(buildLog);
+  manifest.cargo_verbose_stdout = verbose;
   assert(
     records.some((record) => record.reason === "build-finished" && record.success === true),
     "missing successful build record",

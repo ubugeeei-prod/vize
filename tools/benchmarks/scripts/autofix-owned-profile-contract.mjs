@@ -21,6 +21,54 @@ export const MEDIUM_TEST =
   "commands::lint::tests::edit_selection::profile::medium::paired_fix_batches_medium_source";
 export const MEDIUM_LABELS = ["24B 3", "24B 4", "512B 8", "512B 9"];
 
+// Cargo -vv preserves its JSON records but also prints package-prefixed build
+// script stdout. Retain each such line and bind it to an actually completed
+// build script; arbitrary non-JSON output must never disappear from parsing.
+export function parseBuildOutput(stdout) {
+  const records = [];
+  const verbose = [];
+  const version = "[0-9]+\\.[0-9]+\\.[0-9]+(?:-[A-Za-z0-9.-]+)?(?:\\+[A-Za-z0-9.-]+)?";
+  const prefix = new RegExp(`^\\[([A-Za-z0-9_-]+) (${version})\\] (.*)$`, "u");
+  const named = new RegExp(`^([A-Za-z0-9_-]+)@(${version})$`, "u");
+  for (const [index, line] of stdout.split(/\r?\n/u).entries()) {
+    if (!line) continue;
+    if (line.startsWith("{")) {
+      const record = JSON.parse(line);
+      assert(record && typeof record.reason === "string", "not a Cargo JSON record");
+      records.push(record);
+    } else {
+      const match = prefix.exec(line);
+      assert(match, "unexpected non-JSON Cargo output");
+      verbose.push({ line: index + 1, text: line, package: match[1], version: match[2] });
+    }
+  }
+  const completed = new Map();
+  for (const record of records.filter((entry) => entry.reason === "build-script-executed")) {
+    assert.equal(typeof record.package_id, "string");
+    const hash = record.package_id.lastIndexOf("#");
+    assert(hash > 0, "unrecognized Cargo build-script package identity");
+    const fragment = record.package_id.slice(hash + 1);
+    let identity = named.exec(fragment)?.slice(1);
+    if (!identity && record.package_id.startsWith("path+file://")) {
+      const location = new URL(record.package_id.slice("path+".length));
+      const name = decodeURIComponent(location.pathname.split("/").at(-1));
+      identity = named.exec(`${name}@${fragment}`)?.slice(1);
+    }
+    assert(identity, "unrecognized Cargo build-script name/version");
+    const key = identity.join(" ");
+    assert(
+      !completed.has(key) || completed.get(key) === record.package_id,
+      "ambiguous Cargo build-script name/version",
+    );
+    completed.set(key, record.package_id);
+  }
+  for (const entry of verbose) {
+    entry.package_id = completed.get(`${entry.package} ${entry.version}`);
+    assert(entry.package_id, "verbose output has no completed owning build script");
+  }
+  return { records, verbose };
+}
+
 function positive(value) {
   const number = Number(value);
   assert(Number.isSafeInteger(number) && number > 0, `invalid nanoseconds: ${value}`);

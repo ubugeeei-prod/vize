@@ -9,11 +9,72 @@ import {
   MEDIUM_TEST,
   TEST,
   releaseTestCommand,
+  parseBuildOutput,
   selectExecutable,
   validateBuildEnvironment,
   validateHostCargoConfig,
   validateOutput,
 } from "./autofix-owned-profile-contract.mjs";
+
+test("retain verbose build stdout only with its completed Cargo package identity", () => {
+  const serde = {
+    reason: "build-script-executed",
+    package_id: "registry+https://github.com/rust-lang/crates.io-index#serde@1.0.229",
+  };
+  const vize = {
+    reason: "build-script-executed",
+    package_id: "path+file:///controlled/head/crates/vize#0.474.0",
+  };
+  const finished = { reason: "build-finished", success: true };
+  const parsed = parseBuildOutput(
+    [
+      "[serde 1.0.229] cargo:rerun-if-changed=build.rs",
+      JSON.stringify(serde),
+      "[vize 0.474.0] cargo:rerun-if-changed=build.rs",
+      JSON.stringify(vize),
+      JSON.stringify(finished),
+      "",
+    ].join("\n"),
+  );
+  assert.deepEqual(parsed.records, [serde, vize, finished]);
+  assert.deepEqual(
+    parsed.verbose.map(({ line, package_id }) => ({ line, package_id })),
+    [
+      { line: 1, package_id: serde.package_id },
+      { line: 3, package_id: vize.package_id },
+    ],
+  );
+});
+
+test("arbitrary build output and malformed JSON cannot silently disappear", () => {
+  for (const line of ["unexpected output", "[serde] missing version", "{broken", "{}", "[]"])
+    assert.throws(() => parseBuildOutput(line));
+});
+
+test("verbose package lines require the same completed name and version", () => {
+  const completed = JSON.stringify({
+    reason: "build-script-executed",
+    package_id: "registry+https://github.com/rust-lang/crates.io-index#serde@1.0.229",
+  });
+  for (const line of ["[serde 1.0.230] cargo:changed", "[foreign 1.0.229] cargo:changed"])
+    assert.throws(() => parseBuildOutput(`${line}\n${completed}\n`));
+  assert.throws(() => parseBuildOutput("[serde 1.0.229] cargo:changed\n"));
+});
+
+test("ambiguous or unsupported build-script identities refuse", () => {
+  for (const ids of [
+    ["unknown"],
+    ["path+file:///controlled/foreign#bad-version"],
+    ["registry+https://first#serde@1.0.229", "registry+https://second#serde@1.0.229"],
+  ])
+    assert.throws(() =>
+      parseBuildOutput(
+        ids
+          .map((package_id) => JSON.stringify({ reason: "build-script-executed", package_id }))
+          .join("\n"),
+      ),
+    );
+});
 
 const stdout = `\nrunning 1 test\ntest ${TEST} ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 123 filtered out; finished in 0.01s\n`;
 function fixture(labels = LABELS) {
