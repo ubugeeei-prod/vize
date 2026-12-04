@@ -9,6 +9,7 @@ import type { LoaderContext } from "@rspack/core";
 import * as native from "@vizejs/native";
 import { compileTsrxModule, type CompileTsrxFn } from "../../../shared/tsrx.ts";
 import { matchesPattern } from "../shared/utils.ts";
+import { parseSourceMap } from "../shared/source-map.ts";
 import type { VizeTsrxLoaderOptions } from "../types/index.ts";
 
 const { compileTsrx } = native as unknown as { compileTsrx: CompileTsrxFn };
@@ -34,11 +35,14 @@ export default function vizeTsrxLoader(
     return;
   }
   try {
-    const { code } = compileTsrxModule(compileTsrx, resourcePath, source, {
+    const isProduction = this.mode === "production" || process.env.NODE_ENV === "production";
+    const sourceMap = options.sourceMap ?? this.sourceMap ?? !isProduction;
+    const { code, map } = compileTsrxModule(compileTsrx, resourcePath, source, {
       ssr: options.ssr ?? false,
       vapor: options.vapor ?? false,
+      sourceMap,
     });
-    this.callback(null, code);
+    this.callback(null, code, parseSourceMap(map) ? map! : undefined);
   } catch (error) {
     this.callback(error as Error);
   }

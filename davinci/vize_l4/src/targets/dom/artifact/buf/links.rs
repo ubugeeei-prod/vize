@@ -61,6 +61,10 @@ pub(in crate::targets::dom::artifact) trait DomLinks:
     /// Whether static props are written without links.
     fn quiet_static(&self) -> bool;
 
+    /// A partial module map records tokens at their typed write boundary only;
+    /// reconstructed expression and loop links are not proven provenance.
+    fn authored_tokens_only(&self) -> bool;
+
     /// Record a link only a map composed into a Vue file's carries.
     fn push_composed(&mut self, link: SpanLink);
 }
@@ -114,6 +118,11 @@ impl DomLinks for NoLinks {
     }
 
     #[inline(always)]
+    fn authored_tokens_only(&self) -> bool {
+        false
+    }
+
+    #[inline(always)]
     fn push_composed(&mut self, _link: SpanLink) {}
 }
 
@@ -125,17 +134,12 @@ pub(in crate::targets::dom::artifact) struct LinkedBuf<L = NoLinks> {
     links: L,
 }
 
-impl<L: Default> LinkedBuf<L> {
-    #[inline(always)]
-    pub(in crate::targets::dom::artifact) fn new(buf: Buf) -> Self {
-        Self {
-            buf,
-            links: L::default(),
-        }
-    }
-}
-
 impl<L> LinkedBuf<L> {
+    #[inline(always)]
+    pub(in crate::targets::dom::artifact) fn with_links(buf: Buf, links: L) -> Self {
+        Self { buf, links }
+    }
+
     /// The buffer and the links over it.
     #[inline(always)]
     pub(in crate::targets::dom::artifact) fn into_parts(self) -> (Buf, L) {
@@ -243,6 +247,9 @@ impl<L: DomLinks> LinkedBuf<L> {
     #[cold]
     #[inline(never)]
     fn record_expression(&mut self, code: &str, span: Span, source: &str) {
+        if self.links.authored_tokens_only() {
+            return;
+        }
         let base = self.cursor();
         for mut link in recorded_expression_links(code, span, source) {
             link.generated = Span::new(link.generated.start + base, link.generated.end + base);
@@ -260,6 +267,9 @@ impl<L: DomLinks> LinkedBuf<L> {
         span: Span,
         source: &str,
     ) {
+        if self.links.authored_tokens_only() {
+            return;
+        }
         let base = u32::try_from(start).unwrap_or(u32::MAX);
         for mut link in recorded_expression_links(code, span, source) {
             link.generated = Span::new(link.generated.start + base, link.generated.end + base);

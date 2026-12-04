@@ -70,6 +70,8 @@ export interface TsrxModuleOptions {
   vapor?: boolean;
   /** Return JavaScript; otherwise the module is TypeScript without JSX. */
   eraseTypes?: boolean;
+  /** Map authored host code and DOM tokens; rewritten expressions have gaps. */
+  sourceMap?: boolean;
 }
 
 /** The target a plugin request selects: SSR wins over Vapor, as in `vize build`. */
@@ -94,13 +96,11 @@ export function compileTsrxModule(
   const result = compileTsrx(source, {
     filename: filePath,
     target: tsrxTarget(options),
-    // The DOM target records no span links yet, so the entry refuses source
-    // maps (#13131); requesting one would refuse every module.
-    sourceMap: false,
+    sourceMap: options.sourceMap ?? false,
     eraseTypes: options.eraseTypes ?? false,
   });
   if (result.errors.length > 0 || typeof result.code !== "string") {
     throw new TsrxCompileError(filePath, result.errors);
   }
-  return { code: result.code, map: null };
+  return { code: result.code, map: result.map ?? null };
 }

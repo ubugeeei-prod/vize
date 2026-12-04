@@ -16,8 +16,9 @@ use super::buf::{Buf, DomLinks, DomRecorded, LinkedBuf};
 use super::fragment::emit_root;
 use super::helper::Helper;
 use super::{
-    DomEmit, DomEmitOptions, DomEmitSections, EmitCx, EmitError, UnsupportedReason, cache_slots,
-    component, directive, filter, fragment, helper_preference, prefix, static_cache,
+    DomEmit, DomEmitOptions, DomEmitSections, EmitCx, EmitError, RecordedDomEmit,
+    UnsupportedReason, cache_slots, component, directive, filter, fragment, helper_preference,
+    prefix, static_cache,
 };
 use crate::write::NoLinks;
 use vize_l2::op::Region;
@@ -43,6 +44,24 @@ pub fn emit_dom_with_options<'f, P>(
     options: &DomEmitOptions<'f>,
 ) -> Result<DomEmit, EmitError> {
     emit_dom_with_emit_budget(lowered, facts, options).map(|(emit, _)| emit)
+}
+
+/// Record the same already-lowered emission without parsing or lowering again.
+pub(crate) fn emit_dom_recorded_with_options<'f, P>(
+    lowered: &'f Lowered<'_, P>,
+    facts: &'f L2Analyses,
+    options: &DomEmitOptions<'f>,
+) -> Result<RecordedDomEmit, EmitError> {
+    let mut recorded = DomRecorded::authored_tokens();
+    let observed =
+        emit_dom_observed_into(lowered, facts, options, false, false, true, &mut recorded)?;
+    let (links, composed) = recorded.into_parts(lowered.artifact.source, &observed.emit.code);
+    Ok(RecordedDomEmit {
+        emit: observed.emit,
+        links: links.into_links(),
+        composed,
+        budget: None,
+    })
 }
 
 pub(super) fn emit_dom_with_emit_budget<'f, P>(
@@ -198,7 +217,7 @@ pub(super) fn emit_dom_observed_into<'f, P, L: EmitBody>(
                 options.hoisted_scope_id.is_none(),
             ));
     let mut cx = EmitCx {
-        buf: LinkedBuf::<L>::new(Buf::new(options.inline)),
+        buf: LinkedBuf::with_links(Buf::new(options.inline), core::mem::take(recorded)),
         source: lowered.artifact.source,
         facts,
         texts: &lowered.artifact.texts,

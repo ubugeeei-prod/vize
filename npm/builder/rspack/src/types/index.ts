@@ -167,7 +167,7 @@ export type VizeJsxLoaderOptions = Pick<
 /** Options accepted by the TSRX loader. */
 export type VizeTsrxLoaderOptions = Pick<
   VizeLoaderOptions,
-  "ssr" | "vapor" | "include" | "exclude"
+  "ssr" | "vapor" | "sourceMap" | "include" | "exclude"
 >;
 
 /** Options accepted by the style-block extraction loader. */

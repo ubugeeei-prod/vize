@@ -24,9 +24,16 @@ pub(in crate::targets::dom::artifact) struct DomRecorded {
     composed: StdVec<(usize, SpanLink)>,
     /// The template's loops, whose aliases link once the code is written.
     loops: StdVec<ForSource>,
+    authored_tokens_only: bool,
 }
 
 impl DomRecorded {
+    pub(in crate::targets::dom::artifact) fn authored_tokens() -> Self {
+        Self {
+            authored_tokens_only: true,
+            ..Self::default()
+        }
+    }
     /// The ordinary links, and the composed-only links with their places,
     /// over the finished render `code` of the template `source`.
     #[inline]
@@ -35,13 +42,15 @@ impl DomRecorded {
         source: &str,
         code: &str,
     ) -> (Recorded, StdVec<(usize, SpanLink)>) {
-        compose_loop_aliases(
-            source,
-            code,
-            self.links.links(),
-            &mut self.loops,
-            &mut self.composed,
-        );
+        if !self.authored_tokens_only {
+            compose_loop_aliases(
+                source,
+                code,
+                self.links.links(),
+                &mut self.loops,
+                &mut self.composed,
+            );
+        }
         (self.links, self.composed)
     }
 
@@ -52,7 +61,9 @@ impl DomRecorded {
         source: &str,
         root: &vize_l2::op::Region<'_>,
     ) {
-        collect_loops(source, root, &mut self.loops);
+        if !self.authored_tokens_only {
+            collect_loops(source, root, &mut self.loops);
+        }
     }
 }
 
@@ -109,6 +120,7 @@ impl DomLinks for DomRecorded {
     #[inline]
     fn split_off(&mut self, (mark, composed): (usize, usize), base: u32) -> Self {
         let mut split = Self::default();
+        split.authored_tokens_only = self.authored_tokens_only;
         let tail: StdVec<SpanLink> = self.links.links_mut().split_off(mark);
         split.links.links_mut().extend(
             tail.into_iter()
@@ -142,7 +154,9 @@ impl DomLinks for DomRecorded {
 
     #[inline]
     fn push_composed(&mut self, link: SpanLink) {
-        self.composed.push((self.links.links().len(), link));
+        if !self.authored_tokens_only {
+            self.composed.push((self.links.links().len(), link));
+        }
     }
 
     #[inline]
@@ -174,6 +188,11 @@ impl DomLinks for DomRecorded {
     #[inline]
     fn quiet_static(&self) -> bool {
         self.quiet_static
+    }
+
+    #[inline]
+    fn authored_tokens_only(&self) -> bool {
+        self.authored_tokens_only
     }
 }
 

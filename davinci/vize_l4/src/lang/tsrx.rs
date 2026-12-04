@@ -92,8 +92,9 @@ pub enum Code {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum EmitIssue {
-    /// [`CompileOptions::source_map`] was requested. The shared DOM emitter
-    /// records no span links, so render code would stay unmapped.
+    /// Source maps with module type erasure or a non-DOM target are not yet
+    /// composed. Raw DOM maps cover copied host code and authored tokens;
+    /// rewritten markup expressions remain explicitly unmapped.
     SourceMap,
     /// [`CompileOptions::erase_types`] was requested without the
     /// `typescript` feature, or the compiled module could not be erased.
@@ -188,7 +189,7 @@ pub fn compile(source: &str, options: &CompileOptions<'_>) -> Result<Compiled, F
             ),
         ));
     }
-    if options.source_map {
+    if options.source_map && (options.target != Target::Dom || options.erase_types) {
         diagnostics.push(whole(
             Code::Emit(EmitIssue::SourceMap),
             cstr!("source maps of TSRX modules are not supported yet"),
@@ -202,6 +203,9 @@ pub fn compile(source: &str, options: &CompileOptions<'_>) -> Result<Compiled, F
     }
     if !diagnostics.is_empty() {
         return Err(Failure { diagnostics });
+    }
+    if options.source_map {
+        return dom::mapped_module(&allocator, &module, artifacts, options.filename);
     }
     let code = dom::module(&allocator, &module, artifacts)?;
     #[cfg(feature = "typescript")]
@@ -284,7 +288,7 @@ pub fn compile_prepared(
             ),
         ));
     }
-    if options.source_map {
+    if options.source_map && (options.target != Target::Dom || options.erase_types) {
         diagnostics.push(whole(
             Code::Emit(EmitIssue::SourceMap),
             cstr!("source maps of TSRX modules are not supported yet"),
@@ -298,6 +302,9 @@ pub fn compile_prepared(
     }
     if !diagnostics.is_empty() {
         return Err(Failure { diagnostics });
+    }
+    if options.source_map {
+        return dom::mapped_module(arena, module, artifacts, options.filename);
     }
     let code = dom::module(arena, module, artifacts)?;
     #[cfg(feature = "typescript")]

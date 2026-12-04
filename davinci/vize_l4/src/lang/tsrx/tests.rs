@@ -109,6 +109,46 @@ fn unsupported_targets_and_options_are_each_refused_over_the_module() {
 }
 
 #[test]
+fn raw_dom_maps_are_additive_and_keep_the_authored_module() {
+    let source = "const snow = 'é🌸';\r\nexport function Badge({ label: text = 'a' }: { label?: string }) @{\r\n  const object = { text };\r\n  <span class=\"badge\">{text}</span>\r\n}\r\n";
+    let plain = compile(source, &OPTIONS).unwrap();
+    let mapped = compile(
+        source,
+        &CompileOptions {
+            source_map: true,
+            ..OPTIONS
+        },
+    )
+    .unwrap();
+    assert_eq!(mapped.code, plain.code);
+    assert_eq!(plain.map, None);
+    let map: serde_json::Value = serde_json::from_str(mapped.map.as_ref().unwrap()).unwrap();
+    assert_eq!(map["version"], 3);
+    assert_eq!(map["file"], OPTIONS.filename);
+    assert_eq!(map["sources"], serde_json::json!([OPTIONS.filename]));
+    assert_eq!(map["sourcesContent"], serde_json::json!([source]));
+    assert!(!map["mappings"].as_str().unwrap().is_empty());
+}
+
+#[test]
+fn escaped_setup_shorthand_keeps_its_existing_decoded_output_with_maps() {
+    let source =
+        r"export function Badge({ label: text }) @{ const object = { \u0074ext }; <b>{text}</b> }";
+    let plain = compile(source, &OPTIONS).unwrap();
+    assert!(plain.code.contains("{ text: __props.label }"));
+    let mapped = compile(
+        source,
+        &CompileOptions {
+            source_map: true,
+            ..OPTIONS
+        },
+    )
+    .unwrap();
+    assert_eq!(mapped.code, plain.code);
+    assert!(mapped.map.is_some());
+}
+
+#[test]
 fn dom_markup_outside_a_component_body_is_refused_at_its_region() {
     for (source, region) in [
         (
