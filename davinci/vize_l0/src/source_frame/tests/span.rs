@@ -20,7 +20,7 @@ fn root_span_selects_the_actual_unicode_slice_and_empty_positions() {
         assert_eq!(actual.source().as_ptr(), expected.as_ptr());
         assert_eq!(actual.root_source().as_ptr(), root.as_ptr());
     }
-    let empty = String::new();
+    let empty = String::from("");
     let actual = SourceBlock::from_root_span(empty.as_str(), Span::new(0, 0))
         .expect("empty root's actual position");
     assert_eq!(actual.span(), Span::new(0, 0));
