@@ -191,7 +191,7 @@ export async function publishTestReport(env: ReportEnv, fetchImpl: typeof fetch)
   const api = github(env, fetchImpl);
   const repo = `/repos/${env.repository}`;
   const jobs = await api.pages(
-    `${repo}/actions/runs/${env.run.runId}/jobs?filter=latest&per_page=100`,
+    `${repo}/actions/runs/${env.run.runId}/jobs?filter=latest&per_page=30`,
     (data) => asArray(asRecord(data, "jobs page").jobs, "jobs"),
   );
   // The download creates no directory when no job published cases.
