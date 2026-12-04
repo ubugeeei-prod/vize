@@ -140,6 +140,9 @@ def main():
         "davinci/vize_l2/tests/vue_options_local_returns.rs",
         "tests/tooling/vue-options-return-scope-runtime.test.ts",
         "docs/davinci/plan/storage-inventory.tsv",
+        "davinci/vize_l2/tests/fixtures/vue_options_prototype_returns.json",
+        "davinci/vize_l2/tests/vue_options_prototype_returns.rs",
+        "tests/tooling/vue-options-prototype-return-runtime.test.ts",
     }, "unexpected source change outside reviewed closure"
     command("candidate-patch",["git","diff","--binary",base,head],cwd=head_dir)
     (out/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
