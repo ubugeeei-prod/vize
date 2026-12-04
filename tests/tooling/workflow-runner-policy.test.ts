@@ -31,6 +31,7 @@ const approvedRunnerLabels = new Set([
 const hostedZeroComputeJobs: Readonly<Record<string, readonly string[]>> = {
   "check.yml": ["iteration-plan", "test-report"],
   "01-rust-feature-tests.yml": ["rust-feature-plan"],
+  "11-workflow-health.yml": ["report"],
   "06-browser-oracles.yml": ["changes"],
   "parcel-transformer.yml": ["native-plugin-matrix", "native-plugin-pack", "native-plugin-publish"],
   "pr-rust-checks.yml": [],
