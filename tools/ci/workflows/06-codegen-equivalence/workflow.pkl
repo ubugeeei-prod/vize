@@ -1,101 +1,67 @@
 import "../../lib/Actions.pkl" as ci
 
-name = "Tool codegen equivalence"
+// Temporary branch-only capture driver. The source PR does not include it.
+name = "Compiler wildcard export history capture"
 on {
   workflow_dispatch {
     inputs {
-      base {
-        description = "Full base commit SHA"
+      source_sha {
+        description = "Reviewed complete compiler-history source commit"
         required = true
         type = "string"
       }
-      head {
-        description = "Full candidate commit SHA"
-        required = true
-        type = "string"
-      }
-      package {
-        description = "Workspace library package to compare"
-        required = true
-        ["default"] = "vize_maestro"
-        type = "string"
-      }
-      product {
-        description = "Library (lib), binary (bin:NAME), or packaged native image (node-addon)"
-        required = true
-        ["default"] = "lib"
-        type = "string"
-      }
-    }
-  }
-  pull_request {
-    paths = new Listing {
-      ".github/workflows/06-codegen-equivalence.yml"
-      "tools/ci/workflows/06-codegen-equivalence/scripts/**"
-      "tools/commands/levels/codegen-equivalence.ts"
-      "tests/tooling/levels-codegen-equivalence.test.ts"
     }
   }
 }
 permissions { contents = "read" }
 jobs {
-  compare {
-    name = "Compare ${{ inputs.package || 'vize_maestro' }} ${{ inputs.product || 'lib' }} ${{ matrix.mode }}"
+  capture {
     `runs-on` = ci.linux
     `timeout-minutes` = 35
-    strategy {
-      `fail-fast` = false
-      matrix {
-        mode = List("default", "portable")
-      }
-    }
     env {
-
-      BASE_SHA = "${{ inputs.base || github.event.pull_request.base.sha }}"
-      HEAD_SHA = "${{ inputs.head || github.event.pull_request.head.sha }}"
-      PACKAGE = "${{ inputs.package || 'vize_maestro' }}"
-      PRODUCT = "${{ inputs.product || 'lib' }}"
-      MODE = "${{ matrix.mode }}"
+      SOURCE_SHA = "${{ inputs.source_sha }}"
+      DRIVER_SHA = "${{ github.workflow_sha }}"
       CARGO_BUILD_JOBS = "24"
+      CARGO_INCREMENTAL = "0"
       RUSTUP_TOOLCHAIN = "1.100.0"
     }
     steps = new Listing {
       ...ci.stageWorkflow("06-codegen-equivalence")
-      ci.checkoutAt("${{ github.event.pull_request.head.sha || github.sha }}")
+      ci.checkoutAt("${{ inputs.source_sha }}")
       new Dynamic {
         uses = ci.setupNode
         with { `node-version` = "24.14.0" }
       }
-      ci.rust("1.100.0")
+      new Dynamic {
+        uses = ci.setupRust
+        with {
+          toolchain = "1.100.0"
+          components = "clippy"
+        }
+      }
       new Dynamic {
         uses = "./.github/actions/setup-wild-http-recovery"
         with { `wild-version` = "0.9.0" }
       }
       new Dynamic {
-        name = "Verify comparison controls and fetch both commits"
-        run = ci.workflowScript("verify-comparison-controls-and-fetch-both-commits.sh")
+        uses = "./.github/actions/setup-rust-sticky-cache"
+        with {
+          key = "compiler-wildcard-target-history-capture"
+          `frontend-jobs` = "8"
+        }
       }
       new Dynamic {
-        name = "Compare independently compiled products"
-        run = ci.workflowScript("compare-independently-compiled-products.sh")
+        name = "Build, capture and verify complete historical SFC results"
+        run = #"node "$VIZE_CI_FILES/capture-compiler-wildcard-history.mjs""#
       }
       new Dynamic {
         uses = ci.uploadArtifact
         `if` = "always()"
         with {
-          name = "tool-codegen-${{ matrix.mode }}"
-          path = "${{ runner.temp }}/codegen-${{ matrix.mode }}.json"
-          `if-no-files-found` = "ignore"
-        }
-      }
-      new Dynamic {
-        uses = ci.uploadArtifact
-        `if` = "failure() && (startsWith(env.PRODUCT, 'bin:') || env.PRODUCT == 'node-addon')"
-        with {
-          name = "tool-executable-difference-${{ matrix.mode }}"
-          path = "${{ runner.temp }}/codegen-${{ matrix.mode }}.json.executables-*/*"
+          name = "compiler-wildcard-target-history"
+          path = "${{ runner.temp }}/compiler-wildcard-target-history"
+          `if-no-files-found` = "error"
           `retention-days` = 7
-          `if-no-files-found` = "ignore"
         }
       }
     }
