@@ -7,7 +7,7 @@ import path from "node:path";
 import { stripVTControlCharacters } from "node:util";
 
 const BASE = "70d043ca33307ce285157ed39a3f9ddc9bd62e4f";
-const HEAD = "449c35a7aa386f102b1741dfe8d0b9056e4b6ad6";
+const HEAD = "aed304a388bcf2adfb65d1b0a45ff682a01e08a5";
 const CONTROL = "tests/tooling/davinci-canonical-corpus-leaf-refusal.test.ts";
 const ORIGINAL = "tests/tooling/fixtures/canonical_corpus_collector_original.rs";
 const tests = [
