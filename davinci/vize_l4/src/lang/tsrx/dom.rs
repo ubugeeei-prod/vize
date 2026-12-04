@@ -24,6 +24,9 @@ use super::{EmitIssue, Failure};
 use crate::targets::dom::artifact::{
     BindingKind, BindingTable, DomEmitMode, DomEmitOptions, RuntimeHelpers, emit_dom_with_options,
 };
+use crate::write::PlainText;
+#[cfg(not(target_pointer_width = "64"))]
+use crate::write::PlainTextMethods;
 
 pub(super) use mapped::module as mapped_module;
 
@@ -111,7 +114,7 @@ pub(super) fn module<'a>(
         return Err(fail(EmitIssue::GeneratedName, Span::new(0, 0)));
     }
 
-    let mut out = String::with_capacity(source.len() * 2);
+    let mut out = PlainText::with_capacity(source.len() * 2);
     // A hashbang and the directive prologue stay first, so directives keep
     // their meaning (#13131); the runtime import follows their line.
     let mut cursor = prologue_end(module.program());
@@ -139,7 +142,7 @@ pub(super) fn module<'a>(
         cursor = component.span.end;
     }
     out.push_str(slice(source, cursor, source.len() as u32));
-    Ok(out)
+    Ok(out.into_compact())
 }
 
 /// Where the line of the hashbang or the last directive ends (after its
@@ -191,7 +194,7 @@ fn bindings(names: &Names<'_>, props: &Props<'_>) -> BindingTable {
 // The ordinary module always calls this boundary; map assembly must not inline it.
 #[inline(never)]
 fn definition(
-    out: &mut String,
+    out: &mut PlainText,
     source: &str,
     component: &Component<'_>,
     names: &Names<'_>,
@@ -226,7 +229,7 @@ fn definition(
 
 /// `, { inheritAttrs: false, props: … }`: a list of keys, or an object when a
 /// prop has runtime options.
-fn options(out: &mut String, props: &Props<'_>) {
+fn options(out: &mut PlainText, props: &Props<'_>) {
     let declared = props.declared();
     let inherit = props.rest().is_none();
     if declared.is_empty() && inherit {
@@ -246,7 +249,7 @@ fn options(out: &mut String, props: &Props<'_>) {
             if index > 0 {
                 out.push_str(", ");
             }
-            vize_l0::js_string::push_js_string_literal(out, key);
+            out.quoted(key);
             if object {
                 out.push_str(": ");
                 match options {
@@ -260,7 +263,7 @@ fn options(out: &mut String, props: &Props<'_>) {
     out.push_str(" }");
 }
 
-fn prop_options(out: &mut String, options: &Options<'_>) {
+fn prop_options(out: &mut PlainText, options: &Options<'_>) {
     out.push_str("{ ");
     if options.required {
         out.push_str("required: true, ");
@@ -289,7 +292,7 @@ fn prop_options(out: &mut String, options: &Options<'_>) {
 /// with destructured props in setup read through `__props` and a rest
 /// element bound first, to the attributes.
 fn body(
-    out: &mut String,
+    out: &mut PlainText,
     source: &str,
     component: &Component<'_>,
     names: &Names<'_>,

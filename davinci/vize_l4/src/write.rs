@@ -32,6 +32,126 @@ pub use document::{EmitDocument, SpanLink};
 
 use crate::runtime::{Helper, HelperSet};
 
+/// Plain generated text, retaining the compact string's allocation policy.
+/// Small text stays inline; an allocated buffer moves into the L0 builder.
+#[cfg(target_pointer_width = "64")]
+pub(crate) enum PlainText {
+    Compact(String),
+    Heap(vize_l0::string_builder::TextBuf),
+}
+
+#[cfg(target_pointer_width = "64")]
+impl PlainText {
+    // Pinned compact_str 0.10 encodes capacity in all but its tag byte.
+    // Keep larger capacities on the original backend.
+    const ENCODED_CAPACITY_LIMIT: usize = (usize::MAX >> 8) - 1;
+
+    pub(crate) fn with_capacity(capacity: usize) -> Self {
+        Self::from_compact(String::with_capacity(capacity))
+    }
+
+    fn from_compact(text: String) -> Self {
+        if text.is_heap_allocated() && text.capacity() <= Self::ENCODED_CAPACITY_LIMIT {
+            Self::Heap(text.into())
+        } else {
+            Self::Compact(text)
+        }
+    }
+
+    #[inline]
+    pub(crate) fn push_str(&mut self, value: &str) {
+        match self {
+            Self::Compact(text) => {
+                text.push_str(value);
+                if text.is_heap_allocated() && text.capacity() <= Self::ENCODED_CAPACITY_LIMIT {
+                    let text = core::mem::take(text);
+                    *self = Self::Heap(text.into());
+                }
+            }
+            Self::Heap(text) => {
+                let len = text.len();
+                let Some(required) = len.checked_add(value.len()) else {
+                    text.reserve_exact(value.len());
+                    return;
+                };
+                if required > text.capacity() {
+                    let capacity = required
+                        .max(len.saturating_mul(3) / 2)
+                        .max(core::mem::size_of::<String>() + core::mem::size_of::<usize>());
+                    if capacity > Self::ENCODED_CAPACITY_LIMIT {
+                        let mut compact = core::mem::take(text).into_compact_buffer();
+                        compact.push_str(value);
+                        *self = Self::Compact(compact);
+                        return;
+                    }
+                    text.reserve_exact(capacity - len);
+                }
+                text.push_str(value);
+            }
+        }
+    }
+
+    #[inline]
+    pub(crate) fn push(&mut self, value: char) {
+        let mut bytes = [0; 4];
+        self.push_str(value.encode_utf8(&mut bytes));
+    }
+
+    pub(crate) fn quoted(&mut self, value: &str) {
+        // The existing literal writer keeps its exact escaping and growth.
+        // Heap ownership moves in both directions without a copy/allocation.
+        let mut text = match core::mem::replace(self, Self::Compact(String::default())) {
+            Self::Compact(text) => text,
+            Self::Heap(text) => text.into_compact_buffer(),
+        };
+        vize_l0::js_string::push_js_string_literal(&mut text, value);
+        *self = Self::from_compact(text);
+    }
+
+    pub(crate) fn into_compact(self) -> String {
+        match self {
+            Self::Compact(text) => text,
+            Self::Heap(text) => text.into_compact_buffer(),
+        }
+    }
+}
+
+#[cfg(target_pointer_width = "64")]
+impl core::ops::Deref for PlainText {
+    type Target = str;
+
+    #[inline]
+    fn deref(&self) -> &str {
+        match self {
+            Self::Compact(text) => text.as_str(),
+            Self::Heap(text) => text.as_str(),
+        }
+    }
+}
+
+// Keep the original backend on 32-bit, including its large-capacity header.
+#[cfg(not(target_pointer_width = "64"))]
+pub(crate) type PlainText = String;
+
+#[cfg(not(target_pointer_width = "64"))]
+pub(crate) trait PlainTextMethods {
+    fn quoted(&mut self, value: &str);
+    fn into_compact(self) -> String;
+}
+
+#[cfg(not(target_pointer_width = "64"))]
+impl PlainTextMethods for String {
+    #[inline(always)]
+    fn quoted(&mut self, value: &str) {
+        vize_l0::js_string::push_js_string_literal(self, value);
+    }
+
+    #[inline(always)]
+    fn into_compact(self) -> String {
+        self
+    }
+}
+
 /// Where span links go. Chosen per writer at compile time.
 pub trait LinkSink: Default {
     /// Whether this sink keeps links. Constant, so callers can skip work that

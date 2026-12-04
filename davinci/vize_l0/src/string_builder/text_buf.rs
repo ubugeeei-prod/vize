@@ -88,6 +88,13 @@ impl TextBuf {
     pub fn into_compact(self) -> CompactString {
         CompactString::from(self.0)
     }
+
+    /// Convert without inlining short text. The buffer is reused when its
+    /// capacity fits the compact string's capacity encoding.
+    #[inline]
+    pub fn into_compact_buffer(self) -> CompactString {
+        CompactString::from_string_buffer(self.0)
+    }
 }
 
 impl Deref for TextBuf {
@@ -188,5 +195,18 @@ mod tests {
             "export default /*@__PURE__*/_defineComponent({})\n"
         );
         assert_eq!(compact.as_ptr(), pointer);
+    }
+
+    #[test]
+    fn a_reserved_short_buffer_keeps_its_allocation() {
+        for value in ["", "雪", "short"] {
+            let mut text = TextBuf::with_capacity(64);
+            text.push_str(value);
+            let pointer = text.as_ptr();
+            let compact = text.into_compact_buffer();
+            assert_eq!(compact.as_str(), value);
+            assert_eq!(compact.capacity(), 64);
+            assert_eq!(compact.as_ptr(), pointer);
+        }
     }
 }

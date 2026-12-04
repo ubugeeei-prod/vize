@@ -278,7 +278,7 @@ l4	emit	davinci/vize_l4/src/targets/dom/artifact/props_object/pieces.rs	1	3	0	0	
 l4	-	davinci/vize_l4/src/targets/dom/artifact/props_object_merge.rs	0	0	1	1	0	0	1	1
 l4	-	davinci/vize_l4/src/targets/dom/artifact/props_static.rs	0	0	1	12	0	0	0	0
 l4	emit	davinci/vize_l4/src/targets/dom/artifact/props_static/root_hoist.rs	1	1	1	6	0	0	0	0
-l4	emit	davinci/vize_l4/src/targets/dom/artifact/run.rs	1	2	2	0	0	0	0	0
+l4	emit	davinci/vize_l4/src/targets/dom/artifact/run.rs	1	2	3	0	0	0	0	0
 l4	-	davinci/vize_l4/src/targets/dom/artifact/props_static/hoist_pair.rs	0	0	1	8	0	0	0	0
 l4	-	davinci/vize_l4/src/targets/dom/artifact/props_static/legacy_constant.rs	0	0	1	1	0	0	0	0
 l4	emit	davinci/vize_l4/src/targets/dom/artifact/props_object/hoist_gap.rs	1	5	1	2	0	0	0	0
@@ -529,7 +529,7 @@ l4	-	davinci/vize_l4/src/write/source_map/vlq.rs	0	0	1	1	0	0	0	0
 l4	emit	davinci/vize_l4/src/write/source_map.rs	1	5	1	6	0	0	0	0
 l4	emit	davinci/vize_l4/src/write/source_map/partial.rs	1	5	1	4	0	0	0	0
 l4	emit	davinci/vize_l4/src/write/source_positions.rs	1	5	0	0	0	0	0	0
-l4	emit	davinci/vize_l4/src/write.rs	1	3	1	8	0	0	0	0
+l4	emit	davinci/vize_l4/src/write.rs	1	3	1	18	0	0	0	0
 l2	contract	davinci/vize_l2/src/artifact/builder/host_for.rs	2	0	1	0	4	0	0	0
 l2	contract	davinci/vize_l2/src/dump/parse/frame.rs	1	0	0	0	0	0	0	0
 l1	-	davinci/vize_l1/src/markup/tsrx.rs	0	0	0	0	1	3	0	0
@@ -550,7 +550,7 @@ l2	analysis	davinci/vize_l2/src/lang/tsrx/tests.rs	1	2	1	3	0	0	0	0
 l2	-	davinci/vize_l2/src/lang/tsrx/text.rs	0	0	1	2	0	0	0	0
 l4	emit	davinci/vize_l4/src/lang/tsrx.rs	1	3	1	8	0	0	0	0
 l4	emit	davinci/vize_l4/src/lang/tsrx/component.rs	1	6	0	0	0	0	0	0
-l4	emit	davinci/vize_l4/src/lang/tsrx/dom.rs	2	7	1	7	0	0	0	0
+l4	emit	davinci/vize_l4/src/lang/tsrx/dom.rs	2	7	1	2	0	0	0	0
 l4	-	davinci/vize_l4/src/lang/tsrx/erase.rs	0	0	1	4	0	0	0	0
 l4	analysis	davinci/vize_l4/src/lang/tsrx/names.rs	1	16	0	0	0	0	0	0
 l4	emit	davinci/vize_l4/src/lang/tsrx/props.rs	1	7	0	0	0	0	0	0
@@ -566,7 +566,7 @@ l1_to_l2	-	davinci/vize_l1_to_l2/src/native/pattern/vue3/listener.rs	0	0	0	0	1	0
 l1	contract	davinci/vize_l1/src/embed/syntax/handoff/sequence/tests.rs	1	1	0	0	0	0	0	0
 l2	-	davinci/vize_l2/src/resolution/sink/arena.rs	0	0	0	0	1	2	0	0
 l4	emit	davinci/vize_l4/src/framework/vue/dom/budget/recorded.rs	1	2	0	0	0	0	0	0
-l4	emit	davinci/vize_l4/src/targets/dom/artifact/buf/recorded.rs	1	5	2	0	0	0	0	0
+l4	emit	davinci/vize_l4/src/targets/dom/artifact/buf/recorded.rs	1	5	1	0	0	0	0	0
 l4	emit	davinci/vize_l4/src/targets/dom/artifact/buf/recorded_spans.rs	1	7	1	1	0	0	0	0
 l4	-	davinci/vize_l4/src/targets/dom/artifact/links.rs	0	0	1	0	0	0	0	0
 l4	emit	davinci/vize_l4/src/targets/dom/artifact/links/for_aliases.rs	1	4	0	0	0	0	0	0
