@@ -1,0 +1,9 @@
+# DO NOT EDIT. Generated from tools/config/pkl/actions/linked-method-clock.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+name: Linked method absolute clock
+description: Record this fixed prospective method's shared work and archive deadlines before source checkout
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: . "$GITHUB_ACTION_PATH/scripts/start-clock.sh"

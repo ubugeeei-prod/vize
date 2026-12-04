@@ -1,0 +1,13 @@
+import "../../../ci/lib/Actions.pkl" as ci
+
+name = "Linked method absolute clock"
+description = "Record this fixed prospective method's shared work and archive deadlines before source checkout"
+runs {
+  using = "composite"
+  steps = new Listing {
+    new Dynamic {
+      shell = "bash"
+      run = ci.actionScript("start-clock.sh")
+    }
+  }
+}
