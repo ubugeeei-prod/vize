@@ -3,13 +3,13 @@
   "files": [
     {
       "path": "npm/lib/button/src/button.vue",
-      "sha256": "934936fdb9432ed775e56df751ff85146957e1f19efc97eb4e3f35cd60555fbb",
+      "sha256": "231995879eb13241d6868faf9a9a2cbe4e4244933f1417e773d2d487989b0032",
       "differences": [],
       "reactiveSources": []
     },
     {
       "path": "npm/lib/button/src/button-example.vue",
-      "sha256": "422ee0f5fe868c860f22ea686fbadacf082640416a63c6c73d461eb9af100f4b",
+      "sha256": "4a9cc47e7e9caefee5986d76fe292b1a24c30177243a4345efc2f3928e493c1f",
       "differences": [
         {
           "name": "ref",

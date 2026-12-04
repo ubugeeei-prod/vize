@@ -21,6 +21,12 @@ defineSlots<{
   /** Button content, including its accessible name. */
   default(): unknown;
 }>();
+
+defineOptions({ name: "BaseButton" });
+
+function onClick(event: MouseEvent): void {
+  emit("click", event);
+}
 </script>
 
 <template>
@@ -30,7 +36,7 @@ defineSlots<{
     :disabled="disabled || loading"
     :aria-busy="loading || undefined"
     :data-loading="loading ? '' : undefined"
-    @click="(event) => emit('click', event)"
+    @click="onClick"
   >
     <slot />
   </button>

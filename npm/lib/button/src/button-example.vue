@@ -4,8 +4,12 @@ import { ref } from "vue";
 import Button from "./button.vue";
 
 const count = ref(0);
+
+function incrementCount(): void {
+  count.value++;
+}
 </script>
 
 <template>
-  <Button @click="() => count++">Activated {{ count }} times</Button>
+  <Button @click="incrementCount">Activated {{ count }} times</Button>
 </template>
