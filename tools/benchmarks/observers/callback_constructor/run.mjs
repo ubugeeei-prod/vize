@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SOURCE_BASE, EXAMPLE, TARGETS, ARCHES, MODES, ROLES, OPERATIONS, PAIRS, MEMORY_PAIRS, ARTIFACTS, catalog, corrected, validateBuild, validateBindings, validateCatalogs, validateCapture, validateCaptures, validateObservation, validateMemory, assertCompletePairs, assertCompleteAllocations } from "./contract.mjs";
 import { preflight } from "./preflight.mjs";
-import { executor, sourceCustody, fileBytes, variantCustody, artifactBytes, assertNoAmbientCargoConfig, save, hash, OVERLAYS, overlayDestination } from "./custody.mjs";
+import { executor, sourceCustody, fileBytes, variantCustody, artifactBytes, assertNoAmbientCargoConfig, save, hash, OVERLAYS, overlayDestination, VERSION_COMMANDS } from "./custody.mjs";
 import { retainCodegen } from "./codegen.mjs";
 import { report } from "./report.mjs";
 
@@ -73,7 +73,7 @@ try {
   run("apt-update","sudo",["apt-get","update"],driver,childEnv,600000);
   run("apt-multilib","sudo",["apt-get","install","-y","gcc-multilib","g++-multilib","pkg-config","binutils","time"],driver,childEnv,600000);
   run("package-versions","dpkg-query",["-W","gcc-multilib","g++-multilib","libc6-dev-i386","binutils","time"],driver,childEnv);
-  for(const executable of["gcc","g++","objdump","nm","readelf","/usr/bin/time"])run(`version-${path.basename(executable)}`,executable,["--version"],driver,childEnv);
+  for(const [label,executable]of VERSION_COMMANDS)run(label,executable,["--version"],driver,childEnv);
   const overlay=Object.fromEntries(OVERLAYS.map(name=>[name,fileBytes(path.join(owner,name))]));
   for(const role of ROLES) {
     for(const name of OVERLAYS) {

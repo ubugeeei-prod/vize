@@ -5,6 +5,15 @@ import { openSync, closeSync, readFileSync, writeFileSync, lstatSync, realpathSy
 import path from "node:path";
 import { OVERLAY, FROZEN_OVERLAY, validateOverlay, assertRuntimeIdentity } from "./contract.mjs";
 export const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+export const VERSION_COMMANDS = Object.freeze([
+  ["version-gcc", "gcc"],
+  ["version-gxx", "g++"],
+  ["version-objdump", "objdump"],
+  ["version-nm", "nm"],
+  ["version-readelf", "readelf"],
+  ["version-time", "/usr/bin/time"],
+].map((entry) => Object.freeze(entry)));
+
 export const OVERLAYS = Object.keys(FROZEN_OVERLAY);
 export const overlayDestination = (name) => name === "main.rs" ? OVERLAY : `crates/vize_patina/examples/${name}`;
 export function save(file, value) { writeFileSync(file, JSON.stringify(value, null, 2) + "\n"); }

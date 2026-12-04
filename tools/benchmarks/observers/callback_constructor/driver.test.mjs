@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { preflight } from "./preflight.mjs";
 import { execFileSync } from "node:child_process";
-import { executor, sourceCustody, SOURCE_OWNERS } from "./custody.mjs";
+import { executor, sourceCustody, SOURCE_OWNERS, VERSION_COMMANDS } from "./custody.mjs";
 import { SOURCE_BASE } from "./contract.mjs";
 const reviewed=JSON.parse(readFileSync(new URL("reviewed-head.json",import.meta.url),"utf8"));
 const env={GITHUB_EVENT_NAME:"workflow_dispatch",CALLBACK_CONSTRUCTOR_PROFILE:"true",MARKUP_REUSE_PROFILE:"false",BASE_SHA:SOURCE_BASE,HEAD_SHA:reviewed.sha,DRIVER_SHA:"1".repeat(40),RUSTUP_TOOLCHAIN:"1.100.0",CARGO_INCREMENTAL:"0",CARGO_BUILD_JOBS:"8"};
@@ -118,4 +118,16 @@ test("shared rule semantic source is independently hashed even when gitdiff skip
       assert.throws(()=>sourceCustody(f.run,f.root,f.sha,`${role}-mutated`,false,f.tree,role));
     }finally{rmSync(f.folder,{recursive:true,force:true});}
   }
+});
+
+
+test("all declared tool version receipts use unique labels accepted by the actual executor",()=>{
+  assert.deepEqual(VERSION_COMMANDS.map(([,executable])=>executable),["gcc","g++","objdump","nm","readelf","/usr/bin/time"]);
+  const directory=mkdtempSync(path.join(tmpdir(),"constructor-version-labels-"));
+  try {
+    const manifest={command_count:0};const run=executor(directory,manifest,()=>{});
+    for(const [label] of VERSION_COMMANDS)run(label,process.execPath,["--version"],directory,process.env);
+    assert.equal(manifest.command_count,VERSION_COMMANDS.length);
+    assert.throws(()=>run("version-g++",process.execPath,["--version"],directory,process.env));
+  }finally{rmSync(directory,{recursive:true,force:true});}
 });
