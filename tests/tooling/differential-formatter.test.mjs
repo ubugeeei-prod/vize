@@ -95,6 +95,7 @@ void test("formatter differential manifest preserves captured baselines and vers
       fixture.expectations.legacy.state,
       fixture.config.length ||
         [
+          "formatter/sfc/css-statement-gaps",
           "formatter/sfc/leading-line-comment-directive",
           "formatter/sfc/script-trailing-line-comment-parens",
           "formatter/sfc/typed-arrow-last-argument",
