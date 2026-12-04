@@ -56,3 +56,57 @@ fn local_return_declarations_supply_the_compiler_binding() {
         );
     }
 }
+
+#[test]
+fn local_prototype_forms_keep_the_complete_public_compiler_packet() {
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "camelCase")]
+    struct Case {
+        id: String,
+        script: String,
+        native_keys: Vec<String>,
+    }
+    #[derive(serde::Deserialize)]
+    struct Pack {
+        cases: Vec<Case>,
+    }
+    let pack: Pack = serde_json::from_str(include_str!(
+        "../../../davinci/vize_l2/tests/fixtures/vue_options_prototype_returns.json"
+    ))
+    .unwrap();
+    assert_eq!(pack.cases.len(), 7);
+    for case in pack.cases {
+        let source = format!(
+            "<script>{}</script><template><div>{{{{ __proto__ }}}} {{{{ localOnly }}}} {{{{ moduleOnly }}}}</div></template>",
+            case.script
+        );
+        let descriptor =
+            parse_sfc(&source, SfcParseOptions::default()).expect("original prototype SFC");
+        let result = compile_sfc(&descriptor, SfcCompileOptions::default())
+            .expect("complete prototype SFC compilation");
+        let (params, proto, local) = if case.native_keys.is_empty() {
+            ("_ctx, _cache", "_ctx.__proto__", "_ctx.localOnly")
+        } else {
+            assert_eq!(case.native_keys, ["__proto__", "localOnly"]);
+            (
+                "_ctx, _cache, $props, $setup, $data, $options",
+                "$data.__proto__",
+                "$data.localOnly",
+            )
+        };
+        let rewritten = case
+            .script
+            .replacen("export default", "const _sfc_main =", 1);
+        let code = format!(
+            "{rewritten}\nimport {{ toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock }} from \"vue\"\n\nfunction _sfc_render({params}) {{\n  return (_openBlock(), _createElementBlock(\"div\", null, _toDisplayString({proto}) + \" \" + _toDisplayString({local}) + \" \" + _toDisplayString(_ctx.moduleOnly), 1 /* TEXT */))\n}}\n_sfc_main.render = _sfc_render\nexport default _sfc_main"
+        );
+        assert_eq!(
+            serde_json::to_value(result).unwrap(),
+            serde_json::json!({
+                "code":code,"css":null,"map":null,"errors":[],"warnings":[],"bindings":null,"macroArtifacts":[],
+            }),
+            "{}",
+            case.id
+        );
+    }
+}

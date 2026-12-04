@@ -5,7 +5,8 @@ use super::{Authored, Reads, Target, wrapped};
 use alloc::vec::Vec;
 use oxc_ast::ast::{
     BindingPattern, Expression, ForStatementInit, ForStatementLeft, FormalParameters,
-    ObjectExpression, Statement, VariableDeclaration, VariableDeclarationKind,
+    ObjectExpression, ObjectPropertyKind, PropertyKey, PropertyKind, Statement,
+    VariableDeclaration, VariableDeclarationKind,
 };
 
 impl<'a> Reads<'a> {
@@ -284,9 +285,28 @@ fn local_object<'s, 'a>(
         return Err(LocalError::Unknown);
     }
     match declarator.init.as_ref().map(wrapped) {
-        Some(Expression::ObjectExpression(object)) => Ok(Some(object)),
+        Some(Expression::ObjectExpression(object)) if !has_prototype_setter(object) => {
+            Ok(Some(object))
+        }
         _ => Err(LocalError::Unknown),
     }
+}
+
+fn has_prototype_setter(object: &ObjectExpression<'_>) -> bool {
+    object.properties.iter().any(|property| {
+        let ObjectPropertyKind::ObjectProperty(property) = property else {
+            return false;
+        };
+        property.kind == PropertyKind::Init
+            && !property.computed
+            && !property.method
+            && !property.shorthand
+            && match &property.key {
+                PropertyKey::StaticIdentifier(id) => id.name == "__proto__",
+                PropertyKey::StringLiteral(literal) => literal.value == "__proto__",
+                _ => false,
+            }
+    })
 }
 
 /// Only `var` crosses a nested statement scope. Expressions, types, functions
