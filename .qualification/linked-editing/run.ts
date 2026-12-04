@@ -390,15 +390,28 @@ try {
       remainingRegisteredRowsMustNotBeRedrawn: true,
       registeredRows: Array.from({ length: 160 }, (_, index) => {
         const globalRow = index + 1,
-          directory = path.join(root, "timed", String(globalRow).padStart(4, "0"));
-        return {
-          globalRow,
-          state: fs.existsSync(path.join(directory, "sample.json"))
-            ? "accepted-sample"
-            : fs.existsSync(path.join(directory, "config.json"))
-              ? "started-without-accepted-sample"
-              : "not-started",
-        };
+          directory = path.join(root, "timed", String(globalRow).padStart(4, "0")),
+          command = path.join(directory, "command/session.");
+        let state = fs.existsSync(path.join(directory, "config.json"))
+          ? "configured-unlaunched"
+          : "not-configured";
+        if (fs.existsSync(`${command}argv0`)) state = "launch-intent-outcome-unknown";
+        if (fs.existsSync(`${command}exit.json`)) {
+          try {
+            const exit = asRecord(parseJson(fs.readFileSync(`${command}exit.json`, "utf8")));
+            state =
+              exit.state === "not-started" &&
+              fs.readFileSync(`${command}status`, "utf8") === "NOT_STARTED\n"
+                ? "not-started-by-capture"
+                : typeof exit.pid === "number" && Number.isSafeInteger(exit.pid) && exit.pid > 0
+                  ? "launched-raw-outcome"
+                  : "outcome-without-recorded-launch-pid";
+          } catch {
+            state = "unreadable-launch-evidence";
+          }
+        }
+        if (fs.existsSync(path.join(directory, "sample.json"))) state = "sample-record-present";
+        return { globalRow, state };
       }),
     });
   throw error;
