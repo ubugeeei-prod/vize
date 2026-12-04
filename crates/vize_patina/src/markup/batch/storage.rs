@@ -1,6 +1,6 @@
 //! Compact callback boundaries and flags; the inline prefix has 104 slots.
 
-use super::RankedMarkupRule;
+use super::{MarkupRules, MarkupTraversal, RankedMarkupRule};
 
 pub(super) type CallbackSlices<'b, 'r> = [&'b [&'r RankedMarkupRule<'r>]; 2];
 
@@ -60,5 +60,126 @@ impl CallbackState {
     #[inline]
     pub(super) fn requires_original_listener_syntax(&self) -> bool {
         self.0 & Self::ORIGINAL_LISTENER != 0
+    }
+}
+
+/// Each rule contributes to its categories through one traversal match.
+#[derive(Default)]
+pub(super) struct CallbackCounts {
+    elements: usize,
+    attributes: usize,
+    text: usize,
+    interpolations: usize,
+    directives: usize,
+    conditionals: usize,
+    has_bindings: bool,
+}
+
+impl CallbackCounts {
+    #[inline]
+    pub(super) fn add(&mut self, traversal: MarkupTraversal) {
+        use MarkupTraversal::{
+            AttributesAndLists, Batch, BatchWithConditionals, Bindings, Directives, Document,
+            Elements, ElementsAndDirectives, ElementsAndInterpolations, ElementsAndText, Full,
+        };
+        match traversal {
+            Full | BatchWithConditionals | Batch => {
+                self.elements += 1;
+                self.attributes += 1;
+                self.text += 1;
+                self.interpolations += 1;
+                self.directives += 1;
+                self.conditionals += usize::from(traversal != Batch);
+                self.has_bindings |= traversal == Full;
+            }
+            Elements | Bindings => {
+                self.elements += 1;
+                self.has_bindings |= traversal == Bindings;
+            }
+            ElementsAndText => {
+                self.elements += 1;
+                self.text += 1;
+            }
+            ElementsAndInterpolations => {
+                self.elements += 1;
+                self.interpolations += 1;
+            }
+            ElementsAndDirectives => {
+                self.elements += 1;
+                self.directives += 1;
+            }
+            Directives => self.directives += 1,
+            AttributesAndLists => self.attributes += 1,
+            Document => {}
+        }
+    }
+
+    #[inline]
+    pub(super) fn finish(self) -> ([usize; 5], usize, bool) {
+        let elements = self.elements;
+        let attributes = elements + self.attributes;
+        let text = attributes + self.text;
+        let interpolations = text + self.interpolations;
+        let directives = interpolations + self.directives;
+        (
+            [elements, attributes, text, interpolations, directives],
+            directives + self.conditionals,
+            self.has_bindings,
+        )
+    }
+}
+
+impl<'r> MarkupRules<'r> {
+    #[inline]
+    fn push_callback(&mut self, cursor: &mut usize, entry: &'r RankedMarkupRule<'r>) {
+        self.set_callback(*cursor, entry);
+        *cursor += 1;
+    }
+
+    /// Fill disjoint ranges in source order, including duplicate rules/ranks.
+    #[inline]
+    pub(super) fn populate_callbacks(&mut self, ends: [usize; 5]) {
+        use MarkupTraversal::{
+            AttributesAndLists, Batch, BatchWithConditionals, Bindings, Directives, Document,
+            Elements, ElementsAndDirectives, ElementsAndInterpolations, ElementsAndText, Full,
+        };
+        let [
+            mut attributes,
+            mut text,
+            mut interpolations,
+            mut directives,
+            mut conditionals,
+        ] = ends;
+        let mut elements = 0;
+        for entry in self.rules {
+            match entry.traversal {
+                Full | BatchWithConditionals | Batch => {
+                    self.push_callback(&mut elements, entry);
+                    self.push_callback(&mut attributes, entry);
+                    self.push_callback(&mut text, entry);
+                    self.push_callback(&mut interpolations, entry);
+                    self.push_callback(&mut directives, entry);
+                    if entry.traversal != Batch {
+                        self.push_callback(&mut conditionals, entry);
+                    }
+                }
+                Elements | Bindings => self.push_callback(&mut elements, entry),
+                ElementsAndText => {
+                    self.push_callback(&mut elements, entry);
+                    self.push_callback(&mut text, entry);
+                }
+                ElementsAndInterpolations => {
+                    self.push_callback(&mut elements, entry);
+                    self.push_callback(&mut interpolations, entry);
+                }
+                ElementsAndDirectives => {
+                    self.push_callback(&mut elements, entry);
+                    self.push_callback(&mut directives, entry);
+                }
+                Directives => self.push_callback(&mut directives, entry),
+                AttributesAndLists => self.push_callback(&mut attributes, entry),
+                Document => {}
+            }
+        }
     }
 }

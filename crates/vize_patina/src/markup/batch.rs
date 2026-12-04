@@ -11,7 +11,7 @@ use vize_l0::SmallVec;
 const CALLBACK_INLINE_CAPACITY: usize = 104;
 
 mod storage;
-use storage::{CallbackOffset, CallbackSlices, CallbackState};
+use storage::{CallbackCounts, CallbackOffset, CallbackSlices, CallbackState};
 
 /// A markup rule at its registry rank.
 #[derive(Clone, Copy)]
@@ -95,39 +95,15 @@ pub struct MarkupRules<'r> {
 impl<'r> MarkupRules<'r> {
     /// Rules in rank order; hooks forward in slice order.
     pub fn new(rules: &'r [RankedMarkupRule<'r>]) -> Self {
-        let mut elements_end = 0;
-        let mut attributes_end = 0;
-        let mut text_end = 0;
-        let mut interpolations_end = 0;
-        let mut directives_end = 0;
-        let mut total = 0;
-        let mut has_bindings = false;
+        let mut counts = CallbackCounts::default();
         let mut requires_original_element_syntax = false;
         let mut requires_original_listener_syntax = false;
         for entry in rules {
-            let traversal = entry.traversal;
-            elements_end += usize::from(traversal.enters_elements() || traversal.enters_bindings());
-            attributes_end += usize::from(traversal.keeps_attributes_and_lists());
-            text_end += usize::from(traversal.keeps_text_and_exits());
-            interpolations_end += usize::from(traversal.enters_interpolations());
-            directives_end += usize::from(traversal.enters_directives());
-            total += usize::from(traversal.enters_conditionals());
-            has_bindings |= traversal.enters_bindings();
+            counts.add(entry.traversal);
             requires_original_element_syntax |= entry.requires_original_element_syntax;
             requires_original_listener_syntax |= entry.requires_original_listener_syntax;
         }
-        attributes_end += elements_end;
-        text_end += attributes_end;
-        interpolations_end += text_end;
-        directives_end += interpolations_end;
-        total += directives_end;
-        let ends = [
-            elements_end,
-            attributes_end,
-            text_end,
-            interpolations_end,
-            directives_end,
-        ];
+        let (ends, total, has_bindings) = counts.finish();
         // Only the tail spills. Wide boundaries never change callback storage
         // or turn an already constructed category into a source-rule scan.
         let wide_ends = storage::wide_ends(ends);
@@ -158,41 +134,7 @@ impl<'r> MarkupRules<'r> {
                 requires_original_listener_syntax,
             ),
         };
-        // Fill all disjoint category ranges in one source-order pass. Each
-        // cursor preserves slice order, including duplicate rules and ranks.
-        let mut elements = 0;
-        let mut attributes = elements_end;
-        let mut text = attributes_end;
-        let mut interpolations = text_end;
-        let mut directives = interpolations_end;
-        let mut conditionals = directives_end;
-        for entry in rules {
-            let traversal = entry.traversal;
-            if traversal.enters_elements() || traversal.enters_bindings() {
-                batch.set_callback(elements, entry);
-                elements += 1;
-            }
-            if traversal.keeps_attributes_and_lists() {
-                batch.set_callback(attributes, entry);
-                attributes += 1;
-            }
-            if traversal.keeps_text_and_exits() {
-                batch.set_callback(text, entry);
-                text += 1;
-            }
-            if traversal.enters_interpolations() {
-                batch.set_callback(interpolations, entry);
-                interpolations += 1;
-            }
-            if traversal.enters_directives() {
-                batch.set_callback(directives, entry);
-                directives += 1;
-            }
-            if traversal.enters_conditionals() {
-                batch.set_callback(conditionals, entry);
-                conditionals += 1;
-            }
-        }
+        batch.populate_callbacks(ends);
         #[cfg(test)]
         tests::record_construction(&batch);
         batch
