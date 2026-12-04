@@ -52,18 +52,6 @@
           "oracle": "Some(Ref)"
         }
       ]
-    },
-    {
-      "path": "npm/lib/button/src/button.art.vue",
-      "sha256": "84947b8e5bde4b9a38a568a47c3307e7a946d70989689d8614cb31a8b6087f10",
-      "differences": [],
-      "reactiveSources": []
-    },
-    {
-      "path": "npm/lib/events/src/use-event-listener.art.vue",
-      "sha256": "061330ad3a15f4170f47914ea346be755bd72bb00cfeef297c3aa5da58e868dc",
-      "differences": [],
-      "reactiveSources": []
     }
   ]
 }
