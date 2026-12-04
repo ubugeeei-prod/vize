@@ -8,14 +8,23 @@ export async function runMuseaPreviewPlay(
   play: MuseaPlay,
   canvasElement: HTMLElement,
 ): Promise<void> {
-  const createContext = new Function(
-    `${MUSEA_PLAY_RUNTIME_CODE}\nreturn __museaCreatePlayContext;`,
-  )() as (
-    element: HTMLElement,
-  ) => MuseaPlayContext & { __museaReport(): { trace: { status: string }[] } };
-  const context = createContext(canvasElement);
-  await play(context);
-  expect(context.__museaReport().trace.some((entry) => entry.status === "failed")).toBe(false);
+  const moduleURL = URL.createObjectURL(
+    new Blob([MUSEA_PLAY_RUNTIME_CODE, "\nexport { __museaCreatePlayContext };"], {
+      type: "text/javascript",
+    }),
+  );
+  try {
+    const module = (await import(/* @vite-ignore */ moduleURL)) as {
+      __museaCreatePlayContext(element: HTMLElement): MuseaPlayContext & {
+        __museaReport(): { trace: { status: string }[] };
+      };
+    };
+    const context = module.__museaCreatePlayContext(canvasElement);
+    await play(context);
+    expect(context.__museaReport().trace.some((entry) => entry.status === "failed")).toBe(false);
+  } finally {
+    URL.revokeObjectURL(moduleURL);
+  }
 }
 
 /** Run an authored Musea play with Vitest's native browser interactions. */

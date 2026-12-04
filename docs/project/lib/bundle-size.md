@@ -14,7 +14,7 @@ ES2022 の最小出力であり、Vue を含む完成アプリや CLI で取得�
 | `state/atom`                |      171 B |  140 B |  0 B |
 | `state/create-store`        |     1089 B |  605 B |  0 B |
 | `state/use-atom`            |      172 B |  135 B |  0 B |
-| `fetch/create-fetch`        |     1793 B |  910 B |  0 B |
+| `fetch/create-fetch`        |     1793 B |  911 B |  0 B |
 | `fetch/use-fetch`           |      743 B |  435 B |  0 B |
 | `query/define-query`        |      850 B |  438 B |  0 B |
 | `query/create-query-client` |     4333 B | 1660 B |  0 B |
