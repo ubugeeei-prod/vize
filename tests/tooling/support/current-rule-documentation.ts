@@ -56,6 +56,13 @@ const pages = new Map<string, readonly [string, string]>([
   ["vue/require-v-for-key", ["vue", "vue-require-v-for-key"]],
   ["vue/v-slot-style", ["vue", "vue-v-slot-style"]],
   ["nuxt/nuxt-config-keys-order", ["index", "nuxt-nuxt-config-keys-order"]],
+  ["script/no-ref-as-operand", ["type-and-script", "script-no-ref-as-operand"]],
+  ["vue/attribute-hyphenation", ["vue", "vue-attribute-hyphenation"]],
+  ["vue/no-child-content", ["vue", "vue-no-child-content"]],
+  ["vue/no-v-html", ["vue", "vue-no-v-html"]],
+  ["vue/valid-v-bind", ["vue", "vue-valid-v-bind"]],
+  ["vue/valid-v-on", ["vue", "vue-valid-v-on"]],
+  ["vue/valid-v-slot", ["vue", "vue-valid-v-slot"]],
   ["vue/comment-directive", ["vue", ""]],
   ["cross-file", ["cross-file", ""]],
 ]);
