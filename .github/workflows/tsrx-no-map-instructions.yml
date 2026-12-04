@@ -20,7 +20,7 @@ jobs:
           sparse-checkout: /tools/benchmarks/observations/tsrx-no-map-instructions/
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 1dcf705b99c775b8dd13357ef7cf32d963b44719
+          ref: 889a511e97570e98689ecac9e625e33b81a6fdbe
           path: source
           fetch-depth: 1
           persist-credentials: false

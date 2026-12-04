@@ -1,4 +1,4 @@
-"""Instruction windows over the exact ordinary binaries of Rspack run47372873848.
+"""Instruction windows over the exact ordinary binaries of Rspack run 47380096225.
 
 No compiler build or new latency observation occurs. Callgrind toggles collection
 at the exact public compile symbol and dumps each complete invocation. The warm
@@ -16,10 +16,10 @@ import zipfile
 
 REPO = "ubugeeei-prod/vize"
 BASE = "70d043ca33307ce285157ed39a3f9ddc9bd62e4f"
-HEAD = "1dcf705b99c775b8dd13357ef7cf32d963b44719"
-ARTIFACT = 15859287987
-ARCHIVE_HASH = "59287f8c998a3a863e2fa6401e67f34373cbcb09e12722490c57635a61ed9f75"
-RUN = 47372873848
+HEAD = "889a511e97570e98689ecac9e625e33b81a6fdbe"
+ARTIFACT = 15866552378
+ARCHIVE_HASH = "a0164bf0d8b53c1d136387dc0e828a8a163f9b317ff31729e88407d782bcf955"
+RUN = 47380096225
 OBSERVER = "tools/benchmarks/scripts/tsrx-no-map-observer.rs.txt"
 ALLOCATOR = "tools/benchmarks/scripts/content-mapper-normalize-alloc.rs.txt"
 
@@ -31,11 +31,30 @@ def sha(data):
 def instruction_count(content, symbol=None, require_positive=True):
     events = re.findall(r"^events: (.+)$", content, re.M)
     summaries = re.findall(r"^summary: ([0-9 ]+)$", content, re.M)
-    assert len(events) == len(summaries) == 1, "missing or duplicated actual summary"
+    totals = re.findall(r"^totals: ([0-9 ]+)$", content, re.M)
+    positions = re.findall(r"^positions: (.+)$", content, re.M)
+    assert len(events) == len(summaries) == len(totals) == len(positions) == 1
     columns = events[0].split()
     values = list(map(int, summaries[0].split()))
-    assert len(columns) == len(values) and columns.count("Ir") == 1
-    count = values[columns.index("Ir")]
+    footer = list(map(int, totals[0].split()))
+    assert len(columns) == len(values) == len(footer) and columns == ["Ir"]
+    count = values[0]
+    assert count == footer[0], "compile-return header/footer counters differ"
+    exclusive = 0
+    association = False
+    position_columns = len(positions[0].split())
+    for line in content.splitlines():
+        if line.startswith("calls="):
+            association = True
+            continue
+        if line and line[0] in "*+-0123456789":
+            costs = line.split()[position_columns:]
+            if association:
+                association = False
+                continue
+            if costs:
+                exclusive += int(costs[0])
+    assert exclusive == count, "exclusive instruction rows differ from actual totals"
     if require_positive:
         assert count > 0, "empty actual instruction window"
     if symbol is not None:
@@ -45,16 +64,22 @@ def instruction_count(content, symbol=None, require_positive=True):
 
 
 def self_test():
-    good = "events: Ir\nsummary: 21\ndesc: Trigger: after call to original_compile\n"
+    good = ("positions: line\nevents: Ir\nsummary: 21\n"
+            "desc: Trigger: after call to original_compile\n"
+            "fn=original_compile\n1 12\ncfn=helper\ncalls=1 1\n1 9\n"
+            "fn=helper\n1 9\ntotals: 21\n")
     assert instruction_count(good, "original_compile") == 21
-    for invalid in [good.replace("21", "0"), good.replace("Ir", "Dr"),
-                    good.replace("original_compile", "unrelated"), good + "summary: 2\n"]:
+    invalid_rows = [good.replace("21", "0").replace("1 12", "1 0").replace("1 9", "1 0"),
+                    good.replace("Ir", "Dr"), good.replace("original_compile", "unrelated"),
+                    good + "summary: 2\n", good.replace("totals: 21", "totals: 22"),
+                    good.replace("1 12", "1 11")]
+    for invalid in invalid_rows:
         try:
             instruction_count(invalid, "original_compile")
         except AssertionError:
             continue
-        raise AssertionError("accepted an empty, missing, duplicate or unbound instruction window")
-    print("four missing/empty/foreign/duplicate counter controls passed")
+        raise AssertionError("accepted an empty, missing, duplicate, foreign or inconsistent window")
+    print("six empty/missing/foreign/duplicate/footer/exclusive-row controls passed")
 
 
 def main():
@@ -177,17 +202,26 @@ def main():
                     per_module = [sum(measured[index::30]) for index in range(30)]
                     sides[side] = {"allCompileInstructions": counts, "warmupCalls": warmups,
                                    "measuredCalls": len(measured), "perModuleInstructions": per_module,
+                                   "warmupModuleInstructions": [sum(counts[:warmups][index::30]) for index in range(30)],
                                    "instructionsPerCorpus": sum(measured) / iterations}
                 row = {"eraseTypes": erased, "mode": mode, "repeat": repeat, "sides": sides}
-                for index, (before, after) in enumerate(zip(sides["base"]["perModuleInstructions"], sides["head"]["perModuleInstructions"])):
-                    if after > before:
-                        failures.append({"eraseTypes": erased, "mode": mode, "repeat": repeat,
-                                         "input": inputs[index][0], "base": before, "head": after})
+                phases = ["perModuleInstructions"]
+                if mode == "warm":
+                    phases.append("warmupModuleInstructions")
+                for phase in phases:
+                    for index, (before, after) in enumerate(zip(sides["base"][phase], sides["head"][phase])):
+                        if after > before:
+                            failures.append({"eraseTypes": erased, "mode": mode, "repeat": repeat,
+                                             "phase": phase, "input": inputs[index][0],
+                                             "base": before, "head": after})
                 observations.append(row)
                 (out / "report.json").write_text(json.dumps({"manifest": manifest, "observations": observations, "failures": failures}, indent=2) + "\n")
                 print(json.dumps({"eraseTypes": erased, "mode": mode, "repeat": repeat,
                                   "baseIr": sides["base"]["instructionsPerCorpus"],
                                   "headIr": sides["head"]["instructionsPerCorpus"]}), flush=True)
+    for filename, expected in report["artifactHashes"].items():
+        assert sha((preserved / filename).read_bytes()) == expected, "preserved binary changed"
+    assert sha((preserved / "inputs.json").read_bytes()) == report["inputSha256"]
     assert command("final-source-state", ["git", "-C", str(source), "status", "--porcelain"]).strip() == b""
     assert driver.read_bytes() == committed
     assert not failures, f"preserved source binaries have {len(failures)} instruction regressions; every window retained"
