@@ -40,6 +40,7 @@ export const DRIVER_FILES = Object.freeze([
     "extract.py",
     "run.mjs",
     "contract.test.mjs",
+    "file-only.test.mjs",
     "PROTOCOL.md",
   ].map((file) => `tools/benchmarks/observers/template_key_counters/${file}`),
 ]);
