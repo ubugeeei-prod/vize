@@ -138,7 +138,7 @@ impl<'r> MarkupRules<'r> {
         let scan_callbacks = u32::try_from(memberships).is_err();
         let mut batch = Self {
             rules,
-            inline: (!scan_callbacks)
+            inline: (!scan_callbacks && memberships != 0)
                 .then(|| rules.first().map(|entry| [entry; CALLBACK_INLINE_CAPACITY]))
                 .flatten(),
             overflow: if scan_callbacks {
