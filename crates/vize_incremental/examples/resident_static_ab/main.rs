@@ -20,8 +20,8 @@ use witness::{formatted, witness};
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator<System> = CountingAllocator::system();
-const SCHEMA: &str = "vize.resident-static-ab.v1";
-const REPETITIONS: u32 = 256;
+const SCHEMA: &str = "vize.resident-static-ab.v2";
+const REPETITIONS: u32 = 4096;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Mode {
