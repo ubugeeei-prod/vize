@@ -1,6 +1,6 @@
 import "../../tools/ci/lib/Actions.pkl" as ci
 
-local source = "e53b28006c54abd5698275ab8a0e2dd94a1e0a0a"
+local source = "d2a8c713c818e72494c6d8720fac67afb675612f"
 name = "Canon fixed native consumers"
 on { workflow_dispatch = new Dynamic {} }
 permissions {

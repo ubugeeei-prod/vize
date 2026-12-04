@@ -13,7 +13,7 @@ assert.equal(process.env.GITHUB_REPOSITORY, "ubugeeei-prod/vize");
 assert.equal(process.env.GITHUB_EVENT_NAME, "workflow_dispatch");
 assert.equal(
   process.env.GITHUB_WORKFLOW_REF,
-  "ubugeeei-prod/vize/.github/workflows/check.yml@refs/heads/ci/canon-callable-props-native-sixteen-20261204",
+  "ubugeeei-prod/vize/.github/workflows/check.yml@refs/heads/ci/canon-callable-props-native-sixteen-position-20261204",
 );
 assert.match(process.env.GITHUB_WORKFLOW_SHA ?? "", /^[a-f0-9]{40}$/);
 assert.equal(process.env.GITHUB_SHA, process.env.GITHUB_WORKFLOW_SHA);

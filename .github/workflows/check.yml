@@ -37,7 +37,7 @@ jobs:
         run: node --test "$RUNNER_TEMP/canon-fixed-native/inventory.test.ts" "$RUNNER_TEMP/canon-fixed-native/capture.test.ts"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: e53b28006c54abd5698275ab8a0e2dd94a1e0a0a
+          ref: d2a8c713c818e72494c6d8720fac67afb675612f
       - name: Materialize the complete frozen source
         run: git sparse-checkout disable
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0

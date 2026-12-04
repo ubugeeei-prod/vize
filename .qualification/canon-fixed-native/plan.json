@@ -1,7 +1,7 @@
 {
   "source": {
-    "sha": "e53b28006c54abd5698275ab8a0e2dd94a1e0a0a",
-    "tree": "0d62d51619ddafa8d77856b2c67e3412632646c9"
+    "sha": "d2a8c713c818e72494c6d8720fac67afb675612f",
+    "tree": "809747edc005cfafad19247c514fbfb430537cb7"
   },
   "lib": [
     "batch::type_checker::tests::recent_issues::library_generic_props_fallback::vnode_functions::real_vnode_functions_preserve_generic_callback_inference",
