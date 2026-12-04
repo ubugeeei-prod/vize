@@ -10,7 +10,7 @@ use std::sync::{Arc, LazyLock, Mutex, RwLock};
 
 use sha2::{Digest, Sha256};
 use vize_carton::typescript_project::{
-    CompilerOptionsContext, FlattenedCompilerOptions, normalize_path_lexically,
+    CompilerOptionsContext, FlattenedCompilerOptions, find_project_config, normalize_path_lexically,
 };
 use vize_carton::{FxHashMap, String, ToCompactString, cstr};
 
@@ -277,12 +277,10 @@ fn discovery_for_file(file: &Path) -> Result<Arc<Discovery>, String> {
 
 fn discover(directory: &Path, epoch: u64) -> Result<Discovery, String> {
     let mut observations = Vec::new();
-    let mut config = None;
-    for parent in directory.ancestors() {
-        let candidate = parent.join("tsconfig.json");
-        let stamp = file_stamp(&candidate);
-        observations.push((candidate.clone(), stamp));
-        match std::fs::symlink_metadata(&candidate) {
+    let config = find_project_config(directory, None, &["tsconfig.json"], |candidate| {
+        let stamp = file_stamp(candidate);
+        observations.push((candidate.to_path_buf(), stamp));
+        match std::fs::symlink_metadata(candidate) {
             Ok(_) => {
                 if !candidate.is_file() {
                     return Err(cstr!(
@@ -290,18 +288,15 @@ fn discover(directory: &Path, epoch: u64) -> Result<Discovery, String> {
                         candidate.display()
                     ));
                 }
-                config = Some(candidate);
-                break;
+                Ok(true)
             }
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-            Err(error) => {
-                return Err(cstr!(
-                    "cannot inspect TypeScript project {}: {error}",
-                    candidate.display()
-                ));
-            }
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
+            Err(error) => Err(cstr!(
+                "cannot inspect TypeScript project {}: {error}",
+                candidate.display()
+            )),
         }
-    }
+    })?;
     Ok(Discovery {
         config,
         observations,

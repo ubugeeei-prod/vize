@@ -2,51 +2,40 @@
 
 use std::path::{Path, PathBuf};
 
+use vize_l0::typescript_project::{find_project_config, project_config_in};
+
+fn discover(directory: &Path, boundary: Option<&Path>) -> Option<PathBuf> {
+    match find_project_config(
+        directory,
+        boundary,
+        &["tsconfig.json", "jsconfig.json"],
+        |path| Ok::<_, core::convert::Infallible>(path.exists()),
+    ) {
+        Ok(selected) => selected,
+        Err(never) => match never {},
+    }
+}
+
 pub(in super::super) fn project_config_path(dir: &Path) -> Option<PathBuf> {
-    ["tsconfig.json", "jsconfig.json"]
-        .into_iter()
-        .map(|name| dir.join(name))
-        .find(|candidate| candidate.exists())
+    match project_config_in(dir, &["tsconfig.json", "jsconfig.json"], |path| {
+        Ok::<_, core::convert::Infallible>(path.exists())
+    }) {
+        Ok(selected) => selected,
+        Err(never) => match never {},
+    }
 }
 
 pub(in super::super) fn find_nearest_tsconfig_path(path: &Path) -> Option<PathBuf> {
-    let mut current = if path.is_dir() {
-        Some(path)
-    } else {
-        path.parent()
-    };
-
-    while let Some(dir) = current {
-        if let Some(config) = project_config_path(dir) {
-            return Some(config);
-        }
-        current = dir.parent();
-    }
-
-    None
+    let directory = if path.is_dir() { path } else { path.parent()? };
+    discover(directory, None)
 }
 
 pub(in super::super) fn find_nearest_tsconfig_path_within(
     path: &Path,
     boundary: &Path,
 ) -> Option<PathBuf> {
-    let mut current = if path.is_dir() {
-        Some(path)
-    } else {
-        path.parent()
-    };
-
-    while let Some(dir) = current.filter(|dir| dir.starts_with(boundary)) {
-        if let Some(config) = project_config_path(dir) {
-            return Some(config);
-        }
-        if dir == boundary {
-            break;
-        }
-        current = dir.parent();
-    }
-
-    None
+    let directory = if path.is_dir() { path } else { path.parent()? };
+    discover(directory, Some(boundary))
 }
 
 pub(in super::super) fn find_nearest_tsconfig_dir(path: &Path) -> Option<PathBuf> {

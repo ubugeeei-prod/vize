@@ -1,7 +1,9 @@
 //! Effective TypeScript options shared by compiler and checker consumers.
 
+mod discovery;
 mod paths;
 mod rebase;
+pub use discovery::{find_project_config, project_config_in};
 pub use paths::{
     normalize_path_lexically, normalize_tsconfig_path_target, parse_jsonc_value,
     resolve_extended_tsconfig_path, resolve_extended_tsconfig_path_with_dependencies,
