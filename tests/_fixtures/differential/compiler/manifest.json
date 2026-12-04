@@ -1870,6 +1870,59 @@
       }
     },
     {
+      "id": "compiler/sfc/hoisted-reactivity-imports",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "hoisted-reactivity-imports",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "ab01164a4e4472203c847e88ba8ae80bf1e30908738488e247bc581db8d4513c",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "hoisted-reactivity-imports/module.expected.txt",
+        "sha256": "e251b261a8eee9090cdb0d69c52532b0278489555f2d05d366fc90abf04bde11",
+        "source": "Complete public SFC API capture from production source 747129dce49382177a7d0ffcc239873748c9e66b; crates/vize_atelier_sfc/tests/vue_import_binding_fixture.rs reproduces the whole result and module, including corrected binding metadata."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native SFC compilation remains unavailable; this pins the input and compatibility module separately from the whole public binding packet."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/inline-for-ref-shadow-11210",
       "state": "active",
       "targets": ["ssr"],
