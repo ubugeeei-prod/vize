@@ -1,0 +1,32 @@
+{
+  "schema": "vize.callable43ProtocolSourcePacket.v1",
+  "productSource": "a79f535af576ba015e57214bfc19e742ed2b2e45",
+  "productTree": "25601641837f62c5aae7b0b103e128c2c2a875c7",
+  "reviewed": false,
+  "executionAllowed": false,
+  "files": [
+    {
+      "path": "plan.json",
+      "bytes": 98894,
+      "sha256": "9ad9c22499fc1811b0f9882e4081160f3667ef9d7eddecbe584e15f8c2b5c0a9"
+    },
+    {
+      "path": "protocol.md",
+      "bytes": 15251,
+      "sha256": "d23d4cf21a104b64dc2f22edd1ad7eb62bcc2aec808a280c879bcee52821c10b"
+    },
+    {
+      "path": "source-review-check.json",
+      "bytes": 1600,
+      "sha256": "7b91f716123de5556a699b24567c1633a7cdb031166b5c5018930a068604ed23"
+    }
+  ],
+  "sourceOnly": true,
+  "workflowCreated": false,
+  "buildExecuted": false,
+  "nativeExecuted": false,
+  "captureExecuted": false,
+  "pushed": false,
+  "dispatched": false,
+  "qualified": false
+}

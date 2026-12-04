@@ -1,0 +1,150 @@
+import "../../tools/ci/lib/Actions.pkl" as ci
+
+name = "Callable props bounded observations"
+on { workflow_dispatch = new Dynamic {} }
+permissions { contents = "read"; actions = "read" }
+local source = "a79f535af576ba015e57214bfc19e742ed2b2e45"
+function laneJob(lane: String, label: String): Dynamic = new {
+  name = label
+  `runs-on` = ci.linuxValidation
+  `timeout-minutes` = 20
+  env {
+    VIZE_CALLABLE43_LANE = lane
+    CARGO_BUILD_JOBS = "24"
+    RUST_TEST_THREADS = "4"
+    VIZE_NUXT_CONFIG_ITERATIONS = "100"
+    FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = "true"
+  }
+  steps = new Listing {
+    new Dynamic {
+      name = "Start the shared work clock before checkout or setup"
+      run = #"""
+      first_step_ms="$(( $(date +%s) * 1000 ))"
+      printf 'VIZE_FIXED_NATIVE_FIRST_STEP_MS=%s\nVIZE_FIXED_NATIVE_DEADLINE_MS=%s\n' "$first_step_ms" "$(( first_step_ms + 17 * 60 * 1000 ))" >> "$GITHUB_ENV"
+      """#
+    }
+    new Dynamic {
+      uses = ci.checkout
+      with {
+        ref = "${{ github.workflow_sha }}"
+        `sparse-checkout` = ".qualification/canon-callable43\n.qualification/canon-fixed-native"
+      }
+    }
+    new Dynamic {
+      uses = ci.setupNode
+      with { `node-version` = "24.14.0"; `package-manager-cache` = false }
+    }
+    new Dynamic {
+      name = "Stage verified immutable caller and donor outside the product checkout"
+      run = #"""
+      node --input-type=module <<'JS'
+      import assert from 'node:assert/strict';
+      import fs from 'node:fs';
+      import path from 'node:path';
+      import { createHash } from 'node:crypto';
+      import { execFileSync } from 'node:child_process';
+      const sha=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+      assert.equal(sha,process.env.GITHUB_SHA); assert.equal(sha,process.env.GITHUB_WORKFLOW_SHA);
+      const destination=path.join(process.env.RUNNER_TEMP,'canon-callable43-driver');
+      const files=execFileSync('git',['ls-files','-z','--','.qualification/canon-callable43','.qualification/canon-fixed-native'],{encoding:'utf8'}).split('\0').filter(Boolean);
+      const images={};
+      for(const file of files){
+        const expected=execFileSync('git',['show',sha+':'+file]);
+        assert.deepEqual(fs.readFileSync(file),expected);
+        const relative=file.slice('.qualification/'.length),target=path.join(destination,relative);
+        fs.mkdirSync(path.dirname(target),{recursive:true});
+        fs.writeFileSync(target,expected,{flag:'wx'});
+        images[relative]={bytes:expected.length,sha256:createHash('sha256').update(expected).digest('hex')};
+      }
+      fs.writeFileSync(path.join(destination,'canon-callable43/staged-driver.sha'),sha+'\n',{flag:'wx'});
+      fs.writeFileSync(path.join(destination,'canon-callable43/staged-files.json'),JSON.stringify(images,null,2)+'\n',{flag:'wx'});
+      fs.mkdirSync(path.join(process.env.RUNNER_TEMP,'canon-callable43-evidence',process.env.VIZE_CALLABLE43_LANE),{recursive:true});
+      JS
+      """#
+    }
+    new Dynamic {
+      name = "Require the four original Linux donor controls"
+      run = "node \"$RUNNER_TEMP/canon-callable43-driver/canon-callable43/run.ts\" donor"
+    }
+    new Dynamic { uses = ci.checkout; with { ref = source } }
+    ci.command("Materialize the complete frozen product", "git sparse-checkout disable")
+    new Dynamic {
+      name = "Require all 25 Linux product controls before Cargo"
+      run = "node \"$RUNNER_TEMP/canon-callable43-driver/canon-callable43/run.ts\" preflight"
+    }
+    ci.rust("1.100.0")
+    new Dynamic { uses = "./.github/actions/setup-wild-http-recovery"; with { `wild-version` = "0.9.0" } }
+    new Dynamic {
+      uses = "./.github/actions/setup-rust-sticky-cache"
+      with { key = "nextest-ci"; `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}"; `frontend-jobs` = "8" }
+    }
+    ci.use("./.github/actions/cache-vp-bootstrap")
+    new Dynamic {
+      uses = ci.setupVp121
+      with { version = ci.vpVersion; `node-version-file` = "package.json"; cache = true; `cache-save` = false; `run-install` = true }
+    }
+    new Dynamic {
+      uses = "taiki-e/install-action@184183c2401be73c3bf42c2e61268aa5855379c1"
+      with { tool = "cargo-nextest@0.9.146" }
+    }
+    ci.command("Install the normal Pkl CLI", "npm install --global @pkl-community/pkl@0.27.2")
+    new Dynamic { uses = "./.github/actions/hydrate-pinned-fixture"; with { fixture = "tests/_fixtures/_git/element-plus" } }
+    new Dynamic {
+      name = "Run the closed lane under the original work endpoint"
+      run = "node \"$RUNNER_TEMP/canon-callable43-driver/canon-callable43/run.ts\" run"
+    }
+    new Dynamic {
+      name = "Always attempt final custody by the shared final endpoint"
+      `if` = "${{ always() }}"
+      run = #"""
+      if test -f "$RUNNER_TEMP/canon-callable43-driver/canon-callable43/run.ts"; then
+        node "$RUNNER_TEMP/canon-callable43-driver/canon-callable43/run.ts" finalize
+      else
+        mkdir -p "$RUNNER_TEMP/canon-callable43-evidence/$VIZE_CALLABLE43_LANE"
+        printf 'immutable driver staging unavailable\n' > "$RUNNER_TEMP/canon-callable43-evidence/$VIZE_CALLABLE43_LANE/staging-incomplete.txt"
+        exit 1
+      fi
+      """#
+    }
+    new Dynamic {
+      name = "Retain the frozen caller, donor and source-only authority packet"
+      `if` = "${{ always() }}"
+      run = #"""
+      out="$RUNNER_TEMP/canon-callable43-evidence/$VIZE_CALLABLE43_LANE"
+      mkdir -p "$out/driver"
+      if test -d "$RUNNER_TEMP/canon-callable43-driver"; then
+        cp -R "$RUNNER_TEMP/canon-callable43-driver/." "$out/driver/"
+      else
+        exit 1
+      fi
+      """#
+    }
+    new Dynamic {
+      id = "archive"
+      uses = ci.uploadArtifact
+      `if` = "${{ always() }}"
+      with {
+        name = "callable-props-\(lane)-${{ github.run_id }}-${{ github.run_attempt }}"
+        path = "${{ runner.temp }}/canon-callable43-evidence"
+        `if-no-files-found` = "error"
+        `retention-days` = 7
+      }
+    }
+    new Dynamic {
+      name = "Record the actual archive step outcome for terminal API review"
+      `if` = "${{ always() }}"
+      env { VIZE_ARCHIVE_OUTCOME = "${{ steps.archive.outcome }}" }
+      run = #"""
+      node --input-type=module <<'JS'
+      const outcome=process.env.VIZE_ARCHIVE_OUTCOME;
+      console.log(JSON.stringify({archiveStepOutcome:outcome,run:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT,lane:process.env.VIZE_CALLABLE43_LANE,externalTerminalApiReceiptRequired:true}));
+      if(outcome!=='success')process.exitCode=1;
+      JS
+      """#
+    }
+  }
+}
+jobs {
+  main43 = laneJob("main43", "Closed43 observations with original failures retained")
+  sdk7 = laneJob("sdk7", "Separate SDK7 normal owners and two raw constants")
+}

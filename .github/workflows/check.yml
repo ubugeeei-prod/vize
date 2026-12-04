@@ -1,45 +1,71 @@
-# TEMP qualification driver; never merge this workflow override.
-# Generated from .qualification/canon-fixed-native/workflow.pkl.
-name: Canon fixed native consumers
+# TEMP source-only callable observation caller; never merge.
+# Generated from .qualification/canon-callable43/workflow.pkl.
+name: Callable props bounded observations
 on:
   workflow_dispatch: {}
 permissions:
   contents: read
   actions: read
 jobs:
-  consumers:
-    name: Fixed twelve real-Corsa consumers
+  main43:
+    name: Closed43 observations with original failures retained
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 20
     env:
+      VIZE_CALLABLE43_LANE: main43
       CARGO_BUILD_JOBS: "24"
       RUST_TEST_THREADS: "4"
       VIZE_NUXT_CONFIG_ITERATIONS: "100"
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
     steps:
-      - name: Start the work deadline before setup
-        run: printf 'VIZE_FIXED_NATIVE_DEADLINE_MS=%s\n' "$(( $(date +%s) * 1000 + 17 * 60 * 1000 ))" >> "$GITHUB_ENV"
+      - name: Start the shared work clock before checkout or setup
+        run: |-
+          first_step_ms="$(( $(date +%s) * 1000 ))"
+          printf 'VIZE_FIXED_NATIVE_FIRST_STEP_MS=%s\nVIZE_FIXED_NATIVE_DEADLINE_MS=%s\n' "$first_step_ms" "$(( first_step_ms + 17 * 60 * 1000 ))" >> "$GITHUB_ENV"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           ref: ${{ github.workflow_sha }}
-          sparse-checkout: .qualification/canon-fixed-native
-      - name: Stage the immutable driver outside the source checkout
-        run: |-
-          mkdir -p "$RUNNER_TEMP/canon-fixed-native" "$RUNNER_TEMP/canon-fixed-native-evidence"
-          for file in plan.json inventory.ts inventory.test.ts verify.ts run.ts capture.ts capture.test.ts; do
-            cp ".qualification/canon-fixed-native/$file" "$RUNNER_TEMP/canon-fixed-native/$file"
-          done
+          sparse-checkout: |-
+            .qualification/canon-callable43
+            .qualification/canon-fixed-native
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: 24.14.0
           package-manager-cache: false
-      - name: Check fixed inventory refusals
-        run: node --test "$RUNNER_TEMP/canon-fixed-native/inventory.test.ts" "$RUNNER_TEMP/canon-fixed-native/capture.test.ts"
+      - name: Stage verified immutable caller and donor outside the product checkout
+        run: |-
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import { createHash } from 'node:crypto';
+          import { execFileSync } from 'node:child_process';
+          const sha=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+          assert.equal(sha,process.env.GITHUB_SHA); assert.equal(sha,process.env.GITHUB_WORKFLOW_SHA);
+          const destination=path.join(process.env.RUNNER_TEMP,'canon-callable43-driver');
+          const files=execFileSync('git',['ls-files','-z','--','.qualification/canon-callable43','.qualification/canon-fixed-native'],{encoding:'utf8'}).split('\0').filter(Boolean);
+          const images={};
+          for(const file of files){
+            const expected=execFileSync('git',['show',sha+':'+file]);
+            assert.deepEqual(fs.readFileSync(file),expected);
+            const relative=file.slice('.qualification/'.length),target=path.join(destination,relative);
+            fs.mkdirSync(path.dirname(target),{recursive:true});
+            fs.writeFileSync(target,expected,{flag:'wx'});
+            images[relative]={bytes:expected.length,sha256:createHash('sha256').update(expected).digest('hex')};
+          }
+          fs.writeFileSync(path.join(destination,'canon-callable43/staged-driver.sha'),sha+'\n',{flag:'wx'});
+          fs.writeFileSync(path.join(destination,'canon-callable43/staged-files.json'),JSON.stringify(images,null,2)+'\n',{flag:'wx'});
+          fs.mkdirSync(path.join(process.env.RUNNER_TEMP,'canon-callable43-evidence',process.env.VIZE_CALLABLE43_LANE),{recursive:true});
+          JS
+      - name: Require the four original Linux donor controls
+        run: node "$RUNNER_TEMP/canon-callable43-driver/canon-callable43/run.ts" donor
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 68514e7f76ae081326bda8dbd9bb8c469236a8a9
-      - name: Materialize the complete frozen source
+          ref: a79f535af576ba015e57214bfc19e742ed2b2e45
+      - name: Materialize the complete frozen product
         run: git sparse-checkout disable
+      - name: Require all 25 Linux product controls before Cargo
+        run: node "$RUNNER_TEMP/canon-callable43-driver/canon-callable43/run.ts" preflight
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with:
           toolchain: 1.100.0
@@ -67,25 +93,169 @@ jobs:
       - uses: ./.github/actions/hydrate-pinned-fixture
         with:
           fixture: tests/_fixtures/_git/element-plus
-      - name: Execute every fixed native consumer without force-pass
-        run: node "$RUNNER_TEMP/canon-fixed-native/run.ts"
-      - name: Retain the exact protocol and pending snapshots
+      - name: Run the closed lane under the original work endpoint
+        run: node "$RUNNER_TEMP/canon-callable43-driver/canon-callable43/run.ts" run
+      - name: Always attempt final custody by the shared final endpoint
         if: ${{ always() }}
         run: |-
-          out="$RUNNER_TEMP/canon-fixed-native-evidence"
-          mkdir -p "$out/driver"
-          cp "$RUNNER_TEMP/canon-fixed-native/"* "$out/driver/"
-          if test -d crates/vize_canon; then
-            find crates/vize_canon -type f -name '*.snap.new' -print0 > "$out/pending-snapshots.paths0"
-            if test -s "$out/pending-snapshots.paths0"; then
-              tar --null -T "$out/pending-snapshots.paths0" -czf "$out/pending-snapshots.tgz"
-              exit 1
-            fi
+          if test -f "$RUNNER_TEMP/canon-callable43-driver/canon-callable43/run.ts"; then
+            node "$RUNNER_TEMP/canon-callable43-driver/canon-callable43/run.ts" finalize
+          else
+            mkdir -p "$RUNNER_TEMP/canon-callable43-evidence/$VIZE_CALLABLE43_LANE"
+            printf 'immutable driver staging unavailable\n' > "$RUNNER_TEMP/canon-callable43-evidence/$VIZE_CALLABLE43_LANE/staging-incomplete.txt"
+            exit 1
           fi
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - name: Retain the frozen caller, donor and source-only authority packet
+        if: ${{ always() }}
+        run: |-
+          out="$RUNNER_TEMP/canon-callable43-evidence/$VIZE_CALLABLE43_LANE"
+          mkdir -p "$out/driver"
+          if test -d "$RUNNER_TEMP/canon-callable43-driver"; then
+            cp -R "$RUNNER_TEMP/canon-callable43-driver/." "$out/driver/"
+          else
+            exit 1
+          fi
+      - id: archive
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: ${{ always() }}
         with:
-          name: canon-fixed-twelve-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/canon-fixed-native-evidence
+          name: callable-props-main43-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/canon-callable43-evidence
           if-no-files-found: error
           retention-days: 7
+      - name: Record the actual archive step outcome for terminal API review
+        if: ${{ always() }}
+        env:
+          VIZE_ARCHIVE_OUTCOME: ${{ steps.archive.outcome }}
+        run: |-
+          node --input-type=module <<'JS'
+          const outcome=process.env.VIZE_ARCHIVE_OUTCOME;
+          console.log(JSON.stringify({archiveStepOutcome:outcome,run:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT,lane:process.env.VIZE_CALLABLE43_LANE,externalTerminalApiReceiptRequired:true}));
+          if(outcome!=='success')process.exitCode=1;
+          JS
+  sdk7:
+    name: Separate SDK7 normal owners and two raw constants
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 20
+    env:
+      VIZE_CALLABLE43_LANE: sdk7
+      CARGO_BUILD_JOBS: "24"
+      RUST_TEST_THREADS: "4"
+      VIZE_NUXT_CONFIG_ITERATIONS: "100"
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+    steps:
+      - name: Start the shared work clock before checkout or setup
+        run: |-
+          first_step_ms="$(( $(date +%s) * 1000 ))"
+          printf 'VIZE_FIXED_NATIVE_FIRST_STEP_MS=%s\nVIZE_FIXED_NATIVE_DEADLINE_MS=%s\n' "$first_step_ms" "$(( first_step_ms + 17 * 60 * 1000 ))" >> "$GITHUB_ENV"
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.workflow_sha }}
+          sparse-checkout: |-
+            .qualification/canon-callable43
+            .qualification/canon-fixed-native
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.14.0
+          package-manager-cache: false
+      - name: Stage verified immutable caller and donor outside the product checkout
+        run: |-
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import { createHash } from 'node:crypto';
+          import { execFileSync } from 'node:child_process';
+          const sha=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+          assert.equal(sha,process.env.GITHUB_SHA); assert.equal(sha,process.env.GITHUB_WORKFLOW_SHA);
+          const destination=path.join(process.env.RUNNER_TEMP,'canon-callable43-driver');
+          const files=execFileSync('git',['ls-files','-z','--','.qualification/canon-callable43','.qualification/canon-fixed-native'],{encoding:'utf8'}).split('\0').filter(Boolean);
+          const images={};
+          for(const file of files){
+            const expected=execFileSync('git',['show',sha+':'+file]);
+            assert.deepEqual(fs.readFileSync(file),expected);
+            const relative=file.slice('.qualification/'.length),target=path.join(destination,relative);
+            fs.mkdirSync(path.dirname(target),{recursive:true});
+            fs.writeFileSync(target,expected,{flag:'wx'});
+            images[relative]={bytes:expected.length,sha256:createHash('sha256').update(expected).digest('hex')};
+          }
+          fs.writeFileSync(path.join(destination,'canon-callable43/staged-driver.sha'),sha+'\n',{flag:'wx'});
+          fs.writeFileSync(path.join(destination,'canon-callable43/staged-files.json'),JSON.stringify(images,null,2)+'\n',{flag:'wx'});
+          fs.mkdirSync(path.join(process.env.RUNNER_TEMP,'canon-callable43-evidence',process.env.VIZE_CALLABLE43_LANE),{recursive:true});
+          JS
+      - name: Require the four original Linux donor controls
+        run: node "$RUNNER_TEMP/canon-callable43-driver/canon-callable43/run.ts" donor
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: a79f535af576ba015e57214bfc19e742ed2b2e45
+      - name: Materialize the complete frozen product
+        run: git sparse-checkout disable
+      - name: Require all 25 Linux product controls before Cargo
+        run: node "$RUNNER_TEMP/canon-callable43-driver/canon-callable43/run.ts" preflight
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: 1.100.0
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with:
+          wild-version: 0.9.0
+      - uses: ./.github/actions/setup-rust-sticky-cache
+        with:
+          key: nextest-ci
+          cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
+          frontend-jobs: "8"
+      - uses: ./.github/actions/cache-vp-bootstrap
+      - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
+        with:
+          version: 1.8.0
+          node-version-file: package.json
+          cache: true
+          cache-save: false
+          run-install: true
+      - uses: taiki-e/install-action@184183c2401be73c3bf42c2e61268aa5855379c1
+        with:
+          tool: cargo-nextest@0.9.146
+      - name: Install the normal Pkl CLI
+        run: npm install --global @pkl-community/pkl@0.27.2
+      - uses: ./.github/actions/hydrate-pinned-fixture
+        with:
+          fixture: tests/_fixtures/_git/element-plus
+      - name: Run the closed lane under the original work endpoint
+        run: node "$RUNNER_TEMP/canon-callable43-driver/canon-callable43/run.ts" run
+      - name: Always attempt final custody by the shared final endpoint
+        if: ${{ always() }}
+        run: |-
+          if test -f "$RUNNER_TEMP/canon-callable43-driver/canon-callable43/run.ts"; then
+            node "$RUNNER_TEMP/canon-callable43-driver/canon-callable43/run.ts" finalize
+          else
+            mkdir -p "$RUNNER_TEMP/canon-callable43-evidence/$VIZE_CALLABLE43_LANE"
+            printf 'immutable driver staging unavailable\n' > "$RUNNER_TEMP/canon-callable43-evidence/$VIZE_CALLABLE43_LANE/staging-incomplete.txt"
+            exit 1
+          fi
+      - name: Retain the frozen caller, donor and source-only authority packet
+        if: ${{ always() }}
+        run: |-
+          out="$RUNNER_TEMP/canon-callable43-evidence/$VIZE_CALLABLE43_LANE"
+          mkdir -p "$out/driver"
+          if test -d "$RUNNER_TEMP/canon-callable43-driver"; then
+            cp -R "$RUNNER_TEMP/canon-callable43-driver/." "$out/driver/"
+          else
+            exit 1
+          fi
+      - id: archive
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: ${{ always() }}
+        with:
+          name: callable-props-sdk7-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/canon-callable43-evidence
+          if-no-files-found: error
+          retention-days: 7
+      - name: Record the actual archive step outcome for terminal API review
+        if: ${{ always() }}
+        env:
+          VIZE_ARCHIVE_OUTCOME: ${{ steps.archive.outcome }}
+        run: |-
+          node --input-type=module <<'JS'
+          const outcome=process.env.VIZE_ARCHIVE_OUTCOME;
+          console.log(JSON.stringify({archiveStepOutcome:outcome,run:process.env.GITHUB_RUN_ID,attempt:process.env.GITHUB_RUN_ATTEMPT,lane:process.env.VIZE_CALLABLE43_LANE,externalTerminalApiReceiptRequired:true}));
+          if(outcome!=='success')process.exitCode=1;
+          JS

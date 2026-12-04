@@ -1,0 +1,2105 @@
+{
+  "schema": "vize.callablePropsClosedObservationProtocolPlan.v1",
+  "reviewed": false,
+  "executionAllowed": false,
+  "reviewState": "SOURCE_PLAN_ONLY_REFUSE_EXECUTION",
+  "productSource": {
+    "sha": "a79f535af576ba015e57214bfc19e742ed2b2e45",
+    "tree": "25601641837f62c5aae7b0b103e128c2c2a875c7",
+    "state": "SOURCE_PEER_CLEAR_PENDING_WHOLE_CALLER_AND_ROOT_GO",
+    "reviewedRuntimeAncestor": "e53b28006c54abd5698275ab8a0e2dd94a1e0a0a",
+    "transportHistoricalCandidate": "ac56f96d97fbd82f2fdebc8ab62fa44b5f34fb0c",
+    "identitySplitSource": "a79f535af576ba015e57214bfc19e742ed2b2e45",
+    "sourceOnlyReviewPointer": "/tmp/vize-capture-identity-source-review-20261204/source-receipt.json",
+    "noNativeCreditTransferredFromAncestor": true
+  },
+  "callerBinding": {
+    "state": "NOT_YET_IMPLEMENTED_OR_FROZEN",
+    "sha": null,
+    "tree": null,
+    "workflowRef": null,
+    "eventSha": null,
+    "workflowFileSha": null,
+    "runId": null,
+    "attempt": null,
+    "runnerJobId": null,
+    "noWorkflowCreated": true,
+    "noDispatchAuthorized": true
+  },
+  "donor": {
+    "sha": "cb0adc2fd1e3379bf430dcc9406ecf0645421681",
+    "files": [
+      {
+        "path": ".qualification/canon-fixed-native/capture.ts",
+        "bytes": 4532,
+        "sha256": "3f1f28364ab243ae25ded4a44590f17479eacf3d0f36711e266483444fc85b9f",
+        "role": "reuse this existing capture kernel"
+      },
+      {
+        "path": ".qualification/canon-fixed-native/capture.test.ts",
+        "bytes": 3071,
+        "sha256": "5c3903fb8f574d5b65f6620737d00478449a7d8ff8439f4cade372f074b7d008",
+        "role": "reuse exact Linux positive/negative controls"
+      },
+      {
+        "path": ".qualification/canon-fixed-native/run.ts",
+        "bytes": 4832,
+        "sha256": "bbcd01accf0513cf4438f63401f22c3b62414cefa86b103413ccd10023da0646",
+        "role": "source custody/budget flow reference; fixed12 runner is NOT executed for43"
+      },
+      {
+        "path": ".qualification/canon-fixed-native/verify.ts",
+        "bytes": 7375,
+        "sha256": "84d48173cf90aa9ab246580843d5512b75650be54b8c1a6d2c5f3a28edea75ec",
+        "role": "source custody/budget flow reference; fixed12 runner is NOT executed for43"
+      },
+      {
+        "path": ".qualification/canon-fixed-native/inventory.ts",
+        "bytes": 3821,
+        "sha256": "00cf6dd18ad896d16950561e631f450178f406c98143d283fc5037f0886c1d74",
+        "role": "source custody/budget flow reference; fixed12 runner is NOT executed for43"
+      },
+      {
+        "path": ".qualification/canon-fixed-native/workflow.pkl",
+        "bytes": 4207,
+        "sha256": "715a592608d21ffd806ff371fc593c06a92ceef4490bce273138e503e5a5e6d8",
+        "role": "source custody/budget flow reference; fixed12 runner is NOT executed for43"
+      }
+    ],
+    "captureKernelReusedWithoutNewGuardianFramework": true,
+    "runAndVerifyNotReusedVerbatimForDifferentDomain": true,
+    "reportedHostedControlRuns": [
+      "47213132130",
+      "47230300214"
+    ],
+    "reportedEvidenceScope": "CI owner reported positive/negative donor controls; this source-plan task did not download or execute them"
+  },
+  "clocks": {
+    "authority": "first dedicated job step BEFORE either checkout/setup",
+    "hardJobMinutes": 20,
+    "workOffsetMinutes": 17,
+    "finalizationOffsetMinutes": 19,
+    "archiveOffsetMinutes": 20,
+    "sameAbsoluteWorkEpochForAllThreeCohorts": true,
+    "normalAndCollectorShareClock": true,
+    "noLateFifteenMinuteReset": true,
+    "allCargoAndNormalAndCollectorCallsUse": "cb0.capture deadline=FIRST_STEP_WORK_DEADLINE_MS",
+    "finalSourceAndBinaryCallsUse": "existing cb0 finalizing path with deadline=FIRST_STEP_WORK_DEADLINE_MS+120000; no new payloads",
+    "archiveReserveMinutes": 1,
+    "firstStepIsNotGitHubServiceStartedAt": true,
+    "setupOrArchiveGuarantee": "must be checked by whole-caller source review; variable assignment alone is NOT a reservation guarantee"
+  },
+  "prerequisites": [
+    "reviewed===true and executionAllowed===true after root GO; all caller identity fields bound and exact",
+    "exact candidate source peer clear, parent composition frozen/published and actual Product Git HEAD/tree clean before/after; do not silently replace candidate SHA",
+    "dedicated caller uses the hosted cb0 bounded capture flow; ordinary Rust-products tee/spawnSync path is not admitted",
+    "Linux x64 / Node24.14.0; both control batches pass with zero skips BEFORE the first Cargo invocation",
+    "same honest GITHUB_SHA and GITHUB_WORKFLOW_SHA retained throughout; explicit product argument, never environment relabelling",
+    "normal Rust ci profile/default feature recipe, no CARGO_PROFILE_* overrides or -vv build; no arbitrary optimization/toolchain/cache/HOME changes",
+    "actual Corsa ELF/pkg/version and resolved Vue pkg/types/module images frozen; VIZE_TEST_REQUIRE_TSGO=1, disable flag absent",
+    "all artifact and metadata files are raw retained before decoding; any malformed/unknown/duplicate/missing inventory causes refusal, no repair-from-receipt",
+    "caller global AbortController gate stops further payloads even when an interrupted child exits0; unknown group forbids source/hash/assessment",
+    "all three genuine original normal cohorts sealed BEFORE ANY force-pass observer; infrastructure/timeout/cleanup failures never substitute for assertion failures"
+  ],
+  "controls": {
+    "beforeCargo": true,
+    "expectedCurrentProductSourceTests": 25,
+    "requireZeroSkip": true,
+    "productArgv": [
+      "node",
+      "--test",
+      "tests/tooling/capture-callable-props-snapshots.test.ts",
+      "tests/tooling/capture-callable-props-transport.test.ts",
+      "tests/tooling/capture-callable-props-final-status.test.ts",
+      "tests/tooling/capture-callable-props-identity.test.ts"
+    ],
+    "linuxCollectorControls": [
+      "raw descriptors and durable failure status precede decoding",
+      "FD preparation cannot restart the payload endpoint or launch into archive reserve",
+      "exit0 with an initially live descendant remains incomplete after successful cleanup",
+      "unknown EPERM probes cannot erase direct status or qualify undecidable raw writers"
+    ],
+    "donorArgv": [
+      "node",
+      "--test",
+      "TEMP_DRIVER/borrowed/cb0/capture.test.ts"
+    ],
+    "donorControls": [
+      "Linux zero-exit FD capture accepts genuine complete output without a survivor",
+      "Linux FD capture retains invalid UTF-8 and original nonzero status",
+      "Linux work deadline terminates the owned group and retains timeout status",
+      "Linux successful leader with an owned survivor remains a failed capture"
+    ],
+    "combinedCurrentExpectedPassCount": 29,
+    "sourceCountMustBeReviewedAgainOnAnyCandidateChange": true
+  },
+  "providerAndTools": {
+    "node": "24.14.0",
+    "rustc": "1.100.0",
+    "cargo": "1.100.0",
+    "nextest": "0.9.146",
+    "corsaPackage": "@typescript/typescript-linux-x64",
+    "corsaVersion": "7.0.2",
+    "corsaExecutable": "PRODUCT_ROOT/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+    "vueVersion": "3.6.0-beta.10",
+    "versionArgv": [
+      [
+        "rustc",
+        "-Vv"
+      ],
+      [
+        "cargo",
+        "-Vv"
+      ],
+      [
+        "cargo",
+        "nextest",
+        "--version"
+      ],
+      [
+        "CORSA_EXECUTABLE",
+        "--version"
+      ]
+    ],
+    "recordActualResolvedPathsBytesHashes": true,
+    "homePolicy": "preserve original HOME; never use HOME/XDG/TMP overrides as fixture isolation",
+    "environmentPolicy": "record only source-reviewed allowlist, never dump token-bearing whole environment"
+  },
+  "identityRoles": {
+    "product": "actual Git sourceBoundary + Cargo manifest/src/profile/executable + binary hashes + compiled include_bytes unit/capture hashes",
+    "event": "actual inherited GITHUB_SHA at compilation/execution; raw unit head/compiledHead and directory suffix validate this",
+    "workflow": "actual GITHUB_WORKFLOW_SHA retained separately; closed dedicated caller validates its own frozen workflow ref/SHA, no universal production equality assumption",
+    "unitPacketDirectory": "target/nextest/full/canon-unit-projections/RUN-ATTEMPT-EVENT_SHA",
+    "sidecar": "identity-roles.json emitted only AFTER all raw unit packet validations; raw packet bytes untouched",
+    "explicitObserverArgument": "captureCallableProps(PRODUCT_ROOT, COHORT_EVIDENCE_ROOT, cohort, plan.productSource.sha)"
+  },
+  "sourceCustody": {
+    "fourMainReceipts": [
+      "source-admission.json",
+      "source-before.json",
+      "source-after.json",
+      "binary-custody.json"
+    ],
+    "allTrackedLockPaths": [
+      "Cargo.lock",
+      "crates/vize_incremental/providers/graph/Cargo.lock",
+      "editors/vscode/pnpm-lock.yaml",
+      "editors/zed/Cargo.lock",
+      "npm/fresco-native/pnpm-lock.yaml",
+      "pnpm-lock.yaml",
+      "pnpm-workspace.yaml",
+      "tests/_fixtures/_projects/lint-dependencies/naive-ui/pnpm-lock.yaml",
+      "tests/_fixtures/_projects/lint-dependencies/npmx.dev/pnpm-lock.yaml",
+      "tests/_fixtures/byte-custody/pnpm-lock.yaml",
+      "tests/_fixtures/byte-custody/pnpm-workspace.yaml",
+      "tests/_fixtures/differential/typechecker/template-context-undefined-10667/public/pnpm-lock.yaml",
+      "tests/_fixtures/differential/typechecker/template-context-undefined-10667/public/pnpm-workspace.yaml",
+      "tests/_fixtures/performance/lsp-dual-server/provider/pnpm-lock.yaml",
+      "tests/_fixtures/performance/lsp-dual-server/provider/pnpm-workspace.yaml",
+      "tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+      "tests/formal/creusot/Cargo.lock"
+    ],
+    "buildConfigPaths": [
+      "rust-toolchain.toml",
+      ".cargo/config.toml",
+      ".config/nextest.toml"
+    ],
+    "authorityImages": [
+      {
+        "path": "Cargo.lock",
+        "bytes": 133130,
+        "sha256": "422e9a586fb8a251840acdd6dc951151cd67a927b332989f9a90c3f137f80941"
+      },
+      {
+        "path": "crates/vize_incremental/providers/graph/Cargo.lock",
+        "bytes": 47549,
+        "sha256": "0e8634f13a4e6fa0d9b674df546b8bd159256364f4e33b63fd76f20ef4eab282"
+      },
+      {
+        "path": "editors/vscode/pnpm-lock.yaml",
+        "bytes": 150996,
+        "sha256": "d222fbd1af4ca40653fb6866696fc7c7647448434e71bf06ba8014e2d447853f"
+      },
+      {
+        "path": "editors/zed/Cargo.lock",
+        "bytes": 20547,
+        "sha256": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726"
+      },
+      {
+        "path": "npm/fresco-native/pnpm-lock.yaml",
+        "bytes": 454,
+        "sha256": "eabcb5d873ad91199b9c11ce749d16eff78206b84b8790c1695366f9653c4732"
+      },
+      {
+        "path": "pnpm-lock.yaml",
+        "bytes": 1129394,
+        "sha256": "24665ef7e98026fee362254627a6ed617aa70a32a5edd59d40767ba45fdb70ae"
+      },
+      {
+        "path": "pnpm-workspace.yaml",
+        "bytes": 9639,
+        "sha256": "6193e863563f8a6130726efcd4eed6eacea5574bdf67b6bf8cd88cc02a143d2a"
+      },
+      {
+        "path": "tests/_fixtures/_projects/lint-dependencies/naive-ui/pnpm-lock.yaml",
+        "bytes": 382786,
+        "sha256": "7f0f6e0d0c442e60ab7cca2f2ed15d0cb0089e08c6a13facd359725cd3f957c6"
+      },
+      {
+        "path": "tests/_fixtures/_projects/lint-dependencies/npmx.dev/pnpm-lock.yaml",
+        "bytes": 834953,
+        "sha256": "6cdfe35228adac418da3832edec9a3c3a82430202799fadb55d87e9466ed46c5"
+      },
+      {
+        "path": "tests/_fixtures/byte-custody/pnpm-lock.yaml",
+        "bytes": 1129394,
+        "sha256": "8e9f959f88ed2282b9fbb22a38798dfad949f8e948a55d65a75ecec75fbdcb4d"
+      },
+      {
+        "path": "tests/_fixtures/byte-custody/pnpm-workspace.yaml",
+        "bytes": 9639,
+        "sha256": "d9d31b85408085867decc7b173214859795c3bcaee4eba6869aa161da771f803"
+      },
+      {
+        "path": "tests/_fixtures/differential/typechecker/template-context-undefined-10667/public/pnpm-lock.yaml",
+        "bytes": 27968,
+        "sha256": "bdb14594d5bfc5a12c174995be721d221e99ec413e1042a869d82d2f76a4b4ff"
+      },
+      {
+        "path": "tests/_fixtures/differential/typechecker/template-context-undefined-10667/public/pnpm-workspace.yaml",
+        "bytes": 333,
+        "sha256": "db73c6704e804355c3963ecd4b05a57658e2278e6949b0f19d86d0130623f906"
+      },
+      {
+        "path": "tests/_fixtures/performance/lsp-dual-server/provider/pnpm-lock.yaml",
+        "bytes": 33548,
+        "sha256": "5f1dc87891310fdb752ccc562e8811b4da1ba96d5dc666b551efd4d92bff927e"
+      },
+      {
+        "path": "tests/_fixtures/performance/lsp-dual-server/provider/pnpm-workspace.yaml",
+        "bytes": 237,
+        "sha256": "9683f4d83cc01ab0a9d26e36f55dd04fdcb94140ad66e2d30ea7f396f488c11f"
+      },
+      {
+        "path": "tests/external-consumers/armature-tokenizer/baseline/Cargo.lock",
+        "bytes": 28774,
+        "sha256": "b08b8629d9f0c7cac572624e431cd3a5b2d4f7c861320fbff00191da6f90248f"
+      },
+      {
+        "path": "tests/formal/creusot/Cargo.lock",
+        "bytes": 7508,
+        "sha256": "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274"
+      },
+      {
+        "path": "rust-toolchain.toml",
+        "bytes": 133,
+        "sha256": "5c4f5d5814e976d73b393237363dee5bd8c422e901b7a3dcd4c2cffef42049d7"
+      },
+      {
+        "path": ".cargo/config.toml",
+        "bytes": 650,
+        "sha256": "ac9338171844bfa23c11452b0e67caaffe23c1adeca9109c3966ff16dcc9b8f7"
+      },
+      {
+        "path": ".config/nextest.toml",
+        "bytes": 14103,
+        "sha256": "23c0028c780b52d9371e9ab5b9d89fd46af13fd65f42cdd6a37e0407c71771f7"
+      }
+    ],
+    "fullRawGitBeforeAfter": [
+      "git rev-parse HEAD HEAD^{tree}",
+      "git status --porcelain --untracked-files=no",
+      "git diff --no-ext-diff --binary HEAD --",
+      "git ls-files --stage -z"
+    ],
+    "runtimeInputPins": [
+      {
+        "path": "crates/vize_canon/src/virtual_ts/expressions/callback_prop_resolution.rs",
+        "sha256": "fee6aa38de130ad5c04ea50a349fcd87b772f420c52726a439413ccedbdf073f"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+        "sha256": "4d21f37393641a7206bfaa9ff5281a2f0aec215f40a35749c1fa9bde20dd6410"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/helpers/shared_types.rs",
+        "sha256": "6182a33926641cb973fdc7a7e4b10b90567207438fd82ea8e2650a22044bdc81"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/scope/component_prop_checker.rs",
+        "sha256": "68e1a645aa0d05a4b6e87ae725da15148903b3de32f13e04344970b56b418200"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/scope/component_prop_checker/check_helpers.rs",
+        "sha256": "fc43839e8149741c6590c8063d63cd310d26bf6d2b79ff94d15c2acbb24260c0"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/loose_is_listener_tests/current_capture.rs",
+        "sha256": "c9a4ab58fc0dcb497d7ed407e627e9c81e2a8e01fd59590302d63c5ecbc66c19"
+      },
+      {
+        "path": "crates/vize_maestro/tests/davinci_ts40_projection_support/capture.rs",
+        "sha256": "c54c1b2cbdcf00d5a833d309466d61f567a81347c5d3fc4c2d59f54240714751"
+      },
+      {
+        "path": "crates/vize_maestro/tests/davinci_ts40_projection_support/canon.rs",
+        "sha256": "aef614bca4d83ba0e06407140241e7970f67bfd411b868a8ef587360713432c8"
+      },
+      {
+        "path": "crates/vize_maestro/tests/davinci_ts40_projection_support/maestro.rs",
+        "sha256": "9617ee00c7c204c87eeaf6b75ae23b9b8407fc3451f6d6d096302242956bf5b9"
+      },
+      {
+        "path": "tests/_helpers/apps.ts",
+        "sha256": "ae0846a32085b5e11e95fad18a7ea42faea65738c0575fb37222a28d76503422"
+      },
+      {
+        "path": "tests/_helpers/vize-check.ts",
+        "sha256": "4c1164cf79b0702ab245eee321fdf4376d76871bb0165398d75dd8c419b1541b"
+      },
+      {
+        "path": "tests/_helpers/snapshot.ts",
+        "sha256": "490ffec73c0ff08bd51dea5d3bfb5720edf1e2b92331b2c7fe8c69ee0e4feac6"
+      },
+      {
+        "path": "tests/_fixtures/differential/typechecker/loose-listener-context-11600/cases.json",
+        "sha256": "04aa646e015709ff27201c03f0337bf3d1f1898e402dadb7c764b24736635ccd"
+      },
+      {
+        "path": "tests/_fixtures/differential/typechecker/loose-listener-context-11600/LooseTargets.vue.txt",
+        "sha256": "d80f20003db43089c1710197924d01cea3e476b6f2f78b819044841cdfc850c0"
+      },
+      {
+        "path": "tests/_fixtures/differential/typechecker/loose-listener-context-11600/HandlerValues.vue.txt",
+        "sha256": "ff74d69f97f3c58f61fb30a7e1b5e5c3b828dbdb14c174b2dd7f688425c180ba"
+      },
+      {
+        "path": "tests/_fixtures/differential/typechecker/loose-listener-context-11600/RefAndNames.vue.txt",
+        "sha256": "03b995d927e8323257afa972d6e3f57323e0ac2557a439f47982e03f3cda376d"
+      },
+      {
+        "path": "tests/_fixtures/differential/typechecker/loose-listener-context-11600/TypedChild.vue.txt",
+        "sha256": "c9b6f3f54226d26388ed6b64ff8a6952d0b9dd691a22def3b19f77f8eaa2731d"
+      },
+      {
+        "path": "tests/_fixtures/differential/typechecker/loose-listener-context-11600/ZeroChild.vue.txt",
+        "sha256": "6388d0e2dbdac1a27d2f98c1f191bca6fd29042d1c7261af95b52fa6b66b21b0"
+      },
+      {
+        "path": "tests/_fixtures/differential/typechecker/loose-listener-context-11600/GenericChild.vue.txt",
+        "sha256": "d6a50765412654519e7e712abaab94ee4de06344f3649327d40650befde5b9b1"
+      },
+      {
+        "path": "tests/_fixtures/differential/typechecker/loose-listener-context-11600/TypedParent.vue.txt",
+        "sha256": "74c3a44cc6e91b04bb0789775912d4cd624aa5e83829286471d9dd576314df11"
+      },
+      {
+        "path": "tests/_fixtures/davinci-ts40-projection/matrix.json",
+        "sha256": "99fd42a9ae3c411af2180ff8814c5ca0143bc6e51c533039d0dcb5eafa2893fa"
+      },
+      {
+        "path": "tests/_fixtures/davinci-ts40-projection/static-slot-name.vue",
+        "sha256": "fcd5dde4e7f467046e06f62702b5cb6c423a831725c6023b3162f4faca129f6f"
+      },
+      {
+        "path": "tests/_fixtures/davinci-ts40-projection/define-model.vue",
+        "sha256": "6bf785e53e6b55fac7a458337633535b9dd6ad3e94272ce1e6e0af6a4ae6d528"
+      },
+      {
+        "path": "tests/_fixtures/davinci-ts40-projection/parent-local-import.vue",
+        "sha256": "46e0ea11c363d348bc0f2455d8c20fab6a2a3aece1f0160ea2711ff7b94a47a9"
+      }
+    ],
+    "formalCompanions": [
+      {
+        "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_6_button.snap",
+        "bytes": 20399,
+        "sha256": "8189e9bd0ebf37e8936550384f01a94edcfdd3035263bdf3c0af7b76bf5da98c"
+      },
+      {
+        "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__loose_is_listener_tests__loose_is_listener_declared_emit_child.snap",
+        "bytes": 23734,
+        "sha256": "4ae66d4049ee2f4ce98f924ea706e4c55a9cbc270b13237a86576a828d932064"
+      }
+    ],
+    "formalOutputs": [
+      {
+        "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__loose_is_listener_tests__loose_is_listener_declared_emit_parent.snap",
+        "bytes": 40766,
+        "sha256": "7e476174ff341cb596a0c0650d0346b2656a7507d790642c979745c0ae1a3271",
+        "owner": "owner-01",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__loose_is_listener_tests__loose_is_listener_untyped_targets.snap",
+        "bytes": 71648,
+        "sha256": "69b37066590b7806ae85ab68a46d844138eaf97a866fd0a5991ce6a9add1a660",
+        "owner": "owner-02",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_component_prop_checks_respect_same_element_vif_guard.snap",
+        "bytes": 30117,
+        "sha256": "ba12f19a46907656e785ac69036b72ebc3371cbf12a4dff6956b75b1ce991a13",
+        "owner": "owner-03",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_kebab_case_component_names_typed_registry.snap",
+        "bytes": 46258,
+        "sha256": "cfe2a8330b3a3a1ede83c1eb641f75aebf9fbaa9e6b60c129621e99760c94780",
+        "owner": "owner-04",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_reserved_prop_and_hyphenated_slot_names.snap",
+        "bytes": 37865,
+        "sha256": "3a0e7612dda963d8b5566370f977c7dfedace9775abad6ad35bc4ab6181c09a9",
+        "owner": "owner-05",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_scoped_slot_expressions.snap",
+        "bytes": 37363,
+        "sha256": "6020ff3245339325487fc837c13b58ceeb24c055cc8c8f56beb881cac93c970d",
+        "owner": "owner-06",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_vfor_component_props_in_scope.snap",
+        "bytes": 30498,
+        "sha256": "4650b84e58817f239284ba7deb1d290297c670442497b8532df0bd3a6e863c07",
+        "owner": "owner-07",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_vfor_component_props_source_nested_in_vif_is_wrapped_for_narrowing.snap",
+        "bytes": 29964,
+        "sha256": "857eab8a185514d824f24c60ea91657e1b381f30d9e2ff1b8151edb20ac219d9",
+        "owner": "owner-08",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__pruned_helpers.snap",
+        "bytes": 62191,
+        "sha256": "3582611ed88b63888792680c3c185ec4fb6727f467cfa5c0d2282064c614e385",
+        "owner": "owner-09",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__reexported_vue_interface_props_virtual_ts.snap",
+        "bytes": 7819,
+        "sha256": "95a9c60d31f04e3b2bf7ef249a714974d6e6f2b8de797ca45b15c755780ff6ee",
+        "owner": "owner-10",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__register_vue_file_rewrites_child_imports.snap",
+        "bytes": 6748,
+        "sha256": "580ed54963de73cab12f3fe75fda2c7342ae0e498999f16fecdcf859f64a3ec9",
+        "owner": "owner-11",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_dynamic_component.snap",
+        "bytes": 30243,
+        "sha256": "ac81d5445e7d541bb014c14edb0801a8a5f9a2ff61ab14945d8c1b6b58e3f87a",
+        "owner": "owner-12",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_scoped_slots.snap",
+        "bytes": 39556,
+        "sha256": "567f245dc723f9c0b6adae8c1f0e7fdc1d154807803b47f45f5766c17287e181",
+        "owner": "owner-13",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/scope/component_events/snapshots/vize_canon__virtual_ts__scope__component_events__prop_array_share__tests__shared_listener_array_projection.snap",
+        "bytes": 56041,
+        "sha256": "c14a766842736967612616b76a81671ae82b1355a115ac937ba60e8c86939904",
+        "owner": "owner-14",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/scope/event_handler/contextual_listener/snapshots/loose_listener_complete_source_and_diagnostic_mappings.snap",
+        "bytes": 1414364,
+        "sha256": "db343a24bae12c3ce1e45abc5950caf57069314489fcdf0e5bcd00683643bfc6",
+        "owner": "owner-15",
+        "kind": "listener-json"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_0_Child.snap",
+        "bytes": 35940,
+        "sha256": "0ea24279df615739e67e97c5f8b8e610c5346dd2b6644222260edf681e6399c5",
+        "owner": "owner-16",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_1_Child.snap",
+        "bytes": 35956,
+        "sha256": "e5852b014791e54fb57c5075dfea95d8aadc51db54e9999b646a19b043106b0f",
+        "owner": "owner-16",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_2_Child.snap",
+        "bytes": 35962,
+        "sha256": "95bf6f0b797d94dc6b90f01c51171b49e5ebaac97a87d5395b7834004d181721",
+        "owner": "owner-16",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_3_Child.snap",
+        "bytes": 36789,
+        "sha256": "8e26b4a82f63de4ad50bfa4cceff08d6401caf5158514cdbe0f23ff84866c12d",
+        "owner": "owner-16",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_4_Child.snap",
+        "bytes": 35966,
+        "sha256": "3e1f1dcd84120efb8a60ce2ad9446cee4ad8d97f50524f3e74ca225d62f7d899",
+        "owner": "owner-16",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_5_Child.snap",
+        "bytes": 35952,
+        "sha256": "0fb3ce89b773e06dca8380c99ac5b05437b120ae23b752a6106ec8d32fe7138b",
+        "owner": "owner-16",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_7_Transition.snap",
+        "bytes": 29615,
+        "sha256": "a1e7c4ef7483a9caa25e774e29c29124ee0d989405f82aa2bb1d6b0995aa76e3",
+        "owner": "owner-16",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__dynamic_component_names_keep_runtime_keys_open.snap",
+        "bytes": 45338,
+        "sha256": "61fc870c7c6d1a23dca6be9e17ea0c8a9a324332761aa180d13de080f176f337",
+        "owner": "owner-17",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_scope_tests__scope_bound_targets_declare_their_alias_inside_that_scope.snap",
+        "bytes": 53249,
+        "sha256": "aefe5e31000de07796221441810c2f375f03d56bc962ce69ceeee6efc8404deb",
+        "owner": "owner-18",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_fallthrough_listener_modes.snap",
+        "bytes": 83646,
+        "sha256": "3234cf3fc111a9175fa83c76c506e8c0ae01c4711decb602fec5aa559a1733f0",
+        "owner": "owner-19",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_local_import_shadow_keeps_the_original_strict_check_tail.snap",
+        "bytes": 19879,
+        "sha256": "3a86cd1a0974af74a712709ae4afbf123f161fe8773106ded22f07434c8caa73",
+        "owner": "owner-20",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_checks_external_values_with_loose_extra_attributes.snap",
+        "bytes": 49372,
+        "sha256": "faddb151a55cf4a2523b19ac04304a39b998c0b75287b5bb4ad2d7333d090c09",
+        "owner": "owner-21",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_component_event_dollar_event_alias_stays_scoped.snap",
+        "bytes": 27922,
+        "sha256": "2f985bea0a1124f0b56765d9bc3154d9f71e3b1f16c21fe004ada1389a87e09c",
+        "owner": "owner-22",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_component_event_fallback_stays_permissive.snap",
+        "bytes": 69404,
+        "sha256": "a31947ce389a2a848bdaf0c07143a5bf5f78b1f23910fb19af8ba2d9f5e81894",
+        "owner": "owner-23",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_component_event_object_payloads_stay_permissive.snap",
+        "bytes": 28154,
+        "sha256": "a4bcbb465ea8a7ec038bedda97deba2159eb4b9f468d62beb07a6f709f2c8b79",
+        "owner": "owner-24",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_unresolved_component_event_payloads_stay_variadic.snap",
+        "bytes": 30572,
+        "sha256": "e93bf08de59bde3aaa43698d3ef3ea58a5c054078c4686761b90c0c5e42b5fc5",
+        "owner": "owner-25",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_unresolved_keyed_props_are_unchecked_kebab_registry.snap",
+        "bytes": 42303,
+        "sha256": "8d9e3840234c711051ce8dfdf5d9e6f7c57fd6dd5c892bbb04ff2bc452440bdf",
+        "owner": "owner-26",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/tests/vif_chain/snapshots/vize_canon__virtual_ts__tests__vif_chain__repeated_contracts__repeated_emit_resolver_projection.snap",
+        "bytes": 156249,
+        "sha256": "bfa65f3237ebafde45bbdd5a59a337eed0c1fc4da0f07ef26d925d4feb3ae448",
+        "owner": "owner-27",
+        "kind": "rust-debug"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/tests/vif_chain/snapshots/vize_canon__virtual_ts__tests__vif_chain__repeated_contracts__repeated_prop_value_projection.snap",
+        "bytes": 71142,
+        "sha256": "b97ded1cdcffa9ac61eb6e1181664622d69ec4a0dc7e23b57fee8761a8daf00c",
+        "owner": "owner-28",
+        "kind": "rust-debug"
+      },
+      {
+        "path": "crates/vize_canon/src/virtual_ts/tests/vif_chain/snapshots/vize_canon__virtual_ts__tests__vif_chain__repeated_slot_contract__repeated_slot_contract_projection.snap",
+        "bytes": 156253,
+        "sha256": "10a36ce444de2f22cb5331e181b7e9d10018718f93314b19af01153e0488df31",
+        "owner": "owner-29",
+        "kind": "rust-debug"
+      },
+      {
+        "path": "crates/vize_canon/tests/patterned_typechecking/snapshots/patterned_typechecking__patterned_root_virtual_ts.snap",
+        "bytes": 44682,
+        "sha256": "36a59937b830a7de382370adb778e71291161817ee915d6d4e65b02629996663",
+        "owner": "owner-30",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/tests/snapshots/authored_pick_inline_helpers__authored_pick_fresh_name_projection.snap",
+        "bytes": 42513,
+        "sha256": "c26aa372b1b79063ecda6130c3cc7d1e408ef22275c405524e15b45f9a3fb812",
+        "owner": "owner-31",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/tests/snapshots/authored_pick_inline_helpers__authored_pick_projection.snap",
+        "bytes": 43243,
+        "sha256": "3c571d1ff52edd9ab3891ca07163a80355a095e3e06da683c133233e306b7c52",
+        "owner": "owner-32",
+        "kind": "text"
+      },
+      {
+        "path": "crates/vize_canon/tests/snapshots/authored_pick_inline_helpers__uncaptured_pick_projection.snap",
+        "bytes": 43104,
+        "sha256": "d8ca383384f1b3a98152f94ad130258466eab072aa3ded21b4d126cbc6cbc226",
+        "owner": "owner-33",
+        "kind": "text"
+      },
+      {
+        "path": "tests/snapshots/check/__snapshots__/ecosystem-products-check.snap",
+        "bytes": 264941,
+        "sha256": "ce667c11ac421faafcdfcefb22774ccb6cdd89be27dc8d01023698d786bf6b15",
+        "owner": "owner-34",
+        "kind": "ecosystem"
+      },
+      {
+        "path": "crates/vize_maestro/tests/snapshots/davinci_ts40_projection__davinci_ts40__static-slot-name__default.snap",
+        "bytes": 2412,
+        "sha256": "c7ebb1be73964f42ca4a5fd4dc67001372535830c45f693bc170fbdeb62ab302",
+        "owner": "owner-35",
+        "kind": "maestro"
+      },
+      {
+        "path": "crates/vize_maestro/tests/snapshots/davinci_ts40_projection__davinci_ts40__define-model__default.snap",
+        "bytes": 2452,
+        "sha256": "06a54aae4ba0a3ba8c66188e0c976b972d1513f730955197adf5ec983b04262c",
+        "owner": "owner-35",
+        "kind": "maestro"
+      },
+      {
+        "path": "crates/vize_maestro/tests/snapshots/davinci_ts40_projection__davinci_ts40__parent-local-import__default.snap",
+        "bytes": 2391,
+        "sha256": "2852609a2e6c2d1cf3d6b66f392c10e46ecb6b4253916278467b7f346419e941",
+        "owner": "owner-35",
+        "kind": "maestro"
+      }
+    ],
+    "allOwnerSources": [
+      {
+        "id": "owner-01",
+        "path": "crates/vize_canon/src/virtual_ts/loose_is_listener_tests.rs",
+        "sha256": "e2bc8aa7fd4da6786074d37c68f71f47d4a48d9686f904d0ee12a414e418c977"
+      },
+      {
+        "id": "owner-02",
+        "path": "crates/vize_canon/src/virtual_ts/loose_is_listener_tests.rs",
+        "sha256": "e2bc8aa7fd4da6786074d37c68f71f47d4a48d9686f904d0ee12a414e418c977"
+      },
+      {
+        "id": "owner-03",
+        "path": "crates/vize_canon/src/virtual_ts/tests.rs",
+        "sha256": "067a1c0c2a4d993c8f8bdb9c1dcb057e26e813debd3e6b1bdfe39b36facd916f"
+      },
+      {
+        "id": "owner-04",
+        "path": "crates/vize_canon/src/virtual_ts/tests.rs",
+        "sha256": "067a1c0c2a4d993c8f8bdb9c1dcb057e26e813debd3e6b1bdfe39b36facd916f"
+      },
+      {
+        "id": "owner-05",
+        "path": "crates/vize_canon/src/virtual_ts/tests.rs",
+        "sha256": "067a1c0c2a4d993c8f8bdb9c1dcb057e26e813debd3e6b1bdfe39b36facd916f"
+      },
+      {
+        "id": "owner-06",
+        "path": "crates/vize_canon/src/virtual_ts/tests.rs",
+        "sha256": "067a1c0c2a4d993c8f8bdb9c1dcb057e26e813debd3e6b1bdfe39b36facd916f"
+      },
+      {
+        "id": "owner-07",
+        "path": "crates/vize_canon/src/virtual_ts/tests.rs",
+        "sha256": "067a1c0c2a4d993c8f8bdb9c1dcb057e26e813debd3e6b1bdfe39b36facd916f"
+      },
+      {
+        "id": "owner-08",
+        "path": "crates/vize_canon/src/virtual_ts/tests.rs",
+        "sha256": "067a1c0c2a4d993c8f8bdb9c1dcb057e26e813debd3e6b1bdfe39b36facd916f"
+      },
+      {
+        "id": "owner-09",
+        "path": "crates/vize_canon/src/batch/virtual_project/tests.rs",
+        "sha256": "a3c597287ce3118c907202aae1d3c3c493dc47ee1b1e01f970874b22d95df98c"
+      },
+      {
+        "id": "owner-10",
+        "path": "crates/vize_canon/src/batch/virtual_project/tests.rs",
+        "sha256": "a3c597287ce3118c907202aae1d3c3c493dc47ee1b1e01f970874b22d95df98c"
+      },
+      {
+        "id": "owner-11",
+        "path": "crates/vize_canon/src/batch/virtual_project/tests.rs",
+        "sha256": "a3c597287ce3118c907202aae1d3c3c493dc47ee1b1e01f970874b22d95df98c"
+      },
+      {
+        "id": "owner-12",
+        "path": "crates/vize_canon/src/tests.rs",
+        "sha256": "324f6a7893fc64b756f9e221b1405306855a02c47d258b72ef32c64a6472fec0"
+      },
+      {
+        "id": "owner-13",
+        "path": "crates/vize_canon/src/tests.rs",
+        "sha256": "324f6a7893fc64b756f9e221b1405306855a02c47d258b72ef32c64a6472fec0"
+      },
+      {
+        "id": "owner-14",
+        "path": "crates/vize_canon/src/virtual_ts/scope/component_events/prop_array_share.rs",
+        "sha256": "da1e80d5b62ba63032c9e41541b9920fea433f3505fee8c717cada37e6ffcfbb"
+      },
+      {
+        "id": "owner-15",
+        "path": "crates/vize_canon/src/virtual_ts/scope/event_handler/contextual_listener/tests.rs",
+        "sha256": "70309cd999d3b749e5b8ff80199f2a7b7958547a5958a93f1a5218f6e59b9e32"
+      },
+      {
+        "id": "owner-16",
+        "path": "crates/vize_canon/src/virtual_ts/dynamic_component_names_tests.rs",
+        "sha256": "44a135e81ca6351ad0a69e5dd0f2c3b84b171882c93002eae8b6009df6bc4388"
+      },
+      {
+        "id": "owner-17",
+        "path": "crates/vize_canon/src/virtual_ts/dynamic_component_names_tests.rs",
+        "sha256": "44a135e81ca6351ad0a69e5dd0f2c3b84b171882c93002eae8b6009df6bc4388"
+      },
+      {
+        "id": "owner-18",
+        "path": "crates/vize_canon/src/virtual_ts/dynamic_component_scope_tests.rs",
+        "sha256": "ebb0969f772a4c3fafc8d12632e549f3be9220f706c43c84180a696f69e693f2"
+      },
+      {
+        "id": "owner-19",
+        "path": "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+        "sha256": "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb"
+      },
+      {
+        "id": "owner-20",
+        "path": "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+        "sha256": "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb"
+      },
+      {
+        "id": "owner-21",
+        "path": "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+        "sha256": "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb"
+      },
+      {
+        "id": "owner-22",
+        "path": "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+        "sha256": "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb"
+      },
+      {
+        "id": "owner-23",
+        "path": "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+        "sha256": "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb"
+      },
+      {
+        "id": "owner-24",
+        "path": "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+        "sha256": "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb"
+      },
+      {
+        "id": "owner-25",
+        "path": "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+        "sha256": "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb"
+      },
+      {
+        "id": "owner-26",
+        "path": "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+        "sha256": "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb"
+      },
+      {
+        "id": "owner-27",
+        "path": "crates/vize_canon/src/virtual_ts/tests/vif_chain/repeated_contracts.rs",
+        "sha256": "892668706bf4c494bc063fff73038fb64673c0f189b558fc11ed562e4033b29b"
+      },
+      {
+        "id": "owner-28",
+        "path": "crates/vize_canon/src/virtual_ts/tests/vif_chain/repeated_contracts.rs",
+        "sha256": "892668706bf4c494bc063fff73038fb64673c0f189b558fc11ed562e4033b29b"
+      },
+      {
+        "id": "owner-29",
+        "path": "crates/vize_canon/src/virtual_ts/tests/vif_chain/repeated_slot_contract.rs",
+        "sha256": "a054427cdd0ca21614f11c5c8b999ba0fcca643cb71d8d1576385fbec3cc6d84"
+      },
+      {
+        "id": "owner-30",
+        "path": "crates/vize_canon/tests/patterned_typechecking/main.rs",
+        "sha256": "94e3816cc5c5177acbcf24ae122d954cee3daf9b684881fe1df9b405707b1760"
+      },
+      {
+        "id": "owner-31",
+        "path": "crates/vize_canon/tests/authored_pick_inline_helpers.rs",
+        "sha256": "56541fe8c5fbca08148988ad9bc99df2e8654be8ccd2dd3d86728d3af8f70261"
+      },
+      {
+        "id": "owner-32",
+        "path": "crates/vize_canon/tests/authored_pick_inline_helpers.rs",
+        "sha256": "56541fe8c5fbca08148988ad9bc99df2e8654be8ccd2dd3d86728d3af8f70261"
+      },
+      {
+        "id": "owner-33",
+        "path": "crates/vize_canon/tests/authored_pick_inline_helpers.rs",
+        "sha256": "56541fe8c5fbca08148988ad9bc99df2e8654be8ccd2dd3d86728d3af8f70261"
+      },
+      {
+        "id": "owner-34",
+        "path": "tests/snapshots/check/ecosystem-products.ts",
+        "sha256": "55befa4c5725d745e61148460646aa3ad0541e6a835c64cbe2e9eef25daa9785"
+      },
+      {
+        "id": "owner-35",
+        "path": "crates/vize_maestro/tests/davinci_ts40_projection.rs",
+        "sha256": "f33ecd1982aa9b7a8cd6b943683b99d9922d93a08bbdd18ab98bb519d8fd4156"
+      }
+    ],
+    "binaryMetadataHashesBeforeAfter": true,
+    "providerAndToolImagesBeforeAfter": true,
+    "finalSourceAttempt": "finally only after confirmed payload group drain; unavailable/failed final custody is explicit incomplete, never success"
+  },
+  "packetFamilies": {
+    "text": {
+      "outputs": 35,
+      "wholeGeneratedTs": true,
+      "earlyGolden": "retain raw current-unit JSON + VIZE_GOLDEN_CAPTURE loose-targets.ts before plain assertion; no substitute reference"
+    },
+    "repeatedDebug": {
+      "outputs": 3,
+      "recordsPerOutput": 2,
+      "hoistModes": [
+        false,
+        true
+      ],
+      "wholeCodeMappingsSubspansAndSemanticLinks": true,
+      "authoredCoordinatesUnchanged": true
+    },
+    "listener": {
+      "outputs": 1,
+      "variants": 28,
+      "inputFiles": 7,
+      "preserveUnusedModes": [
+        false,
+        true
+      ],
+      "sharedModuleModes": [
+        false,
+        true
+      ],
+      "sourceContractFlagsDiagnosticsMappingsDirectivesAndSemanticLinks": true,
+      "coordinateUnit": "UTF-8 bytes"
+    },
+    "maestro": {
+      "outputs": 3,
+      "ownerMatrixFixtures": 12,
+      "retainEntireExclusiveRawHookTree": true,
+      "sourceCanonPrePostImportMapsExhaustiveProbesMapperDiagnosticsLinksHitsDocumentTexts": true,
+      "unknownSibling": "retain and FAIL; never silently expand35/43"
+    },
+    "ecosystem": {
+      "outputs": 1,
+      "fileCount": 9,
+      "wholeVirtualTsAndDiagnosticStrings": true,
+      "errorWarningNonnegativeAndSeverityClosed": true,
+      "programMetadata": "OMITTED_BY_OWNING_SERIALIZER",
+      "fullCliCredit": false
+    },
+    "currentUnit": {
+      "freshPacketsPerTypecheckerRun": 3,
+      "typedOwnerPackets": 2,
+      "untypedOwnerPackets": 1,
+      "normalAndObserverSeparatePhaseAttribution": true,
+      "rawIdentityRole": "honest EVENT_SHA; actual PRODUCT_SHA custody is separate, no raw rewrite"
+    }
+  },
+  "cohorts": [
+    {
+      "id": "typechecker",
+      "expectedOwners": 33,
+      "expectedOutputs": 39,
+      "packages": [
+        "vize_canon"
+      ],
+      "build": {
+        "label": "build-typechecker",
+        "argv": [
+          "cargo",
+          "test",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize_canon",
+          "--lib",
+          "--test",
+          "patterned_typechecking",
+          "--test",
+          "authored_pick_inline_helpers",
+          "--no-run",
+          "--message-format=json-render-diagnostics"
+        ],
+        "cwd": "PRODUCT_ROOT",
+        "captureKernel": "cb0.capture",
+        "deadline": "FIRST_STEP_WORK_DEADLINE_MS",
+        "stdoutRole": "verbatim Cargo artifact JSON; copy byte-exact to this cohort evidence/cargo.jsonl only after original status/group files exist",
+        "metadataParser": "fatal UTF-8; every nonblank line JSON object; exact package/manifest/src_path/kind/profile.test/executable containment; contradictory duplicate executable artifacts refuse",
+        "mustPass": true,
+        "noVerboseBuildFlags": true,
+        "noMetadataConcatenationAcrossBuilds": true
+      },
+      "binaries": [
+        {
+          "id": "canon",
+          "package": "vize_canon",
+          "target": "vize_canon",
+          "kind": "lib",
+          "test": true,
+          "source": "src/lib.rs"
+        },
+        {
+          "id": "patterned_typechecking",
+          "package": "vize_canon",
+          "target": "patterned_typechecking",
+          "kind": "test",
+          "test": true,
+          "source": "tests/patterned_typechecking/main.rs"
+        },
+        {
+          "id": "authored_pick_inline_helpers",
+          "package": "vize_canon",
+          "target": "authored_pick_inline_helpers",
+          "kind": "test",
+          "test": true,
+          "source": "tests/authored_pick_inline_helpers.rs"
+        }
+      ],
+      "owners": [
+        {
+          "id": "owner-01",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::loose_is_listener_tests::loose_is_listener_typed_emit_keeps_declared_payload",
+          "source": "crates/vize_canon/src/virtual_ts/loose_is_listener_tests.rs",
+          "sourceSha256": "e2bc8aa7fd4da6786074d37c68f71f47d4a48d9686f904d0ee12a414e418c977"
+        },
+        {
+          "id": "owner-02",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::loose_is_listener_tests::loose_is_listener_projection_keeps_all_untyped_targets",
+          "source": "crates/vize_canon/src/virtual_ts/loose_is_listener_tests.rs",
+          "sourceSha256": "e2bc8aa7fd4da6786074d37c68f71f47d4a48d9686f904d0ee12a414e418c977"
+        },
+        {
+          "id": "owner-03",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::tests::test_component_prop_checks_respect_same_element_vif_guard",
+          "source": "crates/vize_canon/src/virtual_ts/tests.rs",
+          "sourceSha256": "067a1c0c2a4d993c8f8bdb9c1dcb057e26e813debd3e6b1bdfe39b36facd916f"
+        },
+        {
+          "id": "owner-04",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::tests::test_kebab_case_component_names_are_sanitized_in_type_helpers",
+          "source": "crates/vize_canon/src/virtual_ts/tests.rs",
+          "sourceSha256": "067a1c0c2a4d993c8f8bdb9c1dcb057e26e813debd3e6b1bdfe39b36facd916f"
+        },
+        {
+          "id": "owner-05",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::tests::test_reserved_prop_and_hyphenated_slot_names",
+          "source": "crates/vize_canon/src/virtual_ts/tests.rs",
+          "sourceSha256": "067a1c0c2a4d993c8f8bdb9c1dcb057e26e813debd3e6b1bdfe39b36facd916f"
+        },
+        {
+          "id": "owner-06",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::tests::test_scoped_slot_expressions",
+          "source": "crates/vize_canon/src/virtual_ts/tests.rs",
+          "sourceSha256": "067a1c0c2a4d993c8f8bdb9c1dcb057e26e813debd3e6b1bdfe39b36facd916f"
+        },
+        {
+          "id": "owner-07",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::tests::test_vfor_component_props_in_scope",
+          "source": "crates/vize_canon/src/virtual_ts/tests.rs",
+          "sourceSha256": "067a1c0c2a4d993c8f8bdb9c1dcb057e26e813debd3e6b1bdfe39b36facd916f"
+        },
+        {
+          "id": "owner-08",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::tests::test_vfor_component_props_source_nested_in_vif_is_wrapped_for_narrowing",
+          "source": "crates/vize_canon/src/virtual_ts/tests.rs",
+          "sourceSha256": "067a1c0c2a4d993c8f8bdb9c1dcb057e26e813debd3e6b1bdfe39b36facd916f"
+        },
+        {
+          "id": "owner-09",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "batch::virtual_project::tests::materialize_prunes_stale_virtual_project_entries",
+          "source": "crates/vize_canon/src/batch/virtual_project/tests.rs",
+          "sourceSha256": "a3c597287ce3118c907202aae1d3c3c493dc47ee1b1e01f970874b22d95df98c"
+        },
+        {
+          "id": "owner-10",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "batch::virtual_project::tests::test_virtual_ts_exposes_props_from_reexported_vue_interface",
+          "source": "crates/vize_canon/src/batch/virtual_project/tests.rs",
+          "sourceSha256": "a3c597287ce3118c907202aae1d3c3c493dc47ee1b1e01f970874b22d95df98c"
+        },
+        {
+          "id": "owner-11",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "batch::virtual_project::tests::test_register_vue_file_rewrites_child_imports",
+          "source": "crates/vize_canon/src/batch/virtual_project/tests.rs",
+          "sourceSha256": "a3c597287ce3118c907202aae1d3c3c493dc47ee1b1e01f970874b22d95df98c"
+        },
+        {
+          "id": "owner-12",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "tests::virtual_ts_tests::snapshot_virtual_ts_dynamic_component",
+          "source": "crates/vize_canon/src/tests.rs",
+          "sourceSha256": "324f6a7893fc64b756f9e221b1405306855a02c47d258b72ef32c64a6472fec0"
+        },
+        {
+          "id": "owner-13",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "tests::virtual_ts_tests::snapshot_virtual_ts_scoped_slots",
+          "source": "crates/vize_canon/src/tests.rs",
+          "sourceSha256": "324f6a7893fc64b756f9e221b1405306855a02c47d258b72ef32c64a6472fec0"
+        },
+        {
+          "id": "owner-14",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::scope::component_events::prop_array_share::tests::listeners_share_one_constructor_props_tuple",
+          "source": "crates/vize_canon/src/virtual_ts/scope/component_events/prop_array_share.rs",
+          "sourceSha256": "da1e80d5b62ba63032c9e41541b9920fea433f3505fee8c717cada37e6ffcfbb"
+        },
+        {
+          "id": "owner-15",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::scope::event_handler::contextual_listener::tests::contextual_listener_complete_projection_and_mapping_packets",
+          "source": "crates/vize_canon/src/virtual_ts/scope/event_handler/contextual_listener/tests.rs",
+          "sourceSha256": "70309cd999d3b749e5b8ff80199f2a7b7958547a5958a93f1a5218f6e59b9e32"
+        },
+        {
+          "id": "owner-16",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::dynamic_component_names_tests::computed_component_event_names_never_become_static_listener_types",
+          "source": "crates/vize_canon/src/virtual_ts/dynamic_component_names_tests.rs",
+          "sourceSha256": "44a135e81ca6351ad0a69e5dd0f2c3b84b171882c93002eae8b6009df6bc4388"
+        },
+        {
+          "id": "owner-17",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::dynamic_component_names_tests::dynamic_prop_names_do_not_become_static_component_contract_keys",
+          "source": "crates/vize_canon/src/virtual_ts/dynamic_component_names_tests.rs",
+          "sourceSha256": "44a135e81ca6351ad0a69e5dd0f2c3b84b171882c93002eae8b6009df6bc4388"
+        },
+        {
+          "id": "owner-18",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::dynamic_component_scope_tests::scope_bound_targets_declare_their_alias_inside_that_scope",
+          "source": "crates/vize_canon/src/virtual_ts/dynamic_component_scope_tests.rs",
+          "sourceSha256": "ebb0969f772a4c3fafc8d12632e549f3be9220f706c43c84180a696f69e693f2"
+        },
+        {
+          "id": "owner-19",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::legacy_vue2_vuetify_tests::legacy_vue2_fallthrough_listener_payloads_remain_explicit_only",
+          "source": "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+          "sourceSha256": "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb"
+        },
+        {
+          "id": "owner-20",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::legacy_vue2_vuetify_tests::legacy_local_import_shadow_keeps_the_original_strict_check_tail",
+          "source": "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+          "sourceSha256": "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb"
+        },
+        {
+          "id": "owner-21",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::legacy_vue2_vuetify_tests::legacy_vue2_checks_external_values_with_loose_extra_attributes",
+          "source": "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+          "sourceSha256": "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb"
+        },
+        {
+          "id": "owner-22",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::legacy_vue2_vuetify_tests::legacy_vue2_component_event_dollar_event_alias_stays_scoped",
+          "source": "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+          "sourceSha256": "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb"
+        },
+        {
+          "id": "owner-23",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::legacy_vue2_vuetify_tests::legacy_vue2_component_event_fallback_stays_permissive",
+          "source": "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+          "sourceSha256": "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb"
+        },
+        {
+          "id": "owner-24",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::legacy_vue2_vuetify_tests::legacy_vue2_component_event_object_payloads_stay_permissive",
+          "source": "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+          "sourceSha256": "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb"
+        },
+        {
+          "id": "owner-25",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::legacy_vue2_vuetify_tests::legacy_vue2_unresolved_component_event_payloads_stay_variadic",
+          "source": "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+          "sourceSha256": "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb"
+        },
+        {
+          "id": "owner-26",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::legacy_vue2_vuetify_tests::legacy_vue2_unresolved_keyed_props_are_unchecked",
+          "source": "crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs",
+          "sourceSha256": "3cb962e893e139bdb588d75a295910335a20b3cfc7e1f1e24da59badb5b718fb"
+        },
+        {
+          "id": "owner-27",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::tests::vif_chain::repeated_contracts::repeated_emit_resolver_is_emitted_once",
+          "source": "crates/vize_canon/src/virtual_ts/tests/vif_chain/repeated_contracts.rs",
+          "sourceSha256": "892668706bf4c494bc063fff73038fb64673c0f189b558fc11ed562e4033b29b"
+        },
+        {
+          "id": "owner-28",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::tests::vif_chain::repeated_contracts::repeated_prop_value_type_is_emitted_once",
+          "source": "crates/vize_canon/src/virtual_ts/tests/vif_chain/repeated_contracts.rs",
+          "sourceSha256": "892668706bf4c494bc063fff73038fb64673c0f189b558fc11ed562e4033b29b"
+        },
+        {
+          "id": "owner-29",
+          "cohort": "typechecker",
+          "binary": "canon",
+          "filter": "virtual_ts::tests::vif_chain::repeated_slot_contract::repeated_slot_contract_is_emitted_once",
+          "source": "crates/vize_canon/src/virtual_ts/tests/vif_chain/repeated_slot_contract.rs",
+          "sourceSha256": "a054427cdd0ca21614f11c5c8b999ba0fcca643cb71d8d1576385fbec3cc6d84"
+        },
+        {
+          "id": "owner-30",
+          "cohort": "typechecker",
+          "binary": "patterned_typechecking",
+          "filter": "root_pattern_generates_typed_scopes_and_authored_mappings",
+          "source": "crates/vize_canon/tests/patterned_typechecking/main.rs",
+          "sourceSha256": "94e3816cc5c5177acbcf24ae122d954cee3daf9b684881fe1df9b405707b1760"
+        },
+        {
+          "id": "owner-31",
+          "cohort": "typechecker",
+          "binary": "authored_pick_inline_helpers",
+          "filter": "authored_pick_alias_keeps_a_fresh_name_when_the_owned_alias_is_taken",
+          "source": "crates/vize_canon/tests/authored_pick_inline_helpers.rs",
+          "sourceSha256": "56541fe8c5fbca08148988ad9bc99df2e8654be8ccd2dd3d86728d3af8f70261"
+        },
+        {
+          "id": "owner-32",
+          "cohort": "typechecker",
+          "binary": "authored_pick_inline_helpers",
+          "filter": "authored_pick_alias_does_not_capture_inline_helper_references",
+          "source": "crates/vize_canon/tests/authored_pick_inline_helpers.rs",
+          "sourceSha256": "56541fe8c5fbca08148988ad9bc99df2e8654be8ccd2dd3d86728d3af8f70261"
+        },
+        {
+          "id": "owner-33",
+          "cohort": "typechecker",
+          "binary": "authored_pick_inline_helpers",
+          "filter": "components_without_an_authored_pick_keep_the_builtin_spelling",
+          "source": "crates/vize_canon/tests/authored_pick_inline_helpers.rs",
+          "sourceSha256": "56541fe8c5fbca08148988ad9bc99df2e8654be8ccd2dd3d86728d3af8f70261"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__loose_is_listener_tests__loose_is_listener_declared_emit_parent.snap",
+          "bytes": 40766,
+          "sha256": "7e476174ff341cb596a0c0650d0346b2656a7507d790642c979745c0ae1a3271",
+          "owner": "owner-01",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__loose_is_listener_tests__loose_is_listener_untyped_targets.snap",
+          "bytes": 71648,
+          "sha256": "69b37066590b7806ae85ab68a46d844138eaf97a866fd0a5991ce6a9add1a660",
+          "owner": "owner-02",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_component_prop_checks_respect_same_element_vif_guard.snap",
+          "bytes": 30117,
+          "sha256": "ba12f19a46907656e785ac69036b72ebc3371cbf12a4dff6956b75b1ce991a13",
+          "owner": "owner-03",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_kebab_case_component_names_typed_registry.snap",
+          "bytes": 46258,
+          "sha256": "cfe2a8330b3a3a1ede83c1eb641f75aebf9fbaa9e6b60c129621e99760c94780",
+          "owner": "owner-04",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_reserved_prop_and_hyphenated_slot_names.snap",
+          "bytes": 37865,
+          "sha256": "3a0e7612dda963d8b5566370f977c7dfedace9775abad6ad35bc4ab6181c09a9",
+          "owner": "owner-05",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_scoped_slot_expressions.snap",
+          "bytes": 37363,
+          "sha256": "6020ff3245339325487fc837c13b58ceeb24c055cc8c8f56beb881cac93c970d",
+          "owner": "owner-06",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_vfor_component_props_in_scope.snap",
+          "bytes": 30498,
+          "sha256": "4650b84e58817f239284ba7deb1d290297c670442497b8532df0bd3a6e863c07",
+          "owner": "owner-07",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/snapshots/vize_canon__virtual_ts__tests__virtual_ts_vfor_component_props_source_nested_in_vif_is_wrapped_for_narrowing.snap",
+          "bytes": 29964,
+          "sha256": "857eab8a185514d824f24c60ea91657e1b381f30d9e2ff1b8151edb20ac219d9",
+          "owner": "owner-08",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__pruned_helpers.snap",
+          "bytes": 62191,
+          "sha256": "3582611ed88b63888792680c3c185ec4fb6727f467cfa5c0d2282064c614e385",
+          "owner": "owner-09",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__reexported_vue_interface_props_virtual_ts.snap",
+          "bytes": 7819,
+          "sha256": "95a9c60d31f04e3b2bf7ef249a714974d6e6f2b8de797ca45b15c755780ff6ee",
+          "owner": "owner-10",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__register_vue_file_rewrites_child_imports.snap",
+          "bytes": 6748,
+          "sha256": "580ed54963de73cab12f3fe75fda2c7342ae0e498999f16fecdcf859f64a3ec9",
+          "owner": "owner-11",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_dynamic_component.snap",
+          "bytes": 30243,
+          "sha256": "ac81d5445e7d541bb014c14edb0801a8a5f9a2ff61ab14945d8c1b6b58e3f87a",
+          "owner": "owner-12",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/snapshots/vize_canon__tests__virtual_ts_tests__virtual_ts_scoped_slots.snap",
+          "bytes": 39556,
+          "sha256": "567f245dc723f9c0b6adae8c1f0e7fdc1d154807803b47f45f5766c17287e181",
+          "owner": "owner-13",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/scope/component_events/snapshots/vize_canon__virtual_ts__scope__component_events__prop_array_share__tests__shared_listener_array_projection.snap",
+          "bytes": 56041,
+          "sha256": "c14a766842736967612616b76a81671ae82b1355a115ac937ba60e8c86939904",
+          "owner": "owner-14",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/scope/event_handler/contextual_listener/snapshots/loose_listener_complete_source_and_diagnostic_mappings.snap",
+          "bytes": 1414364,
+          "sha256": "db343a24bae12c3ce1e45abc5950caf57069314489fcdf0e5bcd00683643bfc6",
+          "owner": "owner-15",
+          "kind": "listener-json"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_0_Child.snap",
+          "bytes": 35940,
+          "sha256": "0ea24279df615739e67e97c5f8b8e610c5346dd2b6644222260edf681e6399c5",
+          "owner": "owner-16",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_1_Child.snap",
+          "bytes": 35956,
+          "sha256": "e5852b014791e54fb57c5075dfea95d8aadc51db54e9999b646a19b043106b0f",
+          "owner": "owner-16",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_2_Child.snap",
+          "bytes": 35962,
+          "sha256": "95bf6f0b797d94dc6b90f01c51171b49e5ebaac97a87d5395b7834004d181721",
+          "owner": "owner-16",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_3_Child.snap",
+          "bytes": 36789,
+          "sha256": "8e26b4a82f63de4ad50bfa4cceff08d6401caf5158514cdbe0f23ff84866c12d",
+          "owner": "owner-16",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_4_Child.snap",
+          "bytes": 35966,
+          "sha256": "3e1f1dcd84120efb8a60ce2ad9446cee4ad8d97f50524f3e74ca225d62f7d899",
+          "owner": "owner-16",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_5_Child.snap",
+          "bytes": 35952,
+          "sha256": "0fb3ce89b773e06dca8380c99ac5b05437b120ae23b752a6106ec8d32fe7138b",
+          "owner": "owner-16",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__computed_component_event_name_7_Transition.snap",
+          "bytes": 29615,
+          "sha256": "a1e7c4ef7483a9caa25e774e29c29124ee0d989405f82aa2bb1d6b0995aa76e3",
+          "owner": "owner-16",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_names_tests__dynamic_component_names_keep_runtime_keys_open.snap",
+          "bytes": 45338,
+          "sha256": "61fc870c7c6d1a23dca6be9e17ea0c8a9a324332761aa180d13de080f176f337",
+          "owner": "owner-17",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__dynamic_component_scope_tests__scope_bound_targets_declare_their_alias_inside_that_scope.snap",
+          "bytes": 53249,
+          "sha256": "aefe5e31000de07796221441810c2f375f03d56bc962ce69ceeee6efc8404deb",
+          "owner": "owner-18",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_fallthrough_listener_modes.snap",
+          "bytes": 83646,
+          "sha256": "3234cf3fc111a9175fa83c76c506e8c0ae01c4711decb602fec5aa559a1733f0",
+          "owner": "owner-19",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_local_import_shadow_keeps_the_original_strict_check_tail.snap",
+          "bytes": 19879,
+          "sha256": "3a86cd1a0974af74a712709ae4afbf123f161fe8773106ded22f07434c8caa73",
+          "owner": "owner-20",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_checks_external_values_with_loose_extra_attributes.snap",
+          "bytes": 49372,
+          "sha256": "faddb151a55cf4a2523b19ac04304a39b998c0b75287b5bb4ad2d7333d090c09",
+          "owner": "owner-21",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_component_event_dollar_event_alias_stays_scoped.snap",
+          "bytes": 27922,
+          "sha256": "2f985bea0a1124f0b56765d9bc3154d9f71e3b1f16c21fe004ada1389a87e09c",
+          "owner": "owner-22",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_component_event_fallback_stays_permissive.snap",
+          "bytes": 69404,
+          "sha256": "a31947ce389a2a848bdaf0c07143a5bf5f78b1f23910fb19af8ba2d9f5e81894",
+          "owner": "owner-23",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_component_event_object_payloads_stay_permissive.snap",
+          "bytes": 28154,
+          "sha256": "a4bcbb465ea8a7ec038bedda97deba2159eb4b9f468d62beb07a6f709f2c8b79",
+          "owner": "owner-24",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_unresolved_component_event_payloads_stay_variadic.snap",
+          "bytes": 30572,
+          "sha256": "e93bf08de59bde3aaa43698d3ef3ea58a5c054078c4686761b90c0c5e42b5fc5",
+          "owner": "owner-25",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_unresolved_keyed_props_are_unchecked_kebab_registry.snap",
+          "bytes": 42303,
+          "sha256": "8d9e3840234c711051ce8dfdf5d9e6f7c57fd6dd5c892bbb04ff2bc452440bdf",
+          "owner": "owner-26",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/tests/vif_chain/snapshots/vize_canon__virtual_ts__tests__vif_chain__repeated_contracts__repeated_emit_resolver_projection.snap",
+          "bytes": 156249,
+          "sha256": "bfa65f3237ebafde45bbdd5a59a337eed0c1fc4da0f07ef26d925d4feb3ae448",
+          "owner": "owner-27",
+          "kind": "rust-debug"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/tests/vif_chain/snapshots/vize_canon__virtual_ts__tests__vif_chain__repeated_contracts__repeated_prop_value_projection.snap",
+          "bytes": 71142,
+          "sha256": "b97ded1cdcffa9ac61eb6e1181664622d69ec4a0dc7e23b57fee8761a8daf00c",
+          "owner": "owner-28",
+          "kind": "rust-debug"
+        },
+        {
+          "path": "crates/vize_canon/src/virtual_ts/tests/vif_chain/snapshots/vize_canon__virtual_ts__tests__vif_chain__repeated_slot_contract__repeated_slot_contract_projection.snap",
+          "bytes": 156253,
+          "sha256": "10a36ce444de2f22cb5331e181b7e9d10018718f93314b19af01153e0488df31",
+          "owner": "owner-29",
+          "kind": "rust-debug"
+        },
+        {
+          "path": "crates/vize_canon/tests/patterned_typechecking/snapshots/patterned_typechecking__patterned_root_virtual_ts.snap",
+          "bytes": 44682,
+          "sha256": "36a59937b830a7de382370adb778e71291161817ee915d6d4e65b02629996663",
+          "owner": "owner-30",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/tests/snapshots/authored_pick_inline_helpers__authored_pick_fresh_name_projection.snap",
+          "bytes": 42513,
+          "sha256": "c26aa372b1b79063ecda6130c3cc7d1e408ef22275c405524e15b45f9a3fb812",
+          "owner": "owner-31",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/tests/snapshots/authored_pick_inline_helpers__authored_pick_projection.snap",
+          "bytes": 43243,
+          "sha256": "3c571d1ff52edd9ab3891ca07163a80355a095e3e06da683c133233e306b7c52",
+          "owner": "owner-32",
+          "kind": "text"
+        },
+        {
+          "path": "crates/vize_canon/tests/snapshots/authored_pick_inline_helpers__uncaptured_pick_projection.snap",
+          "bytes": 43104,
+          "sha256": "d8ca383384f1b3a98152f94ad130258466eab072aa3ded21b4d126cbc6cbc226",
+          "owner": "owner-33",
+          "kind": "text"
+        }
+      ],
+      "normal": {
+        "phase": "ALL three normal owner cohorts finish and genuinely FAIL before ANY force-pass observer",
+        "environment": {
+          "INSTA_UPDATE": "new (pending .snap.new only; unchanged formal expectations and ordinary rejection)",
+          "INSTA_FORCE_PASS": "0",
+          "UPDATE_SNAPSHOTS": "ABSENT",
+          "NEXTEST_PROFILE": "full",
+          "COHORT": "typechecker",
+          "VIZE_TEST_REQUIRE_TSGO": "1",
+          "VIZE_TEST_DISABLE_TSGO": "ABSENT",
+          "GITHUB_WORKSPACE": "PRODUCT_ROOT",
+          "GITHUB_SHA": "honest DRIVER_EVENT_SHA unchanged",
+          "GITHUB_WORKFLOW_SHA": "honest DRIVER_WORKFLOW_SHA unchanged"
+        },
+        "cwd": "PRODUCT_ROOT, matching the frozen collector direct-owner recipe; record package manifest root separately and require source-peer agreement on roots",
+        "rustArgv": [
+          "ACTUAL_SELECTED_BINARY",
+          "EXACT_FILTER",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "nodeArgv": null,
+        "rawStatusBeforeDecode": true,
+        "completeEverySelectedOwnerEvenAfterAnAssertionFailure": true,
+        "requireExactlyOneExecutedTargetLeaf": true,
+        "rejectIgnoredOrZeroTarget": true,
+        "allowedCompletedFailureStatus": 101,
+        "signalSpawnDeadlineCleanupFailureIsNotAnAssertionFailure": true,
+        "genuineOriginalFailureRequiredBeforeObserver": true,
+        "allNormalOwnersPassing": "retain actual PASS, REFUSE that observer cohort; this closed all-three-fail campaign holds ANY force-pass admission and gains no43 credit; never fabricate the failure flag",
+        "rawHooks": {
+          "VIZE_GOLDEN_CAPTURE": "COHORT_EVIDENCE/normal/OWNER_ID/hooks/golden",
+          "VIZE_LOOSE_LISTENER_PACKET_DIR": "COHORT_EVIDENCE/normal/OWNER_ID/hooks/listener",
+          "VIZE_TEMPLATE_EMIT_TS40_CAPTURE": "COHORT_EVIDENCE/normal/OWNER_ID/hooks/maestro",
+          "partialNormalPacketIsRetainedAsPartial": true,
+          "noBehaviorOrExpectationChanges": true
+        }
+      },
+      "phaseContext": {
+        "repositoryRoot": "PRODUCT_ROOT",
+        "crateManifestRoot": "PRODUCT_ROOT/crates/vize_canon",
+        "commandCwd": "PRODUCT_ROOT",
+        "cargoManifestDirEnvironment": "PRODUCT_ROOT/crates/vize_canon",
+        "corsaPath": "actual frozen Corsa ELF",
+        "vizeBin": "not injected",
+        "corsaBin": "not injected",
+        "applyManifestEnvironmentTo": "normal/observer direct-owner phases only; Cargo owns its own build environment",
+        "recordBeforeAndAfterEachPhase": true
+      },
+      "observer": {
+        "environment": {
+          "INSTA_FORCE_PASS": "0 in caller; only source-owned commandEnvironment sets1 in closed observed children",
+          "VIZE_ORIGINAL_COHORT_OUTCOME": "failure derived ONLY from sealed genuine normal cohort receipts",
+          "VIZE_CALLABLE_PROPS_DEADLINE_MS": "FIRST_STEP_WORK_DEADLINE_MS unchanged",
+          "VIZE_CALLABLE_PROPS_CLI_PROFILE": null,
+          "VIZE_CALLABLE_PROPS_CORSA_SHA256": null
+        },
+        "api": "captureCallableProps(PRODUCT_ROOT, COHORT_EVIDENCE_ROOT, cohort, plan.productSource.sha)",
+        "wrapper": "TEMP source-reviewed wrapper imports the actual product-checkout module; no GITHUB identity reassignment",
+        "kernel": "same frozen cb0 capture kernel and SAME first-step work deadline",
+        "forcePass": "ONLY the observer owned child environment sets INSTA_UPDATE=new / INSTA_FORCE_PASS=1; never the original normal owners, build, SDK tests or caller global environment",
+        "expectedNonzero": "collector FAIL on new/partial/unobserved packets is retained, never converted to test success",
+        "sameBinary": "same path and byte hash selected from genuine build Cargo JSON for normal and observation; before/after metadata and binary hashes exact",
+        "retention": "raw .new/.actual/current-unit/listener/Maestro bytes copied before parse; retain original normal artifacts too; no formal updates or old hash replacements"
+      }
+    },
+    {
+      "id": "language-server",
+      "expectedOwners": 1,
+      "expectedOutputs": 3,
+      "packages": [
+        "vize_maestro"
+      ],
+      "build": {
+        "label": "build-language-server",
+        "argv": [
+          "cargo",
+          "test",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize_maestro",
+          "--test",
+          "davinci_ts40_projection",
+          "--no-run",
+          "--message-format=json-render-diagnostics"
+        ],
+        "cwd": "PRODUCT_ROOT",
+        "captureKernel": "cb0.capture",
+        "deadline": "FIRST_STEP_WORK_DEADLINE_MS",
+        "stdoutRole": "verbatim Cargo artifact JSON; copy byte-exact to this cohort evidence/cargo.jsonl only after original status/group files exist",
+        "metadataParser": "fatal UTF-8; every nonblank line JSON object; exact package/manifest/src_path/kind/profile.test/executable containment; contradictory duplicate executable artifacts refuse",
+        "mustPass": true,
+        "noVerboseBuildFlags": true,
+        "noMetadataConcatenationAcrossBuilds": true
+      },
+      "binaries": [
+        {
+          "id": "davinci_ts40_projection",
+          "package": "vize_maestro",
+          "target": "davinci_ts40_projection",
+          "kind": "test",
+          "test": true,
+          "source": "tests/davinci_ts40_projection.rs"
+        }
+      ],
+      "owners": [
+        {
+          "id": "owner-35",
+          "cohort": "language-server",
+          "binary": "davinci_ts40_projection",
+          "filter": "current_projection_matrix_is_exact_and_non_empty",
+          "source": "crates/vize_maestro/tests/davinci_ts40_projection.rs",
+          "sourceSha256": "f33ecd1982aa9b7a8cd6b943683b99d9922d93a08bbdd18ab98bb519d8fd4156"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "crates/vize_maestro/tests/snapshots/davinci_ts40_projection__davinci_ts40__static-slot-name__default.snap",
+          "bytes": 2412,
+          "sha256": "c7ebb1be73964f42ca4a5fd4dc67001372535830c45f693bc170fbdeb62ab302",
+          "owner": "owner-35",
+          "kind": "maestro"
+        },
+        {
+          "path": "crates/vize_maestro/tests/snapshots/davinci_ts40_projection__davinci_ts40__define-model__default.snap",
+          "bytes": 2452,
+          "sha256": "06a54aae4ba0a3ba8c66188e0c976b972d1513f730955197adf5ec983b04262c",
+          "owner": "owner-35",
+          "kind": "maestro"
+        },
+        {
+          "path": "crates/vize_maestro/tests/snapshots/davinci_ts40_projection__davinci_ts40__parent-local-import__default.snap",
+          "bytes": 2391,
+          "sha256": "2852609a2e6c2d1cf3d6b66f392c10e46ecb6b4253916278467b7f346419e941",
+          "owner": "owner-35",
+          "kind": "maestro"
+        }
+      ],
+      "normal": {
+        "phase": "ALL three normal owner cohorts finish and genuinely FAIL before ANY force-pass observer",
+        "environment": {
+          "INSTA_UPDATE": "new (pending .snap.new only; unchanged formal expectations and ordinary rejection)",
+          "INSTA_FORCE_PASS": "0",
+          "UPDATE_SNAPSHOTS": "ABSENT",
+          "NEXTEST_PROFILE": "full",
+          "COHORT": "language-server",
+          "VIZE_TEST_REQUIRE_TSGO": "1",
+          "VIZE_TEST_DISABLE_TSGO": "ABSENT",
+          "GITHUB_WORKSPACE": "PRODUCT_ROOT",
+          "GITHUB_SHA": "honest DRIVER_EVENT_SHA unchanged",
+          "GITHUB_WORKFLOW_SHA": "honest DRIVER_WORKFLOW_SHA unchanged"
+        },
+        "cwd": "PRODUCT_ROOT, matching the frozen collector direct-owner recipe; record package manifest root separately and require source-peer agreement on roots",
+        "rustArgv": [
+          "ACTUAL_SELECTED_BINARY",
+          "EXACT_FILTER",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "nodeArgv": null,
+        "rawStatusBeforeDecode": true,
+        "completeEverySelectedOwnerEvenAfterAnAssertionFailure": true,
+        "requireExactlyOneExecutedTargetLeaf": true,
+        "rejectIgnoredOrZeroTarget": true,
+        "allowedCompletedFailureStatus": 101,
+        "signalSpawnDeadlineCleanupFailureIsNotAnAssertionFailure": true,
+        "genuineOriginalFailureRequiredBeforeObserver": true,
+        "allNormalOwnersPassing": "retain actual PASS, REFUSE that observer cohort; this closed all-three-fail campaign holds ANY force-pass admission and gains no43 credit; never fabricate the failure flag",
+        "rawHooks": {
+          "VIZE_GOLDEN_CAPTURE": "COHORT_EVIDENCE/normal/OWNER_ID/hooks/golden",
+          "VIZE_LOOSE_LISTENER_PACKET_DIR": "COHORT_EVIDENCE/normal/OWNER_ID/hooks/listener",
+          "VIZE_TEMPLATE_EMIT_TS40_CAPTURE": "COHORT_EVIDENCE/normal/OWNER_ID/hooks/maestro",
+          "partialNormalPacketIsRetainedAsPartial": true,
+          "noBehaviorOrExpectationChanges": true
+        }
+      },
+      "phaseContext": {
+        "repositoryRoot": "PRODUCT_ROOT",
+        "crateManifestRoot": "PRODUCT_ROOT/crates/vize_maestro",
+        "commandCwd": "PRODUCT_ROOT",
+        "cargoManifestDirEnvironment": "PRODUCT_ROOT/crates/vize_maestro",
+        "corsaPath": "actual frozen Corsa ELF",
+        "vizeBin": "not injected",
+        "corsaBin": "not injected",
+        "applyManifestEnvironmentTo": "normal/observer direct-owner phases only; Cargo owns its own build environment",
+        "recordBeforeAndAfterEachPhase": true
+      },
+      "observer": {
+        "environment": {
+          "INSTA_FORCE_PASS": "0 in caller; only source-owned commandEnvironment sets1 in closed observed children",
+          "VIZE_ORIGINAL_COHORT_OUTCOME": "failure derived ONLY from sealed genuine normal cohort receipts",
+          "VIZE_CALLABLE_PROPS_DEADLINE_MS": "FIRST_STEP_WORK_DEADLINE_MS unchanged",
+          "VIZE_CALLABLE_PROPS_CLI_PROFILE": null,
+          "VIZE_CALLABLE_PROPS_CORSA_SHA256": null
+        },
+        "api": "captureCallableProps(PRODUCT_ROOT, COHORT_EVIDENCE_ROOT, cohort, plan.productSource.sha)",
+        "wrapper": "TEMP source-reviewed wrapper imports the actual product-checkout module; no GITHUB identity reassignment",
+        "kernel": "same frozen cb0 capture kernel and SAME first-step work deadline",
+        "forcePass": "ONLY the observer owned child environment sets INSTA_UPDATE=new / INSTA_FORCE_PASS=1; never the original normal owners, build, SDK tests or caller global environment",
+        "expectedNonzero": "collector FAIL on new/partial/unobserved packets is retained, never converted to test success",
+        "sameBinary": "same path and byte hash selected from genuine build Cargo JSON for normal and observation; before/after metadata and binary hashes exact",
+        "retention": "raw .new/.actual/current-unit/listener/Maestro bytes copied before parse; retain original normal artifacts too; no formal updates or old hash replacements"
+      }
+    },
+    {
+      "id": "ecosystem-products",
+      "expectedOwners": 1,
+      "expectedOutputs": 1,
+      "packages": [
+        "vize"
+      ],
+      "build": {
+        "label": "build-normal-cli",
+        "argv": [
+          "cargo",
+          "build",
+          "--locked",
+          "--profile",
+          "ci",
+          "-p",
+          "vize",
+          "--bin",
+          "vize",
+          "--features",
+          "legacy",
+          "--message-format=json-render-diagnostics"
+        ],
+        "cwd": "PRODUCT_ROOT",
+        "captureKernel": "cb0.capture",
+        "deadline": "FIRST_STEP_WORK_DEADLINE_MS",
+        "stdoutRole": "verbatim Cargo artifact JSON; copy byte-exact to this cohort evidence/cargo.jsonl only after original status/group files exist",
+        "metadataParser": "fatal UTF-8; every nonblank line JSON object; exact package/manifest/src_path/kind/profile.test/executable containment; contradictory duplicate executable artifacts refuse",
+        "mustPass": true,
+        "noVerboseBuildFlags": true,
+        "noMetadataConcatenationAcrossBuilds": true
+      },
+      "binaries": [
+        {
+          "id": "cli",
+          "package": "vize",
+          "target": "vize",
+          "kind": "bin",
+          "test": false,
+          "source": "src/main.rs"
+        }
+      ],
+      "normalCliBuildAuthority": ".github/actions/check-vue-parity/scripts/build-vize-cli.sh uses the normal ci legacy build; this plan adds a genuine Cargo JSON sink, never fabricates it from build-receipt",
+      "packetLimit": "complete owning normalized nine-file snapshot only; stringifyDiagnosticSnapshot removes programs; no full CLI/API/program/native/performance credit",
+      "owners": [
+        {
+          "id": "owner-34",
+          "cohort": "ecosystem-products",
+          "binary": "cli",
+          "filter": "ecosystem-products check (type checker) > vize check does not crash and snapshot matches",
+          "source": "tests/snapshots/check/ecosystem-products.ts",
+          "sourceSha256": "55befa4c5725d745e61148460646aa3ad0541e6a835c64cbe2e9eef25daa9785"
+        }
+      ],
+      "outputs": [
+        {
+          "path": "tests/snapshots/check/__snapshots__/ecosystem-products-check.snap",
+          "bytes": 264941,
+          "sha256": "ce667c11ac421faafcdfcefb22774ccb6cdd89be27dc8d01023698d786bf6b15",
+          "owner": "owner-34",
+          "kind": "ecosystem"
+        }
+      ],
+      "normal": {
+        "phase": "ALL three normal owner cohorts finish and genuinely FAIL before ANY force-pass observer",
+        "environment": {
+          "INSTA_UPDATE": "new (pending .snap.new only; unchanged formal expectations and ordinary rejection)",
+          "INSTA_FORCE_PASS": "0",
+          "UPDATE_SNAPSHOTS": "0",
+          "NEXTEST_PROFILE": "full",
+          "COHORT": "ecosystem-products",
+          "VIZE_TEST_REQUIRE_TSGO": "1",
+          "VIZE_TEST_DISABLE_TSGO": "ABSENT",
+          "GITHUB_WORKSPACE": "PRODUCT_ROOT",
+          "GITHUB_SHA": "honest DRIVER_EVENT_SHA unchanged",
+          "GITHUB_WORKFLOW_SHA": "honest DRIVER_WORKFLOW_SHA unchanged"
+        },
+        "cwd": "PRODUCT_ROOT, matching the frozen collector direct-owner recipe; record package manifest root separately and require source-peer agreement on roots",
+        "rustArgv": [
+          "ACTUAL_SELECTED_BINARY",
+          "EXACT_FILTER",
+          "--exact",
+          "--nocapture",
+          "--test-threads=1"
+        ],
+        "nodeArgv": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "--test-name-pattern=vize check does not crash and snapshot matches",
+          "tests/snapshots/check/ecosystem-products.ts"
+        ],
+        "rawStatusBeforeDecode": true,
+        "completeEverySelectedOwnerEvenAfterAnAssertionFailure": true,
+        "requireExactlyOneExecutedTargetLeaf": true,
+        "rejectIgnoredOrZeroTarget": true,
+        "allowedCompletedFailureStatus": 1,
+        "signalSpawnDeadlineCleanupFailureIsNotAnAssertionFailure": true,
+        "genuineOriginalFailureRequiredBeforeObserver": true,
+        "allNormalOwnersPassing": "retain actual PASS, REFUSE that observer cohort; this closed all-three-fail campaign holds ANY force-pass admission and gains no43 credit; never fabricate the failure flag",
+        "rawHooks": {
+          "VIZE_GOLDEN_CAPTURE": "COHORT_EVIDENCE/normal/OWNER_ID/hooks/golden",
+          "VIZE_LOOSE_LISTENER_PACKET_DIR": "COHORT_EVIDENCE/normal/OWNER_ID/hooks/listener",
+          "VIZE_TEMPLATE_EMIT_TS40_CAPTURE": "COHORT_EVIDENCE/normal/OWNER_ID/hooks/maestro",
+          "partialNormalPacketIsRetainedAsPartial": true,
+          "noBehaviorOrExpectationChanges": true
+        }
+      },
+      "phaseContext": {
+        "repositoryRoot": "PRODUCT_ROOT",
+        "crateManifestRoot": "PRODUCT_ROOT/crates/vize",
+        "commandCwd": "PRODUCT_ROOT",
+        "cargoManifestDirEnvironment": "ABSENT",
+        "corsaPath": "actual frozen Corsa ELF",
+        "vizeBin": "actual selected normal CLI bin/test=false executable",
+        "corsaBin": "actual frozen Corsa ELF",
+        "applyManifestEnvironmentTo": "normal/observer direct-owner phases only; Cargo owns its own build environment",
+        "recordBeforeAndAfterEachPhase": true
+      },
+      "observer": {
+        "environment": {
+          "INSTA_FORCE_PASS": "0 in caller; only source-owned commandEnvironment sets1 in closed observed children",
+          "VIZE_ORIGINAL_COHORT_OUTCOME": "failure derived ONLY from sealed genuine normal cohort receipts",
+          "VIZE_CALLABLE_PROPS_DEADLINE_MS": "FIRST_STEP_WORK_DEADLINE_MS unchanged",
+          "VIZE_CALLABLE_PROPS_CLI_PROFILE": "ci",
+          "VIZE_CALLABLE_PROPS_CORSA_SHA256": "frozen actual provider SHA256"
+        },
+        "api": "captureCallableProps(PRODUCT_ROOT, COHORT_EVIDENCE_ROOT, cohort, plan.productSource.sha)",
+        "wrapper": "TEMP source-reviewed wrapper imports the actual product-checkout module; no GITHUB identity reassignment",
+        "kernel": "same frozen cb0 capture kernel and SAME first-step work deadline",
+        "forcePass": "ONLY the observer owned child environment sets INSTA_UPDATE=new / INSTA_FORCE_PASS=1; never the original normal owners, build, SDK tests or caller global environment",
+        "expectedNonzero": "collector FAIL on new/partial/unobserved packets is retained, never converted to test success",
+        "sameBinary": "same path and byte hash selected from genuine build Cargo JSON for normal and observation; before/after metadata and binary hashes exact",
+        "retention": "raw .new/.actual/current-unit/listener/Maestro bytes copied before parse; retain original normal artifacts too; no formal updates or old hash replacements"
+      }
+    }
+  ],
+  "phaseOrder": [
+    "first-step absolute clock",
+    "stage frozen donor/driver outside product",
+    "Linux donor controls",
+    "checkout complete product candidate",
+    "Linux product observer controls",
+    "normal pinned setup/provider admission",
+    "raw source/tool/lock admission and before receipt",
+    "build the three cohort binary sets with separate raw Cargo JSON",
+    "strict binary selection and exact compiled --list inventory",
+    "ALL THREE original normal owner loops and sealed failures",
+    "same-source same-binary force-pass observer loops for admitted failed cohorts",
+    "finally full source/locks/binaries/providers custody under shared finalization endpoint",
+    "retain all raw packets/formals/pending siblings and immutable driver/plan",
+    "always archive; preserve original red and upload outcome"
+  ],
+  "originalGate": {
+    "allThreeGenuineFailuresRequiredBeforeAnyForcePass": true,
+    "sealEveryNormalOwnerStatusBeforeDecode": true,
+    "allSelectedNormalOwnersMustComplete": true,
+    "cohortFailureRequiresAtLeastOneCompletedAssertionFailure": true,
+    "infrastructureFailureDoesNotAuthorizeObserver": true,
+    "unexpectedPass": "retain PASS, hold its observer and this closed all-three gate; no fabricated outcome and no43 credit",
+    "continueAfterExpectedNonzero": "only after raw/status/group retained and confirmed drained; Rust101/Node1/observer1 are CONTINUE facts, never passed=true",
+    "outerEnvironmentBeforeAfter": "INSTA_FORCE_PASS=0 unchanged; record per-phase contexts without whole-environment dump"
+  },
+  "captureAssessment": {
+    "qualified": false,
+    "snapshotAccepted": false,
+    "performanceCredit": false,
+    "nativeAdoptionCredit": false,
+    "fullCliApiProgramCredit": false,
+    "normalFailureIsPreserved": true,
+    "observerNonzeroNeverGreenwashed": true,
+    "temporaryJobMustRemainFail": true,
+    "requireAll43ObservedForObservationCompleteness": true,
+    "rejectForeignPendingOrPartialOrUnobserved": true,
+    "noBroadOffsets": "actual callback factory insertions require whole output/map observations and later finite inverse review; no old fixed offset or global replacement"
+  },
+  "archive": {
+    "alwaysAttempt": true,
+    "knownRoots": [
+      "three cohort raw Cargo/stdout/stderr/status/group evidence",
+      "source/tool/17lock+3config/binary before-after",
+      "all collector receipts + final-deadline witness",
+      "all retained .snap.new/.snap.actual and original normal artifacts",
+      "whole unit JSON + identity roles + pre-insta golden",
+      "listener28 variants",
+      "Maestro complete12 fixture raw projections/import probes/maps/links/diagnostics/doc texts",
+      "frozen caller/donor source and plan"
+    ],
+    "uploader": "existing pinned uploadArtifact action, if:always, if-no-files-found:error, no continue-on-error masking",
+    "noTruncationOrHashBlessing": true,
+    "uploadOutcomeAuthority": "retain GitHub upload step outcome/raw action logs/job conclusion and external terminal API receipt; missing artifact means incomplete even if local files exist",
+    "uploadFailure": "FAIL; no replacement transcript, no automatic rerun or unbounded upload retry",
+    "artifactId": null,
+    "artifactDigest": null,
+    "downloadSha256": null
+  },
+  "sdkSeparatePlan": {
+    "reviewed": false,
+    "executionAllowed": false,
+    "separateFrom43": true,
+    "doesNotChange35Or43": true,
+    "recommendedScheduling": "separate explicitly approved bounded job; if combined, spend same work clock and do NOT reset it",
+    "source": "a79f535af576ba015e57214bfc19e742ed2b2e45",
+    "target": {
+      "package": "vize_canon",
+      "name": "empty_vue_star_exports",
+      "kind": "test",
+      "test": true,
+      "source": "tests/empty_vue_star_exports/main.rs",
+      "requiredFeatures": [
+        "native"
+      ]
+    },
+    "build": {
+      "label": "build-sdk-custody",
+      "argv": [
+        "cargo",
+        "test",
+        "--locked",
+        "--profile",
+        "ci",
+        "-p",
+        "vize_canon",
+        "--test",
+        "empty_vue_star_exports",
+        "--no-run",
+        "--message-format=json-render-diagnostics"
+      ],
+      "cwd": "PRODUCT_ROOT",
+      "captureKernel": "cb0.capture",
+      "deadline": "FIRST_STEP_WORK_DEADLINE_MS",
+      "stdoutRole": "verbatim Cargo artifact JSON; copy byte-exact to this cohort evidence/cargo.jsonl only after original status/group files exist",
+      "metadataParser": "fatal UTF-8; every nonblank line JSON object; exact package/manifest/src_path/kind/profile.test/executable containment; contradictory duplicate executable artifacts refuse",
+      "mustPass": true,
+      "noVerboseBuildFlags": true,
+      "noMetadataConcatenationAcrossBuilds": true
+    },
+    "owners": [
+      {
+        "filter": "membership::constructor_without_args::payload_update::tests::complete_current_package_and_compiled_preamble_reconstruct_frozen_inputs",
+        "source": "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update.rs",
+        "sourceSha256": "ae837420afc63299e99b5d10d0bdcd2f891266bc797e24433ed92b89956d0fa1"
+      },
+      {
+        "filter": "membership::constructor_without_args::payload_update::component_listener_keys::tests::recorded_helpers_and_compiled_preambles_restore_their_exact_predecessors",
+        "source": "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/component_listener_keys.rs",
+        "sourceSha256": "5179317e2ba40f9b68f34be478e362f66b11303dad19fa505e6fab34da834af3"
+      },
+      {
+        "filter": "membership::constructor_without_args::payload_update::native_content_mapper_launch::tests::exact_launch_manifest_restores_and_foreign_bytes_are_refused",
+        "source": "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/native_content_mapper_launch.rs",
+        "sourceSha256": "274f2bf3cc6a6e9b87a51652b52c3a3c79e6286ab75804044972a66e9333f751"
+      },
+      {
+        "filter": "membership::constructor_without_args::payload_update::installed_wrapper_props::tests::exact_sdk_successors_restore_and_foreign_bytes_are_refused",
+        "source": "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/installed_wrapper_props.rs",
+        "sourceSha256": "506ee35f192192c6808706b064602aaec1d2d8c71602919e3dd923241763f98f"
+      },
+      {
+        "filter": "membership::constructor_without_args::payload_update::callable_props::tests::current_whole_sdk_and_both_compiled_constants_recover_the_frozen_boundary",
+        "source": "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/callable_props/tests.rs",
+        "sourceSha256": "add69c1ebc1b90e7f6bd4af50a33396c52dea8a026bff1bbc866a55c81ff3939"
+      },
+      {
+        "filter": "membership::constructor_without_args::payload_update::callable_props::tests::every_recorded_hunk_requires_its_complete_image_and_exact_predecessor",
+        "source": "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/callable_props/tests.rs",
+        "sourceSha256": "add69c1ebc1b90e7f6bd4af50a33396c52dea8a026bff1bbc866a55c81ff3939"
+      },
+      {
+        "filter": "membership::constructor_without_args::payload_update::callable_props::tests::identical_public_forwarders_cannot_authenticate_a_stale_private_leaf",
+        "source": "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/callable_props/tests.rs",
+        "sourceSha256": "add69c1ebc1b90e7f6bd4af50a33396c52dea8a026bff1bbc866a55c81ff3939"
+      }
+    ],
+    "expectedOwners": 7,
+    "normalOnly": true,
+    "forcePassForbidden": true,
+    "allSevenMustExecuteExactlyOnceAndPass": true,
+    "compiledConstants": [
+      "SHARED_PREAMBLE_DTS",
+      "SHARED_PREAMBLE_STRICT_DTS"
+    ],
+    "goldenHook": "VIZE_GOLDEN_CAPTURE to a separate exclusive directory per owner",
+    "constantProducers": [
+      "membership::constructor_without_args::payload_update::tests::complete_current_package_and_compiled_preamble_reconstruct_frozen_inputs",
+      "membership::constructor_without_args::payload_update::callable_props::tests::current_whole_sdk_and_both_compiled_constants_recover_the_frozen_boundary"
+    ],
+    "compareAllCopiesByteExact": true,
+    "oldRecordsAndPinsUnchanged": true,
+    "credit": {
+      "fullCli": false,
+      "performance": false,
+      "nativeAdoption": false
+    }
+  },
+  "factorsRequiringWholeCallerReview": [
+    {
+      "factor": "donor initial-group-at-close witness",
+      "status": "HONEST_EXISTING_DONOR_SEMANTICS",
+      "fact": "cb0 waits2s drain before neededCleanup, so it does not retain an initial survivor that exits within that window",
+      "requiredReview": "parent confirmed to preserve honest two-second grace/post-exit semantics; do not claim strict initial-close absence or fsynced raw status; reuse existing kernel, no new guardian framework"
+    },
+    {
+      "factor": "outer raw log cap",
+      "status": "EXPLICIT_DONOR_LIMIT",
+      "fact": "cb064MiB cap is a post-exit refusal, not a live filesystem quota; collector inner per-command32MiB cap is separate"
+    },
+    {
+      "factor": "original roots",
+      "status": "SOURCE_PEER_REQUIRED",
+      "fact": "record repository root, source crate manifest root and full fixture roots for each phase; use the frozen collector direct-owner cwd recipe for paired normal/observer; do not silently substitute donor native16 cwd or synthetic/minimal fixtures"
+    },
+    {
+      "factor": "ecosystem program graph",
+      "status": "LIMIT_RETAINED",
+      "fact": "normalized owning nine-file packet omits original CLI programs; no fullCLI/API/program credit"
+    },
+    {
+      "factor": "source/driver approval",
+      "status": "BLOCKED",
+      "fact": "a79 source peer is clear, but whole caller is not implemented/frozen/peer-cleared or root-approved; this JSON cannot authorize execution"
+    }
+  ],
+  "noExecutionPerformed": {
+    "workflowCreated": false,
+    "sourceHelpersMutated": false,
+    "build": false,
+    "native": false,
+    "capture": false,
+    "push": false,
+    "dispatch": false
+  }
+}

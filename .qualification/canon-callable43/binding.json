@@ -1,0 +1,8 @@
+{
+  "schema": "vize.callable43DedicatedCallerBinding.v1",
+  "planSha256": "9ad9c22499fc1811b0f9882e4081160f3667ef9d7eddecbe584e15f8c2b5c0a9",
+  "workflowRef": "ubugeeei-prod/vize/.github/workflows/check.yml@refs/heads/ci/canon-callable-props-observation-20261204",
+  "admission": "plan.reviewed and plan.executionAllowed must both be true after whole-caller peer and root GO; this source-only freeze refuses execution",
+  "driverShaAuthority": "actual GITHUB_SHA equals GITHUB_WORKFLOW_SHA and staged driver Git HEAD; external root/CI owner pins the final approved commit before dispatch",
+  "scheduling": "43 observations and SDK7 are separate fixed jobs, each with its own first-step 17/19/20 minute clock"
+}

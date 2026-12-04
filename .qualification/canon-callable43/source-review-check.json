@@ -1,0 +1,77 @@
+{
+  "sourcePlanOnly": true,
+  "sourceCandidate": "a79f535af576ba015e57214bfc19e742ed2b2e45",
+  "tree": "25601641837f62c5aae7b0b103e128c2c2a875c7",
+  "reviewed": false,
+  "executionAllowed": false,
+  "cohorts": [
+    {
+      "id": "typechecker",
+      "owners": 33,
+      "outputs": 39,
+      "build": [
+        "cargo",
+        "test",
+        "--locked",
+        "--profile",
+        "ci",
+        "-p",
+        "vize_canon",
+        "--lib",
+        "--test",
+        "patterned_typechecking",
+        "--test",
+        "authored_pick_inline_helpers",
+        "--no-run",
+        "--message-format=json-render-diagnostics"
+      ]
+    },
+    {
+      "id": "language-server",
+      "owners": 1,
+      "outputs": 3,
+      "build": [
+        "cargo",
+        "test",
+        "--locked",
+        "--profile",
+        "ci",
+        "-p",
+        "vize_maestro",
+        "--test",
+        "davinci_ts40_projection",
+        "--no-run",
+        "--message-format=json-render-diagnostics"
+      ]
+    },
+    {
+      "id": "ecosystem-products",
+      "owners": 1,
+      "outputs": 1,
+      "build": [
+        "cargo",
+        "build",
+        "--locked",
+        "--profile",
+        "ci",
+        "-p",
+        "vize",
+        "--bin",
+        "vize",
+        "--features",
+        "legacy",
+        "--message-format=json-render-diagnostics"
+      ]
+    }
+  ],
+  "owners": 35,
+  "outputs": 43,
+  "runtimePins": 24,
+  "locks": 17,
+  "buildConfigs": 3,
+  "sdkSeparateOwners": 7,
+  "linuxCollectorControls": 4,
+  "donorControls": 4,
+  "callerBinding": "NOT_YET_IMPLEMENTED_OR_FROZEN",
+  "qualified": false
+}

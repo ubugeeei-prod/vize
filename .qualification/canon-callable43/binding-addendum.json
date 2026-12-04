@@ -1,0 +1,80 @@
+{
+  "schema": "vize.callable43ClosedBindingDecision.v1",
+  "authority": "Parent closed convention; preparation only, no execution authorization",
+  "preparedPacketImmutable": true,
+  "preparedPlanSha256": "9ad9c22499fc1811b0f9882e4081160f3667ef9d7eddecbe584e15f8c2b5c0a9",
+  "preparedProtocolSha256": "d23d4cf21a104b64dc2f22edd1ad7eb62bcc2aec808a280c879bcee52821c10b",
+  "productSource": "a79f535af576ba015e57214bfc19e742ed2b2e45",
+  "productTree": "25601641837f62c5aae7b0b103e128c2c2a875c7",
+  "sourcePeerClear": true,
+  "callerPeerClear": false,
+  "rootExecutionGo": false,
+  "jobs": [
+    {
+      "id": "main43",
+      "owners": 35,
+      "outputs": 43,
+      "cohorts": ["typechecker", "language-server", "ecosystem-products"],
+      "allThreeNormalCohortsSealedGenuineFailBeforeAnyForcePass": true,
+      "singleSharedClock": "first step +17m work / +19m finalization / +20m hard job and archive",
+      "originalAndObserverFailureStatusesRemainFailures": true,
+      "temporaryJobMustRemainFail": true
+    },
+    {
+      "id": "sdk7",
+      "owners": 7,
+      "logicalCompiledConstants": 2,
+      "separateJobRequired": true,
+      "ownClock": "its own first step +17m work / +19m finalization / +20m hard job and archive",
+      "mustNotResetOrExtendMainClock": true,
+      "normalForcePassZeroOnly": true,
+      "allSevenMustPassExactlyOnce": true,
+      "selectorImplementation": "narrow driver-only exact empty_vue_star_exports Cargo-artifact parser using the frozen SDK target specification",
+      "productHelperOr35OwnerTableChangesForbidden": true
+    }
+  ],
+  "sourceOnlyFreeze": {
+    "planReviewed": false,
+    "planExecutionAllowed": false,
+    "callerMustRefuseFalse": true,
+    "approvalCannotBeInferredFromBindingJson": true
+  },
+  "approvalOnlyChild": {
+    "creationRequires": ["whole-caller finite source peer clear", "explicit root GO"],
+    "preparedPacketRemainsUnchanged": true,
+    "allowedDataOnlyChanges": [
+      "reviewed false -> true in the caller's copied execution plan",
+      "executionAllowed false -> true in the caller's copied execution plan",
+      "equivalent reviewed/executionAllowed approval bits for the separate SDK execution specification",
+      "derived execution-plan hashes in binding.json only"
+    ],
+    "otherPayloadSourceSelectorsRootsModesBudgetsAndCodeChangesForbidden": true,
+    "actualFinalDriverShaAuthority": "external root/CI-owner review and dispatch guard, after the finite child is committed",
+    "driverShaMustNotBeEmbeddedInItsOwnCommit": true,
+    "runnerChecks": [
+      "workflow_dispatch on the exact allowed workflow branch/ref",
+      "initial actual driver checkout Git HEAD equals actual GITHUB_SHA and GITHUB_WORKFLOW_SHA for this closed dedicated caller",
+      "staged driver and source-plan/binding file images match that actual initial driver checkout",
+      "approved execution-plan hash matches derived binding",
+      "actual product checkout HEAD/tree match the separate frozen product identity",
+      "record event/workflow/product/runtime identities independently; no environment relabelling"
+    ]
+  },
+  "existingKernelSemanticsAcceptedAsScoped": {
+    "donor": "cb0adc2fd1e3379bf430dcc9406ecf0645421681",
+    "rawCap": "64MiB post-exit refusal, not live quota",
+    "drain": "existing two-second disappearance grace then cleanup",
+    "noFsyncOrStrictInitialGroupClaim": true,
+    "newGuardianFrameworkForbidden": true
+  },
+  "noExecutionPerformed": {
+    "workflowCreatedByThisLane": false,
+    "sourceHelpersMutated": false,
+    "build": false,
+    "native": false,
+    "capture": false,
+    "push": false,
+    "dispatch": false
+  },
+  "qualified": false
+}

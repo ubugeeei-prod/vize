@@ -1,0 +1,18 @@
+{
+  "preparedPacketUnchanged": true,
+  "sourceOnly": true,
+  "rootExecutionGo": false,
+  "files": [
+    {
+      "path": "binding-addendum.json",
+      "bytes": 3657,
+      "sha256": "da8a87d37c826e0f57d9becb8be5b11a5665ad55c1d1d3dad8850f4f336636c9"
+    },
+    {
+      "path": "binding-recommendation.md",
+      "bytes": 2288,
+      "sha256": "3cc57b07a3670868c663134543cc1bdea7f02a2c484c4cafca29078b0d3bccdc"
+    }
+  ],
+  "qualified": false
+}
