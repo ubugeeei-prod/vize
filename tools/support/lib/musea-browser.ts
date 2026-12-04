@@ -1,4 +1,3 @@
-/// <reference path="../../../npm/builder/vite-musea/client.d.ts" />
 import { expect } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
