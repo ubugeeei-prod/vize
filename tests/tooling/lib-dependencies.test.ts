@@ -5,6 +5,11 @@ import { test } from "node:test";
 
 import { parseAllDocuments } from "yaml";
 
+import {
+  beforeCrossSpawnSecurity,
+  reverseCrossSpawnSecurityLeaves,
+} from "./support/cross-spawn-security-history.ts";
+
 const root = new URL("../../", import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, root));
 
@@ -15,7 +20,7 @@ void test("modular libraries add only their importers, browser test tools, and b
   assert.equal(record.nativeAcceptanceCredit, false);
   for (const entry of record.files) {
     const before = read(entry.before.source);
-    const after = read(entry.path);
+    const after = beforeCrossSpawnSecurity(entry.path, read(entry.path));
     for (const [bytes, binding] of [
       [before, entry.before],
       [after, entry.after],
@@ -83,4 +88,47 @@ void test("modular libraries add only their importers, browser test tools, and b
     }
     assert.deepEqual(current, previous);
   }
+});
+
+void test("cross-spawn security history binds complete owners and preserves unknown bytes", () => {
+  const hash = (body: Buffer) => createHash("sha256").update(body).digest("hex");
+  for (const file of ["pnpm-lock.yaml", "pnpm-workspace.yaml"]) {
+    const current = read(file);
+    const previous = beforeCrossSpawnSecurity(file, current);
+    assert.notEqual(hash(current), hash(previous));
+    assert.equal(beforeCrossSpawnSecurity(file, previous), previous);
+    assert.equal(beforeCrossSpawnSecurity("foreign", current), current);
+    const firstByteChanged = Buffer.from(current);
+    firstByteChanged[0] = firstByteChanged[0]! ^ 1;
+    for (const changed of [Buffer.concat([current, Buffer.from("\n")]), firstByteChanged]) {
+      assert.equal(beforeCrossSpawnSecurity(file, changed), changed);
+      assert.throws(() =>
+        assert.equal(hash(beforeCrossSpawnSecurity(file, changed)), hash(previous)),
+      );
+    }
+  }
+});
+
+void test("security leaf counts cannot normalize missing, duplicate or unrelated graph changes", () => {
+  const file = "pnpm-lock.yaml";
+  const current = read(file);
+  const body = current.toString();
+  for (const leaf of [
+    "  cross-spawn@>=7.0.0 <7.1.1: 7.1.1\n",
+    "  cross-spawn@7.1.1:\n",
+    "      cross-spawn: 7.1.1\n",
+    "sha512-5C1f5EJPk6MZcJQRmWrfv8T5Vo+9H/OIZTOJdrTAZlmQDeMdmZxMQD6IHJMkvmF253SajbDvJ8UHJy3xjj9tyA==",
+  ]) {
+    assert.ok(body.includes(leaf));
+    assert.throws(() => reverseCrossSpawnSecurityLeaves(file, Buffer.from(body.replace(leaf, ""))));
+    assert.throws(() =>
+      reverseCrossSpawnSecurityLeaves(file, Buffer.from(body.replace(leaf, leaf + leaf))),
+    );
+  }
+  const unrelated = Buffer.from(body.replace("lockfileVersion: '9.0'", "lockfileVersion: '8.0'"));
+  assert.ok(!unrelated.equals(current));
+  assert.ok(reverseCrossSpawnSecurityLeaves(file, unrelated));
+  assert.equal(beforeCrossSpawnSecurity(file, unrelated), unrelated);
+  assert.throws(() => reverseCrossSpawnSecurityLeaves("foreign", current));
+  assert.throws(() => reverseCrossSpawnSecurityLeaves(file, Buffer.from([0xff])));
 });
