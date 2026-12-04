@@ -1,0 +1,12 @@
+amends "../../../lib/ShellScript.pkl"
+
+interpreter = "bash"
+
+commands {
+  module.command("node", List(
+    "--test",
+    "tests/tooling/lsp-vs-volar-evidence.test.ts",
+    "tests/tooling/lsp-vs-volar-scale.test.ts",
+    "tests/tooling/lsp-process-memory.test.ts",
+  ))
+}
