@@ -1,0 +1,172 @@
+//! Compare category batching with the independent single-rule callback walk.
+
+use crate::context::LintContext;
+use crate::ir::{ByteRange, TemplateSyntax};
+use crate::markup::{
+    MarkupBinding, MarkupConditional, MarkupContext, MarkupDirective, MarkupDocument,
+    MarkupElement, MarkupList, MarkupRule, MarkupRules, MarkupText, RankedMarkupRule,
+};
+use std::cell::RefCell;
+use vize_l0::Allocator;
+
+type Event = (usize, &'static str, u32, u32, u32);
+
+struct Recorder<'a> {
+    id: usize,
+    trace: &'a RefCell<Vec<Event>>,
+}
+
+impl Recorder<'_> {
+    fn record(
+        &self,
+        ctx: &mut MarkupContext<'_, '_>,
+        kind: &'static str,
+        owner: u32,
+        range: ByteRange,
+    ) {
+        assert_eq!(ctx.lint().current_rule, "test/all-callbacks");
+        self.trace
+            .borrow_mut()
+            .push((self.id, kind, owner, range.start, range.end));
+    }
+}
+
+impl MarkupRule for Recorder<'_> {
+    fn name(&self) -> &'static str {
+        "test/all-callbacks"
+    }
+
+    fn enter_document(&self, ctx: &mut MarkupContext<'_, '_>, _: &MarkupDocument) {
+        self.record(ctx, "document", 0, ByteRange::new(0, 0));
+    }
+    fn enter_element<'a>(&self, ctx: &mut MarkupContext<'_, 'a>, element: &MarkupElement<'a>) {
+        self.record(ctx, "element", element.range().start, element.range());
+    }
+    fn enter_attributes<'a>(&self, ctx: &mut MarkupContext<'_, 'a>, element: &MarkupElement<'a>) {
+        self.record(ctx, "attributes", element.range().start, element.range());
+    }
+    fn enter_binding<'a>(
+        &self,
+        ctx: &mut MarkupContext<'_, 'a>,
+        element: &MarkupElement<'a>,
+        binding: &MarkupBinding<'a>,
+    ) {
+        self.record(ctx, "binding", element.range().start, binding.range());
+    }
+    fn enter_directive<'a>(
+        &self,
+        ctx: &mut MarkupContext<'_, 'a>,
+        element: &MarkupElement<'a>,
+        directive: &MarkupDirective<'a>,
+    ) {
+        self.record(ctx, "directive", element.range().start, directive.range());
+    }
+    fn enter_text<'a>(&self, ctx: &mut MarkupContext<'_, 'a>, text: &MarkupText<'a>) {
+        self.record(ctx, "text", text.range().start, text.range());
+    }
+    fn enter_interpolation(&self, ctx: &mut MarkupContext<'_, '_>, range: ByteRange) {
+        self.record(ctx, "interpolation", range.start, range);
+    }
+    fn enter_conditional<'a>(
+        &self,
+        ctx: &mut MarkupContext<'_, 'a>,
+        conditional: &MarkupConditional<'a>,
+    ) {
+        self.record(
+            ctx,
+            "conditional",
+            conditional.range().start,
+            conditional.range(),
+        );
+    }
+    fn enter_list<'a>(&self, ctx: &mut MarkupContext<'_, 'a>, list: &MarkupList<'a>) {
+        self.record(ctx, "list", list.range().start, list.range());
+    }
+    fn exit_element<'a>(&self, ctx: &mut MarkupContext<'_, 'a>, element: &MarkupElement<'a>) {
+        self.record(ctx, "exit", element.range().start, element.range());
+    }
+}
+
+#[test]
+fn every_callback_matches_independent_visits_across_inline_and_overflow_categories() {
+    let source = "<div id='雪' v-probe='value'>text{{ expr }}<template v-if='ok'/><template v-else/><i v-for='item in items'/></div>";
+    let arena = Allocator::new();
+    let (root, errors) = vize_armature::Parser::new(&arena, source).parse();
+    assert!(errors.is_empty());
+    let document = MarkupDocument::new(&root, TemplateSyntax::Vue);
+    let reference = RefCell::new(Vec::new());
+    let mut lint = LintContext::new(&arena, source, "All.vue");
+    document.visit_with(
+        &Recorder {
+            id: 0,
+            trace: &reference,
+        },
+        &mut MarkupContext::new(&mut lint, &document),
+    );
+    let single = reference.into_inner();
+    let kinds: std::collections::BTreeSet<_> = single.iter().map(|event| event.1).collect();
+    assert_eq!(
+        kinds,
+        [
+            "document",
+            "element",
+            "attributes",
+            "binding",
+            "directive",
+            "text",
+            "interpolation",
+            "conditional",
+            "list",
+            "exit"
+        ]
+        .into_iter()
+        .collect()
+    );
+    // Each full-rule element entry and its bindings form one callback group;
+    // all other single-rule callbacks each form their own group.
+    let mut groups: Vec<Vec<Event>> = Vec::new();
+    for event in single {
+        if event.1 == "binding"
+            && let Some(group) = groups.last_mut()
+            && group
+                .first()
+                .is_some_and(|first| first.1 == "element" && first.2 == event.2)
+        {
+            group.push(event);
+        } else {
+            groups.push(vec![event]);
+        }
+    }
+    for count in [0, 1, 17, 18, 40, 65, 128] {
+        let trace = RefCell::new(Vec::new());
+        let recorders: Vec<_> = (0..count)
+            .rev()
+            .map(|id| Recorder { id, trace: &trace })
+            .collect();
+        let rules: Vec<_> = recorders
+            .iter()
+            .map(|rule| RankedMarkupRule::new(rule.id % 5, rule))
+            .collect();
+        let batch = MarkupRules::new(&rules);
+        let mut lint = LintContext::new(&arena, source, "All.vue");
+        document.visit_with(&batch, &mut MarkupContext::new(&mut lint, &document));
+        let expected: Vec<_> = groups
+            .iter()
+            .flat_map(|group| {
+                recorders.iter().flat_map(move |rule| {
+                    group
+                        .iter()
+                        .map(move |event| (rule.id, event.1, event.2, event.3, event.4))
+                })
+            })
+            .collect();
+        assert_eq!(*trace.borrow(), expected, "registry count={count}");
+        println!(
+            "callback-storage count={count} struct_bytes={} memberships={} overflow_len={} overflow_capacity={}",
+            std::mem::size_of_val(&batch),
+            batch.total,
+            batch.overflow.len(),
+            batch.overflow.capacity()
+        );
+    }
+}

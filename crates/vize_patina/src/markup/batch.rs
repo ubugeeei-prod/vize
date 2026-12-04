@@ -8,6 +8,31 @@ use crate::context::CallbackSite;
 use crate::ir::ByteRange;
 use vize_l0::SmallVec;
 
+const CALLBACK_INLINE_CAPACITY: usize = 104;
+
+#[derive(Clone, Copy)]
+enum CallbackBucket {
+    Elements,
+    Attributes,
+    Text,
+    Interpolations,
+    Directives,
+    Conditionals,
+}
+
+impl CallbackBucket {
+    fn keeps(self, traversal: MarkupTraversal) -> bool {
+        match self {
+            Self::Elements => traversal.enters_elements() || traversal.enters_bindings(),
+            Self::Attributes => traversal.keeps_attributes_and_lists(),
+            Self::Text => traversal.keeps_text_and_exits(),
+            Self::Interpolations => traversal.enters_interpolations(),
+            Self::Directives => traversal.enters_directives(),
+            Self::Conditionals => traversal.enters_conditionals(),
+        }
+    }
+}
+
 /// A markup rule at its registry rank.
 #[derive(Clone, Copy)]
 pub struct RankedMarkupRule<'r> {
@@ -76,12 +101,15 @@ impl<'r> RankedMarkupRule<'r> {
 /// [`MarkupRule::traversal`] keeps.
 pub struct MarkupRules<'r> {
     rules: &'r [RankedMarkupRule<'r>],
-    elements_and_bindings: SmallVec<[&'r RankedMarkupRule<'r>; 64]>,
-    attributes_and_lists: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
-    text_and_exits: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
-    interpolations: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
-    directives: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
-    conditionals: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
+    inline: Option<[&'r RankedMarkupRule<'r>; CALLBACK_INLINE_CAPACITY]>,
+    overflow: Vec<&'r RankedMarkupRule<'r>>,
+    elements_end: u32,
+    attributes_end: u32,
+    text_end: u32,
+    interpolations_end: u32,
+    directives_end: u32,
+    total: u32,
+    scan_callbacks: bool,
     has_bindings: bool,
     requires_original_element_syntax: bool,
     requires_original_listener_syntax: bool,
@@ -90,45 +118,179 @@ pub struct MarkupRules<'r> {
 impl<'r> MarkupRules<'r> {
     /// Rules in rank order; hooks forward in slice order.
     pub fn new(rules: &'r [RankedMarkupRule<'r>]) -> Self {
-        let mut batch = Self {
-            rules,
-            elements_and_bindings: SmallVec::new(),
-            attributes_and_lists: SmallVec::new(),
-            text_and_exits: SmallVec::new(),
-            interpolations: SmallVec::new(),
-            directives: SmallVec::new(),
-            conditionals: SmallVec::new(),
-            has_bindings: false,
-            requires_original_element_syntax: false,
-            requires_original_listener_syntax: false,
-        };
+        let mut memberships = 0;
+        let mut has_bindings = false;
+        let mut requires_original_element_syntax = false;
+        let mut requires_original_listener_syntax = false;
         for entry in rules {
             let traversal = entry.traversal;
-            if traversal.enters_elements() || traversal.enters_bindings() {
-                batch.elements_and_bindings.push(entry);
+            memberships += usize::from(traversal.enters_elements() || traversal.enters_bindings())
+                + usize::from(traversal.keeps_attributes_and_lists())
+                + usize::from(traversal.keeps_text_and_exits())
+                + usize::from(traversal.enters_interpolations())
+                + usize::from(traversal.enters_directives())
+                + usize::from(traversal.enters_conditionals());
+            has_bindings |= traversal.enters_bindings();
+            requires_original_element_syntax |= entry.requires_original_element_syntax;
+            requires_original_listener_syntax |= entry.requires_original_listener_syntax;
+        }
+        // Keep all 104 inline slots alive; only the tail spills to the heap.
+        let scan_callbacks = u32::try_from(memberships).is_err();
+        let mut batch = Self {
+            rules,
+            inline: (!scan_callbacks)
+                .then(|| rules.first().map(|entry| [entry; CALLBACK_INLINE_CAPACITY]))
+                .flatten(),
+            overflow: if scan_callbacks {
+                Vec::new()
+            } else {
+                Vec::with_capacity(memberships.saturating_sub(CALLBACK_INLINE_CAPACITY))
+            },
+            elements_end: 0,
+            attributes_end: 0,
+            text_end: 0,
+            interpolations_end: 0,
+            directives_end: 0,
+            total: 0,
+            scan_callbacks,
+            has_bindings,
+            requires_original_element_syntax,
+            requires_original_listener_syntax,
+        };
+        if !scan_callbacks {
+            for entry in rules
+                .iter()
+                .filter(|entry| CallbackBucket::Elements.keeps(entry.traversal))
+            {
+                batch.push_callback(entry);
             }
-            if traversal.keeps_attributes_and_lists() {
-                batch.attributes_and_lists.push(entry);
+            batch.elements_end = batch.total;
+            for entry in rules
+                .iter()
+                .filter(|entry| CallbackBucket::Attributes.keeps(entry.traversal))
+            {
+                batch.push_callback(entry);
             }
-            if traversal.keeps_text_and_exits() {
-                batch.text_and_exits.push(entry);
+            batch.attributes_end = batch.total;
+            for entry in rules
+                .iter()
+                .filter(|entry| CallbackBucket::Text.keeps(entry.traversal))
+            {
+                batch.push_callback(entry);
             }
-            if traversal.enters_interpolations() {
-                batch.interpolations.push(entry);
+            batch.text_end = batch.total;
+            for entry in rules
+                .iter()
+                .filter(|entry| CallbackBucket::Interpolations.keeps(entry.traversal))
+            {
+                batch.push_callback(entry);
             }
-            if traversal.enters_directives() {
-                batch.directives.push(entry);
+            batch.interpolations_end = batch.total;
+            for entry in rules
+                .iter()
+                .filter(|entry| CallbackBucket::Directives.keeps(entry.traversal))
+            {
+                batch.push_callback(entry);
             }
-            if traversal.enters_conditionals() {
-                batch.conditionals.push(entry);
+            batch.directives_end = batch.total;
+            for entry in rules
+                .iter()
+                .filter(|entry| CallbackBucket::Conditionals.keeps(entry.traversal))
+            {
+                batch.push_callback(entry);
             }
-            batch.has_bindings |= traversal.enters_bindings();
-            batch.requires_original_element_syntax |= entry.requires_original_element_syntax;
-            batch.requires_original_listener_syntax |= entry.requires_original_listener_syntax;
         }
         #[cfg(test)]
         tests::record_construction(&batch);
         batch
+    }
+
+    fn push_callback(&mut self, entry: &'r RankedMarkupRule<'r>) {
+        if let Some(slot) = self
+            .inline
+            .as_mut()
+            .and_then(|inline| inline.get_mut(self.total as usize))
+        {
+            *slot = entry;
+        } else {
+            self.overflow.push(entry);
+        }
+        self.total += 1;
+    }
+
+    fn callbacks(
+        &self,
+        bucket: CallbackBucket,
+        start: u32,
+        end: u32,
+    ) -> impl Iterator<Item = &'r RankedMarkupRule<'r>> + '_ {
+        let start = start as usize;
+        let end = end as usize;
+        let inline = self
+            .inline
+            .as_ref()
+            .and_then(|inline| {
+                inline.get(start.min(CALLBACK_INLINE_CAPACITY)..end.min(CALLBACK_INLINE_CAPACITY))
+            })
+            .unwrap_or_default();
+        let overflow = self
+            .overflow
+            .get(
+                start.saturating_sub(CALLBACK_INLINE_CAPACITY)
+                    ..end.saturating_sub(CALLBACK_INLINE_CAPACITY),
+            )
+            .unwrap_or_default();
+        inline
+            .iter()
+            .copied()
+            .chain(overflow.iter().copied())
+            .chain(
+                self.scan_callbacks
+                    .then_some(self.rules)
+                    .into_iter()
+                    .flatten()
+                    .filter(move |entry| bucket.keeps(entry.traversal)),
+            )
+    }
+
+    fn elements_and_bindings(&self) -> impl Iterator<Item = &'r RankedMarkupRule<'r>> + '_ {
+        self.callbacks(CallbackBucket::Elements, 0, self.elements_end)
+    }
+
+    fn attributes_and_lists(&self) -> impl Iterator<Item = &'r RankedMarkupRule<'r>> + '_ {
+        self.callbacks(
+            CallbackBucket::Attributes,
+            self.elements_end,
+            self.attributes_end,
+        )
+    }
+
+    fn text_and_exits(&self) -> impl Iterator<Item = &'r RankedMarkupRule<'r>> + '_ {
+        self.callbacks(CallbackBucket::Text, self.attributes_end, self.text_end)
+    }
+
+    fn interpolations(&self) -> impl Iterator<Item = &'r RankedMarkupRule<'r>> + '_ {
+        self.callbacks(
+            CallbackBucket::Interpolations,
+            self.text_end,
+            self.interpolations_end,
+        )
+    }
+
+    fn directives(&self) -> impl Iterator<Item = &'r RankedMarkupRule<'r>> + '_ {
+        self.callbacks(
+            CallbackBucket::Directives,
+            self.interpolations_end,
+            self.directives_end,
+        )
+    }
+
+    fn conditionals(&self) -> impl Iterator<Item = &'r RankedMarkupRule<'r>> + '_ {
+        self.callbacks(
+            CallbackBucket::Conditionals,
+            self.directives_end,
+            self.total,
+        )
     }
 
     /// Whether no rule is selected.
@@ -142,10 +304,10 @@ impl<'r> MarkupRules<'r> {
     fn each<'a>(
         &self,
         ctx: &mut MarkupContext<'_, 'a>,
-        entries: &[&'r RankedMarkupRule<'r>],
+        entries: impl IntoIterator<Item = &'r RankedMarkupRule<'r>>,
         mut hook: impl FnMut(&RankedMarkupRule<'r>, &mut MarkupContext<'_, 'a>),
     ) {
-        for &entry in entries {
+        for entry in entries {
             ctx.lint().set_callback_rule(entry.rank);
             ctx.lint().current_rule = entry.name;
             hook(entry, ctx);
@@ -190,15 +352,15 @@ impl MarkupRule for MarkupRules<'_> {
     }
 
     fn traversal(&self) -> MarkupTraversal {
-        if self.elements_and_bindings.is_empty()
-            && self.attributes_and_lists.is_empty()
-            && self.text_and_exits.is_empty()
-            && self.interpolations.is_empty()
-            && self.directives.is_empty()
-            && self.conditionals.is_empty()
+        if self.elements_and_bindings().next().is_none()
+            && self.attributes_and_lists().next().is_none()
+            && self.text_and_exits().next().is_none()
+            && self.interpolations().next().is_none()
+            && self.directives().next().is_none()
+            && self.conditionals().next().is_none()
         {
             MarkupTraversal::Document
-        } else if self.conditionals.is_empty() {
+        } else if self.conditionals().next().is_none() {
             MarkupTraversal::Batch
         } else {
             MarkupTraversal::BatchWithConditionals
@@ -227,7 +389,7 @@ impl MarkupRule for MarkupRules<'_> {
         if self.has_bindings {
             element.walk_bindings(&mut |binding| bindings.push(binding));
         }
-        for &entry in &self.elements_and_bindings {
+        for entry in self.elements_and_bindings() {
             match entry.traversal {
                 MarkupTraversal::Full => {
                     ctx.lint().set_callback_rule(entry.rank);
@@ -269,7 +431,7 @@ impl MarkupRule for MarkupRules<'_> {
     fn enter_attributes<'a>(&self, ctx: &mut MarkupContext<'_, 'a>, element: &MarkupElement<'a>) {
         ctx.lint()
             .replay_callback_site(CallbackSite::Attributes(element.range().start));
-        self.each(ctx, &self.attributes_and_lists, |entry, ctx| {
+        self.each(ctx, self.attributes_and_lists(), |entry, ctx| {
             entry.rule.enter_attributes(ctx, element);
         });
     }
@@ -277,7 +439,7 @@ impl MarkupRule for MarkupRules<'_> {
     fn exit_element<'a>(&self, ctx: &mut MarkupContext<'_, 'a>, element: &MarkupElement<'a>) {
         ctx.lint()
             .replay_callback_site(CallbackSite::ExitElement(element.range().start));
-        self.each(ctx, &self.text_and_exits, |entry, ctx| {
+        self.each(ctx, self.text_and_exits(), |entry, ctx| {
             entry.rule.exit_element(ctx, element);
         });
     }
@@ -292,7 +454,7 @@ impl MarkupRule for MarkupRules<'_> {
             element.range().start,
             directive.range().start,
         ));
-        self.each(ctx, &self.directives, |entry, ctx| {
+        self.each(ctx, self.directives(), |entry, ctx| {
             entry.rule.enter_directive(ctx, element, directive);
         });
     }
@@ -304,7 +466,7 @@ impl MarkupRule for MarkupRules<'_> {
     ) {
         ctx.lint()
             .replay_callback_site(CallbackSite::Conditional(conditional.range().start));
-        self.each(ctx, &self.conditionals, |entry, ctx| {
+        self.each(ctx, self.conditionals(), |entry, ctx| {
             entry.rule.enter_conditional(ctx, conditional);
         });
     }
@@ -312,7 +474,7 @@ impl MarkupRule for MarkupRules<'_> {
     fn enter_list<'a>(&self, ctx: &mut MarkupContext<'_, 'a>, list: &MarkupList<'a>) {
         ctx.lint()
             .replay_callback_site(CallbackSite::List(list.range().start));
-        self.each(ctx, &self.attributes_and_lists, |entry, ctx| {
+        self.each(ctx, self.attributes_and_lists(), |entry, ctx| {
             entry.rule.enter_list(ctx, list);
         });
     }
@@ -320,7 +482,7 @@ impl MarkupRule for MarkupRules<'_> {
     fn enter_text<'a>(&self, ctx: &mut MarkupContext<'_, 'a>, text: &MarkupText<'a>) {
         ctx.lint()
             .replay_callback_site(CallbackSite::Text(text.range().start));
-        self.each(ctx, &self.text_and_exits, |entry, ctx| {
+        self.each(ctx, self.text_and_exits(), |entry, ctx| {
             entry.rule.enter_text(ctx, text);
         });
     }
@@ -328,7 +490,7 @@ impl MarkupRule for MarkupRules<'_> {
     fn enter_interpolation(&self, ctx: &mut MarkupContext<'_, '_>, range: ByteRange) {
         ctx.lint()
             .replay_callback_site(CallbackSite::Interpolation(range.start));
-        self.each(ctx, &self.interpolations, |entry, ctx| {
+        self.each(ctx, self.interpolations(), |entry, ctx| {
             entry.rule.enter_interpolation(ctx, range);
         });
     }

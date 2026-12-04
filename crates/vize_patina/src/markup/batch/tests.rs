@@ -171,12 +171,12 @@ pub(super) fn record_construction(batch: &MarkupRules<'_>) {
     CONSTRUCTIONS.with_borrow_mut(|events| {
         if let Some(events) = events {
             events.push([
-                batch.elements_and_bindings.len(),
-                batch.attributes_and_lists.len(),
-                batch.text_and_exits.len(),
-                batch.interpolations.len(),
-                batch.directives.len(),
-                batch.conditionals.len(),
+                batch.elements_and_bindings().count(),
+                batch.attributes_and_lists().count(),
+                batch.text_and_exits().count(),
+                batch.interpolations().count(),
+                batch.directives().count(),
+                batch.conditionals().count(),
             ]);
         }
     });
