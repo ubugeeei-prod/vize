@@ -23,9 +23,19 @@ fn consuming_finish_keeps_escaped_imports_hoists_and_body() {
     let expected = format!(
         "{}\n{}",
         imports,
-        (1..=11)
-            .map(|index| format!("const _hoisted_{index} = 'é😀'\n"))
-            .collect::<std::string::String>()
+        concat!(
+            "const _hoisted_1 = 'é😀'\n",
+            "const _hoisted_2 = 'é😀'\n",
+            "const _hoisted_3 = 'é😀'\n",
+            "const _hoisted_4 = 'é😀'\n",
+            "const _hoisted_5 = 'é😀'\n",
+            "const _hoisted_6 = 'é😀'\n",
+            "const _hoisted_7 = 'é😀'\n",
+            "const _hoisted_8 = 'é😀'\n",
+            "const _hoisted_9 = 'é😀'\n",
+            "const _hoisted_10 = 'é😀'\n",
+            "const _hoisted_11 = 'é😀'\n",
+        )
     );
     let finished = buf.finish(&options);
     assert_eq!(finished.preamble.as_str(), expected);
