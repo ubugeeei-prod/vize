@@ -6,7 +6,7 @@ on:
 permissions: {contents: read}
 env:
   BASE_SHA: 9c51bffef517f75d4cc92010781a633377960fc6
-  SOURCE_SHA: 68c8d769597b9eee1d5514e1d334f7e8c81a0415
+  SOURCE_SHA: 8f4be7bfbe6185bc0ce71d823ac960884063ac04
 jobs:
   observe:
     runs-on: blacksmith-32vcpu-ubuntu-2404
@@ -34,7 +34,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends valgrind strace gcc
       - name: Observe immutable original and current modules
-        run: python3 driver/tools/benchmarks/observations/project-config/observe.py source evidence "$BASE_SHA" "$SOURCE_SHA"
+        run: |
+          python3 driver/tools/benchmarks/observations/project-config/observe.py --self-test
+          python3 driver/tools/benchmarks/observations/project-config/observe.py source evidence "$BASE_SHA" "$SOURCE_SHA"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
