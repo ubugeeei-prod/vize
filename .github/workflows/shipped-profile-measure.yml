@@ -1,118 +1,127 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/performance/shipped-profile-measure.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: Shipped release-profile measure
-
-# Dispatch-only measurement of the shipped release profile (fat LTO, one codegen
-# unit) for an exact base/head source pair: every level instruction row (stages,
-# formatter, SFC parsing) and the shipped `vize` CLI and `vize_vitrine` N-API
-# library bytes. Each side builds in a freshly emptied target as base, head,
-# base twin, head twin, all with SOURCE_DATE_EPOCH pinned to the base commit
-# time. The twins must reproduce their primary side's counts, sizes and bench
-# executable bytes exactly. The benches build through
-# [profile.ci-opt] with Cargo's profile environment
-# overrides, so no temporary branch edits Cargo.toml. Never on PRs or the queue.
+name: Glyph opening syntax qualification
 on:
   workflow_dispatch:
-    inputs:
-      base_sha:
-        description: Exact base commit (40 hex characters)
-        required: true
-        type: string
-      head_sha:
-        description: Exact head commit (40 hex characters)
-        required: true
-        type: string
-      runner:
-        description: Linux runner size for the exact same measurement
-        required: false
-        default: blacksmith-32vcpu-ubuntu-2404
-        type: choice
-        options:
-          - blacksmith-32vcpu-ubuntu-2404
-          - blacksmith-16vcpu-ubuntu-2404
-      twins:
-        description: Also build and measure an independent A/A twin of each side
-        required: false
-        default: true
-        type: boolean
-
 permissions: { contents: read }
 concurrency:
-  group: shipped-profile-measure-${{ inputs.base_sha }}-${{ inputs.head_sha }}-${{ inputs.runner || 'blacksmith-32vcpu-ubuntu-2404' }}
+  group: glyph-opening-qualification-ea036-4146
   cancel-in-progress: false
 env:
+  BASE_SHA: ea036b317a5cc82caec22bfc930e3ededd15fd8a
+  HEAD_SHA: 4146c3f682bdb798d6d6b2ac94bdd85346b07706
+  DRIVER_SHA: ${{ github.workflow_sha }}
   CARGO_INCREMENTAL: "0"
   CARGO_TERM_COLOR: never
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   RUSTUP_TOOLCHAIN: "1.100.0"
-  BASE_SHA: ${{ inputs.base_sha }}
-  HEAD_SHA: ${{ inputs.head_sha }}
-
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 jobs:
-  measure:
-    name: Release-profile instructions and sizes
-    runs-on: ${{ inputs.runner || 'blacksmith-32vcpu-ubuntu-2404' }}
+  source-controls:
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { path: driver, ref: "${{ env.DRIVER_SHA }}", persist-credentials: false }
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { path: base, ref: "${{ env.BASE_SHA }}", persist-credentials: false }
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { path: head, ref: "${{ env.HEAD_SHA }}", fetch-depth: 3, persist-credentials: false }
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with: { node-version-file: driver/package.json, package-manager-cache: false }
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: "1.100.0", components: clippy }
+      - name: Authenticate source pair
+        run: node driver/tools/benchmarks/scripts/glyph-opening-qualification.ts sources
+      - name: Preserve and compare common-target Clippy failures
+        run: node driver/tools/benchmarks/scripts/glyph-opening-qualification.ts clippy
+      - name: Run original complete default Glyph and L1 suites on both sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          for role in base head; do
+            (cd "$role" && cargo test -p vize_glyph -p vize_l1 --locked) > "glyph-opening-evidence/$role-tests.log" 2>&1
+          done
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: glyph-opening-source-controls-${{ github.run_id }}
+          path: glyph-opening-evidence
+          retention-days: 30
+          if-no-files-found: error
+  instructions-and-parity:
+    runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 360
     steps:
-      - name: Check out the workflow's scripts
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
-          ref: ${{ github.workflow_sha }}
-          path: .vize-workflow-tools
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |-
-            /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /.github/scripts/workflows/shipped-profile-measure/
-      - name: Stage scripts outside the source checkout
-        uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with: { path: driver, persist-credentials: false }
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with: { path: base, ref: "${{ inputs.base_sha }}", persist-credentials: false }
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with: { path: head, ref: "${{ inputs.head_sha }}", persist-credentials: false }
-      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { path: driver, ref: "${{ env.DRIVER_SHA }}", persist-credentials: false }
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { path: base, ref: "${{ env.BASE_SHA }}", persist-credentials: false }
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { path: head, ref: "${{ env.HEAD_SHA }}", fetch-depth: 3, persist-credentials: false }
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
         with: { version: 1.8.0, node-version-file: driver/package.json, run-install: false }
-      - name: Validate the source pair
-        run: node driver/tools/benchmarks/scripts/release-measure.ts --validate-inputs
-      - uses: goto-bus-stop/setup-zig@abea47f85e598557f500fa1fd2ab7464fcb39406 # v2
+      - name: Authenticate source pair
+        run: node driver/tools/benchmarks/scripts/glyph-opening-qualification.ts sources
+      - uses: goto-bus-stop/setup-zig@abea47f85e598557f500fa1fd2ab7464fcb39406
         with: { version: 0.15.1 }
       - uses: ./driver/.github/actions/setup-cargo-zigbuild
       - name: Install pinned Rust
         run: rustup toolchain install 1.100.0 --profile minimal --target x86_64-unknown-linux-gnu
-      - name: Install Callgrind
-        run: . "${{ env.VIZE_CI_FILES }}/install-callgrind.sh"
+      - name: Install matching Callgrind
+        run: bash driver/.github/scripts/workflows/shipped-profile-measure/install-callgrind.sh
       - uses: ./driver/.github/actions/setup-wild-http-recovery
         with: { wild-version: "0.9.0" }
-      - name: Test the report renderer
-        run: node --test driver/tools/benchmarks/scripts/release-measure.test.ts driver/tools/benchmarks/scripts/release-measure-attribution.test.ts
-      - name: Measure base, head and twins
-        env:
-          TWINS: ${{ inputs.twins }}
-        run: node driver/tools/benchmarks/scripts/release-measure.ts --actions
-      - name: Publish the report
+      - name: Validate original orchestration, retention and parity controls
+        run: node --test driver/tools/benchmarks/scripts/glyph-opening-measure.test.ts driver/tools/benchmarks/scripts/release-measure-attribution.test.ts driver/tools/benchmarks/scripts/glyph-source-parity.test.ts
+      - name: Measure original ci-opt rows and shipped sizes in base/head/base-twin/head-twin order
+        env: { TWINS: "true" }
+        run: node driver/tools/benchmarks/scripts/glyph-opening-measure.ts --actions
+      - name: Enforce exact twins and all original rows against frozen base
+        run: node driver/tools/benchmarks/scripts/glyph-opening-qualification.ts instructions "$RUNNER_TEMP/release-measure/out"
+      - name: Enforce unchanged original stage and formatter caps on all four sides
+        shell: bash
+        run: |
+          set -euo pipefail
+          for label in base head base-twin head-twin; do
+            role="${label%-twin}"
+            (cd "$role" && node tools/benchmarks/scripts/instruction-counts.mjs --check --measurement "$RUNNER_TEMP/release-measure/out/$label/stages/measurement/measurement.json")
+            (cd "$role" && node tools/benchmarks/scripts/instruction-counts.mjs --formatter --check --measurement "$RUNNER_TEMP/release-measure/out/$label/formatter/measurement/measurement.json")
+          done
+      - name: Install one frozen physical JS dependency provider
+        working-directory: driver
+        run: vp install --frozen-lockfile --prefer-offline
+      - name: Compare every tracked formatter input and exact complete verdict streams
+        run: node driver/tools/benchmarks/scripts/glyph-source-parity.ts head "$RUNNER_TEMP/release-measure/out/base/cli/vize" "$RUNNER_TEMP/release-measure/out/head/cli/vize" "$BASE_SHA" "$HEAD_SHA" glyph-opening-evidence/repository-parity.json
+      - name: Run unchanged exact formatter reference and history packs on both source-built CLIs
+        shell: bash
+        run: |
+          set -euo pipefail
+          for role in base head; do
+            ln -s "$GITHUB_WORKSPACE/driver/node_modules" "$GITHUB_WORKSPACE/$role/node_modules"
+            mkdir -p "$role/target/ci"
+            ln -s "$RUNNER_TEMP/release-measure/out/$role/cli/vize" "$GITHUB_WORKSPACE/$role/target/ci/vize"
+            (cd "$role" && node --test tests/tooling/differential-formatter-cli.test.mjs) > "glyph-opening-evidence/$role-formatter-history.log" 2>&1
+            (cd "$role" && node --test tests/tooling/differential-formatter-api-execution.test.mjs) > "glyph-opening-evidence/$role-formatter-api-history.log" 2>&1
+          done
+      - name: Publish raw observations without changing measurements
         if: always()
-        run: node driver/tools/benchmarks/scripts/release-measure.ts --publish "$RUNNER_TEMP/release-measure/out"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        run: node driver/tools/benchmarks/scripts/glyph-opening-measure.ts --publish "$RUNNER_TEMP/release-measure/out"
+      - name: Retain every original capture and measured image, including failed partial runs
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          for role in base head; do
+            if [[ -d "$role/target/differential" ]]; then
+              cp -a "$role/target/differential" "glyph-opening-evidence/$role-differential"
+            fi
+          done
+          mkdir -p "$RUNNER_TEMP/release-measure/out"
+          tar -czf "$RUNNER_TEMP/glyph-opening-measurements.tgz" -C "$RUNNER_TEMP/release-measure" out
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: release-measure-${{ github.run_id }}
+          name: glyph-opening-instructions-parity-${{ github.run_id }}
           path: |
-            ${{ runner.temp }}/release-measure/out/summary.md
-            ${{ runner.temp }}/release-measure/out/pair.json
-            ${{ runner.temp }}/release-measure/out/*/side.json
-            ${{ runner.temp }}/release-measure/out/*/*/measurement/measurement.json
-            ${{ runner.temp }}/release-measure/out/attribution/
-            ${{ runner.temp }}/release-measure/out/*/cli/
-          if-no-files-found: warn
+            glyph-opening-evidence
+            ${{ runner.temp }}/glyph-opening-measurements.tgz
           retention-days: 30
-      - name: Retain failed capture diagnostics
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: failure()
-        with:
-          name: release-measure-failed-captures-${{ github.run_id }}
-          path: ${{ runner.temp }}/release-measure/out/*/*/measurement/
-          if-no-files-found: warn
-          retention-days: 7
+          if-no-files-found: error
