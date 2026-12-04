@@ -45,6 +45,10 @@ jobs {
         with { path = "head"; ref = "${{ inputs.head_sha }}"; `persist-credentials` = false }
       }
       new Dynamic {
+        uses = ci.checkout
+        with { path = "previous"; ref = "aed304a388bcf2adfb65d1b0a45ff682a01e08a5"; `persist-credentials` = false }
+      }
+      new Dynamic {
         uses = ci.setupNode
         with { `node-version` = "24.14.0"; `package-manager-cache` = false }
       }

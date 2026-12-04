@@ -41,6 +41,11 @@ jobs:
           path: head
           ref: ${{ inputs.head_sha }}
           persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: previous
+          ref: aed304a388bcf2adfb65d1b0a45ff682a01e08a5
+          persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: 24.14.0
