@@ -1,0 +1,10 @@
+<script setup lang="ts">
+type Emits = { change: [value: string] };
+
+const emit = defineEmits<Emits>();
+const model = defineModel<string>({ required: true });
+</script>
+
+<template>
+  <input v-model="model" @change="emit('change', model)" />
+</template>

@@ -5,7 +5,7 @@
 use super::super::generate_virtual_ts_with_offsets;
 use vize_croquis::{Analyzer, AnalyzerOptions};
 
-fn generate(script: &str, generic: Option<&str>) -> vize_carton::String {
+pub(super) fn generate(script: &str, generic: Option<&str>) -> vize_carton::String {
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     match generic {
         Some(generic) => analyzer.analyze_script_setup_with_generic(script, Some(generic)),
@@ -15,7 +15,7 @@ fn generate(script: &str, generic: Option<&str>) -> vize_carton::String {
     generate_virtual_ts_with_offsets(&summary, Some(script), None, 0, 0, &Default::default()).code
 }
 
-fn module_tail(code: &str) -> &str {
+pub(super) fn module_tail(code: &str) -> &str {
     code.split_once("// Invoke setup to verify types")
         .expect("module tail present")
         .1

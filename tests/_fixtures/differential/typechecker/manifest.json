@@ -68738,6 +68738,65 @@
       }
     },
     {
+      "id": "typechecker/regression/emits-binding-name",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "emits-binding-name/events.ts.txt",
+          "sha256": "526023dc6e2b0f49d90b85f11b0c3867900a89c005f4c063deac08e2bcc3c07d",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "emits-binding-name/ImportedEmits.vue.txt",
+          "sha256": "13d2e97212a3b1af186b49564f0f797ce653ecab16b7a72d26619c37b5d9b622",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "emits-binding-name/ModelEmits.vue.txt",
+          "sha256": "0f7c6b5d7159d2a444e50e44f2099645c7f1a494105b012b01dada96091b9db0",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "emits-binding-name/WidenedEmits.vue.txt",
+          "sha256": "3ff19dc8d59e2b53abc484de4e1f198dbe2d65343d405da1f29bf9744f755616",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "emits-binding-name/ValueEmits.vue.txt",
+          "sha256": "ab76c9085a1b6fc0b607467d2145b4023fd9b446b1e386cee9278d65ddf9b146",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "emits-binding-name/GenericEmits.vue.txt",
+          "sha256": "9dc2cd820074330b0e60dfcf8e1637fc3b30d0399af09679919f6b3d72e78d30",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "emits-binding-name/App.vue.txt",
+          "sha256": "c37e727a8a833bdd9c77d82dbe051309c0ed03371e97d41f49fecde90e05cf2a",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::emits_binding_name::an_emits_binding_is_the_contract_only_while_define_emits_names_it; an imported Emits type, an authored Emits beside a model, an intersected Emits interface, an unrelated Emits value import and a generic Emits alias, pinned and physically consumed; expected rows are vue-tsc 3.3.14's seven listener payload errors. Input-only registration, no diagnostic pack."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/escaped-reserved-binding-11769",
       "state": "active",
       "targets": [
