@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "commit": "37d5c18c2af7f0d75e225b77250e0a4e677570e6",
+  "id": "lsp/fix-history/global-declaration-excluded-and-nuxt-events-3015",
+  "requirement": "Without dynamic watcher registration or fileRename, declarations in excluded dependency/build/metadata trees cannot supply a global component; hidden .nuxt declarations do refresh the open dependent on create/change/rename/delete. A fresh host version witnesses the excluded-tree control.",
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": true,
+    "fileRename": false,
+    "formatting": false
+  },
+  "packages": ["vue"],
+  "files": {
+    "tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"noEmit\": true\n  },\n  \"include\": [\"src/**/*\"]\n}",
+    "src/GlobalBadge.vue": "<script setup lang=\"ts\">\ndefineProps<{ level: number }>()\n</script>\n<template><span /></template>\n",
+    "src/App.vue": "<template><GlobalBadge :level=\"'x'\" /></template>\n",
+    "src/StringBadge.vue": "<script setup lang=\"ts\">\ndefineProps<{ level: string }>()\n</script>\n<template><span /></template>\n"
+  },
+  "steps": [
+    {
+      "open": "src/App.vue"
+    },
+    {
+      "diagnostics": "src/App.vue"
+    },
+    {
+      "serverRequests": "client/registerCapability"
+    },
+    {
+      "write": ".git/components.d.ts",
+      "text": "import GlobalBadge from '../src/GlobalBadge.vue'\ndeclare module 'vue' { export interface GlobalComponents { GlobalBadge: typeof GlobalBadge } }\nexport {}\n"
+    },
+    {
+      "notify": "workspace/didChangeWatchedFiles",
+      "params": {
+        "changes": [
+          {
+            "uri": "${workspace}/.git/components.d.ts",
+            "type": 1
+          }
+        ]
+      }
+    },
+    {
+      "write": "node_modules/ignored/components.d.ts",
+      "text": "import GlobalBadge from '../../src/GlobalBadge.vue'\ndeclare module 'vue' { export interface GlobalComponents { GlobalBadge: typeof GlobalBadge } }\nexport {}\n"
+    },
+    {
+      "notify": "workspace/didChangeWatchedFiles",
+      "params": {
+        "changes": [
+          {
+            "uri": "${workspace}/node_modules/ignored/components.d.ts",
+            "type": 1
+          }
+        ]
+      }
+    },
+    {
+      "write": "target/components.d.ts",
+      "text": "import GlobalBadge from '../src/GlobalBadge.vue'\ndeclare module 'vue' { export interface GlobalComponents { GlobalBadge: typeof GlobalBadge } }\nexport {}\n"
+    },
+    {
+      "notify": "workspace/didChangeWatchedFiles",
+      "params": {
+        "changes": [
+          {
+            "uri": "${workspace}/target/components.d.ts",
+            "type": 1
+          }
+        ]
+      }
+    },
+    {
+      "write": "coverage/components.d.ts",
+      "text": "import GlobalBadge from '../src/GlobalBadge.vue'\ndeclare module 'vue' { export interface GlobalComponents { GlobalBadge: typeof GlobalBadge } }\nexport {}\n"
+    },
+    {
+      "notify": "workspace/didChangeWatchedFiles",
+      "params": {
+        "changes": [
+          {
+            "uri": "${workspace}/coverage/components.d.ts",
+            "type": 1
+          }
+        ]
+      }
+    },
+    {
+      "write": "dist/components.d.ts",
+      "text": "import GlobalBadge from '../src/GlobalBadge.vue'\ndeclare module 'vue' { export interface GlobalComponents { GlobalBadge: typeof GlobalBadge } }\nexport {}\n"
+    },
+    {
+      "notify": "workspace/didChangeWatchedFiles",
+      "params": {
+        "changes": [
+          {
+            "uri": "${workspace}/dist/components.d.ts",
+            "type": 1
+          }
+        ]
+      }
+    },
+    {
+      "change": "src/App.vue",
+      "version": 2,
+      "contentChanges": [
+        {
+          "text": "<template><GlobalBadge :level=\"'x'\" /></template>\n"
+        }
+      ]
+    },
+    {
+      "diagnostics": "src/App.vue"
+    },
+    {
+      "write": ".nuxt/components.d.ts",
+      "text": "import GlobalBadge from '../src/GlobalBadge.vue'\ndeclare module 'vue' { export interface GlobalComponents { GlobalBadge: typeof GlobalBadge } }\nexport {}\n"
+    },
+    {
+      "notify": "workspace/didChangeWatchedFiles",
+      "params": {
+        "changes": [
+          {
+            "uri": "${workspace}/.nuxt/components.d.ts",
+            "type": 1
+          }
+        ]
+      }
+    },
+    {
+      "diagnostics": "src/App.vue"
+    },
+    {
+      "write": ".nuxt/components.d.ts",
+      "text": "import GlobalBadge from '../src/StringBadge.vue'\ndeclare module 'vue' { export interface GlobalComponents { GlobalBadge: typeof GlobalBadge } }\nexport {}\n"
+    },
+    {
+      "notify": "workspace/didChangeWatchedFiles",
+      "params": {
+        "changes": [
+          {
+            "uri": "${workspace}/.nuxt/components.d.ts",
+            "type": 2
+          }
+        ]
+      }
+    },
+    {
+      "diagnostics": "src/App.vue"
+    },
+    {
+      "write": ".nuxt/components.d.cts",
+      "text": "import GlobalBadge from '../src/GlobalBadge.vue'\ndeclare module 'vue' { export interface GlobalComponents { GlobalBadge: typeof GlobalBadge } }\nexport {}\n"
+    },
+    {
+      "remove": ".nuxt/components.d.ts"
+    },
+    {
+      "notify": "workspace/didRenameFiles",
+      "params": {
+        "files": [
+          {
+            "oldUri": "${workspace}/.nuxt/components.d.ts",
+            "newUri": "${workspace}/.nuxt/components.d.cts"
+          }
+        ]
+      }
+    },
+    {
+      "diagnostics": "src/App.vue"
+    },
+    {
+      "remove": ".nuxt/components.d.cts"
+    },
+    {
+      "notify": "workspace/didDeleteFiles",
+      "params": {
+        "files": [
+          {
+            "uri": "${workspace}/.nuxt/components.d.cts"
+          }
+        ]
+      }
+    },
+    {
+      "diagnostics": "src/App.vue"
+    },
+    {
+      "serverRequests": "client/registerCapability"
+    }
+  ],
+  "capabilities": {
+    "workspace": {
+      "didChangeWatchedFiles": {
+        "dynamicRegistration": false,
+        "relativePatternSupport": false
+      }
+    }
+  }
+}

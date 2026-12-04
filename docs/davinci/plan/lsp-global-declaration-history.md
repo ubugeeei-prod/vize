@@ -1,0 +1,39 @@
+# Global declaration response history
+
+This slice reconciles the three `regression-held` rows in the pinned 255-row LSP
+history ledger. The blocker was #13384, fixed by #13889
+(`7c868fc07770f0e552375c4d348e09103a5a2150`). It adds response witnesses for the
+existing implementation; production code and the other 252 ledger rows stay
+byte-identical to `70d043ca33307ce285157ed39a3f9ddc9bd62e4f`.
+
+| Historical fix                                     | Complete response witnesses                                                                                                                                                                                                                                                                                |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `22a49aca2fb9331217d59511fbd6cf4f2414cd04` (#3011) | `ambient-global-slot-host-3011` and `ambient-global-component-props-3011` retain every authored file byte and the complete initial diagnostic payload from the existing `lsp/regression/declared-global-slot-host` and `lsp/regression/declared-global-component-props` fixtures.                          |
+| `a0e0efd776d16ed02c659ee58c3bc41f041ba299` (#3013) | `global-declaration-file-events-3013` checks the complete initialize capabilities and declaration watcher registration with `fileRename: false`, then alternating complete diagnostic states after declaration create, watched change, rename, delete, watched create and watched delete.                  |
+| `37d5c18c2af7f0d75e225b77250e0a4e677570e6` (#3015) | `global-declaration-excluded-and-nuxt-events-3015` uses a client without dynamic watcher registration. Excluded dependency/build/metadata declarations cannot provide the component to a fresh host version; hidden `.nuxt` declarations refresh the existing open host after create/change/rename/delete. |
+
+The expected diagnostics come from the preserved complete prior fixtures, not a
+capture of this candidate. The lifecycle cases alternate valid and invalid
+providers, so an unchanged prior diagnostic packet cannot satisfy the next
+transition. The excluded-tree control uses imports that resolve to the real
+component from each directory. All URI/version fields, diagnostic order and
+optional-field absence remain significant.
+
+The initialize capability expectation retains the complete existing capability
+packet, with the source-defined effects of explicit `formatting: false` and
+`fileRename: false`. The dynamic registration expectation retains the complete
+dependency watcher packet. `relativePatternSupport: false` distinguishes this
+registration from the separate configuration-watch controller.
+
+The existing Rust tests retain cold-scan sharing, excluded-tree filtering, hidden
+declaration discovery and create/rename/delete invalidation. The additional
+`invalidation_during_cold_lookup_discards_the_old_generation` test invalidates the
+existing private cache while its cold lookup is active and checks that only the
+new generation is cached. It adds no production callback or storage.
+
+`lsp-global-declaration-fix-history.test.ts` validates source build identity and
+compares all four sessions without response projection or sorting. The existing
+shared history runner also loads the new sessions. Fresh source-built runtime
+Actions must pass before merging this slice. These are legacy response fixtures;
+they provide no native acceptance credit and do not establish broader provider
+history or whole-product migration completion.

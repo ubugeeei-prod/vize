@@ -373,6 +373,30 @@ mod tests {
             1
         );
     }
+
+    #[test]
+    fn invalidation_during_cold_lookup_discards_the_old_generation() {
+        let old = tempfile::tempdir().unwrap();
+        let new = tempfile::tempdir().unwrap();
+        std::fs::write(old.path().join("old.d.ts"), DECLARATION).unwrap();
+        std::fs::write(new.path().join("new.d.ts"), DECLARATION).unwrap();
+        let references = super::GlobalComponentReferences::new();
+        let mut lookups = 0;
+        let paths = crate::runtime::block_on(references.paths(|| {
+            lookups += 1;
+            if lookups == 1 {
+                references.invalidate();
+                Some(old.path().to_path_buf())
+            } else {
+                Some(new.path().to_path_buf())
+            }
+        }));
+
+        assert_eq!(lookups, 2, "the invalidated lookup must run again");
+        assert_eq!(paths, [new.path().join("new.d.ts").canonicalize().unwrap()]);
+        assert_eq!(references.cached_paths(), Some(paths));
+        assert_eq!(references.scan_count.load(Ordering::Acquire), 2);
+    }
 }
 
 #[cfg(test)]

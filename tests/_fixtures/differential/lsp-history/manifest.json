@@ -10,6 +10,20 @@
       "expectedSha256": "d3ee6da6be2fe2b2cea31361d43c26e227d7c77fc4f9f5f049f4a0572b8a327c"
     },
     {
+      "id": "lsp/fix-history/ambient-global-component-props-3011",
+      "commit": "22a49aca2fb9331217d59511fbd6cf4f2414cd04",
+      "case": "ambient-global-component-props-3011/case.json",
+      "sha256": "9162924241121c7441ae133cf5865899e9cd6b28ff4c938918f4a0e444607b40",
+      "expectedSha256": "f06120febb351bf4fda1906981cac26183a2a6d942cf1a15cb01cbee7876f1a3"
+    },
+    {
+      "id": "lsp/fix-history/ambient-global-slot-host-3011",
+      "commit": "22a49aca2fb9331217d59511fbd6cf4f2414cd04",
+      "case": "ambient-global-slot-host-3011/case.json",
+      "sha256": "0a345819b23d1f6226684bf7f71dc24eb5b8d41bc94ac800109c750851bef3d5",
+      "expectedSha256": "97554fb341d768e668eb93095749efd8cb496bd5a2ed476774516e8538aa66bc"
+    },
+    {
       "id": "lsp/fix-history/anchor-image-map-attributes-2570",
       "commit": "617f04d3432bcdedc8ddaa2d35edf9edc6bea56a",
       "case": "anchor-image-map-attributes-2570/case.json",
@@ -589,6 +603,20 @@
       "case": "global-attribute-metadata-2564/case.json",
       "sha256": "53a7aee92040d2ad7ad8fa035c5e7e3bcb5a139159497557a285680c3a53a1c4",
       "expectedSha256": "8a869238515672bcbfa14f9bbf00bd4c4eb8c0f075cb986fe4801e7ec4f93d63"
+    },
+    {
+      "id": "lsp/fix-history/global-declaration-excluded-and-nuxt-events-3015",
+      "commit": "37d5c18c2af7f0d75e225b77250e0a4e677570e6",
+      "case": "global-declaration-excluded-and-nuxt-events-3015/case.json",
+      "sha256": "586b8b9a6d6657ed9516bdada2f6797c0cfb7df7a38853d3828340abc2ed1e88",
+      "expectedSha256": "3b6b89e2964b77d7c7d77dd9b68dea5373d475b9479def47ccaac1bbcb7beea6"
+    },
+    {
+      "id": "lsp/fix-history/global-declaration-file-events-3013",
+      "commit": "a0e0efd776d16ed02c659ee58c3bc41f041ba299",
+      "case": "global-declaration-file-events-3013/case.json",
+      "sha256": "67aefd1f234f383fe1a839d103043c6e34abe0bf57b88c443cbb74b74d4372db",
+      "expectedSha256": "8d124890043f189aad82450671cfbbe1d6b91ccdd94ea43cf2720fecf20759d0"
     },
     {
       "id": "lsp/fix-history/hover-signature-first-3907",
