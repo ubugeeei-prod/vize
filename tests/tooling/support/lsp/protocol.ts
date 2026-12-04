@@ -26,6 +26,7 @@ export type LspInitializationOptions = {
   inlayHints?: boolean;
   legacyVue2?: boolean;
   lint?: boolean;
+  nativeLinkedEditing?: boolean;
   optionsApi?: boolean;
   references?: boolean;
   rename?: boolean;

@@ -3,6 +3,18 @@ amends "../../../../../../../ci/lib/ShellScript.pkl"
 interpreter = "bash"
 
 commands {
+  module.command("cargo", List("test", "--locked", "-p", "vize_maestro", "--test", "file_rename_declarations", "--", "--nocapture"))
+  module.command("cargo", List("test", "--locked", "-p", "vize_maestro", "--features", "experimental-source-navigation", "--test", "file_rename_declarations", "--", "--nocapture"))
+  module.command("cargo", List("test", "--locked", "-p", "vize_maestro", "--lib", "server::state::project_contexts::lock_order_tests::linked_admission::", "--", "--nocapture"))
+  module.command("cargo", List("test", "--locked", "-p", "vize_maestro", "--features", "experimental-source-navigation", "--lib", "server::state::project_contexts::lock_order_tests::linked_admission::", "--", "--nocapture"))
+  module.command("cargo", List("test", "--locked", "-p", "vize_maestro", "--lib", "source_project::navigation::linked_tests::", "--", "--nocapture"))
+  module.command("cargo", List("test", "--locked", "-p", "vize_maestro", "--lib", "server::linked_editing::", "--", "--nocapture"))
+  module.command("cargo", List("test", "--locked", "-p", "vize_maestro", "--lib", "server::state::native_names::", "--", "--nocapture"))
+  module.command("cargo", List("test", "--locked", "-p", "vize_maestro", "--no-default-features", "--features", "retained-program", "--lib", "server::linked_editing::", "--", "--nocapture"))
+  module.command("cargo", List("test", "--locked", "-p", "vize_maestro", "--no-default-features", "--features", "retained-program", "--lib", "source_project::navigation::linked_tests::", "--", "--nocapture"))
+  module.command("cargo", List("test", "--locked", "-p", "vize_maestro", "--features", "experimental-source-navigation", "--lib", "server::linked_editing::", "--", "--nocapture"))
+  module.command("cargo", List("clippy", "--locked", "-p", "vize_maestro", "--all-targets", "--", "-D", "warnings"))
+  module.command("cargo", List("clippy", "--locked", "-p", "vize_maestro", "--no-default-features", "--features", "retained-program", "--all-targets", "--", "-D", "warnings"))
   module.command("cargo", List("test", "--locked", "-p", "vize_maestro", "--features", "experimental-source-navigation", "--lib", "source_project::", "--", "--nocapture"))
   module.command("cargo", List("test", "--locked", "-p", "vize_maestro", "--features", "experimental-source-navigation", "--lib", "server::native_navigation::", "--", "--nocapture"))
   module.command("cargo", List("test", "--locked", "-p", "vize_maestro", "--features", "experimental-source-navigation", "--lib", "server::project_contexts::", "--", "--nocapture"))

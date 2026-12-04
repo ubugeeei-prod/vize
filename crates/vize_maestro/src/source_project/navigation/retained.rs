@@ -20,7 +20,6 @@ use vize_l2::{
 
 mod highlights;
 mod intrinsic;
-#[cfg(feature = "experimental-source-navigation")]
 pub(super) mod linked;
 #[cfg(feature = "experimental-source-navigation")]
 pub(super) mod module_links;
@@ -188,7 +187,6 @@ fn serve(
             Command::ModuleLinks(request) => {
                 module_links::answer(query, module_sources, request, control);
             }
-            #[cfg(feature = "experimental-source-navigation")]
             Command::LinkedEditing(request) => request.refuse(NavigationRefusal::Language),
             #[cfg(feature = "experimental-navigation-products")]
             Command::Products(request) => {

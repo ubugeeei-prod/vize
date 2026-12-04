@@ -152,7 +152,7 @@ pub(super) async fn did_create_files(server: &MaestroServer, params: &CreateFile
     let _ = (server, params);
 }
 
-#[cfg(any(test, feature = "native"))]
+#[cfg(feature = "native")]
 fn record_created_files(state: &ServerState, params: &CreateFilesParams) {
     #[cfg(feature = "native")]
     {
@@ -180,7 +180,7 @@ pub(super) async fn did_delete_files(server: &MaestroServer, params: &DeleteFile
     let _ = (server, params);
 }
 
-#[cfg(any(test, feature = "native"))]
+#[cfg(feature = "native")]
 fn record_deleted_files(state: &ServerState, params: &DeleteFilesParams) {
     #[cfg(feature = "native")]
     {

@@ -27,6 +27,8 @@ mod importers;
 mod initial_diagnostics;
 #[cfg(feature = "retained-program")]
 mod intrinsic_hover;
+#[cfg(feature = "retained-program")]
+mod linked_editing;
 #[cfg(feature = "experimental-source-navigation")]
 mod module_input;
 #[cfg(feature = "experimental-source-navigation")]
@@ -64,7 +66,7 @@ pub(crate) use state::{
 };
 #[cfg(feature = "experimental-source-navigation")]
 pub(crate) use state::{ModuleTargetGateError, ModuleTargetStamp};
-#[cfg(feature = "experimental-source-navigation")]
+#[cfg(feature = "retained-program")]
 pub(crate) use state::{
     NativeLinkedNamesRoute, NativeLinkedNamesTicket, NativeNamesConfigurationError,
     NativeNamesParserTicket, NativeNamesSettings,

@@ -235,7 +235,7 @@ fn watcher_retires_old_navigation_and_preserves_the_unaffected_owner_cache() {
     )
     .unwrap();
     assert_eq!(
-        block_on(stale_view.native_linked_editing(linked, ticket))
+        block_on(stale_view.native_linked_editing(&linked, ticket))
             .unwrap_err()
             .code,
         tower_lsp::jsonrpc::ErrorCode::ContentModified

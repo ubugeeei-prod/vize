@@ -183,6 +183,10 @@ tempfile.workspace = true
 workspace = true
 
 [[test]]
+name = "file_rename_declarations"
+required-features = ["native"]
+
+[[test]]
 name = "versioned_fix_publication"
 required-features = ["experimental-versioned-fixes"]
 

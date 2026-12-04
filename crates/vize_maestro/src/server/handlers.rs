@@ -458,8 +458,7 @@ impl LanguageServer for MaestroServer {
         &self,
         params: LinkedEditingRangeParams,
     ) -> Result<Option<LinkedEditingRanges>> {
-        let server = self.for_pos(&params.text_document_position_params).await;
-        linked_editing::linked_editing_range(&server, params).await
+        linked_editing::request(self, params).await
     }
 
     async fn formatting(&self, params: DocumentFormattingParams) -> Result<Option<Vec<TextEdit>>> {

@@ -24,6 +24,7 @@ import {
   MODEL_BINDING_UNIT_SESSION,
 } from "../differential/lsp-model-binding-source-unit.ts";
 import { FIRST_FILE_WORKSPACE_ID } from "../differential/lsp-first-file-workspace.ts";
+import { ADMITTED_LINKED_ID } from "../differential/lsp-admitted-linked-editing.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const fixture = readLocalResolveSourceSession(root);
@@ -131,6 +132,7 @@ test("unsupported transitions get no synthetic wire, reference match or native c
   const summary = validateLspReport(loaded, report, build);
   const unsupportedIds = [
     MODEL_BINDING_UNIT_ID,
+    ADMITTED_LINKED_ID,
     FIRST_FILE_WORKSPACE_ID,
     LOCAL_RESOLVE_SESSION_ID,
     NATIVE_CAPACITY_ID,

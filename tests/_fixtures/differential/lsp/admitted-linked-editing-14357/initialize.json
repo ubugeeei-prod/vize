@@ -1,0 +1,26 @@
+{
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": false,
+    "ecosystem": false
+  },
+  "nativeLinkedEditing": [
+    false,
+    true
+  ],
+  "positions": [
+    {
+      "line": 6,
+      "character": 6
+    },
+    {
+      "line": 0,
+      "character": 11
+    },
+    {
+      "line": 0,
+      "character": 12
+    }
+  ]
+}
