@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use super::find_project_config;
+use super::{find_project_config, find_project_config_by};
 
 #[test]
 fn nearer_javascript_config_wins_before_ancestor_typescript_and_stops_probing() {
@@ -27,6 +27,23 @@ fn nearer_javascript_config_wins_before_ancestor_typescript_and_stops_probing() 
             "workspace/日本語/jsconfig.json",
         ]
         .map(PathBuf::from)
+    );
+    let mut directories = Vec::new();
+    let selected = find_project_config_by(
+        Path::new("workspace/日本語/src"),
+        Some(Path::new("workspace")),
+        |directory| {
+            directories.push(directory.to_path_buf());
+            (directory == Path::new("workspace/日本語")).then(|| directory.join("jsconfig.json"))
+        },
+    );
+    assert_eq!(
+        selected,
+        Some(PathBuf::from("workspace/日本語/jsconfig.json"))
+    );
+    assert_eq!(
+        directories,
+        ["workspace/日本語/src", "workspace/日本語"].map(PathBuf::from)
     );
 }
 
@@ -94,9 +111,26 @@ fn boundary_includes_its_directory_without_probing_outside_or_normalizing_paths(
             ),
             Ok(None)
         );
+        let expected: Vec<_> = expected.into_iter().map(PathBuf::from).collect();
+        assert_eq!(observed, expected);
+        let mut directories = Vec::new();
         assert_eq!(
-            observed,
-            expected.into_iter().map(PathBuf::from).collect::<Vec<_>>()
+            find_project_config_by(
+                Path::new(directory),
+                Some(Path::new("workspace")),
+                |directory| {
+                    directories.push(directory.to_path_buf());
+                    None
+                },
+            ),
+            None
+        );
+        assert_eq!(
+            directories,
+            expected
+                .iter()
+                .map(|path| path.parent().unwrap().to_path_buf())
+                .collect::<Vec<_>>()
         );
     }
 }

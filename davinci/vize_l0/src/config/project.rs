@@ -39,12 +39,37 @@ pub fn find_project_config<E>(
         if let Some(candidate) = project_config_in(dir, names, &mut probe)? {
             return Ok(Some(candidate));
         }
-        if boundary == Some(dir) {
+        if boundary.is_some_and(|root| dir == root) {
             break;
         }
         current = dir.parent();
     }
     Ok(None)
+}
+
+/// Select the nearest configuration through the host's existing directory query.
+///
+/// Hosts that already outline their per-directory query can retain that call
+/// boundary. The shared traversal keeps the same inclusive lexical boundary,
+/// stopping at the first selection. This infallible entry point does not wrap
+/// the host's existing `Option<PathBuf>` in another return representation.
+#[inline]
+pub fn find_project_config_by(
+    directory: &Path,
+    boundary: Option<&Path>,
+    mut select: impl FnMut(&Path) -> Option<PathBuf>,
+) -> Option<PathBuf> {
+    let mut current = Some(directory);
+    while let Some(dir) = current.filter(|dir| boundary.is_none_or(|root| dir.starts_with(root))) {
+        if let Some(candidate) = select(dir) {
+            return Some(candidate);
+        }
+        if boundary.is_some_and(|root| dir == root) {
+            break;
+        }
+        current = dir.parent();
+    }
+    None
 }
 
 #[cfg(test)]

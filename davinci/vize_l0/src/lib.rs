@@ -65,7 +65,6 @@ pub mod js_string;
 pub mod line_index;
 pub mod pool;
 pub mod profiler;
-pub mod project_config;
 pub mod recursion;
 pub mod registry;
 pub mod source_frame;
