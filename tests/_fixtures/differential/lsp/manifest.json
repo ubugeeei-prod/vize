@@ -3550,7 +3550,7 @@
       },
       "case": {
         "path": "instance-hover-lazy-return-14325/case.json",
-        "sha256": "69dddfed5acfa54106171a1e19415384d8bd09370add2a37b3053679d8783d12"
+        "sha256": "73c8049f471303db27b888f9cfcaa5d219e8b55026746c39bf6a3edc5677b8f1"
       },
       "requestCount": 2,
       "initializationOptions": {
