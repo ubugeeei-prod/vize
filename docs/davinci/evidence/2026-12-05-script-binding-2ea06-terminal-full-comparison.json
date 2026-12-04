@@ -1,0 +1,61 @@
+{
+  "schema": "vize.terminal-full-failure-comparison",
+  "version": 1,
+  "current": {
+    "source": "2ea06c7ac32ae89ad42ecd63307c4585b6e641a1",
+    "run": 47413133123,
+    "totalJobs": 92,
+    "success": 70,
+    "failure": 18,
+    "skipped": 4
+  },
+  "baseline": {
+    "source": "709f6cec7c5c8cac67e6a50ed054c7ba2e94937c",
+    "run": 47397150698,
+    "limitation": "Production Rust/configuration matches ea036, while CI/test/tooling differs in twenty files; this is not a literal ea036 full run."
+  },
+  "linterApi": {
+    "completeCases": 904,
+    "legacyVerdictsAllMatchedReference": true,
+    "allCompleteLegacyValuesEqual": true,
+    "canonicalLegacyPacketSha256": "e3328d6cd5af88b07887e00c5ab198fde503e550d2288983a2f0fd33cdf95a7a",
+    "nativePayloadsEqualExceptTwoBuildCustodyFields": true,
+    "custodyFieldsExcludedFromComparison": [
+      "provenance.sourceRevision",
+      "provenance.buildReceiptSha256"
+    ],
+    "canonicalNativePayloadSha256": "9b84021416c6a922c15dbef23847442c46a0384d61a5fe64f09fd91140445e60",
+    "nativeStates": {
+      "completed": 28,
+      "unsupported": 874,
+      "failed": 2
+    },
+    "gatePassed": false,
+    "originalObservations": "official full job logs; 28 actual native successes are retained, and failures/refusals are not hidden"
+  },
+  "workspace": {
+    "currentJob": 145321705943,
+    "testsRun": 25412,
+    "passed": 25409,
+    "failed": 3,
+    "skipped": 74,
+    "failure": "mandatory memo/projection/recovered-attribute Content Mapper host environment is absent",
+    "existingUnadoptedProviderFix": "e6e14991395aa24ed6dbb2bbc022969beb8cec82",
+    "baselineTestsRunAndPassed": 25406,
+    "baselineSkipped": 74,
+    "baselineSubsequentFailure": "typechecker workspace capture diagnostic mismatch",
+    "status": "Current Rust assertions did not report a semantic mismatch: three mandatory cohorts were unexecuted. This remains a failed gate."
+  },
+  "sourceCoverage": {
+    "testsPassed": 25409,
+    "stackOverflowFailures": 2,
+    "skipped": 75,
+    "sameNamedFailuresAsBaseline": true
+  },
+  "compilerAndFormatter": "Complete ten compiler legacy values and 82 formatter legacy values equal baseline, preserved in preceding comparison receipt. Native adapters remain unprovided.",
+  "otherTooling": "24 other same-named assertion payloads compare identically. Remaining plain SSR/CSS lint oracles have outdated documentation paths, package-manager test lacks npm beside pinned Node, automation guard points to an existing inline child fixture. The native root-expansion assertion is an explicit existing TODO, not a passing reuse proof. No blanket full-pass or product-equivalence claim.",
+  "limitations": [
+    "No test expectations, committed ceilings, allocation budgets, native admissions or branch protections were changed to produce this comparison.",
+    "This records baseline failures and actual source identities; it does not grant Davinci completion or accept the adverse normal timing campaign."
+  ]
+}
