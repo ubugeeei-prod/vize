@@ -30,6 +30,7 @@ export interface TreeReading {
 
 const CLOCK_TICKS = 100;
 const PAGE_BYTES = 4096;
+const PF_EXITING = 0x00000004;
 
 type ProcRow = { pid: number; ppid: number; name: string; cpuTicks: number; rssPages: number };
 
@@ -94,10 +95,31 @@ export function reconcilePssSnapshot<T extends { pid: number }>(
   return { members: snapshot, exited };
 }
 
-/** Whether a discovered `/proc/<pid>/stat` row can still own an address space. */
+/** Unknown state or a surviving thread keeps an unreadable PSS sample incomplete. */
 export function procStatHasAddressSpace(stat: string): boolean {
-  const fields = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
-  return fields[0] !== "Z" && fields[0] !== "X";
+  const commEnd = stat.lastIndexOf(")");
+  if (!/^[1-9]\d* \(/u.test(stat) || commEnd < 0) return true;
+  const fields = stat
+    .slice(commEnd + 1)
+    .trim()
+    .split(/\s+/u);
+  const unsigned = [6, 17, 20, 21, 23, 24];
+  if (
+    fields.length < 25 ||
+    !/^[RSDTtKWPIXZ]$/u.test(fields[0] ?? "") ||
+    !unsigned.every((index) => /^(0|[1-9]\d*)$/u.test(fields[index] ?? "")) ||
+    fields[17] !== "1"
+  )
+    return true;
+  const flags = Number(fields[6]);
+  if (!Number.isSafeInteger(flags) || flags > 0xffff_ffff) return true;
+  // A leader can exit while workers still own its mm. Only a single-threaded
+  // process with no VM, RSS or code addresses proves that no memory was omitted.
+  if (![20, 21, 23, 24].every((index) => fields[index] === "0")) return true;
+  // exit_mm clears mm before exit_notify sets Z. PF_EXITING distinguishes that
+  // interval from a live exec; ptrace-restricted code addresses are 1, not 0.
+  // Linux v6.8: kernel/exit.c and fs/proc/array.c::do_task_stat.
+  return fields[0] !== "Z" && fields[0] !== "X" && (flags & PF_EXITING) === 0;
 }
 
 function procEntryStillAlive(pid: number): boolean {
