@@ -236,6 +236,20 @@ impl<'edits, 'source, 'replacement, K: Copy + Eq> EditSet<'edits, 'source, 'repl
     pub fn apply(self, current: VersionedSource<'_, K>) -> Result<String, EditError> {
         self.check_current(current)?;
         let source = self.snapshot.root.source();
+        let inline_capacity = String::default().capacity();
+        if self.edits.len() <= 2 && self.replacements_stay_inline(inline_capacity) {
+            // The initial copy and every intermediate result fit the real
+            // inline capacity. replace_range therefore cannot allocate, and
+            // reverse order preserves the validated original UTF-8 indices.
+            let mut output = String::try_new(source).map_err(|_| EditError::AllocationFailed)?;
+            for edit in self.edits.iter().rev() {
+                output.replace_range(
+                    edit.span.start as usize..edit.span.end as usize,
+                    edit.replacement,
+                );
+            }
+            return Ok(output);
+        }
         let mut output =
             String::try_with_capacity(self.output_len).map_err(|_| EditError::AllocationFailed)?;
         let mut cursor = 0usize;
@@ -249,6 +263,23 @@ impl<'edits, 'source, 'replacement, K: Copy + Eq> EditSet<'edits, 'source, 'repl
         }
         output.push_str(source.get(cursor..).ok_or(EditError::InvalidRange)?);
         Ok(output)
+    }
+
+    #[inline]
+    fn replacements_stay_inline(self, capacity: usize) -> bool {
+        let source_len = self.snapshot.root.source().len();
+        if source_len > capacity || self.output_len > capacity {
+            return false;
+        }
+        self.edits
+            .iter()
+            .rev()
+            .try_fold(source_len, |len, edit| {
+                len.checked_sub((edit.span.end - edit.span.start) as usize)
+                    .and_then(|len| len.checked_add(edit.replacement.len()))
+                    .filter(|len| *len <= capacity)
+            })
+            .is_some()
     }
 }
 
