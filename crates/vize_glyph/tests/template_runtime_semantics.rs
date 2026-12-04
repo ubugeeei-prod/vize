@@ -24,6 +24,17 @@ fn assert_fixed_point(source: &str, expected: &str) {
 }
 
 #[test]
+fn closing_tag_names_keep_their_authored_case_and_long_spelling() {
+    for source in [
+        "<FooBAR>text</FooBAR>",
+        "<ComponentNameBeyondInline>text</ComponentNameBeyondInline>",
+        "<ComponentNameBeyondInline></ComponentNameBeyondInline>",
+    ] {
+        assert_fixed_point(source, source);
+    }
+}
+
+#[test]
 fn unquoted_attribute_values_keep_url_regex_and_division_slashes() {
     for (source, expected) in [
         ("<a href=/docs>hello</a>", r#"<a href="/docs">hello</a>"#),

@@ -171,7 +171,7 @@ impl<'a> TemplateFormatter<'a> {
                     inline = InlineNode::None;
                     self.open_chunk(&mut output, depth, join);
                     output.push_str("</");
-                    output.push_str(&tag_name);
+                    output.push_str(tag_name);
                     let moved = CANONICAL && moved_opening == Some(depth);
                     if moved {
                         moved_opening = None;
