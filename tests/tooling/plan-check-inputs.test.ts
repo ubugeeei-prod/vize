@@ -204,7 +204,7 @@ await test("actual PR and queue diffs select authored sources after additions an
         assert.equal(run.status, 0, run.stderr);
         assert.equal(
           readFileSync(output, "utf8"),
-          "full=false\nrust=false\ndependencies=false\nengines=false\napps=true\n",
+          "full=false\nrust=false\ndependencies=false\nengines=false\napps=true\nv1-completeness-required=true\n",
           `${operation}: ${event}`,
         );
         rmSync(output);
@@ -227,6 +227,7 @@ await test("changing shared ownership changes the actual scanner and selector to
       scanner,
       planner,
       "tools/support/compat/github/comparison-base.ts",
+      "tools/support/compat/github/full-qualification-channel.ts",
     ]) {
       mkdirSync(join(cwd, path, ".."), { recursive: true });
       writeFileSync(join(cwd, path), readFileSync(new URL(`../../${path}`, import.meta.url)));
@@ -315,7 +316,7 @@ await test("the actual PR and merge-group planner selects a newly added npm Vue 
       assert.equal(run.status, 0, run.stderr);
       assert.equal(
         readFileSync(output, "utf8"),
-        "full=false\nrust=false\ndependencies=false\nengines=false\napps=true\n",
+        "full=false\nrust=false\ndependencies=false\nengines=false\napps=true\nv1-completeness-required=true\n",
         event,
       );
     }
