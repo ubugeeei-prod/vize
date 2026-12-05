@@ -1,0 +1,31 @@
+{
+  "kind": "exact pinned plugin-vue direct transform and actual qualified bridge hook diagnostic; no Nuxt/Vite app started",
+  "plugin": {
+    "version": "6.1.1",
+    "path": "provided exact @vitejs/plugin-vue6.1.1 distribution source",
+    "sourceSha256": "454d8cd2b6cd774d6f187e649c353f7aba990cf1dd9e97a1fd2b691bae9d6cf3",
+    "registry": "https://registry.npmjs.org/@vitejs/plugin-vue/-/plugin-vue-6.1.1.tgz",
+    "integrity": "sha512-ESHe2nVa454xILK3YHLF0NCbtk6CMib3VdxAcGuyis1P6amD5WtTxkPXrQc6s6NtGzqz/Nf9aNA22wJJA8rK7g==",
+    "fetchedTarBytes": 24522,
+    "publicBytesMatched": true
+  },
+  "cachedVitePath": "provided cached Vite module used only by the peer source probe",
+  "helper": {
+    "head": "75f2b9c84b85e334965d4fdcd6262a0647b3c25d",
+    "sourceSha256": "2fa49043805c59f79d8e6ac37e1ddc5ef9c91fb5de9bd119bc635b3dc0669bc6"
+  },
+  "physical": {
+    "id": "/fixture/app/pages/host.vue?macro=true",
+    "filter": true,
+    "error": "At least one <template> or <script> is required in a single file component. /fixture/app/pages/host.vue"
+  },
+  "foreign": {
+    "id": "\u0000qa:host-owned:/fixture/app/pages/host.vue?macro=true",
+    "filter": false,
+    "vueTransformReturnedUndefined": true,
+    "bridgeDelegated": 1,
+    "bridgeDidNotWrap": true
+  },
+  "passed": true,
+  "appOrPublicAcceptance": false
+}

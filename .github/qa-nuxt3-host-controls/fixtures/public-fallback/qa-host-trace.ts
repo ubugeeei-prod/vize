@@ -6,6 +6,7 @@ const root = new URL("./", import.meta.url);
 const traceFile = new URL("./host-trace.jsonl", root);
 let sequence = 0;
 export const hostMetaId = `${fileURLToPath(new URL("./app/pages/host.vue", root)).replaceAll("\\", "/")}?macro=true`;
+export const hostVirtualId = `\0qa:host-owned:${hostMetaId}`;
 const relevant = (id: string) => id.includes("/pages/host.vue");
 const sha256 = (code: string) => createHash("sha256").update(code).digest("hex");
 function record(event: object) {
@@ -51,11 +52,11 @@ export const hostMeta = {
     order: "pre" as const,
     handler(this: object, id: string, importer: string | undefined) {
       if (relevant(id)) record({ phase: "host-resolver", id, importer: importer ?? null, matches: id === hostMetaId, environment: environment(this) });
-      if (id === hostMetaId) return id;
+      if (id === hostMetaId) return hostVirtualId;
     },
   },
   load(this: object, id: string) {
-    if (id === hostMetaId) {
+    if (id === hostVirtualId) {
       const code = 'const __nuxt_page_meta = { publicQa: "host-owned" }; export default __nuxt_page_meta;';
       record({ phase: "host-loader", id, environment: environment(this), sha256: sha256(code), code });
       return code;

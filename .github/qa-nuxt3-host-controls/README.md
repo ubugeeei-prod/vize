@@ -5,6 +5,18 @@ This independent manual diagnostic uses public0.843.0, tag90939842 with sole par
 a1312c9. The previous eight-file baseline and failed run47495855665 remain unchanged.
 No current result is inferred from the source-only Nuxt scanPageMeta experiment.
 
+The virtual-ID successor also preserves failed run47500777993 and physical-provider
+head49672a9b. Its only functional change is three provider lines per copy: define
+the NUL/nonabsolute foreign ID, resolve the physical macro request to it, and load
+only that foreign ID. The pinned plugin-vue6.1.1 source proof demonstrates physical
+plain-JS parsing failure and foreign-ID transform exclusion; the unchanged75f2 helper
+delegates this foreign ID without wrapping it. These peer source/registry/unit
+proofs are under proofs/, with metadata paths aliased and original hashes retained
+in the manifest. They do not establish a successful Nuxt app or public acceptance.
+Canonical diffs are JSON-encoded unified-diff text to preserve their whitespace.
+The six hypotheses, strict successor, SDK bytes/SRI, token boundary and snapshot
+exclusions stay unchanged. No stock startup error is accepted as blank metadata.
+
 The one Ubuntu24.04/Node24.14.0 job runs six variants sequentially, each in its own
 physical RUNNER_TEMP project with a normal npm install: stock/public/qualified-bridge
 crossed with original/fallback. Exact dependencies are Nuxt3.19.3, Vue3.5.43,

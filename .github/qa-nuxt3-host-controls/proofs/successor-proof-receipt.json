@@ -1,0 +1,22 @@
+{
+  "kind": "syntax and config/provider hook unit probes; no Nuxt/Vite app start, install or build",
+  "syntaxFiles": 13,
+  "syntaxErrors": 0,
+  "actualCandidateProvider": {
+    "physical": "/fixture/successor/app/pages/host.vue?macro=true",
+    "foreign": "\u0000qa:host-owned:/fixture/successor/app/pages/host.vue?macro=true",
+    "loadsPhysical": false,
+    "loadsForeign": true,
+    "preservesNuxtSentinel": true,
+    "physicalVueTransformRed": true,
+    "foreignVueTransformSkipped": true
+  },
+  "original80Unchanged": true,
+  "originalPublic8Unchanged": true,
+  "providerSourceSha256": "64d9ad7a02f7d1d09a02034f1c8528a2670545d6ff8bdfe597d4ba0efda03040",
+  "strictConfigSha256": "d9c0373d9eb7d30a7de789d1582d99b7cda5e076bc19f790596d20285a75884e",
+  "sourceProofReceiptSha256": "088c0496102e2c1847e00b13a836801a0fa96f426b63dded175ee35ae59a69da",
+  "successorManifestSha256": "c84737638c3024b1954aad9a112df7dc12c4b67bb6a6690545f8243284e98ea9",
+  "passed": true,
+  "appOrPublicAcceptance": false
+}

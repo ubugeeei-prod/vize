@@ -1,17 +1,18 @@
 import { fileURLToPath } from "node:url";
 
 const hostMetaId = `${fileURLToPath(new URL("./app/pages/host.vue", import.meta.url)).replaceAll("\\", "/")}?macro=true`;
+const hostVirtualId = `\0qa:host-owned:${hostMetaId}`;
 const hostMeta = {
   name: "qa:host-owned-page-metadata",
   enforce: "post" as const,
   resolveId: {
     order: "pre" as const,
     handler(id: string) {
-      if (id === hostMetaId) return id;
+      if (id === hostMetaId) return hostVirtualId;
     },
   },
   load(id: string) {
-    if (id === hostMetaId)
+    if (id === hostVirtualId)
       return 'const __nuxt_page_meta = { publicQa: "host-owned" }; export default __nuxt_page_meta;';
   },
 };

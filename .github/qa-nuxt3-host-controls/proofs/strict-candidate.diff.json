@@ -1,0 +1,4 @@
+{
+  "format": "unified-diff",
+  "text": "--- provided-physical/nuxt.config.ts\n+++ provided-virtual/nuxt.config.ts\n@@ -1,17 +1,18 @@\n import { fileURLToPath } from \"node:url\";\n \n const hostMetaId = `${fileURLToPath(new URL(\"./app/pages/host.vue\", import.meta.url)).replaceAll(\"\\\\\", \"/\")}?macro=true`;\n+const hostVirtualId = `\\0qa:host-owned:${hostMetaId}`;\n const hostMeta = {\n   name: \"qa:host-owned-page-metadata\",\n   enforce: \"post\" as const,\n   resolveId: {\n     order: \"pre\" as const,\n     handler(id: string) {\n-      if (id === hostMetaId) return id;\n+      if (id === hostMetaId) return hostVirtualId;\n     },\n   },\n   load(id: string) {\n-    if (id === hostMetaId)\n+    if (id === hostVirtualId)\n       return 'const __nuxt_page_meta = { publicQa: \"host-owned\" }; export default __nuxt_page_meta;';\n   },\n };\n"
+}

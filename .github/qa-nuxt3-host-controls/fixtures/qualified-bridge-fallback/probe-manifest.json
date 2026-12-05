@@ -23,5 +23,11 @@
     "client": "host-owned",
     "server": "host-owned",
     "noRestart": true
+  },
+  "successor": {
+    "reason": "Stock plugin-vue6.1.1 must not parse provider plainJS as physical SFC",
+    "providerVirtualId": "\\0qa:host-owned:<physical host macro id>",
+    "sourceProof": "proofs/source-proof-receipt.json",
+    "executed": false
   }
 }

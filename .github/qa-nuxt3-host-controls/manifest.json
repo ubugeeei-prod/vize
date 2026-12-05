@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "state": "prepared-not-executed",
+  "state": "prepared-virtual-provider-not-executed",
   "version": "0.843.0",
   "sourceTag": "90939842b8f666ded4fad29d899bd85bfcf6e98c",
   "sourceParent": "a1312c9b4a3e10c3b3feee4cf4527d58aa9839f0",
@@ -134,19 +134,23 @@
     },
     {
       "path": "fixtures/stock-original/probe-manifest.json",
-      "sourceLabel": "provided host-control fixture: stock-original/probe-manifest.json",
-      "providedSourceSha256": "591a569b54eba3044b9af7e99c4ac9e6ad4697de05a01bd3cc8248e69eb0a125",
-      "bytes": 1471,
-      "sha256": "82d30e23b7747567572e8e10cabb5c5fea12507c3ca0092f81cacdac4f765793",
-      "metadataOnlyPathScrub": true
+      "sourceLabel": "provided virtual-ID successor: stock-original/probe-manifest.json",
+      "providedSourceSha256": "1f8b921d97f23abd14849af80b6698bae2dca60fc9ae6415e52b3edcfd880881",
+      "bytes": 1727,
+      "sha256": "a7c1510195f14c968e67845f3d2308dcec325102ccaa1a737c2ebb9407f97436",
+      "metadataOnlyPathScrub": true,
+      "priorPhysicalProviderSha256": "82d30e23b7747567572e8e10cabb5c5fea12507c3ca0092f81cacdac4f765793",
+      "providedVirtualSourceSha256": "1f8b921d97f23abd14849af80b6698bae2dca60fc9ae6415e52b3edcfd880881"
     },
     {
       "path": "fixtures/stock-original/qa-host-trace.ts",
-      "sourceLabel": "provided host-control fixture: stock-original/qa-host-trace.ts",
-      "providedSourceSha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
-      "bytes": 3196,
-      "sha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
-      "metadataOnlyPathScrub": false
+      "sourceLabel": "provided virtual-ID successor: stock-original/qa-host-trace.ts",
+      "providedSourceSha256": "64d9ad7a02f7d1d09a02034f1c8528a2670545d6ff8bdfe597d4ba0efda03040",
+      "bytes": 3272,
+      "sha256": "64d9ad7a02f7d1d09a02034f1c8528a2670545d6ff8bdfe597d4ba0efda03040",
+      "metadataOnlyPathScrub": false,
+      "priorPhysicalProviderSha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
+      "providedVirtualSourceSha256": "64d9ad7a02f7d1d09a02034f1c8528a2670545d6ff8bdfe597d4ba0efda03040"
     },
     {
       "path": "fixtures/stock-original/qualified-page-meta-module.ts",
@@ -230,19 +234,23 @@
     },
     {
       "path": "fixtures/stock-fallback/probe-manifest.json",
-      "sourceLabel": "provided host-control fixture: stock-fallback/probe-manifest.json",
-      "providedSourceSha256": "a69d68e9625dc6ee1488a4057e87a437a9fc15259c710c3f585b71908a7aa448",
-      "bytes": 1491,
-      "sha256": "249fc55114cf8e03ee0ac21b118ae3d741e69ce8f0e885c09ad291e8a03c3d9b",
-      "metadataOnlyPathScrub": true
+      "sourceLabel": "provided virtual-ID successor: stock-fallback/probe-manifest.json",
+      "providedSourceSha256": "8b975b890ca5728922fd9574b45ffe232ee5e8ec43385a1dabe1924359956e7d",
+      "bytes": 1747,
+      "sha256": "f52b0cffc57fea6665530b095b0c3c21cd64c0f3a3b448d7475cd412f8833bc7",
+      "metadataOnlyPathScrub": true,
+      "priorPhysicalProviderSha256": "249fc55114cf8e03ee0ac21b118ae3d741e69ce8f0e885c09ad291e8a03c3d9b",
+      "providedVirtualSourceSha256": "8b975b890ca5728922fd9574b45ffe232ee5e8ec43385a1dabe1924359956e7d"
     },
     {
       "path": "fixtures/stock-fallback/qa-host-trace.ts",
-      "sourceLabel": "provided host-control fixture: stock-fallback/qa-host-trace.ts",
-      "providedSourceSha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
-      "bytes": 3196,
-      "sha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
-      "metadataOnlyPathScrub": false
+      "sourceLabel": "provided virtual-ID successor: stock-fallback/qa-host-trace.ts",
+      "providedSourceSha256": "64d9ad7a02f7d1d09a02034f1c8528a2670545d6ff8bdfe597d4ba0efda03040",
+      "bytes": 3272,
+      "sha256": "64d9ad7a02f7d1d09a02034f1c8528a2670545d6ff8bdfe597d4ba0efda03040",
+      "metadataOnlyPathScrub": false,
+      "priorPhysicalProviderSha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
+      "providedVirtualSourceSha256": "64d9ad7a02f7d1d09a02034f1c8528a2670545d6ff8bdfe597d4ba0efda03040"
     },
     {
       "path": "fixtures/stock-fallback/qualified-page-meta-module.ts",
@@ -326,19 +334,23 @@
     },
     {
       "path": "fixtures/public-original/probe-manifest.json",
-      "sourceLabel": "provided host-control fixture: public-original/probe-manifest.json",
-      "providedSourceSha256": "ca0483078474e3eef19f43950c62e8dafe54fb9fd5ca64f0af8d7787401eb2df",
-      "bytes": 1472,
-      "sha256": "25fac3b0420d3917e1b5932e71f72a3de1b5bce52a58f8fffbc9878da4563960",
-      "metadataOnlyPathScrub": true
+      "sourceLabel": "provided virtual-ID successor: public-original/probe-manifest.json",
+      "providedSourceSha256": "d313205d943916c5e422650d566b693039f5f29cf7603ac43405afe398733c54",
+      "bytes": 1728,
+      "sha256": "ae68798df628cc3e2427f37e07c67fb2e6570572c47df3dd8e605cae47448da8",
+      "metadataOnlyPathScrub": true,
+      "priorPhysicalProviderSha256": "25fac3b0420d3917e1b5932e71f72a3de1b5bce52a58f8fffbc9878da4563960",
+      "providedVirtualSourceSha256": "d313205d943916c5e422650d566b693039f5f29cf7603ac43405afe398733c54"
     },
     {
       "path": "fixtures/public-original/qa-host-trace.ts",
-      "sourceLabel": "provided host-control fixture: public-original/qa-host-trace.ts",
-      "providedSourceSha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
-      "bytes": 3196,
-      "sha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
-      "metadataOnlyPathScrub": false
+      "sourceLabel": "provided virtual-ID successor: public-original/qa-host-trace.ts",
+      "providedSourceSha256": "64d9ad7a02f7d1d09a02034f1c8528a2670545d6ff8bdfe597d4ba0efda03040",
+      "bytes": 3272,
+      "sha256": "64d9ad7a02f7d1d09a02034f1c8528a2670545d6ff8bdfe597d4ba0efda03040",
+      "metadataOnlyPathScrub": false,
+      "priorPhysicalProviderSha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
+      "providedVirtualSourceSha256": "64d9ad7a02f7d1d09a02034f1c8528a2670545d6ff8bdfe597d4ba0efda03040"
     },
     {
       "path": "fixtures/public-original/qualified-page-meta-module.ts",
@@ -422,19 +434,23 @@
     },
     {
       "path": "fixtures/public-fallback/probe-manifest.json",
-      "sourceLabel": "provided host-control fixture: public-fallback/probe-manifest.json",
-      "providedSourceSha256": "32133e4d42da89f2c98c22bd7e25ece9a6e8bcb59ac4deb07daa9eb406c09fb3",
-      "bytes": 1492,
-      "sha256": "b1ecc1c7d840560e333820dfbae0f7d695bd670689c2522af5b2cf9043321c5b",
-      "metadataOnlyPathScrub": true
+      "sourceLabel": "provided virtual-ID successor: public-fallback/probe-manifest.json",
+      "providedSourceSha256": "62cc4fa57e5edc4eb9d2942eed88960abf91e5f0ec38cfb38bffe840d99d7248",
+      "bytes": 1748,
+      "sha256": "91575c49fbf341ec29c00cc36377f20d58697bb990ece507d5163153e2e5425d",
+      "metadataOnlyPathScrub": true,
+      "priorPhysicalProviderSha256": "b1ecc1c7d840560e333820dfbae0f7d695bd670689c2522af5b2cf9043321c5b",
+      "providedVirtualSourceSha256": "62cc4fa57e5edc4eb9d2942eed88960abf91e5f0ec38cfb38bffe840d99d7248"
     },
     {
       "path": "fixtures/public-fallback/qa-host-trace.ts",
-      "sourceLabel": "provided host-control fixture: public-fallback/qa-host-trace.ts",
-      "providedSourceSha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
-      "bytes": 3196,
-      "sha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
-      "metadataOnlyPathScrub": false
+      "sourceLabel": "provided virtual-ID successor: public-fallback/qa-host-trace.ts",
+      "providedSourceSha256": "64d9ad7a02f7d1d09a02034f1c8528a2670545d6ff8bdfe597d4ba0efda03040",
+      "bytes": 3272,
+      "sha256": "64d9ad7a02f7d1d09a02034f1c8528a2670545d6ff8bdfe597d4ba0efda03040",
+      "metadataOnlyPathScrub": false,
+      "priorPhysicalProviderSha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
+      "providedVirtualSourceSha256": "64d9ad7a02f7d1d09a02034f1c8528a2670545d6ff8bdfe597d4ba0efda03040"
     },
     {
       "path": "fixtures/public-fallback/qualified-page-meta-module.ts",
@@ -518,19 +534,23 @@
     },
     {
       "path": "fixtures/qualified-bridge-original/probe-manifest.json",
-      "sourceLabel": "provided host-control fixture: qualified-bridge-original/probe-manifest.json",
-      "providedSourceSha256": "20ea5c8b77d5760d51a7f2e29690271a09197c7f2da22c374bef7dacbf6c64b4",
-      "bytes": 1482,
-      "sha256": "8e46fb93db129b6c866fe5c26e770eebc762a610bfb3a67b0574678a04b56cdb",
-      "metadataOnlyPathScrub": true
+      "sourceLabel": "provided virtual-ID successor: qualified-bridge-original/probe-manifest.json",
+      "providedSourceSha256": "0f6e6819cc3fe79e3c05afbcedd24bae1b4834216838a91475dccc36cf8375ab",
+      "bytes": 1738,
+      "sha256": "34553b44c9c5cd41db57cce41ebff02cc24dfd1861b77f2978cadd072773587f",
+      "metadataOnlyPathScrub": true,
+      "priorPhysicalProviderSha256": "8e46fb93db129b6c866fe5c26e770eebc762a610bfb3a67b0574678a04b56cdb",
+      "providedVirtualSourceSha256": "0f6e6819cc3fe79e3c05afbcedd24bae1b4834216838a91475dccc36cf8375ab"
     },
     {
       "path": "fixtures/qualified-bridge-original/qa-host-trace.ts",
-      "sourceLabel": "provided host-control fixture: qualified-bridge-original/qa-host-trace.ts",
-      "providedSourceSha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
-      "bytes": 3196,
-      "sha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
-      "metadataOnlyPathScrub": false
+      "sourceLabel": "provided virtual-ID successor: qualified-bridge-original/qa-host-trace.ts",
+      "providedSourceSha256": "64d9ad7a02f7d1d09a02034f1c8528a2670545d6ff8bdfe597d4ba0efda03040",
+      "bytes": 3272,
+      "sha256": "64d9ad7a02f7d1d09a02034f1c8528a2670545d6ff8bdfe597d4ba0efda03040",
+      "metadataOnlyPathScrub": false,
+      "priorPhysicalProviderSha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
+      "providedVirtualSourceSha256": "64d9ad7a02f7d1d09a02034f1c8528a2670545d6ff8bdfe597d4ba0efda03040"
     },
     {
       "path": "fixtures/qualified-bridge-original/qualified-page-meta-module.ts",
@@ -614,19 +634,23 @@
     },
     {
       "path": "fixtures/qualified-bridge-fallback/probe-manifest.json",
-      "sourceLabel": "provided host-control fixture: qualified-bridge-fallback/probe-manifest.json",
-      "providedSourceSha256": "8d0fb8ddcd8bfa7e5bbed6bd40cbbf6e44a912fbdc8f4e6156f2f77e7c6c39b4",
-      "bytes": 1502,
-      "sha256": "854396178c1d4099febac856b1ae3b8cfb5408f3e289981e251fccff1cb66882",
-      "metadataOnlyPathScrub": true
+      "sourceLabel": "provided virtual-ID successor: qualified-bridge-fallback/probe-manifest.json",
+      "providedSourceSha256": "87a36f1ddcf94eb7f348d471a7ff6f887ac678f6f26d443839059c1270879f17",
+      "bytes": 1758,
+      "sha256": "1bb4affaa6fc08053c1f68a2afdf05225f363ef958fdc42ac4e98092dbbae94c",
+      "metadataOnlyPathScrub": true,
+      "priorPhysicalProviderSha256": "854396178c1d4099febac856b1ae3b8cfb5408f3e289981e251fccff1cb66882",
+      "providedVirtualSourceSha256": "87a36f1ddcf94eb7f348d471a7ff6f887ac678f6f26d443839059c1270879f17"
     },
     {
       "path": "fixtures/qualified-bridge-fallback/qa-host-trace.ts",
-      "sourceLabel": "provided host-control fixture: qualified-bridge-fallback/qa-host-trace.ts",
-      "providedSourceSha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
-      "bytes": 3196,
-      "sha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
-      "metadataOnlyPathScrub": false
+      "sourceLabel": "provided virtual-ID successor: qualified-bridge-fallback/qa-host-trace.ts",
+      "providedSourceSha256": "64d9ad7a02f7d1d09a02034f1c8528a2670545d6ff8bdfe597d4ba0efda03040",
+      "bytes": 3272,
+      "sha256": "64d9ad7a02f7d1d09a02034f1c8528a2670545d6ff8bdfe597d4ba0efda03040",
+      "metadataOnlyPathScrub": false,
+      "priorPhysicalProviderSha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
+      "providedVirtualSourceSha256": "64d9ad7a02f7d1d09a02034f1c8528a2670545d6ff8bdfe597d4ba0efda03040"
     },
     {
       "path": "fixtures/qualified-bridge-fallback/qualified-page-meta-module.ts",
@@ -686,11 +710,13 @@
     },
     {
       "path": "fixtures/successor/nuxt.config.ts",
-      "sourceLabel": "provided successor candidate: nuxt.config.ts",
-      "providedSourceSha256": "eb013691b255bf8dcf50c5a55512f461ce0caf3967192d1da87a319af0bd89ef",
-      "bytes": 988,
-      "sha256": "eb013691b255bf8dcf50c5a55512f461ce0caf3967192d1da87a319af0bd89ef",
-      "metadataOnlyPathScrub": false
+      "sourceLabel": "provided virtual-ID successor: successor/nuxt.config.ts",
+      "providedSourceSha256": "d9c0373d9eb7d30a7de789d1582d99b7cda5e076bc19f790596d20285a75884e",
+      "bytes": 1057,
+      "sha256": "d9c0373d9eb7d30a7de789d1582d99b7cda5e076bc19f790596d20285a75884e",
+      "metadataOnlyPathScrub": false,
+      "priorPhysicalProviderSha256": "eb013691b255bf8dcf50c5a55512f461ce0caf3967192d1da87a319af0bd89ef",
+      "providedVirtualSourceSha256": "d9c0373d9eb7d30a7de789d1582d99b7cda5e076bc19f790596d20285a75884e"
     },
     {
       "path": "fixtures/successor/prepare.mjs",
@@ -770,7 +796,7 @@
   },
   "workflow": {
     "name": "06-native-smoke.yml",
-    "ref": "diag/qa2-nuxt3-host-controls-public-v843-20261205",
+    "ref": "diag/qa2-nuxt3-virtual-host-controls-public-v843-20261205",
     "inputs": {
       "target": "darwin-arm64",
       "host_only": true
@@ -829,8 +855,8 @@
   },
   "documentation": {
     "path": "README.md",
-    "bytes": 3369,
-    "sha256": "3eccf50e3ad347ce4ef94c851d638a9a39317e7775d1e50101fcfa3bb76d4b36"
+    "bytes": 4277,
+    "sha256": "4506041cd2b0de8ce8f0dfc73683b69b6cfb576dd93570b377c4ec58f3c4dca4"
   },
   "artifactSnapshot": {
     "excludedNamesAtEveryDepth": [
@@ -852,5 +878,66 @@
       "source"
     ],
     "symlinks": "record target without dereference"
-  }
+  },
+  "virtualProviderSuccessor": {
+    "previousHead": "49672a9b6da91a86953109aee4a76ff84ed69e3c",
+    "previousRun": 47500777993,
+    "previousResult": "terminal failure retained; stock macro SFC parse prevented startup",
+    "providedManifestOriginalSha256": "c84737638c3024b1954aad9a112df7dc12c4b67bb6a6690545f8243284e98ea9",
+    "providerSourceSha256": "64d9ad7a02f7d1d09a02034f1c8528a2670545d6ff8bdfe597d4ba0efda03040",
+    "strictConfigSha256": "d9c0373d9eb7d30a7de789d1582d99b7cda5e076bc19f790596d20285a75884e",
+    "change": "Define NUL/nonabsolute foreign ID, return it for the physical request, load only that ID: three source lines per provider copy",
+    "peerSourceProofIsAppAcceptance": false,
+    "currentCampaignExecuted": false
+  },
+  "proofs": [
+    {
+      "path": "proofs/successor-manifest.json",
+      "providedOriginalSha256": "c84737638c3024b1954aad9a112df7dc12c4b67bb6a6690545f8243284e98ea9",
+      "sha256": "daa1710a945467a768ccd3efcc1279c6a25e9c80225899e43c0d4a34f11695c4",
+      "bytes": 17961,
+      "metadataAliasesOnly": true,
+      "scope": "Peer source/registry/unit proof only, not an executed Nuxt app or public-fixed acceptance"
+    },
+    {
+      "path": "proofs/source-proof-receipt.json",
+      "providedOriginalSha256": "088c0496102e2c1847e00b13a836801a0fa96f426b63dded175ee35ae59a69da",
+      "sha256": "f2e43c16102ae7fc17c4e3a1af6644e0c929e0173b5e86a0ae4d7c82cf4b4c7c",
+      "bytes": 1320,
+      "metadataAliasesOnly": true,
+      "scope": "Peer source/registry/unit proof only, not an executed Nuxt app or public-fixed acceptance"
+    },
+    {
+      "path": "proofs/successor-proof-receipt.json",
+      "providedOriginalSha256": "5d8400b5f05bf98e4dae5bc719c09916f9ef1914b4ab2808a9aff9363a33fabc",
+      "sha256": "62f0531e538156f4c22f5da76bf213530dbde8bb1e4b0516c45c2fcd087ec224",
+      "bytes": 1000,
+      "metadataAliasesOnly": true,
+      "scope": "Peer source/registry/unit proof only, not an executed Nuxt app or public-fixed acceptance"
+    },
+    {
+      "path": "proofs/provider.diff.json",
+      "providedOriginalSha256": "7ff8866fc6d24f4684309dd2887410bccbae7689030991c67e46b516a2f59c26",
+      "sha256": "7b146feba87eba127f18eaca349a2853a627af8aed6c5c43d0d319d97dc67aa0",
+      "bytes": 1339,
+      "metadataAliasesOnly": true,
+      "storageEncoding": "JSON-encoded exact generic-header unified diff text; whitespace preserved"
+    },
+    {
+      "path": "proofs/strict-candidate.diff.json",
+      "providedOriginalSha256": "a6f024d3227d9614e2d8ff2beb14512b38bc312977ee0857853328b6dce5fb14",
+      "sha256": "8e42ef799242afff8776d7df76ba3cb75237bf265c05626747713ddd1fb5862b",
+      "bytes": 863,
+      "metadataAliasesOnly": true,
+      "storageEncoding": "JSON-encoded exact generic-header unified diff text; whitespace preserved"
+    },
+    {
+      "path": "proofs/exact-plugin-vue-6.1.1.mjs.txt",
+      "providedOriginalSha256": "454d8cd2b6cd774d6f187e649c353f7aba990cf1dd9e97a1fd2b691bae9d6cf3",
+      "sha256": "454d8cd2b6cd774d6f187e649c353f7aba990cf1dd9e97a1fd2b691bae9d6cf3",
+      "bytes": 65309,
+      "copiedUnchanged": true,
+      "scope": "Pinned public source bytes retained as non-executed proof text"
+    }
+  ]
 }
