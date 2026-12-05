@@ -64,6 +64,7 @@ impl MarkupRule for DirectiveProbe<'_> {
     fn enter_directive<'a>(
         &self,
         _ctx: &mut MarkupContext<'_, 'a>,
+        _element: &crate::markup::MarkupElement<'a>,
         _directive: &MarkupDirective<'a>,
     ) {
         self.seen.borrow_mut().push(self.rank);
