@@ -35,12 +35,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let manifest: Value =
         serde_json::from_str(&fs::read_to_string(manifest_root.join("manifest.json"))?)?;
     let mut modules = Vec::new();
-    for case in manifest["cases"].as_array().ok_or("cases array")? {
+    let mut cases = manifest["cases"].as_array().ok_or("cases array")?.clone();
+    cases.push(json!({ "id": "compiler/sfc/ssr-slot-native-scope", "adapters": { "legacy": "compiler-cli-ssr-v1" }, "inputs": { "root": "ssr-slot-native-scope" }, "reference": { "path": "" } }));
+    for case in &cases {
         if case["adapters"]["legacy"].as_str() != Some("compiler-cli-ssr-v1") {
             continue;
         }
         let reference = case["reference"]["path"].as_str().ok_or("reference path")?;
-        if !fs::read_to_string(manifest_root.join(reference))?.contains("_scopeId") {
+        if !reference.is_empty()
+            && !fs::read_to_string(manifest_root.join(reference))?.contains("_scopeId")
+        {
             continue;
         }
         let root = case["inputs"]["root"].as_str().ok_or("input root")?;
