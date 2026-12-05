@@ -75,10 +75,11 @@ Capture the report before and after an optimization with comparable events, job
 selection, runner classes and cache conditions. Record both samples and their
 source SHAs in the PR. Keep hypotheses separate from measured improvements.
 
-Source and branch coverage tasks execute on every invocation. They retain fresh
-native-runtime evidence and summary files while Cargo and sticky-disk caches can
-reuse compilation work. Task-result caching is disabled: large nextest logs can
-exceed its encoding limit even after tests and coverage thresholds succeed.
+CI invokes source and branch coverage with `vp run --no-cache` to produce fresh
+native-runtime evidence and summary files. Their task definitions keep the tracked
+runtime environment and Rust inputs. Cargo and sticky-disk caches still reuse
+compilation work; only task-result caching is bypassed because large nextest logs
+can exceed its encoding limit after tests and coverage thresholds succeed.
 
 ## Workflow changes and security audits
 
