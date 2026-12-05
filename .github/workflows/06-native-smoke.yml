@@ -304,9 +304,9 @@ jobs:
       CARGO_INCREMENTAL: "0"
       INSTA_UPDATE: "no"
       VIZE_TEST_DISABLE_TSGO: "1"
-      PROPS_CAPTURE_DIR: "${{ runner.temp }}/props-history-${{ github.run_id }}-${{ github.run_attempt }}"
-      CARGO_TARGET_DIR: "${{ runner.temp }}/props-history-fresh-${{ github.run_id }}-${{ github.run_attempt }}/target"
-      CARGO_BUILD_BUILD_DIR: "${{ runner.temp }}/props-history-fresh-${{ github.run_id }}-${{ github.run_attempt }}/build"
+      PROPS_CAPTURE_DIR: "/tmp/props-history-${{ github.run_id }}-${{ github.run_attempt }}"
+      CARGO_TARGET_DIR: "/tmp/props-history-fresh-${{ github.run_id }}-${{ github.run_attempt }}/target"
+      CARGO_BUILD_BUILD_DIR: "/tmp/props-history-fresh-${{ github.run_id }}-${{ github.run_attempt }}/build"
       PROPS_CAPTURE_FEATURES: "ssr-production-comparison,vize_atelier_dom/legacy-differential,vize_atelier_ssr/default,vize_l0/default,vize_l0/micro-profiling,vize_l1/diagnostic-edit-selection,vize_l1/ir-views,vize_l1/program-snapshot,vize_l2/composed-template-analysis,vize_l2/ir-views,vize_l4/legacy-differential,vize_l4/typescript,vize_l1_to_l2/ir-views,vize_carton/default,vize_carton/lint-glob,vize_carton/micro-profiling"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
