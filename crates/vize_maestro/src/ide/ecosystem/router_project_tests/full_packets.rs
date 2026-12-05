@@ -42,8 +42,10 @@ fn copy_project(from: &Path, to: &Path) {
 #[test]
 fn original_router_completion_whole_wire_packets() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/_fixtures/davinci-routes");
-    let expected: serde_json::Value =
-        serde_json::from_str(include_str!("original-completion-packets.json")).unwrap();
+    let expected: serde_json::Value = serde_json::from_str(include_str!(
+        "../router_project/original-completion-packets.json"
+    ))
+    .unwrap();
     let packets = expected["packets"].as_object().unwrap();
     assert_eq!(packets.len(), 6);
     // Optional first-campaign evidence records each complete response before

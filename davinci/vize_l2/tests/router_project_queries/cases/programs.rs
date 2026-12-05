@@ -1,7 +1,8 @@
-use super::super::*;
 use core::cell::{Cell, OnceCell};
 use oxc_span::SourceType;
 use vize_l0::{Allocator, SourceRoot};
+use vize_l1::embed::authored_program::AuthoredProgram;
+use vize_l2::framework::vue_router::{Module, ModuleSyntax, Programs};
 
 pub(super) struct TestPrograms<'a> {
     sources: &'a [(&'a str, &'a str)],

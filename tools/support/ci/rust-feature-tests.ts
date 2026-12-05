@@ -343,10 +343,11 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
     packages: ["vize_l1", "vize_l2", "vize_maestro", "vize_croquis_cf"],
     env: largeStack,
     commands: [
-      "clippy -p vize_l2 --features router-project-queries --lib --tests --no-deps",
-      "test -p vize_l2 --features router-project-queries --lib framework::vue_router::",
+      "clippy -p vize_l2 --features router-project-queries --lib --test router_project_queries --no-deps",
+      "test -p vize_l2 --features router-project-queries --test router_project_queries",
+      "test -p vize_l2 --features router-project-queries --lib framework::vue_router::path::tests::",
       "test -p vize_croquis_cf --test davinci_routes",
-      "test -p vize_maestro --lib ide::ecosystem::router_",
+      "test -p vize_maestro --lib ide::ecosystem::router",
     ],
   },
   {
@@ -512,8 +513,9 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
       "test -p vize_canon --lib batch::materialize_fs::",
       "test -p vize_patina --lib linter::corsa_session::paths",
       "test -p vize --test integration -- --exact check_removed_node_modules_package_cli::removing_a_package_between_checks_drops_its_stale_mirror_link lint_solution_tsconfig_cli::included_declarations_and_unimported_module_augmentations_join_the_lint_program lint_solution_tsconfig_cli::alias_augmentations_and_referencing_ambient_declarations_join_the_lint_program",
-      "test -p vize_l2 --features router-project-queries --lib framework::vue_router::",
-      "test -p vize_maestro --lib ide::ecosystem::router_",
+      "test -p vize_l2 --features router-project-queries --test router_project_queries",
+      "test -p vize_l2 --features router-project-queries --lib framework::vue_router::path::tests::",
+      "test -p vize_maestro --lib ide::ecosystem::router",
     ],
   },
 ];

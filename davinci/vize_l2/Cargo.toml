@@ -57,6 +57,11 @@ vize_l0 = { workspace = true }
 vize_l1.workspace = true
 
 [[test]]
+name = "router_project_queries"
+path = "tests/router_project_queries/main.rs"
+required-features = ["router-project-queries"]
+
+[[test]]
 name = "file_program_unwind_alloc"
 # Separate fresh modes exclude libtest and the unwind runtime's own allocation.
 harness = false

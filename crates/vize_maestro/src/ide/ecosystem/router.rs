@@ -540,7 +540,7 @@ fn push_name(name: &str, seen: &mut FxHashSet<String>, names: &mut Vec<String>) 
 
 #[cfg(test)]
 mod tests {
-    use tower_lsp::lsp_types::Url;
+    use super::super::router_test_support::file_uri;
     use vize_l0::{FxHashSet, String};
 
     use super::{collect_path_params, is_route_name_context, route_names, route_params_for_file};
@@ -574,8 +574,7 @@ definePage({ name: "settings" })
 
     #[test]
     fn infers_params_from_vue_router_file_names() {
-        let uri = Url::parse("file:///repo/src/pages/articles/[[slug]]+/product_[skuId]_[seo].vue")
-            .unwrap();
+        let uri = file_uri("file:///repo/src/pages/articles/[[slug]]+/product_[skuId]_[seo].vue");
         let params = route_params_for_file(&uri);
         let names = params
             .iter()

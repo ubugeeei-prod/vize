@@ -1,5 +1,5 @@
-use super::*;
-use vize_l0::Allocator;
+use vize_l0::{Allocator, Span, String};
+use vize_l2::framework::vue_router::{NamedRoute, OpenReason, RouteFacts, RouterTree};
 
 mod custody;
 mod programs;
@@ -116,7 +116,10 @@ fn relative_default_named_and_reexported_route_arrays_keep_their_owners() {
     assert_eq!(named[0].path.as_deref(), Some("/n/:id?"));
     assert!(named[0].params.as_ref().unwrap()[0].optional);
     assert_eq!(
-        &sources[2].1[named[0].name_span.start as usize..named[0].name_span.end as usize],
+        sources[2]
+            .1
+            .get(named[0].name_span.start as usize..named[0].name_span.end as usize)
+            .unwrap(),
         "'nested'"
     );
 }

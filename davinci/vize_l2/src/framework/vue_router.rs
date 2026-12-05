@@ -190,6 +190,3 @@ impl<'a> RouteFacts<'a> {
         &self.named
     }
 }
-
-#[cfg(test)]
-mod tests;

@@ -1,7 +1,8 @@
-use super::super::*;
 use super::programs::TestPrograms;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot};
+use vize_l0::{Allocator, SourceRoot, String};
+use vize_l1::embed::authored_program::AuthoredProgram;
+use vize_l2::framework::vue_router::{Module, ModuleSyntax, OwnerError, Programs, RouteFacts};
 
 struct ForeignPrograms<'a> {
     module: Option<Module<'a>>,
@@ -39,12 +40,12 @@ fn foreign_id_path_profile_and_equal_bytes_from_another_source_are_refused() {
     let wrong_profile = AuthoredProgram::parse(&arena, root.whole_block(), SourceType::mjs());
     let truncated = AuthoredProgram::parse(
         &arena,
-        root.block(&source[..10], 0).unwrap(),
+        root.block(source.get(..10).unwrap(), 0).unwrap(),
         SourceType::ts(),
     );
     let embedded = AuthoredProgram::parse(
         &arena,
-        root.block(&source[7..], 7).unwrap(),
+        root.block(source.get(7..).unwrap(), 7).unwrap(),
         SourceType::ts(),
     );
     for owner in [

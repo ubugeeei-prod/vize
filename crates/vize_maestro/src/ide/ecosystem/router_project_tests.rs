@@ -74,5 +74,4 @@ router.push({ name: "" })
     );
 }
 
-#[path = "router_project/packet_tests.rs"]
 mod full_packets;
