@@ -99,7 +99,7 @@ function hydrate(sourceDirectory, destination) {
 }
 for (const [fixture, id, expected] of [
   ['mapper-required-props', 'mapper-14436', ['src/Missing.vue(5,12):TS2741', 'src/Spread.vue(5,12):TS2741']],
-  ['mapper-slot-name', 'mapper-14441', ['src/GenericConcrete.vue(4,23):TS2345', 'src/LiteralKeysInvalid.vue(4,23):TS2345', 'src/MappedInvalid.vue(6,23):TS2345', 'src/MappedOpenInvalid.vue(6,23):TS2345', 'src/Unknown.vue(4,23):TS2345']],
+  ['mapper-slot-name', 'mapper-14441', ['src/GenericConcrete.vue(4,23):TS2339', 'src/LiteralKeysInvalid.vue(4,23):TS2339', 'src/MappedInvalid.vue(6,23):TS2339', 'src/MappedOpenInvalid.vue(6,23):TS2339', 'src/Unknown.vue(4,23):TS2339']],
 ]) {
   await probe(id, () => {
   const project = path.join(root, fixture);

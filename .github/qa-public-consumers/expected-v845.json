@@ -1,0 +1,305 @@
+{
+  "schema": "vize.qa.public-consumer-expectations",
+  "version": "0.845.0",
+  "sourceTagCommit": "67046ed5fde97580e81ed644178d4fde7028df7d",
+  "sourceParentCommit": "839f125761654b5c9a80450f39303d1e350f6846",
+  "note": "Concrete0.845 preparation; expect18fixed. Root-approved source839 Full47539958314 is101SUCCESS+3plannedSKIP. Official release47542878119 is still building; tag/publication/consumer execution are not claimed.",
+  "cases": {
+    "compiler-14438": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14438
+      ],
+      "signature": "Four duplicate defineProps compile variants reject exactly once with code empty/warnings empty; local typed callee positive controls both emit/import unmodified ESM and return first/second.",
+      "positiveControl": {
+        "pipelines": [
+          {},
+          {
+            "isTs": false
+          }
+        ],
+        "source": "<script setup lang=\"ts\">function defineProps(v: string[]) { return v[0] }; const a=defineProps!(['first']); const b=(defineProps as typeof defineProps)(['second']);</script><template><p>{{a}}{{b}}</p></template>",
+        "expectedValues": {
+          "a": "first",
+          "b": "second"
+        },
+        "boundary": "Original public native ESM is saved/imported unchanged from the fresh consumer. Duplicate-contract4variant expectation is unchanged."
+      },
+      "baselineSignature": "Four compileSfc modes: errors=[], warnings=[], emitted default export; NAPI has no error loc."
+    },
+    "formatter-14433": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14433
+      ],
+      "signature": "Opaque CoffeeScript authored bytes remain unchanged; check0 and write0.",
+      "baselineSignature": "check status1; write status0; exact broken47-byte CoffeeScript rewrite."
+    },
+    "linter-14435": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14435
+      ],
+      "signature": "Original four-file complete fixed-green packet; expanded8-file and CJS26 gates remain in separate core74."
+    },
+    "mapper-14436": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14436
+      ],
+      "signature": "Both noImplicitAny modes status2/stderr empty, exact Missing(5,12) and Spread(5,12) TS2741 only."
+    },
+    "mapper-14441": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14441
+      ],
+      "signature": "Original16 inputs, both noImplicitAny modes status2/stderr empty, exact five source-bound TS2339 name diagnostics; independent final36/26 four-config gate remains core74."
+    },
+    "lsp-14431": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14431
+      ],
+      "signature": "All3 reserved requests return exact -32601 Method not found with correct IDs; clean shutdown/exit, complete frames and only5 expected INFO messages.",
+      "baselineRequests": [
+        {
+          "id": 0,
+          "method": "$/unknownRequest",
+          "response": null,
+          "timedOut": true
+        },
+        {
+          "id": "request-雪",
+          "method": "$/anotherRequest",
+          "response": null,
+          "timedOut": true
+        },
+        {
+          "id": 3,
+          "method": "$/cancelRequest",
+          "response": {
+            "jsonrpc": "2.0",
+            "error": {
+              "code": -32600,
+              "message": "Invalid request"
+            },
+            "id": 3
+          },
+          "timedOut": false
+        }
+      ],
+      "normalInfoMessages": [
+        "vize_maestro: Starting vize_maestro LSP server",
+        "vize_maestro::server::state::config: Loaded LSP config from initializationOptions: LspFeatureConfig { lint: false, typecheck: false, ecosystem: false, options_api: false, legacy_vue2: false, completion: false, signature_help: false, hover: false, definition: false, references: false, document_symbols: false, workspace_symbols: false, code_actions: false, rename: false, formatting: false, code_lens: false, semantic_tokens: false, document_links: false, folding_ranges: false, inlay_hints: false, file_rename: false, auto_insert: false, cross_file: false }",
+        "tower_lsp::service::layers: shutdown request received, shutting down",
+        "tower_lsp::service::layers: exit notification received, stopping",
+        "vize_maestro: LSP exit notification handled; stopping transport"
+      ],
+      "calibrationRun": 47462922982,
+      "baselineSignature": "Publicly calibrated run47462922982: first2 unknown requests time out, cancelRequest with id3 returns exact -32600 Invalid request; clean shutdown/exit and only5 exact INFO messages."
+    },
+    "vite-14434": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14434
+      ],
+      "signature": "Successful public Vite build/import gives exact component.styles [button{color:red}].",
+      "baselineSignature": "Successful public build/import; dependency CE has no inline styles."
+    },
+    "editor-14428-conditional": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14428
+      ],
+      "signature": "NodeNext import/require navigation uses the correct Import.vue/Require.vue at both import and usage markers.",
+      "baselineSignature": "ERR_ASSERTION Require.vue selected where Import.vue required."
+    },
+    "editor-14428-linked-control": {
+      "state": "fixed-green",
+      "signature": "Public baseline preserves originalPath for both linked re-export markers.",
+      "guardsPr": 14428
+    },
+    "editor-14439-trust": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14439
+      ],
+      "signature": "No discovery before trust; exactly1 expected discovery request after the grant event.",
+      "baselineSignature": "ERR_ASSERTION: no discoverContentMappers call after trust event."
+    },
+    "nuxt-composer": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14429
+      ],
+      "signature": "HTTP200 with exact local welcome|en|7 marker.",
+      "baselineSignature": "HTTP500 with exact count is not defined symptom; local options/sibling dropped."
+    },
+    "nuxt-exported": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14440
+      ],
+      "signature": "HTTP200 with exact authored:welcome marker.",
+      "baselineSignature": "HTTP200 exact marker global welcome, authored helper shadowed."
+    },
+    "nuxt-computed": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14429
+      ],
+      "signature": "HTTP200 with exact en marker.",
+      "baselineSignature": "HTTP500 with exact $t temporal dead zone symptom."
+    },
+    "nuxt-initializer": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14429
+      ],
+      "signature": "HTTP200 with exact global welcome|en marker.",
+      "calibrationRun": 47462922982,
+      "baselineSignature": "Publicly calibrated run47462922982: HTTP200 marker localLabel|en; fixed expectation remains global welcome|en."
+    },
+    "compiler-14446": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14446
+      ],
+      "signature": "Complete real Vue SSR HTML matches stock including4 child slotted markers; errors/warnings empty and evaluation succeeds.",
+      "baselineSignature": "Stock Vue oracle equals pinned complete HTML; native errors/warnings empty, eval succeeds, actual HTML exactly differs by missing4 child slotted markers."
+    },
+    "compiler-14415": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14415
+      ],
+      "signature": "Complete real Vue SSR HTML is <div><textarea>a &amp; &lt;b&gt;</textarea></div>, matching stock; errors/warnings empty and evaluation succeeds.",
+      "calibrationRun": 47463971752,
+      "baselineSignature": "Complete healthy old SSR HTML is <div><textarea value=\"a &amp; <b>\"></textarea></div>; fixed/stock is <div><textarea>a &amp; &lt;b&gt;</textarea></div>."
+    },
+    "nuxt-types-14455": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14455
+      ],
+      "signature": "Actual Nuxt4.7.1 schema Config/Options4 vize:false typechecks have no diagnostics; valid object and invalidnumber/true/unknownfield controls remain strict with TS6.0.3.",
+      "baselineSignature": "Actual Nuxt4.7.1 nuxt/schema + @nuxt/schema Config/Options reject vize:false with exactly TS2559 x4; valid object and invalidnumber/true/unknownfield controls remain strict; TypeScript6.0.3."
+    },
+    "editor-14456-conditional-fallback": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14456
+      ],
+      "signature": "All13 controlled-projection public resolver/navigation controls have exact diagnostics and navigation outputs, including forbidden conditional exports and relative/alias/art/dotted/declaration-priority controls. Native image/project config qualification excluded.",
+      "controlEntries": [
+        "src/import-only.mts",
+        "src/import-only.cts",
+        "src/esm/import-only.ts",
+        "src/cjs/import-only.ts",
+        "src/require-only.mts",
+        "src/require-only.cts",
+        "src/esm/require-only.ts",
+        "src/cjs/require-only.ts",
+        "src/relative.mts",
+        "src/alias.mts",
+        "src/art.mts",
+        "src/dotted.mts",
+        "real declaration priority"
+      ],
+      "baselineReceipt": "editor-v842-conditional-baseline/receipt.json",
+      "baselineVersion": "0.842.0",
+      "baselineSummary": {
+        "passed": 9,
+        "failed": 4
+      }
+    }
+  },
+  "lanes": {
+    "core": [
+      "compiler-14438",
+      "compiler-14446",
+      "compiler-14415",
+      "formatter-14433",
+      "linter-14435",
+      "mapper-14436",
+      "mapper-14441",
+      "lsp-14431",
+      "vite-14434"
+    ],
+    "nuxt": [
+      "nuxt-types-14455",
+      "nuxt-composer",
+      "nuxt-exported",
+      "nuxt-computed",
+      "nuxt-initializer"
+    ],
+    "editor": [
+      "editor-14428-conditional",
+      "editor-14428-linked-control",
+      "editor-14439-trust",
+      "editor-14456-conditional-fallback"
+    ]
+  },
+  "sourceQualification": {
+    "state": "ROOT_SOURCE_FULL_APPROVED_OFFICIAL_CUT_ACTIVE",
+    "source": "839f125761654b5c9a80450f39303d1e350f6846",
+    "candidate": "67046ed5fde97580e81ed644178d4fde7028df7d",
+    "sourceCheck": {
+      "run": 47539958314,
+      "headSha": "839f125761654b5c9a80450f39303d1e350f6846",
+      "conclusion": "success"
+    },
+    "officialReleaseRun": 47542878119,
+    "qualifiedIncludedPrs": [
+      14413,
+      14428,
+      14429,
+      14431,
+      14433,
+      14434,
+      14435,
+      14436,
+      14438,
+      14439,
+      14440,
+      14441,
+      14445,
+      14446,
+      14448,
+      14455,
+      14456,
+      14457,
+      14460,
+      14462,
+      14463,
+      14466,
+      14468,
+      14469,
+      14471,
+      14486,
+      14493,
+      14502
+    ],
+    "includedExternalPrs": [
+      14464,
+      14488,
+      14500
+    ],
+    "excludedLaterPrs": [],
+    "ancestryEvidence": "Reviewedpreflight5a2c/Rootapproval10653063. Only14502new since844; public18 do not independently test its newforeign2nativecases.",
+    "sourceFullApproval": {
+      "file": "/private/tmp/vize-qa-20261205/source-full-approved-839f125761654b5c9a80450f39303d1e350f6846.json",
+      "sha256": "f2f16b1f155699970989ce9a292dd42c4e0ad63681ef1c9058eb7c80d7d17257"
+    },
+    "cutApproval": {
+      "file": "root-cut-approved-0.845.0-839f1257.json",
+      "sha256": "10653063e578bf95e16b95f54a18a82a12c9b67081aab5f37761fff8d27994de"
+    },
+    "producer": {
+      "artifact": 15941489543,
+      "memberSha256": "8f486c306a70f48a4b466739c6ed0877b4eda8902eeddfa5f73d44cff2f9eb91"
+    },
+    "publicExecutionApproval": null
+  }
+}

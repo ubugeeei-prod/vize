@@ -51,7 +51,24 @@ export function verifySource() {
   assert.match(expectations.sourceTagCommit ?? '', /^[0-9a-f]{40}$/, 'Public candidate tag commit must be frozen before executing consumers');
   assert.match(expectations.sourceParentCommit ?? '', /^[0-9a-f]{40}$/, 'Qualified public source parent must be frozen before executing consumers');
   const ref = `v${version}`;
-  const result = run('source-commit', 'gh', ['api', `repos/ubugeeei-prod/vize/commits/${ref}`], { githubToken: true });
+  const tagRefResult = run('source-tag-ref', 'gh', ['api', `repos/ubugeeei-prod/vize/git/ref/tags/${ref}`], { githubToken: true });
+  requireSuccess(tagRefResult, 'Explicit public tag ref');
+  const tagRef = JSON.parse(tagRefResult.stdout);
+  assert.equal(tagRef.ref, `refs/tags/${ref}`);
+  let object = tagRef.object;
+  const seen = new Set();
+  for (let depth = 0; object?.type === 'tag'; depth += 1) {
+    assert(depth < 8, 'Annotated tag depth bound');
+    assert.match(object.sha ?? '', /^[0-9a-f]{40}$/);
+    assert(!seen.has(object.sha), 'Annotated tag cycle');
+    seen.add(object.sha);
+    const peeled = run(`source-annotated-tag-${depth}`, 'gh', ['api', `repos/ubugeeei-prod/vize/git/tags/${object.sha}`], { githubToken: true });
+    requireSuccess(peeled, 'Annotated public tag');
+    object = JSON.parse(peeled.stdout).object;
+  }
+  assert.equal(object?.type, 'commit');
+  assert.equal(object.sha, expectations.sourceTagCommit, 'Explicit tag candidate');
+  const result = run('source-commit', 'gh', ['api', `repos/ubugeeei-prod/vize/commits/${object.sha}`], { githubToken: true });
   requireSuccess(result, 'Published tag source metadata');
   const commit = JSON.parse(result.stdout);
   save('source-receipt.json', { repository: 'ubugeeei-prod/vize', ref, checkedAt: new Date().toISOString(), response: commit });
