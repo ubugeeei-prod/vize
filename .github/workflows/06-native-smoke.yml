@@ -296,14 +296,68 @@ jobs:
 
   selected-host-native-producer:
     if: github.event_name == 'workflow_dispatch' && inputs.host_only && inputs.target == 'darwin-arm64'
-    name: Selected native producer (darwin-arm64)
-    runs-on: blacksmith-12vcpu-macos-15
-    timeout-minutes: 30
-    strategy:
-      matrix:
-        include:
-          - runner: blacksmith-12vcpu-macos-15
-            target: darwin-arm64
-            msvc_arch: amd64
-    env: *native-host-env
-    steps: *native-host-steps
+    name: Temporary source-bound complete Vue diagnostic qualification
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 35
+    env:
+      NODE_OPTIONS: "--disable-warning=DEP0040 --disable-warning=DEP0169"
+      QUAL_CAPTURE_DIR: "/tmp/vue-qualified-${{ github.run_id }}-${{ github.run_attempt }}"
+      VIZE_TEST_BIN: ${{ github.workspace }}/target/ci/vize
+      VIZE_TEST_REQUIRE_TSGO: "1"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { persist-credentials: false }
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        with:
+          version: 1.8.0
+          node-version-file: "package.json"
+          cache: true
+          run-install: false
+      - name: Bind the exact product source before installing anything
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$QUAL_CAPTURE_DIR"
+          git fetch --no-tags --depth=1 origin 81428e5ea9b29cb9cc7e8163fd788cf85bfa88e8
+          git diff --name-only 81428e5ea9b29cb9cc7e8163fd788cf85bfa88e8 HEAD > "$QUAL_CAPTURE_DIR/observer-paths.txt"
+          test "$(cat "$QUAL_CAPTURE_DIR/observer-paths.txt")" = '.github/workflows/06-native-smoke.yml'
+          git diff 81428e5ea9b29cb9cc7e8163fd788cf85bfa88e8 HEAD > "$QUAL_CAPTURE_DIR/observer.patch"
+          git status --porcelain > "$QUAL_CAPTURE_DIR/status-before.txt"
+          test ! -s "$QUAL_CAPTURE_DIR/status-before.txt"
+          git rev-parse HEAD > "$QUAL_CAPTURE_DIR/observer-sha.txt"
+          node --version > "$QUAL_CAPTURE_DIR/node-version.txt"
+          vp --version > "$QUAL_CAPTURE_DIR/vp-version.txt"
+      - name: Reuse original fixture hydration and frozen dependencies
+        shell: bash
+        run: . .github/actions/check-vue-parity/scripts/hydrate-fixtures-and-install-js-dependencies.sh
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: "1.100.0" }
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with: { wild-version: "0.9.0" }
+      - uses: ./.github/actions/setup-rust-sticky-cache
+        with:
+          key: vue-parity-oracle-observation
+          cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
+      - name: Build and bind the unchanged legacy product recipe
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --profile ci -p vize --features legacy
+          node tests/differential/build-receipt.ts --legacy
+          cp target/ci/vize.differential-build.json "$QUAL_CAPTURE_DIR/product-build-receipt.json"
+          sha256sum target/ci/vize node_modules/@typescript/typescript-linux-x64/lib/tsc > "$QUAL_CAPTURE_DIR/product-binaries.sha256"
+      - name: Execute both complete owning tests and all negative qualification controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test --test-concurrency=1 tests/tooling/vue-tsc-qualified-reference.test.ts tests/snapshots/check/javascript-sfc-checkjs-oracle.ts tests/snapshots/check/template-ref-unwrap-oracle.ts 2>&1 | tee "$QUAL_CAPTURE_DIR/owning-tests.log"
+          git status --porcelain > "$QUAL_CAPTURE_DIR/status-after.txt"
+          test ! -s "$QUAL_CAPTURE_DIR/status-after.txt"
+      - name: Retain exact source-bound qualification evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: vue-qualified-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.QUAL_CAPTURE_DIR }}
+          if-no-files-found: error
+          retention-days: 14
