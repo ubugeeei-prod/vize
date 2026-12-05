@@ -53,12 +53,6 @@ const ONE_ROOT: &str = r#"const Gallery = () => (
 
 fn davinci_markup(criterion: &mut Criterion) {
     let registry = RuleRegistry::default();
-    let probe_rules = markup_rules(&registry, |rule| !rule.jsx_needs_lowering());
-    eprintln!(
-        "MARKUP_BUCKETS jsx {:?} size={}",
-        MarkupRules::new(&probe_rules).investigation_layout(),
-        std::mem::size_of::<MarkupRules<'_>>()
-    );
     let id = cstr!("patina_jsx_markup_one_root");
     bench_stage_with_metrics(criterion, &id, "synthetic:jsx-one-root-gallery", |window| {
         let allocator = Allocator::new();
@@ -113,12 +107,6 @@ const ONE_ROOT_TEMPLATE: &str = r#"<section class="gallery">
 /// skeleton (P4-11a), measured by skipping that one rule, which leaves 0.
 fn davinci_l2_markup(criterion: &mut Criterion) {
     let registry = RuleRegistry::default();
-    let probe_rules = markup_rules(&registry, |_| true);
-    eprintln!(
-        "MARKUP_BUCKETS sfc {:?} size={}",
-        MarkupRules::new(&probe_rules).investigation_layout(),
-        std::mem::size_of::<MarkupRules<'_>>()
-    );
     let id = cstr!("patina_s2_markup_one_root");
     bench_stage_with_metrics(criterion, &id, "synthetic:l2-one-root-gallery", |window| {
         let allocator = Allocator::new();

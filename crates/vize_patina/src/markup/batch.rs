@@ -88,25 +88,6 @@ pub struct MarkupRules<'r> {
 }
 
 impl<'r> MarkupRules<'r> {
-    /// Private investigation branch: inspect existing buckets outside the benchmark window.
-    #[doc(hidden)]
-    pub fn investigation_layout(&self) -> [(usize, bool); 6] {
-        [
-            (
-                self.elements_and_bindings.len(),
-                self.elements_and_bindings.spilled(),
-            ),
-            (
-                self.attributes_and_lists.len(),
-                self.attributes_and_lists.spilled(),
-            ),
-            (self.text_and_exits.len(), self.text_and_exits.spilled()),
-            (self.interpolations.len(), self.interpolations.spilled()),
-            (self.directives.len(), self.directives.spilled()),
-            (self.conditionals.len(), self.conditionals.spilled()),
-        ]
-    }
-
     /// Rules in rank order; hooks forward in slice order.
     pub fn new(rules: &'r [RankedMarkupRule<'r>]) -> Self {
         let mut batch = Self {

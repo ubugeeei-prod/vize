@@ -49,24 +49,6 @@ const HELPER_RICH_LARGE: &str = include_str!("fixtures/helper-rich-large.vue");
 const COMPLEXITY_DASHBOARD: &str = include_str!("../tests/fixtures/complexity/dashboard.vue");
 
 fn davinci_storage(criterion: &mut Criterion) {
-    // Private investigation only. This completes and drops before every original
-    // stage window; the measured fixture, closure and assertions stay unchanged.
-    {
-        let allocator = Allocator::new();
-        let (tree, errors) = parse(&allocator, VON_TWO_PER_BUCKET);
-        let mut lowered = lower(&allocator, &tree, &errors);
-        let facts = vize_l1_to_l2::pass::run_transform(&mut lowered, &mut NoObserver);
-        let emitted = emit_dom(&lowered, &facts).expect("original v-on fixture must emit");
-        eprintln!(
-            "VON_OUTPUT preamble_len={} preamble_capacity={} code_len={} code_capacity={} preamble={:?} code={:?}",
-            emitted.preamble.len(),
-            emitted.preamble.capacity(),
-            emitted.code.len(),
-            emitted.code.capacity(),
-            emitted.preamble,
-            emitted.code,
-        );
-    }
     let vfor_id = cstr!("s1_to_s2_lower_vfor_three_aliases");
     bench_stage_with_metrics(
         criterion,
