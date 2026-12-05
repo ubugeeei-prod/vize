@@ -4,6 +4,7 @@ import path from "node:path";
 import { test } from "node:test";
 
 import { repoRoot } from "../../_helpers/realworld-patch.ts";
+import { assertVueTscReference } from "../../_helpers/vue-tsc-qualified-reference.ts";
 import {
   omitProgramEvidence,
   resolveTsgoBinary,
@@ -23,7 +24,13 @@ import {
 // gives a `lang="js"` block a `.js` virtual extension for exactly that reason,
 // while Vize always generated `.vue.ts`.
 //
-// This oracle pins the contract in both directions against the real vue-tsc:
+// The product contract retains every authored diagnostic. The independent
+// vue-tsc 3.3.14 observation is qualified separately: its current JavaScript
+// template inference omits the two `never` member errors under checkJs and
+// @ts-check. Its complete input/output/provider packet is retained without
+// removing either diagnostic from Vize's expected report.
+//
+// This oracle pins the contract in both directions:
 // an unchecked JavaScript SFC reports nothing, and every genuine diagnostic —
 // the same code in a TypeScript SFC, a TypeScript module misused *by* the
 // JavaScript SFC, a `// @ts-check` opt-in, a `checkJs` project, and a
@@ -154,7 +161,7 @@ const cases: Case[] = [
   },
 ];
 
-test("vize check matches vue-tsc on JavaScript SFCs under checkJs", async (t) => {
+test("checkJs retains authored Vize diagnostics and qualified complete vue-tsc observations", async (t) => {
   assert.equal(
     process.env.VIZE_TEST_REQUIRE_TSGO,
     "1",
@@ -182,9 +189,16 @@ test("vize check matches vue-tsc on JavaScript SFCs under checkJs", async (t) =>
         assert.equal(second.stdout, first.stdout, "diagnostics must be byte-stable");
 
         const vueTsc = runVueTsc(workspaceDir, vueTscPath);
+        const reference = assertVueTscReference(
+          `checkJs: ${testCase.id}`,
+          vueTscPath,
+          workspaceDir,
+          vueTsc,
+          testCase.vueTscOutput,
+        );
         assert.deepEqual(
           diagnosticLines(vueTsc.stdout),
-          diagnosticLines(testCase.vueTscOutput),
+          diagnosticLines(reference.stdout),
           vueTsc.stderr,
         );
       } finally {

@@ -1,0 +1,122 @@
+{
+  "schema": "vize.lsp.call-hierarchy-range-successor.v1",
+  "pr": 14469,
+  "id": "lsp/fix-history/project-call-hierarchy-6272",
+  "credit": {
+    "wholeProductNative": false,
+    "parity": false
+  },
+  "before": {
+    "case": {
+      "path": "tests/_fixtures/differential/lsp-history/project-call-hierarchy-6272/case.json",
+      "sha256": "06b841b96dac6b96930d93eecdc5f42f6f8699ebe0fcfe7643231aef0ea8e97f"
+    },
+    "expected": {
+      "path": "tests/_fixtures/differential/lsp-history/project-call-hierarchy-6272/expected.json",
+      "sha256": "47a3d9e90f104d421d22479d0c91b305ceb82a35cd01073e97b4d97833eab8ce"
+    }
+  },
+  "after": {
+    "path": "tests/_fixtures/differential/lsp-history/call-hierarchy-range-successor-14469/after.json",
+    "sha256": "2676f5f782549a3b44be2bcd104c03b2f0f4b99d6716872cd8b4662a354a64b3"
+  },
+  "source": {
+    "prHead": "ef9c6ff89897adc80cda3c79a5fdbdcb5c7eb162",
+    "testedMerge": "791a98e29cf05303a546a393150ec5ef2460c62c",
+    "tree": "75b2d9ca4169e6f82a5a4030cefedcee455b5ac7",
+    "run": 47491028326,
+    "job": 145584013279,
+    "artifact": 15920063952,
+    "build": {
+      "path": "tests/_fixtures/differential/lsp-history/call-hierarchy-range-successor-14469/build.json",
+      "sha256": "2c2eb5ea2524703fcee4296dbc599b0c762e57f6e58953db46ee990e338d4876"
+    },
+    "sourceBuild": {
+      "path": "tests/_fixtures/differential/lsp-history/call-hierarchy-range-successor-14469/source-build.json",
+      "sha256": "cb40fdd40b53b74b8988b79232d345218d7113492e96b371b1ad65441b18f970"
+    },
+    "sourceUse": {
+      "path": "tests/_fixtures/differential/lsp-history/call-hierarchy-range-successor-14469/source-use.json",
+      "sha256": "bb87a759c109c5b5f134444b2cdf7885a63b918108dd79d2fa86b7902fde8c9f"
+    },
+    "rawCapture": {
+      "path": "tests/_fixtures/differential/lsp-history/call-hierarchy-range-successor-14469/capture.json",
+      "sha256": "4de260242f3c23227cfa5deec48ea0c3f1ab28f735de794916f1293b2a1e9d54"
+    },
+    "qualification": "Historical packet source/binary custody only; subsequent Oxc lexical and Clippy repairs need fresh final-head CI. Actual native provider identity is not attested by this packet."
+  },
+  "spans": [
+    {
+      "file": "App.vue",
+      "name": "caller",
+      "sourceSha256": "e4b6cbe05ce552ae3b6d150047bd263d9f7735ea0fa7daa5e22a50b30b1dc1cb",
+      "authoredText": "function caller() { return library() }",
+      "range": {
+        "start": {
+          "line": 2,
+          "character": 0
+        },
+        "end": {
+          "line": 2,
+          "character": 38
+        }
+      },
+      "selectionRange": {
+        "start": {
+          "line": 2,
+          "character": 9
+        },
+        "end": {
+          "line": 2,
+          "character": 15
+        }
+      }
+    },
+    {
+      "file": "Closed.vue",
+      "name": "closedCaller",
+      "sourceSha256": "cb3e89cc469e91db17f4982548775260b088d41a2d7e8436c27925a7c75755b0",
+      "authoredText": "function closedCaller() { return library() }",
+      "range": {
+        "start": {
+          "line": 2,
+          "character": 0
+        },
+        "end": {
+          "line": 2,
+          "character": 44
+        }
+      },
+      "selectionRange": {
+        "start": {
+          "line": 2,
+          "character": 9
+        },
+        "end": {
+          "line": 2,
+          "character": 21
+        }
+      }
+    }
+  ],
+  "locations": [
+    [
+      0,
+      "result",
+      0
+    ],
+    [
+      3,
+      "result",
+      0,
+      "from"
+    ],
+    [
+      3,
+      "result",
+      1,
+      "from"
+    ]
+  ],
+  "contract": "Exactly the two authored caller identities at three item.range occurrences change from their selection spans to their whole authored functions. Every other field, selection, call-site range, ordering, item count and step remains byte-structure identical."
+}

@@ -24,6 +24,12 @@ import { materializeLspSymlinks, observeLspSymlinks } from "./lsp-symlinks.ts";
 import { sourceSessionUnsupportedLegacy } from "./lsp-source-sessions.ts";
 import { sourceLspRuntimeEnvironment } from "../tooling/support/lsp/runtime-environment.ts";
 import {
+  COMPLETION_RESOLVE_IDS,
+  completionNativeProducer,
+  prepareCompletionNativeWitness,
+  type CompletionNativeProducer,
+} from "./lsp-completion-native-witness.ts";
+import {
   errorText,
   hasCapabilities,
   type LspFixture,
@@ -40,6 +46,7 @@ async function runLspCase(
   binaryPath: string | undefined,
   binaryFailure?: string,
   repoRoot?: string,
+  build?: BuildIdentity,
 ): Promise<LspRow> {
   const row: LspRow = {
     id: fixture.id,
@@ -53,6 +60,7 @@ async function runLspCase(
   }
   let workspace;
   let wire;
+  let nativeWitness: ReturnType<typeof prepareCompletionNativeWitness>;
   try {
     const active = lspWorkspace(fixture);
     row.legacy.workspace = { mapping: active.mapping };
@@ -73,12 +81,19 @@ async function runLspCase(
     row.legacy.workspace.before = observeLspWorkspace(workspace, active.mapping);
     const workspaceUri = pathToFileURL(workspace).href;
     const entryUri = pathToFileURL(path.join(workspace, fixture.entry)).href;
+    let producer: CompletionNativeProducer | undefined;
+    if (COMPLETION_RESOLVE_IDS.some((id) => id === fixture.id)) {
+      assert(repoRoot && build);
+      producer = completionNativeProducer(repoRoot);
+      nativeWitness = prepareCompletionNativeWitness(fixture, repoRoot, build, producer);
+    }
     wire = new LspWire(
       binaryPath,
       ["lsp"],
       workspace,
-      repoRoot ? sourceLspRuntimeEnvironment(repoRoot) : undefined,
+      nativeWitness?.environment ?? (repoRoot ? sourceLspRuntimeEnvironment(repoRoot) : undefined),
     );
+    nativeWitness?.bindSourceCli(wire.child.pid);
     const initialized = await wire.request("initialize", {
       processId: process.pid,
       rootUri: workspaceUri,
@@ -120,12 +135,17 @@ async function runLspCase(
       row.legacy.workspace.symlinksAfter = observeLspSymlinks(workspace, active.mapping.symlinks);
     row.legacy.workspace.after = observeLspWorkspace(workspace, active.mapping);
     row.legacy.observation = { ...wire.observation(), workspaceUri };
+    if (nativeWitness) row.legacy.observation.nativeCompletionWitness = nativeWitness.capture();
     for (const stream of ["client", "server"] as const) {
       row.legacy.observation[`${stream}WireSha256`] = sha256(
         Buffer.from(row.legacy.observation[`${stream}WireBase64`], "base64"),
       );
     }
-    row.legacy.responses = inspectLspObservation(fixture, row.legacy.observation);
+    row.legacy.responses = inspectLspObservation(
+      fixture,
+      row.legacy.observation,
+      producer && build ? { build, producer } : undefined,
+    );
     row.legacy.state = "completed";
     row.legacy.verdict = row.legacy.responses.every((response) => response.state === "equal")
       ? "matched-reference"
@@ -140,7 +160,15 @@ async function runLspCase(
         row.legacy.error = error.message;
       });
       if (!row.legacy.observation) row.legacy.observation = wire.observation();
+      if (nativeWitness && !row.legacy.observation.nativeCompletionWitness) {
+        try {
+          row.legacy.observation.nativeCompletionWitness = nativeWitness.capture();
+        } catch (error) {
+          row.legacy.error = errorText(error);
+        }
+      }
     }
+    nativeWitness?.cleanup();
     if (workspace) fs.rmSync(workspace, { recursive: true, force: true });
   }
   return row;
@@ -224,7 +252,7 @@ export async function runLspPack({
     binaryFailure = errorText(error);
   }
   for (const fixture of loaded.cases) {
-    report.rows.push(await runLspCase(fixture, binaryPath, binaryFailure, repoRoot));
+    report.rows.push(await runLspCase(fixture, binaryPath, binaryFailure, repoRoot, build));
   }
   assertExactRows(loaded, report.rows);
   report.summary = {

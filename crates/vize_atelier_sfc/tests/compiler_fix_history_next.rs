@@ -46,6 +46,12 @@ const DIRECTIVE_EXPECTED: &str =
     include_str!("fixtures/fix-history/custom-directive-child-patch.expected.json");
 const DIRECTIVE_OBSERVED: &str =
     include_str!("fixtures/fix-history/custom-directive-child-patch.observation.json");
+const LOOP_CURRENT: &str =
+    include_str!("fixtures/fix-history/dynamic-loop-ref-for.api-67ef0.expected.json");
+const UNREF_CURRENT: &str =
+    include_str!("fixtures/fix-history/computed-component-unref.api-67ef0.expected.json");
+const DIRECTIVE_CURRENT: &str =
+    include_str!("fixtures/fix-history/custom-directive-child-patch.api-67ef0.expected.json");
 
 fn parse_archive(expected: &str, observed: &str) -> Result<(Value, Value), serde_json::Error> {
     let expected: Value = serde_json::from_str(expected)?;
@@ -168,9 +174,14 @@ fn dynamic_loop_ref_keeps_complete_separate_template_result() {
     let expected = support::vue_binding_kinds::advance(expected, &["ref"])
         .expect("advance archived Vue import bindings");
     let actual = serde_json::to_value(actual).expect("serialize complete public Result");
-    let expected = support::typescript_erasure::advance(expected, &actual);
+    let current: Value = serde_json::from_str(LOOP_CURRENT).expect("measured current Result");
+    let expected = support::typescript_erasure::advance(expected, &current);
     assert_eq!(
-        actual, expected,
+        current, expected,
+        "only the reviewed import and spelling may change"
+    );
+    assert_eq!(
+        actual, current,
         "complete SFC result changed for fix b01f36701"
     );
 }
@@ -193,10 +204,15 @@ fn computed_component_unref_keeps_complete_result() {
     assert_eq!(observed.get("result"), Some(&expected));
     let expected = support::vue_binding_kinds::advance(expected, &["computed", "h", "ref"])
         .expect("advance archived Vue import bindings");
+    let current: Value = serde_json::from_str(UNREF_CURRENT).expect("measured current Result");
+    assert_eq!(
+        current, expected,
+        "only the reviewed Vue import bindings may change"
+    );
     assert_eq!(
         serde_json::to_value(compile_sfc(&descriptor, options))
             .expect("serialize complete public Result"),
-        expected,
+        current,
         "complete SFC result changed for fix ff008f61e"
     );
 }
@@ -219,10 +235,15 @@ fn custom_directive_children_keep_complete_patch_result() {
     assert_eq!(observed.get("result"), Some(&expected));
     let expected = support::vue_binding_kinds::advance(expected, &["ref"])
         .expect("advance archived Vue import bindings");
+    let current: Value = serde_json::from_str(DIRECTIVE_CURRENT).expect("measured current Result");
+    assert_eq!(
+        current, expected,
+        "only the reviewed Vue import bindings may change"
+    );
     assert_eq!(
         serde_json::to_value(compile_sfc(&descriptor, options))
             .expect("serialize complete public Result"),
-        expected,
+        current,
         "complete SFC result changed for fix 466fa3095"
     );
 }

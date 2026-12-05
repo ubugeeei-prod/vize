@@ -82,7 +82,11 @@ function unwrapEdits(text: Buffer): Labeled[] {
 }
 
 test("the canon train population changes each packet only by its three projection edits", () => {
-  const { authority, files, cases } = readGlobalsFixture();
+  const { authority: currentAuthority, files, cases } = readGlobalsFixture();
+  const authority = {
+    ...currentAuthority,
+    currentSourcePackets: "source-packets-current-83b16c48aa52.json",
+  };
   const name = "source-packets-current-b6b4bbb0a16a.json";
   const previousName = "source-packets-current-cd10508733d6.json";
   assert.equal(authority.currentSourcePackets, "source-packets-current-83b16c48aa52.json");

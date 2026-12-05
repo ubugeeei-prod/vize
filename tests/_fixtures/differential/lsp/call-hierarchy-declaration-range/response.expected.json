@@ -1,0 +1,19 @@
+{
+  "position": {
+    "line": 2,
+    "character": 16
+  },
+  "result": {
+    "uri": "${workspace}/Leaf.vue",
+    "range": {
+      "start": {
+        "line": 2,
+        "character": 16
+      },
+      "end": {
+        "line": 2,
+        "character": 17
+      }
+    }
+  }
+}

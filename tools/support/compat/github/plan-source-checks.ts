@@ -7,6 +7,20 @@ const censusScripts = new Set([
   "tools/support/compat/davinci/lib/croquis-shards.ts",
 ]);
 
+// These exact report entrypoints and owned workflows have only Node CI
+// consumers. Their tooling tests guard the import/product boundary; nearby
+// release gates, shared workflows and new helpers remain conservative.
+const observabilityInputs = new Set([
+  "tools/ci/commands/ci-cost.ts",
+  "tools/ci/commands/workflow-health.ts",
+  "tools/ci/commands/development-inventory.ts",
+  "tools/support/security/development-inventory.ts",
+  ".github/workflows/11-workflow-health.yml",
+  "tools/ci/workflows/11-workflow-health/workflow.pkl",
+  ".github/workflows/11-development-inventory.yml",
+  "tools/ci/workflows/11-development-inventory/workflow.pkl",
+]);
+
 // These Node-only census renderers and their owned generated reports have no
 // workspace Rust input consumer. The mandatory inventory gate checks the exact
 // generated shard set, including orphan files; unknown helpers/contracts stay
@@ -46,6 +60,7 @@ export function isSharedRustInput(path: string) {
 // read by Rust tests or invoked by package builds, so they remain fail-closed.
 export function isToolingOnlyInput(path: string) {
   if (path.startsWith("tools/support/release/public_acceptance/")) return false;
+  if (observabilityInputs.has(path)) return true;
   return /^(?:tests\/tooling\/|tools\/(?:commands\/(?:ci|release)\/|support\/(?:ci|release|compat\/github)\/|moon\/cmd\/release\/)|\.github\/workflows\/release[^/]*\.yml$)/.test(
     path,
   );
