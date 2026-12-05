@@ -2,13 +2,14 @@ import hashlib,json,os,pathlib,shutil,subprocess
 root=pathlib.Path(os.environ['RUNNER_TEMP'])/'readset-pair';root.mkdir()
 driver=pathlib.Path(os.environ['VIZE_CI_FILES']);harness=(driver/'readset-benchmark.rs').read_bytes()
 source_path='crates/vize_canon/src/corsa_bridge/vue_dependencies_alias/context/cache/fingerprint.rs'
-base='c9243c43b269498e3967db37b259b36e0e91292f';head='fb404bc48c27b08e003f7d0b31b7e78910fd77b2'
+base='c9243c43b269498e3967db37b259b36e0e91292f';head='3a357f104aa467f46726a6e7590325007d6f3aa6'
+identity={'base':base,'head':head,'harnessSha256':hashlib.sha256(harness).hexdigest(),'scope':'Optimized actual private methods; thread CPU and monotonic wall within hot regions. Not end-to-end LSP speed. All cases return true, including every recorded call.','binaries':[]}
+(root/'identity.json').write_text(json.dumps(identity,indent=2)+'\n')
+for sha in [base,head]: subprocess.run(['git','fetch','--no-tags','origin',sha],check=True)
 os.environ['SOURCE_DATE_EPOCH']=subprocess.check_output(['git','show','-s','--format=%ct',base],text=True).strip()
 os.environ['CARGO_TARGET_DIR']=str(pathlib.Path.cwd()/'target')
 os.environ['READSET_CORPUS_ROOT']=str(root/'corpus');(root/'corpus').mkdir()
-identity={'base':base,'head':head,'harnessSha256':hashlib.sha256(harness).hexdigest(),'scope':'Optimized actual private methods; thread CPU and monotonic wall within hot regions. Not end-to-end LSP speed. All cases return true, including every recorded call.','binaries':[]}
 for label,sha in [('head',head),('base',base)]:
- subprocess.run(['git','fetch','--no-tags','origin',sha],check=True)
  checkout=root/label;subprocess.run(['git','worktree','add','--detach',str(checkout),sha],check=True)
  original=(checkout/source_path).read_bytes()
  target=checkout/source_path;extra=b'\n#[cfg(test)]\n#[path = "fingerprint/readset-benchmark.rs"]\nmod readset_benchmark;\n'
