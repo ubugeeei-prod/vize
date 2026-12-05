@@ -43,21 +43,6 @@ env {
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
 }
 jobs {
-  `iteration-plan` = import("../../parts/check/iteration-plan.pkl")
-  `pr-source-checks` = import("../../parts/check/pr-source-checks.pkl")
-  `instruction-counts` = import("../../parts/check/instruction-counts.pkl")
-  `level-dependency-direction` = import("../../parts/check/level-dependency-direction.pkl")
-  `nix-flake` = import("../../parts/check/nix-flake.pkl")
-  `fmt-rust` = import("../../parts/check/fmt-rust.pkl")
-  `check-js` = import("../../parts/check/check-js.pkl")
-  `semver-checks` = import("../../parts/check/semver-checks.pkl")
-  `security-audit` = import("../../parts/check/security-audit.pkl")
-  `node-engine-compat` = import("../../parts/check/node-engine-compat.pkl")
-  `check-vize-apps` = import("../../parts/check/check-vize-apps.pkl")
-  `vue-parity` = import("../../parts/check/vue-parity.pkl")
-  `full-qualification` = import("../../parts/check/full-qualification.pkl")
-  `full-js-report` = import("../../parts/check/full-js-report.pkl")
-  coverage = import("../../parts/check/coverage.pkl")
-  `source-coverage` = import("../../parts/check/source-coverage.pkl")
-  `test-report` = import("../../parts/check/test-report.pkl")
+  // Private investigation only. Never merge this workflow reduction or diagnostic Rust API.
+  `rust-davinci-allocations` = import("../../parts/full-qualification/rust-davinci-allocations.pkl")
 }

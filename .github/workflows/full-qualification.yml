@@ -26,7 +26,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }} # Preserve independent checks after producer failure; stop superseded runs.
     timeout-minutes: 30
-    needs: [full-source-cli, tooling-plan]
+    needs: [ full-source-cli, tooling-plan ]
     strategy: { fail-fast: false, matrix: "${{ fromJSON(needs.tooling-plan.outputs.matrix) }}" }
     env:
       NODE_OPTIONS: "--disable-warning=DEP0040 --disable-warning=DEP0169"
@@ -44,7 +44,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     timeout-minutes: 5
-    needs: [full-source-cli, tooling-plan, test-scripts]
+    needs: [ full-source-cli, tooling-plan, test-scripts ]
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       - uses: ./.github/actions/report-full-js-qualification
@@ -97,7 +97,7 @@ jobs:
     name: Full JS package tests (${{ matrix.group }})
     strategy:
       fail-fast: false
-      matrix: { group: [builders, ui, oxlint] }
+      matrix: { group: [ builders, ui, oxlint ] }
     runs-on: blacksmith-32vcpu-ubuntu-2404
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     timeout-minutes: 45
@@ -127,12 +127,11 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     timeout-minutes: 5
-    needs: [full-js-package-tests, full-js-original-project]
+    needs: [ full-js-package-tests, full-js-original-project ]
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
-        with:
-          { version: 1.8.0, node-version-file: "package.json", cache: false, run-install: false }
+        with: { version: 1.8.0, node-version-file: "package.json", cache: false, run-install: false }
       - name: Require every full JS partition to succeed
         env: { NEEDS_JSON: "${{ toJSON(needs) }}" }
         run: node tools/support/compat/github/require-needs-success.ts --full-js-packages
@@ -197,7 +196,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 5
     if: ${{ always() && !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
-    needs: [full-rust-workspace, clippy-and-test]
+    needs: [ full-rust-workspace, clippy-and-test ]
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -234,7 +233,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 10
     if: ${{ always() && !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
-    needs: [full-rust-workspace, test-scripts]
+    needs: [ full-rust-workspace, test-scripts ]
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -272,11 +271,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     timeout-minutes: 45
-    env:
-      {
-        VIZE_CI_FILES: "${{ github.workspace }}/.github/scripts/workflows/full-qualification",
-        VIZE_NUXT_CONFIG_ITERATIONS: "100",
-      }
+    env: { VIZE_CI_FILES: "${{ github.workspace }}/.github/scripts/workflows/full-qualification", VIZE_NUXT_CONFIG_ITERATIONS: "100" }
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0 # stable
@@ -301,11 +296,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     timeout-minutes: 45
-    env:
-      {
-        VIZE_CI_FILES: "${{ github.workspace }}/.github/scripts/workflows/full-qualification",
-        VIZE_NUXT_CONFIG_ITERATIONS: "100",
-      }
+    env: { VIZE_CI_FILES: "${{ github.workspace }}/.github/scripts/workflows/full-qualification", VIZE_NUXT_CONFIG_ITERATIONS: "100" }
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0 # stable
@@ -328,15 +319,21 @@ jobs:
       - name: Upload Davinci allocation bench reports
         if: ${{ always() }}
         uses: ./.github/actions/upload-davinci-compact-storage-bench-reports
+      - name: Inspect actual emitter frames and run original package suites
+        if: ${{ always() }}
+        run: node tools/ci/commands/dom-emitter-cost.ts
+      - name: Retain emitter cost and functional observations
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: dom-emitter-cost-${{ github.sha }}-${{ github.run_id }}
+          path: target/differential/dom-emitter-cost
+          if-no-files-found: error
   rust-native-differential:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     timeout-minutes: 45
-    env:
-      {
-        VIZE_CI_FILES: "${{ github.workspace }}/.github/scripts/workflows/full-qualification",
-        VIZE_NUXT_CONFIG_ITERATIONS: "100",
-      }
+    env: { VIZE_CI_FILES: "${{ github.workspace }}/.github/scripts/workflows/full-qualification", VIZE_NUXT_CONFIG_ITERATIONS: "100" }
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0 # stable
@@ -369,7 +366,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 5
     if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
-    needs: [rust-clippy-portability, rust-davinci-allocations, rust-native-differential]
+    needs: [ rust-clippy-portability, rust-davinci-allocations, rust-native-differential ]
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
