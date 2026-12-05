@@ -5,11 +5,11 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { deserialize } from "node:v8";
 import {
-  SNAPSHOT_BOOK,
   loadSnapshotBook,
   readSnapshotBook,
   readSnapshotSuccessor,
   validateSnapshotBook,
+  assertSlotNameTransition,
   type SnapshotBook,
 } from "../_helpers/check-snapshot-successors.ts";
 
@@ -58,7 +58,11 @@ test("missing, reordered or duplicate whole populations cannot qualify", () => {
 
 test("every predecessor and successor rejects whole-field and opaque-field mutation", () => {
   for (const row of book.rows)
-    for (const snapshot of [row.previous, row.current]) {
+    for (const snapshot of [
+      row.previous,
+      ...(row.intermediate ? [row.intermediate] : []),
+      row.current,
+    ]) {
       const original = JSON.parse(read(snapshot.path).toString());
       for (const change of [
         (value: any) => value.files.pop(),
@@ -79,6 +83,31 @@ test("every predecessor and successor rejects whole-field and opaque-field mutat
         );
       }
     }
+});
+
+test("post-slot snapshots admit only the exact named-owner insertions", () => {
+  for (const transition of book.slotTransition!.rows) {
+    const row = book.rows.find(({ id }) => id === transition.id)!;
+    const before = JSON.parse(read(row.intermediate!.path).toString());
+    const after = JSON.parse(read(row.current.path).toString());
+    assertSlotNameTransition(before, after, transition);
+    for (const mutate of [
+      (value: any) =>
+        (value.files.find((file: any) => file.file === transition.file).virtualTs +=
+          "\nnew constructor body"),
+      (value: any) => value.files[0].diagnostics.push("error:1:1 [TS9999] changed"),
+      (value: any) => (value.files[0].mappings = [{ generated: 1, source: 0 }]),
+      (value: any) => (value.opaque = { lost: true }),
+      (value: any) => value.files.reverse(),
+    ]) {
+      const value = structuredClone(after);
+      mutate(value);
+      assert.throws(() => assertSlotNameTransition(before, value, transition));
+    }
+    const duplicated = structuredClone(transition);
+    duplicated.edits.push(duplicated.edits[0]);
+    assert.throws(() => assertSlotNameTransition(before, after, duplicated));
+  }
 });
 
 test("input, provider, cause, receipt and qualification metadata are closed", () => {

@@ -16,7 +16,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 
 const hash = (path: string) => createHash("sha256").update(readFileSync(path)).digest("hex");
-const flags = [
+export const flags = Object.freeze([
   "build",
   "--locked",
   "--profile",
@@ -32,7 +32,7 @@ const flags = [
   "profile.ci-opt.codegen-units=16",
   "--config",
   'profile.ci-opt.package.vize.strip="symbols"',
-];
+]);
 
 function profileSource(root: string) {
   const path = join(root, "Cargo.toml");
