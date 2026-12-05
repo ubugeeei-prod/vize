@@ -2,6 +2,33 @@ use super::super::options::DomEmitOptions;
 use super::{Buf, Helper};
 
 #[test]
+fn rendered_event_body_bounds_spare_heap_without_changing_code() {
+    let allocator = vize_l0::Allocator::new();
+    let emitted = super::super::emit_dom_source(
+        &allocator,
+        r#"<button @keyup.capture.once.stop.prevent.enter.escape="handler"></button>"#,
+    )
+    .expect("the event-modifier regression fixture emits");
+
+    assert_eq!(
+        emitted.code,
+        concat!(
+            "function render(_ctx, _cache, $props, $setup, $data, $options) {\n",
+            "  return (_openBlock(), _createElementBlock(\"button\", {\n",
+            "    onKeyupCaptureOnce: _withKeys(_withModifiers(handler, [\"stop\",\"prevent\"]), [\"enter\",\"escape\"])\n",
+            "  }, null, 40 /* PROPS, NEED_HYDRATION */, [\"onKeyupCaptureOnce\"]))\n",
+            "}",
+        ),
+    );
+    assert!(
+        emitted.code.capacity() <= emitted.code.len() * 3 / 2,
+        "the render body retains excessive spare heap capacity: {} for {} bytes",
+        emitted.code.capacity(),
+        emitted.code.len(),
+    );
+}
+
+#[test]
 fn newline_preserves_indentation_bytes_at_chunk_boundaries() {
     for (levels, spaces) in [
         (0, 0),
