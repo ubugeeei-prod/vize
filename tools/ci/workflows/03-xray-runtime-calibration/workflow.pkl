@@ -9,7 +9,7 @@ on {
       ".github/workflows/03-xray-runtime-calibration.yml"
       "tools/ci/workflows/03-xray-runtime-calibration/**"
       "tools/benchmarks/observers/xray-calibration.rs"
-      "tools/benchmarks/scripts/xray-runtime-calibration.py"
+      "tools/benchmarks/scripts/xray-runtime-calibration.ts"
       "tools/benchmarks/scripts/xray-runtime-calibration.md"
     }
   }
@@ -26,19 +26,21 @@ env {
 jobs {
   calibration {
     name = "Require known Rust call counts and runtime controls"
-    `runs-on` = ci.linuxValidation
+    `runs-on` = ci.linux
     `timeout-minutes` = 15
     steps = new Listing {
       new Dynamic {
         uses = ci.checkout
         with { `persist-credentials` = false }
       }
+      ci.workspaceVp()
+      ci.command("Install the owned YAML parser", "vp install --frozen-lockfile --prefer-offline --filter vize-workspace --filter @vize/tools")
       new Dynamic {
         uses = ci.setupRust
         with { toolchain = "1.100.0" }
       }
       ci.command("Install the separate XRay runtime and decoder", ci.workflowScript("install-xray-runtime.sh"))
-      ci.command("Require complete canary events and unchanged outputs", "python3 tools/benchmarks/scripts/xray-runtime-calibration.py")
+      ci.command("Require complete canary events and unchanged outputs", "node tools/benchmarks/scripts/xray-runtime-calibration.ts")
       new Dynamic {
         uses = ci.uploadArtifact
         `if` = "${{ always() }}"

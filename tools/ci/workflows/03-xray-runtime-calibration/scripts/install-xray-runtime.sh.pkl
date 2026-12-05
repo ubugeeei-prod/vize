@@ -5,6 +5,6 @@ interpreter = "bash"
 commands {
   #"""
   sudo apt-get update -qq
-  sudo apt-get install -y --no-install-recommends clang-18 llvm-18 libclang-rt-18-dev lld-18 python3-yaml
+  sudo apt-get install -y --no-install-recommends clang-18 llvm-18 libclang-rt-18-dev lld-18 time
   """#
 }

@@ -16,7 +16,7 @@ Nonempty traces and every enabled run still require the actual LLVM decoder.
 
 The artifact retains both binaries, their hashes, the source and driver hashes,
 Rust/LLVM/runtime package identities, CPU/kernel facts, the instrumentation map,
-raw and decoded traces, process wall/CPU time, page faults and context switches.
+raw and decoded traces, process wall/CPU time, per-child peak RSS, page faults and context switches.
 The build uses `-Zinstrument-xray=always` with a separate Clang 18 runtime.
 `RUSTC_BOOTSTRAP` applies only to this diagnostic build.
 
