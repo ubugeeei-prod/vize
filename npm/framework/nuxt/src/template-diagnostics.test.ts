@@ -35,8 +35,8 @@ void test("captures the last Nuxt template diagnostics transform only when the o
 });
 
 void test("auto capture supports shared Vue options and prefers them to legacy Vite options", () => {
-  const shared = { nodeTransform() {} };
-  const legacy = { nodeTransform() {} };
+  const shared = { nodeTransform: () => {} };
+  const legacy = { nodeTransform: () => {} };
   const other = () => {};
   const options = {
     experimental: { templateDiagnostics: true },
@@ -62,8 +62,8 @@ void test("auto capture supports shared Vue options and prefers them to legacy V
 });
 
 void test("explicit capture locations never fall back to the other compiler options", () => {
-  const shared = { nodeTransform() {} };
-  const legacy = { nodeTransform() {} };
+  const shared = { nodeTransform: () => {} };
+  const legacy = { nodeTransform: () => {} };
   const options = {
     experimental: { templateDiagnostics: true },
     vue: { compilerOptions: { nodeTransforms: [shared.nodeTransform] } },
