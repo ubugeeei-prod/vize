@@ -19,6 +19,7 @@ const pairs: Array<{ source: string; before: string | null; head: string }> = JS
 // These registered producers changed after admission, so the registration
 // authenticates their admitted bytes, frozen under the byte-custody fixtures.
 const frozenProducers = new Set([
+  "npm/typescript-plugin/virtual-modules.cjs",
   "tests/typescript-plugin/package-options.test.cjs",
   "tests/typescript-plugin/project-configuration.test.cjs",
 ]);
