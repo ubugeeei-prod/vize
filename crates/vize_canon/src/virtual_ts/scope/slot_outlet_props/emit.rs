@@ -256,7 +256,6 @@ fn generate_slot_outlet_checks(
                 src_range: source_name,
                 sub_spans: Vec::new(),
             });
-            // The navigation row stays first for native authored caret lookup.
             mappings.extend(name_check_mapping);
         }
         let literal_range = append_slot_outlet_literal(
@@ -317,9 +316,12 @@ fn append_static_slot_name_check(
     );
     let name_start = ts.len();
     crate::virtual_ts::helpers::push_ts_string_literal(ts, &outlet.name);
+    let name_end = ts.len();
     ts.push_str(");\n");
     Some(VizeMapping {
-        gen_range: name_start..name_start + 1,
+        // Native caret lookup prefers the shorter original interior row.
+        // The protocol retains this complete literal as a diagnostic atom.
+        gen_range: name_start..name_end,
         src_range: (source_context.offset + source_name.start) as usize
             ..(source_context.offset + source_name.end) as usize,
         sub_spans: Vec::new(),

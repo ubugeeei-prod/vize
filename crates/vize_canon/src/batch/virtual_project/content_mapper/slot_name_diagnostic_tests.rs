@@ -46,7 +46,7 @@ fn static_slot_name_check_has_a_diagnostic_only_owner_at_its_argument() {
         owners,
         [ContentMapperSpan([
             access,
-            1,
+            "\"nope\"".len(),
             name,
             "nope".len(),
             ContentMapperSpanKind::Atom as usize,
