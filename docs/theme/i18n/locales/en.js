@@ -29,6 +29,7 @@
       "/guide/testing": "Testing and feedback",
       "/guide/doctor": "Doctor",
       "/guide/cli": "CLI reference",
+      "/guide/standalone-cli-performance": "Standalone CLI performance",
       "/guide/jsr": "JavaScript APIs on JSR",
       "/guide/lib-pull": "Source distribution",
       "/guide/auto-imports": "Auto-imports",

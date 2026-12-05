@@ -4,6 +4,8 @@ title: CLI
 
 # CLI Reference
 
+[Published CLI measurements](./standalone-cli-performance.md) compare fresh single-SFC builds, CPU, memory and unchanged lint/format controls on Blacksmith.
+
 Use the CLI to compile, format, lint, and type-check Vue files from a terminal or CI job.
 For apps, install the `vize` npm package and start with the [package scripts below](#application-package-scripts). For LSP, IDE management, `check-server`, and profiling, use the [Rust binary installation](#rust-binary-installation).
 

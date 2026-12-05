@@ -6,6 +6,8 @@ title: CLI
 
 # CLI リファレンス
 
+[公開 CLI の実測](./standalone-cli-performance.md)では、Blacksmith 上の単一 SFC ビルドと lint・format 対照の CPU・メモリを比較しています。
+
 CLI を使うと、Vue ファイルのコンパイル・整形・lint・型チェックをターミナルや CI で実行できます。
 アプリでは `vize` npm パッケージをインストールし、まず [package.json のスクリプト](#アプリケーションのパッケージのスクリプト) を設定してください。
 LSP、IDE 管理、`check-server`、プロファイリングには [Rust バイナリ](#rust-バイナリのインストール) を使います。
