@@ -209,6 +209,39 @@ fn declarations_wrappers_and_escaped_macro_names_keep_the_second_range() {
 }
 
 #[test]
+fn escaped_identifiers_keep_the_second_range_in_all_targets() {
+    for (name, escaped, first, second) in [
+        (
+            "defineEmits",
+            r"define\u0045mits",
+            "['first']",
+            "['second']",
+        ),
+        (
+            "defineOptions",
+            r"define\u004fptions",
+            "{ name: 'First' }",
+            "{ name: 'Second' }",
+        ),
+        ("defineSlots", r"define\u0053lots", "", ""),
+        (
+            "defineExpose",
+            r"define\u0045xpose",
+            "{ first: 1 }",
+            "{ second: 2 }",
+        ),
+    ] {
+        for (a, b) in [(escaped, escaped), (escaped, name), (name, escaped)] {
+            let duplicate = cstr!("{b}({second})");
+            let source = cstr!(
+                "<script setup lang=\"ts\">\n{a}({first}); {duplicate};\n</script><template><p /></template>"
+            );
+            reject(&source, name, &duplicate);
+        }
+    }
+}
+
+#[test]
 fn callee_type_assertions_keep_local_runtime_functions_outside_macro_matching() {
     for name in [
         "defineEmits",
