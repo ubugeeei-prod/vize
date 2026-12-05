@@ -75,7 +75,7 @@ impl Linter {
             let mut markup_ctx = MarkupContext::new(&mut ctx, &document);
             document.visit_with(rules, &mut markup_ctx);
         });
-        finish_markup(filename, ctx)
+        finish_markup(filename, &mut ctx)
     }
 }
 
@@ -100,12 +100,12 @@ impl Linter {
     }
 }
 
-pub(super) fn finish_markup(filename: &str, ctx: LintContext<'_>) -> PendingLintResult {
+pub(super) fn finish_markup(filename: &str, ctx: &mut LintContext<'_>) -> PendingLintResult {
     let error_count = ctx.error_count();
     let warning_count = ctx.warning_count();
     PendingLintResult {
         filename: filename.to_compact_string(),
-        diagnostics: ctx.into_entries(),
+        diagnostics: ctx.take_entries(),
         error_count,
         warning_count,
     }

@@ -58,7 +58,7 @@ impl Linter {
             keep_mask,
         );
         profile!("patina.jsx.fallback.visit", visitor.visit_root(root));
-        finish_markup(filename, ctx)
+        finish_markup(filename, &mut ctx)
     }
 
     /// Drop ordinary lowering diagnostics already reported by the parser.
