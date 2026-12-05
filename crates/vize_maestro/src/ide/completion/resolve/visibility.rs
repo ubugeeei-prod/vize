@@ -11,7 +11,10 @@ use tower_lsp::lsp_types::CompletionItem;
 use vize_canon::{LspPosition, LspRange, virtual_ts::SHARED_PREAMBLE_DTS};
 use vize_l0::{FxHashSet, String};
 
-use crate::ide::{IdeContext, corsa_support, offset_to_position, position_to_offset};
+use crate::{
+    ide::{IdeContext, corsa_support, offset_to_position, position_to_offset},
+    virtual_code::VirtualDocument,
+};
 
 const GENERATED_COMPONENT_MARKER: &str = "__vizeComponentMarker";
 const GENERATED_COMPONENT_EMIT_PROPS: &str = "__vizeEmitProps";
@@ -44,11 +47,50 @@ pub(super) fn retain_authored_bindings(
     character: u32,
     items: &mut Vec<CompletionItem>,
 ) {
+    let code = &document.virtual_result.code;
+    retain_bindings(ctx, code, line, character, items, |range| {
+        corsa_support::map_canonical_lsp_range(ctx, document, range).map(|range| {
+            tower_lsp::lsp_types::Range::new(
+                tower_lsp::lsp_types::Position::new(range.start.line, range.start.character),
+                tower_lsp::lsp_types::Position::new(range.end.line, range.end.character),
+            )
+        })
+    });
+}
+
+/// Non-file SFCs use the per-block checker document. Its projection carries
+/// the authored block base, so local shadows have the same ownership proof.
+pub(super) fn retain_script_bindings(
+    ctx: &IdeContext<'_>,
+    document: &VirtualDocument,
+    line: u32,
+    character: u32,
+    items: &mut Vec<CompletionItem>,
+) {
+    retain_bindings(ctx, &document.content, line, character, items, |range| {
+        corsa_support::map_virtual_range(
+            ctx,
+            document,
+            &tower_lsp::lsp_types::Range::new(
+                tower_lsp::lsp_types::Position::new(range.start.line, range.start.character),
+                tower_lsp::lsp_types::Position::new(range.end.line, range.end.character),
+            ),
+        )
+    });
+}
+
+fn retain_bindings(
+    ctx: &IdeContext<'_>,
+    code: &str,
+    line: u32,
+    character: u32,
+    items: &mut Vec<CompletionItem>,
+    map_range: impl Fn(&LspRange) -> Option<tower_lsp::lsp_types::Range>,
+) {
     if crate::ide::template_expression::is_at_member_access_position(&ctx.content, ctx.offset) {
         retain_authored_component_members(items);
         return;
     }
-    let code = &document.virtual_result.code;
     let Some(offset) = position_to_offset(code, line, character) else {
         return;
     };
@@ -94,7 +136,7 @@ pub(super) fn retain_authored_bindings(
                     character: end_character,
                 },
             };
-            let authored = corsa_support::map_canonical_lsp_range(ctx, document, &range)
+            let authored = map_range(&range)
                 .and_then(|range| {
                     let start =
                         position_to_offset(&ctx.content, range.start.line, range.start.character)?;

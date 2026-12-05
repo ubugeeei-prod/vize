@@ -52,6 +52,10 @@ async function authoredDocumentation(
   const appPath = path.join(workspace, "App.vue");
   fs.writeFileSync(appPath, sources.setup);
   fs.writeFileSync(
+    path.join(workspace, "completion-foreign.ts"),
+    "export function __vizeForeignGlobal(name: string): string { return name; }",
+  );
+  fs.writeFileSync(
     path.join(workspace, "tsconfig.json"),
     JSON.stringify({
       compilerOptions: {
@@ -211,6 +215,43 @@ async function authoredDocumentation(
       const item = await complete(sources.setup, "greetVisitor", "greetVis", target);
       assertResolved(item, await resolve(item), documentation);
       close(target);
+    });
+    await t.test("non-file fallback retains nearest authored and foreign bindings", async () => {
+      const target = `untitled://workspace${new URL(uri).pathname}`;
+      for (const setup of [true, false]) {
+        for (const [body, shadow] of [
+          [script, false],
+          [`const __vizeDirective = 1;\n${script}`, true],
+          [`function nested() { const __vizeDirective = 1;\n${script}\n}`, true],
+          [`function outside() { const __vizeDirective = 1; }\n${script}`, false],
+        ] as const) {
+          const source = `<script ${setup ? "setup " : ""}lang="ts">\nimport { __vizeForeignGlobal } from './completion-foreign';\n${body}\n</script>`;
+          open(source, target);
+          try {
+            const response = (await session.request("textDocument/completion", {
+              textDocument: { uri: target },
+              position: offsetToPosition(
+                source,
+                source.lastIndexOf("greetVis") + "greetVis".length,
+              ),
+            })) as Item[] | { items: Item[] };
+            const items = Array.isArray(response) ? response : response.items;
+            assert.deepEqual(
+              items
+                .filter((item) => /^\$\$|^__vize/.test(String(item.label)))
+                .map((item) => item.label)
+                .sort((left, right) => String(left).localeCompare(String(right))),
+              shadow ? ["__vizeDirective", "__vizeForeignGlobal"] : ["__vizeForeignGlobal"],
+              `only the nearest authored shadow and external import survive: ${source}`,
+            );
+            const item = items.find((candidate) => candidate.label === "greetVisitor");
+            assert.ok(item?.data, "the untitled checker candidate keeps native resolve data");
+            assertResolved(item, await resolve(item), documentation);
+          } finally {
+            close(target);
+          }
+        }
+      }
     });
     await t.test("foreign and malformed items remain unchanged", async () => {
       for (const item of [

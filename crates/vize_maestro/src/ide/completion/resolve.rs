@@ -19,6 +19,16 @@ mod tests;
 mod visibility;
 
 impl CompletionService {
+    pub(super) fn retain_script_bindings(
+        ctx: &IdeContext<'_>,
+        document: &crate::virtual_code::VirtualDocument,
+        line: u32,
+        character: u32,
+        items: &mut Vec<CompletionItem>,
+    ) {
+        visibility::retain_script_bindings(ctx, document, line, character, items);
+    }
+
     /// Keep authored Vue labels and snippets while deferring native JSDoc.
     pub(super) fn attach_native_documentation(item: &mut CompletionItem, native: &CompletionItem) {
         if let Some(mut data) = native.data.clone()
