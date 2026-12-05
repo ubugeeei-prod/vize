@@ -2,7 +2,7 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::{String, ToCompactString, string_builder::TextBuf};
+use vize_l0::{SmallVec, String, ToCompactString, string_builder::TextBuf};
 
 use super::helper::{Helper, RuntimeHelpers};
 
@@ -16,6 +16,11 @@ mod call_position;
 mod helper_order;
 mod preamble;
 
+type HelperList = SmallVec<[Helper; 8]>;
+
+// Private experiment: keep the original vector header footprint on each target.
+const _: () = assert!(core::mem::size_of::<HelperList>() == core::mem::size_of::<StdVec<Helper>>());
+
 /// Growing JS text plus the helpers the body mentioned.
 pub(super) struct Buf {
     /// Plain heap text: an append inlines to a capacity check and a copy.
@@ -23,7 +28,7 @@ pub(super) struct Buf {
     indent: u32,
     used: u64,
     /// Transform-analogue registration order (`root.helpers`).
-    preferred: StdVec<Helper>,
+    preferred: HelperList,
     /// The op-visit count each [`Buf::preferred`] entry was registered
     /// at, so a helper the *emit* only learns about mid-walk can still
     /// take the transform's place in that order
@@ -38,7 +43,7 @@ pub(super) struct Buf {
     prefer_visit: u32,
     /// First `use_*` order (`used_helpers`), with modifier and normalize
     /// helpers reordered by final alias use to match shipped output.
-    used_order: StdVec<Helper>,
+    used_order: HelperList,
     /// Compact static-props / vnode RHS values, `_hoisted_1` first.
     hoists: StdVec<String>,
 }
@@ -51,11 +56,11 @@ impl Buf {
             code: TextBuf::new(),
             indent: 0,
             used: 0,
-            preferred: StdVec::new(),
+            preferred: HelperList::new(),
             preferred_visits: StdVec::new(),
             track_visits,
             prefer_visit: 0,
-            used_order: StdVec::new(),
+            used_order: HelperList::new(),
             hoists: StdVec::new(),
         }
     }

@@ -1,10 +1,9 @@
-use alloc::vec::Vec as StdVec;
 use core::cmp::Ordering;
 
 use super::super::helper::Helper;
-use super::Buf;
 use super::call_position::helper_call_position;
 use super::call_position::underscore_call_sites;
+use super::{Buf, HelperList};
 use vize_l0::String;
 
 type RankFiveKey = (usize, u8, u8);
@@ -48,7 +47,7 @@ struct AliasScan {
 }
 
 impl Buf {
-    pub(super) fn ordered_helpers(&self) -> StdVec<Helper> {
+    pub(super) fn ordered_helpers(&self) -> HelperList {
         let listed = self.listed_helpers();
         // The comparator asks where an alias is first called. One lexical
         // scan of the module answers every such question, and it runs only
@@ -73,8 +72,8 @@ impl Buf {
 
     /// The used helpers before ranking: preferred first, then first use,
     /// then the rest in declaration order.
-    fn listed_helpers(&self) -> StdVec<Helper> {
-        let mut listed = StdVec::new();
+    fn listed_helpers(&self) -> HelperList {
+        let mut listed = HelperList::new();
         let mut bits = 0u64;
         let mut push = |helper: Helper| {
             if self.used & helper.bit() == 0 || bits & helper.bit() != 0 {
@@ -97,9 +96,9 @@ impl Buf {
 
     fn sort_helpers<const SHARED: bool>(
         &self,
-        mut listed: StdVec<Helper>,
+        mut listed: HelperList,
         alias_mask: u64,
-    ) -> StdVec<Helper> {
+    ) -> HelperList {
         let mut cache = OrderCache {
             rank_five_keys: [None; 8],
             alias_mask,
