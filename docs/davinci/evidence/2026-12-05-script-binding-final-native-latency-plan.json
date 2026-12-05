@@ -1,0 +1,11 @@
+{
+  "schema": "vize.native-latency-plan",
+  "version": 1,
+  "source": {
+    "base": "98002775b6284f60a08692072a933ab6e35a5dee",
+    "head": "7f497ba40a0ea908703ec58a371175150930f39b"
+  },
+  "lane": "check-max",
+  "blocks": 32,
+  "corpusSfcFiles": 1000
+}

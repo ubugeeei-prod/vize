@@ -34,11 +34,6 @@ fixed-guest instruction/allocator ceilings and every prior adverse observation
 remain. CPU, simultaneous aggregate memory and shipping-profile qualification have
 separate scope.
 
-The implementation's original Git-plan/driver identity, source-plan/count, full-pair retention and existing observation
-controls pass16 local Node tests. The hosted pre-build control step includes the
-protocol test. A final-source plan has not been selected, and this
-mode has not been dispatched. After CI repair #14425 actually merges, compose the
-then-current main with the binding repair, freeze both source SHAs in the plan,
-and dispatch that frozen driver. Its hosted protocol controls run before source
-compilation. The CI-only investigation branch's default command must remain outside
-shipping main.
+The original Git-plan/driver identity, source-plan/count and full-pair retention controls pass. The exact hosted pre-build command passes20 tests locally and leaves one Linux-only execution control for Actions. CI repair #14425 actually merged as `a631d07dcb880537a13722521c208a2ee656f2c0`; the private integration then refreshed main98002775 to head7f497ba4 without conflicts. All13 original feature Rust files and five original fixture files remain byte-identical to dc1. PR #14375 remains dc1 draft.
+
+The frozen JSON plan now names base `98002775b6284f60a08692072a933ab6e35a5dee` and head `7f497ba40a0ea908703ec58a371175150930f39b`. Commit the plan, source receipt and diagnostic command together before dispatch. These exact sources remain fixed despite later main movement. The CI-only investigation command selects the direct native mode and keeps process CPU supervisors outside this study. No timings have been observed at preparation, and this branch remains outside shipping main.

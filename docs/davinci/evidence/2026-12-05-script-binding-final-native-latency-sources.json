@@ -1,0 +1,31 @@
+{
+  "base": "98002775b6284f60a08692072a933ab6e35a5dee",
+  "head": "7f497ba40a0ea908703ec58a371175150930f39b",
+  "actualRepairMerge": "a631d07dcb880537a13722521c208a2ee656f2c0",
+  "requiredAncestorsVerified": true,
+  "originalFeatureRustFilesByteIdenticalToDc1": [
+    "crates/vize/tests/diagnostic_digest_hints_cli.rs",
+    "crates/vize_atelier_sfc/src/compile/bindings/ordinary.rs",
+    "crates/vize_atelier_sfc/src/compile/setup_facts.rs",
+    "crates/vize_atelier_sfc/tests/script_binding_fixture.rs",
+    "crates/vize_atelier_sfc/tests/script_binding_spelling.rs",
+    "davinci/vize_l2/src/framework/vue/ordinary.rs",
+    "davinci/vize_l2/src/framework/vue/setup.rs",
+    "davinci/vize_l2/src/framework/vue/setup/bindings.rs",
+    "davinci/vize_l2/src/framework/vue/setup/bindings/pattern.rs",
+    "davinci/vize_l2/src/framework/vue/setup/names.rs",
+    "davinci/vize_l2/src/framework/vue/setup/props.rs",
+    "davinci/vize_l2/tests/support/vue_setup.rs",
+    "davinci/vize_l2/tests/vue_binding_names.rs"
+  ],
+  "originalFixtureHashes": {
+    "tests/_fixtures/differential/compiler/escaped-script-binding-identities/Layout.vue.txt": "22ea2baf2d221afcb36d9aef1cd124dd8d570aea7b60854e3c53af3faf3e8af2",
+    "tests/_fixtures/differential/compiler/escaped-script-binding-identities/baseline.observation.json": "e94043ab68c1c4ec8fad330992bdb6b0bb4be4e3b60013deb53097e9f2e00fd3",
+    "tests/_fixtures/differential/compiler/escaped-script-binding-identities/capture.json": "a6d29c4eeaa875e1981a2d6cdd58522c021f6073855c93248098e709e39cf344",
+    "tests/_fixtures/differential/compiler/escaped-script-binding-identities/module.expected.txt": "29b8f9dcbeb37d04d27ee97c036d39b1e4eb7b37ce5d88cd2c4cd01e787feb98",
+    "tests/_fixtures/differential/compiler/escaped-script-binding-identities/result.expected.json": "135b267e5026bf6f466a7f6bc8f0ae411adfba314587d244d29c8f215abd2acb"
+  },
+  "privateSourceClean": true,
+  "publishedPR14375StillDc1Draft": true,
+  "scope": "Precommitted source plan for32 direct native check-max latency blocks. No observations have executed yet. All prior adverse cohorts, original ordinary budgets and functional/instruction gates remain."
+}
