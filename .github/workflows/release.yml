@@ -523,7 +523,8 @@ jobs:
         smoke,
         smoke-glibc-floor,
         smoke-editor-artifacts,
-        build-cli, build-editor-extensions,
+        build-cli,
+        build-editor-extensions,
       ]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
