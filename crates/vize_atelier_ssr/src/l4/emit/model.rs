@@ -2,6 +2,7 @@
 //! the dynamic-type helper, and `selected` on options of a modelled select.
 
 use vize_atelier_core::RuntimeHelper;
+use vize_atelier_core::codegen::document::EmitDocument;
 use vize_l0::{String, ToCompactString, cstr};
 use vize_l2::op::{self as l2, DynamicName};
 use vize_l4::targets::dom::artifact::{TransformContent, decode_template_entities};
@@ -243,8 +244,8 @@ pub(super) fn emit_option_selected(
         _ => None,
     }
     .unwrap_or_else(|| "null".to_compact_string());
-    em.ctx.push_string_part_dynamic(&cstr!(
+    em.ctx.push_string_part_dynamic_spanned(EmitDocument::from(cstr!(
         "((_ssrIncludeBooleanAttr(Array.isArray({model}) ? _ssrLooseContain({model}, {value}) : _ssrLooseEqual({model}, {value}))) ? \" selected\" : \"\")"
-    ));
+    )));
     Ok(())
 }
