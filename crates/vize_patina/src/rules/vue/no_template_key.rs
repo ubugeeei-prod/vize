@@ -23,6 +23,9 @@
 
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
+use crate::markup::{
+    MarkupContext, MarkupDocument, MarkupRule, MarkupRuleRequirements, MarkupTraversal,
+};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use vize_relief::{ElementNode, PropNode};
 
@@ -37,6 +40,34 @@ static META: RuleMeta = RuleMeta {
 /// Disallow a `key` attribute on `<template>`.
 pub struct NoTemplateKey;
 
+impl MarkupRule for NoTemplateKey {
+    fn name(&self) -> &'static str {
+        META.name
+    }
+
+    fn traversal(&self) -> MarkupTraversal {
+        MarkupTraversal::Document
+    }
+
+    fn markup_requirements(&self, _: MarkupTraversal) -> MarkupRuleRequirements {
+        MarkupRuleRequirements {
+            source_headers_only: true,
+            ordered_source_headers: true,
+            ..MarkupRuleRequirements::default()
+        }
+    }
+
+    fn enter_document(&self, ctx: &mut MarkupContext<'_, '_>, document: &MarkupDocument) {
+        document.walk_template_keys(ctx.lint(), &mut |lint, range| {
+            lint.error_at_with_help(
+                lint.t("vue/no-template-key.message"),
+                range,
+                lint.t("vue/no-template-key.help"),
+            );
+        });
+    }
+}
+
 impl Rule for NoTemplateKey {
     fn meta(&self) -> &'static RuleMeta {
         &META
@@ -44,6 +75,10 @@ impl Rule for NoTemplateKey {
 
     fn template_hooks(&self) -> crate::rule::RuleHooks {
         crate::rule::RuleHooks::ELEMENT
+    }
+
+    fn as_markup_rule(&self) -> Option<&dyn MarkupRule> {
+        Some(self)
     }
 
     fn enter_element<'a>(&self, ctx: &mut LintContext<'a>, element: &ElementNode<'a>) {

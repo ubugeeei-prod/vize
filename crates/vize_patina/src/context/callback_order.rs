@@ -117,6 +117,11 @@ impl LintContext<'_> {
         self.callback_order.is_some()
     }
 
+    #[cfg(test)]
+    pub(crate) fn recorded_template_callback_count(&self) -> Option<usize> {
+        self.callback_order.as_ref().map(|order| order.next_visit)
+    }
+
     pub(crate) fn enable_callback_order(&mut self) {
         self.callback_order = Some(Box::new(CallbackOrder::new()));
     }
@@ -133,6 +138,34 @@ impl LintContext<'_> {
         if let Some(order) = &mut self.callback_order {
             order.replay(site);
         }
+    }
+
+    /// Publish from a source-shaped document consumer at an existing element
+    /// callback without consuming the visit the ordinary batch will replay.
+    pub(crate) fn at_callback_site<R>(
+        &mut self,
+        site: CallbackSite,
+        emit: impl FnOnce(&mut Self) -> R,
+    ) -> R {
+        let saved = self
+            .callback_order
+            .as_ref()
+            .map(|order| (order.current, order.rule));
+        if let Some(order) = &mut self.callback_order {
+            order.current = order
+                .visits
+                .get(&site)
+                .and_then(|visits| visits.ordinals.get(visits.replayed))
+                .copied();
+        }
+        let result = emit(self);
+        if let Some((current, rule)) = saved
+            && let Some(order) = &mut self.callback_order
+        {
+            order.current = current;
+            order.rule = rule;
+        }
+        result
     }
 
     pub(crate) fn clear_callback_site(&mut self) {
