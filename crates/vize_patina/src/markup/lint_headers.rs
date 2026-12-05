@@ -226,7 +226,9 @@ fn walk_surface<'a>(
         };
         vize_l0::ensure_sufficient_stack(|| {
             if element.open.is_ignored_start() {
-                walk_surface(&element.children, source, inherited_frozen, visitor);
+                if !element.children.is_empty() {
+                    walk_surface(&element.children, source, inherited_frozen, visitor);
+                }
                 return;
             }
             let frozen = inherited_frozen
@@ -237,7 +239,9 @@ fn walk_surface<'a>(
                     .iter()
                     .any(|attribute| is_v_pre(attribute.name.text));
             visitor(element, source, frozen);
-            walk_surface(&element.children, source, frozen, visitor);
+            if !element.children.is_empty() {
+                walk_surface(&element.children, source, frozen, visitor);
+            }
         });
     }
 }
