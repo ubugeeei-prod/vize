@@ -294,7 +294,9 @@ for (const newline of ["\n", "\r\n"]) {
         'import Card from "./One.vue";',
         'import { default as Named } from "./One.vue";',
         'import { Bridge } from "./bridge";',
+        'import { PackageCard } from "aliased";',
         "Card; Named; Bridge;",
+        "PackageCard;",
         "function shadow(Card: number) { return Card; }",
         "const object = { Card: 1 }; object.Card;",
         "const shorthand = { Card };",
@@ -304,14 +306,27 @@ for (const newline of ["\n", "\r\n"]) {
         [one]: "declare const One: new () => {}; export default One;",
         [two]: "declare const Two: new () => {}; export default Two;",
         "/src/bridge.ts": 'export { default as Bridge } from "./One.vue";',
+        "/store/aliased/index.ts": 'export { default as PackageCard } from "./One.vue";',
+        "/store/aliased/One.vue": "declare const One: new () => {}; export default One;",
       };
       const overlays = new Map();
       let version = 0;
       const resolve = (name, containing) => {
+        if (name === "aliased")
+          return {
+            resolvedFileName: "/store/aliased/index.ts",
+            originalPath: "/src/node_modules/aliased/index.ts",
+            extension: ts.Extension.Ts,
+          };
         const exact = path.posix.resolve(path.posix.dirname(containing), name);
-        const fileName = Object.hasOwn(files, exact + ".ts") ? exact + ".ts" : exact;
+        const physical = exact.replace("/src/node_modules/aliased/", "/store/aliased/");
+        const fileName = Object.hasOwn(files, physical + ".ts") ? physical + ".ts" : physical;
         return Object.hasOwn(files, fileName)
-          ? { resolvedFileName: fileName, extension: ts.Extension.Ts }
+          ? {
+              resolvedFileName: fileName,
+              ...(physical !== exact ? { originalPath: exact } : {}),
+              extension: ts.Extension.Ts,
+            }
           : undefined;
       };
       const host = {
@@ -355,6 +370,11 @@ for (const newline of ["\n", "\r\n"]) {
       assert.equal(query(diskSource, "Card;").definition.fileName, one);
       assert.equal(query(diskSource, "Named;").definition.fileName, one);
       assert.equal(query(diskSource, "Bridge;").definition.fileName, one);
+      assert.equal(
+        query(diskSource, "PackageCard;").definition.fileName,
+        "/src/node_modules/aliased/One.vue",
+        "a re-export retains the resolver's requested path instead of its physical SourceFile path",
+      );
       const opened = diskSource.replace('Card from "./One.vue"', 'Card from "./Two.vue"');
       overlays.set(main, opened);
       version++;

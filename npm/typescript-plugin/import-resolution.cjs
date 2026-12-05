@@ -38,6 +38,7 @@ function resolveVueImportDefinition(ts, support, fileName, position, service) {
         program,
         checker,
         sourceFile,
+        sourceFile.fileName,
         specifier,
         binding?.importedName,
         new Set(),
@@ -86,11 +87,12 @@ function componentModule(
   program,
   checker,
   containingSource,
+  containingFile,
   specifier,
   importedName,
   seen,
 ) {
-  // Navigation must select the same import/require condition as the Program.
+  // The AST owns import/require mode; the resolver's originalPath owns linked paths.
   // Keep the virtual SFC resolver's fallback for local ESM extension probes.
   const mode = ts.getModeForUsageLocation(
     containingSource,
@@ -99,8 +101,8 @@ function componentModule(
   );
   const resolved =
     (mode !== undefined &&
-      support.virtual?.resolve(specifier.text, containingSource.fileName, undefined, mode)) ||
-    support.virtual?.resolve(specifier.text, containingSource.fileName);
+      support.virtual?.resolve(specifier.text, containingFile, undefined, mode)) ||
+    support.virtual?.resolve(specifier.text, containingFile);
   const fileName = resolved?.originalPath || resolved?.resolvedFileName;
   // Respect TypeScript's actual declaration/module choice, including .d.vue.ts.
   if (isSfc(fileName))
@@ -129,6 +131,7 @@ function componentModule(
       program,
       checker,
       statement.getSourceFile(),
+      fileName,
       statement.moduleSpecifier,
       declaration.propertyName?.text || declaration.name.text,
       seen,
