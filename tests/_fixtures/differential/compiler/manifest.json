@@ -4045,6 +4045,61 @@
       }
     },
     {
+      "id": "compiler/sfc/single-props-macro-control",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "single-props-macro-control",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "72fc570d6853f0fbf4b410b682f0e6d099406ec62db560fb1cea96280e899373",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "single-props-macro-control/module.expected.txt",
+        "sha256": "db1c63e263acf736665330ced82ebf123a996c7f0204a1ba059187952907b165",
+        "source": "@vizejs/native 0.839.0 public native SSR compiler, filename Layout.vue; single withDefaults/defineProps control containing a second macro name only in a comment. Exact duplicate-call diagnostics are independently asserted in crates/vize_atelier_sfc/tests/duplicate_define_props.rs."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "The compiler differential adapter retains the complete SSR control module; whole-product native compiler routing is unavailable. Duplicate macro rejection is independently tested across DOM development/production, SSR, Vapor and the shared checker/LSP semantic validator."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "scriptLang": "ts",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/slot-fallback-adjacent-text-10087",
       "state": "active",
       "targets": ["ssr"],
