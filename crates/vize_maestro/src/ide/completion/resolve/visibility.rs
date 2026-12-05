@@ -4,6 +4,7 @@
 use std::sync::LazyLock;
 
 use oxc_allocator::Allocator;
+use oxc_ast::ast::{Statement, TSModuleDeclarationName};
 use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::{GetSpan, SourceType};
@@ -20,23 +21,38 @@ const GENERATED_COMPONENT_MARKER: &str = "__vizeComponentMarker";
 const GENERATED_COMPONENT_EMIT_PROPS: &str = "__vizeEmitProps";
 const GENERATED_MEMBER_PREFIX: &str = "__vize";
 
-// These names belong to the one generated global script, not to the current
-// virtual module. A prefix on an arbitrary completion is not ownership proof.
-static GENERATED_GLOBAL_BINDINGS: LazyLock<FxHashSet<String>> = LazyLock::new(|| {
+// Globals and value exports of this generated helper module can both appear in
+// checker completions. A prefix on an arbitrary item is not ownership proof.
+static GENERATED_PREAMBLE_BINDINGS: LazyLock<FxHashSet<String>> =
+    LazyLock::new(|| generated_preamble_bindings(SHARED_PREAMBLE_DTS));
+
+fn generated_preamble_bindings(preamble: &str) -> FxHashSet<String> {
     let allocator = Allocator::default();
-    let parsed = Parser::new(&allocator, SHARED_PREAMBLE_DTS, SourceType::ts()).parse();
+    let parsed = Parser::new(&allocator, preamble, SourceType::ts()).parse();
     let semantic = SemanticBuilder::new().build(&parsed.program).semantic;
     let scoping = semantic.scoping();
-    scoping
-        .get_bindings(scoping.root_scope_id())
-        .iter()
+    let helper_scopes = parsed.program.body.iter().filter_map(|statement| {
+        let Statement::TSModuleDeclaration(module) = statement else {
+            return None;
+        };
+        let TSModuleDeclarationName::StringLiteral(name) = &module.id else {
+            return None;
+        };
+        if name.value.as_str() != "vize:virtual-ts" {
+            return None;
+        }
+        module.scope_id.get()
+    });
+    std::iter::once(scoping.root_scope_id())
+        .chain(helper_scopes)
+        .flat_map(|scope| scoping.get_bindings(scope).iter())
         .filter(|(name, symbol)| {
             name.as_str().starts_with(GENERATED_MEMBER_PREFIX)
                 && scoping.symbol_flags(**symbol).is_value()
         })
         .map(|(name, _)| String::from(name.as_str()))
         .collect()
-});
+}
 
 /// Remove generated lexical bindings and private generated component members
 /// while retaining the checker's order and metadata for authored items.
@@ -120,7 +136,7 @@ fn retain_bindings(
         .min_by_key(|node| node.kind().span().size())
         .map_or(scoping.root_scope_id(), |node| node.scope_id());
     let mut seen = FxHashSet::default();
-    let mut generated = GENERATED_GLOBAL_BINDINGS.clone();
+    let mut generated = GENERATED_PREAMBLE_BINDINGS.clone();
     for scope in scoping.scope_ancestors(scope) {
         for (name, symbol) in scoping.get_bindings(scope) {
             if !seen.insert(name.as_str()) {
@@ -178,6 +194,34 @@ mod tests {
     use tower_lsp::lsp_types::{CompletionItemKind, Documentation};
 
     use super::*;
+
+    #[test]
+    fn only_root_and_owned_module_value_bindings_prove_preamble_ownership() {
+        let bindings = generated_preamble_bindings(
+            r#"
+declare function __vizeRoot(): void;
+declare module "vize:virtual-ts" {
+    function __vizeModuleValue(): void;
+    type __vizeTypeOnly = unknown;
+    namespace Nested { function __vizeNested(): void; }
+}
+declare module "foreign" { function __vizeForeignGlobal(): void; }
+namespace Unrelated { function __vizeOtherNamespace(): void; }
+"#,
+        );
+        assert_eq!(
+            bindings,
+            FxHashSet::from_iter([
+                String::from("__vizeRoot"),
+                String::from("__vizeModuleValue")
+            ])
+        );
+    }
+
+    #[test]
+    fn the_actual_shared_slot_resolver_value_is_owned() {
+        assert!(GENERATED_PREAMBLE_BINDINGS.contains("__vizeFunctionalSlots"));
+    }
 
     fn item(label: &str, kind: CompletionItemKind, documentation: &str) -> CompletionItem {
         CompletionItem {

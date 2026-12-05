@@ -200,6 +200,16 @@ fn script_completion_hides_owned_globals_and_preserves_authored_shadowing() {
         for (body, cursor, expected) in [
             ("const value = 1;\nval", "val", vec!["__vizeForeignGlobal"]),
             (
+                "const __vizeFunctionalSlots = 1;\n__vizeFunctionalSlots",
+                "__vizeFunctionalSlots",
+                vec!["__vizeForeignGlobal", "__vizeFunctionalSlots"],
+            ),
+            (
+                "import { __vizeDirective as __vizeFunctionalSlots } from './foreign';\n__vizeFunctionalSlots",
+                "__vizeFunctionalSlots",
+                vec!["__vizeForeignGlobal", "__vizeFunctionalSlots"],
+            ),
+            (
                 "const __vizeDirective = 1;\n__vizeDirective",
                 "__vizeDirective",
                 vec!["__vizeDirective", "__vizeForeignGlobal"],
@@ -252,6 +262,16 @@ fn non_file_script_completion_preserves_authored_and_foreign_origins() {
         for setup in [true, false] {
             for (body, cursor, expected) in [
                 ("const value = 1;\nval", "val", vec!["__vizeForeignGlobal"]),
+                (
+                    "const __vizeFunctionalSlots = 1;\n__vizeFunctionalSlots",
+                    "__vizeFunctionalSlots",
+                    vec!["__vizeForeignGlobal", "__vizeFunctionalSlots"],
+                ),
+                (
+                    "import { __vizeDirective as __vizeFunctionalSlots } from './foreign';\n__vizeFunctionalSlots",
+                    "__vizeFunctionalSlots",
+                    vec!["__vizeForeignGlobal", "__vizeFunctionalSlots"],
+                ),
                 (
                     "const __vizeDirective = 1;\n__vizeDirective",
                     "__vizeDirective",
