@@ -7,7 +7,7 @@ import { assertCapture, validateCapture as captureArtifacts, validateCapturePair
 export * from "./catalog.mjs";
 export { validateCapturePair } from "./capture-contract.mjs";
 
-const BASE_TREE = "758a0cbd41dbd82a67a58f3e24507a928c757430";
+const BASE_TREE = "93448958a32af2419e3b43ebbf6fdb6d4e7da53e";
 const builds = new WeakSet();
 const declaredPlans = new Map(catalog().map((plan) => [plan.case.id, plan]));
 function declaredPlan(plan) { assert.deepEqual(plan, declaredPlans.get(plan?.case?.id), "case must match frozen24-case declaration"); }

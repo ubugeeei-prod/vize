@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 
-export const SOURCE_BASE = "70d043ca33307ce285157ed39a3f9ddc9bd62e4f";
+export const SOURCE_BASE = "e162e62f19841610572650d6ef321c13e7b26bbd";
 export const EXAMPLE = "callback_constructor_observer";
 export const OVERLAY = `crates/vize_patina/examples/${EXAMPLE}.rs`;
 export const PAIRS = 31;

@@ -1,0 +1,76 @@
+{
+  "name": "Supplementary native64/i686 callback constructor observations",
+  "if": "github.event_name == 'workflow_dispatch' && inputs.callback_constructor_profile && !inputs.markup_reuse_profile",
+  "runs-on": "blacksmith-16vcpu-ubuntu-2404",
+  "timeout-minutes": 240,
+  "env": {
+    "CALLBACK_CONSTRUCTOR_PROFILE": "${{ inputs.callback_constructor_profile }}",
+    "MARKUP_REUSE_PROFILE": "${{ inputs.markup_reuse_profile }}"
+  },
+  "steps": [
+    {
+      "uses": "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+      "with": {
+        "path": "driver",
+        "ref": "${{ env.DRIVER_SHA }}",
+        "persist-credentials": false
+      }
+    },
+    {
+      "name": "Initialize evidence and validate exact dispatch schema",
+      "run": "node driver/tools/benchmarks/observers/callback_constructor/bootstrap.mjs"
+    },
+    {
+      "uses": "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+      "with": {
+        "path": "head",
+        "ref": "${{ env.HEAD_SHA }}",
+        "fetch-depth": 0,
+        "persist-credentials": false
+      }
+    },
+    {
+      "uses": "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd",
+      "with": {
+        "path": "base",
+        "ref": "${{ env.BASE_SHA }}",
+        "persist-credentials": false
+      }
+    },
+    {
+      "uses": "dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0",
+      "with": {
+        "toolchain": "1.100.0",
+        "targets": "x86_64-unknown-linux-gnu,i686-unknown-linux-gnu"
+      }
+    },
+    {
+      "uses": "voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa",
+      "with": {
+        "version": "1.8.0",
+        "node-version-file": "driver/package.json",
+        "run-install": false
+      }
+    },
+    {
+      "name": "Validate original24 protocol and locked full-source custody controls",
+      "run": "node driver/tools/benchmarks/observers/callback_constructor/validate.mjs"
+    },
+    {
+      "name": "Observe original-source native64 and actual i686 product APIs",
+      "timeout-minutes": 210,
+      "run": "node driver/tools/benchmarks/observers/callback_constructor/run.mjs"
+    },
+    {
+      "uses": "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+      "if": "always()",
+      "with": {
+        "name": "callback-constructor-${{ env.HEAD_SHA }}-${{ github.run_attempt }}",
+        "path": "callback-constructor-evidence/",
+        "include-hidden-files": true,
+        "if-no-files-found": "warn",
+        "retention-days": 90
+      }
+    }
+  ]
+}

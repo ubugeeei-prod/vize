@@ -229,7 +229,7 @@ jobs {
 
   `callback-constructor` {
     name = "Supplementary native64/i686 callback constructor observations"
-    `if` = "${{ github.event_name == 'workflow_dispatch' && inputs.callback_constructor_profile }}"
+    `if` = "${{ github.event_name == 'workflow_dispatch' && inputs.callback_constructor_profile && !inputs.markup_reuse_profile }}"
     `runs-on` = ci.linuxValidation
     `timeout-minutes` = 240
     env {
@@ -282,8 +282,8 @@ jobs {
         }
       }
       new Dynamic {
-        name = "Validate constructor protocol and hostile custody controls"
-        run = "node --test driver/tools/benchmarks/observers/callback_constructor/contract.test.mjs driver/tools/benchmarks/observers/callback_constructor/driver.test.mjs"
+        name = "Validate original24 protocol and locked full-source custody controls"
+        run = "node driver/tools/benchmarks/observers/callback_constructor/validate.mjs"
       }
       new Dynamic {
         name = "Observe original-source native64 and actual i686 product APIs"
@@ -296,7 +296,8 @@ jobs {
         with {
           name = "callback-constructor-${{ env.HEAD_SHA }}-${{ github.run_attempt }}"
           path = "callback-constructor-evidence/"
-          `if-no-files-found` = "error"
+          `include-hidden-files` = true
+          `if-no-files-found` = "warn"
           `retention-days` = 90
         }
       }

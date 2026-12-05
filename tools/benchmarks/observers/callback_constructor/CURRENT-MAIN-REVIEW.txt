@@ -1,0 +1,61 @@
+LOCAL current-main original24 retarget; no publication or execution authority.
+
+The active pair is exact E162 main e162e62f19841610572650d6ef321c13e7b26bbd
+(tree93448958a32af2419e3b43ebbf6fdb6d4e7da53e) versus reviewed #14365
+0ebf469c2b60b21de88f2de485ef4fa493b3bb0f
+(treecdbac746fdd9d1d6b860d5562d7cd3a6ce696ab0). F308-REVIEW.txt remains
+literal historical preparation history, not this campaign's active source pair.
+Old original70/f308 packets and every failed measurement/gap remain immutable.
+This current-main pair cannot clear the separate frozen original70 HOLD.
+
+Only source SHA/tree bindings, positive synthetic source metadata, and reporting
+scope labels change from frozen revision2. All5 literal Rust BODY hashes,
+FROZEN_OVERLAY, compiled overlay destinations,24 cases, source fixture, complete
+independent reference packets, original callback/constructor windows and measured
+3471B control block stay fixed. Intrinsic producer retention and literal fixture
+repairs remain byte-identical. No historical image is reused or source-body gap
+backfilled. All8 target roots remain fresh, and actual original Cargo executable
+paths remain the only admitted runtime identities.
+
+Both exact source owners expose the same public MarkupRule/RankedMarkupRule/
+MarkupRules::new/MarkupDocument APIs consumed by the frozen Rust. The same
+MarkupTraversal single-rule hook semantics and parser/facade source remain.
+Baseline main retains the two Batch variants in the batched element callback's
+debug_assert(false) arm. At unchanged ci-opt debug_assertions=false they omit
+element callbacks. Head explicitly forwards them. Therefore exactly the same3
+cases (traversal-batch-17, traversal-batch-conditionals-17,
+all-traversals-duplicates) have non-comparable CALLBACK rows on BOTH sources and
+BOTH architectures:6 rows. Their baseline12 full capture exit2 results remain
+functional failures. They are never counted as green or removed. All48
+constructor rows and42 unaffected callback rows retain same logical category/
+registry/reference work. Real captures must prove every complete packet before
+metrics; source inspection is not capture or compilation credit.
+
+Actual main six inline capacities are64/8/8/8/16/8 =112. Candidate shared prefix
+is112. Source arithmetic predicts MarkupRules968B/native64 and484B/i686 on each
+side; these are NOT executed ABI/stack/frame results. Existing frozen envelopes
+already print actual_markup_rules_bytes from the actual compiled product type.
+Constructor allocation/codegen/caller-stack/wall neutrality remains unproved.
+
+Recipe remains Rust1.100.0 --locked ci-opt opt3/thin LTO/codegen16, normal System
+and separate CountingAllocator<System>, no product features and only existing
+example-only instrumentation cfg. Profile/release/config owners are unchanged.
+Pinned SmallVec1.16.3 baseline actual features serde+union versus candidate
+const_generics+serde+union remain strict, with the same independently locked
+34825B archive/all11 actual registry bodies/observed metadata retention and
+include-hidden-files upload. Source guards still bind every tracked Rust/Cargo/
+.cargo body plus explicit historical9 f308 owners, not only this sparse packet.
+
+Exact schedule:8 lists,192 captures (180 complete+12 known baseline exit2),
+96 case/operation/architecture rows,31 alternating pairs =2976 pairs/5952 normal
+processes,192 instrumented processes =384 cold/warm windows,288 RSS pairs/576
+children. Original3 warmups and512/64 or16/2 case iterations remain fixed.
+No Ir operation, new case, timing window, resampling or threshold is introduced.
+
+Shared workflow bytes/job fragment remain revision2, for parent integration.
+Dispatch MUST explicitly supply base_sha=E162 and head_sha=0ebf above together
+with callback_constructor_profile=true and markup_reuse_profile=false. Existing
+historical shared global defaults fail the new exact preflight; they cannot
+silently run the old pair. Root must review the full updated packet and source
+functional results before any publication/first campaign. No such action is
+authorized by this preparation.

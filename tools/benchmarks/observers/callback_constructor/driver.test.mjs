@@ -6,6 +6,7 @@ import path from "node:path";
 import { preflight } from "./preflight.mjs";
 import { execFileSync } from "node:child_process";
 import { executor, sourceCustody, SOURCE_OWNERS, VERSION_COMMANDS } from "./custody.mjs";
+import { CONTROL_FILES,controlArguments } from "./control-plan.mjs";
 import { SOURCE_BASE } from "./contract.mjs";
 const reviewed=JSON.parse(readFileSync(new URL("reviewed-head.json",import.meta.url),"utf8"));
 const env={GITHUB_EVENT_NAME:"workflow_dispatch",CALLBACK_CONSTRUCTOR_PROFILE:"true",MARKUP_REUSE_PROFILE:"false",BASE_SHA:SOURCE_BASE,HEAD_SHA:reviewed.sha,DRIVER_SHA:"1".repeat(40),RUSTUP_TOOLCHAIN:"1.100.0",CARGO_INCREMENTAL:"0",CARGO_BUILD_JOBS:"8"};
@@ -17,7 +18,7 @@ test("owning dispatch preflight binds literal source/ref/schema/profile before a
 });
 
 test("raw command files and native exit2/failure/signal remain first-class evidence",()=>{
-  const folder=mkdtempSync(path.join(tmpdir(),"constructor-driver-controls-"));
+  const folder=realpathSync(mkdtempSync(path.join(tmpdir(),"constructor-driver-controls-")));
   const manifest={command_count:0};let saves=0;
   try {
     const run=executor(folder,manifest,()=>{saves++;});
@@ -55,9 +56,12 @@ test("owning Pkl and generated workflow retain literal inputs, actual32 target a
   assert.match(generated,/^# DO NOT EDIT\. Generated from tools\/config\/pkl\/workflows\/checks\/pr-performance-observation\.pkl\./u);
   for(const text of[pkl,generated]) {
     assert.match(text,/callback_constructor_profile/u);assert.match(text,/x86_64-unknown-linux-gnu,i686-unknown-linux-gnu/u);
-    assert.match(text,/bootstrap\.mjs/u);assert.match(text,/driver\.test\.mjs/u);assert.match(text,/callback-constructor-evidence\//u);
+    assert.match(text,/bootstrap\.mjs/u);assert.match(text,/node driver\/tools\/benchmarks\/observers\/callback_constructor\/validate\.mjs/u);assert.match(text,/callback-constructor-evidence\//u);
     assert.match(text,/always\(\)/u);assert.match(text,/retention-days/u);
   }
+  assert.deepEqual(CONTROL_FILES,["contract.test.mjs","driver.test.mjs","archive-contract.test.mjs","custody-extra.test.mjs","integration-contract.test.mjs"]);
+  const provider=readFileSync(new URL("validate.mjs",import.meta.url),"utf8");assert.match(provider,/controlArguments\(owner\)/u);assert.match(provider,/run\([\s\S]*?"node-controls",[\s\S]*?process\.execPath,[\s\S]*?controlArguments\(owner\)/u);
+  assert.deepEqual(controlArguments(path.dirname(new URL("validate.mjs",import.meta.url).pathname)),["--test",...CONTROL_FILES.map(file=>new URL(file,import.meta.url).pathname)]);
   const job=generated.slice(generated.indexOf("\n  callback-constructor:"));
   assert.match(job,/runs-on: blacksmith-16vcpu-ubuntu-2404/u);assert.doesNotMatch(job,/setup-wild|CARGO_PROFILE|actions\/cache/u);
   assert(job.indexOf("bootstrap.mjs")<job.indexOf("path: head"));
@@ -123,7 +127,7 @@ test("shared rule semantic source is independently hashed even when gitdiff skip
 
 test("all declared tool version receipts use unique labels accepted by the actual executor",()=>{
   assert.deepEqual(VERSION_COMMANDS.map(([,executable])=>executable),["gcc","g++","objdump","nm","readelf","/usr/bin/time"]);
-  const directory=mkdtempSync(path.join(tmpdir(),"constructor-version-labels-"));
+  const directory=realpathSync(mkdtempSync(path.join(tmpdir(),"constructor-version-labels-")));
   try {
     const manifest={command_count:0};const run=executor(directory,manifest,()=>{});
     for(const [label] of VERSION_COMMANDS)run(label,process.execPath,["--version"],directory,process.env);

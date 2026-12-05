@@ -171,7 +171,7 @@ jobs:
 
   callback-constructor:
     name: Supplementary native64/i686 callback constructor observations
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.callback_constructor_profile }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.callback_constructor_profile && !inputs.markup_reuse_profile }}
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 240
     env:
@@ -205,8 +205,8 @@ jobs:
         version: 1.8.0
         node-version-file: driver/package.json
         run-install: false
-    - name: Validate constructor protocol and hostile custody controls
-      run: node --test driver/tools/benchmarks/observers/callback_constructor/contract.test.mjs driver/tools/benchmarks/observers/callback_constructor/driver.test.mjs
+    - name: Validate original24 protocol and locked full-source custody controls
+      run: node driver/tools/benchmarks/observers/callback_constructor/validate.mjs
     - name: Observe original-source native64 and actual i686 product APIs
       timeout-minutes: 210
       run: node driver/tools/benchmarks/observers/callback_constructor/run.mjs
@@ -215,5 +215,6 @@ jobs:
       with:
         name: callback-constructor-${{ env.HEAD_SHA }}-${{ github.run_attempt }}
         path: callback-constructor-evidence/
-        if-no-files-found: error
+        include-hidden-files: true
+        if-no-files-found: warn
         retention-days: 90

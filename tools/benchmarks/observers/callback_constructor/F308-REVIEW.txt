@@ -1,0 +1,143 @@
+LOCAL original24 f308 controller proposal — no publication/execution authority
+
+This is a sparse controller-only proposal off clean eeed731063. No Cargo build,
+new target, Vize/native process, timing/allocation/RSS observation, source product
+edit, publication or dispatch occurred. Root must review the complete code and
+integrated workflow before separately authorizing the first exact f308 campaign.
+The frozen ABI c40 proposal and parent original41/workflow owners are untouched.
+
+Exact source: f30849c9080e12db33eee64cb31302762f75a231, tree
+d543d6d2353a30718e7a0bf54a8ee87531c27aa4. BASE remains original70d043ca33307ce285157ed39a3f9ddc9bd62e4f.
+037→f308 has9 changed Patina source/test paths, now explicit mandatory HEAD
+physical owners. Every tracked Rust/Cargo/.cargo body on all3 source roles plus
+all driver-owner files is independently hashed against actual Git blob bytes.
+Staged, assume/skip-index and ignored/untracked changes are rejected. This does
+not claim every unrelated non-Rust asset/registry/host file was authenticated.
+Only the exact original5 untracked measured Rust overlays are admitted.
+
+Measurement projection (must remain exactly old eeed/actual33e authority)
+All5 Rust bodies and their byte pins, catalog.mjs, contract.mjs, fake build
+controls, capture-contract.mjs, report.mjs, codegen.mjs and preflight.mjs are
+unchanged except physical-reader paths. All5 historical Rust bodies now live
+literally under fixtures/original24; compiled overlay paths and FROZEN_OVERLAY
+remain byte-fixed. Original main.rs four #[path] attributes stay historical
+fixture bytes. The existing fixtures policy applies without a new waiver.
+Public MarkupRules::new window, complete callback minimal sink, first cold
+result lifetime/drop,3 warmups and fixed512/64 or16/2 warm iterations stay fixed.
+No force-inline, boxing, features, profile, allocator or new instruction op.
+Exact8 roles: base/head ×actual x86_64/i686 ×normal System/counting System.
+All use original8 independently absent fresh target roots, original Cargo
+executable runtime paths, Rust1.100.0 --locked ci-opt opt3/thinLTO16, no product
+features, example-only callback_constructor_instrumented cfg on counting ELFs.
+All captures retain original7 named full artifacts and independent ordinary
+visitor authority before metrics:192 captures,180 complete +12 original known
+Batch omission exit2; corrected candidate must be complete. Never call exit2
+success. Exact6 callback case/architecture rows stay non-comparable on BOTH
+source sides; all48 constructors +42 unaffected callbacks remain same-work.
+96 rows,31 alternating pairs =2976 pairs/5952 normal processes;192 counting
+processes =384 cold/warm windows;3 RSS pairs/row =288pairs/576 children. No old
+measurement is deleted, reused as a new sample, filtered, replaced or relabeled.
+Projection hashes and exact unchanged controller capture/metric block are
+retained outside the source proposal. Original stage/41/product gates remain.
+
+Revision2 preserves the immutable first proposal1ad7bf5150d3b18a35a7793276e1d264cc7832937cd74991fe6796f06f1ef480.
+Its pre-status producer-retention gap is repaired in the LOCAL proposal only:
+each fixed --target/--example recipe has one exact fresh-target output path.
+Only that canonical real regular file may be copied; Cargo JSON cannot select
+foreign bytes. Executor failure is preserved as failure: owned partial output
+is retained in the catch path and the SAME original error is rethrown, with
+raw status/streams unchanged. Profile/terminal/Cargo/ELF/runtime validators and
+successful original Cargo executable runtime paths are unchanged. Retention
+metadata is permanently unvalidated and cannot grant execution eligibility.
+Both original and retained partial image hashes are checked in final guards.
+Fresh targets, original5-file control provider, all24 cases/96 rows and all
+windows/counts stay fixed. New Node-only controls use a named synthetic child;
+they execute no product image or Cargo build. No historical failure is relabeled.
+
+Why fresh8, no historical image weakening
+Actual33e old original70 images have genuine Cargo/source/harness/profile/ELF
+receipts but NO retained actual SmallVec archive/full registry bodies. Current
+original executable path and live Cargo-home guard do not admit retained-path
+substitution. This proposal preserves that strict contract and prepares8 fresh
+builds, as root explicitly directed. It does not rewrite old witness executable
+paths, splice old timing data, backfill historical registry files from a new
+archive, or add a weaker archived-image fallback. Oldb2ad/037/A24/6c performance
+and registry-retention failures/limits remain historical evidence.
+
+SmallVec authority delta
+Same1.16.3 version/lock/features: BASE actual[serde,union], HEAD actual
+[const_generics,serde,union];037→f308 Cargo manifests/lock/config are identical.
+Existing strict actual Cargo SmallVec record/package/target/profile/features/
+freshness checks and ALL original fake-build rejection controls remain intact.
+New archive.mjs reuses root-reviewed locked-archive/full-registry mechanism;
+only its local file helper import is adapted. One fixed HTTPS URL read via
+/usr/bin/curl --retry0 --max-time120 records exact argv/cwd/start/end/PID/raw
+status/headers/streams. Exact34825B SHA
+5b3dc8af474f516a851ff4bd12db780f948b9250ad37211e4eec0bccea54e01b
+matches BOTH frozen Cargo locks BEFORE gzip/TAR parsing.
+Canonical complete regular TAR must have all11 actual payload files. Every
+postbuild actual registry body and directory is compared with authenticated
+archive, and BASE/HEAD actual physical copies retained once without overwrite.
+The live Cargo cache archive is independently checked against that transport.
+Optional .cargo-ok/.cargo-checksum.json is retained iff physically present;
+private metadata never supplies body authority and contradictory claims fail.
+.cargo_vcs_info.json is an actual authenticated payload body, not optional.
+All8 postbuild receipts and every later/final guard compare live and retained
+full bodies/features/cache/transport. Metadata refusal preserves unverified
+producer ELF, raw Cargo records/status, any actual copies already retained and
+failure state; no native observation starts and no retry follows.
+
+Raw and returned evidence
+Original executor signature, raw4-field replies, native exit handling, argv/
+labels/cwd, timeouts and all measurement loops remain. Journals now fsync the
+complete start BEFORE spawn, then retain actual child PID/status/error/signal
+and complete stdout/stderr byte/SHA receipts using1MiB reads. File-only static
+output stays file-only. Hard kills preserve unfinished starts, not invented
+exits. Final guard rechecks all completed raw streams against journal receipts
+before a complete report. Missing/mutated streams refuse completion.
+A final physical-file census includes literal hidden registry payload/metadata
+and every raw/image/packet. Partial output uploads always. Parent MUST integrate
+include-hidden-files:true on the scoped callback-constructor-evidence/ upload.
+retention.mjs is a consumer check AFTER official artifact ID/run/size/SHA/CRC
+verification: missing/modified/symlinked dotfiles fail; no archive backfill.
+Failure before main/controller completion leaves partial raw/bootstrap/control
+records; it does not imply a complete census or qualification.
+
+Integration boundary
+job-fragment.json is a concrete reviewable fragment ONLY. Parent owns actual
+Pkl/YAML/global input/runner integration; no workflow owner was changed here.
+It preserves one original24 run, fixed Ubuntu2404 16CPU and original240min job/
+210min controller limits, actual two Rust targets, no Wild/cache/profile change.
+Exact BASE/HEAD/DRIVER source inputs and original callback/reuse exclusion remain;
+parent must additionally preserve exclusivity with every actual other native
+profile in its integrated workflow. No concurrent timing campaign is implied.
+New validate.mjs runs ONLY meaningful Node synthetic controls with durable raw
+control receipts in a separate evidence subdirectory, then unchanged main
+controller uses its own original journal/counts. It never builds/executes Vize.
+The two original driver-test temp fixtures canonicalize existing temp paths for
+the strict file-receipt contract on macOS. The workflow-owner control now follows
+the actual named validate.mjs provider to frozen CONTROL_FILES/controlArguments
+instead of requiring obsolete inline test filenames. All5 exact test files and
+the actual runtime argv are checked; no missing/duplicate/override is admitted.
+The original count/window/source/role and fake-build assertions are retained. New controls prove actual9
+owners/all Rust even when Git stat cache hides equal-size changed bytes; clean
+index/untracked behavior; authenticated archive/member/optional metadata laws;
+raw hash/real exit7/hard-kill handling; literal hidden returned census; fixed
+source/window/count/body activation and job fragment invariants.
+
+No actual Rust compile, runtime32/linker, performance, heap improvement, frame/
+copy elimination or zero-regression evidence follows from Node/source checks.
+No new budgets/tolerances/pass thresholds/packet expectations are introduced.
+Full root code review and separately authorized first Actions are still required.
+
+Named-provider integration proof (LOCAL Node only)
+control-plan.mjs freezes the exact5-file list; validate.mjs directly passes its
+controlArguments(owner) to the recorded child Node command. No CLI/environment
+input can substitute a test file. The owner test follows this actual provider.
+A real local Node wrapper ran exactly this5-file argv:46/46 synthetic/structural
+controls passed, no skip. Actual child PID/status, fsynced start/end and complete
+raw stdout/stderr hashes are retained under provider-custody outside the patch.
+No Vize/Cargo/native measurement occurred. Focused Pkl/YAML delta changes only
+callback-profile exclusivity, named control entry, scoped hidden-file upload and
+partial-upload warn; observe/markup-reuse jobs and all build/native recipes are
+semantically unchanged. Parent still owns the final integrated workflow review.
