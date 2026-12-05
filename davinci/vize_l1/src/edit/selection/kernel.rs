@@ -178,14 +178,15 @@ struct Compacted {
 // without moving the all-kept prefix or borrowing policy state into an opaque
 // retain callback. A rejected entry has no destructor or observable getter.
 #[inline(always)]
-fn compact<E: Entry>(edits: &mut [E], classify_single_byte: bool) -> Compacted {
+fn compact<E: Entry>(edits: &mut [E], classify_single_byte: bool) -> Result<Compacted, EditError> {
     let mut kept = 0;
     let mut last_end = 0;
     let mut removed = 0usize;
     let mut added = Some(0usize);
     let mut single_byte = true;
     for read in 0..edits.len() {
-        let span = edits[read].span();
+        let edit = edits.get(read).ok_or(EditError::InvalidRange)?;
+        let span = edit.span();
         if span.start < last_end {
             continue;
         }
@@ -194,23 +195,24 @@ fn compact<E: Entry>(edits: &mut [E], classify_single_byte: bool) -> Compacted {
         // Accepted spans are disjoint, so removed bytes cannot exceed the source.
         removed += removed_bytes;
         added = added.and_then(|len| {
-            let replacement_len = edits[read].replacement().len();
+            let replacement_len = edit.replacement().len();
             if classify_single_byte && single_byte {
                 single_byte = removed_bytes == 1 && replacement_len == 1;
             }
             len.checked_add(replacement_len)
         });
         if kept != read {
-            edits[kept] = edits[read];
+            let edit = *edit;
+            *edits.get_mut(kept).ok_or(EditError::InvalidRange)? = edit;
         }
         kept += 1;
     }
-    Compacted {
+    Ok(Compacted {
         kept,
         removed,
         added,
         single_byte,
-    }
+    })
 }
 
 #[inline(always)]
@@ -260,7 +262,7 @@ where
     let summary = compact(
         edits.as_mut_slice(),
         <F as Consume<E, S, R>>::CLASSIFY_SINGLE_BYTE,
-    );
+    )?;
     edits.truncate(summary.kept);
     let output_len = finish_length(snapshot.root.source().len(), summary.removed, summary.added)?;
     consume
@@ -334,7 +336,7 @@ mod tests {
         ];
         assert!(candidates.iter().all(|(span, _)| root.contains_span(*span)));
         let mut edits = candidates.map(|(span, replacement)| Replacement { span, replacement });
-        let summary = compact(&mut edits, true);
+        let summary = compact(&mut edits, true).unwrap();
         assert_eq!(summary.kept, 8);
         assert_eq!(summary.removed, 8);
         assert_eq!(summary.added, Some(8));
@@ -381,7 +383,7 @@ mod tests {
             let root = SourceRoot::new(text).unwrap();
             assert!(candidates.iter().all(|(span, _)| root.contains_span(*span)));
             let mut edits = candidates.map(|(span, replacement)| Replacement { span, replacement });
-            let summary = compact(&mut edits, true);
+            let summary = compact(&mut edits, true).unwrap();
             assert_eq!(summary.kept, 3);
             assert_eq!(summary.removed, removed);
             assert_eq!(summary.added, Some(added));
