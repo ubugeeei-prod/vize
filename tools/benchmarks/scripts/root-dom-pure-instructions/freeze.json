@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "sources": {
+    "base": "ea036b317a5cc82caec22bfc930e3ededd15fd8a",
+    "head": "500bfed031bbfde6e28019c7035724f0064e37b4",
+    "original": "9c51bffef517f75d4cc92010781a633377960fc6",
+    "current": "feeaaf8a83dbd813f4dd8225900a66d2fe12fc96"
+  },
+  "count": 104,
+  "suites": 13,
+  "repetitions": 3,
+  "processes": 78,
+  "positiveWindows": 624,
+  "terminationZeroDumps": 78,
+  "sourceDateEpoch": "1795532544",
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "frozenFiles": {
+    "Cargo.toml": "121832cbefcf1444b22ac51b9d10519bcb3390979cbecd1025f747553656496c",
+    "Cargo.lock": "4a14a7573c5feff07aaf0fbb289be93f0c7b25b997762e90bdbc39fa88fac947",
+    ".cargo/config.toml": "ac9338171844bfa23c11452b0e67caaffe23c1adeca9109c3966ff16dcc9b8f7",
+    "rust-toolchain.toml": "5c4f5d5814e976d73b393237363dee5bd8c422e901b7a3dcd4c2cffef42049d7",
+    "docs/davinci/plan/budgets.toml": "c31049ec5bdb21b8b0b2bce07c2b6d663c39c3c7992f757946340eaba3a3c8fa",
+    "docs/davinci/plan/instruction-budgets.toml": "6944434c63002e85cea867aca70ba578cdb7818a94f00514350367b7f1219fd9",
+    "tools/benchmarks/scripts/instruction-counts.mjs": "e3f648726b37b94e4578883dda253cca1df6d1aa7f0af433d025178295918a2b",
+    "tools/benchmarks/scripts/instruction-counts-suites.mjs": "adaa8a0f0884d3bea19c3b2f262be2ea3a7e94b21d75363803dce9182cb4d536",
+    "tools/benchmarks/scripts/instruction-counts-lib.mjs": "d706aad90a1ab3c26974c7001c8a1bd006258968a858be918f352fde126ab5e3",
+    "tools/benchmarks/scripts/instruction-hotspots.ts": "9e298c1178b1eb521c0c235dfe3e3dfe1d0a3cf5c5b7c005d70a459d1f357850",
+    "tools/benchmarks/scripts/instruction-methodology-transition.mjs": "93e870bddc19f48806c9631dd4789c0ba67f63ba5e761c9982174a2c3a85fb58",
+    "tools/benchmarks/scripts/measurement-toolchain.ts": "fe3006e7b23f49b5cc7313259903a44eb195538e7cea1bf2d2fc21c90827d555",
+    "tools/support/compat/davinci/toml-lite.ts": "312ebfba658b54cd2e89243c8f647891a6fc0023de19c241ceb4f205f4e11dfe",
+    "tools/benchmarks/crates/davinci_harness/Cargo.toml": "c73d0c7efb71115851c19fb5a5039886727724ecaef6f25f0b574c843fa46ed4",
+    "tools/benchmarks/crates/davinci_harness/src/instruction.rs": "ce7b36fae50dc5415cd4b7251d7feb671574dbf3ddf8eb2bcf0cd279465fc3de",
+    "tools/benchmarks/crates/davinci_harness/src/lib.rs": "3a46e92f844fa48c7fb953a815b3da09bae1525bebbc6ed3a67bbb714d45215d",
+    "npm/cli/schemas/vize.config.schema.json": "bd67817648bec75e44430d37f5bc8e2f0a9b06686d0e27b54f0616f8ecca2241"
+  },
+  "custodyOriginFileSha256": "94ff4f7f3379d97f62d2828f994007fdfdcc8ebd8f58006f13f313ff069fbb58",
+  "custodyHelperBodySha256": {
+    "sha": "4e627faf4b903521e935f7c6f3ae93545856f821d0e2565ba7ea6cf97d3d0e6c",
+    "git": "fecb10dba1325c31b3fdc1e6cea79f49182cb296b05acd43ba6bef08277897a8",
+    "blob": "eb359d0701d711d6ee283adb229dec2a4615033f79399a461913d1bec450a1d1",
+    "physical_path": "7e78ca3e1c7b63acd56e4de24186a736a3c9442fb046b4a6bdeaa1934e3f7f7d",
+    "tracked_receipt": "040906e5d3b7ea4d2cc7e56f1d5123e910b16f72ec0f5b2c1b7248203e041953",
+    "guarded": "c9b8df12925cd0d0d15ac6dff62e7098b8b77384aa26b15ed11ad3970ebe1a95",
+    "atomic_json": "0c237f774000cda097f15a261c4dd1156beb7454dc2cd4ffffef832b1cd44b8f",
+    "checkpoint": "f68d82965535a5da6cb431ee603dbb601cdd636b129482043302db8fb8491f96",
+    "source_archive_paths": "66c3b3dbfe7fe5c9f3fe59df518bc1c6128a00bdec49d858b2d99cd3ac8ab9ea",
+    "recorded": "eba57bdbafa78e1a8282b281b16143c95b15dfa18c272932e63fd7ad00004e45",
+    "config_files": "1ffdb64b7cf9c0a5560d6e9f9c38b37ad0d4c3f6539a81f7d24bd5b2e20662a4"
+  },
+  "reason": "First missing pure ea036\u2192500bfed original104 instruction pair. Prior500 owning instruction jobs were cancelled with zero artifacts; latest9ae8 is mixed with upstream production changes and remains separately retained/unresolved. No same-source retry or new latency/RSS campaign."
+}
