@@ -100,6 +100,7 @@ test("a missing release is prepared as a non-latest draft with the exact candida
             target_commitish: source,
             name: configuration.tag,
             body: "Release notes",
+            generate_release_notes: false,
             draft: true,
             prerelease: prerelease === "true",
             make_latest: "false",

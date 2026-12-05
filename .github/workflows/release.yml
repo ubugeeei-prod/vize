@@ -996,6 +996,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_PRERELEASE: ${{ needs.version.outputs.prerelease }}
+          RELEASE_NOTES_PATH: ${{ runner.temp }}/release-notes.md
         run: bash "$VIZE_CI_FILES/upload-release-assets.sh"
       - name: Publish completed draft release
         if: steps.release-state.outputs.published != 'true'

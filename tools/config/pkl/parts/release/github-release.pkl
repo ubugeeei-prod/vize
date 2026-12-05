@@ -131,6 +131,7 @@ steps = new Listing {
     env {
       GH_TOKEN = "${{ github.token }}"
       RELEASE_PRERELEASE = "${{ needs.version.outputs.prerelease }}"
+      RELEASE_NOTES_PATH = "${{ runner.temp }}/release-notes.md"
     }
     run = #"bash "$VIZE_CI_FILES/upload-release-assets.sh""#
   }

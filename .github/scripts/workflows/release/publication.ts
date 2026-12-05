@@ -78,6 +78,7 @@ export async function prepareDraft(
               target_commitish: source,
               name: configuration.tag,
               body: notes,
+              generate_release_notes: false,
               draft: true,
               prerelease: prerelease === "true",
               make_latest: "false",
@@ -129,11 +130,11 @@ async function main(): Promise<void> {
   };
   if (process.argv[2] === "prepare") {
     assert.ok(process.env.GITHUB_OUTPUT, "GitHub step outputs are required");
-    assert.ok(process.env.RUNNER_TEMP, "release notes directory is required");
+    assert.ok(process.env.RELEASE_NOTES_PATH, "prepared release notes are required");
     const id = await prepareDraft(
       configuration,
       process.env.RELEASE_SHA ?? "",
-      readFileSync(path.join(process.env.RUNNER_TEMP, "release-notes.md"), "utf8"),
+      readFileSync(process.env.RELEASE_NOTES_PATH, "utf8"),
       process.env.RELEASE_PRERELEASE ?? "",
     );
     appendFileSync(process.env.GITHUB_OUTPUT, `id=${id}\n`);

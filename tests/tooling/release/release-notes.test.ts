@@ -288,8 +288,15 @@ test("the workflow publishes only the prepared body for the release tag commit",
     'node tools/support/release/github_release_notes.ts "$RELEASE_TAG" "$RELEASE_SHA" "$RUNNER_TEMP/release-notes.md"',
   );
   assert.equal(job.env?.RELEASE_SHA, "${{ needs.version.outputs.sha }}");
-  assert.equal(steps[create]?.with?.body_path, "${{ runner.temp }}/release-notes.md");
-  assert.equal(steps[create]?.with?.generate_release_notes, false);
+  assert.equal(steps[create]?.env?.RELEASE_NOTES_PATH, "${{ runner.temp }}/release-notes.md");
+  assert.match(steps[create]?.run ?? "", /\$VIZE_CI_FILES\/upload-release-assets\.sh/u);
+  const publication = readFileSync(
+    new URL("../../../.github/scripts/workflows/release/publication.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(publication, /readFileSync\(process\.env\.RELEASE_NOTES_PATH, "utf8"\)/u);
+  assert.match(publication, /body: notes,/u);
+  assert.match(publication, /generate_release_notes: false,/u);
   assert.ok(node >= 0 && node < notes && notes < create);
   const read = (file: string) => readFileSync(new URL(`../../../${file}`, import.meta.url), "utf8");
   const preflight = read(".github/workflows/release-contracts.yml");

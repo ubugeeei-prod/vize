@@ -259,7 +259,11 @@ test("documented install commands point at supported release artifacts", () => {
 
   assert.equal(vizeNpmPackage.publishConfig?.access, "public");
   assert.equal(vizeNpmPackage.bin?.vize, "bin/vize");
-  assert.match(releaseWorkflow, /cli-artifacts\/\*\.tar\.gz/);
+  assert.match(releaseWorkflow, /\$VIZE_CI_FILES\/upload-release-assets\.sh/u);
+  assert.match(
+    readRepoFile(".github/scripts/workflows/release/upload-release-assets.sh"),
+    /cli-artifacts\/\*\.tar\.gz/u,
+  );
   assert.match(nixPackage, /binaries = \{\n\s*"vize" = "vize";\n\s*\};/);
   assert.match(
     readRepoFile("tools/nix/packages.nix"),
