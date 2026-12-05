@@ -10,7 +10,7 @@ export const scripts = path.dirname(fileURLToPath(import.meta.url));
 export const version = process.env.PUBLIC_VERSION ?? '0.841.0';
 assert.match(version, /^\d+\.\d+\.\d+(?:-[\w.-]+)?$/);
 export const lane = process.argv[2];
-assert(['core', 'nuxt', 'editor'].includes(lane));
+assert(['core', 'nuxt', 'editor', 'formatter-css'].includes(lane));
 export const root = path.resolve(process.env.RUNNER_TEMP, `public-consumer-${lane}`);
 export const evidence = path.resolve(process.env.RUNNER_TEMP, `public-evidence-${lane}`);
 fs.mkdirSync(root, { recursive: true });

@@ -157,6 +157,10 @@
         14455
       ],
       "signature": "Actual Nuxt4.7.1 nuxt/schema + @nuxt/schema Config/Options reject vize:false with exactly TS2559 x4; valid object and invalidnumber/true/unknownfield controls remain strict; TypeScript6.0.3."
+    },
+    "formatter-css-escaped-newline": {
+      "state": "known-red",
+      "signature": "write0; complete UTF8 brokenSFC exact; publicLightningCSS1.33.0 input minifies to a{content:\"ab\"}, output to a{content:\"a  b\"}; no parser failure or arbitrarynonzero accepted."
     }
   },
   "lanes": {
@@ -182,6 +186,9 @@
       "editor-14428-conditional",
       "editor-14428-linked-control",
       "editor-14439-trust"
+    ],
+    "formatter-css": [
+      "formatter-css-escaped-newline"
     ]
   }
 }
