@@ -58,7 +58,7 @@ vize_croquis_cf = { workspace = true }
 # crates are publish = false, so this edge stays out of every release graph.
 # `vize reduce` (P3-14): the L1 surface tree is the deletion vocabulary and
 # the L1->L2 pipeline answers the remark / folio / budget oracles.
-vize_l1 = { workspace = true }
+vize_l1 = { workspace = true, features = ["diagnostic-edit-selection"] }
 vize_l1_to_l2 = { workspace = true }
 vize_l4 = { workspace = true, features = ["legacy-differential"] }
 vize_l2 = { workspace = true }
@@ -122,8 +122,6 @@ similar.workspace = true
 
 [dev-dependencies]
 davinci_harness.workspace = true
-# Compare the experimental selector against the actual CLI fix loop in tests.
-vize_l1 = { workspace = true, features = ["diagnostic-edit-selection"] }
 corsa.workspace = true
 corsa_lsp.workspace = true
 davinci_test_support = { workspace = true, features = [

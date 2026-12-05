@@ -1684,6 +1684,7 @@ dependencies = [
  "oxc_ast_visit",
  "oxc_diagnostics",
  "oxc_span",
+ "serde",
  "vize_l0",
  "vize_oxc_parser",
 ]

@@ -246,3 +246,60 @@ fn shared_and_empty_bytes_still_require_actual_distinct_snapshot_keys() {
         assert_eq!(set.apply(first).unwrap(), String::from("!") + root);
     }
 }
+
+#[test]
+fn inline_replacements_still_reject_foreign_stale_and_copied_sources() {
+    let original = String::from("α🙂z");
+    let copied = original.clone();
+    assert_ne!(original.as_ptr(), copied.as_ptr());
+    let frame = snapshot(&original);
+    let edits = [frame.edit(Span::new(2, 6), "🌱").unwrap()];
+    let set = EditSet::new(frame, &edits).unwrap();
+    assert!(original.len() <= String::default().capacity());
+    let accepted = set.apply(frame).unwrap();
+    assert_eq!(accepted, "α🌱z");
+    assert!(!accepted.is_heap_allocated());
+    for (current, error) in [
+        (
+            VersionedSource::new(("foreign document", 42), frame.version(), frame.root()),
+            EditError::SnapshotMismatch,
+        ),
+        (
+            VersionedSource::new(frame.key(), frame.version() + 1, frame.root()),
+            EditError::StaleVersion,
+        ),
+        (snapshot(&copied), EditError::SourceMismatch),
+    ] {
+        assert_eq!(set.apply(current), Err(error));
+    }
+    assert_eq!(original, "α🙂z");
+}
+
+#[test]
+fn inline_final_outputs_do_not_clone_heap_sources_or_spill_during_replacements() {
+    let capacity = String::default().capacity();
+    let original = String::from("x".repeat(capacity));
+    let frame = snapshot(&original);
+    let edits = [
+        frame.edit(Span::new(0, 2), "").unwrap(),
+        frame
+            .edit(Span::new(capacity as u32, capacity as u32), "!!")
+            .unwrap(),
+    ];
+    let output = EditSet::new(frame, &edits).unwrap().apply(frame).unwrap();
+    let mut expected = String::from("x".repeat(capacity - 2));
+    expected.push_str("!!");
+    assert_eq!(output, expected);
+    // Reverse mutation would temporarily require capacity + 2 and allocate.
+    assert!(!output.is_heap_allocated());
+    assert_eq!(original, "x".repeat(capacity));
+
+    let original = String::from("x".repeat(capacity + 1));
+    assert!(original.is_heap_allocated());
+    let frame = snapshot(&original);
+    let edits = [frame.edit(Span::new(0, 1), "").unwrap()];
+    let output = EditSet::new(frame, &edits).unwrap().apply(frame).unwrap();
+    assert_eq!(output, "x".repeat(capacity));
+    assert!(!output.is_heap_allocated());
+    assert_eq!(original, "x".repeat(capacity + 1));
+}

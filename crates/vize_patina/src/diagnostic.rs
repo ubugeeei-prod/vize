@@ -204,4 +204,27 @@ mod tests {
         let result = formatting::strip_markdown("plain text");
         assert_eq!(result, "plain text");
     }
+
+    #[test]
+    fn text_edit_public_paths_keep_struct_literals_constructors_and_serialization() {
+        let root: crate::TextEdit = crate::TextEdit {
+            start: 2,
+            end: 5,
+            new_text: "α\n\"".into(),
+        };
+        let diagnostic: super::TextEdit = root.clone();
+        let plain: vize_l1::edit::TextEdit = diagnostic;
+        assert_eq!(format!("{root:?}"), format!("{plain:?}"));
+        assert_eq!(
+            serde_json::to_string(&plain).unwrap(),
+            r#"{"start":2,"end":5,"new_text":"α\n\""}"#,
+        );
+        let from_constructor: vize_l1::edit::TextEdit =
+            crate::TextEdit::replace(2, 5, "replacement");
+        let fix = super::Fix::with_edits("retained", vec![from_constructor]);
+        let retained = fix.edits.first().expect("one existing public TextEdit");
+        assert_eq!(retained.start, 2);
+        assert_eq!(retained.end, 5);
+        assert_eq!(retained.new_text, "replacement");
+    }
 }

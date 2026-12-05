@@ -1,25 +1,19 @@
 //! Run the proposed versioned selector against the actual CLI batch applier.
 
-use super::super::fix::{apply_lint_fixes, fix_until_stable};
+use super::super::fix::{AutofixDocument, apply_lint_fixes, fix_until_stable};
 use serde::Deserialize;
-use vize_l0::{SourceRoot, Span, String};
-use vize_l1::edit::VersionedSource;
+use vize_l0::String;
 use vize_patina::{JsxLang, LintPreset, LintResult, Linter};
 
 fn selected(source: &str, result: &LintResult) -> Option<String> {
-    let frame = VersionedSource::new(
-        result.filename.as_str(),
-        0,
-        SourceRoot::new(source).unwrap(),
+    // Controlled diagnostics compare the application policy. Real rule producers
+    // are called from the owner's original buffer in the production fix loop.
+    let mut document = AutofixDocument::new(
+        std::path::Path::new(result.filename.as_str()),
+        source.into(),
     );
-    let edits = result
-        .diagnostics
-        .iter()
-        .filter_map(|d| d.fix.as_ref())
-        .flat_map(|f| &f.edits)
-        .map(|e| (Span::new(e.start, e.end), e.new_text.as_str()));
-    let owner = frame.select_edits(edits).unwrap()?;
-    Some(owner.as_edit_set().apply(frame).unwrap())
+    document.produce(&mut |_, _| result.clone());
+    document.apply_fixes()
 }
 
 fn compare(source: &str, result: &LintResult) -> Option<String> {
@@ -77,12 +71,12 @@ fn existing_fix_history_replays_cli_edits_and_all_fixed_bytes() {
         "../../../../../../tests/_fixtures/differential/linter/lint-fix-passes-7906/TitleBox.fixed.vue.txt"
     );
     let checker = Linter::with_preset(LintPreset::Opinionated);
-    let check = |text: &str| {
+    let check = |_: &std::path::Path, text: &str| {
         let result = checker.lint_sfc(text, "TitleBox.vue");
         compare(text, &result);
         result
     };
-    let (fixed, _) = fix_until_stable(before.into(), check(before), check);
+    let (fixed, _) = fix_until_stable(std::path::Path::new("TitleBox.vue"), before.into(), check);
     assert_eq!(fixed, expected);
 }
 
@@ -119,4 +113,5 @@ fn original_vue_fix_batches() {
     eprintln!("files={files} fixable={fixed} edits={edits} at_most_two={small}");
 }
 
+mod emission_profile;
 mod profile;

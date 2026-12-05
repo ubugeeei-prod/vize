@@ -1,86 +1,205 @@
 //! Select diagnostic edits in their reporting order for one retained document.
-//! Selection follows the CLI and NAPI policy. Publication and application go
-//! through the same versioned EditSet as other authored edits.
+//! Selection and emission share their kernels for full tokens and direct batches.
 
-use super::{EditError, EditSet, SpanEdit, VersionedSource};
-use vize_l0::{SmallVec, Span};
+use super::emission::{self, Entry, Replacement};
+use super::{EditError, EditSet, SpanEdit, TextEdit, VersionedSource};
+use vize_l0::{SmallVec, Span, String};
 
-/// Selected edits in byte order. Borrow the set for either publication or
-/// one-pass application against the host's current version.
+mod kernel;
+use kernel::{Borrowed, CheckedTextEdit, Consume, Storage};
+
+type FullEntries<'source, 'replacement, K> = SmallVec<[SpanEdit<'source, 'replacement, K>; 2]>;
+type CompactEntries<'replacement> = SmallVec<[Replacement<'replacement>; 4]>;
+type BorrowedEntries<'edit> = SmallVec<[CheckedTextEdit<'edit>; 4]>;
+
+struct Apply<'source, 'current, K> {
+    snapshot: VersionedSource<'source, K>,
+    current: VersionedSource<'current, K>,
+}
+impl<K: Copy + Eq> Apply<'_, '_, K> {
+    #[inline(always)]
+    fn apply<E: Entry>(
+        self,
+        edits: &[E],
+        output_len: usize,
+        single_byte: Option<bool>,
+    ) -> Result<String, EditError> {
+        self.snapshot.check(self.current)?;
+        emission::emit(self.snapshot, edits, output_len, single_byte)
+    }
+}
+impl<K: Copy + Eq, E: Entry, S: Storage<E>> Consume<E, S, String> for Apply<'_, '_, K> {
+    const CLASSIFY_SINGLE_BYTE: bool = true;
+    #[inline(always)]
+    fn one(self, edit: E, output_len: usize) -> Result<String, EditError> {
+        self.apply(&[edit], output_len, None)
+    }
+    #[inline(always)]
+    fn pair(self, edits: [E; 2], count: usize, output_len: usize) -> Result<String, EditError> {
+        self.apply(
+            edits.get(..count).ok_or(EditError::InvalidRange)?,
+            output_len,
+            None,
+        )
+    }
+    #[inline(always)]
+    fn many(self, edits: S, output_len: usize, single_byte: bool) -> Result<String, EditError> {
+        self.apply(edits.as_slice(), output_len, Some(single_byte))
+    }
+}
+
+/// Selected edits in byte order. Existing full tokens retain their snapshots.
 pub struct SelectedEdits<'source, 'replacement, K> {
     snapshot: VersionedSource<'source, K>,
-    edits: SmallVec<[SpanEdit<'source, 'replacement, K>; 2]>,
+    edits: FullEntries<'source, 'replacement, K>,
     output_len: usize,
 }
 
+struct Owned<'source, K>(VersionedSource<'source, K>);
+impl<'source, 'replacement, K: Copy + Eq>
+    Consume<
+        SpanEdit<'source, 'replacement, K>,
+        FullEntries<'source, 'replacement, K>,
+        SelectedEdits<'source, 'replacement, K>,
+    > for Owned<'source, K>
+{
+    #[inline(always)]
+    fn one(
+        self,
+        edit: SpanEdit<'source, 'replacement, K>,
+        output_len: usize,
+    ) -> Result<SelectedEdits<'source, 'replacement, K>, EditError> {
+        let mut edits = SmallVec::new();
+        edits.push(edit);
+        self.many(edits, output_len, false)
+    }
+    #[inline(always)]
+    fn pair(
+        self,
+        edits: [SpanEdit<'source, 'replacement, K>; 2],
+        count: usize,
+        output_len: usize,
+    ) -> Result<SelectedEdits<'source, 'replacement, K>, EditError> {
+        let mut owned = SmallVec::new();
+        for edit in edits.get(..count).ok_or(EditError::InvalidRange)? {
+            owned.push(*edit);
+        }
+        self.many(owned, output_len, false)
+    }
+    #[inline(always)]
+    fn many(
+        self,
+        edits: FullEntries<'source, 'replacement, K>,
+        output_len: usize,
+        _: bool,
+    ) -> Result<SelectedEdits<'source, 'replacement, K>, EditError> {
+        Ok(SelectedEdits {
+            snapshot: self.0,
+            edits,
+            output_len,
+        })
+    }
+}
+
 impl<'source, K: Copy + Eq> VersionedSource<'source, K> {
-    /// Drop invalid authored ranges, sort by (start, end) while preserving
-    /// diagnostic order for ties, and keep the first nonoverlapping edits.
-    /// Multiple insertions at one offset retain their original order. When no
-    /// candidate has a usable range, there is no batch to publish or apply.
+    /// Drop invalid ranges, stably sort (start,end), and keep the first
+    /// nonoverlapping edits. Equal-offset insertions retain diagnostic order.
     #[inline]
     pub fn select_edits<'replacement>(
         self,
         candidates: impl IntoIterator<Item = (Span, &'replacement str)>,
     ) -> Result<Option<SelectedEdits<'source, 'replacement, K>>, EditError> {
-        let mut valid = candidates.into_iter().filter_map(|(span, replacement)| {
-            self.root.contains_span(span).then_some(SpanEdit {
+        kernel::select::<
+            _,
+            SpanEdit<'source, 'replacement, K>,
+            FullEntries<'source, 'replacement, K>,
+            _,
+            _,
+            _,
+        >(self, candidates, Owned(self))
+    }
+
+    /// Keep the full-token storage within its builder until the borrowed
+    /// consumer finishes. Application still checks the actual current snapshot.
+    #[inline]
+    pub fn with_selected_edits<'replacement, R>(
+        self,
+        candidates: impl IntoIterator<Item = (Span, &'replacement str)>,
+        consume: impl for<'edits> FnOnce(
+            EditSet<'edits, 'source, 'replacement, K>,
+        ) -> Result<R, EditError>,
+    ) -> Result<Option<R>, EditError> {
+        kernel::select::<
+            _,
+            SpanEdit<'source, 'replacement, K>,
+            FullEntries<'source, 'replacement, K>,
+            _,
+            _,
+            _,
+        >(
+            self,
+            candidates,
+            Borrowed(
+                #[inline(always)]
+                |edits: &[SpanEdit<'source, 'replacement, K>], output_len: usize| {
+                    consume(EditSet {
+                        snapshot: self,
+                        edits,
+                        output_len,
+                    })
+                },
+            ),
+        )
+    }
+
+    /// Apply one diagnostic batch against the host's actual current snapshot.
+    /// Check authority before consuming candidates or allocating selection
+    /// storage, then recheck before any output copy/allocation/application.
+    /// The host must hold its ordinary synchronization throughout the call.
+    #[inline(always)]
+    pub fn apply_selected_edits<'replacement>(
+        self,
+        current: VersionedSource<'_, K>,
+        candidates: impl IntoIterator<Item = (Span, &'replacement str)>,
+    ) -> Result<Option<String>, EditError> {
+        self.check(current)?;
+        kernel::select::<_, Replacement<'replacement>, CompactEntries<'replacement>, _, _, _>(
+            self,
+            candidates,
+            Apply {
                 snapshot: self,
-                span,
-                replacement,
-            })
-        });
-        let Some(first) = valid.next() else {
-            return Ok(None);
-        };
-        SelectedEdits::from_first(self, first, valid).map(Some)
+                current,
+            },
+        )
+    }
+
+    /// Apply plain immutable diagnostic records through the same checked
+    /// selection and emission policy, retaining references to their actual data.
+    /// The current host is checked before iteration and again before output.
+    /// The host retains the diagnostic producer association and holds its usual
+    /// document synchronization throughout the call.
+    #[inline(always)]
+    pub fn apply_selected_text_edits<'edit>(
+        self,
+        current: VersionedSource<'_, K>,
+        candidates: impl IntoIterator<Item = &'edit TextEdit>,
+    ) -> Result<Option<String>, EditError> {
+        self.check(current)?;
+        kernel::select::<_, CheckedTextEdit<'edit>, BorrowedEntries<'edit>, _, _, _>(
+            self,
+            candidates,
+            Apply {
+                snapshot: self,
+                current,
+            },
+        )
     }
 }
 
 impl<'source, 'replacement, K: Copy + Eq> SelectedEdits<'source, 'replacement, K> {
-    fn from_first(
-        snapshot: VersionedSource<'source, K>,
-        first: SpanEdit<'source, 'replacement, K>,
-        rest: impl Iterator<Item = SpanEdit<'source, 'replacement, K>>,
-    ) -> Result<Self, EditError> {
-        let mut edits = SmallVec::<[SpanEdit<'source, 'replacement, K>; 2]>::new();
-        edits.push(first);
-        for edit in rest {
-            edits
-                .try_reserve(1)
-                .map_err(|_| EditError::AllocationFailed)?;
-            edits.push(edit);
-        }
-        edits.sort_by_key(|edit| (edit.span.start, edit.span.end));
-        let mut last_end = 0;
-        let mut removed = 0;
-        let mut added = Some(0usize);
-        edits.retain(|edit| {
-            if edit.span.start < last_end {
-                return false;
-            }
-            last_end = edit.span.end;
-            // Selected ranges are disjoint, so removed bytes never exceed the source.
-            removed += (edit.span.end - edit.span.start) as usize;
-            added = added.and_then(|len| len.checked_add(edit.replacement.len()));
-            true
-        });
-        let output_len = added
-            .and_then(|n| (snapshot.root.source().len() - removed).checked_add(n))
-            .ok_or(EditError::OutputTooLarge)?;
-        if output_len > u32::MAX as usize {
-            return Err(EditError::OutputTooLarge);
-        }
-        Ok(Self {
-            snapshot,
-            edits,
-            output_len,
-        })
-    }
-
-    /// Obtain the validated view, including all ordered same-offset inserts.
-    /// The host supplies its current snapshot when publishing or applying.
+    /// Obtain the same checked full-token view for publication/application.
     #[must_use]
+    #[inline]
     pub fn as_edit_set(&self) -> EditSet<'_, 'source, 'replacement, K> {
         EditSet {
             snapshot: self.snapshot,

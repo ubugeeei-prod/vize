@@ -58,6 +58,7 @@ authored-script-queries = []
 authored-declarations = ["authored-script-queries"]
 
 [dependencies]
+serde.workspace = true
 memchr.workspace = true
 cssparser.workspace = true
 vize_l0 = { workspace = true }
