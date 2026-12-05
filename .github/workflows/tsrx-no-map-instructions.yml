@@ -1,8 +1,7 @@
-name: Preserved TSRX NoMap instruction observations
+name: Diagnostic preserved e00 TSRX instruction observations
 on:
   push:
-    branches: [ci/tsrx-no-map-instructions-20261205]
-  workflow_dispatch: {}
+    branches: [ci/tsrx-e00-diagnostic-instructions-20261205]
 permissions: {contents: read, actions: read}
 jobs:
   observe:
@@ -10,6 +9,7 @@ jobs:
     timeout-minutes: 25
     env:
       GH_TOKEN: ${{ github.token }}
+      PYTHONDONTWRITEBYTECODE: "1"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -17,30 +17,38 @@ jobs:
           path: driver
           persist-credentials: false
           sparse-checkout-cone-mode: false
-          sparse-checkout: /tools/benchmarks/observations/tsrx-no-map-instructions/
+          sparse-checkout: |
+            /tools/benchmarks/observations/tsrx-no-map-instructions/
+            /.github/workflows/tsrx-no-map-instructions.yml
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: e1c05a47217a8b7ca8a518ffd58231c9253bd55c
+          ref: e00ca5693f604ca3b3e29460f73bba46ae5d4970
           path: source
-          fetch-depth: 1
+          fetch-depth: 0
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /tools/benchmarks/scripts/tsrx-no-map-observer.rs.txt
-            /tools/benchmarks/scripts/content-mapper-normalize-alloc.rs.txt
+            /Cargo.toml
+            /Cargo.lock
+            /.cargo/
+            /rust-toolchain.toml
+            /davinci/vize_l0/
+            /davinci/vize_l4/
+            /tools/benchmarks/scripts/
             /tests/_fixtures/tsrx/
-      - name: Install the instruction observer
+      - name: Install the original instruction observer
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends valgrind binutils
-      - name: Reject empty or unbound instruction windows
-        run: python3 driver/tools/benchmarks/observations/tsrx-no-map-instructions/observe.py --self-test
-      - name: Observe the preserved exact source binaries without rebuilding or timing
-        run: python3 driver/tools/benchmarks/observations/tsrx-no-map-instructions/observe.py source evidence
+      - name: Reject missing inconsistent stale or unproved evidence
+        run: python3 -B driver/tools/benchmarks/observations/tsrx-no-map-instructions/observe.py --self-test
+      - name: Observe original whole compile windows with every original guard retained
+        run: python3 -B driver/tools/benchmarks/observations/tsrx-no-map-instructions/observe.py source evidence
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: tsrx-preserved-instructions-${{ github.run_id }}-${{ github.run_attempt }}
+          name: tsrx-e00-diagnostic-instructions-${{ github.run_id }}-${{ github.run_attempt }}
           path: evidence
           if-no-files-found: error
+          include-hidden-files: true
           retention-days: 30
