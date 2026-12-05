@@ -1,0 +1,13 @@
+{
+  "code": "",
+  "errors": [
+    "Props destructure is explicitly prohibited via config."
+  ],
+  "warnings": [],
+  "hasScoped": false,
+  "styles": [],
+  "customBlocks": [],
+  "macroArtifacts": [],
+  "templateHash": "6a3bde3e58446c32",
+  "scriptHash": "a83d8cd7d300fead"
+}

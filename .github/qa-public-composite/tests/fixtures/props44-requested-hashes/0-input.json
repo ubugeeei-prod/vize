@@ -1,0 +1,32 @@
+{
+  "stockIndex": 3,
+  "id": "defineProps-bare-callee",
+  "source": "<script setup lang=\"ts\">\nconst { count } = defineProps<{ count: number }>();\n</script>\n<template><p>{{ count }}</p></template>",
+  "sourceSHA256": "3a4307f75b8a993f91148d8b4de695019b381732fc586b940fa822653c25c74b",
+  "singleOptions": {
+    "filename": "defineProps-bare-callee.vue",
+    "isTs": false,
+    "isProd": false,
+    "ssr": false,
+    "inlineTemplate": true,
+    "propsDestructure": "error"
+  },
+  "batchOptions": {
+    "isTs": false,
+    "isProd": false,
+    "ssr": false,
+    "inlineTemplate": true,
+    "threads": 1,
+    "propsDestructure": "error",
+    "includeStyles": true,
+    "includeCustomBlocks": true,
+    "includeMacroArtifacts": true,
+    "includeHashes": true
+  },
+  "files": [
+    {
+      "path": "/home/runner/work/_temp/public-props-fresh-consumer-jF55Oo/.vize-props-full-0.845.0-iRuG6m/inputs/matrix/3/defineProps-bare-callee.vue",
+      "source": "<script setup lang=\"ts\">\nconst { count } = defineProps<{ count: number }>();\n</script>\n<template><p>{{ count }}</p></template>"
+    }
+  ]
+}

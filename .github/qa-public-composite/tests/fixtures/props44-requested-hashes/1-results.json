@@ -1,0 +1,22 @@
+{
+  "results": [
+    {
+      "path": "/home/runner/work/_temp/public-props-fresh-consumer-jF55Oo/.vize-props-full-0.845.0-iRuG6m/inputs/matrix/3/defineProps-bare-callee.vue",
+      "code": "",
+      "scopeId": "65041b6f",
+      "hasScoped": false,
+      "errors": [
+        "Props destructure is explicitly prohibited via config."
+      ],
+      "warnings": [],
+      "styles": [],
+      "customBlocks": [],
+      "macroArtifacts": [],
+      "templateHash": "6a3bde3e58446c32",
+      "scriptHash": "a83d8cd7d300fead"
+    }
+  ],
+  "successCount": 0,
+  "failedCount": 1,
+  "timeMs": 0.058461
+}

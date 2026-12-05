@@ -25,17 +25,20 @@ function sameFacets(actual, expected) {
   schema(actual); schema(expected);
   for (const facet of stableFacets) assert.deepEqual(actual[facet], expected[facet], facet);
 }
-function sameRefusal(actual, expected) {
+export function sameRefusal(actual, expected, includeHashes = false) {
   schema(actual); schema(expected);
+  assert.equal(typeof includeHashes, 'boolean');
   for (const facet of refusalFacets) assert.deepEqual(actual[facet], expected[facet], facet);
-  // Source-known error contracts: single keeps descriptor hashes; batch and
-  // target error rows deliberately contain no hashes. Never edit either object.
+  // These parsed-source refusals retain requested descriptor hashes in batch
+  // and target results. Only an omitted/false includeHashes suppresses them.
+  // Pre-descriptor parse failures are a different contract. Never edit a result.
   assert.equal(typeof expected.templateHash, 'string');
   assert(expected.templateHash.length > 0);
   assert.equal(typeof expected.scriptHash, 'string');
   assert(expected.scriptHash.length > 0);
   assert.equal(expected.styleHash, undefined); // All 44 original inputs have no styles.
-  for (const facet of ['templateHash', 'scriptHash', 'styleHash']) assert.equal(actual[facet], undefined, facet);
+  for (const facet of ['templateHash', 'scriptHash', 'styleHash'])
+    assert.equal(actual[facet], includeHashes ? expected[facet] : undefined, facet);
   for (const result of [actual, expected]) {
     assert.equal(result.typeProject, undefined);
     assert.equal(result.dependencies, undefined);
@@ -89,9 +92,9 @@ export async function nativeMatrix(ctx) {
       assert.deepEqual(serialize(repeated), serialize(single));
       assert.deepEqual(repeatedSsr, ssr);
       assert.deepEqual(serialize(repeatedSsr), serialize(ssr));
-      sameRefusal(results.results[0], single);
-      sameRefusal(targets.targets[0].results[0], single);
-      sameRefusal(targets.targets[1].results[0], ssr);
+      sameRefusal(results.results[0], single, batchOptions.includeHashes);
+      sameRefusal(targets.targets[0].results[0], single, batchOptions.includeHashes);
+      sameRefusal(targets.targets[1].results[0], ssr, batchOptions.includeHashes);
     } else {
       sameFacets(results.results[0], single);
       sameFacets(targets.targets[0].results[0], single);
