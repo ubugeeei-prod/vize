@@ -35,7 +35,7 @@ afterEach(cleanup);
 
 const Fixture = defineComponent({
   props: {
-    log: { type: Array as PropType<string[]>, default: () => [] },
+    onLog: { type: Function as PropType<(entry: string) => void>, default: () => {} },
     actionProps: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
     triggerProps: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
     rootProps: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
@@ -48,17 +48,17 @@ const Fixture = defineComponent({
           id: "save",
           ariaLabel: "Save options",
           ...props.rootProps,
-          "onUpdate:open": (value: boolean) => props.log.push(`open:${value}`),
+          "onUpdate:open": (value: boolean) => props.onLog(`open:${value}`),
         },
         () => [
           h(
             SplitButtonAction,
-            { ...props.actionProps, onPress: () => props.log.push("press") },
+            { ...props.actionProps, onPress: () => props.onLog("press") },
             () => "Save",
           ),
           h(SplitButtonTrigger, { ariaLabel: "More save options", ...props.triggerProps }),
           h(SplitButtonContent, null, () => [
-            h(SplitButtonItem, { onSelect: () => props.log.push("select:draft") }, () => "Draft"),
+            h(SplitButtonItem, { onSelect: () => props.onLog("select:draft") }, () => "Draft"),
             h(SplitButtonItem, null, () => "Schedule"),
             h(SplitButtonSub, null, () => [
               h(SplitButtonSubTrigger, null, () => "Export"),
@@ -84,7 +84,7 @@ function trigger(): HTMLButtonElement {
 
 test("renders a named group with a primary action and a menu button", async () => {
   const log: string[] = [];
-  mountMenu(Fixture, { props: { log } });
+  mountMenu(Fixture, { props: { onLog: (entry: string) => log.push(entry) } });
   assert.equal(group().getAttribute("role"), "group");
   assert.equal(group().getAttribute("aria-label"), "Save options");
   assert.equal(group().getAttribute("data-state"), "closed");
@@ -107,7 +107,7 @@ test("renders a named group with a primary action and a menu button", async () =
 
 test("mouse pointer-down on the trigger toggles the menu and focuses the content", async () => {
   const log: string[] = [];
-  mountMenu(Fixture, { props: { log } });
+  mountMenu(Fixture, { props: { onLog: (entry: string) => log.push(entry) } });
   const down = pointer(trigger(), "pointerdown");
   await settle();
   assert.equal(down.defaultPrevented, true, "opening keeps focus off the trigger");
@@ -174,7 +174,7 @@ test("trigger keyboard opens on the first or last item and Escape returns focus 
 
 test("Alt+ArrowDown on the primary action opens the menu and focus returns to the action", async () => {
   const log: string[] = [];
-  mountMenu(Fixture, { props: { log } });
+  mountMenu(Fixture, { props: { onLog: (entry: string) => log.push(entry) } });
   action().focus();
   const plain = keydown(action(), "ArrowDown");
   await settle();
@@ -219,7 +219,7 @@ test("preventable keydown and pointerdown emits keep the menu closed", async () 
 
 test("selecting an item closes every level and returns focus to the trigger", async () => {
   const log: string[] = [];
-  mountMenu(Fixture, { props: { log } });
+  mountMenu(Fixture, { props: { onLog: (entry: string) => log.push(entry) } });
   trigger().focus();
   keydown(trigger(), "Enter");
   await settle();
@@ -241,7 +241,9 @@ test("selecting an item closes every level and returns focus to the trigger", as
 
 test("a disabled root disables both buttons and closes an open menu", async () => {
   const log: string[] = [];
-  const handle = mountMenu(Fixture, { props: { log, rootProps: { defaultOpen: true } } });
+  const handle = mountMenu(Fixture, {
+    props: { onLog: (entry: string) => log.push(entry), rootProps: { defaultOpen: true } },
+  });
   await settle();
   assert.equal(openMenus().length, 1);
   await handle.wrapper.setProps({ rootProps: { defaultOpen: true, disabled: true } });
@@ -262,7 +264,9 @@ test("a disabled root disables both buttons and closes an open menu", async () =
 
 test("the action and the trigger can be disabled independently", async () => {
   const log: string[] = [];
-  const handle = mountMenu(Fixture, { props: { log, actionProps: { disabled: true } } });
+  const handle = mountMenu(Fixture, {
+    props: { onLog: (entry: string) => log.push(entry), actionProps: { disabled: true } },
+  });
   assert.equal(action().disabled, true);
   assert.equal(action().getAttribute("data-disabled"), "true");
   assert.equal(trigger().disabled, false);
@@ -274,7 +278,9 @@ test("the action and the trigger can be disabled independently", async () => {
   assert.equal(openMenus().length, 1);
   handle.unmount();
 
-  mountMenu(Fixture, { props: { log, triggerProps: { disabled: true } } });
+  mountMenu(Fixture, {
+    props: { onLog: (entry: string) => log.push(entry), triggerProps: { disabled: true } },
+  });
   assert.equal(trigger().disabled, true);
   assert.equal(action().disabled, false);
   pointer(trigger(), "pointerdown");
