@@ -113,57 +113,62 @@ fn authored_selected_keeps_complete_two_lane_packets_and_pinned_vue_html() {
         "../../target/nextest/{profile}/ssr-static-selected/{}",
         std::process::id()
     ));
-    std::fs::create_dir_all(&directory).expect("durable evidence directory");
-    let input = directory.join("input.json");
-    std::fs::write(
-        &input,
-        serde_json::to_vec(&rows).expect("complete runtime input"),
-    )
-    .expect("retain input before child launch");
-    let stdout_path = directory.join("stdout.bin");
-    let stderr_path = directory.join("stderr.bin");
-    let stdout = File::create(&stdout_path).expect("durable stdout");
-    let stderr = File::create(&stderr_path).expect("durable stderr");
-    let started = Instant::now();
-    let mut child = Command::new("node")
-        .arg(
-            Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../tests/tooling/support/ssr-static-selected.ts"),
+    for mode in ["development", "production"] {
+        let directory = directory.join(mode);
+        std::fs::create_dir_all(&directory).expect("durable evidence directory");
+        let input = directory.join("input.json");
+        std::fs::write(
+            &input,
+            serde_json::to_vec(&rows).expect("complete runtime input"),
         )
-        .arg(&input)
-        .env("NODE_ENV", "production")
-        .stdout(stdout)
-        .stderr(stderr)
-        .spawn()
-        .expect("genuine pinned Vue runtime process");
-    let mut timed_out = false;
-    let status = loop {
-        if let Some(status) = child.try_wait().expect("runtime process status") {
-            break status;
-        }
-        if started.elapsed() >= Duration::from_secs(55) {
-            timed_out = true;
-            child.kill().expect("stop timed-out child");
-            break child.wait().expect("reap timed-out child");
-        }
-        std::thread::sleep(Duration::from_millis(10));
-    };
-    let stdout = std::fs::read(&stdout_path).expect("complete stdout");
-    let stderr = std::fs::read(&stderr_path).expect("complete stderr");
-    let receipt = json!({ "pid": child.id(), "status": status.to_string(),
-        "code": status.code(), "timedOut": timed_out, "elapsedMs": started.elapsed().as_millis(),
-        "stdout": String::from_utf8_lossy(&stdout), "stderr": String::from_utf8_lossy(&stderr) });
-    std::fs::write(
-        directory.join("receipt.json"),
-        serde_json::to_vec(&receipt).expect("receipt"),
-    )
-    .expect("retain outcome before assertions");
-    println!("SSR_STATIC_SELECTED_RUNTIME={receipt}");
-    assert!(!timed_out, "runtime deadline: {receipt}");
-    assert!(status.success(), "runtime failed: {receipt}");
-    assert_eq!(stderr, Vec::<u8>::new(), "runtime stderr");
-    let result: Value = serde_json::from_slice(&stdout).expect("complete runtime JSON");
-    assert_eq!(result["stage"], "complete");
-    assert_eq!(result["errors"], json!([]));
-    assert_eq!(result["comparisons"], 300);
+        .expect("retain input before child launch");
+        let stdout_path = directory.join("stdout.bin");
+        let stderr_path = directory.join("stderr.bin");
+        let stdout = File::create(&stdout_path).expect("durable stdout");
+        let stderr = File::create(&stderr_path).expect("durable stderr");
+        let started = Instant::now();
+        let mut child = Command::new("node")
+            .arg(
+                Path::new(env!("CARGO_MANIFEST_DIR"))
+                    .join("../../tests/tooling/support/ssr-static-selected.ts"),
+            )
+            .arg(&input)
+            .arg(mode)
+            .env("NODE_ENV", mode)
+            .stdout(stdout)
+            .stderr(stderr)
+            .spawn()
+            .expect("genuine pinned Vue runtime process");
+        let mut timed_out = false;
+        let status = loop {
+            if let Some(status) = child.try_wait().expect("runtime process status") {
+                break status;
+            }
+            if started.elapsed() >= Duration::from_secs(55) {
+                timed_out = true;
+                child.kill().expect("stop timed-out child");
+                break child.wait().expect("reap timed-out child");
+            }
+            std::thread::sleep(Duration::from_millis(10));
+        };
+        let stdout = std::fs::read(&stdout_path).expect("complete stdout");
+        let stderr = std::fs::read(&stderr_path).expect("complete stderr");
+        let receipt = json!({ "mode": mode, "pid": child.id(), "status": status.to_string(),
+            "code": status.code(), "timedOut": timed_out, "elapsedMs": started.elapsed().as_millis(),
+            "stdout": String::from_utf8_lossy(&stdout), "stderr": String::from_utf8_lossy(&stderr) });
+        std::fs::write(
+            directory.join("receipt.json"),
+            serde_json::to_vec(&receipt).expect("receipt"),
+        )
+        .expect("retain outcome before assertions");
+        println!("SSR_STATIC_SELECTED_RUNTIME={receipt}");
+        assert!(!timed_out, "runtime deadline: {receipt}");
+        assert!(status.success(), "runtime failed: {receipt}");
+        assert_eq!(stderr, Vec::<u8>::new(), "runtime stderr");
+        let result: Value = serde_json::from_slice(&stdout).expect("complete runtime JSON");
+        assert_eq!(result["mode"], mode);
+        assert_eq!(result["stage"], "complete");
+        assert_eq!(result["errors"], json!([]));
+        assert_eq!(result["comparisons"], 300);
+    }
 }

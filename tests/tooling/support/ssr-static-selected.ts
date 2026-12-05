@@ -52,7 +52,10 @@ const { parse } = fromTests("@babel/parser") as typeof import("@babel/parser");
 const original = json<Case[]>("original-cases.json");
 const additional = json<Case[]>("additional-cases.json");
 const cases = [...original, ...additional];
+const mode = process.argv[3] ?? "";
 const evidence: {
+  mode: string;
+  fullPacketOracle: string;
   stage: string;
   errors: Record<string, unknown>[];
   comparisons: number;
@@ -65,7 +68,16 @@ const evidence: {
     completePacketGzipBase64: string;
   }[];
   rows: Comparison[];
-} = { stage: "startup", errors: [], comparisons: 0, stock: [], rows: [] };
+} = {
+  mode,
+  fullPacketOracle:
+    mode === "development" ? "frozen-nonproduction" : "observed-production-without-ast-oracle",
+  stage: "startup",
+  errors: [],
+  comparisons: 0,
+  stock: [],
+  rows: [],
+};
 
 // Retain all own public data, including symbols, reference identity, ordered
 // Sets/Maps, undefined and property descriptors. Refuse unexpected functions.
@@ -201,7 +213,8 @@ function contexts(id: string): Context[] {
 }
 
 try {
-  assert.equal(process.env.NODE_ENV, "production");
+  assert.ok(mode === "development" || mode === "production", "explicit runtime mode");
+  assert.equal(process.env.NODE_ENV, mode);
   evidence.process = {
     pid: process.pid,
     execPath: process.execPath,
@@ -272,7 +285,10 @@ try {
         completePacketSha256: hash(serialized),
         completePacketGzipBase64: gzipSync(serialized).toString("base64"),
       });
-      assert.deepEqual(complete, reference.completePacket, "every returned Vue public field");
+      // Frozen packets were produced by the nonproduction public compiler.
+      // Production retains its complete observation and checks code + whole HTML.
+      if (mode === "development")
+        assert.deepEqual(complete, reference.completePacket, "every returned Vue public field");
       assert.deepEqual(errors, []);
       assert.equal(result.code, reference.code);
       const stock = compileFunction(result.code, ["require"])(require) as Render;
