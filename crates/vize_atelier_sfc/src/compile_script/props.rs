@@ -11,6 +11,7 @@ mod runtime_type;
 mod text_resolve;
 mod types;
 mod validation;
+pub(crate) use validation::validate_props_destructure_mode;
 
 pub use defaults::extract_with_defaults_defaults;
 pub use emits::extract_emit_names_from_type;

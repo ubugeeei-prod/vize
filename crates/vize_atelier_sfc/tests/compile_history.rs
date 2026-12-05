@@ -481,7 +481,11 @@ fn full_current_compile_results() {
         if first.errors() != case.errors {
             mismatched.insert(case.id.as_str().into(), first.errors().into());
         }
-        insta::assert_snapshot!(case.id.as_str(), first_bytes);
+        let snapshot = match case.id.as_str() {
+            "c1d-type-props-with-defaults-required-flags-671" => "with-defaults-capture-14447",
+            id => id,
+        };
+        insta::assert_snapshot!(snapshot, first_bytes);
     }
     assert!(
         mismatched.is_empty(),

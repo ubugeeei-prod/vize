@@ -6,53 +6,70 @@
 
 use crate::compile_script::macros::runtime_erased_macro_names;
 use vize_carton::string_builder::TextBuf;
-use vize_carton::{FxHashSet, String, ToCompactString};
+use vize_carton::{FxHashSet, String};
 
 use crate::script::{
-    PropsDestructuredBindings, ScriptCompileContext, TemplateUsedIdentifiers, define_model_name,
+    ScriptCompileContext, TemplateUsedIdentifiers, define_model_name,
     resolve_template_used_identifiers, resolve_type_args, transform_destructured_props,
 };
 use crate::types::{BindingType, SfcError};
 
 use super::super::ScriptCompileResult;
-use super::super::artifacts::erase_artifact_macro_statements;
+use super::super::artifacts::erase_artifact_macro_statements_traced;
 use super::super::import_utils::extract_import_identifiers;
 use super::super::lazy_hydration::transform_lazy_hydration_macros;
 use super::super::props::{
-    add_null_to_runtime_type, extract_emit_names_from_type,
-    normalize_destructure_default_value_with_factory as normalize_default, runtime_prop_key,
-    validate_macro_scope_and_props,
+    extract_emit_names_from_type, extract_with_defaults_values, validate_macro_scope_and_props,
+    validate_props_destructure_mode,
 };
 use super::super::returned_bindings::push_returned_binding;
 use super::expose::emit_expose;
 use super::helpers::{is_reserved_word, runtime_identifier_references};
 use super::imports::{dedupe_imports, insert_imports};
 use super::model::emit_model_bindings;
-use super::prop_types::{prop_types_from_context, resolve_prop_type};
+use super::prop_types::prop_types_from_context;
+use super::runtime_props::emit_props_definition;
 use crate::compile_script::erasure::Erasure;
+use crate::module_map::Runs;
 
 /// Compile script setup content following Vue.js core format
-pub fn compile_script_setup(
+pub(crate) fn compile_script_setup_with_props_destructure(
     content: &str,
     component_name: &str,
     is_vapor: bool,
     is_ts: bool,
     template_content: Option<&str>,
+    props_destructure: crate::types::PropsDestructure,
+    diagnostic_source: Option<(&str, usize)>,
 ) -> Result<ScriptCompileResult, SfcError> {
+    let (source, block_start) = diagnostic_source.unwrap_or((content, 0));
+    let block_runs = || Runs::identity(content.len()).offset_origin(block_start);
     let runtime = super::super::runtime_imports::RuntimeModule::new("vue");
     let lazy_hydration_transform = transform_lazy_hydration_macros(content);
     let content = lazy_hydration_transform
         .as_ref()
         .map(|result| result.code.as_str())
         .unwrap_or(content);
-    let erased_content = erase_artifact_macro_statements(content);
+    let mut runs = (props_destructure == crate::types::PropsDestructure::Error
+        || source.contains("withDefaults")
+        || source.contains("\\u"))
+    .then(|| {
+        lazy_hydration_transform
+            .as_ref()
+            .map_or_else(block_runs, |lazy| lazy.runs.compose(&block_runs()))
+    });
+    let erased_content = erase_artifact_macro_statements_traced(content, false);
+    if let Some((_, erased_runs)) = &erased_content {
+        runs = runs.map(|runs| erased_runs.compose(&runs));
+    }
     let content = erased_content
         .as_ref()
-        .map(|content| content.as_str())
+        .map(|(content, _)| content.as_str())
         .unwrap_or(content);
 
     let mut ctx = ScriptCompileContext::new(content);
-    ctx.analyze();
+    let facts = ctx.analyze_checked(props_destructure);
+    validate_props_destructure_mode(&facts, block_start, source, runs.as_ref())?;
     validate_macro_scope_and_props(&ctx, 0, content)?;
     let mut erasure = Erasure::for_javascript(!is_ts, &mut ctx);
     crate::script::transform_define_expose_destructured_props(&mut ctx)?;
@@ -61,6 +78,11 @@ pub fn compile_script_setup(
 
     // Check if we have props destructure
     let has_props_destructure = ctx.macros.props_destructure.is_some();
+    let with_defaults_values = ctx
+        .macros
+        .with_defaults
+        .as_ref()
+        .map(|call| extract_with_defaults_values(&call.args));
     let rest_proxy = ctx
         .macros
         .props_destructure
@@ -72,7 +94,8 @@ pub fn compile_script_setup(
         runtime.push_import(&mut output, "createPropsRestProxy as _createPropsRestProxy");
     }
 
-    let (imports, setup_lines, module_scope) = super::module_scope::extract(content);
+    let (imports, setup_lines, module_scope) =
+        super::module_scope::extract(content, props_destructure)?;
 
     // Check if we need PropType import (type-based defineProps in non-vapor TS mode)
     let needs_prop_type = is_ts
@@ -96,13 +119,16 @@ pub fn compile_script_setup(
     }
 
     // Add mergeDefaults import if props destructure has defaults
-    let needs_merge_defaults = has_props_destructure
-        && ctx
-            .macros
-            .props_destructure
-            .as_ref()
-            .map(|d| d.bindings.values().any(|b| b.default.is_some()))
-            .unwrap_or(false);
+    let needs_merge_defaults = with_defaults_values
+        .as_ref()
+        .is_some_and(|values| values.runtime_expression.is_some())
+        || has_props_destructure
+            && ctx
+                .macros
+                .props_destructure
+                .as_ref()
+                .map(|d| d.bindings.values().any(|b| b.default.is_some()))
+                .unwrap_or(false);
     if needs_merge_defaults {
         runtime.push_import(&mut output, "mergeDefaults as _mergeDefaults");
     }
@@ -145,6 +171,7 @@ pub fn compile_script_setup(
         has_props_destructure,
         needs_prop_type,
         is_ts,
+        with_defaults_values.as_ref(),
     );
 
     // Collect model names for props and emits
@@ -246,7 +273,7 @@ pub fn compile_script_setup(
     // Generate __returned__ object
     let returned_bindings = build_returned_bindings(
         &mut ctx,
-        has_props_destructure,
+        props_destructure,
         &props_binding_names,
         &emit_binding_name,
         &imports,
@@ -292,169 +319,6 @@ pub fn compile_script_setup(
         code: final_code,
         bindings: Some(ctx.bindings),
     })
-}
-
-/// Emit props definition to the output buffer.
-///
-/// Handles regular defineProps, destructured props with defaults, and type-based props.
-fn emit_props_definition(
-    output: &mut TextBuf,
-    ctx: &ScriptCompileContext,
-    has_props_destructure: bool,
-    needs_prop_type: bool,
-    _is_ts: bool,
-) {
-    if let (true, Some(destructure)) =
-        (has_props_destructure, ctx.macros.props_destructure.as_ref())
-    {
-        // Check if there are any defaults
-        let has_defaults = destructure.bindings.values().any(|b| b.default.is_some());
-
-        if has_defaults {
-            // Use mergeDefaults format: _mergeDefaults(runtimeProps, { prop2: default })
-            // Get the original props argument from defineProps (or generate from type args)
-            let original_props: String = if let Some(ref props_macro) = ctx.macros.define_props {
-                if let Some(ref type_args) = props_macro.type_args {
-                    let prop_types = prop_types_from_context(ctx, type_args);
-                    if prop_types.is_empty() {
-                        if let Some(ref destructure) = ctx.macros.props_destructure {
-                            destructured_props_runtime_decl(destructure)
-                        } else {
-                            "{}".to_compact_string()
-                        }
-                    } else {
-                        let mut names: Vec<_> =
-                            prop_types.iter().map(|(n, _)| n.as_str()).collect();
-                        names.sort();
-                        let mut s = String::from("{ ");
-                        for (i, name) in names.iter().enumerate() {
-                            if i > 0 {
-                                s.push_str(", ");
-                            }
-                            let key = runtime_prop_key(name);
-                            s.push_str(key.as_str());
-                            s.push_str(": {}");
-                        }
-                        s.push_str(" }");
-                        s
-                    }
-                } else if !props_macro.args.is_empty() {
-                    String::from(props_macro.args.as_str())
-                } else {
-                    "[]".to_compact_string()
-                }
-            } else {
-                "[]".to_compact_string()
-            };
-
-            output.push_str("  props: /*@__PURE__*/_mergeDefaults(");
-            output.push_str(&original_props);
-            output.push_str(", {\n");
-
-            for (key, binding) in &destructure.bindings {
-                if let Some(ref default_val) = binding.default {
-                    output.push_str("  ");
-                    output.push_str(key);
-                    output.push_str(": ");
-                    let default_val = normalize_default(default_val, binding.default_needs_factory);
-                    output.push_str(&default_val);
-                    output.push('\n');
-                }
-            }
-            output.push_str("}),\n");
-        } else {
-            // No defaults - just use the original props array
-            if let Some(ref props_macro) = ctx.macros.define_props
-                && !props_macro.args.is_empty()
-            {
-                output.push_str("  props: ");
-                output.push_str(&props_macro.args);
-                output.push_str(",\n");
-            } else if let Some(ref props_macro) = ctx.macros.define_props
-                && props_macro.type_args.is_some()
-            {
-                let prop_types = props_macro
-                    .type_args
-                    .as_ref()
-                    .map(|type_args| prop_types_from_context(ctx, type_args))
-                    .unwrap_or_default();
-                if prop_types.is_empty() {
-                    output.push_str("  props: ");
-                    output.push_str(&destructured_props_runtime_decl(destructure));
-                    output.push_str(",\n");
-                } else {
-                    output.push_str("  props: {\n");
-                    let mut names: Vec<_> = prop_types.iter().map(|(n, _)| n.as_str()).collect();
-                    names.sort();
-                    for name in names {
-                        output.push_str("    ");
-                        let key = runtime_prop_key(name);
-                        output.push_str(&key);
-                        output.push_str(": {},\n");
-                    }
-                    output.push_str("  },\n");
-                }
-            }
-        }
-    } else if let Some(ref props_macro) = ctx.macros.define_props {
-        if let Some(ref type_args) = props_macro.type_args {
-            // For type-based props, extract full prop definitions
-            let prop_types = prop_types_from_context(ctx, type_args);
-            if !prop_types.is_empty() {
-                output.push_str("  props: {\n");
-                // Sort props for deterministic output
-                let mut sorted_props: Vec<_> = prop_types.iter().collect();
-                sorted_props.sort_by(|a, b| a.0.cmp(&b.0));
-                for (name, prop_type) in sorted_props {
-                    let resolved_js_type = resolve_prop_type(prop_type, ctx);
-                    let runtime_js_type =
-                        add_null_to_runtime_type(&resolved_js_type, prop_type.nullable);
-                    output.push_str("    ");
-                    let key = runtime_prop_key(name);
-                    output.push_str(&key);
-                    output.push_str(": { type: ");
-                    output.push_str(&runtime_js_type);
-                    if needs_prop_type && let Some(ref ts_type) = prop_type.ts_type {
-                        if resolved_js_type == "null" {
-                            output.push_str(" as unknown as PropType<");
-                        } else {
-                            output.push_str(" as PropType<");
-                        }
-                        // Normalize multi-line types to single line
-                        let normalized: String =
-                            String::from(ts_type.split_whitespace().collect::<Vec<_>>().join(" "));
-                        output.push_str(&normalized);
-                        output.push('>');
-                    }
-                    if prop_type.optional {
-                        output.push_str(", required: false");
-                    }
-                    if prop_type.skip_check {
-                        output.push_str(", skipCheck: true");
-                    }
-                    output.push_str(" },\n");
-                }
-                output.push_str("  },\n");
-            }
-        } else if !props_macro.args.is_empty() {
-            output.push_str("  props: ");
-            output.push_str(&props_macro.args);
-            output.push_str(",\n");
-        }
-    }
-}
-
-fn destructured_props_runtime_decl(destructure: &PropsDestructuredBindings) -> String {
-    let mut decl = String::from("{ ");
-    for (i, key) in destructure.keys.iter().enumerate() {
-        if i > 0 {
-            decl.push_str(", ");
-        }
-        decl.push_str(key.as_str());
-        decl.push_str(": {}");
-    }
-    decl.push_str(" }");
-    decl
 }
 
 /// Collect model names from defineModel calls.
@@ -520,7 +384,7 @@ fn emit_emits_definition(output: &mut TextBuf, ctx: &ScriptCompileContext, model
 #[expect(clippy::too_many_arguments, reason = "independent compile inputs")]
 fn build_returned_bindings(
     ctx: &mut ScriptCompileContext,
-    _has_props_destructure: bool,
+    props_destructure: crate::types::PropsDestructure,
     props_binding_names: &FxHashSet<String>,
     emit_binding_name: &Option<String>,
     imports: &[String],
@@ -574,7 +438,16 @@ fn build_returned_bindings(
             !compiler_macros.contains(name.as_str())
                 && !destructured_prop_locals.contains(*name)
                 && !props_binding_names.contains(*name)
-                && !typed_prop_names.contains(*name)
+                && (if props_destructure == crate::types::PropsDestructure::False
+                    || ctx.macros.with_defaults.is_some()
+                {
+                    !matches!(
+                        ctx.bindings.bindings.get(name.as_str()),
+                        Some(BindingType::Props | BindingType::PropsAliased)
+                    )
+                } else {
+                    !typed_prop_names.contains(*name)
+                })
                 && (!imported_identifier_set.contains(*name)
                     || runtime_used_identifiers.contains(*name)
                     || template_content.is_none())

@@ -9,8 +9,8 @@ import { after } from "node:test";
 // runtime_source unit. Both observers execute that same dependency-free body.
 const pins = {
   validator: "866f0e42210ce4264432883dcff21f855af86a04577945ef1a0167b0b57462c9",
-  runtime: "981018ed328fec6cdefef3eac6ac505b5fd06dfc0e20f07c789691d87407103a",
-  assembled: "a39b4623eb0c561f922dd40a0a80fee62c9d33beeacb5630154136025fc2bb5b",
+  runtime: "43a8b2e0a13a77fe35f3821a26e7aea1665806077ef0d3c718aac26c147b35fb",
+  assembled: "54533f26e396fac7fd90db0fe22ffffcde13a35189d94b2a117a42c4199ae720",
 } as const;
 // Statically spliced modules and the lazily imported config plugin host, in the
 // native config-runtime assembly order (runtime_source.rs `OWNED`, `PLUGIN_HOST`).

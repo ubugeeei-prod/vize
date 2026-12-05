@@ -328,10 +328,22 @@ fn destructure(script: &str) -> Option<(Destructure, Kinds)> {
 }
 
 #[test]
-fn props_destructure_binds_locals_like_vue() {
-    use SetupBindingKind::{Props, PropsAliased, SetupReactiveConst};
+fn with_defaults_captures_follow_vue_binding_kinds() {
     let script = "const { a, b: c = 1, 'd-e': f, \"g\": g = () => 1, ...rest } =\n\
         withDefaults(defineProps<{ a: 1 }>(), {})";
+    let bindings =
+        ["a", "c", "f", "g", "rest"].map(|name| (text(name), SetupBindingKind::SetupConst));
+    assert_eq!(
+        destructure(script),
+        Some(((Vec::new(), None), (bindings.to_vec(), Vec::new())))
+    );
+}
+
+#[test]
+fn direct_props_destructure_binds_aliases_and_rest_like_vue() {
+    use SetupBindingKind::{Props, PropsAliased, SetupReactiveConst};
+    let script = "const { a, b: c = 1, 'd-e': f, \"g\": g = () => 1, ...rest } =\n\
+        defineProps<{ a: 1 }>()";
     let fields = vec![
         (text("a"), text("a"), None),
         (text("b"), text("c"), Some(text("1"))),
@@ -444,4 +456,31 @@ fn reactive_sources_follow_the_initializing_call() {
     assert_eq!(sources, expected.to_vec());
     assert!(Model.reads_value() && Ref.reads_value());
     assert!(!Props.reads_value());
+}
+
+#[test]
+fn props_callee_parentheses_keep_macros_but_typescript_callees_are_runtime() {
+    let bare = destructure("const { count } = defineProps<{ count: number }>()");
+    assert_eq!(
+        destructure("const { count } = ((defineProps))<{ count: number }>()"),
+        bare
+    );
+    for init in [
+        "defineProps!()",
+        "(defineProps as typeof defineProps)()",
+        "(defineProps satisfies typeof defineProps)()",
+        "defineProps?.()",
+    ] {
+        let script = cstr!("const {{ count }} = {init}");
+        assert_eq!(
+            destructure(&script),
+            Some((
+                (Vec::new(), None),
+                (
+                    vec![(text("count"), SetupBindingKind::SetupMaybeRef)],
+                    Vec::new()
+                )
+            ))
+        );
+    }
 }

@@ -254,7 +254,7 @@ const x = ref(1)
 
     #[test]
     fn test_with_defaults_trailing_semicolon() {
-        // withDefaults with trailing semicolon
+        let expected = include_str!("snapshots/with-defaults-capture-14447.expected.txt");
         let content = r#"
 import { ref } from 'vue'
 
@@ -269,7 +269,7 @@ const { msg, count } = withDefaults(defineProps<Props>(), {
 const x = ref(1)
 "#;
         let output = compile_setup(content);
-        insta::assert_snapshot!(output.as_str());
+        assert_eq!(output.as_str(), expected);
     }
 
     /// Helper to compile with no template (empty render_body)
