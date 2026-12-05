@@ -290,7 +290,7 @@ jobs:
 
   selected-host-native-producer:
     if: github.event_name == 'workflow_dispatch' && inputs.host_only && inputs.target == 'darwin-arm64'
-    name: Temporary exact-source coverage stack diagnostic
+    name: Temporary original coverage frame diagnostic
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 50
     env:
@@ -319,6 +319,20 @@ jobs:
           ref: dd72238f11413e2a753d81783a6ba245fe46431a
           fetch-depth: 2
           persist-credentials: false
+      - name: Provision GDB before compiling the original test
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/recorded-stack-probe/evidence"
+          dpkg-query -W libc6 > "$RUNNER_TEMP/recorded-stack-probe/evidence/libc-before.txt"
+          if ! command -v gdb >/dev/null 2>&1; then
+            sudo apt-get update > "$RUNNER_TEMP/recorded-stack-probe/evidence/apt-update.log" 2>&1
+            sudo apt-get install --yes --no-install-recommends --no-upgrade gdb > "$RUNNER_TEMP/recorded-stack-probe/evidence/apt-gdb.log" 2>&1
+          fi
+          dpkg-query -W libc6 > "$RUNNER_TEMP/recorded-stack-probe/evidence/libc-after.txt"
+          cmp "$RUNNER_TEMP/recorded-stack-probe/evidence/libc-before.txt" "$RUNNER_TEMP/recorded-stack-probe/evidence/libc-after.txt"
+          gdb --version > "$RUNNER_TEMP/recorded-stack-probe/evidence/gdb-preflight-version.txt"
+          gdb -q -nx -batch -ex 'python import gdb,json; print("gdb-python-ready")'
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
         with:
           version: 1.8.0
@@ -344,7 +358,7 @@ jobs:
         with: { tool: "cargo-llvm-cov@0.8.7,cargo-nextest@0.9.146" }
       - name: Provision the locked Full Rust native runtime
         run: node tools/support/compat/github/full-rust-runtime.ts
-      - name: Observe untreated original then test-only phase overlay
+      - name: Observe the exact Nextest child under GDB
         shell: bash
         env:
           VIZE_NATIVE_SYNTAX_CAPTURE_DIR: ${{ runner.temp }}/source-coverage-native-syntax
@@ -355,7 +369,15 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: recorded-stack-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: recorded-stack-frame-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/recorded-stack-probe/evidence/
           if-no-files-found: error
+          retention-days: 14
+      - name: Preserve the exact original subject remotely
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: recorded-stack-original-elf-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/recorded-stack-probe/original-subject.bin.gz
+          if-no-files-found: warn
           retention-days: 14
