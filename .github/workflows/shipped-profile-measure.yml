@@ -10,7 +10,6 @@ jobs:
     env:
       DRIVER_SHA: ${{ github.workflow_sha }}
       PRODUCT_ROOT: ${{ github.workspace }}/product
-      EVIDENCE_ROOT: ${{ runner.temp }}/kernel-prefix-syscall-investigation
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -28,6 +27,8 @@ jobs:
           package-manager-cache: false
       - name: Trace the unchanged positive fixture once
         timeout-minutes: 6
+        env:
+          EVIDENCE_ROOT: ${{ runner.temp }}/kernel-prefix-syscall-investigation
         run: node driver/tools/benchmarks/observers/kernel_prefix_syscalls/capture.ts
       - name: Retain every raw stream and authored kernel packet
         if: always()
