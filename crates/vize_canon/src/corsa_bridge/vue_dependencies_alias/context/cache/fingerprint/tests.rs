@@ -36,7 +36,7 @@ fn overlays<'a>(
 #[test]
 fn dependency_open_edit_close_and_new_failed_probe_follow_exact_buffer_bytes() {
     let directory = tempfile::tempdir().unwrap();
-    let root = directory.path().canonicalize().unwrap();
+    let root = vize_carton::path::canonicalize_non_verbatim(directory.path());
     std::fs::write(root.join("Dependency.vue"), "disk").unwrap();
     assert!(!root.join("Missing.vue").exists());
     let states = [None, Some("first"), Some("other")];
@@ -61,7 +61,7 @@ fn dependency_open_edit_close_and_new_failed_probe_follow_exact_buffer_bytes() {
 #[test]
 fn ten_thousand_unrelated_buffers_and_host_edits_do_not_invalidate_dependencies() {
     let directory = tempfile::tempdir().unwrap();
-    let root = directory.path().canonicalize().unwrap();
+    let root = vize_carton::path::canonicalize_non_verbatim(directory.path());
     let mut before = overlays(&root, Some("dependency"), None);
     before.insert(root.join("Host.vue"), "old host");
     let mut stored = captured(&root, &before);
