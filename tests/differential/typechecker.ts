@@ -19,6 +19,10 @@ import {
   type ListenerDiagnosticAuthority,
 } from "./typechecker-listener-events.ts";
 import {
+  selectFixHistoryAuthorities,
+  type FixHistoryDiagnosticAuthority,
+} from "./typechecker-fix-history.ts";
+import {
   packOptions,
   packCases,
   TYPECHECKER_TESTS,
@@ -56,7 +60,10 @@ export type TypecheckerCase = {
   inputs: Array<Artifact & { file: string }>;
   dialectCoverage: DialectCoverage;
   diagnostics: Diagnostic[];
-  diagnosticAuthority?: ArtDiagnosticAuthority | ListenerDiagnosticAuthority;
+  diagnosticAuthority?:
+    | ArtDiagnosticAuthority
+    | ListenerDiagnosticAuthority
+    | FixHistoryDiagnosticAuthority;
 };
 type Pack = {
   version: number;
@@ -237,12 +244,15 @@ export function loadTypecheckerManifest(manifestPath: string) {
   }
   return {
     ...loaded,
-    cases: cases.map((fixture) =>
-      fixture.pack === artDisplayPack
-        ? selectArtDiagnosticAuthority(root, fixture)
-        : fixture.pack === listenerEventPack
-          ? selectListenerEventAuthority(root, fixture)
-          : fixture,
+    cases: selectFixHistoryAuthorities(
+      root,
+      cases.map((fixture) =>
+        fixture.pack === artDisplayPack
+          ? selectArtDiagnosticAuthority(root, fixture)
+          : fixture.pack === listenerEventPack
+            ? selectListenerEventAuthority(root, fixture)
+            : fixture,
+      ),
     ),
   };
 }
