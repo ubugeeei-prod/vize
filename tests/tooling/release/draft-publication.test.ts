@@ -139,6 +139,7 @@ const assetFile = (name: string, text = "same") => ({ name, read: () => Buffer.f
 function assetApi(
   options: {
     published?: boolean;
+    prerelease?: boolean;
     create?: boolean;
     stale?: boolean;
     noDigest?: boolean;
