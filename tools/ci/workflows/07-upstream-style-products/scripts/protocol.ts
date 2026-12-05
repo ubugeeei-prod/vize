@@ -1,5 +1,5 @@
-export const coreSource = "5ad1110fff976352280fc4d4c3fba27041f82dc6";
-export const coreTree = "940bbdc52781f14fd892094637e674ea27591bba";
+export const coreSource = "9a4482353b98a74d9997d1291a626024b6dfe066";
+export const coreTree = "f94e33a6fd99b2ac338a20d77917899aa48f2e2b";
 // This product child already owns all seven enforced helper registrations.
 export const registryBaseSource = coreSource;
 export const nodeVersion = "v24.14.0";
