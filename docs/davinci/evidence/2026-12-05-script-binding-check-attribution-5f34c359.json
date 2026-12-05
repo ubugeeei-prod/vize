@@ -447,5 +447,112 @@
     }
   ],
   "retainedInputCandidateDifferencesAfterOnlyObservedCachePrefixNormalization": {},
-  "scope": "Attribution only. Original root-process Callgrind counts exclude exec-child Go work. Lifetimes include strace overhead, not native CPU or elapsed acceptance. Cache snapshots are after the CLI exits; build-info outputs excluded from input-candidate comparisons, and external inputs are not wholly captured here. Full negative/repair controls remain separate raw evidence. Ordinary dc1 check-max +14.3008% remains unresolved."
+  "scope": "Attribution only. Original root-process Callgrind counts exclude exec-child Go work. Lifetimes include strace overhead, not native CPU or elapsed acceptance. Cache snapshots are after the CLI exits; build-info outputs excluded from input-candidate comparisons, and external inputs are not wholly captured here. Full negative/repair controls remain separate raw evidence. Ordinary dc1 check-max +14.3008% remains unresolved.",
+  "allOriginalInvocationReceiptsVerified": 47,
+  "versionProbeReceiptsVerified": 5,
+  "completeOriginalDiagnosticPacketsVerified": 42,
+  "rootProfilePidVerifiedFromOriginalStderr": true,
+  "controlPacketCounts": {
+    "controls/head/raw/templateEvent-invalid": [
+      1,
+      1,
+      0
+    ],
+    "controls/head/raw/script-invalid": [
+      1,
+      1,
+      0
+    ],
+    "controls/head/raw/baseline-full": [
+      1001,
+      700,
+      0
+    ],
+    "controls/head/raw/templateProp-repaired": [
+      1,
+      0,
+      0
+    ],
+    "controls/head/raw/script-repaired": [
+      1,
+      0,
+      0
+    ],
+    "controls/head/raw/componentProp-invalid": [
+      2,
+      1,
+      0
+    ],
+    "controls/head/raw/componentProp-repaired": [
+      2,
+      0,
+      0
+    ],
+    "controls/head/raw/templateEvent-repaired": [
+      1,
+      0,
+      0
+    ],
+    "controls/head/raw/full-corpus-invalid": [
+      1002,
+      702,
+      0
+    ],
+    "controls/head/raw/templateProp-invalid": [
+      1,
+      1,
+      0
+    ],
+    "controls/base/raw/templateEvent-invalid": [
+      1,
+      1,
+      0
+    ],
+    "controls/base/raw/script-invalid": [
+      1,
+      1,
+      0
+    ],
+    "controls/base/raw/baseline-full": [
+      1001,
+      700,
+      0
+    ],
+    "controls/base/raw/templateProp-repaired": [
+      1,
+      0,
+      0
+    ],
+    "controls/base/raw/script-repaired": [
+      1,
+      0,
+      0
+    ],
+    "controls/base/raw/componentProp-invalid": [
+      2,
+      1,
+      0
+    ],
+    "controls/base/raw/componentProp-repaired": [
+      2,
+      0,
+      0
+    ],
+    "controls/base/raw/templateEvent-repaired": [
+      1,
+      0,
+      0
+    ],
+    "controls/base/raw/full-corpus-invalid": [
+      1002,
+      702,
+      0
+    ],
+    "controls/base/raw/templateProp-invalid": [
+      1,
+      1,
+      0
+    ]
+  },
+  "retainedNonBuildInfoInputCandidateFilesPerTask": 1027
 }
