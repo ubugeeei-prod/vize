@@ -26,7 +26,13 @@ import {
 
 type Job = {
   env?: Record<string, string>;
-  steps?: Array<{ name?: string; uses?: string; run?: string; with?: Record<string, unknown> }>;
+  steps?: Array<{
+    name?: string;
+    uses?: string;
+    run?: string;
+    env?: Record<string, string>;
+    with?: Record<string, unknown>;
+  }>;
 };
 
 // Real pinned topology: release metadata commits are siblings of main's later
@@ -288,8 +294,8 @@ test("the workflow publishes only the prepared body for the release tag commit",
     'node tools/support/release/github_release_notes.ts "$RELEASE_TAG" "$RELEASE_SHA" "$RUNNER_TEMP/release-notes.md"',
   );
   assert.equal(job.env?.RELEASE_SHA, "${{ needs.version.outputs.sha }}");
-  assert.equal(steps[create]?.with?.body_path, "${{ runner.temp }}/release-notes.md");
-  assert.equal(steps[create]?.with?.generate_release_notes, false);
+  assert.equal(steps[create]?.env?.RELEASE_NOTES_PATH, "${{ runner.temp }}/release-notes.md");
+  assert.match(steps[create]?.run ?? "", /\$VIZE_CI_FILES\/upload-assets\.ts/u);
   assert.ok(node >= 0 && node < notes && notes < create);
   const read = (file: string) => readFileSync(new URL(`../../../${file}`, import.meta.url), "utf8");
   const preflight = read(".github/workflows/release-contracts.yml");
