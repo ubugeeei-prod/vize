@@ -318,9 +318,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$ECOSYSTEM_CAPTURE_DIR"
-          git fetch --no-tags --depth=1 origin 8f5a4518f3cd97200bf9236d0d647cd275915d0c
-          git diff --name-only 8f5a4518f3cd97200bf9236d0d647cd275915d0c HEAD > "$ECOSYSTEM_CAPTURE_DIR/observer-paths.txt"
-          git diff 8f5a4518f3cd97200bf9236d0d647cd275915d0c HEAD > "$ECOSYSTEM_CAPTURE_DIR/observer.patch"
+          git fetch --no-tags --depth=1 origin 92bfa036e7f31feb38c7c88bb279bca6899c8e59
+          git diff --name-only 92bfa036e7f31feb38c7c88bb279bca6899c8e59 HEAD > "$ECOSYSTEM_CAPTURE_DIR/observer-paths.txt"
+          git diff 92bfa036e7f31feb38c7c88bb279bca6899c8e59 HEAD > "$ECOSYSTEM_CAPTURE_DIR/observer.patch"
           git status --porcelain > "$ECOSYSTEM_CAPTURE_DIR/status-before.txt"
           test ! -s "$ECOSYSTEM_CAPTURE_DIR/status-before.txt"
           git rev-parse HEAD > "$ECOSYSTEM_CAPTURE_DIR/observer-sha.txt"
