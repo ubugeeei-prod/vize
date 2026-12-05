@@ -24,7 +24,6 @@ jobs:
       VIZE_CI_FILES: ${{ github.workspace }}/.github/scripts/workflows/check
       NODE_OPTIONS: --disable-warning=DEP0040 --disable-warning=DEP0169
       VIZE_NUXT_CONFIG_ITERATIONS: "100"
-      VIZE_NATIVE_SYNTAX_CAPTURE_DIR: ${{ runner.temp }}/cached-static-results/native-syntax
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -61,6 +60,8 @@ jobs:
       - name: Install ordinary instruction collector
         run: . .github/scripts/workflows/level-instruction-counts/install-callgrind-and-matching-client-request-headers.sh
       - name: Execute ordinary source-pair coverage and cached emitter measurements
+        env:
+          VIZE_NATIVE_SYNTAX_CAPTURE_DIR: ${{ runner.temp }}/cached-static-results/native-syntax
         run: bash "${{ runner.temp }}/cached-static-driver/driver.sh"
       - name: Archive source observations and reports
         if: ${{ always() }}
