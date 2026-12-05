@@ -6,12 +6,16 @@ import {
   mkdtempSync,
   readFileSync,
   realpathSync,
+  renameSync,
   rmSync,
+  symlinkSync,
+  unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { collectOutput, runMain, type CollectedOutput } from "../command_io.ts";
+import { reportedNode } from "./reported_node_14459.ts";
 
 type Command = readonly [string, ...string[]];
 const VALID =
@@ -33,7 +37,11 @@ export async function verifyRelativeCorsaPath(
   };
   const run = async (label: string, command: Command, args: string[], cwd: string) => {
     const [exe, ...prefix] = command;
-    const output = await collectOutput(exe, [...prefix, ...args], { cwd });
+    const output = await collectOutput(exe, [...prefix, ...args], { cwd }).catch((error) => ({
+      status: -1,
+      stdout: "",
+      stderr: error instanceof Error ? (error.stack ?? error.message) : String(error),
+    }));
     results.push({ label, cwd, command: [exe, ...prefix, ...args], ...output });
     return output;
   };
@@ -44,6 +52,17 @@ export async function verifyRelativeCorsaPath(
     const bunVersion = await run("Bun identity", bun, ["--version"], temporary);
     assert.equal(bunVersion.status, 0, JSON.stringify(bunVersion));
     receipt.bun = bunVersion.stdout.trim();
+    assert.equal(process.platform, "win32");
+    const node = await reportedNode(join(temporary, "reported-node"));
+    const nodeIdentity = await run(
+      "reported Node identity",
+      [node.executable],
+      ["--version"],
+      temporary,
+    );
+    assert.equal(nodeIdentity.status, 0, JSON.stringify(nodeIdentity));
+    assert.equal(nodeIdentity.stdout.trim(), node.version);
+    receipt.cliNode = node;
     for (const compiler of ["7.0.2", "7.1.0-beta"]) {
       const project = join(temporary, compiler, "project with spaces");
       mkdirSync(project, { recursive: true });
@@ -86,14 +105,14 @@ export async function verifyRelativeCorsaPath(
       assert.ok(existsSync(absolute), `reported native runtime path is absent: ${absolute}`);
       const native = await run(`${compiler} native identity`, [absolute], ["--version"], project);
       assert.equal(native.status, 0, JSON.stringify(native));
-      const cli = join(project, "node_modules", "vize", "bin", "vize");
       const outcomes: Array<{ expected: number; result: CollectedOutput }> = [];
-      const check = async (label: string, path: string, expected: number) => {
+      const check = async (label: string, path: string, expected: number, cwd = project) => {
+        const cli = join(cwd, "node_modules", "vize", "bin", "vize");
         const result = await run(
           `${compiler} ${label}`,
-          [process.execPath],
+          [node.executable],
           [cli, "check", "--format", "json", "--corsa-path", path],
-          project,
+          cwd,
         );
         outcomes.push({ expected, result });
       };
@@ -108,6 +127,26 @@ export async function verifyRelativeCorsaPath(
       await check("580 files negative control", relative, 1);
       writeFileSync(join(project, "Case000.vue"), VALID);
       await check("580 files repaired", relative, 0);
+      const junction = join(temporary, `${compiler} junction`);
+      symlinkSync(project, junction, "junction");
+      try {
+        await check("580 files junction relative", relative, 0, junction);
+        await check("580 files junction absolute", resolve(junction, relative), 0, junction);
+      } finally {
+        unlinkSync(junction);
+      }
+      const longParent = join(temporary, compiler, ...Array(14).fill("nested-project-directory"));
+      mkdirSync(longParent, { recursive: true });
+      const longProject = join(longParent, "project with spaces");
+      renameSync(project, longProject);
+      assert.ok(longProject.length > 260, `long path control is too short: ${longProject}`);
+      receipt[`${compiler} longProject`] = longProject;
+      await check("580 files long path relative", relative, 0, longProject);
+      await check("580 files long path absolute", resolve(longProject, relative), 0, longProject);
+      writeFileSync(join(longProject, "Case000.vue"), INVALID);
+      await check("580 files long path negative control", relative, 1, longProject);
+      writeFileSync(join(longProject, "Case000.vue"), VALID);
+      await check("580 files long path repaired", relative, 0, longProject);
       // Preserve every command before refusing a failed diagnostic reproduction.
       for (const { expected, result } of outcomes) {
         assert.equal(result.status, expected, JSON.stringify(result));
