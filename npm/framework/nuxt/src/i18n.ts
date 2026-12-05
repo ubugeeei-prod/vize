@@ -320,15 +320,8 @@ export function injectNuxtI18nHelpers(code: string, id = DEFAULT_PARSE_ID): stri
     }
 
     const declarationStart = getNodeStart(existing.declaration);
-    const declarationEnd = getNodeEnd(existing.declaration);
     const patternStart = getNodeStart(existing.pattern);
-    const patternEnd = getNodeEnd(existing.pattern);
-    if (
-      declarationStart == null ||
-      declarationEnd == null ||
-      patternStart == null ||
-      patternEnd == null
-    ) {
+    if (declarationStart == null || patternStart == null) {
       return code;
     }
 
@@ -340,16 +333,25 @@ export function injectNuxtI18nHelpers(code: string, id = DEFAULT_PARSE_ID): stri
       );
     }
 
-    const merged = code.slice(patternStart + 1, patternEnd - 1).trim();
-    const nextDestructure = merged
-      ? `${merged}, ${missingSpecifiers.join(", ")}`
-      : missingSpecifiers.join(", ");
+    const properties = Array.isArray(existing.pattern.properties)
+      ? existing.pattern.properties.filter(isNode)
+      : [];
+    const rest = properties.find((property) => property.type === "RestElement");
+    const lastProperty = properties.at(-1);
+    const bindingInsertAt = rest
+      ? getNodeStart(rest)
+      : lastProperty
+        ? getNodeEnd(lastProperty)
+        : patternStart + 1;
+    if (bindingInsertAt == null) {
+      return code;
+    }
 
-    return (
-      code.slice(0, declarationStart) +
-      `const { ${nextDestructure} } = useI18n();` +
-      code.slice(declarationEnd)
-    );
+    // Only edit the binding pattern: the declaration can carry composer options,
+    // type arguments, annotations, comments and additional variable declarators.
+    const helpers = missingSpecifiers.join(", ");
+    const addition = rest ? `${helpers}, ` : lastProperty ? `, ${helpers}` : ` ${helpers} `;
+    return code.slice(0, bindingInsertAt) + addition + code.slice(bindingInsertAt);
   }
 
   return (
