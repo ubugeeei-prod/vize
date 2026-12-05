@@ -18,7 +18,7 @@ export const ORIGINAL_INLINE_STYLE_WIRES = [
   {
     id: "h3-inline-style-component-static-only-5989",
     history: "3932cf3e2451adb066b600c51a63c1164228fe0b",
-    source: "<MyComponent style=\"color:red\" :style=\"styles\" />",
+    source: '<MyComponent style="color:red" :style="styles" />',
     filename: "History.vue",
     entry: "template",
     rule: "vue/no-inline-style",
