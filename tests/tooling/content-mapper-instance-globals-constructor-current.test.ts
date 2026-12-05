@@ -101,9 +101,11 @@ test("historical authority rows and authored cases stay independent of the succe
       authority: { ...fixture.authority, files: rows },
     }),
   );
-  const cases = structuredClone(fixture.cases);
-  cases[0]!.source += " ";
-  assert.throws(() => assertCurrentConstructorPackets({ ...fixture, cases }));
+  for (const field of ["source", "globals"] as const) {
+    const cases = structuredClone(fixture.cases);
+    cases[0]![field] += " ";
+    assert.throws(() => assertCurrentConstructorPackets({ ...fixture, cases }));
+  }
   const missing = new Map(fixture.files);
   missing.delete(CURRENT_PACKETS);
   assert.throws(() => assertCurrentConstructorPackets({ ...fixture, files: missing }));
