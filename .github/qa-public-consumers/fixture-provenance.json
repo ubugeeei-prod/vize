@@ -1,0 +1,14 @@
+[
+  {
+    "revision": "c3c3f8272a8292f86fc136fef44cb250591db1fc",
+    "source": "tests/_fixtures/differential/typechecker/content-mapper-slot-name",
+    "destination": "mapper-slot-name",
+    "files": 17
+  },
+  {
+    "revision": "2fae8ac0cc01eb81014fec382dd8b7d0d13110e6",
+    "source": "tests/_fixtures/differential/typechecker/content-mapper-slot-outlet-required-props",
+    "destination": "mapper-required-props",
+    "files": 4
+  }
+]

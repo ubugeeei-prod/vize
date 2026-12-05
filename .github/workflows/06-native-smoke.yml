@@ -296,14 +296,33 @@ jobs:
 
   selected-host-native-producer:
     if: github.event_name == 'workflow_dispatch' && inputs.host_only && inputs.target == 'darwin-arm64'
-    name: Selected native producer (darwin-arm64)
-    runs-on: blacksmith-12vcpu-macos-15
-    timeout-minutes: 30
+    name: Published v0.841.0 consumer (${{ matrix.consumer }}, Node 24)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
     strategy:
+      fail-fast: false
       matrix:
-        include:
-          - runner: blacksmith-12vcpu-macos-15
-            target: darwin-arm64
-            msvc_arch: amd64
-    env: *native-host-env
-    steps: *native-host-steps
+        consumer: [core, nuxt, editor]
+    env:
+      PUBLIC_VERSION: 0.841.0
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          sparse-checkout: .github/qa-public-consumers
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
+        with:
+          version: 1.8.0
+          node-version: 24.14.0
+          cache: false
+          run-install: false
+      - name: Observe exact public packages in a fresh consumer
+        run: node .github/qa-public-consumers/batch.mjs "${{ matrix.consumer }}"
+      - name: Preserve raw public consumer evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: public-v841-${{ matrix.consumer }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/public-evidence-${{ matrix.consumer }}
+          if-no-files-found: error
+          retention-days: 14

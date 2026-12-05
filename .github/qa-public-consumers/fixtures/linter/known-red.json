@@ -1,0 +1,85 @@
+[
+  {
+    "file": "MarkedComponent.ts",
+    "messages": [
+      {
+        "ruleId": "script/return-in-computed-property",
+        "ruleDocsPath": "docs/content/rules/reference/script-return-in-computed-property.md",
+        "severity": 2,
+        "message": "[vize:script/return-in-computed-property] Expected to return a value in this computed property.",
+        "line": 2,
+        "column": 42,
+        "endLine": 2,
+        "endColumn": 51,
+        "help": "A computed getter must return the derived value. Add a return that yields a value on every path through the getter."
+      }
+    ],
+    "errorCount": 1,
+    "warningCount": 0
+  },
+  {
+    "file": "Mixed.ts",
+    "messages": [
+      {
+        "ruleId": "script/return-in-computed-property",
+        "ruleDocsPath": "docs/content/rules/reference/script-return-in-computed-property.md",
+        "severity": 2,
+        "message": "[vize:script/return-in-computed-property] Expected to return a value in this computed property.",
+        "line": 1,
+        "column": 34,
+        "endLine": 1,
+        "endColumn": 56,
+        "help": "A computed getter must return the derived value. Add a return that yields a value on every path through the getter."
+      },
+      {
+        "ruleId": "script/return-in-computed-property",
+        "ruleDocsPath": "docs/content/rules/reference/script-return-in-computed-property.md",
+        "severity": 2,
+        "message": "[vize:script/return-in-computed-property] Expected to return a value in this computed property.",
+        "line": 2,
+        "column": 51,
+        "endLine": 2,
+        "endColumn": 69,
+        "help": "A computed getter must return the derived value. Add a return that yields a value on every path through the getter."
+      }
+    ],
+    "errorCount": 2,
+    "warningCount": 0
+  },
+  {
+    "file": "OrdinaryConfig.ts",
+    "messages": [
+      {
+        "ruleId": "script/return-in-computed-property",
+        "ruleDocsPath": "docs/content/rules/reference/script-return-in-computed-property.md",
+        "severity": 2,
+        "message": "[vize:script/return-in-computed-property] Expected to return a value in this computed property.",
+        "line": 1,
+        "column": 41,
+        "endLine": 1,
+        "endColumn": 63,
+        "help": "A computed getter must return the derived value. Add a return that yields a value on every path through the getter."
+      }
+    ],
+    "errorCount": 1,
+    "warningCount": 0
+  },
+  {
+    "file": "SetupConfig.vue",
+    "messages": [
+      {
+        "ruleId": "script/return-in-computed-property",
+        "ruleDocsPath": "docs/content/rules/reference/script-return-in-computed-property.md",
+        "severity": 2,
+        "message": "[vize:script/return-in-computed-property] Expected to return a value in this computed property.",
+        "line": 2,
+        "column": 34,
+        "endLine": 2,
+        "endColumn": 56,
+        "help": "A computed getter must return the derived value. Add a return that yields a value on every path through the getter."
+      }
+    ],
+    "errorCount": 1,
+    "warningCount": 0
+  }
+]

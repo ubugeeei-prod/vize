@@ -1,0 +1,114 @@
+{
+  "schema": "vize.qa.public-consumer-expectations",
+  "version": "0.841.0",
+  "sourceTagCommit": "c1196a3c8eae6859fe7e54e465add1cf105b76d8",
+  "sourceParentCommit": "ae7d2462076f49fdfed946c9ecc96b727e0111ae",
+  "note": "Expected unfixed baseline. Matching known-red proves reproduction, not release acceptance. Future exact versions require a reviewed separate expectation file, using merged PR ancestry per case. Initializer signature is provisional until public observation.",
+  "cases": {
+    "compiler-14438": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14438
+      ],
+      "signature": "Four compileSfc modes: errors=[], warnings=[], emitted default export; NAPI has no error loc."
+    },
+    "formatter-14433": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14433
+      ],
+      "signature": "check status1; write status0; exact broken47-byte CoffeeScript rewrite."
+    },
+    "linter-14435": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14435
+      ],
+      "signature": "Complete known-red four-file lint packet matches recorded baseline."
+    },
+    "mapper-14436": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14436
+      ],
+      "signature": "Both noImplicitAny modes status0, empty stdout/stderr; expected fixed TS2741 x2."
+    },
+    "mapper-14441": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14441
+      ],
+      "signature": "Both noImplicitAny modes status0, empty stdout/stderr across16 inputs; fixed TS2345 x5 controls11."
+    },
+    "lsp-14431": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14431
+      ],
+      "signature": "Initialized live session silently drops3 reserved requests; shutdown still responds and exits0."
+    },
+    "vite-14434": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14434
+      ],
+      "signature": "Successful public build/import; dependency CE has no inline styles."
+    },
+    "editor-14428-conditional": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14428
+      ],
+      "signature": "ERR_ASSERTION Require.vue selected where Import.vue required."
+    },
+    "editor-14428-linked-control": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14428
+      ],
+      "signature": "Public baseline preserves originalPath for both linked re-export markers."
+    },
+    "editor-14439-trust": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14439
+      ],
+      "signature": "ERR_ASSERTION: no discoverContentMappers call after trust event."
+    },
+    "nuxt-composer": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14429
+      ],
+      "signature": "HTTP500 with exact count is not defined symptom; local options/sibling dropped."
+    },
+    "nuxt-exported": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14440
+      ],
+      "signature": "HTTP200 exact marker global welcome, authored helper shadowed."
+    },
+    "nuxt-computed": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14429
+      ],
+      "signature": "HTTP500 with exact $t temporal dead zone symptom."
+    },
+    "nuxt-initializer": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14429
+      ],
+      "signature": "Provisional source-predicted baseline: HTTP200 marker localLabel|en; preserve unexpected actual rather than broad500 acceptance."
+    },
+    "compiler-14446": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14446
+      ],
+      "signature": "Stock Vue oracle equals pinned complete HTML; native errors/warnings empty, eval succeeds, actual HTML exactly differs by missing4 child slotted markers."
+    }
+  }
+}
