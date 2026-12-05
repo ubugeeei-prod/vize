@@ -21,6 +21,14 @@ fn escaped_string_props_and_destructure_aliases_reach_every_template_backend() {
             BTreeMap::new(),
         ),
         (
+            r"const { ['mes\u0073age']: local } = defineProps({ message: String });",
+            BTreeMap::from([
+                ("message", BindingType::Props),
+                ("local", BindingType::PropsAliased),
+            ]),
+            BTreeMap::from([("local", "message")]),
+        ),
+        (
             r"defineProps({ 'mes\u0073age': String });",
             BTreeMap::from([("message", BindingType::Props)]),
             BTreeMap::new(),

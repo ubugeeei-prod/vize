@@ -42,16 +42,17 @@ for (const oracle of [
     assert.equal(createRequire(serverPackage).resolve("vue/package.json"), vuePackage);
     const compiler = vueRequire("@vue/compiler-sfc");
     assert.equal(compiler.version, oracle.version);
-    const parsed = compiler.parse(read("Layout.vue.txt").toString("utf8"), {
-      filename: "Layout.vue",
-    });
-    assert.deepEqual(parsed.errors, []);
-    const script = compiler.compileScript(parsed.descriptor, { id: "Layout.vue" });
-    assert.deepEqual(script.bindings, {
-      message: "props",
-      local: "props-aliased",
-      __propsAliases: { local: "message" },
-    });
+    for (const key of ["'mes\\u0073age'", "['mes\\u0073age']"]) {
+      const source = read("Layout.vue.txt").toString("utf8").replace("'mes\\u0073age'", key);
+      const parsed = compiler.parse(source, { filename: "Layout.vue" });
+      assert.deepEqual(parsed.errors, []);
+      const script = compiler.compileScript(parsed.descriptor, { id: "Layout.vue" });
+      assert.deepEqual(script.bindings, {
+        message: "props",
+        local: "props-aliased",
+        __propsAliases: { local: "message" },
+      });
+    }
     assert.deepEqual(packet.bindings, {
       bindings: { message: "props", local: "props-aliased" },
       isScriptSetup: true,
