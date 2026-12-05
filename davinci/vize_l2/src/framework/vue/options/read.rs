@@ -14,6 +14,8 @@ use oxc_ast::ast::{
 use oxc_span::GetSpan;
 use vize_l0::Span;
 
+mod completeness;
+pub(super) use completeness::ObjectId;
 mod returns;
 
 /// A member key: the name text and the key as written.
@@ -66,7 +68,7 @@ impl Group {
 /// An object literal the arena holds, or a same-file name for one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum Target<'a> {
-    Object(usize),
+    Object(ObjectId),
     Binding(&'a str),
 }
 
@@ -98,7 +100,7 @@ pub(super) struct Object<'a> {
 pub(super) struct Declarator<'a> {
     pub(super) name: &'a str,
     /// The initializer unwrapped to an object literal.
-    pub(super) object: Option<usize>,
+    pub(super) object: Option<ObjectId>,
     /// The options the initializer declares through component wrappers.
     pub(super) options: Option<Target<'a>>,
 }
@@ -122,7 +124,11 @@ pub(super) enum Export<'a> {
 pub(super) type Authored<'f> = &'f mut dyn FnMut(oxc_span::Span) -> Span;
 
 impl<'a> Reads<'a> {
-    pub(super) fn statement(&mut self, statement: &Statement<'a>, authored: Authored<'_>) {
+    pub(super) fn statement<const TRACK: bool>(
+        &mut self,
+        statement: &Statement<'a>,
+        authored: Authored<'_>,
+    ) {
         match statement {
             Statement::VariableDeclaration(declaration) => {
                 for declarator in &declaration.declarations {
@@ -133,13 +139,13 @@ impl<'a> Reads<'a> {
                     };
                     let object = match wrapped(init) {
                         Expression::ObjectExpression(object) => {
-                            Some(self.object(object, true, authored))
+                            Some(self.object::<TRACK>(object, true, authored))
                         }
                         _ => None,
                     };
                     let options = match object {
                         Some(index) => Some(Target::Object(index)),
-                        None => self.component(init, authored),
+                        None => self.component::<TRACK>(init, authored),
                     };
                     self.declarators.push(Declarator {
                         name: id.name.as_str(),
@@ -150,23 +156,23 @@ impl<'a> Reads<'a> {
             }
             Statement::ExportDefaultDeclaration(export) => {
                 if let Some(read) = class::exported(&export.declaration) {
-                    let read = class::read(self, read, authored);
+                    let read = class::read::<TRACK>(self, read, authored);
                     self.exports.push(Export::Class(read));
                     return;
                 }
                 let options = match &export.declaration {
                     ExportDefaultDeclarationKind::ObjectExpression(object) => {
-                        Some(Target::Object(self.object(object, true, authored)))
+                        Some(Target::Object(self.object::<TRACK>(object, true, authored)))
                     }
                     ExportDefaultDeclarationKind::CallExpression(call) => {
-                        self.wrapper(call, authored)
+                        self.wrapper::<TRACK>(call, authored)
                     }
                     ExportDefaultDeclarationKind::Identifier(id) => {
                         Some(Target::Binding(id.name.as_str()))
                     }
                     other => other
                         .as_expression()
-                        .and_then(|expression| self.component(expression, authored)),
+                        .and_then(|expression| self.component::<TRACK>(expression, authored)),
                 };
                 self.exports.push(Export::Options(options));
             }
@@ -190,24 +196,47 @@ impl<'a> Reads<'a> {
 
     /// Reads an object literal into the arena: its static keys, and with
     /// `options` its option properties.
-    pub(super) fn object(
+    pub(super) fn object<const TRACK: bool>(
         &mut self,
         object: &ObjectExpression<'a>,
         options: bool,
         authored: Authored<'_>,
-    ) -> usize {
+    ) -> ObjectId {
         let mut keys = Vec::new();
         let mut groups = Vec::new();
+        let mut evidence = 0;
+        let mut seen_groups = 0u16;
         for property in &object.properties {
             let ObjectPropertyKind::ObjectProperty(property) = property else {
+                if TRACK {
+                    evidence |= ObjectId::UNOBSERVED_KEYS;
+                }
                 continue;
             };
+            if TRACK && completeness::prototype_setter(property) {
+                evidence |= ObjectId::UNOBSERVED_KEYS;
+                // This changes the prototype; it creates no own member key.
+                // Native declaration observations keep their original reading.
+                continue;
+            }
             let Some((name, entry)) = static_key(&property.key, property.computed, authored) else {
+                if TRACK {
+                    evidence |= ObjectId::UNOBSERVED_KEYS;
+                }
                 continue;
             };
             keys.push(entry);
             if options && let Some(group) = name.and_then(Group::named) {
-                let value = self.value(group, &property.value, authored);
+                let mut selection_unproven = false;
+                let value =
+                    self.value::<TRACK>(group, &property.value, authored, &mut selection_unproven);
+                if TRACK {
+                    let bit = 1u16 << (group as u32);
+                    if selection_unproven || seen_groups & bit != 0 {
+                        evidence |= ObjectId::selection_flag(group);
+                    }
+                    seen_groups |= bit;
+                }
                 groups.push((group, value));
             }
         }
@@ -216,7 +245,7 @@ impl<'a> Reads<'a> {
             keys,
             options: groups,
         });
-        self.objects.len() - 1
+        ObjectId::new::<TRACK>(self.objects.len() - 1, evidence)
     }
 
     fn keys(object: &ObjectExpression<'a>, authored: Authored<'_>) -> Vec<Entry> {
@@ -232,7 +261,13 @@ impl<'a> Reads<'a> {
             .collect()
     }
 
-    fn value(&mut self, group: Group, value: &Expression<'a>, authored: Authored<'_>) -> Value<'a> {
+    fn value<const TRACK: bool>(
+        &mut self,
+        group: Group,
+        value: &Expression<'a>,
+        authored: Authored<'_>,
+        selection_unproven: &mut bool,
+    ) -> Value<'a> {
         match group {
             Group::Props | Group::Inject => match wrapped(value) {
                 Expression::ArrayExpression(array) => {
@@ -266,7 +301,7 @@ impl<'a> Reads<'a> {
             },
             Group::Data | Group::AsyncData | Group::Setup => {
                 let mut candidates = Vec::new();
-                self.returned(value, authored, &mut candidates);
+                self.returned::<TRACK>(value, authored, &mut candidates, selection_unproven);
                 Value::Returned(candidates)
             }
             Group::Mixins => {
@@ -275,27 +310,37 @@ impl<'a> Reads<'a> {
                     for element in &array.elements {
                         if let Some(target) = element
                             .as_expression()
-                            .and_then(|element| self.target(element, authored))
+                            .and_then(|element| self.target::<TRACK>(element, authored))
                         {
                             targets.push(target);
+                        } else if TRACK {
+                            *selection_unproven = true;
                         }
                     }
+                } else if TRACK {
+                    *selection_unproven = true;
                 }
                 Value::Targets(targets)
             }
-            Group::Extends => Value::Targets(self.target(value, authored).into_iter().collect()),
+            Group::Extends => {
+                let target = self.target::<TRACK>(value, authored);
+                if TRACK && target.is_none() {
+                    *selection_unproven = true;
+                }
+                Value::Targets(target.into_iter().collect())
+            }
         }
     }
 
     /// A `mixins` element or the `extends` value.
-    fn target(
+    fn target<const TRACK: bool>(
         &mut self,
         expression: &Expression<'a>,
         authored: Authored<'_>,
     ) -> Option<Target<'a>> {
         match wrapped(expression) {
             Expression::ObjectExpression(object) => {
-                Some(Target::Object(self.object(object, true, authored)))
+                Some(Target::Object(self.object::<TRACK>(object, true, authored)))
             }
             Expression::Identifier(id) => Some(Target::Binding(id.name.as_str())),
             _ => None,
@@ -305,28 +350,32 @@ impl<'a> Reads<'a> {
     /// The options a component expression declares: an object literal, a
     /// `defineComponent(..)`/`Vue.extend(..)` call's first argument, or a
     /// same-file component name.
-    fn component(
+    fn component<const TRACK: bool>(
         &mut self,
         expression: &Expression<'a>,
         authored: Authored<'_>,
     ) -> Option<Target<'a>> {
         match wrapped(expression) {
             Expression::ObjectExpression(object) => {
-                Some(Target::Object(self.object(object, true, authored)))
+                Some(Target::Object(self.object::<TRACK>(object, true, authored)))
             }
-            Expression::CallExpression(call) => self.wrapper(call, authored),
+            Expression::CallExpression(call) => self.wrapper::<TRACK>(call, authored),
             Expression::Identifier(id) => Some(Target::Binding(id.name.as_str())),
             _ => None,
         }
     }
 
-    fn wrapper(&mut self, call: &CallExpression<'a>, authored: Authored<'_>) -> Option<Target<'a>> {
+    fn wrapper<const TRACK: bool>(
+        &mut self,
+        call: &CallExpression<'a>,
+        authored: Authored<'_>,
+    ) -> Option<Target<'a>> {
         if !is_component_wrapper(&call.callee) {
             return None;
         }
         match call.arguments.first()? {
             Argument::SpreadElement(_) => None,
-            argument => self.component(argument.to_expression(), authored),
+            argument => self.component::<TRACK>(argument.to_expression(), authored),
         }
     }
 }

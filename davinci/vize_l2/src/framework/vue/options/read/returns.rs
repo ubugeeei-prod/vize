@@ -10,11 +10,12 @@ use oxc_ast::ast::{
 };
 
 impl<'a> Reads<'a> {
-    pub(super) fn returned(
+    pub(super) fn returned<const TRACK: bool>(
         &mut self,
         value: &Expression<'a>,
         authored: Authored<'_>,
         out: &mut Vec<Target<'a>>,
+        selection_unproven: &mut bool,
     ) {
         let (statements, params, name) = match wrapped(value) {
             Expression::ArrowFunctionExpression(arrow) if arrow.expression => {
@@ -24,7 +25,12 @@ impl<'a> Reads<'a> {
                             out.push(Target::Binding(id.name.as_str()));
                         }
                     } else {
-                        self.candidate(&body.expression, authored, out);
+                        self.candidate::<TRACK>(
+                            &body.expression,
+                            authored,
+                            out,
+                            selection_unproven,
+                        );
                     }
                 }
                 return;
@@ -37,7 +43,9 @@ impl<'a> Reads<'a> {
                 None => return,
             },
             Expression::ObjectExpression(object) => {
-                out.push(Target::Object(self.object(object, false, authored)));
+                out.push(Target::Object(
+                    self.object::<TRACK>(object, false, authored),
+                ));
                 return;
             }
             Expression::Identifier(id) => {
@@ -55,16 +63,22 @@ impl<'a> Reads<'a> {
             && let Some(Statement::ReturnStatement(ret)) = statements.last()
             && let Some(Expression::Identifier(id)) = &ret.argument
         {
-            match local_object(statements, id.name.as_str(), id.span.start, true) {
+            match local_object::<TRACK>(
+                statements,
+                id.name.as_str(),
+                id.span.start,
+                true,
+                selection_unproven,
+            ) {
                 Ok(None) => {
                     out.push(Target::Binding(id.name.as_str()));
                     return;
                 }
                 Ok(Some(object)) => {
-                    let index = self.object(object, false, authored);
+                    let index = self.object::<TRACK>(object, false, authored);
                     if self
                         .objects
-                        .get(index)
+                        .get(index.index::<TRACK>())
                         .is_some_and(|read| read.keys.len() == object.properties.len())
                     {
                         out.push(Target::Object(index));
@@ -76,6 +90,9 @@ impl<'a> Reads<'a> {
             }
         }
         for statement in statements {
+            if TRACK && !selection_transparent(statement) {
+                *selection_unproven = true;
+            }
             if let Statement::ReturnStatement(ret) = statement
                 && let Some(argument) = &ret.argument
             {
@@ -88,13 +105,19 @@ impl<'a> Reads<'a> {
                     if statements.len() == 1 {
                         out.push(Target::Binding(id.name.as_str()));
                     } else {
-                        match local_object(statements, id.name.as_str(), id.span.start, false) {
+                        match local_object::<TRACK>(
+                            statements,
+                            id.name.as_str(),
+                            id.span.start,
+                            false,
+                            selection_unproven,
+                        ) {
                             Ok(None) => out.push(Target::Binding(id.name.as_str())),
                             Ok(Some(object)) => {
-                                let index = self.object(object, false, authored);
+                                let index = self.object::<TRACK>(object, false, authored);
                                 if !self
                                     .objects
-                                    .get(index)
+                                    .get(index.index::<TRACK>())
                                     .is_some_and(|read| read.keys.len() == object.properties.len())
                                 {
                                     return;
@@ -107,23 +130,39 @@ impl<'a> Reads<'a> {
                 } else {
                     // Preserve the original direct-object path, including
                     // arbitrarily many unrelated local declarations.
-                    self.candidate(argument, authored, out);
+                    self.candidate::<TRACK>(argument, authored, out, selection_unproven);
                 }
             }
         }
     }
 
-    fn candidate(
+    fn candidate<const TRACK: bool>(
         &mut self,
         expression: &Expression<'a>,
         authored: Authored<'_>,
         out: &mut Vec<Target<'a>>,
+        selection_unproven: &mut bool,
     ) {
         if let Expression::Identifier(id) = expression {
             out.push(Target::Binding(id.name.as_str()));
         } else if let Expression::ObjectExpression(object) = wrapped(expression) {
-            out.push(Target::Object(self.object(object, false, authored)));
+            out.push(Target::Object(
+                self.object::<TRACK>(object, false, authored),
+            ));
+        } else if TRACK {
+            *selection_unproven = true;
         }
+    }
+}
+
+fn selection_transparent(statement: &Statement<'_>) -> bool {
+    match statement {
+        Statement::VariableDeclaration(_)
+        | Statement::FunctionDeclaration(_)
+        | Statement::ClassDeclaration(_)
+        | Statement::EmptyStatement(_) => true,
+        Statement::ReturnStatement(ret) => ret.argument.is_some(),
+        _ => false,
     }
 }
 
@@ -198,11 +237,12 @@ enum LocalError {
 /// A lazy lookup borrows the original declaration; it does not collect names,
 /// invent L2 scopes or visit initializer subtrees that are not returned.
 #[inline(never)]
-fn local_object<'s, 'a>(
+fn local_object<'s, 'a, const TRACK: bool>(
     statements: &'s [Statement<'a>],
     name: &str,
     reference_at: u32,
     require_first_return: bool,
+    selection_unproven: &mut bool,
 ) -> Result<Option<&'s ObjectExpression<'a>>, LocalError> {
     let mut selected: Option<(&VariableDeclaration<'a>, usize, usize)> = None;
     let mut unknown = false;
@@ -240,7 +280,7 @@ fn local_object<'s, 'a>(
                     return Err(LocalError::EarlierReturn);
                 }
             }
-            other => unknown |= hoisted_var_binds(other, name),
+            other => unknown |= hoisted_var_binds::<TRACK>(other, name, selection_unproven),
         }
     }
     if unknown {
@@ -311,18 +351,35 @@ fn has_prototype_setter(object: &ObjectExpression<'_>) -> bool {
 
 /// Only `var` crosses a nested statement scope. Expressions, types, functions
 /// and classes are never visited: their declarations cannot escape here.
-fn hoisted_var_binds(mut statement: &Statement<'_>, name: &str) -> bool {
+fn hoisted_var_binds<const TRACK: bool>(
+    mut statement: &Statement<'_>,
+    name: &str,
+    selection_unproven: &mut bool,
+) -> bool {
     loop {
         statement = match statement {
             Statement::VariableDeclaration(declaration) => return var_binds(declaration, name),
+            Statement::ReturnStatement(_) => {
+                if TRACK {
+                    *selection_unproven = true;
+                }
+                return false;
+            }
             Statement::BlockStatement(block) => match block.body.as_slice() {
                 [only] => only,
-                body => return child_statements_bind(body, name),
+                body => return child_statements_bind::<TRACK>(body, name, selection_unproven),
             },
             Statement::IfStatement(branch) => {
                 if let Some(alternate) = &branch.alternate {
-                    return branching_statement_binds(&branch.consequent, name)
-                        || branching_statement_binds(alternate, name);
+                    return branching_statement_binds::<TRACK>(
+                        &branch.consequent,
+                        name,
+                        selection_unproven,
+                    ) || branching_statement_binds::<TRACK>(
+                        alternate,
+                        name,
+                        selection_unproven,
+                    );
                 }
                 &branch.consequent
             }
@@ -348,21 +405,18 @@ fn hoisted_var_binds(mut statement: &Statement<'_>, name: &str) -> bool {
                 &loop_.body
             }
             Statement::TryStatement(try_) => {
-                return child_statements_bind(&try_.block.body, name)
-                    || try_
-                        .handler
-                        .as_ref()
-                        .is_some_and(|handler| child_statements_bind(&handler.body.body, name))
-                    || try_
-                        .finalizer
-                        .as_ref()
-                        .is_some_and(|finalizer| child_statements_bind(&finalizer.body, name));
+                return child_statements_bind::<TRACK>(&try_.block.body, name, selection_unproven)
+                    || try_.handler.as_ref().is_some_and(|handler| {
+                        child_statements_bind::<TRACK>(&handler.body.body, name, selection_unproven)
+                    })
+                    || try_.finalizer.as_ref().is_some_and(|finalizer| {
+                        child_statements_bind::<TRACK>(&finalizer.body, name, selection_unproven)
+                    });
             }
             Statement::SwitchStatement(switch) => {
-                return switch
-                    .cases
-                    .iter()
-                    .any(|case| child_statements_bind(&case.consequent, name));
+                return switch.cases.iter().any(|case| {
+                    child_statements_bind::<TRACK>(&case.consequent, name, selection_unproven)
+                });
             }
             Statement::LabeledStatement(label) => &label.body,
             Statement::WithStatement(with) => &with.body,
@@ -371,16 +425,26 @@ fn hoisted_var_binds(mut statement: &Statement<'_>, name: &str) -> bool {
     }
 }
 
-fn child_statements_bind(body: &[Statement<'_>], name: &str) -> bool {
+fn child_statements_bind<const TRACK: bool>(
+    body: &[Statement<'_>],
+    name: &str,
+    selection_unproven: &mut bool,
+) -> bool {
     body.iter()
-        .any(|statement| branching_statement_binds(statement, name))
+        .any(|statement| branching_statement_binds::<TRACK>(statement, name, selection_unproven))
 }
 
 /// Linear single-child scopes use the loop above. Only an actual branching
 /// descent consumes another frame and needs stack headroom.
 #[inline(never)]
-fn branching_statement_binds(statement: &Statement<'_>, name: &str) -> bool {
-    vize_l0::ensure_sufficient_stack(|| hoisted_var_binds(statement, name))
+fn branching_statement_binds<const TRACK: bool>(
+    statement: &Statement<'_>,
+    name: &str,
+    selection_unproven: &mut bool,
+) -> bool {
+    vize_l0::ensure_sufficient_stack(|| {
+        hoisted_var_binds::<TRACK>(statement, name, selection_unproven)
+    })
 }
 
 fn for_left_binds(left: &ForStatementLeft<'_>, name: &str) -> bool {

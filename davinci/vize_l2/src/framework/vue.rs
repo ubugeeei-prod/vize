@@ -194,7 +194,8 @@ pub use ordinary::{
 mod options;
 pub use options::{
     ComponentOptions, ComponentShape, OptionKey, OptionMember, OptionMemberKind, OptionsAnalysis,
-    OptionsAnalysisIncomplete, OptionsCheckpoint, OptionsObserver,
+    OptionsAnalysisIncomplete, OptionsBindingAnalysis, OptionsBindingObserver, OptionsCheckpoint,
+    OptionsObserver,
 };
 
 mod setup;

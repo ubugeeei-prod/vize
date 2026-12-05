@@ -9,7 +9,7 @@
 
 use vize_l0::{Allocator, FxHashMap, SourceRoot, Span, String, ToCompactString, camelize, profile};
 use vize_l1::embed::{EmbedSource, syntax::parse_program_once};
-use vize_l2::framework::vue::{OptionMemberKind, OptionsObserver};
+use vize_l2::framework::vue::{OptionMemberKind, OptionsBindingObserver};
 use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
 
 use crate::compile::setup_facts::program_options;
@@ -84,7 +84,7 @@ fn observe_input<'a>(
     content: &'a str,
     input: ProgramInput<'_, 'a>,
 ) -> Option<BindingMetadata> {
-    let mut observer = OptionsObserver::new();
+    let mut observer = OptionsBindingObserver::new();
     L2IrProducer::new(arena, content)
         .ok()?
         .program_observed(input, ProgramScope::Nested, &mut observer)
@@ -106,6 +106,9 @@ fn observe_input<'a>(
             }
             OptionMemberKind::Filter => continue,
         };
+        if !facts.permits_binding(member.kind) {
+            continue;
+        }
         let name = content.get(member.name.start as usize..member.name.end as usize)?;
         let Some(name) = template_name(name, member.kind) else {
             continue;

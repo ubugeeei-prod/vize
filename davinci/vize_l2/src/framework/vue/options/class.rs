@@ -8,7 +8,7 @@
 //! the template reads through the instance.
 
 use super::OptionMemberKind;
-use super::read::{Authored, Entry, Reads, static_key, wrapped};
+use super::read::{Authored, Entry, ObjectId, Reads, static_key, wrapped};
 use alloc::vec::Vec;
 use oxc_ast::ast::{
     Argument, Class as ClassSyntax, ClassElement, Decorator, ExportDefaultDeclarationKind,
@@ -21,7 +21,7 @@ use vize_l0::Span;
 pub(in crate::framework::vue) struct Class {
     pub(super) span: Span,
     /// The decorators' options objects in the arena.
-    pub(super) options: Vec<usize>,
+    pub(super) options: Vec<ObjectId>,
     pub(super) members: Vec<(OptionMemberKind, Entry)>,
 }
 
@@ -38,7 +38,7 @@ pub(super) fn exported<'e, 'a>(
     }
 }
 
-pub(super) fn read<'a>(
+pub(super) fn read<'a, const TRACK: bool>(
     reads: &mut Reads<'a>,
     class: &ClassSyntax<'a>,
     authored: Authored<'_>,
@@ -49,7 +49,7 @@ pub(super) fn read<'a>(
             && matches!(&call.callee, Expression::Identifier(id) if matches!(id.name.as_str(), "Component" | "Options"))
             && let Some(Argument::ObjectExpression(object)) = call.arguments.first()
         {
-            options.push(reads.object(object, true, authored));
+            options.push(reads.object::<TRACK>(object, true, authored));
         }
     }
     let mut members = Vec::new();
