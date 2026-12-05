@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "mode": "raw-observation",
+  "version": "0.843.0",
+  "tagCommit": "90939842b8f666ded4fad29d899bd85bfcf6e98c",
+  "sourceParent": "a1312c9b4a3e10c3b3feee4cf4527d58aa9839f0",
+  "manifestSha256": "ba8a3e3e2dd6d4e3a08bf21a2377b448d7e8a1ac55f645d2e498397fcf8ba038",
+  "productAcceptance": null,
+  "beforeVectorsFrozen": false,
+  "expectedWorkflow": "06-native-smoke.yml",
+  "expectedInputs": {
+    "target": "darwin-arm64",
+    "host_only": true
+  },
+  "expectedExecutingJobs": 1,
+  "expectedSkippedJobDefinitions": [
+    "host-native-smoke",
+    "fresh-install-smoke",
+    "fresh-install-musl-smoke"
+  ],
+  "expectedCoreCohorts": 7,
+  "excluded": [
+    "frozen-v843-18case-suite",
+    "nuxt3-browser",
+    "vite-props44"
+  ]
+}

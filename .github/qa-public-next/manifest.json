@@ -1,0 +1,1052 @@
+{
+  "schemaVersion": 1,
+  "state": "review-ready-genuine-public-v843-raw-baseline",
+  "baseFrozenRef": "72c06a46506e968e2b7dfffca27a3e47a4020e62",
+  "executionAuthorized": true,
+  "futureVersion": null,
+  "futureTagCommit": null,
+  "futureSourceParent": null,
+  "baseline": {
+    "version": "0.843.0",
+    "tagCommit": "90939842b8f666ded4fad29d899bd85bfcf6e98c",
+    "sourceParent": "a1312c9b4a3e10c3b3feee4cf4527d58aa9839f0",
+    "state": "not-run-new-corpus",
+    "strictBeforeVectors": null,
+    "mode": "raw-observation"
+  },
+  "files": [
+    {
+      "path": "fixtures/linter-review/MarkedComponent.ts.txt",
+      "sourceCommit": "9601f0a1503d22e6224e7cde60d2c67117cd1e79",
+      "gitPath": "tests/_fixtures/differential/linter/computed-component-context/MarkedComponent.ts.txt",
+      "gitBlob": "2fea6ac1c64bdc39fb79a8f8081dc29d352bae6d",
+      "bytes": 101,
+      "sha256": "3f558973e471cea3c7aef8d6d79e6752a80e6afaacef5af2a1f82f28052ecbff",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-review/Mixed.ts.txt",
+      "sourceCommit": "9601f0a1503d22e6224e7cde60d2c67117cd1e79",
+      "gitPath": "tests/_fixtures/differential/linter/computed-component-context/Mixed.ts.txt",
+      "gitBlob": "be370f4a3d02b6aece9dd7891637657aaa4a914a",
+      "bytes": 135,
+      "sha256": "707786ca69824282a8c4a59025360826001ab3fb97d1f24b0810e97bff5210ad",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-review/OrdinaryConfig.ts.txt",
+      "sourceCommit": "9601f0a1503d22e6224e7cde60d2c67117cd1e79",
+      "gitPath": "tests/_fixtures/differential/linter/computed-component-context/OrdinaryConfig.ts.txt",
+      "gitBlob": "9f37dcc258f12f8aa21b15df388356692db9d51e",
+      "bytes": 67,
+      "sha256": "c5fcf8366cf5e207e2e63aa7efa9360c7d93caa2ce9ee3b43367fd34f768331b",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-review/ReviewAlias.ts.txt",
+      "sourceCommit": "9601f0a1503d22e6224e7cde60d2c67117cd1e79",
+      "gitPath": "tests/_fixtures/differential/linter/computed-component-context/ReviewAlias.ts.txt",
+      "gitBlob": "d65946649e555439ce146737b98a62c40628c6e9",
+      "bytes": 542,
+      "sha256": "22a26b0eed3308a198128672c029d4504db46d8ea824f61090aed2ab13a23344",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-review/ReviewApp.ts.txt",
+      "sourceCommit": "9601f0a1503d22e6224e7cde60d2c67117cd1e79",
+      "gitPath": "tests/_fixtures/differential/linter/computed-component-context/ReviewApp.ts.txt",
+      "gitBlob": "52044440e982ae8edd5614041c394142709dc8ec",
+      "bytes": 198,
+      "sha256": "ae8aa1ac842361b3e67a4e97cfc0a11945eeb17d5a52b3dd79205bc5a73770fb",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-review/ReviewRegistry.ts.txt",
+      "sourceCommit": "9601f0a1503d22e6224e7cde60d2c67117cd1e79",
+      "gitPath": "tests/_fixtures/differential/linter/computed-component-context/ReviewRegistry.ts.txt",
+      "gitBlob": "22a6a7d26b781ce9e3d91bc17427ca5272937676",
+      "bytes": 285,
+      "sha256": "f8eaa08d3420e2417122f93b595f3f3d4389bda1f0fa5071e4ef18d9df43e1ee",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-review/ReviewStable.ts.txt",
+      "sourceCommit": "9601f0a1503d22e6224e7cde60d2c67117cd1e79",
+      "gitPath": "tests/_fixtures/differential/linter/computed-component-context/ReviewStable.ts.txt",
+      "gitBlob": "327ec4aadb3ab323b6e8c254b1b55118e84076db",
+      "bytes": 370,
+      "sha256": "6f591b85dc09be55970a20ca6f015cb3c327f137832e89ec7dc3189a5fae18e3",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-review/SetupConfig.vue.txt",
+      "sourceCommit": "9601f0a1503d22e6224e7cde60d2c67117cd1e79",
+      "gitPath": "tests/_fixtures/differential/linter/computed-component-context/SetupConfig.vue.txt",
+      "gitBlob": "a264fc8ffd8a7a572afcfed9d82b94c98434101a",
+      "bytes": 140,
+      "sha256": "6a2bd16cccf5b5c2eb94500b531534c1a08593f2c9720e6321260c449e25c9dc",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/ArrayMutation.ts.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/ArrayMutation.ts.txt",
+      "gitBlob": "31c83e5284b0f513110fcf87bcd771b205611174",
+      "bytes": 151,
+      "sha256": "cceebc089924010f4abe38c13e470ab6a0b94ac909fb54a574d0c03288da1cbc",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/BareConfig.ts.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/BareConfig.ts.txt",
+      "gitBlob": "dcaccd7d2eafdc60fc2a049393f30115043be785",
+      "bytes": 132,
+      "sha256": "e7522830580f60414384f96c90bf2aade70a6882e1d65aeded44210a73bbf285",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/CallbackSink.ts.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/CallbackSink.ts.txt",
+      "gitBlob": "df4403ef7699434987fddd49b93992d93433cff7",
+      "bytes": 153,
+      "sha256": "e38dde1c8477d7e10f6aff4034077b00ba6d243013da2f0ff239315001c31cef",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/DestructuredDeep.tsx.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/DestructuredDeep.tsx.txt",
+      "gitBlob": "9eb31b3335394363c1c87d088906b492705433a5",
+      "bytes": 179,
+      "sha256": "45fe0b88bff8eb0871a73ffbc05e3d4935e2d56b4ea3bb382fb51d16632bc661",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/EscapedImport.tsx.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/EscapedImport.tsx.txt",
+      "gitBlob": "78fe6eb16d88162156d2219de3fcc9fbf329b92b",
+      "bytes": 192,
+      "sha256": "3e91454613b1c1ef2633fec6e1b6f4ea4a2a6139f13a06bea29af532f71f09d9",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/ForeignNamespace.tsx.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/ForeignNamespace.tsx.txt",
+      "gitBlob": "872e5fbfc56742552bb64b7ffdf9952c3529be63",
+      "bytes": 185,
+      "sha256": "524a7e820c5d4f5b35d6c104887829f2e3fa6a4088649767cc015de2f4e26ce7",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/LocalNamespace.tsx.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/LocalNamespace.tsx.txt",
+      "gitBlob": "4890bdaf499da5431dff482f31fb9eaf55ace775",
+      "bytes": 192,
+      "sha256": "2cf8cf76a91c92ca74653c65630cc1d737779b0e31261aeb8b79ad863ceb2270",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/NamedComponent.tsx.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/NamedComponent.tsx.txt",
+      "gitBlob": "4f19a41337168e1c3549ec73a6596095a1ab325a",
+      "bytes": 192,
+      "sha256": "1543cec3de9846af61532a82f3caea4faee5ce7070c6c22252d1d8285c9b1f60",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/Namespace.tsx.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/Namespace.tsx.txt",
+      "gitBlob": "c497f26dd321534d4d2d839d3f643474d147b070",
+      "bytes": 173,
+      "sha256": "d701cd2a304ba9bb6e1a69622836532a7da946e44200816b24865c88588823f8",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/NonVueSetup.tsx.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/NonVueSetup.tsx.txt",
+      "gitBlob": "6c14902d81820ddb7ce090e819d564b31a58e738",
+      "bytes": 202,
+      "sha256": "7e94ccfe730e03f897f8421aa542bfffe35e4e03c99a6df1dfe5e720218127bf",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/PlainModule.ts.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/PlainModule.ts.txt",
+      "gitBlob": "89907f408edcbf862ad712e1bb49a1674218b415",
+      "bytes": 149,
+      "sha256": "e5ccdc449ce971cf1876a1424ed8371e2dcb0b1fd69fb1662d286fa2da77fb45",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/QuotedNamespace.tsx.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/QuotedNamespace.tsx.txt",
+      "gitBlob": "8d73ff9d6dde8c0edda455cbae3fbd53837a7011",
+      "bytes": 176,
+      "sha256": "d9ade11ba16e0c7a844f3f643fa319af9903f4452f2d547200a7771de187dd44",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/ReboundProps.tsx.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/ReboundProps.tsx.txt",
+      "gitBlob": "17d841e9000666723d3d4c0c935c52366c606206",
+      "bytes": 166,
+      "sha256": "72f1d2917fd14b4be90316cd8f69a96fcb17af1f90b03a41ed446551f55fc643",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/ReboundValues.tsx.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/ReboundValues.tsx.txt",
+      "gitBlob": "79fb7e1f1056d1b5bf7564488733a1b53950f812",
+      "bytes": 202,
+      "sha256": "f0967403920a212b6fd567f5f7d203492be90562e377390f50919614b775a1f4",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/RestCopy.tsx.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/RestCopy.tsx.txt",
+      "gitBlob": "adcb86b3eabdb345984b87f327815674334aaf92",
+      "bytes": 241,
+      "sha256": "3ae60509f3fd93d61bca960778cf587beb0e4a456257ba49970e793be7529da4",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/RestDeep.tsx.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/RestDeep.tsx.txt",
+      "gitBlob": "49ee45385951977eaae15ba4f044b37c97d50814",
+      "bytes": 218,
+      "sha256": "ae87c13a7c2c6cbba5d9e21a7c2fb7a4641bb305aa8c5a0842f6ac3fcdcf6ab3",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/ReviewChanged.tsx.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/ReviewChanged.tsx.txt",
+      "gitBlob": "157b20c3cab926271aa9fa7780e35d228fee7055",
+      "bytes": 346,
+      "sha256": "a7d8ff13007484f53b6dce2a5d9f3dcad960982cefa73e14bcd5d32f05576525",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/ReviewConst.tsx.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/ReviewConst.tsx.txt",
+      "gitBlob": "2bdc0fada916d4ee5be880e24300125beef6e938",
+      "bytes": 212,
+      "sha256": "b202add72c8abb3df4f0533b03c816705d7769e4f043bc82b58d64f320a27234",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/ReviewNested.tsx.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/ReviewNested.tsx.txt",
+      "gitBlob": "7aab8177407a06fa6b4fe8812f501a35fd30a749",
+      "bytes": 428,
+      "sha256": "0e62ed8cafd8c7dfafc43216d785b6abfe81cc2193306cd6389e4978a8e368b2",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/ReviewObject.vue.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/ReviewObject.vue.txt",
+      "gitBlob": "d7d2649a3c9526cb5d10d118d68e65e9878807ab",
+      "bytes": 408,
+      "sha256": "85b6df2eb317de0e5e76725d2f4480f688de0d2e308c92f69f397dce3403cda2",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/ReviewSfcWrapped.vue.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/ReviewSfcWrapped.vue.txt",
+      "gitBlob": "d909883551de8346079dd6d989534576d4373fa1",
+      "bytes": 162,
+      "sha256": "fc38bd37ca2e99a3d2877ccb342e7defae49f835a4290f4ed9057cbf3d8aee9e",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/ReviewTyped.tsx.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/ReviewTyped.tsx.txt",
+      "gitBlob": "9bf48ebae0f13b9885791303c8a9e07b498497af",
+      "bytes": 220,
+      "sha256": "055c90f03d1b6501e74ecf160e0b124bcb24f2f76298287b822bc49e33827e71",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/ReviewWrapped.tsx.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/ReviewWrapped.tsx.txt",
+      "gitBlob": "7a95a03106a26fbbdb861714cdbbc4b2b7faaf5f",
+      "bytes": 218,
+      "sha256": "01d860ece2639e7d6fe60eb21618dbc48729f7bbb5694da8a9fc4981a816cadb",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/SameNameLocal.tsx.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/SameNameLocal.tsx.txt",
+      "gitBlob": "18847072d5e4769d80b3bc2e1a7ff7fa9557de00",
+      "bytes": 228,
+      "sha256": "de9922f67df9a23d0069b9adefb2f82e831fba6eaa3aed938cc2d460761a4fe8",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/SetupMutation.tsx.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/SetupMutation.tsx.txt",
+      "gitBlob": "613d03c06ccf2859a3372f7ebdc1225f0ec788da",
+      "bytes": 190,
+      "sha256": "cef2c76dc2291150496fd2357668f8c7aaccb8aa2807005d74d46ceb228dad2c",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/ShadowedProps.tsx.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/ShadowedProps.tsx.txt",
+      "gitBlob": "3d9a023653320399df1a3de4100977f208b32d4a",
+      "bytes": 259,
+      "sha256": "f5f677e1c521598fb9ea8d8391095001aff20c182d9f0ccac0b38718a3699601",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-props/Shallow.tsx.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/standalone-props-mutations/Shallow.tsx.txt",
+      "gitBlob": "793e55320ce981cddef39b566775d5163e181cfd",
+      "bytes": 226,
+      "sha256": "3dff3c8808377f8c404735f8b42adf66bb17f8abc545e1c084e26fbb66d9b855",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/shadowed-object-assign/Ambient.vue.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/shadowed-object-assign/Ambient.vue.txt",
+      "gitBlob": "b4091cbaeef67e045ac302d7f7729608087bae7f",
+      "bytes": 149,
+      "sha256": "cc76d664c234e9d7c81a3386ea9631904f3607a88dca22be5ee928144e53c92f",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/shadowed-object-assign/Erased.vue.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/shadowed-object-assign/Erased.vue.txt",
+      "gitBlob": "78ed796bd4658d60fa358d2fa333ea0a22a8a0b2",
+      "bytes": 143,
+      "sha256": "d5829fc7b23df88402d32460e7b578721e541398c954037fcd7fa74339f773c6",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/shadowed-object-assign/Imported.vue.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/shadowed-object-assign/Imported.vue.txt",
+      "gitBlob": "756907a7c4ab0597faa77776d7773105df803589",
+      "bytes": 134,
+      "sha256": "8bcfc71ef1bbacb126fa4dedfca68502bade8fef1cd7e0d728e862a6faf3ac83",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/shadowed-object-assign/Macro.vue.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/shadowed-object-assign/Macro.vue.txt",
+      "gitBlob": "4a496beed51381491d5e07ba0585c5361dac448d",
+      "bytes": 130,
+      "sha256": "fd01ac2a2db7e84b7ef8a28e3932797b671a5c7350f6117aca59bb6794758e98",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/shadowed-object-assign/Options.vue.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/shadowed-object-assign/Options.vue.txt",
+      "gitBlob": "95abe95a8164eaaea56daf918892c36ffcd78ccf",
+      "bytes": 171,
+      "sha256": "29429bd8f755d1eace73390b83b27cbe1bb61a45cc30e0a95e0ad294b204857f",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/shadowed-object-assign/Scoped.vue.txt",
+      "sourceCommit": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+      "gitPath": "tests/_fixtures/differential/linter/shadowed-object-assign/Scoped.vue.txt",
+      "gitBlob": "f775adf65a254ecd7034073cc1b0d11b62e86bde",
+      "bytes": 398,
+      "sha256": "3b127bc8d1864baf10eddcc6c0f3a8b07fa2a121cfafa01af6ea56fcd4bc4c72",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-arrow/ArrowBlock.vue.txt",
+      "sourceCommit": "418ec59bcccc61a57874c0515de4b96c1633a058",
+      "gitPath": "tests/_fixtures/differential/linter/setup-arrow-props-mutations/ArrowBlock.vue.txt",
+      "gitBlob": "43ff81a5537b3788b8e079ee6165b3113d0c821d",
+      "bytes": 207,
+      "sha256": "0c9bf2b70a4670ef55f7fbfb86aa055758ccf278bf70b2b9ac6a13754de9f5fc",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-arrow/ArrowConfig.vue.txt",
+      "sourceCommit": "418ec59bcccc61a57874c0515de4b96c1633a058",
+      "gitPath": "tests/_fixtures/differential/linter/setup-arrow-props-mutations/ArrowConfig.vue.txt",
+      "gitBlob": "3e7202f04cd2e8285798c5190123064613234cb2",
+      "bytes": 131,
+      "sha256": "b204ff01dbc5e0f07d17f2c86df4316f51dfd9a2a354b006284d49a268af95bb",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-arrow/ArrowExpression.vue.txt",
+      "sourceCommit": "418ec59bcccc61a57874c0515de4b96c1633a058",
+      "gitPath": "tests/_fixtures/differential/linter/setup-arrow-props-mutations/ArrowExpression.vue.txt",
+      "gitBlob": "975b18fcd70a74b9af32bdfc39c16e52120f65e3",
+      "bytes": 161,
+      "sha256": "3a08e03f5b8ae87b41108f7005fa6eeea6fc1375f230ea68dd9d2734ef807f32",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-arrow/ArrowForeign.vue.txt",
+      "sourceCommit": "418ec59bcccc61a57874c0515de4b96c1633a058",
+      "gitPath": "tests/_fixtures/differential/linter/setup-arrow-props-mutations/ArrowForeign.vue.txt",
+      "gitBlob": "08d2dbff440d499418b1e7b1afd76b6630c66dba",
+      "bytes": 189,
+      "sha256": "3b3c57ab55bfb52fa2361feb411a14449d2213fcf9812bc1bc43dccf02344660",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-arrow/ArrowLexical.vue.txt",
+      "sourceCommit": "418ec59bcccc61a57874c0515de4b96c1633a058",
+      "gitPath": "tests/_fixtures/differential/linter/setup-arrow-props-mutations/ArrowLexical.vue.txt",
+      "gitBlob": "18b6fe64b0269c8ad3a43a0e0147007eb0110c62",
+      "bytes": 241,
+      "sha256": "5d86d383ca2775d201f88befdff3b4d679afecb2b26b43b746c32c11adda6459",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-arrow/ArrowOrdinary.vue.txt",
+      "sourceCommit": "418ec59bcccc61a57874c0515de4b96c1633a058",
+      "gitPath": "tests/_fixtures/differential/linter/setup-arrow-props-mutations/ArrowOrdinary.vue.txt",
+      "gitBlob": "8ff957ac203b7910ccf3d99bdfc0545f91dae200",
+      "bytes": 165,
+      "sha256": "5ed6600ef08a9519f2ef72f7e2202a8bdb777acfc751494988e3f44e695eb6e3",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/CjsDestructureAlias.cjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/CjsDestructureAlias.cjs.txt",
+      "gitBlob": "41971d83f66d34000a82dd45ca12531793a38409",
+      "bytes": 161,
+      "sha256": "7ff1d921f03a28e722e4ec17f890b158578e097a713a371c14a05d31a11d02bb",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/CjsDirect.cjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/CjsDirect.cjs.txt",
+      "gitBlob": "485cf1524e93234948b3a138edd5970b6b58f29d",
+      "bytes": 170,
+      "sha256": "1cbf44c7398661acce0982abc8d920153062a171dcef8fb0a3e9e569bf3d556d",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/CjsFactoryAlias.cjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/CjsFactoryAlias.cjs.txt",
+      "gitBlob": "e99c5af3162f0f189453fa91b4f8ae859eab4d97",
+      "bytes": 185,
+      "sha256": "d060a4665c083c1be7323bd7c9ef1af410f1969811cd664fde0dd3523a2ef7de",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/CjsMemberAlias.cjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/CjsMemberAlias.cjs.txt",
+      "gitBlob": "7a308ee57714b0e2dca997930e6863b868dbb8b1",
+      "bytes": 156,
+      "sha256": "57f3545f66b43a708c85be58375a74e9c0ca1c181c8c9398add51b8a437b163a",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/CjsNamespace.cjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/CjsNamespace.cjs.txt",
+      "gitBlob": "320724ce06a7e073d563fa0683bc4f773d64e6bc",
+      "bytes": 158,
+      "sha256": "68a6460dcff70838321676156a671e3a140bbe68d83a76869a5a665cececb68e",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/CjsNamespaceAlias.cjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/CjsNamespaceAlias.cjs.txt",
+      "gitBlob": "cb8ac4eb31b8de5f4781cd7e988bbcffc534a497",
+      "bytes": 171,
+      "sha256": "85ab0126d2896b8c2744de462af2db9d1b5cedc39a8a401cfa6e0d8f556311a9",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/CjsResolve.cjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/CjsResolve.cjs.txt",
+      "gitBlob": "634be378fbe033f1870b2f565c19bf2e25083b95",
+      "bytes": 153,
+      "sha256": "adf06bd6b1daed4031b11b87118233db15e4ddafcc41d6df6dea4b94866c934e",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/CjsTypeOnlyRequire.ts.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/CjsTypeOnlyRequire.ts.txt",
+      "gitBlob": "3af56704e93367cea951ce5b94efce32a80ac4cb",
+      "bytes": 151,
+      "sha256": "1d0b75f157573151a0884d8e88096359a3957c7a7ac99f7603d074900a32dda4",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/CjsUnrelatedRequire.cjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/CjsUnrelatedRequire.cjs.txt",
+      "gitBlob": "42eed54044340a0e0d33d83de8fef24f5a1bc9dc",
+      "bytes": 192,
+      "sha256": "4d1f86403bd425f41e1f498b7dd027e7e1acae8516fb73cb7ba76b9295d8393b",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/CjsValidReturn.cjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/CjsValidReturn.cjs.txt",
+      "gitBlob": "b9ff3cdc0d9f2c7a7ca9b46baf18f97d6d5f34d2",
+      "bytes": 168,
+      "sha256": "ef69768bbe858ef23b4d68969ede4b17e9d3fdb362865ce98d882305f7bfcbea",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/CjsWrappedNamespace.ts.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/CjsWrappedNamespace.ts.txt",
+      "gitBlob": "6726d39c8f934816642f84789f648db5c74fe2f1",
+      "bytes": 152,
+      "sha256": "133499814c206900d1ffbe259141c0a3554d2c509fc8fa2ea9303bc4da55fe04",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/CyclicFactory.cjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/CyclicFactory.cjs.txt",
+      "gitBlob": "6f9222a78ad76d60f5303c36610090802578c118",
+      "bytes": 138,
+      "sha256": "a369cc89d92cd2352462c85797a8c78f7d3bdb8ea1266d38f1567dd7876f02f7",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/EsmAliasChain.mjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/EsmAliasChain.mjs.txt",
+      "gitBlob": "2c37e78659f50063273db3deda4c49c2f2643be8",
+      "bytes": 196,
+      "sha256": "c21d17863aae0ff869fb1e6fbd1d8c5fc7e112eac1a5745bd4ce189f51c59933",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/EsmDirect.mjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/EsmDirect.mjs.txt",
+      "gitBlob": "34a3879ce2bedaa8916e8c0bf2bd1af506c9b734",
+      "bytes": 156,
+      "sha256": "23908284086256c84ffe79b79638be8875570d074ef2f9b23788538cdbc075dc",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/EsmFactoryAlias.mjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/EsmFactoryAlias.mjs.txt",
+      "gitBlob": "54cfebc1a1c689128ca85a3b278709a5189981f0",
+      "bytes": 178,
+      "sha256": "413a32288cb13b4252bb7b823dac1ce03081304ffc697e0e9e55945f90c0ba10",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/EsmNamespaceAlias.mjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/EsmNamespaceAlias.mjs.txt",
+      "gitBlob": "e8b34647f5f4305c809de7bc1d33822926786caa",
+      "bytes": 171,
+      "sha256": "b4e673cc6a34af06774c853d53ba70252ddd772500cf97ff11784ba2d02a968f",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/EsmNamespaceEscape.mjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/EsmNamespaceEscape.mjs.txt",
+      "gitBlob": "2104ae7e144293f3c934a643fb297a8d2dd0c8f0",
+      "bytes": 127,
+      "sha256": "0648099b2e8765ff3690e9f2fd53d601f8aca46207a09a038225cbdd24ff4e79",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/ForeignRequire.cjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/ForeignRequire.cjs.txt",
+      "gitBlob": "75bb55e345c7f2095718e219c346d57570613aaf",
+      "bytes": 165,
+      "sha256": "8072ee32fa3d323a58a8831d621a457fa4889cbe7be97128804d86e8993c4f94",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/GlobalRequireWrite.cjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/GlobalRequireWrite.cjs.txt",
+      "gitBlob": "808272fb87ecc3ff1591e6398dc2ec66758a29c5",
+      "bytes": 154,
+      "sha256": "efa6688a66c7c96a334dabc24f6790716924c63546ed7fe268c01ad24dd3ac18",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/MacroAliases.mjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/MacroAliases.mjs.txt",
+      "gitBlob": "70748a7044d37fd74805ea3fb5fb2245e773c091",
+      "bytes": 276,
+      "sha256": "5f5bd1049fd8fec1b23875182e20897d6a8add9f7e9ff067215191f295954c04",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/NamespaceLoopWrites.cjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/NamespaceLoopWrites.cjs.txt",
+      "gitBlob": "66629b533bce4625cff0bae7dd7267ebbc5c621c",
+      "bytes": 289,
+      "sha256": "ab2f30e16a49e00b93d7074fb366992cce93d96c1a8cba6f1e09711ad7cbdcf4",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/NamespaceWrites.cjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/NamespaceWrites.cjs.txt",
+      "gitBlob": "3cba092cb5e269414d42d4129d0f2ee68e33a944",
+      "bytes": 570,
+      "sha256": "670d02ccca2818273d1bae84c84d2ca46273d7b0ab4708888b925e7c68adf64f",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/OtherLoadWrites.cjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/OtherLoadWrites.cjs.txt",
+      "gitBlob": "a7aec9359213a0a15b15cc117fcf7e3c4cc8e5ce",
+      "bytes": 165,
+      "sha256": "0a2565d28eee0bffd29f524861b8d258cabadbad6c102c89a3b26c297b143b3d",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/ReassignedFactory.cjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/ReassignedFactory.cjs.txt",
+      "gitBlob": "b84ad393ce473af4a3d79e264fbf9085989ebcde",
+      "bytes": 208,
+      "sha256": "53b6bf02167706c20b48cd693c0501e7662c23fb70cd69cfa3bca2939534db74",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/ShadowedNamespace.cjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/ShadowedNamespace.cjs.txt",
+      "gitBlob": "3ffeebbe2be90ca02a35a2edcb5414be23186bc6",
+      "bytes": 237,
+      "sha256": "08e00e0eb6d8e299f03d8ccb5dff1b853a5fb2be8b40531456d68896e38c779f",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/linter-cjs/ShadowedRequire.cjs.txt",
+      "sourceCommit": "36291d17eba9d9d80b245b3bef283df47b307bff",
+      "gitPath": "tests/_fixtures/differential/linter/computed-factory-provenance/ShadowedRequire.cjs.txt",
+      "gitBlob": "ade2da0171f5e36e9062dc823c6e9479480afa4f",
+      "bytes": 232,
+      "sha256": "df16dc20b90c247eae39681e73da91bb0fde336640743d299a73594b98dcb549",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/css-indent/App.vue.txt",
+      "sourceCommit": "3248fc6b041cc1b009d30d354e6faa4371d7a1ff",
+      "gitPath": "tests/_fixtures/differential/formatter/sfc-css-literal-body-indent/App.vue.txt",
+      "gitBlob": "a8b9575b6bf58bb22079c4738fe730ee03d26b86",
+      "bytes": 42,
+      "sha256": "84143a832ba7b6295050b39184d4c34afae383e9ec3302045eac8389af57c5f6",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/css-indent/reference.expected.txt",
+      "sourceCommit": "3248fc6b041cc1b009d30d354e6faa4371d7a1ff",
+      "gitPath": "tests/_fixtures/differential/formatter/sfc-css-literal-body-indent/reference.expected.txt",
+      "gitBlob": "c6b4fdc7b4519ab89f2400b34e2015cd4284eac5",
+      "bytes": 48,
+      "sha256": "fa0b40dc2eb481e8fd445769263b4615fdab93235c56f7c13e5466b1e3bc7cd1",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/css-declined/App.vue.txt",
+      "sourceCommit": "3248fc6b041cc1b009d30d354e6faa4371d7a1ff",
+      "gitPath": "tests/_fixtures/differential/formatter/sfc-css-declined-literal-body/App.vue.txt",
+      "gitBlob": "2ef635455444f3e23b53fe554cd5973d00c50d71",
+      "bytes": 133,
+      "sha256": "db998b2147a98fbfa4ea7ec694f06dd160f44d3b4949990be038afb64b8e0e02",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/css-declined/reference.expected.txt",
+      "sourceCommit": "3248fc6b041cc1b009d30d354e6faa4371d7a1ff",
+      "gitPath": "tests/_fixtures/differential/formatter/sfc-css-declined-literal-body/reference.expected.txt",
+      "gitBlob": "fe2a74e5477beec482137e67c50d4de67c896d2a",
+      "bytes": 125,
+      "sha256": "513f24412a46703f6bccad012a99869dbcd02a30ca3c31a6a762aad08da4f1e2",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/singleton/DuplicateEmits.vue.txt",
+      "sourceCommit": "68e7358a167df39e0b80e370743e36ba5747ea71",
+      "gitPath": "tests/_fixtures/differential/compiler/singleton-macro-calls/DuplicateEmits.vue.txt",
+      "gitBlob": "6de844297d8c1b940bad8ea15aebfcfd2195cad3",
+      "bytes": 119,
+      "sha256": "9da7a6fc44876add09ee467a9af54ec4864706d30e354bdc04246766b170fb31",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/singleton/DuplicateExpose.vue.txt",
+      "sourceCommit": "68e7358a167df39e0b80e370743e36ba5747ea71",
+      "gitPath": "tests/_fixtures/differential/compiler/singleton-macro-calls/DuplicateExpose.vue.txt",
+      "gitBlob": "54eb1b03e2cdbb4d78aaed3073c1d9304e29f1e9",
+      "bytes": 107,
+      "sha256": "ddf3cd687fe35a0ff12811ee097d1d93d0f48c0ec27678df4efcdc56230bb41f",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/singleton/DuplicateOptions.vue.txt",
+      "sourceCommit": "68e7358a167df39e0b80e370743e36ba5747ea71",
+      "gitPath": "tests/_fixtures/differential/compiler/singleton-macro-calls/DuplicateOptions.vue.txt",
+      "gitBlob": "52c4b6f4d0917a3e1f529158e0f3c5a8a1e38d7d",
+      "bytes": 119,
+      "sha256": "93f8fb2e22924ff9ae79c17432e0c51d2999a5f30f1d201b525ed6442e979853",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/singleton/DuplicateSlots.vue.txt",
+      "sourceCommit": "68e7358a167df39e0b80e370743e36ba5747ea71",
+      "gitPath": "tests/_fixtures/differential/compiler/singleton-macro-calls/DuplicateSlots.vue.txt",
+      "gitBlob": "8f62f882c1a0bc111c6f5ddf4f6a49cb18735e07",
+      "bytes": 100,
+      "sha256": "4e05010ad4e770059e9be36528f4ee687512edcb94496894b278cf0e210a9d49",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/model/DuplicateDefault.vue.txt",
+      "sourceCommit": "d448e558835520ac9989852a6022fc24139b4b2c",
+      "gitPath": "tests/_fixtures/differential/compiler/model-name-contracts/DuplicateDefault.vue.txt",
+      "gitBlob": "b077e765286aab2cb6b945bc3c8d6bf5cd6d99af",
+      "bytes": 135,
+      "sha256": "f00567b515f3f85b372221e842549c44c4c43b44dd2c92b580222d48d53d5049",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/model/DuplicateExplicitDefault.vue.txt",
+      "sourceCommit": "d448e558835520ac9989852a6022fc24139b4b2c",
+      "gitPath": "tests/_fixtures/differential/compiler/model-name-contracts/DuplicateExplicitDefault.vue.txt",
+      "gitBlob": "20a200a891018fc33f12a37ebd7be95c493761fd",
+      "bytes": 147,
+      "sha256": "8a5b163f2889b0dd44bf187336623d85c7ff1f1244d146c192513c6fba38f5a5",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/model/DuplicateNamed.vue.txt",
+      "sourceCommit": "d448e558835520ac9989852a6022fc24139b4b2c",
+      "gitPath": "tests/_fixtures/differential/compiler/model-name-contracts/DuplicateNamed.vue.txt",
+      "gitBlob": "59aa92ba889a70ff854eb33a419700a2db4f1845",
+      "bytes": 149,
+      "sha256": "ff5aef45f7be7fc23498848cee15bc54d974c59d033d3e9e91ae1451fb53ed89",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/model/Layout.vue.txt",
+      "sourceCommit": "d448e558835520ac9989852a6022fc24139b4b2c",
+      "gitPath": "tests/_fixtures/differential/compiler/model-name-contracts/Layout.vue.txt",
+      "gitBlob": "6e5e87ecee9f9d48dcff43c0be62f6cb73f4b75f",
+      "bytes": 150,
+      "sha256": "cf30fce4b62f5a5655c791806b1b33c060465558882b1c9af928e8a89f092995",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/model/module.expected.txt",
+      "sourceCommit": "d448e558835520ac9989852a6022fc24139b4b2c",
+      "gitPath": "tests/_fixtures/differential/compiler/model-name-contracts/module.expected.txt",
+      "gitBlob": "2d2e45fbd325ebe0d7431cfffdde0927bb48bbed",
+      "bytes": 858,
+      "sha256": "52807a4c22adf3fa5cd3e4beaa1072786907d1b15ef4653dd1bc7bd4dd3d348d",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/mapper-required-props/src/Missing.vue.txt",
+      "sourceCommit": "c255503fa2b3fa2c8d55e8b39fd05c61b8e53fba",
+      "gitPath": "tests/_fixtures/differential/typechecker/content-mapper-slot-outlet-required-props/src/Missing.vue.txt",
+      "gitBlob": "c42125df5ed6d677b6d7e48a214f7f96a6ac0f89",
+      "bytes": 169,
+      "sha256": "2fa3c44cab4d3fe92ed135d638c664625c13f8b2f1b4f495f484ce2555717edd",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/mapper-required-props/src/Spread.vue.txt",
+      "sourceCommit": "c255503fa2b3fa2c8d55e8b39fd05c61b8e53fba",
+      "gitPath": "tests/_fixtures/differential/typechecker/content-mapper-slot-outlet-required-props/src/Spread.vue.txt",
+      "gitBlob": "c399a9c3bbbec33aaab2665ba1eb739f3c066fea",
+      "bytes": 174,
+      "sha256": "07e840ed685c48903d3d38134b1e8b8d4799d60c5a5c48b0270ceba4e4e99a14",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/mapper-required-props/src/Valid.vue.txt",
+      "sourceCommit": "c255503fa2b3fa2c8d55e8b39fd05c61b8e53fba",
+      "gitPath": "tests/_fixtures/differential/typechecker/content-mapper-slot-outlet-required-props/src/Valid.vue.txt",
+      "gitBlob": "5881e48aeaf1d463c17dcafbfa572837019c846b",
+      "bytes": 180,
+      "sha256": "37674a52df25fc47ccafafe4d9da9be109a609b7441b42d25dd20d1a8ed8d403",
+      "verifiedFromGitObject": true
+    },
+    {
+      "path": "fixtures/mapper-required-props/tsconfig.json.txt",
+      "sourceCommit": "c255503fa2b3fa2c8d55e8b39fd05c61b8e53fba",
+      "gitPath": "tests/_fixtures/differential/typechecker/content-mapper-slot-outlet-required-props/tsconfig.json.txt",
+      "gitBlob": "9b44f3709c536fac5e14b72e261d1643896b0b47",
+      "bytes": 201,
+      "sha256": "a89acccf06397ccf9b24f37274614ddc46a81aac6c9d577fc616f41998e6ed7a",
+      "verifiedFromGitObject": true
+    }
+  ],
+  "runners": [
+    {
+      "id": "review",
+      "path": "owner-runners/review.mjs",
+      "sourcePath": "provided harness: verify-linter-release.mjs",
+      "bytes": 3088,
+      "sha256": "126e1c60e9f6d8705d819f08be689912072436ec97c04cbc9c7ff406c83df243",
+      "boundary": "test harness snapshot, not product code; fixture bytes separately pinned to Git blobs",
+      "captureAdapter": {
+        "path": "capture-runners/review.mjs",
+        "sha256": "4a12189cada16b3551423a44a60b15fbe79b354406a708272224163fdcdc1969",
+        "changes": "Record every raw child and exact fixed comparison; do not stop later modes on an unfrozen before vector."
+      }
+    },
+    {
+      "id": "props",
+      "path": "owner-runners/props.mjs",
+      "sourcePath": "provided harness: verify-linter-props-release.mjs",
+      "bytes": 6027,
+      "sha256": "2005384ee5efa76667fa6f438783e47269f6706dcdf3a0cdb06de8fc4ce275e5",
+      "boundary": "test harness snapshot, not product code; fixture bytes separately pinned to Git blobs",
+      "captureAdapter": {
+        "path": "capture-runners/props.mjs",
+        "sha256": "04b9a5c69ab22b779cc4e93f9dbc0b4eeeb9ee6408e255eb55848c9364e05792",
+        "changes": "Record every raw child and exact fixed comparison; do not stop later modes on an unfrozen before vector."
+      }
+    },
+    {
+      "id": "arrow",
+      "path": "owner-runners/arrow.mjs",
+      "sourcePath": "provided harness: verify-linter-arrow-release.mjs",
+      "bytes": 3727,
+      "sha256": "5e4a341d585d844a3e9d0a66038def1ad53d97c1abb34689f26f648d15e7f335",
+      "boundary": "test harness snapshot, not product code; fixture bytes separately pinned to Git blobs",
+      "captureAdapter": {
+        "path": "capture-runners/arrow.mjs",
+        "sha256": "3b877c6002f2de1c28bf7c919b0396255d99deaa06cecaa5c73d2822636431bc",
+        "changes": "Record every raw child and exact fixed comparison; do not stop later modes on an unfrozen before vector."
+      }
+    },
+    {
+      "id": "cjs",
+      "path": "owner-runners/cjs.mjs",
+      "sourcePath": "provided harness: verify-linter-cjs-release.mjs",
+      "bytes": 3562,
+      "sha256": "0fbaef5e5b2039e636cc5278c0a367a4b44b035414759d5ad972a045c791487d",
+      "boundary": "test harness snapshot, not product code; fixture bytes separately pinned to Git blobs",
+      "captureAdapter": {
+        "path": "capture-runners/cjs.mjs",
+        "sha256": "86a2b9521c64afa67abb126484f1917cacdc7c64964ac6d0f879d165032704e4",
+        "changes": "Record every raw child and exact fixed comparison; do not stop later modes on an unfrozen before vector."
+      }
+    }
+  ],
+  "pending": [
+    {
+      "id": "vite-props-14445-expanded44",
+      "state": "strict-future-owner-runner-ready-raw843-observer-excluded",
+      "oldSmallerRunnerAllowed": false,
+      "ownerPayloadFreezeSha256": "1dc90b114d94549869bb61d303e5327f43a3866d943a7e13ca83b91618b6a188"
+    },
+    {
+      "id": "nuxt3-14413",
+      "state": "separate-browser-lane"
+    }
+  ],
+  "cohorts": [
+    {
+      "id": "linter-review-14435",
+      "sources": 8,
+      "fixedErrors": 8,
+      "requiresMergedPrs": [
+        14435
+      ]
+    },
+    {
+      "id": "linter-props-14448",
+      "sources": 35,
+      "defaultErrors": 27,
+      "shallowSources": 7,
+      "shallowErrors": 5,
+      "requiresMergedPrs": [
+        14448
+      ]
+    },
+    {
+      "id": "linter-arrow-14462",
+      "sources": 6,
+      "defaultErrors": 5,
+      "shallowErrors": 3,
+      "requiresMergedPrs": [
+        14448,
+        14462
+      ]
+    },
+    {
+      "id": "linter-cjs-14463",
+      "wholePackets": 26,
+      "requiresMergedPrs": [
+        14435,
+        14463
+      ]
+    },
+    {
+      "id": "compiler-singleton-14460",
+      "sources": 4,
+      "pipelines": 4,
+      "requiresMergedPrs": [
+        14438,
+        14460
+      ]
+    },
+    {
+      "id": "compiler-model-14468",
+      "sources": 3,
+      "pipelines": 4,
+      "validSsrSha256": "52807a4c22adf3fa5cd3e4beaa1072786907d1b15ef4653dd1bc7bd4dd3d348d",
+      "requiresMergedPrs": [
+        14468
+      ]
+    },
+    {
+      "id": "formatter-css-14457",
+      "variants": [
+        {
+          "inputBytes": 42,
+          "fixedBytes": 48
+        },
+        {
+          "inputBytes": 133,
+          "fixedBytes": 125
+        }
+      ],
+      "writePasses": 3,
+      "finalCheck": 0,
+      "requiresMergedPrs": [
+        14457
+      ]
+    },
+    {
+      "id": "mapper-required-14436",
+      "fixedDiagnostics": [
+        "src/Missing.vue(5,12):TS2741",
+        "src/Spread.vue(5,12):TS2741"
+      ],
+      "requiresMergedPrs": [
+        14436
+      ],
+      "fixedDiagnosticMessage": "Property 'index' is missing in type '{ item: number; }' but required in type '{ item: number; index: number; }'."
+    }
+  ],
+  "executionScripts": [
+    {
+      "path": "baseline.mjs",
+      "bytes": 7568,
+      "sha256": "590253369926cc5d7917299e31c9eea6423d1c79854fa66e7932367cbd3e12cc"
+    },
+    {
+      "path": "capture-child.mjs",
+      "bytes": 2050,
+      "sha256": "10ee6ac940e4772782021c77534cfaa0430971e7f7a6e079007a94ba988eb4af"
+    },
+    {
+      "path": "capture-runners/arrow.mjs",
+      "bytes": 3241,
+      "sha256": "3b877c6002f2de1c28bf7c919b0396255d99deaa06cecaa5c73d2822636431bc"
+    },
+    {
+      "path": "capture-runners/cjs.mjs",
+      "bytes": 3667,
+      "sha256": "86a2b9521c64afa67abb126484f1917cacdc7c64964ac6d0f879d165032704e4"
+    },
+    {
+      "path": "capture-runners/props.mjs",
+      "bytes": 5541,
+      "sha256": "04b9a5c69ab22b779cc4e93f9dbc0b4eeeb9ee6408e255eb55848c9364e05792"
+    },
+    {
+      "path": "capture-runners/review.mjs",
+      "bytes": 2766,
+      "sha256": "4a12189cada16b3551423a44a60b15fbe79b354406a708272224163fdcdc1969"
+    },
+    {
+      "path": "collect.mjs",
+      "bytes": 10374,
+      "sha256": "101f5fa84162f77e2cc139f1f9faab17e2aee8f414cae67e455eac4a07c3f083"
+    },
+    {
+      "path": "compiler-observe.mjs",
+      "bytes": 2952,
+      "sha256": "889ba0fbdae4f5a1032b0b172ffa1fd2ac53af948af14288bae48449781c693d"
+    },
+    {
+      "path": "css-observe.mjs",
+      "bytes": 3251,
+      "sha256": "2950153bf7bb318eb88e53b6c5ce0ac1d4b1c4cbcf445cd876269484a7cd8b0f"
+    },
+    {
+      "path": "mapper-observe.mjs",
+      "bytes": 2479,
+      "sha256": "a9e877dca431de572fd8b119189b50dbc4938a6d84dad7912f7a2e7a18227443"
+    },
+    {
+      "path": "owner-runners/arrow.mjs",
+      "bytes": 3727,
+      "sha256": "5e4a341d585d844a3e9d0a66038def1ad53d97c1abb34689f26f648d15e7f335"
+    },
+    {
+      "path": "owner-runners/cjs.mjs",
+      "bytes": 3562,
+      "sha256": "0fbaef5e5b2039e636cc5278c0a367a4b44b035414759d5ad972a045c791487d"
+    },
+    {
+      "path": "owner-runners/props.mjs",
+      "bytes": 6027,
+      "sha256": "2005384ee5efa76667fa6f438783e47269f6706dcdf3a0cdb06de8fc4ce275e5"
+    },
+    {
+      "path": "owner-runners/review.mjs",
+      "bytes": 3088,
+      "sha256": "126e1c60e9f6d8705d819f08be689912072436ec97c04cbc9c7ff406c83df243"
+    }
+  ]
+}

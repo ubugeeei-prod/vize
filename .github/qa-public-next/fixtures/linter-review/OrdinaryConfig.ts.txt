@@ -1,0 +1,1 @@
+export const config = { computed: { load() { sendTelemetry() } } }
