@@ -8,7 +8,7 @@ use oxc_ast::ast::{
 use oxc_span::GetSpan;
 
 use crate::types::{BindingMetadata, BindingType};
-use vize_l2::framework::vue::is_builtin_macro;
+use vize_l2::framework::vue::{direct_callee, is_builtin_macro};
 
 use super::super::MacroCall;
 use vize_carton::{CompactString, String, ToCompactString};
@@ -142,18 +142,12 @@ pub(super) fn infer_binding_type(
 
 /// Get callee name from call expression
 pub(super) fn get_callee_name(call: &CallExpression<'_>) -> Option<String> {
-    match &call.callee {
-        Expression::Identifier(id) => Some(id.name.to_compact_string()),
-        _ => None,
-    }
+    direct_callee(call).map(|id| id.name.to_compact_string())
 }
 
 /// Check if call is of given name
 pub(super) fn is_call_of(call: &CallExpression<'_>, name: &str) -> bool {
-    if let Expression::Identifier(id) = &call.callee {
-        return id.name.as_str() == name;
-    }
-    false
+    direct_callee(call).is_some_and(|id| id.name.as_str() == name)
 }
 
 /// Extract type arguments from call expression

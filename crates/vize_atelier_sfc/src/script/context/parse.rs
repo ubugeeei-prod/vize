@@ -4,9 +4,7 @@
 //! and extracts macro calls, bindings, and type definitions.
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{
-    Argument, BindingPattern, Expression, Program, Statement, VariableDeclarationKind,
-};
+use oxc_ast::ast::{BindingPattern, Expression, Program, Statement, VariableDeclarationKind};
 use oxc_span::{GetSpan, SourceType};
 
 use vize_carton::{String, ToCompactString, profile};
@@ -226,7 +224,7 @@ impl ScriptCompileContext {
                     // Check if init is a macro call
                     if let Some(init) = &decl.init {
                         if let Some(mut macro_call) = extract_macro_from_expr(init, source) {
-                            if matches!(macro_call.0.as_str(), "defineProps" | "withDefaults")
+                            if macro_call.0 == "defineProps"
                                 && let BindingPattern::ObjectPattern(pattern) = &decl.id
                             {
                                 self.props_destructure_span.get_or_insert(pattern.span);
@@ -257,9 +255,8 @@ impl ScriptCompileContext {
                             ));
 
                             // Also extract the inner defineProps
-                            if let Some(Argument::CallExpression(inner_call)) =
-                                call.arguments.first()
-                                && is_call_of(inner_call, "defineProps")
+                            if let Some(inner_call) =
+                                vize_l2::framework::vue::with_defaults_props(call)
                             {
                                 let type_args = extract_type_args_from_call(inner_call, source);
                                 let props_call = MacroCall::new(
@@ -273,6 +270,13 @@ impl ScriptCompileContext {
                                 self.extract_props_bindings(&props_call, &prop_keys);
                                 self.macros.define_props = Some(props_call);
                                 self.has_define_props_call = true;
+                            } else {
+                                self.invalid_with_defaults.get_or_insert_with(|| {
+                                    call.arguments
+                                        .first()
+                                        .map(GetSpan::span)
+                                        .unwrap_or(call.span)
+                                });
                             }
                         }
                     }
@@ -434,9 +438,7 @@ impl ScriptCompileContext {
                     ));
 
                     // Also extract the inner defineProps
-                    if let Some(Argument::CallExpression(inner_call)) = call.arguments.first()
-                        && is_call_of(inner_call, "defineProps")
-                    {
+                    if let Some(inner_call) = vize_l2::framework::vue::with_defaults_props(call) {
                         let type_args = extract_type_args_from_call(inner_call, source);
                         let props_call = MacroCall::new(
                             inner_call.span.start as usize,
@@ -449,6 +451,13 @@ impl ScriptCompileContext {
                         self.extract_props_bindings(&props_call, &prop_keys);
                         self.macros.define_props = Some(props_call);
                         self.has_define_props_call = true;
+                    } else {
+                        self.invalid_with_defaults.get_or_insert_with(|| {
+                            call.arguments
+                                .first()
+                                .map(GetSpan::span)
+                                .unwrap_or(call.span)
+                        });
                     }
                 }
             }

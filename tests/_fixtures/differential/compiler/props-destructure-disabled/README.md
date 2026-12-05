@@ -43,3 +43,17 @@ After the already registered Vue import binding correction, only the explicit
 False diagnostic case's complete `compileResult` changes from `Err` to `Ok`.
 Its original options, entrypoint, located context and located diagnostic remain
 identical. The archived packets and original reference hashes remain intact.
+
+
+`modes.vue3.5.35.json.txt` pins 44 independent stock records through
+`@vue/compiler-sfc`, Vue runtime and renderer 3.5.35, with TypeScript 6.0.3.
+Every record retains its source/options, full generated script and bindings,
+raw warning arguments and complete error message/code frame. Successful records
+also render the same setup instance with props 1 then 2. Direct `defineProps`
+reads reactively by default/true, captures under false and rejects under error.
+`withDefaults` captures in every mode, including error. Callee and inner-call
+parentheses remain macros; TypeScript-wrapped callees remain runtime calls, and
+a TypeScript assertion on `withDefaults`' first argument is rejected. The
+original L2 destructuring pattern keeps all five setup-const bindings and its
+raw warnings. The tooling test compares the complete records and fixture hash;
+it performs no candidate output normalization.

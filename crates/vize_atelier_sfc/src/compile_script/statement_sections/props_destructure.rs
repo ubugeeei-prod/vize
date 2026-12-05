@@ -7,7 +7,7 @@ use vize_carton::{FxHashSet, String};
 use super::{is_macro_call, unwrap_call_expression};
 use crate::module_map::Runs;
 
-fn retained_call<'a, 's>(
+fn retained_call<'a, 's, const REACTIVE: bool>(
     pattern: &BindingPattern<'a>,
     init: &'s Expression<'a>,
 ) -> Option<(&'s CallExpression<'a>, &'static str)> {
@@ -15,18 +15,17 @@ fn retained_call<'a, 's>(
         return None;
     }
     let call = unwrap_call_expression(init)?;
-    let Expression::Identifier(name) = &call.callee else {
-        return None;
-    };
+    let name = vize_l2::framework::vue::direct_callee(call)?;
     let replacement = match name.name.as_str() {
-        "defineProps" | "withDefaults" => "__props",
+        "defineProps" if !REACTIVE => "__props",
+        "withDefaults" => "__props",
         "defineSlots" => "_useSlots()",
         _ => return None,
     };
     Some((call, replacement))
 }
 
-pub(super) fn declaration(
+pub(super) fn declaration<const REACTIVE: bool>(
     statement: &Statement<'_>,
     content: &str,
     runtime_bindings: &FxHashSet<String>,
@@ -39,7 +38,7 @@ pub(super) fn declaration(
         declarator
             .init
             .as_ref()
-            .and_then(|init| retained_call(&declarator.id, init))
+            .and_then(|init| retained_call::<REACTIVE>(&declarator.id, init))
             .is_some()
     }) {
         return None;
@@ -59,7 +58,7 @@ pub(super) fn declaration(
         let props = declarator
             .init
             .as_ref()
-            .and_then(|init| retained_call(&declarator.id, init));
+            .and_then(|init| retained_call::<REACTIVE>(&declarator.id, init));
         // The setup assembler emits simple macro bindings and model tuples.
         // Props and object-shaped slots keep their original binding patterns.
         if props.is_none()

@@ -1,0 +1,11 @@
+/// Nullable compatibility options for the legacy root schema.
+module vize.CompatCompilerOptions
+
+class CompilerCompatibilityConfig {
+  vueVersion: ("3" | "2.7" | "2" | "1" | "0.11" | "0.10")? = null
+  hostCompiler: Boolean? = null
+  scriptSetupInStandalone: Boolean? = null
+  optionsApiVapor: Boolean? = null
+  nuxtVersion: Number? = null
+  webpackVersion: Number? = null
+}

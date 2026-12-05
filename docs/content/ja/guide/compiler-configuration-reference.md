@@ -62,6 +62,8 @@ export default {
 };
 ```
 
+`withDefaults(defineProps<T>(), defaults)` の分割代入は、`"error"` を含むすべてのモードで通常の初期値の取り込みを保ちます。リアクティブな分割代入は、`defineProps` を直接初期化式に使う場合に適用されます。マクロ名を括弧で囲んだ場合や、初期化式全体に TypeScript の型アサーションを付けた場合も同じ規則です。
+
 Vite プラグインには `script.propsDestructure` または `features.propsDestructure` を直接指定できます。プラグインの明示的な script 設定は共通 compiler 設定より優先され、`features.propsDestructure` は script 設定より優先されます。
 
 ## 空白

@@ -202,3 +202,146 @@ fn standalone_error_mode_reports_authored_sfc_positions_after_preparation() {
         );
     }
 }
+
+#[test]
+fn parenthesized_macro_callees_share_the_complete_props_mode_output() {
+    for (bare, parenthesized) in [
+        (
+            "defineProps<{ count: number }>()",
+            "((defineProps))<{ count: number }>()",
+        ),
+        (
+            "withDefaults(defineProps<{ count?: number }>(), { count: 1 })",
+            "(withDefaults)((defineProps)<{ count?: number }>(), { count: 1 })",
+        ),
+    ] {
+        let source = vize_carton::cstr!(
+            "<script setup lang=\"ts\">const {{ count }} = {bare};</script><template><p>{{{{ count }}}}</p></template>"
+        );
+        let wrapped = vize_carton::cstr!(
+            "<script setup lang=\"ts\">const {{ count }} = {parenthesized};</script><template><p>{{{{ count }}}}</p></template>"
+        );
+        let bare = parse_sfc(&source, SfcParseOptions::default()).unwrap();
+        let wrapped = parse_sfc(&wrapped, SfcParseOptions::default()).unwrap();
+        for mode in [PropsDestructure::True, PropsDestructure::False] {
+            let mut options = SfcCompileOptions::default();
+            options.script.props_destructure = mode;
+            let ordinary = compile_sfc(&bare, options.clone()).unwrap();
+            let parenthesized = compile_sfc(&wrapped, options).unwrap();
+            assert_eq!(parenthesized.code, ordinary.code);
+            let options = crate::ScriptCompileOptions {
+                props_destructure: mode,
+                ..Default::default()
+            };
+            let ordinary =
+                crate::compile_script::compile_script(&bare, &options, "Widget", false, false)
+                    .unwrap();
+            let parenthesized =
+                crate::compile_script::compile_script(&wrapped, &options, "Widget", false, false)
+                    .unwrap();
+            assert_eq!(parenthesized.code, ordinary.code);
+        }
+        if parenthesized.starts_with("((defineProps))") {
+            let mut options = SfcCompileOptions::default();
+            options.script.props_destructure = PropsDestructure::Error;
+            let error = compile_sfc(&wrapped, options).unwrap_err();
+            assert_eq!(error.code.as_deref(), Some("PROPS_DESTRUCTURE_PROHIBITED"));
+        }
+    }
+}
+
+#[test]
+fn with_defaults_captures_remain_locals_in_every_props_mode() {
+    for init in [
+        "withDefaults(defineProps<{ count?: number }>(), { count: 1 })",
+        "(withDefaults)((defineProps)<{ count?: number }>(), { count: 1 })",
+        "withDefaults((defineProps<{ count?: number }>()), { count: 1 })",
+        "withDefaults(defineProps<{ count?: number }>(), { count: 1 }) as any",
+    ] {
+        let source = vize_carton::cstr!(
+            "<script setup lang=\"ts\">const {{ count }} = {init};</script><template>{{{{ count }}}}</template>"
+        );
+        let descriptor = parse_sfc(&source, SfcParseOptions::default()).unwrap();
+        let mut modules = Vec::new();
+        let mut scripts = Vec::new();
+        for mode in [
+            PropsDestructure::True,
+            PropsDestructure::False,
+            PropsDestructure::Error,
+        ] {
+            let mut options = SfcCompileOptions::default();
+            options.script.props_destructure = mode;
+            let result = compile_sfc(&descriptor, options).unwrap();
+            assert_eq!(result.map, None);
+            assert_eq!(
+                result.bindings.unwrap().bindings.get("count"),
+                Some(&BindingType::SetupConst)
+            );
+            modules.push(result.code);
+            let options = crate::ScriptCompileOptions {
+                props_destructure: mode,
+                ..Default::default()
+            };
+            let result = crate::compile_script::compile_script(
+                &descriptor,
+                &options,
+                "Widget",
+                false,
+                false,
+            )
+            .unwrap();
+            assert_eq!(
+                result.bindings.unwrap().bindings.get("count"),
+                Some(&BindingType::SetupConst)
+            );
+            scripts.push(result.code);
+        }
+        assert_eq!(modules[0], modules[1]);
+        assert_eq!(modules[0], modules[2]);
+        assert_eq!(scripts[0], scripts[1]);
+        assert_eq!(scripts[0], scripts[2]);
+    }
+}
+
+#[test]
+fn with_defaults_invalid_inner_assertions_keep_authored_locations() {
+    for name in ["withDefaults", "withDef\\u0061ults"] {
+        let source = vize_carton::cstr!(
+            "<script setup lang=\"ts\">\ndefinePage({{name:'counter'}});\nconst {{ count }} = {name}((defineProps<{{count?:number}}>() as {{count?:number}}), {{count:1}});\n</script>"
+        );
+        let descriptor = parse_sfc(&source, SfcParseOptions::default()).unwrap();
+        for mode in [
+            PropsDestructure::True,
+            PropsDestructure::False,
+            PropsDestructure::Error,
+        ] {
+            let mut options = SfcCompileOptions::default();
+            options.script.props_destructure = mode;
+            let error = compile_sfc(&descriptor, options).unwrap_err();
+            assert_eq!(error.code.as_deref(), Some("WITH_DEFAULTS_DEFINE_PROPS"));
+            let loc = error.loc.unwrap();
+            assert_eq!(
+                &source[loc.start..loc.end],
+                "(defineProps<{count?:number}>() as {count?:number})"
+            );
+            let options = crate::ScriptCompileOptions {
+                props_destructure: mode,
+                ..Default::default()
+            };
+            let error = crate::compile_script::compile_script(
+                &descriptor,
+                &options,
+                "Widget",
+                false,
+                false,
+            )
+            .err()
+            .unwrap();
+            let loc = error.loc.unwrap();
+            assert_eq!(
+                &source[loc.start..loc.end],
+                "(defineProps<{count?:number}>() as {count?:number})"
+            );
+        }
+    }
+}

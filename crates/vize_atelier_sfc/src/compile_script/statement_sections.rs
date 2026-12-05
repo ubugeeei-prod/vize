@@ -9,7 +9,7 @@ use oxc_span::{GetSpan, SourceType};
 
 use super::macros::is_runtime_erased_macro;
 use vize_carton::{FxHashSet, String, ToCompactString};
-use vize_l2::framework::vue::is_builtin_macro;
+use vize_l2::framework::vue::{direct_callee, is_builtin_macro};
 
 use super::runtime_bindings::collect_runtime_bindings;
 use crate::module_map::Runs;
@@ -161,16 +161,12 @@ fn extract_sections<const REACTIVE_PROPS_DESTRUCTURE: bool>(
         pending_gap_runs.copy(pending_gap.len(), prev_end, start - prev_end);
         pending_gap.push_str(gap);
 
-        let retained_props = if REACTIVE_PROPS_DESTRUCTURE {
-            None
-        } else {
-            props_destructure::declaration(
-                stmt,
-                content,
-                &runtime_bindings,
-                preserve_runtime_erased_macros,
-            )
-        };
+        let retained_props = props_destructure::declaration::<REACTIVE_PROPS_DESTRUCTURE>(
+            stmt,
+            content,
+            &runtime_bindings,
+            preserve_runtime_erased_macros,
+        );
         let bucket = if retained_props.is_some() {
             StatementBucket::Setup
         } else {
@@ -336,8 +332,8 @@ fn is_macro_call(
     runtime_bindings: &FxHashSet<String>,
     preserve_runtime_erased_macros: bool,
 ) -> bool {
-    match &call.callee {
-        Expression::Identifier(id) => {
+    match direct_callee(call) {
+        Some(id) => {
             let name = id.name.as_str();
             is_builtin_macro(name)
                 || (!preserve_runtime_erased_macros

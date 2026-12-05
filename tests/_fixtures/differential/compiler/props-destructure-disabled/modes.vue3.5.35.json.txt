@@ -1,0 +1,1651 @@
+{
+  "schema": "vize.propsDestructureModes.vueReference.v1",
+  "reference": {
+    "compiler": "@vue/compiler-sfc@3.5.35",
+    "runtime": "vue@3.5.35",
+    "serverRenderer": "@vue/server-renderer@3.5.35",
+    "typescript": "typescript@6.0.3"
+  },
+  "fixtures": [
+    {
+      "id": "defineProps-bare-callee",
+      "source": "<script setup lang=\"ts\">\nconst { count } = defineProps<{ count: number }>();\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "3a4307f75b8a993f91148d8b4de695019b381732fc586b940fa822653c25c74b",
+      "mode": "default",
+      "filename": "defineProps-bare-callee.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'defineProps-bare-callee',\n  props: {\n    count: { type: Number, required: true }\n  },\n  setup(__props: any) {\n\n\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(__props.count), 1 /* TEXT */))\n}\n}\n\n})",
+        "bindings": {
+          "count": "props"
+        },
+        "errors": []
+      },
+      "warnings": [],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>2</p>"
+        ]
+      }
+    },
+    {
+      "id": "defineProps-bare-callee",
+      "source": "<script setup lang=\"ts\">\nconst { count } = defineProps<{ count: number }>();\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "3a4307f75b8a993f91148d8b4de695019b381732fc586b940fa822653c25c74b",
+      "mode": true,
+      "filename": "defineProps-bare-callee.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": true
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'defineProps-bare-callee',\n  props: {\n    count: { type: Number, required: true }\n  },\n  setup(__props: any) {\n\n\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(__props.count), 1 /* TEXT */))\n}\n}\n\n})",
+        "bindings": {
+          "count": "props"
+        },
+        "errors": []
+      },
+      "warnings": [],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>2</p>"
+        ]
+      }
+    },
+    {
+      "id": "defineProps-bare-callee",
+      "source": "<script setup lang=\"ts\">\nconst { count } = defineProps<{ count: number }>();\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "3a4307f75b8a993f91148d8b4de695019b381732fc586b940fa822653c25c74b",
+      "mode": false,
+      "filename": "defineProps-bare-callee.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": false
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'defineProps-bare-callee',\n  props: {\n    count: { type: Number, required: true }\n  },\n  setup(__props: any) {\n\nconst { count } = __props;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(count)))\n}\n}\n\n})",
+        "bindings": {
+          "count": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "defineProps-bare-callee",
+      "source": "<script setup lang=\"ts\">\nconst { count } = defineProps<{ count: number }>();\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "3a4307f75b8a993f91148d8b4de695019b381732fc586b940fa822653c25c74b",
+      "mode": "error",
+      "filename": "defineProps-bare-callee.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": "error"
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": null,
+        "bindings": null,
+        "errors": [
+          {
+            "name": "Error",
+            "message": "[@vue/compiler-sfc] Props destructure is explicitly prohibited via config.\n\ndefineProps-bare-callee.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = defineProps<{ count: number }>();\n   |        ^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>"
+          }
+        ]
+      },
+      "warnings": [],
+      "runtime": null
+    },
+    {
+      "id": "defineProps-parenthesized-callee",
+      "source": "<script setup lang=\"ts\">\nconst { count } = (defineProps)<{ count: number }>();\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "40d9d8924d74554beeb072966a36a69859ebf7dd6146e5ec0718c13446990969",
+      "mode": "default",
+      "filename": "defineProps-parenthesized-callee.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'defineProps-parenthesized-callee',\n  props: {\n    count: { type: Number, required: true }\n  },\n  setup(__props: any) {\n\n\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(__props.count), 1 /* TEXT */))\n}\n}\n\n})",
+        "bindings": {
+          "count": "props"
+        },
+        "errors": []
+      },
+      "warnings": [],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>2</p>"
+        ]
+      }
+    },
+    {
+      "id": "defineProps-parenthesized-callee",
+      "source": "<script setup lang=\"ts\">\nconst { count } = (defineProps)<{ count: number }>();\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "40d9d8924d74554beeb072966a36a69859ebf7dd6146e5ec0718c13446990969",
+      "mode": true,
+      "filename": "defineProps-parenthesized-callee.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": true
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'defineProps-parenthesized-callee',\n  props: {\n    count: { type: Number, required: true }\n  },\n  setup(__props: any) {\n\n\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(__props.count), 1 /* TEXT */))\n}\n}\n\n})",
+        "bindings": {
+          "count": "props"
+        },
+        "errors": []
+      },
+      "warnings": [],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>2</p>"
+        ]
+      }
+    },
+    {
+      "id": "defineProps-parenthesized-callee",
+      "source": "<script setup lang=\"ts\">\nconst { count } = (defineProps)<{ count: number }>();\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "40d9d8924d74554beeb072966a36a69859ebf7dd6146e5ec0718c13446990969",
+      "mode": false,
+      "filename": "defineProps-parenthesized-callee.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": false
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'defineProps-parenthesized-callee',\n  props: {\n    count: { type: Number, required: true }\n  },\n  setup(__props: any) {\n\nconst { count } = __props;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(count)))\n}\n}\n\n})",
+        "bindings": {
+          "count": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "defineProps-parenthesized-callee",
+      "source": "<script setup lang=\"ts\">\nconst { count } = (defineProps)<{ count: number }>();\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "40d9d8924d74554beeb072966a36a69859ebf7dd6146e5ec0718c13446990969",
+      "mode": "error",
+      "filename": "defineProps-parenthesized-callee.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": "error"
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": null,
+        "bindings": null,
+        "errors": [
+          {
+            "name": "Error",
+            "message": "[@vue/compiler-sfc] Props destructure is explicitly prohibited via config.\n\ndefineProps-parenthesized-callee.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = (defineProps)<{ count: number }>();\n   |        ^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>"
+          }
+        ]
+      },
+      "warnings": [],
+      "runtime": null
+    },
+    {
+      "id": "defineProps-outer-initializer-assertion",
+      "source": "<script setup lang=\"ts\">\nconst { count } = (defineProps<{ count: number }>() as { count: number });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "0ce961a6704e1b313646ef0607b45427dafb9cc6f6997ed6832765d716668223",
+      "mode": "default",
+      "filename": "defineProps-outer-initializer-assertion.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'defineProps-outer-initializer-assertion',\n  props: {\n    count: { type: Number, required: true }\n  },\n  setup(__props: any) {\n\n\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(__props.count), 1 /* TEXT */))\n}\n}\n\n})",
+        "bindings": {
+          "count": "props"
+        },
+        "errors": []
+      },
+      "warnings": [],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>2</p>"
+        ]
+      }
+    },
+    {
+      "id": "defineProps-outer-initializer-assertion",
+      "source": "<script setup lang=\"ts\">\nconst { count } = (defineProps<{ count: number }>() as { count: number });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "0ce961a6704e1b313646ef0607b45427dafb9cc6f6997ed6832765d716668223",
+      "mode": true,
+      "filename": "defineProps-outer-initializer-assertion.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": true
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'defineProps-outer-initializer-assertion',\n  props: {\n    count: { type: Number, required: true }\n  },\n  setup(__props: any) {\n\n\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(__props.count), 1 /* TEXT */))\n}\n}\n\n})",
+        "bindings": {
+          "count": "props"
+        },
+        "errors": []
+      },
+      "warnings": [],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>2</p>"
+        ]
+      }
+    },
+    {
+      "id": "defineProps-outer-initializer-assertion",
+      "source": "<script setup lang=\"ts\">\nconst { count } = (defineProps<{ count: number }>() as { count: number });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "0ce961a6704e1b313646ef0607b45427dafb9cc6f6997ed6832765d716668223",
+      "mode": false,
+      "filename": "defineProps-outer-initializer-assertion.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": false
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'defineProps-outer-initializer-assertion',\n  props: {\n    count: { type: Number, required: true }\n  },\n  setup(__props: any) {\n\nconst { count } = (__props as { count: number });\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(count)))\n}\n}\n\n})",
+        "bindings": {
+          "count": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "defineProps-outer-initializer-assertion",
+      "source": "<script setup lang=\"ts\">\nconst { count } = (defineProps<{ count: number }>() as { count: number });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "0ce961a6704e1b313646ef0607b45427dafb9cc6f6997ed6832765d716668223",
+      "mode": "error",
+      "filename": "defineProps-outer-initializer-assertion.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": "error"
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": null,
+        "bindings": null,
+        "errors": [
+          {
+            "name": "Error",
+            "message": "[@vue/compiler-sfc] Props destructure is explicitly prohibited via config.\n\ndefineProps-outer-initializer-assertion.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = (defineProps<{ count: number }>() as { count: number });\n   |        ^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>"
+          }
+        ]
+      },
+      "warnings": [],
+      "runtime": null
+    },
+    {
+      "id": "withDefaults-bare-callee",
+      "source": "<script setup lang=\"ts\">\nconst { count } = withDefaults(defineProps<{ count?: number }>(), { count: 0 });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "9418754c0364d626f1ab88705a0fce181e5ca70baebf0170ed5b8d43449c054a",
+      "mode": "default",
+      "filename": "withDefaults-bare-callee.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-bare-callee',\n  props: {\n    count: { type: Number, required: false, default: 0 }\n  },\n  setup(__props: any) {\n\nconst { count } = __props;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(count)))\n}\n}\n\n})",
+        "bindings": {
+          "count": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [
+        [
+          "\u001b[1m\u001b[33m[@vue/compiler-sfc]\u001b[0m\u001b[33m withDefaults() is unnecessary when using destructure with defineProps().\nReactive destructure will be disabled when using withDefaults().\nPrefer using destructure default values, e.g. const { foo = 1 } = defineProps(...). \n\nwithDefaults-bare-callee.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = withDefaults(defineProps<{ count?: number }>(), { count: 0 });\n   |                    ^^^^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>\u001b[0m\n"
+        ]
+      ],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-bare-callee",
+      "source": "<script setup lang=\"ts\">\nconst { count } = withDefaults(defineProps<{ count?: number }>(), { count: 0 });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "9418754c0364d626f1ab88705a0fce181e5ca70baebf0170ed5b8d43449c054a",
+      "mode": true,
+      "filename": "withDefaults-bare-callee.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": true
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-bare-callee',\n  props: {\n    count: { type: Number, required: false, default: 0 }\n  },\n  setup(__props: any) {\n\nconst { count } = __props;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(count)))\n}\n}\n\n})",
+        "bindings": {
+          "count": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [
+        [
+          "\u001b[1m\u001b[33m[@vue/compiler-sfc]\u001b[0m\u001b[33m withDefaults() is unnecessary when using destructure with defineProps().\nReactive destructure will be disabled when using withDefaults().\nPrefer using destructure default values, e.g. const { foo = 1 } = defineProps(...). \n\nwithDefaults-bare-callee.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = withDefaults(defineProps<{ count?: number }>(), { count: 0 });\n   |                    ^^^^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>\u001b[0m\n"
+        ]
+      ],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-bare-callee",
+      "source": "<script setup lang=\"ts\">\nconst { count } = withDefaults(defineProps<{ count?: number }>(), { count: 0 });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "9418754c0364d626f1ab88705a0fce181e5ca70baebf0170ed5b8d43449c054a",
+      "mode": false,
+      "filename": "withDefaults-bare-callee.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": false
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-bare-callee',\n  props: {\n    count: { type: Number, required: false, default: 0 }\n  },\n  setup(__props: any) {\n\nconst { count } = __props;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(count)))\n}\n}\n\n})",
+        "bindings": {
+          "count": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [
+        [
+          "\u001b[1m\u001b[33m[@vue/compiler-sfc]\u001b[0m\u001b[33m withDefaults() is unnecessary when using destructure with defineProps().\nReactive destructure will be disabled when using withDefaults().\nPrefer using destructure default values, e.g. const { foo = 1 } = defineProps(...). \n\nwithDefaults-bare-callee.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = withDefaults(defineProps<{ count?: number }>(), { count: 0 });\n   |                    ^^^^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>\u001b[0m\n"
+        ]
+      ],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-bare-callee",
+      "source": "<script setup lang=\"ts\">\nconst { count } = withDefaults(defineProps<{ count?: number }>(), { count: 0 });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "9418754c0364d626f1ab88705a0fce181e5ca70baebf0170ed5b8d43449c054a",
+      "mode": "error",
+      "filename": "withDefaults-bare-callee.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": "error"
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-bare-callee',\n  props: {\n    count: { type: Number, required: false, default: 0 }\n  },\n  setup(__props: any) {\n\nconst { count } = __props;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(count)))\n}\n}\n\n})",
+        "bindings": {
+          "count": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [
+        [
+          "\u001b[1m\u001b[33m[@vue/compiler-sfc]\u001b[0m\u001b[33m withDefaults() is unnecessary when using destructure with defineProps().\nReactive destructure will be disabled when using withDefaults().\nPrefer using destructure default values, e.g. const { foo = 1 } = defineProps(...). \n\nwithDefaults-bare-callee.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = withDefaults(defineProps<{ count?: number }>(), { count: 0 });\n   |                    ^^^^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>\u001b[0m\n"
+        ]
+      ],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-parenthesized-callee",
+      "source": "<script setup lang=\"ts\">\nconst { count } = (withDefaults)(defineProps<{ count?: number }>(), { count: 0 });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "546484244a43745e16d6a1d99211388c535b8d3d42a4dd24800aee26e3962dcc",
+      "mode": "default",
+      "filename": "withDefaults-parenthesized-callee.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-parenthesized-callee',\n  props: {\n    count: { type: Number, required: false, default: 0 }\n  },\n  setup(__props: any) {\n\nconst { count } = __props;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(count)))\n}\n}\n\n})",
+        "bindings": {
+          "count": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [
+        [
+          "\u001b[1m\u001b[33m[@vue/compiler-sfc]\u001b[0m\u001b[33m withDefaults() is unnecessary when using destructure with defineProps().\nReactive destructure will be disabled when using withDefaults().\nPrefer using destructure default values, e.g. const { foo = 1 } = defineProps(...). \n\nwithDefaults-parenthesized-callee.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = (withDefaults)(defineProps<{ count?: number }>(), { count: 0 });\n   |                     ^^^^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>\u001b[0m\n"
+        ]
+      ],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-parenthesized-callee",
+      "source": "<script setup lang=\"ts\">\nconst { count } = (withDefaults)(defineProps<{ count?: number }>(), { count: 0 });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "546484244a43745e16d6a1d99211388c535b8d3d42a4dd24800aee26e3962dcc",
+      "mode": true,
+      "filename": "withDefaults-parenthesized-callee.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": true
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-parenthesized-callee',\n  props: {\n    count: { type: Number, required: false, default: 0 }\n  },\n  setup(__props: any) {\n\nconst { count } = __props;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(count)))\n}\n}\n\n})",
+        "bindings": {
+          "count": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [
+        [
+          "\u001b[1m\u001b[33m[@vue/compiler-sfc]\u001b[0m\u001b[33m withDefaults() is unnecessary when using destructure with defineProps().\nReactive destructure will be disabled when using withDefaults().\nPrefer using destructure default values, e.g. const { foo = 1 } = defineProps(...). \n\nwithDefaults-parenthesized-callee.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = (withDefaults)(defineProps<{ count?: number }>(), { count: 0 });\n   |                     ^^^^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>\u001b[0m\n"
+        ]
+      ],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-parenthesized-callee",
+      "source": "<script setup lang=\"ts\">\nconst { count } = (withDefaults)(defineProps<{ count?: number }>(), { count: 0 });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "546484244a43745e16d6a1d99211388c535b8d3d42a4dd24800aee26e3962dcc",
+      "mode": false,
+      "filename": "withDefaults-parenthesized-callee.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": false
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-parenthesized-callee',\n  props: {\n    count: { type: Number, required: false, default: 0 }\n  },\n  setup(__props: any) {\n\nconst { count } = __props;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(count)))\n}\n}\n\n})",
+        "bindings": {
+          "count": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [
+        [
+          "\u001b[1m\u001b[33m[@vue/compiler-sfc]\u001b[0m\u001b[33m withDefaults() is unnecessary when using destructure with defineProps().\nReactive destructure will be disabled when using withDefaults().\nPrefer using destructure default values, e.g. const { foo = 1 } = defineProps(...). \n\nwithDefaults-parenthesized-callee.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = (withDefaults)(defineProps<{ count?: number }>(), { count: 0 });\n   |                     ^^^^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>\u001b[0m\n"
+        ]
+      ],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-parenthesized-callee",
+      "source": "<script setup lang=\"ts\">\nconst { count } = (withDefaults)(defineProps<{ count?: number }>(), { count: 0 });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "546484244a43745e16d6a1d99211388c535b8d3d42a4dd24800aee26e3962dcc",
+      "mode": "error",
+      "filename": "withDefaults-parenthesized-callee.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": "error"
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-parenthesized-callee',\n  props: {\n    count: { type: Number, required: false, default: 0 }\n  },\n  setup(__props: any) {\n\nconst { count } = __props;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(count)))\n}\n}\n\n})",
+        "bindings": {
+          "count": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [
+        [
+          "\u001b[1m\u001b[33m[@vue/compiler-sfc]\u001b[0m\u001b[33m withDefaults() is unnecessary when using destructure with defineProps().\nReactive destructure will be disabled when using withDefaults().\nPrefer using destructure default values, e.g. const { foo = 1 } = defineProps(...). \n\nwithDefaults-parenthesized-callee.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = (withDefaults)(defineProps<{ count?: number }>(), { count: 0 });\n   |                     ^^^^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>\u001b[0m\n"
+        ]
+      ],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-outer-initializer-assertion",
+      "source": "<script setup lang=\"ts\">\nconst { count } = (withDefaults(defineProps<{ count?: number }>(), { count: 0 }) as { count: number });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "231e409a6f8485c8927102e331047b18ad2644ae999ce448709b7e5ecad746e5",
+      "mode": "default",
+      "filename": "withDefaults-outer-initializer-assertion.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-outer-initializer-assertion',\n  props: {\n    count: { type: Number, required: false, default: 0 }\n  },\n  setup(__props: any) {\n\nconst { count } = (__props as { count: number });\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(count)))\n}\n}\n\n})",
+        "bindings": {
+          "count": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [
+        [
+          "\u001b[1m\u001b[33m[@vue/compiler-sfc]\u001b[0m\u001b[33m withDefaults() is unnecessary when using destructure with defineProps().\nReactive destructure will be disabled when using withDefaults().\nPrefer using destructure default values, e.g. const { foo = 1 } = defineProps(...). \n\nwithDefaults-outer-initializer-assertion.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = (withDefaults(defineProps<{ count?: number }>(), { count: 0 }) as { count: number });\n   |                     ^^^^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>\u001b[0m\n"
+        ]
+      ],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-outer-initializer-assertion",
+      "source": "<script setup lang=\"ts\">\nconst { count } = (withDefaults(defineProps<{ count?: number }>(), { count: 0 }) as { count: number });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "231e409a6f8485c8927102e331047b18ad2644ae999ce448709b7e5ecad746e5",
+      "mode": true,
+      "filename": "withDefaults-outer-initializer-assertion.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": true
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-outer-initializer-assertion',\n  props: {\n    count: { type: Number, required: false, default: 0 }\n  },\n  setup(__props: any) {\n\nconst { count } = (__props as { count: number });\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(count)))\n}\n}\n\n})",
+        "bindings": {
+          "count": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [
+        [
+          "\u001b[1m\u001b[33m[@vue/compiler-sfc]\u001b[0m\u001b[33m withDefaults() is unnecessary when using destructure with defineProps().\nReactive destructure will be disabled when using withDefaults().\nPrefer using destructure default values, e.g. const { foo = 1 } = defineProps(...). \n\nwithDefaults-outer-initializer-assertion.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = (withDefaults(defineProps<{ count?: number }>(), { count: 0 }) as { count: number });\n   |                     ^^^^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>\u001b[0m\n"
+        ]
+      ],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-outer-initializer-assertion",
+      "source": "<script setup lang=\"ts\">\nconst { count } = (withDefaults(defineProps<{ count?: number }>(), { count: 0 }) as { count: number });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "231e409a6f8485c8927102e331047b18ad2644ae999ce448709b7e5ecad746e5",
+      "mode": false,
+      "filename": "withDefaults-outer-initializer-assertion.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": false
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-outer-initializer-assertion',\n  props: {\n    count: { type: Number, required: false, default: 0 }\n  },\n  setup(__props: any) {\n\nconst { count } = (__props as { count: number });\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(count)))\n}\n}\n\n})",
+        "bindings": {
+          "count": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [
+        [
+          "\u001b[1m\u001b[33m[@vue/compiler-sfc]\u001b[0m\u001b[33m withDefaults() is unnecessary when using destructure with defineProps().\nReactive destructure will be disabled when using withDefaults().\nPrefer using destructure default values, e.g. const { foo = 1 } = defineProps(...). \n\nwithDefaults-outer-initializer-assertion.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = (withDefaults(defineProps<{ count?: number }>(), { count: 0 }) as { count: number });\n   |                     ^^^^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>\u001b[0m\n"
+        ]
+      ],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-outer-initializer-assertion",
+      "source": "<script setup lang=\"ts\">\nconst { count } = (withDefaults(defineProps<{ count?: number }>(), { count: 0 }) as { count: number });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "231e409a6f8485c8927102e331047b18ad2644ae999ce448709b7e5ecad746e5",
+      "mode": "error",
+      "filename": "withDefaults-outer-initializer-assertion.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": "error"
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-outer-initializer-assertion',\n  props: {\n    count: { type: Number, required: false, default: 0 }\n  },\n  setup(__props: any) {\n\nconst { count } = (__props as { count: number });\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(count)))\n}\n}\n\n})",
+        "bindings": {
+          "count": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [
+        [
+          "\u001b[1m\u001b[33m[@vue/compiler-sfc]\u001b[0m\u001b[33m withDefaults() is unnecessary when using destructure with defineProps().\nReactive destructure will be disabled when using withDefaults().\nPrefer using destructure default values, e.g. const { foo = 1 } = defineProps(...). \n\nwithDefaults-outer-initializer-assertion.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = (withDefaults(defineProps<{ count?: number }>(), { count: 0 }) as { count: number });\n   |                     ^^^^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>\u001b[0m\n"
+        ]
+      ],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "defineProps-ordinary-local-calls",
+      "source": "<script setup lang=\"ts\">\nfunction defineProps(n: number) { return { count: n }; }\nconst { count: nonNull } = defineProps!(1);\nconst { count: asserted } = (defineProps as typeof defineProps)(2);\nconst { count: satisfied } = (defineProps satisfies typeof defineProps)(3);\nconst { count: optional } = defineProps?.(4);\nfunction localCall() {\n  function defineProps(n: number) { return { count: n }; }\n  const { count } = defineProps(5);\n  return count;\n}\nconst nested = localCall();\n</script>\n<template><p>{{ nonNull }}:{{ asserted }}:{{ satisfied }}:{{ optional }}:{{ nested }}</p></template>",
+      "sourceSHA256": "3ab6bf53598384a39fd87809c58589b82f0ee7b33c97d3fc01e4cf9fe982aabd",
+      "mode": "default",
+      "filename": "defineProps-ordinary-local-calls.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { unref as _unref, toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'defineProps-ordinary-local-calls',\n  setup(__props) {\n\nfunction defineProps(n: number) { return { count: n }; }\nconst { count: nonNull } = defineProps!(1);\nconst { count: asserted } = (defineProps as typeof defineProps)(2);\nconst { count: satisfied } = (defineProps satisfies typeof defineProps)(3);\nconst { count: optional } = defineProps?.(4);\nfunction localCall() {\n  function defineProps(n: number) { return { count: n }; }\n  const { count } = defineProps(5);\n  return count;\n}\nconst nested = localCall();\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(_unref(nonNull)) + \":\" + _toDisplayString(_unref(asserted)) + \":\" + _toDisplayString(_unref(satisfied)) + \":\" + _toDisplayString(_unref(optional)) + \":\" + _toDisplayString(_unref(nested)), 1 /* TEXT */))\n}\n}\n\n})",
+        "bindings": {
+          "defineProps": "setup-const",
+          "nonNull": "setup-maybe-ref",
+          "asserted": "setup-maybe-ref",
+          "satisfied": "setup-maybe-ref",
+          "optional": "setup-maybe-ref",
+          "localCall": "setup-const",
+          "nested": "setup-maybe-ref"
+        },
+        "errors": []
+      },
+      "warnings": [],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1:2:3:4:5</p>",
+          "<p>1:2:3:4:5</p>"
+        ]
+      }
+    },
+    {
+      "id": "defineProps-ordinary-local-calls",
+      "source": "<script setup lang=\"ts\">\nfunction defineProps(n: number) { return { count: n }; }\nconst { count: nonNull } = defineProps!(1);\nconst { count: asserted } = (defineProps as typeof defineProps)(2);\nconst { count: satisfied } = (defineProps satisfies typeof defineProps)(3);\nconst { count: optional } = defineProps?.(4);\nfunction localCall() {\n  function defineProps(n: number) { return { count: n }; }\n  const { count } = defineProps(5);\n  return count;\n}\nconst nested = localCall();\n</script>\n<template><p>{{ nonNull }}:{{ asserted }}:{{ satisfied }}:{{ optional }}:{{ nested }}</p></template>",
+      "sourceSHA256": "3ab6bf53598384a39fd87809c58589b82f0ee7b33c97d3fc01e4cf9fe982aabd",
+      "mode": true,
+      "filename": "defineProps-ordinary-local-calls.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": true
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { unref as _unref, toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'defineProps-ordinary-local-calls',\n  setup(__props) {\n\nfunction defineProps(n: number) { return { count: n }; }\nconst { count: nonNull } = defineProps!(1);\nconst { count: asserted } = (defineProps as typeof defineProps)(2);\nconst { count: satisfied } = (defineProps satisfies typeof defineProps)(3);\nconst { count: optional } = defineProps?.(4);\nfunction localCall() {\n  function defineProps(n: number) { return { count: n }; }\n  const { count } = defineProps(5);\n  return count;\n}\nconst nested = localCall();\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(_unref(nonNull)) + \":\" + _toDisplayString(_unref(asserted)) + \":\" + _toDisplayString(_unref(satisfied)) + \":\" + _toDisplayString(_unref(optional)) + \":\" + _toDisplayString(_unref(nested)), 1 /* TEXT */))\n}\n}\n\n})",
+        "bindings": {
+          "defineProps": "setup-const",
+          "nonNull": "setup-maybe-ref",
+          "asserted": "setup-maybe-ref",
+          "satisfied": "setup-maybe-ref",
+          "optional": "setup-maybe-ref",
+          "localCall": "setup-const",
+          "nested": "setup-maybe-ref"
+        },
+        "errors": []
+      },
+      "warnings": [],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1:2:3:4:5</p>",
+          "<p>1:2:3:4:5</p>"
+        ]
+      }
+    },
+    {
+      "id": "defineProps-ordinary-local-calls",
+      "source": "<script setup lang=\"ts\">\nfunction defineProps(n: number) { return { count: n }; }\nconst { count: nonNull } = defineProps!(1);\nconst { count: asserted } = (defineProps as typeof defineProps)(2);\nconst { count: satisfied } = (defineProps satisfies typeof defineProps)(3);\nconst { count: optional } = defineProps?.(4);\nfunction localCall() {\n  function defineProps(n: number) { return { count: n }; }\n  const { count } = defineProps(5);\n  return count;\n}\nconst nested = localCall();\n</script>\n<template><p>{{ nonNull }}:{{ asserted }}:{{ satisfied }}:{{ optional }}:{{ nested }}</p></template>",
+      "sourceSHA256": "3ab6bf53598384a39fd87809c58589b82f0ee7b33c97d3fc01e4cf9fe982aabd",
+      "mode": false,
+      "filename": "defineProps-ordinary-local-calls.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": false
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { unref as _unref, toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'defineProps-ordinary-local-calls',\n  setup(__props) {\n\nfunction defineProps(n: number) { return { count: n }; }\nconst { count: nonNull } = defineProps!(1);\nconst { count: asserted } = (defineProps as typeof defineProps)(2);\nconst { count: satisfied } = (defineProps satisfies typeof defineProps)(3);\nconst { count: optional } = defineProps?.(4);\nfunction localCall() {\n  function defineProps(n: number) { return { count: n }; }\n  const { count } = defineProps(5);\n  return count;\n}\nconst nested = localCall();\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(_unref(nonNull)) + \":\" + _toDisplayString(_unref(asserted)) + \":\" + _toDisplayString(_unref(satisfied)) + \":\" + _toDisplayString(_unref(optional)) + \":\" + _toDisplayString(_unref(nested)), 1 /* TEXT */))\n}\n}\n\n})",
+        "bindings": {
+          "defineProps": "setup-const",
+          "nonNull": "setup-maybe-ref",
+          "asserted": "setup-maybe-ref",
+          "satisfied": "setup-maybe-ref",
+          "optional": "setup-maybe-ref",
+          "localCall": "setup-const",
+          "nested": "setup-maybe-ref"
+        },
+        "errors": []
+      },
+      "warnings": [],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1:2:3:4:5</p>",
+          "<p>1:2:3:4:5</p>"
+        ]
+      }
+    },
+    {
+      "id": "defineProps-ordinary-local-calls",
+      "source": "<script setup lang=\"ts\">\nfunction defineProps(n: number) { return { count: n }; }\nconst { count: nonNull } = defineProps!(1);\nconst { count: asserted } = (defineProps as typeof defineProps)(2);\nconst { count: satisfied } = (defineProps satisfies typeof defineProps)(3);\nconst { count: optional } = defineProps?.(4);\nfunction localCall() {\n  function defineProps(n: number) { return { count: n }; }\n  const { count } = defineProps(5);\n  return count;\n}\nconst nested = localCall();\n</script>\n<template><p>{{ nonNull }}:{{ asserted }}:{{ satisfied }}:{{ optional }}:{{ nested }}</p></template>",
+      "sourceSHA256": "3ab6bf53598384a39fd87809c58589b82f0ee7b33c97d3fc01e4cf9fe982aabd",
+      "mode": "error",
+      "filename": "defineProps-ordinary-local-calls.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": "error"
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { unref as _unref, toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'defineProps-ordinary-local-calls',\n  setup(__props) {\n\nfunction defineProps(n: number) { return { count: n }; }\nconst { count: nonNull } = defineProps!(1);\nconst { count: asserted } = (defineProps as typeof defineProps)(2);\nconst { count: satisfied } = (defineProps satisfies typeof defineProps)(3);\nconst { count: optional } = defineProps?.(4);\nfunction localCall() {\n  function defineProps(n: number) { return { count: n }; }\n  const { count } = defineProps(5);\n  return count;\n}\nconst nested = localCall();\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(_unref(nonNull)) + \":\" + _toDisplayString(_unref(asserted)) + \":\" + _toDisplayString(_unref(satisfied)) + \":\" + _toDisplayString(_unref(optional)) + \":\" + _toDisplayString(_unref(nested)), 1 /* TEXT */))\n}\n}\n\n})",
+        "bindings": {
+          "defineProps": "setup-const",
+          "nonNull": "setup-maybe-ref",
+          "asserted": "setup-maybe-ref",
+          "satisfied": "setup-maybe-ref",
+          "optional": "setup-maybe-ref",
+          "localCall": "setup-const",
+          "nested": "setup-maybe-ref"
+        },
+        "errors": []
+      },
+      "warnings": [],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1:2:3:4:5</p>",
+          "<p>1:2:3:4:5</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-ordinary-local-calls",
+      "source": "<script setup lang=\"ts\">\nfunction withDefaults(n: number) { return { count: n }; }\nconst { count: nonNull } = withDefaults!(1);\nconst { count: asserted } = (withDefaults as typeof withDefaults)(2);\nconst { count: satisfied } = (withDefaults satisfies typeof withDefaults)(3);\nconst { count: optional } = withDefaults?.(4);\nfunction localCall() {\n  function withDefaults(n: number) { return { count: n }; }\n  const { count } = withDefaults(5);\n  return count;\n}\nconst nested = localCall();\n</script>\n<template><p>{{ nonNull }}:{{ asserted }}:{{ satisfied }}:{{ optional }}:{{ nested }}</p></template>",
+      "sourceSHA256": "8d2def0e7a2d39e26a42dc340eae357efcc2d5235f706a4d67dff729f05126bd",
+      "mode": "default",
+      "filename": "withDefaults-ordinary-local-calls.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { unref as _unref, toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-ordinary-local-calls',\n  setup(__props) {\n\nfunction withDefaults(n: number) { return { count: n }; }\nconst { count: nonNull } = withDefaults!(1);\nconst { count: asserted } = (withDefaults as typeof withDefaults)(2);\nconst { count: satisfied } = (withDefaults satisfies typeof withDefaults)(3);\nconst { count: optional } = withDefaults?.(4);\nfunction localCall() {\n  function withDefaults(n: number) { return { count: n }; }\n  const { count } = withDefaults(5);\n  return count;\n}\nconst nested = localCall();\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(_unref(nonNull)) + \":\" + _toDisplayString(_unref(asserted)) + \":\" + _toDisplayString(_unref(satisfied)) + \":\" + _toDisplayString(_unref(optional)) + \":\" + _toDisplayString(_unref(nested)), 1 /* TEXT */))\n}\n}\n\n})",
+        "bindings": {
+          "withDefaults": "setup-const",
+          "nonNull": "setup-maybe-ref",
+          "asserted": "setup-maybe-ref",
+          "satisfied": "setup-maybe-ref",
+          "optional": "setup-maybe-ref",
+          "localCall": "setup-const",
+          "nested": "setup-maybe-ref"
+        },
+        "errors": []
+      },
+      "warnings": [],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1:2:3:4:5</p>",
+          "<p>1:2:3:4:5</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-ordinary-local-calls",
+      "source": "<script setup lang=\"ts\">\nfunction withDefaults(n: number) { return { count: n }; }\nconst { count: nonNull } = withDefaults!(1);\nconst { count: asserted } = (withDefaults as typeof withDefaults)(2);\nconst { count: satisfied } = (withDefaults satisfies typeof withDefaults)(3);\nconst { count: optional } = withDefaults?.(4);\nfunction localCall() {\n  function withDefaults(n: number) { return { count: n }; }\n  const { count } = withDefaults(5);\n  return count;\n}\nconst nested = localCall();\n</script>\n<template><p>{{ nonNull }}:{{ asserted }}:{{ satisfied }}:{{ optional }}:{{ nested }}</p></template>",
+      "sourceSHA256": "8d2def0e7a2d39e26a42dc340eae357efcc2d5235f706a4d67dff729f05126bd",
+      "mode": true,
+      "filename": "withDefaults-ordinary-local-calls.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": true
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { unref as _unref, toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-ordinary-local-calls',\n  setup(__props) {\n\nfunction withDefaults(n: number) { return { count: n }; }\nconst { count: nonNull } = withDefaults!(1);\nconst { count: asserted } = (withDefaults as typeof withDefaults)(2);\nconst { count: satisfied } = (withDefaults satisfies typeof withDefaults)(3);\nconst { count: optional } = withDefaults?.(4);\nfunction localCall() {\n  function withDefaults(n: number) { return { count: n }; }\n  const { count } = withDefaults(5);\n  return count;\n}\nconst nested = localCall();\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(_unref(nonNull)) + \":\" + _toDisplayString(_unref(asserted)) + \":\" + _toDisplayString(_unref(satisfied)) + \":\" + _toDisplayString(_unref(optional)) + \":\" + _toDisplayString(_unref(nested)), 1 /* TEXT */))\n}\n}\n\n})",
+        "bindings": {
+          "withDefaults": "setup-const",
+          "nonNull": "setup-maybe-ref",
+          "asserted": "setup-maybe-ref",
+          "satisfied": "setup-maybe-ref",
+          "optional": "setup-maybe-ref",
+          "localCall": "setup-const",
+          "nested": "setup-maybe-ref"
+        },
+        "errors": []
+      },
+      "warnings": [],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1:2:3:4:5</p>",
+          "<p>1:2:3:4:5</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-ordinary-local-calls",
+      "source": "<script setup lang=\"ts\">\nfunction withDefaults(n: number) { return { count: n }; }\nconst { count: nonNull } = withDefaults!(1);\nconst { count: asserted } = (withDefaults as typeof withDefaults)(2);\nconst { count: satisfied } = (withDefaults satisfies typeof withDefaults)(3);\nconst { count: optional } = withDefaults?.(4);\nfunction localCall() {\n  function withDefaults(n: number) { return { count: n }; }\n  const { count } = withDefaults(5);\n  return count;\n}\nconst nested = localCall();\n</script>\n<template><p>{{ nonNull }}:{{ asserted }}:{{ satisfied }}:{{ optional }}:{{ nested }}</p></template>",
+      "sourceSHA256": "8d2def0e7a2d39e26a42dc340eae357efcc2d5235f706a4d67dff729f05126bd",
+      "mode": false,
+      "filename": "withDefaults-ordinary-local-calls.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": false
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { unref as _unref, toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-ordinary-local-calls',\n  setup(__props) {\n\nfunction withDefaults(n: number) { return { count: n }; }\nconst { count: nonNull } = withDefaults!(1);\nconst { count: asserted } = (withDefaults as typeof withDefaults)(2);\nconst { count: satisfied } = (withDefaults satisfies typeof withDefaults)(3);\nconst { count: optional } = withDefaults?.(4);\nfunction localCall() {\n  function withDefaults(n: number) { return { count: n }; }\n  const { count } = withDefaults(5);\n  return count;\n}\nconst nested = localCall();\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(_unref(nonNull)) + \":\" + _toDisplayString(_unref(asserted)) + \":\" + _toDisplayString(_unref(satisfied)) + \":\" + _toDisplayString(_unref(optional)) + \":\" + _toDisplayString(_unref(nested)), 1 /* TEXT */))\n}\n}\n\n})",
+        "bindings": {
+          "withDefaults": "setup-const",
+          "nonNull": "setup-maybe-ref",
+          "asserted": "setup-maybe-ref",
+          "satisfied": "setup-maybe-ref",
+          "optional": "setup-maybe-ref",
+          "localCall": "setup-const",
+          "nested": "setup-maybe-ref"
+        },
+        "errors": []
+      },
+      "warnings": [],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1:2:3:4:5</p>",
+          "<p>1:2:3:4:5</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-ordinary-local-calls",
+      "source": "<script setup lang=\"ts\">\nfunction withDefaults(n: number) { return { count: n }; }\nconst { count: nonNull } = withDefaults!(1);\nconst { count: asserted } = (withDefaults as typeof withDefaults)(2);\nconst { count: satisfied } = (withDefaults satisfies typeof withDefaults)(3);\nconst { count: optional } = withDefaults?.(4);\nfunction localCall() {\n  function withDefaults(n: number) { return { count: n }; }\n  const { count } = withDefaults(5);\n  return count;\n}\nconst nested = localCall();\n</script>\n<template><p>{{ nonNull }}:{{ asserted }}:{{ satisfied }}:{{ optional }}:{{ nested }}</p></template>",
+      "sourceSHA256": "8d2def0e7a2d39e26a42dc340eae357efcc2d5235f706a4d67dff729f05126bd",
+      "mode": "error",
+      "filename": "withDefaults-ordinary-local-calls.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": "error"
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { unref as _unref, toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-ordinary-local-calls',\n  setup(__props) {\n\nfunction withDefaults(n: number) { return { count: n }; }\nconst { count: nonNull } = withDefaults!(1);\nconst { count: asserted } = (withDefaults as typeof withDefaults)(2);\nconst { count: satisfied } = (withDefaults satisfies typeof withDefaults)(3);\nconst { count: optional } = withDefaults?.(4);\nfunction localCall() {\n  function withDefaults(n: number) { return { count: n }; }\n  const { count } = withDefaults(5);\n  return count;\n}\nconst nested = localCall();\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(_unref(nonNull)) + \":\" + _toDisplayString(_unref(asserted)) + \":\" + _toDisplayString(_unref(satisfied)) + \":\" + _toDisplayString(_unref(optional)) + \":\" + _toDisplayString(_unref(nested)), 1 /* TEXT */))\n}\n}\n\n})",
+        "bindings": {
+          "withDefaults": "setup-const",
+          "nonNull": "setup-maybe-ref",
+          "asserted": "setup-maybe-ref",
+          "satisfied": "setup-maybe-ref",
+          "optional": "setup-maybe-ref",
+          "localCall": "setup-const",
+          "nested": "setup-maybe-ref"
+        },
+        "errors": []
+      },
+      "warnings": [],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1:2:3:4:5</p>",
+          "<p>1:2:3:4:5</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-l2-original-pattern",
+      "source": "<script setup lang=\"ts\">\nconst { a, b: c = 1, 'd-e': f, \"g\": g = () => 1, ...rest } =\nwithDefaults(defineProps<{ a: 1 }>(), {})\n</script>\n<template><p>{{ a }}</p></template>",
+      "sourceSHA256": "9650c617018f64a2b76c9aa251118b570584e4902e40a740f7d4eb190f5f6342",
+      "mode": "default",
+      "filename": "withDefaults-l2-original-pattern.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-l2-original-pattern',\n  props: {\n    a: { type: Number, required: true }\n  },\n  setup(__props: any) {\n\nconst { a, b: c = 1, 'd-e': f, \"g\": g = () => 1, ...rest } =\n__props\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(a)))\n}\n}\n\n})",
+        "bindings": {
+          "a": "setup-const",
+          "c": "setup-const",
+          "f": "setup-const",
+          "g": "setup-const",
+          "rest": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [
+        [
+          "\u001b[1m\u001b[33m[@vue/compiler-sfc]\u001b[0m\u001b[33m withDefaults() is unnecessary when using destructure with defineProps().\nReactive destructure will be disabled when using withDefaults().\nPrefer using destructure default values, e.g. const { foo = 1 } = defineProps(...). \n\nwithDefaults-l2-original-pattern.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { a, b: c = 1, 'd-e': f, \"g\": g = () => 1, ...rest } =\n   |                                                               ^\n3  |  withDefaults(defineProps<{ a: 1 }>(), {})\n   |  ^^^^^^^^^^^^\n4  |  </script>\u001b[0m\n"
+        ]
+      ],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "a": 1
+          },
+          {
+            "a": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-l2-original-pattern",
+      "source": "<script setup lang=\"ts\">\nconst { a, b: c = 1, 'd-e': f, \"g\": g = () => 1, ...rest } =\nwithDefaults(defineProps<{ a: 1 }>(), {})\n</script>\n<template><p>{{ a }}</p></template>",
+      "sourceSHA256": "9650c617018f64a2b76c9aa251118b570584e4902e40a740f7d4eb190f5f6342",
+      "mode": true,
+      "filename": "withDefaults-l2-original-pattern.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": true
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-l2-original-pattern',\n  props: {\n    a: { type: Number, required: true }\n  },\n  setup(__props: any) {\n\nconst { a, b: c = 1, 'd-e': f, \"g\": g = () => 1, ...rest } =\n__props\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(a)))\n}\n}\n\n})",
+        "bindings": {
+          "a": "setup-const",
+          "c": "setup-const",
+          "f": "setup-const",
+          "g": "setup-const",
+          "rest": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [
+        [
+          "\u001b[1m\u001b[33m[@vue/compiler-sfc]\u001b[0m\u001b[33m withDefaults() is unnecessary when using destructure with defineProps().\nReactive destructure will be disabled when using withDefaults().\nPrefer using destructure default values, e.g. const { foo = 1 } = defineProps(...). \n\nwithDefaults-l2-original-pattern.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { a, b: c = 1, 'd-e': f, \"g\": g = () => 1, ...rest } =\n   |                                                               ^\n3  |  withDefaults(defineProps<{ a: 1 }>(), {})\n   |  ^^^^^^^^^^^^\n4  |  </script>\u001b[0m\n"
+        ]
+      ],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "a": 1
+          },
+          {
+            "a": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-l2-original-pattern",
+      "source": "<script setup lang=\"ts\">\nconst { a, b: c = 1, 'd-e': f, \"g\": g = () => 1, ...rest } =\nwithDefaults(defineProps<{ a: 1 }>(), {})\n</script>\n<template><p>{{ a }}</p></template>",
+      "sourceSHA256": "9650c617018f64a2b76c9aa251118b570584e4902e40a740f7d4eb190f5f6342",
+      "mode": false,
+      "filename": "withDefaults-l2-original-pattern.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": false
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-l2-original-pattern',\n  props: {\n    a: { type: Number, required: true }\n  },\n  setup(__props: any) {\n\nconst { a, b: c = 1, 'd-e': f, \"g\": g = () => 1, ...rest } =\n__props\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(a)))\n}\n}\n\n})",
+        "bindings": {
+          "a": "setup-const",
+          "c": "setup-const",
+          "f": "setup-const",
+          "g": "setup-const",
+          "rest": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [
+        [
+          "\u001b[1m\u001b[33m[@vue/compiler-sfc]\u001b[0m\u001b[33m withDefaults() is unnecessary when using destructure with defineProps().\nReactive destructure will be disabled when using withDefaults().\nPrefer using destructure default values, e.g. const { foo = 1 } = defineProps(...). \n\nwithDefaults-l2-original-pattern.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { a, b: c = 1, 'd-e': f, \"g\": g = () => 1, ...rest } =\n   |                                                               ^\n3  |  withDefaults(defineProps<{ a: 1 }>(), {})\n   |  ^^^^^^^^^^^^\n4  |  </script>\u001b[0m\n"
+        ]
+      ],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "a": 1
+          },
+          {
+            "a": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-l2-original-pattern",
+      "source": "<script setup lang=\"ts\">\nconst { a, b: c = 1, 'd-e': f, \"g\": g = () => 1, ...rest } =\nwithDefaults(defineProps<{ a: 1 }>(), {})\n</script>\n<template><p>{{ a }}</p></template>",
+      "sourceSHA256": "9650c617018f64a2b76c9aa251118b570584e4902e40a740f7d4eb190f5f6342",
+      "mode": "error",
+      "filename": "withDefaults-l2-original-pattern.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": "error"
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-l2-original-pattern',\n  props: {\n    a: { type: Number, required: true }\n  },\n  setup(__props: any) {\n\nconst { a, b: c = 1, 'd-e': f, \"g\": g = () => 1, ...rest } =\n__props\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(a)))\n}\n}\n\n})",
+        "bindings": {
+          "a": "setup-const",
+          "c": "setup-const",
+          "f": "setup-const",
+          "g": "setup-const",
+          "rest": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [
+        [
+          "\u001b[1m\u001b[33m[@vue/compiler-sfc]\u001b[0m\u001b[33m withDefaults() is unnecessary when using destructure with defineProps().\nReactive destructure will be disabled when using withDefaults().\nPrefer using destructure default values, e.g. const { foo = 1 } = defineProps(...). \n\nwithDefaults-l2-original-pattern.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { a, b: c = 1, 'd-e': f, \"g\": g = () => 1, ...rest } =\n   |                                                               ^\n3  |  withDefaults(defineProps<{ a: 1 }>(), {})\n   |  ^^^^^^^^^^^^\n4  |  </script>\u001b[0m\n"
+        ]
+      ],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "a": 1
+          },
+          {
+            "a": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-parenthesized-inner-call",
+      "source": "<script setup lang=\"ts\">\nconst { count } = withDefaults((defineProps<{ count?: number }>()), { count: 1 });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "05a02a8837e90584c10ba768a81a31cde9eb91a1db3c980b5e2745219a1b4a59",
+      "mode": "default",
+      "filename": "withDefaults-parenthesized-inner-call.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-parenthesized-inner-call',\n  props: {\n    count: { type: Number, required: false, default: 1 }\n  },\n  setup(__props: any) {\n\nconst { count } = __props;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(count)))\n}\n}\n\n})",
+        "bindings": {
+          "count": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [
+        [
+          "\u001b[1m\u001b[33m[@vue/compiler-sfc]\u001b[0m\u001b[33m withDefaults() is unnecessary when using destructure with defineProps().\nReactive destructure will be disabled when using withDefaults().\nPrefer using destructure default values, e.g. const { foo = 1 } = defineProps(...). \n\nwithDefaults-parenthesized-inner-call.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = withDefaults((defineProps<{ count?: number }>()), { count: 1 });\n   |                    ^^^^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>\u001b[0m\n"
+        ]
+      ],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-parenthesized-inner-call",
+      "source": "<script setup lang=\"ts\">\nconst { count } = withDefaults((defineProps<{ count?: number }>()), { count: 1 });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "05a02a8837e90584c10ba768a81a31cde9eb91a1db3c980b5e2745219a1b4a59",
+      "mode": true,
+      "filename": "withDefaults-parenthesized-inner-call.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": true
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-parenthesized-inner-call',\n  props: {\n    count: { type: Number, required: false, default: 1 }\n  },\n  setup(__props: any) {\n\nconst { count } = __props;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(count)))\n}\n}\n\n})",
+        "bindings": {
+          "count": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [
+        [
+          "\u001b[1m\u001b[33m[@vue/compiler-sfc]\u001b[0m\u001b[33m withDefaults() is unnecessary when using destructure with defineProps().\nReactive destructure will be disabled when using withDefaults().\nPrefer using destructure default values, e.g. const { foo = 1 } = defineProps(...). \n\nwithDefaults-parenthesized-inner-call.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = withDefaults((defineProps<{ count?: number }>()), { count: 1 });\n   |                    ^^^^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>\u001b[0m\n"
+        ]
+      ],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-parenthesized-inner-call",
+      "source": "<script setup lang=\"ts\">\nconst { count } = withDefaults((defineProps<{ count?: number }>()), { count: 1 });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "05a02a8837e90584c10ba768a81a31cde9eb91a1db3c980b5e2745219a1b4a59",
+      "mode": false,
+      "filename": "withDefaults-parenthesized-inner-call.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": false
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-parenthesized-inner-call',\n  props: {\n    count: { type: Number, required: false, default: 1 }\n  },\n  setup(__props: any) {\n\nconst { count } = __props;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(count)))\n}\n}\n\n})",
+        "bindings": {
+          "count": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [
+        [
+          "\u001b[1m\u001b[33m[@vue/compiler-sfc]\u001b[0m\u001b[33m withDefaults() is unnecessary when using destructure with defineProps().\nReactive destructure will be disabled when using withDefaults().\nPrefer using destructure default values, e.g. const { foo = 1 } = defineProps(...). \n\nwithDefaults-parenthesized-inner-call.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = withDefaults((defineProps<{ count?: number }>()), { count: 1 });\n   |                    ^^^^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>\u001b[0m\n"
+        ]
+      ],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-parenthesized-inner-call",
+      "source": "<script setup lang=\"ts\">\nconst { count } = withDefaults((defineProps<{ count?: number }>()), { count: 1 });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "05a02a8837e90584c10ba768a81a31cde9eb91a1db3c980b5e2745219a1b4a59",
+      "mode": "error",
+      "filename": "withDefaults-parenthesized-inner-call.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": "error"
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'withDefaults-parenthesized-inner-call',\n  props: {\n    count: { type: Number, required: false, default: 1 }\n  },\n  setup(__props: any) {\n\nconst { count } = __props;\n\nreturn (_ctx: any,_cache: any) => {\n  return (_openBlock(), _createElementBlock(\"p\", null, _toDisplayString(count)))\n}\n}\n\n})",
+        "bindings": {
+          "count": "setup-const"
+        },
+        "errors": []
+      },
+      "warnings": [
+        [
+          "\u001b[1m\u001b[33m[@vue/compiler-sfc]\u001b[0m\u001b[33m withDefaults() is unnecessary when using destructure with defineProps().\nReactive destructure will be disabled when using withDefaults().\nPrefer using destructure default values, e.g. const { foo = 1 } = defineProps(...). \n\nwithDefaults-parenthesized-inner-call.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = withDefaults((defineProps<{ count?: number }>()), { count: 1 });\n   |                    ^^^^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>\u001b[0m\n"
+        ]
+      ],
+      "runtime": {
+        "setupCalls": 1,
+        "propInputs": [
+          {
+            "count": 1
+          },
+          {
+            "count": 2
+          }
+        ],
+        "html": [
+          "<p>1</p>",
+          "<p>1</p>"
+        ]
+      }
+    },
+    {
+      "id": "withDefaults-asserted-inner-call",
+      "source": "<script setup lang=\"ts\">\nconst { count } = withDefaults((defineProps<{ count?: number }>() as { count?: number }), { count: 1 });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "4649a32081920e26d9d46e1066a587a19cb01acbd381da0c9ea0e9881d5e9e28",
+      "mode": "default",
+      "filename": "withDefaults-asserted-inner-call.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": null,
+        "bindings": null,
+        "errors": [
+          {
+            "name": "Error",
+            "message": "[@vue/compiler-sfc] withDefaults' first argument must be a defineProps call.\n\nwithDefaults-asserted-inner-call.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = withDefaults((defineProps<{ count?: number }>() as { count?: number }), { count: 1 });\n   |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>"
+          }
+        ]
+      },
+      "warnings": [],
+      "runtime": null
+    },
+    {
+      "id": "withDefaults-asserted-inner-call",
+      "source": "<script setup lang=\"ts\">\nconst { count } = withDefaults((defineProps<{ count?: number }>() as { count?: number }), { count: 1 });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "4649a32081920e26d9d46e1066a587a19cb01acbd381da0c9ea0e9881d5e9e28",
+      "mode": true,
+      "filename": "withDefaults-asserted-inner-call.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": true
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": null,
+        "bindings": null,
+        "errors": [
+          {
+            "name": "Error",
+            "message": "[@vue/compiler-sfc] withDefaults' first argument must be a defineProps call.\n\nwithDefaults-asserted-inner-call.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = withDefaults((defineProps<{ count?: number }>() as { count?: number }), { count: 1 });\n   |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>"
+          }
+        ]
+      },
+      "warnings": [],
+      "runtime": null
+    },
+    {
+      "id": "withDefaults-asserted-inner-call",
+      "source": "<script setup lang=\"ts\">\nconst { count } = withDefaults((defineProps<{ count?: number }>() as { count?: number }), { count: 1 });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "4649a32081920e26d9d46e1066a587a19cb01acbd381da0c9ea0e9881d5e9e28",
+      "mode": false,
+      "filename": "withDefaults-asserted-inner-call.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": false
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": null,
+        "bindings": null,
+        "errors": [
+          {
+            "name": "Error",
+            "message": "[@vue/compiler-sfc] withDefaults' first argument must be a defineProps call.\n\nwithDefaults-asserted-inner-call.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = withDefaults((defineProps<{ count?: number }>() as { count?: number }), { count: 1 });\n   |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>"
+          }
+        ]
+      },
+      "warnings": [],
+      "runtime": null
+    },
+    {
+      "id": "withDefaults-asserted-inner-call",
+      "source": "<script setup lang=\"ts\">\nconst { count } = withDefaults((defineProps<{ count?: number }>() as { count?: number }), { count: 1 });\n</script>\n<template><p>{{ count }}</p></template>",
+      "sourceSHA256": "4649a32081920e26d9d46e1066a587a19cb01acbd381da0c9ea0e9881d5e9e28",
+      "mode": "error",
+      "filename": "withDefaults-asserted-inner-call.vue",
+      "options": {
+        "id": "props-destructure-modes",
+        "inlineTemplate": true,
+        "propsDestructure": "error"
+      },
+      "parseErrors": [],
+      "compile": {
+        "content": null,
+        "bindings": null,
+        "errors": [
+          {
+            "name": "Error",
+            "message": "[@vue/compiler-sfc] withDefaults' first argument must be a defineProps call.\n\nwithDefaults-asserted-inner-call.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count } = withDefaults((defineProps<{ count?: number }>() as { count?: number }), { count: 1 });\n   |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n3  |  </script>\n4  |  <template><p>{{ count }}</p></template>"
+          }
+        ]
+      },
+      "warnings": [],
+      "runtime": null
+    }
+  ]
+}

@@ -19,7 +19,8 @@ use super::super::artifacts::erase_artifact_macro_statements_traced;
 use super::super::import_utils::extract_import_identifiers;
 use super::super::lazy_hydration::transform_lazy_hydration_macros;
 use super::super::props::{
-    extract_emit_names_from_type, validate_macro_scope_and_props, validate_props_destructure_mode,
+    extract_emit_names_from_type, extract_with_defaults_values, validate_macro_scope_and_props,
+    validate_props_destructure_mode,
 };
 use super::super::returned_bindings::push_returned_binding;
 use super::expose::emit_expose;
@@ -49,7 +50,10 @@ pub(crate) fn compile_script_setup_with_props_destructure(
         .as_ref()
         .map(|result| result.code.as_str())
         .unwrap_or(content);
-    let mut runs = (props_destructure == crate::types::PropsDestructure::Error).then(|| {
+    let mut runs = (props_destructure == crate::types::PropsDestructure::Error
+        || source.contains("withDefaults")
+        || source.contains("\\u"))
+    .then(|| {
         lazy_hydration_transform
             .as_ref()
             .map_or_else(block_runs, |lazy| lazy.runs.compose(&block_runs()))
@@ -75,6 +79,11 @@ pub(crate) fn compile_script_setup_with_props_destructure(
 
     // Check if we have props destructure
     let has_props_destructure = ctx.macros.props_destructure.is_some();
+    let with_defaults_values = ctx
+        .macros
+        .with_defaults
+        .as_ref()
+        .map(|call| extract_with_defaults_values(&call.args));
     let rest_proxy = ctx
         .macros
         .props_destructure
@@ -111,13 +120,16 @@ pub(crate) fn compile_script_setup_with_props_destructure(
     }
 
     // Add mergeDefaults import if props destructure has defaults
-    let needs_merge_defaults = has_props_destructure
-        && ctx
-            .macros
-            .props_destructure
-            .as_ref()
-            .map(|d| d.bindings.values().any(|b| b.default.is_some()))
-            .unwrap_or(false);
+    let needs_merge_defaults = with_defaults_values
+        .as_ref()
+        .is_some_and(|values| values.runtime_expression.is_some())
+        || has_props_destructure
+            && ctx
+                .macros
+                .props_destructure
+                .as_ref()
+                .map(|d| d.bindings.values().any(|b| b.default.is_some()))
+                .unwrap_or(false);
     if needs_merge_defaults {
         runtime.push_import(&mut output, "mergeDefaults as _mergeDefaults");
     }
@@ -160,6 +172,7 @@ pub(crate) fn compile_script_setup_with_props_destructure(
         has_props_destructure,
         needs_prop_type,
         is_ts,
+        with_defaults_values.as_ref(),
     );
 
     // Collect model names for props and emits
@@ -426,7 +439,9 @@ fn build_returned_bindings(
             !compiler_macros.contains(name.as_str())
                 && !destructured_prop_locals.contains(*name)
                 && !props_binding_names.contains(*name)
-                && (if ctx.props_destructure == crate::types::PropsDestructure::False {
+                && (if ctx.props_destructure == crate::types::PropsDestructure::False
+                    || ctx.macros.with_defaults.is_some()
+                {
                     !matches!(
                         ctx.bindings.bindings.get(name.as_str()),
                         Some(BindingType::Props | BindingType::PropsAliased)

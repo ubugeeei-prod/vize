@@ -21,7 +21,7 @@ use crate::file::{ScopeId, ScriptUnit};
 use crate::lang::js::{CallEvent, DeclaredEvent, L2IrObserver, StatementEvent};
 use crate::resolution::ResolutionErrorKind;
 use alloc::vec::Vec;
-use oxc_ast::ast::{Argument, CallExpression, Expression, Statement};
+use oxc_ast::ast::{CallExpression, Expression, Statement};
 use oxc_span::GetSpan;
 use vize_l0::Span;
 
@@ -196,7 +196,7 @@ impl<'a> SetupObserver<'a> {
     }
 
     fn call(&mut self, base: u32, call: &CallExpression<'a>, declarator: Option<Span>) {
-        let Expression::Identifier(callee) = &call.callee else {
+        let Some(callee) = super::direct_callee(call) else {
             return;
         };
         let Some(row) = lookup(callee.name.as_str()) else {
@@ -230,8 +230,7 @@ impl<'a> SetupObserver<'a> {
                 });
         }
         if row.kind == MacroKind::WithDefaults
-            && let Some(Argument::CallExpression(inner)) = call.arguments.first()
-            && matches!(&inner.callee, Expression::Identifier(id) if id.name == super::DEFINE_PROPS)
+            && let Some(inner) = super::with_defaults_props(call)
         {
             self.call(base, inner, declarator);
             let inner = self.authored(base, inner.span);

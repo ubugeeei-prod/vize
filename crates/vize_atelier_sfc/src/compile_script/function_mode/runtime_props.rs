@@ -1,7 +1,7 @@
 //! Runtime prop declarations for function-mode script assembly.
 use super::prop_types::{prop_types_from_context, resolve_prop_type};
 use crate::compile_script::props::{
-    add_null_to_runtime_type,
+    WithDefaultsValues, add_null_to_runtime_type,
     normalize_destructure_default_value_with_factory as normalize_default, runtime_prop_key,
 };
 use crate::script::{PropsDestructuredBindings, ScriptCompileContext};
@@ -16,8 +16,24 @@ pub(super) fn emit_props_definition(
     ctx: &ScriptCompileContext,
     has_props_destructure: bool,
     needs_prop_type: bool,
-    _is_ts: bool,
+    is_ts: bool,
+    with_defaults: Option<&WithDefaultsValues>,
 ) {
+    if let Some(defaults) = with_defaults {
+        if let Some(decl) = crate::compile_script::inline::build_user_props_decl(
+            ctx,
+            is_ts,
+            needs_prop_type,
+            defaults.runtime_expression.is_some(),
+            Some(defaults),
+            false,
+        ) {
+            output.push_str("  props: ");
+            output.push_str(&decl);
+            output.push_str(",\n");
+        }
+        return;
+    }
     if let (true, Some(destructure)) =
         (has_props_destructure, ctx.macros.props_destructure.as_ref())
     {

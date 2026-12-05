@@ -35,6 +35,7 @@ use super::super::statement_sections::extract_script_sections_from_program_with_
 use super::super::{ScriptCompileResult, TemplateParts};
 use body::compile_script_setup_inline_body;
 use parser::parse_script_content;
+pub(crate) use props::build_user_props_decl;
 use render::build_vapor_render_alias;
 use trace::traced_sections;
 pub(crate) use trace::{SetupTrace, TemplateTrace};

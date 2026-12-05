@@ -19,9 +19,24 @@ pub(crate) fn validate_props_destructure_mode(
     source: &str,
     prepared_runs: Option<&crate::module_map::Runs>,
 ) -> Result<(), SfcError> {
-    if ctx.props_destructure == crate::types::PropsDestructure::Error
-        && let Some(span) = ctx.props_destructure_span
-    {
+    let diagnostic = if let Some(span) = ctx.invalid_with_defaults {
+        Some((
+            span,
+            "withDefaults' first argument must be a defineProps call.",
+            "WITH_DEFAULTS_DEFINE_PROPS",
+        ))
+    } else if ctx.props_destructure == crate::types::PropsDestructure::Error {
+        ctx.props_destructure_span.map(|span| {
+            (
+                span,
+                "Props destructure is explicitly prohibited via config.",
+                "PROPS_DESTRUCTURE_PROHIBITED",
+            )
+        })
+    } else {
+        None
+    };
+    if let Some((span, message, code)) = diagnostic {
         let start = prepared_runs
             .and_then(|runs| runs.lookup(span.start as usize))
             .unwrap_or(block_start + span.start as usize);
@@ -30,8 +45,8 @@ pub(crate) fn validate_props_destructure_mode(
             .map(|last| last + 1)
             .unwrap_or(block_start + span.end as usize);
         return Err(SfcError {
-            message: "Props destructure is explicitly prohibited via config.".into(),
-            code: Some("PROPS_DESTRUCTURE_PROHIBITED".into()),
+            message: message.into(),
+            code: Some(code.into()),
             loc: Some(block_location_for_span(source, start, end)),
         });
     }
@@ -89,6 +104,7 @@ pub fn validate_script_setup_semantics_with_parses(
     with_shared_parse(parses, script_setup_content, SourceType::ts(), |parsed| {
         let mut ctx = ScriptCompileContext::new(script_setup_content);
         ctx.analyze_program(&parsed.program, script_setup_content);
+        validate_props_destructure_mode(&ctx, block_start, sfc_source, None)?;
         validate_macro_scope_references_in_program(&ctx, &parsed.program, block_start, sfc_source)?;
         validate_props_destructure_default_types(&ctx, block_start, sfc_source)
     })
@@ -154,11 +170,11 @@ fn props_destructure_default_span(
             let BindingPattern::ObjectPattern(obj_pat) = &decl.id else {
                 continue;
             };
-            let is_define_props = matches!(
-                &decl.init,
-                Some(Expression::CallExpression(call))
-                    if matches!(&call.callee, Expression::Identifier(id) if id.name == "defineProps")
-            );
+            let is_define_props = decl.init.as_ref().is_some_and(|init| matches!(
+                init.get_inner_expression(),
+                Expression::CallExpression(call)
+                    if vize_l2::framework::vue::direct_callee(call).is_some_and(|id| id.name == "defineProps")
+            ));
             if !is_define_props {
                 continue;
             }

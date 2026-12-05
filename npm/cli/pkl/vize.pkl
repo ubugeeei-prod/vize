@@ -9,6 +9,7 @@
 module vize.Config
 import "LintRuleOptionTypes.pkl"
 import "SortImportsConfig.pkl"
+import "CompatCompilerOptions.pkl"
 typealias CompilerMode = "module" | "function"
 typealias TemplateSyntax = "standard" | "strict" | "quirks"
 typealias Whitespace = "condense" | "preserve" | "vue2-line-breaks" | "vue2-preserve"
@@ -33,14 +34,7 @@ typealias VOnStyle = "shorthand" | "longform"
 typealias TrailingComma = "all" | "none" | "es5"
 typealias FilterPattern = String | Listing<String>
 typealias GlobalTypeValue = String | GlobalTypeDeclaration
-class CompilerCompatibilityConfig {
-  vueVersion: ("3" | "2.7" | "2" | "1" | "0.11" | "0.10")? = null
-  hostCompiler: Boolean? = null
-  scriptSetupInStandalone: Boolean? = null
-  optionsApiVapor: Boolean? = null
-  nuxtVersion: Number? = null
-  webpackVersion: Number? = null
-}
+class CompilerCompatibilityConfig extends CompatCompilerOptions.CompilerCompatibilityConfig {}
 class CompilerScriptConfig {
   propsDestructure: (Boolean|"error")? = null
 }

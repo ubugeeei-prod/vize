@@ -70,7 +70,9 @@ impl SetupSources {
         let (lazy_hydration, content, setup) = module_trace::prepared_script(
             script_setup,
             codegen_options.source_map
-                || prelude.props_destructure == crate::types::PropsDestructure::Error,
+                || prelude.props_destructure == crate::types::PropsDestructure::Error
+                || script_setup.content.contains("withDefaults")
+                || script_setup.content.contains("\\u"),
             prelude.nuxt_page_meta,
             codegen_options.runtime_module_name.as_str(),
         );
@@ -380,7 +382,9 @@ pub(super) fn emit(
     // a separate render function plus a marked setup-state object (module mode),
     // sharing the same analyzed script context, macro lowering, and runtime props.
     let template_trace = std::mem::take(&mut setup_template.trace);
-    let mut setup_trace = setup_runs.map(|runs| SetupTrace::new(runs, normal_runs, template_trace));
+    let mut setup_trace = setup_runs
+        .filter(|_| codegen_options.source_map)
+        .map(|runs| SetupTrace::new(runs, normal_runs, template_trace));
     let script_result = profile!(
         "atelier.sfc.script_setup.inline_compile",
         compile_script_setup_inline_with_context(

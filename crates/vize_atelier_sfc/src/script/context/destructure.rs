@@ -15,8 +15,8 @@ impl super::ScriptCompileContext {
         kind: VariableDeclarationKind,
     ) {
         let is_const = kind == VariableDeclarationKind::Const;
-        if self.props_destructure == PropsDestructure::False
-            && init.is_some_and(|init| matches!(init.get_inner_expression(), Expression::CallExpression(call) if is_call_of(call, "defineProps") || is_call_of(call, "withDefaults")))
+        if init.is_some_and(|init| matches!(init.get_inner_expression(), Expression::CallExpression(call)
+            if is_call_of(call, "withDefaults") || (self.props_destructure == PropsDestructure::False && is_call_of(call, "defineProps"))))
             && let BindingPattern::ObjectPattern(object) = pattern
         {
             object_pattern(&mut self.bindings, object, is_const, true);

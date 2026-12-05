@@ -58,6 +58,8 @@ source pattern. The default is `true`: template and script reads follow updated
 props. The CLI build command and Vite shared configuration use this same setting,
 including scoped compiler entries.
 
+`withDefaults(defineProps<T>(), defaults)` keeps ordinary captured locals in every mode, including `"error"`. Reactive destructuring applies to a direct `defineProps` initializer. Parentheses around a macro callee and TypeScript assertions around the initializer retain the same behavior.
+
 ```ts
 export default {
   vue: { compiler: { script: { propsDestructure: false } } },

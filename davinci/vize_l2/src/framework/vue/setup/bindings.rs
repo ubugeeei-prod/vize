@@ -365,7 +365,7 @@ impl<'a> Bindings<'a> {
         kind: VariableDeclarationKind,
         init: &Expression<'a>,
     ) -> (SetupBindingKind, Option<ReactiveSource>) {
-        let Expression::Identifier(callee) = &call.callee else {
+        let Some(callee) = super::super::direct_callee(call) else {
             return (by_initializer(kind, init, self.hoist_static), None);
         };
         let callee = callee.name.as_str();

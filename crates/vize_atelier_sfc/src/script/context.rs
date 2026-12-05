@@ -30,6 +30,8 @@ pub struct ScriptCompileContext {
     pub props_destructure: PropsDestructure,
     /// The authored object pattern initialized by `defineProps`, if present.
     pub props_destructure_span: Option<oxc_span::Span>,
+    /// Invalid first argument of a genuine withDefaults macro.
+    pub(crate) invalid_with_defaults: Option<oxc_span::Span>,
     /// Source content
     pub source: String,
 
@@ -82,6 +84,7 @@ impl ScriptCompileContext {
         Self {
             props_destructure: PropsDestructure::True,
             props_destructure_span: None,
+            invalid_with_defaults: None,
             source: source.to_compact_string(),
             bindings: BindingMetadata::default(),
             macros: ScriptSetupMacros::default(),

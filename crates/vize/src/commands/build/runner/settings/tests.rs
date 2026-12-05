@@ -301,3 +301,50 @@ fn props_destructure_modes_reach_normal_stats_and_shared_cache_compilation() {
         .collect();
     assert_eq!(captures, ["const { count: initial = 1 } = __props;"]);
 }
+
+#[test]
+fn with_defaults_modes_match_normal_stats_and_shared_cache_outputs() {
+    use super::super::compile::compile_file_with_profile;
+    use vize_l0::config::CompilerPropsDestructure;
+    let project = tempfile::tempdir().unwrap();
+    let path = project.path().join("Layout.vue");
+    for init in [
+        "withDefaults(defineProps<{ count?: number }>(), { count: 1 })",
+        "(withDefaults)((defineProps)<{ count?: number }>(), { count: 1 })",
+        "withDefaults((defineProps<{ count?: number }>()), { count: 1 })",
+        "withDefaults(defineProps<{ count?: number }>(), { count: 1 }) as any",
+    ] {
+        let source = vize_carton::cstr!(
+            "<script setup lang=\"ts\">const {{ count }} = {init};</script><template>{{{{ count }}}}</template>"
+        );
+        std::fs::write(&path, source.as_bytes()).unwrap();
+        let stats = CompileStats::new(8);
+        let shared = StatsCompileCache::default();
+        let mut modules = Vec::new();
+        for mode in [
+            None,
+            Some(CompilerPropsDestructure::True),
+            Some(CompilerPropsDestructure::False),
+            Some(CompilerPropsDestructure::Error),
+        ] {
+            let mut config = load_build_config(true, None);
+            config.props_destructure = mode;
+            let settings = CompileFileSettings::resolve(&BuildArgs::default(), config);
+            let (normal, _, _) = compile_file_with_profile(&path, &settings, &stats).unwrap();
+            let cached = compile_file_stats_with_cache(&path, &settings, &stats, &shared).unwrap();
+            let fresh = compile_file_stats_with_cache(
+                &path,
+                &settings,
+                &stats,
+                &StatsCompileCache::default(),
+            )
+            .unwrap();
+            assert_eq!(cached.0, fresh.0);
+            assert_eq!(normal.code.len(), fresh.0);
+            modules.push(normal.code);
+        }
+        for module in &modules[1..] {
+            assert_eq!(module, &modules[0]);
+        }
+    }
+}

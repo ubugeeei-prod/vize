@@ -42,23 +42,23 @@ const source =
   '<script setup>const { count } = defineProps(["count"])</script><template>{{ count }}</template>';
 const filename = "/app/Widget.vue";
 
-void test("typed outer wrappers declare runtime props and deliver actual SSR values", async () => {
-  for (const init of [
-    "defineProps<{ count: number }>() as any",
-    "(defineProps)<{ count: number }>()",
-  ]) {
-    const input = `<script setup lang="ts">const { count } = ${init};</script><template><p>{{ count }}</p></template>`;
-    for (const mode of [undefined, true, false] as const) {
+for (const [form, init] of [
+  ["outer assertion", "defineProps<{ count: number }>() as any"],
+  ["parenthesized callee", "(defineProps)<{ count: number }>()"],
+] as const) {
+  for (const mode of [undefined, true, false] as const) {
+    void test(`typed ${form} declares runtime props and delivers SSR values (${String(mode)})`, async () => {
+      const input = `<script setup lang="ts">const { count } = ${init};</script><template><p>{{ count }}</p></template>`;
       assert.equal(await renderNativeSsr(input, mode, { count: 7 }), "<p>7</p>");
-    }
+    });
   }
-});
+}
 
 void test("typed callee wrappers remain ordinary local calls in every props mode", async () => {
   const input =
-    '<script setup lang="ts">function defineProps(n: number) { return { count: n }; } const { count: first } = defineProps!(1); const { count: second } = (defineProps as typeof defineProps)(2);</script><template><p>{{ first }}:{{ second }}</p></template>';
+    '<script setup lang="ts">function defineProps(n: number) { return { count: n }; } const { count: first } = defineProps!(1); const { count: second } = (defineProps as typeof defineProps)(2); const { count: third } = (defineProps satisfies typeof defineProps)(3); const { count: fourth } = defineProps?.(4);</script><template><p>{{ first }}:{{ second }}:{{ third }}:{{ fourth }}</p></template>';
   for (const mode of [undefined, true, false, "error"] as const) {
-    assert.equal(await renderNativeSsr(input, mode), "<p>1:2</p>");
+    assert.equal(await renderNativeSsr(input, mode), "<p>1:2:3:4</p>");
   }
 });
 
@@ -167,7 +167,7 @@ void test("props destructure error mode reaches compilation with features preced
     for (const input of [
       source,
       '<script setup lang="ts">const { count } = (defineProps<{ count: number }>() as { count: number })</script><template>{{ count }}</template>',
-      '<script setup lang="ts">const { count } = withDefaults(defineProps<{ count: number }>(), {})</script><template>{{ count }}</template>',
+      '<script setup lang="ts">const { count } = (defineProps)<{ count: number }>()</script><template>{{ count }}</template>',
     ]) {
       assert.throws(
         () => compileFile(filename, new Map(), options, input),
@@ -176,6 +176,57 @@ void test("props destructure error mode reaches compilation with features preced
           error.diagnostics[0] === "Props destructure is explicitly prohibited via config.",
       );
     }
+  }
+});
+
+for (const [form, init] of [
+  ["bare", "withDefaults(defineProps<{ count?: number }>(), { count: 1 })"],
+  ["parenthesized", "(withDefaults)((defineProps)<{ count?: number }>(), { count: 1 })"],
+  ["inner parentheses", "withDefaults((defineProps<{ count?: number }>()), { count: 1 })"],
+  ["outer assertion", "withDefaults(defineProps<{ count?: number }>(), { count: 1 }) as any"],
+] as const) {
+  for (const mode of [undefined, true, false, "error"] as const) {
+    void test(`withDefaults ${form} keeps captured props in every mode (${String(mode)})`, async () => {
+      const script = `<script setup lang="ts">const { count } = ${init};</script>`;
+      const input = script + "<template>{{ count }}</template>";
+      const options = getCompileOptionsForRequest(
+        { isProduction: true, mergedOptions: { script: { propsDestructure: mode } } },
+        false,
+      );
+      const compiled = compileFile(filename, new Map(), options, input);
+      assert.deepEqual(observe(compiled.code), ["1", "1"]);
+      const batchOptions = { ...buildCompileBatchOptions(options), threads: 1 };
+      const files = [{ path: filename, source: input }];
+      const single = native.compileSfcBatchWithResults(files, batchOptions);
+      const targets = native.compileSfcBatchForTargets(files, batchOptions, [
+        { ssr: false, inlineTemplate: true },
+      ]);
+      for (const result of [single, ...targets.targets]) {
+        assert.deepEqual([result.successCount, result.failedCount], [1, 0]);
+        assert.deepEqual(result.results[0].errors, []);
+        assert.deepEqual(observe(result.results[0].code), ["1", "1"]);
+      }
+      const ssr = script + "<template><p>{{ count }}</p></template>";
+      assert.equal(await renderNativeSsr(ssr, mode), "<p>1</p>");
+      assert.equal(await renderNativeSsr(ssr, mode, { count: 7 }), "<p>7</p>");
+    });
+  }
+}
+
+void test("withDefaults rejects a TypeScript-wrapped first argument in every mode", () => {
+  const input =
+    '<script setup lang="ts">definePage({name:"counter"}); const { count } = withDefaults((defineProps<{count?:number}>() as {count?:number}), {count:1});</script><template>{{count}}</template>';
+  for (const propsDestructure of [undefined, true, false, "error"] as const) {
+    const result = native.compileSfc(input, { filename, propsDestructure });
+    assert.deepEqual(result.errors, ["withDefaults' first argument must be a defineProps call."]);
+  }
+});
+
+void test("local withDefaults callees retain their runtime meaning in every mode", async () => {
+  const input =
+    '<script setup lang="ts">function withDefaults(n: number) { return { count: n }; } const { count: first } = withDefaults!(1); const { count: second } = (withDefaults as typeof withDefaults)(2); const { count: third } = (withDefaults satisfies typeof withDefaults)(3); const { count: fourth } = withDefaults?.(4); function make() { function withDefaults(n: number) { return { count: n }; } return withDefaults(5); } const { count: fifth } = make();</script><template><p>{{ first }}:{{ second }}:{{ third }}:{{ fourth }}:{{ fifth }}</p></template>';
+  for (const mode of [undefined, true, false, "error"] as const) {
+    assert.equal(await renderNativeSsr(input, mode), "<p>1:2:3:4:5</p>");
   }
 });
 
@@ -286,11 +337,16 @@ void test("the stats-only native batch route rejects prohibited destructures", (
   try {
     const file = path.join(root, "Widget.vue");
     fs.writeFileSync(file, source);
-    const result = native.compileSfcBatch(file.split(path.sep).join("/"), {
-      propsDestructure: "error",
-      threads: 1,
-    });
+    const pattern = file.split(path.sep).join("/");
+    const options = { propsDestructure: "error", threads: 1 };
+    const result = native.compileSfcBatch(pattern, options);
     assert.deepEqual([result.success, result.failed], [0, 1]);
+    fs.writeFileSync(
+      file,
+      '<script setup lang="ts">const { count } = withDefaults(defineProps<{count?:number}>(), {count:1});</script><template>{{count}}</template>',
+    );
+    const captured = native.compileSfcBatch(pattern, options);
+    assert.deepEqual([captured.success, captured.failed], [1, 0]);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -343,6 +399,7 @@ async function renderNativeSsr(
     ...(mode === undefined ? {} : { propsDestructure: mode }),
   });
   assert.deepEqual(result.errors, []);
+  assert.equal(result.map, undefined);
   const exports: { default?: import("vue").Component } = {};
   const output = ts.transpileModule(result.code, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
