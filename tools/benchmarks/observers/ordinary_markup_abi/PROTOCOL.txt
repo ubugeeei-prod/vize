@@ -157,7 +157,7 @@ x86_64-unknown-linux-gnu and i686-unknown-linux-gnu. Explicit raw-status setup:
  sudo apt-get update
  sudo apt-get install -y gcc-multilib g++-multilib pkg-config binutils valgrind
    libc6-dbg:i386 libc6-dbg:amd64 libc6:i386
-Record actual installed9 package versions, gcc -m32 search paths, libc version,
+Record all8 explicitly queried installed package versions, gcc -m32 search paths, libc version,
 actual i686 /lib/ld-linux.so.2 receipt/static ELF metadata, and dpkg-listed BOTH
 callgrind-{amd64,x86}-linux and vgpreload_core-{amd64,x86}-linux.so physical
 receipts. The dpkg inventory may contain its harmless '/.' directory marker;
@@ -215,3 +215,11 @@ never receive credit. Installed Valgrind version must match actual graph log.
 Source/overlay/index/dependency/compiler/ELF/packet/raw guards run before/final.
 No status, broad ceiling, field padding, sizeof or test pass implies stack,
 codegen, heap/Ir neutrality, product acceptance or readiness to merge.
+
+First prospective execution47495818755, driverb365df282ef462129a317640857aa4aedf9ec812,
+failed before Cargo/ELFs/guests: all8 explicitly queried package versions were
+returned, but the preparatory assertion incorrectly expected9 rows. Exact raw
+artifact15922008595 (6401178B, SHA256b312fe804529b9e69709a1a63b4d649bbee5af95c931d914244f1c1278c3ec02)
+and the failure remain immutable. Prospective inventory validation requires
+exactly the declared8 names with versions, rejects missing/duplicate/substituted
+names, and grants no retrospective protocol or performance credit.

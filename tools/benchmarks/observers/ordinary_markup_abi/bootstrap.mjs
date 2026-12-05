@@ -51,6 +51,7 @@ try {
           "capture-contract.test.mjs",
           "graph-contract.test.mjs",
           "workflow-contract.test.mjs",
+          "multilib-contract.test.mjs",
         ].map((file) => path.join(owner, file)),
       ],
       120000,
