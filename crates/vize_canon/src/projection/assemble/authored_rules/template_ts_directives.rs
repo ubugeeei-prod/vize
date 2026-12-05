@@ -6,6 +6,7 @@ use std::ops::Range;
 
 use vize_atelier_core::{ParserOptions, parser::parse_with_options};
 use vize_carton::Allocator;
+use vize_l1::embed::authored_program::AuthoredProgram;
 use vize_relief::{ExpressionNode, TemplateChildNode};
 
 use super::super::{AssembledDiagnostic, AssembledOrigin, AuthoredSource};
@@ -104,9 +105,11 @@ fn leading_directive(expression: &str, base: usize) -> Option<Directive> {
     {
         return None;
     }
-    let allocator = oxc_allocator::Allocator::default();
-    let parsed =
-        oxc_parser::Parser::new(&allocator, expression, oxc_span::SourceType::ts()).parse();
+    let source = vize_l0::SourceRoot::new(expression).ok()?;
+    let allocator = Allocator::new();
+    let program =
+        AuthoredProgram::parse(&allocator, source.whole_block(), oxc_span::SourceType::ts());
+    let parsed = program.parsed();
     if parsed.panicked || !parsed.diagnostics.is_empty() {
         return None;
     }
