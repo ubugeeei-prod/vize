@@ -9,6 +9,7 @@ const pages = new Map<string, readonly [string, string]>([
   ["a11y/no-redundant-roles", ["accessibility", "a11y-no-redundant-roles"]],
   ["css/no-display-none", ["musea-and-css", "css-no-display-none"]],
   ["css/no-important", ["musea-and-css", "css-no-important"]],
+  ["ssr/no-browser-globals-in-ssr", ["ssr", "ssr-no-browser-globals-in-ssr"]],
   ["script/no-import-compiler-macros", ["type-and-script", "script-no-import-compiler-macros"]],
   [
     "script/no-required-prop-with-default",

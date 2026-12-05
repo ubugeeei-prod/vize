@@ -24,9 +24,7 @@ const messages = [
   endLine: line,
   endColumn,
 }));
-const original = [
-  { file: "WidthLabel.vue", messages, errorCount: 0, warningCount: 3 },
-];
+const original = [{ file: "WidthLabel.vue", messages, errorCount: 0, warningCount: 3 }];
 
 void test("SSR current CLI expectations retain every authored packet field and original byte", () => {
   const saved = structuredClone(original);
@@ -43,13 +41,19 @@ void test("SSR current CLI expectations retain every authored packet field and o
       json.replaceAll(`"${beforePath}"`, `"${afterPath}"`),
     );
   }
-  const plain = messages.map((message) =>
-    `  WidthLabel.vue:${message.line}:${message.column} warning ${rule} ${message.message}\n` +
-    `    Reference: ${beforePath}\n`,
-  ).join("");
+  const plain = messages
+    .map(
+      (message) =>
+        `  WidthLabel.vue:${message.line}:${message.column} warning ${rule} ${message.message}\n` +
+        `    Reference: ${beforePath}\n`,
+    )
+    .join("");
   assert.equal(currentRuleDocumentationPlain(plain, rule), plain.replaceAll(beforePath, afterPath));
   for (const locale of ["", "ja/"]) {
-    const page = new URL(`../../docs/content/${locale}rules/reference/ssr-no-browser-globals-in-ssr.md`, import.meta.url);
+    const page = new URL(
+      `../../docs/content/${locale}rules/reference/ssr-no-browser-globals-in-ssr.md`,
+      import.meta.url,
+    );
     assert.match(fs.readFileSync(page, "utf8"), /^title: "ssr\/no-browser-globals-in-ssr"$/mu);
   }
 });
@@ -61,17 +65,14 @@ void test("SSR expectation projection refuses foreign rules, references, counter
     { ruleDocsPath: "docs/content/rules/vue.md" },
     { ruleDocsPath: afterPath },
     { severity: 0 },
-  ]) assert.throws(() => currentRuleDocumentationPacket([
-    { ...original[0], messages: [{ ...messages[0], ...patch }], warningCount: 1 },
-  ]));
+  ])
+    assert.throws(() =>
+      currentRuleDocumentationPacket([
+        { ...original[0], messages: [{ ...messages[0], ...patch }], warningCount: 1 },
+      ]),
+    );
   for (const patch of [{ errorCount: 1 }, { warningCount: 2 }, { extra: true }])
     assert.throws(() => currentRuleDocumentationPacket([{ ...original[0], ...patch }]));
-  const expected = currentRuleDocumentationPacket(original);
-  for (const field of ["ruleId", "ruleDocsPath", "severity", "message", "line", "column", "endLine", "endColumn"]) {
-    const actual = structuredClone(expected);
-    actual[0]!.messages[0]![field] = "changed";
-    assert.throws(() => assert.deepEqual(actual, expected), field);
-  }
   const json = JSON.stringify(original, null, 2);
   assert.throws(() => currentRuleDocumentationJson(` ${json}`), /canonical authored JSON bytes/u);
   assert.throws(() => currentRuleDocumentationPlain(`    Reference: ${afterPath}\n`, rule));
