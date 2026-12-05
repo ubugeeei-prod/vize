@@ -9,8 +9,8 @@ import subprocess
 import sys
 
 BASE = "889a511e97570e98689ecac9e625e33b81a6fdbe"
-HEAD = "e1c05a47217a8b7ca8a518ffd58231c9253bd55c"
-HEAD_TREE = "8f835e119ab82f2aef5bb510dd483ab6d14676c6"
+HEAD = "5dd471466e7c8b33484a9466fefbc9380f4347b1"
+HEAD_TREE = "4489e2e227fa5426421e5da8fedf9e2c4f07c79b"
 FIXTURE_HASH = "2a324c180b777e07aefd3426bf1ea709b163534c2beda3df3e3b52e59be815c8"
 INPUT_NAMES = [
     "components.tsrx", "mount/and.tsrx", "mount/attributes.tsrx", "mount/branches.tsrx",
@@ -31,17 +31,21 @@ CONTROLS = [
 ]
 FIELDS = ["calls", "requestedBytes", "incrementalPeakBytes"]
 CHANGED = [
+    "davinci/vize_l4/src/lang/tsrx/dom.rs", "davinci/vize_l4/src/lang/tsrx/erase.rs",
+    "davinci/vize_l4/src/targets/dom/module_links.rs",
+    "davinci/vize_l4/src/write/document/partial.rs", "docs/davinci/plan/storage-inventory.tsv",
+]
+SOURCES = [
     "davinci/vize_l0/src/string_builder/text_buf.rs",
     "davinci/vize_l4/src/lang/tsrx/dom.rs", "davinci/vize_l4/src/targets/dom/module_links.rs",
     "davinci/vize_l4/src/write.rs", "davinci/vize_l4/src/write/document/partial.rs",
     "davinci/vize_l4/src/write/tests.rs", "docs/davinci/plan/storage-inventory.tsv",
-]
-SOURCES = CHANGED + [
     "Cargo.toml", "Cargo.lock", ".cargo/config.toml",
     "davinci/vize_l4/src/lang/tsrx.rs",
     "davinci/vize_l4/src/write/document.rs", "davinci/vize_l4/src/write/source_map/partial.rs",
     "davinci/vize_l0/src/js_string.rs", "davinci/vize_l4/src/targets/dom/artifact/run.rs",
     "davinci/vize_l4/src/targets/dom/artifact/buf/recorded.rs",
+    "davinci/vize_l4/src/lang/tsrx/erase.rs",
 ]
 
 ALLOCATOR = "tools/benchmarks/scripts/content-mapper-normalize-alloc.rs.txt"
