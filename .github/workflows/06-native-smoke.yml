@@ -302,7 +302,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        consumer: [core]
+        consumer: [nuxt]
     env:
       PUBLIC_VERSION: 0.841.0
     steps:

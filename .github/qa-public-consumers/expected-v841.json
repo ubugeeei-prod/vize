@@ -150,6 +150,13 @@
         14415
       ],
       "signature": "Complete healthy old SSR HTML is <div><textarea value=\"a &amp; <b>\"></textarea></div>; fixed/stock is <div><textarea>a &amp; &lt;b&gt;</textarea></div>."
+    },
+    "nuxt-types-14455": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14455
+      ],
+      "signature": "Actual Nuxt4.7.1 nuxt/schema + @nuxt/schema Config/Options reject vize:false with exactly TS2559 x4; valid object and invalidnumber/true/unknownfield controls remain strict; TypeScript6.0.3."
     }
   },
   "lanes": {
@@ -165,6 +172,7 @@
       "vite-14434"
     ],
     "nuxt": [
+      "nuxt-types-14455",
       "nuxt-composer",
       "nuxt-exported",
       "nuxt-computed",

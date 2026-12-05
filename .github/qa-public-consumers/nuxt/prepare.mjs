@@ -8,6 +8,7 @@ writeFileSync(new URL("package.json", import.meta.url), JSON.stringify({
   name: "vize-nuxt-i18n-public-consumer",
   private: true,
   type: "module",
+  devDependencies: { typescript: "6.0.3" },
   dependencies: {
     "@vizejs/nuxt": version,
     "@nuxtjs/i18n": "10.8.0",
