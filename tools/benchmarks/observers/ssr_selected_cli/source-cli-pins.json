@@ -1,0 +1,85 @@
+{
+  "productHead": "3f466b295f2ba2f5041a58adbd28e8aeebf2179f",
+  "producerRun": 47449686087,
+  "producerAttempt": 1,
+  "artifactId": 15902595478,
+  "zipBytes": 72523261,
+  "zipSha256": "a5dfb0ba10ef963fc9f41f8124634cf9003497d856f9303a11a93662fc84bfd4",
+  "tarBytes": 72523113,
+  "tarSha256": "3429047e9c1fae2d58246f3daed1945f4ec57d503ec44e3792a6e99b7d8dbc1e",
+  "transport": {
+    "identity": {
+      "sourceRevision": "ea06de81c88baeec805dc4d80b15357a9123599d",
+      "sourceTree": "58b9d577f684edffd56fbfd7618e622578b0c79f",
+      "runId": "47449686087",
+      "runAttempt": "1",
+      "platform": "linux",
+      "arch": "x64",
+      "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0\nLLVM version: 23.1.5",
+      "cargo": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+      "linker": "Wild 0.9.0 (compatible with GNU linkers)",
+      "linkerSha256": "912db744a30fcef6035c663af2ee014254679ef46dc69f4338d6c9f8a62e66e8",
+      "driver": "Ubuntu clang version 18.1.3 (1ubuntu1)\nTarget: x86_64-pc-linux-gnu\nThread model: posix\nInstalledDir: /usr/bin",
+      "cargoConfig": "# Added by wild GitHub Action\n[target.x86_64-unknown-linux-gnu]\nlinker = \"clang\"\nrustflags = [\"-Clink-arg=--ld-path=$RUNNER_TEMP/wild-install/wild\"]\n\n# Added by wild GitHub Action\n[target.x86_64-unknown-linux-musl]\nlinker = \"clang\"\nrustflags = [\"-Clink-arg=--ld-path=$RUNNER_TEMP/wild-install/wild\"]\n\n",
+      "flags": {}
+    },
+    "recipe": "cargo build --profile ci -p vize",
+    "oracleRecipe": "cargo build --profile ci -p vize_atelier_sfc --example cli_build_result_oracle",
+    "members": [
+      {
+        "path": "target/ci/vize",
+        "bytes": 319119335,
+        "mode": 493,
+        "sha256": "038920079c63a0610198ebed4b7c0c847f7376f5bd70154fe1d7f7a313ce4615"
+      },
+      {
+        "path": "target/ci/vize.differential-build.json",
+        "bytes": 326,
+        "mode": 420,
+        "sha256": "7b0c48c8064b03727f9addf65acad6d3d857558da247875e25117128540188b1"
+      },
+      {
+        "path": "target/ci/examples/cli_build_result_oracle",
+        "bytes": 77545849,
+        "mode": 493,
+        "sha256": "4562470327dc319e62acbf7e69c5bfff9643b65632296b0631fa5f8f6cd428d5"
+      }
+    ]
+  },
+  "transportSha256": "1d7a0dfc26dabe67f814a54abd721b749071b5121342b527b06f8d4ce664b092",
+  "inputSha256": "e524d1f86c05e96b824b24cb27e8675c9b511e1521609aeeca1331a6c6e1c8cd",
+  "productPaths": [
+    {
+      "path": "Cargo.toml",
+      "sha256": "121832cbefcf1444b22ac51b9d10519bcb3390979cbecd1025f747553656496c"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "4a14a7573c5feff07aaf0fbb289be93f0c7b25b997762e90bdbc39fa88fac947"
+    },
+    {
+      "path": ".cargo/config.toml",
+      "sha256": "ac9338171844bfa23c11452b0e67caaffe23c1adeca9109c3966ff16dcc9b8f7"
+    },
+    {
+      "path": "crates/vize_atelier_ssr/src/codegen/element/plain.rs",
+      "sha256": "6601df18a179710871dd26bbbaacfe8dd628094a412bebd8b1bffab537ccc4dd"
+    },
+    {
+      "path": "crates/vize_atelier_ssr/src/codegen/element/merged.rs",
+      "sha256": "8eca08b985c52a3b06a07821bac7e39f891180b625b64361bee75411dbabf9ba"
+    },
+    {
+      "path": "crates/vize_atelier_ssr/src/l4/emit/attrs.rs",
+      "sha256": "2225806e1bc266f7b2b2944a0f252beaeb30879460c4cfd5f587fd9a7d0d9cb0"
+    },
+    {
+      "path": "crates/vize_atelier_ssr/src/l4/emit/element.rs",
+      "sha256": "2887c9e739228f68610285d4e64aa623c526f7e9dfdb7ac037f5b8ad2f518954"
+    },
+    {
+      "path": "crates/vize_atelier_ssr/src/l4/emit/transition_group.rs",
+      "sha256": "cf2fcf256b966ab28c9ede0df573de6d7015c6072322d2813642e8a56392642a"
+    }
+  ]
+}
