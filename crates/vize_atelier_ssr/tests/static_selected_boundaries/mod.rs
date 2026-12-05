@@ -161,7 +161,7 @@ fn authored_selected_keeps_complete_two_lane_packets_and_pinned_vue_html() {
     println!("SSR_STATIC_SELECTED_RUNTIME={receipt}");
     assert!(!timed_out, "runtime deadline: {receipt}");
     assert!(status.success(), "runtime failed: {receipt}");
-    assert_eq!(stderr, [], "runtime stderr");
+    assert_eq!(stderr, Vec::<u8>::new(), "runtime stderr");
     let result: Value = serde_json::from_slice(&stdout).expect("complete runtime JSON");
     assert_eq!(result["stage"], "complete");
     assert_eq!(result["errors"], json!([]));
