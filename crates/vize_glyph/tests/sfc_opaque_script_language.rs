@@ -4,8 +4,10 @@ fn assert_fixed_point(source: &str, expected: &str, options: &FormatOptions) {
     let first = format_sfc(source, options).unwrap();
     assert_eq!(first.code.as_str(), expected);
     let second = format_sfc(&first.code, options).unwrap();
-    assert_eq!(second.code, first.code);
-    assert_eq!(second.changed, false);
+    assert_eq!(
+        (second.code.as_str(), second.changed),
+        (first.code.as_str(), false)
+    );
 }
 
 #[test]
