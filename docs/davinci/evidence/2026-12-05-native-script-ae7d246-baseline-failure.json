@@ -1,0 +1,32 @@
+{
+  "source": "ae7d2462076f49fdfed946c9ecc96b727e0111ae",
+  "run": 47458608807,
+  "job": 145478252664,
+  "artifact": 15907990681,
+  "artifactZipSha256": "4a0e6cc9d4f2e8a06d4daeb46d3eb866920a0388e0c32b856c2b0e65ff8532a1",
+  "phaseResults": {
+    "paired-resources.log": [
+      "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2072 filtered out; finished in 0.02s"
+    ],
+    "original-sources.log": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2072 filtered out; finished in 0.10s"
+    ],
+    "controlled-parity.log": [
+      "test result: ok. 19 passed; 0 failed; 8 ignored; 0 measured; 2046 filtered out; finished in 0.01s"
+    ]
+  },
+  "resourceRows": [
+    "native editor checker empty cold=false baseline_ns=268 candidate_ns=252 slower=0/31 slowdown=-6.286% aa_spread=0.584% iterations=32",
+    "native_editor_checker_heap empty cold=true calls=9/9 peak=19108/19108",
+    "native editor checker empty cold=true baseline_ns=1059 candidate_ns=1030 slower=2/31 slowdown=-2.776% aa_spread=0.294% iterations=32",
+    "native_editor_checker_heap template-only cold=false calls=0/0 peak=0/0",
+    "native editor checker template-only cold=false baseline_ns=123 candidate_ns=112 slower=0/31 slowdown=-8.890% aa_spread=0.533% iterations=32",
+    "native_editor_checker_heap template-only cold=true calls=5/5 peak=17716/17716",
+    "native editor checker template-only cold=true baseline_ns=829 candidate_ns=815 slower=0/31 slowdown=-1.662% aa_spread=0.338% iterations=32",
+    "native_editor_checker_heap recovery cold=false calls=11/11 peak=17578/17578",
+    "native editor checker recovery cold=false baseline_ns=668 candidate_ns=693 slower=31/31 slowdown=+3.787% aa_spread=0.609% iterations=32",
+    "native editor checker recovery cold=false baseline_ns=661 candidate_ns=681 slower=28/31 slowdown=+3.101% aa_spread=0.354% iterations=128"
+  ],
+  "classification": "The unchanged main snapshot independently fails the same hot recovery paired resource gate as composed feature head46b. This is evidence of an existing failure; neither head is accepted. Original thresholds unchanged.",
+  "limitations": "Printed aggregate31-pair rows only. The later across-edits resource phase did not execute after the failure. Native same-head shared/unshared comparison, not an end-to-end CLI comparison."
+}
