@@ -92,7 +92,10 @@ function workflowRunnerLabels(
     assert.ok(isRecord(value), "workflow job must be a mapping");
     // This read-only release gate installs auditors but builds no products.
     // It must remain available while native build runners are saturated.
-    if (file === "11-dependency-audit.yml" && id === "audit") {
+    if (
+      (file === "11-dependency-audit.yml" && id === "audit") ||
+      (file === "11-development-inventory.yml" && id === "inventory")
+    ) {
       assert.equal(value["runs-on"], "ubuntu-24.04");
       assert.deepEqual(workflow.permissions, { contents: "read" });
       assert.equal(value.permissions, undefined);
