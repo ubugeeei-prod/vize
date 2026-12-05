@@ -1,0 +1,106 @@
+{
+  "run": 47471089000,
+  "source": "b09d933cda16621b860856d25848bfd27d3b748a",
+  "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47471089000",
+  "conclusion": "failure",
+  "jobs": {
+    "total": 112,
+    "success": 102,
+    "failure": 2,
+    "skipped": 8,
+    "allPagesAndUniqueIdsVerified": true
+  },
+  "failedJobs": [145519542690, 145527334922],
+  "rootCause": "Nuxt3 Vite import-analysis could not resolve the page-meta bridge import with duplicate macro=true and vize-page-meta revision. The error overlay intercepted the original initial counter click.",
+  "liveEdits": {
+    "failed": ["nuxt3"],
+    "complete": [
+      "nuxt4",
+      "nuxt5",
+      "nuxt-vapor",
+      "nuxt-vapor-production",
+      "vite-plus",
+      "vite-plus-production"
+    ]
+  },
+  "artifact": {
+    "id": 15912337373,
+    "name": "nuxt3-module-proof-b09d933cda16621b860856d25848bfd27d3b748a",
+    "bytes": 863918125,
+    "officialDigest": "sha256:796fc4f9bf4046d45517eaf7100dc01e99a724ae01de5ffd774225a37eb216bb",
+    "wholeZipDigestIndependentlyVerified": false,
+    "selectedFileTransfer": "HTTPS ranges; original ZIP CRC verified per selected file",
+    "downloadedBytes": 3719703,
+    "selected": [
+      {
+        "path": "live-edits-proof/nuxt-vapor/dev.log",
+        "bytes": 4614,
+        "sha256": "813925091353f5421cce030119e3deba59aeac676f21915229974cbd2835e671",
+        "crc32Verified": true
+      },
+      {
+        "path": "live-edits-proof/nuxt-vapor-production/build.log",
+        "bytes": 5082,
+        "sha256": "fb9561ba3b7b07c0a2ece7030f35b82419765b18ffc6c4ee5ed7274c56515f88",
+        "crc32Verified": true
+      },
+      {
+        "path": "live-edits-proof/nuxt-vapor-production/server.log",
+        "bytes": 36,
+        "sha256": "1d18e8a4ed7bc57b30629d36757b59e957c50e178f94bcc978cc0cbd0dbb785b",
+        "crc32Verified": true
+      },
+      {
+        "path": "live-edits-proof/nuxt3/dev.log",
+        "bytes": 3433,
+        "sha256": "30f1b5f1f802497c2be91d3040ee4834700c9718ee36b79ec4c8fcd41ac23c09",
+        "crc32Verified": true
+      },
+      {
+        "path": "live-edits-proof/nuxt4/dev.log",
+        "bytes": 3906,
+        "sha256": "9c15429fedd91a326da9ae12c15d058bb654faf5620820b360fa95170216b23a",
+        "crc32Verified": true
+      },
+      {
+        "path": "live-edits-proof/nuxt5/dev.log",
+        "bytes": 6738,
+        "sha256": "8886936d6e7f2ab2d0bf7a20f7b615638a5d628024af19c4e0f391bc97a2d8e4",
+        "crc32Verified": true
+      },
+      {
+        "path": "live-edits-proof/result.json",
+        "bytes": 81401,
+        "sha256": "515ecf767fc468f5697693d3b771223a487c291a852d0b709f2270260199ceda",
+        "crc32Verified": true
+      },
+      {
+        "path": "live-edits-proof/vite-plus/dev.log",
+        "bytes": 5186,
+        "sha256": "c575e6a6245e0c4202631a2a0701ef8ff6ee6b8628184d7fe740570862cb99e1",
+        "crc32Verified": true
+      },
+      {
+        "path": "live-edits-proof/vite-plus-production/build.log",
+        "bytes": 290,
+        "sha256": "9332bdc040937d7f1969f5d8dafd47c1e53649659c066a25ecb1b336007c0e00",
+        "crc32Verified": true
+      },
+      {
+        "path": "live-edits-proof/vite-plus-production/server.log",
+        "bytes": 40,
+        "sha256": "1e01ca176e229bdb43d6a12bf2b570d3b82d5475cda5892caf6820cf14d70e6d",
+        "crc32Verified": true
+      }
+    ]
+  },
+  "queueStateAtObservation": {
+    "repairPR": 14425,
+    "repairHead": "33d5ca8a784c9b3ff76fd8f4417977c790ac70ab",
+    "position": 9,
+    "state": "QUEUED",
+    "failedReadonlyRefDeleted": true,
+    "pageMetaPR14413Draft": true
+  },
+  "scope": "Historical cumulative merge-group failure. No repeated run replaces its result. Not current-head full qualification and not proof all failures predate the repair. Other owners branches and runner policies were left intact."
+}
