@@ -9,7 +9,7 @@ use oxc_span::Span;
 use vize_l0::FxHashSet;
 
 use super::property_key_name;
-use crate::rules::script::component_bindings::{ComponentBindings, ImportKind};
+use crate::rules::script::component_bindings::{ComponentBindings, FactoryValue, ImportKind};
 
 pub(super) fn spans<'a>(
     program: &'a Program<'a>,
@@ -141,7 +141,7 @@ impl<'a> Owner<'_, 'a> {
         }
     }
 
-    fn argument_index(&self, call: &CallExpression<'_>) -> Option<usize> {
+    fn argument_index(&mut self, call: &'a CallExpression<'a>) -> Option<usize> {
         let callee = call.callee.get_inner_expression();
         if let Expression::Identifier(identifier) = callee {
             if let Some(import) = self.bindings.import(identifier) {
@@ -158,6 +158,13 @@ impl<'a> Owner<'_, 'a> {
                     }
                 }
                 return None;
+            }
+            if let Some(FactoryValue::Export { source, name }) =
+                self.bindings.factory_value(&call.callee)
+                && matches!(source, "vue" | "@vue/composition-api")
+                && matches!(name, "defineComponent" | "createApp")
+            {
+                return Some(0);
             }
             if identifier.name == "defineOptions" {
                 return (matches!(call.callee, Expression::Identifier(_))
@@ -176,19 +183,15 @@ impl<'a> Owner<'_, 'a> {
             "component" => Some(1),
             "mixin" => Some(0),
             "extend" if self.vue_constructor(member.object()) => Some(0),
-            "defineComponent" | "createApp" => {
-                let Expression::Identifier(identifier) = member.object().get_inner_expression()
-                else {
-                    return None;
-                };
-                self.bindings
-                    .import(identifier)
-                    .is_some_and(|import| {
-                        matches!(import.source, "vue" | "@vue/composition-api")
-                            && matches!(import.kind, ImportKind::Namespace)
-                    })
-                    .then_some(0)
-            }
+            "defineComponent" | "createApp" => self
+                .bindings
+                .factory_value(&call.callee)
+                .is_some_and(|value| {
+                    matches!(value, FactoryValue::Export { source, name }
+                        if matches!(source,"vue" | "@vue/composition-api")
+                            && matches!(name,"defineComponent" | "createApp"))
+                })
+                .then_some(0),
             _ => None,
         }
     }
