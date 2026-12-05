@@ -279,9 +279,63 @@ fn the_pinned_component_prop_response_is_complete() {
             return;
         };
         let uri = project.open("src/App.vue", APP);
-        let items = project.complete(&uri, caret(APP, "{ name: '|' }")).await;
-        let expected: Value = serde_json::from_str(EXPECTED).expect("pinned response");
-        assert_eq!(json!(items), expected);
+        let offset = caret(APP, "{ name: '|' }");
+        let items = json!(project.complete(&uri, offset).await);
+        let mut expected: Value = serde_json::from_str(EXPECTED).expect("pinned response");
+        let ctx = IdeContext::at_completion(&project.state, &uri, offset).expect("context");
+        let document =
+            crate::ide::corsa_support::open_canonical_virtual_document(&ctx, &project.bridge)
+                .await
+                .expect("canonical request owner");
+        let projections = crate::ide::corsa_support::canonical_literal_projections(
+            &document,
+            &ctx.content,
+            ctx.offset,
+        );
+        assert!(projections.fallback.is_none(), "ordinary prop literal");
+        let (line, character) = projections.primary.as_ref().map_or_else(
+            || {
+                crate::ide::corsa_support::canonical_source_offset_to_position(&document, offset)
+                    .expect("canonical caret")
+            },
+            |projection| projection.position(&document, offset),
+        );
+        let position = position_to_offset(&document.virtual_result.code, line, character)
+            .expect("native caret");
+        let revision = project
+            .state
+            .documents
+            .get(&uri)
+            .expect("document")
+            .revision();
+        let actual = items.as_array().expect("complete candidate array");
+        let expected_items = expected.as_array_mut().expect("complete pinned array");
+        assert_eq!(actual.len(), expected_items.len());
+        for (actual, expected) in actual.iter().zip(expected_items) {
+            let file_name = actual["data"]["vizeCompletion"]["item"]["data"]["fileName"]
+                .as_str()
+                .expect("native resolve file");
+            assert_eq!(
+                Url::from_file_path(file_name)
+                    .expect("native file URI")
+                    .as_str(),
+                document.request_uri.as_str(),
+                "resolve identity belongs to this canonical request"
+            );
+            let mut native = expected.clone();
+            native["data"] = json!({
+                "fileName": file_name, "name": expected["label"], "position": position,
+            });
+            native["textEdit"]["range"] = json!({
+                "start": { "line": line, "character": character },
+                "end": { "line": line, "character": character },
+            });
+            expected["data"] = json!({ "vizeCompletion": {
+                "uri": uri, "revision": revision, "requestUri": document.request_uri,
+                "item": native,
+            }});
+        }
+        assert_eq!(items, expected);
         let _ = project.bridge.shutdown().await;
     });
 }

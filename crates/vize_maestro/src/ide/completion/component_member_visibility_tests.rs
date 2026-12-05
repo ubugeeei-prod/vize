@@ -406,6 +406,27 @@ async fn component_member_completion_labels(
     ));
     bridge.spawn().await.unwrap();
 
+    if matches!(route, MemberCompletionRoute::NonFileScript) {
+        // This control needs a real prepared workspace containing the shared
+        // helpers and foreign declarations. Its queried document still takes
+        // the non-canonical per-block route below.
+        let child_uri = Url::from_file_path(src.join("Child.vue")).unwrap();
+        state.documents.open(
+            child_uri.clone(),
+            child_source.to_string(),
+            1,
+            "vue".to_string(),
+        );
+        state.update_virtual_docs(&child_uri, child_source);
+        let child_ctx = IdeContext::new(&state, &child_uri, 0).unwrap();
+        assert!(
+            crate::ide::corsa_support::open_canonical_virtual_document(&child_ctx, &bridge)
+                .await
+                .is_some(),
+            "the sibling must prepare the actual workspace project"
+        );
+    }
+
     let offset = parent_source.rfind(cursor_needle).unwrap() + cursor_needle.len();
     let ctx = IdeContext::new(&state, &uri, offset).unwrap();
     let (request_uri, line, character) = if matches!(route, MemberCompletionRoute::NonFileScript) {
