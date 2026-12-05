@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { stageCompletionNativePrograms } from "../differential/lsp-completion-native-program.ts";
 
 const producer = fileURLToPath(
-  new URL("./support/lsp/completion-native-producer.cjs", import.meta.url),
+  new URL("./support/lsp/completion-native-producer.cts", import.meta.url),
 );
 const hash = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 const payload = Buffer.from([0x00, 0xff, 0xf0, 0x9f, 0x98, 0x80, 0x0a]);
@@ -54,6 +54,23 @@ function observe(route: "direct" | "cmd", exitCode: number) {
     const folders = fs
       .readdirSync(directory, { withFileTypes: true })
       .filter((entry) => entry.isDirectory());
+    // Persist the process result and every available observer byte before
+    // interpreting metadata, including startup failures before process.json.
+    save(`${route}-${exitCode}-raw`, {
+      status: result.status,
+      signal: result.signal,
+      error: result.error?.message,
+      stdout: result.stdout?.toString("base64"),
+      stderr: result.stderr?.toString("base64"),
+      files: folders.map(({ name }) =>
+        Object.fromEntries(
+          ["process.json", "exit.json", "stdin.bin", "stdout.bin", "stderr.bin"].map((file) => {
+            const entry = path.join(directory, name, file);
+            return [file, fs.existsSync(entry) ? fs.readFileSync(entry).toString("base64") : null];
+          }),
+        ),
+      ),
+    });
     const observed = folders.map(({ name }) => {
       const base = path.join(directory, name);
       return {
