@@ -3,7 +3,9 @@
 use vize_l0::{Allocator, Span, Vec};
 
 use crate::markup::htmlish::event::Recorder;
-use crate::markup::htmlish::parse::{SurfaceError, SurfaceParseOptions, construct_with_tag_facts};
+use crate::markup::htmlish::parse::{
+    SurfaceError, SurfaceParseOptions, construct_component_diagnostics, construct_with_tag_facts,
+};
 use crate::markup::htmlish::surface::{SurfaceTree, TagKindInfo};
 use crate::markup::{Component, DirectiveNameError, LexOptions, Lexer};
 
@@ -11,11 +13,14 @@ use super::{DirectiveKind, VueDirectives, is_component_tag};
 use crate::framework::vue::directive::DirectiveSyntax;
 use crate::framework::vue::surface::{HeaderPolicy, LexicalScope, SurfacePolicy, sink::VueSink};
 
-struct Vue3Policy<const TAG_FACTS: bool>;
+struct Vue3Policy<const TAG_FACTS: bool, const DIAGNOSTIC_FACTS: bool = false>;
 
-impl<const TAG_FACTS: bool> SurfacePolicy for Vue3Policy<TAG_FACTS> {
+impl<const TAG_FACTS: bool, const DIAGNOSTIC_FACTS: bool> SurfacePolicy
+    for Vue3Policy<TAG_FACTS, DIAGNOSTIC_FACTS>
+{
     type Boundary = DirectiveAdmission;
     const RECORD_TAG_FACTS: bool = TAG_FACTS;
+    const RECORD_DIAGNOSTIC_FACTS: bool = DIAGNOSTIC_FACTS;
     const LEXICAL_SCOPE: LexicalScope = LexicalScope::Authored;
 
     fn pre(raw: &str, offset: u32, source: &str) -> Result<bool, Self::Boundary> {
@@ -66,7 +71,19 @@ impl<const TAG_FACTS: bool> SurfacePolicy for Vue3Policy<TAG_FACTS> {
         // Lexical pre heads may accept modifiers/arguments that default lint
         // freezing does not. Preserve the mode and refuse that semantic gap.
         Some(if verbatim && !exact_pre {
-            TagKindInfo::AmbiguousVerbatim
+            if DIAGNOSTIC_FACTS {
+                if tag == "slot" {
+                    TagKindInfo::DiagnosticAmbiguousSlot
+                } else if tag == "template" && structural_template {
+                    TagKindInfo::DiagnosticAmbiguousTemplate
+                } else if is_component_tag(tag, !verbatim) {
+                    TagKindInfo::DiagnosticAmbiguousComponent
+                } else {
+                    TagKindInfo::DiagnosticAmbiguousElement
+                }
+            } else {
+                TagKindInfo::AmbiguousVerbatim
+            }
         } else if inherited && tag == "template" {
             // The registered facade may expose a synthetic L2 Template carrier
             // here. Its category cannot be proved by a literal original header.
@@ -154,6 +171,37 @@ pub(crate) fn parse_component_with_tag_facts<'a>(
     source: &'a str,
 ) -> Result<ComponentParse<'a>, ComponentSourceError> {
     projection::<true>(allocator, source, SurfaceParseOptions::default(), false)
+}
+
+/// Genuine full-diagnostic owner: one Vue lexical pass, one authored tree.
+pub(crate) fn parse_component_with_diagnostics<'a>(
+    allocator: &'a Allocator,
+    source: &'a str,
+) -> Result<(ComponentParse<'a>, Vec<'a, SurfaceError>), ComponentSourceError> {
+    if u32::try_from(source.len()).is_err() {
+        return Err(ComponentSourceError::SourceTooLarge);
+    }
+    let mut unsupported = Vec::new_in(&allocator);
+    let (tree, errors, full_errors) =
+        construct_component_diagnostics(allocator, source, |events, errors| {
+            let recorder = Recorder { events, errors };
+            let sink = VueSink::<Vue3Policy<true, true>>::new(
+                allocator,
+                source,
+                recorder,
+                &mut unsupported,
+            );
+            Lexer::<Component, _>::new(source, sink, LexOptions::default()).run();
+        });
+    Ok((
+        ComponentParse {
+            tree,
+            authored: None,
+            errors,
+            unsupported,
+        },
+        full_errors,
+    ))
 }
 
 fn projection<'a, const TAG_FACTS: bool>(

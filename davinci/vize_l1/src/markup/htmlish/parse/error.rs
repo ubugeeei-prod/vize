@@ -27,6 +27,7 @@ enum SurfaceErrorDetail {
     IgnoredRepeatedForm,
     FosterParenting,
     NestingTooDeep,
+    SelfClosingNonVoid,
 }
 
 impl SurfaceError {
@@ -129,6 +130,16 @@ impl SurfaceError {
         }
     }
 
+    pub(crate) const fn self_closing_non_void(span: Span) -> Self {
+        Self {
+            code: ErrorCode::ExtendPoint,
+            offset: span.start,
+            end: span.end,
+            encounter: span.end.saturating_sub(1),
+            detail: SurfaceErrorDetail::SelfClosingNonVoid,
+        }
+    }
+
     /// The exact half-open byte span reported by the preserved parser surface.
     #[must_use]
     pub fn span(self, source_len: u32) -> Span {
@@ -212,6 +223,9 @@ impl SurfaceError {
             SurfaceErrorDetail::NestingTooDeep => {
                 "Element nesting is too deep.".to_compact_string()
             }
+            SurfaceErrorDetail::SelfClosingNonVoid =>
+                "Invalid self-closing syntax on non-void HTML element was rewritten as an empty element with an explicit end tag."
+                    .to_compact_string(),
             SurfaceErrorDetail::Default => recovery_message(self.code)
                 .unwrap_or_else(|| self.code.message().to_compact_string()),
         }
@@ -234,6 +248,7 @@ impl SurfaceError {
                     | SurfaceErrorDetail::AdoptionAgency
                     | SurfaceErrorDetail::IgnoredRepeatedForm
                     | SurfaceErrorDetail::FosterParenting
+                    | SurfaceErrorDetail::SelfClosingNonVoid
             )
     }
 }
