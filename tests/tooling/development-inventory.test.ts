@@ -62,6 +62,21 @@ test("clean inventory requires a successful process and consistent empty counts"
   assert.throws(() => parseInventory(report(), 0), /contradicts/);
 });
 
+test("informational matches require advisory details without a findings exit code", () => {
+  const value = report();
+  value.metadata.vulnerabilities.high = 0;
+  value.metadata.vulnerabilities.info = 1;
+  value.advisories.one.severity = "info";
+  const inventory = parseInventory(value, 0);
+  assert.equal(inventory.advisories[0]!.severity, "info");
+  assert.doesNotMatch(renderInventory(inventory, source, hash), /No registry advisory matches/);
+  assert.throws(() => parseInventory(value, 1), /contradicts/);
+  assert.throws(
+    () => parseInventory({ ...value, advisories: {} }, 0),
+    /info counts without advisory details/,
+  );
+});
+
 test("collection fails closed for service errors, invalid counts and incomplete advisory details", () => {
   for (const value of [null, {}, { error: "service unavailable" }, { errors: [] }])
     assert.throws(() => parseInventory(value, 1));

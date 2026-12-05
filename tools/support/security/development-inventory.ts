@@ -57,7 +57,7 @@ export function parseInventory(value: unknown, status: number | null): Inventory
       scope,
     };
   });
-  for (const severity of severities.filter((s) => s !== "info"))
+  for (const severity of severities)
     assert.ok(
       counts[severity] === 0 || advisories.some((a) => a.severity === severity),
       `${severity} counts without advisory details`,
