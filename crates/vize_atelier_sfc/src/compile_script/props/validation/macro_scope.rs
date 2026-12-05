@@ -43,6 +43,7 @@ pub fn script_setup_has_semantic_validator_candidates(content: &str) -> bool {
     .iter()
     .any(|macro_name| content.contains(macro_name));
     duplicate_singletons::possible_duplicate(content)
+        || content.match_indices("defineModel").nth(1).is_some()
         || (has_local_declaration && has_hoisted_macro)
 }
 

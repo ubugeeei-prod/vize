@@ -282,6 +282,26 @@ fn prepared_script_and_standalone_diagnostics_keep_authored_model_spans() {
         .err()
         .expect("standalone script assembly shares model name validation");
         assert_error(&source, &error, "count", "defineModel('count')");
+        let content = &descriptor
+            .script_setup
+            .as_ref()
+            .expect("inline setup")
+            .content;
+        let error = vize_atelier_sfc::compile_script::compile_script_setup_inline(
+            content,
+            "Widget",
+            false,
+            true,
+            false,
+            Default::default(),
+            None,
+            &[],
+            "",
+            None,
+        )
+        .err()
+        .expect("inline script assembly shares model name validation");
+        assert_error(content, &error, "count", "defineModel('count')");
     }
 }
 

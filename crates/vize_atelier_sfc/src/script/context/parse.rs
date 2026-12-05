@@ -18,6 +18,7 @@ use super::helpers::{
     infer_binding_type, is_call_of, is_import_type_only, macro_binding_name, named_import_binding,
     register_binding_pattern, runtime_prop_keys, span_text,
 };
+use super::model_names::ModelNames;
 use super::{ScriptAnalysisFacts, ScriptCompileContext};
 use crate::script::{build_interface_type_source, register_enum};
 
@@ -106,11 +107,13 @@ impl ScriptCompileContext {
         }
 
         // Second pass: process all statements (macros, bindings, etc.)
+        let mut model_names = ModelNames::default();
         profile!("atelier.script.context.process_statements", {
             for stmt in program.body.iter() {
-                self.process_statement(stmt, source, vapor, facts);
+                self.process_statement(stmt, source, vapor, facts, &mut model_names);
             }
         });
+        facts.duplicate_model_name = model_names.finish();
 
         // Update flags
         self.has_define_props_call = self.macros.define_props.is_some();
@@ -183,12 +186,13 @@ impl ScriptCompileContext {
     }
 
     /// Process a statement
-    fn process_statement(
+    fn process_statement<'p>(
         &mut self,
-        stmt: &Statement<'_>,
+        stmt: &'p Statement<'_>,
         source: &str,
         vapor: bool,
         facts: &mut ScriptAnalysisFacts,
+        model_names: &mut ModelNames<'p>,
     ) {
         match stmt {
             Statement::ImportDeclaration(import_decl) => {
@@ -241,6 +245,7 @@ impl ScriptCompileContext {
                     // Check if init is a macro call
                     if let Some(init) = &decl.init {
                         if let Some(mut macro_call) = extract_macro_from_expr(init, source) {
+                            model_names.observe(&macro_call.0, init);
                             if macro_call.0 == "defineProps"
                                 && let BindingPattern::ObjectPattern(pattern) = &decl.id
                             {
@@ -434,6 +439,7 @@ impl ScriptCompileContext {
             Statement::ExpressionStatement(expr_stmt) => {
                 // Handle standalone macro calls like defineExpose({...})
                 if let Some(macro_call) = extract_macro_from_expr(&expr_stmt.expression, source) {
+                    model_names.observe(&macro_call.0, &expr_stmt.expression);
                     let prop_keys = match &expr_stmt.expression {
                         Expression::CallExpression(call) if macro_call.0 == "defineProps" => {
                             runtime_prop_keys(call, source)
