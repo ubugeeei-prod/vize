@@ -1,6 +1,5 @@
 //! Original compiler-owned script Programs can serve the editor on the same source.
 use super::{ScriptQueryProducts, ScriptQueryRefusal, ServerState, SourceSnapshot, script_frame};
-use core::ops::ControlFlow;
 use vize_atelier_sfc::SfcScriptBlock;
 use vize_l0::{Allocator, SourceBlock, SourceRoot};
 use vize_l1::embed::authored_program::AuthoredProgram;
@@ -53,9 +52,13 @@ impl SourceSnapshot {
                 .map_err(ScriptQueryRefusal::Host)?;
             return Err(ScriptQueryRefusal::DescriptorSourceMismatch);
         }
+        // Keep the descriptor lookup's return small. Empty products are still
+        // formed under the original guard, without making every nonempty read
+        // return an enum large enough to carry the complete query products.
+        let mut empty = None;
         let descriptor = self.with_current_script_descriptor(state, |parsed| {
             let Some(descriptor) = parsed else {
-                return Ok(ControlFlow::Break(None));
+                return Ok(None);
             };
             if descriptor
                 .script
@@ -72,21 +75,20 @@ impl SourceSnapshot {
                 // avoids releasing and reacquiring the guard for a final check.
                 // Keep this pure empty reader separate from the nonempty
                 // callback so that callback is not captured by the guard.
-                return self
-                    .read_descriptor_blocks(Some(&descriptor), |out, root, name, block| {
+                empty =
+                    self.read_descriptor_blocks(Some(&descriptor), |out, root, name, block| {
                         let (_, prefix) = script_frame(root, block)?;
                         out.push_script_symbol(ScriptQueryProducts::retained_empty_symbol(
                             name, block, prefix,
                         ));
                         Ok(())
-                    })
-                    .map(ControlFlow::Break);
+                    })?;
+                return Ok(None);
             }
-            Ok(ControlFlow::Continue(descriptor))
+            Ok(Some(descriptor))
         })?;
-        let descriptor = match descriptor {
-            ControlFlow::Break(result) => return Ok(result),
-            ControlFlow::Continue(descriptor) => descriptor,
+        let Some(descriptor) = descriptor else {
+            return Ok(empty);
         };
         let result = self.read_descriptor_blocks(Some(&descriptor), read)?;
         self.check_current(&state.documents)
