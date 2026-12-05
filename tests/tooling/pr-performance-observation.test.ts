@@ -151,6 +151,7 @@ test("manual acquisition orders source controls two builds and static-only inspe
   const upload = job.steps.find((step) => step.uses?.startsWith("actions/upload-artifact@"));
   assert.equal(upload?.if, "always()");
   assert.equal(upload?.with?.path, "markup-reuse-build-only/");
+  assert.equal(upload?.with?.["include-hidden-files"], true);
   assert.equal(upload?.with?.["retention-days"], 90);
 });
 

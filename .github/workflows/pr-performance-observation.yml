@@ -170,5 +170,6 @@ jobs:
         with:
           name: markup-reuse-build-only-${{ env.HEAD_SHA }}-${{ github.run_attempt }}
           path: markup-reuse-build-only/
+          include-hidden-files: true
           if-no-files-found: warn
           retention-days: 90
