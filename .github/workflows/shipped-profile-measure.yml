@@ -1,118 +1,84 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/performance/shipped-profile-measure.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: Shipped release-profile measure
-
-# Dispatch-only measurement of the shipped release profile (fat LTO, one codegen
-# unit) for an exact base/head source pair: every level instruction row (stages,
-# formatter, SFC parsing) and the shipped `vize` CLI and `vize_vitrine` N-API
-# library bytes. Each side builds in a freshly emptied target as base, head,
-# base twin, head twin, all with SOURCE_DATE_EPOCH pinned to the base commit
-# time. The twins must reproduce their primary side's counts, sizes and bench
-# executable bytes exactly. The benches build through
-# [profile.ci-opt] with Cargo's profile environment
-# overrides, so no temporary branch edits Cargo.toml. Never on PRs or the queue.
+# Scratch functional capture only; no performance window or shipping-profile claim.
+name: Canon template directive functional custody
 on:
   workflow_dispatch:
     inputs:
       base_sha:
-        description: Exact base commit (40 hex characters)
+        description: Reviewed immutable original source
         required: true
         type: string
+        default: efbb9f64224fcfedea5ad3d39dd02bed3af7af6d
       head_sha:
-        description: Exact head commit (40 hex characters)
+        description: Reviewed immutable Program ownership candidate
         required: true
         type: string
-      runner:
-        description: Linux runner size for the exact same measurement
-        required: false
-        default: blacksmith-32vcpu-ubuntu-2404
-        type: choice
-        options:
-          - blacksmith-32vcpu-ubuntu-2404
-          - blacksmith-16vcpu-ubuntu-2404
-      twins:
-        description: Also build and measure an independent A/A twin of each side
-        required: false
-        default: true
-        type: boolean
-
-permissions: { contents: read }
+        default: 67c147e0f947c19bd7abac765aaf151aff889768
+permissions:
+  contents: read
 concurrency:
-  group: shipped-profile-measure-${{ inputs.base_sha }}-${{ inputs.head_sha }}-${{ inputs.runner || 'blacksmith-32vcpu-ubuntu-2404' }}
+  group: canon-template-directive-functional-${{ inputs.base_sha }}-${{ inputs.head_sha }}
   cancel-in-progress: false
 env:
-  CARGO_INCREMENTAL: "0"
-  CARGO_TERM_COLOR: never
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  RUSTUP_TOOLCHAIN: "1.100.0"
   BASE_SHA: ${{ inputs.base_sha }}
   HEAD_SHA: ${{ inputs.head_sha }}
-
+  DRIVER_SHA: ${{ github.workflow_sha }}
+  RUSTUP_TOOLCHAIN: "1.100.0"
+  CARGO_INCREMENTAL: "0"
+  CARGO_TERM_COLOR: never
+  CARGO_BUILD_JOBS: "12"
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 jobs:
-  measure:
-    name: Release-profile instructions and sizes
-    runs-on: ${{ inputs.runner || 'blacksmith-32vcpu-ubuntu-2404' }}
-    timeout-minutes: 360
+  capture:
+    name: Freeze old 81 full packets before any candidate build
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 180
     steps:
-      - name: Check out the workflow's scripts
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
-          ref: ${{ github.workflow_sha }}
-          path: .vize-workflow-tools
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |-
-            /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /.github/scripts/workflows/shipped-profile-measure/
-      - name: Stage scripts outside the source checkout
-        uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with: { path: driver, persist-credentials: false }
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with: { path: base, ref: "${{ inputs.base_sha }}", persist-credentials: false }
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with: { path: head, ref: "${{ inputs.head_sha }}", persist-credentials: false }
-      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
-        with: { version: 1.8.0, node-version-file: driver/package.json, run-install: false }
-      - name: Validate the source pair
-        run: node driver/tools/benchmarks/scripts/release-measure.ts --validate-inputs
-      - uses: goto-bus-stop/setup-zig@abea47f85e598557f500fa1fd2ab7464fcb39406 # v2
-        with: { version: 0.15.1 }
-      - uses: ./driver/.github/actions/setup-cargo-zigbuild
-      - name: Install pinned Rust
-        run: rustup toolchain install 1.100.0 --profile minimal --target x86_64-unknown-linux-gnu
-      - name: Install Callgrind
-        run: . "${{ env.VIZE_CI_FILES }}/install-callgrind.sh"
-      - uses: ./driver/.github/actions/setup-wild-http-recovery
-        with: { wild-version: "0.9.0" }
-      - name: Test the report renderer
-        run: node --test driver/tools/benchmarks/scripts/release-measure.test.ts driver/tools/benchmarks/scripts/release-measure-attribution.test.ts
-      - name: Measure base, head and twins
+      - name: Preserve initial setup identity and incomplete status
         env:
-          TWINS: ${{ inputs.twins }}
-        run: node driver/tools/benchmarks/scripts/release-measure.ts --actions
-      - name: Publish the report
-        if: always()
-        run: node driver/tools/benchmarks/scripts/release-measure.ts --publish "$RUNNER_TEMP/release-measure/out"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
+          CANON_FUNCTIONAL_OUT: ${{ runner.temp }}/canon-template-directive-functional
+        shell: bash
+        run: |
+          mkdir -p "$CANON_FUNCTIONAL_OUT"
+          printf '%s\n' "not-started" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$BASE_SHA" "$HEAD_SHA" "$DRIVER_SHA" > "$CANON_FUNCTIONAL_OUT/bootstrap.txt"
+      - name: Check out the exact reviewed driver
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          name: release-measure-${{ github.run_id }}
+          path: driver
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Check out the immutable original source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: base
+          ref: ${{ inputs.base_sha }}
+          persist-credentials: false
+      - name: Check out the immutable candidate source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: head
+          ref: ${{ inputs.head_sha }}
+          persist-credentials: false
+      - name: Install the exact controller Node runtime
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: "24.14.0"
+          package-manager-cache: false
+      - name: Refuse stale input, forged packet, source mutation and hard-kill evidence
+        env:
+          CANON_CONTROL_OUT: ${{ runner.temp }}/canon-template-directive-controls
+        run: node driver/tools/benchmarks/scripts/canon-template-directive-functional/selftest.mjs
+      - name: Original controls and old packet freeze then candidate controls and full comparison
+        env:
+          CANON_FUNCTIONAL_OUT: ${{ runner.temp }}/canon-template-directive-functional
+        run: node driver/tools/benchmarks/scripts/canon-template-directive-functional/controller.mjs --actions
+      - name: Retain every complete or partial setup, control, Cargo, ELF and packet result
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: canon-template-directive-functional-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            ${{ runner.temp }}/release-measure/out/summary.md
-            ${{ runner.temp }}/release-measure/out/pair.json
-            ${{ runner.temp }}/release-measure/out/*/side.json
-            ${{ runner.temp }}/release-measure/out/*/*/measurement/measurement.json
-            ${{ runner.temp }}/release-measure/out/attribution/
-            ${{ runner.temp }}/release-measure/out/*/cli/
+            ${{ runner.temp }}/canon-template-directive-functional/
+            ${{ runner.temp }}/canon-template-directive-controls/
+          include-hidden-files: true
           if-no-files-found: warn
           retention-days: 30
-      - name: Retain failed capture diagnostics
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: failure()
-        with:
-          name: release-measure-failed-captures-${{ github.run_id }}
-          path: ${{ runner.temp }}/release-measure/out/*/*/measurement/
-          if-no-files-found: warn
-          retention-days: 7

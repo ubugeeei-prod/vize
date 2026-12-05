@@ -1,0 +1,15 @@
+Exact reviewed helpers reused from the frozen Maestro scratch controller4cd6cc59222e0669c0fa73576ceef9d58eece802, tree69f3f5b4e40e6891614e5c8702097607350f1f66:
+
+tools/benchmarks/scripts/root-match-request-observer/commands.mjs -> commands.mjs
+SHA25689f8ebdce04212ca87b96470048e11cce20311f4ee02de556f08cd2913ac16f4
+Durable pre-spawn start, exclusive direct raw streams, observed completion only. Its original upstream recorder came from template_key_counters/commands.mjs and was exercised by real parent-SIGKILL and timeout controls.
+
+tools/benchmarks/scripts/root-match-request-observer/physical-custody.py -> physical-custody.py
+SHA25605b2ea3aec16da0c6069edde1dc0dc25e9936298da6f68a69a99239bb52e53bb
+Full tracked physical byte/mode/blob/type checks, exact overlays, expected selected absence, actual Git subtree resolution. The core originally reused Options72c tracked_receipt. No sparse absence is admitted. The new controller additionally refuses top-level/parent symlink substitutions before and after each physical receipt by checking the actual canonical root path.
+
+tools/benchmarks/scripts/root-match-request-observer/custody.test.mjs -> custody.test.mjs
+SHA256364f4991792eaf709a71e2ad8e47d5aafce5ba425455cd3aeff888b7acce6e24
+Identical13 expanded actual custody controls; the historical ROOT_MATCH_CONTROL_OUT variable and fixture prefixes are retained solely to keep these reviewed test bytes unchanged. This does not reuse any Maestro product observation, ELF, packet oracle or timing sample. All new Canon product captures/builds must be fresh and source-bound.
+
+contract.mjs and controller.mjs are new bounded functional logic, not a reused or already-host-qualified campaign. Their forged Cargo/ELF/packet objects appear only in clearly labeled contract.test.mjs controls. Actual original/head product execution remains pending root approval.
