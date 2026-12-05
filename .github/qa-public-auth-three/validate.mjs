@@ -54,6 +54,21 @@ export function validateSource(commit, comparisons, plan, ancestors) {
     assert.equal(c.behind_by, 0); assert.equal(c.merge_base_commit.sha, ancestor);
   }
 }
+export function validateTagReference(reference, annotations, plan) {
+  assert.equal(reference?.ref, `refs/tags/v${plan.version}`);
+  assert(Array.isArray(annotations) && annotations.length <= 8);
+  let object = reference.object;
+  const seen = new Set();
+  for (const annotation of annotations) {
+    assert.equal(object?.type, 'tag'); fullSha(object.sha);
+    assert(!seen.has(object.sha), 'Repeated annotated tag'); seen.add(object.sha);
+    assert.equal(annotation.sha, object.sha);
+    object = annotation.object;
+  }
+  assert.equal(object?.type, 'commit'); fullSha(object.sha);
+  assert.equal(object.sha, plan.candidate);
+  return { reference: reference.ref, commit: object.sha, annotatedTagCount: annotations.length };
+}
 export function validateReleaseRun(run, plan) {
   assert.equal(String(run.id), plan.release.runId); assert.equal(run.repository.full_name, plan.repository);
   assert.equal(run.path, '.github/workflows/release.yml'); assert.equal(run.head_branch, 'main');

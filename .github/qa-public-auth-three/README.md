@@ -100,3 +100,10 @@ summary, source/Go custody, three envelopes, and raw artifact ID/service digest.
 No local large archive download is needed for review. Validators test path/type,
 duplicate/ambiguous/missing member, digest, source and profile tampering using
 only built-in Node/Python facilities. Source/Full/cut authorization remains null.
+
+The public tag is read through its explicit `refs/tags/v<version>` reference.
+Annotated tags are bounded, checked and peeled to the exact candidate before
+checking its sole parent. A same-named branch cannot satisfy this gate. ZIP
+member source names must equal the parser's interpreted names before canonical
+path validation. The latter regression uses plain metadata; the earlier peer
+filename sample remains prior evidence and is not regenerated or replayed.

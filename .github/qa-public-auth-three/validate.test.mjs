@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createHash } from 'node:crypto';
-import { validatePlan, validateSource, validateReleaseRun, validateArtifact, validateProducer, validateRegistry, verifySri, validateLibraries, validatePriorGo, validateProfile, frozenSourceArgument, uniqueMember, linuxX64Elf, productNames, profiles } from './validate.mjs';
+import { validatePlan, validateSource, validateTagReference, validateReleaseRun, validateArtifact, validateProducer, validateRegistry, verifySri, validateLibraries, validatePriorGo, validateProfile, frozenSourceArgument, uniqueMember, linuxX64Elf, productNames, profiles } from './validate.mjs';
 import fs from 'node:fs';
 import { cleanEnv } from './io.mjs';
 
@@ -34,6 +34,19 @@ test('source ancestry must include every required merge in the exact sole-parent
   }
   assert.throws(() => validateSource({ ...commit, parents: [{ sha: source }, { sha: head }] }, comparisons, plan, ancestors));
   assert.throws(() => validateSource({ ...commit, sha: source }, comparisons, plan, ancestors));
+});
+test('an explicit public tag must resolve through exact annotations to the candidate', () => {
+  const reference = { ref: `refs/tags/v${plan.version}`, object: { type: 'commit', sha: candidate } };
+  assert.deepEqual(validateTagReference(reference, [], plan), { reference: reference.ref, commit: candidate, annotatedTagCount: 0 });
+  const annotated = { ...reference, object: { type: 'tag', sha: head } };
+  const annotation = { sha: head, object: reference.object };
+  assert.equal(validateTagReference(annotated, [annotation], plan).commit, candidate);
+  for (const invalid of [undefined, { ...reference, ref: `refs/heads/v${plan.version}` }, { ...reference, object: { type: 'commit', sha: source } }, { ...reference, object: { type: 'blob', sha: candidate } }]) {
+    assert.throws(() => validateTagReference(invalid, [], plan));
+  }
+  assert.throws(() => validateTagReference(annotated, [], plan));
+  assert.throws(() => validateTagReference(annotated, [{ ...annotation, sha: source }], plan));
+  assert.throws(() => validateTagReference(annotated, [{ sha: head, object: { type: 'tag', sha: head } }, annotation], plan));
 });
 test('official release and artifact must belong to exact successful main workflow/run/head', () => {
   const run = { id: 123, repository: { full_name: plan.repository }, path: '.github/workflows/release.yml', head_branch: 'main', status: 'completed', conclusion: 'success', head_sha: head, run_attempt: 1 };

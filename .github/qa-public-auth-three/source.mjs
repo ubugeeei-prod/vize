@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { github, download, identity, read, save, unpack } from './io.mjs';
-import { sha, uniqueMember as one, validateArtifact, validateProducer, validateReleaseRun, validateSource } from './validate.mjs';
+import { sha, uniqueMember as one, validateArtifact, validateProducer, validateReleaseRun, validateSource, validateTagReference } from './validate.mjs';
 export async function artifact(scripts, evidence, expected, runId, head, prefix) {
   const api = await github(`repos/ubugeeei-prod/vize/actions/artifacts/${expected.id}`, path.join(evidence, prefix + '.artifact.json'));
   validateArtifact(api, expected, runId, head);
@@ -14,7 +14,18 @@ export async function artifact(scripts, evidence, expected, runId, head, prefix)
   return { api, archive: identity(archive), directory, members };
 }
 export async function authenticateSource(scripts, evidence, plan, pins) {
-  const commit = await github(`repos/ubugeeei-prod/vize/commits/v${plan.version}`, path.join(evidence, 'tag-commit.json'));
+  const tagReference = await github(`repos/ubugeeei-prod/vize/git/ref/tags/v${plan.version}`, path.join(evidence, 'tag-reference.json'));
+  const annotatedTags = [];
+  let object = tagReference.object;
+  while (object?.type === 'tag') {
+    assert(annotatedTags.length < 8, 'Annotated tag depth limit');
+    assert.match(object.sha, /^[a-f0-9]{40}$/);
+    assert(!annotatedTags.some(tag => tag.sha === object.sha), 'Repeated annotated tag');
+    const tag = await github(`repos/ubugeeei-prod/vize/git/tags/${object.sha}`, path.join(evidence, `tag-annotation-${annotatedTags.length}.json`));
+    annotatedTags.push(tag); object = tag.object;
+  }
+  const resolvedTag = validateTagReference(tagReference, annotatedTags, plan);
+  const commit = await github(`repos/ubugeeei-prod/vize/commits/${resolvedTag.commit}`, path.join(evidence, 'tag-commit.json'));
   const comparisons = {};
   for (const [name, ancestor] of Object.entries(pins.requiredAncestors)) {
     comparisons[name] = await github(`repos/ubugeeei-prod/vize/compare/${ancestor}...${plan.source}`, path.join(evidence, `ancestor-${name}.json`));
@@ -40,7 +51,7 @@ export async function authenticateSource(scripts, evidence, plan, pins) {
   assert.equal(manifest.encoding, 'base64');
   const packageJson = JSON.parse(Buffer.from(manifest.content.replace(/\s/g, ''), 'base64'));
   assert.equal(packageJson.name, '@vizejs/native'); assert.equal(packageJson.version, plan.version);
-  const source = { tag: commit.sha, soleParent: commit.parents[0].sha, producer, nativeReceipt, image: identity(image), cli: identity(cli), requiredAncestors: pins.requiredAncestors, ancestorGatePassed: true,
+  const source = { tag: commit.sha, tagReference: resolvedTag, annotatedTags, soleParent: commit.parents[0].sha, producer, nativeReceipt, image: identity(image), cli: identity(cli), requiredAncestors: pins.requiredAncestors, ancestorGatePassed: true,
     custodyBoundary: 'Actual official main Release producer record binds candidate/source; native build receipt binds the NAPI image. Standalone CLI shares the exact official native-job artifact and is byte-matched to npm; it has no separate CLI producer receipt. Registry SRI is observed separately, never invented as an official producer field.' };
   save(path.join(evidence, 'source-authentication.json'), source); return source;
 }

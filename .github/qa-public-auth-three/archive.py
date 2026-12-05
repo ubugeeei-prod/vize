@@ -25,13 +25,14 @@ def inspect(kind, archive):
     assert 0 < len(items) <= 10000
     for item in items:
         if kind == 'zip':
+            assert item.orig_filename == item.filename, 'ZIP member name was normalized'
             mode = item.external_attr >> 16
             directory = item.is_dir()
             assert not item.flag_bits & 1, 'encrypted member'
             assert stat.S_IFMT(mode) in [0, stat.S_IFREG, stat.S_IFDIR], 'nonregular ZIP member'
             assert not directory or stat.S_IFMT(mode) in [0, stat.S_IFDIR]
             assert directory or stat.S_IFMT(mode) in [0, stat.S_IFREG]
-            name, size = item.filename, item.file_size
+            name, size = item.orig_filename, item.file_size
         else:
             assert item.isdir() or item.isreg(), 'links/devices/other TAR types rejected'
             directory, name, size, mode = item.isdir(), item.name, item.size, item.mode

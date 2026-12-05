@@ -46,22 +46,22 @@
     "largeRaw": "Actions remote only",
     "smallMetadata": "Separate always-upload metadata + raw artifact ID/digest link"
   },
-  "localValidation": "Built-in Node10 validator groups, Python5 archive groups, frozen transport9 controls, call69 self-check and protocol7 parser only; no actual Vize or SDK invocation",
+  "localValidation": "Parent115816: Node10/Python5/frozen transport9/call69/protocol7 parser controls. Defensive successor: Node11 validator groups and 4 selected trusted-positive/plain-metadata archive controls. No prior malformed filename sample replay; no actual Vize or SDK invocation.",
   "files": [
     {
       "path": "README.md",
-      "bytes": 6816,
-      "sha256": "98d0f06815f0e8000893083b1578abff295f909c43eca19a47f1bd6e47e6c7ec"
+      "bytes": 7279,
+      "sha256": "2403002d23c54cbe1cbe3a46d1ac598f17c4304e275d91023aa0418af6821912"
     },
     {
       "path": "archive.py",
-      "bytes": 3366,
-      "sha256": "0b83a1a0636429fef8275fbf9b26ebc74c1b5807e76b7ceaad2426f4be8d48ba"
+      "bytes": 3460,
+      "sha256": "26af661f7e324c26f8934f8a41d7166aac85b7df8475437ccf16e5d5488d384a"
     },
     {
       "path": "archive_test.py",
-      "bytes": 3687,
-      "sha256": "9dd15fe36fa56867be98ad36095af955930113920fb86a12e7fad2342ab104a4"
+      "bytes": 4254,
+      "sha256": "8d85da383ed51bdc930f306fafe617fe6df549254245443d682ec245c2af7829"
     },
     {
       "path": "custody-plan.example.json",
@@ -275,18 +275,18 @@
     },
     {
       "path": "source.mjs",
-      "bytes": 4082,
-      "sha256": "a050aa4ac17bf7513669739def74a897ae0a3e1e9b49d4df4edf0aa928a80e17"
+      "bytes": 4875,
+      "sha256": "e813a00151c7cbe4ca9ba071ea392bd5bea9e12b86791be1f28026f712f6470b"
     },
     {
       "path": "validate.mjs",
-      "bytes": 9135,
-      "sha256": "57964d5117ac3b1d6d22b8837386981409926baf3e242c3316469507e58f4e4b"
+      "bytes": 9862,
+      "sha256": "8f535993ec7de004103abf09dae03a44e82b04ca95f24e19b438489c84302ea6"
     },
     {
       "path": "validate.test.mjs",
-      "bytes": 10690,
-      "sha256": "762a8ea2c014d263aa4cfac658179294eae54ff8fd9d90acc3d86fabe832026d"
+      "bytes": 11842,
+      "sha256": "31a6e545c55f60a978351b1c99b4898b1b6a046cd0e2e3683192228ca11eb250"
     }
   ],
   "frozenSourceArgumentSemantics": {
@@ -294,5 +294,15 @@
     "protocol7.releaseSource": "Authenticated official tag candidate commit, owner-confirmed",
     "outerSource": "Authenticated frozen sole parent, checked separately from candidate"
   },
-  "coverageBoundary": "Frozen completion10/owning148 is not whole150/current external14488 source qualification; these profiles do not accept Nuxt14493 or authorize SourceFull/cut"
+  "coverageBoundary": "Frozen completion10/owning148 is not whole150/current external14488 source qualification; these profiles do not accept Nuxt14493 or authorize SourceFull/cut",
+  "defensiveValidationRevision": {
+    "parent": "115816115533ce5aecb01d43d7fbf24cc50c3367",
+    "scope": "Outer validators only; frozen25 byte-identical",
+    "checks": [
+      "Explicit public tag reference and bounded annotation peel to candidate",
+      "Original and interpreted ZIP member names must agree before canonical path handling"
+    ],
+    "priorPeerEvidenceSha256": "2c0caf24ec8ff394f107b0dcce5221784ba65ed67d8bbba074add766185570f2",
+    "priorFilenameSampleReplayed": false
+  }
 }

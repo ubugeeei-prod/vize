@@ -58,5 +58,17 @@ class ArchiveControls(unittest.TestCase):
         class Fake:
             def getmembers(self): return [item]
         with self.assertRaises(AssertionError): inspect('tar', Fake())
+    def test_zip_source_name_cannot_differ_from_interpreted_name(self):
+        # Plain parser metadata only: no malformed archive is constructed.
+        class Member:
+            external_attr = (stat.S_IFREG | 0o644) << 16
+            flag_bits = 0
+            orig_filename = 'provider/source.txt'
+            filename = 'provider/normalized.txt'
+            file_size = 4
+            def is_dir(self): return False
+        class Archive:
+            def infolist(self): return [Member()]
+        with self.assertRaises(AssertionError): inspect('zip', Archive())
 
 if __name__ == '__main__': unittest.main()
