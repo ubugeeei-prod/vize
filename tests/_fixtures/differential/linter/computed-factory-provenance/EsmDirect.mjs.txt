@@ -1,0 +1,2 @@
+import { defineComponent as dc } from 'vue';
+export default dc({ computed: { count() { readCount() } }, render() { return h('p', String(this.count)); } });

@@ -1,0 +1,2 @@
+import { defineComponent as make } from 'vue'; const first = make; const dc = first;
+export default dc({ computed: { count() { readCount() } }, render() { return h('p', String(this.count)); } });
