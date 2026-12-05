@@ -163,7 +163,7 @@ export function renderChart(corpora: Corpus[], japanese = false, mobile = false)
     `<path class="rule" d="M24 16.5H${width - 24}"/>`,
     `<text class="headline" x="24" y="50">${japanese ? "Vue のネイティブ型チェック" : "Native Vue type checking"}</text>`,
     `<text class="meta" x="24" y="75">${mobile ? "BLACKSMITH / 7 RUNS / SAME VIZE MAPPER" : "BLACKSMITH 32 vCPU / 7 FRESH-CACHE RUNS / SAME VIZE MAPPER / 2026-12-04"}</text>`,
-    `<text class="meta" x="24" y="96">PINNED SOURCES / BENCHMARK DEPENDENCIES</text>`,
+    `<text class="meta" x="24" y="96">SOURCE-BUILT ADDON / JS LAUNCHER / PINNED SOURCES</text>`,
   ];
   for (const [index, corpus] of corpora.entries()) {
     const y = top + index * step;
@@ -214,6 +214,10 @@ function section(measurement: Measurement, corpora: Corpus[], japanese: boolean)
     intro,
     "",
     scope,
+    "",
+    japanese
+      ? "Vize はソースから release モードでビルドしたネイティブアドオンを、npm の JavaScript マッパーランチャー経由で起動しています。公開パッケージのネイティブ CLI 経路を計測した値ではありません。"
+      : "Vize uses a source-built release-mode native addon through the npm JavaScript mapper launcher. This does not measure the published package's native CLI path.",
     "",
     `<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/native-vue-checking-${language}-mobile.svg"><img src="/benchmarks/native-vue-checking-${language}.svg" alt="${japanese ? "同じ Vize マッパーを使う各 checker 設定の時間。数値と CPU・メモリは下表。" : "Wall time for every checker configuration using the same Vize mapper; CPU and memory appear in the table below."}" style="width:100%;height:auto"></picture>`,
     "",
@@ -282,7 +286,7 @@ export async function publishNativeChecking(check = false): Promise<void> {
       `| ${corpus.label} (${corpus.sfcs}) | ${hosts.map((host) => `${milliseconds(laneFor(corpus, host))} ms`).join(" | ")} |`,
   );
   const table = [
-    "Native Vue checking on pinned real-project sources, with the **same Vize mapper and matching normalized diagnostics**. Seven fresh-cache runs on Blacksmith 32 vCPU, recorded 2026-12-04:",
+    "Native Vue checking on pinned real-project sources, with the **same source-built Vize mapper and matching normalized diagnostics**. Seven fresh-cache runs on Blacksmith 32 vCPU, recorded 2026-12-04:",
     "",
     "| Corpus (SFCs) | Native TS 7.1 beta | tsrs 0.20 default | tsrs 0.20 --fast | tsrs 0.23 --fast |",
     "| --- | ---: | ---: | ---: | ---: |",

@@ -66,7 +66,7 @@ workloads and conditions; the [support status](https://vizejs.dev/stability) des
 
 ## Benchmarks
 
-SFC compile (15,000 files): **46.3× faster**; Lint (15,000 files): **218.9× faster**; Vite build (1,000 files): **2.7× faster**. Source build measured on synthetic Linux workloads, Vize max versus each recorded default/single-thread baseline, at [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) (2026-12-02).
+SFC compile (15,000 files): **4.9× faster**; Lint (15,000 files): **15.6× faster**; Format (15,000 files): **35.6× faster**; Vite build (1,000 files): **2.7× faster**. Synthetic Linux workloads, source build at [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) (2026-12-02). Compiler, lint and format use the recorded single-thread configurations. Lint compares ESLint Vue recommended (API) with Vize ecosystem (CLI); rule sets and startup boundaries differ. Build rows retain the recorded configuration; Vite precompiles one full batch.
 
 Slower in this run: Vite dev: component edit, hot-update hooks, Vite dev: shared type edit, hot-update hooks.
 
@@ -146,7 +146,7 @@ Details are in the [type checking guide](https://vizejs.dev/guide/type-checking)
 
 <!-- benchmark:native-checking:start -->
 
-Native Vue checking on pinned real-project sources, with the **same Vize mapper and matching normalized diagnostics**. Seven fresh-cache runs on Blacksmith 32 vCPU, recorded 2026-12-04:
+Native Vue checking on pinned real-project sources, with the **same source-built Vize mapper and matching normalized diagnostics**. Seven fresh-cache runs on Blacksmith 32 vCPU, recorded 2026-12-04:
 
 | Corpus (SFCs)          | Native TS 7.1 beta | tsrs 0.20 default | tsrs 0.20 --fast | tsrs 0.23 --fast |
 | ---------------------- | -----------------: | ----------------: | ---------------: | ---------------: |
