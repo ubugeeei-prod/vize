@@ -212,16 +212,23 @@ fn unavailable_roles_keep_complete_packets_and_original_revision_refusals() {
     let state = ServerState::new();
     let uri = Url::parse("file:///native/UnavailableRevisions.vue").unwrap();
     let mut counts = Coverage::default();
-    for source in [
-        "<!-- 🌱雪 -->\r\n<script setup lang='ts'>const invalid: = ;</script>",
-        "<script>const ordinary = ;</script><script setup lang='ts'>const setup: = ;</script>",
+    for (source, native_roles) in [
+        (
+            "<!-- 🌱雪 -->\r\n<script setup lang='ts'>const invalid: = ;</script>",
+            1,
+        ),
+        ("<script setup>const invalid = ;</script>", 1),
+        (
+            "<script>const ordinary = ;</script><script setup lang='ts'>const setup: = ;</script>",
+            0,
+        ),
     ] {
         compare(&state, &uri, source, source, &mut counts);
         let cache = SourceSnapshotCache::default();
         let snapshot = cache.capture(&state.documents, &uri).unwrap();
         let arena = Allocator::default();
         let owner = lower_sfc_native(&arena, snapshot.source(), options());
-        assert!(!owner.scripts().is_empty());
+        assert_eq!(owner.scripts().len(), native_roles, "{source}");
         assert!(owner.scripts().iter().all(|script| {
             script
                 .syntax()
@@ -253,10 +260,10 @@ fn unavailable_roles_keep_complete_packets_and_original_revision_refusals() {
             Err(ScriptQueryRefusal::DescriptorSourceMismatch)
         ));
     }
-    assert_eq!(counts.responses, 2);
-    assert_eq!(counts.blocks, 3);
+    assert_eq!(counts.responses, 3);
+    assert_eq!(counts.blocks, 4);
     assert_eq!(counts.editor_programs_reused, 0);
-    assert!(counts.diagnostics >= 3);
+    assert!(counts.diagnostics >= 4);
 }
 
 #[test]

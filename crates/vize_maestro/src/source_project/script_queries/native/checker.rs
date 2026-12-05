@@ -22,13 +22,11 @@ impl SourceSnapshot {
         state: &ServerState,
         owner: &NativeSfcObservation<'_>,
     ) -> Result<Option<(ScriptQueryProducts, Vec<SfcTypeDiagnostic>)>, ScriptQueryRefusal> {
-        if !owner.scripts().is_empty()
-            && owner.scripts().iter().all(|script| {
-                script
-                    .syntax()
-                    .is_none_or(|syntax| syntax.program().is_none())
-            })
-        {
+        if owner.scripts().iter().all(|script| {
+            script
+                .syntax()
+                .is_none_or(|syntax| syntax.program().is_none())
+        }) {
             // No role can supply an original Program. Select the original
             // per-block reader once instead of probing every block again.
             // Keep the native descriptor/empty completion and revision-guard
