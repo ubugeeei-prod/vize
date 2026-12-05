@@ -42,7 +42,7 @@ export async function uploadDraftAssets(
             typeof body === "string" ? "application/json" : "application/octet-stream",
           "x-github-api-version": "2022-11-28",
         },
-        body: body as BodyInit | undefined,
+        body: body as NonNullable<Parameters<typeof fetch>[1]>["body"],
         signal: AbortSignal.timeout(300_000),
       });
       const limited =

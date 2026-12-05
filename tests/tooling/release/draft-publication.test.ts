@@ -158,7 +158,9 @@ function assetApi(
   const waits: number[] = [];
   let limited = options.limited;
   const fetcher: typeof fetch = async (input, init) => {
-    const url = new URL(String(input));
+    const url = new URL(
+      typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
+    );
     const method = init?.method ?? "GET";
     const body = typeof init?.body === "string" ? JSON.parse(init.body) : init?.body;
     calls.push({ method, path: url.pathname + url.search, body });
@@ -174,7 +176,7 @@ function assetApi(
         tag_name: configuration.tag,
         body: uploadConfiguration.notes,
         draft: true,
-        prerelease: false,
+        prerelease: options.prerelease ?? false,
         make_latest: "false",
       });
       return response(release);
@@ -296,5 +298,15 @@ test("published releases, duplicate names and incomplete final uploads cannot be
       missing.pause,
     ),
     /inventory/u,
+  );
+});
+
+test("prerelease drafts keep the channel and do not become the latest stable release", async () => {
+  const api = assetApi({ create: true, count: 0, prerelease: true });
+  await uploadDraftAssets(
+    { ...uploadConfiguration, prerelease: true },
+    [assetFile("file-0.tgz")],
+    api.fetcher,
+    api.pause,
   );
 });
