@@ -1,0 +1,70 @@
+{
+  "schema": "vize.qa.public-nuxt3-baseline",
+  "mode": "strict-public-baseline",
+  "version": "0.843.0",
+  "tagCommit": "90939842b8f666ded4fad29d899bd85bfcf6e98c",
+  "sourceParent": "a1312c9b4a3e10c3b3feee4cf4527d58aa9839f0",
+  "fixPr": 14413,
+  "fixMerge": "11dcbf5459333a16ed1ea7e113f9755e49d9416c",
+  "sourceQualifiedOwnerHead": "75f2b9c84b85e334965d4fdcd6262a0647b3c25d",
+  "sourceQualifiedFullRun": 47486794521,
+  "expectation": {
+    "initialHydration": "positive-green",
+    "hostOwnedMetadata": "positive-green",
+    "existingMetadataEdit": "meta-one retained client and SSR",
+    "processAndModuleIdentity": "unchanged",
+    "errors": [],
+    "productAcceptance": false
+  },
+  "observerSha256": "9214a4da1c82df06e69bba1a0513b186560c4063cb56be3c31b132abe63d0e65",
+  "fixtures": [
+    {
+      "path": "README.md",
+      "bytes": 1513,
+      "sha256": "657d17cca4877e11ec32143c51766fdfa100224243f8925ec2437dc697f00aa5",
+      "providedBy": "nuxt lane source-only public fixture"
+    },
+    {
+      "path": "app/app.vue",
+      "bytes": 38,
+      "sha256": "0f726f6a452814de5029d73f9df4803400a737cb2dfa2364455edda42012b5c6",
+      "providedBy": "nuxt lane source-only public fixture"
+    },
+    {
+      "path": "app/pages/host.vue",
+      "bytes": 241,
+      "sha256": "49db688ff6110d58987ed8798d5957396490bf1b53b3c6eccd7f975da1b2ba85",
+      "providedBy": "nuxt lane source-only public fixture"
+    },
+    {
+      "path": "app/pages/index.vue",
+      "bytes": 283,
+      "sha256": "384e2b631504848dc5c286962c82fafb1faf4d05e60af5f06ab6b0d4709af662",
+      "providedBy": "nuxt lane source-only public fixture"
+    },
+    {
+      "path": "nuxt.config.ts",
+      "bytes": 988,
+      "sha256": "eb013691b255bf8dcf50c5a55512f461ce0caf3967192d1da87a319af0bd89ef",
+      "providedBy": "nuxt lane source-only public fixture"
+    },
+    {
+      "path": "prepare.mjs",
+      "bytes": 541,
+      "sha256": "110a1e18f7a4f9f643fdbb6300b3bfe33b29fa99983f57df9147b930e3a38c39",
+      "providedBy": "nuxt lane source-only public fixture"
+    },
+    {
+      "path": "server/api/qa-identity.get.ts",
+      "bytes": 149,
+      "sha256": "e7518750f6798fa2e0b90c95ccb32919fb1a731b36ab89fa0750990833865571",
+      "providedBy": "nuxt lane source-only public fixture"
+    },
+    {
+      "path": "smoke.mjs",
+      "bytes": 6467,
+      "sha256": "b94766be049d02fa99f5c867c754e52f4e6d10422f4e3ada792d2914f47a10c1",
+      "providedBy": "nuxt lane source-only public fixture"
+    }
+  ]
+}
