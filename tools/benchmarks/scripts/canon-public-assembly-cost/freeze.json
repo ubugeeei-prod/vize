@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "status": "full controller review; unbuilt/unpublished/unmeasured",
+  "files": {
+    "README.txt": {
+      "sha256": "3f948643893847b44457cc52febf1da7ac814bca12a2ace2ecda14b251a09566",
+      "bytes": 5212
+    },
+    "RECIPE.json": {
+      "sha256": "f17a11f6733cb210cab7b863ec8437e2d2ccfeb7092f249029ecf70f2598c860",
+      "bytes": 22727
+    },
+    "cost.rs": {
+      "sha256": "5e292bc8f600d4c4b9e716a73cc7db328d3f6c2163a3351dcc68941266b04828",
+      "bytes": 9841
+    },
+    "controller.mjs": {
+      "sha256": "242e9121306fb3bf2be0a6f6362eb10d2cc4d666e93a2665facc66cca8110df5",
+      "bytes": 39312
+    },
+    "contract.mjs": {
+      "sha256": "4e80d89a37cd647a71155b5f1519816d9e724db20a22d173e14fd4aa6ead81dd",
+      "bytes": 15708
+    },
+    "contract.test.mjs": {
+      "sha256": "640c07b07f0b927f89e046d8b685f732bfdf39819b2b31584318e0ee0ac695ac",
+      "bytes": 10986
+    },
+    "selftest.mjs": {
+      "sha256": "d9d0c116099e953c6bcd5a1e768eadc73682e2c9dbbe2544a47d9ed4d8e6e9b8",
+      "bytes": 2356
+    },
+    "workflow.yml": {
+      "sha256": "eb2869b8982fee1f0f80c9418b099ef3f73824890048c1a07059af204d9d0393",
+      "bytes": 3985
+    },
+    "boundary.py": {
+      "sha256": "5ae47ed37620d46e3618addb9756cd9c48d17522b8c98a2b1ab608de7f21bc04",
+      "bytes": 6009
+    },
+    "boundary_controls.py": {
+      "sha256": "9d017c85ca0da1e4211c0590d90e93f104f48e91a21d8f184db0e33ce9f73252",
+      "bytes": 4098
+    },
+    "counter.py": {
+      "sha256": "e3f0744c508ce338582a72d11155ee188c5b0b0e1a44ffffd34eb89da2725ffc",
+      "bytes": 14659
+    },
+    "counter_controls.py": {
+      "sha256": "26e8d4003a2e947bf9b6384e14060d730109acfad65480411f84ad34fef2dfa2",
+      "bytes": 12927
+    },
+    "canonical-freeze.json": {
+      "sha256": "ddd7ab3e8472c69802c026d7acfd1341104205c8e24888d65f94093c8db244a4",
+      "bytes": 5919
+    },
+    "harness-lib-overlay.rs": {
+      "sha256": "6f62dc6f6d52ce223d520dd09c9e382e575cf91b56d4221d852a8f769ea8239f",
+      "bytes": 8338
+    },
+    "harness-overlay.patch": {
+      "sha256": "ed989f256f0dfc91f85280c831a3dc9a8bb41e3c0f73968d4401b0aded01bb85",
+      "bytes": 419
+    },
+    "immutable-original-public-packets.json": {
+      "sha256": "8776eec9ef1a641f13fbcf83331393175c37c8f04cae49d799a6305b98459848",
+      "bytes": 130429
+    },
+    "reference-overhead.json": {
+      "sha256": "87d5b4e31409db90f67f944c66878a263dcb24c625f7b81ee019216dc20b742f",
+      "bytes": 952
+    },
+    "reused-capture.rs": {
+      "sha256": "7e7d0c5909450530ed802a6b60979eece57a6ce47b091313c890ac5f07370bb3",
+      "bytes": 7677
+    },
+    "reused-commands.mjs": {
+      "sha256": "89f8ebdce04212ca87b96470048e11cce20311f4ee02de556f08cd2913ac16f4",
+      "bytes": 2084
+    },
+    "reused-contract.mjs": {
+      "sha256": "429b8e81148835c1b793c0bfdffaaddb86d0aa28ab7c35161f748100cc70f9e2",
+      "bytes": 19106
+    },
+    "reused-original-thirteen-tests.rs": {
+      "sha256": "1e5f3305908a4fb3f9ead38a8afdf76d5175791aca302ecb2155a4c412b660c3",
+      "bytes": 8517
+    },
+    "reused-physical-custody.py": {
+      "sha256": "05b2ea3aec16da0c6069edde1dc0dc25e9936298da6f68a69a99239bb52e53bb",
+      "bytes": 7025
+    },
+    "reused-public-inputs.json": {
+      "sha256": "b9af08d08351eeed74936b5eba63a227a15e0925e76ea54ac3bb047d48a381b4",
+      "bytes": 88239
+    },
+    "noninline.delta.patch": {
+      "sha256": "5715b91db1d5d3740491048ac99fbae49c12225a0cbcac5e55ddc966a7f40405",
+      "bytes": 1774
+    },
+    "noninline-source-controls.json": {
+      "sha256": "b0bc852e56147733c7a1b98807ec3269f49945985b8e29e3b2ee74a1ed767e4e",
+      "bytes": 720
+    },
+    "valgrind-requests-1.2.0.crate": {
+      "sha256": "def0bceca49604595157f0604b14e8cf1658ef6af16ef0dbaf78596d1fae777f",
+      "bytes": 50085
+    },
+    "valgrind-client-request-source-receipt.json": {
+      "sha256": "3e3dcb4ca39395d120acc9dcf04a330cbabc25bb0b4ce6dd30575952849d7e9c",
+      "bytes": 2061
+    }
+  }
+}

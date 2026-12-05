@@ -1,0 +1,3152 @@
+{
+  "schema": "vize.canon.template-directive-public-inputs",
+  "version": 1,
+  "scope": "public assemble_diagnostics with identity projection and supplied FinishedDiagnostic values; not backend typechecking or full Corsa/LSP wire",
+  "cases": [
+    {
+      "id": "original-relocated-0",
+      "originalTest": "relocated_instance_read_consumes_only_its_own_expectation",
+      "source": "<template>日本😀{{\n// @ts-expect-error\nmissing\n}}{{ sibling }}</template>",
+      "templateBody": "日本😀{{\n// @ts-expect-error\nmissing\n}}{{ sibling }}",
+      "finished": [
+        {
+          "start": 23,
+          "end": 42,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-relocated-0",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 43,
+          "end": 50,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-relocated-0",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 56,
+          "end": 63,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-relocated-0",
+            "slot": 2,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-relocated-1",
+      "originalTest": "relocated_instance_read_consumes_only_its_own_expectation",
+      "source": "<template>日本😀{{\r\n// @ts-expect-error\r\nmissing\r\n}}{{ sibling }}</template>",
+      "templateBody": "日本😀{{\r\n// @ts-expect-error\r\nmissing\r\n}}{{ sibling }}",
+      "finished": [
+        {
+          "start": 24,
+          "end": 43,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-relocated-1",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 45,
+          "end": 52,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-relocated-1",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 59,
+          "end": 66,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-relocated-1",
+            "slot": 2,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-repaired",
+      "originalTest": "valid_and_repaired_expressions_keep_the_unused_expectation",
+      "source": "<template>{{\n// @ts-expect-error\nknown\n}}</template>",
+      "templateBody": "{{\n// @ts-expect-error\nknown\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-repaired",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-ignore",
+      "originalTest": "ignore_suppresses_its_target_without_consuming_a_different_expectation",
+      "source": "<template>{{\n// @ts-ignore\nmissing\n}}{{\n// @ts-expect-error\nknown\n}}</template>",
+      "templateBody": "{{\n// @ts-ignore\nmissing\n}}{{\n// @ts-expect-error\nknown\n}}",
+      "finished": [
+        {
+          "start": 27,
+          "end": 34,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-ignore",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 40,
+          "end": 59,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-ignore",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-nonauthority-0",
+      "originalTest": "literal_nonleading_and_malformed_comments_have_no_authority",
+      "source": "<template>{{ '// @ts-expect-error' + missing }}</template>",
+      "templateBody": "{{ '// @ts-expect-error' + missing }}",
+      "finished": [
+        {
+          "start": 37,
+          "end": 44,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-nonauthority-0",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-nonauthority-1",
+      "originalTest": "literal_nonleading_and_malformed_comments_have_no_authority",
+      "source": "<template>{{ known +\n// @ts-expect-error\nmissing }}</template>",
+      "templateBody": "{{ known +\n// @ts-expect-error\nmissing }}",
+      "finished": [
+        {
+          "start": 41,
+          "end": 48,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-nonauthority-1",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-nonauthority-2",
+      "originalTest": "literal_nonleading_and_malformed_comments_have_no_authority",
+      "source": "<template>{{ // prose @ts-expect-error\nmissing }}</template>",
+      "templateBody": "{{ // prose @ts-expect-error\nmissing }}",
+      "finished": [
+        {
+          "start": 39,
+          "end": 46,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-nonauthority-2",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-nonauthority-3",
+      "originalTest": "literal_nonleading_and_malformed_comments_have_no_authority",
+      "source": "<template>{{ /* @ts-expect-error */ missing }}</template>",
+      "templateBody": "{{ /* @ts-expect-error */ missing }}",
+      "finished": [
+        {
+          "start": 36,
+          "end": 43,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-nonauthority-3",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-nonauthority-4",
+      "originalTest": "literal_nonleading_and_malformed_comments_have_no_authority",
+      "source": "<template>{{ // @ts-expect-error\nmissing( }}</template>",
+      "templateBody": "{{ // @ts-expect-error\nmissing( }}",
+      "finished": [
+        {
+          "start": 33,
+          "end": 40,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-nonauthority-4",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-nonauthority-5",
+      "originalTest": "literal_nonleading_and_malformed_comments_have_no_authority",
+      "source": "<template>{{ /* @ts-expect-error\nmissing }}</template>",
+      "templateBody": "{{ /* @ts-expect-error\nmissing }}",
+      "finished": [
+        {
+          "start": 33,
+          "end": 40,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-nonauthority-5",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-decoy-0",
+      "originalTest": "no_directive_script_and_attribute_diagnostics_are_preserved",
+      "source": "<template>{{ missing }}</template>",
+      "templateBody": "{{ missing }}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 20,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-decoy-0",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-decoy-1",
+      "originalTest": "no_directive_script_and_attribute_diagnostics_are_preserved",
+      "source": "<script>// @ts-expect-error\nmissing</script><template/>",
+      "templateBody": "",
+      "finished": [
+        {
+          "start": 28,
+          "end": 35,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-decoy-1",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-decoy-2",
+      "originalTest": "no_directive_script_and_attribute_diagnostics_are_preserved",
+      "source": "<template><div title='// @ts-expect-error\nmissing'/></template>",
+      "templateBody": "<div title='// @ts-expect-error\nmissing'/>",
+      "finished": [
+        {
+          "start": 42,
+          "end": 49,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-decoy-2",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-wrong-code-2322",
+      "originalTest": "only_actual_native_property_errors_consume_an_expectation",
+      "source": "<template>{{\n// @ts-expect-error\nmissing\n}}</template>",
+      "templateBody": "{{\n// @ts-expect-error\nmissing\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-wrong-code-2322",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 33,
+          "end": 40,
+          "code": 2322,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-wrong-code-2322",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-wrong-code-2345",
+      "originalTest": "only_actual_native_property_errors_consume_an_expectation",
+      "source": "<template>{{\n// @ts-expect-error\nmissing\n}}</template>",
+      "templateBody": "{{\n// @ts-expect-error\nmissing\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-wrong-code-2345",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 33,
+          "end": 40,
+          "code": 2345,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-wrong-code-2345",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-wrong-code-2563",
+      "originalTest": "only_actual_native_property_errors_consume_an_expectation",
+      "source": "<template>{{\n// @ts-expect-error\nmissing\n}}</template>",
+      "templateBody": "{{\n// @ts-expect-error\nmissing\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-wrong-code-2563",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 33,
+          "end": 40,
+          "code": 2563,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-wrong-code-2563",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-block",
+      "originalTest": "complete_block_comment_uses_its_exact_next_line",
+      "source": "<template>{{\n/* @ts-expect-error reason */\nmissing\n}}</template>",
+      "templateBody": "{{\n/* @ts-expect-error reason */\nmissing\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-block",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 43,
+          "end": 50,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-block",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-blank-0",
+      "originalTest": "blank_and_explanatory_comment_lines_preserve_native_directive_ownership",
+      "source": "<template>{{\n// @ts-expect-error\n\nmissing\n}}</template>",
+      "templateBody": "{{\n// @ts-expect-error\n\nmissing\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-blank-0",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 34,
+          "end": 41,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-blank-0",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-blank-repaired-0",
+      "originalTest": "blank_and_explanatory_comment_lines_preserve_native_directive_ownership",
+      "source": "<template>{{\n// @ts-expect-error\n\nmissing\n}}</template>",
+      "templateBody": "{{\n// @ts-expect-error\n\nmissing\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-blank-repaired-0",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-blank-1",
+      "originalTest": "blank_and_explanatory_comment_lines_preserve_native_directive_ownership",
+      "source": "<template>{{\n// @ts-expect-error\n// explanation\nmissing\n}}</template>",
+      "templateBody": "{{\n// @ts-expect-error\n// explanation\nmissing\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-blank-1",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 48,
+          "end": 55,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-blank-1",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-blank-repaired-1",
+      "originalTest": "blank_and_explanatory_comment_lines_preserve_native_directive_ownership",
+      "source": "<template>{{\n// @ts-expect-error\n// explanation\nmissing\n}}</template>",
+      "templateBody": "{{\n// @ts-expect-error\n// explanation\nmissing\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-blank-repaired-1",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-siblings",
+      "originalTest": "a_later_code_line_and_a_repeated_sibling_are_not_owned",
+      "source": "<template>{{\n// @ts-expect-error\nknown +\nmissing\n}}{{ missing }}</template>",
+      "templateBody": "{{\n// @ts-expect-error\nknown +\nmissing\n}}{{ missing }}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-siblings",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 41,
+          "end": 48,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-siblings",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 54,
+          "end": 61,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-siblings",
+            "slot": 2,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-line-0-0",
+      "originalTest": "javascript_line_terminators_and_unicode_indentation_match_native_directives",
+      "source": "<template>{{\n// @ts-expect-error\nmissing\n}}</template>",
+      "templateBody": "{{\n// @ts-expect-error\nmissing\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-line-0-0",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 33,
+          "end": 40,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-line-0-0",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-line-0-1",
+      "originalTest": "javascript_line_terminators_and_unicode_indentation_match_native_directives",
+      "source": "<template>{{\n // @ts-expect-error\n missing\n}}</template>",
+      "templateBody": "{{\n // @ts-expect-error\n missing\n}}",
+      "finished": [
+        {
+          "start": 15,
+          "end": 34,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-line-0-1",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 37,
+          "end": 44,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-line-0-1",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-line-0-2",
+      "originalTest": "javascript_line_terminators_and_unicode_indentation_match_native_directives",
+      "source": "<template>{{\n﻿// @ts-expect-error\n﻿missing\n}}</template>",
+      "templateBody": "{{\n﻿// @ts-expect-error\n﻿missing\n}}",
+      "finished": [
+        {
+          "start": 16,
+          "end": 35,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-line-0-2",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 39,
+          "end": 46,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-line-0-2",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-line-0-3",
+      "originalTest": "javascript_line_terminators_and_unicode_indentation_match_native_directives",
+      "source": "<template>{{\n　// @ts-expect-error\n　missing\n}}</template>",
+      "templateBody": "{{\n　// @ts-expect-error\n　missing\n}}",
+      "finished": [
+        {
+          "start": 16,
+          "end": 35,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-line-0-3",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 39,
+          "end": 46,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-line-0-3",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-line-1-0",
+      "originalTest": "javascript_line_terminators_and_unicode_indentation_match_native_directives",
+      "source": "<template>{{\r\n// @ts-expect-error\r\nmissing\r\n}}</template>",
+      "templateBody": "{{\r\n// @ts-expect-error\r\nmissing\r\n}}",
+      "finished": [
+        {
+          "start": 14,
+          "end": 33,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-line-1-0",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 35,
+          "end": 42,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-line-1-0",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-line-1-1",
+      "originalTest": "javascript_line_terminators_and_unicode_indentation_match_native_directives",
+      "source": "<template>{{\r\n // @ts-expect-error\r\n missing\r\n}}</template>",
+      "templateBody": "{{\r\n // @ts-expect-error\r\n missing\r\n}}",
+      "finished": [
+        {
+          "start": 16,
+          "end": 35,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-line-1-1",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 39,
+          "end": 46,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-line-1-1",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-line-1-2",
+      "originalTest": "javascript_line_terminators_and_unicode_indentation_match_native_directives",
+      "source": "<template>{{\r\n﻿// @ts-expect-error\r\n﻿missing\r\n}}</template>",
+      "templateBody": "{{\r\n﻿// @ts-expect-error\r\n﻿missing\r\n}}",
+      "finished": [
+        {
+          "start": 17,
+          "end": 36,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-line-1-2",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 41,
+          "end": 48,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-line-1-2",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-line-1-3",
+      "originalTest": "javascript_line_terminators_and_unicode_indentation_match_native_directives",
+      "source": "<template>{{\r\n　// @ts-expect-error\r\n　missing\r\n}}</template>",
+      "templateBody": "{{\r\n　// @ts-expect-error\r\n　missing\r\n}}",
+      "finished": [
+        {
+          "start": 17,
+          "end": 36,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-line-1-3",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 41,
+          "end": 48,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-line-1-3",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-line-2-0",
+      "originalTest": "javascript_line_terminators_and_unicode_indentation_match_native_directives",
+      "source": "<template>{{\r// @ts-expect-error\rmissing\r}}</template>",
+      "templateBody": "{{\r// @ts-expect-error\rmissing\r}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-line-2-0",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 33,
+          "end": 40,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-line-2-0",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-line-2-1",
+      "originalTest": "javascript_line_terminators_and_unicode_indentation_match_native_directives",
+      "source": "<template>{{\r // @ts-expect-error\r missing\r}}</template>",
+      "templateBody": "{{\r // @ts-expect-error\r missing\r}}",
+      "finished": [
+        {
+          "start": 15,
+          "end": 34,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-line-2-1",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 37,
+          "end": 44,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-line-2-1",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-line-2-2",
+      "originalTest": "javascript_line_terminators_and_unicode_indentation_match_native_directives",
+      "source": "<template>{{\r﻿// @ts-expect-error\r﻿missing\r}}</template>",
+      "templateBody": "{{\r﻿// @ts-expect-error\r﻿missing\r}}",
+      "finished": [
+        {
+          "start": 16,
+          "end": 35,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-line-2-2",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 39,
+          "end": 46,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-line-2-2",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-line-2-3",
+      "originalTest": "javascript_line_terminators_and_unicode_indentation_match_native_directives",
+      "source": "<template>{{\r　// @ts-expect-error\r　missing\r}}</template>",
+      "templateBody": "{{\r　// @ts-expect-error\r　missing\r}}",
+      "finished": [
+        {
+          "start": 16,
+          "end": 35,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-line-2-3",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 39,
+          "end": 46,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-line-2-3",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-line-3-0",
+      "originalTest": "javascript_line_terminators_and_unicode_indentation_match_native_directives",
+      "source": "<template>{{ // @ts-expect-error missing }}</template>",
+      "templateBody": "{{ // @ts-expect-error missing }}",
+      "finished": [
+        {
+          "start": 15,
+          "end": 34,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-line-3-0",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 37,
+          "end": 44,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-line-3-0",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-line-3-1",
+      "originalTest": "javascript_line_terminators_and_unicode_indentation_match_native_directives",
+      "source": "<template>{{  // @ts-expect-error  missing }}</template>",
+      "templateBody": "{{  // @ts-expect-error  missing }}",
+      "finished": [
+        {
+          "start": 17,
+          "end": 36,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-line-3-1",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 41,
+          "end": 48,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-line-3-1",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-line-3-2",
+      "originalTest": "javascript_line_terminators_and_unicode_indentation_match_native_directives",
+      "source": "<template>{{ ﻿// @ts-expect-error ﻿missing }}</template>",
+      "templateBody": "{{ ﻿// @ts-expect-error ﻿missing }}",
+      "finished": [
+        {
+          "start": 18,
+          "end": 37,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-line-3-2",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 43,
+          "end": 50,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-line-3-2",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-line-3-3",
+      "originalTest": "javascript_line_terminators_and_unicode_indentation_match_native_directives",
+      "source": "<template>{{ 　// @ts-expect-error 　missing }}</template>",
+      "templateBody": "{{ 　// @ts-expect-error 　missing }}",
+      "finished": [
+        {
+          "start": 18,
+          "end": 37,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-line-3-3",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 43,
+          "end": 50,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-line-3-3",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-line-4-0",
+      "originalTest": "javascript_line_terminators_and_unicode_indentation_match_native_directives",
+      "source": "<template>{{ // @ts-expect-error missing }}</template>",
+      "templateBody": "{{ // @ts-expect-error missing }}",
+      "finished": [
+        {
+          "start": 15,
+          "end": 34,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-line-4-0",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 37,
+          "end": 44,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-line-4-0",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-line-4-1",
+      "originalTest": "javascript_line_terminators_and_unicode_indentation_match_native_directives",
+      "source": "<template>{{  // @ts-expect-error  missing }}</template>",
+      "templateBody": "{{  // @ts-expect-error  missing }}",
+      "finished": [
+        {
+          "start": 17,
+          "end": 36,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-line-4-1",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 41,
+          "end": 48,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-line-4-1",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-line-4-2",
+      "originalTest": "javascript_line_terminators_and_unicode_indentation_match_native_directives",
+      "source": "<template>{{ ﻿// @ts-expect-error ﻿missing }}</template>",
+      "templateBody": "{{ ﻿// @ts-expect-error ﻿missing }}",
+      "finished": [
+        {
+          "start": 18,
+          "end": 37,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-line-4-2",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 43,
+          "end": 50,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-line-4-2",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-line-4-3",
+      "originalTest": "javascript_line_terminators_and_unicode_indentation_match_native_directives",
+      "source": "<template>{{ 　// @ts-expect-error 　missing }}</template>",
+      "templateBody": "{{ 　// @ts-expect-error 　missing }}",
+      "finished": [
+        {
+          "start": 18,
+          "end": 37,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-line-4-3",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 43,
+          "end": 50,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-line-4-3",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-barrier-0",
+      "originalTest": "ordinary_block_comments_and_first_line_block_tokens_do_not_suppress",
+      "source": "<template>{{\n// @ts-expect-error\n/* explanation */\nmissing\n}}</template>",
+      "templateBody": "{{\n// @ts-expect-error\n/* explanation */\nmissing\n}}",
+      "finished": [
+        {
+          "start": 51,
+          "end": 58,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-barrier-0",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-barrier-1",
+      "originalTest": "ordinary_block_comments_and_first_line_block_tokens_do_not_suppress",
+      "source": "<template>{{\n/* @ts-expect-error\n explanation */\nmissing\n}}</template>",
+      "templateBody": "{{\n/* @ts-expect-error\n explanation */\nmissing\n}}",
+      "finished": [
+        {
+          "start": 49,
+          "end": 56,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-barrier-1",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-prefix-0",
+      "originalTest": "native_directive_prefix_and_final_block_line_grammar_are_preserved",
+      "source": "<template>{{\n// @ts-expect-error-more\nmissing\n}}</template>",
+      "templateBody": "{{\n// @ts-expect-error-more\nmissing\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 37,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-prefix-0",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 38,
+          "end": 45,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-prefix-0",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-prefix-1",
+      "originalTest": "native_directive_prefix_and_final_block_line_grammar_are_preserved",
+      "source": "<template>{{\n// @ts-expect-error_more\nmissing\n}}</template>",
+      "templateBody": "{{\n// @ts-expect-error_more\nmissing\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 37,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-prefix-1",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 38,
+          "end": 45,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-prefix-1",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-prefix-2",
+      "originalTest": "native_directive_prefix_and_final_block_line_grammar_are_preserved",
+      "source": "<template>{{\n/// @ts-expect-error\nmissing\n}}</template>",
+      "templateBody": "{{\n/// @ts-expect-error\nmissing\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 33,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-prefix-2",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 34,
+          "end": 41,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-prefix-2",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-prefix-3",
+      "originalTest": "native_directive_prefix_and_final_block_line_grammar_are_preserved",
+      "source": "<template>{{\n/* explanation\n @ts-expect-error */\nmissing\n}}</template>",
+      "templateBody": "{{\n/* explanation\n @ts-expect-error */\nmissing\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 48,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-prefix-3",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 49,
+          "end": 56,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-prefix-3",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-prefix-4",
+      "originalTest": "native_directive_prefix_and_final_block_line_grammar_are_preserved",
+      "source": "<template>{{\n/* explanation\n * @ts-expect-error */\nmissing\n}}</template>",
+      "templateBody": "{{\n/* explanation\n * @ts-expect-error */\nmissing\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 50,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-prefix-4",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 51,
+          "end": 58,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-prefix-4",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-target-comment-0",
+      "originalTest": "a_block_comment_on_the_target_line_does_not_block_the_directive",
+      "source": "<template>{{\n// @ts-expect-error\n/* explanation */ missing\n}}</template>",
+      "templateBody": "{{\n// @ts-expect-error\n/* explanation */ missing\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-target-comment-0",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 51,
+          "end": 58,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-target-comment-0",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "original-target-comment-1",
+      "originalTest": "a_block_comment_on_the_target_line_does_not_block_the_directive",
+      "source": "<template>{{\n// @ts-expect-error\n/* 日本 🧭 */ missing\n}}</template>",
+      "templateBody": "{{\n// @ts-expect-error\n/* 日本 🧭 */ missing\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "original-target-comment-1",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 51,
+          "end": 58,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "original-target-comment-1",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-program-separate-statements",
+      "originalTest": null,
+      "source": "<template>{{\n// @ts-expect-error\nmissing; const separate = 1;\n}}</template>",
+      "templateBody": "{{\n// @ts-expect-error\nmissing; const separate = 1;\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-program-separate-statements",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 33,
+          "end": 40,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-program-separate-statements",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-program-unambiguous-html-comment",
+      "originalTest": null,
+      "source": "<template>{{\n// @ts-expect-error\nmissing\n<!-- script-only HTML comment\n}}</template>",
+      "templateBody": "{{\n// @ts-expect-error\nmissing\n<!-- script-only HTML comment\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-program-unambiguous-html-comment",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 33,
+          "end": 40,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-program-unambiguous-html-comment",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-program-module-html-comment",
+      "originalTest": null,
+      "source": "<template>{{\n// @ts-expect-error\nmissing\nexport {}\n<!-- module HTML comment\n}}</template>",
+      "templateBody": "{{\n// @ts-expect-error\nmissing\nexport {}\n<!-- module HTML comment\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-program-module-html-comment",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 33,
+          "end": 40,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-program-module-html-comment",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-raw-entity-text",
+      "originalTest": null,
+      "source": "<template>{{\n// @ts-expect-error\nmissing + '&amp;'\n}}</template>",
+      "templateBody": "{{\n// @ts-expect-error\nmissing + '&amp;'\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-raw-entity-text",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 33,
+          "end": 40,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-raw-entity-text",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-raw-entity-numeric",
+      "originalTest": null,
+      "source": "<template>{{\n// @ts-expect-error\nmissing + '&#x61;'\n}}</template>",
+      "templateBody": "{{\n// @ts-expect-error\nmissing + '&#x61;'\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-raw-entity-numeric",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 33,
+          "end": 40,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-raw-entity-numeric",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-raw-entity-unknown",
+      "originalTest": null,
+      "source": "<template>{{\n// @ts-expect-error\nmissing + '&notanentity;'\n}}</template>",
+      "templateBody": "{{\n// @ts-expect-error\nmissing + '&notanentity;'\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-raw-entity-unknown",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 33,
+          "end": 40,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-raw-entity-unknown",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-raw-literal-ampersand",
+      "originalTest": null,
+      "source": "<template>{{\n// @ts-expect-error\nmissing + '&';\n}}</template>",
+      "templateBody": "{{\n// @ts-expect-error\nmissing + '&';\n}}",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-raw-literal-ampersand",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 33,
+          "end": 40,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-raw-literal-ampersand",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-markup-missing-close-before",
+      "originalTest": null,
+      "source": "<template><div>{{\n// @ts-expect-error\nmissing\n}}</template>",
+      "templateBody": "<div>{{\n// @ts-expect-error\nmissing\n}}",
+      "finished": [
+        {
+          "start": 18,
+          "end": 37,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-markup-missing-close-before",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 38,
+          "end": 45,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-markup-missing-close-before",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-markup-missing-close-after",
+      "originalTest": null,
+      "source": "<template>{{\n// @ts-expect-error\nmissing\n}}<div></template>",
+      "templateBody": "{{\n// @ts-expect-error\nmissing\n}}<div>",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-markup-missing-close-after",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 33,
+          "end": 40,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-markup-missing-close-after",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-markup-stray-close-before",
+      "originalTest": null,
+      "source": "<template></div>{{\n// @ts-expect-error\nmissing\n}}</template>",
+      "templateBody": "</div>{{\n// @ts-expect-error\nmissing\n}}",
+      "finished": [
+        {
+          "start": 19,
+          "end": 38,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-markup-stray-close-before",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 39,
+          "end": 46,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-markup-stray-close-before",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-markup-stray-close-after",
+      "originalTest": null,
+      "source": "<template>{{\n// @ts-expect-error\nmissing\n}}</div></template>",
+      "templateBody": "{{\n// @ts-expect-error\nmissing\n}}</div>",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-markup-stray-close-after",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 33,
+          "end": 40,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-markup-stray-close-after",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-markup-duplicate-static",
+      "originalTest": null,
+      "source": "<template><i title='a' title='b'/>{{\n// @ts-expect-error\nmissing\n}}</template>",
+      "templateBody": "<i title='a' title='b'/>{{\n// @ts-expect-error\nmissing\n}}",
+      "finished": [
+        {
+          "start": 37,
+          "end": 56,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-markup-duplicate-static",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 57,
+          "end": 64,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-markup-duplicate-static",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-markup-duplicate-directive",
+      "originalTest": null,
+      "source": "<template><i :title='a' :title='b'/>{{\n// @ts-expect-error\nmissing\n}}</template>",
+      "templateBody": "<i :title='a' :title='b'/>{{\n// @ts-expect-error\nmissing\n}}",
+      "finished": [
+        {
+          "start": 39,
+          "end": 58,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-markup-duplicate-directive",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 59,
+          "end": 66,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-markup-duplicate-directive",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-markup-invalid-arg",
+      "originalTest": null,
+      "source": "<template><i :[missing='a'/>{{\n// @ts-expect-error\nmissing\n}}</template>",
+      "templateBody": "<i :[missing='a'/>{{\n// @ts-expect-error\nmissing\n}}",
+      "finished": [
+        {
+          "start": 31,
+          "end": 50,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-markup-invalid-arg",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 15,
+          "end": 22,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-markup-invalid-arg",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-markup-unclosed-comment",
+      "originalTest": null,
+      "source": "<template>{{\n// @ts-expect-error\nmissing\n}}<!-- unfinished</template>",
+      "templateBody": "{{\n// @ts-expect-error\nmissing\n}}<!-- unfinished",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-markup-unclosed-comment",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 33,
+          "end": 40,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-markup-unclosed-comment",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-markup-unclosed-interpolation",
+      "originalTest": null,
+      "source": "<template>{{\n// @ts-expect-error\nmissing\n}}{{ trailing</template>",
+      "templateBody": "{{\n// @ts-expect-error\nmissing\n}}{{ trailing",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-markup-unclosed-interpolation",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 33,
+          "end": 40,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-markup-unclosed-interpolation",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-markup-late-header-error",
+      "originalTest": null,
+      "source": "<template>{{\n// @ts-expect-error\nmissing\n}}<i title='unfinished</template>",
+      "templateBody": "{{\n// @ts-expect-error\nmissing\n}}<i title='unfinished",
+      "finished": [
+        {
+          "start": 13,
+          "end": 32,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-markup-late-header-error",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 33,
+          "end": 40,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-markup-late-header-error",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-markup-namespace",
+      "originalTest": null,
+      "source": "<template><svg><title>{{\n// @ts-expect-error\nmissing\n}}</title></svg></template>",
+      "templateBody": "<svg><title>{{\n// @ts-expect-error\nmissing\n}}</title></svg>",
+      "finished": [
+        {
+          "start": 25,
+          "end": 44,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-markup-namespace",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 45,
+          "end": 52,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-markup-namespace",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-markup-optional-tag",
+      "originalTest": null,
+      "source": "<template><ul><li>{{\n// @ts-expect-error\nmissing\n}}<li>second</li></ul></template>",
+      "templateBody": "<ul><li>{{\n// @ts-expect-error\nmissing\n}}<li>second</li></ul>",
+      "finished": [
+        {
+          "start": 21,
+          "end": 40,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-markup-optional-tag",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 41,
+          "end": 48,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-markup-optional-tag",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-markup-table",
+      "originalTest": null,
+      "source": "<template><table>{{\n// @ts-expect-error\nmissing\n}}<tr><td>x</td></tr></table></template>",
+      "templateBody": "<table>{{\n// @ts-expect-error\nmissing\n}}<tr><td>x</td></tr></table>",
+      "finished": [
+        {
+          "start": 20,
+          "end": 39,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-markup-table",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 40,
+          "end": 47,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-markup-table",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-vpre-exact",
+      "originalTest": null,
+      "source": "<template><section v-pre>{{\n// @ts-expect-error\nmissing\n}}</section></template>",
+      "templateBody": "<section v-pre>{{\n// @ts-expect-error\nmissing\n}}</section>",
+      "finished": [
+        {
+          "start": 28,
+          "end": 47,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-vpre-exact",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 48,
+          "end": 55,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-vpre-exact",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-vpre-inherited",
+      "originalTest": null,
+      "source": "<template><section v-pre><p>{{\n// @ts-expect-error\nmissing\n}}</p></section></template>",
+      "templateBody": "<section v-pre><p>{{\n// @ts-expect-error\nmissing\n}}</p></section>",
+      "finished": [
+        {
+          "start": 31,
+          "end": 50,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-vpre-inherited",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 51,
+          "end": 58,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-vpre-inherited",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-vpre-sibling",
+      "originalTest": null,
+      "source": "<template><section v-pre>{{ literal }}</section>{{\n// @ts-expect-error\nmissing\n}}</template>",
+      "templateBody": "<section v-pre>{{ literal }}</section>{{\n// @ts-expect-error\nmissing\n}}",
+      "finished": [
+        {
+          "start": 51,
+          "end": 70,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-vpre-sibling",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 71,
+          "end": 78,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-vpre-sibling",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-vpre-modifier",
+      "originalTest": null,
+      "source": "<template><section v-pre.foo>{{\n// @ts-expect-error\nmissing\n}}</section></template>",
+      "templateBody": "<section v-pre.foo>{{\n// @ts-expect-error\nmissing\n}}</section>",
+      "finished": [
+        {
+          "start": 32,
+          "end": 51,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-vpre-modifier",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 52,
+          "end": 59,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-vpre-modifier",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-vpre-argument",
+      "originalTest": null,
+      "source": "<template><section v-pre:x>{{\n// @ts-expect-error\nmissing\n}}</section></template>",
+      "templateBody": "<section v-pre:x>{{\n// @ts-expect-error\nmissing\n}}</section>",
+      "finished": [
+        {
+          "start": 30,
+          "end": 49,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-vpre-argument",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 50,
+          "end": 57,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-vpre-argument",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-vpre-malformed-argument",
+      "originalTest": null,
+      "source": "<template><section v-pre:[x>{{\n// @ts-expect-error\nmissing\n}}</section></template>",
+      "templateBody": "<section v-pre:[x>{{\n// @ts-expect-error\nmissing\n}}</section>",
+      "finished": [
+        {
+          "start": 31,
+          "end": 50,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-vpre-malformed-argument",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 51,
+          "end": 58,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-vpre-malformed-argument",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-vpre-noncontrol",
+      "originalTest": null,
+      "source": "<template><section v-prefix>{{\n// @ts-expect-error\nmissing\n}}</section></template>",
+      "templateBody": "<section v-prefix>{{\n// @ts-expect-error\nmissing\n}}</section>",
+      "finished": [
+        {
+          "start": 31,
+          "end": 50,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-vpre-noncontrol",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 51,
+          "end": 58,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-vpre-noncontrol",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-vpre-duplicate",
+      "originalTest": null,
+      "source": "<template><section v-pre v-pre>{{\n// @ts-expect-error\nmissing\n}}</section></template>",
+      "templateBody": "<section v-pre v-pre>{{\n// @ts-expect-error\nmissing\n}}</section>",
+      "finished": [
+        {
+          "start": 34,
+          "end": 53,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-vpre-duplicate",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 54,
+          "end": 61,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-vpre-duplicate",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-vpre-own-duplicate-attrs",
+      "originalTest": null,
+      "source": "<template><section v-pre :x='a' :x='b'>{{\n// @ts-expect-error\nmissing\n}}</section></template>",
+      "templateBody": "<section v-pre :x='a' :x='b'>{{\n// @ts-expect-error\nmissing\n}}</section>",
+      "finished": [
+        {
+          "start": 42,
+          "end": 61,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-vpre-own-duplicate-attrs",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 62,
+          "end": 69,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-vpre-own-duplicate-attrs",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    },
+    {
+      "id": "supplement-vpre-inherited-duplicate-attrs",
+      "originalTest": null,
+      "source": "<template><section v-pre><p :x='a' :x='b'>{{\n// @ts-expect-error\nmissing\n}}</p></section></template>",
+      "templateBody": "<section v-pre><p :x='a' :x='b'>{{\n// @ts-expect-error\nmissing\n}}</p></section>",
+      "finished": [
+        {
+          "start": 45,
+          "end": 64,
+          "code": 2578,
+          "severity": 1,
+          "message": "Unused '@ts-expect-error' directive.",
+          "payload": {
+            "case": "supplement-vpre-inherited-duplicate-attrs",
+            "slot": 0,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        },
+        {
+          "start": 65,
+          "end": 72,
+          "code": 2339,
+          "severity": 1,
+          "message": "Property 'missing' does not exist on type 'ComponentInstance'.",
+          "payload": {
+            "case": "supplement-vpre-inherited-duplicate-attrs",
+            "slot": 1,
+            "original": [
+              "日本",
+              "🧭",
+              null
+            ]
+          }
+        }
+      ],
+      "reportUnused": true
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "url": "https://static.crates.io/crates/valgrind-requests/valgrind-requests-1.2.0.crate",
+  "version": "1.2.0",
+  "sha256": "def0bceca49604595157f0604b14e8cf1658ef6af16ef0dbaf78596d1fae777f",
+  "bytes": 50085,
+  "hits": [
+    {
+      "path": "valgrind-requests-1.2.0/src/cachegrind.rs",
+      "sha256": "d05fd01ba64d5e67d598a97c76e69bc0f9c2129cc2f20078edaa1e773e830724",
+      "lines": [
+        "56:        bindings::VR_CachegrindClientRequest::VR_CG_START_INSTRUMENTATION,",
+        "73:        bindings::VR_CachegrindClientRequest::VR_CG_STOP_INSTRUMENTATION,"
+      ]
+    },
+    {
+      "path": "valgrind-requests-1.2.0/src/callgrind.rs",
+      "sha256": "83087a3d34a264c9548047a5ee20eaad817cb49a30b12d02589b5c3f1411a7a2",
+      "lines": [
+        "97:        bindings::VR_CallgrindClientRequest::VR_ZERO_STATS,",
+        "135:        bindings::VR_CallgrindClientRequest::VR_START_INSTRUMENTATION,",
+        "154:        bindings::VR_CallgrindClientRequest::VR_STOP_INSTRUMENTATION,"
+      ]
+    },
+    {
+      "path": "valgrind-requests-1.2.0/valgrind/wrapper.h",
+      "sha256": "f924c7004abff46b4dfc1273a81a7595bb3dd7a35bb5ebd8e3a9c147eadeeec1",
+      "lines": [
+        "212:#ifdef CALLGRIND_ZERO_STATS",
+        "213:  VR_ZERO_STATS = VG_USERREQ__ZERO_STATS,",
+        "215:  VR_ZERO_STATS = 2,",
+        "222:#ifdef CALLGRIND_START_INSTRUMENTATION",
+        "223:  VR_START_INSTRUMENTATION = VG_USERREQ__START_INSTRUMENTATION,",
+        "225:  VR_START_INSTRUMENTATION = 4,",
+        "227:#ifdef CALLGRIND_STOP_INSTRUMENTATION",
+        "228:  VR_STOP_INSTRUMENTATION = VG_USERREQ__STOP_INSTRUMENTATION,",
+        "230:  VR_STOP_INSTRUMENTATION = 5,",
+        "560:#ifdef CACHEGRIND_START_INSTRUMENTATION",
+        "561:  VR_CG_START_INSTRUMENTATION = VG_USERREQ__CG_START_INSTRUMENTATION,",
+        "563:  VR_CG_START_INSTRUMENTATION = 0,",
+        "565:#ifdef CACHEGRIND_STOP_INSTRUMENTATION",
+        "566:  VR_CG_STOP_INSTRUMENTATION = VG_USERREQ__CG_STOP_INSTRUMENTATION,",
+        "568:  VR_CG_STOP_INSTRUMENTATION = 1,"
+      ]
+    }
+  ]
+}

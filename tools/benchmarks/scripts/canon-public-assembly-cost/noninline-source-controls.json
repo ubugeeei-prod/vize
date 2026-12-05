@@ -1,0 +1,15 @@
+{
+  "scope": "source-level shape/ordering controls only; no Rust/native compile or optimizer/ELF proof",
+  "oldSourceSha256": "15557bce7c2e300193597ed7c6944d76ff37ebe840e7f047452af02b862bdd9f",
+  "newSourceSha256": "5e292bc8f600d4c4b9e716a73cc7db328d3f6c2163a3351dcc68941266b04828",
+  "owningSource": "67c147e0f947c19bd7abac765aaf151aff889768:tools/benchmarks/crates/davinci_harness/src/instruction.rs:137-151",
+  "exactHelperBodyEqual": true,
+  "positive": 1,
+  "refusals": [
+    "original-inline-source",
+    "remove-noinline",
+    "inline-body",
+    "call-before-zero"
+  ],
+  "allCalleeIr": "No symbol/frame filters; new full native counter/ELF checks belong to reviewed hosted controller before first measurement"
+}

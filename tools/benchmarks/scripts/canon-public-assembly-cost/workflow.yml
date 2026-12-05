@@ -1,0 +1,91 @@
+name: Canon public assembly first cost custody
+on:
+  workflow_dispatch:
+    inputs:
+      base_sha:
+        description: Immutable original Program owner source
+        required: true
+        type: string
+        default: efbb9f64224fcfedea5ad3d39dd02bed3af7af6d
+      head_sha:
+        description: Immutable three-file Program owner candidate
+        required: true
+        type: string
+        default: 67c147e0f947c19bd7abac765aaf151aff889768
+permissions:
+  contents: read
+concurrency:
+  group: canon-public-assembly-cost-${{ inputs.base_sha }}-${{ inputs.head_sha }}
+  cancel-in-progress: false
+env:
+  BASE_SHA: ${{ inputs.base_sha }}
+  HEAD_SHA: ${{ inputs.head_sha }}
+  DRIVER_SHA: ${{ github.workflow_sha }}
+  RUSTUP_TOOLCHAIN: "1.100.0"
+  CARGO_INCREMENTAL: "0"
+  CARGO_TERM_COLOR: never
+  CARGO_BUILD_JOBS: "12"
+  PYTHONDONTWRITEBYTECODE: "1"
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+jobs:
+  capture:
+    name: Original full packets then all 23976 fixed public assembly observations
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 330
+    steps:
+      - name: Persist total deadline anchor and initially incomplete setup
+        env:
+          CANON_COST_OUT: ${{ runner.temp }}/canon-public-assembly-cost
+        run: |
+          python3 - <<'PY'
+          import json,os,pathlib,time
+          p=pathlib.Path(os.environ['CANON_COST_OUT'])
+          p.mkdir(exist_ok=False)
+          row={'schema':1,'epoch_ms':int(time.time()*1000),'run_id':os.environ['GITHUB_RUN_ID'],'attempt':os.environ['GITHUB_RUN_ATTEMPT'],'base':os.environ['BASE_SHA'],'head':os.environ['HEAD_SHA'],'driver':os.environ['DRIVER_SHA'],'status':'setup-incomplete'}
+          with (p/'bootstrap.json').open('x') as f:
+              json.dump(row,f);f.write('\n');f.flush();os.fsync(f.fileno())
+          PY
+      - name: Check out exact reviewed driver
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: driver
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Check out exact original source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: base
+          ref: ${{ inputs.base_sha }}
+          persist-credentials: false
+      - name: Check out exact candidate source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: head
+          ref: ${{ inputs.head_sha }}
+          persist-credentials: false
+      - name: Install exact controller runtime
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: "24.14.0"
+          package-manager-cache: false
+      - name: Validate original custody plus new full API metadata and counter controls
+        env:
+          CANON_CONTROL_OUT: ${{ runner.temp }}/canon-original-custody-controls
+          CANON_COST_CONTROL_OUT: ${{ runner.temp }}/canon-public-assembly-cost-controls
+        run: node driver/tools/benchmarks/scripts/canon-public-assembly-cost/selftest.mjs
+      - name: Original controls, immutable old witnesses, actual optimized coverage, then fixed complete cost schedule
+        env:
+          CANON_COST_OUT: ${{ runner.temp }}/canon-public-assembly-cost
+        run: node driver/tools/benchmarks/scripts/canon-public-assembly-cost/controller.mjs --actions
+      - name: Retain every complete or partial source, control, raw command, counter, ELF and packet
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: canon-public-assembly-cost-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/canon-public-assembly-cost/
+            ${{ runner.temp }}/canon-original-custody-controls/
+            ${{ runner.temp }}/canon-public-assembly-cost-controls/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 90

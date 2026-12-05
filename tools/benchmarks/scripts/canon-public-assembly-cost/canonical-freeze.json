@@ -1,0 +1,93 @@
+{
+  "schema": 1,
+  "base": {
+    "sha": "efbb9f64224fcfedea5ad3d39dd02bed3af7af6d",
+    "tree": "8cb3178983e4c3639b17ad016cba8ce3448635e7"
+  },
+  "head": {
+    "sha": "67c147e0f947c19bd7abac765aaf151aff889768",
+    "tree": "51cb582dd798f67095bd6ea621d414de25922d34"
+  },
+  "example": "canon_template_directive_packets",
+  "overlay": "crates/vize_canon/examples/canon_template_directive_packets.rs",
+  "target": "x86_64-unknown-linux-gnu",
+  "profile": "ci",
+  "cargo": "1.100.0",
+  "rustc": "1.100.0",
+  "node": "24.14.0",
+  "expectedCases": 81,
+  "originalDerivedCases": 51,
+  "supplementCases": 30,
+  "packetProcesses": 4,
+  "publicPacketVectors": 324,
+  "originalTests": {
+    "prefix": "projection::assemble::authored_rules::template_ts_directives::tests::",
+    "names": [
+      "relocated_instance_read_consumes_only_its_own_expectation",
+      "valid_and_repaired_expressions_keep_the_unused_expectation",
+      "ignore_suppresses_its_target_without_consuming_a_different_expectation",
+      "literal_nonleading_and_malformed_comments_have_no_authority",
+      "no_directive_script_and_attribute_diagnostics_are_preserved",
+      "only_actual_native_property_errors_consume_an_expectation",
+      "complete_block_comment_uses_its_exact_next_line",
+      "blank_and_explanatory_comment_lines_preserve_native_directive_ownership",
+      "a_later_code_line_and_a_repeated_sibling_are_not_owned",
+      "javascript_line_terminators_and_unicode_indentation_match_native_directives",
+      "ordinary_block_comments_and_first_line_block_tokens_do_not_suppress",
+      "native_directive_prefix_and_final_block_line_grammar_are_preserved",
+      "a_block_comment_on_the_target_line_does_not_block_the_directive"
+    ]
+  },
+  "newTests": {
+    "target": "template_directive_program_owner",
+    "names": [
+      "original_raw_unambiguous_ts_program_keeps_the_stock_public_observation",
+      "a_raw_program_with_separate_statements_consumes_the_complete_public_pair",
+      "a_trailing_html_comment_keeps_the_original_unambiguous_program_goal",
+      "a_markup_error_anywhere_keeps_every_public_diagnostic_field",
+      "decoded_entities_never_authorize_a_different_raw_source_program",
+      "frozen_interpolation_keeps_the_complete_public_pair"
+    ]
+  },
+  "selectedSources": {
+    "base": {
+      "Cargo.toml": "121832cbefcf1444b22ac51b9d10519bcb3390979cbecd1025f747553656496c",
+      "Cargo.lock": "4a14a7573c5feff07aaf0fbb289be93f0c7b25b997762e90bdbc39fa88fac947",
+      ".cargo/config.toml": "ac9338171844bfa23c11452b0e67caaffe23c1adeca9109c3966ff16dcc9b8f7",
+      "crates/vize_canon/src/projection/assemble/authored_rules/template_ts_directives/tests.rs": "1e5f3305908a4fb3f9ead38a8afdf76d5175791aca302ecb2155a4c412b660c3",
+      "davinci/vize_l1/src/embed/authored_program.rs": "b1b82fdac90a4f8d6eee90386e8ac3f339e20e2ae26230677805a31153021ce3",
+      "davinci/vize_l1/src/markup/htmlish/parse.rs": "e6d839070f42ad80fafa7894f8f89ec413ab8968a3174eeef834a9679f8c0ecf",
+      "davinci/vize_l1/src/framework/vue/version/v3/surface.rs": "815238955973066bd944c200eecb9e4749288a74755215aa22a918dd666d292b",
+      "crates/vize_canon/Cargo.toml": "5161e70dc715038da58afcc3b53c27c5e28157fed70025d68a6e2d6bcce0ef0a",
+      "crates/vize_canon/src/projection/assemble/authored_rules/template_ts_directives.rs": "fbde03f18c2fec03fbf64e8194eb1ea7425ab086911c29f8a4a1e7cd58500c85",
+      "crates/vize_canon/tests/template_directive_program_owner.rs": null
+    },
+    "head": {
+      "Cargo.toml": "121832cbefcf1444b22ac51b9d10519bcb3390979cbecd1025f747553656496c",
+      "Cargo.lock": "4a14a7573c5feff07aaf0fbb289be93f0c7b25b997762e90bdbc39fa88fac947",
+      ".cargo/config.toml": "ac9338171844bfa23c11452b0e67caaffe23c1adeca9109c3966ff16dcc9b8f7",
+      "crates/vize_canon/src/projection/assemble/authored_rules/template_ts_directives/tests.rs": "1e5f3305908a4fb3f9ead38a8afdf76d5175791aca302ecb2155a4c412b660c3",
+      "davinci/vize_l1/src/embed/authored_program.rs": "b1b82fdac90a4f8d6eee90386e8ac3f339e20e2ae26230677805a31153021ce3",
+      "davinci/vize_l1/src/markup/htmlish/parse.rs": "e6d839070f42ad80fafa7894f8f89ec413ab8968a3174eeef834a9679f8c0ecf",
+      "davinci/vize_l1/src/framework/vue/version/v3/surface.rs": "815238955973066bd944c200eecb9e4749288a74755215aa22a918dd666d292b",
+      "crates/vize_canon/Cargo.toml": "3be692e1c8ed10b10e7679e8233b56f3877a91b4ca90669ea3c37e01a86d51ed",
+      "crates/vize_canon/src/projection/assemble/authored_rules/template_ts_directives.rs": "6155de12313658b8d0f8fd4ef941470eb2978a36a963d992f1c1de3488525715",
+      "crates/vize_canon/tests/template_directive_program_owner.rs": "609ed88b6babe24ebf367fff78a791c4f1b48c02e1a9a4a807afcd5172ea0c9b"
+    }
+  },
+  "files": {
+    "README.txt": "80ed69d9fb231fbc366623fa8f42c35c0964223ec9347b0b85468c1ec226ebbc",
+    "REUSED_HELPERS.txt": "3ee9edbc3bcccd56704985ffc0e24e028c433ca1e17aae1bc739d4391a6041c3",
+    "capture.rs": "7e7d0c5909450530ed802a6b60979eece57a6ce47b091313c890ac5f07370bb3",
+    "commands.mjs": "89f8ebdce04212ca87b96470048e11cce20311f4ee02de556f08cd2913ac16f4",
+    "contract.mjs": "429b8e81148835c1b793c0bfdffaaddb86d0aa28ab7c35161f748100cc70f9e2",
+    "contract.test.mjs": "394dde81957c12e21286c4adf43e8117dca2412c35f738a40f74093d0652bbb8",
+    "controller.mjs": "c05f9b95c14609fce0816a502015e434f1ffeceba3c4c34acde5f19677b0a518",
+    "custody.test.mjs": "364f4991792eaf709a71e2ad8e47d5aafce5ba425455cd3aeff888b7acce6e24",
+    "original-template-ts-directives.rs": "fbde03f18c2fec03fbf64e8194eb1ea7425ab086911c29f8a4a1e7cd58500c85",
+    "original-thirteen-tests.rs": "1e5f3305908a4fb3f9ead38a8afdf76d5175791aca302ecb2155a4c412b660c3",
+    "physical-custody.py": "05b2ea3aec16da0c6069edde1dc0dc25e9936298da6f68a69a99239bb52e53bb",
+    "public-inputs.json": "b9af08d08351eeed74936b5eba63a227a15e0925e76ea54ac3bb047d48a381b4",
+    "selftest.mjs": "c3c517378c98be4cadc9fb62ee920ffc61512d90d8c1fdcf8872a5391c30ca23"
+  }
+}

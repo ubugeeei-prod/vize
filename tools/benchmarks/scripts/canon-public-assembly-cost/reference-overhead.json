@@ -1,0 +1,21 @@
+{
+  "scope": "read-only historical process/controller overhead estimate, not Canon performance data",
+  "sourceRun": 47444191039,
+  "processes": 6912,
+  "medianCommandMs": 5.0,
+  "p95CommandMs": 8.0,
+  "maxCommandMs": 12.0,
+  "sumCommandSeconds": 37.872,
+  "wholeMeasurementPhaseSeconds": 252.15,
+  "stateSha256": "cbd55cddfd6ea1365e085f94d8bc64d200783f7a051aa2f98333e4e4274c04f9",
+  "journalSha256": "4b6c30e39bcf822c798d3e0695432022579542ffcbb231aee42f312c796d332c",
+  "optionsReference": {
+    "driver": "e3afc21055affcec632766e5c9bf3c4deb7a64b0",
+    "archiveSha256": "f51a65a40b3a546b5b4903130b328ebd9b2e17f6afdf38ebeb3f1d62f9357ac4",
+    "completedMeasurementStatusFiles": 8640,
+    "firstZipMtime": "2026-12-04T23:45:52",
+    "lastZipMtime": "2026-12-05T00:49:38",
+    "spanSeconds": 3826.0,
+    "timePrecision": "ZIP mtime2seconds; aggregate span includes controller work and both metrics, NOT a per-process exact clock or new benchmark"
+  }
+}

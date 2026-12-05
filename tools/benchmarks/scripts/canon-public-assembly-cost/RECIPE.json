@@ -1,0 +1,366 @@
+{
+  "schema": "vize.canon.first-public-assembly-cost-proposal",
+  "version": 1,
+  "status": "REVIEW ONLY; no Cargo, publication, dispatch or measurement",
+  "createdAt": "2026-12-05T04:32:44.706906+00:00",
+  "source": {
+    "base": "efbb9f64224fcfedea5ad3d39dd02bed3af7af6d",
+    "baseTree": "8cb3178983e4c3639b17ad016cba8ce3448635e7",
+    "head": "67c147e0f947c19bd7abac765aaf151aff889768",
+    "headTree": "51cb582dd798f67095bd6ea621d414de25922d34",
+    "productPr": 14461,
+    "sourceChanges": 3
+  },
+  "owningSources": [
+    {
+      "path": "Cargo.toml",
+      "source": "67c147e0f947c19bd7abac765aaf151aff889768",
+      "blob": "64d8ee7b5fae24b788259cbca84aa6811c5925ac",
+      "sha256": "121832cbefcf1444b22ac51b9d10519bcb3390979cbecd1025f747553656496c"
+    },
+    {
+      "path": "Cargo.lock",
+      "source": "67c147e0f947c19bd7abac765aaf151aff889768",
+      "blob": "4d113bafa1748e2a6ef0a593645a64ad006b8ada",
+      "sha256": "4a14a7573c5feff07aaf0fbb289be93f0c7b25b997762e90bdbc39fa88fac947"
+    },
+    {
+      "path": ".cargo/config.toml",
+      "source": "67c147e0f947c19bd7abac765aaf151aff889768",
+      "blob": "b906409bff9922977e0d98215599bcecb7011544",
+      "sha256": "ac9338171844bfa23c11452b0e67caaffe23c1adeca9109c3966ff16dcc9b8f7"
+    },
+    {
+      "path": "crates/vize_canon/Cargo.toml",
+      "source": "67c147e0f947c19bd7abac765aaf151aff889768",
+      "blob": "027847c9798c5334e22cfd3dbe1a594cae17bb65",
+      "sha256": "3be692e1c8ed10b10e7679e8233b56f3877a91b4ca90669ea3c37e01a86d51ed"
+    },
+    {
+      "path": "crates/vize_canon/src/projection/assemble.rs",
+      "source": "67c147e0f947c19bd7abac765aaf151aff889768",
+      "blob": "81840df3e19d8e9cd78cf1a1cabb032bc7fd8217",
+      "sha256": "2439d4d096211e5979ccd18c337e0f75f7ae0869d5fc0c6e1ae7df73efada916"
+    },
+    {
+      "path": "crates/vize_canon/src/projection/assemble/authored_rules/template_ts_directives.rs",
+      "source": "67c147e0f947c19bd7abac765aaf151aff889768",
+      "blob": "7d82b96003572f7234b81ded2a550715efb509b7",
+      "sha256": "6155de12313658b8d0f8fd4ef941470eb2978a36a963d992f1c1de3488525715"
+    },
+    {
+      "path": "tools/benchmarks/crates/davinci_harness/src/alloc.rs",
+      "source": "67c147e0f947c19bd7abac765aaf151aff889768",
+      "blob": "50e3199952913580416358d3c41f67290d70f710",
+      "sha256": "786beae146fb968448a50c5c75b7a2c823d615626147c619cd6e22de7f991d3e"
+    },
+    {
+      "path": "tools/benchmarks/crates/davinci_harness/src/instruction.rs",
+      "source": "67c147e0f947c19bd7abac765aaf151aff889768",
+      "blob": "ba068f61253655cfe208245846e54046170f7818",
+      "sha256": "ce7b36fae50dc5415cd4b7251d7feb671574dbf3ddf8eb2bcf0cd279465fc3de"
+    },
+    {
+      "path": ".github/workflows/pr-performance-observation.yml",
+      "source": "67c147e0f947c19bd7abac765aaf151aff889768",
+      "blob": "4406a30d671cc29fdb0c8374dbace872f79e1f58",
+      "sha256": "a4fb723c117ec283af87ec4544632121227dad4f3130f019d162007ad0bc9290"
+    },
+    {
+      "path": "tools/benchmarks/scripts/pr-performance-build.ts",
+      "source": "67c147e0f947c19bd7abac765aaf151aff889768",
+      "blob": "ca6f744d013ef86d3bd1f916b119b5a0c899724f",
+      "sha256": "79714d22e1295ccfe334d45546816733c4de12d447fe2dc18c472a8eecd5bbe6"
+    },
+    {
+      "path": "tools/benchmarks/scripts/pr-performance-observation.ts",
+      "source": "67c147e0f947c19bd7abac765aaf151aff889768",
+      "blob": "351d317fbb74af4b04a940b98ee848686e6e4600",
+      "sha256": "7fa35de473f5d71635ebd7fc840fe2a87b498305ef7f20548e609321664cfbf0"
+    },
+    {
+      "path": "tools/benchmarks/scripts/pr-performance-observation-evidence.ts",
+      "source": "67c147e0f947c19bd7abac765aaf151aff889768",
+      "blob": "7aeea1214090a84f7ae26e21bc50b400a3f51da3",
+      "sha256": "6425b85ef4d79af2b30d6798ca74ff2aea7f5bf835924b95dd297e876833e0cb"
+    },
+    {
+      "path": "docs/davinci/plan/instruction-budgets.toml",
+      "source": "67c147e0f947c19bd7abac765aaf151aff889768",
+      "blob": "fa1eeef796869501e771a0595dcd383d1fcd2b1b",
+      "sha256": "6944434c63002e85cea867aca70ba578cdb7818a94f00514350367b7f1219fd9"
+    },
+    {
+      "path": "tools/benchmarks/scripts/instruction-counts-suites.mjs",
+      "source": "67c147e0f947c19bd7abac765aaf151aff889768",
+      "blob": "7fd7cedac0e9f11d6c7ccc3823d13482f34d3105",
+      "sha256": "adaa8a0f0884d3bea19c3b2f262be2ea3a7e94b21d75363803dce9182cb4d536"
+    },
+    {
+      "path": "docs/davinci/plan/budgets.toml",
+      "source": "67c147e0f947c19bd7abac765aaf151aff889768",
+      "blob": "929424f014656d44fa04d69465459e0dcaaa81bd",
+      "sha256": "c31049ec5bdb21b8b0b2bce07c2b6d663c39c3c7992f757946340eaba3a3c8fa"
+    }
+  ],
+  "reviewedPrecedents": [
+    {
+      "path": "/private/tmp/vize-options-four-source-driver-20261205/tools/benchmarks/observations/options-original-program/observe.py",
+      "sha256": "985bbb3318d0d7f2e822a10d83c73b1ee63e248c324bdeb5b741f61374f2e258",
+      "source": "e3afc21055affcec632766e5c9bf3c4deb7a64b0"
+    },
+    {
+      "path": "/private/tmp/vize-options-four-source-driver-20261205/tools/benchmarks/observations/options-original-program/profile.rs",
+      "sha256": "530328eac3c9c4a59cb593d11482ed84616b2db9b44c29b23d0f3f7ef6e55e81",
+      "source": "e3afc21055affcec632766e5c9bf3c4deb7a64b0"
+    },
+    {
+      "path": "/private/tmp/vize-options-four-source-driver-20261205/tools/benchmarks/observations/options-original-program/README.md",
+      "sha256": "2f82e1c4c2469df161eccf6823629408d3c57fc01bf3dad6baa84842ee39f6ca",
+      "source": "e3afc21055affcec632766e5c9bf3c4deb7a64b0"
+    }
+  ],
+  "functionalAuthority": {
+    "run": 47473835540,
+    "artifact": 15912858764,
+    "original81InputSha256": "b9af08d08351eeed74936b5eba63a227a15e0925e76ea54ac3bb047d48a381b4",
+    "originalWholePacketSha256": "8776eec9ef1a641f13fbcf83331393175c37c8f04cae49d799a6305b98459848",
+    "dualClearReceiptSha256": "239f19413832a70a37810f94cdf19b84387e6c504e59534a7bcaab63927a6d1d"
+  },
+  "api": {
+    "name": "vize_canon::projection::assemble_diagnostics",
+    "return": "Vec<AssembledDiagnostic<serde_json::Value>>",
+    "arguments": "one actual AuthoredSource, fixed identity ProjectedDocument and supplied complete FinishedDiagnostic vector, original report_unused policy",
+    "scope": "supplementary source-built Rust public assembly; no fresh Corsa backend, generated projection workload, full LSP wire or native File acceptance",
+    "owner": "AuthoredSource constructor outside, first use of its lazy template cell occurs inside the actual cold call; warm retains same owner through16 fixed untimed complete calls"
+  },
+  "inputs": {
+    "allOriginalCases": 81,
+    "guards": [
+      "vue",
+      "script-guard-disabled"
+    ],
+    "guardMeaning": "same exact source/FinishedDiagnostic/policy; only genuine public constructor changes AuthoredSource::vue -> AuthoredSource::script, bypassing the template-specific postpass. Other frozen early-return/no2339/marker/refusal cases stay included, never filtered.",
+    "thermal": [
+      "cold",
+      "warm"
+    ],
+    "conditions": 324,
+    "featureOffLimit": "projection module is cfg(native), so no-native compilation is a separate owning CI feature control; no nonexistent no-native assembly timing is invented"
+  },
+  "window": {
+    "calls": 1,
+    "coldWarmSeparateProcesses": true,
+    "warmups": {
+      "cold": 0,
+      "warm": 16
+    },
+    "before": [
+      "frozen JSON/witness load and exact digest check",
+      "full caller input vector/messages/payload creation",
+      "ImportSourceMap and identity ProjectedDocument construction",
+      "AuthoredSource::vue/script constructor; no assembly call before cold start"
+    ],
+    "inside": [
+      "entire one public assemble_diagnostics call",
+      "all reportability, mapping, severity/message repair, dedup, authored suppression/template directives, stock raw Program parse",
+      "all temporaries/input destruction performed by that API"
+    ],
+    "after": [
+      "timer/counter stop with whole returned Rust vector alive",
+      "all field/origin/payload/vector-order JSON conversion and immutable-old packet comparison",
+      "printing and final complete returned vector destruction"
+    ],
+    "noClaim": "JSON conversion is outside because it is not part of this Rust public API return; this is not full request lifecycle or caller drop cost. No leading_directive-only/decoded-expression/selected-fast-path window.",
+    "noninlineBoundary": {
+      "owningLaw": "67c147e0f947c19bd7abac765aaf151aff889768:tools/benchmarks/crates/davinci_harness/src/instruction.rs:137-151",
+      "body": "exact #[inline(never)] run_once -> core::hint::black_box(routine())",
+      "uses": "IR start->zero->run_once->stop; same helper inside heap/native-time windows; helper and every callee remain in unfiltered totals",
+      "sourceOnlyControls": "peer2065ba9a064ee2004892d0c3651ae4979df6654c0e30d5d2c41200d86b749b71 positive1+11refusals; no native/optimizer coverage credit",
+      "requiredActualHostProof": "before first measured cell retain actual optimized ELF symbol/disassembly proving a real run_once call afterzero and beforestop, plus callgrind entry/body correspondence; source controls alone never prove leading-block coverage"
+    }
+  },
+  "metrics": {
+    "heap": {
+      "allocator": "existing CountingAllocator<MiMalloc>",
+      "window": "davinci_harness::alloc::measure_returning",
+      "fields": [
+        "calls",
+        "peakBytesOverStart",
+        "signed liveBytesChange"
+      ],
+      "repetitions": 3,
+      "rule": "all exact values retained; every head calls/peak/signed-live-change must be <= immutable base with zero tolerance, all3 must be deterministic; any positive/nondeterministic/refusal holds. Zero counters are legitimate on guard/empty controls, not silently discarded."
+    },
+    "instructions": {
+      "allocator": "same counter binary; not native latency",
+      "counter": "whole unfiltered Callgrind Ir, actual explicit start/zero/fullcall/stop, no symbol/assembly/frame/allocator exclusions",
+      "repetitions": 3,
+      "arguments": [
+        "--tool=callgrind",
+        "--instr-atstart=no",
+        "--cache-sim=no",
+        "--branch-sim=no",
+        "--error-exitcode=97",
+        "--callgrind-out-file=EXACT_UNIQUE_PATH"
+      ],
+      "env": {
+        "VIZE_INSTRUCTION_COUNTS": "1"
+      },
+      "rule": "reuse owning complete header/body/footer/Collected-count parser; retain every actual counter/log; missing/zero/duplicate/split/unexpected-PID/nondeterministic counter refuses, all headIr<=base absolutely with zero tolerance"
+    },
+    "nativeWall": {
+      "allocator": "uninstrumented existing MiMalloc via harness dependency reexport",
+      "clock": "Instant around exactly same complete API call, output alive at elapsed read",
+      "pairsPerCondition": 31,
+      "order": "fixed alternating base/head vs head/base by pair index; same normal-only host; no concurrent timing",
+      "processes": 20088,
+      "report": "all paired values/ratios/slower-count/distribution, no trimming, adaptive counts, hidden best run or favorable threshold. Positive and uncertain rows remain explicit for root qualification; no automatic 5% waiver.",
+      "countFormula": "81 inputs * 2 guard modes * 2 thermal modes * 31 pairs * 2 sides = 20088 fresh normal processes"
+    },
+    "instrumentedProcesses": 3888,
+    "totalMeasurementProcesses": 23976,
+    "existingAbsoluteCaps": "No standalone Canon assembly row exists in the owning instruction suite registry/budget. Do not invent a new favorable absolute ceiling. Existing required instruction ceilings remain unchanged and owning CI must pass. Resource59MiB CI-opt server cap only applies to its original binary/protocol scope, never to this example or fat-LTO release by relabeling.",
+    "instrumentedGuest": {
+      "PATH": "/usr/bin:/bin",
+      "LANG": "C",
+      "LC_ALL": "C",
+      "MIMALLOC_RESERVE_OS_MEMORY": "128MiB",
+      "MIMALLOC_PURGE_DELAY": "-1",
+      "MIMALLOC_VERBOSE": "1",
+      "GLIBC_TUNABLES": "glibc.cpu.hwcaps=-AVX,-AVX2,-AVX512F,-AVX512VL,-AVX512BW,-AVX_Fast_Unaligned_Load,-ERMS,-FSRM,-Prefer_ERMS,-Prefer_FSRM,-SSSE3,-SSE4_1,-SSE4_2"
+    },
+    "guestScope": "Instrumented Ir and heap share the explicitly fixed owning Options guest environment. ONLY mode ir sets VIZE_INSTRUCTION_COUNTS=1 and instruction::initialize performs64MiB allocator+stacker preinitialization before input/API windows. Mode alloc has requested=false, initialize returns without this setup; do not call cold Ir and cold heap identical initialization. Uninstrumented native wall uses ordinary unchanged environment and no counter initializer/guest emulation stabilizers. Compare old/head only within each metric/mode, never present instrumented time as native wall."
+  },
+  "builds": {
+    "host": "one fixed actual Linux x86_64 blacksmith16CPU runner, tool/provider/OS/CPU identity retained",
+    "rust": "1.100.0",
+    "node": "24.14.0",
+    "apiProfile": "unchanged ci-opt:opt3/thinLTO/CGE16/debug0/debugassertionsoff/overflowoff",
+    "apiTargets": [
+      "base-normal",
+      "head-normal",
+      "base-instrumented",
+      "head-instrumented"
+    ],
+    "apiCommand": [
+      "cargo",
+      "rustc",
+      "--locked",
+      "--profile",
+      "ci-opt",
+      "--target",
+      "x86_64-unknown-linux-gnu",
+      "-p",
+      "vize_canon",
+      "--example",
+      "canon_assembly_cost",
+      "--message-format=json-render-diagnostics",
+      "-vv",
+      "--",
+      "--check-cfg",
+      "cfg(canon_assembly_instrumented)"
+    ],
+    "instrumentedDelta": "--features davinci_harness/instruction-counts before final --, plus --cfg canon_assembly_instrumented ONLY final example; product features remain default/native. Actual Cargo and quoted pinned-rustc argv must prove both.",
+    "knownOverlays": [
+      "new actual example cost.rs",
+      "benchmark harness dependency reexports only; exact full old/new lib bytes retained"
+    ],
+    "normalNoCounterClaim": "normal executable is never linked to instrumentation feature, counters not timed; normal/instrumented measurements are not cross-compared"
+  },
+  "controllerOrder": [
+    "fsync initial incomplete manifest and exact setup/source identities before setup may fail",
+    "before/build-before/execute-before/finally full tracked physical expected-blob/mode/type custody for driver/base/head, actual Git-root and parent symlink controls, exact absent/overlay files",
+    "reuse exact approved canonical functional controller in isolated output subdir: old13 then old2 complete81 captures before candidate13/new6 and candidate2 captures; all324 full canonical vectors match immutable original packet8776; all5ELF/97command/36physical proof pattern retained",
+    "build old normal cost observer, capture vue/script modes twice; vue complete public vectors must match immutable original packet subset; freeze new script witness ONLY from authenticated old source/build/ELF before any HEAD COST build, with opaque nonforgeable private authority (canonical functional head builds already occurred as above)",
+    "head normal and both instrumented cost observers in independent fresh targets; all source-built flavor/guard full outputs match old private witness before any timing",
+    "all324 conditions: unfiltered3rep Ir+heap, then fixed31paired normal wall observations; retain all failures, no automatic retry or filtered red cell",
+    "finally independently hash actual+retained every Cargo-reported ELF, all raw stdout/stderr/counterfiles/input/witness/report/driver/source bytes even on rejection; missing finally/unfinished command never qualifies"
+  ],
+  "custody": {
+    "reused": "exact reviewed commands.mjs durable fsync start-before-spawn + direct raw files, physical-custody.py full typed tracked source; preserve controller exact noncredential overrides only",
+    "elf": "copy every physically present Cargo-reported executable immediately after build before status/metadata/profile checks; preserve ELF on rejection, complete PT_LOAD and byte digest check",
+    "partial": "setup/build/metadata/control/measurement errors leave raw data and explicit incomplete state; no automatic rerun; SIGKILL cannot manufacture final proof, no power-loss/whole-process-tree cleanup promise",
+    "targets": "First bounded campaign uses two separate fresh original-ci control targets plus four API targets, no target/cache reuse across roles/flavors/profiles. Stock-normal and ship-release targets belong to later separately reviewed campaigns; no cache/ELF reuse or shipping qualification inferred from these examples.",
+    "milestones": "Full tracked source/driver receipts at initial, each build-before, each cost metric-stage-before and finally; canonical functional child retains its reviewed per-execution guards. Every individual cost command binds/checks actual+retained ELF and frozen input/witness before+after. Do not manufacture23976 giant full-source snapshots or silently omit required phase checks."
+  },
+  "stock": {
+    "status": "Separate later owner work: shared_substrate actual#14366 b4edbcce source-bound controller (ENOBUFS fix46c09603,38controls) awaits root-reviewed expected-dependency symlink repair after FIRSTstock47477389505 finish:false; bothactualELFs/allraw retained, no rerun. Initial2fcfd00e draft MUST NOT reuse/publish. Canon will reuse only final reviewed owner fix, no duplicate stock controller.",
+    "recipe": "preserve exact owning pr-performance-build.ts flags and generated original workloads,5alternating pairs+1warmup,separateRSS; no new favorable window/count/input/backend",
+    "retentionFix": "add early ELF preservation before metadata acceptance, fsync per-command starts before existing clocks, preserve all complete raw samples and both ELF/source-finally receipts, package actual normal binaries/provider too",
+    "criticalBoundary": "Earlier recipe PIPE-retention discussion is historical draft only, superseded by the existing owner final repair. Owning stock workload/build/order/timing remain unchanged; no stock run in this first bounded API campaign."
+  },
+  "shipBinary": {
+    "scope": "binary payload only, separate pristine shipping CLI builds, no example size or System/Counting time relabeled as ship evidence",
+    "command": [
+      "cargo",
+      "build",
+      "--locked",
+      "--release",
+      "--target",
+      "x86_64-unknown-linux-gnu",
+      "-p",
+      "vize",
+      "--message-format=json-render-diagnostics",
+      "-vv"
+    ],
+    "profile": "unchanged releaseopt3/fatLTO/CGE1/panicunwind/debugoff/strip package.vize symbols",
+    "comparison": "all source/Cargo/actual full executable hashes+file bytes; no head payload growth waived, no new cap; owning standard size checks remain required"
+  },
+  "reviewRequiredBeforePublication": [
+    "this metric/API/work/custody recipe and cost.rs windows",
+    "new full controller/contract/synthetic source/old-witness/wholepacket/metadata/profile/counter/command/finally controls",
+    "workflow exact source/driver/root paths, earlyELF+all-partial upload and one FIRST attempt schedule",
+    "Confirm16warmups/one-full-API-call boundary, cold/warm separate-process arithmetic20088normal+3888instrumented=23976, and separate later stock/ship scope before full controller freeze"
+  ],
+  "qualification": {
+    "performance": false,
+    "nativeAcceptance": null,
+    "wholeCanon": false,
+    "readyForMerge": false
+  },
+  "countCorrection": "The former private draft misprinted normal count10044 while already defining324conditions and31pairs; exact arithmetic is20088normal+3888instrumented=23976measurementprocesses. Former recipe/freeze retained as v1, no run/publication/window/sample count was changed.",
+  "firstCampaign": {
+    "scope": "bounded source controls + complete public assembly API Ir/heap/native-wall only",
+    "freshCargoTargets": 6,
+    "targets": [
+      "base-original-ci",
+      "head-original-ci",
+      "base-normal-api",
+      "head-normal-api",
+      "base-instrumented-api",
+      "head-instrumented-api"
+    ],
+    "sourceCheckouts": [
+      "driver",
+      "base",
+      "head"
+    ],
+    "stockOrShippingExecuted": false,
+    "remainingBeforeReady": [
+      "separately reviewed first strict-retention unchanged stock-normal campaign",
+      "separately reviewed true release-fat/CGE1 shipping binary-size evidence",
+      "all owning Actions compile/Clippy/fullscope/required checks success"
+    ]
+  },
+  "deadline": {
+    "clockAnchor": "first workflow bootstrap step persists absolute UTC epoch before checkout/setup; controller derives fixed remaining phase budgets, per-command timeout never exceeds remaining phase allowance",
+    "coreMinutes": 270,
+    "coreIncludes": "setup, all source/functional controls, all builds, all23976 measurement process schedule and per-process/raw hashing/custody work",
+    "finalCustodyMinutes": 30,
+    "controllerTotalMinutes": 300,
+    "jobTimeoutMinutes": 330,
+    "uploadReserveMinutes": 30,
+    "bounds": "Use explicit outer GNU timeout TERM+10s KILL wrapper with exact argv/cwd durable record, separately bound finally commands by remaining finalize allowance; unchanged inner executable arguments. Wrapper overhead is outside the internal public-API counters/timer. No whole-process-tree cleanup claim; abandoned/missing/changed partial proof refuses. Workflow330min is absolute final bound.",
+    "onDeadline": "Stop scheduling; write exact completed/requested/remaining condition IDs and command state, retain all prior/raw/partial data and finish available guards. No sample-count reduction, remaining-as-zero, resume, retry or qualification of a partial campaign.",
+    "reference": "reference-overhead.json; read-only actual prior16CPU process/controller metadata, no new pilot/timing",
+    "estimate": "Historical Maestro6912-process phase252.15s scales20088normal to~733s; owning Options8640mixed Ir/heap status span3826s scales3888instrumented to~1722s (ZIPmtime2s aggregate, not precise per-process). ~41min measurement reference plus60min setup/build/custody allowance; not a promise or transferred Canon datapoint. Fixed300min controller/330min job bounds preserve incompleteness if actual overhead is higher."
+  },
+  "sourceOnlyReview": {
+    "apiWindowAllocator": "/tmp/vize-canon-cost-api-independent-review-20261205.json",
+    "apiReviewSha256": "13d79f23a860e45471f82af8ef115ae989dd6069e319eb10a01da69beb5e1059",
+    "boundaryControls": "/tmp/vize-canon-cost-independent-boundary-controls-20261205.json",
+    "boundaryControlsSha256": "2065ba9a064ee2004892d0c3651ae4979df6654c0e30d5d2c41200d86b749b71",
+    "scope": "bounded cost5e API/source-law CLEAR only, full controller/contract/custody/workflow and actualhost coverage still pending"
+  }
+}
