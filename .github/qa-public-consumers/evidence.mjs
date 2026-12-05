@@ -48,6 +48,8 @@ export function requireSuccess(result, name) {
   assert.equal(result.status, 0, `${name}\n${result.stderr}\n${result.stdout}`);
 }
 export function verifySource() {
+  assert.match(expectations.sourceTagCommit ?? '', /^[0-9a-f]{40}$/, 'Public candidate tag commit must be frozen before executing consumers');
+  assert.match(expectations.sourceParentCommit ?? '', /^[0-9a-f]{40}$/, 'Qualified public source parent must be frozen before executing consumers');
   const ref = `v${version}`;
   const result = run('source-commit', 'gh', ['api', `repos/ubugeeei-prod/vize/commits/${ref}`], { githubToken: true });
   requireSuccess(result, 'Published tag source metadata');

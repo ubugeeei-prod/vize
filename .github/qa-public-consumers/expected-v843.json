@@ -1,0 +1,272 @@
+{
+  "schema": "vize.qa.public-consumer-expectations",
+  "version": "0.843.0",
+  "sourceTagCommit": null,
+  "sourceParentCommit": null,
+  "note": "Preparation only. Exact candidate tag and qualified source parent remain unset; runner refuses installation until both are frozen. Assuming all listed merged fixes are included, the unchanged original17 cases yield14green/3known-red, plus the new independent13-control editor observation yields15green/3known-red across18 IDs. No publication or execution claim.",
+  "cases": {
+    "compiler-14438": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14438
+      ],
+      "signature": "Four duplicate defineProps compile variants reject exactly once with code empty/warnings empty; local typed callee positive controls both emit/import unmodified ESM and return first/second.",
+      "positiveControl": {
+        "pipelines": [
+          {},
+          {
+            "isTs": false
+          }
+        ],
+        "source": "<script setup lang=\"ts\">function defineProps(v: string[]) { return v[0] }; const a=defineProps!(['first']); const b=(defineProps as typeof defineProps)(['second']);</script><template><p>{{a}}{{b}}</p></template>",
+        "expectedValues": {
+          "a": "first",
+          "b": "second"
+        },
+        "boundary": "Original public native ESM is saved/imported unchanged from the fresh consumer. Duplicate-contract4variant expectation is unchanged."
+      },
+      "baselineSignature": "Four compileSfc modes: errors=[], warnings=[], emitted default export; NAPI has no error loc."
+    },
+    "formatter-14433": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14433
+      ],
+      "signature": "Opaque CoffeeScript authored bytes remain unchanged; check0 and write0.",
+      "baselineSignature": "check status1; write status0; exact broken47-byte CoffeeScript rewrite."
+    },
+    "linter-14435": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14435
+      ],
+      "signature": "Complete known-red four-file lint packet matches recorded baseline."
+    },
+    "mapper-14436": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14436
+      ],
+      "signature": "Both noImplicitAny modes status0, empty stdout/stderr; expected fixed TS2741 x2."
+    },
+    "mapper-14441": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14441
+      ],
+      "signature": "Both noImplicitAny modes status0, empty stdout/stderr across16 inputs; fixed TS2345 x5 controls11."
+    },
+    "lsp-14431": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14431
+      ],
+      "signature": "All3 reserved requests return exact -32601 Method not found with correct IDs; clean shutdown/exit, complete frames and only5 expected INFO messages.",
+      "baselineRequests": [
+        {
+          "id": 0,
+          "method": "$/unknownRequest",
+          "response": null,
+          "timedOut": true
+        },
+        {
+          "id": "request-\u96ea",
+          "method": "$/anotherRequest",
+          "response": null,
+          "timedOut": true
+        },
+        {
+          "id": 3,
+          "method": "$/cancelRequest",
+          "response": {
+            "jsonrpc": "2.0",
+            "error": {
+              "code": -32600,
+              "message": "Invalid request"
+            },
+            "id": 3
+          },
+          "timedOut": false
+        }
+      ],
+      "normalInfoMessages": [
+        "vize_maestro: Starting vize_maestro LSP server",
+        "vize_maestro::server::state::config: Loaded LSP config from initializationOptions: LspFeatureConfig { lint: false, typecheck: false, ecosystem: false, options_api: false, legacy_vue2: false, completion: false, signature_help: false, hover: false, definition: false, references: false, document_symbols: false, workspace_symbols: false, code_actions: false, rename: false, formatting: false, code_lens: false, semantic_tokens: false, document_links: false, folding_ranges: false, inlay_hints: false, file_rename: false, auto_insert: false, cross_file: false }",
+        "tower_lsp::service::layers: shutdown request received, shutting down",
+        "tower_lsp::service::layers: exit notification received, stopping",
+        "vize_maestro: LSP exit notification handled; stopping transport"
+      ],
+      "calibrationRun": 47462922982,
+      "baselineSignature": "Publicly calibrated run47462922982: first2 unknown requests time out, cancelRequest with id3 returns exact -32600 Invalid request; clean shutdown/exit and only5 exact INFO messages."
+    },
+    "vite-14434": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14434
+      ],
+      "signature": "Successful public Vite build/import gives exact component.styles [button{color:red}].",
+      "baselineSignature": "Successful public build/import; dependency CE has no inline styles."
+    },
+    "editor-14428-conditional": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14428
+      ],
+      "signature": "NodeNext import/require navigation uses the correct Import.vue/Require.vue at both import and usage markers.",
+      "baselineSignature": "ERR_ASSERTION Require.vue selected where Import.vue required."
+    },
+    "editor-14428-linked-control": {
+      "state": "fixed-green",
+      "signature": "Public baseline preserves originalPath for both linked re-export markers.",
+      "guardsPr": 14428
+    },
+    "editor-14439-trust": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14439
+      ],
+      "signature": "No discovery before trust; exactly1 expected discovery request after the grant event.",
+      "baselineSignature": "ERR_ASSERTION: no discoverContentMappers call after trust event."
+    },
+    "nuxt-composer": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14429
+      ],
+      "signature": "HTTP200 with exact local welcome|en|7 marker.",
+      "baselineSignature": "HTTP500 with exact count is not defined symptom; local options/sibling dropped."
+    },
+    "nuxt-exported": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14440
+      ],
+      "signature": "HTTP200 with exact authored:welcome marker.",
+      "baselineSignature": "HTTP200 exact marker global welcome, authored helper shadowed."
+    },
+    "nuxt-computed": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14429
+      ],
+      "signature": "HTTP200 with exact en marker.",
+      "baselineSignature": "HTTP500 with exact $t temporal dead zone symptom."
+    },
+    "nuxt-initializer": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14429
+      ],
+      "signature": "HTTP200 with exact global welcome|en marker.",
+      "calibrationRun": 47462922982,
+      "baselineSignature": "Publicly calibrated run47462922982: HTTP200 marker localLabel|en; fixed expectation remains global welcome|en."
+    },
+    "compiler-14446": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14446
+      ],
+      "signature": "Complete real Vue SSR HTML matches stock including4 child slotted markers; errors/warnings empty and evaluation succeeds.",
+      "baselineSignature": "Stock Vue oracle equals pinned complete HTML; native errors/warnings empty, eval succeeds, actual HTML exactly differs by missing4 child slotted markers."
+    },
+    "compiler-14415": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14415
+      ],
+      "signature": "Complete real Vue SSR HTML is <div><textarea>a &amp; &lt;b&gt;</textarea></div>, matching stock; errors/warnings empty and evaluation succeeds.",
+      "calibrationRun": 47463971752,
+      "baselineSignature": "Complete healthy old SSR HTML is <div><textarea value=\"a &amp; <b>\"></textarea></div>; fixed/stock is <div><textarea>a &amp; &lt;b&gt;</textarea></div>."
+    },
+    "nuxt-types-14455": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14455
+      ],
+      "signature": "Actual Nuxt4.7.1 schema Config/Options4 vize:false typechecks have no diagnostics; valid object and invalidnumber/true/unknownfield controls remain strict with TS6.0.3.",
+      "baselineSignature": "Actual Nuxt4.7.1 nuxt/schema + @nuxt/schema Config/Options reject vize:false with exactly TS2559 x4; valid object and invalidnumber/true/unknownfield controls remain strict; TypeScript6.0.3."
+    },
+    "editor-14456-conditional-fallback": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14456
+      ],
+      "signature": "All13 controlled-projection public resolver/navigation controls have exact diagnostics and navigation outputs, including forbidden conditional exports and relative/alias/art/dotted/declaration-priority controls. Native image/project config qualification excluded.",
+      "controlEntries": [
+        "src/import-only.mts",
+        "src/import-only.cts",
+        "src/esm/import-only.ts",
+        "src/cjs/import-only.ts",
+        "src/require-only.mts",
+        "src/require-only.cts",
+        "src/esm/require-only.ts",
+        "src/cjs/require-only.ts",
+        "src/relative.mts",
+        "src/alias.mts",
+        "src/art.mts",
+        "src/dotted.mts",
+        "real declaration priority"
+      ],
+      "baselineReceipt": "editor-v842-conditional-baseline/receipt.json",
+      "baselineVersion": "0.842.0",
+      "baselineSummary": {
+        "passed": 9,
+        "failed": 4
+      }
+    }
+  },
+  "lanes": {
+    "core": [
+      "compiler-14438",
+      "compiler-14446",
+      "compiler-14415",
+      "formatter-14433",
+      "linter-14435",
+      "mapper-14436",
+      "mapper-14441",
+      "lsp-14431",
+      "vite-14434"
+    ],
+    "nuxt": [
+      "nuxt-types-14455",
+      "nuxt-composer",
+      "nuxt-exported",
+      "nuxt-computed",
+      "nuxt-initializer"
+    ],
+    "editor": [
+      "editor-14428-conditional",
+      "editor-14428-linked-control",
+      "editor-14439-trust",
+      "editor-14456-conditional-fallback"
+    ]
+  },
+  "sourceQualification": {
+    "state": "Candidate/source still unfrozen; assumes the later qualified Vite34 and editor14456 merges are included.",
+    "observedSource": "143d27cf4b7f5bab6ee25a65b999d76d86fd31fa",
+    "observedCheckRun": 47476873497,
+    "mergedFixPrs": [
+      14431,
+      14433,
+      14428,
+      14439,
+      14429,
+      14440,
+      14455,
+      14438,
+      14446,
+      14434,
+      14456
+    ],
+    "laterMergedFixes": [
+      {
+        "pr": 14434,
+        "mergeCommit": "4c9ce78876e4d20e8ce80d3766dd26fda9026b17"
+      },
+      {
+        "pr": 14456,
+        "mergeCommit": "14629a7889b3e5d603c5bd54591b7e0d1de4b7ba"
+      }
+    ]
+  }
+}

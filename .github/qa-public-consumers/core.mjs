@@ -29,7 +29,13 @@ requireSuccess(raw, 'Published NAPI observation');
 const observation = JSON.parse(raw.stdout);
 const compiled = observation.results;
 save('compiler-native.json', observation);
-caseResult('compiler-14438', compiled, compiled.every(({ result }) => equal(result.errors, ['duplicate defineProps() call']) && result.code === '' && equal(result.warnings, [])), compiled.every(({ result }) => equal(result.errors, []) && equal(result.warnings, []) && typeof result.code === 'string' && result.code.length > 0 && result.code.includes('export default')));
+assert.deepEqual(compiled.map(row => row.options), [{}, { ssr: true }, { vapor: true }, { isProd: true }]);
+const positive = observation.positiveControl;
+save('compiler-typed-control.vue', positive.source);
+assert.equal(positive.source, expectations.cases['compiler-14438'].positiveControl.source);
+for (const row of positive.results) if (fs.existsSync(row.generatedFile)) save(path.basename(row.generatedFile), fs.readFileSync(row.generatedFile, 'utf8'));
+const positiveHealthy = positive.results.length === 2 && equal(positive.results.map(row => row.options), [{}, { isTs: false }]) && positive.results.every(row => row.passed === true && equal(row.values, { a: 'first', b: 'second' }) && equal(row.result.errors, []) && equal(row.result.warnings, []) && typeof row.result.code === 'string' && row.result.code.length > 0 && hash(row.generatedFile) === row.generatedSha256);
+caseResult('compiler-14438', observation, positiveHealthy && compiled.every(({ result }) => equal(result.errors, ['duplicate defineProps() call']) && result.code === '' && equal(result.warnings, [])), positiveHealthy && compiled.every(({ result }) => equal(result.errors, []) && equal(result.warnings, []) && typeof result.code === 'string' && result.code.length > 0 && result.code.includes('export default')));
 });
 
 await probe('compiler-14446', () => {
