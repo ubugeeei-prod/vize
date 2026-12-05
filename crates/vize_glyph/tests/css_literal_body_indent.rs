@@ -66,14 +66,29 @@ fn preserved_comments_rebase_code_without_rebasing_continued_values() {
 }
 
 #[test]
-fn declined_css_formatting_still_rebases_only_program_lines() {
+fn authored_multiline_custom_values_keep_their_relative_indentation() {
+    for source in [
+        "<style>\n  a {\n    --value: first\n      second;\n  }\n</style>\n",
+        "<style>\n  a {\n    --value: {\n      color: red;\n    };\n  }\n</style>\n",
+        "<style>\n  a {\n    --value: f(\n      first,\n      second\n    );\n  }\n</style>\n",
+    ] {
+        check(source, source, &indented());
+    }
+}
+
+#[test]
+fn declined_css_keeps_literal_bytes_with_either_indentation_option() {
     let depth = vize_l1::css::nesting::MAX_CSS_NESTING_DEPTH + 1;
     let opening = "(".repeat(depth);
     let closing = ")".repeat(depth);
     let source = vize_l0::cstr!(
         "<style>\n  a {{\n    content: \"a\\\n    b\";\n    --deep: {opening}0{closing};\n  }}\n</style>\n"
     );
+    let expected = vize_l0::cstr!(
+        "<style>\na {{\n  content: \"a\\\n    b\";\n  --deep: {opening}0{closing};\n}}\n</style>\n"
+    );
     check(&source, &source, &indented());
+    check(&source, &expected, &FormatOptions::default());
 }
 
 #[test]
