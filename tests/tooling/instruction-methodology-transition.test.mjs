@@ -18,6 +18,7 @@ import {
   instructionSuiteSource,
   levelInstructionSuites,
 } from "../../tools/benchmarks/scripts/instruction-counts-suites.mjs";
+import { assertActiveInstructionFixture } from "./support/musea-inline-instruction-fixture.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const fixture = path.join(root, "tests/_fixtures/tooling/instruction-methodology-transition");
@@ -71,7 +72,7 @@ function verifyActiveRows(family, active, archived) {
   for (const [id, row] of Object.entries(archived)) {
     const now = active[id];
     assert.ok(now, `${id}: active row removed`);
-    assert.equal(now.fixture, row.fixture, `${id}: active fixture changed`);
+    assertActiveInstructionFixture(id, now, row);
     assert.equal(now.window, row.window, `${id}: active window changed`);
     assert.ok(
       now.instructions <= Math.max(row.instructions, raises1100[id] ?? 0),

@@ -16,6 +16,7 @@ import {
   authenticateInstructionMeasurementSource,
   verifyRepositoryInstructionBudgets,
 } from "../../tools/benchmarks/scripts/instruction-methodology-transition.mjs";
+import { assertActiveInstructionFixture } from "./support/musea-inline-instruction-fixture.mjs";
 
 // The reviewed Rust 1.99.1 to 1.100.0 instruction re-baseline. The 1.98, 1.99.0
 // and 1.99.1 steps stay in instruction-methodology-transition.test.mjs.
@@ -57,7 +58,7 @@ function rebase1100(family: Family) {
   for (const [id, row] of Object.entries<any>(old.instruction)) {
     const now = active.instruction[id];
     assert.ok(now, `${id}: active row removed`);
-    assert.equal(now.fixture, row.fixture, `${id}: active fixture changed`);
+    assertActiveInstructionFixture(id, now, row);
     assert.equal(now.window, row.window, `${id}: active window changed`);
     assert.ok(
       now.instructions <= Math.max(row.instructions, raises1100[id] ?? 0),
