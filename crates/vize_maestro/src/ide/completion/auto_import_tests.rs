@@ -266,6 +266,10 @@ fn native_edits_withheld_from_display_still_prevent_macro_snippet_fallback() {
         raw[key] = value;
         let native = CompletionItem {
             label: "defineProps".into(),
+            kind: Some(CompletionItemKind::FUNCTION),
+            detail: Some("Native insertion owner".into()),
+            documentation: Some(Documentation::String("Native documentation".into())),
+            sort_text: Some("native-rank".into()),
             data: Some(serde_json::json!({"vizeCompletion": {"item":raw}})),
             ..Default::default()
         };

@@ -11,6 +11,21 @@ use crate::ide::{IdeContext, offset_to_position};
 use std::collections::HashSet;
 use tower_lsp::lsp_types::{CompletionItem, CompletionTextEdit, Position, Range, TextEdit};
 
+pub(super) const RESOLVE_DATA: &str = "vizeCompletion";
+
+// Native edits can be withheld from authored coordinates during display.
+// Their presence still prevents a fallback snippet from taking ownership.
+fn has_native_insertion(item: &CompletionItem) -> bool {
+    item.data
+        .as_ref()
+        .and_then(|data| data.get(RESOLVE_DATA)?.get("item"))
+        .is_some_and(|raw| {
+            ["insertText", "textEdit", "additionalTextEdits"]
+                .into_iter()
+                .any(|key| raw.get(key).is_some_and(|value| !value.is_null()))
+        })
+}
+
 pub(super) struct ImportContext {
     bound: HashSet<String>,
     position: Position,
@@ -195,7 +210,7 @@ pub(super) fn add_vue_import_edits(
             && item.insert_text.is_none()
             && item.text_edit.is_none()
             && item.additional_text_edits.is_none()
-            && !super::CompletionService::has_native_insertion(item)
+            && !has_native_insertion(item)
             && let Some(snippet) = macros.iter().find(|snippet| snippet.label == item.label)
         {
             item.insert_text = snippet.insert_text.clone();

@@ -8,32 +8,17 @@ use serde_json::{Value, json};
 use tower_lsp::lsp_types::{CompletionItem, Url};
 use vize_canon::{CorsaBridge, LspCompletionItem};
 
-use super::CompletionService;
+use super::{CompletionService, imports::RESOLVE_DATA};
 use crate::{
     ide::{IdeContext, corsa_support},
     server::ServerState,
 };
-
-const RESOLVE_DATA: &str = "vizeCompletion";
 
 #[cfg(test)]
 mod tests;
 mod visibility;
 
 impl CompletionService {
-    /// Native edits may be withheld from authored coordinates during display.
-    /// Their presence still prevents a fallback snippet from taking ownership.
-    pub(super) fn has_native_insertion(item: &CompletionItem) -> bool {
-        item.data
-            .as_ref()
-            .and_then(|data| data.get(RESOLVE_DATA)?.get("item"))
-            .is_some_and(|raw| {
-                ["insertText", "textEdit", "additionalTextEdits"]
-                    .into_iter()
-                    .any(|key| raw.get(key).is_some_and(|value| !value.is_null()))
-            })
-    }
-
     /// Keep authored Vue labels and snippets while deferring native JSDoc.
     pub(super) fn attach_native_documentation(item: &mut CompletionItem, native: &CompletionItem) {
         if let Some(mut data) = native.data.clone()

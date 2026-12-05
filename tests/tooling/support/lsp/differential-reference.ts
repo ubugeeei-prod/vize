@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import os from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { sourceSessionUnsupportedLegacy } from "../../../differential/lsp-source-sessions.ts";
 import { lspWorkspace } from "../../../differential/lsp-workspace.ts";
 import { expectedLspSymlinks } from "../../../differential/lsp-symlinks.ts";
@@ -15,6 +15,12 @@ import {
 } from "../../../differential/lsp-manifest.ts";
 import { inspectLspObservation } from "../../../differential/lsp-report.ts";
 import { decodeFrames, frameMessage } from "../../../differential/lsp-wire.ts";
+import {
+  completionNativeProducer,
+  COMPLETION_RESOLVE_IDS,
+} from "../../../differential/lsp-completion-native-witness.ts";
+import type { CompletionResolveContext } from "../../../differential/lsp-completion-resolve-successor.ts";
+import { completionReferenceWitness } from "./completion-reference.ts";
 import type {
   JsonRpcMessage,
   LspFixture,
@@ -24,7 +30,10 @@ import type {
 } from "../../../differential/lsp-types.ts";
 
 // Synthetic frames exercise validator laws, never product runtime evidence.
-export function referenceObservation(fixture: LspFixture): WireObservation {
+export function referenceObservation(
+  fixture: LspFixture,
+  completionContext?: CompletionResolveContext,
+): WireObservation {
   assert.equal(
     fixture.data.sourceSession,
     undefined,
@@ -107,6 +116,15 @@ export function referenceObservation(fixture: LspFixture): WireObservation {
     processError: null,
   };
   const streams = { client, server };
+  if (completionContext) {
+    const witness = completionReferenceWitness(
+      fixture,
+      server,
+      workspaceUri,
+      completionContext,
+    );
+    if (witness) observation.nativeCompletionWitness = witness;
+  }
   for (const stream of ["client", "server"] as const) {
     const messages = streams[stream];
     const bytes = Buffer.concat(messages.map(frameMessage));
@@ -156,7 +174,15 @@ export function referenceReport(
           native: { state: "unsupported", reason: NATIVE_REASON },
           comparison: { state: "not-compared", reason: NATIVE_REASON },
         };
-      const observation = referenceObservation(fixture);
+      const completionContext = COMPLETION_RESOLVE_IDS.some((id) => id === fixture.id)
+        ? {
+            build,
+            producer: completionNativeProducer(
+              fileURLToPath(new URL("../../../../", import.meta.url)),
+            ),
+          }
+        : undefined;
+      const observation = referenceObservation(fixture, completionContext);
       const mapping = lspWorkspace(fixture).mapping;
       return {
         id: fixture.id,
@@ -177,7 +203,7 @@ export function referenceReport(
                   symlinksAfter: expectedLspSymlinks(observation.workspaceUri, mapping.symlinks),
                 }),
           },
-          responses: inspectLspObservation(fixture, observation),
+          responses: inspectLspObservation(fixture, observation, completionContext),
         },
         native: { state: "unsupported", reason: NATIVE_REASON },
         comparison: { state: "not-compared", reason: NATIVE_REASON },
