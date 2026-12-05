@@ -296,14 +296,53 @@ jobs:
 
   selected-host-native-producer:
     if: github.event_name == 'workflow_dispatch' && inputs.host_only && inputs.target == 'darwin-arm64'
-    name: Selected native producer (darwin-arm64)
-    runs-on: blacksmith-12vcpu-macos-15
-    timeout-minutes: 30
-    strategy:
-      matrix:
-        include:
-          - runner: blacksmith-12vcpu-macos-15
-            target: darwin-arm64
-            msvc_arch: amd64
-    env: *native-host-env
-    steps: *native-host-steps
+    name: Temporary props destructure native option verification only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_BUILD_JOBS: "2"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
+        with:
+          version: 1.8.0
+          node-version-file: package.json
+          run-install: false
+          cache: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: "1.100.0" }
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with: { wild-version: "0.9.0" }
+      - name: Record the unchanged product source and install frozen test dependencies
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/props-native-verify"
+          git rev-parse HEAD > "$RUNNER_TEMP/props-native-verify/source-sha.txt"
+          git diff --name-status ff4588e217555415f044b8a1fb7876434b514f09 HEAD > "$RUNNER_TEMP/props-native-verify/product-source-diff.txt"
+          git status --porcelain > "$RUNNER_TEMP/props-native-verify/status-before.txt"
+          rustc -Vv > "$RUNNER_TEMP/props-native-verify/toolchain.txt"
+          vp install --frozen-lockfile --prefer-offline --filter vize-workspace --filter '{./npm/builder/vite}...' --filter '{./npm/native}...'
+      - name: Build the actual native with the public ci script and its normal features
+        shell: bash
+        run: |
+          set -o pipefail
+          node npm/native/scripts/build-ci.mjs --request-ci-capture
+          vp run --filter ./npm/native build:ci 2>&1 | tee "$RUNNER_TEMP/props-native-verify/native-build.log"
+          node npm/native/scripts/native-build-receipt.mjs > "$RUNNER_TEMP/props-native-verify/native-receipt.json"
+          git diff -- npm/native/index.d.ts > "$RUNNER_TEMP/props-native-verify/generated-types.diff"
+      - name: Execute the actual public option matrix and exact CLI module comparison
+        shell: bash
+        run: |
+          set -o pipefail
+          node --test npm/builder/vite/src/plugin/props-destructure-mode.test.ts 2>&1 | tee "$RUNNER_TEMP/props-native-verify/options-matrix.log"
+      - name: Retain complete native source and runtime evidence even on failure
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: props-native-verify-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/props-native-verify/
+            npm/native/.artifacts/native/formatter-history/ci/**
+          if-no-files-found: error
+          retention-days: 7
