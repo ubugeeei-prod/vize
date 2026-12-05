@@ -37,7 +37,7 @@ surfaces and are not routine CI-refactor targets.
 | 08    | [Builders and framework integrations](#08-builders-and-framework-integrations)         | 14        |
 | 09    | [Lint, format, and developer tooling](#09-lint-format-and-developer-tooling)           | 4         |
 | 10    | [Applications and UI packages](#10-applications-and-ui-packages)                       | 3         |
-| 11    | [Security, maintenance, and documentation](#11-security-maintenance-and-documentation) | 10        |
+| 11    | [Security, maintenance, and documentation](#11-security-maintenance-and-documentation) | 11        |
 
 ## 01 Pull request orchestration
 
@@ -249,15 +249,16 @@ Security audits, dependency upkeep, scheduled maintenance, docs, and repository 
 
 [Edit the Pkl sources](../../tools/config/pkl/workflows/maintenance/)
 
-| ID    | Workflow                      | File                                                                       |
-| ----- | ----------------------------- | -------------------------------------------------------------------------- |
-| 11.01 | Release dependency audit      | [`11-dependency-audit.yml`](./11-dependency-audit.yml)                     |
-| 11.02 | Docs build                    | [`11-docs-build.yml`](./11-docs-build.yml)                                 |
-| 11.03 | Fuzz                          | [`11-fuzz.yml`](./11-fuzz.yml)                                             |
-| 11.04 | Miri                          | [`11-miri.yml`](./11-miri.yml)                                             |
-| 11.05 | Sticky disk maintenance       | [`11-sticky-disk.yml`](./11-sticky-disk.yml)                               |
-| 11.06 | Workflow health report        | [`11-workflow-health.yml`](./11-workflow-health.yml)                       |
-| 11.07 | Zizmor                        | [`11-zizmor.yml`](./11-zizmor.yml)                                         |
-| 11.08 | Clean obsolete merge groups   | [`cleanup-obsolete-merge-groups.yml`](./cleanup-obsolete-merge-groups.yml) |
-| 11.09 | Deploy docs                   | [`deploy-docs.yml`](./deploy-docs.yml)                                     |
-| 11.10 | Language project fixture laws | [`language-project-fixtures.yml`](./language-project-fixtures.yml)         |
+| ID    | Workflow                         | File                                                                       |
+| ----- | -------------------------------- | -------------------------------------------------------------------------- |
+| 11.01 | Release dependency audit         | [`11-dependency-audit.yml`](./11-dependency-audit.yml)                     |
+| 11.02 | Development dependency inventory | [`11-development-inventory.yml`](./11-development-inventory.yml)           |
+| 11.03 | Docs build                       | [`11-docs-build.yml`](./11-docs-build.yml)                                 |
+| 11.04 | Fuzz                             | [`11-fuzz.yml`](./11-fuzz.yml)                                             |
+| 11.05 | Miri                             | [`11-miri.yml`](./11-miri.yml)                                             |
+| 11.06 | Sticky disk maintenance          | [`11-sticky-disk.yml`](./11-sticky-disk.yml)                               |
+| 11.07 | Workflow health report           | [`11-workflow-health.yml`](./11-workflow-health.yml)                       |
+| 11.08 | Zizmor                           | [`11-zizmor.yml`](./11-zizmor.yml)                                         |
+| 11.09 | Clean obsolete merge groups      | [`cleanup-obsolete-merge-groups.yml`](./cleanup-obsolete-merge-groups.yml) |
+| 11.10 | Deploy docs                      | [`deploy-docs.yml`](./deploy-docs.yml)                                     |
+| 11.11 | Language project fixture laws    | [`language-project-fixtures.yml`](./language-project-fixtures.yml)         |
