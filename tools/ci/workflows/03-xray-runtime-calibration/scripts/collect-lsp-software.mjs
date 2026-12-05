@@ -21,6 +21,11 @@ fs.copyFileSync(server,path.join(out,'vize-symbols'));
 const sections=capture('readelf',['-SW',server]);
 assert(sections.includes('.symtab')&&sections.includes('.debug_line'));
 fs.writeFileSync(path.join(out,'elf-sections.txt'),sections);
+fs.writeFileSync(path.join(out,'elf-notes.txt'),capture('readelf',['-n',server]));
+fs.writeFileSync(path.join(out,'kernel-kallsyms.txt'),fs.readFileSync('/proc/kallsyms'));
+identity.kernelSymbols={sha256:hash(path.join(out,'kernel-kallsyms.txt')),scope:'Original recording host; preserve ephemeral kernel addresses for offline symbolization'};
+identity.recordBuildIdPostprocessing='disabled with --no-buildid and --no-buildid-cache; complete image hashes and ELF notes are retained independently';
+identity.recordings=[];save();
 const artifacts=fs.readFileSync(path.join(out,'build.jsonl'),'utf8').split('\n').filter(l=>l.startsWith('{')).map(l=>JSON.parse(l));
 const own=artifacts.filter(a=>a.reason==='compiler-artifact'&&a.executable&&a.target.name==='vize');assert.equal(own.length,1);assert(!own[0].features.includes('profiling'));identity.cargoArtifact=own[0];save();
 
@@ -35,8 +40,14 @@ identity.recordedChildEnvironmentNames=Object.keys(env).sort();save();
 const initialMaps=perfMaps();
 function run(label,command,args){
   const data=path.join(out,label+'.data');
-  const result=spawnSync(perf,['record','-e','cpu-clock','-F','99','--call-graph','dwarf,8192','--inherit','-o',data,'--','taskset','-c',label==='lsp'?'0-7':'0',command,...args],{cwd,env,encoding:'utf8',timeout:2_100_000,maxBuffer:32*1024*1024});
+  const started=performance.now(),startedUtc=new Date().toISOString();
+  // perf's default build-id post-pass resolves callchains and can repeatedly
+  // invoke addr2line on Rust DWARF. Sampling needs neither that pass nor its
+  // shared cache; actual images are hashed above and decoded with --no-inline.
+  const result=spawnSync(perf,['record','--no-buildid','--no-buildid-cache','-e','cpu-clock','-F','99','--call-graph','dwarf,8192','--inherit','-o',data,'--','taskset','-c',label==='lsp'?'0-7':'0',command,...args],{cwd,env,encoding:'utf8',timeout:600_000,maxBuffer:32*1024*1024});
   fs.writeFileSync(path.join(out,label+'.stdout'),result.stdout??'');fs.writeFileSync(path.join(out,label+'.stderr'),result.stderr??'');
+  identity.recordings.push({label,startedUtc,finishedUtc:new Date().toISOString(),elapsedMs:performance.now()-started,status:result.status,signal:result.signal,error:result.error?.message});save();
+  for(const name of perfMaps())if(!initialMaps.has(name)&&fs.existsSync(path.join('/tmp',name)))fs.copyFileSync(path.join('/tmp',name),path.join(out,name+'.txt'));
   assert.ifError(result.error);assert.equal(result.status,0,`${label}: ${result.stderr}`);return data;
 }
 function rename(profile){
