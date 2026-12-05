@@ -448,6 +448,9 @@ mod tests;
 mod unused_props_tests;
 
 #[cfg(test)]
+mod slot_outlet_diagnostic_tests;
+
+#[cfg(test)]
 mod unknown_options_tests;
 
 #[cfg(test)]

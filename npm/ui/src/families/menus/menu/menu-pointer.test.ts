@@ -101,7 +101,7 @@ test("pointer grace expires after its delay", async () => {
 
 test("entering the submenu clears the grace; clicking outside every menu closes the tree", async () => {
   const log: string[] = [];
-  mountMenu(MenuFixture, { props: { log } });
+  mountMenu(MenuFixture, { props: { onLog: (entry: string) => log.push(entry) } });
   await openByPointer();
   pointer(item("Share"), "pointermove");
   await settle();
@@ -128,7 +128,7 @@ test("pointer-down inside the parent menu closes only the submenu", async () => 
 
 test("clicking a submenu item selects it and closes every level", async () => {
   const log: string[] = [];
-  mountMenu(MenuFixture, { props: { log } });
+  mountMenu(MenuFixture, { props: { onLog: (entry: string) => log.push(entry) } });
   await openByPointer();
   pointer(item("Share"), "pointermove");
   await settle();

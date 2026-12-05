@@ -3923,6 +3923,132 @@
       ]
     },
     {
+      "id": "formatter/sfc/opaque-script-language",
+      "state": "active",
+      "targets": [
+        "fmt"
+      ],
+      "inputs": {
+        "root": "sfc-opaque-script-language",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "sha256": "2366ec05d6f9d3e77b7e66b3f8ad28eff4e1c6cc76db6890b976869712cbaace",
+            "role": "entry",
+            "kind": "vue",
+            "runtimeFileName": "App.vue"
+          }
+        ],
+        "config": [
+          {
+            "path": "vize.config.json",
+            "sha256": "62eb601bf81800462e717cb05f449b4104dfe402db4c12f97477f3745a69f51a",
+            "role": "project-vue-version"
+          }
+        ]
+      },
+      "provenance": {
+        "commits": [
+          {
+            "sha": "ae7d2462076f49fdfed946c9ecc96b727e0111ae",
+            "role": "pre-fix-base",
+            "paths": [
+              "crates/vize_glyph/src/script.rs",
+              "crates/vize_glyph/src/formatter/script_block.rs"
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "kind": "repository-authored-regression",
+            "path": "crates/vize_glyph/tests/sfc_opaque_script_language.rs",
+            "symbol": "coffee_strings_keep_their_authored_interpolation_semantics"
+          }
+        ]
+      },
+      "witnesses": [
+        {
+          "path": "crates/vize_glyph/tests/sfc_opaque_script_language.rs",
+          "symbol": "coffee_strings_keep_their_authored_interpolation_semantics",
+          "executor": "rust-test",
+          "asserts": [
+            "full-output-bytes",
+            "FormatResult.changed",
+            "idempotence"
+          ],
+          "limitations": [
+            "The CLI fixture covers default indentation. The Rust witness file covers outer indentation, backticks and known language formatting."
+          ]
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "coffee-script"
+            ],
+            "selector": "An unsupported CoffeeScript script body must retain single quotes and statement syntax."
+          }
+        ]
+      },
+      "adapters": {
+        "legacy": "formatter-cli-v1",
+        "native": null,
+        "reasons": {
+          "legacy": "Source-built formatter CLI compares the complete authored body and a three-pass fixed point.",
+          "native": "No verified native formatter adapter; unsupported is nonpass."
+        }
+      },
+      "expectations": {
+        "legacy": {
+          "state": "pending",
+          "artifacts": [
+            {
+              "path": "sfc-opaque-script-language/reference.expected.txt",
+              "sha256": "2366ec05d6f9d3e77b7e66b3f8ad28eff4e1c6cc76db6890b976869712cbaace",
+              "role": "repository-authored-regression-reference",
+              "provenance": {
+                "path": "crates/vize_glyph/tests/sfc_opaque_script_language.rs",
+                "symbol": "coffee_strings_keep_their_authored_interpolation_semantics",
+                "assertion": "Unknown script languages retain their syntax instead of entering the TypeScript formatter."
+              },
+              "mediaType": "text/x-vue",
+              "runtimeFileName": "App.vue"
+            }
+          ],
+          "contract": "formatter-byte-output-v1",
+          "fields": [
+            "reference-full-output-bytes",
+            "candidate-cli-output-bytes",
+            "3-pass-idempotence"
+          ],
+          "missingFields": [
+            "structured-FormatResult.changed is not compared by the CLI adapter"
+          ],
+          "referenceState": "independently-authored-complete-output; exact-source Actions required"
+        }
+      },
+      "comparison": {
+        "contract": "formatter-byte-output-v1",
+        "requiredFacets": [
+          "full-output-bytes",
+          "idempotence"
+        ],
+        "transportMappings": []
+      },
+      "scenarios": [
+        {
+          "id": "initial",
+          "inputRef": "App.vue",
+          "operations": []
+        }
+      ]
+    },
+    {
       "id": "formatter/sfc/plain-style-nested-comments",
       "state": "active",
       "targets": [

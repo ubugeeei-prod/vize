@@ -64213,6 +64213,51 @@
       }
     },
     {
+      "id": "typechecker/content-mapper-slot-outlet-required-props",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "content_mapper_tsgo_cli::slot_outlet_required_props::standard_tsgo_reports_missing_required_slot_payload_members",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "content-mapper-slot-outlet-required-props/tsconfig.json.txt",
+          "sha256": "a89acccf06397ccf9b24f37274614ddc46a81aac6c9d577fc616f41998e6ed7a"
+        },
+        {
+          "file": "src/Missing.vue",
+          "path": "content-mapper-slot-outlet-required-props/src/Missing.vue.txt",
+          "sha256": "2fa3c44cab4d3fe92ed135d638c664625c13f8b2f1b4f495f484ce2555717edd"
+        },
+        {
+          "file": "src/Spread.vue",
+          "path": "content-mapper-slot-outlet-required-props/src/Spread.vue.txt",
+          "sha256": "07e840ed685c48903d3d38134b1e8b8d4799d60c5a5c48b0270ceba4e4e99a14"
+        },
+        {
+          "file": "src/Valid.vue",
+          "path": "content-mapper-slot-outlet-required-props/src/Valid.vue.txt",
+          "sha256": "37674a52df25fc47ccafafe4d9da9be109a609b7441b42d25dd20d1a8ed8d403"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "content_mapper_tsgo_cli::slot_outlet_required_props::standard_tsgo_reports_missing_required_slot_payload_members; standard Content Mapper diagnostic ownership for explicit/spread required slot payloads with a valid control. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/content-mapper-vue27-dialect/vue27-types",
       "state": "active",
       "targets": [
@@ -69565,6 +69610,55 @@
               "ts"
             ],
             "selector": "type_projects::tests::pinned_reference_project_is_selected_once_and_configuration_changes_reach_compilation; physically consumes all pinned project inputs through Canon ownership snapshot and SFC compile. First unrelated and later owning references, runtime bar:Object/required:false, changed config and snapshot reuse are checked. Input-only registration; no native SDK, diagnostic pack or timing qualification."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/regression/imported-props-name",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "imported-props-name/types.ts.txt",
+          "sha256": "ed972a17cf8db2d2a6e109fa86409610595f67a3c945fb920d427d9094462c7f",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "imported-props-name/PlainImport.vue.txt",
+          "sha256": "504251712f381f226c37c5c52ec70748db91ba6281ce580d1e23df08947ed4bf",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "imported-props-name/ValueImport.vue.txt",
+          "sha256": "20f1bc7224e743007b7174aafe1ab44c315aae729f3360a8d71e0d0e607614db",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "imported-props-name/LocalUse.vue.txt",
+          "sha256": "86a6643c4d2c7dd5db5ed32ceb4db1af1d3eba1bcef38ff1182e553a680c2276",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "imported-props-name/App.vue.txt",
+          "sha256": "a89cad395165f180ae734779fc4e9341798c9ff547ed8207847f1fdb829f4e50",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::imported_props_name::an_imported_props_name_is_never_redeclared_by_the_contract; a Props interface imported without the type keyword, a Props value import beside an unrelated defineProps and an imported Props used only locally, pinned and physically consumed; expected rows are vue-tsc 3.3.14's two consumer prop errors. Input-only registration, no diagnostic pack."
           }
         ]
       }

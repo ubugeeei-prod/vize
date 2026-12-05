@@ -147,6 +147,14 @@ jobs:
           VIZE_RELEASE_MACOS_RUNNER: "${{ vars.VIZE_RELEASE_MACOS_RUNNER }}"
         run: node tools/support/github/release-platforms.ts github-output "$RELEASE_TAG"
 
+  dependency-audit:
+    needs: version
+    if: ${{ needs.version.outputs.sha != '' }}
+    uses: ./.github/workflows/11-dependency-audit.yml
+    permissions:
+      contents: read
+    with:
+      source: ${{ needs.version.outputs.sha }}
   build-cli:
     name: Build CLI - ${{ matrix.settings.target }}
     needs: version
@@ -511,6 +519,7 @@ jobs:
     needs:
       [
         version,
+        dependency-audit,
         smoke,
         smoke-glibc-floor,
         smoke-editor-artifacts,
@@ -551,8 +560,8 @@ jobs:
   # The pre-stamp check is not reused as admission evidence.
   publication-quota:
     name: Admit the immutable release publication
-    needs: [version, tag]
-    if: ${{ always() && needs.version.result == 'success' && (inputs.npm_resume_run != '' || needs.tag.result == 'success') }}
+    needs: [version, tag, dependency-audit]
+    if: ${{ always() && needs.version.result == 'success' && needs.dependency-audit.result == 'success' && (inputs.npm_resume_run != '' || needs.tag.result == 'success') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions: { contents: read, actions: read }

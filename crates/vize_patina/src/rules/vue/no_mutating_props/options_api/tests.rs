@@ -184,7 +184,6 @@ fn shadowed_object_assign_never_inherits_the_global_mutator() {
     for prefix in [
         "const Object = foreign;",
         "import Object from 'foreign';",
-        "function unrelated(Object) {}",
         "const { Object } = foreign;",
     ] {
         let source = format!(
@@ -403,5 +402,34 @@ fn mixed_blocks_preserve_complete_existing_packets_and_utf8_byte_offsets() {
     assert_eq!(
         packet(&configured(false).lint_sfc(&source, "Mixed.vue")),
         wanted
+    );
+}
+
+#[test]
+fn unrelated_object_bindings_do_not_hide_global_mutators_in_inherited_arrows() {
+    let source = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/linter/standalone-props-mutations/ReviewObject.vue.txt"
+    ));
+    let first = diagnostic(
+        source,
+        "Object.assign(this.state, { count: 1 })",
+        "state",
+        "in <script>",
+    );
+    let arrow = diagnostic(
+        source,
+        "Object.assign(this.state, { count: 2 })",
+        "state",
+        "in <script>",
+    );
+    let direct = diagnostic(source, "this.state = { count: 4 }", "state", "in <script>");
+    assert_eq!(
+        packet(&configured(false).lint_sfc(source, "Object.vue")),
+        expected("Object.vue", vec![first, arrow, direct.clone()])
+    );
+    assert_eq!(
+        packet(&configured(true).lint_sfc(source, "Object.vue")),
+        expected("Object.vue", vec![direct])
     );
 }

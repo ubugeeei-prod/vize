@@ -134,6 +134,26 @@ The [Vite plugin guide](../guide/vite-plugin.md#compiler-options) describes each
 
 Nuxt's `vue.compilerOptions.whitespace` and `vue.compilerOptions.comments` reach Vize as defaults; `vue.compiler` in `vite.config.*` and `vize.compiler` override them. Any other `vue.compilerOptions` key keeps Nuxt's Vue compiler and prints a warning.
 
+### Nuxt template diagnostics compatibility
+
+When Nuxt's `experimental.templateDiagnostics` is enabled, Vize forwards its template findings to Nuxt's own diagnostics transform. By default, Vize looks in `vue.compilerOptions.nodeTransforms` first, then in the older `vite.vue.template.compilerOptions.nodeTransforms`. This supports both sides of [Nuxt's compiler options change](https://github.com/nuxt/nuxt/pull/37376) without matching release versions.
+
+To select a location explicitly, set `vize.compatibility.templateDiagnosticsSource`:
+
+```ts
+export default defineNuxtConfig({
+  modules: ["@vizejs/nuxt"],
+  experimental: { templateDiagnostics: true },
+  vize: {
+    compatibility: {
+      templateDiagnosticsSource: "auto", // "auto" (default), "vue", or "vite"
+    },
+  },
+});
+```
+
+`"vue"` reads only `vue.compilerOptions`; `"vite"` reads only `vite.vue.template.compilerOptions`. Neither explicit mode falls back to the other location. Nuxt's `experimental.templateDiagnostics` still controls whether diagnostics run.
+
 ### Lint
 
 With `lint` enabled, the module writes `.oxlint.vize.json` to the project root. It is the Oxlint counterpart of the configuration that `@nuxt/eslint` generates: rule blocks that match your Nuxt version and directories. Add the file to `.gitignore`.

@@ -108,6 +108,15 @@ pub trait Rule: Send + Sync {
         None
     }
 
+    /// Borrow this configured instance's standalone-module AST callback.
+    /// The module entry supplies its shared parse without claiming SFC ownership.
+    fn as_module_script_rule(
+        &self,
+        _source: &str,
+    ) -> Option<&dyn crate::rules::script::ScriptRule> {
+        None
+    }
+
     /// Project this rule onto the zero-copy markup IR, when it has a
     /// cross-backend [`MarkupRule`] implementation.
     ///

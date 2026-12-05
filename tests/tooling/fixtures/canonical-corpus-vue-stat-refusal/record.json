@@ -1,0 +1,12 @@
+{
+  "schema": "vize.canonical-vue-stat-refusal-counterexample.v1",
+  "qualification": "failed real Linux unit observation; no corpus completion or later proof credit",
+  "run": 47462071736,
+  "job": 145489975467,
+  "artifact": 15907572286,
+  "artifactZipSha256": "d8a28ac1ba07c91686585ea8e78158d82c50afe72386280e1088062db5d3d759",
+  "source": "e59bffa5ecca0d37d436cd7ea964b811d8a64165",
+  "main": "39e1df2b5f25ffa41b73b183571f01ce152df4d4",
+  "rawSha256": "4684b7c356ec89d95f46e199c7b2a846cad96aff9c16b1632e4a814de5f9b312",
+  "fixtureSha256": "3c2c9e6b75c460a6cbf3f14ee0ee59dcedbd96c5c0b8500b7a07c3411347c3ae"
+}

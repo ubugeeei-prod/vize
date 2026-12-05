@@ -1,6 +1,8 @@
 import "../../../../ci/lib/Actions.pkl" as ci
 
-`runs-on` = ci.linuxValidation
+// Formatting needs no build cache or native compilation. Keep the required check
+// out of the source-validation pool's build queue.
+`runs-on` = "ubuntu-24.04"
 `timeout-minutes` = 10
 steps = new Listing {
   ci.use(ci.checkout)

@@ -1,0 +1,5 @@
+<script setup lang="ts">
+type Object = { custom: boolean }
+const props = defineProps(['open'])
+Object.assign(props, { open: false })
+</script>

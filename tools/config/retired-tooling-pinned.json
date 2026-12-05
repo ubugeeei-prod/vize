@@ -37,6 +37,8 @@
     "tests/tooling/support/setup-scope-await-maps.mjs": "tests/tooling/support/setup-scope-await.mjs",
     "tests/tooling/support/setup-scope-await.mjs": "tests/_fixtures/differential/typechecker/empty-vue-star-exports/malformed-membership/provider-qualification-lockfile-update-11542.json",
     "tools/support/compat/fixtures/lint-divergence-baseline.mjs": "tests/tooling/patina-use-v-on-exact-oracle.test.mjs",
+    "tools/support/compat/github/canonical-corpus-finite-walk.mjs": "tools/support/compat/github/canonical-corpus-native-walk.ts",
+    "tools/support/compat/github/canonical-corpus-inventory.mjs": "tools/support/compat/github/canonical-corpus-native-walk.ts",
     "tools/support/compat/github/empty-vue-star-listing-source.mjs": "tests/tooling/empty-vue-star-component-read-source.test.mjs",
     "tools/support/compat/npm/smoke-release-init-fresh.mjs": "tools/support/compat/npm/smoke-release-init-typecheck.mjs",
     "tools/support/compat/npm/smoke-release-init-typecheck.mjs": "tests/tooling/release/release-smoke-init-typecheck.test.ts",

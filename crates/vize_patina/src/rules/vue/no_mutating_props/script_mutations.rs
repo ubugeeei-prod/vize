@@ -5,10 +5,15 @@
 //! status. Only unresolved calls to Vue's compiler macros are accepted; a
 //! user-defined function named `defineProps` is an ordinary local initializer.
 
+mod calls;
 mod depth;
+pub(super) use calls::scoped_mutating_call_target;
 
 pub(super) use self::depth::ScriptPropMutationKind;
-use self::depth::{MutationOperation, PropBindingKind, script_mutation_kind};
+use self::depth::{
+    MutationOperation, PropBindingKind, assignment_member_depth, expression_member_depth,
+    script_mutation_kind,
+};
 
 use crate::linter::sfc_scripts::BlockSemantic;
 use oxc_ast::ast::{
@@ -23,23 +28,11 @@ use oxc_ast_visit::{
         walk_update_expression,
     },
 };
-use oxc_semantic::{Scoping, SemanticBuilder, SemanticBuilderReturn};
+use oxc_semantic::{Scoping, SemanticBuilderReturn};
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::operator::UnaryOperator;
 use oxc_syntax::symbol::SymbolId;
 use vize_l0::{FxHashMap, FxHashSet, String};
-
-const MUTATING_ARRAY_METHODS: &[&str] = &[
-    "push",
-    "pop",
-    "shift",
-    "unshift",
-    "reverse",
-    "splice",
-    "sort",
-    "copyWithin",
-    "fill",
-];
 
 pub(super) struct ScriptPropMutation {
     pub(super) target: String,
@@ -79,16 +72,18 @@ pub(super) fn find_prop_mutations<'a>(
 
 pub(super) fn find_setup_parameter_mutations(
     source: &str,
-    program: &Program<'_>,
+    scoping: &Scoping,
     function: &Function<'_>,
 ) -> Vec<ScriptPropMutation> {
-    let semantic = SemanticBuilder::new().build(program).semantic;
-    let scoping = semantic.scoping();
     let mut prop_symbols = FxHashMap::default();
     let Some(parameter) = function.params.items.first() else {
         return Vec::new();
     };
-    collect_parameter_symbols(&parameter.pattern, &mut prop_symbols, false);
+    collect_parameter_symbols(
+        &parameter.pattern,
+        &mut prop_symbols,
+        PropBindingKind::SetupObject,
+    );
     if prop_symbols.is_empty() {
         return Vec::new();
     }
@@ -110,39 +105,32 @@ pub(super) fn find_setup_parameter_mutations(
 fn collect_parameter_symbols(
     pattern: &BindingPattern<'_>,
     symbols: &mut FxHashMap<SymbolId, PropBindingKind>,
-    destructured: bool,
+    kind: PropBindingKind,
 ) {
     match pattern {
         BindingPattern::BindingIdentifier(identifier) => {
             if let Some(symbol) = identifier.symbol_id.get() {
-                symbols.insert(
-                    symbol,
-                    if destructured {
-                        PropBindingKind::Value
-                    } else {
-                        PropBindingKind::Object
-                    },
-                );
+                symbols.insert(symbol, kind);
             }
         }
         BindingPattern::ObjectPattern(object) => {
             for property in &object.properties {
-                collect_parameter_symbols(&property.value, symbols, true);
+                collect_parameter_symbols(&property.value, symbols, PropBindingKind::SetupValue);
             }
             if let Some(rest) = &object.rest {
-                collect_parameter_symbols(&rest.argument, symbols, false);
+                collect_parameter_symbols(&rest.argument, symbols, PropBindingKind::SetupRest);
             }
         }
         BindingPattern::ArrayPattern(array) => {
             for element in array.elements.iter().flatten() {
-                collect_parameter_symbols(element, symbols, true);
+                collect_parameter_symbols(element, symbols, PropBindingKind::SetupValue);
             }
             if let Some(rest) = &array.rest {
-                collect_parameter_symbols(&rest.argument, symbols, true);
+                collect_parameter_symbols(&rest.argument, symbols, PropBindingKind::SetupRest);
             }
         }
         BindingPattern::AssignmentPattern(assignment) => {
-            collect_parameter_symbols(&assignment.left, symbols, destructured)
+            collect_parameter_symbols(&assignment.left, symbols, kind)
         }
     }
 }
@@ -316,6 +304,7 @@ impl MutationCollector<'_> {
             target.span(),
             mutation_span,
             MutationOperation::Assign,
+            assignment_member_depth(target),
         );
     }
 
@@ -329,6 +318,7 @@ impl MutationCollector<'_> {
             target.span(),
             mutation_span,
             MutationOperation::Assign,
+            expression_member_depth(target),
         );
     }
 
@@ -342,6 +332,7 @@ impl MutationCollector<'_> {
             target.span(),
             mutation_span,
             MutationOperation::MutatingCall,
+            expression_member_depth(target),
         );
     }
 
@@ -351,6 +342,7 @@ impl MutationCollector<'_> {
         target_span: Span,
         mutation_span: Span,
         operation: MutationOperation,
+        member_depth: u8,
     ) {
         let Some(reference_id) = reference.reference_id.get() else {
             return;
@@ -362,6 +354,9 @@ impl MutationCollector<'_> {
             return;
         };
 
+        let Some(kind) = script_mutation_kind(binding_kind, operation, member_depth) else {
+            return;
+        };
         let Some(target) = self
             .source
             .get(target_span.start as usize..target_span.end as usize)
@@ -371,7 +366,7 @@ impl MutationCollector<'_> {
         self.mutations.push(ScriptPropMutation {
             target: String::from(target),
             span: mutation_span,
-            kind: script_mutation_kind(reference.name.as_str(), target, binding_kind, operation),
+            kind,
         });
     }
 }
@@ -397,7 +392,7 @@ impl<'a> Visit<'a> for MutationCollector<'_> {
     }
 
     fn visit_call_expression(&mut self, expression: &CallExpression<'a>) {
-        if let Some(target) = mutating_call_target(expression) {
+        if let Some(target) = scoped_mutating_call_target(expression, self.scoping) {
             self.record_mutating_call(target, expression.span);
         }
         walk_call_expression(self, expression);
@@ -424,44 +419,4 @@ fn root_reference<'a>(expression: &'a Expression<'a>) -> Option<&'a IdentifierRe
         }
         _ => None,
     }
-}
-
-pub(super) fn mutating_call_target<'a>(call: &'a CallExpression<'a>) -> Option<&'a Expression<'a>> {
-    let (object, property) = static_call_member(&call.callee)?;
-
-    if MUTATING_ARRAY_METHODS.contains(&property) {
-        return Some(object);
-    }
-
-    if property == "assign"
-        && is_identifier_named(object, "Object")
-        && let Some(argument) = call.arguments.first().and_then(Argument::as_expression)
-    {
-        return Some(argument);
-    }
-
-    None
-}
-
-fn static_call_member<'a>(callee: &'a Expression<'a>) -> Option<(&'a Expression<'a>, &'a str)> {
-    match callee.get_inner_expression() {
-        Expression::StaticMemberExpression(member) => {
-            Some((&member.object, member.property.name.as_str()))
-        }
-        Expression::ComputedMemberExpression(member) => match member
-            .expression
-            .get_inner_expression()
-        {
-            Expression::StringLiteral(property) => Some((&member.object, property.value.as_str())),
-            _ => None,
-        },
-        _ => None,
-    }
-}
-
-fn is_identifier_named(expression: &Expression<'_>, expected: &str) -> bool {
-    matches!(
-        expression.get_inner_expression(),
-        Expression::Identifier(identifier) if identifier.name.as_str() == expected
-    )
 }

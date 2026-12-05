@@ -120,12 +120,52 @@ fn compile(source: &str, filename: &str, scope_id: &str) -> (SfcCompileResult, b
 
 #[test]
 fn own_slotted_styles_preserve_complete_modules_and_raw_vue_html() {
+    let reviewed: serde_json::Value =
+        serde_json::from_str(fixture!("slot-scope-14442.expected.json"))
+            .expect("source-built slot-scope successors");
+    assert_eq!(reviewed.as_object().expect("successor object").len(), 3);
+    assert_eq!(
+        reviewed["sourceCommit"],
+        "cf2e9a7b50e866cf2bb3df8c55579963ae19fcad"
+    );
+    assert_eq!(
+        reviewed["issue"],
+        "https://github.com/ubugeeei-prod/vize/issues/14442"
+    );
+    let updates = reviewed["cases"]
+        .as_array()
+        .expect("closed successor inventory");
+    assert_eq!(
+        updates
+            .iter()
+            .map(|case| case["name"].as_str().expect("case name"))
+            .collect::<Vec<_>>(),
+        [
+            "forwarded-fallback-attrs",
+            "forwarded-fallback-plain",
+            "forwarded-fallback-slotted"
+        ]
+    );
     let (page, _) = compile(fixture!("page.vue"), "Page.vue", "page");
     let cases = CASES
         .iter()
         .map(|(name, source, expected)| {
             let (result, scoped) = compile(source, "Layout.vue", "layout");
-            assert_eq!(result.code.as_str(), *expected, "whole module: {name}");
+            if let Some(update) = updates
+                .iter()
+                .find(|case| case["name"].as_str() == Some(*name))
+            {
+                assert_eq!(update.as_object().expect("successor case").len(), 4);
+                assert_eq!(update["source"], *source);
+                assert_eq!(update["previousCode"], *expected, "archived module: {name}");
+                assert_eq!(
+                    serde_json::to_value(&result).expect("complete compiler result"),
+                    update["compileResult"],
+                    "all compiler facets: {name}"
+                );
+            } else {
+                assert_eq!(result.code.as_str(), *expected, "whole module: {name}");
+            }
             json!({ "name": name, "source": source, "code": result.code,
             "hasScoped": scoped, "compileResult": result,
             "incomingScope": matches!(*name, "forwarded-fallback-plain"
