@@ -49,6 +49,34 @@ fn native_checker_reports_only_the_unknown_declared_static_slot() {
             )),
         ),
         (
+            "src/HelperBound.vue",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-name/src/HelperBound.vue.txt"
+            )),
+        ),
+        (
+            "src/HelperFunction.vue",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-name/src/HelperFunction.vue.txt"
+            )),
+        ),
+        (
+            "src/HelperName.vue",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-name/src/HelperName.vue.txt"
+            )),
+        ),
+        (
+            "src/HelperPayload.vue",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-name/src/HelperPayload.vue.txt"
+            )),
+        ),
+        (
             "src/Mapped.vue",
             include_str!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
@@ -130,6 +158,9 @@ fn native_checker_reports_only_the_unknown_declared_static_slot() {
         locations,
         [
             "src/GenericConcrete.vue(4,23) TS2345",
+            "src/HelperBound.vue(5,23) TS2345",
+            "src/HelperName.vue(4,23) TS2345",
+            "src/HelperPayload.vue(4,33) TS2322",
             "src/LiteralKeysInvalid.vue(4,23) TS2345",
             "src/MappedInvalid.vue(6,23) TS2345",
             "src/MappedOpenInvalid.vue(6,23) TS2345",

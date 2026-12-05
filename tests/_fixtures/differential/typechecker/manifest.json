@@ -74329,6 +74329,26 @@
           "sha256": "d5ed67cf9553ed363375e998a36aa52f54b61e0de58536d6df077d50f5552489"
         },
         {
+          "file": "src/HelperBound.vue",
+          "path": "content-mapper-slot-name/src/HelperBound.vue.txt",
+          "sha256": "788a1e6e1d8d8b84880622e0d757d024acaa043f7a5543b7a6a807ebd7ca119e"
+        },
+        {
+          "file": "src/HelperFunction.vue",
+          "path": "content-mapper-slot-name/src/HelperFunction.vue.txt",
+          "sha256": "61a70a707b82126e64c016c5423fc8a6598d52178cddc034b24b195e1e6f4288"
+        },
+        {
+          "file": "src/HelperName.vue",
+          "path": "content-mapper-slot-name/src/HelperName.vue.txt",
+          "sha256": "883c7163a7e6b230a6ae2d1c23055e9cd89f98110cfa7b896da6506dd2802b1a"
+        },
+        {
+          "file": "src/HelperPayload.vue",
+          "path": "content-mapper-slot-name/src/HelperPayload.vue.txt",
+          "sha256": "83a89ae09380030fc548c2ddc0e63bde903901fcfec6b858783d7f1929a3b96c"
+        },
+        {
           "file": "src/LiteralKeys.vue",
           "path": "content-mapper-slot-name/src/LiteralKeys.vue.txt",
           "sha256": "778ebbdfaa6b26f10fd5d7803f6b18237d6ad7130c0c113fa569029a5ef224f7"

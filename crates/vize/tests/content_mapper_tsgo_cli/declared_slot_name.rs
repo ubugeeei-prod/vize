@@ -40,6 +40,16 @@ fn standard_tsgo_reports_only_the_unknown_declared_static_slot() {
             "src/GenericPayload.vue",
             fixture!("src/GenericPayload.vue.txt"),
         ),
+        ("src/HelperBound.vue", fixture!("src/HelperBound.vue.txt")),
+        (
+            "src/HelperFunction.vue",
+            fixture!("src/HelperFunction.vue.txt"),
+        ),
+        ("src/HelperName.vue", fixture!("src/HelperName.vue.txt")),
+        (
+            "src/HelperPayload.vue",
+            fixture!("src/HelperPayload.vue.txt"),
+        ),
         ("src/Mapped.vue", fixture!("src/Mapped.vue.txt")),
         ("src/MappedBound.vue", fixture!("src/MappedBound.vue.txt")),
         (
@@ -90,6 +100,9 @@ fn standard_tsgo_reports_only_the_unknown_declared_static_slot() {
             diagnostics,
             [
                 "src/GenericConcrete.vue(4,23) TS2345",
+                "src/HelperBound.vue(5,23) TS2345",
+                "src/HelperName.vue(4,23) TS2345",
+                "src/HelperPayload.vue(4,33) TS2322",
                 "src/LiteralKeysInvalid.vue(4,23) TS2345",
                 "src/MappedInvalid.vue(6,23) TS2345",
                 "src/MappedOpenInvalid.vue(6,23) TS2345",

@@ -11,10 +11,28 @@ const SOURCE: &str = include_str!(concat!(
 ));
 
 #[test]
+fn name_constraint_helper_cannot_capture_an_authored_generic_parameter() {
+    let source = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-name/src/HelperName.vue.txt"
+    ));
+    let result = generate_vue_content_mapper_transform(Path::new("HelperName.vue"), source)
+        .expect("generic slot outlet transform");
+    assert!(result.text.contains("type $SlotNameConstraint_1<T> ="));
+    assert!(result.text.contains(
+        "((name: keyof $Slots<$SlotNameConstraint_1<'header' | 'footer'>>): void => { void name; })(\"nope\")"
+    ));
+    assert!(!result.text.contains("type $SlotNameConstraint<T> ="));
+    assert!(result.text.contains(
+        "__vizeSlotOutlet((undefined as unknown as $Slots<$SlotNameConstraint>)[\"nope\"])"
+    ));
+}
+
+#[test]
 fn static_slot_name_check_has_a_diagnostic_only_owner_at_its_argument() {
     let result = generate_vue_content_mapper_transform(Path::new("Unknown.vue"), SOURCE)
         .expect("slot outlet transform");
-    let marker = "__vizeCheckSlotName<$Slots>(";
+    let marker = "((name: keyof $Slots): void => { void name; })(";
     let access = result.text.find(marker).expect("checked slot access") + marker.len();
     let name = SOURCE.find("name=\"nope\"").expect("authored name") + "name=\"".len();
     let owners: Vec<_> = result
