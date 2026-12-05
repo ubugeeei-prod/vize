@@ -5,8 +5,8 @@
     "tree": "8cb3178983e4c3639b17ad016cba8ce3448635e7"
   },
   "head": {
-    "sha": "67c147e0f947c19bd7abac765aaf151aff889768",
-    "tree": "51cb582dd798f67095bd6ea621d414de25922d34"
+    "sha": "d9864589c8e1b5ec05ca4497dcd96a3d908bb330",
+    "tree": "aafa381a010586a5fb5c15f2e869098a08e55ee4"
   },
   "example": "canon_template_directive_packets",
   "overlay": "crates/vize_canon/examples/canon_template_directive_packets.rs",
@@ -67,20 +67,20 @@
       "Cargo.lock": "4a14a7573c5feff07aaf0fbb289be93f0c7b25b997762e90bdbc39fa88fac947",
       ".cargo/config.toml": "ac9338171844bfa23c11452b0e67caaffe23c1adeca9109c3966ff16dcc9b8f7",
       "crates/vize_canon/src/projection/assemble/authored_rules/template_ts_directives/tests.rs": "1e5f3305908a4fb3f9ead38a8afdf76d5175791aca302ecb2155a4c412b660c3",
-      "davinci/vize_l1/src/embed/authored_program.rs": "b1b82fdac90a4f8d6eee90386e8ac3f339e20e2ae26230677805a31153021ce3",
+      "davinci/vize_l1/src/embed/authored_program.rs": "466b4cbaa89aee3061cb4161b0cae09c6687d8f7ea77d186c9ec1283388924ef",
       "davinci/vize_l1/src/markup/htmlish/parse.rs": "e6d839070f42ad80fafa7894f8f89ec413ab8968a3174eeef834a9679f8c0ecf",
       "davinci/vize_l1/src/framework/vue/version/v3/surface.rs": "815238955973066bd944c200eecb9e4749288a74755215aa22a918dd666d292b",
       "crates/vize_canon/Cargo.toml": "3be692e1c8ed10b10e7679e8233b56f3877a91b4ca90669ea3c37e01a86d51ed",
-      "crates/vize_canon/src/projection/assemble/authored_rules/template_ts_directives.rs": "6155de12313658b8d0f8fd4ef941470eb2978a36a963d992f1c1de3488525715",
+      "crates/vize_canon/src/projection/assemble/authored_rules/template_ts_directives.rs": "e14675601e587fba6a942b45dded6d52105c56d8f492f4069184ee956bb3ac4b",
       "crates/vize_canon/tests/template_directive_program_owner.rs": "609ed88b6babe24ebf367fff78a791c4f1b48c02e1a9a4a807afcd5172ea0c9b"
     }
   },
   "files": {
-    "README.txt": "80ed69d9fb231fbc366623fa8f42c35c0964223ec9347b0b85468c1ec226ebbc",
+    "README.txt": "0a01a874ac984093633767d703b323a5695d75faa0a9ea2f8e3b6df693625a69",
     "REUSED_HELPERS.txt": "3ee9edbc3bcccd56704985ffc0e24e028c433ca1e17aae1bc739d4391a6041c3",
     "capture.rs": "7e7d0c5909450530ed802a6b60979eece57a6ce47b091313c890ac5f07370bb3",
     "commands.mjs": "89f8ebdce04212ca87b96470048e11cce20311f4ee02de556f08cd2913ac16f4",
-    "contract.mjs": "429b8e81148835c1b793c0bfdffaaddb86d0aa28ab7c35161f748100cc70f9e2",
+    "contract.mjs": "bf7fb3054bcd38a6e8cb72bc678c27da59bd58824ac7c3937577c1412ca893cb",
     "contract.test.mjs": "394dde81957c12e21286c4adf43e8117dca2412c35f738a40f74093d0652bbb8",
     "controller.mjs": "c05f9b95c14609fce0816a502015e434f1ffeceba3c4c34acde5f19677b0a518",
     "custody.test.mjs": "364f4991792eaf709a71e2ad8e47d5aafce5ba425455cd3aeff888b7acce6e24",

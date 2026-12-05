@@ -3,12 +3,12 @@
   "status": "full controller review; unbuilt/unpublished/unmeasured",
   "files": {
     "README.txt": {
-      "sha256": "3f948643893847b44457cc52febf1da7ac814bca12a2ace2ecda14b251a09566",
-      "bytes": 5212
+      "sha256": "62959437e1ba59e58fdfecc2ad9aedf87a9ac891fd8927daae0197535b9670f4",
+      "bytes": 5636
     },
     "RECIPE.json": {
-      "sha256": "f17a11f6733cb210cab7b863ec8437e2d2ccfeb7092f249029ecf70f2598c860",
-      "bytes": 22727
+      "sha256": "1f5ab906f513128853673aa20c1a22f73d1dfee94110afb98fb8a6e46d8d3588",
+      "bytes": 23716
     },
     "cost.rs": {
       "sha256": "d3c3a9d3b3167765d42adb65bd1fe46f778202b5771a9ad80f4d12b5647d5b06",
@@ -19,7 +19,7 @@
       "bytes": 39486
     },
     "contract.mjs": {
-      "sha256": "4e80d89a37cd647a71155b5f1519816d9e724db20a22d173e14fd4aa6ead81dd",
+      "sha256": "e36be859304e58b2d3d2bc8213475cb9492088c61c2bad9a39ca1bd0778bf293",
       "bytes": 15708
     },
     "contract.test.mjs": {
@@ -31,8 +31,8 @@
       "bytes": 2356
     },
     "workflow.yml": {
-      "sha256": "eb2869b8982fee1f0f80c9418b099ef3f73824890048c1a07059af204d9d0393",
-      "bytes": 3985
+      "sha256": "a400c04aa061835470fb915819c8aefd84e8f74472782ed3ce57141476d3d3d4",
+      "bytes": 3984
     },
     "boundary.py": {
       "sha256": "5ae47ed37620d46e3618addb9756cd9c48d17522b8c98a2b1ab608de7f21bc04",
@@ -51,7 +51,7 @@
       "bytes": 12927
     },
     "canonical-freeze.json": {
-      "sha256": "ddd7ab3e8472c69802c026d7acfd1341104205c8e24888d65f94093c8db244a4",
+      "sha256": "ab9c4aed276640d63d5bd7e3a7e54dbd2233d3e5bfea342df3a4ef8261ab7279",
       "bytes": 5919
     },
     "harness-lib-overlay.rs": {
@@ -75,7 +75,7 @@
       "bytes": 2084
     },
     "reused-contract.mjs": {
-      "sha256": "429b8e81148835c1b793c0bfdffaaddb86d0aa28ab7c35161f748100cc70f9e2",
+      "sha256": "bf7fb3054bcd38a6e8cb72bc678c27da59bd58824ac7c3937577c1412ca893cb",
       "bytes": 19106
     },
     "reused-original-thirteen-tests.rs": {

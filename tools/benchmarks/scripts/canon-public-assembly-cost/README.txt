@@ -1,10 +1,13 @@
 Canon public assembly FIRST cost controller: review source only.
 No local Cargo, Rust product execution, Valgrind, timing, publication or dispatch.
 
-Product PR14461 stays DRAFT at67c147e0f947c19bd7abac765aaf151aff889768.
+Product PR14461 stays DRAFT atd9864589c8e1b5ec05ca4497dcd96a3d908bb330.
 Same-parent baseline efbb9f64224fcfedea5ad3d39dd02bed3af7af6d.
-Owning Check47477769273 passed54jobs/11plannedskips; bounded functional first
-run47473835540 has independent dual CLEAR. None supplies performance credit.
+Historical source67c Check47477769273 passed54jobs/11plannedskips and
+functional47473835540 had independent dual CLEAR. First source67c cost47496123748
+completed23976 but retained87Ir holds and45positive native wall medians; earlier
+47493133519 hash-format compile failure retained0cost samples. No old timing is
+replayed. New sourced986 needs its own original controls and full fixed schedule.
 
 Actual new source to review:
  cost.rs: one entire public assemble_diagnostics call, complete returned Vec
@@ -21,10 +24,12 @@ Actual new source to review:
  workflow.yml: replacement body of the already registered scratch workflow
           .github/workflows/shipped-profile-measure.yml on a separate branch.
 
-Existing canonical functional package remains byte-identical at
- tools/benchmarks/scripts/canon-template-directive-functional/.
+Canonical functional source head/tree/selected-file bindings and README are
+mechanically rebound at tools/benchmarks/scripts/canon-template-directive-functional/.
+All original test/control/capture/input/oracle and controller bytes are unchanged;
+only its contract head/tree constants and freeze metadata change.
 New package belongs at tools/benchmarks/scripts/canon-public-assembly-cost/.
-Original36 custody/profile controls run unchanged. New Node10 grouped contract
+Original36 custody/profile controls run unchanged. New Node11 grouped contract
 controls, boundary2positive/23refusals and counter14positive/71refusals run
 without native products. These are controls, not a performance pilot.
 

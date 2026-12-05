@@ -2,8 +2,8 @@ Canon template directive functional custody — scratch driver, no performance q
 
 Reviewed product pair:
 base efbb9f64224fcfedea5ad3d39dd02bed3af7af6d / tree8cb3178983e4c3639b17ad016cba8ce3448635e7
-head67c147e0f947c19bd7abac765aaf151aff889768 / tree51cb582dd798f67095bd6ea621d414de25922d34
-The candidate contains only the reviewed three-file L1 raw Program ownership proposal. Full-template Atelier refusal, raw SourceType::ts() Unambiguous semantics, all13 original test sources/oracles and the comment/retention tail remain unchanged. No legacy dependency or fallback is removed. This driver and workflow are scratch-only, not product additions.
+headd9864589c8e1b5ec05ca4497dcd96a3d908bb330 / treeaafa381a010586a5fb5c15f2e869098a08e55ee4
+The candidate contains only the reviewed four-file L1 raw Program ownership proposal. Full-template Atelier refusal, raw SourceType::ts() Unambiguous semantics, all13 original test sources/oracles and the comment/retention tail remain unchanged. No legacy dependency or fallback is removed. This driver and workflow are scratch-only, not product additions.
 
 Scope and authority
 
