@@ -80,6 +80,31 @@ export function nativeLatencySummary(samples: Record<Arm, number[]>) {
   };
 }
 
+export function committedNativeLatencyPlan(options: {
+  plan: string;
+  source: SourcePair;
+  driver: string;
+  driverRoot: string;
+}) {
+  assert.match(options.driver, /^[a-f0-9]{40}$/u);
+  const plan = nativeLatencyPlan(JSON.parse(readFileSync(options.plan, "utf8")), options.source);
+  const planSha256 = sha256(options.plan);
+  const planPathAtDriver = relative(options.driverRoot, resolve(options.plan));
+  assert.ok(!planPathAtDriver.startsWith("..") && planPathAtDriver.length > 0);
+  const git = (args: string[]) => {
+    const result = spawnSync("git", ["-C", options.driverRoot, ...args]);
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, "freeze the plan in the driver commit before dispatch");
+    return result.stdout;
+  };
+  assert.equal(git(["rev-parse", "HEAD"]).toString().trim(), options.driver);
+  assert.deepEqual(
+    git(["show", `${options.driver}:${planPathAtDriver}`]),
+    readFileSync(options.plan),
+  );
+  return { plan, planSha256, planPathAtDriver };
+}
+
 export function collectNativeLatencyStudy(options: {
   baseBin: string;
   headBin: string;
@@ -94,22 +119,15 @@ export function collectNativeLatencyStudy(options: {
 }) {
   assert.equal(process.platform, "linux");
   const source = { base: options.baseSource, head: options.headSource };
-  const plan = nativeLatencyPlan(JSON.parse(readFileSync(options.plan, "utf8")), source);
-  const planSha256 = sha256(options.plan);
   const driver = process.env.DRIVER_SHA;
   assert.match(driver ?? "", /^[a-f0-9]{40}$/u);
   const driverRoot = fileURLToPath(new URL("../../../", import.meta.url));
-  const planPathAtDriver = relative(driverRoot, resolve(options.plan));
-  assert.ok(!planPathAtDriver.startsWith("..") && planPathAtDriver.length > 0);
-  const committedPlan = spawnSync("git", [
-    "-C",
+  const { plan, planSha256, planPathAtDriver } = committedNativeLatencyPlan({
+    plan: options.plan,
+    source,
+    driver: driver!,
     driverRoot,
-    "show",
-    `${driver}:${planPathAtDriver}`,
-  ]);
-  assert.ifError(committedPlan.error);
-  assert.equal(committedPlan.status, 0, "freeze the plan in the driver commit before dispatch");
-  assert.deepEqual(committedPlan.stdout, readFileSync(options.plan));
+  });
   assert.ok(options.backend && options.vueDir && options.buildReceipts);
   const input = resolve(options.inputDir),
     out = resolve(options.out);

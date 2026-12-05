@@ -34,8 +34,8 @@ fixed-guest instruction/allocator ceilings and every prior adverse observation
 remain. CPU, simultaneous aggregate memory and shipping-profile qualification have
 separate scope.
 
-The implementation's source-plan/count, full-pair retention and existing observation
-controls pass15 local Node tests. A final-source plan has not been selected, and this
+The implementation's original Git-plan/driver identity, source-plan/count, full-pair retention and existing observation
+controls pass16 local Node tests. A final-source plan has not been selected, and this
 mode has not been dispatched. After CI repair #14425 actually merges, compose the
 then-current main with the binding repair, freeze both source SHAs in the plan,
 include the protocol test in the hosted pre-build controls, and dispatch that frozen

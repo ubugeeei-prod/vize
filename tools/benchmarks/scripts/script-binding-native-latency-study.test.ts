@@ -1,7 +1,85 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 import { latencyOrders } from "./script-binding-latency-study.ts";
-import { nativeLatencyPlan, nativeLatencySummary } from "./script-binding-native-latency-study.ts";
+import {
+  committedNativeLatencyPlan,
+  nativeLatencyPlan,
+  nativeLatencySummary,
+} from "./script-binding-native-latency-study.ts";
+
+void test("the original Git plan and driver HEAD must match before timing eligibility", () => {
+  const root = mkdtempSync(join(tmpdir(), "vize-native-plan-"));
+  const outside = mkdtempSync(join(tmpdir(), "vize-native-plan-outside-"));
+  try {
+    const fixtureEnv = {
+      PATH: process.env.PATH,
+      GIT_CONFIG_NOSYSTEM: "1",
+      GIT_CONFIG_GLOBAL: "/dev/null",
+      LC_ALL: "C",
+    };
+    const git = (...args: string[]) => {
+      const run = spawnSync(
+        "git",
+        [
+          "-C",
+          root,
+          "-c",
+          "commit.gpgsign=false",
+          "-c",
+          "core.hooksPath=/dev/null",
+          "-c",
+          "user.name=Fixture",
+          "-c",
+          "user.email=fixture@example.invalid",
+          ...args,
+        ],
+        { encoding: "utf8", env: fixtureEnv },
+      );
+      assert.equal(run.status, 0, run.stderr);
+      return run.stdout.trim();
+    };
+    const source = { base: "a".repeat(40), head: "b".repeat(40) };
+    const value = {
+      schema: "vize.native-latency-plan",
+      version: 1,
+      source,
+      lane: "check-max",
+      blocks: 32,
+      corpusSfcFiles: 1000,
+    };
+    const bytes = JSON.stringify(value) + "\n";
+    const plan = join(root, "plan.json");
+    writeFileSync(plan, bytes);
+    git("init", "--quiet");
+    git("add", "plan.json");
+    git("commit", "--quiet", "-m", "test: freeze native latency fixture");
+    const driver = git("rev-parse", "HEAD");
+    const options = { plan, source, driver, driverRoot: root };
+    assert.deepEqual(committedNativeLatencyPlan(options).plan, value);
+    writeFileSync(plan, JSON.stringify(value, null, 2) + "\n");
+    assert.throws(
+      () => committedNativeLatencyPlan(options),
+      "even changed serialization is refused",
+    );
+    writeFileSync(plan, bytes);
+    const external = join(outside, "plan.json");
+    writeFileSync(external, bytes);
+    assert.throws(() => committedNativeLatencyPlan({ ...options, plan: external }));
+    writeFileSync(join(root, "untracked.json"), bytes);
+    assert.throws(() =>
+      committedNativeLatencyPlan({ ...options, plan: join(root, "untracked.json") }),
+    );
+    git("commit", "--quiet", "--allow-empty", "-m", "test: change driver identity");
+    assert.throws(() => committedNativeLatencyPlan(options), "a stale driver SHA is refused");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+    rmSync(outside, { recursive: true, force: true });
+  }
+});
 
 void test("native plan binds exact sources and fixed count before any observation", () => {
   const source = { base: "a".repeat(40), head: "b".repeat(40) };
