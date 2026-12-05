@@ -31,7 +31,7 @@ pub(super) fn line_comment_source_as_block<'a>(
     source: &'a str,
     span_start: u32,
 ) -> Option<RawJs<'a>> {
-    if !has_line_comment_marker(source) {
+    if !source.contains("//") {
         return None;
     }
     let (converted, ends_in_line_comment) = rewrite_line_comments(source);
@@ -43,22 +43,6 @@ pub(super) fn line_comment_source_as_block<'a>(
     } else {
         RawJs::Owned(converted)
     })
-}
-
-// Short fragments already take the scalar path in the standard substring
-// search (fewer than 16 lanes plus the second-byte offset). Spell the known
-// pair here so an outlined generic Pattern search cannot turn each candidate
-// into a dynamic-length memcmp. Larger sources keep the standard SIMD search.
-#[inline]
-fn has_line_comment_marker(source: &str) -> bool {
-    if source.len() <= 16 {
-        source
-            .as_bytes()
-            .windows(2)
-            .any(|pair| matches!(pair, [b'/', b'/']))
-    } else {
-        source.contains("//")
-    }
 }
 
 pub(super) fn source_is_js(source: &str, span_start: u32) -> bool {
@@ -167,9 +151,7 @@ fn rewrite_line_comments(content: &str) -> (String, bool) {
 
 #[cfg(test)]
 mod tests {
-    use super::{
-        convert_line_comments_to_block, has_line_comment_marker, line_comment_source_as_block,
-    };
+    use super::{convert_line_comments_to_block, line_comment_source_as_block};
 
     #[test]
     fn preserves_regex_strings_and_blocks_while_rewriting_line_comments() {
@@ -190,44 +172,6 @@ mod tests {
                 line_comment_source_as_block(source, 0).is_some(),
                 "{source:?}"
             );
-        }
-    }
-
-    #[test]
-    fn marker_query_matches_exact_cases_across_scalar_and_simd_boundaries() {
-        for length in 0..=64 {
-            let plain = "a".repeat(length);
-            assert!(!has_line_comment_marker(&plain), "{plain:?}");
-            for at in 0..=length {
-                let (before, after) = plain.split_at(at);
-                for (marker, expected) in [
-                    ("/", false),
-                    ("//", true),
-                    ("///", true),
-                    ("/x/", false),
-                    ("雪/😀/", false),
-                ] {
-                    let source = vize_l0::cstr!("{before}{marker}{after}");
-                    assert_eq!(has_line_comment_marker(&source), expected, "{source:?}");
-                }
-            }
-        }
-        for (repeated, repeated_has_marker) in [
-            ("x", false),
-            ("雪😀café", false),
-            ("a/", false),
-            // The trailing and leading slashes meet at each repeat boundary.
-            ("/雪/😀/", true),
-        ] {
-            let plain = repeated.repeat(8192);
-            for (marker, expected) in [("", repeated_has_marker), ("//", true)] {
-                for source in [
-                    vize_l0::cstr!("{marker}{plain}"),
-                    vize_l0::cstr!("{plain}{marker}"),
-                ] {
-                    assert_eq!(has_line_comment_marker(&source), expected, "{source:?}");
-                }
-            }
         }
     }
 }

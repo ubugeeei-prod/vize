@@ -52,7 +52,6 @@ impl<L: DomLinks> EmitCx<'_, L> {
             }
     }
 
-    #[inline(always)]
     pub(super) fn with_static_vnode_hoist<T>(
         &mut self,
         enabled: bool,
