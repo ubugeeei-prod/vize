@@ -13,6 +13,31 @@ use crate::types::SfcError;
 use super::runtime_type::resolve_prop_js_type;
 use super::text_resolve::extract_prop_types_from_type_with_context;
 
+pub(crate) fn validate_props_destructure_mode(
+    ctx: &ScriptCompileContext,
+    block_start: usize,
+    source: &str,
+    prepared_runs: Option<&crate::module_map::Runs>,
+) -> Result<(), SfcError> {
+    if ctx.props_destructure == crate::types::PropsDestructure::Error
+        && let Some(span) = ctx.props_destructure_span
+    {
+        let start = prepared_runs
+            .and_then(|runs| runs.lookup(span.start as usize))
+            .unwrap_or(block_start + span.start as usize);
+        let end = prepared_runs
+            .and_then(|runs| runs.lookup((span.end as usize).saturating_sub(1)))
+            .map(|last| last + 1)
+            .unwrap_or(block_start + span.end as usize);
+        return Err(SfcError {
+            message: "Props destructure is explicitly prohibited via config.".into(),
+            code: Some("PROPS_DESTRUCTURE_PROHIBITED".into()),
+            loc: Some(block_location_for_span(source, start, end)),
+        });
+    }
+    Ok(())
+}
+
 mod macro_scope;
 pub use macro_scope::script_setup_has_semantic_validator_candidates;
 pub(crate) use macro_scope::{

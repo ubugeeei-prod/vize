@@ -150,6 +150,14 @@ impl<'a> SetupObserver<'a> {
         self
     }
 
+    /// Classify props destructures as reactive bindings, or as ordinary locals.
+    /// Vue 3.5 enables the transform by default.
+    #[must_use]
+    pub fn with_props_destructure(mut self, enabled: bool) -> Self {
+        self.bindings.set_props_destructure(enabled);
+        self
+    }
+
     /// The facts, once every top-level statement was seen.
     pub fn finish(self) -> Result<SetupAnalysis, SetupAnalysisIncomplete> {
         let Some(program) = self.program else {

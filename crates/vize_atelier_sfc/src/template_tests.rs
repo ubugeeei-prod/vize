@@ -222,6 +222,7 @@ const isRootSelected = ref(false)
         &arena,
         script_setup.content.as_ref(),
         (&descriptor, &crate::TemplateCompileOptions::default()),
+        true,
     )
     .unwrap();
     let (binding_metadata, script_tables) = setup.tables().unwrap();

@@ -2,6 +2,7 @@
 //!
 
 mod batch_epoch;
+mod destructure;
 mod external_types;
 mod file_stamp;
 mod helpers;
@@ -18,13 +19,17 @@ pub use external_types::{
 };
 pub use source_snapshot::TypeSourceSnapshot;
 
-use crate::types::BindingMetadata;
+use crate::types::{BindingMetadata, PropsDestructure};
 use vize_carton::{String, ToCompactString};
 
 use super::ScriptSetupMacros;
 
 #[derive(Debug)]
 pub struct ScriptCompileContext {
+    /// Whether destructured props remain ordinary JavaScript locals.
+    pub props_destructure: PropsDestructure,
+    /// The authored object pattern initialized by `defineProps`, if present.
+    pub props_destructure_span: Option<oxc_span::Span>,
     /// Source content
     pub source: String,
 
@@ -75,6 +80,8 @@ impl ScriptCompileContext {
     /// Create a new context
     pub fn new(source: &str) -> Self {
         Self {
+            props_destructure: PropsDestructure::True,
+            props_destructure_span: None,
             source: source.to_compact_string(),
             bindings: BindingMetadata::default(),
             macros: ScriptSetupMacros::default(),

@@ -11,10 +11,42 @@ use super::macros::is_runtime_erased_macro;
 use vize_carton::{FxHashSet, String, ToCompactString};
 use vize_l2::framework::vue::is_builtin_macro;
 
+use super::runtime_bindings::collect_runtime_bindings;
 use crate::module_map::Runs;
 use crate::script::is_static_enum;
+mod props_destructure;
 
-use super::runtime_bindings::collect_runtime_bindings;
+/// Section ordinary props destructures with the same retained Program and maps
+/// as the reactive path. Standalone callers parse where sectioning always did.
+pub(crate) fn extract_nonreactive_props_sections(
+    content: &str,
+    is_ts: bool,
+    program: Option<&Program<'_>>,
+    preserve_runtime_erased_macros: bool,
+    trace: Option<&mut SectionTrace>,
+) -> Option<(Vec<String>, Vec<String>, Vec<String>)> {
+    if let Some(program) = program {
+        return extract_sections::<false>(
+            program,
+            content,
+            is_ts,
+            preserve_runtime_erased_macros,
+            trace,
+        );
+    }
+    let arena = Allocator::default();
+    let parsed = crate::script::parse_script_text(&arena, content, SourceType::ts());
+    if parsed.panicked {
+        return None;
+    }
+    extract_sections::<false>(
+        &parsed.program,
+        content,
+        is_ts,
+        preserve_runtime_erased_macros,
+        trace,
+    )
+}
 
 /// Where each extracted section came from, in `content` offsets (Davinci P3-9).
 #[derive(Debug, Default)]
@@ -70,7 +102,7 @@ pub(crate) fn extract_script_sections_from_program_with_options(
     is_ts: bool,
     preserve_runtime_erased_macros: bool,
 ) -> Option<(Vec<String>, Vec<String>, Vec<String>)> {
-    extract_sections(
+    extract_sections::<true>(
         program,
         content,
         is_ts,
@@ -89,7 +121,7 @@ pub(crate) fn extract_script_sections_traced(
     preserve_runtime_erased_macros: bool,
     trace: &mut SectionTrace,
 ) -> Option<(Vec<String>, Vec<String>, Vec<String>)> {
-    extract_sections(
+    extract_sections::<true>(
         program,
         content,
         is_ts,
@@ -98,7 +130,7 @@ pub(crate) fn extract_script_sections_traced(
     )
 }
 
-fn extract_sections(
+fn extract_sections<const REACTIVE_PROPS_DESTRUCTURE: bool>(
     program: &Program<'_>,
     content: &str,
     is_ts: bool,
@@ -129,12 +161,26 @@ fn extract_sections(
         pending_gap_runs.copy(pending_gap.len(), prev_end, start - prev_end);
         pending_gap.push_str(gap);
 
-        let bucket = classify_statement(
-            stmt,
-            slice,
-            &runtime_bindings,
-            preserve_runtime_erased_macros,
-        );
+        let retained_props = if REACTIVE_PROPS_DESTRUCTURE {
+            None
+        } else {
+            props_destructure::declaration(
+                stmt,
+                content,
+                &runtime_bindings,
+                preserve_runtime_erased_macros,
+            )
+        };
+        let bucket = if retained_props.is_some() {
+            StatementBucket::Setup
+        } else {
+            classify_statement(
+                stmt,
+                slice,
+                &runtime_bindings,
+                preserve_runtime_erased_macros,
+            )
+        };
         if matches!(bucket, StatementBucket::Macro) {
             if let Some(trace) = trace.as_deref_mut() {
                 trace.macros.push((start, end));
@@ -144,8 +190,13 @@ fn extract_sections(
         }
         let mut segment = std::mem::take(&mut pending_gap);
         let mut segment_runs = std::mem::take(&mut pending_gap_runs);
-        segment_runs.copy(segment.len(), start, slice.len());
-        segment.push_str(slice);
+        if let Some((text, runs)) = retained_props {
+            segment_runs.append(segment.len(), &runs);
+            segment.push_str(&text);
+        } else {
+            segment_runs.copy(segment.len(), start, slice.len());
+            segment.push_str(slice);
+        }
         match bucket {
             StatementBucket::Import => {
                 user_imports.push(normalize_statement_segment(&segment));
@@ -271,19 +322,11 @@ pub(crate) fn is_type_only_export(export: &ExportNamedDeclaration<'_>) -> bool {
     }
 }
 
-fn unwrap_call_expression<'a>(
-    expr: &'a Expression<'a>,
-) -> Option<&'a oxc_ast::ast::CallExpression<'a>> {
-    match expr {
+fn unwrap_call_expression<'a, 's>(
+    expr: &'s Expression<'a>,
+) -> Option<&'s oxc_ast::ast::CallExpression<'a>> {
+    match expr.get_inner_expression() {
         Expression::CallExpression(call) => Some(call),
-        Expression::TSAsExpression(ts_as) => unwrap_call_expression(&ts_as.expression),
-        Expression::TSSatisfiesExpression(ts_satisfies) => {
-            unwrap_call_expression(&ts_satisfies.expression)
-        }
-        Expression::TSNonNullExpression(ts_non_null) => {
-            unwrap_call_expression(&ts_non_null.expression)
-        }
-        Expression::ParenthesizedExpression(paren) => unwrap_call_expression(&paren.expression),
         _ => None,
     }
 }
@@ -350,140 +393,4 @@ fn trace_non_empty_lines(lines: &mut Vec<Runs>, segment: &str, runs: &Runs) {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::extract_script_sections;
-
-    #[test]
-    fn skips_next_line_macro_assignment() {
-        let content = r#"const props =
-  defineProps<{
-    name: string
-  }>()
-
-const count = 1
-"#;
-        let (_, setup, module) = extract_script_sections(content, true).unwrap();
-
-        assert_eq!(setup.as_slice(), ["const count = 1"]);
-        assert!(module.is_empty());
-    }
-
-    #[test]
-    fn trims_leading_blank_lines_from_type_declarations() {
-        let content = r#"import { useStore } from 'vuex'
-
-interface RootState {
-  count: number
-}
-
-const store = useStore<RootState>()
-"#;
-        let (_, _, module) = extract_script_sections(content, true).unwrap();
-
-        assert_eq!(
-            module.as_slice(),
-            ["interface RootState {\n  count: number\n}"]
-        );
-    }
-
-    #[test]
-    fn hoists_only_static_runtime_enums() {
-        let content = r#"const seed = runtime()
-
-enum StaticStep { Name, General = 1 + 1 }
-enum DynamicStep { Name = seed }
-"#;
-        let (_, setup, module) = extract_script_sections(content, false).unwrap();
-
-        assert_eq!(
-            module.as_slice(),
-            ["enum StaticStep { Name, General = 1 + 1 }"]
-        );
-        assert_eq!(
-            setup.as_slice(),
-            ["const seed = runtime()", "enum DynamicStep { Name = seed }"]
-        );
-    }
-
-    #[test]
-    fn skips_ecosystem_compile_time_macro() {
-        let content = r#"definePage({
-  name: 'home',
-  meta: {
-    requiresAuth: true,
-  },
-})
-
-const msg = 'ready'
-"#;
-        let (_, setup, module) = extract_script_sections(content, true).unwrap();
-
-        assert_eq!(setup.as_slice(), ["const msg = 'ready'"]);
-        assert!(module.is_empty());
-    }
-
-    #[test]
-    fn preserves_imported_define_page() {
-        let content = r#"import { definePage } from '@/page.js'
-
-definePage(() => ({
-  title: 'runtime page',
-}))
-
-const msg = 'ready'
-"#;
-        let (imports, setup, module) = extract_script_sections(content, true).unwrap();
-
-        assert_eq!(imports.len(), 1);
-        assert_eq!(
-            setup,
-            [
-                "definePage(() => ({",
-                "  title: 'runtime page',",
-                "}))",
-                "const msg = 'ready'"
-            ]
-        );
-        assert!(module.is_empty());
-    }
-
-    #[test]
-    fn preserves_define_page_meta_outside_nuxt() {
-        let content = r#"definePageMeta({
-  name: 'docs',
-  meta: {
-    scrollMargin: 180,
-  },
-})
-
-const msg = 'ready'
-"#;
-        let (_, setup, module) = extract_script_sections(content, true).unwrap();
-
-        assert_eq!(
-            setup,
-            content
-                .lines()
-                .filter(|line| !line.trim().is_empty())
-                .collect::<Vec<_>>()
-        );
-        assert!(module.is_empty());
-    }
-
-    #[test]
-    fn skips_define_route_rules() {
-        let content = r#"defineRouteRules({
-  prerender: true,
-  cache: {
-    maxAge: 60,
-  },
-})
-
-const msg = 'ready'
-"#;
-        let (_, setup, module) = extract_script_sections(content, true).unwrap();
-
-        assert_eq!(setup.as_slice(), ["const msg = 'ready'"]);
-        assert!(module.is_empty());
-    }
-}
+mod tests;

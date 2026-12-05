@@ -1,0 +1,221 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { test } from "node:test";
+import { runInNewContext } from "node:vm";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import native from "@vizejs/native";
+import ts from "typescript";
+import { compileFile, VizeSfcCompileError } from "../compiler.ts";
+import { buildCompileBatchOptions, buildCompileFileOptions } from "../compile-options.ts";
+import type { VizeOptions } from "../types.ts";
+import { getCompileOptionsForRequest } from "./state.ts";
+import { computePrecompileCacheKey } from "./precompile-cache-key.ts";
+
+const require = createRequire(import.meta.url);
+const source =
+  '<script setup>const { count } = defineProps(["count"])</script><template>{{ count }}</template>';
+const filename = "/app/Widget.vue";
+
+const cases: [string, VizeOptions, boolean][] = [
+  ["default", {}, true],
+  ["features true", { features: { propsDestructure: true } }, true],
+  ["script true", { script: { propsDestructure: true } }, true],
+  ["features false", { features: { propsDestructure: false } }, false],
+  ["script false", { script: { propsDestructure: false } }, false],
+  [
+    "features false overrides script true",
+    { features: { propsDestructure: false }, script: { propsDestructure: true } },
+    false,
+  ],
+  [
+    "features true overrides script false",
+    { features: { propsDestructure: true }, script: { propsDestructure: false } },
+    true,
+  ],
+  [
+    "features false overrides script error",
+    { features: { propsDestructure: false }, script: { propsDestructure: "error" } },
+    false,
+  ],
+];
+
+for (const [name, mergedOptions, reactive] of cases) {
+  void test(`props destructure runtime: ${name}`, () => {
+    const options = getCompileOptionsForRequest({ isProduction: true, mergedOptions }, false);
+    const compiled = compileFile(filename, new Map(), options, source);
+    assert.deepEqual(observe(compiled.code), reactive ? ["1", "2"] : ["1", "1"]);
+  });
+}
+
+void test("props destructure error mode reaches compilation with features precedence", () => {
+  for (const mergedOptions of [
+    { features: { propsDestructure: "error" } },
+    { script: { propsDestructure: "error" } },
+    { features: { propsDestructure: "error" }, script: { propsDestructure: false } },
+  ] satisfies VizeOptions[]) {
+    const options = getCompileOptionsForRequest({ isProduction: true, mergedOptions }, false);
+    for (const input of [
+      source,
+      '<script setup lang="ts">const { count } = (defineProps<{ count: number }>() as { count: number })</script><template>{{ count }}</template>',
+      '<script setup lang="ts">const { count } = withDefaults(defineProps<{ count: number }>(), {})</script><template>{{ count }}</template>',
+    ]) {
+      assert.throws(
+        () => compileFile(filename, new Map(), options, input),
+        (error) =>
+          error instanceof VizeSfcCompileError &&
+          error.diagnostics[0] === "Props destructure is explicitly prohibited via config.",
+      );
+    }
+  }
+});
+
+void test("error mode admits a props object without destructuring", () => {
+  const options = getCompileOptionsForRequest(
+    { isProduction: true, mergedOptions: { features: { propsDestructure: "error" } } },
+    false,
+  );
+  const result = compileFile(
+    filename,
+    new Map(),
+    options,
+    '<script setup>const props = defineProps(["count"])</script><template>{{ props.count }}</template>',
+  );
+  assert.deepEqual(observe(result.code), ["1", "2"]);
+});
+
+void test("disabled destructures retain aliases, defaults, rest, nested locals and parentheses", () => {
+  const options = getCompileOptionsForRequest(
+    { isProduction: true, mergedOptions: { features: { propsDestructure: false } } },
+    false,
+  );
+  for (const [script, expression] of [
+    ['const { count: initial } = defineProps(["count"])', "initial"],
+    ['const { count = 3 } = defineProps(["count"])', "count"],
+    ['const { ...rest } = defineProps(["count"])', "rest.count"],
+    ['const { count: { value } } = defineProps(["count"])', "value"],
+    ['const { count } = (defineProps(["count"]))', "count"],
+  ]) {
+    const nested = expression === "value";
+    const compiled = compileFile(
+      filename,
+      new Map(),
+      options,
+      `<script setup>${script}</script><template>{{ ${expression} }}</template>`,
+    );
+    assert.deepEqual(observe(compiled.code, nested), ["1", "1"]);
+  }
+});
+
+void test("disabled typed destructures retain local reads through TypeScript wrappers", () => {
+  const options = getCompileOptionsForRequest(
+    { isProduction: true, mergedOptions: { script: { propsDestructure: false } } },
+    false,
+  );
+  for (const init of [
+    "defineProps<{ count: number }>()",
+    "(defineProps<{ count: number }>() as { count: number })",
+    "(defineProps<{ count: number }>() satisfies { count: number })",
+  ]) {
+    const compiled = compileFile(
+      filename,
+      new Map(),
+      options,
+      `<script setup lang="ts">const { count } = ${init}</script><template>{{ count }}</template>`,
+    );
+    assert.deepEqual(observe(compiled.code), ["1", "1"]);
+  }
+});
+
+void test("a disabled props destructure retains a sibling slots destructure", () => {
+  const options = getCompileOptionsForRequest(
+    { isProduction: true, mergedOptions: { features: { propsDestructure: false } } },
+    false,
+  );
+  const compiled = compileFile(
+    filename,
+    new Map(),
+    options,
+    '<script setup>const { count } = defineProps(["count"]), { header } = defineSlots();</script><template>{{ count + header() }}</template>',
+  );
+  assert.deepEqual(observe(compiled.code, false, { header: () => "header" }), [
+    "1header",
+    "1header",
+  ]);
+});
+
+void test("both native code-returning batch routes honor every mode", () => {
+  for (const mode of [false, true, "error"] as const) {
+    const options = getCompileOptionsForRequest(
+      { isProduction: true, mergedOptions: { features: { propsDestructure: mode } } },
+      false,
+    );
+    const batchOptions = { ...buildCompileBatchOptions(options), threads: 1 };
+    const files = [{ path: filename, source }];
+    const singleTarget = native.compileSfcBatchWithResults(files, batchOptions);
+    const multipleTargets = native.compileSfcBatchForTargets(files, batchOptions, [
+      { ssr: false, inlineTemplate: true },
+      { ssr: true, inlineTemplate: false },
+    ]);
+    assert.equal(multipleTargets.targets.length, 2);
+    for (const [index, batch] of [singleTarget, ...multipleTargets.targets].entries()) {
+      assert.deepEqual([batch.successCount, batch.failedCount], mode === "error" ? [0, 1] : [1, 0]);
+      assert.equal(batch.results.length, 1);
+      const result = batch.results[0];
+      assert.deepEqual(
+        result.errors,
+        mode === "error" ? ["Props destructure is explicitly prohibited via config."] : [],
+      );
+      if (mode !== "error" && index < 2)
+        assert.deepEqual(observe(result.code), mode ? ["1", "2"] : ["1", "1"]);
+    }
+  }
+});
+
+void test("the stats-only native batch route rejects prohibited destructures", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-props-mode-"));
+  try {
+    const file = path.join(root, "Widget.vue");
+    fs.writeFileSync(file, source);
+    const result = native.compileSfcBatch(file.split(path.sep).join("/"), {
+      propsDestructure: "error",
+      threads: 1,
+    });
+    assert.deepEqual([result.success, result.failed], [0, 1]);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+function observe(code: string, nested = false, slots?: Record<string, unknown>): string[] {
+  const exports: { default?: { setup: (props: { count: unknown }) => () => string } } = {};
+  const output = ts.transpileModule(code, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+  }).outputText;
+  const load = (id: string) =>
+    id === "vue" && slots ? { ...require(id), useSlots: () => slots } : require(id);
+  runInNewContext(output, { require: load, exports });
+  assert.ok(exports.default);
+  const props = { count: nested ? { value: 1 } : 1 };
+  const render = exports.default.setup(props);
+  const first = render();
+  if (typeof props.count === "object") props.count.value = 2;
+  else props.count = 2;
+  return [first, render()];
+}
+
+void test("native single and batch options and persistent cache retain the mode", () => {
+  const keys = new Set<string>();
+  for (const mode of [false, true, "error"] as const) {
+    const options = getCompileOptionsForRequest(
+      { isProduction: true, mergedOptions: { features: { propsDestructure: mode } } },
+      false,
+    );
+    const single = buildCompileFileOptions(filename, options);
+    const batch = buildCompileBatchOptions(options);
+    assert.deepEqual([single.propsDestructure, batch.propsDestructure], [mode, mode]);
+    keys.add(computePrecompileCacheKey(batch));
+  }
+  assert.equal(keys.size, 3);
+});
