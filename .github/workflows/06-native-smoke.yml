@@ -297,10 +297,10 @@ jobs:
   selected-host-native-producer:
     if: github.event_name == 'workflow_dispatch' && inputs.host_only && inputs.target == 'darwin-arm64'
     name: Temporary SSR slot-scope observation only
-    runs-on: blacksmith-16vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
-      CARGO_BUILD_JOBS: "12"
+      CARGO_BUILD_JOBS: "2"
       CARGO_INCREMENTAL: "0"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -310,13 +310,14 @@ jobs:
         with: { toolchain: "1.100.0" }
       - uses: ./.github/actions/setup-wild-http-recovery
         with: { wild-version: "0.9.0" }
-      - uses: ./.github/actions/setup-rust-sticky-cache
-        with: { key: nextest-ci, cache-key-suffix: Linux-X64, frontend-jobs: "8" }
       - name: Record unchanged source and complete compiler observations
         shell: bash
         run: |
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/ssr-slot-scope-capture"
+          uname -a > "$RUNNER_TEMP/ssr-slot-scope-capture/runner.txt"
+          rustc -Vv > "$RUNNER_TEMP/ssr-slot-scope-capture/toolchain.txt"
+          sha256sum crates/vize_atelier_ssr/src/codegen/element/plain.rs crates/vize_atelier_ssr/src/l4/emit/element.rs crates/vize_atelier_ssr/examples/capture_slot_scope.rs > "$RUNNER_TEMP/ssr-slot-scope-capture/source-files.sha256"
           git rev-parse HEAD > "$RUNNER_TEMP/ssr-slot-scope-capture/source-sha.txt"
           git rev-parse 'HEAD^{tree}' > "$RUNNER_TEMP/ssr-slot-scope-capture/source-tree.txt"
           git status --porcelain > "$RUNNER_TEMP/ssr-slot-scope-capture/status-before.txt"
