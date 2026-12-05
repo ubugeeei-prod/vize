@@ -78,6 +78,14 @@ impl MaestroServer {
         let uri = &params.text_document_position_params.text_document.uri;
         let position = params.text_document_position_params.position;
 
+        #[cfg(feature = "native")]
+        let jsx = crate::utils::is_jsx_path(uri.path());
+        // An opted-out JSX request has no IDE context to prepare, even when
+        // the resident SFC parser recognizes a literal style element inside it.
+        #[cfg(feature = "native")]
+        if jsx && !self.state.jsx_typecheck_enabled() {
+            return Ok(None);
+        }
         let Some(ctx) = IdeContext::at_position(&self.state, uri, position) else {
             return Ok(None);
         };
@@ -88,15 +96,12 @@ impl MaestroServer {
         // Routed before the SFC path since JSX documents never produce an SFC
         // block type. React `.tsx` is untouched when the flag is off.
         #[cfg(feature = "native")]
-        if crate::utils::is_jsx_path(uri.path()) {
-            if self.state.jsx_typecheck_enabled() {
-                if let Some(hover) = self.jsx_intrinsic_hover(&ctx, position).await {
-                    return Ok(Some(hover));
-                }
-                let corsa_bridge = self.state.get_corsa_bridge().await;
-                return Ok(crate::ide::JsxService::hover(&ctx, corsa_bridge).await);
+        if jsx {
+            if let Some(hover) = self.jsx_intrinsic_hover(&ctx, position).await {
+                return Ok(Some(hover));
             }
-            return Ok(None);
+            let corsa_bridge = self.state.get_corsa_bridge().await;
+            return Ok(crate::ide::JsxService::hover(&ctx, corsa_bridge).await);
         }
 
         #[cfg(feature = "native")]
@@ -147,6 +152,12 @@ impl MaestroServer {
         let uri = &params.text_document_position.text_document.uri;
         let position = params.text_document_position.position;
 
+        #[cfg(feature = "native")]
+        let jsx = crate::utils::is_jsx_path(uri.path());
+        #[cfg(feature = "native")]
+        if jsx && !self.state.jsx_typecheck_enabled() {
+            return Ok(None);
+        }
         let Some(ctx) = IdeContext::at_completion_position(&self.state, uri, position) else {
             return Ok(None);
         };
@@ -154,13 +165,10 @@ impl MaestroServer {
         let mut ctx = ctx.with_foreground_preparation(preparation);
         // JSX completion is opt-in so React remains untouched.
         #[cfg(feature = "native")]
-        if crate::utils::is_jsx_path(uri.path()) {
-            if self.state.jsx_typecheck_enabled() {
-                let corsa_bridge = self.state.get_corsa_bridge().await;
-                if let Some(response) = crate::ide::JsxService::completion(&ctx, corsa_bridge).await
-                {
-                    return Ok(Some(response));
-                }
+        if jsx {
+            let corsa_bridge = self.state.get_corsa_bridge().await;
+            if let Some(response) = crate::ide::JsxService::completion(&ctx, corsa_bridge).await {
+                return Ok(Some(response));
             }
             return Ok(None);
         }
