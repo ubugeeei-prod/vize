@@ -6,8 +6,8 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { runInNewContext } from "node:vm";
 import { parse } from "yaml";
+import { context, evaluate } from "./support/frontend-runner-context.ts";
 import { restoreReviewedCheckout } from "./support/frontend-checkout-contract.ts";
 import { plannedRunnerCondition } from "./support/planned-runner.ts";
 import {
@@ -70,31 +70,6 @@ const workflows = selectors.map((specification) => {
   }
   return { specification, before: parse(before) as Workflow, after: workflow };
 });
-function expression(value: string) {
-  return value
-    .trim()
-    .replace(/^\$\{\{\s*/, "")
-    .replace(/\s*\}\}$/, "")
-    .replace(
-      /\.([A-Za-z_][A-Za-z0-9_]*-[A-Za-z0-9_-]+)/g,
-      (_match, key: string) => '["' + key + '"]',
-    );
-}
-function evaluate(value: string, context: Record<string, unknown>): unknown {
-  return runInNewContext(expression(value), context, { timeout: 100 });
-}
-function context(event: string, dependencies: string, cancelled: boolean) {
-  return {
-    github: { event_name: event, ref: "refs/heads/main" },
-    inputs: { "release-qualification": false },
-    needs: {
-      "iteration-plan": { outputs: { dependencies, engines: dependencies } },
-      "pr-source-plan": { outputs: { tooling: dependencies }, result: "success" },
-    },
-    always: () => true,
-    cancelled: () => cancelled,
-  };
-}
 
 // Zero-compute plan and report jobs moved back to hosted Ubuntu so they skip the
 // 32-vCPU queue; every other field of these jobs stays reviewed below.
@@ -453,26 +428,6 @@ test("helper ABI inversion rejects missing, duplicate, moved and unknown step ch
       steps.findIndex((step) => step.name === helperAbiStep.name),
     );
     assert.throws(() => restoreContentMapperHelperAbi(changed), assert.AssertionError);
-  }
-});
-
-test("iteration JS checks run hosted while full native checks retain validation capacity", () => {
-  const live = parse(
-    fs.readFileSync(new URL("../../.github/workflows/check.yml", import.meta.url), "utf8"),
-  ) as Workflow;
-  const runner = live.jobs["check-js"]?.["runs-on"];
-  assert.ok(runner);
-  const nativeSetup = live.jobs["check-js"].steps?.find(
-    (step) => step.uses === "./.github/actions/setup-js-check-runtime",
-  )?.with?.full;
-  assert.ok(typeof nativeSetup === "string");
-  for (const event of [...fastEvents, "schedule", "workflow_dispatch"]) {
-    const full = event === "schedule" || event === "workflow_dispatch";
-    for (const dependencies of ["true", "false"]) {
-      const input = context(event, dependencies, false);
-      assert.equal(evaluate(runner, input), full ? "blacksmith-16vcpu-ubuntu-2404" : hosted);
-      assert.equal(evaluate(nativeSetup, input), full);
-    }
   }
 });
 
