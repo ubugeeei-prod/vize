@@ -1,0 +1,32 @@
+{
+  "source": "8c4b50bce1de02d4967e321fcaf8cb5f7e09f329",
+  "run": 47466125393,
+  "job": 145503260653,
+  "artifact": 15909761448,
+  "artifactZipSha256": "29c409bd5b349f7e7b4c202a67d6775be618e4d97f567066a2eddb11e1b58fcf",
+  "phaseResults": {
+    "paired-resources.log": [
+      "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2073 filtered out; finished in 0.02s"
+    ],
+    "original-sources.log": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2073 filtered out; finished in 0.08s"
+    ],
+    "controlled-parity.log": [
+      "test result: ok. 20 passed; 0 failed; 8 ignored; 0 measured; 2046 filtered out; finished in 0.01s"
+    ]
+  },
+  "resourceRows": [
+    "native editor checker empty cold=false baseline_ns=294 candidate_ns=266 slower=0/31 slowdown=-9.577% aa_spread=0.430% iterations=32",
+    "native_editor_checker_heap empty cold=true calls=9/9 peak=19108/19108",
+    "native editor checker empty cold=true baseline_ns=1180 candidate_ns=1151 slower=4/31 slowdown=-2.438% aa_spread=0.581% iterations=32",
+    "native_editor_checker_heap template-only cold=false calls=0/0 peak=0/0",
+    "native editor checker template-only cold=false baseline_ns=136 candidate_ns=114 slower=1/31 slowdown=-16.049% aa_spread=0.229% iterations=32",
+    "native_editor_checker_heap template-only cold=true calls=5/5 peak=17716/17716",
+    "native editor checker template-only cold=true baseline_ns=916 candidate_ns=897 slower=0/31 slowdown=-2.120% aa_spread=0.335% iterations=32",
+    "native_editor_checker_heap recovery cold=false calls=11/11 peak=17578/17578",
+    "native editor checker recovery cold=false baseline_ns=698 candidate_ns=714 slower=28/31 slowdown=+2.246% aa_spread=0.723% iterations=32",
+    "native editor checker recovery cold=false baseline_ns=695 candidate_ns=703 slower=27/31 slowdown=+1.194% aa_spread=0.430% iterations=128"
+  ],
+  "classification": "All20 controlled laws and original corpus full packets pass. Existing recovery hot paired resource gate still fails: +2.246%/AA.723 at32iterations, +1.194%/AA.430 at128reverse, slower28/31 and27/31. Allocations11/11 andpeak17578/17578 match. No native performance acceptance.",
+  "limitations": "Aggregated printed rows only; source/gate protocol unchanged and every failed cohort retained. Later across-edits resource phase did not execute."
+}
