@@ -25,7 +25,6 @@ use crate::targets::dom::artifact::{
     BindingKind, BindingTable, DomEmitMode, DomEmitOptions, RuntimeHelpers, emit_dom_with_options,
 };
 use crate::write::PlainText;
-#[cfg(not(target_pointer_width = "64"))]
 use crate::write::PlainTextMethods;
 
 pub(super) use mapped::module as mapped_module;

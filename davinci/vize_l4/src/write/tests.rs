@@ -7,7 +7,7 @@ use crate::runtime::Helper;
 #[cfg(test)]
 #[cfg(target_pointer_width = "64")]
 fn plain_text_retains_compact_growth_and_heap_ownership() {
-    use super::PlainText;
+    use super::{PlainText, PlainTextMethods};
     use vize_l0::String;
 
     for capacity in [0, 1, 23, 24, 25, 31, 32, 64, 257] {
@@ -24,10 +24,7 @@ fn plain_text_retains_compact_growth_and_heap_ownership() {
             expected.push_str(text);
             actual.push_str(text);
             assert_eq!(&*actual, expected.as_str());
-            let allocated = match &actual {
-                PlainText::Compact(text) => text.capacity(),
-                PlainText::Heap(text) => text.capacity(),
-            };
+            let allocated = actual.capacity();
             assert_eq!(allocated, expected.capacity());
         }
         for literal in [
