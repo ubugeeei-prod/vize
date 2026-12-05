@@ -995,16 +995,11 @@ jobs:
       - name: Upload assets to draft release
         id: draft-release
         if: steps.release-state.outputs.published != 'true'
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
-        with:
-          tag_name: ${{ needs.version.outputs.tag }}
-          body_path: ${{ runner.temp }}/release-notes.md
-          generate_release_notes: false
-          draft: true
-          prerelease: ${{ needs.version.outputs.prerelease }}
-          make_latest: "false"
-          overwrite_files: true
-          files: |
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_NOTES_PATH: ${{ runner.temp }}/release-notes.md
+          RELEASE_PRERELEASE: ${{ needs.version.outputs.prerelease }}
+          RELEASE_ASSET_FILES: |
             cli-artifacts/*.tar.gz
             cli-artifacts/*.zip
             editor-extension-artifacts/editors/vscode/dist/*.vsix
@@ -1023,6 +1018,7 @@ jobs:
             vize-${{ needs.version.outputs.tag }}-*.sig
             vize-${{ needs.version.outputs.tag }}-*.pem
             vize-${{ needs.version.outputs.tag }}-*.cosign.bundle
+        run: node "$VIZE_CI_FILES/upload-assets.ts"
       - name: Publish completed draft release
         if: steps.release-state.outputs.published != 'true'
         env:
