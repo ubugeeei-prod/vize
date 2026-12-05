@@ -4146,8 +4146,7 @@
             "kind": "source-inspection",
             "dialects": [
               "vue3-sfc",
-              "html-template",
-              "js"
+              "html-template"
             ],
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
