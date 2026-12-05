@@ -13,7 +13,6 @@ jobs:
       CARGO_BUILD_JOBS: '24'
       CARGO_INCREMENTAL: '0'
       VIZE_TEST_DISABLE_TSGO: '1'
-      CARGO_TARGET_DIR: ${{ runner.temp }}/lsp-no-native-target-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
@@ -51,6 +50,8 @@ jobs:
       - name: Install frozen source JS dependencies
         run: vp install --frozen-lockfile --prefer-offline
       - name: Run one unfiltered no-native full library suite
+        env:
+          CARGO_TARGET_DIR: ${{ runner.temp }}/lsp-no-native-target-${{ github.run_id }}-${{ github.run_attempt }}
         shell: bash
         run: |
           set -euo pipefail
