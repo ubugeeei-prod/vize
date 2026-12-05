@@ -1,20 +1,26 @@
 import "../../lib/Actions.pkl" as ci
 
 // Diagnostic branch only: never merge this replacement of the XRay workflow.
-name = "Calibrate Linux child resource accounting"
-`run-name` = "Diagnostic real wait4 CPU, wall and RSS controls"
+name = "Benchmark public CLI resources"
+`run-name` = "Diagnostic public0.845vs0.846 CLI resources with real wait4 controls"
 on { workflow_dispatch = null }
 permissions { contents = "read" }
 concurrency {
   group = "command-rusage-controls-${{ github.ref }}"
   `cancel-in-progress` = true
 }
-env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true }
+env {
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
+  BASE_RELEASE_VERSION = "0.845.0"
+  BASE_RELEASE_SOURCE = "839f125761654b5c9a80450f39303d1e350f6846"
+  HEAD_RELEASE_VERSION = "0.846.0"
+  HEAD_RELEASE_SOURCE = "4c01394537c1d04a4d83a281361a25af96beb4aa"
+}
 jobs {
   calibration {
     name = "Require actual CPU, sleep, memory, exit and signal controls"
     `runs-on` = ci.linux
-    `timeout-minutes` = 10
+    `timeout-minutes` = 15
     steps = new Listing {
       new Dynamic {
         uses = ci.checkout
@@ -27,11 +33,27 @@ jobs {
       }
       ci.command("Build Linux child observer and qualify every control", "node tools/benchmarks/scripts/command-rusage-controls.ts")
       new Dynamic {
+        name = "Require immutable public release archives and source identities"
+        env { GH_TOKEN = "${{ github.token }}" }
+        run = "node tools/benchmarks/scripts/public-cli-resource-paired.ts prepare"
+      }
+      ci.command("Require all162shipping CLI products match across nine alternating pairs", "node tools/benchmarks/scripts/public-cli-resource-paired.ts measure")
+      new Dynamic {
         uses = ci.uploadArtifact
         `if` = "${{ always() }}"
         with {
-          name = "command-rusage-controls-${{ github.run_id }}"
-          path = "${{ runner.temp }}/command-rusage-controls/"
+          name = "public-cli-resources-${{ github.run_id }}"
+          path = """
+            ${{ runner.temp }}/command-rusage-controls/
+            ${{ runner.temp }}/public-cli-paired/*.json
+            ${{ runner.temp }}/public-cli-paired/*.stdout
+            ${{ runner.temp }}/public-cli-paired/*.stderr
+            ${{ runner.temp }}/public-cli-paired/*.js
+            ${{ runner.temp }}/public-cli-paired/*.vue
+            ${{ runner.temp }}/public-cli-paired/*.ts
+            ${{ runner.temp }}/public-cli-paired/base/vize
+            ${{ runner.temp }}/public-cli-paired/head/vize
+            """
           `if-no-files-found` = "error"
           `retention-days` = 90
         }
