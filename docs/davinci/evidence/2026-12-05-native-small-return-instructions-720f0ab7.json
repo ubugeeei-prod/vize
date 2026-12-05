@@ -1,0 +1,53 @@
+{
+  "source": "720f0ab7b539ca12bbc43d100bf057db2645b53b",
+  "run": 47478641426,
+  "artifact": 15915502218,
+  "artifactZipSha256": "d18914c48c5f5df4cfd96d1702207a065d7d5768294aac74169cfccd82050c93",
+  "retainedElfSha256": "48133b09db08c82674359557eb50adb6b460d8c140e8e62b3dfd50b1efba2b5e",
+  "originalWindows": 96,
+  "annotations": 96,
+  "emptyFinalDumps": 3,
+  "summary": {
+    "recovery": {
+      "pairedRatios": [
+        1.0044052863436124, 1.0017574692442883, 1.0043936731107206, 1.0043936731107206,
+        1.0044052863436124, 1.0017574692442883, 1.0043936731107206, 1.0043936731107206,
+        1.0044052863436124, 1.0017574692442883, 1.0043936731107206, 1.0043936731107206
+      ],
+      "controlRatios": [
+        0.9868611728335427, 1, 1, 1, 0.9868611728335427, 1, 1, 1, 0.9868611728335427, 1, 1, 1
+      ],
+      "medianPairedRatio": 1.0043936731107206,
+      "medianControlRatio": 1
+    },
+    "broken_sibling": {
+      "pairedRatios": [
+        1.0055322715842414, 1.0055322715842414, 1.0055322715842414, 1.0055322715842414,
+        1.0055322715842414, 1.0055322715842414, 1.0055322715842414, 1.0055322715842414,
+        1.0055322715842414, 1.0055322715842414, 1.0055322715842414, 1.0055322715842414
+      ],
+      "controlRatios": [
+        0.9886467224662302, 1, 1, 1, 0.9886467224662302, 1, 1, 1, 0.9886467224662302, 1, 1, 1
+      ],
+      "medianPairedRatio": 1.0055322715842414,
+      "medianControlRatio": 1
+    }
+  },
+  "nativeElapsedAccepted": false,
+  "scope": "All96 original windows, exact source fixture bytes, same-ELF controls, production anchor hashes and retained116MB executable authenticated. Original native resource gate failed recovery hot; ignored diagnostic test changes ELF layout, so neither its elapsed result nor instruction counts qualify production native latency.",
+  "comparisonToPreviousDiagnostic": {
+    "previousSource": "8e53640113d1ad979fbab8042e1e2fc16abceb20",
+    "sameCompilerAndRustflagsVerified": true,
+    "recovery": {
+      "baselineBeforeAndAfter": 10215,
+      "candidateBefore": 10273,
+      "candidateAfter": 10260
+    },
+    "brokenSibling": {
+      "baselineBeforeAndAfter": 23860,
+      "candidateBefore": 24010,
+      "candidateAfter": 23992
+    },
+    "nativeElapsedAccepted": false
+  }
+}
