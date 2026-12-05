@@ -6,6 +6,7 @@ outputs {
   apps = "${{ steps.plan.outputs.apps }}"
   dependencies = "${{ steps.plan.outputs.dependencies }}"
   engines = "${{ steps.plan.outputs.engines }}"
+  `v1-completeness-required` = "${{ steps.plan.outputs.v1-completeness-required }}"
 }
 steps = new Listing {
   ...ci.stageWorkflowScripts("check")
@@ -19,6 +20,7 @@ steps = new Listing {
       /package.json
       /tools/support/compat/github/plan-check-inputs.ts
       /tools/support/compat/github/comparison-base.ts
+      /tools/support/compat/github/full-qualification-channel.ts
       /tools/support/github/opinionated-source-inputs.ts
 
       """
@@ -43,6 +45,7 @@ steps = new Listing {
     env {
       EVENT_BASE_SHA = "${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}"
       PR_HEAD_SHA = "${{ github.event.pull_request.head.sha }}"
+      RELEASE_QUALIFICATION = "${{ inputs.release-qualification == true }}"
     }
     run = "node tools/support/compat/github/plan-check-inputs.ts"
   }
