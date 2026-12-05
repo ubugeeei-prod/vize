@@ -1,0 +1,12 @@
+amends "../../../lib/ShellScript.pkl"
+interpreter = "bash"
+commands {
+  #"""
+  set -euo pipefail
+  mkdir -p "${RUNNER_TEMP}/lsp-cpu-clock"
+  test "$(git rev-parse HEAD)" = 6d360b2f024d3a22d153973e9bbb3e13970d99d6
+  node --test tests/tooling/typecheck-profile.test.ts tests/tooling/lsp-resource-sampler.test.ts tests/tooling/lsp-resource-finalize.test.ts
+  cargo build --profile ci-opt -p vize --config 'profile.ci-opt.package.vize.strip="none"' --message-format=json-render-diagnostics > "${RUNNER_TEMP}/lsp-cpu-clock/build.jsonl"
+  node "${VIZE_CI_FILES}/collect-lsp-software.mjs"
+  """#
+}

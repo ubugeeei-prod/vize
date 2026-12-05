@@ -1,0 +1,11 @@
+amends "../../../lib/ShellScript.pkl"
+interpreter = "bash"
+commands {
+  #"""
+  set -euo pipefail
+  directory="${RUNNER_TEMP}/lsp-cpu-clock"
+  for file in "$directory"/*.data "$directory"/vize-symbols "$directory"/corsa-image; do
+    if [ -f "$file" ]; then gzip -1 -k "$file"; fi
+  done
+  """#
+}

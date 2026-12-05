@@ -1,52 +1,49 @@
 import "../../lib/Actions.pkl" as ci
 
-name = "Calibrate Rust function tracing"
-`run-name` = "Calibrate real XRay function entry and exit records"
-on {
-  workflow_dispatch = null
-  pull_request {
-    paths = new Listing {
-      ".github/workflows/03-xray-runtime-calibration.yml"
-      "tools/ci/workflows/03-xray-runtime-calibration/**"
-      "tools/benchmarks/observers/xray-calibration.rs"
-      "tools/benchmarks/scripts/xray-runtime-calibration.ts"
-      "tools/benchmarks/scripts/xray-runtime-calibration.md"
-    }
-  }
-}
-concurrency {
-  group = "rust-xray-calibration-${{ github.event.pull_request.number || github.ref }}"
-  `cancel-in-progress` = true
-}
+// Diagnostic branch only: never merge this override of the XRay canary.
+name = "Profile actual LSP software CPU stacks"
+`run-name` = "Real 10k-buffer LSP, Rust, native host, libc and kernel"
+on { workflow_dispatch = null }
+concurrency { group = "lsp-software-perf-${{ github.ref }}"; `cancel-in-progress` = false }
 permissions { contents = "read" }
 env {
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
-  VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-xray-runtime-calibration/scripts"
+  RUSTUP_TOOLCHAIN = "1.100.0"
+  CARGO_TERM_COLOR = "never"
+  RUSTFLAGS = "-C force-frame-pointers=yes -C debuginfo=1"
+  FLAMEGRAPH_SHA = "41fee1f99f9276008b7cd112fca19dc3ea84ac32"
 }
 jobs {
-  calibration {
-    name = "Require known Rust call counts and runtime controls"
+  profile {
+    name = "Qualified cpu-clock with complete observed function tables"
     `runs-on` = ci.linux
-    `timeout-minutes` = 15
+    `timeout-minutes` = 90
     steps = new Listing {
+      ...ci.stageWorkflow("03-xray-runtime-calibration")
       new Dynamic {
         uses = ci.checkout
-        with { `persist-credentials` = false }
+        with { ref = "6d360b2f024d3a22d153973e9bbb3e13970d99d6"; `persist-credentials` = false }
       }
       ci.workspaceVp()
-      ci.command("Install the owned YAML parser", "vp install --frozen-lockfile --prefer-offline --filter vize-workspace --filter @vize/tools")
+      ci.command("Install locked public fixture dependencies", "vp install --frozen-lockfile --prefer-offline")
+      new Dynamic { uses = ci.setupRust; with { toolchain = "1.100.0" } }
       new Dynamic {
-        uses = ci.setupRust
-        with { toolchain = "1.100.0" }
+        uses = "./.github/actions/setup-rust-sticky-cache"
+        with { key = "lsp-software-perf"; `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}" }
       }
-      ci.command("Install the separate XRay runtime and decoder", ci.workflowScript("install-xray-runtime.sh"))
-      ci.command("Require complete canary events and unchanged outputs", "node tools/benchmarks/scripts/xray-runtime-calibration.ts")
+      ci.command("Install perf, glibc symbols and the pinned renderer", "bash tools/ci/workflows/03-typecheck-profile/scripts/install-perf-glibc-symbols-and-flamegraph.sh")
+      ci.command("Build and qualify the actual LSP CPU observation", ci.workflowScript("collect-lsp-software.sh"))
+      new Dynamic {
+        name = "Compress raw data and symbol images"
+        `if` = "${{ always() }}"
+        run = ci.workflowScript("pack-lsp-software.sh")
+      }
       new Dynamic {
         uses = ci.uploadArtifact
         `if` = "${{ always() }}"
         with {
-          name = "xray-runtime-calibration-${{ github.run_id }}"
-          path = "${{ runner.temp }}/xray-runtime-calibration/"
+          name = "actual-lsp-cpu-clock-${{ github.run_id }}"
+          path = "${{ runner.temp }}/lsp-cpu-clock/*.json\n${{ runner.temp }}/lsp-cpu-clock/*.jsonl\n${{ runner.temp }}/lsp-cpu-clock/*.txt\n${{ runner.temp }}/lsp-cpu-clock/*.stdout\n${{ runner.temp }}/lsp-cpu-clock/*.stderr\n${{ runner.temp }}/lsp-cpu-clock/*.gz\n${{ runner.temp }}/lsp-cpu-clock/*.svg"
           `if-no-files-found` = "error"
           `retention-days` = 30
         }
