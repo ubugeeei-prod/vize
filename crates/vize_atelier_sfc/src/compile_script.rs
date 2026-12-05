@@ -26,7 +26,9 @@ pub mod typescript;
 use crate::types::{BindingMetadata, ScriptCompileOptions, SfcDescriptor, SfcError};
 
 use self::artifacts::erase_artifact_macro_statements;
+#[cfg(test)]
 use self::function_mode::compile_script_setup;
+use self::function_mode::compile_script_setup_with_props_destructure;
 use self::lazy_hydration::transform_lazy_hydration_macros;
 use self::typescript::transform_typescript_to_js;
 
@@ -72,7 +74,7 @@ pub struct TemplateParts<'a> {
 /// Compile script block(s)
 pub fn compile_script(
     descriptor: &SfcDescriptor,
-    _options: &ScriptCompileOptions,
+    options: &ScriptCompileOptions,
     component_name: &str,
     is_vapor: bool,
     is_ts: bool,
@@ -90,12 +92,13 @@ pub fn compile_script(
             .as_ref()
             .map(|content| content.as_str())
             .unwrap_or(script_content);
-        let mut result = compile_script_setup(
+        let mut result = compile_script_setup_with_props_destructure(
             script_content,
             component_name,
             is_vapor,
             is_ts,
             template_content,
+            options.props_destructure,
         )?;
         if let Some(transformed) = transformed {
             let mut code = transformed.preamble;

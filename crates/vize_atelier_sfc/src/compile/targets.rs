@@ -170,6 +170,7 @@ pub(super) fn compile_sfc_targets_inner_with_dependency_capture(
                 &sources.content,
                 &options.template,
                 first_vapor,
+                runs.setup.as_ref(),
             );
             let mut analyzed = match analyzed {
                 Ok(analyzed) => analyzed,

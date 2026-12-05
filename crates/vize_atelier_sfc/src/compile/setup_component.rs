@@ -69,7 +69,8 @@ impl SetupSources {
         );
         let (lazy_hydration, content, setup) = module_trace::prepared_script(
             script_setup,
-            codegen_options.source_map,
+            codegen_options.source_map
+                || prelude.props_destructure == crate::types::PropsDestructure::Error,
             prelude.nuxt_page_meta,
             codegen_options.runtime_module_name.as_str(),
         );
@@ -102,11 +103,17 @@ pub(super) fn analyze<'a>(
     content: &'a str,
     template: &TemplateCompileOptions,
     is_vapor: bool,
+    prepared_runs: Option<&Runs>,
 ) -> Result<AnalyzedSetup<'a>, SfcError> {
     let descriptor = prelude.descriptor;
     let setup = profile!(
         "atelier.sfc.script_setup.facts",
-        SetupCompileAnalysis::new(setup_arena, content, (descriptor, template))
+        SetupCompileAnalysis::new(
+            setup_arena,
+            content,
+            (descriptor, template),
+            prelude.props_destructure != crate::types::PropsDestructure::False,
+        )
     )?;
     let setup_program = setup.program();
     setup_exports::validate(setup_program, content, descriptor)?;
@@ -124,10 +131,17 @@ pub(super) fn analyze<'a>(
         prelude.type_project,
         prelude.dependency_capture,
     )?;
+    ctx.props_destructure = prelude.props_destructure;
     profile!(
         "atelier.sfc.script_context.analyze",
         ctx.analyze_for_target(setup_program, content, is_vapor)
     );
+    crate::compile_script::props::validate_props_destructure_mode(
+        &ctx,
+        script_setup.loc.start,
+        &descriptor.source,
+        prepared_runs,
+    )?;
     validate_macro_scope_for_descriptor(&ctx, setup_program, descriptor)?;
     script_context::validate(&ctx, &imported_types, descriptor)?;
 

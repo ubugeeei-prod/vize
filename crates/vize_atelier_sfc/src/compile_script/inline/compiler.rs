@@ -119,28 +119,50 @@ pub(crate) fn compile_script_setup_inline_with_context(
     // by the parse-once pipeline) skips re-parsing `content` here.
     let (user_imports, setup_lines, ts_declarations) = profile!(
         "atelier.script_inline.parse_sections",
-        match trace.as_deref_mut() {
-            // A source-map compile cuts the same sections with their provenance;
-            // when the AST path does not apply, nothing is attributed.
-            Some(trace) => {
-                let traced = setup_program
-                    .filter(|_| preserve_runtime_erased_macros)
-                    .and_then(|program| traced_sections(content, is_ts, Some(program), true))
-                    .or_else(|| traced_sections(content, is_ts, setup_program, false));
-                match traced {
-                    Some((sections, section_trace)) => {
-                        trace.record_sections(section_trace, &sections.1);
-                        sections
-                    }
-                    None => parse_script_content(content, is_ts, setup_program),
-                }
+        if ctx.props_destructure == crate::types::PropsDestructure::False {
+            let mut section_trace = super::super::statement_sections::SectionTrace::default();
+            let sections = super::super::statement_sections::extract_nonreactive_props_sections(
+                content,
+                is_ts,
+                setup_program,
+                preserve_runtime_erased_macros,
+                trace.as_ref().map(|_| &mut section_trace),
+            )
+            .ok_or_else(|| SfcError {
+                message: "Unable to retain props destructure source.".into(),
+                code: Some("SCRIPT_SETUP_SOURCE".into()),
+                loc: None,
+            })?;
+            if let Some(trace) = trace.as_deref_mut() {
+                trace.record_sections(section_trace, &sections.1);
             }
-            None if preserve_runtime_erased_macros => setup_program
-                .and_then(|program| {
-                    extract_script_sections_from_program_with_options(program, content, is_ts, true)
-                })
-                .unwrap_or_else(|| parse_script_content(content, is_ts, setup_program)),
-            None => parse_script_content(content, is_ts, setup_program),
+            sections
+        } else {
+            match trace.as_deref_mut() {
+                // A source-map compile cuts the same sections with their provenance;
+                // when the AST path does not apply, nothing is attributed.
+                Some(trace) => {
+                    let traced = setup_program
+                        .filter(|_| preserve_runtime_erased_macros)
+                        .and_then(|program| traced_sections(content, is_ts, Some(program), true))
+                        .or_else(|| traced_sections(content, is_ts, setup_program, false));
+                    match traced {
+                        Some((sections, section_trace)) => {
+                            trace.record_sections(section_trace, &sections.1);
+                            sections
+                        }
+                        None => parse_script_content(content, is_ts, setup_program),
+                    }
+                }
+                None if preserve_runtime_erased_macros => setup_program
+                    .and_then(|program| {
+                        extract_script_sections_from_program_with_options(
+                            program, content, is_ts, true,
+                        )
+                    })
+                    .unwrap_or_else(|| parse_script_content(content, is_ts, setup_program)),
+                None => parse_script_content(content, is_ts, setup_program),
+            }
         }
     );
     let setup_code: String = setup_lines.join("\n").into();

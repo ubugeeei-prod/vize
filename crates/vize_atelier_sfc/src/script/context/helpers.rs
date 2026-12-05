@@ -51,7 +51,7 @@ pub(super) fn extract_macro_from_expr(
     expr: &Expression<'_>,
     source: &str,
 ) -> Option<(String, MacroCall)> {
-    if let Expression::CallExpression(call) = expr {
+    if let Expression::CallExpression(call) = expr.get_inner_expression() {
         let callee_name = get_callee_name(call)?;
 
         if is_builtin_macro(&callee_name) {

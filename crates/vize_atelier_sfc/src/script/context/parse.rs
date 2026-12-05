@@ -11,7 +11,7 @@ use oxc_span::{GetSpan, SourceType};
 
 use vize_carton::{String, ToCompactString, profile};
 
-use crate::types::BindingType;
+use crate::types::{BindingType, PropsDestructure};
 
 use super::super::MacroCall;
 use super::super::define_props_destructure::process_props_destructure;
@@ -226,9 +226,14 @@ impl ScriptCompileContext {
                     // Check if init is a macro call
                     if let Some(init) = &decl.init {
                         if let Some(mut macro_call) = extract_macro_from_expr(init, source) {
+                            if matches!(macro_call.0.as_str(), "defineProps" | "withDefaults")
+                                && let BindingPattern::ObjectPattern(pattern) = &decl.id
+                            {
+                                self.props_destructure_span.get_or_insert(pattern.span);
+                            }
                             // Attach binding name to macro call
                             macro_call.1.binding_name = binding_name.clone();
-                            let prop_keys = match init {
+                            let prop_keys = match init.get_inner_expression() {
                                 Expression::CallExpression(call)
                                     if macro_call.0 == "defineProps" =>
                                 {
@@ -240,7 +245,7 @@ impl ScriptCompileContext {
                         }
 
                         // Check for withDefaults wrapping
-                        if let Expression::CallExpression(call) = init
+                        if let Expression::CallExpression(call) = init.get_inner_expression()
                             && is_call_of(call, "withDefaults")
                         {
                             self.macros.with_defaults = Some(MacroCall::new(
@@ -301,11 +306,12 @@ impl ScriptCompileContext {
                                 && let Some((macro_name, macro_call)) =
                                     extract_macro_from_expr(init, source)
                                 && macro_name == "defineProps"
+                                && self.props_destructure != PropsDestructure::False
                             {
                                 is_props_destructure = true;
 
                                 // Register defineProps macro (for type args / runtime props)
-                                let prop_keys = match init {
+                                let prop_keys = match init.get_inner_expression() {
                                     Expression::CallExpression(call) => {
                                         runtime_prop_keys(call, source)
                                     }
@@ -334,23 +340,10 @@ impl ScriptCompileContext {
 
                             // Register each destructured binding (skip for props destructure)
                             if !is_props_destructure {
-                                // Infer binding type from the initializer.
-                                // For `const { x, y } = useComposable()`, each destructured
-                                // property might be a ref, so we use the same inference as
-                                // non-destructured declarations. This ensures _unref() is
-                                // applied in templates for composable returns.
-                                let destructure_type = if let Some(init) = &decl.init {
-                                    infer_binding_type(init, var_decl.kind)
-                                } else {
-                                    match var_decl.kind {
-                                        VariableDeclarationKind::Const => BindingType::SetupConst,
-                                        _ => BindingType::SetupLet,
-                                    }
-                                };
-                                register_binding_pattern(
-                                    &mut self.bindings,
+                                self.register_destructure(
                                     &decl.id,
-                                    destructure_type,
+                                    decl.init.as_ref(),
+                                    var_decl.kind,
                                 );
                             }
                         }
