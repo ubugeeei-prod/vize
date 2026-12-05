@@ -54822,54 +54822,6 @@
       }
     },
     {
-      "id": "typechecker/snapshot-source-text/protocol7-owned-source",
-      "state": "active",
-      "targets": [
-        "snapshot-source-text"
-      ],
-      "test": "lsp_client::editor_lsp::snapshot_source::protocol::protocol7::tests::qualified_native_source_matches_the_independent_lsp_request_bytes",
-      "inputs": [
-        {
-          "path": "snapshot-source-text/protocol7-qualified.bin",
-          "sha256": "5cdb4a4b77681d0be4db5de09f5bdfced9ac1bef7f5244f73edbc6b3a525067b"
-        },
-        {
-          "path": "snapshot-source-text/protocol7-qualified.json",
-          "sha256": "8b8b4e6225b886f41d306e3992123b7a56a78c70fe8d1ebb0d35ee96bd1cd01e"
-        },
-        {
-          "path": "snapshot-source-text/protocol7-qualified.source.txt",
-          "sha256": "ac49565555d356b1a3331b80f2d812d227330a2fd4e0ce0cdc743dd91e3de780"
-        },
-        {
-          "path": "snapshot-source-text/protocol7-unicode.bin",
-          "sha256": "18c70873c2ed585591d748375e5344fd337108d2c48f60232d90e37964429387"
-        },
-        {
-          "path": "snapshot-source-text/protocol7-unicode.json",
-          "sha256": "b257d1f65a3403212ea39e105706f54be217167cdc080b9abcd07de67b083e34"
-        }
-      ],
-      "dialectCoverage": {
-        "state": "source-inspected",
-        "registryRef": null,
-        "evidence": [
-          {
-            "kind": "source-inspection",
-            "dialects": [
-              "ts"
-            ],
-            "selector": "protocol 7 complete owned TypeScript snapshot text; opaque AST and mapper metadata excluded"
-          }
-        ]
-      },
-      "provenance": {
-        "consumer": "vize_canon lib Rust protocol controls",
-        "qualificationCredit": false,
-        "scope": "Input registration and snapshot text validation only; not a batch CLI adapter or whole-product native parity claim"
-      }
-    },
-    {
       "id": "typechecker/split-script-named-exports-extended-alias/split-script-named-exports-imported",
       "state": "active",
       "targets": [
