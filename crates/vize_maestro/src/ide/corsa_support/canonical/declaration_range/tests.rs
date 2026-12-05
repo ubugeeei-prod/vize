@@ -150,6 +150,7 @@ fn declaration_prefix_uses_lexical_trivia_instead_of_a_heading_allowlist() {
         "/* any text */\n",
         "// 日本語 🌱\u{2028}",
         "\u{feff}// generated\n",
+        "\t\u{b}\u{c}\u{a0}\u{1680}\u{2000}\u{200a}\u{202f}\u{205f}\u{3000}/* generated */\r\n",
     ] {
         assert!(only_trivia(prefix), "{prefix:?}");
     }
@@ -160,6 +161,8 @@ fn declaration_prefix_uses_lexical_trivia_instead_of_a_heading_allowlist() {
         ";",
         "function",
         "\u{0085}// generated\n",
+        "\u{180e}// generated\n",
+        "\u{200b}// generated\n",
     ] {
         assert!(!only_trivia(prefix), "{prefix:?}");
     }

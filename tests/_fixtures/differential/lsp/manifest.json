@@ -1529,7 +1529,7 @@
       },
       "case": {
         "path": "call-hierarchy-declaration-range/case.json",
-        "sha256": "4caa8b8d148bc85984244647faed5f76559c78af0a7796fbb86e3d7771fd3c07"
+        "sha256": "392f8139ca4caa84e84e333323114e44e5e6b46b57b9bdd40813308dccbacb14"
       },
       "requestCount": 1,
       "initializationOptions": {
