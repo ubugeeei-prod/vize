@@ -689,6 +689,12 @@
             "meaning": "Public serde camelCase rename; ordered values are preserved."
           }
         ]
+      },
+      "currentReference": {
+        "path": "crates/vize_atelier_sfc/tests/fixtures/fix-history/props-default-type-diagnostic.disabled-props-14447.expected.json",
+        "sha256": "7fb77edb9eb89bd78dd1ac91de294413090fe218ccd59fbd0ed5c91ab514bb16",
+        "supersedesSha256": "e2f45f683cb507267b8740dad7667294d9b87b9a7bf36cf6e7d81c87f4b68fce",
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14447"
       }
     }
   ]

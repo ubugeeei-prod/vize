@@ -78,6 +78,11 @@ void test("shared compiler.script.propsDestructure reaches runtime with plugin o
       );
     const override = mergeCompilerOptions({ script: { propsDestructure: false } }, shared);
     assert.equal(override.script?.propsDestructure, false);
+    assert.equal(
+      mergeCompilerOptions({ script: { propsDestructure: undefined } }, shared).script
+        ?.propsDestructure,
+      mode,
+    );
   }
 });
 

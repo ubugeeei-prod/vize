@@ -19,6 +19,8 @@ export function mergeCompilerOptions(
     compilerConfig.mode ??
     (compatibility.scriptSetupInStandalone === true ? "function" : "module");
   const templateSyntax = options.templateSyntax ?? compilerConfig.templateSyntax ?? "standard";
+  const propsDestructure =
+    options.script?.propsDestructure ?? compilerConfig.script?.propsDestructure;
 
   return {
     ...options,
@@ -30,8 +32,7 @@ export function mergeCompilerOptions(
           script: {
             ...compilerConfig.script,
             ...options.script,
-            propsDestructure:
-              options.script?.propsDestructure ?? compilerConfig.script?.propsDestructure,
+            ...(propsDestructure === undefined ? {} : { propsDestructure }),
           },
         }),
     ...resolveExperimentalCompilerOptions(options, compilerConfig, sharedConfig?.experimentals),

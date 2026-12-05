@@ -1079,7 +1079,9 @@
     {
       "id": "compiler/sfc/comment-props-interface-14323",
       "state": "active",
-      "targets": ["ssr"],
+      "targets": [
+        "ssr"
+      ],
       "inputs": {
         "root": "comment-props-interface-14323",
         "files": [
@@ -1105,7 +1107,13 @@
       "comparison": {
         "contract": "compiler-ssr-module-bytes-v1",
         "scriptLang": "ts",
-        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
       },
       "dialectCoverage": {
         "state": "source-inspected",
@@ -1113,7 +1121,11 @@
         "evidence": [
           {
             "kind": "source-inspection",
-            "dialects": ["vue3-sfc", "html-template", "ts"],
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
         ]
@@ -1126,7 +1138,9 @@
     {
       "id": "compiler/sfc/comment-union-props-14312",
       "state": "active",
-      "targets": ["ssr"],
+      "targets": [
+        "ssr"
+      ],
       "inputs": {
         "root": "comment-union-props-14312",
         "files": [
@@ -1152,7 +1166,13 @@
       "comparison": {
         "contract": "compiler-ssr-module-bytes-v1",
         "scriptLang": "ts",
-        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
       },
       "dialectCoverage": {
         "state": "source-inspected",
@@ -1160,7 +1180,11 @@
         "evidence": [
           {
             "kind": "source-inspection",
-            "dialects": ["vue3-sfc", "html-template", "ts"],
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
         ]
@@ -1309,7 +1333,9 @@
     {
       "id": "compiler/sfc/component-tag-navigation-14311",
       "state": "active",
-      "targets": ["ssr"],
+      "targets": [
+        "ssr"
+      ],
       "inputs": {
         "root": "component-tag-navigation-14311",
         "files": [
@@ -1335,7 +1361,13 @@
       "comparison": {
         "contract": "compiler-ssr-module-bytes-v1",
         "scriptLang": "ts",
-        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
       },
       "dialectCoverage": {
         "state": "source-inspected",
@@ -1343,7 +1375,11 @@
         "evidence": [
           {
             "kind": "source-inspection",
-            "dialects": ["vue3-sfc", "html-template", "ts"],
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
         ]
@@ -2010,7 +2046,9 @@
     {
       "id": "compiler/sfc/jsx-classic-map-scope-control-12477",
       "state": "active",
-      "targets": ["ssr"],
+      "targets": [
+        "ssr"
+      ],
       "inputs": {
         "root": "jsx-classic-map-scope-control-12477",
         "files": [
@@ -2035,7 +2073,13 @@
       },
       "comparison": {
         "contract": "compiler-ssr-module-bytes-v1",
-        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
       },
       "dialectCoverage": {
         "state": "source-inspected",
@@ -2043,7 +2087,10 @@
         "evidence": [
           {
             "kind": "source-inspection",
-            "dialects": ["vue3-sfc", "html-template"],
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
         ]
@@ -2350,7 +2397,9 @@
     {
       "id": "compiler/sfc/memo-compound-key-14313",
       "state": "active",
-      "targets": ["ssr"],
+      "targets": [
+        "ssr"
+      ],
       "inputs": {
         "root": "memo-compound-key-14313",
         "files": [
@@ -2376,7 +2425,13 @@
       "comparison": {
         "contract": "compiler-ssr-module-bytes-v1",
         "scriptLang": "ts",
-        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
       },
       "dialectCoverage": {
         "state": "source-inspected",
@@ -2384,7 +2439,11 @@
         "evidence": [
           {
             "kind": "source-inspection",
-            "dialects": ["vue3-sfc", "html-template", "ts"],
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
         ]
@@ -2784,7 +2843,9 @@
     {
       "id": "compiler/sfc/props-trailing-line-comment",
       "state": "active",
-      "targets": ["ssr"],
+      "targets": [
+        "ssr"
+      ],
       "inputs": {
         "root": "props-trailing-line-comment",
         "files": [
@@ -2810,7 +2871,13 @@
       "comparison": {
         "contract": "compiler-ssr-module-bytes-v1",
         "scriptLang": "ts",
-        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
       },
       "dialectCoverage": {
         "state": "source-inspected",
@@ -2818,7 +2885,11 @@
         "evidence": [
           {
             "kind": "source-inspection",
-            "dialects": ["vue3-sfc", "html-template", "ts"],
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
         ]
@@ -3232,7 +3303,7 @@
         "sha256": "953b1cc2871d125a7274ff2babd1a787c6b97e4df2d19574a9cf1f38d49ac45b",
         "cssPath": "scoped-css-string-ends/style.expected.css",
         "cssSha256": "b50e3f4fafe34258c4b3a3436a810d6389dd5888ed3cbee68279be510c7b7107",
-        "source": "compiler-cli-ssr-v1 on Layout.vue at the fix. Before it, `.title` stayed unscoped after the escaped backslash in `\"\\\\\"` (plain scoped style), and every CSS-module rule after `\"\u0122\"` stayed unscoped because U+0122's low byte is `\"`. crates/vize_atelier_sfc/src/css/tests/string_bodies.rs pins both scanners on the same strings."
+        "source": "compiler-cli-ssr-v1 on Layout.vue at the fix. Before it, `.title` stayed unscoped after the escaped backslash in `\"\\\\\"` (plain scoped style), and every CSS-module rule after `\"Ģ\"` stayed unscoped because U+0122's low byte is `\"`. crates/vize_atelier_sfc/src/css/tests/string_bodies.rs pins both scanners on the same strings."
       },
       "adapters": {
         "legacy": "compiler-cli-ssr-v1",
