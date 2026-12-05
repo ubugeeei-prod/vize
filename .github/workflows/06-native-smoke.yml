@@ -296,14 +296,63 @@ jobs:
 
   selected-host-native-producer:
     if: github.event_name == 'workflow_dispatch' && inputs.host_only && inputs.target == 'darwin-arm64'
-    name: Selected native producer (darwin-arm64)
-    runs-on: blacksmith-12vcpu-macos-15
-    timeout-minutes: 30
-    strategy:
-      matrix:
-        include:
-          - runner: blacksmith-12vcpu-macos-15
-            target: darwin-arm64
-            msvc_arch: amd64
-    env: *native-host-env
-    steps: *native-host-steps
+    name: Temporary props destructure source observation only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env: { CARGO_BUILD_JOBS: "2", CARGO_INCREMENTAL: "0" }
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with: { node-version-file: "package.json", package-manager-cache: false }
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: "1.100.0" }
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with: { wild-version: "0.9.0" }
+      - name: Build the actual source CLI without fixture update flags
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/props-destructure-capture"
+          uname -a > "$RUNNER_TEMP/props-destructure-capture/runner.txt"
+          rustc -Vv > "$RUNNER_TEMP/props-destructure-capture/toolchain.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/props-destructure-capture/source-sha.txt"
+          git rev-parse 'HEAD^{tree}' > "$RUNNER_TEMP/props-destructure-capture/source-tree.txt"
+          git status --porcelain > "$RUNNER_TEMP/props-destructure-capture/status-before.txt"
+          cargo build --locked --profile ci -p vize 2>&1 | tee "$RUNNER_TEMP/props-destructure-capture/build.log"
+      - name: Observe the authenticated False CLI fixture and its unconfigured control
+        shell: bash
+        run: |
+          set -o pipefail
+          capture="$RUNNER_TEMP/props-destructure-capture"
+          cp tests/_fixtures/differential/compiler/props-destructure-disabled/Layout.vue.txt "$capture/Layout.vue"
+          cp tests/_fixtures/differential/compiler/props-destructure-disabled/vite.config.mjs.txt "$capture/vite.config.mjs"
+          sha256sum "$capture/Layout.vue" "$capture/vite.config.mjs" > "$capture/inputs.sha256"
+          cd "$capture"
+          "$GITHUB_WORKSPACE/target/ci/vize" build Layout.vue --format json --output out --ssr --config vite.config.mjs > cli.stdout 2> cli.stderr
+          "$GITHUB_WORKSPACE/target/ci/vize" build Layout.vue --format json --output control --ssr --no-config > control.stdout 2> control.stderr
+          node -e 'const fs = require("node:fs"); const assert = require("node:assert/strict"); const a = JSON.parse(fs.readFileSync("out/Layout.json")); const b = JSON.parse(fs.readFileSync("control/Layout.json")); assert.deepEqual([a.css,a.errors,a.warnings,a.macro_artifacts],[null,[],[],[]]); assert.notEqual(a.code,b.code); fs.writeFileSync("module.expected.txt",a.code);'
+          sha256sum out/Layout.json control/Layout.json module.expected.txt > outputs.sha256
+      - name: Execute owning Rust regressions and original archived references
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set +e
+          capture="$RUNNER_TEMP/props-destructure-capture"
+          cargo test --locked --profile ci -p vize_atelier_sfc --lib props_destructure -- --nocapture > "$capture/sfc-tests.log" 2>&1
+          a=$?
+          cargo test --locked --profile ci -p vize --bin vize props_destructure -- --nocapture > "$capture/cli-tests.log" 2>&1
+          b=$?
+          cargo test --locked --profile ci -p vize_l0 --lib compiler_script_props_destructure -- --nocapture > "$capture/config-tests.log" 2>&1
+          c=$?
+          cargo test --locked --profile ci -p vize_atelier_sfc --test compiler_fix_history -- --nocapture > "$capture/history-tests.log" 2>&1
+          d=$?
+          printf '%s\n' "sfc=$a cli=$b config=$c history=$d" > "$capture/test-status.txt"
+          if [ "$a" -ne 0 ] || [ "$b" -ne 0 ] || [ "$c" -ne 0 ] || [ "$d" -ne 0 ]; then exit 1; fi
+      - name: Preserve complete source-bound observations even when tests fail
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: props-destructure-capture-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/props-destructure-capture/
+          if-no-files-found: error
+          retention-days: 7
