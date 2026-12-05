@@ -37,7 +37,7 @@ function read(side: Side, path: string): Buffer | null {
 }
 function validate(
   rows: unknown = current,
-  previous: unknown = undefined,
+  previous?: unknown,
   overrides: Record<string, Buffer | null> = {},
 ) {
   return newSnapshotProtocol7Cases(
