@@ -28,7 +28,12 @@ export async function runEdits(
   const server = cohort.id !== "vite-plus";
   const page = await browser.newPage();
   const errors: string[] = [];
+  const macroResponses: { url: string; status: number }[] = [];
   page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
+  page.on("response", (response) => {
+    if (response.url().includes("macro=true"))
+      macroResponses.push({ url: response.url(), status: response.status() });
+  });
   page.on("console", (message) => {
     if (["warning", "error"].includes(message.type())) errors.push(message.text());
   });
@@ -295,17 +300,36 @@ export async function runEdits(
     for (const label of ["meta-one", "meta-two"]) {
       const started = performance.now();
       if (label === "meta-two") edit(pageFile, [['"meta-one"', '"meta-two"']]);
-      await page.waitForFunction(
-        `document.getElementById("page-meta")?.textContent === ${JSON.stringify(label)}` as never,
+      fs.writeFileSync(
+        path.join(artifacts, "metadata-progress.json"),
+        JSON.stringify({ label, observations, errors, macroResponses }, null, 2),
       );
-      assert.ok(host.running(), `${cohort.id} page metadata edit stopped the dev server`);
-      const rendered = await settleServer(home, { "page-meta": label }, `${cohort.id} page meta`);
-      observations.push({
-        step: `page metadata ${label}`,
-        milliseconds: Math.round(performance.now() - started),
-        page: await observe(page),
-        server: rendered,
-      });
+      try {
+        await page.waitForFunction(
+          `document.getElementById("page-meta")?.textContent === ${JSON.stringify(label)}` as never,
+        );
+        assert.ok(host.running(), `${cohort.id} page metadata edit stopped the dev server`);
+        const rendered = await settleServer(home, { "page-meta": label }, `${cohort.id} page meta`);
+        observations.push({
+          step: `page metadata ${label}`,
+          milliseconds: Math.round(performance.now() - started),
+          page: await observe(page),
+          server: rendered,
+        });
+      } catch (error) {
+        fs.writeFileSync(path.join(artifacts, "failed-page.html"), await page.content());
+        fs.writeFileSync(
+          path.join(artifacts, "metadata-progress.json"),
+          JSON.stringify({ label, observations, errors, macroResponses }, null, 2),
+        );
+        const serverHtml = await fetch(home).then((response) => response.text());
+        fs.writeFileSync(path.join(artifacts, "failed-server.html"), serverHtml);
+        for (const [index, response] of macroResponses.slice(-4).entries()) {
+          const code = await fetch(response.url).then((response) => response.text());
+          fs.writeFileSync(path.join(artifacts, `failed-macro-${index}.js`), code);
+        }
+        throw new Error(`${cohort.id} page metadata ${label}`, { cause: error });
+      }
     }
     assert.deepEqual(errors, [], `${cohort.id} browser errors after page metadata edits`);
   }
