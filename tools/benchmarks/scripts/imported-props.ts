@@ -6,6 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { assertDeclarationInventory } from "./imported-props-declarations.ts";
 import { separateDependencies } from "./imported-props-fixture.ts";
 import { profileNative } from "./imported-props-profile.ts";
 import type { BinaryLike } from "node:crypto";
@@ -172,11 +173,7 @@ function sourceFor(role: SourceRole): SourceBuild {
 // samples quantify host/runtime variation without another compiler build.
 report.sources.aa = { ...sourceFor("base") };
 assert.equal(sourceFor("base").lockSha256, sourceFor("head").lockSha256);
-assert.deepEqual(
-  sourceFor("head").declarations,
-  sourceFor("base").declarations,
-  "the complete generated JavaScript declarations must remain unchanged",
-);
+assertDeclarationInventory(sourceFor("head").declarations, sourceFor("base").declarations);
 // Functional gates use their own processes and fixture. They cannot warm the
 // measured processes' source caches or change the original 567+21 samples.
 let observableControls: string | undefined;

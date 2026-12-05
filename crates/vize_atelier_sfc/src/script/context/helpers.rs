@@ -3,33 +3,15 @@
 //! Helpers used by the parsing and props extraction logic.
 
 use oxc_ast::ast::{
-    BindingPattern, CallExpression, Expression, ImportDeclaration, Program, VariableDeclarationKind,
+    BindingPattern, CallExpression, Expression, ImportDeclaration, VariableDeclarationKind,
 };
 use oxc_span::GetSpan;
 
 use crate::types::{BindingMetadata, BindingType};
-use vize_l2::framework::vue::is_builtin_macro;
+use vize_l2::framework::vue::{direct_callee, is_builtin_macro};
 
 use super::super::MacroCall;
 use vize_carton::{CompactString, String, ToCompactString};
-
-impl super::ScriptCompileContext {
-    /// Analyze the existing parse-once program for the selected SFC target.
-    /// Source must be the exact text the program was parsed from.
-    /// Retained DOM/SSR callers keep their historical import metadata.
-    pub(crate) fn analyze_for_target(
-        &mut self,
-        program: Option<&Program<'_>>,
-        source: &str,
-        vapor: bool,
-    ) {
-        match program {
-            Some(program) => self.process_program(program, source, vapor),
-            None => self.parse_with_oxc(source, vapor),
-        }
-        self.bindings.is_script_setup = true;
-    }
-}
 
 pub(super) fn named_import_binding(source: &str, vapor: bool) -> BindingType {
     if vapor && source == "vue" {
@@ -51,7 +33,7 @@ pub(super) fn extract_macro_from_expr(
     expr: &Expression<'_>,
     source: &str,
 ) -> Option<(String, MacroCall)> {
-    if let Expression::CallExpression(call) = expr {
+    if let Expression::CallExpression(call) = expr.get_inner_expression() {
         let callee_name = get_callee_name(call)?;
 
         if is_builtin_macro(&callee_name) {
@@ -142,18 +124,12 @@ pub(super) fn infer_binding_type(
 
 /// Get callee name from call expression
 pub(super) fn get_callee_name(call: &CallExpression<'_>) -> Option<String> {
-    match &call.callee {
-        Expression::Identifier(id) => Some(id.name.to_compact_string()),
-        _ => None,
-    }
+    direct_callee(call).map(|id| id.name.to_compact_string())
 }
 
 /// Check if call is of given name
 pub(super) fn is_call_of(call: &CallExpression<'_>, name: &str) -> bool {
-    if let Expression::Identifier(id) = &call.callee {
-        return id.name.as_str() == name;
-    }
-    false
+    direct_callee(call).is_some_and(|id| id.name.as_str() == name)
 }
 
 /// Extract type arguments from call expression
@@ -284,5 +260,34 @@ fn unwrap_type_only_wrappers<'e, 'a>(mut expr: &'e Expression<'a>) -> &'e Expres
             Expression::TSNonNullExpression(inner) => &inner.expression,
             _ => return expr,
         };
+    }
+}
+
+impl super::ScriptCompileContext {
+    /// Register a macro call
+    pub(super) fn register_macro(
+        &mut self,
+        name: &str,
+        call: MacroCall,
+        runtime_prop_keys: &[vize_carton::CompactString],
+    ) {
+        match name {
+            "defineProps" => {
+                // Extract prop names and add to bindings
+                self.extract_props_bindings(&call, runtime_prop_keys);
+                self.macros.define_props = Some(call);
+            }
+            "defineEmits" => self.macros.define_emits = Some(call),
+            "defineExpose" => self.macros.define_expose = Some(call),
+            "defineOptions" => self.macros.define_options = Some(call),
+            "defineSlots" => self.macros.define_slots = Some(call),
+            "defineModel" => self.macros.define_models.push(call),
+            "withDefaults" => {
+                // Note: Props are extracted from the inner defineProps call
+                // in the separate withDefaults handling block in process_statement
+                self.macros.with_defaults = Some(call);
+            }
+            _ => {}
+        }
     }
 }

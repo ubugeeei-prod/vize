@@ -32,6 +32,7 @@ impl<'a> SetupCompileAnalysis<'a> {
         arena: &'a Allocator,
         content: &'a str,
         (descriptor, template): (&SfcDescriptor<'_>, &TemplateCompileOptions),
+        reactive_props_destructure: bool,
     ) -> Result<Self, SfcError> {
         let lang = descriptor
             .script_setup
@@ -53,7 +54,9 @@ impl<'a> SetupCompileAnalysis<'a> {
                 .compiler_options
                 .as_ref()
                 .is_none_or(|compiler| compiler.hoist_static);
-        let mut observer = SetupObserver::new().with_hoist_static(hoist_static);
+        let mut observer = SetupObserver::new()
+            .with_hoist_static(hoist_static)
+            .with_props_destructure(reactive_props_destructure);
         producer
             .program_observed(input, ProgramScope::Nested, &mut observer)
             .map_err(refused)?;

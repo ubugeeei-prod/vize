@@ -1,0 +1,4 @@
+<script setup>
+const { count: initial = 1 } = defineProps(["count"]);
+</script>
+<template><p>{{ initial }}</p></template>

@@ -1,0 +1,32 @@
+{
+  "version": "3.5.42",
+  "source": "<script setup lang=\"ts\">\nconst { count = \"zero\" } = defineProps<{\n  count?: number\n}>()\n</script>\n\n<template>\n  <div>{{ count }}</div>\n</template>",
+  "observations": [
+    {
+      "options": {
+        "propsDestructure": false
+      },
+      "result": {
+        "code": "import { defineComponent as _defineComponent } from 'vue'\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Layout',\n  props: {\n    count: { type: Number, required: false }\n  },\n  setup(__props: any, { expose: __expose }) {\n  __expose();\n\nconst { count = \"zero\" } = __props\n\nconst __returned__ = { count }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n})",
+        "bindings": {
+          "count": "setup-const"
+        },
+        "error": null
+      }
+    },
+    {
+      "options": {
+        "propsDestructure": true
+      },
+      "result": {
+        "error": "[@vue/compiler-sfc] Default value of prop \"count\" does not match declared type.\n\nLayout.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count = \"zero\" } = defineProps<{\n   |                  ^^^^^^\n3  |    count?: number\n4  |  }>()"
+      }
+    },
+    {
+      "options": {},
+      "result": {
+        "error": "[@vue/compiler-sfc] Default value of prop \"count\" does not match declared type.\n\nLayout.vue\n1  |  <script setup lang=\"ts\">\n2  |  const { count = \"zero\" } = defineProps<{\n   |                  ^^^^^^\n3  |    count?: number\n4  |  }>()"
+      }
+    }
+  ]
+}

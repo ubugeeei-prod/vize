@@ -2,7 +2,9 @@
 //!
 
 mod batch_epoch;
+mod destructure;
 mod external_types;
+mod facts;
 mod file_stamp;
 mod helpers;
 mod parse;
@@ -16,9 +18,10 @@ pub use external_types::resolution::project::Project as SfcTypeProject;
 pub use external_types::{
     BatchDependencyNames, SharedDependencyPaths, with_batch_dependency_names,
 };
+pub(crate) use facts::ScriptAnalysisFacts;
 pub use source_snapshot::TypeSourceSnapshot;
 
-use crate::types::BindingMetadata;
+use crate::types::{BindingMetadata, PropsDestructure};
 use vize_carton::{String, ToCompactString};
 
 use super::ScriptSetupMacros;
@@ -107,12 +110,7 @@ impl ScriptCompileContext {
 
     /// Analyze script setup and extract bindings
     pub fn analyze(&mut self) {
-        // Temporarily take ownership of source to avoid borrow conflicts
-        let source = std::mem::take(&mut self.source);
-        self.parse_with_oxc(&source, false);
-        self.source = source;
-        // ScriptCompileContext is always used for <script setup>
-        self.bindings.is_script_setup = true;
+        self.analyze_checked(PropsDestructure::True);
     }
 
     /// Analyze script setup from an already-parsed oxc program.
@@ -121,15 +119,13 @@ impl ScriptCompileContext {
     /// parse-once pipeline. `source` must be the exact text `program` was
     /// parsed from (and match the source this context was created with).
     pub fn analyze_program(&mut self, program: &oxc_ast::ast::Program<'_>, source: &str) {
-        self.process_program(program, source, false);
-        // ScriptCompileContext is always used for <script setup>
-        self.bindings.is_script_setup = true;
+        self.analyze_for_target(Some(program), source, false, PropsDestructure::True);
     }
 
     /// Extract all macros from the source
     pub fn extract_all_macros(&mut self) {
         let source = std::mem::take(&mut self.source);
-        self.parse_with_oxc(&source, false);
+        self.parse_with_oxc(&source, false, &mut ScriptAnalysisFacts::default());
         self.source = source;
     }
 }

@@ -134,6 +134,7 @@ pub(in crate::framework::vue) struct Bindings<'a> {
     aliases: Vec<(&'a str, &'static str)>,
     hoist_static: bool,
     script_setup: bool,
+    reactive_props_destructure: bool,
     pub(in crate::framework::vue) overflow: bool,
 }
 
@@ -148,6 +149,7 @@ impl Default for Bindings<'_> {
             aliases: Vec::new(),
             hoist_static: true,
             script_setup: true,
+            reactive_props_destructure: true,
             overflow: false,
         }
     }
@@ -163,6 +165,10 @@ impl<'a> Bindings<'a> {
 
     pub(super) fn set_hoist_static(&mut self, enabled: bool) {
         self.hoist_static = enabled;
+    }
+
+    pub(super) fn set_props_destructure(&mut self, enabled: bool) {
+        self.reactive_props_destructure = enabled;
     }
 
     fn authored(&mut self, base: u32, span: oxc_span::Span) -> Span {
@@ -367,7 +373,7 @@ impl<'a> Bindings<'a> {
         kind: VariableDeclarationKind,
         init: &Expression<'a>,
     ) -> (SetupBindingKind, Option<ReactiveSource>) {
-        let Expression::Identifier(callee) = &call.callee else {
+        let Some(callee) = super::super::direct_callee(call) else {
             return (by_initializer(kind, init, self.hoist_static), None);
         };
         let callee = callee.name.as_str();
