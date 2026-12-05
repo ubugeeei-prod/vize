@@ -4,7 +4,10 @@ use sha2::{Digest, Sha256};
 use std::{fs, path::PathBuf};
 
 fn sha(bytes: &[u8]) -> std::string::String {
-    format!("{:x}", Sha256::digest(bytes))
+    Sha256::digest(bytes)
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
 }
 
 fn prove_current_mode_code(output: &std::path::Path) {
