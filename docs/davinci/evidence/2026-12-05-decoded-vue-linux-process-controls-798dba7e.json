@@ -1,0 +1,22 @@
+{
+  "source": "2b8c83de5ec2b4511854c61dc02b5ee5cd58e711",
+  "authoredHead": "798dba7e959e4dc2f302f637832ce4bf615cec7e",
+  "mainParent": "3be6edd63e36954a8a16150fa5a0c35aca7bfb12",
+  "run": 47487358120,
+  "job": 145572284174,
+  "conclusion": "success",
+  "cohort": "typechecker",
+  "passed": 5043,
+  "skipped": 897,
+  "originalPassRows": [
+    "2026-12-05T06:11:55.5329674Z         PASS [   0.073s] ( 126/5043) vize::integration check_declaration_fallthrough_attrs_cli::process::linux::tests::complete_process_preserves_binary_streams_and_declared_command",
+    "2026-12-05T06:11:55.7303110Z         PASS [   0.049s] ( 131/5043) vize::integration check_declaration_fallthrough_attrs_cli::process::linux::tests::hard_killed_supervisor_keeps_real_starts_and_partial_streams_without_fake_end",
+    "2026-12-05T06:11:55.7626505Z         PASS [   0.033s] ( 132/5043) vize::integration check_declaration_fallthrough_attrs_cli::process::linux::tests::review::an_already_exited_child_cannot_complete_after_the_fixture_deadline",
+    "2026-12-05T06:11:55.7740759Z         PASS [   0.044s] ( 133/5043) vize::integration check_declaration_fallthrough_attrs_cli::process::linux::tests::review::non_utf8_paths_retain_exact_bytes_without_panicking",
+    "2026-12-05T06:11:55.7949267Z         PASS [   0.036s] ( 134/5043) vize::integration check_declaration_fallthrough_attrs_cli::process::linux::tests::review::observed_signal_remains_distinct_from_an_exit_code_or_missing_status",
+    "2026-12-05T06:11:57.5861828Z         PASS [   2.049s] ( 158/5043) vize::integration check_declaration_fallthrough_attrs_cli::process::linux::tests::exited_leader_does_not_turn_a_live_descendant_into_success",
+    "2026-12-05T06:11:57.8426525Z         PASS [   2.047s] ( 164/5043) vize::integration check_declaration_fallthrough_attrs_cli::process::linux::tests::timed_out_writer_retains_both_partial_streams_and_stops_only_owned_session",
+    "2026-12-05T06:11:57.9605244Z         PASS [   2.185s] ( 167/5043) vize::integration check_declaration_fallthrough_attrs_cli::process::linux::tests::sequential_commands_share_one_fixture_deadline"
+  ],
+  "scope": "Changed Linux synthetic process controls actually executed in the Type checker cohort, which owns check_ CLI modules. CLI-and-integrations alone excludes these modules. All eight original output/status/signal/deadline/session assertions remain; this is not whole workspace or Davinci admission."
+}
