@@ -336,7 +336,10 @@ namespace Unrelated { function __vizeOtherNamespace(): void; }
             .map(String::as_str)
             .collect::<Vec<_>>();
         bindings.sort_unstable();
-        assert_eq!(bindings, ["__vizeFunctionalSlots"]);
+        assert_eq!(
+            bindings,
+            ["__vizeConstructorEmitProps", "__vizeFunctionalSlots"]
+        );
         let mut foreign_source = owned.clone();
         foreign_source.data.as_mut().unwrap()[RESOLVE_DATA]["item"]["data"]["source"] =
             json!("./foreign");

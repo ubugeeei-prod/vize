@@ -20,6 +20,11 @@
       "sha256": "692f557569cd4949781efc264b8bfa6c9a821594a9ac6b36656f58d306d325bf"
     },
     {
+      "source": "foreign.d.ts.txt",
+      "runtimePath": "src/foreign-control.d.ts",
+      "sha256": "beb430f368b9d5ca1dfacc3c18848ac3359c7401278cc7e8952f2b4bbc3c3c9d"
+    },
+    {
       "source": "same-name-global.d.ts.txt",
       "runtimePath": "src/ambient.d.ts",
       "sha256": "0bc29d55cccefc549311c2989556e36fdc3370f5adedd894645f51bc0ab50c97"
