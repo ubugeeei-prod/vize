@@ -456,11 +456,24 @@ test("helper ABI inversion rejects missing, duplicate, moved and unknown step ch
   }
 });
 
-test("current check-js event classes use the available validation runner", () => {
+test("iteration JS checks run hosted while full native checks retain validation capacity", () => {
   const live = parse(
     fs.readFileSync(new URL("../../.github/workflows/check.yml", import.meta.url), "utf8"),
   ) as Workflow;
-  assert.equal(live.jobs["check-js"]?.["runs-on"], "blacksmith-16vcpu-ubuntu-2404");
+  const runner = live.jobs["check-js"]?.["runs-on"];
+  assert.ok(runner);
+  const nativeSetup = live.jobs["check-js"].steps?.find(
+    (step) => step.uses === "./.github/actions/setup-js-check-runtime",
+  )?.with?.full;
+  assert.ok(typeof nativeSetup === "string");
+  for (const event of [...fastEvents, "schedule", "workflow_dispatch"]) {
+    const full = event === "schedule" || event === "workflow_dispatch";
+    for (const dependencies of ["true", "false"]) {
+      const input = context(event, dependencies, false);
+      assert.equal(evaluate(runner, input), full ? "blacksmith-16vcpu-ubuntu-2404" : hosted);
+      assert.equal(evaluate(nativeSetup, input), full);
+    }
+  }
 });
 
 test("test report inversions reject any other change to the report or tooling jobs", () => {

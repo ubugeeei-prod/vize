@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
 import { parse } from "yaml";
+import { sourceRunnerChanges } from "./support/source-validation-runners.ts";
 
 const root = new URL("../../", import.meta.url);
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -18,8 +19,18 @@ const ledger = JSON.parse(body);
 const workflow = (name: string) =>
   parse(readFileSync(new URL(".github/workflows/" + name, root), "utf8"));
 
-/** Restore only the two authenticated resource selectors before the frozen producer digest. */
+/** Restore authenticated resource selectors before the frozen producer digest. */
 function producerBefore(name: string, id: string, producer: Record<string, unknown>) {
+  if (name === "check.yml" && (id === "fmt-rust" || id === "check-js")) {
+    const allocation = sourceRunnerChanges.find(
+      (row) => row.workflow === ".github/workflows/check.yml" && row.job === id,
+    );
+    assert.ok(allocation);
+    const original = structuredClone(producer);
+    assert.equal(original["runs-on"], allocation.after);
+    original["runs-on"] = "blacksmith-16vcpu-ubuntu-2404";
+    return original;
+  }
   if (name !== "pr-rust-products.yml" || id !== "rust-feature-tests") return producer;
   const original = structuredClone(producer);
   assert.equal(
@@ -70,10 +81,32 @@ test("report consolidation retains every complete producer and workflow input co
     Object.keys(ledger.checkJobs).sort(),
   );
   for (const [id, digest] of Object.entries(ledger.checkJobs))
-    assert.equal(hash(check.jobs[id]), digest, id);
+    assert.equal(hash(producerBefore("check.yml", id, check.jobs[id])), digest, id);
 });
 
 test("resource restoration refuses unreviewed selectors and retains unrelated producer mutations", () => {
+  for (const id of ["fmt-rust", "check-js"]) {
+    const live = workflow("check.yml").jobs[id];
+    assert.throws(
+      () => producerBefore("check.yml", id, { ...live, "runs-on": "unreviewed-runner" }),
+      assert.AssertionError,
+    );
+    for (const key of ["condition", "command", "budget"] as const) {
+      const changed = structuredClone(live);
+      if (key === "condition") changed.if = "${{ false }}";
+      else if (key === "budget") changed["timeout-minutes"] = 1;
+      else changed.steps.at(-1).run = "echo unreviewed";
+      assert.notEqual(hash(producerBefore("check.yml", id, changed)), ledger.checkJobs[id]);
+    }
+  }
+  const formatter = structuredClone(workflow("check.yml").jobs["fmt-rust"]);
+  formatter.steps.find((step: { uses?: string }) =>
+    step.uses?.startsWith("dtolnay/rust-toolchain@"),
+  )!.with.toolchain = "unreviewed-toolchain";
+  assert.notEqual(
+    hash(producerBefore("check.yml", "fmt-rust", formatter)),
+    ledger.checkJobs["fmt-rust"],
+  );
   const name = "pr-rust-products.yml";
   const id = "rust-feature-tests";
   const live = workflow(name).jobs[id];
