@@ -4,16 +4,82 @@ import path from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 
+import type { ComponentOptions, ComponentPublicInstance } from "vue";
+
+type Context = "root" | "child";
+interface HostNode {
+  tag: string;
+  text: string | null;
+  props: Record<string, unknown>;
+  children: HostNode[];
+}
+interface HostTree {
+  tag: string;
+  text: string | null;
+  props: Record<string, unknown>;
+  children: HostTree[];
+}
+interface FixtureCase {
+  id: string;
+  source: string;
+  member?: string;
+  vueTree: HostTree;
+  childVueTree?: HostTree;
+}
+interface FixturePack {
+  vueVersion: string;
+  cases: FixtureCase[];
+}
+interface PublicPacket {
+  id: string;
+  result: { code: string };
+}
+interface PacketPack {
+  rows: PublicPacket[];
+}
+type Scalar = string | number | boolean | bigint | symbol;
+type ScalarSnapshot = [kind: "string" | "number" | "boolean" | "bigint" | "symbol", value: Scalar];
+type Snapshot =
+  | ["null"]
+  | ["undefined"]
+  | ["function", string]
+  | ["array" | "object", [string, Snapshot][]]
+  | ScalarSnapshot;
+type ObservedInstance = ComponentPublicInstance & Readonly<Record<string, unknown>>;
+interface FixtureModule {
+  default: ComponentOptions;
+}
+interface Observation {
+  tree: HostTree;
+  data: Snapshot;
+  props: Snapshot;
+  proxyValue: Snapshot;
+  warnings: string[];
+}
+interface Comparison {
+  id: string;
+  context: Context;
+  original: Observation;
+  compiled: Observation;
+}
+
 const [packetsPath, repository] = process.argv.slice(2);
-assert.ok(packetsPath && repository, "runtime.mjs <exact public packets> <source repository>");
-const spec = JSON.parse(fs.readFileSync(new URL("./cases.json", import.meta.url), "utf8"));
-const packets = JSON.parse(fs.readFileSync(packetsPath, "utf8"));
+assert.ok(packetsPath && repository, "runtime.ts <exact public packets> <source repository>");
+const spec: FixturePack = JSON.parse(
+  fs.readFileSync(new URL("./cases.json", import.meta.url), "utf8"),
+);
+const packets: PacketPack = JSON.parse(fs.readFileSync(packetsPath, "utf8"));
 const require = createRequire(path.join(repository, "npm/devtools/package.json"));
 const vueUrl = pathToFileURL(require.resolve("vue/dist/vue.runtime.esm-bundler.js")).href;
-const vue = await import(vueUrl);
+const vue: typeof import("vue") = await import(vueUrl);
 assert.equal(vue.version, spec.vueVersion);
-const make = (tag, text = null) => ({ tag, text, props: {}, children: [] });
-const renderer = vue.createRenderer({
+const make = (tag: string, text: string | null = null): HostNode => ({
+  tag,
+  text,
+  props: {},
+  children: [],
+});
+const renderer = vue.createRenderer<HostNode, HostNode>({
   patchProp(node, name, _before, after) {
     node.props[name] = after;
   },
@@ -21,7 +87,7 @@ const renderer = vue.createRenderer({
     parent.children.push(node);
   },
   remove() {},
-  createElement: (tag) => make(tag),
+  createElement: (tag) => make(tag, ""),
   createText: (text) => make("#text", text),
   createComment: (text) => make("#comment", text),
   setText(node, text) {
@@ -34,7 +100,7 @@ const renderer = vue.createRenderer({
   parentNode: () => null,
   nextSibling: () => null,
 });
-const tree = (node) => ({
+const tree = (node: HostNode): HostTree => ({
   tag: node.tag,
   text: node.text,
   props: node.props,
@@ -42,26 +108,36 @@ const tree = (node) => ({
 });
 // Separate module imports have distinct function identities. Preserve complete
 // enumerable observations, including undefined and exact function source.
-function snapshot(value) {
+function snapshot(value: unknown): Snapshot {
   if (value === null) return ["null"];
   if (typeof value === "function") return ["function", Function.prototype.toString.call(value)];
   if (typeof value === "undefined") return ["undefined"];
   if (typeof value === "object")
     return [
       Array.isArray(value) ? "array" : "object",
-      Object.entries(value).map(([key, entry]) => [key, snapshot(entry)]),
+      Object.entries(value).map(([key, entry]: [string, unknown]): [string, Snapshot] => [
+        key,
+        snapshot(entry),
+      ]),
     ];
-  return [typeof value, value];
+  return [typeof value, value] as ScalarSnapshot;
 }
-async function mount(code, independent, member, context) {
+async function mount(
+  code: string,
+  independent: boolean,
+  member: string,
+  context: Context,
+): Promise<Observation> {
   const options = (
-    await import("data:text/javascript;base64," + Buffer.from(code).toString("base64"))
+    (await import(
+      "data:text/javascript;base64," + Buffer.from(code).toString("base64")
+    )) as FixtureModule
   ).default;
-  const rendered = independent
+  const rendered: ComponentOptions = independent
     ? Object.create(Object.getPrototypeOf(options), {
         ...Object.getOwnPropertyDescriptors(options),
         render: {
-          value() {
+          value(this: ObservedInstance) {
             return vue.h("p", vue.toDisplayString(this[member]));
           },
           writable: true,
@@ -70,24 +146,24 @@ async function mount(code, independent, member, context) {
         },
       })
     : options;
-  let childProxy = null;
-  const root =
+  let childProxy: ObservedInstance | null = null;
+  const root: ComponentOptions =
     context === "root"
       ? rendered
       : {
           render() {
             return vue.h(rendered, {
               ref: (proxy) => {
-                childProxy = proxy;
+                childProxy = proxy as ObservedInstance | null;
               },
             });
           },
         };
-  const warnings = [];
+  const warnings: string[] = [];
   const app = renderer.createApp(root);
   app.config.warnHandler = (message) => warnings.push(message);
   const host = make("root");
-  const rootProxy = app.mount(host);
+  const rootProxy = app.mount(host) as ObservedInstance;
   const instance = context === "root" ? rootProxy : childProxy;
   assert.ok(instance);
   const result = {
@@ -100,16 +176,16 @@ async function mount(code, independent, member, context) {
   app.unmount();
   return result;
 }
-const results = [];
+const results: Comparison[] = [];
 assert.equal(packets.rows.length, spec.cases.length);
 assert.equal(new Set(packets.rows.map((row) => row.id)).size, spec.cases.length);
 for (const entry of spec.cases) {
-  const source = entry.source.split("<script>")[1].split("</script>")[0];
+  const source = entry.source.split("<script>")[1]!.split("</script>")[0]!;
   const packet = packets.rows.find((row) => row.id === entry.id);
   assert.ok(packet);
   const linked = packet.result.code.replace('from "vue"', "from " + JSON.stringify(vueUrl));
   assert.notEqual(linked, packet.result.code);
-  for (const context of ["root", "child"]) {
+  for (const context of ["root", "child"] as const) {
     const original = await mount(source, true, entry.member ?? "value", context);
     const compiled = await mount(linked, false, entry.member ?? "value", context);
     const expected = context === "child" ? (entry.childVueTree ?? entry.vueTree) : entry.vueTree;
