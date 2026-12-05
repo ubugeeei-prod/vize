@@ -11,10 +11,7 @@ void test("the inline Art allocation probe preserves its qualified defineArt wor
   assert.match(benchmark, /include_str!\("fixtures\/inline-badge\.vue\.txt"\)/u);
   assert.doesNotMatch(benchmark, /include_str!\([^)]*examples\//u);
   const fixture = readFileSync(
-    new URL(
-      "../../crates/vize_musea/benches/fixtures/inline-badge.vue.txt",
-      import.meta.url,
-    ),
+    new URL("../../crates/vize_musea/benches/fixtures/inline-badge.vue.txt", import.meta.url),
   );
   assert.equal(fixture.length, 1943);
   assert.equal(
@@ -34,9 +31,8 @@ void test("the inline Art allocation probe preserves its qualified defineArt wor
   assert.equal(expected.source, fixture.toString("utf8"));
   assert.equal(expected.metadata.component, "./MuseaBadge.vue");
   assert.deepEqual(expected.metadata.tags, ["badge", "tag", "label"]);
-  assert.deepEqual(expected.variants.map((variant: { name: string }) => variant.name), [
-    "Default",
-    "Variants",
-    "Sizes",
-  ]);
+  assert.deepEqual(
+    expected.variants.map((variant: { name: string }) => variant.name),
+    ["Default", "Variants", "Sizes"],
+  );
 });
