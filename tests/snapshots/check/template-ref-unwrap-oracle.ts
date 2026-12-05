@@ -14,6 +14,7 @@ import {
 } from "../../_helpers/realworld-typecheck.ts";
 import { withoutVizeSourceContext } from "../../../tools/support/compat/fixtures/typecheck-divergence-input.ts";
 import { testOutputRoot } from "../../tooling/support/lsp/paths.ts";
+import { assertVueTscReference } from "../../_helpers/vue-tsc-qualified-reference.ts";
 
 // Template ref unwrapping is provenance-independent (#4146): the same authored
 // template must type identically whether a composable is imported by the SFC or
@@ -26,6 +27,9 @@ import { testOutputRoot } from "../../tooling/support/lsp/paths.ts";
 // framework globals (issue #913 owns that divergence). The auto-imported
 // workspace is therefore pinned to the vue-tsc-checked explicit workspace,
 // diagnostic for diagnostic.
+// The original authored product expectations stay fixed. Current vue-tsc
+// 3.3.14 displays an extra intersection in the plain `{ value }` constant's
+// error type; its full raw observation is qualified independently of Vize.
 
 const composables = `import {
   computed,
@@ -155,7 +159,7 @@ const variants: Variant[] = [
   { expected: [], name: "repaired", script: scriptLine, template: cleanTemplate },
 ];
 
-test("template ref unwrapping matches vue-tsc and is provenance-independent", () => {
+test("template refs retain authored diagnostics across import provenance and qualified vue-tsc observations", () => {
   const corsaPath = resolveTsgoBinary();
   const vueTscPath = resolveVueTscBinary();
   const explicitDir = createWorkspace("explicit", false);
@@ -165,14 +169,22 @@ test("template ref unwrapping matches vue-tsc and is provenance-independent", ()
     writeApp(explicitDir, explicitLine, variant);
     writeApp(autoDir, autoLine, variant);
 
-    const baseline = normalizeVueTsc(runVueTsc(explicitDir, vueTscPath));
-    assert.deepEqual(baseline, variant.expected, `vue-tsc baseline drifted for "${variant.name}"`);
+    const upstream = runVueTsc(explicitDir, vueTscPath);
+    const reference = assertVueTscReference(
+      `templateRef: ${variant.name}`,
+      vueTscPath,
+      explicitDir,
+      upstream,
+      variant.expected,
+    );
+    assert.deepEqual(normalizeVueTsc(upstream), normalizeVueTsc(reference));
+    const baseline = variant.expected;
 
     const explicit = normalizeVize(runVizeCheck(explicitDir, corsaPath, ["src"]));
     assert.deepEqual(
       explicit,
       baseline,
-      `vize must match vue-tsc exactly for "${variant.name}" (explicit import)`,
+      `vize must retain the authored diagnostic for "${variant.name}" (explicit import)`,
     );
 
     const auto = normalizeVize(runVizeCheck(autoDir, corsaPath, ["src"]));

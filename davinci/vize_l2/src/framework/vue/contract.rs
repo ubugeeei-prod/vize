@@ -11,7 +11,7 @@
 mod events;
 mod props;
 mod types;
-pub(crate) use props::{PropsDraft, runtime_props};
+pub(crate) use props::{EscapedProp, PropsDraft, runtime_props};
 pub(crate) use types::LocalTypes;
 
 use super::MacroKind;
@@ -332,7 +332,7 @@ pub(crate) enum RuntimeEntry<'o, 'a> {
         value: Option<&'o Expression<'a>>,
     },
     /// A string key whose text is not its source text (an escape).
-    Escaped(oxc_span::Span),
+    Escaped(&'o StringLiteral<'a>),
     /// A spread, a computed key or a non-string element, or the whole
     /// argument when it is no array or object literal.
     Unread(oxc_span::Span),
@@ -356,7 +356,7 @@ pub(crate) fn runtime_entries<'o, 'a>(
                             declaration: literal.span,
                             value: None,
                         },
-                        None => RuntimeEntry::Escaped(literal.span),
+                        None => RuntimeEntry::Escaped(literal),
                     },
                     other => RuntimeEntry::Unread(other.span()),
                 });
@@ -383,7 +383,7 @@ pub(crate) fn runtime_entries<'o, 'a>(
                             declaration,
                             value: Some(&property.value),
                         },
-                        None => RuntimeEntry::Escaped(literal.span),
+                        None => RuntimeEntry::Escaped(literal),
                     },
                     _ => RuntimeEntry::Unread(property.span),
                 });

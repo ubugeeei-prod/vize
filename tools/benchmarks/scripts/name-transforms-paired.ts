@@ -292,10 +292,7 @@ function setupPerf() {
   json(join(out, "perf-setup.json"), results);
   const perf = spawnSync(
     "sh",
-    [
-      "-c",
-      'for file in /usr/lib/linux-tools/*/perf /usr/lib/linux-tools-*/perf; do if test -x "$file"; then printf \'%s\' "$file"; break; fi; done',
-    ],
+    [join(root, "tools/benchmarks/scripts/name-transforms-programs/find-perf.sh")],
     { encoding: "utf8" },
   );
   if (perf.status === 0 && perf.stdout)

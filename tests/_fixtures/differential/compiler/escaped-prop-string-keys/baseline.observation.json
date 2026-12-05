@@ -1,0 +1,7 @@
+{
+  "Err": {
+    "code": "SCRIPT_SETUP_ANALYSIS",
+    "loc": null,
+    "message": "<script setup> analysis refused: unsupported defineProps destructure `{ 'mes\\u0073age': local }`"
+  }
+}

@@ -264,10 +264,20 @@ fn rejected_declarations_are_reported() {
         slices(&contract.duplicates),
         texts(&["defineProps(['c', '\\u0064'])"])
     );
-    // The compile route still sees every call's runtime keys and refuses
-    // the escaped one.
-    assert_eq!(slices(facts.runtime_prop_keys()), texts(&["b", "c"]));
-    assert_eq!(slices(facts.unclassified()), texts(&["'\\u0064'"]));
+    // The compile route sees every call's runtime keys and retains the
+    // decoded identity separately from the authored escaped span.
+    assert_eq!(
+        slices(facts.runtime_prop_keys()),
+        texts(&["b", "c", "\\u0064"])
+    );
+    assert_eq!(
+        facts
+            .runtime_prop_keys()
+            .last()
+            .and_then(|span| facts.decoded_name(*span)),
+        Some("d")
+    );
+    assert!(facts.unclassified().is_empty());
 }
 
 /// Croquis disagrees with Vue, the authority, on these files. Croquis lists

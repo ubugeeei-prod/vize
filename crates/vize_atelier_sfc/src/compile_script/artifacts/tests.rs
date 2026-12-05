@@ -1,7 +1,9 @@
-use super::{
-    erase_artifact_macro_statements, erase_artifact_macro_statements_traced,
-    extract_macro_artifacts,
-};
+use super::{erase_artifact_macro_statements_traced, extract_macro_artifacts};
+use vize_carton::String;
+
+fn erase_artifact_macro_statements(content: &str) -> Option<String> {
+    erase_artifact_macro_statements_traced(content, false).map(|(erased, _)| erased)
+}
 
 #[test]
 fn extracts_define_page_artifact_module() {

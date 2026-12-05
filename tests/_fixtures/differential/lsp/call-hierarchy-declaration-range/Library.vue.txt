@@ -1,0 +1,6 @@
+<script lang="ts">
+import { 葉 } from "./Leaf.vue"
+const suffix = "library"; /* 🌱 */ function local(value: string): string { return 葉(value) }
+export function library(): string { return local(suffix) }
+</script>
+<template><span /></template>

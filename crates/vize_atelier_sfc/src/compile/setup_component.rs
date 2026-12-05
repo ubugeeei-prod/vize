@@ -137,11 +137,22 @@ pub(super) fn analyze<'a>(
         "atelier.sfc.script_context.analyze",
         ctx.analyze_for_target(setup_program, content, is_vapor, prelude.props_destructure)
     );
-    crate::compile_script::props::validate_props_destructure_mode(
+    let model_runs = if facts.duplicate_model_name.is_some() && prepared_runs.is_none() {
+        module_trace::prepared_script(
+            script_setup,
+            true,
+            prelude.nuxt_page_meta,
+            prelude.codegen_options.runtime_module_name.as_str(),
+        )
+        .2
+    } else {
+        None
+    };
+    crate::compile_script::props::validate_script_analysis_facts(
         &facts,
         script_setup.loc.start,
         &descriptor.source,
-        prepared_runs,
+        prepared_runs.or(model_runs.as_ref()),
     )?;
     validate_macro_scope_for_descriptor(&ctx, setup_program, descriptor)?;
     script_context::validate(&ctx, &imported_types, descriptor)?;

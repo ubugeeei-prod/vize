@@ -1497,6 +1497,63 @@
       }
     },
     {
+      "id": "lsp/regression/call-hierarchy-declaration-range",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "call-hierarchy-declaration-range",
+        "files": [
+          {
+            "path": "Leaf.vue.txt",
+            "sha256": "2681b1e3a1919e6274cfb92b5ed813142306621bc81d2bc80049658d5ca0a35c"
+          },
+          {
+            "path": "Library.vue.txt",
+            "sha256": "080f0524062a6467f453dfac8e93970047a797e2d3c7854de6ed48e7ab0598d9"
+          },
+          {
+            "path": "App.vue.txt",
+            "sha256": "c33e520be888021f10daf8970bf8ac18d79c90f7c6b47bb3075e059aa44ef707"
+          },
+          {
+            "path": "Closed.vue.txt",
+            "sha256": "d7cf93e9c6356340153fc42ef5bc317667b9d56ad28ec2cb4f46d0ba922d057a"
+          },
+          {
+            "path": "tsconfig.json.txt",
+            "sha256": "e49695f9a92fea832c7980b99e3b460e649801bd26e99fe14af0ce38426affb2"
+          }
+        ]
+      },
+      "case": {
+        "path": "call-hierarchy-declaration-range/case.json",
+        "sha256": "392f8139ca4caa84e84e333323114e44e5e6b46b57b9bdd40813308dccbacb14"
+      },
+      "requestCount": 1,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": true
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/canon-cache-gc-12135",
       "state": "active",
       "targets": [
@@ -1659,6 +1716,59 @@
         "crossFile": true,
         "completion": true,
         "ecosystem": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lsp/regression/completion-global-origins-14471",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "completion-global-origins-14471",
+        "files": [
+          {
+            "path": "Parent.vue.txt",
+            "sha256": "b97a5882cd271978112494be0784c88b5885461603b5676450d023aa3beedcac"
+          },
+          {
+            "path": "Child.vue.txt",
+            "sha256": "692f557569cd4949781efc264b8bfa6c9a821594a9ac6b36656f58d306d325bf"
+          },
+          {
+            "path": "foreign.d.ts.txt",
+            "sha256": "06bfda2a456a2042db60ca1f9af5132fd3fd0e0b293f695edcad5733ec84073e"
+          },
+          {
+            "path": "foreign.ts.txt",
+            "sha256": "078e4fced7bff3c44122867ddf6bcfbce8c3cb82cab2b7ab72c35a9352e2c98c"
+          }
+        ]
+      },
+      "case": {
+        "path": "completion-global-origins-14471/case.json",
+        "sha256": "22b882cd224a5192dd1220f2663b661305e3dc3169050e2af4c63794ceec1901"
+      },
+      "requestCount": 1,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false
       },
       "dialectCoverage": {
         "state": "source-inspected",
@@ -4073,6 +4183,86 @@
               "ts",
               "jsx",
               "tsx"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lsp/regression/jsx-style-opt-out-14488-jsx",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "jsx-style-opt-out-14488-jsx",
+        "files": [
+          {
+            "path": "Styled.jsx.txt",
+            "sha256": "386557f3837b5ad495e2b4e4102ef975044d32b8485663cfad387015149fe330"
+          }
+        ]
+      },
+      "case": {
+        "path": "jsx-style-opt-out-14488-jsx/case.json",
+        "sha256": "6e0e3227a03ddd7ddb12cdc972072e857cae47bdab03f37cc48504f0f7b3e76f"
+      },
+      "requestCount": 2,
+      "initializationOptions": {
+        "completion": true,
+        "hover": true,
+        "typecheck": true,
+        "lint": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lsp/regression/jsx-style-opt-out-14488-tsx",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "jsx-style-opt-out-14488-tsx",
+        "files": [
+          {
+            "path": "Styled.tsx.txt",
+            "sha256": "386557f3837b5ad495e2b4e4102ef975044d32b8485663cfad387015149fe330"
+          }
+        ]
+      },
+      "case": {
+        "path": "jsx-style-opt-out-14488-tsx/case.json",
+        "sha256": "b2f4e92529ac2b81cb830aeb2b1e0f513800d7f479400968a182aafcabd6aeb1"
+      },
+      "requestCount": 2,
+      "initializationOptions": {
+        "completion": true,
+        "hover": true,
+        "typecheck": true,
+        "lint": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc"
             ],
             "selector": "LSP manifest pinned authored sources"
           }
