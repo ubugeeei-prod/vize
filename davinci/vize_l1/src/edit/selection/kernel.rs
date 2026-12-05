@@ -166,6 +166,28 @@ where
     }
 }
 
+struct SelectionState {
+    last_end: u32,
+    removed: usize,
+    added: Option<usize>,
+}
+impl SelectionState {
+    #[inline(always)]
+    fn keep<E: Entry>(&mut self, edit: &mut E) -> bool {
+        let span = edit.span();
+        if span.start < self.last_end {
+            return false;
+        }
+        self.last_end = span.end;
+        // Accepted spans are disjoint, so removed bytes cannot exceed the source.
+        self.removed += (span.end - span.start) as usize;
+        self.added = self
+            .added
+            .and_then(|len| len.checked_add(edit.replacement().len()));
+        true
+    }
+}
+
 #[inline(always)]
 pub(super) fn select<'source, K: Copy + Eq, E, S, F, R, C>(
     snapshot: VersionedSource<'source, K>,
@@ -210,21 +232,13 @@ where
         let span = edit.span();
         (span.start, span.end)
     });
-    let mut last_end = 0;
-    let mut removed = 0usize;
-    let mut added = Some(0usize);
-    edits.retain(|edit| {
-        let span = edit.span();
-        if span.start < last_end {
-            return false;
-        }
-        last_end = span.end;
-        // Accepted spans are disjoint, so removed bytes cannot exceed the source.
-        removed += (span.end - span.start) as usize;
-        added = added.and_then(|len| len.checked_add(edit.replacement().len()));
-        true
-    });
-    let output_len = finish_length(snapshot.root.source().len(), removed, added)?;
+    let mut state = SelectionState {
+        last_end: 0,
+        removed: 0,
+        added: Some(0),
+    };
+    edits.retain(|edit| state.keep(edit));
+    let output_len = finish_length(snapshot.root.source().len(), state.removed, state.added)?;
     consume.many(edits, output_len).map(Some)
 }
 

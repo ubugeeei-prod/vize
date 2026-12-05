@@ -84,10 +84,13 @@ impl<E: Entry> Emission<'_, '_, E> {
 
     #[inline(always)]
     fn single_byte_replacements(&self) -> bool {
-        self.edits.iter().all(|edit| {
+        for edit in self.edits {
             let span = edit.span();
-            span.end - span.start == 1 && edit.replacement().len() == 1
-        })
+            if span.end - span.start != 1 || edit.replacement().len() != 1 {
+                return false;
+            }
+        }
+        true
     }
 
     // Keep long/Unicode/full-source rewrites on the same one-pass emission.
@@ -116,15 +119,20 @@ impl<E: Entry> Emission<'_, '_, E> {
         if source_len > capacity || self.output_len > capacity {
             return false;
         }
-        self.edits
-            .iter()
-            .rev()
-            .try_fold(source_len, |len, edit| {
-                let span = edit.span();
-                len.checked_sub((span.end - span.start) as usize)
-                    .and_then(|len| len.checked_add(edit.replacement().len()))
-                    .filter(|len| *len <= capacity)
-            })
-            .is_some()
+        let mut len = source_len;
+        for edit in self.edits.iter().rev() {
+            let span = edit.span();
+            let Some(after_remove) = len.checked_sub((span.end - span.start) as usize) else {
+                return false;
+            };
+            let Some(after_add) = after_remove.checked_add(edit.replacement().len()) else {
+                return false;
+            };
+            if after_add > capacity {
+                return false;
+            }
+            len = after_add;
+        }
+        true
     }
 }
