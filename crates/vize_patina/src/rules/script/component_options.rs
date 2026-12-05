@@ -111,10 +111,10 @@ fn export_options<'a>(
     None
 }
 
-fn options_from_export<'a>(
-    declaration: &'a ExportDefaultDeclarationKind<'a>,
-    bindings: &FxHashMap<&'a str, &'a ObjectExpression<'a>>,
-) -> Option<&'a ObjectExpression<'a>> {
+fn options_from_export<'node, 'ast: 'node>(
+    declaration: &'node ExportDefaultDeclarationKind<'ast>,
+    bindings: &FxHashMap<&'ast str, &'ast ObjectExpression<'ast>>,
+) -> Option<&'node ObjectExpression<'ast>> {
     match declaration {
         ExportDefaultDeclarationKind::ObjectExpression(object) => Some(object),
         ExportDefaultDeclarationKind::CallExpression(call) => object_from_call(call, bindings),
@@ -137,10 +137,10 @@ fn options_from_export<'a>(
     }
 }
 
-fn object_from_expression<'a>(
-    expression: &'a Expression<'a>,
-    bindings: &FxHashMap<&'a str, &'a ObjectExpression<'a>>,
-) -> Option<&'a ObjectExpression<'a>> {
+fn object_from_expression<'node, 'ast: 'node>(
+    expression: &'node Expression<'ast>,
+    bindings: &FxHashMap<&'ast str, &'ast ObjectExpression<'ast>>,
+) -> Option<&'node ObjectExpression<'ast>> {
     match expression.get_inner_expression() {
         Expression::ObjectExpression(object) => Some(object),
         Expression::CallExpression(call) => object_from_call(call, bindings),
@@ -149,10 +149,10 @@ fn object_from_expression<'a>(
     }
 }
 
-fn object_from_call<'a>(
-    call: &'a CallExpression<'a>,
-    bindings: &FxHashMap<&'a str, &'a ObjectExpression<'a>>,
-) -> Option<&'a ObjectExpression<'a>> {
+fn object_from_call<'node, 'ast: 'node>(
+    call: &'node CallExpression<'ast>,
+    bindings: &FxHashMap<&'ast str, &'ast ObjectExpression<'ast>>,
+) -> Option<&'node ObjectExpression<'ast>> {
     let Expression::Identifier(callee) = call.callee.get_inner_expression() else {
         return None;
     };
@@ -172,10 +172,10 @@ fn object_from_call<'a>(
     }
 }
 
-fn registered_component<'a>(
-    call: &'a CallExpression<'a>,
-    bindings: &FxHashMap<&'a str, &'a ObjectExpression<'a>>,
-) -> Option<&'a ObjectExpression<'a>> {
+fn registered_component<'node, 'ast: 'node>(
+    call: &'node CallExpression<'ast>,
+    bindings: &FxHashMap<&'ast str, &'ast ObjectExpression<'ast>>,
+) -> Option<&'node ObjectExpression<'ast>> {
     let member = call.callee.get_inner_expression().as_member_expression()?;
     if member.static_property_name() != Some("component") {
         return None;
@@ -185,10 +185,10 @@ fn registered_component<'a>(
     object_from_expression(expression, bindings)
 }
 
-pub(super) fn static_property<'a>(
-    object: &'a ObjectExpression<'a>,
+pub(super) fn static_property<'node, 'ast>(
+    object: &'node ObjectExpression<'ast>,
     name: &str,
-) -> Option<&'a Expression<'a>> {
+) -> Option<&'node Expression<'ast>> {
     for property in &object.properties {
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
@@ -221,7 +221,7 @@ struct Collector<'ast, 'map> {
 }
 
 impl<'ast> Collector<'ast, '_> {
-    fn found(&mut self, object: &'ast ObjectExpression<'ast>) {
+    fn found(&mut self, object: &ObjectExpression<'ast>) {
         if self
             .spans
             .iter()
@@ -273,7 +273,7 @@ impl<'ast> Collector<'ast, '_> {
 }
 
 impl<'ast> Visit<'ast> for Collector<'ast, '_> {
-    fn visit_object_expression(&mut self, object: &'ast ObjectExpression<'ast>) {
+    fn visit_object_expression(&mut self, object: &ObjectExpression<'ast>) {
         let source = self.source;
         let before = self.markers.len();
         // A marker belongs to its first object, not every nested literal on
@@ -290,7 +290,7 @@ impl<'ast> Visit<'ast> for Collector<'ast, '_> {
         walk::walk_object_expression(self, object);
     }
 
-    fn visit_new_expression(&mut self, expression: &'ast NewExpression<'ast>) {
+    fn visit_new_expression(&mut self, expression: &NewExpression<'ast>) {
         if self.include_local
             && matches!(expression.callee.get_inner_expression(), Expression::Identifier(id) if id.name == "Vue")
             && let Some(options) = expression
