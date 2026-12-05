@@ -80,7 +80,7 @@ use std::sync::OnceLock;
 use vize_canon::{BatchTypeChecker, CorsaBridge};
 
 use crate::document::DocumentStore;
-use crate::virtual_code::{VirtualCodeGenerator, VirtualDocuments};
+use crate::virtual_code::VirtualCodeGenerator;
 use config::host::ProjectModel;
 
 #[cfg(feature = "native")]
@@ -130,7 +130,7 @@ pub struct ServerState {
     /// single executor thread stay alive across `.await` points, and a live
     /// shard guard there deadlocks the whole server against the next
     /// `didOpen`/`didChange` write (#3377, same class as #3315/#3373).
-    virtual_docs_cache: DashMap<Url, Arc<VirtualDocuments>>,
+    virtual_docs_cache: DashMap<Url, virtual_docs::CachedVirtualDocuments>,
     binding_occurrences: DashMap<Url, Arc<binding_occurrences::CachedOccurrences>>,
     /// Query-independent symbols for exact open revisions and watched disk
     /// generations. Searches filter this text-free index instead of reparsing

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "commit": "22a49aca2fb9331217d59511fbd6cf4f2414cd04",
+  "id": "lsp/fix-history/ambient-global-slot-host-3011",
+  "requirement": "Project GlobalComponents declarations reach the shipped editor template checker. Reuses the exact existing lsp/regression/declared-global-slot-host authored files and complete typecheck-only diagnostic payload.",
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": true,
+    "fileRename": false,
+    "formatting": false
+  },
+  "packages": ["vue"],
+  "files": {
+    "tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"noEmit\": true\n  },\n  \"include\": [\"src/**/*\"]\n}",
+    "src/components.d.ts": "declare module 'vue' {\n  interface GlobalComponents {\n    ElBadge: typeof import('./components/ElBadge.vue')['default']\n  }\n}\n\nexport {}\n",
+    "src/components/ElBadge.vue": "<script setup lang=\"ts\">\ndefineSlots<{\n  content(props: { value: { label: string } }): any\n}>()\n</script>\n\n<template>\n  <span><slot name=\"content\" :value=\"{ label: 'new' }\" /></span>\n</template>\n",
+    "src/App.vue": "<template>\n  <el-badge><template #content=\"{ value }\">{{ value.missing }}</template></el-badge>\n</template>\n"
+  },
+  "steps": [
+    {
+      "open": "src/App.vue"
+    },
+    {
+      "diagnostics": "src/App.vue"
+    }
+  ]
+}

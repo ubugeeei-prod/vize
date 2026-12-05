@@ -23,6 +23,7 @@ import {
   sourceSessionUnsupportedLegacy,
 } from "../differential/lsp-source-sessions.ts";
 import { NATIVE_CAPACITY_ID } from "../differential/lsp-native-capacity-contract.ts";
+import { PENDING_VIRTUAL_ID } from "../differential/lsp-pending-virtual-source.ts";
 import { FIRST_FILE_WORKSPACE_ID } from "../differential/lsp-first-file-workspace.ts";
 import { ADMITTED_LINKED_ID } from "../differential/lsp-admitted-linked-editing.ts";
 const pack = new URL("../_fixtures/differential/lsp/", import.meta.url);
@@ -191,6 +192,7 @@ void test("source-built stdio preserves unadvertised originals and explicit vers
     FIRST_FILE_WORKSPACE_ID,
     LOCAL_RESOLVE_SESSION_ID,
     NATIVE_CAPACITY_ID,
+    PENDING_VIRTUAL_ID,
   ]);
   const matchedIds = plannedIds.filter((id) => !unsupportedIds.has(id));
   assert.deepEqual(
@@ -204,7 +206,13 @@ void test("source-built stdio preserves unadvertised originals and explicit vers
   );
   assert.deepEqual(
     earlier.filter((row) => row.legacy.state === "unsupported").map((row) => row.id),
-    [ADMITTED_LINKED_ID, FIRST_FILE_WORKSPACE_ID, LOCAL_RESOLVE_SESSION_ID, NATIVE_CAPACITY_ID],
+    [
+      ADMITTED_LINKED_ID,
+      FIRST_FILE_WORKSPACE_ID,
+      LOCAL_RESOLVE_SESSION_ID,
+      NATIVE_CAPACITY_ID,
+      PENDING_VIRTUAL_ID,
+    ],
   );
   assert.deepEqual(
     earlier.filter((row) => row.legacy.verdict === "matched-reference").map((row) => row.id),

@@ -22,6 +22,10 @@ import {
   NATIVE_CAPACITY_UNSUPPORTED_REASON,
   type NativeCapacitySourceSession,
 } from "./lsp-native-capacity-contract.ts";
+import {
+  PENDING_VIRTUAL_REASON,
+  type PendingVirtualSourceSession,
+} from "./lsp-pending-virtual-source.ts";
 
 export const LOCAL_RESOLVE_SESSION_ID = "lsp/source-session/local-completion-resolve-10592";
 export const LOCAL_RESOLVE_SESSION_DIRECTORY =
@@ -47,9 +51,18 @@ export type LspSourceSession =
   | FirstFileWorkspaceSession
   | LocalResolveSourceSession
   | NativeCapacitySourceSession
+  | PendingVirtualSourceSession
   | ModelBindingSourceUnit;
 
 export function sourceSessionUnsupportedLegacy(session?: LspSourceSession): LspRow["legacy"] {
+  if (session?.kind === "pending-virtual-source-v1") {
+    return {
+      state: "unsupported",
+      verdict: "unsupported-transition",
+      comparator: "source-inspected-session",
+      reason: PENDING_VIRTUAL_REASON,
+    };
+  }
   if (session?.kind === "admitted-linked-editing-v1") {
     return {
       state: "unsupported",
