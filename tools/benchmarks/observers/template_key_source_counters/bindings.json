@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "purpose": "Fresh exact-source normal ELF, complete frozen packets, then first counter-only cost diagnosis; no latency or acceptance",
+  "source": {
+    "sha": "e913c833f63800edf6c0ae5695345693afc684fd",
+    "tree": "d7c4bd05cca4470555f5777638427db4048947c0"
+  },
+  "base": {
+    "sha": "70d043ca33307ce285157ed39a3f9ddc9bd62e4f",
+    "tree": "758a0cbd41dbd82a67a58f3e24507a928c757430"
+  },
+  "frozen_observer_driver": {
+    "sha": "64e1ce1dcf5ea76d6f4ccfb04a0869c80564c1ee",
+    "tree": "6a0f8709f61ab56a7e73b3d0ad57447e229b05a5"
+  },
+  "hook_sha256": "8e3c8aa489efca162bc6d85362d79779e98b8a29a432a5789d96770f6f2c4331",
+  "normal_adapter_sha256": "701b796dc0c48ff529ccb0b00cb7de135a2b957ffe2a2e7046ec8b12b263cd9d",
+  "old_failed_protocol_run": 47437547572,
+  "complete_calls_per_arm": 16,
+  "positive_diagnostics_per_call": 16384,
+  "rows": 2048,
+  "arm_timeout_ms": 1500000,
+  "build_timeout_ms": 2400000,
+  "frozen_harness": {
+    "crates/vize_patina/src/linter/tests/relief_parity/template_key/profile.rs": {
+      "bytes": 7511,
+      "sha256": "ea2c91ae87775e2ac04f36fa2f6622785269c3d8ef6ca31e43708a893358c484"
+    },
+    "crates/vize_patina/src/linter/tests/relief_parity/template_key/profile/traffic.rs": {
+      "bytes": 2242,
+      "sha256": "72e92507ea12c6905e928215d70fa5c493839a9f52da91f3765f0a3de5a7d185"
+    },
+    "crates/vize_patina/src/linter/tests/relief_parity/template_key/profile/normal.rs": {
+      "bytes": 332,
+      "sha256": "701b796dc0c48ff529ccb0b00cb7de135a2b957ffe2a2e7046ec8b12b263cd9d"
+    }
+  }
+}

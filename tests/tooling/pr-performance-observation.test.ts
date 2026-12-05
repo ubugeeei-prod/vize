@@ -27,27 +27,14 @@ function requireIndependentObservation(candidate: ObservationWorkflow): void {
   assert.deepEqual(candidate.on.pull_request, { types: ["opened", "synchronize", "reopened"] });
   assert.deepEqual(candidate.permissions, { contents: "read" });
   assert.equal(candidate.concurrency["cancel-in-progress"], true);
-  assert.deepEqual(Object.keys(candidate.jobs), [
-    "observe",
-    "template_key_profile",
-    "template_key_counter_forensics",
-  ]);
+  assert.deepEqual(Object.keys(candidate.jobs), ["observe", "template_key_source_counters"]);
   assert.equal(
     (candidate.jobs.observe as { if?: string }).if,
-    "!inputs.template_key_profile && !inputs.template_key_counter_forensics",
+    "github.event_name == 'pull_request'",
   );
   assert.equal(
-    (candidate.jobs.template_key_profile as { if?: string }).if,
-    "github.event_name == 'workflow_dispatch' && inputs.template_key_profile && !inputs.template_key_counter_forensics",
-  );
-  assert.equal(
-    (candidate.jobs.template_key_counter_forensics as { if?: string }).if,
-    "github.event_name == 'workflow_dispatch' && inputs.template_key_counter_forensics && !inputs.template_key_profile",
-  );
-  assert.deepEqual(
-    (candidate.jobs.template_key_counter_forensics as { permissions?: Record<string, string> })
-      .permissions,
-    { contents: "read", actions: "read" },
+    (candidate.jobs.template_key_source_counters as { if?: string }).if,
+    "github.event_name == 'workflow_dispatch' && inputs.template_key_source_counters",
   );
   const job = candidate.jobs.observe;
   assert.equal(job.needs, undefined);
@@ -180,44 +167,68 @@ test("older authored heads do not need to contain the measurement driver", () =>
   }
 });
 
-test("the manual counter diagnosis is exclusive, read-only and never rebuilds or samples latency", () => {
-  const job = workflow.jobs.template_key_counter_forensics as (typeof workflow.jobs)[string] & {
-    permissions: Record<string, string>;
-  };
-  assert.deepEqual(job.permissions, { contents: "read", actions: "read" });
-  assert.equal(job.needs, undefined);
-  const checkouts = job.steps.filter((step) => step.uses?.startsWith("actions/checkout@"));
-  assert.deepEqual(
-    checkouts.map((step) => [step.with?.path, step.with?.ref, step.with?.["persist-credentials"]]),
-    [
-      ["driver", "${{ env.DRIVER_SHA }}", false],
-      ["head", "${{ env.HEAD_SHA }}", false],
-      ["base", "${{ env.BASE_SHA }}", false],
-      ["producer", "64e1ce1dcf5ea76d6f4ccfb04a0869c80564c1ee", false],
-    ],
-  );
-  const invocations = job.steps.filter((step) => /run\.mjs collect/.test(step.run ?? ""));
-  assert.equal(invocations.length, 1);
-  assert.ok(
-    job.steps.every(
-      (step) =>
-        !/cargo |rustc |paired_positive_inputs|pr-performance-observation\.ts|--runs/.test(
-          step.run ?? "",
-        ),
-    ),
-  );
-  const prepare = job.steps.findIndex((step) => /run\.mjs prepare/.test(step.run ?? ""));
-  const install = job.steps.findIndex(
-    (step) => step.name === "Install counter tools with complete setup receipts",
-  );
-  assert.ok(prepare >= 0 && install > prepare);
-  const upload = job.steps.find((step) => step.uses?.startsWith("actions/upload-artifact@"));
-  assert.equal(upload?.if, "always()");
-  assert.equal(upload?.with?.path, "template-key-counter-forensics/");
-  assert.equal(upload?.with?.["retention-days"], 90);
-  for (const name of ["observe", "template_key_profile", "template_key_counter_forensics"]) {
+test("the prospective driver has no historical AA replay route or manual stock timing fallback", () => {
+  const dispatch = workflow.on.workflow_dispatch as { inputs: Record<string, unknown> };
+  assert.deepEqual(Object.keys(dispatch.inputs), [
+    "base_sha",
+    "head_sha",
+    "template_key_source_counters",
+  ]);
+  assert.equal(workflow.jobs.template_key_counter_forensics, undefined);
+  assert.equal(workflow.jobs.template_key_profile, undefined);
+  for (const job of Object.values(workflow.jobs))
+    assert(
+      job.steps.every(
+        (step) =>
+          !/template_key_counters\/run\.mjs|template-key-owned-profile\.mjs/.test(step.run ?? ""),
+      ),
+    );
+  for (const name of ["observe", "template_key_source_counters"]) {
     const changed = structuredClone(workflow);
     (changed.jobs[name] as { if?: string }).if = "true";
     assert.throws(() => requireIndependentObservation(changed));
   }
+});
+
+test("new source counters validate all packets after one fresh build and before only two fixed arms", () => {
+  const job = workflow.jobs.template_key_source_counters;
+  assert.equal(job.needs, undefined);
+  assert.deepEqual(
+    job.steps
+      .filter((step) => step.uses?.startsWith("actions/checkout@"))
+      .map((step) => [step.with?.path, step.with?.ref, step.with?.["persist-credentials"]]),
+    [
+      ["driver", "${{ env.DRIVER_SHA }}", false],
+      ["head", "${{ env.HEAD_SHA }}", false],
+      ["base", "${{ env.BASE_SHA }}", false],
+    ],
+  );
+  const stage = (phase: string) =>
+    job.steps.findIndex((step) =>
+      new RegExp("template_key_source_counters/(?:run|bootstrap)\\.mjs " + phase).test(
+        step.run ?? "",
+      ),
+    );
+  const prepare = stage("prepare"),
+    build = stage("build"),
+    collect = stage("collect");
+  assert(prepare >= 0 && build > prepare && collect > build);
+  assert.equal(job.steps.filter((step) => /bootstrap\.mjs build/.test(step.run ?? "")).length, 1);
+  assert.equal(job.steps.filter((step) => /bootstrap\.mjs collect/.test(step.run ?? "")).length, 1);
+  assert(
+    job.steps.every(
+      (step) =>
+        !/paired_positive_inputs|pr-performance-observation\.ts|--runs|GNU.time/.test(
+          step.run ?? "",
+        ),
+    ),
+  );
+  const controls = job.steps.findIndex((step) =>
+    /template_key_source_counters\/bootstrap\.mjs controls/.test(step.run ?? ""),
+  );
+  assert(controls > prepare && controls < build);
+  const upload = job.steps.find((step) => step.uses?.startsWith("actions/upload-artifact@"));
+  assert.equal(upload?.if, "always()");
+  assert.equal(upload?.with?.path, "template-key-source-counter/");
+  assert.equal(upload?.with?.["retention-days"], 90);
 });
