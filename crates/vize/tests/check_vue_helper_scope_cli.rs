@@ -242,3 +242,77 @@ fn outside_alias_keeps_valid_attributes_and_invalid_model_assignments_typed() {
         }
     }
 }
+
+#[test]
+fn saved_helpers_follow_the_selected_vue_config_without_changing_diagnostics() {
+    let Some(corsa) = corsa_requirement::required_or_skip::<std::path::PathBuf>(None) else {
+        return;
+    };
+    for (strict, expected) in [
+        (true, vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS),
+        (false, vize_canon::virtual_ts::SHARED_PREAMBLE_DTS),
+    ] {
+        let directory = tempfile::tempdir().unwrap();
+        let root = directory.path().canonicalize().unwrap();
+        fixture::fixture(&root, true).unwrap();
+        fixture::write(
+            &root,
+            "Only.vue",
+            "<script setup lang=\"ts\">const count = 1;</script><template>{{ count }}</template>\n",
+        )
+        .unwrap();
+        fixture::write(&root, "tsconfig.json", &json!({
+            "compilerOptions": {"strict": true, "noEmit": true, "skipLibCheck": true,
+                "target": "ESNext", "module": "ESNext", "moduleResolution": "Bundler", "types": []},
+            "vueCompilerOptions": {"checkUnknownProps": strict},
+            "files": ["Only.vue"],
+        }).to_string()).unwrap();
+        let run = |save: bool| {
+            let mut command = Command::new(env!("CARGO_BIN_EXE_vize"));
+            command
+                .current_dir(&root)
+                .args([
+                    "check",
+                    "Only.vue",
+                    "--no-config",
+                    "--quiet",
+                    "--format",
+                    "json",
+                    "--tsconfig",
+                    "tsconfig.json",
+                    "--checkers",
+                    "1",
+                ])
+                .arg("--corsa-path")
+                .arg(&corsa);
+            for name in [
+                "VIZE_VUE_PACKAGE",
+                "VIZE_VUE_NAMESPACE_PACKAGE",
+                "VIZE_VUE_RUNTIME_DOM_PACKAGE",
+                "VIZE_RUNTIME_NODE_MODULES",
+            ] {
+                command.env_remove(name);
+            }
+            if save {
+                command.args(["--save-virtual-ts-for", "__vize_helpers.d.ts"]);
+            }
+            let output = command.output().unwrap();
+            assert_eq!(output.status.code(), Some(0), "{output:?}");
+            let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+            assert_eq!(report["errorCount"], 0);
+            assert_eq!(report["warningCount"], 0);
+            assert_eq!(
+                report["files"],
+                json!([{"file": "Only.vue", "diagnostics": []}])
+            );
+            output
+        };
+        let control = run(false);
+        let saved = run(true);
+        assert_eq!(saved.stdout, control.stdout);
+        assert_eq!(
+            std::fs::read_to_string(root.join("__vize_helpers.d.ts")).unwrap(),
+            expected
+        );
+    }
+}
