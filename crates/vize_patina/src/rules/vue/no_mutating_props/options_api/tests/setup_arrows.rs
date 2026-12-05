@@ -47,7 +47,7 @@ fn findings(source: &str, operations: &[Operation], shallow: bool, sfc: bool) ->
     operations
         .iter()
         .filter(|(_, _, deep)| !shallow || !deep)
-        .map(|(operation, target, _)| {
+        .map(|&(operation, target, _)| {
             if sfc {
                 return diagnostic(source, operation, target, "in <script>");
             }

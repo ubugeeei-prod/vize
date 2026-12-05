@@ -17,9 +17,9 @@ use self::depth::{
 
 use crate::linter::sfc_scripts::BlockSemantic;
 use oxc_ast::ast::{
-    Argument, AssignmentExpression, BindingPattern, CallExpression, Expression, Function,
-    IdentifierReference, ObjectPropertyKind, Program, PropertyKey, SimpleAssignmentTarget,
-    Statement, UnaryExpression, UpdateExpression,
+    Argument, AssignmentExpression, BindingPattern, CallExpression, Expression, FormalParameters,
+    FunctionBody, IdentifierReference, ObjectPropertyKind, Program, PropertyKey,
+    SimpleAssignmentTarget, Statement, UnaryExpression, UpdateExpression,
 };
 use oxc_ast_visit::{
     Visit,
@@ -73,10 +73,11 @@ pub(super) fn find_prop_mutations<'a>(
 pub(super) fn find_setup_parameter_mutations(
     source: &str,
     scoping: &Scoping,
-    function: &Function<'_>,
+    params: &FormalParameters<'_>,
+    body: &FunctionBody<'_>,
 ) -> Vec<ScriptPropMutation> {
     let mut prop_symbols = FxHashMap::default();
-    let Some(parameter) = function.params.items.first() else {
+    let Some(parameter) = params.items.first() else {
         return Vec::new();
     };
     collect_parameter_symbols(
@@ -93,9 +94,7 @@ pub(super) fn find_setup_parameter_mutations(
         prop_symbols: &prop_symbols,
         mutations: Vec::new(),
     };
-    if let Some(body) = &function.body {
-        collector.visit_function_body(body);
-    }
+    collector.visit_function_body(body);
     collector
         .mutations
         .sort_unstable_by_key(|mutation| (mutation.span.start, mutation.span.end));
