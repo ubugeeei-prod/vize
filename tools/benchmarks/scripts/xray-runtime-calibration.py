@@ -98,6 +98,13 @@ for round_index, order in enumerate([
         headers = []
         trace_files = sorted(directory.glob("trace.*"))
         for index, trace_file in enumerate(trace_files):
+            # LLVM 18 infers the wrong byte order for a header without records.
+            # Only the inactive control may have exactly this 32-byte v3 header.
+            if trace_file.stat().st_size == 32:
+                header = trace_file.read_bytes()
+                assert mode == "disabled" and header[:4] == b"\x03\x00\x00\x00"
+                headers.append({"headerOnly": True, "version": 3, "type": 0, "rawHex": header.hex()})
+                continue
             converted, _ = run(label + f"-convert-{index}", [
                 "llvm-xray-18", "convert", "-f", "yaml", "--symbolize",
                 "--instr_map=" + str(traced), str(trace_file),
