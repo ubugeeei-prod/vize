@@ -331,7 +331,12 @@ jobs:
           "$GITHUB_WORKSPACE/target/ci/vize" build Layout.vue --format json --output out --ssr --config vite.config.mjs > cli.stdout 2> cli.stderr
           "$GITHUB_WORKSPACE/target/ci/vize" build Layout.vue --format json --output control --ssr --no-config > control.stdout 2> control.stderr
           node -e 'const fs = require("node:fs"); const assert = require("node:assert/strict"); const a = JSON.parse(fs.readFileSync("out/Layout.json")); const b = JSON.parse(fs.readFileSync("control/Layout.json")); assert.deepEqual([a.css,a.errors,a.warnings,a.macro_artifacts],[null,[],[],[]]); assert.notEqual(a.code,b.code); fs.writeFileSync("module.expected.txt",a.code);'
+          cmp module.expected.txt "$GITHUB_WORKSPACE/tests/_fixtures/differential/compiler/props-destructure-disabled/module.expected.txt"
           sha256sum out/Layout.json control/Layout.json module.expected.txt > outputs.sha256
+      - name: Capture the complete explicit False map and diagnostic successor
+        shell: bash
+        run: |
+          cargo run --locked --profile ci -p vize_atelier_sfc --example capture_props_destructure -- "$RUNNER_TEMP/props-destructure-capture"
       - name: Execute owning Rust regressions and original archived references
         if: ${{ !cancelled() }}
         shell: bash
@@ -340,11 +345,11 @@ jobs:
           capture="$RUNNER_TEMP/props-destructure-capture"
           cargo test --locked --profile ci -p vize_atelier_sfc --lib props_destructure -- --nocapture > "$capture/sfc-tests.log" 2>&1
           a=$?
-          cargo test --locked --profile ci -p vize --bin vize props_destructure -- --nocapture > "$capture/cli-tests.log" 2>&1
+          cargo test --locked --profile ci -p vize --lib props_destructure -- --nocapture > "$capture/cli-tests.log" 2>&1
           b=$?
           cargo test --locked --profile ci -p vize_l0 --lib compiler_script_props_destructure -- --nocapture > "$capture/config-tests.log" 2>&1
           c=$?
-          cargo test --locked --profile ci -p vize_atelier_sfc --test compiler_fix_history -- --nocapture > "$capture/history-tests.log" 2>&1
+          cargo test --locked --profile ci -p vize_atelier_sfc --test compiler_fix_history --test compiler_fix_history_next --test compiler_fix_history_diagnostics --test compiler_fix_history_map_diagnostics -- --nocapture > "$capture/history-tests.log" 2>&1
           d=$?
           printf '%s\n' "sfc=$a cli=$b config=$c history=$d" > "$capture/test-status.txt"
           if [ "$a" -ne 0 ] || [ "$b" -ne 0 ] || [ "$c" -ne 0 ] || [ "$d" -ne 0 ]; then exit 1; fi
