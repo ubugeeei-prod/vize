@@ -4,6 +4,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import type * as TypeScript from "typescript";
+import {
+  assertCompilerSuccessors,
+  type CompilerSuccessorReference,
+} from "../../tools/commands/fixtures/compiler-successors.ts";
 
 // The CLI owns this declared test parser; keep it out of ambient project discovery.
 const ts = createRequire(new URL("../../npm/cli/package.json", import.meta.url))(
@@ -130,10 +134,25 @@ export function currentCompilerModuleReference(
   fixture: {
     readonly id: string;
     readonly inputs: unknown;
-    readonly reference: { readonly sha256: string };
+    readonly reference: { readonly path?: string; readonly sha256: string };
+    readonly referenceHistory?: CompilerSuccessorReference[];
+    readonly currentReference?: CompilerSuccessorReference;
   },
   archived: Buffer,
 ): Buffer {
+  if (fixture.currentReference || fixture.referenceHistory?.length) {
+    assert.equal(digest(archived), fixture.reference.sha256, "whole declared archived reference");
+    assert.equal(typeof fixture.reference.path, "string", "successor requires an archived path");
+    const chain = assertCompilerSuccessors(root, {
+      ...fixture,
+      reference: { path: fixture.reference.path!, sha256: fixture.reference.sha256 },
+    });
+    const current = chain.at(-1);
+    assert(current, "successor chain must identify the current reference");
+    const bytes = fs.readFileSync(path.join(root, current.path));
+    moduleShape(bytes.toString("utf8"));
+    return bytes;
+  }
   const next = successors.get(fixture.id);
   if (!next) return archived;
   // The generic project loader also accepts independent manifests whose case
