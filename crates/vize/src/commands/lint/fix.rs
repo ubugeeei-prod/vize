@@ -153,16 +153,10 @@ impl<'path> AutofixDocument<'path> {
             .iter()
             .filter_map(|diagnostic| diagnostic.fix.as_ref())
             .flat_map(|fix| &fix.edits);
-        // Keep empty, non-fixable and wholly invalid batches out of snapshot
-        // construction. The remaining candidates still use the shared policy.
-        let first = raw.find(|edit| {
-            let start = edit.start as usize;
-            let end = edit.end as usize;
-            start <= end
-                && end <= self.source.len()
-                && self.source.is_char_boundary(start)
-                && self.source.is_char_boundary(end)
-        })?;
+        // Empty/non-fixable batches still return before snapshot construction.
+        // The shared checked selector admits every span exactly once, including
+        // this first raw candidate and any invalid-only batch.
+        let first = raw.next()?;
         let Some(snapshot) = self.snapshot() else {
             // Keep the existing behavior beyond the native root's u32 bound.
             return apply_lint_fixes(&self.source, result);

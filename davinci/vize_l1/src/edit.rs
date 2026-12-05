@@ -239,7 +239,7 @@ impl<'edits, 'source, 'replacement, K: Copy + Eq> EditSet<'edits, 'source, 'repl
     #[inline(always)]
     pub fn apply(self, current: VersionedSource<'_, K>) -> Result<String, EditError> {
         self.check_current(current)?;
-        emission::emit(self.snapshot, self.edits, self.output_len)
+        emission::emit(self.snapshot, self.edits, self.output_len, None)
     }
 }
 

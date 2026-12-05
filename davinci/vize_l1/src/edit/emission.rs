@@ -47,6 +47,7 @@ pub(super) fn emit<K: Copy + Eq, E: Entry>(
     snapshot: VersionedSource<'_, K>,
     edits: &[E],
     output_len: usize,
+    single_byte: Option<bool>,
 ) -> Result<String, EditError> {
     let frame = Emission {
         source: snapshot.root.source(),
@@ -55,9 +56,9 @@ pub(super) fn emit<K: Copy + Eq, E: Entry>(
     };
     let inline_capacity = String::default().capacity();
     if frame.edits.len() <= 2 && frame.replacements_stay_inline(inline_capacity)
-        || frame.edits.len() > 2 && frame.single_byte_replacements()
+        || frame.edits.len() > 2 && single_byte.unwrap_or_else(|| frame.single_byte_replacements())
     {
-        frame.emit_replacements()
+        frame.emit_replacements(inline_capacity)
     } else {
         frame.emit_general()
     }
@@ -71,10 +72,16 @@ struct Emission<'edits, 'source, E> {
 
 impl<E: Entry> Emission<'_, '_, E> {
     // Either every intermediate result fits inline, or every replacement
-    // preserves its byte length. After the fallible clone no edit can allocate.
+    // preserves its byte length. After source construction no edit can allocate.
     #[inline(always)]
-    fn emit_replacements(self) -> Result<String, EditError> {
-        let mut output = String::try_new(self.source).map_err(|_| EditError::AllocationFailed)?;
+    fn emit_replacements(self, inline_capacity: usize) -> Result<String, EditError> {
+        // The pinned safe constructor cannot allocate within its actual default
+        // inline capacity. Keep fallible construction for every heap-sized source.
+        let mut output = if self.source.len() <= inline_capacity {
+            String::new(self.source)
+        } else {
+            String::try_new(self.source).map_err(|_| EditError::AllocationFailed)?
+        };
         for edit in self.edits.iter().rev() {
             let span = edit.span();
             output.replace_range(span.start as usize..span.end as usize, edit.replacement());

@@ -116,7 +116,7 @@ pub(super) trait Storage<E: Entry>: Sized {
     fn try_push(&mut self, edit: E) -> Result<(), EditError>;
     fn as_slice(&self) -> &[E];
     fn as_mut_slice(&mut self) -> &mut [E];
-    fn retain(&mut self, keep: impl FnMut(&mut E) -> bool);
+    fn truncate(&mut self, len: usize);
 }
 macro_rules! storage {
     ($($capacity:literal),+ $(,)?) => {$(
@@ -130,8 +130,8 @@ macro_rules! storage {
             }
             #[inline(always)] fn as_slice(&self) -> &[E] { SmallVec::as_slice(self) }
             #[inline(always)] fn as_mut_slice(&mut self) -> &mut [E] { SmallVec::as_mut_slice(self) }
-            #[inline(always)] fn retain(&mut self, keep: impl FnMut(&mut E) -> bool) {
-                SmallVec::retain(self, keep);
+            #[inline(always)] fn truncate(&mut self, len: usize) {
+                SmallVec::truncate(self, len);
             }
         }
     )+};
@@ -140,9 +140,10 @@ storage!(2, 4);
 
 // Consumers only choose ownership/borrowing. They do not repeat selection.
 pub(super) trait Consume<E: Entry, S: Storage<E>, R> {
+    const CLASSIFY_SINGLE_BYTE: bool = false;
     fn one(self, edit: E, output_len: usize) -> Result<R, EditError>;
     fn pair(self, edits: [E; 2], count: usize, output_len: usize) -> Result<R, EditError>;
-    fn many(self, edits: S, output_len: usize) -> Result<R, EditError>;
+    fn many(self, edits: S, output_len: usize, single_byte: bool) -> Result<R, EditError>;
 }
 pub(super) struct Borrowed<F>(pub(super) F);
 impl<E: Entry, S: Storage<E>, F, R> Consume<E, S, R> for Borrowed<F>
@@ -161,30 +162,54 @@ where
         )
     }
     #[inline(always)]
-    fn many(self, edits: S, output_len: usize) -> Result<R, EditError> {
+    fn many(self, edits: S, output_len: usize, _: bool) -> Result<R, EditError> {
         (self.0)(edits.as_slice(), output_len)
     }
 }
 
-struct SelectionState {
-    last_end: u32,
+struct Compacted {
+    kept: usize,
     removed: usize,
     added: Option<usize>,
+    single_byte: bool,
 }
-impl SelectionState {
-    #[inline(always)]
-    fn keep<E: Entry>(&mut self, edit: &mut E) -> bool {
-        let span = edit.span();
-        if span.start < self.last_end {
-            return false;
+
+// Entries are private, immutable and Copy. Compact the same stable sequence
+// without moving the all-kept prefix or borrowing policy state into an opaque
+// retain callback. A rejected entry has no destructor or observable getter.
+#[inline(always)]
+fn compact<E: Entry>(edits: &mut [E], classify_single_byte: bool) -> Compacted {
+    let mut kept = 0;
+    let mut last_end = 0;
+    let mut removed = 0usize;
+    let mut added = Some(0usize);
+    let mut single_byte = true;
+    for read in 0..edits.len() {
+        let span = edits[read].span();
+        if span.start < last_end {
+            continue;
         }
-        self.last_end = span.end;
+        last_end = span.end;
+        let removed_bytes = (span.end - span.start) as usize;
         // Accepted spans are disjoint, so removed bytes cannot exceed the source.
-        self.removed += (span.end - span.start) as usize;
-        self.added = self
-            .added
-            .and_then(|len| len.checked_add(edit.replacement().len()));
-        true
+        removed += removed_bytes;
+        added = added.and_then(|len| {
+            let replacement_len = edits[read].replacement().len();
+            if classify_single_byte && single_byte {
+                single_byte = removed_bytes == 1 && replacement_len == 1;
+            }
+            len.checked_add(replacement_len)
+        });
+        if kept != read {
+            edits[kept] = edits[read];
+        }
+        kept += 1;
+    }
+    Compacted {
+        kept,
+        removed,
+        added,
+        single_byte,
     }
 }
 
@@ -232,14 +257,15 @@ where
         let span = edit.span();
         (span.start, span.end)
     });
-    let mut state = SelectionState {
-        last_end: 0,
-        removed: 0,
-        added: Some(0),
-    };
-    edits.retain(|edit| state.keep(edit));
-    let output_len = finish_length(snapshot.root.source().len(), state.removed, state.added)?;
-    consume.many(edits, output_len).map(Some)
+    let summary = compact(
+        edits.as_mut_slice(),
+        <F as Consume<E, S, R>>::CLASSIFY_SINGLE_BYTE,
+    );
+    edits.truncate(summary.kept);
+    let output_len = finish_length(snapshot.root.source().len(), summary.removed, summary.added)?;
+    consume
+        .many(edits, output_len, summary.single_byte)
+        .map(Some)
 }
 
 #[inline(always)]
@@ -283,4 +309,83 @@ fn finish_length(
         return Err(EditError::OutputTooLarge);
     }
     Ok(output_len)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use vize_l0::SourceRoot;
+
+    #[test]
+    fn compaction_classifies_only_kept_entries_and_keeps_the_stable_hole_sequence() {
+        let root = SourceRoot::new("abcdefgh").unwrap();
+        let candidates = [
+            (Span::new(0, 1), "A"),
+            (Span::new(0, 4), "discarded non-byte rewrite"),
+            (Span::new(1, 2), "B"),
+            (Span::new(1, 3), "discarded overlap"),
+            (Span::new(2, 3), "C"),
+            (Span::new(2, 5), "discarded overlap"),
+            (Span::new(3, 4), "D"),
+            (Span::new(4, 5), "E"),
+            (Span::new(5, 6), "F"),
+            (Span::new(6, 7), "G"),
+            (Span::new(7, 8), "H"),
+        ];
+        assert!(candidates.iter().all(|(span, _)| root.contains_span(*span)));
+        let mut edits = candidates.map(|(span, replacement)| Replacement { span, replacement });
+        let summary = compact(&mut edits, true);
+        assert_eq!(summary.kept, 8);
+        assert_eq!(summary.removed, 8);
+        assert_eq!(summary.added, Some(8));
+        assert!(summary.single_byte);
+        assert!(
+            edits[..summary.kept]
+                .iter()
+                .map(Entry::replacement)
+                .eq(["A", "B", "C", "D", "E", "F", "G", "H"])
+        );
+
+        for (text, candidates, removed, added) in [
+            (
+                "abcdef",
+                [
+                    (Span::new(0, 2), "AB"),
+                    (Span::new(2, 4), "CD"),
+                    (Span::new(4, 6), "EF"),
+                ],
+                6,
+                6,
+            ),
+            (
+                "αβγ",
+                [
+                    (Span::new(0, 2), "Ω"),
+                    (Span::new(2, 4), "Ψ"),
+                    (Span::new(4, 6), "Σ"),
+                ],
+                6,
+                6,
+            ),
+            (
+                "abc",
+                [
+                    (Span::new(0, 0), ""),
+                    (Span::new(0, 0), ""),
+                    (Span::new(3, 3), ""),
+                ],
+                0,
+                0,
+            ),
+        ] {
+            let root = SourceRoot::new(text).unwrap();
+            assert!(candidates.iter().all(|(span, _)| root.contains_span(*span)));
+            let mut edits = candidates.map(|(span, replacement)| Replacement { span, replacement });
+            let summary = compact(&mut edits, true);
+            assert_eq!(summary.kept, 3);
+            assert_eq!(summary.removed, removed);
+            assert_eq!(summary.added, Some(added));
+            assert!(!summary.single_byte);
+        }
+    }
 }

@@ -18,26 +18,33 @@ struct Apply<'source, 'current, K> {
 }
 impl<K: Copy + Eq> Apply<'_, '_, K> {
     #[inline(always)]
-    fn apply<E: Entry>(self, edits: &[E], output_len: usize) -> Result<String, EditError> {
+    fn apply<E: Entry>(
+        self,
+        edits: &[E],
+        output_len: usize,
+        single_byte: Option<bool>,
+    ) -> Result<String, EditError> {
         self.snapshot.check(self.current)?;
-        emission::emit(self.snapshot, edits, output_len)
+        emission::emit(self.snapshot, edits, output_len, single_byte)
     }
 }
 impl<K: Copy + Eq, E: Entry, S: Storage<E>> Consume<E, S, String> for Apply<'_, '_, K> {
+    const CLASSIFY_SINGLE_BYTE: bool = true;
     #[inline(always)]
     fn one(self, edit: E, output_len: usize) -> Result<String, EditError> {
-        self.apply(&[edit], output_len)
+        self.apply(&[edit], output_len, None)
     }
     #[inline(always)]
     fn pair(self, edits: [E; 2], count: usize, output_len: usize) -> Result<String, EditError> {
         self.apply(
             edits.get(..count).ok_or(EditError::InvalidRange)?,
             output_len,
+            None,
         )
     }
     #[inline(always)]
-    fn many(self, edits: S, output_len: usize) -> Result<String, EditError> {
-        self.apply(edits.as_slice(), output_len)
+    fn many(self, edits: S, output_len: usize, single_byte: bool) -> Result<String, EditError> {
+        self.apply(edits.as_slice(), output_len, Some(single_byte))
     }
 }
 
@@ -64,7 +71,7 @@ impl<'source, 'replacement, K: Copy + Eq>
     ) -> Result<SelectedEdits<'source, 'replacement, K>, EditError> {
         let mut edits = SmallVec::new();
         edits.push(edit);
-        self.many(edits, output_len)
+        self.many(edits, output_len, false)
     }
     #[inline(always)]
     fn pair(
@@ -77,13 +84,14 @@ impl<'source, 'replacement, K: Copy + Eq>
         for edit in edits.get(..count).ok_or(EditError::InvalidRange)? {
             owned.push(*edit);
         }
-        self.many(owned, output_len)
+        self.many(owned, output_len, false)
     }
     #[inline(always)]
     fn many(
         self,
         edits: FullEntries<'source, 'replacement, K>,
         output_len: usize,
+        _: bool,
     ) -> Result<SelectedEdits<'source, 'replacement, K>, EditError> {
         Ok(SelectedEdits {
             snapshot: self.0,

@@ -113,3 +113,36 @@ fn no_plan_is_available_without_a_producer_or_from_an_empty_fix() {
     assert_eq!(document.revision, 0);
     assert_eq!(document.source, "original");
 }
+
+#[test]
+fn invalid_only_raw_batches_keep_the_buffer_revision_and_single_producer_call() {
+    for text in ["", "α🙂z", "abcdefghijklmnopqrstuvwx"] {
+        let path = Path::new("actual/InvalidOnly.vue");
+        let mut document = AutofixDocument::new(path, text.into());
+        let calls = Cell::new(0);
+        let mut producer = |actual: &Path, source: &str| {
+            assert_eq!(actual, path);
+            assert_eq!(source, text);
+            calls.set(calls.get() + 1);
+            let mut edits = vec![
+                TextEdit::replace(2, 1, "reversed"),
+                TextEdit::replace(0, u32::MAX, "outside source"),
+            ];
+            if text == "α🙂z" {
+                edits.push(TextEdit::replace(1, 2, "not a character boundary"));
+            }
+            fixture(edits)
+        };
+        document.produce(&mut producer);
+        let original_buffer = document.source.as_ptr();
+        assert!(document.apply_fixes().is_none());
+        assert!(apply_lint_fixes(&document.source, document.result()).is_none());
+        stabilize_document(&mut document, &mut producer);
+        assert_eq!(calls.get(), 1);
+        assert_eq!(document.revision, 0);
+        assert_eq!(document.source.as_str(), text);
+        assert_eq!(document.source.as_ptr(), original_buffer);
+        assert_eq!(document.result().warning_count, 1);
+        assert_eq!(document.result().diagnostics.len(), 1);
+    }
+}

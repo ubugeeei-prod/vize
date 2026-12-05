@@ -466,3 +466,24 @@ fn borrowed_records_refuse_before_into_iter_and_recheck_every_batch_shape() {
         core::mem::size_of::<&TextEdit>()
     );
 }
+
+#[test]
+fn inline_source_construction_keeps_the_exact_bytes_and_inline_representation() {
+    let full_inline = "x".repeat(String::default().capacity());
+    for text in ["", "α🙂", full_inline.as_str()] {
+        let source = snapshot(text);
+        let candidates = [(Span::new(0, 0), "")];
+        let direct = source
+            .apply_selected_edits(source, candidates)
+            .unwrap()
+            .unwrap();
+        let records = apply_records(source, source, &candidates).unwrap().unwrap();
+        let selected = source.select_edits(candidates).unwrap().unwrap();
+        let owned = selected.as_edit_set().apply(source).unwrap();
+        for output in [direct, records, owned] {
+            assert_eq!(output.as_str(), text);
+            assert!(!output.is_heap_allocated());
+        }
+        assert_eq!(source.root().source(), text);
+    }
+}
