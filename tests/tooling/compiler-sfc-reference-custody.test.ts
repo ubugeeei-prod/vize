@@ -104,11 +104,7 @@ void test("six SFC successor guards reject changes to code, maps and every other
         object(change.name === "counter-source-map" ? mutated.compileResult : mutated).Ok,
       );
       result[field] = field === "code" ? `${result.code as string}\n` : "unreviewed mutation";
-      assert.throws(
-        () => assertReviewedChange(change, before, mutated),
-        undefined,
-        `${change.name}/${field}`,
-      );
+      assert.throws(() => assertReviewedChange(change, before, mutated), `${change.name}/${field}`);
     }
     if (change.name === "counter-source-map") {
       for (const field of ["options", "entrypoint", "id", "extra"]) {
