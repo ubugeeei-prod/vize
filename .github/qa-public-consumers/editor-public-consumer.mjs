@@ -52,6 +52,7 @@ function checkNavigation() {
     const options = { module: ts.ModuleKind.NodeNext, moduleResolution: ts.ModuleResolutionKind.NodeNext, noLib: true, types: [], allowNonTsExtensions: true };
     const host = {
       ...ts.sys,
+      useCaseSensitiveFileNames: () => ts.sys.useCaseSensitiveFileNames,
       getCompilationSettings: () => options,
       getCurrentDirectory: () => project,
       getDefaultLibFileName: () => "/lib.d.ts",

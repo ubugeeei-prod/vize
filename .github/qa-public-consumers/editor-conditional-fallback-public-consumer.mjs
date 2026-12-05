@@ -49,7 +49,7 @@ try{
   for(const [name,source] of Object.entries(files)){const file=path.join(project,name);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,source);}
   const abs=name=>path.join(project,name);
   const options={noLib:true,strict:true,types:[],module:ts.ModuleKind.NodeNext,moduleResolution:ts.ModuleResolutionKind.NodeNext,baseUrl:project,paths:{'@/*':['src/*']}};
-  const host={...ts.sys,getCompilationSettings:()=>options,getCurrentDirectory:()=>project,getDefaultLibFileName:()=>'/lib.d.ts',getScriptFileNames:()=>cases.map(c=>abs(c.entry)),getProjectVersion:()=>'1',getScriptVersion:()=>'1',getScriptSnapshot(file){const source=ts.sys.readFile(file);return source===undefined?undefined:ts.ScriptSnapshot.fromString(source);}};
+  const host={...ts.sys,useCaseSensitiveFileNames:()=>ts.sys.useCaseSensitiveFileNames,getCompilationSettings:()=>options,getCurrentDirectory:()=>project,getDefaultLibFileName:()=>'/lib.d.ts',getScriptFileNames:()=>cases.map(c=>abs(c.entry)),getProjectVersion:()=>'1',getScriptVersion:()=>'1',getScriptSnapshot(file){const source=ts.sys.readFile(file);return source===undefined?undefined:ts.ScriptSnapshot.fromString(source);}};
   support=installVueVirtualModules(ts,{languageServiceHost:host,serverHost:ts.sys,project:{updateGraph(){}}});
   assert(support,'public JS host must install with the controlled producer');
   service=ts.createLanguageService(host);

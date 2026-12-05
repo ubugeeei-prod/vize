@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { isDeepStrictEqual as equal } from 'node:util';
 import { scripts, root, version, save, read, hash, run, requireSuccess, caseResult, probe, install } from './evidence.mjs';
 
-install({ vize: version, '@vizejs/native': version, '@vizejs/vite-plugin': version, vue: '3.5.45', '@vue/compiler-ssr': '3.5.45', '@vue/server-renderer': '3.5.45', typescript: '7.1.0-beta', vite: 'npm:@voidzero-dev/vite-plus-core@0.1.24' });
+install({ vize: version, '@vizejs/native': version, vue: '3.5.45', '@vue/compiler-ssr': '3.5.45', '@vue/server-renderer': '3.5.45', typescript: '7.1.0-beta' });
 const cli = path.join(root, 'node_modules/.bin/vize');
 const require = createRequire(path.join(root, 'package.json'));
 const cliVersion = run('cli-version', cli, ['--version']);
@@ -116,11 +116,15 @@ caseResult('lsp-14431', wire, lspHealthy && equal(requestErrors, expectedErrors)
 });
 
 await probe('vite-14434', () => {
-const vite = run('vite-ce', process.execPath, [path.join(scripts, 'published-vite-ce-smoke.mjs'), root, version]);
-const outputFile = path.join(root, 'qa-14434/dist/widget.mjs');
+const viteRoot = path.join(root, 'vite-consumer');
+// The catalog Vite peer range supports TS5/6; Content Mapper requires TS7.
+// Each is installed normally in its own fresh consumer, without peer bypasses.
+install({ '@vizejs/vite-plugin': version, '@vizejs/native': version, vue: '3.5.45', typescript: '6.0.3', vite: 'npm:@voidzero-dev/vite-plus-core@0.1.24' }, viteRoot, 'npm-install-vite');
+const vite = run('vite-ce', process.execPath, [path.join(scripts, 'published-vite-ce-smoke.mjs'), viteRoot, version]);
+const outputFile = path.join(viteRoot, 'qa-14434/dist/widget.mjs');
 if (fs.existsSync(outputFile)) save('vite-widget.mjs', fs.readFileSync(outputFile, 'utf8'));
 // A build/import exception is never the missing styles regression.
-const viteReceipt = path.join(root, 'qa-14434/result.json');
+const viteReceipt = path.join(viteRoot, 'qa-14434/result.json');
 const styles = fs.existsSync(viteReceipt) ? read(viteReceipt) : null;
 caseResult('vite-14434', { status: vite.status, result: styles }, vite.status === 0 && styles?.observed === 'fixed-green', vite.status === 0 && styles?.observed === 'known-red');
 });

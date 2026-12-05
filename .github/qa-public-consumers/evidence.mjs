@@ -68,20 +68,22 @@ export async function probe(id, action) {
   try { await action(); }
   catch (error) { caseResult(id, { error: { message: error.message, stack: error.stack } }, false, false); }
 }
-export function install(dependencies) {
-  fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({ name: `vize-public-${lane}-consumer`, private: true, type: 'module', dependencies }, null, 2));
-  requireSuccess(run('npm-install', 'npm', ['install', '--no-audit', '--no-fund']), 'Fresh public npm install');
-  const lock = read(path.join(root, 'package-lock.json'));
-  save('package-lock.json', lock);
-  save('package.json', read(path.join(root, 'package.json')));
+export function install(dependencies, consumerRoot = root, commandId = 'npm-install') {
+  fs.mkdirSync(consumerRoot, { recursive: true });
+  fs.writeFileSync(path.join(consumerRoot, 'package.json'), JSON.stringify({ name: `vize-public-${lane}-consumer`, private: true, type: 'module', dependencies }, null, 2));
+  requireSuccess(run(commandId, 'npm', ['install', '--no-audit', '--no-fund'], { cwd: consumerRoot }), 'Fresh public npm install');
+  const lock = read(path.join(consumerRoot, 'package-lock.json'));
+  const prefix = consumerRoot === root ? '' : `${commandId}-`;
+  save(`${prefix}package-lock.json`, lock);
+  save(`${prefix}package.json`, read(path.join(consumerRoot, 'package.json')));
   const packages = Object.entries(lock.packages).map(([location, entry]) => ({ location, version: entry.version, resolved: entry.resolved, integrity: entry.integrity, link: entry.link }));
-  save('package-identities.json', packages);
+  save(`${prefix}package-identities.json`, packages);
   for (const [name, requested] of Object.entries(dependencies)) {
-    const installed = read(path.join(root, 'node_modules', name, 'package.json'));
+    const installed = read(path.join(consumerRoot, 'node_modules', name, 'package.json'));
     if (!requested.startsWith('npm:')) assert.equal(installed.version, requested, name);
     if (name === 'vize' || name.startsWith('@vizejs/')) run(`registry-${name.replaceAll('/', '-')}`, 'npm', ['view', `${name}@${version}`, 'version', 'dist', 'gitHead', '--json']);
   }
-  for (const entry of packages.filter(entry => /node_modules\/(?:vize$|@vizejs\/)/.test(entry.location))) {
+  for (const entry of packages.filter(entry => /(?:^|\/)node_modules\/(?:vize|@vizejs\/[^/]+)$/.test(entry.location))) {
     assert.equal(entry.link, undefined, `No linked product: ${entry.location}`);
     assert.equal(entry.version, version, `Published product version: ${entry.location}`);
     assert.match(entry.resolved, /^https:\/\/registry\.npmjs\.org\//);
