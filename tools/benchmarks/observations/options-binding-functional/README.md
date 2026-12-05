@@ -1,9 +1,10 @@
 # Options binding functional qualification
 
-This is the first proposed functional-only controller for source
-`931613c8dc8aed5b251aa56bc67e9caa19c0966e` (#14386, draft). It is authored and
-unrun. Publication and one manual dispatch require the owning review. No local
-Cargo build or candidate execution was used to prepare it.
+This is the proposed first corrected functional-only controller for source
+`68f74058f085176e2a9650dbe7c956ffb9f7af4b` (#14386, draft). It is local and
+unrun; publication and one first corrected dispatch require review. The original
+first run47480220538 remains failed and bound to driver2639419c/source86d03.
+No local Cargo build or candidate replay was used to prepare this correction.
 
 The isolated scratch branch reuses the already registered
 `.github/workflows/shipped-profile-measure.yml` route; `workflow-route.json`
@@ -17,6 +18,21 @@ explicit. Cargo uses a new isolated target; actual Cargo JSON must identify the
 right source manifest, package, target kind/source, feature set, optimized profile,
 non-fresh executable and terminal successful build. Rustup's actual toolchain
 binaries are recorded; the rustup proxy is never passed as `RUSTC`.
+
+The original runtime comparison failed at proto-bare-direct because the synthetic
+host created an empty element with text=null. Actual DOM initializes it to an
+empty string; Vue's optimized empty block correctly skips a text setter that
+`h()` calls. Eight pure published-Vue controls and an actual Chromium DOM receipt
+support this host correction. Chromium's45-second teardown timeout after the
+complete receipt remains recorded. This supplies no Vize product qualification.
+
+The observer copies the corrected runtime and exact71-case file outside both
+Git trees, while retaining the original judge. A byte inverse admits only the
+created-element default and durable pair capture additions. Root/text/comment
+models, all comparisons, order, two contexts and every authored expectation stay
+unchanged. Each full pair is fsynced before either assertion, including the failed
+pair. All142 records, the completion marker and unchanged full stdout remain
+mandatory; generated runtime inputs are hashed before use and rechecked in finally.
 
 The functional obligations are all mandatory:
 
@@ -65,7 +81,8 @@ an after receipt. Tests include an actual parent SIGKILL during a harmless Pytho
 stand-in first build after both source archives/receipts are saved, plus actual
 timeout/failed-start and artifact/profile/packet/custody refusal controls. Control
 raw evidence is uploaded together with production raw evidence, including on
-failure. No target directory or Cargo cache is uploaded.
+failure. Actual harmless Node mismatch/SIGKILL controls verify pair capture
+survives failure without claiming completion. No target directory or Cargo cache is uploaded.
 
 This controller has no latency samples, allocation windows or instruction
 counters. It cannot clear the original22 standalone,168 prior full-pipeline or

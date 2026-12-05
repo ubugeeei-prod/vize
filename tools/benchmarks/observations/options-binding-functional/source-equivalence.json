@@ -1,28 +1,23 @@
 {
-  "before": "931613c8dc8aed5b251aa56bc67e9caa19c0966e",
-  "beforeTree": "c140ae26f13aa15ae5b2e23076b9b292ad6f45d2",
-  "onlyChangedFile": "crates/vize_patina/src/linter/native_type_aware/tests/typescript_enum_assignment.rs",
-  "diagnosticOnly": true,
-  "oldFileSha256": "eee6677a4b41afe7e2bfa05f5c64672a84cc56f491a1340d8974120e755dbaf7",
-  "newFileSha256": "1de90a73a1f3b7b579ea2b7e30e3436216e34d1e4f71211aeda961480c634419",
-  "exactMessageRemovalRestoresEntireOldFile": true,
-  "nativeParentCfgTestGate": "crates/vize_patina/src/linter/native_type_aware.rs:52",
-  "allOtherTrackedBytesIncludingL2SfcCargoInputsUnchanged": true,
-  "runtimeBinaryEquivalence": "not executed; source projection only",
-  "originalFailure": "unresolved; no provider ELF/full LintResult available",
-  "rustfmt": "pass",
-  "sourceLengthGuard": "pass",
-  "activeOriginalRunsBeforePublication": [],
-  "after": "86d03c7397aea9309a8a0835bf5ddef493b1dd4f",
-  "afterTree": "d803c62a0947881905d31e197e9917b6474eb0f1",
-  "unchangedTrackedProjectionSha256": "89a35a8b5d8722445b18fbea0816ec0a7c36784ff1891c8356ad829343b04ee1",
-  "unchangedTrackedEntries": 54020,
-  "driverReviewedSource": "931613c8dc8aed5b251aa56bc67e9caa19c0966e",
-  "workflowAndControllerBoundSource": "86d03c7397aea9309a8a0835bf5ddef493b1dd4f",
-  "authority": "Workflow SOURCE_SHA and functional.py SOURCE bind actual checkout; README/native-provenance retain the reviewed original source projection and historical oracle custody, without execution credit",
-  "literalRepinFiles": [
+  "runtimeProjectionSource": "931613c8dc8aed5b251aa56bc67e9caa19c0966e",
+  "actualBoundSource": "68f74058f085176e2a9650dbe7c956ffb9f7af4b",
+  "actualBoundSourceTree": "7fe34b0b4858d447181d41ed3aaae9fa4219b470",
+  "precedingDiagnosticOnlySource": "86d03c7397aea9309a8a0835bf5ddef493b1dd4f",
+  "onlyChangedPathsSinceRuntimeProjection": [
+    "crates/vize_patina/src/linter/native_type_aware/tests/typescript_enum_assignment.rs",
+    "tests/_fixtures/differential/linter/manifest.json",
+    "tests/_fixtures/differential/linter/no-unsafe-enum-assignment-form-12994/Form.vue.txt",
+    "tests/_fixtures/differential/linter/no-unsafe-enum-assignment-form-12994/chips.ts.txt",
+    "tests/_fixtures/differential/linter/no-unsafe-enum-assignment-form-12994/tsconfig.json.txt"
+  ],
+  "allRemainingTrackedBytesModesObjectIdsExact": true,
+  "remainingTrackedEntries": 54019,
+  "projectionSha256": "1cb24766ac4cf4bdd4d6ee70d6b729cbd83ca83d509afa2abff53520a86efac3",
+  "runtimeTestLiteralBytes": "Pinned chips/Form/tsconfig include_str expansion restores entire preceding test file exactly; five expected tuples/filter/provider/30s and failure_context unchanged",
+  "noBinaryEquivalenceOrExecutionCredit": true,
+  "literalSourceAuthorityFiles": [
     ".github/workflows/shipped-profile-measure.yml",
     "tools/benchmarks/observations/options-binding-functional/functional.py"
   ],
-  "workflowRoute": "Reuse existing default-branch registered path on isolated scratch branch; no main/default workflow mutation"
+  "oldNativeProvenance": "native-provenance.json remains the original authored source/oracle custody receipt; these authority files bind the actual new checkout"
 }

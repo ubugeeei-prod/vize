@@ -1,0 +1,22 @@
+{
+  "schema": "vize.options-binding.corrected-functional-observer",
+  "scope": "Local observer-only host fidelity/partial-output correction; no product compiler/runtime input change or performance measurement",
+  "actualSource": "68f74058f085176e2a9650dbe7c956ffb9f7af4b",
+  "previousFailedDriver": "2639419c23006a6d928038fadd8f6052800957fa",
+  "previousFailedRun": 47480220538,
+  "previousFailedSource": "86d03c7397aea9309a8a0835bf5ddef493b1dd4f",
+  "previousOfficialArtifact": 15915154177,
+  "previousOfficialArtifactSha256": "0e3964c7124bc9573395faeb94e1e05b0b37affe0c38ddd96362838373b865de",
+  "oldJudgeSha256": "429e480a39a80b1a9f57625e44d73a04f7c181885b84e92e5e11722ee8495048",
+  "correctedJudgeSha256": "625bb6d40fbfb2bb0aa528ec1f2366f4540127d0117918208738967c959b234d",
+  "unchanged71InputsSha256": "9b9b4eaea928902f896295d14e43f307947353013606647bc0ddce3c628f445e",
+  "judgment": "All old full tree/data/props/proxy/warnings assertions, order, root/child contexts and71 authored expectations unchanged. Only created-element initial empty string is corrected; root/text/comment paths unchanged. Each complete pair is fsynced to JSONL BEFORE either existing assertion. Final142 output and complete marker still mandatory. No mismatch is normalized or discarded.",
+  "authority": {
+    "actualDomResultSha256": "517fdf77393fe93d0b28262d380826b105563a85082a7406550ccdac80b88efd",
+    "actualDomReceiptPath": "/private/tmp/vize-options-return-evidence/options-host-model-authority/authority-receipt.json",
+    "browserCaveat": "actual complete DOM receipt captured,45s teardown timeout retained; no browser-process-pass claim or replay",
+    "pureVueControls": 8,
+    "framework": "Vue3.5.35; Node local v25.8.1 reference only; actual campaign remains Node24.14.0"
+  },
+  "limits": "Original first run remains FAIL. Earlier pairs lacked durable receipts, native41/public180/Clippy were not reached. Original742/309peak/22/168 and stock/P1 holds remain. Replacement first corrected run requires root review."
+}

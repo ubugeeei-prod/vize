@@ -10,7 +10,7 @@ import sys
 import struct
 from urllib.parse import urlparse, unquote
 
-SOURCE = '86d03c7397aea9309a8a0835bf5ddef493b1dd4f'
+SOURCE = '68f74058f085176e2a9650dbe7c956ffb9f7af4b'
 PROFILE = 'ci-opt'
 HERE = Path(__file__).resolve().parent
 ORIGINAL = HERE.parent / 'options-original-program'
@@ -19,6 +19,9 @@ custody = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(custody)
 sha = custody.sha
 atomic = custody.atomic_json
+bridge_spec = importlib.util.spec_from_file_location('options_runtime_bridge', HERE / 'runtime_bridge.py')
+bridge = importlib.util.module_from_spec(bridge_spec)
+bridge_spec.loader.exec_module(bridge)
 
 
 def exact_json(actual, expected):
@@ -189,6 +192,11 @@ def finalize(out, manifest, records, binaries, failure):
             assert sha((out / 'vue-provider.tar.gz').read_bytes()) == manifest['providerArchiveSha256'], 'provider archive changed'
         except BaseException as error:
             after['errors'].append({'provider': True, 'type': type(error).__name__, 'message': str(error)})
+    try:
+        bridge.verify_inputs(manifest)
+        after['runtimeInputs'] = {'state': 'verified' if 'runtimeInputFilesBefore' in manifest else 'not-reached', 'files': manifest.get('runtimeInputFilesBefore', [])}
+    except BaseException as error:
+        after['errors'].append({'runtimeInputs': True, 'type': type(error).__name__, 'message': str(error)})
     after['state'] = 'verified' if not after['errors'] else 'refused'
     atomic(out / 'custody-after.json', after)
     manifest['custodyAfter'] = after
@@ -259,6 +267,11 @@ def main(driver, source, out):
         assert re.search(r'\b0\.27\.2\b', pkl_version)
         save('selectedPklBeforeUse', {'wrapper': str(pkl), 'version': pkl_version})
 
+        host = json.loads(command('host-model-controls', ['node', HERE / 'host-controls.mjs', source], env=provider_env, timeout=60))
+        assert host['vueVersion'] == '3.5.35' and len(host['rows']) == 8
+        assert selected_provider(host['vueUrl'], provider) == manifest['selectedVueBeforeUse']
+        atomic(out / 'host-model-controls.json', host)
+        save('hostModelControls', {'rows': 8, 'vueUrl': host['vueUrl'], 'scope': host['scope']})
         target = out / 'target'
         assert not target.exists() and not target.is_symlink()
         save('targetBefore', {'path': str(target), 'existed': False, 'symlink': False})
@@ -335,13 +348,15 @@ def main(driver, source, out):
         new_packets = json.loads((out/'sfc-new-packets.json').read_text())
         new_spec = json.loads((source/'crates/vize_atelier_sfc/tests/fixtures/options-binding-priority/cases.json').read_text())
         assert len(new_packets['rows']) == len(new_spec['cases']) == 71
-        env = provider_env
-        runtime = command('runtime-new', ['node',source/'crates/vize_atelier_sfc/tests/fixtures/options-binding-priority/runtime.mjs',out/'sfc-new-packets.json',source], env=env, timeout=300)
+        runtime_script = bridge.prepare(HERE, source, out, manifest, atomic)
+        env = {**provider_env, 'VIZE_OPTIONS_BINDING_PAIR_CAPTURE': str(out / 'runtime-new-pairs.jsonl')}
+        runtime = command('runtime-new', ['node',runtime_script,out/'sfc-new-packets.json',source], env=env, timeout=300)
         runtime = json.loads(runtime)
         assert runtime['vueVersion'] == '3.5.35' and len(runtime['results']) == 142
         assert runtime['vueUrl'] == manifest['selectedVueUrlBeforeUse']
         assert selected_provider(runtime['vueUrl'], provider) == manifest['selectedVueBeforeUse']
         assert {(row['id'],row['context']) for row in runtime['results']} == {(case['id'],context) for case in new_spec['cases'] for context in ['root','child']}
+        assert bridge.validate_pairs(out / 'runtime-new-pairs.jsonl', runtime, new_spec, exact_json) == 142
         atomic(out/'runtime-new.json',runtime)
         overlay_files = {'options_functional_native_facts.rs':'native_facts.rs','options_functional_public.rs':'public_main.rs','options_original_public_capture.rs':'options_original_public_capture.rs'}
         record = next(row for row in records if row['role']=='source')

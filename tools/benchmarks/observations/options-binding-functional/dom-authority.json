@@ -1,0 +1,80 @@
+{
+  "scope": "DOM/Vue reference controls only; no Vize candidate compilation or execution",
+  "browserProcess": "45-second teardown timeout after complete asserted DOM receipt; original stdout/stderr retained, no replay",
+  "completeDomReceipt": true,
+  "beforeAfterImageAndVueHashesEqual": true,
+  "browserVersion": "Google Chrome 152.0.7977.65 \n",
+  "filesAfter": {
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome": "d7c482410d72ac0b4e834d16f97d0f884c55bc302a47a7bb2a01d189b449f9a5",
+    "/Applications/Google Chrome.app/Contents/Frameworks/Google Chrome Framework.framework/Versions/152.0.7977.65/Google Chrome Framework": "926aaa68e3d8639d020e49e994cf8f045eb635f205bdfc9334aaecdca3638e6a",
+    "/Users/ubugeeei/orca/workspaces/vize/davinci-issues/node_modules/.pnpm/vue@3.5.35_typescript@6.0.3/node_modules/vue/dist/vue.runtime.esm-browser.js": "01f1add0c34667c873a0ce94de4d22db0861ce4a4839f1806d1d2f5b877b2438"
+  },
+  "actualDomResultSha256": "517fdf77393fe93d0b28262d380826b105563a85082a7406550ccdac80b88efd",
+  "nodeControlsSha256": "11264ef7250d5137bbfd4653371ba49017f373cfc95fb3213a576500c03c0243",
+  "nodeControls": 8,
+  "source71ExpectationsChanged": false,
+  "initialControlBug": "first Node control attempted JSON.stringify on Vue internal circular VNode; raw/script retained; corrected to same declared host tree schema as frozen runtime",
+  "finalHostControlsSourceSha256": "8b1dc68a04433b4a79409696f33836cd5a0989e306a35e5149c3932fd6ce1013",
+  "postFormatEightControlsIdentical": true,
+  "completeActualDomReceipt": {
+    "scope": "actual Chromium DOM and published Vue only; no Vize candidate execution",
+    "vueVersion": "3.5.35",
+    "initial": {
+      "textContent": "",
+      "innerHTML": "",
+      "childNodes": 0
+    },
+    "rows": [
+      {
+        "value": "",
+        "original": {
+          "tagName": "P",
+          "textContent": "",
+          "innerHTML": "",
+          "outerHTML": "<p></p>",
+          "attributes": [],
+          "childNodes": []
+        },
+        "optimized": {
+          "tagName": "P",
+          "textContent": "",
+          "innerHTML": "",
+          "outerHTML": "<p></p>",
+          "attributes": [],
+          "childNodes": []
+        }
+      },
+      {
+        "value": "kept",
+        "original": {
+          "tagName": "P",
+          "textContent": "kept",
+          "innerHTML": "kept",
+          "outerHTML": "<p>kept</p>",
+          "attributes": [],
+          "childNodes": [
+            {
+              "type": 3,
+              "value": "kept"
+            }
+          ]
+        },
+        "optimized": {
+          "tagName": "P",
+          "textContent": "kept",
+          "innerHTML": "kept",
+          "outerHTML": "<p>kept</p>",
+          "attributes": [],
+          "childNodes": [
+            {
+              "type": 3,
+              "value": "kept"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "browserHtmlSourceSha256": "d1ddc18ea3ffd38cf63d0f6373ec36c87d9dd22cbe1401b5c42a58014efe0237",
+  "rawEvidenceRoot": "/private/tmp/vize-options-return-evidence/options-host-model-authority"
+}

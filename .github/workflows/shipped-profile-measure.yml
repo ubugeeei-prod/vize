@@ -4,7 +4,7 @@ on:
 permissions:
   contents: read
 env:
-  SOURCE_SHA: 86d03c7397aea9309a8a0835bf5ddef493b1dd4f
+  SOURCE_SHA: 68f74058f085176e2a9650dbe7c956ffb9f7af4b
 jobs:
   functional:
     runs-on: blacksmith-16vcpu-ubuntu-2404
@@ -57,6 +57,9 @@ jobs:
             evidence/original180.json
             evidence/sfc-new-packets.json
             evidence/runtime-new.json
+            evidence/runtime-new-pairs.jsonl
+            evidence/runtime-bridge/
+            evidence/host-model-controls.json
             functional-controller-controls.log
             functional-controller-controls/
           if-no-files-found: error

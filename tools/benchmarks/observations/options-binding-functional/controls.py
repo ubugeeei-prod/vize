@@ -190,4 +190,61 @@ def run(f):
         else: raise AssertionError('missing command admitted')
         assert json.loads((raw/'failed-start.status.json').read_text())['state']=='failed-start'
         partial = root/'kill';partial.mkdir();parent_kill(f,partial)
+        runtime_pair_controls(f, root)
         print('actual timeout and failed-start raw receipts preserved; controls retained at', root)
+
+
+def runtime_pair_controls(f, root):
+    corrected = (f.HERE/'runtime.mjs').read_text()
+    assert f.sha(f.bridge.original_runtime(corrected).encode()) == f.bridge.ORIGINAL_RUNTIME_SHA
+    tree = {'tag':'root','text':None,'props':{},'children':[]}
+    spec = {'cases':[{'id':'authored-control','vueTree':tree}]}
+    observation = {'tree':tree,'data':['object',[]],'props':['object',[]],'proxyValue':['undefined'],'warnings':[]}
+    pairs = [{'type':'pair','id':'authored-control','context':context,'expected':tree,'original':observation,'compiled':observation} for context in ['root','child']]
+    rows = [{'type':'started','expectedPairs':2},*pairs,{'type':'complete','pairs':2}]
+    report = {'results':[{key:pair[key] for key in ['id','context','original','compiled']} for pair in pairs]}
+    path = root/'pairs.jsonl'
+    def write(value):path.write_text(''.join(json.dumps(row)+'\n' for row in value))
+    write(rows)
+    assert f.bridge.validate_pairs(path,report,spec,f.exact_json)==2
+    bad = []
+    bad.append(rows[:-1])
+    bad.append([*rows[:-2],rows[-1]])
+    changed=copy.deepcopy(rows);changed[1]['compiled']['warnings']=['changed warning'];bad.append(changed)
+    changed=copy.deepcopy(rows);changed[1]['expected']['text']='changed expected';bad.append(changed)
+    changed=copy.deepcopy(rows);changed[2]['context']='root';bad.append(changed)
+    changed=copy.deepcopy(rows);changed[1]['original']['extra']='unexpected field';bad.append(changed)
+    for variant in bad:
+        write(variant)
+        refuse(lambda:f.bridge.validate_pairs(path,report,spec,f.exact_json))
+    write(rows)
+    # Execute the exact capture setup used by the corrected observer, without
+    # loading Vue, candidate packets or any Vize executable.
+    raw=root/'pair-durability';raw.mkdir()
+    capture=raw/'before-assert.jsonl'
+    setup='import fs from "node:fs";import assert from "node:assert/strict";const spec={cases:[{}]};'+f.bridge.CAPTURE_SETUP
+    script=setup+'\ncapture('+json.dumps(pairs[0])+');\nassert.deepEqual("actual mismatch","expected");'
+    env={**os.environ,'VIZE_OPTIONS_BINDING_PAIR_CAPTURE':str(capture)}
+    try:f.custody.recorded(raw,'failing-assert',['node','--input-type=module','-e',script],env=env,timeout=10)
+    except AssertionError:pass
+    else:raise AssertionError('actual Node mismatch did not fail')
+    retained=[json.loads(line) for line in capture.read_text().splitlines()]
+    assert retained==[{'type':'started','expectedPairs':2},pairs[0]]
+    assert json.loads((raw/'failing-assert.status.json').read_text())['returncode']==1
+    killed=raw/'before-kill.jsonl'
+    script=setup+'\ncapture('+json.dumps(pairs[0])+');\nprocess.stdout.write("pair-durable\\n");setInterval(()=>{},1000);'
+    with (raw/'killed.stdout').open('wb') as stdout,(raw/'killed.stderr').open('wb') as stderr:
+        child=subprocess.Popen(['node','--input-type=module','-e',script],env={**env,'VIZE_OPTIONS_BINDING_PAIR_CAPTURE':str(killed)},stdout=stdout,stderr=stderr)
+        try:
+            deadline=time.monotonic()+10
+            while time.monotonic()<deadline:
+                assert child.poll() is None
+                if killed.exists() and b'pair-durable' in (raw/'killed.stdout').read_bytes():break
+                time.sleep(0.02)
+            else:raise AssertionError('capture not reached before kill')
+            child.kill();assert child.wait(timeout=5)==-signal.SIGKILL
+        finally:
+            if child.poll() is None:child.kill();child.wait(timeout=5)
+    assert [json.loads(line) for line in killed.read_text().splitlines()]==retained
+    f.atomic(raw/'killed.status.json',{'returncode':-signal.SIGKILL,'scope':'harmless Node capture setup only; no candidate/Vue loaded','completeMarker':False})
+    print('six pair mutation/missing controls plus actual before-assert and SIGKILL capture durability passed')
