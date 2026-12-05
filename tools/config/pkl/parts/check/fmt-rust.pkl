@@ -9,8 +9,7 @@ steps = new Listing {
   new Dynamic {
     uses = ci.setupRust
     with {
-      // cargo fmt already selects this version from rust-toolchain.toml.
-      toolchain = "1.100.0"
+      toolchain = "stable"
       components = "rustfmt"
     }
   }
