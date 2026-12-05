@@ -195,6 +195,7 @@ pub(super) fn add_vue_import_edits(
             && item.insert_text.is_none()
             && item.text_edit.is_none()
             && item.additional_text_edits.is_none()
+            && !super::CompletionService::has_native_insertion(item)
             && let Some(snippet) = macros.iter().find(|snippet| snippet.label == item.label)
         {
             item.insert_text = snippet.insert_text.clone();

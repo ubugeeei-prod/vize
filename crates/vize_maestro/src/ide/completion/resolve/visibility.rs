@@ -27,11 +27,11 @@ static GENERATED_GLOBAL_BINDINGS: LazyLock<FxHashSet<String>> = LazyLock::new(||
     scoping
         .get_bindings(scoping.root_scope_id())
         .iter()
-        .filter_map(|(name, symbol)| {
-            (name.as_str().starts_with(GENERATED_MEMBER_PREFIX)
-                && scoping.symbol_flags(*symbol).is_value())
-            .then(|| String::from(name.as_str()))
+        .filter(|(name, symbol)| {
+            name.as_str().starts_with(GENERATED_MEMBER_PREFIX)
+                && scoping.symbol_flags(**symbol).is_value()
         })
+        .map(|(name, _)| String::from(name.as_str()))
         .collect()
 });
 

@@ -244,6 +244,41 @@ fn authored_macro_bindings_and_native_insertions_are_not_replaced_by_snippets() 
 }
 
 #[test]
+fn native_edits_withheld_from_display_still_prevent_macro_snippet_fallback() {
+    let source = "<script setup lang=\"ts\">def</script>";
+    let state = ServerState::new();
+    let uri = Url::parse("file:///completion/Native.vue").unwrap();
+    state
+        .documents
+        .open(uri.clone(), source.into(), 1, "vue".into());
+    let ctx = IdeContext::at_completion(&state, &uri, source.find("</script>").unwrap()).unwrap();
+    let edit = serde_json::json!({
+        "range":{"start":{"line":100,"character":0},"end":{"line":100,"character":3}},
+        "newText":"defineProps(native)"
+    });
+    for (key, value) in [
+        ("textEdit", edit.clone()),
+        ("additionalTextEdits", serde_json::json!([edit])),
+        ("additionalTextEdits", serde_json::json!([])),
+        ("insertText", serde_json::json!("defineProps(native)")),
+    ] {
+        let mut raw = serde_json::json!({"label":"defineProps", "data":{"opaque":[1,"native"]}});
+        raw[key] = value;
+        let native = CompletionItem {
+            label: "defineProps".into(),
+            data: Some(serde_json::json!({"vizeCompletion": {"item":raw}})),
+            ..Default::default()
+        };
+        let items = script::merge_checker_completions(&ctx, true, vec![native.clone()]);
+        let actual = items
+            .iter()
+            .find(|item| item.label == "defineProps")
+            .unwrap();
+        assert_eq!(actual, &native, "native insertion field: {key}");
+    }
+}
+
+#[test]
 fn closed_local_components_are_suggested_imported_and_invalidated() {
     crate::runtime::block_on(async {
         let root = tempfile::tempdir().unwrap();
