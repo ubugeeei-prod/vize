@@ -27,6 +27,7 @@ use vize_atelier_sfc::{
 use vize_l0::{Allocator, String, config::VueVersion};
 
 mod compile_history {
+    mod capture_props_diag;
     mod css_v_bind;
     pub(crate) mod project;
     pub(crate) mod vite;

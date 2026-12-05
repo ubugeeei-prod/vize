@@ -651,4 +651,38 @@ const sum = ref(x.value + y.value)
         let output = compile_setup(content);
         insta::assert_snapshot!(output.as_str());
     }
+    #[test]
+    fn capture_props_inline() -> Result<(), Box<dyn std::error::Error>> {
+        let content = r#"
+import { ref } from 'vue'
+
+interface Props {
+    msg: string
+    count?: number
+}
+
+const { msg, count } = withDefaults(defineProps<Props>(), {
+    count: 0,
+});
+const x = ref(1)
+"#;
+        let first = compile_setup(content);
+        let repeat = compile_setup(content);
+        assert_eq!(first, repeat);
+        let output = std::path::PathBuf::from(std::env::var("PROPS_CAPTURE_DIR")?);
+        std::fs::create_dir_all(&output)?;
+        std::fs::write(output.join("inline.input.txt"), content)?;
+        std::fs::write(output.join("inline.first.txt"), first.as_bytes())?;
+        std::fs::write(output.join("inline.repeat.txt"), repeat.as_bytes())?;
+        let original = include_str!(
+            "snapshots/vize_atelier_sfc__compile_script__inline__tests__tests__with_defaults_trailing_semicolon.snap"
+        );
+        let (header, _) = original.split_once("\n---\n").unwrap();
+        std::fs::write(output.join("inline.original.snap"), original)?;
+        std::fs::write(
+            output.join("inline.candidate.snap"),
+            format!("{header}\n---\n{first}\n"),
+        )?;
+        Ok(())
+    }
 }

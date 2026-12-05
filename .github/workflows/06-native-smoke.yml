@@ -296,14 +296,95 @@ jobs:
 
   selected-host-native-producer:
     if: github.event_name == 'workflow_dispatch' && inputs.host_only && inputs.target == 'darwin-arm64'
-    name: Selected native producer (darwin-arm64)
-    runs-on: blacksmith-12vcpu-macos-15
-    timeout-minutes: 30
-    strategy:
-      matrix:
-        include:
-          - runner: blacksmith-12vcpu-macos-15
-            target: darwin-arm64
-            msvc_arch: amd64
-    env: *native-host-env
-    steps: *native-host-steps
+    name: Temporary complete props history observation only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_BUILD_JOBS: "2"
+      CARGO_INCREMENTAL: "0"
+      INSTA_UPDATE: "no"
+      VIZE_TEST_DISABLE_TSGO: "1"
+      PROPS_CAPTURE_DIR: "${{ runner.temp }}/props-history-${{ github.run_id }}-${{ github.run_attempt }}"
+      CARGO_TARGET_DIR: "${{ runner.temp }}/props-history-fresh-${{ github.run_id }}-${{ github.run_attempt }}/target"
+      CARGO_BUILD_BUILD_DIR: "${{ runner.temp }}/props-history-fresh-${{ github.run_id }}-${{ github.run_attempt }}/build"
+      PROPS_CAPTURE_FEATURES: "ssr-production-comparison,vize_atelier_dom/legacy-differential,vize_atelier_ssr/default,vize_l0/default,vize_l0/micro-profiling,vize_l1/diagnostic-edit-selection,vize_l1/ir-views,vize_l1/program-snapshot,vize_l2/composed-template-analysis,vize_l2/ir-views,vize_l4/legacy-differential,vize_l4/typescript,vize_l1_to_l2/ir-views,vize_carton/default,vize_carton/lint-glob,vize_carton/micro-profiling"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: "1.100.0" }
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with: { wild-version: "0.9.0" }
+      - name: Verify source identity, fresh build directories and unchanged product source
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$PROPS_CAPTURE_DIR"
+          test ! -e "$CARGO_TARGET_DIR"
+          test ! -e "$CARGO_BUILD_BUILD_DIR"
+          git rev-parse HEAD > "$PROPS_CAPTURE_DIR/diagnostic-sha.txt"
+          git fetch --no-tags --depth=1 origin 736030115bbb84576f9c24707c9ff1b48f57ee23
+          git diff --name-only 736030115bbb84576f9c24707c9ff1b48f57ee23 HEAD > "$PROPS_CAPTURE_DIR/diagnostic-paths.txt"
+          git diff 736030115bbb84576f9c24707c9ff1b48f57ee23 HEAD > "$PROPS_CAPTURE_DIR/diagnostic.patch"
+          git status --porcelain > "$PROPS_CAPTURE_DIR/status-before.txt"
+          test ! -s "$PROPS_CAPTURE_DIR/status-before.txt"
+          rustc -Vv > "$PROPS_CAPTURE_DIR/rustc.txt"
+          cargo -V > "$PROPS_CAPTURE_DIR/cargo.txt"
+          printf '%s\n' "$PROPS_CAPTURE_FEATURES" > "$PROPS_CAPTURE_DIR/features.txt"
+          python3 - <<'PYCODE'
+          import os,pathlib
+          out=pathlib.Path(os.environ['PROPS_CAPTURE_DIR'])
+          actual=set((out/'diagnostic-paths.txt').read_text().splitlines())
+          expected={'.github/workflows/06-native-smoke.yml','crates/vize_atelier_sfc/tests/compile_history.rs','crates/vize_atelier_sfc/tests/compile_history/capture_props_diag.rs','crates/vize_atelier_sfc/tests/compile_history/capture-props-profile.json','crates/vize_atelier_sfc/src/compile_script/inline/tests.rs'}
+          assert actual==expected,(actual,expected)
+          PYCODE
+      - name: Capture every complete historical packet twice and prove the known fixes untimed
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --locked --profile ci -p vize_atelier_sfc --features "$PROPS_CAPTURE_FEATURES" --test compile_history compile_history::capture_props_diag::capture_complete_history_packets -- --exact --nocapture 2>&1 | tee "$PROPS_CAPTURE_DIR/history.log"
+      - name: Capture the exact original inline helper result twice
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo test --locked --profile ci -p vize_atelier_sfc --features "$PROPS_CAPTURE_FEATURES" --lib compile_script::inline::tests::tests::capture_props_inline -- --exact --nocapture 2>&1 | tee "$PROPS_CAPTURE_DIR/inline.log"
+      - name: Verify the complete repeated observations and owning feature profile
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYCODE'
+          import os,pathlib,json,hashlib,subprocess
+          out=pathlib.Path(os.environ['PROPS_CAPTURE_DIR'])
+          profile=json.loads(pathlib.Path('crates/vize_atelier_sfc/tests/compile_history/capture-props-profile.json').read_text())
+          build=pathlib.Path(os.environ['CARGO_BUILD_BUILD_DIR'])
+          found={}
+          for package,expected in profile['expectedFeatures'].items():
+            rows=[json.loads(path.read_text()) for path in build.rglob('lib-'+package+'.json')]
+            assert rows,('missing fresh fingerprint',package)
+            actual={tuple(json.loads(row['features'])) for row in rows}
+            assert actual=={tuple(expected)},(package,actual,expected)
+            found[package]={'features':expected,'fingerprints':len(rows),'profiles':sorted(set(row['profile'] for row in rows)),'rustflags':[row['rustflags'] for row in rows]}
+          history=json.loads((out/'history/index.complete.json').read_text())
+          assert len(history)==1810
+          assert all(row['firstSha256']==row['repeatSha256'] for row in history)
+          assert (out/'inline.first.txt').read_bytes()==(out/'inline.repeat.txt').read_bytes()
+          assert (out/'history/known-fix-controls.json').is_file()
+          changed=[row for row in history if row['different']]
+          errors=[row for row in history if row['expectedErrors']!=row['observedErrors']]
+          report={'sourceProduct':'736030115bbb84576f9c24707c9ff1b48f57ee23','diagnosticSource':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'compilerCases':1810,'changed':changed,'errorCountChanges':errors,'owningProfile':profile,'actualFreshProfile':found,'targetDirectory':os.environ['CARGO_TARGET_DIR'],'buildDirectory':os.environ['CARGO_BUILD_BUILD_DIR'],'inlineSha256':hashlib.sha256((out/'inline.first.txt').read_bytes()).hexdigest(),'qualification':False}
+          (out/'summary.json').write_text(json.dumps(report,indent=2)+'\n')
+          print(json.dumps({'captured':1810,'changed':[row['id'] for row in changed],'errorCountChanges':errors,'qualification':False}))
+          PYCODE
+          git status --porcelain > "$PROPS_CAPTURE_DIR/status-after.txt"
+          test ! -s "$PROPS_CAPTURE_DIR/status-after.txt"
+      - name: Preserve complete immutable original, first and repeated packets even on failure
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: props-history-observation-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.PROPS_CAPTURE_DIR }}
+          if-no-files-found: error
+          retention-days: 14
