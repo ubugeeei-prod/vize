@@ -12,6 +12,7 @@ import { buildCompileBatchOptions, buildCompileFileOptions } from "../compile-op
 import type { VizeOptions } from "../types.ts";
 import { getCompileOptionsForRequest } from "./state.ts";
 import { computePrecompileCacheKey } from "./precompile-cache-key.ts";
+import { mergeCompilerOptions } from "./compiler-config.ts";
 
 const require = createRequire(import.meta.url);
 const source =
@@ -40,6 +41,22 @@ const cases: [string, VizeOptions, boolean][] = [
     false,
   ],
 ];
+
+void test("shared compiler.script.propsDestructure reaches runtime with plugin overrides", () => {
+  for (const mode of [false, true, "error"] as const) {
+    const shared = { compiler: { script: { propsDestructure: mode } } };
+    const mergedOptions = mergeCompilerOptions({}, shared);
+    const options = getCompileOptionsForRequest({ isProduction: true, mergedOptions }, false);
+    if (mode === "error") assert.throws(() => compileFile(filename, new Map(), options, source));
+    else
+      assert.deepEqual(
+        observe(compileFile(filename, new Map(), options, source).code),
+        mode ? ["1", "2"] : ["1", "1"],
+      );
+    const override = mergeCompilerOptions({ script: { propsDestructure: false } }, shared);
+    assert.equal(override.script?.propsDestructure, false);
+  }
+});
 
 for (const [name, mergedOptions, reactive] of cases) {
   void test(`props destructure runtime: ${name}`, () => {

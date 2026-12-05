@@ -114,6 +114,7 @@ fn entry_compiler_settings_apply_only_to_matching_files() {
         experimental_vue: ConfigExperimentalVueFlags::default(),
         ssr: None,
         vapor: None,
+        props_destructure: None,
         custom_elements: Vec::new(),
         dialect: None,
         host_compiler: None,
@@ -125,6 +126,7 @@ fn entry_compiler_settings_apply_only_to_matching_files() {
             template_syntax: Some("strict"),
             whitespace: Some("condense".into()),
             vapor: Some(true),
+            props_destructure: None,
             custom_elements: vec!["legacy-*".into()],
         }],
         config_dir: project.path().to_path_buf(),
@@ -232,4 +234,57 @@ fn shared_stats_cache_keeps_whitespace_modes_and_restores_thread_local_parser_st
     assert_eq!(lengths[0], lengths[5]);
     assert_eq!(lengths[3], lengths[6]);
     assert_eq!(cache.entries.lock().unwrap().len(), 3);
+}
+
+#[test]
+fn props_destructure_modes_reach_normal_stats_and_shared_cache_compilation() {
+    use super::super::compile::compile_file_with_profile;
+    use vize_l0::config::CompilerPropsDestructure;
+    let project = tempfile::tempdir().unwrap();
+    let path = project.path().join("Layout.vue");
+    std::fs::write(&path, "<script setup>const { count: initial = 1 } = defineProps(['count']);</script><template>{{ initial }}</template>").unwrap();
+    let stats = CompileStats::new(8);
+    let shared = StatsCompileCache::default();
+    let mut keys = Vec::new();
+    let mut modules = Vec::new();
+    for mode in [
+        CompilerPropsDestructure::True,
+        CompilerPropsDestructure::False,
+        CompilerPropsDestructure::Error,
+    ] {
+        let mut config = load_build_config(true, None);
+        config.props_destructure = Some(mode);
+        let settings = CompileFileSettings::resolve(&BuildArgs::default(), config);
+        keys.push(settings.cache_bits(&path));
+        let normal = compile_file_with_profile(&path, &settings, &stats);
+        let cached = compile_file_stats_with_cache(&path, &settings, &stats, &shared);
+        if mode == CompilerPropsDestructure::Error {
+            assert_eq!(
+                normal.err().unwrap().error,
+                "Props destructure is explicitly prohibited via config."
+            );
+            assert_eq!(
+                cached.unwrap_err().error,
+                "Props destructure is explicitly prohibited via config."
+            );
+        } else {
+            let (output, _, _) = normal.unwrap();
+            let fresh = compile_file_stats_with_cache(
+                &path,
+                &settings,
+                &stats,
+                &StatsCompileCache::default(),
+            )
+            .unwrap()
+            .0;
+            assert_eq!(cached.unwrap().0, fresh);
+            assert_eq!(output.code.len(), fresh);
+            modules.push(output.code);
+        }
+    }
+    assert_ne!(keys[0], keys[1]);
+    assert_ne!(keys[0], keys[2]);
+    assert_ne!(keys[1], keys[2]);
+    assert_ne!(modules[0], modules[1]);
+    assert!(modules[1].contains("const { count: initial = 1 } = __props"));
 }

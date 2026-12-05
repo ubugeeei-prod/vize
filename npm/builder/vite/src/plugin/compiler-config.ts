@@ -24,6 +24,16 @@ export function mergeCompilerOptions(
     ...options,
     ssr: options.ssr ?? compilerConfig.ssr ?? false,
     sourceMap: options.sourceMap ?? compilerConfig.sourceMap,
+    ...(compilerConfig.script === undefined && options.script === undefined
+      ? {}
+      : {
+          script: {
+            ...compilerConfig.script,
+            ...options.script,
+            propsDestructure:
+              options.script?.propsDestructure ?? compilerConfig.script?.propsDestructure,
+          },
+        }),
     ...resolveExperimentalCompilerOptions(options, compilerConfig, sharedConfig?.experimentals),
     customRenderer: options.customRenderer ?? compilerConfig.customRenderer ?? false,
     customElements: options.customElements ?? compilerConfig.customElements,

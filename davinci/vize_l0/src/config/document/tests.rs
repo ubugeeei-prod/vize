@@ -368,3 +368,27 @@ fn documentation_formatter_preset_is_typed_and_authored_options_win() {
     assert!(!config.formatter.sort_attributes);
     assert!(!config.formatter.sort_blocks);
 }
+
+#[test]
+fn compiler_script_props_destructure_preserves_explicit_modes_and_entry_scopes() {
+    use crate::config::CompilerPropsDestructure;
+    let empty: ConfigDocument = serde_json::from_str("{}").unwrap();
+    assert_eq!(empty.compiler_props_destructure(), None);
+    for (value, mode) in [
+        ("false", CompilerPropsDestructure::False),
+        ("true", CompilerPropsDestructure::True),
+        ("\"error\"", CompilerPropsDestructure::Error),
+    ] {
+        let input = crate::cstr!(
+            "{{\"compiler\":{{\"script\":{{\"propsDestructure\":{value}}}}},\"entries\":[{{\"files\":[\"legacy/**\"],\"compiler\":{{\"script\":{{\"propsDestructure\":{value}}}}}}}]}}"
+        );
+        let document: ConfigDocument = serde_json::from_str(&input).unwrap();
+        assert_eq!(document.compiler_props_destructure(), Some(mode));
+        assert_eq!(document.compiler_entries()[0].props_destructure, Some(mode));
+    }
+    for value in ["\"false\"", "\"enabled\"", "0", "[]", "{}"] {
+        let input =
+            crate::cstr!("{{\"compiler\":{{\"script\":{{\"propsDestructure\":{value}}}}}}}");
+        assert!(serde_json::from_str::<ConfigDocument>(&input).is_err());
+    }
+}
