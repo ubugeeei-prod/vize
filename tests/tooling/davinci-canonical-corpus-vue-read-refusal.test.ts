@@ -10,12 +10,73 @@ import {
   resolveLogical,
   walkCommittedGraph,
 } from "../../tools/support/compat/github/canonical-corpus-logical-walk.ts";
-import type { NativeObservation } from "../../tools/support/compat/github/canonical-corpus-types.ts";
+import type {
+  MetadataEntry,
+  NativeObservation,
+} from "../../tools/support/compat/github/canonical-corpus-types.ts";
 import { counterexample, fixture } from "./support/canonical-vue-read-fixture.ts";
 import {
   captureKernelObservation,
   inspectKernelObservation,
 } from "./support/kernel-prefix-assertions.ts";
+import { authoredKernelMetadata } from "./support/kernel-prefix-authored-metadata.ts";
+import { kernelPrefixObserver } from "./support/kernel-prefix-observation.ts";
+
+type StatArguments = Parameters<typeof fs.statSync>;
+type StatTail = StatArguments extends [unknown, ...infer Rest] ? Rest : never;
+
+await test("authored N=41 metadata requires admission of all 480 Vue tuples", (context) => {
+  const root = fs.mkdtempSync(join(tmpdir(), "canonical-authored-positive-"));
+  try {
+    const { nodes, children, expectedFiles } = fixture(root);
+    const authored = authoredKernelMetadata(root, nodes, children, 41);
+    const byPath = new Map(authored.map((row) => [join(root, row.path), row]));
+    const calls: string[] = [];
+    const stat = fs.statSync;
+    context.mock.method(fs, "statSync", (path: StatArguments[0], ...args: StatTail) => {
+      const row = typeof path === "string" ? byPath.get(path) : undefined;
+      if (!row) return stat(path, ...args);
+      calls.push(row.path);
+      if (row.error) throw Object.assign(new Error(row.error.message), row.error);
+      // Successful metadata belongs to this authored model. Its physical
+      // regular-file/directory result comes from the fresh canonical source.
+      return stat(join(root, resolveLogical(nodes, row.path).path), ...args);
+    });
+    syncBuiltinESMExports();
+    const actual = captureKernelObservation(
+      root,
+      nodes,
+      children,
+      expectedFiles,
+      kernelPrefixObserver("authored-positive", root, nodes, children),
+    );
+    assert(actual.accepted);
+    assert.equal(actual.refusal, undefined);
+    assert.deepEqual(actual.refusalCauses, []);
+    assert.equal(actual.boundary.firstRejected, 41);
+    assert.equal(actual.ready.length, 480);
+    assert.deepEqual(actual.raw.metadata, authored);
+    assert.deepEqual(
+      calls,
+      authored.map((row) => row.path),
+    );
+    assert.deepEqual(actual.accepted.files, expectedFiles(41));
+    assert.equal(actual.accepted.files.length, 480);
+    const at = (depth: number, name: string) =>
+      `jellyfin-vue/${"packaging/deb/root/".repeat(depth)}${name}`;
+    assert.deepEqual(actual.raw.rejected, [
+      { path: at(39, "a-chain"), code: "ELOOP", followed: 41 },
+      { path: at(40, "a-chain"), code: "ELOOP", followed: 42 },
+      { path: at(40, "b-chain"), code: "ELOOP", followed: 41 },
+      { path: at(40, "copy"), code: "ELOOP", followed: 41 },
+      { path: at(40, "packaging/deb/root"), code: "ELOOP", followed: 41 },
+    ]);
+  } finally {
+    context.mock.restoreAll();
+    syncBuiltinESMExports();
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
 
 await test("the immutable Linux refusal retains every raw stat error and the complete authored Vue vector", () => {
   const { raw, captured, nodes, children, expectedFiles } = counterexample();
@@ -72,7 +133,7 @@ await test("owned Vue stat refusals remain fatal even when independent whole rea
       `jellyfin-vue/${"packaging/deb/root/".repeat(1)}src/\ue000.vue`,
     ];
     const stat = fs.statSync;
-    context.mock.method(fs, "statSync", (path, ...args) => {
+    context.mock.method(fs, "statSync", (path: StatArguments[0], ...args: StatTail) => {
       if (refused.some((logical) => path === join(root, logical)))
         throw Object.assign(new Error(`authored replay of retained Vue stat ELOOP: ${path}`), {
           code: "ELOOP",
@@ -100,7 +161,7 @@ await test("owned Vue stat refusals remain fatal even when independent whole rea
       refused,
     );
     for (const path of refused) {
-      const metadata = raw.metadata.find((row) => row.path === path)!;
+      const metadata: MetadataEntry = raw.metadata.find((row) => row.path === path)!;
       assert.equal(metadata.isDirectory, undefined, "A failed stat never becomes readiness");
       assert.equal(metadata.error?.code, "ELOOP");
       assert.equal(metadata.error?.path, join(root, path));
@@ -174,10 +235,7 @@ await test("each leaf and alias family measures its own actual successful prefix
   const root = fs.mkdtempSync(join(tmpdir(), "canonical-vue-families-"));
   const families: unknown[] = [];
   try {
-    const { nodes, captured } = fixture(root);
-    const sources = captured.authoredFixtureCensus.filter(
-      (row) => row.path.startsWith("jellyfin-vue/src/") && row.mode === "100644",
-    );
+    const { nodes, sources } = fixture(root);
     for (const alias of ["a-chain", "b-chain", "copy", "src"]) {
       for (const source of sources) {
         const rows: unknown[] = [];
@@ -214,7 +272,7 @@ await test("each leaf and alias family measures its own actual successful prefix
                   (error as NodeJS.ErrnoException).errno! < 0,
               );
               row.refusal = Object.fromEntries(
-                ["code", "errno", "syscall", "path", "message"].map((key) => [
+                (["code", "errno", "syscall", "path", "message"] as const).map((key) => [
                   key,
                   (error as NodeJS.ErrnoException)[key],
                 ]),

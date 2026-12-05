@@ -25,7 +25,7 @@ import {
 } from "../../tools/support/compat/github/canonical-corpus-native-walk.ts";
 import { captureKernelObservation } from "./support/kernel-prefix-assertions.ts";
 import { kernelPrefixObserver } from "./support/kernel-prefix-observation.ts";
-import { expectedNativeFiles } from "./support/canonical-native-layout.mjs";
+import { expectedNativeFiles } from "./support/canonical-native-layout.ts";
 
 // Authored small controls exercise the frozen original and current real Rust functions, actual
 // local kernel boundary and raw bytes. They are not the licensed full corpus.

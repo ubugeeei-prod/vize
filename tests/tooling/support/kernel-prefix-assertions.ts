@@ -14,6 +14,7 @@ import {
   collectNativePhysical,
   type NativeObservation,
 } from "../../../tools/support/compat/github/canonical-corpus-native-walk.ts";
+import type { MetadataEntry } from "../../../tools/support/compat/github/canonical-corpus-types.ts";
 
 // Replay every observed metadata decision, including failed stats. This oracle
 // describes the raw fixture walk; it never authorizes corpus admission.
@@ -30,7 +31,10 @@ export function inspectKernelObservation(
   );
   assert.equal(witnesses.length, 1);
   for (const witness of witnesses) {
-    const preceding = raw.metadata.find((row) => row.path === witness.preceding.path);
+    const preceding: MetadataEntry | undefined = raw.metadata.find(
+      (row) => row.path === witness.preceding.path,
+    );
+    assert(preceding);
     assert.equal(preceding?.isDirectory, true, "Missing actual successful parent stat");
     assert.equal(preceding.error, undefined);
     assert.equal(witness.preceding.followed + 1, witness.followed);
