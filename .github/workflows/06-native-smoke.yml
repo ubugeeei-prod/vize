@@ -296,14 +296,73 @@ jobs:
 
   selected-host-native-producer:
     if: github.event_name == 'workflow_dispatch' && inputs.host_only && inputs.target == 'darwin-arm64'
-    name: Selected native producer (darwin-arm64)
-    runs-on: blacksmith-12vcpu-macos-15
+    name: Temporary external Rust context API before observation
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
-    strategy:
-      matrix:
-        include:
-          - runner: blacksmith-12vcpu-macos-15
-            target: darwin-arm64
-            msvc_arch: amd64
-    env: *native-host-env
-    steps: *native-host-steps
+    env:
+      CARGO_BUILD_JOBS: "2"
+      CARGO_INCREMENTAL: "0"
+      CARGO_TARGET_DIR: "/tmp/props-api-before-${{ github.run_id }}-${{ github.run_attempt }}/target"
+      CARGO_BUILD_BUILD_DIR: "/tmp/props-api-before-${{ github.run_id }}-${{ github.run_attempt }}/build"
+      API_CAPTURE_DIR: "/tmp/props-api-before-${{ github.run_id }}-${{ github.run_attempt }}/receipt"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { persist-credentials: false }
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: "1.100.0" }
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with: { wild-version: "0.9.0" }
+      - name: Verify exact before product and fresh target paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$API_CAPTURE_DIR"
+          test ! -e "$CARGO_TARGET_DIR"
+          test ! -e "$CARGO_BUILD_BUILD_DIR"
+          git fetch --no-tags --depth=1 origin e8bf8a3071f960dd52124c73776be0d292f2bb43
+          git diff --name-only e8bf8a3071f960dd52124c73776be0d292f2bb43 HEAD > "$API_CAPTURE_DIR/paths.txt"
+          git diff e8bf8a3071f960dd52124c73776be0d292f2bb43 HEAD > "$API_CAPTURE_DIR/diagnostic.patch"
+          git status --porcelain > "$API_CAPTURE_DIR/status.txt"
+          test ! -s "$API_CAPTURE_DIR/status.txt"
+          git rev-parse HEAD > "$API_CAPTURE_DIR/diagnostic-sha.txt"
+          rustc -Vv > "$API_CAPTURE_DIR/rustc.txt"
+          cp crates/vize_atelier_sfc/tests/public_context_api.rs "$API_CAPTURE_DIR/consumer.rs"
+          python3 - <<'PYCODE'
+          import pathlib,os
+          root=pathlib.Path(os.environ['API_CAPTURE_DIR'])
+          assert set((root/'paths.txt').read_text().splitlines())=={'.github/workflows/06-native-smoke.yml','crates/vize_atelier_sfc/tests/public_context_api.rs'}
+          PYCODE
+      - name: Observe the external original literal and pattern compiler errors without modifying source
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          cargo test --locked --profile ci -p vize_atelier_sfc --test public_context_api --no-run --message-format=json > "$API_CAPTURE_DIR/cargo.jsonl" 2> "$API_CAPTURE_DIR/cargo.stderr"
+          status=$?
+          set -e
+          printf '%s\n' "$status" > "$API_CAPTURE_DIR/cargo-status.txt"
+          python3 - <<'PYCODE'
+          import os,pathlib,json,hashlib,subprocess
+          root=pathlib.Path(os.environ['API_CAPTURE_DIR'])
+          assert (root/'cargo-status.txt').read_text().strip()=='101'
+          packets=[]
+          for line in (root/'cargo.jsonl').read_text().splitlines():
+            row=json.loads(line)
+            if row.get('reason')=='compiler-message' and row['message']['level']=='error': packets.append(row)
+          assert packets,'expected external Rust compiler diagnostics'
+          codes=[row['message'].get('code',{}).get('code') for row in packets]
+          assert set(codes)<={'E0063','E0027','E0451'},codes
+          assert any('props_destructure' in row['message']['message'] for row in packets),packets
+          assert all(any(span['file_name'].endswith('tests/public_context_api.rs') for span in row['message']['spans']) for row in packets),packets
+          receipt={'productBefore':'e8bf8a3071f960dd52124c73776be0d292f2bb43','diagnosticSource':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'consumerSha256':hashlib.sha256((root/'consumer.rs').read_bytes()).hexdigest(),'cargoStatus':101,'completeDiagnostics':packets,'qualification':False}
+          (root/'before.json').write_text(json.dumps(receipt,indent=2)+'\n')
+          print(json.dumps({'expectedRed':True,'codes':codes,'qualification':False}))
+          PYCODE
+      - name: Retain complete compiler packets and source identity
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: props-public-api-before-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.API_CAPTURE_DIR }}
+          if-no-files-found: error
+          retention-days: 14
