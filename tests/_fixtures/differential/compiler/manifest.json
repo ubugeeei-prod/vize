@@ -2841,6 +2841,59 @@
       }
     },
     {
+      "id": "compiler/sfc/options-original-program-reuse",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "options-original-program-reuse",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "role": "entry",
+            "sha256": "33bfc543cbe2f14d7b971a15e23770375243ec35358e9ea06a8b8169cea17b0e"
+          }
+        ]
+      },
+      "reference": {
+        "path": "options-original-program-reuse/module.expected.txt",
+        "sha256": "d02eb791a7324ff2068b27d78dd3649e134e0c018dfbb8d029321b17f928aa45",
+        "source": "Whole SSR module captured from frozen 9c51bffef517f75d4cc92010781a633377960fc6 public compile_sfc_for_adapter, SeparateTemplate, default Vue3 grammar, maps off. Its unshadowed module return is independently preserved in the shared-original-program predecessor packets; this fixture grants no native whole-product credit."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Pins the source-built compatibility SSR output for original-script parser reuse; native whole-product admission is qualified separately."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/ordered-object-props-10458",
       "state": "active",
       "targets": ["ssr"],

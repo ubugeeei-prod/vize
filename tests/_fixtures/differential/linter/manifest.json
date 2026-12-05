@@ -23906,6 +23906,48 @@
       }
     },
     {
+      "id": "linter/no-unsafe-enum-assignment-form-12994",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "no-unsafe-enum-assignment-form-12994",
+        "files": [
+          {
+            "path": "Form.vue.txt",
+            "role": "original-reported-form-enum-flow-source",
+            "sha256": "9ecdc4c345fda3b7af9bbb161c2e6b847068cfe4c3a685728df38c6bdb61807e"
+          },
+          {
+            "path": "chips.ts.txt",
+            "role": "original-reported-enum-and-call-signatures",
+            "sha256": "657ded22cfa379c614a5879427a464c128e7afeb99cde48ac4490274fa12012a"
+          },
+          {
+            "path": "tsconfig.json.txt",
+            "role": "original-reported-project-config",
+            "sha256": "e2b1c0a52266fb61f08bb61f16686eadefedebba0ebd57dc8e1b640b3123d8d0"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/no-unsafe-enum-assignment-inferred-keys-13404",
       "state": "active",
       "targets": [
