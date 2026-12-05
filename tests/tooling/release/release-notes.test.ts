@@ -4,7 +4,6 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { parse } from "yaml";
 import { documentationReleaseNote } from "../../../docs/scripts/generate-contract-metadata.ts";
 import {
   coAuthorCredits,
