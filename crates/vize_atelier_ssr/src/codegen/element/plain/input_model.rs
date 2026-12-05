@@ -53,10 +53,15 @@ impl<'a> SsrCodegenContext<'a> {
             .iter()
             .try_fold(0usize, |bytes, part| bytes.checked_add(part.len()))
             .unwrap_or(0);
+        #[cfg(target_pointer_width = "64")]
+        let mut expression = vize_l0::string_builder::TextBuf::with_capacity(capacity);
+        #[cfg(not(target_pointer_width = "64"))]
         let mut expression = String::with_capacity(capacity);
         for part in parts {
             expression.push_str(part);
         }
+        #[cfg(target_pointer_width = "64")]
+        let expression = expression.into_compact();
         self.push_string_part_dynamic_spanned(
             vize_atelier_core::codegen::document::EmitDocument::from(expression),
         );

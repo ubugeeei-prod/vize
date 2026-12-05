@@ -37,7 +37,7 @@ impl<'a> SsrCodegenContext<'a> {
 
         // `<option>` inside a `<select v-model>` ancestor needs a runtime
         // `selected` injection using the first authored static or bound value.
-        if *tag == "option" && !self.select_v_model_stack.is_empty() {
+        if !self.select_v_model_stack.is_empty() && *tag == "option" {
             self.process_modeled_option_selection(el);
         }
 
