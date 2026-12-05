@@ -56,16 +56,19 @@ test("a Node-only provider refuses unrelated npm from PATH or npm_execpath", (t)
   writeFileSync(bareNode, "// Node-only runtime fixture\n");
   const ambient = join(provider.root, "ambient-bin");
   mkdirSync(ambient);
-  writeFileSync(join(ambient, process.platform === "win32" ? "npm.cmd" : "npm"), "// unrelated npm\n");
+  writeFileSync(
+    join(ambient, process.platform === "win32" ? "npm.cmd" : "npm"),
+    "// unrelated npm\n",
+  );
   const previousPath = process.env.PATH;
   const previousNpm = process.env.npm_execpath;
   try {
     process.env.PATH = ambient;
     process.env.npm_execpath = provider.npm;
-    assert.throws(
-      () => packageManagers(join(provider.root, "tools"), bareNode),
-      { name: "AssertionError", message: `npm is absent beside ${bareNode}` },
-    );
+    assert.throws(() => packageManagers(join(provider.root, "tools"), bareNode), {
+      name: "AssertionError",
+      message: `npm is absent beside ${bareNode}`,
+    });
   } finally {
     if (previousPath === undefined) delete process.env.PATH;
     else process.env.PATH = previousPath;
