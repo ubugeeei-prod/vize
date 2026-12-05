@@ -6,6 +6,7 @@
 
 use super::SourceTextRefusal;
 
+mod protocol7;
 mod protocol9;
 
 const HEADER: usize = 44;
@@ -18,6 +19,9 @@ pub(super) fn source_text<'a>(
     expected_name: &str,
 ) -> Result<(&'a str, &'a str, &'a str), SourceTextRefusal> {
     use SourceTextRefusal as Refuse;
+    if bytes.get(..4) == Some(&(7_u32 << 24).to_le_bytes()) {
+        return protocol7::source_text(bytes, expected_name);
+    }
     if bytes.get(..4) == Some(&(9_u32 << 24).to_le_bytes()) {
         return protocol9::source_text(bytes, expected_name);
     }

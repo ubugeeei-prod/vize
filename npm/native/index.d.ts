@@ -138,6 +138,8 @@ export interface BatchCompileOptionsNapi {
   templateComments?: boolean;
   templateHoistStatic?: boolean;
   templatePrefixIdentifiers?: boolean;
+  /** Reactive props destructuring; omitted enables the Vue 3.5 behavior. */
+  propsDestructure?: boolean | string;
   /** Inline the render into setup() and keep the ES module. */
   inlineTemplate?: boolean;
   /** Drop dev-only prop runtime types. */
@@ -1567,6 +1569,8 @@ export interface SfcCompileOptionsNapi {
   templateComments?: boolean;
   templateHoistStatic?: boolean;
   templatePrefixIdentifiers?: boolean;
+  /** Reactive props destructuring; omitted enables the Vue 3.5 behavior. */
+  propsDestructure?: boolean | string;
   /** Inline the render into setup() and keep the ES module. */
   inlineTemplate?: boolean;
   /** Drop dev-only prop runtime types. */

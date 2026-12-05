@@ -130,8 +130,22 @@ jobs {
         env {
           VIZE_MOUNTED_RUNTIME_PRODUCER_EVIDENCE = "${{ runner.temp }}/mounted-runtime-producer-failures"
           VIZE_MOUNTED_RUNTIME_PRODUCER_EVIDENCE_FAILURES_ONLY = "1"
+          VIZE_FALLTHROUGH_EVIDENCE = "${{ runner.temp }}/declaration-fallthrough-evidence"
         }
         run = ci.workflowScript("build-and-run-the-affected-rust-test-cohort.sh")
+      }
+      new Dynamic {
+        name = "Preserve declaration fallthrough process evidence"
+        // Artifact transport also runs after cancellation where Actions permits;
+        // partial starts/streams never substitute for the failed original test.
+        `if` = "${{ always() && matrix.cohort == 'typechecker' }}"
+        uses = ci.uploadArtifact
+        with {
+          name = "declaration-fallthrough-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}"
+          path = "${{ runner.temp }}/declaration-fallthrough-evidence/"
+          `if-no-files-found` = "ignore"
+          `retention-days` = 7
+        }
       }
       new Dynamic {
         name = "Retain the Content Mapper host proof"

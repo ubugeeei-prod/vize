@@ -13,6 +13,10 @@ impl<'a, A: L2IrObserver<'a>, B: L2IrObserver<'a>> L2IrObserver<'a> for (A, B) {
         self.0.unit(unit);
         self.1.unit(unit);
     }
+    fn imports(&mut self, entries: &[oxc_syntax::module_record::ImportEntry<'a>]) {
+        self.0.imports(entries);
+        self.1.imports(entries);
+    }
     fn statement(&mut self, event: StatementEvent<'_, 'a>) {
         self.0.statement(StatementEvent { ..event });
         self.1.statement(event);

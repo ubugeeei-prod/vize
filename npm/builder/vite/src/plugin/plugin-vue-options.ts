@@ -6,6 +6,7 @@ export const PLUGIN_VUE_COMPAT_VERSION = "6.0.10";
 const DEFAULT_CUSTOM_ELEMENT_PATTERN = /\.ce\.vue$/;
 
 export interface PluginVueCompileOptions {
+  propsDestructure?: boolean | "error";
   whitespace?: "condense" | "preserve" | "vue2-line-breaks" | "vue2-preserve";
   styleTrim?: boolean;
   templateCacheHandlers?: boolean;
@@ -19,12 +20,14 @@ function booleanCompilerOption(value: unknown): boolean | undefined {
 }
 
 export function resolvePluginVueCompileOptions(
-  options: Pick<VizeOptions, "style" | "template" | "whitespace">,
+  options: Pick<VizeOptions, "style" | "template" | "whitespace" | "features" | "script">,
 ): PluginVueCompileOptions {
   const compilerOptions = options.template?.compilerOptions;
   const resolved: PluginVueCompileOptions = {
     styleTrim: options.style?.trim ?? true,
   };
+  const propsDestructure = options.features?.propsDestructure ?? options.script?.propsDestructure;
+  if (propsDestructure !== undefined) resolved.propsDestructure = propsDestructure;
   const whitespace = compilerOptions?.whitespace ?? options.whitespace;
   if (whitespace !== undefined) {
     resolved.whitespace = whitespace;

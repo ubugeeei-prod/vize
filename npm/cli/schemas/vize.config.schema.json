@@ -44,6 +44,25 @@
       "description": "Vue compiler options",
       "type": "object",
       "properties": {
+        "script": {
+          "description": "Script setup compiler options",
+          "type": "object",
+          "properties": {
+            "propsDestructure": {
+              "description": "Reactive prop reads by default; false keeps JavaScript destructuring, error rejects it",
+              "oneOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "enum": ["error"]
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
         "mode": {
           "description": "Compilation mode",
           "default": "module",

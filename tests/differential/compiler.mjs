@@ -96,7 +96,14 @@ export function loadCompilerManifest(manifestPath) {
         assert.equal(entry.role, "entry");
       }
       const referenceRoot = dialect ? path.basename(dialect.registered.id) : fixture.inputs.root;
-      assert.equal(fixture.reference.path, `${referenceRoot}/module.expected.txt`);
+      const propsWrapperSuccessor =
+        fixture.id === "compiler/sfc/setup-binding-kinds-12404" &&
+        fixture.reference.sha256 ===
+          "fae47178e8e3d040d302d50c18d284a179267396fe75b3778d9055e54f2c0fd6";
+      assert.equal(
+        fixture.reference.path,
+        `${referenceRoot}/${propsWrapperSuccessor ? "module.props-wrapper-14447.expected.txt" : "module.expected.txt"}`,
+      );
       assert.equal(typeof fixture.reference.source, "string");
       assert(fixture.reference.source.length > 0, "compiler reference source is required");
       if (fixture.reference.cssPath !== undefined || fixture.reference.cssSha256 !== undefined) {

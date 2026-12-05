@@ -70,8 +70,9 @@ test("the real manifest selects the full Art successor with separate authority",
       "art-variant-implicit-component-9854/implicit-and-explicit-props/finite-art-native-display",
       "art-variant-implicit-component-9854/implicit-subject-avoids-unknown-global-diagnostics/finite-art-native-display",
       "component-listener-prop-duplicate-10397/required-boolean-with-listener/finite-open-component-event",
+      "component-render-h-props-9855/missing-and-wrong-props/finite-component-render-h-props",
     ],
-    "only the three separately authenticated cases select a current diagnostic authority",
+    "only the four separately authenticated cases select a current diagnostic authority",
   );
 });
 

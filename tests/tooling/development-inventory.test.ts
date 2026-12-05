@@ -10,6 +10,7 @@ import {
   renderInventory,
 } from "../../tools/support/security/development-inventory.ts";
 import { writeFakeCommand } from "./support/fake-command.ts";
+import { readToolingProgram } from "./support/program-path.ts";
 import { readRepoFile, root } from "./support/github-workflows.ts";
 
 const source = "a".repeat(40);
@@ -135,7 +136,10 @@ function fixture(value: unknown, status: number) {
   writeFakeCommand(
     bin,
     "vp",
-    `require("node:fs").writeFileSync(process.env.INVENTORY_ARGS, JSON.stringify(process.argv.slice(2))); process.stdout.write(${JSON.stringify(JSON.stringify(value))}); process.exit(${status});`,
+    readToolingProgram("commands/development-inventory/vp.js.in", {
+      RESPONSE: JSON.stringify(JSON.stringify(value)),
+      STATUS: status,
+    }),
   );
   const output = path.join(directory, "inventory");
   const invoke = (expected = sha) =>

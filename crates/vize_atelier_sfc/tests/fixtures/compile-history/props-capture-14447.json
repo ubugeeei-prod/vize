@@ -1,0 +1,180 @@
+{
+  "sourceProduct": "736030115bbb84576f9c24707c9ff1b48f57ee23",
+  "diagnosticSource": "5fab833ae2a3505081150c25fa94300d9141ae06",
+  "compilerCases": 1810,
+  "changed": [
+    {
+      "different": true,
+      "expectedErrors": 0,
+      "firstSha256": "35405827d3430853b7cb34c310ccb1d2def14f34f874e780d8f84a71288de5ff",
+      "history": "077db2a782205fd7ea8fd5c7449cece03ab3b166",
+      "id": "c1d-type-props-with-defaults-required-flags-671",
+      "observedErrors": 0,
+      "originalSha256": "f82ab77dd096962b75a5841ea9fd4b9e0bfe10f22ec652c029cced4989de83ef",
+      "rawSha256": "49c6c43a6aa34405ecd63ac77b0cedfd48a56881c48335210a8cebb8cfb61ac0",
+      "repeatSha256": "35405827d3430853b7cb34c310ccb1d2def14f34f874e780d8f84a71288de5ff"
+    }
+  ],
+  "errorCountChanges": [],
+  "owningProfile": {
+    "sourceCheck": 47476028985,
+    "sourceMerge": "1589bc3c168060674ca2721b24ba185b8b741c5e",
+    "expectedFeatures": {
+      "vize_atelier_sfc": ["default", "native", "ssr-production-comparison"],
+      "vize_atelier_core": [],
+      "vize_atelier_dom": ["legacy-differential"],
+      "vize_atelier_ssr": ["default"],
+      "vize_atelier_vapor": [],
+      "vize_l0": ["default", "micro-profiling"],
+      "vize_l1": ["diagnostic-edit-selection", "ir-views", "program-snapshot"],
+      "vize_l2": ["composed-template-analysis", "ir-views"],
+      "vize_l3": [],
+      "vize_l4": ["legacy-differential", "typescript"],
+      "vize_l1_to_l2": ["ir-views"],
+      "vize_l2_to_l3": [],
+      "vize_armature": [],
+      "vize_carton": ["default", "lint-glob", "micro-profiling"],
+      "vize_croquis": [],
+      "vize_relief": []
+    }
+  },
+  "actualFreshProfile": {
+    "vize_atelier_sfc": {
+      "features": ["default", "native", "ssr-production-comparison"],
+      "fingerprints": 1,
+      "profiles": [7045743194603342234],
+      "rustflags": [["-Clink-arg=--ld-path=/home/runner/work/_temp/wild-install/wild"]]
+    },
+    "vize_atelier_core": {
+      "features": [],
+      "fingerprints": 1,
+      "profiles": [7045743194603342234],
+      "rustflags": [["-Clink-arg=--ld-path=/home/runner/work/_temp/wild-install/wild"]]
+    },
+    "vize_atelier_dom": {
+      "features": ["legacy-differential"],
+      "fingerprints": 1,
+      "profiles": [7045743194603342234],
+      "rustflags": [["-Clink-arg=--ld-path=/home/runner/work/_temp/wild-install/wild"]]
+    },
+    "vize_atelier_ssr": {
+      "features": ["default"],
+      "fingerprints": 1,
+      "profiles": [7045743194603342234],
+      "rustflags": [["-Clink-arg=--ld-path=/home/runner/work/_temp/wild-install/wild"]]
+    },
+    "vize_atelier_vapor": {
+      "features": [],
+      "fingerprints": 1,
+      "profiles": [7045743194603342234],
+      "rustflags": [["-Clink-arg=--ld-path=/home/runner/work/_temp/wild-install/wild"]]
+    },
+    "vize_l0": {
+      "features": ["default", "micro-profiling"],
+      "fingerprints": 1,
+      "profiles": [7045743194603342234],
+      "rustflags": [["-Clink-arg=--ld-path=/home/runner/work/_temp/wild-install/wild"]]
+    },
+    "vize_l1": {
+      "features": ["diagnostic-edit-selection", "ir-views", "program-snapshot"],
+      "fingerprints": 1,
+      "profiles": [7045743194603342234],
+      "rustflags": [["-Clink-arg=--ld-path=/home/runner/work/_temp/wild-install/wild"]]
+    },
+    "vize_l2": {
+      "features": ["composed-template-analysis", "ir-views"],
+      "fingerprints": 1,
+      "profiles": [7045743194603342234],
+      "rustflags": [["-Clink-arg=--ld-path=/home/runner/work/_temp/wild-install/wild"]]
+    },
+    "vize_l3": {
+      "features": [],
+      "fingerprints": 1,
+      "profiles": [7045743194603342234],
+      "rustflags": [["-Clink-arg=--ld-path=/home/runner/work/_temp/wild-install/wild"]]
+    },
+    "vize_l4": {
+      "features": ["legacy-differential", "typescript"],
+      "fingerprints": 1,
+      "profiles": [7045743194603342234],
+      "rustflags": [["-Clink-arg=--ld-path=/home/runner/work/_temp/wild-install/wild"]]
+    },
+    "vize_l1_to_l2": {
+      "features": ["ir-views"],
+      "fingerprints": 1,
+      "profiles": [7045743194603342234],
+      "rustflags": [["-Clink-arg=--ld-path=/home/runner/work/_temp/wild-install/wild"]]
+    },
+    "vize_l2_to_l3": {
+      "features": [],
+      "fingerprints": 1,
+      "profiles": [7045743194603342234],
+      "rustflags": [["-Clink-arg=--ld-path=/home/runner/work/_temp/wild-install/wild"]]
+    },
+    "vize_armature": {
+      "features": [],
+      "fingerprints": 1,
+      "profiles": [7045743194603342234],
+      "rustflags": [["-Clink-arg=--ld-path=/home/runner/work/_temp/wild-install/wild"]]
+    },
+    "vize_carton": {
+      "features": ["default", "lint-glob", "micro-profiling"],
+      "fingerprints": 1,
+      "profiles": [7045743194603342234],
+      "rustflags": [["-Clink-arg=--ld-path=/home/runner/work/_temp/wild-install/wild"]]
+    },
+    "vize_croquis": {
+      "features": [],
+      "fingerprints": 1,
+      "profiles": [7045743194603342234],
+      "rustflags": [["-Clink-arg=--ld-path=/home/runner/work/_temp/wild-install/wild"]]
+    },
+    "vize_relief": {
+      "features": [],
+      "fingerprints": 1,
+      "profiles": [7045743194603342234],
+      "rustflags": [["-Clink-arg=--ld-path=/home/runner/work/_temp/wild-install/wild"]]
+    }
+  },
+  "targetDirectory": "/tmp/props-history-fresh-47481411427-1/target",
+  "buildDirectory": "/tmp/props-history-fresh-47481411427-1/build",
+  "inlineSha256": "b0884a3f39ac6dd48f685b7f4e1d8fd25e836a2eb651b6a4f842c2be25b0e5a3",
+  "qualification": false,
+  "schema": "vize.props-capture-successor-observation.v1",
+  "workflowRun": "https://github.com/ubugeeei-prod/vize/actions/runs/47481411427",
+  "artifact": {
+    "id": 15916666795,
+    "name": "props-history-observation-5fab833ae2a3505081150c25fa94300d9141ae06-47481411427-1",
+    "compressedBytes": 8453456
+  },
+  "originalManifestSha256": "83062aeb652887a127f0f84a57be179cf8f2cc23a4e1d86b0cb883ff843585f4",
+  "completeIndexSha256": "c11c23437e3bdef65ab606eb5fd4b38777d7faa8637572ea97ee808ba9755f1e",
+  "summarySha256": "b0f569f0b170bef7cae4cfc8e399662ee7c686ae038c5c5df763a347c0805e64",
+  "unchangedFullSnapshots": 1809,
+  "inline": {
+    "inline.input.txt": {
+      "bytes": 179,
+      "sha256": "39cac8c77973e25e2c0aa6c52df4ed51aa614d571266c54712c04cb3cfbcd844"
+    },
+    "inline.first.txt": {
+      "bytes": 307,
+      "sha256": "b0884a3f39ac6dd48f685b7f4e1d8fd25e836a2eb651b6a4f842c2be25b0e5a3"
+    },
+    "inline.repeat.txt": {
+      "bytes": 307,
+      "sha256": "b0884a3f39ac6dd48f685b7f4e1d8fd25e836a2eb651b6a4f842c2be25b0e5a3"
+    },
+    "inline.original.snap": {
+      "bytes": 378,
+      "sha256": "6d5330b3e751bc9654a458c67f69469cb9c4532c1260062cb5560169c5d50252"
+    },
+    "inline.candidate.snap": {
+      "bytes": 411,
+      "sha256": "46274a1ea0311258d98cdd112a80017ca9d7e1e33a8dc7dacfc9bd9d9bb93528"
+    }
+  },
+  "successors": {
+    "c1d-type-props-with-defaults-required-flags-671": "crates/vize_atelier_sfc/tests/snapshots/compile_history__with-defaults-capture-14447.snap",
+    "inline": "crates/vize_atelier_sfc/src/compile_script/inline/snapshots/with-defaults-capture-14447.expected.txt"
+  }
+}
