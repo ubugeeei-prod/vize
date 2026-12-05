@@ -1,7 +1,6 @@
-#![expect(clippy::expect_used, reason = "tests assert their fixture boundaries")]
-
 use tower_lsp::lsp_types::{Position, Range};
 use vize_canon::virtual_ts::VizeMapping;
+use vize_l0::{String, cstr};
 
 use super::{map_declaration_range, only_trivia};
 use crate::ide::{diagnostics::VirtualTsResult, offset_to_position};
@@ -16,13 +15,13 @@ fn range(text: &str, start: usize, end: usize) -> Range {
 
 fn fixture(body: &str, prefix: &str) -> (String, VirtualTsResult, Range, Range) {
     let source_prefix = "<script lang=\"ts\">\r\n// 日本語 🌱\r\n";
-    let source = format!("{source_prefix}{body}\r\n</script>");
-    let code = format!("{prefix}{body}");
+    let source = cstr!("{source_prefix}{body}\r\n</script>");
+    let code = cstr!("{prefix}{body}");
     let name = body.find("葉(").expect("function name");
     let declaration = range(&code, 0, code.len());
     let selection = range(&code, prefix.len() + name, prefix.len() + name + "葉".len());
     let result = VirtualTsResult {
-        code: code.into(),
+        code,
         source_mappings: vec![VizeMapping {
             gen_range: prefix.len()..prefix.len() + body.len(),
             src_range: source_prefix.len()..source_prefix.len() + body.len(),
@@ -40,13 +39,13 @@ fn fixture(body: &str, prefix: &str) -> (String, VirtualTsResult, Range, Range) 
 fn unmapped_native_leading_comments_keep_the_whole_verbatim_declaration() {
     for ending in ["\n", "\r\n"] {
         for body in [
-            "export function 葉(value: string): string { return value }".to_string(),
-            format!(
+            String::from("export function 葉(value: string): string { return value }"),
+            cstr!(
                 "/** Authored 🌱 docs. */{ending}export function 葉(value: string): string {{{ending}  return value{ending}}}"
             ),
         ] {
             let prefix =
-                format!("// Unmapped generated module heading{ending}/* generated */{ending}");
+                cstr!("// Unmapped generated module heading{ending}/* generated */{ending}");
             let (source, result, declaration, selection) = fixture(&body, &prefix);
             let authored_start = source.find(&body).expect("authored function");
             let expected = range(&source, authored_start, authored_start + body.len());
@@ -150,6 +149,7 @@ fn declaration_prefix_uses_lexical_trivia_instead_of_a_heading_allowlist() {
         "// any text\n",
         "/* any text */\n",
         "// 日本語 🌱\u{2028}",
+        "\u{feff}// generated\n",
     ] {
         assert!(only_trivia(prefix), "{prefix:?}");
     }
@@ -159,6 +159,7 @@ fn declaration_prefix_uses_lexical_trivia_instead_of_a_heading_allowlist() {
         "// no newline",
         ";",
         "function",
+        "\u{0085}// generated\n",
     ] {
         assert!(!only_trivia(prefix), "{prefix:?}");
     }

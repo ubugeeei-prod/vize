@@ -1,5 +1,9 @@
 //! Native declaration ranges may include an unmapped generated leading comment.
 
+use oxc_syntax::{
+    identifier::{FF, TAB, VT, is_irregular_whitespace},
+    line_terminator::{CR, LF, is_irregular_line_terminator},
+};
 use tower_lsp::lsp_types::{Location, Range, Url};
 use vize_l0::line_index::LineBreaks;
 
@@ -106,7 +110,11 @@ fn map_declaration_range(
 // Inspect only the unmapped prefix, without parsing or walking the script again.
 fn only_trivia(mut text: &str) -> bool {
     loop {
-        text = text.trim_start();
+        text = text.trim_start_matches(|ch| {
+            matches!(ch, ' ' | TAB | VT | FF | CR | LF)
+                || is_irregular_whitespace(ch)
+                || is_irregular_line_terminator(ch)
+        });
         if text.is_empty() {
             return true;
         }
