@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {
+  chmodSync,
   copyFileSync,
   mkdirSync,
   mkdtempSync,
@@ -14,7 +15,7 @@ import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { PIN, ROOT, HASH, ARGV, requireEvent } from "./state.mjs";
-import { BUILD_ARGV, validateBuild } from "./build.mjs";
+import { BUILD_ARGV, validateBuild, retainProducedImages, assertProducedImages } from "./build.mjs";
 import { bytesAt, receipt, requireCleanIndex } from "./custody.mjs";
 import { recordedCommand } from "./commands.mjs";
 import { counterArgs, validateAnnotateVersion } from "../template_key_counters/contract.mjs";
@@ -333,5 +334,89 @@ test("named bootstrap retains controller raw exits and merges the child manifest
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  }
+});
+
+test("owned produced image and raw metadata survive strict profile or feature refusal without guest credit", () => {
+  const root = realpathSync(
+    mkdtempSync(path.join(os.tmpdir(), "vize-source-counter-refused-image-")),
+  );
+  try {
+    const head = path.join(root, "head"),
+      target = path.join(root, "target"),
+      out = path.join(root, "evidence");
+    mkdirSync(out);
+    const executable = path.join(target, "release/deps/vize_patina-0123456789abcdef");
+    mkdirSync(path.dirname(executable), { recursive: true });
+    const bytes = Buffer.from("synthetic owned image bytes, never executable");
+    writeFileSync(executable, bytes);
+    const unit = artifact();
+    unit.package_id = `path+file://${head}/crates/vize_patina#0.474.0`;
+    unit.manifest_path = `${head}/crates/vize_patina/Cargo.toml`;
+    unit.target.src_path = `${head}/crates/vize_patina/src/lib.rs`;
+    unit.executable = executable;
+    unit.filenames = [executable];
+    unit.features = ["refused-feature"];
+    unit.profile.opt_level = "0";
+    const raw = build();
+    raw.stdout = [unit, { reason: "build-finished", success: true }].map(JSON.stringify).join("\n");
+    const produced = retainProducedImages(raw, head, target, out);
+    assert.equal(produced.images.length, 1);
+    const image = produced.images[0];
+    assert.equal(image.diagnostic_only, true);
+    assert.equal(image.execution_eligible, false);
+    assert.equal(image.retained.sha256, HASH(bytes));
+    assert.equal(readFileSync(image.retained.file).equals(bytes), true);
+    assert.deepEqual(JSON.parse(readFileSync(image.raw_metadata.file, "utf8")), unit);
+    assertProducedImages(produced);
+    assert.throws(() => validateBuild(raw, head, target));
+    chmodSync(image.retained.file, 0o644);
+    writeFileSync(image.retained.file, "mutated");
+    assert.throws(() => assertProducedImages(produced));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("partial Cargo JSON can retain an owned image but redirected or foreign records never supply it", () => {
+  const root = realpathSync(
+    mkdtempSync(path.join(os.tmpdir(), "vize-source-counter-partial-image-")),
+  );
+  try {
+    const head = path.join(root, "head"),
+      target = path.join(root, "target"),
+      out = path.join(root, "evidence");
+    mkdirSync(out);
+    const executable = path.join(target, "release/deps/vize_patina-0123456789abcdef");
+    mkdirSync(path.dirname(executable), { recursive: true });
+    writeFileSync(executable, "partial diagnostic image");
+    const unit = artifact();
+    unit.package_id = `path+file://${head}/crates/vize_patina#0.474.0`;
+    unit.manifest_path = `${head}/crates/vize_patina/Cargo.toml`;
+    unit.target.src_path = `${head}/crates/vize_patina/src/lib.rs`;
+    unit.executable = executable;
+    unit.filenames = [executable];
+    const raw = build();
+    raw.stdout = JSON.stringify(unit) + "\n{incomplete";
+    const produced = retainProducedImages(raw, head, target, out);
+    assert.equal(produced.images.length, 1);
+    assert.equal(produced.parse_errors.length, 1);
+    assert(produced.images[0].retained);
+    assert.throws(() => validateBuild(raw, head, target));
+    const foreign = structuredClone(unit);
+    foreign.manifest_path = "/foreign/Cargo.toml";
+    assert.equal(
+      retainProducedImages({ stdout: JSON.stringify(foreign) }, head, target, out).images.length,
+      0,
+    );
+    const redirected = structuredClone(unit);
+    redirected.executable = path.join(root, "vize_patina-0123456789abcdef");
+    writeFileSync(redirected.executable, "outside target");
+    const refused = retainProducedImages({ stdout: JSON.stringify(redirected) }, head, target, out)
+      .images[0];
+    assert(refused.retention_error);
+    assert.equal(refused.retained, undefined);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

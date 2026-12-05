@@ -19,7 +19,7 @@ import {
 import { requireTest, observations } from "../../scripts/template-key-owned-profile-contract.mjs";
 import { PIN, ELF, INPUT, ARMS, ARGV, HASH, requireEvent } from "./state.mjs";
 import { sources, assertOverlay, receipt, bytesAt } from "./custody.mjs";
-import { runBuild, assertBuildRuntime } from "./build.mjs";
+import { runBuild, assertBuildRuntime, assertProducedImages } from "./build.mjs";
 import { validateCapture } from "./capture-contract.mjs";
 import { validateGraphSet } from "./graphs.mjs";
 import { recordedCommand } from "./commands.mjs";
@@ -340,6 +340,12 @@ try {
   process.exitCode = 1;
 } finally {
   const guards = [
+    [
+      "all-produced-images-before-metadata-refusal",
+      () => {
+        if (manifest.produced_cargo_images) assertProducedImages(manifest.produced_cargo_images);
+      },
+    ],
     [
       "source",
       () => {
