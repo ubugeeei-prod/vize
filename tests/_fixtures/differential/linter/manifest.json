@@ -973,7 +973,7 @@
           {
             "path": "ReviewAlias.ts.txt",
             "role": "review-lexical-ownership-regression",
-            "sha256": "5cb70d4612e8c3bbe1cc24eef669b88a920681513b378bffd3eb67ac47ec5eac"
+            "sha256": "22a26b0eed3308a198128672c029d4504db46d8ea824f61090aed2ab13a23344"
           },
           {
             "path": "ReviewRegistry.ts.txt",
@@ -988,7 +988,7 @@
           {
             "path": "ReviewStable.ts.txt",
             "role": "review-lexical-ownership-regression",
-            "sha256": "e83a82e130bbe8b0addca48e81b4e0e1e5b8a7a66fe10f08eb34915931004994"
+            "sha256": "6f591b85dc09be55970a20ca6f015cb3c327f137832e89ec7dc3189a5fae18e3"
           }
         ]
       },

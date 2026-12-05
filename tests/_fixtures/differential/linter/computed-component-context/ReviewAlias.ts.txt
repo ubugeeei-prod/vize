@@ -4,3 +4,5 @@ export default dc({ computed: { actual() { actualRead() } } })
 const namespaced = Vue['defineComponent']({ computed: { namespace() { namespaceRead() } } })
 function foreign(dc) { return dc({ computed: { ignored() { ignoredRead() } } }) }
 function foreignNamespace(Vue) { return Vue.defineComponent({ computed: { ignored() { ignoredNamespaceRead() } } }) }
+import { defineOptions as optionsMacro } from 'vue'
+optionsMacro({ computed: { ignored() { macroAliasRead() } } })

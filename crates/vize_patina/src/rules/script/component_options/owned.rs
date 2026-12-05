@@ -147,22 +147,26 @@ impl<'a> Owner<'_, 'a> {
             if let Some(import) = self.bindings.import(identifier) {
                 if matches!(import.source, "vue" | "@vue/composition-api")
                     && let ImportKind::Named(specifier) = import.kind
-                    && (specifier.imported.name() == "defineComponent"
-                        || specifier.imported.name() == "defineOptions"
-                        || specifier.imported.name() == "createApp")
                 {
-                    return Some(0);
+                    let runtime = specifier.imported.name() == "defineComponent"
+                        || specifier.imported.name() == "createApp";
+                    let direct_macro = specifier.imported.name() == "defineOptions"
+                        && identifier.name == "defineOptions"
+                        && matches!(call.callee, Expression::Identifier(_));
+                    if runtime || direct_macro {
+                        return Some(0);
+                    }
                 }
                 return None;
+            }
+            if identifier.name == "defineOptions" {
+                return matches!(call.callee, Expression::Identifier(_))
+                    && self.bindings.symbol(identifier).is_none();
             }
             return (self.bindings.symbol(identifier).is_none()
                 && matches!(
                     identifier.name.as_str(),
-                    "defineComponent"
-                        | "_defineComponent"
-                        | "defineOptions"
-                        | "defineNuxtComponent"
-                        | "createApp"
+                    "defineComponent" | "_defineComponent" | "defineNuxtComponent" | "createApp"
                 ))
             .then_some(0);
         }

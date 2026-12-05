@@ -6,3 +6,6 @@ app.component('changed', changed)
 const first = second
 const second = first
 app.component('cycle', first)
+var twice = { computed: { ignored() { redeclaredRead() } } }
+var twice = {}
+app.component('twice', twice)

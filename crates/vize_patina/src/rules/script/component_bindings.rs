@@ -124,6 +124,7 @@ impl<'s, 'a> ComponentBindings<'s, 'a> {
         if !flags.is_value()
             || flags.is_ambient()
             || flags.is_type_import()
+            || !scoping.symbol_redeclarations(symbol).is_empty()
             || self
                 .semantic
                 .symbol_references(symbol)
