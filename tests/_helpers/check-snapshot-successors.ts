@@ -163,7 +163,7 @@ export function validateSnapshotBook(book: SnapshotBook, read: (file: string) =>
       assert.equal(sha(bytes), snapshot.sha256, snapshot.path);
       return JSON.parse(bytes.toString()) as Report;
     });
-    const transition = step.rows.find(({ id }) => id === row.id);
+    const transition: SlotTransitionRow | undefined = step.rows.find(({ id }) => id === row.id);
     assert.equal(Boolean(row.intermediate), Boolean(transition));
     if (row.intermediate && transition) {
       const bytes = read(row.intermediate.path);
