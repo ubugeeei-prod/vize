@@ -1,0 +1,5 @@
+<script setup lang="ts">
+defineSlots<{ default(props: { item: number; index: number }): unknown }>()
+const item = 1
+</script>
+<template><slot v-bind="{ item }" /></template>
