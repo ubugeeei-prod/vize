@@ -17,12 +17,12 @@ for role in base head; do
   test "$(git -C "$source_root" status --porcelain --untracked-files=all)" = '?? crates/vize_glyph/examples/css_indent_cost.rs'
   git -C "$source_root" diff --exit-code HEAD --
   sha256sum "$source_root/crates/vize_glyph/examples/css_indent_cost.rs" > "results/build/$role-observer.sha256"
-  target="$RUNNER_TEMP/css-indent-cost-$role"
-  mkdir -p "$target"
-  if [ "$role" = head ]; then
-    # Independent inodes, no hardlinks. Reuse dependency artifacts only.
-    cp --reflink=auto -a "$RUNNER_TEMP/css-indent-cost-base/." "$target/"
-  fi
+  # Cargo can reuse stale workspace artifacts from copied targets when fresh
+  # source checkout mtimes predate the old build. Never copy a target graph.
+  target="$RUNNER_TEMP/css-indent-cost-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$role"
+  test ! -e "$target"
+  mkdir "$target"
+  printf '%s\n' "$target" > "results/build/$role-target.txt"
   (
     cd "$source_root"
     CARGO_TARGET_DIR="$target" cargo build --locked --profile ci-opt -p vize_glyph --example css_indent_cost
@@ -31,6 +31,7 @@ for role in base head; do
   git -C "$source_root" diff --exit-code HEAD --
   git -C "$source_root" status --porcelain --untracked-files=all > "results/build/$role-status.txt"
 done
+test "$(sha256sum results/bin/base | cut -d' ' -f1)" != "$(sha256sum results/bin/head | cut -d' ' -f1)"
 rustc --version --verbose > results/build/rustc.txt
 cargo --version --verbose > results/build/cargo.txt
 python3 --version > results/build/python.txt

@@ -75,6 +75,8 @@ def main():
                  'result destruction, RSS and protocol excluded from timed interval',
         'conditions': {'vueIndentScriptAndStyle': True, 'other_options': 'default',
                        'cold_calls': 1, 'warmup_calls': 3, 'paired_samples': 31,
+                       'cold_definition': 'first API call in a fresh process; '
+                                          'OS caches may be warm from output verification',
                        'order': 'base/head even rounds, head/base odd rounds'},
         'runtime': {'python': sys.version, 'platform': platform.platform(),
                     'cpu_count': os.cpu_count()},
@@ -82,6 +84,24 @@ def main():
                      for role, binary in [('base', base), ('head', head)]},
         'cases': [],
     }
+    # Untimed acceptance proves the measured head binary actually contains the
+    # fix. These differing outputs never enter a cost comparison.
+    acceptance = destination / 'untimed-acceptance'
+    acceptance.mkdir()
+    probe = acceptance / 'input.vue'
+    probe.write_text('<style>\na {\n  content: "a\\\nb";\n}\n</style>\n')
+    expected_probe = '<style>\n  a {\n    content: "a\\\nb";\n  }\n</style>\n'
+    outputs = {}
+    for role, binary in [('base', base), ('head', head)]:
+        output = acceptance / (role + '-output.vue')
+        subprocess.run([str(binary), '--emit', str(probe), str(output)], check=True)
+        outputs[role] = output
+    assert outputs['head'].read_text() == expected_probe, 'head lacks exact fix behavior'
+    assert outputs['base'].read_bytes() != outputs['head'].read_bytes(), 'binary identity not proven'
+    report['untimed_acceptance'] = {'input_sha256': digest(probe),
+        'output_sha256': {role: digest(output) for role, output in outputs.items()},
+        'head_exact_expected': True, 'outputs_differ': True,
+        'excluded_from_all_cost_comparisons': True}
     for size, count, batch in [('small', 1, 64), ('medium', 64, 4), ('large', 1024, 1)]:
         for escaped in [False, True]:
             name = size + ('-escaped-icons' if escaped else '-normal')
