@@ -84,7 +84,7 @@ await test("ordinary source retains the complete authored thirteen-target succes
     assert.equal(inline, namedRequiredRun);
     const predecessor = readFileSync(
       new URL(
-        "../../../tests/_fixtures/tooling/native-source-dispatcher-before-imports.sh",
+        "../../../tests/_fixtures/tooling/native-source-dispatcher-before-imports.sh.txt",
         import.meta.url,
       ),
       "utf8",
