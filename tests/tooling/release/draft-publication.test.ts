@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { parse } from "yaml";
 import {
@@ -169,6 +170,13 @@ test("publication rejects invalid IDs, unexpected tags and unsuccessful finaliza
 test("stable and prerelease assets upload to drafts before publication; published reruns skip writes", () => {
   const workflow = parse(readAutomationPrograms(".github", "workflows", "release.yml"));
   const steps = workflow.jobs["github-release"].steps;
+  const publication = readFileSync(
+    new URL("../../../.github/scripts/workflows/release/publication.ts", import.meta.url),
+    "utf8",
+  );
+  assert.match(publication, /readFileSync\(process\.env\.RELEASE_NOTES_PATH, "utf8"\)/u);
+  assert.match(publication, /body: notes,/u);
+  assert.match(publication, /generate_release_notes: false,/u);
   const inspect = steps.findIndex((step: { id?: string }) => step.id === "release-state");
   const upload = steps.findIndex((step: { id?: string }) => step.id === "draft-release");
   const publish = steps.findIndex(

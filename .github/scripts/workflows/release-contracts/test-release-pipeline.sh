@@ -6,6 +6,8 @@ node --test \
   tests/tooling/release/public-provider.test.ts \
   tests/tooling/release/release-workflow.test.ts \
   tests/tooling/release/release-notes.test.ts \
+  tests/tooling/release/draft-publication.test.ts \
+  tests/tooling/release/serial-assets.test.ts \
   tests/tooling/release/verify-published-registry.test.ts \
   tests/tooling/release/release-signing.test.ts \
   tests/tooling/release/editor-platforms.test.ts \
