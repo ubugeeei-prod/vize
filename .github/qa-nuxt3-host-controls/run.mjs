@@ -34,7 +34,7 @@ function snapshot(root, destination) {
   function copy(source, target) {
     fs.mkdirSync(target, { recursive: true });
     for (const item of fs.readdirSync(source, { withFileTypes: true })) {
-      if (item.name === 'node_modules' || item.name === '.git') continue;
+      if (['node_modules', '.git', '.nuxt', '.output', '.cache'].includes(item.name)) continue;
       const from = path.join(source, item.name), to = path.join(target, item.name);
       if (item.isSymbolicLink()) symlinks.push({ path: path.relative(root, from), target: fs.readlinkSync(from) });
       else if (item.isDirectory()) copy(from, to);

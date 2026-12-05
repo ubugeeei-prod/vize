@@ -735,8 +735,8 @@
     },
     {
       "path": "run.mjs",
-      "bytes": 13882,
-      "sha256": "172179f4ecdd70a537a99db430c46eb41f42009605dc7be1d77b24e39076fea0"
+      "bytes": 13904,
+      "sha256": "baada07cde4a823019ae46135684dd4f0370588422c9b14f1568ddf2ddbdca4b"
     }
   ],
   "successor": {
@@ -829,7 +829,28 @@
   },
   "documentation": {
     "path": "README.md",
-    "bytes": 3175,
-    "sha256": "4d9b23b1a6e75b260398ac51d9b1dacb1a7242dc963886c398fc3f0a9129e260"
+    "bytes": 3369,
+    "sha256": "3eccf50e3ad347ce4ef94c851d638a9a39317e7775d1e50101fcfa3bb76d4b36"
+  },
+  "artifactSnapshot": {
+    "excludedNamesAtEveryDepth": [
+      "node_modules",
+      ".git",
+      ".nuxt",
+      ".output",
+      ".cache"
+    ],
+    "configuredViteCacheExcluded": ".nuxt/vite-cache",
+    "retainedRootOutputs": [
+      "host-trace.jsonl",
+      "generated-routes-*.mjs.txt",
+      "*.html",
+      "dev.log",
+      "receipts",
+      "package.json",
+      "package-lock.json",
+      "source"
+    ],
+    "symlinks": "record target without dereference"
   }
 }

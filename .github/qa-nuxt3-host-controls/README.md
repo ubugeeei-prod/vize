@@ -40,7 +40,10 @@ is a separate provider probe and does not activate the module in stock mode.
 The always-upload artifact contains command stdout/stderr/status, manifests/locks,
 public integrity and actual native/browser/CLI identities, all provided payloads,
 HTML, logs, trace and generated routes, and conditional successor output. Consumer
-snapshots omit installed node_modules and record symlinks without dereferencing
-them; dependency and SDK bytes have explicit identities. GH_TOKEN is held only for
+snapshots omit node_modules, .git, .nuxt, .output and .cache at every depth. This
+excludes the configured .nuxt/vite-cache build tree while preserving root trace,
+generated-routes texts, HTML, dev.log, receipts, locks and source. Symlinks are
+recorded without dereferencing them; dependency and SDK bytes have explicit
+identities. GH_TOKEN is held only for
 GitHub read metadata children and removed from all product processes and browsers.
 Source-fix and public-fixed acceptance remain null throughout this diagnostic.
