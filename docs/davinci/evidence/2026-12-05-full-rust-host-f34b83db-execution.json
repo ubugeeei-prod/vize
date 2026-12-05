@@ -1,0 +1,25 @@
+{
+  "run": 47449356529,
+  "job": 145446881183,
+  "source": "f34b83db47ff8c8fd5da91d250d6e5a567e72546",
+  "hostProofArtifact": 15903201808,
+  "hostProofZipSha256": "c97c0bec25e968d8abcce69f40ad64374f40b3eb74f33097d4b06fd115ba1c74",
+  "fullJobLogSha256": "62a6d7aa8f63c5f38a818bea3d4bbf423125fd00d4225f034e9b0ddf59cc89da",
+  "mandatoryMapperPasses": [
+    "2026-12-05T00:11:59.5439203Z         PASS [   1.049s] ( 1683/25431) vize::integration content_mapper_tsgo_cli::memo_expression::memo_dependencies_check_members_and_preserve_unused_controls",
+    "2026-12-05T00:12:00.2925461Z         PASS [   1.597s] ( 1783/25431) vize::integration content_mapper_tsgo_cli::projection_modes::check_projection_reports_the_editor_diagnostics",
+    "2026-12-05T00:12:00.7911208Z         PASS [   1.848s] ( 1803/25431) vize::integration content_mapper_tsgo_cli::recovered_attribute_boundary_11731::legal_quoted_boundaries_keep_neighbor_and_unused_diagnostics"
+  ],
+  "nextest": {
+    "executed": 25431,
+    "passed": 25428,
+    "failed": 3,
+    "skipped": 74
+  },
+  "remainingFailures": [
+    "vize_l2::vue_setup_contract every_corpus_props_contract_matches_croquis",
+    "vize_l2::vue_setup_bindings every_corpus_reactive_source_matches_croquis",
+    "vize_l2::vue_setup_bindings every_corpus_setup_binding_matches_croquis"
+  ],
+  "qualification": "Host preparation and all three previously unexecuted mandatory mapper cohorts succeed. Full Rust still fails because registry archives are generated before the original corpus walk; existing selector repair is being applied. Not current-head full acceptance."
+}

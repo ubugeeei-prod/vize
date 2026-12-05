@@ -1,0 +1,188 @@
+{
+  "archive": "/private/tmp/vize-composed-binding-test-binaries-46b4622-20261205.tgz",
+  "archiveSha256": "68cdd884138dd67eb5da8445388eaca4b2ff2516d69898343928ac5ca11b9914",
+  "archiveBytes": 166396855,
+  "executableCount": 13,
+  "executableBytes": 769656248,
+  "source": "46b4622ebd829f1bcbfba45485836871a23738a4",
+  "verifiedAllExecutablePayloadHashes": true,
+  "manifest": {
+    "source": "46b4622ebd829f1bcbfba45485836871a23738a4",
+    "tree": "13c9f6a1900ca5b4b9a5606e14a4635837b785ee",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "scope": "Local functional only: 330 library +34 Vue model +10 public SFC tests; two library ignores remain. Node policy/runtime fixture tests10 pass separately. No native elapsed, RSS, allocation or current full CI acceptance.",
+    "target": "/private/tmp/vize-composed-l2-target-46b4622-20261205",
+    "logs": [
+      {
+        "path": "/private/tmp/vize-composed-l2-46b4622-20261205.log",
+        "sha256": "74d85607de7cc05524e523a921de6fe7a49e4a160dc8ad95b18ae6ceb9784369",
+        "results": [
+          {
+            "passed": 330,
+            "failed": 0,
+            "ignored": 2
+          }
+        ]
+      },
+      {
+        "path": "/private/tmp/vize-composed-l2-facts-46b4622-20261205.log",
+        "sha256": "762a0953362a0938e6926851db89504ea19f6a63a68467d83eeddbeea8d12672",
+        "results": [
+          {
+            "passed": 5,
+            "failed": 0,
+            "ignored": 0
+          },
+          {
+            "passed": 3,
+            "failed": 0,
+            "ignored": 0
+          },
+          {
+            "passed": 7,
+            "failed": 0,
+            "ignored": 0
+          },
+          {
+            "passed": 11,
+            "failed": 0,
+            "ignored": 0
+          },
+          {
+            "passed": 8,
+            "failed": 0,
+            "ignored": 0
+          }
+        ]
+      },
+      {
+        "path": "/private/tmp/vize-composed-sfc-binding-46b4622-20261205.log",
+        "sha256": "9d9104f0dcc8cfa3bbb4c74f2849e12434ac45bb90e5ecefb1cc65c7f45e128c",
+        "results": [
+          {
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0
+          },
+          {
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0
+          },
+          {
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0
+          },
+          {
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0
+          },
+          {
+            "passed": 3,
+            "failed": 0,
+            "ignored": 0
+          },
+          {
+            "passed": 1,
+            "failed": 0,
+            "ignored": 0
+          },
+          {
+            "passed": 2,
+            "failed": 0,
+            "ignored": 0
+          }
+        ]
+      }
+    ],
+    "environment": {
+      "CARGO_BUILD_JOBS": "4",
+      "CARGO_INCREMENTAL": "0",
+      "RUST_MIN_STACK": "16777216",
+      "RUST_TEST_THREADS": "4"
+    },
+    "toolchain": "cargo +1.100.0; --locked --offline; default test/debug profile",
+    "executables": [
+      {
+        "originalPath": "/private/tmp/vize-composed-l2-target-46b4622-20261205/debug/build/vize_l2/1de3e0179bd3b9fc/out/vize_l2-1de3e0179bd3b9fc",
+        "archivePath": "binaries/vize_l2-1de3e0179bd3b9fc",
+        "bytes": 24232392,
+        "sha256": "7ac86d3f1218bc7ad34caa6a71e3d537049756cdb16f6771eab8a2653fabf721"
+      },
+      {
+        "originalPath": "/private/tmp/vize-composed-l2-target-46b4622-20261205/debug/build/vize_l2/961afacbbbb2d93a/out/vue_binding_names-961afacbbbb2d93a",
+        "archivePath": "binaries/vue_binding_names-961afacbbbb2d93a",
+        "bytes": 9749536,
+        "sha256": "426ce97433163ebca120b3486cf7cfd08386cfb7111bd190da7e64d242b22b9e"
+      },
+      {
+        "originalPath": "/private/tmp/vize-composed-l2-target-46b4622-20261205/debug/build/vize_l2/846b4b2ffebe1bea/out/vue_import_binding_order-846b4b2ffebe1bea",
+        "archivePath": "binaries/vue_import_binding_order-846b4b2ffebe1bea",
+        "bytes": 9608888,
+        "sha256": "9e10f80cd8a7883afd0bcbca0cabc285fbbfe458d646d2a57a268228e5246613"
+      },
+      {
+        "originalPath": "/private/tmp/vize-composed-l2-target-46b4622-20261205/debug/build/vize_l2/45519f6d28587377/out/vue_options_facts-45519f6d28587377",
+        "archivePath": "binaries/vue_options_facts-45519f6d28587377",
+        "bytes": 17591200,
+        "sha256": "36e4852c6297e6f0e0b3fb6f60e11c5da6812cf26d9220988edd6ee0d2d3f207"
+      },
+      {
+        "originalPath": "/private/tmp/vize-composed-l2-target-46b4622-20261205/debug/build/vize_l2/219ba2c1fb0b30ee/out/vue_setup_bindings-219ba2c1fb0b30ee",
+        "archivePath": "binaries/vue_setup_bindings-219ba2c1fb0b30ee",
+        "bytes": 20011200,
+        "sha256": "fcb5dc50856d26bc0a14c5ba0703a3444fc24075e492c01cf93e4624a3fe021d"
+      },
+      {
+        "originalPath": "/private/tmp/vize-composed-l2-target-46b4622-20261205/debug/build/vize_l2/f1c534447a6c983e/out/vue_setup_contract-f1c534447a6c983e",
+        "archivePath": "binaries/vue_setup_contract-f1c534447a6c983e",
+        "bytes": 18548880,
+        "sha256": "d74018331a2270b666017259c8bc5c34c3eec4922375d4943706ffa280b8124e"
+      },
+      {
+        "originalPath": "/private/tmp/vize-composed-l2-target-46b4622-20261205/debug/build/vize_atelier_sfc/4aa0cce91f3200ea/out/escaped_prop_fixture-4aa0cce91f3200ea",
+        "archivePath": "binaries/escaped_prop_fixture-4aa0cce91f3200ea",
+        "bytes": 95641336,
+        "sha256": "227937b9da6fd2e6ab44eca86d79de9999a9ce28e3831bbb04f10c7f0602e77e"
+      },
+      {
+        "originalPath": "/private/tmp/vize-composed-l2-target-46b4622-20261205/debug/build/vize_atelier_sfc/40524674401bfe86/out/escaped_prop_keys-40524674401bfe86",
+        "archivePath": "binaries/escaped_prop_keys-40524674401bfe86",
+        "bytes": 95724672,
+        "sha256": "8be8109f54240a7c1f2388f84b2816c3fabe9bdcbb1ac0273aff4acbe2d2a046"
+      },
+      {
+        "originalPath": "/private/tmp/vize-composed-l2-target-46b4622-20261205/debug/build/vize_atelier_sfc/8860352f1bdb47f0/out/script_binding_fixture-8860352f1bdb47f0",
+        "archivePath": "binaries/script_binding_fixture-8860352f1bdb47f0",
+        "bytes": 95641880,
+        "sha256": "39b4fcc0d604fec96b994b7808895b39d5f4168ff8c9186606a136d37da56ba9"
+      },
+      {
+        "originalPath": "/private/tmp/vize-composed-l2-target-46b4622-20261205/debug/build/vize_atelier_sfc/146d3d7d4d6616ef/out/script_binding_import_composition-146d3d7d4d6616ef",
+        "archivePath": "binaries/script_binding_import_composition-146d3d7d4d6616ef",
+        "bytes": 95714880,
+        "sha256": "06ea7a5e00a8f150cdd37f744bd264ce5b97eac7f637774de83a0510bd02e6ad"
+      },
+      {
+        "originalPath": "/private/tmp/vize-composed-l2-target-46b4622-20261205/debug/build/vize_atelier_sfc/3d04ea14b5d61366/out/script_binding_spelling-3d04ea14b5d61366",
+        "archivePath": "binaries/script_binding_spelling-3d04ea14b5d61366",
+        "bytes": 95804808,
+        "sha256": "42eab740dcdca056c3681ac429476a6f42e47e1446014e4af53b695333b1ad19"
+      },
+      {
+        "originalPath": "/private/tmp/vize-composed-l2-target-46b4622-20261205/debug/build/vize_atelier_sfc/69e0717ac7014dc5/out/vue_import_binding_fixture-69e0717ac7014dc5",
+        "archivePath": "binaries/vue_import_binding_fixture-69e0717ac7014dc5",
+        "bytes": 95642856,
+        "sha256": "cbd31a5b240f81a9197adc7e5b1453a7c8db66140c33531c20835b87b2f9fb5a"
+      },
+      {
+        "originalPath": "/private/tmp/vize-composed-l2-target-46b4622-20261205/debug/build/vize_atelier_sfc/93be273a7e631ea1/out/vue_import_binding_order-93be273a7e631ea1",
+        "archivePath": "binaries/vue_import_binding_order-93be273a7e631ea1",
+        "bytes": 95743720,
+        "sha256": "03916cd8943ba4f32743f616c0d8a48886ea6aba9684caac288a9d6114a13adb"
+      }
+    ]
+  }
+}

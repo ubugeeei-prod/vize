@@ -1,0 +1,36 @@
+{
+  "source": "33d5ca8a784c9b3ff76fd8f4417977c790ac70ab",
+  "log": "/private/tmp/vize-ci-host-generated-corpus-check-20261205.log",
+  "logSha256": "1f7d4e2a08e7c1a1334b6dbea61da54923a1d7ebdf7aee2cb6c5d25ea5507529",
+  "passed": 4,
+  "failed": 0,
+  "tests": [
+    "every_corpus_props_destructure_matches_croquis",
+    "every_corpus_reactive_source_matches_croquis",
+    "every_corpus_setup_binding_matches_croquis",
+    "every_corpus_props_contract_matches_croquis"
+  ],
+  "requiredPreviouslyFailingTests": [
+    "every_corpus_props_contract_matches_croquis",
+    "every_corpus_reactive_source_matches_croquis",
+    "every_corpus_setup_binding_matches_croquis"
+  ],
+  "counterfactualBefore": "Hosted f34 full Rust fails exactly these three corpus inventory laws after the CLI registry producer emits ignored archives.",
+  "generatedCopiesDuringTest": {
+    "source": "/Users/ubugeeei/Source/github.com/ubugeeei-prod/vize.fix-full-rust-mapper-host-20261205/npm/ui/src/families/media/image-cropper/image-cropper-area.vue",
+    "duplicates": [
+      {
+        "path": "/Users/ubugeeei/Source/github.com/ubugeeei-prod/vize.fix-full-rust-mapper-host-20261205/npm/ui/registry/vize-owned-corpus-duplicate-20261205.vue",
+        "sha256": "84b3499a75d17c9ba53fd802468d1406af2b089161f59e0f79ab76ec365a4dbb"
+      },
+      {
+        "path": "/Users/ubugeeei/Source/github.com/ubugeeei-prod/vize.fix-full-rust-mapper-host-20261205/npm/compose/core/registry/vize-owned-corpus-duplicate-20261205.vue",
+        "sha256": "84b3499a75d17c9ba53fd802468d1406af2b089161f59e0f79ab76ec365a4dbb"
+      }
+    ]
+  },
+  "authoredTrackedFilesExcluded": 0,
+  "originalInventoriesAndAssertionsUnchanged": true,
+  "temporaryGeneratedCopiesRemoved": true,
+  "scope": "Local functional corpus validation with real source bytes in both ignored archive locations. No whole-current-head CI or performance acceptance."
+}
