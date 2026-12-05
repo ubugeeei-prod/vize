@@ -14,8 +14,8 @@ from checks import (EXAMPLE, GENERATED, MAPPED_TEST, TARGET, actual_compiler, ac
 
 BASE = '70d043ca33307ce285157ed39a3f9ddc9bd62e4f'
 BASE_TREE = '758a0cbd41dbd82a67a58f3e24507a928c757430'
-HEAD = 'b43797330e8b68e5be88a629babb06e00194e6fa'
-HEAD_TREE = '251f6fb1b16926998730d3ad0f0c077ae185af4c'
+HEAD = '05e67354153a5ac256af9b96ba6add6a1cdd55f8'
+HEAD_TREE = '589307b4874d30f313d0e92a2f5de2729a60300a'
 OBSERVER_HASH = 'a69885081228b94183bcce4213a9f4837038637779d0f9b3a5184cac5b80e6ba'
 ALLOCATOR_HASH = 'f5b126d4dc54a930e7b0c1877934887b2df5cab6cdb9f625bef9e4d22ba25e59'
 INPUT_HASH = '2a324c180b777e07aefd3426bf1ea709b163534c2beda3df3e3b52e59be815c8'
@@ -29,7 +29,11 @@ SNAPSHOT = ['Cargo.toml', 'Cargo.lock', '.cargo/config.toml', 'rust-toolchain.to
     'davinci/vize_l4/src/lang/tsrx.rs', 'davinci/vize_l4/src/lang/tsrx/dom.rs',
     'davinci/vize_l4/src/lang/tsrx/erase.rs', 'davinci/vize_l4/src/targets/dom/artifact/run.rs',
     'davinci/vize_l4/src/targets/dom/artifact/buf/recorded.rs',
-    'tools/benchmarks/scripts/content-mapper-normalize-alloc.rs.txt']
+    'tools/benchmarks/scripts/content-mapper-normalize-alloc.rs.txt',
+    'davinci/vize_l4/src/targets/dom/artifact/buf.rs',
+    'davinci/vize_l4/src/targets/dom/artifact/buf/links.rs',
+    'davinci/vize_l4/src/targets/dom/artifact/links/static_tree.rs',
+]
 HEAD_SNAPSHOT = ['davinci/vize_l4/src/write/document/partial.rs']
 
 
