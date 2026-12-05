@@ -1,0 +1,210 @@
+DIAGNOSTIC CONTROLLER: TWO RETAINED-IMAGE ART COUNTER SESSIONS
+
+Preparation and review performed no product edits, builds, replay execution,
+installation or dispatch; only synthetic protocol tests ran. Root approved this
+scratch publication and one first counter-only Actions dispatch. There is no
+authorization for another reached native attempt, timeout expansion or retry.
+
+The original first warm qualification is still held: run 47438050896, driver
+59ad69e3ae2a3093ec5da645a46f9e5608bfed1e, base e7a346ca8fe17740433b844d9bf6f2d7758ac6f0,
+head b02207e1a35b3d81bcbd13cf12c75ff4ed13bbbe. Art p50 increases 6.3%, p99 12.0%.
+This diagnostic cannot replace those observations or grant performance readiness.
+
+IMMUTABLE INPUT AUTHORITY
+
+bindings.json authenticates official artifact 15895934224 from that run/producer:
+242101177-byte ZIP SHA256
+84e055d097f88d3f3502bba6e3f02da19e96fb96eb91f0c1ff26ef32038260f8.
+The physical original ZIP is retained. Every ZIP entry is streamed to EOF to
+validate CRC; duplicate paths, traversal, absolute paths and symlinks refuse.
+Only the explicitly bound source receipts, original observations/summary, source
+closure and three actual guest images are extracted. Download/partial extraction
+and errors remain raw evidence; nothing is substituted or rebuilt.
+
+Guest images:
+  base 82724696 bytes, SHA94cf893b05a504efa180a163318f095f7eb96616b4cb7e32be2f7e776a94eca2
+  head 82715032 bytes, SHA2e26eaf3676a878173dfe9ae7983e814f73918b4aea14de8a6b0de9e4d56a1a6
+  TSC  24101026 bytes, SHA4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4
+
+Both CLI Cargo receipts retain actual fresh ci-opt Rust1.100.0 builds. They are
+historical provenance, not a claim that this proposal builds anything. The old
+artifact's full source/custody evidence remains inside the retained original ZIP.
+
+The original driver59ad checkout owns the unchanged contract.ts, LspWire and art
+fixture; their exact bytes are independently pinned. A separate nested scratch
+driver owns this controller. HEAD/tree and all physical tracked blob/mode bytes
+are authenticated before/finally, including assume-unchanged, skip-worktree,
+tracked symlink/gitlink and parent-directory redirection checks. The only allowed
+untracked source entry is the nested driver, which has its own complete guard.
+No read guard, revision check or product cache behavior is removed.
+
+ORIGINAL VERSUS NEW COMMON DEPENDENCY GRAPH
+
+The original installer used npm --no-package-lock and installed26 packages. Its
+artifact binds the native package/image and Vue package.json plus two public
+declaration files, but not all transitive package bytes. A complete reconstruction
+of the original transitive graph or complete inherited environment is impossible.
+
+The proposed diagnostic runs that same ignore-scripts/no-package-lock installer
+for fixed native7.0.2 and Vue3.6.0-beta.10, refuses a changed native image or public
+Vue hashes, then copies the retained native image into the common graph. It records
+and physically archives EVERY file/link in this newly resolved common graph
+before either arm, and checks it between arms and finally. Both labels use that
+one graph. This is new common diagnostic input, not reconstructed original input.
+Its full inventory/tar permits later review. It supplies no clearance for old
+latency failures.
+
+Guest environment is explicit: PATH/HOME/user/locale/temp/Node-options inherited
+values plus exact CORSA_PATH. Credentials and unrelated automation environment
+are not forwarded. Loader, Valgrind, Go runtime, Rayon, Vize/profile and existing
+CORSA overrides are refused. This is a controlled environment under instrumentation;
+the original job did not retain enough data to assert every inherited byte equal.
+The original current directory, input path roles, tsconfig/Child/Warm/Foreign
+contents, initialization options, two opens and CPU set0-7 are reproduced.
+
+EXACTLY TWO SESSIONS
+
+The fixed order is base then head, once each, art input only. There is no SFC
+control arm, rerun, adaptive schedule, sampling, pre-warming or changed native
+admission. The original fixture SHA is9ba194ddf4d076b3f9a0acc9474e8b067e7f15a0eda610d61bbac7e3634daf74.
+The original eight query tuples cycle through32 warmups plus512 further requests.
+No per-request clock reads, elapsed samples, percentiles or latency summary are
+introduced. Both complete raw wires and stderr are streamed durably and retained.
+
+The frozen verifier requires546 ordered request/reply pairs per session:
+initialize,544 references,shutdown, plus exactly initialized/two didOpen/exit
+notifications. Every reference result is compared with the full original ordered
+locations, including declaration qualifier, owner and UTF16 positions. The
+original wait is still for Warm version1 diagnostics; no extra wait is added.
+After completion, both original diagnostic notifications must precede the first
+reference reply as they did in every retained original session. This final
+Foreign-plus-Warm ordering assertion is a stricter counter-only completion
+condition: the frozen59ad verifyWire does not assert diagnostic ordering. It is
+not latency-contract equivalence, and it adds no live Foreign diagnostic wait.
+A partial session
+records its real completed-reply count and error and never receives full credit.
+
+PROCESS AND COUNTER BOUNDARIES
+
+The Node wire controller runs outside Valgrind. Each retained CLI guest is launched
+under taskset -c0-7 and Callgrind --trace-children=yes; its actual native child
+continues to receive --lsp --stdio. No provider wrapper or replacement binary is
+introduced. Collection begins at guest process start and continues to termination:
+initialization,diagnostics,warmups,all544 reference calls,background work,shutdown.
+This is NOT an isolated512-request counter window or a revision-guard microcost.
+
+Callgrind records Ir only, instruction+line positions, jumps, two caller contexts
+and separate threads, with cache/branch simulations disabled. There are no client
+requests, zero/toggle/dump commands, filtered functions or excluded native threads.
+All graph/log bytes survive, including unsupported instructions or failed arms.
+The known original NoTemplateKey protocol failure is never rewritten by this
+reader; its raw format only informed independently synthetic parser controls.
+
+At the original before/after boundaries, actual process lineage, PID/start ticks,
+cmdline,cwd,mappings,mapped guest inode/image hash and real Callgrind backend hash
+are retained. /proc/PID/exe is expected to be the instrumentation backend rather
+than falsely asserted to be the guest. Exact mapped CLI+one native guest are
+required; native argv ends --lsp --stdio and parent is the actual CLI PID.
+These are boundary snapshots, not a continuous process census. Every traced
+process must also supply its exact guest cmd/PID/parent log and final graph totals;
+extra traced child logs/graphs, missing actors or changed identities refuse.
+
+Every nonempty graph requires unique PID/thread/part, matching physical filename,
+exact command,Ir events,summary,footer and recomputed self-cost body sum. Compressed
+symbol namespaces are shared per process across thread files, including the
+actual fi/fe/jfi/cfl/cfi file-namespace records. Call/jump associations require
+the exact two target-position fields and their following cost row; unresolved
+IDs, invalid jump counts and truncated associations refuse. Call-inclusive rows
+are excluded from self totals; jump association rows may omit zero Ir. Every
+nonempty thread,including a valid zero-Ir thread,is included. Process totals must
+exactly match the corresponding Valgrind Collected count using BigInt.
+
+A zero-byte UNSUFFIXED callgrind.out.PID may only be recorded as an empty base
+placeholder when valid same-PID thread graphs and the matching final process
+Collected receipt exist. It is not a zero graph,completed call or omitted thread.
+Empty-only evidence,unexplained empty suffixed files,duplicate scopes,bad totals,
+unresolved symbols,unknown grammar and extra process logs refuse completion.
+
+NATIVE GO ATTRIBUTION
+
+The fixed native ET_EXEC has a9143599-byte .gopclntab:
+SHA6ed585f16c6da45378a9b1b54ab7e36c1b6612bcca927017da21e5ca62519462.
+All23249 function-table entries equal their actual _func entries, are increasing,
+contiguous and bounded by .text. The final16 text bytes are explicit unmatched
+padding. The canonical range table SHA is
+70112ac26fd10e6df6a8221024cdf98ac9005abd176425ec49ad2e868f52c320.
+Only instruction rows belonging to the exact native object are assigned by PC to
+those exact ranges, keyed by their unique start/end addresses with explicit names.
+The image contains36 duplicated Go names at distinct ranges; these are never
+merged in exact-range attribution. A separately labelled by-name aggregate is
+also retained. Every other object/PC/self-cost remains in the complete table,
+and native PCs outside known ranges are explicit unknown rows, never discarded.
+At least one native Go range must have positive self Ir for attribution credit;
+the presence of a zero-cost row is insufficient.
+
+This can distinguish instrumented native reference/checker/project/GC self work
+from total stripped-CLI work. The CLI images have no regular symbols or DWARF,
+so their internal revision guard remains unnamed. Go goroutine scheduling and
+Callgrind call-tree reconstruction do not justify treating machine-call edges as
+exact logical RPC counts or adding inclusive costs. Instrumentation can perturb
+CPU selection,scheduling,allocation and GC. None of these counters retroactively
+allocate the original observed wall slowdown.
+
+DEADLINES AND DURABLE FAILURE
+
+Original per-request/diagnostic30s,shutdown10s and cleanup5s deadlines are unchanged.
+After the CLI has closed, a separate counter-only5-second cleanup cap verifies
+that the recorded native PID/start identity has terminated, so a still-writing
+native graph cannot be treated as final. This adds no request or warmup and does
+not change the frozen LspWire deadlines; a native-exit timeout fails diagnosis.
+An additional25-minute whole-session cap limits a stuck diagnostic. The workflow
+allows100min,collect75min,leaving final custody/upload time. A slowdown under
+instrumentation may trip an original deadline; that is a retained failed attempt,
+not grounds for timeout expansion,retry or partial success. A fixed second arm is
+attempted after first-arm failure only if source,image and dependency custody
+and prior guest termination remain established; it is never a replacement for
+the first arm. Unknown termination stops the campaign with the second arm
+explicitly unattempted, rather than admitting concurrent orphan work.
+
+Command starts are fsynced before spawn; controller raw wire/stdout/stderr streams
+are fsynced as received. Before each session directory is constructed, its reached
+label is saved in the manifest. A separate append-only, fsynced reached-file JSONL
+journal records the reached directory and each observed raw file's physical inode,
+device, byte length and SHA256 prefix. Client frames are checkpointed before send;
+received stdout/stderr chunks are checkpointed after persistence. A1-second
+filesystem-only discovery timer checkpoints raw native logs/graphs while the wire
+is active. It samples no CPU, memory or latency and adds no request wait, but its
+filesystem/hash overhead may perturb scheduling under instrumentation.
+
+Every later checkpoint and final guard verifies all earlier recorded prefixes
+and physical identity. Incomplete sessions may append after a checkpoint; their
+longer snapshots are labelled partial and never receive wire/counter completion
+credit. A file first discovered during finalization is explicitly labelled first
+observed now, with no earlier-custody claim. No checkpoint can prove the contents
+of a file created and lost entirely between filesystem observations. Files left
+open by a surviving writer may gain a later tail after the final snapshot; only
+the observed prefix is verified and the arm remains failed or partial. Exact
+sealed full-file custody requires successful wire completion and independently
+verified native termination, plus unchanged length and bytes through final check.
+
+Hard kills leave unfinished starts and partial files,never invented end statuses.
+An interrupted final journal line is retained unchanged and fails journal grammar;
+valid earlier rows and independently discovered files still receive their own
+guards. Finalization never repairs the journal. Missing reached directories,
+checkpointed files, replaced inodes, changed prefixes and redirected paths refuse.
+Mutable attempt/counter-audit state is kept separate from append-only raw streams;
+it supplies no substitute for their physical custody.
+Setup outcomes,official ZIP,all raw streams,graphs,logs,attempt state,tool receipts,
+new dependency tar,driver source archive and actual guest copies are uploaded on
+failure. No guest --version/listing/smoke replay or extra native process is run.
+
+Every reached original and copied image,input,tool,dependency graph/archive,Go
+table,raw session file,source and driver is checked independently in finally.
+Workspace path and expected input hashes are saved before construction; missing
+partially created workspace files yield individual failures without preventing
+source/image/raw-file guards. Reached raw files are inventoried for failed and
+hard-killed sessions as well as complete sessions. One refusal cannot skip the
+others. Missing retained files after their binding was reached are failures.
+A separate always-run finalize mode repeats only physical checks after an
+interrupted collect; it cannot launch a replay or upgrade a partial campaign.
+Even complete diagnostic output retains qualified=false and the old warm failure.

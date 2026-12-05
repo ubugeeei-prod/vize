@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "repository": "ubugeeei-prod/vize",
+  "artifact": {
+    "id": 15895934224,
+    "run_id": 47438050896,
+    "producer": "59ad69e3ae2a3093ec5da645a46f9e5608bfed1e",
+    "zip_bytes": 242101177,
+    "zip_sha256": "84e055d097f88d3f3502bba6e3f02da19e96fb96eb91f0c1ff26ef32038260f8"
+  },
+  "source": {
+    "driver": "59ad69e3ae2a3093ec5da645a46f9e5608bfed1e",
+    "driver_tree": "131b02f057d1f43bc1792e4194caf98444db5563",
+    "head": "b02207e1a35b3d81bcbd13cf12c75ff4ed13bbbe",
+    "base": "e7a346ca8fe17740433b844d9bf6f2d7758ac6f0",
+    "files": {
+      "tools/benchmarks/scripts/lsp-virtual-warm/contract.ts": "af85ed07612b6fb405667316e2c8baa3073e5da6215a5dda13999ef45f677068",
+      "tests/differential/lsp-wire.ts": "88934c62469259e8acac42ce188a4b1fdb4903cf0321e45f769dbd22493d5bd5",
+      "tests/differential/lsp-types.ts": "0d0a2a5b2ce813a02cc830946e5ea541193d1d7b12c0e36f7f7156668b017209",
+      "tests/_fixtures/differential/lsp/pending-virtual-source-14369/Warm.art.vue.txt": "9ba194ddf4d076b3f9a0acc9474e8b067e7f15a0eda610d61bbac7e3634daf74"
+    }
+  },
+  "entries": {
+    "head-build.json": {
+      "bytes": 2525,
+      "sha256": "ddcea0d575a90560a252a8530d61c5d2a9fd7c43d571c22db394f927057b625a"
+    },
+    "base-build.json": {
+      "bytes": 2525,
+      "sha256": "dba0e4e10b1e18fa3eb1a43d692aab72390620ac82cd4222597a7f8857b76783"
+    },
+    "driver-source-closure.tar.gz": {
+      "bytes": 28188,
+      "sha256": "077a5c22f465128c592849465cf5f41722f2c921204b5ef0fbe4d582ef18d249"
+    },
+    "wire/observations.json": {
+      "bytes": 1050601,
+      "sha256": "35f43b9af66d0c2c9e80484a4aab5be7411db1a745f653fd0b32232ba82bc3be"
+    },
+    "wire/summary.json": {
+      "bytes": 58651,
+      "sha256": "fd19caff583f0d78e3a82b9452caf6e8c190bea70579660ceb46f0e62ccf7f52"
+    },
+    "binaries/head/virtual-warm-head": {
+      "bytes": 82715032,
+      "sha256": "2e26eaf3676a878173dfe9ae7983e814f73918b4aea14de8a6b0de9e4d56a1a6"
+    },
+    "binaries/base/virtual-warm-base": {
+      "bytes": 82724696,
+      "sha256": "94cf893b05a504efa180a163318f095f7eb96616b4cb7e32be2f7e776a94eca2"
+    },
+    "binaries/native/tsc": {
+      "bytes": 24101026,
+      "sha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4"
+    }
+  },
+  "go": {
+    "image_sha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
+    "pclntab_bytes": 9143599,
+    "pclntab_sha256": "6ed585f16c6da45378a9b1b54ab7e36c1b6612bcca927017da21e5ca62519462",
+    "range_count": 23249,
+    "canonical_ranges_sha256": "70112ac26fd10e6df6a8221024cdf98ac9005abd176425ec49ad2e868f52c320",
+    "trailing_text_bytes": 16
+  },
+  "vue": {
+    "version": "3.6.0-beta.10",
+    "files": [
+      {
+        "file": "package.json",
+        "sha256": "cee6c3f39c78ad85415fa0afbfd19fd3f9fdee0f04d92f1d33ce1fcc3ad757b9"
+      },
+      {
+        "file": "dist/vue.d.ts",
+        "sha256": "cbc939cd9351f7e21a265536da5d5a0ad132a555b43687e64819722761f4dfd0"
+      },
+      {
+        "file": "dist/vue.d.mts",
+        "sha256": "cbc939cd9351f7e21a265536da5d5a0ad132a555b43687e64819722761f4dfd0"
+      }
+    ]
+  },
+  "plan": {
+    "labels": [
+      "base",
+      "head"
+    ],
+    "input": "art",
+    "warmup": 32,
+    "requests": 512,
+    "tuples": 8,
+    "request_timeout_ms": 30000,
+    "diagnostic_timeout_ms": 30000,
+    "shutdown_timeout_ms": 10000,
+    "cleanup_timeout_ms": 5000
+  }
+}

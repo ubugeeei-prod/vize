@@ -1,59 +1,65 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/05-lsp-vs-volar/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: LSP virtual revision warm observer
+# Scratch counter-only proposal. Product source and the original failed warm
+# latency qualification remain unchanged. No source is rebuilt here.
+name: LSP warm art instruction diagnosis
 on:
   workflow_dispatch:
     inputs:
       source_sha:
-        description: Reviewed candidate source; the observer refuses another revision
+        description: Exact retained candidate source
         required: true
         default: b02207e1a35b3d81bcbd13cf12c75ff4ed13bbbe
       base_sha:
-        description: Frozen predecessor production source
+        description: Exact retained predecessor source
         required: true
         default: e7a346ca8fe17740433b844d9bf6f2d7758ac6f0
 permissions:
   contents: read
+  actions: read
 concurrency:
-  group: lsp-virtual-warm-${{ github.ref }}
+  group: lsp-art-counter-${{ inputs.base_sha }}-${{ inputs.source_sha }}
   cancel-in-progress: false
 env:
-  CARGO_TERM_COLOR: always
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
   HEAD_SOURCE_SHA: ${{ inputs.source_sha }}
   BASE_SOURCE_SHA: ${{ inputs.base_sha }}
+  DRIVER_SHA: ${{ github.workflow_sha }}
 jobs:
-  warm:
+  diagnose:
     runs-on: blacksmith-16vcpu-ubuntu-2404
-    timeout-minutes: 90
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
+          ref: 59ad69e3ae2a3093ec5da645a46f9e5608bfed1e
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
           ref: ${{ github.workflow_sha }}
+          path: counter-driver
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version-file: package.json
-      - name: Validate complete warm-wire admission controls
-        run: node --test tools/benchmarks/scripts/lsp-virtual-warm/contract.test.ts
-      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
-        with:
-          toolchain: 1.100.0
-      - uses: ./.github/actions/setup-wild-http-recovery
-        with:
-          wild-version: 0.9.0
-      - name: Validate physical custody and interrupted recorder controls
-        run: |
-          python3 -B tools/benchmarks/scripts/lsp-virtual-warm/custody.test.py > "$RUNNER_TEMP/virtual-warm-custody-self-test.log" 2>&1
-          cat "$RUNNER_TEMP/virtual-warm-custody-self-test.log"
-      - name: Build, retain and measure the exact warm source pair under final custody
-        run: python3 -B tools/benchmarks/scripts/lsp-virtual-warm/observe.py
+          package-manager-cache: false
+      - name: Run synthetic protocol controls without a product replay
+        run: node --test counter-driver/tools/benchmarks/observers/lsp_art_counters/contract.test.mjs
+      - name: Begin durable source and immutable input custody
+        run: node counter-driver/tools/benchmarks/observers/lsp_art_counters/run.mjs prepare
+      - name: Install and retain exact counter tool setup outcomes
+        run: node counter-driver/tools/benchmarks/observers/lsp_art_counters/run.mjs setup
+      - name: Run only the two retained-image counter sessions
+        timeout-minutes: 75
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node counter-driver/tools/benchmarks/observers/lsp_art_counters/run.mjs collect
+      - name: Independently attempt every reached final custody check
+        if: always()
+        run: node counter-driver/tools/benchmarks/observers/lsp_art_counters/run.mjs finalize
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: ${{ always() }}
+        if: always()
         with:
-          name: lsp-virtual-warm-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |-
-            ${{ runner.temp }}/lsp-virtual-warm-custody/
-            ${{ runner.temp }}/virtual-warm-custody-self-test.log
+          name: lsp-art-counter-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/lsp-art-counter-forensics/
           if-no-files-found: error
+          include-hidden-files: true
           retention-days: 30
