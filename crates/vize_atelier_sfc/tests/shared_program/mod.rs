@@ -2,9 +2,9 @@
 use serde_json::{Value, json};
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
 use vize_atelier_sfc::{
-    ScriptCompileOptions, SfcCompileExperimentalOptions, SfcCompileOptions, SfcParseOptions,
-    SfcScriptOutputMode, StyleCompileOptions, TemplateCompileOptions, compile_sfc_for_adapter,
-    compile_sfc_for_adapter_with_nuxt_page_meta, parse_sfc,
+    PropsDestructure, ScriptCompileOptions, SfcCompileExperimentalOptions, SfcCompileOptions,
+    SfcParseOptions, SfcScriptOutputMode, StyleCompileOptions, TemplateCompileOptions,
+    compile_sfc_for_adapter, compile_sfc_for_adapter_with_nuxt_page_meta, parse_sfc,
 };
 
 pub fn capture(case: &Value, filename: &str, target: &str, source_map: bool) -> Value {
@@ -29,6 +29,8 @@ pub fn capture(case: &Value, filename: &str, target: &str, source_map: bool) -> 
         script: ScriptCompileOptions {
             id: Some(filename.into()),
             is_ts,
+            // The frozen predecessor call used False; Vue3.5 now defaults to True.
+            props_destructure: PropsDestructure::False,
             ..Default::default()
         },
         template: TemplateCompileOptions {
