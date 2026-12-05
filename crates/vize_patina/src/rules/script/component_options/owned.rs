@@ -160,8 +160,9 @@ impl<'a> Owner<'_, 'a> {
                 return None;
             }
             if identifier.name == "defineOptions" {
-                return matches!(call.callee, Expression::Identifier(_))
-                    && self.bindings.symbol(identifier).is_none();
+                return (matches!(call.callee, Expression::Identifier(_))
+                    && self.bindings.symbol(identifier).is_none())
+                .then_some(0);
             }
             return (self.bindings.symbol(identifier).is_none()
                 && matches!(
