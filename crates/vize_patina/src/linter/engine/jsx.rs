@@ -22,7 +22,7 @@ impl Linter {
         result: &mut PendingLintResult,
     ) {
         result.append_rules_with(|ordinary| {
-            super::super::script_rules::append_builtin_script_rules_for_source(
+            super::super::script_rules::append_module_script_rules_for_source(
                 self, source, 0, ordinary,
             );
         });

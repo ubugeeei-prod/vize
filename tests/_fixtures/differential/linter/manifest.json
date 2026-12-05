@@ -27112,6 +27112,82 @@
       }
     },
     {
+      "id": "linter/standalone-props-mutations",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "standalone-props-mutations",
+        "files": [
+          {
+            "path": "SetupMutation.tsx.txt",
+            "role": "standalone-module-regression",
+            "sha256": "cef2c76dc2291150496fd2357668f8c7aaccb8aa2807005d74d46ceb228dad2c"
+          },
+          {
+            "path": "ShadowedProps.tsx.txt",
+            "role": "standalone-module-regression",
+            "sha256": "f5f677e1c521598fb9ea8d8391095001aff20c182d9f0ccac0b38718a3699601"
+          },
+          {
+            "path": "SameNameLocal.tsx.txt",
+            "role": "standalone-module-regression",
+            "sha256": "de9922f67df9a23d0069b9adefb2f82e831fba6eaa3aed938cc2d460761a4fe8"
+          },
+          {
+            "path": "NonVueSetup.tsx.txt",
+            "role": "standalone-module-regression",
+            "sha256": "7e94ccfe730e03f897f8421aa542bfffe35e4e03c99a6df1dfe5e720218127bf"
+          },
+          {
+            "path": "BareConfig.ts.txt",
+            "role": "standalone-module-regression",
+            "sha256": "e7522830580f60414384f96c90bf2aade70a6882e1d65aeded44210a73bbf285"
+          },
+          {
+            "path": "Shallow.tsx.txt",
+            "role": "standalone-module-regression",
+            "sha256": "3dff3c8808377f8c404735f8b42adf66bb17f8abc545e1c084e26fbb66d9b855"
+          },
+          {
+            "path": "PlainModule.ts.txt",
+            "role": "standalone-module-regression",
+            "sha256": "e5ccdc449ce971cf1876a1424ed8371e2dcb0b1fd69fb1662d286fa2da77fb45"
+          },
+          {
+            "path": "NamedComponent.tsx.txt",
+            "role": "standalone-module-regression",
+            "sha256": "1543cec3de9846af61532a82f3caea4faee5ce7070c6c22252d1d8285c9b1f60"
+          },
+          {
+            "path": "EscapedImport.tsx.txt",
+            "role": "standalone-module-regression",
+            "sha256": "3e91454613b1c1ef2633fec6e1b6f4ea4a2a6139f13a06bea29af532f71f09d9"
+          },
+          {
+            "path": "vite.config.mjs",
+            "role": "rule-options",
+            "sha256": "2906d5edf2dc2e1cea399e7bd252577c9d15384e1d4e4cf91123bd3847c4194b"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "tsx",
+              "ts"
+            ],
+            "selector": "Vue factory-owned setup parameter mutations, scope controls and configured shallowOnly policy in standalone modules."
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/static-class/adjacent-attribute",
       "state": "active",
       "targets": [

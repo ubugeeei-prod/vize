@@ -37,6 +37,7 @@ pub(super) fn check(
     shallow_only: bool,
     allow_object_assign: bool,
     offset: usize,
+    context_suffix: &'static str,
     result: &mut ScriptLintResult,
 ) {
     let mut collector = Collector {
@@ -44,6 +45,7 @@ pub(super) fn check(
         shallow_only,
         allow_object_assign,
         offset: offset as u32,
+        context_suffix,
         result,
     };
     collector.visit_formal_parameters(&function.params);
@@ -57,6 +59,7 @@ struct Collector<'r> {
     shallow_only: bool,
     allow_object_assign: bool,
     offset: u32,
+    context_suffix: &'static str,
     result: &'r mut ScriptLintResult,
 }
 
@@ -69,7 +72,10 @@ impl Collector<'_> {
         self.result.add_diagnostic(
             LintDiagnostic::error(
                 META.name,
-                cstr!("Unexpected mutation of prop '{name}' in <script>"),
+                cstr!(
+                    "Unexpected mutation of prop '{name}'{}",
+                    self.context_suffix
+                ),
                 self.offset + span.start,
                 self.offset + span.end,
             )

@@ -9,8 +9,8 @@ mod tests;
 use super::{META, NoMutatingPropsOptions};
 use crate::rules::script::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use oxc_ast::ast::{
-    ExportDefaultDeclarationKind, Expression, ImportDeclarationSpecifier, ObjectExpression,
-    Program, Statement,
+    CallExpression, Declaration, ExportDefaultDeclarationKind, Expression,
+    ImportDeclarationSpecifier, ObjectExpression, Program, Statement,
 };
 
 // Trait metadata projects the canonical rule metadata; it is never registered.
@@ -50,10 +50,20 @@ impl ScriptRule for OptionsApiScript {
         false
     }
 
+    fn check_program<'a>(
+        &self,
+        program: &'a Program<'a>,
+        source: &str,
+        offset: usize,
+        result: &mut ScriptLintResult,
+    ) {
+        self.check_options(program, source, offset, false, result);
+    }
+
     fn check_program_with_sfc<'a>(
         &self,
         program: &'a Program<'a>,
-        _source: &str,
+        source: &str,
         offset: usize,
         sfc: SfcScriptContext<'_>,
         result: &mut ScriptLintResult,
@@ -61,8 +71,22 @@ impl ScriptRule for OptionsApiScript {
         if !sfc.is_sfc || sfc.is_script_setup {
             return;
         }
+        self.check_options(program, source, offset, true, result);
+    }
+}
+
+impl OptionsApiScript {
+    fn check_options<'a>(
+        &self,
+        program: &'a Program<'a>,
+        source: &str,
+        offset: usize,
+        allow_default: bool,
+        result: &mut ScriptLintResult,
+    ) {
+        let context_suffix = if allow_default { " in <script>" } else { "" };
         let previous = result.diagnostics.len();
-        for options in component_options(program) {
+        for options in component_options(program, allow_default) {
             let props = component::prop_names(options);
             if props.is_empty() {
                 continue;
@@ -75,12 +99,13 @@ impl ScriptRule for OptionsApiScript {
                     self.shallow_only,
                     allow_object_assign,
                     offset,
+                    context_suffix,
                     result,
                 );
             });
             if let Some(setup) = component::setup_function(options) {
                 for mutation in
-                    super::script_mutations::find_setup_parameter_mutations(_source, program, setup)
+                    super::script_mutations::find_setup_parameter_mutations(source, program, setup)
                 {
                     if self.shallow_only
                         && matches!(
@@ -94,8 +119,9 @@ impl ScriptRule for OptionsApiScript {
                         crate::diagnostic::LintDiagnostic::error(
                             META.name,
                             vize_l0::cstr!(
-                                "Unexpected mutation of prop '{}' in <script>",
-                                mutation.target
+                                "Unexpected mutation of prop '{}'{}",
+                                mutation.target,
+                                context_suffix
                             ),
                             offset as u32 + mutation.span.start,
                             offset as u32 + mutation.span.end,
@@ -113,29 +139,70 @@ impl ScriptRule for OptionsApiScript {
     }
 }
 
-fn component_options<'a>(program: &'a Program<'a>) -> Vec<&'a ObjectExpression<'a>> {
+fn component_options<'a>(
+    program: &'a Program<'a>,
+    allow_default: bool,
+) -> Vec<&'a ObjectExpression<'a>> {
     let mut options = Vec::new();
     for statement in &program.body {
+        if !allow_default {
+            let declaration = match statement {
+                Statement::VariableDeclaration(declaration) => Some(declaration.as_ref()),
+                Statement::ExportNamedDeclaration(export) => match export.declaration.as_ref() {
+                    Some(Declaration::VariableDeclaration(declaration)) => {
+                        Some(declaration.as_ref())
+                    }
+                    _ => None,
+                },
+                _ => None,
+            };
+            if let Some(declaration) = declaration {
+                for declarator in &declaration.declarations {
+                    if let Some(Expression::CallExpression(call)) = declarator
+                        .init
+                        .as_ref()
+                        .map(Expression::get_inner_expression)
+                        && let Some(object) = component_call(program, call)
+                    {
+                        options.push(object);
+                    }
+                }
+            }
+        }
         let Statement::ExportDefaultDeclaration(export) = statement else {
             continue;
         };
         match &export.declaration {
-            ExportDefaultDeclarationKind::ObjectExpression(object) => options.push(object.as_ref()),
-            ExportDefaultDeclarationKind::CallExpression(call)
-                if imported_define_component(program, &call.callee) =>
-            {
-                if let Some(Expression::ObjectExpression(object)) = call
-                    .arguments
-                    .first()
-                    .and_then(|argument| argument.as_expression())
-                {
-                    options.push(object.as_ref());
+            ExportDefaultDeclarationKind::ObjectExpression(object) if allow_default => {
+                options.push(object.as_ref())
+            }
+            ExportDefaultDeclarationKind::CallExpression(call) => {
+                if let Some(object) = component_call(program, call) {
+                    options.push(object);
                 }
             }
             _ => {}
         }
     }
     options
+}
+
+fn component_call<'a>(
+    program: &Program<'_>,
+    call: &'a CallExpression<'a>,
+) -> Option<&'a ObjectExpression<'a>> {
+    if !imported_define_component(program, &call.callee) {
+        return None;
+    }
+    match call
+        .arguments
+        .first()?
+        .as_expression()?
+        .get_inner_expression()
+    {
+        Expression::ObjectExpression(object) => Some(object.as_ref()),
+        _ => None,
+    }
 }
 
 fn imported_define_component(program: &Program<'_>, callee: &Expression<'_>) -> bool {
@@ -147,9 +214,10 @@ fn imported_define_component(program: &Program<'_>, callee: &Expression<'_>) -> 
             return false;
         };
         import.source.value == "vue"
+            && !import.import_kind.is_type()
             && import.specifiers.iter().flatten().any(|specifier| {
                 matches!(specifier, ImportDeclarationSpecifier::ImportSpecifier(specifier)
-                    if specifier.local.name == callee.name
+                    if !specifier.import_kind.is_type() && specifier.local.name == callee.name
                         && specifier.imported.name() == "defineComponent")
             })
     })
