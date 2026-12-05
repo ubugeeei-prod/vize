@@ -34,7 +34,7 @@ pub(super) struct StatsCompileCacheKey {
     /// Captures byte-size changes from the filename-derived `__name` field.
     pub(super) component_name_len: usize,
     /// Compact representation of output-affecting CLI compile options.
-    pub(super) settings: u16,
+    pub(super) settings: u32,
     /// Length-delimited fingerprint of custom-element tag patterns.
     pub(super) custom_elements_hash: u64,
 }

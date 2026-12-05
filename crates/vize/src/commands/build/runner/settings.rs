@@ -4,8 +4,8 @@ use std::path::{Path, PathBuf};
 use vize_atelier_core::{TemplateSyntaxMode, WhitespaceStrategy};
 use vize_l0::String;
 use vize_l0::config::{
-    CompilerConfigEntry, ConfigExperimentalVueFlags, ConfigFeatureFlags, DirectiveContracts,
-    VueVersion,
+    CompilerConfigEntry, CompilerPropsDestructure, ConfigExperimentalVueFlags, ConfigFeatureFlags,
+    DirectiveContracts, VueVersion,
 };
 use vize_l0::hash::hash_bytes;
 
@@ -21,6 +21,7 @@ pub(super) struct BuildConfigSettings {
     pub(super) experimental_vue: ConfigExperimentalVueFlags,
     pub(super) ssr: Option<bool>,
     pub(super) vapor: Option<bool>,
+    pub(super) props_destructure: Option<CompilerPropsDestructure>,
     pub(super) custom_elements: Vec<String>,
     pub(super) dialect: Option<VueVersion>,
     pub(super) host_compiler: Option<bool>,
@@ -40,6 +41,7 @@ pub(super) fn load_build_config(no_config: bool, config: Option<&Path>) -> Build
             experimental_vue: ConfigExperimentalVueFlags::default(),
             ssr: None,
             vapor: None,
+            props_destructure: None,
             custom_elements: Vec::new(),
             dialect: None,
             host_compiler: None,
@@ -75,6 +77,7 @@ pub(super) fn load_build_config(no_config: bool, config: Option<&Path>) -> Build
         experimental_vue: document.experimental_vue_flags(),
         ssr: document.compiler_ssr(),
         vapor: document.compiler_vapor(),
+        props_destructure: document.compiler_props_destructure(),
         dialect: features.vue_version,
         features,
         host_compiler: document.compiler_host_compiler(),
@@ -90,6 +93,7 @@ struct CompilerScope {
     template_syntax: Option<&'static str>,
     whitespace: Option<String>,
     vapor: Option<bool>,
+    props_destructure: Option<CompilerPropsDestructure>,
     custom_elements: Vec<String>,
 }
 
@@ -99,6 +103,7 @@ pub(super) struct ResolvedCompilerFileSettings<'a> {
     pub(super) legacy_line_breaks: bool,
     pub(super) vue2_preserve: bool,
     pub(super) vapor: bool,
+    pub(super) props_destructure: CompilerPropsDestructure,
     pub(super) custom_elements: &'a [String],
 }
 
@@ -107,6 +112,7 @@ pub(super) struct CompileFileSettings {
     pub(super) type_projects: crate::type_projects::ImportedTypeProjects,
     pub(super) ssr: bool,
     pub(super) vapor: bool,
+    pub(super) props_destructure: CompilerPropsDestructure,
     pub(super) custom_renderer: bool,
     pub(super) custom_elements: Vec<String>,
     /// `vue.plugins` directive contracts, shared by every file's compile.
@@ -190,6 +196,7 @@ impl CompileFileSettings {
                 template_syntax: entry.template_syntax,
                 whitespace: entry.whitespace.clone(),
                 vapor: entry.vapor,
+                props_destructure: entry.props_destructure,
                 custom_elements: entry.custom_elements.clone(),
             })
             .collect();
@@ -218,6 +225,7 @@ impl CompileFileSettings {
             ssr,
             type_projects: crate::type_projects::ImportedTypeProjects::default(),
             vapor,
+            props_destructure: build_config.props_destructure.unwrap_or_default(),
             custom_renderer: args.custom_renderer,
             custom_elements: resolve_custom_elements(args, build_config.custom_elements),
             directive_contracts: build_config.directive_contracts,
@@ -268,6 +276,7 @@ impl CompileFileSettings {
             legacy_line_breaks: self.legacy_line_breaks,
             vue2_preserve: self.vue2_preserve,
             vapor: self.vapor,
+            props_destructure: self.props_destructure,
             custom_elements: &self.custom_elements,
         };
         if self.compiler_scopes.is_empty() {
@@ -293,6 +302,9 @@ impl CompileFileSettings {
             {
                 resolved.vapor = vapor;
             }
+            if let Some(mode) = scope.props_destructure {
+                resolved.props_destructure = mode;
+            }
             if !self.custom_elements_from_cli && !scope.custom_elements.is_empty() {
                 resolved.custom_elements = &scope.custom_elements;
             }
@@ -306,23 +318,28 @@ impl CompileFileSettings {
     /// accounting side effects, not parse/compile output. Script extension is included
     /// because preserving TypeScript can change generated code size. The dialect is
     /// included because it can change parse/compile output on legacy-capable builds.
-    pub(super) fn cache_bits(&self, path: &Path) -> u16 {
+    pub(super) fn cache_bits(&self, path: &Path) -> u32 {
         let compiler = self.compiler_for_path(path);
-        u16::from(self.ssr)
-            | (u16::from(compiler.vapor) << 1)
-            | (u16::from(self.custom_renderer) << 2)
-            | (u16::from(template_syntax_bits(compiler.template_syntax)) << 3)
+        u32::from(self.ssr)
+            | (u32::from(compiler.vapor) << 1)
+            | (u32::from(self.custom_renderer) << 2)
+            | (u32::from(template_syntax_bits(compiler.template_syntax)) << 3)
             | match self.script_ext {
                 ScriptExtension::Preserve => 1 << 5,
                 ScriptExtension::Downcompile => 0,
             }
-            | (u16::from(dialect_bits(self.dialect)) << 6)
-            | (u16::from(self.experimental_in_tag_comments) << 9)
-            | (u16::from(self.experimental_patterned_template) << 10)
-            | (u16::from(self.experimental_self_component) << 11)
-            | (u16::from(matches!(compiler.whitespace, WhitespaceStrategy::Preserve)) << 12)
-            | (u16::from(compiler.legacy_line_breaks) << 13)
-            | (u16::from(compiler.vue2_preserve) << 14)
+            | (u32::from(dialect_bits(self.dialect)) << 6)
+            | (u32::from(self.experimental_in_tag_comments) << 9)
+            | (u32::from(self.experimental_patterned_template) << 10)
+            | (u32::from(self.experimental_self_component) << 11)
+            | (u32::from(matches!(compiler.whitespace, WhitespaceStrategy::Preserve)) << 12)
+            | (u32::from(compiler.legacy_line_breaks) << 13)
+            | (u32::from(compiler.vue2_preserve) << 14)
+            | ((match compiler.props_destructure {
+                CompilerPropsDestructure::True => 0_u32,
+                CompilerPropsDestructure::False => 1,
+                CompilerPropsDestructure::Error => 2,
+            }) << 15)
     }
 
     /// Scope the configured template whitespace mode around one compile.
@@ -410,3 +427,14 @@ pub(super) fn template_syntax_mode(template_syntax: Option<&str>) -> TemplateSyn
 
 #[cfg(test)]
 mod tests;
+
+pub(super) fn props_destructure_mode(
+    mode: CompilerPropsDestructure,
+) -> vize_atelier_sfc::PropsDestructure {
+    use vize_atelier_sfc::PropsDestructure;
+    match mode {
+        CompilerPropsDestructure::False => PropsDestructure::False,
+        CompilerPropsDestructure::True => PropsDestructure::True,
+        CompilerPropsDestructure::Error => PropsDestructure::Error,
+    }
+}

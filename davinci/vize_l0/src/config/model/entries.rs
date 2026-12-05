@@ -74,7 +74,7 @@ pub struct ConfigEntryFiles {
 }
 
 /// One declaration-ordered compiler override scope from `entries[]`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CompilerConfigEntry {
     pub base_path: Option<String>,
     pub files: Option<Vec<String>>,
@@ -82,6 +82,7 @@ pub struct CompilerConfigEntry {
     pub template_syntax: Option<&'static str>,
     pub whitespace: Option<String>,
     pub vapor: Option<bool>,
+    pub props_destructure: Option<super::CompilerPropsDestructure>,
     pub custom_elements: Vec<String>,
 }
 
@@ -97,6 +98,7 @@ impl CompilerConfigEntry {
                 .map(RawTemplateSyntaxConfig::as_str),
             whitespace: entry.compiler.whitespace.as_deref().map(String::from),
             vapor: entry.compiler.vapor,
+            props_destructure: entry.compiler.script.props_destructure,
             custom_elements: entry.compiler.custom_elements.clone(),
         }
     }
@@ -105,6 +107,7 @@ impl CompilerConfigEntry {
         self.template_syntax.is_some()
             || self.whitespace.is_some()
             || self.vapor.is_some()
+            || self.props_destructure.is_some()
             || !self.custom_elements.is_empty()
     }
 }
