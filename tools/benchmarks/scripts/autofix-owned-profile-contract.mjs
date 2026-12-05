@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { stripVTControlCharacters } from "node:util";
 
 // This observer qualifies one immutable campaign, independently of its driver.
-export const HEAD = "b4edbcce9e3508ee92bcd919b294d0278a38975b";
+export const HEAD = "7a3d5f31daeca86c3f313cad0756503958f3b369";
 export const BASE = "70d043ca33307ce285157ed39a3f9ddc9bd62e4f";
 export const SOURCE_LOCK_SHA256 = Object.freeze({
   base: "4a14a7573c5feff07aaf0fbb289be93f0c7b25b997762e90bdbc39fa88fac947",
