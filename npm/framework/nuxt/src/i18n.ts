@@ -38,10 +38,6 @@ function getNodeStart(node: AstNode): number | null {
   return typeof node.start === "number" ? node.start : null;
 }
 
-function getNodeEnd(node: AstNode): number | null {
-  return typeof node.end === "number" ? node.end : null;
-}
-
 function getNodeName(node: AstNode | null | undefined): string | null {
   return isNode(node) && typeof node.name === "string" ? node.name : null;
 }
@@ -333,24 +329,14 @@ export function injectNuxtI18nHelpers(code: string, id = DEFAULT_PARSE_ID): stri
       );
     }
 
-    const properties = Array.isArray(existing.pattern.properties)
-      ? existing.pattern.properties.filter(isNode)
-      : [];
-    const rest = properties.find((property) => property.type === "RestElement");
-    const lastProperty = properties.at(-1);
-    const bindingInsertAt = rest
-      ? getNodeStart(rest)
-      : lastProperty
-        ? getNodeEnd(lastProperty)
-        : patternStart + 1;
-    if (bindingInsertAt == null) {
-      return code;
-    }
-
     // Only edit the binding pattern: the declaration can carry composer options,
     // type arguments, annotations, comments and additional variable declarators.
+    // Helpers precede authored defaults and computed keys that can call them.
+    const hasBindings =
+      Array.isArray(existing.pattern.properties) && existing.pattern.properties.length > 0;
     const helpers = missingSpecifiers.join(", ");
-    const addition = rest ? `${helpers}, ` : lastProperty ? `, ${helpers}` : ` ${helpers} `;
+    const addition = hasBindings ? ` ${helpers},` : ` ${helpers} `;
+    const bindingInsertAt = patternStart + 1;
     return code.slice(0, bindingInsertAt) + addition + code.slice(bindingInsertAt);
   }
 
