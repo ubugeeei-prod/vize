@@ -1,0 +1,24 @@
+{
+  "sourceCommit": "f746b2c2af991a1a902ee3b76aeef3cae0bee3e0",
+  "run": "https://github.com/ubugeeei-prod/vize/actions/runs/47457490476",
+  "qualified": false,
+  "observationOnly": true,
+  "toolchain": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0\nLLVM version: 23.1.5\n",
+  "sourceFiles": "0d613d2c09fa78ecc5d6d81eedacfe82dbc5395c3a457701b5bcac000a31910f  crates/vize_atelier_ssr/src/codegen/element/plain.rs\n968ace9851be255c0a9725d350dd9b89264f2c4a76cf9cbf86e82c3b328f6805  crates/vize_atelier_ssr/src/l4/emit/element.rs\n50d824a212693c6b9e012e9f446c34a2a6887e996b19a7df1a4c294cc41660ff  crates/vize_atelier_ssr/examples/capture_slot_scope.rs\n",
+  "captureSha256": "b373b74a80ae5cd67dd694aa19416c66868f76a3299523beb4dc6060b5c048c4",
+  "modulesSha256": "b4014b61d16135de18b5681d69dd137af3653711f407a9c288df5101c7b1325a",
+  "generatedGoldensSha256": "5ce98488b9f638a168f74c585e29471428951130b6ec53134b926da099660943",
+  "runtimeOracle": {
+    "source": "<Child><section><i class=\"item\">slotted</i><b :title=\"msg\">x</b><img src=\"x\" /></section></Child>",
+    "reference": {
+      "html": "<section class=\"child\" data-v-child><!--[--><section data-v-child-s><i class=\"item\" data-v-child-s>slotted</i><b title=\"title\" data-v-child-s>x</b><img src=\"x\" data-v-child-s></section><!--]--></section>",
+      "warnings": []
+    },
+    "actual": {
+      "html": "<section class=\"child\" data-v-child><!--[--><section data-v-child-s><i class=\"item\" data-v-child-s>slotted</i><b title=\"title\" data-v-child-s>x</b><img src=\"x\" data-v-child-s></section><!--]--></section>",
+      "warnings": []
+    },
+    "equal": true,
+    "runtime": "3.5.45"
+  }
+}

@@ -4343,6 +4343,12 @@
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
         ]
+      },
+      "currentReference": {
+        "path": "ssr-dotted-slot-names/module.slot-scope-14442.expected.txt",
+        "sha256": "7c3f52beff31921b2131a4aeaed722dea1ce71245a34f96b96f7a12527fb4ead",
+        "supersedesSha256": "8f9b9e170d4618bf5900540693b2c2110793c96f48ad5982bbb1206c9b649464",
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14442"
       }
     },
     {
@@ -4383,6 +4389,59 @@
           {
             "kind": "source-inspection",
             "dialects": ["vue3-sfc", "html-template", "ts"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
+      "id": "compiler/sfc/ssr-slot-native-scope",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "ssr-slot-native-scope",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "079ab2b2d965a27d056444d07c5c278cddef598d9185a85c7ad331b3fa72487d",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "ssr-slot-native-scope/module.expected.txt",
+        "sha256": "e1df2afbde143e72c45ec3cdaebe70774c2637568e675da7eb0f7ff426b9f581",
+        "source": "Hosted source-built SSR capture f746b2c2af991a1a902ee3b76aeef3cae0bee3e0 (Actions 47457490476). Complete rendered HTML matches @vue/compiler-ssr and Vue 3.5.45, including static/dynamic/nested/void slotted elements."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native SFC and Vue markup paths are unavailable (#6835, #6842); parser and codegen remain legacy-backed."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
         ]
@@ -4474,6 +4533,12 @@
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
         ]
+      },
+      "currentReference": {
+        "path": "ssr-slot-scalar-text-11610/module.slot-scope-14442.expected.txt",
+        "sha256": "2134290b12b6fc72d1ce0d6f0919552add79242cdf74e12c55f992d86cf9ee13",
+        "supersedesSha256": "235250c87f8d3d525741865533f4c27b4229c0699a052544883e8b26103c048d",
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14442"
       }
     },
     {
@@ -6591,6 +6656,12 @@
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
         ]
+      },
+      "currentReference": {
+        "path": "vue2-preserve-boundaries-9886/module.slot-scope-14442.expected.txt",
+        "sha256": "df80220a1d64a73500f91ad5dad82c8fca4e65bc611a3de0e66edf5aa2be3908",
+        "supersedesSha256": "0224e97f4f870c7b6417e8467f94976fa79009dc937672fe59e9124f19c58dd8",
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14442"
       }
     },
     {

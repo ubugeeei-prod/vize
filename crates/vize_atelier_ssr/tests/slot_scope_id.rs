@@ -95,3 +95,36 @@ fn leaving_a_slot_function_restores_ordinary_element_output() {
         ]
     );
 }
+
+#[test]
+fn the_original_sfc_matches_the_reviewed_complete_ssr_module() {
+    use vize_atelier_sfc::{
+        SfcCompileOptions, SfcParseOptions, TemplateCompileOptions, compile_sfc, parse_sfc,
+    };
+    let source = include_str!(
+        "../../../tests/_fixtures/differential/compiler/ssr-slot-native-scope/Layout.vue.txt"
+    );
+    let expected = include_str!(
+        "../../../tests/_fixtures/differential/compiler/ssr-slot-native-scope/module.expected.txt"
+    );
+    let parse = SfcParseOptions {
+        filename: "Layout.vue".into(),
+        ..Default::default()
+    };
+    let descriptor = parse_sfc(source, parse.clone()).expect("parse original slotted source");
+    let result = compile_sfc(
+        &descriptor,
+        SfcCompileOptions {
+            parse,
+            template: TemplateCompileOptions {
+                ssr: true,
+                ..Default::default()
+            },
+            ..Default::default()
+        },
+    )
+    .expect("compile original slotted source");
+    assert_eq!(result.errors.len(), 0);
+    assert_eq!(result.warnings.len(), 0);
+    assert_eq!(result.code.as_str(), expected);
+}
