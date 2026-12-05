@@ -67,7 +67,10 @@ impl<'a> EmitsDraft<'a> {
                         declaration: authored(declaration),
                         payload: value.map(|value| authored(value.span())),
                     }),
-                    RuntimeEntry::Escaped(span) | RuntimeEntry::Unread(span) => {
+                    RuntimeEntry::Escaped(literal) => {
+                        draft.unexpanded.push(authored(literal.span));
+                    }
+                    RuntimeEntry::Unread(span) => {
                         draft.unexpanded.push(authored(span));
                     }
                 });

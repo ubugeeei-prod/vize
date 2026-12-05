@@ -14,7 +14,7 @@ fn non_utf8_paths_retain_exact_bytes_without_panicking() {
             "path",
             "consumer",
             Command::new("sh")
-                .args(["-c", "printf exact"])
+                .arg(test_program("exact-output.sh"))
                 .current_dir(&directory),
         )
         .unwrap();
@@ -57,7 +57,7 @@ fn observed_signal_remains_distinct_from_an_exit_code_or_missing_status() {
         .capture(
             "signal",
             "consumer",
-            Command::new("sh").args(["-c", "kill -TERM $$"]),
+            Command::new("sh").arg(test_program("terminate-self.sh")),
         )
         .unwrap();
     assert_eq!(output.status.signal(), Some(libc::SIGTERM));
@@ -72,7 +72,7 @@ fn an_already_exited_child_cannot_complete_after_the_fixture_deadline() {
     let root = tempfile::tempdir().unwrap();
     let mut evidence = Evidence::at(root.path().to_path_buf(), Duration::from_secs(5)).unwrap();
     let mut command = Command::new("sh");
-    command.args(["-c", "exit 0"]);
+    command.arg(test_program("exit-success.sh"));
     unsafe {
         command.pre_exec(|| {
             if libc::setsid() == -1 {

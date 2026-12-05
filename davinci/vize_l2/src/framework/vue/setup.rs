@@ -99,7 +99,7 @@ impl SetupAnalysis {
 
     /// `defineProps` destructure patterns whose bindings are not classified
     /// (a second destructure, or one Vue rejects), and runtime prop keys
-    /// whose text is not their source text. A consumer that needs every
+    /// whose decoded identity is not representable as UTF-8. A consumer that needs every
     /// binding refuses a non-empty list.
     #[must_use]
     pub fn unclassified(&self) -> &[Span] {
@@ -273,9 +273,13 @@ impl<'a> SetupObserver<'a> {
             }
             self.runtime_prop_keys
                 .extend(read.props.iter().map(|named| named.prop.name));
-            self.bindings
-                .unclassified
-                .extend(read.escaped.iter().copied());
+            if !read.escaped.is_empty() {
+                escaped_runtime_props(
+                    &read.escaped,
+                    &mut self.bindings,
+                    &mut self.runtime_prop_keys,
+                );
+            }
         }
         if self.contract.props.is_some() {
             self.contract.duplicates.push(span);
@@ -287,6 +291,25 @@ impl<'a> SetupObserver<'a> {
             .and_then(|arguments| arguments.params.first());
         self.contract.props = Some(PropsDraft::new(span, type_argument, runtime, authored));
     }
+}
+
+/// Escaped keys retain source order without another read of the Program.
+#[cold]
+#[inline(never)]
+fn escaped_runtime_props(
+    escaped: &[contract::EscapedProp<'_>],
+    bindings: &mut bindings::Bindings<'_>,
+    keys: &mut Vec<Span>,
+) {
+    for prop in escaped {
+        if let Some((key, name)) = prop.identity {
+            bindings.names.record(name, key);
+            keys.push(name);
+        } else {
+            bindings.unclassified.push(prop.literal);
+        }
+    }
+    keys.sort_unstable_by_key(|span| (span.start, span.end));
 }
 
 fn authored(base: u32, span: oxc_span::Span, overflow: &mut bool) -> Span {
@@ -312,6 +335,12 @@ impl<'a> L2IrObserver<'a> for SetupObserver<'a> {
             base: unit.span.start,
             statements: unit.origin.length,
         });
+    }
+
+    fn imports(&mut self, entries: &[oxc_syntax::module_record::ImportEntry<'a>]) {
+        if self.program.is_some() && !self.second_program {
+            self.bindings.imports(entries);
+        }
     }
 
     fn statement(&mut self, event: StatementEvent<'_, 'a>) {
