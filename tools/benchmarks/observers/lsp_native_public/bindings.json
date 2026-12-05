@@ -1,0 +1,388 @@
+{
+  "source_head": "8d350472479f5f000d5802140a124db528058d93",
+  "source_merge": "58c987e1379a2a9724e21a5fb7b701d42028c79a",
+  "source_tree": "e70e50ea6eed9eb466c813bdce82acf2bfd2bf8c",
+  "native_owning_check": 47498072852,
+  "native_owning_attempt": 1,
+  "scope": "Original28 native/public functional only; no OS exec census/per-request universalGo/latency/performance clearance",
+  "source_files": [
+    {
+      "path": "crates/vize_maestro/src/document.rs",
+      "bytes": 312,
+      "sha256": "eba5f5e08180bfd7991131072cb9d4aeb6632e373da79db8c1c3c10abc85d784"
+    },
+    {
+      "path": "crates/vize_maestro/src/document/store.rs",
+      "bytes": 17634,
+      "sha256": "71601ae132880746433b91467abcdec55902d0cdc5e13a3c5890658855d167bc"
+    },
+    {
+      "path": "crates/vize_maestro/src/document/store/position.rs",
+      "bytes": 3568,
+      "sha256": "3d6397663c378e0259e64a852fda06ae6b7bda3cf2d1998c14c780e467b49179"
+    },
+    {
+      "path": "crates/vize_maestro/src/document/store/snapshot_tests.rs",
+      "bytes": 5633,
+      "sha256": "3f7d7bf215233142fcc306a4059694ade61009a1e57ca702ca25efd2ac20a5c4"
+    },
+    {
+      "path": "crates/vize_maestro/src/document/store/unopened.rs",
+      "bytes": 610,
+      "sha256": "3975dbe4a428788efd8640d580e7183741e1de182d44a9aadbcb488e6c11be4b"
+    },
+    {
+      "path": "crates/vize_maestro/src/ide/context.rs",
+      "bytes": 15833,
+      "sha256": "fab16db63a9db3bf44756c9a752b82f888ac95f3591630ee7aa785f14b6964b6"
+    },
+    {
+      "path": "crates/vize_maestro/src/ide/context/tests.rs",
+      "bytes": 17949,
+      "sha256": "b0f93b662598c5917d7c12564d3b85dd3a71373530a2fb5469f105a564c7e40b"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/handlers.rs",
+      "bytes": 19676,
+      "sha256": "2ac81182d52775db18127ae122af5d627664959247409f9cd6dbc0e87f281def"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/handlers/references.rs",
+      "bytes": 2564,
+      "sha256": "701dec7130f5cb6053003583a82b4c815ecb2d48b0a77805cb6846f01fac397b"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/state/native_navigation_answers.rs",
+      "bytes": 7948,
+      "sha256": "432c69e5443c277a5ac93810e8e3f231725f9eb727bab65911ccccca8ca1bf7f"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/state/virtual_docs.rs",
+      "bytes": 17390,
+      "sha256": "9647b8334007f2693bdee11b961dc1195ab939aec62761a53d783e3f1aa13ab6"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/state/virtual_docs/cache.rs",
+      "bytes": 5590,
+      "sha256": "e781101df2e7c2dd3bf1aa48d113eae0ac84314c3cdccb0bf1afc39619196174"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/state/virtual_docs/cache/tests.rs",
+      "bytes": 18626,
+      "sha256": "56c7d005155492ef5058fa4eb17f86a10d511d660e0091602beb60674527698a"
+    },
+    {
+      "path": "Cargo.lock",
+      "bytes": 132481,
+      "sha256": "4a14a7573c5feff07aaf0fbb289be93f0c7b25b997762e90bdbc39fa88fac947"
+    },
+    {
+      "path": "crates/vize_maestro/Cargo.toml",
+      "bytes": 7313,
+      "sha256": "c3ab53bd66049d5253dca8ffbad6ad643f46ac64985e8107608b98627c3b63ae"
+    },
+    {
+      "path": "Cargo.toml",
+      "bytes": 14297,
+      "sha256": "121832cbefcf1444b22ac51b9d10519bcb3390979cbecd1025f747553656496c"
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "bytes": 133,
+      "sha256": "5c4f5d5814e976d73b393237363dee5bd8c422e901b7a3dcd4c2cffef42049d7"
+    },
+    {
+      "path": ".github/actions/test-native-lsp/action.yml",
+      "bytes": 5139,
+      "sha256": "bbfa1be373cd0a210b16a82ce6fda318b377e0a3548854c5842d419ce5d7bda9"
+    },
+    {
+      "path": ".github/actions/test-native-lsp/scripts/build-the-same-source-cli-and-record-its-identity.sh",
+      "bytes": 339,
+      "sha256": "dbd2600c0d2c6762fb7282d11207f883198865c57d9f5b34bf7efa02ec152043"
+    },
+    {
+      "path": ".github/actions/test-native-lsp/scripts/require-complete-source-lsp-feature-and-project-responses.sh",
+      "bytes": 1826,
+      "sha256": "36246d2f83ce568d7cbdb5ee7bdc7bab885ac1748c72c064ade56664f300867b"
+    },
+    {
+      "path": "tests/differential/build-receipt.ts",
+      "bytes": 5103,
+      "sha256": "a1878cb1514504700e3e587c4fe1a66b031cc5489f9f17cd060fd84790480dc3"
+    },
+    {
+      "path": "tests/tooling/support/typecheck-dependency.ts",
+      "bytes": 2064,
+      "sha256": "67d1377869948aa23cd6d393103254f8aa68c76d86d9ecff51b9dd8c6310472e"
+    },
+    {
+      "path": "tests/tooling/support/lsp/runtime-environment.ts",
+      "bytes": 1449,
+      "sha256": "bbbc7507486bda2e029c7ef8e546746da976ddcaf97e979ff6c6390a0abeb588"
+    },
+    {
+      "path": "tests/tooling/lsp-experimental-router-params.test.ts",
+      "bytes": 15075,
+      "sha256": "26fba4528587a42a3cb5d552dd43ef80f86af1c0319cd8e0c10d1b8262bded48"
+    },
+    {
+      "path": "tests/tooling/support/lsp/experimental-router-capture.ts",
+      "bytes": 1288,
+      "sha256": "cfd257e62d6178a766d7d4189f01554df4719a95b2878612e396fb8f76cac23a"
+    },
+    {
+      "path": "tests/tooling/support/lsp/session.ts",
+      "bytes": 12767,
+      "sha256": "17508539da9c3b5bdb8e2cf5b9c9df03aa8f0d4ff0fc4d6417a1fcd651ece0b4"
+    },
+    {
+      "path": "tests/tooling/support/lsp/session-process.ts",
+      "bytes": 3962,
+      "sha256": "41bc766e754c720751badad16745fe537e627f798c75afcec8200be8b1ffb978"
+    },
+    {
+      "path": "tests/differential/lsp-wire.ts",
+      "bytes": 7938,
+      "sha256": "88934c62469259e8acac42ce188a4b1fdb4903cf0321e45f769dbd22493d5bd5"
+    },
+    {
+      "path": "tests/tooling/canon-type-admission.test.ts",
+      "bytes": 3944,
+      "sha256": "58467a32babced0c6521622395bcc592223eab4a0cf369c331ab819bbbcd43e4"
+    },
+    {
+      "path": "tests/tooling/canon-global-ref-admission.test.ts",
+      "bytes": 6258,
+      "sha256": "10e071bfb31b9829a21123d6660b9ab56d437a3abe1ccd739726fc6ad9cf5b70"
+    },
+    {
+      "path": "tests/tooling/lsp-type-admission.test.ts",
+      "bytes": 6680,
+      "sha256": "a73b3b9de6bc078b716218543d5029173cfe9da00451357729b9dcb897ca775b"
+    },
+    {
+      "path": "tests/tooling/lsp-versioned-lint-manifest.test.ts",
+      "bytes": 9252,
+      "sha256": "85835f7142528d5350d6320f3020862d56a94521f8e7d5e189ae263182fcd9b7"
+    },
+    {
+      "path": "tests/tooling/lsp-code-action-utf16-fix-history.test.ts",
+      "bytes": 3324,
+      "sha256": "77220b50cc10aeb94a847c69aeb346984761599609155796923eb3ca4dd2b52d"
+    },
+    {
+      "path": "tests/tooling/lsp-global-declaration-fix-history.test.ts",
+      "bytes": 7116,
+      "sha256": "9ffd6083cef146ec9a2973b9c89f4a739db7ad0bf2f66fceffbbb451963c5c2b"
+    },
+    {
+      "path": "tests/tooling/lsp-pending-virtual-source.test.ts",
+      "bytes": 5516,
+      "sha256": "9c28511ea38e5e13e51eb6ea645614e4f8825110959d23ef47ce6ab55fd5a2b2"
+    },
+    {
+      "path": "tests/tooling/lsp-vue-language-tools-oracles.test.ts",
+      "bytes": 11682,
+      "sha256": "cea3c6a2859900fefca05c253d5741020a71238a4eb85c99853e0abf43c6e2dc"
+    },
+    {
+      "path": "tests/tooling/lsp-editor-feature-isolation.test.ts",
+      "bytes": 7517,
+      "sha256": "8a7737dd7f898becf22c05dd6473c32c1e9866993f730fa00a09866bf2645e94"
+    },
+    {
+      "path": "tests/tooling/lsp-local-completion-resolve.test.ts",
+      "bytes": 9584,
+      "sha256": "032a5bde2c0ce8abbc74c27b0fdfdff62ae9cdee6dd46da84870eeacdf23741a"
+    },
+    {
+      "path": "tests/tooling/lsp-local-completion-ownership.test.ts",
+      "bytes": 9634,
+      "sha256": "dde5600553c1c56abc213e8d417eabeb11ffbe8019dfc396c37668b8f57a75ca"
+    },
+    {
+      "path": "tests/tooling/lsp-preprocessor-colors.test.ts",
+      "bytes": 2612,
+      "sha256": "43ae22e8a62b676070433907b5abeda5087f48eced09e7834dbd396a889cd938"
+    },
+    {
+      "path": "tests/tooling/lsp-experimental-router-variable-roots.test.ts",
+      "bytes": 12861,
+      "sha256": "b74e3d4f06621802e6657bb1c4786e0bf536ac51e9b2f1878d029d2864c633b9"
+    },
+    {
+      "path": "tests/tooling/router-experimental-transport.test.ts",
+      "bytes": 9188,
+      "sha256": "a0b9e8fed75faaff44e68e7d44b3131db78afabfbc1e61b018b05d576a587bf5"
+    },
+    {
+      "path": "tests/tooling/lsp-html-void-examples.test.ts",
+      "bytes": 5793,
+      "sha256": "f9f4f5c44cb90f37da9bd088dc61519fc4afb29e996fdfd6d82eae0b2f0a6157"
+    },
+    {
+      "path": "tests/tooling/lsp-html-element-hover.test.ts",
+      "bytes": 11910,
+      "sha256": "f08048d84331d5720c23fd938b54d0147da2a54822cbc776e06d922b02a96160"
+    },
+    {
+      "path": "tests/tooling/lsp-diagnostics-lifecycle.test.ts",
+      "bytes": 17220,
+      "sha256": "fdd580f1ea94e9e6b8194e37b06166c45d13d6caec46776d5384f94cd0ff1194"
+    },
+    {
+      "path": "tests/tooling/lsp-type-diagnostic-retention.test.ts",
+      "bytes": 6480,
+      "sha256": "cb2e79d8da71f0fb9a31a859c095bd9607cdf0b5d20345452d40f7e904af7d26"
+    },
+    {
+      "path": "tests/tooling/lsp-script-syntax-prompt.test.ts",
+      "bytes": 10904,
+      "sha256": "3648e9d9e2bad42abaedbf1bd75300440e4c5c4d939bb6b1ea1933ba4015bda9"
+    },
+    {
+      "path": "tests/tooling/lsp-implementation-capability.test.ts",
+      "bytes": 17138,
+      "sha256": "5285a423c7cf8169c05e0cd0870c3bc3efd2ed2411ce0275334496b7ac3268b4"
+    },
+    {
+      "path": "tests/tooling/lsp-editor-jsconfig.test.ts",
+      "bytes": 8476,
+      "sha256": "96d8cde925f5e138b83f70df7f034922a5c89628fde4e0ab741bcdd3c3038328"
+    },
+    {
+      "path": "tests/tooling/lsp-package-private-imports.test.ts",
+      "bytes": 9025,
+      "sha256": "d9666f6f99a91e39dd1b9a8a97354c274dda78e760d56a7183f8478017c6726e"
+    },
+    {
+      "path": "tests/tooling/lsp-package-private-imports-js.test.ts",
+      "bytes": 5754,
+      "sha256": "f81615a46d4b96f25a5b98683e2c68eaa08fa541eec94b3dc161db10d4c959e9"
+    },
+    {
+      "path": "tests/tooling/lsp-project-navigation-8013.test.ts",
+      "bytes": 8317,
+      "sha256": "a8aa33291a8f93bf71e91c90d6859edf4ecfa5053f9d88f852fd30849e4caaaf"
+    },
+    {
+      "path": "tests/tooling/lsp-workspace-semantic.test.ts",
+      "bytes": 12343,
+      "sha256": "c44aecb7683cfa03d4b226784ef0e76603104279ec43328f1318a045cc57c080"
+    },
+    {
+      "path": "tests/tooling/lsp-overlay-graph-reuse.test.ts",
+      "bytes": 18774,
+      "sha256": "da3b641aeb090124e860ee889ca099a5da96f8fc9c0dc140df6653019bf2d28b"
+    },
+    {
+      "path": "tests/tooling/lsp-file-rename-workspace.test.ts",
+      "bytes": 12552,
+      "sha256": "cbdb2e6310b5ff9bb43337f5b847cc1c31cf190efdd7a0b1dc1e4da5f0d42457"
+    },
+    {
+      "path": "tests/tooling/support/lsp/launch.ts",
+      "bytes": 5377,
+      "sha256": "37a594e9a0e9812e83ded5cdf332b6438dc3d77f7f67349270c8ad2e22697739"
+    },
+    {
+      "path": "tests/tooling/support/lsp/session-capture.ts",
+      "bytes": 7147,
+      "sha256": "4f22d6bba54283b4376dd9f6f4f51d064f88e4e204e27a0507c0c77e0343de6d"
+    },
+    {
+      "path": "tests/performance/support/current-baseline/inputs.ts",
+      "bytes": 4839,
+      "sha256": "7b7787f2a74add3258426a5b1716d5486d9456cb52b9bb78a40273020d046f90"
+    },
+    {
+      "path": "crates/vize_maestro/src/ide/completion/resolve.rs",
+      "bytes": 6874,
+      "sha256": "eea7656cce8d49c1a2fae03ad1b03835031382ab7efdeb245a8fa5cab0fbfc1e"
+    },
+    {
+      "path": "crates/vize_canon/src/lsp_client/editor_lsp/completion_resolve.rs",
+      "bytes": 2700,
+      "sha256": "557ce27091e4c97993d4291d26d522cbd0b1181bd7a74dc4fc317dd1f395e8d6"
+    },
+    {
+      "path": ".github/workflows/pr-source-checks.yml",
+      "bytes": 25918,
+      "sha256": "409a618ce5375145845507ed3cdcfcd28c5f19f466c221e972d188112914e522"
+    },
+    {
+      "path": ".github/actions/setup-rust-sticky-cache/action.yml",
+      "bytes": 10069,
+      "sha256": "e55bc62e12fcd6cd6885838650019884552f26c16612354636e514d4f6f81cee"
+    },
+    {
+      "path": ".github/actions/setup-rust-sticky-cache/cache-policy.ts",
+      "bytes": 10852,
+      "sha256": "f91157c6e1739766087428e0d59a535e07633fa910f3677ff94acd0ad5823bf1"
+    },
+    {
+      "path": ".github/actions/cache-vp-bootstrap/action.yml",
+      "bytes": 2050,
+      "sha256": "0736422522085d7c5c85c896bf839a32080f071f90ffda6721ff3af5654e4289"
+    },
+    {
+      "path": ".github/actions/collect-job-test-cases/action.yml",
+      "bytes": 794,
+      "sha256": "9bc3ae47c013dab10e5f772ab654d66b974e37034373cc0e15decef0ab3f2baa"
+    },
+    {
+      "path": "package.json",
+      "bytes": 1053,
+      "sha256": "52985c3134183a70ebcf42236092cb2fd2dd815cb301b2a23ec74c4cc391de04"
+    }
+  ],
+  "original_17_source_pins_unchanged": true,
+  "native": {
+    "name": "@typescript/typescript-linux-x64",
+    "version": "7.0.2",
+    "bytes": 24101026,
+    "sha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4"
+  },
+  "whole_original_tests": [
+    "tests/tooling/canon-type-admission.test.ts",
+    "tests/tooling/canon-global-ref-admission.test.ts",
+    "tests/tooling/lsp-type-admission.test.ts",
+    "tests/tooling/lsp-versioned-lint-manifest.test.ts",
+    "tests/tooling/lsp-code-action-utf16-fix-history.test.ts",
+    "tests/tooling/lsp-global-declaration-fix-history.test.ts",
+    "tests/tooling/lsp-pending-virtual-source.test.ts",
+    "tests/tooling/lsp-vue-language-tools-oracles.test.ts",
+    "tests/tooling/lsp-editor-feature-isolation.test.ts",
+    "tests/tooling/lsp-local-completion-resolve.test.ts",
+    "tests/tooling/lsp-local-completion-ownership.test.ts",
+    "tests/tooling/lsp-preprocessor-colors.test.ts",
+    "tests/tooling/lsp-experimental-router-params.test.ts",
+    "tests/tooling/lsp-experimental-router-variable-roots.test.ts",
+    "tests/tooling/router-experimental-transport.test.ts",
+    "tests/tooling/lsp-html-void-examples.test.ts",
+    "tests/tooling/lsp-html-element-hover.test.ts",
+    "tests/tooling/lsp-diagnostics-lifecycle.test.ts",
+    "tests/tooling/lsp-type-diagnostic-retention.test.ts",
+    "tests/tooling/lsp-script-syntax-prompt.test.ts",
+    "tests/tooling/lsp-implementation-capability.test.ts",
+    "tests/tooling/lsp-editor-jsconfig.test.ts",
+    "tests/tooling/lsp-package-private-imports.test.ts",
+    "tests/tooling/lsp-package-private-imports-js.test.ts",
+    "tests/tooling/lsp-project-navigation-8013.test.ts",
+    "tests/tooling/lsp-workspace-semantic.test.ts",
+    "tests/tooling/lsp-overlay-graph-reuse.test.ts",
+    "tests/tooling/lsp-file-rename-workspace.test.ts"
+  ],
+  "limits": {
+    "job_minutes": 15,
+    "cargo_jobs": 12,
+    "source_action": "./.github/actions/test-native-lsp",
+    "test_script_unchanged": true,
+    "cache_policy_unchanged": true,
+    "restore_trusted_override": false,
+    "extra_sessions": 0,
+    "retry": false
+  },
+  "qualified": false
+}
