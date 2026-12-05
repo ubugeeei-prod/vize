@@ -1,0 +1,33 @@
+{
+  "pr": 14475,
+  "head": "b5bedb6f53829387f0f04421bf9b422279910c97",
+  "merge": "2ddc4f4da8b4d43423e25c3350bf4ecda02ae601",
+  "mergedAt": "2026-12-05T07:35:42Z",
+  "parents": [
+    "d3ac9df9055c282f045c4afbffd4c9c6883fc91a",
+    "b5bedb6f53829387f0f04421bf9b422279910c97"
+  ],
+  "tree": "640243b0449aa26783e25e768b43275563910648",
+  "method": "merge commit",
+  "headCheck": {
+    "run": 47494214878,
+    "jobs": 46,
+    "conclusions": {
+      "success": 33,
+      "skipped": 13
+    }
+  },
+  "allPrStatuses": {
+    "success": 36,
+    "skipped": 22,
+    "neutral": 1
+  },
+  "localAuthorityControlsPassed": 15,
+  "sourceBuilt90CellCli": {
+    "prTier": "not executed; complete-tier only",
+    "fullRun": 47495327235,
+    "source": "78cf3d8f23928c18957ca9b9a9428f161bd69dce",
+    "state": "pending verification"
+  },
+  "scope": "Four JS tooling files changed relative to actual main parent; original corpora/packets/captures and production Rust unchanged. PR success is not 90-cell execution proof."
+}

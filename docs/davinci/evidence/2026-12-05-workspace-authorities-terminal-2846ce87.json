@@ -1,0 +1,47 @@
+{
+  "pr": 14473,
+  "head": "72a3e925e084f069964648ca3eebbd606ed3419c",
+  "merge": "2846ce87e89311f0358f518954d2c5a910971c50",
+  "mergedAt": "2026-12-05T07:51:49Z",
+  "parents": [
+    "88609a09a16bc8d77af731ed0f10c9b230c83a40",
+    "72a3e925e084f069964648ca3eebbd606ed3419c"
+  ],
+  "tree": "69f344f109e0a014af12345d5f5d6ffec56c0f1c",
+  "method": "merge commit",
+  "originMainAncestorVerifiedAt": "134ac677fcea64a12a40a26cb1c4a19df18b8c7e",
+  "headCheck": {
+    "run": 47495151764,
+    "jobs": 48,
+    "conclusions": {
+      "success": 35,
+      "skipped": 13
+    }
+  },
+  "allPrStatuses": {
+    "success": 38,
+    "skipped": 14,
+    "neutral": 1
+  },
+  "preMergeFull": {
+    "source": "78cf3d8f23928c18957ca9b9a9428f161bd69dce",
+    "tree": "d39ab0058772da67f63f50a44fa8b2bb0afcbb6f",
+    "run": 47495327235,
+    "treeEqualsActualMerge": false,
+    "difference": [
+      "tests/_fixtures/vue-tsc/checkjs-template-ref-3.3.14/README.md",
+      "tests/_fixtures/vue-tsc/checkjs-template-ref-3.3.14/loaded-packages.json.txt",
+      "tests/_fixtures/vue-tsc/checkjs-template-ref-3.3.14/oracle-observations.json.txt",
+      "tests/_fixtures/vue-tsc/checkjs-template-ref-3.3.14/product-binaries.json.txt",
+      "tests/_fixtures/vue-tsc/checkjs-template-ref-3.3.14/product-observations.json.txt",
+      "tests/_fixtures/vue-tsc/checkjs-template-ref-3.3.14/profile.json",
+      "tests/_fixtures/vue-tsc/checkjs-template-ref-3.3.14/provider-provenance.json.txt",
+      "tests/_fixtures/vue-tsc/checkjs-template-ref-3.3.14/source-inputs.json.txt",
+      "tests/_helpers/vue-tsc-qualified-reference.ts",
+      "tests/snapshots/check/javascript-sfc-checkjs-oracle.ts",
+      "tests/snapshots/check/template-ref-unwrap-oracle.ts",
+      "tests/tooling/vue-tsc-qualified-reference.test.ts"
+    ]
+  },
+  "scope": "Actual protected merge and source-head CI verified. Full19bf is a separate executed source; pre-merge78 full remains separate from actual2846 because twelve qualified Vue reference fixture/helper files differ. No Native or whole Davinci acceptance."
+}

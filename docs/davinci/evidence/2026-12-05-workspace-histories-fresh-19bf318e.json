@@ -1,0 +1,24 @@
+{
+  "source": "19bf318eb04f98ead6337d7df9d632a2064f1007",
+  "run": 47493918134,
+  "job": 145592618902,
+  "artifact": 15922091639,
+  "artifactZipSha256": "23aa9b8de8c85ce07adf6b390fcd8f21f8b5ad13c09dfc328e8450ce9fba78c2",
+  "packs": 372,
+  "cases": 1346,
+  "newFiniteHistories": 7,
+  "preservedHPropsAuthority": 1,
+  "binarySha256": "eac43aba186e76722bd7cef16816bbdba8d5caa24b58dc9e1ed95cb632123542",
+  "scope": "Fresh hosted19bf full-workspace observations. Complete input identities and ordered diagnostics including public projections validate against current72a selector. Native remains unsupported; no actual merged2846 or whole Davinci qualification claimed.",
+  "junit": {
+    "testsExecuted": 25622,
+    "failures": 0,
+    "errors": 0,
+    "fixHistoryBodiesPassed": 372
+  },
+  "doctests": {
+    "passed": 475,
+    "failed": 0,
+    "ignored": 35
+  }
+}
