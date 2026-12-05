@@ -112,7 +112,14 @@ fn macro_call<'a, 'b>(
         let Expression::CallExpression(call) = expression.get_inner_expression() else {
             return None;
         };
-        let Expression::Identifier(callee) = call.callee.get_inner_expression() else {
+        if call.optional {
+            return None;
+        }
+        let mut callee = &call.callee;
+        while let Expression::ParenthesizedExpression(paren) = callee {
+            callee = &paren.expression;
+        }
+        let Expression::Identifier(callee) = callee else {
             return None;
         };
         if let Some(candidate) = MACROS

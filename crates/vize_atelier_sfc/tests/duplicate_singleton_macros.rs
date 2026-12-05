@@ -180,11 +180,81 @@ fn declarations_wrappers_and_escaped_macro_names_keep_the_second_range() {
             "defineExpose",
             r"d\u0065fineExpose()",
         ),
+        (
+            "(defineEmits)(['a']); (defineEmits)(['b']);",
+            "defineEmits",
+            "(defineEmits)(['b'])",
+        ),
+        (
+            "const a = (defineSlots)(), b = (defineSlots)();",
+            "defineSlots",
+            "(defineSlots)()",
+        ),
+        (
+            "(defineOptions)({name:'First'}); (defineOptions)({name:'Second'});",
+            "defineOptions",
+            "(defineOptions)({name:'Second'})",
+        ),
+        (
+            "(defineExpose)(); (defineExpose)();",
+            "defineExpose",
+            "(defineExpose)()",
+        ),
     ] {
         let source = cstr!(
             "<script setup lang=\"ts\">\n// 💙\n{setup}\n</script><template><p /></template>"
         );
         reject(&source, name, duplicate);
+    }
+}
+
+#[test]
+fn callee_type_assertions_keep_local_runtime_functions_outside_macro_matching() {
+    for name in [
+        "defineEmits",
+        "defineOptions",
+        "defineSlots",
+        "defineExpose",
+    ] {
+        for callee in [
+            cstr!("{name}!"),
+            cstr!("({name} as typeof {name})"),
+            cstr!("({name} satisfies typeof {name})"),
+            cstr!("{name}?."),
+        ] {
+            let setup = cstr!(
+                "function {name}(value: string[]) {{ return value[0] }}\nconst a = {callee}(['a']); const b = {callee}(['b']);"
+            );
+            assert!(validate_script_setup_semantics(&setup).is_ok(), "{callee}");
+            let source = cstr!(
+                "<script setup lang=\"ts\">{setup}</script><template><p>{{{{a}}}}{{{{b}}}}</p></template>"
+            );
+            let descriptor =
+                parse_sfc(&source, Default::default()).expect("parse local runtime calls");
+            for (ssr, vapor, is_prod) in [
+                (false, false, false),
+                (false, false, true),
+                (true, false, false),
+                (false, true, false),
+            ] {
+                let result = compile_sfc(
+                    &descriptor,
+                    SfcCompileOptions {
+                        template: TemplateCompileOptions {
+                            ssr,
+                            vapor,
+                            is_prod,
+                            ..Default::default()
+                        },
+                        vapor,
+                        ..Default::default()
+                    },
+                )
+                .expect("typed callee is not a compiler macro");
+                assert_eq!(result.errors.len(), 0);
+                assert_eq!(result.warnings.len(), 0);
+            }
+        }
     }
 }
 
