@@ -1,510 +1,106 @@
 {
   "source": "be34949462a5567fa201ec84a73b32bf10f0aa55",
   "files": {
-    ".cargo/config.toml": {
-      "bytes": 650,
-      "sha256": "ac9338171844bfa23c11452b0e67caaffe23c1adeca9109c3966ff16dcc9b8f7",
-      "git_blob_oid": "b906409bff9922977e0d98215599bcecb7011544"
-    },
-    ".github/scripts/workflows/full-qualification/davinci-allocation-gate.sh": {
-      "bytes": 910,
-      "sha256": "b8693e2f039457f36a92be85e252402dfea75070fcea3cf7a2e7532c2b0240a8",
-      "git_blob_oid": "e8ff73a5cf74a97669f7e605bdc3e127780a99cd"
-    },
-    "Cargo.lock": {
-      "bytes": 132481,
-      "sha256": "4a14a7573c5feff07aaf0fbb289be93f0c7b25b997762e90bdbc39fa88fac947",
-      "git_blob_oid": "4d113bafa1748e2a6ef0a593645a64ad006b8ada"
-    },
-    "Cargo.toml": {
-      "bytes": 14297,
-      "sha256": "121832cbefcf1444b22ac51b9d10519bcb3390979cbecd1025f747553656496c",
-      "git_blob_oid": "64d8ee7b5fae24b788259cbca84aa6811c5925ac"
-    },
-    "crates/vize_musea/Cargo.toml": {
-      "bytes": 835,
-      "sha256": "63a83e4c106d9be6ef4086fd05e8580e336b8184a2e1220d1471566a05e8f552",
-      "git_blob_oid": "7a22e7b0796dc613926f4303c8425800edc12eab"
-    },
-    "crates/vize_musea/src/autogen.rs": {
-      "bytes": 6626,
-      "sha256": "60bde9b4a3efe253f92cc4486564fbb3346bac3d9b55ae6b55ed1a1f31fa1812",
-      "git_blob_oid": "052340f284ae11039b333c113ab2fce4f36bd9e1"
-    },
-    "crates/vize_musea/src/autogen/strategy.rs": {
-      "bytes": 12949,
-      "sha256": "d81dae99ecbc56339fe385e308a0acae1d7806aadeca563eafd396595cc569d2",
-      "git_blob_oid": "52ec1b584a7c10b46e4449237d093275a703adf3"
-    },
-    "crates/vize_musea/src/autogen/types.rs": {
-      "bytes": 2965,
-      "sha256": "4841d2672ceafedda15ffa4098510792bdba7e0fd929c81ef393aca8a925deeb",
-      "git_blob_oid": "13edb58a11c4162ce67831d4a8ab5fa9488f422b"
-    },
-    "crates/vize_musea/src/docs.rs": {
-      "bytes": 4911,
-      "sha256": "d2bbe453a92427e1c85d6289c9409ba473aef5c9cf8a2904d22703d533bc759c",
-      "git_blob_oid": "8cc6addbcc2655887a296efef7168733f93ae864"
-    },
-    "crates/vize_musea/src/docs/catalog.rs": {
-      "bytes": 11845,
-      "sha256": "8a5028fddc6f515989171cd1a1589af973d7802f27a08ccb7a0f9cb0c05b9c94",
-      "git_blob_oid": "e0a8f575354cc89bf2a5b203dac4fd14c35adb22"
-    },
-    "crates/vize_musea/src/docs/markdown.rs": {
-      "bytes": 6655,
-      "sha256": "5f799855d723cbdf165481eb6c89d2c373603725bda412ba0e03c1af321d6afd",
-      "git_blob_oid": "346b59e1b95959899a99c6e3cf6ba4c33c6a05f1"
-    },
-    "crates/vize_musea/src/docs/snapshots/vize_musea__docs__catalog__tests__generate_catalog.snap": {
-      "bytes": 809,
-      "sha256": "470795628b567defe79ee35940e05970d68161cbd2d7a3824ff26006840b05fb",
-      "git_blob_oid": "90f2189b38286d1fd5c373fd1f654b93e75aba4d"
-    },
-    "crates/vize_musea/src/docs/snapshots/vize_musea__docs__catalog__tests__generate_tags_index.snap": {
-      "bytes": 799,
-      "sha256": "cf8f34d17b3ed142d8d3399eb5b0faed83b0fd9f46907e21308f804c705d72c3",
-      "git_blob_oid": "16e309db3da0446927300b9c797bada24b5b8713"
-    },
-    "crates/vize_musea/src/docs/snapshots/vize_musea__docs__markdown__tests__format_status_badge-2.snap": {
-      "bytes": 153,
-      "sha256": "b40d2f2bb36c7dcf828e0b1142827467ab966bf1e25fe17156905f344d857a89",
-      "git_blob_oid": "2ff77090cea41ee0440873d66347903ce2d9d87d"
-    },
-    "crates/vize_musea/src/docs/snapshots/vize_musea__docs__markdown__tests__format_status_badge.snap": {
-      "bytes": 141,
-      "sha256": "bf4b91774a58dfff694f26e05193a6f748cf16523d9862757f53550e7e2e5bce",
-      "git_blob_oid": "6e641585c5d1fbe2c34516f343bf991dfe5bf63c"
-    },
-    "crates/vize_musea/src/lib.rs": {
-      "bytes": 7362,
-      "sha256": "5b7d330d61db56c98ed8ab678c0b830026180bfbaf0716e45aa6fd0e560d847e",
-      "git_blob_oid": "599c3b532877e9bc55b1aef1aae8235c3f21f6b1"
-    },
-    "crates/vize_musea/src/palette.rs": {
-      "bytes": 1036,
-      "sha256": "1b08ac252c9c9bf4241e954713ddc423f03bee2393ce2cd866534670b89930c1",
-      "git_blob_oid": "c0a1e724f764889b36f45e8033f51b726edb1ad9"
-    },
-    "crates/vize_musea/src/palette/codegen.rs": {
-      "bytes": 11027,
-      "sha256": "d0f1f9e30e9ac6cbb568c6505e9868e100897af24632f5988916fc28a703dcf0",
-      "git_blob_oid": "e18519b6075ec411084a449e21e3605052a1e718"
-    },
-    "crates/vize_musea/src/palette/inference.rs": {
-      "bytes": 9977,
-      "sha256": "bd100b9679e30b7c8cb7941fb6f4057198299a665577810715654ab7429ef55d",
-      "git_blob_oid": "4a859eb1f01a486942ef096cdaae5b8d10e48105"
-    },
-    "crates/vize_musea/src/palette/snapshots/vize_musea__palette__codegen__tests__generate_storybook_argtypes.snap": {
-      "bytes": 215,
-      "sha256": "22129d408d6f8cbb008296876bd51004df5a41bc4e9977f21b8a57c9be2e85b3",
-      "git_blob_oid": "9e4bc3a502a42ebdb864280b33635684614c769a"
-    },
-    "crates/vize_musea/src/palette/snapshots/vize_musea__palette__codegen__tests__generate_typescript_interface.snap": {
-      "bytes": 170,
-      "sha256": "24ae7c46c02728521ac701e741060cece5deb156b67cf28c56831ea9f3868ea3",
-      "git_blob_oid": "eb4c29186e752a25fde3bc644b483ba0a0ef766e"
-    },
-    "crates/vize_musea/src/palette/types.rs": {
-      "bytes": 9656,
-      "sha256": "ae6fa8680729599ba7f8bdee7077863c25951529f654d50ef768c26d6ead3ba0",
-      "git_blob_oid": "42ae3519da2cf59efd600c7abb0f1a57c36dc4ac"
-    },
-    "crates/vize_musea/src/parse.rs": {
-      "bytes": 11379,
-      "sha256": "cf8bbde843b12d0178bb31647a386e5e8dd990ec3bd2fc481ccce2b60e57a140",
-      "git_blob_oid": "5a626977b565c90d680d2a2c8c1355b6bffd2f28"
-    },
-    "crates/vize_musea/src/parse/art_block.rs": {
-      "bytes": 9139,
-      "sha256": "cd03f789db7f31461de8c761d4ffb9e2bd19301c46370bbe8bf9c060a531f49e",
-      "git_blob_oid": "67512ca69ef8a235ba8f19057602a53e505d22a0"
-    },
-    "crates/vize_musea/src/parse/attrs.rs": {
-      "bytes": 2801,
-      "sha256": "a0419ff8c81eb80bdff4c3d299895913c56827b3db5001751e0405e73bffc4ba",
-      "git_blob_oid": "44dfabf46aed7b565d8d163a3127244fd2a7fc49"
-    },
-    "crates/vize_musea/src/parse/blocks.rs": {
-      "bytes": 6342,
-      "sha256": "78bc9216b9516aea640a1950f73573cdfd00e247e1de48ce91eaf53e45f8e90c",
-      "git_blob_oid": "dd61263ebdb8b24708a9f52df8edf4e9983374ec"
-    },
-    "crates/vize_musea/src/parse/divergence_tests.rs": {
-      "bytes": 7076,
-      "sha256": "4aa28b6e123786c144012d686e3a31b67675df41da6efee0ba0ba59c10ad3e02",
-      "git_blob_oid": "81f10f7d79118a2d48c12916f617e0abc1243800"
-    },
-    "crates/vize_musea/src/parse/golden_tests.rs": {
-      "bytes": 9228,
-      "sha256": "4fa630aed0106767bc94f9d363f4fac0fd00039605a45753861105efc71e4e90",
-      "git_blob_oid": "2c7b6f762a0b3b512fa1eb5010a66dcfa61488a4"
-    },
-    "crates/vize_musea/src/parse/products.rs": {
-      "bytes": 3319,
-      "sha256": "4506d5cd085865b572966f764071014ca4389a076217c5e9c63c147fa2ac1b21",
-      "git_blob_oid": "8172414612fef8048c57394cb212a5291ec03a5e"
-    },
-    "crates/vize_musea/src/parse/snapshots/vize_musea__parse__art_block__tests__find_art_block.snap": {
-      "bytes": 192,
-      "sha256": "d9bb78bb7ba368484e02d28e6f82f4ed56c84e504f0a4d7d1008916085857b30",
-      "git_blob_oid": "e9fa94ca4d419ab626461f7f79ebd621a73762e4"
-    },
-    "crates/vize_musea/src/parse/snapshots/vize_musea__parse__variant__tests__parse_single_variant.snap": {
-      "bytes": 475,
-      "sha256": "52cedf632eec0190faed641a040f798d9765b8991ded086eda1de08577624f6c",
-      "git_blob_oid": "ca93d7e4686880df53160f6a5b6f865a840e84a4"
-    },
-    "crates/vize_musea/src/parse/status.rs": {
-      "bytes": 2228,
-      "sha256": "cb47e0bb410ea89ccd8245442f79ffe59a59fe831f71c2e5b43d55d9808db9e1",
-      "git_blob_oid": "28f763b99a7fc5fca7a51b76a15b1de6dee44bab"
-    },
-    "crates/vize_musea/src/parse/tests.rs": {
-      "bytes": 8065,
-      "sha256": "6aeacbcd72c2a4f9ae063d14001eaee635781cf17c5497c977dbeca732a4b3a9",
-      "git_blob_oid": "400419376843006440a1f64b2f11fcf08141d039"
-    },
-    "crates/vize_musea/src/parse/variant.rs": {
-      "bytes": 9889,
-      "sha256": "77ab12fc528c4d8d903c3c58fd2cee87ce832a3c790e447ddecf1147f3309f84",
-      "git_blob_oid": "d47e9f3e56dbdf8bac927a50ccbbaac731c6d851"
-    },
-    "crates/vize_musea/src/parse/variant/values.rs": {
-      "bytes": 3356,
-      "sha256": "3345a27aa6f19e23b58da15086d704466f747fcc811ad217f6b07a41b6d0e06e",
-      "git_blob_oid": "06ffc2842964179e70bdcf9bad256def42c83f9a"
-    },
-    "crates/vize_musea/src/snapshots/vize_musea__autogen__tests__generate_art_file.snap": {
-      "bytes": 2310,
-      "sha256": "ca9ac2f79d08047b48e138d9ce86a5e54c0e2508654551c3f76a2875718c1bff",
-      "git_blob_oid": "a90486db43397fdee63a56e4ba8148b0cfce6ce1"
-    },
-    "crates/vize_musea/src/snapshots/vize_musea__autogen__tests__render_props.snap": {
-      "bytes": 132,
-      "sha256": "bb21d522f3d3d062ad7b7be27a97b849936a22d8bce551522c100a1856e7eead",
-      "git_blob_oid": "7324a64be36ed41d0b3334852cb20c8392ad1025"
-    },
-    "crates/vize_musea/src/snapshots/vize_musea__autogen__tests__render_props_edge_values.snap": {
-      "bytes": 162,
-      "sha256": "03506a8d7a2826ff70d6d9d3a1b0fee6a4eec153328335c2731e127d1a9a61c2",
-      "git_blob_oid": "7a82ba9fd183e4bd410d2bd2df21716a453ce6cb"
-    },
-    "crates/vize_musea/src/snapshots/vize_musea__docs__tests__generate_catalog.snap": {
-      "bytes": 665,
-      "sha256": "6df9aa7f37478655f136c44dfea0ca865c6ac271dff9fc1f984104311c498e76",
-      "git_blob_oid": "7bb504971fb414edcba04df91d93f4b9da5ea3ae"
-    },
-    "crates/vize_musea/src/snapshots/vize_musea__docs__tests__generate_component_doc.snap": {
-      "bytes": 316,
-      "sha256": "974442351da3cdb845170ea80fdba69c39b5c5cc6e9986bd900e7b688b65fb88",
-      "git_blob_oid": "7d5edaf7a82c9d43c1484b189ae26c07b97657d8"
-    },
-    "crates/vize_musea/src/snapshots/vize_musea__tests__full_workflow-2.snap": {
-      "bytes": 3159,
-      "sha256": "411b9cf5583028445c2b9800bab0d8ea997f9d02ab7a42d8abca01cc9f1ae5f6",
-      "git_blob_oid": "515df30f556a42fd77adc114847bc229ceb85ae2"
-    },
-    "crates/vize_musea/src/snapshots/vize_musea__tests__full_workflow.snap": {
-      "bytes": 1642,
-      "sha256": "4b84d3a5d7a5d8a61992aca13b99438c55d129ae1e2ba113a34a1783765344b5",
-      "git_blob_oid": "933cec84eac4a6f15ef289959eaf65672df33b03"
-    },
-    "crates/vize_musea/src/status_warnings.rs": {
-      "bytes": 1937,
-      "sha256": "639beb5daa132022214ce46f71968a6bc5af12fd85a98bc235aca00fe2a220ab",
-      "git_blob_oid": "849f8c32a1e4ea39a218bb1af50ae58602511f30"
-    },
-    "crates/vize_musea/src/tokens.rs": {
-      "bytes": 730,
-      "sha256": "5ef0cd192d471fc7741e44bfbe869bda6ff90405a6799bc2787ddaa2f08b61f5",
-      "git_blob_oid": "c4471ef38f4d47310faa113a62e87abfbe4c4676"
-    },
-    "crates/vize_musea/src/tokens/markdown.rs": {
-      "bytes": 1989,
-      "sha256": "5bafeeae58ed024909f3df255307606e0367df86487c6c7af1cb2d779f653000",
-      "git_blob_oid": "df5801ed8a35236df4d1e9c9de55fc357f25cb67"
-    },
-    "crates/vize_musea/src/tokens/parse.rs": {
-      "bytes": 6435,
-      "sha256": "5ff2ccb9013f42e6231a5c72449c0e1fa64315b51793d1d3000f12654e686da3",
-      "git_blob_oid": "f07ce6249a9ae09e17898f0cb4d6627c7508daef"
-    },
-    "crates/vize_musea/src/tokens/resolve.rs": {
-      "bytes": 6564,
-      "sha256": "aa5b49abf01a585361c32b9207cf0332b97d1ff3dd851cb625d9847f5a3b8af4",
-      "git_blob_oid": "9ed37ede8f199b2175f1f9aef242d3249375d8cb"
-    },
-    "crates/vize_musea/src/tokens/snapshots/vize_musea__tokens__tests__parses_and_resolves_token_references.snap": {
-      "bytes": 3052,
-      "sha256": "98b9b59ee20566aaa8943c315467fda534eb00300c35cc5f67bbbee92b202718",
-      "git_blob_oid": "8bf316d1611fc457a0a2683ed10c93bdf6d889b3"
-    },
-    "crates/vize_musea/src/tokens/snapshots/vize_musea__tokens__tests__renders_markdown_snapshot.snap": {
-      "bytes": 333,
-      "sha256": "c74b871689196a76e00bbd55e0be830e9e26322ca856be6f1f697387b4e80426",
-      "git_blob_oid": "10e2b40f63fe685a9707a0e8e93bff0001adf273"
-    },
-    "crates/vize_musea/src/tokens/snapshots/vize_musea__tokens__tests__validates_reference_cycles.snap": {
-      "bytes": 242,
-      "sha256": "0aac81ee143436872d8319de3308a4f81209da0d5eed122c8a5b10df46c7208e",
-      "git_blob_oid": "a75a6086d92505d9b692ebcb515337338c7ebfae"
-    },
-    "crates/vize_musea/src/tokens/tests.rs": {
-      "bytes": 2870,
-      "sha256": "5c684d04ae9c3c028108ee26448231ec5dafbcbb2b1e4143c19874c8d5d2448b",
-      "git_blob_oid": "c591a8bf9dee158aae83e430efb9e03b3f9ba05f"
-    },
-    "crates/vize_musea/src/tokens/types.rs": {
-      "bytes": 2434,
-      "sha256": "22138a2363cdc40b104855865e6694c1677b1fd9b393d8b9a7e7ea3b55b5bf73",
-      "git_blob_oid": "4499dc1157a4ba24bff2d800d45e28c69e14ab55"
-    },
-    "crates/vize_musea/src/transform.rs": {
-      "bytes": 270,
-      "sha256": "bd29bdf94eb67a5005bd8088ead237d05a4a94633b9720bd6a6febe1d2ab4fb8",
-      "git_blob_oid": "a71f7e855d77d33a06f55de93b63a187a84d5051"
-    },
-    "crates/vize_musea/src/transform/snapshots/vize_musea__transform__to_vue__tests__transform_multiple_variants.snap": {
-      "bytes": 2334,
-      "sha256": "e859a3ce56954ab18fdc54268d01e0a0355ade520996b1497f9879c0697c3e20",
-      "git_blob_oid": "2fd234a058f50297ba0580a6d73db72c8bd00726"
-    },
-    "crates/vize_musea/src/transform/snapshots/vize_musea__transform__to_vue__tests__transform_to_vue_basic.snap": {
-      "bytes": 1725,
-      "sha256": "e69c20a3d5b19b444f6a95ab07b6c34b2c40786f2b5a2f51193c54ca25f2d21d",
-      "git_blob_oid": "de86d4735a765d103532e5cff114bd3c73d4f676"
-    },
-    "crates/vize_musea/src/transform/to_csf.rs": {
-      "bytes": 8534,
-      "sha256": "fed8d8546cacfa99f489b6c7e123b8a8ae7aa3dad2b480c2f22577a7d10a3b24",
-      "git_blob_oid": "e889b2c60e36e897d2532cddc238f2d26a827a4e"
-    },
-    "crates/vize_musea/src/transform/to_csf/snapshots/vize_musea__transform__to_csf__tests__transform_multiple_variants.snap": {
-      "bytes": 1026,
-      "sha256": "c606193e80f0d869d7382ddc7cdd7bdacc2b708ebb1af0893e437ee64618b103",
-      "git_blob_oid": "36828e3aac84bc87be5d85829ebef54631691076"
-    },
-    "crates/vize_musea/src/transform/to_csf/snapshots/vize_musea__transform__to_csf__tests__transform_simple.snap": {
-      "bytes": 825,
-      "sha256": "8c7575b69b9bb52d26856d7fc3334a7608c20d3e84a9e3be1842f006411f8928",
-      "git_blob_oid": "623911a1f5617174f78325f68aef8cc3b2dfbd8d"
-    },
-    "crates/vize_musea/src/transform/to_csf/snapshots/vize_musea__transform__to_csf__tests__transform_with_category.snap": {
-      "bytes": 723,
-      "sha256": "c6d743c65db0428ed6a81d36357ce5ac6b575ac8e8c28944c48929966505756a",
-      "git_blob_oid": "aeb2a36fbe93f124e545253fcd6a113317787413"
-    },
-    "crates/vize_musea/src/transform/to_csf/tests.rs": {
-      "bytes": 3438,
-      "sha256": "85e1d8887be1652472114600da658ce1b6b93aa07336a89b4ede6d421c0d4c5e",
-      "git_blob_oid": "d91d3a6bf2864875a949c4764975c60c0fea0779"
-    },
-    "crates/vize_musea/src/transform/to_csf_script.rs": {
-      "bytes": 3918,
-      "sha256": "13d8af5a23afe5c12263f5f3cbc7d37eac7594a5f58da2ff2f3429eeac34af2a",
-      "git_blob_oid": "676378c2e865889602c98a4c90a0c5a2475ed5b7"
-    },
-    "crates/vize_musea/src/transform/to_vue.rs": {
-      "bytes": 10378,
-      "sha256": "3acc04ab8faa9bf816b853156601131839cfa10a2709a5cbe42ab2567b9eb632",
-      "git_blob_oid": "c974f56212ddaeb8aa58414ea2a795a324704592"
-    },
-    "crates/vize_musea/src/types.rs": {
-      "bytes": 11891,
-      "sha256": "e591b228e2fc3e9c210e30bd971d63b2ca9f07c2143a312f627689f00dc52d57",
-      "git_blob_oid": "c3d760a86b5881c72291f58412ab56863e703a5b"
-    },
-    "crates/vize_musea/src/vrt.rs": {
-      "bytes": 276,
-      "sha256": "c4e03cff75ce9b5a1332a559fbce11d0a4efe3d2ea0d5247359f4eda52ef1121",
-      "git_blob_oid": "e4726c6cba293f1056f6a764f8ca66cbeefdce9d"
-    },
-    "crates/vize_musea/src/vrt/config.rs": {
-      "bytes": 9535,
-      "sha256": "4336cde89b7db6c749e2a0cedc1069d0a81024a06175e3e7f0d7eccb66733609",
-      "git_blob_oid": "576a1005494087360705e346d292b292113006fb"
-    },
-    "crates/vize_musea/src/vrt/preset.rs": {
-      "bytes": 7056,
-      "sha256": "5687fa64d288395a5eb9e2fc387a56f98af4e8149040601e40464f2fb467278a",
-      "git_blob_oid": "3e26f7d21a093963b81ddedd01d8292ed0d10ba8"
-    },
-    "crates/vize_patina/Cargo.toml": {
-      "bytes": 4903,
-      "sha256": "956705e8d7be6584a896e094a05a7804e2b54d89bb076429b7f840acb02a493a",
-      "git_blob_oid": "d459d27e7ab363f927c1770ef9625121ecd6d2c8"
-    },
-    "crates/vize_patina/benches/davinci_markup.rs": {
-      "bytes": 5832,
-      "sha256": "6de42fc9028151ff90f6d7ca462f9cbf3fce24ccab16c8ea4a8a3c1f728a8d1d",
-      "git_blob_oid": "e84a682e857bb79c4c95baa77db28c4a41f21aed"
-    },
-    "davinci/vize_l1_to_l2/Cargo.toml": {
-      "bytes": 6151,
-      "sha256": "dd8bd5de6eab1029e1e02144977553a06d69ae4b1cb34db3d56790cda2cfd7f6",
-      "git_blob_oid": "97e175f762e0053375ea96f2421f459b35ef628e"
-    },
-    "davinci/vize_l1_to_l2/benches/davinci_storage.rs": {
-      "bytes": 6322,
-      "sha256": "236dbd43edab5841064abdae95dda97d7123b84addfcab207625ab0d9b810a50",
-      "git_blob_oid": "1eff300ec93aadd1ed6cd6dad82aae568e79622f"
-    },
-    "davinci/vize_l1_to_l2/benches/fixtures/helper-rich-large.vue": {
-      "bytes": 71008,
-      "sha256": "58de8952218e12d99610f9eae29ef5e694562b792b3671c706e98d43d70d45a3",
-      "git_blob_oid": "1a98879bdd5b1a779dff12bb2d86a663d7e3a532"
-    },
-    "davinci/vize_l1_to_l2/tests/fixtures/complexity/dashboard.vue": {
-      "bytes": 761,
-      "sha256": "dacfc6cf3a4dff72eb56f3c4f6edd122e7db01520a8baa88e03e83825fd4ae05",
-      "git_blob_oid": "30a55df2958250d0a0e528101448a91bbccc9a0e"
-    },
-    "davinci/vize_l4/Cargo.toml": {
-      "bytes": 3189,
-      "sha256": "fb326ca646f0d3f2abb0ea080d7dd664a9c87b7e194d56e65849950d4022e4d8",
-      "git_blob_oid": "65cde91901e4064c61e9e3862ce5bf201da35d64"
-    },
-    "davinci/vize_l4/src/targets/dom/artifact/buf.rs": {
-      "bytes": 10515,
-      "sha256": "4b84d9d8b55e6efee4e12bedf61c348ef9962e7d7a344f26e0914f2ca36322e9",
-      "git_blob_oid": "2e6d552a14d97ede0887de105d1d483245e991f6"
-    },
-    "davinci/vize_l4/src/targets/dom/artifact/buf/links.rs": {
-      "bytes": 11031,
-      "sha256": "ddfe0e5c84d0e6eb96baa7b32e6cbaf5de37ee4bf2bc295a53df9cfd6740709c",
-      "git_blob_oid": "48638665f062c8cebe5a6c9d9b0daec461b43d89"
-    },
-    "docs/davinci/plan/budgets.toml": {
-      "bytes": 29729,
-      "sha256": "c31049ec5bdb21b8b0b2bce07c2b6d663c39c3c7992f757946340eaba3a3c8fa",
-      "git_blob_oid": "929424f014656d44fa04d69465459e0dcaaa81bd"
-    },
-    "rust-toolchain.toml": {
-      "bytes": 133,
-      "sha256": "5c4f5d5814e976d73b393237363dee5bd8c422e901b7a3dcd4c2cffef42049d7",
-      "git_blob_oid": "4fa0ffcaac0530c5808aeb14264be31a3f9965bb"
-    },
-    "tools/benchmarks/crates/davinci_harness/Cargo.toml": {
-      "bytes": 1410,
-      "sha256": "c73d0c7efb71115851c19fb5a5039886727724ecaef6f25f0b574c843fa46ed4",
-      "git_blob_oid": "eff668a55debf8cbf85f72b1d58d1a402b65952b"
-    },
-    "tools/benchmarks/crates/davinci_harness/benches/selfcheck.rs": {
-      "bytes": 1005,
-      "sha256": "2dad7c149915da04f60ea3a8b37d1da6b45227dc0ba3805aab65362a2f798afe",
-      "git_blob_oid": "27c7fba91c4ec095b84160ee629524b2ceaf73e5"
-    },
-    "tools/benchmarks/crates/davinci_harness/fixtures/PROVENANCE.md": {
-      "bytes": 3510,
-      "sha256": "b46cfd12fed69eff4f514b3a0ee37f22e31691eb8ca7a87350f8938f77782ac8",
-      "git_blob_oid": "f9c148a9a7f360df955a458f7b0ff77bba2f55d3"
-    },
-    "tools/benchmarks/crates/davinci_harness/fixtures/large.vue": {
-      "bytes": 30828,
-      "sha256": "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751",
-      "git_blob_oid": "2354121a4dce31ce3f22ee16c8521411eede5eb4"
-    },
-    "tools/benchmarks/crates/davinci_harness/fixtures/medium.vue": {
-      "bytes": 4259,
-      "sha256": "3441d40e72fe4389030fa0aa89928ad89c21fda4c582e40cdefc90ca2747b3bb",
-      "git_blob_oid": "589236ed5fc61f27b5de267f31d4eb4a4cd42a1c"
-    },
-    "tools/benchmarks/crates/davinci_harness/fixtures/small.vue": {
-      "bytes": 710,
-      "sha256": "ef9085ae0ab29f6b78b63501bd59d8c082c0bd61a121ff40e184d1e451cee5c4",
-      "git_blob_oid": "b207586fbbc98ceff2d7ace00c8d804453581373"
-    },
-    "tools/benchmarks/crates/davinci_harness/fixtures/stress-deep.vue": {
-      "bytes": 10378,
-      "sha256": "3998942a7f6d01c8c6c049c948f66536a39fde77a890cc02b2d51d62cb9da1e9",
-      "git_blob_oid": "deb776ce2bf1321993d970b6445d99a2c4a8ba5a"
-    },
-    "tools/benchmarks/crates/davinci_harness/fixtures/stress-interp.vue": {
-      "bytes": 8140,
-      "sha256": "d21d6b6944f6fb4f02b5c545e65e3ee87170ee386f5ac5792be37e40235a9f92",
-      "git_blob_oid": "a75239be66e194bb0cefaa7531e77ffe5657f3ef"
-    },
-    "tools/benchmarks/crates/davinci_harness/fixtures/stress-wide.vue": {
-      "bytes": 5702,
-      "sha256": "25634390c7046b6842046bdfcbbd7fe9f460b46ecba78e2f0d00ecf509f7e866",
-      "git_blob_oid": "33e357e0bcb2a90c09a6fd7e131f9b45e73246ed"
-    },
-    "tools/benchmarks/crates/davinci_harness/schema/davinci-bench.schema.json": {
-      "bytes": 2994,
-      "sha256": "86203a7ff2da933858956ae5d92f08703665547931270283b4697c60775a5481",
-      "git_blob_oid": "70193edb41a93e058fc74ce34978653ca17f5240"
-    },
-    "tools/benchmarks/crates/davinci_harness/schema/instruction-measurement.schema.json": {
-      "bytes": 2554,
-      "sha256": "45ba24d8a88c8c0b7eb837ed02c67022854b7439104b4ea43bcba9eb2149e39e",
-      "git_blob_oid": "86dc23e09f2fd9bf465e2273029b4068e2dc5ab6"
-    },
-    "tools/benchmarks/crates/davinci_harness/src/alloc.rs": {
-      "bytes": 10873,
-      "sha256": "786beae146fb968448a50c5c75b7a2c823d615626147c619cd6e22de7f991d3e",
-      "git_blob_oid": "50e3199952913580416358d3c41f67290d70f710"
-    },
-    "tools/benchmarks/crates/davinci_harness/src/alloc/diagnostics.rs": {
-      "bytes": 831,
-      "sha256": "66a67cf34729b509a1801d7622e42fc6b11e5488a5144f2d24a48a5daffd3d7c",
-      "git_blob_oid": "ec11ee9e28adf4342dc5a3efce2e9e5b6d96badf"
-    },
-    "tools/benchmarks/crates/davinci_harness/src/alloc/diagnostics/enabled.rs": {
-      "bytes": 5460,
-      "sha256": "2b9c77a3515ce679d43ab22b1062b328746daf383d5fb367635ff88c8e44b4fb",
-      "git_blob_oid": "b6b09609aab7e463c1260a402035536d27ac4c5e"
-    },
-    "tools/benchmarks/crates/davinci_harness/src/alloc/diagnostics/enabled/ledger.rs": {
-      "bytes": 4020,
-      "sha256": "daa67efbfbe23927c7e16712383742efd4ae0e72f8ff0c41d1b4249e84ce64c3",
-      "git_blob_oid": "0f186058953abd97fe3243522331f5a2fa6b8b30"
-    },
-    "tools/benchmarks/crates/davinci_harness/src/fixtures.rs": {
-      "bytes": 5127,
-      "sha256": "ceefdb14a0d5b16361f1d00301549cb4ecdfabffc90dab9db11d44d742da4c16",
-      "git_blob_oid": "6a3919e3383ab2de9f7ff07b4c701157c43f60a6"
-    },
-    "tools/benchmarks/crates/davinci_harness/src/instruction.rs": {
-      "bytes": 7722,
-      "sha256": "ce7b36fae50dc5415cd4b7251d7feb671574dbf3ddf8eb2bcf0cd279465fc3de",
-      "git_blob_oid": "ba068f61253655cfe208245846e54046170f7818"
-    },
-    "tools/benchmarks/crates/davinci_harness/src/lib.rs": {
-      "bytes": 8169,
-      "sha256": "3a46e92f844fa48c7fb953a815b3da09bae1525bebbc6ed3a67bbb714d45215d",
-      "git_blob_oid": "6c6550afac54edcadc95fc9d08f96b7d83a278ea"
-    },
-    "tools/benchmarks/crates/davinci_harness/src/paired.rs": {
-      "bytes": 5914,
-      "sha256": "ef370f9a8320f686cc48967de9fa664a5dfdd213970069b79d57a754fb0ceb77",
-      "git_blob_oid": "5ef7aa563892201e7c3e9dd19ddf355e0ca5c5aa"
-    },
-    "tools/benchmarks/crates/davinci_harness/src/report.rs": {
-      "bytes": 15100,
-      "sha256": "0764ff64391bbeab742f0bf18cfbd3dd78fd8ea22e85a074d8c1353bcb8e096a",
-      "git_blob_oid": "5f9696143fcf97fe1f3e9e8c859484753f27b947"
-    },
-    "tools/benchmarks/crates/davinci_harness/src/rss.rs": {
-      "bytes": 3730,
-      "sha256": "e69a747addabf010f61017b355df3acd719d72a6b15b45d5d00d06da40679eb1",
-      "git_blob_oid": "80880bfbdfa3fdfabd93cc2797710ed5b71e84e8"
-    },
-    "tools/benchmarks/crates/davinci_harness/src/stage.rs": {
-      "bytes": 8703,
-      "sha256": "cd8820e1da5feabb7841f12095dfd82d635f34024947ffc6db4787f236288c93",
-      "git_blob_oid": "f165badb9ab133cba21735e34518d1088a8da96a"
-    },
-    "tools/benchmarks/crates/davinci_harness/tests/stage_aliases.rs": {
-      "bytes": 622,
-      "sha256": "4a8f7c054253067dea910c4fa2be423c5655a9d6896d9ff87b5fd333e3adc280",
-      "git_blob_oid": "41f31237b2b54253b1fabaacf78640739fe58339"
-    },
-    "tools/commands/davinci/bench-compare.rs": {
-      "bytes": 30135,
-      "sha256": "74a62b8727c40cab7ea4ebdb0018b170a84c4d17f13d934a67e3735bb067b050",
-      "git_blob_oid": "75ba1543c1f5137d9c3fd51eba02c98b7afc79e3"
-    }
+    ".cargo/config.toml": {"bytes": 650, "sha256": "ac9338171844bfa23c11452b0e67caaffe23c1adeca9109c3966ff16dcc9b8f7", "git_blob_oid": "b906409bff9922977e0d98215599bcecb7011544"},
+    ".github/scripts/workflows/full-qualification/davinci-allocation-gate.sh": {"bytes": 910, "sha256": "b8693e2f039457f36a92be85e252402dfea75070fcea3cf7a2e7532c2b0240a8", "git_blob_oid": "e8ff73a5cf74a97669f7e605bdc3e127780a99cd"},
+    "Cargo.lock": {"bytes": 132481, "sha256": "4a14a7573c5feff07aaf0fbb289be93f0c7b25b997762e90bdbc39fa88fac947", "git_blob_oid": "4d113bafa1748e2a6ef0a593645a64ad006b8ada"},
+    "Cargo.toml": {"bytes": 14297, "sha256": "121832cbefcf1444b22ac51b9d10519bcb3390979cbecd1025f747553656496c", "git_blob_oid": "64d8ee7b5fae24b788259cbca84aa6811c5925ac"},
+    "crates/vize_musea/Cargo.toml": {"bytes": 835, "sha256": "63a83e4c106d9be6ef4086fd05e8580e336b8184a2e1220d1471566a05e8f552", "git_blob_oid": "7a22e7b0796dc613926f4303c8425800edc12eab"},
+    "crates/vize_musea/src/autogen.rs": {"bytes": 6626, "sha256": "60bde9b4a3efe253f92cc4486564fbb3346bac3d9b55ae6b55ed1a1f31fa1812", "git_blob_oid": "052340f284ae11039b333c113ab2fce4f36bd9e1"},
+    "crates/vize_musea/src/autogen/strategy.rs": {"bytes": 12949, "sha256": "d81dae99ecbc56339fe385e308a0acae1d7806aadeca563eafd396595cc569d2", "git_blob_oid": "52ec1b584a7c10b46e4449237d093275a703adf3"},
+    "crates/vize_musea/src/autogen/types.rs": {"bytes": 2965, "sha256": "4841d2672ceafedda15ffa4098510792bdba7e0fd929c81ef393aca8a925deeb", "git_blob_oid": "13edb58a11c4162ce67831d4a8ab5fa9488f422b"},
+    "crates/vize_musea/src/docs.rs": {"bytes": 4911, "sha256": "d2bbe453a92427e1c85d6289c9409ba473aef5c9cf8a2904d22703d533bc759c", "git_blob_oid": "8cc6addbcc2655887a296efef7168733f93ae864"},
+    "crates/vize_musea/src/docs/catalog.rs": {"bytes": 11845, "sha256": "8a5028fddc6f515989171cd1a1589af973d7802f27a08ccb7a0f9cb0c05b9c94", "git_blob_oid": "e0a8f575354cc89bf2a5b203dac4fd14c35adb22"},
+    "crates/vize_musea/src/docs/markdown.rs": {"bytes": 6655, "sha256": "5f799855d723cbdf165481eb6c89d2c373603725bda412ba0e03c1af321d6afd", "git_blob_oid": "346b59e1b95959899a99c6e3cf6ba4c33c6a05f1"},
+    "crates/vize_musea/src/docs/snapshots/vize_musea__docs__catalog__tests__generate_catalog.snap": {"bytes": 809, "sha256": "470795628b567defe79ee35940e05970d68161cbd2d7a3824ff26006840b05fb", "git_blob_oid": "90f2189b38286d1fd5c373fd1f654b93e75aba4d"},
+    "crates/vize_musea/src/docs/snapshots/vize_musea__docs__catalog__tests__generate_tags_index.snap": {"bytes": 799, "sha256": "cf8f34d17b3ed142d8d3399eb5b0faed83b0fd9f46907e21308f804c705d72c3", "git_blob_oid": "16e309db3da0446927300b9c797bada24b5b8713"},
+    "crates/vize_musea/src/docs/snapshots/vize_musea__docs__markdown__tests__format_status_badge-2.snap": {"bytes": 153, "sha256": "b40d2f2bb36c7dcf828e0b1142827467ab966bf1e25fe17156905f344d857a89", "git_blob_oid": "2ff77090cea41ee0440873d66347903ce2d9d87d"},
+    "crates/vize_musea/src/docs/snapshots/vize_musea__docs__markdown__tests__format_status_badge.snap": {"bytes": 141, "sha256": "bf4b91774a58dfff694f26e05193a6f748cf16523d9862757f53550e7e2e5bce", "git_blob_oid": "6e641585c5d1fbe2c34516f343bf991dfe5bf63c"},
+    "crates/vize_musea/src/lib.rs": {"bytes": 7362, "sha256": "5b7d330d61db56c98ed8ab678c0b830026180bfbaf0716e45aa6fd0e560d847e", "git_blob_oid": "599c3b532877e9bc55b1aef1aae8235c3f21f6b1"},
+    "crates/vize_musea/src/palette.rs": {"bytes": 1036, "sha256": "1b08ac252c9c9bf4241e954713ddc423f03bee2393ce2cd866534670b89930c1", "git_blob_oid": "c0a1e724f764889b36f45e8033f51b726edb1ad9"},
+    "crates/vize_musea/src/palette/codegen.rs": {"bytes": 11027, "sha256": "d0f1f9e30e9ac6cbb568c6505e9868e100897af24632f5988916fc28a703dcf0", "git_blob_oid": "e18519b6075ec411084a449e21e3605052a1e718"},
+    "crates/vize_musea/src/palette/inference.rs": {"bytes": 9977, "sha256": "bd100b9679e30b7c8cb7941fb6f4057198299a665577810715654ab7429ef55d", "git_blob_oid": "4a859eb1f01a486942ef096cdaae5b8d10e48105"},
+    "crates/vize_musea/src/palette/snapshots/vize_musea__palette__codegen__tests__generate_storybook_argtypes.snap": {"bytes": 215, "sha256": "22129d408d6f8cbb008296876bd51004df5a41bc4e9977f21b8a57c9be2e85b3", "git_blob_oid": "9e4bc3a502a42ebdb864280b33635684614c769a"},
+    "crates/vize_musea/src/palette/snapshots/vize_musea__palette__codegen__tests__generate_typescript_interface.snap": {"bytes": 170, "sha256": "24ae7c46c02728521ac701e741060cece5deb156b67cf28c56831ea9f3868ea3", "git_blob_oid": "eb4c29186e752a25fde3bc644b483ba0a0ef766e"},
+    "crates/vize_musea/src/palette/types.rs": {"bytes": 9656, "sha256": "ae6fa8680729599ba7f8bdee7077863c25951529f654d50ef768c26d6ead3ba0", "git_blob_oid": "42ae3519da2cf59efd600c7abb0f1a57c36dc4ac"},
+    "crates/vize_musea/src/parse.rs": {"bytes": 11379, "sha256": "cf8bbde843b12d0178bb31647a386e5e8dd990ec3bd2fc481ccce2b60e57a140", "git_blob_oid": "5a626977b565c90d680d2a2c8c1355b6bffd2f28"},
+    "crates/vize_musea/src/parse/art_block.rs": {"bytes": 9139, "sha256": "cd03f789db7f31461de8c761d4ffb9e2bd19301c46370bbe8bf9c060a531f49e", "git_blob_oid": "67512ca69ef8a235ba8f19057602a53e505d22a0"},
+    "crates/vize_musea/src/parse/attrs.rs": {"bytes": 2801, "sha256": "a0419ff8c81eb80bdff4c3d299895913c56827b3db5001751e0405e73bffc4ba", "git_blob_oid": "44dfabf46aed7b565d8d163a3127244fd2a7fc49"},
+    "crates/vize_musea/src/parse/blocks.rs": {"bytes": 6342, "sha256": "78bc9216b9516aea640a1950f73573cdfd00e247e1de48ce91eaf53e45f8e90c", "git_blob_oid": "dd61263ebdb8b24708a9f52df8edf4e9983374ec"},
+    "crates/vize_musea/src/parse/divergence_tests.rs": {"bytes": 7076, "sha256": "4aa28b6e123786c144012d686e3a31b67675df41da6efee0ba0ba59c10ad3e02", "git_blob_oid": "81f10f7d79118a2d48c12916f617e0abc1243800"},
+    "crates/vize_musea/src/parse/golden_tests.rs": {"bytes": 9228, "sha256": "4fa630aed0106767bc94f9d363f4fac0fd00039605a45753861105efc71e4e90", "git_blob_oid": "2c7b6f762a0b3b512fa1eb5010a66dcfa61488a4"},
+    "crates/vize_musea/src/parse/products.rs": {"bytes": 3319, "sha256": "4506d5cd085865b572966f764071014ca4389a076217c5e9c63c147fa2ac1b21", "git_blob_oid": "8172414612fef8048c57394cb212a5291ec03a5e"},
+    "crates/vize_musea/src/parse/snapshots/vize_musea__parse__art_block__tests__find_art_block.snap": {"bytes": 192, "sha256": "d9bb78bb7ba368484e02d28e6f82f4ed56c84e504f0a4d7d1008916085857b30", "git_blob_oid": "e9fa94ca4d419ab626461f7f79ebd621a73762e4"},
+    "crates/vize_musea/src/parse/snapshots/vize_musea__parse__variant__tests__parse_single_variant.snap": {"bytes": 475, "sha256": "52cedf632eec0190faed641a040f798d9765b8991ded086eda1de08577624f6c", "git_blob_oid": "ca93d7e4686880df53160f6a5b6f865a840e84a4"},
+    "crates/vize_musea/src/parse/status.rs": {"bytes": 2228, "sha256": "cb47e0bb410ea89ccd8245442f79ffe59a59fe831f71c2e5b43d55d9808db9e1", "git_blob_oid": "28f763b99a7fc5fca7a51b76a15b1de6dee44bab"},
+    "crates/vize_musea/src/parse/tests.rs": {"bytes": 8065, "sha256": "6aeacbcd72c2a4f9ae063d14001eaee635781cf17c5497c977dbeca732a4b3a9", "git_blob_oid": "400419376843006440a1f64b2f11fcf08141d039"},
+    "crates/vize_musea/src/parse/variant.rs": {"bytes": 9889, "sha256": "77ab12fc528c4d8d903c3c58fd2cee87ce832a3c790e447ddecf1147f3309f84", "git_blob_oid": "d47e9f3e56dbdf8bac927a50ccbbaac731c6d851"},
+    "crates/vize_musea/src/parse/variant/values.rs": {"bytes": 3356, "sha256": "3345a27aa6f19e23b58da15086d704466f747fcc811ad217f6b07a41b6d0e06e", "git_blob_oid": "06ffc2842964179e70bdcf9bad256def42c83f9a"},
+    "crates/vize_musea/src/snapshots/vize_musea__autogen__tests__generate_art_file.snap": {"bytes": 2310, "sha256": "ca9ac2f79d08047b48e138d9ce86a5e54c0e2508654551c3f76a2875718c1bff", "git_blob_oid": "a90486db43397fdee63a56e4ba8148b0cfce6ce1"},
+    "crates/vize_musea/src/snapshots/vize_musea__autogen__tests__render_props.snap": {"bytes": 132, "sha256": "bb21d522f3d3d062ad7b7be27a97b849936a22d8bce551522c100a1856e7eead", "git_blob_oid": "7324a64be36ed41d0b3334852cb20c8392ad1025"},
+    "crates/vize_musea/src/snapshots/vize_musea__autogen__tests__render_props_edge_values.snap": {"bytes": 162, "sha256": "03506a8d7a2826ff70d6d9d3a1b0fee6a4eec153328335c2731e127d1a9a61c2", "git_blob_oid": "7a82ba9fd183e4bd410d2bd2df21716a453ce6cb"},
+    "crates/vize_musea/src/snapshots/vize_musea__docs__tests__generate_catalog.snap": {"bytes": 665, "sha256": "6df9aa7f37478655f136c44dfea0ca865c6ac271dff9fc1f984104311c498e76", "git_blob_oid": "7bb504971fb414edcba04df91d93f4b9da5ea3ae"},
+    "crates/vize_musea/src/snapshots/vize_musea__docs__tests__generate_component_doc.snap": {"bytes": 316, "sha256": "974442351da3cdb845170ea80fdba69c39b5c5cc6e9986bd900e7b688b65fb88", "git_blob_oid": "7d5edaf7a82c9d43c1484b189ae26c07b97657d8"},
+    "crates/vize_musea/src/snapshots/vize_musea__tests__full_workflow-2.snap": {"bytes": 3159, "sha256": "411b9cf5583028445c2b9800bab0d8ea997f9d02ab7a42d8abca01cc9f1ae5f6", "git_blob_oid": "515df30f556a42fd77adc114847bc229ceb85ae2"},
+    "crates/vize_musea/src/snapshots/vize_musea__tests__full_workflow.snap": {"bytes": 1642, "sha256": "4b84d3a5d7a5d8a61992aca13b99438c55d129ae1e2ba113a34a1783765344b5", "git_blob_oid": "933cec84eac4a6f15ef289959eaf65672df33b03"},
+    "crates/vize_musea/src/status_warnings.rs": {"bytes": 1937, "sha256": "639beb5daa132022214ce46f71968a6bc5af12fd85a98bc235aca00fe2a220ab", "git_blob_oid": "849f8c32a1e4ea39a218bb1af50ae58602511f30"},
+    "crates/vize_musea/src/tokens.rs": {"bytes": 730, "sha256": "5ef0cd192d471fc7741e44bfbe869bda6ff90405a6799bc2787ddaa2f08b61f5", "git_blob_oid": "c4471ef38f4d47310faa113a62e87abfbe4c4676"},
+    "crates/vize_musea/src/tokens/markdown.rs": {"bytes": 1989, "sha256": "5bafeeae58ed024909f3df255307606e0367df86487c6c7af1cb2d779f653000", "git_blob_oid": "df5801ed8a35236df4d1e9c9de55fc357f25cb67"},
+    "crates/vize_musea/src/tokens/parse.rs": {"bytes": 6435, "sha256": "5ff2ccb9013f42e6231a5c72449c0e1fa64315b51793d1d3000f12654e686da3", "git_blob_oid": "f07ce6249a9ae09e17898f0cb4d6627c7508daef"},
+    "crates/vize_musea/src/tokens/resolve.rs": {"bytes": 6564, "sha256": "aa5b49abf01a585361c32b9207cf0332b97d1ff3dd851cb625d9847f5a3b8af4", "git_blob_oid": "9ed37ede8f199b2175f1f9aef242d3249375d8cb"},
+    "crates/vize_musea/src/tokens/snapshots/vize_musea__tokens__tests__parses_and_resolves_token_references.snap": {"bytes": 3052, "sha256": "98b9b59ee20566aaa8943c315467fda534eb00300c35cc5f67bbbee92b202718", "git_blob_oid": "8bf316d1611fc457a0a2683ed10c93bdf6d889b3"},
+    "crates/vize_musea/src/tokens/snapshots/vize_musea__tokens__tests__renders_markdown_snapshot.snap": {"bytes": 333, "sha256": "c74b871689196a76e00bbd55e0be830e9e26322ca856be6f1f697387b4e80426", "git_blob_oid": "10e2b40f63fe685a9707a0e8e93bff0001adf273"},
+    "crates/vize_musea/src/tokens/snapshots/vize_musea__tokens__tests__validates_reference_cycles.snap": {"bytes": 242, "sha256": "0aac81ee143436872d8319de3308a4f81209da0d5eed122c8a5b10df46c7208e", "git_blob_oid": "a75a6086d92505d9b692ebcb515337338c7ebfae"},
+    "crates/vize_musea/src/tokens/tests.rs": {"bytes": 2870, "sha256": "5c684d04ae9c3c028108ee26448231ec5dafbcbb2b1e4143c19874c8d5d2448b", "git_blob_oid": "c591a8bf9dee158aae83e430efb9e03b3f9ba05f"},
+    "crates/vize_musea/src/tokens/types.rs": {"bytes": 2434, "sha256": "22138a2363cdc40b104855865e6694c1677b1fd9b393d8b9a7e7ea3b55b5bf73", "git_blob_oid": "4499dc1157a4ba24bff2d800d45e28c69e14ab55"},
+    "crates/vize_musea/src/transform.rs": {"bytes": 270, "sha256": "bd29bdf94eb67a5005bd8088ead237d05a4a94633b9720bd6a6febe1d2ab4fb8", "git_blob_oid": "a71f7e855d77d33a06f55de93b63a187a84d5051"},
+    "crates/vize_musea/src/transform/snapshots/vize_musea__transform__to_vue__tests__transform_multiple_variants.snap": {"bytes": 2334, "sha256": "e859a3ce56954ab18fdc54268d01e0a0355ade520996b1497f9879c0697c3e20", "git_blob_oid": "2fd234a058f50297ba0580a6d73db72c8bd00726"},
+    "crates/vize_musea/src/transform/snapshots/vize_musea__transform__to_vue__tests__transform_to_vue_basic.snap": {"bytes": 1725, "sha256": "e69c20a3d5b19b444f6a95ab07b6c34b2c40786f2b5a2f51193c54ca25f2d21d", "git_blob_oid": "de86d4735a765d103532e5cff114bd3c73d4f676"},
+    "crates/vize_musea/src/transform/to_csf.rs": {"bytes": 8534, "sha256": "fed8d8546cacfa99f489b6c7e123b8a8ae7aa3dad2b480c2f22577a7d10a3b24", "git_blob_oid": "e889b2c60e36e897d2532cddc238f2d26a827a4e"},
+    "crates/vize_musea/src/transform/to_csf/snapshots/vize_musea__transform__to_csf__tests__transform_multiple_variants.snap": {"bytes": 1026, "sha256": "c606193e80f0d869d7382ddc7cdd7bdacc2b708ebb1af0893e437ee64618b103", "git_blob_oid": "36828e3aac84bc87be5d85829ebef54631691076"},
+    "crates/vize_musea/src/transform/to_csf/snapshots/vize_musea__transform__to_csf__tests__transform_simple.snap": {"bytes": 825, "sha256": "8c7575b69b9bb52d26856d7fc3334a7608c20d3e84a9e3be1842f006411f8928", "git_blob_oid": "623911a1f5617174f78325f68aef8cc3b2dfbd8d"},
+    "crates/vize_musea/src/transform/to_csf/snapshots/vize_musea__transform__to_csf__tests__transform_with_category.snap": {"bytes": 723, "sha256": "c6d743c65db0428ed6a81d36357ce5ac6b575ac8e8c28944c48929966505756a", "git_blob_oid": "aeb2a36fbe93f124e545253fcd6a113317787413"},
+    "crates/vize_musea/src/transform/to_csf/tests.rs": {"bytes": 3438, "sha256": "85e1d8887be1652472114600da658ce1b6b93aa07336a89b4ede6d421c0d4c5e", "git_blob_oid": "d91d3a6bf2864875a949c4764975c60c0fea0779"},
+    "crates/vize_musea/src/transform/to_csf_script.rs": {"bytes": 3918, "sha256": "13d8af5a23afe5c12263f5f3cbc7d37eac7594a5f58da2ff2f3429eeac34af2a", "git_blob_oid": "676378c2e865889602c98a4c90a0c5a2475ed5b7"},
+    "crates/vize_musea/src/transform/to_vue.rs": {"bytes": 10378, "sha256": "3acc04ab8faa9bf816b853156601131839cfa10a2709a5cbe42ab2567b9eb632", "git_blob_oid": "c974f56212ddaeb8aa58414ea2a795a324704592"},
+    "crates/vize_musea/src/types.rs": {"bytes": 11891, "sha256": "e591b228e2fc3e9c210e30bd971d63b2ca9f07c2143a312f627689f00dc52d57", "git_blob_oid": "c3d760a86b5881c72291f58412ab56863e703a5b"},
+    "crates/vize_musea/src/vrt.rs": {"bytes": 276, "sha256": "c4e03cff75ce9b5a1332a559fbce11d0a4efe3d2ea0d5247359f4eda52ef1121", "git_blob_oid": "e4726c6cba293f1056f6a764f8ca66cbeefdce9d"},
+    "crates/vize_musea/src/vrt/config.rs": {"bytes": 9535, "sha256": "4336cde89b7db6c749e2a0cedc1069d0a81024a06175e3e7f0d7eccb66733609", "git_blob_oid": "576a1005494087360705e346d292b292113006fb"},
+    "crates/vize_musea/src/vrt/preset.rs": {"bytes": 7056, "sha256": "5687fa64d288395a5eb9e2fc387a56f98af4e8149040601e40464f2fb467278a", "git_blob_oid": "3e26f7d21a093963b81ddedd01d8292ed0d10ba8"},
+    "crates/vize_patina/Cargo.toml": {"bytes": 4903, "sha256": "956705e8d7be6584a896e094a05a7804e2b54d89bb076429b7f840acb02a493a", "git_blob_oid": "d459d27e7ab363f927c1770ef9625121ecd6d2c8"},
+    "crates/vize_patina/benches/davinci_markup.rs": {"bytes": 5832, "sha256": "6de42fc9028151ff90f6d7ca462f9cbf3fce24ccab16c8ea4a8a3c1f728a8d1d", "git_blob_oid": "e84a682e857bb79c4c95baa77db28c4a41f21aed"},
+    "davinci/vize_l1_to_l2/Cargo.toml": {"bytes": 6151, "sha256": "dd8bd5de6eab1029e1e02144977553a06d69ae4b1cb34db3d56790cda2cfd7f6", "git_blob_oid": "97e175f762e0053375ea96f2421f459b35ef628e"},
+    "davinci/vize_l1_to_l2/benches/davinci_storage.rs": {"bytes": 6322, "sha256": "236dbd43edab5841064abdae95dda97d7123b84addfcab207625ab0d9b810a50", "git_blob_oid": "1eff300ec93aadd1ed6cd6dad82aae568e79622f"},
+    "davinci/vize_l1_to_l2/benches/fixtures/helper-rich-large.vue": {"bytes": 71008, "sha256": "58de8952218e12d99610f9eae29ef5e694562b792b3671c706e98d43d70d45a3", "git_blob_oid": "1a98879bdd5b1a779dff12bb2d86a663d7e3a532"},
+    "davinci/vize_l1_to_l2/tests/fixtures/complexity/dashboard.vue": {"bytes": 761, "sha256": "dacfc6cf3a4dff72eb56f3c4f6edd122e7db01520a8baa88e03e83825fd4ae05", "git_blob_oid": "30a55df2958250d0a0e528101448a91bbccc9a0e"},
+    "davinci/vize_l4/Cargo.toml": {"bytes": 3189, "sha256": "fb326ca646f0d3f2abb0ea080d7dd664a9c87b7e194d56e65849950d4022e4d8", "git_blob_oid": "65cde91901e4064c61e9e3862ce5bf201da35d64"},
+    "davinci/vize_l4/src/targets/dom/artifact/buf.rs": {"bytes": 10515, "sha256": "4b84d9d8b55e6efee4e12bedf61c348ef9962e7d7a344f26e0914f2ca36322e9", "git_blob_oid": "2e6d552a14d97ede0887de105d1d483245e991f6"},
+    "davinci/vize_l4/src/targets/dom/artifact/buf/links.rs": {"bytes": 11031, "sha256": "ddfe0e5c84d0e6eb96baa7b32e6cbaf5de37ee4bf2bc295a53df9cfd6740709c", "git_blob_oid": "48638665f062c8cebe5a6c9d9b0daec461b43d89"},
+    "docs/davinci/plan/budgets.toml": {"bytes": 29729, "sha256": "c31049ec5bdb21b8b0b2bce07c2b6d663c39c3c7992f757946340eaba3a3c8fa", "git_blob_oid": "929424f014656d44fa04d69465459e0dcaaa81bd"},
+    "rust-toolchain.toml": {"bytes": 133, "sha256": "5c4f5d5814e976d73b393237363dee5bd8c422e901b7a3dcd4c2cffef42049d7", "git_blob_oid": "4fa0ffcaac0530c5808aeb14264be31a3f9965bb"},
+    "tools/benchmarks/crates/davinci_harness/Cargo.toml": {"bytes": 1410, "sha256": "c73d0c7efb71115851c19fb5a5039886727724ecaef6f25f0b574c843fa46ed4", "git_blob_oid": "eff668a55debf8cbf85f72b1d58d1a402b65952b"},
+    "tools/benchmarks/crates/davinci_harness/benches/selfcheck.rs": {"bytes": 1005, "sha256": "2dad7c149915da04f60ea3a8b37d1da6b45227dc0ba3805aab65362a2f798afe", "git_blob_oid": "27c7fba91c4ec095b84160ee629524b2ceaf73e5"},
+    "tools/benchmarks/crates/davinci_harness/fixtures/PROVENANCE.md": {"bytes": 3510, "sha256": "b46cfd12fed69eff4f514b3a0ee37f22e31691eb8ca7a87350f8938f77782ac8", "git_blob_oid": "f9c148a9a7f360df955a458f7b0ff77bba2f55d3"},
+    "tools/benchmarks/crates/davinci_harness/fixtures/large.vue": {"bytes": 30828, "sha256": "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751", "git_blob_oid": "2354121a4dce31ce3f22ee16c8521411eede5eb4"},
+    "tools/benchmarks/crates/davinci_harness/fixtures/medium.vue": {"bytes": 4259, "sha256": "3441d40e72fe4389030fa0aa89928ad89c21fda4c582e40cdefc90ca2747b3bb", "git_blob_oid": "589236ed5fc61f27b5de267f31d4eb4a4cd42a1c"},
+    "tools/benchmarks/crates/davinci_harness/fixtures/small.vue": {"bytes": 710, "sha256": "ef9085ae0ab29f6b78b63501bd59d8c082c0bd61a121ff40e184d1e451cee5c4", "git_blob_oid": "b207586fbbc98ceff2d7ace00c8d804453581373"},
+    "tools/benchmarks/crates/davinci_harness/fixtures/stress-deep.vue": {"bytes": 10378, "sha256": "3998942a7f6d01c8c6c049c948f66536a39fde77a890cc02b2d51d62cb9da1e9", "git_blob_oid": "deb776ce2bf1321993d970b6445d99a2c4a8ba5a"},
+    "tools/benchmarks/crates/davinci_harness/fixtures/stress-interp.vue": {"bytes": 8140, "sha256": "d21d6b6944f6fb4f02b5c545e65e3ee87170ee386f5ac5792be37e40235a9f92", "git_blob_oid": "a75239be66e194bb0cefaa7531e77ffe5657f3ef"},
+    "tools/benchmarks/crates/davinci_harness/fixtures/stress-wide.vue": {"bytes": 5702, "sha256": "25634390c7046b6842046bdfcbbd7fe9f460b46ecba78e2f0d00ecf509f7e866", "git_blob_oid": "33e357e0bcb2a90c09a6fd7e131f9b45e73246ed"},
+    "tools/benchmarks/crates/davinci_harness/schema/davinci-bench.schema.json": {"bytes": 2994, "sha256": "86203a7ff2da933858956ae5d92f08703665547931270283b4697c60775a5481", "git_blob_oid": "70193edb41a93e058fc74ce34978653ca17f5240"},
+    "tools/benchmarks/crates/davinci_harness/schema/instruction-measurement.schema.json": {"bytes": 2554, "sha256": "45ba24d8a88c8c0b7eb837ed02c67022854b7439104b4ea43bcba9eb2149e39e", "git_blob_oid": "86dc23e09f2fd9bf465e2273029b4068e2dc5ab6"},
+    "tools/benchmarks/crates/davinci_harness/src/alloc.rs": {"bytes": 10873, "sha256": "786beae146fb968448a50c5c75b7a2c823d615626147c619cd6e22de7f991d3e", "git_blob_oid": "50e3199952913580416358d3c41f67290d70f710"},
+    "tools/benchmarks/crates/davinci_harness/src/alloc/diagnostics.rs": {"bytes": 831, "sha256": "66a67cf34729b509a1801d7622e42fc6b11e5488a5144f2d24a48a5daffd3d7c", "git_blob_oid": "ec11ee9e28adf4342dc5a3efce2e9e5b6d96badf"},
+    "tools/benchmarks/crates/davinci_harness/src/alloc/diagnostics/enabled.rs": {"bytes": 5460, "sha256": "2b9c77a3515ce679d43ab22b1062b328746daf383d5fb367635ff88c8e44b4fb", "git_blob_oid": "b6b09609aab7e463c1260a402035536d27ac4c5e"},
+    "tools/benchmarks/crates/davinci_harness/src/alloc/diagnostics/enabled/ledger.rs": {"bytes": 4020, "sha256": "daa67efbfbe23927c7e16712383742efd4ae0e72f8ff0c41d1b4249e84ce64c3", "git_blob_oid": "0f186058953abd97fe3243522331f5a2fa6b8b30"},
+    "tools/benchmarks/crates/davinci_harness/src/fixtures.rs": {"bytes": 5127, "sha256": "ceefdb14a0d5b16361f1d00301549cb4ecdfabffc90dab9db11d44d742da4c16", "git_blob_oid": "6a3919e3383ab2de9f7ff07b4c701157c43f60a6"},
+    "tools/benchmarks/crates/davinci_harness/src/instruction.rs": {"bytes": 7722, "sha256": "ce7b36fae50dc5415cd4b7251d7feb671574dbf3ddf8eb2bcf0cd279465fc3de", "git_blob_oid": "ba068f61253655cfe208245846e54046170f7818"},
+    "tools/benchmarks/crates/davinci_harness/src/lib.rs": {"bytes": 8169, "sha256": "3a46e92f844fa48c7fb953a815b3da09bae1525bebbc6ed3a67bbb714d45215d", "git_blob_oid": "6c6550afac54edcadc95fc9d08f96b7d83a278ea"},
+    "tools/benchmarks/crates/davinci_harness/src/paired.rs": {"bytes": 5914, "sha256": "ef370f9a8320f686cc48967de9fa664a5dfdd213970069b79d57a754fb0ceb77", "git_blob_oid": "5ef7aa563892201e7c3e9dd19ddf355e0ca5c5aa"},
+    "tools/benchmarks/crates/davinci_harness/src/report.rs": {"bytes": 15100, "sha256": "0764ff64391bbeab742f0bf18cfbd3dd78fd8ea22e85a074d8c1353bcb8e096a", "git_blob_oid": "5f9696143fcf97fe1f3e9e8c859484753f27b947"},
+    "tools/benchmarks/crates/davinci_harness/src/rss.rs": {"bytes": 3730, "sha256": "e69a747addabf010f61017b355df3acd719d72a6b15b45d5d00d06da40679eb1", "git_blob_oid": "80880bfbdfa3fdfabd93cc2797710ed5b71e84e8"},
+    "tools/benchmarks/crates/davinci_harness/src/stage.rs": {"bytes": 8703, "sha256": "cd8820e1da5feabb7841f12095dfd82d635f34024947ffc6db4787f236288c93", "git_blob_oid": "f165badb9ab133cba21735e34518d1088a8da96a"},
+    "tools/benchmarks/crates/davinci_harness/tests/stage_aliases.rs": {"bytes": 622, "sha256": "4a8f7c054253067dea910c4fa2be423c5655a9d6896d9ff87b5fd333e3adc280", "git_blob_oid": "41f31237b2b54253b1fabaacf78640739fe58339"},
+    "tools/commands/davinci/bench-compare.rs": {"bytes": 30135, "sha256": "74a62b8727c40cab7ea4ebdb0018b170a84c4d17f13d934a67e3735bb067b050", "git_blob_oid": "75ba1543c1f5137d9c3fd51eba02c98b7afc79e3"}
   }
 }
