@@ -6,6 +6,62 @@ use super::{
 };
 
 impl<'a> SsrCodegenContext<'a> {
+    /// Keep option-model locals in this path. The caller's stack check avoids
+    /// calling it for options outside a modeled select.
+    pub(super) fn process_modeled_option_selection(&mut self, el: &ElementNode<'a>) {
+        let Some(model) = self.select_v_model_stack.last() else {
+            return;
+        };
+        let (has_static_selected, value_prop) = Self::option_model_value_prop(el);
+        if !has_static_selected {
+            let model_exp: String = model.clone();
+            self.use_ssr_helper(RuntimeHelper::SsrIncludeBooleanAttr);
+            self.use_ssr_helper(RuntimeHelper::SsrLooseContain);
+            self.use_ssr_helper(RuntimeHelper::SsrLooseEqual);
+            let value_exp = match value_prop {
+                Some(PropNode::Attribute(attr)) => attr
+                    .value
+                    .as_ref()
+                    .map(|value| quoted_js_string(value.content)),
+                Some(PropNode::Directive(dir)) => {
+                    dir.exp.as_ref().map(|exp| self.expression_to_string(exp))
+                }
+                None => None,
+            }
+            .unwrap_or_else(|| "null".to_compact_string());
+            self.push_option_model_selection(&model_exp, &value_exp);
+        }
+    }
+
+    /// Build the comparison without formatting or an intermediate text copy.
+    /// If the byte count overflows, grow the buffer as pieces are appended.
+    pub(crate) fn push_option_model_selection(&mut self, model: &str, value: &str) {
+        let parts = [
+            "((_ssrIncludeBooleanAttr(Array.isArray(",
+            model,
+            ") ? _ssrLooseContain(",
+            model,
+            ", ",
+            value,
+            ") : _ssrLooseEqual(",
+            model,
+            ", ",
+            value,
+            "))) ? \" selected\" : \"\")",
+        ];
+        let capacity = parts
+            .iter()
+            .try_fold(0usize, |bytes, part| bytes.checked_add(part.len()))
+            .unwrap_or(0);
+        let mut expression = String::with_capacity(capacity);
+        for part in parts {
+            expression.push_str(part);
+        }
+        self.push_string_part_dynamic_spanned(
+            vize_atelier_core::codegen::document::EmitDocument::from(expression),
+        );
+    }
+
     /// An option's first usable value stays borrowed until selection ownership
     /// is known. Continue the existing value lookup for a later static selected;
     /// quoting, expression rewriting and helper registration happen afterward.
