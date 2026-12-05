@@ -4,48 +4,6 @@ use super::{EmitDocument, NoLinks, Recorded, Writer};
 use crate::runtime::Helper;
 
 #[test]
-#[cfg(test)]
-#[cfg(target_pointer_width = "64")]
-fn plain_text_retains_compact_growth_and_heap_ownership() {
-    use super::{PlainText, PlainTextMethods};
-    use vize_l0::String;
-
-    for capacity in [0, 1, 23, 24, 25, 31, 32, 64, 257] {
-        let mut expected = String::with_capacity(capacity);
-        let mut actual = PlainText::with_capacity(capacity);
-        for text in [
-            "",
-            "é",
-            "雪",
-            "export default ",
-            "🌸",
-            "x".repeat(91).as_str(),
-        ] {
-            expected.push_str(text);
-            actual.push_str(text);
-            assert_eq!(&*actual, expected.as_str());
-            let allocated = actual.capacity();
-            assert_eq!(allocated, expected.capacity());
-        }
-        for literal in [
-            "",
-            "x",
-            "雪\n\"\\\0",
-            "long_prop_name_which_exceeds_inline_storage",
-        ] {
-            vize_l0::js_string::push_js_string_literal(&mut expected, literal);
-            actual.quoted(literal);
-            assert_eq!(&*actual, expected.as_str());
-        }
-        let pointer = actual.as_ptr();
-        let finished = actual.into_compact();
-        assert_eq!(finished, expected);
-        assert_eq!(finished.capacity(), expected.capacity());
-        assert_eq!(finished.as_ptr(), pointer);
-    }
-}
-
-#[test]
 fn writes_indented_lines() {
     let mut writer = Writer::<NoLinks>::default();
     writer.push("{");

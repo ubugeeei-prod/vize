@@ -32,26 +32,6 @@ pub use document::{EmitDocument, SpanLink};
 
 use crate::runtime::{Helper, HelperSet};
 
-/// Plain generated text with the original compact string backend.
-pub(crate) type PlainText = String;
-
-pub(crate) trait PlainTextMethods {
-    fn quoted(&mut self, value: &str);
-    fn into_compact(self) -> String;
-}
-
-impl PlainTextMethods for String {
-    #[inline(always)]
-    fn quoted(&mut self, value: &str) {
-        vize_l0::js_string::push_js_string_literal(self, value);
-    }
-
-    #[inline(always)]
-    fn into_compact(self) -> String {
-        self
-    }
-}
-
 /// Where span links go. Chosen per writer at compile time.
 pub trait LinkSink: Default {
     /// Whether this sink keeps links. Constant, so callers can skip work that

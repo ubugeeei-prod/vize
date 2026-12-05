@@ -24,10 +24,6 @@ use super::{EmitIssue, Failure};
 use crate::targets::dom::artifact::{
     BindingKind, BindingTable, DomEmitMode, DomEmitOptions, RuntimeHelpers, emit_dom_with_options,
 };
-use crate::write::PlainText;
-use crate::write::PlainTextMethods;
-
-pub(super) use mapped::module as mapped_module;
 
 /// Names the module writes besides the runtime helpers.
 const GENERATED: [&str; 5] = ["__props", "_ctx", "_cache", "_defineComponent", "_useAttrs"];
@@ -113,7 +109,7 @@ pub(super) fn module<'a>(
         return Err(fail(EmitIssue::GeneratedName, Span::new(0, 0)));
     }
 
-    let mut out = PlainText::with_capacity(source.len() * 2);
+    let mut out = String::with_capacity(source.len() * 2);
     // A hashbang and the directive prologue stay first, so directives keep
     // their meaning (#13131); the runtime import follows their line.
     let mut cursor = prologue_end(module.program());
@@ -141,13 +137,11 @@ pub(super) fn module<'a>(
         cursor = component.span.end;
     }
     out.push_str(slice(source, cursor, source.len() as u32));
-    Ok(out.into_compact())
+    Ok(out)
 }
 
 /// Where the line of the hashbang or the last directive ends (after its
 /// line break, unless a statement starts on that line), or 0.
-// Keep the ordinary module call graph stable when the requested-map caller exists.
-#[inline(always)]
 fn prologue_end(program: &oxc_ast::ast::Program<'_>) -> u32 {
     let end = program
         .directives
@@ -190,10 +184,8 @@ fn bindings(names: &Names<'_>, props: &Props<'_>) -> BindingTable {
     )
 }
 
-// The ordinary module always calls this boundary; map assembly must not inline it.
-#[inline(never)]
 fn definition(
-    out: &mut PlainText,
+    out: &mut String,
     source: &str,
     component: &Component<'_>,
     names: &Names<'_>,
@@ -228,7 +220,7 @@ fn definition(
 
 /// `, { inheritAttrs: false, props: … }`: a list of keys, or an object when a
 /// prop has runtime options.
-fn options(out: &mut PlainText, props: &Props<'_>) {
+fn options(out: &mut String, props: &Props<'_>) {
     let declared = props.declared();
     let inherit = props.rest().is_none();
     if declared.is_empty() && inherit {
@@ -248,7 +240,7 @@ fn options(out: &mut PlainText, props: &Props<'_>) {
             if index > 0 {
                 out.push_str(", ");
             }
-            out.quoted(key);
+            vize_l0::js_string::push_js_string_literal(out, key);
             if object {
                 out.push_str(": ");
                 match options {
@@ -262,7 +254,7 @@ fn options(out: &mut PlainText, props: &Props<'_>) {
     out.push_str(" }");
 }
 
-fn prop_options(out: &mut PlainText, options: &Options<'_>) {
+fn prop_options(out: &mut String, options: &Options<'_>) {
     out.push_str("{ ");
     if options.required {
         out.push_str("required: true, ");
@@ -291,7 +283,7 @@ fn prop_options(out: &mut PlainText, options: &Options<'_>) {
 /// with destructured props in setup read through `__props` and a rest
 /// element bound first, to the attributes.
 fn body(
-    out: &mut PlainText,
+    out: &mut String,
     source: &str,
     component: &Component<'_>,
     names: &Names<'_>,
@@ -344,6 +336,8 @@ fn body(
 fn slice(source: &str, start: u32, end: u32) -> &str {
     source.get(start as usize..end as usize).unwrap_or_default()
 }
+
+pub(super) use mapped::module as mapped_module;
 
 mod mapped {
     //! Optional component assembly uses the shared finite-span writer. The
