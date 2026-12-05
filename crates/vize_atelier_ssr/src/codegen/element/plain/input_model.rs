@@ -23,12 +23,13 @@ impl<'a> SsrCodegenContext<'a> {
                         value = Some(prop);
                     }
                 }
-                PropNode::Directive(dir) if value.is_none() && dir.name == "bind" => {
-                    if matches!(&dir.arg, Some(ExpressionNode::Simple(arg)) if arg.is_static && arg.content == "value")
-                        && dir.exp.is_some()
-                    {
-                        value = Some(prop);
-                    }
+                PropNode::Directive(dir)
+                    if value.is_none()
+                        && dir.name == "bind"
+                        && matches!(&dir.arg, Some(ExpressionNode::Simple(arg)) if arg.is_static && arg.content == "value")
+                        && dir.exp.is_some() =>
+                {
+                    value = Some(prop);
                 }
                 _ => {}
             }

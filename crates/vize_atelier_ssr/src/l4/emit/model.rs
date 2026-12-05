@@ -217,12 +217,12 @@ pub(super) fn emit_option_selected(
                     value_source = Some(segment.source);
                 }
             }
-            Source::Binding(l2::BindingOp::Bind(bind)) if value_source.is_none() => {
-                if matches!(bind.name, Some(DynamicName::Static(name)) if name == "value")
-                    && bind.value.is_some()
-                {
-                    value_source = Some(segment.source);
-                }
+            Source::Binding(l2::BindingOp::Bind(bind))
+                if value_source.is_none()
+                    && matches!(bind.name, Some(DynamicName::Static(name)) if name == "value")
+                    && bind.value.is_some() =>
+            {
+                value_source = Some(segment.source);
             }
             _ => {}
         }
