@@ -22,14 +22,12 @@ pub(super) fn candidates(
         .collect();
     let mut mappings = mappings.iter().peekable();
     while let Some(mapping) = mappings.next() {
-        // A slot-name diagnostic owns its complete argument. Trimming the
-        // quotes would hide TS2345 at the opening delimiter. Its longer native
-        // range also leaves the original slot lookup authoritative for carets.
+        // Keep the diagnostic delimiter owner separate from native navigation.
         if mapping.sub_spans.is_empty()
             && !mapping.src_range.is_empty()
             && generated
                 .get(..mapping.gen_range.start)
-                .is_some_and(|prefix| prefix.ends_with("(/*__vizeSlotNameCheck__*/"))
+                .is_some_and(|prefix| prefix.ends_with("[/*__vizeSlotNameCheck__*/"))
         {
             result.push(SpanCandidate {
                 generated: mapping.gen_range.clone(),

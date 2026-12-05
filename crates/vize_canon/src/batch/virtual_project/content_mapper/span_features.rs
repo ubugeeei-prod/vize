@@ -166,11 +166,7 @@ pub(super) fn content_mapper_span_features(
     start: usize,
     kind: ContentMapperSpanKind,
 ) -> usize {
-    if is_diagnostic_handler_anchor(generated, start, kind)
-        || generated
-            .get(..start)
-            .is_some_and(|prefix| prefix.ends_with("(/*__vizeSlotNameCheck__*/"))
-    {
+    if is_diagnostic_handler_anchor(generated, start, kind) {
         return 0;
     }
     if is_component_prop_check_anchor(generated, start, kind) {

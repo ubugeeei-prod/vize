@@ -48,6 +48,7 @@ pub(super) struct SlotOutletChecks {
     slots_type: String,
     name_type: String,
     name_helper: String,
+    name_bounds: Vec<(String, String)>,
     infer: bool,
     merge_payloads: bool,
     condition_reads: crate::virtual_ts::expressions::SlotConditionReads,
@@ -88,13 +89,14 @@ impl SlotOutletChecks {
             }
             _ => Default::default(),
         };
-        let name_helper = slot_name_constraint_helper(summary);
-        let (slots_type, name_type) = slots_type_refs(summary, generic_parameters, &name_helper);
+        let name_helper = slot_name_type_alias(summary, "$SlotNameConstraint");
+        let (slots_type, name_type, name_bounds) = slots_type_refs(summary, generic_parameters);
         Self {
             by_scope,
             slots_type,
             name_type,
             name_helper,
+            name_bounds,
             infer,
             merge_payloads,
             condition_reads,
@@ -106,7 +108,13 @@ impl SlotOutletChecks {
     }
 
     pub(super) fn emit_helpers(&self, ts: &mut crate::virtual_ts::TextBuf) {
-        emit::emit_slot_outlet_helpers(ts, &self.by_scope, !self.infer, &self.name_helper);
+        emit::emit_slot_outlet_helpers(
+            ts,
+            &self.by_scope,
+            !self.infer,
+            &self.name_helper,
+            &self.name_bounds,
+        );
         if self.infers_slots() && self.merge_payloads {
             inference::emit_inferred_slot_helpers(ts);
         }
@@ -150,42 +158,46 @@ impl SlotOutletChecks {
 fn slots_type_refs(
     summary: &Croquis,
     generic_parameters: Option<&GenericParameters>,
-    constraint: &str,
-) -> (String, String) {
+) -> (String, String, Vec<(String, String)>) {
     let slots = crate::virtual_ts::generated_names::declared("$Slots");
     let Some(define_slots) = summary.macros.define_slots() else {
-        return (slots.clone(), slots);
+        return (slots.clone(), slots, Vec::new());
     };
     let mut payload = slots.clone();
     let mut names = slots;
+    let mut bounds = Vec::new();
     if let Some(generic) = generic_parameters {
         let parameters: Vec<String> = generic.parameter_names().map(String::from).collect();
         let slots_type = define_slots.type_args.as_deref().unwrap_or_default();
         if define_slots_type_requires_setup_scope(summary)
             || references_any_identifier(slots_type, &parameters)
         {
-            let bounds: Vec<String> = generic
-                .constraint_types("any")
-                .map(|bound| cstr!("{constraint}<{bound}>"))
+            let aliases: Vec<String> = parameters
+                .iter()
+                .enumerate()
+                .map(|(index, _)| slot_name_type_alias(summary, &cstr!("$SlotNameBound{index}")))
                 .collect();
-            names = cstr!("{payload}<{}>", bounds.join(", "));
+            bounds = aliases
+                .iter()
+                .cloned()
+                .zip(generic.constraint_types("any", &aliases))
+                .collect();
+            names = cstr!("{payload}<{}>", aliases.join(", "));
             payload = cstr!("{payload}<{}>", generic.names);
         }
     }
     if super::super::script_facts::contains_binding(summary, "slots") {
         payload = String::from("typeof slots");
     }
-    (payload, names)
+    (payload, names, bounds)
 }
 
-fn slot_name_constraint_helper(summary: &Croquis) -> String {
-    let mut name = crate::virtual_ts::generated_names::declared("$SlotNameConstraint");
+fn slot_name_type_alias(summary: &Croquis, base: &str) -> String {
+    let mut name = crate::virtual_ts::generated_names::declared_dynamic(base);
     let mut suffix = 0;
     while crate::virtual_ts::helpers::hygiene::authored_binding(summary, &name) {
         suffix += 1;
-        name = crate::virtual_ts::generated_names::declared_dynamic(&cstr!(
-            "$SlotNameConstraint_{suffix}"
-        ));
+        name = crate::virtual_ts::generated_names::declared_dynamic(&cstr!("{base}_{suffix}"));
     }
     name
 }
