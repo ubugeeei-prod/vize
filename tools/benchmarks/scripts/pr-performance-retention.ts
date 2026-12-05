@@ -72,14 +72,8 @@ export function sourceIdentity(root: string, expected: string) {
     "",
     "ignored foreign Cargo locks are not committed source inputs",
   );
-  const tracked = git(root, "ls-tree", "-r", "--name-only", "-z", "HEAD")
-    .split("\0")
-    .filter(Boolean);
-  const locks = tracked.filter((file) => basename(file) === "Cargo.lock").sort();
   const cliManifest = "crates/vize/Cargo.toml";
   const cliEntrypoint = "crates/vize/src/main.rs";
-  for (const file of [cliManifest, cliEntrypoint])
-    assert(tracked.includes(file), `CLI owner must be committed: ${file}`);
   const manifests = [
     "Cargo.toml",
     "Cargo.lock",
@@ -88,6 +82,23 @@ export function sourceIdentity(root: string, expected: string) {
     cliManifest,
     cliEntrypoint,
   ];
+  // identity() already proved a clean HEAD/index. Ask Git for every tracked lock
+  // and the exact build inputs instead of buffering every unrelated source path.
+  const tracked = git(
+    root,
+    "ls-files",
+    "--cached",
+    "-z",
+    "--",
+    "Cargo.lock",
+    ":(glob)**/Cargo.lock",
+    ...manifests,
+  )
+    .split("\0")
+    .filter(Boolean);
+  const locks = tracked.filter((file) => basename(file) === "Cargo.lock").sort();
+  for (const file of [cliManifest, cliEntrypoint])
+    assert(tracked.includes(file), `CLI owner must be committed: ${file}`);
   const files = Object.fromEntries(
     [...new Set([...locks, ...manifests])].sort().map((file) => {
       const location = join(root, file);

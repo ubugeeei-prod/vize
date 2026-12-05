@@ -32,7 +32,7 @@ function write(file: string, value: string | Buffer) {
 const writeJson = (file: string, value: unknown) => write(file, JSON.stringify(value));
 const readJson = (file: string) => JSON.parse(readFileSync(file, "utf8"));
 
-test("retention preserves original bytes, including incomplete producer output, without overwriting", (t) => {
+void test("retention preserves original bytes, including incomplete producer output, without overwriting", (t) => {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "vize-stock-retention-")));
   t.after(() => rmSync(root, { recursive: true }));
   for (const [name, bytes] of [
@@ -53,7 +53,7 @@ test("retention preserves original bytes, including incomplete producer output, 
   assert.throws(() => retainOriginalFile(join(root, "link"), join(root, "packet/link")));
 });
 
-test("the original report receipt map binds exact path, bytes, and complete contents", (t) => {
+void test("the original report receipt map binds exact path, bytes, and complete contents", (t) => {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "vize-stock-receipt-")));
   t.after(() => rmSync(root, { recursive: true }));
   const file = join(root, "base.json");
@@ -214,7 +214,7 @@ function fixture(t: { after(fn: () => void): void }) {
   return { root, workspace, evidence, custody, binary, env, reportPath, shas };
 }
 
-test("complete regular PR custody accepts exact Git sources and actual owning Cargo output", (t) => {
+void test("complete regular PR custody accepts exact Git sources and actual owning Cargo output", (t) => {
   const f = fixture(t);
   retainPrPerformanceEvidence("finish", f.env);
   const final = readJson(join(f.custody, "finish.json"));
@@ -226,7 +226,7 @@ test("complete regular PR custody accepts exact Git sources and actual owning Ca
     assert.deepEqual(readFileSync(join(f.custody, "elfs", `${role}-vize.elf`)), image);
 });
 
-test("both actual images and partial raw survive malformed metadata, then final JSON precedes rejection", (t) => {
+void test("both actual images and partial raw survive malformed metadata, then final JSON precedes rejection", (t) => {
   const f = fixture(t);
   write(f.reportPath, "{ corrupt report");
   write(join(f.evidence, "build/base.json"), "{ corrupt receipt");
@@ -251,7 +251,7 @@ test("both actual images and partial raw survive malformed metadata, then final 
   );
 });
 
-test("a missing owner image cannot be replaced with a forged receipt path", (t) => {
+void test("a missing owner image cannot be replaced with a forged receipt path", (t) => {
   const f = fixture(t);
   rmSync(f.binary("base"));
   const receiptPath = join(f.evidence, "build/base.json");
@@ -268,7 +268,7 @@ test("a missing owner image cannot be replaced with a forged receipt path", (t) 
   assert.deepEqual(readFileSync(join(f.custody, "elfs/head-vize.elf")), image);
 });
 
-test("new locks, changed committed locks, source swaps, and driver swaps are rejected", async (t) => {
+void test("new locks, changed committed locks, source swaps, and driver swaps are rejected", async (t) => {
   for (const mutation of [
     "new-lock",
     "ignored-lock",
@@ -298,7 +298,7 @@ test("new locks, changed committed locks, source swaps, and driver swaps are rej
   }
 });
 
-test("wrong Cargo owner, report receipt schema, or image bytes stay unqualified after retention", async (t) => {
+void test("wrong Cargo owner, report receipt schema, or image bytes stay unqualified after retention", async (t) => {
   for (const mutation of ["owner", "receipt-map", "changed-image", "non-elf"] as const) {
     await t.test(mutation, (t) => {
       const f = fixture(t);
@@ -345,7 +345,7 @@ test("wrong Cargo owner, report receipt schema, or image bytes stay unqualified 
   }
 });
 
-test("failed preparation and raw symlinks still preserve both originals and all safe partial raw", async (t) => {
+void test("failed preparation and raw symlinks still preserve both originals and all safe partial raw", async (t) => {
   for (const mutation of ["missing-prepare", "raw-symlink"] as const) {
     await t.test(mutation, (t) => {
       const f = fixture(t);
@@ -371,7 +371,7 @@ test("failed preparation and raw symlinks still preserve both originals and all 
   }
 });
 
-test("raw Cargo owner binds independently to the exact committed CLI manifest, entrypoint, and package", async (t) => {
+void test("raw Cargo owner binds independently to the exact committed CLI manifest, entrypoint, and package", async (t) => {
   for (const mutation of [
     "missing-manifest",
     "foreign-manifest",
@@ -448,5 +448,51 @@ test("raw Cargo owner binds independently to the exact committed CLI manifest, e
         "controlled partial raw\n",
       );
     });
+  }
+});
+
+void test("large unrelated committed inventories retain every exact lock without buffering the whole tree", (t) => {
+  const f = fixture(t);
+  const root = join(f.workspace, "head");
+  const prefix = `${"p".repeat(100)}/`.repeat(6);
+  for (let index = 0; index < 1800; index++)
+    write(join(root, prefix, `${index}-${"f".repeat(100)}.txt`), "unrelated\n");
+  execFileSync("git", ["-C", root, "add", "."]);
+  execFileSync("git", [
+    "-C",
+    root,
+    "-c",
+    "user.name=Controlled fixture",
+    "-c",
+    "user.email=fixture@example.invalid",
+    "-c",
+    "commit.gpgsign=false",
+    "-c",
+    "core.hooksPath=/dev/null",
+    "commit",
+    "--quiet",
+    "--no-verify",
+    "-m",
+    "test: unrelated source inventory",
+  ]);
+  const source = execFileSync("git", ["-C", root, "rev-parse", "HEAD"], {
+    encoding: "utf8",
+  }).trim();
+  const fullTree = execFileSync("git", ["-C", root, "ls-tree", "-r", "--name-only", "-z", "HEAD"], {
+    encoding: "utf8",
+    maxBuffer: 4 * 1024 * 1024,
+  });
+  assert(Buffer.byteLength(fullTree) > 1024 * 1024);
+  const expectedLocks = fullTree
+    .split("\0")
+    .filter((file) => file === "Cargo.lock" || file.endsWith("/Cargo.lock"))
+    .sort();
+  const identity = sourceIdentity(root, source);
+  assert.deepEqual(identity.locks, expectedLocks);
+  assert.deepEqual(identity.locks, ["Cargo.lock", "nested/Cargo.lock"]);
+  for (const lock of expectedLocks) {
+    const expected = execFileSync("git", ["-C", root, "show", `HEAD:${lock}`]);
+    assert(readFileSync(join(root, lock)).equals(expected));
+    assert.equal(identity.files[lock]?.sha256, digest(join(root, lock)));
   }
 });
