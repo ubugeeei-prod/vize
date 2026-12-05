@@ -1,0 +1,36 @@
+{
+  "source": "85a485547298f16f6c352ec35c98e237e3d60c71",
+  "run": 47467314680,
+  "job": 145507208837,
+  "artifact": 15910316452,
+  "artifactZipSha256": "d44ca84ed4f39f144b881f6fd5a3ac9d45eec7b5f852499a3fd86d252168a574",
+  "phaseResults": {
+    "paired-resources.log": [
+      "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2073 filtered out; finished in 0.04s"
+    ],
+    "original-sources.log": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2073 filtered out; finished in 0.08s"
+    ],
+    "controlled-parity.log": [
+      "test result: ok. 20 passed; 0 failed; 8 ignored; 0 measured; 2046 filtered out; finished in 0.01s"
+    ]
+  },
+  "resourceRows": [
+    "native editor checker empty cold=false baseline_ns=257 candidate_ns=236 slower=2/31 slowdown=-8.260% aa_spread=0.601% iterations=32",
+    "native_editor_checker_heap empty cold=true calls=9/9 peak=19108/19108",
+    "native editor checker empty cold=true baseline_ns=1062 candidate_ns=1030 slower=1/31 slowdown=-3.006% aa_spread=0.325% iterations=32",
+    "native_editor_checker_heap template-only cold=false calls=0/0 peak=0/0",
+    "native editor checker template-only cold=false baseline_ns=120 candidate_ns=101 slower=0/31 slowdown=-16.059% aa_spread=0.285% iterations=32",
+    "native_editor_checker_heap template-only cold=true calls=5/5 peak=17716/17716",
+    "native editor checker template-only cold=true baseline_ns=814 candidate_ns=790 slower=0/31 slowdown=-2.882% aa_spread=0.345% iterations=32",
+    "native_editor_checker_heap recovery cold=false calls=11/11 peak=17578/17578",
+    "native editor checker recovery cold=false baseline_ns=669 candidate_ns=663 slower=2/31 slowdown=-0.841% aa_spread=0.603% iterations=32",
+    "native_editor_checker_heap recovery cold=true calls=19/19 peak=35670/35670",
+    "native editor checker recovery cold=true baseline_ns=1406 candidate_ns=1390 slower=3/31 slowdown=-1.157% aa_spread=0.512% iterations=32",
+    "native_editor_checker_heap broken-sibling cold=false calls=21/21 peak=17984/17984",
+    "native editor checker broken-sibling cold=false baseline_ns=1445 candidate_ns=1463 slower=29/31 slowdown=+1.213% aa_spread=0.261% iterations=32",
+    "native editor checker broken-sibling cold=false baseline_ns=1454 candidate_ns=1471 slower=23/31 slowdown=+1.157% aa_spread=0.392% iterations=128"
+  ],
+  "classification": "All20 controlled laws and original corpus packets pass. Recovery hot/cold pass unchanged paired gate with equal allocations. Remaining broken-sibling hot gate fails +1.213%/AA.261 at32iterations and+1.157%/AA.392 at128reverse, slower29/31 and23/31. Allocations21/21 andpeak17984/17984 equal. Overall native performance qualification failed.",
+  "limitations": "Existing printed aggregate rows; no per-pair durations. Broken-sibling pre-existence is unclassified because original ae7 gate stopped at recovery. Later cases and across-edits resource phase remain unexecuted. No budget changes or discarded observations."
+}
