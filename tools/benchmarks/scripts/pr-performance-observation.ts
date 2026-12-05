@@ -10,6 +10,7 @@ import { collectLatencyStudy } from "./script-binding-latency-study.ts";
 import { collectCpuStudy } from "./script-binding-cpu-study.ts";
 import { collectInstructionStudy } from "./script-binding-instruction-study.ts";
 import { collectCheckAttribution } from "./script-binding-check-attribution.ts";
+import { collectProcessCpuStudy } from "./script-binding-process-cpu-study.ts";
 import { makeTasks, laneThresholdPercent } from "./compare-pr-lanes.ts";
 import { summarizeBenchmarkRuns } from "./compare-pr-results.ts";
 import { writeObservationReport } from "./pr-performance-observation-report.ts";
@@ -274,6 +275,8 @@ export function main(argv = process.argv.slice(2)) {
         "instruction-study-blocks",
         "cpu-study-pairs",
         "check-attribution-blocks",
+        "process-cpu-pairs",
+        "process-supervisor",
         "threshold-percent",
         "timeout-ms",
         "tasks",
@@ -305,6 +308,14 @@ export function main(argv = process.argv.slice(2)) {
     vueDir: optionalPath("vue-dir"),
     buildReceipts: optionalPath("build-receipts"),
   };
+  if (values["process-cpu-pairs"] !== undefined) {
+    collectProcessCpuStudy({
+      ...options,
+      supervisor: resolve(required("process-supervisor")),
+      pairs: Number(values["process-cpu-pairs"]),
+    });
+    return;
+  }
   if (values["check-attribution-blocks"] !== undefined) {
     collectCheckAttribution({ ...options, blocks: Number(values["check-attribution-blocks"]) });
     return;

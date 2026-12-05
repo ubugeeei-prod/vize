@@ -86,7 +86,7 @@ jobs:
         run: vp install --frozen-lockfile --prefer-offline
       - name: Validate measurement and source custody controls
         working-directory: driver
-        run: node --test tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts
+        run: node --test tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts tools/benchmarks/scripts/process-resource-stat.test.ts
       - name: Build normal source binaries in independent fresh targets
         run: . "${{ env.VIZE_CI_FILES }}/build-normal-source-binaries-in-independent-fresh-targets.sh"
       - name: Validate identical normal build recipes

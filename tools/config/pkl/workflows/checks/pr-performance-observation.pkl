@@ -103,7 +103,7 @@ jobs {
       new Dynamic {
         name = "Validate measurement and source custody controls"
         `working-directory` = "driver"
-        run = "node --test tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts"
+        run = "node --test tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts tools/benchmarks/scripts/process-resource-stat.test.ts"
       }
       new Dynamic {
         name = "Build normal source binaries in independent fresh targets"
