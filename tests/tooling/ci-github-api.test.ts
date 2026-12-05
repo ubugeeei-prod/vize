@@ -107,7 +107,8 @@ test("API writes send JSON and never retry a failed mutation", async (t) => {
     assert.equal(url, "https://api.github.com/repos/owner/repo/issues");
     assert.equal(init.method, "POST");
     assert.equal(new Headers(init.headers).get("Content-Type"), "application/json");
-    assert.deepEqual(JSON.parse(String(init.body)), { title: "report" });
+    assert.ok(typeof init.body === "string");
+    assert.deepEqual(JSON.parse(init.body), { title: "report" });
     return new Response("{}", { status: 503 });
   });
   const { api } = repositoryFromEnvironment({ GITHUB_REPOSITORY: "owner/repo", GH_TOKEN: "test" });
