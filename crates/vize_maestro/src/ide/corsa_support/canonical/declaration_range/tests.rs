@@ -47,7 +47,7 @@ fn unmapped_native_leading_comments_keep_the_whole_verbatim_declaration() {
             let prefix =
                 cstr!("// Unmapped generated module heading{ending}/* generated */{ending}");
             let (source, result, declaration, selection) = fixture(&body, &prefix);
-            let authored_start = source.find(&body).expect("authored function");
+            let authored_start = source.find(body.as_str()).expect("authored function");
             let expected = range(&source, authored_start, authored_start + body.len());
             assert_eq!(
                 map_declaration_range(&source, &result, declaration, selection),
