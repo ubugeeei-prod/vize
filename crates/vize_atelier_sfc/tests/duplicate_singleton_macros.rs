@@ -214,3 +214,33 @@ fn macro_like_text_nested_calls_and_multiple_models_are_not_duplicates() {
         );
     }
 }
+
+#[test]
+fn one_of_each_singleton_preserves_the_complete_ssr_module() {
+    let source = include_str!(
+        "../../../tests/_fixtures/differential/compiler/singleton-macro-calls/Layout.vue.txt"
+    );
+    let expected = include_str!(
+        "../../../tests/_fixtures/differential/compiler/singleton-macro-calls/module.expected.txt"
+    );
+    let parse = SfcParseOptions {
+        filename: "Layout.vue".into(),
+        ..Default::default()
+    };
+    let descriptor = parse_sfc(source, parse.clone()).expect("parse one-of-each control");
+    let result = compile_sfc(
+        &descriptor,
+        SfcCompileOptions {
+            parse,
+            template: TemplateCompileOptions {
+                ssr: true,
+                ..Default::default()
+            },
+            ..Default::default()
+        },
+    )
+    .expect("one of each singleton must remain valid");
+    assert_eq!(result.errors.len(), 0);
+    assert_eq!(result.warnings.len(), 0);
+    assert_eq!(result.code.as_str(), expected);
+}
