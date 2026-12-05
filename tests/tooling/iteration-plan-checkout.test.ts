@@ -174,6 +174,8 @@ function plan(
     env: {
       ...process.env,
       GITHUB_EVENT_NAME: event,
+      RELEASE_QUALIFICATION: "false",
+      GITHUB_REF: "refs/heads/main",
       EVENT_BASE_SHA: source.eventBase,
       GITHUB_SHA: source.head,
       PR_HEAD_SHA: source.prHead,
@@ -183,6 +185,28 @@ function plan(
   });
   return { result, output, summary };
 }
+
+test("ambient release inputs cannot change the ordinary checkout fixture", () => {
+  const observed = spawnSync(
+    process.execPath,
+    [
+      "--test",
+      "--test-name-pattern=the actual iteration-plan checkout",
+      fileURLToPath(import.meta.url),
+    ],
+    {
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        RELEASE_QUALIFICATION: "true",
+        GITHUB_REF: "refs/heads/release/v0.844.0",
+        NODE_TEST_CONTEXT: undefined,
+      },
+    },
+  );
+  assert.equal(observed.status, 0, observed.stdout + observed.stderr);
+  assert.match(observed.stdout, /the actual iteration-plan checkout preserves complete planning/);
+});
 
 await test("the actual iteration-plan checkout preserves complete planning from its runtime closure", async (t) => {
   const scratch = mkdtempSync(join(tmpdir(), "vize-iteration-checkout-"));
