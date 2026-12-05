@@ -130,7 +130,8 @@ void test("mixed Patina source preserves every actual Rust, JS, native and featu
   const mixed = request([path, ledger]);
   assert.deepEqual(before.rust.packages, ["vize", "vize_maestro", "vize_patina", "vize_vitrine"]);
   assert.equal(before.js.native, true);
-  assert.deepEqual(before.native.deferred, ["lsp"]);
+  assert.equal(before.native.run, true);
+  assert.deepEqual(before.native.matrix.lane, ["lsp"]);
   assert.deepEqual(mixed, { ...before, source: { ...before.source, tooling: true } });
 });
 
