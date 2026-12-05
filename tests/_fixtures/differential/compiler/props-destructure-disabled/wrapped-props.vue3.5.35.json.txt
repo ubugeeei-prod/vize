@@ -1,0 +1,32 @@
+{
+  "version": "3.5.35",
+  "source": "<script setup lang=\"ts\">\nimport { ref as r, reactive, readonly, shallowReadonly, toRefs, shallowReactive } from \"vue\"\nimport { external } from \"./external\"\nimport store from \"./store\"\nimport Child from \"./Child.vue\"\nconst importedRef = r(0)\nconst unimportedRef = ref(0)\nlet mutableReactive = reactive({})\nconst readonlyValue = readonly({})\nconst shallowReadonlyValue = shallowReadonly({})\nconst refs = toRefs({})\nconst shallow = shallowReactive({})\nconst n = 1 + 2\nconst object = {}\ndeclare const ambient: string\nconst { prop } = defineProps<{ prop: string }>() as any\n</script>\n<template>{{ importedRef }}{{ unimportedRef }}{{ mutableReactive }}{{ prop }}</template>",
+  "script": "import { defineComponent as _defineComponent } from 'vue'\nimport { toDisplayString as _toDisplayString, unref as _unref } from \"vue\"\n\nimport { ref as r, reactive, readonly, shallowReadonly, toRefs, shallowReactive } from \"vue\"\nimport { external } from \"./external\"\nimport store from \"./store\"\nimport Child from \"./Child.vue\"\nconst n = 1 + 2\ndeclare const ambient: string\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Wrapped',\n  props: {\n    prop: { type: String, required: true }\n  },\n  setup(__props: any) {\n\nconst importedRef = r(0)\nconst unimportedRef = ref(0)\nlet mutableReactive = reactive({})\nconst readonlyValue = readonly({})\nconst shallowReadonlyValue = shallowReadonly({})\nconst refs = toRefs({})\nconst shallow = shallowReactive({})\nconst object = {}\n\n\nreturn (_ctx: any,_cache: any) => {\n  return _toDisplayString(importedRef.value) + _toDisplayString(_unref(unimportedRef)) + _toDisplayString(_unref(mutableReactive)) + _toDisplayString(__props.prop)\n}\n}\n\n})",
+  "bindings": {
+    "r": "setup-const",
+    "reactive": "setup-const",
+    "readonly": "setup-const",
+    "shallowReadonly": "setup-const",
+    "toRefs": "setup-const",
+    "shallowReactive": "setup-const",
+    "external": "setup-maybe-ref",
+    "store": "setup-maybe-ref",
+    "Child": "setup-const",
+    "importedRef": "setup-ref",
+    "unimportedRef": "setup-maybe-ref",
+    "mutableReactive": "setup-let",
+    "readonlyValue": "setup-maybe-ref",
+    "shallowReadonlyValue": "setup-maybe-ref",
+    "refs": "setup-maybe-ref",
+    "shallow": "setup-maybe-ref",
+    "n": "literal-const",
+    "object": "setup-const",
+    "prop": "props"
+  },
+  "runtimeControl": {
+    "source": "<script setup lang=\"ts\">const { count } = defineProps<{ count: number }>() as any;</script><template><p>{{ count }}</p></template>",
+    "script": "import { defineComponent as _defineComponent } from 'vue'\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'Wrapped',\n  props: {\n    count: { type: Number, required: true }\n  },\n  setup(__props: any, { expose: __expose }) {\n  __expose();\n\nconst __returned__ = {  }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n})",
+    "template": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<p${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate($props.count)\n  }</p>`)\n}",
+    "html": "<p>7</p>"
+  }
+}

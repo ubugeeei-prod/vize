@@ -4,6 +4,17 @@ use serde_json::{Value, json};
 use vize_atelier_core::{CodegenOptions, options::CustomElementMatcher};
 use vize_atelier_sfc::{PadOption, PropsDestructure, SfcCompileOptions, SfcParseOptions};
 
+/// Replay the immutable archived False option, independently of current defaults.
+pub fn archived_compile_options() -> SfcCompileOptions {
+    SfcCompileOptions {
+        script: vize_atelier_sfc::ScriptCompileOptions {
+            props_destructure: PropsDestructure::False,
+            ..Default::default()
+        },
+        ..Default::default()
+    }
+}
+
 fn parse(options: &SfcParseOptions) -> Result<Value, &'static str> {
     if options.template_parse_options.is_some() {
         return Err("profile does not support a custom template parser");

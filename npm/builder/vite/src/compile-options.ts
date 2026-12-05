@@ -91,6 +91,9 @@ export function buildCompileFileOptions(
     ...(options.templateSourceMap ? { templateSourceMap: true } : {}),
     scopeId: `data-v-${scopeId}`,
     styleTrim: options.styleTrim,
+    ...(options.propsDestructure === undefined
+      ? {}
+      : { propsDestructure: options.propsDestructure }),
     ...(options.templateCacheHandlers === undefined
       ? {}
       : { templateCacheHandlers: options.templateCacheHandlers }),
@@ -148,6 +151,9 @@ export function buildCompileBatchOptions(options: CompileBatchOptions): BatchCom
     // be served entries compiled without them (#3399).
     includeSourceMap: options.sourceMap,
     styleTrim: options.styleTrim,
+    ...(options.propsDestructure === undefined
+      ? {}
+      : { propsDestructure: options.propsDestructure }),
     ...(options.templateCacheHandlers === undefined
       ? {}
       : { templateCacheHandlers: options.templateCacheHandlers }),

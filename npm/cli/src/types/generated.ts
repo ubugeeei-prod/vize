@@ -68,6 +68,15 @@ export interface VizeConfig {
  */
 export interface CompilerConfig {
   /**
+   * Script setup compiler options
+   */
+  script?: {
+    /**
+     * Reactive prop reads by default; false keeps JavaScript destructuring, error rejects it
+     */
+    propsDestructure?: boolean | "error";
+  };
+  /**
    * Compilation mode
    */
   mode?: "module" | "function";

@@ -95,6 +95,14 @@ fn compiler_bindings_and_inline_reads_match_vue_3_5_35() {
             .collect::<BTreeMap<_, _>>();
 
         assert_eq!(actual, fixture.reference_bindings, "{}", fixture.id);
-        insta::assert_snapshot!(fixture.id.as_str(), result.code.as_str());
+        // The outer TS assertion is still a real macro. Its runtime props were
+        // previously missing despite the already-correct binding metadata.
+        // Keep the old full snapshot archived and compare the complete successor.
+        let snapshot = if fixture.id == "vue-walk-declaration-rules" {
+            "vue-walk-declaration-rules-props-wrapper"
+        } else {
+            fixture.id.as_str()
+        };
+        insta::assert_snapshot!(snapshot, result.code.as_str());
     }
 }

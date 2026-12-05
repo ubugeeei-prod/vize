@@ -19,6 +19,8 @@ mod module_trace;
 mod normal_script;
 pub(crate) mod output_module;
 mod prelude;
+#[cfg(test)]
+mod props_destructure_tests;
 mod props_rest;
 mod script_component;
 mod script_context;
@@ -183,6 +185,7 @@ fn compile_sfc_inner_with_dependency_capture(
                 &sources.content,
                 &options.template,
                 is_vapor,
+                runs.setup.as_ref(),
             )?;
             setup_component::emit(
                 &prelude,
