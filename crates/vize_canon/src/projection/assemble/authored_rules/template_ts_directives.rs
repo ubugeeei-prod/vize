@@ -107,92 +107,97 @@ fn leading_directive(expression: &str, base: usize) -> Option<Directive> {
     }
     let source = vize_l0::SourceRoot::new(expression).ok()?;
     let allocator = oxc_allocator::Allocator::default();
-    let program =
-        AuthoredProgram::parse_oxc(&allocator, source.whole_block(), oxc_span::SourceType::ts());
-    let parsed = program.parsed();
-    if parsed.panicked || !parsed.diagnostics.is_empty() {
-        return None;
-    }
-    let mut cursor = 0;
-    let mut owner = None;
-    loop {
-        let rest = expression.get(cursor..)?;
-        let trimmed = rest.trim_start_matches(is_js_whitespace);
-        cursor += rest.len() - trimmed.len();
-        let (body, end, block) = if let Some(after) = trimmed.strip_prefix("//") {
-            let length = after.find(is_line_terminator).unwrap_or(after.len());
-            (after.get(..length)?, cursor + 2 + length, false)
-        } else if let Some(after) = trimmed.strip_prefix("/*") {
-            let length = after.find("*/")?;
-            (after.get(..length)?, cursor + 2 + length + 2, true)
-        } else {
-            break;
-        };
-        let recognized = if block {
-            // The native scanner recognizes directives only on the comment's
-            // final physical line, after optional slash/star prefix characters.
-            let last_line = body.rsplit(is_line_terminator).next()?;
-            directive_kind(
-                last_line
-                    .trim_start_matches(is_js_whitespace)
-                    .trim_start_matches(['/', '*'])
-                    .trim_start_matches(is_js_whitespace),
-            )
-        } else {
-            directive_kind(
-                body.strip_prefix('/')
-                    .unwrap_or(body)
-                    .trim_start_matches(is_js_whitespace),
-            )
-        };
-        if let Some(expect) = recognized {
-            owner = Some((cursor..end, expect));
-        }
-        cursor = end;
-    }
-    let (comment, expect) = owner?;
-    // The leading-comment walk admits only whitespace and complete comments
-    // between this directive and the first code token. TypeScript permits
-    // blank lines and explanatory comments here; later code lines are separate.
-    let (line_start, terminator) = expression
-        .get(..cursor)?
-        .char_indices()
-        .rev()
-        .find(|(_, c)| is_line_terminator(*c))?;
-    let target_start = line_start + terminator.len_utf8();
-    if comment.end >= target_start {
-        return None;
-    }
-    let after_comment = expression.get(comment.end..target_start)?;
-    let (newline, terminator) = after_comment
-        .char_indices()
-        .find(|(_, c)| is_line_terminator(*c))?;
-    // Native lookup walks backward from the line BEFORE the diagnostic:
-    // blank and // lines are transparent; block-comment lines are barriers.
-    // Comments on the target line itself cannot block its own directive.
-    for line in after_comment
-        .get(newline + terminator.len_utf8()..)?
-        .split(is_line_terminator)
-    {
-        let line = line.trim_matches(is_js_whitespace);
-        if !line.is_empty() && !line.starts_with("//") {
-            return None;
-        }
-    }
-    let target_end = cursor
-        + expression
-            .get(cursor..)?
-            .find(is_line_terminator)
-            .unwrap_or(expression.len() - cursor);
-    if cursor >= target_end {
-        return None;
-    }
-    Some(Directive {
-        comment: base + comment.start..base + comment.end,
-        target: base + target_start..base + target_end,
-        expect,
-        consumed: false,
-    })
+    AuthoredProgram::with_oxc(
+        &allocator,
+        source.whole_block(),
+        oxc_span::SourceType::ts(),
+        |program| {
+            let parsed = program.parsed();
+            if parsed.panicked || !parsed.diagnostics.is_empty() {
+                return None;
+            }
+            let mut cursor = 0;
+            let mut owner = None;
+            loop {
+                let rest = expression.get(cursor..)?;
+                let trimmed = rest.trim_start_matches(is_js_whitespace);
+                cursor += rest.len() - trimmed.len();
+                let (body, end, block) = if let Some(after) = trimmed.strip_prefix("//") {
+                    let length = after.find(is_line_terminator).unwrap_or(after.len());
+                    (after.get(..length)?, cursor + 2 + length, false)
+                } else if let Some(after) = trimmed.strip_prefix("/*") {
+                    let length = after.find("*/")?;
+                    (after.get(..length)?, cursor + 2 + length + 2, true)
+                } else {
+                    break;
+                };
+                let recognized = if block {
+                    // The native scanner recognizes directives only on the comment's
+                    // final physical line, after optional slash/star prefix characters.
+                    let last_line = body.rsplit(is_line_terminator).next()?;
+                    directive_kind(
+                        last_line
+                            .trim_start_matches(is_js_whitespace)
+                            .trim_start_matches(['/', '*'])
+                            .trim_start_matches(is_js_whitespace),
+                    )
+                } else {
+                    directive_kind(
+                        body.strip_prefix('/')
+                            .unwrap_or(body)
+                            .trim_start_matches(is_js_whitespace),
+                    )
+                };
+                if let Some(expect) = recognized {
+                    owner = Some((cursor..end, expect));
+                }
+                cursor = end;
+            }
+            let (comment, expect) = owner?;
+            // The leading-comment walk admits only whitespace and complete comments
+            // between this directive and the first code token. TypeScript permits
+            // blank lines and explanatory comments here; later code lines are separate.
+            let (line_start, terminator) = expression
+                .get(..cursor)?
+                .char_indices()
+                .rev()
+                .find(|(_, c)| is_line_terminator(*c))?;
+            let target_start = line_start + terminator.len_utf8();
+            if comment.end >= target_start {
+                return None;
+            }
+            let after_comment = expression.get(comment.end..target_start)?;
+            let (newline, terminator) = after_comment
+                .char_indices()
+                .find(|(_, c)| is_line_terminator(*c))?;
+            // Native lookup walks backward from the line BEFORE the diagnostic:
+            // blank and // lines are transparent; block-comment lines are barriers.
+            // Comments on the target line itself cannot block its own directive.
+            for line in after_comment
+                .get(newline + terminator.len_utf8()..)?
+                .split(is_line_terminator)
+            {
+                let line = line.trim_matches(is_js_whitespace);
+                if !line.is_empty() && !line.starts_with("//") {
+                    return None;
+                }
+            }
+            let target_end = cursor
+                + expression
+                    .get(cursor..)?
+                    .find(is_line_terminator)
+                    .unwrap_or(expression.len() - cursor);
+            if cursor >= target_end {
+                return None;
+            }
+            Some(Directive {
+                comment: base + comment.start..base + comment.end,
+                target: base + target_start..base + target_end,
+                expect,
+                consumed: false,
+            })
+        },
+    )
 }
 
 fn is_line_terminator(c: char) -> bool {

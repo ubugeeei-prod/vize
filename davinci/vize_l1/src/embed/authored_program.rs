@@ -14,6 +14,31 @@ pub struct AuthoredProgram<'a> {
     parsed: ParserReturn<'a>,
 }
 
+/// A sealed read-only view of one complete stock Program owned by L1's scope.
+/// The parser borrow cannot escape the higher-ranked observation callback.
+pub struct AuthoredProgramView<'p, 'a> {
+    block: SourceBlock<'a>,
+    source_type: SourceType,
+    parsed: &'p ParserReturn<'a>,
+}
+
+impl<'p, 'a> AuthoredProgramView<'p, 'a> {
+    #[must_use]
+    pub const fn block(&self) -> SourceBlock<'a> {
+        self.block
+    }
+
+    #[must_use]
+    pub const fn source_type(&self) -> SourceType {
+        self.source_type
+    }
+
+    #[must_use]
+    pub const fn parsed(&self) -> &'p ParserReturn<'a> {
+        self.parsed
+    }
+}
+
 impl<'a> AuthoredProgram<'a> {
     #[must_use]
     pub fn parse(arena: &'a Allocator, block: SourceBlock<'a>, source_type: SourceType) -> Self {
@@ -39,6 +64,26 @@ impl<'a> AuthoredProgram<'a> {
             source_type,
             parsed,
         }
+    }
+
+    /// Observe a whole original Program without returning its ownership carrier.
+    ///
+    /// L1 owns the standalone ParserReturn until the complete reader finishes.
+    /// The checked block and requested profile remain attached in a sealed view,
+    /// while an unused view needs no materialized owner metadata beside the AST.
+    #[inline]
+    pub fn with_oxc<R>(
+        arena: &'a oxc_allocator::Allocator,
+        block: SourceBlock<'a>,
+        source_type: SourceType,
+        read: impl for<'p> FnOnce(AuthoredProgramView<'p, 'a>) -> R,
+    ) -> R {
+        let parsed = Parser::new(arena, block.source(), source_type).parse();
+        read(AuthoredProgramView {
+            block,
+            source_type,
+            parsed: &parsed,
+        })
     }
 
     #[must_use]
