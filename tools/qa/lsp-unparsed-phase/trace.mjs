@@ -37,7 +37,16 @@ const receipt={
   originalNativeUpstream:'2bd066d87f5bafd315be9f40889d0a60b9e58e0b',
   qualifiedNativeUpstream:'d6c4afddb2c55f4a9dea7b59293a99a8fdea1799',
   rust:execFileSync('rustc',['-Vv'],{encoding:'utf8'}),hosts,observations:[],
+  cargo:execFileSync('cargo',['-Vv'],{encoding:'utf8'}),
+  rustupToolchain:process.env.RUSTUP_TOOLCHAIN,
+  testInvocation:'cargo test --lib default test profile (not Nextest)',
 };
+assert.equal(receipt.rustupToolchain,'1.100.1');
+assert(receipt.rust.startsWith('rustc 1.100.1 '));
+assert(receipt.cargo.startsWith('cargo 1.100.1 '));
+console.log(JSON.stringify({source,driverSha:receipt.driverSha,rust:receipt.rust,
+  cargo:receipt.cargo,rustupToolchain:receipt.rustupToolchain,
+  testInvocation:receipt.testInvocation,hosts:hosts.map(({label,sha256})=>({label,sha256}))},null,2));
 const target='crates/vize_maestro/src/ide/diagnostics/editor_unparsed_script_tests.rs';
 const before=fs.readFileSync(target),observer=fs.readFileSync(path.join(driver,'observe.rs'));
 assert(!before.includes(Buffer.from('qa_observe_unparsed_native_phase')));
