@@ -1,4 +1,4 @@
-use super::{ANIMATION_PATTERN, KEYFRAMES_PATTERN, code_mask};
+use super::{ANIMATION_PATTERN, KEYFRAMES_PATTERN, code_mask, contains_keyframe_keyword};
 use regex::Regex;
 
 fn capture_ranges(pattern: &Regex, input: &str) -> Vec<Vec<Option<(usize, usize)>>> {
@@ -37,6 +37,10 @@ fn ascii_patterns_preserve_unicode_reference_capture_ranges() {
         assert_eq!(mask.len(), css.len());
         assert!(mask.is_ascii());
         let mask = std::str::from_utf8(&mask).expect("ASCII mask");
+        if keyframes.is_match(mask) {
+            assert!(contains_keyframe_keyword(css));
+            assert!(mask.as_bytes().contains(&b'@'));
+        }
         assert_eq!(
             capture_ranges(optimized_keyframes, mask),
             capture_ranges(&keyframes, mask),
@@ -47,5 +51,37 @@ fn ascii_patterns_preserve_unicode_reference_capture_ranges() {
             capture_ranges(&animation, mask),
             "animation capture offsets for {css}"
         );
+    }
+}
+
+#[test]
+fn keyword_prefilter_accepts_every_ascii_case_and_vendor_variant() {
+    for bits in 0..512 {
+        let word: std::string::String = b"keyframes"
+            .iter()
+            .enumerate()
+            .map(|(index, byte)| {
+                char::from(if bits & (1 << index) == 0 {
+                    *byte
+                } else {
+                    byte.to_ascii_uppercase()
+                })
+            })
+            .collect();
+        for vendor in ["", "-webkit-", "-moz-", "-o-"] {
+            let css = format!("@{vendor}{word} spin {{to {{opacity: 0}}}}");
+            assert!(contains_keyframe_keyword(&css), "{css}");
+        }
+    }
+    for css in [
+        "",
+        "k",
+        "K",
+        "keyframe",
+        "Keyframe",
+        "keyframeſ",
+        "Keyframes",
+    ] {
+        assert!(!contains_keyframe_keyword(css), "{css}");
     }
 }

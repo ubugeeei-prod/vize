@@ -62,17 +62,31 @@ fn ident_byte(byte: u8) -> bool {
     byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-'
 }
 
+fn contains_keyframe_keyword(css: &str) -> bool {
+    let bytes = css.as_bytes();
+    memchr::memchr2_iter(b'k', b'K', bytes).any(|start| {
+        bytes
+            .get(start..start + b"keyframes".len())
+            .is_some_and(|word| word.eq_ignore_ascii_case(b"keyframes"))
+    })
+}
+
 pub(crate) fn scope_keyframes(css: &str, scope_id: &str) -> String {
-    // The mask cannot introduce an at-sign, so no keyframe match is possible.
-    if !css.as_bytes().contains(&b'@') {
+    // Masking cannot introduce an at-sign or any ASCII keyword byte. Check
+    // the literal before allocating a mask, including for unrelated at-rules.
+    if !css.as_bytes().contains(&b'@') || !contains_keyframe_keyword(css) {
+        return css.into();
+    }
+    let suffix = scope_id.strip_prefix("data-v-").unwrap_or(scope_id);
+    // Both patterns see only this ASCII mask; Unicode expansion cannot add a match.
+    let mask = code_mask(css);
+    // At-signs occurring only inside comments or strings cannot start keyframes.
+    if !mask.contains(&b'@') {
         return css.into();
     }
     let Some(keyframes_pattern) = KEYFRAMES_PATTERN.as_ref() else {
         return css.into();
     };
-    let suffix = scope_id.strip_prefix("data-v-").unwrap_or(scope_id);
-    // Both patterns see only this ASCII mask; Unicode expansion cannot add a match.
-    let mask = code_mask(css);
     let mask = std::str::from_utf8(&mask).unwrap_or_default();
     let mut names = Vec::<&str>::new();
     let mut edits = Vec::<(usize, usize, String)>::new();

@@ -191,7 +191,7 @@ function measure() {
         resource,
         binary.path,
         shape,
-        mode === "normal" ? "2048" : "64",
+        mode === "normal" ? "32768" : "64",
       ],
       {
         encoding: "utf8",
