@@ -4,7 +4,7 @@ title: Standalone CLI performance
 
 # Standalone CLI performance
 
-**Vize 0.846.0 uses 17.5–31.4% less CPU in seven scoped-CSS single-file build cases than 0.845.0.** These measurements use the published Linux GNU CLI binaries on Blacksmith, with identical compiled output. Peak child RSS decreases by 3.7–12.0% across the build cases.
+**The Vize 0.846.0 standalone Rust CLI uses 17.5–31.4% less CPU in seven scoped-CSS single-file build cases than 0.845.0.** These measurements directly execute the published Linux GNU `vize` binaries on Blacksmith, with identical compiled output. Peak child RSS decreases by 3.7–12.0% across the build cases.
 
 Each observation starts a new process and writes one compiled SFC to disk. This measures the short standalone `vize build` path with a warm filesystem, one CPU and `--threads 1`. It does not measure an entire Vite/Nuxt application build or an already-running compiler.
 

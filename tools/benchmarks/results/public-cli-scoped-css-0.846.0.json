@@ -47,7 +47,8 @@
     "sameJobObserverControls": 51,
     "filesystem": "warm; new CLI process on every observation; semantic process state absent",
     "equality": "All compiled JS bytes, full ordered lint JSON, and formatted Vue bytes identical across versions; inputs restored before every invocation",
-    "scope": "Seven single-SFC disk-output builds plus unchanged lint/fmt controls, one CPU, actual public Linux GNU shipping binaries. Ranges describe three per-run medians of nine paired ratios; not confidence intervals or pooled measurements. No whole-app build or all-platform speed claim."
+    "scope": "Seven single-SFC disk-output builds plus unchanged lint/fmt controls, one CPU, actual public Linux GNU shipping binaries. Ranges describe three per-run medians of nine paired ratios; not confidence intervals or pooled measurements. No whole-app build or all-platform speed claim.",
+    "entryPoint": "Direct published Rust ELF executable from the GitHub release archive"
   },
   "rows": [
     {

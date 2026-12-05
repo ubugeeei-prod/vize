@@ -4,7 +4,7 @@
 <style>:root{--ink:#121212;--muted:#5a5750;--rule:#c6c2b6;--paper:#f4f1e9}text{font:18px 'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP',system-ui,sans-serif;fill:var(--ink)}.headline{font-size:26px;font-weight:600;letter-spacing:-.5px}.meta{font:13px 'JetBrains Mono',ui-monospace,monospace;fill:var(--muted)}.rule{stroke:var(--rule)}.range{stroke:var(--ink);stroke-width:3;stroke-linecap:round}.dot{fill:var(--ink)}.paper{fill:var(--paper)}@media(prefers-color-scheme:dark){:root{--ink:#e8e4dc;--muted:#aba79e;--rule:#4b4942;--paper:#141414}}</style>
 <rect class="paper" width="560" height="1010"/><path class="rule" d="M24 16.5H536"/>
 <text class="headline" x="24" y="54">Scoped builds, less CPU</text>
-<text class="meta" x="24" y="82">0.845.0 → 0.846.0 / PUBLIC LINUX GNU CLI / 1 CPU</text>
+<text class="meta" x="24" y="82">0.845.0 → 0.846.0 / RUST CLI / LINUX GNU / 1 CPU</text>
 <text class="meta" x="24" y="104">3 BLACKSMITH RUNS / 9 PAIRS PER CASE PER RUN</text>
 <text class="meta" x="24" y="130">CPU RATIO / 0.845.0 = 1.0× / LOWER IS BETTER</text>
 <text x="24" y="186">Plain scoped CSS</text>
