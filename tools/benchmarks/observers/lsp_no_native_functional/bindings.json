@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "source_head": "8d350472479f5f000d5802140a124db528058d93",
+  "source_merge": "58c987e1379a2a9724e21a5fb7b701d42028c79a",
+  "source_tree": "e70e50ea6eed9eb466c813bdce82acf2bfd2bf8c",
+  "source_parents": [
+    "75e588f06dd0a0eabacf0945c560d2a60d55fda4",
+    "8d350472479f5f000d5802140a124db528058d93"
+  ],
+  "native_owning_check": 47498072852,
+  "native_owning_attempt": 1,
+  "mode": "maestro-no-native-with-glyph",
+  "cargo_features_exact": [
+    "glyph"
+  ],
+  "cargo_base_args": [
+    "test",
+    "--locked",
+    "--profile",
+    "ci",
+    "-p",
+    "vize_maestro",
+    "--no-default-features",
+    "--features",
+    "glyph",
+    "--lib",
+    "--message-format=json-render-diagnostics"
+  ],
+  "source_files": [
+    {
+      "path": "crates/vize_maestro/src/document.rs",
+      "bytes": 312,
+      "sha256": "eba5f5e08180bfd7991131072cb9d4aeb6632e373da79db8c1c3c10abc85d784"
+    },
+    {
+      "path": "crates/vize_maestro/src/document/store.rs",
+      "bytes": 17634,
+      "sha256": "71601ae132880746433b91467abcdec55902d0cdc5e13a3c5890658855d167bc"
+    },
+    {
+      "path": "crates/vize_maestro/src/document/store/position.rs",
+      "bytes": 3568,
+      "sha256": "3d6397663c378e0259e64a852fda06ae6b7bda3cf2d1998c14c780e467b49179"
+    },
+    {
+      "path": "crates/vize_maestro/src/document/store/snapshot_tests.rs",
+      "bytes": 5633,
+      "sha256": "3f7d7bf215233142fcc306a4059694ade61009a1e57ca702ca25efd2ac20a5c4"
+    },
+    {
+      "path": "crates/vize_maestro/src/document/store/unopened.rs",
+      "bytes": 610,
+      "sha256": "3975dbe4a428788efd8640d580e7183741e1de182d44a9aadbcb488e6c11be4b"
+    },
+    {
+      "path": "crates/vize_maestro/src/ide/context.rs",
+      "bytes": 15833,
+      "sha256": "fab16db63a9db3bf44756c9a752b82f888ac95f3591630ee7aa785f14b6964b6"
+    },
+    {
+      "path": "crates/vize_maestro/src/ide/context/tests.rs",
+      "bytes": 17949,
+      "sha256": "b0f93b662598c5917d7c12564d3b85dd3a71373530a2fb5469f105a564c7e40b"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/handlers.rs",
+      "bytes": 19676,
+      "sha256": "2ac81182d52775db18127ae122af5d627664959247409f9cd6dbc0e87f281def"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/handlers/references.rs",
+      "bytes": 2564,
+      "sha256": "701dec7130f5cb6053003583a82b4c815ecb2d48b0a77805cb6846f01fac397b"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/state/native_navigation_answers.rs",
+      "bytes": 7948,
+      "sha256": "432c69e5443c277a5ac93810e8e3f231725f9eb727bab65911ccccca8ca1bf7f"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/state/virtual_docs.rs",
+      "bytes": 17390,
+      "sha256": "9647b8334007f2693bdee11b961dc1195ab939aec62761a53d783e3f1aa13ab6"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/state/virtual_docs/cache.rs",
+      "bytes": 5590,
+      "sha256": "e781101df2e7c2dd3bf1aa48d113eae0ac84314c3cdccb0bf1afc39619196174"
+    },
+    {
+      "path": "crates/vize_maestro/src/server/state/virtual_docs/cache/tests.rs",
+      "bytes": 18626,
+      "sha256": "56c7d005155492ef5058fa4eb17f86a10d511d660e0091602beb60674527698a"
+    },
+    {
+      "path": "Cargo.lock",
+      "bytes": 132481,
+      "sha256": "4a14a7573c5feff07aaf0fbb289be93f0c7b25b997762e90bdbc39fa88fac947"
+    },
+    {
+      "path": "crates/vize_maestro/Cargo.toml",
+      "bytes": 7313,
+      "sha256": "c3ab53bd66049d5253dca8ffbad6ad643f46ac64985e8107608b98627c3b63ae"
+    },
+    {
+      "path": "Cargo.toml",
+      "bytes": 14297,
+      "sha256": "121832cbefcf1444b22ac51b9d10519bcb3390979cbecd1025f747553656496c"
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "bytes": 133,
+      "sha256": "5c4f5d5814e976d73b393237363dee5bd8c422e901b7a3dcd4c2cffef42049d7"
+    }
+  ],
+  "required_test_suffixes": [
+    "ide::context::tests::positioned_cache_capture_rejects_a_pending_source_before_production",
+    "ide::context::tests::positioned_context_shares_one_utf16_exact_revision_across_an_edit",
+    "server::state::virtual_docs::cache::tests::a_warm_projection_overtaken_by_an_edit_uses_the_whole_current_source",
+    "server::state::virtual_docs::cache::tests::another_project_consuming_the_pending_claim_cannot_authorize_old_facts",
+    "server::state::virtual_docs::cache::tests::equal_version_and_bytes_from_a_foreign_or_reopened_document_keep_distinct_owners",
+    "server::state::virtual_docs::cache::tests::a_stale_producer_cannot_replace_or_remove_a_newer_projection",
+    "server::state::virtual_docs::cache::tests::an_unowned_producer_cannot_remove_a_newly_opened_documents_facts",
+    "server::state::virtual_docs::cache::tests::an_explicit_unopened_source_replaces_the_closed_owners_cache"
+  ],
+  "native_only_test_suffixes": [
+    "positioned_revision_capture_returns_owned_source_without_a_map_guard",
+    "invalid_utf16_position_cannot_mint_a_revision_token",
+    "a_position_snapshot_does_not_lend_its_projection_to_a_reopened_owner",
+    "an_independent_store_with_the_same_uri_version_and_bytes_has_a_foreign_token",
+    "a_token_for_another_uri_cannot_lend_cached_facts_or_claim_production",
+    "a_valid_publication_before_the_late_read_is_reused_without_claiming_production",
+    "a_newer_publication_during_classification_is_reused_before_any_new_claim",
+    "an_owner_changed_after_a_late_miss_is_revalidated_before_claiming",
+    "an_unowned_packet_cannot_authorize_a_captured_open_or_reopened_owner",
+    "positioned_warm_and_cold_paths_remove_one_document_get_without_extra_cache_gets"
+  ],
+  "qualified": false,
+  "cargo_target_policy": "fresh RUNNER_TEMP path; source profile ci unchanged",
+  "cargo_source_context": "Cargo child GITHUB_SHA=source_merge, original driver event SHA retained separately; other environment inherited"
+}
