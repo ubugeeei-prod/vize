@@ -1,6 +1,7 @@
 import { writeVueConfigFixture } from "./support/vue-config-fixture.ts";
 import {
   currentRuleDocumentationJson,
+  currentRuleDocumentationPacket,
   currentRuleDocumentationPlain,
 } from "./support/current-rule-documentation.ts";
 import assert from "node:assert/strict";
@@ -160,14 +161,17 @@ await test(
           ...jsonMessages[0],
           message: `[vize:${rule}] ${message(name)}`,
         }));
-        assert.deepEqual(json, [
-          {
-            file: "DocsExample.vue",
-            messages: expectedMessages,
-            errorCount: 0,
-            warningCount: expectedNames.length,
-          },
-        ]);
+        assert.deepEqual(
+          json,
+          currentRuleDocumentationPacket([
+            {
+              file: "DocsExample.vue",
+              messages: expectedMessages,
+              errorCount: 0,
+              warningCount: expectedNames.length,
+            },
+          ]),
+        );
       }
       process.env.VIZE_LSP_BIN = binary;
       process.env.VIZE_LSP_REQUIRE_SOURCE_BUILD = "1";
