@@ -90,6 +90,15 @@ function workflowRunnerLabels(
   assert.ok(isRecord(workflow) && isRecord(workflow.jobs), "workflow must define jobs");
   return Object.entries(workflow.jobs).flatMap(([id, value]) => {
     assert.ok(isRecord(value), "workflow job must be a mapping");
+    // This read-only release gate installs auditors but builds no products.
+    // It must remain available while native build runners are saturated.
+    if (file === "11-dependency-audit.yml" && id === "audit") {
+      assert.equal(value["runs-on"], "ubuntu-24.04");
+      assert.deepEqual(workflow.permissions, { contents: "read" });
+      assert.equal(value.permissions, undefined);
+      assert.equal(value["continue-on-error"], undefined);
+      return [];
+    }
     if (pairedQualificationJobs[file] === id && value["runs-on"] === pairedQualificationRunner) {
       assert.equal(value["timeout-minutes"], 30);
       assert.deepEqual(value.env, {

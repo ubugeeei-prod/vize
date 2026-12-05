@@ -1,0 +1,85 @@
+import "../../lib/Actions.pkl" as ci
+
+name = "Release dependency audit"
+`run-name` = "Dependency audit @ ${{ inputs.source || github.event.pull_request.head.sha }}"
+on {
+  workflow_call {
+    inputs {
+      source {
+        description = "Immutable release candidate commit to audit"
+        required = true
+        type = "string"
+      }
+    }
+  }
+  workflow_dispatch {
+    inputs {
+      source {
+        description = "Full 40-character commit SHA to audit"
+        required = true
+        type = "string"
+      }
+    }
+  }
+  pull_request {
+    paths = List(
+      ".github/workflows/11-dependency-audit.yml",
+      ".github/workflows/release.yml",
+      "tools/ci/workflows/11-dependency-audit/**",
+      "tools/config/pkl/workflows/release/**",
+      "tools/config/pkl/parts/release/**"
+    )
+  }
+}
+permissions { contents = "read" }
+env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true }
+jobs {
+  audit {
+    name = "Audit the immutable candidate's npm and Rust dependencies"
+    `runs-on` = "ubuntu-24.04"
+    `timeout-minutes` = 20
+    env {
+      AUDIT_SOURCE_SHA = "${{ inputs.source || github.event.pull_request.head.sha }}"
+    }
+    steps = new Listing {
+      ...ci.stageWorkflow("11-dependency-audit")
+      new Dynamic {
+        name = "Require an immutable audit source"
+        run = #"node "${{ env.VIZE_CI_FILES }}/audit-source.mjs" validate"#
+      }
+      ci.checkoutAt("${{ env.AUDIT_SOURCE_SHA }}")
+      new Dynamic {
+        name = "Verify the checked out audit source"
+        run = #"node "${{ env.VIZE_CI_FILES }}/audit-source.mjs" verify"#
+      }
+      new Dynamic {
+        uses = ci.setupVp121
+        with {
+          version = ci.vpVersion
+          `node-version-file` = "package.json"
+          cache = true
+          `cache-save` = false
+          `run-install` = false
+        }
+      }
+      new Dynamic {
+        name = "Install the candidate's frozen JS dependencies"
+        run = "vp install --frozen-lockfile --prefer-offline"
+      }
+      new Dynamic {
+        name = "Audit production npm dependencies against current advisories"
+        run = "node tools/ci/commands/npm-audit-retry.ts"
+      }
+      ci.rust("1.100.0")
+      new Dynamic {
+        name = "Install cargo-audit"
+        uses = "taiki-e/install-action@184183c2401be73c3bf42c2e61268aa5855379c1"  // v2
+        with { tool = "cargo-audit" }
+      }
+      new Dynamic {
+        name = "Audit Rust dependencies against current advisories"
+        run = "cargo audit --deny warnings"
+      }
+    }
+  }
+}
