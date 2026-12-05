@@ -7,7 +7,7 @@
 
 mod calls;
 mod depth;
-pub(super) use calls::{mutating_call_target, scoped_mutating_call_target};
+pub(super) use calls::scoped_mutating_call_target;
 
 pub(super) use self::depth::ScriptPropMutationKind;
 use self::depth::{

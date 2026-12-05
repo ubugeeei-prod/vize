@@ -15,9 +15,7 @@ const MUTATING_ARRAY_METHODS: &[&str] = &[
     "fill",
 ];
 
-pub(in crate::rules::vue::no_mutating_props) fn mutating_call_target<'a>(
-    call: &'a CallExpression<'a>,
-) -> Option<&'a Expression<'a>> {
+fn mutating_call_target<'a>(call: &'a CallExpression<'a>) -> Option<&'a Expression<'a>> {
     let (object, property) = static_call_member(&call.callee)?;
 
     if MUTATING_ARRAY_METHODS.contains(&property) {
