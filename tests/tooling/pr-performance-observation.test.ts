@@ -15,7 +15,7 @@ type ObservationWorkflow = {
   env: Record<string, string>;
   permissions: Record<string, string>;
   concurrency: { "cancel-in-progress": boolean };
-  jobs: Record<string, { name: string; needs?: unknown; steps: Step[] }>;
+  jobs: Record<string, { name: string; if?: string; needs?: unknown; steps: Step[] }>;
 };
 const source = readAutomationPrograms(
   new URL("../../.github/workflows/pr-performance-observation.yml", import.meta.url),
@@ -27,7 +27,12 @@ function requireIndependentObservation(candidate: ObservationWorkflow): void {
   assert.deepEqual(candidate.on.pull_request, { types: ["opened", "synchronize", "reopened"] });
   assert.deepEqual(candidate.permissions, { contents: "read" });
   assert.equal(candidate.concurrency["cancel-in-progress"], true);
-  assert.deepEqual(Object.keys(candidate.jobs), ["observe"]);
+  assert.deepEqual(Object.keys(candidate.jobs), ["observe", "markup-reuse-build-only"]);
+  assert.equal(candidate.jobs.observe.if, "github.event_name == 'pull_request'");
+  assert.equal(
+    candidate.jobs["markup-reuse-build-only"].if,
+    "github.event_name == 'workflow_dispatch' && inputs.markup_reuse_build_only",
+  );
   const job = candidate.jobs.observe;
   assert.equal(job.needs, undefined);
   assert.match(job.name, /optional/i);
@@ -72,6 +77,81 @@ test("adding a privileged trigger, threshold enforcement, or a gate dependency i
     mutation(changed);
     assert.throws(() => requireIndependentObservation(changed), assert.AssertionError);
   }
+});
+
+test("manual acquisition has no old41 observation route or stock timing fallback", () => {
+  const dispatch = workflow.on.workflow_dispatch as { inputs: Record<string, unknown> };
+  assert.deepEqual(Object.keys(dispatch.inputs), [
+    "base_sha",
+    "head_sha",
+    "markup_reuse_build_only",
+  ]);
+  assert.equal(workflow.jobs["markup-reuse"], undefined);
+  assert.equal(workflow.jobs.template_key_profile, undefined);
+  assert.equal(workflow.jobs.template_key_counter_forensics, undefined);
+  for (const job of Object.values(workflow.jobs))
+    assert(
+      job.steps.every(
+        (step) =>
+          !/markup_reuse\/run\.mjs|template-key-owned-profile|template_key_counters\/run\.mjs/u.test(
+            step.run ?? "",
+          ),
+      ),
+    );
+  for (const name of ["observe", "markup-reuse-build-only"]) {
+    const changed = structuredClone(workflow);
+    changed.jobs[name].if = "true";
+    assert.throws(() => requireIndependentObservation(changed));
+  }
+});
+
+test("manual acquisition orders source controls two builds and static-only inspection with partial evidence upload", () => {
+  const job = workflow.jobs["markup-reuse-build-only"];
+  assert.equal(job.needs, undefined);
+  assert.deepEqual(
+    job.steps
+      .filter((step) => step.uses?.startsWith("actions/checkout@"))
+      .map((step) => [step.with?.path, step.with?.ref, step.with?.["persist-credentials"]]),
+    [
+      ["driver", "${{ env.DRIVER_SHA }}", false],
+      ["head", "${{ env.HEAD_SHA }}", false],
+      ["base", "${{ env.BASE_SHA }}", false],
+    ],
+  );
+  const head = job.steps.find(
+    (step) => step.uses?.startsWith("actions/checkout@") && step.with?.path === "head",
+  );
+  assert.equal(
+    head?.with?.["fetch-depth"],
+    0,
+    "head must retain frozen70 ancestry for the source preflight",
+  );
+  const phase = (name: string) =>
+    job.steps.findIndex((step) =>
+      new RegExp("markup_reuse_build_only/(?:run|bootstrap)\\.mjs " + name + "$").test(
+        step.run ?? "",
+      ),
+    );
+  assert(
+    phase("prepare") >= 0 &&
+      phase("controls") > phase("prepare") &&
+      phase("build") > phase("controls") &&
+      phase("inspect") > phase("build"),
+  );
+  for (const name of ["build", "inspect"])
+    assert.equal(job.steps.filter((step) => step.run?.endsWith("bootstrap.mjs " + name)).length, 1);
+  assert(
+    job.steps.every(
+      (step) =>
+        !/--runs|--warmups|\/usr\/bin\/time|(?:capture|observe|memory)\s|valgrind|paired_positive/u.test(
+          step.run ?? "",
+        ),
+    ),
+  );
+  const upload = job.steps.find((step) => step.uses?.startsWith("actions/upload-artifact@"));
+  assert.equal(upload?.if, "always()");
+  assert.equal(upload?.with?.path, "markup-reuse-build-only/");
+  assert.equal(upload?.with?.["retention-days"], 90);
 });
 
 test("source roles, isolated fresh builds, and separate measurement artifacts stay explicit", () => {

@@ -6,7 +6,7 @@ name: PR performance observation
 # merge_group, release gates, and the existing historical benchmark budgets.
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [ opened, synchronize, reopened ]
   workflow_dispatch:
     inputs:
       base_sha:
@@ -17,8 +17,8 @@ on:
         description: Exact authored head commit; independent of the measurement driver
         required: true
         type: string
-      markup_reuse_profile:
-        description: Run the source-bound JSX/TSRX batch reuse observer
+      markup_reuse_build_only:
+        description: Acquire frozen70 and A24 normal optimized images without executing them
         required: false
         type: boolean
         default: false
@@ -40,7 +40,7 @@ env:
 jobs:
   observe:
     name: Performance observations (optional)
-    if: ${{ !inputs.markup_reuse_profile }}
+    if: github.event_name == 'pull_request'
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 50
     steps:
@@ -118,48 +118,57 @@ jobs:
             performance-observation/measurements/report.json
           if-no-files-found: warn
           retention-days: 90
-
-  markup-reuse:
-    name: "Public JSX/TSRX batch reuse observations"
-    if: "${{ github.event_name == 'workflow_dispatch' && inputs.markup_reuse_profile }}"
-    runs-on: "blacksmith-16vcpu-ubuntu-2404"
-    timeout-minutes: 90
+  markup-reuse-build-only:
+    name: Acquire optimized markup images without execution (manual)
+    if: github.event_name == 'workflow_dispatch' && inputs.markup_reuse_build_only
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 110
+    env:
+      RAYON_NUM_THREADS: "1"
     steps:
-      - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          path: "driver"
-          ref: "${{ env.DRIVER_SHA }}"
+          path: driver
+          ref: ${{ env.DRIVER_SHA }}
           persist-credentials: false
-      - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
+          fetch-depth: 1
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          path: "head"
-          ref: "${{ env.HEAD_SHA }}"
+          path: head
+          ref: ${{ env.HEAD_SHA }}
+          persist-credentials: false
           fetch-depth: 0
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: base
+          ref: ${{ env.BASE_SHA }}
           persist-credentials: false
-      - uses: "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
+          fetch-depth: 1
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
         with:
-          path: "base"
-          ref: "${{ env.BASE_SHA }}"
-          persist-credentials: false
-      - uses: "dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0"
-        with:
-          toolchain: "1.100.0"
-      - uses: "./driver/.github/actions/setup-wild-http-recovery"
-        with:
-          wild-version: "0.9.0"
-      - uses: "voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa"
-        with:
-          version: "1.8.0"
-          node-version-file: "driver/package.json"
+          version: 1.8.0
+          node-version-file: driver/package.json
           run-install: false
-      - name: "Validate complete observer protocol and custody controls"
-        run: "node --test driver/tools/benchmarks/observers/markup_reuse/contract.test.mjs"
-      - name: "Observe identical public calls and retain optimized code"
-        run: "node driver/tools/benchmarks/observers/markup_reuse/run.mjs"
-      - uses: "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
-        if: "always()"
+      - name: Begin exact source and partial setup receipts
+        run: node driver/tools/benchmarks/observers/markup_reuse_build_only/run.mjs prepare
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with:
-          name: "markup-reuse-${{ env.HEAD_SHA }}-${{ github.run_attempt }}"
-          path: "markup-reuse-evidence/"
-          if-no-files-found: "error"
+          toolchain: 1.100.0
+      - uses: ./driver/.github/actions/setup-wild-http-recovery
+        with:
+          wild-version: 0.9.0
+      - name: Validate source build custody and hostile substitutions
+        run: node driver/tools/benchmarks/observers/markup_reuse_build_only/bootstrap.mjs controls
+      - name: Build two normal System images and retain refused metadata candidates
+        timeout-minutes: 65
+        run: node driver/tools/benchmarks/observers/markup_reuse_build_only/bootstrap.mjs build
+      - name: Read actual ELF symbols disassembly and unwind without execution
+        timeout-minutes: 30
+        run: node driver/tools/benchmarks/observers/markup_reuse_build_only/bootstrap.mjs inspect
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: markup-reuse-build-only-${{ env.HEAD_SHA }}-${{ github.run_attempt }}
+          path: markup-reuse-build-only/
+          if-no-files-found: warn
           retention-days: 90

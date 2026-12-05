@@ -20,8 +20,8 @@ on {
         required = true
         type = "string"
       }
-      markup_reuse_profile {
-        description = "Run the source-bound JSX/TSRX batch reuse observer"
+      markup_reuse_build_only {
+        description = "Acquire frozen70 and A24 normal optimized images without executing them"
         required = false
         type = "boolean"
         ["default"] = false
@@ -49,7 +49,7 @@ env {
 jobs {
   observe {
     name = "Performance observations (optional)"
-    `if` = "${{ !inputs.markup_reuse_profile }}"
+    `if` = "github.event_name == 'pull_request'"
     // Builds and measurements run at most 8 ways (CARGO_BUILD_JOBS, GOMAXPROCS),
     // so the 16-vCPU class leaves headroom without idling a 32-vCPU slot.
     `runs-on` = ci.linuxValidation
@@ -156,41 +156,23 @@ jobs {
       }
     }
   }
-  `markup-reuse` {
-    name = "Public JSX/TSRX batch reuse observations"
-    `if` = "${{ github.event_name == 'workflow_dispatch' && inputs.markup_reuse_profile }}"
+  `markup-reuse-build-only` {
+    name = "Acquire optimized markup images without execution (manual)"
+    `if` = "github.event_name == 'workflow_dispatch' && inputs.markup_reuse_build_only"
     `runs-on` = ci.linuxValidation
-    `timeout-minutes` = 90
+    `timeout-minutes` = 110
+    env { RAYON_NUM_THREADS = "1" }
     steps = new Listing {
-      new Dynamic {
-        uses = ci.checkout
-        with {
-          path = "driver"
-          ref = "${{ env.DRIVER_SHA }}"
-          `persist-credentials` = false
+      for (role in List("driver", "head", "base")) {
+        new Dynamic {
+          uses = ci.checkout
+          with {
+            path = role
+            ref = "${{ env.\(if (role == "driver") "DRIVER" else if (role == "head") "HEAD" else "BASE")_SHA }}"
+            `persist-credentials` = false
+            `fetch-depth` = if (role == "head") 0 else 1
+          }
         }
-      }
-      new Dynamic {
-        uses = ci.checkout
-        with {
-          path = "head"
-          ref = "${{ env.HEAD_SHA }}"
-          `fetch-depth` = 0
-          `persist-credentials` = false
-        }
-      }
-      new Dynamic {
-        uses = ci.checkout
-        with {
-          path = "base"
-          ref = "${{ env.BASE_SHA }}"
-          `persist-credentials` = false
-        }
-      }
-      ci.rust("1.100.0")
-      new Dynamic {
-        uses = "./driver/.github/actions/setup-wild-http-recovery"
-        with { `wild-version` = "0.9.0" }
       }
       new Dynamic {
         uses = ci.setupVp
@@ -201,24 +183,38 @@ jobs {
         }
       }
       new Dynamic {
-        name = "Validate complete observer protocol and custody controls"
-        run = "node --test driver/tools/benchmarks/observers/markup_reuse/contract.test.mjs"
+        name = "Begin exact source and partial setup receipts"
+        run = "node driver/tools/benchmarks/observers/markup_reuse_build_only/run.mjs prepare"
+      }
+      ci.rust("1.100.0")
+      new Dynamic {
+        uses = "./driver/.github/actions/setup-wild-http-recovery"
+        with { `wild-version` = "0.9.0" }
       }
       new Dynamic {
-        name = "Observe identical public calls and retain optimized code"
-        run = "node driver/tools/benchmarks/observers/markup_reuse/run.mjs"
+        name = "Validate source build custody and hostile substitutions"
+        run = "node driver/tools/benchmarks/observers/markup_reuse_build_only/bootstrap.mjs controls"
+      }
+      new Dynamic {
+        name = "Build two normal System images and retain refused metadata candidates"
+        `timeout-minutes` = 65
+        run = "node driver/tools/benchmarks/observers/markup_reuse_build_only/bootstrap.mjs build"
+      }
+      new Dynamic {
+        name = "Read actual ELF symbols disassembly and unwind without execution"
+        `timeout-minutes` = 30
+        run = "node driver/tools/benchmarks/observers/markup_reuse_build_only/bootstrap.mjs inspect"
       }
       new Dynamic {
         uses = ci.uploadArtifact
         `if` = "always()"
         with {
-          name = "markup-reuse-${{ env.HEAD_SHA }}-${{ github.run_attempt }}"
-          path = "markup-reuse-evidence/"
-          `if-no-files-found` = "error"
+          name = "markup-reuse-build-only-${{ env.HEAD_SHA }}-${{ github.run_attempt }}"
+          path = "markup-reuse-build-only/"
+          `if-no-files-found` = "warn"
           `retention-days` = 90
         }
       }
     }
   }
-
 }
