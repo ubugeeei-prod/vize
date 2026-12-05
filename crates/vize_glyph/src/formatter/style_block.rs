@@ -20,12 +20,10 @@ pub(super) fn write_style_block(
         opening_tag.as_ref(),
     );
     let kept = || {
-        if options.vue_indent_script_and_style {
-            if is_plain_css {
-                css_indent::kept_body(content, options.newline_string())
-            } else {
-                block_indent::kept_block_body(content, options.newline_string())
-            }
+        if is_plain_css {
+            css_indent::kept_body(content, options.newline_string())
+        } else if options.vue_indent_script_and_style {
+            block_indent::kept_block_body(content, options.newline_string())
         } else {
             block_indent::kept_plain_body(content, options.newline_string())
         }
