@@ -252,4 +252,46 @@ mod laws {
             }
         }
     }
+
+    #[test]
+    fn spare_push_keeps_historical_capacity_transitions_and_every_entry() {
+        macro_rules! same_storage {
+            ($capacity:literal, $entries:expr) => {{
+                let mut old = SmallVec::<[_; $capacity]>::new();
+                let mut actual = SmallVec::<[_; $capacity]>::new();
+                assert_eq!(old.capacity(), actual.capacity());
+                for edit in $entries {
+                    // The original fallible push protocol is the reference.
+                    old.try_reserve(1).unwrap();
+                    old.push(edit);
+                    Storage::try_push(&mut actual, edit).unwrap();
+                    assert_eq!(old.len(), actual.len());
+                    assert_eq!(old.capacity(), actual.capacity());
+                    for (a, b) in old.iter().zip(actual.iter()) {
+                        assert_eq!(a.span(), b.span());
+                        assert_eq!(a.replacement(), b.replacement());
+                    }
+                }
+            }};
+        }
+        let text = "x".repeat(257);
+        let snapshot = VersionedSource::new(("storage", 1u8), 4, SourceRoot::new(&text).unwrap());
+        let records: Vec<_> = (0..257).map(|n| TextEdit::replace(n, n + 1, "z")).collect();
+        same_storage!(
+            2,
+            records.iter().map(|edit| SpanEdit {
+                snapshot,
+                span: Span::new(edit.start, edit.end),
+                replacement: edit.new_text.as_str(),
+            })
+        );
+        same_storage!(
+            4,
+            records.iter().map(|edit| Replacement {
+                span: Span::new(edit.start, edit.end),
+                replacement: edit.new_text.as_str(),
+            })
+        );
+        same_storage!(4, records.iter().map(CheckedTextEdit));
+    }
 }

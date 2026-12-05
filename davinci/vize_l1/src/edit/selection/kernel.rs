@@ -124,6 +124,12 @@ macro_rules! storage {
             #[inline(always)] fn new() -> Self { SmallVec::new() }
             #[inline(always)] fn push_initial(&mut self, edit: E) { self.push(edit); }
             #[inline(always)] fn try_push(&mut self, edit: E) -> Result<(), EditError> {
+                // This branch has spare capacity and cannot allocate. Keeping
+                // its safe push separate avoids rejoining the reserve result.
+                if self.len() < self.capacity() {
+                    self.push(edit);
+                    return Ok(());
+                }
                 self.try_reserve(1).map_err(|_| EditError::AllocationFailed)?;
                 self.push(edit);
                 Ok(())
