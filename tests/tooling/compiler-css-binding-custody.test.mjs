@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { assertCompilerSuccessors } from "../../tools/commands/fixtures/compiler-successors.ts";
 import {
   compilerCssApiReport,
   compilerCssApiSources,
@@ -107,6 +108,22 @@ function withoutReferenceHash({ reference, ...row }) {
 }
 
 function assertPreservedCompilerCase(currentRow, originalRow) {
+  // Independent fixes may append authenticated complete-module successors;
+  // every field of the originally admitted row still keeps its custody.
+  if (currentRow.currentReference || currentRow.referenceHistory?.length) {
+    const compilerRoot = path.join(root, "tests/_fixtures/differential/compiler");
+    assert.equal(
+      createHash("sha256")
+        .update(fs.readFileSync(path.join(compilerRoot, currentRow.reference.path)))
+        .digest("hex"),
+      currentRow.reference.sha256,
+      "the original complete reference stays byte-exact",
+    );
+    assertCompilerSuccessors(compilerRoot, currentRow);
+    currentRow = { ...currentRow };
+    delete currentRow.currentReference;
+    delete currentRow.referenceHistory;
+  }
   if (compilerReferenceRepins.has(originalRow.id)) {
     assert.deepEqual(withoutReferenceHash(currentRow), withoutReferenceHash(originalRow));
     return;
@@ -150,6 +167,29 @@ await test("binding registration preserves every previous compiler row and pins 
         before.cases.find((row) => row.id === id),
       ),
     );
+  }
+  const successor = current.cases.find(
+    (row) => row.id === "compiler/sfc/vue2-preserve-boundaries-9886",
+  );
+  const predecessor = before.cases.find((row) => row.id === successor.id);
+  assert.ok(successor.currentReference);
+  for (const change of [
+    (row) => {
+      row.currentReference.supersedesSha256 = "0".repeat(64);
+    },
+    (row) => {
+      row.currentReference.sha256 = "0".repeat(64);
+    },
+    (row) => {
+      row.inputs.files[0].role = "foreign-role";
+    },
+    (row) => {
+      row.adapters.native = "foreign-adapter";
+    },
+  ]) {
+    const changed = structuredClone(successor);
+    change(changed);
+    assert.throws(() => assertPreservedCompilerCase(changed, predecessor));
   }
   for (const pack of before.runtimePacks)
     assert.deepEqual(

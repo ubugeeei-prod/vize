@@ -1,0 +1,3 @@
+<template>
+  <Child><section><i class="item">slotted</i><b :title="msg">x</b><img src="x" /></section></Child>
+</template>

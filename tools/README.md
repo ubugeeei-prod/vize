@@ -82,8 +82,11 @@ Repository scripts are written in [ush](https://github.com/ubugeeei-prod/ush), a
 typed language that compiles to POSIX `sh`. A program `scripts/<name>.ush` is
 committed together with its build, `scripts/compiled/<name>.sh`, so CI and
 contributors run it with `sh` alone. You need ush only to change a program:
-`nix develop` provides the pinned release, and the generator above compiles every
-program and checks that each committed build is current.
+`nix develop` provides the pinned release (as does its
+[release page](https://github.com/ubugeeei-prod/ush/releases)), and the generator above
+compiles every program and checks that each committed build is current. With no ush or
+another version on PATH, the generator still writes the Pkl outputs and warns that it left
+the programs alone; `--check` then stops and names the version to install.
 
 ```ush
 # Check that docs previews wait for their resources, keeping the TAP log as evidence.
