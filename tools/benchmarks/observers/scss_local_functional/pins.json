@@ -108,7 +108,12 @@
     "tools/benchmarks/observers/scss_local_functional/pins.json",
     "tools/benchmarks/observers/scss_local_functional/provider/package.json",
     "tools/benchmarks/observers/scss_local_functional/provider/package-lock.json",
-    ".github/workflows/scss-local-functional-first.yml"
+    ".github/workflows/scss-local-functional-first.yml",
+    "tools/benchmarks/observers/scss_local_functional/supervisor.py",
+    "tools/benchmarks/observers/scss_local_functional/supervisor_controls.py",
+    "tools/benchmarks/observers/scss_local_functional/retirement.ts",
+    "tools/benchmarks/observers/scss_local_functional/retirement.test.ts",
+    "tools/benchmarks/observers/scss_local_functional/linux-host.ts"
   ],
   "sassIntegrity": "sha512-sIYgSvOPeD9wABwDS/ofNjHASSck+7h3jLkk7wG1NPFL3XeS6vOQjBlAFSmRV09kZr1yt/Tuayt6kKtBbLjHNQ==",
   "providerFiles": [
@@ -121,6 +126,7 @@
       "sha256": "53ca78ddb1fe19f395adea8be63e154f8ea16b0aa7aee37af45d795a4f92a3c3"
     }
   ],
-  "authorization": "Preparation only; root review before any commit/publication/push-triggered Actions",
-  "sourceIdentity": "One future scratch commit directly atop465e includes exact6approved source/test paths+10controller paths. Source and driver HEAD==github.workflow_sha; full physical Git bytes before/finally. No future PR binary identity transfer."
+  "authorization": "Local protocol-only followup preparation; peer/root review required before commit/publication/push-triggered Actions",
+  "sourceIdentity": "One future protocol-only followup directly atop150d092fa40606ed08e6643d76ae4c6d2d52865f, whose sole parent is465e604411c54d92b847beaa51a907d5c1cac334. Combined exact6approved source/test paths+15controller paths; source and driver HEAD==github.workflow_sha; full physical Git bytes before/finally. Failed first150d run retained as unqualified/native0. No future PR binary identity transfer.",
+  "parent": "150d092fa40606ed08e6643d76ae4c6d2d52865f"
 }

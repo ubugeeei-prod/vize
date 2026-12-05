@@ -28,6 +28,30 @@ import {
   sceneNames,
   validateScenes,
 } from "./custody.ts";
+const fakeBackend = {
+  python: "SYNTHETIC_PYTHON",
+  strace: "NEVER_STRACE",
+  helper: "SYNTHETIC_HELPER",
+  bootId: "synthetic-boot",
+  expectedIdentity: {},
+  images: [],
+};
+function retiredFixture(configFile: string, supervisorPid: number) {
+  const bytes = physical(configFile),
+    config = JSON.parse(bytes.toString());
+  save(config.receipt, {
+    schema: 1,
+    supervisorPid,
+    tracerPid: 34567,
+    allChildrenReaped: true,
+    kernelEchild: true,
+    timedOut: true,
+    configSha256: hash(bytes),
+    errors: [],
+    tracerReturnCode: -15,
+    waits: [{ pid: 34567, rawWaitStatus: 15, waitid: { pid: 34567, code: 2, status: 15 } }],
+  });
+}
 
 function scratch(run: (root: string) => void): void {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "scss-custody-control-")));
@@ -324,18 +348,24 @@ test("timeout retains starts/partial files and signals only its owned tracer Chi
       child.pid = 12345;
       child.kill = (signal) => {
         signals.push(signal);
-        queueMicrotask(() => child.emit("close", null, signal));
+        queueMicrotask(() => {
+          retiredFixture((actual[1] as string[])[2]!, child.pid);
+          child.emit("close", 0, null);
+        });
         return true;
       };
       return child;
     }) as unknown as typeof spawn;
     const commands = new Commands(root, 10_000, 20_000, fake);
+    commands.backend = fakeBackend;
     const result = await commands.run("synthetic", "NEVER_EXECUTED", [], root, {}, 200);
-    assert.equal(actual[0], "strace");
-    assert((actual[1] as string[]).includes("--kill-on-exit"));
+    assert.equal(actual[0], "SYNTHETIC_PYTHON");
+    assert.deepEqual((actual[1] as string[]).slice(0, 2), ["-I", "SYNTHETIC_HELPER"]);
     assert.deepEqual(signals, ["SIGTERM"]);
     assert(result.timedOut);
     assert.equal(result.status, null);
+    assert.equal(result.supervisorStatus, 0);
+    assert.equal(commands.quiescent, true);
     assert.throws(() => successful(result));
     assert(fs.existsSync(path.join(root, "001-synthetic.start.json")));
     assert(fs.existsSync(result.stdout));
@@ -351,7 +381,7 @@ for (const code of ["ENOSPC", "EIO"])
     try {
       let reaped = false;
       const signals: string[] = [];
-      const fake = (() => {
+      const fake = ((_exe: string, argv: string[]) => {
         const child = new EventEmitter() as EventEmitter & {
           pid: number;
           kill: (signal: string) => boolean;
@@ -361,8 +391,9 @@ for (const code of ["ENOSPC", "EIO"])
           signals.push(signal);
           if (code === "ENOSPC" || signal === "SIGKILL")
             queueMicrotask(() => {
+              retiredFixture(argv[2]!, child.pid);
               reaped = true;
-              child.emit("close", null, signal);
+              child.emit("close", 0, null);
             });
           return true;
         };
@@ -374,11 +405,13 @@ for (const code of ["ENOSPC", "EIO"])
         save(file, row);
       };
       const commands = new Commands(root, 10_000, 20_000, fake, persist);
+      commands.backend = fakeBackend;
       await assert.rejects(
         commands.run("persistence", "NEVER_EXECUTED", [], root, {}, 2_000),
         (actual) => {
           assert.equal(actual, error);
           assert(reaped);
+          assert(commands.quiescent);
           return true;
         },
       );

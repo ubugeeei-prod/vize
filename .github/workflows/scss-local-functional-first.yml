@@ -15,13 +15,13 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           ref: ${{ github.workflow_sha }}
-          fetch-depth: 2
+          fetch-depth: 3
           path: driver
           persist-credentials: false
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           ref: ${{ github.workflow_sha }}
-          fetch-depth: 2
+          fetch-depth: 3
           path: source
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
@@ -37,7 +37,9 @@ jobs:
       - name: Install the reviewed Linux tracee retirement primitive
         run: sudo apt-get install --yes strace
       - name: Verify synthetic custody controls before product work
-        run: node --test driver/tools/benchmarks/observers/scss_local_functional/controls.test.ts
+        run: node --test driver/tools/benchmarks/observers/scss_local_functional/*.test.ts
+      - name: Verify pure owning-kernel protocol controls
+        run: python3 -I driver/tools/benchmarks/observers/scss_local_functional/supervisor_controls.py
       - name: First immutable source-owned functional observation
         timeout-minutes: 57
         env:

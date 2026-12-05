@@ -5,6 +5,7 @@ import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { retirement, tracerStatus, type Backend } from "./retirement.ts";
 
 export const hash = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
 export function save(file: string, value: unknown): void {
@@ -34,12 +35,18 @@ export type Result = {
   stdout: string;
   stderr: string;
   trace: string;
+  retirement?: unknown;
+  supervisorStatus?: number | null;
+  supervisorSignal?: string | null;
 };
 export class Commands {
   sequence = 0;
   nativeExecutions = 0;
   readonly started = performance.now();
   cleanup = false;
+  quiescent = true;
+  readonly bootStarted = process.hrtime.bigint();
+  backend: Backend | undefined;
   readonly out: string;
   readonly primaryMs: number;
   readonly finalMs: number;
@@ -67,6 +74,7 @@ export class Commands {
     capMs: number,
     options: { native?: boolean; stdin?: string; trace?: boolean } = {},
   ): Promise<Result> {
+    assert(this.quiescent, "previous managed family retirement is incomplete; no next command");
     assert(/^[a-z0-9-]+$/.test(label));
     const remaining =
       (this.cleanup ? this.finalMs : this.primaryMs) - (performance.now() - this.started);
@@ -77,24 +85,34 @@ export class Commands {
       stderr = stem + ".stderr.bin",
       trace = stem + ".trace";
     const traced = options.trace !== false;
+    assert(!options.native || traced, "native work requires kernel supervision");
+    if (traced) assert(this.backend, "authenticated Linux supervisor backend required");
+    const operationDeadlineNs =
+      process.hrtime.bigint() +
+      BigInt(Math.max(0, Math.floor((deadlineAt - performance.now()) * 1e6)));
+    const retirementFile = stem + ".retirement.json",
+      config = stem + ".managed-command.json";
+    if (traced)
+      save(config, {
+        strace: this.backend!.strace,
+        executable,
+        argv,
+        trace,
+        environment: env,
+        bootId: this.backend!.bootId,
+        expectedIdentity: this.backend!.expectedIdentity,
+        expectedImages: this.backend!.images,
+        operationDeadlineNs: String(operationDeadlineNs),
+        globalFinalDeadlineNs: String(this.bootStarted + BigInt(this.finalMs) * 1_000_000n),
+        events: stem + ".kernel-events.jsonl",
+        receipt: retirementFile,
+        childConfig: stem + ".child-config.json",
+        childBirth: stem + ".child-birth.json",
+        stopFile: stem + ".stop.json",
+        nodePid: process.pid,
+      });
     const actual = traced
-      ? ([
-          "strace",
-          [
-            "--kill-on-exit",
-            "-f",
-            "-qq",
-            "-s",
-            "65536",
-            "-e",
-            "trace=process",
-            "-o",
-            trace,
-            "--",
-            executable,
-            ...argv,
-          ],
-        ] as const)
+      ? ([this.backend!.python, ["-I", this.backend!.helper, config]] as const)
       : ([executable, argv] as const);
     const input = options.stdin ? fs.openSync(options.stdin, "r") : undefined;
     const outFd = fs.openSync(
@@ -147,6 +165,7 @@ export class Commands {
     let result: Result;
     try {
       assert(performance.now() < deadlineAt, "command deadline exhausted before spawn");
+      if (traced) this.quiescent = false;
       const child = this.spawnChild(actual[0], [...actual[1]], {
         cwd,
         env,
@@ -172,10 +191,18 @@ export class Commands {
       };
       const retire = () => {
         signalOwned("SIGTERM");
-        killTimer ??= setTimeout(() => signalOwned("SIGKILL"), 5_000);
+        const remainingFinalMs = Number(
+          (this.bootStarted + BigInt(this.finalMs) * 1_000_000n - process.hrtime.bigint()) /
+            1_000_000n,
+        );
+        killTimer ??= setTimeout(
+          () => signalOwned("SIGKILL"),
+          Math.max(0, Math.min(5_000, remainingFinalMs)),
+        );
       };
       // Arm observations/deadline before any post-spawn receipt I/O. Every
-      // exception waits for the owned tracer to close before outer custody.
+      // exception waits for the owned supervisor and validates kernel family
+      // retirement before outer custody can run.
       const deadline = setTimeout(
         () => {
           timedOut = true;
@@ -188,26 +215,49 @@ export class Commands {
         if (options.native && pid) this.nativeExecutions++;
         this.persist(stem + ".spawn.json", {
           pid: pid ?? null,
-          tracer: traced,
+          managedSupervisor: traced,
           nativeInvocation: Boolean(options.native),
           spawnedAt: new Date().toISOString(),
         });
         const status = await completion;
         if (performance.now() >= deadlineAt) timedOut = true;
+        const proof = traced
+          ? retirement(JSON.parse(physical(retirementFile).toString()), pid, hash(physical(config)))
+          : undefined;
+        if (proof) this.quiescent = true;
         result = {
-          status: status.code,
-          signal: status.signal,
+          ...(proof ? tracerStatus(proof) : { status: status.code, signal: status.signal }),
           timedOut,
-          error: failure,
+          error:
+            failure ??
+            (proof && (proof.errors.length || status.code !== 0 || status.signal)
+              ? JSON.stringify({ supervisor: status, errors: proof.errors })
+              : undefined),
           pid,
           stdout,
           stderr,
           trace,
+          retirement: proof,
+          supervisorStatus: status.code,
+          supervisorSignal: status.signal,
         };
+        if (proof?.timedOut) result.timedOut = true;
       } catch (error) {
         clearTimeout(deadline);
         retire();
         await completion;
+        if (traced) {
+          try {
+            retirement(
+              JSON.parse(physical(retirementFile).toString()),
+              pid,
+              hash(physical(config)),
+            );
+            this.quiescent = true;
+          } catch {
+            this.quiescent = false;
+          }
+        }
         throw error;
       } finally {
         clearTimeout(deadline);
@@ -228,7 +278,7 @@ export class Commands {
       stderrSha256: hash(physical(stderr)),
       endedAt: new Date().toISOString(),
       quiescence: traced
-        ? "strace close waits for tracees; timeout EXITKILL; actual Linux controls required"
+        ? "authenticated managed subreaper waitid ALL/__WALL until kernel ECHILD; actual waits retained"
         : "bootstrap tool only",
     });
     return result;

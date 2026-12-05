@@ -10,7 +10,6 @@ import {
   physical,
   readCargoMessages,
   retainCargoExecutables,
-  requireExitKill,
   save,
   successful,
   verifyRustc,
@@ -25,9 +24,11 @@ import {
   validateScenes,
   type Pin,
 } from "./custody.ts";
+import { authenticateHost, bootstrap, finalHost, linuxPreflight } from "./linux-host.ts";
 
 type Pins = {
   base: string;
+  parent: string;
   files: Pin[];
   unchanged: Pin[];
   driverFiles: string[];
@@ -68,6 +69,7 @@ const git = async (label: string, root: string, argv: string[]) =>
   );
 const provider = path.join(out, "provider");
 let providerBefore: ReturnType<typeof payloadInventory> | undefined;
+let managedHost: Awaited<ReturnType<typeof bootstrap>> | undefined;
 const testNames = {
   scss_products: [
     "observed_scss::corpus::every_admitted_scss_input_matches_the_project_preprocessor",
@@ -124,30 +126,6 @@ async function execute(label: string, image: Image, argv: string[], extra: NodeJ
   authenticateImage(image);
   return successful(result);
 }
-async function processControls(): Promise<void> {
-  const file = path.join(directory, "process-child.ts");
-  for (const mode of ["complete", "timeout", "orphan"]) {
-    const result = await commands.run(
-      "process-control-" + mode,
-      process.execPath,
-      [file, mode],
-      driver,
-      env,
-      mode === "complete" ? 5_000 : 2_000,
-    );
-    save(path.join(out, "process-control-" + mode + ".json"), result);
-    if (mode === "complete") successful(result);
-    else assert(result.timedOut);
-    const row = JSON.parse(physical(result.stdout).toString());
-    for (const pid of [row.pid, row.child].filter(Boolean)) {
-      const stat = `/proc/${pid}/stat`;
-      if (fs.existsSync(stat)) {
-        const tail = fs.readFileSync(stat, "utf8").split(")").at(-1)!.trim().split(/\s+/);
-        assert(["Z", "X"].includes(tail[0]!), "protocol writer remains live after tracer closes");
-      }
-    }
-  }
-}
 try {
   save(path.join(out, "consumer.json"), {
     schema: 1,
@@ -172,12 +150,7 @@ try {
     fs.realpathSync(fileURLToPath(import.meta.url)),
     path.join(driver, "tools/benchmarks/observers/scss_local_functional/capture.ts"),
   );
-  // Bootstrap only: these tools spawn no product descendants. All substantive
-  // commands subsequently use the already-reviewed EXITKILL tracer primitive.
-  const help = successful(
-    await commands.run("strace-help", "strace", ["--help"], driver, env, 10_000, { trace: false }),
-  ).toString();
-  requireExitKill(help);
+  managedHost = await bootstrap(commands, driver, directory, sha, env);
   for (const [root, label] of [
     [driver, "driver"],
     [source, "source"],
@@ -188,6 +161,12 @@ try {
   }
   assert.equal(
     (await git("source-parent", source, ["rev-parse", "HEAD^"])).toString().trim(),
+    pins.parent,
+  );
+  assert.equal(
+    (await git("source-original-parent", source, ["show", "-s", "--format=%P", pins.parent]))
+      .toString()
+      .trim(),
     pins.base,
   );
   const changed = (
@@ -219,7 +198,7 @@ try {
     verbose: rustc,
   });
   successful(await commands.run("host", "uname", ["-a"], source, env, 30_000));
-  await processControls();
+  await linuxPreflight(commands, directory, driver, env);
   fs.mkdirSync(provider);
   pinFiles(directory, pins.providerFiles);
   for (const name of ["package.json", "package-lock.json"])
@@ -282,6 +261,7 @@ try {
     assert(!fs.existsSync(target));
     fs.mkdirSync(acquired);
     pinFiles(source, [...pins.files, ...pins.unchanged]);
+    authenticateHost(managedHost);
     const result = await commands.run(
       role + "-cargo-build",
       "cargo",
@@ -441,12 +421,21 @@ try {
   errors.push(String(error));
 } finally {
   commands.cleanup = true;
-  try {
-    retainedBytes(images);
-  } catch (error) {
-    errors.push(String(error));
-  }
-  for (const row of custody)
+  if (!commands.quiescent) errors.push("incomplete managed family: final custody/harvest refused");
+  if (commands.quiescent && managedHost)
+    try {
+      await finalHost(commands, driver, env, managedHost);
+    } catch (error) {
+      errors.push(String(error));
+    }
+  if (commands.quiescent)
+    try {
+      retainedBytes(images);
+    } catch (error) {
+      errors.push(String(error));
+    }
+  for (const row of custody) {
+    if (!commands.quiescent) break;
     try {
       assert.deepEqual(
         await inventory(commands, row.root, sha, row.label + "-finally", env),
@@ -456,11 +445,18 @@ try {
     } catch (error) {
       errors.push(String(error));
     }
-  if (providerBefore)
+  }
+  if (commands.quiescent && providerBefore)
     try {
       const after = payloadInventory(provider);
       save(path.join(out, "provider-finally.json"), after);
       assert.deepEqual(after, providerBefore);
+    } catch (error) {
+      errors.push(String(error));
+    }
+  if (commands.quiescent && managedHost)
+    try {
+      authenticateHost(managedHost);
     } catch (error) {
       errors.push(String(error));
     }
@@ -474,6 +470,7 @@ try {
     nativeInvocations: commands.nativeExecutions,
     actualExecProof: "per-native invocation successful execve raw records, not tracer PID",
     images,
+    managedFamilyQuiescent: commands.quiescent,
     metrics: false,
     performanceAcceptance: false,
     gateClosureCredit: false,
