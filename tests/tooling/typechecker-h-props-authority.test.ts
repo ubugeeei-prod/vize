@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { sha256 } from "../differential/harness.mjs";
+import { selectHPropsAuthority } from "../differential/typechecker-h-props.ts";
 import {
   artDisplayPack,
   selectArtDiagnosticAuthority,
@@ -236,4 +238,69 @@ test("canonical workspace capture validation accepts the qualified vector and re
         validateWorkspaceTypecheckerCapture(loaded, changed, { receipt, binarySha256 }),
       );
     });
+});
+
+test("the finite selector refuses mutations of every authenticated 9855 boundary", async (t) => {
+  const row = original(manifest.cases.find((item: TypecheckerCase) => item.pack === pack));
+  const changes: [string, (directory: string) => void][] = [
+    ["historical pack", (dir) => fs.appendFileSync(path.join(dir, pack, "cases.json"), " ")],
+    [
+      "component source",
+      (dir) => fs.appendFileSync(path.join(dir, pack, "src/Counter.vue.txt"), " "),
+    ],
+    ["render source", (dir) => fs.appendFileSync(path.join(dir, pack, "src/render.ts.txt"), " ")],
+    ["compiler config", (dir) => fs.appendFileSync(path.join(dir, pack, "tsconfig.json.txt"), " ")],
+    [
+      "manifest context",
+      (dir) => {
+        const changed = structuredClone(manifest);
+        changed.cases.find((item: TypecheckerCase) => item.pack === pack).state = "unqualified";
+        fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify(changed));
+      },
+    ],
+    ...["column33", "message", "type", "sourceRevision", "inputs", "count"].map(
+      (field): [string, (directory: string) => void] => [
+        `current reference ${field}`,
+        (dir) => {
+          const changed = structuredClone(current);
+          if (field === "column33") changed.cases[0].diagnostics[1].column = 33;
+          else if (field === "message") changed.cases[0].diagnostics[1].message = "unqualified";
+          else if (field === "type") changed.cases[0].diagnostics[0].message = "NoInfer<Unknown>";
+          else if (field === "sourceRevision") changed.sourceRevision = "0".repeat(40);
+          else if (field === "inputs") changed.cases[0].inputs.reverse();
+          else changed.cases[0].diagnostics.pop();
+          fs.writeFileSync(path.join(dir, currentFile), JSON.stringify(changed));
+        },
+      ],
+    ),
+  ];
+  for (const [name, mutate] of changes)
+    await t.test(name, () => {
+      const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-h-props-authority-"));
+      try {
+        fs.copyFileSync(path.join(root, "manifest.json"), path.join(directory, "manifest.json"));
+        fs.cpSync(path.join(root, pack), path.join(directory, pack), { recursive: true });
+        mutate(directory);
+        assert.throws(() => selectHPropsAuthority(directory, row));
+      } finally {
+        fs.rmSync(directory, { recursive: true, force: true });
+      }
+    });
+  for (const field of [
+    "pack",
+    "case",
+    "sourceRevision",
+    "id",
+    "test",
+    "targets",
+    "inputs",
+    "packReference",
+    "diagnostics",
+  ])
+    await t.test(`requested ${field}`, () => {
+      const changed = structuredClone(row);
+      Object.assign(changed, { [field]: "unqualified" });
+      assert.throws(() => selectHPropsAuthority(root, changed));
+    });
+  assert.deepEqual(row, original(row), "selection never rewrites the frozen historical request");
 });
