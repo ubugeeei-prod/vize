@@ -23,11 +23,18 @@ const events = values.events.split(",").filter(Boolean);
 const repository = repositoryFromEnvironment();
 const { api } = repository;
 
-async function successfulRuns(event: string): Promise<number[]> {
+interface Sample {
+  readonly id: number;
+  readonly head_sha: string;
+  readonly created_at: string;
+  readonly html_url: string;
+}
+
+async function successfulRuns(event: string): Promise<Sample[]> {
   const response = (await api(
     `repos/${repository.name}/actions/workflows/${values.workflow}/runs?event=${encodeURIComponent(event)}&status=success&per_page=${sample}`,
-  )) as { workflow_runs: { id: number }[] };
-  return response.workflow_runs.map((run) => run.id);
+  )) as { workflow_runs: Sample[] };
+  return response.workflow_runs;
 }
 
 async function jobsOf(run: number): Promise<Job[]> {
@@ -43,7 +50,22 @@ async function jobsOf(run: number): Promise<Job[]> {
 
 for (const event of events) {
   const runs: Job[][] = [];
+  const sample = await successfulRuns(event);
   // Sequential: a burst of job listings is what the API answers with 502.
-  for (const run of await successfulRuns(event)) runs.push(await jobsOf(run));
+  for (const run of sample) runs.push(await jobsOf(run.id));
   console.log(renderCost(summarizeCost(runs), `${values.workflow}, ${event}`));
+  console.log(
+    [
+      "<details><summary>Sampled runs and source commits</summary>",
+      "",
+      "| Run | Created (UTC) | Source SHA |",
+      "| --- | --- | --- |",
+      ...sample.map(
+        (run) => `| [${run.id}](${run.html_url}) | ${run.created_at} | ${run.head_sha} |`,
+      ),
+      "",
+      "</details>",
+      "",
+    ].join("\n"),
+  );
 }
