@@ -99,12 +99,7 @@ function componentModule(
     specifier,
     program.getCompilerOptions(),
   );
-  const resolved = support.virtual?.resolve(
-    specifier.text,
-    containingFile,
-    undefined,
-    mode,
-  );
+  const resolved = support.virtual?.resolve(specifier.text, containingFile, undefined, mode);
   const fileName = resolved?.originalPath || resolved?.resolvedFileName;
   // Respect TypeScript's actual declaration/module choice, including .d.vue.ts.
   if (isSfc(fileName))
