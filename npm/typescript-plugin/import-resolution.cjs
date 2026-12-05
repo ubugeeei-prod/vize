@@ -93,16 +93,18 @@ function componentModule(
   seen,
 ) {
   // The AST owns import/require mode; the resolver's originalPath owns linked paths.
-  // Keep the virtual SFC resolver's fallback for local ESM extension probes.
+  // Its arbitrary-extension probes also keep local Vue imports in that mode.
   const mode = ts.getModeForUsageLocation(
     containingSource,
     specifier,
     program.getCompilerOptions(),
   );
-  const resolved =
-    (mode !== undefined &&
-      support.virtual?.resolve(specifier.text, containingFile, undefined, mode)) ||
-    support.virtual?.resolve(specifier.text, containingFile);
+  const resolved = support.virtual?.resolve(
+    specifier.text,
+    containingFile,
+    undefined,
+    mode,
+  );
   const fileName = resolved?.originalPath || resolved?.resolvedFileName;
   // Respect TypeScript's actual declaration/module choice, including .d.vue.ts.
   if (isSfc(fileName))

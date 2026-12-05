@@ -171,6 +171,13 @@ void test("cold TypeScript diagnostics promote only resolved SFC dependencies an
     "node_modules/conditional/Import.vue": "<template />\n",
     "node_modules/conditional/Require.vue": "<template />\n",
   };
+  const conditional = require("./conditional-exports-fixture.cjs").conditionalExportsFixture();
+  Object.assign(files, conditional.files);
+  for (const [name, specifier] of [
+    ["local", "./App.vue"],
+    ["alias", "@/App.vue"],
+  ])
+    files[`src/${name}.mts`] = `import Selected from "${specifier}";\nSelected;\n`;
   write(project, files);
   linkPlugin(project);
   const abs = (name) => path.join(project, name);
@@ -205,7 +212,7 @@ void test("cold TypeScript diagnostics promote only resolved SFC dependencies an
     getCompilationSettings: () => options,
     getScriptFileNames: () =>
       Object.keys(files)
-        .filter((name) => !name.startsWith("node_modules/"))
+        .filter((name) => !name.startsWith("node_modules/") && !name.endsWith("/package.json"))
         .map(abs),
     getProjectVersion: () => String(projectVersion),
     getScriptVersion: (name) => (name === abs("src/main.ts") ? String(mainVersion) : "1"),
@@ -310,25 +317,64 @@ void test("cold TypeScript diagnostics promote only resolved SFC dependencies an
     );
   }
   const { resolveVueImportDefinition } = require(path.join(pluginSource, "import-resolution.cjs"));
+  const definition = (entry, marker) =>
+    resolveVueImportDefinition(
+      ts,
+      { virtual: support },
+      abs(entry),
+      files[entry].lastIndexOf(marker) + 1,
+      service,
+    )?.definition.fileName;
   for (const [entry, component] of [
     ["src/import.mts", "Import.vue"],
     ["src/require-default.cts", "Require.vue"],
   ]) {
     for (const marker of ["conditional", "Selected;"]) {
-      const result = resolveVueImportDefinition(
-        ts,
-        { virtual: support },
-        abs(entry),
-        files[entry].lastIndexOf(marker) + 1,
-        service,
-      );
       assert.equal(
-        result?.definition.fileName,
+        definition(entry, marker),
         abs(`node_modules/conditional/${component}`),
         `${entry} navigation must use the same export condition as its diagnostics`,
       );
     }
   }
+  for (const { name, allowed, component, entry } of conditional.cases) {
+    const diagnostics = service.getSemanticDiagnostics(abs(entry)).map((diagnostic) => ({
+      code: diagnostic.code,
+      start: diagnostic.start,
+      length: diagnostic.length,
+      message: ts.flattenDiagnosticMessageText(diagnostic.messageText, "\n"),
+    }));
+    assert.deepEqual(
+      diagnostics,
+      allowed
+        ? []
+        : [
+            {
+              code: 2307,
+              start: files[entry].indexOf(`"${name}"`),
+              length: name.length + 2,
+              message: `Cannot find module '${name}' or its corresponding type declarations.`,
+            },
+          ],
+    );
+    for (const marker of [name, "Selected;"])
+      assert.equal(
+        definition(entry, marker),
+        allowed ? abs(`node_modules/conditional/${component}`) : undefined,
+      );
+  }
+  delete options.allowArbitraryExtensions;
+  projectVersion++;
+  for (const name of ["local", "alias"]) {
+    const entry = `src/${name}.mts`;
+    assert.deepEqual(service.getSemanticDiagnostics(abs(entry)), []);
+    assert.equal(definition(entry, "Selected;"), abs("src/App.vue"));
+  }
+  assert.equal(
+    support.resolve("./Declared.vue", abs("src/local.mts"), undefined, ts.ModuleKind.ESNext)
+      ?.resolvedFileName,
+    abs("src/Declared.d.vue.ts"),
+  );
 });
 
 void test("external file discovery skips dependency and build directories", () => {
