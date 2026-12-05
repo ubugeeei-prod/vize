@@ -210,6 +210,16 @@ fn script_completion_hides_owned_globals_and_preserves_authored_shadowing() {
                 vec!["__vizeDirective", "__vizeForeignGlobal"],
             ),
             (
+                "const __vizeFunctionalSlots = 1;\n__vizeFunctionalSlots",
+                "__vizeFunctionalSlots",
+                vec!["__vizeForeignGlobal", "__vizeFunctionalSlots"],
+            ),
+            (
+                "import { __vizeDirective as __vizeFunctionalSlots } from './foreign';\n__vizeFunctionalSlots",
+                "__vizeFunctionalSlots",
+                vec!["__vizeForeignGlobal", "__vizeFunctionalSlots"],
+            ),
+            (
                 "function nested() { const __vizeDirective = 1; }\nconst value = 1;\nval",
                 "val",
                 vec!["__vizeForeignGlobal"],
@@ -261,6 +271,16 @@ fn non_file_script_completion_preserves_authored_and_foreign_origins() {
                     "import { __vizeDirective } from './foreign';\n__vizeDirective",
                     "__vizeDirective",
                     vec!["__vizeDirective", "__vizeForeignGlobal"],
+                ),
+                (
+                    "const __vizeFunctionalSlots = 1;\n__vizeFunctionalSlots",
+                    "__vizeFunctionalSlots",
+                    vec!["__vizeForeignGlobal", "__vizeFunctionalSlots"],
+                ),
+                (
+                    "import { __vizeDirective as __vizeFunctionalSlots } from './foreign';\n__vizeFunctionalSlots",
+                    "__vizeFunctionalSlots",
+                    vec!["__vizeForeignGlobal", "__vizeFunctionalSlots"],
                 ),
                 (
                     "function nested() { const __vizeDirective = 1; __vizeDirective }",
@@ -354,6 +374,31 @@ async fn component_member_completion_labels(
     for (name, content) in extra_sources {
         fs::write(src.join(name), content).unwrap();
     }
+    // The non-canonical route opens a standalone checker document. Give that
+    // document explicit ambient inputs instead of assuming canonical project
+    // preparation has already loaded the generated and foreign globals.
+    let ambient_parent;
+    let ambient_globals = vize_l0::cstr!(
+        "/// <reference path=\"./foreign.d.ts\" />\n{}",
+        vize_canon::virtual_ts::SHARED_PREAMBLE_DTS
+    );
+    let parent_source = if matches!(route, MemberCompletionRoute::NonFileScript) {
+        fs::write(
+            src.join("visibility-globals.d.ts"),
+            ambient_globals.as_bytes(),
+        )
+        .unwrap();
+        let script = parent_source.find("<script").unwrap();
+        let body = script + parent_source[script..].find('>').unwrap() + 1;
+        ambient_parent = vize_l0::cstr!(
+            "{}\n/// <reference path=\"./visibility-globals.d.ts\" />\n{}",
+            &parent_source[..body],
+            &parent_source[body..],
+        );
+        ambient_parent.as_str()
+    } else {
+        parent_source
+    };
     let parent_path = src.join("Parent.vue");
     fs::write(&parent_path, parent_source).unwrap();
 
@@ -385,6 +430,23 @@ async fn component_member_completion_labels(
         },
     ));
     bridge.spawn().await.unwrap();
+    if matches!(route, MemberCompletionRoute::NonFileScript) {
+        let mut ambient = extra_sources
+            .iter()
+            .map(|(name, content)| (src.join(name).to_string_lossy().into_owned(), *content))
+            .collect::<Vec<_>>();
+        ambient.push((
+            src.join("visibility-globals.d.ts")
+                .to_string_lossy()
+                .into_owned(),
+            ambient_globals.as_str(),
+        ));
+        let inputs = ambient
+            .iter()
+            .map(|(name, content)| (name.as_str(), *content))
+            .collect::<Vec<_>>();
+        bridge.open_virtual_documents_batch(&inputs).await.unwrap();
+    }
 
     let offset = parent_source.rfind(cursor_needle).unwrap() + cursor_needle.len();
     let ctx = IdeContext::new(&state, &uri, offset).unwrap();

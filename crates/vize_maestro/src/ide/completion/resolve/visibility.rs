@@ -4,6 +4,7 @@
 use std::sync::LazyLock;
 
 use oxc_allocator::Allocator;
+use oxc_ast::ast::{Declaration, Statement};
 use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::{GetSpan, SourceType};
@@ -22,21 +23,36 @@ const GENERATED_MEMBER_PREFIX: &str = "__vize";
 
 // These names belong to the one generated global script, not to the current
 // virtual module. A prefix on an arbitrary completion is not ownership proof.
-static GENERATED_GLOBAL_BINDINGS: LazyLock<FxHashSet<String>> = LazyLock::new(|| {
+static GENERATED_GLOBAL_BINDINGS: LazyLock<FxHashSet<String>> =
+    LazyLock::new(|| generated_global_bindings(SHARED_PREAMBLE_DTS));
+
+fn generated_global_bindings(source: &str) -> FxHashSet<String> {
     let allocator = Allocator::default();
-    let parsed = Parser::new(&allocator, SHARED_PREAMBLE_DTS, SourceType::ts()).parse();
+    let parsed = Parser::new(&allocator, source, SourceType::ts()).parse();
     let semantic = SemanticBuilder::new().build(&parsed.program).semantic;
     let scoping = semantic.scoping();
-    scoping
-        .get_bindings(scoping.root_scope_id())
+    let augmentations = parsed
+        .program
+        .body
         .iter()
+        .filter_map(|statement| match statement {
+            Statement::TSGlobalDeclaration(declaration) => declaration.scope_id.get(),
+            Statement::ExportNamedDeclaration(export) => match export.declaration.as_ref() {
+                Some(Declaration::TSGlobalDeclaration(declaration)) => declaration.scope_id.get(),
+                _ => None,
+            },
+            _ => None,
+        });
+    std::iter::once(scoping.root_scope_id())
+        .chain(augmentations)
+        .flat_map(|scope| scoping.get_bindings(scope).iter())
         .filter(|(name, symbol)| {
             name.as_str().starts_with(GENERATED_MEMBER_PREFIX)
                 && scoping.symbol_flags(**symbol).is_value()
         })
         .map(|(name, _)| String::from(name.as_str()))
         .collect()
-});
+}
 
 /// Remove generated lexical bindings and private generated component members
 /// while retaining the checker's order and metadata for authored items.
@@ -178,6 +194,27 @@ mod tests {
     use tower_lsp::lsp_types::{CompletionItemKind, Documentation};
 
     use super::*;
+
+    #[test]
+    fn generated_globals_include_ambient_values_without_namespace_members_or_types() {
+        let source = r#"
+declare const __vizeRoot: unknown;
+declare global {
+    function __vizeShared<T>(value: T): T;
+    const __vizeSharedValue: unknown;
+    type __vizeSharedType = string;
+    namespace Foreign { function __vizeNamespaceMember(): void; }
+}
+declare namespace Other { function __vizeOtherMember(): void; }
+"#;
+        assert_eq!(
+            generated_global_bindings(source),
+            ["__vizeRoot", "__vizeShared", "__vizeSharedValue"]
+                .into_iter()
+                .map(String::from)
+                .collect(),
+        );
+    }
 
     fn item(label: &str, kind: CompletionItemKind, documentation: &str) -> CompletionItem {
         CompletionItem {
