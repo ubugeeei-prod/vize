@@ -4100,6 +4100,61 @@
       }
     },
     {
+      "id": "compiler/sfc/singleton-macro-calls",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "singleton-macro-calls",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "4d5058d3284511276c7553716ed35c787b2a3356616ce0cf0440c6792c6c2d0b",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "singleton-macro-calls/module.expected.txt",
+        "sha256": "3edc4a5e6b966eb0f85b13cbc1b65d91b455d21d2a7e37fa12aa87759d296036",
+        "source": "Complete successful native 0.839.0 SSR control with one of each singleton, accepted by Vue 3.5.45. The four invalid duplicate SFCs are rejected by the dedicated Rust regression, not this successful whole-module adapter."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "No whole-module native SFC differential adapter is registered; the dedicated Rust integration regression validates all four duplicate macros across DOM dev/prod, SSR and Vapor."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "scriptLang": "js",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "js"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/slot-fallback-adjacent-text-10087",
       "state": "active",
       "targets": ["ssr"],
@@ -4353,61 +4408,6 @@
           {
             "kind": "source-inspection",
             "dialects": ["vue3-sfc", "html-template", "ts"],
-            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
-          }
-        ]
-      }
-    },
-    {
-      "id": "compiler/sfc/singleton-macro-calls",
-      "state": "active",
-      "targets": [
-        "ssr"
-      ],
-      "inputs": {
-        "root": "singleton-macro-calls",
-        "files": [
-          {
-            "path": "Layout.vue.txt",
-            "sha256": "4d5058d3284511276c7553716ed35c787b2a3356616ce0cf0440c6792c6c2d0b",
-            "role": "entry"
-          }
-        ]
-      },
-      "reference": {
-        "path": "singleton-macro-calls/module.expected.txt",
-        "sha256": "3edc4a5e6b966eb0f85b13cbc1b65d91b455d21d2a7e37fa12aa87759d296036",
-        "source": "Complete successful native 0.839.0 SSR control with one of each singleton, accepted by Vue 3.5.45. The four invalid duplicate SFCs are rejected by the dedicated Rust regression, not this successful whole-module adapter."
-      },
-      "adapters": {
-        "legacy": "compiler-cli-ssr-v1",
-        "native": null,
-        "reasons": {
-          "native": "No whole-module native SFC differential adapter is registered; the dedicated Rust integration regression validates all four duplicate macros across DOM dev/prod, SSR and Vapor."
-        }
-      },
-      "comparison": {
-        "contract": "compiler-ssr-module-bytes-v1",
-        "scriptLang": "ts",
-        "requiredFacets": [
-          "code",
-          "css",
-          "errors",
-          "warnings",
-          "macro_artifacts"
-        ]
-      },
-      "dialectCoverage": {
-        "state": "source-inspected",
-        "registryRef": null,
-        "evidence": [
-          {
-            "kind": "source-inspection",
-            "dialects": [
-              "vue3-sfc",
-              "html-template",
-              "ts"
-            ],
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
         ]
