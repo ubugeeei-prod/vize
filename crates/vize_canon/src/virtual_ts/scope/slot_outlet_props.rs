@@ -48,7 +48,7 @@ pub(super) struct SlotOutlet {
 pub(super) struct SlotOutletChecks {
     by_scope: FxHashMap<u32, Vec<SlotOutlet>>,
     slots_type: String,
-    name_type: String,
+    name_type: Option<String>,
     name_helper: String,
     name_bounds: Vec<(String, String)>,
     infer: bool,
@@ -113,7 +113,7 @@ impl SlotOutletChecks {
         emit::emit_slot_outlet_helpers(
             ts,
             &self.by_scope,
-            !self.infer,
+            self.name_type.is_some(),
             &self.name_helper,
             &self.name_bounds,
         );
@@ -160,15 +160,19 @@ impl SlotOutletChecks {
 fn slots_type_refs(
     summary: &Croquis,
     generic_parameters: Option<&GenericParameters>,
-) -> (String, String, Vec<(String, String)>) {
+) -> (String, Option<String>, Vec<(String, String)>) {
     let slots = crate::virtual_ts::generated_names::declared("$Slots");
     let Some(define_slots) = summary.macros.define_slots() else {
-        return (slots.clone(), slots, Vec::new());
+        return (slots, None, Vec::new());
     };
     let mut payload = slots.clone();
-    let mut names = slots;
+    // A bare macro carries no closed contract; only authored type arguments
+    // define the name surface that an outlet can be checked against.
+    let mut names = define_slots.type_args.as_ref().map(|_| slots);
     let mut bounds = Vec::new();
-    if let Some(generic) = generic_parameters {
+    if let Some(generic) = generic_parameters
+        && names.is_some()
+    {
         let parameters: Vec<String> = generic.parameter_names().map(String::from).collect();
         let slots_type = define_slots.type_args.as_deref().unwrap_or_default();
         if define_slots_type_requires_setup_scope(summary)
@@ -184,7 +188,7 @@ fn slots_type_refs(
                 .cloned()
                 .zip(generic.constraint_types("any", &aliases))
                 .collect();
-            names = cstr!("{payload}<{}>", aliases.join(", "));
+            names = Some(cstr!("{payload}<{}>", aliases.join(", ")));
             payload = cstr!("{payload}<{}>", generic.names);
         }
     }

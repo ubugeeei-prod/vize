@@ -16,7 +16,7 @@ struct SlotOutletCheckContext<'a> {
     template_binding_access: &'a TemplateBindingAccess<'a>,
     source_context: ComponentPropSource<'a>,
     slots_type_ref: &'a str,
-    slot_name_type: &'a str,
+    slot_name_type: Option<&'a str>,
     indent: &'a str,
     infer: bool,
 }
@@ -166,7 +166,7 @@ pub(in crate::virtual_ts::scope) fn generate_scope_slot_outlet_checks(
                 &ctx.summary.scopes,
             ),
             slots_type_ref: ctx.slot_outlets.slots_type.as_str(),
-            slot_name_type: ctx.slot_outlets.name_type.as_str(),
+            slot_name_type: ctx.slot_outlets.name_type.as_deref(),
             indent,
             infer: ctx.slot_outlets.infer,
         },
@@ -235,8 +235,9 @@ fn generate_slot_outlet_checks(
             }
             continue;
         }
-        let name_check_mapping =
-            append_static_slot_name_check(ts, outlet, source_context, slot_name_type, &expr_indent);
+        let name_check_mapping = slot_name_type.and_then(|slots| {
+            append_static_slot_name_check(ts, outlet, source_context, slots, &expr_indent)
+        });
         append!(
             *ts,
             "{expr_indent}__vizeSlotOutlet((undefined as unknown as {slots_type_ref}"
