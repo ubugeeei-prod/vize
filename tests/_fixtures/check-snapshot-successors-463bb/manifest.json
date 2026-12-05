@@ -877,28 +877,28 @@
         "gitBlob": "3f6f25385306afb33670a3e454c0f6a5969527fb",
         "bytes": 3065,
         "sha256": "98d31a2fe7381582271cab12fd2912a3376300476c8d6a5e6122656508200ed2",
-        "preservedPath": "tests/_fixtures/check-snapshot-successors-463bb/cause-internal_type_names.rs.txt"
+        "preservedPath": "tests/_fixtures/byte-custody/crates/vize_canon/src/batch/internal_type_names.rs"
       },
       {
         "file": "crates/vize_canon/src/batch/executor/diagnostics/virtual_path_message.rs",
         "gitBlob": "a1a6ac47f7e1db267c1992ddab2d45f36dd5a6ab",
         "bytes": 11570,
         "sha256": "2d0ef2d40e210f692d8ed6d95a47bb5858e464bcdff2c96ccca0f4e91a87d783",
-        "preservedPath": "tests/_fixtures/check-snapshot-successors-463bb/cause-virtual_path_message.rs.txt"
+        "preservedPath": "tests/_fixtures/byte-custody/crates/vize_canon/src/batch/executor/diagnostics/virtual_path_message.rs"
       },
       {
         "file": "crates/vize_canon/src/virtual_ts/generator/options_api_bridge.rs",
         "gitBlob": "c045c8bf3ff44ccea6bdaf08a3090cc8970eb9c4",
         "bytes": 10943,
         "sha256": "ed284c90fb553b2ead1a987bcfa0a530d6bc8f5efc1c87da0a96040db1343529",
-        "preservedPath": "tests/_fixtures/check-snapshot-successors-463bb/cause-options_api_bridge.rs.txt"
+        "preservedPath": "tests/_fixtures/byte-custody/crates/vize_canon/src/virtual_ts/generator/options_api_bridge.rs"
       },
       {
         "file": "crates/vize_armature/src/parser/element/errors.rs",
         "gitBlob": "c662fd759cdb6e3097fc355bc22019c411b7f85b",
         "bytes": 7460,
         "sha256": "eb22e4e7c41606b4df76383410e3813ef094ddbea008b7ef81a8370560695dca",
-        "preservedPath": "tests/_fixtures/check-snapshot-successors-463bb/cause-errors.rs.txt"
+        "preservedPath": "tests/_fixtures/byte-custody/crates/vize_armature/src/parser/element/errors.rs"
       }
     ],
     "typecheckMessageCause": "internal_type_names PUBLIC_NAMES maps only whole applied private aliases to public names; virtual_path_message restore_authored_paths_in_messages invokes it on every diagnostic. Raw sole message delta is exact shipped presentation, unchanged TS2339 owner/range/count. No added normalizer proposed.",

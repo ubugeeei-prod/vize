@@ -117,7 +117,9 @@ test("Vue2 grammar evidence and finite builtin bridge retain rejecting controls"
   assert.equal(grammar.invalidErrors.length, 1);
   assert.deepEqual(deserialize(read(`${base}vue2-valid-compiler-result.v8`)).errors, []);
   assert.equal(deserialize(read(`${base}vue2-invalid-compiler-result.v8`)).errors.length, 1);
-  const bridge = read(`${base}cause-options_api_bridge.rs.txt`).toString();
+  const bridge = read(
+    book.cause.paths.find(({ file }) => file.endsWith("/options_api_bridge.rs"))!.preservedPath,
+  ).toString();
   assert.match(bridge, /type \$Vue2InstanceApi = \{ readonly \[K in /);
   assert.match(bridge, /ts\.push_str\(" & \$Vue2InstanceApi"\)/);
   assert.equal(book.vue2Profile.finiteBridgeHasIndexSignature, false);

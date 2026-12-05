@@ -7,7 +7,7 @@ import path from "node:path";
 
 export const SNAPSHOT_BOOK = "tests/_fixtures/check-snapshot-successors-463bb/manifest.json";
 export const SNAPSHOT_BOOK_SHA256 =
-  "e2b0153a8d97945225a45120bd1bc3b29f822df1dec0b199b057fd553981f3ec";
+  "a70014c36b79bf26013d3aa8e3dfae6c87d0a22c6a1315bf11cae0a0a68c0b86";
 const IDS = ["compiler-macros", "style-preprocessors", "typecheck-errors", "vue2-elm-js-mixin"];
 const SOURCE = "463bb1ce6fa9ba3354a14314bfbb88d2404db05c";
 const sha = (bytes: string | Buffer): string => createHash("sha256").update(bytes).digest("hex");
