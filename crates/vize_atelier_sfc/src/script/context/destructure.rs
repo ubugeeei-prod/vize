@@ -13,10 +13,11 @@ impl super::ScriptCompileContext {
         pattern: &BindingPattern<'_>,
         init: Option<&Expression<'_>>,
         kind: VariableDeclarationKind,
+        mode: PropsDestructure,
     ) {
         let is_const = kind == VariableDeclarationKind::Const;
         if init.is_some_and(|init| matches!(init.get_inner_expression(), Expression::CallExpression(call)
-            if is_call_of(call, "withDefaults") || (self.props_destructure == PropsDestructure::False && is_call_of(call, "defineProps"))))
+            if is_call_of(call, "withDefaults") || (mode == PropsDestructure::False && is_call_of(call, "defineProps"))))
             && let BindingPattern::ObjectPattern(object) = pattern
         {
             object_pattern(&mut self.bindings, object, is_const, true);

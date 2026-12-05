@@ -68,6 +68,7 @@ pub fn compile_script_setup_inline(
         build_script_setup_context(content, normal_script_content, filename, source_is_ts);
     let mut result = compile_script_setup_inline_with_context(
         &mut ctx,
+        crate::types::PropsDestructure::True,
         content,
         None,
         component_name,
@@ -97,6 +98,7 @@ pub fn compile_script_setup_inline(
 #[expect(clippy::too_many_arguments, reason = "independent compile inputs")]
 pub(crate) fn compile_script_setup_inline_with_context(
     ctx: &mut ScriptCompileContext,
+    props_destructure: crate::types::PropsDestructure,
     content: &str,
     setup_program: Option<&oxc_ast::ast::Program<'_>>,
     component_name: &str,
@@ -120,7 +122,7 @@ pub(crate) fn compile_script_setup_inline_with_context(
     // by the parse-once pipeline) skips re-parsing `content` here.
     let (user_imports, setup_lines, ts_declarations) = profile!(
         "atelier.script_inline.parse_sections",
-        if ctx.props_destructure == crate::types::PropsDestructure::False {
+        if props_destructure == crate::types::PropsDestructure::False {
             let mut section_trace = super::super::statement_sections::SectionTrace::default();
             let sections = super::super::statement_sections::extract_nonreactive_props_sections(
                 content,

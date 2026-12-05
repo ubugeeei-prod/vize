@@ -29,8 +29,9 @@ use crate::{String, dialect::VueDialect};
 pub use compiler::{CompilerPropsDestructure, JsxCompat, JsxMode};
 pub(crate) use entries::RawConfigEntry;
 pub use entries::{
-    CompilerConfigEntry, ConfigEntryFiles, ConfigEntryIgnore, LinterConfigEntry, LinterConfigPlan,
-    LinterConfigPlanWithConfigRuleOptions, LinterConfigPlanWithRuleOptions, ResolvedLinterConfig,
+    CompilerConfigEntry, CompilerConfigEntryWithScript, ConfigEntryFiles, ConfigEntryIgnore,
+    LinterConfigEntry, LinterConfigPlan, LinterConfigPlanWithConfigRuleOptions,
+    LinterConfigPlanWithRuleOptions, ResolvedLinterConfig,
     ResolvedLinterConfigWithConfigRuleOptions,
 };
 pub use experimentals::ConfigExperimentalVueFlags;

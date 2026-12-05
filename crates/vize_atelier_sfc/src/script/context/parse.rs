@@ -13,17 +13,22 @@ use crate::types::{BindingType, PropsDestructure};
 
 use super::super::MacroCall;
 use super::super::define_props_destructure::process_props_destructure;
-use super::ScriptCompileContext;
 use super::helpers::{
     extract_args_from_call, extract_macro_from_expr, extract_type_args_from_call,
     infer_binding_type, is_call_of, is_import_type_only, macro_binding_name, named_import_binding,
     register_binding_pattern, runtime_prop_keys, span_text,
 };
+use super::{ScriptAnalysisFacts, ScriptCompileContext};
 use crate::script::{build_interface_type_source, register_enum};
 
 impl ScriptCompileContext {
     /// Parse the source with OXC and extract information
-    pub(super) fn parse_with_oxc(&mut self, source: &str, vapor: bool) {
+    pub(super) fn parse_with_oxc(
+        &mut self,
+        source: &str,
+        vapor: bool,
+        facts: &mut ScriptAnalysisFacts,
+    ) {
         let allocator = Allocator::default();
         let source_type = SourceType::from_path("script.ts").unwrap_or_default();
 
@@ -36,14 +41,20 @@ impl ScriptCompileContext {
             return;
         }
 
-        self.process_program(&ret.program, source, vapor);
+        self.process_program(&ret.program, source, vapor, facts);
     }
 
     /// Collect type declarations, imports, macros, and bindings from a retained OXC program.
     ///
     /// `source` must be the exact text used to parse `program` so span-backed macro data remains
     /// valid while AST-derived facts, such as runtime prop keys, keep their structural boundaries.
-    pub(super) fn process_program(&mut self, program: &Program<'_>, source: &str, vapor: bool) {
+    pub(super) fn process_program(
+        &mut self,
+        program: &Program<'_>,
+        source: &str,
+        vapor: bool,
+        facts: &mut ScriptAnalysisFacts,
+    ) {
         // First pass: collect all TypeScript interfaces and type aliases
         // This ensures they're available when resolving type references in macros
         for stmt in program.body.iter() {
@@ -97,7 +108,7 @@ impl ScriptCompileContext {
         // Second pass: process all statements (macros, bindings, etc.)
         profile!("atelier.script.context.process_statements", {
             for stmt in program.body.iter() {
-                self.process_statement(stmt, source, vapor);
+                self.process_statement(stmt, source, vapor, facts);
             }
         });
 
@@ -172,7 +183,13 @@ impl ScriptCompileContext {
     }
 
     /// Process a statement
-    fn process_statement(&mut self, stmt: &Statement<'_>, source: &str, vapor: bool) {
+    fn process_statement(
+        &mut self,
+        stmt: &Statement<'_>,
+        source: &str,
+        vapor: bool,
+        facts: &mut ScriptAnalysisFacts,
+    ) {
         match stmt {
             Statement::ImportDeclaration(import_decl) => {
                 // Skip type-only import declarations: import type { ... } from '...'
@@ -227,7 +244,7 @@ impl ScriptCompileContext {
                             if macro_call.0 == "defineProps"
                                 && let BindingPattern::ObjectPattern(pattern) = &decl.id
                             {
-                                self.props_destructure_span.get_or_insert(pattern.span);
+                                facts.props_destructure_span.get_or_insert(pattern.span);
                             }
                             // Attach binding name to macro call
                             macro_call.1.binding_name = binding_name.clone();
@@ -271,7 +288,7 @@ impl ScriptCompileContext {
                                 self.macros.define_props = Some(props_call);
                                 self.has_define_props_call = true;
                             } else {
-                                self.invalid_with_defaults.get_or_insert_with(|| {
+                                facts.invalid_with_defaults.get_or_insert_with(|| {
                                     call.arguments
                                         .first()
                                         .map(GetSpan::span)
@@ -310,7 +327,7 @@ impl ScriptCompileContext {
                                 && let Some((macro_name, macro_call)) =
                                     extract_macro_from_expr(init, source)
                                 && macro_name == "defineProps"
-                                && self.props_destructure != PropsDestructure::False
+                                && facts.props_destructure != PropsDestructure::False
                             {
                                 is_props_destructure = true;
 
@@ -348,6 +365,7 @@ impl ScriptCompileContext {
                                     &decl.id,
                                     decl.init.as_ref(),
                                     var_decl.kind,
+                                    facts.props_destructure,
                                 );
                             }
                         }
@@ -452,7 +470,7 @@ impl ScriptCompileContext {
                         self.macros.define_props = Some(props_call);
                         self.has_define_props_call = true;
                     } else {
-                        self.invalid_with_defaults.get_or_insert_with(|| {
+                        facts.invalid_with_defaults.get_or_insert_with(|| {
                             call.arguments
                                 .first()
                                 .map(GetSpan::span)
@@ -462,33 +480,6 @@ impl ScriptCompileContext {
                 }
             }
             Statement::TSInterfaceDeclaration(_) | Statement::TSTypeAliasDeclaration(_) => {}
-            _ => {}
-        }
-    }
-
-    /// Register a macro call
-    pub(super) fn register_macro(
-        &mut self,
-        name: &str,
-        call: MacroCall,
-        runtime_prop_keys: &[vize_carton::CompactString],
-    ) {
-        match name {
-            "defineProps" => {
-                // Extract prop names and add to bindings
-                self.extract_props_bindings(&call, runtime_prop_keys);
-                self.macros.define_props = Some(call);
-            }
-            "defineEmits" => self.macros.define_emits = Some(call),
-            "defineExpose" => self.macros.define_expose = Some(call),
-            "defineOptions" => self.macros.define_options = Some(call),
-            "defineSlots" => self.macros.define_slots = Some(call),
-            "defineModel" => self.macros.define_models.push(call),
-            "withDefaults" => {
-                // Note: Props are extracted from the inner defineProps call
-                // in the separate withDefaults handling block in process_statement
-                self.macros.with_defaults = Some(call);
-            }
             _ => {}
         }
     }

@@ -68,9 +68,8 @@ pub(crate) fn compile_script_setup_with_props_destructure(
         .unwrap_or(content);
 
     let mut ctx = ScriptCompileContext::new(content);
-    ctx.props_destructure = props_destructure;
-    ctx.analyze();
-    validate_props_destructure_mode(&ctx, block_start, source, runs.as_ref())?;
+    let facts = ctx.analyze_checked(props_destructure);
+    validate_props_destructure_mode(&facts, block_start, source, runs.as_ref())?;
     validate_macro_scope_and_props(&ctx, 0, content)?;
     let mut erasure = Erasure::for_javascript(!is_ts, &mut ctx);
     crate::script::transform_define_expose_destructured_props(&mut ctx)?;
@@ -274,7 +273,7 @@ pub(crate) fn compile_script_setup_with_props_destructure(
     // Generate __returned__ object
     let returned_bindings = build_returned_bindings(
         &mut ctx,
-        has_props_destructure,
+        props_destructure,
         &props_binding_names,
         &emit_binding_name,
         &imports,
@@ -385,7 +384,7 @@ fn emit_emits_definition(output: &mut TextBuf, ctx: &ScriptCompileContext, model
 #[expect(clippy::too_many_arguments, reason = "independent compile inputs")]
 fn build_returned_bindings(
     ctx: &mut ScriptCompileContext,
-    _has_props_destructure: bool,
+    props_destructure: crate::types::PropsDestructure,
     props_binding_names: &FxHashSet<String>,
     emit_binding_name: &Option<String>,
     imports: &[String],
@@ -439,7 +438,7 @@ fn build_returned_bindings(
             !compiler_macros.contains(name.as_str())
                 && !destructured_prop_locals.contains(*name)
                 && !props_binding_names.contains(*name)
-                && (if ctx.props_destructure == crate::types::PropsDestructure::False
+                && (if props_destructure == crate::types::PropsDestructure::False
                     || ctx.macros.with_defaults.is_some()
                 {
                     !matches!(

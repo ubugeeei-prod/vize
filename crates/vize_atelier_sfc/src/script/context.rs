@@ -4,6 +4,7 @@
 mod batch_epoch;
 mod destructure;
 mod external_types;
+mod facts;
 mod file_stamp;
 mod helpers;
 mod parse;
@@ -17,6 +18,7 @@ pub use external_types::resolution::project::Project as SfcTypeProject;
 pub use external_types::{
     BatchDependencyNames, SharedDependencyPaths, with_batch_dependency_names,
 };
+pub(crate) use facts::ScriptAnalysisFacts;
 pub use source_snapshot::TypeSourceSnapshot;
 
 use crate::types::{BindingMetadata, PropsDestructure};
@@ -26,12 +28,6 @@ use super::ScriptSetupMacros;
 
 #[derive(Debug)]
 pub struct ScriptCompileContext {
-    /// Whether destructured props remain ordinary JavaScript locals.
-    pub props_destructure: PropsDestructure,
-    /// The authored object pattern initialized by `defineProps`, if present.
-    pub props_destructure_span: Option<oxc_span::Span>,
-    /// Invalid first argument of a genuine withDefaults macro.
-    pub(crate) invalid_with_defaults: Option<oxc_span::Span>,
     /// Source content
     pub source: String,
 
@@ -82,9 +78,6 @@ impl ScriptCompileContext {
     /// Create a new context
     pub fn new(source: &str) -> Self {
         Self {
-            props_destructure: PropsDestructure::True,
-            props_destructure_span: None,
-            invalid_with_defaults: None,
             source: source.to_compact_string(),
             bindings: BindingMetadata::default(),
             macros: ScriptSetupMacros::default(),
@@ -117,12 +110,7 @@ impl ScriptCompileContext {
 
     /// Analyze script setup and extract bindings
     pub fn analyze(&mut self) {
-        // Temporarily take ownership of source to avoid borrow conflicts
-        let source = std::mem::take(&mut self.source);
-        self.parse_with_oxc(&source, false);
-        self.source = source;
-        // ScriptCompileContext is always used for <script setup>
-        self.bindings.is_script_setup = true;
+        self.analyze_checked(PropsDestructure::True);
     }
 
     /// Analyze script setup from an already-parsed oxc program.
@@ -131,15 +119,13 @@ impl ScriptCompileContext {
     /// parse-once pipeline. `source` must be the exact text `program` was
     /// parsed from (and match the source this context was created with).
     pub fn analyze_program(&mut self, program: &oxc_ast::ast::Program<'_>, source: &str) {
-        self.process_program(program, source, false);
-        // ScriptCompileContext is always used for <script setup>
-        self.bindings.is_script_setup = true;
+        self.analyze_for_target(Some(program), source, false, PropsDestructure::True);
     }
 
     /// Extract all macros from the source
     pub fn extract_all_macros(&mut self) {
         let source = std::mem::take(&mut self.source);
-        self.parse_with_oxc(&source, false);
+        self.parse_with_oxc(&source, false, &mut ScriptAnalysisFacts::default());
         self.source = source;
     }
 }

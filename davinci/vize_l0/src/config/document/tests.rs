@@ -384,7 +384,11 @@ fn compiler_script_props_destructure_preserves_explicit_modes_and_entry_scopes()
         );
         let document: ConfigDocument = serde_json::from_str(&input).unwrap();
         assert_eq!(document.compiler_props_destructure(), Some(mode));
-        assert_eq!(document.compiler_entries()[0].props_destructure, Some(mode));
+        assert!(document.compiler_entries().is_empty());
+        let entries = document.compiler_entries_with_script();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(entries[0].props_destructure, Some(mode));
+        assert_eq!(entries[0].entry.files.as_deref().unwrap(), ["legacy/**"]);
     }
     for value in ["\"false\"", "\"enabled\"", "0", "[]", "{}"] {
         let input =

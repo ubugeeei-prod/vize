@@ -16,7 +16,7 @@ pub use model::{
     AttributeHyphenationOptions, AttributeSortOrder, AwaitThenableOptions, BlockLangBlock,
     BlockLangNames, BlockLangOptions, BlockSpacing, CallAfterAwaitOptions, CallAfterAwaitSpec,
     ChecksConditionalsOptions, ChecksVoidReturnOptions, CompilerConfigEntry,
-    CompilerPropsDestructure, ComponentDefinitionNameCasingStyle,
+    CompilerConfigEntryWithScript, CompilerPropsDestructure, ComponentDefinitionNameCasingStyle,
     ComponentNameInTemplateCasingOptions, ConfigEntryFiles, ConfigEntryIgnore,
     ConfigExperimentalVueFlags, ConfigFeatureFlags, ConfigLintRuleOptions,
     ConfiguredVueRuleOptions, ConsistentTypeImportsOptions, ConstantLoopConditionMode,

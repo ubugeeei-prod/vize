@@ -496,9 +496,13 @@ mod tests {
     fn compiler_whitespace_plan_matches_build_entry_order_per_file() {
         let project = tempfile::tempdir().unwrap();
         let entry = |files: &str, whitespace: &str| CompilerConfigEntry {
+            base_path: None,
             files: Some(vec![files.into()]),
+            ignores: Vec::new(),
+            template_syntax: None,
             whitespace: Some(whitespace.into()),
-            ..Default::default()
+            vapor: None,
+            custom_elements: Vec::new(),
         };
         let plan = CompilerWhitespacePlan::new(
             Some("preserve"),

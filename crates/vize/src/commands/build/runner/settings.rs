@@ -4,8 +4,8 @@ use std::path::{Path, PathBuf};
 use vize_atelier_core::{TemplateSyntaxMode, WhitespaceStrategy};
 use vize_l0::String;
 use vize_l0::config::{
-    CompilerConfigEntry, CompilerPropsDestructure, ConfigExperimentalVueFlags, ConfigFeatureFlags,
-    DirectiveContracts, VueVersion,
+    CompilerConfigEntryWithScript, CompilerPropsDestructure, ConfigExperimentalVueFlags,
+    ConfigFeatureFlags, DirectiveContracts, VueVersion,
 };
 use vize_l0::hash::hash_bytes;
 
@@ -27,7 +27,7 @@ pub(super) struct BuildConfigSettings {
     pub(super) host_compiler: Option<bool>,
     /// `vue.plugins` directive contracts the compiler honors (#13074).
     pub(super) directive_contracts: DirectiveContracts,
-    compiler_entries: Vec<CompilerConfigEntry>,
+    compiler_entries: Vec<CompilerConfigEntryWithScript>,
     config_dir: PathBuf,
 }
 
@@ -57,7 +57,7 @@ pub(super) fn load_build_config(no_config: bool, config: Option<&Path>) -> Build
         });
     let document = loaded.document;
     let directive_contracts = super::plugins::directive_contracts(&document);
-    let compiler_entries = document.compiler_entries();
+    let compiler_entries = document.compiler_entries_with_script();
     let config_dir = loaded
         .project_root
         .clone()
@@ -185,19 +185,19 @@ impl CompileFileSettings {
         let compiler_scopes = build_config
             .compiler_entries
             .iter()
-            .map(|entry| CompilerScope {
+            .map(|scope| CompilerScope {
                 matcher: LintPlanScope::new(
-                    entry.base_path.as_deref(),
-                    entry.files.as_deref(),
-                    &entry.ignores,
+                    scope.entry.base_path.as_deref(),
+                    scope.entry.files.as_deref(),
+                    &scope.entry.ignores,
                     &build_config.config_dir,
                     &cwd,
                 ),
-                template_syntax: entry.template_syntax,
-                whitespace: entry.whitespace.clone(),
-                vapor: entry.vapor,
-                props_destructure: entry.props_destructure,
-                custom_elements: entry.custom_elements.clone(),
+                template_syntax: scope.entry.template_syntax,
+                whitespace: scope.entry.whitespace.clone(),
+                vapor: scope.entry.vapor,
+                props_destructure: scope.props_destructure,
+                custom_elements: scope.entry.custom_elements.clone(),
             })
             .collect();
         let ssr = args.ssr || build_config.ssr.unwrap_or(false);

@@ -133,13 +133,12 @@ pub(super) fn analyze<'a>(
         prelude.type_project,
         prelude.dependency_capture,
     )?;
-    ctx.props_destructure = prelude.props_destructure;
-    profile!(
+    let facts = profile!(
         "atelier.sfc.script_context.analyze",
-        ctx.analyze_for_target(setup_program, content, is_vapor)
+        ctx.analyze_for_target(setup_program, content, is_vapor, prelude.props_destructure)
     );
     crate::compile_script::props::validate_props_destructure_mode(
-        &ctx,
+        &facts,
         script_setup.loc.start,
         &descriptor.source,
         prepared_runs,
@@ -389,6 +388,7 @@ pub(super) fn emit(
         "atelier.sfc.script_setup.inline_compile",
         compile_script_setup_inline_with_context(
             ctx,
+            prelude.props_destructure,
             setup_content_for_inline,
             setup_program_for_inline,
             prelude.component_name,
