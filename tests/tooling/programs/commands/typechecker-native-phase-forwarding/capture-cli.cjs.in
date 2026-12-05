@@ -1,0 +1,5 @@
+#!/usr/bin/env node
+// Transport control only: never produces successful native phase evidence.
+require("node:fs").writeFileSync(@@CAPTURE@@, JSON.stringify(process.argv.slice(2)));
+process.stderr.write("Failed to start Corsa API session: deliberate argv transport control\n");
+process.exitCode = 41;
