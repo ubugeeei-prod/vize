@@ -207,8 +207,9 @@ test("one fixed no-retry public read binds raw curl status PID argv and terminal
   for (const headers of ["", "HTTP/2 302\r\n", "HTTP/2 200\r\nHTTP/2 403\r\n"])
     assert.throws(() => requireDownload(row, out, headers));
 });
-test("new source pin refuses historical A24 and6c and retains exact transport pin rather than regenerated expectations", () => {
-  assert.equal(PIN.head.sha, "f30849c9080e12db33eee64cb31302762f75a231");
+test("new exact main pair refuses historical A24,6c andf308 and retains exact transport pin rather than regenerated expectations", () => {
+  assert.equal(PIN.base.sha, "e162e62f19841610572650d6ef321c13e7b26bbd");
+  assert.equal(PIN.head.sha, "0ebf469c2b60b21de88f2de485ef4fa493b3bb0f");
   assert.equal(
     PIN.smallvec.archive.sha256,
     "5b3dc8af474f516a851ff4bd12db780f948b9250ad37211e4eec0bccea54e01b",
@@ -229,6 +230,12 @@ test("new source pin refuses historical A24 and6c and retains exact transport pi
     GITHUB_RUN_ATTEMPT: "1",
   };
   requireEnvironment(env);
+  assert.throws(() =>
+    requireEnvironment({ ...env, HEAD_SHA: "f30849c9080e12db33eee64cb31302762f75a231" }),
+  );
+  assert.throws(() =>
+    requireEnvironment({ ...env, BASE_SHA: "70d043ca33307ce285157ed39a3f9ddc9bd62e4f" }),
+  );
   assert.throws(() =>
     requireEnvironment({ ...env, HEAD_SHA: "a24f15c905db2b4d9728ced6c98f1636cf112ccd" }),
   );

@@ -18,7 +18,7 @@ on:
         required: true
         type: string
       markup_reuse_build_only:
-        description: Acquire frozen70 and reviewed lazy-cache normal images without executing them
+        description: Acquire exact main and reviewed reusable-dispatch normal images without executing them
         required: false
         type: boolean
         default: false

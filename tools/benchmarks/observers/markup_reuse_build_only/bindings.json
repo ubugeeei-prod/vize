@@ -1,37 +1,37 @@
 {
   "schema": 1,
   "base": {
-    "sha": "70d043ca33307ce285157ed39a3f9ddc9bd62e4f",
-    "tree": "758a0cbd41dbd82a67a58f3e24507a928c757430"
+    "sha": "e162e62f19841610572650d6ef321c13e7b26bbd",
+    "tree": "93448958a32af2419e3b43ebbf6fdb6d4e7da53e"
   },
   "head": {
-    "sha": "f30849c9080e12db33eee64cb31302762f75a231",
-    "tree": "d543d6d2353a30718e7a0bf54a8ee87531c27aa4"
+    "sha": "0ebf469c2b60b21de88f2de485ef4fa493b3bb0f",
+    "tree": "cdbac746fdd9d1d6b860d5562d7cd3a6ce696ab0"
   },
   "harness": [
     {
-      "file": "tools/benchmarks/observers/markup_reuse/main.rs",
+      "file": "tools/benchmarks/observers/markup_reuse_qualification/fixtures/original41/main.rs",
       "blob": "45318bf9e5927e00b7d4872af777a58007baf882",
       "sha256": "2cd344e44202a7f1cb82c7aea824c8fed6e9cb21cf0721704323c51b85766723",
       "bytes": 13093,
       "destination": "crates/vize_patina/examples/markup_reuse_observer.rs"
     },
     {
-      "file": "tools/benchmarks/observers/markup_reuse/markup_reuse_observer/cases.rs",
+      "file": "tools/benchmarks/observers/markup_reuse_qualification/fixtures/original41/markup_reuse_observer/cases.rs",
       "blob": "7586fb2a3c5d6774a3ff9147f0cd7606eb3311af",
       "sha256": "a5666e1ecf349054452a9d929214a2a6702cd6b079724cc00407df542a38eea0",
       "bytes": 4587,
       "destination": "crates/vize_patina/examples/markup_reuse_observer/cases.rs"
     },
     {
-      "file": "tools/benchmarks/observers/markup_reuse/markup_reuse_observer/probes.rs",
+      "file": "tools/benchmarks/observers/markup_reuse_qualification/fixtures/original41/markup_reuse_observer/probes.rs",
       "blob": "d58f6db3c9fc31d4b2c4433567908ed572b5867c",
       "sha256": "629853665891b9014df1506aaf0469ace01ed438968b5b4dddef46ed35a93986",
       "bytes": 3125,
       "destination": "crates/vize_patina/examples/markup_reuse_observer/probes.rs"
     },
     {
-      "file": "tools/benchmarks/observers/markup_reuse/markup_reuse_observer/traffic.rs",
+      "file": "tools/benchmarks/observers/markup_reuse_qualification/fixtures/original41/markup_reuse_observer/traffic.rs",
       "blob": "ae68f34012f9080ed7bd0a9af9d0f740adc5910a",
       "sha256": "603e240925ccacd0cc83b4cb9dce8718deaf6fc35370342c9c88bc1658e88aa8",
       "bytes": 1285,
@@ -42,8 +42,15 @@
     "package_id": "registry+https://github.com/rust-lang/crates.io-index#smallvec@1.16.3",
     "version": "1.16.3",
     "features": {
-      "base": ["serde", "union"],
-      "head": ["const_generics", "serde", "union"]
+      "base": [
+        "serde",
+        "union"
+      ],
+      "head": [
+        "const_generics",
+        "serde",
+        "union"
+      ]
     },
     "archive": {
       "url": "https://static.crates.io/crates/smallvec/smallvec-1.16.3.crate",
@@ -55,7 +62,13 @@
     "original41_driver": "70e1fa70cdb575dfe35581f5f647fac0ff5441ee",
     "original41_run": 47411150424,
     "original41_normal_source": "b2adf78c1dadc9a60266df37f8c798b28b8f420c",
-    "harness_source": "Unchanged exact original41 four Rust files; observed physical hashes in actual retained normal41 manifest."
+    "harness_source": "Unchanged exact original41 four Rust files; observed physical hashes in actual retained normal41 manifest.",
+    "historical_f308_normal_producer": {
+      "run": 47487565006,
+      "artifact": 15918957732,
+      "reuse_for_this_new_pair": false
+    },
+    "current_pair": "First actual-current-main E162 versus reviewed 112-slot source; old70/f308 gates remain separate and unqualified."
   },
   "commands_helper_provenance": {
     "source": "reviewed prospective NoTemplateKey source-counter commands.mjs, copied as independent local module",
