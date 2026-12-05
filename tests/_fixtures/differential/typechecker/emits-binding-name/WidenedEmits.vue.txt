@@ -1,0 +1,11 @@
+<script setup lang="ts">
+interface Emits {
+  (event: "change", value: string): void;
+}
+
+const emit = defineEmits<Emits & { (event: "close", code: number): void }>();
+</script>
+
+<template>
+  <button @click="emit('close', 1)">close</button>
+</template>
