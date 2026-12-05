@@ -1,0 +1,39 @@
+{
+  "schema": "vize.vue2-filter-build-snapshot-successor",
+  "version": 1,
+  "qualificationCredit": false,
+  "capture": {
+    "source": "722f41d1c334d19c7defce7a88bd929de8f71e0d",
+    "run": 47508404430,
+    "job": 145637855975,
+    "artifact": 15926914993,
+    "zipSha256": "19ee09300ceb82439b15ed327068d4991fe727196256b29ff78ed068fda2080f"
+  },
+  "previous": {
+    "path": "tests/snapshots/build/__snapshots__/vue2-filters-legacy-filters.snap",
+    "bytes": 1422,
+    "sha256": "a64413843f2d3d4d4957df1e0ca7e8ddc596d7620e17f811463efe45337aa8fe"
+  },
+  "current": {
+    "path": "tests/snapshots/build/__snapshots__/vue2-filters-legacy-filters-current-722f41d1.snap",
+    "bytes": 1423,
+    "sha256": "6a55d533537d52c28e525d8f365f4bf25c36416691d56f50b46b689806e10100"
+  },
+  "independentScriptRewrite": {
+    "provider": "@vue/compiler-sfc",
+    "version": "3.6.0-beta.10",
+    "scope": "authored ordinary script default export only; no Vue2 template or native product credit"
+  },
+  "inputs": [
+    {
+      "path": "tests/_fixtures/_projects/vue2-filter-build/src/LegacyFilters.vue",
+      "bytes": 455,
+      "sha256": "ab3545d81caa07e25b8ccbb9c893546e5b6c6d8655e02a31c14361c08d8bd851"
+    },
+    {
+      "path": "tests/_fixtures/_projects/vue2-filter-build/vite.config.mjs",
+      "bytes": 167,
+      "sha256": "a252b3702ecb724f263644ff4d7e256f7c522bde4abacf84e2d11ca7306c440d"
+    }
+  ]
+}
