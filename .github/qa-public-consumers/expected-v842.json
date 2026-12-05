@@ -1,0 +1,180 @@
+{
+  "schema": "vize.qa.public-consumer-expectations",
+  "version": "0.842.0",
+  "sourceTagCommit": "a4886f32264e61d4470531d0826faca97c6376a0",
+  "sourceParentCommit": "efbb9f64224fcfedea5ad3d39dd02bed3af7af6d",
+  "note": "Reviewed public v0.842.0 source ancestry: only #14415 is included among these fixes. All16 case outcomes are evaluated independently. Actual tag commit/soleparent and installed public artifact identities must match before any acceptance claim.",
+  "cases": {
+    "compiler-14438": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14438
+      ],
+      "signature": "Four compileSfc modes: errors=[], warnings=[], emitted default export; NAPI has no error loc."
+    },
+    "formatter-14433": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14433
+      ],
+      "signature": "check status1; write status0; exact broken47-byte CoffeeScript rewrite."
+    },
+    "linter-14435": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14435
+      ],
+      "signature": "Complete known-red four-file lint packet matches recorded baseline."
+    },
+    "mapper-14436": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14436
+      ],
+      "signature": "Both noImplicitAny modes status0, empty stdout/stderr; expected fixed TS2741 x2."
+    },
+    "mapper-14441": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14441
+      ],
+      "signature": "Both noImplicitAny modes status0, empty stdout/stderr across16 inputs; fixed TS2345 x5 controls11."
+    },
+    "lsp-14431": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14431
+      ],
+      "signature": "Publicly calibrated run47462922982: first2 unknown requests time out, cancelRequest with id3 returns exact -32600 Invalid request; clean shutdown/exit and only5 exact INFO messages.",
+      "baselineRequests": [
+        {
+          "id": 0,
+          "method": "$/unknownRequest",
+          "response": null,
+          "timedOut": true
+        },
+        {
+          "id": "request-\u96ea",
+          "method": "$/anotherRequest",
+          "response": null,
+          "timedOut": true
+        },
+        {
+          "id": 3,
+          "method": "$/cancelRequest",
+          "response": {
+            "jsonrpc": "2.0",
+            "error": {
+              "code": -32600,
+              "message": "Invalid request"
+            },
+            "id": 3
+          },
+          "timedOut": false
+        }
+      ],
+      "normalInfoMessages": [
+        "vize_maestro: Starting vize_maestro LSP server",
+        "vize_maestro::server::state::config: Loaded LSP config from initializationOptions: LspFeatureConfig { lint: false, typecheck: false, ecosystem: false, options_api: false, legacy_vue2: false, completion: false, signature_help: false, hover: false, definition: false, references: false, document_symbols: false, workspace_symbols: false, code_actions: false, rename: false, formatting: false, code_lens: false, semantic_tokens: false, document_links: false, folding_ranges: false, inlay_hints: false, file_rename: false, auto_insert: false, cross_file: false }",
+        "tower_lsp::service::layers: shutdown request received, shutting down",
+        "tower_lsp::service::layers: exit notification received, stopping",
+        "vize_maestro: LSP exit notification handled; stopping transport"
+      ],
+      "calibrationRun": 47462922982
+    },
+    "vite-14434": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14434
+      ],
+      "signature": "Successful public build/import; dependency CE has no inline styles."
+    },
+    "editor-14428-conditional": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14428
+      ],
+      "signature": "ERR_ASSERTION Require.vue selected where Import.vue required."
+    },
+    "editor-14428-linked-control": {
+      "state": "fixed-green",
+      "signature": "Public baseline preserves originalPath for both linked re-export markers.",
+      "guardsPr": 14428
+    },
+    "editor-14439-trust": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14439
+      ],
+      "signature": "ERR_ASSERTION: no discoverContentMappers call after trust event."
+    },
+    "nuxt-composer": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14429
+      ],
+      "signature": "HTTP500 with exact count is not defined symptom; local options/sibling dropped."
+    },
+    "nuxt-exported": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14440
+      ],
+      "signature": "HTTP200 exact marker global welcome, authored helper shadowed."
+    },
+    "nuxt-computed": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14429
+      ],
+      "signature": "HTTP500 with exact $t temporal dead zone symptom."
+    },
+    "nuxt-initializer": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14429
+      ],
+      "signature": "Publicly calibrated run47462922982: HTTP200 marker localLabel|en; fixed expectation remains global welcome|en.",
+      "calibrationRun": 47462922982
+    },
+    "compiler-14446": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14446
+      ],
+      "signature": "Stock Vue oracle equals pinned complete HTML; native errors/warnings empty, eval succeeds, actual HTML exactly differs by missing4 child slotted markers."
+    },
+    "compiler-14415": {
+      "state": "fixed-green",
+      "requiresMergedPrs": [
+        14415
+      ],
+      "signature": "Complete healthy old SSR HTML is <div><textarea value=\"a &amp; <b>\"></textarea></div>; fixed/stock is <div><textarea>a &amp; &lt;b&gt;</textarea></div>.",
+      "calibrationRun": 47463971752
+    }
+  },
+  "lanes": {
+    "core": [
+      "compiler-14438",
+      "compiler-14446",
+      "compiler-14415",
+      "formatter-14433",
+      "linter-14435",
+      "mapper-14436",
+      "mapper-14441",
+      "lsp-14431",
+      "vite-14434"
+    ],
+    "nuxt": [
+      "nuxt-composer",
+      "nuxt-exported",
+      "nuxt-computed",
+      "nuxt-initializer"
+    ],
+    "editor": [
+      "editor-14428-conditional",
+      "editor-14428-linked-control",
+      "editor-14439-trust"
+    ]
+  }
+}
