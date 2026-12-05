@@ -20,6 +20,7 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 const runtimeFiles = [
   "package.json",
   "tools/support/compat/github/comparison-base.ts",
+  "tools/support/compat/github/full-qualification-channel.ts",
   "tools/support/compat/github/plan-check-inputs.ts",
   "tools/support/github/opinionated-source-inputs.ts",
 ];
@@ -62,7 +63,7 @@ function assertExpectedOutputs(output: string, expected: Record<string, string>)
     .split("\n")
     .filter((line) => line !== "")
     .map((line) => {
-      const pair = /^([a-z][a-z-]*)=(true|false)$/.exec(line);
+      const pair = /^([a-z][a-z0-9-]*)=(true|false)$/.exec(line);
       assert.ok(pair, `invalid planner output pair: ${line}`);
       return [pair[1], pair[2]] as const;
     });
@@ -224,6 +225,7 @@ await test("the actual iteration-plan checkout preserves complete planning from 
         dependencies: String(dependencies),
         engines: String(dependencies),
         apps: "true",
+        "v1-completeness-required": "true",
       });
       if (!fullQualification) {
         const base = event === "pull_request" ? source.mergeBase : source.eventBase;
