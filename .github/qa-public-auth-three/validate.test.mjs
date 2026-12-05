@@ -58,10 +58,21 @@ test('official release and artifact must belong to exact successful main workflo
 });
 test('actual producer schemas bind source checkout, image version, and build token', () => {
   const p = { schema: 'vize.releaseProducerCandidate.v1', repository: plan.repository, runId: '123', runAttempt: 1, workflowHead: head, version: plan.version, candidateSha: candidate, producerSource: source, nativeManifestGitBlob: head, inventoryGitBlob: source };
-  const native = { schema: 'vize.nativeBuildReceipt.v1', source: candidate, releaseVersion: plan.version, rustTarget: 'x86_64-unknown-linux-gnu', nodeFile: 'vize-native.linux-x64-gnu.node', bytes: 123, sha256: zipSha, nativeBuildToken: '1'.repeat(32) };
+  const native = { schema: 'vize.nativeBuildReceipt.v1', source: candidate, releaseVersion: plan.version, rustTarget: 'x86_64-unknown-linux-gnu', nodeFile: 'vize-vitrine.linux-x64-gnu.node', bytes: 123, sha256: zipSha, nativeBuildToken: '1'.repeat(32) };
   validateProducer(p, native, plan);
   assert.throws(() => validateProducer({ ...p, producerSource: candidate }, native, plan));
   for (const changes of [{ source }, { rustTarget: 'aarch64-apple-darwin' }, { nativeBuildToken: 'missing' }, { bytes: 0 }]) assert.throws(() => validateProducer(p, { ...native, ...changes }, plan));
+});
+test('normal published v0.845 native receipt requires the exact declared image basename', () => {
+  // Exact ordinary official receipt, artifact15943220043; no archive construction or execution.
+  const raw = "{\n  \"schema\": \"vize.nativeBuildReceipt.v1\",\n  \"source\": \"67046ed5fde97580e81ed644178d4fde7028df7d\",\n  \"releaseVersion\": \"0.845.0\",\n  \"rustTarget\": \"x86_64-unknown-linux-gnu\",\n  \"nodeFile\": \"vize-vitrine.linux-x64-gnu.node\",\n  \"bytes\": 79587296,\n  \"sha256\": \"1d19baf4ab99a40503c481b4836d9c70aaecce5cbb699ed602091c05c2fac7de\",\n  \"nativeBuildToken\": \"ea514b01d1eb36b7999404d0bde3e64e\"\n}\n";
+  assert.equal(Buffer.byteLength(raw), 384);
+  assert.equal(createHash('sha256').update(raw).digest('hex'), '228dbd6687adaef30a961d01ccb4deb7a415f69a41f7aa4f3d0b0acab7280342');
+  const native = JSON.parse(raw);
+  const producer = {"schema":"vize.releaseProducerCandidate.v1","repository":"ubugeeei-prod/vize","runId":"47542878119","runAttempt":1,"workflowHead":"839f125761654b5c9a80450f39303d1e350f6846","version":"0.845.0","candidateSha":"67046ed5fde97580e81ed644178d4fde7028df7d","producerSource":"839f125761654b5c9a80450f39303d1e350f6846","nativeManifestGitBlob":"6bb6f048d4a249c29855cfe16052e916107f0225","inventoryGitBlob":"2a2767399c0971ef2b0138d3298214b8fef7b0c4"};
+  const actualPlan = { repository: 'ubugeeei-prod/vize', version: '0.845.0', candidate: '67046ed5fde97580e81ed644178d4fde7028df7d', source: '839f125761654b5c9a80450f39303d1e350f6846', release: { runId: '47542878119', attempt: 1, workflowHead: '839f125761654b5c9a80450f39303d1e350f6846' } };
+  validateProducer(producer, native, actualPlan);
+  assert.throws(() => validateProducer(producer, { ...native, nodeFile: 'vize-native.linux-x64-gnu.node' }, actualPlan));
 });
 test('registry lock/SRI custody rejects tampering and unowned or linked providers; absent gitHead stays absent', () => {
   const tarball = 'https://registry.npmjs.org/vize/-/vize-0.999.0.tgz';

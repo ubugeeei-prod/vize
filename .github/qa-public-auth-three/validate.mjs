@@ -93,7 +93,7 @@ export function validateProducer(p, nativeReceipt, plan) {
   assert.equal(nativeReceipt.schema, 'vize.nativeBuildReceipt.v1');
   assert.equal(nativeReceipt.source, plan.candidate); assert.equal(nativeReceipt.releaseVersion, plan.version);
   assert.equal(nativeReceipt.rustTarget, 'x86_64-unknown-linux-gnu');
-  assert.equal(nativeReceipt.nodeFile, 'vize-native.linux-x64-gnu.node');
+  assert.equal(nativeReceipt.nodeFile, 'vize-vitrine.linux-x64-gnu.node');
   assert.match(nativeReceipt.nativeBuildToken, /^[a-f0-9]{32}$/); digest(nativeReceipt.sha256);
   assert(Number.isSafeInteger(nativeReceipt.bytes) && nativeReceipt.bytes > 0);
 }

@@ -40,7 +40,7 @@ test('core plan remains compatible with unchanged official run/native producer v
   const plan = validPlan();
   validateReleaseRun({ id: 123, repository: { full_name: plan.repository }, path: '.github/workflows/release.yml', head_branch: 'main', status: 'completed', conclusion: 'success', head_sha: head, run_attempt: 1 }, plan);
   validateProducer({ schema: 'vize.releaseProducerCandidate.v1', repository: plan.repository, runId: '123', runAttempt: 1, workflowHead: head, version: plan.version, candidateSha: candidate, producerSource: source, nativeManifestGitBlob: head, inventoryGitBlob: source },
-    { schema: 'vize.nativeBuildReceipt.v1', source: candidate, releaseVersion: plan.version, rustTarget: 'x86_64-unknown-linux-gnu', nodeFile: 'vize-native.linux-x64-gnu.node', bytes: 123, sha256: zip, nativeBuildToken: '1'.repeat(32) }, plan);
+    { schema: 'vize.nativeBuildReceipt.v1', source: candidate, releaseVersion: plan.version, rustTarget: 'x86_64-unknown-linux-gnu', nodeFile: 'vize-vitrine.linux-x64-gnu.node', bytes: 123, sha256: zip, nativeBuildToken: '1'.repeat(32) }, plan);
   const name = '@typescript/typescript-linux-x64', version = pins.betaSdk.version, tarball = 'https://registry.npmjs.org/@typescript/typescript-linux-x64/-/typescript-linux-x64-7.1.0-beta.tgz';
   validateRegistry({ name, version, dist: { tarball, integrity } }, { version, resolved: tarball, integrity }, name, version, plan.registryObservedIntegrity[name], candidate);
   assert.throws(() => validateRegistry({ name, version, dist: { tarball, integrity } }, { version, resolved: tarball, integrity }, name, version, 'sha512-' + 'A'.repeat(86) + '==', candidate));

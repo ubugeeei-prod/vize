@@ -280,13 +280,13 @@
     },
     {
       "path": "validate.mjs",
-      "bytes": 9862,
-      "sha256": "8f535993ec7de004103abf09dae03a44e82b04ca95f24e19b438489c84302ea6"
+      "bytes": 9863,
+      "sha256": "8113d9cf94d9585838520684b46139e9044baca9165ce8d0078b1aaaea00a5bd"
     },
     {
       "path": "validate.test.mjs",
-      "bytes": 11842,
-      "sha256": "31a6e545c55f60a978351b1c99b4898b1b6a046cd0e2e3683192228ca11eb250"
+      "bytes": 13620,
+      "sha256": "9b9f7369ea7a8e2542baba185b25cdd9f9ef3d9b50e10184f7aa08fdbe4af470"
     }
   ],
   "frozenSourceArgumentSemantics": {

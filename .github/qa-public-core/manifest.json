@@ -800,8 +800,8 @@
     },
     {
       "path": "validate.test.mjs",
-      "bytes": 8986,
-      "sha256": "0bf98cfbe9fe51dbff81308d7f31f191571bea549482081033c944ab953d2e39"
+      "bytes": 8987,
+      "sha256": "b81a2614c8ece2cf3ab0fadfb954f10a52b7decd7192182470a581893583309c"
     }
   ]
 }
