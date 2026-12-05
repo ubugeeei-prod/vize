@@ -1,3 +1,4 @@
+import { beforeCoverageCacheBypass } from "./support/coverage-cache-successor.ts";
 import { restoreComposedSourceReport } from "./support/composed-report-contract.ts";
 import { restoreCiLibraryPaths } from "./support/ci-library-paths.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
@@ -201,6 +202,14 @@ test("the reviewed frontend runner transition preserves every original job contr
       );
       for (const site of ["iteration-plan", "test-report"] as const)
         restoreReviewedCheckout(restored.jobs[site], before.jobs[site], site);
+      restored.jobs["source-coverage"] = beforeCoverageCacheBypass(
+        restored.jobs["source-coverage"],
+        "source",
+      );
+      restored.jobs["branch-coverage"] = beforeCoverageCacheBypass(
+        restored.jobs["branch-coverage"],
+        "branch",
+      );
       restoreCoverageBeforeRuntimeProvisioning(restored.jobs["source-coverage"]);
       restoreQueueOnlyInstructionCeilings(restored.jobs["instruction-counts"]);
       restoreCoverageSummaryPublisher(restored.jobs.coverage, before.jobs.coverage);

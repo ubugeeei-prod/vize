@@ -75,6 +75,12 @@ Capture the report before and after an optimization with comparable events, job
 selection, runner classes and cache conditions. Record both samples and their
 source SHAs in the PR. Keep hypotheses separate from measured improvements.
 
+CI invokes source and branch coverage with `vp run --no-cache` to produce fresh
+native-runtime evidence and summary files. Their task definitions keep the tracked
+runtime environment and Rust inputs. Cargo and sticky-disk caches still reuse
+compilation work; only task-result caching is bypassed because large nextest logs
+can exceed its encoding limit after tests and coverage thresholds succeed.
+
 ## Workflow changes and security audits
 
 Edit a workflow's Pkl source, identified by its generated header, then run:
