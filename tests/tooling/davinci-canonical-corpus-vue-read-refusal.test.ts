@@ -134,7 +134,7 @@ await test("owned Vue stat refusals remain fatal even when independent whole rea
     ];
     const stat = fs.statSync;
     context.mock.method(fs, "statSync", (path: StatArguments[0], ...args: StatTail) => {
-      if (refused.some((logical) => path === join(root, logical)))
+      if (typeof path === "string" && refused.some((logical) => path === join(root, logical)))
         throw Object.assign(new Error(`authored replay of retained Vue stat ELOOP: ${path}`), {
           code: "ELOOP",
           errno: -40,
