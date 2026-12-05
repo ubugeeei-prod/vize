@@ -25,6 +25,7 @@ mod emit_overload_window;
 mod emit_overloads;
 mod emit_props_block_scope;
 mod emit_props_twins;
+mod emits_binding_name;
 mod entry_package_exports;
 mod extra_fallthrough_keys;
 mod extra_keys_policy;
