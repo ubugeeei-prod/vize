@@ -1,4 +1,4 @@
-"""One e00 preserved-image diagnostic campaign; no build or latency qualification."""
+"""One 3838 preserved-image diagnostic campaign; no build or latency qualification."""
 import os
 from pathlib import Path
 import shutil
@@ -24,6 +24,13 @@ SNAPSHOT = ['Cargo.toml', 'Cargo.lock', '.cargo/config.toml', 'rust-toolchain.to
 HEAD_ONLY = ['davinci/vize_l4/src/targets/dom/module_links.rs', 'davinci/vize_l4/src/write/document/partial.rs',
              'davinci/vize_l4/src/write/source_map/partial.rs',
              'tools/benchmarks/scripts/tsrx-no-map-observation.ts', OBSERVER]
+
+EXTRA_SNAPSHOT = ['davinci/vize_l4/src/targets/dom/artifact/buf/recorded_spans.rs',
+    'davinci/vize_l4/src/targets/dom.rs',
+    'davinci/vize_l4/src/targets/dom/artifact/buf/preamble.rs',
+    'docs/davinci/plan/storage-inventory.tsv']
+EXTRA_HEAD_ONLY = ['davinci/vize_l4/src/targets/dom/render_capacity.rs',
+    'davinci/vize_l4/src/targets/dom/artifact/buf/preamble/capacity.rs']
 
 class Campaign:
     def __init__(self, source, out, driver):
@@ -88,8 +95,8 @@ class Campaign:
         assert self.git('source-clean', 'status', '--porcelain').strip() == b''
         self.git('source-ancestry', 'merge-base', '--is-ancestor', BASE, HEAD)
         for side, commit in [('base', BASE), ('head', HEAD)]:
-            for index, name in enumerate(SNAPSHOT + HEAD_ONLY):
-                if side == 'base' and name in HEAD_ONLY:
+            for index, name in enumerate(SNAPSHOT + HEAD_ONLY + EXTRA_SNAPSHOT + EXTRA_HEAD_ONLY):
+                if side == 'base' and name in HEAD_ONLY + EXTRA_HEAD_ONLY:
                     assert not self.git(f'{side}-absent-{index}', 'ls-tree', '--name-only', commit, '--', name).strip()
                     self.manifest['sources'].append({'side': side, 'path': name, 'absent': True})
                     continue

@@ -9,15 +9,15 @@ import zipfile
 
 REPO = 'ubugeeei-prod/vize'
 BASE = '70d043ca33307ce285157ed39a3f9ddc9bd62e4f'
-HEAD = 'e00ca5693f604ca3b3e29460f73bba46ae5d4970'
-TREE = 'd6d86317f3cb8499698140e022634d839c294982'
-PRIMARY = {'id': 15913014053, 'run': 47474388364, 'sha': HEAD, 'bytes': 7748018,
-           'digest': 'bbe98dc259b7eef23ce1ebf7754f84267c7dd1cb60f85ff4193fbf47fbb64d88'}
+HEAD = '3838e7835178b41084763c0ed6df767e47dfea01'
+TREE = '98c8189799e1722fcf44bf55cb54abf896673e1a'
+PRIMARY = {'id': 15921878183, 'run': 47492887916, 'sha': HEAD, 'bytes': 7753764,
+           'digest': '355f430374f43125d475f92fc140105e8de8d28acd51cceb26654b31ea070b63'}
 REFERENCE = {'id': 15904286141, 'run': 47452549153, 'sha': 'e1c05a47217a8b7ca8a518ffd58231c9253bd55c', 'bytes': 10461166,
              'digest': '97301fed6b9ba5511f4ed0770881c52b059632fb6c238f5b60e83b529cd507fc'}
 IMAGES = {'base-latency': ('374b0b40afb29f571a12eb37aa2b83ff8c6ec63fcb2733da3adb3f04bf89060d', 6949359),
           'base-allocations': ('2c13799685f2a73f4cf9908a3bee5960b18a8c3c83e70eac3f5b421376322a0d', 7073102),
-          'head-latency': ('5699f813b7226a569ba2d814c2d8fa5a90f361196e0b5ebb0011cdcc2d5ae697', 7563158)}
+          'head-latency': ('35d93c762fa6b77de3fa2a917d346da98fe95550d69a161666fcb8c961187027', 7570780)}
 INPUT_HASH = '2a324c180b777e07aefd3426bf1ea709b163534c2beda3df3e3b52e59be815c8'
 OBSERVER = 'tools/benchmarks/scripts/tsrx-no-map-observer.rs.txt'
 OBSERVER_HASH = 'a69885081228b94183bcce4213a9f4837038637779d0f9b3a5184cac5b80e6ba'

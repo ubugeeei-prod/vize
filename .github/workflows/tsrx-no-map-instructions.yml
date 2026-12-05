@@ -1,4 +1,4 @@
-name: Diagnostic preserved e00 TSRX instruction observations
+name: Diagnostic preserved TSRX instruction observations
 on:
   push:
     branches: [ci/tsrx-e00-diagnostic-instructions-20261205]
@@ -22,7 +22,7 @@ jobs:
             /.github/workflows/tsrx-no-map-instructions.yml
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: e00ca5693f604ca3b3e29460f73bba46ae5d4970
+          ref: 3838e7835178b41084763c0ed6df767e47dfea01
           path: source
           fetch-depth: 0
           persist-credentials: false
@@ -36,6 +36,7 @@ jobs:
             /davinci/vize_l4/
             /tools/benchmarks/scripts/
             /tests/_fixtures/tsrx/
+            /docs/davinci/plan/storage-inventory.tsv
       - name: Install the original instruction observer
         run: |
           sudo apt-get update
@@ -47,7 +48,7 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: tsrx-e00-diagnostic-instructions-${{ github.run_id }}-${{ github.run_attempt }}
+          name: tsrx-no-map-diagnostic-instructions-${{ github.run_id }}-${{ github.run_attempt }}
           path: evidence
           if-no-files-found: error
           include-hidden-files: true

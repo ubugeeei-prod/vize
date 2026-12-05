@@ -1,4 +1,4 @@
-"""Diagnostic-only original Ir windows over immutable first e00 partial images.
+"""Diagnostic-only original Ir windows over immutable first 3838 partial images.
 
 The missing original head definition guard remains red. No rebuild, latency or
 heap credit; pinned e1c is used only for byte-identical original BASE packets.
