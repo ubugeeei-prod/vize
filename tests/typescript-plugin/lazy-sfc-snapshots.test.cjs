@@ -157,6 +157,7 @@ void test("cold TypeScript diagnostics promote only resolved SFC dependencies an
     "node_modules/ui/index.ts": 'export { default as PackageApp } from "./Package.vue";\n',
     "node_modules/ui/Package.vue": "<template />\n",
     "src/import.mts": 'import Selected from "conditional";\nconst selected: string = Selected;\n',
+    "src/require-default.cts": 'import Selected from "conditional";\nSelected;\n',
     "src/require.cts":
       'import Selected = require("conditional");\nconst selected: string = Selected.default;\n',
     "node_modules/conditional/package.json": JSON.stringify({
@@ -306,6 +307,26 @@ void test("cold TypeScript diagnostics promote only resolved SFC dependencies an
       generated.slice().sort((a, b) => a.localeCompare(b)),
       [...expected, abs("src/Unused.vue")].sort((a, b) => a.localeCompare(b)),
     );
+  }
+  const { resolveVueImportDefinition } = require(path.join(pluginSource, "import-resolution.cjs"));
+  for (const [entry, component] of [
+    ["src/import.mts", "Import.vue"],
+    ["src/require-default.cts", "Require.vue"],
+  ]) {
+    for (const marker of ["conditional", "Selected;"]) {
+      const result = resolveVueImportDefinition(
+        ts,
+        { virtual: support },
+        abs(entry),
+        files[entry].lastIndexOf(marker) + 1,
+        service,
+      );
+      assert.equal(
+        result?.definition.fileName,
+        abs(`node_modules/conditional/${component}`),
+        `${entry} navigation must use the same export condition as its diagnostics`,
+      );
+    }
   }
 });
 
