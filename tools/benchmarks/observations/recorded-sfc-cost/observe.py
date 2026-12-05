@@ -15,8 +15,8 @@ from metrics import (HEAP_FIELDS, LATENCY_QUARTETS, LATENCY_T_CRITICAL, heap_win
 
 BASE = "70d043ca33307ce285157ed39a3f9ddc9bd62e4f"
 BASE_TREE = "758a0cbd41dbd82a67a58f3e24507a928c757430"
-HEAD = "672d7ef45ce3ce585748cf3bd45c4ec54112f48b"
-HEAD_TREE = "2a5f045ba5f169e59d4c1b72d3e9209cb986dca2"
+HEAD = "3838e7835178b41084763c0ed6df767e47dfea01"
+HEAD_TREE = "98c8189799e1722fcf44bf55cb54abf896673e1a"
 SYMBOL = "recorded_sfc_compile"
 ALLOCATION_SOURCE = "tools/benchmarks/scripts/content-mapper-normalize-alloc.rs.txt"
 ALLOCATION_HASH = "f5b126d4dc54a930e7b0c1877934887b2df5cab6cdb9f625bef9e4d22ba25e59"
@@ -49,6 +49,12 @@ SNAPSHOT = [
     "davinci/vize_l4/src/targets/dom/artifact/links/static_tree.rs",
     "davinci/vize_l4/src/lang/tsrx/erase.rs",
     "davinci/vize_l4/src/targets/dom/artifact/buf/recorded_spans.rs",
+    "davinci/vize_l4/src/targets/dom.rs",
+    "davinci/vize_l4/src/targets/dom/artifact/buf/preamble.rs",
+]
+HEAD_SOURCES = [
+    "davinci/vize_l4/src/targets/dom/render_capacity.rs",
+    "davinci/vize_l4/src/targets/dom/artifact/buf/preamble/capacity.rs",
 ]
 DRIVER_PREFIX = "tools/benchmarks/observations/recorded-sfc-cost/"
 WORKFLOW = ".github/workflows/recorded-sfc-cost.yml"
@@ -129,6 +135,8 @@ def main():
             except BaseException as error:
                 failures.append({"check": label, "type": type(error).__name__, "message": str(error)})
         check("driver-head", lambda: git("driver-" + phase, driver_root, "rev-parse", "HEAD").decode().strip() == driver_sha)
+        for filename in HEAD_SOURCES:
+            check("base-absent-" + filename, lambda filename=filename: not (base / filename).exists() and not (base / filename).is_symlink())
         for side, root in roots.items():
             check(side + "-head", lambda side=side, root=root: git(side + "-" + phase + "-head", root, "rev-parse", "HEAD").decode().strip() == commits[side])
             check(side + "-tree", lambda side=side, root=root: git(side + "-" + phase + "-tree", root, "rev-parse", "HEAD^{tree}").decode().strip() == trees[side])
@@ -180,13 +188,17 @@ def main():
             assert git(side + "-head", root, "rev-parse", "HEAD").decode().strip() == commits[side]
             assert git(side + "-tree", root, "rev-parse", "HEAD^{tree}").decode().strip() == trees[side]
             assert git(side + "-clean", root, "status", "--porcelain").strip() == b""
-            for index, filename in enumerate(SNAPSHOT):
+            for index, filename in enumerate(SNAPSHOT + (HEAD_SOURCES if side == "head" else [])):
                 blob = git(f"{side}-source-{index:02}", root, "show", f"{commits[side]}:{filename}")
                 assert (root / filename).read_bytes() == blob
                 target = out / "sources" / side / filename
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(blob)
                 manifest["sources"].append({"side": side, "path": filename, "sha256": sha(blob)})
+        manifest["baseAbsentSources"] = HEAD_SOURCES
+        for index, filename in enumerate(HEAD_SOURCES):
+            assert not git(f"base-capacity-absent-{index:02}", base, "ls-tree", "--name-only", BASE, "--", filename).strip()
+            assert not (base / filename).exists() and not (base / filename).is_symlink()
         for filename in ["Cargo.toml", "Cargo.lock", ".cargo/config.toml", "rust-toolchain.toml",
                          "tsconfig.json", "crates/vize_atelier_sfc/Cargo.toml", ALLOCATION_SOURCE]:
             assert (base / filename).read_bytes() == (head / filename).read_bytes()
