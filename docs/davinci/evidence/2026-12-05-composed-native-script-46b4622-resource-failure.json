@@ -1,0 +1,33 @@
+{
+  "source": "46b4622ebd829f1bcbfba45485836871a23738a4",
+  "run": 47451622976,
+  "job": 145454585196,
+  "artifact": 15904267768,
+  "artifactZipSha256": "4d5aa702b0f8615437fa76bc53051b1f677ab080f52b1d96ec37703dc56ed300",
+  "controlledParityAndOriginalPacketPhasesPass": true,
+  "phaseResults": {
+    "paired-resources.log": [
+      "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2072 filtered out; finished in 0.02s"
+    ],
+    "original-sources.log": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2072 filtered out; finished in 0.08s"
+    ],
+    "controlled-parity.log": [
+      "test result: ok. 19 passed; 0 failed; 8 ignored; 0 measured; 2046 filtered out; finished in 0.01s"
+    ]
+  },
+  "resourceRows": [
+    "native editor checker empty cold=false baseline_ns=267 candidate_ns=249 slower=0/31 slowdown=-6.681% aa_spread=1.266% iterations=32",
+    "native_editor_checker_heap empty cold=true calls=9/9 peak=19108/19108",
+    "native editor checker empty cold=true baseline_ns=1046 candidate_ns=1041 slower=8/31 slowdown=-0.510% aa_spread=0.269% iterations=32",
+    "native_editor_checker_heap template-only cold=false calls=0/0 peak=0/0",
+    "native editor checker template-only cold=false baseline_ns=121 candidate_ns=108 slower=2/31 slowdown=-10.833% aa_spread=1.021% iterations=32",
+    "native_editor_checker_heap template-only cold=true calls=5/5 peak=17716/17716",
+    "native editor checker template-only cold=true baseline_ns=809 candidate_ns=795 slower=1/31 slowdown=-1.661% aa_spread=0.468% iterations=32",
+    "native_editor_checker_heap recovery cold=false calls=11/11 peak=17578/17578",
+    "native editor checker recovery cold=false baseline_ns=652 candidate_ns=670 slower=30/31 slowdown=+2.643% aa_spread=0.622% iterations=32",
+    "native editor checker recovery cold=false baseline_ns=652 candidate_ns=668 slower=28/31 slowdown=+2.399% aa_spread=0.335% iterations=128"
+  ],
+  "conclusion": "failed paired native editor checker recovery hot-path gate; retained two calibration rounds and unchanged allocation equality. Not classified as introduced by these changes until immutable ae7 baseline run47458608807 is compared. Subsequent across-edits resource phase did not execute. No gate relaxed.",
+  "limitations": "Existing harness retains printed aggregate rows, not every original31 paired duration. This artifact does not certify native end-to-end latency or whole-product admission."
+}
