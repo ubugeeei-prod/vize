@@ -1,0 +1,43 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {execFileSync,spawnSync} from 'node:child_process';
+
+const root=process.cwd(),output=path.join(process.env.RUNNER_TEMP,'cjs-packed');
+fs.mkdirSync(output,{recursive:true});
+const hash=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+const sourceHead=process.env.CJS_SOURCE_HEAD;
+if(process.argv[2]==='source'){
+ const changed=execFileSync('git',['diff','--name-only',sourceHead,'HEAD'],{encoding:'utf8'}).trim().split('\n').sort();
+ assert.deepEqual(changed,['.github/workflows/06-native-smoke.yml','tools/qa-cjs/packed-consumer.mjs','tools/qa-cjs/verify-linter-cjs-release.mjs']);
+ assert.equal(execFileSync('git',['status','--porcelain=v1'],{encoding:'utf8'}),'');
+ const files=['crates/vize_patina/src/rules/script/component_bindings.rs','crates/vize_patina/src/rules/script/component_bindings/factory_values.rs','crates/vize_patina/src/rules/script/component_bindings/factory_values/commonjs.rs','crates/vize_patina/src/rules/script/component_options/owned.rs'];
+ fs.writeFileSync(path.join(output,'source-authority.json'),JSON.stringify({sourceHead,diagnosticHead:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),changed,node:process.version,files:files.map(file=>({file,sha256:hash(file)}))},null,2)+'\n');
+ console.log(JSON.stringify({sourceHead,productionEquivalent:true,changed}));
+}else if(process.argv[2]==='packed'){
+ const binaries=fs.readdirSync('npm/native').filter(name=>name.endsWith('.linux-x64-gnu.node'));
+ assert.equal(binaries.length,1);
+ const built=path.resolve('npm/native',binaries[0]),builtHash=hash(built);
+ const smoke=spawnSync(process.execPath,['tools/commands/release/npm/smoke-release-install.ts','--prepare-manifests','--keep-temp','npm/native','npm/native/npm/linux-x64-gnu','npm/cli'],{encoding:'utf8',maxBuffer:32*1024*1024});
+ fs.writeFileSync(path.join(output,'pack-install.stdout.txt'),smoke.stdout??'');
+ fs.writeFileSync(path.join(output,'pack-install.stderr.txt'),smoke.stderr??'');
+ assert.equal(smoke.status,0,smoke.stderr);
+ const kept=smoke.stdout.match(/^kept (.+)$/m);assert(kept);
+ const install=path.join(kept[1],'install');
+ const require=createRequire(path.join(install,'package.json'));
+ const native=require('@vizejs/native');assert.equal(typeof native.runCli,'function');
+ const loaded=Object.keys(require.cache).filter(file=>file.endsWith('.node')&&file.includes('vize'));
+ assert.equal(loaded.length,1);
+ assert(fs.realpathSync(loaded[0]).startsWith(fs.realpathSync(install)+path.sep));
+ assert.equal(hash(loaded[0]),builtHash,'Fresh package must load the exact source-built image');
+ const bin=path.join(install,'node_modules/.bin/vize');assert(fs.existsSync(bin));
+ const child=spawnSync(process.execPath,['tools/qa-cjs/verify-linter-cjs-release.mjs','--cli',bin,'--fixture-root','tests/_fixtures/differential/linter/computed-factory-provenance','--out',path.join(output,'consumer')],{encoding:'utf8',maxBuffer:16*1024*1024});
+ fs.writeFileSync(path.join(output,'consumer.stdout.txt'),child.stdout??'');
+ fs.writeFileSync(path.join(output,'consumer.stderr.txt'),child.stderr??'');
+ const packs=fs.readdirSync(path.join(kept[1],'packs')).filter(name=>name.endsWith('.tgz')).map(name=>({name,sha256:hash(path.join(kept[1],'packs',name))}));
+ fs.writeFileSync(path.join(output,'packed-authority.json'),JSON.stringify({sourceHead,built,builtHash,loaded:loaded[0],installedHash:hash(loaded[0]),cli:fs.realpathSync(bin),tarballs:packs,status:child.status,signal:child.signal},null,2)+'\n');
+ process.stdout.write(child.stdout??'');process.stderr.write(child.stderr??'');
+ assert.equal(child.status,0);
+}else throw new Error('Expected source or packed');
