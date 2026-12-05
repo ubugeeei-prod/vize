@@ -208,6 +208,58 @@ fn sibling_programs_keep_their_own_complete_editor_and_checker_packets() {
 }
 
 #[test]
+fn unavailable_roles_keep_complete_packets_and_original_revision_refusals() {
+    let state = ServerState::new();
+    let uri = Url::parse("file:///native/UnavailableRevisions.vue").unwrap();
+    let mut counts = Coverage::default();
+    for source in [
+        "<!-- 🌱雪 -->\r\n<script setup lang='ts'>const invalid: = ;</script>",
+        "<script>const ordinary = ;</script><script setup lang='ts'>const setup: = ;</script>",
+    ] {
+        compare(&state, &uri, source, source, &mut counts);
+        let cache = SourceSnapshotCache::default();
+        let snapshot = cache.capture(&state.documents, &uri).unwrap();
+        let arena = Allocator::default();
+        let owner = lower_sfc_native(&arena, snapshot.source(), options());
+        assert!(!owner.scripts().is_empty());
+        assert!(owner.scripts().iter().all(|script| {
+            script
+                .syntax()
+                .is_none_or(|syntax| syntax.program().is_none())
+        }));
+        let copied = source.to_owned();
+        let foreign = lower_sfc_native(&arena, &copied, options());
+        assert!(matches!(
+            snapshot.script_query_products_with_diagnostics_from(&state, &foreign),
+            Err(ScriptQueryRefusal::DescriptorSourceMismatch)
+        ));
+        state.documents.close(&uri);
+        for observation in [&owner, &foreign] {
+            assert!(matches!(
+                snapshot.script_query_products_with_diagnostics_from(&state, observation),
+                Err(ScriptQueryRefusal::Host(SnapshotRefusal::MissingDocument))
+            ));
+        }
+        state
+            .documents
+            .open(uri.clone(), source.into(), 1, "vue".into());
+        assert!(matches!(
+            snapshot.script_query_products_with_diagnostics_from(&state, &owner),
+            Err(ScriptQueryRefusal::Host(SnapshotRefusal::Superseded))
+        ));
+        let current = cache.capture(&state.documents, &uri).unwrap();
+        assert!(matches!(
+            current.script_query_products_with_diagnostics_from(&state, &owner),
+            Err(ScriptQueryRefusal::DescriptorSourceMismatch)
+        ));
+    }
+    assert_eq!(counts.responses, 2);
+    assert_eq!(counts.blocks, 3);
+    assert_eq!(counts.editor_programs_reused, 0);
+    assert!(counts.diagnostics >= 3);
+}
+
+#[test]
 fn foreign_identical_source_and_equal_version_reopen_do_not_publish() {
     let state = ServerState::new();
     let uri = Url::parse("file:///native/Revision.vue").unwrap();

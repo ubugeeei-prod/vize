@@ -22,6 +22,20 @@ impl SourceSnapshot {
         state: &ServerState,
         owner: &NativeSfcObservation<'_>,
     ) -> Result<Option<(ScriptQueryProducts, Vec<SfcTypeDiagnostic>)>, ScriptQueryRefusal> {
+        if !owner.scripts().is_empty()
+            && owner.scripts().iter().all(|script| {
+                script
+                    .syntax()
+                    .is_none_or(|syntax| syntax.program().is_none())
+            })
+            && core::ptr::eq(self.source(), owner.l1ir().source())
+        {
+            // No role can supply an original Program. Use the existing reader
+            // directly, including its original grammar/arena schedule, frame
+            // authentication and both revision checks. Foreign observations
+            // still go through the native source/host refusal path below.
+            return self.script_query_products_with_diagnostics(state);
+        }
         let mut diagnostics = Vec::new();
         let editor = self.with_native_script_blocks(state, owner, |out, root, name, block| {
             if block.content.is_empty() {
