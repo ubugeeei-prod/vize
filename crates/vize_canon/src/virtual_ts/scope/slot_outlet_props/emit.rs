@@ -214,6 +214,7 @@ fn generate_slot_outlet_checks(
             }
             continue;
         }
+        let access_gen_start = ts.len() + expr_indent.len() + "__vizeSlotOutlet(".len();
         append!(
             *ts,
             "{expr_indent}__vizeSlotOutlet((undefined as unknown as {slots_type_ref})["
@@ -230,10 +231,18 @@ fn generate_slot_outlet_checks(
         if !outlet.name_is_dynamic
             && let Some(src_range) = outlet.name_source_range.clone()
         {
+            let source_name = (source_context.offset + src_range.start) as usize
+                ..(source_context.offset + src_range.end) as usize;
             mappings.push(VizeMapping {
                 gen_range: payload_type_gen_start + 1..name_gen_end - 1,
-                src_range: (source_context.offset + src_range.start) as usize
-                    ..(source_context.offset + src_range.end) as usize,
+                src_range: source_name.clone(),
+                sub_spans: Vec::new(),
+            });
+            // TypeScript anchors an invalid indexed access at its opening
+            // parenthesis, before the separately mapped slot-name literal.
+            mappings.push(VizeMapping {
+                gen_range: access_gen_start..access_gen_start + 1,
+                src_range: source_name,
                 sub_spans: Vec::new(),
             });
         }

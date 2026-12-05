@@ -9512,6 +9512,56 @@
       ]
     },
     {
+      "id": "typechecker/content-mapper-slot-name",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "content_mapper_tsgo_cli::slot_name_diagnostics::standard_tsgo_reports_only_the_unknown_declared_static_slot",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "content-mapper-slot-name/tsconfig.json.txt",
+          "sha256": "8e62e162d89e04243f681bb0647808ece263fc82c7aec54b5ed00c51499897ef"
+        },
+        {
+          "file": "src/Unknown.vue",
+          "path": "content-mapper-slot-name/src/Unknown.vue.txt",
+          "sha256": "fec9473a853628ef903912dfe5f9c0ed19a84a238dd97455ee07ae522a5ac36c"
+        },
+        {
+          "file": "src/Valid.vue",
+          "path": "content-mapper-slot-name/src/Valid.vue.txt",
+          "sha256": "b195b560ccf6a6fe53c31b1bb50700af9e783d6615bddefe4186fe9ed29f5777"
+        },
+        {
+          "file": "src/Dynamic.vue",
+          "path": "content-mapper-slot-name/src/Dynamic.vue.txt",
+          "sha256": "b5aa3c1e18dbd4982e91da6bdd7b5c6e434fbeb1bf24041a5bea6c976aa47edb"
+        },
+        {
+          "file": "src/Untyped.vue",
+          "path": "content-mapper-slot-name/src/Untyped.vue.txt",
+          "sha256": "ce4eb368b377a793cffced9a8b5dfdd89a953402b16730897c419d7b6437f87d"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "content_mapper_tsgo_cli::slot_name_diagnostics::standard_tsgo_reports_only_the_unknown_declared_static_slot and slot_name_diagnostics::native_checker_reports_only_the_unknown_declared_static_slot; static typo beside valid, typed dynamic and inferred untyped controls. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/content-mapper-template-callback-listener-11023/reporter-valid",
       "state": "active",
       "targets": [
