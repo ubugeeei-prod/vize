@@ -30,8 +30,9 @@ use super::super::{
 use super::helpers::{get_element_key, has_other_props, should_skip_prop};
 use super::item_props::{
     EventPropAction, event_prop_action, event_prop_sets, generate_event_prop_action,
-    is_for_item_segment_skip_prop, push_null_props_if_missing, strip_need_patch_for_v_for_item,
-    unwrap_template_single_element, unwrap_template_sole_component,
+    is_for_item_segment_skip_prop, item_requires_block, push_null_props_if_missing,
+    strip_need_patch_for_v_for_item, unwrap_template_single_element,
+    unwrap_template_sole_component,
 };
 use super::slot_outlet::generate_for_slot_outlet;
 use super::template_children::generate_template_for_children;
@@ -48,6 +49,8 @@ pub fn generate_for_item(ctx: &mut CodegenContext, node: &TemplateChildNode<'_>,
             let prev_skip_scope_id = ctx.skip_scope_id;
             let unwrapped_child = unwrap_template_single_element(ctx, el);
             let gen_is_template = is_template && unwrapped_child.is_none();
+            // A sole element under `<template v-for>` is the item root.
+            let item_el = unwrapped_child.unwrap_or(el);
 
             // Check for v-memo directive on for item (skip if already handled by v-for)
             let memo_exp = if !ctx.skip_v_memo && has_v_memo(el) {
@@ -64,21 +67,21 @@ pub fn generate_for_item(ctx: &mut CodegenContext, node: &TemplateChildNode<'_>,
                 ctx.push(", () => ");
             }
 
-            let has_custom_dirs = has_custom_directives(el);
+            let has_custom_dirs = has_custom_directives(item_el);
             if has_custom_dirs {
                 ctx.use_helper(RuntimeHelper::WithDirectives);
                 ctx.push(ctx.helper(RuntimeHelper::WithDirectives));
                 ctx.push("(");
             }
 
-            let has_vmodel = has_vmodel_directive(el) && !has_custom_dirs;
+            let has_vmodel = has_vmodel_directive(item_el) && !has_custom_dirs;
             if has_vmodel {
                 ctx.use_helper(RuntimeHelper::WithDirectives);
                 ctx.push(ctx.helper(RuntimeHelper::WithDirectives));
                 ctx.push("(");
             }
 
-            let has_vshow = has_vshow_directive(el) && !has_vmodel && !has_custom_dirs;
+            let has_vshow = has_vshow_directive(item_el) && !has_vmodel && !has_custom_dirs;
             if has_vshow {
                 ctx.use_helper(RuntimeHelper::WithDirectives);
                 ctx.use_helper(RuntimeHelper::VShow);
@@ -88,7 +91,7 @@ pub fn generate_for_item(ctx: &mut CodegenContext, node: &TemplateChildNode<'_>,
 
             if el.tag_type == ElementType::Slot {
                 generate_for_slot_outlet(ctx, el);
-            } else if is_stable && !is_component {
+            } else if is_stable && !is_component && !item_requires_block(item_el) {
                 if gen_is_template {
                     ctx.use_helper(RuntimeHelper::OpenBlock);
                     ctx.use_helper(RuntimeHelper::CreateElementBlock);
@@ -106,17 +109,14 @@ pub fn generate_for_item(ctx: &mut CodegenContext, node: &TemplateChildNode<'_>,
                     ctx.use_helper(RuntimeHelper::CreateElementVNode);
                     ctx.push_vnode_helper(RuntimeHelper::CreateElementVNode);
                     ctx.push("(\"");
-                    let node_el = unwrapped_child.unwrap_or(el);
-                    ctx.push_tag(node_el);
+                    ctx.push_tag(item_el);
                     ctx.push("\"");
                 }
 
                 // Props with key and all other props
-                let props_el = unwrapped_child.unwrap_or(el);
-                let emitted_props = generate_for_item_props(ctx, props_el, key_exp, is_dynamic);
+                let emitted_props = generate_for_item_props(ctx, item_el, key_exp, is_dynamic);
 
-                // Children
-                let children_el = unwrapped_child.unwrap_or(el);
+                let children_el = item_el;
                 if !children_el.children.is_empty() {
                     push_null_props_if_missing(ctx, emitted_props);
                     ctx.push(", ");
@@ -132,9 +132,10 @@ pub fn generate_for_item(ctx: &mut CodegenContext, node: &TemplateChildNode<'_>,
                 if gen_is_template {
                     ctx.push(", 64 /* STABLE_FRAGMENT */");
                 } else {
+                    // Not a block: NEED_PATCH is what keeps the item's ref,
+                    // vnode hooks and runtime directives patched.
                     let (patch_flag, dynamic_props) =
                         calculate_element_patch_info(children_el, ctx);
-                    let patch_flag = strip_need_patch_for_v_for_item(patch_flag);
                     if children_el.children.is_empty()
                         && (patch_flag.is_some() || dynamic_props.is_some())
                     {
@@ -246,11 +247,10 @@ pub fn generate_for_item(ctx: &mut CodegenContext, node: &TemplateChildNode<'_>,
 
                 // Props with key and all other props
                 // For unwrapped template child, use child's props with template's key
-                let props_el = unwrapped_child.unwrap_or(el);
-                let emitted_props = generate_for_item_props(ctx, props_el, key_exp, is_dynamic);
+                let emitted_props = generate_for_item_props(ctx, item_el, key_exp, is_dynamic);
 
                 // Children
-                let children_el = unwrapped_child.unwrap_or(el);
+                let children_el = item_el;
                 // A component forwarding `v-slots` has slots without having any
                 // children of its own, so the slots argument is emitted on its
                 // own account rather than off the child list (#3467).
@@ -340,7 +340,7 @@ pub fn generate_for_item(ctx: &mut CodegenContext, node: &TemplateChildNode<'_>,
                     ctx.push(", 64 /* STABLE_FRAGMENT */");
                 } else if !ctx.skip_v_memo {
                     // Skip patch flags for v-memo elements (memo handles reactivity)
-                    let flag_el = unwrapped_child.unwrap_or(el);
+                    let flag_el = item_el;
                     let (patch_flag, dynamic_props) = calculate_element_patch_info(flag_el, ctx);
                     let patch_flag = strip_need_patch_for_v_for_item(patch_flag);
                     if flag_el.children.is_empty()
@@ -372,13 +372,13 @@ pub fn generate_for_item(ctx: &mut CodegenContext, node: &TemplateChildNode<'_>,
             }
 
             if has_custom_dirs {
-                generate_custom_directives_closing(ctx, el);
+                generate_custom_directives_closing(ctx, item_el);
             }
             if has_vmodel {
-                generate_vmodel_closing(ctx, el);
+                generate_vmodel_closing(ctx, item_el);
             }
             if has_vshow {
-                generate_vshow_closing(ctx, el);
+                generate_vshow_closing(ctx, item_el);
             }
 
             // Close withMemo wrapper for v-for + v-memo

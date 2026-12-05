@@ -80,9 +80,7 @@ test("type arguments may be string literal types", () => {
     ...bind,
     ["pick", `${typeArguments} entity.name.function.ts`],
     ["<", `${typeArguments} punctuation.definition.typeparameters.begin.ts`],
-    ["'", `${typeArguments} string.quoted.single.ts`],
-    ["sm", `${typeArguments} string.quoted.single.ts`],
-    ["'", `${typeArguments} string.quoted.single.ts`],
+    ["'sm'", `${typeArguments} string.quoted.single.ts`],
     [">", `${typeArguments} punctuation.definition.typeparameters.end.ts`],
     ["(", `${expression} keyword.operator.ts`],
     ["v", `${expression} variable.other.readwrite.ts`],
@@ -108,5 +106,44 @@ test("type arguments nest to any depth", () => {
     [">", `${nested(1)} punctuation.definition.typeparameters.end.ts`],
     ["()", `${expression} keyword.operator.ts`],
     ...afterValue,
+  ]);
+});
+
+test("an escaped quote stays inside its string", () => {
+  assert.deepEqual(scopes(String.raw`<i :a="'Don\'t' + b" x="1">`), [
+    ...openTag,
+    ...bind,
+    [String.raw`'Don\'t'`, `${expression} string.quoted.single.ts`],
+    ["+", `${expression} keyword.operator.ts`],
+    ["b", `${expression} variable.other.readwrite.ts`],
+    ...afterValue,
+  ]);
+  assert.deepEqual(scopes(String.raw`<i>{{ "a\"b" }}</i>`), [
+    ...openTag,
+    [">", "punctuation.definition.tag.end.html"],
+    ["{{", `${expression} punctuation.definition.template-expression.begin.vue`],
+    [String.raw`"a\"b"`, `${expression} string.quoted.double.ts`],
+    ["}}", `${expression} punctuation.definition.template-expression.end.vue`],
+    ["</", "punctuation.definition.tag.begin.html"],
+    ["i", "entity.name.tag.html"],
+    [">", "punctuation.definition.tag.end.html"],
+  ]);
+});
+
+test("an unfinished string ends with its attribute instead of swallowing the file", () => {
+  const lines = ["<template>", `  <i :a="b + '" x="1">`, '  <i :a="b" x="1">', "</template>"];
+  const tokens = tokenizeLines(grammar, lines)
+    .filter((token) => token.text.trim() !== "")
+    .map((token) => [token.line, token.text, token.scopes.slice(1).join(" ")]);
+  const tag = (line: string | undefined, value: Array<[string, string]>) =>
+    [...openTag, ...bind, ...value, ...afterValue].map((token) => [line, ...token]);
+
+  assert.deepEqual(tokens.slice(3, -3), [
+    ...tag(lines[1], [
+      ["b", `${expression} variable.other.readwrite.ts`],
+      ["+", `${expression} keyword.operator.ts`],
+      [" '", expression],
+    ]),
+    ...tag(lines[2], [["b", `${expression} variable.other.readwrite.ts`]]),
   ]);
 });

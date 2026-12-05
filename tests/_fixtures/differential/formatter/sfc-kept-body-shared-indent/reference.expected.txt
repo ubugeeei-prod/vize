@@ -1,0 +1,25 @@
+<template>
+  <p class="a">hello</p>
+</template>
+
+<style lang="scss">
+@import "./colors";
+
+.a {
+  color: red;
+}
+</style>
+
+<style lang="stylus">
+.a
+  color red
+.b
+  color blue
+</style>
+
+<i18n lang="yaml">
+en:
+  hello: Hello
+ja:
+  hello: World
+</i18n>
