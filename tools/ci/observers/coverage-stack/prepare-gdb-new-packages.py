@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One signed Ubuntu 24.04 GDB prerequisite; never upgrade existing packages."""
+"""Signed Ubuntu GDB in a private extracted tool prefix; never install packages."""
 from pathlib import Path
 import hashlib, json, os, re, shutil, subprocess, sys
 
@@ -79,29 +79,26 @@ sources = [Path('/etc/apt/sources.list'), *Path('/etc/apt/sources.list.d').glob(
 (root / 'host-apt-sources.json').write_text(json.dumps({str(file): file.read_text() for file in sources if file.is_file()}, indent=2) + '\n')
 before = snapshot('dpkg-before')
 existing = {name.split(':')[0] for name in before}
-assert 'gdb' not in existing, 'Unexpected existing GDB package; refuse a replacement or upgrade'
+# The private resolver has an empty status database; host packages are never actions.
 source_list = root / 'official-ubuntu.list'
 source_list.write_text('deb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://archive.ubuntu.com/ubuntu noble main universe\ndeb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://archive.ubuntu.com/ubuntu noble-updates main universe\ndeb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://security.ubuntu.com/ubuntu noble-security main universe\n')
 for directory in ['lists', 'archives']:
     (root / directory).mkdir(mode=0o755)
-# Constrain the solver before its first plan. The independent parser still
-# rejects every actual action on any old package, including equal-version actions.
-preferences = root / 'existing-versions.pref'
-preferences.write_text(''.join(
-    f'Package: {name}\nPin: version {version}\nPin-Priority: 1001\n\n'
-    for name, (version, status) in sorted(before.items()) if status == 'ii '
-))
-options = ['-o', 'Dir::Etc::preferences=' + str(preferences), '-o', 'Dir::Etc::preferencesparts=-', '-o', 'Dir::Etc::sourcelist=' + str(source_list), '-o', 'Dir::Etc::sourceparts=-', '-o', 'Dir::State::lists=' + str(root / 'lists'), '-o', 'Dir::Cache::archives=' + str(root / 'archives'), '-o', 'APT::Get::List-Cleanup=false', '-o', 'Acquire::AllowInsecureRepositories=false', '-o', 'Acquire::AllowDowngradeToInsecureRepositories=false', '-o', 'APT::Get::AllowUnauthenticated=false', '-o', 'Acquire::Check-Valid-Until=true']
+private_status = root / 'empty-private-dpkg-status'
+private_status.write_text('')
+preferences = root / 'empty-private-preferences'
+preferences.write_text('')
+options = ['-o', 'Dir::State::status=' + str(private_status), '-o', 'Dir::Etc::preferences=' + str(preferences), '-o', 'Dir::Etc::preferencesparts=-', '-o', 'Dir::Etc::sourcelist=' + str(source_list), '-o', 'Dir::Etc::sourceparts=-', '-o', 'Dir::State::lists=' + str(root / 'lists'), '-o', 'Dir::Cache::archives=' + str(root / 'archives'), '-o', 'APT::Get::List-Cleanup=false', '-o', 'Acquire::AllowInsecureRepositories=false', '-o', 'Acquire::AllowDowngradeToInsecureRepositories=false', '-o', 'APT::Get::AllowUnauthenticated=false', '-o', 'Acquire::Check-Valid-Until=true']
 call('signed-metadata-update', ['apt-get', *options, '-o', 'Debug::Acquire::gpgv=true', 'update'], True)
 policy = call('gdb-candidate-policy', ['apt-cache', *options, 'policy', 'gdb'])
 match = re.search(r'^  Candidate: (\S+)$', policy, re.M)
 assert match and match[1] != '(none)'
 flags = ['--no-install-recommends', '--no-remove', '--no-upgrade']
 first = call('initial-simulated-plan', ['apt-get', *options, '--simulate', *flags, 'install', 'gdb=' + match[1]], True)
-print('First signed candidate simulated plan under exact installed-version constraints:\n' + first, flush=True)
-pins = plan(first, existing)
+print('First signed candidate private download-only dependency plan (no host package actions):\n' + first, flush=True)
+pins = plan(first, set())
 exact = [name + '=' + version for name, version in sorted(pins.items())]
-assert plan(call('exact-simulated-plan', ['apt-get', *options, '--simulate', *flags, 'install', *exact], True), existing) == pins
+assert plan(call('exact-simulated-plan', ['apt-get', *options, '--simulate', *flags, 'install', *exact], True), set()) == pins
 metadata = {}
 for name, version in sorted(pins.items()):
     raw = call('metadata-' + name, ['apt-cache', *options, 'show', name + '=' + version])
@@ -119,7 +116,7 @@ verified = {}
 for deb in (root / 'archives').glob('*.deb'):
     fields = dict(line.split(': ', 1) for line in call('deb-fields-' + deb.name, ['dpkg-deb', '-f', str(deb), 'Package', 'Version', 'Architecture']).splitlines())
     name = fields['Package']
-    assert name in pins and name not in existing and fields['Version'] == pins[name] and fields['Architecture'] in ['amd64', 'all']
+    assert name in pins and fields['Version'] == pins[name] and fields['Architecture'] in ['amd64', 'all']
     digest = hashlib.sha256()
     with deb.open('rb') as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b''):
@@ -129,18 +126,41 @@ for deb in (root / 'archives').glob('*.deb'):
     verified[name] = {'path': str(deb), 'version': fields['Version'], 'sha256': digest.hexdigest(), 'bytes': deb.stat().st_size}
 assert set(verified) == set(pins)
 (root / 'verified-deb-packages.json').write_text(json.dumps(verified, indent=2) + '\n')
-assert snapshot('dpkg-immediately-before-install') == before
-assert plan(call('final-simulated-plan', ['apt-get', *options, '--simulate', *flags, 'install', *exact], True), existing) == pins
-call('install-exact-verified-new-packages', ['apt-get', *options, '--yes', '--no-download', *flags, 'install', *exact], True)
-after = snapshot('dpkg-after')
-assert all(after.get(name) == value for name, value in before.items()), 'Existing package version/status changed; source work remains forbidden'
-new_entries = {name: value for name, value in after.items() if name not in before}
-assert all(status == 'ii ' for version, status in new_entries.values()), 'Unexpected partial new package status'
-added = {name.split(':')[0]: version for name, (version, status) in new_entries.items()}
-assert len(added) == len(new_entries) and added == pins, 'Actual new packages differ from the signed simulated plan'
-assert Path('/usr/bin/gdb').is_file()
-call('installed-gdb-owner', ['dpkg-query', '-S', '/usr/bin/gdb'])
-call('installed-gdb-version', ['/usr/bin/gdb', '--version'])
-(root / 'new-packages-only.verdict.json').write_text(json.dumps({'existingPackageEntries': len(before), 'existingEntriesUnchanged': True, 'newPackagesExact': added, 'signedDebsVerified': verified, 'gdbSha256': hashlib.sha256(Path('/usr/bin/gdb').read_bytes()).hexdigest(), 'sourceOrInferiorExecutions': 0}, indent=2) + '\n')
+assert snapshot('host-dpkg-after-download') == before
+assert plan(call('final-private-simulated-plan', ['apt-get', *options, '--simulate', *flags, 'install', *exact], True), set()) == pins
+prefix = root / 'private-tool-prefix'
+prefix.mkdir(mode=0o755)
+# Extraction only: no dpkg install/configure, maintainer scripts, host package
+# actions, linker cache update, alternatives update, or exported library variables.
+for name, row in sorted(verified.items()):
+    call('extract-private-' + name, ['dpkg-deb', '--extract', row['path'], str(prefix)])
+assert snapshot('host-dpkg-after-private-extraction') == before
+loader = prefix / 'usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2'
+gdb = prefix / 'usr/bin/gdb'
+for binary in [loader, gdb]:
+    assert binary.is_file() and binary.resolve().is_relative_to(prefix)
+    with binary.open('rb') as stream:
+        header = stream.read(20)
+    assert header[:6] == b'\x7fELF\x02\x01' and header[18:20] == b'\x3e\x00'
+# --library-path affects this loader invocation only. No LD_LIBRARY_PATH,
+# PYTHONHOME, environment export, inferior argv or stack setting is introduced.
+libraries = ':'.join(str(prefix / part) for part in ['usr/lib/x86_64-linux-gnu', 'lib/x86_64-linux-gnu', 'usr/lib', 'lib'])
+command = [str(loader), '--library-path', libraries, str(gdb), '--data-directory=' + str(prefix / 'usr/share/gdb')]
+call('private-gdb-version', [*command, '--version'])
+call('private-gdb-python-signal-prerequisite', [*command, '--batch', '--nx', '-ex', 'python import gdb, hashlib, json; print("GDB_PYTHON_AVAILABLE")', '-ex', 'catch signal SIGSEGV SIGABRT'])
+assert snapshot('host-dpkg-after-private-gdb-check') == before
+files = []
+for file in sorted(prefix.rglob('*')):
+    if file.is_symlink():
+        assert not os.path.isabs(os.readlink(file)) and file.resolve().is_relative_to(prefix), 'Private tool symlink must stay inside prefix'
+        files.append({'relative': str(file.relative_to(prefix)), 'kind': 'symlink', 'target': os.readlink(file)})
+    elif file.is_file():
+        digest = hashlib.sha256()
+        with file.open('rb') as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+                digest.update(chunk)
+        files.append({'relative': str(file.relative_to(prefix)), 'kind': 'file', 'bytes': file.stat().st_size, 'sha256': digest.hexdigest()})
+(root / 'private-gdb-command.json').write_text(json.dumps({'argv': command, 'prefix': str(prefix), 'files': files}, indent=2) + '\n')
+(root / 'private-prefix.verdict.json').write_text(json.dumps({'hostPackageEntries': len(before), 'hostDpkgUnchanged': True, 'hostInstallOrUpgradeCommands': 0, 'privateDownloadPins': pins, 'signedDebsVerified': verified, 'actualPrivateGdbArgv': command, 'sourceOrInferiorExecutions': 0}, indent=2) + '\n')
 call('evidence-cache-ownership', ['chown', '-R', f'{os.getuid()}:{os.getgid()}', str(root)], True)
-print('Signed official Ubuntu GDB and only new missing dependencies installed; no existing package changed')
+print('Signed private GDB prefix ready; host packages unchanged; source/inferior executions0')

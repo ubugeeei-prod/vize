@@ -41,7 +41,7 @@ jobs:
           cp .coverage-stack-driver/tools/ci/observers/coverage-stack/prepare-gdb-new-packages.py "$observer_dir/"
           git -C .coverage-stack-driver rev-parse HEAD > "$observer_dir/driver-sha.txt"
           sha256sum "$observer_dir/retain-and-gdb.py" "$observer_dir/first-original-signal.gdb" "$observer_dir/prepare-gdb-new-packages.py" > "$observer_dir/driver-files.sha256"
-      - name: Provision only signed official Ubuntu GDB and missing new dependencies
+      - name: Prepare signed official Ubuntu GDB in a private tool prefix without installing packages
         shell: bash
         run: python3 "$RUNNER_TEMP/coverage-stack-driver/prepare-gdb-new-packages.py"
       - name: Check out the exact first failing Full source
@@ -59,8 +59,8 @@ jobs:
           git rev-parse HEAD HEAD^{tree} > "$observer_dir/source-identity.txt"
           git ls-tree -r HEAD -- Cargo.toml Cargo.lock rust-toolchain.toml .cargo .config/nextest.toml crates davinci > "$observer_dir/source-object-inventory.txt"
           ulimit -a > "$observer_dir/original-job-limits.txt"
-          /usr/bin/gdb --version > "$observer_dir/gdb-version.txt"
-          /usr/bin/gdb --batch --nx -ex 'python import gdb, hashlib, json; print("GDB_PYTHON_AVAILABLE")' -ex 'catch signal SIGSEGV SIGABRT' > "$observer_dir/gdb-prerequisite.raw.log" 2>&1
+          cp "$observer_dir/gdb-prerequisite/private-gdb-version.raw.log" "$observer_dir/gdb-version.txt"
+          cp "$observer_dir/gdb-prerequisite/private-gdb-python-signal-prerequisite.raw.log" "$observer_dir/gdb-prerequisite.raw.log"
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
         with:
           version: 1.8.0

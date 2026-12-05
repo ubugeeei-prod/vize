@@ -51,7 +51,29 @@ text = text.replace('@ENV_COMPARISON_PATH@', repr(str(root / 'inferior-environme
 text = text.replace('@EXPECTED_LIMITS_PATH@', repr(str(root / 'original-process-limits.txt')))
 script = root / 'actual-first-original-signal.gdb'
 script.write_text(text)
-command = ['/usr/bin/gdb', '--batch', '--nx', '--return-child-result', '-x', str(script), '--args', str(program), *arguments]
+tool_root = Path(__file__).resolve().parent / 'gdb-prerequisite'
+prefix = tool_root / 'private-tool-prefix'
+authority = json.loads((tool_root / 'private-gdb-command.json').read_text())
+assert authority['prefix'] == str(prefix)
+expected_debugger = [str(prefix / 'usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2'), '--library-path', ':'.join(str(prefix / part) for part in ['usr/lib/x86_64-linux-gnu', 'lib/x86_64-linux-gnu', 'usr/lib', 'lib']), str(prefix / 'usr/bin/gdb'), '--data-directory=' + str(prefix / 'usr/share/gdb')]
+assert authority['argv'] == expected_debugger
+expected_files = {row['relative'] for row in authority['files']}
+actual_files = {str(path.relative_to(prefix)) for path in prefix.rglob('*') if path.is_file() or path.is_symlink()}
+assert actual_files == expected_files
+for row in authority['files']:
+    file = prefix / row['relative']
+    assert file.resolve().is_relative_to(prefix)
+    if row['kind'] == 'symlink':
+        assert file.is_symlink() and os.readlink(file) == row['target']
+    else:
+        assert not file.is_symlink() and file.is_file() and file.stat().st_size == row['bytes']
+        digest = hashlib.sha256()
+        with file.open('rb') as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+                digest.update(chunk)
+        assert digest.hexdigest() == row['sha256']
+(root / 'private-debugger-authority.json').write_text(json.dumps(authority, indent=2) + '\n')
+command = [*expected_debugger, '--batch', '--nx', '--return-child-result', '-x', str(script), '--args', str(program), *arguments]
 (root / 'debugger-argv.json').write_text(json.dumps(command, indent=2) + '\n')
 with (root / 'gdb-first-invocation.raw.log').open('wb') as log:
     result = subprocess.run(command, env=original_environment, stdout=log, stderr=subprocess.STDOUT)
