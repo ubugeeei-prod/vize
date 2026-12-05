@@ -120,13 +120,13 @@ fn script_setup_keeps_its_reports() {
 #[test]
 fn pinned_unresolved_member_components() {
     let mixins = include_str!(
-        "../../../../../../../tests/_fixtures/differential/linter/no-undefined-refs-unresolved-members/Mixins.vue.txt"
+        "../../../../../tests/_fixtures/differential/linter/no-undefined-refs-unresolved-members/Mixins.vue.txt"
     );
     let map_helpers = include_str!(
-        "../../../../../../../tests/_fixtures/differential/linter/no-undefined-refs-unresolved-members/MapHelpers.vue.txt"
+        "../../../../../tests/_fixtures/differential/linter/no-undefined-refs-unresolved-members/MapHelpers.vue.txt"
     );
     let nuxt = include_str!(
-        "../../../../../../../tests/_fixtures/differential/linter/no-undefined-refs-unresolved-members/NuxtComponent.vue.txt"
+        "../../../../../tests/_fixtures/differential/linter/no-undefined-refs-unresolved-members/NuxtComponent.vue.txt"
     );
     assert_eq!(reported(mixins), none());
     assert_eq!(reported(map_helpers), none());

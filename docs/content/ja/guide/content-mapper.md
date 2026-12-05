@@ -169,6 +169,8 @@ tsrs は同じマッパー設定を使いますが、バージョン、通常／
 
 実プロジェクトの固定ソースとベンチマーク用依存構成を使います。未解決 import を含み、アプリ全体をインストールした結果ではありません。同じ 32-vCPU VM で各コマンドの通常の worker 方針を使い、`--fast` は別設定として全件掲載しています。worker 数を揃えた比較ではありません。各反復で checker の順番は固定し、マッパーの順番を交互に変えます。アプリのキャッシュは毎回空にし、OS キャッシュは flush していません。
 
+Vize はソースから release モードでビルドしたネイティブアドオンを、npm の JavaScript マッパーランチャー経由で起動しています。公開パッケージのネイティブ CLI 経路を計測した値ではありません。
+
 <picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/native-vue-checking-ja-mobile.svg"><img src="/benchmarks/native-vue-checking-ja.svg" alt="同じ Vize マッパーを使う各 checker 設定の時間。数値と CPU・メモリは下表。" style="width:100%;height:auto"></picture>
 
 | Corpus (SFCs)          | Checker + Vize mapper        | Wall p50 | Process-tree CPU p50 | Largest-process RSS p50 |

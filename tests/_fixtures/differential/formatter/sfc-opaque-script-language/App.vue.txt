@@ -1,0 +1,3 @@
+<script lang="coffee">
+x = 'a #{b}'
+</script>
