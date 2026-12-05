@@ -367,7 +367,7 @@ fn direct_props_destructure_binds_aliases_and_rest_like_vue() {
     );
 }
 
-/// Patterns Vue rejects, escaped keys and a second destructure stay
+/// Patterns Vue rejects, unrepresentable keys and a second destructure stay
 /// unclassified; Vue unwraps a TypeScript-wrapped `defineProps` call.
 #[test]
 fn unsupported_props_destructures_stay_unclassified() {
@@ -375,7 +375,7 @@ fn unsupported_props_destructures_stay_unclassified() {
         "{ [k]: a }",
         "{ a: { b } }",
         "{ a: [b] }",
-        "{ 'a\\x62': c }",
+        "{ '\\uD800': c }",
         "{ 1: d }",
     ] {
         let script = cstr!("const {pattern} = defineProps()");
