@@ -34,16 +34,39 @@ impl SourceSnapshot {
             let mut diagnostics = Vec::new();
             let editor =
                 self.with_native_script_blocks(state, owner, |out, root, name, block| {
+                    if block.content.is_empty() {
+                        let (_, prefix) = script_frame(root, block)?;
+                        out.push_script_symbol(ScriptQueryProducts::retained_empty_symbol(
+                            name, block, prefix,
+                        ));
+                        return Ok(());
+                    }
                     let checker = ScriptDiagnosticProfile::for_language(block.lang.as_deref());
-                    let grammar = (!block.content.is_empty()).then_some(checker.source_type());
-                    out.read_script(root, name, block, grammar, |syntax| {
-                        diagnostics.extend(
-                            checker
-                                .diagnostics(syntax)
-                                .map_err(ScriptQueryRefusal::Checker)?,
+                    let editor = ScriptQueryProducts::script_type(block.lang.as_deref());
+                    if editor == checker.source_type() {
+                        return out.read_shared_checker_script(
+                            root,
+                            name,
+                            block,
+                            editor,
+                            |syntax| {
+                                diagnostics.extend(
+                                    checker
+                                        .diagnostics(syntax)
+                                        .map_err(ScriptQueryRefusal::Checker)?,
+                                );
+                                Ok(())
+                            },
                         );
-                        Ok(())
-                    })
+                    }
+                    out.read_distinct_checker_script(
+                        root,
+                        name,
+                        block,
+                        editor,
+                        checker,
+                        &mut diagnostics,
+                    )
                 })?;
             return Ok(editor.map(|products| (products, diagnostics)));
         }
@@ -133,6 +156,45 @@ impl SourceSnapshot {
 }
 
 impl ScriptQueryProducts {
+    /// Both original grammars are required. Keep read_script_frame's exact
+    /// parse/reset/drop schedule while selecting this known schedule once.
+    fn read_distinct_checker_script(
+        &mut self,
+        root: SourceRoot<'_>,
+        name: &'static str,
+        block: &vize_atelier_sfc::SfcScriptBlock<'_>,
+        editor: SourceType,
+        checker: ScriptDiagnosticProfile,
+        diagnostics: &mut Vec<SfcTypeDiagnostic>,
+    ) -> Result<(), ScriptQueryRefusal> {
+        debug_assert_ne!(editor, checker.source_type());
+        let (frame, prefix) = script_frame(root, block)?;
+        let symbol = {
+            let mut arena = Allocator::default();
+            let symbol = {
+                let syntax = AuthoredProgram::parse(&arena, frame, editor);
+                let symbol = Self::checker_script_symbol(name, block, prefix, &syntax);
+                self.read_selected_specifiers(&syntax);
+                symbol
+            };
+            let used = arena.allocated_bytes();
+            arena.reset();
+            if arena.as_oxc().capacity() < used {
+                drop(arena);
+                arena = Allocator::default();
+            }
+            let syntax = AuthoredProgram::parse(&arena, frame, checker.source_type());
+            diagnostics.extend(
+                checker
+                    .diagnostics(&syntax)
+                    .map_err(ScriptQueryRefusal::Checker)?,
+            );
+            symbol
+        };
+        self.push_script_symbol(symbol);
+        Ok(())
+    }
+
     /// The caller selected the exact same original editor/checker grammar.
     /// Keep the existing observers and arena lifetime without selecting the
     /// editor profile again or carrying an optional second-parser schedule.
