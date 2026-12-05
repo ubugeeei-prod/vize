@@ -9,6 +9,7 @@ import { test } from "node:test";
 import { parse } from "yaml";
 import { declarationEvidenceBefore } from "./support/declaration-evidence-successor.ts";
 import { sourceRunnerChanges } from "./support/source-validation-runners.ts";
+import { beforeV1ReleaseRouting } from "./support/full-qualification-channel-contract.ts";
 
 const root = new URL("../../", import.meta.url);
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -22,6 +23,8 @@ const workflow = (name: string) =>
 
 /** Restore authenticated resource selectors and evidence transport before frozen digests. */
 function producerBefore(name: string, id: string, producer: Record<string, unknown>) {
+  if (name === "check.yml" && (id === "iteration-plan" || id === "full-qualification"))
+    return beforeV1ReleaseRouting(producer, id);
   if (name === "pr-rust-products.yml" && id === "pr-rust-shard")
     return declarationEvidenceBefore(producer);
   if (name === "check.yml" && (id === "fmt-rust" || id === "check-js")) {
@@ -85,6 +88,46 @@ test("report consolidation retains every complete producer and workflow input co
   );
   for (const [id, digest] of Object.entries(ledger.checkJobs))
     assert.equal(hash(producerBefore("check.yml", id, check.jobs[id])), digest, id);
+});
+
+test("the routing successor retains both whole historical jobs and rejects foreign edits", () => {
+  const jobs = workflow("check.yml").jobs;
+  for (const id of ["iteration-plan", "full-qualification"] as const) {
+    assert.equal(hash(beforeV1ReleaseRouting(jobs[id], id)), ledger.checkJobs[id]);
+    const changed = structuredClone(jobs[id]);
+    changed["timeout-minutes"] = 1;
+    assert.notEqual(hash(beforeV1ReleaseRouting(changed, id)), ledger.checkJobs[id]);
+  }
+  const plan = jobs["iteration-plan"];
+  for (const mutation of ["output", "flag", "helper", "duplicate-plan"] as const) {
+    const changed = structuredClone(plan);
+    if (mutation === "output") changed.outputs["v1-completeness-required"] = "${{ false }}";
+    if (mutation === "flag")
+      changed.steps.find((step: { id?: string }) => step.id === "plan").env.RELEASE_QUALIFICATION =
+        "${{ true }}";
+    if (mutation === "helper") {
+      const checkout = changed.steps.find(
+        (step: { with?: Record<string, unknown> }) =>
+          typeof step.with?.["sparse-checkout"] === "string" &&
+          step.with["sparse-checkout"].includes("full-qualification-channel.ts"),
+      );
+      checkout.with["sparse-checkout"] += "/foreign/source.ts\n";
+    }
+    if (mutation === "duplicate-plan")
+      changed.steps.push(
+        structuredClone(changed.steps.find((step: { id?: string }) => step.id === "plan")),
+      );
+    assert.throws(() => beforeV1ReleaseRouting(changed, "iteration-plan"), assert.AssertionError);
+  }
+  for (const mutation of ["needs", "input"] as const) {
+    const changed = structuredClone(jobs["full-qualification"]);
+    if (mutation === "needs") delete changed.needs;
+    else changed.with["enforce-v1-complete"] = "${{ false }}";
+    assert.throws(
+      () => beforeV1ReleaseRouting(changed, "full-qualification"),
+      assert.AssertionError,
+    );
+  }
 });
 
 test("resource restoration refuses unreviewed selectors and retains unrelated producer mutations", () => {

@@ -9,6 +9,7 @@ import { test } from "node:test";
 import { parse } from "yaml";
 import { context, evaluate } from "./support/frontend-runner-context.ts";
 import { restoreReviewedCheckout } from "./support/frontend-checkout-contract.ts";
+import { beforeV1ReleaseRouting } from "./support/full-qualification-channel-contract.ts";
 import { plannedRunnerCondition } from "./support/planned-runner.ts";
 import {
   restoreCheckJsCasePacket,
@@ -192,6 +193,8 @@ test("the reviewed frontend runner transition preserves every original job contr
       restoreVpVersionPin(job.steps ?? [], before.jobs[id]?.steps);
     let restoredWildSteps = 0;
     if (specification.name === "check") {
+      for (const site of ["iteration-plan", "full-qualification"] as const)
+        restored.jobs[site] = beforeV1ReleaseRouting(restored.jobs[site], site);
       restoredWildSteps += Object.values(restored.jobs).reduce(
         (count, job) => count + restorePinnedWildAction(job.steps ?? []),
         0,
