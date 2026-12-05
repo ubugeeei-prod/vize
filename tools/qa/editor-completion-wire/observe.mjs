@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {pathToFileURL} from 'node:url';
+import {pathToFileURL, fileURLToPath} from 'node:url';
+import os from 'node:os';
 
 const root = process.cwd();
 const output = process.env.QA_DIAGNOSTIC_OUTPUT;
@@ -17,11 +18,18 @@ assert.equal(source, '85d48c54d25ef5f3f018601b0ddb2b8189db3005');
 const files = ['tests/differential/lsp-history.ts', 'tests/differential/lsp-history-values.ts',
   'tests/differential/lsp-wire.ts', 'tests/_fixtures/differential/lsp-history/member-completion-without-vue-extras-3936/case.json'];
 const sourceFiles = Object.fromEntries(files.map(file => [file, sha(fs.readFileSync(path.join(root,file)))]));
+assert.deepEqual(Object.values(sourceFiles),[
+  '7b8a190058f1f4c0d5cd145e5b35841966047f91f02fa2e523c1999471eb4bf1',
+  '4881dcfdfdcedef42a2da1aa66f1e569ea4c374fa41482ebee2d94d477af9224',
+  '88934c62469259e8acac42ce188a4b1fdb4903cf0321e45f769dbd22493d5bd5',
+  '4d29a23de0fb341354c08740401badc46b09fef1dc069ac885f172b71aeb20ae',
+]);
 write('source-preflight.json',{qualificationCredit:false,source,sourceFiles,node:process.version,
   driver:process.env.QA_DRIVER_SHA,argv:['lsp']});
 const {LspWire} = await import(pathToFileURL(path.join(root,'tests/differential/lsp-wire.ts')).href);
 const {runHistoryCase, loadHistoryManifest} = await import(pathToFileURL(path.join(root,'tests/differential/lsp-history.ts')).href);
 const {sourceLspRuntimeEnvironment} = await import(pathToFileURL(path.join(root,'tests/tooling/support/lsp/runtime-environment.ts')).href);
+const {INITIALIZE_CAPABILITIES} = await import(pathToFileURL(path.join(root,'tests/differential/lsp-manifest.ts')).href);
 const environment = sourceLspRuntimeEnvironment(root);
 assert(environment.CORSA_PATH);
 const provider = {path:environment.CORSA_PATH, sha256:sha(fs.readFileSync(environment.CORSA_PATH)),
@@ -35,6 +43,13 @@ const binaries = [
     source, sha256:'dc4bdf8c94f470e9c2fdf362e159264c0a3fd8efee8b9a77629a0e05f873983d'},
 ];
 function findBinary(directory) {
+  const archive=path.join(directory,'source-cli.tar.gz');
+  assert(fs.statSync(archive).isFile());
+  const entries=execFileSync('tar',['-tzf',archive],{encoding:'utf8'}).trim().split('\n');
+  assert.deepEqual(entries,['target/ci/vize','target/ci/vize.differential-build.json',
+    'target/ci/examples/cli_build_result_oracle','source-cli.json']);
+  write(`${path.basename(directory)}-archive.json`,{sha256:sha(fs.readFileSync(archive)),entries});
+  execFileSync('tar',['-xzf',archive,'-C',directory]);
   const found = [];
   const walk = directory => {
     for (const entry of fs.readdirSync(directory,{withFileTypes:true})) {
@@ -51,6 +66,9 @@ const failures=[];
 for(const binary of binaries) {
   binary.path=findBinary(binary.root);
   assert.equal(sha(fs.readFileSync(binary.path)),binary.sha256);
+  binary.receipt=JSON.parse(fs.readFileSync(path.join(binary.root,'target/ci/vize.differential-build.json'),'utf8'));
+  assert.equal(binary.receipt.sourceRevision,binary.source);
+  assert.equal(binary.receipt.binarySha256,binary.sha256);
   fs.chmodSync(binary.path,0o755);
   binary.version=execFileSync(binary.path,['--version'],{encoding:'utf8'}).trim();
   binary.artifactMetadata=JSON.parse(execFileSync('gh',['api',`repos/ubugeeei-prod/vize/actions/artifacts/${binary.artifact}`],{encoding:'utf8'}));
@@ -83,6 +101,59 @@ for(const binary of binaries) {
   } catch(error) {
     write(`${active}-error.json`,{message:String(error),stack:error.stack});
     failures.push({binary:active,message:String(error)});
+  }
+}
+const proxy=path.join(path.dirname(fileURLToPath(import.meta.url)),'proxy.mjs');
+execFileSync(process.execPath,['--check',proxy]);
+fs.chmodSync(proxy,0o755);
+for(const [name,fixture] of [['member','component-member-completion-12581'],['literal','template-string-literal-completion']]) {
+  active=name;
+  const directory=path.join(root,'tests/_fixtures/differential/lsp',fixture);
+  const caseBytes=fs.readFileSync(path.join(directory,'case.json'));
+  const data=JSON.parse(caseBytes);
+  const expectedBytes=fs.readFileSync(path.join(directory,data.expected.source));
+  assert.equal(sha(expectedBytes),data.expected.sha256);
+  const workspace=fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(),'vize-completion-native-witness-')));
+  const inputHashes=[];
+  for(const input of data.files) {
+    const bytes=fs.readFileSync(path.join(directory,input.source));
+    assert.equal(sha(bytes),input.sha256);
+    const file=path.join(workspace,input.runtimePath);
+    fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,bytes);
+    inputHashes.push({source:input.source,runtimePath:input.runtimePath,sha256:sha(bytes)});
+  }
+  const nativeWire=path.join(output,`${name}-native-wire`);
+  const binary=binaries.find(binary=>binary.name==='current');
+  const wire=new LspWire(binary.path,['lsp'],workspace,{...environment,CORSA_PATH:proxy,
+    QA_NATIVE_REAL:provider.path,QA_NATIVE_WIRE:nativeWire});
+  const workspaceUri=pathToFileURL(workspace).href;
+  const uri=pathToFileURL(path.join(workspace,data.entry)).href;
+  write(`${name}-fixture.json`,{caseSha256:sha(caseBytes),expectedSha256:sha(expectedBytes),inputHashes,
+    source,binarySha256:binary.sha256,sourceCliPid:wire.child.pid,workspaceUri,uri,nativeWire,
+    proxySha256:sha(fs.readFileSync(proxy)),provider});
+  try {
+    const initialized=await wire.request('initialize',{processId:process.pid,rootUri:workspaceUri,
+      capabilities:INITIALIZE_CAPABILITIES,initializationOptions:data.initializationOptions,
+      workspaceFolders:[{uri:workspaceUri,name:path.basename(workspace)}]});
+    assert(initialized.result);
+    wire.notify('initialized',{});
+    wire.notify('textDocument/didOpen',{textDocument:{uri,languageId:'vue',version:1,
+      text:fs.readFileSync(path.join(workspace,data.entry),'utf8')}});
+    await wire.waitFor(message=>message.method==='textDocument/publishDiagnostics'&&message.params?.uri===uri&&message.params?.version===1);
+    const results=[];
+    for(let i=0;i<2;i++) {
+      const response=await wire.request(data.method,{textDocument:{uri},...data.request.params});
+      results.push(response.result);
+    }
+    write(`${name}-records.json`,results);
+    assert.deepEqual(results[0],results[1],'both native observations must be identical');
+    await wire.finish();
+  }catch(error) {
+    write(`${active}-error.json`,{message:String(error),stack:error.stack});
+    failures.push({binary:name,message:String(error)});
+  }finally {
+    await wire.stop().catch(()=>{});
+    fs.rmSync(workspace,{recursive:true,force:true});
   }
 }
 function frames(bytes) {

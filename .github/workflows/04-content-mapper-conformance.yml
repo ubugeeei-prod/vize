@@ -12,7 +12,7 @@ env:
 jobs:
   observe-only:
     name: Observe completion wire bytes (no qualification)
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 15
     steps:
       - name: Check out the immutable observer
