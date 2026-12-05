@@ -94,18 +94,21 @@ export function prepareCompletionNativeWitness(
       const processes = fs
         .readdirSync(directory, { withFileTypes: true })
         .filter((entry) => entry.isDirectory())
-        .map((entry) => {
+        .flatMap((entry) => {
           const base = path.join(directory, entry.name);
           const launch = JSON.parse(fs.readFileSync(path.join(base, "process.json"), "utf8"));
+          if (!launch.args.includes("--lsp")) return [];
           const client = fs.readFileSync(path.join(base, "stdin.bin"));
           const server = fs.readFileSync(path.join(base, "stdout.bin"));
-          return {
-            launch,
-            clientWireBase64: client.toString("base64"),
-            serverWireBase64: server.toString("base64"),
-            clientWireSha256: sha256(client),
-            serverWireSha256: sha256(server),
-          };
+          return [
+            {
+              launch,
+              clientWireBase64: client.toString("base64"),
+              serverWireBase64: server.toString("base64"),
+              clientWireSha256: sha256(client),
+              serverWireSha256: sha256(server),
+            },
+          ];
         });
       return {
         sourceRevision: build.sourceRevision,
