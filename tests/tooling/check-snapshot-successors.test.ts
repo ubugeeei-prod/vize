@@ -5,7 +5,6 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { deserialize } from "node:v8";
 import {
-  SNAPSHOT_BOOK,
   loadSnapshotBook,
   readSnapshotBook,
   readSnapshotSuccessor,
