@@ -1,52 +1,53 @@
 import "../../lib/Actions.pkl" as ci
 
-name = "Calibrate Rust function tracing"
-`run-name` = "Calibrate real XRay function entry and exit records"
-on {
-  workflow_dispatch = null
-  pull_request {
-    paths = new Listing {
-      ".github/workflows/03-xray-runtime-calibration.yml"
-      "tools/ci/workflows/03-xray-runtime-calibration/**"
-      "tools/benchmarks/observers/xray-calibration.rs"
-      "tools/benchmarks/scripts/xray-runtime-calibration.ts"
-      "tools/benchmarks/scripts/xray-runtime-calibration.md"
-    }
-  }
-}
+// Diagnostic branch only. Never merge this override of the XRay calibration.
+name = "Profile actual 10k-file LSP allocations"
+`run-name` = "Actual LSP allocation spans, 10k buffers, 60s observation"
+on { workflow_dispatch = null }
 concurrency {
-  group = "rust-xray-calibration-${{ github.event.pull_request.number || github.ref }}"
-  `cancel-in-progress` = true
+  group = "lsp-10k-allocation-${{ github.ref }}"
+  `cancel-in-progress` = false
 }
 permissions { contents = "read" }
 env {
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
-  VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-xray-runtime-calibration/scripts"
+  CARGO_TERM_COLOR = "never"
+  RUSTUP_TOOLCHAIN = "1.100.0"
 }
 jobs {
-  calibration {
-    name = "Require known Rust call counts and runtime controls"
+  profile {
+    name = "Actual production LSP; instrumented diagnostic run"
     `runs-on` = ci.linux
-    `timeout-minutes` = 15
+    `timeout-minutes` = 60
     steps = new Listing {
+      ...ci.stageWorkflow("03-xray-runtime-calibration")
       new Dynamic {
         uses = ci.checkout
-        with { `persist-credentials` = false }
+        with {
+          ref = "da1acecd0db53577d07716b8b16744c243f80cc2"
+          `persist-credentials` = false
+        }
       }
       ci.workspaceVp()
-      ci.command("Install the owned YAML parser", "vp install --frozen-lockfile --prefer-offline --filter vize-workspace --filter @vize/tools")
+      ci.command("Install the locked hosts and actual native TypeScript", "vp install --frozen-lockfile --prefer-offline")
       new Dynamic {
         uses = ci.setupRust
         with { toolchain = "1.100.0" }
       }
-      ci.command("Install the separate XRay runtime and decoder", ci.workflowScript("install-xray-runtime.sh"))
-      ci.command("Require complete canary events and unchanged outputs", "node tools/benchmarks/scripts/xray-runtime-calibration.ts")
+      new Dynamic {
+        uses = "./.github/actions/setup-rust-sticky-cache"
+        with {
+          key = "davinci-resource"
+          `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}"
+        }
+      }
+      ci.command("Build and profile the actual 10k-buffer LSP", ci.workflowScript("profile-actual-lsp.sh"))
       new Dynamic {
         uses = ci.uploadArtifact
         `if` = "${{ always() }}"
         with {
-          name = "xray-runtime-calibration-${{ github.run_id }}"
-          path = "${{ runner.temp }}/xray-runtime-calibration/"
+          name = "lsp-10k-allocation-${{ github.run_id }}"
+          path = "${{ runner.temp }}/lsp-alloc-*"
           `if-no-files-found` = "error"
           `retention-days` = 30
         }

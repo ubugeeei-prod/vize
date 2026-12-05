@@ -94,33 +94,33 @@ Wall time, allocation, instruction, memory, scaling, and reproducible benchmark 
 
 [Edit the Pkl sources](../../tools/config/pkl/workflows/performance/)
 
-| ID    | Workflow                               | File                                                                   |
-| ----- | -------------------------------------- | ---------------------------------------------------------------------- |
-| 03.01 | Davinci Canon distinct-host scaling    | [`03-canon-scaling.yml`](./03-canon-scaling.yml)                       |
-| 03.02 | Benchmark - Type checking gate         | [`03-check-gate.yml`](./03-check-gate.yml)                             |
-| 03.03 | Benchmark - CI wall time               | [`03-ci-walltime.yml`](./03-ci-walltime.yml)                           |
-| 03.04 | SIMD code run qualification            | [`03-code-runs.yml`](./03-code-runs.yml)                               |
-| 03.05 | Benchmark - SFC compilation            | [`03-compile.yml`](./03-compile.yml)                                   |
-| 03.06 | Benchmark - Criterion suites           | [`03-criterion.yml`](./03-criterion.yml)                               |
-| 03.07 | Benchmark - Fresco dimensions          | [`03-fresco-layout.yml`](./03-fresco-layout.yml)                       |
-| 03.08 | Benchmark - Imported props             | [`03-imported-props.yml`](./03-imported-props.yml)                     |
-| 03.09 | Benchmark - Level memory               | [`03-level-memory.yml`](./03-level-memory.yml)                         |
-| 03.10 | Davinci resource budgets               | [`03-lsp-resources.yml`](./03-lsp-resources.yml)                       |
-| 03.11 | Benchmark - Rust name transforms       | [`03-name-transforms.yml`](./03-name-transforms.yml)                   |
-| 03.12 | Benchmark - scoped CSS                 | [`03-scoped-css.yml`](./03-scoped-css.yml)                             |
-| 03.13 | Benchmark - Source comparison          | [`03-source-comparison.yml`](./03-source-comparison.yml)               |
-| 03.14 | Benchmark - Tool comparison            | [`03-tool-comparison.yml`](./03-tool-comparison.yml)                   |
-| 03.15 | Type-check cold pair                   | [`03-typecheck-compare.yml`](./03-typecheck-compare.yml)               |
-| 03.16 | Type-check profile                     | [`03-typecheck-profile.yml`](./03-typecheck-profile.yml)               |
-| 03.17 | Type-check scaling                     | [`03-typecheck-scaling.yml`](./03-typecheck-scaling.yml)               |
-| 03.18 | Typecheck vs vue-tsc                   | [`03-typecheck-vs-vue-tsc.yml`](./03-typecheck-vs-vue-tsc.yml)         |
-| 03.19 | Benchmark - Vite client Vue resolution | [`03-vite-client-resolution.yml`](./03-vite-client-resolution.yml)     |
-| 03.20 | Benchmark - Vite request filters       | [`03-vite-filter.yml`](./03-vite-filter.yml)                           |
-| 03.21 | Benchmark - VS Code startup            | [`03-vscode-startup.yml`](./03-vscode-startup.yml)                     |
-| 03.22 | Vue Benchmarks Replay                  | [`03-vue-benchmarks.yml`](./03-vue-benchmarks.yml)                     |
-| 03.23 | Calibrate Rust function tracing        | [`03-xray-runtime-calibration.yml`](./03-xray-runtime-calibration.yml) |
-| 03.24 | Level instruction counts               | [`level-instruction-counts.yml`](./level-instruction-counts.yml)       |
-| 03.25 | Shipped release-profile measure        | [`shipped-profile-measure.yml`](./shipped-profile-measure.yml)         |
+| ID    | Workflow                                | File                                                                   |
+| ----- | --------------------------------------- | ---------------------------------------------------------------------- |
+| 03.01 | Davinci Canon distinct-host scaling     | [`03-canon-scaling.yml`](./03-canon-scaling.yml)                       |
+| 03.02 | Benchmark - Type checking gate          | [`03-check-gate.yml`](./03-check-gate.yml)                             |
+| 03.03 | Benchmark - CI wall time                | [`03-ci-walltime.yml`](./03-ci-walltime.yml)                           |
+| 03.04 | SIMD code run qualification             | [`03-code-runs.yml`](./03-code-runs.yml)                               |
+| 03.05 | Benchmark - SFC compilation             | [`03-compile.yml`](./03-compile.yml)                                   |
+| 03.06 | Benchmark - Criterion suites            | [`03-criterion.yml`](./03-criterion.yml)                               |
+| 03.07 | Benchmark - Fresco dimensions           | [`03-fresco-layout.yml`](./03-fresco-layout.yml)                       |
+| 03.08 | Benchmark - Imported props              | [`03-imported-props.yml`](./03-imported-props.yml)                     |
+| 03.09 | Benchmark - Level memory                | [`03-level-memory.yml`](./03-level-memory.yml)                         |
+| 03.10 | Davinci resource budgets                | [`03-lsp-resources.yml`](./03-lsp-resources.yml)                       |
+| 03.11 | Benchmark - Rust name transforms        | [`03-name-transforms.yml`](./03-name-transforms.yml)                   |
+| 03.12 | Benchmark - scoped CSS                  | [`03-scoped-css.yml`](./03-scoped-css.yml)                             |
+| 03.13 | Benchmark - Source comparison           | [`03-source-comparison.yml`](./03-source-comparison.yml)               |
+| 03.14 | Benchmark - Tool comparison             | [`03-tool-comparison.yml`](./03-tool-comparison.yml)                   |
+| 03.15 | Type-check cold pair                    | [`03-typecheck-compare.yml`](./03-typecheck-compare.yml)               |
+| 03.16 | Type-check profile                      | [`03-typecheck-profile.yml`](./03-typecheck-profile.yml)               |
+| 03.17 | Type-check scaling                      | [`03-typecheck-scaling.yml`](./03-typecheck-scaling.yml)               |
+| 03.18 | Typecheck vs vue-tsc                    | [`03-typecheck-vs-vue-tsc.yml`](./03-typecheck-vs-vue-tsc.yml)         |
+| 03.19 | Benchmark - Vite client Vue resolution  | [`03-vite-client-resolution.yml`](./03-vite-client-resolution.yml)     |
+| 03.20 | Benchmark - Vite request filters        | [`03-vite-filter.yml`](./03-vite-filter.yml)                           |
+| 03.21 | Benchmark - VS Code startup             | [`03-vscode-startup.yml`](./03-vscode-startup.yml)                     |
+| 03.22 | Vue Benchmarks Replay                   | [`03-vue-benchmarks.yml`](./03-vue-benchmarks.yml)                     |
+| 03.23 | Profile actual 10k-file LSP allocations | [`03-xray-runtime-calibration.yml`](./03-xray-runtime-calibration.yml) |
+| 03.24 | Level instruction counts                | [`level-instruction-counts.yml`](./level-instruction-counts.yml)       |
+| 03.25 | Shipped release-profile measure         | [`shipped-profile-measure.yml`](./shipped-profile-measure.yml)         |
 
 ## 04 Type checking and content mapping
 
