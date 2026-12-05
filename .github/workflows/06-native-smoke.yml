@@ -301,7 +301,7 @@ jobs:
     timeout-minutes: 35
     env:
       NODE_OPTIONS: "--disable-warning=DEP0040 --disable-warning=DEP0169"
-      GLOBALS_CAPTURE_DIR: "${{ github.workspace }}/target/differential/instance-globals-10617/observer"
+      GLOBALS_CAPTURE_DIR: "${{ runner.temp }}/instance-globals-current-${{ github.run_id }}-${{ github.run_attempt }}"
       VIZE_TEST_BIN: ${{ github.workspace }}/target/ci/vize
       VIZE_TEST_GLOBALS_REQUIRED: "1"
       VIZE_LSP_REQUIRE_SOURCE_BUILD: "1"
@@ -360,6 +360,8 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: instance-globals-current-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ github.workspace }}/target/differential/instance-globals-10617
+          path: |
+            ${{ github.workspace }}/target/differential/instance-globals-10617
+            ${{ runner.temp }}/instance-globals-current-${{ github.run_id }}-${{ github.run_attempt }}
           if-no-files-found: error
           retention-days: 14
