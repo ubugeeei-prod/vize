@@ -18,6 +18,56 @@ fn full_change(text: impl Into<String>) -> TextDocumentContentChangeEvent {
     }
 }
 
+#[cfg(feature = "native")]
+#[test]
+fn positioned_revision_capture_returns_owned_source_without_a_map_guard() {
+    let store = DocumentStore::new();
+    let uri = Url::parse("file:///Capture.vue").unwrap();
+    let source = "<template>\r\n😀雪\r\n</template>";
+    store.open(uri.clone(), source.into(), 1, "vue".into());
+    let (snapshot, token) = store
+        .snapshot_at_with_revision(&uri, tower_lsp::lsp_types::Position::new(1, 2))
+        .unwrap();
+    let token = token.unwrap();
+    assert!(token.was_captured_from(&store, &uri));
+    assert!(token.matches(std::num::NonZeroU64::new(
+        store.get(&uri).unwrap().revision()
+    )));
+    assert!(Arc::ptr_eq(
+        &snapshot.content,
+        &store.text_snapshot(&uri).unwrap()
+    ));
+    assert_eq!(snapshot.offset, "<template>\r\n😀".len());
+    assert!(matches!(
+        store.documents.try_get_mut(&uri),
+        dashmap::try_result::TryResult::Present(_)
+    ));
+    store.close(&uri);
+    store.open(uri.clone(), source.into(), 1, "vue".into());
+    assert!(!token.matches(std::num::NonZeroU64::new(
+        store.get(&uri).unwrap().revision()
+    )));
+    assert_eq!(snapshot.content.as_str(), source);
+}
+
+#[cfg(feature = "native")]
+#[test]
+fn invalid_utf16_position_cannot_mint_a_revision_token() {
+    let store = DocumentStore::new();
+    let uri = Url::parse("file:///InvalidCapture.vue").unwrap();
+    store.open(
+        uri.clone(),
+        "<template>\n😀\n</template>".into(),
+        1,
+        "vue".into(),
+    );
+    assert!(
+        store
+            .snapshot_at_with_revision(&uri, tower_lsp::lsp_types::Position::new(1, 1))
+            .is_none()
+    );
+}
+
 #[test]
 fn vue_texts_snapshot_holds_no_shard_lock() {
     let store = DocumentStore::new();

@@ -7,6 +7,21 @@ use tower_lsp::lsp_types::Url;
 use crate::server::ServerState;
 use crate::virtual_code::VirtualDocuments;
 
+#[cfg(all(test, feature = "native"))]
+std::thread_local! {
+    static TEST_VIRTUAL_GETS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(all(test, feature = "native"))]
+fn note_test_virtual_get() {
+    TEST_VIRTUAL_GETS.with(|count| count.set(count.get() + 1));
+}
+
+#[cfg(all(test, feature = "native"))]
+fn take_test_virtual_gets() -> usize {
+    TEST_VIRTUAL_GETS.with(|count| count.replace(0))
+}
+
 pub(in crate::server::state) struct CachedVirtualDocuments {
     revision: Option<NonZeroU64>,
     documents: Arc<VirtualDocuments>,
@@ -83,6 +98,8 @@ impl ServerState {
             Some(document) => Some(NonZeroU64::new(document.revision())?),
             None => None,
         };
+        #[cfg(all(test, feature = "native"))]
+        note_test_virtual_get();
         let packet = self.virtual_docs_cache.get(uri)?;
         if packet.revision != revision {
             return None;
@@ -95,6 +112,38 @@ impl ServerState {
             return None;
         }
         Some(snapshot)
+    }
+
+    /// Read immutable facts for an authenticated positioned source after its
+    /// classification. Only an exact globally unique revision can lend its
+    /// cached facts to that owned input; an unowned packet never matches.
+    #[cfg(feature = "native")]
+    pub(crate) fn get_virtual_docs_for_position(
+        &self,
+        uri: &Url,
+        revision: crate::document::CapturedDocumentRevision<'_>,
+    ) -> Option<Arc<VirtualDocuments>> {
+        if !revision.was_captured_from(&self.documents, uri) {
+            return None;
+        }
+        #[cfg(all(test, feature = "native"))]
+        note_test_virtual_get();
+        let newer = match self.virtual_docs_cache.get(uri) {
+            Some(packet) => {
+                if revision.matches(packet.revision) {
+                    return Some(Arc::clone(&packet.documents));
+                }
+                revision.is_superseded_by(packet.revision)
+            }
+            None => false,
+        };
+        // No cache guard crosses a document read, production or parser. A
+        // newer packet may already be a valid current publication: reuse it
+        // through the original getter before considering a production claim.
+        if newer {
+            return self.get_virtual_docs(uri);
+        }
+        self.get_virtual_docs_after_position_miss(uri, &revision)
     }
 
     pub(super) fn remove_virtual_docs_at_revision(&self, uri: &Url, revision: Option<u64>) {

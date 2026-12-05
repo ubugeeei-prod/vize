@@ -360,6 +360,40 @@ impl ServerState {
         })
     }
 
+    /// Continue a cache miss observed after position classification. Claim
+    /// production only if the captured owner is still current. A different or
+    /// missing owner goes through the full getter before any claim, so a valid
+    /// newer publication is never needlessly replaced by this stale request.
+    #[cfg(feature = "native")]
+    fn get_virtual_docs_after_position_miss(
+        &self,
+        uri: &Url,
+        revision: &crate::document::CapturedDocumentRevision<'_>,
+    ) -> Option<Arc<VirtualDocuments>> {
+        let content = {
+            let document = self.documents.get(uri);
+            match document {
+                Some(document)
+                    if revision.matches(std::num::NonZeroU64::new(document.revision())) =>
+                {
+                    Some(
+                        document
+                            .claim_production(document.revision())
+                            .then(|| document.text_snapshot()),
+                    )
+                }
+                _ => None,
+            }
+        };
+        let Some(content) = content else {
+            return self.get_virtual_docs(uri);
+        };
+        if let Some(content) = content {
+            self.update_virtual_docs(uri, &content);
+        }
+        self.cached_virtual_docs(uri)
+    }
+
     /// Remove cached virtual documents when a document is closed.
     pub fn remove_virtual_docs(&self, uri: &Url) {
         self.open_imports.remove(uri);
