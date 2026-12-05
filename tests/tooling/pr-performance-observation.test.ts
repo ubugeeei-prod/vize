@@ -40,7 +40,7 @@ function requireIndependentObservation(candidate: ObservationWorkflow): void {
   assert.equal(upload.with?.["retention-days"], 90);
 }
 
-test("every PR gets an independent read-only observation without a performance budget gate", () => {
+void test("every PR gets an independent read-only observation without a performance budget gate", () => {
   requireIndependentObservation(workflow);
   for (const file of ["check.yml", "pr-source-checks.yml", "release.yml"]) {
     const existing = readAutomationPrograms(
@@ -53,7 +53,7 @@ test("every PR gets an independent read-only observation without a performance b
   }
 });
 
-test("adding a privileged trigger, threshold enforcement, or a gate dependency is rejected", () => {
+void test("adding a privileged trigger, threshold enforcement, or a gate dependency is rejected", () => {
   for (const mutation of [
     (value: ObservationWorkflow) => {
       value.on.pull_request_target = value.on.pull_request;
@@ -74,7 +74,7 @@ test("adding a privileged trigger, threshold enforcement, or a gate dependency i
   }
 });
 
-test("source roles, isolated fresh builds, and separate measurement artifacts stay explicit", () => {
+void test("source roles, isolated fresh builds, and separate measurement artifacts stay explicit", () => {
   const steps = workflow.jobs.observe.steps;
   const checkouts = steps.filter((step) => step.uses?.startsWith("actions/checkout@"));
   assert.deepEqual(
@@ -142,7 +142,7 @@ function requireWorkflowDriver(candidate: ObservationWorkflow): void {
   );
 }
 
-test("older authored heads do not need to contain the measurement driver", () => {
+void test("older authored heads do not need to contain the measurement driver", () => {
   requireWorkflowDriver(workflow);
   for (const mutation of ["driver-is-head", "build-at-head", "observe-at-head"]) {
     const changed = structuredClone(workflow);
@@ -157,4 +157,32 @@ test("older authored heads do not need to contain the measurement driver", () =>
     }
     assert.throws(() => requireWorkflowDriver(changed), assert.AssertionError);
   }
+});
+
+void test("the regular observer always retains owner CLIs and partial raw independently of metadata admission", () => {
+  const steps = workflow.jobs.observe.steps;
+  const prepare = steps.findIndex((step) => step.name === "Record stock source and driver custody");
+  const observe = steps.findIndex((step) => step.name?.startsWith("Observe alternating latency"));
+  const retain = steps.findIndex((step) => step.name?.startsWith("Retain actual stock CLIs"));
+  const publish = steps.findIndex((step) => step.name === "Publish the observation summary");
+  assert.ok(prepare > steps.findIndex((step) => step.name === "Record exact comparison sources"));
+  assert.ok(
+    prepare < steps.findIndex((step) => step.name?.startsWith("Build normal source binaries")),
+  );
+  assert.equal(retain, observe + 1);
+  assert.ok(retain < publish);
+  assert.equal(steps[retain]?.if, "always()");
+  assert.equal(
+    steps[prepare]?.run,
+    "node driver/tools/benchmarks/scripts/pr-performance-retention.ts prepare",
+  );
+  assert.equal(
+    steps[retain]?.run,
+    "node driver/tools/benchmarks/scripts/pr-performance-retention.ts finish",
+  );
+  const upload = steps.find((step) => step.uses?.startsWith("actions/upload-artifact@"));
+  assert.equal(upload?.if, "always()");
+  assert.equal(upload?.with?.["include-hidden-files"], true);
+  assert.match(String(upload?.with?.path), /performance-observation\/stock-custody\//);
+  assert.ok(steps.every((step) => !/autofix-stock|03f4d14c/.test(step.run ?? "")));
 });
