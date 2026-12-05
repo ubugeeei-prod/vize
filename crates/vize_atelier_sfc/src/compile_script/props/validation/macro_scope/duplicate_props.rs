@@ -41,7 +41,16 @@ fn props_call<'a, 'b>(mut expression: &'b Expression<'a>) -> Option<&'b CallExpr
         let Expression::CallExpression(call) = expression.get_inner_expression() else {
             return None;
         };
-        let Expression::Identifier(callee) = call.callee.get_inner_expression() else {
+        if call.optional {
+            return None;
+        }
+        // Babel preserves TypeScript wrappers on a callee as runtime calls,
+        // while ordinary parentheses still identify a compiler macro.
+        let mut callee = &call.callee;
+        while let Expression::ParenthesizedExpression(paren) = callee {
+            callee = &paren.expression;
+        }
+        let Expression::Identifier(callee) = callee else {
             return None;
         };
         match callee.name.as_str() {
