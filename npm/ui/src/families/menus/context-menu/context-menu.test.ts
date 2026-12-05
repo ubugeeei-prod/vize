@@ -32,7 +32,7 @@ const rootRef = ref<ContextMenuRootExpose | null>(null);
 
 const Fixture = defineComponent({
   props: {
-    log: { type: Array as PropType<string[]>, default: () => [] },
+    onLog: { type: Function as PropType<(entry: string) => void>, default: () => {} },
     rootProps: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
     triggerProps: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
   },
@@ -45,14 +45,14 @@ const Fixture = defineComponent({
           ref: rootRef,
           id: "canvas",
           ...props.rootProps,
-          "onUpdate:open": (value: boolean) => props.log.push(`open:${value}`),
+          "onUpdate:open": (value: boolean) => props.onLog(`open:${value}`),
         },
         () => [
           h(ContextMenuTrigger, { longPressDelay: 20, ...props.triggerProps }, () =>
             h("button", { type: "button", "data-testid": "target" }, "Canvas"),
           ),
           h(ContextMenuContent, { ariaLabel: "Canvas actions", offset: 0 }, () => [
-            h(ContextMenuItem, { onSelect: () => props.log.push("select:cut") }, () => "Cut"),
+            h(ContextMenuItem, { onSelect: () => props.onLog("select:cut") }, () => "Cut"),
             h(ContextMenuItem, null, () => "Copy"),
           ]),
         ],
@@ -78,7 +78,7 @@ function contextmenu(target: Element, x: number, y: number): MouseEvent {
 
 test("contextmenu opens at the pointer, prevents the native menu, and focuses the menu", async () => {
   const log: string[] = [];
-  mountMenu(Fixture, { props: { log } });
+  mountMenu(Fixture, { props: { onLog: (entry: string) => log.push(entry) } });
   const event = contextmenu(one('[data-testid="target"]'), 40, 60);
   await settle();
   assert.equal(event.defaultPrevented, true);
@@ -94,7 +94,7 @@ test("contextmenu opens at the pointer, prevents the native menu, and focuses th
 
 test("a new request while open re-anchors the same open menu", async () => {
   const log: string[] = [];
-  mountMenu(Fixture, { props: { log } });
+  mountMenu(Fixture, { props: { onLog: (entry: string) => log.push(entry) } });
   contextmenu(region(), 40, 60);
   await settle();
   const first = one('[role="menu"]');
@@ -176,7 +176,7 @@ test("a prevented contextmenu emit keeps the native menu", async () => {
 
 test("selecting closes; outside pointer-down closes without restoring focus", async () => {
   const log: string[] = [];
-  mountMenu(Fixture, { props: { log } });
+  mountMenu(Fixture, { props: { onLog: (entry: string) => log.push(entry) } });
   contextmenu(region(), 5, 5);
   await settle();
   await mouseClick(item("Cut"));

@@ -42,6 +42,16 @@ fn successor(before: &str, record: &Value, entry: &Value) -> String {
     current
 }
 
+#[cfg(test)]
+pub(super) fn current_bodies() -> Vec<String> {
+    let record = record();
+    super::public_instance_props_generated::current_bodies()
+        .iter()
+        .zip(record["entries"].as_array().unwrap())
+        .map(|(before, entry)| successor(before, &record, entry))
+        .collect()
+}
+
 pub(super) fn apply(manifest: &mut Value, members: &mut [Value]) {
     let record = record();
     let entries = record["entries"].as_array().unwrap();

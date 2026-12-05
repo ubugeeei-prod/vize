@@ -69,7 +69,10 @@ impl SetupSources {
         );
         let (lazy_hydration, content, setup) = module_trace::prepared_script(
             script_setup,
-            codegen_options.source_map,
+            codegen_options.source_map
+                || prelude.props_destructure == crate::types::PropsDestructure::Error
+                || script_setup.content.contains("withDefaults")
+                || script_setup.content.contains("\\u"),
             prelude.nuxt_page_meta,
             codegen_options.runtime_module_name.as_str(),
         );
@@ -102,11 +105,17 @@ pub(super) fn analyze<'a>(
     content: &'a str,
     template: &TemplateCompileOptions,
     is_vapor: bool,
+    prepared_runs: Option<&Runs>,
 ) -> Result<AnalyzedSetup<'a>, SfcError> {
     let descriptor = prelude.descriptor;
     let setup = profile!(
         "atelier.sfc.script_setup.facts",
-        SetupCompileAnalysis::new(setup_arena, content, (descriptor, template))
+        SetupCompileAnalysis::new(
+            setup_arena,
+            content,
+            (descriptor, template),
+            prelude.props_destructure != crate::types::PropsDestructure::False,
+        )
     )?;
     let setup_program = setup.program();
     setup_exports::validate(setup_program, content, descriptor)?;
@@ -124,10 +133,27 @@ pub(super) fn analyze<'a>(
         prelude.type_project,
         prelude.dependency_capture,
     )?;
-    profile!(
+    let facts = profile!(
         "atelier.sfc.script_context.analyze",
-        ctx.analyze_for_target(setup_program, content, is_vapor)
+        ctx.analyze_for_target(setup_program, content, is_vapor, prelude.props_destructure)
     );
+    let model_runs = if facts.duplicate_model_name.is_some() && prepared_runs.is_none() {
+        module_trace::prepared_script(
+            script_setup,
+            true,
+            prelude.nuxt_page_meta,
+            prelude.codegen_options.runtime_module_name.as_str(),
+        )
+        .2
+    } else {
+        None
+    };
+    crate::compile_script::props::validate_script_analysis_facts(
+        &facts,
+        script_setup.loc.start,
+        &descriptor.source,
+        prepared_runs.or(model_runs.as_ref()),
+    )?;
     validate_macro_scope_for_descriptor(&ctx, setup_program, descriptor)?;
     script_context::validate(&ctx, &imported_types, descriptor)?;
 
@@ -366,11 +392,14 @@ pub(super) fn emit(
     // a separate render function plus a marked setup-state object (module mode),
     // sharing the same analyzed script context, macro lowering, and runtime props.
     let template_trace = std::mem::take(&mut setup_template.trace);
-    let mut setup_trace = setup_runs.map(|runs| SetupTrace::new(runs, normal_runs, template_trace));
+    let mut setup_trace = setup_runs
+        .filter(|_| codegen_options.source_map)
+        .map(|runs| SetupTrace::new(runs, normal_runs, template_trace));
     let script_result = profile!(
         "atelier.sfc.script_setup.inline_compile",
         compile_script_setup_inline_with_context(
             ctx,
+            prelude.props_destructure,
             setup_content_for_inline,
             setup_program_for_inline,
             prelude.component_name,

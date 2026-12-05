@@ -1,0 +1,56 @@
+---
+source: crates/vize_atelier_sfc/tests/compile_history/css_v_bind.rs
+expression: first_bytes
+---
+Case {
+    id: "sfc-history-scoped-css-v-bind-production",
+    history: "e9586daff99ae43ff1e3621829f63e647181a3f1",
+    source: "<script setup>\nconst height = 12\nconst color = 'tomato'\n</script>\n\n<template>\n  <div class=\"box\">Box</div>\n</template>\n\n<style scoped>\n.box {\n  height: v-bind(\"height + 'px'\");\n  color: v-bind(color);\n}\n</style>",
+    filename: "App.vue",
+    entry: "sfc",
+    target: "vapor",
+    options: Options {
+        prod: Some(
+            true,
+        ),
+        preserve_ts: None,
+        standalone: None,
+        mode: None,
+        prefix_identifiers: None,
+        hoist_static: None,
+        cache_handlers: None,
+        comments: None,
+        source_map: Some(
+            true,
+        ),
+        template_syntax: None,
+        custom_renderer: None,
+        vue_version: None,
+    },
+    errors: 0,
+}
+Sfc(
+    Ok(
+        SfcCompileResult {
+            code: "import { useVaporCssVars as _useVaporCssVars, unref as _unref } from 'vue'\nimport { defineVaporComponent as _defineVaporComponent, getCurrentInstance as _getCurrentInstance, proxyRefs as _proxyRefs } from 'vue'\nimport { template as _template } from 'vue';\n\nconst t0 = _template(\"<div data-v-d165ab82 class=\\\"box\\\">Box</div>\", true)\n\nfunction render(_ctx, $props, $emit, $attrs, $slots) {\n  const n0 = t0()\n  return n0\n}\nconst __vaporRender = render\n\nconst height = 12\nconst color = 'tomato'\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'App',\n  render: __vaporRender,\n  setup(__props, { expose: __expose, emit: __emit, attrs: __attrs, slots: __slots }) {\n  __expose();\n\n_useVaporCssVars(_ctx => ({\n  \"e45dfbee\": (height + 'px'),\n  \"v4e67d234\": (color)\n}))\n\n\nconst __returned__ = { height, color }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nconst __instance = _getCurrentInstance()\nconst __ctx = _proxyRefs(__returned__)\nif (__instance) __instance.setupState = __ctx\nreturn __vaporRender(__ctx, __props, __emit, __attrs, __slots)\n}\n\n})",
+            css: Some(
+                ".box[data-v-d165ab82]{\n  height: var(--e45dfbee);\n  color: var(--v4e67d234);\n}\n",
+            ),
+            map: None,
+            errors: [],
+            warnings: [],
+            bindings: Some(
+                BindingMetadata {
+                    bindings: {
+                        "height": LiteralConst,
+                        "color": LiteralConst,
+                    },
+                    props_aliases: {},
+                    is_script_setup: true,
+                },
+            ),
+            macro_artifacts: [],
+            dependencies: [],
+        },
+    ),
+)

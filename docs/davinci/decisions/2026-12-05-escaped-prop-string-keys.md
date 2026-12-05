@@ -1,0 +1,11 @@
+# Escaped strings in setup prop bindings
+
+The public compiler refuses valid setup props such as `const { 'mes\u0073age': local } = defineProps({ message: String })`. Runtime array and object prop declarations with the same string also fail. A separately rebuilt source at 4deda6e reproduces all nine DOM/SSR/Vapor refusals. Vue 3.5.35 and 3.6.0-beta.10 accept the three forms and report the decoded `message` key and `local` alias.
+
+The existing original-Program read retains each escaped runtime string's parser atom and authored content span. Setup binding metadata uses the existing sparse decoded-name storage. Destructures likewise read the original string value during their existing pattern visit. There is no second lexer, parser, semantic pass or AST traversal. Ordinary strings keep their existing storage and path. Only the exceptional runtime-key path restores the existing key vector's source order, in place.
+
+The component contract remains explicit about escaped keys it cannot serve through an authored-span-only interface: its `unexpanded` list is preserved. Options API keys and emitted-event contracts retain their existing policy. Lone surrogates remain unclassified because the parser's encoded representation is not the actual UTF-16 key; no lossy name is admitted. Source offset conversion still fails closed on overflow, before any derived authored-coordinate arithmetic.
+
+The native laws cover original spans at nonzero UTF-8 offsets, mixed plain/escaped key order, defaults, local aliases, rest and empty keys, unresolved contract members and lone-surrogate refusal. Existing original-corpus props, destructure and Options API comparisons remain unchanged. Public metadata laws cover all three template backends. A complete new SSR packet and actual Vue runtime execution are separate evidence; this does not claim whole native compiler admission or close Davinci completion. Hosted current-head tests and unchanged instruction/performance gates remain required before delivery.
+
+The storage inventory records one additional `Vec` type use in `setup.rs`: the cold helper borrows the existing runtime-key vector. Its direct import count stays one and its type-use count changes from six to seven. No storage field, ordinary-path allocation, allocation budget or instruction ceiling is added or relaxed.

@@ -47,7 +47,13 @@ export type LspFixture = PlannedLspFixture & {
   data: FixtureData;
   files: { runtimePath: string; bytes: Buffer }[];
   entry: string;
-  requests: { method?: string; params: Record<string, unknown>; result: unknown }[];
+  requests: ({
+    method?: string;
+    params: Record<string, unknown>;
+  } & (
+    | { result: unknown; error?: never }
+    | { error: { code: number; message: string }; result?: never }
+  ))[];
 };
 export type LoadedLspManifest = {
   manifest: {
@@ -70,6 +76,28 @@ export type WireObservation = {
   exitStatus: number | null;
   signal: string | null;
   processError: string | null;
+  nativeCompletionWitness?: NativeCompletionWitness;
+};
+export type NativeCompletionWitness = {
+  sourceRevision: string;
+  binarySha256: string;
+  sourceCliPid: number;
+  producer: { executable: string; sha256: string; version: string };
+  processes: {
+    launch: {
+      parentPid: number;
+      parentExe: string;
+      parentSha256: string;
+      pid: number;
+      real: string;
+      args: string[];
+      sha256: string;
+    };
+    clientWireBase64: string;
+    serverWireBase64: string;
+    clientWireSha256: string;
+    serverWireSha256: string;
+  }[];
 };
 export type ResponseComparison = { requestId: number; state: string };
 export type LspRow = {

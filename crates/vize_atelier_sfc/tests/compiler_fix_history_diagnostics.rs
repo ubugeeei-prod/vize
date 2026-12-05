@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 use vize_atelier_core::{CodegenOptions, options::CustomElementMatcher};
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_atelier_sfc::{SfcParseOptions, compile_sfc, parse_sfc};
 
 mod support;
 use support::fix_history_options as fixture_options;
@@ -17,7 +17,7 @@ const EXPECTED: &str =
 #[test]
 fn invalid_template_expression_keeps_complete_result() {
     let descriptor_options = SfcParseOptions::default();
-    let options = SfcCompileOptions::default();
+    let options = fixture_options::archived_compile_options();
     fixture_options::validate(
         &serde_json::from_str(OPTIONS).expect("valid immutable option reference"),
         &descriptor_options,

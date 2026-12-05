@@ -1,0 +1,14 @@
+{
+  "schema": "vize.snapshot-source-text.protocol7.v1",
+  "file": "/tmp/vize-canon/editor/sessions/session-RPtpcB/projects/7324139b96c161043f64fdea2d3b10594bffec68cf0c1bd106f0c79211fdf3a8/src/Parent.vue.ts",
+  "upstream": "microsoft/TypeScript@d6c4afddb2c55f4a9dea7b59293a99a8fdea1799",
+  "nativeSha256": "77dd575e73107c00cc95cbccc3764ab7210089b5634f75e219b61632bd5d230b",
+  "run": 47487650275,
+  "artifact": 15919091238,
+  "driver": "fc9c16153c0b6c850795cedb25325d3ed9e86fb1",
+  "binarySha256": "5cdb4a4b77681d0be4db5de09f5bdfced9ac1bef7f5244f73edbc6b3a525067b",
+  "sourceSha256": "ac49565555d356b1a3331b80f2d812d227330a2fd4e0ce0cdc743dd91e3de780",
+  "expectedSource": "protocol7-qualified.source.txt",
+  "sourceAuthority": "byte-identical independently captured textDocument/didOpen text for this exact file",
+  "scope": "complete snapshot text and source identity only; opaque AST and mapper data supply no qualification credit"
+}

@@ -13,11 +13,15 @@ pub(crate) mod helpers;
 pub(crate) mod imports;
 mod model;
 mod module_scope;
+mod options;
 mod prop_types;
+mod returned;
+mod runtime_props;
 
 #[cfg(test)]
 mod tests;
 
-pub use compiler::compile_script_setup;
+pub(crate) use compiler::compile_script_setup_with_props_destructure;
 pub use helpers::contains_top_level_await;
 pub use imports::dedupe_imports;
+pub use options::compile_script_setup;

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "id": "lsp/regression/completion-module-origins-14502",
+  "provenance": {
+    "fixCommit": "d4048a9613a67d540368a94f54e2df647ec56c4e",
+    "witnessPath": "crates/vize_maestro/src/ide/completion/component_member_visibility_tests/foreign_origins.rs",
+    "witnessTest": "foreign_ambient_global_keeps_owned_module_name",
+    "inputOrigin": "Exact source and support files consumed by two real-checker profiles: an unimported foreign ambient value or a foreign export made reachable by a side-effect module import, without importing the same-name binding",
+    "contractOrigin": "The native witnesses require the foreign same-name value to remain visible and the owned module auto-import to stay hidden, with native producer preconditions recorded separately. Folding is only a completed request barrier."
+  },
+  "files": [
+    {
+      "source": "Parent.vue.txt",
+      "runtimePath": "src/Parent.vue",
+      "sha256": "b97a5882cd271978112494be0784c88b5885461603b5676450d023aa3beedcac"
+    },
+    {
+      "source": "Child.vue.txt",
+      "runtimePath": "src/Child.vue",
+      "sha256": "692f557569cd4949781efc264b8bfa6c9a821594a9ac6b36656f58d306d325bf"
+    },
+    {
+      "source": "foreign.d.ts.txt",
+      "runtimePath": "src/foreign-control.d.ts",
+      "sha256": "beb430f368b9d5ca1dfacc3c18848ac3359c7401278cc7e8952f2b4bbc3c3c9d"
+    },
+    {
+      "source": "same-name-global.d.ts.txt",
+      "runtimePath": "src/ambient.d.ts",
+      "sha256": "0bc29d55cccefc549311c2989556e36fdc3370f5adedd894645f51bc0ab50c97"
+    },
+    {
+      "source": "foreign.ts.txt",
+      "runtimePath": "src/foreign.ts",
+      "sha256": "64bd80eb657248336b970065c2f3c87b7a302f964575772c42d84552ce63388d"
+    },
+    {
+      "source": "AutoImport.vue.txt",
+      "runtimePath": "src/AutoImport.vue",
+      "sha256": "35626c875755159b0006574b817e3f583cb872f25fa86776d00145ab1480f664"
+    }
+  ],
+  "entry": "src/Parent.vue",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": false
+  },
+  "method": "textDocument/foldingRange",
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "929ef52b28a311ce6420c3e63fa8cdd611b5424a978febb2de1e246b471fec8f"
+  },
+  "scope": "Complete folding barrier for the pinned source cohort only; exact same-name foreign global/export preservation is qualified by the two real native checker tests, without whole-product native equivalence."
+}

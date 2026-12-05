@@ -448,6 +448,9 @@ mod tests;
 mod unused_props_tests;
 
 #[cfg(test)]
+mod slot_outlet_diagnostic_tests;
+
+#[cfg(test)]
 mod unknown_options_tests;
 
 #[cfg(test)]
@@ -459,3 +462,6 @@ mod typed_router_profile_tests;
 #[expect(clippy::string_slice, reason = "tests assert by panicking")]
 #[cfg(test)]
 mod unfinished_script_tests;
+
+#[cfg(test)]
+mod slot_name_diagnostic_tests;

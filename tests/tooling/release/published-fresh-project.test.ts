@@ -1,4 +1,5 @@
 import { readAutomationPrograms } from "../support/automation-source.ts";
+import { nodeNpmProvider } from "../support/node-npm-provider.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parse } from "yaml";
@@ -134,7 +135,7 @@ test("published fresh projects run from exact public versions on every release h
   assert.match(alpine, /VIZE_PUBLISHED_FRESH_EVIDENCE=\/evidence\/receipt\.json/u);
 });
 
-test("every package manager builds both fresh consumers on every desktop host", () => {
+test("every package manager builds both fresh consumers on every desktop host", (t) => {
   const job = published.jobs["public-package-managers"]!;
   assert.equal(job.needs, "resolve");
   assert.deepEqual(
@@ -151,7 +152,8 @@ test("every package manager builds both fresh consumers on every desktop host", 
     assert.ok(
       published.on.pull_request.paths.includes(`tools/support/release/verify_published/${input}`),
     );
-  const managers = packageManagers("/tools");
+  const provider = nodeNpmProvider(t);
+  const managers = packageManagers("/tools", provider.node);
   assert.deepEqual(
     managers.map(({ name }) => name),
     ["npm", "pnpm", "yarn", "bun"],

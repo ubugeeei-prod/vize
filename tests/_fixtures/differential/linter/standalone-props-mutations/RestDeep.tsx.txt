@@ -1,0 +1,2 @@
+import { defineComponent } from 'vue'
+export default defineComponent({ props: { state: Object }, setup({ ...local }) { return () => <button onClick={() => { local.state.count++; (local as any).state.count++ }} /> } })

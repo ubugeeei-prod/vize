@@ -11,6 +11,7 @@ use vize_carton::{Allocator, StringBuilder};
 pub(super) use slotted::transform_slotted;
 pub(super) use where_selector::add_scope_to_element;
 
+use super::at_rule_blocks::{AtRuleBlocks, pending_descriptor};
 use super::scoped_selector::split_before_trailing_universal_or_pseudo;
 use super::string_body::StringBody;
 use super::transform::find_matching_paren;
@@ -32,10 +33,9 @@ pub(crate) fn apply_scoped_css<'a>(bump: &'a Allocator, css: &str, scope_id: &st
     let mut brace_depth = 0u32;
     let mut last_selector_end = 0usize;
     let mut in_at_rule = false;
-    let mut at_rule_depth = 0u32;
+    let mut at_rules = AtRuleBlocks::default();
     let mut pending_keyframes = false;
     let mut keyframes_brace_depth: Option<u32> = None;
-    let mut saved_at_rule_depth: Option<u32> = None;
 
     while let Some((i, c)) = chars.next() {
         if in_comment {
@@ -109,11 +109,10 @@ pub(crate) fn apply_scoped_css<'a>(bump: &'a Allocator, css: &str, scope_id: &st
                     }
                     output.push('{');
                     if pending_keyframes {
-                        saved_at_rule_depth = Some(at_rule_depth);
                         keyframes_brace_depth = Some(brace_depth);
                         pending_keyframes = false;
                     }
-                    at_rule_depth = brace_depth;
+                    at_rules.open(brace_depth);
                     in_selector = true;
                     last_selector_end = i + 1;
                 } else if keyframes_brace_depth.is_some_and(|d| brace_depth > d) {
@@ -125,7 +124,8 @@ pub(crate) fn apply_scoped_css<'a>(bump: &'a Allocator, css: &str, scope_id: &st
                     in_selector = false;
                     last_selector_end = i + 1;
                 } else if in_selector
-                    && (brace_depth == 1 || (at_rule_depth > 0 && brace_depth > at_rule_depth))
+                    && (brace_depth == 1
+                        || (at_rules.depth() > 0 && brace_depth > at_rules.depth()))
                 {
                     // End of selector, apply scope
                     if let Some(selector_str) = css.get(last_selector_end..i) {
@@ -143,24 +143,30 @@ pub(crate) fn apply_scoped_css<'a>(bump: &'a Allocator, css: &str, scope_id: &st
                 }
             }
             '}' => {
+                if in_selector && brace_depth > 0 {
+                    let pending = css.get(last_selector_end..i).unwrap_or_default();
+                    output.push_str(pending_descriptor(pending));
+                }
                 brace_depth = brace_depth.saturating_sub(1);
                 output.push('}');
-                // Check @keyframes block end — restore parent at_rule_depth
                 if keyframes_brace_depth.is_some_and(|d| brace_depth < d) {
                     keyframes_brace_depth = None;
-                    if let Some(saved) = saved_at_rule_depth.take() {
-                        at_rule_depth = saved;
-                    }
                 }
+                // The enclosing at-rule block, if any, is the innermost again.
+                at_rules.close_to(brace_depth);
                 if brace_depth == 0 {
                     in_selector = true;
                     last_selector_end = i + 1;
-                    at_rule_depth = 0;
-                } else if at_rule_depth > 0 && brace_depth >= at_rule_depth {
+                } else if at_rules.depth() > 0 && brace_depth >= at_rules.depth() {
                     // Inside at-rule, back to selector mode for next rule
                     in_selector = true;
                     last_selector_end = i + 1;
                 }
+            }
+            ';' if in_selector && brace_depth > 0 => {
+                // A descriptor of the open at-rule block (`@font-face`): verbatim.
+                output.push_str(css.get(last_selector_end..=i).unwrap_or_default());
+                last_selector_end = i + 1;
             }
             _ if in_selector || in_at_rule => {
                 // Still building selector or at-rule header, don't output yet

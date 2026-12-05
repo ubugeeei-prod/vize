@@ -10,8 +10,10 @@ import {
   assertPackageOutput,
   checkBuildReceipt,
   digest,
+  nativeImageLimit,
   pinnedReleaseCandidate,
   providerFiles,
+  regularBytes,
   stageProvider,
   targets,
   type BuildReceipt,
@@ -37,6 +39,25 @@ function artifact(target: string) {
   };
   return { image, receipt };
 }
+void test("the packager and the shipped loader accept the same largest native image", () => {
+  const loader = fs.readFileSync(path.join(root, "npm/typescript-plugin/provider.cjs"), "utf8");
+  const limits = [...loader.matchAll(/receipt\.nodeFile \? ([0-9_]+) :/gu)].map((match) =>
+    Number(match[1]!.replaceAll("_", "")),
+  );
+  assert.deepEqual(limits, [nativeImageLimit]);
+  // 0.839.0 shipped a 99.7MB Windows image; the next build crossed the former 100MB cap.
+  assert.ok(nativeImageLimit >= 2 * 99_658_752);
+  const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "vize-native-image-limit-"));
+  try {
+    const image = path.join(temporary, "image.node");
+    fs.writeFileSync(image, Buffer.alloc(16));
+    assert.equal(regularBytes(image).length, 16);
+    assert.equal(regularBytes(image, 16).length, 16);
+    assert.throws(() => regularBytes(image, 15), /bounded size policy/u);
+  } finally {
+    fs.rmSync(temporary, { recursive: true, force: true });
+  }
+});
 void test("platform outputs survive the next prepublish and cannot enter another target archive", () => {
   assertPackageOutput(root, path.join(root, ".artifacts/vscode/vize-linux-x64.vsix"));
   for (const output of ["dist/vize-linux-x64.vsix", "vize-win32-x64.vsix", "native/prior.vsix"])

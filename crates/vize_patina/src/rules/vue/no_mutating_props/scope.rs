@@ -8,7 +8,8 @@ use super::mutation_targets::{MutationTargetKind, prop_mutation_target_kind};
 /// What the walk needs to decide whether a template mutation targets a prop.
 pub(super) struct PropScope<'names> {
     pub(super) prop_names: &'names FxHashSet<&'names str>,
-    pub(super) has_props_object_binding: bool,
+    /// The local `defineProps` initializes, when the component keeps one.
+    pub(super) props_object: Option<&'names str>,
     /// Names bound by an enclosing `v-for` alias or slot variable, which
     /// shadow a prop of the same name for the duration of that subtree.
     ///
@@ -33,7 +34,7 @@ impl PropScope<'_> {
         }) {
             return None;
         }
-        prop_mutation_target_kind(target, self.prop_names, self.has_props_object_binding)
+        prop_mutation_target_kind(target, self.prop_names, self.props_object)
     }
 }
 
@@ -117,9 +118,8 @@ fn is_identifier_byte(byte: u8) -> bool {
 /// descriptor, preserving lexical setup shadowing before adding instance props.
 pub(super) fn template_props(
     analysis: &vize_croquis::Croquis,
-) -> Option<(FxHashSet<String>, bool)> {
+) -> Option<(FxHashSet<String>, Option<String>)> {
     use vize_croquis::facts::{Bindings, BindingsTable, CroquisFacts};
-    use vize_croquis::reactivity::ReactiveKind;
     use vize_relief::BindingType;
 
     let mut names: FxHashSet<String> = FxHashSet::default();
@@ -141,7 +141,11 @@ pub(super) fn template_props(
             names.remove(name);
         }
     }
-    let has_props_object_binding = vize_croquis::facts::reactivity_lookup(analysis, "props")
-        .is_some_and(|source| matches!(source.kind, ReactiveKind::Readonly));
-    Some((names, has_props_object_binding))
+    // The macro records its own local, so an unrelated binding that is merely
+    // named `props` is not mistaken for the props object.
+    let props_object = analysis
+        .macros
+        .props_object_local()
+        .map(ToCompactString::to_compact_string);
+    Some((names, props_object))
 }

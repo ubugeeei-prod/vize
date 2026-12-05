@@ -109,6 +109,7 @@ pub(super) fn compile_sfc_batch_for_target_products<M: TargetProducts>(
 
 /// The options every file and target of the call share, resolved once.
 struct Shared<'a> {
+    props_destructure: vize_atelier_sfc::PropsDestructure,
     opts: &'a BatchCompileOptionsNapi,
     vue_version: vize_l0::config::VueVersion,
     type_projects: vize::type_projects::ImportedTypeProjects,
@@ -130,6 +131,7 @@ fn compile_for_targets<M: TargetProducts>(
     mode: &M,
 ) -> Result<M::Targets> {
     let shared = Shared {
+        props_destructure: super::props_destructure::resolve(opts.props_destructure.as_ref())?,
         opts,
         vue_version,
         type_projects: vize::type_projects::ImportedTypeProjects::new(

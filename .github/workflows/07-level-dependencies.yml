@@ -25,7 +25,7 @@ jobs:
           node-version-file: "package.json"
           package-manager-cache: false
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0 # stable
-        with: { toolchain: stable }
+        with: { toolchain: 1.100.0 }
       - name: Fetch dependency policy comparison base
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}

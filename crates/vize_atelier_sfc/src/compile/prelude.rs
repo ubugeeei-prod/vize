@@ -103,6 +103,7 @@ pub(super) fn choose_target(
 
 /// The call's inputs and the target-neutral results every target reads.
 pub(super) struct Prelude<'a> {
+    pub(super) props_destructure: crate::types::PropsDestructure,
     pub(super) descriptor: &'a SfcDescriptor<'a>,
     pub(super) filename: &'a str,
     pub(super) source_filename: &'a str,
@@ -142,6 +143,7 @@ impl<'a> Prelude<'a> {
     ) -> Self {
         let template_is_ts = super::template_is_ts(descriptor, options);
         Self {
+            props_destructure: options.script.props_destructure,
             descriptor,
             filename,
             source_filename,

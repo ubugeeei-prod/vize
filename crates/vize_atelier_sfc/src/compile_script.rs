@@ -25,9 +25,9 @@ pub mod typescript;
 
 use crate::types::{BindingMetadata, ScriptCompileOptions, SfcDescriptor, SfcError};
 
-use self::artifacts::erase_artifact_macro_statements;
+#[cfg(test)]
 use self::function_mode::compile_script_setup;
-use self::lazy_hydration::transform_lazy_hydration_macros;
+use self::function_mode::compile_script_setup_with_props_destructure;
 use self::typescript::transform_typescript_to_js;
 
 // Re-export commonly used items
@@ -72,7 +72,7 @@ pub struct TemplateParts<'a> {
 /// Compile script block(s)
 pub fn compile_script(
     descriptor: &SfcDescriptor,
-    _options: &ScriptCompileOptions,
+    options: &ScriptCompileOptions,
     component_name: &str,
     is_vapor: bool,
     is_ts: bool,
@@ -80,29 +80,15 @@ pub fn compile_script(
     // Handle script setup
     if let Some(script_setup) = &descriptor.script_setup {
         let template_content = descriptor.template.as_ref().map(|t| t.content.as_ref());
-        let transformed = transform_lazy_hydration_macros(&script_setup.content);
-        let script_content = transformed
-            .as_ref()
-            .map(|result| result.code.as_str())
-            .unwrap_or(&script_setup.content);
-        let erased_script_content = erase_artifact_macro_statements(script_content);
-        let script_content = erased_script_content
-            .as_ref()
-            .map(|content| content.as_str())
-            .unwrap_or(script_content);
-        let mut result = compile_script_setup(
-            script_content,
+        compile_script_setup_with_props_destructure(
+            &script_setup.content,
             component_name,
             is_vapor,
             is_ts,
             template_content,
-        )?;
-        if let Some(transformed) = transformed {
-            let mut code = transformed.preamble;
-            code.push_str(&result.code);
-            result.code = code;
-        }
-        Ok(result)
+            options.props_destructure,
+            Some((&descriptor.source, script_setup.loc.start)),
+        )
     } else if let Some(script) = &descriptor.script {
         // Use regular script, wrapped in __sfc__
         let mut code = String::default();

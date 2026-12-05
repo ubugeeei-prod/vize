@@ -1,0 +1,5 @@
+<script lang="ts">
+// 日本語 🌱
+export function 葉(value: string): string { return value }
+</script>
+<template><span /></template>

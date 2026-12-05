@@ -1,0 +1,48 @@
+{
+  "sourceCommit": "cf2e9a7b50e866cf2bb3df8c55579963ae19fcad",
+  "issue": "https://github.com/ubugeeei-prod/vize/issues/14442",
+  "cases": [
+    {
+      "name": "forwarded-fallback-attrs",
+      "source": "<template>\n  <Forwarder>\n    <slot\n      ><b data-keep=\"authored\"><i class=\"inner\">fallback</i></b></slot\n    >\n  </Forwarder>\n</template>\n<style scoped>\n.layout {\n  display: grid;\n}\n</style>\n",
+      "previousCode": "import { ssrRenderComponent as _ssrRenderComponent, ssrRenderSlot as _ssrRenderSlot } from \"@vue/server-renderer\"\nimport { createElementVNode as _createElementVNode, resolveComponent as _resolveComponent, renderSlot as _renderSlot, withCtx as _withCtx } from \"vue\"\n\nfunction ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Forwarder\"), _attrs, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _ssrRenderSlot(_ctx.$slots, \"default\", {}, () => {\n          _push(`<b data-keep=\"authored\" data-v-layout><i class=\"inner\" data-v-layout>fallback</i></b>`)\n        }, _push, _parent, _scopeId)\n      } else {\n        return [_renderSlot(_ctx.$slots, \"default\", {}, () => [_createElementVNode(\"b\", { \"data-keep\": \"authored\" }, [_createElementVNode(\"i\", { class: \"inner\" }, \"fallback\")])], true)]\n      }\n    }),\n    _: 3 /* FORWARDED */\n  }, _parent))\n}\n\nconst _sfc_main = {}\n_sfc_main.ssrRender = ssrRender\nexport default _sfc_main",
+      "compileResult": {
+        "bindings": null,
+        "code": "import { ssrRenderComponent as _ssrRenderComponent, ssrRenderSlot as _ssrRenderSlot } from \"@vue/server-renderer\"\nimport { createElementVNode as _createElementVNode, resolveComponent as _resolveComponent, renderSlot as _renderSlot, withCtx as _withCtx } from \"vue\"\n\nfunction ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Forwarder\"), _attrs, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _ssrRenderSlot(_ctx.$slots, \"default\", {}, () => {\n          _push(`<b data-keep=\"authored\" data-v-layout${_scopeId}><i class=\"inner\" data-v-layout${_scopeId}>fallback</i></b>`)\n        }, _push, _parent, _scopeId)\n      } else {\n        return [_renderSlot(_ctx.$slots, \"default\", {}, () => [_createElementVNode(\"b\", { \"data-keep\": \"authored\" }, [_createElementVNode(\"i\", { class: \"inner\" }, \"fallback\")])], true)]\n      }\n    }),\n    _: 3 /* FORWARDED */\n  }, _parent))\n}\n\nconst _sfc_main = {}\n_sfc_main.ssrRender = ssrRender\nexport default _sfc_main",
+        "css": ".layout[data-v-layout]{\n  display: grid;\n}\n",
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "name": "forwarded-fallback-plain",
+      "source": "<template>\n  <Forwarder\n    ><slot><b>fallback</b></slot></Forwarder\n  >\n</template>\n<style scoped>\n.layout {\n  display: grid;\n}\n</style>\n",
+      "previousCode": "import { ssrRenderComponent as _ssrRenderComponent, ssrRenderSlot as _ssrRenderSlot } from \"@vue/server-renderer\"\nimport { createElementVNode as _createElementVNode, resolveComponent as _resolveComponent, renderSlot as _renderSlot, withCtx as _withCtx } from \"vue\"\n\nfunction ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Forwarder\"), _attrs, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _ssrRenderSlot(_ctx.$slots, \"default\", {}, () => {\n          _push(`<b data-v-layout>fallback</b>`)\n        }, _push, _parent, _scopeId)\n      } else {\n        return [_renderSlot(_ctx.$slots, \"default\", {}, () => [_createElementVNode(\"b\", null, \"fallback\")], true)]\n      }\n    }),\n    _: 3 /* FORWARDED */\n  }, _parent))\n}\n\nconst _sfc_main = {}\n_sfc_main.ssrRender = ssrRender\nexport default _sfc_main",
+      "compileResult": {
+        "bindings": null,
+        "code": "import { ssrRenderComponent as _ssrRenderComponent, ssrRenderSlot as _ssrRenderSlot } from \"@vue/server-renderer\"\nimport { createElementVNode as _createElementVNode, resolveComponent as _resolveComponent, renderSlot as _renderSlot, withCtx as _withCtx } from \"vue\"\n\nfunction ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Forwarder\"), _attrs, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _ssrRenderSlot(_ctx.$slots, \"default\", {}, () => {\n          _push(`<b data-v-layout${_scopeId}>fallback</b>`)\n        }, _push, _parent, _scopeId)\n      } else {\n        return [_renderSlot(_ctx.$slots, \"default\", {}, () => [_createElementVNode(\"b\", null, \"fallback\")], true)]\n      }\n    }),\n    _: 3 /* FORWARDED */\n  }, _parent))\n}\n\nconst _sfc_main = {}\n_sfc_main.ssrRender = ssrRender\nexport default _sfc_main",
+        "css": ".layout[data-v-layout]{\n  display: grid;\n}\n",
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "name": "forwarded-fallback-slotted",
+      "source": "<template>\n  <Forwarder\n    ><slot><b>fallback</b></slot></Forwarder\n  >\n</template>\n<style scoped>\n:slotted(.title) {\n  color: blue;\n}\n</style>\n",
+      "previousCode": "import { ssrRenderComponent as _ssrRenderComponent, ssrRenderSlot as _ssrRenderSlot } from \"@vue/server-renderer\"\nimport { createElementVNode as _createElementVNode, resolveComponent as _resolveComponent, renderSlot as _renderSlot, withCtx as _withCtx } from \"vue\"\n\nfunction ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Forwarder\"), _attrs, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _ssrRenderSlot(_ctx.$slots, \"default\", {}, () => {\n          _push(`<b data-v-layout>fallback</b>`)\n        }, _push, _parent, \"data-v-layout-s\" + _scopeId)\n      } else {\n        return [_renderSlot(_ctx.$slots, \"default\", {}, () => [_createElementVNode(\"b\", null, \"fallback\")])]\n      }\n    }),\n    _: 3 /* FORWARDED */\n  }, _parent))\n}\n\nconst _sfc_main = {}\n_sfc_main.ssrRender = ssrRender\nexport default _sfc_main",
+      "compileResult": {
+        "bindings": null,
+        "code": "import { ssrRenderComponent as _ssrRenderComponent, ssrRenderSlot as _ssrRenderSlot } from \"@vue/server-renderer\"\nimport { createElementVNode as _createElementVNode, resolveComponent as _resolveComponent, renderSlot as _renderSlot, withCtx as _withCtx } from \"vue\"\n\nfunction ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Forwarder\"), _attrs, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _ssrRenderSlot(_ctx.$slots, \"default\", {}, () => {\n          _push(`<b data-v-layout${_scopeId}>fallback</b>`)\n        }, _push, _parent, \"data-v-layout-s\" + _scopeId)\n      } else {\n        return [_renderSlot(_ctx.$slots, \"default\", {}, () => [_createElementVNode(\"b\", null, \"fallback\")])]\n      }\n    }),\n    _: 3 /* FORWARDED */\n  }, _parent))\n}\n\nconst _sfc_main = {}\n_sfc_main.ssrRender = ssrRender\nexport default _sfc_main",
+        "css": "\n.title[data-v-layout-s]{color: blue;}",
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    }
+  ]
+}

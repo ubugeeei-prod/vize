@@ -1,0 +1,3 @@
+const Vue = require('vue');
+const V = (Vue as typeof Vue);
+module.exports = (V as typeof V).defineComponent({ computed: { count() { readCount() } } });

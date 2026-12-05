@@ -1,0 +1,37 @@
+Running: /home/runner/_work/vize/vize/target/ci/vize check 'src/**/*.vue' --format json --quiet --show-virtual-ts --corsa-path /home/runner/_work/vize/vize/node_modules/@typescript/typescript-linux-x64/lib/tsc
+fileCount=18, errorCount=26
+▶ typecheck-errors check (type checker)
+  ✖ vize check detects type errors (81.620773ms)
+✖ typecheck-errors check (type checker) (82.132886ms)
+ℹ tests 1
+ℹ suites 1
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 142.420636
+
+✖ failing tests:
+
+test at tests/snapshots/check/.mapper-observe-typecheck-errors.ts:75:3
+✖ vize check detects type errors (81.620773ms)
+  AssertionError [ERR_ASSERTION]: diagnostics changed after #10950 / 83e3ff318fb772340663b5688624dac2ad37e2b1, #11064 / c2ee0878fec5d53edb7c30e10f374e37ab256f02, and #11049 / ac442c78c8dda5dd05ee3c30049fa2d970bd9bc1
+  + actual - expected
+  
+  + '59e7c9049f49090938dd79091b1ee74381dcfc4c96136ecfaa7b67121d51b03b'
+  - '6b8cd236559e23b4795f404049af0ed5d6b3b9748b28fdd5867b74ebc3d43eef'
+  
+      at TestContext.<anonymous> (file:///home/runner/_work/vize/vize/tests/snapshots/check/.mapper-observe-typecheck-errors.ts:94:12)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1533:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '59e7c9049f49090938dd79091b1ee74381dcfc4c96136ecfaa7b67121d51b03b',
+    expected: '6b8cd236559e23b4795f404049af0ed5d6b3b9748b28fdd5867b74ebc3d43eef',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

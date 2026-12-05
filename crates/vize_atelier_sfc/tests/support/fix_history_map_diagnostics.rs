@@ -36,6 +36,8 @@ pub fn observe() -> Result<Value, Box<dyn std::error::Error>> {
     let options = SfcCompileOptions {
         parse: parse.clone(),
         script: ScriptCompileOptions {
+            // Replay the archived option independently of current defaults.
+            props_destructure: vize_atelier_sfc::PropsDestructure::False,
             id: Some("/app/src/Counter.vue".into()),
             inline_template: false,
             ..ScriptCompileOptions::default()
@@ -59,6 +61,8 @@ pub fn observe() -> Result<Value, Box<dyn std::error::Error>> {
     let parse = SfcParseOptions::default();
     let options = SfcCompileOptions {
         script: ScriptCompileOptions {
+            // Replay the archived option independently of current defaults.
+            props_destructure: vize_atelier_sfc::PropsDestructure::False,
             id: Some("test.vue".into()),
             ..ScriptCompileOptions::default()
         },

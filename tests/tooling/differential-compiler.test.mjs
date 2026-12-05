@@ -332,8 +332,8 @@ void test("compiler input and reference digests fail closed", () => {
   const regularFiles = loaded.cases
     .filter((current) => !current.dialectInput)
     .flatMap((current) => [
-      `${current.inputs.root}/Layout.vue.txt`,
-      `${current.inputs.root}/module.expected.txt`,
+      ...current.inputs.files.map((file) => `${current.inputs.root}/${file.path}`),
+      current.reference.path,
       ...(current.reference.cssPath ? [current.reference.cssPath] : []),
     ]);
   const dialectFiles = loaded.cases

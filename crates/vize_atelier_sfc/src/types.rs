@@ -124,10 +124,10 @@ pub struct ScriptCompileOptions {
 /// Props destructure mode
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum PropsDestructure {
-    /// Disabled (error)
-    #[default]
+    /// Keep ordinary JavaScript destructuring, without reactive reads.
     False,
-    /// Enabled
+    /// Enabled (Vue 3.5 default).
+    #[default]
     True,
     /// Error on use
     Error,

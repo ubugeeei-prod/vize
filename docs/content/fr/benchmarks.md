@@ -21,7 +21,7 @@ Compilation depuis le commit indiqué. La chaîne de version renvoyée par cette
 
 [Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [Commit source](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON brut](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
-Les lignes Linux comparent le réglage maximal enregistré de Vize au réglage par défaut ou monothread de l’outil existant. L’instantané complet contient aussi les variantes monothread et avec workers. La compilation portable utilise une boucle séquentielle monothread pour les deux outils.
+Compilation, lint et formatage utilisent les configurations monothread enregistrées. Le lint compare l’API ESLint Vue recommended au CLI Vize ecosystem, avec les exclusions de règles indiquées ; règles et périmètres de démarrage diffèrent. Les builds conservent la configuration mesurée : Vite précompile toutes les entrées en un lot, au lieu des blocs par défaut. L’instantané complet conserve les mesures parallèles et toutes les configurations. La compilation portable utilise une boucle séquentielle monothread pour les deux outils.
 
 Temps par tâche : une barre plus courte est plus rapide. Les largeurs sont normalisées séparément sur chaque ligne.
 
@@ -29,11 +29,11 @@ Temps par tâche : une barre plus courte est plus rapide. Les largeurs sont norm
 
 | Tâche                                                            | Fichiers | Outil existant         | Existant | Vize    | Comparaison                                                            |
 | ---------------------------------------------------------------- | -------- | ---------------------- | -------- | ------- | ---------------------------------------------------------------------- |
-| Compilation SFC                                                  | 15,000   | @vue/compiler-sfc (1T) | 15.78s   | 340.4ms | 46.3× plus rapide                                                      |
-| Compilation SFC volumineux                                       | 1        | @vue/compiler-sfc (1T) | 173.8ms  | 31.4ms  | 5.5× plus rapide                                                       |
+| Compilation SFC                                                  | 15,000   | @vue/compiler-sfc (1T) | 15.78s   | 3.22s   | 4.9× plus rapide                                                       |
+| Compilation SFC volumineux                                       | 1        | @vue/compiler-sfc (1T) | 173.8ms  | 34.0ms  | 5.1× plus rapide                                                       |
 | Vérification SFC volumineux                                      | 1        | vue-tsc                | 2.75s    | 429.1ms | 6.4× plus rapide                                                       |
-| Lint                                                             | 15,000   | eslint-plugin-vue (1T) | 96.52s   | 440.9ms | 218.9× plus rapide                                                     |
-| Formatage                                                        | 15,000   | Prettier CLI           | 140.11s  | 1.05s   | 133.7× plus rapide                                                     |
+| Lint                                                             | 15,000   | eslint-plugin-vue (1T) | 96.52s   | 6.17s   | 15.6× plus rapide                                                      |
+| Formatage                                                        | 15,000   | Prettier CLI           | 140.11s  | 3.94s   | 35.6× plus rapide                                                      |
 | Vérification des types                                           | 500      | vue-tsc                | 7.20s    | 498.5ms | Diagnostics différents ; comparaison impossible (450 vs 0 diagnostics) |
 | Build Vite                                                       | 1,000    | @vitejs/plugin-vue     | 1.27s    | 473.3ms | 2.7× plus rapide                                                       |
 | Vite dev : démarrage du serveur                                  | 1,000    | @vitejs/plugin-vue     | 115.4ms  | 101.6ms | 1.1× plus rapide                                                       |

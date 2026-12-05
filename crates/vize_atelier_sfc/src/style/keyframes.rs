@@ -5,9 +5,10 @@ use std::sync::LazyLock;
 use vize_carton::String;
 
 static KEYFRAMES_PATTERN: LazyLock<Option<Regex>> =
-    LazyLock::new(|| Regex::new(r"(?i)@(?:-webkit-|-moz-|-o-)?keyframes\s+([_a-z][\w-]*)").ok());
-static ANIMATION_PATTERN: LazyLock<Option<Regex>> =
-    LazyLock::new(|| Regex::new(r"(?i)(?:^|[;{])\s*(?:-webkit-)?animation(?:-name)?\s*:\s*").ok());
+    LazyLock::new(|| Regex::new(r"(?i-u)@(?:-webkit-|-moz-|-o-)?keyframes\s+([_a-z][\w-]*)").ok());
+static ANIMATION_PATTERN: LazyLock<Option<Regex>> = LazyLock::new(|| {
+    Regex::new(r"(?i-u)(?:^|[;{])\s*(?:-webkit-)?animation(?:-name)?\s*:\s*").ok()
+});
 
 /// Mask strings and comments while retaining byte offsets into the original CSS.
 fn code_mask(css: &str) -> Vec<u8> {
@@ -61,15 +62,31 @@ fn ident_byte(byte: u8) -> bool {
     byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-'
 }
 
+fn contains_keyframe_keyword(css: &str) -> bool {
+    let bytes = css.as_bytes();
+    memchr::memchr2_iter(b'k', b'K', bytes).any(|start| {
+        bytes
+            .get(start..start + b"keyframes".len())
+            .is_some_and(|word| word.eq_ignore_ascii_case(b"keyframes"))
+    })
+}
+
 pub(crate) fn scope_keyframes(css: &str, scope_id: &str) -> String {
+    // Masking cannot introduce an at-sign or any ASCII keyword byte. Check
+    // the literal before allocating a mask, including for unrelated at-rules.
+    if !css.as_bytes().contains(&b'@') || !contains_keyframe_keyword(css) {
+        return css.into();
+    }
+    let suffix = scope_id.strip_prefix("data-v-").unwrap_or(scope_id);
+    // Both patterns see only this ASCII mask; Unicode expansion cannot add a match.
+    let mask = code_mask(css);
+    // At-signs occurring only inside comments or strings cannot start keyframes.
+    if !mask.contains(&b'@') {
+        return css.into();
+    }
     let Some(keyframes_pattern) = KEYFRAMES_PATTERN.as_ref() else {
         return css.into();
     };
-    let Some(animation_pattern) = ANIMATION_PATTERN.as_ref() else {
-        return css.into();
-    };
-    let suffix = scope_id.strip_prefix("data-v-").unwrap_or(scope_id);
-    let mask = code_mask(css);
     let mask = std::str::from_utf8(&mask).unwrap_or_default();
     let mut names = Vec::<&str>::new();
     let mut edits = Vec::<(usize, usize, String)>::new();
@@ -94,6 +111,9 @@ pub(crate) fn scope_keyframes(css: &str, scope_id: &str) -> String {
     if names.is_empty() {
         return css.into();
     }
+    let Some(animation_pattern) = ANIMATION_PATTERN.as_ref() else {
+        return css.into();
+    };
 
     let bytes = mask.as_bytes();
     for declaration in animation_pattern.find_iter(mask) {
@@ -150,3 +170,6 @@ fn suffixed_name(name: &str, suffix: &str) -> String {
     result.push_str(suffix);
     result
 }
+
+#[cfg(test)]
+mod tests;

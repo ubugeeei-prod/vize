@@ -9,10 +9,11 @@ use vize_l0::cstr;
 
 use super::super::batch_target_products::{TargetProducts, TargetsCompileCall};
 use super::super::codegen_options::sfc_codegen_options;
+use super::super::error_details::error_details;
 use super::super::types::{
     BatchCompileOptionsNapi, BatchFileInputNapi, BatchFileResultNapi, ModuleShapeNapi,
-    custom_blocks_to_napi, dependencies_to_napi, macro_artifacts_to_napi, style_blocks_to_napi,
-    type_project_to_napi,
+    SfcErrorDetailNapi, custom_blocks_to_napi, dependencies_to_napi, macro_artifacts_to_napi,
+    style_blocks_to_napi, type_project_to_napi,
 };
 use super::Shared;
 
@@ -30,6 +31,7 @@ impl FileFacts {
     fn failure(
         &self,
         message: String,
+        details: Option<Vec<SfcErrorDetailNapi>>,
         descriptor: Option<&SfcDescriptor>,
         opts: &BatchCompileOptionsNapi,
     ) -> BatchFileResultNapi {
@@ -41,6 +43,7 @@ impl FileFacts {
             scope_id: self.scope_id.as_str().into(),
             has_scoped: self.has_scoped,
             errors: vec![message],
+            error_details: details,
             warnings: vec![],
             template_hash: self.template_hash.clone(),
             style_hash: self.style_hash.clone(),
@@ -101,13 +104,14 @@ pub(super) fn compile_file_for_targets<M: TargetProducts>(
     ) {
         Ok(descriptor) => descriptor,
         Err(error) => {
+            let details = error_details(&file.source, None, std::slice::from_ref(&error));
             let message: String = error.message.into();
             let row = targets
                 .iter()
                 .map(|_| {
                     (
                         M::row(
-                            facts.failure(message.clone(), None, opts),
+                            facts.failure(message.clone(), details.clone(), None, opts),
                             M::Paths::default(),
                         ),
                         false,
@@ -135,7 +139,7 @@ pub(super) fn compile_file_for_targets<M: TargetProducts>(
                 .map(|_| {
                     (
                         M::row(
-                            facts.failure(message.clone(), Some(&descriptor), opts),
+                            facts.failure(message.clone(), None, Some(&descriptor), opts),
                             M::Paths::default(),
                         ),
                         false,
@@ -191,6 +195,11 @@ pub(super) fn compile_file_for_targets<M: TargetProducts>(
                         css: result.css.map(Into::into),
                         scope_id: facts.scope_id.as_str().into(),
                         has_scoped: facts.has_scoped,
+                        error_details: error_details(
+                            &file.source,
+                            Some(&descriptor),
+                            &result.errors,
+                        ),
                         errors: result
                             .errors
                             .into_iter()
@@ -221,13 +230,20 @@ pub(super) fn compile_file_for_targets<M: TargetProducts>(
                     };
                     (M::row(file_result, paths), true)
                 }
-                Err(error) => (
-                    M::row(
-                        facts.failure(error.message.into(), Some(&descriptor), opts),
-                        M::Paths::default(),
-                    ),
-                    false,
-                ),
+                Err(error) => {
+                    let details = error_details(
+                        &file.source,
+                        Some(&descriptor),
+                        std::slice::from_ref(&error),
+                    );
+                    (
+                        M::row(
+                            facts.failure(error.message.into(), details, Some(&descriptor), opts),
+                            M::Paths::default(),
+                        ),
+                        false,
+                    )
+                }
             }
         })
         .collect();
@@ -271,6 +287,7 @@ fn call_compile_options(
     SfcCompileOptions {
         parse: SfcParseOptions::default(),
         script: ScriptCompileOptions {
+            props_destructure: shared.props_destructure,
             id: Some(filename.clone()),
             inline_template: shared.shape.standalone,
             is_ts: shared.is_ts,

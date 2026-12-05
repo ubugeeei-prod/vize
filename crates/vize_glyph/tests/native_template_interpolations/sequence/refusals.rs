@@ -67,7 +67,7 @@ fn unsupported_sequence_children_or_ancestors_refuse_the_complete_selected_docum
         ("a,f(...b)", false),
         ("a,fn(...b)", false),
         ("a,/x/", false),
-        ("a,`x`", false),
+        ("a,tag`x`", false),
         ("a,super.b", false),
         ("f((a,++b))", false),
         ("[(a,++b)]", false),

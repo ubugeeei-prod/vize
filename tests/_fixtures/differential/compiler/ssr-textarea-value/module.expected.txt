@@ -1,0 +1,23 @@
+import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr } from "@vue/server-renderer"
+
+
+function ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+  _push(`<form${_ssrRenderAttrs(_attrs)}><textarea rows="3">${_ssrInterpolate($setup.note)}</textarea><textarea readonly>static &amp; &lt;b&gt;</textarea><textarea>${_ssrInterpolate($setup.note)}</textarea><input${_ssrRenderAttr("value", $setup.note)}></form>`)
+}
+import { ref } from 'vue'
+
+
+export default {
+  __name: 'Layout',
+  ssrRender: ssrRender,
+  setup(__props, { expose: __expose }) {
+  __expose();
+
+const note = ref('first line\nsecond line')
+
+const __returned__ = { ref, note }
+Object.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })
+return __returned__
+}
+
+}

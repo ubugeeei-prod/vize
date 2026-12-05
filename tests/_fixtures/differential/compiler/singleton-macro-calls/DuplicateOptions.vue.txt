@@ -1,0 +1,5 @@
+<script setup>
+defineOptions({ name: 'First' })
+defineOptions({ name: 'Second' })
+</script>
+<template><p /></template>

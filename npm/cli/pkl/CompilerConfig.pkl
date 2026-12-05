@@ -27,7 +27,15 @@ class CompilerCompatibilityConfig {
   webpackVersion: Number? = null
 }
 
+class CompilerScriptConfig {
+  /// Reactive prop reads by default; false keeps JavaScript destructuring, "error" rejects it.
+  propsDestructure: (Boolean|"error")? = null
+}
+
 class CompilerConfig {
+  /// Script setup compiler options.
+  script: CompilerScriptConfig = new CompilerScriptConfig {}
+
   /// Compilation mode.
   mode: ("module"|"function") = "module"
 

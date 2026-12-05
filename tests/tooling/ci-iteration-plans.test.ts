@@ -325,6 +325,8 @@ test("product differential partitions preserve each selected command exactly onc
   assert.ok(commands[0].args.includes("davinci_ssr_corpus"));
   assert.ok(commands[1].args.includes("davinci_ssr_production_cases"));
   assert.ok(commands[1].args.includes("slot_element_text_children"));
+  assert.ok(commands[1].args.includes("slot_scope_id"));
+  assert.ok(commands[1].args.includes("legacy-differential"));
   assert.equal(commands[2].env?.VIZE_VUE_RUNTIME_PRODUCTION, "1");
   assert.throws(() => differentialSteps("unknown", all), /unknown/);
 });

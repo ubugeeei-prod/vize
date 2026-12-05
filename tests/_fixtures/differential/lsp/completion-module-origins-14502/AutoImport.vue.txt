@@ -1,0 +1,5 @@
+<script setup lang="ts">
+import "./foreign";
+const value = 1;
+val
+</script>

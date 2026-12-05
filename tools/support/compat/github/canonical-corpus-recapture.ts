@@ -191,6 +191,12 @@ export function qualifyRecapturedObservation(
           assert.equal(row.error.path, `${root}${path}`, "Recapture metadata error path changed");
           assert.equal(row.isDirectory, undefined, "Refused metadata claims a directory result");
           expectedFollowed = committed.followed;
+          if (row.leafRefusal)
+            assert.deepEqual(
+              row.leafRefusal.physical,
+              entry,
+              "Leaf refusal physical census changed",
+            );
           if (!initial && !baselineRejected.has(path)) {
             assert(
               committed.followed < baseline.boundary.firstRejected && below(path, plan.cut),
@@ -244,7 +250,7 @@ export function qualifyRecapturedObservation(
       "Recapture successful follows changed",
     );
     assert.deepEqual(
-      qualifyKernelBoundary(nodes, rejected, successfulFollows, witnesses),
+      qualifyKernelBoundary(nodes, rejected, successfulFollows, witnesses, metadata),
       observedBoundary,
       "Recapture witnessed boundary changed",
     );

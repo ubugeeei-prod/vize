@@ -99,7 +99,16 @@ jobs:
         env:
           VIZE_MOUNTED_RUNTIME_PRODUCER_EVIDENCE: ${{ runner.temp }}/mounted-runtime-producer-failures
           VIZE_MOUNTED_RUNTIME_PRODUCER_EVIDENCE_FAILURES_ONLY: "1"
+          VIZE_FALLTHROUGH_EVIDENCE: ${{ runner.temp }}/declaration-fallthrough-evidence
         run: . "${{ env.VIZE_CI_FILES }}/build-and-run-the-affected-rust-test-cohort.sh"
+      - name: Preserve declaration fallthrough process evidence
+        if: ${{ always() && matrix.cohort == 'typechecker' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: declaration-fallthrough-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/declaration-fallthrough-evidence/
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Retain the Content Mapper host proof
         if: ${{ always() && env.NEXTEST_PROFILE == 'full' && matrix.cohort == 'cli-and-integrations' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -191,7 +200,7 @@ jobs:
   rust-feature-tests:
     name: Rust feature tests (${{ matrix.rows }})
     if: ${{ inputs.run-rust && fromJSON(inputs.rust-plan).featureTests }}
-    runs-on: ${{ matrix.runner == 'blacksmith-32vcpu-ubuntu-2404' && 'blacksmith-16vcpu-ubuntu-2404' || matrix.runner }}
+    runs-on: ${{ matrix.rows == 'windows-project-paths' && matrix.runner == 'blacksmith-32vcpu-windows-2025' && 'windows-2025' || matrix.runner == 'blacksmith-32vcpu-ubuntu-2404' && 'blacksmith-16vcpu-ubuntu-2404' || matrix.runner }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -200,7 +209,7 @@ jobs:
       run:
         shell: bash
     env:
-      CARGO_BUILD_JOBS: "24"
+      CARGO_BUILD_JOBS: "${{ matrix.rows == 'windows-project-paths' && matrix.runner == 'blacksmith-32vcpu-windows-2025' && '4' || '24' }}"
       CARGO_INCREMENTAL: "0"
       NODE_OPTIONS: --disable-warning=DEP0040 --disable-warning=DEP0169
       ROWS: ${{ matrix.rows }}

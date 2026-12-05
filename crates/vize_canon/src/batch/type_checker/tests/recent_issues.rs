@@ -59,6 +59,7 @@ mod guarded_arrow_listener;
 mod guarded_listener_nested_callback;
 mod import_meta;
 mod imported_component_ref_expose;
+mod imported_props_name;
 mod imported_runtime_props;
 mod instance_input_keys;
 mod javascript_sfc_membership;

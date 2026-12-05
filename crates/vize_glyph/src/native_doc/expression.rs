@@ -15,6 +15,7 @@ mod object;
 mod origin;
 mod sequence;
 mod source;
+mod template;
 use origin::Origin;
 use source::{Context, Gap};
 
@@ -108,8 +109,8 @@ mod projection_tests;
 ///
 /// Identifier, numeric/BigInt/string/boolean/null atoms, authored parentheses and
 /// binary/logical, prefix unary, ordinary static/computed member, call,
-/// conditional, array, static explicit data object and sequence nodes are
-/// supported. Object key spelling/order stays original; computed, shorthand,
+/// conditional, array, static explicit data object, sequence and untagged
+/// template nodes are supported. Object key spelling/order stays original; computed, shorthand,
 /// methods/accessors, spreads, unsupported keys/values and decoded `__proto__`
 /// keys refuse without claiming full language early-error validation.
 /// Sequences retain all
@@ -120,6 +121,11 @@ mod projection_tests;
 /// Nonoptional calls retain original callees and argument order, checked
 /// delimiters, commas and optional authored trailing commas. Type arguments,
 /// spreads, optional chains, private fields and unsupported descendants refuse.
+/// Template quasis, delimiters and escapes remain authored slices; only the
+/// original substitution expressions and their checked whitespace are formatted.
+/// Tagged templates and unsupported substitution descendants refuse as a whole.
+/// This template family requires the retained expression owner; dialect-specific
+/// borrowed Vue 1/2 text consumers keep their existing supported families.
 /// Original literal/operator spellings, parentheses, complete entities and
 /// typed comments remain source slices.
 /// Only proven plain ASCII whitespace gaps change. Encoded whitespace and

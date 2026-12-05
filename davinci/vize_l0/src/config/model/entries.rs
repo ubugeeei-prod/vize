@@ -109,6 +109,44 @@ impl CompilerConfigEntry {
     }
 }
 
+/// Compiler override scope with script settings, including script-only entries.
+///
+/// The original [`CompilerConfigEntry`] remains externally constructible with
+/// its complete published field set. This separate projection can grow safely.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub struct CompilerConfigEntryWithScript {
+    /// Published compiler fields and file-selection scope.
+    pub entry: CompilerConfigEntry,
+    /// Explicit script mode; absence inherits the preceding scope or root mode.
+    pub props_destructure: Option<super::CompilerPropsDestructure>,
+}
+
+impl CompilerConfigEntryWithScript {
+    /// Pair the published scope with its optional script override.
+    #[must_use]
+    pub fn new(
+        entry: CompilerConfigEntry,
+        props_destructure: Option<super::CompilerPropsDestructure>,
+    ) -> Self {
+        Self {
+            entry,
+            props_destructure,
+        }
+    }
+
+    pub(crate) fn from_raw(entry: &RawConfigEntry) -> Self {
+        Self::new(
+            CompilerConfigEntry::from_raw(entry),
+            entry.compiler.script.props_destructure,
+        )
+    }
+
+    pub(crate) fn has_overrides(&self) -> bool {
+        self.entry.has_overrides() || self.props_destructure.is_some()
+    }
+}
+
 /// One declaration-ordered linter override scope from `entries[]`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LinterConfigEntry {

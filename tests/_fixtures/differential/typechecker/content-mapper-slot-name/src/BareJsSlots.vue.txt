@@ -1,0 +1,7 @@
+<script setup>
+defineSlots()
+</script>
+<template>
+  <slot />
+  <slot name="other" />
+</template>

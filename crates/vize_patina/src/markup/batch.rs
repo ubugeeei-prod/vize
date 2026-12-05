@@ -80,7 +80,7 @@ pub struct MarkupRules<'r> {
     attributes_and_lists: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
     text_and_exits: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
     interpolations: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
-    directives: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
+    directives: SmallVec<[&'r RankedMarkupRule<'r>; 16]>,
     conditionals: SmallVec<[&'r RankedMarkupRule<'r>; 8]>,
     has_bindings: bool,
     requires_original_element_syntax: bool,
@@ -336,7 +336,7 @@ impl MarkupRule for MarkupRules<'_> {
 mod tests {
     use super::*;
     use std::cell::{Cell, RefCell};
-
+    mod directive_storage_tests;
     struct PhaseProbe {
         traversal: Cell<MarkupTraversal>,
         reads: RefCell<Vec<&'static str>>,

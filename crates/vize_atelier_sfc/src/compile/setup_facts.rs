@@ -32,6 +32,7 @@ impl<'a> SetupCompileAnalysis<'a> {
         arena: &'a Allocator,
         content: &'a str,
         (descriptor, template): (&SfcDescriptor<'_>, &TemplateCompileOptions),
+        reactive_props_destructure: bool,
     ) -> Result<Self, SfcError> {
         let lang = descriptor
             .script_setup
@@ -53,7 +54,9 @@ impl<'a> SetupCompileAnalysis<'a> {
                 .compiler_options
                 .as_ref()
                 .is_none_or(|compiler| compiler.hoist_static);
-        let mut observer = SetupObserver::new().with_hoist_static(hoist_static);
+        let mut observer = SetupObserver::new()
+            .with_hoist_static(hoist_static)
+            .with_props_destructure(reactive_props_destructure);
         producer
             .program_observed(input, ProgramScope::Nested, &mut observer)
             .map_err(refused)?;
@@ -92,12 +95,12 @@ impl<'a> SetupCompileAnalysis<'a> {
         for key in self.facts.runtime_prop_keys() {
             metadata
                 .bindings
-                .insert(self.text(*key)?.to_compact_string(), BindingType::Props);
+                .insert(self.name(*key)?.to_compact_string(), BindingType::Props);
         }
         let mut reactive = Vec::new();
         let mut components = Vec::new();
         for binding in self.facts.bindings() {
-            let name = self.text(binding.name)?;
+            let name = self.name(binding.name)?;
             metadata
                 .bindings
                 .insert(name.to_compact_string(), binding_type(binding.kind));
@@ -110,7 +113,7 @@ impl<'a> SetupCompileAnalysis<'a> {
         }
         if let Some(props) = self.facts.props_destructure() {
             for field in &props.fields {
-                let (local, key) = (self.text(field.local)?, self.text(field.key)?);
+                let (local, key) = (self.name(field.local)?, self.name(field.key)?);
                 if local != key {
                     metadata
                         .props_aliases
@@ -119,6 +122,13 @@ impl<'a> SetupCompileAnalysis<'a> {
             }
         }
         Ok((metadata, ScriptTables::new(reactive, components)))
+    }
+
+    fn name(&self, span: Span) -> Result<&str, SfcError> {
+        match self.facts.decoded_name(span) {
+            Some(name) => Ok(name),
+            None => self.text(span),
+        }
     }
 
     fn text(&self, span: Span) -> Result<&'a str, SfcError> {

@@ -18,7 +18,9 @@ impl<'a> Bindings<'a> {
             self.script_setup && is_const && init.and_then(call).is_some_and(is_const_macro_call);
         match &declarator.id {
             BindingPattern::ObjectPattern(pattern)
-                if self.script_setup && init.is_some_and(destructures_props) =>
+                if self.script_setup
+                    && self.reactive_props_destructure
+                    && init.is_some_and(destructures_props) =>
             {
                 self.props_destructure(base, pattern);
             }
@@ -82,7 +84,7 @@ impl<'a> Bindings<'a> {
                 } else {
                     SetupBindingKind::SetupLet
                 };
-                self.push(base, id.span, kind);
+                self.push(base, id, kind);
             }
             // Vue intentionally drops the macro flag once a pattern nests.
             BindingPattern::ObjectPattern(pattern) => {
@@ -104,7 +106,7 @@ impl<'a> Bindings<'a> {
             SetupBindingKind::SetupLet
         };
         pattern.all_binding_identifiers(&mut |id| {
-            self.push(base, id.span, kind);
+            self.push(base, id, kind);
             true
         });
     }

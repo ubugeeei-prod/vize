@@ -1,4 +1,6 @@
-use super::{block_indent, opening_tag, write_attr, write_authored_attrs, write_remaining_attrs};
+use super::{
+    block_indent, css_indent, opening_tag, write_attr, write_authored_attrs, write_remaining_attrs,
+};
 use crate::{error::FormatError, options::FormatOptions, style};
 use vize_l0::ToCompactString;
 use vize_l0::string_builder::TextBuf;
@@ -18,22 +20,24 @@ pub(super) fn write_style_block(
         opening_tag.as_ref(),
     );
     let kept = || {
-        if options.vue_indent_script_and_style {
-            block_indent::kept_block_body(content)
+        if is_plain_css {
+            css_indent::kept_body(content, options.newline_string())
+        } else if options.vue_indent_script_and_style {
+            block_indent::kept_block_body(content, options.newline_string())
         } else {
-            content.trim().to_compact_string()
+            block_indent::kept_plain_body(content, options.newline_string())
         }
     };
     let formatted_content = if is_plain_css {
-        // Comments keep their authored indentation, so an indented body is
-        // formatted from its dedented form.
-        let kept = kept();
-        let source = if options.vue_indent_script_and_style {
-            kept.as_str()
+        if options.vue_indent_script_and_style {
+            // Comments keep their authored indentation, so an indented body
+            // is formatted from its dedented form.
+            let kept = kept();
+            style::format_style_content(kept.as_str(), options).unwrap_or(kept)
         } else {
-            content
-        };
-        style::format_style_content(source, options).unwrap_or(kept)
+            // Only a body the CSS formatter declines is kept.
+            style::format_style_content(content, options).unwrap_or_else(|_| kept())
+        }
     } else if scss_or_less(block.lang()) {
         let kept = kept();
         let content = kept.as_str();
@@ -74,7 +78,12 @@ pub(super) fn write_style_block(
     output.push_str(options.newline_string());
 
     if options.vue_indent_script_and_style {
-        block_indent::write_indented_block(
+        let write_indented = if is_plain_css {
+            css_indent::write_indented_body
+        } else {
+            block_indent::write_indented_block
+        };
+        write_indented(
             output,
             formatted_content.as_str(),
             options.indent_str(),

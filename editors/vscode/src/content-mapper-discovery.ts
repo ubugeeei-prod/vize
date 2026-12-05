@@ -45,8 +45,11 @@ export function registerTypeScriptContentMapperDiscovery(
     })();
   };
 
-  discover(workspace.textDocuments.map(vueUri).filter((uri): uri is Uri => uri !== undefined));
+  const discoverOpenDocuments = () =>
+    discover(workspace.textDocuments.map(vueUri).filter((uri): uri is Uri => uri !== undefined));
+  discoverOpenDocuments();
   context.subscriptions.push(
+    workspace.onDidGrantWorkspaceTrust(discoverOpenDocuments),
     workspace.onDidOpenTextDocument((document) => {
       const uri = vueUri(document);
       if (uri) {

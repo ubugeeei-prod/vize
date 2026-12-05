@@ -1,0 +1,170 @@
+[
+  {
+    "cohort": "fix-history",
+    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history/event-dynamic-key-boundary.input.txt",
+    "output": {
+      "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Foo\"), _mergeProps(_mergeProps({ onClick: _ctx.before }, _normalizeProps({ [_toHandlerKey(_ctx.name) || \"\"]: _ctx.middle }), { onClick: _ctx.after }), _attrs), null, _parent))\n}\n",
+      "diagnostics": [],
+      "map": null,
+      "preamble": "import { ssrRenderComponent as _ssrRenderComponent } from \"@vue/server-renderer\"\nimport { resolveComponent as _resolveComponent, mergeProps as _mergeProps, normalizeProps as _normalizeProps, toHandlerKey as _toHandlerKey } from \"vue\"\n"
+    },
+    "repeatEquality": true,
+    "source": "<Foo @click=\"before\" @[name]=\"middle\" @click.stop=\"after\" />"
+  },
+  {
+    "cohort": "fix-history",
+    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history/event-modifiers.input.txt",
+    "output": {
+      "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Foo\"), _mergeProps({ onKeydown: [_ctx.a, _ctx.b] }, _attrs), null, _parent))\n}\n",
+      "diagnostics": [],
+      "map": null,
+      "preamble": "import { ssrRenderComponent as _ssrRenderComponent } from \"@vue/server-renderer\"\nimport { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\n"
+    },
+    "repeatEquality": true,
+    "source": "<Foo @keydown=\"a\" @keydown.enter.prevent=\"b\" />"
+  },
+  {
+    "cohort": "fix-history",
+    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history/event-spread-boundary.input.txt",
+    "output": {
+      "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Foo\"), _mergeProps(_mergeProps({ onClick: _ctx.before }, _normalizeProps(_guardReactiveProps(_ctx.props)), { onClick: _ctx.after }), _attrs), null, _parent))\n}\n",
+      "diagnostics": [],
+      "map": null,
+      "preamble": "import { ssrRenderComponent as _ssrRenderComponent } from \"@vue/server-renderer\"\nimport { resolveComponent as _resolveComponent, mergeProps as _mergeProps, normalizeProps as _normalizeProps, guardReactiveProps as _guardReactiveProps } from \"vue\"\n"
+    },
+    "repeatEquality": true,
+    "source": "<Foo @click=\"before\" v-bind=\"props\" @click.stop=\"after\" />"
+  },
+  {
+    "cohort": "fix-history",
+    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history/keyed-slot-conditional.input.txt",
+    "output": {
+      "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Comp\"), _attrs, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList(_ctx.items, (item) => {\n          _push(`<!--[-->`)\n          if (item.visible) {\n            _push(`<span${_scopeId}>${_ssrInterpolate(item.label)}</span>`)\n          } else {\n            _push(`<span${_scopeId}>hidden</span>`)\n          }\n          _push(`<!--]-->`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList(_ctx.items, (item) => { return (_openBlock(), _createBlock(_Fragment, { key: item.id }, [(item.visible) ? _createElementVNode(\"span\", null, _toDisplayString(item.label), 1 /* TEXT */) : _createElementVNode(\"span\", null, \"hidden\")], 64 /* STABLE_FRAGMENT */)) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n}\n",
+      "diagnostics": [],
+      "map": null,
+      "preamble": "import { ssrInterpolate as _ssrInterpolate, ssrRenderComponent as _ssrRenderComponent, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\nimport { Fragment as _Fragment, openBlock as _openBlock, createBlock as _createBlock, createElementVNode as _createElementVNode, createCommentVNode as _createCommentVNode, resolveComponent as _resolveComponent, renderList as _renderList, toDisplayString as _toDisplayString, withCtx as _withCtx } from \"vue\"\n"
+    },
+    "repeatEquality": true,
+    "source": "<Comp>\n  <template v-for=\"item in items\" :key=\"item.id\">\n    <span v-if=\"item.visible\">{{ item.label }}</span>\n    <span v-else>hidden</span>\n  </template>\n</Comp>"
+  },
+  {
+    "cohort": "fix-history",
+    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history/keyed-slot-fallback.input.txt",
+    "output": {
+      "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Outer\"), _attrs, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _ssrRenderSlot(_ctx.$slots, \"default\", {}, () => {\n          _push(`<!--[-->`)\n          _ssrRenderList([_ctx.value], (displayed) => {\n            _push(`<!--[-->`)\n            if (displayed) {\n              _push(`<span${_scopeId}>${_ssrInterpolate(displayed)}</span>`)\n            } else {\n              _push(`<span${_scopeId}>empty</span>`)\n            }\n            _push(`<!--]-->`)\n          })\n          _push(`<!--]-->`)\n        }, _push, _parent, _scopeId)\n      } else {\n        return [_renderSlot(_ctx.$slots, \"default\", {}, () => [(_openBlock(true), _createBlock(_Fragment, null, _renderList([_ctx.value], (displayed) => { return (_openBlock(), _createBlock(_Fragment, { key: displayed }, [(displayed) ? _createElementVNode(\"span\", null, _toDisplayString(displayed), 1 /* TEXT */) : _createElementVNode(\"span\", null, \"empty\")], 64 /* STABLE_FRAGMENT */)) }), 128 /* KEYED_FRAGMENT */))])]\n      }\n    }),\n    _: 3 /* FORWARDED */\n  }, _parent))\n}\n",
+      "diagnostics": [],
+      "map": null,
+      "preamble": "import { ssrInterpolate as _ssrInterpolate, ssrRenderComponent as _ssrRenderComponent, ssrRenderSlot as _ssrRenderSlot, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\nimport { Fragment as _Fragment, openBlock as _openBlock, createBlock as _createBlock, createElementVNode as _createElementVNode, createCommentVNode as _createCommentVNode, resolveComponent as _resolveComponent, renderList as _renderList, renderSlot as _renderSlot, toDisplayString as _toDisplayString, withCtx as _withCtx } from \"vue\"\n"
+    },
+    "repeatEquality": true,
+    "source": "<Outer>\n  <slot>\n  <template v-for=\"displayed in [value]\" :key=\"displayed\">\n    <span v-if=\"displayed\">{{ displayed }}</span>\n    <span v-else>empty</span>\n  </template>\n  </slot>\n</Outer>"
+  },
+  {
+    "cohort": "fix-history",
+    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history/keyed-slot-single-element.input.txt",
+    "output": {
+      "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Comp\"), _attrs, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList(_ctx.items, (item, index) => {\n          _push(`<div class=\"item\"${_scopeId}>${_ssrInterpolate(item.label)}</div>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList(_ctx.items, (item, index) => { return _createElementVNode(\"div\", { key: index, class: \"item\" }, _toDisplayString(item.label), 1 /* TEXT */) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n}\n",
+      "diagnostics": [],
+      "map": null,
+      "preamble": "import { ssrInterpolate as _ssrInterpolate, ssrRenderComponent as _ssrRenderComponent, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\nimport { Fragment as _Fragment, openBlock as _openBlock, createBlock as _createBlock, createElementVNode as _createElementVNode, resolveComponent as _resolveComponent, renderList as _renderList, toDisplayString as _toDisplayString, withCtx as _withCtx } from \"vue\"\n"
+    },
+    "repeatEquality": true,
+    "source": "<Comp>\n  <template v-for=\"(item, index) in items\" :key=\"index\">\n    <div class=\"item\">{{ item.label }}</div>\n  </template>\n</Comp>"
+  },
+  {
+    "cohort": "fix-history",
+    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history/listener-before-model.input.txt",
+    "output": {
+      "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Foo\"), _mergeProps({ \"onUpdate:modelValue\": [_ctx.onUpdate, $event => ((_ctx.value) = $event)], modelValue: _ctx.value }, _attrs), null, _parent))\n}\n",
+      "diagnostics": [],
+      "map": null,
+      "preamble": "import { ssrRenderComponent as _ssrRenderComponent } from \"@vue/server-renderer\"\nimport { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\n"
+    },
+    "repeatEquality": true,
+    "source": "<Foo @update:modelValue=\"onUpdate\" v-model=\"value\" />"
+  },
+  {
+    "cohort": "fix-history",
+    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history/model-before-listener.input.txt",
+    "output": {
+      "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Foo\"), _mergeProps({ modelValue: _ctx.value, \"onUpdate:modelValue\": [$event => ((_ctx.value) = $event), _ctx.onUpdate] }, _attrs), null, _parent))\n}\n",
+      "diagnostics": [],
+      "map": null,
+      "preamble": "import { ssrRenderComponent as _ssrRenderComponent } from \"@vue/server-renderer\"\nimport { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\n"
+    },
+    "repeatEquality": true,
+    "source": "<Foo v-model=\"value\" @update:modelValue=\"onUpdate\" />"
+  },
+  {
+    "cohort": "fix-history",
+    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history/select-model.input.txt",
+    "output": {
+      "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<select${_ssrRenderAttrs(_attrs)}><option value=\"a\"${((_ssrIncludeBooleanAttr(Array.isArray(_ctx.x) ? _ssrLooseContain(_ctx.x, \"a\") : _ssrLooseEqual(_ctx.x, \"a\"))) ? \" selected\" : \"\")}>A</option><option value=\"b\"${((_ssrIncludeBooleanAttr(Array.isArray(_ctx.x) ? _ssrLooseContain(_ctx.x, \"b\") : _ssrLooseEqual(_ctx.x, \"b\"))) ? \" selected\" : \"\")}>B</option></select>`)\n}\n",
+      "diagnostics": [],
+      "map": null,
+      "preamble": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrIncludeBooleanAttr as _ssrIncludeBooleanAttr, ssrLooseEqual as _ssrLooseEqual, ssrLooseContain as _ssrLooseContain } from \"@vue/server-renderer\"\n"
+    },
+    "repeatEquality": true,
+    "source": "<select v-model=\"x\"><option value=\"a\">A</option><option value=\"b\">B</option></select>"
+  },
+  {
+    "cohort": "fix-history-next",
+    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/component-lone-spread.input.txt",
+    "output": {
+      "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Icon\"), _mergeProps(_normalizeProps(_guardReactiveProps(_ctx.iconProps)), _attrs), null, _parent))\n}\n",
+      "diagnostics": [],
+      "map": null,
+      "preamble": "import { ssrRenderComponent as _ssrRenderComponent } from \"@vue/server-renderer\"\nimport { resolveComponent as _resolveComponent, mergeProps as _mergeProps, normalizeProps as _normalizeProps, guardReactiveProps as _guardReactiveProps } from \"vue\"\n"
+    },
+    "repeatEquality": true,
+    "source": "<Icon v-bind=\"iconProps\" />"
+  },
+  {
+    "cohort": "fix-history-next",
+    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/component-slot-props.input.txt",
+    "output": {
+      "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Comp\"), _attrs, {\n    default: _withCtx(({ item }, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<span${_scopeId}>${_ssrInterpolate(item.label)}</span>`)\n      } else {\n        return [_createElementVNode(\"span\", null, _toDisplayString(item.label), 1 /* TEXT */)]\n      }\n    }),\n    _: 1\n  }, _parent))\n}\n",
+      "diagnostics": [],
+      "map": null,
+      "preamble": "import { ssrInterpolate as _ssrInterpolate, ssrRenderComponent as _ssrRenderComponent } from \"@vue/server-renderer\"\nimport { createElementVNode as _createElementVNode, resolveComponent as _resolveComponent, toDisplayString as _toDisplayString, withCtx as _withCtx } from \"vue\"\n"
+    },
+    "repeatEquality": true,
+    "source": "<Comp v-slot=\"{ item }\">\n  <span>{{ item.label }}</span>\n</Comp>"
+  },
+  {
+    "cohort": "fix-history-next",
+    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/named-scoped-slot.input.txt",
+    "output": {
+      "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Outer\"), _attrs, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(_ssrRenderComponent(_resolveComponent(\"Inner\"), null, {\n          header: _withCtx(({ collapsed }, _push, _parent, _scopeId) => {\n            if (_push) {\n              _push(`<span${_scopeId}>${_ssrInterpolate(collapsed)}</span>`)\n            } else {\n              return [_createElementVNode(\"span\", null, _toDisplayString(collapsed), 1 /* TEXT */)]\n            }\n          }),\n          default: _withCtx(({ collapsed }, _push, _parent, _scopeId) => {\n            if (_push) {\n              _push(_ssrRenderComponent(_resolveComponent(\"Leaf\"), { collapsed: collapsed }, null, _parent, _scopeId))\n            } else {\n              return [_createVNode(_resolveComponent(\"Leaf\"), { collapsed: collapsed }, null)]\n            }\n          }),\n          _: 1\n        }, _parent, _scopeId))\n      } else {\n        return [_createVNode(_resolveComponent(\"Inner\"), null, { header: _withCtx(({ collapsed }) => [_createElementVNode(\"span\", null, _toDisplayString(collapsed), 1 /* TEXT */)]), default: _withCtx(({ collapsed }) => [_createVNode(_resolveComponent(\"Leaf\"), { collapsed: collapsed }, null)]), _: 1 })]\n      }\n    }),\n    _: 1\n  }, _parent))\n}\n",
+      "diagnostics": [],
+      "map": null,
+      "preamble": "import { ssrInterpolate as _ssrInterpolate, ssrRenderComponent as _ssrRenderComponent } from \"@vue/server-renderer\"\nimport { createVNode as _createVNode, createElementVNode as _createElementVNode, resolveComponent as _resolveComponent, toDisplayString as _toDisplayString, withCtx as _withCtx } from \"vue\"\n"
+    },
+    "repeatEquality": true,
+    "source": "<Outer>\n  <Inner>\n    <template #header=\"{ collapsed }\">\n      <span>{{ collapsed }}</span>\n    </template>\n    <template #default=\"{ collapsed }\">\n      <Leaf :collapsed=\"collapsed\" />\n    </template>\n  </Inner>\n</Outer>"
+  },
+  {
+    "cohort": "fix-history-next",
+    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/slot-fallback-vnode.input.txt",
+    "output": {
+      "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Outer\"), _attrs, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<button${_scopeId}>`)\n        _ssrRenderSlot(_ctx.$slots, \"default\", { ui: _ctx.ui }, () => {\n          if (_ctx.label) {\n            _push(`<span${_scopeId}>${_ssrInterpolate(_ctx.label)}</span>`)\n          } else {\n            _push(`<!---->`)\n          }\n        }, _push, _parent, _scopeId)\n        _push(`</button>`)\n      } else {\n        return [_createElementVNode(\"button\", null, [_renderSlot(_ctx.$slots, \"default\", { ui: _ctx.ui }, () => [(_ctx.label) ? _createElementVNode(\"span\", null, _toDisplayString(_ctx.label), 1 /* TEXT */) : _createCommentVNode(\"\", true)])])]\n      }\n    }),\n    _: 3 /* FORWARDED */\n  }, _parent))\n}\n",
+      "diagnostics": [],
+      "map": null,
+      "preamble": "import { ssrInterpolate as _ssrInterpolate, ssrRenderComponent as _ssrRenderComponent, ssrRenderSlot as _ssrRenderSlot } from \"@vue/server-renderer\"\nimport { createElementVNode as _createElementVNode, createCommentVNode as _createCommentVNode, resolveComponent as _resolveComponent, renderSlot as _renderSlot, toDisplayString as _toDisplayString, withCtx as _withCtx } from \"vue\"\n"
+    },
+    "repeatEquality": true,
+    "source": "<Outer>\n  <button>\n    <slot :ui=\"ui\">\n      <span v-if=\"label\">{{ label }}</span>\n    </slot>\n  </button>\n</Outer>"
+  },
+  {
+    "cohort": "fix-history-next",
+    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/textarea-model.input.txt",
+    "output": {
+      "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<textarea${_ssrRenderAttrs(_attrs, \"textarea\")}>${_ssrInterpolate(_ctx.x)}</textarea>`)\n}\n",
+      "diagnostics": [],
+      "map": null,
+      "preamble": "import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs } from \"@vue/server-renderer\"\n"
+    },
+    "repeatEquality": true,
+    "source": "<textarea v-model=\"x\"></textarea>"
+  }
+]
