@@ -980,9 +980,11 @@
             "kind": "source-inspection",
             "dialects": [
               "vue3-sfc",
+              "html-template",
+              "js",
               "ts"
             ],
-            "selector": "OrdinaryConfig.ts.txt and SetupConfig.vue.txt have no Vue computed getter; Mixed.ts.txt retains its real component report."
+            "selector": "linter manifest pinned authored sources"
           }
         ]
       }
