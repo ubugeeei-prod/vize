@@ -111,6 +111,23 @@ function toolReceipt(file) {
   return { requested, resolved, links, sha256: hash, bytes: info.size, mode: info.mode & 0o777 };
 }
 
+export function retainInputs(directory, workflow, out, retainedInputs = new Map()) {
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    assert(entry.isFile(), "only declared physical input files in cost package");
+    const original = path.join(directory, entry.name),
+      retained = path.join(out, "inputs", entry.name);
+    fs.copyFileSync(original, retained, fs.constants.COPYFILE_EXCL);
+    retainedInputs.set(original, digest(original));
+    retainedInputs.set(retained, digest(original));
+  }
+  assert(fs.readFileSync(workflow).equals(fs.readFileSync(path.join(directory, "workflow.yml"))));
+  const retainedWorkflow = path.join(out, "inputs", "registered-workflow.yml");
+  fs.copyFileSync(workflow, retainedWorkflow, fs.constants.COPYFILE_EXCL);
+  retainedInputs.set(workflow, digest(workflow));
+  retainedInputs.set(retainedWorkflow, digest(workflow));
+  return retainedInputs;
+}
+
 export async function main(args = process.argv.slice(2)) {
   assert.deepEqual(args, ["--actions"]);
   assert.equal(process.platform, "linux");
@@ -562,20 +579,8 @@ export async function main(args = process.argv.slice(2)) {
     assert.equal(git(driverRoot, ["rev-parse", "HEAD"], "driver-head"), state.source.driver);
     state.driver_tree = git(driverRoot, ["rev-parse", "HEAD^{tree}"], "driver-tree");
     allSources("initial");
-    for (const entry of fs.readdirSync(here, { withFileTypes: true })) {
-      assert(entry.isFile(), "only declared physical input files in cost package");
-      const original = path.join(here, entry.name),
-        retained = path.join(out, "inputs", entry.name);
-      fs.copyFileSync(original, retained, fs.constants.COPYFILE_EXCL);
-      stableInputs.set(original, digest(original));
-      stableInputs.set(retained, digest(original));
-    }
     const workflow = path.join(driverRoot, ".github/workflows/shipped-profile-measure.yml");
-    assert(fs.readFileSync(workflow).equals(fs.readFileSync(path.join(here, "workflow.yml"))));
-    const retainedWorkflow = path.join(out, "inputs", "workflow.yml");
-    fs.copyFileSync(workflow, retainedWorkflow, fs.constants.COPYFILE_EXCL);
-    stableInputs.set(workflow, digest(workflow));
-    stableInputs.set(retainedWorkflow, digest(workflow));
+    retainInputs(here, workflow, out, stableInputs);
     canonicalOut = path.join(out, "canonical-functional");
     fs.mkdirSync(canonicalOut);
     const canonical = path.join(

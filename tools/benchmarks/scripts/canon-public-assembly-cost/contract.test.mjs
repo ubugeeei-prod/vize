@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { retainInputs } from "./controller.mjs";
 import {
   BASE,
   HEAD,
@@ -299,4 +300,45 @@ test("exact complete alternating schedule rejects missing/duplicate/reordered/fi
     edit(x);
     assert.throws(() => verifySchedule(x, spec, "ir"));
   }
+});
+test("actual input retention keeps package and registered workflow separately and refuses stale or changed copies", (t) => {
+  const control = fs.mkdtempSync(
+      path.join(
+        process.env.CANON_COST_CONTROL_OUT ?? process.env.TMPDIR ?? "/tmp",
+        "canon-retain-",
+      ),
+    ),
+    workflow = path.resolve(here, "../../../../.github/workflows/shipped-profile-measure.yml"),
+    out = path.join(control, "positive");
+  const fresh = (directory) => fs.mkdirSync(path.join(directory, "inputs"), { recursive: true });
+  fresh(out);
+  const receipts = retainInputs(here, workflow, out);
+  for (const entry of fs.readdirSync(here))
+    assert(
+      fs
+        .readFileSync(path.join(out, "inputs", entry))
+        .equals(fs.readFileSync(path.join(here, entry))),
+    );
+  assert(
+    fs
+      .readFileSync(path.join(out, "inputs", "registered-workflow.yml"))
+      .equals(fs.readFileSync(workflow)),
+  );
+  assert.equal(receipts.size, (fs.readdirSync(here).length + 1) * 2);
+  assert.throws(() => retainInputs(here, workflow, out), { code: "EEXIST" });
+  const conflict = path.join(control, "conflict");
+  fresh(conflict);
+  fs.writeFileSync(path.join(conflict, "inputs", "registered-workflow.yml"), "existing evidence");
+  assert.throws(() => retainInputs(here, workflow, conflict), { code: "EEXIST" });
+  assert.equal(
+    fs.readFileSync(path.join(conflict, "inputs", "registered-workflow.yml"), "utf8"),
+    "existing evidence",
+  );
+  const changed = path.join(control, "changed"),
+    foreignWorkflow = path.join(control, "foreign-workflow.yml");
+  fresh(changed);
+  fs.writeFileSync(foreignWorkflow, "different registered workflow");
+  assert.throws(() => retainInputs(here, foreignWorkflow, changed));
+  assert(!fs.existsSync(path.join(changed, "inputs", "registered-workflow.yml")));
+  t.diagnostic(`source-only input-retention fixtures: ${control}`);
 });

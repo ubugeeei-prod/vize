@@ -15,16 +15,16 @@
       "bytes": 9841
     },
     "controller.mjs": {
-      "sha256": "242e9121306fb3bf2be0a6f6362eb10d2cc4d666e93a2665facc66cca8110df5",
-      "bytes": 39312
+      "sha256": "7bb73e8eb67e73cba7ced09a0c3717460a51e4f40423a5b27775e0dc99afe5de",
+      "bytes": 39486
     },
     "contract.mjs": {
       "sha256": "4e80d89a37cd647a71155b5f1519816d9e724db20a22d173e14fd4aa6ead81dd",
       "bytes": 15708
     },
     "contract.test.mjs": {
-      "sha256": "640c07b07f0b927f89e046d8b685f732bfdf39819b2b31584318e0ee0ac695ac",
-      "bytes": 10986
+      "sha256": "2897d8bce6f5e84077ea62a17df54ad33afa13b61340d86b6739cd014cdf8017",
+      "bytes": 12914
     },
     "selftest.mjs": {
       "sha256": "d9d0c116099e953c6bcd5a1e768eadc73682e2c9dbbe2544a47d9ed4d8e6e9b8",
