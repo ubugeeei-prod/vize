@@ -4190,6 +4190,86 @@
       }
     },
     {
+      "id": "lsp/regression/jsx-style-opt-out-14488-jsx",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "jsx-style-opt-out-14488-jsx",
+        "files": [
+          {
+            "path": "Styled.jsx.txt",
+            "sha256": "386557f3837b5ad495e2b4e4102ef975044d32b8485663cfad387015149fe330"
+          }
+        ]
+      },
+      "case": {
+        "path": "jsx-style-opt-out-14488-jsx/case.json",
+        "sha256": "6e0e3227a03ddd7ddb12cdc972072e857cae47bdab03f37cc48504f0f7b3e76f"
+      },
+      "requestCount": 2,
+      "initializationOptions": {
+        "completion": true,
+        "hover": true,
+        "typecheck": true,
+        "lint": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lsp/regression/jsx-style-opt-out-14488-tsx",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "jsx-style-opt-out-14488-tsx",
+        "files": [
+          {
+            "path": "Styled.tsx.txt",
+            "sha256": "386557f3837b5ad495e2b4e4102ef975044d32b8485663cfad387015149fe330"
+          }
+        ]
+      },
+      "case": {
+        "path": "jsx-style-opt-out-14488-tsx/case.json",
+        "sha256": "b2f4e92529ac2b81cb830aeb2b1e0f513800d7f479400968a182aafcabd6aeb1"
+      },
+      "requestCount": 2,
+      "initializationOptions": {
+        "completion": true,
+        "hover": true,
+        "typecheck": true,
+        "lint": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/linked-editing-nested-anchor-13313",
       "state": "active",
       "targets": [
