@@ -1,0 +1,14 @@
+{
+  "source": "543aca8126092be017b7d927b5d3829b4558f4a8",
+  "run": 47463660001,
+  "job": 145495027771,
+  "artifact": 15909605323,
+  "artifactZipSha256": "d11c08ace6be3502e5537b6b68ea838e6c5b6206eba5f22baf8a28197e47bddf",
+  "phase": "controlled parity",
+  "existingTestsPassed": 19,
+  "newLawFailures": 1,
+  "ignoredTests": 8,
+  "performancePhaseExecuted": false,
+  "classification": "New law incorrectly required a nonempty native role inventory. A native descriptor refusal (including mixed script languages) retains no native scripts while the original reader can still produce complete packets. Original19 tests pass; new law fails before corpus and resource observations.",
+  "followup": "Allow empty native inventories in the early original per-block reader selection; retain original native descriptor/source/revision guards, and assert exact inventory counts for single JS, single TS and mixed-language recovery cases. No performance gate change."
+}
