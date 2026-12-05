@@ -3803,9 +3803,9 @@
         ]
       },
       "reference": {
-        "path": "setup-binding-kinds-12404/module.expected.txt",
-        "sha256": "e06b6b5ddaf20f00fb9e88cbebc3c170ace5d603dbf2cd1b0927b98d920126be",
-        "source": "Compiler-under-test module bytes from source-built compiler-cli-ssr-v1 at PR head 4ce24ba46b476b6e5bf26933fe013f1af2c319c5; they are regression bytes, not independent Vue-parity evidence. Only binding metadata is independently checked against @vue/compiler-sfc 3.5.35."
+        "path": "setup-binding-kinds-12404/module.props-wrapper-14447.expected.txt",
+        "sha256": "fae47178e8e3d040d302d50c18d284a179267396fe75b3778d9055e54f2c0fd6",
+        "source": "Complete source-built CLI module from Check run 47465355054, PR head ff4588e217555415f044b8a1fb7876434b514f09 (Actions merge a9e9cb156f126f89e17d06bdb3b7e8390d1e3628). Supersedes preserved module.expected.txt e06b6b5ddaf20f00fb9e88cbebc3c170ace5d603dbf2cd1b0927b98d920126be only by the runtime props declaration restored for an outer TypeScript assertion. Original input, invocation and facets are unchanged. Independent Vue 3.5.35 reference and actual SSR controls cover the restored props semantics; full module bytes remain compiler regression evidence."
       },
       "adapters": {
         "legacy": "compiler-cli-ssr-v1",

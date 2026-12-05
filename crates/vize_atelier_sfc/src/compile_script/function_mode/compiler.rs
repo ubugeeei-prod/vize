@@ -6,7 +6,7 @@
 
 use crate::compile_script::macros::runtime_erased_macro_names;
 use vize_carton::string_builder::TextBuf;
-use vize_carton::{FxHashSet, String, ToCompactString};
+use vize_carton::{FxHashSet, String};
 
 use crate::script::{
     ScriptCompileContext, TemplateUsedIdentifiers, define_model_name,
@@ -15,7 +15,7 @@ use crate::script::{
 use crate::types::{BindingType, SfcError};
 
 use super::super::ScriptCompileResult;
-use super::super::artifacts::erase_artifact_macro_statements;
+use super::super::artifacts::erase_artifact_macro_statements_traced;
 use super::super::import_utils::extract_import_identifiers;
 use super::super::lazy_hydration::transform_lazy_hydration_macros;
 use super::super::props::{
@@ -29,6 +29,7 @@ use super::model::emit_model_bindings;
 use super::prop_types::prop_types_from_context;
 use super::runtime_props::emit_props_definition;
 use crate::compile_script::erasure::Erasure;
+use crate::module_map::Runs;
 
 /// Compile script setup content following Vue.js core format
 pub(crate) fn compile_script_setup_with_props_destructure(
@@ -38,23 +39,34 @@ pub(crate) fn compile_script_setup_with_props_destructure(
     is_ts: bool,
     template_content: Option<&str>,
     props_destructure: crate::types::PropsDestructure,
+    diagnostic_source: Option<(&str, usize)>,
 ) -> Result<ScriptCompileResult, SfcError> {
+    let (source, block_start) = diagnostic_source.unwrap_or((content, 0));
+    let block_runs = || Runs::identity(content.len()).offset_origin(block_start);
     let runtime = super::super::runtime_imports::RuntimeModule::new("vue");
     let lazy_hydration_transform = transform_lazy_hydration_macros(content);
     let content = lazy_hydration_transform
         .as_ref()
         .map(|result| result.code.as_str())
         .unwrap_or(content);
-    let erased_content = erase_artifact_macro_statements(content);
+    let mut runs = (props_destructure == crate::types::PropsDestructure::Error).then(|| {
+        lazy_hydration_transform
+            .as_ref()
+            .map_or_else(block_runs, |lazy| lazy.runs.compose(&block_runs()))
+    });
+    let erased_content = erase_artifact_macro_statements_traced(content, false);
+    if let Some((_, erased_runs)) = &erased_content {
+        runs = runs.map(|runs| erased_runs.compose(&runs));
+    }
     let content = erased_content
         .as_ref()
-        .map(|content| content.as_str())
+        .map(|(content, _)| content.as_str())
         .unwrap_or(content);
 
     let mut ctx = ScriptCompileContext::new(content);
     ctx.props_destructure = props_destructure;
     ctx.analyze();
-    validate_props_destructure_mode(&ctx, 0, content, None)?;
+    validate_props_destructure_mode(&ctx, block_start, source, runs.as_ref())?;
     validate_macro_scope_and_props(&ctx, 0, content)?;
     let mut erasure = Erasure::for_javascript(!is_ts, &mut ctx);
     crate::script::transform_define_expose_destructured_props(&mut ctx)?;

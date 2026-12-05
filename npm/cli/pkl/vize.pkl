@@ -41,7 +41,11 @@ class CompilerCompatibilityConfig {
   nuxtVersion: Number? = null
   webpackVersion: Number? = null
 }
+class CompilerScriptConfig {
+  propsDestructure: (Boolean|"error")? = null
+}
 class CompilerConfig {
+  script: CompilerScriptConfig? = null
   mode: CompilerMode? = null
   vapor: Boolean? = null
   jsxMode: JsxMode? = null

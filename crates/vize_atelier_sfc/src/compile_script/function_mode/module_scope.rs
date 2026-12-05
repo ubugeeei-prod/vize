@@ -6,11 +6,13 @@ use vize_carton::{String, ToCompactString};
 use super::super::erasure::Erasure;
 use super::super::statement_sections::extract_script_sections;
 
+type ScriptSections = (Vec<String>, Vec<String>, Vec<String>);
+
 /// Split function-mode source while retaining runtime declarations only.
 pub(super) fn extract(
     content: &str,
     mode: crate::types::PropsDestructure,
-) -> Result<(Vec<String>, Vec<String>, Vec<String>), crate::types::SfcError> {
+) -> Result<ScriptSections, crate::types::SfcError> {
     if mode == crate::types::PropsDestructure::False {
         return super::super::statement_sections::extract_nonreactive_props_sections(
             content, false, None, false, None,

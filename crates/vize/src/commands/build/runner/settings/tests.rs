@@ -294,5 +294,10 @@ fn props_destructure_modes_reach_normal_stats_and_shared_cache_compilation() {
     assert_ne!(keys[0], keys[2]);
     assert_ne!(keys[1], keys[2]);
     assert_ne!(modules[0], modules[1]);
-    assert!(modules[1].contains("const { count: initial = 1 } = __props"));
+    let captures: Vec<_> = modules[1]
+        .lines()
+        .map(str::trim)
+        .filter(|line| line.starts_with("const {"))
+        .collect();
+    assert_eq!(captures, ["const { count: initial = 1 } = __props;"]);
 }

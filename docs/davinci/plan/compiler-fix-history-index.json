@@ -56,7 +56,7 @@
     "differentialManifests": [
       {
         "path": "tests/_fixtures/differential/compiler/sfc-fix-history.manifest.json",
-        "sha256": "d17eb42baf2c73a0beedf3d226a1197fc7c37ab711a27a68221bb1db021ec3d9"
+        "sha256": "65fafa765e0ed870e757b22e72504957236ff8f87fac6028a0a139dfbbcacc42"
       },
       {
         "path": "tests/_fixtures/differential/compiler/ssr-fix-history.manifest.json",

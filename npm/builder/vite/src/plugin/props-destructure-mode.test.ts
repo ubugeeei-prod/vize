@@ -42,6 +42,26 @@ const source =
   '<script setup>const { count } = defineProps(["count"])</script><template>{{ count }}</template>';
 const filename = "/app/Widget.vue";
 
+void test("typed outer wrappers declare runtime props and deliver actual SSR values", async () => {
+  for (const init of [
+    "defineProps<{ count: number }>() as any",
+    "(defineProps)<{ count: number }>()",
+  ]) {
+    const input = `<script setup lang="ts">const { count } = ${init};</script><template><p>{{ count }}</p></template>`;
+    for (const mode of [undefined, true, false] as const) {
+      assert.equal(await renderNativeSsr(input, mode, { count: 7 }), "<p>7</p>");
+    }
+  }
+});
+
+void test("typed callee wrappers remain ordinary local calls in every props mode", async () => {
+  const input =
+    '<script setup lang="ts">function defineProps(n: number) { return { count: n }; } const { count: first } = defineProps!(1); const { count: second } = (defineProps as typeof defineProps)(2);</script><template><p>{{ first }}:{{ second }}</p></template>';
+  for (const mode of [undefined, true, false, "error"] as const) {
+    assert.equal(await renderNativeSsr(input, mode), "<p>1:2</p>");
+  }
+});
+
 const cases: [string, VizeOptions, boolean][] = [
   ["default", {}, true],
   ["features true", { features: { propsDestructure: true } }, true],
@@ -107,6 +127,25 @@ void test("shared scoped script mode applies per file and preserves an empty nes
       false,
     );
     assert.deepEqual(observe(compileFile(filename, new Map(), options, source).code), expected);
+  }
+});
+
+void test("undefined scoped mode inherits shared False and Error semantics", () => {
+  for (const mode of [false, "error"] as const) {
+    const resolve = createFileCompilerOptions(
+      {
+        compiler: { script: { propsDestructure: mode } },
+        entries: [{ compiler: { script: { propsDestructure: undefined } } }],
+      },
+      "/app",
+      {},
+    )!;
+    const mergedOptions = resolve(filename);
+    assert.equal(mergedOptions.script?.propsDestructure, mode);
+    const options = getCompileOptionsForRequest({ isProduction: true, mergedOptions }, false);
+    if (mode === "error") assert.throws(() => compileFile(filename, new Map(), options, source));
+    else
+      assert.deepEqual(observe(compileFile(filename, new Map(), options, source).code), ["1", "1"]);
   }
 });
 
@@ -288,3 +327,30 @@ void test("native single and batch options and persistent cache retain the mode"
   }
   assert.equal(keys.size, 3);
 });
+
+async function renderNativeSsr(
+  input: string,
+  mode: boolean | "error" | undefined,
+  props: Record<string, unknown> = {},
+): Promise<string> {
+  const vue = require("vue") as typeof import("vue");
+  const renderer = require("vue/server-renderer") as typeof import("vue/server-renderer");
+  const result = native.compileSfc(input, {
+    filename: "Runtime.vue",
+    ssr: true,
+    inlineTemplate: false,
+    isProd: false,
+    ...(mode === undefined ? {} : { propsDestructure: mode }),
+  });
+  assert.deepEqual(result.errors, []);
+  const exports: { default?: import("vue").Component } = {};
+  const output = ts.transpileModule(result.code, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+  }).outputText;
+  runInNewContext(output, {
+    exports,
+    require: (id: string) => (id === "@vue/server-renderer" ? renderer : require(id)),
+  });
+  assert.ok(exports.default);
+  return renderer.renderToString(vue.createSSRApp(exports.default, props));
+}

@@ -171,3 +171,34 @@ fn disabled_js_default_is_accepted_while_reactive_modes_keep_the_type_diagnostic
         );
     }
 }
+
+#[test]
+fn standalone_error_mode_reports_authored_sfc_positions_after_preparation() {
+    for source in [
+        "<script setup>const { count } = defineProps(['count']);</script>",
+        "<script setup>\ndefinePage({ name: 'counter' });\n// 😀\nconst { count } = defineProps(['count']);\n</script>",
+        "<script setup>\nconst Card = defineLazyHydrationComponent('visible', () => import('./Card.vue'));\ndefinePage({ name: 'counter' });\nconst { count } = defineProps(['count']);\n</script>",
+    ] {
+        let descriptor = parse_sfc(source, SfcParseOptions::default()).unwrap();
+        let options = crate::ScriptCompileOptions {
+            props_destructure: PropsDestructure::Error,
+            ..Default::default()
+        };
+        let error =
+            crate::compile_script::compile_script(&descriptor, &options, "Widget", false, false)
+                .err()
+                .unwrap();
+        let start = source.find("{ count }").unwrap();
+        let loc = error.loc.unwrap();
+        assert_eq!((loc.start, loc.end), (start, start + "{ count }".len()));
+        let prefix = &source[..start];
+        assert_eq!(
+            loc.start_line,
+            prefix.bytes().filter(|byte| *byte == b'\n').count() + 1
+        );
+        assert_eq!(
+            loc.start_column,
+            prefix.rsplit('\n').next().unwrap().encode_utf16().count() + 1
+        );
+    }
+}

@@ -16,5 +16,6 @@ pub fn compile_script_setup(
         is_ts,
         template_content,
         PropsDestructure::True,
+        None,
     )
 }

@@ -53,7 +53,15 @@ void test("canonical compiler script configuration preserves False, True and Err
     const result = await resolveViteConfigExport({
       vue: { compiler: { script: { propsDestructure } } },
     });
-    assert.equal(result.compiler.script.propsDestructure, propsDestructure);
+    assert.ok(typeof result === "object" && result !== null && "compiler" in result);
+    assert.ok(
+      typeof result.compiler === "object" &&
+        result.compiler !== null &&
+        "script" in result.compiler,
+    );
+    const script = result.compiler.script;
+    assert.ok(typeof script === "object" && script !== null && "propsDestructure" in script);
+    assert.equal(script.propsDestructure, propsDestructure);
   }
   for (const propsDestructure of ["false", "reactive", 0, [], {}]) {
     await assert.rejects(
