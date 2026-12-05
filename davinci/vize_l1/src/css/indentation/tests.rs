@@ -1,11 +1,12 @@
 use super::CssIndentLines;
-use alloc::vec::Vec;
 
 fn check(source: &str, expected: &[(&str, bool)]) {
-    let actual: Vec<_> = CssIndentLines::new(source)
-        .map(|line| (line.text(), line.is_token_continuation()))
-        .collect();
-    assert_eq!(actual, expected);
+    let mut lines = CssIndentLines::new(source);
+    for expected in expected {
+        let line = lines.next().unwrap();
+        assert_eq!((line.text(), line.is_token_continuation()), *expected);
+    }
+    assert!(lines.next().is_none());
 }
 
 #[test]
