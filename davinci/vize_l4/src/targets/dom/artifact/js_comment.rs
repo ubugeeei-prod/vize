@@ -31,7 +31,7 @@ pub(super) fn line_comment_source_as_block<'a>(
     source: &'a str,
     span_start: u32,
 ) -> Option<RawJs<'a>> {
-    if !source.contains("//") {
+    if !source.as_bytes().windows(2).any(|pair| pair == b"//") {
         return None;
     }
     let (converted, ends_in_line_comment) = rewrite_line_comments(source);

@@ -35,6 +35,7 @@ const inputs = [
   "davinci/vize_l4/src/targets/dom/artifact/buf.rs",
   "davinci/vize_l4/src/targets/dom/artifact/buf/helper_order.rs",
   "davinci/vize_l4/src/targets/dom/artifact/buf/preamble.rs",
+  "davinci/vize_l4/src/targets/dom/artifact/js_comment.rs",
 ];
 save("source.json", {
   schema: "vize.dom-emitter-cost-source",
