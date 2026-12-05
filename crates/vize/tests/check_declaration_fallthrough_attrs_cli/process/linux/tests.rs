@@ -141,9 +141,13 @@ fn ready_writer(supervisor: &Supervisor) -> process_identity::Identity {
 fn complete_process_preserves_binary_streams_and_declared_command() {
     let root = tempfile::tempdir().unwrap();
     let evidence = Evidence::at(root.path().to_path_buf(), Duration::from_secs(5)).unwrap();
-    let output = evidence.capture("binary", "consumer", Command::new("node").args([
-        "-e", "process.stdout.write(Buffer.from([0,255,10]));process.stderr.write(Buffer.from([128,0]));process.exitCode=2"
-    ])).unwrap();
+    let output = evidence
+        .capture(
+            "binary",
+            "consumer",
+            Command::new("node").arg(test_program("write-binary-output.cjs")),
+        )
+        .unwrap();
     assert_eq!(output.status.code(), Some(2));
     assert_eq!(output.stdout, [0, 255, 10]);
     assert_eq!(output.stderr, [128, 0]);
@@ -169,9 +173,11 @@ fn timed_out_writer_retains_both_partial_streams_and_stops_only_owned_session() 
         .arg(test_program("keep-alive.cjs"))
         .spawn()
         .unwrap();
-    let result = evidence.capture("partial", "declaration", Command::new("node").args([
-        "-e", "process.stdout.write('partial-out');process.stderr.write('partial-err');setInterval(()=>{},1000)"
-    ]));
+    let result = evidence.capture(
+        "partial",
+        "declaration",
+        Command::new("node").arg(test_program("write-partial-output.cjs")),
+    );
     let sentinel_alive = sentinel.try_wait().unwrap().is_none();
     sentinel.kill().unwrap();
     sentinel.wait().unwrap();
@@ -198,7 +204,9 @@ fn exited_leader_does_not_turn_a_live_descendant_into_success() {
     let result = evidence.capture(
         "descendant",
         "consumer",
-        Command::new("sh").args(["-c", "sleep 30 & child=$!; cat /proc/$child/stat > \"$1\"; printf 'leader-exited'; exit 0", "writer"]).arg(root.path().join("descendant.stat")),
+        Command::new("sh")
+            .arg(test_program("exited-leader.sh"))
+            .arg(root.path().join("descendant.stat")),
     );
     assert_eq!(result.unwrap_err().kind(), io::ErrorKind::TimedOut);
     let rows = records(root.path());
@@ -223,7 +231,9 @@ fn sequential_commands_share_one_fixture_deadline() {
         .capture(
             "first",
             "declaration",
-            Command::new("node").args(["-e", "setTimeout(()=>{},100)"]),
+            Command::new("node")
+                .arg(test_program("delay.cjs"))
+                .arg("100"),
         )
         .unwrap();
     // Advance the fixture clock after the real first command. The second
@@ -232,7 +242,9 @@ fn sequential_commands_share_one_fixture_deadline() {
     let result = evidence.capture(
         "second",
         "consumer",
-        Command::new("node").args(["-e", "setTimeout(()=>{},3000)"]),
+        Command::new("node")
+            .arg(test_program("delay.cjs"))
+            .arg("3000"),
     );
     assert_eq!(result.unwrap_err().kind(), io::ErrorKind::TimedOut);
     let rows = records(root.path());
@@ -252,7 +264,9 @@ fn synthetic_supervisor() {
     let evidence = Evidence::at(root.clone(), Duration::from_secs(10)).unwrap();
     let parent = std::process::id() as libc::pid_t;
     let mut command = Command::new("node");
-    command.args(["-e", "require('node:fs').writeFileSync(process.argv[1],String(process.pid));process.stdout.write('durable-prefix');process.stderr.write('durable-error');setInterval(()=>{},1000)"]).arg(root.join("writer.pid"));
+    command
+        .arg(test_program("write-durable-output.cjs"))
+        .arg(root.join("writer.pid"));
     // This control has exactly one Node writer and no grandchildren. Kernel
     // parent death retires it even if a spawn receipt never finishes. This
     // test-only guard makes no claim about CI's production cancellation tree.
