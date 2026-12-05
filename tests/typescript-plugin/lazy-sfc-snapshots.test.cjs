@@ -4,6 +4,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { test } = require("node:test");
 const ts = require("../node_modules/typescript");
+require("./linked-component-navigation.test.cjs");
 
 const root = path.resolve(__dirname, "../..");
 const pluginSource = path.join(root, "npm/typescript-plugin");
