@@ -1,112 +1,112 @@
 {
   "schema": "vize.canon.first-public-assembly-cost-proposal",
   "version": 1,
-  "status": "REVIEW ONLY original-arena source rebind; no dispatch for this source",
+  "status": "REVIEW ONLY scoped original Program source rebind; no dispatch for this source",
   "createdAt": "2026-12-05T04:32:44.706906+00:00",
   "source": {
     "base": "efbb9f64224fcfedea5ad3d39dd02bed3af7af6d",
     "baseTree": "8cb3178983e4c3639b17ad016cba8ce3448635e7",
-    "head": "d9864589c8e1b5ec05ca4497dcd96a3d908bb330",
-    "headTree": "aafa381a010586a5fb5c15f2e869098a08e55ee4",
+    "head": "305c4b0101347637d83225f3c914e083d55e4c52",
+    "headTree": "ab574f197e12641d1d55c618228e0631fb76ec65",
     "productPr": 14461,
     "sourceChanges": 4
   },
   "owningSources": [
     {
       "path": "Cargo.toml",
-      "source": "d9864589c8e1b5ec05ca4497dcd96a3d908bb330",
+      "source": "305c4b0101347637d83225f3c914e083d55e4c52",
       "blob": "64d8ee7b5fae24b788259cbca84aa6811c5925ac",
       "sha256": "121832cbefcf1444b22ac51b9d10519bcb3390979cbecd1025f747553656496c"
     },
     {
       "path": "Cargo.lock",
-      "source": "d9864589c8e1b5ec05ca4497dcd96a3d908bb330",
+      "source": "305c4b0101347637d83225f3c914e083d55e4c52",
       "blob": "4d113bafa1748e2a6ef0a593645a64ad006b8ada",
       "sha256": "4a14a7573c5feff07aaf0fbb289be93f0c7b25b997762e90bdbc39fa88fac947"
     },
     {
       "path": ".cargo/config.toml",
-      "source": "d9864589c8e1b5ec05ca4497dcd96a3d908bb330",
+      "source": "305c4b0101347637d83225f3c914e083d55e4c52",
       "blob": "b906409bff9922977e0d98215599bcecb7011544",
       "sha256": "ac9338171844bfa23c11452b0e67caaffe23c1adeca9109c3966ff16dcc9b8f7"
     },
     {
       "path": "crates/vize_canon/Cargo.toml",
-      "source": "d9864589c8e1b5ec05ca4497dcd96a3d908bb330",
+      "source": "305c4b0101347637d83225f3c914e083d55e4c52",
       "blob": "027847c9798c5334e22cfd3dbe1a594cae17bb65",
       "sha256": "3be692e1c8ed10b10e7679e8233b56f3877a91b4ca90669ea3c37e01a86d51ed"
     },
     {
       "path": "crates/vize_canon/src/projection/assemble.rs",
-      "source": "d9864589c8e1b5ec05ca4497dcd96a3d908bb330",
+      "source": "305c4b0101347637d83225f3c914e083d55e4c52",
       "blob": "81840df3e19d8e9cd78cf1a1cabb032bc7fd8217",
       "sha256": "2439d4d096211e5979ccd18c337e0f75f7ae0869d5fc0c6e1ae7df73efada916"
     },
     {
       "path": "crates/vize_canon/src/projection/assemble/authored_rules/template_ts_directives.rs",
-      "source": "d9864589c8e1b5ec05ca4497dcd96a3d908bb330",
-      "blob": "bed4b99c9492bb8b1fbde0e41d9ca73e787afba5",
-      "sha256": "e14675601e587fba6a942b45dded6d52105c56d8f492f4069184ee956bb3ac4b"
+      "source": "305c4b0101347637d83225f3c914e083d55e4c52",
+      "blob": "9431072261e756d65193c2fb9566870696aa83f4",
+      "sha256": "d7a7d3d45c69266d7bfb44d663ab580968b5c0fac39ab3ce8a535b69f0fb5366"
     },
     {
       "path": "tools/benchmarks/crates/davinci_harness/src/alloc.rs",
-      "source": "d9864589c8e1b5ec05ca4497dcd96a3d908bb330",
+      "source": "305c4b0101347637d83225f3c914e083d55e4c52",
       "blob": "50e3199952913580416358d3c41f67290d70f710",
       "sha256": "786beae146fb968448a50c5c75b7a2c823d615626147c619cd6e22de7f991d3e"
     },
     {
       "path": "tools/benchmarks/crates/davinci_harness/src/instruction.rs",
-      "source": "d9864589c8e1b5ec05ca4497dcd96a3d908bb330",
+      "source": "305c4b0101347637d83225f3c914e083d55e4c52",
       "blob": "ba068f61253655cfe208245846e54046170f7818",
       "sha256": "ce7b36fae50dc5415cd4b7251d7feb671574dbf3ddf8eb2bcf0cd279465fc3de"
     },
     {
       "path": ".github/workflows/pr-performance-observation.yml",
-      "source": "d9864589c8e1b5ec05ca4497dcd96a3d908bb330",
+      "source": "305c4b0101347637d83225f3c914e083d55e4c52",
       "blob": "4406a30d671cc29fdb0c8374dbace872f79e1f58",
       "sha256": "a4fb723c117ec283af87ec4544632121227dad4f3130f019d162007ad0bc9290"
     },
     {
       "path": "tools/benchmarks/scripts/pr-performance-build.ts",
-      "source": "d9864589c8e1b5ec05ca4497dcd96a3d908bb330",
+      "source": "305c4b0101347637d83225f3c914e083d55e4c52",
       "blob": "ca6f744d013ef86d3bd1f916b119b5a0c899724f",
       "sha256": "79714d22e1295ccfe334d45546816733c4de12d447fe2dc18c472a8eecd5bbe6"
     },
     {
       "path": "tools/benchmarks/scripts/pr-performance-observation.ts",
-      "source": "d9864589c8e1b5ec05ca4497dcd96a3d908bb330",
+      "source": "305c4b0101347637d83225f3c914e083d55e4c52",
       "blob": "351d317fbb74af4b04a940b98ee848686e6e4600",
       "sha256": "7fa35de473f5d71635ebd7fc840fe2a87b498305ef7f20548e609321664cfbf0"
     },
     {
       "path": "tools/benchmarks/scripts/pr-performance-observation-evidence.ts",
-      "source": "d9864589c8e1b5ec05ca4497dcd96a3d908bb330",
+      "source": "305c4b0101347637d83225f3c914e083d55e4c52",
       "blob": "7aeea1214090a84f7ae26e21bc50b400a3f51da3",
       "sha256": "6425b85ef4d79af2b30d6798ca74ff2aea7f5bf835924b95dd297e876833e0cb"
     },
     {
       "path": "docs/davinci/plan/instruction-budgets.toml",
-      "source": "d9864589c8e1b5ec05ca4497dcd96a3d908bb330",
+      "source": "305c4b0101347637d83225f3c914e083d55e4c52",
       "blob": "fa1eeef796869501e771a0595dcd383d1fcd2b1b",
       "sha256": "6944434c63002e85cea867aca70ba578cdb7818a94f00514350367b7f1219fd9"
     },
     {
       "path": "tools/benchmarks/scripts/instruction-counts-suites.mjs",
-      "source": "d9864589c8e1b5ec05ca4497dcd96a3d908bb330",
+      "source": "305c4b0101347637d83225f3c914e083d55e4c52",
       "blob": "7fd7cedac0e9f11d6c7ccc3823d13482f34d3105",
       "sha256": "adaa8a0f0884d3bea19c3b2f262be2ea3a7e94b21d75363803dce9182cb4d536"
     },
     {
       "path": "docs/davinci/plan/budgets.toml",
-      "source": "d9864589c8e1b5ec05ca4497dcd96a3d908bb330",
+      "source": "305c4b0101347637d83225f3c914e083d55e4c52",
       "blob": "929424f014656d44fa04d69465459e0dcaaa81bd",
       "sha256": "c31049ec5bdb21b8b0b2bce07c2b6d663c39c3c7992f757946340eaba3a3c8fa"
     },
     {
       "path": "davinci/vize_l1/src/embed/authored_program.rs",
-      "source": "d9864589c8e1b5ec05ca4497dcd96a3d908bb330",
-      "blob": "0000dcb7fa950c04df3dcccf7efabed9dd5571ff",
-      "sha256": "466b4cbaa89aee3061cb4161b0cae09c6687d8f7ea77d186c9ec1283388924ef"
+      "source": "305c4b0101347637d83225f3c914e083d55e4c52",
+      "blob": "c47f4692a6a0377e05576e8e94a878ae12979d0a",
+      "sha256": "bb35f88f640b18a07ad3e44e66feb7cdd616b83b086c6981d916c7c034ba5eb0"
     }
   ],
   "reviewedPrecedents": [
@@ -384,6 +384,20 @@
       "actualMeasurements": 23976,
       "exactIrHolds": 87,
       "nativeWallMedianAboveOneConditions": 45,
+      "heapHolds": 0,
+      "guardDisabledIrHolds": 0,
+      "reruns": 0
+    },
+    {
+      "run": 47502612038,
+      "source": "d9864589c8e1b5ec05ca4497dcd96a3d908bb330",
+      "driver": "2a3568851fab48d279a3b0c7e6ee202055ee0718",
+      "artifact": 15926034110,
+      "officialArchiveSHA256": "78e572e444c78e5457dd4ab2a699e4d0d159e8c0842f973ec990d7dd39143b8c",
+      "status": "complete actual protocol/final custody; qualification HOLD; actual u32guard/metadata/cleanup work independently attributed",
+      "actualMeasurements": 23976,
+      "exactIrHolds": 89,
+      "nativeWallMedianAboveOneConditions": 88,
       "heapHolds": 0,
       "guardDisabledIrHolds": 0,
       "reruns": 0

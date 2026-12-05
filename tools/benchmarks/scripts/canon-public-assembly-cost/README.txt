@@ -1,13 +1,18 @@
 Canon public assembly FIRST cost controller: review source only.
 No local Cargo, Rust product execution, Valgrind, timing, publication or dispatch.
 
-Product PR14461 stays DRAFT atd9864589c8e1b5ec05ca4497dcd96a3d908bb330.
+Product PR14461 stays DRAFT at305c4b0101347637d83225f3c914e083d55e4c52.
 Same-parent baseline efbb9f64224fcfedea5ad3d39dd02bed3af7af6d.
 Historical source67c Check47477769273 passed54jobs/11plannedskips and
 functional47473835540 had independent dual CLEAR. First source67c cost47496123748
 completed23976 but retained87Ir holds and45positive native wall medians; earlier
 47493133519 hash-format compile failure retained0cost samples. No old timing is
-replayed. New sourced986 needs its own original controls and full fixed schedule.
+replayed. The first sourced986 campaign47502612038 completed23976 with final
+custody but retained89Ir holds and88positive native wall medians. Actual caller
+assembly showed the genuine u32guard, six unused owner metadata stores and
+changed cleanup/refusal paths. New source305c4b0101347637d83225f3c914e083d55e4c52 uses a scoped
+L1 borrow, preserving that guard and complete original reader/drop boundary.
+No codegen/counter improvement is presumed; its own full first schedule is required.
 
 Actual new source to review:
  cost.rs: one entire public assemble_diagnostics call, complete returned Vec

@@ -11,7 +11,7 @@ on:
         description: Immutable four-file Program owner candidate
         required: true
         type: string
-        default: d9864589c8e1b5ec05ca4497dcd96a3d908bb330
+        default: 305c4b0101347637d83225f3c914e083d55e4c52
 permissions:
   contents: read
 concurrency:

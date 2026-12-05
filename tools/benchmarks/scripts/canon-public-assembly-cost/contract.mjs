@@ -22,9 +22,9 @@ export {
 };
 
 export const BASE = "efbb9f64224fcfedea5ad3d39dd02bed3af7af6d";
-export const HEAD = "d9864589c8e1b5ec05ca4497dcd96a3d908bb330";
+export const HEAD = "305c4b0101347637d83225f3c914e083d55e4c52";
 export const BASE_TREE = "8cb3178983e4c3639b17ad016cba8ce3448635e7";
-export const HEAD_TREE = "aafa381a010586a5fb5c15f2e869098a08e55ee4";
+export const HEAD_TREE = "ab574f197e12641d1d55c618228e0631fb76ec65";
 export const INPUT_SHA = "b9af08d08351eeed74936b5eba63a227a15e0925e76ea54ac3bb047d48a381b4";
 export const OLD_PACKET_SHA = "8776eec9ef1a641f13fbcf83331393175c37c8f04cae49d799a6305b98459848";
 export const EXAMPLE = "canon_assembly_cost";
