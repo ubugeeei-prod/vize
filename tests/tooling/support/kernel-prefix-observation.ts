@@ -26,7 +26,13 @@ const blob = (bytes: Buffer) =>
   createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
 const owningSources = [
   "tests/tooling/davinci-canonical-corpus-kernel-prefix.test.ts",
+  "tests/tooling/davinci-canonical-corpus-native-walk.test.mjs",
+  "tests/tooling/davinci-canonical-corpus-vue-read-refusal.test.ts",
   "tests/tooling/support/kernel-prefix-observation.ts",
+  "tests/tooling/support/kernel-prefix-assertions.ts",
+  "tests/tooling/support/canonical-native-layout.ts",
+  "tests/tooling/support/canonical-vue-read-fixture.ts",
+  "tests/tooling/support/kernel-prefix-authored-metadata.ts",
   "tools/support/compat/github/canonical-corpus-logical-walk.ts",
   "tools/support/compat/github/canonical-corpus-native-walk.ts",
   "tools/support/compat/github/canonical-corpus-types.ts",

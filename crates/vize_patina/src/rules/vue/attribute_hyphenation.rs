@@ -188,6 +188,12 @@ impl AttributeHyphenation {
     }
 
     fn check(&self, ctx: &mut LintContext<'_>, element: &MarkupElement<'_>) {
+        // JSX spells props and listeners in camelCase: `onClick` is the
+        // listener itself, and `on-click` would no longer be one. Only the
+        // camelCase style has something to require there.
+        if self.style == HyphenationStyle::Always && ctx.is_jsx_file() {
+            return;
+        }
         if !markup_element_is_custom_component(element)
             || self
                 .ignore_tags

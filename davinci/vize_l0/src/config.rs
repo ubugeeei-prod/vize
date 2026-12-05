@@ -1,6 +1,7 @@
 //! In-memory Vize configuration values and projections.
 
 mod directive;
+pub mod discovery;
 mod document;
 mod model;
 mod normalize;
@@ -15,8 +16,9 @@ pub use model::{
     AttributeHyphenationOptions, AttributeSortOrder, AwaitThenableOptions, BlockLangBlock,
     BlockLangNames, BlockLangOptions, BlockSpacing, CallAfterAwaitOptions, CallAfterAwaitSpec,
     ChecksConditionalsOptions, ChecksVoidReturnOptions, CompilerConfigEntry,
-    ComponentDefinitionNameCasingStyle, ComponentNameInTemplateCasingOptions, ConfigEntryFiles,
-    ConfigEntryIgnore, ConfigExperimentalVueFlags, ConfigFeatureFlags, ConfigLintRuleOptions,
+    CompilerConfigEntryWithScript, CompilerPropsDestructure, ComponentDefinitionNameCasingStyle,
+    ComponentNameInTemplateCasingOptions, ConfigEntryFiles, ConfigEntryIgnore,
+    ConfigExperimentalVueFlags, ConfigFeatureFlags, ConfigLintRuleOptions,
     ConfiguredVueRuleOptions, ConsistentTypeImportsOptions, ConstantLoopConditionMode,
     ConstantLoopConditions, CustomEventNameCasing, CustomEventNameCasingOptions,
     DefineMacrosOrderOptions, DefinePropsDestructuringOptions, EndOfLine,

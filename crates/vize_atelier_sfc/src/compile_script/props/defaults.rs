@@ -60,7 +60,7 @@ pub(crate) fn extract_with_defaults_values(with_defaults_args: &str) -> WithDefa
     let Some(Expression::CallExpression(call)) = declarator.init.as_ref() else {
         return values;
     };
-    let Expression::Identifier(callee) = &call.callee else {
+    let Some(callee) = vize_l2::framework::vue::direct_callee(call) else {
         return values;
     };
     if callee.name.as_str() != "withDefaults" {

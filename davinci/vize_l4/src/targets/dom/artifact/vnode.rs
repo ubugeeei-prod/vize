@@ -258,7 +258,9 @@ pub(super) fn emit_call<L: DomLinks>(
         flag |= 1;
     }
     apply_static_ref_patch(&element.attributes, &mut flag);
-    if for_item {
+    // A block item is always patched; a stable loop's plain vnode needs
+    // NEED_PATCH for its ref, vnode hooks and runtime directives.
+    if for_item && block {
         flag &= !512;
     }
     if memo_block {

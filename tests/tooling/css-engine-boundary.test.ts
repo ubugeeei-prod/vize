@@ -1,4 +1,5 @@
 import { vueConfigFixtureSource } from "./support/vue-config-fixture.ts";
+import { currentRuleDocumentationPacket } from "./support/current-rule-documentation.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -321,7 +322,7 @@ await test("source-built CSS consumers survive exact originals and preserve whol
         assert(reference, "whole unchanged original CLI stdout authority");
         const wholeExpected = repaired
           ? [{ file: entry.options.filename, messages: [], errorCount: 0, warningCount: 0 }]
-          : expected.cases[entry.id];
+          : currentRuleDocumentationPacket(expected.cases[entry.id]);
         const filename = entry.options.filename;
         const file = path.join(directory, filename);
         fs.writeFileSync(file, entry.source);

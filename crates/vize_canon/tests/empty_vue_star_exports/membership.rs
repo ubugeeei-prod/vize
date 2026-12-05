@@ -20,6 +20,7 @@ mod lazy_constructor_return_generated;
 mod provider_roster;
 mod public_instance_props_generated;
 mod setup_verbatim_generated;
+mod static_slot_name_generated;
 
 type Roots = [(&'static str, PathBuf); 3];
 type Checked<T> = Result<T, &'static str>;
@@ -259,6 +260,7 @@ fn expected(current_providers: bool) -> (Value, Value) {
     jsx_union_spread_generated::apply(&mut manifest, &mut members);
     public_instance_props_generated::apply(&mut manifest, &mut members);
     lazy_constructor_return_generated::apply(&mut manifest, &mut members);
+    static_slot_name_generated::apply(&mut manifest, &mut members);
     (manifest, json!(members))
 }
 

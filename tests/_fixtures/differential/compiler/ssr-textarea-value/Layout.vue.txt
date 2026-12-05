@@ -1,0 +1,14 @@
+<script setup>
+import { ref } from 'vue'
+
+const note = ref('first line\nsecond line')
+</script>
+
+<template>
+  <form>
+    <textarea :value="note" rows="3" @input="note = $event.target.value"></textarea>
+    <textarea value="static &amp; <b>" readonly></textarea>
+    <textarea v-model="note"></textarea>
+    <input :value="note">
+  </form>
+</template>

@@ -1,0 +1,12 @@
+<script>
+export default {
+  name: "ViewportBadge",
+  data() {
+    return { open: true };
+  },
+};
+</script>
+
+<template>
+  <span v-if="open" @click="close">{{ window.innerWidth }}</span>
+</template>

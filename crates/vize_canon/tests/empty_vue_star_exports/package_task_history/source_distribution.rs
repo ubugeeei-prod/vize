@@ -2,6 +2,8 @@
 use crate::support;
 
 pub(super) fn before_source_distribution(path: &str, body: &[u8]) -> Option<Vec<u8>> {
+    let security = super::cross_spawn_security::before_cross_spawn_security(path, body);
+    let body = security.as_deref().unwrap_or(body);
     let (current, previous) = match path {
         "pnpm-lock.yaml" => (
             "90b83e6b5324aa048614ab3b4eb5eba6de5e91a5589e778f96c4d5ebd472e6cf",

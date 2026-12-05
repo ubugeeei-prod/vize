@@ -1,0 +1,9 @@
+<script setup lang="ts">
+import { Props } from "./types";
+
+const props = withDefaults(defineProps<Props>(), { size: 1 });
+</script>
+
+<template>
+  <span :data-size="props.size">{{ label }}</span>
+</template>

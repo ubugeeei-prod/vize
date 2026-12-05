@@ -38,6 +38,7 @@ jobs:
       apps: ${{ steps.plan.outputs.apps }}
       dependencies: ${{ steps.plan.outputs.dependencies }}
       engines: ${{ steps.plan.outputs.engines }}
+      v1-completeness-required: ${{ steps.plan.outputs.v1-completeness-required }}
     steps:
       - name: Check out the workflow's scripts
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -61,6 +62,7 @@ jobs:
             /package.json
             /tools/support/compat/github/plan-check-inputs.ts
             /tools/support/compat/github/comparison-base.ts
+            /tools/support/compat/github/full-qualification-channel.ts
             /tools/support/github/opinionated-source-inputs.ts
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with: { node-version-file: package.json, package-manager-cache: false }
@@ -73,6 +75,7 @@ jobs:
         env:
           EVENT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RELEASE_QUALIFICATION: ${{ inputs.release-qualification == true }}
         run: node tools/support/compat/github/plan-check-inputs.ts
   pr-source-checks:
     name: PR source checks
@@ -93,7 +96,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       - uses: ./.github/actions/check-nix
   fmt-rust:
-    runs-on: blacksmith-16vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -102,7 +105,7 @@ jobs:
       - name: Format Rust
         run: cargo fmt --all -- --check
   check-js:
-    runs-on: blacksmith-16vcpu-ubuntu-2404
+    runs-on: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'blacksmith-16vcpu-ubuntu-2404' || 'ubuntu-24.04' }}
     timeout-minutes: 15
     permissions: { contents: read, actions: read }
     env:
@@ -339,8 +342,10 @@ jobs:
     name: Full qualification
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     uses: ./.github/workflows/full-qualification.yml
+    needs: iteration-plan
     with:
       compare-rust-test-profile: ${{ inputs.compare-rust-test-profile == true }}
+      enforce-v1-complete: ${{ needs.iteration-plan.outputs.v1-completeness-required != 'false' }}
   full-js-report:
     name: full-js-report
     runs-on: blacksmith-16vcpu-ubuntu-2404

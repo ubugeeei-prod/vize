@@ -5,10 +5,10 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
+use crate::rules::options_scope;
 use vize_croquis::facts::{Analysis, AnalysisConsumer, Demand, UndefinedRefs};
 use vize_l0::{FxHashSet, String, cstr};
 use vize_relief::RootNode;
-mod options_scope;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-undefined-refs",

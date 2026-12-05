@@ -1,0 +1,6 @@
+<script lang="ts">
+export default ({
+  'pr\u006fps': { open: Boolean },
+  setup(p) { p.open = false; return null }
+} satisfies Record<string, unknown>)
+</script>

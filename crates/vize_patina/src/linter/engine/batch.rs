@@ -104,7 +104,7 @@ impl Linter {
             return PreparedLint::complete(self.lint_script(source, filename));
         }
         let mut result = super::sfc::empty_lint_result(filename);
-        super::super::script_rules::append_builtin_script_rules_for_source(
+        super::super::script_rules::append_module_script_rules_for_source(
             self,
             source,
             0,

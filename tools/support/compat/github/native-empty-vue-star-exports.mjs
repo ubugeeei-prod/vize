@@ -1,4 +1,4 @@
-/** Run the actual emitted test binary once and retain complete source evidence. */
+/** Run the three laws of the actual emitted test binary once and retain complete source evidence. */
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -12,6 +12,8 @@ const testNames = [
   "configured_native_preserves_public_types_and_real_consumer_errors",
   "configured_native_refuses_erasure_at_unproved_source_boundaries",
 ];
+// The binary also holds the frozen membership chain's own tests; select the laws by exact name.
+export const lawArguments = [...testNames, "--exact", "--nocapture", "--test-threads=1"];
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const regular = (file) => {
   const stat = lstatSync(file);
@@ -54,7 +56,7 @@ export function validateRun(root, capture, artifact, result) {
   );
   assert.match(
     stdout,
-    /test result: ok\. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out/u,
+    /test result: ok\. 3 passed; 0 failed; 0 ignored; 0 measured; \d+ filtered out/u,
   );
   const corpus = join(root, "tests/_fixtures/differential/typechecker/empty-vue-star-exports");
   const supplement = JSON.parse(regular(join(corpus, "supplement.json")));
@@ -123,7 +125,7 @@ function main() {
   const artifact = selected[0];
   validateArtifact(root, artifact);
   const binary = realpathSync(artifact.executable);
-  const args = ["--nocapture", "--test-threads=1"];
+  const args = lawArguments;
   const result = spawnSync(binary, args, {
     cwd: root,
     env: process.env,

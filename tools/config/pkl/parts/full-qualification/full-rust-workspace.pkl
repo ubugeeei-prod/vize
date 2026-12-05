@@ -47,6 +47,12 @@ steps = new Listing {
     name = "Install Pkl CLI and hydrate pinned native fixture"
     run = #". "${{ env.VIZE_CI_FILES }}/install-pkl-cli-and-hydrate-pinned-native-fixture.sh""#
   }
+  // VIZE_TEST_REQUIRE_TSGO fails the projection, memo and attribute-boundary
+  // cohorts closed without this host, as in the merge queue's full profile.
+  new Dynamic {
+    name = "Prepare the mandatory Content Mapper host"
+    run = ci.workflowScript("prepare-the-mandatory-content-mapper-host.sh")
+  }
   new Dynamic {
     name = "Install full-workspace nextest"
     uses = "taiki-e/install-action@184183c2401be73c3bf42c2e61268aa5855379c1"  // v2
@@ -68,6 +74,17 @@ steps = new Listing {
     name = "Preserve full-workspace test results and walltime"
     `if` = "${{ always() }}"
     uses = "./.github/actions/upload-rust-full-workspace-results"
+  }
+  new Dynamic {
+    name = "Retain the Content Mapper host proof"
+    `if` = "${{ always() }}"
+    uses = ci.uploadArtifact
+    with {
+      name = "full-rust-content-mapper-host-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}"
+      path = "${{ runner.temp }}/mq-content-mapper-host-proof/"
+      `if-no-files-found` = "error"
+      `retention-days` = 7
+    }
   }
   new Dynamic {
     uses = "./.github/actions/retain-sfc-runtime"

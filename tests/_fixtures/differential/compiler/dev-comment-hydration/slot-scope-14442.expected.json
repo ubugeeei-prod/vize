@@ -1,0 +1,1264 @@
+{
+  "sourceCommit": "cf2e9a7b50e866cf2bb3df8c55579963ae19fcad",
+  "issue": "https://github.com/ubugeeei-prod/vize/issues/14442",
+  "previousExpected": [
+    {
+      "comment": "eslint-disable rule",
+      "ssrCodeSha256": "d0dc4f51ca05f3a31e3961b678fe65f3917c56e37cac27d8c9db61f82596a9c8",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>"
+    },
+    {
+      "comment": "eslint-disable-line rule",
+      "ssrCodeSha256": "d0dc4f51ca05f3a31e3961b678fe65f3917c56e37cac27d8c9db61f82596a9c8",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>"
+    },
+    {
+      "comment": "eslint-disable-next-line rule",
+      "ssrCodeSha256": "d0dc4f51ca05f3a31e3961b678fe65f3917c56e37cac27d8c9db61f82596a9c8",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>"
+    },
+    {
+      "comment": "eslint-enable rule",
+      "ssrCodeSha256": "d0dc4f51ca05f3a31e3961b678fe65f3917c56e37cac27d8c9db61f82596a9c8",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>"
+    },
+    {
+      "comment": "oxlint-disable rule",
+      "ssrCodeSha256": "d0dc4f51ca05f3a31e3961b678fe65f3917c56e37cac27d8c9db61f82596a9c8",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>"
+    },
+    {
+      "comment": "oxlint-disable-line rule",
+      "ssrCodeSha256": "d0dc4f51ca05f3a31e3961b678fe65f3917c56e37cac27d8c9db61f82596a9c8",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>"
+    },
+    {
+      "comment": "oxlint-disable-next-line rule",
+      "ssrCodeSha256": "d0dc4f51ca05f3a31e3961b678fe65f3917c56e37cac27d8c9db61f82596a9c8",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>"
+    },
+    {
+      "comment": "oxlint-enable rule",
+      "ssrCodeSha256": "d0dc4f51ca05f3a31e3961b678fe65f3917c56e37cac27d8c9db61f82596a9c8",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>"
+    },
+    {
+      "comment": "ordinary",
+      "ssrCodeSha256": "3a9e18abbba50a57675aa4654b5d03b098f749e58a700933aabee9327469b233",
+      "html": "<div><!-- ordinary --><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>"
+    },
+    {
+      "comment": "eslint-disableish",
+      "ssrCodeSha256": "34e0bfa88c48483ce0a4aafcbe4ac00b9ab06c4d9978d74e43389405c285e124",
+      "html": "<div><!-- eslint-disableish --><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>"
+    },
+    {
+      "comment": "note eslint-disable",
+      "ssrCodeSha256": "6a5393e0b43b804193245b330470485ce370f3444ca666d9c87ef2d8f60a1c85",
+      "html": "<div><!-- note eslint-disable --><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>"
+    },
+    {
+      "comment": "eslint-disable rule",
+      "ssrCodeSha256": "346a9de7190fd1267f080470bfb2c89c57adffab31ac8daecc6083a4a7499ca0",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>"
+    },
+    {
+      "comment": "eslint-disable-line rule",
+      "ssrCodeSha256": "346a9de7190fd1267f080470bfb2c89c57adffab31ac8daecc6083a4a7499ca0",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>"
+    },
+    {
+      "comment": "eslint-disable-next-line rule",
+      "ssrCodeSha256": "346a9de7190fd1267f080470bfb2c89c57adffab31ac8daecc6083a4a7499ca0",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>"
+    },
+    {
+      "comment": "eslint-enable rule",
+      "ssrCodeSha256": "346a9de7190fd1267f080470bfb2c89c57adffab31ac8daecc6083a4a7499ca0",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>"
+    },
+    {
+      "comment": "oxlint-disable rule",
+      "ssrCodeSha256": "346a9de7190fd1267f080470bfb2c89c57adffab31ac8daecc6083a4a7499ca0",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>"
+    },
+    {
+      "comment": "oxlint-disable-line rule",
+      "ssrCodeSha256": "346a9de7190fd1267f080470bfb2c89c57adffab31ac8daecc6083a4a7499ca0",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>"
+    },
+    {
+      "comment": "oxlint-disable-next-line rule",
+      "ssrCodeSha256": "346a9de7190fd1267f080470bfb2c89c57adffab31ac8daecc6083a4a7499ca0",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>"
+    },
+    {
+      "comment": "oxlint-enable rule",
+      "ssrCodeSha256": "346a9de7190fd1267f080470bfb2c89c57adffab31ac8daecc6083a4a7499ca0",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>"
+    },
+    {
+      "comment": "ordinary",
+      "ssrCodeSha256": "f1e041f728a8574382ca3b490b3493fb4927cd3fe8ce3de3fa83c7935d99224f",
+      "html": "<div><h1>Speaker</h1><section><!-- ordinary --><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>"
+    },
+    {
+      "comment": "eslint-disableish",
+      "ssrCodeSha256": "f1538aa6155faba1758758f2d8f701c42ae65838e0f4de45a2c26b25cab51855",
+      "html": "<div><h1>Speaker</h1><section><!-- eslint-disableish --><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>"
+    },
+    {
+      "comment": "note eslint-disable",
+      "ssrCodeSha256": "6c4e7404da4c41a92c4ca3acb5f3528de37b1e7c304c783b6d01e7d518d77501",
+      "html": "<div><h1>Speaker</h1><section><!-- note eslint-disable --><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>"
+    }
+  ],
+  "cases": [
+    {
+      "comment": "eslint-disable rule",
+      "dom": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, renderList as _renderList } from \"vue\"\n\n\nexport default {\n  __name: 'Groups',\n  setup(__props) {\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _cache[0] || (_cache[0] = _createElementVNode(\"h1\", null, \"Speaker\", -1 /* CACHED */)),\n    _createElementVNode(\"section\", null, [\n      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(sessions, (person) => {\n        return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n          _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n          _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n        ]))\n      }), 128 /* KEYED_FRAGMENT */))\n    ]),\n    _createElementVNode(\"section\", null, [\n      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(lightningTalks, (person) => {\n        return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n          _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n          _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n        ]))\n      }), 128 /* KEYED_FRAGMENT */))\n    ])\n  ]))\n}\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      },
+      "source": "<script setup>\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n</script>\n<template>\n  <div>\n    <!-- eslint-disable rule -->\n    <h1>Speaker</h1>\n    <section>\n      <article v-for=\"person in sessions\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </section>\n    <section>\n      <article v-for=\"person in lightningTalks\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </section>\n  </div>\n</template>\n",
+      "ssr": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><h1>Speaker</h1><section>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.sessions, (person) => {\n    _push(`<article><img${_ssrRenderAttr(\"src\", person.image)}><p>${_ssrInterpolate(person.name)}</p></article>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</section><section>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.lightningTalks, (person) => {\n    _push(`<article><img${_ssrRenderAttr(\"src\", person.image)}><p>${_ssrInterpolate(person.name)}</p></article>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</section></div>`)\n}\n\nexport default {\n  __name: 'Groups',\n  ssrRender: ssrRender,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nconst __returned__ = { lightningTalks, sessions }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "comment": "eslint-disable-line rule",
+      "dom": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, renderList as _renderList } from \"vue\"\n\n\nexport default {\n  __name: 'Groups',\n  setup(__props) {\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _cache[0] || (_cache[0] = _createElementVNode(\"h1\", null, \"Speaker\", -1 /* CACHED */)),\n    _createElementVNode(\"section\", null, [\n      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(sessions, (person) => {\n        return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n          _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n          _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n        ]))\n      }), 128 /* KEYED_FRAGMENT */))\n    ]),\n    _createElementVNode(\"section\", null, [\n      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(lightningTalks, (person) => {\n        return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n          _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n          _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n        ]))\n      }), 128 /* KEYED_FRAGMENT */))\n    ])\n  ]))\n}\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      },
+      "source": "<script setup>\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n</script>\n<template>\n  <div>\n    <!-- eslint-disable-line rule -->\n    <h1>Speaker</h1>\n    <section>\n      <article v-for=\"person in sessions\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </section>\n    <section>\n      <article v-for=\"person in lightningTalks\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </section>\n  </div>\n</template>\n",
+      "ssr": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><h1>Speaker</h1><section>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.sessions, (person) => {\n    _push(`<article><img${_ssrRenderAttr(\"src\", person.image)}><p>${_ssrInterpolate(person.name)}</p></article>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</section><section>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.lightningTalks, (person) => {\n    _push(`<article><img${_ssrRenderAttr(\"src\", person.image)}><p>${_ssrInterpolate(person.name)}</p></article>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</section></div>`)\n}\n\nexport default {\n  __name: 'Groups',\n  ssrRender: ssrRender,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nconst __returned__ = { lightningTalks, sessions }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "comment": "eslint-disable-next-line rule",
+      "dom": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, renderList as _renderList } from \"vue\"\n\n\nexport default {\n  __name: 'Groups',\n  setup(__props) {\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _cache[0] || (_cache[0] = _createElementVNode(\"h1\", null, \"Speaker\", -1 /* CACHED */)),\n    _createElementVNode(\"section\", null, [\n      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(sessions, (person) => {\n        return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n          _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n          _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n        ]))\n      }), 128 /* KEYED_FRAGMENT */))\n    ]),\n    _createElementVNode(\"section\", null, [\n      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(lightningTalks, (person) => {\n        return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n          _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n          _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n        ]))\n      }), 128 /* KEYED_FRAGMENT */))\n    ])\n  ]))\n}\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      },
+      "source": "<script setup>\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n</script>\n<template>\n  <div>\n    <!-- eslint-disable-next-line rule -->\n    <h1>Speaker</h1>\n    <section>\n      <article v-for=\"person in sessions\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </section>\n    <section>\n      <article v-for=\"person in lightningTalks\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </section>\n  </div>\n</template>\n",
+      "ssr": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><h1>Speaker</h1><section>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.sessions, (person) => {\n    _push(`<article><img${_ssrRenderAttr(\"src\", person.image)}><p>${_ssrInterpolate(person.name)}</p></article>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</section><section>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.lightningTalks, (person) => {\n    _push(`<article><img${_ssrRenderAttr(\"src\", person.image)}><p>${_ssrInterpolate(person.name)}</p></article>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</section></div>`)\n}\n\nexport default {\n  __name: 'Groups',\n  ssrRender: ssrRender,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nconst __returned__ = { lightningTalks, sessions }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "comment": "eslint-enable rule",
+      "dom": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, renderList as _renderList } from \"vue\"\n\n\nexport default {\n  __name: 'Groups',\n  setup(__props) {\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _cache[0] || (_cache[0] = _createElementVNode(\"h1\", null, \"Speaker\", -1 /* CACHED */)),\n    _createElementVNode(\"section\", null, [\n      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(sessions, (person) => {\n        return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n          _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n          _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n        ]))\n      }), 128 /* KEYED_FRAGMENT */))\n    ]),\n    _createElementVNode(\"section\", null, [\n      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(lightningTalks, (person) => {\n        return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n          _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n          _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n        ]))\n      }), 128 /* KEYED_FRAGMENT */))\n    ])\n  ]))\n}\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      },
+      "source": "<script setup>\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n</script>\n<template>\n  <div>\n    <!-- eslint-enable rule -->\n    <h1>Speaker</h1>\n    <section>\n      <article v-for=\"person in sessions\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </section>\n    <section>\n      <article v-for=\"person in lightningTalks\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </section>\n  </div>\n</template>\n",
+      "ssr": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><h1>Speaker</h1><section>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.sessions, (person) => {\n    _push(`<article><img${_ssrRenderAttr(\"src\", person.image)}><p>${_ssrInterpolate(person.name)}</p></article>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</section><section>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.lightningTalks, (person) => {\n    _push(`<article><img${_ssrRenderAttr(\"src\", person.image)}><p>${_ssrInterpolate(person.name)}</p></article>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</section></div>`)\n}\n\nexport default {\n  __name: 'Groups',\n  ssrRender: ssrRender,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nconst __returned__ = { lightningTalks, sessions }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "comment": "oxlint-disable rule",
+      "dom": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, renderList as _renderList } from \"vue\"\n\n\nexport default {\n  __name: 'Groups',\n  setup(__props) {\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _cache[0] || (_cache[0] = _createElementVNode(\"h1\", null, \"Speaker\", -1 /* CACHED */)),\n    _createElementVNode(\"section\", null, [\n      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(sessions, (person) => {\n        return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n          _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n          _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n        ]))\n      }), 128 /* KEYED_FRAGMENT */))\n    ]),\n    _createElementVNode(\"section\", null, [\n      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(lightningTalks, (person) => {\n        return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n          _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n          _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n        ]))\n      }), 128 /* KEYED_FRAGMENT */))\n    ])\n  ]))\n}\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      },
+      "source": "<script setup>\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n</script>\n<template>\n  <div>\n    <!-- oxlint-disable rule -->\n    <h1>Speaker</h1>\n    <section>\n      <article v-for=\"person in sessions\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </section>\n    <section>\n      <article v-for=\"person in lightningTalks\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </section>\n  </div>\n</template>\n",
+      "ssr": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><h1>Speaker</h1><section>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.sessions, (person) => {\n    _push(`<article><img${_ssrRenderAttr(\"src\", person.image)}><p>${_ssrInterpolate(person.name)}</p></article>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</section><section>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.lightningTalks, (person) => {\n    _push(`<article><img${_ssrRenderAttr(\"src\", person.image)}><p>${_ssrInterpolate(person.name)}</p></article>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</section></div>`)\n}\n\nexport default {\n  __name: 'Groups',\n  ssrRender: ssrRender,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nconst __returned__ = { lightningTalks, sessions }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "comment": "oxlint-disable-line rule",
+      "dom": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, renderList as _renderList } from \"vue\"\n\n\nexport default {\n  __name: 'Groups',\n  setup(__props) {\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _cache[0] || (_cache[0] = _createElementVNode(\"h1\", null, \"Speaker\", -1 /* CACHED */)),\n    _createElementVNode(\"section\", null, [\n      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(sessions, (person) => {\n        return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n          _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n          _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n        ]))\n      }), 128 /* KEYED_FRAGMENT */))\n    ]),\n    _createElementVNode(\"section\", null, [\n      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(lightningTalks, (person) => {\n        return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n          _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n          _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n        ]))\n      }), 128 /* KEYED_FRAGMENT */))\n    ])\n  ]))\n}\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      },
+      "source": "<script setup>\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n</script>\n<template>\n  <div>\n    <!-- oxlint-disable-line rule -->\n    <h1>Speaker</h1>\n    <section>\n      <article v-for=\"person in sessions\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </section>\n    <section>\n      <article v-for=\"person in lightningTalks\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </section>\n  </div>\n</template>\n",
+      "ssr": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><h1>Speaker</h1><section>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.sessions, (person) => {\n    _push(`<article><img${_ssrRenderAttr(\"src\", person.image)}><p>${_ssrInterpolate(person.name)}</p></article>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</section><section>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.lightningTalks, (person) => {\n    _push(`<article><img${_ssrRenderAttr(\"src\", person.image)}><p>${_ssrInterpolate(person.name)}</p></article>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</section></div>`)\n}\n\nexport default {\n  __name: 'Groups',\n  ssrRender: ssrRender,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nconst __returned__ = { lightningTalks, sessions }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "comment": "oxlint-disable-next-line rule",
+      "dom": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, renderList as _renderList } from \"vue\"\n\n\nexport default {\n  __name: 'Groups',\n  setup(__props) {\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _cache[0] || (_cache[0] = _createElementVNode(\"h1\", null, \"Speaker\", -1 /* CACHED */)),\n    _createElementVNode(\"section\", null, [\n      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(sessions, (person) => {\n        return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n          _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n          _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n        ]))\n      }), 128 /* KEYED_FRAGMENT */))\n    ]),\n    _createElementVNode(\"section\", null, [\n      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(lightningTalks, (person) => {\n        return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n          _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n          _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n        ]))\n      }), 128 /* KEYED_FRAGMENT */))\n    ])\n  ]))\n}\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      },
+      "source": "<script setup>\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n</script>\n<template>\n  <div>\n    <!-- oxlint-disable-next-line rule -->\n    <h1>Speaker</h1>\n    <section>\n      <article v-for=\"person in sessions\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </section>\n    <section>\n      <article v-for=\"person in lightningTalks\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </section>\n  </div>\n</template>\n",
+      "ssr": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><h1>Speaker</h1><section>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.sessions, (person) => {\n    _push(`<article><img${_ssrRenderAttr(\"src\", person.image)}><p>${_ssrInterpolate(person.name)}</p></article>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</section><section>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.lightningTalks, (person) => {\n    _push(`<article><img${_ssrRenderAttr(\"src\", person.image)}><p>${_ssrInterpolate(person.name)}</p></article>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</section></div>`)\n}\n\nexport default {\n  __name: 'Groups',\n  ssrRender: ssrRender,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nconst __returned__ = { lightningTalks, sessions }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "comment": "oxlint-enable rule",
+      "dom": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, renderList as _renderList } from \"vue\"\n\n\nexport default {\n  __name: 'Groups',\n  setup(__props) {\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _cache[0] || (_cache[0] = _createElementVNode(\"h1\", null, \"Speaker\", -1 /* CACHED */)),\n    _createElementVNode(\"section\", null, [\n      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(sessions, (person) => {\n        return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n          _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n          _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n        ]))\n      }), 128 /* KEYED_FRAGMENT */))\n    ]),\n    _createElementVNode(\"section\", null, [\n      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(lightningTalks, (person) => {\n        return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n          _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n          _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n        ]))\n      }), 128 /* KEYED_FRAGMENT */))\n    ])\n  ]))\n}\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      },
+      "source": "<script setup>\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n</script>\n<template>\n  <div>\n    <!-- oxlint-enable rule -->\n    <h1>Speaker</h1>\n    <section>\n      <article v-for=\"person in sessions\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </section>\n    <section>\n      <article v-for=\"person in lightningTalks\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </section>\n  </div>\n</template>\n",
+      "ssr": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><h1>Speaker</h1><section>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.sessions, (person) => {\n    _push(`<article><img${_ssrRenderAttr(\"src\", person.image)}><p>${_ssrInterpolate(person.name)}</p></article>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</section><section>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.lightningTalks, (person) => {\n    _push(`<article><img${_ssrRenderAttr(\"src\", person.image)}><p>${_ssrInterpolate(person.name)}</p></article>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</section></div>`)\n}\n\nexport default {\n  __name: 'Groups',\n  ssrRender: ssrRender,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nconst __returned__ = { lightningTalks, sessions }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "comment": "ordinary",
+      "dom": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, createCommentVNode as _createCommentVNode, renderList as _renderList } from \"vue\"\n\n\nexport default {\n  __name: 'Groups',\n  setup(__props) {\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _createCommentVNode(\" ordinary \"),\n    _cache[0] || (_cache[0] = _createElementVNode(\"h1\", null, \"Speaker\", -1 /* CACHED */)),\n    _createElementVNode(\"section\", null, [\n      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(sessions, (person) => {\n        return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n          _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n          _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n        ]))\n      }), 128 /* KEYED_FRAGMENT */))\n    ]),\n    _createElementVNode(\"section\", null, [\n      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(lightningTalks, (person) => {\n        return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n          _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n          _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n        ]))\n      }), 128 /* KEYED_FRAGMENT */))\n    ])\n  ]))\n}\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      },
+      "source": "<script setup>\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n</script>\n<template>\n  <div>\n    <!-- ordinary -->\n    <h1>Speaker</h1>\n    <section>\n      <article v-for=\"person in sessions\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </section>\n    <section>\n      <article v-for=\"person in lightningTalks\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </section>\n  </div>\n</template>\n",
+      "ssr": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><!-- ordinary --><h1>Speaker</h1><section>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.sessions, (person) => {\n    _push(`<article><img${_ssrRenderAttr(\"src\", person.image)}><p>${_ssrInterpolate(person.name)}</p></article>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</section><section>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.lightningTalks, (person) => {\n    _push(`<article><img${_ssrRenderAttr(\"src\", person.image)}><p>${_ssrInterpolate(person.name)}</p></article>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</section></div>`)\n}\n\nexport default {\n  __name: 'Groups',\n  ssrRender: ssrRender,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nconst __returned__ = { lightningTalks, sessions }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "comment": "eslint-disableish",
+      "dom": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, createCommentVNode as _createCommentVNode, renderList as _renderList } from \"vue\"\n\n\nexport default {\n  __name: 'Groups',\n  setup(__props) {\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _createCommentVNode(\" eslint-disableish \"),\n    _cache[0] || (_cache[0] = _createElementVNode(\"h1\", null, \"Speaker\", -1 /* CACHED */)),\n    _createElementVNode(\"section\", null, [\n      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(sessions, (person) => {\n        return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n          _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n          _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n        ]))\n      }), 128 /* KEYED_FRAGMENT */))\n    ]),\n    _createElementVNode(\"section\", null, [\n      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(lightningTalks, (person) => {\n        return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n          _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n          _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n        ]))\n      }), 128 /* KEYED_FRAGMENT */))\n    ])\n  ]))\n}\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      },
+      "source": "<script setup>\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n</script>\n<template>\n  <div>\n    <!-- eslint-disableish -->\n    <h1>Speaker</h1>\n    <section>\n      <article v-for=\"person in sessions\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </section>\n    <section>\n      <article v-for=\"person in lightningTalks\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </section>\n  </div>\n</template>\n",
+      "ssr": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><!-- eslint-disableish --><h1>Speaker</h1><section>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.sessions, (person) => {\n    _push(`<article><img${_ssrRenderAttr(\"src\", person.image)}><p>${_ssrInterpolate(person.name)}</p></article>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</section><section>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.lightningTalks, (person) => {\n    _push(`<article><img${_ssrRenderAttr(\"src\", person.image)}><p>${_ssrInterpolate(person.name)}</p></article>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</section></div>`)\n}\n\nexport default {\n  __name: 'Groups',\n  ssrRender: ssrRender,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nconst __returned__ = { lightningTalks, sessions }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "comment": "note eslint-disable",
+      "dom": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, createCommentVNode as _createCommentVNode, renderList as _renderList } from \"vue\"\n\n\nexport default {\n  __name: 'Groups',\n  setup(__props) {\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nreturn (_ctx, _cache) => {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _createCommentVNode(\" note eslint-disable \"),\n    _cache[0] || (_cache[0] = _createElementVNode(\"h1\", null, \"Speaker\", -1 /* CACHED */)),\n    _createElementVNode(\"section\", null, [\n      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(sessions, (person) => {\n        return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n          _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n          _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n        ]))\n      }), 128 /* KEYED_FRAGMENT */))\n    ]),\n    _createElementVNode(\"section\", null, [\n      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(lightningTalks, (person) => {\n        return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n          _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n          _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n        ]))\n      }), 128 /* KEYED_FRAGMENT */))\n    ])\n  ]))\n}\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      },
+      "source": "<script setup>\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n</script>\n<template>\n  <div>\n    <!-- note eslint-disable -->\n    <h1>Speaker</h1>\n    <section>\n      <article v-for=\"person in sessions\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </section>\n    <section>\n      <article v-for=\"person in lightningTalks\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </section>\n  </div>\n</template>\n",
+      "ssr": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><!-- note eslint-disable --><h1>Speaker</h1><section>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.sessions, (person) => {\n    _push(`<article><img${_ssrRenderAttr(\"src\", person.image)}><p>${_ssrInterpolate(person.name)}</p></article>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</section><section>`)\n  _push(`<!--[-->`)\n  _ssrRenderList($setup.lightningTalks, (person) => {\n    _push(`<article><img${_ssrRenderAttr(\"src\", person.image)}><p>${_ssrInterpolate(person.name)}</p></article>`)\n  })\n  _push(`<!--]-->`)\n  _push(`</section></div>`)\n}\n\nexport default {\n  __name: 'Groups',\n  ssrRender: ssrRender,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nconst __returned__ = { lightningTalks, sessions }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "comment": "eslint-disable rule",
+      "dom": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { resolveComponent as _resolveComponent, toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, createVNode as _createVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, renderList as _renderList, withCtx as _withCtx } from \"vue\"\n\n\nexport default {\n  __name: 'Groups',\n  setup(__props) {\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nreturn (_ctx, _cache) => {\n  const _component_Group = _resolveComponent(\"Group\")\n\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _cache[0] || (_cache[0] = _createElementVNode(\"h1\", null, \"Speaker\", -1 /* CACHED */)),\n    _createVNode(_component_Group, null, {\n      default: _withCtx(() => [\n        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(sessions, (person) => {\n          return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n            _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n            _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n          ]))\n        }), 128 /* KEYED_FRAGMENT */))\n      ]),\n      _: 1 /* STABLE */\n    }),\n    _createVNode(_component_Group, null, {\n      default: _withCtx(() => [\n        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(lightningTalks, (person) => {\n          return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n            _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n            _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n          ]))\n        }), 128 /* KEYED_FRAGMENT */))\n      ]),\n      _: 1 /* STABLE */\n    })\n  ]))\n}\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      },
+      "source": "<script setup>\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n</script>\n<template>\n  <div>\n    <h1>Speaker</h1>\n    <Group>\n      <!-- eslint-disable rule -->\n      <article v-for=\"person in sessions\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </Group>\n    <Group>\n      <article v-for=\"person in lightningTalks\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </Group>\n  </div>\n</template>\n",
+      "ssr": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderComponent as _ssrRenderComponent, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\nimport { Fragment as _Fragment, openBlock as _openBlock, createBlock as _createBlock, createElementVNode as _createElementVNode, resolveComponent as _resolveComponent, renderList as _renderList, toDisplayString as _toDisplayString, withCtx as _withCtx } from \"vue\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><h1>Speaker</h1>`)\n  _push(_ssrRenderComponent(_resolveComponent(\"Group\"), null, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList($setup.sessions, (person) => {\n          _push(`<article${_scopeId}><img${_ssrRenderAttr(\"src\", person.image)}${_scopeId}><p${_scopeId}>${_ssrInterpolate(person.name)}</p></article>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList($setup.sessions, (person) => { return _createElementVNode(\"article\", { key: person.name }, [_createElementVNode(\"img\", { src: person.image }, null), _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)]) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n  _push(_ssrRenderComponent(_resolveComponent(\"Group\"), null, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList($setup.lightningTalks, (person) => {\n          _push(`<article${_scopeId}><img${_ssrRenderAttr(\"src\", person.image)}${_scopeId}><p${_scopeId}>${_ssrInterpolate(person.name)}</p></article>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList($setup.lightningTalks, (person) => { return _createElementVNode(\"article\", { key: person.name }, [_createElementVNode(\"img\", { src: person.image }, null), _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)]) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n  _push(`</div>`)\n}\n\nexport default {\n  __name: 'Groups',\n  ssrRender: ssrRender,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nconst __returned__ = { lightningTalks, sessions }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "comment": "eslint-disable-line rule",
+      "dom": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { resolveComponent as _resolveComponent, toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, createVNode as _createVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, renderList as _renderList, withCtx as _withCtx } from \"vue\"\n\n\nexport default {\n  __name: 'Groups',\n  setup(__props) {\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nreturn (_ctx, _cache) => {\n  const _component_Group = _resolveComponent(\"Group\")\n\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _cache[0] || (_cache[0] = _createElementVNode(\"h1\", null, \"Speaker\", -1 /* CACHED */)),\n    _createVNode(_component_Group, null, {\n      default: _withCtx(() => [\n        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(sessions, (person) => {\n          return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n            _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n            _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n          ]))\n        }), 128 /* KEYED_FRAGMENT */))\n      ]),\n      _: 1 /* STABLE */\n    }),\n    _createVNode(_component_Group, null, {\n      default: _withCtx(() => [\n        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(lightningTalks, (person) => {\n          return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n            _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n            _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n          ]))\n        }), 128 /* KEYED_FRAGMENT */))\n      ]),\n      _: 1 /* STABLE */\n    })\n  ]))\n}\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      },
+      "source": "<script setup>\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n</script>\n<template>\n  <div>\n    <h1>Speaker</h1>\n    <Group>\n      <!-- eslint-disable-line rule -->\n      <article v-for=\"person in sessions\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </Group>\n    <Group>\n      <article v-for=\"person in lightningTalks\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </Group>\n  </div>\n</template>\n",
+      "ssr": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderComponent as _ssrRenderComponent, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\nimport { Fragment as _Fragment, openBlock as _openBlock, createBlock as _createBlock, createElementVNode as _createElementVNode, resolveComponent as _resolveComponent, renderList as _renderList, toDisplayString as _toDisplayString, withCtx as _withCtx } from \"vue\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><h1>Speaker</h1>`)\n  _push(_ssrRenderComponent(_resolveComponent(\"Group\"), null, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList($setup.sessions, (person) => {\n          _push(`<article${_scopeId}><img${_ssrRenderAttr(\"src\", person.image)}${_scopeId}><p${_scopeId}>${_ssrInterpolate(person.name)}</p></article>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList($setup.sessions, (person) => { return _createElementVNode(\"article\", { key: person.name }, [_createElementVNode(\"img\", { src: person.image }, null), _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)]) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n  _push(_ssrRenderComponent(_resolveComponent(\"Group\"), null, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList($setup.lightningTalks, (person) => {\n          _push(`<article${_scopeId}><img${_ssrRenderAttr(\"src\", person.image)}${_scopeId}><p${_scopeId}>${_ssrInterpolate(person.name)}</p></article>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList($setup.lightningTalks, (person) => { return _createElementVNode(\"article\", { key: person.name }, [_createElementVNode(\"img\", { src: person.image }, null), _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)]) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n  _push(`</div>`)\n}\n\nexport default {\n  __name: 'Groups',\n  ssrRender: ssrRender,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nconst __returned__ = { lightningTalks, sessions }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "comment": "eslint-disable-next-line rule",
+      "dom": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { resolveComponent as _resolveComponent, toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, createVNode as _createVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, renderList as _renderList, withCtx as _withCtx } from \"vue\"\n\n\nexport default {\n  __name: 'Groups',\n  setup(__props) {\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nreturn (_ctx, _cache) => {\n  const _component_Group = _resolveComponent(\"Group\")\n\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _cache[0] || (_cache[0] = _createElementVNode(\"h1\", null, \"Speaker\", -1 /* CACHED */)),\n    _createVNode(_component_Group, null, {\n      default: _withCtx(() => [\n        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(sessions, (person) => {\n          return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n            _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n            _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n          ]))\n        }), 128 /* KEYED_FRAGMENT */))\n      ]),\n      _: 1 /* STABLE */\n    }),\n    _createVNode(_component_Group, null, {\n      default: _withCtx(() => [\n        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(lightningTalks, (person) => {\n          return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n            _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n            _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n          ]))\n        }), 128 /* KEYED_FRAGMENT */))\n      ]),\n      _: 1 /* STABLE */\n    })\n  ]))\n}\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      },
+      "source": "<script setup>\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n</script>\n<template>\n  <div>\n    <h1>Speaker</h1>\n    <Group>\n      <!-- eslint-disable-next-line rule -->\n      <article v-for=\"person in sessions\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </Group>\n    <Group>\n      <article v-for=\"person in lightningTalks\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </Group>\n  </div>\n</template>\n",
+      "ssr": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderComponent as _ssrRenderComponent, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\nimport { Fragment as _Fragment, openBlock as _openBlock, createBlock as _createBlock, createElementVNode as _createElementVNode, resolveComponent as _resolveComponent, renderList as _renderList, toDisplayString as _toDisplayString, withCtx as _withCtx } from \"vue\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><h1>Speaker</h1>`)\n  _push(_ssrRenderComponent(_resolveComponent(\"Group\"), null, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList($setup.sessions, (person) => {\n          _push(`<article${_scopeId}><img${_ssrRenderAttr(\"src\", person.image)}${_scopeId}><p${_scopeId}>${_ssrInterpolate(person.name)}</p></article>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList($setup.sessions, (person) => { return _createElementVNode(\"article\", { key: person.name }, [_createElementVNode(\"img\", { src: person.image }, null), _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)]) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n  _push(_ssrRenderComponent(_resolveComponent(\"Group\"), null, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList($setup.lightningTalks, (person) => {\n          _push(`<article${_scopeId}><img${_ssrRenderAttr(\"src\", person.image)}${_scopeId}><p${_scopeId}>${_ssrInterpolate(person.name)}</p></article>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList($setup.lightningTalks, (person) => { return _createElementVNode(\"article\", { key: person.name }, [_createElementVNode(\"img\", { src: person.image }, null), _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)]) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n  _push(`</div>`)\n}\n\nexport default {\n  __name: 'Groups',\n  ssrRender: ssrRender,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nconst __returned__ = { lightningTalks, sessions }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "comment": "eslint-enable rule",
+      "dom": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { resolveComponent as _resolveComponent, toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, createVNode as _createVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, renderList as _renderList, withCtx as _withCtx } from \"vue\"\n\n\nexport default {\n  __name: 'Groups',\n  setup(__props) {\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nreturn (_ctx, _cache) => {\n  const _component_Group = _resolveComponent(\"Group\")\n\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _cache[0] || (_cache[0] = _createElementVNode(\"h1\", null, \"Speaker\", -1 /* CACHED */)),\n    _createVNode(_component_Group, null, {\n      default: _withCtx(() => [\n        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(sessions, (person) => {\n          return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n            _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n            _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n          ]))\n        }), 128 /* KEYED_FRAGMENT */))\n      ]),\n      _: 1 /* STABLE */\n    }),\n    _createVNode(_component_Group, null, {\n      default: _withCtx(() => [\n        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(lightningTalks, (person) => {\n          return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n            _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n            _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n          ]))\n        }), 128 /* KEYED_FRAGMENT */))\n      ]),\n      _: 1 /* STABLE */\n    })\n  ]))\n}\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      },
+      "source": "<script setup>\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n</script>\n<template>\n  <div>\n    <h1>Speaker</h1>\n    <Group>\n      <!-- eslint-enable rule -->\n      <article v-for=\"person in sessions\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </Group>\n    <Group>\n      <article v-for=\"person in lightningTalks\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </Group>\n  </div>\n</template>\n",
+      "ssr": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderComponent as _ssrRenderComponent, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\nimport { Fragment as _Fragment, openBlock as _openBlock, createBlock as _createBlock, createElementVNode as _createElementVNode, resolveComponent as _resolveComponent, renderList as _renderList, toDisplayString as _toDisplayString, withCtx as _withCtx } from \"vue\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><h1>Speaker</h1>`)\n  _push(_ssrRenderComponent(_resolveComponent(\"Group\"), null, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList($setup.sessions, (person) => {\n          _push(`<article${_scopeId}><img${_ssrRenderAttr(\"src\", person.image)}${_scopeId}><p${_scopeId}>${_ssrInterpolate(person.name)}</p></article>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList($setup.sessions, (person) => { return _createElementVNode(\"article\", { key: person.name }, [_createElementVNode(\"img\", { src: person.image }, null), _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)]) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n  _push(_ssrRenderComponent(_resolveComponent(\"Group\"), null, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList($setup.lightningTalks, (person) => {\n          _push(`<article${_scopeId}><img${_ssrRenderAttr(\"src\", person.image)}${_scopeId}><p${_scopeId}>${_ssrInterpolate(person.name)}</p></article>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList($setup.lightningTalks, (person) => { return _createElementVNode(\"article\", { key: person.name }, [_createElementVNode(\"img\", { src: person.image }, null), _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)]) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n  _push(`</div>`)\n}\n\nexport default {\n  __name: 'Groups',\n  ssrRender: ssrRender,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nconst __returned__ = { lightningTalks, sessions }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "comment": "oxlint-disable rule",
+      "dom": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { resolveComponent as _resolveComponent, toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, createVNode as _createVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, renderList as _renderList, withCtx as _withCtx } from \"vue\"\n\n\nexport default {\n  __name: 'Groups',\n  setup(__props) {\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nreturn (_ctx, _cache) => {\n  const _component_Group = _resolveComponent(\"Group\")\n\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _cache[0] || (_cache[0] = _createElementVNode(\"h1\", null, \"Speaker\", -1 /* CACHED */)),\n    _createVNode(_component_Group, null, {\n      default: _withCtx(() => [\n        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(sessions, (person) => {\n          return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n            _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n            _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n          ]))\n        }), 128 /* KEYED_FRAGMENT */))\n      ]),\n      _: 1 /* STABLE */\n    }),\n    _createVNode(_component_Group, null, {\n      default: _withCtx(() => [\n        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(lightningTalks, (person) => {\n          return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n            _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n            _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n          ]))\n        }), 128 /* KEYED_FRAGMENT */))\n      ]),\n      _: 1 /* STABLE */\n    })\n  ]))\n}\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      },
+      "source": "<script setup>\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n</script>\n<template>\n  <div>\n    <h1>Speaker</h1>\n    <Group>\n      <!-- oxlint-disable rule -->\n      <article v-for=\"person in sessions\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </Group>\n    <Group>\n      <article v-for=\"person in lightningTalks\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </Group>\n  </div>\n</template>\n",
+      "ssr": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderComponent as _ssrRenderComponent, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\nimport { Fragment as _Fragment, openBlock as _openBlock, createBlock as _createBlock, createElementVNode as _createElementVNode, resolveComponent as _resolveComponent, renderList as _renderList, toDisplayString as _toDisplayString, withCtx as _withCtx } from \"vue\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><h1>Speaker</h1>`)\n  _push(_ssrRenderComponent(_resolveComponent(\"Group\"), null, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList($setup.sessions, (person) => {\n          _push(`<article${_scopeId}><img${_ssrRenderAttr(\"src\", person.image)}${_scopeId}><p${_scopeId}>${_ssrInterpolate(person.name)}</p></article>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList($setup.sessions, (person) => { return _createElementVNode(\"article\", { key: person.name }, [_createElementVNode(\"img\", { src: person.image }, null), _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)]) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n  _push(_ssrRenderComponent(_resolveComponent(\"Group\"), null, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList($setup.lightningTalks, (person) => {\n          _push(`<article${_scopeId}><img${_ssrRenderAttr(\"src\", person.image)}${_scopeId}><p${_scopeId}>${_ssrInterpolate(person.name)}</p></article>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList($setup.lightningTalks, (person) => { return _createElementVNode(\"article\", { key: person.name }, [_createElementVNode(\"img\", { src: person.image }, null), _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)]) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n  _push(`</div>`)\n}\n\nexport default {\n  __name: 'Groups',\n  ssrRender: ssrRender,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nconst __returned__ = { lightningTalks, sessions }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "comment": "oxlint-disable-line rule",
+      "dom": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { resolveComponent as _resolveComponent, toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, createVNode as _createVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, renderList as _renderList, withCtx as _withCtx } from \"vue\"\n\n\nexport default {\n  __name: 'Groups',\n  setup(__props) {\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nreturn (_ctx, _cache) => {\n  const _component_Group = _resolveComponent(\"Group\")\n\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _cache[0] || (_cache[0] = _createElementVNode(\"h1\", null, \"Speaker\", -1 /* CACHED */)),\n    _createVNode(_component_Group, null, {\n      default: _withCtx(() => [\n        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(sessions, (person) => {\n          return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n            _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n            _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n          ]))\n        }), 128 /* KEYED_FRAGMENT */))\n      ]),\n      _: 1 /* STABLE */\n    }),\n    _createVNode(_component_Group, null, {\n      default: _withCtx(() => [\n        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(lightningTalks, (person) => {\n          return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n            _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n            _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n          ]))\n        }), 128 /* KEYED_FRAGMENT */))\n      ]),\n      _: 1 /* STABLE */\n    })\n  ]))\n}\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      },
+      "source": "<script setup>\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n</script>\n<template>\n  <div>\n    <h1>Speaker</h1>\n    <Group>\n      <!-- oxlint-disable-line rule -->\n      <article v-for=\"person in sessions\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </Group>\n    <Group>\n      <article v-for=\"person in lightningTalks\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </Group>\n  </div>\n</template>\n",
+      "ssr": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderComponent as _ssrRenderComponent, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\nimport { Fragment as _Fragment, openBlock as _openBlock, createBlock as _createBlock, createElementVNode as _createElementVNode, resolveComponent as _resolveComponent, renderList as _renderList, toDisplayString as _toDisplayString, withCtx as _withCtx } from \"vue\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><h1>Speaker</h1>`)\n  _push(_ssrRenderComponent(_resolveComponent(\"Group\"), null, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList($setup.sessions, (person) => {\n          _push(`<article${_scopeId}><img${_ssrRenderAttr(\"src\", person.image)}${_scopeId}><p${_scopeId}>${_ssrInterpolate(person.name)}</p></article>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList($setup.sessions, (person) => { return _createElementVNode(\"article\", { key: person.name }, [_createElementVNode(\"img\", { src: person.image }, null), _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)]) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n  _push(_ssrRenderComponent(_resolveComponent(\"Group\"), null, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList($setup.lightningTalks, (person) => {\n          _push(`<article${_scopeId}><img${_ssrRenderAttr(\"src\", person.image)}${_scopeId}><p${_scopeId}>${_ssrInterpolate(person.name)}</p></article>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList($setup.lightningTalks, (person) => { return _createElementVNode(\"article\", { key: person.name }, [_createElementVNode(\"img\", { src: person.image }, null), _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)]) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n  _push(`</div>`)\n}\n\nexport default {\n  __name: 'Groups',\n  ssrRender: ssrRender,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nconst __returned__ = { lightningTalks, sessions }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "comment": "oxlint-disable-next-line rule",
+      "dom": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { resolveComponent as _resolveComponent, toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, createVNode as _createVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, renderList as _renderList, withCtx as _withCtx } from \"vue\"\n\n\nexport default {\n  __name: 'Groups',\n  setup(__props) {\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nreturn (_ctx, _cache) => {\n  const _component_Group = _resolveComponent(\"Group\")\n\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _cache[0] || (_cache[0] = _createElementVNode(\"h1\", null, \"Speaker\", -1 /* CACHED */)),\n    _createVNode(_component_Group, null, {\n      default: _withCtx(() => [\n        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(sessions, (person) => {\n          return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n            _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n            _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n          ]))\n        }), 128 /* KEYED_FRAGMENT */))\n      ]),\n      _: 1 /* STABLE */\n    }),\n    _createVNode(_component_Group, null, {\n      default: _withCtx(() => [\n        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(lightningTalks, (person) => {\n          return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n            _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n            _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n          ]))\n        }), 128 /* KEYED_FRAGMENT */))\n      ]),\n      _: 1 /* STABLE */\n    })\n  ]))\n}\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      },
+      "source": "<script setup>\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n</script>\n<template>\n  <div>\n    <h1>Speaker</h1>\n    <Group>\n      <!-- oxlint-disable-next-line rule -->\n      <article v-for=\"person in sessions\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </Group>\n    <Group>\n      <article v-for=\"person in lightningTalks\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </Group>\n  </div>\n</template>\n",
+      "ssr": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderComponent as _ssrRenderComponent, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\nimport { Fragment as _Fragment, openBlock as _openBlock, createBlock as _createBlock, createElementVNode as _createElementVNode, resolveComponent as _resolveComponent, renderList as _renderList, toDisplayString as _toDisplayString, withCtx as _withCtx } from \"vue\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><h1>Speaker</h1>`)\n  _push(_ssrRenderComponent(_resolveComponent(\"Group\"), null, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList($setup.sessions, (person) => {\n          _push(`<article${_scopeId}><img${_ssrRenderAttr(\"src\", person.image)}${_scopeId}><p${_scopeId}>${_ssrInterpolate(person.name)}</p></article>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList($setup.sessions, (person) => { return _createElementVNode(\"article\", { key: person.name }, [_createElementVNode(\"img\", { src: person.image }, null), _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)]) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n  _push(_ssrRenderComponent(_resolveComponent(\"Group\"), null, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList($setup.lightningTalks, (person) => {\n          _push(`<article${_scopeId}><img${_ssrRenderAttr(\"src\", person.image)}${_scopeId}><p${_scopeId}>${_ssrInterpolate(person.name)}</p></article>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList($setup.lightningTalks, (person) => { return _createElementVNode(\"article\", { key: person.name }, [_createElementVNode(\"img\", { src: person.image }, null), _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)]) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n  _push(`</div>`)\n}\n\nexport default {\n  __name: 'Groups',\n  ssrRender: ssrRender,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nconst __returned__ = { lightningTalks, sessions }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "comment": "oxlint-enable rule",
+      "dom": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { resolveComponent as _resolveComponent, toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, createVNode as _createVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, renderList as _renderList, withCtx as _withCtx } from \"vue\"\n\n\nexport default {\n  __name: 'Groups',\n  setup(__props) {\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nreturn (_ctx, _cache) => {\n  const _component_Group = _resolveComponent(\"Group\")\n\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _cache[0] || (_cache[0] = _createElementVNode(\"h1\", null, \"Speaker\", -1 /* CACHED */)),\n    _createVNode(_component_Group, null, {\n      default: _withCtx(() => [\n        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(sessions, (person) => {\n          return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n            _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n            _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n          ]))\n        }), 128 /* KEYED_FRAGMENT */))\n      ]),\n      _: 1 /* STABLE */\n    }),\n    _createVNode(_component_Group, null, {\n      default: _withCtx(() => [\n        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(lightningTalks, (person) => {\n          return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n            _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n            _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n          ]))\n        }), 128 /* KEYED_FRAGMENT */))\n      ]),\n      _: 1 /* STABLE */\n    })\n  ]))\n}\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      },
+      "source": "<script setup>\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n</script>\n<template>\n  <div>\n    <h1>Speaker</h1>\n    <Group>\n      <!-- oxlint-enable rule -->\n      <article v-for=\"person in sessions\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </Group>\n    <Group>\n      <article v-for=\"person in lightningTalks\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </Group>\n  </div>\n</template>\n",
+      "ssr": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderComponent as _ssrRenderComponent, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\nimport { Fragment as _Fragment, openBlock as _openBlock, createBlock as _createBlock, createElementVNode as _createElementVNode, resolveComponent as _resolveComponent, renderList as _renderList, toDisplayString as _toDisplayString, withCtx as _withCtx } from \"vue\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><h1>Speaker</h1>`)\n  _push(_ssrRenderComponent(_resolveComponent(\"Group\"), null, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList($setup.sessions, (person) => {\n          _push(`<article${_scopeId}><img${_ssrRenderAttr(\"src\", person.image)}${_scopeId}><p${_scopeId}>${_ssrInterpolate(person.name)}</p></article>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList($setup.sessions, (person) => { return _createElementVNode(\"article\", { key: person.name }, [_createElementVNode(\"img\", { src: person.image }, null), _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)]) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n  _push(_ssrRenderComponent(_resolveComponent(\"Group\"), null, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList($setup.lightningTalks, (person) => {\n          _push(`<article${_scopeId}><img${_ssrRenderAttr(\"src\", person.image)}${_scopeId}><p${_scopeId}>${_ssrInterpolate(person.name)}</p></article>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList($setup.lightningTalks, (person) => { return _createElementVNode(\"article\", { key: person.name }, [_createElementVNode(\"img\", { src: person.image }, null), _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)]) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n  _push(`</div>`)\n}\n\nexport default {\n  __name: 'Groups',\n  ssrRender: ssrRender,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nconst __returned__ = { lightningTalks, sessions }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "comment": "ordinary",
+      "dom": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { resolveComponent as _resolveComponent, toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, createVNode as _createVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, createCommentVNode as _createCommentVNode, renderList as _renderList, withCtx as _withCtx } from \"vue\"\n\n\nexport default {\n  __name: 'Groups',\n  setup(__props) {\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nreturn (_ctx, _cache) => {\n  const _component_Group = _resolveComponent(\"Group\")\n\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _cache[0] || (_cache[0] = _createElementVNode(\"h1\", null, \"Speaker\", -1 /* CACHED */)),\n    _createVNode(_component_Group, null, {\n      default: _withCtx(() => [\n        _createCommentVNode(\" ordinary \"),\n        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(sessions, (person) => {\n          return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n            _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n            _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n          ]))\n        }), 128 /* KEYED_FRAGMENT */))\n      ]),\n      _: 1 /* STABLE */\n    }),\n    _createVNode(_component_Group, null, {\n      default: _withCtx(() => [\n        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(lightningTalks, (person) => {\n          return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n            _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n            _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n          ]))\n        }), 128 /* KEYED_FRAGMENT */))\n      ]),\n      _: 1 /* STABLE */\n    })\n  ]))\n}\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      },
+      "source": "<script setup>\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n</script>\n<template>\n  <div>\n    <h1>Speaker</h1>\n    <Group>\n      <!-- ordinary -->\n      <article v-for=\"person in sessions\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </Group>\n    <Group>\n      <article v-for=\"person in lightningTalks\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </Group>\n  </div>\n</template>\n",
+      "ssr": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderComponent as _ssrRenderComponent, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\nimport { Fragment as _Fragment, openBlock as _openBlock, createBlock as _createBlock, createElementVNode as _createElementVNode, createCommentVNode as _createCommentVNode, resolveComponent as _resolveComponent, renderList as _renderList, toDisplayString as _toDisplayString, withCtx as _withCtx } from \"vue\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><h1>Speaker</h1>`)\n  _push(_ssrRenderComponent(_resolveComponent(\"Group\"), null, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!-- ordinary -->`)\n        _push(`<!--[-->`)\n        _ssrRenderList($setup.sessions, (person) => {\n          _push(`<article${_scopeId}><img${_ssrRenderAttr(\"src\", person.image)}${_scopeId}><p${_scopeId}>${_ssrInterpolate(person.name)}</p></article>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [_createCommentVNode(\" ordinary \"), (_openBlock(true), _createBlock(_Fragment, null, _renderList($setup.sessions, (person) => { return _createElementVNode(\"article\", { key: person.name }, [_createElementVNode(\"img\", { src: person.image }, null), _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)]) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n  _push(_ssrRenderComponent(_resolveComponent(\"Group\"), null, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList($setup.lightningTalks, (person) => {\n          _push(`<article${_scopeId}><img${_ssrRenderAttr(\"src\", person.image)}${_scopeId}><p${_scopeId}>${_ssrInterpolate(person.name)}</p></article>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList($setup.lightningTalks, (person) => { return _createElementVNode(\"article\", { key: person.name }, [_createElementVNode(\"img\", { src: person.image }, null), _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)]) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n  _push(`</div>`)\n}\n\nexport default {\n  __name: 'Groups',\n  ssrRender: ssrRender,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nconst __returned__ = { lightningTalks, sessions }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "comment": "eslint-disableish",
+      "dom": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { resolveComponent as _resolveComponent, toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, createVNode as _createVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, createCommentVNode as _createCommentVNode, renderList as _renderList, withCtx as _withCtx } from \"vue\"\n\n\nexport default {\n  __name: 'Groups',\n  setup(__props) {\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nreturn (_ctx, _cache) => {\n  const _component_Group = _resolveComponent(\"Group\")\n\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _cache[0] || (_cache[0] = _createElementVNode(\"h1\", null, \"Speaker\", -1 /* CACHED */)),\n    _createVNode(_component_Group, null, {\n      default: _withCtx(() => [\n        _createCommentVNode(\" eslint-disableish \"),\n        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(sessions, (person) => {\n          return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n            _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n            _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n          ]))\n        }), 128 /* KEYED_FRAGMENT */))\n      ]),\n      _: 1 /* STABLE */\n    }),\n    _createVNode(_component_Group, null, {\n      default: _withCtx(() => [\n        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(lightningTalks, (person) => {\n          return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n            _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n            _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n          ]))\n        }), 128 /* KEYED_FRAGMENT */))\n      ]),\n      _: 1 /* STABLE */\n    })\n  ]))\n}\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      },
+      "source": "<script setup>\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n</script>\n<template>\n  <div>\n    <h1>Speaker</h1>\n    <Group>\n      <!-- eslint-disableish -->\n      <article v-for=\"person in sessions\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </Group>\n    <Group>\n      <article v-for=\"person in lightningTalks\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </Group>\n  </div>\n</template>\n",
+      "ssr": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderComponent as _ssrRenderComponent, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\nimport { Fragment as _Fragment, openBlock as _openBlock, createBlock as _createBlock, createElementVNode as _createElementVNode, createCommentVNode as _createCommentVNode, resolveComponent as _resolveComponent, renderList as _renderList, toDisplayString as _toDisplayString, withCtx as _withCtx } from \"vue\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><h1>Speaker</h1>`)\n  _push(_ssrRenderComponent(_resolveComponent(\"Group\"), null, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!-- eslint-disableish -->`)\n        _push(`<!--[-->`)\n        _ssrRenderList($setup.sessions, (person) => {\n          _push(`<article${_scopeId}><img${_ssrRenderAttr(\"src\", person.image)}${_scopeId}><p${_scopeId}>${_ssrInterpolate(person.name)}</p></article>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [_createCommentVNode(\" eslint-disableish \"), (_openBlock(true), _createBlock(_Fragment, null, _renderList($setup.sessions, (person) => { return _createElementVNode(\"article\", { key: person.name }, [_createElementVNode(\"img\", { src: person.image }, null), _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)]) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n  _push(_ssrRenderComponent(_resolveComponent(\"Group\"), null, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList($setup.lightningTalks, (person) => {\n          _push(`<article${_scopeId}><img${_ssrRenderAttr(\"src\", person.image)}${_scopeId}><p${_scopeId}>${_ssrInterpolate(person.name)}</p></article>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList($setup.lightningTalks, (person) => { return _createElementVNode(\"article\", { key: person.name }, [_createElementVNode(\"img\", { src: person.image }, null), _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)]) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n  _push(`</div>`)\n}\n\nexport default {\n  __name: 'Groups',\n  ssrRender: ssrRender,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nconst __returned__ = { lightningTalks, sessions }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    },
+    {
+      "comment": "note eslint-disable",
+      "dom": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { resolveComponent as _resolveComponent, toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, createVNode as _createVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, createCommentVNode as _createCommentVNode, renderList as _renderList, withCtx as _withCtx } from \"vue\"\n\n\nexport default {\n  __name: 'Groups',\n  setup(__props) {\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nreturn (_ctx, _cache) => {\n  const _component_Group = _resolveComponent(\"Group\")\n\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _cache[0] || (_cache[0] = _createElementVNode(\"h1\", null, \"Speaker\", -1 /* CACHED */)),\n    _createVNode(_component_Group, null, {\n      default: _withCtx(() => [\n        _createCommentVNode(\" note eslint-disable \"),\n        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(sessions, (person) => {\n          return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n            _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n            _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n          ]))\n        }), 128 /* KEYED_FRAGMENT */))\n      ]),\n      _: 1 /* STABLE */\n    }),\n    _createVNode(_component_Group, null, {\n      default: _withCtx(() => [\n        (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(lightningTalks, (person) => {\n          return (_openBlock(), _createElementBlock(\"article\", { key: person.name }, [\n            _createElementVNode(\"img\", { src: person.image }, null, 8 /* PROPS */, [\"src\"]),\n            _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)\n          ]))\n        }), 128 /* KEYED_FRAGMENT */))\n      ]),\n      _: 1 /* STABLE */\n    })\n  ]))\n}\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      },
+      "source": "<script setup>\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n</script>\n<template>\n  <div>\n    <h1>Speaker</h1>\n    <Group>\n      <!-- note eslint-disable -->\n      <article v-for=\"person in sessions\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </Group>\n    <Group>\n      <article v-for=\"person in lightningTalks\" :key=\"person.name\">\n        <img :src=\"person.image\">\n        <p>{{ person.name }}</p>\n      </article>\n    </Group>\n  </div>\n</template>\n",
+      "ssr": {
+        "bindings": {
+          "bindings": {
+            "lightningTalks": "setup-const",
+            "sessions": "setup-const"
+          },
+          "isScriptSetup": true,
+          "propsAliases": {}
+        },
+        "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderComponent as _ssrRenderComponent, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from \"@vue/server-renderer\"\nimport { Fragment as _Fragment, openBlock as _openBlock, createBlock as _createBlock, createElementVNode as _createElementVNode, createCommentVNode as _createCommentVNode, resolveComponent as _resolveComponent, renderList as _renderList, toDisplayString as _toDisplayString, withCtx as _withCtx } from \"vue\"\n\n\nfunction ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><h1>Speaker</h1>`)\n  _push(_ssrRenderComponent(_resolveComponent(\"Group\"), null, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!-- note eslint-disable -->`)\n        _push(`<!--[-->`)\n        _ssrRenderList($setup.sessions, (person) => {\n          _push(`<article${_scopeId}><img${_ssrRenderAttr(\"src\", person.image)}${_scopeId}><p${_scopeId}>${_ssrInterpolate(person.name)}</p></article>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [_createCommentVNode(\" note eslint-disable \"), (_openBlock(true), _createBlock(_Fragment, null, _renderList($setup.sessions, (person) => { return _createElementVNode(\"article\", { key: person.name }, [_createElementVNode(\"img\", { src: person.image }, null), _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)]) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n  _push(_ssrRenderComponent(_resolveComponent(\"Group\"), null, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList($setup.lightningTalks, (person) => {\n          _push(`<article${_scopeId}><img${_ssrRenderAttr(\"src\", person.image)}${_scopeId}><p${_scopeId}>${_ssrInterpolate(person.name)}</p></article>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList($setup.lightningTalks, (person) => { return _createElementVNode(\"article\", { key: person.name }, [_createElementVNode(\"img\", { src: person.image }, null), _createElementVNode(\"p\", null, _toDisplayString(person.name), 1 /* TEXT */)]) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n  _push(`</div>`)\n}\n\nexport default {\n  __name: 'Groups',\n  ssrRender: ssrRender,\n  setup(__props, { expose: __expose }) {\n  __expose();\n\nconst sessions = [{ name: 'Session', image: '/session.png' }]\nconst lightningTalks = [{ name: 'Lightning Talk', image: '/lightning.png' }]\n\nconst __returned__ = { lightningTalks, sessions }\nObject.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })\nreturn __returned__\n}\n\n}",
+        "css": null,
+        "errors": [],
+        "macroArtifacts": [],
+        "map": null,
+        "warnings": []
+      }
+    }
+  ],
+  "observations": [
+    {
+      "comment": "eslint-disable rule",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "hydrated": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "pairs": [
+        [
+          "/session.png",
+          "Session"
+        ],
+        [
+          "/lightning.png",
+          "Lightning Talk"
+        ]
+      ],
+      "warnings": []
+    },
+    {
+      "comment": "eslint-disable-line rule",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "hydrated": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "pairs": [
+        [
+          "/session.png",
+          "Session"
+        ],
+        [
+          "/lightning.png",
+          "Lightning Talk"
+        ]
+      ],
+      "warnings": []
+    },
+    {
+      "comment": "eslint-disable-next-line rule",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "hydrated": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "pairs": [
+        [
+          "/session.png",
+          "Session"
+        ],
+        [
+          "/lightning.png",
+          "Lightning Talk"
+        ]
+      ],
+      "warnings": []
+    },
+    {
+      "comment": "eslint-enable rule",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "hydrated": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "pairs": [
+        [
+          "/session.png",
+          "Session"
+        ],
+        [
+          "/lightning.png",
+          "Lightning Talk"
+        ]
+      ],
+      "warnings": []
+    },
+    {
+      "comment": "oxlint-disable rule",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "hydrated": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "pairs": [
+        [
+          "/session.png",
+          "Session"
+        ],
+        [
+          "/lightning.png",
+          "Lightning Talk"
+        ]
+      ],
+      "warnings": []
+    },
+    {
+      "comment": "oxlint-disable-line rule",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "hydrated": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "pairs": [
+        [
+          "/session.png",
+          "Session"
+        ],
+        [
+          "/lightning.png",
+          "Lightning Talk"
+        ]
+      ],
+      "warnings": []
+    },
+    {
+      "comment": "oxlint-disable-next-line rule",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "hydrated": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "pairs": [
+        [
+          "/session.png",
+          "Session"
+        ],
+        [
+          "/lightning.png",
+          "Lightning Talk"
+        ]
+      ],
+      "warnings": []
+    },
+    {
+      "comment": "oxlint-enable rule",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "hydrated": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "pairs": [
+        [
+          "/session.png",
+          "Session"
+        ],
+        [
+          "/lightning.png",
+          "Lightning Talk"
+        ]
+      ],
+      "warnings": []
+    },
+    {
+      "comment": "ordinary",
+      "html": "<div><!-- ordinary --><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "hydrated": "<div><!-- ordinary --><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "pairs": [
+        [
+          "/session.png",
+          "Session"
+        ],
+        [
+          "/lightning.png",
+          "Lightning Talk"
+        ]
+      ],
+      "warnings": []
+    },
+    {
+      "comment": "eslint-disableish",
+      "html": "<div><!-- eslint-disableish --><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "hydrated": "<div><!-- eslint-disableish --><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "pairs": [
+        [
+          "/session.png",
+          "Session"
+        ],
+        [
+          "/lightning.png",
+          "Lightning Talk"
+        ]
+      ],
+      "warnings": []
+    },
+    {
+      "comment": "note eslint-disable",
+      "html": "<div><!-- note eslint-disable --><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "hydrated": "<div><!-- note eslint-disable --><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "pairs": [
+        [
+          "/session.png",
+          "Session"
+        ],
+        [
+          "/lightning.png",
+          "Lightning Talk"
+        ]
+      ],
+      "warnings": []
+    },
+    {
+      "comment": "eslint-disable rule",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "hydrated": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "pairs": [
+        [
+          "/session.png",
+          "Session"
+        ],
+        [
+          "/lightning.png",
+          "Lightning Talk"
+        ]
+      ],
+      "warnings": []
+    },
+    {
+      "comment": "eslint-disable-line rule",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "hydrated": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "pairs": [
+        [
+          "/session.png",
+          "Session"
+        ],
+        [
+          "/lightning.png",
+          "Lightning Talk"
+        ]
+      ],
+      "warnings": []
+    },
+    {
+      "comment": "eslint-disable-next-line rule",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "hydrated": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "pairs": [
+        [
+          "/session.png",
+          "Session"
+        ],
+        [
+          "/lightning.png",
+          "Lightning Talk"
+        ]
+      ],
+      "warnings": []
+    },
+    {
+      "comment": "eslint-enable rule",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "hydrated": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "pairs": [
+        [
+          "/session.png",
+          "Session"
+        ],
+        [
+          "/lightning.png",
+          "Lightning Talk"
+        ]
+      ],
+      "warnings": []
+    },
+    {
+      "comment": "oxlint-disable rule",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "hydrated": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "pairs": [
+        [
+          "/session.png",
+          "Session"
+        ],
+        [
+          "/lightning.png",
+          "Lightning Talk"
+        ]
+      ],
+      "warnings": []
+    },
+    {
+      "comment": "oxlint-disable-line rule",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "hydrated": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "pairs": [
+        [
+          "/session.png",
+          "Session"
+        ],
+        [
+          "/lightning.png",
+          "Lightning Talk"
+        ]
+      ],
+      "warnings": []
+    },
+    {
+      "comment": "oxlint-disable-next-line rule",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "hydrated": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "pairs": [
+        [
+          "/session.png",
+          "Session"
+        ],
+        [
+          "/lightning.png",
+          "Lightning Talk"
+        ]
+      ],
+      "warnings": []
+    },
+    {
+      "comment": "oxlint-enable rule",
+      "html": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "hydrated": "<div><h1>Speaker</h1><section><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "pairs": [
+        [
+          "/session.png",
+          "Session"
+        ],
+        [
+          "/lightning.png",
+          "Lightning Talk"
+        ]
+      ],
+      "warnings": []
+    },
+    {
+      "comment": "ordinary",
+      "html": "<div><h1>Speaker</h1><section><!-- ordinary --><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "hydrated": "<div><h1>Speaker</h1><section><!-- ordinary --><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "pairs": [
+        [
+          "/session.png",
+          "Session"
+        ],
+        [
+          "/lightning.png",
+          "Lightning Talk"
+        ]
+      ],
+      "warnings": []
+    },
+    {
+      "comment": "eslint-disableish",
+      "html": "<div><h1>Speaker</h1><section><!-- eslint-disableish --><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "hydrated": "<div><h1>Speaker</h1><section><!-- eslint-disableish --><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "pairs": [
+        [
+          "/session.png",
+          "Session"
+        ],
+        [
+          "/lightning.png",
+          "Lightning Talk"
+        ]
+      ],
+      "warnings": []
+    },
+    {
+      "comment": "note eslint-disable",
+      "html": "<div><h1>Speaker</h1><section><!-- note eslint-disable --><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "hydrated": "<div><h1>Speaker</h1><section><!-- note eslint-disable --><!--[--><article><img src=\"/session.png\"><p>Session</p></article><!--]--></section><section><!--[--><article><img src=\"/lightning.png\"><p>Lightning Talk</p></article><!--]--></section></div>",
+      "pairs": [
+        [
+          "/session.png",
+          "Session"
+        ],
+        [
+          "/lightning.png",
+          "Lightning Talk"
+        ]
+      ],
+      "warnings": []
+    }
+  ]
+}

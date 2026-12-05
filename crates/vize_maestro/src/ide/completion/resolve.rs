@@ -8,19 +8,27 @@ use serde_json::{Value, json};
 use tower_lsp::lsp_types::{CompletionItem, Url};
 use vize_canon::{CorsaBridge, LspCompletionItem};
 
-use super::CompletionService;
+use super::{CompletionService, imports::RESOLVE_DATA};
 use crate::{
     ide::{IdeContext, corsa_support},
     server::ServerState,
 };
-
-const RESOLVE_DATA: &str = "vizeCompletion";
 
 #[cfg(test)]
 mod tests;
 mod visibility;
 
 impl CompletionService {
+    pub(super) fn retain_script_bindings(
+        ctx: &IdeContext<'_>,
+        document: &crate::virtual_code::VirtualDocument,
+        line: u32,
+        character: u32,
+        items: &mut Vec<CompletionItem>,
+    ) {
+        visibility::retain_script_bindings(ctx, document, line, character, items);
+    }
+
     /// Keep authored Vue labels and snippets while deferring native JSDoc.
     pub(super) fn attach_native_documentation(item: &mut CompletionItem, native: &CompletionItem) {
         if let Some(mut data) = native.data.clone()
@@ -88,9 +96,9 @@ impl CompletionService {
             .filter_map(|raw| {
                 let item = serde_json::from_value::<LspCompletionItem>(raw.clone()).ok()?;
                 let mut item = Self::convert_lsp_completion(item);
-                if ctx.state.supports_completion_documentation_resolve()
-                    && raw.get("data").is_some_and(|data| !data.is_null())
-                {
+                // Legacy clients can resolve detail/documentation without the
+                // later resolveSupport capability. Keep their native identity.
+                if raw.get("data").is_some_and(|data| !data.is_null()) {
                     item.data = Some(json!({ RESOLVE_DATA: {
                         "uri": ctx.uri, "revision": revision, "requestUri": uri, "item": raw,
                     }}));

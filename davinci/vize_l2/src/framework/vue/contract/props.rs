@@ -135,8 +135,16 @@ impl<'a> PropsDraft<'a> {
 pub(crate) struct RuntimeProps<'a> {
     pub(crate) props: Vec<Named<'a>>,
     pub(crate) unexpanded: Vec<Span>,
-    /// String keys whose text is not their source text (an escape).
-    pub(crate) escaped: Vec<Span>,
+    /// Escaped string keys: authored literal and original decoded identity.
+    /// A lone surrogate has no representable Rust identity. These keys remain
+    /// unexpanded in the authored-span-only component contract.
+    pub(crate) escaped: Vec<EscapedProp<'a>>,
+}
+
+#[derive(Debug)]
+pub(crate) struct EscapedProp<'a> {
+    pub(crate) literal: Span,
+    pub(crate) identity: Option<(&'a str, Span)>,
 }
 
 /// Reads a runtime props declaration (see [`runtime_entries`]). An options
@@ -176,15 +184,26 @@ pub(crate) fn runtime_props<'a>(
                 },
             });
         }
-        RuntimeEntry::Escaped(key) => read.escape(authored(key)),
+        RuntimeEntry::Escaped(literal) => read.escape(
+            authored(literal.span),
+            (!literal.lone_surrogates).then(|| {
+                (
+                    literal.value.as_str(),
+                    authored(oxc_span::Span::new(
+                        literal.span.start + 1,
+                        literal.span.end - 1,
+                    )),
+                )
+            }),
+        ),
         RuntimeEntry::Unread(span) => read.unexpanded.push(authored(span)),
     });
     read
 }
 
-impl RuntimeProps<'_> {
-    fn escape(&mut self, key: Span) {
-        self.escaped.push(key);
-        self.unexpanded.push(key);
+impl<'a> RuntimeProps<'a> {
+    fn escape(&mut self, literal: Span, identity: Option<(&'a str, Span)>) {
+        self.escaped.push(EscapedProp { literal, identity });
+        self.unexpanded.push(literal);
     }
 }

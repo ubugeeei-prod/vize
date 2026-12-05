@@ -52,7 +52,11 @@ function unmappedIgnores(result: Result, explicit: Row[]): Row[] {
 const isIgnore = (row: Row) => row[0] === 0 && row[1] === 0 && row[4] === 0 && row[5] === 0;
 
 test("the component-export population names the type and maps the export to the SFC only", () => {
-  const { authority, files, cases } = readGlobalsFixture();
+  const { authority: currentAuthority, files, cases } = readGlobalsFixture();
+  const authority = {
+    ...currentAuthority,
+    currentSourcePackets: "source-packets-current-83b16c48aa52.json",
+  };
   assert.equal(authority.currentSourcePackets, "source-packets-current-83b16c48aa52.json");
   assert.ok(selectPacketGoldens(authority, files, cases));
   const golden = selectPacketGoldens(

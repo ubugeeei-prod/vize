@@ -11,6 +11,7 @@ import {
   pinnedUshVersion,
   runtimeDependentBuilds,
   syncUshPrograms,
+  unusableUsh,
 } from "../../tools/support/ci/ush-programs.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -68,6 +69,19 @@ test("the flake input pins the ush release", () => {
   assert.equal(pinnedUshVersion(directory), "1.2.3");
   const unpinned = repository({ "flake.nix": 'url = "github:ubugeeei-prod/ush";\n' });
   assert.throws(() => pinnedUshVersion(unpinned), /release tag/u);
+});
+
+test("only the pinned ush compiles, and the refusal says where to get it", () => {
+  assert.equal(unusableUsh("0.19.0", "0.19.0"), undefined);
+  for (const [installed, found] of [
+    ["0.9.0", "ush 0.9.0 is on PATH"],
+    [undefined, "ush is not on PATH"],
+  ] as const) {
+    const reason = unusableUsh("0.19.0", installed) ?? "";
+    assert.ok(reason.includes(found), reason);
+    assert.match(reason, /nix develop/u);
+    assert.match(reason, /ush\/releases\/tag\/v0\.19\.0/u);
+  }
 });
 
 test("every committed program has its build", () => {

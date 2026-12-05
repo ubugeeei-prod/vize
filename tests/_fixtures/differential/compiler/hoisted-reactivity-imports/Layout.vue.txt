@@ -1,0 +1,6 @@
+<script setup>
+const count = r('雪🌸');
+const model = state({ value: 1 });
+import { ref as r, reactive as state } from 'vue';
+</script>
+<template><p>{{ count }}:{{ model.value }}</p></template>

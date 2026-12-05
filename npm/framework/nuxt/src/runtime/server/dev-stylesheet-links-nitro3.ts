@@ -1,5 +1,8 @@
 import { sanitizeNuxtDevStylesheetLinks } from "../../dev-html";
-import { devAssetBase } from "#vizejs/nuxt/dev-stylesheet-links-config";
+import { createServedFileProbe } from "../../dev-served-files";
+import { devAssetBase, devServedRoot } from "#vizejs/nuxt/dev-stylesheet-links-config";
+
+const servesFile = createServedFileProbe(devServedRoot);
 
 interface NuxtHtmlContext {
   head: string[];
@@ -11,6 +14,6 @@ interface NitroRenderHooks {
 // The Nuxt renderer owns these head fragments on Nitro 3, including streaming shells.
 export default function registerDevStylesheetLinks(nitroApp: NitroRenderHooks): void {
   nitroApp.hooks.hook("render:html", (html) => {
-    html.head = [sanitizeNuxtDevStylesheetLinks(html.head.join(""), devAssetBase)];
+    html.head = [sanitizeNuxtDevStylesheetLinks(html.head.join(""), devAssetBase, servesFile)];
   });
 }

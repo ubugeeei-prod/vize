@@ -47,22 +47,21 @@ pub(in crate::lsp_client) fn read(
         let file = path_to_typescript_name(&path);
         let params = json!({"snapshot":snapshot.handle,"project":project.id,"file":file});
         let derived_snapshots = client.dialect() == Some(ApiDialect::DerivedSnapshots);
-        // The already-owned handshake distinguishes native 7.0's single-file
-        // DTO from 7.1's files array. Never request project-wide data then filter.
-        let kind_params = match client.dialect() {
-            Some(ApiDialect::DerivedSnapshots) => {
-                json!({"snapshot":snapshot.handle,"project":project.id,"files":[file]})
-            }
-            _ => params.clone(),
-        };
         let kinds = required_kinds(&project.compiler_options)?;
         // A configured API snapshot need not include every editor buffer.
         // Prove this file's source ownership before asking any compiler kind.
         let mut texts = FxHashMap::<String, SnapshotText>::default();
-        texts.insert(
-            file.clone(),
-            read_snapshot_source(client, snapshot, project, &file, &params)?,
-        );
+        let (text, protocol7) = read_snapshot_source(client, snapshot, project, &file, &params)?;
+        texts.insert(file.clone(), text);
+        // The qualified protocol-7 host uses `files` even with the session
+        // snapshot dialect. Its strictly decoded owned SourceFile supplies that
+        // ABI evidence; a transport handshake alone does not. The single-file
+        // native-7.0 DTO stays unchanged. Never ask for all files then filter.
+        let kind_params = if protocol7 || derived_snapshots {
+            json!({"snapshot":snapshot.handle,"project":project.id,"files":[file]})
+        } else {
+            params.clone()
+        };
         let mut rows = Vec::new();
         for (method, phase) in kinds {
             checkpoint()?;
@@ -98,7 +97,7 @@ pub(in crate::lsp_client) fn read(
             }
             texts.insert(
                 name.into(),
-                read_snapshot_source(client, snapshot, project, name, &params)?,
+                read_snapshot_source(client, snapshot, project, name, &params)?.0,
             );
         }
         checkpoint()?;
@@ -127,7 +126,7 @@ fn read_snapshot_source(
     project: &ProjectResponse,
     name: &str,
     params: &Value,
-) -> Result<SnapshotText, Failure> {
+) -> Result<(SnapshotText, bool), Failure> {
     if !Path::new(name).is_absolute() || name.contains('\0') {
         return Err(Failure::Failed(cstr!("Invalid native source identity")));
     }
@@ -147,7 +146,10 @@ fn read_snapshot_source(
         }
     };
     super::trace_source(params, name, text);
-    SnapshotText::new(text).map_err(Failure::Failed)
+    let protocol7 = encoded.as_bytes().get(..4) == Some(&(7_u32 << 24).to_le_bytes());
+    SnapshotText::new(text)
+        .map(|text| (text, protocol7))
+        .map_err(Failure::Failed)
 }
 
 fn checkpoint() -> Result<(), Failure> {
@@ -189,5 +191,7 @@ fn classify(method: &str, error: CorsaError) -> Failure {
     }
 }
 
+#[cfg(all(test, unix))]
+mod protocol7_tests;
 #[cfg(test)]
 mod tests;
