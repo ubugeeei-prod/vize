@@ -325,7 +325,13 @@ export function withCurrentEcosystemPacket<T extends Receipt, R>(
     }
     write(); // Always retain the producing packet before any comparison or identity assertion.
     const environmentDigest = (env: NodeJS.ProcessEnv | undefined) =>
-      sha256(JSON.stringify(Object.entries(env ?? {}).sort()));
+      sha256(
+        JSON.stringify(
+          Object.entries(env ?? {}).sort(([left], [right]) =>
+            left < right ? -1 : left > right ? 1 : 0,
+          ),
+        ),
+      );
     assert.equal(
       environmentDigest(options.env),
       environmentDigest(originalEnvironment),

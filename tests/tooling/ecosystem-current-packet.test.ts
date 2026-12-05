@@ -251,8 +251,20 @@ test("ecosystem retains untouched raw output/programs/provider context before wh
       context.assertCurrent(compare());
     });
     assert.equal(
-      sha256(JSON.stringify(Object.entries(process.env).sort())),
-      sha256(JSON.stringify(Object.entries(environmentBefore).sort())),
+      sha256(
+        JSON.stringify(
+          Object.entries(process.env).sort(([left], [right]) =>
+            left < right ? -1 : left > right ? 1 : 0,
+          ),
+        ),
+      ),
+      sha256(
+        JSON.stringify(
+          Object.entries(environmentBefore).sort(([left], [right]) =>
+            left < right ? -1 : left > right ? 1 : 0,
+          ),
+        ),
+      ),
       "no process-global cache environment mutation",
     );
     assert.throws(() => closed!.assertCurrent(closed!.expectedText), /closed context/);
