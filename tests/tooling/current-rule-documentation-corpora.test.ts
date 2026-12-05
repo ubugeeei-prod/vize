@@ -359,3 +359,64 @@ await test("remaining CLI documentation contracts preserve all migration and ret
     /frozen rule documentation URL/u,
   );
 });
+
+await test("CSS boundary docs preserve every original whole packet and canonical stdout byte outside the exact references", () => {
+  const file = new URL(
+    "../_fixtures/differential/css-engine-boundary-cli-3295/expected.json",
+    import.meta.url,
+  );
+  const original = fs.readFileSync(file);
+  const frozen = JSON.parse(original.toString("utf8"));
+  const cases = Object.values(frozen.cases) as { messages: Record<string, unknown>[] }[][];
+  assert.equal(cases.length, 15);
+  let changed = 0;
+  for (const packet of cases) {
+    const saved = structuredClone(packet);
+    const current = currentRuleDocumentationPacket(packet);
+    for (const [fileIndex, row] of current.entries()) {
+      for (const [index, message] of row.messages.entries()) {
+        assert(["a11y/no-redundant-roles", "css/no-important"].includes(String(message.ruleId)));
+        assert.equal(
+          message.ruleDocsPath,
+          `docs/content/rules/reference/${String(message.ruleId).replace("/", "-")}.md`,
+        );
+        message.ruleDocsPath = packet[fileIndex].messages[index].ruleDocsPath;
+        changed++;
+      }
+    }
+    assert.deepEqual(
+      current,
+      saved,
+      "complete non-reference diagnostic fields, order and counters",
+    );
+    assert.deepEqual(packet, saved, "all historical expected objects stay untouched");
+    const stdout = JSON.stringify(packet, null, 2) + "\n";
+    const expected = stdout
+      .replaceAll(
+        "docs/content/rules/accessibility.md",
+        "docs/content/rules/reference/a11y-no-redundant-roles.md",
+      )
+      .replaceAll(
+        "docs/content/rules/musea-and-css.md",
+        "docs/content/rules/reference/css-no-important.md",
+      );
+    assert.equal(currentRuleDocumentationJson(stdout), expected);
+  }
+  assert.equal(changed, 9);
+  assert.deepEqual(fs.readFileSync(file), original);
+  for (const [ruleId, before] of [
+    ["a11y/no-redundant-roles", "accessibility"],
+    ["css/no-important", "musea-and-css"],
+  ]) {
+    const message = { ruleId, ruleDocsPath: `docs/content/rules/${before}.md`, severity: 1 };
+    for (const ruleDocsPath of [
+      "../foreign.md",
+      "docs/content/rules/index.md",
+      `docs/content/rules/reference/${ruleId.replace("/", "-")}.md`,
+    ])
+      assert.throws(
+        () => currentRuleDocumentationMessages([{ ...message, ruleDocsPath }]),
+        /frozen rule documentation URL/u,
+      );
+  }
+});

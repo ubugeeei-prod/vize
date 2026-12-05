@@ -287,6 +287,7 @@ fn call_compile_options(
     SfcCompileOptions {
         parse: SfcParseOptions::default(),
         script: ScriptCompileOptions {
+            props_destructure: shared.props_destructure,
             id: Some(filename.clone()),
             inline_template: shared.shape.standalone,
             is_ts: shared.is_ts,

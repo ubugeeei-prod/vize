@@ -40,6 +40,8 @@ mod open_document;
 mod project_contexts;
 mod semantic_tokens;
 mod state;
+#[cfg(test)]
+mod transport_tests;
 mod workspace_files;
 mod workspace_folder_events;
 mod workspace_symbols;
@@ -331,6 +333,16 @@ where
     }
 
     fn call(&mut self, request: Request) -> Self::Future {
+        // LSP reserves $/ methods for implementation-dependent notifications.
+        // Requests still require MethodNotFound; tower-lsp 0.20 otherwise
+        // suppresses that response and leaves the client's request pending.
+        if request.method().starts_with("$/")
+            && let Some(id) = request.id().cloned()
+        {
+            let response = Response::from_error(id, tower_lsp::jsonrpc::Error::method_not_found());
+            return async move { Ok(Some(response)) }.boxed();
+        }
+
         // Eglot represents the absent parameters of these unit-valued LSP
         // methods as JSON null. Keep tower-lsp's lifecycle handlers while
         // accepting that equivalent representation at the transport boundary.

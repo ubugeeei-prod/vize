@@ -209,3 +209,59 @@ fn all_mapper_options_reuse_one_prepared_plan() {
         assert_eq!(super::preparation_count(false) - before, 1);
     }
 }
+
+#[test]
+fn constraint_types_ignore_authored_defaults_and_keep_open_parameters_admissible() {
+    for (raw, expected) in [
+        ("T", "any"),
+        ("T = { id: number }", "any"),
+        (
+            "T extends Record<string, unknown> = { id: number }",
+            "Record<string, unknown>",
+        ),
+        (
+            "T, K extends keyof T",
+            "any, $Bound_T extends infer T extends $Bound_T ? (keyof T) : never",
+        ),
+        (
+            "T extends 'header' | 'footer', K extends T",
+            "'header' | 'footer', $Bound_T extends infer T extends $Bound_T ? (T) : never",
+        ),
+        (
+            "T extends 'header' | 'footer', K extends T, P extends `${K}-cell`",
+            "'header' | 'footer', $Bound_T extends infer T extends $Bound_T ? (T) : never, $Bound_K extends infer K extends $Bound_K ? (`${K}-cell`) : never",
+        ),
+        (
+            "K extends T, T extends 'header' | 'footer'",
+            "$Bound_T extends infer T extends $Bound_T ? (T) : never, 'header' | 'footer'",
+        ),
+        (
+            "T extends 'T', F extends <T>(value: T) => T",
+            "'T', <T>(value: T) => T",
+        ),
+        (
+            "T extends [U, U], U extends [T, T]",
+            "$Bound_U extends infer U extends $Bound_U ? ([U, U]) : never, [any, any]",
+        ),
+        (
+            "T extends 'header' | 'footer', K extends T extends 'header' ? 'head-cell' : 'foot-cell'",
+            "'header' | 'footer', $Bound_T extends infer T extends $Bound_T ? (T extends 'header' ? 'head-cell' : 'foot-cell') : never",
+        ),
+        (
+            "T extends { kind: 'header'; next?: T }, K extends T['kind']",
+            "{ kind: 'header'; next?: any }, $Bound_T extends infer T extends $Bound_T ? (T['kind']) : never",
+        ),
+    ] {
+        let plan = GenericParameters::parse(raw);
+        let aliases: Vec<_> = plan
+            .parameter_names()
+            .map(|name| vize_carton::cstr!("$Bound_{name}"))
+            .collect();
+        assert_eq!(
+            plan.constraint_types("any", &aliases)
+                .collect::<Vec<_>>()
+                .join(", "),
+            expected
+        );
+    }
+}

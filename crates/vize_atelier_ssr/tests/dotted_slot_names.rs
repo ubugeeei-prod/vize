@@ -90,7 +90,7 @@ fn dotted_slot_names_through_the_public_sfc_api() {
     .expect("compile");
     assert_eq!(result.errors.len(), 0, "{:?}", result.errors);
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(
-        "../../tests/_fixtures/differential/compiler/ssr-dotted-slot-names/module.expected.txt",
+        "../../tests/_fixtures/differential/compiler/ssr-dotted-slot-names/module.slot-scope-14442.expected.txt",
     );
     if std::env::var_os("VIZE_BLESS_DOTTED_SLOT_NAMES").is_some() {
         std::fs::write(&path, result.code.as_str()).expect("bless module");

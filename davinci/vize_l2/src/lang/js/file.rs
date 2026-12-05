@@ -183,6 +183,7 @@ impl<'a> L2IrProducer<'a> {
         if let Some(unit) = guard.facts().units.last() {
             observer.unit(unit);
         }
+        observer.imports(input.references.admitted().import_entries());
         if !input.profile.module
             || input
                 .references

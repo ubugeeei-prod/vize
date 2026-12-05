@@ -6,7 +6,7 @@ use crate::virtual_ts::{
     expressions::ComponentPropSource, helpers::to_camel_case, types::VizeMapping,
 };
 
-use super::super::context::ScopeGenContext;
+use super::super::context::{ScopeGenContext, ScopeMappings};
 use super::super::vif_guard::append_ignored_vif_guard_open;
 use super::SlotOutlet;
 use super::literal::append_slot_outlet_literal;
@@ -16,6 +16,7 @@ struct SlotOutletCheckContext<'a> {
     template_binding_access: &'a TemplateBindingAccess<'a>,
     source_context: ComponentPropSource<'a>,
     slots_type_ref: &'a str,
+    slot_name_type: Option<&'a str>,
     indent: &'a str,
     infer: bool,
 }
@@ -30,16 +31,21 @@ struct PayloadType {
 pub(super) fn emit_slot_outlet_helpers(
     ts: &mut crate::virtual_ts::TextBuf,
     slot_outlets_by_scope: &FxHashMap<u32, Vec<SlotOutlet>>,
+    check_names: bool,
+    name_helper: &str,
+    name_bounds: &[(String, String)],
 ) {
     let mut has_outlet = false;
     let mut needs_static_spread = false;
     let mut needs_dynamic_spread = false;
     let mut needs_key = false;
+    let mut needs_name_check = false;
     for outlet in slot_outlets_by_scope
         .values()
         .flat_map(|outlets| outlets.iter())
     {
         has_outlet = true;
+        needs_name_check |= check_names && !outlet.name_is_dynamic;
         if !outlet.spread_props.is_empty() {
             if outlet.name_is_dynamic {
                 needs_dynamic_spread = true;
@@ -65,6 +71,19 @@ pub(super) fn emit_slot_outlet_helpers(
         ts,
         "  function __vizeSlotOutlet<S>(slot: S): S extends () => infer R ? (props: {}) => R : NonNullable<S> { return slot as any; }\n",
     );
+    if needs_name_check {
+        // Structural bounds admit extra keys in their subtypes; scalar key
+        // constraints retain their exact literal/union surface.
+        ts.push_str("  type ");
+        ts.push_str(name_helper);
+        push_lib_text(
+            ts,
+            "<T> = unknown extends T ? any : T extends object ? T & Record<PropertyKey, unknown> : T;\n",
+        );
+        for (name, bound) in name_bounds {
+            append!(*ts, "  type {name} = {name_helper}<{bound}>;\n");
+        }
+    }
     // Payload aliases provide contextual typing for v-bind spreads.
     if needs_spread {
         ts.push_str("  type $SlotOutletFn = (...args: any[]) => any;\n");
@@ -121,7 +140,7 @@ pub(super) fn emit_slot_outlet_helpers(
 
 pub(in crate::virtual_ts::scope) fn generate_scope_slot_outlet_checks(
     ts: &mut crate::virtual_ts::TextBuf,
-    mappings: &mut Vec<VizeMapping>,
+    mappings: &mut ScopeMappings<'_>,
     scope_id: u32,
     ctx: &ScopeGenContext<'_, '_>,
     indent: &str,
@@ -147,6 +166,7 @@ pub(in crate::virtual_ts::scope) fn generate_scope_slot_outlet_checks(
                 &ctx.summary.scopes,
             ),
             slots_type_ref: ctx.slot_outlets.slots_type.as_str(),
+            slot_name_type: ctx.slot_outlets.name_type.as_deref(),
             indent,
             infer: ctx.slot_outlets.infer,
         },
@@ -158,7 +178,7 @@ pub(in crate::virtual_ts::scope) fn generate_scope_slot_outlet_checks(
 /// declared slots type otherwise.
 fn generate_slot_outlet_checks(
     ts: &mut crate::virtual_ts::TextBuf,
-    mappings: &mut Vec<VizeMapping>,
+    mappings: &mut ScopeMappings<'_>,
     scope_id: u32,
     ctx: SlotOutletCheckContext<'_>,
 ) {
@@ -167,6 +187,7 @@ fn generate_slot_outlet_checks(
         template_binding_access,
         source_context,
         slots_type_ref,
+        slot_name_type,
         indent,
         infer,
     } = ctx;
@@ -214,10 +235,19 @@ fn generate_slot_outlet_checks(
             }
             continue;
         }
+        let name_check_mapping = slot_name_type.and_then(|slots| {
+            append_static_slot_name_check(ts, outlet, source_context, slots, &expr_indent)
+        });
         append!(
             *ts,
-            "{expr_indent}__vizeSlotOutlet((undefined as unknown as {slots_type_ref})["
+            "{expr_indent}__vizeSlotOutlet((undefined as unknown as {slots_type_ref}"
         );
+        if !outlet.name_is_dynamic {
+            // Name validation owns missing keys. Keep existing slot functions
+            // exact while avoiding a second numeric-index error at this read.
+            push_lib_text(ts, " & Record<string, unknown>");
+        }
+        ts.push_str(")[");
         let payload_type = outlet_payload_type(outlet, slots_type_ref);
         let payload_type_gen_start = ts.len();
         if outlet.name_is_dynamic {
@@ -230,13 +260,15 @@ fn generate_slot_outlet_checks(
         if !outlet.name_is_dynamic
             && let Some(src_range) = outlet.name_source_range.clone()
         {
+            let source_name = (source_context.offset + src_range.start) as usize
+                ..(source_context.offset + src_range.end) as usize;
             mappings.push(VizeMapping {
                 gen_range: payload_type_gen_start + 1..name_gen_end - 1,
-                src_range: (source_context.offset + src_range.start) as usize
-                    ..(source_context.offset + src_range.end) as usize,
+                src_range: source_name,
                 sub_spans: Vec::new(),
             });
         }
+        mappings.diagnostics.extend(name_check_mapping);
         let literal_range = append_slot_outlet_literal(
             ts,
             mappings,
@@ -250,7 +282,10 @@ fn generate_slot_outlet_checks(
 
         let tag_src_start = (source_context.offset + outlet.start + 1) as usize;
         mappings.push(VizeMapping {
-            gen_range: literal_range,
+            // The payload members have their own mappings. A whole-literal atom
+            // overlaps them and is discarded by the mapper normalizer, hiding
+            // missing-property diagnostics that TypeScript anchors at `{`.
+            gen_range: literal_range.start..literal_range.start + 1,
             src_range: tag_src_start..tag_src_start + "slot".len(),
             sub_spans: Vec::new(),
         });
@@ -276,4 +311,41 @@ fn outlet_payload_type(outlet: &SlotOutlet, slots_type_ref: &str) -> PayloadType
     PayloadType {
         text: text.into_compact(),
     }
+}
+
+/// Validate static names against the exported contract's generic constraints.
+/// The payload still reads the exact invocation's slots: a mapped generic key
+/// must not be rejected merely because its parameter is not instantiated yet.
+fn append_static_slot_name_check(
+    ts: &mut crate::virtual_ts::TextBuf,
+    outlet: &SlotOutlet,
+    source_context: ComponentPropSource<'_>,
+    slots: &str,
+    indent: &str,
+) -> Option<VizeMapping> {
+    if outlet.name_is_dynamic {
+        return None;
+    }
+    let source_name = outlet
+        .name_source_range
+        .clone()
+        .unwrap_or(outlet.start + 1..outlet.start + 5);
+    // A type index stays checked with noImplicitAny disabled and delegates
+    // numeric string keys to TypeScript's own canonical index rules.
+    append!(
+        *ts,
+        "{indent}void (undefined as unknown as {{ [K in keyof {slots}]: unknown }}[/*__vizeSlotNameCheck__*/"
+    );
+    let name_start = ts.len();
+    crate::virtual_ts::helpers::push_ts_string_literal(ts, &outlet.name);
+    let name_end = ts.len();
+    ts.push_str("]);\n");
+    Some(VizeMapping {
+        // Keep the complete type-index owner. The diagnostics carrier excludes
+        // it from native carets, while the protocol retains an atomic range.
+        gen_range: name_start..name_end,
+        src_range: (source_context.offset + source_name.start) as usize
+            ..(source_context.offset + source_name.end) as usize,
+        sub_spans: Vec::new(),
+    })
 }

@@ -1,0 +1,60 @@
+import "../../lib/Actions.pkl" as ci
+
+name = "Development dependency inventory"
+`run-name` = "Dependency inventory @ ${{ github.sha }}"
+on {
+  schedule = new Listing { new Dynamic { cron = "53 7 * * 2" } }
+  workflow_dispatch = null
+  pull_request {
+    paths = List(
+      ".github/workflows/11-development-inventory.yml",
+      "tools/ci/workflows/11-development-inventory/**",
+      "tools/ci/commands/development-inventory.ts",
+      "tools/support/security/development-inventory.ts",
+      "tests/tooling/development-inventory.test.ts"
+    )
+  }
+}
+permissions { contents = "read" }
+env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true }
+concurrency {
+  group = "dependency-inventory-${{ github.event.pull_request.number || github.ref }}"
+  `cancel-in-progress` = true
+}
+jobs {
+  inventory {
+    name = "Record complete dependency advisories"
+    `runs-on` = "ubuntu-24.04"
+    `timeout-minutes` = 15
+    steps = new Listing {
+      ci.checkoutAt("${{ github.sha }}")
+      new Dynamic {
+        uses = ci.setupVp121
+        with {
+          version = ci.vpVersion
+          `node-version-file` = "package.json"
+          cache = true
+          `cache-save` = false
+          `run-install` = false
+        }
+      }
+      ci.command("Install frozen dependencies", "vp install --frozen-lockfile --prefer-offline")
+      new Dynamic {
+        name = "Record advisory matches without changing the production gate"
+        run = #"node tools/ci/commands/development-inventory.ts "$RUNNER_TEMP/dependency-inventory""#
+      }
+      new Dynamic {
+        name = "Retain complete audit and source receipts"
+        `if` = "always()"
+        uses = ci.uploadArtifact
+        with {
+          name = "dependency-inventory-${{ github.sha }}-${{ github.run_attempt }}"
+          path = "${{ runner.temp }}/dependency-inventory"
+          // A failed install can stop before collection creates its receipt directory.
+          `if-no-files-found` = "ignore"
+          `retention-days` = 30
+        }
+      }
+    }
+  }
+}

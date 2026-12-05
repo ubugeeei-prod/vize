@@ -1,0 +1,5 @@
+<script setup>
+const a = defineSlots()
+const b = defineSlots()
+</script>
+<template><p /></template>

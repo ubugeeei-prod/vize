@@ -1,0 +1,7 @@
+import { defineComponent } from 'vue'
+let options = { props: { open: Boolean }, setup(props) { props.open = false; return () => <button /> } }
+options = {} as any
+export default defineComponent(options)
+var twice = { props: { open: Boolean }, setup(props) { props.open = false; return null } }
+var twice = {}
+const other = defineComponent(twice)

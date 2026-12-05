@@ -1,0 +1,24 @@
+import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs } from "@vue/server-renderer"
+
+
+function ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+  _push(`<p${_ssrRenderAttrs(_attrs)}>${_ssrInterpolate($setup.count)}:${_ssrInterpolate($setup.model.value)}</p>`)
+}
+import { ref as r, reactive as state } from 'vue'
+
+
+export default {
+  __name: 'Layout',
+  ssrRender: ssrRender,
+  setup(__props, { expose: __expose }) {
+  __expose();
+
+const count = r('雪🌸');
+const model = state({ value: 1 });
+
+const __returned__ = { model, state, count, r }
+Object.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })
+return __returned__
+}
+
+}

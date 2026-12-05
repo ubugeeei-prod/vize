@@ -508,7 +508,7 @@ fn collect_script_block_diagnostics(
         .collect()
 }
 
-fn script_source_type(lang: Option<&str>) -> Option<SourceType> {
+pub(super) fn script_source_type(lang: Option<&str>) -> Option<SourceType> {
     let extension = match lang.map(|value| value.trim().to_ascii_lowercase()) {
         None => "js".to_string(),
         Some(value) if value.is_empty() => "js".to_string(),

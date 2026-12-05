@@ -3,6 +3,8 @@ use crate::diagnostic::Severity;
 use crate::linter::{LintResult, Linter};
 use crate::rule::{Rule, RuleCategory, RuleRegistry};
 
+mod object_assign_scope;
+mod props_object_local;
 mod script_mutations;
 mod template_handlers;
 mod template_scope;

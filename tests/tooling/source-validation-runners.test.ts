@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { parse } from "yaml";
+import { isScalar, parse, parseDocument } from "yaml";
 import {
   plannedSourceRunnerChanges,
   sourceRunnerChanges,
@@ -53,10 +53,15 @@ void test("live source checks use exactly the reviewed runner selectors and reta
 void test("history restoration refuses missing or duplicate jobs and unknown runner changes", () => {
   for (const row of sourceRunnerChanges) {
     const raw = read(row.workflow);
+    const selector = parseDocument(raw).getIn(["jobs", row.job, "runs-on"], true);
+    assert.ok(isScalar(selector) && selector.range);
+    assert.equal(selector.value, row.after);
+    const [start, end] = selector.range;
+    const unknownRunner = raw.slice(0, start) + "unreviewed-runner" + raw.slice(end);
     for (const changed of [
       raw.replace(new RegExp(`^  ${row.job}:\\n`, "m"), `  missing-${row.job}:\n`),
       raw + `\n  ${row.job}:\n    runs-on: ${row.after}\n`,
-      raw.replace(row.after, "unreviewed-runner"),
+      unknownRunner,
     ])
       assert.throws(() => sourceRunnersBefore(row.workflow, changed));
     assert.equal(sourceRunnersBefore("unowned.yml", raw), raw);

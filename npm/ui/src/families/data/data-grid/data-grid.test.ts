@@ -39,7 +39,7 @@ const Harness = defineComponent({
   props: {
     gridProps: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
     rows: { type: Array as PropType<readonly Person[]>, default: () => people },
-    log: { type: Array as PropType<string[]>, default: () => [] },
+    onLog: { type: Function as PropType<(entry: string) => void>, default: () => {} },
   },
   setup(props) {
     const rows = ref<readonly Person[]>(props.rows);
@@ -55,17 +55,15 @@ const Harness = defineComponent({
             getRowId: (row: Person) => row.id,
             ...props.gridProps,
             onCellEdit: (event: DataGridCellEditEvent<Person>) => {
-              props.log.push(`edit:${event.rowId}:${event.columnId}:${String(event.value)}`);
+              props.onLog(`edit:${event.rowId}:${event.columnId}:${String(event.value)}`);
               rows.value = rows.value.map((row) =>
                 row.id === event.rowId ? { ...row, [event.columnId]: event.value } : row,
               );
             },
             "onUpdate:selection": (value: readonly string[]) =>
-              props.log.push(`selection:${value.join(",")}`),
+              props.onLog(`selection:${value.join(",")}`),
             "onUpdate:sorting": (value: readonly { columnId: string; direction: string }[]) =>
-              props.log.push(
-                `sorting:${value.map((s) => `${s.columnId}-${s.direction}`).join(",")}`,
-              ),
+              props.onLog(`sorting:${value.map((s) => `${s.columnId}-${s.direction}`).join(",")}`),
           },
           {
             cell: (slot: DataGridCellSlotProps<Person, PersonColumn>) =>
@@ -82,7 +80,9 @@ const Harness = defineComponent({
 });
 
 function mountGrid(props: Record<string, unknown> = {}, log: string[] = []): InteractionHandle {
-  const handle = mountInteraction(Harness, { props: { gridProps: props, log } });
+  const handle = mountInteraction(Harness, {
+    props: { gridProps: props, onLog: (entry: string) => log.push(entry) },
+  });
   handles.push(handle);
   return handle;
 }

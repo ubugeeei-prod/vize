@@ -24,15 +24,15 @@ hero:
       text: "ベンチマーク"
       link: /ja/benchmarks.md
     - theme: alt
-      text: "Linux・15,000 SFC・Vize 最大並列: 46.3× 高速（比較: @vue/compiler-sfc (1T)）"
+      text: "Linux・15,000 SFC・1T: 4.9× 高速（比較: @vue/compiler-sfc (1T)）"
       link: /ja/benchmarks.md#sfc-compile
     # benchmark:hero:end
 features:
   - title: Vite+ から始める
     details: 既存のアプリに Vue コンパイラと検査タスクを追加します。ツールの設定は vite.config.ts で共有し、TypeScript の設定には tsconfig.json を使います。
     link: ja/getting-started.md
-  - title: Content Mapper で型チェックする
-    details: TypeScript 7.1 が Vize の mapper を tsc --runExternalCode で実行します。tsrs でも同じプロジェクトを実行できます。
+  - title: Vue をネイティブに型チェックする
+    details: tsrs または TypeScript 7.1 と Vize の Rust 製 Content Mapper で、script・template・props・slots・events を 1 つのプロジェクトとして検査します。
     link: ja/guide/content-mapper.md
   - title: 既存ツールから移行する
     details: 何が変わるかを確認し、対応するオプションを移して、変更前後の差分をそのままコピーできます。
@@ -53,18 +53,23 @@ features:
 
 ## ツールチェーンの構成
 
-どのツールも Vue ファイルを一度だけ解析し、その結果を共有します。1 つずつ導入できます。
+<picture>
+  <source media="(max-width: 767px)" srcset="/diagrams/vue-toolchain-mobile.svg" />
+  <img src="/diagrams/vue-toolchain.svg" alt="Vue ソースを Vize の Rust 基盤で扱い、コンパイル、lint、format、ネイティブ型チェック、LSP、Vite・Nuxt 連携を個別に導入する図。" style="width:100%;height:auto" />
+</picture>
 
-| ツール                   | 置き換え・併用の対象   | コマンド                | ガイド                                      |
-| ------------------------ | ---------------------- | ----------------------- | ------------------------------------------- |
-| コンパイラー             | `@vitejs/plugin-vue`   | `vp dev`、`vp build`    | [Vite プラグイン](./guide/vite-plugin.md)   |
-| リンター                 | `eslint-plugin-vue`    | `vize lint`             | [ルール](./rules/index.md)                  |
-| フォーマッター           | `.vue` 向けの Prettier | `vize fmt`              | [フォーマット](./guide/formatter.md)        |
-| 型チェッカー             | `vue-tsc`              | `tsc --runExternalCode` | [Content Mapper](./guide/content-mapper.md) |
-| 言語サーバー             | Vue - Official         | `vize lsp`              | [言語サーバー](./guide/language-server.md)  |
-| Vapor コンパイラー       | —                      | `vue.compiler.vapor`    | [Vapor モード](./guide/vapor.md)            |
-| コンポーネントギャラリー | Storybook              | `vize musea`            | [Musea](./guide/musea.md)                   |
-| アプリの健全性レポート   | —                      | `vize doctor`           | [Doctor](./guide/doctor.md)                 |
+コンパイル・lint・format・editor tooling は共通の Rust 基盤で動作します。1 つずつ導入できます。
+
+| ツール                   | 置き換え・併用の対象   | コマンド                                                | ガイド                                      |
+| ------------------------ | ---------------------- | ------------------------------------------------------- | ------------------------------------------- |
+| コンパイラー             | `@vitejs/plugin-vue`   | `vp dev`、`vp build`                                    | [Vite プラグイン](./guide/vite-plugin.md)   |
+| リンター                 | `eslint-plugin-vue`    | `vize lint`                                             | [ルール](./rules/index.md)                  |
+| フォーマッター           | `.vue` 向けの Prettier | `vize fmt`                                              | [フォーマット](./guide/formatter.md)        |
+| 型チェッカー             | `vue-tsc`              | `tsrs --runExternalCode` または `tsc --runExternalCode` | [Content Mapper](./guide/content-mapper.md) |
+| 言語サーバー             | Vue - Official         | `vize lsp`                                              | [言語サーバー](./guide/language-server.md)  |
+| Vapor コンパイラー       | —                      | `vue.compiler.vapor`                                    | [Vapor モード](./guide/vapor.md)            |
+| コンポーネントギャラリー | Storybook              | `vize musea`                                            | [Musea](./guide/musea.md)                   |
+| アプリの健全性レポート   | —                      | `vize doctor`                                           | [Doctor](./guide/doctor.md)                 |
 
 ## アプリに Vize を追加する
 

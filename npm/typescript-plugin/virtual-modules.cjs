@@ -138,10 +138,9 @@ function installVueVirtualModules(ts, info) {
     ...host,
     readFile,
     fileExists(candidate) {
-      return (
-        fileExists(candidate) ||
-        (/\.(?:vue|art)\.tsx?$/.test(candidate) && fileExists(candidate.replace(/\.tsx?$/, "")))
-      );
+      if (fileExists(candidate)) return true;
+      const source = candidate.replace(/(?:\.d)?(\.(?:vue|art))\.tsx?$/, "$1");
+      return source !== candidate && fileExists(source);
     },
   };
   // A spread omits Project prototype methods, such as its own current directory.
@@ -181,14 +180,16 @@ function installVueVirtualModules(ts, info) {
       redirectedReference,
       resolutionMode,
     ).resolvedModule;
-    const resolvedFileName = result?.resolvedFileName.replace(/(\.(?:vue|art))\.tsx?$/, "$1");
-    if (!isSfc(name)) return result;
-    // Respect a real declaration or TypeScript module selected by TypeScript,
-    // such as Card.d.vue.ts. Only our nonexistent .vue.ts probe is virtual.
+    const resolvedFileName = result?.resolvedFileName.replace(
+      /(?:\.d)?(\.(?:vue|art))\.tsx?$/,
+      "$1",
+    );
+    if (!isSfc(name) && !isSfc(resolvedFileName)) return result;
+    // Real declarations such as Card.d.vue.ts always win over virtual probes.
     if (result && !isSfc(result.resolvedFileName) && fileExists(result.resolvedFileName))
       return result;
     if (!resolvedFileName || !isSfc(resolvedFileName) || !fileExists(resolvedFileName))
-      return undefined;
+      return isSfc(name) ? undefined : result;
     return { ...result, resolvedFileName, extension: ts.Extension.Ts };
   }
   const previousLiterals = bind("resolveModuleNameLiterals");
@@ -213,10 +214,7 @@ function installVueVirtualModules(ts, info) {
     const mode = ts.isStringLiteralLike(token)
       ? ts.getModeForUsageLocation(sourceFile, token, settings)
       : imported.resolutionMode;
-    return (
-      (mode !== undefined && resolve(imported.fileName, sourceFile.fileName, undefined, mode)) ||
-      resolve(imported.fileName, sourceFile.fileName)
-    );
+    return resolve(imported.fileName, sourceFile.fileName, undefined, mode);
   };
   function projectVersion() {
     options();
@@ -265,12 +263,8 @@ function installVueVirtualModules(ts, info) {
           sourceFile && ts.getModeForUsageLocation
             ? ts.getModeForUsageLocation(sourceFile, literal, compilerOptions || options())
             : undefined;
-        // ESM performs no extension probing, so the virtual .vue.ts probe keeps the
-        // mode-less resolver when the selected import conditions find nothing.
-        const resolvedModule =
-          (mode !== undefined &&
-            resolve(literal.text, containingFile, redirectedReference, mode)) ||
-          resolve(literal.text, containingFile, redirectedReference);
+        // Virtual arbitrary-extension probes preserve the selected package condition.
+        const resolvedModule = resolve(literal.text, containingFile, redirectedReference, mode);
         return resolvedModule ? { resolvedModule } : prior[index] || { resolvedModule: undefined };
       });
     },

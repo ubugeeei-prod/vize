@@ -1,0 +1,3 @@
+import { defineComponent } from 'vue'
+import type { Component } from 'vue'
+export default defineComponent({ props: { open: Boolean }, setup(props) { props.open = false; return () => <button /> } }) satisfies Component

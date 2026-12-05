@@ -1,12 +1,17 @@
 import { describe, it, before } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { typecheckErrorsApp, requireVizeAndCorsaBins } from "../../_helpers/apps.ts";
 import { assertSnapshot } from "../../_helpers/snapshot.ts";
 import {
-  runVizeCheckJson,
+  readSnapshotSuccessor,
+  retainSnapshotObservation,
+} from "../../_helpers/check-snapshot-successors.ts";
+import {
+  runVizeCheckJsonWithReceipt,
   stringifyDiagnosticSnapshot,
   type VizeCheckJson,
 } from "../../_helpers/vize-check.ts";
@@ -17,7 +22,7 @@ const app = typecheckErrorsApp;
 const qualifiedEmitProps = 'import("vize:virtual-ts").__EmitProps<';
 // Ref shadows name the shared unwrap alias directly (#12431).
 const qualifiedTemplateRefUnwrap = 'import("vize:virtual-ts").$TemplateRefUnwrap';
-const currentReceipt = {
+const previousReceipt = {
   diagnosticSha256: "6b8cd236559e23b4795f404049af0ed5d6b3b9748b28fdd5867b74ebc3d43eef",
   emitHelperFiles: ["src/DefineEmitsMethodInterfaceError.vue", "src/EmitArgsMismatch.vue"],
   errorCount: 26,
@@ -67,15 +72,35 @@ const currentReceipt = {
     "src/WrongFunctionArgs.vue",
   ],
 } as const;
+const snapshotRepoRoot = path.resolve(__dirname, "../../..");
+const currentSnapshot = readSnapshotSuccessor(
+  snapshotRepoRoot,
+  "typecheck-errors",
+  previousReceipt,
+);
+const currentReceipt = currentSnapshot.receipt;
 
 describe(`${app.name} check (type checker)`, () => {
   before(requireVizeAndCorsaBins);
 
   it("vize check detects type errors", () => {
     const checkConfig = app.check!;
-    const parsed = runVizeCheckJson(checkConfig.cwd, checkConfig.patterns, {
+    const observation = runVizeCheckJsonWithReceipt(checkConfig.cwd, checkConfig.patterns, {
       showVirtualTs: true,
     });
+    const parsed = observation.parsed;
+    retainSnapshotObservation(snapshotRepoRoot, "typecheck-errors", {
+      ...observation,
+      cwd: checkConfig.cwd,
+    });
+    // Retain the complete original packet before an earlier contract guard can
+    // stop the test. Keep every diagnostic and snapshot assertion below intact.
+    const prettyOutput = stringifyDiagnosticSnapshot(parsed, checkConfig.cwd);
+    fs.mkdirSync(SNAPSHOT_DIR, { recursive: true });
+    fs.writeFileSync(
+      path.join(SNAPSHOT_DIR, `${currentSnapshot.snapshotName}.snap.actual`),
+      prettyOutput,
+    );
     console.log(`fileCount=${parsed.fileCount}, errorCount=${parsed.errorCount}`);
     assert.ok(parsed.fileCount > 0, "fileCount should be > 0");
     assert.ok(parsed.errorCount > 0, "errorCount should be > 0 (intentional type errors)");
@@ -162,8 +187,7 @@ describe(`${app.name} check (type checker)`, () => {
     assert.equal(templateRefVirtualTs.includes("Keep the authored Vue helper import"), false);
     assert.equal(templateRefVirtualTs.includes("\nvoid useTemplateRef;\n"), false);
 
-    const prettyOutput = stringifyDiagnosticSnapshot(parsed, checkConfig.cwd);
-    assertSnapshot(SNAPSHOT_DIR, `${app.name}-check`, prettyOutput);
+    assertSnapshot(SNAPSHOT_DIR, currentSnapshot.snapshotName, prettyOutput);
     assert.equal(
       sha256(prettyOutput),
       currentReceipt.snapshotSha256,

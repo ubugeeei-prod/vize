@@ -1,0 +1,5 @@
+<script setup>
+import { ref as \u0072 } from 'vue'
+const \u0063ount = r('雪🌸')
+</script>
+<template><p>{{ count }}</p></template>

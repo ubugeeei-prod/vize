@@ -19,11 +19,22 @@ export function mergeCompilerOptions(
     compilerConfig.mode ??
     (compatibility.scriptSetupInStandalone === true ? "function" : "module");
   const templateSyntax = options.templateSyntax ?? compilerConfig.templateSyntax ?? "standard";
+  const propsDestructure =
+    options.script?.propsDestructure ?? compilerConfig.script?.propsDestructure;
 
   return {
     ...options,
     ssr: options.ssr ?? compilerConfig.ssr ?? false,
     sourceMap: options.sourceMap ?? compilerConfig.sourceMap,
+    ...(compilerConfig.script === undefined && options.script === undefined
+      ? {}
+      : {
+          script: {
+            ...compilerConfig.script,
+            ...options.script,
+            ...(propsDestructure === undefined ? {} : { propsDestructure }),
+          },
+        }),
     ...resolveExperimentalCompilerOptions(options, compilerConfig, sharedConfig?.experimentals),
     customRenderer: options.customRenderer ?? compilerConfig.customRenderer ?? false,
     customElements: options.customElements ?? compilerConfig.customElements,

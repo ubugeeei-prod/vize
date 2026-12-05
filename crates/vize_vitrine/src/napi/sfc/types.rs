@@ -104,6 +104,8 @@ pub struct SfcCompileOptionsNapi {
     pub template_comments: Option<bool>,
     pub template_hoist_static: Option<bool>,
     pub template_prefix_identifiers: Option<bool>,
+    /// Reactive props destructuring: true (default), false, or "error".
+    pub props_destructure: Option<napi::bindgen_prelude::Either<bool, String>>,
     /// Inline the render function into `setup()` and keep the ES module.
     ///
     /// This is the production bundler shape. It does not rewrite imports onto a
@@ -261,6 +263,8 @@ pub struct BatchCompileOptionsNapi {
     pub template_comments: Option<bool>,
     pub template_hoist_static: Option<bool>,
     pub template_prefix_identifiers: Option<bool>,
+    /// Reactive props destructuring: true (default), false, or "error".
+    pub props_destructure: Option<napi::bindgen_prelude::Either<bool, String>>,
     /// Inline the render function into `setup()` and keep the ES module.
     pub inline_template: Option<bool>,
     /// Drop dev-only prop runtime types and `required` flags.

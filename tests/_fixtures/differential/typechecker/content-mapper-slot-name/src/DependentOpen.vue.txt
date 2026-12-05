@@ -1,0 +1,7 @@
+<script setup lang="ts" generic="T extends Record<string, unknown>, K extends keyof T">
+defineSlots<Record<`${K & string}-cell`, () => unknown>>()
+</script>
+<template>
+  <slot name="label-cell" />
+  <slot name="label-header" />
+</template>

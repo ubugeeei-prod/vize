@@ -26,23 +26,24 @@ exports.runSyntaxHighlightContributionSmoke = async function runSyntaxHighlightC
   assert.ok(artVueGrammarContribution, "missing art-vue grammar contribution");
 
   assert.equal(vueGrammarContribution.scopeName, "source.vue");
+  // Keys are the scopes the grammars assign to embedded block bodies; VS Code
+  // resolves the language at a position from them. Pug's language id is `jade`.
   assert.deepEqual(vueGrammarContribution.embeddedLanguages, {
-    "source.css": "css",
-    "source.css.less": "less",
-    "source.css.scss": "scss",
-    "source.graphql": "graphql",
-    "source.js": "javascript",
-    "source.js.jsx": "javascriptreact",
-    "source.json": "json",
-    "source.postcss": "postcss",
-    "source.sass": "sass",
-    "source.stylus": "stylus",
-    "source.ts": "typescript",
-    "source.toml": "toml",
-    "source.tsx": "typescriptreact",
-    "source.yaml": "yaml",
-    "text.html.basic": "html",
-    "text.pug": "pug",
+    "meta.embedded.block.css": "css",
+    "meta.embedded.block.graphql": "graphql",
+    "meta.embedded.block.javascript": "javascript",
+    "meta.embedded.block.json": "json",
+    "meta.embedded.block.jsx": "javascriptreact",
+    "meta.embedded.block.less": "less",
+    "meta.embedded.block.postcss": "postcss",
+    "meta.embedded.block.pug": "jade",
+    "meta.embedded.block.sass": "sass",
+    "meta.embedded.block.scss": "scss",
+    "meta.embedded.block.stylus": "stylus",
+    "meta.embedded.block.toml": "toml",
+    "meta.embedded.block.tsx": "typescriptreact",
+    "meta.embedded.block.typescript": "typescript",
+    "meta.embedded.block.yaml": "yaml",
   });
   assert.equal(artVueGrammarContribution.scopeName, "source.art-vue");
   assert.deepEqual(

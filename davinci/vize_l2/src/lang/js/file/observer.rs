@@ -47,6 +47,8 @@ pub struct SyntaxEvent<'a> {
 pub trait L2IrObserver<'a> {
     type Checkpoint;
     fn unit(&mut self, unit: &ScriptUnit);
+    /// Complete original parser imports, before any statement is observed.
+    fn imports(&mut self, _: &[oxc_syntax::module_record::ImportEntry<'a>]) {}
     fn statement(&mut self, event: StatementEvent<'_, 'a>);
     fn declared(&mut self, event: DeclaredEvent<'_, 'a>);
     fn checkpoint(&self) -> Self::Checkpoint;

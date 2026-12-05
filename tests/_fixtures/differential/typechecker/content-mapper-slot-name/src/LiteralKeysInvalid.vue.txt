@@ -1,0 +1,4 @@
+<script setup lang="ts" generic="Name extends 'header' | 'footer'">
+defineSlots<Record<Name, () => unknown>>()
+</script>
+<template><slot name="nope" /></template>

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="1142" viewBox="0 0 480 1142" role="img" aria-labelledby="title desc">
+<title id="title">Native Vue type checking</title>
+<desc id="desc">Same Vize mapper and normalized diagnostics. Seven fresh-cache runs per setting on Blacksmith. Bars normalize within each corpus. Default worker policies; CPU and memory are reported in the table.</desc>
+<style>:root{--ink:#121212;--muted:#5a5750;--rule:#c6c2b6;--paper:#f4f1e9}text{font:16px 'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP',system-ui,sans-serif;fill:var(--ink)}.headline{font-size:26px;font-weight:600;letter-spacing:-.5px}.label{font-size:20px;font-weight:600}.meta{font:13px 'JetBrains Mono',ui-monospace,monospace;fill:var(--muted)}.rule{stroke:var(--rule)}.bar{fill:var(--ink)}.baseline{fill:none;stroke:var(--muted)}.middle{fill:var(--muted)}.paper{fill:var(--paper)}@media(prefers-color-scheme:dark){:root{--ink:#e8e4dc;--muted:#aba79e;--rule:#4b4942;--paper:#141414}}</style>
+<rect class="paper" width="480" height="1142"/>
+<path class="rule" d="M24 16.5H456"/>
+<text class="headline" x="24" y="50">Native Vue type checking</text>
+<text class="meta" x="24" y="75">BLACKSMITH / 7 RUNS / SAME VIZE MAPPER</text>
+<text class="meta" x="24" y="96">SOURCE-BUILT ADDON / JS LAUNCHER / PINNED SOURCES</text>
+<text class="label" x="24" y="152">misskey frontend · 583 SFC</text>
+<text x="24" y="185">TypeScript 7.1 beta (native)</text>
+<text x="456" y="185" text-anchor="end">1,191 ms</text>
+<rect class="baseline" x="24" y="195" width="432.00" height="5"/>
+<text x="24" y="228">tsrs 0.20 · default</text>
+<text x="456" y="228" text-anchor="end">439 ms</text>
+<rect class="middle" x="24" y="238" width="159.23" height="5"/>
+<text x="24" y="271">tsrs 0.20 · --fast</text>
+<text x="456" y="271" text-anchor="end">280 ms</text>
+<rect class="middle" x="24" y="281" width="101.56" height="5"/>
+<text x="24" y="314">tsrs 0.23 · --fast</text>
+<text x="456" y="314" text-anchor="end">278 ms</text>
+<rect class="bar" x="24" y="324" width="100.84" height="5"/>
+<text class="meta" x="24" y="362">1,963 MATCHING NORMALIZED DIAGNOSTICS</text>
+<path class="rule" d="M24 374.5H456"/>
+<text class="label" x="24" y="396">n8n editor-ui · 1,113 SFC</text>
+<text x="24" y="429">TypeScript 7.1 beta (native)</text>
+<text x="456" y="429" text-anchor="end">2,786 ms</text>
+<rect class="baseline" x="24" y="439" width="432.00" height="5"/>
+<text x="24" y="472">tsrs 0.20 · default</text>
+<text x="456" y="472" text-anchor="end">1,021 ms</text>
+<rect class="middle" x="24" y="482" width="158.32" height="5"/>
+<text x="24" y="515">tsrs 0.20 · --fast</text>
+<text x="456" y="515" text-anchor="end">562 ms</text>
+<rect class="middle" x="24" y="525" width="87.14" height="5"/>
+<text x="24" y="558">tsrs 0.23 · --fast</text>
+<text x="456" y="558" text-anchor="end">562 ms</text>
+<rect class="bar" x="24" y="568" width="87.14" height="5"/>
+<text class="meta" x="24" y="606">10,438 MATCHING NORMALIZED DIAGNOSTICS</text>
+<path class="rule" d="M24 618.5H456"/>
+<text class="label" x="24" y="640">nuxt/ui src · 187 SFC</text>
+<text x="24" y="673">TypeScript 7.1 beta (native)</text>
+<text x="456" y="673" text-anchor="end">811 ms</text>
+<rect class="baseline" x="24" y="683" width="432.00" height="5"/>
+<text x="24" y="716">tsrs 0.20 · default</text>
+<text x="456" y="716" text-anchor="end">304 ms</text>
+<rect class="middle" x="24" y="726" width="161.93" height="5"/>
+<text x="24" y="759">tsrs 0.20 · --fast</text>
+<text x="456" y="759" text-anchor="end">213 ms</text>
+<rect class="middle" x="24" y="769" width="113.46" height="5"/>
+<text x="24" y="802">tsrs 0.23 · --fast</text>
+<text x="456" y="802" text-anchor="end">213 ms</text>
+<rect class="bar" x="24" y="812" width="113.46" height="5"/>
+<text class="meta" x="24" y="850">681 MATCHING NORMALIZED DIAGNOSTICS</text>
+<path class="rule" d="M24 862.5H456"/>
+<text class="label" x="24" y="884">reka-ui core · 455 SFC</text>
+<text x="24" y="917">TypeScript 7.1 beta (native)</text>
+<text x="456" y="917" text-anchor="end">668 ms</text>
+<rect class="baseline" x="24" y="927" width="432.00" height="5"/>
+<text x="24" y="960">tsrs 0.20 · default</text>
+<text x="456" y="960" text-anchor="end">283 ms</text>
+<rect class="middle" x="24" y="970" width="183.02" height="5"/>
+<text x="24" y="1003">tsrs 0.20 · --fast</text>
+<text x="456" y="1003" text-anchor="end">195 ms</text>
+<rect class="middle" x="24" y="1013" width="126.11" height="5"/>
+<text x="24" y="1046">tsrs 0.23 · --fast</text>
+<text x="456" y="1046" text-anchor="end">194 ms</text>
+<rect class="bar" x="24" y="1056" width="125.46" height="5"/>
+<text class="meta" x="24" y="1094">14 MATCHING NORMALIZED DIAGNOSTICS</text>
+<path class="rule" d="M24 1106.5H456"/>
+</svg>

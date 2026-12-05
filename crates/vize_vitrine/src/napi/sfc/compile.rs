@@ -95,6 +95,7 @@ fn compile_descriptor(
     let directive_contracts =
         crate::napi::plugin_plan::compile_directives(opts.plugin_plan.as_deref())?;
     let is_ts = opts.is_ts.unwrap_or(false);
+    let props_destructure = super::props_destructure::resolve(opts.props_destructure.as_ref())?;
     let source_map = opts.source_map.unwrap_or(false);
     let experimentals = ExperimentalTemplateOptions::from_compile(&opts);
     let template_syntax = resolve_template_syntax(opts.template_syntax.as_deref())
@@ -145,6 +146,7 @@ fn compile_descriptor(
             ..Default::default()
         },
         script: ScriptCompileOptions {
+            props_destructure,
             id: Some(filename.clone()),
             inline_template: shape.standalone,
             is_ts,

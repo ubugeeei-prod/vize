@@ -5,6 +5,7 @@ import { collectLinterAttempts } from "./linter-process.ts";
 import { expectedSfcReason } from "./linter-sfc-contract.ts";
 import { expectedInputLabelReason } from "./linter-input-label-contract.ts";
 import { expectedPlaceholderReason } from "./linter-placeholder-contract.ts";
+import { expectedInlineStyleReason } from "./linter-inline-style-contract.ts";
 
 export const NATIVE_APIS = ["--native-current-api", "--native-report", "--native-static-class"];
 
@@ -89,6 +90,7 @@ export function expectedNativeReason(fixture: any) {
   const rule = api === "--native-static-class" ? "vapor/prefer-static-class" : input.rule;
   if (rule === "a11y/form-control-has-label") return expectedInputLabelReason(input, api);
   if (rule === "a11y/placeholder-label-option") return expectedPlaceholderReason(input, api);
+  if (rule === "vue/no-inline-style") return expectedInlineStyleReason(input, api);
   if (rule !== "vue/component-file-name-casing")
     return { api, entry, kind: "UnprovidedRule", detail: `UnprovidedRule { rule: "${rule}" }` };
   return null;

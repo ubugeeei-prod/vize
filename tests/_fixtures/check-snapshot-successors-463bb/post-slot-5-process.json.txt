@@ -1,0 +1,28 @@
+{
+  "command": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin/node",
+  "argv": [
+    "--test",
+    "--test-concurrency=1",
+    "--test-reporter=tap",
+    "tests/snapshots/check/compiler-macros.ts",
+    "tests/snapshots/check/style-preprocessors.ts",
+    "tests/snapshots/check/typecheck-errors.ts",
+    "tests/snapshots/check/vue2-elm.ts"
+  ],
+  "cwd": "/home/runner/_work/vize/vize",
+  "status": 1,
+  "signal": null,
+  "error": null,
+  "receipt": {
+    "schema": "vize.differential.build",
+    "version": 1,
+    "recipe": "cargo build --profile ci -p vize --features legacy",
+    "sourceRevision": "5608aab169f9d69714073e0096a760518084e148",
+    "binaryPath": "target/ci/vize",
+    "binarySha256": "b6b62bf37e6f855d13fa212a0fc41ff5c8641b18d5d6aa9d0332b2d6dbf1aec5",
+    "cliVersion": "vize 0.474.0-dev"
+  },
+  "source": "25420d260b8c1aacb3c985be29f5beee07961afa",
+  "prHead": "ecb4d8eec145249f905fb3275dc755b7167c4f65",
+  "observer": "5608aab169f9d69714073e0096a760518084e148"
+}

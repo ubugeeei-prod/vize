@@ -38,6 +38,7 @@ mod experimentals;
 #[cfg(test)]
 mod page_meta_tests;
 mod parse;
+mod props_destructure;
 mod thread_pool;
 mod type_projects;
 mod type_resolution_batch;

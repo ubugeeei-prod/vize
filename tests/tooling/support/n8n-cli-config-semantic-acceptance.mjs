@@ -28,6 +28,7 @@ import {
   writeJson,
   sha256,
 } from "./n8n-cli-config-workspace.mjs";
+import { currentCliExpectation } from "./n8n-cli-current-expectation.ts";
 
 export async function runSemanticAcceptance({
   output,
@@ -153,7 +154,11 @@ export async function runSemanticAcceptance({
     }
     assert.deepEqual(
       actual.baseline,
-      sourceCase.cliExpectations,
+      currentCliExpectation(
+        sourceCase.cliExpectations,
+        provider.recorded.captures.flatMap(({ packets }) => packets),
+        inverse,
+      ),
       sourceCase.id + ": whole actual CLI envelope",
     );
     assert.deepEqual(actual.repeat, actual.baseline, sourceCase.id + ": complete repeat");

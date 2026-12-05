@@ -53,6 +53,7 @@ import { newNativeDocumentIdentityCases } from "./native-document-identity-fixtu
 import { newNativeIdentitySuccessor } from "./native-document-identity-successor.ts";
 import { newPatinaNativeIrApiCases } from "./patina-native-ir-api-fixtures.ts";
 import { newLevelConsumerCases } from "./level-consumer-fixtures.ts";
+import { nativeDtoCorrections } from "./snapshot-protocol7-fixtures.ts";
 
 export type Product = "compiler" | "formatter" | "linter" | "lsp" | "typechecker";
 type Side = "base" | "head";
@@ -118,6 +119,7 @@ interface Manifest {
   diagnosticPhaseCases?: unknown;
   rustApiCases?: unknown;
   levelConsumerCases?: unknown;
+  snapshotSourceCases?: unknown;
 }
 
 const manifestPath = (product: Product) => `tests/_fixtures/differential/${product}/manifest.json`;
@@ -286,15 +288,6 @@ function checkProduct(
             canonPaths,
           )
         : { ids: [] as string[], sources: new Set<string>() };
-    const currentObserver =
-      product === "typechecker"
-        ? currentNativeBetaDtoObserver(
-            canonPaths,
-            protocolPartition(before?.protocolCases, NATIVE_BETA_DTO_PROTOCOL_ID, true),
-            protocolPartition(manifest.protocolCases, NATIVE_BETA_DTO_PROTOCOL_ID, true),
-            readFile,
-          )
-        : { sources: new Set<string>(), evidence: null };
     const logical =
       product === "typechecker"
         ? newLogicalWorkspaceProtocolCases(
@@ -320,17 +313,14 @@ function checkProduct(
             identitySuccessor.historyRead,
           )
         : { ids: [] as string[], sources: new Set<string>() };
-    const dtoRequired =
-      product === "typechecker" &&
-      canonPaths.some(
-        (path) =>
-          nativeBetaDtoProtocolSource(path) &&
-          !phases.sources.has(path) &&
-          !currentObserver.sources.has(path) &&
-          !logical.sources.has(path) &&
-          !identity.sources.has(path) &&
-          !identitySuccessor.sources.has(path),
-      );
+    const { currentObserver, snapshot7, dtoRequired } = nativeDtoCorrections(
+      product,
+      before,
+      manifest,
+      readFile,
+      canonPaths,
+      [phases.sources, logical.sources, identity.sources, identitySuccessor.sources],
+    );
     const runtime = newNativeRuntimeCases(
       product,
       before?.runtimeCases,
@@ -356,6 +346,7 @@ function checkProduct(
               !logical.sources.has(path) &&
               !identity.sources.has(path) &&
               !identitySuccessor.sources.has(path) &&
+              !snapshot7.sources.has(path) &&
               !(dtoRegistered && nativeBetaDtoProtocolSource(path)) &&
               !(product === "typechecker" && nativeShutdownProtocolSource(path)),
           )
@@ -442,6 +433,7 @@ function checkProduct(
         ...phases.ids,
         ...identity.ids,
         ...identitySuccessor.ids,
+        ...snapshot7.ids,
       ],
       ...(currentObserver.evidence ? { currentObserverSuccessor: currentObserver.evidence } : {}),
     };

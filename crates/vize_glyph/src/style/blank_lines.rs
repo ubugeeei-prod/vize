@@ -17,9 +17,12 @@ pub(super) fn preserve_rule_layout(
     layout: Option<&super::rule_layout::RuleLayout>,
     protected: &str,
 ) -> String {
+    // Without an authored blank line to restore or a printed one to drop,
+    // the print already has the source's grouping.
     if layout.is_none()
         && (formatted.as_str().trim() == source
-            || !source.lines().any(|line| line.trim().is_empty()))
+            || !(source.lines().any(|line| line.trim().is_empty())
+                || contains_blank_line(&formatted)))
     {
         return formatted;
     }
@@ -53,15 +56,20 @@ pub(super) fn preserve_rule_layout(
                                 .is_some_and(|(original, parsed)| original == parsed)
                     });
                 values.observe(source, &authored, &target, rule_brace, &mut adjustments);
+                // A statement gap follows the source: an authored blank line
+                // stays one, and the blank lines the printer sets around a
+                // statement at-rule (`@apply`, `@tailwind`) are its own.
                 if previous_boundary
-                    && authored.depth > 0
                     && authored.parens == 0
                     && authored.brackets == 0
                     && authored.text != "}"
-                    && has_blank_line(authored.gap)
                     && target.gap.contains(['\r', '\n'])
                 {
-                    adjustments.push(Adjustment::new(&authored, &target, 2, false));
+                    let blank = has_blank_line(authored.gap);
+                    if blank || has_blank_line(target.gap) {
+                        let newlines = if blank { 2 } else { 1 };
+                        adjustments.push(Adjustment::new(&authored, &target, newlines, false));
+                    }
                 }
                 if previous_comma
                     || previous_close
@@ -208,6 +216,25 @@ impl Adjustment {
             value: false,
         }
     }
+}
+
+/// Whether `text` has a line of only spaces and tabs, whatever ends its lines.
+fn contains_blank_line(text: &str) -> bool {
+    let mut breaks = 0;
+    let mut previous_cr = false;
+    for byte in text.bytes() {
+        match byte {
+            b'\r' => breaks += 1,
+            b'\n' if !previous_cr => breaks += 1,
+            b'\n' | b' ' | b'\t' => {}
+            _ => breaks = 0,
+        }
+        if breaks == 2 {
+            return true;
+        }
+        previous_cr = byte == b'\r';
+    }
+    false
 }
 
 fn has_blank_line(gap: &str) -> bool {

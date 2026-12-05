@@ -1,0 +1,2 @@
+const a = b; const b = a;
+module.exports = a({ computed: { count() { readCount() } }, render() { return h('p', String(this.count)); } });

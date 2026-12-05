@@ -1,0 +1,438 @@
+{
+  "schema": "vize.vueTscQualifiedReference.v1",
+  "sourceProduct": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c",
+  "diagnosticSource": "802eebd8e0420f0e44506ff09a301cad5c91def6",
+  "run": 47493719228,
+  "job": 145591986847,
+  "artifact": 15921707568,
+  "qualification": "Independent raw oracle receipt and unchanged Vize product observations; no product code baseline replacement",
+  "binaryRelativePath": "tests/node_modules/.bin/vue-tsc",
+  "files": {
+    "oracle-observations.json.txt": "a0d2b88cb9d6cb158d2b3ba50bdbfd857f6728ca03d4de24c347fb1ae22d5e64",
+    "provider-provenance.json.txt": "2df1ff7c97b89aa7d9c87c1e4c8ab6dd6aa15b258d1173a2ce0b0eee5a35350a",
+    "loaded-packages.json.txt": "1a6ff28e50f1b4aa6e6530b2c1f0c417ea47040d761a1537f9c6dc3b5ca87fc7",
+    "source-inputs.json.txt": "3fe17077d6affd01acb6ca8d2e59c10ec250db77b0e8e460c7119e3843e9a289",
+    "product-observations.json.txt": "ab13848f74cae796f52b3e62bfb455e34fabab1f5eeb3be802fc5453d7bd5f27",
+    "product-binaries.json.txt": "8f211e90f949f6ea60fc2863bba8a99fc9202c6c12f975fbd5f4552efe534daa"
+  },
+  "providers": [
+    {
+      "name": "vue-tsc",
+      "resolveFrom": "tests",
+      "version": "3.3.14",
+      "packageSha256": "67735278837919c44599f777ecc70f11f5b8bebdb2a789dff41a525bcc67f99c",
+      "files": [
+        {
+          "path": "bin/vue-tsc.js",
+          "sha256": "8abac3bc0ab3cec75fe48dcb893d4afb0906a76447e52fceb9294309a9d35dba"
+        },
+        {
+          "path": "index.js",
+          "sha256": "0f0f68f475387c75e35592f7816e1409a8c7bc2c1ff825a02f532235722a5b41"
+        }
+      ]
+    },
+    {
+      "name": "@vue/language-core",
+      "resolveFrom": "vue-tsc",
+      "version": "3.3.14",
+      "packageSha256": "0d3d28c5e59e52a1a92dd90ffde69c5d03328ce4cb3b61937e9d93d3b4bb0ad0",
+      "files": [
+        {
+          "path": "index.js",
+          "sha256": "2d5ca9f62563f10b90ffe66a90148e7c1c7b806bc3b6780ad3c71b1e5a9d4ea8"
+        },
+        {
+          "path": "lib/codegen/codeFeatures.js",
+          "sha256": "1d9e3d800499ddf8f4f8ede2c0d3f3c6a73984f81049fa4c92df520ebd56cd50"
+        },
+        {
+          "path": "lib/codegen/template/index.js",
+          "sha256": "95a059043ba92bb7d1bf4865ea225c7b98c0bd92afe114ea1be34708fe74baec"
+        },
+        {
+          "path": "lib/codegen/names.js",
+          "sha256": "259ef01e2f86362cde63d41e0e9fa8db7ed5839eba5d2716513dccf259872e83"
+        },
+        {
+          "path": "lib/codegen/utils/index.js",
+          "sha256": "d7936a4b0c7a8bc29c9a9c5a53c3899b4016e65fd4d74825b524fc23219195fe"
+        },
+        {
+          "path": "lib/codegen/utils/boundary.js",
+          "sha256": "13b80cb987ce91312a861727d75e250f66f65518528d2f32743a600f03cca0c4"
+        },
+        {
+          "path": "lib/codegen/template/context.js",
+          "sha256": "6afe8058f481a2ddacb9df2789ac9cb422543a1a1f74c58d373bfbff19829eea"
+        },
+        {
+          "path": "lib/codegen/utils/camelized.js",
+          "sha256": "3a51801a00dfe820944658ec7b4a24ddfed2bef53ede1a74b08b970709058a01"
+        },
+        {
+          "path": "lib/codegen/template/objectProperty.js",
+          "sha256": "5bbaef22970e99e9f1e67e5c8acac56ffce1c847350958c22e6b849c52b596e9"
+        },
+        {
+          "path": "lib/codegen/utils/stringLiteralKey.js",
+          "sha256": "a4d2c4d67d23a9b3fac681d54b8cd52ef2fbcc7db3e541d2a60a8e7175336817"
+        },
+        {
+          "path": "lib/codegen/template/interpolation.js",
+          "sha256": "c8afeb3f67be7e2c56a1164583fb5a35bbe4c7115984aa4239f6645496001653"
+        },
+        {
+          "path": "lib/utils/shared.js",
+          "sha256": "7b40aaad3ef7cba9b91e85091c74e2d3a3bff5b8c8bf648a82a3744a5afab994"
+        },
+        {
+          "path": "lib/codegen/template/bindingReferences.js",
+          "sha256": "04998bd7cce9578322f359a9f499ec3193ea1ce75ffbf50d21ace87ea12078fa"
+        },
+        {
+          "path": "lib/utils/collectBindings.js",
+          "sha256": "170938bfad352c2e68317fc4dd9e3d264d7ee0f962246968d23b14f0732a1d2b"
+        },
+        {
+          "path": "lib/codegen/template/styleScopedClasses.js",
+          "sha256": "db4be7de5894145e9c525784442b6e9aaffe0be823df5432df7f98f31be1e3f8"
+        },
+        {
+          "path": "lib/codegen/utils/escaped.js",
+          "sha256": "6eca3a727bc0e4e29d4d377e7edab7fff0fad737e1337bdf9a9e59745323b42c"
+        },
+        {
+          "path": "lib/codegen/template/templateChild.js",
+          "sha256": "e8f3d16c820b9bf512e7e0ac154f060a69ffb29685e7fde5c226b2c24645124f"
+        },
+        {
+          "path": "lib/codegen/template/element.js",
+          "sha256": "a566368ba51ee193dfe9ce947635be05bb85bf6216463be85a1b974f0c78037f"
+        },
+        {
+          "path": "lib/codegen/inlayHints.js",
+          "sha256": "0a7ba11eb14406452741c68fbf59c0b1e21462e12dcd602e5074d492149b350a"
+        },
+        {
+          "path": "lib/codegen/template/elementDirectives.js",
+          "sha256": "2ee037457c822a84f2f80ff63ff742958f7f789341d1d2df8a9a6e3f98d1d44f"
+        },
+        {
+          "path": "lib/codegen/template/elementProps.js",
+          "sha256": "383b8bfbeecf5b69930b2aad9eebd5cd229bbdc5aecd90b5f4dccb3d7e9af80b"
+        },
+        {
+          "path": "lib/codegen/utils/unicode.js",
+          "sha256": "d4b898dda5d130ffc31fbbb050e5ab151308404158f1e8c403d05c297fe00558"
+        },
+        {
+          "path": "lib/codegen/template/elementEvents.js",
+          "sha256": "7f3140d4922a6e0bca87771f2502b94c5f8f9afd1981d8bc288717c25ced40ef"
+        },
+        {
+          "path": "lib/parsers/utils.js",
+          "sha256": "087c9ac1a121180ee93552e9e3ec65d3a41f54eb070bea96a64148b6693c465d"
+        },
+        {
+          "path": "lib/codegen/template/propertyAccess.js",
+          "sha256": "b1abb544eab2eee709a278ba590d36c711478411b3a57e1d796409b6a6b19df4"
+        },
+        {
+          "path": "lib/codegen/template/vSlot.js",
+          "sha256": "07b0722f75f46852591c22e93611cd4944aaa6c77769982414cf504ed079b7c8"
+        },
+        {
+          "path": "lib/codegen/template/slotOutlet.js",
+          "sha256": "a6c5ed4e178f4d76560d787003ae3a23269246e339cab274eb2078bbd86ce92d"
+        },
+        {
+          "path": "lib/codegen/template/vFor.js",
+          "sha256": "8150819b941d1482b78325c9ddd9786babc0657291797c93d9c176ff7f108946"
+        },
+        {
+          "path": "lib/codegen/template/vIf.js",
+          "sha256": "e543b0b23ae864c7a87902e2b3b63d677856b83131358c1bf7eaba60bdf850cc"
+        },
+        {
+          "path": "lib/compilerOptions.js",
+          "sha256": "5e1b79d23bf77e3f839ddb457caa7d2a7e994de59754661e99bad3d7f496bc35"
+        },
+        {
+          "path": "lib/languagePlugin.js",
+          "sha256": "99d8fedf846200e0956db67df2d8580b337f1d17fe1f7fd4be24f459cf5c7392"
+        },
+        {
+          "path": "lib/plugins.js",
+          "sha256": "c6d8027fe8cd3c40d2378e59d816e523f0e639463781ad531d7cabd22f657441"
+        },
+        {
+          "path": "lib/plugins/file-html.js",
+          "sha256": "12e71e6c26c9b3bc52f2eac7ea517f2be62ca56ee35a15df77f3a2d7ae865929"
+        },
+        {
+          "path": "lib/plugins/file-md.js",
+          "sha256": "5b2e81c28fd50d8f4fce089f8376dae68ebfd0fe1af489b255550bcbd78cf49a"
+        },
+        {
+          "path": "lib/utils/buildMappings.js",
+          "sha256": "cd89b331ab6f02597dc2a627f3a820a18c85596c723b06a0f2d13392c865f897"
+        },
+        {
+          "path": "lib/utils/parseSfc.js",
+          "sha256": "a7a3a834a9e69b9b7b0461363aa72aff6614a562a5ab0874bd823f6578ed844f"
+        },
+        {
+          "path": "lib/plugins/file-vue.js",
+          "sha256": "83a21cccb8b8dabfceafac56223e430d06a5cb591fbf2ef89a309874dedc1020"
+        },
+        {
+          "path": "lib/plugins/vue-root-tags.js",
+          "sha256": "7174d153ef0f5680a07ca624ad5ff8091709646bdafcae9cc77ab7688ffd85cb"
+        },
+        {
+          "path": "lib/plugins/vue-script-js.js",
+          "sha256": "f04896c46c04403745f46331335690e35eef7d67289aa1e686ee352db9618e74"
+        },
+        {
+          "path": "lib/plugins/vue-sfc-customblocks.js",
+          "sha256": "7c882f24ac8e1bd71e8a4267391af8f7b5375eaba1ddbb5c6e92214fe82276b0"
+        },
+        {
+          "path": "lib/plugins/vue-sfc-scripts.js",
+          "sha256": "486e081f527c0749a046f218df8d0779c27926851d1522b196e0b261ea03a006"
+        },
+        {
+          "path": "lib/plugins/vue-sfc-styles.js",
+          "sha256": "376c9ce0e5243e74c5e0b5950b0c63b6ca4ed658c4919e3be90612d7fa7813fe"
+        },
+        {
+          "path": "lib/plugins/vue-sfc-template.js",
+          "sha256": "dfe7bce980fb51e6fe21582e180994d9b8fd200da89928c75ee81d77462cee2c"
+        },
+        {
+          "path": "lib/plugins/vue-style-css.js",
+          "sha256": "99f256c7ea6a08015a04929aaac4092278feef196a453617ef9dc441295514c6"
+        },
+        {
+          "path": "lib/plugins/vue-template-html.js",
+          "sha256": "70e4067ae9973ef75d70e387908665251ad7b6866ba13fdba05ffbe66c9a8c29"
+        },
+        {
+          "path": "lib/template/compile.js",
+          "sha256": "74845ba69ab611681b6382c765586887414d04ca6bc12f6ec50c92679d573ad5"
+        },
+        {
+          "path": "lib/template/transforms/transformElement.js",
+          "sha256": "3ae78d58541605bc81c3e964b66282dc35e311049710f9a0b443401cc6b1e125"
+        },
+        {
+          "path": "lib/template/transforms/transformText.js",
+          "sha256": "e0676bc396ecbddcb6842acf4c51b5e226f0081b1af03b53b1492414ff4a0bef"
+        },
+        {
+          "path": "lib/template/transforms/vFor.js",
+          "sha256": "2b2daee380a82030708ab11e1f748d9d485a767e92544d2383a453105c6d5249"
+        },
+        {
+          "path": "lib/template/utils.js",
+          "sha256": "f3f96a8b504f7065424205aaafb1ecb5c6675a7674e0ff9be404576f74f56d3c"
+        },
+        {
+          "path": "lib/template/transforms/vIf.js",
+          "sha256": "4df1b6f188c11ef2d4819c927bfe9938b86002c81ff3a9398d7e8d739e2f195b"
+        },
+        {
+          "path": "lib/plugins/vue-template-inline-css.js",
+          "sha256": "1e57ea7846fa3b181125dae518400b1977f6ca844ad4fa7de6f9221e0fe93d17"
+        },
+        {
+          "path": "lib/utils/forEachTemplateNode.js",
+          "sha256": "4a98767b8c7718febbbd0ebd4085611a6e503346dc55687fff8cbda4c93876cc"
+        },
+        {
+          "path": "lib/plugins/vue-template-inline-ts.js",
+          "sha256": "0185984f425f60fd1f59a9ff37507beac2ca541f0b618f5495762bbfdab92f31"
+        },
+        {
+          "path": "lib/plugins/vue-tsx.js",
+          "sha256": "d14b3fe8bcd8ac6fe0e170d64dc2e345808c28462d65fd469ac3791ba8cadcf8"
+        },
+        {
+          "path": "lib/codegen/script/index.js",
+          "sha256": "8d9a2e155d113e6d5734729100cc1c8dc75500fb2db9f39f591425001c5a5327"
+        },
+        {
+          "path": "lib/codegen/script/context.js",
+          "sha256": "1fd44a40b899a40fee8212da266ea2e892e60aeddb84640229ab5ce3793161e7"
+        },
+        {
+          "path": "lib/codegen/localTypes.js",
+          "sha256": "4e0c9cbcf57e641e706d2ceb1da10da7d04e083cbe065ad702565d133dc0fe78"
+        },
+        {
+          "path": "lib/codegen/script/scriptSetup.js",
+          "sha256": "d3db03b4131d4faca008c6dab0751d6874b469e4a1f6357041708cb1abd8a66e"
+        },
+        {
+          "path": "lib/codegen/utils/transform.js",
+          "sha256": "c27f4bd826a75299d6f67088a4b9fb4e4490abc2a59c2e5152810332d957bc16"
+        },
+        {
+          "path": "lib/codegen/script/component.js",
+          "sha256": "59fb4f0b79a75b07e2887b3c10d991e8fa69b601eeefcff9439ba2d7612eda87"
+        },
+        {
+          "path": "lib/codegen/utils/merge.js",
+          "sha256": "d93723bf0756af341735839b08f091b5be2e44f7f8f57409ed0ee04431a580b5"
+        },
+        {
+          "path": "lib/codegen/script/template.js",
+          "sha256": "4666e29ffaaaf49e3b2c1e7e79b4a772e522eee974d0d80efa66b922c6e04d06"
+        },
+        {
+          "path": "lib/codegen/style/index.js",
+          "sha256": "256e8b00055b9fa3611400b3b4dba3c37e025a267f06cc214a124a11b2c38e23"
+        },
+        {
+          "path": "lib/codegen/style/modules.js",
+          "sha256": "f02555b918862314cc52e69dc9c8e04a090b9fb03f63d0477a1c4c77728b5643"
+        },
+        {
+          "path": "lib/codegen/style/common.js",
+          "sha256": "fdd6e24284538b9d3ec394e613c97141dbaada11158e0df6b51d9b2291b5eeb2"
+        },
+        {
+          "path": "lib/codegen/style/scopedClasses.js",
+          "sha256": "440e562d16927553a972252a7421d3db43cab49461206d5d97530d01da34b627"
+        },
+        {
+          "path": "lib/parsers/scriptRanges.js",
+          "sha256": "363c525c053c84a95dba45e0357d0997bf8d66cc34907da11d7457db7fcc8150"
+        },
+        {
+          "path": "lib/parsers/scriptSetupRanges.js",
+          "sha256": "f2ad069240f615a0eae2e855e70ab89c6efffb89267f77e831015124788025df"
+        },
+        {
+          "path": "lib/parsers/vueCompilerOptions.js",
+          "sha256": "d5f76b962d8d825cd5418813d5081fe9f72b1800bc9f179db4b41e8d92973a25"
+        },
+        {
+          "path": "lib/utils/signals.js",
+          "sha256": "cd1657820d0e9500892191ff361756096e9cdefe27794d610f54cca69ff3bc92"
+        },
+        {
+          "path": "lib/types.js",
+          "sha256": "5d8fceaf51f69395b5566e017985e7b986f7cbe0838e37d0e50b2a78ecdfc976"
+        },
+        {
+          "path": "lib/virtualCode/index.js",
+          "sha256": "efcde0b251cb5c15ff060443c5215a2fa5571c9ccff733019fc5005274d97c0a"
+        },
+        {
+          "path": "lib/virtualCode/embeddedCodes.js",
+          "sha256": "815596ce9cbd69b7f438d2ab69a544ad4c0cf235eb9a709823b0c01ad3628e56"
+        },
+        {
+          "path": "lib/virtualCode/ir.js",
+          "sha256": "2d85659966223136f30bcfa9187c4302cd7a8a7625435d9e5a602398d41ace21"
+        }
+      ]
+    },
+    {
+      "name": "@vue/compiler-dom",
+      "resolveFrom": "@vue/language-core",
+      "version": "3.5.45",
+      "packageSha256": "d7a3737c0d23429c02b8573fd912469a48dff1b5485a7f1c8565692a6f196130",
+      "files": [
+        {
+          "path": "index.js",
+          "sha256": "21407fc5cebe255208627dd039f2284156be88abbd9123281a79581d349b48c1"
+        },
+        {
+          "path": "dist/compiler-dom.cjs.js",
+          "sha256": "54bf0068f97adb1e2cfeabfd381a7611326b9b4bda6a704b0b3c548f297d8b90"
+        }
+      ]
+    },
+    {
+      "name": "@vue/shared",
+      "resolveFrom": "@vue/compiler-dom",
+      "version": "3.5.45",
+      "packageSha256": "971d480a55128b7bfc217935b5530c3a1e8ab9ae6dcb1bea186f3bc386c06bb4",
+      "files": [
+        {
+          "path": "index.js",
+          "sha256": "22aeabedc1f2782f67b05c54df4382d4e52a0e0c384ff02349372e2acd9974ed"
+        },
+        {
+          "path": "dist/shared.cjs.js",
+          "sha256": "5b623d0674d5f97fc844025659d9891eb6cd2d0c3dde9980a29ff9c59cb56a0e"
+        }
+      ]
+    },
+    {
+      "name": "typescript",
+      "resolveFrom": "vue-tsc",
+      "version": "6.0.3",
+      "packageSha256": "9332e97c30d3e53ed54910b89207ed657fb444066484df6e5b6965bf130865e9",
+      "files": [
+        {
+          "path": "package.json",
+          "sha256": "9332e97c30d3e53ed54910b89207ed657fb444066484df6e5b6965bf130865e9"
+        },
+        {
+          "path": "lib/typescript.js",
+          "sha256": "569177652966bd528c319171c7dd22860dbf72bde116cbc4f644f1d02bb12e39"
+        },
+        {
+          "path": "bin/tsc",
+          "sha256": "8d5fa5bd883fec0979fc2004f1fe1d99aef40570155d550eadc0b03b55513bf0"
+        },
+        {
+          "path": "bin/tsserver",
+          "sha256": "a088f0c3419bcb2f7b860ad42e4c9f25ead067eda70af6a10d0a7d453954aada"
+        }
+      ]
+    },
+    {
+      "name": "vue",
+      "resolveFrom": "workspaceVueTypes",
+      "version": "3.6.0-beta.10",
+      "packageSha256": "cee6c3f39c78ad85415fa0afbfd19fd3f9fdee0f04d92f1d33ce1fcc3ad757b9",
+      "files": [
+        {
+          "path": "index.js",
+          "sha256": "a5287f6056bc5c2c569d318063ee043f55a0d323fa7262f64456d58fd574f928"
+        },
+        {
+          "path": "compiler-sfc/index.d.ts",
+          "sha256": "3feec212c0aeb91e5a6e62caaf9f128954590210f8c302910ea377c088f6b61a"
+        },
+        {
+          "path": "dist/vue.d.ts",
+          "sha256": "cbc939cd9351f7e21a265536da5d5a0ad132a555b43687e64819722761f4dfd0"
+        },
+        {
+          "path": "jsx-runtime/index.d.ts",
+          "sha256": "fabb9bfbf17766b41252ca4234d3b9bcead54493960abe8600b98bf6ac30ff20"
+        },
+        {
+          "path": "jsx.d.ts",
+          "sha256": "eefbaf0e9b2c49e824ef97731ffb47cac6e2d63515a30ef4de6ea08ec995aaac"
+        },
+        {
+          "path": "server-renderer/index.d.ts",
+          "sha256": "ddf4fc11a9d155f1d58084838ad0eb640d38b6b7724fac14a1e782efaaa2966c"
+        }
+      ]
+    }
+  ],
+  "unchangedScenarioCount": 7,
+  "changedScenarioIds": [
+    "checkJs: checkJs opts the same JavaScript SFC back in",
+    "checkJs: a leading @ts-check pragma opts a single block back in",
+    "templateRef: plain { value } constant"
+  ]
+}
