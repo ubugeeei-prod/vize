@@ -42,8 +42,12 @@ function assertParenthesisTransition(before: Transform, current: Transform) {
   return atoms;
 }
 
-test("10617 current packets add only the independently observed 11675 diagnostic delimiters", () => {
-  const { authority, files, cases } = readGlobalsFixture();
+test("the historical 11675 population adds only the observed diagnostic delimiters", () => {
+  const { authority: currentAuthority, files, cases } = readGlobalsFixture();
+  const authority = {
+    ...currentAuthority,
+    currentSourcePackets: "source-packets-current-83b16c48aa52.json",
+  };
   const previousName = "source-packets-current-2d46a96fbefd.json";
   const before = selectPacketGoldens(
     { ...authority, currentSourcePackets: previousName },
