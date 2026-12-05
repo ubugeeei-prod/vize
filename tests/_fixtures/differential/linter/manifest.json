@@ -27184,6 +27184,36 @@
             "path": "DestructuredDeep.tsx.txt",
             "role": "destructured-member-mutation-control",
             "sha256": "45fe0b88bff8eb0871a73ffbc05e3d4935e2d56b4ea3bb382fb51d16632bc661"
+          },
+          {
+            "path": "Namespace.tsx.txt",
+            "role": "factory-import-ownership-control",
+            "sha256": "d701cd2a304ba9bb6e1a69622836532a7da946e44200816b24865c88588823f8"
+          },
+          {
+            "path": "QuotedNamespace.tsx.txt",
+            "role": "factory-import-ownership-control",
+            "sha256": "d9ade11ba16e0c7a844f3f643fa319af9903f4452f2d547200a7771de187dd44"
+          },
+          {
+            "path": "ForeignNamespace.tsx.txt",
+            "role": "factory-import-ownership-control",
+            "sha256": "524a7e820c5d4f5b35d6c104887829f2e3fa6a4088649767cc015de2f4e26ce7"
+          },
+          {
+            "path": "LocalNamespace.tsx.txt",
+            "role": "factory-import-ownership-control",
+            "sha256": "2cf8cf76a91c92ca74653c65630cc1d737779b0e31261aeb8b79ad863ceb2270"
+          },
+          {
+            "path": "RestCopy.tsx.txt",
+            "role": "ordinary-setup-rest-ownership-control",
+            "sha256": "3ae60509f3fd93d61bca960778cf587beb0e4a456257ba49970e793be7529da4"
+          },
+          {
+            "path": "RestDeep.tsx.txt",
+            "role": "ordinary-setup-rest-ownership-control",
+            "sha256": "ae87c13a7c2c6cbba5d9e21a7c2fb7a4641bb305aa8c5a0842f6ac3fcdcf6ab3"
           }
         ]
       },

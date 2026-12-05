@@ -206,19 +206,45 @@ fn component_call<'a>(
 }
 
 fn imported_define_component(program: &Program<'_>, callee: &Expression<'_>) -> bool {
-    let Expression::Identifier(callee) = callee.get_inner_expression() else {
+    let callee = callee.get_inner_expression();
+    if let Expression::Identifier(identifier) = callee {
+        return imported_vue_local(program, identifier.name.as_str(), false);
+    }
+    let Some(member) = callee.as_member_expression() else {
         return false;
     };
+    if member.static_property_name() != Some("defineComponent") {
+        return false;
+    }
+    let Expression::Identifier(namespace) = member.object().get_inner_expression() else {
+        return false;
+    };
+    imported_vue_local(program, namespace.name.as_str(), true)
+}
+
+fn imported_vue_local(program: &Program<'_>, local: &str, namespace: bool) -> bool {
     program.body.iter().any(|statement| {
         let Statement::ImportDeclaration(import) = statement else {
             return false;
         };
         import.source.value == "vue"
             && !import.import_kind.is_type()
-            && import.specifiers.iter().flatten().any(|specifier| {
-                matches!(specifier, ImportDeclarationSpecifier::ImportSpecifier(specifier)
-                    if !specifier.import_kind.is_type() && specifier.local.name == callee.name
-                        && specifier.imported.name() == "defineComponent")
-            })
+            && import
+                .specifiers
+                .iter()
+                .flatten()
+                .any(|specifier| match specifier {
+                    ImportDeclarationSpecifier::ImportSpecifier(specifier) if !namespace => {
+                        !specifier.import_kind.is_type()
+                            && specifier.local.name == local
+                            && specifier.imported.name() == "defineComponent"
+                    }
+                    ImportDeclarationSpecifier::ImportNamespaceSpecifier(specifier)
+                        if namespace =>
+                    {
+                        specifier.local.name == local
+                    }
+                    _ => false,
+                })
     })
 }

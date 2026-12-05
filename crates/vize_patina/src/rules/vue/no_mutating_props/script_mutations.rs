@@ -8,7 +8,10 @@
 mod depth;
 
 pub(super) use self::depth::ScriptPropMutationKind;
-use self::depth::{MutationOperation, PropBindingKind, script_mutation_kind};
+use self::depth::{
+    MutationOperation, PropBindingKind, assignment_member_depth, expression_member_depth,
+    script_mutation_kind,
+};
 
 use crate::linter::sfc_scripts::BlockSemantic;
 use oxc_ast::ast::{
@@ -68,7 +71,6 @@ pub(super) fn find_prop_mutations<'a>(
         source,
         scoping,
         prop_symbols: &prop_symbols,
-        parameter_rebindings_are_local: false,
         mutations: Vec::new(),
     };
     collector.visit_program(program);
@@ -89,7 +91,11 @@ pub(super) fn find_setup_parameter_mutations(
     let Some(parameter) = function.params.items.first() else {
         return Vec::new();
     };
-    collect_parameter_symbols(&parameter.pattern, &mut prop_symbols, false);
+    collect_parameter_symbols(
+        &parameter.pattern,
+        &mut prop_symbols,
+        PropBindingKind::SetupObject,
+    );
     if prop_symbols.is_empty() {
         return Vec::new();
     }
@@ -97,7 +103,6 @@ pub(super) fn find_setup_parameter_mutations(
         source,
         scoping,
         prop_symbols: &prop_symbols,
-        parameter_rebindings_are_local: true,
         mutations: Vec::new(),
     };
     if let Some(body) = &function.body {
@@ -112,39 +117,32 @@ pub(super) fn find_setup_parameter_mutations(
 fn collect_parameter_symbols(
     pattern: &BindingPattern<'_>,
     symbols: &mut FxHashMap<SymbolId, PropBindingKind>,
-    destructured: bool,
+    kind: PropBindingKind,
 ) {
     match pattern {
         BindingPattern::BindingIdentifier(identifier) => {
             if let Some(symbol) = identifier.symbol_id.get() {
-                symbols.insert(
-                    symbol,
-                    if destructured {
-                        PropBindingKind::Value
-                    } else {
-                        PropBindingKind::Object
-                    },
-                );
+                symbols.insert(symbol, kind);
             }
         }
         BindingPattern::ObjectPattern(object) => {
             for property in &object.properties {
-                collect_parameter_symbols(&property.value, symbols, true);
+                collect_parameter_symbols(&property.value, symbols, PropBindingKind::SetupValue);
             }
             if let Some(rest) = &object.rest {
-                collect_parameter_symbols(&rest.argument, symbols, false);
+                collect_parameter_symbols(&rest.argument, symbols, PropBindingKind::SetupRest);
             }
         }
         BindingPattern::ArrayPattern(array) => {
             for element in array.elements.iter().flatten() {
-                collect_parameter_symbols(element, symbols, true);
+                collect_parameter_symbols(element, symbols, PropBindingKind::SetupValue);
             }
             if let Some(rest) = &array.rest {
-                collect_parameter_symbols(&rest.argument, symbols, true);
+                collect_parameter_symbols(&rest.argument, symbols, PropBindingKind::SetupRest);
             }
         }
         BindingPattern::AssignmentPattern(assignment) => {
-            collect_parameter_symbols(&assignment.left, symbols, destructured)
+            collect_parameter_symbols(&assignment.left, symbols, kind)
         }
     }
 }
@@ -305,24 +303,11 @@ struct MutationCollector<'s> {
     source: &'s str,
     scoping: &'s Scoping,
     prop_symbols: &'s FxHashMap<SymbolId, PropBindingKind>,
-    parameter_rebindings_are_local: bool,
     mutations: Vec<ScriptPropMutation>,
 }
 
 impl MutationCollector<'_> {
     fn record_assignment(&mut self, target: &SimpleAssignmentTarget<'_>, mutation_span: Span) {
-        // A normal setup parameter can be rebound without writing through the
-        // props object. Compiler-macro destructuring keeps its readonly policy.
-        if self.parameter_rebindings_are_local
-            && (matches!(
-                target,
-                SimpleAssignmentTarget::AssignmentTargetIdentifier(_)
-            ) || target.get_expression().is_some_and(|expression| {
-                matches!(expression.get_inner_expression(), Expression::Identifier(_))
-            }))
-        {
-            return;
-        }
         let Some(reference) = target_reference(target) else {
             return;
         };
@@ -331,6 +316,7 @@ impl MutationCollector<'_> {
             target.span(),
             mutation_span,
             MutationOperation::Assign,
+            assignment_member_depth(target),
         );
     }
 
@@ -344,6 +330,7 @@ impl MutationCollector<'_> {
             target.span(),
             mutation_span,
             MutationOperation::Assign,
+            expression_member_depth(target),
         );
     }
 
@@ -357,6 +344,7 @@ impl MutationCollector<'_> {
             target.span(),
             mutation_span,
             MutationOperation::MutatingCall,
+            expression_member_depth(target),
         );
     }
 
@@ -366,6 +354,7 @@ impl MutationCollector<'_> {
         target_span: Span,
         mutation_span: Span,
         operation: MutationOperation,
+        member_depth: u8,
     ) {
         let Some(reference_id) = reference.reference_id.get() else {
             return;
@@ -377,6 +366,9 @@ impl MutationCollector<'_> {
             return;
         };
 
+        let Some(kind) = script_mutation_kind(binding_kind, operation, member_depth) else {
+            return;
+        };
         let Some(target) = self
             .source
             .get(target_span.start as usize..target_span.end as usize)
@@ -386,7 +378,7 @@ impl MutationCollector<'_> {
         self.mutations.push(ScriptPropMutation {
             target: String::from(target),
             span: mutation_span,
-            kind: script_mutation_kind(reference.name.as_str(), target, binding_kind, operation),
+            kind,
         });
     }
 }

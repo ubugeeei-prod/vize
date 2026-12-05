@@ -91,6 +91,8 @@ fn plain_modules_and_real_named_or_escaped_vue_factories_are_owned() {
     for (source, filename) in [
         (fixture!("NamedComponent.tsx.txt"), "Named.tsx"),
         (fixture!("EscapedImport.tsx.txt"), "Escaped.tsx"),
+        (fixture!("Namespace.tsx.txt"), "Namespace.tsx"),
+        (fixture!("QuotedNamespace.tsx.txt"), "Quoted.tsx"),
     ] {
         assert_eq!(
             packet(&tsx(&configured(false), source, filename)),
@@ -111,10 +113,13 @@ fn bare_configs_foreign_factories_and_shadowed_props_are_clean() {
     );
     for (source, filename) in [
         (fixture!("NonVueSetup.tsx.txt"), "Foreign.tsx"),
+        (fixture!("ForeignNamespace.tsx.txt"), "ForeignNamespace.tsx"),
+        (fixture!("LocalNamespace.tsx.txt"), "LocalNamespace.tsx"),
         (fixture!("ShadowedProps.tsx.txt"), "Shadowed.tsx"),
         (fixture!("SameNameLocal.tsx.txt"), "Local.tsx"),
         (fixture!("ReboundProps.tsx.txt"), "ReboundProps.tsx"),
         (fixture!("ReboundValues.tsx.txt"), "ReboundValues.tsx"),
+        (fixture!("RestCopy.tsx.txt"), "RestCopy.tsx"),
     ] {
         assert_eq!(
             packet(&tsx(&configured(false), source, filename)),
@@ -211,5 +216,33 @@ fn ordinary_sfc_setup_parameter_copies_are_local_too() {
     assert_eq!(
         packet(&configured(false).lint_sfc(source, "Copy.vue")),
         expected("Copy.vue", vec![])
+    );
+}
+
+#[test]
+fn setup_rest_copies_keep_shared_nested_values_and_shallow_policy() {
+    let source = fixture!("RestDeep.tsx.txt");
+    assert_eq!(
+        packet(&tsx(&configured(false), source, "RestDeep.tsx")),
+        expected(
+            "RestDeep.tsx",
+            vec![
+                finding(source, "local.state.count++", "local.state.count"),
+                finding(
+                    source,
+                    "(local as any).state.count++",
+                    "(local as any).state.count"
+                ),
+            ]
+        )
+    );
+    assert_eq!(
+        packet(&tsx(&configured(true), source, "RestDeep.tsx")),
+        expected("RestDeep.tsx", vec![])
+    );
+    let source = "<script>import { defineComponent } from 'vue'; export default defineComponent({ props: { open: Boolean }, setup({ ...local }) { local.open = false; return null } })</script>";
+    assert_eq!(
+        packet(&configured(false).lint_sfc(source, "Rest.vue")),
+        expected("Rest.vue", vec![])
     );
 }
