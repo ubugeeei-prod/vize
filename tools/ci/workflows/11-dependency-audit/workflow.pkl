@@ -44,13 +44,21 @@ jobs {
     steps = new Listing {
       ...ci.stageWorkflow("11-dependency-audit")
       new Dynamic {
+        name = "Prepare the source validator's Node runtime"
+        uses = ci.setupNode
+        with {
+          `node-version` = "24.14.0"
+          `package-manager-cache` = false
+        }
+      }
+      new Dynamic {
         name = "Require an immutable audit source"
-        run = #"node "${{ env.VIZE_CI_FILES }}/audit-source.mjs" validate"#
+        run = #"node "${{ env.VIZE_CI_FILES }}/audit-source.ts" validate"#
       }
       ci.checkoutAt("${{ env.AUDIT_SOURCE_SHA }}")
       new Dynamic {
         name = "Verify the checked out audit source"
-        run = #"node "${{ env.VIZE_CI_FILES }}/audit-source.mjs" verify"#
+        run = #"node "${{ env.VIZE_CI_FILES }}/audit-source.ts" verify"#
       }
       new Dynamic {
         uses = ci.setupVp121

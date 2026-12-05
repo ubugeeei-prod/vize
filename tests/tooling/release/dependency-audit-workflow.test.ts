@@ -57,19 +57,22 @@ test("the release audit checks the exact candidate, including resumed publicatio
 });
 
 test("audit source validation rejects moving refs and checkout mismatches", () => {
-  const validation = job.steps.findIndex((step) =>
-    step.run?.endsWith('audit-source.mjs" validate'),
-  );
+  const validation = job.steps.findIndex((step) => step.run?.endsWith('audit-source.ts" validate'));
   const checkout = job.steps.findIndex((step) => step.with?.ref === "${{ env.AUDIT_SOURCE_SHA }}");
-  const verification = job.steps.findIndex((step) =>
-    step.run?.endsWith('audit-source.mjs" verify'),
+  const verification = job.steps.findIndex((step) => step.run?.endsWith('audit-source.ts" verify'));
+  const runtime = job.steps.findIndex((step) => step.uses?.startsWith("actions/setup-node@"));
+  assert.ok(
+    runtime >= 0 && validation > runtime && checkout > validation && verification > checkout,
   );
-  assert.ok(validation >= 0 && checkout > validation && verification > checkout);
+  assert.deepEqual(job.steps[runtime]!.with, {
+    "node-version": "24.14.0",
+    "package-manager-cache": false,
+  });
   const head = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
   function status(mode: string, source: string): number | null {
     return spawnSync(
       process.execPath,
-      [path.join(root, "tools/ci/workflows/11-dependency-audit/scripts/audit-source.mjs"), mode],
+      [path.join(root, "tools/ci/workflows/11-dependency-audit/scripts/audit-source.ts"), mode],
       {
         cwd: root,
         env: { ...process.env, AUDIT_SOURCE_SHA: source },

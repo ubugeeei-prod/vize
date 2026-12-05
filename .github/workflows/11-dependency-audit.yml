@@ -47,14 +47,19 @@ jobs:
             /tools/ci/workflows/11-dependency-audit/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
+      - name: Prepare the source validator's Node runtime
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.14.0
+          package-manager-cache: false
       - name: Require an immutable audit source
-        run: node "${{ env.VIZE_CI_FILES }}/audit-source.mjs" validate
+        run: node "${{ env.VIZE_CI_FILES }}/audit-source.ts" validate
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           ref: ${{ env.AUDIT_SOURCE_SHA }}
           persist-credentials: false
       - name: Verify the checked out audit source
-        run: node "${{ env.VIZE_CI_FILES }}/audit-source.mjs" verify
+        run: node "${{ env.VIZE_CI_FILES }}/audit-source.ts" verify
       - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
         with:
           version: 1.8.0
