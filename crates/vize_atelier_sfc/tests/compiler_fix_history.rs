@@ -39,7 +39,7 @@ fn separate_template_render_collision_keeps_complete_module_result() {
             filename: "Foo.vue".into(),
             ..SfcParseOptions::default()
         },
-        ..SfcCompileOptions::default()
+        ..fixture_options::archived_compile_options()
     };
     let codegen = CodegenOptions::default();
     let custom_elements = CustomElementMatcher::default();
@@ -84,7 +84,7 @@ fn separate_template_render_collision_keeps_complete_module_result() {
 #[test]
 fn dual_script_type_imports_keep_complete_module_result() {
     let descriptor_options = SfcParseOptions::default();
-    let options = SfcCompileOptions::default();
+    let options = fixture_options::archived_compile_options();
     fixture_options::validate(
         &serde_json::from_str(IMPORT_OPTIONS).expect("valid immutable option reference"),
         &descriptor_options,

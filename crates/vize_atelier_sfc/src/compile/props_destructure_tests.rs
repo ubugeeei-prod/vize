@@ -153,3 +153,21 @@ fn standalone_disabled_nested_locals_match_the_retained_setup_facts() {
         .collect();
     assert_eq!(returned, ["const __returned__ = { initial, name, rest }"]);
 }
+
+#[test]
+fn disabled_js_default_is_accepted_while_reactive_modes_keep_the_type_diagnostic() {
+    let source = "<script setup lang=\"ts\">const { count = \"zero\" } = defineProps<{ count?: number }>();</script><template>{{ count }}</template>";
+    let descriptor = parse_sfc(source, SfcParseOptions::default()).unwrap();
+    let mut disabled = SfcCompileOptions::default();
+    disabled.script.props_destructure = PropsDestructure::False;
+    assert!(compile_sfc(&descriptor, disabled).is_ok());
+    for mode in [PropsDestructure::True, PropsDestructure::default()] {
+        let mut reactive = SfcCompileOptions::default();
+        reactive.script.props_destructure = mode;
+        let error = compile_sfc(&descriptor, reactive).unwrap_err();
+        assert_eq!(
+            error.code.as_deref(),
+            Some("DEFINE_PROPS_DESTRUCTURE_DEFAULT_TYPE")
+        );
+    }
+}

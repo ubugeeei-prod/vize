@@ -82,6 +82,9 @@ function resolveScopes(config: ResolvedVizeConfig, scopes: Scope[], file: string
       ...compiler,
       ...scope.compiler,
       compatibility: { ...compiler.compatibility, ...scope.compiler.compatibility },
+      ...(compiler.script === undefined && scope.compiler.script === undefined
+        ? {}
+        : { script: { ...compiler.script, ...scope.compiler.script } }),
     };
   }
   return compiler;

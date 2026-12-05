@@ -13,6 +13,29 @@ import type { VizeOptions } from "../types.ts";
 import { getCompileOptionsForRequest } from "./state.ts";
 import { computePrecompileCacheKey } from "./precompile-cache-key.ts";
 import { mergeCompilerOptions } from "./compiler-config.ts";
+import { createFileCompilerOptions } from "./compiler-scopes.ts";
+
+void test("native False SSR output matches the pinned source-built CLI module byte for byte", () => {
+  const root = new URL(
+    "../../../../../tests/_fixtures/differential/compiler/props-destructure-disabled/",
+    import.meta.url,
+  );
+  const input = fs.readFileSync(new URL("Layout.vue.txt", root), "utf8");
+  const expected = fs.readFileSync(new URL("module.expected.txt", root), "utf8");
+  const result = native.compileSfc(input, {
+    filename: "Layout.vue",
+    propsDestructure: false,
+    ssr: true,
+    inlineTemplate: false,
+    isTs: false,
+    isProd: false,
+  });
+  assert.equal(result.code, expected);
+  assert.deepEqual(
+    [result.css, result.errors, result.warnings, result.macroArtifacts],
+    [undefined, [], [], []],
+  );
+});
 
 const require = createRequire(import.meta.url);
 const source =
@@ -44,7 +67,7 @@ const cases: [string, VizeOptions, boolean][] = [
 
 void test("shared compiler.script.propsDestructure reaches runtime with plugin overrides", () => {
   for (const mode of [false, true, "error"] as const) {
-    const shared = { compiler: { script: { propsDestructure: mode } } };
+    const shared = { compiler: { script: { propsDestructure: mode } }, entries: [] };
     const mergedOptions = mergeCompilerOptions({}, shared);
     const options = getCompileOptionsForRequest({ isProduction: true, mergedOptions }, false);
     if (mode === "error") assert.throws(() => compileFile(filename, new Map(), options, source));
@@ -55,6 +78,30 @@ void test("shared compiler.script.propsDestructure reaches runtime with plugin o
       );
     const override = mergeCompilerOptions({ script: { propsDestructure: false } }, shared);
     assert.equal(override.script?.propsDestructure, false);
+  }
+});
+
+void test("shared scoped script mode applies per file and preserves an empty nested override", () => {
+  const resolve = createFileCompilerOptions(
+    {
+      compiler: { script: { propsDestructure: false } },
+      entries: [
+        { files: ["reactive/**"], compiler: { script: { propsDestructure: true } } },
+        { files: ["captured/**"], compiler: { script: {} } },
+      ],
+    },
+    "/app",
+    {},
+  )!;
+  for (const [file, expected] of [
+    ["reactive/Widget.vue", ["1", "2"]],
+    ["captured/Widget.vue", ["1", "1"]],
+  ] as const) {
+    const options = getCompileOptionsForRequest(
+      { isProduction: true, mergedOptions: resolve(`/app/${file}`) },
+      false,
+    );
+    assert.deepEqual(observe(compileFile(filename, new Map(), options, source).code), expected);
   }
 });
 
