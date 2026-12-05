@@ -1,0 +1,8 @@
+{
+  "tools/benchmarks/observations/main-stage-images/run.py": "ec6918dd168af2e925a678aa54dbb042f7ac31ff75dbbb9a9e3640fa67c54441",
+  "tools/benchmarks/observations/main-stage-images/cargo_tap.py": "bc8afe5715f9a730fc89c484345953a8867d573522787eca9ab37056bbdcb777",
+  "tools/benchmarks/observations/main-stage-images/inventory.mjs": "7a0712c7522f8c04d2d66b2aa466df9c0aa9c89170cb40c67e719da0b239aa0f",
+  "tools/benchmarks/observations/main-stage-images/controls.py": "9daab3fd9c469e65aad554982267885f0962f12deec81ac48f66916d4cf21682",
+  "tools/benchmarks/observations/main-stage-images/protocol.json": "2420618b465490d901912cddae7daf219eac8af82b5c63ed6a35e9842ae29a5b",
+  ".github/workflows/main-stage-images.yml": "4dbad58cb6a431613468acf94457c8ff7848bd990ad1ab82884a75802f91e6f5"
+}

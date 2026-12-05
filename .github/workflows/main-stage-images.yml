@@ -1,0 +1,95 @@
+name: First main stage counters and candidate image custody
+
+on:
+  push:
+    branches: [ci/main-stage-first-image-20261205]
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: main-stage-first-image-20261205
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  RUSTUP_TOOLCHAIN: "1.100.0"
+
+jobs:
+  first-source:
+    name: ${{ matrix.side }}
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - side: main
+            source: d78b5da8df215a2695990bfae4c05cc57f5217e6
+          - side: candidate-image
+            source: 65234d390bcaf2ec47fa449d8d92b14cdecedbba
+    steps:
+      - name: Read isolated driver only
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/main-stage-images.yml
+            /tools/benchmarks/observations/main-stage-images/
+      - name: Move driver outside original workspace
+        run: python3 -B tools/benchmarks/observations/main-stage-images/run.py stage-driver --destination "$RUNNER_TEMP/main-stage-driver"
+      - name: Check out exact original source at original workspace root
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          ref: ${{ matrix.source }}
+          fetch-depth: 0
+          persist-credentials: false
+          sparse-checkout: ""
+      - name: Materialize the complete original source
+        run: |
+          git sparse-checkout disable
+          git fetch --no-tags origin 65234d390bcaf2ec47fa449d8d92b14cdecedbba
+      - name: Assert source, driver and initially empty target before setup
+        run: python3 -B "$RUNNER_TEMP/main-stage-driver/run.py" workflow-before --side "${{ matrix.side }}" --evidence "$RUNNER_TEMP/main-stage-images"
+      - name: Retrieve existing official candidate evidence only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B "$RUNNER_TEMP/main-stage-driver/run.py" fetch-reference --evidence "$RUNNER_TEMP/main-stage-images/reference"
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
+        with:
+          version: 1.8.0
+          node-version-file: package.json
+          run-install: false
+      - name: Install original pinned measurement Rust
+        run: rustup toolchain install 1.100.0 --profile minimal
+      - name: Install original Callgrind and matching client request headers
+        run: . .github/scripts/workflows/level-instruction-counts/install-callgrind-and-matching-client-request-headers.sh
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with:
+          wild-version: "0.9.0"
+      # No target/sticky cache restore: this job owns its one asserted-empty
+      # original textual target path. Registry downloads do not run benchmarks.
+      - name: Check isolated controller controls
+        run: python3 -B "$RUNNER_TEMP/main-stage-driver/controls.py"
+      - name: Run first main campaign or candidate image-only compile
+        run: python3 -B "$RUNNER_TEMP/main-stage-driver/run.py" "${{ matrix.side }}" --evidence "$RUNNER_TEMP/main-stage-images/evidence"
+      - name: Retain source and driver after every outcome
+        if: always()
+        run: |
+          if [[ -f "$RUNNER_TEMP/main-stage-driver/run.py" ]]; then
+            python3 -B "$RUNNER_TEMP/main-stage-driver/run.py" workflow-after --side "${{ matrix.side }}" --evidence "$RUNNER_TEMP/main-stage-images" --prior-status "${{ job.status }}"
+          else
+            echo 'Driver bootstrap incomplete; no native qualification.' >&2
+            exit 1
+          fi
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: main-stage-images-${{ matrix.side }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/main-stage-images
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 30
