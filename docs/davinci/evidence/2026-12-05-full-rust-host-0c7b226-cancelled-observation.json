@@ -1,0 +1,11 @@
+{
+  "source": "0c7b2263d8f22c98e662d7685de27b505dc11beb",
+  "run": 47450728106,
+  "job": 145451507602,
+  "conclusion": "cancelled",
+  "artifact": 15903158691,
+  "artifactZipSha256": "454334098afc1fa062ef4767bf85a361a269edab7981c64a51a4e51e28f4fe20",
+  "invocationReceipts": 0,
+  "completeReportPresent": false,
+  "classification": "Cancellation during source compilation; retained partial artifact. No completed performance observations or acceptance."
+}
