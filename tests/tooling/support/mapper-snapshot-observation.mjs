@@ -31,7 +31,10 @@ if (process.argv.includes("--verify-source")) {
     "tests/_helpers/realworld-typecheck.ts",
     "pnpm-lock.yaml",
   ].map((file) => {
-    const expected = execFileSync("git", ["show", `${source}:${file}`], { cwd: root });
+    const expected = execFileSync("git", ["show", `${source}:${file}`], {
+      cwd: root,
+      maxBuffer: 8 * 1024 * 1024,
+    });
     const actual = fs.readFileSync(path.join(root, file));
     assert.deepEqual(actual, expected, file);
     return { file, bytes: actual.length, sha256: sha(actual) };
