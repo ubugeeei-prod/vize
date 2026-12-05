@@ -223,3 +223,19 @@ fn still_checks_inline_and_identifier_bound_local_components() {
         assert_eq!(lint(source).diagnostics.len(), 1, "{source}");
     }
 }
+
+#[test]
+fn still_checks_inherited_and_legacy_component_getters() {
+    for source in [
+        "const mixin = { computed: { count() { readCount() } } }; export default { mixins: [mixin] }",
+        "const base = { computed: { count() { readCount() } } }; export default { extends: base }",
+        "const base = { computed: { count() { readCount() } } }; export default { ...base }",
+        "Vue.extend({ computed: { count() { readCount() } } })",
+        "Vue.mixin({ computed: { count() { readCount() } } })",
+        "new Vue({ computed: { count() { readCount() } } })",
+        "defineNuxtComponent({ computed: { count() { readCount() } } })",
+        "// @vue/component\nconst options = { computed: { count() { readCount() } } }",
+    ] {
+        assert_eq!(lint(source).diagnostics.len(), 1, "{source}");
+    }
+}

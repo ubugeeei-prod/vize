@@ -58,7 +58,7 @@ impl ScriptRule for ReturnInComputedProperty {
     fn check_program<'a>(
         &self,
         program: &'a Program<'a>,
-        _source: &str,
+        source: &str,
         offset: usize,
         result: &mut ScriptLintResult,
     ) {
@@ -68,7 +68,7 @@ impl ScriptRule for ReturnInComputedProperty {
         ComputedVisitor {
             offset,
             result,
-            components: component_option_spans(program),
+            components: component_option_spans(program, source),
             in_component: false,
         }
         .visit_program(program);

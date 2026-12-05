@@ -8,8 +8,8 @@
 //! definitions.
 
 use oxc_ast::ast::{
-    BindingPattern, CallExpression, ExportDefaultDeclarationKind, Expression, ObjectExpression,
-    ObjectPropertyKind, Program, Statement,
+    BindingPattern, CallExpression, ExportDefaultDeclarationKind, Expression, NewExpression,
+    ObjectExpression, ObjectPropertyKind, Program, Statement,
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::Span;
@@ -25,20 +25,20 @@ pub(super) fn for_each_component_definition<'a>(
     program: &'a Program<'a>,
     mut each: impl FnMut(&ObjectExpression<'_>),
 ) {
-    walk_definitions(program, &mut each, false);
+    walk_definitions(program, &mut each, false, "");
 }
 
 /// The span of each component definition in `program`, in the order
 /// [`for_each_component_definition`] hands them over.
 pub(super) fn component_definition_spans(program: &Program<'_>) -> Vec<Span> {
-    walk_definitions(program, &mut |_| {}, false)
+    walk_definitions(program, &mut |_| {}, false, "")
 }
 
 /// Every component options object, including inline and identifier-bound
 /// local registrations. Unlike file-level definitions, these child options
 /// also own Options API getters and methods.
-pub(super) fn component_option_spans(program: &Program<'_>) -> Vec<Span> {
-    walk_definitions(program, &mut |_| {}, true)
+pub(super) fn component_option_spans(program: &Program<'_>, source: &str) -> Vec<Span> {
+    walk_definitions(program, &mut |_| {}, true, source)
 }
 
 /// The one walk behind both entry points. The rule's callback is a trait
@@ -47,6 +47,7 @@ fn walk_definitions<'a>(
     program: &'a Program<'a>,
     each: &mut dyn FnMut(&ObjectExpression<'_>),
     include_local: bool,
+    source: &str,
 ) -> Vec<Span> {
     let bindings = option_bindings(program);
     let mut collector = Collector {
@@ -54,6 +55,19 @@ fn walk_definitions<'a>(
         spans: Vec::new(),
         each,
         include_local,
+        source,
+        markers: program
+            .comments
+            .iter()
+            .filter(|comment| {
+                include_local
+                    && comment
+                        .content_span()
+                        .source_text(source)
+                        .contains("@vue/component")
+            })
+            .map(|comment| comment.span)
+            .collect(),
     };
     if let Some(object) = export_options(program, &bindings) {
         collector.found(object);
@@ -202,6 +216,8 @@ struct Collector<'ast, 'map> {
     spans: Vec<Span>,
     each: &'map mut dyn FnMut(&ObjectExpression<'_>),
     include_local: bool,
+    source: &'map str,
+    markers: Vec<Span>,
 }
 
 impl<'ast> Collector<'ast, '_> {
@@ -218,28 +234,93 @@ impl<'ast> Collector<'ast, '_> {
         if !self.include_local {
             return;
         }
-        let Some(Expression::ObjectExpression(registrations)) =
-            static_property(object, "components").map(Expression::get_inner_expression)
-        else {
-            return;
-        };
-        for registration in &registrations.properties {
-            if let ObjectPropertyKind::ObjectProperty(registration) = registration
-                && let Some(child) = object_from_expression(&registration.value, self.bindings)
+        for property in &object.properties {
+            if let ObjectPropertyKind::SpreadProperty(spread) = property
+                && let Some(parent) = object_from_expression(&spread.argument, self.bindings)
             {
-                self.found(child);
+                self.found(parent);
+            }
+        }
+        if let Some(parent) = static_property(object, "extends")
+            .and_then(|value| object_from_expression(value, self.bindings))
+        {
+            self.found(parent);
+        }
+        if let Some(Expression::ArrayExpression(mixins)) =
+            static_property(object, "mixins").map(Expression::get_inner_expression)
+        {
+            for mixin in &mixins.elements {
+                if let Some(parent) = mixin
+                    .as_expression()
+                    .and_then(|value| object_from_expression(value, self.bindings))
+                {
+                    self.found(parent);
+                }
+            }
+        }
+        if let Some(Expression::ObjectExpression(registrations)) =
+            static_property(object, "components").map(Expression::get_inner_expression)
+        {
+            for registration in &registrations.properties {
+                if let ObjectPropertyKind::ObjectProperty(registration) = registration
+                    && let Some(child) = object_from_expression(&registration.value, self.bindings)
+                {
+                    self.found(child);
+                }
             }
         }
     }
 }
 
 impl<'ast> Visit<'ast> for Collector<'ast, '_> {
+    fn visit_object_expression(&mut self, object: &'ast ObjectExpression<'ast>) {
+        if self.markers.iter().any(|marker| {
+            self.source
+                .get(marker.end as usize..object.span.start as usize)
+                .is_some_and(|gap| gap.bytes().filter(|byte| *byte == b'\n').count() == 1)
+        }) {
+            self.found(object);
+        }
+        walk::walk_object_expression(self, object);
+    }
+
+    fn visit_new_expression(&mut self, expression: &'ast NewExpression<'ast>) {
+        if self.include_local
+            && matches!(expression.callee.get_inner_expression(), Expression::Identifier(id) if id.name == "Vue")
+            && let Some(options) = expression
+                .arguments
+                .first()
+                .and_then(|arg| arg.as_expression())
+                .and_then(|value| object_from_expression(value, self.bindings))
+        {
+            self.found(options);
+        }
+        walk::walk_new_expression(self, expression);
+    }
+
     #[inline]
     fn visit_call_expression(&mut self, call: &CallExpression<'ast>) {
         if let Some(object) = object_from_call(call, self.bindings)
             .or_else(|| registered_component(call, self.bindings))
         {
             self.found(object);
+        } else if self.include_local {
+            let recognized = match call.callee.get_inner_expression() {
+                Expression::Identifier(id) => matches!(id.name.as_str(), "defineNuxtComponent" | "createApp"),
+                callee => callee.as_member_expression().is_some_and(|member| {
+                    member.static_property_name() == Some("mixin") ||
+                    (member.static_property_name() == Some("extend") && matches!(member.object().get_inner_expression(), Expression::Identifier(id) if id.name == "Vue"))
+                }),
+            };
+            if recognized
+                && let Some(object) = call
+                    .arguments
+                    .last()
+                    .and_then(|arg| arg.as_expression())
+                    .and_then(|value| object_from_expression(value, self.bindings))
+            {
+                self.found(object);
+            }
         }
         walk::walk_call_expression(self, call);
     }
