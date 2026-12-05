@@ -31,7 +31,7 @@
     "lightningcss": "1.33.0"
   },
   "payloadReference": {
-    "manifestSha256": "51fe0eb5ec1efa3621c129da66d8262d623f4c3229a6b36d47464d9664d9db9f",
+    "manifestSha256": "b13a6d1292c9c5b7396e3a80217236cdcd6dc152bb1994cbb8ec1ee270e7f631",
     "sourcePinsSha256": "e8e7be65a70bd3d2d72d50e12447e1df9ee5da866ff6648bc8b598e74f7d3b0a",
     "cohorts": 8,
     "observations": 74

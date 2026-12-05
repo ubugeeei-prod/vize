@@ -36,10 +36,10 @@ Coverage:
     timing, dependency-sharing and project metadata remain in the complete raw
     records. Missing/new unreviewed result fields fail the declared schema check.
     Successful rows compare every declared stable facet. The seven known refusal
-    rows keep the documented source asymmetry: single template/script hashes
-    remain present and its full return repeats as identical structure AND V8
-    bytes; batch/target hash fields are explicitly undefined, while every other
-    declared stable facet compares exactly. No observed object is normalized.
+    rows retain single template/script hashes and repeat the full single return
+    as identical structure AND V8 bytes. Batch/target includeHashes=true requires
+    exact descriptor hashes; omitted/false requires absent hash fields. Every
+    other declared stable facet compares exactly. No observed object is normalized.
   - Exact original 602-byte False module and existing stable facet contract,
     native batch/result/stats parity, complete seven-field CLI JSON contracts.
   - Actual installed CLI --help/build --help/--version precede build argv. One

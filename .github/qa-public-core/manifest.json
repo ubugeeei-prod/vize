@@ -20,8 +20,8 @@
     },
     {
       "path": "payload/auth.mjs",
-      "bytes": 11639,
-      "sha256": "526f3c9eba3036874c65f8b9701a07a10e719f63ca39722cd579e993eb34edb2"
+      "bytes": 11805,
+      "sha256": "fa3d61ed9b23c76ca3a8020b9d4d9a64c93a371c986d665505bc8d715c9ad22c"
     },
     {
       "path": "payload/capture-child.mjs",
@@ -55,8 +55,8 @@
     },
     {
       "path": "payload/checks.test.mjs",
-      "bytes": 7444,
-      "sha256": "2c5cb8b0fab93bed8b1f12b32b0a3f5567b5110eb77498fc0edeae6c33f77fd1"
+      "bytes": 8333,
+      "sha256": "cbe2d1956fbbaa0ba3db1f7d55420fbc29509ce02548cd010001738a468a76c7"
     },
     {
       "path": "payload/compile-one.mjs",
@@ -715,8 +715,8 @@
     },
     {
       "path": "payload/manifest.json",
-      "bytes": 29287,
-      "sha256": "51fe0eb5ec1efa3621c129da66d8262d623f4c3229a6b36d47464d9664d9db9f"
+      "bytes": 29283,
+      "sha256": "b13a6d1292c9c5b7396e3a80217236cdcd6dc152bb1994cbb8ec1ee270e7f631"
     },
     {
       "path": "payload/mapper-name-observe.mjs",
@@ -786,7 +786,7 @@
     {
       "path": "pins.json",
       "bytes": 1712,
-      "sha256": "dab20b9ca0ddef3269d91c678d45627fd481c138bf47d7f7933b7bd4c71243b5"
+      "sha256": "002e5b44196a0f6a803f2e11f01654886f5ffd6621567cdf6875e6d3bd6ea1fc"
     },
     {
       "path": "run.mjs",
@@ -800,8 +800,8 @@
     },
     {
       "path": "validate.test.mjs",
-      "bytes": 8987,
-      "sha256": "b81a2614c8ece2cf3ab0fadfb954f10a52b7decd7192182470a581893583309c"
+      "bytes": 8989,
+      "sha256": "6fa3026157f12a3f760ad405981794c08ffa28fafaa3679aa00c1870d8df1660"
     }
   ]
 }

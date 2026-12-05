@@ -3,9 +3,11 @@
   "copied": [
     {
       "path": "frozen/call69/run.mjs",
-      "bytes": 23588,
-      "sha256": "c868c0717294bdcb5e3c267a6179176a3837618d1b654fa05d9658aa2e7b2004",
-      "sourceLabel": "provided frozen call69-public-acceptance/run.mjs"
+      "bytes": 23706,
+      "sha256": "4a061fba350689cd41eac23c9826ea7e725ff4bcd9a3ad50db97be22e690e79d",
+      "sourceLabel": "provided frozen call69-public-acceptance/run.mjs",
+      "originalSha256": "c868c0717294bdcb5e3c267a6179176a3837618d1b654fa05d9658aa2e7b2004",
+      "scopedSuccessor": true
     },
     {
       "path": "frozen/call69/fixtures.json",
@@ -93,9 +95,11 @@
     },
     {
       "path": "frozen/protocol7/verify.mjs",
-      "bytes": 13233,
-      "sha256": "0f551792dc9c09b01db4f1cb33c48da14b0c6b8c38bd606c090278c2c23bf5b3",
-      "sourceLabel": "provided frozen public-protocol7-unparsed/verify.mjs"
+      "bytes": 13264,
+      "sha256": "2e41d8414dba66c63abd9c2eca7b7f65f66d3573d8d7689b0a9776359440e2cb",
+      "sourceLabel": "provided frozen public-protocol7-unparsed/verify.mjs",
+      "originalSha256": "0f551792dc9c09b01db4f1cb33c48da14b0c6b8c38bd606c090278c2c23bf5b3",
+      "scopedSuccessor": true
     },
     {
       "path": "frozen/protocol7/native-wire-proxy.mjs",
@@ -381,5 +385,5 @@
       "omittedAncillaryFilesAreNotExecuted": true
     }
   ],
-  "boundary": "Runtime and transport bytes copied unchanged; non-executed historical diffs with local headers remain in original immutable source bundles, represented only by hashes."
+  "boundary": "Authored fixture, parser, transport and provider bytes remain unchanged. Two copied runtime entries carry scoped locator/initialization repairs and retain their original digests; provided-reference manifests remain historical unchanged source-bundle records. Original df333 runtime and failed raw evidence are preserved."
 }

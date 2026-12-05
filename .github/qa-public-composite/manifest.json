@@ -45,8 +45,8 @@
     },
     {
       "path": "payload-origins.json",
-      "bytes": 10194,
-      "sha256": "e07ad4d8c92f923692fed8a104876003ac5d1293b08de123d0819b9856de12bf"
+      "bytes": 10198,
+      "sha256": "6ef99c94b05fd8e076d5fd58c228f04d67e2c601ffb3305a0094b949764dc742"
     },
     {
       "path": "payloads/nuxt3/README.md",
@@ -140,8 +140,8 @@
     },
     {
       "path": "payloads/props/USAGE.txt",
-      "bytes": 4055,
-      "sha256": "457b9299a173983f80f4e8df8582bfad739ca380ca16067c4c5438554bbb1094"
+      "bytes": 4067,
+      "sha256": "04058149dfe0dd2ab0da21d06f6f69615127b2877ee0708304f8e5134d7dd0ca"
     },
     {
       "path": "payloads/props/cli.mjs",
@@ -186,12 +186,12 @@
     {
       "path": "payloads/props/freeze.json",
       "bytes": 1621,
-      "sha256": "b3fd258674e5f9124f9a4444a239aebf4dd3714083926d7488f8ee0ac138c037"
+      "sha256": "a2eb0abf71ffd305f6be4dde19476ce298d7b8ca2110b60790b256ac81303121"
     },
     {
       "path": "payloads/props/native.mjs",
-      "bytes": 9050,
-      "sha256": "c5e5703f1aa2cf238c20d57aa03f43092cec47d56a13f67325394094a341e9f1"
+      "bytes": 9331,
+      "sha256": "0c707d621991223d80a23ffc0388150a0af69ad8dcf1ae9fd41550514d70677d"
     },
     {
       "path": "payloads/props/pkl.mjs",
@@ -200,8 +200,8 @@
     },
     {
       "path": "payloads/props/prepared.json",
-      "bytes": 5132,
-      "sha256": "17dafaba8f37daa62e762f61d954c831db5f08ecc8396b2ac26298a7b37e3f3b"
+      "bytes": 5384,
+      "sha256": "0206a5a8e0f51b8f5651bfeef9aada34fc8c1c246e77929a12a856df7858b4f0"
     },
     {
       "path": "payloads/props/probe.mjs",
@@ -247,6 +247,36 @@
       "path": "validate.test.mjs",
       "bytes": 2597,
       "sha256": "85c8c869d53669debd391ab1e16effc13ebc16ceb65c6a0aee8eb39b0682634e"
+    },
+    {
+      "path": "tests/fixtures/props44-requested-hashes/0-input.json",
+      "bytes": 1096,
+      "sha256": "264e400a731588571936aa11c591dc22a8048d1e58367585e9671f040003f9cb"
+    },
+    {
+      "path": "tests/fixtures/props44-requested-hashes/1-results.json",
+      "bytes": 592,
+      "sha256": "917fa09793a7914d79385b71d2fa58c724711fcf2e4b5ce16d440ac5b8b5041a"
+    },
+    {
+      "path": "tests/fixtures/props44-requested-hashes/2-single.json",
+      "bytes": 273,
+      "sha256": "9f5b7e1f4d6d708fbd410f7b5f892aa3d966e119fc60e86540fd15de8456de95"
+    },
+    {
+      "path": "tests/fixtures/props44-requested-hashes/3-ssr-single.json",
+      "bytes": 273,
+      "sha256": "9f5b7e1f4d6d708fbd410f7b5f892aa3d966e119fc60e86540fd15de8456de95"
+    },
+    {
+      "path": "tests/fixtures/props44-requested-hashes/4-targets.json",
+      "bytes": 1444,
+      "sha256": "37ee9c66ffa68091e71abd6de530294f98e24ed50d42a37bee691eb625c21883"
+    },
+    {
+      "path": "tests/props-requested-hashes.test.mjs",
+      "bytes": 4491,
+      "sha256": "d5eea09938a438a147e33151498bd267e5e89ab7d1f05d27a8cbf46967742ad6"
     }
   ]
 }

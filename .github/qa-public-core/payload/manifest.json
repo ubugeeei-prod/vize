@@ -67,7 +67,7 @@
     "macro": "Exact diagnostic arrays/warnings/emptycode; validSSRwholemoduleSHA52807a; wholeAPIobjectsretainedJSON/V8",
     "css": "Every pass exactbytes and independent LightningCSS1.33 literal-value oracle",
     "requiredMapper": "Exactly2TS2741starts/messages pluszeroDiagnosticcontrols, complete rawstdout retained",
-    "slotNameMapper": "Exactly26code/file/UTF16starttuples\u00d74conditions only, fullmessages/endspansunasserted"
+    "slotNameMapper": "Exactly26code/file/UTF16starttuples×4conditions only, fullmessages/endspansunasserted"
   },
   "files": [
     {
@@ -77,8 +77,8 @@
     },
     {
       "path": "auth.mjs",
-      "bytes": 11639,
-      "sha256": "526f3c9eba3036874c65f8b9701a07a10e719f63ca39722cd579e993eb34edb2"
+      "bytes": 11805,
+      "sha256": "fa3d61ed9b23c76ca3a8020b9d4d9a64c93a371c986d665505bc8d715c9ad22c"
     },
     {
       "path": "capture-child.mjs",
@@ -112,8 +112,8 @@
     },
     {
       "path": "checks.test.mjs",
-      "bytes": 7444,
-      "sha256": "2c5cb8b0fab93bed8b1f12b32b0a3f5567b5110eb77498fc0edeae6c33f77fd1"
+      "bytes": 8333,
+      "sha256": "cbe2d1956fbbaa0ba3db1f7d55420fbc29509ce02548cd010001738a468a76c7"
     },
     {
       "path": "compile-one.mjs",

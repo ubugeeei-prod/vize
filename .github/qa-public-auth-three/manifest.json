@@ -40,7 +40,7 @@
     "standalone-default702-completion10",
     "standalone-go77dd-protocol7"
   ],
-  "frozenRunners": "Imported runtime/parser/transport/fixture/portable-proof bytes unchanged; original ancillary file hashes retained, local-path historical diff bodies omitted",
+  "frozenRunners": "Imported authored inputs, parser, transport and provider bytes unchanged. Scoped successor repairs call69 declaration locators and protocol7 expectation initialization only; original runtime snapshot remains preserved at df3331f298f5910d84fc030b4b86c505bbcf79e7.",
   "goProvider": "Independent previous qualified remote artifact15926351129 only, no source rebuild/fallback; ZIP949531/tar494cb6/binary77dd/108adjacentlibs independently authenticated in hosted consumer",
   "artifactBoundary": {
     "largeRaw": "Actions remote only",
@@ -85,8 +85,8 @@
     },
     {
       "path": "frozen/call69/run.mjs",
-      "bytes": 23588,
-      "sha256": "c868c0717294bdcb5e3c267a6179176a3837618d1b654fa05d9658aa2e7b2004"
+      "bytes": 23706,
+      "sha256": "4a061fba350689cd41eac23c9826ea7e725ff4bcd9a3ad50db97be22e690e79d"
     },
     {
       "path": "frozen/completion/README.md",
@@ -190,13 +190,13 @@
     },
     {
       "path": "frozen/protocol7/verify.mjs",
-      "bytes": 13233,
-      "sha256": "0f551792dc9c09b01db4f1cb33c48da14b0c6b8c38bd606c090278c2c23bf5b3"
+      "bytes": 13264,
+      "sha256": "2e41d8414dba66c63abd9c2eca7b7f65f66d3573d8d7689b0a9776359440e2cb"
     },
     {
       "path": "frozen-bundles.json",
-      "bytes": 13930,
-      "sha256": "d41dad811103aa30fecf299727007f9b042768ed371c19c719beb68c94950bbb"
+      "bytes": 14329,
+      "sha256": "e5062c09bb5680023363041d4674d560197bc4fd6c5830c1624b47a6903e7b95"
     },
     {
       "path": "go-provider.mjs",
@@ -287,6 +287,11 @@
       "path": "validate.test.mjs",
       "bytes": 13620,
       "sha256": "9b9f7369ea7a8e2542baba185b25cdd9f9ef3d9b50e10184f7aa08fdbe4af470"
+    },
+    {
+      "path": "lsp-runner-plumbing.test.mjs",
+      "bytes": 5498,
+      "sha256": "aa2d5c665dc807ad5da599807aee318c983d7dea27bb087a536496c6d2e8b9da"
     }
   ],
   "frozenSourceArgumentSemantics": {

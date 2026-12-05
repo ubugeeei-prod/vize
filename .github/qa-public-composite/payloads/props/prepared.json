@@ -78,13 +78,14 @@
   ],
   "requiredNode": "24.14.0",
   "validationPerformed": [
-    "JavaScript syntax checks only; no imports or public package execution"
+    "Original preparation used JavaScript syntax checks only; no public package execution.",
+    "Scoped successor: four pure JSON requested-hash contract regressions passed; no public native/provider execution."
   ],
   "negativeMetadataContract": {
     "basis": "source-inspected, not a fabricated observed native golden",
     "sourceRevision": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c",
     "singleError": "template/script hashes present; style hash absent for these no-style inputs; complete result repeats byte and structure identically",
-    "batchAndTargetError": "templateHash/styleHash/scriptHash explicitly undefined; all other declared stable facets equal single",
+    "batchAndTargetError": "Parsed-source refusals with includeHashes=true retain exact single template/script hashes and absent styleHash; omitted/false requires all three hash fields absent; every other declared stable facet compares exactly.",
     "sourceFiles": [
       "crates/vize_vitrine/src/napi/sfc/compile.rs",
       "crates/vize_vitrine/src/napi/sfc/batch_results.rs",
