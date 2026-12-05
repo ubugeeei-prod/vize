@@ -12,6 +12,7 @@ const ORIGINAL_ELEMENT: u8 = 1;
 const ORIGINAL_JSX_PHASE: u8 = 2;
 const ORIGINAL_LISTENER: u8 = 4;
 const SOURCE_HEADERS_ONLY: u8 = 8;
+const ORDERED_SOURCE_HEADERS: u8 = 16;
 
 /// A markup rule at its registry rank.
 #[derive(Clone, Copy)]
@@ -44,7 +45,12 @@ impl<'r> RankedMarkupRule<'r> {
                 | (u8::from(
                     matches!(traversal, MarkupTraversal::Document)
                         && requirements.source_headers_only,
-                ) * SOURCE_HEADERS_ONLY),
+                ) * SOURCE_HEADERS_ONLY)
+                | (u8::from(
+                    matches!(traversal, MarkupTraversal::Document)
+                        && requirements.source_headers_only
+                        && requirements.ordered_source_headers,
+                ) * ORDERED_SOURCE_HEADERS),
         }
     }
 
@@ -74,6 +80,10 @@ impl<'r> RankedMarkupRule<'r> {
 
     pub(crate) fn source_headers_only(&self) -> bool {
         self.cached_requirements & SOURCE_HEADERS_ONLY != 0
+    }
+
+    pub(crate) fn ordered_source_headers(&self) -> bool {
+        self.cached_requirements & ORDERED_SOURCE_HEADERS != 0
     }
 
     pub(crate) fn requires_retained_jsx_syntax(&self) -> bool {

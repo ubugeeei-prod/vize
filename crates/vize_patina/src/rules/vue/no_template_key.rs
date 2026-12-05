@@ -52,6 +52,7 @@ impl MarkupRule for NoTemplateKey {
     fn markup_requirements(&self, _: MarkupTraversal) -> MarkupRuleRequirements {
         MarkupRuleRequirements {
             source_headers_only: true,
+            ordered_source_headers: true,
             ..MarkupRuleRequirements::default()
         }
     }

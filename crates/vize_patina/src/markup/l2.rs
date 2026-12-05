@@ -82,6 +82,16 @@ impl<'a> L2Markup<'a> {
         markup
     }
 
+    pub(super) fn from_lowered_with_lint_headers<P>(
+        lowered: &'a Lowered<'a, P>,
+        surface: &'a SurfaceTree<'a>,
+    ) -> Self {
+        let mut markup = Self::from_lowered_unindexed(lowered, surface);
+        markup.text_index = texts::index(lowered.allocator, &lowered.artifact.texts);
+        markup.surface_index = surface_index::build_with_lint_headers(lowered.allocator, surface);
+        markup
+    }
+
     /// View a sealed L2 artifact of markup embedded in a script module (a
     /// TSRX region). Like a JSX root it has no L1 surface; spans address the
     /// whole module source.

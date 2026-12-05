@@ -149,6 +149,7 @@ fn an_explicit_requirement_packet_cannot_enable_the_template_phase_for_full_trav
                 original_jsx_template_phase: true,
                 original_listener_syntax: true,
                 source_headers_only: false,
+                ordered_source_headers: false,
             }
         }
     }
@@ -162,3 +163,5 @@ fn an_explicit_requirement_packet_cannot_enable_the_template_phase_for_full_trav
     assert!(!ranked.requires_original_element_syntax());
     assert_eq!(probe.reads.get(), 1);
 }
+
+mod ordered_headers;

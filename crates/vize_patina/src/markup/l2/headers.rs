@@ -30,6 +30,18 @@ impl<'a> L2Markup<'a> {
 }
 
 impl<P: ProvenanceSink + Default> LintL2Template<'_, P> {
+    /// The source factory reported neither parse errors nor authored-tree
+    /// repairs. This alone does not authorize skipping callback recording.
+    pub(crate) fn source_headers_have_original_shape(&self) -> bool {
+        self.errors.is_empty() && self.authored.is_none()
+    }
+
+    /// Build the ordinary complete facade with private normal-header facts.
+    pub(crate) fn markup_with_lint_headers(&self) -> L2Markup<'_> {
+        L2Markup::from_lowered_with_lint_headers(&self.lowered, &self.tree)
+            .with_authored(self.authored.as_ref().unwrap_or(&self.tree))
+    }
+
     /// Only the selected registered Document consumers' explicit requirement
     /// packet can authorize omitting indexes. Ordinary consumers use markup().
     pub(crate) fn source_header_markup(&self) -> L2Markup<'_> {

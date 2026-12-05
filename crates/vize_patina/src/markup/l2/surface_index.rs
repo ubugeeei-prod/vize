@@ -52,6 +52,16 @@ impl<'a> L2Markup<'a> {
         }
     }
 
+    /// A completed, admitted normal-tree header receipt. An ordinary index
+    /// has no such marker; a failed partition never publishes a prefix.
+    pub(in crate::markup) fn completed_lint_headers(&self) -> Option<&'a [IndexedElement<'a>]> {
+        let entries = self.surface_index?;
+        entries
+            .first()
+            .is_some_and(|entry| entry.lint_header_state != 0)
+            .then_some(entries)
+    }
+
     /// Whether the element at `start` sits in a `v-pre` scope as authored.
     pub(in crate::markup) fn frozen_at(&self, start: u32) -> bool {
         let (tree, index) = match self.authored {
@@ -78,6 +88,19 @@ pub(in crate::markup) struct IndexedElement<'a> {
     pub(in crate::markup) in_pre: bool,
     /// The element or an ancestor carries `v-pre`.
     pub(in crate::markup) frozen: bool,
+    // 0: ordinary index, 1: produced ignored-start header, 2/3: visible
+    // normal header unfrozen/frozen. This must not alias authored `frozen`.
+    lint_header_state: u8,
+}
+
+impl IndexedElement<'_> {
+    pub(in crate::markup) fn lint_header_frozen(&self) -> Option<bool> {
+        match self.lint_header_state {
+            2 => Some(false),
+            3 => Some(true),
+            _ => None,
+        }
+    }
 }
 
 struct Level<'a> {
@@ -88,11 +111,26 @@ struct Level<'a> {
     before: Option<u32>,
     in_pre: bool,
     frozen: bool,
+    lint_header_frozen: bool,
 }
 
 /// The page-order element index of `tree`, or `None` when its child lists
 /// are not a strict partition of the source.
 pub(in crate::markup) fn build<'a>(
+    allocator: &'a Allocator,
+    tree: &'a SurfaceTree<'a>,
+) -> Option<&'a [IndexedElement<'a>]> {
+    build_inner::<false>(allocator, tree)
+}
+
+pub(in crate::markup) fn build_with_lint_headers<'a>(
+    allocator: &'a Allocator,
+    tree: &'a SurfaceTree<'a>,
+) -> Option<&'a [IndexedElement<'a>]> {
+    build_inner::<true>(allocator, tree)
+}
+
+fn build_inner<'a, const LINT_HEADERS: bool>(
     allocator: &'a Allocator,
     tree: &'a SurfaceTree<'a>,
 ) -> Option<&'a [IndexedElement<'a>]> {
@@ -105,6 +143,7 @@ pub(in crate::markup) fn build<'a>(
         before: None,
         in_pre: false,
         frozen: false,
+        lint_header_frozen: false,
     }];
     while let Some(level) = levels.last_mut() {
         let Some(child) = level.children.get(level.next) else {
@@ -129,12 +168,31 @@ pub(in crate::markup) fn build<'a>(
         };
         debug_assert_eq!(start, offset_in(source, element.open.lt_name.text));
         let frozen = level.frozen || element.open.attrs.iter().any(is_v_pre);
+        // Match the existing normal-header walk exactly. Ignored starts do
+        // not apply their own verbatim/v-pre scope to descendants.
+        let lint_header_frozen = LINT_HEADERS
+            && (level.lint_header_frozen
+                || (!element.open.is_ignored_start()
+                    && (element.open.is_verbatim()
+                        || element.open.attrs.iter().any(|attribute| {
+                            super::super::lint_headers::is_v_pre(attribute.name.text)
+                        }))));
+        let lint_header_state = if !LINT_HEADERS {
+            0
+        } else if element.open.is_ignored_start() {
+            1
+        } else if lint_header_frozen {
+            3
+        } else {
+            2
+        };
         entries.push(IndexedElement {
             start,
             element,
             siblings: level.children,
             in_pre: level.in_pre,
             frozen,
+            lint_header_state,
         });
         let child_level = Level {
             children: &element.children,
@@ -143,6 +201,7 @@ pub(in crate::markup) fn build<'a>(
             before: next_start.or(level.before),
             in_pre: level.in_pre || element.tag() == "pre",
             frozen,
+            lint_header_frozen,
         };
         levels.push(child_level);
     }
@@ -233,3 +292,6 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+mod header_tests;

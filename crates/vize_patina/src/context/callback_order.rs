@@ -117,6 +117,11 @@ impl LintContext<'_> {
         self.callback_order.is_some()
     }
 
+    #[cfg(test)]
+    pub(crate) fn recorded_template_callback_count(&self) -> Option<usize> {
+        self.callback_order.as_ref().map(|order| order.next_visit)
+    }
+
     pub(crate) fn enable_callback_order(&mut self) {
         self.callback_order = Some(Box::new(CallbackOrder::new()));
     }

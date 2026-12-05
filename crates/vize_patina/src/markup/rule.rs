@@ -75,6 +75,13 @@ pub struct MarkupRuleRequirements {
     /// It does not use text, element lookup or authored-tree indexes. False
     /// keeps the complete indexed facade; L1 or Document alone is not proof.
     pub source_headers_only: bool,
+    /// This Document/header-only policy already publishes in normal source
+    /// header visit order without the legacy callback inventory. This is an
+    /// explicit per-instance contract, not a rule-name or frontend proof.
+    /// Ordinary consumers keep callback recording. The source factory may
+    /// omit an otherwise empty legacy pass only for one such consumer, with
+    /// no directive markers, parse errors or authored-tree repairs.
+    pub ordered_source_headers: bool,
 }
 
 // One definition of each traversal's callbacks, shared by the single-rule
@@ -214,6 +221,7 @@ pub trait MarkupRule {
             original_jsx_template_phase,
             original_listener_syntax,
             source_headers_only: false,
+            ordered_source_headers: false,
         }
     }
 

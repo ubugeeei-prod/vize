@@ -112,14 +112,28 @@ impl<'a> MarkupDocument<'a> {
         if let MarkupDocumentInner::L2(doc) = self.inner
             && let Some(surface) = doc.surface
         {
-            walk_surface(
-                &surface.children,
-                doc.source,
-                false,
-                &mut |element, source, frozen| {
-                    walk_surface_template_keys(element, source, frozen, lint, visitor);
-                },
-            );
+            if let Some(headers) = doc.completed_lint_headers() {
+                for header in headers {
+                    if let Some(frozen) = header.lint_header_frozen() {
+                        walk_surface_template_keys(
+                            header.element,
+                            doc.source,
+                            frozen,
+                            lint,
+                            visitor,
+                        );
+                    }
+                }
+            } else {
+                walk_surface(
+                    &surface.children,
+                    doc.source,
+                    false,
+                    &mut |element, source, frozen| {
+                        walk_surface_template_keys(element, source, frozen, lint, visitor);
+                    },
+                );
+            }
             return;
         }
         self.walk_tree(
@@ -266,7 +280,7 @@ fn is_bound_template_key(name: &str) -> bool {
 }
 
 #[inline]
-fn is_v_pre(name: &str) -> bool {
+pub(in crate::markup) fn is_v_pre(name: &str) -> bool {
     // Full directive names begin with v-. Keep the complete framework parse
     // for possible v-pre tokens, including its recovered/invalid-tail policy.
     if !name.starts_with("v-pre") {
@@ -297,3 +311,6 @@ pub(super) fn attribute_range(source: &str, attribute: &Attribute<'_>) -> ByteRa
 
 #[cfg(test)]
 mod template_key_tests;
+
+#[cfg(test)]
+mod shared_tests;
