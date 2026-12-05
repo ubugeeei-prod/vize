@@ -262,7 +262,7 @@ pub fn apply_scoped_css(css: &str, scope_id: &str) -> String {
 
     let scoped =
         nested::scope_nested_selectors(output.as_str(), attr_selector.as_str()).unwrap_or(output);
-    scope_keyframes(scoped.as_str(), scope_id)
+    scope_keyframes(scoped, scope_id)
 }
 
 /// Text buffered since `start`, without the `{` that was just pushed.

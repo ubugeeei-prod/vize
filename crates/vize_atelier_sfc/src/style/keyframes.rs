@@ -5,9 +5,10 @@ use std::sync::LazyLock;
 use vize_carton::String;
 
 static KEYFRAMES_PATTERN: LazyLock<Option<Regex>> =
-    LazyLock::new(|| Regex::new(r"(?i)@(?:-webkit-|-moz-|-o-)?keyframes\s+([_a-z][\w-]*)").ok());
-static ANIMATION_PATTERN: LazyLock<Option<Regex>> =
-    LazyLock::new(|| Regex::new(r"(?i)(?:^|[;{])\s*(?:-webkit-)?animation(?:-name)?\s*:\s*").ok());
+    LazyLock::new(|| Regex::new(r"(?i-u)@(?:-webkit-|-moz-|-o-)?keyframes\s+([_a-z][\w-]*)").ok());
+static ANIMATION_PATTERN: LazyLock<Option<Regex>> = LazyLock::new(|| {
+    Regex::new(r"(?i-u)(?:^|[;{])\s*(?:-webkit-)?animation(?:-name)?\s*:\s*").ok()
+});
 
 /// Mask strings and comments while retaining byte offsets into the original CSS.
 fn code_mask(css: &str) -> Vec<u8> {
@@ -61,15 +62,17 @@ fn ident_byte(byte: u8) -> bool {
     byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-'
 }
 
-pub(crate) fn scope_keyframes(css: &str, scope_id: &str) -> String {
+pub(crate) fn scope_keyframes(css: String, scope_id: &str) -> String {
+    // The mask cannot introduce an at-sign, so no keyframe match is possible.
+    if !css.as_bytes().contains(&b'@') {
+        return css;
+    }
     let Some(keyframes_pattern) = KEYFRAMES_PATTERN.as_ref() else {
-        return css.into();
-    };
-    let Some(animation_pattern) = ANIMATION_PATTERN.as_ref() else {
-        return css.into();
+        return css;
     };
     let suffix = scope_id.strip_prefix("data-v-").unwrap_or(scope_id);
-    let mask = code_mask(css);
+    // Both patterns see only this ASCII mask; Unicode expansion cannot add a match.
+    let mask = code_mask(css.as_str());
     let mask = std::str::from_utf8(&mask).unwrap_or_default();
     let mut names = Vec::<&str>::new();
     let mut edits = Vec::<(usize, usize, String)>::new();
@@ -92,8 +95,11 @@ pub(crate) fn scope_keyframes(css: &str, scope_id: &str) -> String {
     }
 
     if names.is_empty() {
-        return css.into();
+        return css;
     }
+    let Some(animation_pattern) = ANIMATION_PATTERN.as_ref() else {
+        return css;
+    };
 
     let bytes = mask.as_bytes();
     for declaration in animation_pattern.find_iter(mask) {
@@ -150,3 +156,6 @@ fn suffixed_name(name: &str, suffix: &str) -> String {
     result.push_str(suffix);
     result
 }
+
+#[cfg(test)]
+mod tests;
