@@ -40,7 +40,9 @@ export async function verifyRelativeCorsaPath(
     const [exe, ...prefix] = command;
     // These serial observations need no inherited runner stdin or async pipe
     // sockets, which can fail with ENOTCONN before Windows reaches Vize.
-    const spawnCwd = toNamespacedPath(cwd);
+    // Bun rejects the namespace in an ordinary install directory. Only the
+    // deliberately over-MAX_PATH launcher control needs this spelling.
+    const spawnCwd = cwd.length > 260 ? toNamespacedPath(cwd) : cwd;
     const child = spawnSync(exe, [...prefix, ...args], {
       cwd: spawnCwd,
       encoding: "utf8",
