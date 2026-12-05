@@ -1,0 +1,34 @@
+{
+  "source": "d5db81f49cc1b31b32bd6194f65a97eccc23bcd0",
+  "tree": "67eb7658a0da68e6928c316cce90a10dba50f1c9",
+  "providerSha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
+  "originalSuite": {
+    "package-name": "vize_maestro",
+    "binary-id": "vize_maestro",
+    "binary-name": "vize_maestro",
+    "package-id": "path+file:///home/runner/_work/vize/vize/crates/vize_maestro#0.474.0",
+    "kind": "lib",
+    "binary-path": "/home/runner/_work/vize/vize/target/ci/build/vize_maestro/2218505a4a94cd4e/out/vize_maestro-2218505a4a94cd4e",
+    "build-platform": "target",
+    "cwd": "/home/runner/_work/vize/vize/crates/vize_maestro",
+    "status": "listed"
+  },
+  "testCount": 2061,
+  "tests": [
+    "ide::completion::component_member_visibility_tests::non_file_script_completion_preserves_authored_and_foreign_origins",
+    "ide::completion::component_member_visibility_tests::script_completion_hides_owned_globals_and_preserves_authored_shadowing"
+  ],
+  "sourceFiles": {
+    "Cargo.toml": "121832cbefcf1444b22ac51b9d10519bcb3390979cbecd1025f747553656496c",
+    "Cargo.lock": "4a14a7573c5feff07aaf0fbb289be93f0c7b25b997762e90bdbc39fa88fac947",
+    "rust-toolchain.toml": "5c4f5d5814e976d73b393237363dee5bd8c422e901b7a3dcd4c2cffef42049d7",
+    ".cargo/config.toml": "ac9338171844bfa23c11452b0e67caaffe23c1adeca9109c3966ff16dcc9b8f7",
+    ".config/nextest.toml": "23c0028c780b52d9371e9ab5b9d89fd46af13fd65f42cdd6a37e0407c71771f7",
+    "crates/vize_maestro/src/ide/completion/component_member_visibility_tests.rs": "da27462b305568ed36909d0f0c56c7899a2707d5a4172c11a1f0baac5aaf3c4f",
+    "crates/vize_maestro/src/ide/completion/resolve/visibility.rs": "845e20c00572766ba124981e0ca3444c4cb609b71a5e86605a911cf1ae120b13",
+    "tests/differential/lsp-completion-native-proxy.cjs": "f0214acbf56a423956eaf9d5cd1d21a2be28f8b13e8b3cc45750c3d8200f1b06",
+    "tests/differential/lsp-completion-native-program.ts": "ca43eebb2ee53b352e08aaf97f90bdfee46e1bf94cafe97f6b2402ea70421afa",
+    "tools/support/compat/github/full-rust-runtime.ts": "f6256f99885879dd945165c2358266fbcc79351f9e032e6b9b5419120d6cd3d9",
+    "tools/support/compat/github/run-rust-workspace-tests.ts": "793942bb1ab0affaca8d3e53dfd00be3546e6368eb90db2688284dc742c4e084"
+  }
+}
