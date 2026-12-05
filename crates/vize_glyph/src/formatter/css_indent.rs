@@ -34,7 +34,9 @@ pub(super) fn kept_body(content: &str, newline: &str) -> String {
         return unrebased_body(body, newline);
     }
     let mut shared: Option<&str> = None;
+    let mut has_token_continuation = false;
     for line in CssIndentLines::new(body) {
+        has_token_continuation |= line.is_token_continuation();
         let text = line.text().trim_start_matches([' ', '\t']);
         if !line.is_token_continuation() && !text.is_empty() {
             let indent = line.text().strip_suffix(text).unwrap_or_default();
@@ -52,8 +54,10 @@ pub(super) fn kept_body(content: &str, newline: &str) -> String {
         }
     }
     let shared = shared.unwrap_or_default();
-    if shared.is_empty() {
-        return unrebased_body(body, newline);
+    if shared.is_empty() || !has_token_continuation {
+        // A nonempty prefix reaches here only after a complete token scan
+        // proved that every line can lose that prefix without changing data.
+        return copy_rebased_lines(body, newline, shared);
     }
     let mut output = String::with_capacity(body.len());
     for (index, line) in CssIndentLines::new(body).enumerate() {
@@ -70,6 +74,10 @@ pub(super) fn kept_body(content: &str, newline: &str) -> String {
 }
 
 fn unrebased_body(body: &str, newline: &str) -> String {
+    copy_rebased_lines(body, newline, "")
+}
+
+fn copy_rebased_lines(body: &str, newline: &str, shared: &str) -> String {
     let mut output = String::with_capacity(body.len());
     let lines = body
         .split('\n')
@@ -78,7 +86,7 @@ fn unrebased_body(body: &str, newline: &str) -> String {
         if index > 0 {
             output.push_str(newline);
         }
-        output.push_str(line);
+        output.push_str(line.strip_prefix(shared).unwrap_or(line));
     }
     output
 }
