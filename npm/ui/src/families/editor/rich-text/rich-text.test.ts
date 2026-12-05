@@ -34,7 +34,7 @@ const Harness = defineComponent({
     initial: { type: Object as PropType<Doc>, required: true },
     editable: { type: Boolean, default: true },
     controlled: { type: Boolean, default: false },
-    log: { type: Array as PropType<string[]>, default: () => [] },
+    onLog: { type: Function as PropType<(entry: string) => void>, default: () => {} },
   },
   setup(props) {
     const value = ref<Doc>(props.initial);
@@ -48,7 +48,7 @@ const Harness = defineComponent({
             editable: props.editable,
             ...(props.controlled ? { modelValue: value.value } : { defaultValue: props.initial }),
             "onUpdate:modelValue": (next: Doc) => {
-              props.log.push(richTextToHtml(schema, next));
+              props.onLog(richTextToHtml(schema, next));
               if (props.controlled) value.value = next;
             },
           },
@@ -93,7 +93,9 @@ function mount(
   props: Record<string, unknown> = {},
 ): { handle: InteractionHandle; content: HTMLElement; log: string[] } {
   const log: string[] = [];
-  const handle = mountInteraction(Harness, { props: { initial, log, ...props } });
+  const handle = mountInteraction(Harness, {
+    props: { initial, onLog: (entry: string) => log.push(entry), ...props },
+  });
   handles.push(handle);
   const content = document.querySelector('[data-vize-ui="rich-text-content"]');
   assert.ok(content instanceof HTMLElement);
