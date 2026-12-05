@@ -27179,10 +27179,11 @@
           {
             "kind": "source-inspection",
             "dialects": [
-              "tsx",
-              "ts"
+              "js",
+              "ts",
+              "tsx"
             ],
-            "selector": "Vue factory-owned setup parameter mutations, scope controls and configured shallowOnly policy in standalone modules."
+            "selector": "linter manifest pinned authored sources"
           }
         ]
       }
