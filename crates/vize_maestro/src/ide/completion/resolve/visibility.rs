@@ -20,21 +20,22 @@ const GENERATED_COMPONENT_MARKER: &str = "__vizeComponentMarker";
 const GENERATED_COMPONENT_EMIT_PROPS: &str = "__vizeEmitProps";
 const GENERATED_MEMBER_PREFIX: &str = "__vize";
 
-// These names belong to the one generated global script, not to the current
-// virtual module. A prefix on an arbitrary completion is not ownership proof.
+// These names belong to the one generated helper script, including its ambient
+// modules. A prefix on an arbitrary completion is not ownership proof.
 static GENERATED_GLOBAL_BINDINGS: LazyLock<FxHashSet<String>> = LazyLock::new(|| {
     let allocator = Allocator::default();
     let parsed = Parser::new(&allocator, SHARED_PREAMBLE_DTS, SourceType::ts()).parse();
     let semantic = SemanticBuilder::new().build(&parsed.program).semantic;
     let scoping = semantic.scoping();
     scoping
-        .get_bindings(scoping.root_scope_id())
-        .iter()
-        .filter(|(name, symbol)| {
-            name.as_str().starts_with(GENERATED_MEMBER_PREFIX)
-                && scoping.symbol_flags(**symbol).is_value()
+        .symbol_ids()
+        .filter(|symbol| {
+            scoping
+                .symbol_name(*symbol)
+                .starts_with(GENERATED_MEMBER_PREFIX)
+                && scoping.symbol_flags(*symbol).is_value()
         })
-        .map(|(name, _)| String::from(name.as_str()))
+        .map(|symbol| String::from(scoping.symbol_name(symbol)))
         .collect()
 });
 
