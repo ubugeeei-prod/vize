@@ -1,0 +1,1110 @@
+{
+  "schema": "vize.check-complete-snapshot-successors",
+  "version": 1,
+  "source": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c",
+  "observations": {
+    "fullRun": 47488310702,
+    "fullJob": 145575014025,
+    "observerRun": 47497733145,
+    "observerHead": "84d08da100dcb14d40bf59a55b6cb350b4e6749d",
+    "artifact": 15922619020,
+    "artifactSha256": "2acf1d0a266624faf163c48316c9f21eba03dc13d80532c2724ca9c16f5c554c",
+    "originalAssertionsRetained": true,
+    "originalAssertionStatus": "unqualified; historical references intentionally still failed",
+    "qualificationCredit": false
+  },
+  "scope": {
+    "thirdPartyRoleCredit": false,
+    "cm04Credit": false,
+    "publicAcceptanceCredit": false,
+    "performanceCredit": false,
+    "ecosystemCredit": false
+  },
+  "rows": [
+    {
+      "id": "compiler-macros",
+      "snapshotName": "compiler-macros-current-463bb-check",
+      "previous": {
+        "path": "tests/snapshots/check/__snapshots__/compiler-macros-check.snap",
+        "sha256": "5d8ea46dbc67e3962600ef74a1bf45db4157d16af738ce6f1a22affef3f865b9",
+        "receipt": {
+          "emitHelperFiles": [
+            "src/DefineEmitsMethodInterface.vue",
+            "src/DefineEmitsType.vue",
+            "src/DefineModelType.vue"
+          ],
+          "helperHoistProvenance": "#11049 / ac442c78c8dda5dd05ee3c30049fa2d970bd9bc1",
+          "slotAliasProvenance": "#11064 / c2ee0878fec5d53edb7c30e10f374e37ab256f02",
+          "slotCallFiles": ["src/DefineSlotsType.vue"],
+          "snapshotSha256": "5d8ea46dbc67e3962600ef74a1bf45db4157d16af738ce6f1a22affef3f865b9",
+          "unwrapHelperFiles": [
+            "src/DefineExposeType.vue",
+            "src/DefineModelType.vue",
+            "src/ProvideInjectSymbol.vue",
+            "src/TopLevelAwait.vue"
+          ]
+        }
+      },
+      "current": {
+        "path": "tests/snapshots/check/__snapshots__/compiler-macros-current-463bb-check.snap",
+        "sha256": "6f090a473510709e6da090d94e8651b9f1a8a9748eccabac6d44d78238189f41",
+        "receipt": {
+          "emitHelperFiles": [
+            "src/DefineEmitsMethodInterface.vue",
+            "src/DefineEmitsType.vue",
+            "src/DefineModelType.vue"
+          ],
+          "helperHoistProvenance": "#11049 / ac442c78c8dda5dd05ee3c30049fa2d970bd9bc1",
+          "slotAliasProvenance": "#11064 / c2ee0878fec5d53edb7c30e10f374e37ab256f02",
+          "slotCallFiles": ["src/DefineSlotsType.vue"],
+          "snapshotSha256": "6f090a473510709e6da090d94e8651b9f1a8a9748eccabac6d44d78238189f41",
+          "unwrapHelperFiles": [
+            "src/DefineExposeType.vue",
+            "src/DefineModelType.vue",
+            "src/ProvideInjectSymbol.vue",
+            "src/TopLevelAwait.vue"
+          ]
+        }
+      },
+      "counts": {
+        "previous": {
+          "fileCount": 13,
+          "errorCount": 0,
+          "warningCount": 0
+        },
+        "current": {
+          "fileCount": 13,
+          "errorCount": 0,
+          "warningCount": 0
+        }
+      },
+      "files": [
+        "src/DefineEmitsMethodInterface.vue",
+        "src/DefineEmitsType.vue",
+        "src/DefineExposeType.vue",
+        "src/DefineModelType.vue",
+        "src/DefinePropsGeneric.vue",
+        "src/DefinePropsRuntimeDecl.vue",
+        "src/DefinePropsType.vue",
+        "src/DefinePropsWithDefaults.vue",
+        "src/DefineSlotsType.vue",
+        "src/NonScopedStyleBlock.vue",
+        "src/PropsDestructure.vue",
+        "src/ProvideInjectSymbol.vue",
+        "src/TopLevelAwait.vue"
+      ],
+      "delta": [
+        {
+          "file": "src/DefineEmitsMethodInterface.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/DefineEmitsType.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/DefineExposeType.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/DefineModelType.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/DefinePropsGeneric.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/DefinePropsRuntimeDecl.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/DefinePropsType.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/DefinePropsWithDefaults.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/DefineSlotsType.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/NonScopedStyleBlock.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/PropsDestructure.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/ProvideInjectSymbol.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/TopLevelAwait.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        }
+      ],
+      "inputs": [
+        {
+          "path": "tests/_fixtures/_projects/compiler-macros/src/DefineEmitsMethodInterface.vue",
+          "bytes": 329,
+          "sha256": "2610f1bbd0bea73e03f90ccf7f341503c6b755ce4b7ff016d67dbe8ae02efb1d"
+        },
+        {
+          "path": "tests/_fixtures/_projects/compiler-macros/src/DefineEmitsType.vue",
+          "bytes": 289,
+          "sha256": "276c71ac02a7f3e938927d24b8006c755839b5f14a18b01a1431a9a51dd89417"
+        },
+        {
+          "path": "tests/_fixtures/_projects/compiler-macros/src/DefineExposeType.vue",
+          "bytes": 213,
+          "sha256": "906be3abb75a04813bb6c8586788ed4708a0c14fb1b09f28974107dd08d738a4"
+        },
+        {
+          "path": "tests/_fixtures/_projects/compiler-macros/src/DefineModelType.vue",
+          "bytes": 248,
+          "sha256": "afe734bd741356880e3cb29e75ebc88d3860e96d846dce31d21c25ee2eabbfe0"
+        },
+        {
+          "path": "tests/_fixtures/_projects/compiler-macros/src/DefinePropsGeneric.vue",
+          "bytes": 281,
+          "sha256": "3c3ea33da0bba66feb21203c5e3fcc1a82b20bdb13af0a527f1731782ee34fa4"
+        },
+        {
+          "path": "tests/_fixtures/_projects/compiler-macros/src/DefinePropsRuntimeDecl.vue",
+          "bytes": 323,
+          "sha256": "979841d9808de15498e298f6aa40e8e53b122fa36dcd08b5d13a8cc2c79b5a8a"
+        },
+        {
+          "path": "tests/_fixtures/_projects/compiler-macros/src/DefinePropsType.vue",
+          "bytes": 205,
+          "sha256": "9af2ec97f664bcbc12c6e4592e597db6795f19cd247a671b9397e0e533edfd39"
+        },
+        {
+          "path": "tests/_fixtures/_projects/compiler-macros/src/DefinePropsWithDefaults.vue",
+          "bytes": 333,
+          "sha256": "36e882e7c528eb9aeea023df675ae04e4d7bd1bad11f69b77b9aef05c4921e4d"
+        },
+        {
+          "path": "tests/_fixtures/_projects/compiler-macros/src/DefineSlotsType.vue",
+          "bytes": 285,
+          "sha256": "5141d670c1a3ec1fd58e0818a7881d0272ff7eb7b0f796509360cb994173556d"
+        },
+        {
+          "path": "tests/_fixtures/_projects/compiler-macros/src/NonScopedStyleBlock.vue",
+          "bytes": 168,
+          "sha256": "232a842f32ce4a08c91d4efa2c92645387ee29c84494de65393a9eecc18f6a2b"
+        },
+        {
+          "path": "tests/_fixtures/_projects/compiler-macros/src/PropsDestructure.vue",
+          "bytes": 320,
+          "sha256": "32ca8c04119cd818b60372b176f5e057d5cb896fa2bfbd5fec3aad5da5863b17"
+        },
+        {
+          "path": "tests/_fixtures/_projects/compiler-macros/src/ProvideInjectSymbol.vue",
+          "bytes": 289,
+          "sha256": "83d75198846e6fcd570a9b1de7c18af552d419d890c77d0c2ceba98f4fc80196"
+        },
+        {
+          "path": "tests/_fixtures/_projects/compiler-macros/src/TopLevelAwait.vue",
+          "bytes": 212,
+          "sha256": "06bbbf8a00d5ea646ad1984237c9f8a68dc34be61398b350a6240e96c73c8094"
+        },
+        {
+          "path": "tests/_fixtures/_projects/compiler-macros/tsconfig.json",
+          "bytes": 369,
+          "sha256": "342f18ffc39c458d9d07db3277c3f0b2cf56df63b43be7da60b6647558ce8ae7"
+        }
+      ]
+    },
+    {
+      "id": "style-preprocessors",
+      "snapshotName": "style-preprocessors-current-463bb-check",
+      "previous": {
+        "path": "tests/snapshots/check/__snapshots__/style-preprocessors-check.snap",
+        "sha256": "a893eb11a886b33bac69d7cfbe4dad4011f816fd96a04b31209311d2bf5697ae",
+        "receipt": {
+          "helperHoistProvenance": "#11049 / ac442c78c8dda5dd05ee3c30049fa2d970bd9bc1",
+          "snapshotSha256": "a893eb11a886b33bac69d7cfbe4dad4011f816fd96a04b31209311d2bf5697ae",
+          "unwrapHelperFiles": [
+            "src/CssModuleScss.vue",
+            "src/LessStyle.vue",
+            "src/ScopedScss.vue",
+            "src/ScssStyle.vue",
+            "src/StylusStyle.vue"
+          ]
+        }
+      },
+      "current": {
+        "path": "tests/snapshots/check/__snapshots__/style-preprocessors-current-463bb-check.snap",
+        "sha256": "94233171857ffb90f6ac1942c70ac80c7764c1787a92e55a99aeebda17876092",
+        "receipt": {
+          "helperHoistProvenance": "#11049 / ac442c78c8dda5dd05ee3c30049fa2d970bd9bc1",
+          "snapshotSha256": "94233171857ffb90f6ac1942c70ac80c7764c1787a92e55a99aeebda17876092",
+          "unwrapHelperFiles": [
+            "src/CssModuleScss.vue",
+            "src/LessStyle.vue",
+            "src/ScopedScss.vue",
+            "src/ScssStyle.vue",
+            "src/StylusStyle.vue"
+          ]
+        }
+      },
+      "counts": {
+        "previous": {
+          "fileCount": 5,
+          "errorCount": 0,
+          "warningCount": 0
+        },
+        "current": {
+          "fileCount": 5,
+          "errorCount": 0,
+          "warningCount": 0
+        }
+      },
+      "files": [
+        "src/CssModuleScss.vue",
+        "src/LessStyle.vue",
+        "src/ScopedScss.vue",
+        "src/ScssStyle.vue",
+        "src/StylusStyle.vue"
+      ],
+      "delta": [
+        {
+          "file": "src/CssModuleScss.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/LessStyle.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/ScopedScss.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/ScssStyle.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/StylusStyle.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        }
+      ],
+      "inputs": [
+        {
+          "path": "tests/_fixtures/_projects/style-preprocessors/src/CssModuleScss.vue",
+          "bytes": 368,
+          "sha256": "6de5211485d2df6f0532b7025f7b1b56559f93836f4f8910ba99b6e19960a526"
+        },
+        {
+          "path": "tests/_fixtures/_projects/style-preprocessors/src/LessStyle.vue",
+          "bytes": 357,
+          "sha256": "a8f1a3678ceeeb20575bb9fb28e2394f6139632698840cfc5c52057d2befe8ef"
+        },
+        {
+          "path": "tests/_fixtures/_projects/style-preprocessors/src/ScopedScss.vue",
+          "bytes": 309,
+          "sha256": "6eda4ff60482c79f7a166bc2b6882ba6f55d535598c581d1c1d0e3bc76331a4d"
+        },
+        {
+          "path": "tests/_fixtures/_projects/style-preprocessors/src/ScssStyle.vue",
+          "bytes": 411,
+          "sha256": "9ab1a369611b5bad48186f417be804d5f9681a7e2a508bc8b403e07bdfa5d337"
+        },
+        {
+          "path": "tests/_fixtures/_projects/style-preprocessors/src/StylusStyle.vue",
+          "bytes": 333,
+          "sha256": "bbc33c0ae7105348b90f3b0050de61e3e6c33966fcdfe2b609b939ec739ab0ed"
+        },
+        {
+          "path": "tests/_fixtures/_projects/style-preprocessors/tsconfig.json",
+          "bytes": 369,
+          "sha256": "342f18ffc39c458d9d07db3277c3f0b2cf56df63b43be7da60b6647558ce8ae7"
+        }
+      ]
+    },
+    {
+      "id": "typecheck-errors",
+      "snapshotName": "typecheck-errors-current-463bb-check",
+      "previous": {
+        "path": "tests/snapshots/check/__snapshots__/typecheck-errors-check.snap",
+        "sha256": "3f4edecc79200d4e08f34c96d01ffe2fd9b2f34f14733abd1ecd926bdff8e1bf",
+        "receipt": {
+          "diagnosticSha256": "6b8cd236559e23b4795f404049af0ed5d6b3b9748b28fdd5867b74ebc3d43eef",
+          "emitHelperFiles": [
+            "src/DefineEmitsMethodInterfaceError.vue",
+            "src/EmitArgsMismatch.vue"
+          ],
+          "errorCount": 26,
+          "fileCount": 18,
+          "files": [
+            "src/DefineEmitsMethodInterfaceError.vue",
+            "src/DefineExposeError.vue",
+            "src/DefinePropsRuntimeDeclError.vue",
+            "src/DefineSlotsError.vue",
+            "src/EmitArgsMismatch.vue",
+            "src/InlineHandlerError.vue",
+            "src/InvalidTemplateExpr.vue",
+            "src/MissingRequiredProp.vue",
+            "src/NoImplicitAnyError.vue",
+            "src/PropsTypeMismatch.vue",
+            "src/ProvideInjectSymbolError.vue",
+            "src/TemplateInlineFunction.vue",
+            "src/TypeMismatch.vue",
+            "src/UndefinedVariable.vue",
+            "src/UseTemplateRefError.vue",
+            "src/VBindWrongType.vue",
+            "src/WrongEventHandler.vue",
+            "src/WrongFunctionArgs.vue"
+          ],
+          "helperHoistProvenance": "#11049 / ac442c78c8dda5dd05ee3c30049fa2d970bd9bc1",
+          "provenance": "#10950 / 83e3ff318fb772340663b5688624dac2ad37e2b1, #11064 / c2ee0878fec5d53edb7c30e10f374e37ab256f02, and #11049 / ac442c78c8dda5dd05ee3c30049fa2d970bd9bc1",
+          "slotAliasProvenance": "#11064 / c2ee0878fec5d53edb7c30e10f374e37ab256f02",
+          "slotCallFiles": ["src/DefineSlotsError.vue"],
+          "snapshotSha256": "3f4edecc79200d4e08f34c96d01ffe2fd9b2f34f14733abd1ecd926bdff8e1bf",
+          "warningCount": 0,
+          "unwrapHelperFiles": [
+            "src/DefineExposeError.vue",
+            "src/EmitArgsMismatch.vue",
+            "src/InlineHandlerError.vue",
+            "src/InvalidTemplateExpr.vue",
+            "src/PropsTypeMismatch.vue",
+            "src/ProvideInjectSymbolError.vue",
+            "src/TemplateInlineFunction.vue",
+            "src/UseTemplateRefError.vue",
+            "src/VBindWrongType.vue",
+            "src/WrongEventHandler.vue",
+            "src/WrongFunctionArgs.vue"
+          ]
+        }
+      },
+      "current": {
+        "path": "tests/snapshots/check/__snapshots__/typecheck-errors-current-463bb-check.snap",
+        "sha256": "c48c0af6dfe6929f3f63a5f388ef9e8f766de8af7035252209f41d3327f43b32",
+        "receipt": {
+          "diagnosticSha256": "59e7c9049f49090938dd79091b1ee74381dcfc4c96136ecfaa7b67121d51b03b",
+          "emitHelperFiles": [
+            "src/DefineEmitsMethodInterfaceError.vue",
+            "src/EmitArgsMismatch.vue"
+          ],
+          "errorCount": 26,
+          "fileCount": 18,
+          "files": [
+            "src/DefineEmitsMethodInterfaceError.vue",
+            "src/DefineExposeError.vue",
+            "src/DefinePropsRuntimeDeclError.vue",
+            "src/DefineSlotsError.vue",
+            "src/EmitArgsMismatch.vue",
+            "src/InlineHandlerError.vue",
+            "src/InvalidTemplateExpr.vue",
+            "src/MissingRequiredProp.vue",
+            "src/NoImplicitAnyError.vue",
+            "src/PropsTypeMismatch.vue",
+            "src/ProvideInjectSymbolError.vue",
+            "src/TemplateInlineFunction.vue",
+            "src/TypeMismatch.vue",
+            "src/UndefinedVariable.vue",
+            "src/UseTemplateRefError.vue",
+            "src/VBindWrongType.vue",
+            "src/WrongEventHandler.vue",
+            "src/WrongFunctionArgs.vue"
+          ],
+          "helperHoistProvenance": "#11049 / ac442c78c8dda5dd05ee3c30049fa2d970bd9bc1",
+          "provenance": "#10950 / 83e3ff318fb772340663b5688624dac2ad37e2b1, #11064 / c2ee0878fec5d53edb7c30e10f374e37ab256f02, and #11049 / ac442c78c8dda5dd05ee3c30049fa2d970bd9bc1",
+          "slotAliasProvenance": "#11064 / c2ee0878fec5d53edb7c30e10f374e37ab256f02",
+          "slotCallFiles": ["src/DefineSlotsError.vue"],
+          "snapshotSha256": "c48c0af6dfe6929f3f63a5f388ef9e8f766de8af7035252209f41d3327f43b32",
+          "warningCount": 0,
+          "unwrapHelperFiles": [
+            "src/DefineExposeError.vue",
+            "src/EmitArgsMismatch.vue",
+            "src/InlineHandlerError.vue",
+            "src/InvalidTemplateExpr.vue",
+            "src/PropsTypeMismatch.vue",
+            "src/ProvideInjectSymbolError.vue",
+            "src/TemplateInlineFunction.vue",
+            "src/UseTemplateRefError.vue",
+            "src/VBindWrongType.vue",
+            "src/WrongEventHandler.vue",
+            "src/WrongFunctionArgs.vue"
+          ]
+        }
+      },
+      "counts": {
+        "previous": {
+          "fileCount": 18,
+          "errorCount": 26,
+          "warningCount": 0
+        },
+        "current": {
+          "fileCount": 18,
+          "errorCount": 26,
+          "warningCount": 0
+        }
+      },
+      "files": [
+        "src/DefineEmitsMethodInterfaceError.vue",
+        "src/DefineExposeError.vue",
+        "src/DefinePropsRuntimeDeclError.vue",
+        "src/DefineSlotsError.vue",
+        "src/EmitArgsMismatch.vue",
+        "src/InlineHandlerError.vue",
+        "src/InvalidTemplateExpr.vue",
+        "src/MissingRequiredProp.vue",
+        "src/NoImplicitAnyError.vue",
+        "src/PropsTypeMismatch.vue",
+        "src/ProvideInjectSymbolError.vue",
+        "src/TemplateInlineFunction.vue",
+        "src/TypeMismatch.vue",
+        "src/UndefinedVariable.vue",
+        "src/UseTemplateRefError.vue",
+        "src/VBindWrongType.vue",
+        "src/WrongEventHandler.vue",
+        "src/WrongFunctionArgs.vue"
+      ],
+      "delta": [
+        {
+          "file": "src/DefineEmitsMethodInterfaceError.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/DefineExposeError.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/DefinePropsRuntimeDeclError.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/DefineSlotsError.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/EmitArgsMismatch.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/InlineHandlerError.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/InvalidTemplateExpr.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/MissingRequiredProp.vue",
+          "fields": ["diagnostics", "virtualTs"],
+          "removedDiagnostics": [
+            "error:6:21 [TS2339] Property 'nonExistent' does not exist on type '__DefineProps<__LooseRequired<{ title: string; count: number; }>, never>'."
+          ],
+          "addedDiagnostics": [
+            "error:6:21 [TS2339] Property 'nonExistent' does not exist on type 'DefineProps<LooseRequired<{ title: string; count: number; }>, never>'."
+          ]
+        },
+        {
+          "file": "src/NoImplicitAnyError.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/PropsTypeMismatch.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/ProvideInjectSymbolError.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/TemplateInlineFunction.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/TypeMismatch.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/UndefinedVariable.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/UseTemplateRefError.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/VBindWrongType.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/WrongEventHandler.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/WrongFunctionArgs.vue",
+          "fields": ["virtualTs"],
+          "removedDiagnostics": [],
+          "addedDiagnostics": []
+        }
+      ],
+      "inputs": [
+        {
+          "path": "tests/_fixtures/_projects/typecheck-errors/src/DefineEmitsMethodInterfaceError.vue",
+          "bytes": 325,
+          "sha256": "e6eb645a6a7ef8fea459569add9a51736010ab130c6d7cbfe43b037f98d1e687"
+        },
+        {
+          "path": "tests/_fixtures/_projects/typecheck-errors/src/DefineExposeError.vue",
+          "bytes": 259,
+          "sha256": "d970c5f4e4c0e1d27a2f8351bea6e5ebb4129c9387882eb3adfdf964a5851d3e"
+        },
+        {
+          "path": "tests/_fixtures/_projects/typecheck-errors/src/DefinePropsRuntimeDeclError.vue",
+          "bytes": 310,
+          "sha256": "d304ea034c66c9c0d468b6d3fc352eac44f45aaa77c007b7d895a7e8b835dc55"
+        },
+        {
+          "path": "tests/_fixtures/_projects/typecheck-errors/src/DefineSlotsError.vue",
+          "bytes": 242,
+          "sha256": "dd9f4053b7d4331be1314452e1d135389469c662f4f9e11d8049fd7fa327c9e5"
+        },
+        {
+          "path": "tests/_fixtures/_projects/typecheck-errors/src/EmitArgsMismatch.vue",
+          "bytes": 374,
+          "sha256": "6bb987ef2c033fc504ba3476e005215c116ca03ccb54270af95595237c4dea66"
+        },
+        {
+          "path": "tests/_fixtures/_projects/typecheck-errors/src/InlineHandlerError.vue",
+          "bytes": 227,
+          "sha256": "179859f2c3136235d33bd99e59c8fe8fd04143821aef826728d07cb3c67669cf"
+        },
+        {
+          "path": "tests/_fixtures/_projects/typecheck-errors/src/InvalidTemplateExpr.vue",
+          "bytes": 147,
+          "sha256": "d53a70f1f85193ab883813799dec1b1bab457e49c0e0c90012485b28c22ba1fb"
+        },
+        {
+          "path": "tests/_fixtures/_projects/typecheck-errors/src/MissingRequiredProp.vue",
+          "bytes": 211,
+          "sha256": "da33b7101aa3303a02095f32a14ae950291fe31e2f16ccd61453ff78e0981ca9"
+        },
+        {
+          "path": "tests/_fixtures/_projects/typecheck-errors/src/NoImplicitAnyError.vue",
+          "bytes": 344,
+          "sha256": "63a5667a33f24f50181ebf82e1475efd5c35dd78c0e684cc7ce3d46180e9b44b"
+        },
+        {
+          "path": "tests/_fixtures/_projects/typecheck-errors/src/PropsTypeMismatch.vue",
+          "bytes": 351,
+          "sha256": "b5379e7a9ee23e2a2c84d8b50b57bc083042122ca462465fa6648076ab89f973"
+        },
+        {
+          "path": "tests/_fixtures/_projects/typecheck-errors/src/ProvideInjectSymbolError.vue",
+          "bytes": 254,
+          "sha256": "af62552d94ec6125d6e3ff2cebc5c74b40edc24b36a76f7e7aa67be3926f5973"
+        },
+        {
+          "path": "tests/_fixtures/_projects/typecheck-errors/src/TemplateInlineFunction.vue",
+          "bytes": 353,
+          "sha256": "e7a0c57cb1d589d9067d91a97d3160e8d055bc0b7bd0156a83b65b0f98532689"
+        },
+        {
+          "path": "tests/_fixtures/_projects/typecheck-errors/src/TypeMismatch.vue",
+          "bytes": 124,
+          "sha256": "3466ab76a20a6fd3985bb26166dad87a4063dd5f481a6f4d3c45730635054f14"
+        },
+        {
+          "path": "tests/_fixtures/_projects/typecheck-errors/src/UndefinedVariable.vue",
+          "bytes": 104,
+          "sha256": "1655c3e6dd13a24afed93a1d7e16ff3ef735e29f20c75d88cddcfbd4a130b227"
+        },
+        {
+          "path": "tests/_fixtures/_projects/typecheck-errors/src/UseTemplateRefError.vue",
+          "bytes": 384,
+          "sha256": "ffb909247ccaac6ce5ddcc3026b99b2d374ca9e0d30a7f22951bedf391157694"
+        },
+        {
+          "path": "tests/_fixtures/_projects/typecheck-errors/src/VBindWrongType.vue",
+          "bytes": 549,
+          "sha256": "5a87912cdd6487f16a7fcdc489a3a3cfb2225f4a4659014cb40668d7b52fa9d9"
+        },
+        {
+          "path": "tests/_fixtures/_projects/typecheck-errors/src/WrongEventHandler.vue",
+          "bytes": 250,
+          "sha256": "733e41c9dfd9003af222cc1c77c9308a87c7968d5cd60d12fa282e8b8804c02f"
+        },
+        {
+          "path": "tests/_fixtures/_projects/typecheck-errors/src/WrongFunctionArgs.vue",
+          "bytes": 232,
+          "sha256": "dac735be6306449fc783b5080c334c1142d04bdaa41141225d99a00f6ce72ede"
+        },
+        {
+          "path": "tests/_fixtures/_projects/typecheck-errors/tsconfig.json",
+          "bytes": 369,
+          "sha256": "342f18ffc39c458d9d07db3277c3f0b2cf56df63b43be7da60b6647558ce8ae7"
+        }
+      ]
+    },
+    {
+      "id": "vue2-elm-js-mixin",
+      "snapshotName": "vue2-elm-js-mixin-current-463bb-check",
+      "previous": {
+        "path": "tests/snapshots/check/__snapshots__/vue2-elm-js-mixin-check.snap",
+        "sha256": "ce43a2b3c6acb6be5745258ea8708b981e7164986054854e8902c8680b19900b",
+        "receipt": null
+      },
+      "current": {
+        "path": "tests/snapshots/check/__snapshots__/vue2-elm-js-mixin-current-463bb-check.snap",
+        "sha256": "267fd3f1c898a3b94358035fea16521d6f0dd4098b02cb1fd698c30a0af3ff48",
+        "receipt": null
+      },
+      "counts": {
+        "previous": {
+          "fileCount": 61,
+          "errorCount": 407,
+          "warningCount": 0
+        },
+        "current": {
+          "fileCount": 61,
+          "errorCount": 392,
+          "warningCount": 0
+        }
+      },
+      "files": [
+        "src/App.vue",
+        "src/components/common/alertTip.vue",
+        "src/components/common/buyCart.vue",
+        "src/components/common/computeTime.vue",
+        "src/components/common/loading.vue",
+        "src/components/common/mixin.js",
+        "src/components/common/ratingStar.vue",
+        "src/components/common/shoplist.vue",
+        "src/components/common/svg.vue",
+        "src/components/footer/footGuide.vue",
+        "src/components/header/head.vue",
+        "src/config/env.js",
+        "src/config/fetch.js",
+        "src/config/mUtils.js",
+        "src/page/balance/balance.vue",
+        "src/page/balance/children/detail.vue",
+        "src/page/benefit/benefit.vue",
+        "src/page/benefit/children/commend.vue",
+        "src/page/benefit/children/coupon.vue",
+        "src/page/benefit/children/exchange.vue",
+        "src/page/benefit/children/hbDescription.vue",
+        "src/page/benefit/children/hbHistory.vue",
+        "src/page/city/city.vue",
+        "src/page/confirmOrder/children/children/addAddress.vue",
+        "src/page/confirmOrder/children/children/children/searchAddress.vue",
+        "src/page/confirmOrder/children/chooseAddress.vue",
+        "src/page/confirmOrder/children/invoice.vue",
+        "src/page/confirmOrder/children/payment.vue",
+        "src/page/confirmOrder/children/remark.vue",
+        "src/page/confirmOrder/children/userValidation.vue",
+        "src/page/confirmOrder/confirmOrder.vue",
+        "src/page/download/download.vue",
+        "src/page/find/find.vue",
+        "src/page/food/food.vue",
+        "src/page/forget/forget.vue",
+        "src/page/home/home.vue",
+        "src/page/login/login.vue",
+        "src/page/msite/msite.vue",
+        "src/page/order/children/orderDetail.vue",
+        "src/page/order/order.vue",
+        "src/page/points/children/detail.vue",
+        "src/page/points/points.vue",
+        "src/page/profile/children/children/address.vue",
+        "src/page/profile/children/children/children/add.vue",
+        "src/page/profile/children/children/children/children/addDetail.vue",
+        "src/page/profile/children/children/setusername.vue",
+        "src/page/profile/children/info.vue",
+        "src/page/profile/profile.vue",
+        "src/page/search/search.vue",
+        "src/page/service/children/questionDetail.vue",
+        "src/page/service/service.vue",
+        "src/page/shop/children/children/shopSafe.vue",
+        "src/page/shop/children/foodDetail.vue",
+        "src/page/shop/children/shopDetail.vue",
+        "src/page/shop/shop.vue",
+        "src/page/vipcard/children/invoiceRecord.vue",
+        "src/page/vipcard/children/useCart.vue",
+        "src/page/vipcard/children/vipDescription.vue",
+        "src/page/vipcard/vipcard.vue",
+        "src/plugins/swiper.min.js",
+        "src/service/getData.js"
+      ],
+      "delta": [
+        {
+          "file": "src/components/common/alertTip.vue",
+          "fields": ["diagnostics"],
+          "removedDiagnostics": [
+            "error:28:22 [TS2339] Property '$emit' does not exist on type '$This'."
+          ],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/components/common/buyCart.vue",
+          "fields": ["diagnostics"],
+          "removedDiagnostics": [
+            "error:87:22 [TS2339] Property '$emit' does not exist on type '$This'.",
+            "error:92:22 [TS2339] Property '$emit' does not exist on type '$This'.",
+            "error:96:22 [TS2339] Property '$emit' does not exist on type '$This'."
+          ],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/components/common/computeTime.vue",
+          "fields": ["diagnostics"],
+          "removedDiagnostics": [
+            "error:31:22 [TS2339] Property '$emit' does not exist on type '$This'."
+          ],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/page/benefit/children/hbHistory.vue",
+          "fields": ["diagnostics"],
+          "removedDiagnostics": [
+            "error:71:26 [TS2339] Property '$nextTick' does not exist on type '$This'."
+          ],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/page/order/children/orderDetail.vue",
+          "fields": ["diagnostics"],
+          "removedDiagnostics": [
+            "error:126:26 [TS2339] Property '$nextTick' does not exist on type '$This'."
+          ],
+          "addedDiagnostics": []
+        },
+        {
+          "file": "src/page/shop/shop.vue",
+          "fields": ["diagnostics"],
+          "removedDiagnostics": [
+            "error:272:101 Template parse error: Missing whitespace between attributes; inferred a new attribute boundary. (source: <svg width=\"16\" height=\"16\" xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\"class=\"specs_cancel\" @click=\"showChooseList\">; binding: @click)",
+            "error:452:44 [TS2339] Property '$refs' does not exist on type '$This'.",
+            "error:475:45 [TS2339] Property '$refs' does not exist on type '$This'.",
+            "error:477:31 [TS2339] Property '$refs' does not exist on type '$This'.",
+            "error:483:49 [TS2339] Property '$refs' does not exist on type '$This'.",
+            "error:571:26 [TS2339] Property '$refs' does not exist on type '$This'.",
+            "error:574:26 [TS2339] Property '$refs' does not exist on type '$This'.",
+            "error:586:22 [TS2339] Property '$nextTick' does not exist on type '$This'."
+          ],
+          "addedDiagnostics": []
+        }
+      ],
+      "inputs": [
+        {
+          "gitlink": "tests/_fixtures/_git/vue2-elm",
+          "commit": "b85ff0220366be863868269177a4abf74c7a85ca"
+        }
+      ]
+    }
+  ],
+  "cause": {
+    "source": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c",
+    "paths": [
+      {
+        "file": "crates/vize_canon/src/batch/internal_type_names.rs",
+        "gitBlob": "3f6f25385306afb33670a3e454c0f6a5969527fb",
+        "bytes": 3065,
+        "sha256": "98d31a2fe7381582271cab12fd2912a3376300476c8d6a5e6122656508200ed2",
+        "preservedPath": "tests/_fixtures/byte-custody/crates/vize_canon/src/batch/internal_type_names.rs"
+      },
+      {
+        "file": "crates/vize_canon/src/batch/executor/diagnostics/virtual_path_message.rs",
+        "gitBlob": "a1a6ac47f7e1db267c1992ddab2d45f36dd5a6ab",
+        "bytes": 11570,
+        "sha256": "2d0ef2d40e210f692d8ed6d95a47bb5858e464bcdff2c96ccca0f4e91a87d783",
+        "preservedPath": "tests/_fixtures/byte-custody/crates/vize_canon/src/batch/executor/diagnostics/virtual_path_message.rs"
+      },
+      {
+        "file": "crates/vize_canon/src/virtual_ts/generator/options_api_bridge.rs",
+        "gitBlob": "c045c8bf3ff44ccea6bdaf08a3090cc8970eb9c4",
+        "bytes": 10943,
+        "sha256": "ed284c90fb553b2ead1a987bcfa0a530d6bc8f5efc1c87da0a96040db1343529",
+        "preservedPath": "tests/_fixtures/byte-custody/crates/vize_canon/src/virtual_ts/generator/options_api_bridge.rs"
+      },
+      {
+        "file": "crates/vize_armature/src/parser/element/errors.rs",
+        "gitBlob": "c662fd759cdb6e3097fc355bc22019c411b7f85b",
+        "bytes": 7460,
+        "sha256": "eb22e4e7c41606b4df76383410e3813ef094ddbea008b7ef81a8370560695dca",
+        "preservedPath": "tests/_fixtures/byte-custody/crates/vize_armature/src/parser/element/errors.rs"
+      }
+    ],
+    "typecheckMessageCause": "internal_type_names PUBLIC_NAMES maps only whole applied private aliases to public names; virtual_path_message restore_authored_paths_in_messages invokes it on every diagnostic. Raw sole message delta is exact shipped presentation, unchanged TS2339 owner/range/count. No added normalizer proposed.",
+    "vue2BuiltinCause": "options_api_bridge emits finite Vue2InstanceApi including $emit/$refs/$nextTick and intersects it into $This. Unknown names remain outside that finite set; original misspelled getImgPath/JS type-error/repaired controls passed in 47497733145.",
+    "vue2ParserCause": "parser on_error_impl deliberately suppresses MissingWhitespaceBetweenAttributes only in template_syntax.is_quirks(); stock Vue2.6.14 compile accepts exact original adjacent attribute and rejects malformed directive.",
+    "unproven": "No independent Vue2 runtime declaration TS provider was installed; Vue3 public-instance control is separate only. No public package/CM04 credit.",
+    "nativeDiagnosticData": "all392 retained rows exact;15 old diagnostics removed/no additions; all26 typecheck owner/range/code/severity retained and25 message byte-identical",
+    "qualificationCredit": false
+  },
+  "captured": [
+    {
+      "path": "tests/_fixtures/check-snapshot-successors-463bb/typecheck-errors.raw.json.txt",
+      "bytes": 89506,
+      "sha256": "95e39227888468f408888689a4b464cce9054dde8a9a1f79a9e61d64a2dab656"
+    },
+    {
+      "path": "tests/_fixtures/check-snapshot-successors-463bb/vue2-elm.raw.json.txt",
+      "bytes": 124546,
+      "sha256": "266fbe418f19f10525ba7af79064ebdb5a1496dd55d60d6dadf7247c5385a30a"
+    },
+    {
+      "path": "tests/_fixtures/check-snapshot-successors-463bb/runtime.json.txt",
+      "bytes": 6312,
+      "sha256": "2d99eb95646c3d08a5a5c9719137392c21d64dadcb1d88f46acfa42e5f8d0967"
+    },
+    {
+      "path": "tests/_fixtures/check-snapshot-successors-463bb/vue2-parse-controls.json.txt",
+      "bytes": 2540,
+      "sha256": "ba346218738a26a8fabdf02de0599f2daec76e77b34cdd761c59230fed231548"
+    },
+    {
+      "path": "tests/_fixtures/check-snapshot-successors-463bb/vue2-invalid-compiler-result.v8",
+      "bytes": 527,
+      "sha256": "f11c3ce4b1ee95da38e8a7f699549f08c3d5d8b34ca58443d6e852b72c58e533"
+    },
+    {
+      "path": "tests/_fixtures/check-snapshot-successors-463bb/vue2-valid-compiler-result.v8",
+      "bytes": 1530,
+      "sha256": "76536cbdd5915a2f7eb73fa0b7b9fa06d33bc60de143bf7f805856f51f9d580d"
+    },
+    {
+      "path": "tests/_fixtures/check-snapshot-successors-463bb/vue2-elm-original.tap.txt",
+      "bytes": 2868,
+      "sha256": "0598c49a6394d60ca038ad7c31446a5730dd279b8c829a4b637c9d151d3d23c8"
+    },
+    {
+      "path": "tests/_fixtures/check-snapshot-successors-463bb/typecheck-errors-original.tap.txt",
+      "bytes": 1737,
+      "sha256": "7097277b3e5864ee063cd8b172b600cad893dff631043cd6a5923889514f064a"
+    }
+  ],
+  "provider": {
+    "source": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c",
+    "observer": "84d08da100dcb14d40bf59a55b6cb350b4e6749d",
+    "node": {
+      "version": "v24.14.0",
+      "execPath": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin/node",
+      "versions": {
+        "node": "24.14.0",
+        "acorn": "8.15.0",
+        "ada": "3.4.2",
+        "amaro": "1.1.7",
+        "ares": "1.34.6",
+        "brotli": "1.2.0",
+        "cldr": "48.0",
+        "icu": "78.2",
+        "llhttp": "9.3.0",
+        "merve": "1.0.0",
+        "modules": "137",
+        "napi": "10",
+        "nbytes": "0.1.1",
+        "ncrypto": "0.0.1",
+        "nghttp2": "1.68.0",
+        "openssl": "3.5.5",
+        "simdjson": "4.2.4",
+        "simdutf": "6.4.0",
+        "sqlite": "3.51.2",
+        "tz": "2025c",
+        "undici": "7.21.0",
+        "unicode": "17.0",
+        "uv": "1.51.0",
+        "uvwasi": "0.0.23",
+        "v8": "13.6.233.17-node.41",
+        "zlib": "1.3.1-e00f703",
+        "zstd": "1.5.7"
+      }
+    },
+    "binary": {
+      "path": "/home/runner/_work/vize/vize/target/ci/vize",
+      "realPath": "/home/runner/_work/vize/vize/target/ci/vize",
+      "bytes": 319198933,
+      "sha256": "98c2c42ae5c33737708c12fc5878e3d1dc0464314bacfaf01713a18eb4976211"
+    },
+    "receipt": {
+      "schema": "vize.differential.build",
+      "version": 1,
+      "recipe": "cargo build --profile ci -p vize --features legacy",
+      "sourceRevision": "84d08da100dcb14d40bf59a55b6cb350b4e6749d",
+      "binaryPath": "target/ci/vize",
+      "binarySha256": "98c2c42ae5c33737708c12fc5878e3d1dc0464314bacfaf01713a18eb4976211",
+      "cliVersion": "vize 0.474.0-dev"
+    },
+    "corsa": {
+      "path": "/home/runner/_work/vize/vize/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+      "realPath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+      "bytes": 24101026,
+      "sha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4"
+    },
+    "snapshotCorsa": {
+      "path": "/home/runner/_work/vize/vize/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+      "realPath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+      "bytes": 24101026,
+      "sha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4"
+    },
+    "packages": [
+      {
+        "specifier": "typescript",
+        "entrySpecifier": "typescript",
+        "name": "typescript",
+        "version": "6.0.3",
+        "package": {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/package.json",
+          "realPath": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/package.json",
+          "bytes": 3527,
+          "sha256": "9332e97c30d3e53ed54910b89207ed657fb444066484df6e5b6965bf130865e9"
+        },
+        "entry": {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.js",
+          "realPath": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.js",
+          "bytes": 9144216,
+          "sha256": "569177652966bd528c319171c7dd22860dbf72bde116cbc4f644f1d02bb12e39"
+        }
+      },
+      {
+        "specifier": "vue",
+        "entrySpecifier": "vue",
+        "name": "vue",
+        "version": "3.6.0-beta.10",
+        "package": {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue@3.6.0-beta.10_typescript@6.0.3/node_modules/vue/package.json",
+          "realPath": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue@3.6.0-beta.10_typescript@6.0.3/node_modules/vue/package.json",
+          "bytes": 2881,
+          "sha256": "cee6c3f39c78ad85415fa0afbfd19fd3f9fdee0f04d92f1d33ce1fcc3ad757b9"
+        },
+        "entry": {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue@3.6.0-beta.10_typescript@6.0.3/node_modules/vue/index.js",
+          "realPath": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue@3.6.0-beta.10_typescript@6.0.3/node_modules/vue/index.js",
+          "bytes": 171,
+          "sha256": "a5287f6056bc5c2c569d318063ee043f55a0d323fa7262f64456d58fd574f928"
+        }
+      },
+      {
+        "specifier": "@vue/compiler-sfc",
+        "entrySpecifier": "@vue/compiler-sfc",
+        "name": "@vue/compiler-sfc",
+        "version": "3.6.0-beta.10",
+        "package": {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+compiler-sfc@3.6.0-beta.10/node_modules/@vue/compiler-sfc/package.json",
+          "realPath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+compiler-sfc@3.6.0-beta.10/node_modules/@vue/compiler-sfc/package.json",
+          "bytes": 1787,
+          "sha256": "b66e77d0cefb3364b2e8fb68178f8ee7a23f99607d1fa0996da6ef0fcfc3eb11"
+        },
+        "entry": {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+compiler-sfc@3.6.0-beta.10/node_modules/@vue/compiler-sfc/dist/compiler-sfc.cjs.js",
+          "realPath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+compiler-sfc@3.6.0-beta.10/node_modules/@vue/compiler-sfc/dist/compiler-sfc.cjs.js",
+          "bytes": 592576,
+          "sha256": "131cae84341c63aeb3c10dcdc2401a7bfd299adff8ef64bf5fcc1d734fed1cce"
+        }
+      },
+      {
+        "specifier": "vue-sfc-compiler-2-6",
+        "entrySpecifier": "vue-sfc-compiler-2-6/build",
+        "name": "vue-template-compiler",
+        "version": "2.6.14",
+        "package": {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-template-compiler@2.6.14/node_modules/vue-template-compiler/package.json",
+          "realPath": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-template-compiler@2.6.14/node_modules/vue-template-compiler/package.json",
+          "bytes": 709,
+          "sha256": "4239b6a3f2c693d405fe33499c7761ba5f4fa4686eac24a1599e8aa6100e0342"
+        },
+        "entry": {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-template-compiler@2.6.14/node_modules/vue-template-compiler/build.js",
+          "realPath": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-template-compiler@2.6.14/node_modules/vue-template-compiler/build.js",
+          "bytes": 145300,
+          "sha256": "c3513f4d8564444f8b4b5ce4039ccf08c3026bae302fa1a7441b61020e4c4f5e"
+        }
+      }
+    ],
+    "workspaceVueVersion": "3.6.0-beta.10",
+    "qualificationCredit": false
+  },
+  "vue2Profile": {
+    "builtinMembers": ["$emit", "$refs", "$nextTick"],
+    "removedBuiltinDiagnostics": 14,
+    "removedQuirksWhitespaceDiagnostics": 1,
+    "finiteBridgeHasIndexSignature": false,
+    "newAnyExpansion": false,
+    "unknownMemberControl": "original getImgPat must remain TS2551 suggesting getImgPath",
+    "originalControlsPassed": [
+      "defined getImgPath accepted, misspelled getImgPat rejected",
+      "authored JavaScript type error detected and exact repair restores diagnostics"
+    ],
+    "stockGrammarProvider": "vue-template-compiler 2.6.14/build",
+    "exactAdjacentAttributeAccepted": true,
+    "invalidDirectiveRejected": true,
+    "vue3PublicInstanceControlIsVue2Oracle": false,
+    "independentVue2DeclarationTypeOracleCredit": false
+  }
+}
