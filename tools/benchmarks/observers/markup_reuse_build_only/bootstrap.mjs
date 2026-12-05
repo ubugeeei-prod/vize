@@ -13,7 +13,11 @@ const out = path.join(workspace, "markup-reuse-build-only");
 const label = mode === "controls" ? "contract-controls" : `${mode}-controller`;
 const args =
   mode === "controls"
-    ? ["--test", path.join(owner, "contract.test.mjs")]
+    ? [
+        "--test",
+        path.join(owner, "contract.test.mjs"),
+        path.join(owner, "archive-contract.test.mjs"),
+      ]
     : [path.join(owner, "run.mjs"), mode];
 try {
   const { row } = recordedCommand(out, label, process.execPath, args, {

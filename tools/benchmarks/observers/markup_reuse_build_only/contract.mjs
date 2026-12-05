@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { chmodSync, copyFileSync, existsSync, openSync, readSync, closeSync } from "node:fs";
 import path from "node:path";
 import { PIN, EXAMPLE, ROLES } from "./state.mjs";
-import { receipt, bytesAt } from "./custody.mjs";
+import { receipt } from "./custody.mjs";
 
 export const executableAt = (target) => path.join(target, "ci-opt/examples", EXAMPLE);
 function optimized(row) {
@@ -131,6 +131,11 @@ export function requireBuildCensus(manifest) {
     assert.equal(row.status, "validated");
     assert.equal(manifest.variants[role].metadata_validated, true);
     assert.equal(manifest.variants[role].images.metadata_validated, true);
+    const dependency = manifest.variants[role].dependency;
+    assert(dependency);
+    assert.equal(dependency.package_id, PIN.smallvec.package_id);
+    assert.deepEqual(dependency.features, PIN.smallvec.features[role]);
+    assert.equal(dependency.archive.sha256, PIN.smallvec.archive.sha256);
   }
   const builds = manifest.commands.filter((r) => r.label.startsWith("build-"));
   assert.deepEqual(
@@ -143,30 +148,4 @@ export function requireBuildCensus(manifest) {
     assert.equal(row.error, null);
   }
 }
-export function dependencySource(source, dependency) {
-  const lock = bytesAt(source, "Cargo.lock").toString("utf8");
-  const stanzas = lock.split("[[package]]").filter((s) => /^name = "smallvec"$/mu.test(s));
-  assert.equal(stanzas.length, 1);
-  assert(/^version = "1\.16\.3"$/mu.test(stanzas[0]));
-  const expected = stanzas[0].match(/^checksum = "([a-f0-9]{64})"$/mu);
-  assert(expected);
-  const root = path.dirname(dependency.manifest_path),
-    checksum = JSON.parse(bytesAt(root, ".cargo-checksum.json"));
-  assert.equal(checksum.package, expected[1]);
-  const files = Object.entries(checksum.files)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([file, digest]) => {
-      bytesAt(root, file);
-      const row = receipt(path.join(root, file));
-      assert.equal(row.sha256, digest);
-      return row;
-    });
-  assert(files.some((r) => r.file === dependency.target.src_path));
-  assert(files.some((r) => r.file === dependency.manifest_path));
-  return {
-    package_id: dependency.package_id,
-    features: dependency.features,
-    checksum: receipt(path.join(root, ".cargo-checksum.json")),
-    files,
-  };
-}
+export { dependencySource } from "./archive.mjs";

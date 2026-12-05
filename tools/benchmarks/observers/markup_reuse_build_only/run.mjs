@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { PIN, OWNER, ROLES, BUILD_ARGV, requireEnvironment } from "./state.mjs";
 import { sources, overlay, guardSources, receipt } from "./custody.mjs";
 import { recordedCommand } from "./commands.mjs";
+import { authority, lockChecksum, archiveArgs, requireDownload } from "./archive.mjs";
 import {
   validateBuild,
   retainCandidate,
@@ -97,6 +98,37 @@ function toolReceipt(file) {
 function guardedTools() {
   return manifest.tools_before.map((row) => toolReceipt(row.requested));
 }
+function guardArchive() {
+  if (!manifest.dependency_archive) return;
+  assert.equal(manifest.dependency_archive.file, path.join(out, "smallvec-1.16.3.crate"));
+  assert.deepEqual(receipt(manifest.dependency_archive.file), manifest.dependency_archive);
+  assert(manifest.archive_headers);
+  assert.equal(manifest.archive_headers.file, path.join(out, "smallvec-archive.headers"));
+  assert.deepEqual(receipt(manifest.archive_headers.file), manifest.archive_headers);
+  assert.equal(manifest.archive_attempt.url, PIN.smallvec.archive.url);
+  assert.equal(manifest.archive_attempt.expected_sha256, PIN.smallvec.archive.sha256);
+  const rows = manifest.commands.filter((r) => r.label === "smallvec-archive");
+  assert.equal(rows.length, 1);
+  requireDownload(rows[0], out, readFileSync(manifest.archive_headers.file, "utf8"));
+  authority(paths.base, manifest.dependency_archive.file);
+  assert.equal(lockChecksum(paths.head), PIN.smallvec.archive.sha256);
+}
+function guardDependencies() {
+  for (const row of Object.values(manifest.variants)) {
+    if (row.metadata_validated) assert(row.dependency);
+    if (row.dependency)
+      assert.deepEqual(
+        dependencySource(
+          paths[row.role],
+          row.build.dependency,
+          manifest.dependency_archive.file,
+          out,
+          row.role,
+        ),
+        row.dependency,
+      );
+  }
+}
 function guardConfig() {
   if (manifest.host_cargo_config)
     assert.deepEqual(toolReceipt(manifest.host_cargo_config.requested), manifest.host_cargo_config);
@@ -161,7 +193,7 @@ try {
     command("kernel", "uname", ["-a"]);
     command("cpu", "lscpu", []);
     command("libc-version", "getconf", ["GNU_LIBC_VERSION"]);
-    for (const name of ["nm", "objdump", "readelf"])
+    for (const name of ["nm", "objdump", "readelf", "curl"])
       command(`${name}-version`, `/usr/bin/${name}`, ["--version"]);
     const actualRust = [];
     for (const name of ["rustc", "cargo"])
@@ -178,6 +210,7 @@ try {
       "/usr/bin/nm",
       "/usr/bin/objdump",
       "/usr/bin/readelf",
+      "/usr/bin/curl",
       "/lib/x86_64-linux-gnu/libc.so.6",
       "/lib64/ld-linux-x86-64.so.2",
     ].map(toolReceipt);
@@ -208,10 +241,41 @@ try {
       ),
     );
     save();
+    // One immutable public package read precedes both unchanged compiler builds.
+    // Its content hash, not any private registry marker, supplies authority.
+    assert.equal(lockChecksum(paths.base), lockChecksum(paths.head));
+    const archive = path.join(out, "smallvec-1.16.3.crate"),
+      headers = path.join(out, "smallvec-archive.headers");
+    manifest.archive_attempt = {
+      url: PIN.smallvec.archive.url,
+      expected_sha256: PIN.smallvec.archive.sha256,
+      status: "starting",
+    };
+    save();
+    const downloaded = command("smallvec-archive", "/usr/bin/curl", archiveArgs(out), {
+      required: false,
+      readOutput: false,
+      timeout: 130000,
+    });
+    manifest.archive_attempt.result = {
+      status: downloaded.status,
+      signal: downloaded.signal,
+      error: downloaded.error,
+      child_pid: downloaded.child_pid,
+    };
+    if (existsSync(archive)) manifest.dependency_archive = receipt(archive);
+    if (existsSync(headers)) manifest.archive_headers = receipt(headers);
+    save();
+    requireDownload(downloaded, out, readFileSync(headers, "utf8"));
+    guardArchive();
+    manifest.archive_attempt.status = "verified-lock-transport";
+    save();
     mkdirSync(target);
     for (const role of ROLES) {
       guardSource();
       guardConfig();
+      guardArchive();
+      guardDependencies();
       assert.deepEqual(guardedTools(), manifest.tools_before);
       const fresh = path.join(target, role);
       assert(!existsSync(fresh));
@@ -235,7 +299,14 @@ try {
         row.build = validateBuild(raw, paths[role], fresh, role);
         assert(row.images);
         validateRuntime(row.images);
-        row.dependency = dependencySource(paths[role], row.build.dependency);
+        row.dependency = dependencySource(
+          paths[role],
+          row.build.dependency,
+          manifest.dependency_archive.file,
+          out,
+          role,
+          true,
+        );
         row.metadata_validated = true;
         row.images.metadata_validated = true;
         attempt.status = "validated";
@@ -254,6 +325,8 @@ try {
     requireBuildCensus(manifest);
     guardSource();
     guardConfig();
+    guardArchive();
+    guardDependencies();
     guardImages();
     assert.deepEqual(guardedTools(), manifest.tools_before);
     manifest.phase = "inspecting";
@@ -292,14 +365,8 @@ try {
       },
     ],
     ["original-and-retained-images", guardImages],
-    [
-      "dependency-source",
-      () => {
-        for (const v of Object.values(manifest.variants))
-          if (v.dependency)
-            assert.deepEqual(dependencySource(paths[v.role], v.build.dependency), v.dependency);
-      },
-    ],
+    ["archive-transport", guardArchive],
+    ["dependency-source", guardDependencies],
     ["host-config", guardConfig],
     [
       "tools",

@@ -59,3 +59,30 @@ export function elf() {
   b.writeUInt16LE(62, 18);
   return b;
 }
+
+export function census() {
+  const good = {
+    variants: Object.fromEntries(
+      ["base", "head"].map((role) => [
+        role,
+        {
+          metadata_validated: true,
+          images: { metadata_validated: true },
+          dependency: {
+            package_id: PIN.smallvec.package_id,
+            features: PIN.smallvec.features[role],
+            archive: { sha256: PIN.smallvec.archive.sha256 },
+          },
+        },
+      ]),
+    ),
+    attempts: ["base", "head"].map((role) => ({ role, builds: 1, status: "validated" })),
+    commands: ["base", "head"].map((role) => ({
+      label: `build-${role}-normal`,
+      status: 0,
+      signal: null,
+      error: null,
+    })),
+  };
+  return good;
+}

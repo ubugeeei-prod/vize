@@ -5,8 +5,8 @@
     "tree": "758a0cbd41dbd82a67a58f3e24507a928c757430"
   },
   "head": {
-    "sha": "a24f15c905db2b4d9728ced6c98f1636cf112ccd",
-    "tree": "ea851224c7d1ba7caef04b07da7d7af73db937fb"
+    "sha": "6c592e0942aa3a13b905d45e64699a398d5be042",
+    "tree": "ec2dc456aedd14f761a723d27aee1f5a97ae6d23"
   },
   "harness": [
     {
@@ -44,6 +44,11 @@
     "features": {
       "base": ["serde", "union"],
       "head": ["const_generics", "serde", "union"]
+    },
+    "archive": {
+      "url": "https://static.crates.io/crates/smallvec/smallvec-1.16.3.crate",
+      "bytes": 34825,
+      "sha256": "5b3dc8af474f516a851ff4bd12db780f948b9250ad37211e4eec0bccea54e01b"
     }
   },
   "provenance": {

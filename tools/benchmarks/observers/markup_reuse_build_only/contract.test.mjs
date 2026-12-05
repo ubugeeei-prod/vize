@@ -33,7 +33,7 @@ import {
   requireSourceBindings,
 } from "./custody.mjs";
 import { recordedCommand } from "./commands.mjs";
-import { cargo, build, elf } from "./fixtures.mjs";
+import { cargo, build, elf, census } from "./fixtures.mjs";
 
 const temp = () =>
   realpathSync(mkdtempSync(path.join(os.tmpdir(), "vize-markup-build-only-control-")));
@@ -251,21 +251,7 @@ test("retained file names, Cargo original path and source role cannot be swapped
   }
 });
 test("complete acquisition requires exactly two ordered single-build attempts and no extra or missing roles", () => {
-  const good = {
-    variants: Object.fromEntries(
-      ["base", "head"].map((role) => [
-        role,
-        { metadata_validated: true, images: { metadata_validated: true } },
-      ]),
-    ),
-    attempts: ["base", "head"].map((role) => ({ role, builds: 1, status: "validated" })),
-    commands: ["base", "head"].map((role) => ({
-      label: `build-${role}-normal`,
-      status: 0,
-      signal: null,
-      error: null,
-    })),
-  };
+  const good = census();
   requireBuildCensus(good);
   for (const change of [
     (m) => m.attempts.pop(),
@@ -280,61 +266,58 @@ test("complete acquisition requires exactly two ordered single-build attempts an
     (m) => delete m.variants.head,
     (m) => (m.variants.head.metadata_validated = false),
     (m) => (m.variants.head.images.metadata_validated = false),
+    (m) => delete m.variants.head.dependency,
+    (m) => (m.variants.head.dependency.archive.sha256 = "e".repeat(64)),
   ]) {
     const m = structuredClone(good);
     change(m);
     assert.throws(() => requireBuildCensus(m));
   }
 });
-test("actual cached dependency physical bytes must reconcile with Cargo.lock and the complete checksum list", () => {
+test("production dependency authority never accepts synthetic or regenerated transport binding", () => {
   const root = temp();
   try {
-    const registry = path.join(root, "registry"),
-      source = path.join(root, "source");
-    mkdirSync(path.join(registry, "src"), { recursive: true });
+    const source = path.join(root, "source");
     mkdirSync(source);
     writeFileSync(
       path.join(source, "Cargo.lock"),
-      '[[package]]\nname = "smallvec"\nversion = "1.16.3"\nchecksum = "' + "1".repeat(64) + '"\n',
+      '[[package]]\nname = "smallvec"\nversion = "1.16.3"\nsource = "registry+https://github.com/rust-lang/crates.io-index"\nchecksum = "' +
+        PIN.smallvec.archive.sha256 +
+        '"\n',
     );
-    const data = {
-      "Cargo.toml": "[package]\nname='smallvec'\n",
-      "src/lib.rs": "// synthetic dependency source\n",
-    };
-    for (const [name, b] of Object.entries(data)) writeFileSync(path.join(registry, name), b);
-    const checks = {
-      package: "1".repeat(64),
-      files: Object.fromEntries(Object.entries(data).map(([k, b]) => [k, hash(b)])),
-    };
-    const save = () =>
-      writeFileSync(path.join(registry, ".cargo-checksum.json"), JSON.stringify(checks));
-    save();
-    const d = {
-      package_id: PIN.smallvec.package_id,
-      features: PIN.smallvec.features.base,
-      manifest_path: path.join(registry, "Cargo.toml"),
-      target: { src_path: path.join(registry, "src/lib.rs") },
-    };
-    assert.equal(dependencySource(source, d).files.length, 2);
-    writeFileSync(d.target.src_path, "mutated");
-    assert.throws(() => dependencySource(source, d));
-    writeFileSync(d.target.src_path, data["src/lib.rs"]);
-    checks.package = "2".repeat(64);
-    save();
-    assert.throws(() => dependencySource(source, d));
-    checks.package = "1".repeat(64);
-    save();
-    delete checks.files["src/lib.rs"];
-    save();
-    assert.throws(() => dependencySource(source, d));
-    checks.files["src/lib.rs"] = hash(data["src/lib.rs"]);
-    checks.files["../source/Cargo.lock"] = hash(readFileSync(path.join(source, "Cargo.lock")));
-    save();
-    assert.throws(() => dependencySource(source, d));
+    const archive = path.join(root, "synthetic.crate");
+    writeFileSync(archive, "synthetic transport");
+    assert.throws(() =>
+      dependencySource(
+        source,
+        { package_id: PIN.smallvec.package_id, features: PIN.smallvec.features.base },
+        archive,
+        root,
+        "base",
+        true,
+      ),
+    );
+    writeFileSync(
+      path.join(source, "Cargo.lock"),
+      '[[package]]\nname = "smallvec"\nversion = "1.16.3"\nsource = "registry+https://github.com/rust-lang/crates.io-index"\nchecksum = "' +
+        hash("synthetic transport") +
+        '"\n',
+    );
+    assert.throws(() =>
+      dependencySource(
+        source,
+        { package_id: PIN.smallvec.package_id, features: PIN.smallvec.features.base },
+        archive,
+        root,
+        "base",
+        true,
+      ),
+    );
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
 });
+
 test("all four original Rust overlay files retain exact observed hashes and no helper/window edits", () => {
   assert.equal(PIN.harness.length, 4);
   for (const row of PIN.harness) {
