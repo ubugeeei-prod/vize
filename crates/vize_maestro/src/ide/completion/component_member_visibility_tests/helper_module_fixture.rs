@@ -3,6 +3,21 @@
 use super::*;
 use std::path::Path;
 
+// Existing disk files keep their original identities. Untitled controls own
+// virtual support files instead, so the host and every dependency materialize
+// in the same private project rather than different configured projects.
+pub(super) fn write_extra_sources(
+    src: &Path,
+    sources: &[(&str, &str)],
+    route: MemberCompletionRoute,
+) {
+    if !matches!(route, MemberCompletionRoute::NonFileScript) {
+        for (name, content) in sources {
+            fs::write(src.join(name), content).unwrap();
+        }
+    }
+}
+
 // The non-canonical bridge retains only explicitly opened overlays in its
 // private project. Open the real owned preamble and authored support files
 // beside the host so its raw origin controls exercise actual declarations.
@@ -53,11 +68,7 @@ fn pinned_helper_module_inputs_hide_only_owned_values() {
             MemberCompletionRoute::NonFileScript,
         ] {
             for (source, cursor, expected) in [
-                (
-                    input!("Parent.vue.txt"),
-                    "ordinaryV",
-                    vec!["__vizeForeignGlobal"],
-                ),
+                (input!("Parent.vue.txt"), "val", vec!["__vizeForeignGlobal"]),
                 (
                     input!("Shadow.vue.txt"),
                     "__vizeFunctionalSlots",

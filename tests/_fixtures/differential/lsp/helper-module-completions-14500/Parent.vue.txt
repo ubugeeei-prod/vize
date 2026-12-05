@@ -1,4 +1,4 @@
 <script setup lang="ts">
-const ordinaryValue = 1;
-ordinaryV
+const value = 1;
+val
 </script>

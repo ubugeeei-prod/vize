@@ -310,11 +310,13 @@ fn non_file_script_completion_preserves_authored_and_foreign_origins() {
                 assert!(
                     raw.iter()
                         .any(|name| name == "__vizeComponentGlobalHtmlAttrs"),
-                    "owned global absent from checker: {raw:?}"
+                    "owned global absent from checker (setup={setup}): {:?}",
+                    generated_member_labels(&raw)
                 );
                 assert!(
                     raw.iter().any(|name| name == "__vizeForeignGlobal"),
-                    "foreign global absent from checker: {raw:?}"
+                    "foreign global absent from checker (setup={setup}): {:?}",
+                    generated_member_labels(&raw)
                 );
                 let mut actual = generated_member_labels(&labels);
                 actual.sort_unstable();
@@ -371,9 +373,7 @@ async fn component_member_completion_labels(
     )
     .unwrap();
     fs::write(src.join("Child.vue"), child_source).unwrap();
-    for (name, content) in extra_sources {
-        fs::write(src.join(name), content).unwrap();
-    }
+    helper_module_fixture::write_extra_sources(&src, extra_sources, route);
     let parent_path = src.join("Parent.vue");
     fs::write(&parent_path, parent_source).unwrap();
 

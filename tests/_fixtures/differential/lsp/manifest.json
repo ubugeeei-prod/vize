@@ -3554,7 +3554,7 @@
         "files": [
           {
             "path": "Parent.vue.txt",
-            "sha256": "bd85cedcf4bd135292970dfcb6ed4d415629a17067e8065179614c16f71ee6fb"
+            "sha256": "b97a5882cd271978112494be0784c88b5885461603b5676450d023aa3beedcac"
           },
           {
             "path": "Shadow.vue.txt",
@@ -3572,7 +3572,7 @@
       },
       "case": {
         "path": "helper-module-completions-14500/case.json",
-        "sha256": "a130d6386d513689e5e95d66ee9696bfd5e3c848d3d5e437ec99352bfda42116"
+        "sha256": "b0080970dda7e23171f133820f65c687898ff4e32bbc7b51d74a3032b2e95e5c"
       },
       "requestCount": 1,
       "initializationOptions": {
