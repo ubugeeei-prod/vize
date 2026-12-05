@@ -58,10 +58,6 @@
       "sha256": "6f62dc6f6d52ce223d520dd09c9e382e575cf91b56d4221d852a8f769ea8239f",
       "bytes": 8338
     },
-    "harness-overlay.patch": {
-      "sha256": "ed989f256f0dfc91f85280c831a3dc9a8bb41e3c0f73968d4401b0aded01bb85",
-      "bytes": 419
-    },
     "immutable-original-public-packets.json": {
       "sha256": "8776eec9ef1a641f13fbcf83331393175c37c8f04cae49d799a6305b98459848",
       "bytes": 130429
@@ -93,10 +89,6 @@
     "reused-public-inputs.json": {
       "sha256": "b9af08d08351eeed74936b5eba63a227a15e0925e76ea54ac3bb047d48a381b4",
       "bytes": 88239
-    },
-    "noninline.delta.patch": {
-      "sha256": "5715b91db1d5d3740491048ac99fbae49c12225a0cbcac5e55ddc966a7f40405",
-      "bytes": 1774
     },
     "noninline-source-controls.json": {
       "sha256": "b0bc852e56147733c7a1b98807ec3269f49945985b8e29e3b2ee74a1ed767e4e",
