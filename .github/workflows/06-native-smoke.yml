@@ -296,14 +296,83 @@ jobs:
 
   selected-host-native-producer:
     if: github.event_name == 'workflow_dispatch' && inputs.host_only && inputs.target == 'darwin-arm64'
-    name: Selected native producer (darwin-arm64)
-    runs-on: blacksmith-12vcpu-macos-15
-    timeout-minutes: 30
-    strategy:
-      matrix:
-        include:
-          - runner: blacksmith-12vcpu-macos-15
-            target: darwin-arm64
-            msvc_arch: amd64
-    env: *native-host-env
-    steps: *native-host-steps
+    name: Temporary compiler API current-main capture
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_BUILD_JOBS: "2"
+      CARGO_INCREMENTAL: "0"
+      NEXTEST_TEST_THREADS: "2"
+      COMPILER_CAPTURE_SOURCE: 67ef051b5ea8d34adcc766f915e92e37df79fec8
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 67ef051b5ea8d34adcc766f915e92e37df79fec8
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: "1.100.0" }
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with: { wild-version: "0.9.0" }
+      - uses: taiki-e/install-action@184183c2401be73c3bf42c2e61268aa5855379c1
+        with: { tool: "cargo-nextest@0.9.146" }
+      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32
+        with:
+          shared-key: compiler-api-refresh-linux-rust-1.100-ci
+          cache-workspace-crates: "true"
+      - name: Record exact source, runner and ordinary profiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/compiler-api-refresh"
+          test "$(git rev-parse HEAD)" = "$COMPILER_CAPTURE_SOURCE"
+          test -z "$(git status --porcelain)"
+          test -z "${INSTA_UPDATE+x}"
+          test -z "${UPDATE_SNAPSHOTS+x}"
+          uname -a > "$RUNNER_TEMP/compiler-api-refresh/runner.txt"
+          rustc -Vv > "$RUNNER_TEMP/compiler-api-refresh/toolchain.txt"
+          cargo nextest --version > "$RUNNER_TEMP/compiler-api-refresh/nextest.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/compiler-api-refresh/source-sha.txt"
+          git rev-parse 'HEAD^{tree}' > "$RUNNER_TEMP/compiler-api-refresh/source-tree.txt"
+          git ls-tree -r HEAD -- crates/vize_atelier_sfc/src davinci/vize_l2/src/framework/vue crates/vize_atelier_sfc/examples/sfc_fix_history_observer > "$RUNNER_TEMP/compiler-api-refresh/production-source-tree.txt"
+          sha256sum Cargo.toml Cargo.lock .config/nextest.toml crates/vize_atelier_sfc/Cargo.toml crates/vize_atelier_sfc/examples/sfc_fix_history_observer/*.rs > "$RUNNER_TEMP/compiler-api-refresh/source-files.sha256"
+          printf 'cargo profile: ci\nnextest profile: pr\nfeatures: package defaults (default,native)\n' > "$RUNNER_TEMP/compiler-api-refresh/profile.txt"
+      - name: Observe all ten authored public API cases twice
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --locked --profile ci -p vize_atelier_sfc --example sfc_fix_history_observer --message-format=json-render-diagnostics > "$RUNNER_TEMP/compiler-api-refresh/cargo.jsonl" 2> "$RUNNER_TEMP/compiler-api-refresh/cargo.stderr.txt"
+          sha256sum target/ci/examples/sfc_fix_history_observer > "$RUNNER_TEMP/compiler-api-refresh/binary.sha256"
+          target/ci/examples/sfc_fix_history_observer --contract > "$RUNNER_TEMP/compiler-api-refresh/contract.json"
+          target/ci/examples/sfc_fix_history_observer --observe > "$RUNNER_TEMP/compiler-api-refresh/first.stdout.json"
+          target/ci/examples/sfc_fix_history_observer --observe > "$RUNNER_TEMP/compiler-api-refresh/second.stdout.json"
+          cmp "$RUNNER_TEMP/compiler-api-refresh/first.stdout.json" "$RUNNER_TEMP/compiler-api-refresh/second.stdout.json"
+      - name: Run the existing owning history tests without update flags
+        id: history-tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo nextest run --locked --cargo-profile ci --profile pr -p vize_atelier_sfc --test compiler_fix_history --test compiler_fix_history_next --test compiler_fix_history_map_diagnostics --no-fail-fast --no-tests=fail 2>&1 | tee "$RUNNER_TEMP/compiler-api-refresh/tests.log"
+      - name: Preserve profiles and raw outcomes
+        if: ${{ always() }}
+        shell: bash
+        env:
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+          DISPATCH_SHA: ${{ github.sha }}
+          HISTORY_OUTCOME: ${{ steps.history-tests.outcome }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/compiler-api-refresh"
+          printf '%s\n' "$WORKFLOW_SHA" > "$RUNNER_TEMP/compiler-api-refresh/workflow-sha.txt"
+          printf '%s\n' "$DISPATCH_SHA" > "$RUNNER_TEMP/compiler-api-refresh/dispatch-sha.txt"
+          printf '%s\n' "$HISTORY_OUTCOME" > "$RUNNER_TEMP/compiler-api-refresh/test-outcome.txt"
+          if test -f target/nextest/pr/junit.xml; then cp target/nextest/pr/junit.xml "$RUNNER_TEMP/compiler-api-refresh/junit.xml"; fi
+          git status --porcelain > "$RUNNER_TEMP/compiler-api-refresh/status-after.txt"
+      - name: Upload current-main raw compiler evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: compiler-api-refresh-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/compiler-api-refresh/
+          if-no-files-found: error
+          retention-days: 14
