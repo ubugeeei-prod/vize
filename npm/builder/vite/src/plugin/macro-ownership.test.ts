@@ -50,24 +50,28 @@ for (const id of [
   "/@id/__x00__qa%3Ahost-owned%3A/project/pages/host.vue?macro=true",
 ]) {
   for (const ssr of [false, true]) {
-    void test(`foreign macro hooks delegate before classifying ${JSON.stringify(id)} (ssr=${ssr})`, async () => {
-      const current = state();
-      let calls = 0;
-      current.requestFacts = Object.assign(new DevRequestFacts(), {
-        classify() {
-          calls++;
-          throw new Error("foreign virtual modules must not enter the native classifier");
-        },
+    for (const hook of ["load", "transform"]) {
+      void test(`foreign macro ${hook} delegates before classifying ${JSON.stringify(id)} (ssr=${ssr})`, async () => {
+        const current = state();
+        let calls = 0;
+        current.requestFacts = Object.assign(new DevRequestFacts(), {
+          classify() {
+            calls++;
+            throw new Error("foreign virtual modules must not enter the native classifier");
+          },
+        });
+        const result =
+          hook === "load"
+            ? loadHook(current, id, { ssr })
+            : await transformHook(current, "export default { client: import.meta.client };", id, {
+                ssr,
+              });
+        assert.equal(result, null);
+        assert.equal(calls, 0);
+        assert.equal(current.cache.size, 0);
+        assert.equal(current.ssrCache.size, 0);
       });
-      assert.equal(loadHook(current, id, { ssr }), null);
-      assert.equal(
-        await transformHook(current, "export default { client: import.meta.client };", id, { ssr }),
-        null,
-      );
-      assert.equal(calls, 0);
-      assert.equal(current.cache.size, 0);
-      assert.equal(current.ssrCache.size, 0);
-    });
+    }
   }
 }
 
@@ -179,9 +183,9 @@ for (const bridge of [false, true]) {
         server: { middlewareMode: true, watch: null },
       });
       try {
-        for (const environment of [server.environments.client, server.environments.ssr]) {
-          assert.equal((await environment.transformRequest(request))?.code, hostCode);
-        }
+        assert.equal((await server.environments.client.transformRequest(request))?.code, hostCode);
+        const ssr = await server.ssrLoadModule(request);
+        assert.deepEqual(ssr.default, { title: "host-owned" });
         assert.deepEqual(loads.sort(), ["client", "ssr"]);
       } finally {
         await server.close();
