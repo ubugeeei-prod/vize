@@ -8,6 +8,8 @@ use tower_lsp::lsp_types::{CompletionItem, CompletionResponse, CompletionTextEdi
 use crate::ide::{CompletionService, IdeContext, position_to_offset};
 use crate::server::ServerState;
 
+mod pinned_response;
+
 const TSCONFIG: &str = r#"{"compilerOptions":{"strict":true,"target":"ES2022","module":"ESNext","moduleResolution":"bundler","noEmit":true},"include":["src/**/*"]}"#;
 
 const CHILD: &str = r#"<script setup lang="ts">
@@ -279,8 +281,10 @@ fn the_pinned_component_prop_response_is_complete() {
             return;
         };
         let uri = project.open("src/App.vue", APP);
-        let items = project.complete(&uri, caret(APP, "{ name: '|' }")).await;
+        let offset = caret(APP, "{ name: '|' }");
         let expected: Value = serde_json::from_str(EXPECTED).expect("pinned response");
+        let expected = pinned_response::expected(&project, &uri, offset, expected).await;
+        let items = project.complete(&uri, offset).await;
         assert_eq!(json!(items), expected);
         let _ = project.bridge.shutdown().await;
     });
