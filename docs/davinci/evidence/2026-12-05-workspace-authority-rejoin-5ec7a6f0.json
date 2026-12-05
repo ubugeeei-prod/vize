@@ -1,0 +1,9 @@
+{
+  "source": "5ec7a6f052abe41b23a44affe7e268aadff560c0",
+  "run": 47489331016,
+  "binarySha256": "7aef1760334e48a0534cfde4bdd0a3040ca38933b257749a3ac714c3e1db7f53",
+  "packs": 372,
+  "cases": 1346,
+  "finiteApprovedHistories": 8,
+  "scope": "Offline rejoin of complete original Actions captures, including public diagnostics and input hashes. No recapture, source execution or native qualification claimed."
+}

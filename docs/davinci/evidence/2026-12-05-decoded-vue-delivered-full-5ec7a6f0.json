@@ -1,0 +1,26 @@
+{
+  "source": "5ec7a6f052abe41b23a44affe7e268aadff560c0",
+  "run": 47489331016,
+  "totalJobs": 93,
+  "conclusions": {
+    "success": 72,
+    "failure": 17,
+    "skipped": 4
+  },
+  "fullRust": {
+    "job": 145578220522,
+    "testsPassed": 25616,
+    "testsSkipped": 75,
+    "doctestsPassed": 475,
+    "doctestsIgnored": 35,
+    "subsequentDiagnosticJoin": "failed; eight complete captures exactly match already approved Rust successors"
+  },
+  "sourceCoverage": {
+    "job": 145578220324,
+    "testsRun": 25615,
+    "passed": 25613,
+    "failed": 2,
+    "skipped": 76
+  },
+  "scope": "All 93 unique completed jobs counted. Individual failing jobs require separate diagnosis; this is not whole Davinci qualification."
+}
