@@ -20,13 +20,29 @@ export function rustcFeatures(stderr, expectedFeatures) {
 }
 
 export function catalog(text, binding) {
-  const names = text.split('\n').flatMap((line) => /^([^\r\n]+): test$/u.exec(line)?.slice(1) ?? []);
+  const names = []; const totals = []; let terminal = 0; let listing = false;
+  for (const line of text.split(/\r?\n/u)) {
+    if (line === '') continue;
+    if (line.startsWith('{')) {
+      assert(!listing, 'Cargo metadata must precede the library catalog');
+      const row = JSON.parse(line);
+      assert(row && !Array.isArray(row) && ['compiler-artifact', 'build-script-executed', 'build-finished'].includes(row.reason), 'known Cargo catalog envelope');
+      if (row.reason === 'compiler-artifact') assert(typeof row.package_id === 'string' && row.target && Array.isArray(row.target.kind), 'Cargo artifact envelope');
+      if (row.reason === 'build-script-executed') assert(typeof row.package_id === 'string' && typeof row.out_dir === 'string', 'Cargo build-script envelope');
+      if (row.reason === 'build-finished') { assert.equal(row.success, true); terminal++; }
+      continue;
+    }
+    listing = true;
+    const name = /^([^\r\n]+): test$/u.exec(line);
+    if (name) { assert.equal(totals.length, 0, 'test name after catalog footer'); names.push(name[1]); continue; }
+    const total = /^(\d+) tests?, (\d+) benchmarks?$/u.exec(line);
+    assert(total, 'unknown library catalog line'); totals.push(total);
+  }
+  assert.equal(terminal, 1, 'one successful Cargo catalog envelope');
   assert(names.length > 0, 'nonempty compiled test catalog');
   assert.equal(new Set(names).size, names.length, 'unique test names');
-  const totals = [...text.matchAll(/^(\d+) tests?, (\d+) benchmarks?$/gmu)];
-  assert.equal(totals.length, 1, 'one library catalog');
-  assert.equal(Number(totals[0][1]), names.length);
-  assert.equal(Number(totals[0][2]), 0);
+  assert(totals.length <= 1, 'at most one optional library catalog footer');
+  if (totals.length) { assert.equal(Number(totals[0][1]), names.length); assert.equal(Number(totals[0][2]), 0); }
   for (const name of binding.required_test_suffixes) assert(names.includes(name), `required original/all-feature case ${name}`);
   for (const suffix of binding.native_only_test_suffixes) assert(!names.some((name) => name.endsWith(`::${suffix}`)), `native-only case compiled: ${suffix}`);
   return names;
