@@ -86,3 +86,5 @@ fn native_editor_checker_resources() {
         }
     }
 }
+
+mod instruction;
