@@ -176,7 +176,8 @@ fn distinct_names_and_nonmacro_model_like_calls_remain_valid() {
         "const a = defineModel('count'); const label = \"defineModel('count')\";",
         "function defineModelAlias(value: string) { return value }; const a = defineModelAlias('count'), b = defineModelAlias('count');",
     ] {
-        let source = cstr!("<script setup lang=\"ts\">{setup}</script><template><p /></template>");
+        let source =
+            cstr!("<script setup lang=\"ts\">{setup}\n</script><template><p /></template>");
         let descriptor = parse_sfc(&source, Default::default()).expect("parse repeatable models");
         let setup = descriptor.script_setup.as_ref().expect("setup content");
         assert!(
