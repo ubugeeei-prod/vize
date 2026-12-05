@@ -21,7 +21,7 @@ on {
         type = "string"
       }
       template_key_source_counters {
-        description = "Build exact e913 normal ELF, verify all12 frozen packets, then two counter-only arms; no latency"
+        description = "Build exact 1e3 normal ELF, verify all12 frozen packets, then two counter-only arms; no latency"
         required = false
         type = "boolean"
         default = false

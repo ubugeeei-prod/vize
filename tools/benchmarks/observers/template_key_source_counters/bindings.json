@@ -2,8 +2,8 @@
   "schema": 1,
   "purpose": "Fresh exact-source normal ELF, complete frozen packets, then first counter-only cost diagnosis; no latency or acceptance",
   "source": {
-    "sha": "e913c833f63800edf6c0ae5695345693afc684fd",
-    "tree": "d7c4bd05cca4470555f5777638427db4048947c0"
+    "sha": "1e3b5ca2683a967f9bac2707e1e792f01d271241",
+    "tree": "a0b7cdc0b1be54bd88c7d3343f2362ac3dc1bc8d"
   },
   "base": {
     "sha": "70d043ca33307ce285157ed39a3f9ddc9bd62e4f",
