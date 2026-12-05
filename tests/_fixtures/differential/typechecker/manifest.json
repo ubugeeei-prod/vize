@@ -55658,116 +55658,6 @@
       }
     },
     {
-      "id": "typechecker/static-slot-name",
-      "state": "active",
-      "targets": [
-        "batch"
-      ],
-      "test": "content_mapper_tsgo_cli::declared_slot_name::standard_tsgo_reports_only_the_unknown_declared_static_slot",
-      "inputs": [
-        {
-          "file": "tsconfig.json",
-          "path": "content-mapper-slot-name/tsconfig.json.txt",
-          "sha256": "8e62e162d89e04243f681bb0647808ece263fc82c7aec54b5ed00c51499897ef"
-        },
-        {
-          "file": "src/Dynamic.vue",
-          "path": "content-mapper-slot-name/src/Dynamic.vue.txt",
-          "sha256": "b5aa3c1e18dbd4982e91da6bdd7b5c6e434fbeb1bf24041a5bea6c976aa47edb"
-        },
-        {
-          "file": "src/GenericConcrete.vue",
-          "path": "content-mapper-slot-name/src/GenericConcrete.vue.txt",
-          "sha256": "db97126085737f3319f74bbc2cb49801ee958b3161faede60fa323dd47dbec03"
-        },
-        {
-          "file": "src/GenericPayload.vue",
-          "path": "content-mapper-slot-name/src/GenericPayload.vue.txt",
-          "sha256": "d5ed67cf9553ed363375e998a36aa52f54b61e0de58536d6df077d50f5552489"
-        },
-        {
-          "file": "src/LiteralKeys.vue",
-          "path": "content-mapper-slot-name/src/LiteralKeys.vue.txt",
-          "sha256": "778ebbdfaa6b26f10fd5d7803f6b18237d6ad7130c0c113fa569029a5ef224f7"
-        },
-        {
-          "file": "src/LiteralKeysInvalid.vue",
-          "path": "content-mapper-slot-name/src/LiteralKeysInvalid.vue.txt",
-          "sha256": "4f2eaacabc0bee9f94fee735afece0e3080fc005d4ced122936c08ceec395ae0"
-        },
-        {
-          "file": "src/Mapped.vue",
-          "path": "content-mapper-slot-name/src/Mapped.vue.txt",
-          "sha256": "ff2681756266281bf822c3b75eff0b1921f71f6eaf26e0e09d53db6e7f20e46a"
-        },
-        {
-          "file": "src/MappedBound.vue",
-          "path": "content-mapper-slot-name/src/MappedBound.vue.txt",
-          "sha256": "2b0e9b9025415504b79b371387b199a867ed694ed80b0a480014b2f7945c0c8a"
-        },
-        {
-          "file": "src/MappedDefault.vue",
-          "path": "content-mapper-slot-name/src/MappedDefault.vue.txt",
-          "sha256": "e1e0c9e23fa8c9b61db72456a8b769df7d0a848164daf0bc76a98542467ddbff"
-        },
-        {
-          "file": "src/MappedInvalid.vue",
-          "path": "content-mapper-slot-name/src/MappedInvalid.vue.txt",
-          "sha256": "80c7c5553772087d961ad021e1ab76eec2016e5d15421b36464e604f53ac9dce"
-        },
-        {
-          "file": "src/MappedOpen.vue",
-          "path": "content-mapper-slot-name/src/MappedOpen.vue.txt",
-          "sha256": "07788f11d3531c41d0bfa7c56795be06e5faed98d978244f7801964b5a9d019e"
-        },
-        {
-          "file": "src/MappedOpenInvalid.vue",
-          "path": "content-mapper-slot-name/src/MappedOpenInvalid.vue.txt",
-          "sha256": "db7a02eec377bf7018f36f9d9d8574ea96b67958572d08d6608e9cca5fac3f70"
-        },
-        {
-          "file": "src/MappedShape.vue",
-          "path": "content-mapper-slot-name/src/MappedShape.vue.txt",
-          "sha256": "b851ec2744fdcabdaff0134f75755ba5b8f3af7b395676b904825f4cf72a4754"
-        },
-        {
-          "file": "src/MappedUnknown.vue",
-          "path": "content-mapper-slot-name/src/MappedUnknown.vue.txt",
-          "sha256": "cc35a2ac7dc18478abe44c28c2f7507181104ecc527ad2bb551fdb0d71feb914"
-        },
-        {
-          "file": "src/Unknown.vue",
-          "path": "content-mapper-slot-name/src/Unknown.vue.txt",
-          "sha256": "fec9473a853628ef903912dfe5f9c0ed19a84a238dd97455ee07ae522a5ac36c"
-        },
-        {
-          "file": "src/Untyped.vue",
-          "path": "content-mapper-slot-name/src/Untyped.vue.txt",
-          "sha256": "ce4eb368b377a793cffced9a8b5dfdd89a953402b16730897c419d7b6437f87d"
-        },
-        {
-          "file": "src/Valid.vue",
-          "path": "content-mapper-slot-name/src/Valid.vue.txt",
-          "sha256": "b195b560ccf6a6fe53c31b1bb50700af9e783d6615bddefe4186fe9ed29f5777"
-        }
-      ],
-      "dialectCoverage": {
-        "state": "source-inspected",
-        "registryRef": null,
-        "evidence": [
-          {
-            "kind": "source-inspection",
-            "dialects": [
-              "vue3-sfc",
-              "html-template",
-              "ts"
-            ],
-            "selector": "content_mapper_tsgo_cli::declared_slot_name::standard_tsgo_reports_only_the_unknown_declared_static_slot and slot_name_diagnostics::native_checker_reports_only_the_unknown_declared_static_slot; closed/static typo, concrete generic typo, mapped generic pattern rejection beside valid named, typed dynamic, inferred and deferred mapped generic controls. Input-only registration; no native parity claim."
-          }
-        ]
-      }
-    },
-    {
       "id": "typechecker/strict-fallthrough-default-7856/native-single-root-valid",
       "state": "active",
       "targets": [
@@ -74406,6 +74296,116 @@
               "html-template"
             ],
             "selector": "standalone_and_shared_props_use_the_actual_constructor_pair; full emitted constructor pair and public-props declarations in both helper modes"
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/static-slot-name",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "content_mapper_tsgo_cli::declared_slot_name::standard_tsgo_reports_only_the_unknown_declared_static_slot",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "content-mapper-slot-name/tsconfig.json.txt",
+          "sha256": "8e62e162d89e04243f681bb0647808ece263fc82c7aec54b5ed00c51499897ef"
+        },
+        {
+          "file": "src/Dynamic.vue",
+          "path": "content-mapper-slot-name/src/Dynamic.vue.txt",
+          "sha256": "b5aa3c1e18dbd4982e91da6bdd7b5c6e434fbeb1bf24041a5bea6c976aa47edb"
+        },
+        {
+          "file": "src/GenericConcrete.vue",
+          "path": "content-mapper-slot-name/src/GenericConcrete.vue.txt",
+          "sha256": "db97126085737f3319f74bbc2cb49801ee958b3161faede60fa323dd47dbec03"
+        },
+        {
+          "file": "src/GenericPayload.vue",
+          "path": "content-mapper-slot-name/src/GenericPayload.vue.txt",
+          "sha256": "d5ed67cf9553ed363375e998a36aa52f54b61e0de58536d6df077d50f5552489"
+        },
+        {
+          "file": "src/LiteralKeys.vue",
+          "path": "content-mapper-slot-name/src/LiteralKeys.vue.txt",
+          "sha256": "778ebbdfaa6b26f10fd5d7803f6b18237d6ad7130c0c113fa569029a5ef224f7"
+        },
+        {
+          "file": "src/LiteralKeysInvalid.vue",
+          "path": "content-mapper-slot-name/src/LiteralKeysInvalid.vue.txt",
+          "sha256": "4f2eaacabc0bee9f94fee735afece0e3080fc005d4ced122936c08ceec395ae0"
+        },
+        {
+          "file": "src/Mapped.vue",
+          "path": "content-mapper-slot-name/src/Mapped.vue.txt",
+          "sha256": "ff2681756266281bf822c3b75eff0b1921f71f6eaf26e0e09d53db6e7f20e46a"
+        },
+        {
+          "file": "src/MappedBound.vue",
+          "path": "content-mapper-slot-name/src/MappedBound.vue.txt",
+          "sha256": "2b0e9b9025415504b79b371387b199a867ed694ed80b0a480014b2f7945c0c8a"
+        },
+        {
+          "file": "src/MappedDefault.vue",
+          "path": "content-mapper-slot-name/src/MappedDefault.vue.txt",
+          "sha256": "e1e0c9e23fa8c9b61db72456a8b769df7d0a848164daf0bc76a98542467ddbff"
+        },
+        {
+          "file": "src/MappedInvalid.vue",
+          "path": "content-mapper-slot-name/src/MappedInvalid.vue.txt",
+          "sha256": "80c7c5553772087d961ad021e1ab76eec2016e5d15421b36464e604f53ac9dce"
+        },
+        {
+          "file": "src/MappedOpen.vue",
+          "path": "content-mapper-slot-name/src/MappedOpen.vue.txt",
+          "sha256": "07788f11d3531c41d0bfa7c56795be06e5faed98d978244f7801964b5a9d019e"
+        },
+        {
+          "file": "src/MappedOpenInvalid.vue",
+          "path": "content-mapper-slot-name/src/MappedOpenInvalid.vue.txt",
+          "sha256": "db7a02eec377bf7018f36f9d9d8574ea96b67958572d08d6608e9cca5fac3f70"
+        },
+        {
+          "file": "src/MappedShape.vue",
+          "path": "content-mapper-slot-name/src/MappedShape.vue.txt",
+          "sha256": "b851ec2744fdcabdaff0134f75755ba5b8f3af7b395676b904825f4cf72a4754"
+        },
+        {
+          "file": "src/MappedUnknown.vue",
+          "path": "content-mapper-slot-name/src/MappedUnknown.vue.txt",
+          "sha256": "cc35a2ac7dc18478abe44c28c2f7507181104ecc527ad2bb551fdb0d71feb914"
+        },
+        {
+          "file": "src/Unknown.vue",
+          "path": "content-mapper-slot-name/src/Unknown.vue.txt",
+          "sha256": "fec9473a853628ef903912dfe5f9c0ed19a84a238dd97455ee07ae522a5ac36c"
+        },
+        {
+          "file": "src/Untyped.vue",
+          "path": "content-mapper-slot-name/src/Untyped.vue.txt",
+          "sha256": "ce4eb368b377a793cffced9a8b5dfdd89a953402b16730897c419d7b6437f87d"
+        },
+        {
+          "file": "src/Valid.vue",
+          "path": "content-mapper-slot-name/src/Valid.vue.txt",
+          "sha256": "b195b560ccf6a6fe53c31b1bb50700af9e783d6615bddefe4186fe9ed29f5777"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "content_mapper_tsgo_cli::declared_slot_name::standard_tsgo_reports_only_the_unknown_declared_static_slot and slot_name_diagnostics::native_checker_reports_only_the_unknown_declared_static_slot; closed/static typo, concrete generic typo, mapped generic pattern rejection beside valid named, typed dynamic, inferred and deferred mapped generic controls. Input-only registration; no native parity claim."
           }
         ]
       }
