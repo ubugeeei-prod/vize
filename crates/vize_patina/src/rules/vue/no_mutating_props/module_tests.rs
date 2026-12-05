@@ -204,3 +204,12 @@ fn destructured_object_members_still_follow_the_configured_shallow_policy() {
         expected("Destructured.tsx", vec![])
     );
 }
+
+#[test]
+fn ordinary_sfc_setup_parameter_copies_are_local_too() {
+    let source = "<script>import { defineComponent } from 'vue'; export default defineComponent({ props: { open: Boolean }, setup({ open }) { open = false; return null } })</script>";
+    assert_eq!(
+        packet(&configured(false).lint_sfc(source, "Copy.vue")),
+        expected("Copy.vue", vec![])
+    );
+}
