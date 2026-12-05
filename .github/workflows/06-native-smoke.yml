@@ -31,7 +31,7 @@ jobs:
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          fetch-depth: 2
+          fetch-depth: 3
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
         with:
           version: 1.8.0
@@ -48,10 +48,11 @@ jobs:
         with:
           key: fresh-install-smoke-linux-x64-gnu-node-24
           cache-key-suffix: Linux-X64
+      - uses: ./.github/actions/setup-rust-script
       - name: Require production-equivalent source
         run: node tools/qa-cjs/packed-consumer.mjs source
       - name: Install exact package graph
-        run: vp install --frozen-lockfile --prefer-offline --filter './npm/cli...'
+        run: vp install --frozen-lockfile --prefer-offline --filter . --filter '@vize/tools' --filter './npm/native...' --filter './npm/cli...'
       - name: Build actual source addon
         run: vp run --filter './npm/native' build:ci
       - name: Stage native platform package
