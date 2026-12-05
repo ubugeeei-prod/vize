@@ -96,12 +96,12 @@ function rangeOf(source,needle){
   const before=source.slice(0,offset).split('\n'),line=before.length-1,character=before.at(-1).length;
   return{start:{line,character},end:{line,character:character+needle.length}};
 }
-const tuple=diagnostics=>diagnostics.map(({source,code,message,range})=>({source:source??'',code:code??null,message,range}));
-const syntax=source=>({source:'vize/types',code:1434,message:'Unexpected keyword or identifier.',range:rangeOf(source,'cou')});
-const wrong=source=>[
+function tuple(diagnostics){return diagnostics.map(({source,code,message,range})=>({source:source??'',code:code??null,message,range}));}
+function syntax(source){return {source:'vize/types',code:1434,message:'Unexpected keyword or identifier.',range:rangeOf(source,'cou')};}
+function wrong(source){return [
   {source:'vize/types',code:2322,message:"Type 'ComputedRef<number>' is not assignable to type 'number'.",range:rangeOf(source,'wrong')},
   {source:'vize/types',code:6133,message:"'wrong' is declared but its value is never read.",range:rangeOf(source,'wrong')},
-];
+];}
 
 async function oneCase(name,{config,output,write,publicNative,qualified,proxy}){
   const root=fs.mkdtempSync(path.join(output,name+'-project-'));

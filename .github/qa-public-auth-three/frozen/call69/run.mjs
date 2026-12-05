@@ -62,6 +62,8 @@ function span(source, marker, text, within = 0) {
   assert.ok(offset >= 0 && source.indexOf(marker, offset + 1) < 0, `unique marker ${marker}`);
   return { start: position(source, offset + within), end: position(source, offset + within + text.length) };
 }
+const callerSelection = span(sources["App.vue"], "function caller()", "caller", 9);
+const closedCallerSelection = span(sources["Closed.vue"], "function closedCaller()", "closedCaller", 9);
 const leafRange = span(sources["Leaf.vue"], "export function 葉(value: string): string { return value }", "export function 葉(value: string): string { return value }");
 assert.deepEqual(leafRange, { start: { line: 2, character: 0 }, end: { line: 2, character: 57 } });
 assert.deepEqual(span(sources["Leaf.vue"], "葉(value", "葉"), { start: { line: 2, character: 16 }, end: { line: 2, character: 17 } });
@@ -298,8 +300,8 @@ try {
       check(row, "leaf outgoing empty", await request("callHierarchy/outgoingCalls", { item: leaves[0].to }), []);
       const incoming = await request("callHierarchy/incomingCalls", { item: calls[0].to });
       check(row, "library incoming import expansion", incoming.map(({ from, fromRanges }) => ({ name: from.name, uri: from.uri, selection: from.selectionRange, fromRanges })).sort((a, b) => a.name.localeCompare(b.name)), [
-        { name: "caller", uri: uri("App.vue"), selection: span(sources["App.vue"], "caller()", "caller"), fromRanges: [span(sources["App.vue"], "return library()", "library", 7)] },
-        { name: "closedCaller", uri: uri("Closed.vue"), selection: span(sources["Closed.vue"], "closedCaller()", "closedCaller"), fromRanges: [span(sources["Closed.vue"], "return library()", "library", 7)] },
+        { name: "caller", uri: uri("App.vue"), selection: callerSelection, fromRanges: [span(sources["App.vue"], "return library()", "library", 7)] },
+        { name: "closedCaller", uri: uri("Closed.vue"), selection: closedCallerSelection, fromRanges: [span(sources["Closed.vue"], "return library()", "library", 7)] },
       ]);
       if (opened) {
         const direct = await prepare("Library.vue", "library()");
