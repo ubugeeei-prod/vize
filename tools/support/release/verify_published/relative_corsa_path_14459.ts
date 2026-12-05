@@ -14,7 +14,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, resolve, toNamespacedPath } from "node:path";
 import { runMain, type CollectedOutput } from "../command_io.ts";
 import { reportedNode } from "./reported_node_14459.ts";
 
@@ -40,8 +40,9 @@ export async function verifyRelativeCorsaPath(
     const [exe, ...prefix] = command;
     // These serial observations need no inherited runner stdin or async pipe
     // sockets, which can fail with ENOTCONN before Windows reaches Vize.
+    const spawnCwd = toNamespacedPath(cwd);
     const child = spawnSync(exe, [...prefix, ...args], {
-      cwd,
+      cwd: spawnCwd,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
       timeout: 120_000,
@@ -52,7 +53,7 @@ export async function verifyRelativeCorsaPath(
       stdout: child.stdout ?? "",
       stderr: child.error?.stack ?? child.stderr ?? "",
     };
-    results.push({ label, cwd, command: [exe, ...prefix, ...args], ...output });
+    results.push({ label, cwd, spawnCwd, command: [exe, ...prefix, ...args], ...output });
     return output;
   };
   try {
