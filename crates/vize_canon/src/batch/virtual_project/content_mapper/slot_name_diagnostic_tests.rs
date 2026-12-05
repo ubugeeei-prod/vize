@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use super::super::{ContentMapperSpanKind, generate_vue_content_mapper_transform};
+use super::{ContentMapperSpanKind, generate_vue_content_mapper_transform};
 use crate::batch::ContentMapperSpan;
 
 const SOURCE: &str = include_str!(concat!(
@@ -35,7 +35,7 @@ fn static_slot_access_has_a_diagnostic_owner_at_its_opening_parenthesis() {
             name,
             "nope".len(),
             ContentMapperSpanKind::Atom as usize,
-            super::super::span_features::CONTENT_MAPPER_SPAN_FEATURES_ATOM,
+            super::span_features::CONTENT_MAPPER_SPAN_FEATURES_ATOM,
         ])]
     );
     let ignored = result
