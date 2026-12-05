@@ -239,3 +239,17 @@ fn still_checks_inherited_and_legacy_component_getters() {
         assert_eq!(lint(source).diagnostics.len(), 1, "{source}");
     }
 }
+
+#[test]
+fn marker_belongs_to_the_component_and_not_its_nested_data() {
+    let source = include_str!(
+        "../../../../../../tests/_fixtures/differential/linter/computed-component-context/MarkedComponent.ts.txt"
+    );
+    assert_eq!(lint(source).diagnostics.len(), 0);
+}
+
+#[test]
+fn separate_markers_keep_each_component_getter() {
+    let source = "// @vue/component\nconst A = {computed:{load(){foo()}}};\n// @vue/component\nconst B = {computed:{load(){foo()}}};";
+    assert_eq!(lint(source).diagnostics.len(), 2);
+}

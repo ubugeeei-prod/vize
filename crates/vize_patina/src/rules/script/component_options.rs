@@ -274,11 +274,17 @@ impl<'ast> Collector<'ast, '_> {
 
 impl<'ast> Visit<'ast> for Collector<'ast, '_> {
     fn visit_object_expression(&mut self, object: &'ast ObjectExpression<'ast>) {
-        if self.markers.iter().any(|marker| {
-            self.source
+        let source = self.source;
+        let before = self.markers.len();
+        // A marker belongs to its first object, not every nested literal on
+        // that same authored line. Consume it before walking the object's body.
+        self.markers.retain(|marker| {
+            !source
                 .get(marker.end as usize..object.span.start as usize)
-                .is_some_and(|gap| gap.bytes().filter(|byte| *byte == b'\n').count() == 1)
-        }) {
+                .and_then(|gap| gap.split_once('\n'))
+                .is_some_and(|(_, rest)| !rest.contains('\n'))
+        });
+        if self.markers.len() < before {
             self.found(object);
         }
         walk::walk_object_expression(self, object);

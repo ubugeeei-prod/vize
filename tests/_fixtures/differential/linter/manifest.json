@@ -964,6 +964,11 @@
             "path": "vite.config.mjs",
             "role": "rule-options",
             "sha256": "186b29c1b292b1bc179030426840aa680a776ed90757000cb0dcc489f6058e6f"
+          },
+          {
+            "path": "MarkedComponent.ts.txt",
+            "role": "nested-data-marker-control",
+            "sha256": "3f558973e471cea3c7aef8d6d79e6752a80e6afaacef5af2a1f82f28052ecbff"
           }
         ]
       },
