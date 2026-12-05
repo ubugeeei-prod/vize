@@ -73,6 +73,7 @@ mod setup_local_public_types;
 mod setup_verbatim_lines_12481;
 mod sfc_failure_isolation;
 mod shared_helper_scope;
+mod slot_name_diagnostics;
 mod shipped_declarations_12968;
 mod solution_tsconfig_imported_props;
 mod strict_attrs_merge_props;
