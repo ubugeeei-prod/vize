@@ -14,11 +14,22 @@ function betaTopology() {
   const command = { path: base + '.bin/tsc', realpath: base + 'typescript/bin/tsc', bytes: 44, sha256: '1'.repeat(64), mode: 0o755 };
   const dispatcher = { path: base + 'typescript/lib/tsc.js', realpath: base + 'typescript/lib/tsc.js', bytes: 609, sha256: '2'.repeat(64), mode: 0o644 };
   const member = (relative, installed) => ({ member: 'package/' + relative, installed: structuredClone(installed) });
-  return { root, sdk, command, dispatcher, typescriptManifest: { name: 'typescript', version: betaSdk.version, bin: { tsc: 'bin/tsc' } },
+  return { root, sdk, command, dispatcher, typescriptManifest: { name: 'typescript', version: betaSdk.version, bin: { tsc: './bin/tsc' } },
     packages: { typescript: { version: betaSdk.version, installedMembers: [member('bin/tsc', command), member('lib/tsc.js', dispatcher)] },
       [betaSdk.name]: { version: betaSdk.version, installedMembers: [member('lib/tsc', sdk)] } },
     moduleResolution: { request: betaSdk.name + '/lib/tsc', from: dispatcher.realpath, supported: true, resolved: sdk.realpath, errorCode: null } };
 }
+test('actual tar and normalized registry command declarations select only the owned bin/tsc member', () => {
+  // Public run47550623834: tar manifest SHA29955061... uses ./bin/tsc; registry SHAaa34e427... uses bin/tsc.
+  for (const declaration of ['./bin/tsc', 'bin/tsc']) {
+    const p = betaTopology(); p.typescriptManifest.bin.tsc = declaration;
+    assert.equal(validateBetaCommandTopology(p).command.realpath, p.root + '/node_modules/typescript/bin/tsc');
+    assert.equal(p.typescriptManifest.bin.tsc, declaration, 'Keep the original authenticated declaration intact');
+  }
+  for (const declaration of ['/bin/tsc', '../typescript/bin/tsc', './bin/../bin/tsc', '././bin/tsc', 'bin\\tsc', './lib/tsc.js', 'lib/tsc', './bin/tsc-other', '', null]) {
+    const p = betaTopology(); p.typescriptManifest.bin.tsc = declaration; assert.throws(() => validateBetaCommandTopology(p));
+  }
+});
 test('child binds the distinct public JS launcher and dispatcher to exact external authenticated package members', () => {
   const p = betaTopology(); validateBetaCommandTopology(p); assert.notEqual(p.command.realpath, p.sdk.realpath);
   for (const mutate of [q => q.command.realpath = q.sdk.realpath, q => q.command.sha256 = '3'.repeat(64), q => q.command.bytes++, q => q.command.realpath = '/foreign/tsc', q => q.typescriptManifest.bin.tsc = 'lib/tsc',

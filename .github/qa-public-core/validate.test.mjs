@@ -58,7 +58,7 @@ function betaTopology() {
   const command = { path: root + '/node_modules/.bin/tsc', realpath: commandPath, bytes: 44, sha256: '1'.repeat(64), mode: 0o755 };
   const dispatcher = { path: dispatchPath, realpath: dispatchPath, bytes: 609, sha256: '2'.repeat(64), mode: 0o644 };
   const member = (relative, installed) => ({ member: 'package/' + relative, installed: structuredClone(installed) });
-  return { root, sdk, command, topology: { dispatcher, typescriptManifest: { name: 'typescript', version: '7.1.0-beta', bin: { tsc: 'bin/tsc' } },
+  return { root, sdk, command, topology: { dispatcher, typescriptManifest: { name: 'typescript', version: '7.1.0-beta', bin: { tsc: './bin/tsc' } },
     packages: { typescript: { version: '7.1.0-beta', installedMembers: [member('bin/tsc', command), member('lib/tsc.js', dispatcher)] },
       [pins.betaSdk.name]: { version: pins.betaSdk.version, installedMembers: [member('lib/tsc', sdk)] } },
     moduleResolution: { request: pins.betaSdk.name + '/lib/tsc', from: dispatchPath, supported: true, resolved: sdkPath, errorCode: null } } };

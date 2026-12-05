@@ -21,7 +21,9 @@ function sameIdentity(actual, expected, label) {
 export function validateBetaCommandTopology({ root, sdk, command, dispatcher, typescriptManifest, packages, moduleResolution }) {
   assert(path.isAbsolute(root) && path.resolve(root) === root);
   assert.equal(typescriptManifest.name, 'typescript'); assert.equal(typescriptManifest.version, betaSdk.version);
-  assert.equal(typescriptManifest.bin?.tsc, 'bin/tsc', 'Use the normal public typescript command mapping');
+  const declaredCommand = typescriptManifest.bin?.tsc;
+  assert(declaredCommand === './bin/tsc' || declaredCommand === 'bin/tsc', 'Use the normal public typescript command mapping');
+  const commandMember = declaredCommand === './bin/tsc' ? 'bin/tsc' : declaredCommand;
   function member(actual, name, relative) {
     assert.equal(actual.realpath, path.join(root, 'node_modules', name, relative), 'Canonical direct package member required');
     assert.match(actual.sha256, /^[a-f0-9]{64}$/); assert(Number.isSafeInteger(actual.bytes) && actual.bytes > 0);
@@ -30,7 +32,7 @@ export function validateBetaCommandTopology({ root, sdk, command, dispatcher, ty
     assert.equal(found.length, 1, 'Exactly one externally authenticated tar member required');
     sameIdentity(actual, found[0].installed, name + '/' + relative);
   }
-  member(sdk, betaSdk.name, 'lib/tsc'); member(command, 'typescript', 'bin/tsc'); member(dispatcher, 'typescript', 'lib/tsc.js');
+  member(sdk, betaSdk.name, 'lib/tsc'); member(command, 'typescript', commandMember); member(dispatcher, 'typescript', 'lib/tsc.js');
   assert.equal(sdk.sha256, betaSdk.sha256); assert.equal(sdk.bytes, betaSdk.bytes); assert.equal(sdk.mode, 0o755);
   assert.equal(command.path, path.join(root, 'node_modules/.bin/tsc')); assert.equal(command.mode, 0o755);
   assert.notEqual(command.realpath, sdk.realpath, 'The JS command and platform executable have distinct identities');
