@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import type { VizeNuxtCompatibilityOptions } from "./options.ts";
 import { isVizeGeneratedVueModuleId, normalizeVizeGeneratedVueModuleId } from "./utils.ts";
 
 /**
@@ -36,6 +37,7 @@ interface TemplateDiagnosticsHost {
   apps?: { default?: { components?: NuxtComponent[] } };
   options: {
     experimental?: { templateDiagnostics?: boolean };
+    vue?: { compilerOptions?: { nodeTransforms?: unknown[] } };
     vite?: { vue?: { template?: { compilerOptions?: { nodeTransforms?: unknown[] } } } };
   };
 }
@@ -51,17 +53,23 @@ const DESCRIBED_NODE: Record<string, string> = {
 /**
  * Nuxt registers its template diagnostics transform in a `build:before` hook
  * added after every module's setup. A hook added in `modules:done` runs right
- * after it and finds it last among Nuxt's own `nodeTransform`s.
+ * after it and finds it last among Nuxt's own `nodeTransform`s. Read the
+ * options at that point: Nuxt replaces `vue.compilerOptions` in its hook.
  */
 export function captureNuxtTemplateDiagnostics(
   options: TemplateDiagnosticsHost["options"],
+  source: VizeNuxtCompatibilityOptions["templateDiagnosticsSource"] = "auto",
 ): NodeTransform | undefined {
   if (!options.experimental?.templateDiagnostics) return undefined;
-  const transforms = options.vite?.vue?.template?.compilerOptions?.nodeTransforms ?? [];
-  for (let index = transforms.length - 1; index >= 0; index--) {
-    const transform = transforms[index];
-    if (typeof transform === "function" && transform.name === "nodeTransform") {
-      return transform as NodeTransform;
+  const shared = options.vue?.compilerOptions?.nodeTransforms ?? [];
+  const legacy = options.vite?.vue?.template?.compilerOptions?.nodeTransforms ?? [];
+  const locations = source === "vue" ? [shared] : source === "vite" ? [legacy] : [shared, legacy];
+  for (const transforms of locations) {
+    for (let index = transforms.length - 1; index >= 0; index--) {
+      const transform = transforms[index];
+      if (typeof transform === "function" && transform.name === "nodeTransform") {
+        return transform as NodeTransform;
+      }
     }
   }
   return undefined;
@@ -235,12 +243,13 @@ export function createNuxtTemplateDiagnosticsBridge(options: TemplateDiagnostics
 export function setupNuxtTemplateDiagnostics(
   nuxt: TemplateDiagnosticsHost,
   plugins: unknown[],
+  source: VizeNuxtCompatibilityOptions["templateDiagnosticsSource"] = "auto",
 ): void {
   if (!nuxt.options.experimental?.templateDiagnostics) return;
   let transform: NodeTransform | undefined;
   nuxt.hook("modules:done", () => {
     nuxt.hook("build:before", () => {
-      transform = captureNuxtTemplateDiagnostics(nuxt.options);
+      transform = captureNuxtTemplateDiagnostics(nuxt.options, source);
     });
   });
   let components: readonly NuxtComponent[] | undefined;

@@ -20,6 +20,16 @@ export type VizeNuxtMajorVersion = 2 | 3 | 4 | 5;
 
 export interface VizeNuxtCompatibilityOptions {
   /**
+   * Where Nuxt registers its template diagnostics node transform.
+   * `auto` checks `vue.compilerOptions` first, then the legacy
+   * `vite.vue.template.compilerOptions`. Pin either location for Nuxt
+   * previews or module wrappers without coordinating release versions.
+   *
+   * @default "auto"
+   */
+  templateDiagnosticsSource?: "auto" | "vue" | "vite";
+
+  /**
    * Override the detected Nuxt major version.
    *
    * This exists for projects with unusual module wrappers. Most projects should

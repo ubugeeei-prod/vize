@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 
 import {
@@ -30,6 +33,89 @@ void test("captures the last Nuxt template diagnostics transform only when the o
     undefined,
   );
 });
+
+void test("auto capture supports shared Vue options and prefers them to legacy Vite options", () => {
+  const shared = { nodeTransform() {} };
+  const legacy = { nodeTransform() {} };
+  const other = () => {};
+  const options = {
+    experimental: { templateDiagnostics: true },
+    vue: { compilerOptions: { nodeTransforms: [other, shared.nodeTransform, other] } },
+    vite: { vue: { template: { compilerOptions: { nodeTransforms: [legacy.nodeTransform] } } } },
+  };
+  assert.equal(captureNuxtTemplateDiagnostics(options), shared.nodeTransform);
+  assert.equal(
+    captureNuxtTemplateDiagnostics({ ...options, vite: undefined }),
+    shared.nodeTransform,
+  );
+  assert.equal(
+    captureNuxtTemplateDiagnostics({
+      ...options,
+      vue: { compilerOptions: { nodeTransforms: [other] } },
+    }),
+    legacy.nodeTransform,
+  );
+  assert.equal(
+    captureNuxtTemplateDiagnostics({ ...options, experimental: { templateDiagnostics: false } }),
+    undefined,
+  );
+});
+
+void test("explicit capture locations never fall back to the other compiler options", () => {
+  const shared = { nodeTransform() {} };
+  const legacy = { nodeTransform() {} };
+  const options = {
+    experimental: { templateDiagnostics: true },
+    vue: { compilerOptions: { nodeTransforms: [shared.nodeTransform] } },
+    vite: { vue: { template: { compilerOptions: { nodeTransforms: [legacy.nodeTransform] } } } },
+  };
+  assert.equal(captureNuxtTemplateDiagnostics(options, "vue"), shared.nodeTransform);
+  assert.equal(captureNuxtTemplateDiagnostics(options, "vite"), legacy.nodeTransform);
+  assert.equal(captureNuxtTemplateDiagnostics({ ...options, vue: undefined }, "vue"), undefined);
+  assert.equal(captureNuxtTemplateDiagnostics({ ...options, vite: undefined }, "vite"), undefined);
+});
+
+for (const source of ["auto", "vue", "vite"] as const) {
+  void test(`setup captures replaced compiler options after Nuxt's build hook (${source})`, async (t) => {
+    const dir = mkdtempSync(join(tmpdir(), "vize-nuxt-diagnostics-"));
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+    const file = join(dir, "page.vue");
+    writeFileSync(file, "<template><div /></template>");
+    const calls: string[] = [];
+    const hooks = new Map<string, Array<(...args: unknown[]) => unknown>>();
+    const nuxt = {
+      options: {
+        experimental: { templateDiagnostics: true },
+        vue: { compilerOptions: { nodeTransforms: [] as unknown[] } },
+        vite: { vue: { template: { compilerOptions: { nodeTransforms: [] as unknown[] } } } },
+      },
+      hook(name: string, callback: (...args: unknown[]) => unknown) {
+        hooks.set(name, [...(hooks.get(name) ?? []), callback]);
+      },
+    };
+    const plugins: unknown[] = [];
+    setupNuxtTemplateDiagnostics(nuxt, plugins, source);
+    let build = 0;
+    // Nuxt adds its build hook after module setup and replaces the options.
+    nuxt.hook("build:before", () => {
+      build++;
+      const current = build;
+      const shared = { nodeTransform: () => void calls.push(`vue:${current}`) };
+      const legacy = { nodeTransform: () => void calls.push(`vite:${current}`) };
+      nuxt.options.vue.compilerOptions = { nodeTransforms: [shared.nodeTransform] };
+      nuxt.options.vite.vue.template.compilerOptions = { nodeTransforms: [legacy.nodeTransform] };
+    });
+    for (const hook of hooks.get("modules:done") ?? []) await hook();
+    const bridge = plugins[0] as ReturnType<typeof createNuxtTemplateDiagnosticsBridge>;
+    for (let index = 0; index < 2; index++) {
+      for (const hook of hooks.get("build:before") ?? []) await hook();
+      await bridge.transform.handler("", `${file}?vue&vize`);
+      await bridge.transform.handler("", `${file}?vue&vize`, { ssr: true });
+    }
+    const selected = source === "vite" ? "vite" : "vue";
+    assert.deepEqual(calls, [`${selected}:1`, `${selected}:1`, `${selected}:2`, `${selected}:2`]);
+  });
+}
 
 void test("server component tags follow Nuxt's naming and skip names a client component shares", () => {
   assert.deepEqual(

@@ -140,6 +140,26 @@ Nuxt の `vue.compilerOptions.whitespace` と `vue.compilerOptions.comments` は
 
 <span id="lint"></span>
 
+### Nuxt テンプレート診断の互換性
+
+Nuxt の `experimental.templateDiagnostics` が有効な場合、Vize はテンプレートの検出結果を Nuxt 自身の診断処理へ渡します。既定では `vue.compilerOptions.nodeTransforms` を先に探し、見つからなければ従来の `vite.vue.template.compilerOptions.nodeTransforms` を参照します。[Nuxt のコンパイラ設定の変更](https://github.com/nuxt/nuxt/pull/37376)の前後に対応するため、リリース時期を合わせる必要はありません。
+
+参照先を固定するには、`vize.compatibility.templateDiagnosticsSource` を設定します。
+
+```ts
+export default defineNuxtConfig({
+  modules: ["@vizejs/nuxt"],
+  experimental: { templateDiagnostics: true },
+  vize: {
+    compatibility: {
+      templateDiagnosticsSource: "auto", // "auto"（既定）、"vue"、"vite"
+    },
+  },
+});
+```
+
+`"vue"` は `vue.compilerOptions` のみ、`"vite"` は `vite.vue.template.compilerOptions` のみを参照します。明示指定時はもう一方へフォールバックしません。診断の有効・無効は引き続き Nuxt の `experimental.templateDiagnostics` で切り替えます。
+
 ### lint
 
 `lint` が有効な場合、モジュールはプロジェクトのルートに `.oxlint.vize.json` を書き出します。これは `@nuxt/eslint` が生成する設定の Oxlint 版で、Nuxt のバージョンとディレクトリ構成に合わせたルールが入ります。このファイルは `.gitignore` に追加してください。
