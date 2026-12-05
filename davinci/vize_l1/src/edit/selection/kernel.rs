@@ -183,7 +183,9 @@ fn compact<E: Entry>(edits: &mut [E], classify_single_byte: bool) -> Result<Comp
     let mut last_end = 0;
     let mut removed = 0usize;
     let mut added = Some(0usize);
-    let mut single_byte = true;
+    // Before the first other accepted edit, each kept entry removes and adds
+    // exactly one byte. Disjoint admitted spans bound that count by the source.
+    let mut byte_prefix = classify_single_byte;
     for read in 0..edits.len() {
         let edit = edits.get(read).ok_or(EditError::InvalidRange)?;
         let span = edit.span();
@@ -192,26 +194,35 @@ fn compact<E: Entry>(edits: &mut [E], classify_single_byte: bool) -> Result<Comp
         }
         last_end = span.end;
         let removed_bytes = (span.end - span.start) as usize;
-        // Accepted spans are disjoint, so removed bytes cannot exceed the source.
-        removed += removed_bytes;
-        added = added.and_then(|len| {
+        if byte_prefix {
             let replacement_len = edit.replacement().len();
-            if classify_single_byte && single_byte {
-                single_byte = removed_bytes == 1 && replacement_len == 1;
+            if removed_bytes != 1 || replacement_len != 1 {
+                // Promote once from the exact accepted prefix into the same
+                // general sums, before adding this first other edit.
+                removed = kept + removed_bytes;
+                added = kept.checked_add(replacement_len);
+                byte_prefix = false;
             }
-            len.checked_add(replacement_len)
-        });
+        } else {
+            // Accepted spans are disjoint, so removed bytes cannot exceed source.
+            removed += removed_bytes;
+            added = added.and_then(|len| len.checked_add(edit.replacement().len()));
+        }
         if kept != read {
             let edit = *edit;
             *edits.get_mut(kept).ok_or(EditError::InvalidRange)? = edit;
         }
         kept += 1;
     }
+    if byte_prefix {
+        removed = kept;
+        added = Some(kept);
+    }
     Ok(Compacted {
         kept,
         removed,
         added,
-        single_byte,
+        single_byte: !classify_single_byte || byte_prefix,
     })
 }
 
@@ -286,16 +297,39 @@ fn order_pair<E: Entry>(first: &mut E, second: &mut E) -> usize {
 }
 #[inline(always)]
 fn small_length<E: Entry>(source_len: usize, edits: &[E]) -> Result<usize, EditError> {
-    let removed = edits
-        .iter()
-        .map(|edit| {
-            let span = edit.span();
-            (span.end - span.start) as usize
-        })
-        .sum();
-    let added = edits.iter().try_fold(0usize, |len, edit| {
-        len.checked_add(edit.replacement().len())
-    });
+    let (removed, added) = match edits {
+        [first] => {
+            let span = first.span();
+            (
+                (span.end - span.start) as usize,
+                Some(first.replacement().len()),
+            )
+        }
+        [first, second] => {
+            let first_span = first.span();
+            let second_span = second.span();
+            let removed = (first_span.end - first_span.start) as usize
+                + (second_span.end - second_span.start) as usize;
+            let added = first
+                .replacement()
+                .len()
+                .checked_add(second.replacement().len());
+            (removed, added)
+        }
+        _ => {
+            let removed = edits
+                .iter()
+                .map(|edit| {
+                    let span = edit.span();
+                    (span.end - span.start) as usize
+                })
+                .sum();
+            let added = edits.iter().try_fold(0usize, |len, edit| {
+                len.checked_add(edit.replacement().len())
+            });
+            (removed, added)
+        }
+    };
     finish_length(source_len, removed, added)
 }
 #[inline(always)]
@@ -391,3 +425,6 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+mod arithmetic_tests;
