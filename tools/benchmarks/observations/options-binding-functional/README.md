@@ -1,10 +1,16 @@
 # Options binding functional qualification
 
-This is the proposed first corrected functional-only controller for source
-`68f74058f085176e2a9650dbe7c956ffb9f7af4b` (#14386, draft). It is local and
-unrun; publication and one first corrected dispatch require review. The original
-first run47480220538 remains failed and bound to driver2639419c/source86d03.
-No local Cargo build or candidate replay was used to prepare this correction.
+This proposes the FIRST merged-source functional-only controller for source
+`edc336a319a871ad90b0aaa0204fda130da2ffca` (#14386, draft), test-only child
+of the ordinary2d0bc46e +main11dcbf54 integration17340784. It is local and unrun; publication and one first dispatch need
+full review. The main integration changes broader compiled runtime; this is not
+an equivalent-source rebind or a transfer of previous qualification.
+
+Original run47480220538 remains failed at driver2639419c/source86d03. Corrected
+run47487612531 at driver9d4b98c/source68 passed its complete functional scope
+(original180, native41, SFC71, actualVue142,359 selected Rust passes and Clippy).
+Both official archives and all prior failures remain immutable. No local Cargo
+build, candidate replay or new Node24 producer run prepared this controller.
 
 The isolated scratch branch reuses the already registered
 `.github/workflows/shipped-profile-measure.yml` route; `workflow-route.json`
@@ -26,13 +32,32 @@ empty string; Vue's optimized empty block correctly skips a text setter that
 support this host correction. Chromium's45-second teardown timeout after the
 complete receipt remains recorded. This supplies no Vize product qualification.
 
-The observer copies the corrected runtime and exact71-case file outside both
-Git trees, while retaining the original judge. A byte inverse admits only the
-created-element default and durable pair capture additions. Root/text/comment
-models, all comparisons, order, two contexts and every authored expectation stay
-unchanged. Each full pair is fsynced before either assertion, including the failed
-pair. All142 records, the completion marker and unchanged full stdout remain
-mandatory; generated runtime inputs are hashed before use and rechecked in finally.
+The actual source fixture is now typed `runtime.ts`. Before the first Cargo
+build, the pinned actual Node24.14.0 producer strips only types; its raw output
+is streamed and retained. `runtime_erasure.mjs` compares every executable token's
+exact spelling and the complete JavaScript AST against the frozen reviewed
+reference. Only source-position/comment bookkeeping is omitted from this static
+syntax comparison; equal-token ASI mutations must fail. This is separate from
+runtime results, whose complete fields remain compared without normalization.
+Babel extra.trailingComma contains a source offset: the static AST keeps its
+presence, while exact tokens preserve the comma itself. Three neutral syntax
+controls and16 refusals include ASI and missing-comma cases. The existing
+provider's exact @babel/parser7.29.17 bytes are directly pinned for
+this pure static observer proof and covered by full provider custody. The old
+judge429e480a and `typed-runtime-provenance.json` bind the precise allowed host,
+invalid-argv label, type-only and formatter changes. Node25 static preparation
+is not evidence that the actual Node24 producer has run.
+
+The program executed is the ACTUAL Node24-erased source with only the unchanged
+three capture insertions. A byte inverse must restore that actual source. The
+reference and historical judge are never executed as substitutes. Six immutable
+copies outside both Git trees retain typed source, actual erasure, reference,
+legacy judge, captured execution and the exact71-case file. Their hashes/modes
+are saved before use and rechecked in finally, along with the actual Node and
+parser file identities. Root/text/comment models, all comparisons, order, two
+contexts and every authored expectation stay unchanged. Each full pair is
+fsynced before either assertion, including the failed pair. All142 records,
+start/completion and unchanged full stdout remain mandatory.
 
 The functional obligations are all mandatory:
 
@@ -63,7 +88,13 @@ The functional obligations are all mandatory:
   off/on. Compare the entire180-packet envelope to the frozen scope-correct
   predecessor oracle: all emitted code, maps, errors, warnings, options and
   artifacts. No field whitelist or normalization is allowed. Inputs and the
-  approved capture module are copied unchanged from the original observer.
+  original capture module stays unchanged and retained. The separately named
+  `options_explicit_public_capture.rs` successor explicitly pins the original
+  effective props_destructure=False input now that the public product default is
+  True. An exact source inverse restores the entire old capture; no output or
+  oracle normalization occurs. `public-input-successor.json` binds both files.
+- Execute the existing meaningful product default-versus-explicitTrue reactive
+  destructure test as well, proving the public product default was not rolled back.
 - Run strict production Clippy for the two changed crates.
 
 Both full physical tracked-source receipts and Git-bound source archives are
@@ -72,6 +103,13 @@ corpus roots, fixtures and snapshots; actual compiled local manifest/package ide
 inside that closure. Original Cargo.lock and all effective Cargo config files
 are recorded. Only three exact new example-file overlays are admitted, after the
 owning tests. Unexpected source/driver changes, ignored files or overrides refuse.
+
+The type-only dependency bridge is anchored at npm/devtools, matching the actual
+runtime provider owner; no fake Vue declarations, type aliases to any, resolver
+configuration or warning-budget changes are used. All original180/native41/71
+expectations stay fixed. The173 failure (96 default-option Debug-only changes
+and3 real type warnings) remains recorded; edc needs actual owning CI and this
+first source-bound campaign.
 
 Every command streams stdout/stderr directly to files with an atomic started
 receipt before waiting. Successful and failed paths run the source/config/driver,

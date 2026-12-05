@@ -4,12 +4,25 @@
   "path": ".github/workflows/shipped-profile-measure.yml",
   "state": "active",
   "defaultBranch": "main",
+  "defaultBytesBoundAtMergedMain": "11dcbf5459333a16ed1ea7e113f9755e49d9416c",
   "defaultBlob": "26ac5ea70bb25391dfbc6150dfeb67cf6945392c",
   "defaultBytesSha256": "a04b6281625faaf0fc35b17e9692fbcf2dbfab323e4b669f68ec5d0b457152d7",
   "defaultHasDispatch": true,
-  "scope": "Only isolated own scratch branch replaces this existing registered path. No default/main/source/external-driver/rules mutation. No dispatch yet.",
-  "previousReview": "acf96bcca7cc8d3f6c59f64b1223447a126d0fc2c82bf1a47ea6fa808161c25e",
-  "exactJobBodyEqualityAfterSparsePathSubstitution": true,
-  "beforeWorkflowSha256": "91707423ccdf6715d9996471889c872253cb1e975d3b28ceb9a1a6bc3209cfea",
-  "afterWorkflowSha256": "a0b88c1f23efe4c97249a3f70bb83bdea6a0013246a391b16f3afcdcf35b267b"
+  "scope": "Only owned isolatedscratchbranch usesregisteredpath; no default/main/rules/externaldriver mutation",
+  "historicalRuns": [
+    {
+      "run": 47480220538,
+      "driver": "2639419c",
+      "source": "86d03",
+      "result": "FAIL retained"
+    },
+    {
+      "run": 47487612531,
+      "driver": "9d4b98c",
+      "source": "68f7405",
+      "result": "scopedfunctionalPASS retained"
+    }
+  ],
+  "currentProposal": "FIRSTedc source; uncommitted/unpublished/undispatched pendingfullrootreview",
+  "currentWorkflowSha256": "1d946f1c23cfb8adeda10812ea48e674ce3d9ed86ca45e4ecd8061c03de69554"
 }

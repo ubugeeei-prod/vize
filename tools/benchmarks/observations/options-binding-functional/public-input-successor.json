@@ -1,0 +1,18 @@
+{
+  "schema": "vize.options-public-input-successor.v1",
+  "state": "LOCALPROPOSAL unrun; rootreview beforedispatch",
+  "frozenOriginalFile": "options_original_public_capture.rs",
+  "frozenOriginalSha256": "7b842f536c025c403596b1b8afe8e6d3232932ee52eb61c05d05e6d41272629d",
+  "successorFile": "options_explicit_public_capture.rs",
+  "successorSha256": "148dac1ef1a2f745f058be493121e38aea716c561a0a72b0cd6a14fdc4dc6ad2",
+  "sourceTestHelper": "crates/vize_atelier_sfc/tests/shared_program/mod.rs",
+  "sourceHelperSha256": "148dac1ef1a2f745f058be493121e38aea716c561a0a72b0cd6a14fdc4dc6ad2",
+  "byteInverse": "Only exact importedenum/formatterblock plus2lineexplicitFalse input insertion removed; entireoriginal3969B capture restored exactly",
+  "originalActualInput": "All96+180 frozenpublicOptions contain props_destructureFalse; predecessor defaultFalse, currentmain legitimatelydefaultTrue",
+  "successorEffectiveInput": "ExplicitFalse only intest/observercalls, matchingoldactualinput onbothreference/currentarms; productdefaultTrue untouched andactualowningdefault\u2248explicitTrue testmandatory",
+  "frozenExpected180Sha256": "635a6048becc0c95d927f7d87dab740011d6461ef0bc1d6b2f0f9f22d6fd154f",
+  "frozenCasesSha256": "c355c7e4c53b4b112f2c31ae4157ad9e80c50860a17121b10989f06215329964",
+  "comparison": "same_public still compareswhole180entireenvelope/typeexact; no actual/expected normalization, fieldfilter,tolerance ororacle edit",
+  "existingProductTest": "compile::props_destructure_tests::default_and_enabled_props_destructure_have_the_same_reactive_output",
+  "noPerformanceOrQualificationTransfer": true
+}

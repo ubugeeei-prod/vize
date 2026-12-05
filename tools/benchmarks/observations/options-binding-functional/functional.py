@@ -10,7 +10,7 @@ import sys
 import struct
 from urllib.parse import urlparse, unquote
 
-SOURCE = '68f74058f085176e2a9650dbe7c956ffb9f7af4b'
+SOURCE = 'edc336a319a871ad90b0aaa0204fda130da2ffca'
 PROFILE = 'ci-opt'
 HERE = Path(__file__).resolve().parent
 ORIGINAL = HERE.parent / 'options-original-program'
@@ -55,6 +55,18 @@ def same_native(actual, expected):
         assert set(row) == {'id', 'factsDebug'}
         assert row['factsDebug'] != 'None'
         assert row['id'] == before['id'] and row['factsDebug'] == before['factsDebug'], 'complete native-false facts changed'
+
+
+def public_input_successor(here, source):
+    receipt = json.loads((here / 'public-input-successor.json').read_text())
+    original = (here / 'options_original_public_capture.rs').read_bytes()
+    successor = (here / 'options_explicit_public_capture.rs').read_bytes()
+    assert sha(original) == receipt['frozenOriginalSha256'] == '7b842f536c025c403596b1b8afe8e6d3232932ee52eb61c05d05e6d41272629d'
+    assert sha(successor) == receipt['successorSha256'] == '148dac1ef1a2f745f058be493121e38aea716c561a0a72b0cd6a14fdc4dc6ad2'
+    assert successor == (source / receipt['sourceTestHelper']).read_bytes()
+    assert sha((here.parent / 'options-original-program' / 'previous.expected.json.txt').read_bytes()) == receipt['frozenExpected180Sha256']
+    assert sha((here.parent / 'options-original-program' / 'cases.json.txt').read_bytes()) == receipt['frozenCasesSha256']
+    return {key: receipt[key] for key in ['frozenOriginalFile','frozenOriginalSha256','successorFile','successorSha256','sourceTestHelper','sourceHelperSha256','successorEffectiveInput']}
 
 
 def test_result(content, minimum=1, names=(), ignored=0):
@@ -227,6 +239,7 @@ def main(driver, source, out):
         prepare_repositories(roles,out,manifest,records,command)
         save('configurationsBefore', {str(source): custody.config_files(source)})
         save('cargoLockSha256', sha((source / 'Cargo.lock').read_bytes()))
+        save('publicInputSuccessorBeforeBuild', public_input_successor(HERE, source))
         shutil.copy2(source / 'Cargo.lock', out / 'Cargo.lock')
         inherited = inherited_overrides(os.environ)
         save('inheritedOverrides', inherited)
@@ -245,7 +258,7 @@ def main(driver, source, out):
         # An isolated exact-version Vue provider never mutates either Git tree.
         provider = out / 'vue-provider'
         provider.mkdir()
-        package = {'private': True, 'type': 'module', 'dependencies': {'vue': '3.5.35', '@pkl-community/pkl': '0.27.2'}}
+        package = {'private': True, 'type': 'module', 'dependencies': {'vue': '3.5.35', '@pkl-community/pkl': '0.27.2', '@babel/parser': '7.29.17'}}
         atomic(provider / 'package.json', package)
         command('vue-install', ['npm','install','--ignore-scripts','--no-audit','--no-fund','--registry=https://registry.npmjs.org'], cwd=provider, timeout=600)
         command('vue-provider-tree', ['npm','ls','--all','--json'], cwd=provider)
@@ -272,6 +285,7 @@ def main(driver, source, out):
         assert selected_provider(host['vueUrl'], provider) == manifest['selectedVueBeforeUse']
         atomic(out / 'host-model-controls.json', host)
         save('hostModelControls', {'rows': 8, 'vueUrl': host['vueUrl'], 'scope': host['scope']})
+        runtime_script = bridge.prepare(HERE, source, out, manifest, atomic, command, provider_env)
         target = out / 'target'
         assert not target.exists() and not target.is_symlink()
         save('targetBefore', {'path': str(target), 'existed': False, 'symlink': False})
@@ -342,15 +356,19 @@ def main(driver, source, out):
             manifest.setdefault('executedTests', {})[name] = {'passed': test_result(stdout, names=[name]), 'ignored': []}
             assert manifest['executedTests'][name]['passed'] == 1
             atomic(out / 'manifest.json', manifest)
+        name = 'compile::props_destructure_tests::default_and_enabled_props_destructure_have_the_same_reactive_output'
+        stdout = command('run-current-default-props-destructure', [sfc_lib, '--exact', name, '--test-threads=1', '--nocapture'], cwd=source/'crates/vize_atelier_sfc', env=sfc_env, timeout=1800).decode()
+        assert test_result(stdout, names=[name]) == 1
+        manifest.setdefault('executedTests', {})[name] = {'passed': 1, 'ignored': []}
+        atomic(out / 'manifest.json', manifest)
         for name, binary in sfc_binaries.items():
             env = {**sfc_env, 'VIZE_OPTIONS_BINDING_RUNTIME_OUTPUT': str(out/'sfc-new-packets.json')}
             run_tests(name, binary, env, 'crates/vize_atelier_sfc')
         new_packets = json.loads((out/'sfc-new-packets.json').read_text())
         new_spec = json.loads((source/'crates/vize_atelier_sfc/tests/fixtures/options-binding-priority/cases.json').read_text())
         assert len(new_packets['rows']) == len(new_spec['cases']) == 71
-        runtime_script = bridge.prepare(HERE, source, out, manifest, atomic)
         env = {**provider_env, 'VIZE_OPTIONS_BINDING_PAIR_CAPTURE': str(out / 'runtime-new-pairs.jsonl')}
-        runtime = command('runtime-new', ['node',runtime_script,out/'sfc-new-packets.json',source], env=env, timeout=300)
+        runtime = command('runtime-new', [tools['node']['executable'],runtime_script,out/'sfc-new-packets.json',source], env=env, timeout=300)
         runtime = json.loads(runtime)
         assert runtime['vueVersion'] == '3.5.35' and len(runtime['results']) == 142
         assert runtime['vueUrl'] == manifest['selectedVueUrlBeforeUse']
@@ -358,7 +376,7 @@ def main(driver, source, out):
         assert {(row['id'],row['context']) for row in runtime['results']} == {(case['id'],context) for case in new_spec['cases'] for context in ['root','child']}
         assert bridge.validate_pairs(out / 'runtime-new-pairs.jsonl', runtime, new_spec, exact_json) == 142
         atomic(out/'runtime-new.json',runtime)
-        overlay_files = {'options_functional_native_facts.rs':'native_facts.rs','options_functional_public.rs':'public_main.rs','options_original_public_capture.rs':'options_original_public_capture.rs'}
+        overlay_files = {'options_functional_native_facts.rs':'native_facts.rs','options_functional_public.rs':'public_main.rs','options_original_public_capture.rs':'options_explicit_public_capture.rs'}
         record = next(row for row in records if row['role']=='source')
         for dest, origin in overlay_files.items():
             relative = 'crates/vize_atelier_sfc/examples/'+dest
@@ -377,10 +395,10 @@ def main(driver, source, out):
             captures[name] = binary
         command('capture-native', [captures['options_functional_native_facts'],HERE/'native-cases.json',out/'native-facts.json',HERE/'native-facts.expected.json'], env=build_env, timeout=300)
         same_native(json.loads((out/'native-facts.json').read_text()),json.loads((HERE/'native-facts.expected.json').read_text()))
-        command('capture-original180', [captures['options_functional_public'],ORIGINAL/'cases.json.txt',out/'original180.json'], env=build_env, timeout=600)
+        command('capture-original180-explicit-inputs', [captures['options_functional_public'],ORIGINAL/'cases.json.txt',out/'original180.json'], env=build_env, timeout=600)
         same_public(json.loads((out/'original180.json').read_text()),json.loads((ORIGINAL/'previous.expected.json.txt').read_text()))
         command('clippy-production', [actual_rust['cargo'],'clippy','--locked','--profile',PROFILE,'-p','vize_l2','-p','vize_atelier_sfc','--lib','--','-D','warnings'], cwd=source, env=build_env, timeout=3600)
-        save('functionalCounts', {'originalFullPackets':180,'nativeFalseFullFactPackets':41,'newFullSfcPackets':71,'actualVueRootChildResults':142,'originalJsTsOptionsSnapshotSuites':2})
+        save('functionalCounts', {'originalFullPackets':180,'nativeFalseFullFactPackets':41,'newFullSfcPackets':71,'actualVueRootChildResults':142,'originalJsTsOptionsSnapshotSuites':2,'currentDefaultPropsDestructureControls':1})
     custody.guarded(campaign, lambda failure: finalize(out,manifest,records,binaries,failure))
     save('state','complete-functional-only')
     atomic(out/'summary.json',{'source':SOURCE,'state':'complete-functional-only','counts':manifest['functionalCounts'],'executedTests':manifest['executedTests'],'noPerformanceQualification':True})

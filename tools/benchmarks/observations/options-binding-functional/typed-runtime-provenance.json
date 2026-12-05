@@ -1,0 +1,99 @@
+{
+  "schema": "vize.options-typed-runtime-source-authority.v1",
+  "state": "LOCAL proposed first merged-source functional controller; no dispatch or Node24/candidate execution",
+  "actualSource": "edc336a319a871ad90b0aaa0204fda130da2ffca",
+  "sourceTree": "26aa7031c47e81b8d6161de70101e9d16a2bd845",
+  "typedFixturePath": "crates/vize_atelier_sfc/tests/fixtures/options-binding-priority/runtime.ts",
+  "typedFixtureSha256": "2017eafd244ccdea32dbcb0450e1e0aa369d3bf623fc06c59d47569a9fbb5793",
+  "legacyCompleteJudgeSha256": "429e480a39a80b1a9f57625e44d73a04f7c181885b84e92e5e11722ee8495048",
+  "referenceFile": "runtime-reference.mjs.txt",
+  "referenceSha256": "b3dba9f6dfa33c89308c57360b953a2e70e0f56cb712ab101ae5b804049e17d5",
+  "referenceProduction": "Static Node25.8.1 strip-only output of the reviewed authored runtime fixture, never a candidate-compiler output or runtime result",
+  "declaredLegacyRuntimeChanges": [
+    {
+      "kind": "host",
+      "before": "createElement: (tag) => make(tag),",
+      "after": "createElement: (tag) => make(tag, \"\"),",
+      "scope": "only created element default; root/text/comment/default make stay fixed"
+    },
+    {
+      "kind": "invalid-argv diagnostic",
+      "before": "runtime.mjs <exact public packets> <source repository>",
+      "after": "runtime.ts <exact public packets> <source repository>"
+    },
+    {
+      "kind": "static type annotations/imports",
+      "runtimeEffect": "erased; no added branch/evaluation"
+    },
+    {
+      "kind": "formatter syntax",
+      "insertions": "four trailing commas and one await-parenthesis pair, six tokens; no other token replacements/deletions"
+    }
+  ],
+  "staticOldToReferenceProof": {
+    "unformattedHostAndLabelCorrectedTokens": 1072,
+    "formattedTokens": 1078,
+    "unformattedAstNodes": 897,
+    "formattedAstNodes": 898,
+    "onlyExtraAstNode": "one ParenthesizedExpression",
+    "allOtherKindsHierarchyLeafSpellingsExact": true,
+    "strictNoEmitTypeScript": "6.0.3 PASS",
+    "reviewedTypedDelta": "23903ef1 + explicitusage48f63c5d"
+  },
+  "actualCampaignErasure": "Pinned actual Node24.14.0 stripTypeScriptTypes; no Node25 producer claim transfers. Raw output retained before parsing; exact executable token spellings and complete JS AST (only source positions/comment bookkeeping omitted) match frozen reference; ASI-different equal-token controls refuse. Babel extra.trailingComma is an absolute position: compare its presence, retain the exact comma token; reject changed comma presence and equal-token ASI mutation.",
+  "parser": {
+    "package": "@babel/parser",
+    "version": "7.29.17",
+    "mainSha256": "1ac9a921e7e94981dd8e1d15d3cda2b9cf7e42328d1ea8b784d9ee3d2f5626b5",
+    "manifestSha256": "7af8de231d63e3b7a43153a48b3d4c0338fea52384004b16856cbcb339cd1d3e",
+    "authority": "same exact third-party parser bytes already retained inside official9d4 Vue provider; explicit direct pin for pure static observer validation"
+  },
+  "executedRuntime": "ACTUAL Node24-erased source plus only the three unchanged durable capture insertions; byte inverse restores exactly actual erasure output. Frozen reference and legacy judge are never substituted for the execution.",
+  "runtimeInputs": [
+    "runtime.mjs",
+    "runtime.ts",
+    "erased-runtime.mjs",
+    "runtime-reference.mjs",
+    "original-runtime.mjs",
+    "cases.json"
+  ],
+  "fixedCasesSha256": "9b9b4eaea928902f896295d14e43f307947353013606647bc0ddce3c628f445e",
+  "cases": 71,
+  "contexts": [
+    "root",
+    "child"
+  ],
+  "requiredFullResults": 142,
+  "runtimeResultContract": "All fields/tree/data/props/undefined/function source/warnings compared unchanged; every pair fsynced before assertions; start,142orderedpairs,completion,stdout correspondence mandatory",
+  "historicalEvidence": {
+    "firstFailed": {
+      "run": 47480220538,
+      "driver": "2639419c23006a6d928038fadd8f6052800957fa",
+      "source": "86d03c7397aea9309a8a0835bf5ddef493b1dd4f",
+      "state": "FAIL/HOLD retained"
+    },
+    "firstCorrected": {
+      "run": 47487612531,
+      "driver": "9d4b98c542c4c9a1ada125945525e8deeaac1162",
+      "source": "68f74058f085176e2a9650dbe7c956ffb9f7af4b",
+      "artifact": 15919510522,
+      "zipSha256": "8287363cb0cc9e30d65dc442f7bf9aa322a52630707c18bb4bb2cf6b27e1b6f3",
+      "state": "scoped complete functional only; no source-child or main-integration transfer"
+    }
+  },
+  "noPerformanceOrNativeCompletionCredit": true,
+  "allOld22_168_742_309AndPatinaHoldsRetained": true,
+  "typeDependencyFollowup": {
+    "sourcePatchSha256": "8d3e695bd73a9d83f4656b6392a4035dc8233b9158661d3afb5fe4aff883952a",
+    "bridge": "npm/devtools/tests/options-binding-runtime-types.ts",
+    "bridgeSha256": "a459ed23a1a1d3f15b97dfde8fe0609175f8e7ca73ee73d430c53cfa6c280391",
+    "reason": "same dependency owner as actual createRequire; root workspace direct Rust-fixture Vue type lookup was null",
+    "actualOwningVpCheck": "0 warnings/errors; strictTSnoVuepathalias passed",
+    "executableRuntimeDelta": "none; 1078 exact tokens/full JS AST still equals frozenb3dbreference"
+  },
+  "pureSyntaxControls": {
+    "positive": 3,
+    "refusals": 16,
+    "actualWrongNode25Producer": "refused before reading/erasing fixture; not Node24 evidence"
+  }
+}

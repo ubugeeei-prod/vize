@@ -4,7 +4,7 @@ on:
 permissions:
   contents: read
 env:
-  SOURCE_SHA: 68f74058f085176e2a9650dbe7c956ffb9f7af4b
+  SOURCE_SHA: edc336a319a871ad90b0aaa0204fda130da2ffca
 jobs:
   functional:
     runs-on: blacksmith-16vcpu-ubuntu-2404

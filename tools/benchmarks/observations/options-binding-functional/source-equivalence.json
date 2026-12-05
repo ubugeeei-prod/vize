@@ -1,23 +1,57 @@
 {
-  "runtimeProjectionSource": "931613c8dc8aed5b251aa56bc67e9caa19c0966e",
-  "actualBoundSource": "68f74058f085176e2a9650dbe7c956ffb9f7af4b",
-  "actualBoundSourceTree": "7fe34b0b4858d447181d41ed3aaae9fa4219b470",
-  "precedingDiagnosticOnlySource": "86d03c7397aea9309a8a0835bf5ddef493b1dd4f",
-  "onlyChangedPathsSinceRuntimeProjection": [
-    "crates/vize_patina/src/linter/native_type_aware/tests/typescript_enum_assignment.rs",
-    "tests/_fixtures/differential/linter/manifest.json",
-    "tests/_fixtures/differential/linter/no-unsafe-enum-assignment-form-12994/Form.vue.txt",
-    "tests/_fixtures/differential/linter/no-unsafe-enum-assignment-form-12994/chips.ts.txt",
-    "tests/_fixtures/differential/linter/no-unsafe-enum-assignment-form-12994/tsconfig.json.txt"
+  "actualBoundSource": "edc336a319a871ad90b0aaa0204fda130da2ffca",
+  "actualBoundSourceTree": "26aa7031c47e81b8d6161de70101e9d16a2bd845",
+  "parents": [
+    "1734078469e1c1a732f657f0bd1e0e58a9c7089c"
   ],
-  "allRemainingTrackedBytesModesObjectIdsExact": true,
-  "remainingTrackedEntries": 54019,
-  "projectionSha256": "1cb24766ac4cf4bdd4d6ee70d6b729cbd83ca83d509afa2abff53520a86efac3",
-  "runtimeTestLiteralBytes": "Pinned chips/Form/tsconfig include_str expansion restores entire preceding test file exactly; five expected tuples/filter/provider/30s and failure_context unchanged",
-  "noBinaryEquivalenceOrExecutionCredit": true,
+  "kind": "ordinary main integration; not an equivalent-source rebind",
+  "previousScopedFunctionalSource": "68f74058f085176e2a9650dbe7c956ffb9f7af4b",
+  "previousScopedFunctionalDriver": "9d4b98c542c4c9a1ada125945525e8deeaac1162",
+  "typedChild": "2d0bc46e24f91d931e5b65bd1f080e1624a36b82",
+  "typedChildTree": "684ee8ebc055e6113277f9f113e41303a8966414",
+  "typedChildOnlyDeltaFrom68": [
+    "runtime.mjs\u2192runtime.ts with explicitly reviewed host and invalid-argv label changes",
+    "one derived linter input selector"
+  ],
+  "typedChildAllOtherGitEntriesModesBlobsExact68": 54022,
+  "mainIntegration": {
+    "main": "11dcbf5459333a16ed1ea7e113f9755e49d9416c",
+    "mainTree": "205a29f3d551ea43fe4509623eb2574eabcdd293",
+    "mergeBase": "9c51bffef517f75d4cc92010781a633377960fc6",
+    "onlyResolvedPath": "docs/davinci/plan/storage-inventory.tsv",
+    "approvedUnionSha256": "64b0928041767e692caa330a5b8954abf96feb026ca39e4cda9530e77b79ca70",
+    "all35SourceDisjointAnd816MainDisjointPathsByteModeExact": true,
+    "bothCompilerLinterManifestSidesTypeExact": true,
+    "manifestCases": {
+      "compiler": 156,
+      "linter": 1134
+    },
+    "actualStorageSourcePolicy": "6/6 PASS; no count regeneration",
+    "actualFullLinterRegistry": "1134manifest/904executable PASS"
+  },
+  "compiledRuntimeNowBroader": true,
+  "noRuntimeBinaryOrQualificationEquivalenceClaim": true,
+  "unchangedControllerOracles": "Original180 expected/cases/41native/71inputs and oldRustmodule remain fixed; separately named explicitFalse successor only pins original effective TESTINPUT. No expected/actual normalization.",
   "literalSourceAuthorityFiles": [
     ".github/workflows/shipped-profile-measure.yml",
     "tools/benchmarks/observations/options-binding-functional/functional.py"
   ],
-  "oldNativeProvenance": "native-provenance.json remains the original authored source/oracle custody receipt; these authority files bind the actual new checkout"
+  "oldNativeProvenance": "native-provenance.json remains historical authored oracle custody; current source fields bind actual new checkout",
+  "integrationSource": "1734078469e1c1a732f657f0bd1e0e58a9c7089c",
+  "integrationSourceTree": "d976072424d0b9c56d6ae71d5e35c5461901dad2",
+  "integrationParents": [
+    "2d0bc46e24f91d931e5b65bd1f080e1624a36b82",
+    "11dcbf5459333a16ed1ea7e113f9755e49d9416c"
+  ],
+  "testFollowup": {
+    "patchSha256": "8d3e695bd73a9d83f4656b6392a4035dc8233b9158661d3afb5fe4aff883952a",
+    "paths": [
+      "crates/vize_atelier_sfc/tests/fixtures/options-binding-priority/runtime.ts",
+      "crates/vize_atelier_sfc/tests/shared_program/mod.rs",
+      "npm/devtools/tests/options-binding-runtime-types.ts"
+    ],
+    "publicProductDefaultTrueAndAllWholeOraclesUnchanged": true,
+    "old173Failures": "real3typewarnings and96option-default-only differences retained; no old pass transfer"
+  },
+  "publicCaptureSuccessor": "public-input-successor.json preserves original file and explicitFalse effective input; whole180 still exact frozen old envelope"
 }

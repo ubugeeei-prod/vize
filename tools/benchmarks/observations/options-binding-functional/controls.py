@@ -197,6 +197,28 @@ def run(f):
 def runtime_pair_controls(f, root):
     corrected = (f.HERE/'runtime.mjs').read_text()
     assert f.sha(f.bridge.original_runtime(corrected).encode()) == f.bridge.ORIGINAL_RUNTIME_SHA
+    reference = (f.HERE/'runtime-reference.mjs.txt').read_text()
+    assert f.sha(reference.encode()) == f.bridge.REFERENCE_RUNTIME_SHA
+    injected = f.bridge.inject_capture(reference)
+    restored = injected
+    for insertion in [f.bridge.CAPTURE_SETUP+'\n', f.bridge.CAPTURE_PAIR+'\n', f.bridge.CAPTURE_FINISH]:
+        assert restored.count(insertion)==1
+        restored = restored.replace(insertion,'',1)
+    assert restored == reference
+    for anchor in ['const require = createRequire(', '    assert.deepEqual(\n      original.tree,', 'process.stdout.write(JSON.stringify({ vueVersion:']:
+        refuse(lambda:f.bridge.inject_capture(reference.replace(anchor,'changed anchor',1)))
+        refuse(lambda:f.bridge.inject_capture(reference+anchor))
+    refuse(lambda:f.bridge.inject_capture(injected))
+    # Finalizer guards use plain byte files; they are never executed or called Node/parser binaries.
+    node_guard=root/'node-byte-guard';node_guard.write_bytes(b'node guard predicate only')
+    parser_guard=root/'parser-byte-guard';parser_guard.write_bytes(b'parser guard predicate only')
+    package_guard=root/'parser-package-guard';package_guard.write_bytes(b'package guard predicate only')
+    proof={'typedRuntimeErasure':{'nodeExecutable':str(node_guard),'nodeExecutableSha256':f.sha(node_guard.read_bytes()),'parser':{'executable':{'path':str(parser_guard),'sha256':f.sha(parser_guard.read_bytes())},'manifest':{'path':str(package_guard),'sha256':f.sha(package_guard.read_bytes())}}}}
+    f.bridge.verify_inputs(proof)
+    for guarded in [node_guard,parser_guard,package_guard]:
+        saved=guarded.read_bytes();guarded.write_bytes(b'changed guard input')
+        refuse(lambda:f.bridge.verify_inputs(proof));guarded.write_bytes(saved)
+    print('seven typed capture-anchor and three actual changed-file finalizer refusals passed; no Node24 producer claim')
     tree = {'tag':'root','text':None,'props':{},'children':[]}
     spec = {'cases':[{'id':'authored-control','vueTree':tree}]}
     observation = {'tree':tree,'data':['object',[]],'props':['object',[]],'proxyValue':['undefined'],'warnings':[]}
