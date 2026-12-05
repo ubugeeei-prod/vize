@@ -36,68 +36,6 @@ pub(crate) struct LintHeaderAttribute<'a> {
 }
 
 impl<'a> LintHeader<'a> {
-    /// Exact authored key findings on a template without its own list directive.
-    /// The L1 plane needs names and ranges only, with no L2 item matching or
-    /// value projection. Embedded projections retain their normalized contract.
-    pub(crate) fn walk_template_keys<'ctx>(
-        &self,
-        lint: &mut LintContext<'ctx>,
-        visitor: &mut impl FnMut(&mut LintContext<'ctx>, ByteRange),
-    ) {
-        match self.inner {
-            HeaderInner::Surface {
-                element,
-                source,
-                frozen,
-            } => {
-                if element.tag() != "template"
-                    || (!frozen
-                        && element
-                            .open
-                            .attrs
-                            .iter()
-                            .any(|attribute| is_for_directive(attribute.name.text)))
-                {
-                    return;
-                }
-                let mut attributes = element.open.attrs.iter().filter(|attribute| {
-                    attribute.name.text == "key"
-                        || (!frozen && is_bound_template_key(attribute.name.text))
-                });
-                let Some(first) = attributes.next() else {
-                    return;
-                };
-                let start = offset_in(source, element.open.lt_name.text);
-                // All these findings belong to the same original element
-                // visit. Keep its nonconsuming publication site active until
-                // the original attribute sequence is exhausted.
-                lint.at_callback_site(CallbackSite::Element(start), |lint| {
-                    for attribute in std::iter::once(first).chain(attributes) {
-                        let span = attr_span(source, attribute);
-                        visitor(lint, ByteRange::new(span.start, span.end));
-                    }
-                });
-            }
-            HeaderInner::Markup(element) => {
-                if element.tag() != "template" || element.has_own_v_for() {
-                    return;
-                }
-                element.walk_bindings(&mut |binding| {
-                    if binding.arg_name() == Some("key")
-                        && (binding.kind() == MarkupBindingKind::Attribute
-                            || (binding.kind() == MarkupBindingKind::Bind
-                                && binding.argument_is_static()))
-                    {
-                        lint.at_callback_site(
-                            CallbackSite::Element(element.range().start),
-                            |lint| visitor(lint, binding.range()),
-                        );
-                    }
-                });
-            }
-        }
-    }
-
     pub(crate) fn walk_listeners(&self, visitor: &mut impl FnMut(LintListener<'a>)) {
         match self.inner {
             HeaderInner::Surface {
@@ -163,12 +101,52 @@ impl<'a> LintHeader<'a> {
 }
 
 impl<'a> MarkupDocument<'a> {
+    /// Exact authored key findings on a template without its own list directive.
+    /// Select the L1 plane once, keeping its per-header query independent of
+    /// embedded markup's normalized attribute projection.
+    pub(crate) fn walk_template_keys<'ctx>(
+        &self,
+        lint: &mut LintContext<'ctx>,
+        visitor: &mut impl FnMut(&mut LintContext<'ctx>, ByteRange),
+    ) {
+        if let MarkupDocumentInner::L2(doc) = self.inner
+            && let Some(surface) = doc.surface
+        {
+            walk_surface(
+                &surface.children,
+                doc.source,
+                false,
+                &mut |element, source, frozen| {
+                    walk_surface_template_keys(element, source, frozen, lint, visitor);
+                },
+            );
+            return;
+        }
+        self.walk_tree(
+            &mut |element| walk_markup_template_keys(element, lint, visitor),
+            &mut |_| {},
+        );
+    }
+
     /// Visit the normal L1 attribute plane used by the compatibility linter.
     pub(crate) fn walk_lint_headers(&self, visitor: &mut impl FnMut(LintHeader<'a>)) {
         if let MarkupDocumentInner::L2(doc) = self.inner
             && let Some(surface) = doc.surface
         {
-            walk_surface(&surface.children, doc.source, false, visitor);
+            walk_surface(
+                &surface.children,
+                doc.source,
+                false,
+                &mut |element, source, frozen| {
+                    visitor(LintHeader {
+                        inner: HeaderInner::Surface {
+                            element,
+                            source,
+                            frozen,
+                        },
+                    });
+                },
+            );
             return;
         }
         self.walk_tree(
@@ -182,11 +160,65 @@ impl<'a> MarkupDocument<'a> {
     }
 }
 
+fn walk_surface_template_keys<'ctx>(
+    element: &Element<'_>,
+    source: &str,
+    frozen: bool,
+    lint: &mut LintContext<'ctx>,
+    visitor: &mut impl FnMut(&mut LintContext<'ctx>, ByteRange),
+) {
+    if element.tag() != "template"
+        || (!frozen
+            && element
+                .open
+                .attrs
+                .iter()
+                .any(|attribute| is_for_directive(attribute.name.text)))
+    {
+        return;
+    }
+    let mut attributes = element.open.attrs.iter().filter(|attribute| {
+        attribute.name.text == "key" || (!frozen && is_bound_template_key(attribute.name.text))
+    });
+    let Some(first) = attributes.next() else {
+        return;
+    };
+    let start = offset_in(source, element.open.lt_name.text);
+    // All these findings belong to the same original element visit. Keep its
+    // nonconsuming publication site active through the attribute sequence.
+    lint.at_callback_site(CallbackSite::Element(start), |lint| {
+        for attribute in std::iter::once(first).chain(attributes) {
+            let span = attr_span(source, attribute);
+            visitor(lint, ByteRange::new(span.start, span.end));
+        }
+    });
+}
+
+fn walk_markup_template_keys<'ctx>(
+    element: MarkupElement<'_>,
+    lint: &mut LintContext<'ctx>,
+    visitor: &mut impl FnMut(&mut LintContext<'ctx>, ByteRange),
+) {
+    if element.tag() != "template" || element.has_own_v_for() {
+        return;
+    }
+    element.walk_bindings(&mut |binding| {
+        if binding.arg_name() == Some("key")
+            && (binding.kind() == MarkupBindingKind::Attribute
+                || (binding.kind() == MarkupBindingKind::Bind && binding.argument_is_static()))
+        {
+            lint.at_callback_site(CallbackSite::Element(element.range().start), |lint| {
+                visitor(lint, binding.range())
+            });
+        }
+    });
+}
+
 fn walk_surface<'a>(
     children: &'a [SurfaceChild<'a>],
     source: &'a str,
     inherited_frozen: bool,
-    visitor: &mut impl FnMut(LintHeader<'a>),
+    visitor: &mut impl FnMut(&'a Element<'a>, &'a str, bool),
 ) {
     for child in children {
         let SurfaceChild::Element(element) = child else {
@@ -204,13 +236,7 @@ fn walk_surface<'a>(
                     .attrs
                     .iter()
                     .any(|attribute| is_v_pre(attribute.name.text));
-            visitor(LintHeader {
-                inner: HeaderInner::Surface {
-                    element,
-                    source,
-                    frozen,
-                },
-            });
+            visitor(element, source, frozen);
             walk_surface(&element.children, source, frozen, visitor);
         });
     }

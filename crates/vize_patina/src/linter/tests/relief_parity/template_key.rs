@@ -281,3 +281,95 @@ fn the_actual_sfc_and_jsx_consumers_run_the_native_entry() {
         assert_eq!(result.error_count, 1);
     }
 }
+
+#[test]
+fn typed_source_headers_keep_repaired_unicode_and_ordered_fix_packets() {
+    let fixtures = [
+        "<div title='日本語😀'><template  key='雪' :key='é' v-if/><template key='a' :key='b'/></div>",
+        "<templateé key='no'/><étemplate key='no'/><template  key='yes' :key='same'/>",
+        "<table><form><template  key='first' :key='second'/></form><form><template key='last'/></form></table>",
+        "<p><template  key='a'><div></p><template :key='b'><span></template></span>",
+        "<div v-pre><template v-for:arg='x in xs' key='literal' :key='plain'/></div><template v-for.='x in xs' key='valid'/>",
+        "<template  :key:extra='x' v-bind:key..='y' .key.='z' :[key].prop='dynamic'/>",
+        "<!-- eslint-disable-next-line vue/no-template-key -->\r\n<template key='雪' :key='é'/>\r\n<template  key='last' :key='same'/>",
+        "<template key='雪' :key='unterminated",
+    ];
+    for defaults in [false, true] {
+        for reversed in [false, true] {
+            let checker = |native| {
+                let key = || -> Box<dyn Rule> {
+                    if native {
+                        Box::new(NoTemplateKey)
+                    } else {
+                        Box::new(OriginalKey(NoTemplateKey))
+                    }
+                };
+                if defaults {
+                    let mut checker = Linter::new();
+                    if !native {
+                        checker.registry.replace(key());
+                    }
+                    return checker;
+                }
+                let mut registry = crate::rule::RuleRegistry::new();
+                if reversed {
+                    registry.register(Box::new(ValidVIf));
+                }
+                registry.register(key());
+                registry.register(Box::new(crate::rules::vue::NoMultiSpaces::default()));
+                if !reversed {
+                    registry.register(Box::new(ValidVIf));
+                }
+                registry.register(key());
+                Linter::with_registry(registry)
+            };
+            let actual = checker(true);
+            let original = checker(false);
+            for source in fixtures {
+                let sfc = format!("<template>{source}</template>");
+                let actual_packets = [
+                    actual.lint_template(source, "/雪/Typed.vue"),
+                    actual.lint_sfc(&sfc, "/雪/Typed.vue"),
+                    actual.lint_standalone_html(source, "/雪/Typed.html"),
+                ];
+                let expected_packets = [
+                    original.lint_template(source, "/雪/Typed.vue"),
+                    original.lint_sfc(&sfc, "/雪/Typed.vue"),
+                    original.lint_standalone_html(source, "/雪/Typed.html"),
+                ];
+                assert_eq!(
+                    format!("{actual_packets:?}"),
+                    format!("{expected_packets:?}"),
+                    "defaults={defaults}/reversed={reversed}: {source}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn typed_source_and_markup_fallback_keep_the_registered_native_authority() {
+    let actual = linter(Box::new(NativeOnly(NoTemplateKey)));
+    let original = linter(Box::new(OriginalKey(NoTemplateKey)));
+    let source = "<div title='日本語😀'><template key='雪' :key='é' v-bind:key='three'/><template v-if='ok' key='four'/></div>";
+    let expected = original.lint_template(source, "Native.vue");
+    assert_eq!(expected.error_count, 4);
+    assert_eq!(
+        format!("{:?}", actual.lint_template(source, "Native.vue")),
+        format!("{expected:?}")
+    );
+    let source = format!("<template>{source}</template>");
+    assert_eq!(
+        format!("{:?}", actual.lint_sfc(&source, "Native.vue")),
+        format!("{:?}", original.lint_sfc(&source, "Native.vue"))
+    );
+    let source = "/* 雪😀 */ const A = () => <template key='a'/>; const B = () => <template key='b' Key='case-sensitive'/>;";
+    for lang in [JsxLang::Jsx, JsxLang::Tsx] {
+        let expected = original.lint_jsx(source, "Native.tsx", lang);
+        assert_eq!(expected.error_count, 2);
+        assert_eq!(
+            format!("{:?}", actual.lint_jsx(source, "Native.tsx", lang)),
+            format!("{expected:?}")
+        );
+    }
+}

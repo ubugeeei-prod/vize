@@ -57,14 +57,12 @@ impl MarkupRule for NoTemplateKey {
     }
 
     fn enter_document(&self, ctx: &mut MarkupContext<'_, '_>, document: &MarkupDocument) {
-        document.walk_lint_headers(&mut |element| {
-            element.walk_template_keys(ctx.lint(), &mut |lint, range| {
-                lint.error_at_with_help(
-                    lint.t("vue/no-template-key.message"),
-                    range,
-                    lint.t("vue/no-template-key.help"),
-                );
-            });
+        document.walk_template_keys(ctx.lint(), &mut |lint, range| {
+            lint.error_at_with_help(
+                lint.t("vue/no-template-key.message"),
+                range,
+                lint.t("vue/no-template-key.help"),
+            );
         });
     }
 }
