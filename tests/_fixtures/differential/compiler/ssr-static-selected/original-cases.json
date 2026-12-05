@@ -1,0 +1,58 @@
+[
+  {
+    "id": "static-selected",
+    "source": "<select v-model=\"x\"><option value=\"a\" selected>A</option><option value=\"b\">B</option></select>"
+  },
+  {
+    "id": "empty-selected",
+    "source": "<select v-model=\"x\"><option value=\"a\" selected=\"\">A</option></select>"
+  },
+  {
+    "id": "false-text-selected",
+    "source": "<select v-model=\"x\"><option value=\"a\" selected=\"false\">A</option></select>"
+  },
+  {
+    "id": "selected-without-value",
+    "source": "<select v-model=\"x\"><option selected>Text</option></select>"
+  },
+  {
+    "id": "dynamic-value",
+    "source": "<select v-model=\"x\"><option :value=\"item\" selected>A</option></select>"
+  },
+  {
+    "id": "dynamic-selected",
+    "source": "<select v-model=\"x\"><option value=\"a\" :selected=\"forced\">A</option></select>"
+  },
+  {
+    "id": "long-dynamic-selected",
+    "source": "<select v-model=\"x\"><option value=\"a\" v-bind:selected=\"forced\">A</option></select>"
+  },
+  {
+    "id": "multiple-selected",
+    "source": "<select multiple v-model=\"items\"><option value=\"a\" selected>A</option><option value=\"b\">B</option></select>"
+  },
+  {
+    "id": "conditional-selected",
+    "source": "<select v-model=\"x\"><option v-if=\"ok\" value=\"a\" selected>A</option><option v-else value=\"b\">B</option></select>"
+  },
+  {
+    "id": "loop-selected",
+    "source": "<select v-model=\"x\"><option v-for=\"item in items\" :value=\"item.id\" selected>{{ item.label }}</option></select>"
+  },
+  {
+    "id": "group-selected",
+    "source": "<select v-model=\"x\"><optgroup label=\"g\"><option value=\"a\" selected>A</option><option value=\"b\">B</option></optgroup></select>"
+  },
+  {
+    "id": "outside-select",
+    "source": "<section><select><option value=\"a\" selected>A</option></select><option selected>Outside</option></section>"
+  },
+  {
+    "id": "model-without-selected",
+    "source": "<select v-model=\"x\"><option value=\"a\">A</option><option value=\"b\">B</option></select>"
+  },
+  {
+    "id": "without-value",
+    "source": "<select v-model=\"x\"><option>Text</option></select>"
+  }
+]

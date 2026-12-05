@@ -17,6 +17,7 @@ runs {
         target/nextest/*/ssr-v-pre-boundaries/
         target/nextest/*/ssr-component-camel-boundaries/
         target/nextest/*/ssr-literal-slot-boundaries/
+        target/nextest/*/ssr-static-selected/
 
         """
         `if-no-files-found` = "ignore"

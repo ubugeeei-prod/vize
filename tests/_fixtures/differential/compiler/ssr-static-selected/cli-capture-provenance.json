@@ -1,0 +1,97 @@
+{
+  "run": 47452924516,
+  "job": 145459053653,
+  "artifact": 15904095646,
+  "zipSha256": "c7d5bcb619b68a140024b103cb9c0be478a5583dc3f5dd39e730e4a6189f3bbc",
+  "driver": {
+    "head": "8a36e21f048906857f63b7b36d110fb2bafea723",
+    "rows": [
+      {
+        "path": ".github/workflows/shipped-profile-measure.yml",
+        "bytes": 1636,
+        "sha256": "b9740cab21637562d27e04e8f9677339f1b9146ec07341d54871eb66490d1161"
+      },
+      {
+        "path": "tools/benchmarks/observers/ssr_selected_cli/capture.ts",
+        "bytes": 12936,
+        "sha256": "0eafdc6c269b27a2c01e475471caccc01dfdc405eeaedce1454689e3c335df02"
+      },
+      {
+        "path": "tools/benchmarks/observers/ssr_selected_cli/source-cli-pins.json",
+        "bytes": 3736,
+        "sha256": "0c6bfd03877d92e91491578d7f07373f89cf8baab324f3e81eb257e88a1e578a"
+      },
+      {
+        "path": "tools/benchmarks/observers/ssr_selected_cli/Layout.vue.txt",
+        "bytes": 118,
+        "sha256": "e524d1f86c05e96b824b24cb27e8675c9b511e1521609aeeca1331a6c6e1c8cd"
+      }
+    ]
+  },
+  "productGitTree": [
+    "ea06de81c88baeec805dc4d80b15357a9123599d",
+    "58b9d577f684edffd56fbfd7618e622578b0c79f",
+    "ae7d2462076f49fdfed946c9ecc96b727e0111ae 3f466b295f2ba2f5041a58adbd28e8aeebf2179f"
+  ],
+  "trackedProductLeaves": 54056,
+  "reconstructedEntireGitTreeExact": true,
+  "all28CommandStreamsAndStatusesExact": true,
+  "nativeCommands": [
+    {
+      "prefix": "18-first-cli",
+      "executable": "/home/runner/work/_temp/ssr-static-selected-cli/payload/target/ci/vize",
+      "argv": [
+        "build",
+        "Layout.vue",
+        "--format",
+        "json",
+        "--output",
+        "out",
+        "--ssr",
+        "--no-config"
+      ],
+      "pid": 2563
+    },
+    {
+      "prefix": "19-repeat-cli",
+      "executable": "/home/runner/work/_temp/ssr-static-selected-cli/payload/target/ci/vize",
+      "argv": [
+        "build",
+        "Layout.vue",
+        "--format",
+        "json",
+        "--output",
+        "out",
+        "--ssr",
+        "--no-config"
+      ],
+      "pid": 2568
+    }
+  ],
+  "domOracleExecutions": 0,
+  "completeResultRepeatExact": true,
+  "moduleSha256": "a68f4b28f900211e7ce757107f6ec4ee269647f75ee6f48a77f6a948b87f727e",
+  "resultSha256": "1b278040815f922e1683c8a11719cb7c70653072024c413b661e440c6ac14507",
+  "wholeHtmlComparisons": 28,
+  "performanceMeasurements": 0,
+  "nativeAcceptanceCredit": 0,
+  "schema": "vize.ssr-static-selected.cli-capture",
+  "version": 1,
+  "input": {
+    "path": "Layout.vue.txt",
+    "bytes": 118,
+    "sha256": "e524d1f86c05e96b824b24cb27e8675c9b511e1521609aeeca1331a6c6e1c8cd"
+  },
+  "completeCliResult": {
+    "path": "cli-complete-result.json.txt",
+    "bytes": 740,
+    "sha256": "1b278040815f922e1683c8a11719cb7c70653072024c413b661e440c6ac14507"
+  },
+  "module": {
+    "path": "module.expected.txt",
+    "bytes": 577,
+    "sha256": "a68f4b28f900211e7ce757107f6ec4ee269647f75ee6f48a77f6a948b87f727e"
+  },
+  "wholeProductNativeAdapter": "unsupported",
+  "newRustBoundaryCasesObserved": false
+}

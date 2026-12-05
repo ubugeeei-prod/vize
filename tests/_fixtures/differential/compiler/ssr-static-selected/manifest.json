@@ -1,0 +1,43 @@
+{
+  "baseline": "437353f1b4f454ec78d83c460d8979adddede600",
+  "observerHead": "b5ecbd1f329a5ac9522ecd42633a689b9141e77a",
+  "runId": 47445329410,
+  "artifactId": 15899003848,
+  "files": [
+    {
+      "path": "additional-cases.json",
+      "bytes": 1243,
+      "sha256": "104d532e972ce5e4c3c4297c0c38209b5064e6d9c92e98911ed817137a52c071"
+    },
+    {
+      "path": "additional-vue-3.5.35.json.gz",
+      "bytes": 44962,
+      "sha256": "0ada81506bbd0d10c65d9e06460854e87a9d5e6402e7809385287094cff5adcf"
+    },
+    {
+      "path": "additional-vue-3.6.0-rc.17.json.gz",
+      "bytes": 45101,
+      "sha256": "4a896503fd6c5d61096fd264e9a2bf372ea1749f0108b2a56d40bb5e3b9440b4"
+    },
+    {
+      "path": "original-cases.json",
+      "bytes": 2088,
+      "sha256": "3cd1248304883efe3e2605b3033f2bb2fd3464fd13063f3328c8cd3108d6c6c8"
+    },
+    {
+      "path": "original-public-packets.jsonl",
+      "bytes": 29229,
+      "sha256": "e17716def96f050414e8c61f5a5d737d1df79fd8bd879614b9ef062662a667aa"
+    },
+    {
+      "path": "original-vue-3.5.35.json.gz",
+      "bytes": 79110,
+      "sha256": "4a60165a7eea89d5a1d3c263f25ecdfa988c075b134c6cd505a85276379a96ca"
+    },
+    {
+      "path": "original-vue-3.6.0-rc.17.json.gz",
+      "bytes": 79353,
+      "sha256": "cdf1c5a8b1da8ae1654e86a6ba0696c45a287f5560f1b4a261de3ea4f8bc01b8"
+    }
+  ]
+}
