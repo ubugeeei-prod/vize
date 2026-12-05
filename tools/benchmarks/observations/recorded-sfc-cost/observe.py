@@ -15,8 +15,8 @@ from metrics import (HEAP_FIELDS, LATENCY_QUARTETS, LATENCY_T_CRITICAL, heap_win
 
 BASE = "70d043ca33307ce285157ed39a3f9ddc9bd62e4f"
 BASE_TREE = "758a0cbd41dbd82a67a58f3e24507a928c757430"
-HEAD = "3838e7835178b41084763c0ed6df767e47dfea01"
-HEAD_TREE = "98c8189799e1722fcf44bf55cb54abf896673e1a"
+HEAD = "004e50274f8016a6df43b0213067386d597e932c"
+HEAD_TREE = "dd4c9bddad90ccf866d80304bea763666a894602"
 SYMBOL = "recorded_sfc_compile"
 ALLOCATION_SOURCE = "tools/benchmarks/scripts/content-mapper-normalize-alloc.rs.txt"
 ALLOCATION_HASH = "f5b126d4dc54a930e7b0c1877934887b2df5cab6cdb9f625bef9e4d22ba25e59"
@@ -51,6 +51,8 @@ SNAPSHOT = [
     "davinci/vize_l4/src/targets/dom/artifact/buf/recorded_spans.rs",
     "davinci/vize_l4/src/targets/dom.rs",
     "davinci/vize_l4/src/targets/dom/artifact/buf/preamble.rs",
+    'crates/vize_atelier_core/src/codegen/source_map.rs',
+    'crates/vize_atelier_sfc/src/module_map.rs',
 ]
 HEAD_SOURCES = [
     "davinci/vize_l4/src/targets/dom/render_capacity.rs",
