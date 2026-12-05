@@ -1,0 +1,24 @@
+{
+  "product": {
+    "path": "/home/runner/_work/vize/vize/target/ci/vize",
+    "realpath": "/home/runner/_work/vize/vize/target/ci/vize",
+    "bytes": 319198933,
+    "sha256": "22e95ba14dd7145d11e8ac7560c055d0e8222352b79ed9be40c9666863808130"
+  },
+  "corsa": {
+    "path": "/home/runner/_work/vize/vize/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+    "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+    "bytes": 24101026,
+    "sha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4"
+  },
+  "sourceReceipt": {
+    "schema": "vize.differential.build",
+    "version": 1,
+    "recipe": "cargo build --profile ci -p vize --features legacy",
+    "sourceRevision": "802eebd8e0420f0e44506ff09a301cad5c91def6",
+    "binaryPath": "target/ci/vize",
+    "binarySha256": "22e95ba14dd7145d11e8ac7560c055d0e8222352b79ed9be40c9666863808130",
+    "cliVersion": "vize 0.474.0-dev"
+  },
+  "qualification": false
+}
