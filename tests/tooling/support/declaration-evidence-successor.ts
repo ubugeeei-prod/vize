@@ -35,7 +35,7 @@ export function declarationEvidenceBefore(producer: Record<string, unknown>) {
     VIZE_MOUNTED_RUNTIME_PRODUCER_EVIDENCE_FAILURES_ONLY: "1",
     VIZE_FALLTHROUGH_EVIDENCE: evidencePath,
   });
-  delete env.VIZE_FALLTHROUGH_EVIDENCE;
+  assert(Reflect.deleteProperty(env, "VIZE_FALLTHROUGH_EVIDENCE"));
   steps.splice(index + 1, 1);
   return original;
 }
