@@ -1,0 +1,33 @@
+{
+  "source": "d64c58e4175314fbea62ddff5b6a961a30ad2f12",
+  "run": 47468647209,
+  "job": 145511580389,
+  "artifact": 15910592185,
+  "artifactZipSha256": "94ed5941b24119090c808800abb50cecd4b0c733decb299269a0841a9becfd4a",
+  "phaseResults": {
+    "paired-resources.log": [
+      "test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2073 filtered out; finished in 0.02s"
+    ],
+    "original-sources.log": [
+      "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2073 filtered out; finished in 0.08s"
+    ],
+    "controlled-parity.log": [
+      "test result: ok. 20 passed; 0 failed; 8 ignored; 0 measured; 2046 filtered out; finished in 0.01s"
+    ]
+  },
+  "resourceRows": [
+    "native editor checker empty cold=false baseline_ns=251 candidate_ns=236 slower=0/31 slowdown=-6.220% aa_spread=1.265% iterations=32",
+    "native_editor_checker_heap empty cold=true calls=9/9 peak=19108/19108",
+    "native editor checker empty cold=true baseline_ns=1056 candidate_ns=1018 slower=1/31 slowdown=-3.614% aa_spread=0.409% iterations=32",
+    "native_editor_checker_heap template-only cold=false calls=0/0 peak=0/0",
+    "native editor checker template-only cold=false baseline_ns=116 candidate_ns=103 slower=0/31 slowdown=-11.774% aa_spread=0.535% iterations=32",
+    "native_editor_checker_heap template-only cold=true calls=5/5 peak=17716/17716",
+    "native editor checker template-only cold=true baseline_ns=795 candidate_ns=787 slower=5/31 slowdown=-0.986% aa_spread=0.629% iterations=32",
+    "native_editor_checker_heap recovery cold=false calls=11/11 peak=17578/17578",
+    "native editor checker recovery cold=false baseline_ns=629 candidate_ns=647 slower=30/31 slowdown=+2.784% aa_spread=0.347% iterations=32",
+    "native editor checker recovery cold=false baseline_ns=629 candidate_ns=643 slower=29/31 slowdown=+2.302% aa_spread=0.261% iterations=128"
+  ],
+  "classification": "Inline hint experiment rejected. All20 controlled laws and original corpus packets pass, but recovery hot fails+2.784%/AA.347 at32iterations and+2.302%/AA.261 at128reverse, slower30/31 and29/31. Allocations11/11 peak17578/17578 equal. Later resource cases did not execute.",
+  "followup": "Remove the hint and restore85a source tree without another native timing retry; investigate instructions/call path before further optimization. Overall native qualification remains failed.",
+  "limitations": "Existing printed aggregate rows only, no original31 individual durations. No budget or guard change."
+}
