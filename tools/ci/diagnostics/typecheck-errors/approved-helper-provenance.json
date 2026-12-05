@@ -1,0 +1,17 @@
+{
+  "approvedOptionsSource": "e3afc21055affcec632766e5c9bf3c4deb7a64b0:tools/benchmarks/observations/options-original-program/observe.py",
+  "approvedFileSha256": "985bbb3318d0d7f2e822a10d83c73b1ee63e248c324bdeb5b741f61374f2e258",
+  "functionsCopiedByteExact": {
+    "atomic_json": "0c237f774000cda097f15a261c4dd1156beb7454dc2cd4ffffef832b1cd44b8f",
+    "checkpoint": "f68d82965535a5da6cb431ee603dbb601cdd636b129482043302db8fb8491f96",
+    "recorded": "eba57bdbafa78e1a8282b281b16143c95b15dfa18c272932e63fd7ad00004e45",
+    "config_files": "1ffdb64b7cf9c0a5560d6e9f9c38b37ad0d4c3f6539a81f7d24bd5b2e20662a4",
+    "source_archive_paths": "66c3b3dbfe7fe5c9f3fe59df518bc1c6128a00bdec49d858b2d99cd3ac8ab9ea",
+    "sha": "4e627faf4b903521e935f7c6f3ae93545856f821d0e2565ba7ea6cf97d3d0e6c",
+    "git": "d3a861ad4df54cb5b152cdfd60984d220b77892f1be673c83a230cbcb7ff9831",
+    "blob": "eb359d0701d711d6ee283adb229dec2a4615033f79399a461913d1bec450a1d1",
+    "tracked_receipt": "042ee230a52ad89bbd1c08d5e92cedd1f51cb4b58e22069333c08a376e9bbdba",
+    "guarded": "c9b8df12925cd0d0d15ac6dff62e7098b8b77384aa26b15ed11ad3970ebe1a95",
+    "atomic_bytes": "8a65e662248fb3bfae0aa11d536022f50eb76693618b70894eb1c9fe583ff284"
+  }
+}

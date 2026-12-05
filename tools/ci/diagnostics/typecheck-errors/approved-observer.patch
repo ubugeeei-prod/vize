@@ -1,0 +1,35 @@
+--- a/tests/snapshots/check/typecheck-errors.ts
++++ b/tests/snapshots/check/typecheck-errors.ts
+@@ -1,7 +1,8 @@
+ import { describe, it, before } from "node:test";
+ import assert from "node:assert/strict";
+ import { createHash } from "node:crypto";
++import fs from "node:fs";
+ import * as path from "node:path";
+ import { fileURLToPath } from "node:url";
+ import { typecheckErrorsApp, requireVizeAndCorsaBins } from "../../_helpers/apps.ts";
+ import { assertSnapshot } from "../../_helpers/snapshot.ts";
+@@ -75,8 +76,13 @@
+     const checkConfig = app.check!;
+     const parsed = runVizeCheckJson(checkConfig.cwd, checkConfig.patterns, {
+       showVirtualTs: true,
+     });
++    // Retain the complete original packet before an earlier contract guard can
++    // stop the test. Keep every diagnostic and snapshot assertion below intact.
++    const prettyOutput = stringifyDiagnosticSnapshot(parsed, checkConfig.cwd);
++    fs.mkdirSync(SNAPSHOT_DIR, { recursive: true });
++    fs.writeFileSync(path.join(SNAPSHOT_DIR, `${app.name}-check.snap.actual`), prettyOutput);
+     console.log(`fileCount=${parsed.fileCount}, errorCount=${parsed.errorCount}`);
+     assert.ok(parsed.fileCount > 0, "fileCount should be > 0");
+     assert.ok(parsed.errorCount > 0, "errorCount should be > 0 (intentional type errors)");
+     assert.deepEqual(
+@@ -161,9 +167,8 @@
+     );
+     assert.equal(templateRefVirtualTs.includes("Keep the authored Vue helper import"), false);
+     assert.equal(templateRefVirtualTs.includes("\nvoid useTemplateRef;\n"), false);
+ 
+-    const prettyOutput = stringifyDiagnosticSnapshot(parsed, checkConfig.cwd);
+     assertSnapshot(SNAPSHOT_DIR, `${app.name}-check`, prettyOutput);
+     assert.equal(
+       sha256(prettyOutput),
+       currentReceipt.snapshotSha256,
