@@ -9,8 +9,8 @@ import subprocess
 import sys
 
 BASE = "889a511e97570e98689ecac9e625e33b81a6fdbe"
-HEAD = "e00ca5693f604ca3b3e29460f73bba46ae5d4970"
-HEAD_TREE = "d6d86317f3cb8499698140e022634d839c294982"
+HEAD = "672d7ef45ce3ce585748cf3bd45c4ec54112f48b"
+HEAD_TREE = "2a5f045ba5f169e59d4c1b72d3e9209cb986dca2"
 FIXTURE_HASH = "2a324c180b777e07aefd3426bf1ea709b163534c2beda3df3e3b52e59be815c8"
 INPUT_NAMES = [
     "components.tsrx", "mount/and.tsrx", "mount/attributes.tsrx", "mount/branches.tsrx",
@@ -39,6 +39,7 @@ CHANGED = [
     "davinci/vize_l4/src/targets/dom/artifact/buf/recorded.rs",
     "davinci/vize_l4/src/targets/dom/artifact/links/static_tree.rs",
     "davinci/vize_l4/src/targets/dom/artifact/run.rs",
+    "davinci/vize_l4/src/targets/dom/artifact/buf/recorded_spans.rs",
 ]
 SOURCES = [
     "davinci/vize_l0/src/string_builder/text_buf.rs",
@@ -54,6 +55,7 @@ SOURCES = [
     "davinci/vize_l4/src/targets/dom/artifact/buf.rs",
     "davinci/vize_l4/src/targets/dom/artifact/buf/links.rs",
     "davinci/vize_l4/src/targets/dom/artifact/links/static_tree.rs",
+    "davinci/vize_l4/src/targets/dom/artifact/buf/recorded_spans.rs",
 ]
 
 ALLOCATOR = "tools/benchmarks/scripts/content-mapper-normalize-alloc.rs.txt"
