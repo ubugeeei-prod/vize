@@ -87,7 +87,7 @@ export const sourceRunnerChanges = [
     "workflow": ".github/workflows/check.yml",
     "job": "fmt-rust",
     "before": "blacksmith-32vcpu-ubuntu-2404",
-    "after": "blacksmith-16vcpu-ubuntu-2404",
+    "after": "ubuntu-24.04",
   },
   {
     "workflow": ".github/workflows/check.yml",
@@ -163,7 +163,10 @@ export function sourceRunnersBefore(file: string, source: string): string {
     assert.ok(
       sourceRunnerClasses.some(
         (runner) => row.after === row.before.replaceAll("blacksmith-32vcpu-ubuntu-2404", runner),
-      ),
+      ) ||
+        (row.workflow === ".github/workflows/check.yml" &&
+          row.job === "fmt-rust" &&
+          row.after === "ubuntu-24.04"),
       `reviewed runner class: ${file}/${row.job}`,
     );
     const header = `  ${row.job}:\n`;
