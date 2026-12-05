@@ -47,7 +47,13 @@ export type LspFixture = PlannedLspFixture & {
   data: FixtureData;
   files: { runtimePath: string; bytes: Buffer }[];
   entry: string;
-  requests: { method?: string; params: Record<string, unknown>; result: unknown }[];
+  requests: ({
+    method?: string;
+    params: Record<string, unknown>;
+  } & (
+    | { result: unknown; error?: never }
+    | { error: { code: number; message: string }; result?: never }
+  ))[];
 };
 export type LoadedLspManifest = {
   manifest: {

@@ -6,14 +6,14 @@ function ssrRender(_ctx, _push, _parent, _attrs) {
   _push(_ssrRenderComponent(_resolveComponent("ClientOnly"), _attrs, {
     default: _withCtx((_, _push, _parent, _scopeId) => {
       if (_push) {
-        _push(`<span>client</span>`)
+        _push(`<span${_scopeId}>client</span>`)
       } else {
         return [_createElementVNode("span", null, "client")]
       }
     }),
     fallback: _withCtx((_, _push, _parent, _scopeId) => {
       if (_push) {
-        _push(`<span>server</span>`)
+        _push(`<span${_scopeId}>server</span>`)
       } else {
         return [_createElementVNode("span", null, "server")]
       }

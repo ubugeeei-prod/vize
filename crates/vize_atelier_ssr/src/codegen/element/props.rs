@@ -276,6 +276,16 @@ pub(super) fn is_static_named_prop(prop: &PropNode, name: &str) -> bool {
     }
 }
 
+/// A `value` that `<textarea>` renders as its text content instead of an
+/// attribute: a static `value="…"` or a `:value` binding. A valueless
+/// `value` stays an attribute.
+pub(super) fn is_textarea_content_value(prop: &PropNode) -> bool {
+    match prop {
+        PropNode::Attribute(attr) => attr.name == "value" && attr.value.is_some(),
+        PropNode::Directive(dir) => dir.exp.is_some() && is_static_named_prop(prop, "value"),
+    }
+}
+
 /// Quote a string for generated JavaScript string-literal positions.
 pub(crate) fn quoted_js_string(value: &str) -> String {
     let mut out = String::from("\"");

@@ -1,0 +1,19 @@
+import { ssrRenderComponent as _ssrRenderComponent, ssrRenderAttr as _ssrRenderAttr } from "@vue/server-renderer"
+import { createElementVNode as _createElementVNode, resolveComponent as _resolveComponent, withCtx as _withCtx } from "vue"
+
+function ssrRender(_ctx, _push, _parent, _attrs) {
+  _push(_ssrRenderComponent(_resolveComponent("Child"), _attrs, {
+    default: _withCtx((_, _push, _parent, _scopeId) => {
+      if (_push) {
+        _push(`<section${_scopeId}><i class="item"${_scopeId}>slotted</i><b${_ssrRenderAttr("title", _ctx.msg)}${_scopeId}>x</b><img src="x"${_scopeId}></section>`)
+      } else {
+        return [_createElementVNode("section", null, [_createElementVNode("i", { class: "item" }, "slotted"), _createElementVNode("b", { title: _ctx.msg }, "x"), _createElementVNode("img", { src: "x" }, null)])]
+      }
+    }),
+    _: 1
+  }, _parent))
+}
+
+const _sfc_main = {}
+_sfc_main.ssrRender = ssrRender
+export default _sfc_main

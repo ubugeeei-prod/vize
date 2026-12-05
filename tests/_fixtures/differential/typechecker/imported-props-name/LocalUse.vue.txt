@@ -1,0 +1,9 @@
+<script setup lang="ts">
+import type { Props } from "./types";
+
+const preset: Props = { label: "preset" };
+</script>
+
+<template>
+  <span>{{ preset.label }}</span>
+</template>

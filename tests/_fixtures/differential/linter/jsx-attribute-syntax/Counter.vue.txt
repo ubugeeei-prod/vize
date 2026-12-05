@@ -1,0 +1,14 @@
+<script setup lang="ts">
+import { ref } from "vue";
+import BaseButton from "./BaseButton.vue";
+
+const props = defineProps<{ label: string; step?: number }>();
+const count = ref(0);
+</script>
+
+<template>
+  <section class="counter" :aria-label=props.label>
+    <input type="number" :value='count' readonly />
+    <BaseButton :stepLabel="`+${props.step ?? 1}`" />
+  </section>
+</template>

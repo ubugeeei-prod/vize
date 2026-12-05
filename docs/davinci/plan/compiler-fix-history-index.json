@@ -60,7 +60,7 @@
       },
       {
         "path": "tests/_fixtures/differential/compiler/ssr-fix-history.manifest.json",
-        "sha256": "083d96f6d8d74095411095a18ca3114d70fae3163c1919de8808e54e74d25473"
+        "sha256": "f4d0a28de2fa44b2697061e69af8a8b63a1bb23c7aa35ca41eaf4fc9b9329df7"
       },
       {
         "path": "tests/_fixtures/differential/compiler/vapor-fix-history.manifest.json",

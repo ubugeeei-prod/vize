@@ -85,7 +85,13 @@ export function referenceObservation(fixture: LspFixture): WireObservation {
         ...request.params,
       },
     });
-    server.push({ jsonrpc: "2.0", id, result: materializeWorkspace(request.result, workspaceUri) });
+    server.push({
+      jsonrpc: "2.0",
+      id,
+      ...(request.error === undefined
+        ? { result: materializeWorkspace(request.result, workspaceUri) }
+        : { error: request.error }),
+    });
   }
   const shutdownId = fixture.requests.length + 2;
   client.push({ jsonrpc: "2.0", id: shutdownId, method: "shutdown" });

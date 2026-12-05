@@ -1,7 +1,6 @@
 // #8652: complete native development SFC modules, SSR HTML and hydrated photo/text pairs.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { historicalSetupCode } from "./script-setup-default-expose.ts";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { Window } from "happy-dom";
@@ -41,7 +40,14 @@ for (const file of manifest.files)
     file.path,
   );
 const expectedSsr = JSON.parse(readFileSync(new URL("ssr.expected.json", corpus)));
+const current = JSON.parse(readFileSync(new URL("slot-scope-14442.expected.json", corpus)));
+assert.equal(Object.keys(current).length, 5, "closed source-built successor packet");
+assert.equal(current.sourceCommit, "cf2e9a7b50e866cf2bb3df8c55579963ae19fcad");
+assert.equal(current.issue, "https://github.com/ubugeeei-prod/vize/issues/14442");
+assert.deepEqual(current.previousExpected, expectedSsr, "original checksums and HTML stay exact");
 assert.equal(cases.length, expectedSsr.length);
+assert.equal(current.cases.length, cases.length);
+assert.equal(current.observations.length, cases.length);
 const expectedPairs = [
   ["/session.png", "Session"],
   ["/lightning.png", "Lightning Talk"],
@@ -72,17 +78,15 @@ function app(component) {
   return instance;
 }
 for (const [index, fixture] of cases.entries()) {
+  assert.deepEqual(
+    fixture,
+    current.cases[index],
+    "complete unmodified DOM and SSR compiler packets",
+  );
   const dom = await load(fixture.dom.code);
   const ssr = await load(fixture.ssr.code);
   const html = await server.renderToString(app(ssr));
   assert.equal(fixture.comment, expectedSsr[index].comment);
-  assert.equal(
-    createHash("sha256")
-      .update(historicalSetupCode(fixture.ssr.code, fixture.source))
-      .digest("hex"),
-    expectedSsr[index].ssrCodeSha256,
-    "existing SSR module bytes",
-  );
   assert.equal(html, expectedSsr[index].html, "existing SSR HTML bytes");
   const root = document.createElement("div");
   root.innerHTML = html;
@@ -110,4 +114,5 @@ for (const [index, fixture] of cases.entries()) {
   hydratedApp.unmount();
   root.remove();
 }
+assert.deepEqual(observations, current.observations, "complete raw SSR and hydration observations");
 process.stdout.write(JSON.stringify(observations));

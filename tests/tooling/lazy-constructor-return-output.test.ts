@@ -9,6 +9,7 @@ import {
   beforeLazyConstructorSnapshot,
 } from "../_helpers/lazy-constructor-return-output-transition.ts";
 import { restoreRecordedLazyConstructorOutput } from "./support/lazy-constructor-return-snapshot.ts";
+import { readContentMapperBaselinePredecessor } from "./support/content-mapper-lazy-return-baselines.ts";
 
 const root = new URL("../../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root));
@@ -95,7 +96,7 @@ test("the recursive-read span retains the complete predecessor and independent p
   assert.equal(record.schema, "vize.lazyConstructorReturnDiagnosticSpan.v1");
   for (const [identity, bytes] of [
     [record.before, read(directory + "predecessor.rs.txt")],
-    [record.after, read(record.source)],
+    [record.after, readContentMapperBaselinePredecessor(record.source)],
     [record.reference, read(directory + record.reference.path)],
   ] as const) {
     assert.equal(bytes.length, identity.bytes);

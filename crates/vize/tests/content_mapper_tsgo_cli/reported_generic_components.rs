@@ -194,7 +194,7 @@ fn reported_generic_slots_and_global_refs_keep_authored_members() {
     // All eighteen process packets are persisted before comparing the complete,
     // independently reviewed native result vector, including exact byte streams.
     let expected: Value = serde_json::from_str(include_str!(
-        "reported_generic_components/expected-results.json"
+        "reported_generic_components/expected-results.lazy-return.json"
     ))
     .unwrap();
     let actual = capture["observations"]
