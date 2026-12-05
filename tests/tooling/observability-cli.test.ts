@@ -43,6 +43,16 @@ function invoke(command: string, scenario: string, args: string[] = []) {
   }
 }
 
+function diagnosticRequests(result: ReturnType<typeof invoke>) {
+  return result.requests
+    .filter(({ path }) => path.endsWith("/jobs"))
+    .map(({ query, ...request }) => {
+      const parameters = new URLSearchParams(query);
+      parameters.sort();
+      return { ...request, query: [...parameters] };
+    });
+}
+
 test("cost CLI samples the immutable attempt and emits its source receipt", () => {
   const result = invoke(cost, "cost", ["--events", "pull_request", "--runs", "1"]);
   assert.equal(result.status, 0, result.stderr);
@@ -79,21 +89,24 @@ test("health CLI pins diagnostic pages and the report link to the captured attem
   assert.match(result.stdout, /original-timeout/);
   assert.doesNotMatch(result.stdout, /newer-attempt/);
   assert.match(result.stdout, /runs\/902\/attempts\/2/);
-  assert.deepEqual(
-    result.requests.filter(({ path }) => path.endsWith("/jobs")),
-    [
-      {
-        path: "/repos/fixture/repo/actions/runs/902/attempts/2/jobs",
-        query: "?per_page=30&page=1",
-        method: "GET",
-      },
-      {
-        path: "/repos/fixture/repo/actions/runs/902/attempts/2/jobs",
-        query: "?per_page=30&page=2",
-        method: "GET",
-      },
-    ],
-  );
+  assert.deepEqual(diagnosticRequests(result), [
+    {
+      path: "/repos/fixture/repo/actions/runs/902/attempts/2/jobs",
+      query: [
+        ["page", "1"],
+        ["per_page", "30"],
+      ],
+      method: "GET",
+    },
+    {
+      path: "/repos/fixture/repo/actions/runs/902/attempts/2/jobs",
+      query: [
+        ["page", "2"],
+        ["per_page", "30"],
+      ],
+      method: "GET",
+    },
+  ]);
   assert.equal(result.requests.length, 7);
   assert.ok(
     result.requests.every(({ method, path }) => method === "GET" && !path.includes("/issues")),
@@ -106,16 +119,16 @@ test("health CLI keeps an unavailable captured attempt explicit without falling 
   assert.match(result.stdout, /job list unavailable/);
   assert.match(result.stdout, /runs\/902\/attempts\/2/);
   assert.doesNotMatch(result.stdout, /newer-attempt/);
-  assert.deepEqual(
-    result.requests.filter(({ path }) => path.endsWith("/jobs")),
-    [
-      {
-        path: "/repos/fixture/repo/actions/runs/902/attempts/2/jobs",
-        query: "?per_page=30&page=1",
-        method: "GET",
-      },
-    ],
-  );
+  assert.deepEqual(diagnosticRequests(result), [
+    {
+      path: "/repos/fixture/repo/actions/runs/902/attempts/2/jobs",
+      query: [
+        ["page", "1"],
+        ["per_page", "30"],
+      ],
+      method: "GET",
+    },
+  ]);
 });
 
 test("health CLI rejects an invalid attempt without printing a partial report", () => {
