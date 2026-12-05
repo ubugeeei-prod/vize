@@ -8,6 +8,6 @@ node driver/tools/benchmarks/scripts/pr-performance-observation.ts \
   --base-source "$BASE_SHA" --head-source "$HEAD_SHA" \
   --input-dir "$OBSERVATION_INPUT" --vue-dir "$OBSERVATION_VUE" \
   --corsa-path "$OBSERVATION_CORSA" --runs 5 --warmups 1 \
-  --native-latency-plan "$GITHUB_WORKSPACE/driver/docs/davinci/evidence/2026-12-05-script-binding-final-native-latency-plan.json" \
+  --native-latency-plan "$GITHUB_WORKSPACE/driver/docs/davinci/evidence/2026-12-05-decoded-vue-import-props-native-latency-plan.json" \
   --out "$GITHUB_WORKSPACE/performance-observation/measurements" \
   --build-receipts "$GITHUB_WORKSPACE/performance-observation/build"

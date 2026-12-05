@@ -1,0 +1,7 @@
+# Direct latency qualification for decoded Vue import and prop facts
+
+PR #14464 at90d355f3 integrates main3248fc6b. Freeze this exact comparison before dispatching the observation. The ordinary automatic campaign47484686918 has started, but its measurements have not been consulted when choosing this plan. Retain that entire campaign regardless of its result.
+
+Reuse the original32-block check-max protocol and collector unchanged. Each position-balanced four-arm block runs candidate, independent original base build, and two same-base-executable controls over1000 generated SFCs, with fresh initially empty supported cache roots. Retain all132 quiet invocations, complete original invalid/repaired/corpus diagnostic controls, source/build receipts and actual executable bytes. No adaptive stopping, filtering or new threshold is introduced. Construction, full diagnostic joins and memory observations remain outside direct quiet timing. This fixed sequence is not randomized.
+
+This study describes the measured check-max lane on the ci-opt profile. It does not qualify all user-facing behavior, native script query acceptance, shipping-profile latency or aggregate resident memory. The previous46b native query recovery failure remains adverse evidence. Current scoped checks, instruction ceilings and ordinary observations remain independent. The CI investigation branch is never a production merge candidate.
