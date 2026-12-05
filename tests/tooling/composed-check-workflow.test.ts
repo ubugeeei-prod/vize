@@ -1,3 +1,4 @@
+import { beforeCoverageCacheBypass } from "./support/coverage-cache-successor.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -25,16 +26,8 @@ const workflow = (name: string) =>
 function producerBefore(name: string, id: string, producer: Record<string, unknown>) {
   if (name === "check.yml" && (id === "iteration-plan" || id === "full-qualification"))
     return beforeV1ReleaseRouting(producer, id);
-  if (name === "check.yml" && id === "source-coverage") {
-    const original = structuredClone(producer);
-    const reports = (original.steps as Array<{ name?: string; run?: string }>).filter(
-      (step) => step.name === "Source coverage report",
-    );
-    assert.equal(reports.length, 1);
-    assert.equal(reports[0]!.run, "vp run --no-cache --workspace-root coverage:source");
-    reports[0]!.run = "vp run --workspace-root coverage:source";
-    return original;
-  }
+  if (name === "check.yml" && id === "source-coverage")
+    return beforeCoverageCacheBypass(producer, "source");
   if (name === "pr-rust-products.yml" && id === "pr-rust-shard")
     return declarationEvidenceBefore(producer);
   if (name === "check.yml" && (id === "fmt-rust" || id === "check-js")) {
@@ -130,6 +123,25 @@ test("coverage cache bypass preserves the whole producer and rejects foreign edi
         ledger.checkJobs["source-coverage"],
       );
     }
+  }
+});
+
+test("branch coverage cache bypass authenticates its sole command and preserves unrelated fields", () => {
+  const live = workflow("full-qualification.yml").jobs["branch-coverage"];
+  const before = beforeCoverageCacheBypass(live, "branch");
+  assert.notEqual(hash(before), hash(live));
+  for (const mutation of ["cache", "duplicate", "command", "budget"] as const) {
+    const changed = structuredClone(live);
+    const report = changed.steps.find(
+      (step: { name?: string }) => step.name === "Branch coverage report",
+    );
+    if (mutation === "cache") report.run = "vp run --workspace-root coverage:source:branch";
+    if (mutation === "duplicate") changed.steps.push(structuredClone(report));
+    if (mutation === "command") report.run += " --foreign";
+    if (mutation === "budget") changed["timeout-minutes"] = 1;
+    if (mutation === "budget")
+      assert.notEqual(hash(beforeCoverageCacheBypass(changed, "branch")), hash(before));
+    else assert.throws(() => beforeCoverageCacheBypass(changed, "branch"), assert.AssertionError);
   }
 });
 
