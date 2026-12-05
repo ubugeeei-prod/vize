@@ -204,9 +204,7 @@ fn outer_unknown_properties_and_unresolved_composition_block_lower_accesses() {
     for suffix in [
         "...opaque",
         "[JSON.parse('\"data\"')](){return {value:3}}",
-        "mixins:[opaque]",
         "mixins:[...opaque]",
-        "extends:opaque",
     ] {
         let source = format!(
             "const opaque=JSON.parse('{{}}');export default {{props:{{value:{{default:1}}}},data(){{return {{known:2}}}},{suffix}}}"
@@ -214,6 +212,36 @@ fn outer_unknown_properties_and_unresolved_composition_block_lower_accesses() {
         let (_, bindings) = observe(&source);
         assert!(!bindings.permits_binding(Kind::Prop), "{suffix}");
         assert!(!bindings.permits_binding(Kind::Data), "{suffix}");
+    }
+}
+
+#[test]
+fn unresolved_named_composition_cannot_supply_active_setup_state() {
+    for composition in ["mixins:[opaque]", "extends:opaque"] {
+        for groups in [
+            "props:{value:{default:1}},data(){return {value:3}}",
+            "data(){return {value:3}},props:{value:{default:1}}",
+        ] {
+            let source = format!(
+                "import opaque from './mixin.js';export default {{{groups},{composition}}}"
+            );
+            let (native, bindings) = observe(&source);
+            assert_eq!(native.component(), bindings.component());
+            assert_eq!(
+                names(&source, bindings.component().unwrap(), Kind::Data),
+                ["value"]
+            );
+            assert!(!bindings.permits_binding(Kind::Prop));
+            assert!(bindings.permits_binding(Kind::Data));
+            assert!(bindings.permits_binding(Kind::Setup));
+        }
+        let source = format!(
+            "import opaque from './mixin.js';export default {{data(){{return {{value:3}}}},setup(){{return JSON.parse('{{\"value\":4}}')}},{composition}}}"
+        );
+        let (_, bindings) = observe(&source);
+        assert!(!bindings.permits_binding(Kind::Prop));
+        assert!(!bindings.permits_binding(Kind::Data));
+        assert!(bindings.permits_binding(Kind::Setup));
     }
 }
 

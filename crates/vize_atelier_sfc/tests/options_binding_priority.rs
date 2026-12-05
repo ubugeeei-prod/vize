@@ -37,7 +37,7 @@ fn unknown_higher_groups_keep_the_actual_instance_binding_priority() {
         );
         captured.push(json!({"id":case["id"],"result":actual}));
     }
-    assert_eq!(captured.len(), 63);
+    assert_eq!(captured.len(), 71);
     // Optional runtime-driver output is the exact assertion packet, never a
     // second compiler invocation or a reconstructed fragment.
     if let Some(path) = std::env::var_os("VIZE_OPTIONS_BINDING_RUNTIME_OUTPUT") {

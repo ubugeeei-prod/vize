@@ -340,7 +340,10 @@ impl<'r, 'a> Resolver<'r, 'a> {
                         seen.push(name);
                         let resolved = lookup(&self.objects, name);
                         if TRACK_UNCERTAINTY && resolved.is_none() {
-                            uncertainty.include(Group::Setup);
+                            // Vue calls the raw component's setup before merging
+                            // Options API mixins/extends. These can hide data,
+                            // but cannot supply the active setup state.
+                            uncertainty.include(Group::Data);
                         }
                         resolved
                     }

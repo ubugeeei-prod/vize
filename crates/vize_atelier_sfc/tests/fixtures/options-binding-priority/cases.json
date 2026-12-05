@@ -1287,6 +1287,166 @@
           }
         ]
       }
+    },
+    {
+      "id": "opaque-mixin-own-data",
+      "source": "<script>function make(){return {data(){return {value:9}},setup(){return {value:8}}}}const opaque=make();export default {props:{value:{default:1}},data(){return {value:3}},mixins:[opaque]}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "$data.value",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "3",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-mixin-own-setup",
+      "source": "<script>function make(){return {data(){return {value:9}},setup(){return {value:8}}}}const opaque=make();export default {data(){return {value:3}},setup(){return {value:4}},mixins:[opaque]}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "4",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-mixin-unknown-data-shadows-prop",
+      "source": "<script>function make(){return {data(){return {value:9}},setup(){return {value:8}}}}const opaque=make();export default {props:{value:{default:1}},mixins:[opaque]}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "9",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-mixin-own-opaque-setup",
+      "source": "<script>function make(){return {data(){return {value:9}},setup(){return {value:8}}}}const opaque=make();export default {mixins:[opaque],data(){return {value:3}},setup(){return JSON.parse('{\"value\":4}')}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "4",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-extends-own-data",
+      "source": "<script>function make(){return {data(){return {value:9}},setup(){return {value:8}}}}const opaque=make();export default {props:{value:{default:1}},data(){return {value:3}},extends:opaque}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "$data.value",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "3",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-extends-own-setup",
+      "source": "<script>function make(){return {data(){return {value:9}},setup(){return {value:8}}}}const opaque=make();export default {data(){return {value:3}},setup(){return {value:4}},extends:opaque}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "4",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-extends-unknown-data-shadows-prop",
+      "source": "<script>function make(){return {data(){return {value:9}},setup(){return {value:8}}}}const opaque=make();export default {props:{value:{default:1}},extends:opaque}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "9",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-extends-own-opaque-setup",
+      "source": "<script>function make(){return {data(){return {value:9}},setup(){return {value:8}}}}const opaque=make();export default {extends:opaque,data(){return {value:3}},setup(){return JSON.parse('{\"value\":4}')}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "4",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
     }
   ]
 }
