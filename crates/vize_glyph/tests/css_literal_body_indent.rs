@@ -1,0 +1,82 @@
+use vize_glyph::{EndOfLine, FormatOptions, format_sfc};
+
+const SOURCE: &str = "<style>\na {\n  content: \"a\\\nb\";\n}\n</style>\n";
+const EXPECTED: &str = "<style>\n  a {\n    content: \"a\\\nb\";\n  }\n</style>\n";
+
+fn check(source: &str, expected: &str, options: &FormatOptions) {
+    let first = format_sfc(source, options).unwrap();
+    assert_eq!(
+        (first.code.as_str(), first.changed),
+        (expected, source != expected)
+    );
+    let second = format_sfc(&first.code, options).unwrap();
+    assert_eq!((second.code.as_str(), second.changed), (expected, false));
+    let third = format_sfc(&second.code, options).unwrap();
+    assert_eq!((third.code.as_str(), third.changed), (expected, false));
+}
+
+fn indented() -> FormatOptions {
+    FormatOptions {
+        vue_indent_script_and_style: true,
+        ..FormatOptions::default()
+    }
+}
+
+#[test]
+fn escaped_newline_value_keeps_its_authored_continuation_bytes() {
+    check(SOURCE, EXPECTED, &indented());
+}
+
+#[test]
+fn quote_backticks_do_not_own_the_following_declaration_or_rule() {
+    check(
+        "<style>\na {\n  content: \"`a\\\nb\";\n  color: red;\n}\np {\n  color: blue;\n}\n</style>\n",
+        "<style>\n  a {\n    content: \"`a\\\nb\";\n    color: red;\n  }\n  p {\n    color: blue;\n  }\n</style>\n",
+        &indented(),
+    );
+}
+
+#[test]
+fn already_indented_code_rebases_program_lines_without_rebasing_strings() {
+    check(EXPECTED, EXPECTED, &indented());
+}
+
+#[test]
+fn indentation_disabled_keeps_the_same_literal_value_and_fixed_point() {
+    check(SOURCE, SOURCE, &FormatOptions::default());
+}
+
+#[test]
+fn css_and_postcss_languages_use_the_same_token_ownership() {
+    for lang in ["css", "postcss"] {
+        let opening = vize_l0::cstr!("<style lang=\"{lang}\">");
+        let source = SOURCE.replacen("<style>", &opening, 1);
+        let expected = EXPECTED.replacen("<style>", &opening, 1);
+        check(&source, &expected, &indented());
+    }
+}
+
+#[test]
+fn literal_continuations_keep_crlf_and_lone_cr_layouts() {
+    for (ending, configured) in [("\r\n", EndOfLine::Crlf), ("\r", EndOfLine::Cr)] {
+        let source = SOURCE.replace('\n', ending);
+        let expected = EXPECTED.replace('\n', ending);
+        let options = FormatOptions {
+            end_of_line: configured,
+            ..indented()
+        };
+        check(&source, &expected, &options);
+    }
+}
+
+#[test]
+fn tabs_and_authored_continuation_spaces_stay_inside_the_string() {
+    check(
+        "<style>\na {\n  content: \"a\\\n  b\";\n}\n</style>\n",
+        "<style>\n\ta {\n\t\tcontent: \"a\\\n  b\";\n\t}\n</style>\n",
+        &FormatOptions {
+            use_tabs: true,
+            ..indented()
+        },
+    );
+}
