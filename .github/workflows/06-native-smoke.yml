@@ -316,22 +316,39 @@ jobs:
 
   selected-host-native-producer:
     if: github.event_name == 'workflow_dispatch' && inputs.host_only && inputs.target == 'darwin-arm64'
-    name: Authenticated public three-profile consumers (Node 24)
+    name: Authenticated public consumers (${{ matrix.profile }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     permissions:
       contents: read
       actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - profile: three
+            prefix: public-three-profile
+          - profile: core
+            prefix: public-core
+          - profile: props
+            prefix: public-props
+          - profile: nuxt3
+            prefix: public-nuxt3
+          - profile: nuxt4
+            prefix: public-nuxt4
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
-          sparse-checkout: .github/qa-public-auth-three
+          sparse-checkout: |
+            .github/qa-public-auth-three
+            .github/qa-public-core
+            .github/qa-public-composite
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24.14.0
           package-manager-cache: false
-      - name: Authenticate exact public providers and run independent profiles
+      - name: Authenticate exact public providers and run independent profile
         env:
           GH_TOKEN: ${{ github.token }}
           PUBLIC_VERSION: ${{ inputs.public_version }}
@@ -339,28 +356,30 @@ jobs:
           RELEASE_SOURCE: ${{ inputs.release_source }}
           PUBLIC_CUSTODY_PLAN: ${{ inputs.public_plan }}
           PUBLIC_CUSTODY_PLAN_SHA256: ${{ inputs.public_plan_sha256 }}
-        run: node .github/qa-public-auth-three/run.mjs
+          COMPOSITE_PROFILE: ${{ matrix.profile }}
+        run: node .github/qa-public-composite/launch.mjs
       - name: Preserve complete raw public/provider evidence remotely
         id: raw
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: public-three-profile-raw-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/public-three-profile-evidence
+          name: ${{ matrix.prefix }}-raw-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/${{ matrix.prefix }}-evidence
           if-no-files-found: error
           retention-days: 14
       - name: Link remote raw archive from small metadata
         if: always()
         env:
+          COMPOSITE_PROFILE: ${{ matrix.profile }}
           RAW_ARTIFACT_ID: ${{ steps.raw.outputs.artifact-id }}
           RAW_ARTIFACT_DIGEST: ${{ steps.raw.outputs.artifact-digest }}
           RAW_ARTIFACT_URL: ${{ steps.raw.outputs.artifact-url }}
-        run: node .github/qa-public-auth-three/link-raw.mjs
+        run: node .github/qa-public-composite/link-raw.mjs
       - name: Preserve small review metadata separately
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: public-three-profile-metadata-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/public-three-profile-metadata
+          name: ${{ matrix.prefix }}-metadata-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/${{ matrix.prefix }}-metadata
           if-no-files-found: error
           retention-days: 14

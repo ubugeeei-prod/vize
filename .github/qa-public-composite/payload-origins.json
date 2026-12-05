@@ -1,0 +1,293 @@
+{
+  "schema": "vize.public-composite.payload-origins.v1",
+  "state": "PREPARED_NOT_EXECUTED",
+  "version": null,
+  "candidate": null,
+  "source": null,
+  "publicBehaviorAccepted": null,
+  "sourceFullQualification": null,
+  "officialCutAuthorization": null,
+  "rows": [
+    {
+      "path": "payloads/nuxt3/README.md",
+      "bytes": 1817,
+      "sha256": "9bd8796fe45442381b82a5b6dd670249db3abc2ee63319939409f5e18551c699",
+      "originProfile": "nuxt3",
+      "originRelativePath": "README.md",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/nuxt3/app/app.vue",
+      "bytes": 38,
+      "sha256": "0f726f6a452814de5029d73f9df4803400a737cb2dfa2364455edda42012b5c6",
+      "originProfile": "nuxt3",
+      "originRelativePath": "app/app.vue",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/nuxt3/app/pages/host.vue",
+      "bytes": 292,
+      "sha256": "37ecbd673573fa3559d45cb43aaf5e400e22e9e1a36328d223f471ded8599a3d",
+      "originProfile": "nuxt3",
+      "originRelativePath": "app/pages/host.vue",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/nuxt3/app/pages/index.vue",
+      "bytes": 283,
+      "sha256": "384e2b631504848dc5c286962c82fafb1faf4d05e60af5f06ab6b0d4709af662",
+      "originProfile": "nuxt3",
+      "originRelativePath": "app/pages/index.vue",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/nuxt3/nuxt.config.ts",
+      "bytes": 1057,
+      "sha256": "d9c0373d9eb7d30a7de789d1582d99b7cda5e076bc19f790596d20285a75884e",
+      "originProfile": "nuxt3",
+      "originRelativePath": "nuxt.config.ts",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/nuxt3/prepare.mjs",
+      "bytes": 541,
+      "sha256": "110a1e18f7a4f9f643fdbb6300b3bfe33b29fa99983f57df9147b930e3a38c39",
+      "originProfile": "nuxt3",
+      "originRelativePath": "prepare.mjs",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/nuxt3/server/api/qa-identity.get.ts",
+      "bytes": 149,
+      "sha256": "e7518750f6798fa2e0b90c95ccb32919fb1a731b36ab89fa0750990833865571",
+      "originProfile": "nuxt3",
+      "originRelativePath": "server/api/qa-identity.get.ts",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/nuxt3/smoke.mjs",
+      "bytes": 6467,
+      "sha256": "0346b422bead6fd36eb42696739e434dbc3d8be82ba43c81ca9ae53dc26dcb96",
+      "originProfile": "nuxt3",
+      "originRelativePath": "smoke.mjs",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/nuxt4/app/app.vue",
+      "bytes": 34,
+      "sha256": "ecdc95b40adc190558c14b0c9e6dd01bf5008d34ade3167a27ff081782e9aa93",
+      "originProfile": "nuxt4",
+      "originRelativePath": "app/app.vue",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/nuxt4/app/pages/composer.vue",
+      "bytes": 263,
+      "sha256": "dd27d1f2a4307c85486e022cc91637f6c7303c84e0686226498d58d3d0e07829",
+      "originProfile": "nuxt4",
+      "originRelativePath": "app/pages/composer.vue",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/nuxt4/app/pages/computed.vue",
+      "bytes": 217,
+      "sha256": "19f2823f759ba92c7721cbd52ea341ce1055b775b2e9fbf7f15489d995fb4984",
+      "originProfile": "nuxt4",
+      "originRelativePath": "app/pages/computed.vue",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/nuxt4/app/pages/exported.vue",
+      "bytes": 190,
+      "sha256": "31014b48c1e70d73ea81c86fbd1991e5f2f5e8d558f59df64320807106d4d738",
+      "originProfile": "nuxt4",
+      "originRelativePath": "app/pages/exported.vue",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/nuxt4/app/pages/initializer.vue",
+      "bytes": 264,
+      "sha256": "e62ded0a8ed20b89bdfafc3c76617a39721f927a4a3a43fc72d2c56d3202378c",
+      "originProfile": "nuxt4",
+      "originRelativePath": "app/pages/initializer.vue",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/nuxt4/i18n/i18n.config.ts",
+      "bytes": 130,
+      "sha256": "f9dd2a07c97f060f25d6475dd10cbe45471e1d762af4f6933b86e9eead11261e",
+      "originProfile": "nuxt4",
+      "originRelativePath": "i18n/i18n.config.ts",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/nuxt4/nuxt.config.ts",
+      "bytes": 524,
+      "sha256": "ea6d8b417d1f0fbe77c19a22e7cb5f94a94e9b242a8af76c8f8dfda7d432db50",
+      "originProfile": "nuxt4",
+      "originRelativePath": "nuxt.config.ts",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/nuxt4/prepare.mjs",
+      "bytes": 566,
+      "sha256": "c39a8d179ebab09200f190c1969b9eac5a6b77b124ce9ca2be814dcf4c9e241d",
+      "originProfile": "nuxt4",
+      "originRelativePath": "prepare.mjs",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/nuxt4/smoke.mjs",
+      "bytes": 2993,
+      "sha256": "242d0303c8c468f11fb10698e8ad5bee49e17e6bbfbbf03535347b32b657e473",
+      "originProfile": "nuxt4",
+      "originRelativePath": "smoke.mjs",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/nuxt4/types-smoke.mjs",
+      "bytes": 3091,
+      "sha256": "4111eb11bd17ada73de7cab55a4c10cda3df246d3999811094a632ff97239872",
+      "originProfile": "nuxt4",
+      "originRelativePath": "types-smoke.mjs",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/props/USAGE.txt",
+      "bytes": 4055,
+      "sha256": "457b9299a173983f80f4e8df8582bfad739ca380ca16067c4c5438554bbb1094",
+      "originProfile": "props",
+      "originRelativePath": "USAGE.txt",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/props/cli.mjs",
+      "bytes": 6077,
+      "sha256": "2ed5eabb848335704b37562a8926fa1bc4049dd1ac4b48d9757957434c0eb56d",
+      "originProfile": "props",
+      "originRelativePath": "cli.mjs",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/props/common.mjs",
+      "bytes": 6347,
+      "sha256": "8809267fc3b1c1efa274b14523d5f98e8e3f50bfcab3c8ecfd64ae125a73b64c",
+      "originProfile": "props",
+      "originRelativePath": "common.mjs",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/props/fixtures/Layout.vue.txt",
+      "bytes": 122,
+      "sha256": "6fc51e59b41c419588dfe836893e2e50428743bee672720b9767f327612b1965",
+      "originProfile": "props",
+      "originRelativePath": "fixtures/Layout.vue.txt",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/props/fixtures/README.md",
+      "bytes": 4858,
+      "sha256": "6b854e2be5cb18823678cfbde1336c9cf3cb850815c03990df450abea5164fa2",
+      "originProfile": "props",
+      "originRelativePath": "fixtures/README.md",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/props/fixtures/modes.vue3.5.35.json.txt",
+      "bytes": 88068,
+      "sha256": "5c8804d9ef5b7d4af11466737978ca3510830e21f0ebdb82e757eda23647ed22",
+      "originProfile": "props",
+      "originRelativePath": "fixtures/modes.vue3.5.35.json.txt",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/props/fixtures/module.expected.txt",
+      "bytes": 602,
+      "sha256": "ad5de310964f873b8b95eb441de12fde6eec53834128e6d37841969dee4808e0",
+      "originProfile": "props",
+      "originRelativePath": "fixtures/module.expected.txt",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/props/fixtures/stock-capture-source.ts.txt",
+      "bytes": 8297,
+      "sha256": "318413124b02d12053114da3137f9bade196a12edf0bd6756a3f036ed538fcee",
+      "originProfile": "props",
+      "originRelativePath": "fixtures/stock-capture-source.ts.txt",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/props/fixtures/vite.config.mjs.txt",
+      "bytes": 79,
+      "sha256": "c03a40c7ac46755916ba4fecc11ac6d814c61dabf31e5bbc074adf16af1cdcb3",
+      "originProfile": "props",
+      "originRelativePath": "fixtures/vite.config.mjs.txt",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/props/freeze.json",
+      "bytes": 1621,
+      "sha256": "b3fd258674e5f9124f9a4444a239aebf4dd3714083926d7488f8ee0ac138c037",
+      "originProfile": "props",
+      "originRelativePath": "freeze.json",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/props/native.mjs",
+      "bytes": 9050,
+      "sha256": "c5e5703f1aa2cf238c20d57aa03f43092cec47d56a13f67325394094a341e9f1",
+      "originProfile": "props",
+      "originRelativePath": "native.mjs",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/props/pkl.mjs",
+      "bytes": 3642,
+      "sha256": "71f557e908aec756235b3f60479f8d9d8882b8745614e8cd16d396b4bb5696d5",
+      "originProfile": "props",
+      "originRelativePath": "pkl.mjs",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/props/prepared.json",
+      "bytes": 5132,
+      "sha256": "17dafaba8f37daa62e762f61d954c831db5f08ecc8396b2ac26298a7b37e3f3b",
+      "originProfile": "props",
+      "originRelativePath": "prepared.json",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/props/probe.mjs",
+      "bytes": 1534,
+      "sha256": "092caa95b74c37d3d7f58f004e12e08f8693e4d8a727a753073ee0c6bcfd49f1",
+      "originProfile": "props",
+      "originRelativePath": "probe.mjs",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/props/run.mjs",
+      "bytes": 2320,
+      "sha256": "88590c91b919499917267a0ed6972f64b2ed80788ef824a371e0e171f03567c4",
+      "originProfile": "props",
+      "originRelativePath": "run.mjs",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/props/runtime.mjs",
+      "bytes": 1343,
+      "sha256": "2dec4abef12fdbb18072c2d216be46031a93fe57fe227213d2d98db738f80a4a",
+      "originProfile": "props",
+      "originRelativePath": "runtime.mjs",
+      "copiedUnchanged": true
+    },
+    {
+      "path": "payloads/props/serialized-config.pkl.in",
+      "bytes": 104,
+      "sha256": "87a5145824b9d33753e4b6cd529fa28616ef9ac7f1193ff8cfe934063168c668",
+      "originProfile": "props",
+      "originRelativePath": "serialized-config.pkl.in",
+      "copiedUnchanged": true
+    }
+  ],
+  "boundary": "Original Props17, strict virtual Nuxt3 successor8, and Nuxt4 source10 copied unchanged. No local generated config/old receipts/dependency trees included. Original baseline/frozen evidence untouched."
+}

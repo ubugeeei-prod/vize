@@ -1,0 +1,38 @@
+{
+  "schema": "vize.public-composite.preparation.v1",
+  "state": "PREPARED_NOT_EXECUTED",
+  "version": null,
+  "candidate": null,
+  "source": null,
+  "sourceFullQualification": null,
+  "officialCutAuthorization": null,
+  "publicBehaviorAccepted": null,
+  "privateBase": "dc222579e54d28dcbd2cce72cfdc83efa90b6036",
+  "profiles": {
+    "three": "Unchanged DC222 three profiles: Node wrapper/default702 call69 original2, standalone/default702 completion10, standalone/Go77dd protocol7 original2. Frozen25 unchanged; four selected benign archive controls only.",
+    "core": "Eight exact cohorts/74 observations; direct standard public TypeScript7.1.0-beta/a183 SDK, separate from stock702 and custom Go77dd.",
+    "props": "44 original source rows across four native APIs, same-setup runtime, exact602 module, CLI JSON/stats, installed Pkl0.30.2 schema/evaluation and explicit serialized config routes. No private cache-hit claim.",
+    "nuxt3": "Original strict metadata meta-one to meta-two client/SSR without restart, hydrated counters and foreign host-owned metadata, genuine complete cut SDK. No helper-only bridge or baseline catch-success.",
+    "nuxt4": "Original four SSR page markers and real Nuxt/schema TypeScript false-option controls; both source families must be ancestors."
+  },
+  "corePayloadManifestSha256": "51fe0eb5ec1efa3621c129da66d8262d623f4c3229a6b36d47464d9664d9db9f",
+  "coreTopologyProof": {
+    "file": "public-core-topology-successor-proof.json",
+    "sha256": "5f31ee590ddb393acdf0a998e6315014cb6edc2cc55ec64d593c7579ce5d4f2d"
+  },
+  "unchangedApprovedDriverProof": {
+    "file": "public-composite-unchanged-dc222-proof.json",
+    "sha256": "14e2c9c3d5b4c1aacfb564c469c166f48d4be62fcd8d27eb3192ca7abf8e38b6"
+  },
+  "execution": {
+    "sourceBuild": 0,
+    "install": 0,
+    "native": 0,
+    "sdk": 0,
+    "browser": 0,
+    "pkl": 0,
+    "archiveQa": 0,
+    "dispatch": 0
+  },
+  "usualFreshInventory": "Supplemental: usual fresh public whole package/editor inventory and existing18-case successor/VSIX3+13 remain separate required delivery gates. Original843 evidence is not overwritten."
+}

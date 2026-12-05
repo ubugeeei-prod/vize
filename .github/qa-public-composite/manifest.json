@@ -1,0 +1,252 @@
+{
+  "schema": "vize.public-composite.outer-payload.v1",
+  "state": "PREPARED_NOT_EXECUTED",
+  "version": null,
+  "candidate": null,
+  "source": null,
+  "sourceFullQualification": null,
+  "officialCutAuthorization": null,
+  "publicBehaviorAccepted": null,
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 6906,
+      "sha256": "72e42b3eb476e0ec0ff362a7ac858e7031aa71b0cea1e4e5469258cac95db29e"
+    },
+    {
+      "path": "child-plan-templates.json",
+      "bytes": 5827,
+      "sha256": "3324814cf2a3f1f25c5edeff14e4c0de72503206d456c05269fc32ac7400b19f"
+    },
+    {
+      "path": "inspect-browser.mjs",
+      "bytes": 1265,
+      "sha256": "32bca5c6e39d32af2f1d2fcdcdf5b68403102091cfa90d92b458dbb4d891be82"
+    },
+    {
+      "path": "install-profile.mjs",
+      "bytes": 6873,
+      "sha256": "391444fd560da8e7845af96d89e40861b019427ca727ab2be13578639618535d"
+    },
+    {
+      "path": "launch.mjs",
+      "bytes": 1293,
+      "sha256": "d448a70e100874f0d78e0f762931280fc258064f66793f060d620e0bda2ea49f"
+    },
+    {
+      "path": "link-raw.mjs",
+      "bytes": 1005,
+      "sha256": "910e55a716a4003704543316453a053e66d3b313eb3d6ce1a8cdecd4f3aecd85"
+    },
+    {
+      "path": "null-plan-template.json",
+      "bytes": 484,
+      "sha256": "a3daebc028f7b483c88e0b82f4705ac4e71b9a7d7e245fb4c1047b73a66562c6"
+    },
+    {
+      "path": "payload-origins.json",
+      "bytes": 10194,
+      "sha256": "e07ad4d8c92f923692fed8a104876003ac5d1293b08de123d0819b9856de12bf"
+    },
+    {
+      "path": "payloads/nuxt3/README.md",
+      "bytes": 1817,
+      "sha256": "9bd8796fe45442381b82a5b6dd670249db3abc2ee63319939409f5e18551c699"
+    },
+    {
+      "path": "payloads/nuxt3/app/app.vue",
+      "bytes": 38,
+      "sha256": "0f726f6a452814de5029d73f9df4803400a737cb2dfa2364455edda42012b5c6"
+    },
+    {
+      "path": "payloads/nuxt3/app/pages/host.vue",
+      "bytes": 292,
+      "sha256": "37ecbd673573fa3559d45cb43aaf5e400e22e9e1a36328d223f471ded8599a3d"
+    },
+    {
+      "path": "payloads/nuxt3/app/pages/index.vue",
+      "bytes": 283,
+      "sha256": "384e2b631504848dc5c286962c82fafb1faf4d05e60af5f06ab6b0d4709af662"
+    },
+    {
+      "path": "payloads/nuxt3/nuxt.config.ts",
+      "bytes": 1057,
+      "sha256": "d9c0373d9eb7d30a7de789d1582d99b7cda5e076bc19f790596d20285a75884e"
+    },
+    {
+      "path": "payloads/nuxt3/prepare.mjs",
+      "bytes": 541,
+      "sha256": "110a1e18f7a4f9f643fdbb6300b3bfe33b29fa99983f57df9147b930e3a38c39"
+    },
+    {
+      "path": "payloads/nuxt3/server/api/qa-identity.get.ts",
+      "bytes": 149,
+      "sha256": "e7518750f6798fa2e0b90c95ccb32919fb1a731b36ab89fa0750990833865571"
+    },
+    {
+      "path": "payloads/nuxt3/smoke.mjs",
+      "bytes": 6467,
+      "sha256": "0346b422bead6fd36eb42696739e434dbc3d8be82ba43c81ca9ae53dc26dcb96"
+    },
+    {
+      "path": "payloads/nuxt4/app/app.vue",
+      "bytes": 34,
+      "sha256": "ecdc95b40adc190558c14b0c9e6dd01bf5008d34ade3167a27ff081782e9aa93"
+    },
+    {
+      "path": "payloads/nuxt4/app/pages/composer.vue",
+      "bytes": 263,
+      "sha256": "dd27d1f2a4307c85486e022cc91637f6c7303c84e0686226498d58d3d0e07829"
+    },
+    {
+      "path": "payloads/nuxt4/app/pages/computed.vue",
+      "bytes": 217,
+      "sha256": "19f2823f759ba92c7721cbd52ea341ce1055b775b2e9fbf7f15489d995fb4984"
+    },
+    {
+      "path": "payloads/nuxt4/app/pages/exported.vue",
+      "bytes": 190,
+      "sha256": "31014b48c1e70d73ea81c86fbd1991e5f2f5e8d558f59df64320807106d4d738"
+    },
+    {
+      "path": "payloads/nuxt4/app/pages/initializer.vue",
+      "bytes": 264,
+      "sha256": "e62ded0a8ed20b89bdfafc3c76617a39721f927a4a3a43fc72d2c56d3202378c"
+    },
+    {
+      "path": "payloads/nuxt4/i18n/i18n.config.ts",
+      "bytes": 130,
+      "sha256": "f9dd2a07c97f060f25d6475dd10cbe45471e1d762af4f6933b86e9eead11261e"
+    },
+    {
+      "path": "payloads/nuxt4/nuxt.config.ts",
+      "bytes": 524,
+      "sha256": "ea6d8b417d1f0fbe77c19a22e7cb5f94a94e9b242a8af76c8f8dfda7d432db50"
+    },
+    {
+      "path": "payloads/nuxt4/prepare.mjs",
+      "bytes": 566,
+      "sha256": "c39a8d179ebab09200f190c1969b9eac5a6b77b124ce9ca2be814dcf4c9e241d"
+    },
+    {
+      "path": "payloads/nuxt4/smoke.mjs",
+      "bytes": 2993,
+      "sha256": "242d0303c8c468f11fb10698e8ad5bee49e17e6bbfbbf03535347b32b657e473"
+    },
+    {
+      "path": "payloads/nuxt4/types-smoke.mjs",
+      "bytes": 3091,
+      "sha256": "4111eb11bd17ada73de7cab55a4c10cda3df246d3999811094a632ff97239872"
+    },
+    {
+      "path": "payloads/props/USAGE.txt",
+      "bytes": 4055,
+      "sha256": "457b9299a173983f80f4e8df8582bfad739ca380ca16067c4c5438554bbb1094"
+    },
+    {
+      "path": "payloads/props/cli.mjs",
+      "bytes": 6077,
+      "sha256": "2ed5eabb848335704b37562a8926fa1bc4049dd1ac4b48d9757957434c0eb56d"
+    },
+    {
+      "path": "payloads/props/common.mjs",
+      "bytes": 6347,
+      "sha256": "8809267fc3b1c1efa274b14523d5f98e8e3f50bfcab3c8ecfd64ae125a73b64c"
+    },
+    {
+      "path": "payloads/props/fixtures/Layout.vue.txt",
+      "bytes": 122,
+      "sha256": "6fc51e59b41c419588dfe836893e2e50428743bee672720b9767f327612b1965"
+    },
+    {
+      "path": "payloads/props/fixtures/README.md",
+      "bytes": 4858,
+      "sha256": "6b854e2be5cb18823678cfbde1336c9cf3cb850815c03990df450abea5164fa2"
+    },
+    {
+      "path": "payloads/props/fixtures/modes.vue3.5.35.json.txt",
+      "bytes": 88068,
+      "sha256": "5c8804d9ef5b7d4af11466737978ca3510830e21f0ebdb82e757eda23647ed22"
+    },
+    {
+      "path": "payloads/props/fixtures/module.expected.txt",
+      "bytes": 602,
+      "sha256": "ad5de310964f873b8b95eb441de12fde6eec53834128e6d37841969dee4808e0"
+    },
+    {
+      "path": "payloads/props/fixtures/stock-capture-source.ts.txt",
+      "bytes": 8297,
+      "sha256": "318413124b02d12053114da3137f9bade196a12edf0bd6756a3f036ed538fcee"
+    },
+    {
+      "path": "payloads/props/fixtures/vite.config.mjs.txt",
+      "bytes": 79,
+      "sha256": "c03a40c7ac46755916ba4fecc11ac6d814c61dabf31e5bbc074adf16af1cdcb3"
+    },
+    {
+      "path": "payloads/props/freeze.json",
+      "bytes": 1621,
+      "sha256": "b3fd258674e5f9124f9a4444a239aebf4dd3714083926d7488f8ee0ac138c037"
+    },
+    {
+      "path": "payloads/props/native.mjs",
+      "bytes": 9050,
+      "sha256": "c5e5703f1aa2cf238c20d57aa03f43092cec47d56a13f67325394094a341e9f1"
+    },
+    {
+      "path": "payloads/props/pkl.mjs",
+      "bytes": 3642,
+      "sha256": "71f557e908aec756235b3f60479f8d9d8882b8745614e8cd16d396b4bb5696d5"
+    },
+    {
+      "path": "payloads/props/prepared.json",
+      "bytes": 5132,
+      "sha256": "17dafaba8f37daa62e762f61d954c831db5f08ecc8396b2ac26298a7b37e3f3b"
+    },
+    {
+      "path": "payloads/props/probe.mjs",
+      "bytes": 1534,
+      "sha256": "092caa95b74c37d3d7f58f004e12e08f8693e4d8a727a753073ee0c6bcfd49f1"
+    },
+    {
+      "path": "payloads/props/run.mjs",
+      "bytes": 2320,
+      "sha256": "88590c91b919499917267a0ed6972f64b2ed80788ef824a371e0e171f03567c4"
+    },
+    {
+      "path": "payloads/props/runtime.mjs",
+      "bytes": 1343,
+      "sha256": "2dec4abef12fdbb18072c2d216be46031a93fe57fe227213d2d98db738f80a4a"
+    },
+    {
+      "path": "payloads/props/serialized-config.pkl.in",
+      "bytes": 104,
+      "sha256": "87a5145824b9d33753e4b6cd529fa28616ef9ac7f1193ff8cfe934063168c668"
+    },
+    {
+      "path": "preparation.json",
+      "bytes": 2117,
+      "sha256": "4c0666bf266dd26f08dd4cba7e299e9cc735e1f49149298d9427d620d103cd20"
+    },
+    {
+      "path": "run-profile.mjs",
+      "bytes": 10089,
+      "sha256": "7a860143f91a80a525a213434dd99097badde465e4452bfa26310386ca66268a"
+    },
+    {
+      "path": "specs.mjs",
+      "bytes": 2518,
+      "sha256": "1c617c4667a766ad60cba6aac666789f6535e8a8ade53994eb8a2d8d92d522b5"
+    },
+    {
+      "path": "validate.mjs",
+      "bytes": 2601,
+      "sha256": "45e92abeb84bf27812c0372038f5d0e2015c7639e9f3350f656ebe849a32c048"
+    },
+    {
+      "path": "validate.test.mjs",
+      "bytes": 2597,
+      "sha256": "85c8c869d53669debd391ab1e16effc13ebc16ceb65c6a0aee8eb39b0682634e"
+    }
+  ]
+}

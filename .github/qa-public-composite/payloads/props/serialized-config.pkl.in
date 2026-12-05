@@ -1,0 +1,7 @@
+amends "@@INSTALLED_SCHEMA_URI@@"
+
+compiler = new {
+  script = new {
+    propsDestructure = false
+  }
+}

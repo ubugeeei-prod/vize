@@ -1,0 +1,64 @@
+SOURCE ONLY. PUBLIC ACCEPTANCE HAS NOT BEEN EXECUTED. QUALIFICATION IS FALSE.
+
+Run later, once the fixed version is published and a separate fresh consumer
+has already installed all of these exact dependencies:
+  @vizejs/native@EXACT_VERSION
+  vize@EXACT_VERSION
+  vue@3.5.35
+  @vue/server-renderer@3.5.35
+  typescript@6.0.3
+  @pkl-community/pkl@0.30.2
+
+Use Node 24.14.0, unset NODE_PATH/NODE_OPTIONS, and pass exactly two arguments:
+  node <payload>/run.mjs FRESH_ROOT EXACT_VERSION
+
+No installation, build, source-native fallback, dispatch, or cleanup is performed
+by the runner. Every resolved package and native binary must be physically inside
+FRESH_ROOT. A missing dependency, version mismatch, unsupported public signature,
+Pkl evaluator failure, or output mismatch fails closed. The evaluator package
+includes its platform runtime; if its installed wrapper needs Java, provide
+Java 21 or newer with JAVA_HOME/PATH before running. No Java/Pkl installation or
+PATH fallback to another Pkl package is attempted by this payload.
+
+The runner creates a NEW .vize-props-full-VERSION-* artifact directory inside
+FRESH_ROOT for each invocation and retains failed runs. Keep baseline and fixed
+public cohorts in separate fresh roots; never relabel one as the other.
+
+Coverage:
+  - Exact installed native/CLI versions, actual entry/binary hashes, dependency
+    manifests, lock hashes, complete installed Pkl schema inventory, all inputs.
+  - The 44 copied stock input records through public single, stats-only glob
+    batch, result batch, and DOM/SSR multi-target APIs. Successful actual emitted
+    JavaScript runs unchanged, in one original setup with props 1 then 2, against
+    the pinned stock runtime HTML. No stock generated JavaScript is executed.
+  - Every raw native return is retained as authoritative lossless V8 serialization
+    plus a readable JSON view. Known stable facets are compared across routes;
+    timing, dependency-sharing and project metadata remain in the complete raw
+    records. Missing/new unreviewed result fields fail the declared schema check.
+    Successful rows compare every declared stable facet. The seven known refusal
+    rows keep the documented source asymmetry: single template/script hashes
+    remain present and its full return repeats as identical structure AND V8
+    bytes; batch/target hash fields are explicitly undefined, while every other
+    declared stable facet compares exactly. No observed object is normalized.
+  - Exact original 602-byte False module and existing stable facet contract,
+    native batch/result/stats parity, complete seven-field CLI JSON contracts.
+  - Actual installed CLI --help/build --help/--version precede build argv. One
+    JSON invocation and ONE stats invocation see eight identical bodies under
+    default/true/false/error scopes: six accepted, two rejected, matching output
+    bytes and real SSR behavior. This proves functional noncontamination only;
+    it does not infer cache hits or expose an invented cache API.
+  - serialized-config.pkl amends the actual installed vize/pkl/vize.pkl by file
+    URI. Direct public Pkl evaluation, the same raw evaluated JSON, and actual
+    CLI .pkl/.json routes are retained. Dedicated vize.config.pkl remains an
+    unsupported negative control. The public CLI package name is vize.
+
+Raw probe stdout/stderr, every CLI/Pkl argv/cwd/status/signal/stdout/stderr, original
+API returns, source byte hashes and runtime observations remain in that directory.
+Compiled output is never edited, normalized, patched, or replaced with stock code.
+Errors are compared by the known exact primary diagnostic where representations
+differ; full raw native errors and full stock code-frame errors remain retained.
+
+prepared.json records current source-only status. Syntax checks do not qualify
+the package. A future acceptance.json can record a completed public probe, while
+qualification stays false because source Full qualification and release admission
+are separate external gates. No public baseline/fixed probe has run during prep.

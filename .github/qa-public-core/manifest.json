@@ -1,0 +1,807 @@
+{
+  "schema": "vize.public-core.outer-payload.v1",
+  "state": "PREPARED_NOT_EXECUTED",
+  "version": null,
+  "candidate": null,
+  "source": null,
+  "sourceFullQualification": null,
+  "officialCutAuthorization": null,
+  "publicBehaviorAccepted": null,
+  "files": [
+    {
+      "path": "install.mjs",
+      "bytes": 8400,
+      "sha256": "d14b2a99c0498fecc3fb9058acd9237925cb5c6b4d9199aca07a7a310d61d9e5"
+    },
+    {
+      "path": "payload/README.md",
+      "bytes": 6715,
+      "sha256": "7dc7812cce0cf4ca7db4eab5a9272fc5ac850ca462f4f9f672d3014893ce4ebc"
+    },
+    {
+      "path": "payload/auth.mjs",
+      "bytes": 11639,
+      "sha256": "526f3c9eba3036874c65f8b9701a07a10e719f63ca39722cd579e993eb34edb2"
+    },
+    {
+      "path": "payload/capture-child.mjs",
+      "bytes": 2636,
+      "sha256": "90b40d28ded6e49aab3313704bdb70bba29c7e57ad8da3e4735d7182cf5884ac"
+    },
+    {
+      "path": "payload/capture-runners/arrow.mjs",
+      "bytes": 3241,
+      "sha256": "3b877c6002f2de1c28bf7c919b0396255d99deaa06cecaa5c73d2822636431bc"
+    },
+    {
+      "path": "payload/capture-runners/cjs.mjs",
+      "bytes": 3667,
+      "sha256": "86a2b9521c64afa67abb126484f1917cacdc7c64964ac6d0f879d165032704e4"
+    },
+    {
+      "path": "payload/capture-runners/props.mjs",
+      "bytes": 5541,
+      "sha256": "04b9a5c69ab22b779cc4e93f9dbc0b4eeeb9ee6408e255eb55848c9364e05792"
+    },
+    {
+      "path": "payload/capture-runners/review.mjs",
+      "bytes": 2766,
+      "sha256": "4a12189cada16b3551423a44a60b15fbe79b354406a708272224163fdcdc1969"
+    },
+    {
+      "path": "payload/checks.mjs",
+      "bytes": 10255,
+      "sha256": "741585296c707ef363eb2fc2ed9506e1c401b91433b8f8f98c4292bf4add38ff"
+    },
+    {
+      "path": "payload/checks.test.mjs",
+      "bytes": 7444,
+      "sha256": "2c5cb8b0fab93bed8b1f12b32b0a3f5567b5110eb77498fc0edeae6c33f77fd1"
+    },
+    {
+      "path": "payload/compile-one.mjs",
+      "bytes": 1613,
+      "sha256": "2794e12c5278f187d783e3f5828fac994ee5a1df74272188c9f9a4ba39812110"
+    },
+    {
+      "path": "payload/compiler-observe.mjs",
+      "bytes": 1982,
+      "sha256": "eba2c19d5b48442ab0dbeeed5c8342ed70618711ec4d5ba5207070d1140bd385"
+    },
+    {
+      "path": "payload/css-observe.mjs",
+      "bytes": 2618,
+      "sha256": "3611b0a43cd7fe72c5ee1e8ed0037a167fe239f6412f19e43fd5eb12ad165c23"
+    },
+    {
+      "path": "payload/fixtures/css-declined/App.vue.txt",
+      "bytes": 133,
+      "sha256": "db998b2147a98fbfa4ea7ec694f06dd160f44d3b4949990be038afb64b8e0e02"
+    },
+    {
+      "path": "payload/fixtures/css-declined/reference.expected.txt",
+      "bytes": 125,
+      "sha256": "513f24412a46703f6bccad012a99869dbcd02a30ca3c31a6a762aad08da4f1e2"
+    },
+    {
+      "path": "payload/fixtures/css-indent/App.vue.txt",
+      "bytes": 42,
+      "sha256": "84143a832ba7b6295050b39184d4c34afae383e9ec3302045eac8389af57c5f6"
+    },
+    {
+      "path": "payload/fixtures/css-indent/reference.expected.txt",
+      "bytes": 48,
+      "sha256": "fa0b40dc2eb481e8fd445769263b4615fdab93235c56f7c13e5466b1e3bc7cd1"
+    },
+    {
+      "path": "payload/fixtures/linter-arrow/ArrowBlock.vue.txt",
+      "bytes": 207,
+      "sha256": "0c9bf2b70a4670ef55f7fbfb86aa055758ccf278bf70b2b9ac6a13754de9f5fc"
+    },
+    {
+      "path": "payload/fixtures/linter-arrow/ArrowConfig.vue.txt",
+      "bytes": 131,
+      "sha256": "b204ff01dbc5e0f07d17f2c86df4316f51dfd9a2a354b006284d49a268af95bb"
+    },
+    {
+      "path": "payload/fixtures/linter-arrow/ArrowExpression.vue.txt",
+      "bytes": 161,
+      "sha256": "3a08e03f5b8ae87b41108f7005fa6eeea6fc1375f230ea68dd9d2734ef807f32"
+    },
+    {
+      "path": "payload/fixtures/linter-arrow/ArrowForeign.vue.txt",
+      "bytes": 189,
+      "sha256": "3b3c57ab55bfb52fa2361feb411a14449d2213fcf9812bc1bc43dccf02344660"
+    },
+    {
+      "path": "payload/fixtures/linter-arrow/ArrowLexical.vue.txt",
+      "bytes": 241,
+      "sha256": "5d86d383ca2775d201f88befdff3b4d679afecb2b26b43b746c32c11adda6459"
+    },
+    {
+      "path": "payload/fixtures/linter-arrow/ArrowOrdinary.vue.txt",
+      "bytes": 165,
+      "sha256": "5ed6600ef08a9519f2ef72f7e2202a8bdb777acfc751494988e3f44e695eb6e3"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/CjsDestructureAlias.cjs.txt",
+      "bytes": 161,
+      "sha256": "7ff1d921f03a28e722e4ec17f890b158578e097a713a371c14a05d31a11d02bb"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/CjsDirect.cjs.txt",
+      "bytes": 170,
+      "sha256": "1cbf44c7398661acce0982abc8d920153062a171dcef8fb0a3e9e569bf3d556d"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/CjsFactoryAlias.cjs.txt",
+      "bytes": 185,
+      "sha256": "d060a4665c083c1be7323bd7c9ef1af410f1969811cd664fde0dd3523a2ef7de"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/CjsMemberAlias.cjs.txt",
+      "bytes": 156,
+      "sha256": "57f3545f66b43a708c85be58375a74e9c0ca1c181c8c9398add51b8a437b163a"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/CjsNamespace.cjs.txt",
+      "bytes": 158,
+      "sha256": "68a6460dcff70838321676156a671e3a140bbe68d83a76869a5a665cececb68e"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/CjsNamespaceAlias.cjs.txt",
+      "bytes": 171,
+      "sha256": "85ab0126d2896b8c2744de462af2db9d1b5cedc39a8a401cfa6e0d8f556311a9"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/CjsResolve.cjs.txt",
+      "bytes": 153,
+      "sha256": "adf06bd6b1daed4031b11b87118233db15e4ddafcc41d6df6dea4b94866c934e"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/CjsTypeOnlyRequire.ts.txt",
+      "bytes": 151,
+      "sha256": "1d0b75f157573151a0884d8e88096359a3957c7a7ac99f7603d074900a32dda4"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/CjsUnrelatedRequire.cjs.txt",
+      "bytes": 192,
+      "sha256": "4d1f86403bd425f41e1f498b7dd027e7e1acae8516fb73cb7ba76b9295d8393b"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/CjsValidReturn.cjs.txt",
+      "bytes": 168,
+      "sha256": "ef69768bbe858ef23b4d68969ede4b17e9d3fdb362865ce98d882305f7bfcbea"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/CjsWrappedNamespace.ts.txt",
+      "bytes": 152,
+      "sha256": "133499814c206900d1ffbe259141c0a3554d2c509fc8fa2ea9303bc4da55fe04"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/CyclicFactory.cjs.txt",
+      "bytes": 138,
+      "sha256": "a369cc89d92cd2352462c85797a8c78f7d3bdb8ea1266d38f1567dd7876f02f7"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/EsmAliasChain.mjs.txt",
+      "bytes": 196,
+      "sha256": "c21d17863aae0ff869fb1e6fbd1d8c5fc7e112eac1a5745bd4ce189f51c59933"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/EsmDirect.mjs.txt",
+      "bytes": 156,
+      "sha256": "23908284086256c84ffe79b79638be8875570d074ef2f9b23788538cdbc075dc"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/EsmFactoryAlias.mjs.txt",
+      "bytes": 178,
+      "sha256": "413a32288cb13b4252bb7b823dac1ce03081304ffc697e0e9e55945f90c0ba10"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/EsmNamespaceAlias.mjs.txt",
+      "bytes": 171,
+      "sha256": "b4e673cc6a34af06774c853d53ba70252ddd772500cf97ff11784ba2d02a968f"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/EsmNamespaceEscape.mjs.txt",
+      "bytes": 127,
+      "sha256": "0648099b2e8765ff3690e9f2fd53d601f8aca46207a09a038225cbdd24ff4e79"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/ForeignRequire.cjs.txt",
+      "bytes": 165,
+      "sha256": "8072ee32fa3d323a58a8831d621a457fa4889cbe7be97128804d86e8993c4f94"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/GlobalRequireWrite.cjs.txt",
+      "bytes": 154,
+      "sha256": "efa6688a66c7c96a334dabc24f6790716924c63546ed7fe268c01ad24dd3ac18"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/MacroAliases.mjs.txt",
+      "bytes": 276,
+      "sha256": "5f5bd1049fd8fec1b23875182e20897d6a8add9f7e9ff067215191f295954c04"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/NamespaceLoopWrites.cjs.txt",
+      "bytes": 289,
+      "sha256": "ab2f30e16a49e00b93d7074fb366992cce93d96c1a8cba6f1e09711ad7cbdcf4"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/NamespaceWrites.cjs.txt",
+      "bytes": 570,
+      "sha256": "670d02ccca2818273d1bae84c84d2ca46273d7b0ab4708888b925e7c68adf64f"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/OtherLoadWrites.cjs.txt",
+      "bytes": 165,
+      "sha256": "0a2565d28eee0bffd29f524861b8d258cabadbad6c102c89a3b26c297b143b3d"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/ReassignedFactory.cjs.txt",
+      "bytes": 208,
+      "sha256": "53b6bf02167706c20b48cd693c0501e7662c23fb70cd69cfa3bca2939534db74"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/ShadowedNamespace.cjs.txt",
+      "bytes": 237,
+      "sha256": "08e00e0eb6d8e299f03d8ccb5dff1b853a5fb2be8b40531456d68896e38c779f"
+    },
+    {
+      "path": "payload/fixtures/linter-cjs/ShadowedRequire.cjs.txt",
+      "bytes": 232,
+      "sha256": "df16dc20b90c247eae39681e73da91bb0fde336640743d299a73594b98dcb549"
+    },
+    {
+      "path": "payload/fixtures/linter-props/ArrayMutation.ts.txt",
+      "bytes": 151,
+      "sha256": "cceebc089924010f4abe38c13e470ab6a0b94ac909fb54a574d0c03288da1cbc"
+    },
+    {
+      "path": "payload/fixtures/linter-props/BareConfig.ts.txt",
+      "bytes": 132,
+      "sha256": "e7522830580f60414384f96c90bf2aade70a6882e1d65aeded44210a73bbf285"
+    },
+    {
+      "path": "payload/fixtures/linter-props/CallbackSink.ts.txt",
+      "bytes": 153,
+      "sha256": "e38dde1c8477d7e10f6aff4034077b00ba6d243013da2f0ff239315001c31cef"
+    },
+    {
+      "path": "payload/fixtures/linter-props/DestructuredDeep.tsx.txt",
+      "bytes": 179,
+      "sha256": "45fe0b88bff8eb0871a73ffbc05e3d4935e2d56b4ea3bb382fb51d16632bc661"
+    },
+    {
+      "path": "payload/fixtures/linter-props/EscapedImport.tsx.txt",
+      "bytes": 192,
+      "sha256": "3e91454613b1c1ef2633fec6e1b6f4ea4a2a6139f13a06bea29af532f71f09d9"
+    },
+    {
+      "path": "payload/fixtures/linter-props/ForeignNamespace.tsx.txt",
+      "bytes": 185,
+      "sha256": "524a7e820c5d4f5b35d6c104887829f2e3fa6a4088649767cc015de2f4e26ce7"
+    },
+    {
+      "path": "payload/fixtures/linter-props/LocalNamespace.tsx.txt",
+      "bytes": 192,
+      "sha256": "2cf8cf76a91c92ca74653c65630cc1d737779b0e31261aeb8b79ad863ceb2270"
+    },
+    {
+      "path": "payload/fixtures/linter-props/NamedComponent.tsx.txt",
+      "bytes": 192,
+      "sha256": "1543cec3de9846af61532a82f3caea4faee5ce7070c6c22252d1d8285c9b1f60"
+    },
+    {
+      "path": "payload/fixtures/linter-props/Namespace.tsx.txt",
+      "bytes": 173,
+      "sha256": "d701cd2a304ba9bb6e1a69622836532a7da946e44200816b24865c88588823f8"
+    },
+    {
+      "path": "payload/fixtures/linter-props/NonVueSetup.tsx.txt",
+      "bytes": 202,
+      "sha256": "7e94ccfe730e03f897f8421aa542bfffe35e4e03c99a6df1dfe5e720218127bf"
+    },
+    {
+      "path": "payload/fixtures/linter-props/PlainModule.ts.txt",
+      "bytes": 149,
+      "sha256": "e5ccdc449ce971cf1876a1424ed8371e2dcb0b1fd69fb1662d286fa2da77fb45"
+    },
+    {
+      "path": "payload/fixtures/linter-props/QuotedNamespace.tsx.txt",
+      "bytes": 176,
+      "sha256": "d9ade11ba16e0c7a844f3f643fa319af9903f4452f2d547200a7771de187dd44"
+    },
+    {
+      "path": "payload/fixtures/linter-props/ReboundProps.tsx.txt",
+      "bytes": 166,
+      "sha256": "72f1d2917fd14b4be90316cd8f69a96fcb17af1f90b03a41ed446551f55fc643"
+    },
+    {
+      "path": "payload/fixtures/linter-props/ReboundValues.tsx.txt",
+      "bytes": 202,
+      "sha256": "f0967403920a212b6fd567f5f7d203492be90562e377390f50919614b775a1f4"
+    },
+    {
+      "path": "payload/fixtures/linter-props/RestCopy.tsx.txt",
+      "bytes": 241,
+      "sha256": "3ae60509f3fd93d61bca960778cf587beb0e4a456257ba49970e793be7529da4"
+    },
+    {
+      "path": "payload/fixtures/linter-props/RestDeep.tsx.txt",
+      "bytes": 218,
+      "sha256": "ae87c13a7c2c6cbba5d9e21a7c2fb7a4641bb305aa8c5a0842f6ac3fcdcf6ab3"
+    },
+    {
+      "path": "payload/fixtures/linter-props/ReviewChanged.tsx.txt",
+      "bytes": 346,
+      "sha256": "a7d8ff13007484f53b6dce2a5d9f3dcad960982cefa73e14bcd5d32f05576525"
+    },
+    {
+      "path": "payload/fixtures/linter-props/ReviewConst.tsx.txt",
+      "bytes": 212,
+      "sha256": "b202add72c8abb3df4f0533b03c816705d7769e4f043bc82b58d64f320a27234"
+    },
+    {
+      "path": "payload/fixtures/linter-props/ReviewNested.tsx.txt",
+      "bytes": 428,
+      "sha256": "0e62ed8cafd8c7dfafc43216d785b6abfe81cc2193306cd6389e4978a8e368b2"
+    },
+    {
+      "path": "payload/fixtures/linter-props/ReviewObject.vue.txt",
+      "bytes": 408,
+      "sha256": "85b6df2eb317de0e5e76725d2f4480f688de0d2e308c92f69f397dce3403cda2"
+    },
+    {
+      "path": "payload/fixtures/linter-props/ReviewSfcWrapped.vue.txt",
+      "bytes": 162,
+      "sha256": "fc38bd37ca2e99a3d2877ccb342e7defae49f835a4290f4ed9057cbf3d8aee9e"
+    },
+    {
+      "path": "payload/fixtures/linter-props/ReviewTyped.tsx.txt",
+      "bytes": 220,
+      "sha256": "055c90f03d1b6501e74ecf160e0b124bcb24f2f76298287b822bc49e33827e71"
+    },
+    {
+      "path": "payload/fixtures/linter-props/ReviewWrapped.tsx.txt",
+      "bytes": 218,
+      "sha256": "01d860ece2639e7d6fe60eb21618dbc48729f7bbb5694da8a9fc4981a816cadb"
+    },
+    {
+      "path": "payload/fixtures/linter-props/SameNameLocal.tsx.txt",
+      "bytes": 228,
+      "sha256": "de9922f67df9a23d0069b9adefb2f82e831fba6eaa3aed938cc2d460761a4fe8"
+    },
+    {
+      "path": "payload/fixtures/linter-props/SetupMutation.tsx.txt",
+      "bytes": 190,
+      "sha256": "cef2c76dc2291150496fd2357668f8c7aaccb8aa2807005d74d46ceb228dad2c"
+    },
+    {
+      "path": "payload/fixtures/linter-props/ShadowedProps.tsx.txt",
+      "bytes": 259,
+      "sha256": "f5f677e1c521598fb9ea8d8391095001aff20c182d9f0ccac0b38718a3699601"
+    },
+    {
+      "path": "payload/fixtures/linter-props/Shallow.tsx.txt",
+      "bytes": 226,
+      "sha256": "3dff3c8808377f8c404735f8b42adf66bb17f8abc545e1c084e26fbb66d9b855"
+    },
+    {
+      "path": "payload/fixtures/linter-review/MarkedComponent.ts.txt",
+      "bytes": 101,
+      "sha256": "3f558973e471cea3c7aef8d6d79e6752a80e6afaacef5af2a1f82f28052ecbff"
+    },
+    {
+      "path": "payload/fixtures/linter-review/Mixed.ts.txt",
+      "bytes": 135,
+      "sha256": "707786ca69824282a8c4a59025360826001ab3fb97d1f24b0810e97bff5210ad"
+    },
+    {
+      "path": "payload/fixtures/linter-review/OrdinaryConfig.ts.txt",
+      "bytes": 67,
+      "sha256": "c5fcf8366cf5e207e2e63aa7efa9360c7d93caa2ce9ee3b43367fd34f768331b"
+    },
+    {
+      "path": "payload/fixtures/linter-review/ReviewAlias.ts.txt",
+      "bytes": 542,
+      "sha256": "22a26b0eed3308a198128672c029d4504db46d8ea824f61090aed2ab13a23344"
+    },
+    {
+      "path": "payload/fixtures/linter-review/ReviewApp.ts.txt",
+      "bytes": 198,
+      "sha256": "ae8aa1ac842361b3e67a4e97cfc0a11945eeb17d5a52b3dd79205bc5a73770fb"
+    },
+    {
+      "path": "payload/fixtures/linter-review/ReviewRegistry.ts.txt",
+      "bytes": 285,
+      "sha256": "f8eaa08d3420e2417122f93b595f3f3d4389bda1f0fa5071e4ef18d9df43e1ee"
+    },
+    {
+      "path": "payload/fixtures/linter-review/ReviewStable.ts.txt",
+      "bytes": 370,
+      "sha256": "6f591b85dc09be55970a20ca6f015cb3c327f137832e89ec7dc3189a5fae18e3"
+    },
+    {
+      "path": "payload/fixtures/linter-review/SetupConfig.vue.txt",
+      "bytes": 140,
+      "sha256": "6a2bd16cccf5b5c2eb94500b531534c1a08593f2c9720e6321260c449e25c9dc"
+    },
+    {
+      "path": "payload/fixtures/mapper-required-props/src/Missing.vue.txt",
+      "bytes": 169,
+      "sha256": "2fa3c44cab4d3fe92ed135d638c664625c13f8b2f1b4f495f484ce2555717edd"
+    },
+    {
+      "path": "payload/fixtures/mapper-required-props/src/Spread.vue.txt",
+      "bytes": 174,
+      "sha256": "07e840ed685c48903d3d38134b1e8b8d4799d60c5a5c48b0270ceba4e4e99a14"
+    },
+    {
+      "path": "payload/fixtures/mapper-required-props/src/Valid.vue.txt",
+      "bytes": 180,
+      "sha256": "37674a52df25fc47ccafafe4d9da9be109a609b7441b42d25dd20d1a8ed8d403"
+    },
+    {
+      "path": "payload/fixtures/mapper-required-props/tsconfig.json.txt",
+      "bytes": 201,
+      "sha256": "a89acccf06397ccf9b24f37274614ddc46a81aac6c9d577fc616f41998e6ed7a"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/BareJsSlots.vue.txt",
+      "bytes": 97,
+      "sha256": "986c1b643aa670a1f00ecb494ff7fe1fba2af4bd574d5f2325623e0662cbf35d"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/BareSlots.vue.txt",
+      "bytes": 132,
+      "sha256": "3c4dea03328aff91d4989d9ac7216ddbd850ac6daeefb7919b068cd85a9cbb8a"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/BareUnboundSlots.vue.txt",
+      "bytes": 107,
+      "sha256": "8001665ef4f99e1c886bcad3c75d65ef81cc2eb8d03adc1a8d5cbe99d7875ee0"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/Dependent.vue.txt",
+      "bytes": 199,
+      "sha256": "4610ceb898ab770ffb14afd3995c65b6b15f4e039b3b2d4c7a244efafbadcf5d"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/DependentConditional.vue.txt",
+      "bytes": 280,
+      "sha256": "19f22072ded8c239783173dc7b7754c7c78f8bdfb276a7be6734ff1604398637"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/DependentOpen.vue.txt",
+      "bytes": 240,
+      "sha256": "7a7b87eafa87e2e409b5f91eb32066b23975b9b193ae3efd9a94edada7ea81b5"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/DependentTemplate.vue.txt",
+      "bytes": 232,
+      "sha256": "038b20b168d07ebf655b6d2c2de9f4025199770865480843bcf41811bb8070b0"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/Dynamic.vue.txt",
+      "bytes": 156,
+      "sha256": "b5aa3c1e18dbd4982e91da6bdd7b5c6e434fbeb1bf24041a5bea6c976aa47edb"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/EmptySlots.vue.txt",
+      "bytes": 111,
+      "sha256": "0dc4d98cb9ddf8cc38c579e46cf395307096d5c9c70b189cf852f4dcd066ef60"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/GenericConcrete.vue.txt",
+      "bytes": 127,
+      "sha256": "db97126085737f3319f74bbc2cb49801ee958b3161faede60fa323dd47dbec03"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/GenericPayload.vue.txt",
+      "bytes": 188,
+      "sha256": "d5ed67cf9553ed363375e998a36aa52f54b61e0de58536d6df077d50f5552489"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/HelperBound.vue.txt",
+      "bytes": 210,
+      "sha256": "788a1e6e1d8d8b84880622e0d757d024acaa043f7a5543b7a6a807ebd7ca119e"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/HelperFunction.vue.txt",
+      "bytes": 209,
+      "sha256": "61a70a707b82126e64c016c5423fc8a6598d52178cddc034b24b195e1e6f4288"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/HelperName.vue.txt",
+      "bytes": 193,
+      "sha256": "883c7163a7e6b230a6ae2d1c23055e9cd89f98110cfa7b896da6506dd2802b1a"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/HelperPayload.vue.txt",
+      "bytes": 210,
+      "sha256": "83a89ae09380030fc548c2ddc0e63bde903901fcfec6b858783d7f1929a3b96c"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/ImplicitDefault.vue.txt",
+      "bytes": 104,
+      "sha256": "11cf4f158802575337a652ccac0f86f66308f0f76014647abf860d32cf6ae870"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/ImplicitDefaultPayload.vue.txt",
+      "bytes": 139,
+      "sha256": "ff64994c0e3f994b46b4a9b3a9001d02e19815b6893f9385b2965dc1a1086e01"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/ImplicitDefaultPayloadInvalid.vue.txt",
+      "bytes": 140,
+      "sha256": "eff8bb8fb31f212a7ce05cdee2bf75523c7123f9145ad273d95813c1f0579879"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/ImplicitHeaderOnly.vue.txt",
+      "bytes": 103,
+      "sha256": "73a9f67934e6a8296f8590028ede12684f6a43b5275b82835f9586e6054954e7"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/ImplicitHeaderOnlyPayload.vue.txt",
+      "bytes": 138,
+      "sha256": "9ea262b877fe71583ab8867a7dc1f1ab5465f67e2ccf2c75a7edde73accfe2df"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/LiteralKeys.vue.txt",
+      "bytes": 165,
+      "sha256": "778ebbdfaa6b26f10fd5d7803f6b18237d6ad7130c0c113fa569029a5ef224f7"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/LiteralKeysInvalid.vue.txt",
+      "bytes": 163,
+      "sha256": "4f2eaacabc0bee9f94fee735afece0e3080fc005d4ced122936c08ceec395ae0"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/Mapped.vue.txt",
+      "bytes": 289,
+      "sha256": "ff2681756266281bf822c3b75eff0b1921f71f6eaf26e0e09d53db6e7f20e46a"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/MappedBound.vue.txt",
+      "bytes": 303,
+      "sha256": "2b0e9b9025415504b79b371387b199a867ed694ed80b0a480014b2f7945c0c8a"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/MappedDefault.vue.txt",
+      "bytes": 309,
+      "sha256": "e1e0c9e23fa8c9b61db72456a8b769df7d0a848164daf0bc76a98542467ddbff"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/MappedInvalid.vue.txt",
+      "bytes": 291,
+      "sha256": "80c7c5553772087d961ad021e1ab76eec2016e5d15421b36464e604f53ac9dce"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/MappedOpen.vue.txt",
+      "bytes": 277,
+      "sha256": "07788f11d3531c41d0bfa7c56795be06e5faed98d978244f7801964b5a9d019e"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/MappedOpenInvalid.vue.txt",
+      "bytes": 279,
+      "sha256": "db7a02eec377bf7018f36f9d9d8574ea96b67958572d08d6608e9cca5fac3f70"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/MappedShape.vue.txt",
+      "bytes": 283,
+      "sha256": "b851ec2744fdcabdaff0134f75755ba5b8f3af7b395676b904825f4cf72a4754"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/MappedUnknown.vue.txt",
+      "bytes": 276,
+      "sha256": "cc35a2ac7dc18478abe44c28c2f7507181104ecc527ad2bb551fdb0d71feb914"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/Numeric.vue.txt",
+      "bytes": 200,
+      "sha256": "5da3555ba9c04daf05087a1533c34df10705548cd50a05e6d62bcbe0c0b83ba2"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/NumericIndex.vue.txt",
+      "bytes": 535,
+      "sha256": "960b6037c87bd8fbd1341349f7d7b09f44679715dce86962897711b56f2bd382"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/StringIndex.vue.txt",
+      "bytes": 432,
+      "sha256": "8fb37e430ad8e3fb422134da70e6551ec0b58dfa86f902086c270aab4807ec3e"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/Unknown.vue.txt",
+      "bytes": 115,
+      "sha256": "fec9473a853628ef903912dfe5f9c0ed19a84a238dd97455ee07ae522a5ac36c"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/Untyped.vue.txt",
+      "bytes": 42,
+      "sha256": "ce4eb368b377a793cffced9a8b5dfdd89a953402b16730897c419d7b6437f87d"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/src/Valid.vue.txt",
+      "bytes": 118,
+      "sha256": "b195b560ccf6a6fe53c31b1bb50700af9e783d6615bddefe4186fe9ed29f5777"
+    },
+    {
+      "path": "payload/fixtures/mapper-slot-name/tsconfig.json.txt",
+      "bytes": 202,
+      "sha256": "8e62e162d89e04243f681bb0647808ece263fc82c7aec54b5ed00c51499897ef"
+    },
+    {
+      "path": "payload/fixtures/model/DuplicateDefault.vue.txt",
+      "bytes": 135,
+      "sha256": "f00567b515f3f85b372221e842549c44c4c43b44dd2c92b580222d48d53d5049"
+    },
+    {
+      "path": "payload/fixtures/model/DuplicateExplicitDefault.vue.txt",
+      "bytes": 147,
+      "sha256": "8a5b163f2889b0dd44bf187336623d85c7ff1f1244d146c192513c6fba38f5a5"
+    },
+    {
+      "path": "payload/fixtures/model/DuplicateNamed.vue.txt",
+      "bytes": 149,
+      "sha256": "ff5aef45f7be7fc23498848cee15bc54d974c59d033d3e9e91ae1451fb53ed89"
+    },
+    {
+      "path": "payload/fixtures/model/Layout.vue.txt",
+      "bytes": 150,
+      "sha256": "cf30fce4b62f5a5655c791806b1b33c060465558882b1c9af928e8a89f092995"
+    },
+    {
+      "path": "payload/fixtures/model/module.expected.txt",
+      "bytes": 858,
+      "sha256": "52807a4c22adf3fa5cd3e4beaa1072786907d1b15ef4653dd1bc7bd4dd3d348d"
+    },
+    {
+      "path": "payload/fixtures/shadowed-object-assign/Ambient.vue.txt",
+      "bytes": 149,
+      "sha256": "cc76d664c234e9d7c81a3386ea9631904f3607a88dca22be5ee928144e53c92f"
+    },
+    {
+      "path": "payload/fixtures/shadowed-object-assign/Erased.vue.txt",
+      "bytes": 143,
+      "sha256": "d5829fc7b23df88402d32460e7b578721e541398c954037fcd7fa74339f773c6"
+    },
+    {
+      "path": "payload/fixtures/shadowed-object-assign/Imported.vue.txt",
+      "bytes": 134,
+      "sha256": "8bcfc71ef1bbacb126fa4dedfca68502bade8fef1cd7e0d728e862a6faf3ac83"
+    },
+    {
+      "path": "payload/fixtures/shadowed-object-assign/Macro.vue.txt",
+      "bytes": 130,
+      "sha256": "fd01ac2a2db7e84b7ef8a28e3932797b671a5c7350f6117aca59bb6794758e98"
+    },
+    {
+      "path": "payload/fixtures/shadowed-object-assign/Options.vue.txt",
+      "bytes": 171,
+      "sha256": "29429bd8f755d1eace73390b83b27cbe1bb61a45cc30e0a95e0ad294b204857f"
+    },
+    {
+      "path": "payload/fixtures/shadowed-object-assign/Scoped.vue.txt",
+      "bytes": 398,
+      "sha256": "3b127bc8d1864baf10eddcc6c0f3a8b07fa2a121cfafa01af6ea56fcd4bc4c72"
+    },
+    {
+      "path": "payload/fixtures/singleton/DuplicateEmits.vue.txt",
+      "bytes": 119,
+      "sha256": "9da7a6fc44876add09ee467a9af54ec4864706d30e354bdc04246766b170fb31"
+    },
+    {
+      "path": "payload/fixtures/singleton/DuplicateExpose.vue.txt",
+      "bytes": 107,
+      "sha256": "ddf3cd687fe35a0ff12811ee097d1d93d0f48c0ec27678df4efcdc56230bb41f"
+    },
+    {
+      "path": "payload/fixtures/singleton/DuplicateOptions.vue.txt",
+      "bytes": 119,
+      "sha256": "93f8fb2e22924ff9ae79c17432e0c51d2999a5f30f1d201b525ed6442e979853"
+    },
+    {
+      "path": "payload/fixtures/singleton/DuplicateSlots.vue.txt",
+      "bytes": 100,
+      "sha256": "4e05010ad4e770059e9be36528f4ee687512edcb94496894b278cf0e210a9d49"
+    },
+    {
+      "path": "payload/io.mjs",
+      "bytes": 3560,
+      "sha256": "47e482f0e263a1f545341db7f9c9cd2a514eb0e6f18a9e3b1b5bca7bf4a31b07"
+    },
+    {
+      "path": "payload/manifest.json",
+      "bytes": 29287,
+      "sha256": "51fe0eb5ec1efa3621c129da66d8262d623f4c3229a6b36d47464d9664d9db9f"
+    },
+    {
+      "path": "payload/mapper-name-observe.mjs",
+      "bytes": 1446,
+      "sha256": "3fdd4b02471d59695c1c14e905cc342b24565f7fe259662589e2b539b41f1281"
+    },
+    {
+      "path": "payload/mapper-observe.mjs",
+      "bytes": 1111,
+      "sha256": "06d980cbd519b9542736258e52d8c6932976896219366651bbe6deccd4ce592d"
+    },
+    {
+      "path": "payload/owner-runners/arrow.mjs",
+      "bytes": 3727,
+      "sha256": "5e4a341d585d844a3e9d0a66038def1ad53d97c1abb34689f26f648d15e7f335"
+    },
+    {
+      "path": "payload/owner-runners/cjs.mjs",
+      "bytes": 3562,
+      "sha256": "0fbaef5e5b2039e636cc5278c0a367a4b44b035414759d5ad972a045c791487d"
+    },
+    {
+      "path": "payload/owner-runners/props.mjs",
+      "bytes": 6027,
+      "sha256": "2005384ee5efa76667fa6f438783e47269f6706dcdf3a0cdb06de8fc4ce275e5"
+    },
+    {
+      "path": "payload/owner-runners/review.mjs",
+      "bytes": 3088,
+      "sha256": "126e1c60e9f6d8705d819f08be689912072436ec97c04cbc9c7ff406c83df243"
+    },
+    {
+      "path": "payload/prepared.json",
+      "bytes": 1885,
+      "sha256": "8a0bf25a20057b757f06e254c32b977d6c258a3c9173113af45cb3d3d1e0858e"
+    },
+    {
+      "path": "payload/provenance/capture-child.mjs.txt",
+      "bytes": 2050,
+      "sha256": "10ee6ac940e4772782021c77534cfaa0430971e7f7a6e079007a94ba988eb4af"
+    },
+    {
+      "path": "payload/provenance/compiler-observe.mjs.txt",
+      "bytes": 2952,
+      "sha256": "889ba0fbdae4f5a1032b0b172ffa1fd2ac53af948af14288bae48449781c693d"
+    },
+    {
+      "path": "payload/provenance/css-observe.mjs.txt",
+      "bytes": 3251,
+      "sha256": "2950153bf7bb318eb88e53b6c5ce0ac1d4b1c4cbcf445cd876269484a7cd8b0f"
+    },
+    {
+      "path": "payload/provenance/mapper-observe.mjs.txt",
+      "bytes": 2479,
+      "sha256": "a9e877dca431de572fd8b119189b50dbc4938a6d84dad7912f7a2e7a18227443"
+    },
+    {
+      "path": "payload/run.mjs",
+      "bytes": 7706,
+      "sha256": "833d136a3c1549c9c5baf645dd4da222243858c7783aff88788159f5003e84bb"
+    },
+    {
+      "path": "payload/source-pins.json",
+      "bytes": 67238,
+      "sha256": "e8e7be65a70bd3d2d72d50e12447e1df9ee5da866ff6648bc8b598e74f7d3b0a"
+    },
+    {
+      "path": "pins.json",
+      "bytes": 1712,
+      "sha256": "dab20b9ca0ddef3269d91c678d45627fd481c138bf47d7f7933b7bd4c71243b5"
+    },
+    {
+      "path": "run.mjs",
+      "bytes": 6542,
+      "sha256": "08d4a160e66df4f36e3fba6a9cbdf0e317a35e07372d8ea61856c61c918a124f"
+    },
+    {
+      "path": "validate.mjs",
+      "bytes": 5286,
+      "sha256": "c7f7e3d3925690561634b57b1d96a14eb2cd2613790c04ef8e00f6ddabb2b42b"
+    },
+    {
+      "path": "validate.test.mjs",
+      "bytes": 8986,
+      "sha256": "0bf98cfbe9fe51dbff81308d7f31f191571bea549482081033c944ab953d2e39"
+    }
+  ]
+}

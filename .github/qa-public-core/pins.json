@@ -1,0 +1,40 @@
+{
+  "schema": "vize.public-core.pins.v1",
+  "state": "PREPARED_NOT_EXECUTED",
+  "requiredAncestors": {
+    "linter14435": "9601f0a1503d22e6224e7cde60d2c67117cd1e79",
+    "props14448": "2e7720d56f9b03d68bc515d7c8d5f415d549a35a",
+    "arrow14462": "418ec59bcccc61a57874c0515de4b96c1633a058",
+    "cjs14463": "36291d17eba9d9d80b245b3bef283df47b307bff",
+    "singleton14460": "68e7358a167df39e0b80e370743e36ba5747ea71",
+    "model14468": "d448e558835520ac9989852a6022fc24139b4b2c",
+    "css14457": "3248fc6b041cc1b009d30d354e6faa4371d7a1ff",
+    "required14436": "c255503fa2b3fa2c8d55e8b39fd05c61b8e53fba",
+    "slotName14441": "dbb19af6602df6f651b6b17e5ed631a1005f72ba"
+  },
+  "betaSdk": {
+    "name": "@typescript/typescript-linux-x64",
+    "version": "7.1.0-beta",
+    "relativeExecutable": "lib/tsc",
+    "bytes": 24522912,
+    "sha256": "a183b1956edbe7e7d98f2249858eedf2d8a9790809cc4909db1276e202faaa70",
+    "mode": 493,
+    "versionOutput": "Version 7.1.0-beta\n",
+    "upstreamGitHead": "3e9236361fa97a9e6c685f4833ac457ae2d8c50a"
+  },
+  "fixedDependencyVersions": {
+    "vue": "3.5.45",
+    "@vue/compiler-ssr": "3.5.45",
+    "@vue/server-renderer": "3.5.45",
+    "typescript": "7.1.0-beta",
+    "@typescript/typescript-linux-x64": "7.1.0-beta",
+    "lightningcss": "1.33.0"
+  },
+  "payloadReference": {
+    "manifestSha256": "51fe0eb5ec1efa3621c129da66d8262d623f4c3229a6b36d47464d9664d9db9f",
+    "sourcePinsSha256": "e8e7be65a70bd3d2d72d50e12447e1df9ee5da866ff6648bc8b598e74f7d3b0a",
+    "cohorts": 8,
+    "observations": 74
+  },
+  "betaProfileBoundary": "Standard exact NPM7.1.0-beta executable, not stock7.0.2 or customGo77dd. No SDK source attestation is implied by the Vize native producer receipt."
+}

@@ -1,0 +1,95 @@
+{
+  "schema": "vize.publishedPropsFullAcceptance.prepared.v1",
+  "publicExecuted": false,
+  "acceptancePassed": false,
+  "qualification": false,
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "sourceRevision": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c",
+  "requiredPackages": {
+    "@vizejs/native": "EXACT_VERSION_ARGUMENT",
+    "vize": "EXACT_VERSION_ARGUMENT",
+    "vue": "3.5.35",
+    "@vue/server-renderer": "3.5.35",
+    "typescript": "6.0.3",
+    "@pkl-community/pkl": "0.30.2"
+  },
+  "fixtures": [
+    {
+      "path": "fixtures/modes.vue3.5.35.json.txt",
+      "source": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c:tests/_fixtures/differential/compiler/props-destructure-disabled/modes.vue3.5.35.json.txt",
+      "bytes": 88068,
+      "sha256": "5c8804d9ef5b7d4af11466737978ca3510830e21f0ebdb82e757eda23647ed22",
+      "gitObject": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c:tests/_fixtures/differential/compiler/props-destructure-disabled/modes.vue3.5.35.json.txt",
+      "gitObjectBytesVerified": true
+    },
+    {
+      "path": "fixtures/Layout.vue.txt",
+      "source": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c:tests/_fixtures/differential/compiler/props-destructure-disabled/Layout.vue.txt",
+      "bytes": 122,
+      "sha256": "6fc51e59b41c419588dfe836893e2e50428743bee672720b9767f327612b1965",
+      "gitObject": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c:tests/_fixtures/differential/compiler/props-destructure-disabled/Layout.vue.txt",
+      "gitObjectBytesVerified": true
+    },
+    {
+      "path": "fixtures/module.expected.txt",
+      "source": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c:tests/_fixtures/differential/compiler/props-destructure-disabled/module.expected.txt",
+      "bytes": 602,
+      "sha256": "ad5de310964f873b8b95eb441de12fde6eec53834128e6d37841969dee4808e0",
+      "gitObject": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c:tests/_fixtures/differential/compiler/props-destructure-disabled/module.expected.txt",
+      "gitObjectBytesVerified": true
+    },
+    {
+      "path": "fixtures/vite.config.mjs.txt",
+      "source": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c:tests/_fixtures/differential/compiler/props-destructure-disabled/vite.config.mjs.txt",
+      "bytes": 79,
+      "sha256": "c03a40c7ac46755916ba4fecc11ac6d814c61dabf31e5bbc074adf16af1cdcb3",
+      "gitObject": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c:tests/_fixtures/differential/compiler/props-destructure-disabled/vite.config.mjs.txt",
+      "gitObjectBytesVerified": true
+    },
+    {
+      "path": "fixtures/README.md",
+      "source": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c:tests/_fixtures/differential/compiler/props-destructure-disabled/README.md",
+      "bytes": 4858,
+      "sha256": "6b854e2be5cb18823678cfbde1336c9cf3cb850815c03990df450abea5164fa2",
+      "gitObject": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c:tests/_fixtures/differential/compiler/props-destructure-disabled/README.md",
+      "gitObjectBytesVerified": true
+    },
+    {
+      "path": "fixtures/stock-capture-source.ts.txt",
+      "source": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c:tests/tooling/props-destructure-modes-vue-reference.test.ts",
+      "bytes": 8297,
+      "sha256": "318413124b02d12053114da3137f9bade196a12edf0bd6756a3f036ed538fcee",
+      "gitObject": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c:tests/tooling/props-destructure-modes-vue-reference.test.ts",
+      "gitObjectBytesVerified": true
+    }
+  ],
+  "publicNativeExports": [
+    "compileSfc",
+    "compileSfcBatch",
+    "compileSfcBatchWithResults",
+    "compileSfcBatchForTargets"
+  ],
+  "notes": [
+    "compileSfcBatch is the public stats-only glob route; no internal cache API is assumed.",
+    "Only stock sources, refusal classes and runtime HTML are used as independent expectations; stock compiled JavaScript is never executed or transplanted.",
+    "The 602-byte original module is an observed source-CLI code golden. Other stable facets are contract assertions and cross-route comparisons, not fabricated full native goldens.",
+    "No install, build, dispatch, published package execution or baseline/fixed public cohort was performed while preparing this payload.",
+    "Dedicated vize.config.pkl remains unsupported; supported explicit serialized-config.pkl is evaluated against the installed vize/pkl/vize.pkl schema."
+  ],
+  "requiredNode": "24.14.0",
+  "validationPerformed": [
+    "JavaScript syntax checks only; no imports or public package execution"
+  ],
+  "negativeMetadataContract": {
+    "basis": "source-inspected, not a fabricated observed native golden",
+    "sourceRevision": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c",
+    "singleError": "template/script hashes present; style hash absent for these no-style inputs; complete result repeats byte and structure identically",
+    "batchAndTargetError": "templateHash/styleHash/scriptHash explicitly undefined; all other declared stable facets equal single",
+    "sourceFiles": [
+      "crates/vize_vitrine/src/napi/sfc/compile.rs",
+      "crates/vize_vitrine/src/napi/sfc/batch_results.rs",
+      "crates/vize_vitrine/src/napi/sfc/batch_targets/file.rs",
+      "crates/vize_croquis/src/sfc/types.rs"
+    ]
+  }
+}

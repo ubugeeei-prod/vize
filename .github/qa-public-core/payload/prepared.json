@@ -1,0 +1,51 @@
+{
+  "schema": "vize.public-core-fixed.preparation.v1",
+  "state": "PREPARED_NOT_EXECUTED",
+  "version": null,
+  "candidate": null,
+  "releaseSource": null,
+  "sourceFullQualification": null,
+  "officialCutAuthorization": null,
+  "publicGreen": null,
+  "cohorts": 8,
+  "expectedObservations": 74,
+  "baselineFixtureFiles": 90,
+  "cm41InputFiles": 37,
+  "copiedOriginalOwnerFiles": 4,
+  "copiedCaptureAdapters": 4,
+  "copiedFileHashesVerified": 139,
+  "sourcePinsSha256": "e8e7be65a70bd3d2d72d50e12447e1df9ee5da866ff6648bc8b598e74f7d3b0a",
+  "localValidation": {
+    "pureMetadataTests": 6,
+    "passed": 6,
+    "failed": 0,
+    "syntaxFiles": 19,
+    "syntaxPassed": 19,
+    "sourceLineCap": 500
+  },
+  "productOrSdkExecution": 0,
+  "install": 0,
+  "build": 0,
+  "download": 0,
+  "push": 0,
+  "dispatch": 0,
+  "archiveProcessing": 0,
+  "boundary": "Prepared code and normal text fixtures only; external reviewed exact public-provider authentication and execution approval required.",
+  "topologySuccessor": {
+    "previousManifestSha256": "ba9fe23fa1dec2612f5ee01e232f361b6cec6de2576566cad266ca73b4242bc2",
+    "previousPreparationRejectedBeforeExecution": true,
+    "reason": "Authenticate the JS launcher and dispatcher as separate public typescript members, independently of the pinned platform executable.",
+    "sourceOnlyTopologyEvidence": [
+      {
+        "file": "public-typescript-71-command-topology.json",
+        "sha256": "c38f1f6dc7d8e4570791491f5eafa8ca9fb536210bd3354c8eff727f92d5c194",
+        "boundary": "Source-only read, not registry SRI, installed identity or execution proof."
+      },
+      {
+        "file": "public-typescript-71-dispatcher-topology.json",
+        "sha256": "dfe9a977117d5e46b96e72f4f67399d968bd7e1bc5e510e5484fa863ecc99bc7",
+        "boundary": "Source-only read, not registry SRI, installed identity or execution proof."
+      }
+    ]
+  }
+}

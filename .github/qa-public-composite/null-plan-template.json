@@ -1,0 +1,29 @@
+{
+  "schema": "vize.publicCompositeConsumerPlan.v1",
+  "repository": "ubugeeei-prod/vize",
+  "version": null,
+  "candidate": null,
+  "source": null,
+  "profiles": {
+    "three": {
+      "text": null,
+      "sha256": null
+    },
+    "core": {
+      "text": null,
+      "sha256": null
+    },
+    "props": {
+      "text": null,
+      "sha256": null
+    },
+    "nuxt3": {
+      "text": null,
+      "sha256": null
+    },
+    "nuxt4": {
+      "text": null,
+      "sha256": null
+    }
+  }
+}

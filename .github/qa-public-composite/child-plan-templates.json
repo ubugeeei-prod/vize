@@ -1,0 +1,193 @@
+{
+  "three": {
+    "schema": "vize.publicConsumerCustodyPlan.v1",
+    "repository": "ubugeeei-prod/vize",
+    "version": "REPLACE_WITH_ACTUAL_PUBLIC_VERSION",
+    "candidate": "REPLACE_WITH_AUTHENTICATED_40_HEX_TAG_SHA",
+    "source": "REPLACE_WITH_AUTHENTICATED_40_HEX_SOLE_PARENT",
+    "release": {
+      "runId": "REPLACE_WITH_SUCCESSFUL_ORIGINAL_OFFICIAL_RELEASE_RUN",
+      "attempt": 1,
+      "workflowHead": "REPLACE_WITH_ACTUAL_RELEASE_WORKFLOW_40_HEX_HEAD",
+      "artifacts": {
+        "producerSource": {
+          "id": "REPLACE_WITH_ACTUAL_PRODUCER_SOURCE_ARTIFACT_ID",
+          "name": "release-producer-source-1",
+          "zipSha256": "REPLACE_WITH_REVIEWED_ACTUAL_ARTIFACT_ZIP_DIGEST"
+        },
+        "bindings": {
+          "id": "REPLACE_WITH_ACTUAL_LINUX_GNU_BINDINGS_ARTIFACT_ID",
+          "name": "bindings-x86_64-unknown-linux-gnu",
+          "zipSha256": "REPLACE_WITH_REVIEWED_ACTUAL_ARTIFACT_ZIP_DIGEST"
+        }
+      }
+    },
+    "registryObservedIntegrity": {
+      "vize": "REPLACE_WITH_OBSERVED_PUBLIC_EXACT_VERSION_SHA512_SRI",
+      "@vizejs/native": "REPLACE_WITH_OBSERVED_PUBLIC_EXACT_VERSION_SHA512_SRI",
+      "@vizejs/native-linux-x64-gnu": "REPLACE_WITH_OBSERVED_PUBLIC_EXACT_VERSION_SHA512_SRI"
+    },
+    "profiles": [
+      "node-wrapper-default702-call69",
+      "standalone-default702-completion10",
+      "standalone-go77dd-protocol7"
+    ],
+    "custodyBoundary": "Reviewed consumer plan; observed registry SRI is not a field asserted to exist in the official producer record"
+  },
+  "core": {
+    "schema": "vize.publicCoreConsumerCustodyPlan.v1",
+    "repository": "ubugeeei-prod/vize",
+    "version": null,
+    "candidate": null,
+    "source": null,
+    "release": {
+      "runId": null,
+      "attempt": null,
+      "workflowHead": null,
+      "artifacts": {
+        "producerSource": {
+          "id": null,
+          "name": null,
+          "zipSha256": null
+        },
+        "bindings": {
+          "id": null,
+          "name": "bindings-x86_64-unknown-linux-gnu",
+          "zipSha256": null
+        }
+      }
+    },
+    "registryObservedIntegrity": {
+      "vize": null,
+      "@vizejs/native": null,
+      "@vizejs/native-linux-x64-gnu": null,
+      "vue": null,
+      "@vue/compiler-ssr": null,
+      "@vue/server-renderer": null,
+      "typescript": null,
+      "@typescript/typescript-linux-x64": null,
+      "lightningcss": null
+    },
+    "cohorts": [
+      "linter-review-14435",
+      "linter-props-14448",
+      "linter-arrow-14462",
+      "linter-cjs-14463",
+      "compiler-singleton-model",
+      "formatter-css-14457",
+      "mapper-required-14436",
+      "mapper-name-14441"
+    ],
+    "custodyBoundary": "Reviewed core consumer plan; observed registry SRI is not a field asserted to exist in the official producer record"
+  },
+  "props": {
+    "schema": "vize.publicApplicationConsumerCustodyPlan.v1",
+    "repository": "ubugeeei-prod/vize",
+    "version": null,
+    "candidate": null,
+    "source": null,
+    "release": {
+      "runId": null,
+      "attempt": null,
+      "workflowHead": null,
+      "artifacts": {
+        "producerSource": {
+          "id": null,
+          "name": null,
+          "zipSha256": null
+        },
+        "bindings": {
+          "id": null,
+          "name": "bindings-x86_64-unknown-linux-gnu",
+          "zipSha256": null
+        }
+      }
+    },
+    "profile": "props",
+    "registryObservedIntegrity": {
+      "vize": null,
+      "@vizejs/native": null,
+      "@vizejs/native-linux-x64-gnu": null,
+      "vue": null,
+      "@vue/server-renderer": null,
+      "typescript": null,
+      "@pkl-community/pkl": null
+    },
+    "custodyBoundary": "Reviewed consumer plan; observed registry SRI is not a field asserted to exist in the official producer record"
+  },
+  "nuxt3": {
+    "schema": "vize.publicApplicationConsumerCustodyPlan.v1",
+    "repository": "ubugeeei-prod/vize",
+    "version": null,
+    "candidate": null,
+    "source": null,
+    "release": {
+      "runId": null,
+      "attempt": null,
+      "workflowHead": null,
+      "artifacts": {
+        "producerSource": {
+          "id": null,
+          "name": null,
+          "zipSha256": null
+        },
+        "bindings": {
+          "id": null,
+          "name": "bindings-x86_64-unknown-linux-gnu",
+          "zipSha256": null
+        }
+      }
+    },
+    "profile": "nuxt3",
+    "registryObservedIntegrity": {
+      "vize": null,
+      "@vizejs/native": null,
+      "@vizejs/native-linux-x64-gnu": null,
+      "@vizejs/nuxt": null,
+      "@vizejs/vite-plugin": null,
+      "nuxt": null,
+      "vue": null,
+      "@playwright/test": null,
+      "playwright": null
+    },
+    "custodyBoundary": "Reviewed consumer plan; observed registry SRI is not a field asserted to exist in the official producer record"
+  },
+  "nuxt4": {
+    "schema": "vize.publicApplicationConsumerCustodyPlan.v1",
+    "repository": "ubugeeei-prod/vize",
+    "version": null,
+    "candidate": null,
+    "source": null,
+    "release": {
+      "runId": null,
+      "attempt": null,
+      "workflowHead": null,
+      "artifacts": {
+        "producerSource": {
+          "id": null,
+          "name": null,
+          "zipSha256": null
+        },
+        "bindings": {
+          "id": null,
+          "name": "bindings-x86_64-unknown-linux-gnu",
+          "zipSha256": null
+        }
+      }
+    },
+    "profile": "nuxt4",
+    "registryObservedIntegrity": {
+      "vize": null,
+      "@vizejs/native": null,
+      "@vizejs/native-linux-x64-gnu": null,
+      "@vizejs/nuxt": null,
+      "@vizejs/vite-plugin": null,
+      "@nuxtjs/i18n": null,
+      "nuxt": null,
+      "vue": null,
+      "vue-router": null,
+      "typescript": null
+    },
+    "custodyBoundary": "Reviewed consumer plan; observed registry SRI is not a field asserted to exist in the official producer record"
+  }
+}

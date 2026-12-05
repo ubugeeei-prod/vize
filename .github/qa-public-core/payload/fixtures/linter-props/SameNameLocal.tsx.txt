@@ -1,0 +1,8 @@
+import { defineComponent } from 'vue'
+const props = { open: true }
+export default defineComponent({
+  props: { open: Boolean },
+  setup(componentProps) {
+    return () => <button onClick={() => { props.open = false }} />
+  }
+})
