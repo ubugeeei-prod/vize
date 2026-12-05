@@ -8,20 +8,22 @@ import shutil
 import subprocess
 import sys
 
+from capacity_sources import HEAD_HASHES as CAPACITY_FILES, capacity_sources, self_test as capacity_self_test
+
 from checks import (EXAMPLE, GENERATED, MAPPED_TEST, TARGET, actual_compiler, actual_executable,
                     actual_libtest_executable, build_environment, elf32, final_custody,
                     fresh_target, mapped32_receipts, ordinary_text_source, packet, self_test, unique_json)
 
 BASE = '70d043ca33307ce285157ed39a3f9ddc9bd62e4f'
 BASE_TREE = '758a0cbd41dbd82a67a58f3e24507a928c757430'
-HEAD = '672d7ef45ce3ce585748cf3bd45c4ec54112f48b'
-HEAD_TREE = '2a5f045ba5f169e59d4c1b72d3e9209cb986dca2'
+HEAD = '3838e7835178b41084763c0ed6df767e47dfea01'
+HEAD_TREE = '98c8189799e1722fcf44bf55cb54abf896673e1a'
 OBSERVER_HASH = 'a69885081228b94183bcce4213a9f4837038637779d0f9b3a5184cac5b80e6ba'
 ALLOCATOR_HASH = 'f5b126d4dc54a930e7b0c1877934887b2df5cab6cdb9f625bef9e4d22ba25e59'
 INPUT_HASH = '2a324c180b777e07aefd3426bf1ea709b163534c2beda3df3e3b52e59be815c8'
 PREFIX = 'tools/benchmarks/observations/tsrx-i686-functional/'
 WORKFLOW = '.github/workflows/tsrx-i686-functional.yml'
-OWN = [PREFIX + name for name in ['observe.py', 'checks.py', 'observer.rs', 'allocations.rs', 'fixtures.json']] + [WORKFLOW]
+OWN = [PREFIX + name for name in ['observe.py', 'checks.py', 'observer.rs', 'allocations.rs', 'fixtures.json']] + [WORKFLOW] + [PREFIX + 'capacity_sources.py']
 SNAPSHOT = ['Cargo.toml', 'Cargo.lock', '.cargo/config.toml', 'rust-toolchain.toml',
     'davinci/vize_l0/Cargo.toml', 'davinci/vize_l0/src/lib.rs',
     'davinci/vize_l0/src/string_builder/text_buf.rs', 'davinci/vize_l4/Cargo.toml',
@@ -34,8 +36,12 @@ SNAPSHOT = ['Cargo.toml', 'Cargo.lock', '.cargo/config.toml', 'rust-toolchain.to
     'davinci/vize_l4/src/targets/dom/artifact/buf/links.rs',
     'davinci/vize_l4/src/targets/dom/artifact/links/static_tree.rs',
     "davinci/vize_l4/src/targets/dom/artifact/buf/recorded_spans.rs",
+    'davinci/vize_l4/src/targets/dom.rs',
+    'davinci/vize_l4/src/targets/dom/artifact/buf/preamble.rs',
 ]
-HEAD_SNAPSHOT = ['davinci/vize_l4/src/write/document/partial.rs']
+HEAD_SNAPSHOT = ['davinci/vize_l4/src/write/document/partial.rs',
+    'davinci/vize_l4/src/targets/dom/render_capacity.rs',
+    'davinci/vize_l4/src/targets/dom/artifact/buf/preamble/capacity.rs']
 
 
 def sha(data):
@@ -117,6 +123,9 @@ def main():
             if side in staged:
                 for filename, digest in [('main.rs', OBSERVER_HASH), ('allocations.rs', ALLOCATOR_HASH)]:
                     check(side + '-' + filename, lambda root=root, filename=filename, digest=digest: sha((root / GENERATED / filename).read_bytes()) == digest)
+        for filename in HEAD_SNAPSHOT:
+            check('base-absent-source-' + filename, lambda filename=filename:
+                  not (base / filename).exists() and not (base / filename).is_symlink())
         for filename, digest in own.items():
             path = driver / Path(filename).name if filename != WORKFLOW else driver.parents[3] / WORKFLOW
             check(filename, lambda path=path, digest=digest: sha(path.read_bytes()) == digest)
@@ -165,20 +174,28 @@ def main():
                 snapshot(side, filename, 'sources')
         absent = git('base-partial-absent', base, 'ls-tree', '--name-only', BASE, '--', HEAD_SNAPSHOT[0])
         assert not absent.strip(), 'unexpected baseline requested-Mapped source'
+        for index, filename in enumerate(HEAD_SNAPSHOT[1:]):
+            absent = git('base-capacity-absent-' + str(index), base, 'ls-tree', '--name-only', BASE, '--', filename)
+            assert not absent.strip(), 'unexpected baseline capacity helper source'
+            assert not (base / filename).exists() and not (base / filename).is_symlink()
         manifest['baseAbsentSources'] = HEAD_SNAPSHOT
         git('ancestry', head, 'merge-base', '--is-ancestor', BASE, HEAD)
         for name in ['Cargo.toml', 'Cargo.lock', '.cargo/config.toml', 'rust-toolchain.toml', 'davinci/vize_l0/Cargo.toml', 'davinci/vize_l4/Cargo.toml']:
             assert (base / name).read_bytes() == (head / name).read_bytes(), 'changed build recipe: ' + name
         writer_path = 'davinci/vize_l4/src/write.rs'
         dom_path = 'davinci/vize_l4/src/lang/tsrx/dom.rs'
+        selected_dom, capacity_witness = capacity_sources(
+            {filename: (head / filename).read_bytes() for filename in CAPACITY_FILES}, HEAD, HEAD_TREE)
+        manifest['head64OnlyCapacitySourceWitness'] = capacity_witness
         original_text = ordinary_text_source(
             (base / writer_path).read_bytes(), (head / writer_path).read_bytes(),
-            (base / dom_path).read_bytes(), (head / dom_path).read_bytes())
+            (base / dom_path).read_bytes(), selected_dom)
         assert original_text['writerSha256'] == 'ad36f4d9c8a3e0b529910fbf840d196db55111b976ee741fa1d14abdc19bfaa7'
         assert original_text['domPrefixSha256'] == 'c286fe154e29029b01816c294a3de7b35efa7fe5172bfcd32785a726fd5f8f47'
         manifest['head32BitSourceWitness'] = {
             'kind': 'original-70d-compact-writer-and-ordinary-dom', 'reference': BASE,
-            'writerPath': writer_path, 'domPath': dom_path, **original_text}
+            'writerPath': writer_path, 'domPath': dom_path, **original_text,
+            'domInput': 'only exact pinned cfg64 capacity text excluded; raw sources/helpers fully hash-bound'}
         fixtures = unique_json((driver / 'fixtures.json').read_bytes()); assert len(fixtures) == 30
         inputs = []
         for name, size, digest in fixtures:
@@ -272,6 +289,7 @@ if __name__ == '__main__':
         raise RuntimeError('optimized Python would disable custody assertions')
     if sys.argv[1:] == ['--self-test']:
         self_test()
+        capacity_self_test()
     elif sys.argv[1:] == ['--binding']:
         head, tree = binding()
         print('head=' + head + '\ntree=' + tree)
