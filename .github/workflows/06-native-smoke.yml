@@ -296,14 +296,71 @@ jobs:
 
   selected-host-native-producer:
     if: github.event_name == 'workflow_dispatch' && inputs.host_only && inputs.target == 'darwin-arm64'
-    name: Selected native producer (darwin-arm64)
-    runs-on: blacksmith-12vcpu-macos-15
-    timeout-minutes: 30
-    strategy:
-      matrix:
-        include:
-          - runner: blacksmith-12vcpu-macos-15
-            target: darwin-arm64
-            msvc_arch: amd64
-    env: *native-host-env
-    steps: *native-host-steps
+    name: Temporary exact-source complete check snapshot replay
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 35
+    env:
+      NODE_OPTIONS: "--disable-warning=DEP0040 --disable-warning=DEP0169"
+      SNAPSHOT_CAPTURE_DIR: "/tmp/check-successor-current-${{ github.run_id }}-${{ github.run_attempt }}"
+      VIZE_TEST_BIN: ${{ github.workspace }}/target/ci/vize
+      VIZE_LSP_REQUIRE_SOURCE_BUILD: "1"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { persist-credentials: false }
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        with:
+          version: 1.8.0
+          node-version-file: "package.json"
+          cache: true
+          run-install: false
+      - name: Bind the original source and observer paths before installing anything
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$SNAPSHOT_CAPTURE_DIR"
+          git fetch --no-tags --depth=1 origin 25420d260b8c1aacb3c985be29f5beee07961afa
+          git diff --name-only 25420d260b8c1aacb3c985be29f5beee07961afa HEAD > "$SNAPSHOT_CAPTURE_DIR/observer-paths.txt"
+          git diff 25420d260b8c1aacb3c985be29f5beee07961afa HEAD > "$SNAPSHOT_CAPTURE_DIR/observer.patch"
+          git status --porcelain > "$SNAPSHOT_CAPTURE_DIR/status-before.txt"
+          test ! -s "$SNAPSHOT_CAPTURE_DIR/status-before.txt"
+          git rev-parse HEAD > "$SNAPSHOT_CAPTURE_DIR/observer-sha.txt"
+          node --version > "$SNAPSHOT_CAPTURE_DIR/node-version.txt"
+          vp --version > "$SNAPSHOT_CAPTURE_DIR/vp-version.txt"
+          node tests/tooling/support/check-successor-current-observation.mjs --verify-source
+      - name: Reuse the original full job's fixture hydration and frozen dependency installation
+        shell: bash
+        run: |
+          set -euo pipefail
+          . .github/actions/check-vue-parity/scripts/hydrate-fixtures-and-install-js-dependencies.sh
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: "1.100.0" }
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with: { wild-version: "0.9.0" }
+      - uses: ./.github/actions/setup-rust-sticky-cache
+        with:
+          key: vue-parity-oracle-observation
+          cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
+      - name: Build the original legacy producer for current snapshot checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --profile ci -p vize --features legacy
+          node tests/differential/build-receipt.ts --legacy
+          cp target/ci/vize.differential-build.json "$SNAPSHOT_CAPTURE_DIR/product-build-receipt.json"
+      - name: Run all four original current modules without changing their assertions
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tests/tooling/support/check-successor-current-observation.mjs
+          git status --porcelain > "$SNAPSHOT_CAPTURE_DIR/status-after.txt"
+          test ! -s "$SNAPSHOT_CAPTURE_DIR/status-after.txt"
+      - name: Preserve original expected values and raw observations without blessing references
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: check-successor-current-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ github.workspace }}/target/differential/check-snapshot-successors
+            /tmp/check-successor-current-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 14

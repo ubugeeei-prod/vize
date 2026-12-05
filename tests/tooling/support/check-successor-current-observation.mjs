@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+const root = fs.realpathSync(process.cwd());
+const source = "25420d260b8c1aacb3c985be29f5beee07961afa";
+const prHead = "ecb4d8eec145249f905fb3275dc755b7167c4f65";
+const self = "tests/tooling/support/check-successor-current-observation.mjs";
+const output = process.env.SNAPSHOT_CAPTURE_DIR;
+fs.mkdirSync(output, { recursive: true });
+const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+const save = (name, data) => fs.writeFileSync(path.join(output, name), `${JSON.stringify(data, null, 2)}\n`);
+const roles = ["compiler-macros", "style-preprocessors", "typecheck-errors", "vue2-elm-js-mixin"];
+const targets = roles.map((id) => `tests/snapshots/check/${id === "vue2-elm-js-mixin" ? "vue2-elm" : id}.ts`);
+if (process.argv.includes("--verify-source")) {
+ const changed = git("diff", "--name-only", source, "HEAD").split("\n").filter(Boolean).sort();
+ assert.deepEqual(changed, [".github/workflows/06-native-smoke.yml", self].sort());
+ const files = [...targets, "tests/_helpers/check-snapshot-successors.ts", "tests/_fixtures/check-snapshot-successors-463bb/manifest.json"];
+ const hashes = files.map((file) => { const expected = execFileSync("git", ["show", `${source}:${file}`], { cwd:root, maxBuffer:8*1024*1024 }); const actual = fs.readFileSync(file); assert.deepEqual(actual,expected,file); return {file,bytes:actual.length,sha256:sha(actual)}; });
+ save("source-binding.json", { source,prHead,observer:git("rev-parse","HEAD"), changed, files:hashes, semanticProductSourceChanges:false, originalCurrentModulesUnchanged:true });
+ console.log(JSON.stringify({source,prHead,files:hashes.length,changed})); process.exit(0);
+}
+const receipt = JSON.parse(fs.readFileSync(`${process.env.VIZE_TEST_BIN}.differential-build.json`,"utf8"));
+assert.equal(receipt.sourceRevision,git("rev-parse","HEAD")); assert.equal(receipt.recipe,"cargo build --profile ci -p vize --features legacy");
+const argv = ["--test","--test-concurrency=1","--test-reporter=tap",...targets];
+const result = spawnSync(process.execPath,argv,{cwd:root,env:{...process.env,LANG:"C",LC_ALL:"C"},encoding:"utf8",maxBuffer:32*1024*1024});
+fs.writeFileSync(path.join(output,"current-original-modules.tap.txt"),result.stdout??"");fs.writeFileSync(path.join(output,"current-original-modules.stderr.txt"),result.stderr??"");
+save("process.json", {command:process.execPath,argv,cwd:root,status:result.status,signal:result.signal,error:result.error?.message??null,receipt,source,prHead,observer:git("rev-parse","HEAD")});
+assert.equal(result.error,undefined);assert.equal(result.signal,null);assert.equal(result.status,0,"all four original current modules must pass");
+assert.match(result.stdout,/# tests 6\b/);assert.match(result.stdout,/# pass 6\b/);assert.match(result.stdout,/# fail 0\b/);assert.match(result.stdout,/# skipped 0\b/);
+const rows = roles.map((id)=>{const file=path.join(root,`target/differential/check-snapshot-successors/${id}.json`); const bytes=fs.readFileSync(file);const raw=JSON.parse(bytes);assert.equal(raw.source,git("rev-parse","HEAD"));assert.deepEqual(raw.binaries.buildReceipt,receipt);assert.equal(raw.binaries.cli.sha256,receipt.binarySha256);assert.ok(raw.binaries.corsa.sha256);assert.equal(raw.packages.length,3);return {id,bytes:bytes.length,sha256:sha(bytes),binaries:raw.binaries,packages:raw.packages};});
+save("qualified-current-summary.json", {source,prHead,observer:git("rev-parse","HEAD"),receipt,rows,originalModules:targets,originalAssertionsUnchanged:true,passed:6,failed:0,skipped:0,currentSourceSnapshotQualification:true,historicalCaptureQualificationCredit:false,independentVue2DeclarationOracleCredit:false,cm04Credit:false,publicPackageAcceptanceCredit:false});
+console.log(JSON.stringify({source,prHead,modules:4,passed:6,failed:0,skipped:0}));
