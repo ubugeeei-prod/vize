@@ -1,121 +1,128 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/pr-performance-observation.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: PR performance observation
-
-# Measurements only. This workflow is deliberately independent of Check,
-# merge_group, release gates, and the existing historical benchmark budgets.
+# Observer driver only, for an isolated temporary branch. Never merge this workflow replacement.
+name: First original coverage stack capture
 on:
-  pull_request:
-    types: [opened, synchronize, reopened]
   workflow_dispatch:
-    inputs:
-      base_sha:
-        description: Exact base commit to compare
-        required: true
-        type: string
-      head_sha:
-        description: Exact authored head commit; independent of the measurement driver
-        required: true
-        type: string
-
 permissions: { contents: read }
 concurrency:
-  group: pr-performance-observation-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: first-original-coverage-stack-${{ github.ref }}
+  cancel-in-progress: false
 env:
-  BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
-  HEAD_SHA: ${{ github.event.pull_request.head.sha || inputs.head_sha }}
-  DRIVER_SHA: ${{ github.workflow_sha }}
-  CARGO_INCREMENTAL: "0"
-  CARGO_BUILD_JOBS: "8"
-  GOMAXPROCS: "8"
+  CARGO_TERM_COLOR: always
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  RUSTUP_TOOLCHAIN: "1.100.0"
-
+  NODE_OPTIONS: "--disable-warning=DEP0040 --disable-warning=DEP0169"
+  VIZE_NUXT_CONFIG_ITERATIONS: "100"
+  VIZE_CI_FILES: "${{ github.workspace }}/.github/scripts/workflows/check"
 jobs:
-  observe:
-    name: Performance observations (optional)
+  original-stack:
+    name: Original ${{ matrix.case }} coverage first signal
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        case: [dom, lsp]
     steps:
-      - name: Check out the workflow's scripts
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - name: Read the immutable observer driver
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           ref: ${{ github.workflow_sha }}
-          path: .vize-workflow-tools
+          path: .coverage-stack-driver
           persist-credentials: false
           sparse-checkout-cone-mode: false
-          sparse-checkout: |-
-            /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /.github/scripts/workflows/pr-performance-observation/
-      - name: Stage scripts outside the source checkout
-        uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+          sparse-checkout: /tools/ci/observers/coverage-stack/
+      - name: Stage observers before checking out the original source
+        shell: bash
+        run: |
+          observer_dir="$RUNNER_TEMP/coverage-stack-driver"
+          mkdir -p "$observer_dir"
+          cp .coverage-stack-driver/tools/ci/observers/coverage-stack/retain-and-gdb.py "$observer_dir/"
+          cp .coverage-stack-driver/tools/ci/observers/coverage-stack/first-original-signal.gdb "$observer_dir/"
+          git -C .coverage-stack-driver rev-parse HEAD > "$observer_dir/driver-sha.txt"
+          sha256sum "$observer_dir/retain-and-gdb.py" "$observer_dir/first-original-signal.gdb" > "$observer_dir/driver-files.sha256"
+      - name: Check out the exact first failing Full source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          path: driver
-          ref: ${{ env.DRIVER_SHA }}
-          persist-credentials: false
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
-          path: head
-          ref: ${{ env.HEAD_SHA }}
+          ref: 11dcbf5459333a16ed1ea7e113f9755e49d9416c
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
-          path: base
-          ref: ${{ env.BASE_SHA }}
-          persist-credentials: false
-      - name: Record exact comparison sources
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          OBSERVATION_PR: ${{ github.event.pull_request.number }}
-        run: . "${{ env.VIZE_CI_FILES }}/record-exact-comparison-sources.sh"
-      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0 # stable
-        with: { toolchain: "1.100.0" }
-      - uses: ./driver/.github/actions/setup-wild-http-recovery
-        with: { wild-version: "0.9.0" }
-      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
+      - name: Record original source and debugger prerequisites without launching a test
+        shell: bash
+        run: |
+          observer_dir="$RUNNER_TEMP/coverage-stack-driver"
+          test "$(git rev-parse HEAD)" = 11dcbf5459333a16ed1ea7e113f9755e49d9416c
+          git diff --exit-code HEAD
+          git rev-parse HEAD HEAD^{tree} > "$observer_dir/source-identity.txt"
+          git ls-tree -r HEAD -- Cargo.toml Cargo.lock rust-toolchain.toml .cargo .config/nextest.toml crates davinci > "$observer_dir/source-object-inventory.txt"
+          ulimit -a > "$observer_dir/original-job-limits.txt"
+          gdb --version > "$observer_dir/gdb-version.txt"
+          gdb --batch --nx --return-child-result -ex 'python import gdb, hashlib, json; print("GDB_PYTHON_AVAILABLE")' -ex 'catch signal SIGSEGV SIGABRT' > "$observer_dir/gdb-prerequisite.raw.log" 2>&1
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
         with:
           version: 1.8.0
-          node-version-file: driver/package.json
+          node-version-file: package.json
+          cache: true
           run-install: false
-      - name: Install one pinned physical dependency provider
-        working-directory: driver
-        run: vp install --frozen-lockfile --prefer-offline
-      - name: Validate measurement and source custody controls
-        working-directory: driver
-        run: node --test tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts tools/benchmarks/scripts/pr-performance-retention.test.ts tools/benchmarks/scripts/pr-performance-retention-links.test.ts
-      - name: Record stock source and driver custody
-        run: node driver/tools/benchmarks/scripts/pr-performance-retention.ts prepare
-      - name: Build normal source binaries in independent fresh targets
-        run: . "${{ env.VIZE_CI_FILES }}/build-normal-source-binaries-in-independent-fresh-targets.sh"
-      - name: Validate identical normal build recipes
-        run: . "${{ env.VIZE_CI_FILES }}/validate-identical-normal-build-recipes.sh"
-      - name: Generate identical public inputs and pin the native runtime
-        working-directory: driver
-        run: . "${{ env.VIZE_CI_FILES }}/generate-identical-public-inputs-and-pin-the-native-runtime.sh"
-      - name: Observe alternating latency, separate memory, and binary sizes
-        run: . "${{ env.VIZE_CI_FILES }}/observe-alternating-latency-separate-memory-and-binary-sizes.sh"
-      - name: Retain actual stock CLIs and partial raw before validating custody
-        if: always()
-        run: node driver/tools/benchmarks/scripts/pr-performance-retention.ts finish
-      - name: Publish the observation summary
-        if: always()
-        run: . "${{ env.VIZE_CI_FILES }}/publish-the-observation-summary.sh"
-      - name: Package evidence without traversing dependency symlinks
-        if: always()
-        run: . "${{ env.VIZE_CI_FILES }}/package-evidence-without-traversing-dependency-symlinks.sh"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: "1.100.0", components: llvm-tools-preview }
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with: { wild-version: "0.9.0" }
+      - uses: ./.github/actions/setup-rust-script
+      - uses: ./.github/actions/setup-rust-sticky-cache
         with:
-          name: pr-performance-${{ github.event.pull_request.number || 'manual' }}-${{ env.HEAD_SHA }}-${{ github.run_attempt }}
+          key: coverage-source
+          cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
+          restore-trusted: true
+      - name: Install the original JS dependencies
+        run: vp install --frozen-lockfile --prefer-offline
+      - name: Install Pkl and hydrate the original pinned native fixture
+        run: . "${{ env.VIZE_CI_FILES }}/install-pkl-cli-and-hydrate-pinned-native-fixture.sh"
+      - name: Install the exact original coverage and nextest versions
+        uses: taiki-e/install-action@184183c2401be73c3bf42c2e61268aa5855379c1
+        with: { tool: "cargo-llvm-cov@0.8.7,cargo-nextest@0.9.146" }
+      - name: Provision the original locked Full native runtime
+        run: node tools/support/compat/github/full-rust-runtime.ts
+      - name: Execute exactly one original instrumented test under first-signal GDB capture
+        shell: bash
+        env:
+          VIZE_NATIVE_SYNTAX_CAPTURE_DIR: ${{ runner.temp }}/source-coverage-native-syntax
+        run: |
+          observer_dir="$RUNNER_TEMP/coverage-stack-driver"
+          case '${{ matrix.case }}' in
+            dom) filter='package(=vize_atelier_dom) & binary(=integration) & test(=l4_recorded_links::recorded_cached_trees_keep_deep_links_on_a_small_stack)' ;;
+            lsp) filter='package(=vize_maestro) & test(=server::handlers::tests::css::jsx_style_elements_keep_completion_and_hover_opt_in_precedence)' ;;
+            *) exit 64 ;;
+          esac
+          rustc --version --verbose > "$observer_dir/rustc-version.txt"
+          cargo llvm-cov --version > "$observer_dir/llvm-cov-version.txt"
+          cargo nextest --version > "$observer_dir/nextest-version.txt"
+          printf -v debugger 'python3 "%s/retain-and-gdb.py" "%s"' "$observer_dir" '${{ matrix.case }}'
+          set +e
+          cargo llvm-cov nextest --workspace --profile full --test-threads 8 --json --summary-only --output-path "$observer_dir/source-summary.json" -E "$filter" --debugger "$debugger" 2>&1 | tee "$observer_dir/first-nextest.raw.log"
+          first_status=${PIPESTATUS[0]}
+          set -e
+          printf '%s\n' "$first_status" > "$observer_dir/first-nextest.exit-code.txt"
+          exit "$first_status"
+      - name: Preserve original source/provider metadata even after failure
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          observer_dir="$RUNNER_TEMP/coverage-stack-driver"
+          mkdir -p "$observer_dir"
+          if test -d .git; then
+            git status --short --untracked-files=no > "$observer_dir/source-final-status.txt"
+            git diff --binary HEAD > "$observer_dir/source-final-tracked.diff"
+          fi
+          if test -f target/nextest/full/native-runtime-provider.json; then
+            cp target/nextest/full/native-runtime-provider.json "$observer_dir/native-runtime-provider.json"
+          fi
+      - name: Retain all actual images, first raw signals, partial logs, and metadata
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: original-coverage-stack-${{ matrix.case }}-11dcbf54-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            performance-observation.tgz
-            performance-observation/measurements/summary.md
-            performance-observation/measurements/report.json
-            performance-observation/stock-custody/
-          include-hidden-files: true
-          if-no-files-found: warn
-          retention-days: 90
+            ${{ runner.temp }}/coverage-stack-driver/
+            ${{ runner.temp }}/source-coverage-native-syntax/
+          if-no-files-found: error
+          retention-days: 14
