@@ -13,7 +13,9 @@ const VIRTUAL_REQUEST_PREFIX = "/@id/__x00__";
 const REVISION_PARAMETER = "vize-page-meta";
 
 /** `Page.vue?macro=true`, and the revisions of Vize's module behind it. */
-const PAGE_META_REQUEST_RE = new RegExp(`\\.vue\\?macro=true(?:&${REVISION_PARAMETER}=\\d+)?$`);
+const PAGE_META_REQUEST_RE = new RegExp(
+  `\\.vue\\?(?:macro=true(?:&${REVISION_PARAMETER}=\\d+)?|${REVISION_PARAMETER}=\\d+&macro=true)$`,
+);
 const PAGE_META_MODULE_ID_RE = /\.vue\?macro=true$/;
 
 /** @vitejs/plugin-vue's id for a page's `definePageMeta()` module: the file itself. */
@@ -68,7 +70,9 @@ export function createNuxtPageMetaModulePlugin() {
       filter: { id: PAGE_META_MODULE_ID_RE },
       handler(id: string): string | undefined {
         if (id.startsWith("\0")) return;
-        const request = `${VIRTUAL_REQUEST_PREFIX}${id}&${REVISION_PARAMETER}=${++revision}`;
+        // Nuxt 3 moves a trailing &macro=true to the front of the query.
+        const file = id.slice(0, -"?macro=true".length);
+        const request = `${VIRTUAL_REQUEST_PREFIX}${file}?${REVISION_PARAMETER}=${++revision}&macro=true`;
         return `export { default } from ${JSON.stringify(request)}\n`;
       },
     },

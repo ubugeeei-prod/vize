@@ -57,8 +57,8 @@ export async function runEdits(
     timeout?: number,
   ) => {
     const started = performance.now();
-    await act();
     try {
+      await act();
       const seen = await settle(page, expected, `${cohort.id} ${name}`, timeout);
       const milliseconds = Math.round(performance.now() - started);
       const visible = Object.entries(expected.fields).filter(([id]) => onServer.has(id));
@@ -280,5 +280,34 @@ export async function runEdits(
     () => edit(leaf, [["template-repaired", "template-three"]]),
   );
   assert.deepEqual(errors, [], `${cohort.id} browser errors after the reload`);
+
+  if (server) {
+    const pageFile = path.join(cohort.source, "pages/index.vue");
+    edit(pageFile, [
+      [
+        "const { public: config } = useRuntimeConfig();",
+        'const { public: config } = useRuntimeConfig();\ndefinePageMeta({ liveLabel: "meta-one" });\nconst route = useRoute();',
+      ],
+      ["<main>", '<main>\n    <p id="page-meta">{{ route.meta.liveLabel }}</p>'],
+    ]);
+    // Check metadata itself without depending on whether a host preserves child
+    // component state when its route record changes. The dev process stays up.
+    for (const label of ["meta-one", "meta-two"]) {
+      const started = performance.now();
+      if (label === "meta-two") edit(pageFile, [['"meta-one"', '"meta-two"']]);
+      await page.waitForFunction(
+        `document.getElementById("page-meta")?.textContent === ${JSON.stringify(label)}` as never,
+      );
+      assert.ok(host.running(), `${cohort.id} page metadata edit stopped the dev server`);
+      const rendered = await settleServer(home, { "page-meta": label }, `${cohort.id} page meta`);
+      observations.push({
+        step: `page metadata ${label}`,
+        milliseconds: Math.round(performance.now() - started),
+        page: await observe(page),
+        server: rendered,
+      });
+    }
+    assert.deepEqual(errors, [], `${cohort.id} browser errors after page metadata edits`);
+  }
   return { observations, edited };
 }

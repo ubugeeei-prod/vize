@@ -37,11 +37,12 @@ void test("only page metadata requests reach the hooks", () => {
     [
       `${PAGE}?macro=true`,
       `/@id/__x00__${PAGE}?macro=true&vize-page-meta=12`,
+      `/@id/__x00__${PAGE}?vize-page-meta=12&macro=true`,
       `${PAGE}?vue&vize`,
       `${PAGE}?macro=true&lang.ts`,
       "/app/composables/meta.ts?macro=true",
     ].map(resolves),
-    [true, true, false, false, false],
+    [true, true, true, false, false, false],
   );
   assert.deepEqual(
     [`${PAGE}?macro=true`, `${PAGE}?macro=true&vize-page-meta=12`, `${PAGE}?vue&vize`].map(loads),
@@ -85,11 +86,11 @@ void test("each load re-exports a new revision of Vize's module", () => {
   const plugin = createNuxtPageMetaModulePlugin();
   assert.equal(
     plugin.load.handler(`${PAGE}?macro=true`),
-    `export { default } from "/@id/__x00__${PAGE}?macro=true&vize-page-meta=1"\n`,
+    `export { default } from "/@id/__x00__${PAGE}?vize-page-meta=1&macro=true"\n`,
   );
   assert.equal(
     plugin.load.handler(`${PAGE}?macro=true`),
-    `export { default } from "/@id/__x00__${PAGE}?macro=true&vize-page-meta=2"\n`,
+    `export { default } from "/@id/__x00__${PAGE}?vize-page-meta=2&macro=true"\n`,
   );
   assert.equal(plugin.load.handler(`\0${PAGE}?macro=true`), undefined);
 });
@@ -100,22 +101,43 @@ void test("each load re-exports a new revision of Vize's module", () => {
  * when it is asked for that virtual id.
  */
 function vizePageMetaModules(compiled: { meta: string }): Plugin {
+  const isPageMeta = (id: string) =>
+    id.split("?")[0].endsWith(".vue") && new URLSearchParams(id.split("?")[1]).has("macro");
   return {
     name: "vize-page-meta-stand-in",
     enforce: "pre",
     resolveId(source) {
-      if (!/\.vue\?macro=true(?:&|$)/.test(source)) return;
+      if (!isPageMeta(source)) return;
       return source.startsWith("\0") ? source.slice(1) : `\0${source}`;
     },
     load(id) {
-      if (id.startsWith("\0") && id.includes(".vue?macro=true")) {
+      if (id.startsWith("\0") && isPageMeta(id)) {
         return `const __nuxt_page_meta = ${compiled.meta}\nexport default __nuxt_page_meta\n`;
       }
     },
   };
 }
 
-async function servePageMeta(withBridge: boolean) {
+/** Nuxt 3.19.3's pages-macros-transform rewrites default re-export queries. */
+function nuxt3PageMetaTransform(): Plugin {
+  return {
+    name: "nuxt:pages-macros-transform",
+    enforce: "post",
+    transform(code, id) {
+      if (!new URLSearchParams(id.split("?")[1]).has("macro")) return;
+      const source = /export \{ default \} from ("[^"]+")/.exec(code)?.[1];
+      if (!source) return;
+      // The legacy rewrite removes &macro=true but not a leading ?macro=true.
+      const rewritten = JSON.parse(source).replace(
+        /\?.+$/,
+        (query: string) => `?macro=true&${query.replace(/^\?/, "").replace(/&macro=true/, "")}`,
+      );
+      return `export { default } from ${JSON.stringify(rewritten)}\n`;
+    },
+  };
+}
+
+async function servePageMeta(withBridge: boolean, withNuxt3Transform = false) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "vize-nuxt-page-meta-")));
   const file = path.join(root, "pages/index.vue").split(path.sep).join("/");
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -129,6 +151,7 @@ async function servePageMeta(withBridge: boolean) {
     plugins: [
       vizePageMetaModules(compiled),
       ...(withBridge ? [createNuxtPageMetaModulePlugin() as unknown as Plugin] : []),
+      ...(withNuxt3Transform ? [nuxt3PageMetaTransform()] : []),
     ],
     root,
     server: { middlewareMode: true, watch: null },
@@ -191,6 +214,23 @@ void test("without the bridge the virtual module outlives the save", async () =>
     page.server.moduleGraph.onFileChange(page.file);
 
     assert.equal(await page.readMeta(), '{ title: "first" }');
+  } finally {
+    await page.close();
+  }
+});
+
+void test("Nuxt 3's macro transform resolves the revision and serves saved metadata", async () => {
+  const page = await servePageMeta(true, true);
+  try {
+    assert.equal(await page.readMeta(), '{ title: "first" }');
+    const module = await page.server.moduleGraph.getModuleByUrl(page.request);
+    assert.equal(module?.id, page.request);
+    const [imported] = module!.importedModules;
+    assert.equal(new URLSearchParams(imported.id!.split("?")[1]).getAll("macro").length, 1);
+
+    page.compiled.meta = '{ title: "second" }';
+    page.server.moduleGraph.onFileChange(page.file);
+    assert.equal(await page.readMeta(), '{ title: "second" }');
   } finally {
     await page.close();
   }
