@@ -39,6 +39,10 @@ fn duplicate_props_calls_fail_in_every_sfc_target() {
             r"defineProps(['a']); d\u0065fineProps(['b']);",
             r"d\u0065fineProps(['b'])",
         ),
+        (
+            "(defineProps)(['a']); (defineProps)(['b']);",
+            "(defineProps)(['b'])",
+        ),
     ] {
         assert!(script_setup_has_semantic_validator_candidates(setup));
         let source = cstr!(
@@ -82,6 +86,49 @@ fn duplicate_props_calls_fail_in_every_sfc_target() {
             error.code.as_deref(),
             Some("SCRIPT_SETUP_DUPLICATE_DEFINE_PROPS")
         );
+    }
+}
+
+#[test]
+fn typed_callees_remain_ordinary_runtime_calls_in_every_sfc_target() {
+    for callee in [
+        "defineProps!",
+        "(defineProps as typeof defineProps)",
+        "(defineProps satisfies typeof defineProps)",
+        "defineProps?.",
+    ] {
+        let setup = cstr!(
+            "function defineProps(value: string[]) {{ return value[0] }}\nconst a = {callee}(['a']); const b = {callee}(['b']);"
+        );
+        assert!(validate_script_setup_semantics(&setup).is_ok(), "{callee}");
+        let source = cstr!(
+            "<script setup lang=\"ts\">{setup}</script><template><p>{{{{a}}}}{{{{b}}}}</p></template>"
+        );
+        let descriptor =
+            parse_sfc(&source, Default::default()).expect("parse runtime callee control");
+        for (ssr, vapor, is_prod) in [
+            (false, false, false),
+            (false, false, true),
+            (true, false, false),
+            (false, true, false),
+        ] {
+            let result = compile_sfc(
+                &descriptor,
+                SfcCompileOptions {
+                    template: TemplateCompileOptions {
+                        ssr,
+                        vapor,
+                        is_prod,
+                        ..Default::default()
+                    },
+                    vapor,
+                    ..Default::default()
+                },
+            )
+            .expect("a cast or non-null assertion on the callee opts out of the macro");
+            assert_eq!(result.errors.len(), 0);
+            assert_eq!(result.warnings.len(), 0);
+        }
     }
 }
 
