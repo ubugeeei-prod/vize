@@ -1,0 +1,65 @@
+name: SCSS default API first cost observation
+on:
+  push:
+    branches: [ci/scss-default-cost-first-20261205]
+permissions:
+  contents: read
+concurrency:
+  group: scss-default-first-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  cost:
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.workflow_sha }}
+          fetch-depth: 2
+          path: driver
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: d78b5da8df215a2695990bfae4c05cc57f5217e6
+          fetch-depth: 1
+          path: source-b
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 09cd4ccc0be66aeb5d231d0e3b503db25e5ffa10
+          fetch-depth: 3
+          path: source-h
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: "1.100.0"
+      - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
+        with:
+          version: 1.8.0
+          node-version-file: source-h/package.json
+          run-install: false
+      - name: Update Ubuntu package metadata
+        run: sudo apt-get update
+      - name: Install original instruction and reviewed Linux retirement tools
+        run: sudo apt-get install --yes valgrind strace
+      - name: Pure original protocol and focused source-pair controls
+        run: node --test driver/tools/benchmarks/observers/scss_local_functional/*.test.ts driver/tools/benchmarks/observers/scss_default_cost/*.test.ts
+      - name: Pure owning-kernel supervisor controls
+        run: python3 -I driver/tools/benchmarks/observers/scss_local_functional/supervisor_controls.py
+      - name: First immutable old API observation
+        timeout-minutes: 107
+        env:
+          DRIVER_SHA: ${{ github.workflow_sha }}
+        run: node driver/tools/benchmarks/observers/scss_default_cost/capture.ts "$GITHUB_WORKSPACE/source-b" "$GITHUB_WORKSPACE/source-h" "$RUNNER_TEMP/scss-default-first"
+      - name: Retain all actual images, raw populations and partial failures
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: scss-default-first-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/scss-default-first/
+            !${{ runner.temp }}/scss-default-first/target/**
+            !${{ runner.temp }}/scss-default-first/cargo-home/**
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14

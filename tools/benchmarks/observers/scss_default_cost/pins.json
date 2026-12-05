@@ -1,0 +1,130 @@
+{
+  "base": "d78b5da8df215a2695990bfae4c05cc57f5217e6",
+  "head": "09cd4ccc0be66aeb5d231d0e3b503db25e5ffa10",
+  "epoch": "1796460257",
+  "driverParent": "cc365a6da2264119d99f1c6212bdb02d403bd7ed",
+  "overlay": [
+    {
+      "path": "scss_default_cost.rs",
+      "sha256": "0494f0f5d922913a4ddb48d587f0b82c989bd25c8dd38ec1668e8642df1543dd"
+    },
+    {
+      "path": "scss_default_cost/observer.rs",
+      "sha256": "ed87482b40bb17ecdbe6e958ca7df8e3e5130eb408267ca7cfcc1c456db7b0c1"
+    }
+  ],
+  "unchanged": [
+    {
+      "path": "Cargo.toml",
+      "sha256": "121832cbefcf1444b22ac51b9d10519bcb3390979cbecd1025f747553656496c"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "4a14a7573c5feff07aaf0fbb289be93f0c7b25b997762e90bdbc39fa88fac947"
+    },
+    {
+      "path": ".cargo/config.toml",
+      "sha256": "ac9338171844bfa23c11452b0e67caaffe23c1adeca9109c3966ff16dcc9b8f7"
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "sha256": "5c4f5d5814e976d73b393237363dee5bd8c422e901b7a3dcd4c2cffef42049d7"
+    },
+    {
+      "path": "crates/vize_atelier_sfc/Cargo.toml",
+      "sha256": "350bc22d24ed2913d800deb196418b4fa08ef61fba3092aee53032283ff8f007"
+    },
+    {
+      "path": "crates/vize_atelier_sfc/tests/scss_products.rs",
+      "sha256": "e4e62e7a1bb71b8da4198a13380d0ba76f08059fc0e112d2c37cbdef25142497"
+    },
+    {
+      "path": "crates/vize_atelier_sfc/tests/observed_scss/profile.rs",
+      "sha256": "14993603fd7f7c335ad9794346f79eab8ca733039c9ba45e18216cf279a79228"
+    },
+    {
+      "path": "tests/_fixtures/_projects/style-preprocessors/src/CssModuleScss.vue",
+      "sha256": "6de5211485d2df6f0532b7025f7b1b56559f93836f4f8910ba99b6e19960a526"
+    },
+    {
+      "path": "tools/benchmarks/crates/davinci_harness/src/alloc.rs",
+      "sha256": "786beae146fb968448a50c5c75b7a2c823d615626147c619cd6e22de7f991d3e"
+    },
+    {
+      "path": "tools/benchmarks/crates/davinci_harness/src/instruction.rs",
+      "sha256": "ce7b36fae50dc5415cd4b7251d7feb671574dbf3ddf8eb2bcf0cd279465fc3de"
+    },
+    {
+      "path": "tools/benchmarks/scripts/instruction-counts-lib.mjs",
+      "sha256": "d706aad90a1ab3c26974c7001c8a1bd006258968a858be918f352fde126ab5e3"
+    }
+  ],
+  "driverFiles": [
+    "tools/benchmarks/observers/scss_default_cost/capture.ts",
+    "tools/benchmarks/observers/scss_default_cost/cost-protocol.ts",
+    "tools/benchmarks/observers/scss_default_cost/judges.ts",
+    "tools/benchmarks/observers/scss_default_cost/controls.test.ts",
+    "tools/benchmarks/observers/scss_default_cost/pins.json",
+    "tools/benchmarks/observers/scss_default_cost/scss_default_cost.rs",
+    "tools/benchmarks/observers/scss_default_cost/scss_default_cost/observer.rs",
+    ".github/workflows/scss-default-cost-first.yml",
+    "tools/benchmarks/observers/scss_default_cost/build.ts",
+    "tools/benchmarks/observers/scss_default_cost/observation.ts",
+    "tools/benchmarks/observers/scss_default_cost/execution-proof.ts",
+    "tools/benchmarks/observers/scss_default_cost/execution-proof.test.ts",
+    "tools/benchmarks/observers/scss_default_cost/packet-schema.ts"
+  ],
+  "pairDelta": [
+    {
+      "path": "crates/vize_atelier_sfc/tests/scss_local_variables.rs",
+      "status": "A"
+    },
+    {
+      "path": "crates/vize_atelier_sfc/tests/scss_local_variables/cases.json",
+      "status": "A"
+    },
+    {
+      "path": "crates/vize_atelier_sfc/tests/scss_local_variables/oracle.ts",
+      "status": "A"
+    },
+    {
+      "path": "davinci/vize_l2/src/lang/scss.rs",
+      "status": "M"
+    },
+    {
+      "path": "davinci/vize_l2/src/lang/scss/locals.rs",
+      "status": "A"
+    },
+    {
+      "path": "davinci/vize_l2/src/lang/scss/lower.rs",
+      "status": "M"
+    },
+    {
+      "path": "docs/davinci/plan/storage-inventory.tsv",
+      "status": "M"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "nested",
+      "originalLabel": "nested",
+      "body": "$s:3px;.a{padding:$s;.b{margin:$s}}",
+      "bytes": 35,
+      "sha256": "b6738f831a42975944a7a0d061a11dfc41ad3dcf1b2f00719d1eaa9b11947d57"
+    },
+    {
+      "id": "module",
+      "originalLabel": "module",
+      "body": "\n$accent: #35495e;\n\n.root {\n  display: flex;\n  align-items: center;\n}\n\n.text {\n  color: $accent;\n  font-size: 16px;\n}\n",
+      "bytes": 118,
+      "sha256": "f9f1b3f2f418e1abe81060f98df69b31c4167854841e048d8c925b4d8379dceb"
+    },
+    {
+      "id": "many-rules",
+      "originalLabel": "many rules",
+      "body": "$s:4px;.c0{width:$s}.c1{width:$s}.c2{width:$s}.c3{width:$s}.c4{width:$s}.c5{width:$s}.c6{width:$s}.c7{width:$s}.c8{width:$s}.c9{width:$s}.c10{width:$s}.c11{width:$s}.c12{width:$s}.c13{width:$s}.c14{width:$s}.c15{width:$s}.c16{width:$s}.c17{width:$s}.c18{width:$s}.c19{width:$s}.c20{width:$s}.c21{width:$s}.c22{width:$s}.c23{width:$s}.c24{width:$s}.c25{width:$s}.c26{width:$s}.c27{width:$s}.c28{width:$s}.c29{width:$s}.c30{width:$s}.c31{width:$s}.c32{width:$s}.c33{width:$s}.c34{width:$s}.c35{width:$s}.c36{width:$s}.c37{width:$s}.c38{width:$s}.c39{width:$s}.c40{width:$s}.c41{width:$s}.c42{width:$s}.c43{width:$s}.c44{width:$s}.c45{width:$s}.c46{width:$s}.c47{width:$s}.c48{width:$s}.c49{width:$s}.c50{width:$s}.c51{width:$s}.c52{width:$s}.c53{width:$s}.c54{width:$s}.c55{width:$s}.c56{width:$s}.c57{width:$s}.c58{width:$s}.c59{width:$s}.c60{width:$s}.c61{width:$s}.c62{width:$s}.c63{width:$s}",
+      "bytes": 893,
+      "sha256": "f955b48d4d3bae517215c831dc2e88aff1c4e492d38928088b4991fae7a43479"
+    }
+  ]
+}
