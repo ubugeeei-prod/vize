@@ -74408,6 +74408,21 @@
           "sha256": "8e62e162d89e04243f681bb0647808ece263fc82c7aec54b5ed00c51499897ef"
         },
         {
+          "file": "src/BareJsSlots.vue",
+          "path": "content-mapper-slot-name/src/BareJsSlots.vue.txt",
+          "sha256": "986c1b643aa670a1f00ecb494ff7fe1fba2af4bd574d5f2325623e0662cbf35d"
+        },
+        {
+          "file": "src/BareSlots.vue",
+          "path": "content-mapper-slot-name/src/BareSlots.vue.txt",
+          "sha256": "3c4dea03328aff91d4989d9ac7216ddbd850ac6daeefb7919b068cd85a9cbb8a"
+        },
+        {
+          "file": "src/BareUnboundSlots.vue",
+          "path": "content-mapper-slot-name/src/BareUnboundSlots.vue.txt",
+          "sha256": "8001665ef4f99e1c886bcad3c75d65ef81cc2eb8d03adc1a8d5cbe99d7875ee0"
+        },
+        {
           "file": "src/Dependent.vue",
           "path": "content-mapper-slot-name/src/Dependent.vue.txt",
           "sha256": "4610ceb898ab770ffb14afd3995c65b6b15f4e039b3b2d4c7a244efafbadcf5d"
@@ -74431,6 +74446,11 @@
           "file": "src/Dynamic.vue",
           "path": "content-mapper-slot-name/src/Dynamic.vue.txt",
           "sha256": "b5aa3c1e18dbd4982e91da6bdd7b5c6e434fbeb1bf24041a5bea6c976aa47edb"
+        },
+        {
+          "file": "src/EmptySlots.vue",
+          "path": "content-mapper-slot-name/src/EmptySlots.vue.txt",
+          "sha256": "0dc4d98cb9ddf8cc38c579e46cf395307096d5c9c70b189cf852f4dcd066ef60"
         },
         {
           "file": "src/GenericConcrete.vue",

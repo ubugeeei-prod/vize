@@ -27,6 +27,13 @@ fn standard_tsgo_reports_only_the_unknown_declared_static_slot() {
     install_vue_package(project.path());
     std::fs::create_dir(project.path().join("src")).unwrap();
     let files = [
+        ("src/BareJsSlots.vue", fixture!("src/BareJsSlots.vue.txt")),
+        ("src/BareSlots.vue", fixture!("src/BareSlots.vue.txt")),
+        (
+            "src/BareUnboundSlots.vue",
+            fixture!("src/BareUnboundSlots.vue.txt"),
+        ),
+        ("src/EmptySlots.vue", fixture!("src/EmptySlots.vue.txt")),
         (
             "src/DependentConditional.vue",
             fixture!("src/DependentConditional.vue.txt"),
@@ -141,6 +148,8 @@ fn standard_tsgo_reports_only_the_unknown_declared_static_slot() {
                     "src/DependentConditional.vue(7,15) TS2339",
                     "src/DependentOpen.vue(6,15) TS2339",
                     "src/DependentTemplate.vue(6,15) TS2339",
+                    "src/EmptySlots.vue(5,4) TS2339",
+                    "src/EmptySlots.vue(6,15) TS2339",
                     "src/GenericConcrete.vue(4,23) TS2339",
                     "src/HelperBound.vue(5,23) TS2339",
                     "src/HelperName.vue(4,23) TS2339",

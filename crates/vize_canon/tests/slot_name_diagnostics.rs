@@ -7,6 +7,34 @@ use vize_l0::cstr;
 fn native_checker_reports_only_the_unknown_declared_static_slot() {
     let fixtures = [
         (
+            "src/BareJsSlots.vue",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-name/src/BareJsSlots.vue.txt"
+            )),
+        ),
+        (
+            "src/BareSlots.vue",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-name/src/BareSlots.vue.txt"
+            )),
+        ),
+        (
+            "src/BareUnboundSlots.vue",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-name/src/BareUnboundSlots.vue.txt"
+            )),
+        ),
+        (
+            "src/EmptySlots.vue",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-name/src/EmptySlots.vue.txt"
+            )),
+        ),
+        (
             "src/DependentConditional.vue",
             include_str!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
@@ -255,6 +283,8 @@ fn native_checker_reports_only_the_unknown_declared_static_slot() {
                 "src/DependentConditional.vue(7,15) TS2339",
                 "src/DependentOpen.vue(6,15) TS2339",
                 "src/DependentTemplate.vue(6,15) TS2339",
+                "src/EmptySlots.vue(5,4) TS2339",
+                "src/EmptySlots.vue(6,15) TS2339",
                 "src/GenericConcrete.vue(4,23) TS2339",
                 "src/HelperBound.vue(5,23) TS2339",
                 "src/HelperName.vue(4,23) TS2339",
