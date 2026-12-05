@@ -41,13 +41,13 @@ export function nuxtTypeResolutionFallback(
 export async function setupNuxtViteCompiler(
   compilerOptions: VizeNuxtCompilerOptions,
   nuxt: NuxtCompilerHost,
-  compiler: VizeNuxtOptions["compiler"],
+  moduleOptions: VizeNuxtOptions,
 ): Promise<void> {
   const { default: vize } = await import("@vizejs/vite-plugin");
   const host = nuxt.options;
   const { options: explicit, defaults } = splitNuxtCompilerDefaults(
     compilerOptions,
-    compiler,
+    moduleOptions.compiler,
     host.vue?.compilerOptions,
   );
   host.vite ||= {};
@@ -66,7 +66,11 @@ export async function setupNuxtViteCompiler(
   host.vite.plugins.push(plugins);
   if (host.dev === true) host.vite.plugins.push(createNuxtPageMetaModulePlugin());
   // The host compiler's node transforms report Nuxt's template diagnostics.
-  setupNuxtTemplateDiagnostics(nuxt, host.vite.plugins);
+  setupNuxtTemplateDiagnostics(
+    nuxt,
+    host.vite.plugins,
+    moduleOptions.compatibility?.templateDiagnosticsSource,
+  );
   const stage = plugins.find((plugin) => plugin.name === "vite-plugin-vize:sfc");
   nuxt.hook("vite:configResolved", (config) => {
     const resolved = (config as { plugins: NuxtSsrStylesVitePlugin[] }).plugins;

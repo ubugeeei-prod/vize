@@ -1,0 +1,5 @@
+<script setup lang="ts">
+const a = defineProps<{ a: string }>();
+const b = defineProps<{ b: number }>();
+</script>
+<template><p>{{ a.a }}</p></template>

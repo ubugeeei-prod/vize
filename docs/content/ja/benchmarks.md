@@ -21,7 +21,7 @@ Vize が時間を短縮できる処理と、まだ時間がかかる処理を実
 
 [Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [ソースコミット](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [生の JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
-Linux の行は、記録された Vize の最大並列設定と、既存ツールの標準設定またはシングルスレッド設定を比較します。詳細スナップショットには、シングルスレッドや worker の各バリアントも掲載しています。移植可能なコンパイルの行では、両ツールをシングルスレッドの逐次ループで実行します。
+コンパイル・lint・format は両ツールの 1 thread 設定を使います。lint は記録されたルール除外を含め、ESLint Vue recommended の API と Vize ecosystem の CLI を比較しており、ルール集合と起動処理の計測範囲は異なります。ビルドは記録された計測設定を使い、Vite は標準の分割サイズではなく入力全体を 1 batch で事前コンパイルします。並列スケーリングと全設定は詳細スナップショットに残しています。移植可能なコンパイルは両ツールとも 1 thread の逐次ループです。
 
 各処理の時間です。短いほど高速です。バーの幅は行ごとに正規化しています。
 
@@ -29,11 +29,11 @@ Linux の行は、記録された Vize の最大並列設定と、既存ツー�
 
 | 処理                                                  | ファイル数 | 既存ツール             | 既存ツールの時間 | Vize の時間 | 比較                                               |
 | ----------------------------------------------------- | ---------- | ---------------------- | ---------------- | ----------- | -------------------------------------------------- |
-| SFC コンパイル                                        | 15,000     | @vue/compiler-sfc (1T) | 15.78s           | 340.4ms     | 46.3× 高速                                         |
-| 巨大 SFC コンパイル                                   | 1          | @vue/compiler-sfc (1T) | 173.8ms          | 31.4ms      | 5.5× 高速                                          |
+| SFC コンパイル                                        | 15,000     | @vue/compiler-sfc (1T) | 15.78s           | 3.22s       | 4.9× 高速                                          |
+| 巨大 SFC コンパイル                                   | 1          | @vue/compiler-sfc (1T) | 173.8ms          | 34.0ms      | 5.1× 高速                                          |
 | 巨大 SFC 型検査                                       | 1          | vue-tsc                | 2.75s            | 429.1ms     | 6.4× 高速                                          |
-| Lint                                                  | 15,000     | eslint-plugin-vue (1T) | 96.52s           | 440.9ms     | 218.9× 高速                                        |
-| フォーマット                                          | 15,000     | Prettier CLI           | 140.11s          | 1.05s       | 133.7× 高速                                        |
+| Lint                                                  | 15,000     | eslint-plugin-vue (1T) | 96.52s           | 6.17s       | 15.6× 高速                                         |
+| フォーマット                                          | 15,000     | Prettier CLI           | 140.11s          | 3.94s       | 35.6× 高速                                         |
 | 型検査                                                | 500        | vue-tsc                | 7.20s            | 498.5ms     | 診断結果が不一致のため比較不可 (450 vs 0 件の診断) |
 | Vite ビルド                                           | 1,000      | @vitejs/plugin-vue     | 1.27s            | 473.3ms     | 2.7× 高速                                          |
 | Vite dev: サーバー起動                                | 1,000      | @vitejs/plugin-vue     | 115.4ms          | 101.6ms     | 1.1× 高速                                          |

@@ -6,7 +6,7 @@
 <path class="rule" d="M24 16.5H456"/>
 <text class="headline" x="24" y="50">Native Vue type checking</text>
 <text class="meta" x="24" y="75">BLACKSMITH / 7 RUNS / SAME VIZE MAPPER</text>
-<text class="meta" x="24" y="96">PINNED SOURCES / BENCHMARK DEPENDENCIES</text>
+<text class="meta" x="24" y="96">SOURCE-BUILT ADDON / JS LAUNCHER / PINNED SOURCES</text>
 <text class="label" x="24" y="152">misskey frontend · 583 SFC</text>
 <text x="24" y="185">TypeScript 7.1 beta (native)</text>
 <text x="456" y="185" text-anchor="end">1,191 ms</text>

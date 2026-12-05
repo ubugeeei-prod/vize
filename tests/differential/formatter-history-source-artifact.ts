@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { resolvePreservedDynamicAttributeSnapshot } from "./formatter-dynamic-attribute-snapshot.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { sha256 } from "./manifest.mjs";
@@ -146,6 +147,8 @@ export function resolvePreservedFormatterSource(
   root: string,
   artifact: { path: string; sha256: string },
 ) {
+  const dynamic = resolvePreservedDynamicAttributeSnapshot(root, artifact);
+  if (dynamic) return dynamic;
   const child = resolveSoleChildVueSource(root, artifact);
   if (child) return child;
   const json = resolvePreservedJsonLayoutSource(root, artifact);

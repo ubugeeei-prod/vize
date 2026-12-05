@@ -1,0 +1,2 @@
+// @vue/component
+const C = { data(){return {computed:{load(){foo()}}}}, computed:{ok(){return 1}} }

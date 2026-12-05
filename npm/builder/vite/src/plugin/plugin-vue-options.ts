@@ -69,5 +69,7 @@ export function isPluginVueCustomElement(
   if (typeof customElement === "boolean") {
     return customElement;
   }
-  return createFilter(customElement, undefined)(filePath);
+  // Dependency SFCs also compile in custom-element mode. The ordinary source
+  // filter's default node_modules exclusion does not apply to this matcher.
+  return createFilter(customElement, [])(filePath);
 }

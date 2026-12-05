@@ -1,0 +1,7 @@
+import { defineComponent as dc } from 'vue'
+const options = { props: { open: Boolean }, setup(props) { props.open=false; return null } }
+export function makeComponent() {
+  const options = { props: { open: Boolean }, setup(props) { props.open = false; return () => <button /> } }
+  return dc(options)
+}
+export function foreign(dc: any) { return dc({ props: { open: Boolean }, setup(props) { props.open=false; return null } }) }

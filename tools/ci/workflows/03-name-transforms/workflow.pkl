@@ -1,0 +1,87 @@
+import "../../lib/Actions.pkl" as ci
+
+name = "Benchmark - Rust name transforms"
+on {
+  pull_request {
+    paths = List("davinci/vize_l0/src/general.rs", "davinci/vize_l0/src/general/name_case_tests.rs", "tools/benchmarks/src/name_transforms.rs", "tools/benchmarks/scripts/name-transforms-paired.ts", "tools/ci/workflows/03-name-transforms/**", ".github/workflows/03-name-transforms.yml")
+  }
+  workflow_dispatch {
+    inputs {
+      base {
+        description = "Exact base commit"
+        type = "string"
+        required = true
+      }
+      head {
+        description = "Exact head commit"
+        type = "string"
+        required = true
+      }
+    }
+  }
+}
+permissions { contents = "read" }
+concurrency {
+  group = "name-transforms-${{ github.event.pull_request.number || github.run_id }}"
+  `cancel-in-progress` = true
+}
+env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true }
+jobs {
+  measure {
+    `runs-on` = ci.linux
+    `timeout-minutes` = 40
+    env {
+      BASE_SHA = "${{ github.event.pull_request.base.sha || inputs.base }}"
+      // The merge result includes the event base, so unrelated main changes
+      // cannot be attributed to the PR. Manual comparisons keep exact inputs.
+      HEAD_SHA = "${{ github.event_name == 'pull_request' && github.sha || inputs.head }}"
+    }
+    steps = new Listing {
+      new Dynamic {
+        uses = ci.checkout
+        with { `persist-credentials` = false }
+      }
+      new Dynamic {
+        uses = ci.setupNode
+        with {
+          `node-version-file` = "package.json"
+          `package-manager-cache` = false
+        }
+      }
+      ci.rust("1.100.0")
+      ci.command("Build authentic source consumers and separate allocation observers", "node tools/benchmarks/scripts/name-transforms-paired.ts prepare")
+      ci.command("Prepare Linux perf and libc symbols", "node tools/benchmarks/scripts/name-transforms-paired.ts setup-perf")
+      ci.command("Collect alternating pairs, allocation traffic, calibrated PMU and CPU stacks", "node tools/benchmarks/scripts/name-transforms-paired.ts measure")
+      new Dynamic {
+        name = "Retain every source identity, sample, observer and raw profile"
+        `if` = "always()"
+        uses = ci.uploadArtifact
+        with {
+          name = "name-transforms-${{ github.run_id }}"
+          path = """
+            ${{ runner.temp }}/name-transforms/*.json
+            ${{ runner.temp }}/name-transforms/*.time
+            ${{ runner.temp }}/name-transforms/*.stdout
+            ${{ runner.temp }}/name-transforms/*.stderr
+            ${{ runner.temp }}/name-transforms/base/*.json
+            ${{ runner.temp }}/name-transforms/base/*.jsonl
+            ${{ runner.temp }}/name-transforms/base/*.stderr
+            ${{ runner.temp }}/name-transforms/base/Cargo.*
+            ${{ runner.temp }}/name-transforms/base/main.rs
+            ${{ runner.temp }}/name-transforms/base/name-transforms-*
+            ${{ runner.temp }}/name-transforms/head/*.json
+            ${{ runner.temp }}/name-transforms/head/*.jsonl
+            ${{ runner.temp }}/name-transforms/head/*.stderr
+            ${{ runner.temp }}/name-transforms/head/Cargo.*
+            ${{ runner.temp }}/name-transforms/head/main.rs
+            ${{ runner.temp }}/name-transforms/head/name-transforms-*
+            ${{ runner.temp }}/name-transforms/*-perf-*/
+            ${{ runner.temp }}/name-transforms/calibration/
+            """
+          `if-no-files-found` = "error"
+          `retention-days` = 90
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "vize.formatter-dynamic-attribute-snapshot-authority",
+  "version": 1,
+  "scope": "preserve the exact original8attributeinput and154B Git snapshot; separately observe current10attributeowner and unchanged203Bgolden",
+  "originalSnapshot": {
+    "revision": "cc87bb5960ea9e49e82672205df919de58bb4b24",
+    "gitBlob": "ddac2d731c531a567e5223975dea5b3beceb0880",
+    "path": "tests/_fixtures/differential/formatter-history/source-witnesses/history_template_dynamic_attribute_barriers.cc87.snap.txt",
+    "sha256": "8ac484028f3a4bb232181ba779333777aa2cadcf6d533c327d8186bb3cc99966"
+  },
+  "historicalSource": {
+    "revision": "cc87bb5960ea9e49e82672205df919de58bb4b24",
+    "path": "tests/_fixtures/differential/formatter-history/source-witnesses/template_runtime_semantics.cc87.rs.txt",
+    "sha256": "a76fe83befcecc19dad3e8d59da3e60eac811bd781c5c8309e02fd76e2e84a04",
+    "function": "dynamic_attribute_groups_remain_as_authored"
+  },
+  "currentSource": {
+    "revision": "4146c3f682bdb798d6d6b2ac94bdd85346b07706",
+    "gitBlob": "ab05f7f3c8635eee5400b936f7f50a26b1459f05",
+    "path": "crates/vize_glyph/tests/template_runtime_semantics.rs",
+    "function": "runtime_bindings_and_custom_directives_remain_in_authored_order",
+    "sha256": "b9cd9ba15906129219c344034b95d061eadcc6f19015c7f9d00c6509d44b85c4"
+  },
+  "currentSnapshot": {
+    "gitBlob": "7f8d0fc11b8687baf49884fec4d6a10c89ae7f7d",
+    "path": "crates/vize_glyph/tests/snapshots/history_template_dynamic_attribute_barriers.snap.txt",
+    "sha256": "d6868cfb14bfff2055bc7f7a46cbce7e6e37ed3de30953ca67ae396f59a36a10"
+  },
+  "currentManifest": {
+    "path": "tests/_fixtures/differential/formatter-history/current-dynamic-attribute-owner-manifest.json",
+    "sha256": "c7657c663322cda7b4d16afc009dfbbfbc1de9ce8f741bc6d68b2567bbc8d8aa"
+  }
+}

@@ -1,0 +1,11 @@
+<script setup lang="ts">
+const props = defineProps<{ open: boolean; state: { ready: boolean }; items: string[] }>()
+function custom(Object: { assign: Function }) {
+  Object.assign(props, {open:false})
+  Object["assign"](props.state, {ready:false})
+}
+Object.assign(props, { open: false })
+Object["assign"](props.state, { ready: false })
+props.state.ready = false
+props.items.push('entry')
+</script>

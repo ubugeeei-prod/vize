@@ -202,7 +202,7 @@ impl<'a> TemplateFormatter<'a> {
                     let mut sorted_attrs = attrs;
                     inline = InlineNode::None;
                     if self.options.sort_attributes {
-                        sort_attributes(&tag_name, &mut sorted_attrs, self.options);
+                        sort_attributes(tag_name, &mut sorted_attrs, self.options);
                     }
                     if self.options.normalize_inline_styles {
                         normalize_inline_styles(&mut sorted_attrs);
@@ -210,20 +210,20 @@ impl<'a> TemplateFormatter<'a> {
 
                     // Compute once per opening tag; consumed in the two
                     // void-element branches below.
-                    let is_void = is_void_element_str(&tag_name);
+                    let is_void = is_void_element_str(tag_name);
                     let is_self_closing =
                         is_self_closing || (is_void && self.options.self_close_void_elements);
                     // The policy is pure; ordinary nonempty tags previously
                     // queried it twice. Self-closing tags never query it.
                     let whitespace_significant = !is_self_closing
-                        && is_whitespace_significant_element(&tag_name, &sorted_attrs);
+                        && is_whitespace_significant_element(tag_name, &sorted_attrs);
                     let hugged_inline_suffix = if is_self_closing || joiner.locks_current_line() {
                         None
                     } else {
                         self.hugged_inline_suffix_width::<CANONICAL>(
                             input,
                             end_pos,
-                            &tag_name,
+                            tag_name,
                             depth,
                             !is_void && !whitespace_significant,
                         )
@@ -232,7 +232,7 @@ impl<'a> TemplateFormatter<'a> {
                     let empty_close = if is_self_closing || is_void {
                         None
                     } else {
-                        self.empty_element_close(input, end_pos, &tag_name, whitespace_significant)
+                        self.empty_element_close(input, end_pos, tag_name, whitespace_significant)
                     };
                     let compact_suffix_width = match empty_close {
                         Some(_) => 4 + tag_name.width(),
@@ -241,7 +241,7 @@ impl<'a> TemplateFormatter<'a> {
                     };
                     self.open_chunk(&mut output, depth, join);
                     output.push('<');
-                    output.push_str(&tag_name);
+                    output.push_str(tag_name);
 
                     // The byte before `<tag_name` changes only when the
                     // attribute writer moves the parent's `>` down.
@@ -251,7 +251,7 @@ impl<'a> TemplateFormatter<'a> {
                     let mut closing_bracket_on_own_line = self
                         .write_opening_attributes_with_prefix(
                             &mut output,
-                            &tag_name,
+                            tag_name,
                             &sorted_attrs,
                             depth,
                             (join.is_continuation() && !joiner.locks_current_line())
@@ -280,7 +280,7 @@ impl<'a> TemplateFormatter<'a> {
                     } else if !whitespace_significant && let Some(closing_end_pos) = empty_close {
                         output.push('>');
                         output.push_str("</");
-                        output.push_str(&tag_name);
+                        output.push_str(tag_name);
                         output.push('>');
                         output.push_str(self.newline);
                         joiner.finish(closing_end_pos);
@@ -293,7 +293,7 @@ impl<'a> TemplateFormatter<'a> {
                         pos = self.copy_whitespace_significant_element(
                             input,
                             end_pos,
-                            &tag_name,
+                            tag_name,
                             len,
                             &mut output,
                         );
