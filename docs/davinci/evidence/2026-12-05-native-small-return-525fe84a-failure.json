@@ -1,0 +1,21 @@
+{
+  "source": "525fe84acafe570089e891ea25fe8da974304f00",
+  "run": 47477353257,
+  "job": 145539875261,
+  "artifact": 15914861792,
+  "artifactZipSha256": "2f7bb5eb2270465416c96aede3d2ad3cc5efddf3f21bfe96a5a178110f7201ed",
+  "functionalControlsPassed": 20,
+  "originalTrackedVueCorpusPassed": true,
+  "originalPairedGate": "failed; unchanged",
+  "completeOriginalRows": [
+    "native editor checker empty cold=false baseline_ns=266 candidate_ns=239 slower=1/31 slowdown=-9.887% aa_spread=0.349% iterations=32",
+    "native editor checker empty cold=true baseline_ns=1051 candidate_ns=1037 slower=3/31 slowdown=-1.311% aa_spread=0.663% iterations=32",
+    "native editor checker template-only cold=false baseline_ns=118 candidate_ns=104 slower=0/31 slowdown=-11.614% aa_spread=0.530% iterations=32",
+    "native editor checker template-only cold=true baseline_ns=800 candidate_ns=792 slower=1/31 slowdown=-0.980% aa_spread=0.268% iterations=32",
+    "native editor checker recovery cold=false baseline_ns=640 candidate_ns=643 slower=26/31 slowdown=+0.537% aa_spread=0.439% iterations=32",
+    "native editor checker recovery cold=false baseline_ns=643 candidate_ns=646 slower=26/31 slowdown=+0.510% aa_spread=0.502% iterations=128"
+  ],
+  "laterResourceCases": "recovery cold, broken sibling and subsequent cases not executed after recovery-hot refusal",
+  "nativePerformanceAccepted": false,
+  "scope": "One source-only guard return change; no diagnostic test or instruction-counting feature. Native observations remain adverse and unadopted."
+}
