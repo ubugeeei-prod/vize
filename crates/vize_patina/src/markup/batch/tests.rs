@@ -2,6 +2,7 @@ use super::*;
 use std::cell::{Cell, RefCell};
 
 mod directive_callbacks;
+mod directive_storage_tests;
 mod reuse;
 
 struct PhaseProbe {

@@ -1,8 +1,8 @@
 import "../../../../ci/lib/Actions.pkl" as ci
 
 name = "Admit the immutable release publication"
-needs = List("version", "tag")
-`if` = "${{ always() && needs.version.result == 'success' && (inputs.npm_resume_run != '' || needs.tag.result == 'success') }}"
+needs = List("version", "tag", "dependency-audit")
+`if` = "${{ always() && needs.version.result == 'success' && needs.dependency-audit.result == 'success' && (inputs.npm_resume_run != '' || needs.tag.result == 'success') }}"
 `runs-on` = "ubuntu-24.04"
 `timeout-minutes` = 10
 permissions {

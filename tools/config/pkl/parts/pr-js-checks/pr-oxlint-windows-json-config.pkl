@@ -2,7 +2,9 @@ import "../../../../ci/lib/Actions.pkl" as ci
 
 name = "PR Oxlint Windows JSON config"
 `if` = "${{ inputs.run-js && contains(fromJSON(inputs.js-plan).matrix.group, 'oxlint') }}"
-`runs-on` = ci.windows
+// This source-only JSON regression does not measure host performance.
+// Keep its Windows 2025 coverage independent of the native build pool.
+`runs-on` = "windows-2025"
 `timeout-minutes` = 25
 defaults {
   run { shell = "bash" }

@@ -59,11 +59,11 @@ void test("shared linter corpus retains every complete actual public observation
       legacyMatches: plannedCases,
       legacyFailures: 0,
       baselineDrift: 0,
-      nativeUnsupported: plannedCases - 28,
+      nativeUnsupported: plannedCases - 29,
       nativeFailures: 0,
-      nativeHandled: 28,
-      nativeEquivalent: 28,
-      pairedComparisons: 28,
+      nativeHandled: 29,
+      nativeEquivalent: 29,
+      pairedComparisons: 29,
     },
     JSON.stringify(report.rows, null, 2),
   );
@@ -76,9 +76,9 @@ void test("shared linter corpus retains every complete actual public observation
     fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${markdown}\n`);
   assert.deepEqual(acceptance.total, {
     planned: plannedCases,
-    nativeHandled: 28,
-    nativeEquivalent: 28,
-    unsupported: plannedCases - 28,
+    nativeHandled: 29,
+    nativeEquivalent: 29,
+    unsupported: plannedCases - 29,
     legacyBacked: 0,
     unverified: 0,
   });
@@ -93,6 +93,7 @@ void test("shared linter corpus retains every complete actual public observation
             "linter/current-api/ref-string-untyped",
             "linter/current-api/ref-string-typed",
             "linter/current-api/slot-compat-vue3",
+            "linter/current-api/h3-inline-style-dynamic-binding-5989",
             "linter/current-api/form-label-hidden-input-report-9751",
             "linter/current-api/form-label-hidden-select-control",
             "linter/current-api/form-label-hidden-textarea-control",

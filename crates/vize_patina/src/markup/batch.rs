@@ -8,7 +8,8 @@ use crate::context::CallbackSite;
 use crate::ir::ByteRange;
 use vize_l0::SmallVec;
 
-const CALLBACK_INLINE_CAPACITY: usize = 104;
+// Preserve the six current-main category capacities: 64 + 8 + 8 + 8 + 16 + 8.
+const CALLBACK_INLINE_CAPACITY: usize = 112;
 
 mod storage;
 use storage::{CallbackCounts, CallbackOffset, CallbackSlices, CallbackState};

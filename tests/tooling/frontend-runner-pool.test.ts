@@ -6,9 +6,10 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
-import { runInNewContext } from "node:vm";
 import { parse } from "yaml";
+import { context, evaluate } from "./support/frontend-runner-context.ts";
 import { restoreReviewedCheckout } from "./support/frontend-checkout-contract.ts";
+import { beforeV1ReleaseRouting } from "./support/full-qualification-channel-contract.ts";
 import { plannedRunnerCondition } from "./support/planned-runner.ts";
 import {
   restoreCheckJsCasePacket,
@@ -70,31 +71,6 @@ const workflows = selectors.map((specification) => {
   }
   return { specification, before: parse(before) as Workflow, after: workflow };
 });
-function expression(value: string) {
-  return value
-    .trim()
-    .replace(/^\$\{\{\s*/, "")
-    .replace(/\s*\}\}$/, "")
-    .replace(
-      /\.([A-Za-z_][A-Za-z0-9_]*-[A-Za-z0-9_-]+)/g,
-      (_match, key: string) => '["' + key + '"]',
-    );
-}
-function evaluate(value: string, context: Record<string, unknown>): unknown {
-  return runInNewContext(expression(value), context, { timeout: 100 });
-}
-function context(event: string, dependencies: string, cancelled: boolean) {
-  return {
-    github: { event_name: event, ref: "refs/heads/main" },
-    inputs: { "release-qualification": false },
-    needs: {
-      "iteration-plan": { outputs: { dependencies, engines: dependencies } },
-      "pr-source-plan": { outputs: { tooling: dependencies }, result: "success" },
-    },
-    always: () => true,
-    cancelled: () => cancelled,
-  };
-}
 
 // Zero-compute plan and report jobs moved back to hosted Ubuntu so they skip the
 // 32-vCPU queue; every other field of these jobs stays reviewed below.
@@ -217,6 +193,8 @@ test("the reviewed frontend runner transition preserves every original job contr
       restoreVpVersionPin(job.steps ?? [], before.jobs[id]?.steps);
     let restoredWildSteps = 0;
     if (specification.name === "check") {
+      for (const site of ["iteration-plan", "full-qualification"] as const)
+        restored.jobs[site] = beforeV1ReleaseRouting(restored.jobs[site], site);
       restoredWildSteps += Object.values(restored.jobs).reduce(
         (count, job) => count + restorePinnedWildAction(job.steps ?? []),
         0,
@@ -454,13 +432,6 @@ test("helper ABI inversion rejects missing, duplicate, moved and unknown step ch
     );
     assert.throws(() => restoreContentMapperHelperAbi(changed), assert.AssertionError);
   }
-});
-
-test("current check-js event classes use the available validation runner", () => {
-  const live = parse(
-    fs.readFileSync(new URL("../../.github/workflows/check.yml", import.meta.url), "utf8"),
-  ) as Workflow;
-  assert.equal(live.jobs["check-js"]?.["runs-on"], "blacksmith-16vcpu-ubuntu-2404");
 });
 
 test("test report inversions reject any other change to the report or tooling jobs", () => {

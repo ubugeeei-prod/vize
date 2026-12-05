@@ -21,11 +21,11 @@ fn complete_product_sources_and_native_assembly_keep_their_exact_postimages() {
     );
     assert_eq!(
         digest(super::super::VITE_RUNTIME.as_bytes()),
-        "981018ed328fec6cdefef3eac6ac505b5fd06dfc0e20f07c789691d87407103a"
+        "43a8b2e0a13a77fe35f3821a26e7aea1665806077ef0d3c718aac26c147b35fb"
     );
     assert_eq!(
         digest(vite_runtime().unwrap().as_bytes()),
-        "a39b4623eb0c561f922dd40a0a80fee62c9d33beeacb5630154136025fc2bb5b"
+        "54533f26e396fac7fd90db0fe22ffffcde13a35189d94b2a117a42c4199ae720"
     );
 }
 
@@ -154,4 +154,20 @@ process.stdout.write(JSON.stringify([inspection.order.length, inspection.digest.
 "#,
     );
     assert_eq!(run(&tools), serde_json::json!([0, 64, "unused"]));
+}
+
+#[test]
+fn compiler_script_modes_reach_the_actual_private_config_runtime() {
+    let mut source = vite_runtime().unwrap();
+    source.push_str(
+        r#"
+const modes = [];
+for (const propsDestructure of [false, true, "error"]) {
+  const result = await projectViteConfigSource({vue: {compiler: {script: {propsDestructure}}}});
+  modes.push(result.compiler.script.propsDestructure);
+}
+process.stdout.write(JSON.stringify(modes));
+"#,
+    );
+    assert_eq!(run(&source), serde_json::json!([false, true, "error"]));
 }

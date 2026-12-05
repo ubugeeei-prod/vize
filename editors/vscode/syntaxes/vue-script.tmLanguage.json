@@ -10,11 +10,12 @@
         "1": { "name": "punctuation.definition.tag.begin.html" },
         "2": { "name": "entity.name.tag.script.html" }
       },
-      "end": "(</)(script)(>)",
+      "end": "(</)(script)(>)|(/>)",
       "endCaptures": {
         "1": { "name": "punctuation.definition.tag.begin.html" },
         "2": { "name": "entity.name.tag.script.html" },
-        "3": { "name": "punctuation.definition.tag.end.html" }
+        "3": { "name": "punctuation.definition.tag.end.html" },
+        "4": { "name": "punctuation.definition.tag.end.html" }
       },
       "patterns": [
         { "include": "#vue-script-multiline-tsx-tail" },
@@ -42,7 +43,7 @@
         "3": { "name": "punctuation.definition.string.begin.html" },
         "4": { "name": "punctuation.definition.string.end.html" }
       },
-      "end": "(?=</script>)",
+      "end": "(?=</script>|/>)",
       "patterns": [
         { "include": "#vue-script-tag-attributes" },
         { "include": "#vue-script-body-tsx" }
@@ -56,7 +57,7 @@
         "3": { "name": "punctuation.definition.string.begin.html" },
         "4": { "name": "punctuation.definition.string.end.html" }
       },
-      "end": "(?=</script>)",
+      "end": "(?=</script>|/>)",
       "patterns": [
         { "include": "#vue-script-tag-attributes" },
         { "include": "#vue-script-body-ts" }
@@ -70,37 +71,93 @@
         "3": { "name": "punctuation.definition.string.begin.html" },
         "4": { "name": "punctuation.definition.string.end.html" }
       },
-      "end": "(?=</script>)",
+      "end": "(?=</script>|/>)",
       "patterns": [
         { "include": "#vue-script-tag-attributes" },
         { "include": "#vue-script-body-jsx" }
       ]
     },
+    "vue-script-open-tsx": {
+      "patterns": [
+        { "include": "source.vue#vue-script-tag" },
+        {
+          "match": "(?<=>)(.+?)(?=</script\\s*>)",
+          "captures": {
+            "1": {
+              "name": "meta.embedded.block.tsx",
+              "patterns": [{ "include": "source.tsx" }]
+            }
+          }
+        }
+      ]
+    },
+    "vue-script-open-ts": {
+      "patterns": [
+        { "include": "source.vue#vue-script-tag" },
+        {
+          "match": "(?<=>)(.+?)(?=</script\\s*>)",
+          "captures": {
+            "1": {
+              "name": "meta.embedded.block.typescript",
+              "patterns": [{ "include": "source.ts" }]
+            }
+          }
+        }
+      ]
+    },
+    "vue-script-open-jsx": {
+      "patterns": [
+        { "include": "source.vue#vue-script-tag" },
+        {
+          "match": "(?<=>)(.+?)(?=</script\\s*>)",
+          "captures": {
+            "1": {
+              "name": "meta.embedded.block.jsx",
+              "patterns": [{ "include": "source.js.jsx" }]
+            }
+          }
+        }
+      ]
+    },
+    "vue-script-open-js": {
+      "patterns": [
+        { "include": "source.vue#vue-script-tag" },
+        {
+          "match": "(?<=>)(.+?)(?=</script\\s*>)",
+          "captures": {
+            "1": {
+              "name": "meta.embedded.block.javascript",
+              "patterns": [{ "include": "source.js" }]
+            }
+          }
+        }
+      ]
+    },
     "vue-script-body-tsx": {
-      "begin": ">",
+      "begin": ">(?![^\\n]*</script\\s*>)",
       "beginCaptures": { "0": { "name": "punctuation.definition.tag.end.html" } },
-      "end": "(?=</script>)",
+      "while": "^(?!\\s*</script\\s*>)",
       "contentName": "meta.embedded.block.tsx",
       "patterns": [{ "include": "source.tsx" }]
     },
     "vue-script-body-ts": {
-      "begin": ">",
+      "begin": ">(?![^\\n]*</script\\s*>)",
       "beginCaptures": { "0": { "name": "punctuation.definition.tag.end.html" } },
-      "end": "(?=</script>)",
+      "while": "^(?!\\s*</script\\s*>)",
       "contentName": "meta.embedded.block.typescript",
       "patterns": [{ "include": "source.ts" }]
     },
     "vue-script-body-jsx": {
-      "begin": ">",
+      "begin": ">(?![^\\n]*</script\\s*>)",
       "beginCaptures": { "0": { "name": "punctuation.definition.tag.end.html" } },
-      "end": "(?=</script>)",
+      "while": "^(?!\\s*</script\\s*>)",
       "contentName": "meta.embedded.block.jsx",
       "patterns": [{ "include": "source.js.jsx" }]
     },
     "vue-script-body-js": {
-      "begin": ">",
+      "begin": ">(?![^\\n]*</script\\s*>)",
       "beginCaptures": { "0": { "name": "punctuation.definition.tag.end.html" } },
-      "end": "(?=</script>)",
+      "while": "^(?!\\s*</script\\s*>)",
       "contentName": "meta.embedded.block.javascript",
       "patterns": [{ "include": "source.js" }]
     }

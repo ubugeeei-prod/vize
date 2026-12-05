@@ -1,7 +1,9 @@
 //! Ordered entry projections from an already-deserialized document.
 
 use super::ConfigDocument;
-use crate::config::{CompilerConfigEntry, ConfigEntryFiles, ConfigEntryIgnore};
+use crate::config::{
+    CompilerConfigEntry, CompilerConfigEntryWithScript, ConfigEntryFiles, ConfigEntryIgnore,
+};
 
 impl ConfigDocument {
     /// Compiler override scopes in declaration order.
@@ -13,6 +15,19 @@ impl ConfigDocument {
             .iter()
             .map(CompilerConfigEntry::from_raw)
             .filter(CompilerConfigEntry::has_overrides)
+            .collect()
+    }
+
+    /// Compiler scopes with script settings, retaining script-only overrides.
+    /// The original `compiler_entries` projection keeps its published semantics.
+    pub fn compiler_entries_with_script(&self) -> Vec<CompilerConfigEntryWithScript> {
+        self.0
+            .entries
+            .as_deref()
+            .unwrap_or_default()
+            .iter()
+            .map(CompilerConfigEntryWithScript::from_raw)
+            .filter(CompilerConfigEntryWithScript::has_overrides)
             .collect()
     }
 

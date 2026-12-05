@@ -63,6 +63,15 @@ env {
 }
 jobs {
   version = import("../../parts/release/version.pkl")
+  // Dependency-change CI can be green before a new advisory is published.
+  // Re-audit the exact stamped candidate, including npm publication resumes.
+  `dependency-audit` {
+    needs = "version"
+    `if` = "${{ needs.version.outputs.sha != '' }}"
+    uses = "./.github/workflows/11-dependency-audit.yml"
+    permissions { contents = "read" }
+    with { source = "${{ needs.version.outputs.sha }}" }
+  }
   `build-cli` = import("../../parts/release/build-cli.pkl")
   `build-native` = import("../../parts/release/build-native.pkl")
   `build-packages` = import("../../parts/release/build-packages.pkl")

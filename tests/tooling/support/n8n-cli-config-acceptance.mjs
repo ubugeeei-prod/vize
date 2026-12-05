@@ -24,6 +24,7 @@ import {
   writeJson,
   sha256,
 } from "./n8n-cli-config-workspace.mjs";
+import { currentCliExpectation } from "./n8n-cli-current-expectation.ts";
 
 const output = path.resolve(process.argv[2] ?? path.join(root, "target/n8n-cli-config"));
 fs.mkdirSync(output, { recursive: true });
@@ -237,7 +238,11 @@ for (const capture of oracle.recorded.captures) {
       configuration === capture.configuration && caseId === capture.caseId,
   );
   assert.ok(expectation, "every owned witness requires a whole CLI envelope law");
-  assert.deepEqual(packets, expectation.packets, capture.configuration + "/" + capture.caseId);
+  assert.deepEqual(
+    packets,
+    currentCliExpectation(expectation.packets, capture.packets, inverse),
+    capture.configuration + "/" + capture.caseId,
+  );
 }
 assertUnchanged(workspace, [...corpus.files, ...corpus.licenses, ...packageFiles]);
 assert.deepEqual(verifyCorpus(), corpus, "licensed original fixture remains byte-identical");

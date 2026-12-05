@@ -230,6 +230,17 @@ pub(super) fn emit_inline(
         if tag == "input" && model_value {
             continue;
         }
+        // `<textarea>` renders its `value` as text content.
+        let textarea_value = match segment.source {
+            Source::Attribute(attr) => attr.name == "value" && attr.value.is_some(),
+            Source::Binding(l2::BindingOp::Bind(bind)) => {
+                bind.value.is_some() && matches!(bind.name, Some(DynamicName::Static("value")))
+            }
+            _ => false,
+        };
+        if tag == "textarea" && textarea_value {
+            continue;
+        }
         match segment.source {
             Source::Attribute(attr) => {
                 let name = plan_source(segment, SsrStringPayloadKind::AttributeName)?;

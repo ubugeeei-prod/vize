@@ -38,7 +38,7 @@ const rootRef = ref<MenubarRootExpose | null>(null);
 
 const Fixture = defineComponent({
   props: {
-    log: { type: Array as PropType<string[]>, default: () => [] },
+    onLog: { type: Function as PropType<(entry: string) => void>, default: () => {} },
     rootProps: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
     editDisabled: { type: Boolean, default: false },
   },
@@ -50,7 +50,7 @@ const Fixture = defineComponent({
           ref: rootRef,
           ariaLabel: "Application",
           ...props.rootProps,
-          "onUpdate:modelValue": (value: string | null) => props.log.push(`value:${value}`),
+          "onUpdate:modelValue": (value: string | null) => props.onLog(`value:${value}`),
         },
         () => [
           h(MenubarMenu, { value: "file" }, () => [
@@ -130,7 +130,7 @@ test("rtl flips Left/Right across triggers", async () => {
 
 test("ArrowDown/Enter/Space open with the first item; ArrowUp with the last", async () => {
   const log: string[] = [];
-  mountMenu(Fixture, { props: { log } });
+  mountMenu(Fixture, { props: { onLog: (entry: string) => log.push(entry) } });
   await settle();
   trigger("edit").focus();
   await press("ArrowDown");

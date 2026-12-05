@@ -1,0 +1,3 @@
+const filename = require.resolve('vue');
+const { defineComponent: dc } = require('vue');
+module.exports = dc({ computed: { count() { readCount() } } });

@@ -1,0 +1,5 @@
+<script setup>
+import Object from 'custom-object'
+const props = defineProps(['open'])
+Object.assign(props, { open: false })
+</script>

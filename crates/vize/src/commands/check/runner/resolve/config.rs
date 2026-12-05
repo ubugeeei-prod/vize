@@ -2,51 +2,28 @@
 
 use std::path::{Path, PathBuf};
 
+use vize_l0::config::discovery::{find_project_config_by, project_config_in};
+
 pub(in super::super) fn project_config_path(dir: &Path) -> Option<PathBuf> {
-    ["tsconfig.json", "jsconfig.json"]
-        .into_iter()
-        .map(|name| dir.join(name))
-        .find(|candidate| candidate.exists())
+    match project_config_in(dir, &["tsconfig.json", "jsconfig.json"], |path| {
+        Ok::<_, core::convert::Infallible>(path.exists())
+    }) {
+        Ok(selected) => selected,
+        Err(never) => match never {},
+    }
 }
 
 pub(in super::super) fn find_nearest_tsconfig_path(path: &Path) -> Option<PathBuf> {
-    let mut current = if path.is_dir() {
-        Some(path)
-    } else {
-        path.parent()
-    };
-
-    while let Some(dir) = current {
-        if let Some(config) = project_config_path(dir) {
-            return Some(config);
-        }
-        current = dir.parent();
-    }
-
-    None
+    let directory = if path.is_dir() { path } else { path.parent()? };
+    find_project_config_by(directory, None, project_config_path)
 }
 
 pub(in super::super) fn find_nearest_tsconfig_path_within(
     path: &Path,
     boundary: &Path,
 ) -> Option<PathBuf> {
-    let mut current = if path.is_dir() {
-        Some(path)
-    } else {
-        path.parent()
-    };
-
-    while let Some(dir) = current.filter(|dir| dir.starts_with(boundary)) {
-        if let Some(config) = project_config_path(dir) {
-            return Some(config);
-        }
-        if dir == boundary {
-            break;
-        }
-        current = dir.parent();
-    }
-
-    None
+    let directory = if path.is_dir() { path } else { path.parent()? };
+    find_project_config_by(directory, Some(boundary), project_config_path)
 }
 
 pub(in super::super) fn find_nearest_tsconfig_dir(path: &Path) -> Option<PathBuf> {

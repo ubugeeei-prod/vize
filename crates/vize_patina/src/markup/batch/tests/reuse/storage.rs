@@ -153,9 +153,13 @@ fn every_callback_matches_independent_visits_across_inline_and_overflow_categori
     for (mode, count) in ["full", "elements", "directives", "mixed"]
         .into_iter()
         .flat_map(|mode| {
-            [0, 1, 17, 18, 21, 24, 26, 27, 40, 52, 65, 104, 105, 128].map(|count| (mode, count))
+            [
+                0, 1, 17, 18, 21, 24, 26, 27, 40, 52, 65, 104, 105, 112, 113, 128,
+            ]
+            .map(|count| (mode, count))
         })
         .chain([("e64-d50", 114)])
+        .chain((65..=73).map(|count| ("main-inline", count)))
     {
         let trace = RefCell::new(Vec::new());
         let recorders: Vec<_> = (0..count)
@@ -172,6 +176,11 @@ fn every_callback_matches_independent_visits_across_inline_and_overflow_categori
                             MarkupTraversal::Directives
                         }
                     }
+                    "main-inline" => match id {
+                        0..8 => MarkupTraversal::Full,
+                        8..64 => MarkupTraversal::Elements,
+                        _ => MarkupTraversal::Directives,
+                    },
                     "mixed" => match id % 11 {
                         0 => MarkupTraversal::Full,
                         1 => MarkupTraversal::Elements,
@@ -213,7 +222,8 @@ fn every_callback_matches_independent_visits_across_inline_and_overflow_categori
             .iter()
             .map(|rule| RankedMarkupRule::new(rule.id % 5, rule))
             .collect();
-        let mut batch = MarkupRules::new(&rules);
+        let (mut batch, constructions) =
+            super::super::observe_constructions(|| MarkupRules::new(&rules));
         let mut lint = LintContext::new(&arena, source, "All.vue");
         document.visit_with(&batch, &mut MarkupContext::new(&mut lint, &document));
         let expected: Vec<_> = groups
@@ -245,10 +255,32 @@ fn every_callback_matches_independent_visits_across_inline_and_overflow_categori
             batch.overflow.len()
         );
         assert_eq!(batch.total(), batch.inline.len() + batch.overflow.len());
-        assert_eq!(batch.inline.len(), batch.total().min(104));
-        assert_eq!(batch.inline.capacity(), 104);
+        assert_eq!(batch.inline.len(), batch.total().min(112));
+        assert_eq!(batch.inline.capacity(), 112);
         assert!(!batch.inline.spilled());
-        assert_eq!(batch.overflow.len(), batch.total().saturating_sub(104));
+        assert_eq!(batch.overflow.len(), batch.total().saturating_sub(112));
+        if mode == "main-inline" {
+            // Eight Full + 56 Elements + 1..=9 Directives cross the old
+            // directive capacity without exceeding another current-main cap.
+            let directives = count - 64;
+            let memberships: [usize; 6] = [64, 8, 8, 8, 8 + directives, 8];
+            let baseline_caps = [64, 8, 8, 8, 16, 8];
+            assert_eq!(constructions, vec![memberships]);
+            assert_eq!(batch.total(), memberships.iter().sum::<usize>());
+            assert_eq!(batch.total(), 104 + directives);
+            let baseline_inline = memberships
+                .iter()
+                .zip(baseline_caps)
+                .all(|(used, capacity)| *used <= capacity);
+            assert_eq!(batch.overflow.is_empty(), baseline_inline);
+            assert_eq!(batch.overflow.len(), usize::from(directives == 9));
+            // At 113 the shared tail splits the final conditional category;
+            // its complete order is checked against the independent visits.
+            let [conditional_inline, conditional_overflow] = batch.conditionals();
+            assert_eq!(conditional_overflow.len(), usize::from(directives == 9));
+            assert_eq!(conditional_inline.len() + conditional_overflow.len(), 8);
+            assert!(batch.wide_ends.is_none());
+        }
         // Exercise wide boundary lookup with complete real callbacks without
         // allocating billions of entries on native just to cross u32::MAX.
         batch.wide_ends = Some(Box::new([
@@ -282,6 +314,23 @@ fn wide_boundaries_are_owned_only_after_the_compact_limit() {
     assert!(wide_ends(compact).is_none());
     let wide = [0, 1, 2, limit, limit + 1];
     assert_eq!(wide_ends(wide).as_deref(), Some(&wide));
+}
+
+#[test]
+fn shared_prefix_preserves_current_main_total_capacity_and_target_layout() {
+    use super::super::super::CALLBACK_INLINE_CAPACITY;
+    assert_eq!(
+        CALLBACK_INLINE_CAPACITY,
+        [64, 8, 8, 8, 16, 8].iter().sum::<usize>()
+    );
+    #[cfg(target_pointer_width = "64")]
+    assert_eq!(std::mem::size_of::<MarkupRules<'_>>(), 968);
+    #[cfg(target_pointer_width = "32")]
+    assert_eq!(std::mem::size_of::<MarkupRules<'_>>(), 484);
+    assert_eq!(
+        std::mem::align_of::<MarkupRules<'_>>(),
+        std::mem::align_of::<usize>()
+    );
 }
 
 mod cache;

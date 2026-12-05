@@ -46,11 +46,27 @@ It plugs into the tools you already use: `@vizejs/vite-plugin` for Vite, `@vizej
 the `vize` package for project scripts, `oxlint-plugin-vize` for Oxlint, and
 `@vizejs/vite-plugin-musea` for the component gallery.
 
+<picture>
+  <source media="(max-width: 767px)" srcset="./docs/public/diagrams/vue-toolchain-mobile.svg" />
+  <img src="./docs/public/diagrams/vue-toolchain.svg" alt="Vue sources connect to Vize's Rust foundation for compilation, linting, formatting, type checking, language services, and build integrations." width="960" />
+</picture>
+
+| Your workflow | What Vize brings                                                                              | Start here                                                                                  |
+| ------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Compile       | Vue SFC compilation for Vite, with Nuxt integration                                           | [Vite](https://vizejs.dev/guide/vite-plugin) · [Nuxt](https://vizejs.dev/integrations/nuxt) |
+| Check types   | Script and template checks through `tsrs` or TypeScript 7.1, using Vize's Content Mapper      | [Type checking](https://vizejs.dev/guide/type-checking)                                     |
+| Lint          | Vue, accessibility, SSR, and ecosystem rules; CLI and Oxlint integration                      | [Static analysis](https://vizejs.dev/guide/static-analysis)                                 |
+| Format        | Vue blocks, JavaScript, TypeScript, JSX, TSX, TSRX, JSON, and JSONC                           | [Formatting](https://vizejs.dev/guide/formatter)                                            |
+| Edit          | Diagnostics, completion, navigation, rename, and formatting through LSP and editor extensions | [Language server](https://vizejs.dev/guide/language-server)                                 |
+
+Adopt each tool independently. [Benchmarks](https://vizejs.dev/benchmarks) show the measured
+workloads and conditions; the [support status](https://vizejs.dev/stability) describes current scope.
+
 <!-- benchmark:readme:start -->
 
 ## Benchmarks
 
-SFC compile (15,000 files): **46.3× faster**; Lint (15,000 files): **218.9× faster**; Vite build (1,000 files): **2.7× faster**. Source build measured on synthetic Linux workloads, Vize max versus each recorded default/single-thread baseline, at [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) (2026-12-02).
+SFC compile (15,000 files): **4.9× faster**; Lint (15,000 files): **15.6× faster**; Format (15,000 files): **35.6× faster**; Vite build (1,000 files): **2.7× faster**. Synthetic Linux workloads, source build at [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) (2026-12-02). Compiler, lint and format use the recorded single-thread configurations. Lint compares ESLint Vue recommended (API) with Vize ecosystem (CLI); rule sets and startup boundaries differ. Build rows retain the recorded configuration; Vite precompiles one full batch.
 
 Slower in this run: Vite dev: component edit, hot-update hooks, Vite dev: shared type edit, hot-update hooks.
 
@@ -90,11 +106,12 @@ Nuxt apps should use `@vizejs/nuxt` instead of wiring the Vite plugin by hand.
 
 ### Type checking
 
-Type-check `.vue` files with TypeScript 7.1 or newer and Vize's content mapper.
-[tsrs](https://github.com/oxc-project/tsrs) can run the same `tsconfig`.
+Bring Vue to native type checking with [tsrs](https://github.com/oxc-project/tsrs) and Vize's
+Content Mapper. The checker handles TypeScript; Vize supplies Vue's script and template types
+and maps diagnostics back to the original `.vue` file.
 
 ```bash
-npm i -D vize typescript@beta
+npm i -D vize tsrs
 ```
 
 ```json
@@ -104,8 +121,20 @@ npm i -D vize typescript@beta
 ```
 
 ```bash
-npx tsc --runExternalCode --noEmit -p tsconfig.json
 npx tsrs --runExternalCode --noEmit -p tsconfig.json
+```
+
+Imported props, generic components, typed slots, events, `v-model`, template refs, and
+Options API bindings are covered by dedicated regression suites. See the
+[coverage map](https://vizejs.dev/guide/content-mapper#coverage) for the feature boundaries
+and tests, and [beyond vue-tsc](https://vizejs.dev/guide/type-checking-beyond-vue-tsc) for
+examples of more precise diagnostics.
+
+The same config works with TypeScript 7.1 or newer:
+
+```bash
+npm i -D typescript@beta
+npx tsc --runExternalCode --noEmit -p tsconfig.json
 ```
 
 `typescript@beta` is the 7.1 beta, the first release that includes content mappers.
@@ -114,6 +143,21 @@ On Node.js 22.15–22.21.0 and 24.0–24.9, the beta's `tsc` starts the compiler
 environment variables, so the mapper cannot start and TypeScript reports `TS18070`. Use
 Node.js 22.21.1, 24.10 or newer, or install `typescript@next` instead.
 Details are in the [type checking guide](https://vizejs.dev/guide/type-checking).
+
+<!-- benchmark:native-checking:start -->
+
+Native Vue checking on pinned real-project sources, with the **same source-built Vize mapper and matching normalized diagnostics**. Seven fresh-cache runs on Blacksmith 32 vCPU, recorded 2026-12-04:
+
+| Corpus (SFCs)          | Native TS 7.1 beta | tsrs 0.20 default | tsrs 0.20 --fast | tsrs 0.23 --fast |
+| ---------------------- | -----------------: | ----------------: | ---------------: | ---------------: |
+| misskey frontend (583) |            1191 ms |            439 ms |           280 ms |           278 ms |
+| n8n editor-ui (1113)   |            2786 ms |           1021 ms |           562 ms |           562 ms |
+| nuxt/ui src (187)      |             811 ms |            304 ms |           213 ms |           213 ms |
+| reka-ui core (455)     |             668 ms |            283 ms |           195 ms |           194 ms |
+
+Median elapsed time; benchmark dependency closures include unresolved imports. Commands use their default worker policies. [Charts, CPU, memory, 144 planted error scenarios, exact versions and raw evidence](https://vizejs.dev/guide/content-mapper#recorded-checker-comparison) explain the measured scope. These are checker-configuration results, not a Vize/Vue mapper speed ranking.
+
+<!-- benchmark:native-checking:end -->
 
 ### New setup
 

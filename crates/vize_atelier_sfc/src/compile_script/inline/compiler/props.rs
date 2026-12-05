@@ -51,7 +51,7 @@ pub(super) fn build_props_emits(
 /// goes after `props:`), without the surrounding `props: ` / `,\n`.
 ///
 /// Returns `None` when there is no `defineProps` call (or it produced nothing).
-pub(super) fn build_user_props_decl(
+pub(crate) fn build_user_props_decl(
     ctx: &ScriptCompileContext,
     _is_ts: bool,
     needs_prop_type: bool,

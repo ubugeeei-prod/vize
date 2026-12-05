@@ -74,7 +74,7 @@ fn empty_first_use_constructs_once_and_some_empty_ignores_other_rules() {
             let batch = MarkupRules::get_or_insert(&mut cache, rules);
             assert!(batch.rules.is_empty());
             assert_eq!(batch.total(), 0);
-            assert_eq!(batch.inline.capacity(), 104);
+            assert_eq!(batch.inline.capacity(), 112);
             assert!(!batch.inline.spilled());
             assert!(batch.overflow.is_empty() && batch.wide_ends.is_none());
             visit(&arena, &document, batch);

@@ -1,0 +1,13 @@
+<script setup lang="ts">
+import { computed } from "vue";
+import Child from "./Child.vue";
+
+const doubled = computed(() => 2);
+function inc() {
+  cou step;
+}
+</script>
+
+<template>
+  <Child :label="`${doubled + 1}`" @click="inc" />
+</template>

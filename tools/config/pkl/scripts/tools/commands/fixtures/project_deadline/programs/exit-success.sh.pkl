@@ -1,0 +1,9 @@
+amends "../../../../../../../../ci/lib/ShellScript.pkl"
+
+interpreter = "sh"
+
+commands {
+  #"""
+  exit 0
+  """#
+}

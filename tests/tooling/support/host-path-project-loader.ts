@@ -42,6 +42,18 @@ export const analysisHostPathLayout = Object.freeze({
   foundation: record.moved.foundation.replace(originalModules, analysisModules),
 });
 
+// The bounded code-run scanner adds one shared module without changing the
+// authenticated path implementation, facade, or level vocabulary successor.
+const sharedModules = "// Shared modules\n";
+assert.equal(analysisHostPathLayout.foundation.split(sharedModules).length, 2);
+export const codeRunHostPathLayout = Object.freeze({
+  ...analysisHostPathLayout,
+  foundation: analysisHostPathLayout.foundation.replace(
+    sharedModules,
+    `${sharedModules}pub mod code_run;\n`,
+  ),
+});
+
 /** Retain the original caller/host law through this one authenticated move. */
 export function hostPathLayoutForOriginalLaw(layout: HostPathLayout): HostPathLayout {
   if (
@@ -54,6 +66,10 @@ export function hostPathLayoutForOriginalLaw(layout: HostPathLayout): HostPathLa
   }
   if (layout.foundation === analysisHostPathLayout.foundation) {
     assert.deepEqual(layout, analysisHostPathLayout, "unknown analysis-module host path layout");
+    return record.reference;
+  }
+  if (layout.foundation === codeRunHostPathLayout.foundation) {
+    assert.deepEqual(layout, codeRunHostPathLayout, "unknown code-run-module host path layout");
     return record.reference;
   }
   assert.deepEqual(layout, record.moved, "unknown or mixed host path source layout");

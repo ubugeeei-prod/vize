@@ -1,4 +1,4 @@
-//! Compact callback boundaries and flags; the inline prefix has 104 slots.
+//! Compact callback boundaries and flags; the inline prefix has 112 slots.
 
 use super::{MarkupRules, MarkupTraversal, RankedMarkupRule};
 

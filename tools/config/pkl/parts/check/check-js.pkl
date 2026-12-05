@@ -1,6 +1,8 @@
 import "../../../../ci/lib/Actions.pkl" as ci
 
-`runs-on` = ci.linuxValidation
+// Iteration checks use Node and configuration tools; native setup is full-only.
+// Keep the fast required check out of the source-validation build queue.
+`runs-on` = "${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '\(ci.linuxValidation)' || 'ubuntu-24.04' }}"
 `timeout-minutes` = 15
 permissions {
   contents = "read"

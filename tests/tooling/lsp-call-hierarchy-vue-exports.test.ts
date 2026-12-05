@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
@@ -17,13 +18,20 @@ import {
 } from "./support/typecheck-dependency.ts";
 
 const leafFunction = "export function 葉(value: string): string { return value }";
-const leaf = `<script lang="ts">\r\n// 日本語 🌱\r\n${leafFunction}\r\n</script>\r\n<template><span /></template>\r\n`;
+const fixture = (name: string) =>
+  readFileSync(
+    new URL(
+      `../_fixtures/differential/lsp/call-hierarchy-declaration-range/${name}.txt`,
+      import.meta.url,
+    ),
+    "utf8",
+  );
+const leaf = fixture("Leaf.vue");
 const localFunction = "function local(value: string): string { return 葉(value) }";
 const libraryFunction = "export function library(): string { return local(suffix) }";
-const library = `<script lang="ts">\r\nimport { 葉 } from "./Leaf.vue"\r\nconst suffix = "library"; /* 🌱 */ ${localFunction}\r\n${libraryFunction}\r\n</script>\r\n<template><span /></template>\r\n`;
-const app =
-  '<script setup lang="ts">\nimport { library } from "./Library.vue"\nfunction caller() { return library() }\n</script>\n<template>{{ caller() }}</template>\n';
-const closed = app.replaceAll("caller", "closedCaller");
+const library = fixture("Library.vue");
+const app = fixture("App.vue");
+const closed = fixture("Closed.vue");
 
 for (const opened of [false, true]) {
   test(`named Vue functions retain call hierarchy through ${opened ? "open" : "unopened"} SFC dependencies`, async (t) => {

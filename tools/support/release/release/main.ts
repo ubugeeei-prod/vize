@@ -22,7 +22,7 @@ import {
 
 const USAGE = `Usage:
   main.ts dispatch [version] dispatch the Release workflow on main (\`vp run release\`)
-  main.ts next               print the next release version
+  main.ts next               print the version the next release stamps
   main.ts stamp <version>    stamp <version> into the working tree
   main.ts cut [version]      CI only: stamp, commit and push a release candidate ref
   main.ts cadence            CI only: decide whether a scheduled run releases
@@ -152,6 +152,19 @@ async function priorReleaseIsComplete(
   return false;
 }
 
+/**
+ * The version the next cut stamps. Every claimed version counts, so a prior
+ * release still on its way to npm does not change the answer: only `cut`
+ * refuses to go past it.
+ */
+export function nextStampVersion(
+  current: string,
+  tags: readonly string[],
+  npmPublished: readonly string[],
+): string | null {
+  return nextReleaseVersion([current, ...tags, ...npmPublished]);
+}
+
 /** The requested version if it is still unclaimed, else the next minor. */
 async function resolveVersion(
   current: string,
@@ -262,7 +275,11 @@ export async function release(args: readonly string[]): Promise<number> {
   if (current === null) return fail("Failed to read the workspace version from Cargo.toml\n");
   switch (command) {
     case "next": {
-      const version = await resolveVersion(current, undefined);
+      // Read-only: cache warmers stamp this while a prior release is still publishing.
+      const [tags, published] = await Promise.all([remoteTagVersions(), npmVersions()]);
+      if (tags === null || published === null)
+        return fail("Failed to read release tags or npm versions\n");
+      const version = nextStampVersion(current, tags, published);
       if (version === null) return 1;
       println(version);
       return 0;

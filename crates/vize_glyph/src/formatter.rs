@@ -4,6 +4,7 @@
 
 mod block_indent;
 mod blocks;
+mod css_indent;
 mod custom_block;
 #[cfg(test)]
 mod nesting_tests;

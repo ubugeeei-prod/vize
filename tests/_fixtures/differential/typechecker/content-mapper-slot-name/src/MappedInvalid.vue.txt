@@ -1,0 +1,6 @@
+<script setup lang="ts" generic="T extends Record<string, unknown>">
+type CellSlots<T> = Partial<Record<`${keyof T & string}-cell`, (props: { item: T }) => unknown>>
+defineSlots<CellSlots<T>>()
+defineProps<{ item: T }>()
+</script>
+<template><slot name="id-header" :item="item" /></template>

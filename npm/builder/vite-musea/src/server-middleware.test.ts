@@ -62,6 +62,58 @@ void test("packed gallery keeps Vite development injection without pre-transform
   }
 });
 
+void test("packed gallery stylesheets and scripts keep their URLs under a host base", async () => {
+  // Nuxt serves its Vite modules under /_nuxt/; the gallery middleware answers under its own path.
+  const server = await createViteServer({
+    appType: "custom",
+    base: "/_nuxt/",
+    configFile: false,
+    logLevel: "silent",
+    optimizeDeps: { noDiscovery: true },
+    server: { middlewareMode: true },
+  });
+  const warmed: string[] = [];
+  server.warmupRequest = async (url: string) => {
+    warmed.push(url);
+  };
+  const html = `<!doctype html>
+<html>
+  <head>
+    <script type="module" crossorigin src="/__musea__/assets/index-abc.js"></script>
+    <link rel="modulepreload" crossorigin href="/__musea__/assets/vendor-abc.js">
+    <link rel="stylesheet" crossorigin href="/__musea__/assets/index-abc.css">
+    <link rel="stylesheet" href="/application.css">
+  </head>
+  <body><div id="app"></div></body>
+</html>`;
+
+  try {
+    const transformed = await server.transformIndexHtml(
+      "/",
+      ignorePackedGalleryAssetTransforms(html, "/__musea__"),
+    );
+
+    assert.equal(
+      transformed,
+      `<!doctype html>
+<html>
+  <head>
+    <script type="module" src="/_nuxt/@vite/client"></script>
+
+    <script  type="module" crossorigin src="/__musea__/assets/index-abc.js"></script>
+    <link  rel="modulepreload" crossorigin href="/__musea__/assets/vendor-abc.js">
+    <link  rel="stylesheet" crossorigin href="/__musea__/assets/index-abc.css">
+    <link rel="stylesheet" href="/_nuxt/application.css">
+  </head>
+  <body><div id="app"></div></body>
+</html>`,
+    );
+    assert.deepEqual(warmed, []);
+  } finally {
+    await server.close();
+  }
+});
+
 interface CapturedResponse {
   body: string;
   headers: Record<string, string>;

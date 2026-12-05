@@ -24,6 +24,7 @@ import { transformTsrxRequest } from "./tsrx.ts";
 import {
   getCompiledStyleSource,
   getVirtualStyleContent,
+  getVirtualStyleSourceMap,
   normalizeStyleVirtualId,
 } from "./load-style.ts";
 import { CUSTOM_BLOCK_SRC_MODULE } from "../custom-blocks.ts";
@@ -168,15 +169,17 @@ export function loadHook(
       blockIndex < fallbackCompiled.styles.length
     ) {
       const block = fallbackCompiled.styles[blockIndex];
+      const styleOptions = {
+        scopeId: fallbackCompiled.scopeId,
+        scoped,
+        lang,
+        trim: state.mergedOptions.style?.trim,
+        productionFilename: state.isProduction ? realPath : undefined,
+      };
+      const code = getVirtualStyleContent(block, styleOptions);
       return {
-        code: getVirtualStyleContent(block, {
-          scopeId: fallbackCompiled.scopeId,
-          scoped,
-          lang,
-          trim: state.mergedOptions.style?.trim,
-          productionFilename: state.isProduction ? realPath : undefined,
-        }),
-        map: null,
+        code,
+        map: getVirtualStyleSourceMap(state, realPath, fallbackCompiled, block, code, styleOptions),
       };
     }
 

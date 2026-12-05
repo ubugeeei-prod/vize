@@ -90,3 +90,48 @@ void test("the real jq predicates reject wrong heads, workflows, events and fail
       assert.equal(evaluate({ ...accepted, ...change }), 1);
   }
 });
+
+void test("the publisher checks out only a matrix run that this repository started on main", () => {
+  const predicate = fileURLToPath(
+    new URL(
+      "../../.github/scripts/workflows/real-project-matrix-differential/check-matrix-run.jq",
+      import.meta.url,
+    ),
+  );
+  const accepted = {
+    path: ".github/workflows/real-project-matrix.yml",
+    head_branch: "main",
+    status: "completed",
+    display_title: "Real Project Matrix enforced @ " + sha,
+    event: "schedule",
+    repository: { id: 1 },
+    head_repository: { id: 1 },
+  };
+  const evaluate = (value: object) => {
+    const result = spawnSync("jq", ["-e", "-f", predicate], {
+      input: JSON.stringify(value),
+      encoding: "utf8",
+      timeout: 10_000,
+    });
+    assert.equal(result.error, undefined);
+    assert.equal(result.signal, null);
+    return result.status;
+  };
+  assert.equal(evaluate(accepted), 0);
+  assert.equal(evaluate({ ...accepted, event: "workflow_dispatch" }), 0);
+  for (const change of [
+    // A fork pull request that adds its own trigger to the matrix workflow.
+    { event: "pull_request", head_repository: { id: 2 } },
+    { event: "pull_request" },
+    { event: "pull_request_target" },
+    { event: "push" },
+    { head_repository: { id: 2 } },
+    { head_repository: null },
+    { repository: { id: null }, head_repository: { id: null } },
+    { head_branch: "feature" },
+    { status: "in_progress" },
+    { display_title: "Real Project Matrix scoped-diagnostic @ " + sha },
+    { path: ".github/workflows/check.yml" },
+  ])
+    assert.equal(evaluate({ ...accepted, ...change }), 1, JSON.stringify(change));
+});
