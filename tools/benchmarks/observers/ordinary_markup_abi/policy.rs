@@ -7,9 +7,7 @@ use super::{
 use serde_json::{Value, json};
 use std::hint::black_box;
 use vize_patina::{
-    LintContext, LintResult, Linter,
-    rule::{Rule, RuleMeta, RuleRegistry},
-    rules::vue::NoMultiSpaces,
+    LintContext, LintResult, Linter, Rule, RuleMeta, RuleRegistry, rules::vue::NoMultiSpaces,
 };
 use vize_relief::{ElementNode, InterpolationNode};
 

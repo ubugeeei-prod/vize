@@ -68,7 +68,7 @@ Public API refinement
 MarkupDocument::walk_tree second callback is exit-element, not text. The public
 example instead uses a genuine Full MarkupRule with default-false requirements
 and real enter/exit/text/interpolation/conditional/list/directive/binding/child
-queries. It calls only public LintInput/MarkupDocument/Linter APIs; it never
+queries. It calls only public LintL2Template/MarkupDocument/Linter APIs; it never
 reaches the pub(crate) lint_template compatibility helper or changes visibility.
 Public complete query/default packets are DIFFERENTIAL authority: physically
 retained original70 native64-normal cold+repeat must equal every complete packet
@@ -223,3 +223,24 @@ artifact15922008595 (6401178B, SHA256b312fe804529b9e69709a1a63b4d649bbee5af95c93
 and the failure remain immutable. Prospective inventory validation requires
 exactly the declared8 names with versions, rejects missing/duplicate/substituted
 names, and grants no retrospective protocol or performance credit.
+
+First actual build campaign47496962030, driverb7c07d5e0f5f9cd358fb75fd9d0ad731b4d66e3f,
+compiled and executed all4 private64/32 layout captures successfully. The first
+BASE native64 PUBLIC example then failed Cargo101/E0603: policy.rs imported the
+private rule module and queries.rs named the crate-private LintInput alias.
+Exact artifact15923307294 (135581326B, SHA256b2a43907436436a4d1b5e8b0ee285194c9b930378759865f422e5e48f549e93a)
+retains all4 private ELFs/captures, failed Cargo/raw/source/dependency receipts.
+Public captures/heap/Ir remain0. This failure is never relabeled or backfilled.
+
+Prospective public-boundary repair uses existing root exports Rule/RuleMeta/
+RuleRegistry and the existing public LintL2Template alias on BOTH frozen sources.
+That alias records Vec<ProvenanceRecord> during the already excluded parse/lower
+preparation; unlike the invalid private NoProvenance alias, this is an actual
+public caller type. The public markup() method is the SAME generic owner method,
+and its full facade/visit/query window,16cases,fullpackets,1+15calls and counts
+remain fixed. Whole-process Ir includes actual public provenance preparation,
+so no equivalence to the uncompiled private-input cost is claimed. The4 private
+ABI/query observers retain their original private NoProvenance path unchanged.
+No product visibility/type/API is modified. All old12packet NoTpl and24/41
+original Rust sources/windows stay byte-fixed; no failed public metric exists
+to resample. Rust compilation/public capture/actual32 Ir remains unproved.

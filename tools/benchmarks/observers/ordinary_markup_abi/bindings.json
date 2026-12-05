@@ -31,16 +31,16 @@
       "sha256": "0185bfa3f9d33888787551bd43a1c36d78f951fafe523062066394f84d398e09"
     },
     "queries.rs": {
-      "bytes": 6106,
-      "sha256": "ba5081a9ef782f0fc117eed78699ced786f8c94ad9aca3a6ecdf56a843079c74"
+      "bytes": 6131,
+      "sha256": "99632c3084bfa5d78abc07e97dfcfdd66d3cb023c696144c5a4f7753aa58e9ad"
     },
     "metadata.rs": {
       "bytes": 5191,
       "sha256": "b35ae88b07bdc1620129bba746d3501116eee66980e8c7ecc704ebfcab65ec84"
     },
     "policy.rs": {
-      "bytes": 3841,
-      "sha256": "1533810f267bed599e75b44d682958303c59036688ec92291c07799f2aee9b71"
+      "bytes": 3825,
+      "sha256": "cc53a1a3d9ed78be4522b1edf59323d2331c7039ec8af2edd158e64330c7af3f"
     },
     "sink.rs": {
       "bytes": 1606,

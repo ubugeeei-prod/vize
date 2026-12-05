@@ -11,7 +11,7 @@ use vize_patina::{
     LintContext,
     ir::{ByteRange, TemplateSyntax},
     markup::{
-        L2Markup, LintInput, MarkupBinding, MarkupConditional, MarkupContext, MarkupDirective,
+        L2Markup, LintL2Template, MarkupBinding, MarkupConditional, MarkupContext, MarkupDirective,
         MarkupDocument, MarkupElement, MarkupList, MarkupNode, MarkupRule, MarkupText,
     },
 };
@@ -84,17 +84,17 @@ impl MarkupRule for Query<'_> {
         emit(self.0, 8, node.range(), node.tag());
     }
 }
-fn input<'a>(case: Case, arena: &'a Allocator, source: &'a str) -> LintInput<'a> {
+fn input<'a>(case: Case, arena: &'a Allocator, source: &'a str) -> LintL2Template<'a> {
     if case.dom {
-        LintInput::lower_in_dom(arena, source)
+        LintL2Template::lower_in_dom(arena, source)
     } else {
-        LintInput::lower(arena, source)
+        LintL2Template::lower(arena, source)
     }
 }
 fn one<'a>(
     arena: &'a Allocator,
     source: &'a str,
-    input: &'a LintInput<'a>,
+    input: &'a LintL2Template<'a>,
     sink: &Sink,
     recording: bool,
 ) -> (L2Markup<'a>, Summary) {
