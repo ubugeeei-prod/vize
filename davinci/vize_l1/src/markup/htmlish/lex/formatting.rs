@@ -3,6 +3,15 @@
 //! This retains the formatter's ASCII name and recovery policy. It does not
 //! admit a compiler token stream or assert that the surrounding markup is valid.
 
+mod opening;
+pub use opening::{Attribute, OpeningTag, visit_opening_tag};
+
+/// The formatter recovery profile's ASCII name vocabulary.
+#[inline(always)]
+pub fn is_tag_name_char(byte: u8) -> bool {
+    matches!(byte, b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'_' | b':' | b'.')
+}
+
 /// Observe a closing tag's authored name and the first byte after its tail.
 ///
 /// Names keep their original case. After the ASCII name, recovery consumes
@@ -16,9 +25,7 @@ pub fn closing_tag(text: &str, start: usize) -> Option<(&str, usize)> {
         return None;
     }
     let mut pos = tag_start;
-    while source.get(pos).is_some_and(
-        |&byte| matches!(byte, b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'_' | b':' | b'.'),
-    ) {
+    while source.get(pos).copied().is_some_and(is_tag_name_char) {
         pos += 1;
     }
     if pos == tag_start {

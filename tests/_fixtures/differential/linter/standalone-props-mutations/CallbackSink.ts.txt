@@ -1,0 +1,2 @@
+import { defineComponent } from 'vue'
+export default defineComponent({ props: { onLog: Function }, setup(props) { props.onLog('entry'); return null } })

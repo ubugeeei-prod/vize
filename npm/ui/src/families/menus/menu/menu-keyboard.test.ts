@@ -124,7 +124,7 @@ test("typeahead matches prefixes, cycles repeated letters, and honors textValue"
 
 test("Space extends a pending typeahead query instead of selecting", async () => {
   const log: string[] = [];
-  const handle = mountMenu(MenuFixture, { props: { log } });
+  const handle = mountMenu(MenuFixture, { props: { onLog: (entry: string) => log.push(entry) } });
   trigger().focus();
   await press("ArrowDown");
   await press("n");

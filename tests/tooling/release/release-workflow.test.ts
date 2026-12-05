@@ -166,6 +166,10 @@ test("builds use the prepared candidate; release gates run before tagging", () =
     // dispatch-verify only dispatches release-verify.yml and checks nothing out.
     if (name === "version" || name === "dispatch-verify") continue;
     assert.ok(needs(name).includes("version"), `${name} needs version`);
+    if (name === "dependency-audit") {
+      assert.equal(job.uses, "./.github/workflows/11-dependency-audit.yml");
+      continue;
+    }
     const checkout = job.steps?.find((step) => step.uses?.startsWith("actions/checkout@"));
     const ref = name === "build-editor-platforms" ? "sha" : prePublish(name) ? "ref" : "tag";
     const expected =
