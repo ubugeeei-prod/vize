@@ -210,16 +210,6 @@ fn script_completion_hides_owned_globals_and_preserves_authored_shadowing() {
                 vec!["__vizeDirective", "__vizeForeignGlobal"],
             ),
             (
-                "const __vizeFunctionalSlots = 1;\n__vizeFunctionalSlots",
-                "__vizeFunctionalSlots",
-                vec!["__vizeForeignGlobal", "__vizeFunctionalSlots"],
-            ),
-            (
-                "import { __vizeDirective as __vizeFunctionalSlots } from './foreign';\n__vizeFunctionalSlots",
-                "__vizeFunctionalSlots",
-                vec!["__vizeForeignGlobal", "__vizeFunctionalSlots"],
-            ),
-            (
                 "function nested() { const __vizeDirective = 1; }\nconst value = 1;\nval",
                 "val",
                 vec!["__vizeForeignGlobal"],
@@ -273,16 +263,6 @@ fn non_file_script_completion_preserves_authored_and_foreign_origins() {
                     vec!["__vizeDirective", "__vizeForeignGlobal"],
                 ),
                 (
-                    "const __vizeFunctionalSlots = 1;\n__vizeFunctionalSlots",
-                    "__vizeFunctionalSlots",
-                    vec!["__vizeForeignGlobal", "__vizeFunctionalSlots"],
-                ),
-                (
-                    "import { __vizeDirective as __vizeFunctionalSlots } from './foreign';\n__vizeFunctionalSlots",
-                    "__vizeFunctionalSlots",
-                    vec!["__vizeForeignGlobal", "__vizeFunctionalSlots"],
-                ),
-                (
                     "function nested() { const __vizeDirective = 1; __vizeDirective }",
                     "__vizeDirective",
                     vec!["__vizeDirective", "__vizeForeignGlobal"],
@@ -319,6 +299,75 @@ fn non_file_script_completion_preserves_authored_and_foreign_origins() {
                 let mut actual = generated_member_labels(&labels);
                 actual.sort_unstable();
                 assert_eq!(actual, expected, "non-file authored script: {source}");
+            }
+        }
+    });
+}
+
+/// Check the pinned unshadowed and authored-shadow inputs with the actual
+/// checker on both canonical and standalone script routes.
+#[test]
+fn functional_slot_helper_visibility_keeps_authored_origins() {
+    macro_rules! fixture {
+        ($name:literal) => {
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/lsp/completion-global-augmentations-14499/",
+                $name
+            ))
+        };
+    }
+    crate::runtime::block_on(async {
+        let Some(corsa_path) = resolve_tsgo_binary() else {
+            return;
+        };
+        let foreign = [
+            ("foreign.d.ts", fixture!("foreign.d.ts.txt")),
+            ("foreign.ts", fixture!("foreign.ts.txt")),
+        ];
+        for (source, cursor, expected) in [
+            (
+                fixture!("Parent.vue.txt"),
+                "val",
+                vec!["__vizeForeignGlobal"],
+            ),
+            (
+                fixture!("LocalShadow.vue.txt"),
+                "__vizeFunctionalSlots",
+                vec!["__vizeForeignGlobal", "__vizeFunctionalSlots"],
+            ),
+            (
+                fixture!("ImportShadow.vue.txt"),
+                "__vizeFunctionalSlots",
+                vec!["__vizeForeignGlobal", "__vizeFunctionalSlots"],
+            ),
+        ] {
+            for setup in [true, false] {
+                let source = if setup {
+                    source.to_string()
+                } else {
+                    source.replace("<script setup", "<script")
+                };
+                for route in [
+                    MemberCompletionRoute::Script,
+                    MemberCompletionRoute::NonFileScript,
+                ] {
+                    let (raw, labels) = component_member_completion_labels(
+                        corsa_path.clone(),
+                        fixture!("Child.vue.txt"),
+                        &source,
+                        cursor,
+                        route,
+                        false,
+                        &foreign,
+                    )
+                    .await;
+                    assert!(raw.iter().any(|name| name == "__vizeFunctionalSlots"));
+                    assert!(raw.iter().any(|name| name == "__vizeForeignGlobal"));
+                    let mut actual = generated_member_labels(&labels);
+                    actual.sort_unstable();
+                    assert_eq!(actual, expected, "authored script: {source}");
+                }
             }
         }
     });
