@@ -6,6 +6,7 @@ mod after_await;
 mod authored;
 #[cfg(feature = "authored-script-rules")]
 pub use authored::{AuthoredScriptRules, ScriptLintRefusal};
+pub(crate) mod component_bindings;
 mod component_options;
 mod component_options_name_casing;
 pub(crate) mod composition_api;

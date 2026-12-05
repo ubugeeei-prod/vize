@@ -937,6 +937,79 @@
       }
     },
     {
+      "id": "linter/computed-component-context",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "computed-component-context",
+        "files": [
+          {
+            "path": "OrdinaryConfig.ts.txt",
+            "role": "authored-regression",
+            "sha256": "c5fcf8366cf5e207e2e63aa7efa9360c7d93caa2ce9ee3b43367fd34f768331b"
+          },
+          {
+            "path": "SetupConfig.vue.txt",
+            "role": "authored-regression",
+            "sha256": "6a2bd16cccf5b5c2eb94500b531534c1a08593f2c9720e6321260c449e25c9dc"
+          },
+          {
+            "path": "Mixed.ts.txt",
+            "role": "authored-regression",
+            "sha256": "707786ca69824282a8c4a59025360826001ab3fb97d1f24b0810e97bff5210ad"
+          },
+          {
+            "path": "vite.config.mjs",
+            "role": "rule-options",
+            "sha256": "186b29c1b292b1bc179030426840aa680a776ed90757000cb0dcc489f6058e6f"
+          },
+          {
+            "path": "MarkedComponent.ts.txt",
+            "role": "nested-data-marker-control",
+            "sha256": "3f558973e471cea3c7aef8d6d79e6752a80e6afaacef5af2a1f82f28052ecbff"
+          },
+          {
+            "path": "ReviewAlias.ts.txt",
+            "role": "review-lexical-ownership-regression",
+            "sha256": "22a26b0eed3308a198128672c029d4504db46d8ea824f61090aed2ab13a23344"
+          },
+          {
+            "path": "ReviewRegistry.ts.txt",
+            "role": "review-lexical-ownership-regression",
+            "sha256": "f8eaa08d3420e2417122f93b595f3f3d4389bda1f0fa5071e4ef18d9df43e1ee"
+          },
+          {
+            "path": "ReviewApp.ts.txt",
+            "role": "review-lexical-ownership-regression",
+            "sha256": "ae8aa1ac842361b3e67a4e97cfc0a11945eeb17d5a52b3dd79205bc5a73770fb"
+          },
+          {
+            "path": "ReviewStable.ts.txt",
+            "role": "review-lexical-ownership-regression",
+            "sha256": "6f591b85dc09be55970a20ca6f015cb3c327f137832e89ec7dc3189a5fae18e3"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "js",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/computed-emit-names-12336",
       "state": "active",
       "targets": [
