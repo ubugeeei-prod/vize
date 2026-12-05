@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "base": "465e604411c54d92b847beaa51a907d5c1cac334",
+  "sourceProductionTestFreeze": "aefdfcd39b0fdc94598d58c064e64676eb0fe40e5cd6ce308c6788e67848b3ac",
+  "files": [
+    {
+      "path": "davinci/vize_l2/src/lang/scss.rs",
+      "sha256": "3154069cc7d931e4ffeb422caa2c1acab377f1016aae1ebbb70d53f5f3edb4c0"
+    },
+    {
+      "path": "davinci/vize_l2/src/lang/scss/lower.rs",
+      "sha256": "8c3b6f3d2b5826c09abe311e28969949d5b60db81d7d53ec09a984ba2c177aa3"
+    },
+    {
+      "path": "davinci/vize_l2/src/lang/scss/locals.rs",
+      "sha256": "79f1836988989e164190396e875db2d988c68735c8ed127c132e49ae62e4dcf7"
+    },
+    {
+      "path": "crates/vize_atelier_sfc/tests/scss_local_variables.rs",
+      "sha256": "a42098e20d5f44a0a6597cd8fd3aeee4074c57555684096b66885e634f445797"
+    },
+    {
+      "path": "crates/vize_atelier_sfc/tests/scss_local_variables/cases.json",
+      "sha256": "22d54528b484b3dd0c1c22c3f13ad0b5de0b609e0b8675ec7d85f4e993b3c98b"
+    },
+    {
+      "path": "crates/vize_atelier_sfc/tests/scss_local_variables/oracle.ts",
+      "sha256": "2cb5b4f634f4357c6e339e801951b9afd61248ff12b699fc6231a5817ea9ee18"
+    }
+  ],
+  "unchanged": [
+    {
+      "path": "Cargo.toml",
+      "sha256": "121832cbefcf1444b22ac51b9d10519bcb3390979cbecd1025f747553656496c"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "4a14a7573c5feff07aaf0fbb289be93f0c7b25b997762e90bdbc39fa88fac947"
+    },
+    {
+      "path": ".cargo/config.toml",
+      "sha256": "ac9338171844bfa23c11452b0e67caaffe23c1adeca9109c3966ff16dcc9b8f7"
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "sha256": "5c4f5d5814e976d73b393237363dee5bd8c422e901b7a3dcd4c2cffef42049d7"
+    },
+    {
+      "path": "crates/vize_atelier_sfc/Cargo.toml",
+      "sha256": "350bc22d24ed2913d800deb196418b4fa08ef61fba3092aee53032283ff8f007"
+    },
+    {
+      "path": "crates/vize_atelier_sfc/tests/scss_products.rs",
+      "sha256": "e4e62e7a1bb71b8da4198a13380d0ba76f08059fc0e112d2c37cbdef25142497"
+    },
+    {
+      "path": "crates/vize_atelier_sfc/tests/component_scss/oracle.ts",
+      "sha256": "ae18495399e7364b8deef9821893f25d35c15b9e333ab591d72cc9c052d2768d"
+    },
+    {
+      "path": "crates/vize_atelier_sfc/tests/component_scss/scoped-oracle.ts",
+      "sha256": "918976bc1d30d21ca01a893e6d900d4aa1af380576b1c08b3ffe1ffc97f988f5"
+    },
+    {
+      "path": "crates/vize_atelier_sfc/tests/component_scss/scoped-sass-oracle.ts",
+      "sha256": "88fec2eafaa570e32b0c610f31699e1e8a56b17ada33f2c80d8f89c8163aadd7"
+    },
+    {
+      "path": "crates/vize_atelier_sfc/tests/fixtures/native_sfc_ts_annotation_setup_vue_3_5_35.json",
+      "sha256": "fafd9b61aa51f5cba33e58be5d4012607a62c29017e515fa5b94aa63104f371e"
+    },
+    {
+      "path": "crates/vize/src/commands/build/runner/preprocess.mjs",
+      "sha256": "1b689ef2a21bc2053c5ef2cbb4180544207447dabf639a142ab2406bb23ca047"
+    },
+    {
+      "path": "tools/support/compat/davinci/toml-lite.ts",
+      "sha256": "312ebfba658b54cd2e89243c8f647891a6fc0023de19c241ceb4f205f4e11dfe"
+    },
+    {
+      "path": "tools/ci/workflows/07-style-module-products/scripts/check-scoped-components.sh",
+      "sha256": "e81a6501cab655baf2f303bac9eacce51840957c899406bff039dd46cd13997e"
+    },
+    {
+      "path": "tools/ci/workflows/07-style-module-products/scripts/read-pinned-sass-version.ts",
+      "sha256": "e3b264b754a8dd8e836f05225a89a4819f9c539cbb0bf746c335d933bf1db165"
+    },
+    {
+      "path": "package.json",
+      "sha256": "52985c3134183a70ebcf42236092cb2fd2dd815cb301b2a23ec74c4cc391de04"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "sha256": "d53a15ef158744160800d893106f006081232a832beaa18cb79f02d09c43dfe0"
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "sha256": "11ee813dd06c7e16b0a0369d2b9fe6583b146610bb12892c244bca1b9d8115d0"
+    }
+  ],
+  "driverFiles": [
+    "tools/benchmarks/observers/scss_local_functional/capture.ts",
+    "tools/benchmarks/observers/scss_local_functional/protocol.ts",
+    "tools/benchmarks/observers/scss_local_functional/custody.ts",
+    "tools/benchmarks/observers/scss_local_functional/provider.ts",
+    "tools/benchmarks/observers/scss_local_functional/process-child.ts",
+    "tools/benchmarks/observers/scss_local_functional/controls.test.ts",
+    "tools/benchmarks/observers/scss_local_functional/pins.json",
+    "tools/benchmarks/observers/scss_local_functional/provider/package.json",
+    "tools/benchmarks/observers/scss_local_functional/provider/package-lock.json",
+    ".github/workflows/scss-local-functional-first.yml"
+  ],
+  "sassIntegrity": "sha512-sIYgSvOPeD9wABwDS/ofNjHASSck+7h3jLkk7wG1NPFL3XeS6vOQjBlAFSmRV09kZr1yt/Tuayt6kKtBbLjHNQ==",
+  "providerFiles": [
+    {
+      "path": "provider/package.json",
+      "sha256": "b4d788989a80cc585a56115c86d9ae884d5da3d5da5615efcb6166a4174c1857"
+    },
+    {
+      "path": "provider/package-lock.json",
+      "sha256": "53ca78ddb1fe19f395adea8be63e154f8ea16b0aa7aee37af45d795a4f92a3c3"
+    }
+  ],
+  "authorization": "Preparation only; root review before any commit/publication/push-triggered Actions",
+  "sourceIdentity": "One future scratch commit directly atop465e includes exact6approved source/test paths+10controller paths. Source and driver HEAD==github.workflow_sha; full physical Git bytes before/finally. No future PR binary identity transfer."
+}

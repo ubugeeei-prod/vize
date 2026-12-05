@@ -1,0 +1,57 @@
+name: SCSS local variable first functional observation
+on:
+  push:
+    branches: [ci/scss-local-functional-first-20261205]
+permissions:
+  contents: read
+concurrency:
+  group: scss-local-first-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  functional:
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.workflow_sha }}
+          fetch-depth: 2
+          path: driver
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.workflow_sha }}
+          fetch-depth: 2
+          path: source
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: "1.100.0"
+      - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
+        with:
+          version: 1.8.0
+          node-version-file: source/package.json
+          run-install: false
+      - name: Update Ubuntu package metadata
+        run: sudo apt-get update
+      - name: Install the reviewed Linux tracee retirement primitive
+        run: sudo apt-get install --yes strace
+      - name: Verify synthetic custody controls before product work
+        run: node --test driver/tools/benchmarks/observers/scss_local_functional/controls.test.ts
+      - name: First immutable source-owned functional observation
+        timeout-minutes: 57
+        env:
+          DRIVER_SHA: ${{ github.workflow_sha }}
+        run: node driver/tools/benchmarks/observers/scss_local_functional/capture.ts "$GITHUB_WORKSPACE/source" "$RUNNER_TEMP/scss-local-first"
+      - name: Retain complete provider, actual images and all partial raw evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: scss-local-first-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/scss-local-first/
+            !${{ runner.temp }}/scss-local-first/target-*/**
+            !${{ runner.temp }}/scss-local-first/cargo-home/**
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14

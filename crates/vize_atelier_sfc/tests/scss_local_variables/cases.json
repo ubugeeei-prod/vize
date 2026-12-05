@@ -1,0 +1,292 @@
+{
+  "comparisons": [
+    {
+      "id": "local-declaration-no-css",
+      "body": ".good{color:red}.b{$local:3;}",
+      "old_accepted": false,
+      "values": [
+        "red"
+      ],
+      "bindings": []
+    },
+    {
+      "id": "global-is-shadowed",
+      "body": "$tone:red;.a{$tone:blue;color:$tone}.b{color:$tone}",
+      "old_accepted": false,
+      "values": [
+        "blue",
+        "red"
+      ],
+      "bindings": [
+        1,
+        0
+      ]
+    },
+    {
+      "id": "existing-outer-local-is-updated",
+      "body": ".a{$tone:red;color:$tone;.b{$tone:blue;color:$tone}color:$tone}",
+      "old_accepted": false,
+      "values": [
+        "red",
+        "blue",
+        "blue"
+      ],
+      "bindings": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "new-inner-local-expires-to-global",
+      "body": "$tone:red;.a{.b{$tone:blue;color:$tone}color:$tone}.c{color:$tone}",
+      "old_accepted": false,
+      "values": [
+        "blue",
+        "red",
+        "red"
+      ],
+      "bindings": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "parent-local-is-inherited",
+      "body": "$tone:red;.a{$tone:blue;.b{color:$tone}color:$tone}.c{color:$tone}",
+      "old_accepted": false,
+      "values": [
+        "blue",
+        "blue",
+        "red"
+      ],
+      "bindings": [
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "sibling-locals-remain-independent",
+      "body": ".a{.b{$tone:red;color:$tone}.c{$tone:blue;color:$tone}}",
+      "old_accepted": false,
+      "values": [
+        "red",
+        "blue"
+      ],
+      "bindings": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "same-scope-reassignment-is-imperative",
+      "body": ".a{$tone:red;color:$tone;$tone:blue;color:$tone}",
+      "old_accepted": false,
+      "values": [
+        "red",
+        "blue"
+      ],
+      "bindings": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "alias-captures-value-before-global-shadow",
+      "body": "$tone:red;.a{$alias:$tone;$tone:blue;color:$alias;background:$tone}.b{color:$tone}",
+      "old_accepted": false,
+      "values": [
+        "red",
+        "blue",
+        "red"
+      ],
+      "bindings": [
+        0,
+        1,
+        2,
+        0
+      ]
+    },
+    {
+      "id": "underscore-hyphen-local-binding-is-one",
+      "body": ".a{$theme_color:red;.b{$theme-color:blue;color:$theme_color}color:$theme-color}",
+      "old_accepted": false,
+      "values": [
+        "blue",
+        "blue"
+      ],
+      "bindings": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "alias-before-same-name-assignment",
+      "body": ".a{$tone:red;.b{$tone:$tone;color:$tone}color:$tone}",
+      "old_accepted": false,
+      "values": [
+        "red",
+        "red"
+      ],
+      "bindings": [
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "new-inner-local-does-not-escape",
+      "body": ".good{color:red}.a{.b{$tone:blue;color:$tone}color:$tone}",
+      "old_accepted": false,
+      "values": null,
+      "bindings": null,
+      "missing_use": 2
+    },
+    {
+      "id": "sibling-use-cannot-see-local",
+      "body": ".good{color:red}.a{$tone:blue;color:$tone}.b{color:$tone}",
+      "old_accepted": false,
+      "values": null,
+      "bindings": null,
+      "missing_use": 2
+    },
+    {
+      "id": "local-self-use-before-first-assignment",
+      "body": ".good{color:red}.a{$tone:$tone;color:$tone}",
+      "old_accepted": false,
+      "values": null,
+      "bindings": null,
+      "missing_use": 1
+    },
+    {
+      "id": "global-self-reference-retains-earlier-value",
+      "body": "$tone:red;$tone:$tone;.a{color:$tone}",
+      "old_accepted": true,
+      "values": [
+        "red"
+      ],
+      "bindings": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "local-shadow-rhs-uses-global-before-assignment",
+      "body": "$tone:red;.a{$tone:$tone;color:$tone}.b{color:$tone}",
+      "old_accepted": false,
+      "values": [
+        "red",
+        "red"
+      ],
+      "bindings": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "refusals": [
+    {
+      "id": "default-root",
+      "body": "$tone:red !default;.a{color:$tone}",
+      "reason": "Value",
+      "marker": "red !default"
+    },
+    {
+      "id": "default-local",
+      "body": ".a{$tone:red !default;color:$tone}",
+      "reason": "Value",
+      "marker": "red !default"
+    },
+    {
+      "id": "global-local",
+      "body": "$tone:red;.a{$tone:blue !global;color:$tone}.b{color:$tone}",
+      "reason": "Value",
+      "marker": "blue !global"
+    },
+    {
+      "id": "global-new-name",
+      "body": ".a{$tone:red !global;color:$tone}",
+      "reason": "Value",
+      "marker": "red !global"
+    },
+    {
+      "id": "if-flow",
+      "body": "$tone:red;@if true{$tone:blue}.a{color:$tone}",
+      "reason": "Statement",
+      "marker": "@if true"
+    },
+    {
+      "id": "for-flow",
+      "body": "$tone:red;@for $i from 1 through 2{$tone:blue}.a{color:$tone}",
+      "reason": "Statement",
+      "marker": "@for $i from 1 through 2"
+    },
+    {
+      "id": "each-flow",
+      "body": "$tone:red;@each $i in 1,2{$tone:blue}.a{color:$tone}",
+      "reason": "Statement",
+      "marker": "@each $i in 1,2"
+    },
+    {
+      "id": "while-flow",
+      "body": "$tone:red;@while false{$tone:blue}.a{color:$tone}",
+      "reason": "Statement",
+      "marker": "@while false"
+    },
+    {
+      "id": "mixin-call",
+      "body": "@mixin theme{$tone:red}.a{@include theme}",
+      "reason": "Statement",
+      "marker": "@mixin theme"
+    },
+    {
+      "id": "function",
+      "body": "@function theme(){@return red}.a{color:theme()}",
+      "reason": "Statement",
+      "marker": "@function theme()"
+    },
+    {
+      "id": "interpolation",
+      "body": "$tone:red;.a{color:#{$tone}}",
+      "reason": "Statement",
+      "marker": "color:#{$tone}"
+    },
+    {
+      "id": "comment",
+      "body": ".good{color:red}/*keep*/.a{$tone:blue;color:$tone}",
+      "reason": "Comment",
+      "marker": "/*keep*/"
+    },
+    {
+      "id": "arithmetic",
+      "body": ".a{$size:2 * 4;width:$size}",
+      "reason": "Value",
+      "marker": "2 * 4"
+    }
+  ],
+  "old_refusals": [
+    ".b { width: $missing; }",
+    "$alias: $later; $later: red;",
+    ".b {x:01px;}",
+    ".b {x: 2 * 4;}",
+    ".b { $local: 3; }",
+    "@use 'sheet';",
+    "/*kept*/",
+    ".c {x:var(--theme);}",
+    ".c { --x: $a; }",
+    ".c {x: null;}",
+    ".a, .b {color: red}",
+    ".a{#{$name}: red}",
+    "&.missing {x:y}",
+    ".b{color: y",
+    ".b { content: '😀'; }"
+  ],
+  "old_positive": "<template>😀</template>\r\n<style scoped module='s' lang='scss'>\r\n$main_color: #abc; $alias: $main-color; .card { color: $alias; &.active { margin: 2px; } color: $main-color; }\n$main-color: red; .final { color: $main_color; }</style>",
+  "edge": {
+    "id": "variable-only-child-between-parent-properties",
+    "body": ".a{color:red;.empty{$local:1;}background:blue;}"
+  }
+}
