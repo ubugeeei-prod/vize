@@ -1,0 +1,8 @@
+<script setup lang="ts" generic="T extends 'header' | 'footer', K extends T extends 'header' ? 'head-cell' : 'foot-cell'">
+defineSlots<Record<K, () => unknown>>()
+</script>
+<template>
+  <slot name="head-cell" />
+  <slot name="foot-cell" />
+  <slot name="nope-cell" />
+</template>

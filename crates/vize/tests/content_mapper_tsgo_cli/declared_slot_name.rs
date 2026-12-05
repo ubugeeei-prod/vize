@@ -26,7 +26,43 @@ fn standard_tsgo_reports_only_the_unknown_declared_static_slot() {
     install_mapper_manifest(project.path());
     install_vue_package(project.path());
     std::fs::create_dir(project.path().join("src")).unwrap();
-    for (file, source) in [
+    let files = [
+        (
+            "src/DependentConditional.vue",
+            fixture!("src/DependentConditional.vue.txt"),
+        ),
+        ("src/NumericIndex.vue", fixture!("src/NumericIndex.vue.txt")),
+        ("src/StringIndex.vue", fixture!("src/StringIndex.vue.txt")),
+        ("src/Dependent.vue", fixture!("src/Dependent.vue.txt")),
+        (
+            "src/DependentOpen.vue",
+            fixture!("src/DependentOpen.vue.txt"),
+        ),
+        (
+            "src/DependentTemplate.vue",
+            fixture!("src/DependentTemplate.vue.txt"),
+        ),
+        (
+            "src/ImplicitDefault.vue",
+            fixture!("src/ImplicitDefault.vue.txt"),
+        ),
+        (
+            "src/ImplicitDefaultPayload.vue",
+            fixture!("src/ImplicitDefaultPayload.vue.txt"),
+        ),
+        (
+            "src/ImplicitDefaultPayloadInvalid.vue",
+            fixture!("src/ImplicitDefaultPayloadInvalid.vue.txt"),
+        ),
+        (
+            "src/ImplicitHeaderOnly.vue",
+            fixture!("src/ImplicitHeaderOnly.vue.txt"),
+        ),
+        (
+            "src/ImplicitHeaderOnlyPayload.vue",
+            fixture!("src/ImplicitHeaderOnlyPayload.vue.txt"),
+        ),
+        ("src/Numeric.vue", fixture!("src/Numeric.vue.txt")),
         ("tsconfig.json", fixture!("tsconfig.json.txt")),
         ("src/Unknown.vue", fixture!("src/Unknown.vue.txt")),
         ("src/Valid.vue", fixture!("src/Valid.vue.txt")),
@@ -75,42 +111,61 @@ fn standard_tsgo_reports_only_the_unknown_declared_static_slot() {
             "src/MappedInvalid.vue",
             fixture!("src/MappedInvalid.vue.txt"),
         ),
-    ] {
-        std::fs::write(project.path().join(file), source).unwrap();
-    }
+    ];
     let mut config: serde_json::Value =
         serde_json::from_str(fixture!("tsconfig.json.txt")).unwrap();
-    for no_implicit_any in [true, false] {
-        config["compilerOptions"]["noImplicitAny"] = serde_json::json!(no_implicit_any);
-        std::fs::write(
-            project.path().join("tsconfig.json"),
-            serde_json::to_vec(&config).unwrap(),
-        )
-        .unwrap();
-        let output = check_project(&tsgo, project.path(), "tsconfig.json");
-        assert_eq!(output.stderr, b"", "{}", output_text(&output));
-        let mut diagnostics: Vec<String> = std::str::from_utf8(&output.stdout)
-            .unwrap()
-            .lines()
-            .filter_map(|line| line.split_once(": error "))
-            .map(|(at, rest)| cstr!("{at} {}", rest.split(':').next().unwrap_or(rest)))
-            .collect();
-        diagnostics.sort();
-        assert_eq!(
-            diagnostics,
-            [
-                "src/GenericConcrete.vue(4,23) TS2345",
-                "src/HelperBound.vue(5,23) TS2345",
-                "src/HelperName.vue(4,23) TS2345",
-                "src/HelperPayload.vue(4,33) TS2322",
-                "src/LiteralKeysInvalid.vue(4,23) TS2345",
-                "src/MappedInvalid.vue(6,23) TS2345",
-                "src/MappedOpenInvalid.vue(6,23) TS2345",
-                "src/Unknown.vue(4,23) TS2345"
-            ],
-            "{}",
-            output_text(&output)
-        );
-        assert_eq!(output.status.code(), Some(2), "{}", output_text(&output));
+    for newline in ["\n", "\r\n"] {
+        for (file, source) in &files {
+            std::fs::write(project.path().join(file), source.replace('\n', newline)).unwrap();
+        }
+        for no_implicit_any in [true, false] {
+            config["compilerOptions"]["noImplicitAny"] = serde_json::json!(no_implicit_any);
+            std::fs::write(
+                project.path().join("tsconfig.json"),
+                serde_json::to_vec(&config).unwrap(),
+            )
+            .unwrap();
+            let output = check_project(&tsgo, project.path(), "tsconfig.json");
+            assert_eq!(output.stderr, b"", "{}", output_text(&output));
+            let mut diagnostics: Vec<String> = std::str::from_utf8(&output.stdout)
+                .unwrap()
+                .lines()
+                .filter_map(|line| line.split_once(": error "))
+                .map(|(at, rest)| cstr!("{at} {}", rest.split(':').next().unwrap_or(rest)))
+                .collect();
+            diagnostics.sort();
+            assert_eq!(
+                diagnostics,
+                [
+                    "src/Dependent.vue(6,15) TS2339",
+                    "src/DependentConditional.vue(7,15) TS2339",
+                    "src/DependentOpen.vue(6,15) TS2339",
+                    "src/DependentTemplate.vue(6,15) TS2339",
+                    "src/GenericConcrete.vue(4,23) TS2339",
+                    "src/HelperBound.vue(5,23) TS2339",
+                    "src/HelperName.vue(4,23) TS2339",
+                    "src/HelperPayload.vue(4,33) TS2322",
+                    "src/ImplicitDefaultPayloadInvalid.vue(4,17) TS2322",
+                    "src/ImplicitHeaderOnly.vue(4,12) TS2339",
+                    "src/ImplicitHeaderOnlyPayload.vue(4,12) TS2339",
+                    "src/LiteralKeysInvalid.vue(4,23) TS2339",
+                    "src/MappedInvalid.vue(6,23) TS2339",
+                    "src/MappedOpenInvalid.vue(6,23) TS2339",
+                    "src/Numeric.vue(6,15) TS2339",
+                    "src/Numeric.vue(7,18) TS2322",
+                    "src/NumericIndex.vue(11,15) TS2339",
+                    "src/NumericIndex.vue(12,15) TS2339",
+                    "src/NumericIndex.vue(13,15) TS2339",
+                    "src/NumericIndex.vue(14,15) TS2339",
+                    "src/NumericIndex.vue(15,15) TS2339",
+                    "src/NumericIndex.vue(16,18) TS2322",
+                    "src/StringIndex.vue(13,18) TS2322",
+                    "src/Unknown.vue(4,23) TS2339",
+                ],
+                "{}",
+                output_text(&output)
+            );
+            assert_eq!(output.status.code(), Some(2), "{}", output_text(&output));
+        }
     }
 }

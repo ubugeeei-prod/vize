@@ -5,7 +5,91 @@ use vize_l0::cstr;
 
 #[test]
 fn native_checker_reports_only_the_unknown_declared_static_slot() {
-    let diagnostics = project::check(&[
+    let fixtures = [
+        (
+            "src/DependentConditional.vue",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-name/src/DependentConditional.vue.txt"
+            )),
+        ),
+        (
+            "src/NumericIndex.vue",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-name/src/NumericIndex.vue.txt"
+            )),
+        ),
+        (
+            "src/StringIndex.vue",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-name/src/StringIndex.vue.txt"
+            )),
+        ),
+        (
+            "src/Dependent.vue",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-name/src/Dependent.vue.txt"
+            )),
+        ),
+        (
+            "src/DependentOpen.vue",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-name/src/DependentOpen.vue.txt"
+            )),
+        ),
+        (
+            "src/DependentTemplate.vue",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-name/src/DependentTemplate.vue.txt"
+            )),
+        ),
+        (
+            "src/ImplicitDefault.vue",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-name/src/ImplicitDefault.vue.txt"
+            )),
+        ),
+        (
+            "src/ImplicitDefaultPayload.vue",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-name/src/ImplicitDefaultPayload.vue.txt"
+            )),
+        ),
+        (
+            "src/ImplicitDefaultPayloadInvalid.vue",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-name/src/ImplicitDefaultPayloadInvalid.vue.txt"
+            )),
+        ),
+        (
+            "src/ImplicitHeaderOnly.vue",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-name/src/ImplicitHeaderOnly.vue.txt"
+            )),
+        ),
+        (
+            "src/ImplicitHeaderOnlyPayload.vue",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-name/src/ImplicitHeaderOnlyPayload.vue.txt"
+            )),
+        ),
+        (
+            "src/Numeric.vue",
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-name/src/Numeric.vue.txt"
+            )),
+        ),
         (
             "src/Unknown.vue",
             include_str!(concat!(
@@ -146,26 +230,53 @@ fn native_checker_reports_only_the_unknown_declared_static_slot() {
                 "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-name/src/MappedInvalid.vue.txt"
             )),
         ),
-    ]);
-    let locations: Vec<_> = diagnostics
-        .iter()
-        .map(|diagnostic| {
-            let (at, rest) = diagnostic.split_once(": error ").expect("error diagnostic");
-            cstr!("{at} {}", rest.split(':').next().expect("diagnostic code"))
-        })
-        .collect();
-    assert_eq!(
-        locations,
-        [
-            "src/GenericConcrete.vue(4,23) TS2345",
-            "src/HelperBound.vue(5,23) TS2345",
-            "src/HelperName.vue(4,23) TS2345",
-            "src/HelperPayload.vue(4,33) TS2322",
-            "src/LiteralKeysInvalid.vue(4,23) TS2345",
-            "src/MappedInvalid.vue(6,23) TS2345",
-            "src/MappedOpenInvalid.vue(6,23) TS2345",
-            "src/Unknown.vue(4,23) TS2345"
-        ],
-        "{diagnostics:#?}"
-    );
+    ];
+    for newline in ["\n", "\r\n"] {
+        let normalized: Vec<_> = fixtures
+            .iter()
+            .map(|(file, source)| (*file, source.replace('\n', newline)))
+            .collect();
+        let sources: Vec<_> = normalized
+            .iter()
+            .map(|(file, source)| (*file, source.as_str()))
+            .collect();
+        let diagnostics = project::check(&sources);
+        let locations: Vec<_> = diagnostics
+            .iter()
+            .map(|diagnostic| {
+                let (at, rest) = diagnostic.split_once(": error ").expect("error diagnostic");
+                cstr!("{at} {}", rest.split(':').next().expect("diagnostic code"))
+            })
+            .collect();
+        assert_eq!(
+            locations,
+            [
+                "src/Dependent.vue(6,15) TS2339",
+                "src/DependentConditional.vue(7,15) TS2339",
+                "src/DependentOpen.vue(6,15) TS2339",
+                "src/DependentTemplate.vue(6,15) TS2339",
+                "src/GenericConcrete.vue(4,23) TS2339",
+                "src/HelperBound.vue(5,23) TS2339",
+                "src/HelperName.vue(4,23) TS2339",
+                "src/HelperPayload.vue(4,33) TS2322",
+                "src/ImplicitDefaultPayloadInvalid.vue(4,17) TS2322",
+                "src/ImplicitHeaderOnly.vue(4,12) TS2339",
+                "src/ImplicitHeaderOnlyPayload.vue(4,12) TS2339",
+                "src/LiteralKeysInvalid.vue(4,23) TS2339",
+                "src/MappedInvalid.vue(6,23) TS2339",
+                "src/MappedOpenInvalid.vue(6,23) TS2339",
+                "src/Numeric.vue(6,15) TS2339",
+                "src/Numeric.vue(7,18) TS2322",
+                "src/NumericIndex.vue(11,15) TS2339",
+                "src/NumericIndex.vue(12,15) TS2339",
+                "src/NumericIndex.vue(13,15) TS2339",
+                "src/NumericIndex.vue(14,15) TS2339",
+                "src/NumericIndex.vue(15,15) TS2339",
+                "src/NumericIndex.vue(16,18) TS2322",
+                "src/StringIndex.vue(13,18) TS2322",
+                "src/Unknown.vue(4,23) TS2339",
+            ],
+            "{diagnostics:#?}"
+        );
+    }
 }
