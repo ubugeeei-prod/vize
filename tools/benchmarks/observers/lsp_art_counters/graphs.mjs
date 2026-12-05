@@ -52,8 +52,8 @@ function add(map, key, amount) { map.set(key, (map.get(key) ?? 0n) + amount); }
 
 // Inspect all nonempty files in a process before resolving compressed names:
 // Callgrind shares those numeric namespaces across its thread files.
-export function validateGraphs(files, logs, expected, nativeRanges) {
-  assert(files.length > 0 && expected.length === 2);
+function validateGraphSet(files, logs, expected, nativeRanges, rootOnly = false) {
+  assert(files.length > 0 && expected.length === (rootOnly ? 1 : 2));
   const names = new Set();
   for (const file of files) {
     assert(!names.has(file.name), "duplicate physical graph name");
@@ -94,10 +94,10 @@ export function validateGraphs(files, logs, expected, nativeRanges) {
       process.symbols.set(key, found[3]);
     }
   }
-  assert.equal(processes.size, 2, "exact CLI and one native guest");
-  assert.deepEqual([...processes.values()].map((p) => p.role).sort(), ["cli", "native"]);
-  assert.equal(logs.length, 2, "no unaccounted traced child logs");
-  assert.equal(new Set(logs.map((row) => row.name)).size, 2);
+  assert.equal(processes.size, expected.length, "exact counted process set");
+  assert.deepEqual([...processes.values()].map((p) => p.role).sort(), rootOnly ? ["cli"] : ["cli", "native"]);
+  assert.equal(logs.length, expected.length, "one exact log per counted process");
+  assert.equal(new Set(logs.map((row) => row.name)).size, expected.length);
   assert.deepEqual(logs.map((row) => {
     const match = /^valgrind\.log\.(\d+)$/u.exec(row.name);
     assert(match);
@@ -183,7 +183,7 @@ export function validateGraphs(files, logs, expected, nativeRanges) {
     assert.equal((text.match(new RegExp("^==" + pid + "== Callgrind,", "gmu")) ?? []).length, 1);
     assert(text.includes("==" + pid + "== Command: " + process.command + "\n"));
     assert(text.includes("==" + pid + "== Parent PID: " + process.parent_pid + "\n"));
-    assert(process.summary > 0n, "both actual guest processes collect instructions");
+    assert(process.summary > 0n, "each counted guest process collects instructions");
   }
   const placeholders = empty.map((file) => {
     const match = /^callgrind\.out\.(\d+)$/u.exec(file.name);
@@ -192,8 +192,10 @@ export function validateGraphs(files, logs, expected, nativeRanges) {
     assert(process && process.graphs.length > 0, "placeholder requires valid same-PID thread siblings");
     return { file: file.name, bytes: 0, sha256: sha(file.bytes), pid: match[1], kind: "empty base placeholder; no counter credit" };
   });
-  const native = [...processes.values()].find((process) => process.role === "native");
-  assert([...native.native.values()].some((row) => row.Ir > 0n), "at least one actual Go function has positive self Ir");
+  if (!rootOnly) {
+    const native = [...processes.values()].find((process) => process.role === "native");
+    assert([...native.native.values()].some((row) => row.Ir > 0n), "at least one actual Go function has positive self Ir");
+  }
   return {
     threads, placeholders,
     processes: [...processes.values()].map((p) => ({
@@ -204,5 +206,79 @@ export function validateGraphs(files, logs, expected, nativeRanges) {
       native_self_by_name: Object.fromEntries([...p.nativeByName].map(([k, v]) => [k, v.toString()])),
       native_unmapped_self_by_PC: Object.fromEntries([...p.nativeUnknown].map(([k, v]) => [k, v.toString()])),
     })),
+  };
+}
+
+// Historical whole-tree contract stays intact for its original controls. This
+// new caller never turns a failed whole-tree attempt into a root-scope PASS.
+export function validateGraphs(files, logs, expected, nativeRanges) {
+  return validateGraphSet(files, logs, expected, nativeRanges);
+}
+
+export function validateCliGraphs(files, logs, root, nativePath) {
+  assert.equal(root.role, "cli");
+  const names = new Set(), excluded = [], rootFiles = [], rootLogs = [];
+  for (const [kind, list] of [["graph", files], ["log", logs]]) {
+    for (const file of list) {
+      assert(!names.has(file.name), "duplicate physical counter artifact");
+      names.add(file.name);
+      const match = (kind === "graph"
+        ? /^callgrind\.out\.(\d+)(?:\.\d+)?(?:-\d+)?$/u
+        : /^valgrind\.log\.(\d+)$/u).exec(file.name);
+      assert(match, "exact counter artifact filename grammar");
+      if (match[1] === String(root.pid)) {
+        (kind === "graph" ? rootFiles : rootLogs).push(file);
+        continue;
+      }
+      const text = file.bytes.toString("utf8");
+      assert(Buffer.from(text).equals(file.bytes));
+      const commands = kind === "graph"
+        ? [...text.matchAll(/^cmd:\s*(.*)$/gmu)].map((row) => row[1])
+        : [...text.matchAll(/^==\d+== Command: (.*)$/gmu)].map((row) => row[1]);
+      assert(commands.every((command) => command === root.command),
+        "a traced non-CLI guest contradicts the CLI-only exec scope");
+      if (kind === "log")
+        assert([...text.matchAll(/^==(\d+)== Command: /gmu)].every((row) => row[1] === match[1]),
+          "non-root command log filename and observed PID disagree");
+      const observedHeaders = kind === "graph"
+        ? [...text.matchAll(/^(pid|thread|part|summary|totals):\s*(.*)$/gmu)].map((row) => ({ key: row[1], value: row[2] }))
+        : [];
+      assert(observedHeaders.filter((row) => row.key === "pid").every((row) => row.value === match[1]),
+        "non-root graph filename and observed PID disagree");
+      const parents = kind === "log"
+        ? [...text.matchAll(/^==(\d+)== Parent PID: (\d+)$/gmu)].map((row) => ({ pid: row[1], parent_pid: row[2] }))
+        : [];
+      assert(parents.every((row) => row.pid === match[1]), "non-root log filename and observed PID disagree");
+      const collected = kind === "log"
+        ? [...text.matchAll(/^==(\d+)== Collected :\s+(\d+)\s*$/gmu)].map((row) => ({ pid: row[1], Ir: row[2] }))
+        : [];
+      assert(collected.every((row) => row.pid === match[1]));
+      excluded.push({
+        file: file.name, pid: match[1], kind, bytes: file.bytes.length, sha256: sha(file.bytes),
+        observed_commands: commands, observed_parents: parents, observed_headers: observedHeaders,
+        observed_collected: collected,
+        status: commands.length ? "CLI-labelled non-root artifact; fork data may overlap root; outside counted PID"
+          : "incomplete or empty non-root artifact; outside counted root PID",
+        inherited_or_partial_Ir_is_not_added: true,
+        successful_native_exec_or_exit_proved: false,
+      });
+    }
+  }
+  const checked = validateGraphSet(rootFiles, rootLogs, [root], [], true);
+  const counted = checked.processes[0];
+  assert.equal(counted.pid, String(root.pid));
+  for (const [key, cost] of Object.entries(counted.all_self_by_object_and_PC))
+    assert(key.split("\n")[0] !== nativePath || BigInt(cost) === 0n,
+      "Go guest instructions are outside the counted root CLI scope");
+  return {
+    scope: "all threads of one instrumented root CLI PID, from start to termination",
+    root: {
+      role: counted.role, pid: counted.pid, parent_pid: counted.parent_pid, command: counted.command,
+      collected_Ir: counted.collected_Ir, graphs: counted.graphs,
+      all_self_by_object_and_PC: counted.all_self_by_object_and_PC,
+    },
+    threads: checked.threads, placeholders: checked.placeholders, excluded_fork_artifacts: excluded,
+    Go_cost_measured: false, fork_child_cost_measured: false, whole_process_tree_cost_measured: false,
+    source_function_or_revision_guard_exclusive_cost_measured: false,
   };
 }

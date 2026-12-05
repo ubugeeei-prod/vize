@@ -92,5 +92,132 @@
     "diagnostic_timeout_ms": 30000,
     "shutdown_timeout_ms": 10000,
     "cleanup_timeout_ms": 5000
+  },
+  "counter_scope": {
+    "trace_children": false,
+    "counted_process": "root CLI PID only",
+    "include_all_root_threads": true,
+    "fork_child_cost_measured": false,
+    "Go_cost_measured": false,
+    "whole_process_tree_cost_measured": false,
+    "universal_transient_exec_custody_claim": false,
+    "production_environment_equivalence_claim": false
+  },
+  "previous_failed_whole_tree_diagnosis": {
+    "run": 47460973628,
+    "driver": "8e95f6d0a057177661f8535f2ec88d25428d780e",
+    "artifact": 15908326903,
+    "zip_sha256": "66c5ee9d49ce9527f5920f4487632ef3d36b3759693e1fe8534e95b40f746d2b",
+    "status": "FAILURE immutable; never reinterpreted as CLI-scope PASS"
+  },
+  "counter_tools": [
+    {
+      "requested": "/usr/bin/valgrind",
+      "sha256": "4652774bd116cb49951ef74115ad4237cad5021b2bd4d80002f09d986ec438b9",
+      "bytes": 528
+    },
+    {
+      "requested": "/usr/bin/valgrind.bin",
+      "sha256": "def5fdcf6ae64a4d3e6af3786b622978d8313e0734ecf3f6cbe71d8be9e274c8",
+      "bytes": 22688
+    },
+    {
+      "requested": "/usr/libexec/valgrind/callgrind-amd64-linux",
+      "sha256": "825eb197d519240c112e03ed00f40a8bbe1a0a0614f79ea95e28c67e8695cb03",
+      "bytes": 2482912
+    },
+    {
+      "requested": "/usr/libexec/valgrind/vgpreload_core-amd64-linux.so",
+      "sha256": "87edd6ad90b12bb5fe58f2ea2235db5b6a3d637657488f3e06d07e482354a8c5",
+      "bytes": 14024
+    },
+    {
+      "requested": "/usr/bin/taskset",
+      "sha256": "a9c851792e54e91fba7b827019380abee54e715b6817899c835e4f221354b260",
+      "bytes": 31104
+    },
+    {
+      "requested": "/lib/x86_64-linux-gnu/libc.so.6",
+      "sha256": "755a371e86cc9f564ab54f66140747700fb0a103f698f659f2060f707897e09a",
+      "bytes": 2129424
+    },
+    {
+      "requested": "/lib64/ld-linux-x86-64.so.2",
+      "sha256": "5fc0940888e9d2e1a00e66d6b1a559c36364ee867683652e1074fa576952cc3f",
+      "bytes": 236616
+    }
+  ],
+  "guest_environment": {
+    "SHELL": "/bin/bash",
+    "LOGNAME": "runner",
+    "HOME": "/home/runner",
+    "LANG": "C.UTF-8",
+    "USER": "runner",
+    "PATH": "/opt/hostedtoolcache/node/24.14.0/x64/bin:/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+    "CORSA_PATH": "/home/runner/_work/_temp/virtual-warm-tools/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+  },
+  "tool_packages": {
+    "valgrind": "1:3.22.0-0ubuntu3",
+    "binutils": "2.42-4ubuntu2.11"
+  },
+  "native_environment_policy": {
+    "controlled_guest_entries": "exact retained controlled object unchanged; no preload variable passed by controller",
+    "actual_native_environment": "exact original controlled7 plus complete pinned dash/wrapper/cleanup transform; every missing/different/other key refuses",
+    "controller_unset_or_injection": false,
+    "production_environment_equivalence_claim": false,
+    "scope_authority": "root explicit NEW-diagnostic-only decision; originalwholeTreefailure and warmHOLD unchanged",
+    "owning_spawn_source": {
+      "crate": "corsa_core2.0.0-beta.5",
+      "crate_sha256": "47f70f4d9cff68ca173fe4fae206e9c01c378dda59ed9eef1321bf11d236c807",
+      "file": "src/process.rs",
+      "file_sha256": "32450c58c537edcf4d6a251c22f664aed86d86bdc49ebf98c75da5853cf0ba72",
+      "inherited_environment": true,
+      "env_clear_or_remove": false
+    },
+    "controlled_entries_count": 7,
+    "expected_observed_entries_count": 12,
+    "only_allowed_natural_extras": {
+      "LD_PRELOAD": "",
+      "LD_LIBRARY_PATH": "/usr/lib/debug",
+      "GLIBCPP_FORCE_NEW": "1",
+      "GLIBCXX_FORCE_NEW": "1",
+      "PWD": "exact actual wrapper startup cwd, conditional on authenticated dash"
+    },
+    "source_matrix_sha256": "55caf6a08aa5796c7d0f37ffd3aa8dff9690df5491839c459921767374a9a562",
+    "wrapper_source_sha256": "4652774bd116cb49951ef74115ad4237cad5021b2bd4d80002f09d986ec438b9"
+  },
+  "wrapper_interpreter": {
+    "requested": "/bin/sh",
+    "path": "/usr/bin/dash",
+    "bytes": 129784,
+    "sha256": "86d31f6fb799e91fa21bad341484564510ca287703a16e9e46c53338776f4f42",
+    "package_version": "0.5.12-6ubuntu5",
+    "package_url": "https://archive.ubuntu.com/ubuntu/pool/main/d/dash/dash_0.5.12-6ubuntu5_amd64.deb",
+    "package_sha256": "e97728d8deaa51300255f0572bbd68b9549e0894a184c056dc420fc4e0ba0781",
+    "source_matrix_sha256": "55caf6a08aa5796c7d0f37ffd3aa8dff9690df5491839c459921767374a9a562",
+    "historical_interpreter_identity_claim": false,
+    "install_or_replace_interpreter": false
+  },
+  "wrapper_source_authority": {
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/v/valgrind/valgrind_3.22.0-0ubuntu3.debian.tar.xz",
+    "archive_bytes": 36344,
+    "archive_sha256": "f999fb9cfe72190cd90573ce7226798dd996a1f1371229436416c042cb0772d5",
+    "member": "debian/valgrind.sh",
+    "bytes": 528,
+    "sha256": "4652774bd116cb49951ef74115ad4237cad5021b2bd4d80002f09d986ec438b9",
+    "matches_actual_first_wrapper_image": true
+  },
+  "source_proof": {
+    "file": "source-proof.json",
+    "bytes": 59278,
+    "sha256": "18d8b8cb281ca52dd2030213640d5888e09cb7b91e4b9544416a3492a2762d91"
+  },
+  "default_option_policy": {
+    "exact_controlled_environment_excludes": "VALGRIND_OPTS",
+    "files": "exact controlled HOME/.valgrindrc and wrapper startup cwd/.valgrindrc",
+    "require": "lstat absence before tools, before each fixed arm and independent finally",
+    "delete_unset_or_new_flags": false,
+    "default_option_source_receipt_sha256": "420561c659f6773da888c05f3686c1e13b5223b3862f8bc68b9cc9f17afc8aba",
+    "finite_observation_limit": true
   }
 }

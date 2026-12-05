@@ -1,6 +1,6 @@
 # Scratch counter-only proposal. Product source and the original failed warm
 # latency qualification remain unchanged. No source is rebuilt here.
-name: LSP warm art instruction diagnosis
+name: LSP root CLI art instruction diagnosis
 on:
   workflow_dispatch:
     inputs:
@@ -16,7 +16,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: lsp-art-counter-${{ inputs.base_sha }}-${{ inputs.source_sha }}
+  group: lsp-art-cli-counter-${{ inputs.base_sha }}-${{ inputs.source_sha }}
   cancel-in-progress: false
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
@@ -42,7 +42,7 @@ jobs:
           node-version-file: package.json
           package-manager-cache: false
       - name: Run synthetic protocol controls without a product replay
-        run: node --test counter-driver/tools/benchmarks/observers/lsp_art_counters/contract.test.mjs
+        run: node --test counter-driver/tools/benchmarks/observers/lsp_art_counters/*.test.mjs
       - name: Begin durable source and immutable input custody
         run: node counter-driver/tools/benchmarks/observers/lsp_art_counters/run.mjs prepare
       - name: Install and retain exact counter tool setup outcomes
@@ -58,8 +58,8 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: lsp-art-counter-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/lsp-art-counter-forensics/
+          name: lsp-art-cli-counter-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/lsp-art-cli-counter-forensics/
           if-no-files-found: error
           include-hidden-files: true
           retention-days: 30

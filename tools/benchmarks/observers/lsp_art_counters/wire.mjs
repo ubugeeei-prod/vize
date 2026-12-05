@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { begin, durable, finish } from "./commands.mjs";
-import { liveTopology, stableTopology, waitForRecordedExit } from "./processes.mjs";
-import { sha } from "./common.mjs";
+import { liveCliTopology, stableCliTopology, sampleNativeDescendants, waitForRecordedExits } from "./cli_processes.mjs";
+import { sha, expectedNativeEnvironment, guestEnvironmentSha } from "./common.mjs";
 
 export function counterArgs(cli, directory) {
   return [
     "-c", "0-7", "/usr/bin/valgrind",
-    "--tool=callgrind", "--trace-children=yes",
+    "--tool=callgrind", "--trace-children=no",
     "--cache-sim=no", "--branch-sim=no",
     "--instr-atstart=yes", "--collect-atstart=yes",
     "--dump-instr=yes", "--dump-line=yes", "--collect-jumps=yes",
@@ -18,7 +18,17 @@ export function counterArgs(cli, directory) {
     cli, "lsp", "--stdio",
   ];
 }
-export async function replay({ directory, label, cli, native, backendSha, originalRoot, workspace, env, frozen, LspWire, inventory, save }) {
+export function requireObservedExitCoverage(identities, receipt) {
+  const keys = (rows) => rows.map((row) => {
+    assert(Number.isSafeInteger(row.pid) && row.pid > 0 && /^\d+$/u.test(row.start_ticks));
+    return row.pid + ":" + row.start_ticks;
+  }).sort();
+  const current = keys(identities), verified = keys(receipt.identities);
+  assert.equal(new Set(verified).size, verified.length);
+  assert.equal(receipt.identities_verified, verified.length);
+  assert.deepEqual(current, verified, "a late observed identity has no exit credit from the earlier global cap");
+}
+export async function replay({ directory, label, cli, native, backendSha, originalRoot, workspace, env, interpreter, frozen, LspWire, inventory, save }) {
   const input = frozen.inputs(originalRoot).find((row) => row.name === "art");
   assert(input);
   const schedule = frozen.plans(input);
@@ -27,16 +37,23 @@ export async function replay({ directory, label, cli, native, backendSha, origin
   assert.equal(frozen.SAMPLES, 512);
   const uri = (await import("node:url")).pathToFileURL(workspace).href;
   const args = counterArgs(cli.path, directory);
+  const nativeEnv = expectedNativeEnvironment(env, originalRoot, interpreter); // Observation predicate only; spawn still receives env unchanged.
   const begun = begin(directory, "guest-" + label, "/usr/bin/taskset", args, {
     cwd: originalRoot, env, timeout: 25 * 60_000,
   });
   const row = {
     label, state: "starting", requests_completed: 0, expected_reference_replies: 544,
     cli, native, environment: env, command: ["/usr/bin/taskset", ...args],
-    whole_process_scope: true, latency_qualification: false,
+    root_cli_process_scope: true, latency_qualification: false,
+    Go_cost_measured: false, fork_child_cost_measured: false,
+    universal_transient_exec_custody_claim: false,
+    production_environment_equivalence_claim: false,
+    expected_observed_native_environment: nativeEnv,
+    expected_observed_native_environment_sha256: guestEnvironmentSha(nativeEnv),
   };
   save(row);
-  let wire, deadline, inventoryTimer, before;
+  let wire, deadline, inventoryTimer, before, observations;
+  const observedIdentities = new Map();
   let failure;
   function stream(fd, bytes) {
     fs.writeSync(fd, bytes);
@@ -48,10 +65,32 @@ export async function replay({ directory, label, cli, native, backendSha, origin
       throw new Error("a reached raw stream checkpoint refused; partial data retained");
     return rows;
   }
+  function remember(rows) {
+    for (const identity of rows) {
+      if (identity.pid === wire.child.pid || !identity.pid || !identity.start_ticks) continue;
+      observedIdentities.set(identity.pid + ":" + identity.start_ticks, {
+        pid: identity.pid, start_ticks: identity.start_ticks,
+      });
+    }
+    row.observed_descendant_identities = [...observedIdentities.values()];
+  }
+  function retainSnapshot(snapshot, phase) {
+    stream(observations, Buffer.from(JSON.stringify({ phase, ...snapshot }) + "\n"));
+    inventory.checkpoint("native-observations.jsonl");
+    remember([...snapshot.rows, ...snapshot.errors, ...(snapshot.census_candidates ?? [])]);
+  }
+  function observeNative(phase = "periodic") {
+    const snapshot = sampleNativeDescendants(wire.child.pid, cli, native, backendSha, nativeEnv);
+    retainSnapshot(snapshot, phase);
+    if (snapshot.contradictions.length) throw new Error("an observed descendant contradicts normal-native CLI-only scope");
+  }
   try {
     checkpointAll();
     wire = new LspWire("/usr/bin/taskset", args, originalRoot, env);
     durable(directory, { event: "spawned", label: begun.row.label, pid: wire.child.pid, argv: args });
+    observations = fs.openSync(path.join(directory, "native-observations.jsonl"), "wx");
+    inventory.checkpoint("native-observations.jsonl");
+    observeNative("startup");
     const client = fs.openSync(path.join(directory, "client.wire"), "wx");
     const send = wire.send.bind(wire);
     wire.send = (message) => {
@@ -69,8 +108,11 @@ export async function replay({ directory, label, cli, native, backendSha, origin
     };
     wire.child.stdout.on("data", (bytes) => retain(begun.stdout, begun.row.stdout, bytes));
     wire.child.stderr.on("data", (bytes) => retain(begun.stderr, begun.row.stderr, bytes));
-    // Filesystem discovery only: no memory/CPU/timing sample or request wait.
+    // Finite physical process/filesystem observations, never latency samples or
+    // a claim to capture every transient exec. No live request wait is added.
     inventoryTimer = setInterval(() => {
+      try { observeNative(); }
+      catch (error) { row.native_observation_error = String(error.stack ?? error); wire.fail(error); wire.child.kill(); }
       try { checkpointAll(); }
       catch (error) { row.reached_inventory_error = String(error.stack ?? error); wire.fail(error); wire.child.kill(); }
     }, 1000);
@@ -98,7 +140,9 @@ export async function replay({ directory, label, cli, native, backendSha, origin
       && message.params?.uri === uri + "/Warm." + input.extension && message.params?.version === 1);
     for (let index = 0; index < frozen.WARMUP + frozen.SAMPLES; index++) {
       if (index === frozen.WARMUP) {
-        before = liveTopology(wire.child.pid, cli, native, backendSha);
+        before = liveCliTopology(wire.child.pid, cli, native, backendSha, nativeEnv,
+          (snapshot) => retainSnapshot(snapshot, "before"));
+        remember(before);
         row.processes_before = before;
         save(row);
       }
@@ -111,8 +155,10 @@ export async function replay({ directory, label, cli, native, backendSha, origin
       row.requests_completed++;
       save(row);
     }
-    row.processes_after = liveTopology(wire.child.pid, cli, native, backendSha);
-    stableTopology(before, row.processes_after);
+    row.processes_after = liveCliTopology(wire.child.pid, cli, native, backendSha, nativeEnv,
+      (snapshot) => retainSnapshot(snapshot, "after"));
+    remember(row.processes_after);
+    stableCliTopology(before, row.processes_after);
     await wire.finish();
     frozen.verifyWire(Buffer.concat(wire.clientChunks), Buffer.concat(wire.serverChunks), input, uri);
     const referenceFirst = wire.messages.findIndex((message) => message.id === 2 && !Object.hasOwn(message, "method"));
@@ -130,8 +176,11 @@ export async function replay({ directory, label, cli, native, backendSha, origin
     row.native_exit_status = "not independently exposed by the unchanged CLI";
     row.client_sha256 = sha(Buffer.concat(wire.clientChunks));
     row.server_sha256 = sha(Buffer.concat(wire.serverChunks));
-    await waitForRecordedExit(row.processes_after.find((process) => process.pid !== wire.child.pid));
-    row.native_termination_verified = true;
+    observeNative("after-cli-close");
+    const identities = [...observedIdentities.values()];
+    row.observed_exit_receipt = { ...await waitForRecordedExits(identities), identities };
+    requireObservedExitCoverage([...observedIdentities.values()], row.observed_exit_receipt);
+    row.observed_native_termination_verified = true;
   } catch (error) {
     failure = error;
     row.error = String(error.stack ?? error);
@@ -141,6 +190,17 @@ export async function replay({ directory, label, cli, native, backendSha, origin
     if (wire && !row.wire_complete) {
       try { await wire.stop(); }
       catch (error) { row.cleanup_error = String(error.stack ?? error); }
+    }
+    if (wire && observations !== undefined) {
+      try { observeNative("finally"); }
+      catch (error) { row.native_observation_error = String(error.stack ?? error); }
+    }
+    if (row.observed_native_termination_verified) {
+      try { requireObservedExitCoverage([...observedIdentities.values()], row.observed_exit_receipt); }
+      catch (error) {
+        row.observed_native_termination_verified = false;
+        row.late_observed_identity_error = String(error.stack ?? error);
+      }
     }
     try {
       if (wire) {
@@ -154,8 +214,13 @@ export async function replay({ directory, label, cli, native, backendSha, origin
       try { fs.closeSync(row.client_fd); } catch (error) { row.client_close_error = String(error); }
       delete row.client_fd;
     }
+    if (observations !== undefined) {
+      try { fs.closeSync(observations); }
+      catch (error) { row.native_observation_close_error = String(error); }
+    }
     try {
-      row.reached_final_checkpoint = checkpointAll(Boolean(row.wire_complete && row.native_termination_verified && !row.error));
+      row.reached_final_checkpoint = checkpointAll(Boolean(row.wire_complete && row.observed_native_termination_verified
+        && !row.error && !row.native_observation_error && !row.native_observation_close_error));
       row.reached_checkpoint_complete = true;
     } catch (error) { row.reached_inventory_error = String(error.stack ?? error); }
     row.state = row.wire_complete && !row.cleanup_error ? "complete-wire; counters not yet validated" : "failed; partial evidence retained";

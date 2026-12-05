@@ -1,0 +1,573 @@
+{
+  "schema": 1,
+  "scope": "Read-only primary-source authority for NEW root-CLI-PID diagnostic; source proof is not runtime observation, old-run repair or execution authorization",
+  "complete_environment_matrix": {
+    "scope": "Conditional source composition for prospective exact Ubuntu dash0.5.12-6ubuntu5 amd64 interpreter + exact retained528B wrapper + exact3.22 upstream path; no execution/admission authorized here.",
+    "conditions": [
+      "Future preflight physically resolves /bin/sh and authenticates prospective dash image; original first artifact did NOT retain interpreter authority",
+      "Same real/effective uid/gid (ordinary unprivileged shell); non-login noninteractive #!/bin/sh -e wrapper; no -a option or startup profiles",
+      "Original seven controlled entries only; no inherited PWD/SHLVL/_/IFS/PPID/ENV/GLIBC_TUNABLES/library variables",
+      "Wrapper cwd is absolute existing physical path with getcwd success; expected PWD bound to actual CLI launch/workspace cwd",
+      "Exact reviewed valgrind flags contain no no-nptl-pthread-stackcache sim-hint; owning Rust native spawn inherits env without deletion/additions except already reviewed explicit ones"
+    ],
+    "matrix": [
+      {
+        "keys": [
+          "SHELL",
+          "LOGNAME",
+          "HOME",
+          "LANG",
+          "USER",
+          "PATH",
+          "CORSA_PATH"
+        ],
+        "input": "present exact controlled7",
+        "dash": "import/export each exact value",
+        "wrapper": "unchanged",
+        "upstream_launcher_and_setup": "unchanged",
+        "untraced_exec_cleanup": "unchanged",
+        "native": "exact controlled values"
+      },
+      {
+        "keys": [
+          "PWD"
+        ],
+        "input": "absent",
+        "dash": "startup setpwd(NULL,0) computes getcwd and sets VEXPORT",
+        "wrapper": "no cd; unchanged",
+        "upstream_launcher_and_setup": "unchanged",
+        "untraced_exec_cleanup": "unchanged",
+        "native": "literal actual wrapper startup cwd"
+      },
+      {
+        "keys": [
+          "LD_LIBRARY_PATH"
+        ],
+        "input": "absent",
+        "dash": "absent",
+        "wrapper": "export /usr/lib/debug",
+        "upstream_launcher_and_setup": "retained",
+        "untraced_exec_cleanup": "mash removes VG libdir paths only, not /usr/lib/debug",
+        "native": "/usr/lib/debug"
+      },
+      {
+        "keys": [
+          "GLIBCPP_FORCE_NEW",
+          "GLIBCXX_FORCE_NEW"
+        ],
+        "input": "absent",
+        "dash": "absent",
+        "wrapper": "export literal1 each",
+        "upstream_launcher_and_setup": "retained",
+        "untraced_exec_cleanup": "retained",
+        "native": "1 each"
+      },
+      {
+        "keys": [
+          "LD_PRELOAD"
+        ],
+        "input": "absent",
+        "dash": "absent",
+        "wrapper": "absent",
+        "upstream_launcher_and_setup": "setup_client_env always adds VG preload paths",
+        "untraced_exec_cleanup": "strip all VG preload path values; retain empty binding",
+        "native": "literal empty string"
+      },
+      {
+        "keys": [
+          "SHLVL"
+        ],
+        "input": "absent",
+        "dash": "no SHLVL assignment in any 0.5.12 source; not invented",
+        "wrapper": "absent",
+        "native": "absent"
+      },
+      {
+        "keys": [
+          "_"
+        ],
+        "input": "absent",
+        "dash": "eval sets lastarg with flags0; no VEXPORT, -a not enabled",
+        "wrapper": "not exported",
+        "native": "absent"
+      },
+      {
+        "keys": [
+          "IFS",
+          "OPTIND",
+          "PPID",
+          "PS1",
+          "PS2",
+          "PS4",
+          "LINENO"
+        ],
+        "input": "absent",
+        "dash": "local defaults/current PID state; no VEXPORT when absent input and -a disabled",
+        "wrapper": "not exported",
+        "native": "absent"
+      },
+      {
+        "keys": [
+          "OLDPWD"
+        ],
+        "input": "absent",
+        "dash": "setpwd initial setold0 does not set; no cd command in wrapper",
+        "native": "absent"
+      },
+      {
+        "keys": [
+          "PATH"
+        ],
+        "input": "present exact controlled value",
+        "dash": "uses imported PATH; default PATH is local only if absent",
+        "native": "original exact controlled PATH"
+      },
+      {
+        "keys": [
+          "DBGPATH"
+        ],
+        "input": "absent",
+        "dash": "wrapper standalone assignment has flags0 with -a off",
+        "wrapper": "local /usr/lib/debug variable, not export",
+        "native": "absent"
+      },
+      {
+        "keys": [
+          "VALGRIND_LAUNCHER"
+        ],
+        "input": "absent",
+        "upstream_launcher_and_setup": "launcher adds path; initial guest removes; exec cleanup removes again",
+        "native": "absent"
+      },
+      {
+        "keys": [
+          "VALGRIND_LIB"
+        ],
+        "input": "absent",
+        "upstream_launcher_and_setup": "launcher only reads getenv; not added; untraced path does not set",
+        "native": "absent"
+      },
+      {
+        "keys": [
+          "GLIBC_TUNABLES"
+        ],
+        "input": "absent",
+        "upstream_launcher_and_setup": "created only if no-nptl-pthread-stackcache sim-hint; reviewed flags have no such hint",
+        "native": "absent"
+      }
+    ],
+    "conditional_exact_native_key_count": 12,
+    "conditional_native_environment": {
+      "SHELL": "/bin/bash",
+      "LOGNAME": "runner",
+      "HOME": "/home/runner",
+      "LANG": "C.UTF-8",
+      "USER": "runner",
+      "PATH": "/opt/hostedtoolcache/node/24.14.0/x64/bin:/snap/bin:/home/runner/.local/bin:/opt/pipx_bin:/home/runner/.cargo/bin:/home/runner/.config/composer/vendor/bin:/home/runner/.dotnet/tools:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin",
+      "CORSA_PATH": "/home/runner/_work/_temp/virtual-warm-tools/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+      "PWD": "<exact actual wrapper startup cwd>",
+      "LD_LIBRARY_PATH": "/usr/lib/debug",
+      "GLIBCPP_FORCE_NEW": "1",
+      "GLIBCXX_FORCE_NEW": "1",
+      "LD_PRELOAD": ""
+    },
+    "inherited_input_caveat": "If absent keys were instead inherited, dash marks imported valid-name variables VEXPORT. Resets to IFS/OPTIND/PPID and assignments to _ can retain the imported export flag; wrapper library path appends to inherited value; therefore this12-key map is specific to the actual seven-key controller input, not universal shell behavior.",
+    "uncertainties": [
+      "Historical actual /bin/sh file/symlink was not captured, so no historical interpreter identity or historical full native env equality claim",
+      "Different shell/image, mismatched uid/euid privilege behavior, failed getcwd or env-mutating Rust child source invalidates this conditional map; must fail closed, not add guessed allowances"
+    ],
+    "source_package": {
+      "source_package": "dash0.5.12-6ubuntu5",
+      "dsc_url": "https://archive.ubuntu.com/ubuntu/pool/main/d/dash/dash_0.5.12-6ubuntu5.dsc",
+      "dsc_sha256": "be4a5ba81756b24d0d22f30cd9e609f5b84f8a8d685cb9825e9eae6201c52cf9",
+      "orig_sha256": "6a474ac46e8b0b32916c4c60df694c82058d3297d8b385b74508030ca4a8f28a",
+      "debian_sha256": "84671be9725b738725575d44069f9e7a41344ae6a8027d8ba2d6a172b5e406d6",
+      "dsc_lists_both_exact_archives": true,
+      "patch_names": [
+        "debian/patches/0004-SHELL-Disable-sh-c-command-sh-c-exec-command-optimiza.diff",
+        "debian/patches/0007-Don-t-execute-binary-files-if-execve-returned-ENOEXE.diff",
+        "debian/patches/0008-Support-e-in-echo-and-printf-builtins.diff",
+        "debian/patches/0009-dash-Fix-stack-overflow-from-infinite-recursion-in-s.patch",
+        "debian/patches/0010-exec-Check-executable-bit-when-searching-path.patch",
+        "debian/patches/0012-enable-large-file-support-when-available.patch",
+        "debian/patches/0013-enable-hardening-for-helpers.patch",
+        "debian/patches/0017-histedit-Fix-infinite-loop-when-using-fc--s.patch",
+        "debian/patches/0018-builtin-Don-t-early-exit-when-first-hash-r-is-found.patch",
+        "debian/patches/0019-builtin-Actually-accept-ulimit-r.patch",
+        "debian/patches/0020-Update-manpages.patch",
+        "debian/patches/9001-Add-privmode-Part-1.diff",
+        "debian/patches/9002-Add-privmode-Part-2.diff",
+        "debian/patches/series"
+      ],
+      "unexecuted_only": true
+    },
+    "prospective_interpreter_image": {
+      "package_url": "https://archive.ubuntu.com/ubuntu/pool/main/d/dash/dash_0.5.12-6ubuntu5_amd64.deb",
+      "package_bytes": 89836,
+      "package_sha256": "e97728d8deaa51300255f0572bbd68b9549e0894a184c056dc420fc4e0ba0781",
+      "package_control": "Package: dash\nVersion: 0.5.12-6ubuntu5\nArchitecture: amd64\nEssential: yes\nMaintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>\nInstalled-Size: 187\nPre-Depends: libc6 (>= 2.38)\nDepends: debianutils (>= 5.6-0.1), dpkg (>= 1.19.1)\nSection: shells\nPriority: required\nMulti-Arch: foreign\nHomepage: http://gondor.apana.org.au/~herbert/dash/\nDescription: POSIX-compliant shell\n The Debian Almquist Shell (dash) is a POSIX-compliant shell derived\n from ash.\n .\n Since it executes scripts faster than bash, and has fewer library\n dependencies (making it more robust against software or hardware\n failures), it is used as the default system shell on Debian systems.\nOriginal-Maintainer: Andrej Shadura <andrewsh@debian.org>\n",
+      "member": "./usr/bin/dash",
+      "image_bytes": 129784,
+      "image_sha256": "86d31f6fb799e91fa21bad341484564510ca287703a16e9e46c53338776f4f42",
+      "authority": "Prospective expected Ubuntu package image only; does not prove historical or current runner /bin/sh symlink target or file bytes. Fail-closed actual interpreter receipt required before any claim.",
+      "no_install_or_image_execution": true
+    },
+    "source_anchors": {
+      "dash-var.c": [
+        85,
+        113,
+        130,
+        149,
+        244,
+        251
+      ],
+      "dash-cd.c": [
+        304,
+        331
+      ],
+      "dash-exec.c": [
+        108,
+        115,
+        155
+      ],
+      "dash-eval.c": [
+        936
+      ],
+      "dash-main.c": [
+        146,
+        168
+      ],
+      "upstream-initimg-linux.c": [
+        219,
+        232,
+        236
+      ],
+      "upstream-libcproc.c": [
+        230,
+        264,
+        278
+      ]
+    },
+    "prior_policy_history": "Upstream-only emptyLD proof was incomplete for Ubuntu wrapper; wrapper3 more exports then interpreterPWD were discovered before any attempt. No run/publication or tool/env mutation occurred."
+  },
+  "complete_environment_matrix_sha256": "55caf6a08aa5796c7d0f37ffd3aa8dff9690df5491839c459921767374a9a562",
+  "exact_wrapper_receipt": {
+    "authoritative_source_url": "https://archive.ubuntu.com/ubuntu/pool/main/v/valgrind/valgrind_3.22.0-0ubuntu3.debian.tar.xz",
+    "source_archive_bytes": 36344,
+    "source_archive_sha256": "f999fb9cfe72190cd90573ce7226798dd996a1f1371229436416c042cb0772d5",
+    "member": "debian/valgrind.sh",
+    "wrapper_bytes": 528,
+    "wrapper_sha256": "4652774bd116cb49951ef74115ad4237cad5021b2bd4d80002f09d986ec438b9",
+    "matches_retained_first_image": true,
+    "no_install_or_execution": true
+  },
+  "exact_wrapper_source": "#!/bin/sh -e\n#\n# Valgrind wrapper\n\n# Default Debian debug libraries.\nDBGPATH=/usr/lib/debug\n\n# Use debug libraries if found.\nif [ -z \"$LD_LIBRARY_PATH\" ]; then\n\texport LD_LIBRARY_PATH=\"$DBGPATH\"\nelse\n\texport LD_LIBRARY_PATH=\"$LD_LIBRARY_PATH:$DBGPATH\"\nfi\n\n# Force C++ STL to use malloc and to free memory by disabling \n# memory caching.\n# For gcc < 3.4 versions\nexport GLIBCPP_FORCE_NEW=1\n\n# For gcc >= 3.4 versions\nexport GLIBCXX_FORCE_NEW=1\n\n# Use 'exec' to avoid having another shell process hanging around.\nexec $0.bin \"$@\"\n",
+  "upstream_cleanup_receipt": {
+    "policy": "Only naturally inherited empty LD_PRELOAD is source-supported when absent originally. This is an observation-environment admission, not original production environment equivalence. No tool or guest environment change is proposed.",
+    "sources": [
+      {
+        "file": "/tmp/vize-callgrind-no-child-primary-20261205/libcproc.c",
+        "sha256": "449d018d5643ddaa152936a887001b314fa8f8f1f1674652f31e7b36190a910b",
+        "url": "https://sourceware.org/cgit/valgrind/tree/coregrind/m_libcproc.c?h=VALGRIND_3_22_0#n230",
+        "line_span": [
+          230,
+          279
+        ]
+      },
+      {
+        "file": "/tmp/vize-callgrind-no-child-primary-20261205/initimg-linux.c",
+        "sha256": "120df37f7fdbbb5612f1ebe6ce09d5b510df92fa8ac1f2786b66ea5cc7231c7a",
+        "url": "https://sourceware.org/cgit/valgrind/tree/coregrind/m_initimg/initimg-linux.c?h=VALGRIND_3_22_0#n108",
+        "line_span": [
+          108,
+          253
+        ]
+      },
+      {
+        "file": "/tmp/vize-callgrind-no-child-primary-20261205/launcher.c",
+        "sha256": "cc74473a7d9899578986f83fdae523d1c33f8f88befbdf15fe45e17daaa4f46d",
+        "url": "https://sourceware.org/cgit/valgrind/tree/coregrind/launcher-linux.c?h=VALGRIND_3_22_0#n486",
+        "line_span": [
+          486,
+          524
+        ]
+      },
+      {
+        "file": "/tmp/vize-callgrind-no-child-primary-20261205/syswrap-generic.c",
+        "sha256": "aa2703602874cf47356eac5e5576a0891e7370fe5ab246dd88b98157a0fd09c9",
+        "url": "https://sourceware.org/cgit/valgrind/tree/coregrind/m_syswrap/syswrap-generic.c?h=VALGRIND_3_22_0#n3093",
+        "line_span": [
+          3093,
+          3115
+        ]
+      }
+    ],
+    "facts": [
+      "setup_client_env always adds LD_PRELOAD preload value if absent",
+      "cleanup mashes Valgrind preload paths but leaves empty LD_PRELOAD variable; explicit XXX comment says empty-variable removal is not implemented",
+      "VALGRIND_LAUNCHER is removed during both initial guest setup and child exec cleanup",
+      "VALGRIND_LIB is not removed by cleanup; launcher reads but does not inject absent binding; traced-child exec adds it but untraced exec does not",
+      "GLIBC_TUNABLES is added only for no-nptl-pthread-stackcache sim-hint; original command flag must be inspected independently"
+    ]
+  },
+  "upstream_cleanup_receipt_limit": "Its opening empty-preload policy describes upstream only; complete distro/interpreter composition above takes precedence",
+  "no_children_primary": {
+    "purpose": "Read-only source/manual audit of exact Valgrind3.22 trace-children=no; prepare-only, no tracer/proposal edits or execution.",
+    "checked_at": "2026-12-05T02:19:12.850529+00:00",
+    "exec_boundary": {
+      "source": "https://sourceware.org/cgit/valgrind/tree/coregrind/m_options.c?h=VALGRIND_3_22_0#n431",
+      "result": "clo_trace_children false returns false for exec admission. syswrap-generic3020ff chooses original guest pathname, leaves original argv, removes Valgrind-specific injected environment and performs real exec. Successful Go exec therefore leaves Callgrind; no launcher is selected.",
+      "implementation": "https://sourceware.org/cgit/valgrind/tree/coregrind/m_syswrap/syswrap-generic.c?h=VALGRIND_3_22_0#n3020",
+      "exec_failure": "pre_exec checks may return normal guest errors; late real exec failure aborts Valgrind101 after state teardown. No successful Go execution follows a failed exec."
+    },
+    "fork_clone_boundary": {
+      "source": "https://sourceware.org/cgit/valgrind/tree/coregrind/m_syswrap/syswrap-linux.c?h=VALGRIND_3_22_0#n714",
+      "result": "fork and supported fork-like clone continue under Valgrind before exec, independent of trace-children. vfork-style CLONE_VM is cleared, CLONE_VFORK retained, so this is not native vfork memory-sharing behavior. Thread clones remain in the instrumented CLI process.",
+      "dispatch": "https://sourceware.org/cgit/valgrind/tree/coregrind/m_syswrap/syswrap-linux.c?h=VALGRIND_3_22_0#n905"
+    },
+    "graph_accounting": {
+      "manual": "https://sourceware.org/cgit/valgrind/tree/callgrind/docs/cl-manual.xml?h=VALGRIND_3_22_0#n517",
+      "result": "Fork child inherits complete parent profiling data; no zero request is inserted. Any completed child graph may overlap inherited parent counts, so parent and child Collected/body totals are not additive disjoint work. Parent-root process Ir excludes fork-child-only Rust work. Successful untraced exec does not guarantee final dump of pre-exec child data.",
+      "log_behavior": "https://sourceware.org/cgit/valgrind/tree/coregrind/m_libcprint.c?h=VALGRIND_3_22_0#n449",
+      "logs": "Default non-silent fork children can reopen %p logging sink and print inherited CLI preamble before exec. A child log does not imply Go instrumentation. Retain and classify rather than require exactly one raw log.",
+      "dump_behavior": "https://sourceware.org/cgit/valgrind/tree/callgrind/dump.c?h=VALGRIND_3_22_0#n1570",
+      "dumps": "PID-specific dump filename is initialized lazily on dump; completed child/no-exec and partial/empty files are possible. Absence of child graphs is not proof no fork work occurred."
+    },
+    "physical_authority": {
+      "native_snapshot": "After successful untraced exec /proc/PID/exe should identify actual Go ELF, not Valgrind backend. Snapshot can bind PID/start/cwd/cmdline plus actual executable hash/inode at that observed instant. Before exec same PID can still show instrumentation backend and inherited CLI.",
+      "completeness_constraint": "Before/after snapshots and every finite polling interval can miss a child that execs and exits entirely between observations. No post-exec Callgrind lifecycle remains to close that gap. Stable path hashes before/finally and successful response wire do not prove every transient executed image/PID.",
+      "required_for_universal_claim": "All-Go-descendant physical authentication requires event-complete fork/exec/exit lineage joined to race-safe executed-image custody, or a separately justified closed-world authority. Ordinary polling cannot meet the stated universal requirement. No tracer is implemented or proposed for execution here."
+    },
+    "permitted_source_supported_counter_scope": "Complete Ir across every thread of the one instrumented root Rust CLI process, validated against that process body/footer/Collected totals. Fork-side child Rust work may be excluded/lost and Go work is unprofiled; do not label it all-Rust whole-process-tree or original per-request guard cost.",
+    "qualification": "No runtime compatibility, two-arm completion, old warm slowdown explanation or performance clearance. Preserve original Go binary/env/request sequence/deadlines; no altered Go flags, extra requests, child-silent suppression, zero requests or new campaign by this audit."
+  },
+  "no_children_primary_sha256": "49d7e31c630af665d632e1521fb895fa0d61aef696ff4de204f232b962b4d0b5",
+  "locked_corsa_core": {
+    "url": "https://static.crates.io/crates/corsa_core/corsa_core-2.0.0-beta.5.crate",
+    "crate_bytes": 261039,
+    "crate_sha256": "47f70f4d9cff68ca173fe4fae206e9c01c378dda59ed9eef1321bf11d236c807",
+    "authority": "exact actual base/head Cargo.lock corsa_core2.0.0-beta.5 checksum; source member matches previous authenticated process.rs hash",
+    "member": "src/process.rs",
+    "member_bytes": 7545,
+    "member_sha256": "32450c58c537edcf4d6a251c22f664aed86d86bdc49ebf98c75da5853cf0ba72",
+    "build_or_install": false
+  },
+  "locked_corsa_core_process_source": "use crate::{\n    CorsaError, Result,\n    fast::{CompactString, SmallVec},\n};\nuse std::{\n    ffi::OsStr,\n    path::PathBuf,\n    process::{Child, Stdio},\n    sync::{Mutex, TryLockError},\n    thread,\n    time::{Duration, Instant},\n};\n\n/// Immutable process template for launching Corsa.\n///\n/// The command is cheap to clone and can be reused across multiple clients.\n///\n/// # Examples\n///\n/// ```\n/// use std::path::PathBuf;\n/// use corsa_core::CorsaCommand;\n///\n/// let command = CorsaCommand::new(\"/opt/bin/corsa\")\n///     .with_cwd(\"/workspace\")\n///     .with_env(\"CORSA_TRACE\", \"0\");\n///\n/// assert_eq!(command.cwd(), &PathBuf::from(\"/workspace\"));\n/// ```\n#[derive(Clone, Debug, Eq, Hash, PartialEq)]\npub struct CorsaCommand {\n    executable: PathBuf,\n    cwd: PathBuf,\n    env: SmallVec<[(CompactString, CompactString); 4]>,\n}\n\nimpl CorsaCommand {\n    /// Creates a new command template rooted at the current working directory.\n    pub fn new(executable: impl Into<PathBuf>) -> Self {\n        Self {\n            executable: executable.into(),\n            cwd: std::env::current_dir().unwrap_or_else(|_| PathBuf::from(\".\")),\n            env: SmallVec::new(),\n        }\n    }\n\n    /// Returns a clone with a different working directory.\n    pub fn with_cwd(mut self, cwd: impl Into<PathBuf>) -> Self {\n        self.cwd = cwd.into();\n        self\n    }\n\n    /// Returns a clone with an extra environment variable.\n    pub fn with_env(\n        mut self,\n        key: impl Into<CompactString>,\n        value: impl Into<CompactString>,\n    ) -> Self {\n        let key = key.into();\n        let value = value.into();\n        if let Some((_, entry)) = self.env.iter_mut().find(|(existing, _)| existing == key) {\n            *entry = value;\n        } else {\n            self.env.push((key, value));\n        }\n        self\n    }\n\n    /// Returns the working directory used for child processes.\n    pub fn cwd(&self) -> &PathBuf {\n        &self.cwd\n    }\n\n    /// Returns the executable path used for child processes.\n    pub fn executable(&self) -> &PathBuf {\n        &self.executable\n    }\n\n    /// Spawns a child process with piped stdin/stdout for request/response flows.\n    pub fn spawn_async<I, S>(&self, args: I) -> std::io::Result<Child>\n    where\n        I: IntoIterator<Item = S>,\n        S: AsRef<OsStr>,\n    {\n        self.spawn(args)\n    }\n\n    /// Spawns a child process for blocking protocols such as the msgpack transport.\n    pub fn spawn_blocking<I, S>(&self, args: I) -> std::io::Result<std::process::Child>\n    where\n        I: IntoIterator<Item = S>,\n        S: AsRef<OsStr>,\n    {\n        self.spawn(args)\n    }\n\n    fn spawn<I, S>(&self, args: I) -> std::io::Result<std::process::Child>\n    where\n        I: IntoIterator<Item = S>,\n        S: AsRef<OsStr>,\n    {\n        let mut command = std::process::Command::new(&self.executable);\n        command\n            .args(args)\n            .current_dir(&self.cwd)\n            .stdin(Stdio::piped())\n            .stdout(Stdio::piped())\n            .stderr(Stdio::inherit())\n            .envs(\n                self.env\n                    .iter()\n                    .map(|(key, value)| (key.as_str(), value.as_str())),\n            );\n        command.spawn()\n    }\n}\n\n/// Owns a child process and guarantees it is eventually terminated.\n///\n/// This guard exists to keep long-running editors, tests, and benchmarks from\n/// leaking Corsa subprocesses. Shutdown attempts a graceful wait first and\n/// then forcefully kills and reaps the child when necessary.\n#[derive(Debug)]\npub struct AsyncChildGuard {\n    child: Mutex<Option<Child>>,\n}\n\nimpl AsyncChildGuard {\n    /// Wraps a running child process.\n    pub fn new(child: Child) -> Self {\n        Self {\n            child: Mutex::new(Some(child)),\n        }\n    }\n\n    /// Waits for graceful exit and force-kills the process when the deadline expires.\n    ///\n    /// The process is always reaped before this method returns successfully.\n    pub async fn shutdown(&self, wait_for: Duration) -> Result<()> {\n        let (mut child, poisoned) = match self.child.lock() {\n            Ok(child) => (child, false),\n            Err(poisoned) => (poisoned.into_inner(), true),\n        };\n        let Some(mut child) = child.take() else {\n            return if poisoned {\n                Err(process_guard_poisoned())\n            } else {\n                Ok(())\n            };\n        };\n        wait_for_child_exit(&mut child, wait_for)?;\n        if poisoned {\n            return Err(process_guard_poisoned());\n        }\n        Ok(())\n    }\n}\n\nimpl Drop for AsyncChildGuard {\n    fn drop(&mut self) {\n        let mut child = match self.child.try_lock() {\n            Ok(child) => child,\n            Err(TryLockError::Poisoned(poisoned)) => poisoned.into_inner(),\n            Err(TryLockError::WouldBlock) => return,\n        };\n        if let Some(child) = child.as_mut() {\n            let _ = terminate_child_process(child);\n        }\n    }\n}\n\nfn process_guard_poisoned() -> CorsaError {\n    CorsaError::Join(CompactString::from(\"process guard lock poisoned\"))\n}\n\n/// Waits for a child process to exit and forcefully terminates it after a timeout.\n///\n/// This helper is safe to use in cleanup code because it guarantees that a\n/// killed child is reaped before returning.\npub fn wait_for_child_exit(child: &mut Child, wait_for: Duration) -> std::io::Result<()> {\n    let deadline = Instant::now() + wait_for;\n    loop {\n        if child.try_wait()?.is_some() {\n            return Ok(());\n        }\n        if Instant::now() >= deadline {\n            return terminate_child_process(child);\n        }\n        thread::sleep(Duration::from_millis(10));\n    }\n}\n\n/// Terminates a child process if it is still running and always reaps it before returning.\n///\n/// Reaping matters just as much as killing: without the final `wait`, exited\n/// children can remain as zombies on Unix-like systems.\npub fn terminate_child_process(child: &mut Child) -> std::io::Result<()> {\n    if child.try_wait()?.is_some() {\n        return Ok(());\n    }\n    match child.kill() {\n        Ok(()) => {}\n        Err(error) => {\n            if child.try_wait()?.is_none() {\n                return Err(error);\n            }\n            return Ok(());\n        }\n    }\n    let _ = child.wait()?;\n    Ok(())\n}\n\n#[cfg(all(test, unix))]\nmod tests {\n    use super::{terminate_child_process, wait_for_child_exit};\n    use std::{process::Command, time::Duration};\n\n    #[test]\n    fn terminate_child_process_reaps_running_child() {\n        let mut child = Command::new(\"sh\")\n            .arg(\"-c\")\n            .arg(\"sleep 30\")\n            .spawn()\n            .expect(\"spawn sleeper\");\n        terminate_child_process(&mut child).expect(\"terminate child\");\n        assert!(child.try_wait().expect(\"try_wait\").is_some());\n    }\n\n    #[test]\n    fn wait_for_child_exit_times_out_and_reaps() {\n        let mut child = Command::new(\"sh\")\n            .arg(\"-c\")\n            .arg(\"sleep 30\")\n            .spawn()\n            .expect(\"spawn sleeper\");\n        wait_for_child_exit(&mut child, Duration::from_millis(10)).expect(\"wait with timeout\");\n        assert!(child.try_wait().expect(\"try_wait\").is_some());\n    }\n\n    #[test]\n    fn terminate_child_process_is_ok_after_natural_exit() {\n        let mut child = Command::new(\"sh\")\n            .arg(\"-c\")\n            .arg(\"exit 0\")\n            .spawn()\n            .expect(\"spawn exiting child\");\n        let _ = child.wait().expect(\"wait\");\n        terminate_child_process(&mut child).expect(\"terminate exited child\");\n    }\n}\n",
+  "locked_corsa_lsp": {
+    "url": "https://static.crates.io/crates/corsa_lsp/corsa_lsp-2.0.0-beta.5.crate",
+    "crate_bytes": 14519,
+    "crate_sha256": "ee8da211e9bb610c8a0bf5f32eabf0beefc0b62044ab39c10a32ab99f811cb30",
+    "source_members": [
+      {
+        "file": "src/lsp/client.rs",
+        "bytes": 11693,
+        "sha256": "24a0a3242d97a057cbe889d8b5c67a52ab69d2d50ace422e7fe5e079100b2770"
+      }
+    ],
+    "build_or_install": false
+  },
+  "locked_corsa_client": {
+    "source": "retained official.crate matching actualbase/head Cargo.lock",
+    "crate_sha256": "762f29521c89cc16bca7b00864c7ca4c52bcf024f9b9f3581ff31f69dc01eec7",
+    "members": [
+      {
+        "file": "src/api/config.rs",
+        "bytes": 7086,
+        "sha256": "0a0223698955bf1de12754af86f84e968a5c325270b56e4446c818f64d0612bf"
+      },
+      {
+        "file": "src/api/spawn_stdio.rs",
+        "bytes": 4888,
+        "sha256": "594e314651ff223f911c1393519bcba111b24d9f16d6d0de273cc63a728cdee7"
+      }
+    ],
+    "no_build_or_install": true
+  },
+  "frozen_vize_route_receipts": [
+    {
+      "file": "crates/vize_canon/src/lsp_client/editor_lsp.rs",
+      "source": "b02207e1a35b3d81bcbd13cf12c75ff4ed13bbbe",
+      "bytes": 15698,
+      "sha256": "f12d27457cee359205cbce6e34d037f60be29b36ee9c59b1a169f86be4ce430a",
+      "identical_to_actual_base": true,
+      "start": 120,
+      "end": 139,
+      "section": "120:     fn spawn(executable: &str, cwd: &Path, project_root: &Path) -> Result<Self, String> {\n121:         let client = block_on(LspClient::spawn(\n122:             LspSpawnConfig::new(executable).with_cwd(cwd.to_path_buf()),\n123:         ))\n124:         .map_err(|error| cstr!(\"Failed to start Corsa editor LSP session: {error}\"))?;\n125:         let stop = Arc::new(AtomicBool::new(false));\n126:         let inbound = Arc::new(Inbound::new(client.clone()));\n127:         let responder = spawn_responder(inbound.clone(), stop.clone());\n128: \n129:         let initialized = match initialize_lsp_client(&client, project_root) {\n130:             Ok(initialized) => initialized,\n131:             Err(error) => {\n132:                 stop.store(true, Ordering::Relaxed);\n133:                 let _ = block_on(client.close());\n134:                 let _ = responder.join();\n135:                 return Err(error);\n136:             }\n137:         };\n138:         let shutdown_to_eof = native_shutdown::eof_capability(Path::new(executable), &initialized);\n139:         crate::corsa_session_cache::note_typescript_project_init();"
+    },
+    {
+      "file": "crates/vize_canon/src/lsp_client/editor_lsp/project_configuration.rs",
+      "source": "b02207e1a35b3d81bcbd13cf12c75ff4ed13bbbe",
+      "bytes": 8219,
+      "sha256": "449bd57516d4ac74efa8ac384b391fd18b24275c7f61931860eff9235e6f68a1",
+      "identical_to_actual_base": true,
+      "start": 29,
+      "end": 53,
+      "section": "29: impl EditorLspSession {\n30:     #[cfg(unix)]\n31:     pub(super) fn diagnosing_api(\n32:         &mut self,\n33:         uri: &str,\n34:     ) -> Result<DiagnosingApi, ConfigurationError> {\n35:         self.ready_document_uri(uri)\n36:             .map_err(ConfigurationError::Communication)?;\n37:         self.attach_api()\n38:     }\n39: \n40:     #[cfg(unix)]\n41:     pub(super) fn attach_api(&self) -> Result<DiagnosingApi, ConfigurationError> {\n42:         let session = block_on(\n43:             self.client\n44:                 .request::<InitializeApiSessionRequest>(Default::default()),\n45:         )\n46:         .map_err(|error| {\n47:             ConfigurationError::Communication(cstr!(\"cannot attach diagnosing API: {error}\"))\n48:         })?;\n49:         let client = block_on(ApiClient::connect_pipe(session.pipe.as_str())).map_err(|error| {\n50:             ConfigurationError::Communication(cstr!(\"cannot connect diagnosing API: {error}\"))\n51:         })?;\n52:         Ok(DiagnosingApi { client, session })\n53:     }"
+    },
+    {
+      "file": "crates/vize_canon/src/lsp_client/session/bootstrap.rs",
+      "source": "b02207e1a35b3d81bcbd13cf12c75ff4ed13bbbe",
+      "bytes": 5574,
+      "sha256": "048db7ba01f3e3e6e7da75386bbcdbedcab1a12d66589fcc14538a60124026b2",
+      "identical_to_actual_base": true,
+      "start": 93,
+      "end": 110,
+      "section": "93: async fn spawn_project_session_with_mode(\n94:     executable: &str,\n95:     cwd: &Path,\n96:     config_path: &str,\n97:     mode: ApiMode,\n98:     preferred: Option<&str>,\n99: ) -> Result<ProjectSession, CorsaError> {\n100:     ProjectSession::spawn(\n101:         crate::corsa_profile::with_request_profiling(\n102:             ApiSpawnConfig::new(executable)\n103:                 .with_mode(mode)\n104:                 .with_cwd(cwd),\n105:             crate::corsa_profile::RequestOrigin::Canon,\n106:         ),\n107:         config_path,\n108:         preferred.map(super::uri_document_identifier),\n109:     )\n110:     .await"
+    },
+    {
+      "file": "crates/vize_canon/src/lsp_client/editor_lsp/configured_project/shared_transport.rs",
+      "source": "b02207e1a35b3d81bcbd13cf12c75ff4ed13bbbe",
+      "bytes": 10432,
+      "sha256": "074c38812ff2f604e8af5a866b976abae2b637c751bf8930535f402e5fc561a6",
+      "identical_to_actual_base": true,
+      "start": 14,
+      "end": 40,
+      "section": "14: fn supports_shared_editor_project(executable: &str, config: &Path) -> bool {\n15:     cfg!(unix)\n16:         && config.is_file()\n17:         && crate::lsp_client::session::api_mode_for_executable(executable)\n18:             == corsa::api::ApiMode::AsyncJsonRpcStdio\n19: }\n20: \n21: pub(in crate::lsp_client) fn try_shared_editor_project(\n22:     executable: &str,\n23:     cwd: &Path,\n24:     root: &Path,\n25:     config: &Path,\n26:     storage: &crate::lsp_client::session_storage::SessionStorage,\n27:     preferred: Option<&str>,\n28: ) -> Option<SharedProject> {\n29:     if !supports_shared_editor_project(executable, config) {\n30:         return None;\n31:     }\n32:     match spawn_shared_editor_project(executable, cwd, root, config, storage, preferred) {\n33:         Ok(project) => Some(project),\n34:         Err(error) => {\n35:             tracing::debug!(\n36:                 error = error.as_str(),\n37:                 \"using independent project API transport\"\n38:             );\n39:             None\n40:         }"
+    },
+    {
+      "file": "crates/vize_canon/src/lsp_client/workspace_project.rs",
+      "source": "b02207e1a35b3d81bcbd13cf12c75ff4ed13bbbe",
+      "bytes": 15630,
+      "sha256": "cce12d1eaf84f788287d2841d3775998903972f28499e8ea4d2205339293adaf",
+      "identical_to_actual_base": true,
+      "start": 83,
+      "end": 115,
+      "section": "83:         self.retire_original_diagnosing_session()?;\n84: \n85:         let config_path = config_path\n86:             .map(Path::to_path_buf)\n87:             .unwrap_or_else(|| workspace_config_path(&project_root));\n88:         // The editor owner may still be live. Reap the previous API process\n89:         // before the replacement can exist, including its initialization IPC.\n90:         self.retire_project_session()?;\n91:         let transport_replaced = if self.shared_editor_transport {\n92:             self.cwd = project_root.clone();\n93:             self.replace_project_transport(&config_path, &project_root)?;\n94:             true\n95:         } else {\n96:             self.try_replace_shared_project_transport(&config_path, &project_root, &project_root)?\n97:         };\n98:         if !transport_replaced {\n99:             let (session, capabilities) = match spawn_project_session(\n100:                 self.executable.as_str(),\n101:                 &project_root,\n102:                 &config_path,\n103:             ) {\n104:                 Ok((session, capabilities)) => (Some(session), capabilities),\n105:                 Err(ProjectSessionSpawnError::Unavailable(reason)) => {\n106:                     tracing::debug!(\n107:                         reason = reason.as_str(),\n108:                         \"using standard tsgo editor-only Canon mirror session\"\n109:                     );\n110:                     (None, std::sync::Arc::new(Default::default()))\n111:                 }\n112:                 Err(ProjectSessionSpawnError::Failed(error)) => return Err(error),\n113:             };\n114:             self.session = session;\n115:             self.capabilities = capabilities;"
+    },
+    {
+      "file": "crates/vize_maestro/src/ide/diagnostics/corsa/collect.rs",
+      "source": "b02207e1a35b3d81bcbd13cf12c75ff4ed13bbbe",
+      "bytes": 20179,
+      "sha256": "9607773ad5496dd914767c63b8856b0ccc6cf8d620383de557648c4f8e41e97b",
+      "identical_to_actual_base": true,
+      "start": 63,
+      "end": 121,
+      "section": "63:     ///\n64:     /// The backend is an external process that can die or stop answering\n65:     /// mid-session. A failed bridge call therefore retires the unusable bridge\n66:     /// and retries exactly once against a freshly spawned session, so the\n67:     /// current publish can recover without another editor event. Repeated\n68:     /// failures stay bounded: each collection performs at most one respawn,\n69:     /// and spawn failures latch `corsa_init_failed`.\n70:     pub(in crate::ide::diagnostics) async fn collect_corsa_diagnostics(\n71:         state: &ServerState,\n72:         uri: &Url,\n73:     ) -> CorsaDiagnostics {\n74:         Self::collect_corsa_diagnostics_with_first_failure(state, uri, None).await\n75:     }\n76: \n77:     pub(super) async fn collect_corsa_diagnostics_with_first_failure(\n78:         state: &ServerState,\n79:         uri: &Url,\n80:         mut first_failure: Option<CollectFailure>,\n81:     ) -> CorsaDiagnostics {\n82:         for attempt in 0..2 {\n83:             let result = match first_failure.take() {\n84:                 Some(failure) => Err(failure),\n85:                 None => Self::try_collect_corsa_diagnostics(state, uri).await,\n86:             };\n87:             match result {\n88:                 Ok(diagnostics) => return CorsaDiagnostics::Complete(diagnostics),\n89:                 Err(CollectFailure::Unavailable) => return CorsaDiagnostics::Unavailable(vec![]),\n90:                 // The input change also moved the request stamp, so a stale\n91:                 // caller discards this pass; the retry warms the newer mirror.\n92:                 Err(CollectFailure::Superseded) if attempt == 0 => {\n93:                     tracing::debug!(\"corsa editor mirror superseded for {uri}; preparing again\");\n94:                 }\n95:                 Err(CollectFailure::Superseded) => return CorsaDiagnostics::Unavailable(vec![]),\n96:                 Err(CollectFailure::DeadBridge(bridge, error)) if attempt == 0 => {\n97:                     #[cfg(test)]\n98:                     custody::error(state, uri, \"dead_bridge_retry\", attempt, &error);\n99:                     tracing::warn!(\n100:                         \"corsa backend unreachable for {uri} ({error}); respawning and retrying\"\n101:                     );\n102:                     state.retire_corsa_bridge(&bridge);\n103:                 }\n104:                 Err(CollectFailure::DeadBridge(_, error)) => {\n105:                     #[cfg(test)]\n106:                     custody::error(state, uri, \"dead_bridge_failed\", attempt, &error);\n107:                     tracing::warn!(\"corsa retry failed for {uri}: {error}\");\n108:                     return CorsaDiagnostics::Unavailable(match error {\n109:                         CorsaBridgeError::Timeout => vec![typecheck_timed_out_hint()],\n110:                         _ => vec![],\n111:                     });\n112:                 }\n113:                 Err(CollectFailure::Request(error)) => {\n114:                     #[cfg(test)]\n115:                     custody::error(state, uri, \"collection_request_error\", attempt, &error);\n116:                     tracing::warn!(\"corsa request failed for {uri}: {error}\");\n117:                     // A bound that fires has to be visible. Returning an empty\n118:                     // list would make a timed-out pass indistinguishable from a\n119:                     // clean file, which is the silence #3376 is about.\n120:                     return CorsaDiagnostics::Unavailable(match error {\n121:                         CorsaBridgeError::Configuration(message) => {"
+    },
+    {
+      "file": "crates/vize_maestro/src/server/state/virtual_docs/cache.rs",
+      "source": "b02207e1a35b3d81bcbd13cf12c75ff4ed13bbbe",
+      "bytes": 3748,
+      "sha256": "9b0cb02aea62394f8718bb9926aa745f8c29efc91ae48f0dda0d9601aa06a422",
+      "identical_to_actual_base": false,
+      "start": 80,
+      "end": 98,
+      "section": "80:     pub(super) fn cached_virtual_docs(&self, uri: &Url) -> Option<Arc<VirtualDocuments>> {\n81:         let document = self.documents.get(uri);\n82:         let revision = match &document {\n83:             Some(document) => Some(NonZeroU64::new(document.revision())?),\n84:             None => None,\n85:         };\n86:         let packet = self.virtual_docs_cache.get(uri)?;\n87:         if packet.revision != revision {\n88:             return None;\n89:         }\n90:         let snapshot = Arc::clone(&packet.documents);\n91:         drop(packet);\n92:         // A missing owner supplies no read guard: a concurrent open must not\n93:         // turn an unowned snapshot into the new document's authority.\n94:         if document.is_none() && self.documents.get(uri).is_some() {\n95:             return None;\n96:         }\n97:         Some(snapshot)\n98:     }"
+    },
+    {
+      "file": "crates/vize_maestro/src/server/handlers.rs",
+      "source": "b02207e1a35b3d81bcbd13cf12c75ff4ed13bbbe",
+      "bytes": 19676,
+      "sha256": "2ac81182d52775db18127ae122af5d627664959247409f9cd6dbc0e87f281def",
+      "identical_to_actual_base": true,
+      "start": 310,
+      "end": 329,
+      "section": "310:     async fn references(&self, params: ReferenceParams) -> Result<Option<Vec<Location>>> {\n311:         let server = self.for_pos(&params.text_document_position).await;\n312:         #[cfg(feature = \"native\")]\n313:         if server.state.lsp_features().references {\n314:             let request = &params.text_document_position;\n315:             let uri = &request.text_document.uri;\n316:             let position = request.position;\n317:             let include_declaration = params.context.include_declaration;\n318:             let stamp = server.state.corsa_request_stamp();\n319:             if let Some(response) =\n320:                 server\n321:                     .state\n322:                     .cached_native_references(uri, position, include_declaration, stamp)\n323:             {\n324:                 return server.authored_response(Ok(response));\n325:             }\n326:         }\n327:         server\n328:             .workspace_native_request(|| references::references(&server, params.clone()))\n329:             .await"
+    },
+    {
+      "file": "crates/vize_maestro/src/server/handlers/references.rs",
+      "source": "b02207e1a35b3d81bcbd13cf12c75ff4ed13bbbe",
+      "bytes": 2564,
+      "sha256": "701dec7130f5cb6053003583a82b4c815ecb2d48b0a77805cb6846f01fac397b",
+      "identical_to_actual_base": true,
+      "start": 17,
+      "end": 75,
+      "section": "17:     let position = params.text_document_position.position;\n18:     let include_declaration = params.context.include_declaration;\n19:     let Some(ctx) = IdeContext::at_position(&server.state, uri, position) else {\n20:         return Ok(None);\n21:     };\n22: \n23:     #[cfg(feature = \"native\")]\n24:     if crate::utils::is_jsx_path(uri.path()) {\n25:         if server.state.jsx_typecheck_enabled() {\n26:             return Ok(crate::ide::JsxReferencesService::references(\n27:                 &ctx,\n28:                 include_declaration,\n29:                 server.state.get_corsa_bridge().await,\n30:             )\n31:             .await);\n32:         }\n33:         return Ok(None);\n34:     }\n35:     #[cfg(feature = \"native\")]\n36:     if crate::utils::is_plain_script_path(uri.path()) {\n37:         return Ok(crate::ide::ScriptSymbolsService::references(\n38:             &ctx,\n39:             include_declaration,\n40:             server.state.get_corsa_bridge().await,\n41:         )\n42:         .await);\n43:     }\n44:     #[cfg(feature = \"native\")]\n45:     {\n46:         let stamp = server.state.corsa_request_stamp();\n47:         if let Some(response) =\n48:             server\n49:                 .state\n50:                 .cached_native_references(uri, position, include_declaration, stamp)\n51:         {\n52:             return Ok(response);\n53:         }\n54:         // A template-ref key is a string no checker symbol connects.\n55:         let response = if let Some(key) = crate::ide::template_ref::keys::key_at_offset(&ctx) {\n56:             Some(key.locations(&ctx))\n57:         } else if let Some(locations) =\n58:             ReferencesService::setup_local_references(&ctx, include_declaration)\n59:         {\n60:             Some(locations)\n61:         } else {\n62:             ReferencesService::project_references_with_corsa(\n63:                 &ctx,\n64:                 include_declaration,\n65:                 server.state.get_corsa_bridge().await,\n66:             )\n67:             .await\n68:         };\n69:         server.state.cache_native_references(\n70:             uri,\n71:             position,\n72:             include_declaration,\n73:             stamp,\n74:             response.clone(),\n75:         );"
+    }
+  ],
+  "preparation_policy_history": {
+    "status": "append-only preparation decision history; original first-run bytes/status unchanged",
+    "records": [
+      {
+        "sequence": 1,
+        "predicate": "exact retained controlled environment only",
+        "controlled_entries": 7,
+        "native_expected_entries": 7,
+        "root_status": "initial unchanged-env requirement",
+        "source_issue": "exact3.22 setup adds LD_PRELOAD; cleanup leaves literalempty; locked Corsa inherits",
+        "production_equivalence": false
+      },
+      {
+        "sequence": 2,
+        "predicate": "controlled7 plus LD_PRELOAD literalempty only",
+        "native_expected_entries": 8,
+        "root_status": "explicit NEW-diagnostic-only admission",
+        "source_issue": "exact528B distro wrapper additionally exports LD_LIBRARY_PATH and both FORCE_NEW keys",
+        "spawn_mutation": false
+      },
+      {
+        "sequence": 3,
+        "predicate": "controlled7 plus4 source-proven natural wrapper/upstream extras",
+        "native_expected_entries": 11,
+        "root_status": "explicit NEW-diagnostic-only admission; no new run",
+        "source_issue": "conditional dash startup exports PWD; actual interpreter was not retained in first artifact",
+        "spawn_mutation": false
+      },
+      {
+        "sequence": 4,
+        "predicate": "complete interpreter/wrapper/launcher/cleanup transformation matrix pending",
+        "root_status": "finish full source authority; do not grow predicates piecemeal; no publication/dispatch",
+        "source_issue": "candidate interpreter must be package-byte-bound and preflight-authenticated; do not claim historical interpreter identity",
+        "spawn_mutation": false
+      },
+      {
+        "sequence": 5,
+        "predicate": "conditional exact controlled7 plus complete5-key dash/wrapper/cleanup transform",
+        "native_expected_entries": 12,
+        "root_status": "accepted as NEW root-only PROPOSALpolicy with exact prospective dash physical preflight; still no publication/dispatch",
+        "historical_interpreter_bound": false,
+        "spawn_mutation": false,
+        "source_matrix_sha256": "55caf6a08aa5796c7d0f37ffd3aa8dff9690df5491839c459921767374a9a562"
+      }
+    ]
+  },
+  "operations": "Only authoritative source/package bytes read/decompressed and synthetic Node controls; no dash/Valgrind/retained CLI/Go image execution, product build, install, publication or dispatch for v4",
+  "default_option_sources": {
+    "receipt": {
+      "source_url": "https://sourceware.org/cgit/valgrind/tree/coregrind/m_commandline.c?h=VALGRIND_3_22_0#n175",
+      "source_sha256": "8f73a1fc21ccee34402c99ad1c8c2c4839cf4ee9dd5207da7339221a0b85b315",
+      "manual_url": "https://sourceware.org/cgit/valgrind/tree/docs/xml/manual-core.xml?h=VALGRIND_3_22_0#n2811",
+      "manual_sha256": "4908306cac3150c76897e567b43eb4ae24216723087556ba49405fc20ea98024",
+      "precedence": [
+        "$HOME/.valgrindrc",
+        "$VALGRIND_OPTS",
+        "startup-cwd/.valgrindrc",
+        "explicit Valgrind CLI arguments"
+      ],
+      "actual_controlled_home": "/home/runner",
+      "path_conditions": [
+        "HOME rc read only if HOME present",
+        "startup cwd rc read only when HOME present, startup cwd resolvable, and startup-cwd string differs from HOME",
+        "fixed --command-line-only=yes would suppress extras; not adding or changing this flag",
+        "no XDG/system/ancestor rc locations in exact3.22 m_commandline setup"
+      ],
+      "rc_file_read_authority": "open follows links; fstat effective-user owned regular and not world-writable; positive-size content accepted. Fail-closed lstat absence check may conservatively refuse any entry, including otherwise ignored files, without deleting or ignoring it.",
+      "controlled_environment": "exact seven keys excludes VALGRIND_OPTS; explicit Valgrind CLI does not erase unspecified options injected by rc, so source proof requires rc input absence",
+      "bounded_preflight_inputs": [
+        "/home/runner/.valgrindrc",
+        "<exact wrapper startup cwd>/.valgrindrc",
+        "VALGRIND_OPTS absence in actual controlled wrapper input"
+      ],
+      "line_anchors": {
+        "file_security_checks": [
+          54,
+          90
+        ],
+        "argv_augmentation_switch": [
+          192,
+          207
+        ],
+        "source_reading_and_order": [
+          226,
+          260
+        ]
+      },
+      "no_execution_or_environment_changes": true
+    },
+    "receipt_sha256": "420561c659f6773da888c05f3686c1e13b5223b3862f8bc68b9cc9f17afc8aba",
+    "source": "\n/*--------------------------------------------------------------------*/\n/*--- Command line handling.                       m_commandline.c ---*/\n/*--------------------------------------------------------------------*/\n\n/*\n   This file is part of Valgrind, a dynamic binary instrumentation\n   framework.\n\n   Copyright (C) 2000-2017 Julian Seward \n      jseward@acm.org\n\n   This program is free software; you can redistribute it and/or\n   modify it under the terms of the GNU General Public License as\n   published by the Free Software Foundation; either version 2 of the\n   License, or (at your option) any later version.\n\n   This program is distributed in the hope that it will be useful, but\n   WITHOUT ANY WARRANTY; without even the implied warranty of\n   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU\n   General Public License for more details.\n\n   You should have received a copy of the GNU General Public License\n   along with this program; if not, see <http://www.gnu.org/licenses/>.\n\n   The GNU General Public License is contained in the file COPYING.\n*/\n\n#include \"pub_core_basics.h\"\n#include \"pub_core_vki.h\"\n#include \"pub_core_libcassert.h\"\n#include \"pub_core_libcbase.h\"\n#include \"pub_core_libcfile.h\"\n#include \"pub_core_libcprint.h\"\n#include \"pub_core_libcproc.h\"\n#include \"pub_core_mallocfree.h\"\n#include \"pub_core_xarray.h\"\n#include \"pub_core_clientstate.h\"\n#include \"pub_core_commandline.h\" /* self */\n\n\n/* Add a string to an expandable array of strings. */\n\nstatic void add_string ( XArray* /* of HChar* */xa, HChar* str )\n{\n   (void) VG_(addToXA)( xa, (void*)(&str) );\n}\n\n\n/* Read the contents of .valgrindrc in 'dir' into malloc'd memory. */\n// Note that we deliberately don't free the malloc'd memory.  See\n// comment at call site.\n\nstatic HChar* read_dot_valgrindrc ( const HChar* dir )\n{\n   struct vg_stat stat_buf;\n   HChar* f_clo = NULL;\n   const  HChar dot_valgrindrc[] = \".valgrindrc\";\n\n   vg_assert(dir != NULL);\n\n   HChar filename[VG_(strlen)(dir) + 1 + VG_(strlen)(dot_valgrindrc) + 1];\n   VG_(sprintf)(filename, \"%s/%s\", dir, dot_valgrindrc);\n\n   SysRes fd = VG_(open)(filename, 0, VKI_S_IRUSR);\n   if ( !sr_isError(fd) ) {\n      Int res = VG_(fstat)( sr_Res(fd), &stat_buf );\n      /* Ignore if not owned by the current user, or is not a regular file,\n         or is world writable (CVE-2008-4865). */\n      if (res == 0\n          && stat_buf.uid == VG_(geteuid)()\n          && VKI_S_ISREG(stat_buf.mode)\n          && !(stat_buf.mode & VKI_S_IWOTH)) {\n         if ( stat_buf.size > 0 ) {\n            f_clo = VG_(malloc)(\"commandline.rdv.1\", stat_buf.size+1);\n            Int n = VG_(read)(sr_Res(fd), f_clo, stat_buf.size);\n            if (n == -1) n = 0;\n            vg_assert(n >= 0 && n <= stat_buf.size+1);\n            f_clo[n] = '\\0';\n         }\n      }\n      else\n         VG_(message)(Vg_UserMsg,\n            \"%s was not read as it is either not a regular file,\\n\"\n            \"    or is world writeable, or is not owned by the current user.\\n\",\n            filename);\n\n      VG_(close)(sr_Res(fd));\n   }\n   return f_clo;\n}\n\n\n// Add args from a string into VG_(args_for_valgrind), splitting the\n// string at whitespace and adding each component as a separate arg.\n\nstatic void add_args_from_string ( HChar* s )\n{\n   HChar* tmp;\n   HChar* cp = s;\n   int quoted = '\\0';\n   vg_assert(cp);\n   while (True) {\n      HChar* out;\n      // We have alternating sequences: blanks, non-blanks, blanks...\n      // copy the non-blanks sequences, and add terminating '\\0'\n      // deal with \" or '-quoted strings properly.\n      while (VG_(isspace)(*cp)) cp++;\n      if (*cp == 0) break;\n      tmp = out = cp;\n      while ( (quoted || !VG_(isspace)(*cp)) && *cp) {\n          if (*cp == quoted) {\n              quoted = '\\0';\n          } else if (*cp == '\\'' || *cp == '\"') {\n              quoted = *cp;\n          } else {\n              *out++ = *cp;\n          }\n          cp++;\n      }\n      if (out < cp) *out++ = '\\0';\n      if ( *cp != 0 ) *cp++ = '\\0';       // terminate if not the last\n      add_string( VG_(args_for_valgrind), tmp );\n   }\n}\n\n\n/* Split up the args presented by the launcher to m_main.main(), and\n   park them in VG_(args_for_client) and VG_(args_for_valgrind).\n\n   The resulting arg list is the concatenation of the following:\n   - contents of ~/.valgrindrc\n   - contents of $VALGRIND_OPTS\n   - contents of ./.valgrindrc\n   - args from the command line\n   in the stated order.\n\n   VG_(args_for_valgrind_noexecpass) is set to be the number of items\n   in the first three categories.  They are not passed to child invocations\n   at exec, whereas the last group is.\n\n   If the last group contains --command-line-only=yes, then the \n   first three groups are left empty.\n\n   Scheme: first examine the last group (the supplied argc/argv).\n   It should look like this.\n\n      args-for-v  exe_name  args-for-c\n\n   args-for-v are taken until either they don't start with '-' or\n   a \"--\" is seen.\n\n   The exe name and args-for-c are recorded without further ado.\n   Note that args-for-c[0] is the first real arg for the client, not\n   its executable name.\n\n   args-for-v are then copied into tmp_xarray.\n\n   if args-for-v does not include --command-line-only=yes:\n      contents of ~/.valgrindrc, $VALGRIND_OPTS and ./.valgrindrc\n      are copied into VG_(args_for_valgrind).\n   else\n      VG_(args_for_valgrind) is made empty.\n\n   Finally, tmp_xarray is copied onto the end of VG_(args_for_valgrind).\n*/\n\nvoid VG_(split_up_argv)( Int argc, HChar** argv )\n{\n          Int  i;\n          Bool augment = True;\n   static Bool already_called = False;\n\n   XArray* /* of HChar* */ tmp_xarray;\n\n   /* This function should be called once, at startup, and then never\n      again. */\n   vg_assert(!already_called);\n   already_called = True;\n\n   tmp_xarray = VG_(newXA)( VG_(malloc), \"commandline.sua.1\",\n                            VG_(free), sizeof(HChar*) );\n\n   vg_assert( ! VG_(args_for_valgrind) );\n   VG_(args_for_valgrind)\n      = VG_(newXA)( VG_(malloc), \"commandline.sua.2\",\n                    VG_(free), sizeof(HChar*) );\n\n   vg_assert( ! VG_(args_for_client) );\n   VG_(args_for_client)\n      = VG_(newXA)( VG_(malloc), \"commandline.sua.3\",\n                    VG_(free), sizeof(HChar*) );\n\n   /* Collect up the args-for-V. */\n   i = 1; /* skip the exe (stage2) name. */\n   for (; i < argc; i++) {\n      vg_assert(argv[i]);\n      if (0 == VG_(strcmp)(argv[i], \"--\")) {\n         i++;\n         break;\n      }\n      if (0 == VG_(strcmp)(argv[i], \"--command-line-only=yes\"))\n         augment = False;\n      /* mainly to allow overriding the regtest default */\n      if (0 == VG_(strcmp)(argv[i], \"--command-line-only=no\")) {\n         augment = True;\n      }\n      if (argv[i][0] != '-')\n\tbreak;\n      add_string( tmp_xarray, argv[i] );\n   }\n\n   /* Should now be looking at the exe name. */\n   if (i < argc) {\n      vg_assert(argv[i]);\n      VG_(args_the_exename) = argv[i];\n      i++;\n   }\n\n   /* The rest are args for the client. */\n   for (; i < argc; i++) {\n      vg_assert(argv[i]);\n      add_string( VG_(args_for_client), argv[i] );\n   }\n\n   /* Get extra args from ~/.valgrindrc, $VALGRIND_OPTS and\n      ./.valgrindrc into VG_(args_for_valgrind). */\n   if (augment) {\n      // read_dot_valgrindrc() allocates the return value with\n      // VG_(malloc)().  We do not free f1_clo and f2_clo as they get\n      // put into VG_(args_for_valgrind) and so must persist.\n      HChar* home    = VG_(getenv)(\"HOME\");\n      HChar* f1_clo  = home ? read_dot_valgrindrc( home ) : NULL;\n      HChar* env_clo = VG_(strdup)( \"commandline.sua.4\",\n                                    VG_(getenv)(VALGRIND_OPTS) );\n      HChar* f2_clo  = NULL;\n\n      // Don't read ./.valgrindrc if \".\" is the same as \"$HOME\", else its\n      // contents will be applied twice. (bug #142488)\n      // Also don't try to read it if there is no cwd.\n      if (home) {\n         const HChar *cwd = VG_(get_startup_wd)();\n         f2_clo = ( (cwd == NULL || VG_STREQ(home, cwd))\n                       ? NULL : read_dot_valgrindrc(\".\") );\n      }\n\n      if (f1_clo)  add_args_from_string( f1_clo );\n      if (env_clo) add_args_from_string( env_clo );\n      if (f2_clo)  add_args_from_string( f2_clo );\n   }\n\n   /* .. and record how many extras we got. */\n   VG_(args_for_valgrind_noexecpass) \n      = VG_(sizeXA)( VG_(args_for_valgrind) );\n\n   /* Finally, copy tmp_xarray onto the end. */\n   for (i = 0; i < VG_(sizeXA)( tmp_xarray ); i++)\n      add_string( VG_(args_for_valgrind), \n                  * (HChar**)VG_(indexXA)( tmp_xarray, i ) );\n\n   VG_(deleteXA)( tmp_xarray );\n}\n\n/*--------------------------------------------------------------------*/\n/*--- end                                                          ---*/\n/*--------------------------------------------------------------------*/\n",
+    "source_sha256": "8f73a1fc21ccee34402c99ad1c8c2c4839cf4ee9dd5207da7339221a0b85b315",
+    "new_input_policy": "Read-only fail-closed lstat absence of exact HOME/.valgrindrc and wrapper-startup-cwd/.valgrindrc; exact controlled environment excludes VALGRIND_OPTS; no flags changed, deletion or normalization",
+    "coverage_limit": "Checks before tool use, each fixed arm and independent final checks are finite observations, not an event-complete claim that a transient file never appeared."
+  }
+}

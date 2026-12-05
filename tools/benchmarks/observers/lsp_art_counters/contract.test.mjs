@@ -5,13 +5,13 @@ import os from "node:os";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import { PIN, sha, guestEnvironment, requirePlan, validateMetadata, validateArchive } from "./common.mjs";
+import { PIN, sha, guestEnvironment, guestEnvironmentSha, expectedNativeEnvironment, validateWrapperInterpreter, requirePlan, requireCliScope, validateMetadata, validateArchive, boundedBytesReceipt, jsonBytes, valgrindOptionPaths, assertOptionFileAbsent } from "./common.mjs";
 import { decodeGoRanges, containingRange } from "./go_ranges.mjs";
-import { validateGraphs } from "./graphs.mjs";
+import { validateGraphs, validateCliGraphs } from "./graphs.mjs";
 import { validateTopology, stableTopology, decodeMappings, statIdentity } from "./processes.mjs";
 import { allFinally, trackedReceipt, directoryReceipt, imageReceipt, workspaceChecks } from "./custody.mjs";
 import { recorded } from "./commands.mjs";
-import { counterArgs } from "./wire.mjs";
+import { counterArgs, requireObservedExitCoverage } from "./wire.mjs";
 import { reachedInventory, reachedFinalChecks } from "./reached.mjs";
 
 const temporary = () => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "lsp-art-counter-synthetic-")));
@@ -77,6 +77,26 @@ function fixtures() {
 }
 const checked = (value) => validateGraphs(value.files, value.logs, value.expected, value.ranges);
 
+test("large retained bytes stay bounded in repeated custody histories and failures do not skip guards", () => {
+  const bytes = Buffer.alloc(8 * 1024 * 1024, 255), visited = [];
+  const checks = allFinally([
+    ["large-retained", () => {
+      visited.push("retained");
+      return boundedBytesReceipt("/synthetic/retained-image", bytes);
+    }],
+    ["failed-guard", () => { visited.push("failed"); throw new Error("synthetic refusal"); }],
+    ["last-guard", () => { visited.push("last"); return boundedBytesReceipt("/synthetic/last", Buffer.from("last")); }],
+  ]);
+  assert.deepEqual(visited, ["retained", "failed", "last"]);
+  assert.deepEqual(checks.map((row) => row.state), ["verified", "failed", "verified"]);
+  assert.deepEqual(checks[0].receipt, { path: "/synthetic/retained-image", bytes: bytes.length, sha256: sha(bytes) });
+  const manifest = { final_custody: checks, custody_history: [{ mode: "collect", rows: checks }, { mode: "finalize", rows: checks }] };
+  const encoded = jsonBytes(manifest);
+  assert(encoded.length < 16 * 1024, "receipt size is independent of retained image size");
+  assert(!encoded.includes(Buffer.from('"type": "Buffer"')));
+  assert.deepEqual(JSON.parse(encoded).final_custody[0].receipt, checks[0].receipt);
+});
+
 test("proposal cannot rebuild products, run an extra guest or resample latency", () => {
   const run = fs.readFileSync(new URL("./run.mjs", import.meta.url), "utf8");
   const wire = fs.readFileSync(new URL("./wire.mjs", import.meta.url), "utf8");
@@ -99,8 +119,176 @@ test("exact two labels, original deadlines and no extra arm are immutable", () =
   }
   const args = counterArgs("/fixture/cli", "/fixture/out");
   assert.deepEqual(args.slice(-3), ["/fixture/cli", "lsp", "--stdio"]);
-  assert(args.includes("--trace-children=yes") && args.includes("--collect-atstart=yes"));
+  assert(args.includes("--trace-children=no") && args.includes("--collect-atstart=yes"));
   assert(!args.some((value) => /toggle|zero|dump-every|fn-skip|collect-bus/u.test(value)));
+});
+test("root CLI scope cannot silently claim Go, fork-child or whole-tree work", () => {
+  requireCliScope(structuredClone(PIN.counter_scope));
+  for (const key of ["trace_children", "Go_cost_measured", "fork_child_cost_measured", "whole_process_tree_cost_measured", "universal_transient_exec_custody_claim", "production_environment_equivalence_claim"]) {
+    const scope = structuredClone(PIN.counter_scope); scope[key] = true;
+    assert.throws(() => requireCliScope(scope));
+  }
+});
+test("finally observations cannot borrow exit credit from an earlier global identity check", () => {
+  const original = [{ pid: 202, start_ticks: "12" }, { pid: 303, start_ticks: "13" }];
+  const receipt = { identities: original, identities_verified: 2 };
+  requireObservedExitCoverage([...original].reverse(), receipt);
+  for (const current of [
+    [...original, { pid: 404, start_ticks: "14" }],
+    [original[0], { pid: 303, start_ticks: "999" }],
+  ]) assert.throws(() => requireObservedExitCoverage(current, receipt));
+  assert.throws(() => requireObservedExitCoverage(original, { ...receipt, identities_verified: 1 }));
+  assert.throws(() => requireObservedExitCoverage(original, { identities: [original[0], original[0]], identities_verified: 2 }));
+});
+function interpreterFixture() {
+  return {
+    requested: "/bin/sh", path: PIN.wrapper_interpreter.path, bytes: PIN.wrapper_interpreter.bytes,
+    sha256: PIN.wrapper_interpreter.sha256, executable: true, symlink_target: "dash",
+    real_uid: 1001, effective_uid: 1001, real_gid: 1001, effective_gid: 1001,
+    launch_modes: ["/usr/bin/taskset", "/usr/bin/valgrind", "/usr/bin/valgrind.bin",
+      "/usr/libexec/valgrind/callgrind-amd64-linux", "/bin/sh"].map((requested) => ({
+        requested, resolved: requested === "/bin/sh" ? PIN.wrapper_interpreter.path : requested, mode: 0o755,
+      })),
+  };
+}
+test("only observation expectations gain the complete pinned interpreter/wrapper transform", () => {
+  const controlled = Object.freeze({ ...PIN.guest_environment }), interpreter = interpreterFixture();
+  const observed = expectedNativeEnvironment(controlled, "/fixture/wrapper-cwd", interpreter);
+  assert.equal(Object.keys(controlled).length, 7);
+  assert.equal(Object.keys(observed).length, 12);
+  assert.deepEqual(observed, { ...controlled, LD_PRELOAD: "", LD_LIBRARY_PATH: "/usr/lib/debug",
+    GLIBCPP_FORCE_NEW: "1", GLIBCXX_FORCE_NEW: "1", PWD: "/fixture/wrapper-cwd" });
+  for (const key of ["LD_PRELOAD", "LD_LIBRARY_PATH", "GLIBCPP_FORCE_NEW", "GLIBCXX_FORCE_NEW", "PWD"]) {
+    assert(!Object.hasOwn(controlled, key), "actual spawn input object was never modified");
+    assert.throws(() => expectedNativeEnvironment({ ...controlled, [key]: observed[key] }, "/fixture/wrapper-cwd", interpreter));
+  }
+  assert.throws(() => expectedNativeEnvironment(controlled, "relative", interpreter));
+});
+test("native environment prediction refuses an unbound interpreter or changed privilege condition", () => {
+  const valid = interpreterFixture(); validateWrapperInterpreter(valid);
+  for (const change of [
+    (r) => { r.path = "/bin/bash"; }, (r) => { r.sha256 = "0".repeat(64); },
+    (r) => { r.bytes++; }, (r) => { r.symlink_target = ""; },
+    (r) => { r.effective_uid = 0; }, (r) => { r.effective_gid = 0; },
+    (r) => { r.real_uid = undefined; r.effective_uid = undefined; },
+    (r) => { r.launch_modes[0].mode = 0o4755; },
+  ]) {
+    const bad = structuredClone(valid); change(bad);
+    assert.throws(() => expectedNativeEnvironment(PIN.guest_environment, "/fixture/wrapper-cwd", bad));
+  }
+});
+test("primary source capsule binds the actual wrapper and prospective interpreter without historical inference", () => {
+  const bytes = fs.readFileSync(new URL("./source-proof.json", import.meta.url));
+  assert.equal(bytes.length, PIN.source_proof.bytes);
+  assert.equal(sha(bytes), PIN.source_proof.sha256);
+  const proof = JSON.parse(bytes);
+  assert.equal(sha(Buffer.from(proof.exact_wrapper_source)), PIN.wrapper_source_authority.sha256);
+  assert.equal(PIN.wrapper_source_authority.sha256, PIN.counter_tools.find((row) => row.requested === "/usr/bin/valgrind").sha256);
+  const image = proof.complete_environment_matrix.prospective_interpreter_image;
+  assert.equal(image.image_sha256, PIN.wrapper_interpreter.sha256);
+  assert.equal(image.image_bytes, PIN.wrapper_interpreter.bytes);
+  assert.equal(image.package_sha256, PIN.wrapper_interpreter.package_sha256);
+  assert.equal(PIN.wrapper_interpreter.historical_interpreter_identity_claim, false);
+  const options = proof.default_option_sources;
+  assert.equal(sha(Buffer.from(options.source)), options.source_sha256);
+  assert.equal(options.source_sha256, options.receipt.source_sha256);
+  assert.equal(options.receipt_sha256, PIN.default_option_policy.default_option_source_receipt_sha256);
+});
+test("the controlled environment has one canonical byte hash independent of key order", () => {
+  const expected = sha(Buffer.from("A=1\0B=2\0"));
+  assert.equal(guestEnvironmentSha({ B: "2", A: "1" }), expected);
+  assert.equal(guestEnvironmentSha({ A: "1", B: "2" }), expected);
+  assert.notEqual(guestEnvironmentSha({ A: "changed", B: "2" }), expected);
+  for (const env of [{ "": "value" }, { "A=B": "value" }, { A: "bad\0tail" }])
+    assert.throws(() => guestEnvironmentSha(env));
+});
+test("default Valgrind option paths are exact and refuse an environment option source", () => {
+  assert.deepEqual(valgrindOptionPaths({ HOME: "/fixture/home" }, "/fixture/cwd"),
+    ["/fixture/home/.valgrindrc", "/fixture/cwd/.valgrindrc"]);
+  assert.deepEqual(valgrindOptionPaths({ HOME: "/fixture/home" }, "/fixture/home"), ["/fixture/home/.valgrindrc"]);
+  for (const env of [{ HOME: "relative" }, { HOME: "/fixture/home", VALGRIND_OPTS: "" }])
+    assert.throws(() => valgrindOptionPaths(env, "/fixture/cwd"));
+});
+test("empty, nonempty and dangling-symlink option inputs are durably refused without reading or deleting them", () => {
+  const root = temporary();
+  try {
+    const file = path.join(root, ".valgrindrc"), seen = [];
+    assert.deepEqual(assertOptionFileAbsent(file), { path: file, absent: true });
+    for (const content of ["", "--sim-hints=no-nptl-pthread-stackcache\n"]) {
+      fs.writeFileSync(file, content);
+      assert.throws(() => assertOptionFileAbsent(file, (row) => seen.push(row)));
+      assert.equal(seen.at(-1).absent, false);
+      assert.equal(seen.at(-1).regular, true);
+      assert.equal(fs.readFileSync(file, "utf8"), content);
+      fs.unlinkSync(file);
+    }
+    fs.symlinkSync(path.join(root, "missing"), file);
+    assert.throws(() => assertOptionFileAbsent(file, (row) => seen.push(row)));
+    assert.equal(seen.at(-1).symlink, true);
+    assert(fs.lstatSync(file).isSymbolicLink());
+  } finally { cleanup(root); }
+});
+test("partial option preflight still checks both exact paths and later final guards independently", () => {
+  const root = temporary(), seen = [];
+  try {
+    const paths = [path.join(root, "home.rc"), path.join(root, "cwd.rc")];
+    fs.writeFileSync(paths[0], "unreviewed");
+    assert.throws(() => assertOptionFileAbsent(paths[0], (row) => seen.push(row)));
+    fs.writeFileSync(paths[1], "appeared-after-refusal");
+    const rows = allFinally([
+      ...paths.map((file) => [file, () => assertOptionFileAbsent(file, (row) => seen.push(row))]),
+      ["later-independent-guard", () => { seen.push("last"); }],
+    ]);
+    assert.deepEqual(rows.map((row) => row.state), ["failed", "failed", "verified"]);
+    assert.equal(seen.at(-1), "last");
+    assert(seen.some((row) => row.path === paths[1] && row.absent === false));
+  } finally { cleanup(root); }
+});
+function cliFixtures() {
+  const source = fixtures();
+  return { root: source.expected[0], files: source.files.slice(0, 2), logs: source.logs.slice(0, 1), native: source.expected[1].image };
+}
+const checkedCli = (f) => validateCliGraphs(f.files, f.logs, f.root, f.native);
+test("all root threads count while inherited fork data is retained without adding its totals", () => {
+  const data = cliFixtures();
+  data.files.push({ name: "callgrind.out.101-02", bytes: graph(101, 2, data.root.command, 0, "") });
+  data.files.push({ name: "callgrind.out.303-01", bytes: graph(303, 1, data.root.command, 7, "ob=(1) /fixture/cli\nfn=(1) cli\n0x1000 0 7") });
+  data.files.push({ name: "callgrind.out.303", bytes: Buffer.alloc(0) });
+  data.logs.push({ name: "valgrind.log.303", bytes: Buffer.from("==303== Callgrind, synthetic\n==303== Command: " + data.root.command + "\n==303== Parent PID: 101\n==303== Collected : 7\n") });
+  const result = checkedCli(data);
+  assert.equal(result.root.collected_Ir, "7", "never add inherited fork counters to root counters");
+  assert.equal(result.threads.length, 2);
+  assert.equal(result.excluded_fork_artifacts.length, 3);
+  assert(result.excluded_fork_artifacts.every((row) => row.inherited_or_partial_Ir_is_not_added));
+  assert.equal(result.Go_cost_measured, false);
+  assert.equal(result.fork_child_cost_measured, false);
+  assert(!Object.keys(result.root).some((key) => key.startsWith("native_self")));
+});
+test("a partial fork-side artifact has no root or successful-exec completion credit", () => {
+  const data = cliFixtures();
+  data.files.push({ name: "callgrind.out.303", bytes: Buffer.alloc(0) });
+  data.logs.push({ name: "valgrind.log.303", bytes: Buffer.from("==303== Callgrind, partial\n") });
+  const result = checkedCli(data);
+  assert.equal(result.root.collected_Ir, "7");
+  assert(result.excluded_fork_artifacts.every((row) => !row.successful_native_exec_or_exit_proved));
+});
+test("root CLI counter verification still refuses missing, corrupt or duplicated root thread scopes", () => {
+  for (const change of [
+    (f) => { f.files = f.files.slice(0, 1); },
+    (f) => { f.files[1].bytes = Buffer.from(f.files[1].bytes.toString().replace("0x1000 0 7", "0x1000 0 8")); },
+    (f) => { f.files.push({ name: "callgrind.out.101.1-01", bytes: f.files[1].bytes }); },
+    (f) => { f.logs[0].bytes = Buffer.from(f.logs[0].bytes.toString().replace("Collected : 7", "Collected : 8")); },
+  ]) { const data = cliFixtures(); change(data); assert.throws(() => checkedCli(data)); }
+});
+test("native graph commands and Go objects cannot be relabelled as root CLI observations", () => {
+  const historical = fixtures();
+  assert.throws(() => validateCliGraphs(historical.files, historical.logs, historical.expected[0], historical.expected[1].image));
+  const root = cliFixtures();
+  root.files[1].bytes = Buffer.from(root.files[1].bytes.toString().replace("/fixture/cli\n", "/fixture/tsc\n"));
+  assert.throws(() => checkedCli(root));
+  const relabelled = cliFixtures();
+  relabelled.files.push({ name: "callgrind.out.303-01", bytes: relabelled.files[1].bytes });
+  assert.throws(() => checkedCli(relabelled));
 });
 test("metadata binding refuses another immutable producer, archive or image", () => {
   const metadata = {

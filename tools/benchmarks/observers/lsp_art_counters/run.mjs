@@ -4,12 +4,14 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   PIN, sha, plainFile, boundEntry, validateArchive, validateMetadata,
-  validateReceipts, guestEnvironment, requirePlan, jsonBytes,
+  validateReceipts, guestEnvironment, guestEnvironmentSha, expectedNativeEnvironment, validateWrapperInterpreter,
+  requirePlan, requireCliScope, jsonBytes, boundedBytesReceipt,
+  valgrindOptionPaths, assertOptionFileAbsent,
 } from "./common.mjs";
 import { recorded } from "./commands.mjs";
 import { allFinally, trackedReceipt, imageReceipt, directoryReceipt, workspaceChecks } from "./custody.mjs";
 import { decodeGoRanges } from "./go_ranges.mjs";
-import { validateGraphs } from "./graphs.mjs";
+import { validateCliGraphs } from "./graphs.mjs";
 import { replay } from "./wire.mjs";
 import { reachedInventory, reachedFinalChecks } from "./reached.mjs";
 
@@ -21,6 +23,19 @@ function write(file, value) {
   fs.renameSync(file + ".pending", file);
 }
 function errorOf(error) { return String(error.stack ?? error); }
+function wrapperInterpreterReceipt() {
+  const requested = "/bin/sh";
+  assert(fs.lstatSync(requested).isSymbolicLink());
+  const launch = ["/usr/bin/taskset", "/usr/bin/valgrind", "/usr/bin/valgrind.bin",
+    "/usr/libexec/valgrind/callgrind-amd64-linux", requested];
+  return {
+    requested, ...imageReceipt(fs.realpathSync(requested)), symlink_target: fs.readlinkSync(requested),
+    real_uid: process.getuid(), effective_uid: process.geteuid(),
+    real_gid: process.getgid(), effective_gid: process.getegid(),
+    launch_modes: launch.map((file) => ({ requested: file, resolved: fs.realpathSync(file),
+      mode: fs.statSync(fs.realpathSync(file)).mode & 0o7777 })),
+  };
+}
 
 export async function main(mode) {
   assert(["prepare", "setup", "collect", "finalize"].includes(mode));
@@ -35,14 +50,17 @@ export async function main(mode) {
   const driverRoot = fs.realpathSync(path.join(originalRoot, "counter-driver"));
   assert.equal(owner, path.join(driverRoot, "tools/benchmarks/observers/lsp_art_counters"));
   const scratch = fs.realpathSync(process.env.RUNNER_TEMP);
-  const out = path.join(scratch, "lsp-art-counter-forensics");
+  const out = path.join(scratch, "lsp-art-cli-counter-forensics");
   let manifest;
   if (mode === "prepare") {
     assert(!fs.existsSync(out), "fresh first-attempt evidence directory");
     fs.mkdirSync(out);
     manifest = {
-      schema: 1, purpose: "two retained-image whole-process art instruction diagnoses",
-      scope: "not the original 512-request latency window; no qualification or exclusive-guard credit",
+      schema: 2, purpose: "two retained-image root CLI PID art instruction diagnoses",
+      scope: "one root CLI PID and all its threads; no fork-child/Go/tree/latency/exclusive-guard credit",
+      counter_scope: PIN.counter_scope,
+      native_environment_policy: PIN.native_environment_policy,
+      previous_failed_whole_tree_diagnosis: PIN.previous_failed_whole_tree_diagnosis,
       original_negative_qualification: { run: PIN.artifact.run_id, status: "still held; not replaced" },
       driver: process.env.DRIVER_SHA, source: PIN.source, plan: PIN.plan,
       phase: "preparing", attempts: [], errors: [], qualified: false,
@@ -73,6 +91,12 @@ export async function main(mode) {
   let dependency = manifest.common_dependency_graph_before ?? null, workspace = manifest.workspace_path ?? null;
   try {
     requirePlan(manifest.plan);
+    requireCliScope(manifest.counter_scope);
+    assert.deepEqual(manifest.native_environment_policy, PIN.native_environment_policy);
+    assert.deepEqual(manifest.previous_failed_whole_tree_diagnosis, PIN.previous_failed_whole_tree_diagnosis);
+    const proof = plainFile(owner, PIN.source_proof.file);
+    assert.equal(proof.length, PIN.source_proof.bytes);
+    assert.equal(sha(proof), PIN.source_proof.sha256);
     if (mode === "prepare") {
       manifest.before = sources();
       assert.equal(manifest.before.original.tree, PIN.source.driver_tree);
@@ -98,7 +122,8 @@ export async function main(mode) {
     }
     if (mode === "setup") {
       command("apt-update", "sudo", ["apt-get", "update"], { timeout: 600_000 });
-      command("apt-install", "sudo", ["apt-get", "install", "-y", "--no-install-recommends", "valgrind", "binutils"], { timeout: 600_000 });
+      command("apt-install", "sudo", ["apt-get", "install", "-y", "--no-install-recommends",
+        "valgrind=" + PIN.tool_packages.valgrind, "binutils=" + PIN.tool_packages.binutils], { timeout: 600_000 });
       return;
     }
     manifest.phase = "collecting; no guest sessions started";
@@ -107,7 +132,19 @@ export async function main(mode) {
     command("uname", "uname", ["-a"]);
     command("cpu", "lscpu", []);
     command("libc", "getconf", ["GNU_LIBC_VERSION"]);
-    command("tool-packages", "dpkg-query", ["-W", "valgrind", "binutils", "libc6", "libc-bin"]);
+    command("tool-packages", "dpkg-query", ["-W", "valgrind", "binutils", "libc6", "libc-bin", "dash"]);
+    // Save every expected path before reading either one, so early refusal or
+    // interrupted inspection still leaves independent final checks for both.
+    manifest.valgrind_option_paths = valgrindOptionPaths(PIN.guest_environment, originalRoot);
+    save();
+    const checkOptionInputs = (phase) => {
+      for (const file of manifest.valgrind_option_paths)
+        assertOptionFileAbsent(file, (receipt) => {
+          (manifest.valgrind_option_observations ??= []).push({ phase, ...receipt });
+          save();
+        });
+    };
+    checkOptionInputs("preflight-before-tool-or-product-execution");
     command("valgrind-version", "/usr/bin/valgrind", ["--version"]);
     command("valgrind-help", "/usr/bin/valgrind", ["--tool=callgrind", "--help"]);
     const toolPaths = [
@@ -117,7 +154,25 @@ export async function main(mode) {
       "/usr/bin/taskset", "/lib/x86_64-linux-gnu/libc.so.6", "/lib64/ld-linux-x86-64.so.2",
     ];
     tools = toolPaths.map((file) => ({ requested: file, ...imageReceipt(fs.realpathSync(file)) }));
+    assert.deepEqual(tools.map(({ requested, sha256, bytes }) => ({ requested, sha256, bytes })), PIN.counter_tools,
+      "new diagnosis cannot silently substitute tool/runtime images from the failed first attempt");
     manifest.tools_before = tools;
+    save();
+    manifest.wrapper_interpreter_reached = true;
+    save();
+    const interpreter = wrapperInterpreterReceipt();
+    manifest.wrapper_interpreter_observed = interpreter;
+    save();
+    validateWrapperInterpreter(interpreter);
+    manifest.wrapper_interpreter_before = interpreter;
+    const interpreterCopy = path.join(out, "wrapper-interpreter.bin");
+    manifest.wrapper_interpreter_copy_expected = {
+      path: interpreterCopy, bytes: interpreter.bytes, sha256: interpreter.sha256, executable: true,
+    };
+    save();
+    fs.copyFileSync(interpreter.path, interpreterCopy);
+    manifest.wrapper_interpreter_copy = imageReceipt(interpreterCopy);
+    assert.deepEqual(manifest.wrapper_interpreter_copy, manifest.wrapper_interpreter_copy_expected);
     save();
     const token = process.env.GH_TOKEN;
     assert(token);
@@ -227,6 +282,11 @@ export async function main(mode) {
     const native = images[2];
     const backendSha = tools.find((row) => row.requested.endsWith("callgrind-amd64-linux")).sha256;
     const env = guestEnvironment(process.env, native.path);
+    assert.deepEqual(env, PIN.guest_environment, "explicit guest environment stays identical to the retained first attempt");
+    manifest.guest_environment = env;
+    manifest.guest_environment_sha256 = guestEnvironmentSha(env);
+    manifest.expected_observed_native_environment = expectedNativeEnvironment(env, originalRoot, interpreter);
+    manifest.expected_observed_native_environment_sha256 = guestEnvironmentSha(manifest.expected_observed_native_environment);
     manifest.phase = "counter-sessions";
     save();
     for (const [index, label] of PIN.plan.labels.entries()) {
@@ -235,13 +295,17 @@ export async function main(mode) {
       assert.equal(directoryReceipt(modules).sha256, dependency.sha256);
       assert.equal(fs.realpathSync(path.join(workspace, "node_modules")), modules);
       for (const tool of tools) assert.equal(imageReceipt(fs.realpathSync(tool.requested)).sha256, tool.sha256);
+      assert.deepEqual(wrapperInterpreterReceipt(), interpreter);
+      validateWrapperInterpreter(interpreter);
+      assert.deepEqual(guestEnvironment(process.env, native.path), env);
+      checkOptionInputs("before-" + label);
       const directory = path.join(out, label);
       (manifest.reached_sessions ??= []).push(label);
       save();
       fs.mkdirSync(directory);
       const inventory = reachedInventory(out, label);
       const attempt = await replay({
-        directory, label, cli: images[index], native, backendSha, originalRoot, workspace, env, frozen, LspWire, inventory,
+        directory, label, cli: images[index], native, backendSha, originalRoot, workspace, env, interpreter, frozen, LspWire, inventory,
         save: (value) => {
           manifest.attempts[index] = value;
           write(path.join(directory, "attempt.json"), value);
@@ -251,22 +315,23 @@ export async function main(mode) {
       // A failed first session remains failed; the second fixed arm is attempted
       // only after fresh source/image/dependency custody, never as a retry.
       assert.deepEqual(images.map((row) => imageReceipt(row.path)), images);
-      if (!attempt.native_termination_verified) {
-        manifest.remaining_sessions = "not launched: previous guest termination was not established";
+      if (!attempt.observed_native_termination_verified) {
+        manifest.remaining_sessions = "not launched: previous observed native termination was not established; unobserved transients remain outside claim";
         save();
         break;
       }
       if (!attempt.processes_before || !attempt.processes_after) continue;
-      const expected = attempt.processes_before.map((row) => ({
-        role: row.pid === attempt.processes_before[0].pid ? "cli" : "native",
-        pid: row.pid, parent_pid: row.parent_pid, image: row.guest.path,
-        command: row.guest.path + (row.guest.path === images[index].path ? " lsp --stdio" : " --lsp --stdio"),
-      })).map((row) => ({ ...row, role: row.image === images[index].path ? "cli" : "native" }));
+      const rootProcess = attempt.processes_before.find((row) => row.role === "cli");
+      assert(rootProcess);
+      const expected = {
+        role: "cli", pid: rootProcess.pid, parent_pid: rootProcess.parent_pid,
+        image: images[index].path, command: images[index].path + " lsp --stdio",
+      };
       const names = fs.readdirSync(directory);
       const files = names.filter((name) => name.startsWith("callgrind.out.")).map((name) => ({ name, bytes: plainFile(directory, name) }));
       const logs = names.filter((name) => name.startsWith("valgrind.log.")).map((name) => ({ name, bytes: plainFile(directory, name) }));
       try {
-        const counters = validateGraphs(files, logs, expected, graph.ranges);
+        const counters = validateCliGraphs(files, logs, expected, native.path);
         write(path.join(directory, "counter-audit.json"), counters);
         attempt.counter_complete = true;
       } catch (error) { attempt.counter_error = errorOf(error); }
@@ -279,9 +344,9 @@ export async function main(mode) {
     }
     assert.equal(manifest.attempts.length, 2);
     assert.deepEqual(manifest.attempts.map((row) => row.label), PIN.plan.labels);
-    assert(manifest.attempts.every((row) => row.wire_complete && row.counter_complete && row.native_termination_verified
+    assert(manifest.attempts.every((row) => row.wire_complete && row.counter_complete && row.observed_native_termination_verified
       && row.reached_checkpoint_complete && !row.reached_inventory_error && !row.command_receipt_error
-      && !row.client_close_error && !row.error));
+      && !row.native_observation_error && !row.native_observation_close_error && !row.client_close_error && !row.error));
     manifest.phase = "complete-counter-diagnosis-pending-final-custody";
   } catch (error) {
     manifest.errors.push(errorOf(error));
@@ -289,6 +354,11 @@ export async function main(mode) {
     process.exitCode = 1;
   } finally {
     const checks = [
+      ["retained-primary-source-authority", () => {
+        const proof = plainFile(owner, PIN.source_proof.file);
+        assert.equal(proof.length, PIN.source_proof.bytes);
+        assert.equal(sha(proof), PIN.source_proof.sha256);
+      }],
       ["original-source", () => {
         const row = trackedReceipt(originalRoot, PIN.source.driver, "counter-driver");
         if (manifest.before) assert.deepEqual(row, manifest.before.original);
@@ -306,10 +376,35 @@ export async function main(mode) {
     ];
     if (manifest.driver_archive_sha256) checks.push(["retained-driver-source-archive", () =>
       assert.equal(sha(fs.readFileSync(path.join(out, "counter-driver-source.tar.gz"))), manifest.driver_archive_sha256)]);
+    if (manifest.valgrind_option_paths) {
+      checks.push(["default-option-path-authority", () =>
+        assert.deepEqual(manifest.valgrind_option_paths, valgrindOptionPaths(PIN.guest_environment, originalRoot))]);
+      for (const file of valgrindOptionPaths(PIN.guest_environment, originalRoot))
+        checks.push(["absent-valgrind-option-file-" + file, () => assertOptionFileAbsent(file)]);
+    }
+    if (manifest.guest_environment) checks.push(["explicit-guest-environment", () => {
+      assert.deepEqual(guestEnvironment(process.env, manifest.images_before[2].path), manifest.guest_environment);
+      assert.deepEqual(manifest.guest_environment, PIN.guest_environment);
+      assert.equal(guestEnvironmentSha(manifest.guest_environment), manifest.guest_environment_sha256);
+      assert.deepEqual(expectedNativeEnvironment(manifest.guest_environment, originalRoot, manifest.wrapper_interpreter_before), manifest.expected_observed_native_environment);
+      assert.equal(guestEnvironmentSha(manifest.expected_observed_native_environment), manifest.expected_observed_native_environment_sha256);
+    }]);
+    if (manifest.wrapper_interpreter_reached || manifest.wrapper_interpreter_observed) checks.push(["wrapper-interpreter-physical-authority", () => {
+      const current = wrapperInterpreterReceipt();
+      if (manifest.wrapper_interpreter_observed) assert.deepEqual(current, manifest.wrapper_interpreter_observed);
+      validateWrapperInterpreter(current);
+      return current;
+    }]);
+    const interpreterCopy = manifest.wrapper_interpreter_copy_expected ?? manifest.wrapper_interpreter_copy;
+    if (interpreterCopy) checks.push(["retained-wrapper-interpreter", () =>
+      assert.deepEqual(imageReceipt(interpreterCopy.path), interpreterCopy)]);
     if (fs.existsSync(archive)) checks.push(["original-archive", () => validateArchive(fs.readFileSync(archive))]);
     for (const relative of Object.keys(PIN.entries))
       if ((manifest.bound_entries ?? []).includes(relative) || fs.existsSync(path.join(artifact, relative)))
-        checks.push(["retained-" + relative, () => boundEntry(artifact, relative)]);
+        checks.push(["retained-" + relative, () => {
+          const bytes = boundEntry(artifact, relative);
+          return boundedBytesReceipt(path.join(artifact, relative), bytes);
+        }]);
     for (const image of images)
       checks.push(["guest-copy-" + image.path, () => assert.deepEqual(imageReceipt(image.path), image)]);
     for (const tool of tools)
