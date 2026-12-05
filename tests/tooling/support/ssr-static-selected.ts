@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { compileFunction } from "node:vm";
 import { gzipSync, gunzipSync } from "node:zlib";
 
 type Context = Record<string, unknown>;
@@ -139,7 +140,7 @@ function native(packet: Packet, require: NodeJS.Require): Render {
     cursor = node.end;
   }
   preamble += packet.preamble.slice(cursor);
-  return new Function("_require", `${preamble}\n${packet.code}\nreturn ssrRender;`)(
+  return compileFunction(`${preamble}\n${packet.code}\nreturn ssrRender;`, ["_require"])(
     require,
   ) as Render;
 }
@@ -274,7 +275,7 @@ try {
       assert.deepEqual(complete, reference.completePacket, "every returned Vue public field");
       assert.deepEqual(errors, []);
       assert.equal(result.code, reference.code);
-      const stock = new Function("require", result.code)(require) as Render;
+      const stock = compileFunction(result.code, ["require"])(require) as Render;
       const actual = Object.fromEntries(
         (["selected", "legacy"] as const).map((lane) => [lane, native(row[lane], require)]),
       );

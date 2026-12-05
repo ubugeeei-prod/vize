@@ -1,0 +1,3 @@
+<template>
+<select v-model="x"><option value="a" selected>A</option><option value="b">B</option></select>
+</template>
