@@ -34,7 +34,7 @@ Negative values mean less resource use. The unchanged lint control becomes sligh
 
 Scoped CSS no longer initializes Unicode-aware keyframe patterns when its byte-preserving mask is ASCII. It also avoids keyframe work when the source has no relevant markers, and defers animation matching until keyframe names exist. Comments, quoted text, Unicode selectors and vendor-prefixed keywords retain the same output.
 
-The benefit depends on process lifetime. Separate warm in-process microbenchmarks recorded small increases for actual keyframe cases, and a 3,000-SFC in-process comparison did not establish a whole-compiler speedup. See the [optimization and its full tradeoffs](https://github.com/ubugeeei-prod/vize/pull/14505). These standalone results measure the initialization cost paid by each new CLI process.
+The benefit depends on process lifetime. Separate warm in-process microbenchmarks recorded small increases for actual keyframe cases, and a 3,000-SFC in-process comparison did not establish a whole-compiler speedup. See the [optimization and its full tradeoffs](https://github.com/ubugeeei-prod/vize/pull/14505). These standalone results include the initialization work repeated by each new CLI process.
 
 ## Conditions and verification
 
