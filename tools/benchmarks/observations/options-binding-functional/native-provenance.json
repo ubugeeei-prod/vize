@@ -1,0 +1,142 @@
+{
+  "schema": "vize.options-binding-functional.native-facts-provenance",
+  "version": 1,
+  "scope": "Authored functional controller inputs and harnesses only. No candidate compilation or execution and no new allocation, timing or counter measurement. New harness formatting only was normalized by Rustfmt1.100 before review.",
+  "state": "authored-unrun",
+  "source": {
+    "candidate": "931613c8dc8aed5b251aa56bc67e9caa19c0966e",
+    "nativeBaseline": "278bbddcad301dba5e2eef6ff0e86a170ef82d97",
+    "driverBase": "e3afc21055affcec632766e5c9bf3c4deb7a64b0",
+    "cargoLockSha256": "4a14a7573c5feff07aaf0fbb289be93f0c7b25b997762e90bdbc39fa88fac947",
+    "previousCandidate": "b3f9fdb99a7430a08d4b31a0e10e7ba9011f94f0"
+  },
+  "originalNativeInputs": {
+    "path": "/private/tmp/vize-options-return-evidence/options-binding-allocation-cases.json",
+    "sha256": "159a7165b46b58ce0642fde40452681d4a52da9389798a335dc633bc4216aab9",
+    "bytes": 7293,
+    "copy": "native-cases.json",
+    "copiedByteIdentically": true
+  },
+  "originalNativeBaseline": {
+    "path": "/private/tmp/vize-options-return-evidence/options-binding-allocation-278.json",
+    "sha256": "46ad4f6d1194349a4441b96fdd0e85996f7b5bbbc80c28628d4c543696384574",
+    "bytes": 18780,
+    "copy": "native-facts.expected.json",
+    "copiedByteIdentically": true
+  },
+  "originalObserveHarness": {
+    "path": "/private/tmp/vize-options-return-evidence/options-binding-allocation-control.rs",
+    "sha256": "444b4f3b47af0e7e8d588c5ea292ece7b8e6f6c29a7a78e3b90141155985fa32",
+    "bytes": 1989,
+    "observePath": "Allocator + SourceRoot + parse_program_once(module Js) + checked ProgramInput + native OptionsObserver + program_observed(Nested) + finish",
+    "bodyEqualityCheck": "Exact after removing whitespace and optional trailing argument commas; no authority, parser options, scope or native observer changes."
+  },
+  "originalImageReceipt": {
+    "path": "/private/tmp/vize-options-return-evidence/scoped-return-priority-controls/allocation-image-before-prototype.json",
+    "sha256": "0f07b0b4a55f16b7ef4aa9c68eacb142ab917231b2ce4da62486226732a44083",
+    "receipt": {
+      "source": "278bbddcad301dba5e2eef6ff0e86a170ef82d97",
+      "retained": "/private/tmp/vize-options-return-evidence/scoped-return-priority-controls/images/cf601e7924255091eeaaadb8c6119f3bfa5f3de0ae3a055991e646c01256c136",
+      "sha256": "cf601e7924255091eeaaadb8c6119f3bfa5f3de0ae3a055991e646c01256c136",
+      "bytes": 7389888,
+      "method": "APFS clone, distinct inode, original target remains; local allocation correctness baseline, not performance qualification"
+    },
+    "retainedBytesHashMatchedOffline": true,
+    "limits": "Offline hash binding to the previously retained receipt, not a new execution or independent proof of the original build."
+  },
+  "nativeComparison": {
+    "inputRows": 41,
+    "allBaselineRowsSome": true,
+    "orderedIdsUnique": true,
+    "expectedFileRetainedByteIdentically": true,
+    "exactFields": [
+      "id",
+      "factsDebug"
+    ],
+    "factsDebugNormalization": false,
+    "nonePolicy": "Every frozen baseline row is Some; candidate None is an explicit failure. Full fact Debug strings, including spans/order/escaped data, must equal exactly.",
+    "historicalAllocationFields": "The full unchanged baseline retains calls and peakBytesOverStart. The new harness neither measures nor compares those values; their omission from actual rows provides no performance qualification.",
+    "capture": "One unmeasured observation per original input, no warmup. Partial rows written after every case; all actual rows retained before final exact assertions."
+  },
+  "nativeProtocol": {
+    "argv": [
+      "native_facts",
+      "native-cases.json",
+      "native-output.json",
+      "native-facts.expected.json"
+    ],
+    "outputSchema": "vize.options-native-facts.functional-capture",
+    "outputVersion": 1,
+    "rows": [
+      "id",
+      "factsDebug"
+    ],
+    "exit": "Nonzero for input/output errors, missing facts or full-fact differences; final semantic assertions occur after raw output retention."
+  },
+  "originalPublicCapture": {
+    "driverSource": "e3afc21055affcec632766e5c9bf3c4deb7a64b0",
+    "path": "/private/tmp/vize-options-four-source-driver-20261205/tools/benchmarks/observations/options-original-program/options_original_public_capture.rs",
+    "sha256": "7b842f536c025c403596b1b8afe8e6d3232932ee52eb61c05d05e6d41272629d",
+    "bytes": 3969,
+    "copy": "options_original_public_capture.rs",
+    "copiedByteIdentically": true,
+    "byteIdenticalToGitBlob": true,
+    "protocol": {
+      "argv": [
+        "public_main",
+        "tools/benchmarks/observations/options-original-program/cases.json.txt",
+        "public-output.json"
+      ],
+      "outputSchema": "vize.sfc.complete-public-result-capture",
+      "outputVersion": 1,
+      "caseSpec": "Complete unchanged input Value",
+      "rowOrder": "Original case order, then dom/ssr/vapor, then sourceMaps false/true",
+      "expectedRows": 180,
+      "options": "Unchanged approved capture() records every actual public option Debug value and complete parse/public Result. Fixed SharedProgram.vue, SeparateTemplate; nuxt entrypoint exactly as authored.",
+      "normalization": false,
+      "failureRetention": "Each packet written before continuing. Same original unwind payload capture; all available rows retained before rejecting a captured panic."
+    },
+    "unchangedControllerInputs": {
+      "cases.json.txt": {
+        "path": "tools/benchmarks/observations/options-original-program/cases.json.txt",
+        "sha256": "c355c7e4c53b4b112f2c31ae4157ad9e80c50860a17121b10989f06215329964"
+      },
+      "previous.expected.json.txt": {
+        "path": "tools/benchmarks/observations/options-original-program/previous.expected.json.txt",
+        "sha256": "635a6048becc0c95d927f7d87dab740011d6461ef0bc1d6b2f0f9f22d6fd154f"
+      },
+      "base.expected.json.txt": {
+        "path": "tools/benchmarks/observations/options-original-program/base.expected.json.txt",
+        "sha256": "4f58d9d9c4a347db2b8da65d7aa0c64a89c4eacc0dcee34336cdc85f200aa16a"
+      }
+    }
+  },
+  "authoredFiles": {
+    "public_main.rs": {
+      "sha256": "3ed612ef5f16c53624a6b9992abb633ac5cd5c30c8a50eda15f1f35d71936ef4",
+      "bytes": 2878
+    },
+    "native_facts.rs": {
+      "sha256": "8baecf688d572cae842e92843edb65cc34725fd5fdfc8ccb47e0cfbf1edd5319",
+      "bytes": 3998
+    },
+    "native-facts.expected.json": {
+      "sha256": "46ad4f6d1194349a4441b96fdd0e85996f7b5bbbc80c28628d4c543696384574",
+      "bytes": 18780
+    },
+    "options_original_public_capture.rs": {
+      "sha256": "7b842f536c025c403596b1b8afe8e6d3232932ee52eb61c05d05e6d41272629d",
+      "bytes": 3969
+    },
+    "native-cases.json": {
+      "sha256": "159a7165b46b58ce0642fde40452681d4a52da9389798a335dc633bc4216aab9",
+      "bytes": 7293
+    }
+  },
+  "validationLimits": [
+    "No local Cargo, rustc, candidate or native binary execution.",
+    "No result recorded for candidate original180 packets, native41 facts, rollback/layout tests or 71-case142-runtime controls.",
+    "Existing 309 peak /742 four-source /22 standalone /168 prior-pipeline performance holds remain.",
+    "This native capture tests ordinary native finish facts; rollback/layout and opt-in projection require the owning separate tests."
+  ]
+}

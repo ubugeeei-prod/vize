@@ -1,0 +1,28 @@
+{
+  "before": "931613c8dc8aed5b251aa56bc67e9caa19c0966e",
+  "beforeTree": "c140ae26f13aa15ae5b2e23076b9b292ad6f45d2",
+  "onlyChangedFile": "crates/vize_patina/src/linter/native_type_aware/tests/typescript_enum_assignment.rs",
+  "diagnosticOnly": true,
+  "oldFileSha256": "eee6677a4b41afe7e2bfa05f5c64672a84cc56f491a1340d8974120e755dbaf7",
+  "newFileSha256": "1de90a73a1f3b7b579ea2b7e30e3436216e34d1e4f71211aeda961480c634419",
+  "exactMessageRemovalRestoresEntireOldFile": true,
+  "nativeParentCfgTestGate": "crates/vize_patina/src/linter/native_type_aware.rs:52",
+  "allOtherTrackedBytesIncludingL2SfcCargoInputsUnchanged": true,
+  "runtimeBinaryEquivalence": "not executed; source projection only",
+  "originalFailure": "unresolved; no provider ELF/full LintResult available",
+  "rustfmt": "pass",
+  "sourceLengthGuard": "pass",
+  "activeOriginalRunsBeforePublication": [],
+  "after": "86d03c7397aea9309a8a0835bf5ddef493b1dd4f",
+  "afterTree": "d803c62a0947881905d31e197e9917b6474eb0f1",
+  "unchangedTrackedProjectionSha256": "89a35a8b5d8722445b18fbea0816ec0a7c36784ff1891c8356ad829343b04ee1",
+  "unchangedTrackedEntries": 54020,
+  "driverReviewedSource": "931613c8dc8aed5b251aa56bc67e9caa19c0966e",
+  "workflowAndControllerBoundSource": "86d03c7397aea9309a8a0835bf5ddef493b1dd4f",
+  "authority": "Workflow SOURCE_SHA and functional.py SOURCE bind actual checkout; README/native-provenance retain the reviewed original source projection and historical oracle custody, without execution credit",
+  "literalRepinFiles": [
+    ".github/workflows/shipped-profile-measure.yml",
+    "tools/benchmarks/observations/options-binding-functional/functional.py"
+  ],
+  "workflowRoute": "Reuse existing default-branch registered path on isolated scratch branch; no main/default workflow mutation"
+}

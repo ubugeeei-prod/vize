@@ -1,0 +1,166 @@
+[
+  {
+    "id": "module-object",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { return state } }"
+  },
+  {
+    "id": "local-const",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { const state = { localOnly: 2 }; return state } }"
+  },
+  {
+    "id": "local-arrow",
+    "script": "const state = { moduleOnly: 1 }; export default { data: () => { const state = { localOnly: 3 }; return state } }"
+  },
+  {
+    "id": "local-after-unrelated",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { const unrelated = 0; const state = { localOnly: 4 }; return state } }"
+  },
+  {
+    "id": "parameter",
+    "script": "const state = { moduleOnly: 1 }; export default { data(state) { return state } }"
+  },
+  {
+    "id": "destructured-parameter",
+    "script": "const state = { moduleOnly: 1 }; export default { data({ nested: state }) { return state } }"
+  },
+  {
+    "id": "rest-parameter",
+    "script": "const state = { moduleOnly: 1 }; export default { data(...state) { return state } }"
+  },
+  {
+    "id": "hoisted-var",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { return state; var state = { unreachable: 5 } } }"
+  },
+  {
+    "id": "tdz",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { return state; const state = { unreachable: 6 } } }"
+  },
+  {
+    "id": "reassigned-let",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { let state = { initial: 6 }; state = { changed: 7 }; return state } }"
+  },
+  {
+    "id": "mutated-const",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { const state = { initial: 8 }; state.added = 9; return state } }"
+  },
+  {
+    "id": "nested-var",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { { var state = { nested: 10 } } return state } }"
+  },
+  {
+    "id": "local-spread",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { const state = { ...globalThis.Object(), localOnly: 11 }; return state } }"
+  },
+  {
+    "id": "unknown-local-first-return",
+    "script": "function make() { return { localOnly: 12 } } const state = { moduleOnly: 1 }; export default { data() { const state = make(); return state; return { unreachable: 99 } } }"
+  },
+  {
+    "id": "named-function",
+    "script": "const state = { moduleOnly: 1 }; export default { data: function state() { return state } }"
+  },
+  {
+    "id": "direct-object",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { const state = 0; return { direct: 13 } } }"
+  },
+  {
+    "id": "local-alias",
+    "script": "const outer = { moduleOnly: 1 }; const state = { wrong: 0 }; export default { data() { const state = outer; return state } }"
+  },
+  {
+    "id": "later-declarator-effect",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { const state = { initial: 14 }, ignored = (state.added = 15); return state } }"
+  },
+  {
+    "id": "parameter-var-reassignment",
+    "script": "const state = { moduleOnly: 1 }; export default { data(state) { var state = { localOnly: 16 }; return state } }"
+  },
+  {
+    "id": "unicode-local-key",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { const state = { 日本: 17 }; return state } }"
+  },
+  {
+    "id": "unrelated-block",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { { const unrelated = 1; } return state } }"
+  },
+  {
+    "id": "nested-lexical-shadow",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { { const state = { nested: 0 }; } return state } }"
+  },
+  {
+    "id": "unrelated-class",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { class Unrelated {} return state } }"
+  },
+  {
+    "id": "unrelated-loop",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { for (let unrelated of [1]) { const local = unrelated; } return state } }"
+  },
+  {
+    "id": "unrelated-try",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { try { const unrelated = 1; } catch (unrelated) {} return state } }"
+  },
+  {
+    "id": "nested-function-var",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { function nested() { var state = { nested: 0 }; } return state } }"
+  },
+  {
+    "id": "loop-var-shadow",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { for (var state of [{ loopOnly: 1 }]) {} return state } }"
+  },
+  {
+    "id": "try-var-shadow",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { try { var state = { tryOnly: 1 }; } catch {} return state } }"
+  },
+  {
+    "id": "catch-parameter-shadow",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { try { throw 0; } catch (state) { const unrelated = state; } return state } }"
+  },
+  {
+    "id": "strict-block-function",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { { function state() {} } return state } }"
+  },
+  {
+    "id": "nested-class-static-var",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { class Nested { static { var state = { nested: 0 }; } } return state } }"
+  },
+  {
+    "id": "unreachable-var-hoisting",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { if (false) { var state = { unreachable: 0 }; } return state } }"
+  },
+  {
+    "id": "catch-body-var-shadow",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { try { throw 0; } catch (error) { var state = { catchOnly: 1 }; } return state } }"
+  },
+  {
+    "id": "switch-var-shadow",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { switch (1) { case 1: var state = { switchOnly: 1 }; } return state } }"
+  },
+  {
+    "id": "switch-lexical-shadow",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { switch (1) { case 1: { const state = { nested: 0 }; } } return state } }"
+  },
+  {
+    "id": "for-init-var-shadow",
+    "script": "const state = { moduleOnly: 1 }; export default { data() { for (var state = { initOnly: 1 }; false;) {} return state } }"
+  },
+  {
+    "id": "opaque-local-data-prop-collision",
+    "script": "\nconst state = { value: 2 };\nexport default {\n  props: { value: { type: Number, default: 1 } },\n  data() { const state = JSON.parse('{\"value\":3}'); return state }\n}\n"
+  },
+  {
+    "id": "opaque-local-noncolliding-prop",
+    "script": "\nconst state = { moduleOnly: 2 };\nexport default {\n  props: { value: { type: Number, default: 1 } },\n  data() { const state = JSON.parse('{\"other\":3}'); return state }\n}\n"
+  },
+  {
+    "id": "known-local-data-prop-collision",
+    "script": "\nconst state = { value: 2 };\nexport default {\n  props: { value: { type: Number, default: 1 } },\n  data() { const state = { value: 3 }; return state }\n}\n"
+  },
+  {
+    "id": "known-prop-only",
+    "script": "export default { props: { value: { type: Number, default: 1 } } }"
+  },
+  {
+    "id": "opaque-local-setup-data-collision",
+    "script": "\nconst state = { value: 2 };\nexport default {\n  props: { value: { type: Number, default: 1 } },\n  data() { return { value: 3 } }, setup() { const state = JSON.parse('{\"value\":4}'); return state }\n}\n"
+  }
+]

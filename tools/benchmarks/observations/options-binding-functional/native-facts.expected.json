@@ -1,0 +1,251 @@
+{
+  "rows": [
+    {
+      "calls": 21,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 75 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [OptionMember { kind: Data, name: Span { start: 16, end: 26 }, key: Span { start: 16, end: 26 }, owner: Span { start: 48, end: 75 } }], escaped: [] }) })",
+      "id": "module-object",
+      "peakBytesOverStart": 19040
+    },
+    {
+      "calls": 22,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 107 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [OptionMember { kind: Data, name: Span { start: 75, end: 84 }, key: Span { start: 75, end: 84 }, owner: Span { start: 48, end: 107 } }], escaped: [] }) })",
+      "id": "local-const",
+      "peakBytesOverStart": 19120
+    },
+    {
+      "calls": 22,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 112 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [OptionMember { kind: Data, name: Span { start: 80, end: 89 }, key: Span { start: 80, end: 89 }, owner: Span { start: 48, end: 112 } }], escaped: [] }) })",
+      "id": "local-arrow",
+      "peakBytesOverStart": 19120
+    },
+    {
+      "calls": 22,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 128 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [OptionMember { kind: Data, name: Span { start: 96, end: 105 }, key: Span { start: 96, end: 105 }, owner: Span { start: 48, end: 128 } }], escaped: [] }) })",
+      "id": "local-after-unrelated",
+      "peakBytesOverStart": 19120
+    },
+    {
+      "calls": 19,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 80 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [], escaped: [] }) })",
+      "id": "parameter",
+      "peakBytesOverStart": 18976
+    },
+    {
+      "calls": 19,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 92 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [], escaped: [] }) })",
+      "id": "destructured-parameter",
+      "peakBytesOverStart": 18976
+    },
+    {
+      "calls": 19,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 83 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [], escaped: [] }) })",
+      "id": "rest-parameter",
+      "peakBytesOverStart": 18976
+    },
+    {
+      "calls": 19,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 107 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [], escaped: [] }) })",
+      "id": "hoisted-var",
+      "peakBytesOverStart": 18976
+    },
+    {
+      "calls": 19,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 109 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [], escaped: [] }) })",
+      "id": "tdz",
+      "peakBytesOverStart": 18976
+    },
+    {
+      "calls": 19,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 127 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [], escaped: [] }) })",
+      "id": "reassigned-let",
+      "peakBytesOverStart": 18976
+    },
+    {
+      "calls": 19,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 122 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [], escaped: [] }) })",
+      "id": "mutated-const",
+      "peakBytesOverStart": 18976
+    },
+    {
+      "calls": 19,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 106 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [], escaped: [] }) })",
+      "id": "nested-var",
+      "peakBytesOverStart": 18976
+    },
+    {
+      "calls": 20,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 132 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [], escaped: [] }) })",
+      "id": "local-spread",
+      "peakBytesOverStart": 19056
+    },
+    {
+      "calls": 19,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 93, end: 170 }, option_keys: [OptionKey { name: Span { start: 95, end: 99 }, key: Span { start: 95, end: 99 } }], members: [], escaped: [] }) })",
+      "id": "unknown-local-first-return",
+      "peakBytesOverStart": 18976
+    },
+    {
+      "calls": 19,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 91 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [], escaped: [] }) })",
+      "id": "named-function",
+      "peakBytesOverStart": 18976
+    },
+    {
+      "calls": 22,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 101 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [OptionMember { kind: Data, name: Span { start: 85, end: 91 }, key: Span { start: 85, end: 91 }, owner: Span { start: 48, end: 101 } }], escaped: [] }) })",
+      "id": "direct-object",
+      "peakBytesOverStart": 19120
+    },
+    {
+      "calls": 20,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 76, end: 124 }, option_keys: [OptionKey { name: Span { start: 78, end: 82 }, key: Span { start: 78, end: 82 } }], members: [], escaped: [] }) })",
+      "id": "local-alias",
+      "peakBytesOverStart": 19056
+    },
+    {
+      "calls": 19,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 136 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [], escaped: [] }) })",
+      "id": "later-declarator-effect",
+      "peakBytesOverStart": 18976
+    },
+    {
+      "calls": 19,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 111 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [], escaped: [] }) })",
+      "id": "parameter-var-reassignment",
+      "peakBytesOverStart": 18976
+    },
+    {
+      "calls": 22,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 105 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [OptionMember { kind: Data, name: Span { start: 75, end: 81 }, key: Span { start: 75, end: 81 }, owner: Span { start: 48, end: 105 } }], escaped: [] }) })",
+      "id": "unicode-local-key",
+      "peakBytesOverStart": 19120
+    },
+    {
+      "calls": 21,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 100 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [OptionMember { kind: Data, name: Span { start: 16, end: 26 }, key: Span { start: 16, end: 26 }, owner: Span { start: 48, end: 100 } }], escaped: [] }) })",
+      "id": "unrelated-block",
+      "peakBytesOverStart": 19040
+    },
+    {
+      "calls": 21,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 108 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [OptionMember { kind: Data, name: Span { start: 16, end: 26 }, key: Span { start: 16, end: 26 }, owner: Span { start: 48, end: 108 } }], escaped: [] }) })",
+      "id": "nested-lexical-shadow",
+      "peakBytesOverStart": 19040
+    },
+    {
+      "calls": 21,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 94 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [OptionMember { kind: Data, name: Span { start: 16, end: 26 }, key: Span { start: 16, end: 26 }, owner: Span { start: 48, end: 94 } }], escaped: [] }) })",
+      "id": "unrelated-class",
+      "peakBytesOverStart": 19040
+    },
+    {
+      "calls": 21,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 131 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [OptionMember { kind: Data, name: Span { start: 16, end: 26 }, key: Span { start: 16, end: 26 }, owner: Span { start: 48, end: 131 } }], escaped: [] }) })",
+      "id": "unrelated-loop",
+      "peakBytesOverStart": 19040
+    },
+    {
+      "calls": 21,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 125 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [OptionMember { kind: Data, name: Span { start: 16, end: 26 }, key: Span { start: 16, end: 26 }, owner: Span { start: 48, end: 125 } }], escaped: [] }) })",
+      "id": "unrelated-try",
+      "peakBytesOverStart": 19040
+    },
+    {
+      "calls": 21,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 124 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [OptionMember { kind: Data, name: Span { start: 16, end: 26 }, key: Span { start: 16, end: 26 }, owner: Span { start: 48, end: 124 } }], escaped: [] }) })",
+      "id": "nested-function-var",
+      "peakBytesOverStart": 19040
+    },
+    {
+      "calls": 19,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 115 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [], escaped: [] }) })",
+      "id": "loop-var-shadow",
+      "peakBytesOverStart": 18976
+    },
+    {
+      "calls": 19,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 120 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [], escaped: [] }) })",
+      "id": "try-var-shadow",
+      "peakBytesOverStart": 18976
+    },
+    {
+      "calls": 21,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 135 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [OptionMember { kind: Data, name: Span { start: 16, end: 26 }, key: Span { start: 16, end: 26 }, owner: Span { start: 48, end: 135 } }], escaped: [] }) })",
+      "id": "catch-parameter-shadow",
+      "peakBytesOverStart": 19040
+    },
+    {
+      "calls": 21,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 99 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [OptionMember { kind: Data, name: Span { start: 16, end: 26 }, key: Span { start: 16, end: 26 }, owner: Span { start: 48, end: 99 } }], escaped: [] }) })",
+      "id": "strict-block-function",
+      "peakBytesOverStart": 19040
+    },
+    {
+      "calls": 21,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 130 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [OptionMember { kind: Data, name: Span { start: 16, end: 26 }, key: Span { start: 16, end: 26 }, owner: Span { start: 48, end: 130 } }], escaped: [] }) })",
+      "id": "nested-class-static-var",
+      "peakBytesOverStart": 19040
+    },
+    {
+      "calls": 19,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 122 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [], escaped: [] }) })",
+      "id": "unreachable-var-hoisting",
+      "peakBytesOverStart": 18976
+    },
+    {
+      "calls": 19,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 140 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [], escaped: [] }) })",
+      "id": "catch-body-var-shadow",
+      "peakBytesOverStart": 18976
+    },
+    {
+      "calls": 19,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 129 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [], escaped: [] }) })",
+      "id": "switch-var-shadow",
+      "peakBytesOverStart": 18976
+    },
+    {
+      "calls": 21,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 131 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [OptionMember { kind: Data, name: Span { start: 16, end: 26 }, key: Span { start: 16, end: 26 }, owner: Span { start: 48, end: 131 } }], escaped: [] }) })",
+      "id": "switch-lexical-shadow",
+      "peakBytesOverStart": 19040
+    },
+    {
+      "calls": 19,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 48, end: 120 }, option_keys: [OptionKey { name: Span { start: 50, end: 54 }, key: Span { start: 50, end: 54 } }], members: [], escaped: [] }) })",
+      "id": "for-init-var-shadow",
+      "peakBytesOverStart": 18976
+    },
+    {
+      "calls": 22,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 44, end: 164 }, option_keys: [OptionKey { name: Span { start: 48, end: 53 }, key: Span { start: 48, end: 53 } }, OptionKey { name: Span { start: 98, end: 102 }, key: Span { start: 98, end: 102 } }], members: [OptionMember { kind: Prop, name: Span { start: 57, end: 62 }, key: Span { start: 57, end: 62 }, owner: Span { start: 44, end: 164 } }], escaped: [] }) })",
+      "id": "opaque-local-data-prop-collision",
+      "peakBytesOverStart": 19280
+    },
+    {
+      "calls": 22,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 49, end: 169 }, option_keys: [OptionKey { name: Span { start: 53, end: 58 }, key: Span { start: 53, end: 58 } }, OptionKey { name: Span { start: 103, end: 107 }, key: Span { start: 103, end: 107 } }], members: [OptionMember { kind: Prop, name: Span { start: 62, end: 67 }, key: Span { start: 62, end: 67 }, owner: Span { start: 49, end: 169 } }], escaped: [] }) })",
+      "id": "opaque-local-noncolliding-prop",
+      "peakBytesOverStart": 19280
+    },
+    {
+      "calls": 24,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 44, end: 151 }, option_keys: [OptionKey { name: Span { start: 48, end: 53 }, key: Span { start: 48, end: 53 } }, OptionKey { name: Span { start: 98, end: 102 }, key: Span { start: 98, end: 102 } }], members: [OptionMember { kind: Prop, name: Span { start: 57, end: 62 }, key: Span { start: 57, end: 62 }, owner: Span { start: 44, end: 151 } }, OptionMember { kind: Data, name: Span { start: 123, end: 128 }, key: Span { start: 123, end: 128 }, owner: Span { start: 44, end: 151 } }], escaped: [] }) })",
+      "id": "known-local-data-prop-collision",
+      "peakBytesOverStart": 19424
+    },
+    {
+      "calls": 16,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 15, end: 65 }, option_keys: [OptionKey { name: Span { start: 17, end: 22 }, key: Span { start: 17, end: 22 } }], members: [OptionMember { kind: Prop, name: Span { start: 26, end: 31 }, key: Span { start: 26, end: 31 }, owner: Span { start: 15, end: 65 } }], escaped: [] }) })",
+      "id": "known-prop-only",
+      "peakBytesOverStart": 18272
+    },
+    {
+      "calls": 24,
+      "factsDebug": "Some(OptionsAnalysis { component: Some(ComponentOptions { shape: Options, declaration: Span { start: 44, end: 197 }, option_keys: [OptionKey { name: Span { start: 48, end: 53 }, key: Span { start: 48, end: 53 } }, OptionKey { name: Span { start: 98, end: 102 }, key: Span { start: 98, end: 102 } }, OptionKey { name: Span { start: 130, end: 135 }, key: Span { start: 130, end: 135 } }], members: [OptionMember { kind: Prop, name: Span { start: 57, end: 62 }, key: Span { start: 57, end: 62 }, owner: Span { start: 44, end: 197 } }, OptionMember { kind: Data, name: Span { start: 116, end: 121 }, key: Span { start: 116, end: 121 }, owner: Span { start: 44, end: 197 } }], escaped: [] }) })",
+      "id": "opaque-local-setup-data-collision",
+      "peakBytesOverStart": 19424
+    }
+  ],
+  "scope": "local allocation correctness probe: whole parse+producer+finish and arena drop; returned fact drop outside; not performance qualification"
+}
