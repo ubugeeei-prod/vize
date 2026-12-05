@@ -82,6 +82,20 @@ await test("ordinary source retains the complete authored thirteen-target succes
     const dispatcher = workingSource(sourceFiles.driver);
     const inline = declaredSourceRecipe(run, workingSource).recipe;
     assert.equal(inline, namedRequiredRun);
+    const predecessor = readFileSync(
+      new URL(
+        "../../../tests/_fixtures/tooling/native-source-dispatcher-before-imports.sh",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    assert.equal(
+      declaredSourceRecipe(run, (path) =>
+        path === sourceFiles.driver ? predecessor : workingSource(path),
+      ).recipe,
+      inline,
+      "the exact historical dispatcher must still select the same complete source recipe",
+    );
     assert.equal([...inline.split("\n")[4].matchAll(/ ([a-z0-9_]+)::(?= )/gu)].length, 13);
     assert.equal([...jsxRequiredRun.split("\n")[3].matchAll(/--test ([a-z0-9_]+)/gu)].length, 12);
     assert.equal([...bomRequiredRun.split("\n")[3].matchAll(/--test ([a-z0-9_]+)/gu)].length, 10);
@@ -139,27 +153,22 @@ await test("scheduled main selects current source only after exact event and wor
 await test("outside-checkout helper bytes must match immutable workflow SHA before current inline selection", () => {
   fixture((f) => {
     const helperNames = [
-      "typechecker-native-source-recipe.mjs",
-      "typechecker-native-release-metadata.mjs",
+      "tools/benchmarks/scripts/typechecker-native-source-recipe.mjs",
+      "tools/benchmarks/scripts/typechecker-native-release-metadata.mjs",
+      "tools/support/ci/generated-header.ts",
     ];
-    const helperRoot = join(f.root, "tools/benchmarks/scripts");
     for (const name of helperNames)
-      put(
-        f.root,
-        `tools/benchmarks/scripts/${name}`,
-        readFileSync(new URL(name, import.meta.url), "utf8"),
-      );
+      put(f.root, name, readFileSync(new URL(`../../../${name}`, import.meta.url), "utf8"));
     put(f.root, "package.json", '{"type":"module"}\n');
     put(f.root, ".gitignore", "node_modules/\n");
     const source = commit(f.root);
     symlinkSync(
-      fileURLToPath(new URL("../../../tests/node_modules", import.meta.url)),
+      fileURLToPath(new URL("../../../tools/node_modules", import.meta.url)),
       join(f.root, "node_modules"),
     );
     const temp = mkdtempSync(join(os.tmpdir(), "source-recipe-bootstrap-"));
     try {
-      for (const name of helperNames)
-        writeFileSync(join(temp, name), readFileSync(join(helperRoot, name)));
+      for (const name of helperNames) put(temp, name, readFileSync(join(f.root, name), "utf8"));
       const event = structuredClone(f.event);
       event.pull_request.head.sha = source;
       event.pull_request.head.ref = "fix/current";
