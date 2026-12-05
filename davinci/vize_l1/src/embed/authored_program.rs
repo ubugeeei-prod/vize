@@ -25,6 +25,22 @@ impl<'a> AuthoredProgram<'a> {
         }
     }
 
+    /// Retain the same stock Program in an existing original OXC arena.
+    /// This reader needs no L0 parked-value pool or second allocation handle.
+    #[must_use]
+    pub fn parse_oxc(
+        arena: &'a oxc_allocator::Allocator,
+        block: SourceBlock<'a>,
+        source_type: SourceType,
+    ) -> Self {
+        let parsed = Parser::new(arena, block.source(), source_type).parse();
+        Self {
+            block,
+            source_type,
+            parsed,
+        }
+    }
+
     #[must_use]
     pub const fn block(&self) -> SourceBlock<'a> {
         self.block
