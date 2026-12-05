@@ -1,0 +1,630 @@
+{
+  "schema": "vize.ssr-selected-cost-proposal",
+  "source": {
+    "base": "437353f1b4f454ec78d83c460d8979adddede600",
+    "head": "bc858cb37c775c0a44b7855dade81cea639cdbdf"
+  },
+  "status": "proposal only; no measurements",
+  "rows": [
+    {
+      "id": "atelier_ssr_codegen_small",
+      "group": "existing-ladder",
+      "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/small.vue",
+      "fixtureBytes": 710,
+      "fixtureSha256": "ef9085ae0ab29f6b78b63501bd59d8c082c0bd61a121ff40e184d1e451cee5c4",
+      "templateBytes": 191,
+      "templateSha256": "11d74f9b82e5874e3181de3844634fbacf606b9497f9826febadb3f44bb96f93",
+      "census": {
+        "selects": 0,
+        "options": 0,
+        "modelledOptions": 0
+      },
+      "window": "existing codegen stage body unchanged"
+    },
+    {
+      "id": "atelier_ssr_compile_small",
+      "group": "existing-ladder",
+      "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/small.vue",
+      "fixtureBytes": 710,
+      "fixtureSha256": "ef9085ae0ab29f6b78b63501bd59d8c082c0bd61a121ff40e184d1e451cee5c4",
+      "templateBytes": 191,
+      "templateSha256": "11d74f9b82e5874e3181de3844634fbacf606b9497f9826febadb3f44bb96f93",
+      "census": {
+        "selects": 0,
+        "options": 0,
+        "modelledOptions": 0
+      },
+      "window": "existing compile_ssr body unchanged"
+    },
+    {
+      "id": "atelier_ssr_codegen_medium",
+      "group": "existing-ladder",
+      "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/medium.vue",
+      "fixtureBytes": 4259,
+      "fixtureSha256": "3441d40e72fe4389030fa0aa89928ad89c21fda4c582e40cdefc90ca2747b3bb",
+      "templateBytes": 2238,
+      "templateSha256": "05cb310f820872883c32de91a88f40f08b27302f2b5e050f6d20d7fb5c79c763",
+      "census": {
+        "selects": 0,
+        "options": 0,
+        "modelledOptions": 0
+      },
+      "window": "existing codegen stage body unchanged"
+    },
+    {
+      "id": "atelier_ssr_compile_medium",
+      "group": "existing-ladder",
+      "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/medium.vue",
+      "fixtureBytes": 4259,
+      "fixtureSha256": "3441d40e72fe4389030fa0aa89928ad89c21fda4c582e40cdefc90ca2747b3bb",
+      "templateBytes": 2238,
+      "templateSha256": "05cb310f820872883c32de91a88f40f08b27302f2b5e050f6d20d7fb5c79c763",
+      "census": {
+        "selects": 0,
+        "options": 0,
+        "modelledOptions": 0
+      },
+      "window": "existing compile_ssr body unchanged"
+    },
+    {
+      "id": "atelier_ssr_codegen_large",
+      "group": "existing-ladder",
+      "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/large.vue",
+      "fixtureBytes": 30828,
+      "fixtureSha256": "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751",
+      "templateBytes": 10271,
+      "templateSha256": "2e11b9b27d0c8d653c319e274529202561c620b41afb3da63ae84de61ddf2c27",
+      "census": {
+        "selects": 0,
+        "options": 0,
+        "modelledOptions": 0
+      },
+      "window": "existing codegen stage body unchanged"
+    },
+    {
+      "id": "atelier_ssr_compile_large",
+      "group": "existing-ladder",
+      "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/large.vue",
+      "fixtureBytes": 30828,
+      "fixtureSha256": "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751",
+      "templateBytes": 10271,
+      "templateSha256": "2e11b9b27d0c8d653c319e274529202561c620b41afb3da63ae84de61ddf2c27",
+      "census": {
+        "selects": 0,
+        "options": 0,
+        "modelledOptions": 0
+      },
+      "window": "existing compile_ssr body unchanged"
+    },
+    {
+      "id": "atelier_ssr_codegen_stress-deep",
+      "group": "existing-ladder",
+      "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-deep.vue",
+      "fixtureBytes": 10378,
+      "fixtureSha256": "3998942a7f6d01c8c6c049c948f66536a39fde77a890cc02b2d51d62cb9da1e9",
+      "templateBytes": 10356,
+      "templateSha256": "d91d5325d8b95ed440bcae2612b8cb86f3eebd3dff3d4564744303370b86b93b",
+      "census": {
+        "selects": 0,
+        "options": 0,
+        "modelledOptions": 0
+      },
+      "window": "existing codegen stage body unchanged"
+    },
+    {
+      "id": "atelier_ssr_compile_stress-deep",
+      "group": "existing-ladder",
+      "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-deep.vue",
+      "fixtureBytes": 10378,
+      "fixtureSha256": "3998942a7f6d01c8c6c049c948f66536a39fde77a890cc02b2d51d62cb9da1e9",
+      "templateBytes": 10356,
+      "templateSha256": "d91d5325d8b95ed440bcae2612b8cb86f3eebd3dff3d4564744303370b86b93b",
+      "census": {
+        "selects": 0,
+        "options": 0,
+        "modelledOptions": 0
+      },
+      "window": "existing compile_ssr body unchanged"
+    },
+    {
+      "id": "atelier_ssr_codegen_stress-wide",
+      "group": "existing-ladder",
+      "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-wide.vue",
+      "fixtureBytes": 5702,
+      "fixtureSha256": "25634390c7046b6842046bdfcbbd7fe9f460b46ecba78e2f0d00ecf509f7e866",
+      "templateBytes": 5680,
+      "templateSha256": "c907fd90968d3b1640242bc8e2e531ddad7faf549c3cac5763edc286a49b8478",
+      "census": {
+        "selects": 0,
+        "options": 0,
+        "modelledOptions": 0
+      },
+      "window": "existing codegen stage body unchanged"
+    },
+    {
+      "id": "atelier_ssr_compile_stress-wide",
+      "group": "existing-ladder",
+      "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-wide.vue",
+      "fixtureBytes": 5702,
+      "fixtureSha256": "25634390c7046b6842046bdfcbbd7fe9f460b46ecba78e2f0d00ecf509f7e866",
+      "templateBytes": 5680,
+      "templateSha256": "c907fd90968d3b1640242bc8e2e531ddad7faf549c3cac5763edc286a49b8478",
+      "census": {
+        "selects": 0,
+        "options": 0,
+        "modelledOptions": 0
+      },
+      "window": "existing compile_ssr body unchanged"
+    },
+    {
+      "id": "atelier_ssr_codegen_stress-interp",
+      "group": "existing-ladder",
+      "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-interp.vue",
+      "fixtureBytes": 8140,
+      "fixtureSha256": "d21d6b6944f6fb4f02b5c545e65e3ee87170ee386f5ac5792be37e40235a9f92",
+      "templateBytes": 8118,
+      "templateSha256": "4af23f081b9651104909d0aaa8aea00e0755047e3688ce0e9a0af8642e169450",
+      "census": {
+        "selects": 0,
+        "options": 0,
+        "modelledOptions": 0
+      },
+      "window": "existing codegen stage body unchanged"
+    },
+    {
+      "id": "atelier_ssr_compile_stress-interp",
+      "group": "existing-ladder",
+      "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-interp.vue",
+      "fixtureBytes": 8140,
+      "fixtureSha256": "d21d6b6944f6fb4f02b5c545e65e3ee87170ee386f5ac5792be37e40235a9f92",
+      "templateBytes": 8118,
+      "templateSha256": "4af23f081b9651104909d0aaa8aea00e0755047e3688ce0e9a0af8642e169450",
+      "census": {
+        "selects": 0,
+        "options": 0,
+        "modelledOptions": 0
+      },
+      "window": "existing compile_ssr body unchanged"
+    },
+    {
+      "id": "ssr_public_selected_static-selected",
+      "group": "static-selected-correction",
+      "case": "static-selected",
+      "source": "<select v-model=\"x\"><option value=\"a\" selected>A</option><option value=\"b\">B</option></select>",
+      "inputBytes": 94,
+      "inputSha256": "8f81216b349936f877fcb8766d89888cb91b446debb0e6d41f4ba15d84cf66b1",
+      "lane": "selected",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_legacy_static-selected",
+      "group": "static-selected-correction",
+      "case": "static-selected",
+      "source": "<select v-model=\"x\"><option value=\"a\" selected>A</option><option value=\"b\">B</option></select>",
+      "inputBytes": 94,
+      "inputSha256": "8f81216b349936f877fcb8766d89888cb91b446debb0e6d41f4ba15d84cf66b1",
+      "lane": "legacy",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_selected_empty-selected",
+      "group": "static-selected-correction",
+      "case": "empty-selected",
+      "source": "<select v-model=\"x\"><option value=\"a\" selected=\"\">A</option></select>",
+      "inputBytes": 69,
+      "inputSha256": "1cc925c7d21558250649792b0d117af72a07187c22ca519af1db8901531c0dcd",
+      "lane": "selected",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_legacy_empty-selected",
+      "group": "static-selected-correction",
+      "case": "empty-selected",
+      "source": "<select v-model=\"x\"><option value=\"a\" selected=\"\">A</option></select>",
+      "inputBytes": 69,
+      "inputSha256": "1cc925c7d21558250649792b0d117af72a07187c22ca519af1db8901531c0dcd",
+      "lane": "legacy",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_selected_false-text-selected",
+      "group": "static-selected-correction",
+      "case": "false-text-selected",
+      "source": "<select v-model=\"x\"><option value=\"a\" selected=\"false\">A</option></select>",
+      "inputBytes": 74,
+      "inputSha256": "6c5f5788601365de498cc925f295cc673c6f48c1d9d40e4fe43159fec91af981",
+      "lane": "selected",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_legacy_false-text-selected",
+      "group": "static-selected-correction",
+      "case": "false-text-selected",
+      "source": "<select v-model=\"x\"><option value=\"a\" selected=\"false\">A</option></select>",
+      "inputBytes": 74,
+      "inputSha256": "6c5f5788601365de498cc925f295cc673c6f48c1d9d40e4fe43159fec91af981",
+      "lane": "legacy",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_selected_selected-without-value",
+      "group": "static-selected-correction",
+      "case": "selected-without-value",
+      "source": "<select v-model=\"x\"><option selected>Text</option></select>",
+      "inputBytes": 59,
+      "inputSha256": "e682ae67d089bdee582e83b7e9e8154e041576518a3e1f5c19e58f93f366c946",
+      "lane": "selected",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_legacy_selected-without-value",
+      "group": "static-selected-correction",
+      "case": "selected-without-value",
+      "source": "<select v-model=\"x\"><option selected>Text</option></select>",
+      "inputBytes": 59,
+      "inputSha256": "e682ae67d089bdee582e83b7e9e8154e041576518a3e1f5c19e58f93f366c946",
+      "lane": "legacy",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_selected_dynamic-value",
+      "group": "static-selected-correction",
+      "case": "dynamic-value",
+      "source": "<select v-model=\"x\"><option :value=\"item\" selected>A</option></select>",
+      "inputBytes": 70,
+      "inputSha256": "dd9061799161aac951ab346b98d1500379fa2a2535f66ba6fa1a10ef37e534bf",
+      "lane": "selected",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_legacy_dynamic-value",
+      "group": "static-selected-correction",
+      "case": "dynamic-value",
+      "source": "<select v-model=\"x\"><option :value=\"item\" selected>A</option></select>",
+      "inputBytes": 70,
+      "inputSha256": "dd9061799161aac951ab346b98d1500379fa2a2535f66ba6fa1a10ef37e534bf",
+      "lane": "legacy",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_selected_dynamic-selected",
+      "group": "complete-packet-control",
+      "case": "dynamic-selected",
+      "source": "<select v-model=\"x\"><option value=\"a\" :selected=\"forced\">A</option></select>",
+      "inputBytes": 76,
+      "inputSha256": "cd7265e98bf496bbc596179c3824f3530a78db7b99bcbcbea8b747ceb2a30205",
+      "lane": "selected",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_legacy_dynamic-selected",
+      "group": "complete-packet-control",
+      "case": "dynamic-selected",
+      "source": "<select v-model=\"x\"><option value=\"a\" :selected=\"forced\">A</option></select>",
+      "inputBytes": 76,
+      "inputSha256": "cd7265e98bf496bbc596179c3824f3530a78db7b99bcbcbea8b747ceb2a30205",
+      "lane": "legacy",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_selected_long-dynamic-selected",
+      "group": "complete-packet-control",
+      "case": "long-dynamic-selected",
+      "source": "<select v-model=\"x\"><option value=\"a\" v-bind:selected=\"forced\">A</option></select>",
+      "inputBytes": 82,
+      "inputSha256": "a9426aae398dc4a2603bbfbda92ee00f905dc28d5a153761a4ab5a6c519ae1f3",
+      "lane": "selected",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_legacy_long-dynamic-selected",
+      "group": "complete-packet-control",
+      "case": "long-dynamic-selected",
+      "source": "<select v-model=\"x\"><option value=\"a\" v-bind:selected=\"forced\">A</option></select>",
+      "inputBytes": 82,
+      "inputSha256": "a9426aae398dc4a2603bbfbda92ee00f905dc28d5a153761a4ab5a6c519ae1f3",
+      "lane": "legacy",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_selected_multiple-selected",
+      "group": "static-selected-correction",
+      "case": "multiple-selected",
+      "source": "<select multiple v-model=\"items\"><option value=\"a\" selected>A</option><option value=\"b\">B</option></select>",
+      "inputBytes": 107,
+      "inputSha256": "c8549d7745d136ea6df26eee3c62ef6f8e230dc47664c394d7ad42206ec33795",
+      "lane": "selected",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_legacy_multiple-selected",
+      "group": "static-selected-correction",
+      "case": "multiple-selected",
+      "source": "<select multiple v-model=\"items\"><option value=\"a\" selected>A</option><option value=\"b\">B</option></select>",
+      "inputBytes": 107,
+      "inputSha256": "c8549d7745d136ea6df26eee3c62ef6f8e230dc47664c394d7ad42206ec33795",
+      "lane": "legacy",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_selected_conditional-selected",
+      "group": "static-selected-correction",
+      "case": "conditional-selected",
+      "source": "<select v-model=\"x\"><option v-if=\"ok\" value=\"a\" selected>A</option><option v-else value=\"b\">B</option></select>",
+      "inputBytes": 111,
+      "inputSha256": "ea62f670729752ac787e62e253b1c479ee4865a24ace58c263bd282b3e091a6a",
+      "lane": "selected",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_legacy_conditional-selected",
+      "group": "static-selected-correction",
+      "case": "conditional-selected",
+      "source": "<select v-model=\"x\"><option v-if=\"ok\" value=\"a\" selected>A</option><option v-else value=\"b\">B</option></select>",
+      "inputBytes": 111,
+      "inputSha256": "ea62f670729752ac787e62e253b1c479ee4865a24ace58c263bd282b3e091a6a",
+      "lane": "legacy",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_selected_loop-selected",
+      "group": "static-selected-correction",
+      "case": "loop-selected",
+      "source": "<select v-model=\"x\"><option v-for=\"item in items\" :value=\"item.id\" selected>{{ item.label }}</option></select>",
+      "inputBytes": 110,
+      "inputSha256": "41cbb4579632eff3bd3ea7f32e1f063f3ad163e463d2bb82f854d528ee3a0ee1",
+      "lane": "selected",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_legacy_loop-selected",
+      "group": "static-selected-correction",
+      "case": "loop-selected",
+      "source": "<select v-model=\"x\"><option v-for=\"item in items\" :value=\"item.id\" selected>{{ item.label }}</option></select>",
+      "inputBytes": 110,
+      "inputSha256": "41cbb4579632eff3bd3ea7f32e1f063f3ad163e463d2bb82f854d528ee3a0ee1",
+      "lane": "legacy",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_selected_group-selected",
+      "group": "static-selected-correction",
+      "case": "group-selected",
+      "source": "<select v-model=\"x\"><optgroup label=\"g\"><option value=\"a\" selected>A</option><option value=\"b\">B</option></optgroup></select>",
+      "inputBytes": 125,
+      "inputSha256": "4259c089f3e983ef8dc7781d72aa8aaedff10f5ba7f046e5cf119950faddb69a",
+      "lane": "selected",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_legacy_group-selected",
+      "group": "static-selected-correction",
+      "case": "group-selected",
+      "source": "<select v-model=\"x\"><optgroup label=\"g\"><option value=\"a\" selected>A</option><option value=\"b\">B</option></optgroup></select>",
+      "inputBytes": 125,
+      "inputSha256": "4259c089f3e983ef8dc7781d72aa8aaedff10f5ba7f046e5cf119950faddb69a",
+      "lane": "legacy",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_selected_outside-select",
+      "group": "complete-packet-control",
+      "case": "outside-select",
+      "source": "<section><select><option value=\"a\" selected>A</option></select><option selected>Outside</option></section>",
+      "inputBytes": 106,
+      "inputSha256": "33c0ec4a22dc8ca69d371fb5b7fbe15a5b446cdcb725336757dd68d2bee9f7f0",
+      "lane": "selected",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_legacy_outside-select",
+      "group": "complete-packet-control",
+      "case": "outside-select",
+      "source": "<section><select><option value=\"a\" selected>A</option></select><option selected>Outside</option></section>",
+      "inputBytes": 106,
+      "inputSha256": "33c0ec4a22dc8ca69d371fb5b7fbe15a5b446cdcb725336757dd68d2bee9f7f0",
+      "lane": "legacy",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_selected_model-without-selected",
+      "group": "complete-packet-control",
+      "case": "model-without-selected",
+      "source": "<select v-model=\"x\"><option value=\"a\">A</option><option value=\"b\">B</option></select>",
+      "inputBytes": 85,
+      "inputSha256": "e1fd3da2a7931bc8bd6e9dc34093fb05c198f4238e2878e5118a3e145c65b697",
+      "lane": "selected",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_legacy_model-without-selected",
+      "group": "complete-packet-control",
+      "case": "model-without-selected",
+      "source": "<select v-model=\"x\"><option value=\"a\">A</option><option value=\"b\">B</option></select>",
+      "inputBytes": 85,
+      "inputSha256": "e1fd3da2a7931bc8bd6e9dc34093fb05c198f4238e2878e5118a3e145c65b697",
+      "lane": "legacy",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_selected_without-value",
+      "group": "complete-packet-control",
+      "case": "without-value",
+      "source": "<select v-model=\"x\"><option>Text</option></select>",
+      "inputBytes": 50,
+      "inputSha256": "f779a7a9b5e98c4a253d9b6a437c01e0d4ce658b1626de709f43fbd69a82239f",
+      "lane": "selected",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_legacy_without-value",
+      "group": "complete-packet-control",
+      "case": "without-value",
+      "source": "<select v-model=\"x\"><option>Text</option></select>",
+      "inputBytes": 50,
+      "inputSha256": "f779a7a9b5e98c4a253d9b6a437c01e0d4ce658b1626de709f43fbd69a82239f",
+      "lane": "legacy",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_selected_selected-before-value",
+      "group": "static-selected-correction",
+      "case": "selected-before-value",
+      "source": "<select v-model=\"x\"><option selected value=\"a\">A</option></select>",
+      "inputBytes": 66,
+      "inputSha256": "1b3bfbdce1a454bb1fb7673c3d132cfdfd9077c4f644009e3af12813ad1baa67",
+      "lane": "selected",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_legacy_selected-before-value",
+      "group": "static-selected-correction",
+      "case": "selected-before-value",
+      "source": "<select v-model=\"x\"><option selected value=\"a\">A</option></select>",
+      "inputBytes": 66,
+      "inputSha256": "1b3bfbdce1a454bb1fb7673c3d132cfdfd9077c4f644009e3af12813ad1baa67",
+      "lane": "legacy",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_selected_valueless-value-selected",
+      "group": "static-selected-correction",
+      "case": "valueless-value-selected",
+      "source": "<select v-model=\"x\"><option value selected>Text</option></select>",
+      "inputBytes": 65,
+      "inputSha256": "569c0dc3ef2f566237bf0d1ed6be03519dd3639564b8bfa46718dba4f069e6ec",
+      "lane": "selected",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_legacy_valueless-value-selected",
+      "group": "static-selected-correction",
+      "case": "valueless-value-selected",
+      "source": "<select v-model=\"x\"><option value selected>Text</option></select>",
+      "inputBytes": 65,
+      "inputSha256": "569c0dc3ef2f566237bf0d1ed6be03519dd3639564b8bfa46718dba4f069e6ec",
+      "lane": "legacy",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_selected_spread-before-selected",
+      "group": "static-selected-correction",
+      "case": "spread-before-selected",
+      "source": "<select v-model=\"x\"><option v-bind=\"props\" value=\"a\" selected>A</option><option value=\"b\">B</option></select>",
+      "inputBytes": 109,
+      "inputSha256": "a15e7201100dec4583a8c460da6f1fea07955ff297d8c49dcbe3aa8d7d094bd5",
+      "lane": "selected",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_legacy_spread-before-selected",
+      "group": "static-selected-correction",
+      "case": "spread-before-selected",
+      "source": "<select v-model=\"x\"><option v-bind=\"props\" value=\"a\" selected>A</option><option value=\"b\">B</option></select>",
+      "inputBytes": 109,
+      "inputSha256": "a15e7201100dec4583a8c460da6f1fea07955ff297d8c49dcbe3aa8d7d094bd5",
+      "lane": "legacy",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_selected_spread-after-selected",
+      "group": "static-selected-correction",
+      "case": "spread-after-selected",
+      "source": "<select v-model=\"x\"><option selected value=\"a\" v-bind=\"props\">A</option><option value=\"b\">B</option></select>",
+      "inputBytes": 109,
+      "inputSha256": "f0be7f83ffa08e24fbf9afebc04b37e773ffc039d55c53c9768e1bd8d15b05fc",
+      "lane": "selected",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_legacy_spread-after-selected",
+      "group": "static-selected-correction",
+      "case": "spread-after-selected",
+      "source": "<select v-model=\"x\"><option selected value=\"a\" v-bind=\"props\">A</option><option value=\"b\">B</option></select>",
+      "inputBytes": 109,
+      "inputSha256": "f0be7f83ffa08e24fbf9afebc04b37e773ffc039d55c53c9768e1bd8d15b05fc",
+      "lane": "legacy",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_selected_dynamic-key-before-selected",
+      "group": "static-selected-correction",
+      "case": "dynamic-key-before-selected",
+      "source": "<select v-model=\"x\"><option :[attr]=\"attrValue\" value=\"a\" selected>A</option></select>",
+      "inputBytes": 86,
+      "inputSha256": "36703adb205f55d5f8ebd428d173cf1f5bacb2554f3496f93de653679498c49a",
+      "lane": "selected",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_legacy_dynamic-key-before-selected",
+      "group": "static-selected-correction",
+      "case": "dynamic-key-before-selected",
+      "source": "<select v-model=\"x\"><option :[attr]=\"attrValue\" value=\"a\" selected>A</option></select>",
+      "inputBytes": 86,
+      "inputSha256": "36703adb205f55d5f8ebd428d173cf1f5bacb2554f3496f93de653679498c49a",
+      "lane": "legacy",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_selected_selected-before-dynamic-key",
+      "group": "static-selected-correction",
+      "case": "selected-before-dynamic-key",
+      "source": "<select v-model=\"x\"><option selected value=\"a\" :[attr]=\"attrValue\">A</option></select>",
+      "inputBytes": 86,
+      "inputSha256": "4de76f631df5d98a2b6cd87b38b3852dca163a713974ee6c84521cca47420063",
+      "lane": "selected",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_legacy_selected-before-dynamic-key",
+      "group": "static-selected-correction",
+      "case": "selected-before-dynamic-key",
+      "source": "<select v-model=\"x\"><option selected value=\"a\" :[attr]=\"attrValue\">A</option></select>",
+      "inputBytes": 86,
+      "inputSha256": "4de76f631df5d98a2b6cd87b38b3852dca163a713974ee6c84521cca47420063",
+      "lane": "legacy",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_selected_spread-without-selected",
+      "group": "complete-packet-control",
+      "case": "spread-without-selected",
+      "source": "<select v-model=\"x\"><option v-bind=\"props\" value=\"a\">A</option></select>",
+      "inputBytes": 72,
+      "inputSha256": "8980bb00ebcffb209a7360f844bd21cf9d486f2bfa603309ce34eb8f107d2435",
+      "lane": "selected",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_legacy_spread-without-selected",
+      "group": "complete-packet-control",
+      "case": "spread-without-selected",
+      "source": "<select v-model=\"x\"><option v-bind=\"props\" value=\"a\">A</option></select>",
+      "inputBytes": 72,
+      "inputSha256": "8980bb00ebcffb209a7360f844bd21cf9d486f2bfa603309ce34eb8f107d2435",
+      "lane": "legacy",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_selected_spread-dynamic-selected",
+      "group": "complete-packet-control",
+      "case": "spread-dynamic-selected",
+      "source": "<select v-model=\"x\"><option v-bind=\"props\" value=\"a\" :selected=\"forced\">A</option></select>",
+      "inputBytes": 91,
+      "inputSha256": "77ad88d0ae8db8547fa938428cebf74086f4a8500c7d87e1de89eb44e029a2a2",
+      "lane": "selected",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    },
+    {
+      "id": "ssr_public_legacy_spread-dynamic-selected",
+      "group": "complete-packet-control",
+      "case": "spread-dynamic-selected",
+      "source": "<select v-model=\"x\"><option v-bind=\"props\" value=\"a\" :selected=\"forced\">A</option></select>",
+      "inputBytes": 91,
+      "inputSha256": "77ad88d0ae8db8547fa938428cebf74086f4a8500c7d87e1de89eb44e029a2a2",
+      "lane": "legacy",
+      "window": "one entire compile_ssr_with_options call; fresh arena/options before window, returned result destruction after window"
+    }
+  ]
+}

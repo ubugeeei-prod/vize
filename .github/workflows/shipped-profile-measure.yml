@@ -1,118 +1,67 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/performance/shipped-profile-measure.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: Shipped release-profile measure
-
-# Dispatch-only measurement of the shipped release profile (fat LTO, one codegen
-# unit) for an exact base/head source pair: every level instruction row (stages,
-# formatter, SFC parsing) and the shipped `vize` CLI and `vize_vitrine` N-API
-# library bytes. Each side builds in a freshly emptied target as base, head,
-# base twin, head twin, all with SOURCE_DATE_EPOCH pinned to the base commit
-# time. The twins must reproduce their primary side's counts, sizes and bench
-# executable bytes exactly. The benches build through
-# [profile.ci-opt] with Cargo's profile environment
-# overrides, so no temporary branch edits Cargo.toml. Never on PRs or the queue.
+name: SSR selected option fixed-pair cost observation
 on:
   workflow_dispatch:
-    inputs:
-      base_sha:
-        description: Exact base commit (40 hex characters)
-        required: true
-        type: string
-      head_sha:
-        description: Exact head commit (40 hex characters)
-        required: true
-        type: string
-      runner:
-        description: Linux runner size for the exact same measurement
-        required: false
-        default: blacksmith-32vcpu-ubuntu-2404
-        type: choice
-        options:
-          - blacksmith-32vcpu-ubuntu-2404
-          - blacksmith-16vcpu-ubuntu-2404
-      twins:
-        description: Also build and measure an independent A/A twin of each side
-        required: false
-        default: true
-        type: boolean
-
-permissions: { contents: read }
+permissions:
+  contents: read
+  actions: read
 concurrency:
-  group: shipped-profile-measure-${{ inputs.base_sha }}-${{ inputs.head_sha }}-${{ inputs.runner || 'blacksmith-32vcpu-ubuntu-2404' }}
+  group: ssr-selected-cost-${{ github.sha }}
   cancel-in-progress: false
 env:
   CARGO_INCREMENTAL: "0"
   CARGO_TERM_COLOR: never
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   RUSTUP_TOOLCHAIN: "1.100.0"
-  BASE_SHA: ${{ inputs.base_sha }}
-  HEAD_SHA: ${{ inputs.head_sha }}
-
 jobs:
   measure:
-    name: Release-profile instructions and sizes
-    runs-on: ${{ inputs.runner || 'blacksmith-32vcpu-ubuntu-2404' }}
-    timeout-minutes: 360
+    runs-on: ubuntu-24.04
+    timeout-minutes: 130
     steps:
-      - name: Check out the workflow's scripts
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           ref: ${{ github.workflow_sha }}
-          path: .vize-workflow-tools
+          path: driver
           persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |-
-            /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /.github/scripts/workflows/shipped-profile-measure/
-      - name: Stage scripts outside the source checkout
-        uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with: { path: driver, persist-credentials: false }
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with: { path: base, ref: "${{ inputs.base_sha }}", persist-credentials: false }
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with: { path: head, ref: "${{ inputs.head_sha }}", persist-credentials: false }
-      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
-        with: { version: 1.8.0, node-version-file: driver/package.json, run-install: false }
-      - name: Validate the source pair
-        run: node driver/tools/benchmarks/scripts/release-measure.ts --validate-inputs
-      - uses: goto-bus-stop/setup-zig@abea47f85e598557f500fa1fd2ab7464fcb39406 # v2
-        with: { version: 0.15.1 }
-      - uses: ./driver/.github/actions/setup-cargo-zigbuild
-      - name: Install pinned Rust
-        run: rustup toolchain install 1.100.0 --profile minimal --target x86_64-unknown-linux-gnu
-      - name: Install Callgrind
-        run: . "${{ env.VIZE_CI_FILES }}/install-callgrind.sh"
-      - uses: ./driver/.github/actions/setup-wild-http-recovery
-        with: { wild-version: "0.9.0" }
-      - name: Test the report renderer
-        run: node --test driver/tools/benchmarks/scripts/release-measure.test.ts driver/tools/benchmarks/scripts/release-measure-attribution.test.ts
-      - name: Measure base, head and twins
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 437353f1b4f454ec78d83c460d8979adddede600
+          fetch-depth: 2
+          path: product-A
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: bc858cb37c775c0a44b7855dade81cea639cdbdf
+          fetch-depth: 2
+          path: product-B
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: "1.100.0"
+      - uses: ./product-B/.github/actions/setup-wild-http-recovery
+        with:
+          wild-version: "0.9.0"
+      - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
+        with:
+          version: 1.8.0
+          node-version-file: product-B/package.json
+          run-install: false
+      - name: Install the fixed Ubuntu instruction tool
+        timeout-minutes: 8
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes valgrind
+          test "$(valgrind --version)" = "valgrind-3.22.0"
+      - name: Observe all56 rows and require exact independent twins
+        timeout-minutes: 120
         env:
-          TWINS: ${{ inputs.twins }}
-        run: node driver/tools/benchmarks/scripts/release-measure.ts --actions
-      - name: Publish the report
+          GH_TOKEN: ${{ github.token }}
+          DRIVER_SHA: ${{ github.workflow_sha }}
+          CARGO_BUILD_JOBS: "2"
+        run: node driver/tools/benchmarks/observers/ssr_selected_cost/capture.ts "$GITHUB_WORKSPACE/product-A" "$GITHUB_WORKSPACE/product-B" "$RUNNER_TEMP/ssr-selected-cost"
+      - name: Always retain original images and all partial raw evidence
         if: always()
-        run: node driver/tools/benchmarks/scripts/release-measure.ts --publish "$RUNNER_TEMP/release-measure/out"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        if: always()
-        with:
-          name: release-measure-${{ github.run_id }}
-          path: |
-            ${{ runner.temp }}/release-measure/out/summary.md
-            ${{ runner.temp }}/release-measure/out/pair.json
-            ${{ runner.temp }}/release-measure/out/*/side.json
-            ${{ runner.temp }}/release-measure/out/*/*/measurement/measurement.json
-            ${{ runner.temp }}/release-measure/out/attribution/
-            ${{ runner.temp }}/release-measure/out/*/cli/
-          if-no-files-found: warn
-          retention-days: 30
-      - name: Retain failed capture diagnostics
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: failure()
         with:
-          name: release-measure-failed-captures-${{ github.run_id }}
-          path: ${{ runner.temp }}/release-measure/out/*/*/measurement/
-          if-no-files-found: warn
-          retention-days: 7
+          name: ssr-selected-cost-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ssr-selected-cost/
+          if-no-files-found: error
+          retention-days: 14

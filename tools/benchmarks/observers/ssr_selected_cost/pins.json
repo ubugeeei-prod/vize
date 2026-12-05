@@ -1,0 +1,63 @@
+{
+  "base": {
+    "head": "437353f1b4f454ec78d83c460d8979adddede600",
+    "tree": "a7b691c7807ea63f378934bdae6711687196727b",
+    "parent": "9bdb909a169c0a26b99fdfa1e650b82738161293"
+  },
+  "head": {
+    "head": "bc858cb37c775c0a44b7855dade81cea639cdbdf",
+    "tree": "b348a94592346c85167dd9284de88d49800e04ff",
+    "parent": "3d285f4be8237811e9ebdafe5fdff99180ce7add"
+  },
+  "epoch": "1796417183",
+  "runtimeDifferences": [
+    "crates/vize_atelier_ssr/src/codegen/element/merged.rs",
+    "crates/vize_atelier_ssr/src/codegen/element/plain.rs",
+    "crates/vize_atelier_ssr/src/l4/emit/attrs.rs",
+    "crates/vize_atelier_ssr/src/l4/emit/element.rs",
+    "crates/vize_atelier_ssr/src/l4/emit/transition_group.rs"
+  ],
+  "gate": {
+    "run": 47463606188,
+    "driver": "ddafbc17756e1154147097c58a01eaf3f4560a36",
+    "artifact": 15908532637,
+    "bytes": 107265333,
+    "sha256": "1cd1fa2859bc68d53d83b3143f44f43fe69849fa66850724c8ee866482a24159"
+  },
+  "files": [
+    {
+      "path": "capture.ts",
+      "sha256": "b3d25244287e06c34e968af5b0d4729d20d80d24ae47732962c8df04260034f4"
+    },
+    {
+      "path": "observer.rs",
+      "sha256": "788aa39e0590c8ea48994ca35a08b17efefb607401ff429c9012a126b302095a"
+    },
+    {
+      "path": "inputs.json",
+      "sha256": "70d1e642fcfc98d97510ff5d3bdcd3087399c32531cd8fa9c2469bf0e1f68b96"
+    },
+    {
+      "path": "rows.json",
+      "sha256": "117272d25ca82d08936b85d4c333d391aef002f79a7f369c964588524c21bb23"
+    }
+  ],
+  "originalOracles": [
+    {
+      "file": "crates/vize_atelier_sfc/tests/snapshots/compile_history__ssr-select-model-root-static.snap",
+      "bytes": 1787,
+      "sha256": "d614f8faa74febbcb3c4f45532bcc621cb31626ef97573b4a65ca9d3c5902c40"
+    },
+    {
+      "file": "crates/vize_atelier_sfc/tests/snapshots/compile_history__ssr-select-model-options-and-siblings.snap",
+      "bytes": 2432,
+      "sha256": "64972ba1fc245e93db08260416fb4acc9c3636e9d0ef233b893d9c36bae55cc8"
+    },
+    {
+      "file": "crates/vize_atelier_sfc/tests/snapshots/compile_history__ssr-select-model-nested-scope.snap",
+      "bytes": 2237,
+      "sha256": "ca7dc9128a5fb7ac57b13a861f776f0ffe44cfa3afba1d02f183865b213db31e"
+    }
+  ],
+  "rowCatalogOriginalProposalSha256": "93fc2a9087ab46a565c0b665fcb0ddeb43e1ac1678576f2ddbc8d6d400c84ce0"
+}
