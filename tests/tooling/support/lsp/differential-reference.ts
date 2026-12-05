@@ -117,12 +117,7 @@ export function referenceObservation(
   };
   const streams = { client, server };
   if (completionContext) {
-    const witness = completionReferenceWitness(
-      fixture,
-      server,
-      workspaceUri,
-      completionContext,
-    );
+    const witness = completionReferenceWitness(fixture, server, workspaceUri, completionContext);
     if (witness) observation.nativeCompletionWitness = witness;
   }
   for (const stream of ["client", "server"] as const) {
