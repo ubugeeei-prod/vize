@@ -5,6 +5,12 @@ use std::path::PathBuf;
 use super::{TSGO_ENV, check_project, install_mapper_manifest, install_vue_package, output_text};
 use vize_l0::{String, cstr};
 
+macro_rules! fixture {
+    ($file:literal) => {
+        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/_fixtures/differential/typechecker/content-mapper-slot-outlet-required-props/", $file))
+    };
+}
+
 #[test]
 fn standard_tsgo_reports_missing_required_slot_payload_members() {
     let Some(tsgo) = std::env::var_os(TSGO_ENV).map(PathBuf::from) else {
@@ -16,24 +22,13 @@ fn standard_tsgo_reports_missing_required_slot_payload_members() {
     install_mapper_manifest(project.path());
     install_vue_package(project.path());
     std::fs::create_dir(project.path().join("src")).unwrap();
-    std::fs::write(
-        project.path().join("tsconfig.json"),
-        r#"{"compilerOptions":{"strict":true,"target":"ES2022","module":"ESNext","moduleResolution":"bundler","noEmit":true},"contentMappers":[{"package":"vize","extensions":[".vue"]}],"include":["src/**/*.vue"]}"#,
-    )
-    .unwrap();
-    for (name, attributes) in [
-        ("Missing", ":item=\"item\""),
-        ("Spread", "v-bind=\"{ item }\""),
-        ("Valid", ":item=\"item\" :index=\"0\""),
+    for (file, source) in [
+        ("tsconfig.json", fixture!("tsconfig.json.txt")),
+        ("src/Missing.vue", fixture!("src/Missing.vue.txt")),
+        ("src/Spread.vue", fixture!("src/Spread.vue.txt")),
+        ("src/Valid.vue", fixture!("src/Valid.vue.txt")),
     ] {
-        let source = cstr!(
-            "<script setup lang=\"ts\">\ndefineSlots<{{ default(props: {{ item: number; index: number }}): unknown }}>()\nconst item = 1\n</script>\n<template><slot {attributes} /></template>\n"
-        );
-        std::fs::write(
-            project.path().join(cstr!("src/{name}.vue").as_str()),
-            source.as_bytes(),
-        )
-        .unwrap();
+        std::fs::write(project.path().join(file), source).unwrap();
     }
     let output = check_project(&tsgo, project.path(), "tsconfig.json");
     assert_eq!(output.stderr, b"", "{}", output_text(&output));
