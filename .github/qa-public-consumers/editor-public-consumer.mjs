@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import os from "node:os";
-import { createRequire } from "node:module";
+import Module, { createRequire } from "node:module";
 import { createHash } from "node:crypto";
 import vm from "node:vm";
 
@@ -12,7 +12,24 @@ const require = createRequire(import.meta.url);
 const ts = require(path.resolve(typescriptFile));
 const pluginFile = path.resolve(extensionDirectory, "node_modules/@vizejs/typescript-vue-plugin/import-resolution.cjs");
 const bundleFile = path.resolve(extensionDirectory, "dist/extension.cjs");
+const hostFile = path.resolve(extensionDirectory, "node_modules/@vizejs/typescript-vue-plugin/virtual-modules.cjs");
 const sha256 = (file) => createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+
+// Execute the public resolver host. Only native code generation is controlled:
+// these checks qualify JavaScript resolution and navigation, not a native image.
+function installControlledPublicHost(host) {
+  const engine = {
+    native: { generateVueLanguageCode: () => JSON.stringify({ text: "export default 1;\n", extension: ".tsx", mappings: [], diagnostics: [] }) },
+    toUtf16LanguageProjection: (_source, raw) => JSON.parse(raw),
+  };
+  const loaded = new Module(hostFile);
+  loaded.filename = hostFile;
+  loaded.paths = Module._nodeModulePaths(path.dirname(hostFile));
+  const publicRequire = createRequire(hostFile);
+  loaded.require = (name) => name === "./provider.cjs" ? { loadNative: () => engine } : publicRequire(name);
+  loaded._compile(fs.readFileSync(hostFile, "utf8"), hostFile);
+  return loaded.exports.installVueVirtualModules(ts, { languageServiceHost: host, serverHost: ts.sys, project: { updateGraph() {} } });
+}
 
 function checkNavigation() {
   const { resolveVueImportDefinition } = require(pluginFile);
@@ -26,8 +43,6 @@ function checkNavigation() {
       "node_modules/conditional/require.cts": 'export { default } from "./Require.vue";\n',
       "node_modules/conditional/Import.vue": "<template>ESM</template>\n",
       "node_modules/conditional/Require.vue": "<template>CommonJS</template>\n",
-      "node_modules/conditional/Import.vue.ts": "declare const Component: {}; export default Component;\n",
-      "node_modules/conditional/Require.vue.ts": "declare const Component: {}; export default Component;\n",
     };
     for (const [name, source] of Object.entries(files)) {
       const file = path.join(project, name);
@@ -47,15 +62,11 @@ function checkNavigation() {
         return text === undefined ? undefined : ts.ScriptSnapshot.fromString(text);
       },
     };
+    const virtual = installControlledPublicHost(host);
+    assert(virtual, "the public resolver host must install with a controlled producer");
     const service = ts.createLanguageService(host);
     try {
-      const support = { virtual: {
-        get: () => undefined,
-        resolve(name, containingFile, redirectedReference, mode) {
-          const result = ts.resolveModuleName(name, containingFile, options, host, undefined, redirectedReference, mode).resolvedModule;
-          return result && { ...result, resolvedFileName: result.resolvedFileName.replace(/\.vue\.ts$/, ".vue") };
-        },
-      } };
+      const support = { virtual };
       const actual = [];
       for (const [entry, component] of [["src/import.mts", "Import.vue"], ["src/require.cts", "Require.vue"]]) {
         for (const marker of ["conditional", "Selected;"]) {
@@ -65,7 +76,7 @@ function checkNavigation() {
         }
       }
       return actual;
-    } finally { service.dispose(); }
+    } finally { service.dispose(); virtual.dispose(); }
   } finally { fs.rmSync(project, { recursive: true, force: true }); }
 }
 
@@ -180,7 +191,7 @@ async function checkPublishedBundleTrust() {
   return { calls: calls.length, trustListeners: trustListeners.size, restrictedModeObserved: logs.some((line) => line.includes("Restricted Mode")) };
 }
 
-const report = { schema: "vize.qa.editor-public-consumer", version: 2, plugin: { file: pluginFile, sha256: sha256(pluginFile) }, bundle: { file: bundleFile, sha256: sha256(bundleFile) }, results: {} };
+const report = { schema: "vize.qa.editor-public-consumer", version: 3, producerBoundary: "controlled projection; public resolver host, navigation module, and extension bundle executed; native image qualification excluded", host: { file: hostFile, sha256: sha256(hostFile) }, plugin: { file: pluginFile, sha256: sha256(pluginFile) }, bundle: { file: bundleFile, sha256: sha256(bundleFile) }, results: {} };
 for (const [name, check] of [["conditionalNavigation", checkNavigation], ["linkedPathIdentity", checkLinkedPathIdentity], ["trustDiscovery", checkPublishedBundleTrust]]) {
   try { report.results[name] = { passed: true, evidence: await check() }; }
   catch (error) { report.results[name] = { passed: false, message: error.message, stack: error.stack }; }

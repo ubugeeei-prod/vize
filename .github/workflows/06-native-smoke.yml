@@ -305,18 +305,18 @@ jobs:
         consumer: [core, nuxt, editor]
     env:
       PUBLIC_VERSION: 0.841.0
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
           sparse-checkout: .github/qa-public-consumers
-      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          version: 1.8.0
           node-version: 24.14.0
-          cache: false
-          run-install: false
+          package-manager-cache: false
       - name: Observe exact public packages in a fresh consumer
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: node .github/qa-public-consumers/batch.mjs "${{ matrix.consumer }}"
       - name: Preserve raw public consumer evidence
         if: always()

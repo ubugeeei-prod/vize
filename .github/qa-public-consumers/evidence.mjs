@@ -23,9 +23,16 @@ assert.equal(expectations.version, version, 'Use a reviewed expectation file for
 const commands = [];
 const cases = [];
 save('authority.json', { version, lane, expectations, runner: { node: process.version, versions: process.versions, platform: process.platform, arch: process.arch, os: os.release(), image: process.env.ImageVersion, runner: process.env.RUNNER_NAME }, workflow: { ref: process.env.GITHUB_REF, sha: process.env.GITHUB_SHA, run: process.env.GITHUB_RUN_ID, attempt: process.env.GITHUB_RUN_ATTEMPT }, boundary: 'Published registry packages or public universal VSIX only; repository checkout contains diagnostic programs, never installed product substitutes.' });
-export function run(id, command, args, options = {}) {
+export function run(id, command, args, { githubToken = false, ...options } = {}) {
   const startedAt = new Date().toISOString();
-  const result = spawnSync(command, args, { cwd: root, encoding: 'utf8', timeout: 240000, maxBuffer: 32 * 1024 * 1024, env: { ...process.env, CI: '1', NUXT_TELEMETRY_DISABLED: '1', NO_COLOR: '1' }, ...options });
+  const env = { ...process.env, CI: '1', NUXT_TELEMETRY_DISABLED: '1', NO_COLOR: '1' };
+  delete env.GH_TOKEN;
+  delete env.GITHUB_TOKEN;
+  if (githubToken) {
+    assert.equal(command, 'gh', 'Only explicit GitHub metadata/download children receive GH_TOKEN');
+    env.GH_TOKEN = process.env.GH_TOKEN;
+  }
+  const result = spawnSync(command, args, { cwd: root, encoding: 'utf8', timeout: 240000, maxBuffer: 32 * 1024 * 1024, ...options, env });
   save(`${id}.stdout`, result.stdout ?? '');
   save(`${id}.stderr`, result.stderr ?? '');
   const receipt = { id, command, args, cwd: options.cwd ?? root, startedAt, endedAt: new Date().toISOString(), status: result.status, signal: result.signal, error: result.error?.message ?? null };
@@ -39,6 +46,15 @@ export function requireSuccess(result, name) {
   assert.equal(result.error, undefined, `${name}: ${result.error?.message}`);
   assert.equal(result.signal, null, name);
   assert.equal(result.status, 0, `${name}\n${result.stderr}\n${result.stdout}`);
+}
+export function verifySource() {
+  const ref = `v${version}`;
+  const result = run('source-commit', 'gh', ['api', `repos/ubugeeei-prod/vize/commits/${ref}`], { githubToken: true });
+  requireSuccess(result, 'Published tag source metadata');
+  const commit = JSON.parse(result.stdout);
+  save('source-receipt.json', { repository: 'ubugeeei-prod/vize', ref, checkedAt: new Date().toISOString(), response: commit });
+  assert.equal(commit.sha, expectations.sourceTagCommit, 'Actual public tag commit');
+  assert.deepEqual(commit.parents.map(parent => parent.sha), [expectations.sourceParentCommit], 'Actual public tag sole parent');
 }
 export function caseResult(id, actual, fixed, knownRed) {
   const expected = expectations.cases[id];
@@ -73,9 +89,14 @@ export function install(dependencies) {
   }
 }
 export function finish() {
+  const expectedIds = expectations.lanes[lane];
+  assert(Array.isArray(expectedIds) && expectedIds.length > 0, `Missing exact case inventory for ${lane}`);
+  const actualIds = cases.map(row => row.id);
   const unexpected = cases.filter(result => !result.matchesExpectation);
-  const summary = { version, lane, checkedAt: new Date().toISOString(), observationComplete: true, fixedGreen: cases.filter(row => row.observed === 'fixed-green').length, knownRed: cases.filter(row => row.observed === 'known-red').length, unexpected: unexpected.map(row => row.id), cases };
+  const inventory = { expected: expectedIds, actual: actualIds, missing: expectedIds.filter(id => !actualIds.includes(id)), duplicates: actualIds.filter((id, index) => actualIds.indexOf(id) !== index), extra: actualIds.filter(id => !expectedIds.includes(id)) };
+  const summary = { version, lane, checkedAt: new Date().toISOString(), observationComplete: inventory.missing.length === 0 && inventory.duplicates.length === 0 && inventory.extra.length === 0, inventory, fixedGreen: cases.filter(row => row.observed === 'fixed-green').length, knownRed: cases.filter(row => row.observed === 'known-red').length, unexpected: unexpected.map(row => row.id), cases };
   save('summary.json', summary);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### Public ${version}: ${lane}\n\n| Case | Expected | Observed |\n| --- | --- | --- |\n${cases.map(row => `| ${row.id} | ${row.expected} | ${row.observed} |`).join('\n')}\n\nKnown red means the documented unfixed public baseline was reproduced. This does not certify release acceptance. Raw commands and outputs are in the artifact.\n`);
+  assert.deepEqual([...actualIds].sort(), [...expectedIds].sort(), 'Exact lane inventory: no missing, duplicate or extra observations');
   assert.equal(unexpected.length, 0, `Unexpected outcomes: ${unexpected.map(row => row.id).join(', ')}`);
 }

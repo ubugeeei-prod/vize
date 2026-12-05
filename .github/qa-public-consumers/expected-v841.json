@@ -63,10 +63,8 @@
     },
     "editor-14428-linked-control": {
       "state": "fixed-green",
-      "requiresMergedPrs": [
-        14428
-      ],
-      "signature": "Public baseline preserves originalPath for both linked re-export markers."
+      "signature": "Public baseline preserves originalPath for both linked re-export markers.",
+      "guardsPr": 14428
     },
     "editor-14439-trust": {
       "state": "known-red",
@@ -110,5 +108,28 @@
       ],
       "signature": "Stock Vue oracle equals pinned complete HTML; native errors/warnings empty, eval succeeds, actual HTML exactly differs by missing4 child slotted markers."
     }
+  },
+  "lanes": {
+    "core": [
+      "compiler-14438",
+      "compiler-14446",
+      "formatter-14433",
+      "linter-14435",
+      "mapper-14436",
+      "mapper-14441",
+      "lsp-14431",
+      "vite-14434"
+    ],
+    "nuxt": [
+      "nuxt-composer",
+      "nuxt-exported",
+      "nuxt-computed",
+      "nuxt-initializer"
+    ],
+    "editor": [
+      "editor-14428-conditional",
+      "editor-14428-linked-control",
+      "editor-14439-trust"
+    ]
   }
 }

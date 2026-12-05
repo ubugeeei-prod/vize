@@ -1,5 +1,6 @@
-import { lane, save, finish } from './evidence.mjs';
+import { lane, save, finish, verifySource } from './evidence.mjs';
 try {
+  verifySource();
   await import(`./${lane}.mjs`);
   finish();
 } catch (error) {
