@@ -330,7 +330,7 @@ jobs:
           VIZE_BLESS_DOTTED_SLOT_NAMES: "1"
         run: |
           set +e
-          cargo test --locked --profile ci -p vize_atelier_ssr --features legacy-differential --lib --test ssr_snapshot --test dotted_slot_names --test slot_scope_id -- --nocapture > "$RUNNER_TEMP/ssr-slot-scope-capture/tests.log" 2>&1
+          cargo test --locked --no-fail-fast --profile ci -p vize_atelier_ssr --features legacy-differential --lib --test ssr_snapshot --test dotted_slot_names --test slot_scope_id -- --nocapture > "$RUNNER_TEMP/ssr-slot-scope-capture/tests.log" 2>&1
           test_status=$?
           printf '%s\n' "$test_status" > "$RUNNER_TEMP/ssr-slot-scope-capture/original-test-status.txt"
           git diff --binary > "$RUNNER_TEMP/ssr-slot-scope-capture/generated-goldens.patch"
