@@ -1,0 +1,5 @@
+<script setup>
+const first = defineModel()
+const second = defineModel()
+</script>
+<template><p>{{ first }} {{ second }}</p></template>

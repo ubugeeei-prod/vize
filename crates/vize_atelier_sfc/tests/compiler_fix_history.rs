@@ -30,6 +30,12 @@ const IMPORT_CURRENT: &str =
     include_str!("fixtures/fix-history/dual-script-import-bindings-10903.expected.json");
 const IMPORT_OFFICIAL: &str =
     include_str!("fixtures/fix-history/dual-script-import-bindings-10903.official.json.txt");
+const RENDER_CURRENT: &str = include_str!(
+    "fixtures/fix-history/separate-template-authored-render-binding.api-67ef0.expected.json"
+);
+const IMPORT_API_CURRENT: &str = include_str!(
+    "fixtures/fix-history/dual-script-inline-type-only-imports.api-67ef0.expected.json"
+);
 
 #[test]
 fn separate_template_render_collision_keeps_complete_module_result() {
@@ -74,9 +80,14 @@ fn separate_template_render_collision_keeps_complete_module_result() {
     let expected = support::vue_binding_kinds::advance(expected, &["ref"])
         .expect("advance archived Vue import bindings");
     let actual = serde_json::to_value(actual).expect("serialize complete public Result");
-    let expected = support::typescript_erasure::advance(expected, &actual);
+    let current: Value = serde_json::from_str(RENDER_CURRENT).expect("measured current Result");
+    let expected = support::typescript_erasure::advance(expected, &current);
     assert_eq!(
-        actual, expected,
+        current, expected,
+        "only reviewed bindings and spelling may change"
+    );
+    assert_eq!(
+        actual, current,
         "complete SFC result changed for fix fe724476c"
     );
 }
@@ -149,9 +160,14 @@ fn dual_script_type_imports_keep_complete_module_result() {
     }
     let actual = serde_json::to_value(compile_sfc(&descriptor, options))
         .expect("serialize complete public Result");
-    let expected = support::typescript_erasure::advance(expected, &actual);
+    let current: Value = serde_json::from_str(IMPORT_API_CURRENT).expect("measured current Result");
+    let expected = support::typescript_erasure::advance(expected, &current);
     assert_eq!(
-        actual, expected,
+        current, expected,
+        "only the reviewed module spelling may change"
+    );
+    assert_eq!(
+        actual, current,
         "complete SFC result changed beyond the reviewed #10903 successor for fix 92adfb692"
     );
 }

@@ -287,7 +287,7 @@ void test("full-only extraction preserves all seventeen complete original job ob
   assert.deepEqual(original["v1-supported-matrix"], {
     if: "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}",
     uses: "./.github/workflows/v1-supported-matrix.yml",
-    with: { enforce_complete: true },
+    with: { enforce_complete: "${{ inputs.enforce-v1-complete != false }}" },
   });
   delete original["v1-supported-matrix"];
   assert.deepEqual(original["nuxt-module-qualification"], {

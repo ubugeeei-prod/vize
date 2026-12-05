@@ -1,0 +1,1061 @@
+[
+  {
+    "id": "checkJs: a JavaScript SFC is unchecked without checkJs",
+    "command": "/home/runner/_work/vize/vize/target/ci/vize",
+    "args": [
+      "check",
+      "--tsconfig",
+      "tsconfig.json",
+      "--format",
+      "json",
+      "--quiet",
+      "--corsa-path",
+      "/home/runner/_work/vize/vize/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+    ],
+    "cwd": "/tmp/vue-oracle-463bb-47493719228-1/workspaces/check-js-0",
+    "inputs": [
+      {
+        "path": "JsApp.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cD4KaW1wb3J0IHsgcmVmIH0gZnJvbSAndnVlJwppbXBvcnQgeyBuZWVkc051bWJlciB9IGZyb20gJy4vaGVscGVyJwoKY29uc3Qgcm93cyA9IHJlZihbXSkKZnVuY3Rpb24gc2VsZWN0Um93KHJvdykgewogIG5lZWRzTnVtYmVyKHJvdykKfQo8L3NjcmlwdD4KCjx0ZW1wbGF0ZT4KICA8dWw+CiAgICA8bGkgdi1mb3I9InJvdyBpbiByb3dzIiA6a2V5PSJyb3cuaWQiIEBjbGljaz0ic2VsZWN0Um93KHJvdykiPnt7IHJvdy5sYWJlbCB9fTwvbGk+CiAgPC91bD4KPC90ZW1wbGF0ZT4K",
+        "sha256": "c808976c9cd8bf1160ccd22d43a39dcdd211460774d54a9eb74d19bc0c6c7580"
+      },
+      {
+        "path": "TsApp.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCB7IHJlZiB9IGZyb20gJ3Z1ZScKaW1wb3J0IHsgbmVlZHNOdW1iZXIgfSBmcm9tICcuL2hlbHBlcicKCmNvbnN0IHJvd3MgPSByZWYoW10pCmZ1bmN0aW9uIHNlbGVjdFJvdyhyb3cpIHsKICBuZWVkc051bWJlcihyb3cpCn0KPC9zY3JpcHQ+Cgo8dGVtcGxhdGU+CiAgPHVsPgogICAgPGxpIHYtZm9yPSJyb3cgaW4gcm93cyIgOmtleT0icm93LmlkIiBAY2xpY2s9InNlbGVjdFJvdyhyb3cpIj57eyByb3cubGFiZWwgfX08L2xpPgogIDwvdWw+CjwvdGVtcGxhdGU+Cg==",
+        "sha256": "a4974c14199e779dc536cd77cadaf5eb047e359525ce06882b4b5ba2f13b8780"
+      },
+      {
+        "path": "helper.ts",
+        "bytesBase64": "ZXhwb3J0IGZ1bmN0aW9uIG5lZWRzTnVtYmVyKHZhbHVlOiBudW1iZXIpOiBudW1iZXIgewogIHJldHVybiB2YWx1ZSArIDE7Cn0KCmNvbnN0IHdyb25nOiBudW1iZXIgPSAibm90LWEtbnVtYmVyIjsKZXhwb3J0IGNvbnN0IGV4cG9ydGVkID0gd3Jvbmc7Cg==",
+        "sha256": "0958eeff995f9207883baad8b2e11fd20d9916ac1285777273abd803c8a7764f"
+      },
+      {
+        "path": "package.json",
+        "bytesBase64": "eyJuYW1lIjoidml6ZS1qYXZhc2NyaXB0LXNmYy1jaGVja2pzIiwicHJpdmF0ZSI6dHJ1ZSwidHlwZSI6Im1vZHVsZSJ9",
+        "sha256": "16db6b8ae7b9aff1353bc6aeb84df69d3859a2ab4fa7759889aed7a553725d0b"
+      },
+      {
+        "path": "tsconfig.json",
+        "bytesBase64": "ewogICJjb21waWxlck9wdGlvbnMiOiB7CiAgICAiZXNNb2R1bGVJbnRlcm9wIjogdHJ1ZSwKICAgICJpc29sYXRlZE1vZHVsZXMiOiB0cnVlLAogICAgImxpYiI6IFsKICAgICAgIkVTTmV4dCIsCiAgICAgICJET00iCiAgICBdLAogICAgIm1vZHVsZSI6ICJFU05leHQiLAogICAgIm1vZHVsZVJlc29sdXRpb24iOiAiYnVuZGxlciIsCiAgICAibm9FbWl0IjogdHJ1ZSwKICAgICJza2lwTGliQ2hlY2siOiB0cnVlLAogICAgInN0cmljdCI6IHRydWUsCiAgICAidGFyZ2V0IjogIkVTTmV4dCIsCiAgICAidHlwZXMiOiBbXQogIH0sCiAgInZ1ZUNvbXBpbGVyT3B0aW9ucyI6IHsKICAgICJzdHJpY3RUZW1wbGF0ZXMiOiB0cnVlCiAgfSwKICAiaW5jbHVkZSI6IFsKICAgICIqKi8qLnZ1ZSIsCiAgICAiKiovKi50cyIKICBdCn0=",
+        "sha256": "a767da2b6820acf73ca14acedbf416728ea909c2a017468c9108f6edea39965c"
+      }
+    ],
+    "status": 1,
+    "signal": null,
+    "processError": null,
+    "stdoutBase64": "ewogICJmaWxlcyI6IFsKICAgIHsKICAgICAgImZpbGUiOiAiSnNBcHAudnVlIiwKICAgICAgImRpYWdub3N0aWNzIjogW10KICAgIH0sCiAgICB7CiAgICAgICJmaWxlIjogIlRzQXBwLnZ1ZSIsCiAgICAgICJkaWFnbm9zdGljcyI6IFsKICAgICAgICAiZXJyb3I6NjoyMCBbVFM3MDA2XSBQYXJhbWV0ZXIgJ3JvdycgaW1wbGljaXRseSBoYXMgYW4gJ2FueScgdHlwZS4iLAogICAgICAgICJlcnJvcjoxMzozOSBbVFMyMzM5XSBQcm9wZXJ0eSAnaWQnIGRvZXMgbm90IGV4aXN0IG9uIHR5cGUgJ25ldmVyJy4gKHNvdXJjZTogPGxpIHYtZm9yPVwicm93IGluIHJvd3NcIiA6a2V5PVwicm93LmlkXCIgQGNsaWNrPVwic2VsZWN0Um93KHJvdylcIj57eyByb3cubGFiZWwgfX08L2xpPjsgYmluZGluZzogJ2tleScpIiwKICAgICAgICAiZXJyb3I6MTM6NzQgW1RTMjMzOV0gUHJvcGVydHkgJ2xhYmVsJyBkb2VzIG5vdCBleGlzdCBvbiB0eXBlICduZXZlcicuIChzb3VyY2U6IDxsaSB2LWZvcj1cInJvdyBpbiByb3dzXCIgOmtleT1cInJvdy5pZFwiIEBjbGljaz1cInNlbGVjdFJvdyhyb3cpXCI+e3sgcm93LmxhYmVsIH19PC9saT4pIgogICAgICBdCiAgICB9LAogICAgewogICAgICAiZmlsZSI6ICJoZWxwZXIudHMiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbCiAgICAgICAgImVycm9yOjU6NyBbVFMyMzIyXSBUeXBlICdzdHJpbmcnIGlzIG5vdCBhc3NpZ25hYmxlIHRvIHR5cGUgJ251bWJlcicuIgogICAgICBdCiAgICB9CiAgXSwKICAicHJvZ3JhbXMiOiBbCiAgICB7CiAgICAgICJyb290IjogIi4iLAogICAgICAidHNjb25maWciOiAidHNjb25maWcuanNvbiIsCiAgICAgICJjb21waWxlck9wdGlvbnMiOiB7CiAgICAgICAgImVzTW9kdWxlSW50ZXJvcCI6IHRydWUsCiAgICAgICAgImlzb2xhdGVkTW9kdWxlcyI6IHRydWUsCiAgICAgICAgImxpYiI6IFsKICAgICAgICAgICJFU05leHQiLAogICAgICAgICAgIkRPTSIKICAgICAgICBdLAogICAgICAgICJtb2R1bGUiOiAiRVNOZXh0IiwKICAgICAgICAibW9kdWxlUmVzb2x1dGlvbiI6ICJidW5kbGVyIiwKICAgICAgICAibm9FbWl0IjogdHJ1ZSwKICAgICAgICAic2tpcExpYkNoZWNrIjogdHJ1ZSwKICAgICAgICAic3RyaWN0IjogdHJ1ZSwKICAgICAgICAidGFyZ2V0IjogIkVTTmV4dCIsCiAgICAgICAgInR5cGVzIjogW10KICAgICAgfSwKICAgICAgImZpbGVzIjogWwogICAgICAgICJKc0FwcC52dWUiLAogICAgICAgICJUc0FwcC52dWUiLAogICAgICAgICJoZWxwZXIudHMiCiAgICAgIF0KICAgIH0KICBdLAogICJlcnJvckNvdW50IjogNCwKICAid2FybmluZ0NvdW50IjogMCwKICAiZmlsZUNvdW50IjogMwp9Cg==",
+    "stderrBase64": "",
+    "stdoutSha256": "baf60f9eee41df13c304a0ab505715195c7c5249de97fc3787ea4b1529b4536a",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "expectedOriginalProductValue": {
+      "files": [
+        {
+          "file": "JsApp.vue",
+          "diagnostics": []
+        },
+        {
+          "file": "TsApp.vue",
+          "diagnostics": [
+            "error:6:20 [TS7006] Parameter 'row' implicitly has an 'any' type.",
+            "error:13:39 [TS2339] Property 'id' does not exist on type 'never'. (source: <li v-for=\"row in rows\" :key=\"row.id\" @click=\"selectRow(row)\">{{ row.label }}</li>; binding: 'key')",
+            "error:13:74 [TS2339] Property 'label' does not exist on type 'never'. (source: <li v-for=\"row in rows\" :key=\"row.id\" @click=\"selectRow(row)\">{{ row.label }}</li>)"
+          ]
+        },
+        {
+          "file": "helper.ts",
+          "diagnostics": [
+            "error:5:7 [TS2322] Type 'string' is not assignable to type 'number'."
+          ]
+        }
+      ],
+      "errorCount": 4,
+      "warningCount": 0,
+      "fileCount": 3
+    },
+    "actualOriginalProductValue": {
+      "files": [
+        {
+          "file": "JsApp.vue",
+          "diagnostics": []
+        },
+        {
+          "file": "TsApp.vue",
+          "diagnostics": [
+            "error:6:20 [TS7006] Parameter 'row' implicitly has an 'any' type.",
+            "error:13:39 [TS2339] Property 'id' does not exist on type 'never'. (source: <li v-for=\"row in rows\" :key=\"row.id\" @click=\"selectRow(row)\">{{ row.label }}</li>; binding: 'key')",
+            "error:13:74 [TS2339] Property 'label' does not exist on type 'never'. (source: <li v-for=\"row in rows\" :key=\"row.id\" @click=\"selectRow(row)\">{{ row.label }}</li>)"
+          ]
+        },
+        {
+          "file": "helper.ts",
+          "diagnostics": [
+            "error:5:7 [TS2322] Type 'string' is not assignable to type 'number'."
+          ]
+        }
+      ],
+      "errorCount": 4,
+      "warningCount": 0,
+      "fileCount": 3
+    },
+    "matchesOriginalProductValue": true
+  },
+  {
+    "id": "checkJs: checkJs opts the same JavaScript SFC back in",
+    "command": "/home/runner/_work/vize/vize/target/ci/vize",
+    "args": [
+      "check",
+      "--tsconfig",
+      "tsconfig.json",
+      "--format",
+      "json",
+      "--quiet",
+      "--corsa-path",
+      "/home/runner/_work/vize/vize/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+    ],
+    "cwd": "/tmp/vue-oracle-463bb-47493719228-1/workspaces/check-js-1",
+    "inputs": [
+      {
+        "path": "JsApp.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cD4KaW1wb3J0IHsgcmVmIH0gZnJvbSAndnVlJwppbXBvcnQgeyBuZWVkc051bWJlciB9IGZyb20gJy4vaGVscGVyJwoKY29uc3Qgcm93cyA9IHJlZihbXSkKZnVuY3Rpb24gc2VsZWN0Um93KHJvdykgewogIG5lZWRzTnVtYmVyKHJvdykKfQo8L3NjcmlwdD4KCjx0ZW1wbGF0ZT4KICA8dWw+CiAgICA8bGkgdi1mb3I9InJvdyBpbiByb3dzIiA6a2V5PSJyb3cuaWQiIEBjbGljaz0ic2VsZWN0Um93KHJvdykiPnt7IHJvdy5sYWJlbCB9fTwvbGk+CiAgPC91bD4KPC90ZW1wbGF0ZT4K",
+        "sha256": "c808976c9cd8bf1160ccd22d43a39dcdd211460774d54a9eb74d19bc0c6c7580"
+      },
+      {
+        "path": "TsApp.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCB7IHJlZiB9IGZyb20gJ3Z1ZScKaW1wb3J0IHsgbmVlZHNOdW1iZXIgfSBmcm9tICcuL2hlbHBlcicKCmNvbnN0IHJvd3MgPSByZWYoW10pCmZ1bmN0aW9uIHNlbGVjdFJvdyhyb3cpIHsKICBuZWVkc051bWJlcihyb3cpCn0KPC9zY3JpcHQ+Cgo8dGVtcGxhdGU+CiAgPHVsPgogICAgPGxpIHYtZm9yPSJyb3cgaW4gcm93cyIgOmtleT0icm93LmlkIiBAY2xpY2s9InNlbGVjdFJvdyhyb3cpIj57eyByb3cubGFiZWwgfX08L2xpPgogIDwvdWw+CjwvdGVtcGxhdGU+Cg==",
+        "sha256": "a4974c14199e779dc536cd77cadaf5eb047e359525ce06882b4b5ba2f13b8780"
+      },
+      {
+        "path": "helper.ts",
+        "bytesBase64": "ZXhwb3J0IGZ1bmN0aW9uIG5lZWRzTnVtYmVyKHZhbHVlOiBudW1iZXIpOiBudW1iZXIgewogIHJldHVybiB2YWx1ZSArIDE7Cn0KCmNvbnN0IHdyb25nOiBudW1iZXIgPSAibm90LWEtbnVtYmVyIjsKZXhwb3J0IGNvbnN0IGV4cG9ydGVkID0gd3Jvbmc7Cg==",
+        "sha256": "0958eeff995f9207883baad8b2e11fd20d9916ac1285777273abd803c8a7764f"
+      },
+      {
+        "path": "package.json",
+        "bytesBase64": "eyJuYW1lIjoidml6ZS1qYXZhc2NyaXB0LXNmYy1jaGVja2pzIiwicHJpdmF0ZSI6dHJ1ZSwidHlwZSI6Im1vZHVsZSJ9",
+        "sha256": "16db6b8ae7b9aff1353bc6aeb84df69d3859a2ab4fa7759889aed7a553725d0b"
+      },
+      {
+        "path": "tsconfig.json",
+        "bytesBase64": "ewogICJjb21waWxlck9wdGlvbnMiOiB7CiAgICAiZXNNb2R1bGVJbnRlcm9wIjogdHJ1ZSwKICAgICJpc29sYXRlZE1vZHVsZXMiOiB0cnVlLAogICAgImxpYiI6IFsKICAgICAgIkVTTmV4dCIsCiAgICAgICJET00iCiAgICBdLAogICAgIm1vZHVsZSI6ICJFU05leHQiLAogICAgIm1vZHVsZVJlc29sdXRpb24iOiAiYnVuZGxlciIsCiAgICAibm9FbWl0IjogdHJ1ZSwKICAgICJza2lwTGliQ2hlY2siOiB0cnVlLAogICAgInN0cmljdCI6IHRydWUsCiAgICAidGFyZ2V0IjogIkVTTmV4dCIsCiAgICAidHlwZXMiOiBbXSwKICAgICJhbGxvd0pzIjogdHJ1ZSwKICAgICJjaGVja0pzIjogdHJ1ZQogIH0sCiAgInZ1ZUNvbXBpbGVyT3B0aW9ucyI6IHsKICAgICJzdHJpY3RUZW1wbGF0ZXMiOiB0cnVlCiAgfSwKICAiaW5jbHVkZSI6IFsKICAgICIqKi8qLnZ1ZSIsCiAgICAiKiovKi50cyIKICBdCn0=",
+        "sha256": "99aab6d13099109ab60f2f5c82f60e9b50201007de804ffedfa0a9dd0457ede8"
+      }
+    ],
+    "status": 1,
+    "signal": null,
+    "processError": null,
+    "stdoutBase64": "ewogICJmaWxlcyI6IFsKICAgIHsKICAgICAgImZpbGUiOiAiSnNBcHAudnVlIiwKICAgICAgImRpYWdub3N0aWNzIjogWwogICAgICAgICJlcnJvcjo2OjIwIFtUUzcwMDZdIFBhcmFtZXRlciAncm93JyBpbXBsaWNpdGx5IGhhcyBhbiAnYW55JyB0eXBlLiIsCiAgICAgICAgImVycm9yOjEzOjM5IFtUUzIzMzldIFByb3BlcnR5ICdpZCcgZG9lcyBub3QgZXhpc3Qgb24gdHlwZSAnbmV2ZXInLiAoc291cmNlOiA8bGkgdi1mb3I9XCJyb3cgaW4gcm93c1wiIDprZXk9XCJyb3cuaWRcIiBAY2xpY2s9XCJzZWxlY3RSb3cocm93KVwiPnt7IHJvdy5sYWJlbCB9fTwvbGk+OyBiaW5kaW5nOiAna2V5JykiLAogICAgICAgICJlcnJvcjoxMzo3NCBbVFMyMzM5XSBQcm9wZXJ0eSAnbGFiZWwnIGRvZXMgbm90IGV4aXN0IG9uIHR5cGUgJ25ldmVyJy4gKHNvdXJjZTogPGxpIHYtZm9yPVwicm93IGluIHJvd3NcIiA6a2V5PVwicm93LmlkXCIgQGNsaWNrPVwic2VsZWN0Um93KHJvdylcIj57eyByb3cubGFiZWwgfX08L2xpPikiCiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJmaWxlIjogIlRzQXBwLnZ1ZSIsCiAgICAgICJkaWFnbm9zdGljcyI6IFsKICAgICAgICAiZXJyb3I6NjoyMCBbVFM3MDA2XSBQYXJhbWV0ZXIgJ3JvdycgaW1wbGljaXRseSBoYXMgYW4gJ2FueScgdHlwZS4iLAogICAgICAgICJlcnJvcjoxMzozOSBbVFMyMzM5XSBQcm9wZXJ0eSAnaWQnIGRvZXMgbm90IGV4aXN0IG9uIHR5cGUgJ25ldmVyJy4gKHNvdXJjZTogPGxpIHYtZm9yPVwicm93IGluIHJvd3NcIiA6a2V5PVwicm93LmlkXCIgQGNsaWNrPVwic2VsZWN0Um93KHJvdylcIj57eyByb3cubGFiZWwgfX08L2xpPjsgYmluZGluZzogJ2tleScpIiwKICAgICAgICAiZXJyb3I6MTM6NzQgW1RTMjMzOV0gUHJvcGVydHkgJ2xhYmVsJyBkb2VzIG5vdCBleGlzdCBvbiB0eXBlICduZXZlcicuIChzb3VyY2U6IDxsaSB2LWZvcj1cInJvdyBpbiByb3dzXCIgOmtleT1cInJvdy5pZFwiIEBjbGljaz1cInNlbGVjdFJvdyhyb3cpXCI+e3sgcm93LmxhYmVsIH19PC9saT4pIgogICAgICBdCiAgICB9LAogICAgewogICAgICAiZmlsZSI6ICJoZWxwZXIudHMiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbCiAgICAgICAgImVycm9yOjU6NyBbVFMyMzIyXSBUeXBlICdzdHJpbmcnIGlzIG5vdCBhc3NpZ25hYmxlIHRvIHR5cGUgJ251bWJlcicuIgogICAgICBdCiAgICB9CiAgXSwKICAicHJvZ3JhbXMiOiBbCiAgICB7CiAgICAgICJyb290IjogIi4iLAogICAgICAidHNjb25maWciOiAidHNjb25maWcuanNvbiIsCiAgICAgICJjb21waWxlck9wdGlvbnMiOiB7CiAgICAgICAgImFsbG93SnMiOiB0cnVlLAogICAgICAgICJjaGVja0pzIjogdHJ1ZSwKICAgICAgICAiZXNNb2R1bGVJbnRlcm9wIjogdHJ1ZSwKICAgICAgICAiaXNvbGF0ZWRNb2R1bGVzIjogdHJ1ZSwKICAgICAgICAibGliIjogWwogICAgICAgICAgIkVTTmV4dCIsCiAgICAgICAgICAiRE9NIgogICAgICAgIF0sCiAgICAgICAgIm1vZHVsZSI6ICJFU05leHQiLAogICAgICAgICJtb2R1bGVSZXNvbHV0aW9uIjogImJ1bmRsZXIiLAogICAgICAgICJub0VtaXQiOiB0cnVlLAogICAgICAgICJza2lwTGliQ2hlY2siOiB0cnVlLAogICAgICAgICJzdHJpY3QiOiB0cnVlLAogICAgICAgICJ0YXJnZXQiOiAiRVNOZXh0IiwKICAgICAgICAidHlwZXMiOiBbXQogICAgICB9LAogICAgICAiZmlsZXMiOiBbCiAgICAgICAgIkpzQXBwLnZ1ZSIsCiAgICAgICAgIlRzQXBwLnZ1ZSIsCiAgICAgICAgImhlbHBlci50cyIKICAgICAgXQogICAgfQogIF0sCiAgImVycm9yQ291bnQiOiA3LAogICJ3YXJuaW5nQ291bnQiOiAwLAogICJmaWxlQ291bnQiOiAzCn0K",
+    "stderrBase64": "",
+    "stdoutSha256": "29f70565770bdcee9e0ea2e6ebf1895232b9eebe27379a8f027c9ed35929a314",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "expectedOriginalProductValue": {
+      "files": [
+        {
+          "file": "JsApp.vue",
+          "diagnostics": [
+            "error:6:20 [TS7006] Parameter 'row' implicitly has an 'any' type.",
+            "error:13:39 [TS2339] Property 'id' does not exist on type 'never'. (source: <li v-for=\"row in rows\" :key=\"row.id\" @click=\"selectRow(row)\">{{ row.label }}</li>; binding: 'key')",
+            "error:13:74 [TS2339] Property 'label' does not exist on type 'never'. (source: <li v-for=\"row in rows\" :key=\"row.id\" @click=\"selectRow(row)\">{{ row.label }}</li>)"
+          ]
+        },
+        {
+          "file": "TsApp.vue",
+          "diagnostics": [
+            "error:6:20 [TS7006] Parameter 'row' implicitly has an 'any' type.",
+            "error:13:39 [TS2339] Property 'id' does not exist on type 'never'. (source: <li v-for=\"row in rows\" :key=\"row.id\" @click=\"selectRow(row)\">{{ row.label }}</li>; binding: 'key')",
+            "error:13:74 [TS2339] Property 'label' does not exist on type 'never'. (source: <li v-for=\"row in rows\" :key=\"row.id\" @click=\"selectRow(row)\">{{ row.label }}</li>)"
+          ]
+        },
+        {
+          "file": "helper.ts",
+          "diagnostics": [
+            "error:5:7 [TS2322] Type 'string' is not assignable to type 'number'."
+          ]
+        }
+      ],
+      "errorCount": 7,
+      "warningCount": 0,
+      "fileCount": 3
+    },
+    "actualOriginalProductValue": {
+      "files": [
+        {
+          "file": "JsApp.vue",
+          "diagnostics": [
+            "error:6:20 [TS7006] Parameter 'row' implicitly has an 'any' type.",
+            "error:13:39 [TS2339] Property 'id' does not exist on type 'never'. (source: <li v-for=\"row in rows\" :key=\"row.id\" @click=\"selectRow(row)\">{{ row.label }}</li>; binding: 'key')",
+            "error:13:74 [TS2339] Property 'label' does not exist on type 'never'. (source: <li v-for=\"row in rows\" :key=\"row.id\" @click=\"selectRow(row)\">{{ row.label }}</li>)"
+          ]
+        },
+        {
+          "file": "TsApp.vue",
+          "diagnostics": [
+            "error:6:20 [TS7006] Parameter 'row' implicitly has an 'any' type.",
+            "error:13:39 [TS2339] Property 'id' does not exist on type 'never'. (source: <li v-for=\"row in rows\" :key=\"row.id\" @click=\"selectRow(row)\">{{ row.label }}</li>; binding: 'key')",
+            "error:13:74 [TS2339] Property 'label' does not exist on type 'never'. (source: <li v-for=\"row in rows\" :key=\"row.id\" @click=\"selectRow(row)\">{{ row.label }}</li>)"
+          ]
+        },
+        {
+          "file": "helper.ts",
+          "diagnostics": [
+            "error:5:7 [TS2322] Type 'string' is not assignable to type 'number'."
+          ]
+        }
+      ],
+      "errorCount": 7,
+      "warningCount": 0,
+      "fileCount": 3
+    },
+    "matchesOriginalProductValue": true
+  },
+  {
+    "id": "checkJs: a leading @ts-check pragma opts a single block back in",
+    "command": "/home/runner/_work/vize/vize/target/ci/vize",
+    "args": [
+      "check",
+      "--tsconfig",
+      "tsconfig.json",
+      "--format",
+      "json",
+      "--quiet",
+      "--corsa-path",
+      "/home/runner/_work/vize/vize/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+    ],
+    "cwd": "/tmp/vue-oracle-463bb-47493719228-1/workspaces/check-js-2",
+    "inputs": [
+      {
+        "path": "JsApp.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cD4KLy8gQHRzLWNoZWNrCmltcG9ydCB7IHJlZiB9IGZyb20gJ3Z1ZScKaW1wb3J0IHsgbmVlZHNOdW1iZXIgfSBmcm9tICcuL2hlbHBlcicKCmNvbnN0IHJvd3MgPSByZWYoW10pCmZ1bmN0aW9uIHNlbGVjdFJvdyhyb3cpIHsKICBuZWVkc051bWJlcihyb3cpCn0KPC9zY3JpcHQ+Cgo8dGVtcGxhdGU+CiAgPHVsPgogICAgPGxpIHYtZm9yPSJyb3cgaW4gcm93cyIgOmtleT0icm93LmlkIiBAY2xpY2s9InNlbGVjdFJvdyhyb3cpIj57eyByb3cubGFiZWwgfX08L2xpPgogIDwvdWw+CjwvdGVtcGxhdGU+Cg==",
+        "sha256": "27b294ea5819d36f020f1705716504e3fec83cca038422711c4702d18d5cb2c6"
+      },
+      {
+        "path": "helper.ts",
+        "bytesBase64": "ZXhwb3J0IGZ1bmN0aW9uIG5lZWRzTnVtYmVyKHZhbHVlOiBudW1iZXIpOiBudW1iZXIgewogIHJldHVybiB2YWx1ZSArIDE7Cn0KCmNvbnN0IHdyb25nOiBudW1iZXIgPSAibm90LWEtbnVtYmVyIjsKZXhwb3J0IGNvbnN0IGV4cG9ydGVkID0gd3Jvbmc7Cg==",
+        "sha256": "0958eeff995f9207883baad8b2e11fd20d9916ac1285777273abd803c8a7764f"
+      },
+      {
+        "path": "package.json",
+        "bytesBase64": "eyJuYW1lIjoidml6ZS1qYXZhc2NyaXB0LXNmYy1jaGVja2pzIiwicHJpdmF0ZSI6dHJ1ZSwidHlwZSI6Im1vZHVsZSJ9",
+        "sha256": "16db6b8ae7b9aff1353bc6aeb84df69d3859a2ab4fa7759889aed7a553725d0b"
+      },
+      {
+        "path": "tsconfig.json",
+        "bytesBase64": "ewogICJjb21waWxlck9wdGlvbnMiOiB7CiAgICAiZXNNb2R1bGVJbnRlcm9wIjogdHJ1ZSwKICAgICJpc29sYXRlZE1vZHVsZXMiOiB0cnVlLAogICAgImxpYiI6IFsKICAgICAgIkVTTmV4dCIsCiAgICAgICJET00iCiAgICBdLAogICAgIm1vZHVsZSI6ICJFU05leHQiLAogICAgIm1vZHVsZVJlc29sdXRpb24iOiAiYnVuZGxlciIsCiAgICAibm9FbWl0IjogdHJ1ZSwKICAgICJza2lwTGliQ2hlY2siOiB0cnVlLAogICAgInN0cmljdCI6IHRydWUsCiAgICAidGFyZ2V0IjogIkVTTmV4dCIsCiAgICAidHlwZXMiOiBbXQogIH0sCiAgInZ1ZUNvbXBpbGVyT3B0aW9ucyI6IHsKICAgICJzdHJpY3RUZW1wbGF0ZXMiOiB0cnVlCiAgfSwKICAiaW5jbHVkZSI6IFsKICAgICIqKi8qLnZ1ZSIsCiAgICAiKiovKi50cyIKICBdCn0=",
+        "sha256": "a767da2b6820acf73ca14acedbf416728ea909c2a017468c9108f6edea39965c"
+      }
+    ],
+    "status": 1,
+    "signal": null,
+    "processError": null,
+    "stdoutBase64": "ewogICJmaWxlcyI6IFsKICAgIHsKICAgICAgImZpbGUiOiAiSnNBcHAudnVlIiwKICAgICAgImRpYWdub3N0aWNzIjogWwogICAgICAgICJlcnJvcjo3OjIwIFtUUzcwMDZdIFBhcmFtZXRlciAncm93JyBpbXBsaWNpdGx5IGhhcyBhbiAnYW55JyB0eXBlLiIsCiAgICAgICAgImVycm9yOjE0OjM5IFtUUzIzMzldIFByb3BlcnR5ICdpZCcgZG9lcyBub3QgZXhpc3Qgb24gdHlwZSAnbmV2ZXInLiAoc291cmNlOiA8bGkgdi1mb3I9XCJyb3cgaW4gcm93c1wiIDprZXk9XCJyb3cuaWRcIiBAY2xpY2s9XCJzZWxlY3RSb3cocm93KVwiPnt7IHJvdy5sYWJlbCB9fTwvbGk+OyBiaW5kaW5nOiAna2V5JykiLAogICAgICAgICJlcnJvcjoxNDo3NCBbVFMyMzM5XSBQcm9wZXJ0eSAnbGFiZWwnIGRvZXMgbm90IGV4aXN0IG9uIHR5cGUgJ25ldmVyJy4gKHNvdXJjZTogPGxpIHYtZm9yPVwicm93IGluIHJvd3NcIiA6a2V5PVwicm93LmlkXCIgQGNsaWNrPVwic2VsZWN0Um93KHJvdylcIj57eyByb3cubGFiZWwgfX08L2xpPikiCiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJmaWxlIjogImhlbHBlci50cyIsCiAgICAgICJkaWFnbm9zdGljcyI6IFsKICAgICAgICAiZXJyb3I6NTo3IFtUUzIzMjJdIFR5cGUgJ3N0cmluZycgaXMgbm90IGFzc2lnbmFibGUgdG8gdHlwZSAnbnVtYmVyJy4iCiAgICAgIF0KICAgIH0KICBdLAogICJwcm9ncmFtcyI6IFsKICAgIHsKICAgICAgInJvb3QiOiAiLiIsCiAgICAgICJ0c2NvbmZpZyI6ICJ0c2NvbmZpZy5qc29uIiwKICAgICAgImNvbXBpbGVyT3B0aW9ucyI6IHsKICAgICAgICAiZXNNb2R1bGVJbnRlcm9wIjogdHJ1ZSwKICAgICAgICAiaXNvbGF0ZWRNb2R1bGVzIjogdHJ1ZSwKICAgICAgICAibGliIjogWwogICAgICAgICAgIkVTTmV4dCIsCiAgICAgICAgICAiRE9NIgogICAgICAgIF0sCiAgICAgICAgIm1vZHVsZSI6ICJFU05leHQiLAogICAgICAgICJtb2R1bGVSZXNvbHV0aW9uIjogImJ1bmRsZXIiLAogICAgICAgICJub0VtaXQiOiB0cnVlLAogICAgICAgICJza2lwTGliQ2hlY2siOiB0cnVlLAogICAgICAgICJzdHJpY3QiOiB0cnVlLAogICAgICAgICJ0YXJnZXQiOiAiRVNOZXh0IiwKICAgICAgICAidHlwZXMiOiBbXQogICAgICB9LAogICAgICAiZmlsZXMiOiBbCiAgICAgICAgIkpzQXBwLnZ1ZSIsCiAgICAgICAgImhlbHBlci50cyIKICAgICAgXQogICAgfQogIF0sCiAgImVycm9yQ291bnQiOiA0LAogICJ3YXJuaW5nQ291bnQiOiAwLAogICJmaWxlQ291bnQiOiAyCn0K",
+    "stderrBase64": "",
+    "stdoutSha256": "b6ca0414352e36314bb1960ba03d8843587210619d38c6d2247db08141089dad",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "expectedOriginalProductValue": {
+      "files": [
+        {
+          "file": "JsApp.vue",
+          "diagnostics": [
+            "error:7:20 [TS7006] Parameter 'row' implicitly has an 'any' type.",
+            "error:14:39 [TS2339] Property 'id' does not exist on type 'never'. (source: <li v-for=\"row in rows\" :key=\"row.id\" @click=\"selectRow(row)\">{{ row.label }}</li>; binding: 'key')",
+            "error:14:74 [TS2339] Property 'label' does not exist on type 'never'. (source: <li v-for=\"row in rows\" :key=\"row.id\" @click=\"selectRow(row)\">{{ row.label }}</li>)"
+          ]
+        },
+        {
+          "file": "helper.ts",
+          "diagnostics": [
+            "error:5:7 [TS2322] Type 'string' is not assignable to type 'number'."
+          ]
+        }
+      ],
+      "errorCount": 4,
+      "warningCount": 0,
+      "fileCount": 2
+    },
+    "actualOriginalProductValue": {
+      "files": [
+        {
+          "file": "JsApp.vue",
+          "diagnostics": [
+            "error:7:20 [TS7006] Parameter 'row' implicitly has an 'any' type.",
+            "error:14:39 [TS2339] Property 'id' does not exist on type 'never'. (source: <li v-for=\"row in rows\" :key=\"row.id\" @click=\"selectRow(row)\">{{ row.label }}</li>; binding: 'key')",
+            "error:14:74 [TS2339] Property 'label' does not exist on type 'never'. (source: <li v-for=\"row in rows\" :key=\"row.id\" @click=\"selectRow(row)\">{{ row.label }}</li>)"
+          ]
+        },
+        {
+          "file": "helper.ts",
+          "diagnostics": [
+            "error:5:7 [TS2322] Type 'string' is not assignable to type 'number'."
+          ]
+        }
+      ],
+      "errorCount": 4,
+      "warningCount": 0,
+      "fileCount": 2
+    },
+    "matchesOriginalProductValue": true
+  },
+  {
+    "id": "checkJs: a script-less SFC stays checked",
+    "command": "/home/runner/_work/vize/vize/target/ci/vize",
+    "args": [
+      "check",
+      "--tsconfig",
+      "tsconfig.json",
+      "--format",
+      "json",
+      "--quiet",
+      "--corsa-path",
+      "/home/runner/_work/vize/vize/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+    ],
+    "cwd": "/tmp/vue-oracle-463bb-47493719228-1/workspaces/check-js-3",
+    "inputs": [
+      {
+        "path": "TemplateOnly.vue",
+        "bytesBase64": "PHRlbXBsYXRlPgogIDxidXR0b24gdHlwZT0iYnV0dG9uIiA6ZGlzYWJsZWQ9Iid5ZXMnIj5nbzwvYnV0dG9uPgo8L3RlbXBsYXRlPgo=",
+        "sha256": "c4042be5d488080d4683f42db147769daabd4f81aedf5f8a5c73abe3f516b90a"
+      },
+      {
+        "path": "package.json",
+        "bytesBase64": "eyJuYW1lIjoidml6ZS1qYXZhc2NyaXB0LXNmYy1jaGVja2pzIiwicHJpdmF0ZSI6dHJ1ZSwidHlwZSI6Im1vZHVsZSJ9",
+        "sha256": "16db6b8ae7b9aff1353bc6aeb84df69d3859a2ab4fa7759889aed7a553725d0b"
+      },
+      {
+        "path": "tsconfig.json",
+        "bytesBase64": "ewogICJjb21waWxlck9wdGlvbnMiOiB7CiAgICAiZXNNb2R1bGVJbnRlcm9wIjogdHJ1ZSwKICAgICJpc29sYXRlZE1vZHVsZXMiOiB0cnVlLAogICAgImxpYiI6IFsKICAgICAgIkVTTmV4dCIsCiAgICAgICJET00iCiAgICBdLAogICAgIm1vZHVsZSI6ICJFU05leHQiLAogICAgIm1vZHVsZVJlc29sdXRpb24iOiAiYnVuZGxlciIsCiAgICAibm9FbWl0IjogdHJ1ZSwKICAgICJza2lwTGliQ2hlY2siOiB0cnVlLAogICAgInN0cmljdCI6IHRydWUsCiAgICAidGFyZ2V0IjogIkVTTmV4dCIsCiAgICAidHlwZXMiOiBbXQogIH0sCiAgInZ1ZUNvbXBpbGVyT3B0aW9ucyI6IHsKICAgICJzdHJpY3RUZW1wbGF0ZXMiOiB0cnVlCiAgfSwKICAiaW5jbHVkZSI6IFsKICAgICIqKi8qLnZ1ZSIsCiAgICAiKiovKi50cyIKICBdCn0=",
+        "sha256": "a767da2b6820acf73ca14acedbf416728ea909c2a017468c9108f6edea39965c"
+      }
+    ],
+    "status": 1,
+    "signal": null,
+    "processError": null,
+    "stdoutBase64": "ewogICJmaWxlcyI6IFsKICAgIHsKICAgICAgImZpbGUiOiAiVGVtcGxhdGVPbmx5LnZ1ZSIsCiAgICAgICJkaWFnbm9zdGljcyI6IFsKICAgICAgICAiZXJyb3I6MjoyNiBbVFMyMzIyXSBUeXBlICdcInllc1wiJyBpcyBub3QgYXNzaWduYWJsZSB0byB0eXBlICdCb29sZWFuaXNoIHwgdW5kZWZpbmVkJy4gKHNvdXJjZTogPGJ1dHRvbiB0eXBlPVwiYnV0dG9uXCIgOmRpc2FibGVkPVwiJ3llcydcIj5nbzwvYnV0dG9uPjsgYmluZGluZzogJ2Rpc2FibGVkJykiCiAgICAgIF0KICAgIH0KICBdLAogICJwcm9ncmFtcyI6IFsKICAgIHsKICAgICAgInJvb3QiOiAiLiIsCiAgICAgICJ0c2NvbmZpZyI6ICJ0c2NvbmZpZy5qc29uIiwKICAgICAgImNvbXBpbGVyT3B0aW9ucyI6IHsKICAgICAgICAiZXNNb2R1bGVJbnRlcm9wIjogdHJ1ZSwKICAgICAgICAiaXNvbGF0ZWRNb2R1bGVzIjogdHJ1ZSwKICAgICAgICAibGliIjogWwogICAgICAgICAgIkVTTmV4dCIsCiAgICAgICAgICAiRE9NIgogICAgICAgIF0sCiAgICAgICAgIm1vZHVsZSI6ICJFU05leHQiLAogICAgICAgICJtb2R1bGVSZXNvbHV0aW9uIjogImJ1bmRsZXIiLAogICAgICAgICJub0VtaXQiOiB0cnVlLAogICAgICAgICJza2lwTGliQ2hlY2siOiB0cnVlLAogICAgICAgICJzdHJpY3QiOiB0cnVlLAogICAgICAgICJ0YXJnZXQiOiAiRVNOZXh0IiwKICAgICAgICAidHlwZXMiOiBbXQogICAgICB9LAogICAgICAiZmlsZXMiOiBbCiAgICAgICAgIlRlbXBsYXRlT25seS52dWUiCiAgICAgIF0KICAgIH0KICBdLAogICJlcnJvckNvdW50IjogMSwKICAid2FybmluZ0NvdW50IjogMCwKICAiZmlsZUNvdW50IjogMQp9Cg==",
+    "stderrBase64": "",
+    "stdoutSha256": "14a2110fee2c2ad6b42bb50383f372b7a5d34d99fefe5d5ec119de8325582c87",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "expectedOriginalProductValue": {
+      "files": [
+        {
+          "file": "TemplateOnly.vue",
+          "diagnostics": [
+            "error:2:26 [TS2322] Type '\"yes\"' is not assignable to type 'Booleanish | undefined'. (source: <button type=\"button\" :disabled=\"'yes'\">go</button>; binding: 'disabled')"
+          ]
+        }
+      ],
+      "errorCount": 1,
+      "warningCount": 0,
+      "fileCount": 1
+    },
+    "actualOriginalProductValue": {
+      "files": [
+        {
+          "file": "TemplateOnly.vue",
+          "diagnostics": [
+            "error:2:26 [TS2322] Type '\"yes\"' is not assignable to type 'Booleanish | undefined'. (source: <button type=\"button\" :disabled=\"'yes'\">go</button>; binding: 'disabled')"
+          ]
+        }
+      ],
+      "errorCount": 1,
+      "warningCount": 0,
+      "fileCount": 1
+    },
+    "matchesOriginalProductValue": true
+  },
+  {
+    "id": "templateRef explicit: clean",
+    "command": "/home/runner/_work/vize/vize/target/ci/vize",
+    "args": [
+      "check",
+      "src",
+      "--tsconfig",
+      "tsconfig.json",
+      "--format",
+      "json",
+      "--quiet",
+      "--corsa-path",
+      "/home/runner/_work/vize/vize/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+    ],
+    "cwd": "/tmp/vue-oracle-463bb-47493719228-1/workspaces/template-ref-unwrap-explicit-26186",
+    "inputs": [
+      {
+        "path": "src/App.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCBDaGlsZCBmcm9tICcuL0NoaWxkLnZ1ZScKaW1wb3J0IHsgT1BUSU9OLCBjdXJyZW50VXNlciwgZHJhZnROYW1lLCBmbGFnLCBtZWRpYUxpc3QsIG51bGxhYmxlVXNlciwgcmVhZG9ubHlDb3VudCwgc2hhbGxvd0xpc3QsIHVuaW9uVmFsdWUgfSBmcm9tICcuL2NvbXBvc2FibGVzJwpjb25zdCBzY3JpcHRPbmx5Q291bnQgPSBtZWRpYUxpc3QudmFsdWUubGVuZ3RoCjwvc2NyaXB0PgoKPHRlbXBsYXRlPgogIDxkaXY+e3sgbWVkaWFMaXN0Lmxlbmd0aCB9fTwvZGl2PgogIDxkaXY+e3sgbWVkaWFMaXN0WzBdPy51cmwgfX08L2Rpdj4KICA8ZGl2Pnt7IGN1cnJlbnRVc2VyPy5hY2NvdW50LmlkIH19PC9kaXY+CiAgPGRpdj57eyBjdXJyZW50VXNlcj8udG9rZW4gfX08L2Rpdj4KICA8ZGl2IHYtaWY9ImRyYWZ0TmFtZSA9PT0gJ2RyYWZ0JyI+bmFtZWQ8L2Rpdj4KICA8ZGl2Pnt7IHNoYWxsb3dMaXN0Lmxlbmd0aCB9fTwvZGl2PgogIDxkaXY+e3sgcmVhZG9ubHlDb3VudCArIDEgfX08L2Rpdj4KICA8ZGl2Pnt7IG51bGxhYmxlVXNlcj8uc2VydmVyIH19PC9kaXY+CiAgPGRpdj57eyB1bmlvblZhbHVlIH19PC9kaXY+CiAgPGRpdj57eyBPUFRJT04udmFsdWUgfX08L2Rpdj4KICA8ZGl2Pnt7IHNjcmlwdE9ubHlDb3VudCB9fTwvZGl2PgogIDxkaXYgdi1pZj0iZmxhZyI+b248L2Rpdj4KICA8ZGl2IHYtZm9yPSJpdGVtIGluIG1lZGlhTGlzdCIgOmtleT0iaXRlbS5pZCI+e3sgaXRlbS51cmwgfX08L2Rpdj4KICA8aW5wdXQgdi1tb2RlbD0iZHJhZnROYW1lIj4KICA8YnV0dG9uIEBjbGljaz0iZmxhZyA9ICFmbGFnIj50b2dnbGU8L2J1dHRvbj4KICA8Q2hpbGQgOml0ZW1zPSJtZWRpYUxpc3QiIDpsYWJlbD0iZHJhZnROYW1lIiA6Y291bnQ9InJlYWRvbmx5Q291bnQiIC8+CjwvdGVtcGxhdGU+Cg==",
+        "sha256": "fdeb4b9554c77d674017affff221e9e6409623fb034363ba180b811f2429f104"
+      },
+      {
+        "path": "src/Child.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCB0eXBlIHsgTWVkaWEgfSBmcm9tICcuL2NvbXBvc2FibGVzJwoKZGVmaW5lUHJvcHM8eyBpdGVtczogTWVkaWFbXTsgbGFiZWw6IHN0cmluZzsgY291bnQ6IG51bWJlciB9PigpCjwvc2NyaXB0PgoKPHRlbXBsYXRlPgogIDxkaXYgLz4KPC90ZW1wbGF0ZT4K",
+        "sha256": "6a43d77ee56eba75060563cadf6cacd7fb90f8ec16119df8cb2a3294bccb8279"
+      },
+      {
+        "path": "src/composables.ts",
+        "bytesBase64": "aW1wb3J0IHsKICBjb21wdXRlZCwKICByZWFkb25seSwKICByZWYsCiAgc2hhbGxvd1JlZiwKICB0eXBlIENvbXB1dGVkUmVmLAogIHR5cGUgUmVmLAogIHR5cGUgU2hhbGxvd1JlZiwKICB0eXBlIFdyaXRhYmxlQ29tcHV0ZWRSZWYsCn0gZnJvbSAndnVlJwoKZXhwb3J0IGludGVyZmFjZSBNZWRpYSB7IGlkOiBzdHJpbmc7IHVybDogc3RyaW5nIH0KZXhwb3J0IGludGVyZmFjZSBVc2VyTG9naW4geyBhY2NvdW50OiB7IGlkOiBzdHJpbmcgfTsgc2VydmVyOiBzdHJpbmc7IHRva2VuPzogc3RyaW5nIH0KCmV4cG9ydCBjb25zdCBtZWRpYUxpc3Q6IFJlZjxNZWRpYVtdPiA9IHJlZihbXSkKZXhwb3J0IGNvbnN0IGN1cnJlbnRVc2VyOiBDb21wdXRlZFJlZjxVc2VyTG9naW4gfCB1bmRlZmluZWQ+ID0gY29tcHV0ZWQoKCkgPT4gdW5kZWZpbmVkKQpleHBvcnQgY29uc3QgZHJhZnROYW1lOiBXcml0YWJsZUNvbXB1dGVkUmVmPHN0cmluZz4gPSBjb21wdXRlZCh7IGdldDogKCkgPT4gJ2RyYWZ0Jywgc2V0OiAoKSA9PiB7fSB9KQpleHBvcnQgY29uc3Qgc2hhbGxvd0xpc3Q6IFNoYWxsb3dSZWY8TWVkaWFbXT4gPSBzaGFsbG93UmVmKFtdKQpleHBvcnQgY29uc3QgcmVhZG9ubHlDb3VudCA9IHJlYWRvbmx5KHJlZigwKSkKZXhwb3J0IGNvbnN0IG51bGxhYmxlVXNlcjogUmVmPFVzZXJMb2dpbiB8IG51bGw+ID0gcmVmKG51bGwpCmV4cG9ydCBjb25zdCB1bmlvblZhbHVlOiBSZWY8c3RyaW5nIHwgbnVtYmVyPiA9IHJlZignYScpCmV4cG9ydCBjb25zdCBmbGFnID0gcmVmKGZhbHNlKQoKLy8gTm90IGEgcmVmOiBhIHBsYWluIGNvbnN0YW50IHRoYXQgbWVyZWx5IGhhcyBhIGB2YWx1ZWAgcHJvcGVydHkgKCMzNzY3KS4KZXhwb3J0IGNvbnN0IE9QVElPTiA9IHsgdGV4dDogJ0xvZ2luIGluZm8nLCB2YWx1ZTogJ0xPR0lOX0lORk8nIH0gYXMgY29uc3QK",
+        "sha256": "18bae2cd5247b50877a158578df00caa622520c9967a0b97396249d314496ce1"
+      },
+      {
+        "path": "tsconfig.json",
+        "bytesBase64": "ewogICJjb21waWxlck9wdGlvbnMiOiB7CiAgICAibGliIjogWwogICAgICAiRVMyMDIyIiwKICAgICAgIkRPTSIsCiAgICAgICJET00uSXRlcmFibGUiCiAgICBdLAogICAgIm1vZHVsZSI6ICJFU05leHQiLAogICAgIm1vZHVsZVJlc29sdXRpb24iOiAiYnVuZGxlciIsCiAgICAibm9FbWl0IjogdHJ1ZSwKICAgICJza2lwTGliQ2hlY2siOiB0cnVlLAogICAgInN0cmljdCI6IHRydWUsCiAgICAidGFyZ2V0IjogIkVTMjAyMiIKICB9LAogICJpbmNsdWRlIjogWwogICAgInNyYy8qKi8qLnRzIiwKICAgICJzcmMvKiovKi52dWUiCiAgXQp9Cg==",
+        "sha256": "e8b752a0d90a602ff5918be6529a89d4fe3afdf1e72004f9aad3e0d0191bd0c1"
+      }
+    ],
+    "status": 0,
+    "signal": null,
+    "processError": null,
+    "stdoutBase64": "ewogICJmaWxlcyI6IFsKICAgIHsKICAgICAgImZpbGUiOiAic3JjL0FwcC52dWUiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbXQogICAgfSwKICAgIHsKICAgICAgImZpbGUiOiAic3JjL0NoaWxkLnZ1ZSIsCiAgICAgICJkaWFnbm9zdGljcyI6IFtdCiAgICB9LAogICAgewogICAgICAiZmlsZSI6ICJzcmMvY29tcG9zYWJsZXMudHMiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbXQogICAgfQogIF0sCiAgInByb2dyYW1zIjogWwogICAgewogICAgICAicm9vdCI6ICIuIiwKICAgICAgInRzY29uZmlnIjogInRzY29uZmlnLmpzb24iLAogICAgICAiY29tcGlsZXJPcHRpb25zIjogewogICAgICAgICJsaWIiOiBbCiAgICAgICAgICAiRVMyMDIyIiwKICAgICAgICAgICJET00iLAogICAgICAgICAgIkRPTS5JdGVyYWJsZSIKICAgICAgICBdLAogICAgICAgICJtb2R1bGUiOiAiRVNOZXh0IiwKICAgICAgICAibW9kdWxlUmVzb2x1dGlvbiI6ICJidW5kbGVyIiwKICAgICAgICAibm9FbWl0IjogdHJ1ZSwKICAgICAgICAic2tpcExpYkNoZWNrIjogdHJ1ZSwKICAgICAgICAic3RyaWN0IjogdHJ1ZSwKICAgICAgICAidGFyZ2V0IjogIkVTMjAyMiIKICAgICAgfSwKICAgICAgImZpbGVzIjogWwogICAgICAgICJzcmMvQXBwLnZ1ZSIsCiAgICAgICAgInNyYy9DaGlsZC52dWUiLAogICAgICAgICJzcmMvY29tcG9zYWJsZXMudHMiCiAgICAgIF0KICAgIH0KICBdLAogICJlcnJvckNvdW50IjogMCwKICAid2FybmluZ0NvdW50IjogMCwKICAiZmlsZUNvdW50IjogMwp9Cg==",
+    "stderrBase64": "",
+    "stdoutSha256": "151c3d53e492cc7b062037035be839be4adc0c5694a731fb057df987bfeb51e6",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "expectedOriginalProductValue": [],
+    "actualOriginalProductValue": [],
+    "matchesOriginalProductValue": true
+  },
+  {
+    "id": "templateRef auto: clean",
+    "command": "/home/runner/_work/vize/vize/target/ci/vize",
+    "args": [
+      "check",
+      "src",
+      "--tsconfig",
+      "tsconfig.json",
+      "--format",
+      "json",
+      "--quiet",
+      "--corsa-path",
+      "/home/runner/_work/vize/vize/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+    ],
+    "cwd": "/tmp/vue-oracle-463bb-47493719228-1/workspaces/template-ref-unwrap-auto-26186",
+    "inputs": [
+      {
+        "path": ".nuxt/tsconfig.json",
+        "bytesBase64": "ewogICJjb21waWxlck9wdGlvbnMiOiB7CiAgICAibGliIjogWwogICAgICAiRVMyMDIyIiwKICAgICAgIkRPTSIsCiAgICAgICJET00uSXRlcmFibGUiCiAgICBdLAogICAgIm1vZHVsZSI6ICJFU05leHQiLAogICAgIm1vZHVsZVJlc29sdXRpb24iOiAiYnVuZGxlciIsCiAgICAibm9FbWl0IjogdHJ1ZSwKICAgICJza2lwTGliQ2hlY2siOiB0cnVlLAogICAgInN0cmljdCI6IHRydWUsCiAgICAidGFyZ2V0IjogIkVTMjAyMiIKICB9LAogICJpbmNsdWRlIjogWwogICAgIi4uL3NyYy8qKi8qLnRzIiwKICAgICIuLi9zcmMvKiovKi52dWUiLAogICAgIi4vdHlwZXMvaW1wb3J0cy5kLnRzIgogIF0KfQo=",
+        "sha256": "7f4417a982153738145a1b7d58b07fdfc3bac90d1144809a7c7ede8c9d61ac86"
+      },
+      {
+        "path": ".nuxt/types/imports.d.ts",
+        "bytesBase64": "Ly8gR2VuZXJhdGVkIGJ5IG51eHQKZXhwb3J0IHt9CmRlY2xhcmUgZ2xvYmFsIHsKICBjb25zdCBPUFRJT046IHR5cGVvZiBpbXBvcnQoJy4uLy4uL3NyYy9jb21wb3NhYmxlcycpWydPUFRJT04nXQogIGNvbnN0IGN1cnJlbnRVc2VyOiB0eXBlb2YgaW1wb3J0KCcuLi8uLi9zcmMvY29tcG9zYWJsZXMnKVsnY3VycmVudFVzZXInXQogIGNvbnN0IGRyYWZ0TmFtZTogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ2RyYWZ0TmFtZSddCiAgY29uc3QgZmxhZzogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ2ZsYWcnXQogIGNvbnN0IG1lZGlhTGlzdDogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ21lZGlhTGlzdCddCiAgY29uc3QgbnVsbGFibGVVc2VyOiB0eXBlb2YgaW1wb3J0KCcuLi8uLi9zcmMvY29tcG9zYWJsZXMnKVsnbnVsbGFibGVVc2VyJ10KICBjb25zdCByZWFkb25seUNvdW50OiB0eXBlb2YgaW1wb3J0KCcuLi8uLi9zcmMvY29tcG9zYWJsZXMnKVsncmVhZG9ubHlDb3VudCddCiAgY29uc3Qgc2hhbGxvd0xpc3Q6IHR5cGVvZiBpbXBvcnQoJy4uLy4uL3NyYy9jb21wb3NhYmxlcycpWydzaGFsbG93TGlzdCddCiAgY29uc3QgdW5pb25WYWx1ZTogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ3VuaW9uVmFsdWUnXQp9Cg==",
+        "sha256": "f97aab02396e61efe45ff5eb91861d499bbdd6a93e913246e09c39c59aa09d28"
+      },
+      {
+        "path": "nuxt.config.ts",
+        "bytesBase64": "ZXhwb3J0IGRlZmF1bHQge30K",
+        "sha256": "fc00d19bc94e10c24f07bd9be1c2bb24d4978856963c5a68745338ecbf131dfc"
+      },
+      {
+        "path": "src/App.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCBDaGlsZCBmcm9tICcuL0NoaWxkLnZ1ZScKLy8gQXV0by1pbXBvcnRlZDogT1BUSU9OIGN1cnJlbnRVc2VyIGRyYWZ0TmFtZSBmbGFnIG1lZGlhTGlzdCBudWxsYWJsZVVzZXIgcmVhZG9ubHlDb3VudCBzaGFsbG93TGlzdCB1bmlvblZhbHVlCmNvbnN0IHNjcmlwdE9ubHlDb3VudCA9IG1lZGlhTGlzdC52YWx1ZS5sZW5ndGgKPC9zY3JpcHQ+Cgo8dGVtcGxhdGU+CiAgPGRpdj57eyBtZWRpYUxpc3QubGVuZ3RoIH19PC9kaXY+CiAgPGRpdj57eyBtZWRpYUxpc3RbMF0/LnVybCB9fTwvZGl2PgogIDxkaXY+e3sgY3VycmVudFVzZXI/LmFjY291bnQuaWQgfX08L2Rpdj4KICA8ZGl2Pnt7IGN1cnJlbnRVc2VyPy50b2tlbiB9fTwvZGl2PgogIDxkaXYgdi1pZj0iZHJhZnROYW1lID09PSAnZHJhZnQnIj5uYW1lZDwvZGl2PgogIDxkaXY+e3sgc2hhbGxvd0xpc3QubGVuZ3RoIH19PC9kaXY+CiAgPGRpdj57eyByZWFkb25seUNvdW50ICsgMSB9fTwvZGl2PgogIDxkaXY+e3sgbnVsbGFibGVVc2VyPy5zZXJ2ZXIgfX08L2Rpdj4KICA8ZGl2Pnt7IHVuaW9uVmFsdWUgfX08L2Rpdj4KICA8ZGl2Pnt7IE9QVElPTi52YWx1ZSB9fTwvZGl2PgogIDxkaXY+e3sgc2NyaXB0T25seUNvdW50IH19PC9kaXY+CiAgPGRpdiB2LWlmPSJmbGFnIj5vbjwvZGl2PgogIDxkaXYgdi1mb3I9Iml0ZW0gaW4gbWVkaWFMaXN0IiA6a2V5PSJpdGVtLmlkIj57eyBpdGVtLnVybCB9fTwvZGl2PgogIDxpbnB1dCB2LW1vZGVsPSJkcmFmdE5hbWUiPgogIDxidXR0b24gQGNsaWNrPSJmbGFnID0gIWZsYWciPnRvZ2dsZTwvYnV0dG9uPgogIDxDaGlsZCA6aXRlbXM9Im1lZGlhTGlzdCIgOmxhYmVsPSJkcmFmdE5hbWUiIDpjb3VudD0icmVhZG9ubHlDb3VudCIgLz4KPC90ZW1wbGF0ZT4K",
+        "sha256": "e7aeca328ad15606300a1f500ca3ad570398b0d66c3039a67c10c5a4c97dcfe3"
+      },
+      {
+        "path": "src/Child.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCB0eXBlIHsgTWVkaWEgfSBmcm9tICcuL2NvbXBvc2FibGVzJwoKZGVmaW5lUHJvcHM8eyBpdGVtczogTWVkaWFbXTsgbGFiZWw6IHN0cmluZzsgY291bnQ6IG51bWJlciB9PigpCjwvc2NyaXB0PgoKPHRlbXBsYXRlPgogIDxkaXYgLz4KPC90ZW1wbGF0ZT4K",
+        "sha256": "6a43d77ee56eba75060563cadf6cacd7fb90f8ec16119df8cb2a3294bccb8279"
+      },
+      {
+        "path": "src/composables.ts",
+        "bytesBase64": "aW1wb3J0IHsKICBjb21wdXRlZCwKICByZWFkb25seSwKICByZWYsCiAgc2hhbGxvd1JlZiwKICB0eXBlIENvbXB1dGVkUmVmLAogIHR5cGUgUmVmLAogIHR5cGUgU2hhbGxvd1JlZiwKICB0eXBlIFdyaXRhYmxlQ29tcHV0ZWRSZWYsCn0gZnJvbSAndnVlJwoKZXhwb3J0IGludGVyZmFjZSBNZWRpYSB7IGlkOiBzdHJpbmc7IHVybDogc3RyaW5nIH0KZXhwb3J0IGludGVyZmFjZSBVc2VyTG9naW4geyBhY2NvdW50OiB7IGlkOiBzdHJpbmcgfTsgc2VydmVyOiBzdHJpbmc7IHRva2VuPzogc3RyaW5nIH0KCmV4cG9ydCBjb25zdCBtZWRpYUxpc3Q6IFJlZjxNZWRpYVtdPiA9IHJlZihbXSkKZXhwb3J0IGNvbnN0IGN1cnJlbnRVc2VyOiBDb21wdXRlZFJlZjxVc2VyTG9naW4gfCB1bmRlZmluZWQ+ID0gY29tcHV0ZWQoKCkgPT4gdW5kZWZpbmVkKQpleHBvcnQgY29uc3QgZHJhZnROYW1lOiBXcml0YWJsZUNvbXB1dGVkUmVmPHN0cmluZz4gPSBjb21wdXRlZCh7IGdldDogKCkgPT4gJ2RyYWZ0Jywgc2V0OiAoKSA9PiB7fSB9KQpleHBvcnQgY29uc3Qgc2hhbGxvd0xpc3Q6IFNoYWxsb3dSZWY8TWVkaWFbXT4gPSBzaGFsbG93UmVmKFtdKQpleHBvcnQgY29uc3QgcmVhZG9ubHlDb3VudCA9IHJlYWRvbmx5KHJlZigwKSkKZXhwb3J0IGNvbnN0IG51bGxhYmxlVXNlcjogUmVmPFVzZXJMb2dpbiB8IG51bGw+ID0gcmVmKG51bGwpCmV4cG9ydCBjb25zdCB1bmlvblZhbHVlOiBSZWY8c3RyaW5nIHwgbnVtYmVyPiA9IHJlZignYScpCmV4cG9ydCBjb25zdCBmbGFnID0gcmVmKGZhbHNlKQoKLy8gTm90IGEgcmVmOiBhIHBsYWluIGNvbnN0YW50IHRoYXQgbWVyZWx5IGhhcyBhIGB2YWx1ZWAgcHJvcGVydHkgKCMzNzY3KS4KZXhwb3J0IGNvbnN0IE9QVElPTiA9IHsgdGV4dDogJ0xvZ2luIGluZm8nLCB2YWx1ZTogJ0xPR0lOX0lORk8nIH0gYXMgY29uc3QK",
+        "sha256": "18bae2cd5247b50877a158578df00caa622520c9967a0b97396249d314496ce1"
+      },
+      {
+        "path": "tsconfig.json",
+        "bytesBase64": "ewogICJleHRlbmRzIjogIi4vLm51eHQvdHNjb25maWcuanNvbiIKfQo=",
+        "sha256": "56f5b528cc102a257b71c01305f8b1456762d85793bd610bf613f2d7c3e1fc84"
+      }
+    ],
+    "status": 0,
+    "signal": null,
+    "processError": null,
+    "stdoutBase64": "ewogICJmaWxlcyI6IFsKICAgIHsKICAgICAgImZpbGUiOiAic3JjL0FwcC52dWUiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbXQogICAgfSwKICAgIHsKICAgICAgImZpbGUiOiAic3JjL0NoaWxkLnZ1ZSIsCiAgICAgICJkaWFnbm9zdGljcyI6IFtdCiAgICB9LAogICAgewogICAgICAiZmlsZSI6ICJzcmMvY29tcG9zYWJsZXMudHMiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbXQogICAgfQogIF0sCiAgInByb2dyYW1zIjogWwogICAgewogICAgICAicm9vdCI6ICIuIiwKICAgICAgInRzY29uZmlnIjogInRzY29uZmlnLmpzb24iLAogICAgICAiY29tcGlsZXJPcHRpb25zIjogewogICAgICAgICJsaWIiOiBbCiAgICAgICAgICAiRVMyMDIyIiwKICAgICAgICAgICJET00iLAogICAgICAgICAgIkRPTS5JdGVyYWJsZSIKICAgICAgICBdLAogICAgICAgICJtb2R1bGUiOiAiRVNOZXh0IiwKICAgICAgICAibW9kdWxlUmVzb2x1dGlvbiI6ICJidW5kbGVyIiwKICAgICAgICAibm9FbWl0IjogdHJ1ZSwKICAgICAgICAic2tpcExpYkNoZWNrIjogdHJ1ZSwKICAgICAgICAic3RyaWN0IjogdHJ1ZSwKICAgICAgICAidGFyZ2V0IjogIkVTMjAyMiIKICAgICAgfSwKICAgICAgImZpbGVzIjogWwogICAgICAgICJzcmMvQXBwLnZ1ZSIsCiAgICAgICAgInNyYy9DaGlsZC52dWUiLAogICAgICAgICJzcmMvY29tcG9zYWJsZXMudHMiCiAgICAgIF0KICAgIH0KICBdLAogICJlcnJvckNvdW50IjogMCwKICAid2FybmluZ0NvdW50IjogMCwKICAiZmlsZUNvdW50IjogMwp9Cg==",
+    "stderrBase64": "",
+    "stdoutSha256": "151c3d53e492cc7b062037035be839be4adc0c5694a731fb057df987bfeb51e6",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "expectedOriginalProductValue": [],
+    "actualOriginalProductValue": [],
+    "matchesOriginalProductValue": true
+  },
+  {
+    "id": "templateRef explicit: misspelled member on an unwrapped array",
+    "command": "/home/runner/_work/vize/vize/target/ci/vize",
+    "args": [
+      "check",
+      "src",
+      "--tsconfig",
+      "tsconfig.json",
+      "--format",
+      "json",
+      "--quiet",
+      "--corsa-path",
+      "/home/runner/_work/vize/vize/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+    ],
+    "cwd": "/tmp/vue-oracle-463bb-47493719228-1/workspaces/template-ref-unwrap-explicit-26186",
+    "inputs": [
+      {
+        "path": "src/App.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCBDaGlsZCBmcm9tICcuL0NoaWxkLnZ1ZScKaW1wb3J0IHsgT1BUSU9OLCBjdXJyZW50VXNlciwgZHJhZnROYW1lLCBmbGFnLCBtZWRpYUxpc3QsIG51bGxhYmxlVXNlciwgcmVhZG9ubHlDb3VudCwgc2hhbGxvd0xpc3QsIHVuaW9uVmFsdWUgfSBmcm9tICcuL2NvbXBvc2FibGVzJwpjb25zdCBzY3JpcHRPbmx5Q291bnQgPSBtZWRpYUxpc3QudmFsdWUubGVuZ3RoCjwvc2NyaXB0PgoKPHRlbXBsYXRlPgogIDxkaXY+e3sgbWVkaWFMaXN0LmxlbmdodCB9fTwvZGl2PgogIDxkaXY+e3sgbWVkaWFMaXN0WzBdPy51cmwgfX08L2Rpdj4KICA8ZGl2Pnt7IGN1cnJlbnRVc2VyPy5hY2NvdW50LmlkIH19PC9kaXY+CiAgPGRpdj57eyBjdXJyZW50VXNlcj8udG9rZW4gfX08L2Rpdj4KICA8ZGl2IHYtaWY9ImRyYWZ0TmFtZSA9PT0gJ2RyYWZ0JyI+bmFtZWQ8L2Rpdj4KICA8ZGl2Pnt7IHNoYWxsb3dMaXN0Lmxlbmd0aCB9fTwvZGl2PgogIDxkaXY+e3sgcmVhZG9ubHlDb3VudCArIDEgfX08L2Rpdj4KICA8ZGl2Pnt7IG51bGxhYmxlVXNlcj8uc2VydmVyIH19PC9kaXY+CiAgPGRpdj57eyB1bmlvblZhbHVlIH19PC9kaXY+CiAgPGRpdj57eyBPUFRJT04udmFsdWUgfX08L2Rpdj4KICA8ZGl2Pnt7IHNjcmlwdE9ubHlDb3VudCB9fTwvZGl2PgogIDxkaXYgdi1pZj0iZmxhZyI+b248L2Rpdj4KICA8ZGl2IHYtZm9yPSJpdGVtIGluIG1lZGlhTGlzdCIgOmtleT0iaXRlbS5pZCI+e3sgaXRlbS51cmwgfX08L2Rpdj4KICA8aW5wdXQgdi1tb2RlbD0iZHJhZnROYW1lIj4KICA8YnV0dG9uIEBjbGljaz0iZmxhZyA9ICFmbGFnIj50b2dnbGU8L2J1dHRvbj4KICA8Q2hpbGQgOml0ZW1zPSJtZWRpYUxpc3QiIDpsYWJlbD0iZHJhZnROYW1lIiA6Y291bnQ9InJlYWRvbmx5Q291bnQiIC8+CjwvdGVtcGxhdGU+Cg==",
+        "sha256": "3402bb3c7320a2aa65e33b012e59b18ad9f7ae683c9d2453e00dcb66110620f2"
+      },
+      {
+        "path": "src/Child.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCB0eXBlIHsgTWVkaWEgfSBmcm9tICcuL2NvbXBvc2FibGVzJwoKZGVmaW5lUHJvcHM8eyBpdGVtczogTWVkaWFbXTsgbGFiZWw6IHN0cmluZzsgY291bnQ6IG51bWJlciB9PigpCjwvc2NyaXB0PgoKPHRlbXBsYXRlPgogIDxkaXYgLz4KPC90ZW1wbGF0ZT4K",
+        "sha256": "6a43d77ee56eba75060563cadf6cacd7fb90f8ec16119df8cb2a3294bccb8279"
+      },
+      {
+        "path": "src/composables.ts",
+        "bytesBase64": "aW1wb3J0IHsKICBjb21wdXRlZCwKICByZWFkb25seSwKICByZWYsCiAgc2hhbGxvd1JlZiwKICB0eXBlIENvbXB1dGVkUmVmLAogIHR5cGUgUmVmLAogIHR5cGUgU2hhbGxvd1JlZiwKICB0eXBlIFdyaXRhYmxlQ29tcHV0ZWRSZWYsCn0gZnJvbSAndnVlJwoKZXhwb3J0IGludGVyZmFjZSBNZWRpYSB7IGlkOiBzdHJpbmc7IHVybDogc3RyaW5nIH0KZXhwb3J0IGludGVyZmFjZSBVc2VyTG9naW4geyBhY2NvdW50OiB7IGlkOiBzdHJpbmcgfTsgc2VydmVyOiBzdHJpbmc7IHRva2VuPzogc3RyaW5nIH0KCmV4cG9ydCBjb25zdCBtZWRpYUxpc3Q6IFJlZjxNZWRpYVtdPiA9IHJlZihbXSkKZXhwb3J0IGNvbnN0IGN1cnJlbnRVc2VyOiBDb21wdXRlZFJlZjxVc2VyTG9naW4gfCB1bmRlZmluZWQ+ID0gY29tcHV0ZWQoKCkgPT4gdW5kZWZpbmVkKQpleHBvcnQgY29uc3QgZHJhZnROYW1lOiBXcml0YWJsZUNvbXB1dGVkUmVmPHN0cmluZz4gPSBjb21wdXRlZCh7IGdldDogKCkgPT4gJ2RyYWZ0Jywgc2V0OiAoKSA9PiB7fSB9KQpleHBvcnQgY29uc3Qgc2hhbGxvd0xpc3Q6IFNoYWxsb3dSZWY8TWVkaWFbXT4gPSBzaGFsbG93UmVmKFtdKQpleHBvcnQgY29uc3QgcmVhZG9ubHlDb3VudCA9IHJlYWRvbmx5KHJlZigwKSkKZXhwb3J0IGNvbnN0IG51bGxhYmxlVXNlcjogUmVmPFVzZXJMb2dpbiB8IG51bGw+ID0gcmVmKG51bGwpCmV4cG9ydCBjb25zdCB1bmlvblZhbHVlOiBSZWY8c3RyaW5nIHwgbnVtYmVyPiA9IHJlZignYScpCmV4cG9ydCBjb25zdCBmbGFnID0gcmVmKGZhbHNlKQoKLy8gTm90IGEgcmVmOiBhIHBsYWluIGNvbnN0YW50IHRoYXQgbWVyZWx5IGhhcyBhIGB2YWx1ZWAgcHJvcGVydHkgKCMzNzY3KS4KZXhwb3J0IGNvbnN0IE9QVElPTiA9IHsgdGV4dDogJ0xvZ2luIGluZm8nLCB2YWx1ZTogJ0xPR0lOX0lORk8nIH0gYXMgY29uc3QK",
+        "sha256": "18bae2cd5247b50877a158578df00caa622520c9967a0b97396249d314496ce1"
+      },
+      {
+        "path": "tsconfig.json",
+        "bytesBase64": "ewogICJjb21waWxlck9wdGlvbnMiOiB7CiAgICAibGliIjogWwogICAgICAiRVMyMDIyIiwKICAgICAgIkRPTSIsCiAgICAgICJET00uSXRlcmFibGUiCiAgICBdLAogICAgIm1vZHVsZSI6ICJFU05leHQiLAogICAgIm1vZHVsZVJlc29sdXRpb24iOiAiYnVuZGxlciIsCiAgICAibm9FbWl0IjogdHJ1ZSwKICAgICJza2lwTGliQ2hlY2siOiB0cnVlLAogICAgInN0cmljdCI6IHRydWUsCiAgICAidGFyZ2V0IjogIkVTMjAyMiIKICB9LAogICJpbmNsdWRlIjogWwogICAgInNyYy8qKi8qLnRzIiwKICAgICJzcmMvKiovKi52dWUiCiAgXQp9Cg==",
+        "sha256": "e8b752a0d90a602ff5918be6529a89d4fe3afdf1e72004f9aad3e0d0191bd0c1"
+      }
+    ],
+    "status": 1,
+    "signal": null,
+    "processError": null,
+    "stdoutBase64": "ewogICJmaWxlcyI6IFsKICAgIHsKICAgICAgImZpbGUiOiAic3JjL0FwcC52dWUiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbCiAgICAgICAgImVycm9yOjg6MjEgW1RTMjU1MV0gUHJvcGVydHkgJ2xlbmdodCcgZG9lcyBub3QgZXhpc3Qgb24gdHlwZSAnTWVkaWFbXScuIERpZCB5b3UgbWVhbiAnbGVuZ3RoJz8gKHNvdXJjZTogPGRpdj57eyBtZWRpYUxpc3QubGVuZ2h0IH19PC9kaXY+KSIKICAgICAgXQogICAgfSwKICAgIHsKICAgICAgImZpbGUiOiAic3JjL0NoaWxkLnZ1ZSIsCiAgICAgICJkaWFnbm9zdGljcyI6IFtdCiAgICB9LAogICAgewogICAgICAiZmlsZSI6ICJzcmMvY29tcG9zYWJsZXMudHMiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbXQogICAgfQogIF0sCiAgInByb2dyYW1zIjogWwogICAgewogICAgICAicm9vdCI6ICIuIiwKICAgICAgInRzY29uZmlnIjogInRzY29uZmlnLmpzb24iLAogICAgICAiY29tcGlsZXJPcHRpb25zIjogewogICAgICAgICJsaWIiOiBbCiAgICAgICAgICAiRVMyMDIyIiwKICAgICAgICAgICJET00iLAogICAgICAgICAgIkRPTS5JdGVyYWJsZSIKICAgICAgICBdLAogICAgICAgICJtb2R1bGUiOiAiRVNOZXh0IiwKICAgICAgICAibW9kdWxlUmVzb2x1dGlvbiI6ICJidW5kbGVyIiwKICAgICAgICAibm9FbWl0IjogdHJ1ZSwKICAgICAgICAic2tpcExpYkNoZWNrIjogdHJ1ZSwKICAgICAgICAic3RyaWN0IjogdHJ1ZSwKICAgICAgICAidGFyZ2V0IjogIkVTMjAyMiIKICAgICAgfSwKICAgICAgImZpbGVzIjogWwogICAgICAgICJzcmMvQXBwLnZ1ZSIsCiAgICAgICAgInNyYy9DaGlsZC52dWUiLAogICAgICAgICJzcmMvY29tcG9zYWJsZXMudHMiCiAgICAgIF0KICAgIH0KICBdLAogICJlcnJvckNvdW50IjogMSwKICAid2FybmluZ0NvdW50IjogMCwKICAiZmlsZUNvdW50IjogMwp9Cg==",
+    "stderrBase64": "",
+    "stdoutSha256": "3025b3c6b778c3436107d8f7c26be02e1ba13281eca5c4fe774b65e9ccf14b26",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "expectedOriginalProductValue": [
+      "src/App.vue(8,21): error TS2551: Property 'lenght' does not exist on type 'Media[]'. Did you mean 'length'?"
+    ],
+    "actualOriginalProductValue": [
+      "src/App.vue(8,21): error TS2551: Property 'lenght' does not exist on type 'Media[]'. Did you mean 'length'?"
+    ],
+    "matchesOriginalProductValue": true
+  },
+  {
+    "id": "templateRef auto: misspelled member on an unwrapped array",
+    "command": "/home/runner/_work/vize/vize/target/ci/vize",
+    "args": [
+      "check",
+      "src",
+      "--tsconfig",
+      "tsconfig.json",
+      "--format",
+      "json",
+      "--quiet",
+      "--corsa-path",
+      "/home/runner/_work/vize/vize/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+    ],
+    "cwd": "/tmp/vue-oracle-463bb-47493719228-1/workspaces/template-ref-unwrap-auto-26186",
+    "inputs": [
+      {
+        "path": ".nuxt/tsconfig.json",
+        "bytesBase64": "ewogICJjb21waWxlck9wdGlvbnMiOiB7CiAgICAibGliIjogWwogICAgICAiRVMyMDIyIiwKICAgICAgIkRPTSIsCiAgICAgICJET00uSXRlcmFibGUiCiAgICBdLAogICAgIm1vZHVsZSI6ICJFU05leHQiLAogICAgIm1vZHVsZVJlc29sdXRpb24iOiAiYnVuZGxlciIsCiAgICAibm9FbWl0IjogdHJ1ZSwKICAgICJza2lwTGliQ2hlY2siOiB0cnVlLAogICAgInN0cmljdCI6IHRydWUsCiAgICAidGFyZ2V0IjogIkVTMjAyMiIKICB9LAogICJpbmNsdWRlIjogWwogICAgIi4uL3NyYy8qKi8qLnRzIiwKICAgICIuLi9zcmMvKiovKi52dWUiLAogICAgIi4vdHlwZXMvaW1wb3J0cy5kLnRzIgogIF0KfQo=",
+        "sha256": "7f4417a982153738145a1b7d58b07fdfc3bac90d1144809a7c7ede8c9d61ac86"
+      },
+      {
+        "path": ".nuxt/types/imports.d.ts",
+        "bytesBase64": "Ly8gR2VuZXJhdGVkIGJ5IG51eHQKZXhwb3J0IHt9CmRlY2xhcmUgZ2xvYmFsIHsKICBjb25zdCBPUFRJT046IHR5cGVvZiBpbXBvcnQoJy4uLy4uL3NyYy9jb21wb3NhYmxlcycpWydPUFRJT04nXQogIGNvbnN0IGN1cnJlbnRVc2VyOiB0eXBlb2YgaW1wb3J0KCcuLi8uLi9zcmMvY29tcG9zYWJsZXMnKVsnY3VycmVudFVzZXInXQogIGNvbnN0IGRyYWZ0TmFtZTogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ2RyYWZ0TmFtZSddCiAgY29uc3QgZmxhZzogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ2ZsYWcnXQogIGNvbnN0IG1lZGlhTGlzdDogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ21lZGlhTGlzdCddCiAgY29uc3QgbnVsbGFibGVVc2VyOiB0eXBlb2YgaW1wb3J0KCcuLi8uLi9zcmMvY29tcG9zYWJsZXMnKVsnbnVsbGFibGVVc2VyJ10KICBjb25zdCByZWFkb25seUNvdW50OiB0eXBlb2YgaW1wb3J0KCcuLi8uLi9zcmMvY29tcG9zYWJsZXMnKVsncmVhZG9ubHlDb3VudCddCiAgY29uc3Qgc2hhbGxvd0xpc3Q6IHR5cGVvZiBpbXBvcnQoJy4uLy4uL3NyYy9jb21wb3NhYmxlcycpWydzaGFsbG93TGlzdCddCiAgY29uc3QgdW5pb25WYWx1ZTogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ3VuaW9uVmFsdWUnXQp9Cg==",
+        "sha256": "f97aab02396e61efe45ff5eb91861d499bbdd6a93e913246e09c39c59aa09d28"
+      },
+      {
+        "path": "nuxt.config.ts",
+        "bytesBase64": "ZXhwb3J0IGRlZmF1bHQge30K",
+        "sha256": "fc00d19bc94e10c24f07bd9be1c2bb24d4978856963c5a68745338ecbf131dfc"
+      },
+      {
+        "path": "src/App.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCBDaGlsZCBmcm9tICcuL0NoaWxkLnZ1ZScKLy8gQXV0by1pbXBvcnRlZDogT1BUSU9OIGN1cnJlbnRVc2VyIGRyYWZ0TmFtZSBmbGFnIG1lZGlhTGlzdCBudWxsYWJsZVVzZXIgcmVhZG9ubHlDb3VudCBzaGFsbG93TGlzdCB1bmlvblZhbHVlCmNvbnN0IHNjcmlwdE9ubHlDb3VudCA9IG1lZGlhTGlzdC52YWx1ZS5sZW5ndGgKPC9zY3JpcHQ+Cgo8dGVtcGxhdGU+CiAgPGRpdj57eyBtZWRpYUxpc3QubGVuZ2h0IH19PC9kaXY+CiAgPGRpdj57eyBtZWRpYUxpc3RbMF0/LnVybCB9fTwvZGl2PgogIDxkaXY+e3sgY3VycmVudFVzZXI/LmFjY291bnQuaWQgfX08L2Rpdj4KICA8ZGl2Pnt7IGN1cnJlbnRVc2VyPy50b2tlbiB9fTwvZGl2PgogIDxkaXYgdi1pZj0iZHJhZnROYW1lID09PSAnZHJhZnQnIj5uYW1lZDwvZGl2PgogIDxkaXY+e3sgc2hhbGxvd0xpc3QubGVuZ3RoIH19PC9kaXY+CiAgPGRpdj57eyByZWFkb25seUNvdW50ICsgMSB9fTwvZGl2PgogIDxkaXY+e3sgbnVsbGFibGVVc2VyPy5zZXJ2ZXIgfX08L2Rpdj4KICA8ZGl2Pnt7IHVuaW9uVmFsdWUgfX08L2Rpdj4KICA8ZGl2Pnt7IE9QVElPTi52YWx1ZSB9fTwvZGl2PgogIDxkaXY+e3sgc2NyaXB0T25seUNvdW50IH19PC9kaXY+CiAgPGRpdiB2LWlmPSJmbGFnIj5vbjwvZGl2PgogIDxkaXYgdi1mb3I9Iml0ZW0gaW4gbWVkaWFMaXN0IiA6a2V5PSJpdGVtLmlkIj57eyBpdGVtLnVybCB9fTwvZGl2PgogIDxpbnB1dCB2LW1vZGVsPSJkcmFmdE5hbWUiPgogIDxidXR0b24gQGNsaWNrPSJmbGFnID0gIWZsYWciPnRvZ2dsZTwvYnV0dG9uPgogIDxDaGlsZCA6aXRlbXM9Im1lZGlhTGlzdCIgOmxhYmVsPSJkcmFmdE5hbWUiIDpjb3VudD0icmVhZG9ubHlDb3VudCIgLz4KPC90ZW1wbGF0ZT4K",
+        "sha256": "42305fbe7f34cccdbe520bda2873d3495965dc1f4f272c9d7f9333414aa84dc1"
+      },
+      {
+        "path": "src/Child.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCB0eXBlIHsgTWVkaWEgfSBmcm9tICcuL2NvbXBvc2FibGVzJwoKZGVmaW5lUHJvcHM8eyBpdGVtczogTWVkaWFbXTsgbGFiZWw6IHN0cmluZzsgY291bnQ6IG51bWJlciB9PigpCjwvc2NyaXB0PgoKPHRlbXBsYXRlPgogIDxkaXYgLz4KPC90ZW1wbGF0ZT4K",
+        "sha256": "6a43d77ee56eba75060563cadf6cacd7fb90f8ec16119df8cb2a3294bccb8279"
+      },
+      {
+        "path": "src/composables.ts",
+        "bytesBase64": "aW1wb3J0IHsKICBjb21wdXRlZCwKICByZWFkb25seSwKICByZWYsCiAgc2hhbGxvd1JlZiwKICB0eXBlIENvbXB1dGVkUmVmLAogIHR5cGUgUmVmLAogIHR5cGUgU2hhbGxvd1JlZiwKICB0eXBlIFdyaXRhYmxlQ29tcHV0ZWRSZWYsCn0gZnJvbSAndnVlJwoKZXhwb3J0IGludGVyZmFjZSBNZWRpYSB7IGlkOiBzdHJpbmc7IHVybDogc3RyaW5nIH0KZXhwb3J0IGludGVyZmFjZSBVc2VyTG9naW4geyBhY2NvdW50OiB7IGlkOiBzdHJpbmcgfTsgc2VydmVyOiBzdHJpbmc7IHRva2VuPzogc3RyaW5nIH0KCmV4cG9ydCBjb25zdCBtZWRpYUxpc3Q6IFJlZjxNZWRpYVtdPiA9IHJlZihbXSkKZXhwb3J0IGNvbnN0IGN1cnJlbnRVc2VyOiBDb21wdXRlZFJlZjxVc2VyTG9naW4gfCB1bmRlZmluZWQ+ID0gY29tcHV0ZWQoKCkgPT4gdW5kZWZpbmVkKQpleHBvcnQgY29uc3QgZHJhZnROYW1lOiBXcml0YWJsZUNvbXB1dGVkUmVmPHN0cmluZz4gPSBjb21wdXRlZCh7IGdldDogKCkgPT4gJ2RyYWZ0Jywgc2V0OiAoKSA9PiB7fSB9KQpleHBvcnQgY29uc3Qgc2hhbGxvd0xpc3Q6IFNoYWxsb3dSZWY8TWVkaWFbXT4gPSBzaGFsbG93UmVmKFtdKQpleHBvcnQgY29uc3QgcmVhZG9ubHlDb3VudCA9IHJlYWRvbmx5KHJlZigwKSkKZXhwb3J0IGNvbnN0IG51bGxhYmxlVXNlcjogUmVmPFVzZXJMb2dpbiB8IG51bGw+ID0gcmVmKG51bGwpCmV4cG9ydCBjb25zdCB1bmlvblZhbHVlOiBSZWY8c3RyaW5nIHwgbnVtYmVyPiA9IHJlZignYScpCmV4cG9ydCBjb25zdCBmbGFnID0gcmVmKGZhbHNlKQoKLy8gTm90IGEgcmVmOiBhIHBsYWluIGNvbnN0YW50IHRoYXQgbWVyZWx5IGhhcyBhIGB2YWx1ZWAgcHJvcGVydHkgKCMzNzY3KS4KZXhwb3J0IGNvbnN0IE9QVElPTiA9IHsgdGV4dDogJ0xvZ2luIGluZm8nLCB2YWx1ZTogJ0xPR0lOX0lORk8nIH0gYXMgY29uc3QK",
+        "sha256": "18bae2cd5247b50877a158578df00caa622520c9967a0b97396249d314496ce1"
+      },
+      {
+        "path": "tsconfig.json",
+        "bytesBase64": "ewogICJleHRlbmRzIjogIi4vLm51eHQvdHNjb25maWcuanNvbiIKfQo=",
+        "sha256": "56f5b528cc102a257b71c01305f8b1456762d85793bd610bf613f2d7c3e1fc84"
+      }
+    ],
+    "status": 1,
+    "signal": null,
+    "processError": null,
+    "stdoutBase64": "ewogICJmaWxlcyI6IFsKICAgIHsKICAgICAgImZpbGUiOiAic3JjL0FwcC52dWUiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbCiAgICAgICAgImVycm9yOjg6MjEgW1RTMjU1MV0gUHJvcGVydHkgJ2xlbmdodCcgZG9lcyBub3QgZXhpc3Qgb24gdHlwZSAnTWVkaWFbXScuIERpZCB5b3UgbWVhbiAnbGVuZ3RoJz8gKHNvdXJjZTogPGRpdj57eyBtZWRpYUxpc3QubGVuZ2h0IH19PC9kaXY+KSIKICAgICAgXQogICAgfSwKICAgIHsKICAgICAgImZpbGUiOiAic3JjL0NoaWxkLnZ1ZSIsCiAgICAgICJkaWFnbm9zdGljcyI6IFtdCiAgICB9LAogICAgewogICAgICAiZmlsZSI6ICJzcmMvY29tcG9zYWJsZXMudHMiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbXQogICAgfQogIF0sCiAgInByb2dyYW1zIjogWwogICAgewogICAgICAicm9vdCI6ICIuIiwKICAgICAgInRzY29uZmlnIjogInRzY29uZmlnLmpzb24iLAogICAgICAiY29tcGlsZXJPcHRpb25zIjogewogICAgICAgICJsaWIiOiBbCiAgICAgICAgICAiRVMyMDIyIiwKICAgICAgICAgICJET00iLAogICAgICAgICAgIkRPTS5JdGVyYWJsZSIKICAgICAgICBdLAogICAgICAgICJtb2R1bGUiOiAiRVNOZXh0IiwKICAgICAgICAibW9kdWxlUmVzb2x1dGlvbiI6ICJidW5kbGVyIiwKICAgICAgICAibm9FbWl0IjogdHJ1ZSwKICAgICAgICAic2tpcExpYkNoZWNrIjogdHJ1ZSwKICAgICAgICAic3RyaWN0IjogdHJ1ZSwKICAgICAgICAidGFyZ2V0IjogIkVTMjAyMiIKICAgICAgfSwKICAgICAgImZpbGVzIjogWwogICAgICAgICJzcmMvQXBwLnZ1ZSIsCiAgICAgICAgInNyYy9DaGlsZC52dWUiLAogICAgICAgICJzcmMvY29tcG9zYWJsZXMudHMiCiAgICAgIF0KICAgIH0KICBdLAogICJlcnJvckNvdW50IjogMSwKICAid2FybmluZ0NvdW50IjogMCwKICAiZmlsZUNvdW50IjogMwp9Cg==",
+    "stderrBase64": "",
+    "stdoutSha256": "3025b3c6b778c3436107d8f7c26be02e1ba13281eca5c4fe774b65e9ccf14b26",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "expectedOriginalProductValue": [
+      "src/App.vue(8,21): error TS2551: Property 'lenght' does not exist on type 'Media[]'. Did you mean 'length'?"
+    ],
+    "actualOriginalProductValue": [
+      "src/App.vue(8,21): error TS2551: Property 'lenght' does not exist on type 'Media[]'. Did you mean 'length'?"
+    ],
+    "matchesOriginalProductValue": true
+  },
+  {
+    "id": "templateRef explicit: explicit .value in a template",
+    "command": "/home/runner/_work/vize/vize/target/ci/vize",
+    "args": [
+      "check",
+      "src",
+      "--tsconfig",
+      "tsconfig.json",
+      "--format",
+      "json",
+      "--quiet",
+      "--corsa-path",
+      "/home/runner/_work/vize/vize/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+    ],
+    "cwd": "/tmp/vue-oracle-463bb-47493719228-1/workspaces/template-ref-unwrap-explicit-26186",
+    "inputs": [
+      {
+        "path": "src/App.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCBDaGlsZCBmcm9tICcuL0NoaWxkLnZ1ZScKaW1wb3J0IHsgT1BUSU9OLCBjdXJyZW50VXNlciwgZHJhZnROYW1lLCBmbGFnLCBtZWRpYUxpc3QsIG51bGxhYmxlVXNlciwgcmVhZG9ubHlDb3VudCwgc2hhbGxvd0xpc3QsIHVuaW9uVmFsdWUgfSBmcm9tICcuL2NvbXBvc2FibGVzJwpjb25zdCBzY3JpcHRPbmx5Q291bnQgPSBtZWRpYUxpc3QudmFsdWUubGVuZ3RoCjwvc2NyaXB0PgoKPHRlbXBsYXRlPgogIDxkaXY+e3sgbWVkaWFMaXN0LnZhbHVlIH19PC9kaXY+CiAgPGRpdj57eyBtZWRpYUxpc3RbMF0/LnVybCB9fTwvZGl2PgogIDxkaXY+e3sgY3VycmVudFVzZXI/LmFjY291bnQuaWQgfX08L2Rpdj4KICA8ZGl2Pnt7IGN1cnJlbnRVc2VyPy50b2tlbiB9fTwvZGl2PgogIDxkaXYgdi1pZj0iZHJhZnROYW1lID09PSAnZHJhZnQnIj5uYW1lZDwvZGl2PgogIDxkaXY+e3sgc2hhbGxvd0xpc3QubGVuZ3RoIH19PC9kaXY+CiAgPGRpdj57eyByZWFkb25seUNvdW50ICsgMSB9fTwvZGl2PgogIDxkaXY+e3sgbnVsbGFibGVVc2VyPy5zZXJ2ZXIgfX08L2Rpdj4KICA8ZGl2Pnt7IHVuaW9uVmFsdWUgfX08L2Rpdj4KICA8ZGl2Pnt7IE9QVElPTi52YWx1ZSB9fTwvZGl2PgogIDxkaXY+e3sgc2NyaXB0T25seUNvdW50IH19PC9kaXY+CiAgPGRpdiB2LWlmPSJmbGFnIj5vbjwvZGl2PgogIDxkaXYgdi1mb3I9Iml0ZW0gaW4gbWVkaWFMaXN0IiA6a2V5PSJpdGVtLmlkIj57eyBpdGVtLnVybCB9fTwvZGl2PgogIDxpbnB1dCB2LW1vZGVsPSJkcmFmdE5hbWUiPgogIDxidXR0b24gQGNsaWNrPSJmbGFnID0gIWZsYWciPnRvZ2dsZTwvYnV0dG9uPgogIDxDaGlsZCA6aXRlbXM9Im1lZGlhTGlzdCIgOmxhYmVsPSJkcmFmdE5hbWUiIDpjb3VudD0icmVhZG9ubHlDb3VudCIgLz4KPC90ZW1wbGF0ZT4K",
+        "sha256": "bb519a487eb26103b5fa430148370213f14640c5193e51b0dec867e744ecbfc8"
+      },
+      {
+        "path": "src/Child.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCB0eXBlIHsgTWVkaWEgfSBmcm9tICcuL2NvbXBvc2FibGVzJwoKZGVmaW5lUHJvcHM8eyBpdGVtczogTWVkaWFbXTsgbGFiZWw6IHN0cmluZzsgY291bnQ6IG51bWJlciB9PigpCjwvc2NyaXB0PgoKPHRlbXBsYXRlPgogIDxkaXYgLz4KPC90ZW1wbGF0ZT4K",
+        "sha256": "6a43d77ee56eba75060563cadf6cacd7fb90f8ec16119df8cb2a3294bccb8279"
+      },
+      {
+        "path": "src/composables.ts",
+        "bytesBase64": "aW1wb3J0IHsKICBjb21wdXRlZCwKICByZWFkb25seSwKICByZWYsCiAgc2hhbGxvd1JlZiwKICB0eXBlIENvbXB1dGVkUmVmLAogIHR5cGUgUmVmLAogIHR5cGUgU2hhbGxvd1JlZiwKICB0eXBlIFdyaXRhYmxlQ29tcHV0ZWRSZWYsCn0gZnJvbSAndnVlJwoKZXhwb3J0IGludGVyZmFjZSBNZWRpYSB7IGlkOiBzdHJpbmc7IHVybDogc3RyaW5nIH0KZXhwb3J0IGludGVyZmFjZSBVc2VyTG9naW4geyBhY2NvdW50OiB7IGlkOiBzdHJpbmcgfTsgc2VydmVyOiBzdHJpbmc7IHRva2VuPzogc3RyaW5nIH0KCmV4cG9ydCBjb25zdCBtZWRpYUxpc3Q6IFJlZjxNZWRpYVtdPiA9IHJlZihbXSkKZXhwb3J0IGNvbnN0IGN1cnJlbnRVc2VyOiBDb21wdXRlZFJlZjxVc2VyTG9naW4gfCB1bmRlZmluZWQ+ID0gY29tcHV0ZWQoKCkgPT4gdW5kZWZpbmVkKQpleHBvcnQgY29uc3QgZHJhZnROYW1lOiBXcml0YWJsZUNvbXB1dGVkUmVmPHN0cmluZz4gPSBjb21wdXRlZCh7IGdldDogKCkgPT4gJ2RyYWZ0Jywgc2V0OiAoKSA9PiB7fSB9KQpleHBvcnQgY29uc3Qgc2hhbGxvd0xpc3Q6IFNoYWxsb3dSZWY8TWVkaWFbXT4gPSBzaGFsbG93UmVmKFtdKQpleHBvcnQgY29uc3QgcmVhZG9ubHlDb3VudCA9IHJlYWRvbmx5KHJlZigwKSkKZXhwb3J0IGNvbnN0IG51bGxhYmxlVXNlcjogUmVmPFVzZXJMb2dpbiB8IG51bGw+ID0gcmVmKG51bGwpCmV4cG9ydCBjb25zdCB1bmlvblZhbHVlOiBSZWY8c3RyaW5nIHwgbnVtYmVyPiA9IHJlZignYScpCmV4cG9ydCBjb25zdCBmbGFnID0gcmVmKGZhbHNlKQoKLy8gTm90IGEgcmVmOiBhIHBsYWluIGNvbnN0YW50IHRoYXQgbWVyZWx5IGhhcyBhIGB2YWx1ZWAgcHJvcGVydHkgKCMzNzY3KS4KZXhwb3J0IGNvbnN0IE9QVElPTiA9IHsgdGV4dDogJ0xvZ2luIGluZm8nLCB2YWx1ZTogJ0xPR0lOX0lORk8nIH0gYXMgY29uc3QK",
+        "sha256": "18bae2cd5247b50877a158578df00caa622520c9967a0b97396249d314496ce1"
+      },
+      {
+        "path": "tsconfig.json",
+        "bytesBase64": "ewogICJjb21waWxlck9wdGlvbnMiOiB7CiAgICAibGliIjogWwogICAgICAiRVMyMDIyIiwKICAgICAgIkRPTSIsCiAgICAgICJET00uSXRlcmFibGUiCiAgICBdLAogICAgIm1vZHVsZSI6ICJFU05leHQiLAogICAgIm1vZHVsZVJlc29sdXRpb24iOiAiYnVuZGxlciIsCiAgICAibm9FbWl0IjogdHJ1ZSwKICAgICJza2lwTGliQ2hlY2siOiB0cnVlLAogICAgInN0cmljdCI6IHRydWUsCiAgICAidGFyZ2V0IjogIkVTMjAyMiIKICB9LAogICJpbmNsdWRlIjogWwogICAgInNyYy8qKi8qLnRzIiwKICAgICJzcmMvKiovKi52dWUiCiAgXQp9Cg==",
+        "sha256": "e8b752a0d90a602ff5918be6529a89d4fe3afdf1e72004f9aad3e0d0191bd0c1"
+      }
+    ],
+    "status": 1,
+    "signal": null,
+    "processError": null,
+    "stdoutBase64": "ewogICJmaWxlcyI6IFsKICAgIHsKICAgICAgImZpbGUiOiAic3JjL0FwcC52dWUiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbCiAgICAgICAgImVycm9yOjg6MjEgW1RTMjU1MV0gUHJvcGVydHkgJ3ZhbHVlJyBkb2VzIG5vdCBleGlzdCBvbiB0eXBlICdNZWRpYVtdJy4gRGlkIHlvdSBtZWFuICd2YWx1ZXMnPyAoc291cmNlOiA8ZGl2Pnt7IG1lZGlhTGlzdC52YWx1ZSB9fTwvZGl2PikiCiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJmaWxlIjogInNyYy9DaGlsZC52dWUiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbXQogICAgfSwKICAgIHsKICAgICAgImZpbGUiOiAic3JjL2NvbXBvc2FibGVzLnRzIiwKICAgICAgImRpYWdub3N0aWNzIjogW10KICAgIH0KICBdLAogICJwcm9ncmFtcyI6IFsKICAgIHsKICAgICAgInJvb3QiOiAiLiIsCiAgICAgICJ0c2NvbmZpZyI6ICJ0c2NvbmZpZy5qc29uIiwKICAgICAgImNvbXBpbGVyT3B0aW9ucyI6IHsKICAgICAgICAibGliIjogWwogICAgICAgICAgIkVTMjAyMiIsCiAgICAgICAgICAiRE9NIiwKICAgICAgICAgICJET00uSXRlcmFibGUiCiAgICAgICAgXSwKICAgICAgICAibW9kdWxlIjogIkVTTmV4dCIsCiAgICAgICAgIm1vZHVsZVJlc29sdXRpb24iOiAiYnVuZGxlciIsCiAgICAgICAgIm5vRW1pdCI6IHRydWUsCiAgICAgICAgInNraXBMaWJDaGVjayI6IHRydWUsCiAgICAgICAgInN0cmljdCI6IHRydWUsCiAgICAgICAgInRhcmdldCI6ICJFUzIwMjIiCiAgICAgIH0sCiAgICAgICJmaWxlcyI6IFsKICAgICAgICAic3JjL0FwcC52dWUiLAogICAgICAgICJzcmMvQ2hpbGQudnVlIiwKICAgICAgICAic3JjL2NvbXBvc2FibGVzLnRzIgogICAgICBdCiAgICB9CiAgXSwKICAiZXJyb3JDb3VudCI6IDEsCiAgIndhcm5pbmdDb3VudCI6IDAsCiAgImZpbGVDb3VudCI6IDMKfQo=",
+    "stderrBase64": "",
+    "stdoutSha256": "44893891c53b101eb3de599e2010acdce0f8cb99d5b5d8ab58912f1b01fad9cc",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "expectedOriginalProductValue": [
+      "src/App.vue(8,21): error TS2551: Property 'value' does not exist on type 'Media[]'. Did you mean 'values'?"
+    ],
+    "actualOriginalProductValue": [
+      "src/App.vue(8,21): error TS2551: Property 'value' does not exist on type 'Media[]'. Did you mean 'values'?"
+    ],
+    "matchesOriginalProductValue": true
+  },
+  {
+    "id": "templateRef auto: explicit .value in a template",
+    "command": "/home/runner/_work/vize/vize/target/ci/vize",
+    "args": [
+      "check",
+      "src",
+      "--tsconfig",
+      "tsconfig.json",
+      "--format",
+      "json",
+      "--quiet",
+      "--corsa-path",
+      "/home/runner/_work/vize/vize/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+    ],
+    "cwd": "/tmp/vue-oracle-463bb-47493719228-1/workspaces/template-ref-unwrap-auto-26186",
+    "inputs": [
+      {
+        "path": ".nuxt/tsconfig.json",
+        "bytesBase64": "ewogICJjb21waWxlck9wdGlvbnMiOiB7CiAgICAibGliIjogWwogICAgICAiRVMyMDIyIiwKICAgICAgIkRPTSIsCiAgICAgICJET00uSXRlcmFibGUiCiAgICBdLAogICAgIm1vZHVsZSI6ICJFU05leHQiLAogICAgIm1vZHVsZVJlc29sdXRpb24iOiAiYnVuZGxlciIsCiAgICAibm9FbWl0IjogdHJ1ZSwKICAgICJza2lwTGliQ2hlY2siOiB0cnVlLAogICAgInN0cmljdCI6IHRydWUsCiAgICAidGFyZ2V0IjogIkVTMjAyMiIKICB9LAogICJpbmNsdWRlIjogWwogICAgIi4uL3NyYy8qKi8qLnRzIiwKICAgICIuLi9zcmMvKiovKi52dWUiLAogICAgIi4vdHlwZXMvaW1wb3J0cy5kLnRzIgogIF0KfQo=",
+        "sha256": "7f4417a982153738145a1b7d58b07fdfc3bac90d1144809a7c7ede8c9d61ac86"
+      },
+      {
+        "path": ".nuxt/types/imports.d.ts",
+        "bytesBase64": "Ly8gR2VuZXJhdGVkIGJ5IG51eHQKZXhwb3J0IHt9CmRlY2xhcmUgZ2xvYmFsIHsKICBjb25zdCBPUFRJT046IHR5cGVvZiBpbXBvcnQoJy4uLy4uL3NyYy9jb21wb3NhYmxlcycpWydPUFRJT04nXQogIGNvbnN0IGN1cnJlbnRVc2VyOiB0eXBlb2YgaW1wb3J0KCcuLi8uLi9zcmMvY29tcG9zYWJsZXMnKVsnY3VycmVudFVzZXInXQogIGNvbnN0IGRyYWZ0TmFtZTogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ2RyYWZ0TmFtZSddCiAgY29uc3QgZmxhZzogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ2ZsYWcnXQogIGNvbnN0IG1lZGlhTGlzdDogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ21lZGlhTGlzdCddCiAgY29uc3QgbnVsbGFibGVVc2VyOiB0eXBlb2YgaW1wb3J0KCcuLi8uLi9zcmMvY29tcG9zYWJsZXMnKVsnbnVsbGFibGVVc2VyJ10KICBjb25zdCByZWFkb25seUNvdW50OiB0eXBlb2YgaW1wb3J0KCcuLi8uLi9zcmMvY29tcG9zYWJsZXMnKVsncmVhZG9ubHlDb3VudCddCiAgY29uc3Qgc2hhbGxvd0xpc3Q6IHR5cGVvZiBpbXBvcnQoJy4uLy4uL3NyYy9jb21wb3NhYmxlcycpWydzaGFsbG93TGlzdCddCiAgY29uc3QgdW5pb25WYWx1ZTogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ3VuaW9uVmFsdWUnXQp9Cg==",
+        "sha256": "f97aab02396e61efe45ff5eb91861d499bbdd6a93e913246e09c39c59aa09d28"
+      },
+      {
+        "path": "nuxt.config.ts",
+        "bytesBase64": "ZXhwb3J0IGRlZmF1bHQge30K",
+        "sha256": "fc00d19bc94e10c24f07bd9be1c2bb24d4978856963c5a68745338ecbf131dfc"
+      },
+      {
+        "path": "src/App.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCBDaGlsZCBmcm9tICcuL0NoaWxkLnZ1ZScKLy8gQXV0by1pbXBvcnRlZDogT1BUSU9OIGN1cnJlbnRVc2VyIGRyYWZ0TmFtZSBmbGFnIG1lZGlhTGlzdCBudWxsYWJsZVVzZXIgcmVhZG9ubHlDb3VudCBzaGFsbG93TGlzdCB1bmlvblZhbHVlCmNvbnN0IHNjcmlwdE9ubHlDb3VudCA9IG1lZGlhTGlzdC52YWx1ZS5sZW5ndGgKPC9zY3JpcHQ+Cgo8dGVtcGxhdGU+CiAgPGRpdj57eyBtZWRpYUxpc3QudmFsdWUgfX08L2Rpdj4KICA8ZGl2Pnt7IG1lZGlhTGlzdFswXT8udXJsIH19PC9kaXY+CiAgPGRpdj57eyBjdXJyZW50VXNlcj8uYWNjb3VudC5pZCB9fTwvZGl2PgogIDxkaXY+e3sgY3VycmVudFVzZXI/LnRva2VuIH19PC9kaXY+CiAgPGRpdiB2LWlmPSJkcmFmdE5hbWUgPT09ICdkcmFmdCciPm5hbWVkPC9kaXY+CiAgPGRpdj57eyBzaGFsbG93TGlzdC5sZW5ndGggfX08L2Rpdj4KICA8ZGl2Pnt7IHJlYWRvbmx5Q291bnQgKyAxIH19PC9kaXY+CiAgPGRpdj57eyBudWxsYWJsZVVzZXI/LnNlcnZlciB9fTwvZGl2PgogIDxkaXY+e3sgdW5pb25WYWx1ZSB9fTwvZGl2PgogIDxkaXY+e3sgT1BUSU9OLnZhbHVlIH19PC9kaXY+CiAgPGRpdj57eyBzY3JpcHRPbmx5Q291bnQgfX08L2Rpdj4KICA8ZGl2IHYtaWY9ImZsYWciPm9uPC9kaXY+CiAgPGRpdiB2LWZvcj0iaXRlbSBpbiBtZWRpYUxpc3QiIDprZXk9Iml0ZW0uaWQiPnt7IGl0ZW0udXJsIH19PC9kaXY+CiAgPGlucHV0IHYtbW9kZWw9ImRyYWZ0TmFtZSI+CiAgPGJ1dHRvbiBAY2xpY2s9ImZsYWcgPSAhZmxhZyI+dG9nZ2xlPC9idXR0b24+CiAgPENoaWxkIDppdGVtcz0ibWVkaWFMaXN0IiA6bGFiZWw9ImRyYWZ0TmFtZSIgOmNvdW50PSJyZWFkb25seUNvdW50IiAvPgo8L3RlbXBsYXRlPgo=",
+        "sha256": "9725a413c58629ade985d9e26eff9a746e9885f42b2840de6bb1b529e2d97c0e"
+      },
+      {
+        "path": "src/Child.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCB0eXBlIHsgTWVkaWEgfSBmcm9tICcuL2NvbXBvc2FibGVzJwoKZGVmaW5lUHJvcHM8eyBpdGVtczogTWVkaWFbXTsgbGFiZWw6IHN0cmluZzsgY291bnQ6IG51bWJlciB9PigpCjwvc2NyaXB0PgoKPHRlbXBsYXRlPgogIDxkaXYgLz4KPC90ZW1wbGF0ZT4K",
+        "sha256": "6a43d77ee56eba75060563cadf6cacd7fb90f8ec16119df8cb2a3294bccb8279"
+      },
+      {
+        "path": "src/composables.ts",
+        "bytesBase64": "aW1wb3J0IHsKICBjb21wdXRlZCwKICByZWFkb25seSwKICByZWYsCiAgc2hhbGxvd1JlZiwKICB0eXBlIENvbXB1dGVkUmVmLAogIHR5cGUgUmVmLAogIHR5cGUgU2hhbGxvd1JlZiwKICB0eXBlIFdyaXRhYmxlQ29tcHV0ZWRSZWYsCn0gZnJvbSAndnVlJwoKZXhwb3J0IGludGVyZmFjZSBNZWRpYSB7IGlkOiBzdHJpbmc7IHVybDogc3RyaW5nIH0KZXhwb3J0IGludGVyZmFjZSBVc2VyTG9naW4geyBhY2NvdW50OiB7IGlkOiBzdHJpbmcgfTsgc2VydmVyOiBzdHJpbmc7IHRva2VuPzogc3RyaW5nIH0KCmV4cG9ydCBjb25zdCBtZWRpYUxpc3Q6IFJlZjxNZWRpYVtdPiA9IHJlZihbXSkKZXhwb3J0IGNvbnN0IGN1cnJlbnRVc2VyOiBDb21wdXRlZFJlZjxVc2VyTG9naW4gfCB1bmRlZmluZWQ+ID0gY29tcHV0ZWQoKCkgPT4gdW5kZWZpbmVkKQpleHBvcnQgY29uc3QgZHJhZnROYW1lOiBXcml0YWJsZUNvbXB1dGVkUmVmPHN0cmluZz4gPSBjb21wdXRlZCh7IGdldDogKCkgPT4gJ2RyYWZ0Jywgc2V0OiAoKSA9PiB7fSB9KQpleHBvcnQgY29uc3Qgc2hhbGxvd0xpc3Q6IFNoYWxsb3dSZWY8TWVkaWFbXT4gPSBzaGFsbG93UmVmKFtdKQpleHBvcnQgY29uc3QgcmVhZG9ubHlDb3VudCA9IHJlYWRvbmx5KHJlZigwKSkKZXhwb3J0IGNvbnN0IG51bGxhYmxlVXNlcjogUmVmPFVzZXJMb2dpbiB8IG51bGw+ID0gcmVmKG51bGwpCmV4cG9ydCBjb25zdCB1bmlvblZhbHVlOiBSZWY8c3RyaW5nIHwgbnVtYmVyPiA9IHJlZignYScpCmV4cG9ydCBjb25zdCBmbGFnID0gcmVmKGZhbHNlKQoKLy8gTm90IGEgcmVmOiBhIHBsYWluIGNvbnN0YW50IHRoYXQgbWVyZWx5IGhhcyBhIGB2YWx1ZWAgcHJvcGVydHkgKCMzNzY3KS4KZXhwb3J0IGNvbnN0IE9QVElPTiA9IHsgdGV4dDogJ0xvZ2luIGluZm8nLCB2YWx1ZTogJ0xPR0lOX0lORk8nIH0gYXMgY29uc3QK",
+        "sha256": "18bae2cd5247b50877a158578df00caa622520c9967a0b97396249d314496ce1"
+      },
+      {
+        "path": "tsconfig.json",
+        "bytesBase64": "ewogICJleHRlbmRzIjogIi4vLm51eHQvdHNjb25maWcuanNvbiIKfQo=",
+        "sha256": "56f5b528cc102a257b71c01305f8b1456762d85793bd610bf613f2d7c3e1fc84"
+      }
+    ],
+    "status": 1,
+    "signal": null,
+    "processError": null,
+    "stdoutBase64": "ewogICJmaWxlcyI6IFsKICAgIHsKICAgICAgImZpbGUiOiAic3JjL0FwcC52dWUiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbCiAgICAgICAgImVycm9yOjg6MjEgW1RTMjU1MV0gUHJvcGVydHkgJ3ZhbHVlJyBkb2VzIG5vdCBleGlzdCBvbiB0eXBlICdNZWRpYVtdJy4gRGlkIHlvdSBtZWFuICd2YWx1ZXMnPyAoc291cmNlOiA8ZGl2Pnt7IG1lZGlhTGlzdC52YWx1ZSB9fTwvZGl2PikiCiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJmaWxlIjogInNyYy9DaGlsZC52dWUiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbXQogICAgfSwKICAgIHsKICAgICAgImZpbGUiOiAic3JjL2NvbXBvc2FibGVzLnRzIiwKICAgICAgImRpYWdub3N0aWNzIjogW10KICAgIH0KICBdLAogICJwcm9ncmFtcyI6IFsKICAgIHsKICAgICAgInJvb3QiOiAiLiIsCiAgICAgICJ0c2NvbmZpZyI6ICJ0c2NvbmZpZy5qc29uIiwKICAgICAgImNvbXBpbGVyT3B0aW9ucyI6IHsKICAgICAgICAibGliIjogWwogICAgICAgICAgIkVTMjAyMiIsCiAgICAgICAgICAiRE9NIiwKICAgICAgICAgICJET00uSXRlcmFibGUiCiAgICAgICAgXSwKICAgICAgICAibW9kdWxlIjogIkVTTmV4dCIsCiAgICAgICAgIm1vZHVsZVJlc29sdXRpb24iOiAiYnVuZGxlciIsCiAgICAgICAgIm5vRW1pdCI6IHRydWUsCiAgICAgICAgInNraXBMaWJDaGVjayI6IHRydWUsCiAgICAgICAgInN0cmljdCI6IHRydWUsCiAgICAgICAgInRhcmdldCI6ICJFUzIwMjIiCiAgICAgIH0sCiAgICAgICJmaWxlcyI6IFsKICAgICAgICAic3JjL0FwcC52dWUiLAogICAgICAgICJzcmMvQ2hpbGQudnVlIiwKICAgICAgICAic3JjL2NvbXBvc2FibGVzLnRzIgogICAgICBdCiAgICB9CiAgXSwKICAiZXJyb3JDb3VudCI6IDEsCiAgIndhcm5pbmdDb3VudCI6IDAsCiAgImZpbGVDb3VudCI6IDMKfQo=",
+    "stderrBase64": "",
+    "stdoutSha256": "44893891c53b101eb3de599e2010acdce0f8cb99d5b5d8ab58912f1b01fad9cc",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "expectedOriginalProductValue": [
+      "src/App.vue(8,21): error TS2551: Property 'value' does not exist on type 'Media[]'. Did you mean 'values'?"
+    ],
+    "actualOriginalProductValue": [
+      "src/App.vue(8,21): error TS2551: Property 'value' does not exist on type 'Media[]'. Did you mean 'values'?"
+    ],
+    "matchesOriginalProductValue": true
+  },
+  {
+    "id": "templateRef explicit: plain { value } constant",
+    "command": "/home/runner/_work/vize/vize/target/ci/vize",
+    "args": [
+      "check",
+      "src",
+      "--tsconfig",
+      "tsconfig.json",
+      "--format",
+      "json",
+      "--quiet",
+      "--corsa-path",
+      "/home/runner/_work/vize/vize/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+    ],
+    "cwd": "/tmp/vue-oracle-463bb-47493719228-1/workspaces/template-ref-unwrap-explicit-26186",
+    "inputs": [
+      {
+        "path": "src/App.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCBDaGlsZCBmcm9tICcuL0NoaWxkLnZ1ZScKaW1wb3J0IHsgT1BUSU9OLCBjdXJyZW50VXNlciwgZHJhZnROYW1lLCBmbGFnLCBtZWRpYUxpc3QsIG51bGxhYmxlVXNlciwgcmVhZG9ubHlDb3VudCwgc2hhbGxvd0xpc3QsIHVuaW9uVmFsdWUgfSBmcm9tICcuL2NvbXBvc2FibGVzJwpjb25zdCBzY3JpcHRPbmx5Q291bnQgPSBtZWRpYUxpc3QudmFsdWUubGVuZ3RoCjwvc2NyaXB0PgoKPHRlbXBsYXRlPgogIDxkaXY+e3sgbWVkaWFMaXN0Lmxlbmd0aCB9fTwvZGl2PgogIDxkaXY+e3sgbWVkaWFMaXN0WzBdPy51cmwgfX08L2Rpdj4KICA8ZGl2Pnt7IGN1cnJlbnRVc2VyPy5hY2NvdW50LmlkIH19PC9kaXY+CiAgPGRpdj57eyBjdXJyZW50VXNlcj8udG9rZW4gfX08L2Rpdj4KICA8ZGl2IHYtaWY9ImRyYWZ0TmFtZSA9PT0gJ2RyYWZ0JyI+bmFtZWQ8L2Rpdj4KICA8ZGl2Pnt7IHNoYWxsb3dMaXN0Lmxlbmd0aCB9fTwvZGl2PgogIDxkaXY+e3sgcmVhZG9ubHlDb3VudCArIDEgfX08L2Rpdj4KICA8ZGl2Pnt7IG51bGxhYmxlVXNlcj8uc2VydmVyIH19PC9kaXY+CiAgPGRpdj57eyB1bmlvblZhbHVlIH19PC9kaXY+CiAgPGRpdj57eyBPUFRJT04udmFsZXUgfX08L2Rpdj4KICA8ZGl2Pnt7IHNjcmlwdE9ubHlDb3VudCB9fTwvZGl2PgogIDxkaXYgdi1pZj0iZmxhZyI+b248L2Rpdj4KICA8ZGl2IHYtZm9yPSJpdGVtIGluIG1lZGlhTGlzdCIgOmtleT0iaXRlbS5pZCI+e3sgaXRlbS51cmwgfX08L2Rpdj4KICA8aW5wdXQgdi1tb2RlbD0iZHJhZnROYW1lIj4KICA8YnV0dG9uIEBjbGljaz0iZmxhZyA9ICFmbGFnIj50b2dnbGU8L2J1dHRvbj4KICA8Q2hpbGQgOml0ZW1zPSJtZWRpYUxpc3QiIDpsYWJlbD0iZHJhZnROYW1lIiA6Y291bnQ9InJlYWRvbmx5Q291bnQiIC8+CjwvdGVtcGxhdGU+Cg==",
+        "sha256": "4dbac747d052cd84bdbb0f9251ad03a506409c60947b566d882d12dc820b646f"
+      },
+      {
+        "path": "src/Child.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCB0eXBlIHsgTWVkaWEgfSBmcm9tICcuL2NvbXBvc2FibGVzJwoKZGVmaW5lUHJvcHM8eyBpdGVtczogTWVkaWFbXTsgbGFiZWw6IHN0cmluZzsgY291bnQ6IG51bWJlciB9PigpCjwvc2NyaXB0PgoKPHRlbXBsYXRlPgogIDxkaXYgLz4KPC90ZW1wbGF0ZT4K",
+        "sha256": "6a43d77ee56eba75060563cadf6cacd7fb90f8ec16119df8cb2a3294bccb8279"
+      },
+      {
+        "path": "src/composables.ts",
+        "bytesBase64": "aW1wb3J0IHsKICBjb21wdXRlZCwKICByZWFkb25seSwKICByZWYsCiAgc2hhbGxvd1JlZiwKICB0eXBlIENvbXB1dGVkUmVmLAogIHR5cGUgUmVmLAogIHR5cGUgU2hhbGxvd1JlZiwKICB0eXBlIFdyaXRhYmxlQ29tcHV0ZWRSZWYsCn0gZnJvbSAndnVlJwoKZXhwb3J0IGludGVyZmFjZSBNZWRpYSB7IGlkOiBzdHJpbmc7IHVybDogc3RyaW5nIH0KZXhwb3J0IGludGVyZmFjZSBVc2VyTG9naW4geyBhY2NvdW50OiB7IGlkOiBzdHJpbmcgfTsgc2VydmVyOiBzdHJpbmc7IHRva2VuPzogc3RyaW5nIH0KCmV4cG9ydCBjb25zdCBtZWRpYUxpc3Q6IFJlZjxNZWRpYVtdPiA9IHJlZihbXSkKZXhwb3J0IGNvbnN0IGN1cnJlbnRVc2VyOiBDb21wdXRlZFJlZjxVc2VyTG9naW4gfCB1bmRlZmluZWQ+ID0gY29tcHV0ZWQoKCkgPT4gdW5kZWZpbmVkKQpleHBvcnQgY29uc3QgZHJhZnROYW1lOiBXcml0YWJsZUNvbXB1dGVkUmVmPHN0cmluZz4gPSBjb21wdXRlZCh7IGdldDogKCkgPT4gJ2RyYWZ0Jywgc2V0OiAoKSA9PiB7fSB9KQpleHBvcnQgY29uc3Qgc2hhbGxvd0xpc3Q6IFNoYWxsb3dSZWY8TWVkaWFbXT4gPSBzaGFsbG93UmVmKFtdKQpleHBvcnQgY29uc3QgcmVhZG9ubHlDb3VudCA9IHJlYWRvbmx5KHJlZigwKSkKZXhwb3J0IGNvbnN0IG51bGxhYmxlVXNlcjogUmVmPFVzZXJMb2dpbiB8IG51bGw+ID0gcmVmKG51bGwpCmV4cG9ydCBjb25zdCB1bmlvblZhbHVlOiBSZWY8c3RyaW5nIHwgbnVtYmVyPiA9IHJlZignYScpCmV4cG9ydCBjb25zdCBmbGFnID0gcmVmKGZhbHNlKQoKLy8gTm90IGEgcmVmOiBhIHBsYWluIGNvbnN0YW50IHRoYXQgbWVyZWx5IGhhcyBhIGB2YWx1ZWAgcHJvcGVydHkgKCMzNzY3KS4KZXhwb3J0IGNvbnN0IE9QVElPTiA9IHsgdGV4dDogJ0xvZ2luIGluZm8nLCB2YWx1ZTogJ0xPR0lOX0lORk8nIH0gYXMgY29uc3QK",
+        "sha256": "18bae2cd5247b50877a158578df00caa622520c9967a0b97396249d314496ce1"
+      },
+      {
+        "path": "tsconfig.json",
+        "bytesBase64": "ewogICJjb21waWxlck9wdGlvbnMiOiB7CiAgICAibGliIjogWwogICAgICAiRVMyMDIyIiwKICAgICAgIkRPTSIsCiAgICAgICJET00uSXRlcmFibGUiCiAgICBdLAogICAgIm1vZHVsZSI6ICJFU05leHQiLAogICAgIm1vZHVsZVJlc29sdXRpb24iOiAiYnVuZGxlciIsCiAgICAibm9FbWl0IjogdHJ1ZSwKICAgICJza2lwTGliQ2hlY2siOiB0cnVlLAogICAgInN0cmljdCI6IHRydWUsCiAgICAidGFyZ2V0IjogIkVTMjAyMiIKICB9LAogICJpbmNsdWRlIjogWwogICAgInNyYy8qKi8qLnRzIiwKICAgICJzcmMvKiovKi52dWUiCiAgXQp9Cg==",
+        "sha256": "e8b752a0d90a602ff5918be6529a89d4fe3afdf1e72004f9aad3e0d0191bd0c1"
+      }
+    ],
+    "status": 1,
+    "signal": null,
+    "processError": null,
+    "stdoutBase64": "ewogICJmaWxlcyI6IFsKICAgIHsKICAgICAgImZpbGUiOiAic3JjL0FwcC52dWUiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbCiAgICAgICAgImVycm9yOjE3OjE4IFtUUzI1NTFdIFByb3BlcnR5ICd2YWxldScgZG9lcyBub3QgZXhpc3Qgb24gdHlwZSAneyByZWFkb25seSB0ZXh0OiBcIkxvZ2luIGluZm9cIjsgcmVhZG9ubHkgdmFsdWU6IFwiTE9HSU5fSU5GT1wiOyB9Jy4gRGlkIHlvdSBtZWFuICd2YWx1ZSc/IChzb3VyY2U6IDxkaXY+e3sgT1BUSU9OLnZhbGV1IH19PC9kaXY+KSIKICAgICAgXQogICAgfSwKICAgIHsKICAgICAgImZpbGUiOiAic3JjL0NoaWxkLnZ1ZSIsCiAgICAgICJkaWFnbm9zdGljcyI6IFtdCiAgICB9LAogICAgewogICAgICAiZmlsZSI6ICJzcmMvY29tcG9zYWJsZXMudHMiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbXQogICAgfQogIF0sCiAgInByb2dyYW1zIjogWwogICAgewogICAgICAicm9vdCI6ICIuIiwKICAgICAgInRzY29uZmlnIjogInRzY29uZmlnLmpzb24iLAogICAgICAiY29tcGlsZXJPcHRpb25zIjogewogICAgICAgICJsaWIiOiBbCiAgICAgICAgICAiRVMyMDIyIiwKICAgICAgICAgICJET00iLAogICAgICAgICAgIkRPTS5JdGVyYWJsZSIKICAgICAgICBdLAogICAgICAgICJtb2R1bGUiOiAiRVNOZXh0IiwKICAgICAgICAibW9kdWxlUmVzb2x1dGlvbiI6ICJidW5kbGVyIiwKICAgICAgICAibm9FbWl0IjogdHJ1ZSwKICAgICAgICAic2tpcExpYkNoZWNrIjogdHJ1ZSwKICAgICAgICAic3RyaWN0IjogdHJ1ZSwKICAgICAgICAidGFyZ2V0IjogIkVTMjAyMiIKICAgICAgfSwKICAgICAgImZpbGVzIjogWwogICAgICAgICJzcmMvQXBwLnZ1ZSIsCiAgICAgICAgInNyYy9DaGlsZC52dWUiLAogICAgICAgICJzcmMvY29tcG9zYWJsZXMudHMiCiAgICAgIF0KICAgIH0KICBdLAogICJlcnJvckNvdW50IjogMSwKICAid2FybmluZ0NvdW50IjogMCwKICAiZmlsZUNvdW50IjogMwp9Cg==",
+    "stderrBase64": "",
+    "stdoutSha256": "e0055a2281fbba52f94318ba7661f896d08ed20179c2c9f01d9382c977bef28d",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "expectedOriginalProductValue": [
+      "src/App.vue(17,18): error TS2551: Property 'valeu' does not exist on type '{ readonly text: \"Login info\"; readonly value: \"LOGIN_INFO\"; }'. Did you mean 'value'?"
+    ],
+    "actualOriginalProductValue": [
+      "src/App.vue(17,18): error TS2551: Property 'valeu' does not exist on type '{ readonly text: \"Login info\"; readonly value: \"LOGIN_INFO\"; }'. Did you mean 'value'?"
+    ],
+    "matchesOriginalProductValue": true
+  },
+  {
+    "id": "templateRef auto: plain { value } constant",
+    "command": "/home/runner/_work/vize/vize/target/ci/vize",
+    "args": [
+      "check",
+      "src",
+      "--tsconfig",
+      "tsconfig.json",
+      "--format",
+      "json",
+      "--quiet",
+      "--corsa-path",
+      "/home/runner/_work/vize/vize/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+    ],
+    "cwd": "/tmp/vue-oracle-463bb-47493719228-1/workspaces/template-ref-unwrap-auto-26186",
+    "inputs": [
+      {
+        "path": ".nuxt/tsconfig.json",
+        "bytesBase64": "ewogICJjb21waWxlck9wdGlvbnMiOiB7CiAgICAibGliIjogWwogICAgICAiRVMyMDIyIiwKICAgICAgIkRPTSIsCiAgICAgICJET00uSXRlcmFibGUiCiAgICBdLAogICAgIm1vZHVsZSI6ICJFU05leHQiLAogICAgIm1vZHVsZVJlc29sdXRpb24iOiAiYnVuZGxlciIsCiAgICAibm9FbWl0IjogdHJ1ZSwKICAgICJza2lwTGliQ2hlY2siOiB0cnVlLAogICAgInN0cmljdCI6IHRydWUsCiAgICAidGFyZ2V0IjogIkVTMjAyMiIKICB9LAogICJpbmNsdWRlIjogWwogICAgIi4uL3NyYy8qKi8qLnRzIiwKICAgICIuLi9zcmMvKiovKi52dWUiLAogICAgIi4vdHlwZXMvaW1wb3J0cy5kLnRzIgogIF0KfQo=",
+        "sha256": "7f4417a982153738145a1b7d58b07fdfc3bac90d1144809a7c7ede8c9d61ac86"
+      },
+      {
+        "path": ".nuxt/types/imports.d.ts",
+        "bytesBase64": "Ly8gR2VuZXJhdGVkIGJ5IG51eHQKZXhwb3J0IHt9CmRlY2xhcmUgZ2xvYmFsIHsKICBjb25zdCBPUFRJT046IHR5cGVvZiBpbXBvcnQoJy4uLy4uL3NyYy9jb21wb3NhYmxlcycpWydPUFRJT04nXQogIGNvbnN0IGN1cnJlbnRVc2VyOiB0eXBlb2YgaW1wb3J0KCcuLi8uLi9zcmMvY29tcG9zYWJsZXMnKVsnY3VycmVudFVzZXInXQogIGNvbnN0IGRyYWZ0TmFtZTogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ2RyYWZ0TmFtZSddCiAgY29uc3QgZmxhZzogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ2ZsYWcnXQogIGNvbnN0IG1lZGlhTGlzdDogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ21lZGlhTGlzdCddCiAgY29uc3QgbnVsbGFibGVVc2VyOiB0eXBlb2YgaW1wb3J0KCcuLi8uLi9zcmMvY29tcG9zYWJsZXMnKVsnbnVsbGFibGVVc2VyJ10KICBjb25zdCByZWFkb25seUNvdW50OiB0eXBlb2YgaW1wb3J0KCcuLi8uLi9zcmMvY29tcG9zYWJsZXMnKVsncmVhZG9ubHlDb3VudCddCiAgY29uc3Qgc2hhbGxvd0xpc3Q6IHR5cGVvZiBpbXBvcnQoJy4uLy4uL3NyYy9jb21wb3NhYmxlcycpWydzaGFsbG93TGlzdCddCiAgY29uc3QgdW5pb25WYWx1ZTogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ3VuaW9uVmFsdWUnXQp9Cg==",
+        "sha256": "f97aab02396e61efe45ff5eb91861d499bbdd6a93e913246e09c39c59aa09d28"
+      },
+      {
+        "path": "nuxt.config.ts",
+        "bytesBase64": "ZXhwb3J0IGRlZmF1bHQge30K",
+        "sha256": "fc00d19bc94e10c24f07bd9be1c2bb24d4978856963c5a68745338ecbf131dfc"
+      },
+      {
+        "path": "src/App.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCBDaGlsZCBmcm9tICcuL0NoaWxkLnZ1ZScKLy8gQXV0by1pbXBvcnRlZDogT1BUSU9OIGN1cnJlbnRVc2VyIGRyYWZ0TmFtZSBmbGFnIG1lZGlhTGlzdCBudWxsYWJsZVVzZXIgcmVhZG9ubHlDb3VudCBzaGFsbG93TGlzdCB1bmlvblZhbHVlCmNvbnN0IHNjcmlwdE9ubHlDb3VudCA9IG1lZGlhTGlzdC52YWx1ZS5sZW5ndGgKPC9zY3JpcHQ+Cgo8dGVtcGxhdGU+CiAgPGRpdj57eyBtZWRpYUxpc3QubGVuZ3RoIH19PC9kaXY+CiAgPGRpdj57eyBtZWRpYUxpc3RbMF0/LnVybCB9fTwvZGl2PgogIDxkaXY+e3sgY3VycmVudFVzZXI/LmFjY291bnQuaWQgfX08L2Rpdj4KICA8ZGl2Pnt7IGN1cnJlbnRVc2VyPy50b2tlbiB9fTwvZGl2PgogIDxkaXYgdi1pZj0iZHJhZnROYW1lID09PSAnZHJhZnQnIj5uYW1lZDwvZGl2PgogIDxkaXY+e3sgc2hhbGxvd0xpc3QubGVuZ3RoIH19PC9kaXY+CiAgPGRpdj57eyByZWFkb25seUNvdW50ICsgMSB9fTwvZGl2PgogIDxkaXY+e3sgbnVsbGFibGVVc2VyPy5zZXJ2ZXIgfX08L2Rpdj4KICA8ZGl2Pnt7IHVuaW9uVmFsdWUgfX08L2Rpdj4KICA8ZGl2Pnt7IE9QVElPTi52YWxldSB9fTwvZGl2PgogIDxkaXY+e3sgc2NyaXB0T25seUNvdW50IH19PC9kaXY+CiAgPGRpdiB2LWlmPSJmbGFnIj5vbjwvZGl2PgogIDxkaXYgdi1mb3I9Iml0ZW0gaW4gbWVkaWFMaXN0IiA6a2V5PSJpdGVtLmlkIj57eyBpdGVtLnVybCB9fTwvZGl2PgogIDxpbnB1dCB2LW1vZGVsPSJkcmFmdE5hbWUiPgogIDxidXR0b24gQGNsaWNrPSJmbGFnID0gIWZsYWciPnRvZ2dsZTwvYnV0dG9uPgogIDxDaGlsZCA6aXRlbXM9Im1lZGlhTGlzdCIgOmxhYmVsPSJkcmFmdE5hbWUiIDpjb3VudD0icmVhZG9ubHlDb3VudCIgLz4KPC90ZW1wbGF0ZT4K",
+        "sha256": "1bf43ce39872e3d7a24abb7f064ba2c5b8c2998efc74956ce86cb9dab2aa32a3"
+      },
+      {
+        "path": "src/Child.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCB0eXBlIHsgTWVkaWEgfSBmcm9tICcuL2NvbXBvc2FibGVzJwoKZGVmaW5lUHJvcHM8eyBpdGVtczogTWVkaWFbXTsgbGFiZWw6IHN0cmluZzsgY291bnQ6IG51bWJlciB9PigpCjwvc2NyaXB0PgoKPHRlbXBsYXRlPgogIDxkaXYgLz4KPC90ZW1wbGF0ZT4K",
+        "sha256": "6a43d77ee56eba75060563cadf6cacd7fb90f8ec16119df8cb2a3294bccb8279"
+      },
+      {
+        "path": "src/composables.ts",
+        "bytesBase64": "aW1wb3J0IHsKICBjb21wdXRlZCwKICByZWFkb25seSwKICByZWYsCiAgc2hhbGxvd1JlZiwKICB0eXBlIENvbXB1dGVkUmVmLAogIHR5cGUgUmVmLAogIHR5cGUgU2hhbGxvd1JlZiwKICB0eXBlIFdyaXRhYmxlQ29tcHV0ZWRSZWYsCn0gZnJvbSAndnVlJwoKZXhwb3J0IGludGVyZmFjZSBNZWRpYSB7IGlkOiBzdHJpbmc7IHVybDogc3RyaW5nIH0KZXhwb3J0IGludGVyZmFjZSBVc2VyTG9naW4geyBhY2NvdW50OiB7IGlkOiBzdHJpbmcgfTsgc2VydmVyOiBzdHJpbmc7IHRva2VuPzogc3RyaW5nIH0KCmV4cG9ydCBjb25zdCBtZWRpYUxpc3Q6IFJlZjxNZWRpYVtdPiA9IHJlZihbXSkKZXhwb3J0IGNvbnN0IGN1cnJlbnRVc2VyOiBDb21wdXRlZFJlZjxVc2VyTG9naW4gfCB1bmRlZmluZWQ+ID0gY29tcHV0ZWQoKCkgPT4gdW5kZWZpbmVkKQpleHBvcnQgY29uc3QgZHJhZnROYW1lOiBXcml0YWJsZUNvbXB1dGVkUmVmPHN0cmluZz4gPSBjb21wdXRlZCh7IGdldDogKCkgPT4gJ2RyYWZ0Jywgc2V0OiAoKSA9PiB7fSB9KQpleHBvcnQgY29uc3Qgc2hhbGxvd0xpc3Q6IFNoYWxsb3dSZWY8TWVkaWFbXT4gPSBzaGFsbG93UmVmKFtdKQpleHBvcnQgY29uc3QgcmVhZG9ubHlDb3VudCA9IHJlYWRvbmx5KHJlZigwKSkKZXhwb3J0IGNvbnN0IG51bGxhYmxlVXNlcjogUmVmPFVzZXJMb2dpbiB8IG51bGw+ID0gcmVmKG51bGwpCmV4cG9ydCBjb25zdCB1bmlvblZhbHVlOiBSZWY8c3RyaW5nIHwgbnVtYmVyPiA9IHJlZignYScpCmV4cG9ydCBjb25zdCBmbGFnID0gcmVmKGZhbHNlKQoKLy8gTm90IGEgcmVmOiBhIHBsYWluIGNvbnN0YW50IHRoYXQgbWVyZWx5IGhhcyBhIGB2YWx1ZWAgcHJvcGVydHkgKCMzNzY3KS4KZXhwb3J0IGNvbnN0IE9QVElPTiA9IHsgdGV4dDogJ0xvZ2luIGluZm8nLCB2YWx1ZTogJ0xPR0lOX0lORk8nIH0gYXMgY29uc3QK",
+        "sha256": "18bae2cd5247b50877a158578df00caa622520c9967a0b97396249d314496ce1"
+      },
+      {
+        "path": "tsconfig.json",
+        "bytesBase64": "ewogICJleHRlbmRzIjogIi4vLm51eHQvdHNjb25maWcuanNvbiIKfQo=",
+        "sha256": "56f5b528cc102a257b71c01305f8b1456762d85793bd610bf613f2d7c3e1fc84"
+      }
+    ],
+    "status": 1,
+    "signal": null,
+    "processError": null,
+    "stdoutBase64": "ewogICJmaWxlcyI6IFsKICAgIHsKICAgICAgImZpbGUiOiAic3JjL0FwcC52dWUiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbCiAgICAgICAgImVycm9yOjE3OjE4IFtUUzI1NTFdIFByb3BlcnR5ICd2YWxldScgZG9lcyBub3QgZXhpc3Qgb24gdHlwZSAneyByZWFkb25seSB0ZXh0OiBcIkxvZ2luIGluZm9cIjsgcmVhZG9ubHkgdmFsdWU6IFwiTE9HSU5fSU5GT1wiOyB9Jy4gRGlkIHlvdSBtZWFuICd2YWx1ZSc/IChzb3VyY2U6IDxkaXY+e3sgT1BUSU9OLnZhbGV1IH19PC9kaXY+KSIKICAgICAgXQogICAgfSwKICAgIHsKICAgICAgImZpbGUiOiAic3JjL0NoaWxkLnZ1ZSIsCiAgICAgICJkaWFnbm9zdGljcyI6IFtdCiAgICB9LAogICAgewogICAgICAiZmlsZSI6ICJzcmMvY29tcG9zYWJsZXMudHMiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbXQogICAgfQogIF0sCiAgInByb2dyYW1zIjogWwogICAgewogICAgICAicm9vdCI6ICIuIiwKICAgICAgInRzY29uZmlnIjogInRzY29uZmlnLmpzb24iLAogICAgICAiY29tcGlsZXJPcHRpb25zIjogewogICAgICAgICJsaWIiOiBbCiAgICAgICAgICAiRVMyMDIyIiwKICAgICAgICAgICJET00iLAogICAgICAgICAgIkRPTS5JdGVyYWJsZSIKICAgICAgICBdLAogICAgICAgICJtb2R1bGUiOiAiRVNOZXh0IiwKICAgICAgICAibW9kdWxlUmVzb2x1dGlvbiI6ICJidW5kbGVyIiwKICAgICAgICAibm9FbWl0IjogdHJ1ZSwKICAgICAgICAic2tpcExpYkNoZWNrIjogdHJ1ZSwKICAgICAgICAic3RyaWN0IjogdHJ1ZSwKICAgICAgICAidGFyZ2V0IjogIkVTMjAyMiIKICAgICAgfSwKICAgICAgImZpbGVzIjogWwogICAgICAgICJzcmMvQXBwLnZ1ZSIsCiAgICAgICAgInNyYy9DaGlsZC52dWUiLAogICAgICAgICJzcmMvY29tcG9zYWJsZXMudHMiCiAgICAgIF0KICAgIH0KICBdLAogICJlcnJvckNvdW50IjogMSwKICAid2FybmluZ0NvdW50IjogMCwKICAiZmlsZUNvdW50IjogMwp9Cg==",
+    "stderrBase64": "",
+    "stdoutSha256": "e0055a2281fbba52f94318ba7661f896d08ed20179c2c9f01d9382c977bef28d",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "expectedOriginalProductValue": [
+      "src/App.vue(17,18): error TS2551: Property 'valeu' does not exist on type '{ readonly text: \"Login info\"; readonly value: \"LOGIN_INFO\"; }'. Did you mean 'value'?"
+    ],
+    "actualOriginalProductValue": [
+      "src/App.vue(17,18): error TS2551: Property 'valeu' does not exist on type '{ readonly text: \"Login info\"; readonly value: \"LOGIN_INFO\"; }'. Did you mean 'value'?"
+    ],
+    "matchesOriginalProductValue": true
+  },
+  {
+    "id": "templateRef explicit: script-only read without .value",
+    "command": "/home/runner/_work/vize/vize/target/ci/vize",
+    "args": [
+      "check",
+      "src",
+      "--tsconfig",
+      "tsconfig.json",
+      "--format",
+      "json",
+      "--quiet",
+      "--corsa-path",
+      "/home/runner/_work/vize/vize/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+    ],
+    "cwd": "/tmp/vue-oracle-463bb-47493719228-1/workspaces/template-ref-unwrap-explicit-26186",
+    "inputs": [
+      {
+        "path": "src/App.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCBDaGlsZCBmcm9tICcuL0NoaWxkLnZ1ZScKaW1wb3J0IHsgT1BUSU9OLCBjdXJyZW50VXNlciwgZHJhZnROYW1lLCBmbGFnLCBtZWRpYUxpc3QsIG51bGxhYmxlVXNlciwgcmVhZG9ubHlDb3VudCwgc2hhbGxvd0xpc3QsIHVuaW9uVmFsdWUgfSBmcm9tICcuL2NvbXBvc2FibGVzJwpjb25zdCBzY3JpcHRPbmx5Q291bnQgPSBtZWRpYUxpc3QubGVuZ3RoCjwvc2NyaXB0PgoKPHRlbXBsYXRlPgogIDxkaXY+e3sgbWVkaWFMaXN0Lmxlbmd0aCB9fTwvZGl2PgogIDxkaXY+e3sgbWVkaWFMaXN0WzBdPy51cmwgfX08L2Rpdj4KICA8ZGl2Pnt7IGN1cnJlbnRVc2VyPy5hY2NvdW50LmlkIH19PC9kaXY+CiAgPGRpdj57eyBjdXJyZW50VXNlcj8udG9rZW4gfX08L2Rpdj4KICA8ZGl2IHYtaWY9ImRyYWZ0TmFtZSA9PT0gJ2RyYWZ0JyI+bmFtZWQ8L2Rpdj4KICA8ZGl2Pnt7IHNoYWxsb3dMaXN0Lmxlbmd0aCB9fTwvZGl2PgogIDxkaXY+e3sgcmVhZG9ubHlDb3VudCArIDEgfX08L2Rpdj4KICA8ZGl2Pnt7IG51bGxhYmxlVXNlcj8uc2VydmVyIH19PC9kaXY+CiAgPGRpdj57eyB1bmlvblZhbHVlIH19PC9kaXY+CiAgPGRpdj57eyBPUFRJT04udmFsdWUgfX08L2Rpdj4KICA8ZGl2Pnt7IHNjcmlwdE9ubHlDb3VudCB9fTwvZGl2PgogIDxkaXYgdi1pZj0iZmxhZyI+b248L2Rpdj4KICA8ZGl2IHYtZm9yPSJpdGVtIGluIG1lZGlhTGlzdCIgOmtleT0iaXRlbS5pZCI+e3sgaXRlbS51cmwgfX08L2Rpdj4KICA8aW5wdXQgdi1tb2RlbD0iZHJhZnROYW1lIj4KICA8YnV0dG9uIEBjbGljaz0iZmxhZyA9ICFmbGFnIj50b2dnbGU8L2J1dHRvbj4KICA8Q2hpbGQgOml0ZW1zPSJtZWRpYUxpc3QiIDpsYWJlbD0iZHJhZnROYW1lIiA6Y291bnQ9InJlYWRvbmx5Q291bnQiIC8+CjwvdGVtcGxhdGU+Cg==",
+        "sha256": "de2b9505559e02359454388b86a7c4b596005de9c76914666dcd76b55a8b8c92"
+      },
+      {
+        "path": "src/Child.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCB0eXBlIHsgTWVkaWEgfSBmcm9tICcuL2NvbXBvc2FibGVzJwoKZGVmaW5lUHJvcHM8eyBpdGVtczogTWVkaWFbXTsgbGFiZWw6IHN0cmluZzsgY291bnQ6IG51bWJlciB9PigpCjwvc2NyaXB0PgoKPHRlbXBsYXRlPgogIDxkaXYgLz4KPC90ZW1wbGF0ZT4K",
+        "sha256": "6a43d77ee56eba75060563cadf6cacd7fb90f8ec16119df8cb2a3294bccb8279"
+      },
+      {
+        "path": "src/composables.ts",
+        "bytesBase64": "aW1wb3J0IHsKICBjb21wdXRlZCwKICByZWFkb25seSwKICByZWYsCiAgc2hhbGxvd1JlZiwKICB0eXBlIENvbXB1dGVkUmVmLAogIHR5cGUgUmVmLAogIHR5cGUgU2hhbGxvd1JlZiwKICB0eXBlIFdyaXRhYmxlQ29tcHV0ZWRSZWYsCn0gZnJvbSAndnVlJwoKZXhwb3J0IGludGVyZmFjZSBNZWRpYSB7IGlkOiBzdHJpbmc7IHVybDogc3RyaW5nIH0KZXhwb3J0IGludGVyZmFjZSBVc2VyTG9naW4geyBhY2NvdW50OiB7IGlkOiBzdHJpbmcgfTsgc2VydmVyOiBzdHJpbmc7IHRva2VuPzogc3RyaW5nIH0KCmV4cG9ydCBjb25zdCBtZWRpYUxpc3Q6IFJlZjxNZWRpYVtdPiA9IHJlZihbXSkKZXhwb3J0IGNvbnN0IGN1cnJlbnRVc2VyOiBDb21wdXRlZFJlZjxVc2VyTG9naW4gfCB1bmRlZmluZWQ+ID0gY29tcHV0ZWQoKCkgPT4gdW5kZWZpbmVkKQpleHBvcnQgY29uc3QgZHJhZnROYW1lOiBXcml0YWJsZUNvbXB1dGVkUmVmPHN0cmluZz4gPSBjb21wdXRlZCh7IGdldDogKCkgPT4gJ2RyYWZ0Jywgc2V0OiAoKSA9PiB7fSB9KQpleHBvcnQgY29uc3Qgc2hhbGxvd0xpc3Q6IFNoYWxsb3dSZWY8TWVkaWFbXT4gPSBzaGFsbG93UmVmKFtdKQpleHBvcnQgY29uc3QgcmVhZG9ubHlDb3VudCA9IHJlYWRvbmx5KHJlZigwKSkKZXhwb3J0IGNvbnN0IG51bGxhYmxlVXNlcjogUmVmPFVzZXJMb2dpbiB8IG51bGw+ID0gcmVmKG51bGwpCmV4cG9ydCBjb25zdCB1bmlvblZhbHVlOiBSZWY8c3RyaW5nIHwgbnVtYmVyPiA9IHJlZignYScpCmV4cG9ydCBjb25zdCBmbGFnID0gcmVmKGZhbHNlKQoKLy8gTm90IGEgcmVmOiBhIHBsYWluIGNvbnN0YW50IHRoYXQgbWVyZWx5IGhhcyBhIGB2YWx1ZWAgcHJvcGVydHkgKCMzNzY3KS4KZXhwb3J0IGNvbnN0IE9QVElPTiA9IHsgdGV4dDogJ0xvZ2luIGluZm8nLCB2YWx1ZTogJ0xPR0lOX0lORk8nIH0gYXMgY29uc3QK",
+        "sha256": "18bae2cd5247b50877a158578df00caa622520c9967a0b97396249d314496ce1"
+      },
+      {
+        "path": "tsconfig.json",
+        "bytesBase64": "ewogICJjb21waWxlck9wdGlvbnMiOiB7CiAgICAibGliIjogWwogICAgICAiRVMyMDIyIiwKICAgICAgIkRPTSIsCiAgICAgICJET00uSXRlcmFibGUiCiAgICBdLAogICAgIm1vZHVsZSI6ICJFU05leHQiLAogICAgIm1vZHVsZVJlc29sdXRpb24iOiAiYnVuZGxlciIsCiAgICAibm9FbWl0IjogdHJ1ZSwKICAgICJza2lwTGliQ2hlY2siOiB0cnVlLAogICAgInN0cmljdCI6IHRydWUsCiAgICAidGFyZ2V0IjogIkVTMjAyMiIKICB9LAogICJpbmNsdWRlIjogWwogICAgInNyYy8qKi8qLnRzIiwKICAgICJzcmMvKiovKi52dWUiCiAgXQp9Cg==",
+        "sha256": "e8b752a0d90a602ff5918be6529a89d4fe3afdf1e72004f9aad3e0d0191bd0c1"
+      }
+    ],
+    "status": 1,
+    "signal": null,
+    "processError": null,
+    "stdoutBase64": "ewogICJmaWxlcyI6IFsKICAgIHsKICAgICAgImZpbGUiOiAic3JjL0FwcC52dWUiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbCiAgICAgICAgImVycm9yOjQ6MzUgW1RTMjMzOV0gUHJvcGVydHkgJ2xlbmd0aCcgZG9lcyBub3QgZXhpc3Qgb24gdHlwZSAnUmVmPE1lZGlhW10sIE1lZGlhW10+Jy4iCiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJmaWxlIjogInNyYy9DaGlsZC52dWUiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbXQogICAgfSwKICAgIHsKICAgICAgImZpbGUiOiAic3JjL2NvbXBvc2FibGVzLnRzIiwKICAgICAgImRpYWdub3N0aWNzIjogW10KICAgIH0KICBdLAogICJwcm9ncmFtcyI6IFsKICAgIHsKICAgICAgInJvb3QiOiAiLiIsCiAgICAgICJ0c2NvbmZpZyI6ICJ0c2NvbmZpZy5qc29uIiwKICAgICAgImNvbXBpbGVyT3B0aW9ucyI6IHsKICAgICAgICAibGliIjogWwogICAgICAgICAgIkVTMjAyMiIsCiAgICAgICAgICAiRE9NIiwKICAgICAgICAgICJET00uSXRlcmFibGUiCiAgICAgICAgXSwKICAgICAgICAibW9kdWxlIjogIkVTTmV4dCIsCiAgICAgICAgIm1vZHVsZVJlc29sdXRpb24iOiAiYnVuZGxlciIsCiAgICAgICAgIm5vRW1pdCI6IHRydWUsCiAgICAgICAgInNraXBMaWJDaGVjayI6IHRydWUsCiAgICAgICAgInN0cmljdCI6IHRydWUsCiAgICAgICAgInRhcmdldCI6ICJFUzIwMjIiCiAgICAgIH0sCiAgICAgICJmaWxlcyI6IFsKICAgICAgICAic3JjL0FwcC52dWUiLAogICAgICAgICJzcmMvQ2hpbGQudnVlIiwKICAgICAgICAic3JjL2NvbXBvc2FibGVzLnRzIgogICAgICBdCiAgICB9CiAgXSwKICAiZXJyb3JDb3VudCI6IDEsCiAgIndhcm5pbmdDb3VudCI6IDAsCiAgImZpbGVDb3VudCI6IDMKfQo=",
+    "stderrBase64": "",
+    "stdoutSha256": "d52303015e73d70e3785925c017e45dc9989d2da82e8b3c42644f7a0d59cf058",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "expectedOriginalProductValue": [
+      "src/App.vue(4,35): error TS2339: Property 'length' does not exist on type 'Ref<Media[], Media[]>'."
+    ],
+    "actualOriginalProductValue": [
+      "src/App.vue(4,35): error TS2339: Property 'length' does not exist on type 'Ref<Media[], Media[]>'."
+    ],
+    "matchesOriginalProductValue": true
+  },
+  {
+    "id": "templateRef auto: script-only read without .value",
+    "command": "/home/runner/_work/vize/vize/target/ci/vize",
+    "args": [
+      "check",
+      "src",
+      "--tsconfig",
+      "tsconfig.json",
+      "--format",
+      "json",
+      "--quiet",
+      "--corsa-path",
+      "/home/runner/_work/vize/vize/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+    ],
+    "cwd": "/tmp/vue-oracle-463bb-47493719228-1/workspaces/template-ref-unwrap-auto-26186",
+    "inputs": [
+      {
+        "path": ".nuxt/tsconfig.json",
+        "bytesBase64": "ewogICJjb21waWxlck9wdGlvbnMiOiB7CiAgICAibGliIjogWwogICAgICAiRVMyMDIyIiwKICAgICAgIkRPTSIsCiAgICAgICJET00uSXRlcmFibGUiCiAgICBdLAogICAgIm1vZHVsZSI6ICJFU05leHQiLAogICAgIm1vZHVsZVJlc29sdXRpb24iOiAiYnVuZGxlciIsCiAgICAibm9FbWl0IjogdHJ1ZSwKICAgICJza2lwTGliQ2hlY2siOiB0cnVlLAogICAgInN0cmljdCI6IHRydWUsCiAgICAidGFyZ2V0IjogIkVTMjAyMiIKICB9LAogICJpbmNsdWRlIjogWwogICAgIi4uL3NyYy8qKi8qLnRzIiwKICAgICIuLi9zcmMvKiovKi52dWUiLAogICAgIi4vdHlwZXMvaW1wb3J0cy5kLnRzIgogIF0KfQo=",
+        "sha256": "7f4417a982153738145a1b7d58b07fdfc3bac90d1144809a7c7ede8c9d61ac86"
+      },
+      {
+        "path": ".nuxt/types/imports.d.ts",
+        "bytesBase64": "Ly8gR2VuZXJhdGVkIGJ5IG51eHQKZXhwb3J0IHt9CmRlY2xhcmUgZ2xvYmFsIHsKICBjb25zdCBPUFRJT046IHR5cGVvZiBpbXBvcnQoJy4uLy4uL3NyYy9jb21wb3NhYmxlcycpWydPUFRJT04nXQogIGNvbnN0IGN1cnJlbnRVc2VyOiB0eXBlb2YgaW1wb3J0KCcuLi8uLi9zcmMvY29tcG9zYWJsZXMnKVsnY3VycmVudFVzZXInXQogIGNvbnN0IGRyYWZ0TmFtZTogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ2RyYWZ0TmFtZSddCiAgY29uc3QgZmxhZzogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ2ZsYWcnXQogIGNvbnN0IG1lZGlhTGlzdDogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ21lZGlhTGlzdCddCiAgY29uc3QgbnVsbGFibGVVc2VyOiB0eXBlb2YgaW1wb3J0KCcuLi8uLi9zcmMvY29tcG9zYWJsZXMnKVsnbnVsbGFibGVVc2VyJ10KICBjb25zdCByZWFkb25seUNvdW50OiB0eXBlb2YgaW1wb3J0KCcuLi8uLi9zcmMvY29tcG9zYWJsZXMnKVsncmVhZG9ubHlDb3VudCddCiAgY29uc3Qgc2hhbGxvd0xpc3Q6IHR5cGVvZiBpbXBvcnQoJy4uLy4uL3NyYy9jb21wb3NhYmxlcycpWydzaGFsbG93TGlzdCddCiAgY29uc3QgdW5pb25WYWx1ZTogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ3VuaW9uVmFsdWUnXQp9Cg==",
+        "sha256": "f97aab02396e61efe45ff5eb91861d499bbdd6a93e913246e09c39c59aa09d28"
+      },
+      {
+        "path": "nuxt.config.ts",
+        "bytesBase64": "ZXhwb3J0IGRlZmF1bHQge30K",
+        "sha256": "fc00d19bc94e10c24f07bd9be1c2bb24d4978856963c5a68745338ecbf131dfc"
+      },
+      {
+        "path": "src/App.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCBDaGlsZCBmcm9tICcuL0NoaWxkLnZ1ZScKLy8gQXV0by1pbXBvcnRlZDogT1BUSU9OIGN1cnJlbnRVc2VyIGRyYWZ0TmFtZSBmbGFnIG1lZGlhTGlzdCBudWxsYWJsZVVzZXIgcmVhZG9ubHlDb3VudCBzaGFsbG93TGlzdCB1bmlvblZhbHVlCmNvbnN0IHNjcmlwdE9ubHlDb3VudCA9IG1lZGlhTGlzdC5sZW5ndGgKPC9zY3JpcHQ+Cgo8dGVtcGxhdGU+CiAgPGRpdj57eyBtZWRpYUxpc3QubGVuZ3RoIH19PC9kaXY+CiAgPGRpdj57eyBtZWRpYUxpc3RbMF0/LnVybCB9fTwvZGl2PgogIDxkaXY+e3sgY3VycmVudFVzZXI/LmFjY291bnQuaWQgfX08L2Rpdj4KICA8ZGl2Pnt7IGN1cnJlbnRVc2VyPy50b2tlbiB9fTwvZGl2PgogIDxkaXYgdi1pZj0iZHJhZnROYW1lID09PSAnZHJhZnQnIj5uYW1lZDwvZGl2PgogIDxkaXY+e3sgc2hhbGxvd0xpc3QubGVuZ3RoIH19PC9kaXY+CiAgPGRpdj57eyByZWFkb25seUNvdW50ICsgMSB9fTwvZGl2PgogIDxkaXY+e3sgbnVsbGFibGVVc2VyPy5zZXJ2ZXIgfX08L2Rpdj4KICA8ZGl2Pnt7IHVuaW9uVmFsdWUgfX08L2Rpdj4KICA8ZGl2Pnt7IE9QVElPTi52YWx1ZSB9fTwvZGl2PgogIDxkaXY+e3sgc2NyaXB0T25seUNvdW50IH19PC9kaXY+CiAgPGRpdiB2LWlmPSJmbGFnIj5vbjwvZGl2PgogIDxkaXYgdi1mb3I9Iml0ZW0gaW4gbWVkaWFMaXN0IiA6a2V5PSJpdGVtLmlkIj57eyBpdGVtLnVybCB9fTwvZGl2PgogIDxpbnB1dCB2LW1vZGVsPSJkcmFmdE5hbWUiPgogIDxidXR0b24gQGNsaWNrPSJmbGFnID0gIWZsYWciPnRvZ2dsZTwvYnV0dG9uPgogIDxDaGlsZCA6aXRlbXM9Im1lZGlhTGlzdCIgOmxhYmVsPSJkcmFmdE5hbWUiIDpjb3VudD0icmVhZG9ubHlDb3VudCIgLz4KPC90ZW1wbGF0ZT4K",
+        "sha256": "966239af4d2fce1a1251fa28e111351dad37d00b50a559d8618292c80921438b"
+      },
+      {
+        "path": "src/Child.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCB0eXBlIHsgTWVkaWEgfSBmcm9tICcuL2NvbXBvc2FibGVzJwoKZGVmaW5lUHJvcHM8eyBpdGVtczogTWVkaWFbXTsgbGFiZWw6IHN0cmluZzsgY291bnQ6IG51bWJlciB9PigpCjwvc2NyaXB0PgoKPHRlbXBsYXRlPgogIDxkaXYgLz4KPC90ZW1wbGF0ZT4K",
+        "sha256": "6a43d77ee56eba75060563cadf6cacd7fb90f8ec16119df8cb2a3294bccb8279"
+      },
+      {
+        "path": "src/composables.ts",
+        "bytesBase64": "aW1wb3J0IHsKICBjb21wdXRlZCwKICByZWFkb25seSwKICByZWYsCiAgc2hhbGxvd1JlZiwKICB0eXBlIENvbXB1dGVkUmVmLAogIHR5cGUgUmVmLAogIHR5cGUgU2hhbGxvd1JlZiwKICB0eXBlIFdyaXRhYmxlQ29tcHV0ZWRSZWYsCn0gZnJvbSAndnVlJwoKZXhwb3J0IGludGVyZmFjZSBNZWRpYSB7IGlkOiBzdHJpbmc7IHVybDogc3RyaW5nIH0KZXhwb3J0IGludGVyZmFjZSBVc2VyTG9naW4geyBhY2NvdW50OiB7IGlkOiBzdHJpbmcgfTsgc2VydmVyOiBzdHJpbmc7IHRva2VuPzogc3RyaW5nIH0KCmV4cG9ydCBjb25zdCBtZWRpYUxpc3Q6IFJlZjxNZWRpYVtdPiA9IHJlZihbXSkKZXhwb3J0IGNvbnN0IGN1cnJlbnRVc2VyOiBDb21wdXRlZFJlZjxVc2VyTG9naW4gfCB1bmRlZmluZWQ+ID0gY29tcHV0ZWQoKCkgPT4gdW5kZWZpbmVkKQpleHBvcnQgY29uc3QgZHJhZnROYW1lOiBXcml0YWJsZUNvbXB1dGVkUmVmPHN0cmluZz4gPSBjb21wdXRlZCh7IGdldDogKCkgPT4gJ2RyYWZ0Jywgc2V0OiAoKSA9PiB7fSB9KQpleHBvcnQgY29uc3Qgc2hhbGxvd0xpc3Q6IFNoYWxsb3dSZWY8TWVkaWFbXT4gPSBzaGFsbG93UmVmKFtdKQpleHBvcnQgY29uc3QgcmVhZG9ubHlDb3VudCA9IHJlYWRvbmx5KHJlZigwKSkKZXhwb3J0IGNvbnN0IG51bGxhYmxlVXNlcjogUmVmPFVzZXJMb2dpbiB8IG51bGw+ID0gcmVmKG51bGwpCmV4cG9ydCBjb25zdCB1bmlvblZhbHVlOiBSZWY8c3RyaW5nIHwgbnVtYmVyPiA9IHJlZignYScpCmV4cG9ydCBjb25zdCBmbGFnID0gcmVmKGZhbHNlKQoKLy8gTm90IGEgcmVmOiBhIHBsYWluIGNvbnN0YW50IHRoYXQgbWVyZWx5IGhhcyBhIGB2YWx1ZWAgcHJvcGVydHkgKCMzNzY3KS4KZXhwb3J0IGNvbnN0IE9QVElPTiA9IHsgdGV4dDogJ0xvZ2luIGluZm8nLCB2YWx1ZTogJ0xPR0lOX0lORk8nIH0gYXMgY29uc3QK",
+        "sha256": "18bae2cd5247b50877a158578df00caa622520c9967a0b97396249d314496ce1"
+      },
+      {
+        "path": "tsconfig.json",
+        "bytesBase64": "ewogICJleHRlbmRzIjogIi4vLm51eHQvdHNjb25maWcuanNvbiIKfQo=",
+        "sha256": "56f5b528cc102a257b71c01305f8b1456762d85793bd610bf613f2d7c3e1fc84"
+      }
+    ],
+    "status": 1,
+    "signal": null,
+    "processError": null,
+    "stdoutBase64": "ewogICJmaWxlcyI6IFsKICAgIHsKICAgICAgImZpbGUiOiAic3JjL0FwcC52dWUiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbCiAgICAgICAgImVycm9yOjQ6MzUgW1RTMjMzOV0gUHJvcGVydHkgJ2xlbmd0aCcgZG9lcyBub3QgZXhpc3Qgb24gdHlwZSAnUmVmPE1lZGlhW10sIE1lZGlhW10+Jy4iCiAgICAgIF0KICAgIH0sCiAgICB7CiAgICAgICJmaWxlIjogInNyYy9DaGlsZC52dWUiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbXQogICAgfSwKICAgIHsKICAgICAgImZpbGUiOiAic3JjL2NvbXBvc2FibGVzLnRzIiwKICAgICAgImRpYWdub3N0aWNzIjogW10KICAgIH0KICBdLAogICJwcm9ncmFtcyI6IFsKICAgIHsKICAgICAgInJvb3QiOiAiLiIsCiAgICAgICJ0c2NvbmZpZyI6ICJ0c2NvbmZpZy5qc29uIiwKICAgICAgImNvbXBpbGVyT3B0aW9ucyI6IHsKICAgICAgICAibGliIjogWwogICAgICAgICAgIkVTMjAyMiIsCiAgICAgICAgICAiRE9NIiwKICAgICAgICAgICJET00uSXRlcmFibGUiCiAgICAgICAgXSwKICAgICAgICAibW9kdWxlIjogIkVTTmV4dCIsCiAgICAgICAgIm1vZHVsZVJlc29sdXRpb24iOiAiYnVuZGxlciIsCiAgICAgICAgIm5vRW1pdCI6IHRydWUsCiAgICAgICAgInNraXBMaWJDaGVjayI6IHRydWUsCiAgICAgICAgInN0cmljdCI6IHRydWUsCiAgICAgICAgInRhcmdldCI6ICJFUzIwMjIiCiAgICAgIH0sCiAgICAgICJmaWxlcyI6IFsKICAgICAgICAic3JjL0FwcC52dWUiLAogICAgICAgICJzcmMvQ2hpbGQudnVlIiwKICAgICAgICAic3JjL2NvbXBvc2FibGVzLnRzIgogICAgICBdCiAgICB9CiAgXSwKICAiZXJyb3JDb3VudCI6IDEsCiAgIndhcm5pbmdDb3VudCI6IDAsCiAgImZpbGVDb3VudCI6IDMKfQo=",
+    "stderrBase64": "",
+    "stdoutSha256": "d52303015e73d70e3785925c017e45dc9989d2da82e8b3c42644f7a0d59cf058",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "expectedOriginalProductValue": [
+      "src/App.vue(4,35): error TS2339: Property 'length' does not exist on type 'Ref<Media[], Media[]>'."
+    ],
+    "actualOriginalProductValue": [
+      "src/App.vue(4,35): error TS2339: Property 'length' does not exist on type 'Ref<Media[], Media[]>'."
+    ],
+    "matchesOriginalProductValue": true
+  },
+  {
+    "id": "templateRef explicit: repaired",
+    "command": "/home/runner/_work/vize/vize/target/ci/vize",
+    "args": [
+      "check",
+      "src",
+      "--tsconfig",
+      "tsconfig.json",
+      "--format",
+      "json",
+      "--quiet",
+      "--corsa-path",
+      "/home/runner/_work/vize/vize/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+    ],
+    "cwd": "/tmp/vue-oracle-463bb-47493719228-1/workspaces/template-ref-unwrap-explicit-26186",
+    "inputs": [
+      {
+        "path": "src/App.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCBDaGlsZCBmcm9tICcuL0NoaWxkLnZ1ZScKaW1wb3J0IHsgT1BUSU9OLCBjdXJyZW50VXNlciwgZHJhZnROYW1lLCBmbGFnLCBtZWRpYUxpc3QsIG51bGxhYmxlVXNlciwgcmVhZG9ubHlDb3VudCwgc2hhbGxvd0xpc3QsIHVuaW9uVmFsdWUgfSBmcm9tICcuL2NvbXBvc2FibGVzJwpjb25zdCBzY3JpcHRPbmx5Q291bnQgPSBtZWRpYUxpc3QudmFsdWUubGVuZ3RoCjwvc2NyaXB0PgoKPHRlbXBsYXRlPgogIDxkaXY+e3sgbWVkaWFMaXN0Lmxlbmd0aCB9fTwvZGl2PgogIDxkaXY+e3sgbWVkaWFMaXN0WzBdPy51cmwgfX08L2Rpdj4KICA8ZGl2Pnt7IGN1cnJlbnRVc2VyPy5hY2NvdW50LmlkIH19PC9kaXY+CiAgPGRpdj57eyBjdXJyZW50VXNlcj8udG9rZW4gfX08L2Rpdj4KICA8ZGl2IHYtaWY9ImRyYWZ0TmFtZSA9PT0gJ2RyYWZ0JyI+bmFtZWQ8L2Rpdj4KICA8ZGl2Pnt7IHNoYWxsb3dMaXN0Lmxlbmd0aCB9fTwvZGl2PgogIDxkaXY+e3sgcmVhZG9ubHlDb3VudCArIDEgfX08L2Rpdj4KICA8ZGl2Pnt7IG51bGxhYmxlVXNlcj8uc2VydmVyIH19PC9kaXY+CiAgPGRpdj57eyB1bmlvblZhbHVlIH19PC9kaXY+CiAgPGRpdj57eyBPUFRJT04udmFsdWUgfX08L2Rpdj4KICA8ZGl2Pnt7IHNjcmlwdE9ubHlDb3VudCB9fTwvZGl2PgogIDxkaXYgdi1pZj0iZmxhZyI+b248L2Rpdj4KICA8ZGl2IHYtZm9yPSJpdGVtIGluIG1lZGlhTGlzdCIgOmtleT0iaXRlbS5pZCI+e3sgaXRlbS51cmwgfX08L2Rpdj4KICA8aW5wdXQgdi1tb2RlbD0iZHJhZnROYW1lIj4KICA8YnV0dG9uIEBjbGljaz0iZmxhZyA9ICFmbGFnIj50b2dnbGU8L2J1dHRvbj4KICA8Q2hpbGQgOml0ZW1zPSJtZWRpYUxpc3QiIDpsYWJlbD0iZHJhZnROYW1lIiA6Y291bnQ9InJlYWRvbmx5Q291bnQiIC8+CjwvdGVtcGxhdGU+Cg==",
+        "sha256": "fdeb4b9554c77d674017affff221e9e6409623fb034363ba180b811f2429f104"
+      },
+      {
+        "path": "src/Child.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCB0eXBlIHsgTWVkaWEgfSBmcm9tICcuL2NvbXBvc2FibGVzJwoKZGVmaW5lUHJvcHM8eyBpdGVtczogTWVkaWFbXTsgbGFiZWw6IHN0cmluZzsgY291bnQ6IG51bWJlciB9PigpCjwvc2NyaXB0PgoKPHRlbXBsYXRlPgogIDxkaXYgLz4KPC90ZW1wbGF0ZT4K",
+        "sha256": "6a43d77ee56eba75060563cadf6cacd7fb90f8ec16119df8cb2a3294bccb8279"
+      },
+      {
+        "path": "src/composables.ts",
+        "bytesBase64": "aW1wb3J0IHsKICBjb21wdXRlZCwKICByZWFkb25seSwKICByZWYsCiAgc2hhbGxvd1JlZiwKICB0eXBlIENvbXB1dGVkUmVmLAogIHR5cGUgUmVmLAogIHR5cGUgU2hhbGxvd1JlZiwKICB0eXBlIFdyaXRhYmxlQ29tcHV0ZWRSZWYsCn0gZnJvbSAndnVlJwoKZXhwb3J0IGludGVyZmFjZSBNZWRpYSB7IGlkOiBzdHJpbmc7IHVybDogc3RyaW5nIH0KZXhwb3J0IGludGVyZmFjZSBVc2VyTG9naW4geyBhY2NvdW50OiB7IGlkOiBzdHJpbmcgfTsgc2VydmVyOiBzdHJpbmc7IHRva2VuPzogc3RyaW5nIH0KCmV4cG9ydCBjb25zdCBtZWRpYUxpc3Q6IFJlZjxNZWRpYVtdPiA9IHJlZihbXSkKZXhwb3J0IGNvbnN0IGN1cnJlbnRVc2VyOiBDb21wdXRlZFJlZjxVc2VyTG9naW4gfCB1bmRlZmluZWQ+ID0gY29tcHV0ZWQoKCkgPT4gdW5kZWZpbmVkKQpleHBvcnQgY29uc3QgZHJhZnROYW1lOiBXcml0YWJsZUNvbXB1dGVkUmVmPHN0cmluZz4gPSBjb21wdXRlZCh7IGdldDogKCkgPT4gJ2RyYWZ0Jywgc2V0OiAoKSA9PiB7fSB9KQpleHBvcnQgY29uc3Qgc2hhbGxvd0xpc3Q6IFNoYWxsb3dSZWY8TWVkaWFbXT4gPSBzaGFsbG93UmVmKFtdKQpleHBvcnQgY29uc3QgcmVhZG9ubHlDb3VudCA9IHJlYWRvbmx5KHJlZigwKSkKZXhwb3J0IGNvbnN0IG51bGxhYmxlVXNlcjogUmVmPFVzZXJMb2dpbiB8IG51bGw+ID0gcmVmKG51bGwpCmV4cG9ydCBjb25zdCB1bmlvblZhbHVlOiBSZWY8c3RyaW5nIHwgbnVtYmVyPiA9IHJlZignYScpCmV4cG9ydCBjb25zdCBmbGFnID0gcmVmKGZhbHNlKQoKLy8gTm90IGEgcmVmOiBhIHBsYWluIGNvbnN0YW50IHRoYXQgbWVyZWx5IGhhcyBhIGB2YWx1ZWAgcHJvcGVydHkgKCMzNzY3KS4KZXhwb3J0IGNvbnN0IE9QVElPTiA9IHsgdGV4dDogJ0xvZ2luIGluZm8nLCB2YWx1ZTogJ0xPR0lOX0lORk8nIH0gYXMgY29uc3QK",
+        "sha256": "18bae2cd5247b50877a158578df00caa622520c9967a0b97396249d314496ce1"
+      },
+      {
+        "path": "tsconfig.json",
+        "bytesBase64": "ewogICJjb21waWxlck9wdGlvbnMiOiB7CiAgICAibGliIjogWwogICAgICAiRVMyMDIyIiwKICAgICAgIkRPTSIsCiAgICAgICJET00uSXRlcmFibGUiCiAgICBdLAogICAgIm1vZHVsZSI6ICJFU05leHQiLAogICAgIm1vZHVsZVJlc29sdXRpb24iOiAiYnVuZGxlciIsCiAgICAibm9FbWl0IjogdHJ1ZSwKICAgICJza2lwTGliQ2hlY2siOiB0cnVlLAogICAgInN0cmljdCI6IHRydWUsCiAgICAidGFyZ2V0IjogIkVTMjAyMiIKICB9LAogICJpbmNsdWRlIjogWwogICAgInNyYy8qKi8qLnRzIiwKICAgICJzcmMvKiovKi52dWUiCiAgXQp9Cg==",
+        "sha256": "e8b752a0d90a602ff5918be6529a89d4fe3afdf1e72004f9aad3e0d0191bd0c1"
+      }
+    ],
+    "status": 0,
+    "signal": null,
+    "processError": null,
+    "stdoutBase64": "ewogICJmaWxlcyI6IFsKICAgIHsKICAgICAgImZpbGUiOiAic3JjL0FwcC52dWUiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbXQogICAgfSwKICAgIHsKICAgICAgImZpbGUiOiAic3JjL0NoaWxkLnZ1ZSIsCiAgICAgICJkaWFnbm9zdGljcyI6IFtdCiAgICB9LAogICAgewogICAgICAiZmlsZSI6ICJzcmMvY29tcG9zYWJsZXMudHMiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbXQogICAgfQogIF0sCiAgInByb2dyYW1zIjogWwogICAgewogICAgICAicm9vdCI6ICIuIiwKICAgICAgInRzY29uZmlnIjogInRzY29uZmlnLmpzb24iLAogICAgICAiY29tcGlsZXJPcHRpb25zIjogewogICAgICAgICJsaWIiOiBbCiAgICAgICAgICAiRVMyMDIyIiwKICAgICAgICAgICJET00iLAogICAgICAgICAgIkRPTS5JdGVyYWJsZSIKICAgICAgICBdLAogICAgICAgICJtb2R1bGUiOiAiRVNOZXh0IiwKICAgICAgICAibW9kdWxlUmVzb2x1dGlvbiI6ICJidW5kbGVyIiwKICAgICAgICAibm9FbWl0IjogdHJ1ZSwKICAgICAgICAic2tpcExpYkNoZWNrIjogdHJ1ZSwKICAgICAgICAic3RyaWN0IjogdHJ1ZSwKICAgICAgICAidGFyZ2V0IjogIkVTMjAyMiIKICAgICAgfSwKICAgICAgImZpbGVzIjogWwogICAgICAgICJzcmMvQXBwLnZ1ZSIsCiAgICAgICAgInNyYy9DaGlsZC52dWUiLAogICAgICAgICJzcmMvY29tcG9zYWJsZXMudHMiCiAgICAgIF0KICAgIH0KICBdLAogICJlcnJvckNvdW50IjogMCwKICAid2FybmluZ0NvdW50IjogMCwKICAiZmlsZUNvdW50IjogMwp9Cg==",
+    "stderrBase64": "",
+    "stdoutSha256": "151c3d53e492cc7b062037035be839be4adc0c5694a731fb057df987bfeb51e6",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "expectedOriginalProductValue": [],
+    "actualOriginalProductValue": [],
+    "matchesOriginalProductValue": true
+  },
+  {
+    "id": "templateRef auto: repaired",
+    "command": "/home/runner/_work/vize/vize/target/ci/vize",
+    "args": [
+      "check",
+      "src",
+      "--tsconfig",
+      "tsconfig.json",
+      "--format",
+      "json",
+      "--quiet",
+      "--corsa-path",
+      "/home/runner/_work/vize/vize/node_modules/@typescript/typescript-linux-x64/lib/tsc"
+    ],
+    "cwd": "/tmp/vue-oracle-463bb-47493719228-1/workspaces/template-ref-unwrap-auto-26186",
+    "inputs": [
+      {
+        "path": ".nuxt/tsconfig.json",
+        "bytesBase64": "ewogICJjb21waWxlck9wdGlvbnMiOiB7CiAgICAibGliIjogWwogICAgICAiRVMyMDIyIiwKICAgICAgIkRPTSIsCiAgICAgICJET00uSXRlcmFibGUiCiAgICBdLAogICAgIm1vZHVsZSI6ICJFU05leHQiLAogICAgIm1vZHVsZVJlc29sdXRpb24iOiAiYnVuZGxlciIsCiAgICAibm9FbWl0IjogdHJ1ZSwKICAgICJza2lwTGliQ2hlY2siOiB0cnVlLAogICAgInN0cmljdCI6IHRydWUsCiAgICAidGFyZ2V0IjogIkVTMjAyMiIKICB9LAogICJpbmNsdWRlIjogWwogICAgIi4uL3NyYy8qKi8qLnRzIiwKICAgICIuLi9zcmMvKiovKi52dWUiLAogICAgIi4vdHlwZXMvaW1wb3J0cy5kLnRzIgogIF0KfQo=",
+        "sha256": "7f4417a982153738145a1b7d58b07fdfc3bac90d1144809a7c7ede8c9d61ac86"
+      },
+      {
+        "path": ".nuxt/types/imports.d.ts",
+        "bytesBase64": "Ly8gR2VuZXJhdGVkIGJ5IG51eHQKZXhwb3J0IHt9CmRlY2xhcmUgZ2xvYmFsIHsKICBjb25zdCBPUFRJT046IHR5cGVvZiBpbXBvcnQoJy4uLy4uL3NyYy9jb21wb3NhYmxlcycpWydPUFRJT04nXQogIGNvbnN0IGN1cnJlbnRVc2VyOiB0eXBlb2YgaW1wb3J0KCcuLi8uLi9zcmMvY29tcG9zYWJsZXMnKVsnY3VycmVudFVzZXInXQogIGNvbnN0IGRyYWZ0TmFtZTogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ2RyYWZ0TmFtZSddCiAgY29uc3QgZmxhZzogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ2ZsYWcnXQogIGNvbnN0IG1lZGlhTGlzdDogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ21lZGlhTGlzdCddCiAgY29uc3QgbnVsbGFibGVVc2VyOiB0eXBlb2YgaW1wb3J0KCcuLi8uLi9zcmMvY29tcG9zYWJsZXMnKVsnbnVsbGFibGVVc2VyJ10KICBjb25zdCByZWFkb25seUNvdW50OiB0eXBlb2YgaW1wb3J0KCcuLi8uLi9zcmMvY29tcG9zYWJsZXMnKVsncmVhZG9ubHlDb3VudCddCiAgY29uc3Qgc2hhbGxvd0xpc3Q6IHR5cGVvZiBpbXBvcnQoJy4uLy4uL3NyYy9jb21wb3NhYmxlcycpWydzaGFsbG93TGlzdCddCiAgY29uc3QgdW5pb25WYWx1ZTogdHlwZW9mIGltcG9ydCgnLi4vLi4vc3JjL2NvbXBvc2FibGVzJylbJ3VuaW9uVmFsdWUnXQp9Cg==",
+        "sha256": "f97aab02396e61efe45ff5eb91861d499bbdd6a93e913246e09c39c59aa09d28"
+      },
+      {
+        "path": "nuxt.config.ts",
+        "bytesBase64": "ZXhwb3J0IGRlZmF1bHQge30K",
+        "sha256": "fc00d19bc94e10c24f07bd9be1c2bb24d4978856963c5a68745338ecbf131dfc"
+      },
+      {
+        "path": "src/App.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCBDaGlsZCBmcm9tICcuL0NoaWxkLnZ1ZScKLy8gQXV0by1pbXBvcnRlZDogT1BUSU9OIGN1cnJlbnRVc2VyIGRyYWZ0TmFtZSBmbGFnIG1lZGlhTGlzdCBudWxsYWJsZVVzZXIgcmVhZG9ubHlDb3VudCBzaGFsbG93TGlzdCB1bmlvblZhbHVlCmNvbnN0IHNjcmlwdE9ubHlDb3VudCA9IG1lZGlhTGlzdC52YWx1ZS5sZW5ndGgKPC9zY3JpcHQ+Cgo8dGVtcGxhdGU+CiAgPGRpdj57eyBtZWRpYUxpc3QubGVuZ3RoIH19PC9kaXY+CiAgPGRpdj57eyBtZWRpYUxpc3RbMF0/LnVybCB9fTwvZGl2PgogIDxkaXY+e3sgY3VycmVudFVzZXI/LmFjY291bnQuaWQgfX08L2Rpdj4KICA8ZGl2Pnt7IGN1cnJlbnRVc2VyPy50b2tlbiB9fTwvZGl2PgogIDxkaXYgdi1pZj0iZHJhZnROYW1lID09PSAnZHJhZnQnIj5uYW1lZDwvZGl2PgogIDxkaXY+e3sgc2hhbGxvd0xpc3QubGVuZ3RoIH19PC9kaXY+CiAgPGRpdj57eyByZWFkb25seUNvdW50ICsgMSB9fTwvZGl2PgogIDxkaXY+e3sgbnVsbGFibGVVc2VyPy5zZXJ2ZXIgfX08L2Rpdj4KICA8ZGl2Pnt7IHVuaW9uVmFsdWUgfX08L2Rpdj4KICA8ZGl2Pnt7IE9QVElPTi52YWx1ZSB9fTwvZGl2PgogIDxkaXY+e3sgc2NyaXB0T25seUNvdW50IH19PC9kaXY+CiAgPGRpdiB2LWlmPSJmbGFnIj5vbjwvZGl2PgogIDxkaXYgdi1mb3I9Iml0ZW0gaW4gbWVkaWFMaXN0IiA6a2V5PSJpdGVtLmlkIj57eyBpdGVtLnVybCB9fTwvZGl2PgogIDxpbnB1dCB2LW1vZGVsPSJkcmFmdE5hbWUiPgogIDxidXR0b24gQGNsaWNrPSJmbGFnID0gIWZsYWciPnRvZ2dsZTwvYnV0dG9uPgogIDxDaGlsZCA6aXRlbXM9Im1lZGlhTGlzdCIgOmxhYmVsPSJkcmFmdE5hbWUiIDpjb3VudD0icmVhZG9ubHlDb3VudCIgLz4KPC90ZW1wbGF0ZT4K",
+        "sha256": "e7aeca328ad15606300a1f500ca3ad570398b0d66c3039a67c10c5a4c97dcfe3"
+      },
+      {
+        "path": "src/Child.vue",
+        "bytesBase64": "PHNjcmlwdCBzZXR1cCBsYW5nPSJ0cyI+CmltcG9ydCB0eXBlIHsgTWVkaWEgfSBmcm9tICcuL2NvbXBvc2FibGVzJwoKZGVmaW5lUHJvcHM8eyBpdGVtczogTWVkaWFbXTsgbGFiZWw6IHN0cmluZzsgY291bnQ6IG51bWJlciB9PigpCjwvc2NyaXB0PgoKPHRlbXBsYXRlPgogIDxkaXYgLz4KPC90ZW1wbGF0ZT4K",
+        "sha256": "6a43d77ee56eba75060563cadf6cacd7fb90f8ec16119df8cb2a3294bccb8279"
+      },
+      {
+        "path": "src/composables.ts",
+        "bytesBase64": "aW1wb3J0IHsKICBjb21wdXRlZCwKICByZWFkb25seSwKICByZWYsCiAgc2hhbGxvd1JlZiwKICB0eXBlIENvbXB1dGVkUmVmLAogIHR5cGUgUmVmLAogIHR5cGUgU2hhbGxvd1JlZiwKICB0eXBlIFdyaXRhYmxlQ29tcHV0ZWRSZWYsCn0gZnJvbSAndnVlJwoKZXhwb3J0IGludGVyZmFjZSBNZWRpYSB7IGlkOiBzdHJpbmc7IHVybDogc3RyaW5nIH0KZXhwb3J0IGludGVyZmFjZSBVc2VyTG9naW4geyBhY2NvdW50OiB7IGlkOiBzdHJpbmcgfTsgc2VydmVyOiBzdHJpbmc7IHRva2VuPzogc3RyaW5nIH0KCmV4cG9ydCBjb25zdCBtZWRpYUxpc3Q6IFJlZjxNZWRpYVtdPiA9IHJlZihbXSkKZXhwb3J0IGNvbnN0IGN1cnJlbnRVc2VyOiBDb21wdXRlZFJlZjxVc2VyTG9naW4gfCB1bmRlZmluZWQ+ID0gY29tcHV0ZWQoKCkgPT4gdW5kZWZpbmVkKQpleHBvcnQgY29uc3QgZHJhZnROYW1lOiBXcml0YWJsZUNvbXB1dGVkUmVmPHN0cmluZz4gPSBjb21wdXRlZCh7IGdldDogKCkgPT4gJ2RyYWZ0Jywgc2V0OiAoKSA9PiB7fSB9KQpleHBvcnQgY29uc3Qgc2hhbGxvd0xpc3Q6IFNoYWxsb3dSZWY8TWVkaWFbXT4gPSBzaGFsbG93UmVmKFtdKQpleHBvcnQgY29uc3QgcmVhZG9ubHlDb3VudCA9IHJlYWRvbmx5KHJlZigwKSkKZXhwb3J0IGNvbnN0IG51bGxhYmxlVXNlcjogUmVmPFVzZXJMb2dpbiB8IG51bGw+ID0gcmVmKG51bGwpCmV4cG9ydCBjb25zdCB1bmlvblZhbHVlOiBSZWY8c3RyaW5nIHwgbnVtYmVyPiA9IHJlZignYScpCmV4cG9ydCBjb25zdCBmbGFnID0gcmVmKGZhbHNlKQoKLy8gTm90IGEgcmVmOiBhIHBsYWluIGNvbnN0YW50IHRoYXQgbWVyZWx5IGhhcyBhIGB2YWx1ZWAgcHJvcGVydHkgKCMzNzY3KS4KZXhwb3J0IGNvbnN0IE9QVElPTiA9IHsgdGV4dDogJ0xvZ2luIGluZm8nLCB2YWx1ZTogJ0xPR0lOX0lORk8nIH0gYXMgY29uc3QK",
+        "sha256": "18bae2cd5247b50877a158578df00caa622520c9967a0b97396249d314496ce1"
+      },
+      {
+        "path": "tsconfig.json",
+        "bytesBase64": "ewogICJleHRlbmRzIjogIi4vLm51eHQvdHNjb25maWcuanNvbiIKfQo=",
+        "sha256": "56f5b528cc102a257b71c01305f8b1456762d85793bd610bf613f2d7c3e1fc84"
+      }
+    ],
+    "status": 0,
+    "signal": null,
+    "processError": null,
+    "stdoutBase64": "ewogICJmaWxlcyI6IFsKICAgIHsKICAgICAgImZpbGUiOiAic3JjL0FwcC52dWUiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbXQogICAgfSwKICAgIHsKICAgICAgImZpbGUiOiAic3JjL0NoaWxkLnZ1ZSIsCiAgICAgICJkaWFnbm9zdGljcyI6IFtdCiAgICB9LAogICAgewogICAgICAiZmlsZSI6ICJzcmMvY29tcG9zYWJsZXMudHMiLAogICAgICAiZGlhZ25vc3RpY3MiOiBbXQogICAgfQogIF0sCiAgInByb2dyYW1zIjogWwogICAgewogICAgICAicm9vdCI6ICIuIiwKICAgICAgInRzY29uZmlnIjogInRzY29uZmlnLmpzb24iLAogICAgICAiY29tcGlsZXJPcHRpb25zIjogewogICAgICAgICJsaWIiOiBbCiAgICAgICAgICAiRVMyMDIyIiwKICAgICAgICAgICJET00iLAogICAgICAgICAgIkRPTS5JdGVyYWJsZSIKICAgICAgICBdLAogICAgICAgICJtb2R1bGUiOiAiRVNOZXh0IiwKICAgICAgICAibW9kdWxlUmVzb2x1dGlvbiI6ICJidW5kbGVyIiwKICAgICAgICAibm9FbWl0IjogdHJ1ZSwKICAgICAgICAic2tpcExpYkNoZWNrIjogdHJ1ZSwKICAgICAgICAic3RyaWN0IjogdHJ1ZSwKICAgICAgICAidGFyZ2V0IjogIkVTMjAyMiIKICAgICAgfSwKICAgICAgImZpbGVzIjogWwogICAgICAgICJzcmMvQXBwLnZ1ZSIsCiAgICAgICAgInNyYy9DaGlsZC52dWUiLAogICAgICAgICJzcmMvY29tcG9zYWJsZXMudHMiCiAgICAgIF0KICAgIH0KICBdLAogICJlcnJvckNvdW50IjogMCwKICAid2FybmluZ0NvdW50IjogMCwKICAiZmlsZUNvdW50IjogMwp9Cg==",
+    "stderrBase64": "",
+    "stdoutSha256": "151c3d53e492cc7b062037035be839be4adc0c5694a731fb057df987bfeb51e6",
+    "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "expectedOriginalProductValue": [],
+    "actualOriginalProductValue": [],
+    "matchesOriginalProductValue": true
+  }
+]
