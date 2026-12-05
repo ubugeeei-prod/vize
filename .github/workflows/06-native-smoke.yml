@@ -351,7 +351,10 @@ jobs:
             if row.get('reason')=='compiler-message' and row['message']['level']=='error': packets.append(row)
           assert packets,'expected external Rust compiler diagnostics'
           codes=[row['message'].get('code',{}).get('code') for row in packets]
-          assert set(codes)<={'E0063','E0027','E0451'},codes
+          assert len(packets)==2,codes
+          assert codes==[None,'E0027'],codes
+          assert packets[0]['message']['message']=='cannot construct `ScriptCompileContext` with struct literal syntax due to private fields'
+          assert packets[1]['message']['message']=='pattern does not mention fields `props_destructure`, `props_destructure_span` and inaccessible fields'
           assert any('props_destructure' in row['message']['message'] for row in packets),packets
           assert all(any(span['file_name'].endswith('tests/public_context_api.rs') for span in row['message']['spans']) for row in packets),packets
           receipt={'productBefore':'e8bf8a3071f960dd52124c73776be0d292f2bb43','diagnosticSource':subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),'consumerSha256':hashlib.sha256((root/'consumer.rs').read_bytes()).hexdigest(),'cargoStatus':101,'completeDiagnostics':packets,'qualification':False}
