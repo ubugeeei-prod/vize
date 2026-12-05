@@ -1,34 +1,32 @@
 {
-  "driverParent": "c249f5d31c0cc7c0c100ab8507f8e5bbc155e2a1",
+  "driverParent": "b8a54cd26ca9658e15f31ac762ac1812a59c2a5c",
   "base": {
     "head": "437353f1b4f454ec78d83c460d8979adddede600",
     "tree": "a7b691c7807ea63f378934bdae6711687196727b",
     "parent": "9bdb909a169c0a26b99fdfa1e650b82738161293"
   },
   "head": {
-    "head": "bc858cb37c775c0a44b7855dade81cea639cdbdf",
-    "tree": "b348a94592346c85167dd9284de88d49800e04ff",
-    "parent": "3d285f4be8237811e9ebdafe5fdff99180ce7add"
+    "head": "83ee37cd34f71719e2d9d36f5ecdeee82c402640",
+    "tree": "c52d81ddd936530009d7fb3fd8dc42b0a8cd9c8f",
+    "parent": "36971bdfee7a069ec486a2ba4e7ba494bf0308e1"
   },
   "epoch": "1796417183",
   "runtimeDifferences": [
-    "crates/vize_atelier_ssr/src/codegen/element/merged.rs",
     "crates/vize_atelier_ssr/src/codegen/element/plain.rs",
-    "crates/vize_atelier_ssr/src/l4/emit/attrs.rs",
-    "crates/vize_atelier_ssr/src/l4/emit/element.rs",
-    "crates/vize_atelier_ssr/src/l4/emit/transition_group.rs"
+    "crates/vize_atelier_ssr/src/codegen/element/plain/input_model.rs",
+    "crates/vize_atelier_ssr/src/l4/emit/model.rs"
   ],
   "gate": {
-    "run": 47463606188,
-    "driver": "ddafbc17756e1154147097c58a01eaf3f4560a36",
-    "artifact": 15908532637,
-    "bytes": 107265333,
-    "sha256": "1cd1fa2859bc68d53d83b3143f44f43fe69849fa66850724c8ee866482a24159"
+    "run": 47484410464,
+    "driver": "ffcea938c265bed76e013da16c751991307b795c",
+    "artifact": 15917538730,
+    "bytes": 107263081,
+    "sha256": "42e4beb2e19003b23da248a9a832dda35b5424432d66a903f0b94c4754f850da"
   },
   "files": [
     {
       "path": "capture.ts",
-      "sha256": "ec037c6d01c3be6bc3b8660cb533144d5df7bb0befec4e057ea3264e9b4a12f9"
+      "sha256": "6788bd46b7f7bdc9d061b8f2c422e9e92faba51e9ad9142c26d61f7905d57711"
     },
     {
       "path": "observer.rs",
@@ -40,7 +38,7 @@
     },
     {
       "path": "rows.json",
-      "sha256": "117272d25ca82d08936b85d4c333d391aef002f79a7f369c964588524c21bb23"
+      "sha256": "a1b4f07ff64ae7b5cfca2efcb8492d674ff8674992e0d51cdcd5477eb09ca7aa"
     }
   ],
   "originalOracles": [

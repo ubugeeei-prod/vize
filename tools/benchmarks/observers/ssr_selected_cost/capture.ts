@@ -424,10 +424,10 @@ try {
   const allocationBudget = parseTomlLite(fs.readFileSync(path.join(sources[0], "docs/davinci/plan/budgets.toml"), "utf8")) as { bench: Record<string, { allocs: number }> };
   const ceilingFailures = originalIds.flatMap(id => [0, 1].flatMap(side => [
     ...(instructionRuns[side][0][id].instructions > instructionBudget.instruction[id].instructions ? [{ id, side, metric: "instructions", actual: instructionRuns[side][0][id].instructions, ceiling: instructionBudget.instruction[id].instructions }] : []),
-    ...(heaps[side][id].calls > allocationBudget.bench[id].allocs ? [{ id, side, metric: "alloc_calls", actual: heaps[side][id].calls, ceiling: allocationBudget.bench[id].allocs }] : []),
+    ...(heaps[side][id].calls !== allocationBudget.bench[id].allocs ? [{ id, side, metric: "alloc_calls", actual: heaps[side][id].calls, ceiling: allocationBudget.bench[id].allocs }] : []),
   ]));
-  write("unchanged-ceilings.json", { instructionBudget, allocationBudget, failures: ceilingFailures });
-  assert.deepEqual(ceilingFailures, [], "existing ceilings remain unchanged");
+  write("unchanged-ceilings.json", { instructionBudget, allocationBudget, instructionLaw: "upper bound", allocationLaw: "exact equality", failures: ceilingFailures });
+  assert.deepEqual(ceilingFailures, [], "existing instruction ceilings and exact allocation law remain unchanged");
   assert.deepEqual(heapHeld, [], "unfiltered inclusive heap increases hold qualification");
   assert.deepEqual(wallRows.filter(row => row.pairedMedianRatio > 1), [], "positive native paired medians hold review; all raw pairs retained");
   assert.deepEqual(held, [], "unfiltered instruction increases hold qualification");

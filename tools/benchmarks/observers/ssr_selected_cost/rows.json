@@ -2,7 +2,7 @@
   "schema": "vize.ssr-selected-cost-proposal",
   "source": {
     "base": "437353f1b4f454ec78d83c460d8979adddede600",
-    "head": "bc858cb37c775c0a44b7855dade81cea639cdbdf"
+    "head": "83ee37cd34f71719e2d9d36f5ecdeee82c402640"
   },
   "status": "proposal only; no measurements",
   "rows": [
