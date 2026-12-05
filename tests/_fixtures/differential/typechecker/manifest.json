@@ -54822,6 +54822,54 @@
       }
     },
     {
+      "id": "typechecker/snapshot-source-text/protocol7-owned-source",
+      "state": "active",
+      "targets": [
+        "snapshot-source-text"
+      ],
+      "test": "lsp_client::editor_lsp::snapshot_source::protocol::protocol7::tests::qualified_native_source_matches_the_independent_lsp_request_bytes",
+      "inputs": [
+        {
+          "path": "snapshot-source-text/protocol7-qualified.bin",
+          "sha256": "5cdb4a4b77681d0be4db5de09f5bdfced9ac1bef7f5244f73edbc6b3a525067b"
+        },
+        {
+          "path": "snapshot-source-text/protocol7-qualified.json",
+          "sha256": "8b8b4e6225b886f41d306e3992123b7a56a78c70fe8d1ebb0d35ee96bd1cd01e"
+        },
+        {
+          "path": "snapshot-source-text/protocol7-qualified.source.txt",
+          "sha256": "ac49565555d356b1a3331b80f2d812d227330a2fd4e0ce0cdc743dd91e3de780"
+        },
+        {
+          "path": "snapshot-source-text/protocol7-unicode.bin",
+          "sha256": "18c70873c2ed585591d748375e5344fd337108d2c48f60232d90e37964429387"
+        },
+        {
+          "path": "snapshot-source-text/protocol7-unicode.json",
+          "sha256": "b257d1f65a3403212ea39e105706f54be217167cdc080b9abcd07de67b083e34"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "ts"
+            ],
+            "selector": "protocol 7 complete owned TypeScript snapshot text; opaque AST and mapper metadata excluded"
+          }
+        ]
+      },
+      "provenance": {
+        "consumer": "vize_canon lib Rust protocol controls",
+        "qualificationCredit": false,
+        "scope": "Input registration and snapshot text validation only; not a batch CLI adapter or whole-product native parity claim"
+      }
+    },
+    {
       "id": "typechecker/split-script-named-exports-extended-alias/split-script-named-exports-imported",
       "state": "active",
       "targets": [
@@ -84521,6 +84569,140 @@
           "selector": "projection::expr::tests::host_empty_expressions_and_following_sibling_keep_their_authored_links",
           "source": "crates/vize_canon/src/projection/expr/tests.rs",
           "sha256": "02579bc6adacc53f15e23634e07db54a64ae960acd0213dadb46dd242794fd4a"
+        }
+      ]
+    }
+  ],
+  "snapshotSourceCases": [
+    {
+      "id": "typechecker/protocol/snapshot-source-text-7-14466",
+      "state": "active",
+      "adapter": "owned-native-snapshot-protocol7-v1",
+      "targets": [
+        "snapshot-source-text"
+      ],
+      "qualificationCredit": false,
+      "nativeUpstream": "microsoft/TypeScript@d6c4afddb2c55f4a9dea7b59293a99a8fdea1799",
+      "nativeSha256": "77dd575e73107c00cc95cbccc3764ab7210089b5634f75e219b61632bd5d230b",
+      "sources": [
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol.rs",
+          "before": "82770f11c1f108a14c4ce13d07035cd3ce1af30bb6666164a437bd85229fe7f5",
+          "after": "0abff72be922cf0cf14bbd013ad64c4364feac184571d1743e0c0ed2afd4addf"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol7.rs",
+          "before": null,
+          "after": "5519592d7f2de90ffd103c04c5e95bd450b3e5b7f3e2e40c34b04416afefb83a"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics.rs",
+          "before": "603e0c54b1d49f71e0216f8b7e02fd4f641897ff6f6d27cf1e903d0fde7262e4",
+          "after": "3f894e94bd99869fae63e5ab9d434adf299818648b9c54ba945bd4351e50933c"
+        }
+      ],
+      "inputs": [
+        {
+          "path": "tests/_fixtures/differential/typechecker/snapshot-source-text/protocol7-qualified.bin",
+          "sha256": "5cdb4a4b77681d0be4db5de09f5bdfced9ac1bef7f5244f73edbc6b3a525067b"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/snapshot-source-text/protocol7-qualified.json",
+          "sha256": "8b8b4e6225b886f41d306e3992123b7a56a78c70fe8d1ebb0d35ee96bd1cd01e"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/snapshot-source-text/protocol7-qualified.source.txt",
+          "sha256": "ac49565555d356b1a3331b80f2d812d227330a2fd4e0ce0cdc743dd91e3de780"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/snapshot-source-text/protocol7-unicode.bin",
+          "sha256": "18c70873c2ed585591d748375e5344fd337108d2c48f60232d90e37964429387"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/snapshot-source-text/protocol7-unicode.json",
+          "sha256": "b257d1f65a3403212ea39e105706f54be217167cdc080b9abcd07de67b083e34"
+        }
+      ],
+      "tests": [
+        {
+          "package": "vize_canon",
+          "selector": "lsp_client::editor_lsp::snapshot_source::protocol::protocol7::tests::qualified_native_source_matches_the_independent_lsp_request_bytes",
+          "source": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol7/tests.rs",
+          "sha256": "c751fc01d4d9b6e979e0ee792df5bada72ff6e37e48cfe7c520df476a8660521"
+        },
+        {
+          "package": "vize_canon",
+          "selector": "lsp_client::editor_lsp::snapshot_source::protocol::protocol7::tests::complete_unicode_crlf_and_ecma_line_breaks_do_not_use_original_text",
+          "source": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol7/tests.rs",
+          "sha256": "c751fc01d4d9b6e979e0ee792df5bada72ff6e37e48cfe7c520df476a8660521"
+        },
+        {
+          "package": "vize_canon",
+          "selector": "lsp_client::editor_lsp::snapshot_source::protocol::protocol7::tests::unsupported_versions_reserved_bits_and_truncated_sections_refuse",
+          "source": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol7/tests.rs",
+          "sha256": "c751fc01d4d9b6e979e0ee792df5bada72ff6e37e48cfe7c520df476a8660521"
+        },
+        {
+          "package": "vize_canon",
+          "selector": "lsp_client::editor_lsp::snapshot_source::protocol::protocol7::tests::sentinel_root_utf16_span_and_all_extended_references_are_bounded",
+          "source": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol7/tests.rs",
+          "sha256": "c751fc01d4d9b6e979e0ee792df5bada72ff6e37e48cfe7c520df476a8660521"
+        },
+        {
+          "package": "vize_canon",
+          "selector": "lsp_client::editor_lsp::snapshot_source::protocol::protocol7::tests::source_identity_utf8_and_each_string_pair_are_validated_without_repair",
+          "source": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol7/tests.rs",
+          "sha256": "c751fc01d4d9b6e979e0ee792df5bada72ff6e37e48cfe7c520df476a8660521"
+        },
+        {
+          "package": "vize_canon",
+          "selector": "lsp_client::initial_diagnostics::native_diagnostics::protocol7_tests::validated_protocol7_selects_one_file_without_lending_project_wide_results",
+          "source": "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics/protocol7_tests.rs",
+          "sha256": "b093ca09f895a88f63e2ed3de8d92e6e373f5d6107676f00fd1f03d9f40d3566"
+        },
+        {
+          "package": "vize_maestro",
+          "selector": "ide::diagnostics::editor_unparsed_script_tests::an_unfinished_statement_reports_its_syntax_error_alone",
+          "source": "crates/vize_maestro/src/ide/diagnostics/editor_unparsed_script_tests.rs",
+          "sha256": "afae8b3ca223211e0b6b360d53c6925cce80ce4c2995184760618b1a0400d244"
+        },
+        {
+          "package": "vize_maestro",
+          "selector": "ide::diagnostics::editor_unparsed_script_tests::a_type_error_found_before_the_statement_was_typed_stays",
+          "source": "crates/vize_maestro/src/ide/diagnostics/editor_unparsed_script_tests.rs",
+          "sha256": "afae8b3ca223211e0b6b360d53c6925cce80ce4c2995184760618b1a0400d244"
+        }
+      ],
+      "unchanged": [
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol9.rs",
+          "sha256": "b709f334ca25aa503778f7d5fb4bdfb7859d064813599b69314401e3ff546e73"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol9/tests.rs",
+          "sha256": "7d4f62460e61a609d2d0cf3ec2caad0c5b7bade9d71feb292ae9d5ca73599eda"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/session/capabilities.rs",
+          "sha256": "7f2ef7ceddc5ddc3137137629d15afbc8fdf576ce19b1fbae2ded86f893bbfcb"
+        },
+        {
+          "path": "crates/vize_maestro/src/ide/diagnostics/native/script_syntax.rs",
+          "sha256": "60dde16e47b7eb2268bfb41ce59b0c2be59e4cd8969eebfce47b073b0714ea47"
+        },
+        {
+          "path": "crates/vize_maestro/src/ide/diagnostics/editor_unparsed_script_tests.rs",
+          "sha256": "afae8b3ca223211e0b6b360d53c6925cce80ce4c2995184760618b1a0400d244"
+        }
+      ],
+      "frozen": [
+        {
+          "path": "tests/_fixtures/byte-custody/crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol.rs",
+          "sha256": "82770f11c1f108a14c4ce13d07035cd3ce1af30bb6666164a437bd85229fe7f5"
+        },
+        {
+          "path": "tests/_fixtures/byte-custody/crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics.rs",
+          "sha256": "603e0c54b1d49f71e0216f8b7e02fd4f641897ff6f6d27cf1e903d0fde7262e4"
         }
       ]
     }

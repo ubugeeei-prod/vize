@@ -4,5 +4,6 @@
   "construction": "independently authored minimum valid text-root envelope; not a native capture",
   "file": "/workspace/Ünicode #.ts",
   "text": "/*🧭é日本語*/\r\nexport const x = 1; export const y = 2; ",
-  "sha256": "18c70873c2ed585591d748375e5344fd337108d2c48f60232d90e37964429387"
+  "sha256": "18c70873c2ed585591d748375e5344fd337108d2c48f60232d90e37964429387",
+  "base64": "AAAABwAAAAAAAAAAAAAAAAAAAAAAAAAALAAAAEwAAADWAAAAIgEAACIBAAAAAAAAQQAAAEEAAABaAAAAWgAAAHIAAAByAAAAigAAAC8q8J+nrcOp5pel5pys6KqeKi8NCmV4cG9ydCBjb25zdCB4ID0gMTvigKhleHBvcnQgY29uc3QgeSA9IDI74oCpaW5kZXBlbmRlbnQgb3JpZ2luYWwg8J+nrS93b3Jrc3BhY2Uvw5xuaWNvZGUgIy50cy93b3Jrc3BhY2Uvw5xuaWNvZGUgIy50cwAAAAAEAAAABgAAAAAAAAADAAAA////////////////////////////////AAAAAAIAAAD///////////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMwEAAAAAAAA0AAAAAAAAAAAAAAAAAACAAAAAAA=="
 }
