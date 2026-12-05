@@ -11,6 +11,7 @@ import { collectCpuStudy } from "./script-binding-cpu-study.ts";
 import { collectInstructionStudy } from "./script-binding-instruction-study.ts";
 import { collectCheckAttribution } from "./script-binding-check-attribution.ts";
 import { collectProcessCpuStudy } from "./script-binding-process-cpu-study.ts";
+import { collectNativeLatencyStudy } from "./script-binding-native-latency-study.ts";
 import { makeTasks, laneThresholdPercent } from "./compare-pr-lanes.ts";
 import { summarizeBenchmarkRuns } from "./compare-pr-results.ts";
 import { writeObservationReport } from "./pr-performance-observation-report.ts";
@@ -277,6 +278,7 @@ export function main(argv = process.argv.slice(2)) {
         "check-attribution-blocks",
         "process-cpu-pairs",
         "process-supervisor",
+        "native-latency-plan",
         "threshold-percent",
         "timeout-ms",
         "tasks",
@@ -308,6 +310,19 @@ export function main(argv = process.argv.slice(2)) {
     vueDir: optionalPath("vue-dir"),
     buildReceipts: optionalPath("build-receipts"),
   };
+  if (values["native-latency-plan"] !== undefined) {
+    for (const other of [
+      "process-cpu-pairs",
+      "check-attribution-blocks",
+      "rss-study-pairs",
+      "latency-study-pairs",
+      "instruction-study-blocks",
+      "cpu-study-pairs",
+    ])
+      assert.equal(values[other], undefined, "select one frozen study");
+    collectNativeLatencyStudy({ ...options, plan: resolve(required("native-latency-plan")) });
+    return;
+  }
   if (values["process-cpu-pairs"] !== undefined) {
     collectProcessCpuStudy({
       ...options,
