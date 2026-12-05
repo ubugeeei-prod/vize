@@ -194,14 +194,14 @@ impl<L: DomLinks> LinkedBuf<L> {
     #[inline(always)]
     pub(in crate::targets::dom::artifact) fn push_mapped(&mut self, text: &str, source: u32) {
         self.record(text, Span::new(source, source), None);
-        self.buf.code.push_str(text);
+        self.buf.push(text);
     }
 
     /// Append `text` generated from the authored range `authored`.
     #[inline(always)]
     pub(in crate::targets::dom::artifact) fn push_linked(&mut self, text: &str, authored: Span) {
         self.record(text, authored, None);
-        self.buf.code.push_str(text);
+        self.buf.push(text);
     }
 
     /// Append `text` generated from `authored`, which spells symbol `name`.
@@ -213,7 +213,7 @@ impl<L: DomLinks> LinkedBuf<L> {
         name: &str,
     ) {
         self.record(text, authored, Some(name));
-        self.buf.code.push_str(text);
+        self.buf.push(text);
     }
 
     /// [`Self::push_linked`] from a handed-down range.
@@ -221,7 +221,7 @@ impl<L: DomLinks> LinkedBuf<L> {
     pub(in crate::targets::dom::artifact) fn push_linked_at(&mut self, text: &str, at: L::At) {
         match L::span(at) {
             Some(span) => self.push_linked(text, span),
-            None => self.buf.code.push_str(text),
+            None => self.buf.push(text),
         }
     }
 
@@ -237,7 +237,7 @@ impl<L: DomLinks> LinkedBuf<L> {
         if L::RECORDING {
             self.record_expression(code, span, source);
         }
-        self.buf.code.push_str(code);
+        self.buf.push(code);
     }
 
     #[cold]
@@ -317,7 +317,7 @@ impl<L: DomLinks> LinkedBuf<L> {
             let base = self.cursor();
             self.links.append(links.clone(), base);
         }
-        self.buf.code.push_str(text);
+        self.buf.push(text);
     }
 
     /// Move every link's generated offsets through `map`.
