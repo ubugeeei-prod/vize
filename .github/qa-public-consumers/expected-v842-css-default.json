@@ -1,0 +1,18 @@
+{
+  "schema": "vize.qa.public-consumer-expectations",
+  "version": "0.842.0",
+  "sourceTagCommit": "a4886f32264e61d4470531d0826faca97c6376a0",
+  "sourceParentCommit": "efbb9f64224fcfedea5ad3d39dd02bed3af7af6d",
+  "note": "Independent default-indent CSS fallback hypothesis only; immutable17/18 release suites and formatter57 remain unchanged. Exact first-pass bytes and semantic corruption are required; both CLI passes must exit0.",
+  "cases": {
+    "formatter-css-default-fallback": {
+      "state": "known-red",
+      "signature": "Input133/first123 exact strings; LightningCSS1.33.0 source4spaces becomes2spaces in first output; capture second pass concrete status/bytes/semantic packet; no nonzero or parse failure is accepted."
+    }
+  },
+  "lanes": {
+    "formatter-css-default": [
+      "formatter-css-default-fallback"
+    ]
+  }
+}

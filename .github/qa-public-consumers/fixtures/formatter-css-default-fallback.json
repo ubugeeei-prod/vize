@@ -1,0 +1,25 @@
+{
+  "scope": "source-derived hypothesis; not actual candidate CLI yet",
+  "lightningcss": "1.33.0",
+  "changedBy": "437353f1b4f (#14381)",
+  "observed": {
+    "source": {
+      "code": "<style>\n  a {\n    content: \"a\\\n    b\";\n    --deep: (((((((((((((((((((((((((((((((((0)))))))))))))))))))))))))))))))));\n  }\n</style>\n",
+      "bytes": 133,
+      "minified": "a{content:\"a    b\";--deep:(((((((((((((((((((((((((((((((((0)))))))))))))))))))))))))))))))))}",
+      "warnings": []
+    },
+    "broken": {
+      "code": "<style>\na {\n  content: \"a\\\n  b\";\n  --deep: (((((((((((((((((((((((((((((((((0)))))))))))))))))))))))))))))))));\n}\n</style>\n",
+      "bytes": 123,
+      "minified": "a{content:\"a  b\";--deep:(((((((((((((((((((((((((((((((((0)))))))))))))))))))))))))))))))))}",
+      "warnings": []
+    },
+    "fixed": {
+      "code": "<style>\na {\n  content: \"a\\\n    b\";\n  --deep: (((((((((((((((((((((((((((((((((0)))))))))))))))))))))))))))))))));\n}\n</style>\n",
+      "bytes": 125,
+      "minified": "a{content:\"a    b\";--deep:(((((((((((((((((((((((((((((((((0)))))))))))))))))))))))))))))))))}",
+      "warnings": []
+    }
+  }
+}
