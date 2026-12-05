@@ -6,6 +6,7 @@ const [mode, ...args] = process.argv.slice(2);
 const host = args[args.indexOf("--host") + 1];
 const port = Number(args[args.indexOf("--port") + 1]);
 const options = { root: process.cwd(), server: { host, port }, preview: { host, port } };
-const server = mode === "preview" ? await preview(options) : await createServer(options);
-if (mode === "dev") await server.listen();
+if (mode !== "dev" && mode !== "preview") throw new Error(`Unsupported Vite mode: ${mode}`);
+const server =
+  mode === "preview" ? await preview(options) : await (await createServer(options)).listen();
 server.printUrls();
