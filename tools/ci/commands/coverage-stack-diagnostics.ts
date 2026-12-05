@@ -88,22 +88,25 @@ if (phase === "snapshot") {
   fs.copyFileSync(coverageDebugger().receipt, path.join(output, "debugger-provider.json"));
 } else if (phase === "collect") {
   const before = JSON.parse(fs.readFileSync(path.join(output, "before.json"), "utf8"));
-  const inventory = JSON.parse(fs.readFileSync(path.join(output, "binaries.json"), "utf8"));
   assert.equal(before.source, command("git", ["rev-parse", "HEAD"]));
   const observations = [];
   for (const planned of cases) {
-    const suites = Object.values(inventory["rust-suites"]) as Array<Record<string, string>>;
-    const matching = suites.filter(
-      (suite) =>
-        suite["package-name"] === planned.package && suite["binary-name"] === planned.binary,
+    // The original coverage run already produced these package-scoped executables.
+    // Select from that retained census without invoking Cargo or rebuilding anything.
+    const packageDirectory = path.join(target, "debug", "build", planned.package) + path.sep;
+    const matching = Object.keys(before.binaries).filter(
+      (file) =>
+        file.startsWith(packageDirectory) &&
+        path.basename(file).startsWith(planned.binary + "-"),
     );
     assert.equal(matching.length, 1, "one original package test executable required");
-    const executable = fs.realpathSync(matching[0]!["binary-path"]!);
+    const executable = fs.realpathSync(matching[0]!);
+    assert.equal(executable, matching[0]);
     assert(executable.startsWith(target + path.sep));
     assert.equal(
       sha(executable),
       before.binaries[executable],
-      "listing must not replace the original ELF",
+      "the original coverage ELF must be unchanged",
     );
     const sections = command("readelf", ["--section-headers", "--wide", executable]);
     assert.match(sections, /__llvm_prf/u, "actual coverage instrumentation required");
