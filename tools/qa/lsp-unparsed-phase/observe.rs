@@ -2,9 +2,7 @@
 #[test]
 fn qa_observe_unparsed_native_phase() {
     let _ = tracing_subscriber::fmt()
-        .with_env_filter(
-            "vize_editor_preparation=info,vize_maestro::ide::diagnostics=debug,corsa=trace",
-        )
+        .with_max_level(tracing::Level::TRACE)
         .with_ansi(false)
         .with_test_writer()
         .try_init();

@@ -16,6 +16,7 @@ env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: "0"
   CARGO_BUILD_JOBS: "12"
+  RUSTUP_TOOLCHAIN: 1.100.1
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   QA_EXPECTED_SOURCE: ${{ inputs.source-sha }}
   QA_DRIVER_SHA: ${{ github.workflow_sha }}
