@@ -43,6 +43,20 @@ fn unsupported_scripts_keep_relative_indentation_with_outer_indentation() {
 }
 
 #[test]
+fn unsupported_script_indentation_does_not_interpret_javascript_literals() {
+    let source = "<script lang=\"custom\">\nx = `\ninside\n`\ny = 1\n</script>\n";
+    assert_fixed_point(source, source, &FormatOptions::default());
+    assert_fixed_point(
+        source,
+        "<script lang=\"custom\">\n  x = `\n  inside\n  `\n  y = 1\n</script>\n",
+        &FormatOptions {
+            vue_indent_script_and_style: true,
+            ..FormatOptions::default()
+        },
+    );
+}
+
+#[test]
 fn supported_script_languages_still_use_the_script_formatter() {
     for (source, expected) in [
         (

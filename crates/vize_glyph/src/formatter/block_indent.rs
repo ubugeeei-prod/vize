@@ -23,6 +23,26 @@ pub(super) fn write_indented_block(
     indent: &str,
     newline: &str,
 ) {
+    write_indented_body(output, content, indent, newline, true);
+}
+
+/// Add outer indentation without interpreting another language's backticks.
+pub(super) fn write_indented_plain_block(
+    output: &mut TextBuf,
+    content: &str,
+    indent: &str,
+    newline: &str,
+) {
+    write_indented_body(output, content, indent, newline, false);
+}
+
+fn write_indented_body(
+    output: &mut TextBuf,
+    content: &str,
+    indent: &str,
+    newline: &str,
+    template_literals: bool,
+) {
     let trimmed = content.trim_end_matches('\n').trim_end_matches('\r');
     let mut inside_template_literal = false;
 
@@ -37,8 +57,8 @@ pub(super) fn write_indented_block(
         }
         output.push_str(line);
         output.push_str(newline);
-        inside_template_literal =
-            template_literal_state_after_line_from(inside_template_literal, line);
+        inside_template_literal = template_literals
+            && template_literal_state_after_line_from(inside_template_literal, line);
     }
 }
 
