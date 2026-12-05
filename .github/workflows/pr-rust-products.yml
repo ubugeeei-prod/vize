@@ -99,7 +99,16 @@ jobs:
         env:
           VIZE_MOUNTED_RUNTIME_PRODUCER_EVIDENCE: ${{ runner.temp }}/mounted-runtime-producer-failures
           VIZE_MOUNTED_RUNTIME_PRODUCER_EVIDENCE_FAILURES_ONLY: "1"
+          VIZE_FALLTHROUGH_EVIDENCE: ${{ runner.temp }}/declaration-fallthrough-evidence
         run: . "${{ env.VIZE_CI_FILES }}/build-and-run-the-affected-rust-test-cohort.sh"
+      - name: Preserve declaration fallthrough process evidence
+        if: ${{ always() && matrix.cohort == 'typechecker' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: declaration-fallthrough-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/declaration-fallthrough-evidence/
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Retain the Content Mapper host proof
         if: ${{ always() && env.NEXTEST_PROFILE == 'full' && matrix.cohort == 'cli-and-integrations' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

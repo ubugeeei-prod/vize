@@ -1,5 +1,19 @@
 # SRE operations
 
+## Merge policy
+
+On 2026-12-05 the maintainer explicitly disabled the main merge queue and
+repository squash merges. Use merge commits so branch ancestry is preserved.
+Auto-merge remains available. Keep the required `check-js`, `check-vize-apps`,
+`fmt-rust` and `test-report` checks, deletion protection and force-push protection.
+Do not re-enable the queue or squash merges without a maintainer request.
+
+The queue-only cleanup workflow is disabled with the queue. Historical
+merge-group measurements remain useful, but new PRs use the normal merge path.
+Confirm the exact PR head's required checks before merging and inspect the
+resulting main checks. Mainline checks and full/nightly qualification remain
+separate evidence.
+
 ## CI health and investigation
 
 The [workflow health report](../../.github/workflows/11-workflow-health.yml) runs daily
@@ -61,7 +75,15 @@ node tools/commands/generate/repository-config.ts --check
 Use the existing Actions checks for workflow validation, affected tooling tests,
 dependency audits and Zizmor. Retain exact-head evidence and inspect failures before
 retrying. Enable auto-merge after the changes are reviewed, then confirm the actual
-merge commit and merge time. Queued is an intermediate state.
+merge commit and merge time. Select the merge-commit method; an enabled auto-merge
+request is an intermediate state.
+
+The [release dependency audit](../../.github/workflows/11-dependency-audit.yml)
+checks each new release/resume candidate before tag creation and publication
+admission. The separate [complete dependency inventory](../../.github/workflows/11-development-inventory.yml)
+records all registry advisory matches, including development tools and fixed
+compatibility oracles. Its successful collection does not mean dependencies are
+healthy; triage the raw paths and source receipts before proposing changes.
 
 Keep token permissions at the job's minimum, pin external actions to immutable
 commits, and disable checkout credentials for read-only checkouts. Inspect changes
@@ -76,9 +98,18 @@ for vulnerabilities; keep sensitive findings out of public operational reports.
   still publish its overview when one failed run's job detail is unavailable.
 - Added offline regression tests for aggregation, pagination, API retry behavior
   and refusing incomplete cost samples.
-- Reviewed the existing SRE fixes #14400 (nightly law selection) and #14420 (avoid
-  installing an unused Rust toolchain). Their four required PR checks passed and
-  both were submitted to the merge queue; final merge evidence belongs in the PRs.
+- Preserved unknown health states and unresolved incidents until an observed recovery.
+- Moved Rust formatting and fast JavaScript checks to hosted runners while
+  retaining full native qualification and the original execution contracts.
+- Added exact-candidate production dependency audits before normal and resumed
+  release publication, plus the separate all-dependency inventory.
+- Fixed registry-test environment restoration so later Node 26 cases retain the fake registry.
+- Repaired conflicted-entry queue cleanup, then disabled that queue-only workflow
+  when the maintainer turned off the queue. Obsolete queue runs were cancelled;
+  PR, main, release and full-validation runs were preserved.
+- Followed #14400 (exact nightly law selection) and #14420 (remove duplicate Rust
+  installation) through actual merge. Required checks and merge receipts remain
+  linked from the respective PRs.
 
 This entry records implementation and investigation. CI results and merged state
 must be checked on GitHub before treating a change as delivered.

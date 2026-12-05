@@ -40,6 +40,18 @@ fn duplicate_props_calls_fail_in_every_sfc_target() {
             r"d\u0065fineProps(['b'])",
         ),
         (
+            r"define\u0050rops(['a']); define\u0050rops(['b']);",
+            r"define\u0050rops(['b'])",
+        ),
+        (
+            r"define\u0050rops(['a']); defineProps(['b']);",
+            "defineProps(['b'])",
+        ),
+        (
+            r"defineProps(['a']); define\u0050rops(['b']);",
+            r"define\u0050rops(['b'])",
+        ),
+        (
             "(defineProps)(['a']); (defineProps)(['b']);",
             "(defineProps)(['b'])",
         ),

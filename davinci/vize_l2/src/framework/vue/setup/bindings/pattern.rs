@@ -82,7 +82,7 @@ impl<'a> Bindings<'a> {
                 } else {
                     SetupBindingKind::SetupLet
                 };
-                self.push(base, id.span, kind);
+                self.push(base, id, kind);
             }
             // Vue intentionally drops the macro flag once a pattern nests.
             BindingPattern::ObjectPattern(pattern) => {
@@ -104,7 +104,7 @@ impl<'a> Bindings<'a> {
             SetupBindingKind::SetupLet
         };
         pattern.all_binding_identifiers(&mut |id| {
-            self.push(base, id.span, kind);
+            self.push(base, id, kind);
             true
         });
     }

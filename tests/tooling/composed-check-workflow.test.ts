@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
 import { parse } from "yaml";
+import { declarationEvidenceBefore } from "./support/declaration-evidence-successor.ts";
 import { sourceRunnerChanges } from "./support/source-validation-runners.ts";
 
 const root = new URL("../../", import.meta.url);
@@ -19,8 +20,10 @@ const ledger = JSON.parse(body);
 const workflow = (name: string) =>
   parse(readFileSync(new URL(".github/workflows/" + name, root), "utf8"));
 
-/** Restore authenticated resource selectors before the frozen producer digest. */
+/** Restore authenticated resource selectors and evidence transport before frozen digests. */
 function producerBefore(name: string, id: string, producer: Record<string, unknown>) {
+  if (name === "pr-rust-products.yml" && id === "pr-rust-shard")
+    return declarationEvidenceBefore(producer);
   if (name === "check.yml" && (id === "fmt-rust" || id === "check-js")) {
     const allocation = sourceRunnerChanges.find(
       (row) => row.workflow === ".github/workflows/check.yml" && row.job === id,
