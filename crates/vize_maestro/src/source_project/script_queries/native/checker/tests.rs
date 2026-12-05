@@ -208,6 +208,61 @@ fn sibling_programs_keep_their_own_complete_editor_and_checker_packets() {
 }
 
 #[test]
+fn revision_then_foreign_owner_then_language_refusals_keep_their_priority() {
+    let state = ServerState::new();
+    let source = "<script setup>const value = 1;</script>";
+    for (url, language) in [
+        ("file:///native/LanguageOrder.vue", "typescript"),
+        ("file:///native/LanguageOrder.jsx", "vue"),
+    ] {
+        let uri = Url::parse(url).unwrap();
+        state
+            .documents
+            .open(uri.clone(), source.into(), 1, language.into());
+        let cache = SourceSnapshotCache::default();
+        let snapshot = cache.capture(&state.documents, &uri).unwrap();
+        let arena = Allocator::default();
+        let owner = lower_sfc_native(&arena, snapshot.source(), options());
+        let copied = source.to_owned();
+        let foreign = lower_sfc_native(&arena, &copied, options());
+        assert!(matches!(
+            snapshot.script_query_products_from(&state, &owner),
+            Err(ScriptQueryRefusal::Language)
+        ));
+        assert!(matches!(
+            snapshot.script_query_products_with_diagnostics_from(&state, &owner),
+            Err(ScriptQueryRefusal::Language)
+        ));
+        assert!(matches!(
+            snapshot.script_query_products_from(&state, &foreign),
+            Err(ScriptQueryRefusal::DescriptorSourceMismatch)
+        ));
+        assert!(matches!(
+            snapshot.script_query_products_with_diagnostics_from(&state, &foreign),
+            Err(ScriptQueryRefusal::DescriptorSourceMismatch)
+        ));
+        state.documents.close(&uri);
+        for observation in [&owner, &foreign] {
+            assert!(matches!(
+                snapshot.script_query_products_from(&state, observation),
+                Err(ScriptQueryRefusal::Host(SnapshotRefusal::MissingDocument))
+            ));
+            assert!(matches!(
+                snapshot.script_query_products_with_diagnostics_from(&state, observation),
+                Err(ScriptQueryRefusal::Host(SnapshotRefusal::MissingDocument))
+            ));
+        }
+        state
+            .documents
+            .open(uri.clone(), source.into(), 1, language.into());
+        assert!(matches!(
+            snapshot.script_query_products_with_diagnostics_from(&state, &foreign),
+            Err(ScriptQueryRefusal::Host(SnapshotRefusal::Superseded))
+        ));
+    }
+}
+
+#[test]
 fn unavailable_roles_keep_complete_packets_and_original_revision_refusals() {
     let state = ServerState::new();
     let uri = Url::parse("file:///native/UnavailableRevisions.vue").unwrap();

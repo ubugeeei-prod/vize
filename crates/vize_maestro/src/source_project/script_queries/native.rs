@@ -47,46 +47,55 @@ impl SourceSnapshot {
             &SfcScriptBlock<'_>,
         ) -> Result<(), ScriptQueryRefusal>,
     ) -> Result<Option<ScriptQueryProducts>, ScriptQueryRefusal> {
-        if !core::ptr::eq(self.source(), owner.l1ir().source()) {
-            self.check_current(&state.documents)
-                .map_err(ScriptQueryRefusal::Host)?;
-            return Err(ScriptQueryRefusal::DescriptorSourceMismatch);
-        }
         // Keep the descriptor lookup's return small. Empty products are still
         // formed under the original guard, without making every nonempty read
         // return an enum large enough to carry the complete query products.
         let mut empty = None;
-        let descriptor = self.with_current_script_descriptor(state, |parsed| {
-            let Some(descriptor) = parsed else {
-                return Ok(None);
-            };
-            if descriptor
-                .script
-                .as_ref()
-                .is_none_or(|block| block.content.is_empty())
-                && descriptor
-                    .script_setup
+        let descriptor = self
+            .with_current(&state.documents, |_| {
+                // Authenticate the owner under the existing revision guard, before
+                // the original language check. Foreign owners keep Host-before-
+                // Mismatch priority without a separate current-document probe.
+                if !core::ptr::eq(self.source(), owner.l1ir().source()) {
+                    return Err(ScriptQueryRefusal::DescriptorSourceMismatch);
+                }
+                if self.language_id() != "vue" || crate::utils::is_jsx_path(self.uri().path()) {
+                    return Err(ScriptQueryRefusal::Language);
+                }
+                let parsed = state.sfc_descriptor(self.uri(), self.source());
+                let Some(descriptor) = parsed else {
+                    return Ok(None);
+                };
+                if descriptor
+                    .script
                     .as_ref()
                     .is_none_or(|block| block.content.is_empty())
-            {
-                // With no script content the complete answer needs no parsing.
-                // Form it under this revision's existing read guard, including
-                // every original frame/geometry check and block symbol. This
-                // avoids releasing and reacquiring the guard for a final check.
-                // Keep this pure empty reader separate from the nonempty
-                // callback so that callback is not captured by the guard.
-                empty =
-                    self.read_descriptor_blocks(Some(&descriptor), |out, root, name, block| {
-                        let (_, prefix) = script_frame(root, block)?;
-                        out.push_script_symbol(ScriptQueryProducts::retained_empty_symbol(
-                            name, block, prefix,
-                        ));
-                        Ok(())
-                    })?;
-                return Ok(None);
-            }
-            Ok(Some(descriptor))
-        })?;
+                    && descriptor
+                        .script_setup
+                        .as_ref()
+                        .is_none_or(|block| block.content.is_empty())
+                {
+                    // With no script content the complete answer needs no parsing.
+                    // Form it under this revision's existing read guard, including
+                    // every original frame/geometry check and block symbol. This
+                    // avoids releasing and reacquiring the guard for a final check.
+                    // Keep this pure empty reader separate from the nonempty
+                    // callback so that callback is not captured by the guard.
+                    empty = self.read_descriptor_blocks(
+                        Some(&descriptor),
+                        |out, root, name, block| {
+                            let (_, prefix) = script_frame(root, block)?;
+                            out.push_script_symbol(ScriptQueryProducts::retained_empty_symbol(
+                                name, block, prefix,
+                            ));
+                            Ok(())
+                        },
+                    )?;
+                    return Ok(None);
+                }
+                Ok(Some(descriptor))
+            })
+            .map_err(ScriptQueryRefusal::Host)??;
         let Some(descriptor) = descriptor else {
             return Ok(empty);
         };
