@@ -8,6 +8,11 @@ import {
 import { readRepoFile } from "./support/github-workflows.ts";
 
 const sha = "a".repeat(40);
+type QueueEntry = {
+  state: string;
+  headCommit: { oid: string } | null;
+  pullRequest?: { number: number };
+};
 const run = {
   id: 1,
   event: "merge_group",
@@ -20,11 +25,13 @@ function fixture({
   ref = null,
   heads = [],
   incomplete = false,
+  entries,
 }: {
   current?: typeof run;
   ref?: { object: { sha: string } } | null;
   heads?: string[];
   incomplete?: boolean;
+  entries?: QueueEntry[];
 } = {}) {
   const calls: string[] = [];
   const api = async (endpoint: string) => {
@@ -37,7 +44,9 @@ function fixture({
             mergeQueue: {
               entries: {
                 pageInfo: { hasNextPage: incomplete },
-                nodes: heads.map((oid) => ({ state: "AWAITING_CHECKS", headCommit: { oid } })),
+                nodes:
+                  entries ??
+                  heads.map((oid) => ({ state: "AWAITING_CHECKS", headCommit: { oid } })),
               },
             },
           },
@@ -120,6 +129,65 @@ void test("retains a live queue candidate even after its temporary ref disappear
     calls.some((call) => call.endsWith("/cancel")),
     false,
   );
+});
+
+void test("an unmergeable PR retains all its runs without blocking unrelated obsolete cleanup", async () => {
+  for (const number of [7, 8]) {
+    const { api, calls } = fixture({
+      entries: [{ state: "UNMERGEABLE", headCommit: null, pullRequest: { number } }],
+    });
+    const [result] = await cleanObsoleteMergeGroups(api, "owner/repo");
+    assert.equal(
+      result!.reason,
+      number === 7
+        ? "unresolved-queue-entry"
+        : "cancel-requested: absent queue head and obsolete ref",
+    );
+    assert.equal(
+      calls.some((call) => call.endsWith("/cancel")),
+      number !== 7,
+    );
+  }
+});
+
+void test("a current ref or queue SHA still protects runs alongside unmergeable entries", async () => {
+  for (const retainedBy of ["ref", "queue"]) {
+    const { api, calls } = fixture({
+      ref: retainedBy === "ref" ? { object: { sha } } : null,
+      entries: [
+        { state: "UNMERGEABLE", headCommit: null, pullRequest: { number: 8 } },
+        ...(retainedBy === "queue" ? [{ state: "AWAITING_CHECKS", headCommit: { oid: sha } }] : []),
+      ],
+    });
+    const [result] = await cleanObsoleteMergeGroups(api, "owner/repo");
+    assert.equal(result!.reason, retainedBy === "ref" ? "current-ref" : "current-queue-head");
+    assert.equal(
+      calls.some((call) => call.endsWith("/cancel")),
+      false,
+    );
+  }
+});
+
+void test("unmergeable entries without a valid PR identity still stop every cancellation", async () => {
+  for (const number of [undefined, 0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+    const { api, calls } = fixture({
+      entries: [
+        {
+          state: "UNMERGEABLE",
+          headCommit: null,
+          ...(number === undefined ? {} : { pullRequest: { number } }),
+        },
+      ],
+    });
+    await assert.rejects(
+      cleanObsoleteMergeGroups(api, "owner/repo"),
+      /unidentified unmergeable entry/,
+    );
+    assert.equal(
+      calls.some((call) => call.endsWith("/cancel")),
+      false,
+    );
+  }
 });
 
 void test("unbuilt queued entries do not prevent cleanup of obsolete candidates", async () => {
