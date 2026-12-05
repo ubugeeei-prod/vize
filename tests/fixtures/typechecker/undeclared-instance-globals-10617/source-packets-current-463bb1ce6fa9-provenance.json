@@ -29,8 +29,8 @@
   },
   "successorPopulation": {
     "path": "source-packets-current-463bb1ce6fa9.json",
-    "bytes": 526611,
-    "sha256": "894eee73c6df43aa57ab27e13e45a22b04bcf68eb927b8ac7645fac7bda33d2f"
+    "bytes": 438831,
+    "sha256": "bf1d73c994d7111dabb0a0ac64094acacfdfd85416be34f1c9c9de4ac074e779"
   },
   "previousAuthority": {
     "bytes": 11213,

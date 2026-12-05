@@ -11,8 +11,8 @@ export const CURRENT_PACKETS = "source-packets-current-463bb1ce6fa9.json";
 export const CURRENT_PROVENANCE = "source-packets-current-463bb1ce6fa9-provenance.json";
 export const PREVIOUS_PACKETS = "source-packets-current-83b16c48aa52.json";
 
-const CURRENT_SHA = "894eee73c6df43aa57ab27e13e45a22b04bcf68eb927b8ac7645fac7bda33d2f";
-const PROVENANCE_SHA = "572e36eba466b5c95f4816274eb0dc4d6cd9495bfd57926e1c8d2ca171c1d8d3";
+const CURRENT_SHA = "bf1d73c994d7111dabb0a0ac64094acacfdfd85416be34f1c9c9de4ac074e779";
+const PROVENANCE_SHA = "1cdf57c84d22be1228a1ef7a60b13dd5980441d45928c01102b5e5de2c4687b7";
 const PREVIOUS_SHA = "cc3f168ccc185d5b54aba78c97f06108ccf0ab18d2869ab841661ebe8d3486dc";
 const PREVIOUS_ROWS_SHA = "c4b52c34fdc6c0c7ae2816fb1e87ed49261dfb81b632d6a3a87863bd70d1659e";
 const BINARY_SHA = "0bde822c4bc67d22939dfe966be9b0a834587e875b0a9f548d72fe8ea2b73968";
@@ -30,7 +30,7 @@ export function assertCurrentConstructorPackets({ authority, files, cases }: Fix
     "all previous authority rows remain exact and in order",
   );
   assert.deepEqual(authority.files.slice(61), [
-    { path: CURRENT_PACKETS, bytes: 526611, sha256: CURRENT_SHA },
+    { path: CURRENT_PACKETS, bytes: 438831, sha256: CURRENT_SHA },
     { path: CURRENT_PROVENANCE, bytes: 12689, sha256: PROVENANCE_SHA },
   ]);
   assert.equal(sha(files.get(PREVIOUS_PACKETS)!), PREVIOUS_SHA);
