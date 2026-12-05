@@ -39,7 +39,7 @@ class CompilerScriptConfig {
   propsDestructure: (Boolean|"error")? = null
 }
 class CompilerConfig {
-  script: CompilerScriptConfig? = null
+  script: CompilerScriptConfig?
   mode: CompilerMode? = null
   vapor: Boolean? = null
   jsxMode: JsxMode? = null

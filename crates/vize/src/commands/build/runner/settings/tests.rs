@@ -314,7 +314,7 @@ fn with_defaults_modes_match_normal_stats_and_shared_cache_outputs() {
         "withDefaults((defineProps<{ count?: number }>()), { count: 1 })",
         "withDefaults(defineProps<{ count?: number }>(), { count: 1 }) as any",
     ] {
-        let source = vize_carton::cstr!(
+        let source = vize_l0::cstr!(
             "<script setup lang=\"ts\">const {{ count }} = {init};</script><template>{{{{ count }}}}</template>"
         );
         std::fs::write(&path, source.as_bytes()).unwrap();

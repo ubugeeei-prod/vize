@@ -83,3 +83,31 @@ fn dedicated_pkl_requires_vite_migration_before_runtime_evaluation() {
         assert_eq!(error, expected);
     }
 }
+
+#[test]
+fn documented_pkl_compiler_script_modes_amend_typed_optional_options() {
+    use vize_carton::config::{CompilerPropsDestructure, load_project_config_with_source};
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("serialized-config.pkl");
+    install_pkl_modules(dir.path());
+    for (value, expected) in [
+        (None, None),
+        (Some("false"), Some(CompilerPropsDestructure::False)),
+        (Some("true"), Some(CompilerPropsDestructure::True)),
+        (Some("\"error\""), Some(CompilerPropsDestructure::Error)),
+    ] {
+        let script = value
+            .map(|value| vize_carton::cstr!("script {{ propsDestructure = {value} }}"))
+            .unwrap_or_default();
+        let source = vize_carton::cstr!(
+            "amends \"node_modules/vize/pkl/vize.pkl\"\ncompiler {{\n compatibility {{ hostCompiler = false }}\n {script}\n}}\ntypeChecker {{ checkProps = false }}\n"
+        );
+        std::fs::write(&path, source.as_bytes()).unwrap();
+        let loaded = load_project_config_with_source(Some(&path));
+        assert_eq!(loaded.source_path.as_deref(), Some(path.as_path()));
+        assert_eq!(loaded.document.compiler_props_destructure(), expected);
+        assert_eq!(loaded.document.compiler_host_compiler(), Some(false));
+        let (config, _) = loaded.document.into_config_and_features();
+        assert_eq!(config.type_checker.check_props, false);
+    }
+}
