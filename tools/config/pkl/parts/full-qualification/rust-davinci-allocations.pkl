@@ -46,4 +46,19 @@ steps = new Listing {
     `if` = "${{ always() }}"
     uses = "./.github/actions/upload-davinci-compact-storage-bench-reports"
   }
+  new Dynamic {
+    name = "Inspect actual emitter frames and run original package suites"
+    `if` = "${{ always() }}"
+    run = "node tools/ci/commands/dom-emitter-cost.ts"
+  }
+  new Dynamic {
+    name = "Retain emitter cost and functional observations"
+    `if` = "${{ always() }}"
+    uses = ci.uploadArtifact
+    with {
+      name = "dom-emitter-cost-${{ github.sha }}-${{ github.run_id }}"
+      path = "target/differential/dom-emitter-cost"
+      `if-no-files-found` = "error"
+    }
+  }
 }
