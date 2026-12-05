@@ -33,7 +33,26 @@
   "separateRssPairs": 5,
   "instructionPairs": 3,
   "costWindow": "CodegenOptions clone and direct core generate return. Prepared AST, public/direct control, separate real allocation probe, returned result destruction and serialization are outside emitter wall/instruction windows. Whole-process wall/CPU/RSS include all setup, controls, allocation probe, loops, drops and serialization. GNU time CPU is quantized to 0.01s; emitter wall is recorded in nanoseconds.",
-  "scope": "Ordinary before/after selected case; actual original after full workspace LLVM coverage task and70% gates; source-paired cached-emitter cost. No publication, speed or general no-regression claim. No debugger, binary internals or signal-frame examination.",
+  "scope": "Reuse immutable actual selected RED/GREEN pair; execute corrected original after full workspace LLVM coverage and70% gates plus same source-paired cached-emitter cost. No publication, speed or general no-regression claim. No debugger, binary internals or signal-frame examination.",
   "fullAfterTask": "vp run --workspace-root coverage:source",
-  "fullAfterThreshold": "Original vp task invokes source-coverage.ts --min-lines70 --min-functions70 --min-regions70. Final unchanged shell checks report nonempty only."
+  "fullAfterThreshold": "Original vp task invokes source-coverage.ts --min-lines70 --min-functions70 --min-regions70. Final unchanged shell checks report nonempty only.",
+  "selectedPairReuse": {
+    "run": 47548019516,
+    "job": 145761004258,
+    "driver": "d26ac39ffbff3b29a2cb52598328c804db513a51",
+    "before": "839f125761654b5c9a80450f39303d1e350f6846",
+    "after": "7010223a1286a4562be95312d234cf6d5ef08551",
+    "summaryArtifact": 15946031172,
+    "summaryArtifactSha256": "5b8c3b63d3c927c102284017bb1cbc5410f4bb7fa6d3a7a30036607652871aa7",
+    "rawArtifact": 15944874458,
+    "rawArtifactSha256": "48d4d9e6c2064fa6703a53420ffc60f99839d9f6213050a16a4f97a87c9b3ba7",
+    "beforeCorrectnessSha256": "b2d8d724287319263009758746f7379d57eaa7cdf65cd31a8efcced17c4ad33c",
+    "afterCorrectnessSha256": "102de7f8e7fe4209f70e09caba1ef43178dc8692dba3723453f46916616fdd3a",
+    "beforeExit": 100,
+    "afterExit": 0,
+    "casesPerSide": 1,
+    "skippedPerSide": 0,
+    "scope": "Completed original selected pair only. Failed whole task and unrun cost remain adverse/unqualified."
+  },
+  "sourceContext": "Immutable Actions driver SHA saved separately. Product GITHUB_SHA is the asserted actual checkout SHA; original locked runtime provisioner runs under that same context for each side, receipts are never rewritten. Inherited SDK overrides fail closed; only the previous own CORSA binding is removed for fresh default selection."
 }

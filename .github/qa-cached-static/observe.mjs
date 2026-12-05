@@ -27,6 +27,7 @@ function environment(world) {
   const providerBytes = fs.readFileSync(providerPath);
   const provider = JSON.parse(providerBytes);
   assert.equal(provider.selection, "checkout-locked-platform-package");
+  assert.equal(provider.sourceSha, recipe[world]);
   assert.equal(provider.package.version, "7.0.2");
   const runtimePath = fs.realpathSync(process.env.CORSA_PATH);
   assert.equal(runtimePath, provider.executable.path);
@@ -41,10 +42,11 @@ function environment(world) {
   const result = {
     world, source: command("git", ["rev-parse", "HEAD"]), tree: command("git", ["rev-parse", "HEAD^{tree}"]),
     run: process.env.GITHUB_RUN_ID, attempt: process.env.GITHUB_RUN_ATTEMPT, runner: process.env.RUNNER_NAME,
-    driverCommit: process.env.GITHUB_SHA,
+    driverCommit: process.env.CACHED_STATIC_WORKFLOW_SHA,
+    productCommandGithubSha: process.env.GITHUB_SHA,
     runtimeProvider: { receiptPath: providerPath, receiptSha256: hash(providerBytes), receipt: provider,
       actualCorsaPath: process.env.CORSA_PATH, actualRealpath: runtimePath, actualBytes: runtimeBytes.length, actualSha256: runtimeSha256,
-      boundary: "Locked SDK file identity and actual binding; no operating-system image or binary-internals claim. Receipt sourceSha is workflow GITHUB_SHA; actual checked-out source is recorded separately." },
+      boundary: "Original per-source provisioner binds receipt.sourceSha and product-command GITHUB_SHA to actual checked-out source. Immutable Actions driver SHA is separate; no operating-system image or binary-internals claim." },
     rustc: command("rustc", ["-Vv"]), cargo: command("cargo", ["--version"]),
     llvmCov: command("cargo", ["llvm-cov", "--version"]), nextest: command("cargo", ["nextest", "--version"]),
     llvmCovEnvironment: command("cargo", ["llvm-cov", "show-env"]),
@@ -55,7 +57,9 @@ function environment(world) {
     files: files.map((file) => { const bytes = fs.readFileSync(file); return { path: file, bytes: bytes.length, sha256: hash(bytes) }; }),
     driverFiles: fs.readdirSync(driver).filter((file) => fs.statSync(path.join(driver, file)).isFile()).map((file) => ({ path: file, sha256: hash(fs.readFileSync(path.join(driver, file))) })),
   };
-  if (world !== "initial") assert.equal(result.source, recipe[world]);
+  assert.equal(result.source, recipe[world]);
+  assert.equal(result.source, result.productCommandGithubSha);
+  assert.equal(result.driverCommit, fs.readFileSync(path.join(driver, "driver-commit.txt"), "utf8").trim());
   assert.match(result.rustc, /^rustc 1\.100\.0 /);
   write(`${world}-environment.json`, result);
 }
@@ -82,18 +86,28 @@ function full() {
   const dir = path.join(out, "full-after");
   const execution = Number(fs.readFileSync(path.join(dir, "coverage.exit"), "utf8"));
   const verifyNonempty = Number(fs.readFileSync(path.join(dir, "threshold.exit"), "utf8"));
-  const summary = JSON.parse(fs.readFileSync(path.join(dir, "source-summary.json"), "utf8"));
-  const totals = summary.data[0].totals;
-  const metrics = Object.fromEntries(["lines", "functions", "regions"].map((key) => [key, totals[key]]));
+  // Record primary task/JUnit outcomes even when a failed task emits no summary.
+  const summaryPath = path.join(dir, "source-summary.json");
+  const summaryPresent = fs.existsSync(summaryPath);
   const result = { source: recipe.after, command: recipe.fullAfterTask,
-    commandExit: execution, verifyNonemptyExit: verifyNonempty, totals: metrics,
+    driverCommit: process.env.CACHED_STATIC_WORKFLOW_SHA,
+    commandExit: execution, verifyNonemptyExit: verifyNonempty, summaryPresent, totals: null,
     gate: "Original vp task includes --min-lines 70 --min-functions 70 --min-regions 70; final shell verifies nonempty file only" };
   write("full-after-result.json", result);
-  command("python3", [path.join(driver, "full-junit.py"), dir]);
-  result.junit = JSON.parse(fs.readFileSync(path.join(dir, "full-junit-result.json"), "utf8")).map(({ completeCases, ...row }) => row);
+  const junit = spawnSync("python3", [path.join(driver, "full-junit.py"), dir], {encoding: "utf8"});
+  fs.writeFileSync(path.join(dir, "junit-check.stdout"), junit.stdout ?? "");
+  fs.writeFileSync(path.join(dir, "junit-check.stderr"), junit.stderr ?? "");
+  result.junitCheckExit = junit.status;
+  const junitPath = path.join(dir, "full-junit-result.json");
+  result.junit = fs.existsSync(junitPath) ? JSON.parse(fs.readFileSync(junitPath, "utf8")).map(({ completeCases, ...row }) => row) : null;
   write("full-after-result.json", result);
   assert.equal(execution, 0, "original full coverage task failed");
+  assert.equal(junit.status, 0, "actual full JUnit failed");
   assert.equal(verifyNonempty, 0);
+  assert(summaryPresent, "successful full coverage task must emit its actual summary");
+  const totals = JSON.parse(fs.readFileSync(summaryPath, "utf8")).data[0].totals;
+  result.totals = Object.fromEntries(["lines", "functions", "regions"].map((key) => [key, totals[key]]));
+  write("full-after-result.json", result);
   for (const key of ["lines", "functions", "regions"]) assert(totals[key].percent >= 70, key);
 }
 const median = (values) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
