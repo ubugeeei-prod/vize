@@ -15,6 +15,7 @@ type Counter = { instructions: number; fixture: string; window: string };
 type Heap = { calls: number; peak: number; requested: number | null };
 type Window = { id: string; lane: "selected" | "legacy"; bench_id: string; packet: Packet; elapsed_ns: number | null; alloc_calls: number | null; peak_bytes: number | null; requested_bytes: null };
 type Cargo = { reason: string; executable?: string; manifest_path: string; package_id: string; target: { name: string; src_path: string; kind: string[] }; features: string[]; profile: { opt_level: string; debuginfo: number; debug_assertions: boolean; overflow_checks: boolean; test: boolean }; fresh: boolean };
+type CargoMessages = { records: { line: number; value: Record<string, unknown> }[]; verbose: { line: number; prefix: string }[]; refusals: { line: number; message: string }[] };
 type Pins = { driverParent: string; base: Commit; head: Commit; epoch: string; runtimeDifferences: string[]; gate: { run: number; driver: string; artifact: number; bytes: number; sha256: string }; files: { path: string; sha256: string }[]; originalOracles: { file: string; sha256: string }[] };
 const directory = path.dirname(fileURLToPath(import.meta.url));
 const driver = fs.realpathSync(path.resolve(directory, "../../../.."));
@@ -28,6 +29,7 @@ const cases = JSON.parse(fs.readFileSync(path.join(directory, "inputs.json"), "u
 const write = (name: string, value: unknown) => fs.writeFileSync(path.join(out, name), `${JSON.stringify(value, null, 2)}\n`);
 const started = Date.now(); const errors: unknown[] = []; let sequence = 0; let cleanup = false;
 const inventories: unknown[] = []; const images: Image[][] = []; const instructionRuns: Record<string, Counter>[][] = []; const heaps: Record<string, Heap>[] = [];
+const retainedBeforeValidation: Image[] = [];
 const wall: { pair: number; side: number; target: string; rows: Record<string, number>; raw: string }[] = [];
 let nativeProcesses = 0;
 
@@ -65,7 +67,7 @@ function closeOwnedProcessGroup(pid: number, capMs = 5_000): {
 }
 
 
-function command(label: string, executable: string, argv: string[], cwd: string, env: NodeJS.ProcessEnv = process.env, cap = 180_000, native = false): Buffer {
+function command(label: string, executable: string, argv: string[], cwd: string, env: NodeJS.ProcessEnv = process.env, cap = 180_000, native = false, deferOutcome = false): Buffer {
   const remaining = (cleanup ? 117 : 112) * 60_000 - (Date.now() - started);
   assert(remaining > 0, "campaign deadline");
   const stem = `${String(++sequence).padStart(3, "0")}-${label}`;
@@ -82,8 +84,9 @@ function command(label: string, executable: string, argv: string[], cwd: string,
   catch (error) { group = { absent: false, error: String(error) }; }
   fs.closeSync(stdout); fs.closeSync(stderr); if (native && result.pid) nativeProcesses++;
   const output = fs.readFileSync(path.join(out, `${stem}.stdout`)), diagnostic = fs.readFileSync(path.join(out, `${stem}.stderr`));
-  write(`${stem}.end.json`, { pid: result.pid, status: result.status, signal: result.signal, error: result.error?.message, group, directLeaderReapedBySpawnSync: Boolean(result.pid), processGroupScope: "detached command group; numeric PGID, no pidfd identity; descendants that change session are outside this group check", stdoutBytes: output.length, stderrBytes: diagnostic.length, stdoutSha256: hash(output), stderrSha256: hash(diagnostic), endedAt: new Date().toISOString() });
+  write(`${stem}.end.json`, { pid: result.pid, status: result.status, signal: result.signal, error: result.error?.message, group, deferOutcome, directLeaderReapedBySpawnSync: Boolean(result.pid), processGroupScope: "detached command group; numeric PGID, no pidfd identity; descendants that change session are outside this group check", stdoutBytes: output.length, stderrBytes: diagnostic.length, stdoutSha256: hash(output), stderrSha256: hash(diagnostic), endedAt: new Date().toISOString() });
   if (result.pid) assert.equal(group?.absent, true, "owned group remains or writer state is unknown");
+  if (deferOutcome) return output;
   assert.equal(result.status, 0, `${label}: ${diagnostic.toString("utf8")}`);
   assert(!group || !("presentAfterLeaderReaped" in group) || !group.presentAfterLeaderReaped, "successful command left group descendants"); return output;
 }
@@ -134,15 +137,61 @@ function authenticateOverlay(root: string): void {
     assert.deepEqual(fs.readFileSync(physical), fs.readFileSync(path.join(directory, index ? "inputs.json" : "observer.rs")));
   }
 }
-function authenticateImage(image: Image): void {
+function authenticateRetainedBytes(image: Image): void {
   for (const file of [image.original, image.copy]) {
-    const stat = fs.lstatSync(file); assert(stat.isFile() && !stat.isSymbolicLink() && (stat.mode & 0o111));
+    const stat = fs.lstatSync(file); assert(stat.isFile() && !stat.isSymbolicLink());
     assert.equal(fs.realpathSync(file), file);
     const data = fs.readFileSync(file); assert.equal(data.length, image.bytes); assert.equal(hash(data), image.sha256);
+  }
+}
+function authenticateImage(image: Image): void {
+  authenticateRetainedBytes(image);
+  for (const file of [image.original, image.copy]) {
+    assert(fs.statSync(file).mode & 0o111); const data = fs.readFileSync(file);
     assert.equal(data.subarray(0, 6).toString("hex"), "7f454c460201"); assert.equal(data.readUInt16LE(18), 62);
   }
 }
-function authenticateAll(): void { for (const side of images) for (const image of side) authenticateImage(image); }
+function authenticateAll(): void {
+  for (const image of retainedBeforeValidation) authenticateRetainedBytes(image);
+  for (const side of images) for (const image of side) authenticateImage(image);
+}
+
+function readCargoMessages(raw: Buffer, prefixes: Set<string>): CargoMessages {
+  const records: CargoMessages["records"] = [], verbose: CargoMessages["verbose"] = [], refusals: CargoMessages["refusals"] = [];
+  const reasons = new Set(["compiler-artifact", "compiler-message", "build-script-executed", "build-finished"]);
+  for (const [index, line] of raw.toString("utf8").split("\n").entries()) {
+    if (line === "") continue;
+    const prefix = /^\[([A-Za-z0-9_.+\-]+ [^\]\r\n]+)\](?: |$)/.exec(line);
+    if (prefix && prefixes.has(prefix[1])) { verbose.push({ line: index + 1, prefix: prefix[1] }); continue; }
+    try {
+      const value = JSON.parse(line) as unknown;
+      if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Cargo message must be an object");
+      const record = value as Record<string, unknown>;
+      records.push({ line: index + 1, value: record });
+      if (typeof record.reason !== "string" || !reasons.has(record.reason)) refusals.push({ line: index + 1, message: "unknown Cargo JSON reason" });
+      if (record.reason === "compiler-artifact" && record.executable !== null && typeof record.executable !== "string") refusals.push({ line: index + 1, message: "invalid reported executable field" });
+    } catch (error) { refusals.push({ line: index + 1, message: String(error) }); }
+  }
+  return { records, verbose, refusals };
+}
+
+function retainCargoExecutables(parsed: CargoMessages, targetRoot: string, label: string, targetName: Image["target"]): { entries: { line: number; artifact: Cargo; image: Image }[]; refusals: { line: number; message: string }[] } {
+  const entries: { line: number; artifact: Cargo; image: Image }[] = [], refusals: { line: number; message: string }[] = [];
+  for (const { line, value } of parsed.records) {
+    if (value.reason !== "compiler-artifact" || typeof value.executable !== "string") continue;
+    try {
+      const original = value.executable; assert(path.isAbsolute(original) && original.startsWith(targetRoot + path.sep));
+      const stat = fs.lstatSync(original); assert(stat.isFile() && !stat.isSymbolicLink()); assert.equal(fs.realpathSync(original), original);
+      const bytes = fs.readFileSync(original), copy = path.join(out, `${label}-${targetName}-reported-${line}.elf`);
+      fs.writeFileSync(copy, bytes, { flag: "wx", mode: 0o755 });
+      const image = { original, copy: fs.realpathSync(copy), bytes: bytes.length, sha256: hash(bytes), target: targetName };
+      retainedBeforeValidation.push(image); authenticateRetainedBytes(image);
+      entries.push({ line, artifact: value as unknown as Cargo, image });
+    } catch (error) { refusals.push({ line, message: String(error) }); }
+  }
+  write(`${label}-${targetName}-acquisition.json`, { qualification: "unvalidated retained bytes only", entries, refusals });
+  return { entries, refusals };
+}
 function packet(actual: Packet, expected: Packet): void {
   assert.deepEqual(Object.keys(actual).sort(), ["code", "diagnostics", "map", "preamble"]);
   assert.deepEqual(actual.diagnostics, []); assert.equal(actual.map, null); assert.deepEqual(actual, expected);
@@ -195,6 +244,9 @@ try {
     parseIdentities: (text: string) => Map<string, { bench_id: string; fixture: string; window: string }>;
     validateAllocatorSetup: (text: string) => void;
   };
+  const { parseTomlLite } = await import(pathToFileURL(path.join(driver, "tools/support/compat/davinci/toml-lite.ts")).href) as { parseTomlLite: (text: string) => unknown };
+  const lock = parseTomlLite(fs.readFileSync(path.join(sources[0], "Cargo.lock"), "utf8")) as { package: { name: string; version: string }[] };
+  const cargoPrefixes = new Set(lock.package.map(value => `${value.name} ${value.version}`));
   const metadata = JSON.parse(command("gate-metadata", "gh", ["api", `repos/ubugeeei-prod/vize/actions/artifacts/${pins.gate.artifact}`], driver).toString());
   assert.equal(metadata.workflow_run.id, pins.gate.run); assert.equal(metadata.workflow_run.head_sha, pins.gate.driver);
   assert.equal(metadata.size_in_bytes, pins.gate.bytes); assert.equal(metadata.digest, `sha256:${pins.gate.sha256}`);
@@ -278,14 +330,23 @@ try {
       const features = kind === "bench" ? "davinci_harness/instruction-counts" : "legacy-differential,davinci_harness/instruction-counts";
       const args = [targetName === "davinci" ? "bench" : "build", "--locked", "-vv", "--profile", "ci-opt", "-p", "vize_atelier_ssr", `--${kind}`, targetName, "--features", features, "--message-format=json"];
       if (kind === "bench") args.push("--no-run");
-      const raw = command(`${label}-${targetName}-build`, "cargo", args, source, buildEnv, 18 * 60_000);
-      const artifacts = raw.toString().split("\n").filter(Boolean).map(line => JSON.parse(line) as Cargo).filter(row => row.reason === "compiler-artifact" && row.executable && row.target.name === targetName && row.target.kind.includes(kind));
-      assert.equal(artifacts.length, 1); const artifact = artifacts[0], original = artifact.executable!;
-      assert(path.isAbsolute(original) && original.startsWith(target + path.sep));
-      const stat = fs.lstatSync(original); assert(stat.isFile() && !stat.isSymbolicLink()); assert.equal(fs.realpathSync(original), original);
-      const bytes = fs.readFileSync(original), copy = path.join(out, `${label}-${targetName}.elf`); fs.writeFileSync(copy, bytes, { flag: "wx", mode: 0o755 });
-      const image = { original, copy, bytes: bytes.length, sha256: hash(bytes), target: targetName }; side.push(image);
-      write(`${label}-${targetName}-cargo.json`, { artifact, retained: image, targetStartedEmpty: true }); authenticateImage(image);
+      const raw = command(`${label}-${targetName}-build`, "cargo", args, source, buildEnv, 18 * 60_000, false, true);
+      const commandStem = `${String(sequence).padStart(3, "0")}-${label}-${targetName}-build`;
+      const outcome = JSON.parse(fs.readFileSync(path.join(out, `${commandStem}.end.json`), "utf8"));
+      const parsed = readCargoMessages(raw, cargoPrefixes);
+      const acquired = retainCargoExecutables(parsed, target, label, targetName);
+      write(`${label}-${targetName}-cargo-messages.json`, { records: parsed.records.map(({ line, value }) => ({ line, reason: value.reason })), verbose: parsed.verbose, refusals: parsed.refusals, outcome });
+      // Acquire every safely reported executable before rejecting producer
+      // framing, outcome or strict target/profile metadata. Writers must already
+      // be absent for command() to return a deferred Cargo outcome.
+      assert.deepEqual(parsed.refusals, []); assert.deepEqual(acquired.refusals, []);
+      assert.equal(outcome.status, 0); assert.equal(outcome.signal, null);
+      assert(!outcome.error); assert.equal(outcome.group?.absent, true); assert.equal(outcome.group.presentAfterLeaderReaped, false);
+      const finishes = parsed.records.filter(({ value }) => value.reason === "build-finished");
+      assert.equal(finishes.length, 1); assert.equal(finishes[0].value.success, true);
+      assert.equal(acquired.entries.length, 1);
+      const { artifact, image } = acquired.entries[0];
+      authenticateImage(image); assert.equal(artifact.target.name, targetName);
       assert.equal(artifact.manifest_path, path.join(source, "crates/vize_atelier_ssr/Cargo.toml"));
       assert.equal(artifact.package_id, `path+file://${source}/crates/vize_atelier_ssr#0.474.0`);
       assert.equal(artifact.target.src_path, path.join(source, `crates/vize_atelier_ssr/${kind === "bench" ? "benches/davinci.rs" : "examples/ssr_selected_cost.rs"}`));
@@ -295,6 +356,7 @@ try {
       const rustc = diagnostic.split("\n").filter(line => line.includes(`--crate-name ${targetName} `) && line.includes("--emit="));
       write(`${label}-${targetName}-rustc-command.json`, rustc); assert.equal(rustc.length, 1);
       for (const flag of ["-C opt-level=3", "-C lto=fat", "-C codegen-units=1", "-C target-cpu=x86-64"]) assert(rustc[0].includes(flag), `${targetName}: actual rustc omitted ${flag}`);
+      side.push(image); write(`${label}-${targetName}-cargo.json`, { qualification: "strict metadata and quiescent outcome accepted", artifact, retained: image, sideTargetInitiallyEmpty: true });
     }
     const actual = events<PacketRow>(execute(side[1], source, `${label}-packets`, ["packets"]), "SSR_COST_PACKET=");
     assert.deepEqual(actual.map(({ id, source }) => ({ id, source })), cases);
@@ -358,7 +420,6 @@ try {
   });
   write("wall-comparison.json", { rows: wallRows, held: wallRows.filter(row => row.pairedMedianRatio > 1) });
   // Preserve the existing source ceilings as well as all unfiltered pair deltas.
-  const { parseTomlLite } = await import(pathToFileURL(path.join(driver, "tools/support/compat/davinci/toml-lite.ts")).href) as { parseTomlLite: (text: string) => unknown };
   const instructionBudget = parseTomlLite(fs.readFileSync(path.join(sources[0], "docs/davinci/plan/instruction-budgets.toml"), "utf8")) as { instruction: Record<string, { instructions: number }> };
   const allocationBudget = parseTomlLite(fs.readFileSync(path.join(sources[0], "docs/davinci/plan/budgets.toml"), "utf8")) as { bench: Record<string, { allocs: number }> };
   const ceilingFailures = originalIds.flatMap(id => [0, 1].flatMap(side => [
