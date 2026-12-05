@@ -14,6 +14,8 @@ use crate::types::{BindingType, SfcDescriptor, SfcError};
 
 use super::block_location_for_span;
 
+mod duplicate_props;
+
 /// Cheap strict-superset filter for the script-setup semantic validators.
 /// Callers may skip parsing only when this returns false.
 pub fn script_setup_has_semantic_validator_candidates(content: &str) -> bool {
@@ -40,7 +42,7 @@ pub fn script_setup_has_semantic_validator_candidates(content: &str) -> bool {
     ]
     .iter()
     .any(|macro_name| content.contains(macro_name));
-    has_local_declaration && has_hoisted_macro
+    duplicate_props::possible_duplicate(content) || (has_local_declaration && has_hoisted_macro)
 }
 
 #[derive(Clone, Copy)]
@@ -153,7 +155,9 @@ pub(crate) fn validate_macro_scope_references(
     sfc_source: &str,
 ) -> Result<(), SfcError> {
     let spans = hoisted_macro_spans(ctx);
-    if !has_possible_local_macro_reference(ctx, &spans) {
+    if !duplicate_props::possible_duplicate(&ctx.source)
+        && !has_possible_local_macro_reference(ctx, &spans)
+    {
         return Ok(());
     }
     let allocator = Allocator::default();
@@ -219,6 +223,9 @@ pub(crate) fn validate_macro_scope_references_in_program(
     block_start: usize,
     sfc_source: &str,
 ) -> Result<(), SfcError> {
+    if duplicate_props::possible_duplicate(&ctx.source) {
+        duplicate_props::validate(program, block_start, sfc_source)?;
+    }
     let spans = hoisted_macro_spans(ctx);
     if !has_possible_local_macro_reference(ctx, &spans) {
         return Ok(());

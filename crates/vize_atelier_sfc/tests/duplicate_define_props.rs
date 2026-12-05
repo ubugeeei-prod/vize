@@ -1,0 +1,106 @@
+//! Duplicate script-setup props macros must fail before codegen can discard
+//! a declaration and leave its binding undefined. Vue 3.5 rejects the second
+//! top-level call, including the defineProps nested in withDefaults.
+
+use vize_atelier_sfc::{
+    SfcCompileOptions, SfcParseOptions, TemplateCompileOptions, compile_sfc, parse_sfc,
+    script_setup_has_semantic_validator_candidates, validate_script_setup_semantics,
+};
+use vize_carton::cstr;
+
+#[test]
+fn duplicate_props_calls_fail_in_every_sfc_target() {
+    for (setup, duplicate) in [
+        (
+            "const a = defineProps<{ a: string }>(); const b = defineProps<{ b: number }>();",
+            "defineProps<{ b: number }>()",
+        ),
+        (
+            "defineProps(['a']); defineProps(['b']);",
+            "defineProps(['b'])",
+        ),
+        (
+            "const a = withDefaults(defineProps<{ a?: string }>(), { a: 'a' }); const b = defineProps<{ b: number }>();",
+            "defineProps<{ b: number }>()",
+        ),
+        (
+            "const a = defineProps<{ a: string }>(); const b = withDefaults(defineProps<{ b?: number }>(), { b: 1 });",
+            "defineProps<{ b?: number }>()",
+        ),
+        (
+            "const a = (defineProps<{ a: string }>()); const b = defineProps<{ b: number }>();",
+            "defineProps<{ b: number }>()",
+        ),
+        (
+            "const a = defineProps(['a']), b = defineProps(['b']);",
+            "defineProps(['b'])",
+        ),
+        (
+            r"defineProps(['a']); d\u0065fineProps(['b']);",
+            r"d\u0065fineProps(['b'])",
+        ),
+    ] {
+        assert!(script_setup_has_semantic_validator_candidates(setup));
+        let source = cstr!(
+            "<script setup lang=\"ts\">\n// 💙\n{setup}\n</script><template><p /></template>"
+        );
+        let descriptor =
+            parse_sfc(&source, SfcParseOptions::default()).expect("parse duplicate macro fixture");
+        let start = source.find(duplicate).expect("second macro");
+        for (ssr, vapor, is_prod) in [
+            (false, false, false),
+            (false, false, true),
+            (true, false, false),
+            (false, true, false),
+        ] {
+            let error = compile_sfc(
+                &descriptor,
+                SfcCompileOptions {
+                    template: TemplateCompileOptions {
+                        ssr,
+                        vapor,
+                        is_prod,
+                        ..Default::default()
+                    },
+                    vapor,
+                    ..Default::default()
+                },
+            )
+            .expect_err("duplicate defineProps must be rejected before codegen");
+            assert_eq!(
+                error.code.as_deref(),
+                Some("SCRIPT_SETUP_DUPLICATE_DEFINE_PROPS")
+            );
+            assert_eq!(error.message.as_str(), "duplicate defineProps() call");
+            let loc = error.loc.expect("second call location");
+            assert_eq!(loc.start, start);
+            assert_eq!(source.get(loc.start..loc.end), Some(duplicate));
+        }
+        let error = validate_script_setup_semantics(&setup)
+            .expect_err("checker and LSP also reject duplicates");
+        assert_eq!(
+            error.code.as_deref(),
+            Some("SCRIPT_SETUP_DUPLICATE_DEFINE_PROPS")
+        );
+    }
+}
+
+#[test]
+fn text_that_is_not_a_second_top_level_macro_stays_valid() {
+    for source in [
+        "const props = defineProps(['a']); // defineProps(['b'])",
+        "const props = defineProps(['a']); const label = 'defineProps()';",
+        "const props = defineProps(['a']); function helper() { defineProps(['b']); }",
+        "const props = defineProps(['a']); other.defineProps(['b']);",
+        "const props = withDefaults(defineProps<{ a?: string }>(), { a: 'a' });",
+        "// defineProps()\ndefineProps(['a']);",
+    ] {
+        assert_eq!(
+            validate_script_setup_semantics(source)
+                .err()
+                .map(|error| error.message),
+            None,
+            "{source}"
+        );
+    }
+}
