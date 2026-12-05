@@ -80,6 +80,7 @@ impl<'a> Context<'_, 'a> {
             Expression::ArrayExpression(array) => self.array(array, span, depth),
             Expression::ObjectExpression(object) => self.object(object, span, depth),
             Expression::SequenceExpression(sequence) => self.sequence(sequence, span, depth),
+            Expression::TemplateLiteral(template) => self.template(template, span, depth),
             Expression::ConditionalExpression(conditional) => {
                 self.conditional(conditional, span, depth)
             }

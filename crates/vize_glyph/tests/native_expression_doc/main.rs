@@ -13,6 +13,7 @@ mod object;
 mod preservation;
 mod refusals;
 mod sequence;
+mod template;
 mod unary;
 fn retained<'a>(
     allocator: &'a Allocator,

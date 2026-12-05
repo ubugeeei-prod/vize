@@ -13,6 +13,7 @@ mod layout;
 mod lifecycle;
 mod preservation;
 mod refusals;
+mod template;
 
 fn options(width: usize, indent: usize, ending: LineEnding) -> NativeSfcOptions {
     let mut options = NativeSfcOptions::default();
