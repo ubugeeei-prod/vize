@@ -25,7 +25,7 @@ pub(super) fn admit_directives(
             segment.source,
             Source::Binding(l2::BindingOp::VueDirective(_))
         ) {
-            super::attrs::admit::<false>(core::slice::from_ref(segment), owner_fact, name)?;
+            super::attrs::admit(core::slice::from_ref(segment), owner_fact, name)?;
         }
     }
     Ok(())

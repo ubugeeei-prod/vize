@@ -6,6 +6,36 @@ use super::{
 };
 
 impl<'a> SsrCodegenContext<'a> {
+    /// An option's first usable value stays borrowed until selection ownership
+    /// is known. Continue the existing value lookup for a later static selected;
+    /// quoting, expression rewriting and helper registration happen afterward.
+    pub(in crate::codegen::element) fn option_model_value_prop<'r>(
+        el: &'r ElementNode<'a>,
+    ) -> (bool, Option<&'r PropNode<'a>>) {
+        let mut value = None;
+        for prop in &el.props {
+            match prop {
+                PropNode::Attribute(attr) => {
+                    if attr.name == "selected" {
+                        return (true, None);
+                    }
+                    if value.is_none() && attr.name == "value" && attr.value.is_some() {
+                        value = Some(prop);
+                    }
+                }
+                PropNode::Directive(dir) if value.is_none() && dir.name == "bind" => {
+                    if matches!(&dir.arg, Some(ExpressionNode::Simple(arg)) if arg.is_static && arg.content == "value")
+                        && dir.exp.is_some()
+                    {
+                        value = Some(prop);
+                    }
+                }
+                _ => {}
+            }
+        }
+        (false, value)
+    }
+
     /// Get an attribute value from an element
     pub(crate) fn get_element_attr_value(&self, el: &ElementNode, name: &str) -> Option<String> {
         use vize_atelier_core::PropNode;

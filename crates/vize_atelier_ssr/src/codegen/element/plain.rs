@@ -17,14 +17,17 @@ impl<'a> SsrCodegenContext<'a> {
         self.push_string_part_static("<");
         self.push_string_part_static_mapped(tag, el.loc.span.start + 1);
 
-        // Only a modeled option needs selection ownership. Const-specialized
-        // walks keep the ordinary attribute path free of selected-name checks.
-        let modeled_option = *tag == "option" && !self.select_v_model_stack.is_empty();
-        let (owned_content, has_static_selected) = if modeled_option {
-            self.plain_element_attrs::<true>(el, attrs, css)
+        // Process attributes: one merged props object (Vue's `needMergeProps`)
+        // or the inline attribute parts.
+        let mut owned_content = None;
+        if attrs || css || super::merged::needs_merged_props(el) {
+            if let Some(merged) = self.merged_element_attrs(el, attrs, css) {
+                self.push_string_part_dynamic_spanned(merged.attrs);
+                owned_content = merged.content;
+            }
         } else {
-            self.plain_element_attrs::<false>(el, attrs, css)
-        };
+            self.process_element_attrs(el);
+        }
 
         // Scope ID
         if let Some(scope_id) = &self.options.scope_id {
@@ -34,21 +37,30 @@ impl<'a> SsrCodegenContext<'a> {
 
         // `<option>` inside a `<select v-model>` ancestor needs a runtime
         // `selected` injection using the first authored static or bound value.
-        // An authored static `selected` already owns the attribute, even when
-        // its value is empty or "false". Bound `selected` keeps model injection.
-        if modeled_option
-            && !has_static_selected
-            && let Some(model_exp) = self.select_v_model_stack.last().cloned()
+        if *tag == "option"
+            && let Some(model) = self.select_v_model_stack.last()
         {
-            self.use_ssr_helper(RuntimeHelper::SsrIncludeBooleanAttr);
-            self.use_ssr_helper(RuntimeHelper::SsrLooseContain);
-            self.use_ssr_helper(RuntimeHelper::SsrLooseEqual);
-            let value_exp = self
-                .model_attr_value(el, "value")
+            let (has_static_selected, value_prop) = Self::option_model_value_prop(el);
+            if !has_static_selected {
+                let model_exp: String = model.clone();
+                self.use_ssr_helper(RuntimeHelper::SsrIncludeBooleanAttr);
+                self.use_ssr_helper(RuntimeHelper::SsrLooseContain);
+                self.use_ssr_helper(RuntimeHelper::SsrLooseEqual);
+                let value_exp = match value_prop {
+                    Some(PropNode::Attribute(attr)) => attr
+                        .value
+                        .as_ref()
+                        .map(|value| quoted_js_string(value.content)),
+                    Some(PropNode::Directive(dir)) => {
+                        dir.exp.as_ref().map(|exp| self.expression_to_string(exp))
+                    }
+                    None => None,
+                }
                 .unwrap_or_else(|| "null".to_compact_string());
-            self.push_string_part_dynamic(&cstr!(
-                "((_ssrIncludeBooleanAttr(Array.isArray({model_exp}) ? _ssrLooseContain({model_exp}, {value_exp}) : _ssrLooseEqual({model_exp}, {value_exp}))) ? \" selected\" : \"\")"
-            ));
+                self.push_string_part_dynamic(&cstr!(
+                    "((_ssrIncludeBooleanAttr(Array.isArray({model_exp}) ? _ssrLooseContain({model_exp}, {value_exp}) : _ssrLooseEqual({model_exp}, {value_exp}))) ? \" selected\" : \"\")"
+                ));
+            }
         }
 
         // Check if void element
@@ -102,32 +114,13 @@ impl<'a> SsrCodegenContext<'a> {
         self.push_string_part_static(">");
     }
 
-    /// One merged props object (Vue's `needMergeProps`) or inline attrs.
-    fn plain_element_attrs<const TRACK_SELECTED: bool>(
-        &mut self,
-        el: &ElementNode<'a>,
-        attrs: bool,
-        css: bool,
-    ) -> (Option<String>, bool) {
-        if attrs || css || super::merged::needs_merged_props(el) {
-            if let Some(merged) = self.merged_element_attrs::<TRACK_SELECTED>(el, attrs, css) {
-                self.push_string_part_dynamic_spanned(merged.attrs);
-                return (merged.content, merged.has_static_selected);
-            }
-            (None, false)
-        } else {
-            (None, self.process_element_attrs::<TRACK_SELECTED>(el))
-        }
-    }
-
-    /// Observe static `selected` only for modeled options, in the existing walk.
-    fn process_element_attrs<const TRACK_SELECTED: bool>(&mut self, el: &ElementNode) -> bool {
+    /// Process element attributes
+    fn process_element_attrs(&mut self, el: &ElementNode) {
         use vize_atelier_core::PropNode;
 
         let has_dynamic_class = self.has_dynamic_bind(el, "class");
         let has_dynamic_style = self.has_dynamic_bind(el, "style");
         let has_v_show = crate::get_v_show_exp(el).is_some();
-        let mut has_static_selected = false;
 
         for prop in &el.props {
             if el.tag == "input"
@@ -138,9 +131,6 @@ impl<'a> SsrCodegenContext<'a> {
             }
             match prop {
                 PropNode::Attribute(attr) => {
-                    if TRACK_SELECTED {
-                        has_static_selected |= attr.name == "selected";
-                    }
                     if (attr.name == "class" && has_dynamic_class)
                         || (attr.name == "style" && has_dynamic_style)
                         || vize_l0::is_reserved_prop(attr.name)
@@ -165,7 +155,6 @@ impl<'a> SsrCodegenContext<'a> {
                 }
             }
         }
-        has_static_selected
     }
 
     /// Process a directive on an element

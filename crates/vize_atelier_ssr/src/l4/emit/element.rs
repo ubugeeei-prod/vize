@@ -79,12 +79,7 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
         self.pos += 1;
         let attached = self.take_attached(element.attributes.len() + element.bindings.len())?;
         let attached = attached.as_slice();
-        let modeled_option = tag == "option" && !self.select_models.is_empty();
-        let has_static_selected = if modeled_option {
-            attrs::admit::<true>(attached, open.fact, tag)?
-        } else {
-            attrs::admit::<false>(attached, open.fact, tag)?
-        };
+        attrs::admit(attached, open.fact, tag)?;
         let content = content(attached, tag);
 
         self.ctx.push_string_part_static("<");
@@ -104,7 +99,7 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
             self.ctx.push_string_part_static(" ");
             self.ctx.push_string_part_static(scope_id);
         }
-        if modeled_option && !has_static_selected {
+        if tag == "option" {
             model::emit_option_selected(self, attached)?;
         }
         self.ctx.push_string_part_static(">");
