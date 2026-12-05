@@ -1,121 +1,99 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/pr-performance-observation.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: PR performance observation
-
-# Measurements only. This workflow is deliberately independent of Check,
-# merge_group, release gates, and the existing historical benchmark budgets.
-on:
-  pull_request:
-    types: [opened, synchronize, reopened]
-  workflow_dispatch:
-    inputs:
-      base_sha:
-        description: Exact base commit to compare
-        required: true
-        type: string
-      head_sha:
-        description: Exact authored head commit; independent of the measurement driver
-        required: true
-        type: string
-
+name: PR retention functional controls
+on: { workflow_dispatch: {} }
 permissions: { contents: read }
 concurrency:
-  group: pr-performance-observation-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: pr-retention-functional-controls-${{ github.ref }}
+  cancel-in-progress: false
 env:
-  BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
-  HEAD_SHA: ${{ github.event.pull_request.head.sha || inputs.head_sha }}
   DRIVER_SHA: ${{ github.workflow_sha }}
-  CARGO_INCREMENTAL: "0"
-  CARGO_BUILD_JOBS: "8"
-  GOMAXPROCS: "8"
+  SOURCE_SHA: 66c8b5acf180d30e61dbb956f5793c1df4a5bc9e
+  SOURCE_TREE: 93e0793d937bf00dfb3f19c1ccbfcc904a4bd068
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  RUSTUP_TOOLCHAIN: "1.100.0"
-
 jobs:
-  observe:
-    name: Performance observations (optional)
+  controls:
     runs-on: blacksmith-16vcpu-ubuntu-2404
-    timeout-minutes: 50
+    timeout-minutes: 15
     steps:
-      - name: Check out the workflow's scripts
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
           ref: ${{ github.workflow_sha }}
-          path: .vize-workflow-tools
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |-
-            /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /.github/scripts/workflows/pr-performance-observation/
-      - name: Stage scripts outside the source checkout
-        uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
           path: driver
-          ref: ${{ env.DRIVER_SHA }}
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
-          path: head
-          ref: ${{ env.HEAD_SHA }}
-          fetch-depth: 0
+          ref: ${{ env.SOURCE_SHA }}
+          path: source
           persist-credentials: false
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
-        with:
-          path: base
-          ref: ${{ env.BASE_SHA }}
-          persist-credentials: false
-      - name: Record exact comparison sources
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          OBSERVATION_PR: ${{ github.event.pull_request.number }}
-        run: . "${{ env.VIZE_CI_FILES }}/record-exact-comparison-sources.sh"
-      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0 # stable
-        with: { toolchain: "1.100.0" }
-      - uses: ./driver/.github/actions/setup-wild-http-recovery
-        with: { wild-version: "0.9.0" }
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
         with:
           version: 1.8.0
-          node-version-file: driver/package.json
+          node-version-file: source/package.json
           run-install: false
-      - name: Install one pinned physical dependency provider
-        working-directory: driver
+      - name: Verify immutable controller and source
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/retention-functional-controls"
+          test "$(git -C driver rev-parse HEAD)" = "$DRIVER_SHA"
+          test "$(git -C driver rev-parse HEAD^)" = "$SOURCE_SHA"
+          test "$(git -C driver diff --name-only HEAD^ HEAD)" = '.github/workflows/pr-performance-observation.yml'
+          test "$(git -C source rev-parse HEAD)" = "$SOURCE_SHA"
+          test "$(git -C source rev-parse HEAD^{tree})" = "$SOURCE_TREE"
+          test -z "$(git -C driver status --porcelain)"
+          test -z "$(git -C source status --porcelain)"
+          git -C driver diff --binary --full-index HEAD^ HEAD > "$RUNNER_TEMP/retention-functional-controls/controller.patch"
+          git -C source ls-tree -rz HEAD > "$RUNNER_TEMP/retention-functional-controls/source-tree.nul"
+          printf '%s\n' "$DRIVER_SHA" "$SOURCE_SHA" "$SOURCE_TREE" > "$RUNNER_TEMP/retention-functional-controls/sources-before.txt"
+          node --version > "$RUNNER_TEMP/retention-functional-controls/node-version.txt"
+      - name: Install the unchanged pinned physical provider
+        working-directory: source
         run: vp install --frozen-lockfile --prefer-offline
-      - name: Validate measurement and source custody controls
-        working-directory: driver
-        run: node --test tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts tools/benchmarks/scripts/pr-performance-retention.test.ts tools/benchmarks/scripts/pr-performance-retention-links.test.ts
-      - name: Record stock source and driver custody
-        run: node driver/tools/benchmarks/scripts/pr-performance-retention.ts prepare
-      - name: Build normal source binaries in independent fresh targets
-        run: . "${{ env.VIZE_CI_FILES }}/build-normal-source-binaries-in-independent-fresh-targets.sh"
-      - name: Validate identical normal build recipes
-        run: . "${{ env.VIZE_CI_FILES }}/validate-identical-normal-build-recipes.sh"
-      - name: Generate identical public inputs and pin the native runtime
-        working-directory: driver
-        run: . "${{ env.VIZE_CI_FILES }}/generate-identical-public-inputs-and-pin-the-native-runtime.sh"
-      - name: Observe alternating latency, separate memory, and binary sizes
-        run: . "${{ env.VIZE_CI_FILES }}/observe-alternating-latency-separate-memory-and-binary-sizes.sh"
-      - name: Retain actual stock CLIs and partial raw before validating custody
+      - name: Run all unchanged current functional controls
+        id: controls
+        working-directory: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=tap --test-reporter-destination="$RUNNER_TEMP/retention-functional-controls/controls.tap" tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts tools/benchmarks/scripts/pr-performance-retention.test.ts tools/benchmarks/scripts/pr-performance-retention-links.test.ts 2>&1 | tee "$RUNNER_TEMP/retention-functional-controls/controls.log"
+      - name: Retain final source and actual completion before refusing
         if: always()
-        run: node driver/tools/benchmarks/scripts/pr-performance-retention.ts finish
-      - name: Publish the observation summary
-        if: always()
-        run: . "${{ env.VIZE_CI_FILES }}/publish-the-observation-summary.sh"
-      - name: Package evidence without traversing dependency symlinks
-        if: always()
-        run: . "${{ env.VIZE_CI_FILES }}/package-evidence-without-traversing-dependency-symlinks.sh"
+        env:
+          CONTROL_OUTCOME: ${{ steps.controls.outcome }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/retention-functional-controls"
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import { execFileSync } from 'node:child_process';
+          const dir = path.join(process.env.RUNNER_TEMP, 'retention-functional-controls');
+          const failures = [];
+          const git = (cwd,...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
+          let head = null, tree = null, status = null, driverHead = null, driverTree = null, driverStatus = null, driverParent = null, driverPaths = null, tap = '';
+          try {
+            head = git('source','rev-parse','HEAD'); tree = git('source','rev-parse','HEAD^{tree}'); status = git('source','status','--porcelain');
+            driverHead = git('driver','rev-parse','HEAD'); driverTree = git('driver','rev-parse','HEAD^{tree}'); driverStatus = git('driver','status','--porcelain');
+            driverParent = git('driver','rev-parse','HEAD^'); driverPaths = git('driver','diff','--name-only','HEAD^','HEAD');
+          }
+          catch (error) { failures.push(String(error)); }
+          try { tap = fs.readFileSync(path.join(dir,'controls.tap'),'utf8'); }
+          catch (error) { failures.push(String(error)); }
+          if (head !== process.env.SOURCE_SHA || tree !== process.env.SOURCE_TREE || status !== '') failures.push('Final source identity or clean tracked/index state differs');
+          if (driverHead !== process.env.DRIVER_SHA || driverParent !== process.env.SOURCE_SHA || driverStatus !== '' || driverPaths !== '.github/workflows/pr-performance-observation.yml') failures.push('Final controller identity or one-workflow scope differs');
+          if (process.env.CONTROL_OUTCOME !== 'success') failures.push('Actual control process did not succeed');
+          for (const [label,count] of [['tests',87],['pass',87],['fail',0],['skipped',0]]) {
+            if (!tap.split(String.fromCharCode(10)).some(line => line.trimEnd() === '# '+label+' '+count)) failures.push('Missing exact TAP total '+label+'='+count);
+          }
+          fs.writeFileSync(path.join(dir,'finish.json'),JSON.stringify({ source:head, tree, status, controller:driverHead, driverTree, driverParent, driverPaths, driverStatus, controls:process.env.CONTROL_OUTCOME, failures, productBuildRequested:false, measurementsRequested:false },null,2)+String.fromCharCode(10));
+          if (failures.length) throw new Error(failures.join('; '));
+          JS
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: pr-performance-${{ github.event.pull_request.number || 'manual' }}-${{ env.HEAD_SHA }}-${{ github.run_attempt }}
-          path: |
-            performance-observation.tgz
-            performance-observation/measurements/summary.md
-            performance-observation/measurements/report.json
-            performance-observation/stock-custody/
+          name: retention-functional-controls-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/retention-functional-controls/
           include-hidden-files: true
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 90
