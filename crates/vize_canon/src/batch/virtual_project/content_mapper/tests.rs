@@ -23,7 +23,6 @@ mod navigation;
 mod options_api;
 mod protocol;
 mod scoped_event_navigation;
-mod slot_outlet_diagnostics;
 mod slot_outlet_navigation;
 mod template_callback_event_navigation;
 #[test]
