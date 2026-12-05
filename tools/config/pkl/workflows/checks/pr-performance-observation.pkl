@@ -103,7 +103,7 @@ jobs {
       new Dynamic {
         name = "Validate measurement and source custody controls"
         `working-directory` = "driver"
-        run = "node --test tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts tools/benchmarks/scripts/pr-performance-retention.test.ts"
+        run = "node --test tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts tools/benchmarks/scripts/pr-performance-retention.test.ts tools/benchmarks/scripts/pr-performance-retention-links.test.ts"
       }
       new Dynamic {
         name = "Record stock source and driver custody"
@@ -153,6 +153,7 @@ jobs {
           performance-observation/stock-custody/
 
           """
+          `include-hidden-files` = true
           `if-no-files-found` = "warn"
           `retention-days` = 90
         }

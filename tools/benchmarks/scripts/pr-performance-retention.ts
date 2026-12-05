@@ -17,8 +17,13 @@ import {
 import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parse as parseToml } from "@iarna/toml";
-import { verifyPrPerformanceBuildPair } from "./pr-performance-build.ts";
+import { flags, verifyPrPerformanceBuildPair } from "./pr-performance-build.ts";
 import { verifyObservationBindings } from "./pr-performance-observation-binding.ts";
+import {
+  producerDependencyPackage,
+  verifyProducerDependencyLinks,
+} from "./pr-performance-retention-links.ts";
+import type { RetainedSymlink } from "./pr-performance-retention-links.ts";
 
 const roles = ["base", "head"] as const;
 type Role = (typeof roles)[number];
@@ -29,8 +34,9 @@ const object = (value: unknown): Row => {
 };
 const json = (file: string) => object(JSON.parse(readFileSync(file, "utf8")));
 const hash = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
-const git = (root: string, ...args: string[]) =>
-  execFileSync("git", ["-C", root, ...args], { encoding: "utf8" }).trim();
+const gitRaw = (root: string, ...args: string[]) =>
+  execFileSync("git", ["-C", root, ...args], { encoding: "utf8" });
+const git = (root: string, ...args: string[]) => gitRaw(root, ...args).trim();
 function write(file: string, value: unknown) {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, JSON.stringify(value, null, 2) + "\n", { flag: "wx" });
@@ -58,7 +64,7 @@ function identity(root: string, expected: string) {
 export function sourceIdentity(root: string, expected: string) {
   const current = identity(root, expected);
   assert.equal(
-    git(
+    gitRaw(
       root,
       "ls-files",
       "--others",
@@ -84,7 +90,7 @@ export function sourceIdentity(root: string, expected: string) {
   ];
   // identity() already proved a clean HEAD/index. Ask Git for every tracked lock
   // and the exact build inputs instead of buffering every unrelated source path.
-  const tracked = git(
+  const tracked = gitRaw(
     root,
     "ls-files",
     "--cached",
@@ -183,21 +189,45 @@ function sourcesAndDriver(env: NodeJS.ProcessEnv, workspace: string) {
   };
 }
 
-function retainTree(original: string, retained: string, files: RetainedFile[], failures: string[]) {
+function retainTree(
+  original: string,
+  retained: string,
+  files: RetainedFile[],
+  links: RetainedSymlink[],
+  metadataRoot: string,
+  failures: string[],
+) {
   try {
     const info = lstatSync(original, { throwIfNoEntry: false });
     if (!info) return;
     if (info.isSymbolicLink()) {
-      write(retained + ".symlink.json", {
+      const key = createHash("sha256").update(original).digest("hex");
+      const metadata = join(metadataRoot, key + ".json");
+      const target = readlinkSync(original);
+      const link: RetainedSymlink = {
         original,
-        target: readlinkSync(original),
+        retained: metadata,
+        target,
         traversed: false,
-      });
-      throw new Error(`raw symlink was recorded without traversal: ${original}`);
+        sha256: null,
+        disposition: "diagnostic",
+      };
+      // Even a refused exclusive metadata write must keep the rejected path in the admission guard.
+      links.push(link);
+      write(metadata, { original, target, traversed: false });
+      link.sha256 = hash(metadata);
+      return;
     }
     if (info.isDirectory()) {
       for (const name of readdirSync(original).sort())
-        retainTree(join(original, name), join(retained, name), files, failures);
+        retainTree(
+          join(original, name),
+          join(retained, name),
+          files,
+          links,
+          metadataRoot,
+          failures,
+        );
     } else files.push(retainOriginalFile(original, retained));
   } catch (error) {
     failures.push(`raw retention: ${String(error)}`);
@@ -233,6 +263,11 @@ function validateRole(
   assert.equal(receipt.sourceRoot, join(workspace, role));
   assert.equal(receipt.targetDir, dirname(dirname(expectedBinary)));
   assert.equal(receipt.binary, expectedBinary);
+  assert.deepEqual(
+    object(receipt.cargo).args,
+    flags,
+    `${role}: Cargo recipe must match the stock producer`,
+  );
   const owner = object(receipt.cargoArtifact);
   const profile = object(receipt.profile);
   const manifests = object(receipt.manifests);
@@ -302,6 +337,7 @@ export function retainPrPerformanceEvidence(phase: string, env = process.env) {
   const failures: string[] = [];
   const images: Partial<Record<Role, RetainedFile>> = {};
   const raw: RetainedFile[] = [];
+  const links: RetainedSymlink[] = [];
   // No metadata admission occurs before BOTH fixed owner target paths are attempted.
   // Incomplete/non-ELF bytes and partial raw output are diagnostic evidence, never qualified.
   for (const role of roles) {
@@ -316,10 +352,28 @@ export function retainPrPerformanceEvidence(phase: string, env = process.env) {
       join(workspace, "performance-observation", name),
       join(directory, "raw", name),
       raw,
+      links,
+      join(directory, "link-metadata"),
       failures,
     );
-  const final: Row = { schema: 1, custodyVerified: false, images, raw, failures };
+  // Record every link before admitting metadata, and keep every unrelated link
+  // as a failure. Recognized locations still require source/provider validation.
+  const dependencies = links.filter((link) => {
+    if (producerDependencyPackage(link.original, workspace)) return true;
+    failures.push(
+      `raw retention: Error: raw symlink was recorded without traversal: ${link.original}`,
+    );
+    return false;
+  });
+  const final: Row = { schema: 1, custodyVerified: false, images, raw, links, failures };
   try {
+    // All available originals are retained first. Never read metadata through a rejected link.
+    assert.equal(
+      dependencies.length,
+      links.length,
+      "metadata admission refused for rejected raw links",
+    );
+    assert.equal(failures.length, 0, "metadata admission refused after incomplete retention");
     const before = json(join(directory, "prepare.json"));
     for (const captured of raw) {
       assert.equal(
@@ -352,6 +406,7 @@ export function retainPrPerformanceEvidence(phase: string, env = process.env) {
       ),
       { qualified: true, reason: null },
     );
+    verifyProducerDependencyLinks(dependencies, workspace, report, raw);
     for (const role of roles) {
       try {
         validateRole(

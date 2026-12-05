@@ -86,7 +86,7 @@ jobs:
         run: vp install --frozen-lockfile --prefer-offline
       - name: Validate measurement and source custody controls
         working-directory: driver
-        run: node --test tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts tools/benchmarks/scripts/pr-performance-retention.test.ts
+        run: node --test tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts tools/benchmarks/scripts/pr-performance-retention.test.ts tools/benchmarks/scripts/pr-performance-retention-links.test.ts
       - name: Record stock source and driver custody
         run: node driver/tools/benchmarks/scripts/pr-performance-retention.ts prepare
       - name: Build normal source binaries in independent fresh targets
@@ -116,5 +116,6 @@ jobs:
             performance-observation/measurements/summary.md
             performance-observation/measurements/report.json
             performance-observation/stock-custody/
+          include-hidden-files: true
           if-no-files-found: warn
           retention-days: 90

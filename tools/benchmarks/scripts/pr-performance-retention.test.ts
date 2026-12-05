@@ -1,20 +1,11 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import test from "node:test";
+import { flags, verifyPrPerformanceBuildPair } from "./pr-performance-build.ts";
 import {
   assertReceiptReport,
   retainOriginalFile,
@@ -22,15 +13,14 @@ import {
   sourceIdentity,
 } from "./pr-performance-retention.ts";
 
-// Controlled bytes exercise custody only. They are never executed or measured.
-const image = Buffer.concat([Buffer.from([0x7f, 0x45, 0x4c, 0x46]), Buffer.alloc(128, 7)]);
-const digest = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
-function write(file: string, value: string | Buffer) {
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, value);
-}
-const writeJson = (file: string, value: unknown) => write(file, JSON.stringify(value));
-const readJson = (file: string) => JSON.parse(readFileSync(file, "utf8"));
+import {
+  digest,
+  fixture,
+  image,
+  readJson,
+  write,
+  writeJson,
+} from "./pr-performance-retention-fixture.ts";
 
 void test("retention preserves original bytes, including incomplete producer output, without overwriting", (t) => {
   const root = realpathSync(mkdtempSync(join(tmpdir(), "vize-stock-retention-")));
@@ -68,151 +58,6 @@ void test("the original report receipt map binds exact path, bytes, and complete
   ])
     assert.throws(() => assertReceiptReport(file, receipt, changed));
 });
-
-function fixture(t: { after(fn: () => void): void }) {
-  const root = realpathSync(mkdtempSync(join(tmpdir(), "vize-stock-finish-")));
-  t.after(() => rmSync(root, { recursive: true }));
-  const workspace = join(root, "workspace");
-  const temporary = join(root, "runner");
-  mkdirSync(temporary, { recursive: true });
-  const git = (directory: string, ...args: string[]) =>
-    execFileSync("git", ["-C", directory, ...args], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    }).trim();
-  const shas: Record<string, string> = {};
-  for (const role of ["base", "head", "driver"]) {
-    const directory = join(workspace, role);
-    write(
-      join(directory, "Cargo.toml"),
-      `# controlled ${role} source\n[workspace]\nmembers = ["crates/vize"]\n[workspace.package]\nversion = "1.0.0"\n`,
-    );
-    write(
-      join(directory, "crates/vize/Cargo.toml"),
-      '[package]\nname = "vize"\nversion.workspace = true\n[[bin]]\nname = "vize"\npath = "src/main.rs"\n',
-    );
-    write(
-      join(directory, "crates/vize/src/main.rs"),
-      `// controlled ${role} source; never compiled\nfn main() {}\n`,
-    );
-    write(join(directory, "Cargo.lock"), `# ${role} exact committed lock\n`);
-    write(join(directory, "nested/Cargo.lock"), `# ${role} exact nested lock\n`);
-    git(directory, "init", "--quiet", "--template=");
-    git(directory, "add", ".");
-    git(
-      directory,
-      "-c",
-      "user.name=Controlled fixture",
-      "-c",
-      "user.email=fixture@example.invalid",
-      "-c",
-      "commit.gpgsign=false",
-      "-c",
-      "core.hooksPath=/dev/null",
-      "commit",
-      "--quiet",
-      "--no-verify",
-      "-m",
-      "test: initialize disposable source fixture",
-    );
-    shas[role] = git(directory, "rev-parse", "HEAD");
-  }
-  const env = {
-    GITHUB_WORKSPACE: workspace,
-    RUNNER_TEMP: temporary,
-    GITHUB_RUN_ID: "123",
-    GITHUB_RUN_ATTEMPT: "1",
-    GITHUB_EVENT_NAME: "pull_request",
-    BASE_SHA: shas.base,
-    HEAD_SHA: shas.head,
-    DRIVER_SHA: shas.driver,
-    GITHUB_WORKFLOW_SHA: shas.driver,
-  };
-  const evidence = join(workspace, "performance-observation");
-  const custody = join(evidence, "stock-custody");
-  writeJson(join(evidence, "source-pair.json"), {
-    schema: 1,
-    event: "pull_request",
-    base: shas.base,
-    head: shas.head,
-    driver: shas.driver,
-    driverTree: git(join(workspace, "driver"), "rev-parse", "HEAD^{tree}"),
-  });
-  retainPrPerformanceEvidence("prepare", env);
-  const binary = (role: string) => join(temporary, `pr-performance-${role}-123-1/ci-opt/vize`);
-  const binaries: Record<string, unknown> = {};
-  const sourceBuildReceipts: Record<string, unknown> = {};
-  for (const role of ["base", "head"]) {
-    write(binary(role), image);
-    const profile = { debug_assertions: false, test: false };
-    const artifact = {
-      reason: "compiler-artifact",
-      manifest_path: join(workspace, role, "crates/vize/Cargo.toml"),
-      target: {
-        name: "vize",
-        kind: ["bin"],
-        crate_types: ["bin"],
-        src_path: join(workspace, role, "crates/vize/src/main.rs"),
-      },
-      executable: binary(role),
-      fresh: false,
-      features: [],
-      profile,
-      package_id: `path+${pathToFileURL(join(workspace, role, "crates/vize")).href}#1.0.0`,
-    };
-    const receipt = {
-      schemaVersion: 1,
-      role,
-      sourceSha: shas[role],
-      treeSha: git(join(workspace, role), "rev-parse", "HEAD^{tree}"),
-      sourceRoot: join(workspace, role),
-      targetDir: dirname(dirname(binary(role))),
-      targetStartedEmpty: true,
-      binary: binary(role),
-      binarySha256: digest(binary(role)),
-      binaryBytes: image.length,
-      manifests: {
-        "Cargo.toml": digest(join(workspace, role, "Cargo.toml")),
-        "Cargo.lock": digest(join(workspace, role, "Cargo.lock")),
-        ".cargo/config": null,
-        ".cargo/config.toml": null,
-      },
-      cargoArtifact: {
-        executable: binary(role),
-        fresh: false,
-        features: [],
-        packageId: artifact.package_id,
-      },
-      allocation: false,
-      profile: { name: "ci-opt", artifact: profile },
-      cargo: { args: ["controlled fixture recipe; never executed"], version: "controlled cargo" },
-      compilerEnvironment: {},
-      rustc: "controlled rustc",
-    };
-    const receiptPath = join(evidence, "build", `${role}.json`);
-    writeJson(receiptPath, receipt);
-    write(receiptPath + ".stdout.jsonl", JSON.stringify(artifact) + "\n");
-    write(receiptPath + ".stderr.txt", "controlled partial stderr\n");
-    binaries[role] = { path: binary(role), sha256: digest(binary(role)), bytes: image.length };
-    sourceBuildReceipts[`${role}.json`] = {
-      path: receiptPath,
-      sha256: digest(receiptPath),
-      contents: receipt,
-    };
-  }
-  const reportPath = join(evidence, "measurements/report.json");
-  writeJson(reportPath, {
-    schemaVersion: 2,
-    advisory: true,
-    failOnRegression: false,
-    identitiesUnchanged: true,
-    source: { base: shas.base, head: shas.head },
-    binaries,
-    sourceBuildReceipts,
-  });
-  write(join(evidence, "measurements/raw/incomplete/stdout.txt"), "controlled partial raw\n");
-  return { root, workspace, evidence, custody, binary, env, reportPath, shas };
-}
 
 void test("complete regular PR custody accepts exact Git sources and actual owning Cargo output", (t) => {
   const f = fixture(t);
@@ -362,10 +207,14 @@ void test("failed preparation and raw symlinks still preserve both originals and
       );
       if (mutation === "raw-symlink") {
         assert.equal(existsSync(join(f.custody, "raw/measurements/raw/foreign-link")), false);
-        assert.equal(
-          readJson(join(f.custody, "raw/measurements/raw/foreign-link.symlink.json")).traversed,
-          false,
+        const link = final.links.find(
+          (entry: { original: string; retained: string }) =>
+            entry.original === join(f.evidence, "measurements/raw/foreign-link"),
         );
+        assert(link);
+        assert.equal(dirname(link.retained), join(f.custody, "link-metadata"));
+        assert.match(basename(link.retained), /^[a-f0-9]{64}\.json$/u);
+        assert.equal(readJson(link.retained).traversed, false);
       }
     });
   }
@@ -495,4 +344,108 @@ void test("large unrelated committed inventories retain every exact lock without
     assert(readFileSync(join(root, lock)).equals(expected));
     assert.equal(identity.files[lock]?.sha256, digest(join(root, lock)));
   }
+});
+
+void test("NUL-delimited source paths preserve leading whitespace in every committed lock", (t) => {
+  const f = fixture(t);
+  const root = join(f.workspace, "head");
+  const paths = [" leading/Cargo.lock", "  first/Cargo.lock", " leading/nested/Cargo.lock"];
+  for (const path of paths) write(join(root, path), `exact ${path}\n`);
+  execFileSync("git", ["-C", root, "add", "."]);
+  execFileSync("git", [
+    "-C",
+    root,
+    "-c",
+    "user.name=Controlled fixture",
+    "-c",
+    "user.email=fixture@example.invalid",
+    "-c",
+    "commit.gpgsign=false",
+    "-c",
+    "core.hooksPath=/dev/null",
+    "commit",
+    "--quiet",
+    "--no-verify",
+    "-m",
+    "test: preserve literal source paths",
+  ]);
+  const source = execFileSync("git", ["-C", root, "rev-parse", "HEAD"], {
+    encoding: "utf8",
+  }).trim();
+  const original = execFileSync("git", ["-C", root, "ls-tree", "-r", "--name-only", "-z", "HEAD"], {
+    encoding: "utf8",
+  });
+  const expected = original
+    .split("\0")
+    .filter((path) => basename(path) === "Cargo.lock")
+    .sort();
+  assert(expected[0]?.startsWith(" "));
+  const identity = sourceIdentity(root, source);
+  assert.deepEqual(identity.locks, expected);
+  assert.equal(identity.locks.length, paths.length + 2);
+  for (const path of expected) {
+    assert.equal(identity.files[path]?.sha256, digest(join(root, path)));
+    assert.equal(
+      identity.files[path]?.blob,
+      execFileSync("git", ["-C", root, "rev-parse", `HEAD:${path}`], { encoding: "utf8" }).trim(),
+    );
+  }
+});
+
+void test("identical non-stock recipes cannot qualify either role after both originals and raw are retained", (t) => {
+  const f = fixture(t);
+  const report = readJson(f.reportPath);
+  const originalFlags = [...flags];
+  assert.equal(Object.isFrozen(flags), true);
+  assert.equal(Reflect.set(flags, "0", "foreign recipe"), false);
+  assert.deepEqual(flags, originalFlags);
+  for (const role of ["base", "head"]) {
+    const path = join(f.evidence, "build", `${role}.json`);
+    const receipt = readJson(path);
+    assert.deepEqual(receipt.cargo.args, flags);
+    receipt.cargo.args = ["build", "--release"];
+    writeJson(path, receipt);
+    report.sourceBuildReceipts[`${role}.json`] = { path, sha256: digest(path), contents: receipt };
+  }
+  writeJson(f.reportPath, report);
+  const base = join(f.evidence, "build/base.json"),
+    head = join(f.evidence, "build/head.json");
+  assert.equal(verifyPrPerformanceBuildPair(base, head).qualified, true);
+  assert.throws(() => retainPrPerformanceEvidence("finish", f.env));
+  const final = readJson(join(f.custody, "finish.json"));
+  assert.equal(final.custodyVerified, false);
+  for (const role of ["base", "head"]) {
+    assert(
+      final.failures.some((failure: string) =>
+        failure.includes(`${role}: Cargo recipe must match the stock producer`),
+      ),
+    );
+    assert.deepEqual(readFileSync(join(f.custody, "elfs", `${role}-vize.elf`)), image);
+    assert.deepEqual(
+      readFileSync(join(f.custody, "raw/build", `${role}.json`)),
+      readFileSync(join(f.evidence, "build", `${role}.json`)),
+    );
+  }
+  assert.deepEqual(
+    readFileSync(join(f.custody, "raw/measurements/report.json")),
+    readFileSync(f.reportPath),
+  );
+  assert.equal(
+    readFileSync(join(f.custody, "raw/measurements/raw/incomplete/stdout.txt"), "utf8"),
+    "controlled partial raw\n",
+  );
+});
+
+void test("hidden regular raw bytes stay in the complete retained ledger", (t) => {
+  const f = fixture(t);
+  const original = join(f.evidence, "measurements/.controlled-hidden/partial.txt");
+  write(original, "controlled hidden raw bytes\n");
+  retainPrPerformanceEvidence("finish", f.env);
+  const final = readJson(join(f.custody, "finish.json"));
+  assert.equal(final.custodyVerified, true);
+  const row = final.raw.find((entry: { original: string }) => entry.original === original);
+  assert(row);
+  assert.equal(row.retained, join(f.custody, "raw/measurements/.controlled-hidden/partial.txt"));
+  assert.equal(row.sha256, digest(original));
+  assert.deepEqual(readFileSync(row.retained), readFileSync(original));
 });
