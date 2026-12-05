@@ -10,7 +10,7 @@ mod format;
 
 use crate::error::FormatError;
 use crate::options::FormatOptions;
-use oxc_span::SourceType;
+use oxc_span::{FileExtension, SourceType};
 use vize_l0::{Allocator, String};
 use vize_l1::embed::syntax::format::{ParserReturn, parse_program_for_format};
 
@@ -118,8 +118,10 @@ pub(crate) fn format_ts_script_content_stable(
 
 pub(crate) fn source_type_for_script_lang(lang: Option<&str>) -> Option<SourceType> {
     let lang = lang.unwrap_or_default();
-    let source_type = if lang.is_empty()
-        || ["js", "javascript", "ts", "typescript"]
+    let source_type = if lang.eq_ignore_ascii_case("ts") {
+        SourceType::from(FileExtension::Ts)
+    } else if lang.is_empty()
+        || ["js", "javascript", "typescript"]
             .iter()
             .any(|known| lang.eq_ignore_ascii_case(known))
     {

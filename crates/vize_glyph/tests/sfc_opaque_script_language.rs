@@ -83,6 +83,14 @@ fn supported_script_languages_still_use_the_script_formatter() {
             "<script lang=\"tsx\">const x=<div/></script>",
             "<script lang=\"tsx\">\nconst x = <div />;\n</script>\n",
         ),
+        (
+            "<script lang=\"ts\">const identity=<T>(value:T):T=>value</script>",
+            "<script lang=\"ts\">\nconst identity = <T>(value: T): T => value;\n</script>\n",
+        ),
+        (
+            "<script lang=\"tsx\">const identity=<T,>(value:T):T=>value</script>",
+            "<script lang=\"tsx\">\nconst identity = <T,>(value: T): T => value;\n</script>\n",
+        ),
     ] {
         assert_fixed_point(source, expected, &FormatOptions::default());
     }
