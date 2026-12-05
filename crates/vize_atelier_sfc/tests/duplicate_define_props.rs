@@ -43,6 +43,10 @@ fn duplicate_props_calls_fail_in_every_sfc_target() {
             "(defineProps)(['a']); (defineProps)(['b']);",
             "(defineProps)(['b'])",
         ),
+        (
+            "const a = (defineProps(['a']) as unknown); const b = (defineProps(['b']) as unknown);",
+            "defineProps(['b'])",
+        ),
     ] {
         assert!(script_setup_has_semantic_validator_candidates(setup));
         let source = cstr!(
