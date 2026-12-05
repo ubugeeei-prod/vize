@@ -5,6 +5,15 @@ import hashlib, json, os, re, shutil, subprocess, sys
 
 PACKAGE = re.compile(r"^[a-z0-9][a-z0-9+.-]*(?::[a-z0-9]+)?$")
 
+EXTERNAL_DATA_LINKS = {
+    'usr/lib/python3.12/sitecustomize.py': ('libpython3.12-minimal', '3.12.3-1ubuntu0.18', 'd79b8b27a0c92f47658ee72dd5c120063dba237c7d2e54c3748496ec867b17db', '/etc/python3.12/sitecustomize.py'),
+    'usr/share/zoneinfo/localtime': ('tzdata', '2026f-0ubuntu0.24.04.1', '9e6592d18ebbe2ac04f931089bb1d01836fc9702eb2514e3ad4a65eac5b50ca3', '/etc/localtime'),
+}
+
+def allowed_external_link(relative, target, packages):
+    expected = EXTERNAL_DATA_LINKS.get(relative)
+    return bool(expected and target == expected[3] and packages.get(expected[0], {}).get('version') == expected[1] and packages.get(expected[0], {}).get('sha256') == expected[2])
+
 def plan(text, before):
     pins = {}
     for line in text.splitlines():
@@ -37,7 +46,14 @@ def self_test():
             pass
         else:
             raise AssertionError('Unsafe apt plan accepted')
-    print('7 guarded apt-plan positive/negative controls passed; no apt/native invocation')
+    exact = {row[0]: {'version': row[1], 'sha256': row[2]} for row in EXTERNAL_DATA_LINKS.values()}
+    assert all(allowed_external_link(name, row[3], exact) for name, row in EXTERNAL_DATA_LINKS.items())
+    relative, row = next(iter(EXTERNAL_DATA_LINKS.items()))
+    assert not allowed_external_link('other/sitecustomize.py', row[3], exact)
+    assert not allowed_external_link(relative, '/etc/other', exact)
+    assert not allowed_external_link(relative, row[3], {row[0]: {'version': row[1], 'sha256': '0' * 64}})
+    assert not allowed_external_link(relative, row[3], {row[0]: {'version': 'different', 'sha256': row[2]}})
+    print('7 apt-plan controls and 6 exact signed-link controls pass; no apt/native invocation')
 
 if sys.argv[1:] == ['--self-test']:
     self_test()
@@ -150,17 +166,29 @@ call('private-gdb-version', [*command, '--version'])
 call('private-gdb-python-signal-prerequisite', [*command, '--batch', '--nx', '-ex', 'python import gdb, hashlib, json; print("GDB_PYTHON_AVAILABLE")', '-ex', 'catch signal SIGSEGV SIGABRT'])
 assert snapshot('host-dpkg-after-private-gdb-check') == before
 files = []
+external = {}
+external_snapshots = root / 'readonly-host-data'
+external_snapshots.mkdir()
 for file in sorted(prefix.rglob('*')):
     if file.is_symlink():
-        assert not os.path.isabs(os.readlink(file)) and file.resolve().is_relative_to(prefix), 'Private tool symlink must stay inside prefix'
-        files.append({'relative': str(file.relative_to(prefix)), 'kind': 'symlink', 'target': os.readlink(file)})
+        relative, target = str(file.relative_to(prefix)), os.readlink(file)
+        if os.path.isabs(target) or not file.resolve().is_relative_to(prefix):
+            assert allowed_external_link(relative, target, verified), 'Unregistered escaping tool symlink'
+            actual = Path(target).resolve(strict=True)
+            assert actual.is_file() and actual.stat().st_size < 1024 * 1024
+            data = actual.read_bytes()
+            package = EXTERNAL_DATA_LINKS[relative][0]
+            (external_snapshots / package).write_bytes(data)
+            external[relative] = {'target': target, 'resolved': str(actual), 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest(), 'signed_owner': package, 'owner_version': verified[package]['version'], 'owner_deb_sha256': verified[package]['sha256']}
+        files.append({'relative': relative, 'kind': 'symlink', 'target': target})
     elif file.is_file():
         digest = hashlib.sha256()
         with file.open('rb') as stream:
             for chunk in iter(lambda: stream.read(1024 * 1024), b''):
                 digest.update(chunk)
         files.append({'relative': str(file.relative_to(prefix)), 'kind': 'file', 'bytes': file.stat().st_size, 'sha256': digest.hexdigest()})
-(root / 'private-gdb-command.json').write_text(json.dumps({'argv': command, 'prefix': str(prefix), 'files': files}, indent=2) + '\n')
-(root / 'private-prefix.verdict.json').write_text(json.dumps({'hostPackageEntries': len(before), 'hostDpkgUnchanged': True, 'hostInstallOrUpgradeCommands': 0, 'privateDownloadPins': pins, 'signedDebsVerified': verified, 'actualPrivateGdbArgv': command, 'sourceOrInferiorExecutions': 0}, indent=2) + '\n')
+assert set(external) == set(EXTERNAL_DATA_LINKS)
+(root / 'private-gdb-command.json').write_text(json.dumps({'argv': command, 'prefix': str(prefix), 'files': files, 'readonly_host_dependencies': external}, indent=2) + '\n')
+(root / 'private-prefix.verdict.json').write_text(json.dumps({'hostPackageEntries': len(before), 'hostDpkgUnchanged': True, 'hostInstallOrUpgradeCommands': 0, 'privateDownloadPins': pins, 'signedDebsVerified': verified, 'actualPrivateGdbArgv': command, 'readonlyHostDependencies': external, 'closedPrefixClaim': False, 'sourceOrInferiorExecutions': 0}, indent=2) + '\n')
 call('evidence-cache-ownership', ['chown', '-R', f'{os.getuid()}:{os.getgid()}', str(root)], True)
 print('Signed private GDB prefix ready; host packages unchanged; source/inferior executions0')

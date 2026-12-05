@@ -60,9 +60,21 @@ assert authority['argv'] == expected_debugger
 expected_files = {row['relative'] for row in authority['files']}
 actual_files = {str(path.relative_to(prefix)) for path in prefix.rglob('*') if path.is_file() or path.is_symlink()}
 assert actual_files == expected_files
+external = authority['readonly_host_dependencies']
+expected_external = {
+    'usr/lib/python3.12/sitecustomize.py': ('libpython3.12-minimal', '3.12.3-1ubuntu0.18', 'd79b8b27a0c92f47658ee72dd5c120063dba237c7d2e54c3748496ec867b17db', '/etc/python3.12/sitecustomize.py'),
+    'usr/share/zoneinfo/localtime': ('tzdata', '2026f-0ubuntu0.24.04.1', '9e6592d18ebbe2ac04f931089bb1d01836fc9702eb2514e3ad4a65eac5b50ca3', '/etc/localtime'),
+}
+assert set(external) == set(expected_external)
+for relative, expected in expected_external.items():
+    record = external[relative]
+    assert (record['signed_owner'], record['owner_version'], record['owner_deb_sha256'], record['target']) == expected
+    target = Path(record['target']).resolve(strict=True)
+    assert str(target) == record['resolved'] and target.is_file()
+    assert target.stat().st_size == record['bytes'] and hashlib.sha256(target.read_bytes()).hexdigest() == record['sha256']
 for row in authority['files']:
     file = prefix / row['relative']
-    assert file.resolve().is_relative_to(prefix)
+    assert row['relative'] in external or file.resolve().is_relative_to(prefix)
     if row['kind'] == 'symlink':
         assert file.is_symlink() and os.readlink(file) == row['target']
     else:
