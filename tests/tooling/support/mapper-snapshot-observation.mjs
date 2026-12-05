@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
+import { serialize, deserialize } from "node:v8";
 
 const root = fs.realpathSync(process.cwd());
 const source = "463bb1ce6fa9ba3354a14314bfbb88d2404db05c";
@@ -191,7 +192,25 @@ const validTemplate = `${adjacent[0]}</svg>`;
 const invalidTemplate = '<div v-if="(">invalid</div>';
 const valid = vue2.compile(validTemplate, { outputSourceRange: true });
 const invalid = vue2.compile(invalidTemplate, { outputSourceRange: true });
-save("vue2-parse-controls.json", { packages: packages.filter((row) => row.specifier === "vue-sfc-compiler-2-6"), shop: image(path.join(root, "tests/_fixtures/_git/vue2-elm/src/page/shop/shop.vue")), validTemplate, valid, invalidTemplate, invalid, qualificationCredit: false });
+const validGraph = path.join(output, "vue2-valid-compiler-result.v8");
+const invalidGraph = path.join(output, "vue2-invalid-compiler-result.v8");
+for (const [filename, result] of [[validGraph, valid], [invalidGraph, invalid]]) {
+  const bytes = serialize(result);
+  assert.deepEqual(deserialize(bytes), result, "the complete cyclic compiler result must survive");
+  fs.writeFileSync(filename, bytes);
+}
+save("vue2-parse-controls.json", {
+  packages: packages.filter((row) => row.specifier === "vue-sfc-compiler-2-6"),
+  shop: image(path.join(root, "tests/_fixtures/_git/vue2-elm/src/page/shop/shop.vue")),
+  validTemplate,
+  validErrors: valid.errors,
+  validCompleteGraph: image(validGraph),
+  invalidTemplate,
+  invalidErrors: invalid.errors,
+  invalidCompleteGraph: image(invalidGraph),
+  graphEncoding: "node:v8.serialize; complete results including circular AST; deserialize deep equality checked",
+  qualificationCredit: false,
+});
 assert.deepEqual(valid.errors, []);
 assert.ok(invalid.errors.length > 0, "the compiler must reject an invalid expression");
 
