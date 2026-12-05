@@ -1,3 +1,4 @@
+use lightningcss::stylesheet::{ParserOptions, PrinterOptions, StyleSheet};
 use vize_glyph::{EndOfLine, FormatOptions, format_sfc};
 
 const SOURCE: &str = "<style>\na {\n  content: \"a\\\nb\";\n}\n</style>\n";
@@ -22,9 +23,26 @@ fn indented() -> FormatOptions {
     }
 }
 
+fn minified_body(source: &str) -> vize_l0::String {
+    let (_, rest) = source.split_once('>').unwrap();
+    let (body, _) = rest.rsplit_once("</style>").unwrap();
+    StyleSheet::parse(body, ParserOptions::default())
+        .unwrap()
+        .to_css(PrinterOptions {
+            minify: true,
+            ..PrinterOptions::default()
+        })
+        .unwrap()
+        .code
+        .into()
+}
+
 #[test]
 fn escaped_newline_value_keeps_its_authored_continuation_bytes() {
     check(SOURCE, EXPECTED, &indented());
+    let formatted = format_sfc(SOURCE, &indented()).unwrap().code;
+    assert_eq!(minified_body(SOURCE).as_str(), "a{content:\"ab\"}");
+    assert_eq!(minified_body(&formatted).as_str(), "a{content:\"ab\"}");
 }
 
 #[test]
