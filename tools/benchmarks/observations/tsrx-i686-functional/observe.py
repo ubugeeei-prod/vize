@@ -10,12 +10,12 @@ import sys
 
 from checks import (EXAMPLE, GENERATED, MAPPED_TEST, TARGET, actual_compiler, actual_executable,
                     actual_libtest_executable, build_environment, elf32, final_custody,
-                    fresh_target, mapped32_receipts, packet, self_test, unique_json)
+                    fresh_target, mapped32_receipts, ordinary_text_source, packet, self_test, unique_json)
 
 BASE = '70d043ca33307ce285157ed39a3f9ddc9bd62e4f'
 BASE_TREE = '758a0cbd41dbd82a67a58f3e24507a928c757430'
-HEAD = '05e67354153a5ac256af9b96ba6add6a1cdd55f8'
-HEAD_TREE = '589307b4874d30f313d0e92a2f5de2729a60300a'
+HEAD = 'e00ca5693f604ca3b3e29460f73bba46ae5d4970'
+HEAD_TREE = 'd6d86317f3cb8499698140e022634d839c294982'
 OBSERVER_HASH = 'a69885081228b94183bcce4213a9f4837038637779d0f9b3a5184cac5b80e6ba'
 ALLOCATOR_HASH = 'f5b126d4dc54a930e7b0c1877934887b2df5cab6cdb9f625bef9e4d22ba25e59'
 INPUT_HASH = '2a324c180b777e07aefd3426bf1ea709b163534c2beda3df3e3b52e59be815c8'
@@ -168,10 +168,16 @@ def main():
         git('ancestry', head, 'merge-base', '--is-ancestor', BASE, HEAD)
         for name in ['Cargo.toml', 'Cargo.lock', '.cargo/config.toml', 'rust-toolchain.toml', 'davinci/vize_l0/Cargo.toml', 'davinci/vize_l4/Cargo.toml']:
             assert (base / name).read_bytes() == (head / name).read_bytes(), 'changed build recipe: ' + name
-        write_source = (head / 'davinci/vize_l4/src/write.rs').read_text()
-        alias = '#[cfg(not(target_pointer_width = "64"))]\npub(crate) type PlainText = String;'
-        assert alias in write_source and 'impl PlainTextMethods for String' in write_source
-        manifest['head32BitSourceWitness'] = {'path': 'davinci/vize_l4/src/write.rs', 'sha256': sha(write_source.encode()), 'alias': alias}
+        writer_path = 'davinci/vize_l4/src/write.rs'
+        dom_path = 'davinci/vize_l4/src/lang/tsrx/dom.rs'
+        original_text = ordinary_text_source(
+            (base / writer_path).read_bytes(), (head / writer_path).read_bytes(),
+            (base / dom_path).read_bytes(), (head / dom_path).read_bytes())
+        assert original_text['writerSha256'] == 'ad36f4d9c8a3e0b529910fbf840d196db55111b976ee741fa1d14abdc19bfaa7'
+        assert original_text['domPrefixSha256'] == 'c286fe154e29029b01816c294a3de7b35efa7fe5172bfcd32785a726fd5f8f47'
+        manifest['head32BitSourceWitness'] = {
+            'kind': 'original-70d-compact-writer-and-ordinary-dom', 'reference': BASE,
+            'writerPath': writer_path, 'domPath': dom_path, **original_text}
         fixtures = unique_json((driver / 'fixtures.json').read_bytes()); assert len(fixtures) == 30
         inputs = []
         for name, size, digest in fixtures:

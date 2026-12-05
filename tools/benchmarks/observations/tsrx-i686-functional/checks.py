@@ -1,4 +1,5 @@
 """Custody and actual i686 artifact guards; no performance estimator."""
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -23,6 +24,15 @@ def unique_json(text):
         return result
     return json.loads(text, object_pairs_hook=pairs,
         parse_constant=lambda value: (_ for _ in ()).throw(AssertionError('nonfinite JSON')))
+
+
+def ordinary_text_source(base_writer, head_writer, base_dom, head_dom):
+    assert all(isinstance(value, bytes) for value in [base_writer, head_writer, base_dom, head_dom])
+    assert base_writer and base_dom, 'missing original ordinary text source'
+    assert head_writer == base_writer, 'ordinary writer differs from the original compact backend'
+    assert head_dom.startswith(base_dom), 'ordinary DOM prefix differs from the original compact backend'
+    return {'writerSha256': hashlib.sha256(base_writer).hexdigest(), 'writerBytes': len(base_writer),
+            'domPrefixSha256': hashlib.sha256(base_dom).hexdigest(), 'domPrefixBytes': len(base_dom)}
 
 
 def build_environment(environment, target=None):
@@ -239,6 +249,18 @@ def self_test():
             count += 1
             return
         raise AssertionError('invalid functional/custody control admitted')
+    writer, dom = b'original compact writer\n', b'original ordinary DOM emitter\n'
+    witness = ordinary_text_source(writer, writer, dom, dom + b'mapped-only tail\n')
+    assert witness == {'writerSha256': hashlib.sha256(writer).hexdigest(), 'writerBytes': len(writer),
+                       'domPrefixSha256': hashlib.sha256(dom).hexdigest(), 'domPrefixBytes': len(dom)}
+    ordinary_text_source(writer, writer, dom, dom)
+    for values in [
+        (b'', b'', dom, dom), (writer, writer, b'', dom),
+        (writer, writer + b'changed', dom, dom), (writer, writer, dom, dom[:-1]),
+        (writer, writer, dom, b'changed' + dom), (writer, writer, dom, dom.replace(b'DOM', b'JSX')),
+        (None, writer, dom, dom), (writer, writer, dom, dom.decode()),
+    ]:
+        rejects(lambda values=values: ordinary_text_source(*values))
     env = {'CARGO_TARGET_I686_UNKNOWN_LINUX_GNU_LINKER': 'clang', 'CARGO_INCREMENTAL': '0',
            'CARGO_BUILD_JOBS': '4', 'RUSTUP_TOOLCHAIN': '1.100.0'}
     build_environment(env)
