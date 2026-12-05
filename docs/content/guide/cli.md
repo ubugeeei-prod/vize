@@ -65,12 +65,12 @@ cargo install --path crates/vize --force --locked
 
 ## npm Package Scripts vs Rust CLI
 
-| Need                                                                   | Recommended entry point                                                                  |
-| ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Package scripts for build, format, lint, check, ready, and upgrade     | `vp run vize:*` from the npm package                                                     |
+| Need                                                                   | Recommended entry point                          |
+| ---------------------------------------------------------------------- | ------------------------------------------------ |
+| Package scripts for build, format, lint, check, ready, and upgrade     | `vp run vize:*` from the npm package             |
 | Project-backed type checking across `.vue`, `.ts`, `.tsx`, and `.d.ts` | TypeScript 7.1 `tsc --runExternalCode`, or tsrs. See [Type Checking](./type-checking.md) |
-| LSP, IDE setup, `check-server`, and profiling artifacts                | Rust `vize` binary                                                                       |
-| Shared Vite plugin, npm package command, and Rust CLI settings         | [Vite config](./configuration.md#standalone-cli)                                         |
+| LSP, IDE setup, `check-server`, and profiling artifacts                | Rust `vize` binary                               |
+| Shared Vite plugin, npm package command, and Rust CLI settings         | [Vite config](./configuration.md#standalone-cli) |
 
 ## Commands
 
@@ -127,7 +127,7 @@ Key options:
 | `-j, --threads`               | Thread count override                                                  |
 | `--profile`                   | Print timing profile                                                   |
 | `--continue-on-error`         | Keep compiling and report failures at the end                          |
-| `--verbose`                   | Print every compile error in full instead of one hinted block per kind |
+| `--verbose` | Print every compile error in full instead of one hinted block per kind |
 
 `<style lang="scss">`, `sass`, `less` and `stylus` blocks are compiled with the preprocessor installed in your project (`sass` or `sass-embedded`, `less`, `stylus`) before they are scoped, as Vite does. Preprocessor errors point to the line in the `.vue` file. If Node or the package is missing, the block is emitted as written and the build reports a warning.
 
@@ -142,39 +142,39 @@ vize fmt --write src
 
 Default discovery formats Vue, JavaScript/TypeScript, TSRX and JSON/JSONC files. YAML and Markdown formatting is not implemented: `.yaml`, `.yml`, `.md` and `.markdown` are excluded from defaults, and explicit selection reports an error without changing their bytes. Key options:
 
-| Option                             | Description                                                               |
-| ---------------------------------- | ------------------------------------------------------------------------- |
-| `--check`                          | Report files that would change                                            |
-| `-w, --write`                      | Write formatted output                                                    |
-| `--single-quote`                   | Toggle string quote style                                                 |
-| `--jsx-single-quote`               | Toggle JSX attribute quote style                                          |
-| `--quote-props`                    | Choose object property quote policy                                       |
-| `--object-wrap`                    | Choose `preserve` or `collapse` for object literals                       |
-| `--trailing-comma`                 | Choose `all`, `es5` or `none` trailing commas                             |
-| `--arrow-parens`                   | Choose `always` or `avoid` for sole arrow parameters                      |
-| `--bracket-spacing`                | Toggle spaces inside object literal braces                                |
-| `--bracket-same-line`              | Keep a multi-line tag's `>` on its last attribute line                    |
-| `--end-of-line`                    | Choose `lf`, `crlf`, `cr` or source-detected `auto`                       |
-| `--print-width`                    | Maximum line width                                                        |
-| `--tab-width`                      | Indentation width                                                         |
-| `--use-tabs`                       | Toggle tabs vs spaces                                                     |
-| `--no-semi`                        | Omit semicolons                                                           |
-| `--semi[=true\|false]`             | Override semicolons; cannot be combined with `--no-semi`                  |
-| `--sort-attributes`                | Sort template attributes                                                  |
-| `--attribute-sort-order`           | Choose `alphabetical` or `as-written` within groups                       |
-| `--single-attribute-per-line`      | Put one attribute per line                                                |
-| `--vue-indent-script-and-style`    | Indent the contents of script and style blocks                            |
-| `--max-attributes-per-line`        | Wrap after a given attribute count                                        |
-| `--normalize-directive-shorthands` | Normalize `v-bind:` / `v-on:` / `v-slot:` shorthands                      |
-| `--sort-blocks`                    | Toggle canonical SFC block ordering                                       |
-| `--block-spacing`                  | Choose `blank-line` or `preserve` between SFC blocks                      |
-| `--self-close-void-elements`       | Toggle `/>` on HTML void elements                                         |
-| `--normalize-css-quotes`           | Re-quote CSS, SCSS and Less strings using `--single-quote`                |
-| `--normalize-inline-styles`        | Lay out plain static `style` declarations                                 |
-| `--normalize-v-for-parens`         | Parenthesize multiple `v-for` aliases                                     |
-| `--reindent-preprocessor-styles`   | Re-indent SCSS and Less blocks by nesting depth                           |
+| Option                             | Description                                          |
+| ---------------------------------- | ---------------------------------------------------- |
+| `--check`                          | Report files that would change                       |
+| `-w, --write`                      | Write formatted output                               |
+| `--single-quote`                   | Toggle string quote style                            |
+| `--jsx-single-quote`               | Toggle JSX attribute quote style                     |
+| `--quote-props`                    | Choose object property quote policy                  |
+| `--object-wrap`                    | Choose `preserve` or `collapse` for object literals   |
+| `--trailing-comma`                 | Choose `all`, `es5` or `none` trailing commas        |
+| `--arrow-parens`                   | Choose `always` or `avoid` for sole arrow parameters |
+| `--bracket-spacing`                | Toggle spaces inside object literal braces           |
+| `--bracket-same-line`              | Keep a multi-line tag's `>` on its last attribute line |
+| `--end-of-line`                    | Choose `lf`, `crlf`, `cr` or source-detected `auto`   |
+| `--print-width`                    | Maximum line width                                   |
+| `--tab-width`                      | Indentation width                                    |
+| `--use-tabs`                       | Toggle tabs vs spaces                                |
+| `--no-semi`                        | Omit semicolons                                      |
+| `--semi[=true\|false]`             | Override semicolons; cannot be combined with `--no-semi` |
+| `--sort-attributes`                | Sort template attributes                             |
+| `--attribute-sort-order`           | Choose `alphabetical` or `as-written` within groups  |
+| `--single-attribute-per-line`      | Put one attribute per line                           |
+| `--vue-indent-script-and-style`    | Indent the contents of script and style blocks       |
+| `--max-attributes-per-line`        | Wrap after a given attribute count                   |
+| `--normalize-directive-shorthands` | Normalize `v-bind:` / `v-on:` / `v-slot:` shorthands |
+| `--sort-blocks`                    | Toggle canonical SFC block ordering                  |
+| `--block-spacing`                  | Choose `blank-line` or `preserve` between SFC blocks |
+| `--self-close-void-elements`       | Toggle `/>` on HTML void elements                    |
+| `--normalize-css-quotes`          | Re-quote CSS, SCSS and Less strings using `--single-quote` |
+| `--normalize-inline-styles`       | Lay out plain static `style` declarations            |
+| `--normalize-v-for-parens`        | Parenthesize multiple `v-for` aliases                 |
+| `--reindent-preprocessor-styles`  | Re-indent SCSS and Less blocks by nesting depth       |
 | `--preset`                         | Apply `vize`, `prettier`, `compact` or `documentation` formatter defaults |
-| `--profile`                        | Print timing profile                                                      |
+| `--profile`                        | Print timing profile                                 |
 
 ### From JavaScript
 
@@ -222,14 +222,14 @@ Default discovery lints Vue, HTML, JavaScript/TypeScript, JSX/TSX and TSRX files
 
 Presets are intended for staged adoption:
 
-| Preset        | Use it when                                                                                       |
-| ------------- | ------------------------------------------------------------------------------------------------- |
-| `essential`   | You want correctness-oriented diagnostics in CI                                                   |
-| `happy-path`  | You want the default recommended bundle                                                           |
+| Preset        | Use it when                                                            |
+| ------------- | ---------------------------------------------------------------------- |
+| `essential`   | You want correctness-oriented diagnostics in CI                        |
+| `happy-path`  | You want the default recommended bundle                                |
 | `ecosystem`   | You want `happy-path` plus Router, Pinia, Nuxt, and i18n [ecosystem rules](../rules/ecosystem.md) |
-| `opinionated` | You want stronger conventions, script rules, and type-aware candidates                            |
-| `incremental` | You only want explicitly configured rules                                                         |
-| `nuxt`        | You want opinionated rules with Nuxt component assumptions                                        |
+| `opinionated` | You want stronger conventions, script rules, and type-aware candidates |
+| `incremental` | You only want explicitly configured rules                              |
+| `nuxt`        | You want opinionated rules with Nuxt component assumptions             |
 
 Examples:
 
@@ -267,26 +267,26 @@ When no explicit paths are given, `vize check` uses `tsconfig.json` `files` / `i
 
 Key options:
 
-| Option                         | Description                                                         |
-| ------------------------------ | ------------------------------------------------------------------- |
-| `-s, --socket`                 | Connect to a running `check-server`                                 |
-| `--tsconfig`                   | Override `tsconfig.json`                                            |
-| `-f, --format`                 | Output format: `text` or `json`                                     |
-| `--show-virtual-ts`            | Print generated virtual TypeScript                                  |
-| `--save-virtual-ts-for`        | Save one file's virtual TypeScript next to it; repeatable           |
-| `--max-warnings`               | Fail when warnings exceed the limit                                 |
-| `--no-check-props`             | Skip prop type checks                                               |
-| `--no-check-emits`             | Skip emit type checks                                               |
-| `--no-check-template-bindings` | Skip template binding checks                                        |
-| `--verbose`                    | Print every diagnostic in full instead of one hinted block per kind |
-| `-q, --quiet`                  | Show summary only                                                   |
-| `--profile`                    | Write profile artifacts under `node_modules/.vize`                  |
-| `--corsa-path`                 | Override the native TypeScript (Corsa) executable path              |
-| `--tsrs-path`                  | Use an experimental tsrs executable                                 |
-| `--servers`                    | Parallel Corsa CLI servers (`1`–`32`); auto-tuned when omitted      |
-| `--checkers`                   | Checker workers per Corsa process (default `1`)                     |
-| `--declaration`                | Emit `.d.ts` output                                                 |
-| `--declaration-dir`            | Output directory for emitted declarations                           |
+| Option              | Description                                        |
+| ------------------- | -------------------------------------------------- |
+| `-s, --socket`      | Connect to a running `check-server`                |
+| `--tsconfig`        | Override `tsconfig.json`                           |
+| `-f, --format`      | Output format: `text` or `json`                    |
+| `--show-virtual-ts` | Print generated virtual TypeScript                 |
+| `--save-virtual-ts-for` | Save one file's virtual TypeScript next to it; repeatable |
+| `--max-warnings`    | Fail when warnings exceed the limit                |
+| `--no-check-props`  | Skip prop type checks                              |
+| `--no-check-emits`  | Skip emit type checks                              |
+| `--no-check-template-bindings` | Skip template binding checks            |
+| `--verbose` | Print every diagnostic in full instead of one hinted block per kind |
+| `-q, --quiet`       | Show summary only                                  |
+| `--profile`         | Write profile artifacts under `node_modules/.vize` |
+| `--corsa-path`      | Override the native TypeScript (Corsa) executable path |
+| `--tsrs-path`       | Use an experimental tsrs executable                 |
+| `--servers`         | Parallel Corsa CLI servers (`1`–`32`); auto-tuned when omitted |
+| `--checkers`        | Checker workers per Corsa process (default `1`)    |
+| `--declaration`     | Emit `.d.ts` output                                |
+| `--declaration-dir` | Output directory for emitted declarations          |
 
 Vize uses a native TypeScript executable installed by the selected project; it does not bundle
 or download a compiler. Use `--corsa-path` to select an explicit executable. The shared config key
@@ -363,15 +363,15 @@ browser. The report contains the exact payload, playground URL, summary metrics,
 
 Key options:
 
-| Option              | Description                                         |
-| ------------------- | --------------------------------------------------- |
+| Option              | Description                              |
+| ------------------- | ---------------------------------------- |
 | `-f, --format`      | Output format: `url`, `json`, `agent`, or `compare` |
-| `--target`          | Compiler target: `dom`, `ssr`, or `vapor`           |
-| `--playground-url`  | Playground base URL for generated links             |
-| `--max-files`       | Limit files included in a batch payload             |
-| `--custom-renderer` | Enable custom renderer comparison                   |
-| `--template-syntax` | Choose `standard`, `strict`, or `quirks`            |
-| `-o, --output`      | Write the URL or JSON payload to a file             |
+| `--target`          | Compiler target: `dom`, `ssr`, or `vapor` |
+| `--playground-url`  | Playground base URL for generated links  |
+| `--max-files`       | Limit files included in a batch payload  |
+| `--custom-renderer` | Enable custom renderer comparison        |
+| `--template-syntax` | Choose `standard`, `strict`, or `quirks` |
+| `-o, --output`      | Write the URL or JSON payload to a file  |
 
 See [Compiler Inspector](./compiler-inspector.md) for the contributor workflow.
 
@@ -397,12 +397,12 @@ Set `VIZE_LSP_LOG_FILE` to an absolute file path to retain a particular editor s
 If the cache directory is unavailable, the override is relative or empty, or the file cannot
 be opened, logging continues on stderr only. `vize clean` does not remove user-cache logs.
 
-| Option                             | Description                                              |
-| ---------------------------------- | -------------------------------------------------------- |
-| `--dry-run`                        | Print what would be removed                              |
-| `--scope node-modules` / `project` | Clean only `node_modules/.vize` or only `.vize`          |
-| `--force`                          | Also remove unknown entries by deleting the whole folder |
-| `-q, --quiet`                      | Suppress status output                                   |
+| Option                              | Description                                               |
+| ----------------------------------- | --------------------------------------------------------- |
+| `--dry-run`                         | Print what would be removed                               |
+| `--scope node-modules` / `project` | Clean only `node_modules/.vize` or only `.vize`           |
+| `--force`                           | Also remove unknown entries by deleting the whole folder |
+| `-q, --quiet`                       | Suppress status output                                    |
 
 ## Plugin
 
@@ -430,13 +430,13 @@ Interactive stderr shows numbered stages and elapsed completion times; CI and re
 
 Key options:
 
-| Option                                                                 | Description                         |
-| ---------------------------------------------------------------------- | ----------------------------------- |
-| `-o, --output`                                                         | Output directory for the build step |
-| `--ssr`                                                                | Enable SSR compilation for build    |
-| `--script-ext`                                                         | `preserve` or `downcompile`         |
-| `--tsconfig`                                                           | `tsconfig.json` for the check step  |
-| `--no-check-props`, `--no-check-emits`, `--no-check-template-bindings` | Skip those type checks              |
+| Option         | Description                         |
+| -------------- | ----------------------------------- |
+| `-o, --output` | Output directory for the build step |
+| `--ssr`        | Enable SSR compilation for build    |
+| `--script-ext` | `preserve` or `downcompile`         |
+| `--tsconfig`   | `tsconfig.json` for the check step  |
+| `--no-check-props`, `--no-check-emits`, `--no-check-template-bindings` | Skip those type checks |
 
 ## Upgrade
 

@@ -64,12 +64,12 @@ cargo install --path crates/vize --force --locked
 
 ## npm パッケージのスクリプトと Rust CLI の比較
 
-| 用途                                                                               | 推奨エントリーポイント                                                                         |
-| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| ビルド・整形・lint・型チェック・準備・アップグレードを実行するパッケージスクリプト | npm パッケージの `vp run vize:*`                                                               |
+| 用途                                                                               | 推奨エントリーポイント                           |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------ |
+| ビルド・整形・lint・型チェック・準備・アップグレードを実行するパッケージスクリプト | npm パッケージの `vp run vize:*`                 |
 | `.vue`、`.ts`、`.tsx`、`.d.ts` を含むプロジェクト全体の型チェック                  | TypeScript 7.1 の `tsc --runExternalCode`、または tsrs。[型チェック](./type-checking.md)を参照 |
-| LSP、IDE セットアップ、`check-server`、プロファイル出力                            | Rust `vize` バイナリ                                                                           |
-| Vite プラグイン、npm パッケージのコマンド、Rust CLI で共有する設定                 | [Vite の設定](./configuration.md#standalone-cli)                                               |
+| LSP、IDE セットアップ、`check-server`、プロファイル出力                            | Rust `vize` バイナリ                             |
+| Vite プラグイン、npm パッケージのコマンド、Rust CLI で共有する設定                   | [Vite の設定](./configuration.md#standalone-cli) |
 
 ## コマンド
 
@@ -111,22 +111,22 @@ vize build --profile src
 
 `vize build` は `.vue` と `.tsrx` のファイルをコンパイルします。TSRX モジュールは TSRX のコンパイラーを通り、すべての構文エラーと、まだ対応していない構文やターゲットを行と列とともに報告します。拒否されたモジュールにコンパイル結果は出力されません（`--continue-on-error` では、失敗した他のファイルと同じ空のフォールバックモジュールになります）。TypeScript は `.vue` のスクリプトと同じように消去され（`.js` を出力）、`--script-ext preserve` では保持されます（`.ts` を出力）。既定のパターン（`./**/*.vue`）は `.vue` だけを選びます。
 
-| オプション                    | 説明                                                                     |
-| ----------------------------- | ------------------------------------------------------------------------ |
-| `-o, --output`                | 共通の入力ルートからの相対パスで出力する。同名出力の衝突はエラーにする   |
-| `-f, --format`                | 出力形式: `js`、`json`、`stats`                                          |
-| `--ssr`                       | SSR 用にコンパイルする                                                   |
-| `--vapor`                     | Vapor モードでコンパイルする                                             |
-| `--template-syntax`           | 不正な構文の扱い: `standard`（デフォルト）、`strict`、`quirks`           |
-| `--custom-renderer`           | 小文字の非 HTML タグをカスタムレンダラーの要素として扱う                 |
-| `--custom-elements <PATTERN>` | カスタム要素として扱うタグのパターン。複数回指定可能                     |
-| `--script-ext`                | `preserve` または `downcompile`                                          |
-| `--declaration`               | ビルドした SFC の `.d.ts` を出力する（別名: `--dts`）                    |
-| `--declaration-dir`           | 宣言ファイルの出力先（デフォルト: ビルドの出力先）                       |
-| `-j, --threads`               | スレッド数を指定する                                                     |
-| `--profile`                   | 処理時間のプロファイルを表示する                                         |
-| `--continue-on-error`         | エラー後もコンパイルを続け、最後に失敗を報告する                         |
-| `--verbose`                   | 種類ごとのヒント付きブロックではなく、各コンパイルエラーを全文で表示する |
+| オプション                    | 説明                                                                   |
+| ----------------------------- | ---------------------------------------------------------------------- |
+| `-o, --output`                | 共通の入力ルートからの相対パスで出力する。同名出力の衝突はエラーにする |
+| `-f, --format`                | 出力形式: `js`、`json`、`stats`                                        |
+| `--ssr`                       | SSR 用にコンパイルする                                                 |
+| `--vapor`                     | Vapor モードでコンパイルする                                           |
+| `--template-syntax`           | 不正な構文の扱い: `standard`（デフォルト）、`strict`、`quirks`         |
+| `--custom-renderer`           | 小文字の非 HTML タグをカスタムレンダラーの要素として扱う               |
+| `--custom-elements <PATTERN>` | カスタム要素として扱うタグのパターン。複数回指定可能                   |
+| `--script-ext`                | `preserve` または `downcompile`                                        |
+| `--declaration`               | ビルドした SFC の `.d.ts` を出力する（別名: `--dts`）                  |
+| `--declaration-dir`           | 宣言ファイルの出力先（デフォルト: ビルドの出力先）                     |
+| `-j, --threads`               | スレッド数を指定する                                                   |
+| `--profile`                   | 処理時間のプロファイルを表示する                                       |
+| `--continue-on-error`         | エラー後もコンパイルを続け、最後に失敗を報告する                       |
+| `--verbose` | 種類ごとのヒント付きブロックではなく、各コンパイルエラーを全文で表示する |
 
 `<style lang="scss">`・`sass`・`less`・`stylus` のブロックは、Vite と同じく、プロジェクトにインストールされたプリプロセッサ（`sass` または `sass-embedded`、`less`、`stylus`）でコンパイルしてからスコープを付けます。プリプロセッサのエラーは `.vue` ファイル内の行を指します。Node やパッケージが見つからない場合は、ブロックをそのまま出力して警告を表示します。
 
@@ -139,39 +139,39 @@ vize fmt --write src
 
 デフォルトのファイル探索では Vue、JavaScript/TypeScript、JSON/JSONC を整形します。YAML と Markdown の整形は未実装です。`.yaml`、`.yml`、`.md`、`.markdown` は探索対象から除外され、明示的に選択するとファイルを変更せずにエラーを返します。
 
-| オプション                         | 説明                                                                          |
-| ---------------------------------- | ----------------------------------------------------------------------------- |
-| `--check`                          | 整形すると変更されるファイルを報告する                                        |
-| `-w, --write`                      | 整形結果をファイルに書き込む                                                  |
-| `--single-quote`                   | 文字列の引用符を切り替える                                                    |
-| `--jsx-single-quote`               | JSX 属性の引用符を切り替える                                                  |
-| `--quote-props`                    | オブジェクトキーの引用符ポリシーを選ぶ                                        |
-| `--object-wrap`                    | オブジェクトリテラルの改行を `preserve`、`collapse` から選ぶ                  |
-| `--trailing-comma`                 | 末尾のカンマを `all`、`es5`、`none` から選ぶ                                  |
-| `--arrow-parens`                   | 1 引数のアロー関数の括弧を `always`、`avoid` から選ぶ                         |
-| `--bracket-spacing`                | オブジェクトリテラルの波括弧内の空白を切り替える                              |
-| `--bracket-same-line`              | 複数行タグの `>` を最後の属性行に置く                                         |
-| `--end-of-line`                    | 改行を `lf`、`crlf`、`cr`、自動検出の `auto` から選ぶ                         |
-| `--print-width`                    | 1 行の最大幅                                                                  |
-| `--tab-width`                      | インデント幅                                                                  |
-| `--use-tabs`                       | タブとスペースを切り替える                                                    |
-| `--no-semi`                        | セミコロンを省略する                                                          |
-| `--semi[=true\|false]`             | セミコロン方針を上書きする。`--no-semi` との同時指定は不可                    |
-| `--sort-attributes`                | テンプレートの属性を並べ替える                                                |
-| `--attribute-sort-order`           | グループ内で `alphabetical` または `as-written` を選ぶ                        |
-| `--single-attribute-per-line`      | 属性を 1 行に 1 つずつ配置する                                                |
-| `--vue-indent-script-and-style`    | script と style ブロックの内容をインデントする                                |
-| `--max-attributes-per-line`        | 指定した属性数で改行する                                                      |
-| `--normalize-directive-shorthands` | `v-bind:` / `v-on:` / `v-slot:` の省略記法を正規化する                        |
-| `--sort-blocks`                    | SFC ブロックの標準順序を切り替える                                            |
-| `--block-spacing`                  | SFC ブロック間を `blank-line`、`preserve` から選ぶ                            |
-| `--self-close-void-elements`       | HTML の空要素に `/>` を付けるか切り替える                                     |
-| `--normalize-css-quotes`           | CSS・SCSS・Less の文字列の引用符を `--single-quote` に合わせる                |
-| `--normalize-inline-styles`        | 静的な `style` 宣言の空白を整える                                             |
-| `--normalize-v-for-parens`         | 複数の `v-for` エイリアスを括弧で囲む                                         |
-| `--reindent-preprocessor-styles`   | SCSS・Less ブロックを入れ子の深さでインデントする                             |
+| オプション                         | 説明                                                   |
+| ---------------------------------- | ------------------------------------------------------ |
+| `--check`                          | 整形すると変更されるファイルを報告する                 |
+| `-w, --write`                      | 整形結果をファイルに書き込む                           |
+| `--single-quote`                   | 文字列の引用符を切り替える                             |
+| `--jsx-single-quote`               | JSX 属性の引用符を切り替える                           |
+| `--quote-props`                    | オブジェクトキーの引用符ポリシーを選ぶ                 |
+| `--object-wrap`                    | オブジェクトリテラルの改行を `preserve`、`collapse` から選ぶ |
+| `--trailing-comma`                 | 末尾のカンマを `all`、`es5`、`none` から選ぶ           |
+| `--arrow-parens`                   | 1 引数のアロー関数の括弧を `always`、`avoid` から選ぶ  |
+| `--bracket-spacing`                | オブジェクトリテラルの波括弧内の空白を切り替える       |
+| `--bracket-same-line`              | 複数行タグの `>` を最後の属性行に置く                  |
+| `--end-of-line`                    | 改行を `lf`、`crlf`、`cr`、自動検出の `auto` から選ぶ  |
+| `--print-width`                    | 1 行の最大幅                                           |
+| `--tab-width`                      | インデント幅                                           |
+| `--use-tabs`                       | タブとスペースを切り替える                             |
+| `--no-semi`                        | セミコロンを省略する                                   |
+| `--semi[=true\|false]`             | セミコロン方針を上書きする。`--no-semi` との同時指定は不可 |
+| `--sort-attributes`                | テンプレートの属性を並べ替える                         |
+| `--attribute-sort-order`           | グループ内で `alphabetical` または `as-written` を選ぶ |
+| `--single-attribute-per-line`      | 属性を 1 行に 1 つずつ配置する                         |
+| `--vue-indent-script-and-style`    | script と style ブロックの内容をインデントする         |
+| `--max-attributes-per-line`        | 指定した属性数で改行する                               |
+| `--normalize-directive-shorthands` | `v-bind:` / `v-on:` / `v-slot:` の省略記法を正規化する |
+| `--sort-blocks`                    | SFC ブロックの標準順序を切り替える                     |
+| `--block-spacing`                  | SFC ブロック間を `blank-line`、`preserve` から選ぶ     |
+| `--self-close-void-elements`       | HTML の空要素に `/>` を付けるか切り替える              |
+| `--normalize-css-quotes`          | CSS・SCSS・Less の文字列の引用符を `--single-quote` に合わせる |
+| `--normalize-inline-styles`       | 静的な `style` 宣言の空白を整える                     |
+| `--normalize-v-for-parens`        | 複数の `v-for` エイリアスを括弧で囲む                 |
+| `--reindent-preprocessor-styles`  | SCSS・Less ブロックを入れ子の深さでインデントする       |
 | `--preset`                         | `vize`、`prettier`、`compact`、`documentation` のフォーマッタ既定値を適用する |
-| `--profile`                        | 処理時間のプロファイルを表示する                                              |
+| `--profile`                        | 処理時間のプロファイルを表示する                       |
 
 ### JavaScript から使う
 
@@ -221,14 +221,14 @@ vize lint --help-level short src
 
 プリセットを選ぶと、段階的にルールを導入できます。
 
-| プリセット    | 選ぶ場面                                                                                          |
-| ------------- | ------------------------------------------------------------------------------------------------- |
-| `essential`   | CI で正確性を重視した診断を行いたい                                                               |
-| `happy-path`  | 推奨するデフォルトのルールセットを使いたい                                                        |
+| プリセット    | 選ぶ場面                                                           |
+| ------------- | ------------------------------------------------------------------ |
+| `essential`   | CI で正確性を重視した診断を行いたい                                |
+| `happy-path`  | 推奨するデフォルトのルールセットを使いたい                         |
 | `ecosystem`   | `happy-path` に Router・Pinia・Nuxt・i18n の[エコシステムルール](../rules/ecosystem.md)を加えたい |
-| `opinionated` | より厳しい規約、スクリプトのルール、型情報を使う候補も有効にしたい                                |
-| `incremental` | 明示的に設定したルールだけを使いたい                                                              |
-| `nuxt`        | Nuxt コンポーネントの前提に合う、規約を重視したルールを使いたい                                   |
+| `opinionated` | より厳しい規約、スクリプトのルール、型情報を使う候補も有効にしたい |
+| `incremental` | 明示的に設定したルールだけを使いたい                               |
+| `nuxt`        | Nuxt コンポーネントの前提に合う、規約を重視したルールを使いたい    |
 
 ```bash
 vize lint --preset essential --max-warnings 0 src
@@ -261,26 +261,26 @@ vize check --profile src
 
 パスを指定しない場合、利用可能な `tsconfig.json` の `files` / `include` / `exclude` を使います。明示的な入力にはファイル・ディレクトリ・glob を指定でき、`.vue`、`.ts`、`.tsx`、`.d.ts` を扱えます。
 
-| オプション                     | 説明                                                               |
-| ------------------------------ | ------------------------------------------------------------------ |
-| `-s, --socket`                 | 起動中の `check-server` に接続する                                 |
-| `--tsconfig`                   | 使用する `tsconfig.json` を指定する                                |
-| `-f, --format`                 | 出力形式: `text` または `json`                                     |
-| `--show-virtual-ts`            | 生成した仮想 TypeScript を表示する                                 |
-| `--save-virtual-ts-for`        | 指定ファイルの仮想 TypeScript をその隣に保存する。複数回指定可能   |
-| `--max-warnings`               | 警告数が上限を超えると失敗する                                     |
-| `--no-check-props`             | props の型チェックを省く                                           |
-| `--no-check-emits`             | emit の型チェックを省く                                            |
-| `--no-check-template-bindings` | テンプレートのバインディングのチェックを省く                       |
-| `--verbose`                    | 種類ごとのヒント付きブロックではなく、各診断を全文で表示する       |
-| `-q, --quiet`                  | 概要だけを表示する                                                 |
-| `--profile`                    | `node_modules/.vize` にプロファイルを書き込む                      |
-| `--corsa-path`                 | ネイティブ TypeScript（Corsa）実行ファイルのパスを指定する         |
-| `--tsrs-path`                  | 実験的な tsrs 実行ファイルを使用する                               |
-| `--servers`                    | 並列に起動する Corsa CLI サーバー数（`1`〜`32`）。省略時は自動調整 |
-| `--checkers`                   | Corsa プロセスごとのチェッカー数（デフォルト `1`）                 |
-| `--declaration`                | `.d.ts` を出力する                                                 |
-| `--declaration-dir`            | 宣言ファイルの出力先                                               |
+| オプション          | 説明                                                         |
+| ------------------- | ------------------------------------------------------------ |
+| `-s, --socket`      | 起動中の `check-server` に接続する                           |
+| `--tsconfig`        | 使用する `tsconfig.json` を指定する                          |
+| `-f, --format`      | 出力形式: `text` または `json`                               |
+| `--show-virtual-ts` | 生成した仮想 TypeScript を表示する                           |
+| `--save-virtual-ts-for` | 指定ファイルの仮想 TypeScript をその隣に保存する。複数回指定可能 |
+| `--max-warnings`    | 警告数が上限を超えると失敗する                               |
+| `--no-check-props`  | props の型チェックを省く                                     |
+| `--no-check-emits`  | emit の型チェックを省く                                      |
+| `--no-check-template-bindings` | テンプレートのバインディングのチェックを省く      |
+| `--verbose` | 種類ごとのヒント付きブロックではなく、各診断を全文で表示する |
+| `-q, --quiet`       | 概要だけを表示する                                           |
+| `--profile`         | `node_modules/.vize` にプロファイルを書き込む                |
+| `--corsa-path`      | ネイティブ TypeScript（Corsa）実行ファイルのパスを指定する   |
+| `--tsrs-path`       | 実験的な tsrs 実行ファイルを使用する                         |
+| `--servers`         | 並列に起動する Corsa CLI サーバー数（`1`〜`32`）。省略時は自動調整 |
+| `--checkers`        | Corsa プロセスごとのチェッカー数（デフォルト `1`）           |
+| `--declaration`     | `.d.ts` を出力する                                           |
+| `--declaration-dir` | 宣言ファイルの出力先                                         |
 
 ローカルでビルドした Corsa や `corsa-bind` を開発・検証に使う場合、`--corsa-path` で実行ファイルを固定してください。共有設定キーは `typeChecker.corsaPath` です。`typeChecker.tsgoPath` は互換性のための別名としてのみ残っています。`--tsrs-path` と `typeChecker.tsrsPath` は、この同梱チェッカーの実行時に tsrs を選びます。tsrs 自身で型チェックするときは、[型チェック](./type-checking.md)の content mapper コマンドを使ってください。
 
@@ -325,13 +325,13 @@ vize doctor src packages/shared --format json
 
 指摘は元の `.vue` ソースの位置を指します。ignore ファイルに従ってワークスペース内だけを探索し、解析できないファイルがあればエラーで停止します。ファイルには書き込みません。
 
-| オプション     | 説明                                                                                |
-| -------------- | ----------------------------------------------------------------------------------- |
-| `--root`       | ワークスペースの境界とレポート内のパスの基準（デフォルト: 現在のディレクトリ）      |
+| オプション     | 説明                                                                           |
+| -------------- | ------------------------------------------------------------------------------ |
+| `--root`       | ワークスペースの境界とレポート内のパスの基準（デフォルト: 現在のディレクトリ） |
 | `-f, --format` | 出力形式: `text`（デフォルト）、バージョン付きの `json`、コードホスト向けの `sarif` |
-| `--exit-zero`  | 通常は失敗になる、確認済みのエラーがあっても成功を返す                              |
-| `--tui`        | 対話的なターミナル画面でレポートを確認する                                          |
-| `--public-sfc` | 公開コンポーネント向けの SFC の規約も検査する（デフォルトは無効）                   |
+| `--exit-zero`  | 通常は失敗になる、確認済みのエラーがあっても成功を返す                         |
+| `--tui`        | 対話的なターミナル画面でレポートを確認する                                     |
+| `--public-sfc` | 公開コンポーネント向けの SFC の規約も検査する（デフォルトは無効）              |
 
 終了コード `0` は検証の通過、`1` は確実または高い確信度のエラー、`2` は探索・構文解析・解析・シリアライズ・出力の失敗を示します。警告や確信度の低い指摘は健全性スコアに影響しますが、デフォルトでは失敗にしません。
 フィルター、変更ファイル、スコア、自動化に関する詳しい仕様は [Doctor による診断](./doctor.md) を参照してください。`--format json` のレポートは同じ入力から同じ結果が得られ、形式とスコア計算のバージョンも明記されるため、CI や AI ツールで扱う場合に適しています。
@@ -382,12 +382,12 @@ vize clean path/to/project
 
 現在の LSP ログは OS のユーザー用キャッシュディレクトリ内の `vize/logs/lsp.log` に保存します。Linux では `$XDG_CACHE_HOME` または `~/.cache`、macOS では `~/Library/Caches`、Windows では `%LOCALAPPDATA%` が基準です。プロジェクトの `node_modules` にログを作成しません。特定のエディターセッションのログを保存するには、環境変数 `VIZE_LSP_LOG_FILE` に絶対パスを指定します。キャッシュディレクトリが見つからない場合、指定が相対パスまたは空の場合、書き込みに失敗した場合は stderr のみに出力します。ユーザー用キャッシュのログは `vize clean` では削除しません。
 
-| オプション                         | 説明                                                     |
-| ---------------------------------- | -------------------------------------------------------- |
-| `--dry-run`                        | 削除予定のパスを表示する                                 |
+| オプション                          | 説明                                                   |
+| ----------------------------------- | ------------------------------------------------------ |
+| `--dry-run`                         | 削除予定のパスを表示する                               |
 | `--scope node-modules` / `project` | `node_modules/.vize` または `.vize` の片方だけを削除する |
-| `--force`                          | 未知のファイルも含めてフォルダーごと削除する             |
-| `-q, --quiet`                      | 状態の出力を抑える                                       |
+| `--force`                           | 未知のファイルも含めてフォルダーごと削除する           |
+| `-q, --quiet`                       | 状態の出力を抑える                                     |
 
 <a id="準備ができて"></a>
 
@@ -415,13 +415,13 @@ vize ready --output dist src
 `vize ready` は `fmt --write`、`lint`、`check`、`build` を順番に実行し、最初に失敗した段階で停止します。
 対話的な端末の stderr には段階の番号と完了までの時間を表示し、CI やリダイレクトした stderr には通常のログを出力します。進捗表示は端末の色と Unicode の設定に従います。
 
-| オプション                                                             | 説明                                |
-| ---------------------------------------------------------------------- | ----------------------------------- |
-| `-o, --output`                                                         | ビルドの出力先                      |
-| `--ssr`                                                                | ビルドで SSR コンパイルを有効にする |
-| `--script-ext`                                                         | `preserve` または `downcompile`     |
-| `--tsconfig`                                                           | 型チェックで使う `tsconfig.json`    |
-| `--no-check-props`、`--no-check-emits`、`--no-check-template-bindings` | 指定した型チェックを省く            |
+| オプション     | 説明                                |
+| -------------- | ----------------------------------- |
+| `-o, --output` | ビルドの出力先                      |
+| `--ssr`        | ビルドで SSR コンパイルを有効にする |
+| `--script-ext` | `preserve` または `downcompile`     |
+| `--tsconfig`   | 型チェックで使う `tsconfig.json`    |
+| `--no-check-props`、`--no-check-emits`、`--no-check-template-bindings` | 指定した型チェックを省く |
 
 ## アップグレード
 
