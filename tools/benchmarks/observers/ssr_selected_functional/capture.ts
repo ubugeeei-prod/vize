@@ -248,13 +248,19 @@ try {
     }
   }
   write("candidate-complete-packets.json", rows);
-  const runtimeLines = event("SSR_STATIC_SELECTED_RUNTIME="); assert.equal(runtimeLines.length, 1);
-  const child = runtimeLines[0] as { code: number; timedOut: boolean; stderr: string; stdout: string }; write("runtime-child.json", child);
-  assert.equal(child.code, 0); assert.equal(child.timedOut, false); assert.equal(child.stderr, "");
-  const runtime = JSON.parse(child.stdout); assert.equal(runtime.stage, "complete"); assert.deepEqual(runtime.errors, []);
-  assert.equal(runtime.comparisons, 300); assert.equal(runtime.rows.length, 300); assert.equal(runtime.stock.length, 44);
-  for (const row of runtime.rows as { expected: string; actual: { selected: string; legacy: string } }[]) {
-    assert.equal(row.actual.selected, row.expected); assert.equal(row.actual.legacy, row.expected);
+  const runtimeLines = event("SSR_STATIC_SELECTED_RUNTIME="); assert.equal(runtimeLines.length, 2);
+  for (const [index, mode] of ["development", "production"].entries()) {
+    const child = runtimeLines[index] as { mode: string; code: number; timedOut: boolean; stderr: string; stdout: string };
+    write(`runtime-child-${mode}.json`, child);
+    assert.equal(child.mode, mode);
+    assert.equal(child.code, 0); assert.equal(child.timedOut, false); assert.equal(child.stderr, "");
+    const runtime = JSON.parse(child.stdout); assert.equal(runtime.mode, mode);
+    assert.equal(runtime.fullPacketOracle, mode === "development" ? "frozen-nonproduction" : "observed-production-without-ast-oracle");
+    assert.equal(runtime.stage, "complete"); assert.deepEqual(runtime.errors, []);
+    assert.equal(runtime.comparisons, 300); assert.equal(runtime.rows.length, 300); assert.equal(runtime.stock.length, 44);
+    for (const row of runtime.rows as { expected: string; actual: { selected: string; legacy: string } }[]) {
+      assert.equal(row.actual.selected, row.expected); assert.equal(row.actual.legacy, row.expected);
+    }
   }
   phase = "complete";
 } catch (error) { errors.push(errorValue(error)); }

@@ -23,7 +23,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 3d285f4be8237811e9ebdafe5fdff99180ce7add
+          ref: bc858cb37c775c0a44b7855dade81cea639cdbdf
           fetch-depth: 3
           path: product
           persist-credentials: false
