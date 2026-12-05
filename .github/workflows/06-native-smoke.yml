@@ -296,34 +296,27 @@ jobs:
 
   selected-host-native-producer:
     if: github.event_name == 'workflow_dispatch' && inputs.host_only && inputs.target == 'darwin-arm64'
-    name: Published v0.843.0 consumer (${{ matrix.consumer }}, Node 24)
+    name: Nuxt3 public v843 finite host controls (Node 24)
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        consumer: [core, nuxt, editor]
-    env:
-      PUBLIC_VERSION: 0.843.0
-      CASE_EXPECTATIONS: .github/qa-public-consumers/expected-v843.json
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
-          sparse-checkout: .github/qa-public-consumers
+          sparse-checkout: .github/qa-nuxt3-host-controls
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24.14.0
           package-manager-cache: false
-      - name: Observe exact public packages in a fresh consumer
+      - name: Run finite host hypotheses and gated public successor baseline
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .github/qa-public-consumers/batch.mjs "${{ matrix.consumer }}"
-      - name: Preserve raw public consumer evidence
+        run: node .github/qa-nuxt3-host-controls/run.mjs
+      - name: Preserve every raw host control and successor observation
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: public-v843-${{ matrix.consumer }}-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/public-evidence-${{ matrix.consumer }}
+          name: nuxt3-host-controls-v843-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/nuxt3-host-controls-v843-evidence
           if-no-files-found: error
           retention-days: 14

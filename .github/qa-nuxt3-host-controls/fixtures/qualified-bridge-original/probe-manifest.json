@@ -1,0 +1,27 @@
+{
+  "kind": "source-only host ownership diagnostic staging; not executed or product acceptance",
+  "mode": "qualified-bridge",
+  "hostFixture": "original",
+  "original": "provided original Nuxt3 public eight-file fixture",
+  "originalHashes": {
+    "README.md": "657d17cca4877e11ec32143c51766fdfa100224243f8925ec2437dc697f00aa5",
+    "app/app.vue": "0f726f6a452814de5029d73f9df4803400a737cb2dfa2364455edda42012b5c6",
+    "app/pages/host.vue": "49db688ff6110d58987ed8798d5957396490bf1b53b3c6eccd7f975da1b2ba85",
+    "app/pages/index.vue": "384e2b631504848dc5c286962c82fafb1faf4d05e60af5f06ab6b0d4709af662",
+    "nuxt.config.ts": "eb013691b255bf8dcf50c5a55512f461ce0caf3967192d1da87a319af0bd89ef",
+    "prepare.mjs": "110a1e18f7a4f9f643fdbb6300b3bfe33b29fa99983f57df9147b930e3a38c39",
+    "server/api/qa-identity.get.ts": "e7518750f6798fa2e0b90c95ccb32919fb1a731b36ab89fa0750990833865571",
+    "smoke.mjs": "b94766be049d02fa99f5c867c754e52f4e6d10422f4e3ada792d2914f47a10c1"
+  },
+  "qualifiedCommit": "75f2b9c84b85e334965d4fdcd6262a0647b3c25d",
+  "qualifiedFile": "npm/framework/nuxt/src/page-meta-module.ts",
+  "qualifiedSourceSha256": "2fa49043805c59f79d8e6ac37e1ddc5ef9c91fb5de9bd119bc635b3dc0669bc6",
+  "qualifiedBridgeScope": "actual qualified bridge over genuine public old SDK; not a built qualified-source SDK or fixed public artifact",
+  "expectationHypothesisNotAcceptance": {
+    "exit": 1,
+    "status": 200,
+    "client": "",
+    "server": "",
+    "noRestart": true
+  }
+}

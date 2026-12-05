@@ -1,0 +1,835 @@
+{
+  "schemaVersion": 1,
+  "state": "prepared-not-executed",
+  "version": "0.843.0",
+  "sourceTag": "90939842b8f666ded4fad29d899bd85bfcf6e98c",
+  "sourceParent": "a1312c9b4a3e10c3b3feee4cf4527d58aa9839f0",
+  "sourceFixAcceptance": null,
+  "publicFixedAcceptance": null,
+  "qualifiedComponent": {
+    "commit": "75f2b9c84b85e334965d4fdcd6262a0647b3c25d",
+    "gitPath": "npm/framework/nuxt/src/page-meta-module.ts",
+    "gitBlob": "4960de066d64bafb68463fb74cc3e1db71f031a8",
+    "sha256": "2fa49043805c59f79d8e6ac37e1ddc5ef9c91fb5de9bd119bc635b3dc0669bc6",
+    "scope": "Qualified helper component over unchanged public old SDK only; neither full source SDK nor public-fixed acceptance"
+  },
+  "variants": [
+    {
+      "id": "stock-original",
+      "mode": "stock",
+      "hostFixture": "original",
+      "expectedProcessStatus": 1,
+      "hypothesisOnly": true,
+      "qualifiedComponentControl": false,
+      "productAcceptance": null,
+      "strictHostAssertionLine": 69
+    },
+    {
+      "id": "stock-fallback",
+      "mode": "stock",
+      "hostFixture": "fallback",
+      "expectedProcessStatus": 0,
+      "hypothesisOnly": true,
+      "qualifiedComponentControl": false,
+      "productAcceptance": null,
+      "strictHostAssertionLine": 69
+    },
+    {
+      "id": "public-original",
+      "mode": "public",
+      "hostFixture": "original",
+      "expectedProcessStatus": 1,
+      "hypothesisOnly": true,
+      "qualifiedComponentControl": false,
+      "productAcceptance": null,
+      "strictHostAssertionLine": 69
+    },
+    {
+      "id": "public-fallback",
+      "mode": "public",
+      "hostFixture": "fallback",
+      "expectedProcessStatus": 0,
+      "hypothesisOnly": true,
+      "qualifiedComponentControl": false,
+      "productAcceptance": null,
+      "strictHostAssertionLine": 69
+    },
+    {
+      "id": "qualified-bridge-original",
+      "mode": "qualified-bridge",
+      "hostFixture": "original",
+      "expectedProcessStatus": 1,
+      "hypothesisOnly": true,
+      "qualifiedComponentControl": true,
+      "productAcceptance": null,
+      "strictHostAssertionLine": 69
+    },
+    {
+      "id": "qualified-bridge-fallback",
+      "mode": "qualified-bridge",
+      "hostFixture": "fallback",
+      "expectedProcessStatus": 0,
+      "hypothesisOnly": true,
+      "qualifiedComponentControl": true,
+      "productAcceptance": null,
+      "strictHostAssertionLine": 69
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "fixtures/stock-original/README.md",
+      "sourceLabel": "provided host-control fixture: stock-original/README.md",
+      "providedSourceSha256": "657d17cca4877e11ec32143c51766fdfa100224243f8925ec2437dc697f00aa5",
+      "bytes": 1513,
+      "sha256": "657d17cca4877e11ec32143c51766fdfa100224243f8925ec2437dc697f00aa5",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/stock-original/app/app.vue",
+      "sourceLabel": "provided host-control fixture: stock-original/app/app.vue",
+      "providedSourceSha256": "0f726f6a452814de5029d73f9df4803400a737cb2dfa2364455edda42012b5c6",
+      "bytes": 38,
+      "sha256": "0f726f6a452814de5029d73f9df4803400a737cb2dfa2364455edda42012b5c6",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/stock-original/app/pages/host.vue",
+      "sourceLabel": "provided host-control fixture: stock-original/app/pages/host.vue",
+      "providedSourceSha256": "49db688ff6110d58987ed8798d5957396490bf1b53b3c6eccd7f975da1b2ba85",
+      "bytes": 241,
+      "sha256": "49db688ff6110d58987ed8798d5957396490bf1b53b3c6eccd7f975da1b2ba85",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/stock-original/app/pages/index.vue",
+      "sourceLabel": "provided host-control fixture: stock-original/app/pages/index.vue",
+      "providedSourceSha256": "384e2b631504848dc5c286962c82fafb1faf4d05e60af5f06ab6b0d4709af662",
+      "bytes": 283,
+      "sha256": "384e2b631504848dc5c286962c82fafb1faf4d05e60af5f06ab6b0d4709af662",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/stock-original/host-only-probe.mjs",
+      "sourceLabel": "provided host-control fixture: stock-original/host-only-probe.mjs",
+      "providedSourceSha256": "fbf59b777dde096e51c6f002e5d105f80f8ed04a8571635b2fab088242a41287",
+      "bytes": 4398,
+      "sha256": "fbf59b777dde096e51c6f002e5d105f80f8ed04a8571635b2fab088242a41287",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/stock-original/nuxt.config.ts",
+      "sourceLabel": "provided host-control fixture: stock-original/nuxt.config.ts",
+      "providedSourceSha256": "bce89e857699e031a79c3c1f34c28d522c4e80933263ea73dcf93ed53ead0568",
+      "bytes": 998,
+      "sha256": "bce89e857699e031a79c3c1f34c28d522c4e80933263ea73dcf93ed53ead0568",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/stock-original/prepare.mjs",
+      "sourceLabel": "provided host-control fixture: stock-original/prepare.mjs",
+      "providedSourceSha256": "110a1e18f7a4f9f643fdbb6300b3bfe33b29fa99983f57df9147b930e3a38c39",
+      "bytes": 541,
+      "sha256": "110a1e18f7a4f9f643fdbb6300b3bfe33b29fa99983f57df9147b930e3a38c39",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/stock-original/probe-manifest.json",
+      "sourceLabel": "provided host-control fixture: stock-original/probe-manifest.json",
+      "providedSourceSha256": "591a569b54eba3044b9af7e99c4ac9e6ad4697de05a01bd3cc8248e69eb0a125",
+      "bytes": 1471,
+      "sha256": "82d30e23b7747567572e8e10cabb5c5fea12507c3ca0092f81cacdac4f765793",
+      "metadataOnlyPathScrub": true
+    },
+    {
+      "path": "fixtures/stock-original/qa-host-trace.ts",
+      "sourceLabel": "provided host-control fixture: stock-original/qa-host-trace.ts",
+      "providedSourceSha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
+      "bytes": 3196,
+      "sha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/stock-original/qualified-page-meta-module.ts",
+      "sourceLabel": "provided host-control fixture: stock-original/qualified-page-meta-module.ts",
+      "providedSourceSha256": "2fa49043805c59f79d8e6ac37e1ddc5ef9c91fb5de9bd119bc635b3dc0669bc6",
+      "bytes": 3908,
+      "sha256": "2fa49043805c59f79d8e6ac37e1ddc5ef9c91fb5de9bd119bc635b3dc0669bc6",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/stock-original/server/api/qa-identity.get.ts",
+      "sourceLabel": "provided host-control fixture: stock-original/server/api/qa-identity.get.ts",
+      "providedSourceSha256": "e7518750f6798fa2e0b90c95ccb32919fb1a731b36ab89fa0750990833865571",
+      "bytes": 149,
+      "sha256": "e7518750f6798fa2e0b90c95ccb32919fb1a731b36ab89fa0750990833865571",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/stock-original/smoke.mjs",
+      "sourceLabel": "provided host-control fixture: stock-original/smoke.mjs",
+      "providedSourceSha256": "b94766be049d02fa99f5c867c754e52f4e6d10422f4e3ada792d2914f47a10c1",
+      "bytes": 6467,
+      "sha256": "b94766be049d02fa99f5c867c754e52f4e6d10422f4e3ada792d2914f47a10c1",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/stock-fallback/README.md",
+      "sourceLabel": "provided host-control fixture: stock-fallback/README.md",
+      "providedSourceSha256": "657d17cca4877e11ec32143c51766fdfa100224243f8925ec2437dc697f00aa5",
+      "bytes": 1513,
+      "sha256": "657d17cca4877e11ec32143c51766fdfa100224243f8925ec2437dc697f00aa5",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/stock-fallback/app/app.vue",
+      "sourceLabel": "provided host-control fixture: stock-fallback/app/app.vue",
+      "providedSourceSha256": "0f726f6a452814de5029d73f9df4803400a737cb2dfa2364455edda42012b5c6",
+      "bytes": 38,
+      "sha256": "0f726f6a452814de5029d73f9df4803400a737cb2dfa2364455edda42012b5c6",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/stock-fallback/app/pages/host.vue",
+      "sourceLabel": "provided host-control fixture: stock-fallback/app/pages/host.vue",
+      "providedSourceSha256": "37ecbd673573fa3559d45cb43aaf5e400e22e9e1a36328d223f471ded8599a3d",
+      "bytes": 292,
+      "sha256": "37ecbd673573fa3559d45cb43aaf5e400e22e9e1a36328d223f471ded8599a3d",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/stock-fallback/app/pages/index.vue",
+      "sourceLabel": "provided host-control fixture: stock-fallback/app/pages/index.vue",
+      "providedSourceSha256": "384e2b631504848dc5c286962c82fafb1faf4d05e60af5f06ab6b0d4709af662",
+      "bytes": 283,
+      "sha256": "384e2b631504848dc5c286962c82fafb1faf4d05e60af5f06ab6b0d4709af662",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/stock-fallback/host-only-probe.mjs",
+      "sourceLabel": "provided host-control fixture: stock-fallback/host-only-probe.mjs",
+      "providedSourceSha256": "fbf59b777dde096e51c6f002e5d105f80f8ed04a8571635b2fab088242a41287",
+      "bytes": 4398,
+      "sha256": "fbf59b777dde096e51c6f002e5d105f80f8ed04a8571635b2fab088242a41287",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/stock-fallback/nuxt.config.ts",
+      "sourceLabel": "provided host-control fixture: stock-fallback/nuxt.config.ts",
+      "providedSourceSha256": "bce89e857699e031a79c3c1f34c28d522c4e80933263ea73dcf93ed53ead0568",
+      "bytes": 998,
+      "sha256": "bce89e857699e031a79c3c1f34c28d522c4e80933263ea73dcf93ed53ead0568",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/stock-fallback/prepare.mjs",
+      "sourceLabel": "provided host-control fixture: stock-fallback/prepare.mjs",
+      "providedSourceSha256": "110a1e18f7a4f9f643fdbb6300b3bfe33b29fa99983f57df9147b930e3a38c39",
+      "bytes": 541,
+      "sha256": "110a1e18f7a4f9f643fdbb6300b3bfe33b29fa99983f57df9147b930e3a38c39",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/stock-fallback/probe-manifest.json",
+      "sourceLabel": "provided host-control fixture: stock-fallback/probe-manifest.json",
+      "providedSourceSha256": "a69d68e9625dc6ee1488a4057e87a437a9fc15259c710c3f585b71908a7aa448",
+      "bytes": 1491,
+      "sha256": "249fc55114cf8e03ee0ac21b118ae3d741e69ce8f0e885c09ad291e8a03c3d9b",
+      "metadataOnlyPathScrub": true
+    },
+    {
+      "path": "fixtures/stock-fallback/qa-host-trace.ts",
+      "sourceLabel": "provided host-control fixture: stock-fallback/qa-host-trace.ts",
+      "providedSourceSha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
+      "bytes": 3196,
+      "sha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/stock-fallback/qualified-page-meta-module.ts",
+      "sourceLabel": "provided host-control fixture: stock-fallback/qualified-page-meta-module.ts",
+      "providedSourceSha256": "2fa49043805c59f79d8e6ac37e1ddc5ef9c91fb5de9bd119bc635b3dc0669bc6",
+      "bytes": 3908,
+      "sha256": "2fa49043805c59f79d8e6ac37e1ddc5ef9c91fb5de9bd119bc635b3dc0669bc6",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/stock-fallback/server/api/qa-identity.get.ts",
+      "sourceLabel": "provided host-control fixture: stock-fallback/server/api/qa-identity.get.ts",
+      "providedSourceSha256": "e7518750f6798fa2e0b90c95ccb32919fb1a731b36ab89fa0750990833865571",
+      "bytes": 149,
+      "sha256": "e7518750f6798fa2e0b90c95ccb32919fb1a731b36ab89fa0750990833865571",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/stock-fallback/smoke.mjs",
+      "sourceLabel": "provided host-control fixture: stock-fallback/smoke.mjs",
+      "providedSourceSha256": "b94766be049d02fa99f5c867c754e52f4e6d10422f4e3ada792d2914f47a10c1",
+      "bytes": 6467,
+      "sha256": "b94766be049d02fa99f5c867c754e52f4e6d10422f4e3ada792d2914f47a10c1",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/public-original/README.md",
+      "sourceLabel": "provided host-control fixture: public-original/README.md",
+      "providedSourceSha256": "657d17cca4877e11ec32143c51766fdfa100224243f8925ec2437dc697f00aa5",
+      "bytes": 1513,
+      "sha256": "657d17cca4877e11ec32143c51766fdfa100224243f8925ec2437dc697f00aa5",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/public-original/app/app.vue",
+      "sourceLabel": "provided host-control fixture: public-original/app/app.vue",
+      "providedSourceSha256": "0f726f6a452814de5029d73f9df4803400a737cb2dfa2364455edda42012b5c6",
+      "bytes": 38,
+      "sha256": "0f726f6a452814de5029d73f9df4803400a737cb2dfa2364455edda42012b5c6",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/public-original/app/pages/host.vue",
+      "sourceLabel": "provided host-control fixture: public-original/app/pages/host.vue",
+      "providedSourceSha256": "49db688ff6110d58987ed8798d5957396490bf1b53b3c6eccd7f975da1b2ba85",
+      "bytes": 241,
+      "sha256": "49db688ff6110d58987ed8798d5957396490bf1b53b3c6eccd7f975da1b2ba85",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/public-original/app/pages/index.vue",
+      "sourceLabel": "provided host-control fixture: public-original/app/pages/index.vue",
+      "providedSourceSha256": "384e2b631504848dc5c286962c82fafb1faf4d05e60af5f06ab6b0d4709af662",
+      "bytes": 283,
+      "sha256": "384e2b631504848dc5c286962c82fafb1faf4d05e60af5f06ab6b0d4709af662",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/public-original/host-only-probe.mjs",
+      "sourceLabel": "provided host-control fixture: public-original/host-only-probe.mjs",
+      "providedSourceSha256": "fbf59b777dde096e51c6f002e5d105f80f8ed04a8571635b2fab088242a41287",
+      "bytes": 4398,
+      "sha256": "fbf59b777dde096e51c6f002e5d105f80f8ed04a8571635b2fab088242a41287",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/public-original/nuxt.config.ts",
+      "sourceLabel": "provided host-control fixture: public-original/nuxt.config.ts",
+      "providedSourceSha256": "bce89e857699e031a79c3c1f34c28d522c4e80933263ea73dcf93ed53ead0568",
+      "bytes": 998,
+      "sha256": "bce89e857699e031a79c3c1f34c28d522c4e80933263ea73dcf93ed53ead0568",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/public-original/prepare.mjs",
+      "sourceLabel": "provided host-control fixture: public-original/prepare.mjs",
+      "providedSourceSha256": "110a1e18f7a4f9f643fdbb6300b3bfe33b29fa99983f57df9147b930e3a38c39",
+      "bytes": 541,
+      "sha256": "110a1e18f7a4f9f643fdbb6300b3bfe33b29fa99983f57df9147b930e3a38c39",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/public-original/probe-manifest.json",
+      "sourceLabel": "provided host-control fixture: public-original/probe-manifest.json",
+      "providedSourceSha256": "ca0483078474e3eef19f43950c62e8dafe54fb9fd5ca64f0af8d7787401eb2df",
+      "bytes": 1472,
+      "sha256": "25fac3b0420d3917e1b5932e71f72a3de1b5bce52a58f8fffbc9878da4563960",
+      "metadataOnlyPathScrub": true
+    },
+    {
+      "path": "fixtures/public-original/qa-host-trace.ts",
+      "sourceLabel": "provided host-control fixture: public-original/qa-host-trace.ts",
+      "providedSourceSha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
+      "bytes": 3196,
+      "sha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/public-original/qualified-page-meta-module.ts",
+      "sourceLabel": "provided host-control fixture: public-original/qualified-page-meta-module.ts",
+      "providedSourceSha256": "2fa49043805c59f79d8e6ac37e1ddc5ef9c91fb5de9bd119bc635b3dc0669bc6",
+      "bytes": 3908,
+      "sha256": "2fa49043805c59f79d8e6ac37e1ddc5ef9c91fb5de9bd119bc635b3dc0669bc6",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/public-original/server/api/qa-identity.get.ts",
+      "sourceLabel": "provided host-control fixture: public-original/server/api/qa-identity.get.ts",
+      "providedSourceSha256": "e7518750f6798fa2e0b90c95ccb32919fb1a731b36ab89fa0750990833865571",
+      "bytes": 149,
+      "sha256": "e7518750f6798fa2e0b90c95ccb32919fb1a731b36ab89fa0750990833865571",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/public-original/smoke.mjs",
+      "sourceLabel": "provided host-control fixture: public-original/smoke.mjs",
+      "providedSourceSha256": "b94766be049d02fa99f5c867c754e52f4e6d10422f4e3ada792d2914f47a10c1",
+      "bytes": 6467,
+      "sha256": "b94766be049d02fa99f5c867c754e52f4e6d10422f4e3ada792d2914f47a10c1",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/public-fallback/README.md",
+      "sourceLabel": "provided host-control fixture: public-fallback/README.md",
+      "providedSourceSha256": "657d17cca4877e11ec32143c51766fdfa100224243f8925ec2437dc697f00aa5",
+      "bytes": 1513,
+      "sha256": "657d17cca4877e11ec32143c51766fdfa100224243f8925ec2437dc697f00aa5",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/public-fallback/app/app.vue",
+      "sourceLabel": "provided host-control fixture: public-fallback/app/app.vue",
+      "providedSourceSha256": "0f726f6a452814de5029d73f9df4803400a737cb2dfa2364455edda42012b5c6",
+      "bytes": 38,
+      "sha256": "0f726f6a452814de5029d73f9df4803400a737cb2dfa2364455edda42012b5c6",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/public-fallback/app/pages/host.vue",
+      "sourceLabel": "provided host-control fixture: public-fallback/app/pages/host.vue",
+      "providedSourceSha256": "37ecbd673573fa3559d45cb43aaf5e400e22e9e1a36328d223f471ded8599a3d",
+      "bytes": 292,
+      "sha256": "37ecbd673573fa3559d45cb43aaf5e400e22e9e1a36328d223f471ded8599a3d",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/public-fallback/app/pages/index.vue",
+      "sourceLabel": "provided host-control fixture: public-fallback/app/pages/index.vue",
+      "providedSourceSha256": "384e2b631504848dc5c286962c82fafb1faf4d05e60af5f06ab6b0d4709af662",
+      "bytes": 283,
+      "sha256": "384e2b631504848dc5c286962c82fafb1faf4d05e60af5f06ab6b0d4709af662",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/public-fallback/host-only-probe.mjs",
+      "sourceLabel": "provided host-control fixture: public-fallback/host-only-probe.mjs",
+      "providedSourceSha256": "fbf59b777dde096e51c6f002e5d105f80f8ed04a8571635b2fab088242a41287",
+      "bytes": 4398,
+      "sha256": "fbf59b777dde096e51c6f002e5d105f80f8ed04a8571635b2fab088242a41287",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/public-fallback/nuxt.config.ts",
+      "sourceLabel": "provided host-control fixture: public-fallback/nuxt.config.ts",
+      "providedSourceSha256": "bce89e857699e031a79c3c1f34c28d522c4e80933263ea73dcf93ed53ead0568",
+      "bytes": 998,
+      "sha256": "bce89e857699e031a79c3c1f34c28d522c4e80933263ea73dcf93ed53ead0568",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/public-fallback/prepare.mjs",
+      "sourceLabel": "provided host-control fixture: public-fallback/prepare.mjs",
+      "providedSourceSha256": "110a1e18f7a4f9f643fdbb6300b3bfe33b29fa99983f57df9147b930e3a38c39",
+      "bytes": 541,
+      "sha256": "110a1e18f7a4f9f643fdbb6300b3bfe33b29fa99983f57df9147b930e3a38c39",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/public-fallback/probe-manifest.json",
+      "sourceLabel": "provided host-control fixture: public-fallback/probe-manifest.json",
+      "providedSourceSha256": "32133e4d42da89f2c98c22bd7e25ece9a6e8bcb59ac4deb07daa9eb406c09fb3",
+      "bytes": 1492,
+      "sha256": "b1ecc1c7d840560e333820dfbae0f7d695bd670689c2522af5b2cf9043321c5b",
+      "metadataOnlyPathScrub": true
+    },
+    {
+      "path": "fixtures/public-fallback/qa-host-trace.ts",
+      "sourceLabel": "provided host-control fixture: public-fallback/qa-host-trace.ts",
+      "providedSourceSha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
+      "bytes": 3196,
+      "sha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/public-fallback/qualified-page-meta-module.ts",
+      "sourceLabel": "provided host-control fixture: public-fallback/qualified-page-meta-module.ts",
+      "providedSourceSha256": "2fa49043805c59f79d8e6ac37e1ddc5ef9c91fb5de9bd119bc635b3dc0669bc6",
+      "bytes": 3908,
+      "sha256": "2fa49043805c59f79d8e6ac37e1ddc5ef9c91fb5de9bd119bc635b3dc0669bc6",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/public-fallback/server/api/qa-identity.get.ts",
+      "sourceLabel": "provided host-control fixture: public-fallback/server/api/qa-identity.get.ts",
+      "providedSourceSha256": "e7518750f6798fa2e0b90c95ccb32919fb1a731b36ab89fa0750990833865571",
+      "bytes": 149,
+      "sha256": "e7518750f6798fa2e0b90c95ccb32919fb1a731b36ab89fa0750990833865571",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/public-fallback/smoke.mjs",
+      "sourceLabel": "provided host-control fixture: public-fallback/smoke.mjs",
+      "providedSourceSha256": "b94766be049d02fa99f5c867c754e52f4e6d10422f4e3ada792d2914f47a10c1",
+      "bytes": 6467,
+      "sha256": "b94766be049d02fa99f5c867c754e52f4e6d10422f4e3ada792d2914f47a10c1",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/qualified-bridge-original/README.md",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-original/README.md",
+      "providedSourceSha256": "657d17cca4877e11ec32143c51766fdfa100224243f8925ec2437dc697f00aa5",
+      "bytes": 1513,
+      "sha256": "657d17cca4877e11ec32143c51766fdfa100224243f8925ec2437dc697f00aa5",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/qualified-bridge-original/app/app.vue",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-original/app/app.vue",
+      "providedSourceSha256": "0f726f6a452814de5029d73f9df4803400a737cb2dfa2364455edda42012b5c6",
+      "bytes": 38,
+      "sha256": "0f726f6a452814de5029d73f9df4803400a737cb2dfa2364455edda42012b5c6",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/qualified-bridge-original/app/pages/host.vue",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-original/app/pages/host.vue",
+      "providedSourceSha256": "49db688ff6110d58987ed8798d5957396490bf1b53b3c6eccd7f975da1b2ba85",
+      "bytes": 241,
+      "sha256": "49db688ff6110d58987ed8798d5957396490bf1b53b3c6eccd7f975da1b2ba85",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/qualified-bridge-original/app/pages/index.vue",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-original/app/pages/index.vue",
+      "providedSourceSha256": "384e2b631504848dc5c286962c82fafb1faf4d05e60af5f06ab6b0d4709af662",
+      "bytes": 283,
+      "sha256": "384e2b631504848dc5c286962c82fafb1faf4d05e60af5f06ab6b0d4709af662",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/qualified-bridge-original/host-only-probe.mjs",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-original/host-only-probe.mjs",
+      "providedSourceSha256": "fbf59b777dde096e51c6f002e5d105f80f8ed04a8571635b2fab088242a41287",
+      "bytes": 4398,
+      "sha256": "fbf59b777dde096e51c6f002e5d105f80f8ed04a8571635b2fab088242a41287",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/qualified-bridge-original/nuxt.config.ts",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-original/nuxt.config.ts",
+      "providedSourceSha256": "bce89e857699e031a79c3c1f34c28d522c4e80933263ea73dcf93ed53ead0568",
+      "bytes": 998,
+      "sha256": "bce89e857699e031a79c3c1f34c28d522c4e80933263ea73dcf93ed53ead0568",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/qualified-bridge-original/prepare.mjs",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-original/prepare.mjs",
+      "providedSourceSha256": "110a1e18f7a4f9f643fdbb6300b3bfe33b29fa99983f57df9147b930e3a38c39",
+      "bytes": 541,
+      "sha256": "110a1e18f7a4f9f643fdbb6300b3bfe33b29fa99983f57df9147b930e3a38c39",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/qualified-bridge-original/probe-manifest.json",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-original/probe-manifest.json",
+      "providedSourceSha256": "20ea5c8b77d5760d51a7f2e29690271a09197c7f2da22c374bef7dacbf6c64b4",
+      "bytes": 1482,
+      "sha256": "8e46fb93db129b6c866fe5c26e770eebc762a610bfb3a67b0574678a04b56cdb",
+      "metadataOnlyPathScrub": true
+    },
+    {
+      "path": "fixtures/qualified-bridge-original/qa-host-trace.ts",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-original/qa-host-trace.ts",
+      "providedSourceSha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
+      "bytes": 3196,
+      "sha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/qualified-bridge-original/qualified-page-meta-module.ts",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-original/qualified-page-meta-module.ts",
+      "providedSourceSha256": "2fa49043805c59f79d8e6ac37e1ddc5ef9c91fb5de9bd119bc635b3dc0669bc6",
+      "bytes": 3908,
+      "sha256": "2fa49043805c59f79d8e6ac37e1ddc5ef9c91fb5de9bd119bc635b3dc0669bc6",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/qualified-bridge-original/server/api/qa-identity.get.ts",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-original/server/api/qa-identity.get.ts",
+      "providedSourceSha256": "e7518750f6798fa2e0b90c95ccb32919fb1a731b36ab89fa0750990833865571",
+      "bytes": 149,
+      "sha256": "e7518750f6798fa2e0b90c95ccb32919fb1a731b36ab89fa0750990833865571",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/qualified-bridge-original/smoke.mjs",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-original/smoke.mjs",
+      "providedSourceSha256": "b94766be049d02fa99f5c867c754e52f4e6d10422f4e3ada792d2914f47a10c1",
+      "bytes": 6467,
+      "sha256": "b94766be049d02fa99f5c867c754e52f4e6d10422f4e3ada792d2914f47a10c1",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/qualified-bridge-fallback/README.md",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-fallback/README.md",
+      "providedSourceSha256": "657d17cca4877e11ec32143c51766fdfa100224243f8925ec2437dc697f00aa5",
+      "bytes": 1513,
+      "sha256": "657d17cca4877e11ec32143c51766fdfa100224243f8925ec2437dc697f00aa5",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/qualified-bridge-fallback/app/app.vue",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-fallback/app/app.vue",
+      "providedSourceSha256": "0f726f6a452814de5029d73f9df4803400a737cb2dfa2364455edda42012b5c6",
+      "bytes": 38,
+      "sha256": "0f726f6a452814de5029d73f9df4803400a737cb2dfa2364455edda42012b5c6",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/qualified-bridge-fallback/app/pages/host.vue",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-fallback/app/pages/host.vue",
+      "providedSourceSha256": "37ecbd673573fa3559d45cb43aaf5e400e22e9e1a36328d223f471ded8599a3d",
+      "bytes": 292,
+      "sha256": "37ecbd673573fa3559d45cb43aaf5e400e22e9e1a36328d223f471ded8599a3d",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/qualified-bridge-fallback/app/pages/index.vue",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-fallback/app/pages/index.vue",
+      "providedSourceSha256": "384e2b631504848dc5c286962c82fafb1faf4d05e60af5f06ab6b0d4709af662",
+      "bytes": 283,
+      "sha256": "384e2b631504848dc5c286962c82fafb1faf4d05e60af5f06ab6b0d4709af662",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/qualified-bridge-fallback/host-only-probe.mjs",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-fallback/host-only-probe.mjs",
+      "providedSourceSha256": "fbf59b777dde096e51c6f002e5d105f80f8ed04a8571635b2fab088242a41287",
+      "bytes": 4398,
+      "sha256": "fbf59b777dde096e51c6f002e5d105f80f8ed04a8571635b2fab088242a41287",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/qualified-bridge-fallback/nuxt.config.ts",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-fallback/nuxt.config.ts",
+      "providedSourceSha256": "bce89e857699e031a79c3c1f34c28d522c4e80933263ea73dcf93ed53ead0568",
+      "bytes": 998,
+      "sha256": "bce89e857699e031a79c3c1f34c28d522c4e80933263ea73dcf93ed53ead0568",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/qualified-bridge-fallback/prepare.mjs",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-fallback/prepare.mjs",
+      "providedSourceSha256": "110a1e18f7a4f9f643fdbb6300b3bfe33b29fa99983f57df9147b930e3a38c39",
+      "bytes": 541,
+      "sha256": "110a1e18f7a4f9f643fdbb6300b3bfe33b29fa99983f57df9147b930e3a38c39",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/qualified-bridge-fallback/probe-manifest.json",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-fallback/probe-manifest.json",
+      "providedSourceSha256": "8d0fb8ddcd8bfa7e5bbed6bd40cbbf6e44a912fbdc8f4e6156f2f77e7c6c39b4",
+      "bytes": 1502,
+      "sha256": "854396178c1d4099febac856b1ae3b8cfb5408f3e289981e251fccff1cb66882",
+      "metadataOnlyPathScrub": true
+    },
+    {
+      "path": "fixtures/qualified-bridge-fallback/qa-host-trace.ts",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-fallback/qa-host-trace.ts",
+      "providedSourceSha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
+      "bytes": 3196,
+      "sha256": "ba0b1c294287b3c17efdcd7178223baeb87189487aecdf625f32cd970c06af24",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/qualified-bridge-fallback/qualified-page-meta-module.ts",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-fallback/qualified-page-meta-module.ts",
+      "providedSourceSha256": "2fa49043805c59f79d8e6ac37e1ddc5ef9c91fb5de9bd119bc635b3dc0669bc6",
+      "bytes": 3908,
+      "sha256": "2fa49043805c59f79d8e6ac37e1ddc5ef9c91fb5de9bd119bc635b3dc0669bc6",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/qualified-bridge-fallback/server/api/qa-identity.get.ts",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-fallback/server/api/qa-identity.get.ts",
+      "providedSourceSha256": "e7518750f6798fa2e0b90c95ccb32919fb1a731b36ab89fa0750990833865571",
+      "bytes": 149,
+      "sha256": "e7518750f6798fa2e0b90c95ccb32919fb1a731b36ab89fa0750990833865571",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/qualified-bridge-fallback/smoke.mjs",
+      "sourceLabel": "provided host-control fixture: qualified-bridge-fallback/smoke.mjs",
+      "providedSourceSha256": "b94766be049d02fa99f5c867c754e52f4e6d10422f4e3ada792d2914f47a10c1",
+      "bytes": 6467,
+      "sha256": "b94766be049d02fa99f5c867c754e52f4e6d10422f4e3ada792d2914f47a10c1",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/successor/README.md",
+      "sourceLabel": "provided successor candidate: README.md",
+      "providedSourceSha256": "9bd8796fe45442381b82a5b6dd670249db3abc2ee63319939409f5e18551c699",
+      "bytes": 1817,
+      "sha256": "9bd8796fe45442381b82a5b6dd670249db3abc2ee63319939409f5e18551c699",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/successor/app/app.vue",
+      "sourceLabel": "provided successor candidate: app/app.vue",
+      "providedSourceSha256": "0f726f6a452814de5029d73f9df4803400a737cb2dfa2364455edda42012b5c6",
+      "bytes": 38,
+      "sha256": "0f726f6a452814de5029d73f9df4803400a737cb2dfa2364455edda42012b5c6",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/successor/app/pages/host.vue",
+      "sourceLabel": "provided successor candidate: app/pages/host.vue",
+      "providedSourceSha256": "37ecbd673573fa3559d45cb43aaf5e400e22e9e1a36328d223f471ded8599a3d",
+      "bytes": 292,
+      "sha256": "37ecbd673573fa3559d45cb43aaf5e400e22e9e1a36328d223f471ded8599a3d",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/successor/app/pages/index.vue",
+      "sourceLabel": "provided successor candidate: app/pages/index.vue",
+      "providedSourceSha256": "384e2b631504848dc5c286962c82fafb1faf4d05e60af5f06ab6b0d4709af662",
+      "bytes": 283,
+      "sha256": "384e2b631504848dc5c286962c82fafb1faf4d05e60af5f06ab6b0d4709af662",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/successor/nuxt.config.ts",
+      "sourceLabel": "provided successor candidate: nuxt.config.ts",
+      "providedSourceSha256": "eb013691b255bf8dcf50c5a55512f461ce0caf3967192d1da87a319af0bd89ef",
+      "bytes": 988,
+      "sha256": "eb013691b255bf8dcf50c5a55512f461ce0caf3967192d1da87a319af0bd89ef",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/successor/prepare.mjs",
+      "sourceLabel": "provided successor candidate: prepare.mjs",
+      "providedSourceSha256": "110a1e18f7a4f9f643fdbb6300b3bfe33b29fa99983f57df9147b930e3a38c39",
+      "bytes": 541,
+      "sha256": "110a1e18f7a4f9f643fdbb6300b3bfe33b29fa99983f57df9147b930e3a38c39",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/successor/server/api/qa-identity.get.ts",
+      "sourceLabel": "provided successor candidate: server/api/qa-identity.get.ts",
+      "providedSourceSha256": "e7518750f6798fa2e0b90c95ccb32919fb1a731b36ab89fa0750990833865571",
+      "bytes": 149,
+      "sha256": "e7518750f6798fa2e0b90c95ccb32919fb1a731b36ab89fa0750990833865571",
+      "metadataOnlyPathScrub": false
+    },
+    {
+      "path": "fixtures/successor/smoke.mjs",
+      "sourceLabel": "provided successor candidate: smoke.mjs",
+      "providedSourceSha256": "0346b422bead6fd36eb42696739e434dbc3d8be82ba43c81ca9ae53dc26dcb96",
+      "bytes": 6467,
+      "sha256": "0346b422bead6fd36eb42696739e434dbc3d8be82ba43c81ca9ae53dc26dcb96",
+      "metadataOnlyPathScrub": false
+    }
+  ],
+  "scripts": [
+    {
+      "path": "inspect-public.mjs",
+      "bytes": 3699,
+      "sha256": "63cdd846792f05e65a43dd946c70f30de1c00f5089346ba890a9e7beeab2c251"
+    },
+    {
+      "path": "predicates.mjs",
+      "bytes": 4231,
+      "sha256": "708b418a0274d7dedb1a45c0868a33dcfd823961be3e55b5a1efa49dfa5fbccd"
+    },
+    {
+      "path": "predicates.test.mjs",
+      "bytes": 3421,
+      "sha256": "a134d91339d84f37bafc131535b812a3ca5e92543313187c2b17a12925f83c78"
+    },
+    {
+      "path": "run.mjs",
+      "bytes": 13882,
+      "sha256": "172179f4ecdd70a537a99db430c46eb41f42009605dc7be1d77b24e39076fea0"
+    }
+  ],
+  "successor": {
+    "id": "successor-public-baseline",
+    "files": 8,
+    "after": "all six variant predicates pass",
+    "command": [
+      "node",
+      "smoke.mjs",
+      "--baseline"
+    ],
+    "expectedStatus": 0,
+    "expectedReceiptPassed": false,
+    "traceInstrumentation": false,
+    "productAcceptance": null
+  },
+  "historicalBaseline": {
+    "runId": 47495855665,
+    "head": "ec9175ecc0c8374afdc6d47f5965273b14fd53be",
+    "state": "terminal-failure-preserved",
+    "originalFixtureFiles": 8,
+    "sourceLabel": "provided original public Nuxt3 fixture"
+  },
+  "pins": {
+    "node": "24.14.0",
+    "nuxt": "3.19.3",
+    "vue": "3.5.43",
+    "@vizejs/nuxt": "0.843.0",
+    "@playwright/test": "1.65.0",
+    "@nuxt/cliOverride": "3.29.0"
+  },
+  "workflow": {
+    "name": "06-native-smoke.yml",
+    "ref": "diag/qa2-nuxt3-host-controls-public-v843-20261205",
+    "inputs": {
+      "target": "darwin-arm64",
+      "host_only": true
+    },
+    "executingJobs": 1,
+    "skippedJobDefinitions": [
+      "host-native-smoke",
+      "fresh-install-smoke",
+      "fresh-install-musl-smoke"
+    ],
+    "maxFreshConsumers": 7,
+    "seventhPrerequisite": "All six exact host predicates and trace/provider inventories match"
+  },
+  "predicateContract": {
+    "original": {
+      "processStatus": 1,
+      "hostMetadata": {
+        "status": 200,
+        "client": "",
+        "server": ""
+      },
+      "counter": "1",
+      "identity": "Exact pid/instance schema, same PID and UUID, noRestart=true",
+      "browserErrors": [],
+      "overlays": 0,
+      "receiptPassed": false,
+      "error": "Exact Node24 blank-vs-host-owned deepStrictEqual assertion message and pinned host-only-probe.mjs callsite"
+    },
+    "fallback": {
+      "processStatus": 0,
+      "hostMetadata": {
+        "status": 200,
+        "client": "host-owned",
+        "server": "host-owned"
+      },
+      "counter": "1",
+      "identity": "Exact pid/instance schema, same PID and UUID, noRestart=true",
+      "browserErrors": [],
+      "overlays": 0,
+      "receiptPassed": true,
+      "errorField": "absent"
+    },
+    "successor": {
+      "processStatus": 0,
+      "initialCounter": "1",
+      "initialClientAndSsr": "meta-one",
+      "editedClientAndSsr": "meta-one",
+      "hostClientAndSsr": "host-owned",
+      "identity": "same PID and UUID, noRestart=true",
+      "browserErrors": [],
+      "overlays": 0,
+      "metadataOverlays": 0,
+      "receiptPassed": false,
+      "errorField": "absent"
+    }
+  },
+  "documentation": {
+    "path": "README.md",
+    "bytes": 3175,
+    "sha256": "4d9b23b1a6e75b260398ac51d9b1dacb1a7242dc963886c398fc3f0a9129e260"
+  }
+}
