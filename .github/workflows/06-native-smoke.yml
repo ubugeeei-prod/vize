@@ -318,9 +318,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$SNAPSHOT_CAPTURE_DIR"
-          git fetch --no-tags --depth=1 origin 25420d260b8c1aacb3c985be29f5beee07961afa
-          git diff --name-only 25420d260b8c1aacb3c985be29f5beee07961afa HEAD > "$SNAPSHOT_CAPTURE_DIR/observer-paths.txt"
-          git diff 25420d260b8c1aacb3c985be29f5beee07961afa HEAD > "$SNAPSHOT_CAPTURE_DIR/observer.patch"
+          git fetch --no-tags --depth=1 origin 56db08ab18a27ebac7f4946a43bf139daa13558a
+          git diff --name-only 56db08ab18a27ebac7f4946a43bf139daa13558a HEAD > "$SNAPSHOT_CAPTURE_DIR/observer-paths.txt"
+          git diff 56db08ab18a27ebac7f4946a43bf139daa13558a HEAD > "$SNAPSHOT_CAPTURE_DIR/observer.patch"
           git status --porcelain > "$SNAPSHOT_CAPTURE_DIR/status-before.txt"
           test ! -s "$SNAPSHOT_CAPTURE_DIR/status-before.txt"
           git rev-parse HEAD > "$SNAPSHOT_CAPTURE_DIR/observer-sha.txt"
