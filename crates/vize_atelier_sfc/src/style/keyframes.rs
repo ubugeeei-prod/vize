@@ -62,17 +62,17 @@ fn ident_byte(byte: u8) -> bool {
     byte.is_ascii_alphanumeric() || byte == b'_' || byte == b'-'
 }
 
-pub(crate) fn scope_keyframes(css: String, scope_id: &str) -> String {
+pub(crate) fn scope_keyframes(css: &str, scope_id: &str) -> String {
     // The mask cannot introduce an at-sign, so no keyframe match is possible.
     if !css.as_bytes().contains(&b'@') {
-        return css;
+        return css.into();
     }
     let Some(keyframes_pattern) = KEYFRAMES_PATTERN.as_ref() else {
-        return css;
+        return css.into();
     };
     let suffix = scope_id.strip_prefix("data-v-").unwrap_or(scope_id);
     // Both patterns see only this ASCII mask; Unicode expansion cannot add a match.
-    let mask = code_mask(css.as_str());
+    let mask = code_mask(css);
     let mask = std::str::from_utf8(&mask).unwrap_or_default();
     let mut names = Vec::<&str>::new();
     let mut edits = Vec::<(usize, usize, String)>::new();
@@ -95,10 +95,10 @@ pub(crate) fn scope_keyframes(css: String, scope_id: &str) -> String {
     }
 
     if names.is_empty() {
-        return css;
+        return css.into();
     }
     let Some(animation_pattern) = ANIMATION_PATTERN.as_ref() else {
-        return css;
+        return css.into();
     };
 
     let bytes = mask.as_bytes();
