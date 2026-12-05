@@ -55,7 +55,11 @@ pub(super) async fn expected(
         request_uri: &document.request_uri,
         native_path,
         position: json!({"line": line, "character": character}),
-        utf16_offset: generated[..generated_offset].encode_utf16().count(),
+        utf16_offset: generated
+            .get(..generated_offset)
+            .expect("generated UTF-8 caret boundary")
+            .encode_utf16()
+            .count(),
     };
     let issued: Value = serde_json::from_str(ISSUED).expect("independent native packet");
     wrap(&previous, &issued, &context).expect("closed native response and context")

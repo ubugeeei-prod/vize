@@ -241,10 +241,6 @@ fn retain_authored_component_members(items: &mut Vec<CompletionItem>) {
 }
 
 #[cfg(test)]
-#[expect(
-    clippy::unwrap_used,
-    reason = "tests assert complete fixture metadata by panicking"
-)]
 mod tests {
     use serde_json::json;
     use tower_lsp::lsp_types::{CompletionItemKind, Documentation};
@@ -304,8 +300,12 @@ mod tests {
     #[test]
     fn private_module_visibility_requires_matching_native_import_provenance() {
         let owned = imported("__vizeFunctionalSlots", "vize:virtual-ts");
-        assert!(GENERATED_BINDINGS.modules["vize:virtual-ts"].contains("__vizeFunctionalSlots"));
-        assert!(!GENERATED_BINDINGS.modules["vize:virtual-ts"].contains("$SlotsFactory"));
+        let mut bindings = GENERATED_BINDINGS.modules["vize:virtual-ts"]
+            .iter()
+            .map(String::as_str)
+            .collect::<Vec<_>>();
+        bindings.sort_unstable();
+        assert_eq!(bindings, ["__vizeFunctionalSlots"]);
         let mut foreign_source = owned.clone();
         foreign_source.data.as_mut().unwrap()[RESOLVE_DATA]["item"]["data"]["source"] =
             json!("./foreign");
