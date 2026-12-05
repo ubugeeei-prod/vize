@@ -1,0 +1,8 @@
+amends "../../../lib/ShellScript.pkl"
+interpreter = "bash"
+commands {
+  #"""
+  set -euo pipefail
+  python3 "${VIZE_CI_FILES}/readset-pair.py"
+  """#
+}

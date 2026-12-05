@@ -1,8 +1,8 @@
 import "../../lib/Actions.pkl" as ci
 
 // Diagnostic branch only. Never merge this override of the XRay calibration.
-name = "Profile actual 10k-file LSP allocations"
-`run-name` = "Actual LSP allocation spans, 10k buffers, 60s observation"
+name = "Measure real overlay validation methods"
+`run-name` = "Paired actual Rust overlay validation, bounded read sets"
 on { workflow_dispatch = null }
 concurrency {
   group = "lsp-10k-allocation-${{ github.ref }}"
@@ -16,7 +16,7 @@ env {
 }
 jobs {
   profile {
-    name = "Actual production LSP; instrumented diagnostic run"
+    name = "Paired actual methods; same optimized compiler and CPU"
     `runs-on` = ci.linux
     `timeout-minutes` = 60
     steps = new Listing {
@@ -41,13 +41,13 @@ jobs {
           `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}"
         }
       }
-      ci.command("Build and profile the actual 10k-buffer LSP", ci.workflowScript("profile-actual-lsp.sh"))
+      ci.command("Build and measure the actual base and head methods", ci.workflowScript("readset-pair.sh"))
       new Dynamic {
         uses = ci.uploadArtifact
         `if` = "${{ always() }}"
         with {
-          name = "lsp-10k-allocation-${{ github.run_id }}"
-          path = "${{ runner.temp }}/lsp-alloc-*"
+          name = "lsp-readset-pair-${{ github.run_id }}"
+          path = "${{ runner.temp }}/readset-pair/*.json\n${{ runner.temp }}/readset-pair/*.jsonl\n${{ runner.temp }}/readset-pair/*.stdout\n${{ runner.temp }}/readset-pair/*.stderr"
           `if-no-files-found` = "error"
           `retention-days` = 30
         }

@@ -1,7 +1,7 @@
 # DO NOT EDIT. Generated from tools/ci/workflows/03-xray-runtime-calibration/workflow.pkl.
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: Profile actual 10k-file LSP allocations
-run-name: Actual LSP allocation spans, 10k buffers, 60s observation
+name: Measure real overlay validation methods
+run-name: Paired actual Rust overlay validation, bounded read sets
 on:
   workflow_dispatch: null
 concurrency:
@@ -15,7 +15,7 @@ env:
   RUSTUP_TOOLCHAIN: 1.100.0
 jobs:
   profile:
-    name: Actual production LSP; instrumented diagnostic run
+    name: Paired actual methods; same optimized compiler and CPU
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 60
     steps:
@@ -51,12 +51,12 @@ jobs:
         with:
           key: davinci-resource
           cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
-      - name: Build and profile the actual 10k-buffer LSP
-        run: . "${{ env.VIZE_CI_FILES }}/profile-actual-lsp.sh"
+      - name: Build and measure the actual base and head methods
+        run: . "${{ env.VIZE_CI_FILES }}/readset-pair.sh"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: ${{ always() }}
         with:
-          name: lsp-10k-allocation-${{ github.run_id }}
-          path: ${{ runner.temp }}/lsp-alloc-*
+          name: lsp-readset-pair-${{ github.run_id }}
+          path: "${{ runner.temp }}/readset-pair/*.json\n${{ runner.temp }}/readset-pair/*.jsonl\n${{ runner.temp }}/readset-pair/*.stdout\n${{ runner.temp }}/readset-pair/*.stderr"
           if-no-files-found: error
           retention-days: 30
