@@ -19,6 +19,7 @@ void test("a page's metadata module maps between Vize's id and the file's id", (
   assert.equal(toNuxtPageMetaModuleId(`${PAGE}?macro=true`), null);
   assert.equal(toNuxtPageMetaModuleId(`\0${PAGE}?vue&vize`), null);
   assert.equal(toNuxtPageMetaModuleId(`\0${PAGE}?macro=true&vize-page-meta=1`), null);
+  assert.equal(toNuxtPageMetaModuleId("\0virtual:pages/generated.vue?macro=true"), null);
 
   assert.equal(toVizePageMetaModuleId(`\0${PAGE}?macro=true`), `\0${PAGE}?macro=true`);
   assert.equal(
@@ -82,8 +83,14 @@ void test("the request takes the file's id only when Vize owns the module", asyn
   assert.equal(revision, `\0${PAGE}?macro=true&vize-page-meta=3`);
 });
 
-void test("each load re-exports a new revision of Vize's module", () => {
+void test("each load re-exports a new revision of Vize's module", async () => {
   const plugin = createNuxtPageMetaModulePlugin();
+  await plugin.resolveId.handler.call(
+    { resolve: async () => ({ id: `\0${PAGE}?macro=true` }) },
+    `${PAGE}?macro=true`,
+    undefined,
+    undefined,
+  );
   assert.equal(
     plugin.load.handler(`${PAGE}?macro=true`),
     `export { default } from "/@id/__x00__${PAGE}?vize-page-meta=1&macro=true"\n`,
@@ -94,6 +101,64 @@ void test("each load re-exports a new revision of Vize's module", () => {
   );
   assert.equal(plugin.load.handler(`\0${PAGE}?macro=true`), undefined);
 });
+
+void test("metadata ownership stays with its resolver in each environment", async () => {
+  const plugin = createNuxtPageMetaModulePlugin();
+  const client = { name: "client" };
+  const ssr = { name: "ssr" };
+  const resolve = (environment: object, id: string) =>
+    plugin.resolveId.handler.call(
+      { environment, resolve: async () => ({ id }) },
+      `${PAGE}?macro=true`,
+      undefined,
+      undefined,
+    );
+  assert.equal(await resolve(client, `\0${PAGE}?macro=true`), `${PAGE}?macro=true`);
+  assert.equal(await resolve(ssr, `${PAGE}?macro=true`), undefined);
+  assert.equal(plugin.load.handler.call({ environment: ssr }, `${PAGE}?macro=true`), undefined);
+  assert.match(
+    plugin.load.handler.call({ environment: client }, `${PAGE}?macro=true`) ?? "",
+    /vize-page-meta=1&macro=true/,
+  );
+  assert.equal(await resolve(client, `${PAGE}?macro=true`), undefined);
+  assert.equal(plugin.load.handler.call({ environment: client }, `${PAGE}?macro=true`), undefined);
+});
+
+for (const virtual of [false, true]) {
+  void test(`another plugin keeps ownership of ${virtual ? "virtual" : "generated"} page metadata`, async () => {
+    const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "vize-host-page-meta-")));
+    const request = `${root.split(path.sep).join("/")}/generated-page.vue?macro=true`;
+    const resolved = virtual ? "\0virtual:pages/generated.vue?macro=true" : request;
+    const code =
+      'const __nuxt_page_meta = { title: "host-owned" }; export default __nuxt_page_meta;';
+    const host: Plugin = {
+      name: "host-generated-page-meta",
+      resolveId(source) {
+        if (source === request) return resolved;
+      },
+      load(id) {
+        if (id === resolved) return code;
+      },
+    };
+    const server = await createServer({
+      root,
+      appType: "custom",
+      configFile: false,
+      logLevel: "silent",
+      optimizeDeps: { noDiscovery: true },
+      plugins: [createNuxtPageMetaModulePlugin() as unknown as Plugin, host],
+      server: { middlewareMode: true, watch: null },
+    });
+    try {
+      assert.equal((await server.transformRequest(request))?.code, code);
+      const module = await server.moduleGraph.getModuleByUrl(request);
+      assert.equal(module?.importedModules.size, 0);
+    } finally {
+      await server.close();
+      fs.rmSync(root, { recursive: true });
+    }
+  });
+}
 
 /**
  * The part of the Vize plugin this bridges: a page's metadata under a virtual

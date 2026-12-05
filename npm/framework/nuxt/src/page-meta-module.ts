@@ -1,4 +1,7 @@
+import { isAbsolute } from "node:path";
+
 interface ResolveContext {
+  environment?: object;
   resolve(
     source: string,
     importer: string | undefined,
@@ -20,7 +23,10 @@ const PAGE_META_MODULE_ID_RE = /\.vue\?macro=true$/;
 
 /** @vitejs/plugin-vue's id for a page's `definePageMeta()` module: the file itself. */
 export function toNuxtPageMetaModuleId(vizeId: string): string | null {
-  return vizeId.startsWith("\0") && PAGE_META_MODULE_ID_RE.test(vizeId) ? vizeId.slice(1) : null;
+  const fileId = vizeId.slice(1);
+  return vizeId.startsWith("\0") && isAbsolute(fileId) && PAGE_META_MODULE_ID_RE.test(fileId)
+    ? fileId
+    : null;
 }
 
 /** A request for Vize's own module, which keeps its virtual id. */
@@ -45,6 +51,14 @@ export function toVizePageMetaModuleId(source: string): string | null {
  */
 export function createNuxtPageMetaModulePlugin() {
   let revision = 0;
+  const fallbackEnvironment = {};
+  const ownedModules = new WeakMap<object, Set<string>>();
+  const ownedIds = (context: object): Set<string> => {
+    const environment = (context as { environment?: object }).environment ?? fallbackEnvironment;
+    let ids = ownedModules.get(environment);
+    if (!ids) ownedModules.set(environment, (ids = new Set()));
+    return ids;
+  };
 
   return {
     name: "vizejs:nuxt-page-meta-module",
@@ -63,13 +77,16 @@ export function createNuxtPageMetaModulePlugin() {
         const vizeId = toVizePageMetaModuleId(source);
         if (vizeId) return vizeId;
         const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
-        return (resolved && toNuxtPageMetaModuleId(resolved.id)) ?? undefined;
+        const id = resolved && toNuxtPageMetaModuleId(resolved.id);
+        if (id) ownedIds(this).add(id);
+        else ownedIds(this).delete(resolved?.id ?? source);
+        return id ?? undefined;
       },
     },
     load: {
       filter: { id: PAGE_META_MODULE_ID_RE },
-      handler(id: string): string | undefined {
-        if (id.startsWith("\0")) return;
+      handler(this: object, id: string): string | undefined {
+        if (id.startsWith("\0") || !ownedIds(this).has(id)) return;
         // Nuxt 3 moves a trailing &macro=true to the front of the query.
         const file = id.slice(0, -"?macro=true".length);
         const request = `${VIRTUAL_REQUEST_PREFIX}${file}?${REVISION_PARAMETER}=${++revision}&macro=true`;
