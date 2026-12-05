@@ -250,10 +250,7 @@ fn generate_slot_outlet_checks(
 
         let tag_src_start = (source_context.offset + outlet.start + 1) as usize;
         mappings.push(VizeMapping {
-            // The payload members have their own mappings. A whole-literal atom
-            // overlaps them and is discarded by the mapper normalizer, hiding
-            // missing-property diagnostics that TypeScript anchors at `{`.
-            gen_range: literal_range.start..literal_range.start + 1,
+            gen_range: literal_range,
             src_range: tag_src_start..tag_src_start + "slot".len(),
             sub_spans: Vec::new(),
         });
