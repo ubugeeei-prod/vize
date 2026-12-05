@@ -460,5 +460,8 @@ test("source coverage declares every resolver override across the task's filtere
     ["VIZE_NUXT_CONFIG_ITERATIONS", "VIZE_NATIVE_SYNTAX_CAPTURE_DIR", ...variables],
   );
   assert.match(task[1], /input: cacheInputs\.rust,/);
-  assert.doesNotMatch(task[1], /cache:|uncached|passThroughEnv/);
+  // Keep every resolver declared even though fresh native measurements must
+  // not replay results or serialize their multi-megabyte nextest output.
+  assert.match(task[1], /cache: false,/);
+  assert.doesNotMatch(task[1], /uncached|passThroughEnv/);
 });

@@ -75,6 +75,11 @@ Capture the report before and after an optimization with comparable events, job
 selection, runner classes and cache conditions. Record both samples and their
 source SHAs in the PR. Keep hypotheses separate from measured improvements.
 
+Source and branch coverage tasks execute on every invocation. They retain fresh
+native-runtime evidence and summary files while Cargo and sticky-disk caches can
+reuse compilation work. Task-result caching is disabled: large nextest logs can
+exceed its encoding limit even after tests and coverage thresholds succeed.
+
 ## Workflow changes and security audits
 
 Edit a workflow's Pkl source, identified by its generated header, then run:

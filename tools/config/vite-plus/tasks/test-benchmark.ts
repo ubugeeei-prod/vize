@@ -204,7 +204,10 @@ export const testAndBenchmarkTasks = defineTasks({
   "test:vue": task("cargo test -p vize_test_runner", { input: cacheInputs.rust }),
   coverage: task("cargo run -p vize_test_runner --bin coverage", { input: cacheInputs.rust }),
   "coverage:all": noCacheTask(runTasks("coverage", "coverage:source")),
+  // Measurements must execute and retain fresh native evidence. Caching the
+  // complete nextest output can also exceed the task cache's encoding limit.
   "coverage:source": task(rustSourceCoverageCommand, {
+    cache: false,
     env: [
       "VIZE_NUXT_CONFIG_ITERATIONS",
       "VIZE_NATIVE_SYNTAX_CAPTURE_DIR",
@@ -217,7 +220,10 @@ export const testAndBenchmarkTasks = defineTasks({
     ],
     input: cacheInputs.rust,
   }),
-  "coverage:source:branch": task(rustBranchCoverageCommand, { input: cacheInputs.rust }),
+  "coverage:source:branch": task(rustBranchCoverageCommand, {
+    cache: false,
+    input: cacheInputs.rust,
+  }),
   "coverage:verbose": task("cargo run -p vize_test_runner --bin coverage -- -v", {
     input: cacheInputs.rust,
   }),
