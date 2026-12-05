@@ -64,7 +64,7 @@ fs.writeFileSync(path.join(output,'receipt.json'),JSON.stringify(receipt,null,2)
 fs.writeFileSync(path.join(output,'observer.patch'),
   execFileSync('git',['diff','--',target]));
 assert.deepEqual(execFileSync('git',['diff','--name-only'],{encoding:'utf8'}).trim().split(String.fromCharCode(10)),[target]);
-const compile=spawnSync('cargo',['test','--locked','-p','vize_maestro','--lib','--no-run','--message-format=json'],{
+const compile=spawnSync('cargo',['test','--locked','-p','vize_maestro','-p','vize_canon','--lib','--no-run','--message-format=json'],{
   encoding:'utf8',maxBuffer:128*1024*1024,timeout:1200000,
   env:{...process.env,RUST_MIN_STACK:'16777216'},
 });
@@ -73,12 +73,36 @@ fs.writeFileSync(path.join(output,'build.stderr.bin'),compile.stderr??'');
 assert.equal(compile.status,0,compile.stderr?.slice(-4000));
 const binaries=compile.stdout.split(String.fromCharCode(10)).flatMap(line=>{
   try{const row=JSON.parse(line);return row.reason==='compiler-artifact'&&
-    row.target?.name==='vize_maestro'&&row.profile?.test&&row.executable?[row.executable]:[];}catch{return [];}
+    ['vize_maestro','vize_canon'].includes(row.target?.name)&&row.profile?.test&&row.executable?
+    [{name:row.target.name,file:row.executable}]:[];}catch{return [];}
 });
-assert.equal(binaries.length,1);
-const binary=binaries[0];
+assert.equal(binaries.length,2);
+const binary=binaries.find(row=>row.name==='vize_maestro')?.file;
+const canon=binaries.find(row=>row.name==='vize_canon')?.file;
+assert(binary&&canon);
 receipt.testBinary={path:binary,sha256:sha(fs.readFileSync(binary)),
   profile:'cargo test default test profile',package:'vize_maestro',features:'default'};
+if(fs.existsSync('crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol7/tests.rs')){
+  const result=spawnSync(canon,['lsp_client::editor_lsp::snapshot_source::protocol::',
+    '--nocapture','--color','never','--test-threads','1'],{
+    encoding:'utf8',timeout:60000,maxBuffer:8*1024*1024,
+    env:{...process.env,VIZE_TEST_DISABLE_TSGO:'1',RUST_MIN_STACK:'16777216'},
+  });
+  fs.writeFileSync(path.join(output,'protocol-tests.stdout.bin'),result.stdout??'');
+  fs.writeFileSync(path.join(output,'protocol-tests.stderr.bin'),result.stderr??'');
+  receipt.protocolTests={status:result.status,signal:result.signal,error:result.error?.message??null,
+    testBinarySha256:sha(fs.readFileSync(canon)),filter:'lsp_client::editor_lsp::snapshot_source::protocol::',
+    stdoutSha256:sha(result.stdout??''),stderrSha256:sha(result.stderr??'')};
+  fs.writeFileSync(path.join(output,'receipt.json'),JSON.stringify(receipt,null,2));
+  assert.equal(result.status,0);
+  for(const name of [
+    'qualified_native_source_matches_the_independent_lsp_request_bytes',
+    'complete_unicode_crlf_and_ecma_line_breaks_do_not_use_original_text',
+    'unsupported_versions_reserved_bits_and_truncated_sections_refuse',
+    'sentinel_root_utf16_span_and_all_extended_references_are_bounded',
+    'source_identity_utf8_and_each_string_pair_are_validated_without_repair',
+  ])assert(String(result.stdout).includes('::protocol7::tests::'+name+' ... ok'),name+' must execute');
+}
 const prefix='ide::diagnostics::editor_unparsed_script_tests::';
 const tests=[
   'an_unfinished_statement_reports_its_syntax_error_alone',
