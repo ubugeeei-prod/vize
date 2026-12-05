@@ -345,6 +345,8 @@ async fn component_member_completion_labels(
     let dir = crate::test_support::tempdir().unwrap();
     let src = dir.path().join("src");
     fs::create_dir_all(&src).unwrap();
+    let controlled = helper_module_fixture::plain_script_origin_control(&src, parent_source, route);
+    let parent_source = controlled.as_ref();
     fs::write(
         dir.path().join("tsconfig.json"),
         r#"{
@@ -485,3 +487,4 @@ fn generated_member_labels(labels: &[String]) -> Vec<&str> {
         .filter(|label| label.starts_with("__vize"))
         .collect()
 }
+mod helper_module_fixture;
