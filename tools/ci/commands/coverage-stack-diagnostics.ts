@@ -33,6 +33,11 @@ const cases = [
 ];
 
 if (phase === "snapshot") {
+  // Checkout intentionally retains one commit. Fetch only the immutable public
+  // comparison object after the original coverage command has finished.
+  const available = spawnSync("git", ["cat-file", "-e", `${anchor}^{commit}`]);
+  if (available.status !== 0) command("git", ["fetch", "--no-tags", "--depth=1", "origin", anchor]);
+  save("source.json", { anchor, source: command("git", ["rev-parse", "HEAD"]) });
   assert.equal(
     command("git", [
       "diff",
