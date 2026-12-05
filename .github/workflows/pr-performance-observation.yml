@@ -86,7 +86,9 @@ jobs:
         run: vp install --frozen-lockfile --prefer-offline
       - name: Validate measurement and source custody controls
         working-directory: driver
-        run: node --test tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts
+        run: node --test tests/tooling/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-observation.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts tools/benchmarks/scripts/pr-performance-retention.test.ts
+      - name: Record stock source and driver custody
+        run: node driver/tools/benchmarks/scripts/pr-performance-retention.ts prepare
       - name: Build normal source binaries in independent fresh targets
         run: . "${{ env.VIZE_CI_FILES }}/build-normal-source-binaries-in-independent-fresh-targets.sh"
       - name: Validate identical normal build recipes
@@ -96,6 +98,9 @@ jobs:
         run: . "${{ env.VIZE_CI_FILES }}/generate-identical-public-inputs-and-pin-the-native-runtime.sh"
       - name: Observe alternating latency, separate memory, and binary sizes
         run: . "${{ env.VIZE_CI_FILES }}/observe-alternating-latency-separate-memory-and-binary-sizes.sh"
+      - name: Retain actual stock CLIs and partial raw before validating custody
+        if: always()
+        run: node driver/tools/benchmarks/scripts/pr-performance-retention.ts finish
       - name: Publish the observation summary
         if: always()
         run: . "${{ env.VIZE_CI_FILES }}/publish-the-observation-summary.sh"
@@ -110,5 +115,6 @@ jobs:
             performance-observation.tgz
             performance-observation/measurements/summary.md
             performance-observation/measurements/report.json
+            performance-observation/stock-custody/
           if-no-files-found: warn
           retention-days: 90

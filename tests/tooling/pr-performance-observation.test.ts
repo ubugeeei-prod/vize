@@ -158,3 +158,30 @@ test("older authored heads do not need to contain the measurement driver", () =>
     assert.throws(() => requireWorkflowDriver(changed), assert.AssertionError);
   }
 });
+
+test("the regular observer always retains owner CLIs and partial raw independently of metadata admission", () => {
+  const steps = workflow.jobs.observe.steps;
+  const prepare = steps.findIndex((step) => step.name === "Record stock source and driver custody");
+  const observe = steps.findIndex((step) => step.name?.startsWith("Observe alternating latency"));
+  const retain = steps.findIndex((step) => step.name?.startsWith("Retain actual stock CLIs"));
+  const publish = steps.findIndex((step) => step.name === "Publish the observation summary");
+  assert.ok(prepare > steps.findIndex((step) => step.name === "Record exact comparison sources"));
+  assert.ok(
+    prepare < steps.findIndex((step) => step.name?.startsWith("Build normal source binaries")),
+  );
+  assert.equal(retain, observe + 1);
+  assert.ok(retain < publish);
+  assert.equal(steps[retain]?.if, "always()");
+  assert.equal(
+    steps[prepare]?.run,
+    "node driver/tools/benchmarks/scripts/pr-performance-retention.ts prepare",
+  );
+  assert.equal(
+    steps[retain]?.run,
+    "node driver/tools/benchmarks/scripts/pr-performance-retention.ts finish",
+  );
+  const upload = steps.find((step) => step.uses?.startsWith("actions/upload-artifact@"));
+  assert.equal(upload?.if, "always()");
+  assert.match(String(upload?.with?.path), /performance-observation\/stock-custody\//);
+  assert.ok(steps.every((step) => !/autofix-stock|03f4d14c/.test(step.run ?? "")));
+});
