@@ -5,16 +5,20 @@ use serde_json::{Value, json};
 use std::{
     fs::{self, OpenOptions},
     io::Write,
-    os::unix::{fs::OpenOptionsExt, process::CommandExt},
+    os::unix::{
+        fs::OpenOptionsExt,
+        process::{CommandExt, ExitStatusExt},
+    },
     path::{Path, PathBuf},
     process::{Child, Stdio},
     thread,
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
-// Fixture-local byte-identical copy of the existing project_deadline session
+// Fixture-local copy of the existing project_deadline session
 // primitive: canonical module discovery forbids importing that private tool
-// module by path. Keep its source and original controls intact. The unreaped
+// module by path. Its original controls remain intact; a failed rescan now
+// retires already-stopped groups before returning. The unreaped
 // leader prevents PID/session identity reuse through cleanup.
 mod process_session;
 
@@ -93,11 +97,14 @@ impl Evidence {
             "event":"start", "case":case, "phase":phase,
             "programBytes":command.get_program().as_encoded_bytes(),
             "argvBytes":command.get_args().map(|arg|arg.as_encoded_bytes()).collect::<Vec<_>>(),
-            "cwd":command.get_current_dir(),
+            "cwd":command.get_current_dir().and_then(Path::to_str),
+            "cwdBytes":command.get_current_dir().map(|path|path.as_os_str().as_encoded_bytes()),
             "explicitEnvironment":command.get_envs().map(|(key,value)|json!({
                 "keyBytes":key.as_encoded_bytes(), "valueBytes":value.map(|value|value.as_encoded_bytes())
             })).collect::<Vec<_>>(),
-            "stdout":stdout_path, "stderr":stderr_path,
+            "stdout":stdout_path.to_str(), "stderr":stderr_path.to_str(),
+            "stdoutBytes":stdout_path.as_os_str().as_encoded_bytes(),
+            "stderrBytes":stderr_path.as_os_str().as_encoded_bytes(),
             "elapsedMs":self.started.elapsed().as_millis()
         }))?;
         if self.started.elapsed() >= self.budget {
@@ -145,7 +152,7 @@ impl Evidence {
             "event":"end", "case":case, "phase":phase, "pid":pid,
             "wait":match &waited { Ok(())=>json!({"complete":true}), Err(error)=>json!({"complete":false,"error":error.to_string()}) },
             "cleanup":match &cleanup { Ok(value)=>value.clone(), Err(error)=>json!({"error":error}) },
-            "status":match &status { Ok(value)=>json!({"code":value.and_then(|status|status.code()),"observed":value.is_some()}), Err(error)=>json!({"error":error.to_string()}) },
+            "status":match &status { Ok(value)=>json!({"code":value.and_then(|status|status.code()),"signal":value.and_then(|status|status.signal()),"observed":value.is_some()}), Err(error)=>json!({"error":error.to_string()}) },
             "elapsedMs":self.started.elapsed().as_millis()
         }))?;
         waited?;
@@ -176,7 +183,9 @@ impl Evidence {
             }
             if unsafe { info.si_pid() } != 0 {
                 let members = process_session::session_members(pid).map_err(io::Error::other)?;
-                if members.iter().all(|member| matches!(member.2, 'Z' | 'X')) {
+                if members.iter().all(|member| matches!(member.2, 'Z' | 'X'))
+                    && self.started.elapsed() < self.budget
+                {
                     return Ok(());
                 }
             }

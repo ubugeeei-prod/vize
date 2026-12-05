@@ -60,6 +60,13 @@ pub(super) fn session_members(session: u32) -> Result<Vec<(i32, i32, char)>, Str
     Ok(members)
 }
 pub(super) fn cleanup_session(session: u32) -> Result<Value, String> {
+    cleanup_with_rescan(session, session_members)
+}
+
+fn cleanup_with_rescan(
+    session: u32,
+    mut rescan: impl FnMut(u32) -> Result<Vec<(i32, i32, char)>, String>,
+) -> Result<Value, String> {
     if session == 0 || session == std::process::id() || unsafe { libc::getsid(0) } == session as i32
     {
         return Err("refusing to signal the supervisor's session".into());
@@ -81,7 +88,17 @@ pub(super) fn cleanup_session(session: u32) -> Result<Value, String> {
             }
         }
         thread::sleep(Duration::from_millis(2));
-        let next = session_members(session)?;
+        let next = match rescan(session) {
+            Ok(next) => next,
+            Err(error) => {
+                for group in groups {
+                    unsafe {
+                        libc::kill(-group, libc::SIGKILL);
+                    }
+                }
+                return Err(error);
+            }
+        };
         if next == members && next.iter().all(|m| matches!(m.2, 'T' | 't' | 'Z' | 'X')) {
             members = next;
             break;
@@ -222,6 +239,39 @@ mod tests {
         );
         writer.0.wait().unwrap();
         assert!(session_members(session).unwrap().is_empty());
+        assert!(sentinel.0.try_wait().unwrap().is_none());
+    }
+
+    #[test]
+    fn failed_rescan_retires_the_groups_already_stopped_without_signalling_a_sentinel() {
+        let mut sentinel = idle_process(false);
+        let mut writer = idle_process(true);
+        let session = writer.0.id();
+        assert!(
+            session_members(session)
+                .unwrap()
+                .iter()
+                .any(|member| member.0 == session as i32)
+        );
+        let error = super::cleanup_with_rescan(session, |_| Err("injected rescan error".into()))
+            .unwrap_err();
+        assert_eq!(error, "injected rescan error");
+        use std::os::unix::process::ExitStatusExt;
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(1);
+        let status = loop {
+            if let Some(status) = writer.0.try_wait().unwrap() {
+                break Some(status);
+            }
+            if std::time::Instant::now() >= deadline {
+                break None;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        };
+        if status.is_none() {
+            writer.0.kill().unwrap();
+            writer.0.wait().unwrap();
+        }
+        assert_eq!(status.unwrap().signal(), Some(libc::SIGKILL));
         assert!(sentinel.0.try_wait().unwrap().is_none());
     }
 }
