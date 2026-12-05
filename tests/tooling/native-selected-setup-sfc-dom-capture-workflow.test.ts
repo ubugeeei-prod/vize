@@ -354,17 +354,11 @@ test("the PR planner requires the setup lane and its chained selected-SFC captur
       cargoMetadata,
     });
     const outputs = prCheckOutputs(plan);
-    // Fast PRs defer native runtime lanes; the queue runs the same lanes.
+    // Both events execute the same original modules and Vue runtime oracles.
     const lanes = ["setup", "selected-template"];
-    if (eventName === "pull_request") {
-      assert.equal(outputs.heavy, "false");
-      assert(!plan.native.run, eventName);
-      assert.deepEqual(plan.native.deferred, lanes);
-      assert.deepEqual(JSON.parse(outputs["native-runtime-matrix"]), { lane: ["none"] });
-    } else {
-      assert(plan.native.run, eventName);
-      assert.deepEqual(JSON.parse(outputs["native-runtime-matrix"]), { lane: lanes });
-    }
+    assert.equal(outputs.heavy, String(eventName === "merge_group"));
+    assert(plan.native.run, eventName);
+    assert.deepEqual(JSON.parse(outputs["native-runtime-matrix"]), { lane: lanes });
   }
   const workflow = parse(
     fs.readFileSync(

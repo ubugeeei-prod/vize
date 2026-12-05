@@ -14,6 +14,12 @@ Confirm the exact PR head's required checks before merging and inspect the
 resulting main checks. Mainline checks and full/nightly qualification remain
 separate evidence.
 
+Affected native Vue and tsgo runtime lanes run on ordinary PRs before merging.
+They do not depend on a later queue run or a `full-ci` label. Unrelated changes
+keep the compiler baseline without adding native runtime work; shared or unknown
+inputs keep the conservative runtime selection. The heavy canonical/browser tier
+and full/nightly qualification remain separate.
+
 ## CI health and investigation
 
 The [workflow health report](../../.github/workflows/11-workflow-health.yml) runs daily
