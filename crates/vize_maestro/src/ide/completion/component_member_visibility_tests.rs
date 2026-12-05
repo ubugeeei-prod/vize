@@ -194,11 +194,21 @@ fn script_completion_hides_owned_globals_and_preserves_authored_shadowing() {
             return;
         };
         let foreign = [
-            ("foreign.d.ts", FOREIGN_GLOBAL),
+            ("ambient.d.ts", FOREIGN_GLOBAL),
             ("foreign.ts", FOREIGN_MODULE),
         ];
         for (body, cursor, expected) in [
             ("const value = 1;\nval", "val", vec!["__vizeForeignGlobal"]),
+            (
+                "const __vizeFunctionalSlots = 1;\n__vizeFunctionalSlots",
+                "__vizeFunctionalSlots",
+                vec!["__vizeForeignGlobal", "__vizeFunctionalSlots"],
+            ),
+            (
+                "import { __vizeDirective as __vizeFunctionalSlots } from './foreign';\n__vizeFunctionalSlots",
+                "__vizeFunctionalSlots",
+                vec!["__vizeForeignGlobal", "__vizeFunctionalSlots"],
+            ),
             (
                 "const __vizeDirective = 1;\n__vizeDirective",
                 "__vizeDirective",
@@ -246,12 +256,22 @@ fn non_file_script_completion_preserves_authored_and_foreign_origins() {
             return;
         };
         let foreign = [
-            ("foreign.d.ts", FOREIGN_GLOBAL),
+            ("ambient.d.ts", FOREIGN_GLOBAL),
             ("foreign.ts", FOREIGN_MODULE),
         ];
         for setup in [true, false] {
             for (body, cursor, expected) in [
                 ("const value = 1;\nval", "val", vec!["__vizeForeignGlobal"]),
+                (
+                    "const __vizeFunctionalSlots = 1;\n__vizeFunctionalSlots",
+                    "__vizeFunctionalSlots",
+                    vec!["__vizeForeignGlobal", "__vizeFunctionalSlots"],
+                ),
+                (
+                    "import { __vizeDirective as __vizeFunctionalSlots } from './foreign';\n__vizeFunctionalSlots",
+                    "__vizeFunctionalSlots",
+                    vec!["__vizeForeignGlobal", "__vizeFunctionalSlots"],
+                ),
                 (
                     "const __vizeDirective = 1;\n__vizeDirective",
                     "__vizeDirective",
@@ -290,11 +310,13 @@ fn non_file_script_completion_preserves_authored_and_foreign_origins() {
                 assert!(
                     raw.iter()
                         .any(|name| name == "__vizeComponentGlobalHtmlAttrs"),
-                    "owned global absent from checker: {raw:?}"
+                    "owned global absent from checker (setup={setup}): {:?}",
+                    generated_member_labels(&raw)
                 );
                 assert!(
                     raw.iter().any(|name| name == "__vizeForeignGlobal"),
-                    "foreign global absent from checker: {raw:?}"
+                    "foreign global absent from checker (setup={setup}): {:?}",
+                    generated_member_labels(&raw)
                 );
                 let mut actual = generated_member_labels(&labels);
                 actual.sort_unstable();
@@ -304,7 +326,7 @@ fn non_file_script_completion_preserves_authored_and_foreign_origins() {
     });
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 enum MemberCompletionRoute {
     Script,
     Template,
@@ -351,9 +373,7 @@ async fn component_member_completion_labels(
     )
     .unwrap();
     fs::write(src.join("Child.vue"), child_source).unwrap();
-    for (name, content) in extra_sources {
-        fs::write(src.join(name), content).unwrap();
-    }
+    helper_module_fixture::write_extra_sources(&src, extra_sources, route);
     let parent_path = src.join("Parent.vue");
     fs::write(&parent_path, parent_source).unwrap();
 
@@ -411,6 +431,14 @@ async fn component_member_completion_labels(
             crate::ide::hover::HoverService::sfc_to_virtual_ts_script_offset(&ctx, offset).unwrap();
         let (line, character) = crate::ide::offset_to_position(&doc.content, offset);
         let request_path = crate::ide::corsa_support::script_request_path(&uri, setup);
+        helper_module_fixture::open_non_file_controls(
+            &bridge,
+            &request_path,
+            &doc.content,
+            &src,
+            extra_sources,
+        )
+        .await;
         let request_uri = bridge
             .open_or_update_virtual_document(&request_path, &doc.content)
             .await
@@ -465,3 +493,4 @@ fn generated_member_labels(labels: &[String]) -> Vec<&str> {
         .filter(|label| label.starts_with("__vize"))
         .collect()
 }
+mod helper_module_fixture;
