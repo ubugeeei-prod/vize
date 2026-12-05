@@ -18,7 +18,7 @@ fs.mkdirSync(evidence, { recursive: true });
 export const save = (name, value) => fs.writeFileSync(path.join(evidence, name), typeof value === 'string' ? value : JSON.stringify(value, null, 2) + '\n');
 export const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 export const hash = file => createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-const expectations = read(process.env.CASE_EXPECTATIONS ?? path.join(scripts, 'expected-v841.json'));
+export const expectations = read(process.env.CASE_EXPECTATIONS ?? path.join(scripts, 'expected-v841.json'));
 assert.equal(expectations.version, version, 'Use a reviewed expectation file for each exact public version');
 const commands = [];
 const cases = [];

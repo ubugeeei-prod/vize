@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { isDeepStrictEqual as equal } from 'node:util';
-import { scripts, root, version, save, read, hash, run, requireSuccess, caseResult, probe, install } from './evidence.mjs';
+import { scripts, root, version, expectations, save, read, hash, run, requireSuccess, caseResult, probe, install } from './evidence.mjs';
 
 install({ vize: version, '@vizejs/native': version, vue: '3.5.45', '@vue/compiler-ssr': '3.5.45', '@vue/server-renderer': '3.5.45', typescript: '7.1.0-beta' });
 const cli = path.join(root, 'node_modules/.bin/vize');
@@ -111,15 +111,19 @@ const wire = JSON.parse(lsp.stdout);
 save('lsp-wire.json', wire);
 const requestErrors = wire.requests.map(row => row.response);
 const expectedErrors = [0, 'request-雪', 3].map(id => ({ jsonrpc: '2.0', id, error: { code: -32601, message: 'Method not found' } }));
-const lspHealthy = wire.initialized && equal(wire.shutdown, { jsonrpc: '2.0', id: 4, result: null }) && equal(wire.exit, { code: 0, signal: null }) && wire.stderr === '' && wire.processError === null && wire.buffered === 0;
-caseResult('lsp-14431', wire, lspHealthy && equal(requestErrors, expectedErrors), lspHealthy && wire.requests.every(row => row.timedOut === true && row.response === null));
+const lspExpected = expectations.cases['lsp-14431'];
+const infoMessages = wire.stderr.split('\n').filter(Boolean).map(line => line.replace(/^\d{4}-\d{2}-\d{2}T[\d:.]+Z\s+INFO /, ''));
+const responseIds = wire.messages.filter(message => Object.hasOwn(message, 'id') && !Object.hasOwn(message, 'method')).map(message => message.id);
+const lspHealthy = wire.initialized && equal(wire.shutdown, { jsonrpc: '2.0', id: 4, result: null }) && equal(wire.exit, { code: 0, signal: null }) && equal(infoMessages, lspExpected.normalInfoMessages) && wire.processError === null && wire.buffered === 0;
+caseResult('lsp-14431', wire, lspHealthy && equal(requestErrors, expectedErrors) && wire.requests.every(row => row.timedOut === false) && equal(responseIds, [1, 0, 'request-雪', 3, 4]), lspHealthy && equal(wire.requests, lspExpected.baselineRequests) && equal(responseIds, [1, 3, 4]));
 });
 
 await probe('vite-14434', () => {
-const viteRoot = path.join(root, 'vite-consumer');
-// The catalog Vite peer range supports TS5/6; Content Mapper requires TS7.
+const viteRoot = path.join(process.env.RUNNER_TEMP, 'public-consumer-vite');
+// The catalog alias has version0.1.24, outside the public plugin's Vite peers.
+// Stock Vite8.0.0 matches those peers; Content Mapper remains on TS7.
 // Each is installed normally in its own fresh consumer, without peer bypasses.
-install({ '@vizejs/vite-plugin': version, '@vizejs/native': version, vue: '3.5.45', typescript: '6.0.3', vite: 'npm:@voidzero-dev/vite-plus-core@0.1.24' }, viteRoot, 'npm-install-vite');
+install({ '@vizejs/vite-plugin': version, '@vizejs/native': version, vue: '3.5.45', typescript: '6.0.3', vite: '8.0.0' }, viteRoot, 'npm-install-vite');
 const vite = run('vite-ce', process.execPath, [path.join(scripts, 'published-vite-ce-smoke.mjs'), viteRoot, version]);
 const outputFile = path.join(viteRoot, 'qa-14434/dist/widget.mjs');
 if (fs.existsSync(outputFile)) save('vite-widget.mjs', fs.readFileSync(outputFile, 'utf8'));
