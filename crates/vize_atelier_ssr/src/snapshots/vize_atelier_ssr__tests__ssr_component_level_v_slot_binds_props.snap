@@ -6,7 +6,7 @@ function ssrRender(_ctx, _push, _parent, _attrs) {
   _push(_ssrRenderComponent(_resolveComponent("Comp"), _attrs, {
     default: _withCtx(({ item }, _push, _parent, _scopeId) => {
       if (_push) {
-        _push(`<span>${_ssrInterpolate(item.label)}</span>`)
+        _push(`<span${_scopeId}>${_ssrInterpolate(item.label)}</span>`)
       } else {
         return [_createElementVNode("span", null, _toDisplayString(item.label), 1 /* TEXT */)]
       }

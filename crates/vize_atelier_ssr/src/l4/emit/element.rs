@@ -102,6 +102,9 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
             self.ctx.push_string_part_static(" ");
             self.ctx.push_string_part_static(scope_id);
         }
+        if self.ctx.with_slot_scope_id {
+            self.ctx.push_string_part_dynamic("_scopeId");
+        }
         if tag == "option" {
             model::emit_option_selected(self, attached)?;
         }
