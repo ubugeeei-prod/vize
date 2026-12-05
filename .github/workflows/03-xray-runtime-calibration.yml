@@ -55,7 +55,9 @@ jobs:
           cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
       - name: Install perf, glibc symbols and the pinned renderer
         run: bash tools/ci/workflows/03-typecheck-profile/scripts/install-perf-glibc-symbols-and-flamegraph.sh
-      - name: Build and qualify the actual LSP CPU observation
+      - name: Build the LSP image with line tables and frame pointers
+        run: . "${{ env.VIZE_CI_FILES }}/build-lsp-software.sh"
+      - name: Qualify cpu-clock and observe the actual LSP
         run: . "${{ env.VIZE_CI_FILES }}/collect-lsp-software.sh"
       - name: Compress raw data and symbol images
         if: ${{ always() }}

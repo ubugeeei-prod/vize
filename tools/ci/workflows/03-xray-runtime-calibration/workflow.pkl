@@ -32,7 +32,8 @@ jobs {
         with { key = "lsp-software-perf"; `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}" }
       }
       ci.command("Install perf, glibc symbols and the pinned renderer", "bash tools/ci/workflows/03-typecheck-profile/scripts/install-perf-glibc-symbols-and-flamegraph.sh")
-      ci.command("Build and qualify the actual LSP CPU observation", ci.workflowScript("collect-lsp-software.sh"))
+      ci.command("Build the LSP image with line tables and frame pointers", ci.workflowScript("build-lsp-software.sh"))
+      ci.command("Qualify cpu-clock and observe the actual LSP", ci.workflowScript("collect-lsp-software.sh"))
       new Dynamic {
         name = "Compress raw data and symbol images"
         `if` = "${{ always() }}"
