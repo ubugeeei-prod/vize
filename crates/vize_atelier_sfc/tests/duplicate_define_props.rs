@@ -134,3 +134,33 @@ fn single_props_macro_keeps_its_pinned_ssr_module() {
     assert_eq!(result.warnings.len(), 0);
     assert_eq!(result.code.as_str(), expected);
 }
+
+#[test]
+fn pinned_duplicate_sfc_rejects_the_second_macro() {
+    let source = include_str!(
+        "../../../tests/_fixtures/differential/compiler/single-props-macro-control/Duplicate.vue.txt"
+    );
+    let descriptor =
+        parse_sfc(source, SfcParseOptions::default()).expect("parse reported duplicate props SFC");
+    let error = compile_sfc(&descriptor, SfcCompileOptions::default())
+        .expect_err("reported duplicate props must not generate a broken module");
+    assert_eq!(
+        error.code.as_deref(),
+        Some("SCRIPT_SETUP_DUPLICATE_DEFINE_PROPS")
+    );
+    assert_eq!(error.message.as_str(), "duplicate defineProps() call");
+    let loc = error.loc.expect("authored second call range");
+    assert_eq!(
+        source.get(loc.start..loc.end),
+        Some("defineProps<{ b: number }>()")
+    );
+    assert_eq!(
+        (
+            loc.start_line,
+            loc.start_column,
+            loc.end_line,
+            loc.end_column
+        ),
+        (3, 11, 3, 39)
+    );
+}
