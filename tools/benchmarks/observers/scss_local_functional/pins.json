@@ -113,7 +113,9 @@
     "tools/benchmarks/observers/scss_local_functional/supervisor_controls.py",
     "tools/benchmarks/observers/scss_local_functional/retirement.ts",
     "tools/benchmarks/observers/scss_local_functional/retirement.test.ts",
-    "tools/benchmarks/observers/scss_local_functional/linux-host.ts"
+    "tools/benchmarks/observers/scss_local_functional/linux-host.ts",
+    "tools/benchmarks/observers/scss_local_functional/rustc-owner.ts",
+    "tools/benchmarks/observers/scss_local_functional/rustc-owner.test.ts"
   ],
   "sassIntegrity": "sha512-sIYgSvOPeD9wABwDS/ofNjHASSck+7h3jLkk7wG1NPFL3XeS6vOQjBlAFSmRV09kZr1yt/Tuayt6kKtBbLjHNQ==",
   "providerFiles": [
@@ -126,7 +128,8 @@
       "sha256": "53ca78ddb1fe19f395adea8be63e154f8ea16b0aa7aee37af45d795a4f92a3c3"
     }
   ],
-  "authorization": "Local protocol-only followup preparation; peer/root review required before commit/publication/push-triggered Actions",
-  "sourceIdentity": "One future protocol-only followup directly atop150d092fa40606ed08e6643d76ae4c6d2d52865f, whose sole parent is465e604411c54d92b847beaa51a907d5c1cac334. Combined exact6approved source/test paths+15controller paths; source and driver HEAD==github.workflow_sha; full physical Git bytes before/finally. Failed first150d run retained as unqualified/native0. No future PR binary identity transfer.",
-  "parent": "150d092fa40606ed08e6643d76ae4c6d2d52865f"
+  "authorization": "Local metadata-only proposal; root/peer review before commit/publication/push-triggered Actions",
+  "sourceIdentity": "One future metadata-only followup directly atopc7ef387cd6f069cdd314244809d1c5982c314652, soleparent150d092fa40606ed08e6643d76ae4c6d2d52865f, soleparent465e604411c54d92b847beaa51a907d5c1cac334. Exact6approvedsource/test+17controller paths. Driver/source HEAD==workflow_sha. Prior150d preproductfailure andc7ef successful firstminimalbuild-but0testexecutionfailure remainunqualified; no priorELF identity or metrics transfer.",
+  "parent": "c7ef387cd6f069cdd314244809d1c5982c314652",
+  "firstProducer": "150d092fa40606ed08e6643d76ae4c6d2d52865f"
 }

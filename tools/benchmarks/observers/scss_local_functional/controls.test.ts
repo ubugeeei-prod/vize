@@ -242,7 +242,14 @@ test("actual quoted rustc owner requires exact test source, target and ci codege
     "     Running `CARGO_MANIFEST_DIR=/tmp/source/crates/vize_atelier_sfc /tool/rustc --crate-name scss_local_variables --test '" +
     source +
     "' --out-dir /tmp/target/ci/deps -C codegen-units=256`";
-  verifyRustc(line, "scss_local_variables", source, target, []);
+  verifyRustc(
+    line,
+    "scss_local_variables",
+    source,
+    target,
+    [],
+    target + "/ci/deps/scss_local_variables",
+  );
   for (const changed of [
     line + "\n" + line,
     line.replace(source, source + ".foreign"),
@@ -250,7 +257,16 @@ test("actual quoted rustc owner requires exact test source, target and ci codege
     line.replace("codegen-units=256", "codegen-units=16"),
     line.replace(" --test ", " "),
   ])
-    assert.throws(() => verifyRustc(changed, "scss_local_variables", source, target, []));
+    assert.throws(() =>
+      verifyRustc(
+        changed,
+        "scss_local_variables",
+        source,
+        target,
+        [],
+        target + "/ci/deps/scss_local_variables",
+      ),
+    );
 });
 
 test("quoted rustc role features/checks reject missing, extra, duplicate and overridden compiler semantics", () => {
@@ -261,7 +277,14 @@ test("quoted rustc role features/checks reject missing, extra, duplicate and ove
     source +
     " --out-dir /tmp/target/ci/deps -C codegen-units=256 --cfg 'feature=\"default\"' --cfg 'feature=\"native\"' --cfg 'feature=\"original-scss-products\"'`";
   const expected = ["default", "native", "original-scss-products"];
-  verifyRustc(line, "scss_local_variables", source, target, expected);
+  verifyRustc(
+    line,
+    "scss_local_variables",
+    source,
+    target,
+    expected,
+    target + "/ci/deps/scss_local_variables",
+  );
   for (const changed of [
     line.replace(" --cfg 'feature=\"native\"'", ""),
     line.replace(/`$/, " --cfg 'feature=\"extra\"'`"),
@@ -270,7 +293,16 @@ test("quoted rustc role features/checks reject missing, extra, duplicate and ove
     line.replace(/`$/, " -Coverflow-checks=no`"),
     line.replace(/`$/, " -Copt-level=3`"),
   ])
-    assert.throws(() => verifyRustc(changed, "scss_local_variables", source, target, expected));
+    assert.throws(() =>
+      verifyRustc(
+        changed,
+        "scss_local_variables",
+        source,
+        target,
+        expected,
+        target + "/ci/deps/scss_local_variables",
+      ),
+    );
 });
 test("libtest list keeps every registration and tolerates only its explicit count summary", () => {
   assert.deepEqual(parseTestList(Buffer.from("b: test\na: test\n\n2 tests, 0 benchmarks\n")), [

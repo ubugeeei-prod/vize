@@ -29,6 +29,7 @@ import { authenticateHost, bootstrap, finalHost, linuxPreflight } from "./linux-
 type Pins = {
   base: string;
   parent: string;
+  firstProducer: string;
   files: Pin[];
   unchanged: Pin[];
   driverFiles: string[];
@@ -159,16 +160,15 @@ try {
     custody.push({ root: root!, label: label!, before });
     pinFiles(root!, [...pins.files, ...pins.unchanged]);
   }
-  assert.equal(
-    (await git("source-parent", source, ["rev-parse", "HEAD^"])).toString().trim(),
-    pins.parent,
-  );
-  assert.equal(
-    (await git("source-original-parent", source, ["show", "-s", "--format=%P", pins.parent]))
-      .toString()
-      .trim(),
-    pins.base,
-  );
+  for (const [revision, parent, label] of [
+    ["HEAD", pins.parent, "source-parent"],
+    [pins.parent, pins.firstProducer, "source-previous-parent"],
+    [pins.firstProducer, pins.base, "source-original-parent"],
+  ])
+    assert.equal(
+      (await git(label!, source, ["show", "-s", "--format=%P", revision!])).toString().trim(),
+      parent,
+    );
   const changed = (
     await git("source-changed-paths", source, ["diff", "--name-only", pins.base, "HEAD"])
   )
@@ -339,6 +339,7 @@ try {
         src,
         target,
         features,
+        image.original,
       );
       assert(rustcOwner.argv.includes(compiler));
       assert(
