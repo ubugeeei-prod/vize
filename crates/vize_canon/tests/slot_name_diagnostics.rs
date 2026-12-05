@@ -20,6 +20,27 @@ fn native_checker_reports_only_the_unknown_declared_static_slot() {
         ("src/Valid.vue", fixture!("Valid.vue.txt")),
         ("src/Dynamic.vue", fixture!("Dynamic.vue.txt")),
         ("src/Untyped.vue", fixture!("Untyped.vue.txt")),
+        (
+            "src/GenericConcrete.vue",
+            fixture!("GenericConcrete.vue.txt"),
+        ),
+        ("src/GenericPayload.vue", fixture!("GenericPayload.vue.txt")),
+        ("src/Mapped.vue", fixture!("Mapped.vue.txt")),
+        ("src/MappedBound.vue", fixture!("MappedBound.vue.txt")),
+        ("src/MappedUnknown.vue", fixture!("MappedUnknown.vue.txt")),
+        ("src/MappedShape.vue", fixture!("MappedShape.vue.txt")),
+        ("src/LiteralKeys.vue", fixture!("LiteralKeys.vue.txt")),
+        (
+            "src/LiteralKeysInvalid.vue",
+            fixture!("LiteralKeysInvalid.vue.txt"),
+        ),
+        ("src/MappedDefault.vue", fixture!("MappedDefault.vue.txt")),
+        ("src/MappedOpen.vue", fixture!("MappedOpen.vue.txt")),
+        (
+            "src/MappedOpenInvalid.vue",
+            fixture!("MappedOpenInvalid.vue.txt"),
+        ),
+        ("src/MappedInvalid.vue", fixture!("MappedInvalid.vue.txt")),
     ]);
     let locations: Vec<_> = diagnostics
         .iter()
@@ -30,7 +51,13 @@ fn native_checker_reports_only_the_unknown_declared_static_slot() {
         .collect();
     assert_eq!(
         locations,
-        ["src/Unknown.vue(4,23) TS7053"],
+        [
+            "src/GenericConcrete.vue(4,23) TS2345",
+            "src/LiteralKeysInvalid.vue(4,23) TS2345",
+            "src/MappedInvalid.vue(6,23) TS2345",
+            "src/MappedOpenInvalid.vue(6,23) TS2345",
+            "src/Unknown.vue(4,23) TS2345"
+        ],
         "{diagnostics:#?}"
     );
 }

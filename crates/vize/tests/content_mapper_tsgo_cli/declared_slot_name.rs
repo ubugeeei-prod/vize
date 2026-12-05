@@ -32,22 +32,72 @@ fn standard_tsgo_reports_only_the_unknown_declared_static_slot() {
         ("src/Valid.vue", fixture!("src/Valid.vue.txt")),
         ("src/Dynamic.vue", fixture!("src/Dynamic.vue.txt")),
         ("src/Untyped.vue", fixture!("src/Untyped.vue.txt")),
+        (
+            "src/GenericConcrete.vue",
+            fixture!("src/GenericConcrete.vue.txt"),
+        ),
+        (
+            "src/GenericPayload.vue",
+            fixture!("src/GenericPayload.vue.txt"),
+        ),
+        ("src/Mapped.vue", fixture!("src/Mapped.vue.txt")),
+        ("src/MappedBound.vue", fixture!("src/MappedBound.vue.txt")),
+        (
+            "src/MappedUnknown.vue",
+            fixture!("src/MappedUnknown.vue.txt"),
+        ),
+        ("src/MappedShape.vue", fixture!("src/MappedShape.vue.txt")),
+        ("src/LiteralKeys.vue", fixture!("src/LiteralKeys.vue.txt")),
+        (
+            "src/LiteralKeysInvalid.vue",
+            fixture!("src/LiteralKeysInvalid.vue.txt"),
+        ),
+        (
+            "src/MappedDefault.vue",
+            fixture!("src/MappedDefault.vue.txt"),
+        ),
+        ("src/MappedOpen.vue", fixture!("src/MappedOpen.vue.txt")),
+        (
+            "src/MappedOpenInvalid.vue",
+            fixture!("src/MappedOpenInvalid.vue.txt"),
+        ),
+        (
+            "src/MappedInvalid.vue",
+            fixture!("src/MappedInvalid.vue.txt"),
+        ),
     ] {
         std::fs::write(project.path().join(file), source).unwrap();
     }
-    let output = check_project(&tsgo, project.path(), "tsconfig.json");
-    assert_eq!(output.stderr, b"", "{}", output_text(&output));
-    let diagnostics: Vec<String> = std::str::from_utf8(&output.stdout)
-        .unwrap()
-        .lines()
-        .filter_map(|line| line.split_once(": error "))
-        .map(|(at, rest)| cstr!("{at} {}", rest.split(':').next().unwrap_or(rest)))
-        .collect();
-    assert_eq!(
-        diagnostics,
-        ["src/Unknown.vue(4,23) TS7053"],
-        "{}",
-        output_text(&output)
-    );
-    assert_eq!(output.status.code(), Some(2), "{}", output_text(&output));
+    let mut config: serde_json::Value =
+        serde_json::from_str(fixture!("tsconfig.json.txt")).unwrap();
+    for no_implicit_any in [true, false] {
+        config["compilerOptions"]["noImplicitAny"] = serde_json::json!(no_implicit_any);
+        std::fs::write(
+            project.path().join("tsconfig.json"),
+            serde_json::to_vec(&config).unwrap(),
+        )
+        .unwrap();
+        let output = check_project(&tsgo, project.path(), "tsconfig.json");
+        assert_eq!(output.stderr, b"", "{}", output_text(&output));
+        let mut diagnostics: Vec<String> = std::str::from_utf8(&output.stdout)
+            .unwrap()
+            .lines()
+            .filter_map(|line| line.split_once(": error "))
+            .map(|(at, rest)| cstr!("{at} {}", rest.split(':').next().unwrap_or(rest)))
+            .collect();
+        diagnostics.sort();
+        assert_eq!(
+            diagnostics,
+            [
+                "src/GenericConcrete.vue(4,23) TS2345",
+                "src/LiteralKeysInvalid.vue(4,23) TS2345",
+                "src/MappedInvalid.vue(6,23) TS2345",
+                "src/MappedOpenInvalid.vue(6,23) TS2345",
+                "src/Unknown.vue(4,23) TS2345"
+            ],
+            "{}",
+            output_text(&output)
+        );
+        assert_eq!(output.status.code(), Some(2), "{}", output_text(&output));
+    }
 }

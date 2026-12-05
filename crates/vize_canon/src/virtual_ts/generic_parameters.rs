@@ -314,6 +314,26 @@ impl GenericParameters {
             .any(|parameter| parameter.constraint.is_some() && !parameter.dependent_constraint)
     }
 
+    /// Instantiate a declaration at its constraints rather than its defaults.
+    /// Dependent bounds cannot escape their parameter scope; callers choose
+    /// the fallback for an unconstrained parameter's admissible surface.
+    pub(crate) fn constraint_types<'a>(
+        &'a self,
+        unconstrained: &'a str,
+    ) -> impl Iterator<Item = &'a str> {
+        self.parameters.iter().map(move |parameter| {
+            if parameter.dependent_constraint {
+                "any"
+            } else {
+                parameter
+                    .constraint
+                    .as_ref()
+                    .and_then(|range| self.raw.get(range.clone()))
+                    .unwrap_or(unconstrained)
+            }
+        })
+    }
+
     pub(crate) fn parameter_names(&self) -> impl Iterator<Item = &str> {
         self.parameters
             .iter()

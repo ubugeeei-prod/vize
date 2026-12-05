@@ -1,0 +1,5 @@
+<script setup lang="ts" generic="T">
+defineSlots<{ default(props: { item: T }): unknown }>()
+defineProps<{ item: T }>()
+</script>
+<template><slot name="default" :item="item" /></template>

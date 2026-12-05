@@ -1,4 +1,4 @@
-//! An invalid indexed slot lookup starts before the navigable name text.
+//! A static name check has its own owner beside the navigable slot lookup.
 
 use std::path::Path;
 
@@ -11,15 +11,11 @@ const SOURCE: &str = include_str!(concat!(
 ));
 
 #[test]
-fn static_slot_access_has_a_diagnostic_owner_at_its_opening_parenthesis() {
+fn static_slot_name_check_has_a_diagnostic_only_owner_at_its_argument() {
     let result = generate_vue_content_mapper_transform(Path::new("Unknown.vue"), SOURCE)
         .expect("slot outlet transform");
-    let marker = "__vizeSlotOutlet(";
-    let access = result
-        .text
-        .find("__vizeSlotOutlet((undefined as unknown as $Slots)[\"nope\"])")
-        .expect("checked slot access")
-        + marker.len();
+    let marker = "__vizeCheckSlotName<$Slots>(";
+    let access = result.text.find(marker).expect("checked slot access") + marker.len();
     let name = SOURCE.find("name=\"nope\"").expect("authored name") + "name=\"".len();
     let owners: Vec<_> = result
         .mappings
@@ -35,7 +31,29 @@ fn static_slot_access_has_a_diagnostic_owner_at_its_opening_parenthesis() {
             name,
             "nope".len(),
             ContentMapperSpanKind::Atom as usize,
-            super::span_features::CONTENT_MAPPER_SPAN_FEATURES_ATOM,
+            0,
+        ])]
+    );
+    let lookup = result
+        .text
+        .find("__vizeSlotOutlet((undefined as unknown as $Slots)[\"nope\"])")
+        .expect("original slot navigation");
+    let lookup_name = lookup + result.text.get(lookup..).unwrap().find("nope").unwrap();
+    let navigation: Vec<_> = result
+        .mappings
+        .iter()
+        .filter(|span| span.0[0] == lookup_name)
+        .copied()
+        .collect();
+    assert_eq!(
+        navigation,
+        [ContentMapperSpan([
+            lookup_name,
+            4,
+            name,
+            4,
+            ContentMapperSpanKind::Verbatim as usize,
+            super::span_features::CONTENT_MAPPER_SPAN_FEATURES_ALL
         ])]
     );
     let ignored = result

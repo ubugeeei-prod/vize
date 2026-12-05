@@ -209,3 +209,24 @@ fn all_mapper_options_reuse_one_prepared_plan() {
         assert_eq!(super::preparation_count(false) - before, 1);
     }
 }
+
+#[test]
+fn constraint_types_ignore_authored_defaults_and_keep_open_parameters_admissible() {
+    for (raw, expected) in [
+        ("T", "any"),
+        ("T = { id: number }", "any"),
+        (
+            "T extends Record<string, unknown> = { id: number }",
+            "Record<string, unknown>",
+        ),
+        ("T, K extends keyof T", "any, any"),
+    ] {
+        assert_eq!(
+            GenericParameters::parse(raw)
+                .constraint_types("any")
+                .collect::<Vec<_>>()
+                .join(", "),
+            expected
+        );
+    }
+}
