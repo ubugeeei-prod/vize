@@ -2,10 +2,10 @@
   "version": 1,
   "id": "lsp/regression/call-hierarchy-declaration-range",
   "provenance": {
-    "fixCommit": "b611ef8e034a9c5e1657ed27b08bb11ac35a20e8",
+    "fixCommit": "b21c3eb48c85c0caa9b2b05a20867b0d1f3164c7",
     "witness": {
       "path": "crates/vize_maestro/src/ide/corsa_support/canonical/declaration_range/tests.rs",
-      "sha256": "2c1eb0f72d217b73d8a491ade8584cd2ee3bddfde93c74a776fb425037977e59"
+      "sha256": "351611d8107a814a04822851e861cc2c3a8faf7e605d2bf0e9eb6264bb00a15d"
     },
     "inputOrigin": "Exact authored four-SFC fixture from lsp-call-hierarchy-vue-exports.test.ts; both unopened/open cases fail on current source 463bb in official Full 47488310702 job 145575582857.",
     "contractOrigin": "Full call hierarchy function ranges are asserted by the consuming source-built stdio test and new Rust declaration mapping tests. The differential request checks the preserved authored definition selection only; it does not claim native parity or whole call hierarchy qualification."
