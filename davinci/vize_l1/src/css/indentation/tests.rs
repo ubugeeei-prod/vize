@@ -22,6 +22,19 @@ fn strings_inside_nested_blocks_are_visible_to_the_flat_token_stream() {
 }
 
 #[test]
+fn closing_a_block_does_not_hide_the_next_rules_string() {
+    check(
+        "a {}\nb { x: \"a\\\nb\"; }\nc {}",
+        &[
+            ("a {}", false),
+            ("b { x: \"a\\", false),
+            ("b\"; }", true),
+            ("c {}", false),
+        ],
+    );
+}
+
+#[test]
 fn comments_and_urls_do_not_create_fake_quoted_strings() {
     check(
         "/* \"`\\\ncomment */\na { x: url(http://x/\"`); }\np { color: red; }\n",
