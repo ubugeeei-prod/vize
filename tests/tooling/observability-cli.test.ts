@@ -71,3 +71,60 @@ test("health CLI keeps undecided schedules unknown without issue mutations", () 
     result.requests.every(({ path, method }) => method === "GET" && !path.includes("/issues")),
   );
 });
+
+test("health CLI pins diagnostic pages and the report link to the captured attempt across a rerun", () => {
+  const result = invoke(health, "health-attempt");
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /original-failure: Original step/);
+  assert.match(result.stdout, /original-timeout/);
+  assert.doesNotMatch(result.stdout, /newer-attempt/);
+  assert.match(result.stdout, /runs\/902\/attempts\/2/);
+  assert.deepEqual(
+    result.requests.filter(({ path }) => path.endsWith("/jobs")),
+    [
+      {
+        path: "/repos/fixture/repo/actions/runs/902/attempts/2/jobs",
+        query: "?per_page=30&page=1",
+        method: "GET",
+      },
+      {
+        path: "/repos/fixture/repo/actions/runs/902/attempts/2/jobs",
+        query: "?per_page=30&page=2",
+        method: "GET",
+      },
+    ],
+  );
+  assert.equal(result.requests.length, 7);
+  assert.ok(
+    result.requests.every(({ method, path }) => method === "GET" && !path.includes("/issues")),
+  );
+});
+
+test("health CLI keeps an unavailable captured attempt explicit without falling back to latest", () => {
+  const result = invoke(health, "health-attempt-missing");
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /job list unavailable/);
+  assert.match(result.stdout, /runs\/902\/attempts\/2/);
+  assert.doesNotMatch(result.stdout, /newer-attempt/);
+  assert.deepEqual(
+    result.requests.filter(({ path }) => path.endsWith("/jobs")),
+    [
+      {
+        path: "/repos/fixture/repo/actions/runs/902/attempts/2/jobs",
+        query: "?per_page=30&page=1",
+        method: "GET",
+      },
+    ],
+  );
+});
+
+test("health CLI rejects an invalid attempt without printing a partial report", () => {
+  const result = invoke(health, "health-attempt-invalid");
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /Invalid Actions attempt for run 902/);
+  assert.equal(result.stdout, "");
+  assert.equal(
+    result.requests.some(({ path }) => path.endsWith("/jobs")),
+    false,
+  );
+});

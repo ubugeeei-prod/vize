@@ -34,6 +34,12 @@ Required PR checks, full/nightly qualification, merge-group checks and release
 acceptance are separate evidence. A successful PR check alone does not establish
 full repository health.
 
+Failure details and links use the attempt captured with the run's conclusion.
+A concurrent rerun cannot replace those jobs with a later attempt's results.
+Unavailable attempt details stay explicit; the report does not fall back to
+the latest jobs. Invalid attempt metadata stops generation before a partial
+report is emitted.
+
 For an immediate report, dispatch the workflow from the Actions UI. A dispatch on
 `main` updates the report issue; another branch prints the report to its job summary.
 The workflow token has only contents/actions read and issues write permissions.
