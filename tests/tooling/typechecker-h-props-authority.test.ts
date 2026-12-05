@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { sha256 } from "../differential/harness.mjs";
 import { selectHPropsAuthority } from "../differential/typechecker-h-props.ts";
+import { selectFixHistoryAuthorities } from "../differential/typechecker-fix-history.ts";
 import {
   artDisplayPack,
   selectArtDiagnosticAuthority,
@@ -62,14 +63,21 @@ test("the 9855 successor selects the complete qualified row and preserves every 
     sha256(fs.readFileSync(path.join(root, pack, "cases.json"))),
     "9e5bb91fd64abba40ee30ad3555af02d3b06c521f5ae09eee780f67f0caa4819",
   );
-  for (const row of loaded.cases.filter((item) => item.pack !== pack)) {
-    const before = original(row);
-    const expected =
-      row.pack === artDisplayPack
+  const otherAuthorities = selectFixHistoryAuthorities(
+    root,
+    loaded.cases.map((row) => {
+      const before = original(row);
+      return row.pack === artDisplayPack
         ? selectArtDiagnosticAuthority(root, before)
         : row.pack === listenerEventPack
           ? selectListenerEventAuthority(root, before)
-          : before;
+          : row.pack === pack
+            ? selectHPropsAuthority(root, before)
+            : before;
+    }),
+  );
+  for (const row of loaded.cases.filter((item) => item.pack !== pack)) {
+    const expected = otherAuthorities.find((item) => item.id === row.id);
     assert.deepEqual(row, expected, `unrelated entire row remains unchanged: ${row.id}`);
   }
 });
