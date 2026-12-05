@@ -1,0 +1,51 @@
+# DO NOT EDIT. Generated from tools/ci/workflows/11-development-inventory/workflow.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+name: Development dependency inventory
+run-name: Dependency inventory @ ${{ github.sha }}
+on:
+  schedule:
+    - cron: 53 7 * * 2
+  workflow_dispatch: null
+  pull_request:
+    paths:
+      - .github/workflows/11-development-inventory.yml
+      - tools/ci/workflows/11-development-inventory/**
+      - tools/ci/commands/development-inventory.ts
+      - tools/support/security/development-inventory.ts
+      - tests/tooling/development-inventory.test.ts
+permissions:
+  contents: read
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+concurrency:
+  group: dependency-inventory-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  inventory:
+    name: Record complete dependency advisories
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@68f39c78aaf39be468cabd2afb09c162574c84af
+        with:
+          version: 1.8.0
+          node-version-file: package.json
+          cache: true
+          cache-save: false
+          run-install: false
+      - name: Install frozen dependencies
+        run: vp install --frozen-lockfile --prefer-offline
+      - name: Record advisory matches without changing the production gate
+        run: node tools/ci/commands/development-inventory.ts "$RUNNER_TEMP/dependency-inventory"
+      - name: Retain complete audit and source receipts
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: dependency-inventory-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dependency-inventory
+          if-no-files-found: ignore
+          retention-days: 30

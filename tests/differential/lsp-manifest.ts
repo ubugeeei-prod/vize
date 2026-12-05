@@ -165,6 +165,18 @@ export function loadLspManifest(manifestPath: string): LoadedLspManifest {
       requests = loadBindingOccurrences(packRoot, data, expected);
     } else if (data.id === "lsp/fix-history/document-link-module-resolution-original") {
       requests = loadModuleResolutionLinks(data, expected);
+    } else if (data.method.startsWith("$/")) {
+      assert(Array.isArray(expected) && expected.length > 0, "complete protocol errors required");
+      requests = (expected as LspFixture["requests"]).map((request) => {
+        assert((request.method ?? data.method).startsWith("$/"));
+        assert.deepEqual(
+          Object.keys(request).sort(),
+          request.method === undefined ? ["error", "params"] : ["error", "method", "params"],
+        );
+        assert(request.params !== null && typeof request.params === "object");
+        assert.deepEqual(request.error, { code: -32601, message: "Method not found" });
+        return request;
+      });
     } else if (data.method === "workspace/symbol") {
       assert(Array.isArray(expected) && expected.length === 2);
       requests = expected.map((value: unknown) => {

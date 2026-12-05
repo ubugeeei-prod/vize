@@ -13,8 +13,9 @@ l2	analysis	davinci/vize_l2/src/framework/vue/options.rs	1	15	0	0	0	0	0	0
 l2	analysis	davinci/vize_l2/src/framework/vue/options/class.rs	1	4	0	0	0	0	0	0
 l2	analysis	davinci/vize_l2/src/framework/vue/options/read.rs	1	14	0	0	0	0	0	0
 l2	analysis	davinci/vize_l2/src/framework/vue/options/read/returns.rs	1	2	0	0	0	0	0	0
-l2	analysis	davinci/vize_l2/src/framework/vue/setup.rs	1	6	0	0	0	0	0	0
+l2	analysis	davinci/vize_l2/src/framework/vue/setup.rs	1	7	0	0	0	0	0	0
 l2	analysis	davinci/vize_l2/src/framework/vue/setup/bindings.rs	1	8	0	0	0	0	0	0
+l2	analysis	davinci/vize_l2/src/framework/vue/setup/names.rs	1	1	1	1	0	0	0	0
 l2	analysis	davinci/vize_l2/src/framework/vue/setup/props.rs	1	6	0	0	0	0	0	0
 l2	-	davinci/vize_l2/src/file/region/native/pair.rs	0	0	0	0	1	2	0	0
 l2	analysis	davinci/vize_l2/src/lang/js/conditional/tests.rs	1	0	0	0	0	0	0	0

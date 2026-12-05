@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "lsp/regression/reserved-protocol-requests-20261205",
+  "provenance": {
+    "fixCommit": "c58d890c97f5a1389650a53b5101eafc119e2c54",
+    "witnessPath": "crates/vize_maestro/src/server/transport_tests.rs",
+    "witnessTest": "reserved_requests_return_method_not_found_and_keep_the_session_usable",
+    "inputOrigin": "Authored Vue editor session issuing an unsupported reserved request and a request-form cancellation",
+    "contractOrigin": "LSP 3.17 requires MethodNotFound for requests beginning with $/; complete error envelopes and subsequent shutdown must be retained"
+  },
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": false
+  },
+  "files": [
+    {
+      "source": "Protocol.vue.txt",
+      "runtimePath": "src/Protocol.vue",
+      "sha256": "24bce8d957d00c6313e794e03e22efa523204ea461cf4a3edb05ba17f5313cd2"
+    }
+  ],
+  "entry": "src/Protocol.vue",
+  "expected": {
+    "source": "responses.expected.json",
+    "sha256": "f69706adad8c36dd93bfdaa5a36f9a13b3ca999e4b0cbe2922156b9ef547d3a2"
+  },
+  "method": "$/unknownRequest",
+  "scope": "Reserved protocol request responses in an initialized Vue editor session; no native whole-product credit"
+}

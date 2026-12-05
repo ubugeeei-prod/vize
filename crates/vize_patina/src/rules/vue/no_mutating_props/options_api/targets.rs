@@ -38,10 +38,3 @@ fn member<'a>(
         deep = true;
     }
 }
-
-pub(super) fn object_assign(expression: &Expression<'_>) -> bool {
-    expression.get_member_expr().is_some_and(|member| {
-        member.static_property_name() == Some("assign")
-            && matches!(member.object().get_inner_expression(), Expression::Identifier(identifier) if identifier.name.as_str() == "Object")
-    })
-}

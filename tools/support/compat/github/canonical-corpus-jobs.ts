@@ -12,8 +12,10 @@ type Options = {
 
 type Run = { id: number; head_sha: string; check_suite_id: number };
 
-const visibilityAttempts = 10;
-const visibilityDelayMs = 1_000;
+// The API can serve a completed job with a mid-run step list for over 40 seconds.
+// Growing waits cover 142 seconds with the same ten reads.
+const visibilityDelaySeconds = [1, 2, 3, 5, 8, 13, 21, 34, 55];
+const visibilityAttempts = visibilityDelaySeconds.length + 1;
 const canonicalSteps = [
   "Plan canonical corpus identity",
   "Select and hydrate full fixture corpus",
@@ -154,7 +156,8 @@ export async function readCanonicalJobs(options: Options, run: Run) {
           if (hasCanonicalStepInventory(job)) return { ...job, canonicalCheck: check };
           attemptInventories.delete(job.run_attempt);
         }
-        if (attempt + 1 < visibilityAttempts) await sleep(visibilityDelayMs);
+        const seconds = visibilityDelaySeconds[attempt];
+        if (seconds !== undefined) await sleep(seconds * 1_000);
       }
       assert(job, "Missing canonical job");
       return { ...job, canonicalCheck: check };

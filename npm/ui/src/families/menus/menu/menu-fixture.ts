@@ -25,7 +25,7 @@ export type MenuLog = string[];
 export const MenuFixture = defineComponent({
   name: "MenuFixture",
   props: {
-    log: { type: Array as PropType<MenuLog>, default: () => [] },
+    onLog: { type: Function as PropType<(entry: string) => void>, default: () => {} },
     rootProps: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
     contentProps: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
     preventSelect: { type: Boolean, default: false },
@@ -34,7 +34,7 @@ export const MenuFixture = defineComponent({
     const size = ref<"small" | "large" | null>("small");
     const hidden = ref(false);
     const onSelect = (name: string) => (event: MenuSelectEvent) => {
-      props.log.push(`select:${name}`);
+      props.onLog(`select:${name}`);
       if (props.preventSelect) event.preventDefault();
     };
     return () =>
@@ -45,7 +45,7 @@ export const MenuFixture = defineComponent({
           {
             id: "actions",
             ...props.rootProps,
-            onOpenChange: (value: boolean) => props.log.push(`open:${value}`),
+            onOpenChange: (value: boolean) => props.onLog(`open:${value}`),
           },
           () => [
             h(MenuTrigger, null, () => "Actions"),
@@ -63,7 +63,7 @@ export const MenuFixture = defineComponent({
                   modelValue: hidden.value,
                   "onUpdate:modelValue": (value: boolean) => {
                     hidden.value = value;
-                    props.log.push(`hidden:${value}`);
+                    props.onLog(`hidden:${value}`);
                   },
                   closeOnSelect: false,
                 },
@@ -75,7 +75,7 @@ export const MenuFixture = defineComponent({
                   modelValue: size.value,
                   "onUpdate:modelValue": (value: "small" | "large" | null) => {
                     size.value = value;
-                    props.log.push(`size:${String(value)}`);
+                    props.onLog(`size:${String(value)}`);
                   },
                 },
                 () => [

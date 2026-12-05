@@ -207,10 +207,7 @@ fn unwrap_call_expression<'a>(expr: &'a Expression<'a>) -> Option<&'a CallExpres
 }
 
 fn call_name<'a>(call: &'a CallExpression<'a>) -> Option<&'a str> {
-    match &call.callee {
-        Expression::Identifier(id) => Some(id.name.as_str()),
-        _ => None,
-    }
+    vize_l2::framework::vue::direct_callee(call).map(|id| id.name.as_str())
 }
 
 fn argument_source(arg: &Argument<'_>, source: &str) -> String {

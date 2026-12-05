@@ -140,6 +140,11 @@ impl ConfigDocument {
             .or_else(|| self.0.experimentals.vapor_enabled().then_some(true))
     }
 
+    /// Props destructure mode before the compiler applies its reactive default.
+    pub fn compiler_props_destructure(&self) -> Option<crate::config::CompilerPropsDestructure> {
+        self.0.compiler.script.props_destructure
+    }
+
     /// Stable SSR selection when explicitly supplied.
     pub fn compiler_ssr(&self) -> Option<bool> {
         self.0.compiler.ssr

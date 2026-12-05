@@ -204,6 +204,49 @@ pub use setup::{
     SetupAnalysisIncomplete, SetupBinding, SetupBindingKind, SetupCheckpoint, SetupObserver,
 };
 
+/// A non-optional identifier call, ignoring only callee parentheses.
+///
+/// TypeScript assertions and non-null operators on the callee remain ordinary
+/// runtime expressions; only wrappers around the whole initializer use `unwrapTSNode`.
+#[must_use]
+pub fn direct_callee<'e, 'a>(
+    call: &'e oxc_ast::ast::CallExpression<'a>,
+) -> Option<&'e oxc_ast::ast::IdentifierReference<'a>> {
+    use oxc_ast::ast::Expression;
+    if call.optional {
+        return None;
+    }
+    let mut callee = &call.callee;
+    while let Expression::ParenthesizedExpression(paren) = callee {
+        callee = &paren.expression;
+    }
+    match callee {
+        Expression::Identifier(id) => Some(id),
+        _ => None,
+    }
+}
+
+/// The direct `defineProps` first argument of `withDefaults`.
+/// Only parentheses around that argument are transparent; TypeScript wrappers
+/// on this nested call are rejected by Vue rather than unwrapped.
+#[must_use]
+pub fn with_defaults_props<'e, 'a>(
+    call: &'e oxc_ast::ast::CallExpression<'a>,
+) -> Option<&'e oxc_ast::ast::CallExpression<'a>> {
+    use oxc_ast::ast::Expression;
+    if direct_callee(call)?.name != WITH_DEFAULTS {
+        return None;
+    }
+    let mut argument = call.arguments.first()?.as_expression()?;
+    while let Expression::ParenthesizedExpression(paren) = argument {
+        argument = &paren.expression;
+    }
+    let Expression::CallExpression(inner) = argument else {
+        return None;
+    };
+    (direct_callee(inner)?.name == DEFINE_PROPS).then_some(inner)
+}
+
 /// Vue's `unwrapTSNode`, plus the parentheses Babel does not retain.
 fn unwrap_ts<'e, 'a>(
     expression: &'e oxc_ast::ast::Expression<'a>,

@@ -11,6 +11,7 @@ use vize_l0::profile;
 mod html_scripts;
 pub(crate) mod native;
 mod prefilter;
+mod registered_modules;
 mod registry;
 mod sfc;
 pub(crate) use sfc::{
@@ -306,6 +307,26 @@ pub(crate) fn append_builtin_script_rules_for_source(
     offset: usize,
     result: &mut LintResult,
 ) {
+    append_script_rules_for_source(linter, source, offset, false, result);
+}
+
+/// Run configured module callbacks beside built-ins over the same source parse.
+pub(crate) fn append_module_script_rules_for_source(
+    linter: &Linter,
+    source: &str,
+    offset: usize,
+    result: &mut LintResult,
+) {
+    append_script_rules_for_source(linter, source, offset, true, result);
+}
+
+fn append_script_rules_for_source(
+    linter: &Linter,
+    source: &str,
+    offset: usize,
+    module: bool,
+    result: &mut LintResult,
+) {
     // Resolve the byte prefilters once. The previous three-pass flow scanned
     // the same source to decide whether any rule matched, whether an AST was
     // needed, and again before dispatching every rule. Presets grow over time,
@@ -314,7 +335,12 @@ pub(crate) fn append_builtin_script_rules_for_source(
     let matching: Vec<_> = active_builtin_script_rule_entries(linter, linter.vapor_mode)
         .filter(|entry| entry_may_match(linter, entry, &markers, result.filename.as_str()))
         .collect();
-    if matching.is_empty() {
+    let module_rules: Vec<_> = if module {
+        registered_modules::active(linter, source).collect()
+    } else {
+        Vec::new()
+    };
+    if matching.is_empty() && module_rules.is_empty() {
         return;
     }
 
@@ -322,15 +348,16 @@ pub(crate) fn append_builtin_script_rules_for_source(
     // A `.jsx` / `.tsx` module needs the JSX dialect: parsed without it, its
     // first element is a syntax error and every AST rule loses the file.
     let jsx_file = is_jsx_filename(result.filename.as_str());
-    let parsed = matching
-        .iter()
-        .any(|entry| resolved_rule(linter, entry).uses_ast())
-        .then(|| {
-            profile!(
-                "patina.script_rule.parse",
-                Parser::new(&allocator, source, script_source_type().with_jsx(jsx_file)).parse()
-            )
-        });
+    let needs_ast = !module_rules.is_empty()
+        || matching
+            .iter()
+            .any(|entry| resolved_rule(linter, entry).uses_ast());
+    let parsed = needs_ast.then(|| {
+        profile!(
+            "patina.script_rule.parse",
+            Parser::new(&allocator, source, script_source_type().with_jsx(jsx_file)).parse()
+        )
+    });
 
     for entry in matching {
         let rule = resolved_rule(linter, entry);
@@ -354,4 +381,12 @@ pub(crate) fn append_builtin_script_rules_for_source(
             result,
         );
     }
+    registered_modules::run(
+        linter,
+        &module_rules,
+        source,
+        offset,
+        parsed.as_ref(),
+        result,
+    );
 }

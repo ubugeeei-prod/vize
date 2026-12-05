@@ -11,6 +11,7 @@ use vize_l0::{SourceBlock, Span};
 pub mod bind;
 mod classes;
 mod empty;
+mod indentation;
 pub mod lang;
 mod list;
 pub mod nesting;
@@ -18,6 +19,7 @@ mod parser;
 mod structure;
 pub use classes::AuthoredClasses;
 pub use empty::EmptyClassStyle;
+pub use indentation::{CssIndentLine, CssIndentLines};
 pub use list::SimpleClassListStyle;
 pub use structure::{StyleCode, StyleComment, StyleNode, StyleNodeKind, StyleSheet};
 

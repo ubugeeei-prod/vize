@@ -58,10 +58,11 @@ fn imported_component_precedes_same_name_prop_in_complete_result() {
     let descriptor_options = SfcParseOptions::default();
     let options = SfcCompileOptions {
         script: ScriptCompileOptions {
+            props_destructure: vize_atelier_sfc::PropsDestructure::False,
             is_ts: true,
             ..ScriptCompileOptions::default()
         },
-        ..SfcCompileOptions::default()
+        ..fixture_options::archived_compile_options()
     };
     fixture_options::validate(
         &serde_json::from_str(IMPORT_OPTIONS).expect("valid immutable option reference"),
@@ -106,10 +107,11 @@ fn scoped_css_bind_keeps_complete_result_including_css() {
     let options = SfcCompileOptions {
         scope_id: Some("test".into()),
         script: ScriptCompileOptions {
+            props_destructure: vize_atelier_sfc::PropsDestructure::False,
             id: Some("src/Box.vue".into()),
             ..ScriptCompileOptions::default()
         },
-        ..SfcCompileOptions::default()
+        ..fixture_options::archived_compile_options()
     };
     fixture_options::validate(
         &serde_json::from_str(CSS_OPTIONS).expect("valid immutable option reference"),
@@ -137,7 +139,7 @@ fn dynamic_loop_ref_keeps_complete_separate_template_result() {
         filename: "CascaderPanel.vue".into(),
         ..SfcParseOptions::default()
     };
-    let options = SfcCompileOptions::default();
+    let options = fixture_options::archived_compile_options();
     fixture_options::validate(
         &serde_json::from_str(LOOP_OPTIONS).expect("valid immutable option reference"),
         &descriptor_options,
@@ -176,7 +178,7 @@ fn dynamic_loop_ref_keeps_complete_separate_template_result() {
 #[test]
 fn computed_component_unref_keeps_complete_result() {
     let descriptor_options = SfcParseOptions::default();
-    let options = SfcCompileOptions::default();
+    let options = fixture_options::archived_compile_options();
     fixture_options::validate(
         &serde_json::from_str(UNREF_OPTIONS).expect("valid immutable option reference"),
         &descriptor_options,
@@ -202,7 +204,7 @@ fn computed_component_unref_keeps_complete_result() {
 #[test]
 fn custom_directive_children_keep_complete_patch_result() {
     let descriptor_options = SfcParseOptions::default();
-    let options = SfcCompileOptions::default();
+    let options = fixture_options::archived_compile_options();
     fixture_options::validate(
         &serde_json::from_str(DIRECTIVE_OPTIONS).expect("valid immutable option reference"),
         &descriptor_options,

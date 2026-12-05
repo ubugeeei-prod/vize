@@ -1,0 +1,2 @@
+const Vue = { defineComponent: otherFactory }
+export default Vue.defineComponent({ props: { open: Boolean }, setup(props) { return () => <button onClick={() => { props.open = false }} /> } })

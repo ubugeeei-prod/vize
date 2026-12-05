@@ -1,7 +1,7 @@
 use super::{block_indent, opening_tag, write_attr, write_authored_attrs, write_remaining_attrs};
 use crate::{error::FormatError, options::FormatOptions, script};
+use vize_l0::Allocator;
 use vize_l0::string_builder::TextBuf;
-use vize_l0::{Allocator, ToCompactString};
 
 pub(super) fn write_script_block(
     output: &mut TextBuf,
@@ -20,20 +20,25 @@ pub(super) fn write_script_block(
     );
     let trimmed = content.trim();
     let source_type = script::source_type_for_script_lang(block.lang());
-    let formatted_content = script::format_sfc_script_content_stable(
-        trimmed,
-        options,
-        allocator,
-        source_type,
-        sort_imports,
-    )
-    .unwrap_or_else(|_| {
-        if options.vue_indent_script_and_style {
-            block_indent::kept_block_body(content)
-        } else {
-            trimmed.to_compact_string()
-        }
-    });
+    let is_script = source_type.is_some();
+    let formatted_content = source_type
+        .and_then(|source_type| {
+            script::format_sfc_script_content_stable(
+                trimmed,
+                options,
+                allocator,
+                source_type,
+                sort_imports,
+            )
+            .ok()
+        })
+        .unwrap_or_else(|| {
+            if is_script {
+                block_indent::kept_block_body(content, options.newline_string())
+            } else {
+                block_indent::kept_plain_body(content, options.newline_string())
+            }
+        });
 
     if let Some(opening_tag) = &opening_tag {
         opening_tag::write_raw(output, opening_tag);
@@ -59,7 +64,12 @@ pub(super) fn write_script_block(
     output.push_str(options.newline_string());
 
     if options.vue_indent_script_and_style {
-        block_indent::write_indented_block(
+        let write_indented = if is_script {
+            block_indent::write_indented_block
+        } else {
+            block_indent::write_indented_plain_block
+        };
+        write_indented(
             output,
             &formatted_content,
             options.indent_str(),

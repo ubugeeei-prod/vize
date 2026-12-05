@@ -27,7 +27,7 @@ Case {
 }
 Template {
     errors: [],
-    preamble: "import { renderSlot as _renderSlot, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, renderList as _renderList } from \"vue\"\n",
-    code: "export function render(_ctx, _cache) {\n  return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(compList, ([fullPath, Comp]) => {\n    return (_openBlock(), _createElementBlock(\"div\", {\n      key: fullPath,\n      class: \"size-full\"\n    }, [\n      _renderSlot(_ctx.$slots, \"default\", { fullPath: fullPath, Comp: Comp })\n    ]))\n  }), 128 /* KEYED_FRAGMENT */))\n}",
+    preamble: "import { withDirectives as _withDirectives, renderSlot as _renderSlot, openBlock as _openBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, renderList as _renderList, vShow as _vShow } from \"vue\"\n",
+    code: "export function render(_ctx, _cache) {\n  return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(compList, ([fullPath, Comp]) => {\n    return _withDirectives((_openBlock(), _createElementBlock(\"div\", {\n      key: fullPath,\n      class: \"size-full\"\n    }, [\n      _renderSlot(_ctx.$slots, \"default\", { fullPath: fullPath, Comp: Comp })\n    ])), [\n      [_vShow, fullPath === currRoute.fullPath]\n    ])\n  }), 128 /* KEYED_FRAGMENT */))\n}",
     map: None,
 }

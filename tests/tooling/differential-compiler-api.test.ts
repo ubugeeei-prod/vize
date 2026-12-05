@@ -89,7 +89,7 @@ function attempts(value = packet()) {
   return [observation, structuredClone(observation)];
 }
 
-void test("compiler successor chain preserves the five stale-baseline drifts exactly", () => {
+void test("compiler successor chain preserves every authenticated stale-reference drift exactly", () => {
   const successorIds = loaded.cases
     .filter((fixture) => fixture.currentReference)
     .map((fixture) => fixture.id);
@@ -99,22 +99,25 @@ void test("compiler successor chain preserves the five stale-baseline drifts exa
     "compiler/sfc/dual-script-inline-type-only-imports",
     "compiler/sfc/separate-template-authored-render-binding",
     "compiler/sfc/invalid-template-expression-diagnostic",
+    "compiler/sfc/props-default-type-diagnostic",
   ]);
   const stale = structuredClone(packet());
   for (const [index, fixture] of loaded.cases.entries()) {
     if (!fixture.currentReference) continue;
     const predecessor = fixture.referenceHistory?.at(-1) ?? fixture.reference;
-    stale.cases[index].result = JSON.parse(
-      fs.readFileSync(path.join(root, predecessor.path), "utf8"),
-    );
+    const previous = JSON.parse(fs.readFileSync(path.join(root, predecessor.path), "utf8"));
+    stale.cases[index].result =
+      fixture.id === "compiler/sfc/props-default-type-diagnostic"
+        ? previous.compileResult
+        : previous;
   }
   const rows = compilerApiRows(loaded, attempts(stale), null);
   assert.deepEqual(
     rows.filter((row) => row.legacy.verdict === "baseline-drift").map((row) => row.id),
     successorIds,
   );
-  assert.equal(rows.filter((row) => row.legacy.verdict === "baseline-drift").length, 5);
-  assert.equal(rows.filter((row) => row.legacy.verdict === "matched-reference").length, 5);
+  assert.equal(rows.filter((row) => row.legacy.verdict === "baseline-drift").length, 6);
+  assert.equal(rows.filter((row) => row.legacy.verdict === "matched-reference").length, 4);
 });
 
 void test("imported component custody advances only the authenticated setup bracket read", () => {

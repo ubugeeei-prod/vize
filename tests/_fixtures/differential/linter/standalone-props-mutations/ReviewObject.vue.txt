@@ -1,0 +1,17 @@
+<script>
+function unrelated(Object) {}
+export default {
+  props: ['state'],
+  created() {
+    Object.assign(this.state, { count: 1 })
+    const later = () => Object.assign(this.state, { count: 2 })
+    const shadowed = (Object) => Object.assign(this.state, { count: 5 })
+  },
+  methods: {
+    copy(Object) {
+      Object.assign(this.state, { count: 3 })
+      this.state = { count: 4 }
+    }
+  }
+}
+</script>

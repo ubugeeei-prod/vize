@@ -1,0 +1,59 @@
+# DO NOT EDIT. Generated from tools/ci/workflows/03-vite-filter/workflow.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+name: Benchmark - Vite request filters
+on:
+  pull_request:
+    paths:
+      - npm/builder/vite/src/utils/filter.ts
+      - npm/builder/vite/src/utils-filter.test.ts
+      - tools/benchmarks/scripts/vite-filter-paired.ts
+      - tools/ci/workflows/03-vite-filter/**
+      - .github/workflows/03-vite-filter.yml
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Exact base commit
+        type: string
+        required: true
+      head:
+        description: Exact head commit
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: vite-filter-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+jobs:
+  measure:
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 15
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || inputs.head }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - name: Verify exact sources and retain their identities
+        run: node tools/benchmarks/scripts/vite-filter-sources.ts
+      - name: Check filter behavior
+        run: node --test npm/builder/vite/src/utils-filter.test.ts
+      - name: Measure alternating fresh-process requests and separate CPU profiles
+        run: node tools/benchmarks/scripts/vite-filter-paired.ts --actions
+      - name: Retain every sample, full result packets and CPU profiles
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: vite-filter-${{ github.run_id }}
+          path: |-
+            ${{ runner.temp }}/filter-results/
+            ${{ runner.temp }}/filter-sources/
+          if-no-files-found: error
+          retention-days: 90

@@ -63,7 +63,7 @@ overrides {
   esbuild = "0.28.1"
   `fast-uri` = "3.1.9"
   `glob@>=9.0.0 <14.0.6` = "14.0.6"
-  `cross-spawn@>=7.0.0 <7.1.0` = "7.1.0"
+  `cross-spawn@>=7.0.0 <7.1.1` = "7.1.1"
   `vite-plus@1.5.0` = "1.5.1"
   `glob>minimatch` = "11.0.10"
   h3 = "1.15.11"

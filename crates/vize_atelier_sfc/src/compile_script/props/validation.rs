@@ -13,6 +13,46 @@ use crate::types::SfcError;
 use super::runtime_type::resolve_prop_js_type;
 use super::text_resolve::extract_prop_types_from_type_with_context;
 
+pub(crate) fn validate_props_destructure_mode(
+    facts: &crate::script::ScriptAnalysisFacts,
+    block_start: usize,
+    source: &str,
+    prepared_runs: Option<&crate::module_map::Runs>,
+) -> Result<(), SfcError> {
+    let diagnostic = if let Some(span) = facts.invalid_with_defaults {
+        Some((
+            span,
+            "withDefaults' first argument must be a defineProps call.",
+            "WITH_DEFAULTS_DEFINE_PROPS",
+        ))
+    } else if facts.props_destructure == crate::types::PropsDestructure::Error {
+        facts.props_destructure_span.map(|span| {
+            (
+                span,
+                "Props destructure is explicitly prohibited via config.",
+                "PROPS_DESTRUCTURE_PROHIBITED",
+            )
+        })
+    } else {
+        None
+    };
+    if let Some((span, message, code)) = diagnostic {
+        let start = prepared_runs
+            .and_then(|runs| runs.lookup(span.start as usize))
+            .unwrap_or(block_start + span.start as usize);
+        let end = prepared_runs
+            .and_then(|runs| runs.lookup((span.end as usize).saturating_sub(1)))
+            .map(|last| last + 1)
+            .unwrap_or(block_start + span.end as usize);
+        return Err(SfcError {
+            message: message.into(),
+            code: Some(code.into()),
+            loc: Some(block_location_for_span(source, start, end)),
+        });
+    }
+    Ok(())
+}
+
 mod macro_scope;
 pub use macro_scope::script_setup_has_semantic_validator_candidates;
 pub(crate) use macro_scope::{
@@ -63,7 +103,13 @@ pub fn validate_script_setup_semantics_with_parses(
     }
     with_shared_parse(parses, script_setup_content, SourceType::ts(), |parsed| {
         let mut ctx = ScriptCompileContext::new(script_setup_content);
-        ctx.analyze_program(&parsed.program, script_setup_content);
+        let facts = ctx.analyze_for_target(
+            Some(&parsed.program),
+            script_setup_content,
+            false,
+            crate::types::PropsDestructure::True,
+        );
+        validate_props_destructure_mode(&facts, block_start, sfc_source, None)?;
         validate_macro_scope_references_in_program(&ctx, &parsed.program, block_start, sfc_source)?;
         validate_props_destructure_default_types(&ctx, block_start, sfc_source)
     })
@@ -129,11 +175,11 @@ fn props_destructure_default_span(
             let BindingPattern::ObjectPattern(obj_pat) = &decl.id else {
                 continue;
             };
-            let is_define_props = matches!(
-                &decl.init,
-                Some(Expression::CallExpression(call))
-                    if matches!(&call.callee, Expression::Identifier(id) if id.name == "defineProps")
-            );
+            let is_define_props = decl.init.as_ref().is_some_and(|init| matches!(
+                init.get_inner_expression(),
+                Expression::CallExpression(call)
+                    if vize_l2::framework::vue::direct_callee(call).is_some_and(|id| id.name == "defineProps")
+            ));
             if !is_define_props {
                 continue;
             }

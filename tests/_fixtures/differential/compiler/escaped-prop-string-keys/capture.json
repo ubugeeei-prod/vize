@@ -1,0 +1,49 @@
+{
+  "schema": "vize.escaped-prop-string-keys.capture",
+  "version": 1,
+  "productionRevision": "d7ecab996c13b1bea9eafb76545fed1f3a2d46c1",
+  "observerSource": "crates/vize_atelier_sfc/tests/escaped_prop_fixture.rs",
+  "observerSha256": "214735964f3287c8099634f7264f7de045282ee423423cee06a6041edb9f9aae",
+  "inputSha256": "c15a37b4d99ea2facc684b464a8f4bd3fac84e8df9af8519199e8260cc388848",
+  "toolchain": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: aarch64-apple-darwin\nrelease: 1.100.0\nLLVM version: 23.1.5\n",
+  "command": [
+    "cargo",
+    "+1.100.0",
+    "test",
+    "--locked",
+    "-p",
+    "vize_atelier_sfc",
+    "--test",
+    "escaped_prop_fixture"
+  ],
+  "captureEnvironment": {
+    "VIZE_GOLDEN_CAPTURE": "/private/tmp/vize-escaped-prop-string-confirmed-20261205",
+    "CARGO_TARGET_DIR": "/private/tmp/vize-escaped-prop-keys-target-20261205",
+    "CARGO_BUILD_JOBS": "4",
+    "CARGO_INCREMENTAL": "0"
+  },
+  "status": 0,
+  "logSha256": "817af986ae44ef13c1cdd6e0fb6e1b0fade563a00dfad24cc632c517054c77cc",
+  "outputs": {
+    "module.expected.txt": "996c851e1ca39390e51833dcdfc2bc53326734ae90b473a7baee33bbe3b4a950",
+    "result.expected.json": "b9cc47904b2ab1a8562260e0e072ac750c40d6348d1e1195a37e572ba8707563"
+  },
+  "baseline": {
+    "productionRevision": "9c51bffef517f75d4cc92010781a633377960fc6",
+    "worktree": "/private/tmp/vize-script-binding-base-20261205",
+    "trackedProductSourceChanged": false,
+    "observerSource": "crates/vize_atelier_sfc/tests/escaped_prop_baseline_capture.rs",
+    "observerSha256": "f797c7cb7ae0ad69d6043781ed2c1c77f6b39c52f37dd7bd39d6ee955d7696cc",
+    "status": 0,
+    "originalResult": "Err / SCRIPT_SETUP_ANALYSIS",
+    "observationSha256": "75486339b21b0317e149e6ebda875324d140ce0974179617f6ea094035f56e3c",
+    "logSha256": "04957a9d4eec1de9e1557923760ac58c0f2a349f6ace7a470a8846ea9f4995eb",
+    "target": "/private/tmp/vize-script-binding-baseline-fresh-target-20261205",
+    "targetOnlyUsedByThisBaselineWorktree": true
+  },
+  "limitations": [
+    "The new observer and fixed input were added locally beside the named production source; this is bounded functional evidence, not an exact-commit hosted qualification.",
+    "Golden bytes come from the actual complete SFC result. Original baseline refusal is serialized completely, not replaced by an invented before module.",
+    "Test-profile targets are isolated by source worktree. No local timing, shipping-profile or whole-native-admission claim is made."
+  ]
+}

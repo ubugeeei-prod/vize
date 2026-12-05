@@ -5,33 +5,30 @@ use super::SetupBindingKind;
 use oxc_ast::ast::{CallExpression, Expression, VariableDeclarationKind};
 
 fn is_callee(call: &CallExpression<'_>, name: &str) -> bool {
-    matches!(&call.callee, Expression::Identifier(id) if id.name == name)
+    super::super::super::direct_callee(call).is_some_and(|id| id.name == name)
 }
 
 pub(super) fn is_const_macro_call(call: &CallExpression<'_>) -> bool {
-    matches!(&call.callee, Expression::Identifier(id) if matches!(
-        lookup(id.name.as_str()).map(|row| row.kind),
-        Some(
-            MacroKind::DefineProps
-                | MacroKind::DefineEmits
-                | MacroKind::WithDefaults
-                | MacroKind::DefineSlots
+    super::super::super::direct_callee(call).is_some_and(|id| {
+        matches!(
+            lookup(id.name.as_str()).map(|row| row.kind),
+            Some(
+                MacroKind::DefineProps
+                    | MacroKind::DefineEmits
+                    | MacroKind::WithDefaults
+                    | MacroKind::DefineSlots
+            )
         )
-    ))
+    })
 }
 
-/// `defineProps()` or `withDefaults(defineProps(), ...)`, through TS wrappers.
+/// A reactive `defineProps()` destructure, through initializer TS wrappers.
+/// `withDefaults` deliberately keeps ordinary captured JavaScript locals.
 pub(super) fn destructures_props(init: &Expression<'_>) -> bool {
     let Expression::CallExpression(call) = unwrap_ts(init) else {
         return false;
     };
     is_callee(call, super::super::super::DEFINE_PROPS)
-        || (is_callee(call, super::super::super::WITH_DEFAULTS)
-            && matches!(
-                call.arguments.first(),
-                Some(oxc_ast::ast::Argument::CallExpression(inner))
-                    if is_callee(inner, super::super::super::DEFINE_PROPS)
-            ))
 }
 
 /// The call an initializer evaluates to, through TS wrappers and parentheses.

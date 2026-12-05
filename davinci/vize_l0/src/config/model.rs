@@ -26,11 +26,12 @@ use self::{compiler::RawCompilerConfig, experimentals::RawExperimentalsConfig, v
 use serde::{Deserialize, Serialize};
 
 use crate::{String, dialect::VueDialect};
-pub use compiler::{JsxCompat, JsxMode};
+pub use compiler::{CompilerPropsDestructure, JsxCompat, JsxMode};
 pub(crate) use entries::RawConfigEntry;
 pub use entries::{
-    CompilerConfigEntry, ConfigEntryFiles, ConfigEntryIgnore, LinterConfigEntry, LinterConfigPlan,
-    LinterConfigPlanWithConfigRuleOptions, LinterConfigPlanWithRuleOptions, ResolvedLinterConfig,
+    CompilerConfigEntry, CompilerConfigEntryWithScript, ConfigEntryFiles, ConfigEntryIgnore,
+    LinterConfigEntry, LinterConfigPlan, LinterConfigPlanWithConfigRuleOptions,
+    LinterConfigPlanWithRuleOptions, ResolvedLinterConfig,
     ResolvedLinterConfigWithConfigRuleOptions,
 };
 pub use experimentals::ConfigExperimentalVueFlags;
