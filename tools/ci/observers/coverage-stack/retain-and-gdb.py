@@ -51,7 +51,7 @@ text = text.replace('@ENV_COMPARISON_PATH@', repr(str(root / 'inferior-environme
 text = text.replace('@EXPECTED_LIMITS_PATH@', repr(str(root / 'original-process-limits.txt')))
 script = root / 'actual-first-original-signal.gdb'
 script.write_text(text)
-command = ['gdb', '--batch', '--nx', '--return-child-result', '-x', str(script), '--args', str(program), *arguments]
+command = ['/usr/bin/gdb', '--batch', '--nx', '--return-child-result', '-x', str(script), '--args', str(program), *arguments]
 (root / 'debugger-argv.json').write_text(json.dumps(command, indent=2) + '\n')
 with (root / 'gdb-first-invocation.raw.log').open('wb') as log:
     result = subprocess.run(command, env=original_environment, stdout=log, stderr=subprocess.STDOUT)

@@ -38,8 +38,12 @@ jobs:
           mkdir -p "$observer_dir"
           cp .coverage-stack-driver/tools/ci/observers/coverage-stack/retain-and-gdb.py "$observer_dir/"
           cp .coverage-stack-driver/tools/ci/observers/coverage-stack/first-original-signal.gdb "$observer_dir/"
+          cp .coverage-stack-driver/tools/ci/observers/coverage-stack/prepare-gdb-new-packages.py "$observer_dir/"
           git -C .coverage-stack-driver rev-parse HEAD > "$observer_dir/driver-sha.txt"
-          sha256sum "$observer_dir/retain-and-gdb.py" "$observer_dir/first-original-signal.gdb" > "$observer_dir/driver-files.sha256"
+          sha256sum "$observer_dir/retain-and-gdb.py" "$observer_dir/first-original-signal.gdb" "$observer_dir/prepare-gdb-new-packages.py" > "$observer_dir/driver-files.sha256"
+      - name: Provision only signed official Ubuntu GDB and missing new dependencies
+        shell: bash
+        run: python3 "$RUNNER_TEMP/coverage-stack-driver/prepare-gdb-new-packages.py"
       - name: Check out the exact first failing Full source
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -55,8 +59,8 @@ jobs:
           git rev-parse HEAD HEAD^{tree} > "$observer_dir/source-identity.txt"
           git ls-tree -r HEAD -- Cargo.toml Cargo.lock rust-toolchain.toml .cargo .config/nextest.toml crates davinci > "$observer_dir/source-object-inventory.txt"
           ulimit -a > "$observer_dir/original-job-limits.txt"
-          gdb --version > "$observer_dir/gdb-version.txt"
-          gdb --batch --nx --return-child-result -ex 'python import gdb, hashlib, json; print("GDB_PYTHON_AVAILABLE")' -ex 'catch signal SIGSEGV SIGABRT' > "$observer_dir/gdb-prerequisite.raw.log" 2>&1
+          /usr/bin/gdb --version > "$observer_dir/gdb-version.txt"
+          /usr/bin/gdb --batch --nx -ex 'python import gdb, hashlib, json; print("GDB_PYTHON_AVAILABLE")' -ex 'catch signal SIGSEGV SIGABRT' > "$observer_dir/gdb-prerequisite.raw.log" 2>&1
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
         with:
           version: 1.8.0
@@ -120,9 +124,18 @@ jobs:
         if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: original-coverage-stack-${{ matrix.case }}-11dcbf54-${{ github.run_id }}-${{ github.run_attempt }}
+          name: original-coverage-stack-metadata-${{ matrix.case }}-11dcbf54-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/coverage-stack-driver/
+            !${{ runner.temp }}/coverage-stack-driver/**/*.elf
             ${{ runner.temp }}/source-coverage-native-syntax/
           if-no-files-found: error
+          retention-days: 14
+      - name: Retain the actual original instrumented image separately
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: original-coverage-stack-image-${{ matrix.case }}-11dcbf54-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/coverage-stack-driver/**/original-instrumented-test.elf
+          if-no-files-found: warn
           retention-days: 14
