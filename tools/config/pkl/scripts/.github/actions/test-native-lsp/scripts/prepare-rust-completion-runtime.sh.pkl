@@ -1,0 +1,13 @@
+amends "../../../../../../../ci/lib/ShellScript.pkl"
+
+interpreter = "bash"
+
+commands {
+  #"""
+  test -f "$RUNNER_TEMP/native-lsp-provider/node_modules/vue/package.json"
+  if [[ ! -e playground/node_modules/vue && ! -e node_modules/vue ]]; then
+    ln -s "$RUNNER_TEMP/native-lsp-provider/node_modules/vue" node_modules/vue
+  fi
+  node tools/support/compat/github/full-rust-runtime.ts
+  """#
+}
