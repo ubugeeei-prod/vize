@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use super::super::{ContentMapperSpanKind, generate_vue_content_mapper_transform};
+use super::{ContentMapperSpanKind, generate_vue_content_mapper_transform};
 use crate::batch::ContentMapperSpan;
 
 #[test]
@@ -39,7 +39,7 @@ fn payload_opening_braces_keep_their_tag_owner_beside_attribute_mappings() {
                 tag,
                 4,
                 ContentMapperSpanKind::Atom as usize,
-                super::super::span_features::CONTENT_MAPPER_SPAN_FEATURES_ATOM,
+                super::span_features::CONTENT_MAPPER_SPAN_FEATURES_ATOM,
             ])],
             "the diagnostic anchor survives normalization: {attributes}"
         );
