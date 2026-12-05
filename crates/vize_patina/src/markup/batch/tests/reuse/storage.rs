@@ -283,3 +283,5 @@ fn wide_boundaries_are_owned_only_after_the_compact_limit() {
     let wide = [0, 1, 2, limit, limit + 1];
     assert_eq!(wide_ends(wide).as_deref(), Some(&wide));
 }
+
+mod cache;

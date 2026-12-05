@@ -34,7 +34,7 @@ impl Linter {
                         filename,
                         &L2Markup::from_tsrx_artifact(region.artifact()),
                         None,
-                        batch.get_or_insert_with(|| MarkupRules::new(&rules)),
+                        MarkupRules::get_or_insert(&mut batch, &rules),
                     );
                     diagnostics.append(result.diagnostics);
                 }

@@ -208,7 +208,7 @@ impl Linter {
                     if rules.is_empty() {
                         continue;
                     }
-                    let rules = batch.get_or_insert_with(|| MarkupRules::new(rules));
+                    let rules = MarkupRules::get_or_insert(batch, rules);
                     let markup_result = match &markup {
                         Some(markup) => self
                             .lint_markup_l2(&allocator, source, filename, markup, analysis, rules),

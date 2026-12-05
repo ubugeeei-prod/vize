@@ -95,6 +95,43 @@ pub struct MarkupRules<'r> {
 impl<'r> MarkupRules<'r> {
     /// Rules in rank order; hooks forward in slice order.
     pub fn new(rules: &'r [RankedMarkupRule<'r>]) -> Self {
+        let mut batch = Self::empty(rules);
+        batch.initialize();
+        batch
+    }
+
+    /// Initialize a private per-input cache only at its first visited root.
+    pub(crate) fn get_or_insert<'c>(
+        cache: &'c mut Option<Self>,
+        rules: &'r [RankedMarkupRule<'r>],
+    ) -> &'c Self {
+        match cache {
+            Some(batch) => batch,
+            None => {
+                let batch = cache.insert(Self::empty(rules));
+                batch.initialize();
+                batch
+            }
+        }
+    }
+
+    fn empty(rules: &'r [RankedMarkupRule<'r>]) -> Self {
+        Self {
+            rules,
+            inline: SmallVec::new(),
+            overflow: Box::default(),
+            elements_end: 0,
+            attributes_end: 0,
+            text_end: 0,
+            interpolations_end: 0,
+            directives_end: 0,
+            wide_ends: None,
+            state: CallbackState::new(false, false, false),
+        }
+    }
+
+    fn initialize(&mut self) {
+        let rules = self.rules;
         let mut counts = CallbackCounts::default();
         let mut requires_original_element_syntax = false;
         let mut requires_original_listener_syntax = false;
@@ -115,37 +152,31 @@ impl<'r> MarkupRules<'r> {
             compact_directives,
         ] = ends.map(|end| end as CallbackOffset);
         let first = rules.first().filter(|_| total != 0);
-        let mut batch = Self {
-            rules,
-            inline: SmallVec::new(),
-            overflow: first
-                .map(|entry| {
-                    vec![entry; total.saturating_sub(CALLBACK_INLINE_CAPACITY)].into_boxed_slice()
-                })
-                .unwrap_or_default(),
-            elements_end: compact_elements,
-            attributes_end: compact_attributes,
-            text_end: compact_text,
-            interpolations_end: compact_interpolations,
-            directives_end: compact_directives,
-            wide_ends,
-            state: CallbackState::new(
-                has_bindings,
-                requires_original_element_syntax,
-                requires_original_listener_syntax,
-            ),
-        };
+        self.overflow = first
+            .map(|entry| {
+                vec![entry; total.saturating_sub(CALLBACK_INLINE_CAPACITY)].into_boxed_slice()
+            })
+            .unwrap_or_default();
+        self.elements_end = compact_elements;
+        self.attributes_end = compact_attributes;
+        self.text_end = compact_text;
+        self.interpolations_end = compact_interpolations;
+        self.directives_end = compact_directives;
+        self.wide_ends = wide_ends;
+        self.state = CallbackState::new(
+            has_bindings,
+            requires_original_element_syntax,
+            requires_original_listener_syntax,
+        );
         if let Some(entry) = first {
-            // Initialize only live slots through a mutable receiver; avoid
-            // returning an inline SmallVec through Option before construction.
-            batch
-                .inline
+            // Initialize the live prefix in its existing destination before
+            // filling the disjoint callback ranges in source order.
+            self.inline
                 .resize(total.min(CALLBACK_INLINE_CAPACITY), entry);
         }
-        batch.populate_callbacks(ends);
+        self.populate_callbacks(ends);
         #[cfg(test)]
-        tests::record_construction(&batch);
-        batch
+        tests::record_construction(self);
     }
 
     #[inline]
