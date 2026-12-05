@@ -3,11 +3,11 @@ import type { NuxtLintConfigAddon } from "./lint/addons";
 
 declare module "nuxt/schema" {
   interface NuxtConfig {
-    vize?: Partial<VizeNuxtOptions>;
+    vize?: Partial<VizeNuxtOptions> | false;
   }
 
   interface NuxtOptions {
-    vize?: Partial<VizeNuxtOptions>;
+    vize?: Partial<VizeNuxtOptions> | false;
   }
 
   interface NuxtHooks {
@@ -17,11 +17,11 @@ declare module "nuxt/schema" {
 
 declare module "@nuxt/schema" {
   interface NuxtConfig {
-    vize?: Partial<VizeNuxtOptions>;
+    vize?: Partial<VizeNuxtOptions> | false;
   }
 
   interface NuxtOptions {
-    vize?: Partial<VizeNuxtOptions>;
+    vize?: Partial<VizeNuxtOptions> | false;
   }
 
   interface NuxtHooks {
