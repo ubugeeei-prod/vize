@@ -17,7 +17,7 @@ pub(crate) fn map_canonical_declaration_location(
         match uri_index::matching_document(ctx.state, document, uri.as_str())? {
             IndexedDocument::Primary => (
                 &document.source_uri,
-                ctx.content.as_ref(),
+                ctx.content.as_str(),
                 &document.virtual_result,
             ),
             IndexedDocument::Dependency(dependency) => (
