@@ -29,6 +29,7 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           ref: ${{ github.workflow_sha }}
+          path: .diagnostic-driver
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: /tools/qa/lsp-unparsed-phase/
@@ -37,12 +38,19 @@ jobs:
         run: |
           [[ "$QA_EXPECTED_SOURCE" =~ ^[0-9a-f]{40}$ ]]
           mkdir -p "$RUNNER_TEMP/unparsed-phase-driver"
-          cp tools/qa/lsp-unparsed-phase/* "$RUNNER_TEMP/unparsed-phase-driver/"
+          cp .diagnostic-driver/tools/qa/lsp-unparsed-phase/* "$RUNNER_TEMP/unparsed-phase-driver/"
       - name: Check out the exact unchanged production source
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           ref: ${{ inputs.source-sha }}
           persist-credentials: false
+      - name: Verify complete exact-source checkout before runtime setup
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$QA_EXPECTED_SOURCE"
+          test -f crates/vize_maestro/src/ide/diagnostics/editor_unparsed_script_tests.rs
+          test -f .github/actions/setup-rust-sticky-cache/action.yml
+          test -f Cargo.lock
       - name: Checkout the exact qualified Go host source
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -52,11 +60,11 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@4dc6199c7b1a012772edbd06daecab0f50c9053c
         with:
-          go-version-file: typescript-content-mapper/tsc/go.mod
+          go-version: 1.26.6
           cache-dependency-path: typescript-content-mapper/tsc/go.sum
       - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
         with:
-          toolchain: 1.100.0
+          toolchain: 1.100.1
       - uses: wild-linker/action@0bbbfa5df4380cab8e63cb8505a1ce65e1d10203
         with:
           wild-version: "0.9.0"
