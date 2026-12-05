@@ -15,8 +15,8 @@ from metrics import (HEAP_FIELDS, LATENCY_QUARTETS, LATENCY_T_CRITICAL, heap_win
 
 BASE = "70d043ca33307ce285157ed39a3f9ddc9bd62e4f"
 BASE_TREE = "758a0cbd41dbd82a67a58f3e24507a928c757430"
-HEAD = "e1c05a47217a8b7ca8a518ffd58231c9253bd55c"
-HEAD_TREE = "8f835e119ab82f2aef5bb510dd483ab6d14676c6"
+HEAD = "5dd471466e7c8b33484a9466fefbc9380f4347b1"
+HEAD_TREE = "4489e2e227fa5426421e5da8fedf9e2c4f07c79b"
 SYMBOL = "recorded_sfc_compile"
 ALLOCATION_SOURCE = "tools/benchmarks/scripts/content-mapper-normalize-alloc.rs.txt"
 ALLOCATION_HASH = "f5b126d4dc54a930e7b0c1877934887b2df5cab6cdb9f625bef9e4d22ba25e59"
