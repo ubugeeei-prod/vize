@@ -4,9 +4,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { sha256 } from "./sha256.ts";
+import { stageCompletionNativePrograms } from "./lsp-completion-native-program.ts";
 import { sourceLspRuntimeEnvironment } from "../tooling/support/lsp/runtime-environment.ts";
 import { stableTypeScriptRuntimePath } from "../tooling/support/typecheck-dependency.ts";
 import type { BuildIdentity, LspFixture, NativeCompletionWitness } from "./lsp-types.ts";
@@ -60,21 +60,7 @@ export function prepareCompletionNativeWitness(
   const directory = fs.realpathSync(
     fs.mkdtempSync(path.join(os.tmpdir(), "vize-completion-issued-")),
   );
-  const proxy = path.join(directory, "native-proxy.cjs");
-  fs.copyFileSync(
-    fileURLToPath(new URL("./lsp-completion-native-proxy.cjs", import.meta.url)),
-    proxy,
-  );
-  fs.chmodSync(proxy, 0o755);
-  let executable = proxy;
-  if (process.platform === "win32") {
-    executable = path.join(directory, "native-proxy.cmd");
-    const quote = (value: string) => `"${value.replaceAll("%", "%%")}"`;
-    fs.writeFileSync(
-      executable,
-      `@echo off\r\n@setlocal DisableDelayedExpansion\r\n${quote(process.execPath)} ${quote(proxy)} %*\r\n`,
-    );
-  }
+  const { proxy, executable } = stageCompletionNativePrograms(directory);
   const syntax = spawnSync(process.execPath, ["--check", proxy], { encoding: "utf8" });
   assert.equal(syntax.status, 0, syntax.stderr);
   let sourceCliPid: number | undefined;

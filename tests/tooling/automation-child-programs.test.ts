@@ -201,6 +201,20 @@ test("child-process checks distinguish interpreter options from program argument
   );
   assert.deepEqual(inlineDispatches(file, 'spawn(process.execPath, [compiler, "-p", config])'), []);
   assert.deepEqual(inlineDispatches(file, 'run(["git", "-c", option])'), []);
+  assert.deepEqual(
+    inlineDispatches(
+      file,
+      'execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", body])',
+    ),
+    [1],
+  );
+  assert.deepEqual(
+    inlineDispatches(
+      file,
+      'execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-File", program, String(process.ppid)])',
+    ),
+    [],
+  );
 });
 
 test("browser scripts load named sources", () => {

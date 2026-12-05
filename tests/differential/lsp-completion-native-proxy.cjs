@@ -22,14 +22,18 @@ function sourceParent() {
       }).trim(),
     };
   if (process.platform !== "win32") throw Error("unsupported observer platform");
-  const command =
-    `$entry = Get-CimInstance Win32_Process -Filter "ProcessId=${process.ppid}"; ` +
-    'if ($entry.Name -eq "cmd.exe") { $entry = Get-CimInstance Win32_Process -Filter ("ProcessId=" + $entry.ParentProcessId) }; ' +
-    "$entry | Select-Object ProcessId,ExecutablePath | ConvertTo-Json -Compress";
   const parent = JSON.parse(
-    execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", command], {
-      encoding: "utf8",
-    }),
+    execFileSync(
+      "powershell.exe",
+      [
+        "-NoProfile",
+        "-NonInteractive",
+        "-File",
+        path.join(__dirname, "lsp-completion-native-parent.ps1"),
+        String(process.ppid),
+      ],
+      { encoding: "utf8" },
+    ),
   );
   return { pid: parent.ProcessId, executable: parent.ExecutablePath };
 }
