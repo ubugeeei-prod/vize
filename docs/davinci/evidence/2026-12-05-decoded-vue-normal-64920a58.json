@@ -1,0 +1,413 @@
+{
+  "source": {
+    "base": "3248fc6b041cc1b009d30d354e6faa4371d7a1ff",
+    "head": "64920a5898446a84ace0242866c767d4c496f819"
+  },
+  "artifactZipSha256": "004a4001bb9e401c2ca0f4253057d708c3d3bdcc759b210389b60a4ae4a1621a",
+  "rawRecords": 98,
+  "phases": {
+    "warmup": 14,
+    "timing": 70,
+    "rss": 14
+  },
+  "distinctEmptySupportedCacheRoots": 98,
+  "completeCheckPacketEquality": {
+    "check": {
+      "fileCount": 1001,
+      "errorCount": 700,
+      "warningCount": 0
+    },
+    "check-max": {
+      "fileCount": 1001,
+      "errorCount": 700,
+      "warningCount": 0
+    }
+  },
+  "builds": {
+    "base": {
+      "sourceSha": "3248fc6b041cc1b009d30d354e6faa4371d7a1ff",
+      "treeSha": "d7f2480619a29572ec083c22fc6a9f246e14cdde",
+      "binarySha256": "bf9601eb89c83c6a7ab1e88070f5df210f2629fc358fc54b09e64fe72e622160",
+      "binaryBytes": 82402712,
+      "profile": {
+        "name": "ci-opt",
+        "source": "[profile.release]\n# Release artifacts are benchmarked and shipped from this profile. Fat LTO plus\n# one codegen unit slows local release builds, but it lets LLVM optimize across\n# crate boundaries in the parser/codegen hot paths that dominate CLI and native\n# package benchmarks. The CI profile below stays intentionally cheaper.\nopt-level = 3\nlto = \"fat\"\ncodegen-units = 1\n# CSS and editor boundaries convert dependency panics into diagnostics.\n# Native releases must unwind for those boundaries to protect the process.\npanic = \"unwind\"\ndebug = false\ndebug-assertions = false\noverflow-checks = false\nincremental = false\n\n# Release archives contain the vize CLI directly. Strip the executable's\n# symbols while leaving other release artifacts available for symbolized\n# diagnostics and sampling. For a symbolized CLI build, pass\n# --config 'profile.release.package.vize.strip=\"none\"' to cargo build.\n[profile.release.package.vize]\nstrip = \"symbols\"\n\n# Optimize full-byte fingerprints for ordinary development and inherited CI/test builds.\n[profile.ci-opt]\ninherits = \"release\"\nlto = \"thin\"\ncodegen-units = 16\n\n# TS-44 measures the same stripped CLI payload shipped by the release job.\n[profile.ci-opt.package.vize]\nstrip = \"symbols\"\n\n# Keep transitive upstream consumers (notably the formatter) on the same parser.\n# Published Vize crates use the direct vize_oxc_parser dependency above.",
+        "artifact": {
+          "opt_level": "3",
+          "debuginfo": 0,
+          "debug_assertions": false,
+          "overflow_checks": false,
+          "test": false
+        }
+      },
+      "allocation": false
+    },
+    "head": {
+      "sourceSha": "64920a5898446a84ace0242866c767d4c496f819",
+      "treeSha": "2602eab4d4fb154d24a84a6cf3bbca65666bf450",
+      "binarySha256": "5defe2e6da57ea8b0ef2363086b10228c801282b05466d7057d6830bc14a20eb",
+      "binaryBytes": 82406168,
+      "profile": {
+        "name": "ci-opt",
+        "source": "[profile.release]\n# Release artifacts are benchmarked and shipped from this profile. Fat LTO plus\n# one codegen unit slows local release builds, but it lets LLVM optimize across\n# crate boundaries in the parser/codegen hot paths that dominate CLI and native\n# package benchmarks. The CI profile below stays intentionally cheaper.\nopt-level = 3\nlto = \"fat\"\ncodegen-units = 1\n# CSS and editor boundaries convert dependency panics into diagnostics.\n# Native releases must unwind for those boundaries to protect the process.\npanic = \"unwind\"\ndebug = false\ndebug-assertions = false\noverflow-checks = false\nincremental = false\n\n# Release archives contain the vize CLI directly. Strip the executable's\n# symbols while leaving other release artifacts available for symbolized\n# diagnostics and sampling. For a symbolized CLI build, pass\n# --config 'profile.release.package.vize.strip=\"none\"' to cargo build.\n[profile.release.package.vize]\nstrip = \"symbols\"\n\n# Optimize full-byte fingerprints for ordinary development and inherited CI/test builds.\n[profile.ci-opt]\ninherits = \"release\"\nlto = \"thin\"\ncodegen-units = 16\n\n# TS-44 measures the same stripped CLI payload shipped by the release job.\n[profile.ci-opt.package.vize]\nstrip = \"symbols\"\n\n# Keep transitive upstream consumers (notably the formatter) on the same parser.\n# Published Vize crates use the direct vize_oxc_parser dependency above.",
+        "artifact": {
+          "opt_level": "3",
+          "debuginfo": 0,
+          "debug_assertions": false,
+          "overflow_checks": false,
+          "test": false
+        }
+      },
+      "allocation": false
+    }
+  },
+  "sameSource": false,
+  "sameBinaryHash": false,
+  "results": [
+    {
+      "id": "compile",
+      "baseRuns": [
+        159.646322, 156.0538550000001, 157.38172699999996, 157.25438600000007, 155.6831769999999
+      ],
+      "headRuns": [
+        159.10555399999998, 157.91733499999998, 157.45303999999987, 156.28357800000003,
+        156.52848900000004
+      ],
+      "pairedRatios": [
+        0.9966127124431967, 1.011941262200795, 1.0004531212190848, 0.9938265124128237,
+        1.0054296939225498
+      ],
+      "medianPairedRatio": 1.0004531212190848,
+      "rss": {
+        "base": 30932992,
+        "head": 31195136,
+        "ratio": 1.0084745762711864
+      },
+      "thresholdHintPercent": 5,
+      "insideOriginalAdvisoryHint": true,
+      "comparison": {
+        "availability": "observed",
+        "reason": null,
+        "result": {
+          "id": "compile",
+          "label": "Compile SFC",
+          "baseMs": 157.25438600000007,
+          "headMs": 157.45303999999987,
+          "rate": 1.0004531212190848,
+          "changePercent": 0.04531212190848066,
+          "status": "stable",
+          "thresholdPercent": 5,
+          "baseRuns": [
+            159.646322, 156.0538550000001, 157.38172699999996, 157.25438600000007, 155.6831769999999
+          ],
+          "headRuns": [
+            159.10555399999998, 157.91733499999998, 157.45303999999987, 156.28357800000003,
+            156.52848900000004
+          ],
+          "pairRates": [
+            0.9966127124431967, 1.011941262200795, 1.0004531212190848, 0.9938265124128237,
+            1.0054296939225498
+          ]
+        }
+      }
+    },
+    {
+      "id": "lint",
+      "baseRuns": [
+        442.7405060000001, 441.1228490000003, 448.41001700000015, 436.2406710000005,
+        432.3329810000005
+      ],
+      "headRuns": [
+        434.79174200000034, 431.1365259999993, 433.996795, 433.841813, 438.6818200000007
+      ],
+      "pairedRatios": [
+        0.9820464495742349, 0.9773615830088163, 0.9678570472255973, 0.9945010675082139,
+        1.0146850674804295
+      ],
+      "medianPairedRatio": 0.9820464495742349,
+      "rss": {
+        "base": 59506688,
+        "head": 59768832,
+        "ratio": 1.0044052863436124
+      },
+      "thresholdHintPercent": 5,
+      "insideOriginalAdvisoryHint": true,
+      "comparison": {
+        "availability": "observed",
+        "reason": null,
+        "result": {
+          "id": "lint",
+          "label": "Lint (1T)",
+          "baseMs": 441.1228490000003,
+          "headMs": 433.996795,
+          "rate": 0.9820464495742349,
+          "changePercent": -1.7953550425765075,
+          "status": "stable",
+          "thresholdPercent": 5,
+          "baseRuns": [
+            442.7405060000001, 441.1228490000003, 448.41001700000015, 436.2406710000005,
+            432.3329810000005
+          ],
+          "headRuns": [
+            434.79174200000034, 431.1365259999993, 433.996795, 433.841813, 438.6818200000007
+          ],
+          "pairRates": [
+            0.9820464495742349, 0.9773615830088163, 0.9678570472255973, 0.9945010675082139,
+            1.0146850674804295
+          ]
+        }
+      }
+    },
+    {
+      "id": "lint-max",
+      "baseRuns": [
+        50.03691000000072, 45.797263000000385, 45.3502210000006, 44.183422999998584,
+        44.17541800000072
+      ],
+      "headRuns": [
+        46.28739599999972, 45.988382999999885, 44.149679000000106, 44.43616900000052,
+        44.18448500000159
+      ],
+      "pairedRatios": [
+        0.9250650369896753, 1.0041731751523995, 0.9735273175405147, 1.0057203806957633,
+        1.0002052498971457
+      ],
+      "medianPairedRatio": 1.0002052498971457,
+      "rss": {
+        "base": 92405760,
+        "head": 92274688,
+        "ratio": 0.9985815602836879
+      },
+      "thresholdHintPercent": 10,
+      "insideOriginalAdvisoryHint": true,
+      "comparison": {
+        "availability": "observed",
+        "reason": null,
+        "result": {
+          "id": "lint-max",
+          "label": "Lint (max)",
+          "baseMs": 45.3502210000006,
+          "headMs": 44.43616900000052,
+          "rate": 1.0002052498971457,
+          "changePercent": 0.0205249897145654,
+          "status": "stable",
+          "thresholdPercent": 10,
+          "baseRuns": [
+            50.03691000000072, 45.797263000000385, 45.3502210000006, 44.183422999998584,
+            44.17541800000072
+          ],
+          "headRuns": [
+            46.28739599999972, 45.988382999999885, 44.149679000000106, 44.43616900000052,
+            44.18448500000159
+          ],
+          "pairRates": [
+            0.9250650369896753, 1.0041731751523995, 0.9735273175405147, 1.0057203806957633,
+            1.0002052498971457
+          ]
+        }
+      }
+    },
+    {
+      "id": "fmt",
+      "baseRuns": [
+        167.76315299999987, 163.56620699999985, 163.2593479999996, 162.84432800000104,
+        163.54231199999958
+      ],
+      "headRuns": [
+        164.82816300000013, 165.85974700000043, 164.35246700000062, 162.88296000000082,
+        166.47382399999879
+      ],
+      "pairedRatios": [
+        0.9825051571366226, 1.0140220895383396, 1.0066955982208199, 1.0002372327023867,
+        1.0179250981849834
+      ],
+      "medianPairedRatio": 1.0066955982208199,
+      "rss": {
+        "base": 26083328,
+        "head": 25821184,
+        "ratio": 0.9899497487437185
+      },
+      "thresholdHintPercent": 5,
+      "insideOriginalAdvisoryHint": true,
+      "comparison": {
+        "availability": "observed",
+        "reason": null,
+        "result": {
+          "id": "fmt",
+          "label": "Format (1T)",
+          "baseMs": 163.54231199999958,
+          "headMs": 164.82816300000013,
+          "rate": 1.0066955982208199,
+          "changePercent": 0.6695598220819887,
+          "status": "stable",
+          "thresholdPercent": 5,
+          "baseRuns": [
+            167.76315299999987, 163.56620699999985, 163.2593479999996, 162.84432800000104,
+            163.54231199999958
+          ],
+          "headRuns": [
+            164.82816300000013, 165.85974700000043, 164.35246700000062, 162.88296000000082,
+            166.47382399999879
+          ],
+          "pairRates": [
+            0.9825051571366226, 1.0140220895383396, 1.0066955982208199, 1.0002372327023867,
+            1.0179250981849834
+          ]
+        }
+      }
+    },
+    {
+      "id": "fmt-max",
+      "baseRuns": [
+        22.65114100000028, 20.26971400000002, 19.828793000000587, 21.37137900000016,
+        20.71744800000124
+      ],
+      "headRuns": [
+        22.126302000000578, 20.87915200000134, 19.985889999999927, 20.198069000000032,
+        21.025808999998844
+      ],
+      "pairedRatios": [
+        0.9768294674427352, 1.0300664331031666, 1.0079226708352513, 0.9450990036721486,
+        1.014884120862646
+      ],
+      "medianPairedRatio": 1.0079226708352513,
+      "rss": {
+        "base": 36569088,
+        "head": 36175872,
+        "ratio": 0.989247311827957
+      },
+      "thresholdHintPercent": 10,
+      "insideOriginalAdvisoryHint": true,
+      "comparison": {
+        "availability": "observed",
+        "reason": null,
+        "result": {
+          "id": "fmt-max",
+          "label": "Format (max)",
+          "baseMs": 20.71744800000124,
+          "headMs": 20.87915200000134,
+          "rate": 1.0079226708352513,
+          "changePercent": 0.7922670835251333,
+          "status": "stable",
+          "thresholdPercent": 10,
+          "baseRuns": [
+            22.65114100000028, 20.26971400000002, 19.828793000000587, 21.37137900000016,
+            20.71744800000124
+          ],
+          "headRuns": [
+            22.126302000000578, 20.87915200000134, 19.985889999999927, 20.198069000000032,
+            21.025808999998844
+          ],
+          "pairRates": [
+            0.9768294674427352, 1.0300664331031666, 1.0079226708352513, 0.9450990036721486,
+            1.014884120862646
+          ]
+        }
+      }
+    },
+    {
+      "id": "check",
+      "baseRuns": [
+        961.1516300000003, 951.7822700000033, 942.011473999999, 941.621871000003, 962.1649199999993
+      ],
+      "headRuns": [
+        946.917888, 952.8375799999994, 961.6976099999993, 942.2749110000004, 941.4834699999992
+      ],
+      "pairedRatios": [
+        0.9851909505683298, 1.0011087724926795, 1.0208979789985024, 1.0006935267968062,
+        0.9785052961606623
+      ],
+      "medianPairedRatio": 1.0006935267968062,
+      "rss": {
+        "base": 995745792,
+        "head": 906776576,
+        "ratio": 0.9106506733798981
+      },
+      "thresholdHintPercent": 5,
+      "insideOriginalAdvisoryHint": true,
+      "comparison": {
+        "availability": "observed",
+        "reason": null,
+        "result": {
+          "id": "check",
+          "label": "Type check (1T)",
+          "baseMs": 951.7822700000033,
+          "headMs": 946.917888,
+          "rate": 1.0006935267968062,
+          "changePercent": 0.0693526796806232,
+          "status": "stable",
+          "thresholdPercent": 5,
+          "baseRuns": [
+            961.1516300000003, 951.7822700000033, 942.011473999999, 941.621871000003,
+            962.1649199999993
+          ],
+          "headRuns": [
+            946.917888, 952.8375799999994, 961.6976099999993, 942.2749110000004, 941.4834699999992
+          ],
+          "pairRates": [
+            0.9851909505683298, 1.0011087724926795, 1.0208979789985024, 1.0006935267968062,
+            0.9785052961606623
+          ]
+        }
+      }
+    },
+    {
+      "id": "check-max",
+      "baseRuns": [
+        822.4355809999979, 846.8836819999997, 828.5668250000017, 836.680124999999, 848.9118639999942
+      ],
+      "headRuns": [
+        846.7538080000013, 813.6566010000024, 845.1699210000006, 821.9073690000005,
+        871.4743300000046
+      ],
+      "pairedRatios": [
+        1.0295685492721933, 0.9607654726307535, 1.0200383306439995, 0.9823436035366581,
+        1.026578101869961
+      ],
+      "medianPairedRatio": 1.0200383306439995,
+      "rss": {
+        "base": 355598336,
+        "head": 342740992,
+        "ratio": 0.9638430704017693
+      },
+      "thresholdHintPercent": 5,
+      "insideOriginalAdvisoryHint": true,
+      "comparison": {
+        "availability": "observed",
+        "reason": null,
+        "result": {
+          "id": "check-max",
+          "label": "Type check (max)",
+          "baseMs": 836.680124999999,
+          "headMs": 845.1699210000006,
+          "rate": 1.0200383306439995,
+          "changePercent": 2.0038330643999513,
+          "status": "stable",
+          "thresholdPercent": 5,
+          "baseRuns": [
+            822.4355809999979, 846.8836819999997, 828.5668250000017, 836.680124999999,
+            848.9118639999942
+          ],
+          "headRuns": [
+            846.7538080000013, 813.6566010000024, 845.1699210000006, 821.9073690000005,
+            871.4743300000046
+          ],
+          "pairRates": [
+            1.0295685492721933, 0.9607654726307535, 1.0200383306439995, 0.9823436035366581,
+            1.026578101869961
+          ]
+        }
+      }
+    }
+  ],
+  "limitation": "Data-identity audit only; this does not certify performance parity. RSS has one separate GNU time sample per side/lane; combined memory, PSS and allocation windows are absent. Compile/lint/format have no complete semantic packet oracle in this campaign.",
+  "run": 47485265312,
+  "job": 145565354921,
+  "artifact": 15918307680,
+  "allOriginalInvocations": 141,
+  "completeSemanticPackets": 40,
+  "retainedSfcInputHashChecks": 4000,
+  "programMetadataPairs": 20,
+  "retainedNormalElfBytes": false,
+  "scope": "Source-coherent ordinary seven-lane observation on main3248 and composed649. All141 invocations are complete. Later test-fixture repairs are outside this measured source. All141 original receipts,35 pairs,40 complete check/control packets and4000 SFC hashes verified. Hashes are bound to original Cargo receipts; normal ELF bytes are absent; this does not authenticate executables from a separate study. One GNU RSS sample per side/lane does not measure simultaneous aggregate memory. All prior adverse cohorts remain."
+}

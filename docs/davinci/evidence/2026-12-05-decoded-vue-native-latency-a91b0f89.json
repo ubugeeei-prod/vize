@@ -1,0 +1,1291 @@
+{
+  "source": {
+    "base": "3248fc6b041cc1b009d30d354e6faa4371d7a1ff",
+    "head": "90d355f325d4cb9bc79223e8a231092c46a249e7"
+  },
+  "driver": "a91b0f893bf071e7cabbc3a295fc01546af2e503",
+  "run": 47484975056,
+  "job": 145564419515,
+  "artifact": 15918347229,
+  "artifactZipSha256": "5adb3171b589d23635244ec6171a2be488ddcd35d987ac465e370a0aafb022a0",
+  "originalInvocations": 157,
+  "timedInvocations": 132,
+  "measuredBlocks": 32,
+  "warmupInvocations": 4,
+  "distinctInitiallyEmptyCaches": 157,
+  "precommittedPlanSha256": "6968977726e7628518009b3584fdb2515a9a4b9215ade38c3a32eaecfe59f75c",
+  "retainedELFs": {
+    "base": "e4cd868a3b84c66d0ac9740464e9eb48a46329663d7a0e1cb15afa69284b1da0",
+    "head": "fc4ed11398e329e246d88f61b93b00f94ef2ac9fa4fae35a4aac599bbd788afd",
+    "backend": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4"
+  },
+  "builds": {
+    "base": {
+      "sourceSha": "3248fc6b041cc1b009d30d354e6faa4371d7a1ff",
+      "treeSha": "d7f2480619a29572ec083c22fc6a9f246e14cdde",
+      "binarySha256": "e4cd868a3b84c66d0ac9740464e9eb48a46329663d7a0e1cb15afa69284b1da0",
+      "binaryBytes": 82402712,
+      "profile": {
+        "name": "ci-opt",
+        "source": "[profile.release]\n# Release artifacts are benchmarked and shipped from this profile. Fat LTO plus\n# one codegen unit slows local release builds, but it lets LLVM optimize across\n# crate boundaries in the parser/codegen hot paths that dominate CLI and native\n# package benchmarks. The CI profile below stays intentionally cheaper.\nopt-level = 3\nlto = \"fat\"\ncodegen-units = 1\n# CSS and editor boundaries convert dependency panics into diagnostics.\n# Native releases must unwind for those boundaries to protect the process.\npanic = \"unwind\"\ndebug = false\ndebug-assertions = false\noverflow-checks = false\nincremental = false\n\n# Release archives contain the vize CLI directly. Strip the executable's\n# symbols while leaving other release artifacts available for symbolized\n# diagnostics and sampling. For a symbolized CLI build, pass\n# --config 'profile.release.package.vize.strip=\"none\"' to cargo build.\n[profile.release.package.vize]\nstrip = \"symbols\"\n\n# Optimize full-byte fingerprints for ordinary development and inherited CI/test builds.\n[profile.ci-opt]\ninherits = \"release\"\nlto = \"thin\"\ncodegen-units = 16\n\n# TS-44 measures the same stripped CLI payload shipped by the release job.\n[profile.ci-opt.package.vize]\nstrip = \"symbols\"\n\n# Keep transitive upstream consumers (notably the formatter) on the same parser.\n# Published Vize crates use the direct vize_oxc_parser dependency above.",
+        "artifact": {
+          "opt_level": "3",
+          "debuginfo": 0,
+          "debug_assertions": false,
+          "overflow_checks": false,
+          "test": false
+        }
+      }
+    },
+    "head": {
+      "sourceSha": "90d355f325d4cb9bc79223e8a231092c46a249e7",
+      "treeSha": "8968e88fee697061faac4d3b062fb4a416c808c8",
+      "binarySha256": "fc4ed11398e329e246d88f61b93b00f94ef2ac9fa4fae35a4aac599bbd788afd",
+      "binaryBytes": 82406168,
+      "profile": {
+        "name": "ci-opt",
+        "source": "[profile.release]\n# Release artifacts are benchmarked and shipped from this profile. Fat LTO plus\n# one codegen unit slows local release builds, but it lets LLVM optimize across\n# crate boundaries in the parser/codegen hot paths that dominate CLI and native\n# package benchmarks. The CI profile below stays intentionally cheaper.\nopt-level = 3\nlto = \"fat\"\ncodegen-units = 1\n# CSS and editor boundaries convert dependency panics into diagnostics.\n# Native releases must unwind for those boundaries to protect the process.\npanic = \"unwind\"\ndebug = false\ndebug-assertions = false\noverflow-checks = false\nincremental = false\n\n# Release archives contain the vize CLI directly. Strip the executable's\n# symbols while leaving other release artifacts available for symbolized\n# diagnostics and sampling. For a symbolized CLI build, pass\n# --config 'profile.release.package.vize.strip=\"none\"' to cargo build.\n[profile.release.package.vize]\nstrip = \"symbols\"\n\n# Optimize full-byte fingerprints for ordinary development and inherited CI/test builds.\n[profile.ci-opt]\ninherits = \"release\"\nlto = \"thin\"\ncodegen-units = 16\n\n# TS-44 measures the same stripped CLI payload shipped by the release job.\n[profile.ci-opt.package.vize]\nstrip = \"symbols\"\n\n# Keep transitive upstream consumers (notably the formatter) on the same parser.\n# Published Vize crates use the direct vize_oxc_parser dependency above.",
+        "artifact": {
+          "opt_level": "3",
+          "debuginfo": 0,
+          "debug_assertions": false,
+          "overflow_checks": false,
+          "test": false
+        }
+      }
+    }
+  },
+  "completeSemanticPackets": 22,
+  "retainedSfcInputHashChecks": 2000,
+  "programMetadataPairComparisons": 10,
+  "fullCheck": {
+    "fileCount": 1001,
+    "errorCount": 700,
+    "warningCount": 0
+  },
+  "pairedRatios": [
+    1.031179902680962, 1.0009841350032043, 0.9936221953334229, 0.9749613575348939,
+    1.0162058998077144, 0.9931901249499223, 0.9927194769244936, 0.9922806324741137,
+    1.0172037410372203, 0.9937491413152956, 1.025846731870843, 0.9676154619190019,
+    1.0166600641805015, 0.977684541513412, 0.9730571502500451, 1.0189936828182604,
+    1.029559559969773, 0.9840045038560837, 0.9945373734662981, 0.9829387710172469,
+    0.9851045927644243, 0.9958839555286467, 0.9972536051605332, 0.9950432284593161,
+    0.9956030985527679, 0.9876142766883206, 1.0248104149353932, 1.0125944772724405,
+    1.0144795241972617, 0.9968663430653343, 0.991423347213593, 0.9959759562631302
+  ],
+  "controlPairedRatios": [
+    1.0093419333807698, 0.9723604076237051, 1.0138335244093233, 1.0039133237638473,
+    0.9811242071594294, 0.9937317588621198, 0.9874746950769397, 0.997755700999707,
+    0.9900803557201501, 0.9714456826496742, 0.9956058055745571, 0.9887466025926777,
+    0.9882905085999112, 0.9999779461701062, 0.9816248299811102, 1.0287849480180482,
+    1.012926350838768, 0.9682998916850399, 1.0256419351970592, 1.0020650986017403,
+    1.0106157613432176, 0.9901999463407177, 0.9971822388241324, 0.9938645154783505,
+    1.0035532179964446, 1.0202605084064884, 1.0274038935954182, 1.0079928372375897,
+    1.0131334786860846, 1.0057050801428007, 1.0386380025224842, 0.9905862421015376
+  ],
+  "medianPairedRatio": 0.995323163506042,
+  "medianControlPairedRatio": 0.9988668235849065,
+  "baseMedianMs": 848.1903760000059,
+  "headMedianMs": 847.2322050000002,
+  "headSlowerBlocks": 11,
+  "controlBSlowerBlocks": 15,
+  "limitations": [
+    "Direct original quiet CLI with the ordinary collector's process-group timeout and independent empty supported caches. No GNU time, CPU supervisor, tracing or instruction instrumentation.",
+    "All32 fixed position-balanced four-arm blocks and all4 warmups remain. Same-base-ELF controls use one identical executable; no filtering, adaptive stopping or new acceptance threshold.",
+    "Position balance does not imply randomized or carryover-independent trials. All original per-block ratios remain available.",
+    "Complete diagnostic packets and four invalid/repair classes plus the full-corpus plant run outside quiet timing. Virtual cache input snapshots are absent.",
+    "This source-bound elapsed observation leaves all prior adverse cohorts intact. It does not qualify CPU, aggregate RSS/PSS, allocations, shipping profiles or whole Davinci admission."
+  ],
+  "scope": "Authenticated direct native elapsed observation on the exact source pair in this receipt. This does not authenticate another head or executable, including later test-only649. No filtering or new threshold. All historical adverse cohorts remain; current final-head ordinary/full/instruction qualification is separate.",
+  "originalQuietSummaries": [
+    {
+      "block": -1,
+      "arm": "controlA",
+      "total": 815.88,
+      "collect": 5.48,
+      "imports": 8.51,
+      "gen": 40.57,
+      "corsa": 753.64
+    },
+    {
+      "block": -1,
+      "arm": "base",
+      "total": 853.18,
+      "collect": 5.38,
+      "imports": 8.32,
+      "gen": 40.23,
+      "corsa": 791.32
+    },
+    {
+      "block": -1,
+      "arm": "head",
+      "total": 836.39,
+      "collect": 7.63,
+      "imports": 8.34,
+      "gen": 38.09,
+      "corsa": 774.64
+    },
+    {
+      "block": -1,
+      "arm": "controlB",
+      "total": 820.91,
+      "collect": 5.21,
+      "imports": 8.23,
+      "gen": 41.92,
+      "corsa": 757.74
+    },
+    {
+      "block": 0,
+      "arm": "controlA",
+      "total": 828.96,
+      "collect": 4.2,
+      "imports": 9.34,
+      "gen": 40.37,
+      "corsa": 766.96
+    },
+    {
+      "block": 0,
+      "arm": "base",
+      "total": 821.29,
+      "collect": 4.33,
+      "imports": 8.46,
+      "gen": 39.67,
+      "corsa": 761.11
+    },
+    {
+      "block": 0,
+      "arm": "head",
+      "total": 846.83,
+      "collect": 5.36,
+      "imports": 8.57,
+      "gen": 40.64,
+      "corsa": 784.5
+    },
+    {
+      "block": 0,
+      "arm": "controlB",
+      "total": 836.03,
+      "collect": 5.77,
+      "imports": 9.18,
+      "gen": 39.54,
+      "corsa": 773.13
+    },
+    {
+      "block": 1,
+      "arm": "head",
+      "total": 843.68,
+      "collect": 5.25,
+      "imports": 8.33,
+      "gen": 42.02,
+      "corsa": 780.4
+    },
+    {
+      "block": 1,
+      "arm": "controlB",
+      "total": 836.85,
+      "collect": 4.57,
+      "imports": 8.75,
+      "gen": 40.79,
+      "corsa": 775.06
+    },
+    {
+      "block": 1,
+      "arm": "controlA",
+      "total": 861.1,
+      "collect": 5.53,
+      "imports": 9.13,
+      "gen": 40.91,
+      "corsa": 797.63
+    },
+    {
+      "block": 1,
+      "arm": "base",
+      "total": 842.8,
+      "collect": 5.37,
+      "imports": 8.43,
+      "gen": 40.21,
+      "corsa": 781.31
+    },
+    {
+      "block": 2,
+      "arm": "controlB",
+      "total": 835.81,
+      "collect": 5.28,
+      "imports": 8.23,
+      "gen": 42.3,
+      "corsa": 772.43
+    },
+    {
+      "block": 2,
+      "arm": "head",
+      "total": 830.7,
+      "collect": 5.72,
+      "imports": 9.06,
+      "gen": 40.18,
+      "corsa": 767.3
+    },
+    {
+      "block": 2,
+      "arm": "base",
+      "total": 836.53,
+      "collect": 4.21,
+      "imports": 9.96,
+      "gen": 39.1,
+      "corsa": 775.23
+    },
+    {
+      "block": 2,
+      "arm": "controlA",
+      "total": 824.5,
+      "collect": 5.3,
+      "imports": 9.04,
+      "gen": 37.84,
+      "corsa": 764.23
+    },
+    {
+      "block": 3,
+      "arm": "base",
+      "total": 841.85,
+      "collect": 7.84,
+      "imports": 9.63,
+      "gen": 39.46,
+      "corsa": 776.91
+    },
+    {
+      "block": 3,
+      "arm": "controlA",
+      "total": 841.7,
+      "collect": 5.3,
+      "imports": 9.07,
+      "gen": 38.4,
+      "corsa": 780.88
+    },
+    {
+      "block": 3,
+      "arm": "controlB",
+      "total": 844.52,
+      "collect": 5.48,
+      "imports": 8.84,
+      "gen": 39.27,
+      "corsa": 782.7
+    },
+    {
+      "block": 3,
+      "arm": "head",
+      "total": 820.24,
+      "collect": 6.68,
+      "imports": 8.92,
+      "gen": 40.86,
+      "corsa": 755.51
+    },
+    {
+      "block": 4,
+      "arm": "controlA",
+      "total": 832.89,
+      "collect": 4.7,
+      "imports": 8.83,
+      "gen": 40.06,
+      "corsa": 771.06
+    },
+    {
+      "block": 4,
+      "arm": "base",
+      "total": 827.15,
+      "collect": 4.75,
+      "imports": 9.29,
+      "gen": 43.15,
+      "corsa": 761.24
+    },
+    {
+      "block": 4,
+      "arm": "head",
+      "total": 840.64,
+      "collect": 5.38,
+      "imports": 9.73,
+      "gen": 36.98,
+      "corsa": 780.49
+    },
+    {
+      "block": 4,
+      "arm": "controlB",
+      "total": 817.42,
+      "collect": 5.48,
+      "imports": 8.51,
+      "gen": 39.12,
+      "corsa": 756.71
+    },
+    {
+      "block": 5,
+      "arm": "head",
+      "total": 823.28,
+      "collect": 5.4,
+      "imports": 8.42,
+      "gen": 38.67,
+      "corsa": 763.0
+    },
+    {
+      "block": 5,
+      "arm": "controlB",
+      "total": 825.57,
+      "collect": 5.69,
+      "imports": 8.78,
+      "gen": 40.7,
+      "corsa": 762.08
+    },
+    {
+      "block": 5,
+      "arm": "controlA",
+      "total": 830.77,
+      "collect": 5.62,
+      "imports": 9.2,
+      "gen": 40.53,
+      "corsa": 767.25
+    },
+    {
+      "block": 5,
+      "arm": "base",
+      "total": 828.96,
+      "collect": 5.39,
+      "imports": 8.68,
+      "gen": 41.02,
+      "corsa": 766.12
+    },
+    {
+      "block": 6,
+      "arm": "controlB",
+      "total": 822.26,
+      "collect": 6.6,
+      "imports": 8.41,
+      "gen": 39.54,
+      "corsa": 759.96
+    },
+    {
+      "block": 6,
+      "arm": "head",
+      "total": 832.04,
+      "collect": 6.56,
+      "imports": 8.35,
+      "gen": 39.55,
+      "corsa": 769.64
+    },
+    {
+      "block": 6,
+      "arm": "base",
+      "total": 838.22,
+      "collect": 4.59,
+      "imports": 8.65,
+      "gen": 40.07,
+      "corsa": 776.94
+    },
+    {
+      "block": 6,
+      "arm": "controlA",
+      "total": 832.56,
+      "collect": 5.44,
+      "imports": 9.48,
+      "gen": 42.11,
+      "corsa": 767.09
+    },
+    {
+      "block": 7,
+      "arm": "base",
+      "total": 839.37,
+      "collect": 4.63,
+      "imports": 8.48,
+      "gen": 36.75,
+      "corsa": 781.85
+    },
+    {
+      "block": 7,
+      "arm": "controlA",
+      "total": 833.07,
+      "collect": 4.51,
+      "imports": 9.2,
+      "gen": 40.92,
+      "corsa": 770.28
+    },
+    {
+      "block": 7,
+      "arm": "controlB",
+      "total": 831.68,
+      "collect": 5.48,
+      "imports": 8.77,
+      "gen": 39.76,
+      "corsa": 769.79
+    },
+    {
+      "block": 7,
+      "arm": "head",
+      "total": 832.64,
+      "collect": 4.55,
+      "imports": 9.29,
+      "gen": 39.56,
+      "corsa": 770.9
+    },
+    {
+      "block": 8,
+      "arm": "controlA",
+      "total": 848.7,
+      "collect": 5.28,
+      "imports": 8.75,
+      "gen": 42.25,
+      "corsa": 784.53
+    },
+    {
+      "block": 8,
+      "arm": "base",
+      "total": 825.74,
+      "collect": 5.6,
+      "imports": 8.44,
+      "gen": 40.95,
+      "corsa": 762.9
+    },
+    {
+      "block": 8,
+      "arm": "head",
+      "total": 840.0,
+      "collect": 6.84,
+      "imports": 9.03,
+      "gen": 40.41,
+      "corsa": 775.63
+    },
+    {
+      "block": 8,
+      "arm": "controlB",
+      "total": 840.09,
+      "collect": 4.71,
+      "imports": 8.48,
+      "gen": 41.27,
+      "corsa": 777.51
+    },
+    {
+      "block": 9,
+      "arm": "head",
+      "total": 821.05,
+      "collect": 5.63,
+      "imports": 8.7,
+      "gen": 37.95,
+      "corsa": 760.97
+    },
+    {
+      "block": 9,
+      "arm": "controlB",
+      "total": 822.47,
+      "collect": 4.32,
+      "imports": 8.21,
+      "gen": 37.52,
+      "corsa": 764.47
+    },
+    {
+      "block": 9,
+      "arm": "controlA",
+      "total": 847.53,
+      "collect": 5.53,
+      "imports": 8.55,
+      "gen": 41.48,
+      "corsa": 784.08
+    },
+    {
+      "block": 9,
+      "arm": "base",
+      "total": 826.3,
+      "collect": 5.19,
+      "imports": 8.41,
+      "gen": 40.74,
+      "corsa": 764.4
+    },
+    {
+      "block": 10,
+      "arm": "controlB",
+      "total": 833.67,
+      "collect": 5.48,
+      "imports": 8.46,
+      "gen": 38.96,
+      "corsa": 772.75
+    },
+    {
+      "block": 10,
+      "arm": "head",
+      "total": 843.17,
+      "collect": 5.52,
+      "imports": 8.71,
+      "gen": 40.55,
+      "corsa": 780.15
+    },
+    {
+      "block": 10,
+      "arm": "base",
+      "total": 821.82,
+      "collect": 4.21,
+      "imports": 8.44,
+      "gen": 41.66,
+      "corsa": 759.7
+    },
+    {
+      "block": 10,
+      "arm": "controlA",
+      "total": 837.9,
+      "collect": 5.34,
+      "imports": 8.38,
+      "gen": 39.3,
+      "corsa": 777.11
+    },
+    {
+      "block": 11,
+      "arm": "base",
+      "total": 850.8,
+      "collect": 5.24,
+      "imports": 8.58,
+      "gen": 41.42,
+      "corsa": 787.98
+    },
+    {
+      "block": 11,
+      "arm": "controlA",
+      "total": 836.61,
+      "collect": 5.17,
+      "imports": 8.2,
+      "gen": 42.8,
+      "corsa": 772.97
+    },
+    {
+      "block": 11,
+      "arm": "controlB",
+      "total": 827.37,
+      "collect": 5.24,
+      "imports": 8.15,
+      "gen": 42.65,
+      "corsa": 763.93
+    },
+    {
+      "block": 11,
+      "arm": "head",
+      "total": 822.39,
+      "collect": 4.48,
+      "imports": 9.11,
+      "gen": 39.75,
+      "corsa": 760.91
+    },
+    {
+      "block": 12,
+      "arm": "controlA",
+      "total": 831.45,
+      "collect": 5.33,
+      "imports": 8.24,
+      "gen": 40.72,
+      "corsa": 769.37
+    },
+    {
+      "block": 12,
+      "arm": "base",
+      "total": 829.82,
+      "collect": 6.64,
+      "imports": 9.09,
+      "gen": 37.94,
+      "corsa": 768.13
+    },
+    {
+      "block": 12,
+      "arm": "head",
+      "total": 844.47,
+      "collect": 4.57,
+      "imports": 9.49,
+      "gen": 40.0,
+      "corsa": 782.31
+    },
+    {
+      "block": 12,
+      "arm": "controlB",
+      "total": 821.4,
+      "collect": 4.26,
+      "imports": 8.28,
+      "gen": 40.13,
+      "corsa": 760.95
+    },
+    {
+      "block": 13,
+      "arm": "head",
+      "total": 846.14,
+      "collect": 4.26,
+      "imports": 8.42,
+      "gen": 44.09,
+      "corsa": 780.96
+    },
+    {
+      "block": 13,
+      "arm": "controlB",
+      "total": 844.27,
+      "collect": 5.26,
+      "imports": 8.26,
+      "gen": 40.76,
+      "corsa": 782.34
+    },
+    {
+      "block": 13,
+      "arm": "controlA",
+      "total": 844.61,
+      "collect": 5.21,
+      "imports": 8.14,
+      "gen": 42.1,
+      "corsa": 781.49
+    },
+    {
+      "block": 13,
+      "arm": "base",
+      "total": 866.05,
+      "collect": 5.21,
+      "imports": 8.51,
+      "gen": 40.44,
+      "corsa": 804.33
+    },
+    {
+      "block": 14,
+      "arm": "controlB",
+      "total": 822.89,
+      "collect": 4.28,
+      "imports": 8.1,
+      "gen": 40.62,
+      "corsa": 762.32
+    },
+    {
+      "block": 14,
+      "arm": "head",
+      "total": 842.72,
+      "collect": 4.23,
+      "imports": 8.76,
+      "gen": 41.26,
+      "corsa": 780.73
+    },
+    {
+      "block": 14,
+      "arm": "base",
+      "total": 866.12,
+      "collect": 5.27,
+      "imports": 8.06,
+      "gen": 41.28,
+      "corsa": 803.97
+    },
+    {
+      "block": 14,
+      "arm": "controlA",
+      "total": 838.69,
+      "collect": 4.17,
+      "imports": 8.23,
+      "gen": 42.08,
+      "corsa": 776.64
+    },
+    {
+      "block": 15,
+      "arm": "base",
+      "total": 848.34,
+      "collect": 4.16,
+      "imports": 8.25,
+      "gen": 42.51,
+      "corsa": 785.78
+    },
+    {
+      "block": 15,
+      "arm": "controlA",
+      "total": 842.86,
+      "collect": 5.2,
+      "imports": 8.09,
+      "gen": 43.65,
+      "corsa": 778.2
+    },
+    {
+      "block": 15,
+      "arm": "controlB",
+      "total": 867.53,
+      "collect": 4.19,
+      "imports": 8.15,
+      "gen": 43.92,
+      "corsa": 803.55
+    },
+    {
+      "block": 15,
+      "arm": "head",
+      "total": 864.29,
+      "collect": 6.32,
+      "imports": 8.36,
+      "gen": 43.44,
+      "corsa": 798.37
+    },
+    {
+      "block": 16,
+      "arm": "controlA",
+      "total": 838.9,
+      "collect": 4.7,
+      "imports": 8.87,
+      "gen": 44.57,
+      "corsa": 772.74
+    },
+    {
+      "block": 16,
+      "arm": "base",
+      "total": 825.56,
+      "collect": 5.21,
+      "imports": 8.12,
+      "gen": 40.7,
+      "corsa": 763.83
+    },
+    {
+      "block": 16,
+      "arm": "head",
+      "total": 849.92,
+      "collect": 5.27,
+      "imports": 8.63,
+      "gen": 43.63,
+      "corsa": 784.75
+    },
+    {
+      "block": 16,
+      "arm": "controlB",
+      "total": 850.18,
+      "collect": 6.46,
+      "imports": 9.16,
+      "gen": 40.62,
+      "corsa": 785.94
+    },
+    {
+      "block": 17,
+      "arm": "head",
+      "total": 840.47,
+      "collect": 5.29,
+      "imports": 8.38,
+      "gen": 43.53,
+      "corsa": 775.5
+    },
+    {
+      "block": 17,
+      "arm": "controlB",
+      "total": 825.58,
+      "collect": 5.55,
+      "imports": 9.12,
+      "gen": 41.32,
+      "corsa": 761.57
+    },
+    {
+      "block": 17,
+      "arm": "controlA",
+      "total": 853.07,
+      "collect": 5.56,
+      "imports": 9.09,
+      "gen": 40.75,
+      "corsa": 789.63
+    },
+    {
+      "block": 17,
+      "arm": "base",
+      "total": 853.9,
+      "collect": 4.18,
+      "imports": 8.34,
+      "gen": 39.98,
+      "corsa": 793.66
+    },
+    {
+      "block": 18,
+      "arm": "controlB",
+      "total": 862.86,
+      "collect": 4.17,
+      "imports": 8.26,
+      "gen": 43.39,
+      "corsa": 799.37
+    },
+    {
+      "block": 18,
+      "arm": "head",
+      "total": 834.26,
+      "collect": 5.66,
+      "imports": 8.52,
+      "gen": 41.78,
+      "corsa": 770.4
+    },
+    {
+      "block": 18,
+      "arm": "base",
+      "total": 838.94,
+      "collect": 4.51,
+      "imports": 8.93,
+      "gen": 42.54,
+      "corsa": 774.73
+    },
+    {
+      "block": 18,
+      "arm": "controlA",
+      "total": 841.01,
+      "collect": 4.22,
+      "imports": 8.06,
+      "gen": 43.24,
+      "corsa": 777.98
+    },
+    {
+      "block": 19,
+      "arm": "base",
+      "total": 850.93,
+      "collect": 4.28,
+      "imports": 8.27,
+      "gen": 43.57,
+      "corsa": 787.25
+    },
+    {
+      "block": 19,
+      "arm": "controlA",
+      "total": 840.05,
+      "collect": 5.22,
+      "imports": 8.11,
+      "gen": 42.72,
+      "corsa": 776.55
+    },
+    {
+      "block": 19,
+      "arm": "controlB",
+      "total": 841.93,
+      "collect": 4.29,
+      "imports": 8.53,
+      "gen": 37.64,
+      "corsa": 784.02
+    },
+    {
+      "block": 19,
+      "arm": "head",
+      "total": 836.01,
+      "collect": 4.35,
+      "imports": 9.37,
+      "gen": 43.91,
+      "corsa": 770.46
+    },
+    {
+      "block": 20,
+      "arm": "controlA",
+      "total": 833.37,
+      "collect": 4.26,
+      "imports": 8.46,
+      "gen": 39.67,
+      "corsa": 773.27
+    },
+    {
+      "block": 20,
+      "arm": "base",
+      "total": 869.05,
+      "collect": 4.19,
+      "imports": 8.54,
+      "gen": 41.65,
+      "corsa": 807.2
+    },
+    {
+      "block": 20,
+      "arm": "head",
+      "total": 855.59,
+      "collect": 5.24,
+      "imports": 8.09,
+      "gen": 41.41,
+      "corsa": 792.98
+    },
+    {
+      "block": 20,
+      "arm": "controlB",
+      "total": 842.74,
+      "collect": 5.29,
+      "imports": 8.26,
+      "gen": 42.61,
+      "corsa": 779.0
+    },
+    {
+      "block": 21,
+      "arm": "head",
+      "total": 841.61,
+      "collect": 4.27,
+      "imports": 8.22,
+      "gen": 40.69,
+      "corsa": 780.71
+    },
+    {
+      "block": 21,
+      "arm": "controlB",
+      "total": 832.83,
+      "collect": 5.22,
+      "imports": 8.15,
+      "gen": 42.12,
+      "corsa": 769.74
+    },
+    {
+      "block": 21,
+      "arm": "controlA",
+      "total": 841.33,
+      "collect": 5.49,
+      "imports": 9.41,
+      "gen": 39.83,
+      "corsa": 778.62
+    },
+    {
+      "block": 21,
+      "arm": "base",
+      "total": 845.24,
+      "collect": 5.24,
+      "imports": 8.18,
+      "gen": 41.44,
+      "corsa": 782.73
+    },
+    {
+      "block": 22,
+      "arm": "controlB",
+      "total": 844.15,
+      "collect": 4.26,
+      "imports": 8.02,
+      "gen": 43.17,
+      "corsa": 780.86
+    },
+    {
+      "block": 22,
+      "arm": "head",
+      "total": 844.51,
+      "collect": 4.24,
+      "imports": 8.57,
+      "gen": 43.23,
+      "corsa": 780.89
+    },
+    {
+      "block": 22,
+      "arm": "base",
+      "total": 846.35,
+      "collect": 5.58,
+      "imports": 9.12,
+      "gen": 39.14,
+      "corsa": 784.34
+    },
+    {
+      "block": 22,
+      "arm": "controlA",
+      "total": 846.45,
+      "collect": 6.3,
+      "imports": 8.4,
+      "gen": 41.67,
+      "corsa": 782.49
+    },
+    {
+      "block": 23,
+      "arm": "base",
+      "total": 841.89,
+      "collect": 5.52,
+      "imports": 8.9,
+      "gen": 39.4,
+      "corsa": 779.91
+    },
+    {
+      "block": 23,
+      "arm": "controlA",
+      "total": 856.99,
+      "collect": 4.23,
+      "imports": 9.36,
+      "gen": 42.8,
+      "corsa": 792.59
+    },
+    {
+      "block": 23,
+      "arm": "controlB",
+      "total": 851.54,
+      "collect": 5.2,
+      "imports": 9.89,
+      "gen": 40.29,
+      "corsa": 788.35
+    },
+    {
+      "block": 23,
+      "arm": "head",
+      "total": 837.99,
+      "collect": 6.58,
+      "imports": 8.32,
+      "gen": 43.58,
+      "corsa": 771.79
+    },
+    {
+      "block": 24,
+      "arm": "controlA",
+      "total": 831.27,
+      "collect": 4.25,
+      "imports": 8.07,
+      "gen": 40.3,
+      "corsa": 770.94
+    },
+    {
+      "block": 24,
+      "arm": "base",
+      "total": 836.68,
+      "collect": 5.32,
+      "imports": 8.47,
+      "gen": 40.66,
+      "corsa": 774.66
+    },
+    {
+      "block": 24,
+      "arm": "head",
+      "total": 832.57,
+      "collect": 6.33,
+      "imports": 8.41,
+      "gen": 39.45,
+      "corsa": 770.5
+    },
+    {
+      "block": 24,
+      "arm": "controlB",
+      "total": 834.1,
+      "collect": 5.35,
+      "imports": 8.69,
+      "gen": 40.7,
+      "corsa": 771.68
+    },
+    {
+      "block": 25,
+      "arm": "head",
+      "total": 836.11,
+      "collect": 5.72,
+      "imports": 8.88,
+      "gen": 39.84,
+      "corsa": 773.38
+    },
+    {
+      "block": 25,
+      "arm": "controlB",
+      "total": 872.01,
+      "collect": 6.35,
+      "imports": 8.4,
+      "gen": 50.15,
+      "corsa": 799.49
+    },
+    {
+      "block": 25,
+      "arm": "controlA",
+      "total": 854.93,
+      "collect": 4.46,
+      "imports": 8.18,
+      "gen": 41.04,
+      "corsa": 793.72
+    },
+    {
+      "block": 25,
+      "arm": "base",
+      "total": 847.02,
+      "collect": 4.14,
+      "imports": 8.49,
+      "gen": 42.66,
+      "corsa": 784.19
+    },
+    {
+      "block": 26,
+      "arm": "controlB",
+      "total": 853.17,
+      "collect": 5.39,
+      "imports": 8.18,
+      "gen": 40.17,
+      "corsa": 791.87
+    },
+    {
+      "block": 26,
+      "arm": "head",
+      "total": 862.5,
+      "collect": 5.51,
+      "imports": 8.34,
+      "gen": 43.67,
+      "corsa": 797.04
+    },
+    {
+      "block": 26,
+      "arm": "base",
+      "total": 841.34,
+      "collect": 5.3,
+      "imports": 8.28,
+      "gen": 42.87,
+      "corsa": 777.04
+    },
+    {
+      "block": 26,
+      "arm": "controlA",
+      "total": 829.78,
+      "collect": 4.2,
+      "imports": 8.08,
+      "gen": 40.7,
+      "corsa": 769.17
+    },
+    {
+      "block": 27,
+      "arm": "base",
+      "total": 829.68,
+      "collect": 5.22,
+      "imports": 8.1,
+      "gen": 41.29,
+      "corsa": 767.33
+    },
+    {
+      "block": 27,
+      "arm": "controlA",
+      "total": 833.78,
+      "collect": 4.68,
+      "imports": 8.43,
+      "gen": 39.44,
+      "corsa": 773.56
+    },
+    {
+      "block": 27,
+      "arm": "controlB",
+      "total": 840.34,
+      "collect": 5.41,
+      "imports": 8.67,
+      "gen": 39.25,
+      "corsa": 779.55
+    },
+    {
+      "block": 27,
+      "arm": "head",
+      "total": 840.39,
+      "collect": 5.31,
+      "imports": 8.28,
+      "gen": 42.08,
+      "corsa": 777.18
+    },
+    {
+      "block": 28,
+      "arm": "controlA",
+      "total": 828.39,
+      "collect": 5.35,
+      "imports": 9.34,
+      "gen": 40.94,
+      "corsa": 764.51
+    },
+    {
+      "block": 28,
+      "arm": "base",
+      "total": 844.16,
+      "collect": 5.23,
+      "imports": 8.1,
+      "gen": 43.57,
+      "corsa": 779.69
+    },
+    {
+      "block": 28,
+      "arm": "head",
+      "total": 856.7,
+      "collect": 6.41,
+      "imports": 8.86,
+      "gen": 41.53,
+      "corsa": 791.93
+    },
+    {
+      "block": 28,
+      "arm": "controlB",
+      "total": 839.75,
+      "collect": 6.33,
+      "imports": 8.1,
+      "gen": 40.9,
+      "corsa": 776.73
+    },
+    {
+      "block": 29,
+      "arm": "head",
+      "total": 843.35,
+      "collect": 5.31,
+      "imports": 9.16,
+      "gen": 41.53,
+      "corsa": 779.67
+    },
+    {
+      "block": 29,
+      "arm": "controlB",
+      "total": 837.44,
+      "collect": 4.27,
+      "imports": 8.26,
+      "gen": 38.7,
+      "corsa": 778.55
+    },
+    {
+      "block": 29,
+      "arm": "controlA",
+      "total": 833.11,
+      "collect": 4.67,
+      "imports": 8.23,
+      "gen": 41.14,
+      "corsa": 771.42
+    },
+    {
+      "block": 29,
+      "arm": "base",
+      "total": 846.26,
+      "collect": 4.2,
+      "imports": 8.08,
+      "gen": 40.81,
+      "corsa": 785.53
+    },
+    {
+      "block": 30,
+      "arm": "controlB",
+      "total": 865.4,
+      "collect": 6.56,
+      "imports": 9.19,
+      "gen": 42.21,
+      "corsa": 799.86
+    },
+    {
+      "block": 30,
+      "arm": "head",
+      "total": 832.26,
+      "collect": 4.19,
+      "imports": 8.34,
+      "gen": 41.79,
+      "corsa": 770.36
+    },
+    {
+      "block": 30,
+      "arm": "base",
+      "total": 839.2,
+      "collect": 5.28,
+      "imports": 8.92,
+      "gen": 42.61,
+      "corsa": 774.63
+    },
+    {
+      "block": 30,
+      "arm": "controlA",
+      "total": 832.97,
+      "collect": 4.27,
+      "imports": 8.23,
+      "gen": 39.76,
+      "corsa": 773.24
+    },
+    {
+      "block": 31,
+      "arm": "base",
+      "total": 846.67,
+      "collect": 4.2,
+      "imports": 8.06,
+      "gen": 41.96,
+      "corsa": 784.99
+    },
+    {
+      "block": 31,
+      "arm": "controlA",
+      "total": 856.5,
+      "collect": 5.26,
+      "imports": 8.04,
+      "gen": 42.33,
+      "corsa": 793.38
+    },
+    {
+      "block": 31,
+      "arm": "controlB",
+      "total": 848.29,
+      "collect": 5.57,
+      "imports": 9.06,
+      "gen": 39.94,
+      "corsa": 785.37
+    },
+    {
+      "block": 31,
+      "arm": "head",
+      "total": 842.66,
+      "collect": 5.53,
+      "imports": 8.32,
+      "gen": 39.9,
+      "corsa": 781.16
+    }
+  ],
+  "quietSummaryScope": "The original quiet CLI retains its exact timing/count summary. All132 original stdout summaries have1001 files,700 errors, positive phase values and empty stderr. Self-reported rounded phases do not replace external native wall time."
+}
