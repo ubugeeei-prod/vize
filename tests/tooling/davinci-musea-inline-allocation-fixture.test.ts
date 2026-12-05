@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { assertActiveInstructionFixture } from "./support/musea-inline-instruction-fixture.ts";
 
 void test("the inline Art allocation probe preserves its qualified defineArt workload", () => {
@@ -21,6 +23,18 @@ void test("the inline Art allocation probe preserves its qualified defineArt wor
     createHash("sha256").update(fixture).digest("hex"),
     "c9644c01be5e2425d2d1cef53caaa5531f303ff00451c6539676f6b3cf82af1d",
   );
+  const windowsCheckout = execFileSync(
+    "git",
+    [
+      "-c",
+      "core.autocrlf=true",
+      "cat-file",
+      "--filters",
+      "HEAD:crates/vize_musea/benches/fixtures/inline-badge.vue.txt",
+    ],
+    { cwd: path.resolve(fileURLToPath(new URL("../../", import.meta.url))) },
+  );
+  assert.ok(windowsCheckout.equals(fixture), "Windows checkout must preserve the frozen bytes");
   const expected = JSON.parse(
     readFileSync(
       new URL(
