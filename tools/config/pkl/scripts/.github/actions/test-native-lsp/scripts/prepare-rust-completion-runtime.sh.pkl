@@ -4,6 +4,7 @@ interpreter = "bash"
 
 commands {
   #"""
+  node tools/support/github/vp-install.ts --filter vize-workspace --filter @vize/tools
   test -f "$RUNNER_TEMP/native-lsp-provider/node_modules/vue/package.json"
   if [[ ! -e playground/node_modules/vue && ! -e node_modules/vue ]]; then
     ln -s "$RUNNER_TEMP/native-lsp-provider/node_modules/vue" node_modules/vue
