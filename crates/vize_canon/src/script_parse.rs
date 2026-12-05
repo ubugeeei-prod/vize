@@ -112,7 +112,6 @@ pub(crate) fn parser_gives_up(source: &str, plain_typescript: bool) -> bool {
 /// is JS-flavored) to match how the Vize JSX virtual-TS lowering re-emits the
 /// script body, and mirrors `vize_maestro`'s `script_source_type` so the LSP
 /// single-document parse-diagnostic lane and this batch lane agree.
-#[inline]
 pub(crate) fn script_source_type(lang: Option<&str>) -> SourceType {
     match lang.map(|value| value.trim()) {
         Some("tsx") => SourceType::tsx(),
