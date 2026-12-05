@@ -1,0 +1,319 @@
+{
+  "schema": "vize.instance-global-current-provenance",
+  "version": 1,
+  "issue": 10617,
+  "producer": {
+    "sourceRevision": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c",
+    "sourceTree": "bf7206b2431d30e1114c9d4dd298b01ba37ea99f",
+    "binarySha256": "0bde822c4bc67d22939dfe966be9b0a834587e875b0a9f548d72fe8ea2b73968",
+    "recipe": "cargo build --profile ci -p vize",
+    "captureRun": 47488310702,
+    "artifactId": 15919213079,
+    "runAttempt": 1,
+    "platform": "linux",
+    "arch": "x64"
+  },
+  "artifact": {
+    "repository": "ubugeeei-prod/vize",
+    "run": 47488310702,
+    "job": 145575582778,
+    "id": 15919213079,
+    "name": "formatter-api-corpus-47488310702-1-test-scripts-3",
+    "digest": "sha256:b8a054c362746c587177f7fe46604fed8899b278f60836099d61ca2d580be8ee",
+    "bytes": 427114
+  },
+  "previousPopulation": {
+    "path": "source-packets-current-83b16c48aa52.json",
+    "bytes": 421086,
+    "sha256": "cc3f168ccc185d5b54aba78c97f06108ccf0ab18d2869ab841661ebe8d3486dc"
+  },
+  "successorPopulation": {
+    "path": "source-packets-current-463bb1ce6fa9.json",
+    "bytes": 526611,
+    "sha256": "894eee73c6df43aa57ab27e13e45a22b04bcf68eb927b8ac7645fac7bda33d2f"
+  },
+  "previousAuthority": {
+    "bytes": 11213,
+    "sha256": "d22362946da8e95a57e3da3bc01b8742f84d05a30e957be00024020310a77574",
+    "fileRows": 61,
+    "fileRowsSha256": "c4b52c34fdc6c0c7ae2816fb1e87ed49261dfb81b632d6a3a87863bd70d1659e"
+  },
+  "sourceReceipts": [
+    {
+      "path": "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs",
+      "sha256": "bf62b6127c34d1ff1875baa4ec544f4cdcf322d8310f74eb231b399360bc022d"
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/generator/component_export.rs",
+      "sha256": "93eda9b2b829c96eb971f41f12e6f357418b9184444ae93c2948bea2edfc10b8"
+    }
+  ],
+  "sourceLaunch": {
+    "binary": "/home/runner/_work/vize/vize/target/ci/vize",
+    "expected": {
+      "sourceRevision": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c",
+      "binaryPath": "target/ci/vize",
+      "binarySha256": "0bde822c4bc67d22939dfe966be9b0a834587e875b0a9f548d72fe8ea2b73968",
+      "cliVersion": "vize 0.474.0-dev"
+    },
+    "receipt": {
+      "schema": "vize.differential.build",
+      "version": 1,
+      "recipe": "cargo build --profile ci -p vize",
+      "sourceRevision": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c",
+      "binaryPath": "target/ci/vize",
+      "binarySha256": "0bde822c4bc67d22939dfe966be9b0a834587e875b0a9f548d72fe8ea2b73968",
+      "cliVersion": "vize 0.474.0-dev"
+    },
+    "buildRecipe": "cargo build --profile ci -p vize",
+    "versionProbe": {
+      "exitStatus": 0,
+      "signal": null,
+      "stdoutBase64": "dml6ZSAwLjQ3NC4wLWRldgo=",
+      "stderrBase64": "",
+      "processError": null
+    }
+  },
+  "sourceAdapter": {
+    "role": "source protocol adapter, not public-package acceptance",
+    "manifestSha256": "a4f955869dc9b70554830591911e21bbcb11e876c7ee531197ab67a41edd609e",
+    "binarySha256": "0bde822c4bc67d22939dfe966be9b0a834587e875b0a9f548d72fe8ea2b73968",
+    "helperFiles": [
+      {
+        "name": "content-mapper-helpers.d.cts",
+        "sha256": "27f952479b2b0cba6e74909d78303e9597749ac381c872d78b28304984361a62"
+      },
+      {
+        "name": "content-mapper-helpers.d.mts",
+        "sha256": "27f952479b2b0cba6e74909d78303e9597749ac381c872d78b28304984361a62"
+      },
+      {
+        "name": "content-mapper-helpers.d.ts",
+        "sha256": "27f952479b2b0cba6e74909d78303e9597749ac381c872d78b28304984361a62"
+      },
+      {
+        "name": "generated/content-mapper-types.d.ts",
+        "sha256": "d8e62e5111a57ea2ff20eeccbc6f300cefbbda8ea70afe4765bfc585bf1fdf03"
+      },
+      {
+        "name": "virtual-ts-checker.d.ts",
+        "sha256": "f9ad350fdf8db8a98ec92cc93e2986114adc92ddbb2603979f6a1bc4c716c2c7"
+      },
+      {
+        "name": "virtual-ts-checker-strict.d.ts",
+        "sha256": "1536860cbc2e431cb0e5712e39a505bb73f52c780f9daa27b220b42cd3b9ac46"
+      },
+      {
+        "name": "virtual-ts-emit-overloads.d.ts",
+        "sha256": "0b669c394a0d5c58d90090749321cf650594d6a5be74e72ed7a2797840e49268"
+      },
+      {
+        "name": "virtual-ts-globals.d.ts",
+        "sha256": "49158169aa3cff39187c05bbcc7c0bd956fbfde04635f68ae21543d5781a9bd7"
+      },
+      {
+        "name": "virtual-ts-instance-props.d.ts",
+        "sha256": "19648322e7e8c226c650cfb5624f7455990e0049aeccae31d63a03c81460904e"
+      },
+      {
+        "name": "virtual-ts-raw-props.d.ts",
+        "sha256": "311182eed5f6317a4a10b88a37b4ae532e0621830fb71d9b4435a79a56643659"
+      },
+      {
+        "name": "virtual-ts-listeners.d.ts",
+        "sha256": "3b7c607e4e610ee416dbb80bbbd1409ca90ab695d8be5ad61ce86993f43cde1e"
+      },
+      {
+        "name": "virtual-ts-patterns.d.ts",
+        "sha256": "e42c2c431553563663e28f75b4e68f8728d928a2867c857c76ef8cf30fe0f545"
+      },
+      {
+        "name": "virtual-ts-slots.d.ts",
+        "sha256": "55894b6a1c7df549d2242f972f280850e8a253f556f259793ff2edb832f433f6"
+      },
+      {
+        "name": "virtual-ts-refs.d.ts",
+        "sha256": "34da3a2e4158669ba81c3ad0aecc2de58ca9b59ee4558a73939b224d16fa2356"
+      },
+      {
+        "name": "virtual-ts-emits.d.ts",
+        "sha256": "870774cb9f53d39bc7f0165695c9c4016cc01d608964a46703a520d5e9d6d5aa"
+      },
+      {
+        "name": "virtual-ts.d.ts",
+        "sha256": "bf2d5946fe5c9a1e16f3b25be77e9fe967759ebeb8c9c5f186193b723776e53c"
+      },
+      {
+        "name": "virtual-ts.d.mts",
+        "sha256": "bf2d5946fe5c9a1e16f3b25be77e9fe967759ebeb8c9c5f186193b723776e53c"
+      },
+      {
+        "name": "virtual-ts.d.cts",
+        "sha256": "bf2d5946fe5c9a1e16f3b25be77e9fe967759ebeb8c9c5f186193b723776e53c"
+      }
+    ]
+  },
+  "wire": {
+    "status": 0,
+    "signal": null,
+    "error": null,
+    "stdoutBytes": 395673,
+    "stdoutSha256": "83788c1b37cf5fa042b60df1aa73c651bb596f89e16736bd92f9f7f7d8f7c67f",
+    "stderr": ""
+  },
+  "evidence": {
+    "source-launch.json": {
+      "bytes": 882,
+      "sha256": "09b9a05518f090371f9f8c30b7bef57dd3479e3cc83d04a69b9b45e70435a548"
+    },
+    "source-protocol.json": {
+      "bytes": 495734,
+      "sha256": "d960331064cc93b10521e7af92cc792dda6795e3e92d05438cccd2a144052ec7"
+    },
+    "outcomes.json": {
+      "bytes": 873084,
+      "sha256": "aea4c02f98bfa56cd1e203126db462095a43705627c6afe268ab7eb096266e98"
+    },
+    "qualification.json": {
+      "bytes": 876578,
+      "sha256": "78e971f3b1e39ab16b4cd4742bf60ce694f59af2ff64b1b17e0b496702d80a02"
+    },
+    "source-adapter.json": {
+      "bytes": 14622,
+      "sha256": "1431939f97f07a595686c4c6c2528a8fcf0b977803a13b3f3429520f4b8472d7"
+    },
+    "host-matrix.json": {
+      "bytes": 3796,
+      "sha256": "bc228e2dfc79a29f8b56faa7ff52188eee2692256bfba1e47ea7d843bfd277cb"
+    },
+    "processes.json": {
+      "bytes": 3492132,
+      "sha256": "6ebaccc10a375e692a27f4659a02719ab64265d201d78a3f5e8193c663adbd29"
+    }
+  },
+  "hostReview": {
+    "fixtureVue": "3.5.35",
+    "required": false,
+    "identities": [
+      {
+        "id": "reported-beta",
+        "version": "7.1.0-beta",
+        "nativeSha256": "a183b1956edbe7e7d98f2249858eedf2d8a9790809cc4909db1276e202faaa70",
+        "nativeBytes": 24522912,
+        "platformIntegrity": "sha512-kcD51ihf+pnI5KT4uQQYG04OpwznaZYBlIQhDhl8fflFd27NktxXsUeguxZyvUMyWfum7IF2bBS6Jv7ox0AgFQ=="
+      },
+      {
+        "id": "official-nightly",
+        "version": "7.1.0-dev.20261024.1",
+        "nativeSha256": "ca5dd72273ce5a9bd0f7bd91ffda2c3d793c8225332153b0cea619f2a74b2c33",
+        "nativeBytes": 24580256,
+        "platformIntegrity": "sha512-9b/vER6jWpWBbX02i6iu+dzOymVc7hyIpmECw6Pnco+b4KZhsu7/yGheU9NsA+5sw5lm6HOkTCr7Q2dZrvolWQ=="
+      }
+    ],
+    "sourceHost": {
+      "status": "unverified",
+      "reason": "pinned source host not configured in this runtime; no credit"
+    }
+  },
+  "capturedQualification": {
+    "status": "unqualified",
+    "fullPacketQualification": false,
+    "hostMatrixQualification": false,
+    "totalOutcomes": 398,
+    "passedOutcomes": 318,
+    "gapCount": 80,
+    "gapIds": [
+      "whole-packet/lf/original",
+      "whole-packet/lf/valid",
+      "whole-packet/lf/undeclared-only",
+      "whole-packet/lf/repaired",
+      "whole-packet/lf/repeated",
+      "whole-packet/lf/optional",
+      "whole-packet/lf/call",
+      "whole-packet/lf/v-for-source",
+      "whole-packet/lf/intentional-any",
+      "whole-packet/lf/declared-unknown",
+      "whole-packet/lf/plugin-valid",
+      "whole-packet/lf/plugin-invalid",
+      "whole-packet/lf/setup-shadow",
+      "whole-packet/lf/loop-shadow",
+      "whole-packet/lf/slot-shadow",
+      "whole-packet/lf/css-module",
+      "whole-packet/lf/own-props",
+      "whole-packet/lf/options-own-method",
+      "whole-packet/lf/expect-error-opening-child",
+      "whole-packet/lf/ignore-opening-child",
+      "whole-packet/lf/expect-owned-interpolation",
+      "whole-packet/lf/ignore-owned-interpolation",
+      "whole-packet/lf/expect-owned-attribute",
+      "whole-packet/lf/ignore-owned-attribute",
+      "whole-packet/lf/expect-owned-foreign-sibling",
+      "whole-packet/lf/ignore-owned-foreign-sibling",
+      "whole-packet/lf/shorthand-free",
+      "whole-packet/lf/typeof-value-free",
+      "whole-packet/lf/object-key",
+      "whole-packet/lf/member-key",
+      "whole-packet/lf/string-comment-role",
+      "whole-packet/lf/template-literal-raw",
+      "whole-packet/lf/template-literal-value",
+      "whole-packet/lf/callback-shadow",
+      "whole-packet/lf/callback-mixed",
+      "whole-packet/lf/callback-free",
+      "whole-packet/lf/computed-key-free",
+      "whole-packet/lf/mixed-loop-scope",
+      "whole-packet/lf/mixed-slot-scope",
+      "whole-packet/lf/destructured-callback-shadow",
+      "whole-packet/crlf-unicode/original",
+      "whole-packet/crlf-unicode/valid",
+      "whole-packet/crlf-unicode/undeclared-only",
+      "whole-packet/crlf-unicode/repaired",
+      "whole-packet/crlf-unicode/repeated",
+      "whole-packet/crlf-unicode/optional",
+      "whole-packet/crlf-unicode/call",
+      "whole-packet/crlf-unicode/v-for-source",
+      "whole-packet/crlf-unicode/intentional-any",
+      "whole-packet/crlf-unicode/declared-unknown",
+      "whole-packet/crlf-unicode/plugin-valid",
+      "whole-packet/crlf-unicode/plugin-invalid",
+      "whole-packet/crlf-unicode/setup-shadow",
+      "whole-packet/crlf-unicode/loop-shadow",
+      "whole-packet/crlf-unicode/slot-shadow",
+      "whole-packet/crlf-unicode/css-module",
+      "whole-packet/crlf-unicode/own-props",
+      "whole-packet/crlf-unicode/options-own-method",
+      "whole-packet/crlf-unicode/expect-error-opening-child",
+      "whole-packet/crlf-unicode/ignore-opening-child",
+      "whole-packet/crlf-unicode/expect-owned-interpolation",
+      "whole-packet/crlf-unicode/ignore-owned-interpolation",
+      "whole-packet/crlf-unicode/expect-owned-attribute",
+      "whole-packet/crlf-unicode/ignore-owned-attribute",
+      "whole-packet/crlf-unicode/expect-owned-foreign-sibling",
+      "whole-packet/crlf-unicode/ignore-owned-foreign-sibling",
+      "whole-packet/crlf-unicode/shorthand-free",
+      "whole-packet/crlf-unicode/typeof-value-free",
+      "whole-packet/crlf-unicode/object-key",
+      "whole-packet/crlf-unicode/member-key",
+      "whole-packet/crlf-unicode/string-comment-role",
+      "whole-packet/crlf-unicode/template-literal-raw",
+      "whole-packet/crlf-unicode/template-literal-value",
+      "whole-packet/crlf-unicode/callback-shadow",
+      "whole-packet/crlf-unicode/callback-mixed",
+      "whole-packet/crlf-unicode/callback-free",
+      "whole-packet/crlf-unicode/computed-key-free",
+      "whole-packet/crlf-unicode/mixed-loop-scope",
+      "whole-packet/crlf-unicode/mixed-slot-scope",
+      "whole-packet/crlf-unicode/destructured-callback-shadow"
+    ]
+  },
+  "review": {
+    "completePackets": 80,
+    "allNonWholePacketOutcomesPassed": true,
+    "diagnosticsAndExtensionUnchanged": true,
+    "sourceAndGlobalsDigestsUnchanged": true,
+    "qualificationCredit": false,
+    "nativeAcceptanceCredit": false,
+    "publicPackageAcceptanceCredit": false,
+    "performanceCredit": false,
+    "reason": "All 80 complete postimages were retained from the exact-source default CLI. All 318 non-whole-packet semantic, protocol, mapping, geometry, receiver, rewrite, copy and admitted-host outcomes passed. Only the 80 stale whole-packet comparisons failed: generated text, mapping coordinates and diagnostic-directive ranges reflect the current constructor/export emission; diagnostics, extension, authored inputs and globals digests remain exact. This record grants no acceptance credit to the failed capture, the unconfigured pinned-source host, CM04 or a public package."
+  }
+}
