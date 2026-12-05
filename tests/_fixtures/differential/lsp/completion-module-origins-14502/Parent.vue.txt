@@ -1,5 +1,4 @@
 <script setup lang="ts">
-function unrelated() { const __vizeFunctionalSlots = 1; }
 const value = 1;
 val
 </script>

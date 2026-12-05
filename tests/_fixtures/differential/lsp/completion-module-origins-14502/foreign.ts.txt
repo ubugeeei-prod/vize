@@ -1,1 +1,1 @@
-export const __vizeDirective = 1;
+export const __vizeFunctionalSlots = 1;

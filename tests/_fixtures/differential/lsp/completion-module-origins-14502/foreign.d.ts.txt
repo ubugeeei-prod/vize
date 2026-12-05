@@ -1,1 +1,1 @@
-declare function __vizeForeignGlobal(value: string): string;
+declare const __vizeForeignGlobal: number;

@@ -494,3 +494,5 @@ fn generated_member_labels(labels: &[String]) -> Vec<&str> {
         .collect()
 }
 mod helper_module_fixture;
+
+mod foreign_origins;
