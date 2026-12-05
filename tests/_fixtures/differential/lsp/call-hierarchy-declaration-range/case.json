@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "id": "lsp/regression/call-hierarchy-declaration-range",
+  "provenance": {
+    "fixCommit": "b611ef8e034a9c5e1657ed27b08bb11ac35a20e8",
+    "witness": {
+      "path": "crates/vize_maestro/src/ide/corsa_support/canonical/declaration_range/tests.rs",
+      "sha256": "2c1eb0f72d217b73d8a491ade8584cd2ee3bddfde93c74a776fb425037977e59"
+    },
+    "inputOrigin": "Exact authored four-SFC fixture from lsp-call-hierarchy-vue-exports.test.ts; both unopened/open cases fail on current source 463bb in official Full 47488310702 job 145575582857.",
+    "contractOrigin": "Full call hierarchy function ranges are asserted by the consuming source-built stdio test and new Rust declaration mapping tests. The differential request checks the preserved authored definition selection only; it does not claim native parity or whole call hierarchy qualification."
+  },
+  "files": [
+    {
+      "source": "Leaf.vue.txt",
+      "runtimePath": "Leaf.vue",
+      "sha256": "2681b1e3a1919e6274cfb92b5ed813142306621bc81d2bc80049658d5ca0a35c"
+    },
+    {
+      "source": "Library.vue.txt",
+      "runtimePath": "Library.vue",
+      "sha256": "080f0524062a6467f453dfac8e93970047a797e2d3c7854de6ed48e7ab0598d9"
+    },
+    {
+      "source": "App.vue.txt",
+      "runtimePath": "App.vue",
+      "sha256": "c33e520be888021f10daf8970bf8ac18d79c90f7c6b47bb3075e059aa44ef707"
+    },
+    {
+      "source": "Closed.vue.txt",
+      "runtimePath": "Closed.vue",
+      "sha256": "d7cf93e9c6356340153fc42ef5bc317667b9d56ad28ec2cb4f46d0ba922d057a"
+    },
+    {
+      "source": "tsconfig.json.txt",
+      "runtimePath": "tsconfig.json",
+      "sha256": "e49695f9a92fea832c7980b99e3b460e649801bd26e99fe14af0ce38426affb2"
+    }
+  ],
+  "entry": "Leaf.vue",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": true
+  },
+  "initialDiagnostics": [],
+  "method": "textDocument/definition",
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "a931533f6eba1a430377556c43911977341e46f2953e504a9284e0fdf8d879e9"
+  },
+  "scope": "Pinned regression reproduction with an authored definition control; whole call hierarchy range remains enforced by tests/tooling/lsp-call-hierarchy-vue-exports.test.ts and declaration_range Rust tests."
+}
