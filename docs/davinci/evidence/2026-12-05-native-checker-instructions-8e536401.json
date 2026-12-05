@@ -1,0 +1,54 @@
+{
+  "source": "8e53640113d1ad979fbab8042e1e2fc16abceb20",
+  "run": 47474703821,
+  "artifact": 15913223963,
+  "artifactZipSha256": "75d2f68bf596bae454b2148809ded54a3e2da703333035ac3a07c9721fd5c0e6",
+  "retainedElfSha256": "f9c355611d5e1186400c017194c836551b8c20bd15b50c29f00e4be66ffd9827",
+  "originalWindows": 96,
+  "annotations": 96,
+  "emptyFinalDumps": 3,
+  "summary": {
+    "recovery": {
+      "pairedRatios": [
+        1.005677924620656, 1.0030267525873853, 1.0056629564538175, 1.0056629564538175,
+        1.005677924620656, 1.0030267525873853, 1.0056629564538175, 1.0056629564538175,
+        1.005677924620656, 1.0030267525873853, 1.0056629564538175, 1.0056629564538175
+      ],
+      "controlRatios": [
+        0.9868611728335427, 1, 1, 1, 0.9868611728335427, 1, 1, 1, 0.9868611728335427, 1, 1, 1
+      ],
+      "medianPairedRatio": 1.0056629564538175,
+      "medianControlRatio": 1
+    },
+    "broken_sibling": {
+      "pairedRatios": [
+        1.0062866722548198, 1.0062866722548198, 1.0062866722548198, 1.0062866722548198,
+        1.0062866722548198, 1.0062866722548198, 1.0062866722548198, 1.0062866722548198,
+        1.0062866722548198, 1.0062866722548198, 1.0062866722548198, 1.0062866722548198
+      ],
+      "controlRatios": [
+        0.9886467224662302, 1, 1, 1, 0.9886467224662302, 1, 1, 1, 0.9886467224662302, 1, 1, 1
+      ],
+      "medianPairedRatio": 1.0062866722548198,
+      "medianControlRatio": 1
+    }
+  },
+  "nativeElapsedAccepted": false,
+  "scope": "All96 original windows, exact source fixture bytes, same-ELF controls, production anchor hashes and retained116MB executable authenticated. Original native resource gate failed recovery hot; ignored diagnostic test changes ELF layout, so neither its elapsed result nor instruction counts qualify production native latency.",
+  "originalResourceFailure": {
+    "functionalControlsPassed": 20,
+    "originalVueCorpusPassed": true,
+    "hotRecovery": [
+      "native editor checker recovery cold=false baseline_ns=652 candidate_ns=678 slower=31/31 slowdown=+3.987% aa_spread=0.483% iterations=32",
+      "native editor checker recovery cold=false baseline_ns=655 candidate_ns=678 slower=29/31 slowdown=+3.557% aa_spread=0.299% iterations=128"
+    ],
+    "originalLaterResourceCasesExecuted": false,
+    "diagnosticBuildChangesElfLayout": true
+  },
+  "nextSourceCandidate": {
+    "source": "525fe84acafe570089e891ea25fe8da974304f00",
+    "run": 47477353257,
+    "hypothesis": "The guard returns only Option<SharedDescriptor>; complete empty products are retained in a local populated under the original guard. Strict source pointer authentication and existing one/two guard schedule remain.",
+    "nativeElapsedAccepted": false
+  }
+}

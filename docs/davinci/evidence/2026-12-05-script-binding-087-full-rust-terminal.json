@@ -1,0 +1,47 @@
+{
+  "source": "087bc15cb0b195ed88520424cd52753a6c46ad07",
+  "run": 47475089478,
+  "job": 145532527420,
+  "conclusion": "failure",
+  "workspaceTests": {
+    "executed": 25459,
+    "passed": 25459,
+    "failed": 0,
+    "skipped": 74
+  },
+  "doctests": {
+    "summaries": 58,
+    "passed": 475,
+    "failed": 0,
+    "ignored": 35
+  },
+  "requiredMapperCohortsPassed": [
+    "memo_dependencies_check_members_and_preserve_unused_controls",
+    "check_projection_reports_the_editor_diagnostics",
+    "legal_quoted_boundaries_keep_neighbor_and_unused_diagnostics"
+  ],
+  "failureStage": "finishTypecheckerWorkspace validates the complete diagnostic packet after all workspace tests and doctests",
+  "scope": "The job remains failed after all Rust tests and doctests passed. Related PR14444 has merged since this measured source; its effect on this complete workspace packet join is not yet verified.",
+  "failureExcerpt": [
+    "2026-12-05T03:59:37.4718430Z test crates/vize_vitrine/src/typecheck.rs - typecheck (line 12) ... ignored",
+    "2026-12-05T03:59:37.4718616Z ",
+    "2026-12-05T03:59:37.4718767Z test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "2026-12-05T03:59:37.4718970Z ",
+    "2026-12-05T03:59:37.4723818Z all doctests ran in 0.11s; merged doctests compilation took 0.11s",
+    "2026-12-05T03:59:38.0193873Z AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:",
+    "2026-12-05T03:59:38.0194174Z + actual - expected",
+    "2026-12-05T03:59:38.0194313Z ... Skipped lines",
+    "2026-12-05T03:59:38.0194393Z ",
+    "2026-12-05T03:59:38.0194443Z   [",
+    "2026-12-05T03:59:38.0194571Z     {",
+    "2026-12-05T03:59:38.0194684Z       code: 2769,",
+    "2026-12-05T03:59:38.0194780Z       column: 35,",
+    "2026-12-05T03:59:38.0194884Z       file: 'src/render.ts',",
+    "2026-12-05T03:59:38.0194999Z ...",
+    "2026-12-05T03:59:38.0195122Z         'The last overload gave the following error.\\n' +",
+    "2026-12-05T03:59:38.0195487Z +       \"Argument of type '{}' is not assignable to parameter of type 'VNodeProps & { __v_isVNode?: undefined; [Symbol.iterator]?: undefined; } & Record<string, any> & NoInfer<$ComponentInstance>'.\\n\" +",
+    "2026-12-05T03:59:38.0195860"
+  ],
+  "relatedDiagnosticPR": 14444,
+  "relatedPRMergedAt": "2026-12-05T04:06:34Z"
+}
