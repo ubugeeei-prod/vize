@@ -158,6 +158,7 @@ impl SourceSnapshot {
 impl ScriptQueryProducts {
     /// Both original grammars are required. Keep read_script_frame's exact
     /// parse/reset/drop schedule while selecting this known schedule once.
+    #[inline]
     fn read_distinct_checker_script(
         &mut self,
         root: SourceRoot<'_>,
