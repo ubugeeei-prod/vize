@@ -1,0 +1,20 @@
+{
+  "source": "5abe8707e4b7977b7b5ab4b7f9ce9d9add6663e2",
+  "run": 47480726106,
+  "job": 145550763806,
+  "artifact": 15916157860,
+  "artifactZipSha256": "027d58df27fb57eea3880a7b302d740294f8f9ec942da02e955bbab36233d43d",
+  "conclusion": "failure",
+  "nativeElapsedAccepted": false,
+  "originalRows": [
+    "native editor checker empty cold=false baseline_ns=258 candidate_ns=239 slower=1/31 slowdown=-7.516% aa_spread=0.726% iterations=32",
+    "native editor checker empty cold=true baseline_ns=1023 candidate_ns=995 slower=2/31 slowdown=-2.663% aa_spread=0.485% iterations=32",
+    "native editor checker template-only cold=false baseline_ns=117 candidate_ns=103 slower=0/31 slowdown=-11.476% aa_spread=0.535% iterations=32",
+    "native editor checker template-only cold=true baseline_ns=794 candidate_ns=780 slower=1/31 slowdown=-1.773% aa_spread=0.313% iterations=32",
+    "native editor checker recovery cold=false baseline_ns=643 candidate_ns=674 slower=28/31 slowdown=+4.867% aa_spread=0.535% iterations=32",
+    "native editor checker recovery cold=false baseline_ns=646 candidate_ns=663 slower=28/31 slowdown=+2.628% aa_spread=0.389% iterations=128"
+  ],
+  "scope": "Rejected script grammar selector inline attribute; original gates unchanged. No retry replaces this source result.",
+  "restoredSource": "4221606b7e2b98662a6d7e8903efc43501e36184",
+  "restoredTreeEquals525": true
+}
