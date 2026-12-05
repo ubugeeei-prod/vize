@@ -1,0 +1,5 @@
+<script setup lang="ts">
+const __vizeCheckSlotName = (value: number) => value
+defineSlots<{ default(): unknown }>()
+</script>
+<template>{{ __vizeCheckSlotName(1).toFixed() }}<slot name="default" /></template>
