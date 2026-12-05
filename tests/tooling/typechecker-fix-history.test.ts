@@ -58,7 +58,7 @@ test("the complete manifest adds seven approved histories and retains the h prop
   const original = structuredClone(before),
     selected = selectFixHistoryAuthorities(root, original);
   assert.deepEqual(original, before, "historical diagnostics are never rewritten");
-  assert.equal(selected.length, 1346);
+  assert.equal(selected.length, loaded.cases.length);
   assert.equal(affected.length, 7);
   for (const [index, current] of selected.entries()) {
     const expected = affected.find((row) => row.id === current.id);
