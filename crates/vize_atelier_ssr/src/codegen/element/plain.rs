@@ -1,7 +1,5 @@
 //! Plain HTML element SSR emission and element-only directives.
 
-use vize_atelier_core::codegen::document::EmitDocument;
-
 use super::props::{is_static_named_prop, merge_prop_values, quoted_js_string};
 use super::{
     ElementNode, ExpressionNode, PropNode, RuntimeHelper, SsrCodegenContext, String,
@@ -59,7 +57,7 @@ impl<'a> SsrCodegenContext<'a> {
                     None => None,
                 }
                 .unwrap_or_else(|| "null".to_compact_string());
-                self.push_string_part_dynamic_spanned(EmitDocument::from(cstr!(
+                self.push_string_part_dynamic_spanned(vize_atelier_core::codegen::document::EmitDocument::from(cstr!(
                     "((_ssrIncludeBooleanAttr(Array.isArray({model_exp}) ? _ssrLooseContain({model_exp}, {value_exp}) : _ssrLooseEqual({model_exp}, {value_exp}))) ? \" selected\" : \"\")"
                 )));
             }
