@@ -47,8 +47,8 @@ fn standard_tsgo_reports_missing_required_slot_payload_members() {
     assert_eq!(
         diagnostics,
         [
-            "src/Missing.vue(5,12) TS2345",
-            "src/Spread.vue(5,12) TS2345",
+            "src/Missing.vue(5,12) TS2741",
+            "src/Spread.vue(5,12) TS2741",
         ],
         "{}",
         output_text(&output)
