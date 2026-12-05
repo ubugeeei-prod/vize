@@ -40,6 +40,7 @@ const receipt={
   cargo:execFileSync('cargo',['-Vv'],{encoding:'utf8'}),
   rustupToolchain:process.env.RUSTUP_TOOLCHAIN,
   testInvocation:'cargo test --lib default test profile (not Nextest)',
+  expectedFixed:process.env.QA_EXPECT_FIXED==='true',
 };
 assert.equal(receipt.rustupToolchain,'1.100.1');
 assert(receipt.rust.startsWith('rustc 1.100.1 '));
@@ -103,9 +104,26 @@ if(fs.existsSync('crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/pr
     'source_identity_utf8_and_each_string_pair_are_validated_without_repair',
   ])assert(String(result.stdout).includes('::protocol7::tests::'+name+' ... ok'),name+' must execute');
 }
+if(fs.existsSync('crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics/protocol7_tests.rs')){
+  const selector='lsp_client::initial_diagnostics::native_diagnostics::protocol7_tests::';
+  const result=spawnSync(canon,[selector,'--nocapture','--color','never','--test-threads','1'],{
+    encoding:'utf8',timeout:60000,maxBuffer:8*1024*1024,
+    env:{...process.env,VIZE_TEST_DISABLE_TSGO:'1',RUST_MIN_STACK:'16777216'},
+  });
+  fs.writeFileSync(path.join(output,'file-selection-tests.stdout.bin'),result.stdout??'');
+  fs.writeFileSync(path.join(output,'file-selection-tests.stderr.bin'),result.stderr??'');
+  receipt.fileSelectionTests={status:result.status,signal:result.signal,error:result.error?.message??null,
+    filter:selector,stdoutSha256:sha(result.stdout??''),stderrSha256:sha(result.stderr??'')};
+  fs.writeFileSync(path.join(output,'receipt.json'),JSON.stringify(receipt,null,2));
+  assert.equal(result.status,0);
+  assert(String(result.stdout).includes('validated_protocol7_selects_one_file_without_lending_project_wide_results ... ok'));
+}else assert(!receipt.expectedFixed,'fixed replay requires the selected-files regression');
 const prefix='ide::diagnostics::editor_unparsed_script_tests::';
 const tests=[
   'an_unfinished_statement_reports_its_syntax_error_alone',
+  'an_unclosed_block_keeps_the_script_parser_error',
+  'a_statement_the_parser_recovers_from_keeps_its_type_errors',
+  'a_member_name_being_typed_keeps_its_type_errors',
   'a_type_error_found_before_the_statement_was_typed_stays',
   'qa_observe_unparsed_native_phase',
 ];
@@ -143,6 +161,8 @@ for(const host of hosts)for(const name of tests){
   assert.deepEqual(wire.actual,direct.actual,'wire proxy must preserve actual/expected assertion vectors');
 }
 receipt.complete=true;
+if(receipt.expectedFixed)assert(receipt.observations.every(row=>row.status===0),
+  'the fixed-source replay requires every exact original test to pass on both pinned hosts');
 fs.writeFileSync(path.join(output,'receipt.json'),JSON.stringify(receipt,null,2));
 console.log(JSON.stringify({qualificationCredit:false,source,hosts:hosts.map(h=>({label:h.label,sha256:h.sha256})),
   observations:receipt.observations.map(({host,mode,name,status})=>({host,mode,name,status}))},null,2));

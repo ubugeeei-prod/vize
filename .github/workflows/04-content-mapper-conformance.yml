@@ -7,6 +7,11 @@ on:
         type: string
         default: 885d234d7277a0adb19213617c88d50b8d78ba4d
         required: true
+      expect-fixed:
+        description: Require every original editor case and observer to pass
+        type: boolean
+        default: false
+        required: true
 permissions:
   contents: read
 concurrency:
@@ -91,6 +96,7 @@ jobs:
         shell: bash
         env:
           QA_DIAGNOSTIC_OUTPUT: ${{ runner.temp }}/unparsed-native-phase
+          QA_EXPECT_FIXED: ${{ inputs.expect-fixed }}
           QA_QUALIFIED_NATIVE: ${{ runner.temp }}/tsgo
           QA_ORIGINAL_NATIVE: ${{ github.workspace }}/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc
         run: node "$RUNNER_TEMP/unparsed-phase-driver/trace.mjs"
