@@ -71,6 +71,11 @@ required-features = ["legacy-differential"]
 name = "uppercase_native_event_keys"
 required-features = ["legacy-differential"]
 
+# Both lanes keep runtime directives and NEED_PATCH on `v-for` item roots.
+[[test]]
+name = "v_for_item_directives"
+required-features = ["legacy-differential"]
+
 # Both lanes escape quoted names alike.
 [[test]]
 name = "quoted_name_backslashes"

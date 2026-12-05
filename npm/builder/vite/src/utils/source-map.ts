@@ -160,6 +160,75 @@ export function identitySourceMap(file: string, source: string): SourceMapV3 {
   };
 }
 
+function isBlank(code: number): boolean {
+  return code === 32 || code === 9 || code === 13;
+}
+
+/**
+ * The map of `code`, the text `block` that starts at offset `start` of
+ * `source`, after edits that stayed inside their lines.
+ *
+ * Each line of `code` is line for line a line of the block. Where a line was
+ * edited (a `v-bind()` became its custom property), the columns before and
+ * after the edit are mapped and the edited span is left unmapped. `null` when
+ * the two texts do not have the same lines: a map that guesses is worse than
+ * the one the bundler derives from `code` alone.
+ */
+export function blockSourceMap(
+  file: string,
+  source: string,
+  start: number,
+  block: string,
+  code: string,
+): SourceMapV3 | null {
+  const authored = block.split("\n");
+  const generated = code.split("\n");
+  if (authored.length !== generated.length) return null;
+
+  const before = source.slice(0, start);
+  const firstLine = countNewlines(before);
+  const firstColumn = before.length - (before.lastIndexOf("\n") + 1);
+  const lines: string[] = [];
+  let previousLine = 0;
+  let previousColumn = 0;
+  for (const [index, text] of generated.entries()) {
+    const original = authored[index];
+    const limit = Math.min(text.length, original.length);
+    let prefix = 0;
+    while (prefix < limit && text.charCodeAt(prefix) === original.charCodeAt(prefix)) prefix++;
+    let suffix = 0;
+    while (
+      suffix < limit - prefix &&
+      text.charCodeAt(text.length - 1 - suffix) ===
+        original.charCodeAt(original.length - 1 - suffix)
+    ) {
+      suffix++;
+    }
+    const line = firstLine + index;
+    const lineColumn = index === 0 ? firstColumn : 0;
+    const shift = original.length - text.length;
+    let segments = "";
+    let generatedColumn = 0;
+    for (let column = 0; column < text.length; column++) {
+      if (column === prefix) column = Math.max(prefix, text.length - suffix);
+      if (column >= text.length || isBlank(text.charCodeAt(column))) continue;
+      const originalColumn = lineColumn + column + (column < prefix ? 0 : shift);
+      segments += `${segments ? "," : ""}${vlq(column - generatedColumn)}A${vlq(line - previousLine)}${vlq(originalColumn - previousColumn)}`;
+      generatedColumn = column;
+      previousLine = line;
+      previousColumn = originalColumn;
+    }
+    lines.push(segments);
+  }
+  return {
+    version: 3,
+    sources: [file],
+    sourcesContent: [source],
+    names: [],
+    mappings: lines.join(";"),
+  };
+}
+
 const BASE64_VALUES = new Map(
   Array.from({ length: BASE64_DIGITS.length }, (_, value) => [BASE64_DIGITS[value], value]),
 );

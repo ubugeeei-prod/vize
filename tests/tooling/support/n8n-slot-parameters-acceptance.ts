@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { expectedBuildIdentity, validateBuildReceipt } from "../../differential/build-receipt.ts";
+import { currentRuleDocumentationPacket } from "./current-rule-documentation.ts";
 import { isDiagnosticsForUri } from "./lsp/assertions.ts";
 import { root } from "./lsp/paths.ts";
 import { LspSession } from "./lsp/session.ts";
@@ -106,7 +107,9 @@ for (const option of ["false", "true", "disabled"]) {
     const packet =
       option === "disabled"
         ? [{ file: input.id + ".vue", messages: [], errorCount: 0, warningCount: 0 }]
-        : expected.find((record) => record.id === input.id)!.options[option].cli;
+        : currentRuleDocumentationPacket(
+            expected.find((record) => record.id === input.id)!.options[option].cli,
+          );
     for (const mode of ["baseline", "repeat", "outside"]) {
       const destination = path.join(output, "cli", option, input.id, mode + ".json");
       let actual: unknown;

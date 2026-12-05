@@ -2,7 +2,7 @@
 
 use crate::targets::dom::artifact::buf::DomLinks;
 use vize_l0::id::NodeId;
-use vize_l2::op::ElementOp;
+use vize_l2::op::{BindingOp, DynamicName, ElementOp};
 
 use super::buf::Buf;
 use super::props_static::PropHoistPosition;
@@ -17,7 +17,7 @@ pub(super) fn emit_element<L: DomLinks>(
 ) -> Result<(), EmitError> {
     register_props_hoist(cx, element, id)?;
     super::memo::emit_cached(cx, &element.bindings, |cx| {
-        if stable {
+        if stable && !requires_block(element) {
             return directive::wrap_element(cx, element, |cx| {
                 cx.buf.use_create_element_vnode();
                 cx.with_static_vnode_hoist(true, |cx| {
@@ -65,6 +65,22 @@ fn emit_block<L: DomLinks>(
         cx.buf.push(")");
         Ok(())
     })
+}
+
+/// Vue's `isBlockRequired`: a custom directive, or a `@vue:before-update`
+/// hook, on an element with children runs `beforeUpdate` before its
+/// children patch only when the element owns their block.
+fn requires_block(element: &ElementOp<'_>) -> bool {
+    !element.children.ops.is_empty()
+        && element.bindings.iter().any(|binding| match binding {
+            BindingOp::On(on) => matches!(
+                on.name,
+                Some(DynamicName::Static(
+                    "vue:before-update" | "vue:beforeUpdate"
+                ))
+            ),
+            binding => directive::is_custom(binding),
+        })
 }
 
 fn register_props_hoist<L: DomLinks>(

@@ -1,0 +1,13 @@
+<script setup lang="ts">
+import LocalUse from "./LocalUse.vue";
+import PlainImport from "./PlainImport.vue";
+import ValueImport from "./ValueImport.vue";
+</script>
+
+<template>
+  <PlainImport label="ok" :size="2" />
+  <PlainImport :label="1" />
+  <ValueImport :step="1" />
+  <ValueImport step="one" />
+  <LocalUse />
+</template>

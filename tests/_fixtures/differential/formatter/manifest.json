@@ -1679,6 +1679,126 @@
       ]
     },
     {
+      "id": "formatter/sfc/css-statement-gaps",
+      "state": "active",
+      "targets": [
+        "fmt"
+      ],
+      "inputs": {
+        "root": "sfc-css-statement-gaps",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "sha256": "a8594803995cce8239d60e4286e4d91dc7163bfeb6228ed15fef3001912cf33c",
+            "role": "entry",
+            "kind": "vue",
+            "runtimeFileName": "App.vue"
+          }
+        ],
+        "config": []
+      },
+      "provenance": {
+        "commits": [
+          {
+            "sha": "8ae166bb8e662ed122f7112937dfe116bb5a1bb2",
+            "role": "pre-fix-base",
+            "paths": [
+              "crates/vize_glyph/src/style/blank_lines.rs"
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "kind": "repository-authored-regression",
+            "path": "crates/vize_glyph/tests/css_statement_gaps.rs",
+            "symbol": "style_block_keeps_authored_statement_gaps"
+          }
+        ]
+      },
+      "witnesses": [
+        {
+          "path": "crates/vize_glyph/tests/css_statement_gaps.rs",
+          "symbol": "style_block_keeps_authored_statement_gaps",
+          "executor": "rust-test",
+          "asserts": [
+            "full-output-bytes",
+            "FormatResult.changed",
+            "3-pass-idempotence"
+          ],
+          "limitations": [
+            "The fixture covers the default preset; top-level imports, single-rule sheets and the Prettier preset stay in the Rust witness file."
+          ]
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "css-scoped"
+            ],
+            "selector": "statement at-rules (@tailwind, @apply) between declarations, rules and each other with --no-config"
+          }
+        ]
+      },
+      "adapters": {
+        "legacy": "formatter-cli-v1",
+        "native": null,
+        "reasons": {
+          "legacy": "Source-built formatter CLI compares complete output and a three-pass fixed point.",
+          "native": "No verified native formatter adapter; unsupported is nonpass."
+        }
+      },
+      "expectations": {
+        "legacy": {
+          "state": "pending",
+          "artifacts": [
+            {
+              "path": "sfc-css-statement-gaps/reference.expected.txt",
+              "sha256": "6585ab36841dda91be71e4cd347d3b50d7776dafc17aa85a250ea835766a70d5",
+              "role": "repository-authored-regression-reference",
+              "provenance": {
+                "path": "crates/vize_glyph/tests/css_statement_gaps.rs",
+                "symbol": "style_block_keeps_authored_statement_gaps",
+                "assertion": "The gap between two statements follows the source: an authored blank line stays one and none adds none."
+              },
+              "mediaType": "text/x-vue",
+              "runtimeFileName": "App.vue"
+            }
+          ],
+          "contract": "formatter-byte-output-v1",
+          "fields": [
+            "reference-full-output-bytes",
+            "candidate-cli-output-bytes",
+            "3-pass-idempotence"
+          ],
+          "missingFields": [
+            "structured-FormatResult.changed is not compared by the CLI adapter"
+          ],
+          "referenceState": "independently-authored-complete-output; exact-source Actions required"
+        }
+      },
+      "comparison": {
+        "contract": "formatter-byte-output-v1",
+        "requiredFacets": [
+          "full-output-bytes",
+          "idempotence"
+        ],
+        "transportMappings": []
+      },
+      "scenarios": [
+        {
+          "id": "initial",
+          "inputRef": "App.vue",
+          "operations": []
+        }
+      ]
+    },
+    {
       "id": "formatter/sfc/directive-expression-indent-width",
       "state": "active",
       "targets": [
@@ -2592,6 +2712,130 @@
             "structured-FormatResult.changed; public Rust witness covers this field"
           ],
           "referenceState": "issue-9867-authored-reference; exact-source Actions required"
+        }
+      },
+      "comparison": {
+        "contract": "formatter-byte-output-v1",
+        "requiredFacets": [
+          "full-output-bytes",
+          "idempotence"
+        ],
+        "transportMappings": []
+      },
+      "scenarios": [
+        {
+          "id": "initial",
+          "inputRef": "App.vue",
+          "operations": []
+        }
+      ]
+    },
+    {
+      "id": "formatter/sfc/kept-body-shared-indent",
+      "state": "active",
+      "targets": [
+        "fmt"
+      ],
+      "inputs": {
+        "root": "sfc-kept-body-shared-indent",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "sha256": "8c822e68271f3f3c1698ce54b49d27cdbfd1727d31dad3d09d36704c62ddf4a1",
+            "role": "entry",
+            "kind": "vue",
+            "runtimeFileName": "App.vue"
+          }
+        ],
+        "config": []
+      },
+      "provenance": {
+        "commits": [
+          {
+            "sha": "9c51bffef517f75d4cc92010781a633377960fc6",
+            "role": "pre-fix-base",
+            "paths": [
+              "crates/vize_glyph/src/formatter/block_indent.rs",
+              "crates/vize_glyph/src/formatter/custom_block.rs",
+              "crates/vize_glyph/src/formatter/script_block.rs",
+              "crates/vize_glyph/src/formatter/style_block.rs"
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "kind": "repository-authored-regression",
+            "path": "crates/vize_glyph/tests/kept_block_indentation.rs",
+            "symbol": "kept_bodies_keep_their_relative_indentation"
+          }
+        ]
+      },
+      "witnesses": [
+        {
+          "path": "crates/vize_glyph/tests/kept_block_indentation.rs",
+          "symbol": "kept_bodies_keep_their_relative_indentation",
+          "executor": "rust-test",
+          "asserts": [
+            "full-output-bytes",
+            "FormatResult.changed",
+            "3-pass-idempotence"
+          ],
+          "limitations": [
+            "The fixture covers the default preset with LF input; other line endings, Sass, Less and script bodies stay in the Rust witness file."
+          ]
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "scss",
+              "stylus",
+              "custom-blocks"
+            ],
+            "selector": "indented SCSS, Stylus and YAML custom block bodies kept as written with --no-config"
+          }
+        ]
+      },
+      "adapters": {
+        "legacy": "formatter-cli-v1",
+        "native": null,
+        "reasons": {
+          "legacy": "Source-built formatter CLI compares complete output and a three-pass fixed point.",
+          "native": "No verified native formatter adapter; unsupported is nonpass."
+        }
+      },
+      "expectations": {
+        "legacy": {
+          "state": "pending",
+          "artifacts": [
+            {
+              "path": "sfc-kept-body-shared-indent/reference.expected.txt",
+              "sha256": "6929b0bb3726eb076ffa960a17479ba193eb98dec937cbdd94d84510da94a2dd",
+              "role": "repository-authored-regression-reference",
+              "provenance": {
+                "path": "crates/vize_glyph/tests/kept_block_indentation.rs",
+                "symbol": "kept_bodies_keep_their_relative_indentation",
+                "assertion": "A kept body is rebased by the indentation its lines share; every line keeps its position relative to the others."
+              },
+              "mediaType": "text/x-vue",
+              "runtimeFileName": "App.vue"
+            }
+          ],
+          "contract": "formatter-byte-output-v1",
+          "fields": [
+            "reference-full-output-bytes",
+            "candidate-cli-output-bytes",
+            "3-pass-idempotence"
+          ],
+          "missingFields": [
+            "structured-FormatResult.changed is not compared by the CLI adapter"
+          ],
+          "referenceState": "independently-authored-complete-output; exact-source Actions required"
         }
       },
       "comparison": {

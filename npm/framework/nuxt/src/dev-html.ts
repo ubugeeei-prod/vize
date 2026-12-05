@@ -1,4 +1,13 @@
-export function sanitizeNuxtDevStylesheetLinks(html: string, buildAssetsDir = "/_nuxt/"): string {
+/**
+ * Drop the stylesheet links under the build assets directory that the dev
+ * server cannot serve. `servesFile` answers for a path relative to the served
+ * root; without it only the known request shapes are kept.
+ */
+export function sanitizeNuxtDevStylesheetLinks(
+  html: string,
+  buildAssetsDir = "/_nuxt/",
+  servesFile?: (path: string) => boolean,
+): string {
   function normalizeUrlPrefix(value: string): string {
     const withLeadingSlash = value.startsWith("/") ? value : `/${value}`;
     return withLeadingSlash.endsWith("/") ? withLeadingSlash : `${withLeadingSlash}/`;
@@ -62,7 +71,7 @@ export function sanitizeNuxtDevStylesheetLinks(html: string, buildAssetsDir = "/
       return false;
     }
 
-    return isAllowedNuxtDevStylesheetPath(decodedPath, query);
+    return isAllowedNuxtDevStylesheetPath(decodedPath, query) || servesFile?.(decodedPath) === true;
   }
 
   return html.replace(

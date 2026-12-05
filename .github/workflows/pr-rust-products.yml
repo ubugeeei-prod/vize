@@ -191,7 +191,7 @@ jobs:
   rust-feature-tests:
     name: Rust feature tests (${{ matrix.rows }})
     if: ${{ inputs.run-rust && fromJSON(inputs.rust-plan).featureTests }}
-    runs-on: ${{ matrix.runner == 'blacksmith-32vcpu-ubuntu-2404' && 'blacksmith-16vcpu-ubuntu-2404' || matrix.runner }}
+    runs-on: ${{ matrix.rows == 'windows-project-paths' && matrix.runner == 'blacksmith-32vcpu-windows-2025' && 'windows-2025' || matrix.runner == 'blacksmith-32vcpu-ubuntu-2404' && 'blacksmith-16vcpu-ubuntu-2404' || matrix.runner }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -200,7 +200,7 @@ jobs:
       run:
         shell: bash
     env:
-      CARGO_BUILD_JOBS: "24"
+      CARGO_BUILD_JOBS: "${{ matrix.rows == 'windows-project-paths' && matrix.runner == 'blacksmith-32vcpu-windows-2025' && '4' || '24' }}"
       CARGO_INCREMENTAL: "0"
       NODE_OPTIONS: --disable-warning=DEP0040 --disable-warning=DEP0169
       ROWS: ${{ matrix.rows }}

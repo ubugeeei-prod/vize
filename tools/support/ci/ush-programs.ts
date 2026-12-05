@@ -16,6 +16,8 @@ const flakePin = /url = "github:ubugeeei-prod\/ush\/v(\d+\.\d+\.\d+)";/u;
 export interface UshSync {
   readonly programs: readonly string[];
   readonly updated: readonly string[];
+  /** Why the programs were left as committed, when the pinned ush is not on PATH. */
+  readonly skipped?: string;
 }
 
 function isLibrary(source: string): boolean {
@@ -76,9 +78,22 @@ export function runtimeDependentBuilds(root: string, programs: readonly string[]
 }
 
 /**
+ * Why the ush on PATH cannot compile the programs, or undefined when it is the pin.
+ * Another version would rewrite every committed build, so it counts as absent.
+ */
+export function unusableUsh(pinned: string, installed: string | undefined): string | undefined {
+  if (installed === pinned) return undefined;
+  const found = installed === undefined ? "ush is not on PATH" : `ush ${installed} is on PATH`;
+  return (
+    `ush programs compile with ush ${pinned}, but ${found}. Enter \`nix develop\`, or put the ` +
+    `v${pinned} release on PATH: https://github.com/ubugeeei-prod/ush/releases/tag/v${pinned}`
+  );
+}
+
+/**
  * Compile every program, or with `check` verify that each committed build is current.
- * Writing without ush on PATH only warns, so contributors who never touch a `.ush`
- * file can still regenerate the Pkl outputs; checking always needs it.
+ * Writing without the pinned ush on PATH only warns, so contributors who never touch a
+ * `.ush` file can still regenerate the Pkl outputs; checking always needs it.
  */
 export function syncUshPrograms(root: string, check: boolean): UshSync {
   const programs = listUshPrograms(root);
@@ -87,15 +102,11 @@ export function syncUshPrograms(root: string, check: boolean): UshSync {
     throw new Error(`Delete builds whose ush program is gone:\n${orphans.join("\n")}`);
   if (!programs.length) return { programs, updated: [] };
 
-  const pinned = pinnedUshVersion(root);
-  const installed = installedUshVersion();
-  if (installed === undefined) {
-    if (check) throw new Error(`Checking ush programs needs ush ${pinned} (nix develop)`);
-    console.warn(`ush is not on PATH; ush programs were not compiled (nix develop provides it).`);
-    return { programs, updated: [] };
+  const unusable = unusableUsh(pinnedUshVersion(root), installedUshVersion());
+  if (unusable) {
+    if (check) throw new Error(unusable);
+    return { programs, updated: [], skipped: unusable };
   }
-  if (installed !== pinned)
-    throw new Error(`ush programs compile with ush ${pinned}, but ${installed} is on PATH`);
 
   const before = new Map(programs.map((source) => [source, readBuild(root, source)]));
   const result = spawnSync(

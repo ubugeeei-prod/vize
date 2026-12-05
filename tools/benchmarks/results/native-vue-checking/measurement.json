@@ -1,0 +1,33 @@
+{
+  "schema": "vize.nativeVueChecking.v1",
+  "source": "9c51bffef517f75d4cc92010781a633377960fc6",
+  "base": "9c51bffef517f75d4cc92010781a633377960fc6",
+  "date": "2026-12-04",
+  "run": "https://github.com/ubugeeei-prod/vize/actions/runs/47381314444",
+  "artifact": {
+    "id": 15866882741,
+    "sha256": "1eab0666359a7f30dc21e153147ff9fae3c8877deabea11d22ee922677bdf942",
+    "resultsSha256": "5e2acc171139020e86acc47b5415acb8e33296c2fd4f86b4f1f63638924db043",
+    "mutationsSha256": "29c55919e82bc804d0c5c747bccb55d14554c3fb200d5e0e9c2fd9678ea3cc7d"
+  },
+  "measurement": {
+    "runner": "blacksmith-32vcpu-ubuntu-2404",
+    "node": "v24.14.0",
+    "gnuTime": "time (GNU Time) UNKNOWN",
+    "cpu": "user+sys of every reaped descendant of the runner (cutime+cstime from /proc/self/stat), so the host and every mapper process it waited for",
+    "maxRss": "GNU time %M: ru_maxrss from wait4, the peak RSS of the largest single process in the host's tree",
+    "packages": {
+      "typescript": "7.1.0-beta",
+      "tsrs": "0.20.1-ts7.1.0-beta",
+      "tsrs 0.23": "0.23.0-ts7.1.0-beta",
+      "@vue/content-mapper": "4.0.0-alpha.3",
+      "vue": "3.5.44",
+      "@types/node": "26.6.6",
+      "vue-tsc": "3.3.14",
+      "vue-tsc typescript": "6.0.3"
+    }
+  },
+  "runs": 7,
+  "inputs": ["misskey.json", "n8n.json", "nuxt-ui.json", "reka-ui.json"],
+  "scope": "Pinned real-project sources with the benchmark dependency closure; includes unresolved imports; not complete application installations. Each command uses its default worker policy on the same 32-vCPU runner. Fresh application caches; OS caches not flushed. Checker order fixed within each round; mapper variant order alternates. A/A source builds are a noise control, not an optimization comparison. Diagnostic identity uses normalized file, severity, line, column, code and complete message tuples. Planted checks cover tsc and tsrs 0.20 --fast only."
+}
