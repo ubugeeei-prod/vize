@@ -13,6 +13,7 @@ struct Timespec {
 }
 unsafe extern "C" {
     fn clock_gettime(clock: i32, value: *mut Timespec) -> i32;
+    fn sched_getcpu() -> i32;
 }
 fn cpu_ns() -> u64 {
     let mut value = Timespec {
@@ -42,6 +43,8 @@ fn capture(root: &Path, overlays: &FxHashMap<PathBuf, &str>) -> ContextFingerpri
 fn benchmark_overlay_readsets() {
     assert!(cfg!(all(target_os = "linux", target_arch = "x86_64")));
     let root = PathBuf::from(std::env::var_os("READSET_CORPUS_ROOT").unwrap());
+    // SAFETY: Linux sched_getcpu takes no pointers and reports this thread.
+    assert_eq!(unsafe { sched_getcpu() }, 0);
     let start = Instant::now();
     let cpu = cpu_ns();
     std::thread::sleep(Duration::from_millis(50));

@@ -4,6 +4,13 @@ driver=pathlib.Path(os.environ['VIZE_CI_FILES']);harness=(driver/'readset-benchm
 source_path='crates/vize_canon/src/corsa_bridge/vue_dependencies_alias/context/cache/fingerprint.rs'
 base='c9243c43b269498e3967db37b259b36e0e91292f';head='3a357f104aa467f46726a6e7590325007d6f3aa6'
 identity={'base':base,'head':head,'harnessSha256':hashlib.sha256(harness).hexdigest(),'scope':'Optimized actual private methods; thread CPU and monotonic wall within hot regions. Not end-to-end LSP speed. All cases return true, including every recorded call.','binaries':[]}
+identity['corpusRoot']=str(root/'corpus')
+identity['facts']={name:subprocess.check_output(args,text=True).strip() for name,args in {
+ 'rustc':['rustc','-Vv'],'cargo':['cargo','-Vv'],'kernel':['uname','-a'],
+ 'libc':['getconf','GNU_LIBC_VERSION'],'clockTicks':['getconf','CLK_TCK'],
+ 'pageBytes':['getconf','PAGESIZE'],'cpu':['lscpu','--json']}.items()}
+assert identity['facts']['rustc'].startswith('rustc 1.100.0 ')
+identity['runtimeCpu']=0
 (root/'identity.json').write_text(json.dumps(identity,indent=2)+'\n')
 for sha in [base,head]: subprocess.run(['git','fetch','--no-tags','origin',sha],check=True)
 os.environ['SOURCE_DATE_EPOCH']=subprocess.check_output(['git','show','-s','--format=%ct',base],text=True).strip()
@@ -28,7 +35,7 @@ for pair in range(3):
   binary=root/(label+'-tests');assert hashlib.sha256(binary.read_bytes()).hexdigest()==next(a['imageSha256'] for a in identity['binaries'] if a['side']==label)
   with (root/f'{pair}-{label}.stdout').open('wb') as out,(root/f'{pair}-{label}.stderr').open('wb') as err:
    subprocess.run(['taskset','-c','0',str(binary),'readset_benchmark::benchmark_overlay_readsets','--ignored','--nocapture','--test-threads=1'],stdout=out,stderr=err,check=True)
-  rows=[json.loads(line[8:]) for line in (root/f'{pair}-{label}.stdout').read_text().splitlines() if line.startswith('READSET ')]
+  rows=[json.loads(line.split('READSET ',1)[1]) for line in (root/f'{pair}-{label}.stdout').read_text().splitlines() if 'READSET ' in line]
   assert len(rows)==31 and len([r for r in rows if r['kind']=='sample' and r['correct']==1000])==30
   (root/f'{pair}-{label}.json').write_text(json.dumps(rows,indent=2)+'\n')
 for label in ['base','head']:
