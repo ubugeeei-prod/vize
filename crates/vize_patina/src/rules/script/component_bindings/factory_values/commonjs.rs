@@ -57,11 +57,17 @@ impl<'a> ComponentBindings<'_, 'a> {
         let mut stable_require = !references.is_empty();
         for id in references {
             let reference = self.semantic.scoping().get_reference(id);
+            if !reference.is_value() {
+                continue;
+            }
             if reference.is_write() {
                 stable_require = false;
                 break;
             }
             let node = unwrapped_node(self.semantic, reference.node_id());
+            if is_resolution_read(self.semantic, node) {
+                continue;
+            }
             let AstKind::CallExpression(call) = self.semantic.nodes().parent_kind(node) else {
                 stable_require = false;
                 break;
@@ -138,9 +144,10 @@ impl<'a> ComponentBindings<'_, 'a> {
         let nodes = self.semantic.nodes();
         match nodes.parent_kind(node) {
             AstKind::VariableDeclarator(declaration)
-                if declaration.init.as_ref().is_some_and(|init| {
-                    init.get_inner_expression().span() == nodes.kind(node).span()
-                }) =>
+                if declaration
+                    .init
+                    .as_ref()
+                    .is_some_and(|init| init.span() == nodes.kind(node).span()) =>
             {
                 match &declaration.id {
                     BindingPattern::ObjectPattern(_) => true,
@@ -158,12 +165,12 @@ impl<'a> ComponentBindings<'_, 'a> {
                 }
             }
             AstKind::StaticMemberExpression(member)
-                if member.object.get_inner_expression().span() == nodes.kind(node).span() =>
+                if member.object.span() == nodes.kind(node).span() =>
             {
                 !member_is_written(self.semantic, member.node_id.get())
             }
             AstKind::ComputedMemberExpression(member)
-                if member.object.get_inner_expression().span() == nodes.kind(node).span() =>
+                if member.object.span() == nodes.kind(node).span() =>
             {
                 !member_is_written(self.semantic, member.node_id.get())
             }
@@ -171,6 +178,26 @@ impl<'a> ComponentBindings<'_, 'a> {
             _ => false,
         }
     }
+}
+
+fn is_resolution_read(semantic: &Semantic<'_>, node: NodeId) -> bool {
+    let nodes = semantic.nodes();
+    let parent = nodes.parent_node(node);
+    let resolve = match parent.kind() {
+        AstKind::StaticMemberExpression(member) => {
+            member.object.span() == nodes.kind(node).span() && member.property.name == "resolve"
+        }
+        AstKind::ComputedMemberExpression(member) => {
+            member.object.span() == nodes.kind(node).span()
+                && matches!(member.expression.get_inner_expression(),Expression::StringLiteral(key) if key.value=="resolve")
+        }
+        _ => false,
+    };
+    if !resolve {
+        return false;
+    }
+    let member = unwrapped_node(semantic, parent.id());
+    matches!(nodes.parent_kind(member),AstKind::CallExpression(call) if call.callee.span()==nodes.kind(member).span())
 }
 
 fn unwrapped_node(semantic: &Semantic<'_>, mut node: NodeId) -> NodeId {
@@ -195,6 +222,14 @@ fn member_is_written(semantic: &Semantic<'_>, node: NodeId) -> bool {
         match ancestor.kind() {
             AstKind::AssignmentExpression(assignment) => {
                 let target = assignment.left.span();
+                return target.start <= span.start && span.end <= target.end;
+            }
+            AstKind::ForOfStatement(statement) => {
+                let target = statement.left.span();
+                return target.start <= span.start && span.end <= target.end;
+            }
+            AstKind::ForInStatement(statement) => {
+                let target = statement.left.span();
                 return target.start <= span.start && span.end <= target.end;
             }
             AstKind::UpdateExpression(_) => return true,

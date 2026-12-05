@@ -44,6 +44,8 @@ fn commonjs_named_factory_values_keep_computed_return_diagnostics() {
         fixture!("CjsDestructureAlias.cjs.txt"),
         fixture!("CjsMemberAlias.cjs.txt"),
         fixture!("CjsFactoryAlias.cjs.txt"),
+        fixture!("CjsResolve.cjs.txt"),
+        fixture!("CjsTypeOnlyRequire.ts.txt"),
     ] {
         packet(source, true);
     }
@@ -54,6 +56,7 @@ fn commonjs_namespace_and_constant_aliases_keep_computed_return_diagnostics() {
     for source in [
         fixture!("CjsNamespace.cjs.txt"),
         fixture!("CjsNamespaceAlias.cjs.txt"),
+        fixture!("CjsWrappedNamespace.ts.txt"),
     ] {
         packet(source, true);
     }
@@ -95,6 +98,11 @@ fn foreign_reassigned_and_cyclic_factory_values_stay_clean() {
 fn mutable_or_escaped_namespace_values_do_not_grant_factory_ownership() {
     packet(fixture!("NamespaceWrites.cjs.txt"), false);
     packet(fixture!("OtherLoadWrites.cjs.txt"), false);
+}
+
+#[test]
+fn iteration_targets_can_replace_namespace_factory_members() {
+    packet(fixture!("NamespaceLoopWrites.cjs.txt"), false);
 }
 
 #[test]

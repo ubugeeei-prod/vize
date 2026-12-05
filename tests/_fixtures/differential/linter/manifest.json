@@ -1086,6 +1086,16 @@
             "sha256": "85ab0126d2896b8c2744de462af2db9d1b5cedc39a8a401cfa6e0d8f556311a9"
           },
           {
+            "path": "CjsResolve.cjs.txt",
+            "role": "runtime-require-identity-control",
+            "sha256": "adf06bd6b1daed4031b11b87118233db15e4ddafcc41d6df6dea4b94866c934e"
+          },
+          {
+            "path": "CjsTypeOnlyRequire.ts.txt",
+            "role": "runtime-require-identity-control",
+            "sha256": "1d0b75f157573151a0884d8e88096359a3957c7a7ac99f7603d074900a32dda4"
+          },
+          {
             "path": "CjsUnrelatedRequire.cjs.txt",
             "role": "factory-value-provenance-regression",
             "sha256": "4d1f86403bd425f41e1f498b7dd027e7e1acae8516fb73cb7ba76b9295d8393b"
@@ -1094,6 +1104,11 @@
             "path": "CjsValidReturn.cjs.txt",
             "role": "factory-value-provenance-regression",
             "sha256": "ef69768bbe858ef23b4d68969ede4b17e9d3fdb362865ce98d882305f7bfcbea"
+          },
+          {
+            "path": "CjsWrappedNamespace.ts.txt",
+            "role": "runtime-require-identity-control",
+            "sha256": "133499814c206900d1ffbe259141c0a3554d2c509fc8fa2ea9303bc4da55fe04"
           },
           {
             "path": "CyclicFactory.cjs.txt",
@@ -1141,6 +1156,11 @@
             "sha256": "5f5bd1049fd8fec1b23875182e20897d6a8add9f7e9ff067215191f295954c04"
           },
           {
+            "path": "NamespaceLoopWrites.cjs.txt",
+            "role": "namespace-iteration-write-control",
+            "sha256": "ab2f30e16a49e00b93d7074fb366992cce93d96c1a8cba6f1e09711ad7cbdcf4"
+          },
+          {
             "path": "NamespaceWrites.cjs.txt",
             "role": "factory-value-provenance-regression",
             "sha256": "670d02ccca2818273d1bae84c84d2ca46273d7b0ab4708888b925e7c68adf64f"
@@ -1179,7 +1199,8 @@
           {
             "kind": "source-inspection",
             "dialects": [
-              "js"
+              "js",
+              "ts"
             ],
             "selector": "linter manifest pinned authored sources"
           }
