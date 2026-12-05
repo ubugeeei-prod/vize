@@ -23,7 +23,12 @@ const INPUT_SHA: &str = "b9af08d08351eeed74936b5eba63a227a15e0925e76ea54ac3bb047
 const OLD: &str = "efbb9f64224fcfedea5ad3d39dd02bed3af7af6d";
 
 fn digest(bytes: &[u8]) -> String {
-    format!("{:x}", Sha256::digest(bytes))
+    let mut encoded = String::with_capacity(64);
+    for &byte in Sha256::digest(bytes).as_slice() {
+        encoded.push(char::from(b"0123456789abcdef"[usize::from(byte >> 4)]));
+        encoded.push(char::from(b"0123456789abcdef"[usize::from(byte & 15)]));
+    }
+    encoded
 }
 
 fn inputs(file: &str) -> Value {
