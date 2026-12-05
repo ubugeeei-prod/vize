@@ -84,13 +84,21 @@ source_list = root / 'official-ubuntu.list'
 source_list.write_text('deb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://archive.ubuntu.com/ubuntu noble main universe\ndeb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://archive.ubuntu.com/ubuntu noble-updates main universe\ndeb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://security.ubuntu.com/ubuntu noble-security main universe\n')
 for directory in ['lists', 'archives']:
     (root / directory).mkdir(mode=0o755)
-options = ['-o', 'Dir::Etc::sourcelist=' + str(source_list), '-o', 'Dir::Etc::sourceparts=-', '-o', 'Dir::State::lists=' + str(root / 'lists'), '-o', 'Dir::Cache::archives=' + str(root / 'archives'), '-o', 'APT::Get::List-Cleanup=false', '-o', 'Acquire::AllowInsecureRepositories=false', '-o', 'Acquire::AllowDowngradeToInsecureRepositories=false', '-o', 'APT::Get::AllowUnauthenticated=false', '-o', 'Acquire::Check-Valid-Until=true']
+# Constrain the solver before its first plan. The independent parser still
+# rejects every actual action on any old package, including equal-version actions.
+preferences = root / 'existing-versions.pref'
+preferences.write_text(''.join(
+    f'Package: {name}\nPin: version {version}\nPin-Priority: 1001\n\n'
+    for name, (version, status) in sorted(before.items()) if status == 'ii '
+))
+options = ['-o', 'Dir::Etc::preferences=' + str(preferences), '-o', 'Dir::Etc::preferencesparts=-', '-o', 'Dir::Etc::sourcelist=' + str(source_list), '-o', 'Dir::Etc::sourceparts=-', '-o', 'Dir::State::lists=' + str(root / 'lists'), '-o', 'Dir::Cache::archives=' + str(root / 'archives'), '-o', 'APT::Get::List-Cleanup=false', '-o', 'Acquire::AllowInsecureRepositories=false', '-o', 'Acquire::AllowDowngradeToInsecureRepositories=false', '-o', 'APT::Get::AllowUnauthenticated=false', '-o', 'Acquire::Check-Valid-Until=true']
 call('signed-metadata-update', ['apt-get', *options, '-o', 'Debug::Acquire::gpgv=true', 'update'], True)
 policy = call('gdb-candidate-policy', ['apt-cache', *options, 'policy', 'gdb'])
 match = re.search(r'^  Candidate: (\S+)$', policy, re.M)
 assert match and match[1] != '(none)'
 flags = ['--no-install-recommends', '--no-remove', '--no-upgrade']
 first = call('initial-simulated-plan', ['apt-get', *options, '--simulate', *flags, 'install', 'gdb=' + match[1]], True)
+print('First signed candidate simulated plan under exact installed-version constraints:\n' + first, flush=True)
 pins = plan(first, existing)
 exact = [name + '=' + version for name, version in sorted(pins.items())]
 assert plan(call('exact-simulated-plan', ['apt-get', *options, '--simulate', *flags, 'install', *exact], True), existing) == pins

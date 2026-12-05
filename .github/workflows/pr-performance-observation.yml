@@ -120,6 +120,14 @@ jobs:
           if test -f target/nextest/full/native-runtime-provider.json; then
             cp target/nextest/full/native-runtime-provider.json "$observer_dir/native-runtime-provider.json"
           fi
+      - name: Make all first prerequisite evidence readable after success or refusal
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          evidence="$RUNNER_TEMP/coverage-stack-driver/gdb-prerequisite"
+          if test -d "$evidence"; then
+            sudo -n chown -R -- "$(id -u):$(id -g)" "$evidence"
+          fi
       - name: Retain all actual images, first raw signals, partial logs, and metadata
         if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
@@ -136,6 +144,6 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
           name: original-coverage-stack-image-${{ matrix.case }}-11dcbf54-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/coverage-stack-driver/**/original-instrumented-test.elf
+          path: ${{ runner.temp }}/coverage-stack-driver/retained-${{ matrix.case }}-first-signal/original-instrumented-test.elf
           if-no-files-found: warn
           retention-days: 14
