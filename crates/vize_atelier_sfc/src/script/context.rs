@@ -7,6 +7,7 @@ mod external_types;
 mod facts;
 mod file_stamp;
 mod helpers;
+mod model_names;
 mod parse;
 mod props;
 mod source_snapshot;
@@ -19,6 +20,7 @@ pub use external_types::{
     BatchDependencyNames, SharedDependencyPaths, with_batch_dependency_names,
 };
 pub(crate) use facts::ScriptAnalysisFacts;
+pub(crate) use model_names::DuplicateModelName;
 pub use source_snapshot::TypeSourceSnapshot;
 
 use crate::types::{BindingMetadata, PropsDestructure};

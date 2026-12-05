@@ -2,7 +2,7 @@
 use oxc_ast::ast::Program;
 use oxc_span::Span;
 
-use super::ScriptCompileContext;
+use super::{DuplicateModelName, ScriptCompileContext};
 use crate::types::PropsDestructure;
 
 #[derive(Default)]
@@ -10,6 +10,7 @@ pub(crate) struct ScriptAnalysisFacts {
     pub(crate) props_destructure: PropsDestructure,
     pub(crate) props_destructure_span: Option<Span>,
     pub(crate) invalid_with_defaults: Option<Span>,
+    pub(crate) duplicate_model_name: Option<DuplicateModelName>,
 }
 
 impl ScriptCompileContext {

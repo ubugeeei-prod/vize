@@ -6,13 +6,14 @@ on delivered source `5ec7a6f052abe41b23a44affe7e268aadff560c0` passed all
 manifest loader still selected historical diagnostics for eight cases whose
 complete successors were already enforced by the Rust fix-history runner.
 
-The loader now reuses these existing authorities:
+The loader now reuses these existing authorities, composed with #14472 on main:
 
-- Seven lazy-constructor display successors from the immutable
-  `lazy-constructor-return-fix-history/record.json` for #14325. All 15 diagnostic
-  tuples and seven message substitutions remain exact. The h() props case first
-  passes through its separately authenticated `public-props-14332.json`
-  predecessor, including its existing wrong-prop diagnostic at column 35.
+- Six remaining lazy-constructor display successors from the immutable
+  `lazy-constructor-return-fix-history/record.json` for #14325. Their 13 diagnostic
+  tuples and six message substitutions remain exact. The seventh lazy-return
+  case is already handled by the complete h() props authority in #14472, including
+  its existing wrong-prop diagnostic at column 35. That authority stays intact;
+  this selector also checks its complete diagnostics against the existing record.
 - The two reserved-key errors from `reserved-component-keys-current.json` for
   #14226. The Rust runner records their observation in Actions run 46671624339,
   job 142728547944, and an independent check on the original inputs using
@@ -20,9 +21,10 @@ The loader now reuses these existing authorities:
 
 All original manifest entries, case packs and authored inputs remain unchanged.
 Selection authenticates their bytes and execution context, the original
-constructor producer, each predecessor, and the complete ordered successor.
+constructor producer and the complete ordered successor.
 No diagnostic field is normalized. The selected authority is retained in the
-report with `qualificationCredit: false`; the Native adapters remain null.
+report with `qualificationCredit: false` for the seven newly selected cases;
+the Native adapters remain null.
 
 An offline rejoin of the original 372 capture packets from run 47489331016
 validates all 1,346 cases, including complete public diagnostic projections and

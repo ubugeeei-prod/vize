@@ -12,10 +12,6 @@ const lazyReference = {
   path: "tests/_fixtures/tooling/lazy-constructor-return-fix-history/record.json",
   sha256: "d95b2ffd8753088e4de4613c4f4314c91af58c506f0ef9e6df2834941b7974f3",
 };
-const publicPropsReference = {
-  path: "component-render-h-props-9855/public-props-14332.json",
-  sha256: "dc978c842639c7809f52be38d22adde8b7b7b55feec3ecfdd8c48ef0caafe34e",
-};
 const keyPack = "template-key-expression-typing-4240";
 const keyReference = {
   path: `${keyPack}/reserved-component-keys-current.json`,
@@ -48,7 +44,6 @@ export type FixHistoryDiagnosticAuthority = {
   sourceIssue: 14226 | 14325;
   referenceRoot: "repository" | "typechecker-fixtures";
   reference: Artifact;
-  predecessor?: Artifact;
   qualificationCredit: false;
 };
 
@@ -70,14 +65,25 @@ export function selectFixHistoryAuthorities(
     path: "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs",
     sha256: record.sourceProducerSha256,
   });
-  const packs = new Set([...record.cases.map((row) => row.pack), keyPack]);
+  // #14472 already owns the complete h() successor. Keep that qualified
+  // authority, and verify it agrees with the existing lazy-return history.
+  const hPropsPack = "component-render-h-props-9855";
+  const hProps = fixtures.find((row) => row.pack === hPropsPack);
+  assert(hProps?.diagnosticAuthority?.kind === "finite-component-render-h-props");
+  assert.deepEqual(
+    hProps.diagnostics,
+    record.cases.find((row) => row.pack === hPropsPack)!.currentDiagnostics,
+  );
+  const lazyCases = record.cases.filter((row) => row.pack !== hPropsPack);
+  assert.equal(lazyCases.length, 6);
+  const packs = new Set([...lazyCases.map((row) => row.pack), keyPack]);
   const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
   const authored: TypecheckerCase[] = manifest.cases.filter((row: TypecheckerCase) =>
     packs.has(row.pack),
   );
   assert.equal(
     sha256(Buffer.from(JSON.stringify(authored))),
-    "1be158d02fb408eaa5600d7898a1094a4651f9f8dbe5ce987b5e3b45b3b62a08",
+    "147450bffa3ce0e5baf7d608087815890d694c204e973540ecc7fa5d55b898c6",
     "all original affected manifest entries stay frozen",
   );
   assert.deepEqual(
@@ -91,7 +97,7 @@ export function selectFixHistoryAuthorities(
     string,
     { diagnostics: Diagnostic[]; authority: FixHistoryDiagnosticAuthority }
   >();
-  for (const row of record.cases) {
+  for (const row of lazyCases) {
     for (const frozen of [row.frozenPack, ...row.inputs]) {
       assert(frozen.path.startsWith(fixturePrefix));
       const bytes = readPinnedArtifact(root, {
@@ -124,18 +130,8 @@ export function selectFixHistoryAuthorities(
         )!.sha256,
       })),
     );
-    let previous = original.diagnostics;
-    const predecessor =
-      row.pack === "component-render-h-props-9855" ? publicPropsReference : undefined;
-    if (predecessor) {
-      const publicProps: Pack = JSON.parse(readPinnedArtifact(root, predecessor).toString("utf8"));
-      assert.equal(publicProps.sourceRevision, "e3562683a2a13c1dcaa8103d670e9023f6fc2249");
-      assert.equal(publicProps.cases.length, 1);
-      assert.deepEqual({ ...publicProps.cases[0], diagnostics: original.diagnostics }, original);
-      previous = publicProps.cases[0].diagnostics;
-    }
-    assert.deepEqual(row.previousDiagnostics, previous);
-    const expected = structuredClone(previous);
+    assert.deepEqual(row.previousDiagnostics, original.diagnostics);
+    const expected = structuredClone(original.diagnostics);
     assert.equal(row.changes.length, 1);
     for (const change of row.changes) {
       assert.equal(expected[change.index].message, change.before);
@@ -144,7 +140,7 @@ export function selectFixHistoryAuthorities(
     assert.deepEqual(
       expected,
       row.currentDiagnostics,
-      "only the seven approved display changes apply",
+      "only the six remaining approved display changes apply",
     );
     assert(!selected.has(fixture.id));
     selected.set(fixture.id, {
@@ -154,7 +150,6 @@ export function selectFixHistoryAuthorities(
         sourceIssue: 14325,
         referenceRoot: "repository",
         reference: { ...lazyReference },
-        ...(predecessor ? { predecessor: { ...predecessor } } : {}),
         qualificationCredit: false,
       },
     });
@@ -201,7 +196,7 @@ export function selectFixHistoryAuthorities(
       qualificationCredit: false,
     },
   });
-  assert.equal(selected.size, 8);
+  assert.equal(selected.size, 7);
   return fixtures.map((fixture) => {
     const current = selected.get(fixture.id);
     return current

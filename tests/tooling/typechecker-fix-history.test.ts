@@ -26,12 +26,16 @@ const affected = loaded.cases.filter(
 );
 const packs = [...new Set(affected.map((row) => row.pack))];
 function historical(): TypecheckerCase[] {
-  return loaded.cases.map(({ diagnosticAuthority: _authority, ...row }) => ({
-    ...structuredClone(row),
-    diagnostics: JSON.parse(
-      fs.readFileSync(path.join(root, row.packReference.path), "utf8"),
-    ).cases.find((item: { id: string }) => item.id === row.case).diagnostics,
-  }));
+  return loaded.cases.map((fixture) => {
+    if (fixture.diagnosticAuthority?.kind !== "finite-fix-history") return structuredClone(fixture);
+    const { diagnosticAuthority: _authority, ...row } = fixture;
+    return {
+      ...structuredClone(row),
+      diagnostics: JSON.parse(
+        fs.readFileSync(path.join(root, row.packReference.path), "utf8"),
+      ).cases.find((item: { id: string }) => item.id === row.case).diagnostics,
+    };
+  });
 }
 const before = historical();
 function sandbox(t: { after: (callback: () => void) => void }) {
@@ -50,12 +54,12 @@ function sandbox(t: { after: (callback: () => void) => void }) {
   return { fixtureRoot, authorityRoot };
 }
 
-test("the complete manifest reuses exactly eight approved histories without native qualification", () => {
+test("the complete manifest adds seven approved histories and retains the h props authority without native qualification", () => {
   const original = structuredClone(before),
     selected = selectFixHistoryAuthorities(root, original);
   assert.deepEqual(original, before, "historical diagnostics are never rewritten");
   assert.equal(selected.length, 1346);
-  assert.equal(affected.length, 8);
+  assert.equal(affected.length, 7);
   for (const [index, current] of selected.entries()) {
     const expected = affected.find((row) => row.id === current.id);
     if (!expected) assert.equal(current, original[index]);
@@ -67,8 +71,10 @@ test("the complete manifest reuses exactly eight approved histories without nati
     }
   }
   for (const row of record.cases) {
-    const current = affected.find((item) => item.pack === row.pack && item.case === row.case)!;
+    const current = loaded.cases.find((item) => item.pack === row.pack && item.case === row.case)!;
     assert.deepEqual(current.diagnostics, row.currentDiagnostics);
+    if (row.pack === "component-render-h-props-9855")
+      assert.equal(current.diagnosticAuthority?.kind, "finite-component-render-h-props");
   }
   assert.deepEqual(
     affected.find((row) => row.pack === "template-key-expression-typing-4240")!.diagnostics,
@@ -81,11 +87,10 @@ test("the complete manifest reuses exactly eight approved histories without nati
   );
 });
 
-test("the selector rejects changed packs, authored inputs, producer and intermediate authority", async (t) => {
+test("the selector rejects changed packs, authored inputs, producer and execution context", async (t) => {
   const files = new Set(
     affected.flatMap((row) => [row.packReference.path, ...row.inputs.map((input) => input.path)]),
   );
-  files.add("component-render-h-props-9855/public-props-14332.json");
   files.add("template-key-expression-typing-4240/reserved-component-keys-current.json");
   for (const file of files)
     await t.test(file, (t) => {
@@ -121,6 +126,15 @@ test("the selector rejects changed packs, authored inputs, producer and intermed
       const changed = structuredClone(before);
       Object.assign(
         changed.find((row) => row.id === affected[0].id)!,
+        { [field]: "unreviewed" },
+      );
+      assert.throws(() => selectFixHistoryAuthorities(root, changed));
+    });
+  for (const field of ["diagnostics", "diagnosticAuthority"])
+    await t.test(`delegated h props ${field}`, () => {
+      const changed = structuredClone(before);
+      Object.assign(
+        changed.find((row) => row.pack === "component-render-h-props-9855")!,
         { [field]: "unreviewed" },
       );
       assert.throws(() => selectFixHistoryAuthorities(root, changed));

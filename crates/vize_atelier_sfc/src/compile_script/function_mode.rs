@@ -15,6 +15,7 @@ mod model;
 mod module_scope;
 mod options;
 mod prop_types;
+mod returned;
 mod runtime_props;
 
 #[cfg(test)]
