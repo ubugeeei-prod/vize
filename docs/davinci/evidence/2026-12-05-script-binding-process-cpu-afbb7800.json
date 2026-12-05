@@ -1,0 +1,179 @@
+{
+  "source": {
+    "base": "437353f1b4f454ec78d83c460d8979adddede600",
+    "head": "dc1e3e5350594591a5e531c29c92ccf682e21713"
+  },
+  "driver": "afbb7800a3c45927fba9d58df04e0beab8c2f8d6",
+  "run": 47461581934,
+  "job": 145488183961,
+  "artifact": 15908357758,
+  "artifactZipSha256": "08b8c3196f8a7d07fb89b42c26ac6fe5100ccb6ae1a6e1d187fef716b7db70a1",
+  "builds": {
+    "base": {
+      "sourceSha": "437353f1b4f454ec78d83c460d8979adddede600",
+      "treeSha": "a7b691c7807ea63f378934bdae6711687196727b",
+      "binarySha256": "6cbdbcd88e7d53db103ce8f5924db1b333d5d71761e0a3bc4d11aae779f319ce",
+      "binaryBytes": 82720472,
+      "profile": {
+        "name": "ci-opt",
+        "source": "[profile.release]\n# Release artifacts are benchmarked and shipped from this profile. Fat LTO plus\n# one codegen unit slows local release builds, but it lets LLVM optimize across\n# crate boundaries in the parser/codegen hot paths that dominate CLI and native\n# package benchmarks. The CI profile below stays intentionally cheaper.\nopt-level = 3\nlto = \"fat\"\ncodegen-units = 1\n# CSS and editor boundaries convert dependency panics into diagnostics.\n# Native releases must unwind for those boundaries to protect the process.\npanic = \"unwind\"\ndebug = false\ndebug-assertions = false\noverflow-checks = false\nincremental = false\n\n# Release archives contain the vize CLI directly. Strip the executable's\n# symbols while leaving other release artifacts available for symbolized\n# diagnostics and sampling. For a symbolized CLI build, pass\n# --config 'profile.release.package.vize.strip=\"none\"' to cargo build.\n[profile.release.package.vize]\nstrip = \"symbols\"\n\n# Optimize full-byte fingerprints for ordinary development and inherited CI/test builds.\n[profile.ci-opt]\ninherits = \"release\"\nlto = \"thin\"\ncodegen-units = 16\n\n# TS-44 measures the same stripped CLI payload shipped by the release job.\n[profile.ci-opt.package.vize]\nstrip = \"symbols\"\n\n# Keep transitive upstream consumers (notably the formatter) on the same parser.\n# Published Vize crates use the direct vize_oxc_parser dependency above.",
+        "artifact": {
+          "opt_level": "3",
+          "debuginfo": 0,
+          "debug_assertions": false,
+          "overflow_checks": false,
+          "test": false
+        }
+      }
+    },
+    "head": {
+      "sourceSha": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+      "treeSha": "3c04fef5b9c734f1500edad6da6ce6a378832212",
+      "binarySha256": "567bf65b0275734ec2e73b4f7e2370de41ab3446af1c6b9c7ece22e6a2b19b3b",
+      "binaryBytes": 82733272,
+      "profile": {
+        "name": "ci-opt",
+        "source": "[profile.release]\n# Release artifacts are benchmarked and shipped from this profile. Fat LTO plus\n# one codegen unit slows local release builds, but it lets LLVM optimize across\n# crate boundaries in the parser/codegen hot paths that dominate CLI and native\n# package benchmarks. The CI profile below stays intentionally cheaper.\nopt-level = 3\nlto = \"fat\"\ncodegen-units = 1\n# CSS and editor boundaries convert dependency panics into diagnostics.\n# Native releases must unwind for those boundaries to protect the process.\npanic = \"unwind\"\ndebug = false\ndebug-assertions = false\noverflow-checks = false\nincremental = false\n\n# Release archives contain the vize CLI directly. Strip the executable's\n# symbols while leaving other release artifacts available for symbolized\n# diagnostics and sampling. For a symbolized CLI build, pass\n# --config 'profile.release.package.vize.strip=\"none\"' to cargo build.\n[profile.release.package.vize]\nstrip = \"symbols\"\n\n# Optimize full-byte fingerprints for ordinary development and inherited CI/test builds.\n[profile.ci-opt]\ninherits = \"release\"\nlto = \"thin\"\ncodegen-units = 16\n\n# TS-44 measures the same stripped CLI payload shipped by the release job.\n[profile.ci-opt.package.vize]\nstrip = \"symbols\"\n\n# Keep transitive upstream consumers (notably the formatter) on the same parser.\n# Published Vize crates use the direct vize_oxc_parser dependency above.",
+        "artifact": {
+          "opt_level": "3",
+          "debuginfo": 0,
+          "debug_assertions": false,
+          "overflow_checks": false,
+          "test": false
+        }
+      }
+    }
+  },
+  "retainedELFs": {
+    "base": "6cbdbcd88e7d53db103ce8f5924db1b333d5d71761e0a3bc4d11aae779f319ce",
+    "head": "567bf65b0275734ec2e73b4f7e2370de41ab3446af1c6b9c7ece22e6a2b19b3b",
+    "backend": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
+    "supervisor": "6317be41831fdac2448be7efe1e789fb85248a2546d32123630361de3bb9fd53"
+  },
+  "originalInvocations": 79,
+  "cpuProfiles": 52,
+  "warmups": 4,
+  "measuredBlocks": 12,
+  "distinctInitiallyEmptyCacheReceipts": 79,
+  "clockTicksPerSecond": 100,
+  "completeSemanticPackets": 22,
+  "retainedSfcInputHashChecks": 2000,
+  "originalProgramMetadataPairComparisons": 10,
+  "fullCheck": {
+    "fileCount": 1001,
+    "errorCount": 700,
+    "warningCount": 0
+  },
+  "linuxOwnThreadAndWaitedChildControlPasses": 2,
+  "summaries": {
+    "own": {
+      "pairedRatios": [
+        0.9206349206349206,
+        1.0508474576271187,
+        1.1379310344827587,
+        1.0517241379310345,
+        0.9523809523809523,
+        1.0,
+        1.0153846153846153,
+        0.96875,
+        0.9836065573770492,
+        0.984375,
+        0.984375,
+        1.11864406779661
+      ],
+      "controlPairedRatios": [
+        1.05,
+        0.9516129032258065,
+        1.0172413793103448,
+        0.9830508474576272,
+        0.828125,
+        1.0,
+        0.96875,
+        1.0483870967741935,
+        1.0166666666666666,
+        1.0526315789473684,
+        1.0,
+        0.9836065573770492
+      ],
+      "medianPairedRatio": 0.9921875,
+      "medianControlPairedRatio": 1.0,
+      "baseMedianMs": 625.0,
+      "headMedianMs": 620.0
+    },
+    "child": {
+      "pairedRatios": [
+        0.9515738498789347,
+        0.9705159705159705,
+        1.08,
+        0.989501312335958,
+        0.912621359223301,
+        0.9530864197530864,
+        1.0075757575757576,
+        0.9375,
+        0.9920844327176781,
+        0.9922480620155039,
+        0.9042056074766355,
+        1.0357142857142858
+      ],
+      "controlPairedRatios": [
+        0.9800995024875622,
+        1.0431472081218274,
+        1.053475935828877,
+        0.9790575916230366,
+        0.9554455445544554,
+        0.9765625,
+        0.9616306954436451,
+        0.9061032863849765,
+        1.0252525252525253,
+        0.9713541666666666,
+        0.9090909090909091,
+        1.026246719160105
+      ],
+      "medianPairedRatio": 0.9800086414259642,
+      "medianControlPairedRatio": 0.9778100458115183,
+      "baseMedianMs": 4000.0,
+      "headMedianMs": 3865.0
+    },
+    "total": {
+      "pairedRatios": [
+        0.9474789915966386,
+        0.98068669527897,
+        1.0873362445414847,
+        0.9977220956719818,
+        0.9178947368421052,
+        0.9593147751605996,
+        1.0086767895878526,
+        0.9418103448275862,
+        0.990909090909091,
+        0.991130820399113,
+        0.9146341463414634,
+        1.0465631929046564
+      ],
+      "controlPairedRatios": [
+        0.9891774891774892,
+        1.030701754385965,
+        1.0486111111111112,
+        0.9795918367346939,
+        0.938034188034188,
+        0.9796839729119639,
+        0.9625779625779626,
+        0.9241803278688525,
+        1.0241228070175439,
+        0.981859410430839,
+        0.9206680584551148,
+        1.0203619909502262
+      ],
+      "medianPairedRatio": 0.9857978930940305,
+      "medianControlPairedRatio": 0.9807716916714014,
+      "baseMedianMs": 4625.0,
+      "headMedianMs": 4490.0
+    }
+  },
+  "limitations": [
+    "CPU attribution only; original ordinary dc1 native check-max+14.3008% elapsed hold remains unresolved.",
+    "Observer polling, GNU time and timeout affect elapsed time; these timings do not certify native latency.",
+    "Ten-millisecond process CPU ticks; no below-resolution claim. Waited-child counters are not exclusive Go attribution.",
+    "This study does not retain virtual cache input snapshots. Prior root study cache equality is separate evidence.",
+    "Position-balanced fixed four-arm blocks are not randomized carryover-independent trials. No filtering or adaptive stopping."
+  ]
+}

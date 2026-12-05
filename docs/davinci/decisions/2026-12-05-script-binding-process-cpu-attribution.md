@@ -6,7 +6,7 @@ instructions versus +0.044523% same-ELF control, with all retained virtual input
 candidates equal after only the observed cache-root prefix is replaced. Neither
 result identifies native root-versus-child CPU or clears the elapsed-time hold.
 
-This next diagnostic fixes the same source pair, original normal ci-opt builds,
+This diagnostic fixes the same source pair, original normal ci-opt builds,
 pinned physical backend and 1,000-SFC corpus. It fixes twelve four-arm blocks in
 the existing position-balanced order plus one four-arm warmup. All52 task
 records remain. ControlA/ControlB execute the exact same base ELF; source builds
@@ -46,3 +46,27 @@ diagnostic reports CPU scopes only; it does not qualify uninstrumented latency,
 parallel occupancy, simultaneous aggregate RSS/PSS or shipping profiles. All
 prior adverse campaigns remain unchanged, and native elapsed-time acceptance
 requires separate evidence on the final integrated source.
+
+## Completed observation
+
+[Run47461581934](https://github.com/ubugeeei-prod/vize/actions/runs/47461581934)
+completed on frozen driver afbb7800 with the declared main437353f/dc1e3e5 pair.
+The independent audit authenticates all79 invocation receipts, all52 original
+proc/GNU profiles, the four retained executables against original build/version
+records, all22 complete diagnostic packets and 2,000 retained SFC input hashes
+(1,000 per side). Original program metadata also matches across all ten pre-control
+pairs and the post-controls. The own-thread/waited-child Linux control passes
+before source compilation and again before observations.
+
+| CPU scope | Median paired change | Same-base-ELF control |
+| --- | ---: | ---: |
+| Root process | -0.781250% | 0.000000% |
+| Waited children | -1.999136% | -2.218995% |
+| Sum | -1.420211% | -1.922831% |
+
+CLK_TCK is100 (10ms CPU ticks). All twelve fixed blocks and four warmups remain.
+The study retains no virtual-cache input snapshots, so earlier root-probe cache
+equality remains separate evidence. These CPU observations do not clear the
+ordinary +14.3008% native latency hold, establish a causal speedup or qualify a
+later main integration. See the
+[source-bound audit](../evidence/2026-12-05-script-binding-process-cpu-afbb7800.json).
