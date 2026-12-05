@@ -22,8 +22,8 @@ export function counterexample() {
     "dde28d69e2e8216250f824f320f26bb5c02c67e177c17b7fdc13fa837f1da9d0",
   );
   const record = JSON.parse(recordBytes.toString("utf8"));
-  const rawBytes = fs.readFileSync(new URL("raw.json", directory));
-  const fixtureBytes = fs.readFileSync(new URL("fixture.json", directory));
+  const rawBytes = fs.readFileSync(new URL("raw.json.txt", directory));
+  const fixtureBytes = fs.readFileSync(new URL("fixture.json.txt", directory));
   assert.equal(digest(rawBytes), record.rawSha256);
   assert.equal(digest(fixtureBytes), record.fixtureSha256);
   const raw: NativeObservation = JSON.parse(rawBytes.toString("utf8"));
