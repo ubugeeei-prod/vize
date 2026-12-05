@@ -121,6 +121,12 @@ impl<'a> L2IrObserver<'a> for OrdinaryObserver<'a> {
         });
     }
 
+    fn imports(&mut self, entries: &[oxc_syntax::module_record::ImportEntry<'a>]) {
+        if self.program.is_some() && !self.second_program {
+            self.bindings.imports(entries);
+        }
+    }
+
     fn statement(&mut self, event: StatementEvent<'_, 'a>) {
         let Some(program) = self.program else {
             return;

@@ -156,6 +156,26 @@ impl Default for Bindings<'_> {
 }
 
 impl<'a> Bindings<'a> {
+    /// Imports are module-wide, including declarations after their first use.
+    /// Read the already collected original parser entries, without another AST walk.
+    pub(in crate::framework::vue) fn imports(
+        &mut self,
+        entries: &[oxc_syntax::module_record::ImportEntry<'a>],
+    ) {
+        use oxc_syntax::module_record::ImportImportName;
+
+        for entry in entries {
+            if entry.is_type || entry.module_request.name != "vue" {
+                continue;
+            }
+            if let ImportImportName::Name(imported) = &entry.import_name
+                && let Some((api, _, _)) = vue_setup_call(imported.name.as_str())
+            {
+                self.aliases.push((entry.local_name.name.as_str(), api));
+            }
+        }
+    }
+
     pub(in crate::framework::vue) fn ordinary() -> Self {
         Self {
             script_setup: false,
@@ -286,11 +306,7 @@ impl<'a> Bindings<'a> {
                     if named.import_kind.is_type() {
                         continue;
                     }
-                    let local = named.local.name.as_str();
                     let imported = named.imported.name();
-                    if from_vue && let Some((api, _, _)) = vue_setup_call(imported.as_str()) {
-                        self.aliases.push((local, api));
-                    }
                     // `{ default as Child }` from a `.vue` file is its
                     // component, as a default specifier is (Vue's rule).
                     let component =
