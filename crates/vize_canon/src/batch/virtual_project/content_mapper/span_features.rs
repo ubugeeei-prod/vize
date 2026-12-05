@@ -167,9 +167,9 @@ pub(super) fn content_mapper_span_features(
     kind: ContentMapperSpanKind,
 ) -> usize {
     if is_diagnostic_handler_anchor(generated, start, kind)
-        || (kind == ContentMapperSpanKind::Atom
-            && line_prefix(generated, start)
-                .is_some_and(|prefix| prefix.trim_start().starts_with("__vizeCheckSlotName<")))
+        || generated
+            .get(..start)
+            .is_some_and(|prefix| prefix.ends_with("(/*__vizeSlotNameCheck__*/"))
     {
         return 0;
     }

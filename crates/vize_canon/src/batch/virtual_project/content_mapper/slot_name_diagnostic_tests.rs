@@ -20,7 +20,7 @@ fn name_constraint_helper_cannot_capture_an_authored_generic_parameter() {
         .expect("generic slot outlet transform");
     assert!(result.text.contains("type $SlotNameConstraint_1<T> ="));
     assert!(result.text.contains(
-        "((name: keyof $Slots<$SlotNameConstraint_1<'header' | 'footer'>>): void => { void name; })(\"nope\")"
+        "(function<S>(name: keyof S): void { void name; })<$Slots<$SlotNameConstraint_1<'header' | 'footer'>>>(/*__vizeSlotNameCheck__*/\"nope\")"
     ));
     assert!(!result.text.contains("type $SlotNameConstraint<T> ="));
     assert!(result.text.contains(
@@ -32,7 +32,8 @@ fn name_constraint_helper_cannot_capture_an_authored_generic_parameter() {
 fn static_slot_name_check_has_a_diagnostic_only_owner_at_its_argument() {
     let result = generate_vue_content_mapper_transform(Path::new("Unknown.vue"), SOURCE)
         .expect("slot outlet transform");
-    let marker = "((name: keyof $Slots): void => { void name; })(";
+    let marker =
+        "(function<S>(name: keyof S): void { void name; })<$Slots>(/*__vizeSlotNameCheck__*/";
     let access = result.text.find(marker).expect("checked slot access") + marker.len();
     let name = SOURCE.find("name=\"nope\"").expect("authored name") + "name=\"".len();
     let owners: Vec<_> = result

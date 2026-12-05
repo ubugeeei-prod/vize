@@ -47,6 +47,7 @@ pub(super) struct SlotOutletChecks {
     by_scope: FxHashMap<u32, Vec<SlotOutlet>>,
     slots_type: String,
     name_type: String,
+    name_helper: String,
     infer: bool,
     merge_payloads: bool,
     condition_reads: crate::virtual_ts::expressions::SlotConditionReads,
@@ -87,11 +88,13 @@ impl SlotOutletChecks {
             }
             _ => Default::default(),
         };
-        let (slots_type, name_type) = slots_type_refs(summary, generic_parameters);
+        let name_helper = slot_name_constraint_helper(summary);
+        let (slots_type, name_type) = slots_type_refs(summary, generic_parameters, &name_helper);
         Self {
             by_scope,
             slots_type,
             name_type,
+            name_helper,
             infer,
             merge_payloads,
             condition_reads,
@@ -103,7 +106,7 @@ impl SlotOutletChecks {
     }
 
     pub(super) fn emit_helpers(&self, ts: &mut crate::virtual_ts::TextBuf) {
-        emit::emit_slot_outlet_helpers(ts, &self.by_scope, !self.infer);
+        emit::emit_slot_outlet_helpers(ts, &self.by_scope, !self.infer, &self.name_helper);
         if self.infers_slots() && self.merge_payloads {
             inference::emit_inferred_slot_helpers(ts);
         }
@@ -147,6 +150,7 @@ impl SlotOutletChecks {
 fn slots_type_refs(
     summary: &Croquis,
     generic_parameters: Option<&GenericParameters>,
+    constraint: &str,
 ) -> (String, String) {
     let slots = crate::virtual_ts::generated_names::declared("$Slots");
     let Some(define_slots) = summary.macros.define_slots() else {
@@ -162,7 +166,7 @@ fn slots_type_refs(
         {
             let bounds: Vec<String> = generic
                 .constraint_types("any")
-                .map(|bound| cstr!("$SlotNameConstraint<{bound}>"))
+                .map(|bound| cstr!("{constraint}<{bound}>"))
                 .collect();
             names = cstr!("{payload}<{}>", bounds.join(", "));
             payload = cstr!("{payload}<{}>", generic.names);
@@ -172,4 +176,16 @@ fn slots_type_refs(
         payload = String::from("typeof slots");
     }
     (payload, names)
+}
+
+fn slot_name_constraint_helper(summary: &Croquis) -> String {
+    let mut name = crate::virtual_ts::generated_names::declared("$SlotNameConstraint");
+    let mut suffix = 0;
+    while crate::virtual_ts::helpers::hygiene::authored_binding(summary, &name) {
+        suffix += 1;
+        name = crate::virtual_ts::generated_names::declared_dynamic(&cstr!(
+            "$SlotNameConstraint_{suffix}"
+        ));
+    }
+    name
 }

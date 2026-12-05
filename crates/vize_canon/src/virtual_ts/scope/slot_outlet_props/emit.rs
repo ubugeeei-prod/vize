@@ -32,6 +32,7 @@ pub(super) fn emit_slot_outlet_helpers(
     ts: &mut crate::virtual_ts::TextBuf,
     slot_outlets_by_scope: &FxHashMap<u32, Vec<SlotOutlet>>,
     check_names: bool,
+    name_helper: &str,
 ) {
     let mut has_outlet = false;
     let mut needs_static_spread = false;
@@ -72,11 +73,12 @@ pub(super) fn emit_slot_outlet_helpers(
     if needs_name_check {
         // Structural bounds admit extra keys in their subtypes; scalar key
         // constraints retain their exact literal/union surface.
+        ts.push_str("  type ");
+        ts.push_str(name_helper);
         push_lib_text(
             ts,
-            "  type $SlotNameConstraint<T> = unknown extends T ? any : T extends object ? T & Record<PropertyKey, unknown> : T;\n",
+            "<T> = unknown extends T ? any : T extends object ? T & Record<PropertyKey, unknown> : T;\n",
         );
-        ts.push_str("  function __vizeCheckSlotName<S>(name: keyof S): void { void name; }\n");
     }
     // Payload aliases provide contextual typing for v-bind spreads.
     if needs_spread {
@@ -309,7 +311,10 @@ fn append_static_slot_name_check(
     indent: &str,
 ) -> Option<VizeMapping> {
     let source_name = outlet.name_source_range.as_ref()?;
-    append!(*ts, "{indent}__vizeCheckSlotName<{slots}>(");
+    append!(
+        *ts,
+        "{indent}(function<S>(name: keyof S): void {{ void name; }})<{slots}>(/*__vizeSlotNameCheck__*/"
+    );
     let name_start = ts.len();
     crate::virtual_ts::helpers::push_ts_string_literal(ts, &outlet.name);
     ts.push_str(");\n");
