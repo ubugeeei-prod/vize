@@ -10,6 +10,8 @@ mod condition_reads;
 mod emit;
 mod inference;
 mod literal;
+#[cfg(test)]
+mod name_diagnostic_tests;
 pub(crate) use inference::has_inferred_slots;
 
 use vize_carton::{CompactString, FxHashMap, FxHashSet, String, cstr};

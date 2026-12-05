@@ -42,12 +42,15 @@ impl GenericParameters {
                 dependencies.dedup();
                 let mut bound = String::default();
                 for &target in &dependencies {
+                    let Some(parameter) = self.parameters.get(target) else {
+                        return String::from(unconstrained);
+                    };
                     let alias = aliases
                         .get(target)
                         .map_or(unconstrained, |alias| alias.as_str());
                     bound.push_str(alias);
                     bound.push_str(" extends infer ");
-                    bound.push_str(&self.parameters[target].name);
+                    bound.push_str(&parameter.name);
                     bound.push_str(" extends ");
                     bound.push_str(alias);
                     bound.push_str(" ? (");
@@ -75,28 +78,38 @@ fn recursive_edges(plan: &GenericParameters) -> Vec<Vec<usize>> {
     let mut recursive = vec![Vec::new(); plan.parameters.len()];
     let mut stack = Vec::new();
     for root in 0..plan.parameters.len() {
-        if states[root] != 0 {
+        let Some(state) = states.get_mut(root) else {
+            continue;
+        };
+        if *state != 0 {
             continue;
         }
-        states[root] = 1;
+        *state = 1;
         stack.push((root, 0));
         while let Some((index, cursor)) = stack.last_mut() {
             let index = *index;
-            let references = &plan.parameters[index].constraint_references;
-            if *cursor == references.len() {
-                states[index] = 2;
+            let reference = plan
+                .parameters
+                .get(index)
+                .and_then(|parameter| parameter.constraint_references.get(*cursor));
+            let Some((_, target)) = reference else {
+                if let Some(state) = states.get_mut(index) {
+                    *state = 2;
+                }
                 stack.pop();
                 continue;
-            }
-            let target = references[*cursor].1;
+            };
             *cursor += 1;
-            match states[target] {
-                0 => {
-                    states[target] = 1;
-                    stack.push((target, 0));
-                }
-                1 => recursive[index].push(target),
-                _ => {}
+            let Some(state) = states.get_mut(*target) else {
+                continue;
+            };
+            if *state == 0 {
+                *state = 1;
+                stack.push((*target, 0));
+            } else if *state == 1
+                && let Some(edges) = recursive.get_mut(index)
+            {
+                edges.push(*target);
             }
         }
     }
