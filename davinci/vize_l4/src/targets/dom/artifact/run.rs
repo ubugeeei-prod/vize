@@ -12,7 +12,7 @@ use vize_l1_to_l2::lower::Lowered;
 use vize_l2::analysis::pass_facts::L2Analyses;
 use vize_l2::walk::PageWalk;
 
-use super::buf::{Buf, DomLinks, DomRecorded, LinkedBuf};
+use super::buf::{AuthoredRecorded, Buf, DomLinks, DomRecorded, LinkedBuf};
 use super::fragment::emit_root;
 use super::helper::Helper;
 use super::{
@@ -54,10 +54,10 @@ pub(crate) fn emit_dom_recorded_with_options<'f, P>(
     facts: &'f L2Analyses,
     options: &DomEmitOptions<'f>,
 ) -> Result<RecordedDomEmit, EmitError> {
-    let mut recorded = DomRecorded::authored_tokens();
+    let mut recorded = AuthoredRecorded::default();
     let observed =
         emit_dom_observed_into(lowered, facts, options, false, false, true, &mut recorded)?;
-    let (links, composed) = recorded.into_parts(lowered.artifact.source, &observed.emit.code);
+    let (links, composed) = recorded.into_parts();
     Ok(RecordedDomEmit {
         emit: observed.emit,
         links: links.into_links(),
@@ -219,7 +219,7 @@ pub(super) fn emit_dom_observed_into<'f, P, L: EmitBody>(
                 options.hoisted_scope_id.is_none(),
             ));
     let mut cx = EmitCx {
-        buf: LinkedBuf::with_links(Buf::new(options.inline), core::mem::take(recorded)),
+        buf: LinkedBuf::<L>::new(Buf::new(options.inline)),
         source: lowered.artifact.source,
         facts,
         texts: &lowered.artifact.texts,
@@ -404,4 +404,38 @@ pub(super) fn emit_dom_observed_into<'f, P, L: EmitBody>(
         #[cfg(any(test, feature = "legacy-differential"))]
         patch_fact_entries,
     })
+}
+
+impl EmitBody for AuthoredRecorded {
+    type Root<'r> = &'r Region<'r>;
+
+    #[inline]
+    fn root<'r>(root: &'r Region<'r>) -> &'r Region<'r> {
+        root
+    }
+
+    #[inline]
+    fn emit_root(cx: &mut EmitCx<'_, Self>, root: &Region<'_>) -> Result<(), EmitError> {
+        emit_root(cx, root)
+    }
+
+    #[inline]
+    fn component_resolves(cx: &mut EmitCx<'_, Self>, names: &[&str], root: &Region<'_>) -> bool {
+        component::emit_resolves_linked(cx, names, root)
+    }
+
+    #[inline]
+    fn directive_resolves(cx: &mut EmitCx<'_, Self>, names: &[&str]) -> bool {
+        directive::emit_resolves(cx, names)
+    }
+
+    #[inline]
+    fn filter_resolves(cx: &mut EmitCx<'_, Self>, names: &[vize_l0::String]) {
+        filter::emit_resolves(cx, names);
+    }
+
+    #[inline]
+    fn renumber(cx: &mut EmitCx<'_, Self>) {
+        cache_slots::renumber(cx);
+    }
 }

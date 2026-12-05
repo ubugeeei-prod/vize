@@ -11,7 +11,7 @@ mod links;
 mod recorded;
 mod recorded_spans;
 pub(super) use links::{DomLinks, LinkedBuf};
-pub(super) use recorded::DomRecorded;
+pub(super) use recorded::{AuthoredRecorded, DomRecorded};
 mod call_position;
 mod helper_order;
 mod preamble;
