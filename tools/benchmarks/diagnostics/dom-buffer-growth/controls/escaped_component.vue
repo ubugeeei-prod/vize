@@ -1,0 +1,1 @@
+<div is="vue:x&quot;+f()+&quot;"></div>

@@ -1,0 +1,81 @@
+[
+  {
+    "id": "escaped_component",
+    "file": "controls/escaped_component.vue",
+    "source": "davinci/vize_l4/src/targets/dom/artifact/string_literal_tests.rs",
+    "source_sha256": "749c21af29c796c153481d53cc77b4034d8b2baaf76ae7f9eaa55023922b3313",
+    "origin": {
+      "kind": "rust-raw-literal",
+      "value": "<div is=\"vue:x&quot;+f()+&quot;\"></div>",
+      "line": 64
+    },
+    "rawBytes": 39,
+    "sha256": "348afc758133f9981157acdc0d0c5dec115dbdf69c984528cf12b2168b9839e1",
+    "unicode_positions": []
+  },
+  {
+    "id": "escaped_directive",
+    "file": "controls/escaped_directive.vue",
+    "source": "davinci/vize_l4/src/targets/dom/artifact/string_literal_tests.rs",
+    "source_sha256": "749c21af29c796c153481d53cc77b4034d8b2baaf76ae7f9eaa55023922b3313",
+    "origin": {
+      "kind": "rust-raw-literal",
+      "value": "<div v-a\\b=\"x\"></div>",
+      "line": 120
+    },
+    "rawBytes": 21,
+    "sha256": "e88c910a92968270ee91ba8a034c5a39f4d76bc37078e9f243d97e62ba785ce3",
+    "unicode_positions": []
+  },
+  {
+    "id": "unicode_cdata",
+    "file": "controls/unicode_cdata.vue",
+    "source": "crates/vize_atelier_dom/tests/l4_recorded_links.rs",
+    "source_sha256": "0d77047e93242eff27f382c725bb37673aabcb2cf38957df041b01eae84feaeb",
+    "origin": {
+      "kind": "rust-raw-literal",
+      "value": "<svg><g>é<![CDATA[\"\\]]>終</g>{{ msg }}</svg>",
+      "line": 341
+    },
+    "rawBytes": 46,
+    "sha256": "e39a29d9b4f369a548818bddd6f1879ed5686857a7543c202898b41d5d2323cd",
+    "unicode_positions": [
+      {
+        "text": "é",
+        "byte_start": 8,
+        "byte_end": 10
+      },
+      {
+        "text": "終",
+        "byte_start": 24,
+        "byte_end": 27
+      }
+    ]
+  },
+  {
+    "id": "unicode_astral",
+    "file": "controls/unicode_astral.vue",
+    "source": "davinci/vize_l4/tests/fixtures/native-dom-file-vue-3.5.35.json",
+    "source_sha256": "077c70d116198f6744792c86920b048f06b0601092ff896ba18b3b98554fb721",
+    "origin": {
+      "kind": "json-field",
+      "collection": "fixtures",
+      "case_id": "comment-literal",
+      "field": "template"
+    },
+    "rawBytes": 44,
+    "sha256": "373fd1b6547865de8cebef2d2a375d0a12ebc9870012a11232ac7dbc8504a988",
+    "unicode_positions": [
+      {
+        "text": "雪",
+        "byte_start": 18,
+        "byte_end": 21
+      },
+      {
+        "text": "🌸",
+        "byte_start": 21,
+        "byte_end": 25
+      }
+    ]
+  }
+]
