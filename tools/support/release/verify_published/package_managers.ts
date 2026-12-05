@@ -42,35 +42,39 @@ interface PackageManager {
   settings: Readonly<Record<string, string>>;
 }
 
-function npmCli(): string {
-  const directory = dirname(process.execPath);
+function npmCli(nodeExecutable: string): string {
+  const directory = dirname(nodeExecutable);
   const candidates = [
     join(directory, "node_modules", "npm", "bin", "npm-cli.js"),
     join(directory, "..", "lib", "node_modules", "npm", "bin", "npm-cli.js"),
   ];
   const found = candidates.find((candidate) => existsSync(candidate));
-  assert.ok(found, `npm is absent beside ${process.execPath}`);
+  assert.ok(found, `npm is absent beside ${nodeExecutable}`);
   return found;
 }
 
-export function packageManagers(tools: string): readonly PackageManager[] {
+/** Use the invoking Node by default; allow an explicit provider for command planning. */
+export function packageManagers(
+  tools: string,
+  nodeExecutable = process.execPath,
+): readonly PackageManager[] {
   const installed = (...segments: string[]) => join(tools, "node_modules", ...segments);
   return [
     {
       name: "npm",
-      command: [process.execPath, npmCli()],
+      command: [nodeExecutable, npmCli(nodeExecutable)],
       lockfile: "package-lock.json",
       settings: {},
     },
     {
       name: "pnpm",
-      command: [process.execPath, installed("pnpm", "bin", "pnpm.mjs")],
+      command: [nodeExecutable, installed("pnpm", "bin", "pnpm.mjs")],
       lockfile: "pnpm-lock.yaml",
       settings: { "pnpm-workspace.yaml": "minimumReleaseAge: 0\nstrictDepBuilds: false\n" },
     },
     {
       name: "yarn",
-      command: [process.execPath, installed("@yarnpkg", "cli-dist", "bin", "yarn.js")],
+      command: [nodeExecutable, installed("@yarnpkg", "cli-dist", "bin", "yarn.js")],
       lockfile: "yarn.lock",
       settings: {
         "yarn.lock": "",
@@ -246,7 +250,7 @@ export async function verifyPackageManagers(
     });
     await run(
       "package manager install",
-      [process.execPath, npmCli()],
+      [process.execPath, npmCli(process.execPath)],
       ["install", "--no-audit", "--no-fund"],
       tools,
     );
