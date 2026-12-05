@@ -5,8 +5,8 @@
 //! Nuxt's `asyncData()` members arrive unresolved. The literal members are
 //! accepted here. Members that come from somewhere a single file cannot see,
 //! such as `mixins`, `extends`, `...mapState(...)` or a wrapper whose options
-//! are not a literal object, make the whole component unresolved: the rule
-//! then reports nothing for it.
+//! are not a literal object, make the whole component unresolved: a rule that
+//! asks for these names then reports nothing for it.
 
 use crate::context::LintContext;
 use oxc_ast::ast::{
@@ -19,7 +19,7 @@ use vize_l0::String;
 
 /// The instance names the component defines, or `None` when its members
 /// cannot be resolved statically.
-pub(super) fn instance_names(ctx: &LintContext<'_>) -> Option<Vec<String>> {
+pub(crate) fn instance_names(ctx: &LintContext<'_>) -> Option<Vec<String>> {
     if let Some(analysis) = ctx.art_script_analysis {
         return Some(descriptor_names(analysis.options_descriptor.as_ref()));
     }
