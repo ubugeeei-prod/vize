@@ -66,7 +66,8 @@ jobs:
         run: |
           python3 driver/tools/ci/diagnostics/typecheck-errors/control.test.py
           python3 driver/tools/ci/diagnostics/typecheck-errors/compiler-executables.control.py
-          vp exec node --test --test-concurrency=1 driver/tools/ci/diagnostics/typecheck-errors/capture-spawn.control.mjs
+          cd "$GITHUB_WORKSPACE/source"
+          vp exec node --test --test-concurrency=1 "$GITHUB_WORKSPACE/driver/tools/ci/diagnostics/typecheck-errors/capture-spawn.control.mjs"
       - name: Capture one original diagnostic with independent build custody
         run: python3 driver/tools/ci/diagnostics/typecheck-errors/observe.py source "$RUNNER_TEMP/typecheck-errors-functional"
       - name: Seal source runtime and executable bytes even after failure
