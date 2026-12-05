@@ -8,6 +8,10 @@ const ORIGIN_PARENT: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../tests/_fixtures/differential/lsp/completion-global-origins-14471/Parent.vue.txt"
 ));
+const MODULE_ORIGIN_PARENT: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/_fixtures/differential/lsp/completion-module-origins-14502/Parent.vue.txt"
+));
 const ORIGIN_CHILD: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../tests/_fixtures/differential/lsp/completion-global-origins-14471/Child.vue.txt"
@@ -195,6 +199,7 @@ fn script_completion_hides_owned_globals_and_preserves_authored_shadowing() {
             ("foreign.ts", FOREIGN_MODULE),
         ];
         for (body, cursor, expected) in [
+            (MODULE_ORIGIN_PARENT, "val", vec!["__vizeForeignGlobal"]),
             ("const value = 1;\nval", "val", vec!["__vizeForeignGlobal"]),
             (
                 "const __vizeDirective = 1;\n__vizeDirective",
@@ -227,7 +232,7 @@ fn script_completion_hides_owned_globals_and_preserves_authored_shadowing() {
                 vec!["__vizeForeignGlobal"],
             ),
         ] {
-            let source = ORIGIN_PARENT.replace("const value = 1;\nval", body);
+            let source = origin_source(body);
             let (raw, labels) = component_member_completion_labels(
                 corsa_path.clone(),
                 ORIGIN_CHILD,
@@ -263,6 +268,7 @@ fn non_file_script_completion_preserves_authored_and_foreign_origins() {
         ];
         for setup in [true, false] {
             for (body, cursor, expected) in [
+                (MODULE_ORIGIN_PARENT, "val", vec!["__vizeForeignGlobal"]),
                 ("const value = 1;\nval", "val", vec!["__vizeForeignGlobal"]),
                 (
                     "const __vizeDirective = 1;\n__vizeDirective",
@@ -300,7 +306,7 @@ fn non_file_script_completion_preserves_authored_and_foreign_origins() {
                     vec!["__vizeForeignGlobal"],
                 ),
             ] {
-                let mut source = ORIGIN_PARENT.replace("const value = 1;\nval", body);
+                let mut source = origin_source(body);
                 if !setup {
                     source = source.replace("<script setup", "<script");
                 }
@@ -339,4 +345,12 @@ fn generated_member_labels(labels: &[String]) -> Vec<&str> {
         .map(String::as_str)
         .filter(|label| label.starts_with("__vize"))
         .collect()
+}
+
+fn origin_source(body: &str) -> String {
+    if body == MODULE_ORIGIN_PARENT {
+        body.to_owned()
+    } else {
+        ORIGIN_PARENT.replace("const value = 1;\nval", body)
+    }
 }

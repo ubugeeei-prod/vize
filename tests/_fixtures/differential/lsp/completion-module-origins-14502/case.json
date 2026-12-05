@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "lsp/regression/completion-module-origins-14502",
+  "provenance": {
+    "fixCommit": "d4048a9613a67d540368a94f54e2df647ec56c4e",
+    "witnessPath": "crates/vize_maestro/src/ide/completion/component_member_visibility_tests.rs",
+    "witnessTest": "script_completion_hides_owned_globals_and_preserves_authored_shadowing",
+    "inputOrigin": "Exact source consumed by canonical and non-file checker loops, with an out-of-scope same-name FunctionalSlots declaration and foreign ambient controls",
+    "contractOrigin": "Folding is a request barrier only; the real checker witnesses require private-module imports hidden and authored shadows and foreign items retained"
+  },
+  "files": [
+    {
+      "source": "Parent.vue.txt",
+      "runtimePath": "src/Parent.vue",
+      "sha256": "db5d690ed935c1a71ee7448efbb7b3b897c0f99db22f013994b6c82036d28ac6"
+    },
+    {
+      "source": "Child.vue.txt",
+      "runtimePath": "src/Child.vue",
+      "sha256": "692f557569cd4949781efc264b8bfa6c9a821594a9ac6b36656f58d306d325bf"
+    },
+    {
+      "source": "foreign.d.ts.txt",
+      "runtimePath": "src/foreign.d.ts",
+      "sha256": "06bfda2a456a2042db60ca1f9af5132fd3fd0e0b293f695edcad5733ec84073e"
+    },
+    {
+      "source": "foreign.ts.txt",
+      "runtimePath": "src/foreign.ts",
+      "sha256": "078e4fced7bff3c44122867ddf6bcfbce8c3cb82cab2b7ab72c35a9352e2c98c"
+    }
+  ],
+  "entry": "src/Parent.vue",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": false
+  },
+  "method": "textDocument/foldingRange",
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "1f5e046f4f5234ee8744458d21c57c689061ce3305629b2ddd8682de9f2fe71b"
+  },
+  "scope": "Pinned complete source cohort for the actual checker module-origin witnesses. Folding grants no native completion or whole-product adapter qualification."
+}

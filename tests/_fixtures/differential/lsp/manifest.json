@@ -1787,6 +1787,59 @@
       }
     },
     {
+      "id": "lsp/regression/completion-module-origins-14502",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "completion-module-origins-14502",
+        "files": [
+          {
+            "path": "Parent.vue.txt",
+            "sha256": "db5d690ed935c1a71ee7448efbb7b3b897c0f99db22f013994b6c82036d28ac6"
+          },
+          {
+            "path": "Child.vue.txt",
+            "sha256": "692f557569cd4949781efc264b8bfa6c9a821594a9ac6b36656f58d306d325bf"
+          },
+          {
+            "path": "foreign.d.ts.txt",
+            "sha256": "06bfda2a456a2042db60ca1f9af5132fd3fd0e0b293f695edcad5733ec84073e"
+          },
+          {
+            "path": "foreign.ts.txt",
+            "sha256": "078e4fced7bff3c44122867ddf6bcfbce8c3cb82cab2b7ab72c35a9352e2c98c"
+          }
+        ]
+      },
+      "case": {
+        "path": "completion-module-origins-14502/case.json",
+        "sha256": "96fb81f8fe3bf69b47526de3ed21d5350d151db8a468df3335528b2964b05dde"
+      },
+      "requestCount": 1,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": false
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/component-alias-hover-10787",
       "state": "active",
       "targets": [
