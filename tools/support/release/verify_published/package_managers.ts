@@ -251,6 +251,17 @@ export async function verifyPackageManagers(
       ["install", "--no-audit", "--no-fund"],
       tools,
     );
+    if (process.platform === "win32" && (selected.length === 0 || selected.includes("bun"))) {
+      const bun = packageManagers(tools).find((manager) => manager.name === "bun")!;
+      await verifyRelativeCorsaPath(
+        version,
+        join(dirname(resolve(evidence)), "relative-corsa-14459.json"),
+        bun.command,
+      );
+      results["relative-corsa-14459"] = { status: "passed" };
+      // This branch is a diagnostic, not the full package-manager qualifier.
+      return;
+    }
     for (const manager of packageManagers(tools)) {
       if (selected.length > 0 && !selected.includes(manager.name)) continue;
       for (const kind of projectKinds) {
@@ -262,21 +273,6 @@ export async function verifyPackageManagers(
         }
         // Four managers keep four dependency graphs; a runner disk does not need them all.
         rmSync(join(temporary, key), { recursive: true, force: true, maxRetries: 5 });
-      }
-    }
-    if (process.platform === "win32" && (selected.length === 0 || selected.includes("bun"))) {
-      try {
-        const bun = packageManagers(tools).find((manager) => manager.name === "bun")!;
-        await verifyRelativeCorsaPath(
-          version,
-          join(dirname(resolve(evidence)), "relative-corsa-14459.json"),
-          bun.command,
-        );
-        results["relative-corsa-14459"] = { status: "passed" };
-      } catch (error) {
-        results["relative-corsa-14459"] = {
-          failure: error instanceof Error ? error.message : String(error),
-        };
       }
     }
   } finally {

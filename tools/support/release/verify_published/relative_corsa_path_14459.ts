@@ -1,5 +1,6 @@
 // Diagnostic reproduction of #14459 against ordinary public npm packages.
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -14,7 +15,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { collectOutput, runMain, type CollectedOutput } from "../command_io.ts";
+import { runMain, type CollectedOutput } from "../command_io.ts";
 import { reportedNode } from "./reported_node_14459.ts";
 
 type Command = readonly [string, ...string[]];
@@ -37,11 +38,20 @@ export async function verifyRelativeCorsaPath(
   };
   const run = async (label: string, command: Command, args: string[], cwd: string) => {
     const [exe, ...prefix] = command;
-    const output = await collectOutput(exe, [...prefix, ...args], { cwd }).catch((error) => ({
-      status: -1,
-      stdout: "",
-      stderr: error instanceof Error ? (error.stack ?? error.message) : String(error),
-    }));
+    // These serial observations need no inherited runner stdin or async pipe
+    // sockets, which can fail with ENOTCONN before Windows reaches Vize.
+    const child = spawnSync(exe, [...prefix, ...args], {
+      cwd,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+      timeout: 120_000,
+      maxBuffer: 8 * 1024 * 1024,
+    });
+    const output: CollectedOutput = {
+      status: child.status ?? -1,
+      stdout: child.stdout ?? "",
+      stderr: child.error?.stack ?? child.stderr ?? "",
+    };
     results.push({ label, cwd, command: [exe, ...prefix, ...args], ...output });
     return output;
   };
