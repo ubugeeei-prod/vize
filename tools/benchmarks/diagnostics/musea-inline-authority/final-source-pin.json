@@ -1,0 +1,41 @@
+{
+  "head": "48cc69df23c6ee656a2c34e751dda85e6635774d",
+  "tree": "04b1126c9ee6f58c22a5d9099e482cedc9453b34",
+  "fixture": "crates/vize_musea/benches/fixtures/inline-badge.vue.txt",
+  "companion": "crates/vize_musea/benches/fixtures/inline-badge.expected.json.txt",
+  "companion_bytes": 4731,
+  "companion_sha256": "111aea2517423cc459fa2fbb1f4f0c41db6034a9ba1dd948ae78fb4cf63b34af",
+  "companion_authority": "Independent candidate from frozen input/public schema; not an actual qualified output until the three-way hosted gate succeeds.",
+  "allowed_changes_from_be": [
+    {
+      "path": "crates/vize_musea/benches/davinci_art.rs",
+      "before_entry": "100644 blob 3a36c3d117a6ad2ec7a7b942356a5fb6a8424cb2\tcrates/vize_musea/benches/davinci_art.rs",
+      "after_entry": "100644 blob 5f13bfb180ea50da54305ea1582ec8de0816055d\tcrates/vize_musea/benches/davinci_art.rs"
+    },
+    {
+      "path": "crates/vize_musea/benches/fixtures/README.md",
+      "before_entry": null,
+      "after_entry": "100644 blob 41755fac1564d035f06bfeb01b8f4aa04aeb41ab\tcrates/vize_musea/benches/fixtures/README.md"
+    },
+    {
+      "path": "crates/vize_musea/benches/fixtures/inline-badge.expected.json.txt",
+      "before_entry": null,
+      "after_entry": "100644 blob 9e986063aef73ea9aba18df938ca93c56c91544b\tcrates/vize_musea/benches/fixtures/inline-badge.expected.json.txt"
+    },
+    {
+      "path": "crates/vize_musea/benches/fixtures/inline-badge.vue.txt",
+      "before_entry": null,
+      "after_entry": "100644 blob cc537642b6940e6fd91d32dc4453ee3f2b4b6789\tcrates/vize_musea/benches/fixtures/inline-badge.vue.txt"
+    },
+    {
+      "path": "davinci/vize_l4/src/targets/dom/artifact/buf/tests.rs",
+      "before_entry": "100644 blob 91972a9028f3eb1af1b9d406586577be86b0c761\tdavinci/vize_l4/src/targets/dom/artifact/buf/tests.rs",
+      "after_entry": "100644 blob 9e15a0db32dd4adb6854b03f3e249cc349ef882f\tdavinci/vize_l4/src/targets/dom/artifact/buf/tests.rs"
+    },
+    {
+      "path": "tests/tooling/davinci-musea-inline-allocation-fixture.test.ts",
+      "before_entry": null,
+      "after_entry": "100644 blob f63a51911ca6c6b7490a9a3c2fa56563ba3954be\ttests/tooling/davinci-musea-inline-allocation-fixture.test.ts"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+[
+  {
+    "id": "patina_jsx_markup_one_root",
+    "source": "crates/vize_patina/benches/davinci_markup.rs",
+    "constant": "ONE_ROOT",
+    "rawBytes": 178,
+    "sha256": "9dcd88cf1651e74676955a68b1db2770507ce8b1780f2dc202ae30d8f879c77c"
+  },
+  {
+    "id": "patina_s2_markup_one_root",
+    "source": "crates/vize_patina/benches/davinci_markup.rs",
+    "constant": "ONE_ROOT_TEMPLATE",
+    "rawBytes": 132,
+    "sha256": "b44bb03a76526ca519d530d7e44c5a5c5547dd9b65b941f3819865a408f74458"
+  },
+  {
+    "id": "s1_to_s2_emit_helper_rich_large",
+    "source": "davinci/vize_l1_to_l2/benches/fixtures/helper-rich-large.vue",
+    "rawBytes": 71008,
+    "sha256": "58de8952218e12d99610f9eae29ef5e694562b792b3671c706e98d43d70d45a3"
+  },
+  {
+    "id": "s1_to_s2_emit_p2_11_dom_surface",
+    "source": "davinci/vize_l1_to_l2/benches/davinci_storage.rs",
+    "constant": "P2_11_DOM_SURFACE",
+    "rawBytes": 644,
+    "sha256": "2aad3009dc2c87b70f80638c41fb3fa8e1d873970f18c64e0cb431ae397021a6"
+  },
+  {
+    "id": "s1_to_s2_emit_von_two_per_bucket",
+    "source": "davinci/vize_l1_to_l2/benches/davinci_storage.rs",
+    "constant": "VON_TWO_PER_BUCKET",
+    "rawBytes": 73,
+    "sha256": "1bd0aeb405bacd455e1afa22b68765ce30bb63d179e644631232b34e6d0e0d7c"
+  },
+  {
+    "id": "s1_to_s2_lower_vfor_three_aliases",
+    "source": "davinci/vize_l1_to_l2/benches/davinci_storage.rs",
+    "constant": "VFOR_THREE_ALIASES",
+    "rawBytes": 55,
+    "sha256": "cc405c25e131091522ae9c16923e0cb45c6fe2548999639a2e1f5c3ce338a0de"
+  },
+  {
+    "id": "s1_to_s2_pass_template_complexity",
+    "source": "davinci/vize_l1_to_l2/tests/fixtures/complexity/dashboard.vue",
+    "rawBytes": 761,
+    "sha256": "dacfc6cf3a4dff72eb56f3c4f6edd122e7db01520a8baa88e03e83825fd4ae05"
+  }
+]
