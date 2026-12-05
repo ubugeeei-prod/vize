@@ -288,13 +288,6 @@ export async function runEdits(
 
   if (server) {
     const pageFile = path.join(cohort.source, "pages/index.vue");
-    edit(pageFile, [
-      [
-        "const { public: config } = useRuntimeConfig();",
-        'const { public: config } = useRuntimeConfig();\ndefinePageMeta({ liveLabel: "meta-one" });\nconst route = useRoute();',
-      ],
-      ["<main>", '<main>\n    <p id="page-meta">{{ route.meta.liveLabel }}</p>'],
-    ]);
     // Check metadata itself without depending on whether a host preserves child
     // component state when its route record changes. The dev process stays up.
     for (const label of ["meta-one", "meta-two"]) {
