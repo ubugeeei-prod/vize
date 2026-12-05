@@ -15,8 +15,8 @@ from metrics import (HEAP_FIELDS, LATENCY_QUARTETS, LATENCY_T_CRITICAL, heap_win
 
 BASE = "70d043ca33307ce285157ed39a3f9ddc9bd62e4f"
 BASE_TREE = "758a0cbd41dbd82a67a58f3e24507a928c757430"
-HEAD = "5dd471466e7c8b33484a9466fefbc9380f4347b1"
-HEAD_TREE = "4489e2e227fa5426421e5da8fedf9e2c4f07c79b"
+HEAD = "05e67354153a5ac256af9b96ba6add6a1cdd55f8"
+HEAD_TREE = "589307b4874d30f313d0e92a2f5de2729a60300a"
 SYMBOL = "recorded_sfc_compile"
 ALLOCATION_SOURCE = "tools/benchmarks/scripts/content-mapper-normalize-alloc.rs.txt"
 ALLOCATION_HASH = "f5b126d4dc54a930e7b0c1877934887b2df5cab6cdb9f625bef9e4d22ba25e59"
@@ -44,6 +44,9 @@ SNAPSHOT = [
     "davinci/vize_l0/src/string_builder/text_buf.rs",
     "davinci/vize_l4/src/lang/tsrx/dom.rs", "davinci/vize_l4/src/write.rs",
     "davinci/vize_l4/src/write/tests.rs", "docs/davinci/plan/storage-inventory.tsv",
+    "davinci/vize_l4/src/targets/dom/artifact/buf.rs",
+    "davinci/vize_l4/src/targets/dom/artifact/buf/links.rs",
+    "davinci/vize_l4/src/targets/dom/artifact/links/static_tree.rs",
 ]
 DRIVER_PREFIX = "tools/benchmarks/observations/recorded-sfc-cost/"
 WORKFLOW = ".github/workflows/recorded-sfc-cost.yml"
