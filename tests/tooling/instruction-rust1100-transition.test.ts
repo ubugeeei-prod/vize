@@ -16,7 +16,7 @@ import {
   authenticateInstructionMeasurementSource,
   verifyRepositoryInstructionBudgets,
 } from "../../tools/benchmarks/scripts/instruction-methodology-transition.mjs";
-import { assertActiveInstructionFixture } from "./support/musea-inline-instruction-fixture.mjs";
+import { assertActiveInstructionFixture } from "./support/musea-inline-instruction-fixture.ts";
 
 // The reviewed Rust 1.99.1 to 1.100.0 instruction re-baseline. The 1.98, 1.99.0
 // and 1.99.1 steps stay in instruction-methodology-transition.test.mjs.

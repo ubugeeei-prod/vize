@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { assertActiveInstructionFixture } from "./support/musea-inline-instruction-fixture.mjs";
+import { assertActiveInstructionFixture } from "./support/musea-inline-instruction-fixture.ts";
 
 void test("the inline Art allocation probe preserves its qualified defineArt workload", () => {
   const benchmark = readFileSync(

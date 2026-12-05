@@ -18,7 +18,7 @@ import {
   instructionSuiteSource,
   levelInstructionSuites,
 } from "../../tools/benchmarks/scripts/instruction-counts-suites.mjs";
-import { assertActiveInstructionFixture } from "./support/musea-inline-instruction-fixture.mjs";
+import { assertActiveInstructionFixture } from "./support/musea-inline-instruction-fixture.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const fixture = path.join(root, "tests/_fixtures/tooling/instruction-methodology-transition");

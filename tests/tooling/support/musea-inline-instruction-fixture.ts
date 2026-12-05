@@ -5,10 +5,22 @@ import { fixtureDigest } from "../../../tools/benchmarks/scripts/instruction-cou
 
 const root = path.resolve(fileURLToPath(new URL("../../../", import.meta.url)));
 
+interface InstructionFixtureRow {
+  readonly fixture: string;
+  readonly fixture_sha256: string;
+  readonly instructions: number;
+  readonly window: string;
+}
+
 // Run 47505840902 verifies the original 1943-byte workload and complete parser
 // result against qualified source 5b9e2ecf17fcc6697e99ee75897e2404a9870fbd.
 // Only this reviewed locator moves; archived registries and numeric caps stay.
-export function assertActiveInstructionFixture(id, active, archived, sourceRoot = root) {
+export function assertActiveInstructionFixture(
+  id: string,
+  active: InstructionFixtureRow,
+  archived: InstructionFixtureRow,
+  sourceRoot: string = root,
+): void {
   if (
     id !== "musea_parse_art_inline" ||
     archived.fixture !== "examples/vite-musea/src/components/MuseaBadge.vue"
@@ -42,7 +54,7 @@ export function assertActiveInstructionFixture(id, active, archived, sourceRoot 
     `${id}: active cap raised`,
   );
   assert.equal(
-    fixtureDigest(sourceRoot, active.fixture),
+    fixtureDigest(sourceRoot, active.fixture, "crates/vize_musea/benches/davinci_art.rs"),
     expected,
     `${id}: identity changed without its reviewed frozen input`,
   );
