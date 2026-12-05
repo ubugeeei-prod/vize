@@ -28,13 +28,26 @@ impl SourceSnapshot {
                     .syntax()
                     .is_none_or(|syntax| syntax.program().is_none())
             })
-            && core::ptr::eq(self.source(), owner.l1ir().source())
         {
-            // No role can supply an original Program. Use the existing reader
-            // directly, including its original grammar/arena schedule, frame
-            // authentication and both revision checks. Foreign observations
-            // still go through the native source/host refusal path below.
-            return self.script_query_products_with_diagnostics(state);
+            // No role can supply an original Program. Select the original
+            // per-block reader once instead of probing every block again.
+            // Keep the native descriptor/empty completion and revision-guard
+            // schedule even when the legacy descriptor rejects the source.
+            let mut diagnostics = Vec::new();
+            let editor =
+                self.with_native_script_blocks(state, owner, |out, root, name, block| {
+                    let checker = ScriptDiagnosticProfile::for_language(block.lang.as_deref());
+                    let grammar = (!block.content.is_empty()).then_some(checker.source_type());
+                    out.read_script(root, name, block, grammar, |syntax| {
+                        diagnostics.extend(
+                            checker
+                                .diagnostics(syntax)
+                                .map_err(ScriptQueryRefusal::Checker)?,
+                        );
+                        Ok(())
+                    })
+                })?;
+            return Ok(editor.map(|products| (products, diagnostics)));
         }
         let mut diagnostics = Vec::new();
         let editor = self.with_native_script_blocks(state, owner, |out, root, name, block| {
