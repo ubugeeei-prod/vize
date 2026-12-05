@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { parse } from "yaml";
 import {
   isPublished,
+  prepareDraft,
   publishDraft,
 } from "../../../.github/scripts/workflows/release/publication.ts";
 import { readAutomationPrograms } from "../support/automation-source.ts";
@@ -80,6 +81,69 @@ test("publication only clears the draft state and applies the selected latest po
   }
 });
 
+test("a missing release is prepared as a non-latest draft with the exact candidate and notes", async () => {
+  for (const prerelease of ["true", "false"]) {
+    const source = "a".repeat(40);
+    const api = github([{ status: 404 }, { body: release }]);
+    assert.equal(
+      await prepareDraft(configuration, source, "Release notes", prerelease, api.fetcher),
+      42,
+    );
+    assert.deepEqual(
+      api.requests.map(({ method, body }) => [method, body]),
+      [
+        ["GET", null],
+        [
+          "POST",
+          {
+            tag_name: configuration.tag,
+            target_commitish: source,
+            name: configuration.tag,
+            body: "Release notes",
+            draft: true,
+            prerelease: prerelease === "true",
+            make_latest: "false",
+          },
+        ],
+      ],
+    );
+  }
+});
+
+test("resuming an existing draft preserves its release identity and notes", async () => {
+  const api = github([{ body: release }]);
+  assert.equal(
+    await prepareDraft(configuration, "b".repeat(40), "New notes", "false", api.fetcher),
+    42,
+  );
+  assert.deepEqual(
+    api.requests.map((request) => request.method),
+    ["GET"],
+  );
+});
+
+test("preparation cannot mutate a published release or turn API errors into a new draft", async () => {
+  for (const response of [
+    { status: 403 },
+    { status: 500 },
+    { body: { ...release, draft: false } },
+    { body: { ...release, tag_name: "unexpected" } },
+  ]) {
+    const api = github([response]);
+    await assert.rejects(
+      prepareDraft(configuration, "c".repeat(40), "Notes", "false", api.fetcher),
+    );
+    assert.deepEqual(
+      api.requests.map((request) => request.method),
+      ["GET"],
+    );
+  }
+  const unused = github([]);
+  await assert.rejects(prepareDraft(configuration, "main", "Notes", "false", unused.fetcher));
+  await assert.rejects(prepareDraft(configuration, "a".repeat(40), "Notes", "", unused.fetcher));
+  assert.deepEqual(unused.requests, []);
+});
+
 test("a published release stays read-only on recovery or a repeated publish step", async () => {
   const api = github([{ body: { ...release, draft: false } }]);
   await publishDraft(configuration, "42", "true", api.fetcher);
@@ -110,9 +174,9 @@ test("stable and prerelease assets upload to drafts before publication; publishe
     (step: { name?: string }) => step.name === "Publish completed draft release",
   );
   assert.ok(inspect >= 0 && upload > inspect && publish > upload);
-  assert.equal(steps[upload].with.draft, true);
-  assert.equal(steps[upload].with.make_latest, "false");
-  assert.equal(steps[upload].with.prerelease, "${{ needs.version.outputs.prerelease }}");
+  assert.equal(steps[upload].env.GH_TOKEN, "${{ github.token }}");
+  assert.equal(steps[upload].env.RELEASE_PRERELEASE, "${{ needs.version.outputs.prerelease }}");
+  assert.match(steps[upload].run, /\$VIZE_CI_FILES\/upload-release-assets\.sh/u);
   assert.equal(steps[publish].env.RELEASE_ID, "${{ steps.draft-release.outputs.id }}");
   assert.equal(steps[publish].env.RELEASE_MAKE_LATEST, "${{ needs.version.outputs.make_latest }}");
   for (const step of [steps[upload], steps[publish]]) {

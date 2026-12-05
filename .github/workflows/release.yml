@@ -306,7 +306,7 @@ jobs:
 
   smoke-editor-artifacts:
     name: Smoke release editor hosts
-    needs: [version, build-cli, build-packages, build-editor-extensions]
+    needs: [ version, build-cli, build-packages, build-editor-extensions ]
     if: needs.version.outputs.ref != ''
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 45
@@ -375,7 +375,7 @@ jobs:
   # execute foreign images or build another native provider.
   build-editor-platforms:
     name: Build editor provider - ${{ matrix.settings.target }}
-    needs: [version, build-native]
+    needs: [ version, build-native ]
     if: needs.version.outputs.ref != ''
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 30
@@ -415,9 +415,7 @@ jobs:
           # receipt must match the attempt SHA the native artifacts were built for.
           VIZE_RELEASE_CANDIDATE_SHA: ${{ needs.version.outputs.sha }}
         run: >-
-          node tools/support/editors/typescript-provider/package.ts
-          "$RUST_TARGET" "$RUNNER_TEMP/native-provider"
-          "$GITHUB_WORKSPACE/.artifacts/vscode/$VSIX_ARCHIVE"
+          node tools/support/editors/typescript-provider/package.ts "$RUST_TARGET" "$RUNNER_TEMP/native-provider" "$GITHUB_WORKSPACE/.artifacts/vscode/$VSIX_ARCHIVE"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: ${{ matrix.settings.artifact }}
@@ -430,7 +428,7 @@ jobs:
   # a failed build (wasm included) publishes nowhere.
   smoke:
     name: Smoke package tarballs
-    needs: [version, build-packages, build-native, build-wasm]
+    needs: [ version, build-packages, build-native, build-wasm ]
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 20
     steps:
@@ -470,7 +468,7 @@ jobs:
   # build image and the Vercel Functions / AWS Lambda runtime.
   smoke-glibc-floor:
     name: Smoke Linux GNU on old glibc - ${{ matrix.platform }}
-    needs: [version, build-packages, build-native, build-cli]
+    needs: [ version, build-packages, build-native, build-cli ]
     if: needs.version.outputs.ref != ''
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
@@ -516,16 +514,7 @@ jobs:
   # Every artifact exists: only now does the version become real.
   tag:
     name: Tag the release
-    needs:
-      [
-        version,
-        dependency-audit,
-        smoke,
-        smoke-glibc-floor,
-        smoke-editor-artifacts,
-        build-cli,
-        build-editor-extensions,
-      ]
+    needs: [ version, dependency-audit, smoke, smoke-glibc-floor, smoke-editor-artifacts, build-cli, build-editor-extensions ]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: { actions: write, contents: write }
@@ -560,7 +549,7 @@ jobs:
   # The pre-stamp check is not reused as admission evidence.
   publication-quota:
     name: Admit the immutable release publication
-    needs: [version, tag, dependency-audit]
+    needs: [ version, tag, dependency-audit ]
     if: ${{ always() && needs.version.result == 'success' && needs.dependency-audit.result == 'success' && (inputs.npm_resume_run != '' || needs.tag.result == 'success') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -595,7 +584,7 @@ jobs:
 
   publish-npm:
     name: Publish npm packages
-    needs: [version, tag, publication-quota]
+    needs: [ version, tag, publication-quota ]
     if: ${{ always() && needs.publication-quota.result == 'success' && needs.version.result == 'success' && (inputs.npm_resume_run != '' || needs.tag.result == 'success') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 55
@@ -650,7 +639,7 @@ jobs:
 
   publish-crates:
     name: Publish crates
-    needs: [version, tag, publication-quota]
+    needs: [ version, tag, publication-quota ]
     if: ${{ !cancelled() && needs.publication-quota.result == 'success' && needs.publication-quota.outputs.crates == 'publish' && needs.version.result == 'success' && (needs.tag.result == 'success' || (inputs.npm_resume_run != '' && needs.tag.result == 'skipped')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -706,7 +695,7 @@ jobs:
 
   publish-vscode:
     name: Publish VS Code extension
-    needs: [version, tag, publication-quota]
+    needs: [ version, tag, publication-quota ]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: vscode-marketplace
@@ -727,7 +716,7 @@ jobs:
 
   publish-open-vsx:
     name: Publish Open VSX extension
-    needs: [version, tag, publication-quota]
+    needs: [ version, tag, publication-quota ]
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     environment: open-vsx-registry
@@ -755,7 +744,7 @@ jobs:
   publish-vscode-platforms:
     if: needs.version.outputs.ref != ''
     name: Publish VS Code extension - ${{ matrix.settings.target }}
-    needs: [version, tag, build-editor-platforms, publication-quota]
+    needs: [ version, tag, build-editor-platforms, publication-quota ]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     environment: vscode-marketplace
@@ -786,7 +775,7 @@ jobs:
   publish-open-vsx-platforms:
     if: needs.version.outputs.ref != ''
     name: Publish Open VSX extension - ${{ matrix.settings.target }}
-    needs: [version, tag, build-editor-platforms, publication-quota]
+    needs: [ version, tag, build-editor-platforms, publication-quota ]
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     environment: open-vsx-registry
@@ -902,7 +891,7 @@ jobs:
           if-no-files-found: error
   github-release:
     name: Create GitHub Release
-    needs: [version, tag, publish-npm, build-editor-platforms, publication-quota, release-sbom]
+    needs: [ version, tag, publish-npm, build-editor-platforms, publication-quota, release-sbom ]
     if: ${{ always() && needs.publication-quota.result == 'success' && needs.version.result == 'success' && needs.publish-npm.result == 'success' && needs.release-sbom.result == 'success' && (inputs.npm_resume_run != '' || needs.tag.result == 'success') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -995,34 +984,10 @@ jobs:
       - name: Upload assets to draft release
         id: draft-release
         if: steps.release-state.outputs.published != 'true'
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
-        with:
-          tag_name: ${{ needs.version.outputs.tag }}
-          body_path: ${{ runner.temp }}/release-notes.md
-          generate_release_notes: false
-          draft: true
-          prerelease: ${{ needs.version.outputs.prerelease }}
-          make_latest: "false"
-          overwrite_files: true
-          files: |
-            cli-artifacts/*.tar.gz
-            cli-artifacts/*.zip
-            editor-extension-artifacts/editors/vscode/dist/*.vsix
-            editor-extension-artifacts/platform/*.vsix
-            editor-extension-artifacts/platform/*.receipt.json
-            editor-extension-artifacts/*.tar.gz
-            vize-${{ needs.version.outputs.tag }}-*.sbom.json
-            cli-artifacts/*.sha256
-            cli-artifacts/*.sig
-            cli-artifacts/*.pem
-            cli-artifacts/*.cosign.bundle
-            editor-extension-artifacts/**/*.sha256
-            editor-extension-artifacts/**/*.sig
-            editor-extension-artifacts/**/*.pem
-            editor-extension-artifacts/**/*.cosign.bundle
-            vize-${{ needs.version.outputs.tag }}-*.sig
-            vize-${{ needs.version.outputs.tag }}-*.pem
-            vize-${{ needs.version.outputs.tag }}-*.cosign.bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_PRERELEASE: ${{ needs.version.outputs.prerelease }}
+        run: bash "$VIZE_CI_FILES/upload-release-assets.sh"
       - name: Publish completed draft release
         if: steps.release-state.outputs.published != 'true'
         env:
@@ -1035,7 +1000,7 @@ jobs:
   # with it the cadence, ends once every registry has the version.
   dispatch-verify:
     name: Dispatch the release verification
-    needs: [version, publish-npm]
+    needs: [ version, publish-npm ]
     if: ${{ always() && needs.version.result == 'success' && needs.publish-npm.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5

@@ -1,6 +1,6 @@
 // Runs from the staged workflow revision, including when an old tag is resumed.
 import assert from "node:assert/strict";
-import { appendFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -13,9 +13,10 @@ async function request(
   endpoint: string,
   fetcher: Request,
   body?: object,
+  method?: "POST",
 ): Promise<Response> {
   return fetcher(`${configuration.api}/repos/${configuration.repository}/${endpoint}`, {
-    method: body == null ? "GET" : "PATCH",
+    method: method ?? (body == null ? "GET" : "PATCH"),
     headers: {
       accept: "application/vnd.github+json",
       authorization: `Bearer ${configuration.token}`,
@@ -48,6 +49,46 @@ export async function isPublished(
   );
   if (response.status === 404) return false;
   return !(await releaseResponse(response, configuration.tag)).draft;
+}
+
+/** Only a missing release may be created; existing published releases stay read-only. */
+export async function prepareDraft(
+  configuration: Configuration,
+  source: string,
+  notes: string,
+  prerelease: string,
+  fetcher: Request = fetch,
+): Promise<number> {
+  assert.match(source, /^[a-f0-9]{40}$/u, "immutable release source is required");
+  assert.ok(["true", "false"].includes(prerelease), "prerelease policy is required");
+  const response = await request(
+    configuration,
+    `releases/tags/${encodeURIComponent(configuration.tag)}`,
+    fetcher,
+  );
+  const release =
+    response.status === 404
+      ? await releaseResponse(
+          await request(
+            configuration,
+            "releases",
+            fetcher,
+            {
+              tag_name: configuration.tag,
+              target_commitish: source,
+              name: configuration.tag,
+              body: notes,
+              draft: true,
+              prerelease: prerelease === "true",
+              make_latest: "false",
+            },
+            "POST",
+          ),
+          configuration.tag,
+        )
+      : await releaseResponse(response, configuration.tag);
+  assert.equal(release.draft, true, "published release assets are immutable");
+  return release.id;
 }
 
 /** Called only after the draft action successfully uploads every selected asset. */
@@ -86,6 +127,18 @@ async function main(): Promise<void> {
     token: GH_TOKEN,
     api: process.env.GITHUB_API_URL ?? "https://api.github.com",
   };
+  if (process.argv[2] === "prepare") {
+    assert.ok(process.env.GITHUB_OUTPUT, "GitHub step outputs are required");
+    assert.ok(process.env.RUNNER_TEMP, "release notes directory is required");
+    const id = await prepareDraft(
+      configuration,
+      process.env.RELEASE_SHA ?? "",
+      readFileSync(path.join(process.env.RUNNER_TEMP, "release-notes.md"), "utf8"),
+      process.env.RELEASE_PRERELEASE ?? "",
+    );
+    appendFileSync(process.env.GITHUB_OUTPUT, `id=${id}\n`);
+    return;
+  }
   if (process.argv[2] === "inspect") {
     assert.ok(process.env.GITHUB_OUTPUT, "GitHub step outputs are required");
     const published = await isPublished(configuration);

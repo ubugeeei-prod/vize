@@ -128,37 +128,11 @@ steps = new Listing {
     name = "Upload assets to draft release"
     id = "draft-release"
     `if` = "steps.release-state.outputs.published != 'true'"
-    uses = "softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65"  // v2
-    with {
-      tag_name = "${{ needs.version.outputs.tag }}"
-      body_path = "${{ runner.temp }}/release-notes.md"
-      generate_release_notes = false
-      draft = true
-      prerelease = "${{ needs.version.outputs.prerelease }}"
-      make_latest = "false"
-      overwrite_files = true
-      files = """
-      cli-artifacts/*.tar.gz
-      cli-artifacts/*.zip
-      editor-extension-artifacts/editors/vscode/dist/*.vsix
-      editor-extension-artifacts/platform/*.vsix
-      editor-extension-artifacts/platform/*.receipt.json
-      editor-extension-artifacts/*.tar.gz
-      vize-${{ needs.version.outputs.tag }}-*.sbom.json
-      cli-artifacts/*.sha256
-      cli-artifacts/*.sig
-      cli-artifacts/*.pem
-      cli-artifacts/*.cosign.bundle
-      editor-extension-artifacts/**/*.sha256
-      editor-extension-artifacts/**/*.sig
-      editor-extension-artifacts/**/*.pem
-      editor-extension-artifacts/**/*.cosign.bundle
-      vize-${{ needs.version.outputs.tag }}-*.sig
-      vize-${{ needs.version.outputs.tag }}-*.pem
-      vize-${{ needs.version.outputs.tag }}-*.cosign.bundle
-
-      """
+    env {
+      GH_TOKEN = "${{ github.token }}"
+      RELEASE_PRERELEASE = "${{ needs.version.outputs.prerelease }}"
     }
+    run = #"bash "$VIZE_CI_FILES/upload-release-assets.sh""#
   }
   new Dynamic {
     name = "Publish completed draft release"
