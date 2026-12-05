@@ -27,13 +27,7 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  CARGO_INCREMENTAL: 0
-  CARGO_TERM_COLOR: always
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  # One Linux/Node 24 fresh-install row builds the complete graph so the packed
-  # Nuxt consumer and its LSP run before release, not only in the release job.
-  RELEASE_JS_PACKAGES: npm/cli npm/create-fresco npm/builder/vite npm/linter/oxlint npm/builder/unplugin npm/fresco npm/mcp-musea npm/builder/vite-musea npm/builder/rspack npm/framework/musea-nuxt npm/framework/nuxt-lint-config npm/framework/nuxt npm/compose/core npm/compose/router npm/compose/data npm/ui npm/plugin-sdk npm/builder/babel
+env: { CARGO_TERM_COLOR: always, FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true }
 
 jobs:
   host-native-smoke:
@@ -296,14 +290,72 @@ jobs:
 
   selected-host-native-producer:
     if: github.event_name == 'workflow_dispatch' && inputs.host_only && inputs.target == 'darwin-arm64'
-    name: Selected native producer (darwin-arm64)
-    runs-on: blacksmith-12vcpu-macos-15
-    timeout-minutes: 30
-    strategy:
-      matrix:
-        include:
-          - runner: blacksmith-12vcpu-macos-15
-            target: darwin-arm64
-            msvc_arch: amd64
-    env: *native-host-env
-    steps: *native-host-steps
+    name: Temporary exact-source coverage stack diagnostic
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 50
+    env:
+      VIZE_CI_FILES: "${{ github.workspace }}/.github/scripts/workflows/check"
+      NODE_OPTIONS: "--disable-warning=DEP0040 --disable-warning=DEP0169"
+      VIZE_NUXT_CONFIG_ITERATIONS: "100"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with: { fetch-depth: 2, persist-credentials: false }
+      - name: Retain this immutable diagnostic driver outside the source tree
+        shell: bash
+        env:
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+          DISPATCH_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/recorded-stack-probe/evidence"
+          test "$(git rev-parse HEAD)" = "$WORKFLOW_SHA"
+          cp .github/qa-recorded-stack/* "$RUNNER_TEMP/recorded-stack-probe/"
+          cp .github/qa-recorded-stack/* "$RUNNER_TEMP/recorded-stack-probe/evidence/"
+          printf '%s\n' "$WORKFLOW_SHA" > "$RUNNER_TEMP/recorded-stack-probe/evidence/workflow-sha.txt"
+          printf '%s\n' "$DISPATCH_SHA" > "$RUNNER_TEMP/recorded-stack-probe/evidence/dispatch-sha.txt"
+          sha256sum .github/qa-recorded-stack/* > "$RUNNER_TEMP/recorded-stack-probe/evidence/driver-files.sha256"
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: dd72238f11413e2a753d81783a6ba245fe46431a
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        with:
+          version: 1.8.0
+          node-version-file: package.json
+          cache: true
+          run-install: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: stable, components: llvm-tools-preview }
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with: { wild-version: "0.9.0" }
+      - uses: ./.github/actions/setup-rust-script
+      - uses: ./.github/actions/setup-rust-sticky-cache
+        with:
+          key: coverage-source
+          cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
+          restore-trusted: true
+      - name: Install the original locked JS dependencies
+        run: vp install --frozen-lockfile --prefer-offline
+      - name: Install Pkl CLI and hydrate pinned native fixture
+        run: . "${{ env.VIZE_CI_FILES }}/install-pkl-cli-and-hydrate-pinned-native-fixture.sh"
+      - name: Install the measured coverage tools
+        uses: taiki-e/install-action@184183c2401be73c3bf42c2e61268aa5855379c1
+        with: { tool: "cargo-llvm-cov@0.8.7,cargo-nextest@0.9.146" }
+      - name: Provision the locked Full Rust native runtime
+        run: node tools/support/compat/github/full-rust-runtime.ts
+      - name: Observe untreated original then test-only phase overlay
+        shell: bash
+        env:
+          VIZE_NATIVE_SYNTAX_CAPTURE_DIR: ${{ runner.temp }}/source-coverage-native-syntax
+          DIAGNOSTIC_TARGET: ${{ inputs.target }}
+          DIAGNOSTIC_HOST_ONLY: ${{ inputs.host_only }}
+        run: bash "$RUNNER_TEMP/recorded-stack-probe/driver.sh"
+      - name: Preserve the selected-test evidence independently of its outcome
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: recorded-stack-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/recorded-stack-probe/evidence/
+          if-no-files-found: error
+          retention-days: 14
