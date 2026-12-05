@@ -30,7 +30,7 @@ jobs:
       - name: Check out the exact CI integration source without edits
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: 41abd3cbba73a2c0b4e19e5646b380fc1af202a4
+          ref: 6d4ca56ecee5586a1c3de43d8ede8b20ca691c80
           persist-credentials: false
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
         with:

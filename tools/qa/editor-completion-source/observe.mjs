@@ -105,7 +105,7 @@ const environment={...process.env,VIZE_LSP_BIN:path.join(root,CLI_MEMBERS[0]),
 for(const name of ['NODE_TEST_CONTEXT','CORSA_BIN','CORSA_EXECUTABLE','TSGO_PATH','TSGO_EXECUTABLE','TSRS_PATH','TSRS_EXECUTABLE',
   'VIZE_SOURCE_CLI_RECEIPT_SHA256','VIZE_SOURCE_CLI_USE_RECEIPT_SHA256'])delete environment[name];
 const tasks=[
-  {name:'original-two-stdio',files:pins.originalTests,tests:56},
+  {name:'original-two-stdio',files:pins.originalTests,tests:58},
   {name:'all-148-fixtures',files:['tests/tooling/lsp-versioned-lint-manifest.test.ts'],tests:4},
   {name:'all-343-history',files:['tests/tooling/differential-lsp-history.test.ts'],tests:4},
 ];
