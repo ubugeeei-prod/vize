@@ -31,10 +31,12 @@ export function toNuxtPageMetaModuleId(vizeId: string): string | null {
 
 /** A request for Vize's own module, which keeps its virtual id. */
 export function toVizePageMetaModuleId(source: string): string | null {
-  if (source.startsWith("\0")) return source;
-  return source.startsWith(VIRTUAL_REQUEST_PREFIX)
-    ? `\0${source.slice(VIRTUAL_REQUEST_PREFIX.length)}`
-    : null;
+  const id = source.startsWith("\0")
+    ? source
+    : source.startsWith(VIRTUAL_REQUEST_PREFIX)
+      ? `\0${source.slice(VIRTUAL_REQUEST_PREFIX.length)}`
+      : null;
+  return id && isAbsolute(id.slice(1)) ? id : null;
 }
 
 /**

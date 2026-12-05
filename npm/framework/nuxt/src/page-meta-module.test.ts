@@ -27,6 +27,8 @@ void test("a page's metadata module maps between Vize's id and the file's id", (
     `\0${PAGE}?macro=true&vize-page-meta=2`,
   );
   assert.equal(toVizePageMetaModuleId(`${PAGE}?macro=true`), null);
+  assert.equal(toVizePageMetaModuleId("\0virtual:pages/generated.vue?macro=true"), null);
+  assert.equal(toVizePageMetaModuleId("/@id/__x00__virtual:pages/generated.vue?macro=true"), null);
 });
 
 void test("only page metadata requests reach the hooks", () => {
@@ -124,17 +126,21 @@ void test("metadata ownership stays with its resolver in each environment", asyn
   assert.equal(plugin.load.handler.call({ environment: client }, `${PAGE}?macro=true`), undefined);
 });
 
-for (const virtual of [false, true]) {
-  void test(`another plugin keeps ownership of ${virtual ? "virtual" : "generated"} page metadata`, async () => {
+for (const kind of ["generated", "virtual", "aliased virtual"]) {
+  void test(`another plugin keeps ownership of ${kind} page metadata`, async () => {
     const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "vize-host-page-meta-")));
-    const request = `${root.split(path.sep).join("/")}/generated-page.vue?macro=true`;
-    const resolved = virtual ? "\0virtual:pages/generated.vue?macro=true" : request;
+    const alias = "\0virtual:aliases/generated.vue?macro=true";
+    const request =
+      kind === "aliased virtual"
+        ? "/@id/__x00__virtual:aliases/generated.vue?macro=true"
+        : `${root.split(path.sep).join("/")}/generated-page.vue?macro=true`;
+    const resolved = kind !== "generated" ? "\0virtual:pages/generated.vue?macro=true" : request;
     const code =
       'const __nuxt_page_meta = { title: "host-owned" }; export default __nuxt_page_meta;';
     const host: Plugin = {
       name: "host-generated-page-meta",
       resolveId(source) {
-        if (source === request) return resolved;
+        if (source === request || source === alias) return resolved;
       },
       load(id) {
         if (id === resolved) return code;
