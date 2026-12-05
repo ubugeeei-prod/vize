@@ -13,7 +13,7 @@ use crate::ide::{IdeContext, offset_to_position};
 const ROUTER_PUSH: &str = "router.push(";
 const ROUTER_REPLACE: &str = "router.replace(";
 
-pub(crate) use vize_croquis_cf::providers::vue_router::RouteParam;
+pub(crate) use vize_l2::framework::vue_router::RouteParam;
 
 pub(crate) fn completions(
     ctx: &IdeContext<'_>,
@@ -303,7 +303,7 @@ fn collect_segment_params(
 
 /// Params of a Vue Router path, through the provider's one path grammar.
 fn collect_path_params(path: &str, seen: &mut FxHashSet<String>, params: &mut Vec<RouteParam>) {
-    for param in vize_croquis_cf::providers::vue_router::parse_route_params(path) {
+    for param in vize_l2::framework::vue_router::parse_route_params(path) {
         if seen.insert(param.name.clone()) {
             params.push(param);
         }

@@ -1,5 +1,4 @@
-//! Project route names for editor completions, read from the Vue Router
-//! provider's `route-params` fact group (P4-10a).
+//! Project route names from original L1 Programs and native L2 router facts.
 //!
 //! The host side of the provider contract: Maestro supplies the script
 //! modules of the file's project — the provider's declared ambient input,
@@ -9,10 +8,10 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use vize_croquis_cf::providers::vue_router::{NamedRoute, RouteParams};
-use vize_croquis_cf::providers::{PROJECT_FACTS, ProjectSources};
 use vize_l0::String;
-use vize_l0::analysis::{Analysis, AnalysisConsumer, AnalysisManager, Demand};
+
+mod modules;
+use modules::ModuleSources;
 
 /// How many ancestors are searched for the project's `package.json`.
 const MAX_ANCESTORS: usize = 16;
@@ -31,14 +30,6 @@ const SKIPPED_DIRS: &[&str] = &[
     ".output",
     "coverage",
 ];
-
-/// Maestro's route-name completion, a declared consumer of `route-params`.
-struct RouteNameCompletion;
-
-impl AnalysisConsumer for RouteNameCompletion {
-    const NAME: &'static str = "maestro/route-name-completion";
-    const DEMAND: Demand = Demand::NONE.with(RouteParams::ID);
-}
 
 /// One completable route: its name and, when static, its path.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -59,7 +50,7 @@ pub(super) fn project_routes(file: &Path) -> Vec<ProjectRoute> {
     };
     let mut paths = Vec::new();
     collect_scripts(&source_root, 0, &mut paths);
-    let mut project = ProjectSources::new();
+    let mut project = ModuleSources::default();
     for path in &paths {
         let Ok(source) = fs::read_to_string(path) else {
             continue;
@@ -68,24 +59,9 @@ pub(super) fn project_routes(file: &Path) -> Vec<ProjectRoute> {
             continue;
         }
         let relative = path.strip_prefix(&root).unwrap_or(path);
-        project.add(&relative.to_string_lossy(), &source);
+        project.add(&relative.to_string_lossy(), source);
     }
-    let mut manager = AnalysisManager::new(&PROJECT_FACTS);
-    let Ok(view) = manager.prepare::<RouteNameCompletion>(&project) else {
-        return Vec::new();
-    };
-    let Ok(named) = view.get::<RouteParams>() else {
-        return Vec::new();
-    };
-    named
-        .iter()
-        .map(|(name, route): (&String, &NamedRoute)| ProjectRoute {
-            name: name.clone(),
-            path: (route.declarations == 1)
-                .then(|| route.path.clone())
-                .flatten(),
-        })
-        .collect()
+    project.routes()
 }
 
 fn project_root(file: &Path) -> Option<PathBuf> {

@@ -127,17 +127,6 @@
     },
     {
       "from": "vize_maestro",
-      "to": "vize_croquis_cf",
-      "rename": null,
-      "target": null,
-      "optional": false,
-      "workspace": true,
-      "roots": ["vize_maestro"],
-      "issue": 6851,
-      "reason": "Remove Maestro's direct legacy Croquis CF dependency."
-    },
-    {
-      "from": "vize_maestro",
       "to": "vize_relief",
       "rename": null,
       "target": null,
