@@ -296,14 +296,76 @@ jobs:
 
   selected-host-native-producer:
     if: github.event_name == 'workflow_dispatch' && inputs.host_only && inputs.target == 'darwin-arm64'
-    name: Selected native producer (darwin-arm64)
-    runs-on: blacksmith-12vcpu-macos-15
-    timeout-minutes: 30
-    strategy:
-      matrix:
-        include:
-          - runner: blacksmith-12vcpu-macos-15
-            target: darwin-arm64
-            msvc_arch: amd64
-    env: *native-host-env
-    steps: *native-host-steps
+    name: Temporary model-name source-before regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_BUILD_JOBS: "2"
+      CARGO_INCREMENTAL: "0"
+      NEXTEST_TEST_THREADS: "2"
+      MODEL_BEFORE_SOURCE: 87992806346adfd777a0e6d8aabb532bb9007f7d
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: 87992806346adfd777a0e6d8aabb532bb9007f7d
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: "1.100.0" }
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with: { wild-version: "0.9.0" }
+      - uses: taiki-e/install-action@184183c2401be73c3bf42c2e61268aa5855379c1
+        with: { tool: "cargo-nextest@0.9.146" }
+      - uses: Swatinem/rust-cache@e18b497796c12c097a38f9edb9d0641fb99eee32
+        with:
+          shared-key: model-name-before-linux-rust-1.100-ci
+          cache-workspace-crates: "true"
+      - name: Record exact unmodified source and ordinary test profiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/model-name-before"
+          test "$(git rev-parse HEAD)" = "$MODEL_BEFORE_SOURCE"
+          test "$(git rev-parse HEAD^)" = 045699e6ed521270998cf80961f777b950341f45
+          test -z "$(git status --porcelain)"
+          test -z "$(git diff --name-only HEAD^ HEAD -- crates/vize_atelier_sfc/src)"
+          test -z "${INSTA_UPDATE+x}"
+          test -z "${UPDATE_SNAPSHOTS+x}"
+          uname -a > "$RUNNER_TEMP/model-name-before/runner.txt"
+          rustc -Vv > "$RUNNER_TEMP/model-name-before/toolchain.txt"
+          cargo nextest --version > "$RUNNER_TEMP/model-name-before/nextest.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/model-name-before/source-sha.txt"
+          git rev-parse 'HEAD^{tree}' > "$RUNNER_TEMP/model-name-before/source-tree.txt"
+          git diff --name-only HEAD^ HEAD > "$RUNNER_TEMP/model-name-before/tests-first-paths.txt"
+          git ls-tree -r HEAD -- crates/vize_atelier_sfc/src > "$RUNNER_TEMP/model-name-before/production-source-tree.txt"
+          sha256sum Cargo.toml Cargo.lock .config/nextest.toml crates/vize_atelier_sfc/Cargo.toml crates/vize_atelier_sfc/tests/duplicate_model_names.rs tests/_fixtures/differential/compiler/model-name-contracts/* > "$RUNNER_TEMP/model-name-before/source-files.sha256"
+          printf 'cargo profile: ci\nnextest profile: ci\nfeatures: package defaults\n' > "$RUNNER_TEMP/model-name-before/profile.txt"
+      - name: Run the six owning source-before regressions without update flags
+        id: model-tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo nextest run --locked --cargo-profile ci --profile ci -p vize_atelier_sfc --test duplicate_model_names --no-fail-fast --no-tests=fail 2>&1 | tee "$RUNNER_TEMP/model-name-before/tests.log"
+      - name: Preserve the raw JUnit and outcome
+        if: ${{ always() }}
+        shell: bash
+        env:
+          MODEL_TEST_OUTCOME: ${{ steps.model-tests.outcome }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+          DISPATCH_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/model-name-before"
+          printf '%s\n' "$MODEL_TEST_OUTCOME" > "$RUNNER_TEMP/model-name-before/test-outcome.txt"
+          printf '%s\n' "$WORKFLOW_SHA" > "$RUNNER_TEMP/model-name-before/workflow-sha.txt"
+          printf '%s\n' "$DISPATCH_SHA" > "$RUNNER_TEMP/model-name-before/dispatch-sha.txt"
+          if test -f target/nextest/ci/junit.xml; then cp target/nextest/ci/junit.xml "$RUNNER_TEMP/model-name-before/junit.xml"; fi
+          git status --porcelain > "$RUNNER_TEMP/model-name-before/status-after.txt"
+      - name: Upload immutable source-before regression evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: model-name-before-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/model-name-before/
+          if-no-files-found: error
+          retention-days: 14
