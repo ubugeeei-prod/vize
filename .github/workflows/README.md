@@ -29,7 +29,7 @@ surfaces and are not routine CI-refactor targets.
 | ----- | -------------------------------------------------------------------------------------- | --------- |
 | 01    | [Pull request orchestration](#01-pull-request-orchestration)                           | 17        |
 | 02    | [Release and public acceptance](#02-release-and-public-acceptance)                     | 14        |
-| 03    | [Benchmarks and profiling](#03-benchmarks-and-profiling)                               | 21        |
+| 03    | [Benchmarks and profiling](#03-benchmarks-and-profiling)                               | 22        |
 | 04    | [Type checking and content mapping](#04-type-checking-and-content-mapping)             | 5         |
 | 05    | [Language services and editors](#05-language-services-and-editors)                     | 8         |
 | 06    | [SFC, JSX, and compiler correctness](#06-sfc-jsx-and-compiler-correctness)             | 6         |
@@ -37,7 +37,7 @@ surfaces and are not routine CI-refactor targets.
 | 08    | [Builders and framework integrations](#08-builders-and-framework-integrations)         | 14        |
 | 09    | [Lint, format, and developer tooling](#09-lint-format-and-developer-tooling)           | 4         |
 | 10    | [Applications and UI packages](#10-applications-and-ui-packages)                       | 3         |
-| 11    | [Security, maintenance, and documentation](#11-security-maintenance-and-documentation) | 8         |
+| 11    | [Security, maintenance, and documentation](#11-security-maintenance-and-documentation) | 9         |
 
 ## 01 Pull request orchestration
 
@@ -113,10 +113,11 @@ Wall time, allocation, instruction, memory, scaling, and reproducible benchmark 
 | 03.15 | Type-check scaling                     | [`03-typecheck-scaling.yml`](./03-typecheck-scaling.yml)           |
 | 03.16 | Typecheck vs vue-tsc                   | [`03-typecheck-vs-vue-tsc.yml`](./03-typecheck-vs-vue-tsc.yml)     |
 | 03.17 | Benchmark - Vite client Vue resolution | [`03-vite-client-resolution.yml`](./03-vite-client-resolution.yml) |
-| 03.18 | Benchmark - VS Code startup            | [`03-vscode-startup.yml`](./03-vscode-startup.yml)                 |
-| 03.19 | Vue Benchmarks Replay                  | [`03-vue-benchmarks.yml`](./03-vue-benchmarks.yml)                 |
-| 03.20 | Level instruction counts               | [`level-instruction-counts.yml`](./level-instruction-counts.yml)   |
-| 03.21 | Shipped release-profile measure        | [`shipped-profile-measure.yml`](./shipped-profile-measure.yml)     |
+| 03.18 | Benchmark - Vite request filters       | [`03-vite-filter.yml`](./03-vite-filter.yml)                       |
+| 03.19 | Benchmark - VS Code startup            | [`03-vscode-startup.yml`](./03-vscode-startup.yml)                 |
+| 03.20 | Vue Benchmarks Replay                  | [`03-vue-benchmarks.yml`](./03-vue-benchmarks.yml)                 |
+| 03.21 | Level instruction counts               | [`level-instruction-counts.yml`](./level-instruction-counts.yml)   |
+| 03.22 | Shipped release-profile measure        | [`shipped-profile-measure.yml`](./shipped-profile-measure.yml)     |
 
 ## 04 Type checking and content mapping
 
@@ -253,7 +254,8 @@ Security audits, dependency upkeep, scheduled maintenance, docs, and repository 
 | 11.02 | Fuzz                          | [`11-fuzz.yml`](./11-fuzz.yml)                                             |
 | 11.03 | Miri                          | [`11-miri.yml`](./11-miri.yml)                                             |
 | 11.04 | Sticky disk maintenance       | [`11-sticky-disk.yml`](./11-sticky-disk.yml)                               |
-| 11.05 | Zizmor                        | [`11-zizmor.yml`](./11-zizmor.yml)                                         |
-| 11.06 | Clean obsolete merge groups   | [`cleanup-obsolete-merge-groups.yml`](./cleanup-obsolete-merge-groups.yml) |
-| 11.07 | Deploy docs                   | [`deploy-docs.yml`](./deploy-docs.yml)                                     |
-| 11.08 | Language project fixture laws | [`language-project-fixtures.yml`](./language-project-fixtures.yml)         |
+| 11.05 | Workflow health report        | [`11-workflow-health.yml`](./11-workflow-health.yml)                       |
+| 11.06 | Zizmor                        | [`11-zizmor.yml`](./11-zizmor.yml)                                         |
+| 11.07 | Clean obsolete merge groups   | [`cleanup-obsolete-merge-groups.yml`](./cleanup-obsolete-merge-groups.yml) |
+| 11.08 | Deploy docs                   | [`deploy-docs.yml`](./deploy-docs.yml)                                     |
+| 11.09 | Language project fixture laws | [`language-project-fixtures.yml`](./language-project-fixtures.yml)         |

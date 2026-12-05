@@ -22,6 +22,8 @@ mod ownership;
 
 use std::path::{Path, PathBuf};
 
+use vize_l0::config::discovery::find_project_config;
+
 /// The effective `paths` map for `source_path`: the directory targets resolve
 /// against (`compilerOptions.baseUrl` when set, otherwise the declaring
 /// config's own directory), and the (pattern, target) pairs spelled as written.
@@ -31,11 +33,12 @@ pub(crate) struct ProjectPaths {
 }
 
 pub(crate) fn project_paths(source_path: &Path) -> Option<ProjectPaths> {
-    let anchor = source_path
-        .ancestors()
-        .skip(1)
-        .find(|dir| dir.join("tsconfig.json").is_file())?;
-    let shell = anchor.join("tsconfig.json");
+    let shell = match find_project_config(source_path.parent()?, None, &["tsconfig.json"], |path| {
+        Ok::<_, core::convert::Infallible>(path.is_file())
+    }) {
+        Ok(selected) => selected?,
+        Err(never) => match never {},
+    };
     if let Some(owner) = ownership::owning_reference(&shell, source_path) {
         return paths_of(&owner, &mut Vec::new());
     }

@@ -18,6 +18,25 @@ const ledger = JSON.parse(body);
 const workflow = (name: string) =>
   parse(readFileSync(new URL(".github/workflows/" + name, root), "utf8"));
 
+/** Restore only the two authenticated resource selectors before the frozen producer digest. */
+function producerBefore(name: string, id: string, producer: Record<string, unknown>) {
+  if (name !== "pr-rust-products.yml" || id !== "rust-feature-tests") return producer;
+  const original = structuredClone(producer);
+  assert.equal(
+    original["runs-on"],
+    "${{ matrix.rows == 'windows-project-paths' && matrix.runner == 'blacksmith-32vcpu-windows-2025' && 'windows-2025' || matrix.runner == 'blacksmith-32vcpu-ubuntu-2404' && 'blacksmith-16vcpu-ubuntu-2404' || matrix.runner }}",
+  );
+  const env = original.env as Record<string, unknown>;
+  assert.equal(
+    env.CARGO_BUILD_JOBS,
+    "${{ matrix.rows == 'windows-project-paths' && matrix.runner == 'blacksmith-32vcpu-windows-2025' && '4' || '24' }}",
+  );
+  original["runs-on"] =
+    "${{ matrix.runner == 'blacksmith-32vcpu-ubuntu-2404' && 'blacksmith-16vcpu-ubuntu-2404' || matrix.runner }}";
+  env.CARGO_BUILD_JOBS = "24";
+  return original;
+}
+
 test("report consolidation retains every complete producer and workflow input contract", () => {
   assert.equal(
     createHash("sha256").update(body).digest("hex"),
@@ -33,7 +52,7 @@ test("report consolidation retains every complete producer and workflow input co
     assert.equal(Object.hasOwn(jobs, snapshot.retired), false, snapshot.retired);
     assert.deepEqual(Object.keys(jobs).sort(), Object.keys(snapshot.producers).sort(), name);
     for (const [id, digest] of Object.entries(snapshot.producers))
-      assert.equal(hash(jobs[id]), digest, `${name}/${id}`);
+      assert.equal(hash(producerBefore(name, id, jobs[id])), digest, `${name}/${id}`);
     const currentCall = header.on.workflow_call;
     assert.ok(currentCall.outputs);
     delete currentCall.outputs;
@@ -52,6 +71,28 @@ test("report consolidation retains every complete producer and workflow input co
   );
   for (const [id, digest] of Object.entries(ledger.checkJobs))
     assert.equal(hash(check.jobs[id]), digest, id);
+});
+
+test("resource restoration refuses unreviewed selectors and retains unrelated producer mutations", () => {
+  const name = "pr-rust-products.yml";
+  const id = "rust-feature-tests";
+  const live = workflow(name).jobs[id];
+  for (const key of ["runner", "concurrency"] as const) {
+    const changed = structuredClone(live);
+    if (key === "runner") changed["runs-on"] = "windows-2025";
+    else changed.env.CARGO_BUILD_JOBS = "4";
+    assert.throws(() => producerBefore(name, id, changed), assert.AssertionError);
+  }
+  for (const key of ["condition", "command"] as const) {
+    const changed = structuredClone(live);
+    if (key === "condition") changed.if = "${{ false }}";
+    else changed.steps.at(-1).run += " --unreviewed";
+    assert.notEqual(
+      hash(producerBefore(name, id, changed)),
+      ledger.workflows[name].producers[id],
+      "a resource-only inverse must not erase changed workload or execution policy",
+    );
+  }
 });
 
 test("the final report retains its required context, dependencies and complete advisory recipe", () => {

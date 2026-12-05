@@ -19,21 +19,21 @@ pub(super) fn write_style_block(
     );
     let kept = || {
         if options.vue_indent_script_and_style {
-            block_indent::kept_block_body(content)
+            block_indent::kept_block_body(content, options.newline_string())
         } else {
-            content.trim().to_compact_string()
+            block_indent::kept_plain_body(content, options.newline_string())
         }
     };
     let formatted_content = if is_plain_css {
-        // Comments keep their authored indentation, so an indented body is
-        // formatted from its dedented form.
-        let kept = kept();
-        let source = if options.vue_indent_script_and_style {
-            kept.as_str()
+        if options.vue_indent_script_and_style {
+            // Comments keep their authored indentation, so an indented body
+            // is formatted from its dedented form.
+            let kept = kept();
+            style::format_style_content(kept.as_str(), options).unwrap_or(kept)
         } else {
-            content
-        };
-        style::format_style_content(source, options).unwrap_or(kept)
+            // Only a body the CSS formatter declines is kept.
+            style::format_style_content(content, options).unwrap_or_else(|_| kept())
+        }
     } else if scss_or_less(block.lang()) {
         let kept = kept();
         let content = kept.as_str();

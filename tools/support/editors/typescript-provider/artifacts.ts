@@ -81,7 +81,15 @@ export function assertPackageOutput(root: string, output: string): void {
     "Write platform VSIX outputs outside editors/vscode: VSCE prepublish rebuilds dist, and prior target archives must not enter the next package",
   );
 }
-export function regularBytes(file: string, maximum = 100_000_000): Buffer {
+/**
+ * Largest native image the provider stages, verifies and loads. It bounds what is read
+ * and hashed, and is not the size budget: that is the 50MB platform VSIX. The loader in
+ * npm/typescript-plugin/provider.cjs enforces the same number on the user's machine, so
+ * a larger image would package here and then be refused there.
+ */
+export const nativeImageLimit = 200_000_000;
+
+export function regularBytes(file: string, maximum = nativeImageLimit): Buffer {
   const stat = fs.lstatSync(file);
   assert(stat.isFile() && !stat.isSymbolicLink(), `Expected a physical regular file: ${file}`);
   assert(stat.size <= maximum, `File exceeds its bounded size policy: ${file}`);

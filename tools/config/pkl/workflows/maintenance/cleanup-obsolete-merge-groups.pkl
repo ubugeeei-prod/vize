@@ -21,7 +21,8 @@ permissions { contents = "read" }
 jobs {
   cleanup {
     `if` = actionable
-    `runs-on` = ci.linuxSmall
+    // Hosted, so a saturated Blacksmith pool cannot delay the cancellation that frees it.
+    `runs-on` = "ubuntu-24.04"
     `timeout-minutes` = 10
     permissions {
       contents = "read"

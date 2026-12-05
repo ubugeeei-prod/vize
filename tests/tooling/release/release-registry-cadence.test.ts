@@ -4,12 +4,24 @@ import {
   cadenceRegistryDecision,
   incompletePriorReleaseTargets,
   laggingPriorReleaseCrates,
+  nextStampVersion,
   priorReleaseCompleteness,
 } from "../../../tools/support/release/release/main.ts";
 
 test("a new release requires the prior tag on npm", () => {
   assert.deepEqual(incompletePriorReleaseTargets("0.510.0", ["0.510.0"]), []);
   assert.deepEqual(incompletePriorReleaseTargets("0.510.0", ["0.509.0"]), ["npm:vize@0.510.0"]);
+});
+
+test("the next stamp is known while the prior tag is still reaching npm", () => {
+  // v0.799.0 is tagged and not yet on npm: a cut refuses, a cache warmer still stamps.
+  const tags = ["v0.798.0", "v0.799.0"];
+  const npmPublished = ["0.797.0", "0.798.0"];
+  assert.deepEqual(incompletePriorReleaseTargets("0.799.0", npmPublished), ["npm:vize@0.799.0"]);
+  assert.equal(nextStampVersion("0.798.0", tags, npmPublished), "0.800.0");
+  // The stamp is the same once that release completes, so the warm disk stays valid.
+  assert.equal(nextStampVersion("0.798.0", tags, [...npmPublished, "0.799.0"]), "0.800.0");
+  assert.equal(nextStampVersion("not-a-version", [], []), null);
 });
 
 test("crates.io gaps of the prior tag are reported for every published crate", async () => {

@@ -43,8 +43,26 @@ pub(super) fn write_indented_block(
 }
 
 /// Trim a block body kept as written and remove the indentation its lines
-/// share, so a body indented by an earlier pass is not indented again.
-pub(super) fn kept_block_body(content: &str) -> vize_l0::String {
+/// share, so a body indented by an earlier pass is not indented again. Its
+/// lines end with `newline`, the layout's terminator, whatever the source used.
+///
+/// The body is read as JavaScript: lines that continue a template literal
+/// neither count toward the shared indentation nor lose it.
+pub(super) fn kept_block_body(content: &str, newline: &str) -> vize_l0::String {
+    rebased_body(content, newline, true)
+}
+
+/// [`kept_block_body`] for a body that is not JavaScript (a style language or
+/// a custom block), where a backtick opens nothing and every line is rebased.
+///
+/// Only the indentation all lines share is removed. Trimming the body instead
+/// dedents its first line alone, which re-nests indentation-based languages
+/// (Sass, Stylus, YAML).
+pub(super) fn kept_plain_body(content: &str, newline: &str) -> vize_l0::String {
+    rebased_body(content, newline, false)
+}
+
+fn rebased_body(content: &str, newline: &str, template_literals: bool) -> vize_l0::String {
     let is_terminator = |c: char| c == '\n' || c == '\r';
     // Start at the first non-blank line, keeping its indentation.
     let start = content
@@ -53,12 +71,13 @@ pub(super) fn kept_block_body(content: &str) -> vize_l0::String {
         .and_then(|blank| blank.rfind(is_terminator))
         .map_or(0, |terminator| terminator + 1);
     let body = content.get(start..).unwrap_or_default().trim_end();
+    let lines = || {
+        body.split('\n')
+            .flat_map(|line| line.strip_suffix('\r').unwrap_or(line).split('\r'))
+    };
     let mut shared: Option<&str> = None;
     let mut inside_template_literal = false;
-    for line in body
-        .split('\n')
-        .flat_map(|line| line.strip_suffix('\r').unwrap_or(line).split('\r'))
-    {
+    for line in lines() {
         let text = line.trim_start_matches([' ', '\t']);
         if !inside_template_literal && !text.is_empty() {
             let indent = line.strip_suffix(text).unwrap_or_default();
@@ -71,30 +90,23 @@ pub(super) fn kept_block_body(content: &str) -> vize_l0::String {
                 shared.get(..common).unwrap_or_default()
             }));
         }
-        inside_template_literal =
-            template_literal_state_after_line_from(inside_template_literal, line);
+        inside_template_literal = template_literals
+            && template_literal_state_after_line_from(inside_template_literal, line);
     }
     let shared = shared.unwrap_or_default();
-    if shared.is_empty() {
-        return body.into();
-    }
     let mut output = vize_l0::String::with_capacity(body.len());
     let mut inside_template_literal = false;
-    for (index, line) in body
-        .split('\n')
-        .flat_map(|line| line.strip_suffix('\r').unwrap_or(line).split('\r'))
-        .enumerate()
-    {
+    for (index, line) in lines().enumerate() {
         if index > 0 {
-            output.push('\n');
+            output.push_str(newline);
         }
         if inside_template_literal {
             output.push_str(line);
         } else {
             output.push_str(line.strip_prefix(shared).unwrap_or(line));
         }
-        inside_template_literal =
-            template_literal_state_after_line_from(inside_template_literal, line);
+        inside_template_literal = template_literals
+            && template_literal_state_after_line_from(inside_template_literal, line);
     }
     output
 }
@@ -175,8 +187,8 @@ mod tests {
     #[test]
     fn kept_template_literal_bytes_reach_a_fixed_point() {
         let source = "const css = `\nbody {\n  color: red;\n}\n`\nconst x = ;\n";
-        let first = indent(&kept_block_body(source));
-        let second = indent(&kept_block_body(&first));
+        let first = indent(&kept_block_body(source, "\n"));
+        let second = indent(&kept_block_body(&first, "\n"));
         assert_eq!(second, first);
     }
 }
