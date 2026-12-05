@@ -51,6 +51,22 @@ steps = new Listing {
     run = "vp run --workspace-root coverage:source"
   }
   new Dynamic {
+    name = "Trace the two original coverage stack failures"
+    `if` = "${{ always() }}"
+    run = "bash tools/ci/programs/coverage-stack/collect.sh"
+  }
+  new Dynamic {
+    name = "Retain original ELF identities and debugger stacks"
+    `if` = "${{ always() }}"
+    uses = ci.uploadArtifact
+    with {
+      name = "coverage-stack-diagnostics-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}"
+      path = "${{ runner.temp }}/source-coverage-stack-diagnostics/"
+      `if-no-files-found` = "error"
+      `retention-days` = 30
+    }
+  }
+  new Dynamic {
     name = "Retain raw source coverage native syntax packets"
     `if` = "${{ always() }}"
     uses = ci.uploadArtifact

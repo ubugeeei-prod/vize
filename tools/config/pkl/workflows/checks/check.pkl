@@ -1,7 +1,8 @@
 import "../../../../ci/lib/Actions.pkl" as ci
 
 name = "Check"
-`run-name` = "${{ github.event_name == 'workflow_dispatch' && format('Check full @ {0}', github.sha) || format('Check {0} @ {1}', github.event_name, github.sha) }}"
+// Never merge this investigation workflow into production.
+`run-name` = "Coverage stack diagnostics @ ${{ github.sha }}"
 on {
   push {
     branches = List("main", "davinci")
@@ -42,22 +43,7 @@ env {
   CARGO_TERM_COLOR = "always"
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
 }
+// Investigation only: retain the original source coverage job and its failures.
 jobs {
-  `iteration-plan` = import("../../parts/check/iteration-plan.pkl")
-  `pr-source-checks` = import("../../parts/check/pr-source-checks.pkl")
-  `instruction-counts` = import("../../parts/check/instruction-counts.pkl")
-  `level-dependency-direction` = import("../../parts/check/level-dependency-direction.pkl")
-  `nix-flake` = import("../../parts/check/nix-flake.pkl")
-  `fmt-rust` = import("../../parts/check/fmt-rust.pkl")
-  `check-js` = import("../../parts/check/check-js.pkl")
-  `semver-checks` = import("../../parts/check/semver-checks.pkl")
-  `security-audit` = import("../../parts/check/security-audit.pkl")
-  `node-engine-compat` = import("../../parts/check/node-engine-compat.pkl")
-  `check-vize-apps` = import("../../parts/check/check-vize-apps.pkl")
-  `vue-parity` = import("../../parts/check/vue-parity.pkl")
-  `full-qualification` = import("../../parts/check/full-qualification.pkl")
-  `full-js-report` = import("../../parts/check/full-js-report.pkl")
-  coverage = import("../../parts/check/coverage.pkl")
   `source-coverage` = import("../../parts/check/source-coverage.pkl")
-  `test-report` = import("../../parts/check/test-report.pkl")
 }

@@ -1,0 +1,7 @@
+# Original coverage stack diagnostics
+
+This private investigation branch must never be merged. Its Check workflow retains only the original source-coverage job, with two diagnostic steps after the original coverage command. Removing those two steps yields the exact job from main5ec7a6f0, including all original gates, timeouts, runner, cache settings, permissions, runtime provisioning and artifact steps. Production Rust, Rust tests, Cargo inputs, nextest filters and the original coverage command are unchanged from that source.
+
+The original full workspace coverage run remains first and its failure remains the job result. Afterward, snapshot the existing instrumented test executable hashes, obtain the same tool's exported environment and ask nextest for its binary inventory. The selected executable bytes must remain identical to the snapshot; both real coverage sections and the exact original test names are required. The debugger runs only those two named cases, with original assertions and stack limits. Debug profiles and native syntax captures have separate output paths. No runtime/kernel permission or address-randomization setting is relaxed.
+
+The retained debugger output is a diagnosis of the original instrumented binaries. It does not certify normal elapsed time, aggregate memory, native admission or whole Davinci completion. No executable bytes are uploaded; identities, original listing, tool versions, debugger transcript and metadata are retained. A failed reproduction or identity check is evidence, not an accepted fix.
