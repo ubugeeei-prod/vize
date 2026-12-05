@@ -1,0 +1,860 @@
+{
+  "source": "087bc15cb0b195ed88520424cd52753a6c46ad07",
+  "integratedMain": "465e604411c54d92b847beaa51a907d5c1cac334",
+  "publishedFeature": "dc1e3e5350594591a5e531c29c92ccf682e21713",
+  "run": 47475089478,
+  "originalClientDumpsVerified": 330,
+  "officialCheckers": "All three source-qualified original checkers executed locally against the complete original report and current-main base ratchets; see retained original logs.",
+  "groups": [
+    {
+      "kind": "stage",
+      "source": "087bc15cb0b195ed88520424cd52753a6c46ad07",
+      "artifactZipSha256": "fc71e85ce08ebab3803f9eed604a4d93afe68ae91d2bdad9be11c4d444e9c4f6",
+      "rows": 104,
+      "repeatedRuns": 3,
+      "originalClientDumpsVerified": 312,
+      "fixtureBytesAndWindowsVerified": true,
+      "allValuesEqualToDc1": false,
+      "changedFromDc1": [
+        "atelier_ssr_codegen_small",
+        "atelier_ssr_compile_small",
+        "atelier_ssr_codegen_medium",
+        "atelier_ssr_compile_medium",
+        "atelier_ssr_codegen_large",
+        "atelier_ssr_compile_large",
+        "atelier_ssr_codegen_stress-deep",
+        "atelier_ssr_compile_stress-deep",
+        "atelier_ssr_codegen_stress-wide",
+        "atelier_ssr_compile_stress-wide",
+        "atelier_ssr_codegen_stress-interp",
+        "atelier_ssr_compile_stress-interp",
+        "patina_jsx_markup_one_root",
+        "patina_s2_markup_one_root"
+      ],
+      "methodology": {
+        "allocator": "counting-mimalloc-reserve128m-preinit64m-purgeoff-v1",
+        "flags": "target-cpu=x86-64;instr-atstart=no;cache-sim=no;branch-sim=no",
+        "fixture_digest": "input-identity-v2",
+        "guest_context": "fixed-env-fixed-argv0-v1",
+        "libc": "glibc 2.39",
+        "libc_dispatch": "glibc.cpu.hwcaps=-AVX,-AVX2,-AVX512F,-AVX512VL,-AVX512BW,-AVX_Fast_Unaligned_Load,-ERMS,-FSRM,-Prefer_ERMS,-Prefer_FSRM,-SSSE3,-SSE4_1,-SSE4_2",
+        "profile": "ci-opt",
+        "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+        "target": "x86_64-unknown-linux-gnu",
+        "valgrind": "valgrind-3.22.0",
+        "window_protocol": "callgrind-client-call-boundary-v1"
+      },
+      "recordedBinaryHashes": [
+        {
+          "pkg": "davinci_harness",
+          "bench": "selfcheck",
+          "fresh": false,
+          "sha256": "b88702f222f5c1aa45044a4328e45ccae161b8ec95b9b94b81f675b28830c338"
+        },
+        {
+          "pkg": "vize_armature",
+          "bench": "davinci",
+          "fresh": false,
+          "sha256": "ed78a3dda5ebcddb0495ee9a9c09d4d812b2863d373b5814b893834f71e55b40"
+        },
+        {
+          "pkg": "vize_croquis",
+          "bench": "davinci",
+          "fresh": false,
+          "sha256": "0fb0e978ac70efc568ee23123eda7d3e69909ed21a4acf6d9b217478c1041812"
+        },
+        {
+          "pkg": "vize_atelier_core",
+          "bench": "davinci",
+          "fresh": false,
+          "sha256": "56e7e5a8509bdfa479f5a18fbf7460b21e713e262105bd49f64e1022fb2eb37e"
+        },
+        {
+          "pkg": "vize_atelier_dom",
+          "bench": "davinci",
+          "fresh": false,
+          "sha256": "5a9e671890a2ccbbd22541e4a20bff1468d647a0da08cbc0f529787a6e4aceaf"
+        },
+        {
+          "pkg": "vize_atelier_vapor",
+          "bench": "davinci",
+          "fresh": false,
+          "sha256": "98bc640b5a9ac9d7149c02f9717204b6045d080d30f645f139dd9e62760c7af4"
+        },
+        {
+          "pkg": "vize_atelier_ssr",
+          "bench": "davinci",
+          "fresh": false,
+          "sha256": "ad2037f013e55c3364add547276656f25d3e4a0c4b66da4b70b5b71c2956ddbe"
+        },
+        {
+          "pkg": "vize_atelier_jsx",
+          "bench": "levels",
+          "fresh": false,
+          "sha256": "0953eca328d7f767779d3473f3f7d4edcd023acc425f0dcaeadece0af4a61e22"
+        },
+        {
+          "pkg": "vize_l0",
+          "bench": "pass_runtime",
+          "fresh": false,
+          "sha256": "81ce92faaf8b5f4668538a994dbbbdcb66ac535597bb3e8b2b15bc50d474c9ce"
+        },
+        {
+          "pkg": "vize_l0",
+          "bench": "fact_runtime",
+          "fresh": false,
+          "sha256": "31cc5f87a796ece216f800cacd9411acc46a41f724d5465be09f0ed0ab15e0f2"
+        },
+        {
+          "pkg": "vize_l1_to_l2",
+          "bench": "davinci_storage",
+          "fresh": false,
+          "sha256": "4268f2ec5158a945387fc39fa85688440a26566b0099b57f3dc72408436e6d02"
+        },
+        {
+          "pkg": "vize_patina",
+          "bench": "davinci_markup",
+          "fresh": false,
+          "sha256": "3cb51b24ad529b2b12b82bb7df216b38ffd571263fca5836807524c4af045be0"
+        },
+        {
+          "pkg": "vize_musea",
+          "bench": "davinci_art",
+          "fresh": false,
+          "sha256": "54e5e7f9402e1212f2d2dcc5a291752d2256efd9db99e5ec3974c09300217756"
+        }
+      ],
+      "measurements": {
+        "harness-selfcheck": {
+          "fixture": "synthetic:vec-fill-1024",
+          "fixture_sha256": "5fd07d2dbca7ec08ad4b6f4a9b33aa908b978c7bee61ca93fe6c80727e11a0e1",
+          "instructions": 15481,
+          "window": "routine-return"
+        },
+        "armature_tokenize_small": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/small.vue",
+          "fixture_sha256": "ef9085ae0ab29f6b78b63501bd59d8c082c0bd61a121ff40e184d1e451cee5c4",
+          "instructions": 3679,
+          "window": "routine-return"
+        },
+        "armature_parse_small": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/small.vue",
+          "fixture_sha256": "ef9085ae0ab29f6b78b63501bd59d8c082c0bd61a121ff40e184d1e451cee5c4",
+          "instructions": 29229,
+          "window": "routine-return"
+        },
+        "armature_tokenize_medium": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/medium.vue",
+          "fixture_sha256": "3441d40e72fe4389030fa0aa89928ad89c21fda4c582e40cdefc90ca2747b3bb",
+          "instructions": 43209,
+          "window": "routine-return"
+        },
+        "armature_parse_medium": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/medium.vue",
+          "fixture_sha256": "3441d40e72fe4389030fa0aa89928ad89c21fda4c582e40cdefc90ca2747b3bb",
+          "instructions": 218465,
+          "window": "routine-return"
+        },
+        "armature_tokenize_large": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/large.vue",
+          "fixture_sha256": "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751",
+          "instructions": 196276,
+          "window": "routine-return"
+        },
+        "armature_parse_large": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/large.vue",
+          "fixture_sha256": "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751",
+          "instructions": 799266,
+          "window": "routine-return"
+        },
+        "armature_tokenize_stress-deep": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-deep.vue",
+          "fixture_sha256": "3998942a7f6d01c8c6c049c948f66536a39fde77a890cc02b2d51d62cb9da1e9",
+          "instructions": 215208,
+          "window": "routine-return"
+        },
+        "armature_parse_stress-deep": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-deep.vue",
+          "fixture_sha256": "3998942a7f6d01c8c6c049c948f66536a39fde77a890cc02b2d51d62cb9da1e9",
+          "instructions": 579434,
+          "window": "routine-return"
+        },
+        "armature_tokenize_stress-wide": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-wide.vue",
+          "fixture_sha256": "25634390c7046b6842046bdfcbbd7fe9f460b46ecba78e2f0d00ecf509f7e866",
+          "instructions": 110540,
+          "window": "routine-return"
+        },
+        "armature_parse_stress-wide": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-wide.vue",
+          "fixture_sha256": "25634390c7046b6842046bdfcbbd7fe9f460b46ecba78e2f0d00ecf509f7e866",
+          "instructions": 1737003,
+          "window": "routine-return"
+        },
+        "armature_tokenize_stress-interp": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-interp.vue",
+          "fixture_sha256": "d21d6b6944f6fb4f02b5c545e65e3ee87170ee386f5ac5792be37e40235a9f92",
+          "instructions": 147230,
+          "window": "routine-return"
+        },
+        "armature_parse_stress-interp": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-interp.vue",
+          "fixture_sha256": "d21d6b6944f6fb4f02b5c545e65e3ee87170ee386f5ac5792be37e40235a9f92",
+          "instructions": 1388814,
+          "window": "routine-return"
+        },
+        "croquis_analyze_full_small": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/small.vue",
+          "fixture_sha256": "ef9085ae0ab29f6b78b63501bd59d8c082c0bd61a121ff40e184d1e451cee5c4",
+          "instructions": 153379,
+          "window": "routine-return"
+        },
+        "croquis_analyze_for_compile_small": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/small.vue",
+          "fixture_sha256": "ef9085ae0ab29f6b78b63501bd59d8c082c0bd61a121ff40e184d1e451cee5c4",
+          "instructions": 93423,
+          "window": "routine-return"
+        },
+        "croquis_analyze_full_medium": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/medium.vue",
+          "fixture_sha256": "3441d40e72fe4389030fa0aa89928ad89c21fda4c582e40cdefc90ca2747b3bb",
+          "instructions": 191263,
+          "window": "routine-return"
+        },
+        "croquis_analyze_for_compile_medium": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/medium.vue",
+          "fixture_sha256": "3441d40e72fe4389030fa0aa89928ad89c21fda4c582e40cdefc90ca2747b3bb",
+          "instructions": 153941,
+          "window": "routine-return"
+        },
+        "croquis_analyze_full_large": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/large.vue",
+          "fixture_sha256": "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751",
+          "instructions": 2783027,
+          "window": "routine-return"
+        },
+        "croquis_analyze_for_compile_large": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/large.vue",
+          "fixture_sha256": "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751",
+          "instructions": 2418485,
+          "window": "routine-return"
+        },
+        "croquis_analyze_full_stress-deep": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-deep.vue",
+          "fixture_sha256": "3998942a7f6d01c8c6c049c948f66536a39fde77a890cc02b2d51d62cb9da1e9",
+          "instructions": 227153,
+          "window": "routine-return"
+        },
+        "croquis_analyze_for_compile_stress-deep": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-deep.vue",
+          "fixture_sha256": "3998942a7f6d01c8c6c049c948f66536a39fde77a890cc02b2d51d62cb9da1e9",
+          "instructions": 184887,
+          "window": "routine-return"
+        },
+        "croquis_analyze_full_stress-wide": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-wide.vue",
+          "fixture_sha256": "25634390c7046b6842046bdfcbbd7fe9f460b46ecba78e2f0d00ecf509f7e866",
+          "instructions": 565243,
+          "window": "routine-return"
+        },
+        "croquis_analyze_for_compile_stress-wide": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-wide.vue",
+          "fixture_sha256": "25634390c7046b6842046bdfcbbd7fe9f460b46ecba78e2f0d00ecf509f7e866",
+          "instructions": 482489,
+          "window": "routine-return"
+        },
+        "croquis_analyze_full_stress-interp": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-interp.vue",
+          "fixture_sha256": "d21d6b6944f6fb4f02b5c545e65e3ee87170ee386f5ac5792be37e40235a9f92",
+          "instructions": 1048860,
+          "window": "routine-return"
+        },
+        "croquis_analyze_for_compile_stress-interp": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-interp.vue",
+          "fixture_sha256": "d21d6b6944f6fb4f02b5c545e65e3ee87170ee386f5ac5792be37e40235a9f92",
+          "instructions": 226746,
+          "window": "routine-return"
+        },
+        "croquis_hoist_gate_off_small": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/small.vue",
+          "fixture_sha256": "ef9085ae0ab29f6b78b63501bd59d8c082c0bd61a121ff40e184d1e451cee5c4",
+          "instructions": 95880,
+          "window": "routine-return"
+        },
+        "croquis_hoist_gate_on_small": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/small.vue",
+          "fixture_sha256": "ef9085ae0ab29f6b78b63501bd59d8c082c0bd61a121ff40e184d1e451cee5c4",
+          "instructions": 95988,
+          "window": "routine-return"
+        },
+        "atelier_core_transform_small": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/small.vue",
+          "fixture_sha256": "ef9085ae0ab29f6b78b63501bd59d8c082c0bd61a121ff40e184d1e451cee5c4",
+          "instructions": 28278,
+          "window": "stage-return"
+        },
+        "atelier_core_transform_medium": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/medium.vue",
+          "fixture_sha256": "3441d40e72fe4389030fa0aa89928ad89c21fda4c582e40cdefc90ca2747b3bb",
+          "instructions": 45195,
+          "window": "stage-return"
+        },
+        "atelier_core_transform_large": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/large.vue",
+          "fixture_sha256": "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751",
+          "instructions": 74604,
+          "window": "stage-return"
+        },
+        "atelier_core_transform_stress-deep": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-deep.vue",
+          "fixture_sha256": "3998942a7f6d01c8c6c049c948f66536a39fde77a890cc02b2d51d62cb9da1e9",
+          "instructions": 42371,
+          "window": "stage-return"
+        },
+        "atelier_core_transform_stress-wide": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-wide.vue",
+          "fixture_sha256": "25634390c7046b6842046bdfcbbd7fe9f460b46ecba78e2f0d00ecf509f7e866",
+          "instructions": 12654,
+          "window": "stage-return"
+        },
+        "atelier_core_transform_stress-interp": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-interp.vue",
+          "fixture_sha256": "d21d6b6944f6fb4f02b5c545e65e3ee87170ee386f5ac5792be37e40235a9f92",
+          "instructions": 125853,
+          "window": "stage-return"
+        },
+        "atelier_dom_transform_small": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/small.vue",
+          "fixture_sha256": "ef9085ae0ab29f6b78b63501bd59d8c082c0bd61a121ff40e184d1e451cee5c4",
+          "instructions": 28785,
+          "window": "stage-return"
+        },
+        "atelier_dom_codegen_small": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/small.vue",
+          "fixture_sha256": "ef9085ae0ab29f6b78b63501bd59d8c082c0bd61a121ff40e184d1e451cee5c4",
+          "instructions": 24102,
+          "window": "routine-return"
+        },
+        "atelier_dom_compile_small": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/small.vue",
+          "fixture_sha256": "ef9085ae0ab29f6b78b63501bd59d8c082c0bd61a121ff40e184d1e451cee5c4",
+          "instructions": 85491,
+          "window": "routine-return"
+        },
+        "atelier_dom_transform_medium": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/medium.vue",
+          "fixture_sha256": "3441d40e72fe4389030fa0aa89928ad89c21fda4c582e40cdefc90ca2747b3bb",
+          "instructions": 71749,
+          "window": "stage-return"
+        },
+        "atelier_dom_codegen_medium": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/medium.vue",
+          "fixture_sha256": "3441d40e72fe4389030fa0aa89928ad89c21fda4c582e40cdefc90ca2747b3bb",
+          "instructions": 195996,
+          "window": "routine-return"
+        },
+        "atelier_dom_compile_medium": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/medium.vue",
+          "fixture_sha256": "3441d40e72fe4389030fa0aa89928ad89c21fda4c582e40cdefc90ca2747b3bb",
+          "instructions": 862096,
+          "window": "routine-return"
+        },
+        "atelier_dom_transform_large": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/large.vue",
+          "fixture_sha256": "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751",
+          "instructions": 95868,
+          "window": "stage-return"
+        },
+        "atelier_dom_codegen_large": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/large.vue",
+          "fixture_sha256": "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751",
+          "instructions": 703311,
+          "window": "routine-return"
+        },
+        "atelier_dom_compile_large": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/large.vue",
+          "fixture_sha256": "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751",
+          "instructions": 2709844,
+          "window": "routine-return"
+        },
+        "atelier_dom_transform_stress-deep": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-deep.vue",
+          "fixture_sha256": "3998942a7f6d01c8c6c049c948f66536a39fde77a890cc02b2d51d62cb9da1e9",
+          "instructions": 71182,
+          "window": "stage-return"
+        },
+        "atelier_dom_codegen_stress-deep": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-deep.vue",
+          "fixture_sha256": "3998942a7f6d01c8c6c049c948f66536a39fde77a890cc02b2d51d62cb9da1e9",
+          "instructions": 284642,
+          "window": "routine-return"
+        },
+        "atelier_dom_compile_stress-deep": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-deep.vue",
+          "fixture_sha256": "3998942a7f6d01c8c6c049c948f66536a39fde77a890cc02b2d51d62cb9da1e9",
+          "instructions": 1732067,
+          "window": "routine-return"
+        },
+        "atelier_dom_transform_stress-wide": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-wide.vue",
+          "fixture_sha256": "25634390c7046b6842046bdfcbbd7fe9f460b46ecba78e2f0d00ecf509f7e866",
+          "instructions": 16685,
+          "window": "stage-return"
+        },
+        "atelier_dom_codegen_stress-wide": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-wide.vue",
+          "fixture_sha256": "25634390c7046b6842046bdfcbbd7fe9f460b46ecba78e2f0d00ecf509f7e866",
+          "instructions": 603598,
+          "window": "routine-return"
+        },
+        "atelier_dom_compile_stress-wide": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-wide.vue",
+          "fixture_sha256": "25634390c7046b6842046bdfcbbd7fe9f460b46ecba78e2f0d00ecf509f7e866",
+          "instructions": 2942342,
+          "window": "routine-return"
+        },
+        "atelier_dom_transform_stress-interp": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-interp.vue",
+          "fixture_sha256": "d21d6b6944f6fb4f02b5c545e65e3ee87170ee386f5ac5792be37e40235a9f92",
+          "instructions": 142128,
+          "window": "stage-return"
+        },
+        "atelier_dom_codegen_stress-interp": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-interp.vue",
+          "fixture_sha256": "d21d6b6944f6fb4f02b5c545e65e3ee87170ee386f5ac5792be37e40235a9f92",
+          "instructions": 576887,
+          "window": "routine-return"
+        },
+        "atelier_dom_compile_stress-interp": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-interp.vue",
+          "fixture_sha256": "d21d6b6944f6fb4f02b5c545e65e3ee87170ee386f5ac5792be37e40235a9f92",
+          "instructions": 3277928,
+          "window": "routine-return"
+        },
+        "atelier_vapor_transform_small": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/small.vue",
+          "fixture_sha256": "ef9085ae0ab29f6b78b63501bd59d8c082c0bd61a121ff40e184d1e451cee5c4",
+          "instructions": 28525,
+          "window": "stage-return"
+        },
+        "atelier_vapor_lower_small": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/small.vue",
+          "fixture_sha256": "ef9085ae0ab29f6b78b63501bd59d8c082c0bd61a121ff40e184d1e451cee5c4",
+          "instructions": 10427,
+          "window": "stage-return"
+        },
+        "atelier_vapor_generate_small": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/small.vue",
+          "fixture_sha256": "ef9085ae0ab29f6b78b63501bd59d8c082c0bd61a121ff40e184d1e451cee5c4",
+          "instructions": 33881,
+          "window": "routine-return"
+        },
+        "atelier_vapor_compile_small": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/small.vue",
+          "fixture_sha256": "ef9085ae0ab29f6b78b63501bd59d8c082c0bd61a121ff40e184d1e451cee5c4",
+          "instructions": 111119,
+          "window": "routine-return"
+        },
+        "atelier_vapor_transform_medium": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/medium.vue",
+          "fixture_sha256": "3441d40e72fe4389030fa0aa89928ad89c21fda4c582e40cdefc90ca2747b3bb",
+          "instructions": 46574,
+          "window": "stage-return"
+        },
+        "atelier_vapor_lower_medium": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/medium.vue",
+          "fixture_sha256": "3441d40e72fe4389030fa0aa89928ad89c21fda4c582e40cdefc90ca2747b3bb",
+          "instructions": 64273,
+          "window": "stage-return"
+        },
+        "atelier_vapor_generate_medium": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/medium.vue",
+          "fixture_sha256": "3441d40e72fe4389030fa0aa89928ad89c21fda4c582e40cdefc90ca2747b3bb",
+          "instructions": 303264,
+          "window": "routine-return"
+        },
+        "atelier_vapor_compile_medium": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/medium.vue",
+          "fixture_sha256": "3441d40e72fe4389030fa0aa89928ad89c21fda4c582e40cdefc90ca2747b3bb",
+          "instructions": 936332,
+          "window": "routine-return"
+        },
+        "atelier_vapor_transform_large": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/large.vue",
+          "fixture_sha256": "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751",
+          "instructions": 80536,
+          "window": "stage-return"
+        },
+        "atelier_vapor_lower_large": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/large.vue",
+          "fixture_sha256": "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751",
+          "instructions": 75499,
+          "window": "stage-return"
+        },
+        "atelier_vapor_generate_large": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/large.vue",
+          "fixture_sha256": "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751",
+          "instructions": 854745,
+          "window": "routine-return"
+        },
+        "atelier_vapor_compile_large": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/large.vue",
+          "fixture_sha256": "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751",
+          "instructions": 3061002,
+          "window": "routine-return"
+        },
+        "atelier_vapor_transform_stress-deep": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-deep.vue",
+          "fixture_sha256": "3998942a7f6d01c8c6c049c948f66536a39fde77a890cc02b2d51d62cb9da1e9",
+          "instructions": 47714,
+          "window": "stage-return"
+        },
+        "atelier_vapor_lower_stress-deep": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-deep.vue",
+          "fixture_sha256": "3998942a7f6d01c8c6c049c948f66536a39fde77a890cc02b2d51d62cb9da1e9",
+          "instructions": 173911,
+          "window": "stage-return"
+        },
+        "atelier_vapor_generate_stress-deep": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-deep.vue",
+          "fixture_sha256": "3998942a7f6d01c8c6c049c948f66536a39fde77a890cc02b2d51d62cb9da1e9",
+          "instructions": 303610,
+          "window": "routine-return"
+        },
+        "atelier_vapor_compile_stress-deep": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-deep.vue",
+          "fixture_sha256": "3998942a7f6d01c8c6c049c948f66536a39fde77a890cc02b2d51d62cb9da1e9",
+          "instructions": 1613849,
+          "window": "routine-return"
+        },
+        "atelier_vapor_transform_stress-wide": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-wide.vue",
+          "fixture_sha256": "25634390c7046b6842046bdfcbbd7fe9f460b46ecba78e2f0d00ecf509f7e866",
+          "instructions": 13610,
+          "window": "stage-return"
+        },
+        "atelier_vapor_lower_stress-wide": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-wide.vue",
+          "fixture_sha256": "25634390c7046b6842046bdfcbbd7fe9f460b46ecba78e2f0d00ecf509f7e866",
+          "instructions": 98275,
+          "window": "stage-return"
+        },
+        "atelier_vapor_generate_stress-wide": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-wide.vue",
+          "fixture_sha256": "25634390c7046b6842046bdfcbbd7fe9f460b46ecba78e2f0d00ecf509f7e866",
+          "instructions": 492067,
+          "window": "routine-return"
+        },
+        "atelier_vapor_compile_stress-wide": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-wide.vue",
+          "fixture_sha256": "25634390c7046b6842046bdfcbbd7fe9f460b46ecba78e2f0d00ecf509f7e866",
+          "instructions": 1783286,
+          "window": "routine-return"
+        },
+        "atelier_vapor_transform_stress-interp": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-interp.vue",
+          "fixture_sha256": "d21d6b6944f6fb4f02b5c545e65e3ee87170ee386f5ac5792be37e40235a9f92",
+          "instructions": 127217,
+          "window": "stage-return"
+        },
+        "atelier_vapor_lower_stress-interp": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-interp.vue",
+          "fixture_sha256": "d21d6b6944f6fb4f02b5c545e65e3ee87170ee386f5ac5792be37e40235a9f92",
+          "instructions": 366936,
+          "window": "stage-return"
+        },
+        "atelier_vapor_generate_stress-interp": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-interp.vue",
+          "fixture_sha256": "d21d6b6944f6fb4f02b5c545e65e3ee87170ee386f5ac5792be37e40235a9f92",
+          "instructions": 1341247,
+          "window": "routine-return"
+        },
+        "atelier_vapor_compile_stress-interp": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-interp.vue",
+          "fixture_sha256": "d21d6b6944f6fb4f02b5c545e65e3ee87170ee386f5ac5792be37e40235a9f92",
+          "instructions": 4650946,
+          "window": "routine-return"
+        },
+        "atelier_ssr_codegen_small": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/small.vue",
+          "fixture_sha256": "ef9085ae0ab29f6b78b63501bd59d8c082c0bd61a121ff40e184d1e451cee5c4",
+          "instructions": 24151,
+          "window": "stage-return"
+        },
+        "atelier_ssr_compile_small": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/small.vue",
+          "fixture_sha256": "ef9085ae0ab29f6b78b63501bd59d8c082c0bd61a121ff40e184d1e451cee5c4",
+          "instructions": 133450,
+          "window": "routine-return"
+        },
+        "atelier_ssr_codegen_medium": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/medium.vue",
+          "fixture_sha256": "3441d40e72fe4389030fa0aa89928ad89c21fda4c582e40cdefc90ca2747b3bb",
+          "instructions": 559567,
+          "window": "stage-return"
+        },
+        "atelier_ssr_compile_medium": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/medium.vue",
+          "fixture_sha256": "3441d40e72fe4389030fa0aa89928ad89c21fda4c582e40cdefc90ca2747b3bb",
+          "instructions": 1536776,
+          "window": "routine-return"
+        },
+        "atelier_ssr_codegen_large": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/large.vue",
+          "fixture_sha256": "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751",
+          "instructions": 728096,
+          "window": "stage-return"
+        },
+        "atelier_ssr_compile_large": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/large.vue",
+          "fixture_sha256": "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751",
+          "instructions": 3702584,
+          "window": "routine-return"
+        },
+        "atelier_ssr_codegen_stress-deep": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-deep.vue",
+          "fixture_sha256": "3998942a7f6d01c8c6c049c948f66536a39fde77a890cc02b2d51d62cb9da1e9",
+          "instructions": 167460,
+          "window": "stage-return"
+        },
+        "atelier_ssr_compile_stress-deep": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-deep.vue",
+          "fixture_sha256": "3998942a7f6d01c8c6c049c948f66536a39fde77a890cc02b2d51d62cb9da1e9",
+          "instructions": 2206057,
+          "window": "routine-return"
+        },
+        "atelier_ssr_codegen_stress-wide": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-wide.vue",
+          "fixture_sha256": "25634390c7046b6842046bdfcbbd7fe9f460b46ecba78e2f0d00ecf509f7e866",
+          "instructions": 294330,
+          "window": "stage-return"
+        },
+        "atelier_ssr_compile_stress-wide": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-wide.vue",
+          "fixture_sha256": "25634390c7046b6842046bdfcbbd7fe9f460b46ecba78e2f0d00ecf509f7e866",
+          "instructions": 3065288,
+          "window": "routine-return"
+        },
+        "atelier_ssr_codegen_stress-interp": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-interp.vue",
+          "fixture_sha256": "d21d6b6944f6fb4f02b5c545e65e3ee87170ee386f5ac5792be37e40235a9f92",
+          "instructions": 610114,
+          "window": "stage-return"
+        },
+        "atelier_ssr_compile_stress-interp": {
+          "fixture": "tools/benchmarks/crates/davinci_harness/fixtures/stress-interp.vue",
+          "fixture_sha256": "d21d6b6944f6fb4f02b5c545e65e3ee87170ee386f5ac5792be37e40235a9f92",
+          "instructions": 8920669,
+          "window": "routine-return"
+        },
+        "atelier_jsx_compile_vdom_slices": {
+          "fixture": "crates/vize_atelier_jsx/benches/fixtures/compile-slices.jsx",
+          "fixture_sha256": "1b888cbdb469e42257c213018edea5ff6c72dee51654eac004926ef642d9b524",
+          "instructions": 1165506,
+          "window": "stage-return"
+        },
+        "atelier_jsx_compile_babel_slices": {
+          "fixture": "crates/vize_atelier_jsx/benches/fixtures/compile-slices.jsx",
+          "fixture_sha256": "1b888cbdb469e42257c213018edea5ff6c72dee51654eac004926ef642d9b524",
+          "instructions": 1044510,
+          "window": "stage-return"
+        },
+        "atelier_jsx_compile_vapor_slices": {
+          "fixture": "crates/vize_atelier_jsx/benches/fixtures/compile-slices.jsx",
+          "fixture_sha256": "1b888cbdb469e42257c213018edea5ff6c72dee51654eac004926ef642d9b524",
+          "instructions": 2013518,
+          "window": "stage-return"
+        },
+        "davinci_pipeline_unobserved": {
+          "fixture": "davinci/vize_l0/benches/pass_runtime.rs",
+          "fixture_sha256": "de92f1a3da8d0ec2e85d94062bddfbcd9cdd1a8775f0b0ed12915ccf692651a1",
+          "instructions": 5,
+          "window": "routine-return"
+        },
+        "davinci_pipeline_no_observer": {
+          "fixture": "davinci/vize_l0/benches/pass_runtime.rs",
+          "fixture_sha256": "de92f1a3da8d0ec2e85d94062bddfbcd9cdd1a8775f0b0ed12915ccf692651a1",
+          "instructions": 5,
+          "window": "routine-return"
+        },
+        "davinci_fact_query_unobserved": {
+          "fixture": "davinci/vize_l0/benches/fact_runtime.rs",
+          "fixture_sha256": "dc24dfa5ab864e5248179e52eefaf19645799c14c8b466f0f29991b4cd262f91",
+          "instructions": 6228,
+          "window": "routine-return"
+        },
+        "davinci_fact_query_observed": {
+          "fixture": "davinci/vize_l0/benches/fact_runtime.rs",
+          "fixture_sha256": "dc24dfa5ab864e5248179e52eefaf19645799c14c8b466f0f29991b4cd262f91",
+          "instructions": 6079,
+          "window": "routine-return"
+        },
+        "s1_to_s2_lower_vfor_three_aliases": {
+          "fixture": "synthetic:v-for-three-aliases",
+          "fixture_sha256": "cc405c25e131091522ae9c16923e0cb45c6fe2548999639a2e1f5c3ce338a0de",
+          "instructions": 20928,
+          "window": "stage-return"
+        },
+        "s1_to_s2_emit_von_two_per_bucket": {
+          "fixture": "synthetic:v-on-two-option-event-key-modifiers",
+          "fixture_sha256": "1bd0aeb405bacd455e1afa22b68765ce30bb63d179e644631232b34e6d0e0d7c",
+          "instructions": 26917,
+          "window": "stage-return"
+        },
+        "s1_to_s2_emit_p2_11_dom_surface": {
+          "fixture": "synthetic:p2-11-dom-surface",
+          "fixture_sha256": "2aad3009dc2c87b70f80638c41fb3fa8e1d873970f18c64e0cb431ae397021a6",
+          "instructions": 99002,
+          "window": "stage-return"
+        },
+        "s1_to_s2_emit_helper_rich_large": {
+          "fixture": "fixture:davinci/vize_l1_to_l2/benches/fixtures/helper-rich-large.vue",
+          "fixture_sha256": "58de8952218e12d99610f9eae29ef5e694562b792b3671c706e98d43d70d45a3",
+          "instructions": 9413464,
+          "window": "stage-return"
+        },
+        "s1_to_s2_pass_template_complexity": {
+          "fixture": "fixture:complexity/dashboard.vue",
+          "fixture_sha256": "dacfc6cf3a4dff72eb56f3c4f6edd122e7db01520a8baa88e03e83825fd4ae05",
+          "instructions": 5520,
+          "window": "stage-return"
+        },
+        "patina_jsx_markup_one_root": {
+          "fixture": "synthetic:jsx-one-root-gallery",
+          "fixture_sha256": "200d98ee448e96a03833c47b49106dcdf1d03e813da823f0192cee23c327a86e",
+          "instructions": 36788,
+          "window": "stage-return"
+        },
+        "patina_s2_markup_one_root": {
+          "fixture": "synthetic:l2-one-root-gallery",
+          "fixture_sha256": "d01d4f3765378e6c9c8249804db76e9eb564ba9bb3d1f11980973ee142891c36",
+          "instructions": 71880,
+          "window": "stage-return"
+        },
+        "musea_parse_art_define_art": {
+          "fixture": "synthetic:musea-corpus-define-art",
+          "fixture_sha256": "e2e5a4ebf3b16713fdff823f63615a82fa5603fc9cdac2bbd261ce95e85883dc",
+          "instructions": 140261,
+          "window": "stage-return"
+        },
+        "musea_parse_art_legacy_attrs": {
+          "fixture": "synthetic:musea-legacy-attrs",
+          "fixture_sha256": "b6219519dcf4cd27e58ff77879ab1eccb80a1e9b926506692766799e7b5e1746",
+          "instructions": 62940,
+          "window": "stage-return"
+        },
+        "musea_parse_art_inline": {
+          "fixture": "examples/vite-musea/src/components/MuseaBadge.vue",
+          "fixture_sha256": "8eab672b9d7b541cd787cfcbe97808e4cd1001470e9b274d6b0876c5f7dc090c",
+          "instructions": 105366,
+          "window": "stage-return"
+        }
+      }
+    },
+    {
+      "kind": "formatter",
+      "source": "087bc15cb0b195ed88520424cd52753a6c46ad07",
+      "artifactZipSha256": "87c8c077477eb2c6d50762490924c03548799d5518979e486da50cad6d1a9438",
+      "rows": 4,
+      "repeatedRuns": 3,
+      "originalClientDumpsVerified": 12,
+      "fixtureBytesAndWindowsVerified": true,
+      "allValuesEqualToDc1": false,
+      "changedFromDc1": ["formatter_sfc_simple", "formatter_sfc_reuse", "formatter_script_large"],
+      "methodology": {
+        "allocator": "counting-mimalloc-reserve128m-preinit64m-purgeoff-v1",
+        "flags": "target-cpu=x86-64;instr-atstart=no;cache-sim=no;branch-sim=no",
+        "fixture_digest": "input-identity-v2",
+        "guest_context": "fixed-env-fixed-argv0-v1",
+        "libc": "glibc 2.39",
+        "libc_dispatch": "glibc.cpu.hwcaps=-AVX,-AVX2,-AVX512F,-AVX512VL,-AVX512BW,-AVX_Fast_Unaligned_Load,-ERMS,-FSRM,-Prefer_ERMS,-Prefer_FSRM,-SSSE3,-SSE4_1,-SSE4_2",
+        "profile": "ci-opt",
+        "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+        "target": "x86_64-unknown-linux-gnu",
+        "valgrind": "valgrind-3.22.0",
+        "window_protocol": "callgrind-client-call-boundary-v1"
+      },
+      "recordedBinaryHashes": [
+        {
+          "pkg": "vize_glyph",
+          "bench": "formatter_instructions",
+          "fresh": false,
+          "sha256": "ee5485c633527d5abe7b13416a894c63120fde79bee3fac8bb54ee7ba44e4d55"
+        }
+      ],
+      "measurements": {
+        "formatter_sfc_simple": {
+          "fixture": "crates/vize_glyph/benches/fixtures/formatter/simple-sfc.txt",
+          "fixture_sha256": "c1fbc42956f36eb0b97fd6bc1389f8c5d3a9c5b9518639bcb9dabb8f9920334d",
+          "instructions": 283890,
+          "window": "stage-return"
+        },
+        "formatter_sfc_reuse": {
+          "fixture": "crates/vize_glyph/benches/fixtures/formatter/simple-sfc.txt",
+          "fixture_sha256": "c1fbc42956f36eb0b97fd6bc1389f8c5d3a9c5b9518639bcb9dabb8f9920334d",
+          "instructions": 266290,
+          "window": "stage-return"
+        },
+        "formatter_script_large": {
+          "fixture": "crates/vize_glyph/benches/fixtures/formatter/large-script.txt",
+          "fixture_sha256": "177e6c9adeeee234d5ac1bd7c0f445230e8fbf9564632930c093fb1da3d010a2",
+          "instructions": 905763,
+          "window": "stage-return"
+        },
+        "formatter_template_complex": {
+          "fixture": "crates/vize_glyph/benches/fixtures/formatter/complex-template.txt",
+          "fixture_sha256": "4db8b7957e2c8e6f4405eeb8705e4bc140cb88e0f6c5f11e002dae662df70f41",
+          "instructions": 241953,
+          "window": "stage-return"
+        }
+      }
+    },
+    {
+      "kind": "sfc",
+      "source": "087bc15cb0b195ed88520424cd52753a6c46ad07",
+      "artifactZipSha256": "5235b1e81b29da21b646e908ca94f8a0730e92b11a10e2367df77607d8c24c8b",
+      "rows": 2,
+      "repeatedRuns": 3,
+      "originalClientDumpsVerified": 6,
+      "fixtureBytesAndWindowsVerified": true,
+      "allValuesEqualToDc1": true,
+      "changedFromDc1": [],
+      "methodology": {
+        "allocator": "counting-mimalloc-reserve128m-preinit64m-purgeoff-v1",
+        "flags": "target-cpu=x86-64;instr-atstart=no;cache-sim=no;branch-sim=no",
+        "fixture_digest": "input-identity-v2",
+        "guest_context": "fixed-env-fixed-argv0-v1",
+        "libc": "glibc 2.39",
+        "libc_dispatch": "glibc.cpu.hwcaps=-AVX,-AVX2,-AVX512F,-AVX512VL,-AVX512BW,-AVX_Fast_Unaligned_Load,-ERMS,-FSRM,-Prefer_ERMS,-Prefer_FSRM,-SSSE3,-SSE4_1,-SSE4_2",
+        "profile": "ci-opt",
+        "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+        "target": "x86_64-unknown-linux-gnu",
+        "valgrind": "valgrind-3.22.0",
+        "window_protocol": "callgrind-client-call-boundary-v1"
+      },
+      "recordedBinaryHashes": [
+        {
+          "pkg": "vize_atelier_sfc",
+          "bench": "sfc_parse_instructions",
+          "fresh": false,
+          "sha256": "dc4dac944253123fcddbf8a7926b01800440b6bbebf9b60033fb92edd42c0578"
+        }
+      ],
+      "measurements": {
+        "sfc_parse_template_only": {
+          "fixture": "crates/vize_atelier_sfc/tests/fixtures/template-only-bench.vue",
+          "fixture_sha256": "594f8a3271dfbf7b4f0e897561767cf24aff7f1e02cb7bce763fdc606378332e",
+          "instructions": 3317,
+          "window": "routine-return"
+        },
+        "sfc_parse_template_only_retained": {
+          "fixture": "crates/vize_atelier_sfc/tests/fixtures/template-only-bench.vue",
+          "fixture_sha256": "594f8a3271dfbf7b4f0e897561767cf24aff7f1e02cb7bce763fdc606378332e",
+          "instructions": 3457,
+          "window": "routine-return"
+        }
+      }
+    }
+  ],
+  "scope": "Preliminary private integration. Fixed-guest instrumented instruction gates only. Full qualification and native elapsed performance remain separate; the ordinary dc1 check-max +14.3008% hold remains."
+}

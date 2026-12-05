@@ -1,0 +1,16 @@
+{
+  "source": "087bc15cb0b195ed88520424cd52753a6c46ad07",
+  "run": 47475089478,
+  "job": 145532527460,
+  "failures": [
+    "FAIL patina_jsx_markup_one_root allocs 0 -> 1 (exact gate against budgets.toml: allocs are deterministic and machine-independent)",
+    "FAIL patina_s2_markup_one_root allocs 7 -> 8 (exact gate against budgets.toml: allocs are deterministic and machine-independent)",
+    "FAIL s1_to_s2_emit_helper_rich_large allocs 656 -> 647 (exact gate against budgets.toml: allocs are deterministic and machine-independent)",
+    "FAIL s1_to_s2_emit_p2_11_dom_surface allocs 60 -> 55 (exact gate against budgets.toml: allocs are deterministic and machine-independent)",
+    "FAIL s1_to_s2_emit_von_two_per_bucket allocs 18 -> 16 (exact gate against budgets.toml: allocs are deterministic and machine-independent)",
+    "FAIL s1_to_s2_emit_von_two_per_bucket alloc_bytes_peak[linux] 648 -> 719 (exact platform-aware peak gate)"
+  ],
+  "accepted": false,
+  "sameSixValuesAsPublishedDc1AndHistorical709": true,
+  "scope": "Same named six failures and values as dc1 and historical709. This is not a current-main full baseline or full-product acceptance."
+}
