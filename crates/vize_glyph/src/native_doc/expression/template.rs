@@ -52,9 +52,10 @@ impl<'a> Context<'_, 'a> {
                 }
                 parts.push(self.text(close)?);
             } else {
-                let expression = &template.expressions[index];
+                let expression = template.expressions.get(index).ok_or_else(invalid)?;
                 let child = self.decoded_span(expression.span())?;
-                let next = self.decoded_span(template.quasis[index + 1].span)?;
+                let next =
+                    self.decoded_span(template.quasis.get(index + 1).ok_or_else(invalid)?.span)?;
                 if child.start < raw.end || child.start >= child.end || child.end >= next.start {
                     return Err(invalid());
                 }

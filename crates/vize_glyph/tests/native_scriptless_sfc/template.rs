@@ -1,8 +1,12 @@
 //! Complete original SFC outcomes, not an extracted-string success claim.
 
 use super::{assert_fixed, assert_original, options};
-use vize_glyph::native_doc::{LineEnding, observe_native_sfc_in};
-use vize_l0::Allocator;
+use oxc_ast::ast::Expression;
+use vize_glyph::native_doc::{
+    ExpressionRefusal, LineEnding, NativeSfcRefusal, NativeTemplateRefusal,
+    ObservedNativeTemplateRefusal, observe_native_sfc_in,
+};
+use vize_l0::{Allocator, Span};
 
 #[test]
 fn whole_scriptless_sfc_retains_prologue_tags_raw_quasis_comments_and_tail() {
@@ -54,20 +58,31 @@ fn unsupported_late_substitution_retains_prior_operands_and_the_original_whole_s
     let owner = observe_native_sfc_in(&arena, source, Default::default());
     assert!(core::ptr::eq(owner.source(), source));
     assert!(owner.l1ir().admitted().is_ok());
-    assert!(owner.refusal().is_some());
-    assert!(owner.format().is_err());
-    assert!(owner.document().is_err());
-    assert!(
-        owner
-            .operands()
-            .iter()
-            .any(|operand| operand.raw_content() == "1n")
-    );
-    assert!(
-        owner
-            .operands()
-            .iter()
-            .all(|operand| operand.raw_content() != "later")
+    let refusal = NativeSfcRefusal::Template(ObservedNativeTemplateRefusal::Document {
+        index: 1,
+        refusal: NativeTemplateRefusal::Expression {
+            offset: 9,
+            refusal: ExpressionRefusal::UnsupportedNode {
+                span: Span::new(4, 12),
+            },
+        },
+    });
+    assert_eq!(owner.refusal(), Some(refusal));
+    assert_eq!(owner.format().unwrap_err(), refusal);
+    assert_eq!(owner.document().unwrap_err(), refusal);
+    assert_eq!(owner.operands().len(), 2);
+    assert_eq!(owner.operands().first().unwrap().raw_content(), "1n");
+    let current = owner.operands().get(1).unwrap();
+    assert_eq!(current.raw_content(), "`a${fn(...x)}z`");
+    let Expression::TemplateLiteral(template) = current.syntax().expression().unwrap() else {
+        panic!("original refused TemplateLiteral")
+    };
+    let Expression::CallExpression(call) = template.expressions.first().unwrap() else {
+        panic!("original unsupported Call")
+    };
+    assert_eq!(
+        current.syntax().decoded_span(call.span).unwrap(),
+        Span::new(4, 12)
     );
     assert!(owner.interpolation_failure().is_none());
     assert!(owner.selected().is_some());
