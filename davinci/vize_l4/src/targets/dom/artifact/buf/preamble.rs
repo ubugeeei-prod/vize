@@ -27,7 +27,41 @@ impl Buf {
         if listed.is_empty() {
             return (String::default(), 0);
         }
-        let mut preamble = String::default();
+        // Private capacity experiment: preserve every emitted byte below.
+        let mut preamble = if options.mode == DomEmitMode::Function {
+            let helpers_len = listed
+                .iter()
+                .map(|helper| helper.name().len() + ": ".len() + helper.alias().len())
+                .sum::<usize>();
+            let hoists_len = if self.hoists.is_empty() {
+                0
+            } else {
+                1 + self
+                    .hoists
+                    .iter()
+                    .enumerate()
+                    .map(|(index, rhs)| {
+                        "const _hoisted_".len()
+                            + (index + 1).ilog10() as usize
+                            + 1
+                            + " = ".len()
+                            + rhs.len()
+                            + 1
+                    })
+                    .sum::<usize>()
+            };
+            String::with_capacity(
+                "const { ".len()
+                    + helpers_len
+                    + (listed.len() - 1) * ", ".len()
+                    + " } = ".len()
+                    + options.runtime_global_name.len()
+                    + 1
+                    + hoists_len,
+            )
+        } else {
+            String::default()
+        };
         match options.mode {
             DomEmitMode::Function => {
                 preamble.push_str("const { ");
