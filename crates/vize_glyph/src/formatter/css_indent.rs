@@ -28,6 +28,11 @@ pub(super) fn kept_body(content: &str, newline: &str) -> String {
         .and_then(|blank| blank.rfind(['\n', '\r']))
         .map_or(0, |terminator| terminator + 1);
     let body = content.get(start..).unwrap_or_default().trim_end();
+    // The first line starts outside every token. If it is already at column
+    // zero, no line can share a removable prefix, so ownership is irrelevant.
+    if !body.starts_with([' ', '\t']) {
+        return unrebased_body(body, newline);
+    }
     let mut shared: Option<&str> = None;
     for line in CssIndentLines::new(body) {
         let text = line.text().trim_start_matches([' ', '\t']);
@@ -41,9 +46,15 @@ pub(super) fn kept_body(content: &str, newline: &str) -> String {
                     .count();
                 shared.get(..common).unwrap_or_default()
             }));
+            if shared == Some("") {
+                break;
+            }
         }
     }
     let shared = shared.unwrap_or_default();
+    if shared.is_empty() {
+        return unrebased_body(body, newline);
+    }
     let mut output = String::with_capacity(body.len());
     for (index, line) in CssIndentLines::new(body).enumerate() {
         if index > 0 {
@@ -54,6 +65,20 @@ pub(super) fn kept_body(content: &str, newline: &str) -> String {
         } else {
             output.push_str(line.text().strip_prefix(shared).unwrap_or(line.text()));
         }
+    }
+    output
+}
+
+fn unrebased_body(body: &str, newline: &str) -> String {
+    let mut output = String::with_capacity(body.len());
+    let lines = body
+        .split('\n')
+        .flat_map(|line| line.strip_suffix('\r').unwrap_or(line).split('\r'));
+    for (index, line) in lines.enumerate() {
+        if index > 0 {
+            output.push_str(newline);
+        }
+        output.push_str(line);
     }
     output
 }
