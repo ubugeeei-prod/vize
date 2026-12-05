@@ -1,0 +1,8 @@
+{
+  "schema": "vize.snapshot-source-text.protocol7-independent.v1",
+  "authority": "microsoft/TypeScript@d6c4afddb2c55f4a9dea7b59293a99a8fdea1799",
+  "construction": "independently authored minimum valid text-root envelope; not a native capture",
+  "file": "/workspace/Ünicode #.ts",
+  "text": "/*🧭é日本語*/\r\nexport const x = 1; export const y = 2; ",
+  "sha256": "18c70873c2ed585591d748375e5344fd337108d2c48f60232d90e37964429387"
+}
