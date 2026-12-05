@@ -91,6 +91,14 @@ records all registry advisory matches, including development tools and fixed
 compatibility oracles. Its successful collection does not mean dependencies are
 healthy; triage the raw paths and source receipts before proposing changes.
 
+The [source selector](../../tools/support/compat/github/plan-source-checks.ts)
+classifies the exact cost/health/inventory reporting commands and their owned
+workflows as tooling inputs. Their [boundary tests](../../tests/tooling/observability-source-scope.test.ts)
+retain the compiler baseline, reporting regressions and all mixed product
+consumers. New helpers, shared workflow inputs and release gates keep conservative
+selection; extending the reporting set requires reviewing its import and product
+consumer boundaries.
+
 Keep token permissions at the job's minimum, pin external actions to immutable
 commits, and disable checkout credentials for read-only checkouts. Inspect changes
 to `pull_request_target`, `workflow_run`, artifact ingestion, publication credentials
@@ -104,6 +112,8 @@ for vulnerabilities; keep sensitive findings out of public operational reports.
   still publish its overview when one failed run's job detail is unavailable.
 - Added offline regression tests for aggregation, pagination, API retry behavior
   and refusing incomplete cost samples.
+- Scoped exact reporting inputs to tooling validation and added subprocess CLI
+  tests for immutable-attempt receipts, failed collection and read-only health reports.
 - Preserved unknown health states and unresolved incidents until an observed recovery.
 - Moved Rust formatting and fast JavaScript checks to hosted runners while
   retaining full native qualification and the original execution contracts.
