@@ -81,13 +81,19 @@
           "sha256": "ea0cd3c0d484b6699ff2e51094a5a04bc9f460df3e5d87277c764d8885659d2f",
           "supersedesSha256": "5ebc501d34723565b01309f47875a360883429c579a67aa3689dbfd4178dfc77",
           "issue": "https://github.com/ubugeeei-prod/vize/issues/9455"
+        },
+        {
+          "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/slot-fallback-vnode.scalar-text-11610.expected.json",
+          "sha256": "01f5dd9506f0a9f035fe006dfd1a77325b3a4f026aa55b2b08a39ada651cf77d",
+          "supersedesSha256": "ea0cd3c0d484b6699ff2e51094a5a04bc9f460df3e5d87277c764d8885659d2f",
+          "issue": "https://github.com/ubugeeei-prod/vize/issues/11610"
         }
       ],
       "currentReference": {
-        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/slot-fallback-vnode.scalar-text-11610.expected.json",
-        "sha256": "01f5dd9506f0a9f035fe006dfd1a77325b3a4f026aa55b2b08a39ada651cf77d",
-        "supersedesSha256": "ea0cd3c0d484b6699ff2e51094a5a04bc9f460df3e5d87277c764d8885659d2f",
-        "issue": "https://github.com/ubugeeei-prod/vize/issues/11610"
+        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/slot-fallback-vnode.slot-scope-14442.expected.json",
+        "sha256": "698315a190c6d14465c957b274cbc08982b0640a3d8028437dec8dd8fc0b4fa1",
+        "supersedesSha256": "01f5dd9506f0a9f035fe006dfd1a77325b3a4f026aa55b2b08a39ada651cf77d",
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14442"
       },
       "historicalObservation": {
         "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/capture-c2451/first.stdout.json",
@@ -139,10 +145,10 @@
         "sha256": "84b813f65e6423494a52f2bdee1fa1a6a36562dd6ed3e11e90629db9a05d69b7"
       },
       "currentReference": {
-        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/component-slot-props.scalar-text-11610.expected.json",
-        "sha256": "4d7022bb5c3225295069b0576070ec5ae25ff607f9563795fa3b989f9904f018",
-        "supersedesSha256": "84b813f65e6423494a52f2bdee1fa1a6a36562dd6ed3e11e90629db9a05d69b7",
-        "issue": "https://github.com/ubugeeei-prod/vize/issues/11610"
+        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/component-slot-props.slot-scope-14442.expected.json",
+        "sha256": "8a7369399cc03256683e9d0ab4bcb6a2e2882a1df7e03c5eb220f1ae39068bb0",
+        "supersedesSha256": "4d7022bb5c3225295069b0576070ec5ae25ff607f9563795fa3b989f9904f018",
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14442"
       },
       "historicalObservation": {
         "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/capture-c2451/first.stdout.json",
@@ -170,7 +176,15 @@
       "comparison": {
         "contract": "compiler-complete-public-ssr-result-v1",
         "requiredFacets": ["code", "preamble", "map", "diagnostics"]
-      }
+      },
+      "referenceHistory": [
+        {
+          "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/component-slot-props.scalar-text-11610.expected.json",
+          "sha256": "4d7022bb5c3225295069b0576070ec5ae25ff607f9563795fa3b989f9904f018",
+          "supersedesSha256": "84b813f65e6423494a52f2bdee1fa1a6a36562dd6ed3e11e90629db9a05d69b7",
+          "issue": "https://github.com/ubugeeei-prod/vize/issues/11610"
+        }
+      ]
     },
     {
       "id": "compiler/ssr/named-scoped-slot",
@@ -194,10 +208,10 @@
         "sha256": "898551035bded41371b19a0361b7fdff76fb62d3764e420e09ff5f0d698ceb31"
       },
       "currentReference": {
-        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/named-scoped-slot.scalar-text-11610.expected.json",
-        "sha256": "c12a182c03edafc219522b1a3c475d2d56509a13a0d543664cfc5fd4fcf1c868",
-        "supersedesSha256": "898551035bded41371b19a0361b7fdff76fb62d3764e420e09ff5f0d698ceb31",
-        "issue": "https://github.com/ubugeeei-prod/vize/issues/11610"
+        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/named-scoped-slot.slot-scope-14442.expected.json",
+        "sha256": "75a15e21397eaf84bd1aa5e541fad888eb6ae0105868e68a3300a3f44999321d",
+        "supersedesSha256": "c12a182c03edafc219522b1a3c475d2d56509a13a0d543664cfc5fd4fcf1c868",
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14442"
       },
       "historicalObservation": {
         "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/capture-c2451/first.stdout.json",
@@ -225,7 +239,15 @@
       "comparison": {
         "contract": "compiler-complete-public-ssr-result-v1",
         "requiredFacets": ["code", "preamble", "map", "diagnostics"]
-      }
+      },
+      "referenceHistory": [
+        {
+          "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/named-scoped-slot.scalar-text-11610.expected.json",
+          "sha256": "c12a182c03edafc219522b1a3c475d2d56509a13a0d543664cfc5fd4fcf1c868",
+          "supersedesSha256": "898551035bded41371b19a0361b7fdff76fb62d3764e420e09ff5f0d698ceb31",
+          "issue": "https://github.com/ubugeeei-prod/vize/issues/11610"
+        }
+      ]
     },
     {
       "id": "compiler/ssr/component-lone-spread",

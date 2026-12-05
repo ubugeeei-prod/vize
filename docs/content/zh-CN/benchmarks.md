@@ -21,7 +21,7 @@ description: "查看 Vize 在哪些任务中节省时间，在哪些任务中仍
 
 [Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [源代码提交](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [原始 JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
-Linux 各行将记录的 Vize 最大并行配置与现有工具的默认或单线程配置比较。完整快照还包含单线程和 worker 配置。可移植编译任务对两种工具均使用单线程顺序循环。
+编译、lint 和格式化使用记录中的单线程配置。lint 比较 ESLint Vue recommended API 与 Vize ecosystem CLI，包含记录中的规则排除；规则集和启动边界不同。构建保留记录中的配置：Vite 一次预编译全部输入，而非使用默认分块。完整快照保留并行扩展和全部配置。可移植编译对两种工具均使用单线程顺序循环。
 
 每项任务的耗时，越短越快。条形宽度在每行内单独归一化。
 
@@ -29,11 +29,11 @@ Linux 各行将记录的 Vize 最大并行配置与现有工具的默认或单�
 
 | 任务                                             | 文件数 | 现有工具               | 现有工具耗时 | Vize 耗时 | 比较                                       |
 | ------------------------------------------------ | ------ | ---------------------- | ------------ | --------- | ------------------------------------------ |
-| SFC 编译                                         | 15,000 | @vue/compiler-sfc (1T) | 15.78s       | 340.4ms   | 46.3× 更快                                 |
-| 大型 SFC 编译                                    | 1      | @vue/compiler-sfc (1T) | 173.8ms      | 31.4ms    | 5.5× 更快                                  |
+| SFC 编译                                         | 15,000 | @vue/compiler-sfc (1T) | 15.78s       | 3.22s     | 4.9× 更快                                  |
+| 大型 SFC 编译                                    | 1      | @vue/compiler-sfc (1T) | 173.8ms      | 34.0ms    | 5.1× 更快                                  |
 | 大型 SFC 类型检查                                | 1      | vue-tsc                | 2.75s        | 429.1ms   | 6.4× 更快                                  |
-| Lint                                             | 15,000 | eslint-plugin-vue (1T) | 96.52s       | 440.9ms   | 218.9× 更快                                |
-| 格式化                                           | 15,000 | Prettier CLI           | 140.11s      | 1.05s     | 133.7× 更快                                |
+| Lint                                             | 15,000 | eslint-plugin-vue (1T) | 96.52s       | 6.17s     | 15.6× 更快                                 |
+| 格式化                                           | 15,000 | Prettier CLI           | 140.11s      | 3.94s     | 35.6× 更快                                 |
 | 类型检查                                         | 500    | vue-tsc                | 7.20s        | 498.5ms   | 诊断结果不一致，不可比较 (450 vs 0 条诊断) |
 | Vite 构建                                        | 1,000  | @vitejs/plugin-vue     | 1.27s        | 473.3ms   | 2.7× 更快                                  |
 | Vite dev：服务器启动                             | 1,000  | @vitejs/plugin-vue     | 115.4ms      | 101.6ms   | 1.1× 更快                                  |

@@ -1,10 +1,13 @@
 //! Plain HTML element SSR emission and element-only directives.
 
-use super::props::{is_static_named_prop, merge_prop_values, quoted_js_string};
+use super::props::{
+    is_static_named_prop, is_textarea_content_value, merge_prop_values, quoted_js_string,
+};
 use super::{
     ElementNode, ExpressionNode, PropNode, RuntimeHelper, SsrCodegenContext, String,
     ToCompactString, cstr, escape_html_attr,
 };
+use crate::codegen::helpers::escape_html;
 
 mod input_model;
 
@@ -35,6 +38,10 @@ impl<'a> SsrCodegenContext<'a> {
             self.push_string_part_static(scope_id);
         }
 
+        if self.with_slot_scope_id {
+            self.push_string_part_dynamic("_scopeId");
+        }
+
         // `<option>` inside a `<select v-model>` ancestor needs a runtime
         // `selected` injection using the first authored static or bound value.
         if *tag == "option"
@@ -59,24 +66,33 @@ impl<'a> SsrCodegenContext<'a> {
 
         self.push_string_part_static(">");
 
+        // A `<textarea>` renders its `value` as text content, as Vue's
+        // `ssrTransformElement` does: the authored children are dropped.
+        let textarea_value = (*tag == "textarea")
+            .then(|| self.get_element_attr_value(el, "value"))
+            .flatten();
         if let Some(content) = owned_content {
             self.push_string_part_dynamic(&content);
         } else if let Some(exp) = crate::get_v_html_exp(el) {
             let exp = self.expression_to_string(exp);
             self.push_string_part_dynamic(&cstr!("({exp}) ?? ''"));
+        } else if let Some(value) = textarea_value {
+            self.push_string_part_static(&escape_html(&value));
         } else if let Some(exp) = crate::get_v_text_exp(el) {
             self.use_ssr_helper(RuntimeHelper::SsrInterpolate);
             let exp = self.expression_to_string(exp);
             self.push_string_part_dynamic(&cstr!("_ssrInterpolate({exp})"));
         } else if *tag == "textarea"
-            && let Some(exp) = crate::get_v_model_exp(el)
+            && let Some(exp) = self
+                .get_dynamic_bind_exp(el, "value")
+                .or_else(|| crate::get_v_model_exp(el).map(|exp| self.expression_to_string(exp)))
         {
-            // SSR `<textarea v-model>` renders the bound value as escaped
-            // text content (matching `@vue/server-renderer`). The earlier
-            // path emitted `<textarea></textarea>` with no content, so the
-            // initial value was lost and hydration mismatched. (#962)
+            // SSR `<textarea :value>` / `<textarea v-model>` renders the
+            // bound value as escaped text content (matching
+            // `@vue/server-renderer`). The earlier path emitted
+            // `<textarea></textarea>` with no content, so the initial value
+            // was lost and hydration mismatched. (#962)
             self.use_ssr_helper(RuntimeHelper::SsrInterpolate);
-            let exp = self.expression_to_string(exp);
             self.push_string_part_dynamic(&cstr!("_ssrInterpolate({exp})"));
         } else if *tag == "select"
             && let Some(exp) = crate::get_v_model_exp(el)
@@ -115,6 +131,9 @@ impl<'a> SsrCodegenContext<'a> {
                 && (is_static_named_prop(prop, "true-value")
                     || is_static_named_prop(prop, "false-value"))
             {
+                continue;
+            }
+            if el.tag == "textarea" && is_textarea_content_value(prop) {
                 continue;
             }
             match prop {

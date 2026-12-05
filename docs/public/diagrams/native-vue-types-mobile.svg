@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="820" viewBox="0 0 480 820" role="img" aria-labelledby="title desc">
+  <title id="title">Vue source. Native type checking.</title>
+  <desc id="desc">Vize's Rust Content Mapper supplies virtual TypeScript and source maps to tsrs or TypeScript 7.1. Diagnostics return to authored Vue source. Editor support depends on the host.</desc>
+  <style>
+    :root{--paper:#f4f1e9;--ink:#121212;--muted:#5a5750;--rule:#c6c2b6}
+    .paper{fill:var(--paper)}.rule{fill:none;stroke:var(--rule)}.flow{fill:none;stroke:var(--ink);stroke-width:1.5}
+    text{font-family:'Helvetica Neue',Helvetica,Arial,system-ui,sans-serif;fill:var(--ink)}
+    .headline{font-size:34px;font-weight:600;letter-spacing:-1px}.label{font-size:24px;font-weight:600;letter-spacing:-.4px}.body{font-size:19px;fill:var(--muted)}.meta{font:13px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.5px;fill:var(--muted)}
+    @media(prefers-color-scheme:dark){:root{--paper:#141414;--ink:#e8e4dc;--muted:#aba79e;--rule:#4b4942}}
+  </style>
+  <rect class="paper" width="480" height="820"/>
+  <path class="rule" d="M24 24.5H456M24 795.5H456"/>
+  <text class="meta" x="24" y="50">VIZE CONTENT MAPPER</text>
+  <text class="headline" x="24" y="96">Vue source.</text><text class="headline" x="24" y="136">Native type checking.</text>
+  <rect class="rule" x="32.5" y="174.5" width="423" height="125"/>
+  <text class="label" x="52" y="211">Your .vue files</text><text class="body" x="52" y="244">Script + template · your tsconfig</text><text class="body" x="52" y="275">Props · slots · events</text>
+  <path class="flow" d="M244 300v30m-5-6 5 6 5-6"/>
+  <rect class="rule" x="32.5" y="332.5" width="423" height="145"/>
+  <text class="label" x="52" y="372">Vize Content Mapper</text><text class="meta" x="52" y="398">RUST</text><text class="body" x="52" y="430">Virtual TypeScript</text><text class="body" x="52" y="459">Authored-source mappings</text>
+  <path class="flow" d="M244 478v30m-5-6 5 6 5-6"/>
+  <rect class="rule" x="32.5" y="510.5" width="423" height="145"/>
+  <text class="label" x="52" y="548">tsrs</text><text class="body" x="52" y="580">or TypeScript 7.1+</text><text class="body" x="52" y="610">Native type checking</text><text class="body" x="52" y="639">Same mapper configuration</text>
+  <path class="flow" d="M244 656v34H12V237h18m-6-5 6 5-6 5"/>
+  <text class="body" x="244" y="725" text-anchor="middle">Diagnostics at your Vue source</text>
+  <text class="meta" x="24" y="765">EDITOR SUPPORT DEPENDS ON THE HOST</text>
+</svg>

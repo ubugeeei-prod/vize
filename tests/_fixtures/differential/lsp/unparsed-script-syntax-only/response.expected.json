@@ -1,0 +1,14 @@
+[
+  {
+    "startLine": 10,
+    "endLine": 11,
+    "kind": "region",
+    "collapsedText": "template"
+  },
+  {
+    "startLine": 0,
+    "endLine": 7,
+    "kind": "region",
+    "collapsedText": "script setup"
+  }
+]

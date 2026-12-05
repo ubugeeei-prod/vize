@@ -66,7 +66,7 @@ function permitted(
 test("every initial registry writer requires the fresh post-build admission barrier", () => {
   const barrier = release.jobs["publication-quota"];
   assert.ok(barrier);
-  assert.deepEqual(barrier.needs, ["version", "tag"]);
+  assert.deepEqual(barrier.needs, ["version", "tag", "dependency-audit"]);
   assert.equal(barrier.permissions?.["id-token"], undefined);
   for (const id of publishers) {
     const job = release.jobs[id];

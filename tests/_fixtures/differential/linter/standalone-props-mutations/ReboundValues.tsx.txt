@@ -1,0 +1,2 @@
+import { defineComponent } from 'vue'
+export default defineComponent({ props: { open: Boolean, state: Object }, setup({ open, state }) { open = false; state = { count: 0 }; return () => <button /> } })

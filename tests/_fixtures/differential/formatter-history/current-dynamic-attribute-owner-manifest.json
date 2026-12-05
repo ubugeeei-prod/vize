@@ -1,0 +1,43 @@
+{
+  "schema": "vize.formatter-history-fixtures",
+  "version": 1,
+  "issue": 6882,
+  "source": {
+    "revision": "4146c3f682bdb798d6d6b2ac94bdd85346b07706",
+    "formatterSourceTree": "7717ad7cfe6a0f784f921fccb64e439f5136ae88",
+    "cargoLockSha256": "4a14a7573c5feff07aaf0fbb289be93f0c7b25b997762e90bdbc39fa88fac947"
+  },
+  "execution": "not run; Actions pending",
+  "commonCorpusRegistration": "formatter-public-api-v1; Actions pending",
+  "nativeHandled": 0,
+  "cases": [
+    {
+      "id": "prepared/template-current-dynamic-attribute-barriers",
+      "kind": "VueTemplate",
+      "api": "format_template",
+      "profile": "default",
+      "input": {
+        "path": "tests/_fixtures/differential/formatter-history/prepared-inputs/template-current-dynamic-attribute-barriers/input.vue.txt",
+        "sha256": "38eaecf66f0bc5b5d956462ea8d8736f30250e30e2a3197f05cd9f90a9f68b9c"
+      },
+      "expected": {
+        "path": "crates/vize_glyph/tests/snapshots/history_template_dynamic_attribute_barriers.snap.txt",
+        "sha256": "d6868cfb14bfff2055bc7f7a46cbce7e6e37ed3de30953ca67ae396f59a36a10"
+      },
+      "witness": {
+        "path": "crates/vize_glyph/tests/template_runtime_semantics.rs",
+        "sourceSha256": "b9cd9ba15906129219c344034b95d061eadcc6f19015c7f9d00c6509d44b85c4",
+        "function": "runtime_bindings_and_custom_directives_remain_in_authored_order"
+      },
+      "reference": "current-public-api-output",
+      "commonCorpusRegistration": "formatter-public-api-v1; Actions pending",
+      "native": "unsupported",
+      "options": {
+        "base": "FormatOptions::default()",
+        "userOverrides": {},
+        "internalOverrides": {}
+      },
+      "originalInputWitnesses": []
+    }
+  ]
+}

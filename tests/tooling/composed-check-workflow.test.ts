@@ -7,6 +7,8 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
 import { parse } from "yaml";
+import { declarationEvidenceBefore } from "./support/declaration-evidence-successor.ts";
+import { sourceRunnerChanges } from "./support/source-validation-runners.ts";
 
 const root = new URL("../../", import.meta.url);
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -17,6 +19,37 @@ const body = readFileSync(
 const ledger = JSON.parse(body);
 const workflow = (name: string) =>
   parse(readFileSync(new URL(".github/workflows/" + name, root), "utf8"));
+
+/** Restore authenticated resource selectors and evidence transport before frozen digests. */
+function producerBefore(name: string, id: string, producer: Record<string, unknown>) {
+  if (name === "pr-rust-products.yml" && id === "pr-rust-shard")
+    return declarationEvidenceBefore(producer);
+  if (name === "check.yml" && (id === "fmt-rust" || id === "check-js")) {
+    const allocation = sourceRunnerChanges.find(
+      (row) => row.workflow === ".github/workflows/check.yml" && row.job === id,
+    );
+    assert.ok(allocation);
+    const original = structuredClone(producer);
+    assert.equal(original["runs-on"], allocation.after);
+    original["runs-on"] = "blacksmith-16vcpu-ubuntu-2404";
+    return original;
+  }
+  if (name !== "pr-rust-products.yml" || id !== "rust-feature-tests") return producer;
+  const original = structuredClone(producer);
+  assert.equal(
+    original["runs-on"],
+    "${{ matrix.rows == 'windows-project-paths' && matrix.runner == 'blacksmith-32vcpu-windows-2025' && 'windows-2025' || matrix.runner == 'blacksmith-32vcpu-ubuntu-2404' && 'blacksmith-16vcpu-ubuntu-2404' || matrix.runner }}",
+  );
+  const env = original.env as Record<string, unknown>;
+  assert.equal(
+    env.CARGO_BUILD_JOBS,
+    "${{ matrix.rows == 'windows-project-paths' && matrix.runner == 'blacksmith-32vcpu-windows-2025' && '4' || '24' }}",
+  );
+  original["runs-on"] =
+    "${{ matrix.runner == 'blacksmith-32vcpu-ubuntu-2404' && 'blacksmith-16vcpu-ubuntu-2404' || matrix.runner }}";
+  env.CARGO_BUILD_JOBS = "24";
+  return original;
+}
 
 test("report consolidation retains every complete producer and workflow input contract", () => {
   assert.equal(
@@ -33,7 +66,7 @@ test("report consolidation retains every complete producer and workflow input co
     assert.equal(Object.hasOwn(jobs, snapshot.retired), false, snapshot.retired);
     assert.deepEqual(Object.keys(jobs).sort(), Object.keys(snapshot.producers).sort(), name);
     for (const [id, digest] of Object.entries(snapshot.producers))
-      assert.equal(hash(jobs[id]), digest, `${name}/${id}`);
+      assert.equal(hash(producerBefore(name, id, jobs[id])), digest, `${name}/${id}`);
     const currentCall = header.on.workflow_call;
     assert.ok(currentCall.outputs);
     delete currentCall.outputs;
@@ -51,7 +84,51 @@ test("report consolidation retains every complete producer and workflow input co
     Object.keys(ledger.checkJobs).sort(),
   );
   for (const [id, digest] of Object.entries(ledger.checkJobs))
-    assert.equal(hash(check.jobs[id]), digest, id);
+    assert.equal(hash(producerBefore("check.yml", id, check.jobs[id])), digest, id);
+});
+
+test("resource restoration refuses unreviewed selectors and retains unrelated producer mutations", () => {
+  for (const id of ["fmt-rust", "check-js"]) {
+    const live = workflow("check.yml").jobs[id];
+    assert.throws(
+      () => producerBefore("check.yml", id, { ...live, "runs-on": "unreviewed-runner" }),
+      assert.AssertionError,
+    );
+    for (const key of ["condition", "command", "budget"] as const) {
+      const changed = structuredClone(live);
+      if (key === "condition") changed.if = "${{ false }}";
+      else if (key === "budget") changed["timeout-minutes"] = 1;
+      else changed.steps.at(-1).run = "echo unreviewed";
+      assert.notEqual(hash(producerBefore("check.yml", id, changed)), ledger.checkJobs[id]);
+    }
+  }
+  const formatter = structuredClone(workflow("check.yml").jobs["fmt-rust"]);
+  formatter.steps.find((step: { uses?: string }) =>
+    step.uses?.startsWith("dtolnay/rust-toolchain@"),
+  )!.with.toolchain = "unreviewed-toolchain";
+  assert.notEqual(
+    hash(producerBefore("check.yml", "fmt-rust", formatter)),
+    ledger.checkJobs["fmt-rust"],
+  );
+  const name = "pr-rust-products.yml";
+  const id = "rust-feature-tests";
+  const live = workflow(name).jobs[id];
+  for (const key of ["runner", "concurrency"] as const) {
+    const changed = structuredClone(live);
+    if (key === "runner") changed["runs-on"] = "windows-2025";
+    else changed.env.CARGO_BUILD_JOBS = "4";
+    assert.throws(() => producerBefore(name, id, changed), assert.AssertionError);
+  }
+  for (const key of ["condition", "command"] as const) {
+    const changed = structuredClone(live);
+    if (key === "condition") changed.if = "${{ false }}";
+    else changed.steps.at(-1).run += " --unreviewed";
+    assert.notEqual(
+      hash(producerBefore(name, id, changed)),
+      ledger.workflows[name].producers[id],
+      "a resource-only inverse must not erase changed workload or execution policy",
+    );
+  }
 });
 
 test("the final report retains its required context, dependencies and complete advisory recipe", () => {

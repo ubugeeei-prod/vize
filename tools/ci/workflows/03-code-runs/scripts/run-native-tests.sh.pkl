@@ -1,0 +1,9 @@
+amends "../../../lib/ShellScript.pkl"
+
+interpreter = "bash"
+commands {
+  #"""
+  set -euo pipefail
+  "$RUNNER_TEMP/code-run-tests" --nocapture
+  """#
+}

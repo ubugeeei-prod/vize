@@ -84,7 +84,7 @@ const TaskBoard = Kanban<Task, Status>;
 const Harness = defineComponent({
   props: {
     boardProps: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
-    log: { type: Array as PropType<string[]>, default: () => [] },
+    onLog: { type: Function as PropType<(entry: string) => void>, default: () => {} },
   },
   setup(props) {
     const board = ref<KanbanBoard<Task, Status>>(initial);
@@ -103,7 +103,7 @@ const Harness = defineComponent({
               board.value = value;
             },
             onMove: (event: KanbanMoveEvent<Task, Status>) =>
-              props.log.push(
+              props.onLog(
                 `${event.cardKey}:${event.from.columnId}${event.from.index}->${event.to.columnId}${event.to.index}`,
               ),
           },
@@ -117,7 +117,9 @@ const Harness = defineComponent({
 });
 
 function mountBoard(props: Record<string, unknown> = {}, log: string[] = []): InteractionHandle {
-  const handle = mountInteraction(Harness, { props: { boardProps: props, log } });
+  const handle = mountInteraction(Harness, {
+    props: { boardProps: props, onLog: (entry: string) => log.push(entry) },
+  });
   handles.push(handle);
   return handle;
 }

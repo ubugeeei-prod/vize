@@ -1,0 +1,7 @@
+const options = { computed: { ordinary() { ordinaryRead() } } }
+function register() {
+  const options = { computed: { local() { localRead() } } }
+  app.component('card', options)
+}
+export const Child = { computed: { child() { childRead() } } }
+export default { components: { Child } }

@@ -28,7 +28,7 @@ fn slot_element_text_is_scalar_through_the_public_sfc_api() {
     assert_eq!(
         result.code.as_str(),
         include_str!(
-            "../../../tests/_fixtures/differential/compiler/ssr-slot-scalar-text-11610/module.expected.txt"
+            "../../../tests/_fixtures/differential/compiler/ssr-slot-scalar-text-11610/module.slot-scope-14442.expected.txt"
         )
     );
 }

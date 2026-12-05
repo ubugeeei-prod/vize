@@ -199,3 +199,65 @@ export default {
         "component instance should use the private deferred props alias:\n{code}"
     );
 }
+
+/// The module-scope props contract of a `<script setup>` projection.
+fn props_contract(script: &str) -> Vec<std::string::String> {
+    let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
+    analyzer.analyze_script_setup(script);
+    let summary = analyzer.finish();
+    generate_virtual_ts_with_offsets(&summary, Some(script), None, 0, 0, &Default::default())
+        .code
+        .lines()
+        .map(str::trim)
+        .filter(|line| {
+            ["export type Props", "type $ResolvedProps", "$props: "]
+                .iter()
+                .any(|head| line.starts_with(head))
+        })
+        .map(Into::into)
+        .collect()
+}
+
+/// `import { Props }` binds the name in every declaration space, exactly like
+/// `import type { Props }`: the contract is declared beside it.
+#[test]
+fn an_import_without_the_type_keyword_owns_the_props_name() {
+    assert_eq!(
+        props_contract("import { Props } from \"./types\";\n\ndefineProps<Props>();\n"),
+        [
+            "type $ResolvedProps = Props;",
+            "$props: $ResolvedProps;",
+            "$props: $ResolvedProps;",
+        ]
+    );
+}
+
+#[test]
+fn a_value_import_named_props_keeps_the_macro_contract() {
+    assert_eq!(
+        props_contract(
+            "import { Props } from \"./types\";\n\ndefineProps<{ step: number }>();\nvoid Props;\n"
+        ),
+        [
+            "type $ResolvedProps = { step: number };",
+            "$props: $ResolvedProps;",
+            "$props: $ResolvedProps;",
+        ]
+    );
+}
+
+/// An imported `Props` the macros never name is still the SFC's own binding:
+/// a component without props declares an empty contract beside it.
+#[test]
+fn an_imported_props_name_is_not_redeclared_without_props_macros() {
+    assert_eq!(
+        props_contract(
+            "import type { Props } from \"./types\";\n\nconst preset: Props = { label: \"a\" };\nvoid preset;\n"
+        ),
+        [
+            "type $ResolvedProps = {};",
+            "$props: $ResolvedProps;",
+            "$props: $ResolvedProps;",
+        ]
+    );
+}

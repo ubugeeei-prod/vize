@@ -29,6 +29,15 @@ fn three_history_fixes_preserve_complete_ssr_outputs() {
         ],
         &expected["options"],
     );
+    let scoped = text_history::read_slot_scope(
+        include_str!("fixtures/slot-scope-14442/fix-history.expected.json"),
+        &[
+            "keyed-slot-conditional",
+            "keyed-slot-fallback",
+            "keyed-slot-single-element",
+        ],
+        &expected["options"],
+    );
     let cases = expected
         .get("cases")
         .and_then(Value::as_array)
@@ -43,9 +52,13 @@ fn three_history_fixes_preserve_complete_ssr_outputs() {
         assert_eq!(
             fixtures::observe(source).expect("serialize complete output"),
             text_history::output(
-                &current,
+                &scoped,
                 id,
-                expected.get("output").expect("captured output")
+                text_history::output(
+                    &current,
+                    id,
+                    expected.get("output").expect("captured output")
+                )
             )
             .clone(),
             "complete SSR output changed for {id}"
