@@ -68,6 +68,7 @@ pub(super) fn find_prop_mutations<'a>(
         source,
         scoping,
         prop_symbols: &prop_symbols,
+        parameter_rebindings_are_local: false,
         mutations: Vec::new(),
     };
     collector.visit_program(program);
@@ -96,6 +97,7 @@ pub(super) fn find_setup_parameter_mutations(
         source,
         scoping,
         prop_symbols: &prop_symbols,
+        parameter_rebindings_are_local: true,
         mutations: Vec::new(),
     };
     if let Some(body) = &function.body {
@@ -303,11 +305,24 @@ struct MutationCollector<'s> {
     source: &'s str,
     scoping: &'s Scoping,
     prop_symbols: &'s FxHashMap<SymbolId, PropBindingKind>,
+    parameter_rebindings_are_local: bool,
     mutations: Vec<ScriptPropMutation>,
 }
 
 impl MutationCollector<'_> {
     fn record_assignment(&mut self, target: &SimpleAssignmentTarget<'_>, mutation_span: Span) {
+        // A normal setup parameter can be rebound without writing through the
+        // props object. Compiler-macro destructuring keeps its readonly policy.
+        if self.parameter_rebindings_are_local
+            && (matches!(
+                target,
+                SimpleAssignmentTarget::AssignmentTargetIdentifier(_)
+            ) || target.get_expression().is_some_and(|expression| {
+                matches!(expression.get_inner_expression(), Expression::Identifier(_))
+            }))
+        {
+            return;
+        }
         let Some(reference) = target_reference(target) else {
             return;
         };

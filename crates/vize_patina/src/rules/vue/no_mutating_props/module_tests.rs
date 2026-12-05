@@ -113,6 +113,8 @@ fn bare_configs_foreign_factories_and_shadowed_props_are_clean() {
         (fixture!("NonVueSetup.tsx.txt"), "Foreign.tsx"),
         (fixture!("ShadowedProps.tsx.txt"), "Shadowed.tsx"),
         (fixture!("SameNameLocal.tsx.txt"), "Local.tsx"),
+        (fixture!("ReboundProps.tsx.txt"), "ReboundProps.tsx"),
+        (fixture!("ReboundValues.tsx.txt"), "ReboundValues.tsx"),
     ] {
         assert_eq!(
             packet(&tsx(&configured(false), source, filename)),
@@ -173,5 +175,32 @@ fn ordinary_script_callbacks_do_not_run_for_a_same_named_metadata_only_rule() {
             "Namesake.tsx"
         )),
         expected("Namesake.tsx", vec![])
+    );
+}
+
+#[test]
+fn compiler_macro_destructuring_keeps_its_distinct_readonly_policy() {
+    let source = "<script setup>const { open } = defineProps(['open']); open = false;</script>";
+    let mut diagnostic = finding(source, "open = false", "open");
+    diagnostic["message"] = json!("Unexpected mutation of prop 'open' in <script setup>");
+    assert_eq!(
+        packet(&configured(false).lint_sfc(source, "Macro.vue")),
+        expected("Macro.vue", vec![diagnostic])
+    );
+}
+
+#[test]
+fn destructured_object_members_still_follow_the_configured_shallow_policy() {
+    let source = fixture!("DestructuredDeep.tsx.txt");
+    assert_eq!(
+        packet(&tsx(&configured(false), source, "Destructured.tsx")),
+        expected(
+            "Destructured.tsx",
+            vec![finding(source, "state.count++", "state.count")]
+        )
+    );
+    assert_eq!(
+        packet(&tsx(&configured(true), source, "Destructured.tsx")),
+        expected("Destructured.tsx", vec![])
     );
 }

@@ -27169,6 +27169,21 @@
             "path": "vite.config.mjs",
             "role": "rule-options",
             "sha256": "2906d5edf2dc2e1cea399e7bd252577c9d15384e1d4e4cf91123bd3847c4194b"
+          },
+          {
+            "path": "ReboundProps.tsx.txt",
+            "role": "ordinary-parameter-rebinding-control",
+            "sha256": "72f1d2917fd14b4be90316cd8f69a96fcb17af1f90b03a41ed446551f55fc643"
+          },
+          {
+            "path": "ReboundValues.tsx.txt",
+            "role": "ordinary-parameter-rebinding-control",
+            "sha256": "f0967403920a212b6fd567f5f7d203492be90562e377390f50919614b775a1f4"
+          },
+          {
+            "path": "DestructuredDeep.tsx.txt",
+            "role": "destructured-member-mutation-control",
+            "sha256": "45fe0b88bff8eb0871a73ffbc05e3d4935e2d56b4ea3bb382fb51d16632bc661"
           }
         ]
       },
