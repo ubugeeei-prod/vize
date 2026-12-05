@@ -27214,6 +27214,16 @@
             "path": "RestDeep.tsx.txt",
             "role": "ordinary-setup-rest-ownership-control",
             "sha256": "ae87c13a7c2c6cbba5d9e21a7c2fb7a4641bb305aa8c5a0842f6ac3fcdcf6ab3"
+          },
+          {
+            "path": "ArrayMutation.ts.txt",
+            "role": "array-mutation-and-parent-callback-controls",
+            "sha256": "cceebc089924010f4abe38c13e470ab6a0b94ac909fb54a574d0c03288da1cbc"
+          },
+          {
+            "path": "CallbackSink.ts.txt",
+            "role": "array-mutation-and-parent-callback-controls",
+            "sha256": "e38dde1c8477d7e10f6aff4034077b00ba6d243013da2f0ff239315001c31cef"
           }
         ]
       },

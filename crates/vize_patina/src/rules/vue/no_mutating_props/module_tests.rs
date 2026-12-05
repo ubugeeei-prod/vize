@@ -246,3 +246,23 @@ fn setup_rest_copies_keep_shared_nested_values_and_shallow_policy() {
         expected("Rest.vue", vec![])
     );
 }
+
+#[test]
+fn array_prop_mutations_remain_checked_and_parent_owned_callbacks_are_clean() {
+    let source = fixture!("ArrayMutation.ts.txt");
+    assert_eq!(
+        packet(&configured(false).lint_script(source, "Array.ts")),
+        expected(
+            "Array.ts",
+            vec![finding(source, "props.log.push('entry')", "props.log")]
+        )
+    );
+    assert_eq!(
+        packet(&configured(true).lint_script(source, "Array.ts")),
+        expected("Array.ts", vec![])
+    );
+    assert_eq!(
+        packet(&configured(false).lint_script(fixture!("CallbackSink.ts.txt"), "Callback.ts")),
+        expected("Callback.ts", vec![])
+    );
+}
