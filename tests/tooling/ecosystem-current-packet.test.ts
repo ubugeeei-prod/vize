@@ -248,7 +248,7 @@ test("ecosystem retains untouched raw output/programs/provider context before wh
     let closed: Parameters<Parameters<typeof withCurrentEcosystemPacket>[3]>[0] | undefined;
     withOffline(s, (context, compare) => {
       closed = context;
-      context.assertCurrent(compare());
+      context.assertSnapshot(compare());
     });
     assert.equal(
       sha256(
@@ -267,7 +267,7 @@ test("ecosystem retains untouched raw output/programs/provider context before wh
       ),
       "no process-global cache environment mutation",
     );
-    assert.throws(() => closed!.assertCurrent(closed!.expectedText), /closed context/);
+    assert.throws(() => closed!.assertSnapshot(closed!.expectedText), /closed context/);
     const base = path.join(s.root, "target/differential/ecosystem-current-packet");
     const capture = path.join(base, fs.readdirSync(base)[0]);
     const receipt = JSON.parse(fs.readFileSync(path.join(capture, "receipt.json"), "utf8"));
@@ -375,7 +375,7 @@ for (const [name, mutate] of mutations) {
           withOffline(s, (context, compare) => {
             const packet = JSON.parse(compare());
             mutate(packet);
-            context.assertCurrent(JSON.stringify(packet, null, 2) + "\n");
+            context.assertSnapshot(JSON.stringify(packet, null, 2) + "\n");
           }),
         /complete ecosystem packet changed/,
       );
@@ -409,7 +409,7 @@ test("ecosystem rejects a foreign actual program root and repeated process", () 
         withOffline(s, (context, compare) => {
           compare();
           compare();
-          context.assertCurrent(context.expectedText);
+          context.assertSnapshot(context.expectedText);
         }),
       /one process/,
     );
@@ -435,7 +435,7 @@ test("ecosystem rejects cache symlink retarget, input mutation and provider repl
             } else if (changed === "input")
               fs.appendFileSync(path.join(s.app, "src/types.ts"), " ");
             else fs.appendFileSync(s.driver, "\n// replacement");
-            context.assertCurrent(actual);
+            context.assertSnapshot(actual);
           }),
         /symlink|pinned bytes|provider changed/,
       );
@@ -454,7 +454,7 @@ test("ecosystem cannot swallow a whole-comparison failure or bypass the producin
       () =>
         withOffline(s, (context, compare) => {
           compare();
-          assert.throws(() => context.assertCurrent("wrong packet"));
+          assert.throws(() => context.assertSnapshot("wrong packet"));
         }),
       /swallowed comparison/,
     );
@@ -464,7 +464,7 @@ test("ecosystem cannot swallow a whole-comparison failure or bypass the producin
           assert.throws(() =>
             context.spawnSync(process.execPath, args, { cwd: s.app, encoding: "utf8" }),
           );
-          context.assertCurrent(context.expectedText);
+          context.assertSnapshot(context.expectedText);
         }),
       /producing process/,
     );

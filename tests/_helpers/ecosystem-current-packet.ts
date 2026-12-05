@@ -214,7 +214,7 @@ export function withCurrentEcosystemPacket<T extends Receipt, R>(
     expectedSha: string;
     currentReceipt: Omit<T, "emitHelperFiles" | "snapshotSha256"> & Receipt;
     spawnSync: Spawn;
-    assertCurrent(actualText: string): void;
+    assertSnapshot(actualText: string): void;
   }) => R,
   providers: Providers,
 ): R {
@@ -385,7 +385,7 @@ export function withCurrentEcosystemPacket<T extends Receipt, R>(
       expectedSha: context.expectedSha,
       currentReceipt: context.currentReceipt,
       spawnSync: wrapped,
-      assertCurrent(actualText) {
+      assertSnapshot(actualText) {
         verify();
         assert.ok(processValidated, "producing process must complete its guards");
         report.actualText = actualText;

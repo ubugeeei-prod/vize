@@ -271,7 +271,7 @@ describe(`${app.name} check (type checker)`, () => {
           );
         }
 
-        context.assertCurrent(prettyOutput);
+        context.assertSnapshot(prettyOutput);
         assert.equal(
           sha256(prettyOutput),
           currentReceipt.snapshotSha256,
