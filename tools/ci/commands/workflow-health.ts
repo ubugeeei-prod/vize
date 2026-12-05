@@ -3,6 +3,7 @@
 // it once) and comments only when a schedule becomes chronic or recovers.
 import fs from "node:fs";
 
+import { listRunJobs, repositoryFromEnvironment } from "../../support/ci/github-api.ts";
 import {
   buildReport,
   previousChronic,
@@ -27,43 +28,14 @@ interface ApiRun {
   updated_at: string;
   html_url: string;
 }
-interface ApiJob {
-  name: string;
-  conclusion: string | null;
-  steps?: { name: string; conclusion: string | null }[];
-}
 interface ApiIssue {
   number: number;
   body: string | null;
   pull_request?: unknown;
 }
 
-const repository = process.env.GITHUB_REPOSITORY ?? "";
-const token = process.env.GH_TOKEN ?? "";
-if (!/^[\w.-]+\/[\w.-]+$/u.test(repository) || !token) {
-  throw new Error("GITHUB_REPOSITORY and GH_TOKEN are required");
-}
-
-async function api(endpoint: string, method = "GET", body?: unknown): Promise<unknown> {
-  // The runs API answers 502 under load; a GET is safe to repeat.
-  for (let attempt = 1; ; attempt += 1) {
-    const response = await fetch(`https://api.github.com/${endpoint}`, {
-      method,
-      signal: AbortSignal.timeout(30_000),
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-      },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-    if (response.ok) return response.json();
-    if (method !== "GET" || response.status < 500 || attempt === 4) {
-      throw new Error(`GitHub ${response.status}: ${method} ${endpoint}`);
-    }
-    await new Promise((resolve) => setTimeout(resolve, attempt * 2_000));
-  }
-}
+const source = repositoryFromEnvironment();
+const { name: repository, api } = source;
 
 const sourceWarnings: string[] = [];
 
@@ -107,10 +79,14 @@ async function workflowFiles(): Promise<Set<string>> {
 }
 
 async function failedJobs(runId: number): Promise<string[]> {
-  const response = (await api(
-    `repos/${repository}/actions/runs/${runId}/jobs?filter=latest&per_page=100`,
-  )) as { jobs: ApiJob[] };
-  const lines = response.jobs
+  let jobs;
+  try {
+    jobs = await listRunJobs(source, runId);
+  } catch {
+    // The report matters more than one run's detail.
+    return ["job list unavailable"];
+  }
+  const lines = jobs
     .filter((job) => job.conclusion === "failure" || job.conclusion === "timed_out")
     .map((job) => {
       const step = job.steps?.find((entry) => entry.conclusion === "failure")?.name;
