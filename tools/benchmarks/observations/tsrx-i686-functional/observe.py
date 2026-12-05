@@ -14,8 +14,8 @@ from checks import (EXAMPLE, GENERATED, MAPPED_TEST, TARGET, actual_compiler, ac
 
 BASE = '70d043ca33307ce285157ed39a3f9ddc9bd62e4f'
 BASE_TREE = '758a0cbd41dbd82a67a58f3e24507a928c757430'
-HEAD = 'e00ca5693f604ca3b3e29460f73bba46ae5d4970'
-HEAD_TREE = 'd6d86317f3cb8499698140e022634d839c294982'
+HEAD = '672d7ef45ce3ce585748cf3bd45c4ec54112f48b'
+HEAD_TREE = '2a5f045ba5f169e59d4c1b72d3e9209cb986dca2'
 OBSERVER_HASH = 'a69885081228b94183bcce4213a9f4837038637779d0f9b3a5184cac5b80e6ba'
 ALLOCATOR_HASH = 'f5b126d4dc54a930e7b0c1877934887b2df5cab6cdb9f625bef9e4d22ba25e59'
 INPUT_HASH = '2a324c180b777e07aefd3426bf1ea709b163534c2beda3df3e3b52e59be815c8'
@@ -33,6 +33,7 @@ SNAPSHOT = ['Cargo.toml', 'Cargo.lock', '.cargo/config.toml', 'rust-toolchain.to
     'davinci/vize_l4/src/targets/dom/artifact/buf.rs',
     'davinci/vize_l4/src/targets/dom/artifact/buf/links.rs',
     'davinci/vize_l4/src/targets/dom/artifact/links/static_tree.rs',
+    "davinci/vize_l4/src/targets/dom/artifact/buf/recorded_spans.rs",
 ]
 HEAD_SNAPSHOT = ['davinci/vize_l4/src/write/document/partial.rs']
 
