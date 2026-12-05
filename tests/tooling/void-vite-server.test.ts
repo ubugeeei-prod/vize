@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { startViteServer } from "../../tools/support/compat/void/vite-server.ts";
 
 const cli = fileURLToPath(
-  new URL("./programs/void-vite-server/workspace-vite.mjs", import.meta.url),
+  new URL("./programs/void-vite-server/workspace-vite.ts", import.meta.url),
 );
 
 for (const mode of ["dev", "preview"] as const) {
@@ -32,8 +32,8 @@ for (const mode of ["dev", "preview"] as const) {
         const port = (foreign.address() as AddressInfo).port;
         fs.writeFileSync(path.join(directory, "package.json"), '{"type":"module"}\n');
         fs.copyFileSync(
-          new URL("./programs/void-vite-server/fixture.config.mjs", import.meta.url),
-          path.join(directory, "vite.config.mjs"),
+          new URL("./programs/void-vite-server/fixture.config.ts", import.meta.url),
+          path.join(directory, "vite.config.ts"),
         );
         fs.mkdirSync(path.join(directory, "dist"));
         fs.writeFileSync(path.join(directory, "dist/index.html"), "<p>server probe</p>");
