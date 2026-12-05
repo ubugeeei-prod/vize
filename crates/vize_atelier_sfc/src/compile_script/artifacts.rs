@@ -104,12 +104,8 @@ pub(crate) fn extract_macro_artifacts(
     artifacts
 }
 
-pub(crate) fn erase_artifact_macro_statements(content: &str) -> Option<String> {
-    erase_artifact_macro_statements_traced(content, false).map(|(erased, _)| erased)
-}
-
-/// [`erase_artifact_macro_statements`] with the erased text's provenance in
-/// `content` (Davinci P3-9 source maps).
+/// Erase artifact statements while preserving their provenance in `content`
+/// (Davinci P3-9 source maps).
 pub(crate) fn erase_artifact_macro_statements_traced(
     content: &str,
     nuxt_page_meta: bool,
