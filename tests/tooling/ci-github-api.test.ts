@@ -52,6 +52,54 @@ test("an unavailable job page fails rather than returning a partial cost sample"
   );
 });
 
+test("cost samples retain their successful attempt when the latest attempt is rerunning", async () => {
+  const endpoints: string[] = [];
+  const completed = { name: "completed sample", completed_at: "2026-12-05T00:00:00Z" } as RunJob;
+  const result = await listRunJobs(
+    {
+      name: "owner/repo",
+      api: async (endpoint) => {
+        endpoints.push(endpoint);
+        if (endpoint.includes("/attempts/2/jobs?")) {
+          return { jobs: endpoint.endsWith("page=1") ? Array(30).fill(completed) : [completed] };
+        }
+        // The mutable latest attempt has no completed jobs and must never be read.
+        return { jobs: [{ name: "rerun", completed_at: null }] };
+      },
+    },
+    123,
+    2,
+  );
+  assert.deepEqual(result, Array(31).fill(completed));
+  assert.deepEqual(
+    endpoints,
+    [1, 2].map(
+      (page) => `repos/owner/repo/actions/runs/123/attempts/2/jobs?per_page=30&page=${page}`,
+    ),
+  );
+});
+
+test("an unavailable sampled attempt fails without falling back to latest", async () => {
+  const endpoints: string[] = [];
+  await assert.rejects(
+    listRunJobs(
+      {
+        name: "owner/repo",
+        api: async (endpoint) => {
+          endpoints.push(endpoint);
+          throw new Error("GitHub 404");
+        },
+      },
+      123,
+      2,
+    ),
+    /GitHub 404/u,
+  );
+  assert.deepEqual(endpoints, [
+    "repos/owner/repo/actions/runs/123/attempts/2/jobs?per_page=30&page=1",
+  ]);
+});
+
 test("API writes send JSON and never retry a failed mutation", async (t) => {
   let calls = 0;
   t.mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {

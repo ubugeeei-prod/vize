@@ -41,6 +41,9 @@ and failed workflow attempts are excluded by the successful-run sample, so measu
 retry/cancellation waste separately. Skipped and never-started jobs add no execution
 time. Jobs are paginated in groups of 30, with bounded retries for server errors;
 an unavailable page fails the cost command instead of silently undercounting.
+Each sample fixes the successful attempt number and reads that attempt's jobs;
+a concurrent rerun cannot replace it with incomplete jobs. The report retains
+attempt links and source commits for review.
 
 Capture the report before and after an optimization with comparable events, job
 selection, runner classes and cache conditions. Record both samples and their

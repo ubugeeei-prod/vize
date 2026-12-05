@@ -52,13 +52,23 @@ export interface RunJob {
 // A run here has about 100 jobs, and a full page of them is answered with 502.
 const jobPage = 30;
 
-/** Every job of a run's latest attempt. */
-export async function listRunJobs(repository: Repository, run: number): Promise<RunJob[]> {
+/** Every job of an explicit attempt, or the latest attempt for a live health report. */
+export async function listRunJobs(
+  repository: Repository,
+  run: number,
+  attempt?: number,
+): Promise<RunJob[]> {
+  if (attempt !== undefined && (!Number.isSafeInteger(attempt) || attempt < 1)) {
+    throw new Error("A run attempt must be a positive integer");
+  }
+  const endpoint =
+    `repos/${repository.name}/actions/runs/${run}` +
+    (attempt === undefined ? "/jobs?filter=latest&" : `/attempts/${attempt}/jobs?`);
   const jobs: RunJob[] = [];
   for (let page = 1; ; page += 1) {
-    const response = (await repository.api(
-      `repos/${repository.name}/actions/runs/${run}/jobs?filter=latest&per_page=${jobPage}&page=${page}`,
-    )) as { jobs: RunJob[] };
+    const response = (await repository.api(`${endpoint}per_page=${jobPage}&page=${page}`)) as {
+      jobs: RunJob[];
+    };
     jobs.push(...response.jobs);
     if (response.jobs.length < jobPage) return jobs;
   }

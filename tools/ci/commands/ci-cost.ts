@@ -25,6 +25,7 @@ const { api } = repository;
 
 interface Sample {
   readonly id: number;
+  readonly run_attempt: number;
   readonly head_sha: string;
   readonly created_at: string;
   readonly html_url: string;
@@ -37,8 +38,11 @@ async function successfulRuns(event: string): Promise<Sample[]> {
   return response.workflow_runs;
 }
 
-async function jobsOf(run: number): Promise<Job[]> {
-  return (await listRunJobs(repository, run)).map((job) => ({
+async function jobsOf(run: Sample): Promise<Job[]> {
+  if (!Number.isSafeInteger(run.run_attempt) || run.run_attempt < 1) {
+    throw new Error(`Run ${run.id} has no valid sampled attempt`);
+  }
+  return (await listRunJobs(repository, run.id, run.run_attempt)).map((job) => ({
     name: job.name,
     conclusion: job.conclusion,
     labels: job.labels,
@@ -52,16 +56,17 @@ for (const event of events) {
   const runs: Job[][] = [];
   const sample = await successfulRuns(event);
   // Sequential: a burst of job listings is what the API answers with 502.
-  for (const run of sample) runs.push(await jobsOf(run.id));
+  for (const run of sample) runs.push(await jobsOf(run));
   console.log(renderCost(summarizeCost(runs), `${values.workflow}, ${event}`));
   console.log(
     [
       "<details><summary>Sampled runs and source commits</summary>",
       "",
-      "| Run | Created (UTC) | Source SHA |",
+      "| Run / attempt | Created (UTC) | Source SHA |",
       "| --- | --- | --- |",
       ...sample.map(
-        (run) => `| [${run.id}](${run.html_url}) | ${run.created_at} | ${run.head_sha} |`,
+        (run) =>
+          `| [${run.id} / ${run.run_attempt}](${run.html_url}/attempts/${run.run_attempt}) | ${run.created_at} | ${run.head_sha} |`,
       ),
       "",
       "</details>",
