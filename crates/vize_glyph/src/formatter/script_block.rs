@@ -19,15 +19,18 @@ pub(super) fn write_script_block(
         opening_tag.as_ref(),
     );
     let trimmed = content.trim();
-    let source_type = script::source_type_for_script_lang(block.lang());
-    let formatted_content = script::format_sfc_script_content_stable(
-        trimmed,
-        options,
-        allocator,
-        source_type,
-        sort_imports,
-    )
-    .unwrap_or_else(|_| block_indent::kept_block_body(content, options.newline_string()));
+    let formatted_content = script::source_type_for_script_lang(block.lang())
+        .and_then(|source_type| {
+            script::format_sfc_script_content_stable(
+                trimmed,
+                options,
+                allocator,
+                source_type,
+                sort_imports,
+            )
+            .ok()
+        })
+        .unwrap_or_else(|| block_indent::kept_block_body(content, options.newline_string()));
 
     if let Some(opening_tag) = &opening_tag {
         opening_tag::write_raw(output, opening_tag);
