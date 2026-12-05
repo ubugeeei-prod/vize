@@ -57,38 +57,44 @@ pub(crate) fn rewrite_default_traced(
 /// Observe the same clean original Program used for the textual rewrite.
 /// The callback returns only owned data; original syntax cannot escape its arena.
 /// JSX recovery keeps its existing parser route and grants no native authority.
-pub(crate) fn rewrite_default_traced_observed<T>(
+pub(crate) fn rewrite_default_traced_observed<T, U>(
     input: &str,
     as_name: &str,
     source_type: SourceType,
-    observe: impl for<'p, 'a> FnOnce(&'a vize_l0::Allocator, oxc_parser::AdmittedProgram<'p, 'a>) -> T,
-) -> ((String, bool, Runs), Option<T>) {
+    finish: impl FnOnce((String, bool, Runs)) -> T,
+    observe: impl for<'p, 'a> FnOnce(&'a vize_l0::Allocator, oxc_parser::AdmittedProgram<'p, 'a>) -> U,
+) -> (T, Option<U>) {
     if source_type.is_jsx() {
-        return (rewrite_default_traced(input, as_name, source_type), None);
-    }
-    let arena = vize_l0::Allocator::default();
-    let observation = profile!(
-        "atelier.normal_script.rewrite_default.parse",
-        Parser::new(arena.as_oxc(), input, source_type).parse_observed()
-    );
-    if !observation.diagnostics().is_empty() {
         return (
+            finish(rewrite_default_traced(input, as_name, source_type)),
+            None,
+        );
+    }
+    let fallback = {
+        let arena = vize_l0::Allocator::default();
+        let observation = profile!(
+            "atelier.normal_script.rewrite_default.parse",
+            Parser::new(arena.as_oxc(), input, source_type).parse_observed()
+        );
+        if !observation.diagnostics().is_empty() {
             (
                 input.to_compact_string(),
                 false,
                 Runs::identity(input.len()),
-            ),
-            None,
-        );
-    }
-    let Some(admitted) = observation.admitted() else {
-        return (rewrite_default_traced(input, as_name, source_type), None);
+            )
+        } else if let Some(admitted) = observation.admitted() {
+            // The finisher consumes the owned rewrite and releases temporary
+            // output/provenance owners before producing owned observations.
+            // The original Program and its source remain immutable and live.
+            let rewritten = finish(rewrite_original_program(input, as_name, admitted.program()));
+            let owned = observe(&arena, admitted);
+            return (rewritten, Some(owned));
+        } else {
+            rewrite_default_traced(input, as_name, source_type)
+        }
     };
-    // Rewriting edits text runs only. Complete its temporary buffers before
-    // producing owned observations over the same immutable original syntax.
-    let rewritten = rewrite_original_program(input, as_name, admitted.program());
-    let owned = observe(&arena, admitted);
-    (rewritten, Some(owned))
+    // Recovery keeps its original arena-drop boundary before later processing.
+    (finish(fallback), None)
 }
 
 #[inline]

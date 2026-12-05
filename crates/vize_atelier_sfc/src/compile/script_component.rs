@@ -41,6 +41,9 @@ pub(super) fn compile(
         prelude.nuxt_page_meta,
         codegen_options.runtime_module_name.as_str(),
     );
+    // Prepared content already owns the code. Only its preamble is still used;
+    // release the transform's duplicate code and provenance before parsing it.
+    let lazy_preamble = lazy_hydration_transform.map(|transform| transform.preamble);
 
     // The source script's grammar: TypeScript, and JSX for `tsx`/`jsx`.
     let source_type = source_type_for_script_lang(script.lang.as_deref());
@@ -50,42 +53,37 @@ pub(super) fn compile(
     // just as compiler-sfc does, including in SSR output.
     let requires_generated_component =
         has_template || is_vapor || !compiled_styles.css_modules.is_empty();
-    let (mut final_script, script_runs, needs_component_binding, observed_options) = if has_template
-        && !source_type.is_jsx()
-        && bindings::original_program_profile_matches(source_type, script.lang.as_deref())
-    {
-        module_trace::script_module_with_options(
-            &script_content,
-            script_runs,
-            source_type,
-            prelude.is_ts,
-            requires_generated_component,
-            script.lang.as_deref(),
-        )
-    } else {
-        let (code, runs, needs_binding) = module_trace::script_module(
-            &script_content,
-            script_runs,
-            source_type,
-            prelude.is_ts,
-            requires_generated_component,
-        );
-        (
-            code,
-            runs,
-            needs_binding,
-            bindings::OriginalOptionsBindings::Unavailable,
-        )
-    };
-    // The script's position in the module, for its source-map provenance.
-    let mut script_at = 0;
-    if let Some(transform) = lazy_hydration_transform {
-        script_at = transform.preamble.len();
-        let mut script_with_preamble = transform.preamble;
-        script_with_preamble.push_str(&final_script);
-        final_script = script_with_preamble;
-    }
-
+    let (mut final_script, script_runs, needs_component_binding, mut script_at, observed_options) =
+        if has_template
+            && !source_type.is_jsx()
+            && bindings::original_program_profile_matches(source_type, script.lang.as_deref())
+        {
+            module_trace::script_module_with_options(
+                &script_content,
+                script_runs,
+                source_type,
+                prelude.is_ts,
+                requires_generated_component,
+                script.lang.as_deref(),
+                lazy_preamble,
+            )
+        } else {
+            let (code, runs, needs_binding) = module_trace::script_module(
+                &script_content,
+                script_runs,
+                source_type,
+                prelude.is_ts,
+                requires_generated_component,
+            );
+            let (code, script_at) = module_trace::prepend_preamble(code, lazy_preamble);
+            (
+                code,
+                runs,
+                needs_binding,
+                script_at,
+                bindings::OriginalOptionsBindings::Unavailable,
+            )
+        };
     let options_api_bindings = has_template
         .then(|| match observed_options {
             bindings::OriginalOptionsBindings::Observed(bindings) => bindings,

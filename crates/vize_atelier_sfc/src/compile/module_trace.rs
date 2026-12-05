@@ -95,45 +95,93 @@ pub(super) fn script_module_with_options(
     is_ts: bool,
     requires_generated_component: bool,
     lang: Option<&str>,
+    preamble: Option<String>,
 ) -> (
     String,
     Option<Runs>,
     bool,
+    usize,
     bindings::OriginalOptionsBindings,
 ) {
-    let ((rewritten, has_default_export, rewrite_runs), observed) = profile!(
+    let convert_typescript = source_type.is_typescript() && !is_ts;
+    let mut preamble = preamble;
+    let ((script, runs, needs_component_binding, script_at), observed) = profile!(
         "atelier.sfc.normal_script.rewrite_default",
-        rewrite_default_traced_observed(content, "_sfc_main", source_type, |arena, admitted| {
-            profile!(
-                "atelier.sfc.normal_script.options_api_bindings",
-                bindings::from_original_program(arena, admitted, content, lang)
-            )
-        })
+        rewrite_default_traced_observed(
+            content,
+            "_sfc_main",
+            source_type,
+            |rewrite| {
+                let (script, runs, needs_component_binding) = {
+                    let (rewritten, has_default_export, rewrite_runs) = rewrite;
+                    let needs_component_binding =
+                        requires_generated_component || !has_default_export;
+                    let (rewritten, rewrite_runs) = if needs_component_binding {
+                        (rewritten, rewrite_runs)
+                    } else {
+                        (content.to_compact_string(), Runs::identity(content.len()))
+                    };
+                    let runs = runs.map(|runs| rewrite_runs.compose(&runs));
+                    (rewritten, runs, needs_component_binding)
+                };
+                let (script, script_at) = if convert_typescript {
+                    (script, 0)
+                } else {
+                    prepend_preamble(script, preamble.take())
+                };
+                (script, runs, needs_component_binding, script_at)
+            },
+            |arena, admitted| {
+                profile!(
+                    "atelier.sfc.normal_script.options_api_bindings",
+                    bindings::from_original_program(arena, admitted, content, lang)
+                )
+            }
+        )
     );
     // Unavailable observations retain the caller's original fallback timing,
     // after rewrite/TypeScript/lazy temporaries have been dropped.
     let options_bindings = observed.unwrap_or(bindings::OriginalOptionsBindings::Unavailable);
-    let needs_component_binding = requires_generated_component || !has_default_export;
-    let (rewritten, rewrite_runs) = if needs_component_binding {
-        (rewritten, rewrite_runs)
-    } else {
-        (content.to_compact_string(), Runs::identity(content.len()))
-    };
-    let runs = runs.map(|runs| rewrite_runs.compose(&runs));
-    if !source_type.is_typescript() || is_ts {
-        return (rewritten, runs, needs_component_binding, options_bindings);
-    }
-    let (script, runs) = profile!(
-        "atelier.sfc.normal_script.ts_to_js",
-        match runs {
-            Some(runs) => {
-                let (js, js_runs) = transform_script_to_js_traced(&rewritten, source_type);
-                (js, Some(js_runs.compose(&runs)))
+    if convert_typescript {
+        // The observed helper has returned and dropped its original Program
+        // arena before the TypeScript transformer allocates its own arena.
+        let (script, runs) = profile!(
+            "atelier.sfc.normal_script.ts_to_js",
+            match runs {
+                Some(runs) => {
+                    let (js, js_runs) = transform_script_to_js_traced(&script, source_type);
+                    (js, Some(js_runs.compose(&runs)))
+                }
+                None => (transform_script_to_js(&script, source_type), None),
             }
-            None => (transform_script_to_js(&rewritten, source_type), None),
+        );
+        let (script, script_at) = prepend_preamble(script, preamble);
+        return (
+            script,
+            runs,
+            needs_component_binding,
+            script_at,
+            options_bindings,
+        );
+    }
+    (
+        script,
+        runs,
+        needs_component_binding,
+        script_at,
+        options_bindings,
+    )
+}
+
+pub(super) fn prepend_preamble(script: String, preamble: Option<String>) -> (String, usize) {
+    match preamble {
+        Some(mut preamble) => {
+            let script_at = preamble.len();
+            preamble.push_str(&script);
+            (preamble, script_at)
         }
-    );
-    (script, runs, needs_component_binding, options_bindings)
+        None => (script, 0),
+    }
 }
 
 /// Carry `runs` through v-model demotion, which rewrote `const` to `let` at

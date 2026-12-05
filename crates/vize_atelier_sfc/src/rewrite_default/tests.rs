@@ -53,8 +53,20 @@ fn original_observation_keeps_complete_rewrite_text_and_runs_without_fallback_cr
         let original = oxc_parser::Parser::new(&original_arena, source, grammar).parse();
         let untouched_ast = format!("{:?}", original.program);
         let called = Cell::new(false);
-        let (actual, owned_length) =
-            rewrite_default_traced_observed(source, "_sfc_main", grammar, |_, original| {
+        let finished = Cell::new(false);
+        let (actual, owned_length) = rewrite_default_traced_observed(
+            source,
+            "_sfc_main",
+            grammar,
+            |rewrite| {
+                assert!(!finished.replace(true), "finish runs once: {source}");
+                rewrite
+            },
+            |_, original| {
+                assert!(
+                    finished.get(),
+                    "owned rewrite finishes before observing: {source}"
+                );
                 called.set(true);
                 assert!(core::ptr::eq(original.source(), source));
                 assert_eq!(format!("{:?}", original.program()), untouched_ast);
@@ -65,10 +77,15 @@ fn original_observation_keeps_complete_rewrite_text_and_runs_without_fallback_cr
                     oxc_span::Span::new(0, source.len() as u32)
                 );
                 original.source().len()
-            });
+            },
+        );
         assert_eq!(
             actual, expected,
             "complete text/default flag/source-map runs: {source}"
+        );
+        assert!(
+            finished.get(),
+            "recovery also finishes its rewrite: {source}"
         );
         assert_eq!(called.get(), expected_callback, "{source}");
         assert_eq!(
