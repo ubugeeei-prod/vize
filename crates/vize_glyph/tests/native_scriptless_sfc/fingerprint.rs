@@ -47,6 +47,14 @@ pub(super) enum Syntax {
     PropertyKey(&'static str, std::string::String, std::string::String),
     Sequence(std::vec::Vec<Syntax>),
     Array(std::vec::Vec<Syntax>),
+    Template(std::vec::Vec<Syntax>, std::vec::Vec<Syntax>),
+    Quasi(
+        std::string::String,
+        Option<std::string::String>,
+        bool,
+        bool,
+        std::string::String,
+    ),
     Elision(std::string::String),
     Conditional(
         std::boxed::Box<Syntax>,
@@ -140,6 +148,30 @@ pub(super) fn fingerprint(
                         std::boxed::Box::new(fingerprint(original, &property.value)),
                     )
                 })
+                .collect(),
+        ),
+        Expression::TemplateLiteral(template) => Syntax::Template(
+            template
+                .quasis
+                .iter()
+                .map(|quasi| {
+                    Syntax::Quasi(
+                        quasi.value.raw.as_str().to_owned(),
+                        quasi
+                            .value
+                            .cooked
+                            .as_ref()
+                            .map(|value| value.as_str().to_owned()),
+                        quasi.tail,
+                        quasi.lone_surrogates,
+                        authored(original, quasi.span),
+                    )
+                })
+                .collect(),
+            template
+                .expressions
+                .iter()
+                .map(|child| fingerprint(original, child))
                 .collect(),
         ),
         Expression::SequenceExpression(sequence) => Syntax::Sequence(

@@ -19,6 +19,7 @@ mod object;
 mod preservation;
 mod refusals;
 mod sequence;
+mod template;
 mod unary;
 
 fn selected<'a>(arena: &'a Allocator, source: &'a str) -> SelectedTemplateComponent<'a> {

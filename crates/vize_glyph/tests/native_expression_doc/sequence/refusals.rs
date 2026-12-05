@@ -26,7 +26,7 @@ fn unsupported_ordered_children_refuse_the_whole_sequence_and_its_enclosing_cons
         "a,this",
         "a,1n + f(...b)",
         "a,/x/",
-        "a,`x`",
+        "a,tag`x`",
         "f((a,[...b]))",
         "a?[b]:(c,[...d])",
         "obj[(a,await b)]",

@@ -23,7 +23,7 @@ fn unsupported_bigint_descendants_or_keys_refuse_the_complete_selected_document(
         ("1n,new A", false),
         ("1n,a?.b", false),
         ("1n,/x/", false),
-        ("1n,`x`", false),
+        ("1n,tag`x`", false),
         ("1n,(a as T)", true),
         ("1n,f<T>(a)", true),
         ("1n,a!", true),
