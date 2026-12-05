@@ -108,6 +108,6 @@ fn documented_pkl_compiler_script_modes_amend_typed_optional_options() {
         assert_eq!(loaded.document.compiler_props_destructure(), expected);
         assert_eq!(loaded.document.compiler_host_compiler(), Some(false));
         let (config, _) = loaded.document.into_config_and_features();
-        assert_eq!(config.type_checker.check_props, false);
+        assert!(!config.type_checker.check_props);
     }
 }

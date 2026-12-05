@@ -44,7 +44,6 @@ False diagnostic case's complete `compileResult` changes from `Err` to `Ok`.
 Its original options, entrypoint, located context and located diagnostic remain
 identical. The archived packets and original reference hashes remain intact.
 
-
 `modes.vue3.5.35.json.txt` pins 44 independent stock records through
 `@vue/compiler-sfc`, Vue runtime and renderer 3.5.35, with TypeScript 6.0.3.
 Every record retains its source/options, full generated script and bindings,
@@ -57,3 +56,26 @@ a TypeScript assertion on `withDefaults`' first argument is rejected. The
 original L2 destructuring pattern keeps all five setup-const bindings and its
 raw warnings. The tooling test compares the complete records and fixture hash;
 it performs no candidate output normalization.
+
+The `withDefaults` historical successors were observed from product source
+`736030115bbb84576f9c24707c9ff1b48f57ee23` in
+[Actions run 47481411427](https://github.com/ubugeeei-prod/vize/actions/runs/47481411427),
+using Rust 1.100.0, the `ci` profile, and the owning SFC job's exact feature sets
+for all 16 relevant packages. Both target and build directories were initially
+absent. Untimed mode controls exercised the new code before observing all 1,810
+historical cases twice through the original owning observer. Every complete
+packet repeated exactly; 1,809 original snapshots remained byte-identical and
+no error count changed. Only `c1d-type-props-with-defaults-required-flags-671`
+changes: its ordinary captured locals, render references, and binding kinds.
+Its complete new snapshot is selected by that exact case ID; the original
+input, options, snapshot and all other selections remain intact.
+
+The original inline helper also repeats its complete 307-byte result exactly,
+restoring the captured declaration. Its successor compares all 307 raw bytes directly;
+the original snapshot remains intact.
+The receipt at
+`crates/vize_atelier_sfc/tests/fixtures/compile-history/props-capture-14447.json`
+records full original/successor/input/index hashes, feature fingerprints, the
+source identity, fresh directory paths and the retained artifact. No fixture
+update flags or additional output normalization were used. The diagnostic
+workflow and capture observers are absent from the product branch.
