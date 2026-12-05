@@ -138,7 +138,9 @@ export function inspectLspObservation(
     const expected = {
       jsonrpc: "2.0",
       id,
-      result: materializeWorkspace(request.result, workspaceUri),
+      ...(request.error === undefined
+        ? { result: materializeWorkspace(request.result, workspaceUri) }
+        : { error: request.error }),
     };
     return { requestId: id, state: isDeepStrictEqual(response, expected) ? "equal" : "different" };
   });
