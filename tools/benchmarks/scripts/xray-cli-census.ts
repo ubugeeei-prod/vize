@@ -288,7 +288,7 @@ for (const lane of lanes) {
         const id = event["func-id"];
         assert(typeof id === "number" && functions.has(id));
         const kind = String(event.kind);
-        assert(["function-enter", "function-exit", "tail-exit"].includes(kind), kind);
+        assert(["function-enter", "function-exit", "function-tail-exit"].includes(kind), kind);
         threads.add(event.thread);
         for (const set of [counts, observed]) {
           const counter = set.get(id) ?? {};
