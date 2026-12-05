@@ -18,6 +18,7 @@ import {
   selectRustFeatureRows,
 } from "../../tools/support/ci/rust-feature-tests.ts";
 import { rustFeatureJobRows } from "../../tools/support/ci/rust-feature-batches.ts";
+import { withoutDeclarationEvidence } from "./support/declaration-evidence-successor.ts";
 
 const owner = ".github/workflows/pr-rust-products.yml";
 const read = (file: string) => readFileSync(new URL("../../" + file, import.meta.url));
@@ -52,7 +53,7 @@ function featureStart(source: string): number {
   return headers[0]!.index;
 }
 
-/** Invert only reviewed result outputs, report retirement and two exact resource selectors. */
+/** Invert reviewed result wiring, evidence transport and exact resource selectors only. */
 function requireFeaturePoolSuccessor(source: string): FeatureJob {
   const rawStart = featureStart(source);
   assert.equal(
@@ -62,7 +63,7 @@ function requireFeaturePoolSuccessor(source: string): FeatureJob {
   );
   requireResultOutputs(parse(source), "rust-products");
   assert.equal(/^  rust-product-report:/m.test(source), false, "report is composed in Check");
-  const live = withoutResultOutputs(source, "rust-products");
+  const live = withoutDeclarationEvidence(withoutResultOutputs(source, "rust-products"));
   const start = featureStart(live);
   const job = live.slice(start);
   assert.equal(job.split(after).length, 2, "one exact source-only execution mapping");
