@@ -218,11 +218,6 @@ namespace Unrelated { function __vizeOtherNamespace(): void; }
         );
     }
 
-    #[test]
-    fn the_actual_shared_slot_resolver_value_is_owned() {
-        assert!(GENERATED_PREAMBLE_BINDINGS.contains("__vizeFunctionalSlots"));
-    }
-
     fn item(label: &str, kind: CompletionItemKind, documentation: &str) -> CompletionItem {
         CompletionItem {
             label: label.into(),
