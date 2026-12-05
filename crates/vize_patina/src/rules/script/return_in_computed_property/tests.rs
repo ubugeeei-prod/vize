@@ -153,3 +153,73 @@ fn test_multiple_options_getters_mixed() {
         "export default { computed: { good() { return this.a }, bad() { const x = this.b } } }";
     assert_eq!(lint(source).error_count, 1);
 }
+
+#[test]
+fn ignores_ordinary_objects_with_a_computed_key() {
+    for source in [
+        include_str!(
+            "../../../../../../tests/_fixtures/differential/linter/computed-component-context/OrdinaryConfig.ts.txt"
+        ),
+        "const config = { nested: { computed: { load() { sendTelemetry() } } } }",
+        "export default { methods: { load() { return { computed: { run() { sendTelemetry() } } } } } }",
+        "const config = { computed: { load: { get() { sendTelemetry() } } } }",
+    ] {
+        assert_eq!(lint(source).diagnostics.len(), 0, "{source}");
+    }
+}
+
+#[test]
+fn reports_only_the_component_getter_in_a_mixed_module() {
+    let source = include_str!(
+        "../../../../../../tests/_fixtures/differential/linter/computed-component-context/Mixed.ts.txt"
+    );
+    let diagnostics: Vec<_> = lint(source)
+        .diagnostics
+        .into_iter()
+        .map(|diagnostic| (diagnostic.rule_name, diagnostic.start, diagnostic.end))
+        .collect();
+    assert_eq!(
+        diagnostics,
+        vec![("script/return-in-computed-property", 111, 129)]
+    );
+}
+
+#[test]
+fn still_checks_named_and_registered_component_getters() {
+    for source in [
+        "const Card = defineComponent({ computed: { count() { readCount() } } })",
+        "const options = { computed: { count() { readCount() } } }; const Card = defineComponent(options)",
+        "app.component('card', { computed: { count() { readCount() } } })",
+    ] {
+        assert_eq!(lint(source).diagnostics.len(), 1, "{source}");
+    }
+}
+
+#[test]
+fn ignores_ordinary_computed_objects_in_script_setup() {
+    let source = include_str!(
+        "../../../../../../tests/_fixtures/differential/linter/computed-component-context/SetupConfig.vue.txt"
+    );
+    let result = crate::Linter::with_preset(crate::LintPreset::Incremental)
+        .with_enabled_rules(Some(vec!["script/return-in-computed-property".into()]))
+        .lint_sfc(source, "SetupConfig.vue");
+    assert_eq!(
+        (
+            result.error_count,
+            result.warning_count,
+            result.diagnostics.len()
+        ),
+        (0, 0, 0)
+    );
+}
+
+#[test]
+fn still_checks_inline_and_identifier_bound_local_components() {
+    for source in [
+        "export default { components: { Child: { computed: { count() { readCount() } } } } }",
+        "const Child = { computed: { count() { readCount() } } }; export default { components: { Child } }",
+        "const Child = { computed: { count() { readCount() } }, components: { Child } }; export default { components: { Child } }",
+    ] {
+        assert_eq!(lint(source).diagnostics.len(), 1, "{source}");
+    }
+}

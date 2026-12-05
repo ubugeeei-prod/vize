@@ -25,13 +25,20 @@ pub(super) fn for_each_component_definition<'a>(
     program: &'a Program<'a>,
     mut each: impl FnMut(&ObjectExpression<'_>),
 ) {
-    walk_definitions(program, &mut each);
+    walk_definitions(program, &mut each, false);
 }
 
 /// The span of each component definition in `program`, in the order
 /// [`for_each_component_definition`] hands them over.
 pub(super) fn component_definition_spans(program: &Program<'_>) -> Vec<Span> {
-    walk_definitions(program, &mut |_| {})
+    walk_definitions(program, &mut |_| {}, false)
+}
+
+/// Every component options object, including inline and identifier-bound
+/// local registrations. Unlike file-level definitions, these child options
+/// also own Options API getters and methods.
+pub(super) fn component_option_spans(program: &Program<'_>) -> Vec<Span> {
+    walk_definitions(program, &mut |_| {}, true)
 }
 
 /// The one walk behind both entry points. The rule's callback is a trait
@@ -39,12 +46,14 @@ pub(super) fn component_definition_spans(program: &Program<'_>) -> Vec<Span> {
 fn walk_definitions<'a>(
     program: &'a Program<'a>,
     each: &mut dyn FnMut(&ObjectExpression<'_>),
+    include_local: bool,
 ) -> Vec<Span> {
     let bindings = option_bindings(program);
     let mut collector = Collector {
         bindings: &bindings,
         spans: Vec::new(),
         each,
+        include_local,
     };
     if let Some(object) = export_options(program, &bindings) {
         collector.found(object);
@@ -192,10 +201,11 @@ struct Collector<'ast, 'map> {
     bindings: &'map FxHashMap<&'ast str, &'ast ObjectExpression<'ast>>,
     spans: Vec<Span>,
     each: &'map mut dyn FnMut(&ObjectExpression<'_>),
+    include_local: bool,
 }
 
-impl Collector<'_, '_> {
-    fn found(&mut self, object: &ObjectExpression<'_>) {
+impl<'ast> Collector<'ast, '_> {
+    fn found(&mut self, object: &'ast ObjectExpression<'ast>) {
         if self
             .spans
             .iter()
@@ -205,6 +215,21 @@ impl Collector<'_, '_> {
         }
         self.spans.push(object.span);
         (self.each)(object);
+        if !self.include_local {
+            return;
+        }
+        let Some(Expression::ObjectExpression(registrations)) =
+            static_property(object, "components").map(Expression::get_inner_expression)
+        else {
+            return;
+        };
+        for registration in &registrations.properties {
+            if let ObjectPropertyKind::ObjectProperty(registration) = registration
+                && let Some(child) = object_from_expression(&registration.value, self.bindings)
+            {
+                self.found(child);
+            }
+        }
     }
 }
 

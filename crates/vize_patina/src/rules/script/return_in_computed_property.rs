@@ -19,6 +19,7 @@
 //!
 //! Port of [`vue/return-in-computed-property`](https://eslint.vuejs.org/rules/return-in-computed-property.html).
 
+use super::component_options::component_option_spans;
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 use crate::diagnostic::{LintDiagnostic, Severity};
 use oxc_ast::ast::{
@@ -28,7 +29,7 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::{
     Visit,
-    walk::{walk_call_expression, walk_object_property},
+    walk::{walk_call_expression, walk_object_expression, walk_object_property},
 };
 use oxc_span::Span;
 
@@ -61,10 +62,16 @@ impl ScriptRule for ReturnInComputedProperty {
         offset: usize,
         result: &mut ScriptLintResult,
     ) {
-        // A single walk handles both API styles: `computed(...)` calls
-        // (Composition API) and `computed: { ... }` option objects (Options
-        // API), wherever they appear in the program.
-        ComputedVisitor { offset, result }.visit_program(program);
+        // Reuse the component identity shared by Options API rules: an
+        // arbitrary configuration or nested data object may also have a
+        // `computed` key without declaring Vue computed getters.
+        ComputedVisitor {
+            offset,
+            result,
+            components: component_option_spans(program),
+            in_component: false,
+        }
+        .visit_program(program);
     }
 }
 
@@ -72,9 +79,18 @@ impl ScriptRule for ReturnInComputedProperty {
 struct ComputedVisitor<'result> {
     offset: usize,
     result: &'result mut ScriptLintResult,
+    components: Vec<Span>,
+    in_component: bool,
 }
 
 impl<'a> Visit<'a> for ComputedVisitor<'_> {
+    fn visit_object_expression(&mut self, object: &ObjectExpression<'a>) {
+        let previous = self.in_component;
+        self.in_component = self.components.contains(&object.span);
+        walk_object_expression(self, object);
+        self.in_component = previous;
+    }
+
     /// Composition API: `computed(getter)` / `computed({ get() {} })`.
     fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
         if matches!(&it.callee, Expression::Identifier(id) if id.name == "computed")
@@ -90,11 +106,10 @@ impl<'a> Visit<'a> for ComputedVisitor<'_> {
         walk_call_expression(self, it);
     }
 
-    /// Options API: each entry of a `computed: { ... }` option object. The walk
-    /// reaches this object regardless of how the component is declared
-    /// (`export default {}`, `defineComponent({})`, an identifier-bound object).
+    /// Options API: only a component definition's own `computed` option.
     fn visit_object_property(&mut self, it: &ObjectProperty<'a>) {
-        if !it.computed
+        if self.in_component
+            && !it.computed
             && matches!(property_key_name(&it.key), Some("computed"))
             && let Expression::ObjectExpression(object) = &it.value
         {
