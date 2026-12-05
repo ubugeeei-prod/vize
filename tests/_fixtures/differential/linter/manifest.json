@@ -1121,6 +1121,11 @@
             "sha256": "b4e673cc6a34af06774c853d53ba70252ddd772500cf97ff11784ba2d02a968f"
           },
           {
+            "path": "EsmNamespaceEscape.mjs.txt",
+            "role": "immutable-esm-namespace-control",
+            "sha256": "0648099b2e8765ff3690e9f2fd53d601f8aca46207a09a038225cbdd24ff4e79"
+          },
+          {
             "path": "ForeignRequire.cjs.txt",
             "role": "factory-value-provenance-regression",
             "sha256": "8072ee32fa3d323a58a8831d621a457fa4889cbe7be97128804d86e8993c4f94"

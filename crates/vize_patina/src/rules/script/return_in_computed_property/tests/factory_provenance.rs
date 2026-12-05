@@ -66,6 +66,7 @@ fn immutable_esm_factory_values_keep_computed_return_diagnostics() {
         fixture!("EsmFactoryAlias.mjs.txt"),
         fixture!("EsmNamespaceAlias.mjs.txt"),
         fixture!("EsmAliasChain.mjs.txt"),
+        fixture!("EsmNamespaceEscape.mjs.txt"),
     ] {
         packet(source, true);
     }

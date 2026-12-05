@@ -12,7 +12,7 @@ use super::ComponentBindings;
 
 #[derive(Clone, Copy)]
 pub(crate) enum FactoryValue<'a> {
-    Namespace(&'a str),
+    Namespace { source: &'a str, mutable: bool },
     Export { source: &'a str, name: &'a str },
 }
 
@@ -49,9 +49,12 @@ impl<'a> ComponentBindings<'_, 'a> {
                         let Some(source) = commonjs::required_module(self.semantic, call) else {
                             break None;
                         };
-                        break self
-                            .commonjs_module_is_stable(source)
-                            .then_some(FactoryValue::Namespace(source));
+                        break self.commonjs_module_is_stable(source).then_some(
+                            FactoryValue::Namespace {
+                                source,
+                                mutable: true,
+                            },
+                        );
                     }
                     expression if expression.is_member_expression() => {
                         let member = expression.to_member_expression();
@@ -96,15 +99,17 @@ impl<'a> ComponentBindings<'_, 'a> {
             match frame {
                 Frame::Member(name) => {
                     resolved = match resolved {
-                        Some(FactoryValue::Namespace(source)) => {
+                        Some(FactoryValue::Namespace { source, .. }) => {
                             Some(FactoryValue::Export { source, name })
                         }
                         _ => None,
                     };
                 }
                 Frame::Symbol(symbol) => {
-                    if matches!(resolved, Some(FactoryValue::Namespace(_)))
-                        && !self.namespace_is_stable(symbol)
+                    if matches!(
+                        resolved,
+                        Some(FactoryValue::Namespace { mutable: true, .. })
+                    ) && !self.namespace_is_stable(symbol)
                     {
                         resolved = None;
                     }
@@ -137,7 +142,10 @@ impl<'a> ComponentBindings<'_, 'a> {
                     name: specifier.imported.name().as_str(),
                 })
             }
-            AstKind::ImportNamespaceSpecifier(_) => Some(FactoryValue::Namespace(source)),
+            AstKind::ImportNamespaceSpecifier(_) => Some(FactoryValue::Namespace {
+                source,
+                mutable: false,
+            }),
             AstKind::ImportDefaultSpecifier(_) => Some(FactoryValue::Export {
                 source,
                 name: "default",
