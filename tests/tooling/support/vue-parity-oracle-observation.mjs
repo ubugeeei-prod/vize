@@ -240,7 +240,9 @@ function observe(
     JSON.stringify(rows, null, 2) + "\n",
   );
   assert.equal(row.processError, null);
-  assert([0, 1].includes(result.status));
+  assert.equal(result.signal, null);
+  assert(Number.isInteger(result.status));
+  if (args[0] === "--version") assert.equal(result.status, 0);
   assert(fs.existsSync(receipt));
   const loaded = JSON.parse(fs.readFileSync(receipt, "utf8"));
   assert.equal(loaded.error, undefined);
