@@ -9,11 +9,11 @@ for role in qualified current; do
   test "$(find "$target" -mindepth 1 -maxdepth 1 | wc -l)" -eq 1
   (
     cd "$source_root"
-    CARGO_TARGET_DIR="$target" cargo build --locked --release \
+    CARGO_TARGET_DIR="$target" cargo build --locked --profile bench \
       -p vize_l1_to_l2 --example allocation_emitter_observer \
       --message-format=json-render-diagnostics
   ) 2>&1 | tee "results/build/$role.jsonl"
-  binary="$target/release/examples/allocation_emitter_observer"
+  binary="$(python3 "$driver/driver.py" executable "$role")"
   test -x "$binary"
   sha256sum "$binary" > "results/build/$role-binary.sha256"
   "$binary" \

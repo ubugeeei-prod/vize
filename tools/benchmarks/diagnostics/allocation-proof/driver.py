@@ -65,6 +65,56 @@ def target(role):
     )
 
 
+def owned_executable(role, value):
+    path = Path(value)
+    if not path.is_absolute():
+        path = WORKSPACE / role / path
+    path = path.resolve(strict=True)
+    owned = target(role).resolve(strict=True)
+    assert path.is_relative_to(owned), (role, "executable outside owned target", str(path))
+    assert path.is_file() and os.access(path, os.X_OK), (role, str(path))
+    return path
+
+
+def artifacts(role):
+    result = []
+    for line in (RESULTS / f"build/{role}.jsonl").read_text().splitlines():
+        try:
+            message = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if message.get("reason") == "compiler-artifact":
+            result.append({key: message[key] for key in (
+                "package_id", "target", "profile", "features", "filenames", "executable", "fresh")})
+    return result
+
+
+def executable(role):
+    messages = artifacts(role)
+    example = (WORKSPACE / role / EXAMPLE).resolve(strict=True)
+    candidates = []
+    for message in messages:
+        if message["target"]["name"] != "allocation_emitter_observer":
+            continue
+        source = Path(message["target"]["src_path"])
+        if not source.is_absolute():
+            source = WORKSPACE / role / source
+        if source.resolve(strict=True) == example and message["executable"]:
+            candidates.append(message)
+    assert len(candidates) == 1, (role, "unique matching observer artifact", len(candidates))
+    message = candidates[0]
+    binary = owned_executable(role, message["executable"])
+    data = binary.read_bytes()
+    assert data[:6] == b"\x7fELF\x02\x01", "ELF64 little-endian"
+    assert data[18:20] == b"\x3e\x00", "EM_X86_64"
+    write_json(RESULTS / f"build/{role}-artifacts.json", messages)
+    write_json(RESULTS / f"build/{role}-executable.json", {
+        "path": str(binary), "bytes": len(data), "sha256": sha(data),
+        "abi": "ELF64 little-endian EM_X86_64", "requested_profile": "bench",
+        "matched_compiler_artifact": message})
+    return binary
+
+
 def source_custody(role):
     source = WORKSPACE / role
     expected = os.environ[role.upper() + "_SHA"]
@@ -80,7 +130,8 @@ def source_custody(role):
              "docs/davinci/plan/budgets.toml"]
     for relative in paths:
         data = (source / relative).read_bytes()
-        record["files"][relative] = {"bytes": len(data), "sha256": sha(data)}
+        record["files"][relative] = {"bytes": len(data), "sha256": sha(data),
+            "git_blob_oid": git(source, "rev-parse", "HEAD:" + relative).decode().strip()}
         dest = RESULTS / "custody" / role / relative
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
@@ -119,6 +170,11 @@ def prepare():
     assert before.count(old) == 1 and before.replace(old, new) == after
     storage = "davinci/vize_l1_to_l2/benches/davinci_storage.rs"
     assert records["qualified"]["files"][storage] == records["current"]["files"][storage]
+    verified_paths = json.loads((HERE / "qualified-path-metadata.json").read_text())
+    assert verified_paths["qualified_sha"] == os.environ["QUALIFIED_SHA"]
+    for pin in verified_paths["paths"]:
+        actual = git(WORKSPACE / "qualified", "rev-parse", "HEAD:" + pin["path"]).decode().strip()
+        assert actual == pin["git_blob_oid"], (pin["path"], "qualified metadata blob mismatch")
     canonical = WORKSPACE / "fix/.github/scripts/workflows/full-qualification/davinci-allocation-gate.sh"
     canonical_data = canonical.read_bytes()
     records["fix"]["canonical_script_sha256"] = sha(canonical_data)
@@ -176,28 +232,16 @@ def observation(role):
             "parse_error_count", "lowering_diagnostic_count", "op_count", "scope_count")}
         assert all(isinstance(count, int) and count >= 0 for count in counts.values())
         summary[bench_id] = {"fields": fields, "counts": counts}
-    artifacts = []
-    for line in (RESULTS / f"build/{role}.jsonl").read_text().splitlines():
-        try:
-            message = json.loads(line)
-        except json.JSONDecodeError:
-            continue
-        if message.get("reason") == "compiler-artifact":
-            artifacts.append({key: message[key] for key in (
-                "package_id", "target", "profile", "features", "filenames", "executable", "fresh")})
-    executable = target(role) / "release/examples/allocation_emitter_observer"
-    assert sum(a["executable"] == str(executable) for a in artifacts) == 1
-    executable_bytes = executable.read_bytes()
-    assert executable_bytes[:6] == b"\x7fELF\x02\x01", "ELF64 little-endian"
-    assert executable_bytes[18:20] == b"\x3e\x00", "EM_X86_64"
-    write_json(RESULTS / f"build/{role}-executable.json", {
-        "path": str(executable), "bytes": len(executable_bytes), "sha256": sha(executable_bytes),
-        "abi": "ELF64 little-endian EM_X86_64"})
-    write_json(RESULTS / f"build/{role}-artifacts.json", artifacts)
+    custody = json.loads((RESULTS / f"build/{role}-executable.json").read_text())
+    binary = owned_executable(role, custody["path"])
+    assert sha(binary.read_bytes()) == custody["sha256"], (role, "executed observer changed")
     write_json(RESULTS / f"observations/{role}-summary.json", summary)
 
 
 def compare():
+    binaries = {role: json.loads((RESULTS / f"build/{role}-executable.json").read_text())
+                for role in ("qualified", "current")}
+    assert binaries["qualified"]["sha256"] != binaries["current"]["sha256"], "observer binary identity collision invalidates custody"
     summary = {}
     for bench_id in EMITTER_IDS:
         row = {}
@@ -222,7 +266,20 @@ def compare():
         summary[bench_id] = row
     write_json(RESULTS / "comparison/complete-output-comparison.json", {
         "scope": "Direct UTF-8 bytes, no normalization, baseline refresh, or performance claim.",
-        "outputs": summary})
+        "distinct_executed_observer_binaries": True, "executables": binaries, "outputs": summary})
+
+
+def running_bench_executables(log):
+    binaries = {}
+    pattern = r"Running\s+benches/(davinci_storage|davinci_markup|davinci_art)\.rs\s+\(([^\n]+)\)"
+    for match in re.finditer(pattern, log):
+        name, value = match.groups()
+        path = owned_executable("fix", value)
+        data = path.read_bytes()
+        assert name not in binaries, (name, "duplicate executed bench")
+        binaries[name] = {"path": str(path), "sha256": sha(data), "bytes": len(data),
+            "cargo_running_line": match.group(0)}
+    return binaries
 
 
 def canonical(status):
@@ -234,25 +291,24 @@ def canonical(status):
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, dest)
         copied[path.stem] = json.loads(path.read_text())
-    binaries = {}
-    for prefix in ("davinci_storage-", "davinci_markup-", "davinci_art-"):
-        for path in (target("fix") / "release/deps").glob(prefix + "*"):
-            if path.is_file() and os.access(path, os.X_OK):
-                binaries[str(path)] = {"sha256": sha(path.read_bytes()), "bytes": path.stat().st_size}
+    log = (directory / "gate.log").read_text()
+    binaries = running_bench_executables(log)
     for package in ("vize_l1_to_l2", "vize_patina"):
         result = subprocess.run(["cargo", "tree", "--locked", "-p", package, "-e", "features"],
             cwd=WORKSPACE / "fix", capture_output=True, text=True)
         (directory / (package + "-features.txt")).write_text(result.stdout + result.stderr)
-    log = (directory / "gate.log").read_text()
+    complete = set(p["id"] for p in PINS) <= copied.keys()
     write_json(directory / "status.json", {
         "actual_exit_status": status, "canonical_gate_passed": status == 0,
-        "qualification_blocked": status != 0, "complete_seven_reports": set(p["id"] for p in PINS) <= copied.keys(),
+        "qualification_blocked": status != 0, "complete_seven_reports": complete,
         "patina_expected_restored": copied.get("patina_jsx_markup_one_root", {}).get("allocs") == 0
             and copied.get("patina_s2_markup_one_root", {}).get("allocs") == 7,
         "fail_lines": [line for line in log.splitlines() if line.startswith("FAIL ")],
         "musea_reports": [name for name in copied if name.startswith("musea_")],
         "musea_scope": "Canonical && tail only; no separate optional producer rerun.",
         "executables": binaries})
+    if complete:
+        assert {"davinci_storage", "davinci_markup"} <= binaries.keys(), "complete reports need both actual executed binary receipts"
 
 
 def finalize():
@@ -285,6 +341,8 @@ if __name__ == "__main__":
         prepare()
     elif command == "observation":
         observation(sys.argv[2])
+    elif command == "executable":
+        print(executable(sys.argv[2]))
     elif command == "compare":
         compare()
     elif command == "canonical":

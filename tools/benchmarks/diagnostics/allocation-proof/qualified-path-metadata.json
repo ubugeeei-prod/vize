@@ -1,0 +1,66 @@
+{
+  "qualified_sha": "5b9e2ecf17fcc6697e99ee75897e2404a9870fbd",
+  "source": "GitHub fetch_file metadata at exact ref; first line requested, complete blob OID retained",
+  "paths": [
+    {
+      "path": "Cargo.toml",
+      "git_blob_oid": "c1e1969eea1aaddf9947760c27bf4688bcd4cdff",
+      "url": "https://github.com/ubugeeei-prod/vize/blob/5b9e2ecf17fcc6697e99ee75897e2404a9870fbd/Cargo.toml"
+    },
+    {
+      "path": "Cargo.lock",
+      "git_blob_oid": "f6949effd01276168bc79d0e37953ba7d920f35e",
+      "url": "https://github.com/ubugeeei-prod/vize/blob/5b9e2ecf17fcc6697e99ee75897e2404a9870fbd/Cargo.lock"
+    },
+    {
+      "path": "rust-toolchain.toml",
+      "git_blob_oid": "93a1d79896529a7e9fba1a42459ef1682979971f",
+      "url": "https://github.com/ubugeeei-prod/vize/blob/5b9e2ecf17fcc6697e99ee75897e2404a9870fbd/rust-toolchain.toml"
+    },
+    {
+      "path": ".cargo/config.toml",
+      "git_blob_oid": "b906409bff9922977e0d98215599bcecb7011544",
+      "url": "https://github.com/ubugeeei-prod/vize/blob/5b9e2ecf17fcc6697e99ee75897e2404a9870fbd/.cargo/config.toml"
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/Cargo.toml",
+      "git_blob_oid": "23df641f7ea51c957f1e222de713aa82ec3f08d7",
+      "url": "https://github.com/ubugeeei-prod/vize/blob/5b9e2ecf17fcc6697e99ee75897e2404a9870fbd/davinci/vize_l1_to_l2/Cargo.toml"
+    },
+    {
+      "path": "crates/vize_patina/Cargo.toml",
+      "git_blob_oid": "4881ef20aec8c078ce4636e336e61fcb4244ba0d",
+      "url": "https://github.com/ubugeeei-prod/vize/blob/5b9e2ecf17fcc6697e99ee75897e2404a9870fbd/crates/vize_patina/Cargo.toml"
+    },
+    {
+      "path": "tools/benchmarks/crates/davinci_harness/Cargo.toml",
+      "git_blob_oid": "eff668a55debf8cbf85f72b1d58d1a402b65952b",
+      "url": "https://github.com/ubugeeei-prod/vize/blob/5b9e2ecf17fcc6697e99ee75897e2404a9870fbd/tools/benchmarks/crates/davinci_harness/Cargo.toml"
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/benches/davinci_storage.rs",
+      "git_blob_oid": "1eff300ec93aadd1ed6cd6dad82aae568e79622f",
+      "url": "https://github.com/ubugeeei-prod/vize/blob/5b9e2ecf17fcc6697e99ee75897e2404a9870fbd/davinci/vize_l1_to_l2/benches/davinci_storage.rs"
+    },
+    {
+      "path": "crates/vize_patina/benches/davinci_markup.rs",
+      "git_blob_oid": "eb057e2fb04d08dc317730ab7fd4060558e72b67",
+      "url": "https://github.com/ubugeeei-prod/vize/blob/5b9e2ecf17fcc6697e99ee75897e2404a9870fbd/crates/vize_patina/benches/davinci_markup.rs"
+    },
+    {
+      "path": "docs/davinci/plan/budgets.toml",
+      "git_blob_oid": "0baced1e6f79c079df1342f1665f8d9a61f56aa0",
+      "url": "https://github.com/ubugeeei-prod/vize/blob/5b9e2ecf17fcc6697e99ee75897e2404a9870fbd/docs/davinci/plan/budgets.toml"
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/benches/fixtures/helper-rich-large.vue",
+      "git_blob_oid": "1a98879bdd5b1a779dff12bb2d86a663d7e3a532",
+      "url": "https://github.com/ubugeeei-prod/vize/blob/5b9e2ecf17fcc6697e99ee75897e2404a9870fbd/davinci/vize_l1_to_l2/benches/fixtures/helper-rich-large.vue"
+    },
+    {
+      "path": "davinci/vize_l1_to_l2/tests/fixtures/complexity/dashboard.vue",
+      "git_blob_oid": "30a55df2958250d0a0e528101448a91bbccc9a0e",
+      "url": "https://github.com/ubugeeei-prod/vize/blob/5b9e2ecf17fcc6697e99ee75897e2404a9870fbd/davinci/vize_l1_to_l2/tests/fixtures/complexity/dashboard.vue"
+    }
+  ]
+}
