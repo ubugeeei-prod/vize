@@ -12,4 +12,5 @@ const minify = filename => {
   const result = transform({ filename: 'App.css', code: Buffer.from(match[1]), minify: true });
   return { body: match[1], code: result.code.toString('utf8'), warnings: result.warnings };
 };
-console.log(JSON.stringify({ lightningcss: require('lightningcss/package.json').version, input: minify('Original.vue'), output: minify('App.vue') }, null, 2));
+const metadata = JSON.parse(fs.readFileSync(path.join(root, 'node_modules/lightningcss/package.json'), 'utf8'));
+console.log(JSON.stringify({ lightningcss: metadata.version, input: minify('Original.vue'), output: minify('App.vue') }, null, 2));
