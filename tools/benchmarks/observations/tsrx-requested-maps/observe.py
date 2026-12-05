@@ -9,8 +9,8 @@ import subprocess
 import sys
 
 BASE = "889a511e97570e98689ecac9e625e33b81a6fdbe"
-HEAD = "3838e7835178b41084763c0ed6df767e47dfea01"
-HEAD_TREE = "98c8189799e1722fcf44bf55cb54abf896673e1a"
+HEAD = "004e50274f8016a6df43b0213067386d597e932c"
+HEAD_TREE = "dd4c9bddad90ccf866d80304bea763666a894602"
 FIXTURE_HASH = "2a324c180b777e07aefd3426bf1ea709b163534c2beda3df3e3b52e59be815c8"
 INPUT_NAMES = [
     "components.tsrx", "mount/and.tsrx", "mount/attributes.tsrx", "mount/branches.tsrx",
@@ -44,6 +44,8 @@ CHANGED = [
     "davinci/vize_l4/src/targets/dom/artifact/buf/preamble.rs",
     "davinci/vize_l4/src/targets/dom/render_capacity.rs",
     "davinci/vize_l4/src/targets/dom/artifact/buf/preamble/capacity.rs",
+    'crates/vize_atelier_core/src/codegen/source_map.rs',
+    'crates/vize_atelier_sfc/src/module_map.rs',
 ]
 SOURCES = [
     "davinci/vize_l0/src/string_builder/text_buf.rs",
@@ -62,6 +64,8 @@ SOURCES = [
     "davinci/vize_l4/src/targets/dom/artifact/buf/recorded_spans.rs",
     "davinci/vize_l4/src/targets/dom.rs",
     "davinci/vize_l4/src/targets/dom/artifact/buf/preamble.rs",
+    'crates/vize_atelier_core/src/codegen/source_map.rs',
+    'crates/vize_atelier_sfc/src/module_map.rs',
 ]
 HEAD_SOURCES = [
     "davinci/vize_l4/src/targets/dom/render_capacity.rs",
