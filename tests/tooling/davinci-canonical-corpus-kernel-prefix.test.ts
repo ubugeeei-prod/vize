@@ -1,14 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import {
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, posix } from "node:path";
 import { test } from "node:test";
@@ -29,6 +21,7 @@ import {
   type NativeObservation,
 } from "../../tools/support/compat/github/canonical-corpus-native-walk.ts";
 import { kernelPrefixObserver } from "./support/kernel-prefix-observation.ts";
+import { captureKernelObservation } from "./support/kernel-prefix-assertions.ts";
 
 const gitBlob = (bytes: Buffer) =>
   createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
@@ -101,59 +94,37 @@ function expectedFiles(firstRefused: number): VueFile[] {
   return files;
 }
 
-await test("actual kernel prefix preserves full rejected finite-alias provenance and every whole Vue byte", () => {
+await test("actual kernel prefix preserves every raw row and enforces its complete strict admission outcome", () => {
   const root = mkdtempSync(join(tmpdir(), "vize-kernel-prefix-"));
   try {
     const { nodes, children } = fixture(root);
-    const physical = collectNativePhysical(
+    const { raw, boundary, witnesses, accepted, refusal } = captureKernelObservation(
       root,
       nodes,
       children,
+      expectedFiles,
       kernelPrefixObserver("positive", root, nodes, children),
     );
-    const witnesses = physical.boundary.rejected.flatMap((row) => {
-      const parent = posix.dirname(row.path);
-      const witness = kernelPrefixWitness(nodes, row.path, parent);
-      if (!witness) return [];
-      assert.equal(statSync(join(root, parent)).isDirectory(), true);
-      assert.throws(() => statSync(join(root, row.path)), { code: "ELOOP" });
-      assert.equal(witness.preceding.followed + 1, witness.followed);
-      return [witness];
-    });
     assert.equal(witnesses.length, 1);
     const firstRefused = witnesses[0].followed;
-    assert.equal(physical.boundary.firstRejected, firstRefused);
+    assert.equal(boundary.firstRejected, firstRefused);
     assert.deepEqual(
-      [...new Set(physical.boundary.rejected.map((row) => row.followed))].sort((a, b) => a - b),
-      [firstRefused, firstRefused + 1],
-    );
-    assert.deepEqual(physical.files, expectedFiles(firstRefused));
-    assert.deepEqual(
-      physical.boundary.rejected.map((row) => ({
+      raw.rejected.map((row) => ({
         ...row,
         followed: resolveLogical(nodes, row.path).followed,
       })),
-      physical.boundary.rejected,
+      raw.rejected,
     );
-    const vector = Buffer.from(physical.files.map(([path]) => `${path}\0`).join(""));
-    assert.deepEqual(
-      vector,
-      Buffer.from(
-        expectedFiles(firstRefused)
-          .map(([path]) => `${path}\0`)
-          .join(""),
-      ),
-    );
+    const vector = Buffer.from(raw.files.map(([path]) => `${path}\0`).join(""));
     assert.deepEqual(
       parseNativeVector(vector),
-      physical.files.map(([path]) => path),
+      raw.files.map(([path]) => path),
     );
-    const committed = walkCommittedGraph(nodes, children, physical.boundary);
-    assert.deepEqual(committed.rejected, physical.boundary.rejected);
-    assert.deepEqual(
-      committed.files,
-      physical.files.map(([path, , , blob]) => [path, blob]),
-    );
+    if (accepted) {
+      assert.equal(refusal, undefined);
+      assert.deepEqual(accepted.files, expectedFiles(firstRefused));
+      assert.deepEqual(accepted.boundary, boundary);
+    } else assert(refusal, "A denied whole capture is retained as a negative observation");
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -163,35 +134,52 @@ await test("a logical full-path count cannot replace the actual owned prefix wit
   const root = mkdtempSync(join(tmpdir(), "vize-kernel-prefix-refusal-"));
   try {
     const { nodes, children } = fixture(root);
-    const physical = collectNativePhysical(
+    const { boundary, witnesses } = captureKernelObservation(
       root,
       nodes,
       children,
+      expectedFiles,
       kernelPrefixObserver("refusals", root, nodes, children),
-    );
-    const witnesses = physical.boundary.rejected.flatMap(
-      (row) => kernelPrefixWitness(nodes, row.path, posix.dirname(row.path)) ?? [],
     );
     const successful = witnesses[0].preceding.followed;
     assert.throws(
-      () => qualifyKernelBoundary(nodes, physical.boundary.rejected, successful, []),
+      () => qualifyKernelBoundary(nodes, boundary.rejected, successful, []),
       /prefix witness/,
     );
     assert.throws(() => qualifyKernelBoundary(nodes, [], successful, witnesses), /actual native/);
     const forged = structuredClone(witnesses);
     forged[0].preceding.followed += 1;
     assert.throws(
-      () => qualifyKernelBoundary(nodes, physical.boundary.rejected, successful, forged),
+      () => qualifyKernelBoundary(nodes, boundary.rejected, successful, forged),
       /Foreign kernel prefix/,
     );
     assert.throws(
-      () => qualifyKernelBoundary(nodes, physical.boundary.rejected, successful - 1, witnesses),
+      () => qualifyKernelBoundary(nodes, boundary.rejected, successful - 1, witnesses),
       /preceding success/,
     );
-    const missing = structuredClone(physical.boundary);
+    // Independent authored comparator controls. Do not remove actual refusals
+    // from the kernel capture to manufacture an admitted baseline.
+    const at = (depth: number, suffix: string) =>
+      `jellyfin-vue/${"packaging/deb/root/".repeat(depth)}${suffix}`;
+    const authored = {
+      code: "ELOOP",
+      firstRejected: 4,
+      rejected: [
+        { path: at(2, "a-chain"), code: "ELOOP", followed: 4 },
+        { path: at(3, "a-chain"), code: "ELOOP", followed: 5 },
+        { path: at(3, "b-chain"), code: "ELOOP", followed: 4 },
+        { path: at(3, "copy"), code: "ELOOP", followed: 4 },
+        { path: at(3, "packaging/deb/root"), code: "ELOOP", followed: 4 },
+      ],
+    };
+    assert.deepEqual(
+      walkCommittedGraph(nodes, children, authored).files,
+      expectedFiles(4).map(([path, , , blob]) => [path, blob]),
+    );
+    const missing = structuredClone(authored);
     missing.rejected.pop();
     assert.throws(() => walkCommittedGraph(nodes, children, missing), /boundary paths/);
-    const truncated = structuredClone(physical.boundary);
+    const truncated = structuredClone(authored);
     truncated.rejected = truncated.rejected.map((row) => ({
       ...row,
       followed: truncated.firstRejected,
@@ -204,23 +192,19 @@ await test("a logical full-path count cannot replace the actual owned prefix wit
       undefined,
     );
     assert.throws(
-      () => qualifyKernelBoundary(foreign, physical.boundary.rejected, successful, witnesses),
+      () => qualifyKernelBoundary(foreign, boundary.rejected, successful, witnesses),
       /Foreign kernel prefix/,
     );
-    assert.throws(
-      () => walkCommittedGraph(foreign, children, physical.boundary),
-      /directory cycle/,
-    );
+    assert.throws(() => walkCommittedGraph(foreign, children, boundary), /directory cycle/);
     const ordinary = structuredClone(nodes);
     ordinary.get(cycleOwner.path)!.mode = "100644";
     assert.equal(
       kernelPrefixWitness(ordinary, cycleOwner.path, posix.dirname(cycleOwner.path)),
       undefined,
     );
-    assert.throws(
-      () => qualifyKernelBoundary(ordinary, physical.boundary.rejected, successful, witnesses),
-      { message: "Invalid committed symlink traversal" },
-    );
+    assert.throws(() => qualifyKernelBoundary(ordinary, boundary.rejected, successful, witnesses), {
+      message: "Invalid committed symlink traversal",
+    });
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

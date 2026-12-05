@@ -179,10 +179,14 @@ function collectPatternBindingNames(pattern: AstNode, locals: Set<string>): void
 function collectDirectBindingNames(scope: AstNode, locals: Set<string>): void {
   const statements = Array.isArray(scope.body) ? scope.body : [];
 
-  for (const statement of statements) {
-    if (!isNode(statement)) {
+  for (const entry of statements) {
+    if (!isNode(entry)) {
       continue;
     }
+    const statement =
+      entry.type === "ExportNamedDeclaration" && isNode(entry.declaration)
+        ? entry.declaration
+        : entry;
 
     if (statement.type === "VariableDeclaration") {
       const declarations = Array.isArray(statement.declarations) ? statement.declarations : [];

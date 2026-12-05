@@ -1,0 +1,24 @@
+<script lang="ts">
+import { defineComponent, ref } from "vue";
+
+export default defineComponent({
+  props: ["open", "screen"],
+  emits: ["close"],
+  setup(props, { emit }) {
+    const history = ref<string[]>([]);
+    const close = () => emit("close");
+    const confirm = () => {
+      history.value.push(String(props.screen));
+    };
+    return { history, close, confirm };
+  },
+});
+</script>
+
+<template>
+  <dialog :open="open" :class="screen">
+    <p>{{ history.length }}</p>
+    <button type="button" @click="confirm">OK</button>
+    <button type="button" @click="close">Close</button>
+  </dialog>
+</template>
