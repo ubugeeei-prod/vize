@@ -1,0 +1,25 @@
+{
+  "source": "f7c21cc66dcbca3ae3aad415e5a02dcfac0d0ddb",
+  "run": 47483252683,
+  "job": 145558891718,
+  "artifact": 15917870253,
+  "artifactZipSha256": "d58d744614564f3ba3769897da3996fac294bebdde6de7a8e423b3d340b0bb99",
+  "conclusion": "failure",
+  "nativeElapsedAccepted": false,
+  "originalControlsPassed": 21,
+  "originalCorpusPassed": true,
+  "originalRows": [
+    "native_editor_checker_heap empty cold=false calls=2/2 peak=278/278",
+    "native editor checker empty cold=false baseline_ns=269 candidate_ns=243 slower=1/31 slowdown=-9.656% aa_spread=0.463% iterations=32",
+    "native_editor_checker_heap empty cold=true calls=9/9 peak=19108/19108",
+    "native editor checker empty cold=true baseline_ns=1044 candidate_ns=1018 slower=1/31 slowdown=-2.518% aa_spread=0.329% iterations=32",
+    "native_editor_checker_heap template-only cold=false calls=0/0 peak=0/0",
+    "native editor checker template-only cold=false baseline_ns=119 candidate_ns=104 slower=0/31 slowdown=-12.510% aa_spread=0.261% iterations=32",
+    "native_editor_checker_heap template-only cold=true calls=5/5 peak=17716/17716",
+    "native editor checker template-only cold=true baseline_ns=819 candidate_ns=805 slower=1/31 slowdown=-1.644% aa_spread=0.420% iterations=32",
+    "native_editor_checker_heap recovery cold=false calls=11/11 peak=17578/17578",
+    "native editor checker recovery cold=false baseline_ns=667 candidate_ns=680 slower=26/31 slowdown=+1.971% aa_spread=0.749% iterations=32",
+    "native editor checker recovery cold=false baseline_ns=660 candidate_ns=672 slower=26/31 slowdown=+1.682% aa_spread=1.000% iterations=128"
+  ],
+  "scope": "Rejected: recovery hot slows +1.971% versus0.749% A/A and +1.682% versus1.000% A/A in original reverse followup. Same11 allocations and17578 peak bytes. Later recovery cold and sibling cases were not reached. Canonical reader and resource gates unchanged. No retry replaces this source outcome."
+}
