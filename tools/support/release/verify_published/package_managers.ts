@@ -21,6 +21,7 @@ import { isReleaseVersion } from "../release/versions.ts";
 import { expectedNativePackage } from "./fresh_project.ts";
 import { sha256, writeJson } from "./fresh_project_fixture.ts";
 import { projectKinds, type ProjectKind } from "./package_manager_projects.ts";
+import { verifyRelativeCorsaPath } from "./relative_corsa_path_14459.ts";
 
 /**
  * The manager packages this verifier installs from npm, so every host runs the
@@ -261,6 +262,21 @@ export async function verifyPackageManagers(
         }
         // Four managers keep four dependency graphs; a runner disk does not need them all.
         rmSync(join(temporary, key), { recursive: true, force: true, maxRetries: 5 });
+      }
+    }
+    if (process.platform === "win32" && (selected.length === 0 || selected.includes("bun"))) {
+      try {
+        const bun = packageManagers(tools).find((manager) => manager.name === "bun")!;
+        await verifyRelativeCorsaPath(
+          version,
+          join(dirname(resolve(evidence)), "relative-corsa-14459.json"),
+          bun.command,
+        );
+        results["relative-corsa-14459"] = { status: "passed" };
+      } catch (error) {
+        results["relative-corsa-14459"] = {
+          failure: error instanceof Error ? error.message : String(error),
+        };
       }
     }
   } finally {
