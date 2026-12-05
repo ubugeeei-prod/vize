@@ -71,6 +71,8 @@ def main():
     base, head, destination = (Path(arg).resolve() for arg in sys.argv[1:4])
     destination.mkdir(parents=True, exist_ok=True)
     report = {
+        'driver_schema_version': 2,
+        'cohort_design': 'six original column-zero inputs plus six already-formatted counterparts',
         'scope': 'format_sfc call only; input read, exact output verification, '
                  'result destruction, RSS and protocol excluded from timed interval',
         'conditions': {'vueIndentScriptAndStyle': True, 'other_options': 'default',
@@ -106,20 +108,31 @@ def main():
         'base_exact_broken': True, 'input_bytes': probe.stat().st_size,
         'output_bytes': {role: output.stat().st_size for role, output in outputs.items()},
         'excluded_from_all_cost_comparisons': True}
-    for size, count, batch in [('small', 1, 64), ('medium', 64, 4), ('large', 1024, 1)]:
+    sizes = [('small', 1, 64), ('medium', 64, 4), ('large', 1024, 1)]
+    workloads = [(size, count, batch, repeated) for repeated in [False, True]
+                 for size, count, batch in sizes]
+    for size, count, batch, repeated in workloads:
         for escaped in [False, True]:
-            name = size + ('-escaped-icons' if escaped else '-normal')
+            initial_name = size + ('-escaped-icons' if escaped else '-normal')
+            name = initial_name + ('-already-formatted' if repeated else '')
             directory = destination / name
             directory.mkdir()
             source = directory / 'input.vue'
-            source.write_text(generate(count, escaped), newline='\n')
+            if repeated:
+                source.write_bytes((destination / initial_name / 'base-output.vue').read_bytes())
+            else:
+                source.write_text(generate(count, escaped), newline='\n')
             oracle = directory / 'base-output.vue'
             other = directory / 'head-output.vue'
             for binary, output in [(base, oracle), (head, other)]:
                 subprocess.run([str(binary), '--emit', str(source), str(output)], check=True)
             if oracle.read_bytes() != other.read_bytes():
                 raise RuntimeError(f'{name}: output mismatch; no timing accepted')
+            if repeated and oracle.read_bytes() != source.read_bytes():
+                raise RuntimeError(f'{name}: repeated input is not an exact fixed point')
             case = {'name': name, 'rules': count, 'batch_calls': batch,
+                    'input_state': 'already-formatted' if repeated else 'column-zero',
+                    'seed_case': initial_name if repeated else None,
                     'input_sha256': digest(source), 'input_bytes': source.stat().st_size,
                     'output_sha256': digest(oracle), 'output_bytes': oracle.stat().st_size,
                     'complete_output_equal': True, 'cold': {}, 'warmups': [], 'samples': []}
@@ -163,7 +176,8 @@ def main():
         lines.append(f"| {case['name']} | {case['input_bytes']} | {means['base']/1000:.2f} | "
                      f"{means['head']/1000:.2f} | {summary['median_paired_head_over_base']:.3f} | "
                      f"{peaks['base']}/{peaks['head']} |")
-    lines.extend(['', 'Six cases: identical complete output before timing and on every call.',
+    lines.extend(['', 'Twelve cases: identical complete output before timing and on every call.',
+                  'Original six generators/names preserved; six counterparts use their exact formatted bytes.',
                   '31 alternating paired batches; cold first call and 3 warmups separate.',
                   'RSS is process-wide /proc VmHWM including inputs/oracle; allocations unavailable.',
                   'Optional instructions use a separate broader scope; see report.json.'])
