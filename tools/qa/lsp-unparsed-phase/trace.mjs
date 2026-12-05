@@ -47,6 +47,10 @@ assert(receipt.cargo.startsWith('cargo '));
 console.log(JSON.stringify({source,driverSha:receipt.driverSha,rust:receipt.rust,
   cargo:receipt.cargo,rustupToolchain:receipt.rustupToolchain,
   testInvocation:receipt.testInvocation,hosts:hosts.map(({label,sha256})=>({label,sha256}))},null,2));
+const proxy=path.join(output,'native-wire-proxy');
+fs.copyFileSync(path.join(driver,'proxy.mjs'),proxy);
+fs.chmodSync(proxy,0o755);
+execFileSync(process.execPath,['--check',proxy]);
 const target='crates/vize_maestro/src/ide/diagnostics/editor_unparsed_script_tests.rs';
 const before=fs.readFileSync(target),observer=fs.readFileSync(path.join(driver,'observe.rs'));
 assert(!before.includes(Buffer.from('qa_observe_unparsed_native_phase')));
@@ -81,10 +85,6 @@ const tests=[
   'a_type_error_found_before_the_statement_was_typed_stays',
   'qa_observe_unparsed_native_phase',
 ];
-const proxy=path.join(output,'native-wire-proxy');
-fs.writeFileSync(proxy,'#!/usr/bin/env node'+String.fromCharCode(10)+
-  fs.readFileSync(path.join(driver,'proxy.mjs'),'utf8'));
-fs.chmodSync(proxy,0o755);
 for(const host of hosts)for(const mode of ['direct','wire'])for(const name of tests){
   const dir=path.join(output,host.label,mode,name);fs.mkdirSync(dir,{recursive:true});
   const env={...process.env};
