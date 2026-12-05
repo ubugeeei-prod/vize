@@ -43,6 +43,17 @@ test("reviewed scope-attribute successors preserve archived complete modules", (
     () => currentCompilerModuleReference(root, fixture, archived),
     /immutable artifact SHA256 mismatch/,
   );
+  const invalid = Buffer.from("export const = ;");
+  fs.writeFileSync(path.join(root, "module.slot-scope.expected.txt"), invalid);
+  assert.throws(
+    () =>
+      currentCompilerModuleReference(
+        root,
+        { ...fixture, currentReference: { ...fixture.currentReference, sha256: digest(invalid) } },
+        archived,
+      ),
+    /complete expected module must parse/,
+  );
 });
 
 test("a successor cannot skip or mutate an earlier complete reference", (t) => {

@@ -12,6 +12,10 @@ fn pushes(source: &str, options: SsrCompilerOptions) -> Vec<String> {
             &options,
             &Default::default(),
         );
+        assert_eq!(
+            pair.lane, "s4",
+            "the native string plan must own this witness"
+        );
         assert_eq!(pair.selected.errors.len(), 0);
         assert_eq!(pair.legacy.errors.len(), 0);
         assert_eq!(pair.selected.result.code, pair.legacy.result.code);
