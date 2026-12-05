@@ -278,12 +278,7 @@ async function setupVizeNuxtModule(raw: Partial<VizeNuxtOptions>, nuxt: NuxtWith
   const usesVizeCompiler = shouldUseVizeCompiler(compilerOptions);
   if (usesVizeCompiler) selectNuxtSourceComponentTransforms(nuxt.options);
   if (compilerOptions !== false && compilerOptions.compatibility?.hostCompiler !== true) {
-    await setupNuxtViteCompiler(
-      compilerOptions,
-      nuxt,
-      options.compiler,
-      options.compatibility?.templateDiagnosticsSource,
-    );
+    await setupNuxtViteCompiler(compilerOptions, nuxt, options);
   }
   let isNuxtBuild = false;
   let isViteBuild = false;
