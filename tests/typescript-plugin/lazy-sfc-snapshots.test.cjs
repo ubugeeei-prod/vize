@@ -173,10 +173,15 @@ void test("cold TypeScript diagnostics promote only resolved SFC dependencies an
   };
   const conditional = require("./conditional-exports-fixture.cjs").conditionalExportsFixture();
   Object.assign(files, conditional.files);
-  for (const [name, specifier] of [
-    ["local", "./App.vue"],
-    ["alias", "@/App.vue"],
-  ])
+  files["src/Local.art"] = "<template />\n";
+  files["src/Dotted.d.vue"] = "<template />\n";
+  const localImports = [
+    ["local", "./App.vue", "src/App.vue"],
+    ["alias", "@/App.vue", "src/App.vue"],
+    ["art", "./Local.art", "src/Local.art"],
+    ["dotted", "./Dotted.d.vue", "src/Dotted.d.vue"],
+  ];
+  for (const [name, specifier] of localImports)
     files[`src/${name}.mts`] = `import Selected from "${specifier}";\nSelected;\n`;
   write(project, files);
   linkPlugin(project);
@@ -365,10 +370,10 @@ void test("cold TypeScript diagnostics promote only resolved SFC dependencies an
   }
   delete options.allowArbitraryExtensions;
   projectVersion++;
-  for (const name of ["local", "alias"]) {
+  for (const [name, , component] of localImports) {
     const entry = `src/${name}.mts`;
     assert.deepEqual(service.getSemanticDiagnostics(abs(entry)), []);
-    assert.equal(definition(entry, "Selected;"), abs("src/App.vue"));
+    assert.equal(definition(entry, "Selected;"), abs(component));
   }
   assert.equal(
     support.resolve("./Declared.vue", abs("src/local.mts"), undefined, ts.ModuleKind.ESNext)
