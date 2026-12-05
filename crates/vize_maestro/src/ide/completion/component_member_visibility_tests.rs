@@ -194,7 +194,7 @@ fn script_completion_hides_owned_globals_and_preserves_authored_shadowing() {
             return;
         };
         let foreign = [
-            ("foreign.d.ts", FOREIGN_GLOBAL),
+            ("ambient.d.ts", FOREIGN_GLOBAL),
             ("foreign.ts", FOREIGN_MODULE),
         ];
         for (body, cursor, expected) in [
@@ -256,7 +256,7 @@ fn non_file_script_completion_preserves_authored_and_foreign_origins() {
             return;
         };
         let foreign = [
-            ("foreign.d.ts", FOREIGN_GLOBAL),
+            ("ambient.d.ts", FOREIGN_GLOBAL),
             ("foreign.ts", FOREIGN_MODULE),
         ];
         for setup in [true, false] {
