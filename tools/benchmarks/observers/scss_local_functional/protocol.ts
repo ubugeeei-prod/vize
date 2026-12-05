@@ -39,6 +39,16 @@ export type Result = {
   supervisorStatus?: number | null;
   supervisorSignal?: string | null;
 };
+export function commandLabel(label: string): string {
+  assert(/^[a-z0-9-]+$/.test(label));
+  return label;
+}
+export function nativeLabel(role: string, target: string, phase: "list" | "ordinary"): string {
+  assert(["minimal", "scoped"].includes(role));
+  assert(["scss_products", "scss_local_variables"].includes(target));
+  assert(["list", "ordinary"].includes(phase));
+  return commandLabel(`${role}-${target.replaceAll("_", "-")}-${phase}`);
+}
 export class Commands {
   sequence = 0;
   nativeExecutions = 0;
@@ -75,7 +85,7 @@ export class Commands {
     options: { native?: boolean; stdin?: string; trace?: boolean } = {},
   ): Promise<Result> {
     assert(this.quiescent, "previous managed family retirement is incomplete; no next command");
-    assert(/^[a-z0-9-]+$/.test(label));
+    commandLabel(label);
     const remaining =
       (this.cleanup ? this.finalMs : this.primaryMs) - (performance.now() - this.started);
     assert(remaining > 0, "functional campaign deadline");

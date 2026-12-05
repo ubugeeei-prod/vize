@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   Commands,
+  nativeLabel,
   authenticateImage,
   hash,
   physical,
@@ -30,6 +31,7 @@ type Pins = {
   base: string;
   parent: string;
   firstProducer: string;
+  previousProducer: string;
   files: Pin[];
   unchanged: Pin[];
   driverFiles: string[];
@@ -162,7 +164,8 @@ try {
   }
   for (const [revision, parent, label] of [
     ["HEAD", pins.parent, "source-parent"],
-    [pins.parent, pins.firstProducer, "source-previous-parent"],
+    [pins.parent, pins.previousProducer, "source-previous-parent"],
+    [pins.previousProducer, pins.firstProducer, "source-first-producer-parent"],
     [pins.firstProducer, pins.base, "source-original-parent"],
   ])
     assert.equal(
@@ -353,10 +356,17 @@ try {
         ...testNames[name],
         ...(role === "scoped" && name === "scss_local_variables" ? [exporter] : []),
       ].sort();
-      const listed = await execute(`${role}-${name}-list`, image, ["--list", "--format", "terse"]);
+      const listed = await execute(nativeLabel(role!, name, "list"), image, [
+        "--list",
+        "--format",
+        "terse",
+      ]);
       assert.deepEqual(parseTestList(listed), names);
       assertTestResult(
-        await execute(`${role}-${name}-ordinary`, image, ["--test-threads=1", "--nocapture"]),
+        await execute(nativeLabel(role!, name, "ordinary"), image, [
+          "--test-threads=1",
+          "--nocapture",
+        ]),
         name === "scss_products" ? 2 : 5,
         name === "scss_products" ? 3 : role === "scoped" ? 1 : 0,
       );

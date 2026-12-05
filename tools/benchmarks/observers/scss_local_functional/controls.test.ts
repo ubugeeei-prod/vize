@@ -8,6 +8,8 @@ import path from "node:path";
 import test from "node:test";
 import {
   Commands,
+  commandLabel,
+  nativeLabel,
   authenticateImage,
   hash,
   parseTestList,
@@ -28,6 +30,32 @@ import {
   sceneNames,
   validateScenes,
 } from "./custody.ts";
+test("all nine authored native plans retain the strict command label contract", () => {
+  const expected = [
+    "minimal-scss-products-list",
+    "minimal-scss-products-ordinary",
+    "minimal-scss-local-variables-list",
+    "minimal-scss-local-variables-ordinary",
+    "scoped-scss-products-list",
+    "scoped-scss-products-ordinary",
+    "scoped-scss-local-variables-list",
+    "scoped-scss-local-variables-ordinary",
+  ];
+  let index = 0;
+  for (const role of ["minimal", "scoped"])
+    for (const target of ["scss_products", "scss_local_variables"])
+      for (const phase of ["list", "ordinary"] as const) {
+        const label = nativeLabel(role, target, phase);
+        assert.equal(label, expected[index++]);
+        assert.equal(commandLabel(label), label);
+      }
+  assert.equal(index, 8);
+  assert.equal(commandLabel("scoped-exact-ignored-exporter"), "scoped-exact-ignored-exporter");
+  for (const label of ["minimal-scss_products-list", "spaces here", "../outside", ""])
+    assert.throws(() => commandLabel(label));
+  assert.throws(() => nativeLabel("unknown", "scss_products", "list"));
+  assert.throws(() => nativeLabel("minimal", "foreign", "list"));
+});
 const fakeBackend = {
   python: "SYNTHETIC_PYTHON",
   strace: "NEVER_STRACE",
