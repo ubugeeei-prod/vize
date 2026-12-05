@@ -1,0 +1,132 @@
+{
+  "source": "2ddc4f4da8b4d43423e25c3350bf4ecda02ae601",
+  "authority": "Authored complete wire packets from unchanged original router_name_item fields plus original fixture facts; first Actions old-source capture must confirm before candidate",
+  "packets": {
+    "demo-app": [
+      {
+        "label": "admin",
+        "kind": 20,
+        "detail": "Vue Router route `/admin`",
+        "sortText": "0"
+      },
+      {
+        "label": "admin-audit",
+        "kind": 20,
+        "detail": "Vue Router route `/admin/audit/:entryId`",
+        "sortText": "0"
+      },
+      {
+        "label": "home",
+        "kind": 20,
+        "detail": "Vue Router route `/`",
+        "sortText": "0"
+      },
+      {
+        "label": "search",
+        "kind": 20,
+        "detail": "Vue Router route `/search/:query?`",
+        "sortText": "0"
+      },
+      {
+        "label": "user",
+        "kind": 20,
+        "detail": "Vue Router route `/users/:userId(\\d+)`",
+        "sortText": "0"
+      },
+      {
+        "label": "user-post",
+        "kind": 20,
+        "detail": "Vue Router route `/users/:userId(\\d+)/posts/:postId`",
+        "sortText": "0"
+      },
+      {
+        "label": "user-tags",
+        "kind": 20,
+        "detail": "Vue Router route `/users/:userId(\\d+)/tags/:tags+`",
+        "sortText": "0"
+      }
+    ],
+    "multi-router": [
+      {
+        "label": "dashboard",
+        "kind": 20,
+        "detail": "Vue Router route name",
+        "sortText": "0"
+      },
+      {
+        "label": "member",
+        "kind": 20,
+        "detail": "Vue Router route `/members/:memberId`",
+        "sortText": "0"
+      },
+      {
+        "label": "pricing",
+        "kind": 20,
+        "detail": "Vue Router route `/pricing`",
+        "sortText": "0"
+      }
+    ],
+    "open-tree": [
+      {
+        "label": "order",
+        "kind": 20,
+        "detail": "Vue Router route `/orders/:orderId`",
+        "sortText": "0"
+      }
+    ],
+    "param-types": [
+      {
+        "label": "docs",
+        "kind": 20,
+        "detail": "Vue Router route `/docs/:rest*`",
+        "sortText": "0"
+      },
+      {
+        "label": "files",
+        "kind": 20,
+        "detail": "Vue Router route `/files/:segments+`",
+        "sortText": "0"
+      },
+      {
+        "label": "find",
+        "kind": 20,
+        "detail": "Vue Router route `/find/:q?`",
+        "sortText": "0"
+      },
+      {
+        "label": "item",
+        "kind": 20,
+        "detail": "Vue Router route `/items/:id`",
+        "sortText": "0"
+      }
+    ],
+    "shadowing": [
+      {
+        "label": "home",
+        "kind": 20,
+        "detail": "Vue Router route `/`",
+        "sortText": "0"
+      }
+    ],
+    "original-reported": [
+      {
+        "label": "home",
+        "kind": 20,
+        "detail": "Vue Router route `/`",
+        "sortText": "0"
+      },
+      {
+        "label": "user-post",
+        "kind": 20,
+        "detail": "Vue Router route `/users/:userId/posts/:postId`",
+        "sortText": "0"
+      },
+      {
+        "label": "legacy",
+        "kind": 20,
+        "detail": "Vue Router route name",
+        "sortText": "0"
+      }
+    ]
+  }
+}

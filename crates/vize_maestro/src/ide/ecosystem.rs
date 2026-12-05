@@ -12,6 +12,8 @@ mod router_extension_tests;
 mod router_param_parser_tests;
 #[cfg(test)]
 mod router_project_tests;
+#[cfg(test)]
+mod router_test_support;
 
 use tower_lsp::lsp_types::{
     CompletionItem, Diagnostic, DiagnosticSeverity, NumberOrString, Position, Range, Url,

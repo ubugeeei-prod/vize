@@ -1,0 +1,95 @@
+{
+  "source": "2ddc4f4da8b4d43423e25c3350bf4ecda02ae601",
+  "authority": "Unchanged original davinci-routes expected.txt route-tree paths and route-params ambiguity counts; no candidate output",
+  "projects": {
+    "demo-app": {
+      "routes": [
+        {
+          "name": "admin",
+          "path": "/admin"
+        },
+        {
+          "name": "admin-audit",
+          "path": "/admin/audit/:entryId"
+        },
+        {
+          "name": "home",
+          "path": "/"
+        },
+        {
+          "name": "search",
+          "path": "/search/:query?"
+        },
+        {
+          "name": "user",
+          "path": "/users/:userId(\\d+)"
+        },
+        {
+          "name": "user-post",
+          "path": "/users/:userId(\\d+)/posts/:postId"
+        },
+        {
+          "name": "user-tags",
+          "path": "/users/:userId(\\d+)/tags/:tags+"
+        }
+      ],
+      "originalExpectedSHA256": "b59584e15ada1943b7d9fba1f0c345f4f82d8d022a1648d2e3417a2c6c5d4a5a"
+    },
+    "multi-router": {
+      "routes": [
+        {
+          "name": "dashboard",
+          "path": null
+        },
+        {
+          "name": "member",
+          "path": "/members/:memberId"
+        },
+        {
+          "name": "pricing",
+          "path": "/pricing"
+        }
+      ],
+      "originalExpectedSHA256": "9acea8697b96a17a0050cbf56f3623959c34e1acc178280a8a6404cf5eb269cf"
+    },
+    "open-tree": {
+      "routes": [
+        {
+          "name": "order",
+          "path": "/orders/:orderId"
+        }
+      ],
+      "originalExpectedSHA256": "9cc23c4f9cbb7f8cb6fd148f1ef140ca439efa94847aa62eb2343de586674dc1"
+    },
+    "param-types": {
+      "routes": [
+        {
+          "name": "docs",
+          "path": "/docs/:rest*"
+        },
+        {
+          "name": "files",
+          "path": "/files/:segments+"
+        },
+        {
+          "name": "find",
+          "path": "/find/:q?"
+        },
+        {
+          "name": "item",
+          "path": "/items/:id"
+        }
+      ],
+      "originalExpectedSHA256": "58f3c859b28307fbebfda9e72777e33ab54f21367d9e78ed2eb5b1593f6c46ca"
+    },
+    "shadowing": {
+      "routes": [
+        {
+          "name": "home",
+          "path": "/"
+        }
+      ],
+      "originalExpectedSHA256": "7befcf8b78221a68f09ae097149dc086df83a36d67a339887bc65236d44028be"
+    }
+  }
+}
