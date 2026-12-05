@@ -10,7 +10,7 @@ const output = process.env.QA_DIAGNOSTIC_OUTPUT;
 assert(output);
 fs.mkdirSync(output, {recursive: true});
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const jsonBytes = value => Buffer.byteLength(JSON.stringify(value));
+const jsonBytes = value => value === undefined ? 0 : Buffer.byteLength(JSON.stringify(value));
 const write = (file, value) => fs.writeFileSync(path.join(output, file), JSON.stringify(value, null, 2) + '\n');
 const source = execFileSync('git', ['rev-parse', 'HEAD'], {encoding:'utf8'}).trim();
 assert.equal(source, '85d48c54d25ef5f3f018601b0ddb2b8189db3005');
@@ -27,6 +27,7 @@ assert(environment.CORSA_PATH);
 const provider = {path:environment.CORSA_PATH, sha256:sha(fs.readFileSync(environment.CORSA_PATH)),
   version:execFileSync(environment.CORSA_PATH,['--version'],{encoding:'utf8'}).trim()};
 assert.match(provider.version,/7\.0\.2/);
+assert.equal(provider.sha256,'4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4');
 const binaries = [
   {name:'old', root:process.env.QA_OLD_BINARY_ROOT, run:47482829268, artifact:15917531278,
     source:'fb965d71fde04717170fd936b9abd8e60869ce7b', sha256:'bb0e89d41f4f37315cbd61648bfc20f32d601cc9fff07cf0b9d073a9f4328922'},
@@ -46,6 +47,7 @@ function findBinary(directory) {
   assert.equal(found.length,1);
   return found[0];
 }
+const failures=[];
 for(const binary of binaries) {
   binary.path=findBinary(binary.root);
   assert.equal(sha(fs.readFileSync(binary.path)),binary.sha256);
@@ -80,23 +82,27 @@ for(const binary of binaries) {
     write(`${active}-records.json`,result.records);
   } catch(error) {
     write(`${active}-error.json`,{message:String(error),stack:error.stack});
-    throw error;
+    failures.push({binary:active,message:String(error)});
   }
 }
 function frames(bytes) {
   let at=0;const rows=[];
   while(at<bytes.length) {
-    const separator=bytes.indexOf('\r\n\r\n',at);assert(separator>=0);
+    const separator=bytes.indexOf('\r\n\r\n',at);
+    if(separator<0)return {rows,completeFrameBytes:at,tailBytes:bytes.length-at,tail:{state:'partial-header'}};
     const header=bytes.subarray(at,separator).toString('ascii');
     const length=Number(/^Content-Length:\s*(\d+)$/im.exec(header)?.[1]);assert(Number.isSafeInteger(length));
-    const end=separator+4+length;assert(end<=bytes.length);
+    const end=separator+4+length;
+    if(end>bytes.length)return {rows,completeFrameBytes:at,tailBytes:bytes.length-at,
+      tail:{state:'partial-body',declaredBodyBytes:length,receivedBodyBytes:bytes.length-separator-4}};
     rows.push({bodyBytes:length,message:JSON.parse(bytes.subarray(separator+4,end).toString('utf8'))});at=end;
   }
-  return rows;
+  return {rows,completeFrameBytes:at,tailBytes:0,tail:{state:'complete'}};
 }
 for(const binary of binaries) {
   const bytes=fs.readFileSync(path.join(output,`${binary.name}-server.bin`));
-  const rows=frames(bytes).flatMap(({bodyBytes,message})=> {
+  const decoded=frames(bytes);
+  const rows=decoded.rows.flatMap(({bodyBytes,message})=> {
     const result=message.result;
     const items=Array.isArray(result)?result:result?.items;
     if(!Array.isArray(items)||!items.some(item=>typeof item?.label==='string'))return [];
@@ -105,15 +111,18 @@ for(const binary of binaries) {
       if(!payload)return [];
       return [{label:item.label,itemBytes:jsonBytes(item),wrapperBytes:jsonBytes(item.data),
         opaqueBytes:jsonBytes(payload.item.data),rawBytes:jsonBytes(payload.item),
+        opaqueState:!Object.hasOwn(payload.item,'data')?'absent':payload.item.data===null?'null':'present',
         rawFieldBytes:Object.fromEntries(Object.entries(payload.item).map(([key,value])=>[key,jsonBytes(value)])),
         wrapperFieldBytes:Object.fromEntries(Object.entries(payload).filter(([key])=>key!=='item').map(([key,value])=>[key,jsonBytes(value)]))}];
     });
     return [{id:message.id,bodyBytes,candidates:items.length,labels:items.map(item=>item.label),wrapped:wrapped.length,
       wrapperBytes:wrapped.reduce((sum,item)=>sum+item.wrapperBytes,0),opaqueBytes:wrapped.reduce((sum,item)=>sum+item.opaqueBytes,0),perItem:wrapped}];
   });
-  write(`${binary.name}-byte-breakdown.json`,{wireBytes:bytes.length,wireSha256:sha(bytes),rows});
+  write(`${binary.name}-byte-breakdown.json`,{wireBytes:bytes.length,wireSha256:sha(bytes),
+    completeFrameBytes:decoded.completeFrameBytes,tailBytes:decoded.tailBytes,tail:decoded.tail,rows});
   console.log(JSON.stringify({name:binary.name,wireBytes:bytes.length,responses:rows.map(({id,bodyBytes,candidates,wrapped,wrapperBytes,opaqueBytes})=>({id,bodyBytes,candidates,wrapped,wrapperBytes,opaqueBytes}))}));
 }
 assert.deepEqual(Object.fromEntries(files.map(file=>[file,sha(fs.readFileSync(path.join(root,file)))])),sourceFiles);
 assert.equal(execFileSync('git',['status','--porcelain'],{encoding:'utf8'}).trim(),'');
-write('complete.json',{qualificationCredit:false,sourceFilesUnchanged:true,productionSourceUnchanged:true});
+write('complete.json',{qualificationCredit:false,sourceFilesUnchanged:true,productionSourceUnchanged:true,failures});
+assert.deepEqual(failures,[],'observations failed; raw bytes and complete-prefix breakdowns are preserved');
