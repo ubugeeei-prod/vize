@@ -142,10 +142,11 @@ export function currentCompilerModuleReference(
 ): Buffer {
   if (fixture.currentReference || fixture.referenceHistory?.length) {
     assert.equal(digest(archived), fixture.reference.sha256, "whole declared archived reference");
-    assert.equal(typeof fixture.reference.path, "string", "successor requires an archived path");
+    const archivedPath = fixture.reference.path;
+    assert(typeof archivedPath === "string", "successor requires an archived path");
     const chain = assertCompilerSuccessors(root, {
       ...fixture,
-      reference: { path: fixture.reference.path!, sha256: fixture.reference.sha256 },
+      reference: { path: archivedPath, sha256: fixture.reference.sha256 },
     });
     const current = chain.at(-1);
     assert(current, "successor chain must identify the current reference");

@@ -4419,7 +4419,7 @@
         "legacy": "compiler-cli-ssr-v1",
         "native": null,
         "reasons": {
-          "native": "Whole-product native SFC and Vue markup paths are unavailable (#6835, #6842); parser and codegen remain legacy-backed."
+          "native": "No whole-module native SFC differential adapter is registered; slot_scope_id.rs independently compares selected s4 and retained SSR code, preamble and map."
         }
       },
       "comparison": {

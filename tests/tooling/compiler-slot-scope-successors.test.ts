@@ -23,7 +23,7 @@ test("reviewed scope-attribute successors preserve archived complete modules", (
       path: "module.slot-scope.expected.txt",
       sha256: digest(current),
       supersedesSha256: digest(archived),
-      issue: "https://github.com/ubugeeei-prod/vize/issues/11921",
+      issue: "https://github.com/ubugeeei-prod/vize/issues/14442",
     },
   };
   assert.deepEqual(currentCompilerModuleReference(root, fixture, archived), current);
@@ -68,7 +68,7 @@ test("a successor cannot skip or mutate an earlier complete reference", (t) => {
     ["last.txt", last],
   ] as const)
     fs.writeFileSync(path.join(root, file), bytes);
-  const issue = "https://github.com/ubugeeei-prod/vize/issues/11921";
+  const issue = "https://github.com/ubugeeei-prod/vize/issues/14442";
   const fixture = {
     id: "compiler/sfc/scope-chain",
     inputs: {},
