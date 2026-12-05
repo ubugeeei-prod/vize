@@ -104,3 +104,33 @@ fn text_that_is_not_a_second_top_level_macro_stays_valid() {
         );
     }
 }
+
+#[test]
+fn single_props_macro_keeps_its_pinned_ssr_module() {
+    let source = include_str!(
+        "../../../tests/_fixtures/differential/compiler/single-props-macro-control/Layout.vue.txt"
+    );
+    let expected = include_str!(
+        "../../../tests/_fixtures/differential/compiler/single-props-macro-control/module.expected.txt"
+    );
+    let parse = SfcParseOptions {
+        filename: "Layout.vue".into(),
+        ..Default::default()
+    };
+    let descriptor = parse_sfc(source, parse.clone()).expect("parse pinned single-macro control");
+    let result = compile_sfc(
+        &descriptor,
+        SfcCompileOptions {
+            parse,
+            template: TemplateCompileOptions {
+                ssr: true,
+                ..Default::default()
+            },
+            ..Default::default()
+        },
+    )
+    .expect("one defineProps plus a macro-like comment must compile");
+    assert_eq!(result.errors.len(), 0);
+    assert_eq!(result.warnings.len(), 0);
+    assert_eq!(result.code.as_str(), expected);
+}
