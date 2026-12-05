@@ -1,14 +1,14 @@
 {
-  "driverParent": "b8a54cd26ca9658e15f31ac762ac1812a59c2a5c",
+  "driverParent": "f82fc2d2ea04b3c30f1e3b82a95135b6b772e2b0",
   "base": {
     "head": "437353f1b4f454ec78d83c460d8979adddede600",
     "tree": "a7b691c7807ea63f378934bdae6711687196727b",
     "parent": "9bdb909a169c0a26b99fdfa1e650b82738161293"
   },
   "head": {
-    "head": "83ee37cd34f71719e2d9d36f5ecdeee82c402640",
-    "tree": "c52d81ddd936530009d7fb3fd8dc42b0a8cd9c8f",
-    "parent": "36971bdfee7a069ec486a2ba4e7ba494bf0308e1"
+    "head": "43dd474251faa7a31c02ab225652927b6b01ffcc",
+    "tree": "3edabe7d050db971272a1b66977c95a4e2ba7a98",
+    "parent": "ad0e57c58affd076c8c1123d64f46154bbcbf6bb"
   },
   "epoch": "1796417183",
   "runtimeDifferences": [
@@ -17,11 +17,11 @@
     "crates/vize_atelier_ssr/src/l4/emit/model.rs"
   ],
   "gate": {
-    "run": 47484410464,
-    "driver": "ffcea938c265bed76e013da16c751991307b795c",
-    "artifact": 15917538730,
-    "bytes": 107263081,
-    "sha256": "42e4beb2e19003b23da248a9a832dda35b5424432d66a903f0b94c4754f850da"
+    "run": 47493136600,
+    "driver": "fd546b5601241d2e2cd07ca0453d573dd13db7aa",
+    "artifact": 15921292217,
+    "bytes": 107263207,
+    "sha256": "07612950bb65a6d3a372ef76ee8a97aaeaadd8a675e1259277f5aad585dddc13"
   },
   "files": [
     {
@@ -38,7 +38,7 @@
     },
     {
       "path": "rows.json",
-      "sha256": "a1b4f07ff64ae7b5cfca2efcb8492d674ff8674992e0d51cdcd5477eb09ca7aa"
+      "sha256": "692634f552c2fe2fed3e49ce65845785b45eef037306dff2d3437bb3b605a530"
     }
   ],
   "originalOracles": [
