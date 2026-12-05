@@ -400,6 +400,10 @@ async fn component_member_completion_labels(
         vize_canon::CorsaBridgeConfig {
             corsa_path: Some(corsa_path),
             working_dir: Some(dir.path().to_path_buf()),
+            // The embedding editor selects its effective tsconfig. The
+            // non-file control has no canonical document to select it for us.
+            tsconfig_path: matches!(route, MemberCompletionRoute::NonFileScript)
+                .then(|| dir.path().join("tsconfig.json")),
             timeout_ms: 30_000,
             ..Default::default()
         },
