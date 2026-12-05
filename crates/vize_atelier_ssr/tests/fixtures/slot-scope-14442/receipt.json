@@ -20,5 +20,31 @@
     },
     "equal": true,
     "runtime": "3.5.45"
+  },
+  "followupCapture": {
+    "sourceCommit": "40923b7275034af1f9f14c534728aea31423aab4",
+    "run": "https://github.com/ubugeeei-prod/vize/actions/runs/47459211581",
+    "qualified": false,
+    "runner": "Linux runnervmdxvd2 7.0.0-1020-azure #21~24.04.2-Ubuntu SMP PREEMPT Tue Nov 10 01:36:36 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+    "sourceFiles": "0d613d2c09fa78ecc5d6d81eedacfe82dbc5395c3a457701b5bcac000a31910f  crates/vize_atelier_ssr/src/codegen/element/plain.rs\n968ace9851be255c0a9725d350dd9b89264f2c4a76cf9cbf86e82c3b328f6805  crates/vize_atelier_ssr/src/l4/emit/element.rs\n50d824a212693c6b9e012e9f446c34a2a6887e996b19a7df1a4c294cc41660ff  crates/vize_atelier_ssr/examples/capture_slot_scope.rs\n9cc1199b1884a9ffbedd5bce6f7beb175358627473b6add64c301f38b54e7a12  crates/vize_atelier_ssr/tests/slot_scope_id.rs\n",
+    "generatedGoldensSha256": "80e30879ee2d811e27957c757111550227f84a5c817a4520f85d3f31ab45bd90",
+    "modulesEqualFirstCapture": true,
+    "rawHistoriesEqualFirstCapture": true,
+    "ssrTests": {
+      "passed": 194,
+      "failed": 0
+    },
+    "sfcLibTests": {
+      "passed": 1014,
+      "failed": 8,
+      "ignored": 1,
+      "failure": "Pkl executable missing; all eight fixture-load failures occur before compilation"
+    },
+    "sfcCompileHistoryTests": {
+      "passed": 2,
+      "failed": 0
+    },
+    "adoptedSfcSnapshots": 15,
+    "acceptance": "Ordinary product PR CI must pass with no golden update environment."
   }
 }
