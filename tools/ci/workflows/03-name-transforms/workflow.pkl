@@ -32,7 +32,9 @@ jobs {
     `timeout-minutes` = 40
     env {
       BASE_SHA = "${{ github.event.pull_request.base.sha || inputs.base }}"
-      HEAD_SHA = "${{ github.event.pull_request.head.sha || inputs.head }}"
+      // The merge result includes the event base, so unrelated main changes
+      // cannot be attributed to the PR. Manual comparisons keep exact inputs.
+      HEAD_SHA = "${{ github.event_name == 'pull_request' && github.sha || inputs.head }}"
     }
     steps = new Listing {
       new Dynamic {
