@@ -2,6 +2,8 @@
 title: 単独 CLI のパフォーマンス
 ---
 
+<!-- Reviewed translation; source: guide/standalone-cli-performance.md; scope: complete measurement report and limitations -->
+
 # 単独 CLI のパフォーマンス
 
 **Vize 0.846.0 は、scoped CSS を含む単一ファイルのビルド 7 ケースで、0.845.0 より CPU 時間を 17.5〜31.4% 削減しました。** Blacksmith 上で公開済みの Linux GNU CLI を比較し、コンパイル結果の完全一致を確認しています。ビルド各ケースの子プロセスのピーク RSS は 3.7〜12.0% 減少しました。

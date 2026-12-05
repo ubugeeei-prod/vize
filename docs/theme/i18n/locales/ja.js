@@ -28,6 +28,7 @@
       "/guide/testing": "テストとフィードバック",
       "/guide/doctor": "Doctor",
       "/guide/cli": "CLI リファレンス",
+      "/guide/standalone-cli-performance": "単独 CLI のパフォーマンス",
       "/guide/jsr": "JSR から API を使う",
       "/guide/lib-pull": "ソース配布",
       "/guide/auto-imports": "自動インポート",

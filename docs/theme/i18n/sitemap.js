@@ -83,6 +83,7 @@
     "/guide/musea-snapshots",
     "/guide/musea-hosting",
     "/guide/doctor",
+    "/guide/standalone-cli-performance",
   ]);
   const englishOnly = new Set(["/guide/musea-testing"]);
   const section = (key, paths) => {
@@ -230,7 +231,12 @@
       "/guide/lib-pull",
       "/guide/auto-imports",
     ]),
-    section("tools", ["/guide/cli", "/guide/doctor", "/guide/testing"]),
+    section("tools", [
+      "/guide/cli",
+      "/guide/standalone-cli-performance",
+      "/guide/doctor",
+      "/guide/testing",
+    ]),
     {
       key: "rules",
       paths: ["/rules", "/rules/all"],
