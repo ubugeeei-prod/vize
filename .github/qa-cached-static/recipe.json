@@ -1,0 +1,39 @@
+{
+  "before": "839f125761654b5c9a80450f39303d1e350f6846",
+  "after": "7010223a1286a4562be95312d234cf6d5ef08551",
+  "originalTest": "l4_recorded_links::recorded_cached_trees_keep_deep_links_on_a_small_stack",
+  "cargoLlvmCov": "0.8.7",
+  "nextest": "0.9.146",
+  "coverageCargoProfile": "default test/dev, no Cargo profile override",
+  "nextestProfile": "full",
+  "testThreads": 8,
+  "costProfile": "ci-opt",
+  "costRustflags": "-C target-cpu=x86-64",
+  "costSourceDateEpoch": "1795532544",
+  "costDepths": [
+    8,
+    64,
+    512
+  ],
+  "costSiblings": [
+    1,
+    2
+  ],
+  "costMaps": [
+    false,
+    true
+  ],
+  "batchIterations": {
+    "8": 1000,
+    "64": 100,
+    "512": 5
+  },
+  "warmupPairs": 2,
+  "timedPairs": 9,
+  "separateRssPairs": 5,
+  "instructionPairs": 3,
+  "costWindow": "CodegenOptions clone and direct core generate return. Prepared AST, public/direct control, separate real allocation probe, returned result destruction and serialization are outside emitter wall/instruction windows. Whole-process wall/CPU/RSS include all setup, controls, allocation probe, loops, drops and serialization. GNU time CPU is quantized to 0.01s; emitter wall is recorded in nanoseconds.",
+  "scope": "Ordinary before/after selected case; actual original after full workspace LLVM coverage task and70% gates; source-paired cached-emitter cost. No publication, speed or general no-regression claim. No debugger, binary internals or signal-frame examination.",
+  "fullAfterTask": "vp run --workspace-root coverage:source",
+  "fullAfterThreshold": "Original vp task invokes source-coverage.ts --min-lines70 --min-functions70 --min-regions70. Final unchanged shell checks report nonempty only."
+}
