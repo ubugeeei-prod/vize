@@ -23,7 +23,7 @@
   "rows": [
     {
       "id": "compiler-macros",
-      "snapshotName": "compiler-macros-current-463bb-check",
+      "snapshotName": "compiler-macros-current-25420-check",
       "previous": {
         "path": "tests/snapshots/check/__snapshots__/compiler-macros-check.snap",
         "sha256": "5d8ea46dbc67e3962600ef74a1bf45db4157d16af738ce6f1a22affef3f865b9",
@@ -46,8 +46,8 @@
         }
       },
       "current": {
-        "path": "tests/snapshots/check/__snapshots__/compiler-macros-current-463bb-check.snap",
-        "sha256": "6f090a473510709e6da090d94e8651b9f1a8a9748eccabac6d44d78238189f41",
+        "path": "tests/snapshots/check/__snapshots__/compiler-macros-current-25420-check.snap",
+        "sha256": "4722a733c43a12b23ca6524b276ebc3e54a3804aaba1567efcfc68f8297883ad",
         "receipt": {
           "emitHelperFiles": [
             "src/DefineEmitsMethodInterface.vue",
@@ -57,7 +57,7 @@
           "helperHoistProvenance": "#11049 / ac442c78c8dda5dd05ee3c30049fa2d970bd9bc1",
           "slotAliasProvenance": "#11064 / c2ee0878fec5d53edb7c30e10f374e37ab256f02",
           "slotCallFiles": ["src/DefineSlotsType.vue"],
-          "snapshotSha256": "6f090a473510709e6da090d94e8651b9f1a8a9748eccabac6d44d78238189f41",
+          "snapshotSha256": "4722a733c43a12b23ca6524b276ebc3e54a3804aaba1567efcfc68f8297883ad",
           "unwrapHelperFiles": [
             "src/DefineExposeType.vue",
             "src/DefineModelType.vue",
@@ -244,7 +244,28 @@
           "bytes": 369,
           "sha256": "342f18ffc39c458d9d07db3277c3f0b2cf56df63b43be7da60b6647558ce8ae7"
         }
-      ]
+      ],
+      "intermediate": {
+        "path": "tests/snapshots/check/__snapshots__/compiler-macros-current-463bb-check.snap",
+        "sha256": "6f090a473510709e6da090d94e8651b9f1a8a9748eccabac6d44d78238189f41",
+        "receipt": {
+          "emitHelperFiles": [
+            "src/DefineEmitsMethodInterface.vue",
+            "src/DefineEmitsType.vue",
+            "src/DefineModelType.vue"
+          ],
+          "helperHoistProvenance": "#11049 / ac442c78c8dda5dd05ee3c30049fa2d970bd9bc1",
+          "slotAliasProvenance": "#11064 / c2ee0878fec5d53edb7c30e10f374e37ab256f02",
+          "slotCallFiles": ["src/DefineSlotsType.vue"],
+          "snapshotSha256": "6f090a473510709e6da090d94e8651b9f1a8a9748eccabac6d44d78238189f41",
+          "unwrapHelperFiles": [
+            "src/DefineExposeType.vue",
+            "src/DefineModelType.vue",
+            "src/ProvideInjectSymbol.vue",
+            "src/TopLevelAwait.vue"
+          ]
+        }
+      }
     },
     {
       "id": "style-preprocessors",
@@ -365,7 +386,7 @@
     },
     {
       "id": "typecheck-errors",
-      "snapshotName": "typecheck-errors-current-463bb-check",
+      "snapshotName": "typecheck-errors-current-25420-check",
       "previous": {
         "path": "tests/snapshots/check/__snapshots__/typecheck-errors-check.snap",
         "sha256": "3f4edecc79200d4e08f34c96d01ffe2fd9b2f34f14733abd1ecd926bdff8e1bf",
@@ -419,8 +440,8 @@
         }
       },
       "current": {
-        "path": "tests/snapshots/check/__snapshots__/typecheck-errors-current-463bb-check.snap",
-        "sha256": "c48c0af6dfe6929f3f63a5f388ef9e8f766de8af7035252209f41d3327f43b32",
+        "path": "tests/snapshots/check/__snapshots__/typecheck-errors-current-25420-check.snap",
+        "sha256": "0336e68267658e8dbf1c6d836d9056906fdbcafe064949756ab406d4c67e9c65",
         "receipt": {
           "diagnosticSha256": "59e7c9049f49090938dd79091b1ee74381dcfc4c96136ecfaa7b67121d51b03b",
           "emitHelperFiles": [
@@ -453,7 +474,7 @@
           "provenance": "#10950 / 83e3ff318fb772340663b5688624dac2ad37e2b1, #11064 / c2ee0878fec5d53edb7c30e10f374e37ab256f02, and #11049 / ac442c78c8dda5dd05ee3c30049fa2d970bd9bc1",
           "slotAliasProvenance": "#11064 / c2ee0878fec5d53edb7c30e10f374e37ab256f02",
           "slotCallFiles": ["src/DefineSlotsError.vue"],
-          "snapshotSha256": "c48c0af6dfe6929f3f63a5f388ef9e8f766de8af7035252209f41d3327f43b32",
+          "snapshotSha256": "0336e68267658e8dbf1c6d836d9056906fdbcafe064949756ab406d4c67e9c65",
           "warningCount": 0,
           "unwrapHelperFiles": [
             "src/DefineExposeError.vue",
@@ -712,7 +733,59 @@
           "bytes": 369,
           "sha256": "342f18ffc39c458d9d07db3277c3f0b2cf56df63b43be7da60b6647558ce8ae7"
         }
-      ]
+      ],
+      "intermediate": {
+        "path": "tests/snapshots/check/__snapshots__/typecheck-errors-current-463bb-check.snap",
+        "sha256": "c48c0af6dfe6929f3f63a5f388ef9e8f766de8af7035252209f41d3327f43b32",
+        "receipt": {
+          "diagnosticSha256": "59e7c9049f49090938dd79091b1ee74381dcfc4c96136ecfaa7b67121d51b03b",
+          "emitHelperFiles": [
+            "src/DefineEmitsMethodInterfaceError.vue",
+            "src/EmitArgsMismatch.vue"
+          ],
+          "errorCount": 26,
+          "fileCount": 18,
+          "files": [
+            "src/DefineEmitsMethodInterfaceError.vue",
+            "src/DefineExposeError.vue",
+            "src/DefinePropsRuntimeDeclError.vue",
+            "src/DefineSlotsError.vue",
+            "src/EmitArgsMismatch.vue",
+            "src/InlineHandlerError.vue",
+            "src/InvalidTemplateExpr.vue",
+            "src/MissingRequiredProp.vue",
+            "src/NoImplicitAnyError.vue",
+            "src/PropsTypeMismatch.vue",
+            "src/ProvideInjectSymbolError.vue",
+            "src/TemplateInlineFunction.vue",
+            "src/TypeMismatch.vue",
+            "src/UndefinedVariable.vue",
+            "src/UseTemplateRefError.vue",
+            "src/VBindWrongType.vue",
+            "src/WrongEventHandler.vue",
+            "src/WrongFunctionArgs.vue"
+          ],
+          "helperHoistProvenance": "#11049 / ac442c78c8dda5dd05ee3c30049fa2d970bd9bc1",
+          "provenance": "#10950 / 83e3ff318fb772340663b5688624dac2ad37e2b1, #11064 / c2ee0878fec5d53edb7c30e10f374e37ab256f02, and #11049 / ac442c78c8dda5dd05ee3c30049fa2d970bd9bc1",
+          "slotAliasProvenance": "#11064 / c2ee0878fec5d53edb7c30e10f374e37ab256f02",
+          "slotCallFiles": ["src/DefineSlotsError.vue"],
+          "snapshotSha256": "c48c0af6dfe6929f3f63a5f388ef9e8f766de8af7035252209f41d3327f43b32",
+          "warningCount": 0,
+          "unwrapHelperFiles": [
+            "src/DefineExposeError.vue",
+            "src/EmitArgsMismatch.vue",
+            "src/InlineHandlerError.vue",
+            "src/InvalidTemplateExpr.vue",
+            "src/PropsTypeMismatch.vue",
+            "src/ProvideInjectSymbolError.vue",
+            "src/TemplateInlineFunction.vue",
+            "src/UseTemplateRefError.vue",
+            "src/VBindWrongType.vue",
+            "src/WrongEventHandler.vue",
+            "src/WrongFunctionArgs.vue"
+          ]
+        }
+      }
     },
     {
       "id": "vue2-elm-js-mixin",
@@ -1106,5 +1179,123 @@
     "invalidDirectiveRejected": true,
     "vue3PublicInstanceControlIsVue2Oracle": false,
     "independentVue2DeclarationTypeOracleCredit": false
+  },
+  "slotTransition": {
+    "source": "25420d260b8c1aacb3c985be29f5beee07961afa",
+    "producerObserver": "5608aab169f9d69714073e0096a760518084e148",
+    "run": 47500859822,
+    "artifact": 15925065355,
+    "nativeBinarySha256": "b6b62bf37e6f855d13fa212a0fc41ff5c8641b18d5d6aa9d0332b2d6dbf1aec5",
+    "recipe": "cargo build --profile ci -p vize --features legacy",
+    "originalOutcome": {
+      "pass": 4,
+      "fail": 2,
+      "skip": 0,
+      "qualificationCredit": false
+    },
+    "productCause": {
+      "pr": 14441,
+      "merge": "dbb19af6602df6f651b6b17e5ed631a1005f72ba"
+    },
+    "previousManifest": {
+      "path": "tests/_fixtures/check-snapshot-successors-463bb/manifest-before-slot-name.json.txt",
+      "sha256": "a70014c36b79bf26013d3aa8e3dfae6c87d0a22c6a1315bf11cae0a0a68c0b86"
+    },
+    "rows": [
+      {
+        "id": "compiler-macros",
+        "file": "src/DefineSlotsType.vue",
+        "edits": [
+          {
+            "before": "  function __vizeSlotOutlet<S>(slot: S): S extends () => infer R ? (props: {}) => R : NonNullable<S> { return slot as any; }\n",
+            "after": "  function __vizeSlotOutlet<S>(slot: S): S extends () => infer R ? (props: {}) => R : NonNullable<S> { return slot as any; }\n  type $SlotNameConstraint<T> = unknown extends T ? any : T extends object ? T & Record<PropertyKey, unknown> : T;\n"
+          },
+          {
+            "before": "  __vizeSlotOutlet((undefined as unknown as typeof slots)[\"header\"])({",
+            "after": "  void (undefined as unknown as { [K in keyof $Slots]: unknown }[/*__vizeSlotNameCheck__*/\"header\"]);\n  __vizeSlotOutlet((undefined as unknown as typeof slots & Record<string, unknown>)[\"header\"])({"
+          },
+          {
+            "before": "  __vizeSlotOutlet((undefined as unknown as typeof slots)[\"default\"])({",
+            "after": "  void (undefined as unknown as { [K in keyof $Slots]: unknown }[/*__vizeSlotNameCheck__*/\"default\"]);\n  __vizeSlotOutlet((undefined as unknown as typeof slots & Record<string, unknown>)[\"default\"])({"
+          }
+        ]
+      },
+      {
+        "id": "typecheck-errors",
+        "file": "src/DefineSlotsError.vue",
+        "edits": [
+          {
+            "before": "  function __vizeSlotOutlet<S>(slot: S): S extends () => infer R ? (props: {}) => R : NonNullable<S> { return slot as any; }\n",
+            "after": "  function __vizeSlotOutlet<S>(slot: S): S extends () => infer R ? (props: {}) => R : NonNullable<S> { return slot as any; }\n  type $SlotNameConstraint<T> = unknown extends T ? any : T extends object ? T & Record<PropertyKey, unknown> : T;\n"
+          },
+          {
+            "before": "  __vizeSlotOutlet((undefined as unknown as typeof slots)[\"default\"])({",
+            "after": "  void (undefined as unknown as { [K in keyof $Slots]: unknown }[/*__vizeSlotNameCheck__*/\"default\"]);\n  __vizeSlotOutlet((undefined as unknown as typeof slots & Record<string, unknown>)[\"default\"])({"
+          }
+        ]
+      }
+    ],
+    "currentSourceUsedByRoles": ["compiler-macros", "typecheck-errors"],
+    "captures": [
+      {
+        "path": "tests/_fixtures/check-snapshot-successors-463bb/post-slot-5-process.json.txt",
+        "bytes": 986,
+        "sha256": "d616b14723ad04e6d73dc8f0aa73b7a942751944d3b87ad8021a6c891cf2ad33"
+      },
+      {
+        "path": "tests/_fixtures/check-snapshot-successors-463bb/post-slot-0-compiler-macros.json.txt",
+        "bytes": 267198,
+        "sha256": "0fbaff176c3a7b719b57f638cfa68e9b652b42828bd095d2233eba997eb09585"
+      },
+      {
+        "path": "tests/_fixtures/check-snapshot-successors-463bb/post-slot-4-current-original-modules.tap.txt.gz",
+        "bytes": 3091,
+        "sha256": "aa39fd6d0f4b3006a557b100be6b4c07740df374b9cee6baf2987ac8ffeb3df2",
+        "encoding": "gzip",
+        "decodedBytes": 23793,
+        "decodedSha256": "2b7614a4d096fc73abc5b59351261a3fad1b151c206f10579655193e98f1cb7f"
+      },
+      {
+        "path": "tests/_fixtures/check-snapshot-successors-463bb/post-slot-6-product-build-receipt.json.txt",
+        "bytes": 344,
+        "sha256": "4086504ea6ab33e3cd6d89d8aed93dc10b23a265466929dfea9c5bd9e4f6440f"
+      },
+      {
+        "path": "tests/_fixtures/check-snapshot-successors-463bb/post-slot-2-typecheck-errors.json.txt",
+        "bytes": 336188,
+        "sha256": "d91dfe3a6fc936775c4c93b88813aec32c35199a1874d5a6c24031287b778790"
+      },
+      {
+        "path": "tests/_fixtures/check-snapshot-successors-463bb/post-slot-7-source-binding.json.txt",
+        "bytes": 1481,
+        "sha256": "17d4b3d28d75306bde177c2e0667475a17a4091aa83df220795c07c7fdaa0572"
+      },
+      {
+        "path": "tests/_fixtures/check-snapshot-successors-463bb/post-slot-1-style-preprocessors.json.txt",
+        "bytes": 138467,
+        "sha256": "9ac5714294ec765b0dc17fea998a96dc994921ca4b7f364ec123c1d5514a6a54"
+      },
+      {
+        "path": "tests/_fixtures/check-snapshot-successors-463bb/post-slot-3-vue2-elm-js-mixin.json.txt",
+        "bytes": 259394,
+        "sha256": "6c57994c8e925f673a1943c1043b97291226d391c634d60ab5108676a677dc21"
+      }
+    ],
+    "causes": [
+      {
+        "file": "crates/vize_canon/src/virtual_ts/scope/slot_outlet_props.rs",
+        "preservedPath": "tests/_fixtures/byte-custody/crates/vize_canon/src/virtual_ts/scope/slot_outlet_props.rs",
+        "bytes": 7955,
+        "sha256": "5f66404bcfcf68e0abd5469c06c715fd59c13e9f6318f22758dcd986745b24ad",
+        "gitBlob": "7c79caee8fbbf547f44ea5077e296335ce811cce"
+      },
+      {
+        "file": "crates/vize_canon/src/virtual_ts/scope/slot_outlet_props/emit.rs",
+        "preservedPath": "tests/_fixtures/byte-custody/crates/vize_canon/src/virtual_ts/scope/slot_outlet_props/emit.rs",
+        "bytes": 13089,
+        "sha256": "36aeaca433b63969ef00ce9cfb34b087820ad36211e9e9a97dc33f204e359ea8",
+        "gitBlob": "7b53a1720a5e8cf31f0eb294d0e1b2ebf0884a78"
+      }
+    ]
   }
 }

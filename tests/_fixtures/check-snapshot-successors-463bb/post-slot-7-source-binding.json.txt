@@ -1,0 +1,43 @@
+{
+  "source": "25420d260b8c1aacb3c985be29f5beee07961afa",
+  "prHead": "ecb4d8eec145249f905fb3275dc755b7167c4f65",
+  "observer": "5608aab169f9d69714073e0096a760518084e148",
+  "changed": [
+    ".github/workflows/06-native-smoke.yml",
+    "tests/tooling/support/check-successor-current-observation.mjs"
+  ],
+  "files": [
+    {
+      "file": "tests/snapshots/check/compiler-macros.ts",
+      "bytes": 5308,
+      "sha256": "1ed616aadd7a59c15f6130ec99b71b7f779979dcd417ac94232cb438861dec9b"
+    },
+    {
+      "file": "tests/snapshots/check/style-preprocessors.ts",
+      "bytes": 3868,
+      "sha256": "dbc100c54fe25ff3bcedd447842b3b8170d058fe9bc0cb5601bd7d6d44433160"
+    },
+    {
+      "file": "tests/snapshots/check/typecheck-errors.ts",
+      "bytes": 8594,
+      "sha256": "257f146ef52c2b513e54b89d5f0d0500d6fc2c46f3e89b68796ae7014628d4b7"
+    },
+    {
+      "file": "tests/snapshots/check/vue2-elm.ts",
+      "bytes": 10307,
+      "sha256": "747435a15ee7cae51d1efb4d2631fc2e337041b3b98da4ac8391c1449c2bcb06"
+    },
+    {
+      "file": "tests/_helpers/check-snapshot-successors.ts",
+      "bytes": 9482,
+      "sha256": "df938e706816b87c52a070faee44f90638726c445839be55c7688a962cf7a5c9"
+    },
+    {
+      "file": "tests/_fixtures/check-snapshot-successors-463bb/manifest.json",
+      "bytes": 44982,
+      "sha256": "a70014c36b79bf26013d3aa8e3dfae6c87d0a22c6a1315bf11cae0a0a68c0b86"
+    }
+  ],
+  "semanticProductSourceChanges": false,
+  "originalCurrentModulesUnchanged": true
+}
