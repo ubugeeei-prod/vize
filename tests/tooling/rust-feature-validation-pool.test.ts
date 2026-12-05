@@ -169,11 +169,89 @@ void test("hosted Windows routing requires both the exact logical host and unbat
   }
 });
 
+const fullFeatureRunner =
+  "${{ matrix.rows == 'windows-project-paths' && matrix.runner == 'blacksmith-32vcpu-windows-2025' && 'windows-2025' || matrix.runner }}";
+const fullFeatureCurrent = read(".github/workflows/01-rust-feature-tests.yml").toString("utf8");
+const fullFeatureHistoricalDigest =
+  "ffee982e91d45f8d070cdad5d90bed419cb46639dc0dec0ccbb9e5bf72057ecd";
+
+/** Authenticate both exact fields before the complete historical producer check. */
+function fullFeatureBefore(source: string): string {
+  const start = featureStart(source);
+  const job = source.slice(start);
+  const runnerAfter = `    runs-on: ${fullFeatureRunner}\n`;
+  assert.equal(job.split(runnerAfter).length, 2, "one exact FULL Windows runner selector");
+  assert.equal(job.split(buildAfter).length, 2, "one exact FULL Windows concurrency selector");
+  return source.slice(0, start) + job.replace(runnerAfter, before).replace(buildAfter, buildBefore);
+}
+
 void test("scheduled and manual full feature qualification retain their complete original workflow bytes", () => {
   assert.equal(
-    digest(read(".github/workflows/01-rust-feature-tests.yml")),
-    "ffee982e91d45f8d070cdad5d90bed419cb46639dc0dec0ccbb9e5bf72057ecd",
+    digest(Buffer.from(fullFeatureBefore(fullFeatureCurrent))),
+    fullFeatureHistoricalDigest,
   );
+});
+
+void test("the FULL producer uses the PR-qualified Windows host only for its exact logical row", () => {
+  const job = (parse(fullFeatureCurrent) as { jobs: Record<string, FeatureJob> }).jobs[
+    "rust-feature-tests"
+  ]!;
+  assert.equal(job["runs-on"], fullFeatureRunner);
+  assert.equal(job.env.CARGO_BUILD_JOBS, buildJobs);
+  for (const rows of [windowsRow, "other", `${windowsRow}, other`, "", null, undefined]) {
+    for (const runner of [windows, windowsActual, linuxLogical, linuxActual, "unknown", null]) {
+      const selected = rows === windowsRow && runner === windows;
+      assert.equal(actualResource(job["runs-on"], runner, rows), selected ? windowsActual : runner);
+      assert.equal(actualResource(job.env.CARGO_BUILD_JOBS!, runner, rows), selected ? "4" : "24");
+    }
+  }
+});
+
+void test("FULL producer custody rejects incomplete selectors and every unrelated execution mutation", () => {
+  const runnerAfter = `    runs-on: ${fullFeatureRunner}\n`;
+  const mutations: Array<[string, string]> = [
+    [featureHeader, "  missing-feature-job:\n"],
+    [runnerAfter, ""],
+    [runnerAfter, runnerAfter + runnerAfter],
+    [buildAfter, ""],
+    [buildAfter, buildAfter + buildAfter],
+    [fullFeatureRunner, fullFeatureRunner.replace(`matrix.rows == '${windowsRow}' && `, "")],
+    [fullFeatureRunner, fullFeatureRunner.replace(`matrix.runner == '${windows}' && `, "")],
+    [fullFeatureRunner, fullFeatureRunner.replace("&& 'windows-2025'", "&& 'windows-2022'")],
+    [fullFeatureRunner, fullFeatureRunner.replace(windows, "blacksmith-32vcpu-windows-2022")],
+    [buildJobs, buildJobs.replace(`matrix.rows == '${windowsRow}' && `, "")],
+    [buildJobs, buildJobs.replace("'4'", "'8'")],
+    [buildJobs, buildJobs.replace(`matrix.runner == '${windows}' && `, "")],
+    ["timeout-minutes: 45", "timeout-minutes: 90"],
+    ["fail-fast: false", "fail-fast: true"],
+    ["fromJSON(needs.rust-feature-plan.outputs.matrix)", "fromJSON(needs.other.outputs.matrix)"],
+    ["ROWS: ${{ matrix.rows }}", "ROWS: other"],
+    ["--frozen-lockfile --prefer-offline", "--prefer-offline"],
+    ['run "$ROWS"', 'run "scss-products"'],
+    ["toolchain: 1.100.0", "toolchain: stable"],
+    ["key: rust-feature-tests", "key: other-role"],
+    ["contents: read", "contents: write"],
+    ['CARGO_INCREMENTAL: "0"', 'CARGO_INCREMENTAL: "1"'],
+  ];
+  for (const [from, to] of mutations) {
+    const changed = fullFeatureCurrent.replace(from, to);
+    assert.notEqual(changed, fullFeatureCurrent, from);
+    assert.throws(
+      () =>
+        assert.equal(digest(Buffer.from(fullFeatureBefore(changed))), fullFeatureHistoricalDigest),
+      assert.AssertionError,
+      from,
+    );
+  }
+  for (const changed of [
+    fullFeatureCurrent + "# unrelated\n",
+    fullFeatureCurrent + fullFeatureCurrent,
+  ])
+    assert.throws(
+      () =>
+        assert.equal(digest(Buffer.from(fullFeatureBefore(changed))), fullFeatureHistoricalDigest),
+      assert.AssertionError,
+    );
 });
 
 const replacements: Array<[string, string, string, boolean?]> = [
