@@ -308,7 +308,9 @@ async function main(): Promise<void> {
   console.log(`${products.length} Pkl outputs checked, ${changes.length} updated.`);
 
   const ush = syncUshPrograms(root, check);
-  console.log(`${ush.programs.length} ush programs checked, ${ush.updated.length} updated.`);
+  if (ush.skipped)
+    console.warn(`${ush.programs.length} ush programs left as committed: ${ush.skipped}`);
+  else console.log(`${ush.programs.length} ush programs checked, ${ush.updated.length} updated.`);
 }
 
 await main();

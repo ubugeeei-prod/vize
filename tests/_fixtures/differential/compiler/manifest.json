@@ -4660,6 +4660,48 @@
       }
     },
     {
+      "id": "compiler/sfc/ssr-textarea-value",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "ssr-textarea-value",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "1f46766ba864cafa511b7b3a7e5d7aa848cf92f08b28520561903a2f99997485",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "ssr-textarea-value/module.expected.txt",
+        "sha256": "6ba09912f992e917d4fa7e7d2112c0c425551d4c0ec66c66bb5f63590111b2c1",
+        "source": "crates/vize_atelier_sfc/tests/ssr_textarea_value.rs:ssr_module_matches_the_pinned_differential_reference"
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler remains unavailable; this source-built SSR observation pins a textarea's bound and static value as its text content, as @vue/compiler-ssr writes it, without native parity credit."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/ssr-transition-children-11594",
       "state": "active",
       "targets": ["ssr"],

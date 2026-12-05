@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="790" viewBox="0 0 480 790" role="img" aria-labelledby="title desc">
+  <title id="title">One Vue workflow. A shared Rust foundation.</title>
+  <desc id="desc">Vue source connects to Vize's Rust foundation. Adopt compilation, linting, formatting, native type checking, language services, and Vite or Nuxt integrations independently.</desc>
+  <style>
+    :root{--paper:#f4f1e9;--ink:#121212;--muted:#5a5750;--rule:#c6c2b6}
+    .paper{fill:var(--paper)}.rule{fill:none;stroke:var(--rule)}.flow{fill:none;stroke:var(--ink);stroke-width:1.5}
+    text{font-family:'Helvetica Neue',Helvetica,Arial,system-ui,sans-serif;fill:var(--ink)}
+    .headline{font-size:32px;font-weight:600;letter-spacing:-1px}.label{font-size:22px;font-weight:600;letter-spacing:-.4px}.body{font-size:18px;fill:var(--muted)}.meta{font:13px 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.5px;fill:var(--muted)}
+    @media(prefers-color-scheme:dark){:root{--paper:#141414;--ink:#e8e4dc;--muted:#aba79e;--rule:#4b4942}}
+  </style>
+  <rect class="paper" width="480" height="790"/>
+  <path class="rule" d="M24 24.5H456M24 765.5H456"/>
+  <text class="meta" x="24" y="50">VIZE / THE VUE TOOLCHAIN</text>
+  <text class="headline" x="24" y="96">One Vue workflow.</text>
+  <text class="headline" x="24" y="134">A shared Rust foundation.</text>
+  <rect class="rule" x="24.5" y="168.5" width="431" height="90"/>
+  <text class="label" x="44" y="205">Your source</text><text class="body" x="44" y="235">.vue · .ts · .tsx</text>
+  <path class="flow" d="M240 259v31m-5-6 5 6 5-6"/>
+  <rect class="rule" x="24.5" y="292.5" width="431" height="110"/>
+  <text class="label" x="44" y="329">Vize / Rust</text><text class="body" x="44" y="360">Parsing · semantic analysis</text><text class="body" x="44" y="386">Diagnostics · source mappings</text>
+  <path class="flow" d="M240 403v22H128v17m112-17h112v17"/>
+  <path class="rule" d="M24.5 444.5h207v80h-207ZM248.5 444.5h207v80h-207ZM24.5 540.5h207v80h-207ZM248.5 540.5h207v80h-207ZM24.5 636.5h207v80h-207ZM248.5 636.5h207v80h-207Z"/>
+  <text class="label" x="42" y="476">Compile</text><text class="body" x="42" y="505">Vue SFCs</text>
+  <text class="label" x="266" y="476">Lint</text><text class="body" x="266" y="505">CLI · Oxlint</text>
+  <text class="label" x="42" y="572">Format</text><text class="body" x="42" y="601">CLI · editor</text>
+  <text class="label" x="266" y="572">Check types</text><text class="body" x="266" y="601">tsrs · TypeScript</text>
+  <text class="label" x="42" y="668">Edit</text><text class="body" x="42" y="697">LSP · extensions</text>
+  <text class="label" x="266" y="668">Integrate</text><text class="body" x="266" y="697">Vite · Nuxt</text>
+  <text class="meta" x="24" y="746">ADOPT EACH TOOL INDEPENDENTLY</text>
+</svg>

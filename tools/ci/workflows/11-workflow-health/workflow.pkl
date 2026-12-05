@@ -1,0 +1,64 @@
+import "../../lib/Actions.pkl" as ci
+
+name = "Workflow health report"
+// Rewrites one issue with the scheduled workflows that are red, the workflows
+// that fail on main and the merge queue's failure rate, so chronic failures are
+// seen in one place instead of in the run list.
+on {
+  schedule = new Listing {
+    // Daily, after the nightly schedules (02:00-04:30 UTC) have finished.
+    new Dynamic { cron = "41 6 * * *" }
+  }
+  workflow_dispatch = null
+}
+concurrency {
+  group = "workflow-health"
+  `cancel-in-progress` = false
+}
+
+permissions {}
+
+jobs {
+  report {
+    name = "Report scheduled, main and merge-queue health"
+    `runs-on` = "ubuntu-24.04"
+    `timeout-minutes` = 10
+    permissions {
+      contents = "read"
+      actions = "read"
+      issues = "write"
+    }
+    steps = new Listing {
+      new Dynamic {
+        uses = ci.checkout
+        with {
+          `persist-credentials` = false
+          `sparse-checkout-cone-mode` = false
+          `sparse-checkout` = """
+          /package.json
+          /tools/package.json
+          /tools/ci/commands/workflow-health.ts
+          /tools/support/ci/workflow-health.ts
+
+          """
+        }
+      }
+      new Dynamic {
+        uses = ci.setupNode
+        with {
+          `node-version` = "24"
+          `package-manager-cache` = false
+        }
+      }
+      new Dynamic {
+        name = "Report workflow health"
+        // A dispatch from another branch prints the report without touching the issue.
+        run = "node tools/ci/commands/workflow-health.ts $PUBLISH"
+        env {
+          GH_TOKEN = "${{ github.token }}"
+          PUBLISH = "${{ github.ref == 'refs/heads/main' && '--publish' || '' }}"
+        }
+      }
+    }
+  }
+}

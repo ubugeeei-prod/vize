@@ -54,6 +54,7 @@ mod function_return_type_history;
 mod generic_type_reads;
 mod global_component_registration;
 mod html_content_model_differential;
+mod jsx_attribute_syntax;
 mod jsx_child_expression_control;
 mod legacy_instance_apis;
 mod level_vocabulary_compat;

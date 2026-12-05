@@ -202,3 +202,86 @@ fn carried_family_keeps_fresh_script_parser_errors() {
         vec![typed]
     );
 }
+
+/// A script with no parse left to analyze has no known bindings. Only the
+/// checker's syntax errors are findings of that pass, beside the carried
+/// ones; without a syntax error the parser keeps its own error.
+#[test]
+fn an_unparsed_script_family_keeps_only_checker_syntax_errors() {
+    use super::{NativeDiagnostic, NativeFamily, ScriptSyntax};
+    use vize_canon::corsa_bridge::DiagnosticPhase;
+
+    let finding = |phase, code, message: &str| NativeDiagnostic {
+        diagnostic: Diagnostic {
+            source: Some(sources::TYPE_CHECKER.into()),
+            code: Some(NumberOrString::Number(code)),
+            message: message.into(),
+            ..Default::default()
+        },
+        phase,
+    };
+    let syntax = finding(
+        DiagnosticPhase::Syntactic,
+        1434,
+        "Unexpected keyword or identifier.",
+    );
+    let derived = vec![
+        finding(
+            DiagnosticPhase::Semantic,
+            2440,
+            "Import declaration conflicts with local declaration of 'Child'.",
+        ),
+        finding(
+            DiagnosticPhase::Suggestion,
+            6133,
+            "'inc' is declared but its value is never read.",
+        ),
+        finding(DiagnosticPhase::Unknown, 2365, "A finding without a phase."),
+    ];
+    let checker = [vec![syntax.clone()], derived.clone()].concat();
+    let disclosure = Diagnostic {
+        source: Some(sources::TYPE_CHECKER.into()),
+        code: Some(NumberOrString::String("configuration-error".into())),
+        message: "Configuration error: cannot resolve tsconfig extends".into(),
+        ..Default::default()
+    };
+
+    // What the last pass over a parsed script found stands for this one.
+    let carried = vec![finding(
+        DiagnosticPhase::Semantic,
+        2322,
+        "Type 'string' is not assignable to type 'number'.",
+    )];
+
+    let unparsed = NativeFamily::answered(
+        checker.clone(),
+        vec![disclosure.clone()],
+        ScriptSyntax::NativeUnparsed,
+        carried.clone(),
+    );
+    assert!(unparsed.owns_script_syntax);
+    assert_eq!(
+        unparsed.diagnostics,
+        [
+            vec![syntax],
+            carried.clone(),
+            vec![disclosure.clone().into()]
+        ]
+        .concat()
+    );
+
+    let silent = NativeFamily::answered(
+        derived,
+        vec![disclosure.clone()],
+        ScriptSyntax::NativeUnparsed,
+        Vec::new(),
+    );
+    assert!(!silent.owns_script_syntax);
+    assert_eq!(silent.diagnostics, vec![NativeDiagnostic::from(disclosure)]);
+
+    for parsed in [ScriptSyntax::Parser, ScriptSyntax::Native] {
+        let family = NativeFamily::answered(checker.clone(), Vec::new(), parsed, carried.clone());
+        assert!(family.owns_script_syntax);
+        assert_eq!(family.diagnostics, checker);
+    }
+}
