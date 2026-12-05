@@ -1,0 +1,18 @@
+{
+  "source": "57f2f7dde12bb070a8c22505b3435f8a20fd74d6",
+  "tree": "3df117116179ecbf8ca5d0b4fa7bb7fb26576cd3",
+  "sourceFiles": {
+    "tests/differential/lsp-completion-native-proxy.cjs": "f0214acbf56a423956eaf9d5cd1d21a2be28f8b13e8b3cc45750c3d8200f1b06",
+    "tests/differential/lsp-completion-native-parent.ps1": "4d54a3174a2d77a162e2aaba6b5e838b804fcf1fdab1a0b9baa2c8508e8ae154",
+    "tests/differential/lsp-completion-native-program.ts": "ca43eebb2ee53b352e08aaf97f90bdfee46e1bf94cafe97f6b2402ea70421afa",
+    "tests/differential/lsp-completion-native-witness.ts": "7156dbe55dcc53ab8d95e3bcf2c8cf005ec2efee96f5ee87759877488b0b7257",
+    "tests/tooling/lsp-completion-native-observer.test.ts": "3128d96f675e646514126a34b2f94375bfc18fac6072d172b391a4a59feb1ff7",
+    "tests/tooling/support/lsp/completion-native-producer.cts": "079be00a8338fbd9b46941806e2bff610f0866a974980c1fd93166b0c27043fa",
+    "tests/tooling/automation-child-programs.test.ts": "71b8780d5e52a2b1ebcafd9950582081aa7b5b2751eb5b2ec94f5a14b7d84662",
+    "tools/config/pkl/scripts/tests/differential/lsp-completion-native-parent.ps1.pkl": "13e59af07d952cb59e86e9ce12f76d60246111ba670fa7fac93f91508fa9c4c8"
+  },
+  "tests": 4,
+  "expectedSkips": 0,
+  "profile": "real-Windows-copied-observer-named-parent-14492",
+  "runtime": "Node-controlled producer; no public/native checker qualification credit"
+}
