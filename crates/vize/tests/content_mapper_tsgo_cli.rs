@@ -17,6 +17,7 @@ mod component_v_for_source;
 mod const_enum_import;
 mod contextual_prop_anchors;
 mod custom_properties_lazy_14325;
+mod declared_slot_name;
 mod directive_tables;
 mod dynamic_component_event_names;
 mod dynamic_template_refs;

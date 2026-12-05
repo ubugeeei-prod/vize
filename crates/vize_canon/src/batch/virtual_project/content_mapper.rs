@@ -462,3 +462,6 @@ mod typed_router_profile_tests;
 #[expect(clippy::string_slice, reason = "tests assert by panicking")]
 #[cfg(test)]
 mod unfinished_script_tests;
+
+#[cfg(test)]
+mod slot_name_diagnostic_tests;

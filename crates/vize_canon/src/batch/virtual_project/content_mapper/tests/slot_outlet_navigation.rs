@@ -19,7 +19,7 @@ const slots = defineSlots<{
     assert_static_name_mapping(
         source,
         "header",
-        "__vizeSlotOutlet((undefined as unknown as typeof slots)[\"header\"])",
+        "__vizeSlotOutlet((undefined as unknown as typeof slots & Record<string, unknown>)[\"header\"])",
         "name=\"header\"",
     );
 }
@@ -36,7 +36,7 @@ defineSlots<{
     assert_static_name_mapping(
         source,
         "item-row",
-        "__vizeSlotOutlet((undefined as unknown as $Slots)[\"item-row\"])",
+        "__vizeSlotOutlet((undefined as unknown as $Slots & Record<string, unknown>)[\"item-row\"])",
         "name=\"item-row\"",
     );
 }
@@ -57,7 +57,7 @@ defineSlots<{
         .expect("transform");
     let generated_ranges = all_static_slot_name_ranges(
         &result.text,
-        "__vizeSlotOutlet((undefined as unknown as $Slots)[\"header\"])",
+        "__vizeSlotOutlet((undefined as unknown as $Slots & Record<string, unknown>)[\"header\"])",
         "header",
     );
     let source_ranges = all_authored_attr_value_ranges(source, "name=\"header\"", "header");
@@ -82,7 +82,7 @@ defineSlots<{
         .expect("transform");
     let generated = static_slot_name_range(
         &result.text,
-        "__vizeSlotOutlet((undefined as unknown as $Slots)[\"default\"])",
+        "__vizeSlotOutlet((undefined as unknown as $Slots & Record<string, unknown>)[\"default\"])",
         "default",
     );
 
@@ -102,7 +102,7 @@ defineSlots<{
         .expect("transform");
     let generated = static_slot_name_range(
         &result.text,
-        "__vizeSlotOutlet((undefined as unknown as $Slots)[\"default\"])",
+        "__vizeSlotOutlet((undefined as unknown as $Slots & Record<string, unknown>)[\"default\"])",
         "default",
     );
 
@@ -123,7 +123,7 @@ defineSlots<{
 
     let generated = static_slot_name_range(
         &result.text,
-        "__vizeSlotOutlet((undefined as unknown as $Slots)[\"header\"])",
+        "__vizeSlotOutlet((undefined as unknown as $Slots & Record<string, unknown>)[\"header\"])",
         "header",
     );
     assert_has_name_mapping(
@@ -144,11 +144,9 @@ const slotName = "header";
         .expect("transform");
     let generated = generated_text_range(&result.text, "NonNullable<typeof __vize_slot_name_");
 
-    assert!(
-        !result
-            .text
-            .contains("__vizeSlotOutlet((undefined as unknown as $Slots)[\"header\"])")
-    );
+    assert!(!result.text.contains(
+        "__vizeSlotOutlet((undefined as unknown as $Slots & Record<string, unknown>)[\"header\"])"
+    ));
     assert_no_mapping_overlaps_generated(&result, generated);
 }
 
@@ -166,11 +164,9 @@ defineSlots<{
     let generated =
         generated_text_range(&result.text, "(undefined as unknown as $Slots)['header']");
 
-    assert!(
-        !result
-            .text
-            .contains("__vizeSlotOutlet((undefined as unknown as $Slots)[\"header\"])")
-    );
+    assert!(!result.text.contains(
+        "__vizeSlotOutlet((undefined as unknown as $Slots & Record<string, unknown>)[\"header\"])"
+    ));
     assert_no_mapping_overlaps_generated(&result, generated);
 }
 
@@ -185,11 +181,9 @@ const slotName = "header";
         .expect("transform");
     let generated = generated_text_range(&result.text, "NonNullable<typeof __vize_slot_name_");
 
-    assert!(
-        !result
-            .text
-            .contains("__vizeSlotOutlet((undefined as unknown as $Slots)[\"header\"])")
-    );
+    assert!(!result.text.contains(
+        "__vizeSlotOutlet((undefined as unknown as $Slots & Record<string, unknown>)[\"header\"])"
+    ));
     assert_no_mapping_overlaps_generated(&result, generated);
 }
 
@@ -204,11 +198,9 @@ const name = "header";
         .expect("transform");
     let generated = generated_text_range(&result.text, "NonNullable<typeof __vize_slot_name_");
 
-    assert!(
-        !result
-            .text
-            .contains("__vizeSlotOutlet((undefined as unknown as $Slots)[\"default\"])")
-    );
+    assert!(!result.text.contains(
+        "__vizeSlotOutlet((undefined as unknown as $Slots & Record<string, unknown>)[\"default\"])"
+    ));
     assert_no_mapping_overlaps_generated(&result, generated);
 }
 
@@ -225,7 +217,7 @@ defineSlots<{
         .expect("transform");
     let generated = static_slot_name_range(
         &result.text,
-        "__vizeSlotOutlet((undefined as unknown as $Slots)[\"a\\\"b\"])",
+        "__vizeSlotOutlet((undefined as unknown as $Slots & Record<string, unknown>)[\"a\\\"b\"])",
         r#"a\"b"#,
     );
     let original = authored_attr_value_range(source, "name='a\"b'", "a\"b");

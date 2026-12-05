@@ -179,7 +179,10 @@ function onClick(): void {
   const __vize_native_key_11: Partial<$NativeElement<"button">> = { "type": undefined as never };
   void __vize_native_key_11;
   function __vizeSlotOutlet<S>(slot: S): S extends () => infer R ? (props: {}) => R : NonNullable<S> { return slot as any; }
-  __vizeSlotOutlet((undefined as unknown as $Slots<T>)["default"])({
+  type $SlotNameConstraint<T> = unknown extends T ? any : T extends object ? T & Record<PropertyKey, unknown> : T;
+  type $SlotNameBound0 = $SlotNameConstraint<string>;
+  void (undefined as unknown as { [K in keyof $Slots<$SlotNameBound0>]: unknown }[/*__vizeSlotNameCheck__*/"default"]);
+  __vizeSlotOutlet((undefined as unknown as $Slots<T> & Record<string, unknown>)["default"])({
     "value": value,
   });
 
