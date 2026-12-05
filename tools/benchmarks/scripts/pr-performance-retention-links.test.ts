@@ -1,5 +1,15 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync } from "node:fs";
+import { createHash } from "node:crypto";
+import fs, {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  symlinkSync,
+} from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { dirname, join, relative } from "node:path";
 import test from "node:test";
 import { prepareMinimalPlants, prepareCorpusPlant } from "./check-gate-plants.mjs";
@@ -13,7 +23,7 @@ import {
   writeJson,
 } from "./pr-performance-retention-fixture.ts";
 
-function addOriginalProducerDependencies(f: ReturnType<typeof fixture>) {
+function addOriginalProducerDependencies(f: ReturnType<typeof fixture>, withNamespace = true) {
   const driver = join(f.workspace, "driver");
   // This is a disposable synthetic provider, never installed or executed.
   write(join(driver, ".git/info/exclude"), "node_modules/\n");
@@ -21,7 +31,11 @@ function addOriginalProducerDependencies(f: ReturnType<typeof fixture>) {
   const namespace = join(dirname(vue), "@vue");
   writeJson(join(vue, "package.json"), { name: "vue", version: "3.0.0-controlled" });
   write(join(vue, "do-not-traverse.marker"), "dependency contents are outside the raw packet");
-  write(join(namespace, "do-not-traverse.marker"), "namespace contents are outside the raw packet");
+  if (withNamespace)
+    write(
+      join(namespace, "do-not-traverse.marker"),
+      "namespace contents are outside the raw packet",
+    );
   symlinkSync(vue, join(driver, "node_modules/vue"), "dir");
   const report = readJson(f.reportPath);
   report.vue = {
@@ -40,7 +54,7 @@ function addOriginalProducerDependencies(f: ReturnType<typeof fixture>) {
       writeJson(join(full, "tsconfig.json"), { include: ["App.vue"] });
       mkdirSync(join(full, "node_modules"));
       symlinkSync(vue, join(full, "node_modules/vue"), "dir");
-      symlinkSync(namespace, join(full, "node_modules/@vue"), "dir");
+      if (withNamespace) symlinkSync(namespace, join(full, "node_modules/@vue"), "dir");
       prepareCorpusPlant(full, { include: ["App.vue"] }, undefined);
     }
   return {
@@ -67,7 +81,16 @@ void test("original producer dependency links are recorded exactly without trave
     assert([provider.vue, provider.namespace].includes(link.target));
     assert.equal(readJson(link.retained).target, link.target);
     assert.equal(digest(link.retained), link.sha256);
-    assert.equal(existsSync(link.retained.replace(/\.symlink\.json$/u, "")), false);
+    assert.equal(dirname(link.retained), join(f.custody, "link-metadata"));
+    assert.equal(
+      link.retained,
+      join(
+        f.custody,
+        "link-metadata",
+        createHash("sha256").update(link.original).digest("hex") + ".json",
+      ),
+    );
+    assert.equal(existsSync(join(f.custody, "raw", relative(f.evidence, link.original))), false);
   }
   assert.equal(
     final.raw.some((row: { original: string }) => row.original.endsWith("do-not-traverse.marker")),
@@ -175,4 +198,202 @@ void test("foreign links and forged dependency authority retain raw and both ima
       );
     });
   }
+});
+
+function producerLinks(root: string): string[] {
+  const result: string[] = [];
+  for (const name of readdirSync(root)) {
+    const file = join(root, name),
+      info = lstatSync(file);
+    if (info.isSymbolicLink()) result.push(file);
+    else if (info.isDirectory()) result.push(...producerLinks(file));
+  }
+  return result;
+}
+
+void test("link metadata cannot replace adjacent regular raw bytes and refuses an existing record", async (t) => {
+  for (const existingMetadata of [false, true])
+    await t.test(String(existingMetadata), (t) => {
+      const f = fixture(t);
+      const original = join(f.evidence, "measurements/raw/sample");
+      const adjacent = original + ".symlink.json";
+      symlinkSync(f.binary("head"), original);
+      write(adjacent, "authored adjacent regular raw bytes\n");
+      const metadata = join(
+        f.custody,
+        "link-metadata",
+        createHash("sha256").update(original).digest("hex") + ".json",
+      );
+      if (existingMetadata) write(metadata, "exclusive existing metadata bytes\n");
+      assert.throws(() => retainPrPerformanceEvidence("finish", f.env));
+      const final = readJson(join(f.custody, "finish.json"));
+      assert.equal(final.custodyVerified, false);
+      assert.equal(
+        readFileSync(join(f.custody, "raw/measurements/raw/sample.symlink.json"), "utf8"),
+        "authored adjacent regular raw bytes\n",
+      );
+      const link = final.links.find((row: { original: string }) => row.original === original);
+      assert(link);
+      assert.equal(link.retained, metadata);
+      assert.equal(link.traversed, false);
+      if (existingMetadata) {
+        assert.equal(readFileSync(metadata, "utf8"), "exclusive existing metadata bytes\n");
+        assert.equal(link.sha256, null);
+      } else assert.equal(readJson(metadata).target, f.binary("head"));
+      for (const role of ["base", "head"])
+        assert.deepEqual(readFileSync(join(f.custody, "elfs", role + "-vize.elf")), image);
+    });
+});
+
+void test("completed control witnesses reject a missing link, all missing links, and removed project trees", async (t) => {
+  for (const mutation of ["one", "all", "all-projects", "minimal-negative"] as const)
+    await t.test(mutation, (t) => {
+      const f = fixture(t);
+      const provider = addOriginalProducerDependencies(f);
+      const controls = join(f.evidence, "measurements/controls");
+      const links = producerLinks(controls);
+      assert.equal(links.length, 48);
+      if (mutation === "one") rmSync(provider.first);
+      else for (const link of links) rmSync(link);
+      if (mutation === "all-projects") {
+        rmSync(controls, { recursive: true });
+        const report = readJson(f.reportPath);
+        const completed = {
+          qualified: true,
+          baseline: {},
+          witnesses: {
+            script: true,
+            templateProp: true,
+            templateEvent: true,
+            componentProp: true,
+            fullCorpus: true,
+          },
+        };
+        report.results = ["check", "check-max"].map((id) => ({
+          id,
+          correctness: { base: completed, head: completed },
+        }));
+        writeJson(f.reportPath, report);
+      }
+      if (mutation === "minimal-negative") {
+        for (const lane of ["check", "check-max"])
+          for (const role of ["base", "head"]) {
+            const out = join(controls, lane, role);
+            rmSync(join(out, "full-corpus"), { recursive: true });
+            rmSync(join(out, "full-corpus-gate-plant"), { recursive: true });
+          }
+        writeJson(join(controls, "check/base/check-gate-plants/script/negative-sources.json"), {
+          "App.vue": "controlled original invalid source",
+        });
+      }
+      assert.throws(() => retainPrPerformanceEvidence("finish", f.env));
+      const final = readJson(join(f.custody, "finish.json"));
+      assert.equal(final.custodyVerified, false);
+      assert.match(final.failures.join("\n"), /missing producer dependency link:/u);
+      if (mutation !== "one") assert.equal(final.links.length, 0);
+      for (const role of ["base", "head"])
+        assert.deepEqual(readFileSync(join(f.custody, "elfs", role + "-vize.elf")), image);
+      assert.equal(
+        readFileSync(join(f.custody, "raw/measurements/raw/incomplete/stdout.txt"), "utf8"),
+        "controlled partial raw\n",
+      );
+    });
+});
+
+void test("partial controls before plant creation retain baseline raw without requiring dependency links", async (t) => {
+  for (const baseline of [null, { files: [], fileCount: 0, errorCount: 0, warningCount: 0 }])
+    await t.test(baseline ? "baseline-complete" : "before-baseline", (t) => {
+      const f = fixture(t);
+      const report = readJson(f.reportPath);
+      const partial = {
+        qualified: false,
+        reason: "controlled stop before plant creation",
+        baseline,
+        witnesses: {},
+      };
+      report.results = [{ id: "check", correctness: { base: partial, head: partial } }];
+      writeJson(f.reportPath, report);
+      writeJson(
+        join(f.evidence, "measurements/controls/check/base/raw/baseline-full/invocation.json"),
+        { status: 0 },
+      );
+      retainPrPerformanceEvidence("finish", f.env);
+      const final = readJson(join(f.custody, "finish.json"));
+      assert.equal(final.custodyVerified, true);
+      assert.deepEqual(final.links, []);
+      assert.deepEqual(final.failures, []);
+      assert.equal(
+        readJson(
+          join(f.custody, "raw/measurements/controls/check/base/raw/baseline-full/invocation.json"),
+        ).status,
+        0,
+      );
+    });
+});
+
+void test("rejected evidence ancestors and report links are never read during metadata admission", async (t) => {
+  for (const name of [
+    "measurements",
+    "build",
+    "source-pair.json",
+    "measurements/report.json",
+  ] as const)
+    await t.test(name, (t) => {
+      const f = fixture(t);
+      const rejected = join(f.evidence, name);
+      const target = join(f.root, "foreign-target");
+      if (name === "measurements" || name === "build") {
+        mkdirSync(target);
+        for (const file of ["report.json", "base.json", "head.json"])
+          write(join(target, file), "LINKLEAK");
+      } else write(target, "LINKLEAK");
+      rmSync(rejected, { recursive: true });
+      symlinkSync(target, rejected, name === "measurements" || name === "build" ? "dir" : "file");
+      const originalRead = fs.readFileSync;
+      let readsThroughRejectedPath = 0;
+      fs.readFileSync = ((...args: Parameters<typeof fs.readFileSync>) => {
+        const file = args[0];
+        if (typeof file === "string" && (file === rejected || file.startsWith(rejected + "/"))) {
+          readsThroughRejectedPath++;
+          throw new Error("forbidden linked metadata read");
+        }
+        return originalRead(...args);
+      }) as typeof fs.readFileSync;
+      syncBuiltinESMExports();
+      try {
+        assert.throws(() => retainPrPerformanceEvidence("finish", f.env));
+      } finally {
+        fs.readFileSync = originalRead;
+        syncBuiltinESMExports();
+      }
+      assert.equal(readsThroughRejectedPath, 0);
+      const final = readJson(join(f.custody, "finish.json"));
+      assert.equal(final.custodyVerified, false);
+      assert.match(final.failures.join("\n"), /metadata admission refused for rejected raw links/u);
+      assert(!readFileSync(join(f.custody, "finish.json"), "utf8").includes("LINKLEAK"));
+      const link = final.links.find((row: { original: string }) => row.original === rejected);
+      assert(link);
+      assert.equal(readJson(link.retained).target, target);
+      assert.equal(readJson(link.retained).traversed, false);
+      assert(final.raw.length > 0);
+      for (const role of ["base", "head"])
+        assert.deepEqual(readFileSync(join(f.custody, "elfs", role + "-vize.elf")), image);
+    });
+});
+
+void test("completed controls preserve the original producer's optional namespace rule", (t) => {
+  const f = fixture(t);
+  const provider = addOriginalProducerDependencies(f, false);
+  assert.equal(existsSync(provider.namespace), false);
+  retainPrPerformanceEvidence("finish", f.env);
+  const final = readJson(join(f.custody, "finish.json"));
+  assert.equal(final.custodyVerified, true);
+  assert.deepEqual(final.failures, []);
+  assert.equal(final.links.length, 24);
+  assert(
+    final.links.every(
+      (link: { target: string; traversed: boolean }) =>
+        link.target === provider.vue && link.traversed === false,
+    ),
+  );
 });

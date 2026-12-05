@@ -159,13 +159,19 @@ void test("older authored heads do not need to contain the measurement driver", 
   }
 });
 
-void test("the regular observer always retains owner CLIs and partial raw independently of metadata admission", () => {
-  const steps = workflow.jobs.observe.steps;
+function requireStockCustodyOrder(candidate: ObservationWorkflow): void {
+  const steps = candidate.jobs.observe.steps;
   const prepare = steps.findIndex((step) => step.name === "Record stock source and driver custody");
   const observe = steps.findIndex((step) => step.name?.startsWith("Observe alternating latency"));
   const retain = steps.findIndex((step) => step.name?.startsWith("Retain actual stock CLIs"));
   const publish = steps.findIndex((step) => step.name === "Publish the observation summary");
-  assert.ok(prepare > steps.findIndex((step) => step.name === "Record exact comparison sources"));
+  const record = steps.findIndex((step) => step.name === "Record exact comparison sources");
+  const pack = steps.findIndex(
+    (step) => step.name === "Package evidence without traversing dependency symlinks",
+  );
+  const uploadIndex = steps.findIndex((step) => step.uses?.startsWith("actions/upload-artifact@"));
+  assert.ok(record >= 0, "source recording must exist before preparation");
+  assert.ok(prepare > record);
   assert.ok(
     prepare < steps.findIndex((step) => step.name?.startsWith("Build normal source binaries")),
   );
@@ -181,8 +187,52 @@ void test("the regular observer always retains owner CLIs and partial raw indepe
     "node driver/tools/benchmarks/scripts/pr-performance-retention.ts finish",
   );
   const upload = steps.find((step) => step.uses?.startsWith("actions/upload-artifact@"));
+  assert.ok(pack > retain, "package after retaining both binaries and raw");
+  assert.ok(uploadIndex > pack && uploadIndex > retain, "upload after package and retention");
   assert.equal(upload?.if, "always()");
   assert.equal(upload?.with?.["include-hidden-files"], true);
   assert.match(String(upload?.with?.path), /performance-observation\/stock-custody\//);
   assert.ok(steps.every((step) => !/autofix-stock|03f4d14c/.test(step.run ?? "")));
+}
+
+void test("the regular observer always retains owner CLIs and partial raw independently of metadata admission", () => {
+  requireStockCustodyOrder(workflow);
+});
+
+void test("missing and reordered custody dependencies are rejected", () => {
+  for (const mutation of [
+    "missing-record",
+    "missing-package",
+    "upload-before-retain",
+    "upload-before-package",
+    "package-before-observe",
+  ] as const) {
+    const changed = structuredClone(workflow);
+    const steps = changed.jobs.observe.steps;
+    const record = steps.findIndex((step) => step.name === "Record exact comparison sources");
+    const pack = steps.findIndex(
+      (step) => step.name === "Package evidence without traversing dependency symlinks",
+    );
+    const observe = steps.findIndex((step) => step.name?.startsWith("Observe alternating latency"));
+    const retain = steps.findIndex((step) => step.name?.startsWith("Retain actual stock CLIs"));
+    const upload = steps.findIndex((step) => step.uses?.startsWith("actions/upload-artifact@"));
+    if (mutation === "missing-record") steps.splice(record, 1);
+    if (mutation === "missing-package") steps.splice(pack, 1);
+    if (mutation === "upload-before-retain") {
+      const [step] = steps.splice(upload, 1);
+      assert(step);
+      steps.splice(retain, 0, step);
+    }
+    if (mutation === "upload-before-package") {
+      const [step] = steps.splice(upload, 1);
+      assert(step);
+      steps.splice(pack, 0, step);
+    }
+    if (mutation === "package-before-observe") {
+      const [step] = steps.splice(pack, 1);
+      assert(step);
+      steps.splice(observe, 0, step);
+    }
+    assert.throws(() => requireStockCustodyOrder(changed), assert.AssertionError, mutation);
+  }
 });

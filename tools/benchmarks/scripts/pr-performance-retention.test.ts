@@ -2,9 +2,10 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import test from "node:test";
+import { flags, verifyPrPerformanceBuildPair } from "./pr-performance-build.ts";
 import {
   assertReceiptReport,
   retainOriginalFile,
@@ -206,10 +207,14 @@ void test("failed preparation and raw symlinks still preserve both originals and
       );
       if (mutation === "raw-symlink") {
         assert.equal(existsSync(join(f.custody, "raw/measurements/raw/foreign-link")), false);
-        assert.equal(
-          readJson(join(f.custody, "raw/measurements/raw/foreign-link.symlink.json")).traversed,
-          false,
+        const link = final.links.find(
+          (entry: { original: string; retained: string }) =>
+            entry.original === join(f.evidence, "measurements/raw/foreign-link"),
         );
+        assert(link);
+        assert.equal(dirname(link.retained), join(f.custody, "link-metadata"));
+        assert.match(basename(link.retained), /^[a-f0-9]{64}\.json$/u);
+        assert.equal(readJson(link.retained).traversed, false);
       }
     });
   }
@@ -339,4 +344,108 @@ void test("large unrelated committed inventories retain every exact lock without
     assert(readFileSync(join(root, lock)).equals(expected));
     assert.equal(identity.files[lock]?.sha256, digest(join(root, lock)));
   }
+});
+
+void test("NUL-delimited source paths preserve leading whitespace in every committed lock", (t) => {
+  const f = fixture(t);
+  const root = join(f.workspace, "head");
+  const paths = [" leading/Cargo.lock", "  first/Cargo.lock", " leading/nested/Cargo.lock"];
+  for (const path of paths) write(join(root, path), `exact ${path}\n`);
+  execFileSync("git", ["-C", root, "add", "."]);
+  execFileSync("git", [
+    "-C",
+    root,
+    "-c",
+    "user.name=Controlled fixture",
+    "-c",
+    "user.email=fixture@example.invalid",
+    "-c",
+    "commit.gpgsign=false",
+    "-c",
+    "core.hooksPath=/dev/null",
+    "commit",
+    "--quiet",
+    "--no-verify",
+    "-m",
+    "test: preserve literal source paths",
+  ]);
+  const source = execFileSync("git", ["-C", root, "rev-parse", "HEAD"], {
+    encoding: "utf8",
+  }).trim();
+  const original = execFileSync("git", ["-C", root, "ls-tree", "-r", "--name-only", "-z", "HEAD"], {
+    encoding: "utf8",
+  });
+  const expected = original
+    .split("\0")
+    .filter((path) => basename(path) === "Cargo.lock")
+    .sort();
+  assert(expected[0]?.startsWith(" "));
+  const identity = sourceIdentity(root, source);
+  assert.deepEqual(identity.locks, expected);
+  assert.equal(identity.locks.length, paths.length + 2);
+  for (const path of expected) {
+    assert.equal(identity.files[path]?.sha256, digest(join(root, path)));
+    assert.equal(
+      identity.files[path]?.blob,
+      execFileSync("git", ["-C", root, "rev-parse", `HEAD:${path}`], { encoding: "utf8" }).trim(),
+    );
+  }
+});
+
+void test("identical non-stock recipes cannot qualify either role after both originals and raw are retained", (t) => {
+  const f = fixture(t);
+  const report = readJson(f.reportPath);
+  const originalFlags = [...flags];
+  assert.equal(Object.isFrozen(flags), true);
+  assert.equal(Reflect.set(flags, "0", "foreign recipe"), false);
+  assert.deepEqual(flags, originalFlags);
+  for (const role of ["base", "head"]) {
+    const path = join(f.evidence, "build", `${role}.json`);
+    const receipt = readJson(path);
+    assert.deepEqual(receipt.cargo.args, flags);
+    receipt.cargo.args = ["build", "--release"];
+    writeJson(path, receipt);
+    report.sourceBuildReceipts[`${role}.json`] = { path, sha256: digest(path), contents: receipt };
+  }
+  writeJson(f.reportPath, report);
+  const base = join(f.evidence, "build/base.json"),
+    head = join(f.evidence, "build/head.json");
+  assert.equal(verifyPrPerformanceBuildPair(base, head).qualified, true);
+  assert.throws(() => retainPrPerformanceEvidence("finish", f.env));
+  const final = readJson(join(f.custody, "finish.json"));
+  assert.equal(final.custodyVerified, false);
+  for (const role of ["base", "head"]) {
+    assert(
+      final.failures.some((failure: string) =>
+        failure.includes(`${role}: Cargo recipe must match the stock producer`),
+      ),
+    );
+    assert.deepEqual(readFileSync(join(f.custody, "elfs", `${role}-vize.elf`)), image);
+    assert.deepEqual(
+      readFileSync(join(f.custody, "raw/build", `${role}.json`)),
+      readFileSync(join(f.evidence, "build", `${role}.json`)),
+    );
+  }
+  assert.deepEqual(
+    readFileSync(join(f.custody, "raw/measurements/report.json")),
+    readFileSync(f.reportPath),
+  );
+  assert.equal(
+    readFileSync(join(f.custody, "raw/measurements/raw/incomplete/stdout.txt"), "utf8"),
+    "controlled partial raw\n",
+  );
+});
+
+void test("hidden regular raw bytes stay in the complete retained ledger", (t) => {
+  const f = fixture(t);
+  const original = join(f.evidence, "measurements/.controlled-hidden/partial.txt");
+  write(original, "controlled hidden raw bytes\n");
+  retainPrPerformanceEvidence("finish", f.env);
+  const final = readJson(join(f.custody, "finish.json"));
+  assert.equal(final.custodyVerified, true);
+  const row = final.raw.find((entry: { original: string }) => entry.original === original);
+  assert(row);
+  assert.equal(row.retained, join(f.custody, "raw/measurements/.controlled-hidden/partial.txt"));
+  assert.equal(row.sha256, digest(original));
+  assert.deepEqual(readFileSync(row.retained), readFileSync(original));
 });

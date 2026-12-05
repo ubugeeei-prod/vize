@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { retainPrPerformanceEvidence } from "./pr-performance-retention.ts";
+import { flags } from "./pr-performance-build.ts";
 
 // Controlled bytes exercise custody only. They are never executed or measured.
 const image = Buffer.concat([Buffer.from([0x7f, 0x45, 0x4c, 0x46]), Buffer.alloc(128, 7)]);
@@ -161,4 +162,20 @@ function fixture(t: { after(fn: () => void): void }) {
   return { root, workspace, evidence, custody, binary, env, reportPath, shas };
 }
 
-export { digest, fixture, image, readJson, write, writeJson };
+// Keep the original fixture construction unchanged; its synthetic receipts now
+// receive the exact authoritative stock argv before any finishing control runs.
+function stockFixture(t: Parameters<typeof fixture>[0]) {
+  const result = fixture(t);
+  const report = readJson(result.reportPath);
+  for (const role of ["base", "head"]) {
+    const path = join(result.evidence, "build", `${role}.json`);
+    const receipt = readJson(path);
+    receipt.cargo.args = [...flags];
+    writeJson(path, receipt);
+    report.sourceBuildReceipts[`${role}.json`] = { path, sha256: digest(path), contents: receipt };
+  }
+  writeJson(result.reportPath, report);
+  return result;
+}
+
+export { digest, stockFixture as fixture, image, readJson, write, writeJson };
