@@ -29,6 +29,8 @@ mod handler;
 mod model;
 pub(crate) mod module_links;
 mod output;
+#[cfg(target_pointer_width = "64")]
+pub(crate) mod render_capacity;
 #[cfg(test)]
 mod tests;
 mod vue;

@@ -88,6 +88,8 @@ pub(super) fn module<'a>(
         let code = emit.code.as_str();
         let sections = emit.sections;
         let mut render = String::from("(_ctx, _cache) => {");
+        #[cfg(target_pointer_width = "64")]
+        crate::targets::dom::render_capacity::reserve(&mut render, code, &sections);
         render.push_str(
             code.get(sections.assets_start..sections.assets_end)
                 .unwrap_or_default(),
