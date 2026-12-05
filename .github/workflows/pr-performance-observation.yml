@@ -17,6 +17,10 @@ on:
         description: Exact authored head commit; independent of the measurement driver
         required: true
         type: string
+      ordinary_markup_abi:
+        description: Capture exact original70/1e3 public ordinary queries, metadata and actual32/64 ABI; fixed heap/native32+64 Ir only
+        required: false
+        type: boolean
       template_key_source_counters:
         description: Build exact 1e3 normal ELF, verify all12 frozen packets, then two counter-only arms; no latency
         required: false
@@ -119,7 +123,7 @@ jobs:
           retention-days: 90
   template_key_source_counters:
     name: Exact-source NoTemplateKey packet and instruction diagnosis (manual)
-    if: github.event_name == 'workflow_dispatch' && inputs.template_key_source_counters
+    if: github.event_name == 'workflow_dispatch' && inputs.template_key_source_counters && !inputs.ordinary_markup_abi
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 120
     env:
@@ -168,5 +172,63 @@ jobs:
         with:
           name: template-key-source-counter-${{ env.HEAD_SHA }}-${{ github.run_attempt }}
           path: template-key-source-counter/
+          if-no-files-found: warn
+          retention-days: 90
+  ordinary_markup_abi:
+    name: Ordinary markup actual ABI, complete queries and heap/native32+64 instructions (manual)
+    if: github.event_name == 'workflow_dispatch' && inputs.ordinary_markup_abi && !inputs.template_key_source_counters
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 240
+    env:
+      RAYON_NUM_THREADS: "1"
+      ORDINARY_MARKUP_ABI: ${{ inputs.ordinary_markup_abi }}
+      TEMPLATE_KEY_SOURCE_COUNTERS: ${{ inputs.template_key_source_counters }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: driver
+          ref: ${{ env.DRIVER_SHA }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: head
+          ref: ${{ env.HEAD_SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          path: base
+          ref: ${{ env.BASE_SHA }}
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: driver/package.json
+      - name: Record bounded source, overlay and partial setup custody
+        run: node driver/tools/benchmarks/observers/ordinary_markup_abi/run.mjs prepare
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: 1.100.0
+          targets: x86_64-unknown-linux-gnu,i686-unknown-linux-gnu
+      - name: Install actual32 linker, debug support and counter tools with raw exits
+        run: node driver/tools/benchmarks/observers/ordinary_markup_abi/bootstrap.mjs install
+      - name: Validate build, full capture, hidden retention and graph controls
+        run: node driver/tools/benchmarks/observers/ordinary_markup_abi/bootstrap.mjs controls
+      - name: Build4 private layout images, restore exact sources, then build8 public images
+        timeout-minutes: 130
+        run: node driver/tools/benchmarks/observers/ordinary_markup_abi/bootstrap.mjs build
+      - name: Validate all128 complete public captures before any allocation or instruction counters
+        timeout-minutes: 15
+        run: node driver/tools/benchmarks/observers/ordinary_markup_abi/bootstrap.mjs capture
+      - name: Collect64 actual allocator processes and64 native32+64 whole-process instruction diagnostics
+        timeout-minutes: 60
+        run: node driver/tools/benchmarks/observers/ordinary_markup_abi/bootstrap.mjs collect
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: ordinary-markup-abi-${{ env.HEAD_SHA }}-${{ github.run_attempt }}
+          path: ordinary-markup-abi/
+          include-hidden-files: true
           if-no-files-found: warn
           retention-days: 90

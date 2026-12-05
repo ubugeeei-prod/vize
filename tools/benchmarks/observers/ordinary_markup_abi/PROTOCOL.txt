@@ -1,0 +1,217 @@
+Ordinary markup ABI / default-false index observer — LOCAL PROPOSAL ONLY
+
+No Cargo/product build, new target, Vize guest, native counter, clock/RSS/stock
+sample, publication or dispatch has been performed while preparing this code.
+The root must read the complete proposal before any such action. Node synthetic
+controls and Rust1.100 text rustfmt are preparation evidence only. Future Rust
+borrow/type/link/runtime, private fixture admission and actual32 support remain
+unproved until the fixed reviewed first run. qualified is always false: this is
+supplementary causal evidence and cannot replace original70 product gates.
+
+Source authority
+- BASE original70d043ca33307ce285157ed39a3f9ddc9bd62e4f, tree758a0cbd41dbd82a67a58f3e24507a928c757430.
+- HEAD1e3b5ca2683a967f9bac2707e1e792f01d271241, treea0b7cdc0b1be54bd88c7d3343f2362ac3dc1bc8d.
+- e913 is inventory-only history, not a third arm/substitute baseline.
+- New driver forks immutable2615a7c9c72e426d4aaf7dafb068de1512993801.
+  Original24,41, NoTpl harness/controller bytes remain unchanged. Three declared
+  workflow owners add one exclusive manual job; ordinary stock PR behavior is
+  preserved. No stock/wall helper is duplicated.
+- Every tracked Rust/Cargo/.cargo workspace file and every new driver/workflow
+  owner is physically read and checked against its Git blob at exact SHA/tree.
+  All index assume/skip bits, staged, unstaged and untracked paths are checked.
+  Only declared exact observer overlays are admitted. This is not a claim of
+  hashing every unrelated non-Rust asset, registry crate, OS or host closure.
+- tools/ci/lib, tooling support/scripts copied into the local sparse review tree
+  are unchanged immutable2615 support, listed outside the proposed patch.
+
+Fixed executable ledger (state.mjs LEDGER)
+  role   arch      mode          builds list captures countproc Irproc APIcalls
+  base   native64  normal          1      1     16       0      16      256Ir
+  base   native64  instrumented    1      1     16      16       0      256heap
+  base   i68632    normal          1      1     16       0      16      256Ir
+  base   i68632    instrumented    1      1     16      16       0      256heap
+  head   native64  normal          1      1     16       0      16      256Ir
+  head   native64  instrumented    1      1     16      16       0      256heap
+  head   i68632    normal          1      1     16       0      16      256Ir
+  head   i68632    instrumented    1      1     16      16       0      256heap
+  base/head ×native64/i68632 private cfg(test):4 ADDITIONAL fresh builds and4
+  complete ignored-test capture processes, no heap/Ir/stack qualification.
+Totals:12 distinct fresh target builds;8 list+128 public captures+4 private
+captures+64 instrumented count+64 normal Ir =268 Vize guest processes.
+Heap:64 processes,128 windows (1cold +15aggregate),1024 complete API calls.
+Normal Ir:64 processes on BOTH actual architectures,1024 complete API calls.
+The 128 capture processes each execute2 complete operations (cold+repeat).
+No warmups, favorable repeats, sample filtering, wall, RSS or stock processes.
+Tool/version/package/static inspection commands are separately journaled and
+are not Vize operation/counter processes. Libtest prints its incidental private
+setup duration; it is retained raw and never a latency observation.
+
+Design revisions
+The original immutable design receipt7c6be930... and hidden-retention revision2
+receipt a54b2601... remain unchanged. A temporary preparation interpretation
+restricted normal Ir to native64 (32 processes/236 guests). Root corrected that
+interpretation before any execution: the final LOCAL proposal restores original
+both-architecture64 Ir/268 guest scope. It does not claim that heap/layout prove
+32-bit cost. This correction and the following API/overlay changes require the
+root's full-code review; no earlier approval is transferred to a run.
+
+Sixteen fixed cases
+8 ordinary-view: empty; merged/entity/Unicode text;16 headers;128 mixed;2048
+wide;64 deep; owner-backed invalid-end Template error; actual DOM p/div repair.
+4 ranked-metadata: Document1; Full17; flaggedDocument17; two-instance reversed
+alternating duplicate128 with independently constructed rank/getter epochs.
+4 public-linter: actual NoMultiSpaces template16, SFC128, duplicate128, and
+actual default mixed128 with positive NoTpl+alt-text findings.
+cases.rs and independent catalog.mjs must exactly agree, including sources.
+
+Public API refinement
+MarkupDocument::walk_tree second callback is exit-element, not text. The public
+example instead uses a genuine Full MarkupRule with default-false requirements
+and real enter/exit/text/interpolation/conditional/list/directive/binding/child
+queries. It calls only public LintInput/MarkupDocument/Linter APIs; it never
+reaches the pub(crate) lint_template compatibility helper or changes visibility.
+Public complete query/default packets are DIFFERENTIAL authority: physically
+retained original70 native64-normal cold+repeat must equal every complete packet
+across all8 source/arch/modes. There is no fabricated independent.packet or
+self-copy oracle. Metadata events/ranks/flags have a separate independently
+constructed reference; isolated NoMultiSpaces policies additionally compare
+entire actual old Rule-only adapter packets. These absolute controls are
+separate from the public cross-source differential authority.
+
+Private actual-type/index authority and restoration
+Before any production example builds, both source roots append exactly
+'\n#[cfg(test)]\nmod observer_layout;\n' to the existing surface_index.rs owner.
+Copy common private_layout.rs as surface_index/observer_layout.rs and common
+cases.rs as surface_index/observer_layout/cases.rs. Root additionally approved
+one role-bound fields.rs child: private_fields_base.rs names actual3 original
+fields; private_fields_head.rs names those3 plus actual source_headers_only and
+ordered_source_headers fields. Both capture actual offsets and default values;
+no extra features, build roles, runtime modes or visibility changes occur.
+These4 lib-test images name actual IndexedElement and Level, never replicas.
+They stream full source, sibling membership tables and every offset0..len+1
+actual element/siblings/frozen answer against the existing original descents.
+Pointer identities are checked in Rust, but raw pointers are not serialized;
+stable per-case sibling IDs/full membership and Unicode byte offsets are kept.
+Actual natural index admission is observed. This does not claim a forced
+nonpartition fixture if none of these inputs refuses; existing13 owning source
+controls separately provide the forced-refusal authority. Template error and
+DOM repair premises are explicitly asserted with retained complete output.
+After4 complete captures/parity, only the exact declared files are removed and
+the owner is restored BYTE-FOR-BYTE to Git. Physical source/index/overlay guards
+must pass before installing the common public autoexample directory. Private
+cfg(test) images provide no production-frame or performance evidence.
+
+Exact recipes
+Each of12 builds has a distinct initially absent CARGO_TARGET_DIR, a single
+initially empty task CARGO_HOME, no ambient ancestor/global Cargo config/cache,
+Rust1.100.0, frozen source Cargo manifests/lock/.cargo and original ci-opt
+opt3/thinLTO16. Public example builds use no production features (original24
+feature-empty recipe, not unrelated41 retained-tsrx recipe):
+ cargo rustc --locked --profile ci-opt --target TARGET -p vize_patina
+ --example ordinary_markup_abi_observer --message-format=json --verbose
+ --color never -- --check-cfg cfg(ordinary_markup_abi_instrumented)
+Instrumented EXAMPLE ONLY appends --cfg ordinary_markup_abi_instrumented.
+Its allocator is existing davinci_harness::alloc::CountingAllocator<System>;
+normal global allocator is ordinary System. No new unsafe/allocator is added.
+Private recipe: cargo test --locked --profile ci-opt --target TARGET
+ -p vize_patina --lib --no-run --message-format=json --verbose --color never
+followed by exactly one ignored test --ignored --exact
+ markup::l2::surface_index::observer_layout::complete_index_and_layout
+ --nocapture --test-threads=1 with dedicated empty ORDINARY_ABI_PRIVATE_DIR.
+Normal example path is examples/ordinary_markup_abi_observer/main.rs with real
+sibling modules, no #[path] gate exception and no Cargo manifest edits.
+
+Cargo → producer → retained image custody
+All discovered owning producer ELFs are copied before metadata validation,
+including refused builds. A successful receipt requires exact Cargo completion,
+source package/manifest/src_path, target/class/EM_X86_64 or EM_386, fresh=false,
+opt3/non-debug/non-overflow/test state, actual verbose rustc, feature-empty lib/
+example and expected example-only cfg. Each runtime path+hash binds the actual
+producer and immutable retained copy; there are12 independent target roots.
+Every image is rehashed before execution/phase loading and at final guards.
+All12 retain symbols, ELF program/build-ID metadata and actual unwind data.
+Normal images also retain selected actual product/observer function disassembly
+from declared nm symbol ranges; inlining/absence is reported, never invented.
+Large static output is file-only and hashed using1MiB streaming buffers.
+
+SmallVec dependency authority
+Both source roles require exactly registry smallvec1.16.3 features[serde,union],
+actual fresh opt3/non-test Cargo dependency record and physically used src_path.
+Do not import unrelated6c const_generics expectations. Curl performs one fixed
+public URL read with retry0; lock checksum authenticates exact34825B transport
+SHA5b3dc8af474f516a851ff4bd12db780f948b9250ad37211e4eec0bccea54e01b
+BEFORE gzip/TAR parsing. Canonical regular TAR body, every actual physical
+registry source file/directory and retained copy are compared before/final.
+Literal .cargo_vcs_info.json and observed .cargo-ok are retained, not supplied
+from a substitute archive. Optional checksum metadata never provides authority.
+The old6c upload omitted hidden files and stays unproved; no retroactive repair.
+New scoped artifact upload ALWAYS uses include-hidden-files:true. Consumer
+retention.mjs compares physical returned members against complete producer
+census after independent official ZIP ID/digest/size/CRC verification. Missing,
+changed or symlinked dotfiles fail even if an authentic archive is present.
+
+Future Linux i686 tool/runtime preflight (NOT executed during preparation)
+Fixed Ubuntu2404 16-vCPU runner; Node from driver package, Rust1.100 targets
+x86_64-unknown-linux-gnu and i686-unknown-linux-gnu. Explicit raw-status setup:
+ sudo dpkg --add-architecture i386
+ sudo apt-get update
+ sudo apt-get install -y gcc-multilib g++-multilib pkg-config binutils valgrind
+   libc6-dbg:i386 libc6-dbg:amd64 libc6:i386
+Record actual installed9 package versions, gcc -m32 search paths, libc version,
+actual i686 /lib/ld-linux.so.2 receipt/static ELF metadata, and dpkg-listed BOTH
+callgrind-{amd64,x86}-linux and vgpreload_core-{amd64,x86}-linux.so physical
+receipts. The dpkg inventory may contain its harmless '/.' directory marker;
+it cannot substitute a missing/duplicate required tool file. Tool/loader bytes
+and actual Rustup-resolved rustc/cargo bodies are hashed before/final. Available
+files alone do not prove Valgrind32 compatibility. First actual ELF32 complete
+capture and then its fixed original counter invocation must succeed; any
+failure preserves all raw graphs/streams/status and is NOT retried or waived.
+No surrogate ELF or extra Vize preflight execution is hidden in the ledger.
+
+Capture/counter boundaries
+list emits one JSON line with exact catalog/actual public size/align/offsets.
+capture CASE EMPTYDIR writes exact source.txt, cold.packet, repeat.packet,
+witness.json; metadata and isolated policy add absolute.packet. It writes all
+raw packets/witness before parity assertions, then exits nonzero on mismatch.
+All4 private captures +all128 public complete captures, positive premises,
+absolute authorities, target/mode/source equality and custody must pass BEFORE
+ANY count/counter. The cold/repeated base packet files are retained in place
+with explicit receipt references; no expectation hashes are regenerated.
+count/counter process reads only small witness.json plus exact source.txt,
+never full traces. Direct-query parsing/lowering and policy registry creation
+are outside windows. Direct query includes actual input.markup facade creation,
+real Full visit/query/context work and minimal checksum, no trace Vec pushes.
+Metadata prepares Probe pool/output capacity without any Ranked::new, then
+measures actual rank construction/getter packet with returned entries retained.
+Policy cold measures real complete lint result through snapshot; its checksum
+and drop follow cold snapshot. Repeated policy calls include minimal checksum
+and each result drop. View arenas are not reset/hidden; first cold view lives
+through snapshots, and15 aggregate calls include actual bump growth.
+Instrumented output reports genuine calls, incremental live requested-layout
+peak and SIGNED live delta (zero and negative are valid). No requested traffic,
+instruction or time values are fabricated. Normal metric fields MUST be null.
+Normal counter uses actual System ELF for exactly16 calls, then emits a single
+JSON summary. Its Valgrind whole-process Ir includes startup/source and witness
+I/O, registry/preparation, summaries/serialization/destruction/lib/runtime.
+It is NOT the original measured routine window or native wall latency.
+
+Failure/phase/storage bounds
+Prepare requires96GiB initial available workspace, creates isolated empty homes/
+targets and records a fixed210minute deadline. Job limit240min; build wrapper
+130min, captures15min, collect60min; every child is bounded by remaining fixed
+deadline. No deletion/rebuild/retry fallback changes recipe or work. Upload
+scoped partial output always, even setup/compiler/parser/source refusal.
+Every raw command has fsynced append-only start BEFORE spawn, then child PID,
+actual argv/cwd/status/signal/error and complete raw stream hashes at end.
+Hard kills leave unfinished starts, not invented success. Bootstrap merges the
+fresh child manifest and appends completed wrapper receipt AFTER child ends.
+Child final guards cover prior completed wrappers, not its still-running outer
+wrapper; final bootstrap returned census then binds completed outer streams.
+All collected graphs, including zero-byte unsuffixed placeholders, are uploaded
+on failures. Strict parser accounts for all nonempty PID/thread/part files,
+compressed names/call/jump rows and self BigInt=sum(summary)=totals=one actual
+Valgrind Collected proof; empty-only/extraPID/duplicate/truncated/forged costs
+never receive credit. Installed Valgrind version must match actual graph log.
+Source/overlay/index/dependency/compiler/ELF/packet/raw guards run before/final.
+No status, broad ceiling, field padding, sizeof or test pass implies stack,
+codegen, heap/Ir neutrality, product acceptance or readiness to merge.

@@ -27,14 +27,22 @@ function requireIndependentObservation(candidate: ObservationWorkflow): void {
   assert.deepEqual(candidate.on.pull_request, { types: ["opened", "synchronize", "reopened"] });
   assert.deepEqual(candidate.permissions, { contents: "read" });
   assert.equal(candidate.concurrency["cancel-in-progress"], true);
-  assert.deepEqual(Object.keys(candidate.jobs), ["observe", "template_key_source_counters"]);
+  assert.deepEqual(Object.keys(candidate.jobs), [
+    "observe",
+    "template_key_source_counters",
+    "ordinary_markup_abi",
+  ]);
   assert.equal(
     (candidate.jobs.observe as { if?: string }).if,
     "github.event_name == 'pull_request'",
   );
   assert.equal(
     (candidate.jobs.template_key_source_counters as { if?: string }).if,
-    "github.event_name == 'workflow_dispatch' && inputs.template_key_source_counters",
+    "github.event_name == 'workflow_dispatch' && inputs.template_key_source_counters && !inputs.ordinary_markup_abi",
+  );
+  assert.equal(
+    (candidate.jobs.ordinary_markup_abi as { if?: string }).if,
+    "github.event_name == 'workflow_dispatch' && inputs.ordinary_markup_abi && !inputs.template_key_source_counters",
   );
   const job = candidate.jobs.observe;
   assert.equal(job.needs, undefined);
@@ -172,6 +180,7 @@ test("the prospective driver has no historical AA replay route or manual stock t
   assert.deepEqual(Object.keys(dispatch.inputs), [
     "base_sha",
     "head_sha",
+    "ordinary_markup_abi",
     "template_key_source_counters",
   ]);
   assert.equal(workflow.jobs.template_key_counter_forensics, undefined);
@@ -183,7 +192,7 @@ test("the prospective driver has no historical AA replay route or manual stock t
           !/template_key_counters\/run\.mjs|template-key-owned-profile\.mjs/.test(step.run ?? ""),
       ),
     );
-  for (const name of ["observe", "template_key_source_counters"]) {
+  for (const name of ["observe", "template_key_source_counters", "ordinary_markup_abi"]) {
     const changed = structuredClone(workflow);
     (changed.jobs[name] as { if?: string }).if = "true";
     assert.throws(() => requireIndependentObservation(changed));
@@ -230,5 +239,33 @@ test("new source counters validate all packets after one fresh build and before 
   const upload = job.steps.find((step) => step.uses?.startsWith("actions/upload-artifact@"));
   assert.equal(upload?.if, "always()");
   assert.equal(upload?.with?.path, "template-key-source-counter/");
+  assert.equal(upload?.with?.["retention-days"], 90);
+});
+
+test("ordinary ABI captures use12 fresh owning images and native32+64 counters without clock, RSS or stock route", () => {
+  const job = workflow.jobs.ordinary_markup_abi;
+  assert.equal(job.needs, undefined);
+  const stages = ["prepare", "install", "controls", "build", "capture", "collect"];
+  const calls = job.steps.filter((step) =>
+    /ordinary_markup_abi\/(?:bootstrap|run)\.mjs /.test(step.run ?? ""),
+  );
+  assert.deepEqual(
+    calls.map((step) => step.run!.split(" ").at(-1)),
+    stages,
+  );
+  assert(
+    job.steps.every(
+      (step) =>
+        !/pr-performance-observation\.ts|--runs|--warmups|GNU.time|markup_reuse\/run|callback_constructor\/run/.test(
+          step.run ?? "",
+        ),
+    ),
+  );
+  const head = job.steps.find((step) => step.with?.path === "head");
+  assert.equal(head?.with?.["fetch-depth"], 0);
+  const upload = job.steps.find((step) => step.uses?.startsWith("actions/upload-artifact@"));
+  assert.equal(upload?.if, "always()");
+  assert.equal(upload?.with?.path, "ordinary-markup-abi/");
+  assert.equal(upload?.with?.["include-hidden-files"], true);
   assert.equal(upload?.with?.["retention-days"], 90);
 });

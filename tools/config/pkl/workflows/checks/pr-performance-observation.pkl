@@ -20,6 +20,12 @@ on {
         required = true
         type = "string"
       }
+      ordinary_markup_abi {
+        description = "Capture exact original70/1e3 public ordinary queries, metadata and actual32/64 ABI; fixed heap/native32+64 Ir only"
+        required = false
+        type = "boolean"
+        default = false
+      }
       template_key_source_counters {
         description = "Build exact 1e3 normal ELF, verify all12 frozen packets, then two counter-only arms; no latency"
         required = false
@@ -159,7 +165,7 @@ jobs {
   }
   template_key_source_counters {
     name = "Exact-source NoTemplateKey packet and instruction diagnosis (manual)"
-    `if` = "github.event_name == 'workflow_dispatch' && inputs.template_key_source_counters"
+    `if` = "github.event_name == 'workflow_dispatch' && inputs.template_key_source_counters && !inputs.ordinary_markup_abi"
     `runs-on` = ci.linuxValidation
     `timeout-minutes` = 120
     env { RAYON_NUM_THREADS = "1" }
@@ -215,6 +221,79 @@ jobs {
         with {
           name = "template-key-source-counter-${{ env.HEAD_SHA }}-${{ github.run_attempt }}"
           path = "template-key-source-counter/"
+          `if-no-files-found` = "warn"
+          `retention-days` = 90
+        }
+      }
+    }
+  }
+  ordinary_markup_abi {
+    name = "Ordinary markup actual ABI, complete queries and heap/native32+64 instructions (manual)"
+    `if` = "github.event_name == 'workflow_dispatch' && inputs.ordinary_markup_abi && !inputs.template_key_source_counters"
+    `runs-on` = ci.linuxValidation
+    `timeout-minutes` = 240
+    env {
+      RAYON_NUM_THREADS = "1"
+      ORDINARY_MARKUP_ABI = "${{ inputs.ordinary_markup_abi }}"
+      TEMPLATE_KEY_SOURCE_COUNTERS = "${{ inputs.template_key_source_counters }}"
+    }
+    steps = new Listing {
+      for (role in List("driver", "head", "base")) {
+        new Dynamic {
+          uses = ci.checkout
+          with {
+            path = role
+            ref = "${{ env.\(if (role == "driver") "DRIVER" else if (role == "head") "HEAD" else "BASE")_SHA }}"
+            `fetch-depth` = if (role == "head") 0 else 1
+            `persist-credentials` = false
+          }
+        }
+      }
+      new Dynamic {
+        uses = ci.setupNode
+        with { `node-version-file` = "driver/package.json" }
+      }
+      new Dynamic {
+        name = "Record bounded source, overlay and partial setup custody"
+        run = "node driver/tools/benchmarks/observers/ordinary_markup_abi/run.mjs prepare"
+      }
+      new Dynamic {
+        uses = ci.setupRust
+        with {
+          toolchain = "1.100.0"
+          targets = "x86_64-unknown-linux-gnu,i686-unknown-linux-gnu"
+        }
+      }
+      new Dynamic {
+        name = "Install actual32 linker, debug support and counter tools with raw exits"
+        run = "node driver/tools/benchmarks/observers/ordinary_markup_abi/bootstrap.mjs install"
+      }
+      new Dynamic {
+        name = "Validate build, full capture, hidden retention and graph controls"
+        run = "node driver/tools/benchmarks/observers/ordinary_markup_abi/bootstrap.mjs controls"
+      }
+      new Dynamic {
+        name = "Build4 private layout images, restore exact sources, then build8 public images"
+        `timeout-minutes` = 130
+        run = "node driver/tools/benchmarks/observers/ordinary_markup_abi/bootstrap.mjs build"
+      }
+      new Dynamic {
+        name = "Validate all128 complete public captures before any allocation or instruction counters"
+        `timeout-minutes` = 15
+        run = "node driver/tools/benchmarks/observers/ordinary_markup_abi/bootstrap.mjs capture"
+      }
+      new Dynamic {
+        name = "Collect64 actual allocator processes and64 native32+64 whole-process instruction diagnostics"
+        `timeout-minutes` = 60
+        run = "node driver/tools/benchmarks/observers/ordinary_markup_abi/bootstrap.mjs collect"
+      }
+      new Dynamic {
+        uses = ci.uploadArtifact
+        `if` = "always()"
+        with {
+          name = "ordinary-markup-abi-${{ env.HEAD_SHA }}-${{ github.run_attempt }}"
+          path = "ordinary-markup-abi/"
+          `include-hidden-files` = true
           `if-no-files-found` = "warn"
           `retention-days` = 90
         }
