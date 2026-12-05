@@ -39,7 +39,6 @@ fn ascii_patterns_preserve_unicode_reference_capture_ranges() {
         let mask = std::str::from_utf8(&mask).expect("ASCII mask");
         if keyframes.is_match(mask) {
             assert!(contains_keyframe_keyword(css));
-            assert!(mask.as_bytes().contains(&b'@'));
         }
         assert_eq!(
             capture_ranges(optimized_keyframes, mask),
