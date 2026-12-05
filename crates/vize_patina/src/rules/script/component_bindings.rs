@@ -1,8 +1,14 @@
 //! Lexical import provenance and stable options identity, shared by script rules.
 
+mod factory_values;
+pub(crate) use factory_values::FactoryValue;
+
 use oxc_ast::{
     AstKind,
-    ast::{BindingPattern, Expression, IdentifierReference, ImportSpecifier, ObjectExpression},
+    ast::{
+        BindingPattern, Expression, IdentifierReference, ImportSpecifier, ObjectExpression,
+        VariableDeclarator,
+    },
 };
 use oxc_semantic::{Scoping, Semantic};
 use oxc_syntax::symbol::SymbolId;
@@ -35,6 +41,10 @@ pub(crate) struct ImportBinding<'a> {
 pub(crate) struct ComponentBindings<'s, 'a> {
     semantic: &'s Semantic<'a>,
     objects: FxHashMap<SymbolId, Option<&'a ObjectExpression<'a>>>,
+    factory_values: FxHashMap<SymbolId, Option<FactoryValue<'a>>>,
+    namespace_safety: FxHashMap<SymbolId, bool>,
+    commonjs_safety: FxHashMap<&'a str, bool>,
+    commonjs_scanned: bool,
 }
 
 impl<'s, 'a> ComponentBindings<'s, 'a> {
@@ -42,6 +52,10 @@ impl<'s, 'a> ComponentBindings<'s, 'a> {
         Self {
             semantic,
             objects: FxHashMap::default(),
+            factory_values: FxHashMap::default(),
+            namespace_safety: FxHashMap::default(),
+            commonjs_safety: FxHashMap::default(),
+            commonjs_scanned: false,
         }
     }
 
@@ -119,6 +133,12 @@ impl<'s, 'a> ComponentBindings<'s, 'a> {
     }
 
     fn stable_initializer(&self, symbol: SymbolId) -> Option<&'a Expression<'a>> {
+        let declaration = self.stable_declaration(symbol)?;
+        matches!(declaration.id, BindingPattern::BindingIdentifier(_)).then_some(())?;
+        declaration.init.as_ref()
+    }
+
+    fn stable_declaration(&self, symbol: SymbolId) -> Option<&'a VariableDeclarator<'a>> {
         let scoping = self.semantic.scoping();
         let flags = scoping.symbol_flags(symbol);
         if !flags.is_value()
@@ -137,7 +157,6 @@ impl<'s, 'a> ComponentBindings<'s, 'a> {
         else {
             return None;
         };
-        matches!(declaration.id, BindingPattern::BindingIdentifier(_)).then_some(())?;
-        declaration.init.as_ref()
+        Some(declaration)
     }
 }

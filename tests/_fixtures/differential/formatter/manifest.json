@@ -1551,6 +1551,258 @@
       ]
     },
     {
+      "id": "formatter/sfc/css-declined-literal-body",
+      "state": "active",
+      "targets": [
+        "fmt"
+      ],
+      "inputs": {
+        "root": "sfc-css-declined-literal-body",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "sha256": "db998b2147a98fbfa4ea7ec694f06dd160f44d3b4949990be038afb64b8e0e02",
+            "role": "entry",
+            "kind": "vue",
+            "runtimeFileName": "App.vue"
+          }
+        ],
+        "config": [
+          {
+            "path": "vize.config.json",
+            "sha256": "67b46a083f42f68f3206d7c08bc1ed7e010ea3113885a9e3e821671b6855ff7c",
+            "role": "project-vue-version-and-formatter-options"
+          }
+        ]
+      },
+      "provenance": {
+        "commits": [
+          {
+            "sha": "465e604411c54d92b847beaa51a907d5c1cac334",
+            "role": "pre-fix-base",
+            "paths": [
+              "crates/vize_glyph/src/formatter/style_block.rs",
+              "crates/vize_glyph/src/formatter/block_indent.rs"
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "kind": "repository-authored-regression",
+            "path": "crates/vize_glyph/tests/css_literal_body_indent.rs",
+            "symbol": "declined_css_keeps_literal_bytes_with_either_indentation_option"
+          }
+        ]
+      },
+      "witnesses": [
+        {
+          "path": "crates/vize_glyph/tests/css_literal_body_indent.rs",
+          "symbol": "declined_css_keeps_literal_bytes_with_either_indentation_option",
+          "executor": "rust-test",
+          "asserts": [
+            "full-output-bytes",
+            "FormatResult.changed",
+            "3-pass-idempotence"
+          ],
+          "limitations": [
+            "The valid CSS custom value exceeds the Vize layout depth guard. Rust witnesses cover both indentation options; this CLI input checks the default false fallback."
+          ]
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "css-style"
+            ],
+            "selector": "Explicit vueIndentScriptAndStyle=false with valid depth-limited CSS and an escaped-newline string retaining four continuation spaces."
+          }
+        ]
+      },
+      "adapters": {
+        "legacy": "formatter-cli-v1",
+        "native": null,
+        "reasons": {
+          "legacy": "Source-built CLI compares the complete CSS token-preserving output and a three-pass fixed point.",
+          "native": "No verified native formatter adapter; unsupported is nonpass."
+        }
+      },
+      "expectations": {
+        "legacy": {
+          "state": "pending",
+          "artifacts": [
+            {
+              "path": "sfc-css-declined-literal-body/reference.expected.txt",
+              "sha256": "513f24412a46703f6bccad012a99869dbcd02a30ca3c31a6a762aad08da4f1e2",
+              "role": "repository-authored-regression-reference",
+              "provenance": {
+                "path": "crates/vize_glyph/tests/css_literal_body_indent.rs",
+                "symbol": "declined_css_keeps_literal_bytes_with_either_indentation_option",
+                "assertion": "Remove shared program indentation without removing two literal spaces from a continued token line; assert all three complete outputs and changed verdicts."
+              },
+              "mediaType": "text/x-vue",
+              "runtimeFileName": "App.vue"
+            }
+          ],
+          "contract": "formatter-byte-output-v1",
+          "fields": [
+            "reference-full-output-bytes",
+            "candidate-cli-output-bytes",
+            "3-pass-idempotence"
+          ],
+          "missingFields": [
+            "structured-FormatResult.changed is not compared by the CLI adapter"
+          ],
+          "referenceState": "independently-authored-output; public0.842 exact133-to-broken123 failure verified in Actions47479726640"
+        }
+      },
+      "comparison": {
+        "contract": "formatter-byte-output-v1",
+        "requiredFacets": [
+          "full-output-bytes",
+          "idempotence"
+        ],
+        "transportMappings": []
+      },
+      "scenarios": [
+        {
+          "id": "initial",
+          "inputRef": "App.vue",
+          "operations": []
+        }
+      ]
+    },
+    {
+      "id": "formatter/sfc/css-literal-body-indent",
+      "state": "active",
+      "targets": [
+        "fmt"
+      ],
+      "inputs": {
+        "root": "sfc-css-literal-body-indent",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "sha256": "84143a832ba7b6295050b39184d4c34afae383e9ec3302045eac8389af57c5f6",
+            "role": "entry",
+            "kind": "vue",
+            "runtimeFileName": "App.vue"
+          }
+        ],
+        "config": [
+          {
+            "path": "vize.config.json",
+            "sha256": "ae1f8fa1f180d3d6742b88e9674ecfe25642956c3a624e23298d138c9ef54e63",
+            "role": "project-vue-version-and-formatter-options"
+          }
+        ]
+      },
+      "provenance": {
+        "commits": [
+          {
+            "sha": "465e604411c54d92b847beaa51a907d5c1cac334",
+            "role": "pre-fix-base",
+            "paths": [
+              "crates/vize_glyph/src/formatter/style_block.rs",
+              "crates/vize_glyph/src/formatter/block_indent.rs"
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "kind": "repository-authored-regression",
+            "path": "crates/vize_glyph/tests/css_literal_body_indent.rs",
+            "symbol": "escaped_newline_value_keeps_its_authored_continuation_bytes"
+          }
+        ]
+      },
+      "witnesses": [
+        {
+          "path": "crates/vize_glyph/tests/css_literal_body_indent.rs",
+          "symbol": "escaped_newline_value_keeps_its_authored_continuation_bytes",
+          "executor": "rust-test",
+          "asserts": [
+            "full-output-bytes",
+            "FormatResult.changed",
+            "3-pass-idempotence"
+          ],
+          "limitations": [
+            "The CLI fixture covers one escaped-newline CSS value. The Rust witnesses also cover backticks, source indentation, CSS/postcss, line endings and tabs."
+          ]
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "css-style"
+            ],
+            "selector": "Explicit vueIndentScriptAndStyle=true with a quoted CSS value spanning an escaped newline."
+          }
+        ]
+      },
+      "adapters": {
+        "legacy": "formatter-cli-v1",
+        "native": null,
+        "reasons": {
+          "legacy": "Source-built CLI compares the complete CSS token-preserving output and a three-pass fixed point.",
+          "native": "No verified native formatter adapter; unsupported is nonpass."
+        }
+      },
+      "expectations": {
+        "legacy": {
+          "state": "pending",
+          "artifacts": [
+            {
+              "path": "sfc-css-literal-body-indent/reference.expected.txt",
+              "sha256": "fa0b40dc2eb481e8fd445769263b4615fdab93235c56f7c13e5466b1e3bc7cd1",
+              "role": "repository-authored-regression-reference",
+              "provenance": {
+                "path": "crates/vize_glyph/tests/css_literal_body_indent.rs",
+                "symbol": "escaped_newline_value_keeps_its_authored_continuation_bytes",
+                "assertion": "Program indentation changes while bytes on a continued token line stay as authored."
+              },
+              "mediaType": "text/x-vue",
+              "runtimeFileName": "App.vue"
+            }
+          ],
+          "contract": "formatter-byte-output-v1",
+          "fields": [
+            "reference-full-output-bytes",
+            "candidate-cli-output-bytes",
+            "3-pass-idempotence"
+          ],
+          "missingFields": [
+            "structured-FormatResult.changed is not compared by the CLI adapter"
+          ],
+          "referenceState": "independently-authored-output; public0.841 failure verified in Actions47471564243"
+        }
+      },
+      "comparison": {
+        "contract": "formatter-byte-output-v1",
+        "requiredFacets": [
+          "full-output-bytes",
+          "idempotence"
+        ],
+        "transportMappings": []
+      },
+      "scenarios": [
+        {
+          "id": "initial",
+          "inputRef": "App.vue",
+          "operations": []
+        }
+      ]
+    },
+    {
       "id": "formatter/sfc/css-rule-prelude-comments-11774",
       "state": "active",
       "targets": [
