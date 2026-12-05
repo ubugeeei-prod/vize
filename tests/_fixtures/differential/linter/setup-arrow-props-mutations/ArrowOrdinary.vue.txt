@@ -1,0 +1,1 @@
+<script>import { defineComponent } from 'vue'; export default defineComponent({ props: { open: Boolean }, setup(props) { props.open = false; return {} } })</script>
