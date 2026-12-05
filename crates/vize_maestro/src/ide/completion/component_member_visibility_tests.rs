@@ -31,6 +31,7 @@ defineProps<{ someMessage: string }>()
             "AuthoredChild.",
             MemberCompletionRoute::Script,
             false,
+            &[],
         )
         .await;
 
@@ -83,6 +84,7 @@ defineProps<{ someMessage: string }>()
             "AuthoredChild.",
             MemberCompletionRoute::Template,
             false,
+            &[],
         )
         .await;
 
@@ -138,6 +140,7 @@ defineEmits<{ save: [id: number] }>()
             "Child.",
             MemberCompletionRoute::Script,
             true,
+            &[],
         )
         .await;
 
@@ -165,6 +168,61 @@ defineEmits<{ save: [id: number] }>()
     });
 }
 
+/// Ambient helpers belong to the generated preamble, while foreign globals
+/// and the closest authored declarations keep their native completion identity.
+#[test]
+fn script_completion_hides_owned_globals_and_preserves_authored_shadowing() {
+    crate::runtime::block_on(async {
+        let Some(corsa_path) = resolve_tsgo_binary() else {
+            return;
+        };
+        let foreign = [
+            (
+                "foreign.d.ts",
+                "declare function __vizeForeignGlobal(value: string): string;\n",
+            ),
+            ("foreign.ts", "export const __vizeDirective = 1;\n"),
+        ];
+        for (body, cursor, expected) in [
+            ("const value = 1;\nval", "val", vec!["__vizeForeignGlobal"]),
+            (
+                "const __vizeDirective = 1;\n__vizeDirective",
+                "__vizeDirective",
+                vec!["__vizeDirective", "__vizeForeignGlobal"],
+            ),
+            (
+                "import { __vizeDirective } from './foreign';\n__vizeDirective",
+                "__vizeDirective",
+                vec!["__vizeDirective", "__vizeForeignGlobal"],
+            ),
+            (
+                "function nested() { const __vizeDirective = 1; }\nconst value = 1;\nval",
+                "val",
+                vec!["__vizeForeignGlobal"],
+            ),
+        ] {
+            let source = vize_l0::cstr!("<script setup lang=\"ts\">\n{body}\n</script>\n");
+            let (raw, labels) = component_member_completion_labels(
+                corsa_path.clone(),
+                "<template><span /></template>",
+                &source,
+                cursor,
+                MemberCompletionRoute::Script,
+                false,
+                &foreign,
+            )
+            .await;
+            assert!(
+                raw.iter().any(|name| name == "__vizeForeignGlobal"),
+                "the foreign global must be present in the real checker response: {raw:?}"
+            );
+            let mut actual = generated_member_labels(&labels);
+            actual.sort_unstable();
+            assert_eq!(actual, expected, "authored script: {source}");
+        }
+    });
+}
+
 #[derive(Clone, Copy)]
 enum MemberCompletionRoute {
     Script,
@@ -180,6 +238,7 @@ async fn component_member_completion_labels(
     cursor_needle: &str,
     route: MemberCompletionRoute,
     legacy_vue2: bool,
+    extra_sources: &[(&str, &str)],
 ) -> (Vec<String>, Vec<String>) {
     let dir = crate::test_support::tempdir().unwrap();
     let src = dir.path().join("src");
@@ -210,6 +269,9 @@ async fn component_member_completion_labels(
     )
     .unwrap();
     fs::write(src.join("Child.vue"), child_source).unwrap();
+    for (name, content) in extra_sources {
+        fs::write(src.join(name), content).unwrap();
+    }
     let parent_path = src.join("Parent.vue");
     fs::write(&parent_path, parent_source).unwrap();
 

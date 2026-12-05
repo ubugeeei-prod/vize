@@ -1,12 +1,14 @@
 //! Hide generated lexical bindings by declaration origin and private component
 //! contract members only after a generated contract field proves ownership.
 
+use std::sync::LazyLock;
+
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::{GetSpan, SourceType};
 use tower_lsp::lsp_types::CompletionItem;
-use vize_canon::{LspPosition, LspRange};
+use vize_canon::{LspPosition, LspRange, virtual_ts::SHARED_PREAMBLE_DTS};
 use vize_l0::{FxHashSet, String};
 
 use crate::ide::{IdeContext, corsa_support, offset_to_position, position_to_offset};
@@ -14,6 +16,24 @@ use crate::ide::{IdeContext, corsa_support, offset_to_position, position_to_offs
 const GENERATED_COMPONENT_MARKER: &str = "__vizeComponentMarker";
 const GENERATED_COMPONENT_EMIT_PROPS: &str = "__vizeEmitProps";
 const GENERATED_MEMBER_PREFIX: &str = "__vize";
+
+// These names belong to the one generated global script, not to the current
+// virtual module. A prefix on an arbitrary completion is not ownership proof.
+static GENERATED_GLOBAL_BINDINGS: LazyLock<FxHashSet<String>> = LazyLock::new(|| {
+    let allocator = Allocator::default();
+    let parsed = Parser::new(&allocator, SHARED_PREAMBLE_DTS, SourceType::ts()).parse();
+    let semantic = SemanticBuilder::new().build(&parsed.program).semantic;
+    let scoping = semantic.scoping();
+    scoping
+        .get_bindings(scoping.root_scope_id())
+        .iter()
+        .filter_map(|(name, symbol)| {
+            (name.as_str().starts_with(GENERATED_MEMBER_PREFIX)
+                && scoping.symbol_flags(*symbol).is_value())
+            .then(|| String::from(name.as_str()))
+        })
+        .collect()
+});
 
 /// Remove generated lexical bindings and private generated component members
 /// while retaining the checker's order and metadata for authored items.
@@ -58,7 +78,7 @@ pub(super) fn retain_authored_bindings(
         .min_by_key(|node| node.kind().span().size())
         .map_or(scoping.root_scope_id(), |node| node.scope_id());
     let mut seen = FxHashSet::default();
-    let mut generated = FxHashSet::<String>::default();
+    let mut generated = GENERATED_GLOBAL_BINDINGS.clone();
     for scope in scoping.scope_ancestors(scope) {
         for (name, symbol) in scoping.get_bindings(scope) {
             if !seen.insert(name.as_str()) {
@@ -83,7 +103,9 @@ pub(super) fn retain_authored_bindings(
                     ctx.content.get(start..end)
                 })
                 .is_some_and(|text| Some(text) == code.get(span.start as usize..span.end as usize));
-            if !authored {
+            if authored {
+                generated.remove(name.as_str());
+            } else {
                 generated.insert(String::from(name.as_str()));
             }
         }

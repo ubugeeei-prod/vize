@@ -11,7 +11,10 @@ use crate::{
     ide::{IdeContext, offset_to_position, position_to_offset},
     server::ServerState,
 };
-use tower_lsp::lsp_types::{CompletionItem, CompletionResponse, CompletionTextEdit, TextEdit, Url};
+use tower_lsp::lsp_types::{
+    CompletionItem, CompletionItemKind, CompletionResponse, CompletionTextEdit, Documentation,
+    InsertTextFormat, TextEdit, Url,
+};
 
 const REPORTED_APP: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -164,6 +167,79 @@ fn existing_bindings_member_access_and_import_positions_get_no_extra_vue_import(
             computed.additional_text_edits.is_none(),
             "{source}: {computed:?}"
         );
+    }
+}
+
+#[test]
+fn empty_setup_keeps_macro_snippets_and_the_native_candidate_identity() {
+    for body in ["", "\r\n"] {
+        let source = format!("<script setup lang=\"ts\">{body}</script>");
+        let state = ServerState::new();
+        let uri = Url::parse("file:///completion/Empty.vue").unwrap();
+        state
+            .documents
+            .open(uri.clone(), source.clone(), 1, "vue".into());
+        let ctx =
+            IdeContext::at_completion(&state, &uri, source.find("</script>").unwrap()).unwrap();
+        let native = CompletionItem {
+            label: "defineProps".into(),
+            kind: Some(CompletionItemKind::VARIABLE),
+            sort_text: Some("native-rank".into()),
+            data: Some(serde_json::json!({"native":"identity"})),
+            ..Default::default()
+        };
+        let items = script::merge_checker_completions(&ctx, true, vec![native.clone()]);
+        let item = items
+            .iter()
+            .find(|item| item.label == "defineProps")
+            .unwrap();
+        assert_eq!(item.kind, native.kind);
+        assert_eq!(item.sort_text, native.sort_text);
+        assert_eq!(item.data, native.data);
+        assert_eq!(
+            item.insert_text.as_deref(),
+            Some("defineProps<{\n\t$1\n}>()")
+        );
+        assert_eq!(item.insert_text_format, Some(InsertTextFormat::SNIPPET));
+        assert_eq!(item.additional_text_edits, None);
+    }
+}
+
+#[test]
+fn authored_macro_bindings_and_native_insertions_are_not_replaced_by_snippets() {
+    for (setup, body, insertion) in [
+        (true, "const defineProps = () => 1;\ndef", None),
+        (true, "import { defineProps } from './macros';\ndef", None),
+        (false, "def", None),
+        (true, "def", Some("defineProps(nativeArgument)")),
+    ] {
+        let source = format!(
+            "<script{} lang=\"ts\">{body}</script>",
+            if setup { " setup" } else { "" }
+        );
+        let state = ServerState::new();
+        let uri = Url::parse("file:///completion/Authored.vue").unwrap();
+        state
+            .documents
+            .open(uri.clone(), source.clone(), 1, "vue".into());
+        let ctx =
+            IdeContext::at_completion(&state, &uri, source.find("</script>").unwrap()).unwrap();
+        let native = CompletionItem {
+            label: "defineProps".into(),
+            kind: Some(CompletionItemKind::FUNCTION),
+            detail: Some("authored native function".into()),
+            documentation: Some(Documentation::String("authored documentation".into())),
+            insert_text: insertion.map(str::to_owned),
+            sort_text: Some("native-rank".into()),
+            data: Some(serde_json::json!({"native":"identity"})),
+            ..Default::default()
+        };
+        let items = script::merge_checker_completions(&ctx, setup, vec![native.clone()]);
+        let actual = items
+            .iter()
+            .find(|item| item.label == "defineProps")
+            .unwrap();
+        assert_eq!(actual, &native, "authored script: {source}");
     }
 }
 

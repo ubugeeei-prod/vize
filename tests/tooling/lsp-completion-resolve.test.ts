@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import { pathToFileURL } from "node:url";
 
 import { testOutputRoot } from "./support/lsp/paths.ts";
@@ -34,7 +34,10 @@ const api = createApi();
 <template><p>{{ api.greetVis }}</p></template>`,
 };
 
-test("completion resolves authored documentation through the real server", async (t) => {
+async function authoredDocumentation(
+  t: TestContext,
+  capabilities: Record<string, unknown> | undefined,
+) {
   fs.mkdirSync(testOutputRoot, { recursive: true });
   const workspace = fs.mkdtempSync(path.join(testOutputRoot, "completion-resolve-"));
   const vuePackage = path.dirname(createRequire(import.meta.url).resolve("vue/package.json"));
@@ -120,7 +123,10 @@ test("completion resolves authored documentation through the real server", async
     );
   };
   try {
-    await session.initialize(workspace, undefined, completionDocumentationResolveCapabilities);
+    const initialized = (await session.initialize(workspace, undefined, capabilities)) as {
+      capabilities: { completionProvider: { resolveProvider: boolean } };
+    };
+    assert.equal(initialized.capabilities.completionProvider.resolveProvider, true);
     for (const [name, source] of Object.entries(sources)) {
       await t.test(name, async () => {
         open(source);
@@ -217,4 +223,10 @@ test("completion resolves authored documentation through the real server", async
     await session.shutdown();
     fs.rmSync(workspace, { recursive: true, force: true });
   }
-});
+}
+
+test("completion resolves authored documentation through the real server", (t) =>
+  authoredDocumentation(t, completionDocumentationResolveCapabilities));
+
+test("legacy completion clients retain native resolution without resolveSupport", (t) =>
+  authoredDocumentation(t, undefined));

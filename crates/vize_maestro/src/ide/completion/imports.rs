@@ -182,7 +182,24 @@ pub(super) fn add_vue_import_edits(
     }
     let word = completed_word_range(ctx);
     let api = super::script::composition_api_completions();
+    let macros = if script_setup {
+        super::script::macro_completions()
+    } else {
+        Vec::new()
+    };
     for item in items {
+        // An empty setup can receive Vue's ambient macro value from the
+        // checker. Supply the Vue snippet only when no authored binding or
+        // native insertion edit owns that name; keep ranking and resolve data.
+        if !imports.declares(&item.label)
+            && item.insert_text.is_none()
+            && item.text_edit.is_none()
+            && item.additional_text_edits.is_none()
+            && let Some(snippet) = macros.iter().find(|snippet| snippet.label == item.label)
+        {
+            item.insert_text = snippet.insert_text.clone();
+            item.insert_text_format = snippet.insert_text_format;
+        }
         if item.additional_text_edits.is_none()
             && api.iter().any(|candidate| candidate.label == item.label)
             && let Some(edit) = imports.edit(&item.label, "vue", true)
