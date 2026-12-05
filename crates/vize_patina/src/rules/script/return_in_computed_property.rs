@@ -20,16 +20,14 @@
 //! Port of [`vue/return-in-computed-property`](https://eslint.vuejs.org/rules/return-in-computed-property.html).
 
 use super::component_options::component_option_spans;
-use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
+use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use crate::diagnostic::{LintDiagnostic, Severity};
+use crate::linter::sfc_scripts::BlockSemantic;
+use oxc_ast::AstKind;
 use oxc_ast::ast::{
     Argument, ArrowFunctionExpression, CallExpression, Expression, Function, ObjectExpression,
     ObjectProperty, ObjectPropertyKind, Program, PropertyKey, PropertyKind, Statement, TSType,
     TSTypeAnnotation,
-};
-use oxc_ast_visit::{
-    Visit,
-    walk::{walk_call_expression, walk_object_expression, walk_object_property},
 };
 use oxc_span::Span;
 
@@ -54,7 +52,6 @@ impl ScriptRule for ReturnInComputedProperty {
         true
     }
 
-    #[inline]
     fn check_program<'a>(
         &self,
         program: &'a Program<'a>,
@@ -62,67 +59,61 @@ impl ScriptRule for ReturnInComputedProperty {
         offset: usize,
         result: &mut ScriptLintResult,
     ) {
-        // Reuse the component identity shared by Options API rules: an
-        // arbitrary configuration or nested data object may also have a
-        // `computed` key without declaring Vue computed getters.
-        ComputedVisitor {
-            offset,
-            result,
-            components: component_option_spans(program, source),
-            in_component: false,
-        }
-        .visit_program(program);
-    }
-}
-
-/// Walks the program for every computed getter and checks it returns a value.
-struct ComputedVisitor<'result> {
-    offset: usize,
-    result: &'result mut ScriptLintResult,
-    components: Vec<Span>,
-    in_component: bool,
-}
-
-impl<'a> Visit<'a> for ComputedVisitor<'_> {
-    fn visit_object_expression(&mut self, object: &ObjectExpression<'a>) {
-        let previous = self.in_component;
-        self.in_component = self.components.contains(&object.span);
-        walk_object_expression(self, object);
-        self.in_component = previous;
+        self.check_program_with_sfc(program, source, offset, SfcScriptContext::default(), result);
     }
 
-    /// Composition API: `computed(getter)` / `computed({ get() {} })`.
-    fn visit_call_expression(&mut self, it: &CallExpression<'a>) {
-        if matches!(&it.callee, Expression::Identifier(id) if id.name == "computed")
-            && let Some(expression) = it.arguments.first().and_then(Argument::as_expression)
-            && let Some(getter) = getter_from_value(expression)
-        {
-            let declared = it
-                .type_arguments
-                .as_ref()
-                .and_then(|arguments| arguments.params.first());
-            check_getter(getter, declared, self.offset, self.result);
-        }
-        walk_call_expression(self, it);
-    }
-
-    /// Options API: only a component definition's own `computed` option.
-    fn visit_object_property(&mut self, it: &ObjectProperty<'a>) {
-        if self.in_component
-            && !it.computed
-            && matches!(property_key_name(&it.key), Some("computed"))
-            && let Expression::ObjectExpression(object) = &it.value
-        {
-            for property in &object.properties {
-                if let ObjectPropertyKind::ObjectProperty(entry) = property
-                    && !entry.computed
-                    && let Some(getter) = getter_from_value(&entry.value)
+    fn check_program_with_sfc<'a>(
+        &self,
+        program: &'a Program<'a>,
+        source: &str,
+        offset: usize,
+        sfc: SfcScriptContext<'_>,
+        result: &mut ScriptLintResult,
+    ) {
+        let built = BlockSemantic::of(sfc.semantic_of(program), program, true);
+        let semantic = &built.semantic;
+        let components = component_option_spans(program, source, semantic);
+        // Semantic nodes retain the original AST order and parent identity.
+        // Reuse that table instead of walking the AST again for every phase.
+        for node in semantic.nodes().iter() {
+            match node.kind() {
+                AstKind::CallExpression(call) => check_composition(call, offset, result),
+                AstKind::ObjectProperty(property) if matches!(semantic.nodes().parent_kind(node.id()),AstKind::ObjectExpression(object) if components.contains(&object.span)) =>
                 {
-                    check_getter(getter, None, self.offset, self.result);
+                    check_options(property, offset, result);
                 }
+                _ => {}
             }
         }
-        walk_object_property(self, it);
+    }
+}
+
+fn check_composition<'a>(it: &'a CallExpression<'a>, offset: usize, result: &mut ScriptLintResult) {
+    if matches!(&it.callee,Expression::Identifier(id) if id.name=="computed")
+        && let Some(expression) = it.arguments.first().and_then(Argument::as_expression)
+        && let Some(getter) = getter_from_value(expression)
+    {
+        let declared = it
+            .type_arguments
+            .as_ref()
+            .and_then(|arguments| arguments.params.first());
+        check_getter(getter, declared, offset, result);
+    }
+}
+
+fn check_options<'a>(it: &'a ObjectProperty<'a>, offset: usize, result: &mut ScriptLintResult) {
+    if !it.computed
+        && matches!(property_key_name(&it.key), Some("computed"))
+        && let Expression::ObjectExpression(object) = &it.value
+    {
+        for property in &object.properties {
+            if let ObjectPropertyKind::ObjectProperty(entry) = property
+                && !entry.computed
+                && let Some(getter) = getter_from_value(&entry.value)
+            {
+                check_getter(getter, None, offset, result);
+            }
+        }
     }
 }
 

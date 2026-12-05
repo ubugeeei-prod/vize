@@ -8,12 +8,15 @@
 //! definitions.
 
 use oxc_ast::ast::{
-    BindingPattern, CallExpression, ExportDefaultDeclarationKind, Expression, NewExpression,
-    ObjectExpression, ObjectPropertyKind, Program, Statement,
+    BindingPattern, CallExpression, ExportDefaultDeclarationKind, Expression, ObjectExpression,
+    ObjectPropertyKind, Program, Statement,
 };
 use oxc_ast_visit::{Visit, walk};
+use oxc_semantic::Semantic;
 use oxc_span::Span;
-use vize_l0::FxHashMap;
+
+mod owned;
+use vize_l0::{FxHashMap, FxHashSet};
 
 /// Hand each component definition in `program` to `each`, once: the default
 /// export's options first, then every defining or registering call in walk
@@ -25,20 +28,23 @@ pub(super) fn for_each_component_definition<'a>(
     program: &'a Program<'a>,
     mut each: impl FnMut(&ObjectExpression<'_>),
 ) {
-    walk_definitions(program, &mut each, false, "");
+    walk_definitions(program, &mut each);
 }
 
 /// The span of each component definition in `program`, in the order
 /// [`for_each_component_definition`] hands them over.
 pub(super) fn component_definition_spans(program: &Program<'_>) -> Vec<Span> {
-    walk_definitions(program, &mut |_| {}, false, "")
+    walk_definitions(program, &mut |_| {})
 }
 
-/// Every component options object, including inline and identifier-bound
-/// local registrations. Unlike file-level definitions, these child options
-/// also own Options API getters and methods.
-pub(super) fn component_option_spans(program: &Program<'_>, source: &str) -> Vec<Span> {
-    walk_definitions(program, &mut |_| {}, true, source)
+/// Options owning computed getters, including lexical local registrations.
+/// The shared semantic node table supplies identity without a second AST walk.
+pub(super) fn component_option_spans<'a>(
+    program: &'a Program<'a>,
+    source: &str,
+    semantic: &Semantic<'a>,
+) -> FxHashSet<Span> {
+    owned::spans(program, source, semantic)
 }
 
 /// The one walk behind both entry points. The rule's callback is a trait
@@ -46,28 +52,12 @@ pub(super) fn component_option_spans(program: &Program<'_>, source: &str) -> Vec
 fn walk_definitions<'a>(
     program: &'a Program<'a>,
     each: &mut dyn FnMut(&ObjectExpression<'_>),
-    include_local: bool,
-    source: &str,
 ) -> Vec<Span> {
     let bindings = option_bindings(program);
     let mut collector = Collector {
         bindings: &bindings,
         spans: Vec::new(),
         each,
-        include_local,
-        source,
-        markers: program
-            .comments
-            .iter()
-            .filter(|comment| {
-                include_local
-                    && comment
-                        .content_span()
-                        .source_text(source)
-                        .contains("@vue/component")
-            })
-            .map(|comment| comment.span)
-            .collect(),
     };
     if let Some(object) = export_options(program, &bindings) {
         collector.found(object);
@@ -111,10 +101,10 @@ fn export_options<'a>(
     None
 }
 
-fn options_from_export<'node, 'ast: 'node>(
-    declaration: &'node ExportDefaultDeclarationKind<'ast>,
-    bindings: &FxHashMap<&'ast str, &'ast ObjectExpression<'ast>>,
-) -> Option<&'node ObjectExpression<'ast>> {
+fn options_from_export<'a>(
+    declaration: &'a ExportDefaultDeclarationKind<'a>,
+    bindings: &FxHashMap<&'a str, &'a ObjectExpression<'a>>,
+) -> Option<&'a ObjectExpression<'a>> {
     match declaration {
         ExportDefaultDeclarationKind::ObjectExpression(object) => Some(object),
         ExportDefaultDeclarationKind::CallExpression(call) => object_from_call(call, bindings),
@@ -137,10 +127,10 @@ fn options_from_export<'node, 'ast: 'node>(
     }
 }
 
-fn object_from_expression<'node, 'ast: 'node>(
-    expression: &'node Expression<'ast>,
-    bindings: &FxHashMap<&'ast str, &'ast ObjectExpression<'ast>>,
-) -> Option<&'node ObjectExpression<'ast>> {
+fn object_from_expression<'a>(
+    expression: &'a Expression<'a>,
+    bindings: &FxHashMap<&'a str, &'a ObjectExpression<'a>>,
+) -> Option<&'a ObjectExpression<'a>> {
     match expression.get_inner_expression() {
         Expression::ObjectExpression(object) => Some(object),
         Expression::CallExpression(call) => object_from_call(call, bindings),
@@ -149,10 +139,10 @@ fn object_from_expression<'node, 'ast: 'node>(
     }
 }
 
-fn object_from_call<'node, 'ast: 'node>(
-    call: &'node CallExpression<'ast>,
-    bindings: &FxHashMap<&'ast str, &'ast ObjectExpression<'ast>>,
-) -> Option<&'node ObjectExpression<'ast>> {
+fn object_from_call<'a>(
+    call: &'a CallExpression<'a>,
+    bindings: &FxHashMap<&'a str, &'a ObjectExpression<'a>>,
+) -> Option<&'a ObjectExpression<'a>> {
     let Expression::Identifier(callee) = call.callee.get_inner_expression() else {
         return None;
     };
@@ -172,10 +162,10 @@ fn object_from_call<'node, 'ast: 'node>(
     }
 }
 
-fn registered_component<'node, 'ast: 'node>(
-    call: &'node CallExpression<'ast>,
-    bindings: &FxHashMap<&'ast str, &'ast ObjectExpression<'ast>>,
-) -> Option<&'node ObjectExpression<'ast>> {
+fn registered_component<'a>(
+    call: &'a CallExpression<'a>,
+    bindings: &FxHashMap<&'a str, &'a ObjectExpression<'a>>,
+) -> Option<&'a ObjectExpression<'a>> {
     let member = call.callee.get_inner_expression().as_member_expression()?;
     if member.static_property_name() != Some("component") {
         return None;
@@ -185,10 +175,10 @@ fn registered_component<'node, 'ast: 'node>(
     object_from_expression(expression, bindings)
 }
 
-pub(super) fn static_property<'node, 'ast>(
-    object: &'node ObjectExpression<'ast>,
+pub(super) fn static_property<'a>(
+    object: &'a ObjectExpression<'a>,
     name: &str,
-) -> Option<&'node Expression<'ast>> {
+) -> Option<&'a Expression<'a>> {
     for property in &object.properties {
         let ObjectPropertyKind::ObjectProperty(property) = property else {
             continue;
@@ -215,13 +205,10 @@ struct Collector<'ast, 'map> {
     bindings: &'map FxHashMap<&'ast str, &'ast ObjectExpression<'ast>>,
     spans: Vec<Span>,
     each: &'map mut dyn FnMut(&ObjectExpression<'_>),
-    include_local: bool,
-    source: &'map str,
-    markers: Vec<Span>,
 }
 
-impl<'ast> Collector<'ast, '_> {
-    fn found(&mut self, object: &ObjectExpression<'ast>) {
+impl Collector<'_, '_> {
+    fn found(&mut self, object: &ObjectExpression<'_>) {
         if self
             .spans
             .iter()
@@ -231,102 +218,16 @@ impl<'ast> Collector<'ast, '_> {
         }
         self.spans.push(object.span);
         (self.each)(object);
-        if !self.include_local {
-            return;
-        }
-        for property in &object.properties {
-            if let ObjectPropertyKind::SpreadProperty(spread) = property
-                && let Some(parent) = object_from_expression(&spread.argument, self.bindings)
-            {
-                self.found(parent);
-            }
-        }
-        if let Some(parent) = static_property(object, "extends")
-            .and_then(|value| object_from_expression(value, self.bindings))
-        {
-            self.found(parent);
-        }
-        if let Some(Expression::ArrayExpression(mixins)) =
-            static_property(object, "mixins").map(Expression::get_inner_expression)
-        {
-            for mixin in &mixins.elements {
-                if let Some(parent) = mixin
-                    .as_expression()
-                    .and_then(|value| object_from_expression(value, self.bindings))
-                {
-                    self.found(parent);
-                }
-            }
-        }
-        if let Some(Expression::ObjectExpression(registrations)) =
-            static_property(object, "components").map(Expression::get_inner_expression)
-        {
-            for registration in &registrations.properties {
-                if let ObjectPropertyKind::ObjectProperty(registration) = registration
-                    && let Some(child) = object_from_expression(&registration.value, self.bindings)
-                {
-                    self.found(child);
-                }
-            }
-        }
     }
 }
 
 impl<'ast> Visit<'ast> for Collector<'ast, '_> {
-    fn visit_object_expression(&mut self, object: &ObjectExpression<'ast>) {
-        let source = self.source;
-        let before = self.markers.len();
-        // A marker belongs to its first object, not every nested literal on
-        // that same authored line. Consume it before walking the object's body.
-        self.markers.retain(|marker| {
-            !source
-                .get(marker.end as usize..object.span.start as usize)
-                .and_then(|gap| gap.split_once('\n'))
-                .is_some_and(|(_, rest)| !rest.contains('\n'))
-        });
-        if self.markers.len() < before {
-            self.found(object);
-        }
-        walk::walk_object_expression(self, object);
-    }
-
-    fn visit_new_expression(&mut self, expression: &NewExpression<'ast>) {
-        if self.include_local
-            && matches!(expression.callee.get_inner_expression(), Expression::Identifier(id) if id.name == "Vue")
-            && let Some(options) = expression
-                .arguments
-                .first()
-                .and_then(|arg| arg.as_expression())
-                .and_then(|value| object_from_expression(value, self.bindings))
-        {
-            self.found(options);
-        }
-        walk::walk_new_expression(self, expression);
-    }
-
     #[inline]
     fn visit_call_expression(&mut self, call: &CallExpression<'ast>) {
         if let Some(object) = object_from_call(call, self.bindings)
             .or_else(|| registered_component(call, self.bindings))
         {
             self.found(object);
-        } else if self.include_local {
-            let recognized = match call.callee.get_inner_expression() {
-                Expression::Identifier(id) => matches!(id.name.as_str(), "defineNuxtComponent" | "createApp"),
-                callee => callee.as_member_expression().is_some_and(|member| {
-                    member.static_property_name() == Some("mixin") ||
-                    (member.static_property_name() == Some("extend") && matches!(member.object().get_inner_expression(), Expression::Identifier(id) if id.name == "Vue"))
-                }),
-            };
-            if recognized
-                && let Some(object) = call
-                    .arguments
-                    .last()
-                    .and_then(|arg| arg.as_expression())
-                    .and_then(|value| object_from_expression(value, self.bindings))
-            {
-                self.found(object);
-            }
         }
         walk::walk_call_expression(self, call);
     }

@@ -969,6 +969,26 @@
             "path": "MarkedComponent.ts.txt",
             "role": "nested-data-marker-control",
             "sha256": "3f558973e471cea3c7aef8d6d79e6752a80e6afaacef5af2a1f82f28052ecbff"
+          },
+          {
+            "path": "ReviewAlias.ts.txt",
+            "role": "review-lexical-ownership-regression",
+            "sha256": "5cb70d4612e8c3bbe1cc24eef669b88a920681513b378bffd3eb67ac47ec5eac"
+          },
+          {
+            "path": "ReviewRegistry.ts.txt",
+            "role": "review-lexical-ownership-regression",
+            "sha256": "f8eaa08d3420e2417122f93b595f3f3d4389bda1f0fa5071e4ef18d9df43e1ee"
+          },
+          {
+            "path": "ReviewApp.ts.txt",
+            "role": "review-lexical-ownership-regression",
+            "sha256": "ae8aa1ac842361b3e67a4e97cfc0a11945eeb17d5a52b3dd79205bc5a73770fb"
+          },
+          {
+            "path": "ReviewStable.ts.txt",
+            "role": "review-lexical-ownership-regression",
+            "sha256": "e83a82e130bbe8b0addca48e81b4e0e1e5b8a7a66fe10f08eb34915931004994"
           }
         ]
       },

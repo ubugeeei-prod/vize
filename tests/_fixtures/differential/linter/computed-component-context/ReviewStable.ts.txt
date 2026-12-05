@@ -1,0 +1,8 @@
+let stable = { computed: { kept() { stableRead() } } }
+app.component('kept', stable)
+let changed = { computed: { ignored() { changedRead() } } }
+changed = {}
+app.component('changed', changed)
+const first = second
+const second = first
+app.component('cycle', first)
