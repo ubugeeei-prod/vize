@@ -60,9 +60,12 @@ pub(super) fn possible_duplicate(source: &str) -> bool {
     }
     let mut seen = 0;
     for (start, _) in source.match_indices("define") {
+        let Some(tail) = source.get(start..) else {
+            continue;
+        };
         let Some(candidate) = MACROS
             .iter()
-            .find(|candidate| source[start..].starts_with(candidate.name))
+            .find(|candidate| tail.starts_with(candidate.name))
         else {
             continue;
         };
@@ -186,6 +189,9 @@ mod tests {
         ));
         assert!(possible_duplicate(
             "defineEmits(['a']); defineEmits(['b']);"
+        ));
+        assert!(possible_duplicate(
+            "/* 日本語 */ defineSlots(); /* é */ defineSlots();"
         ));
         assert!(possible_duplicate(r"defineSlots(); d\u0065fineSlots();"));
     }
