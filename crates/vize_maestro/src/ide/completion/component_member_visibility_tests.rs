@@ -324,7 +324,7 @@ fn non_file_script_completion_preserves_authored_and_foreign_origins() {
     });
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 enum MemberCompletionRoute {
     Script,
     Template,
@@ -345,8 +345,6 @@ async fn component_member_completion_labels(
     let dir = crate::test_support::tempdir().unwrap();
     let src = dir.path().join("src");
     fs::create_dir_all(&src).unwrap();
-    let controlled = helper_module_fixture::plain_script_origin_control(&src, parent_source, route);
-    let parent_source = controlled.as_ref();
     fs::write(
         dir.path().join("tsconfig.json"),
         r#"{
@@ -433,6 +431,14 @@ async fn component_member_completion_labels(
             crate::ide::hover::HoverService::sfc_to_virtual_ts_script_offset(&ctx, offset).unwrap();
         let (line, character) = crate::ide::offset_to_position(&doc.content, offset);
         let request_path = crate::ide::corsa_support::script_request_path(&uri, setup);
+        helper_module_fixture::open_non_file_controls(
+            &bridge,
+            &request_path,
+            &doc.content,
+            &src,
+            extra_sources,
+        )
+        .await;
         let request_uri = bridge
             .open_or_update_virtual_document(&request_path, &doc.content)
             .await

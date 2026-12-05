@@ -1,30 +1,35 @@
 //! Real-checker qualification of the registered helper-module input packet.
 
 use super::*;
-use std::{borrow::Cow, path::Path};
+use std::path::Path;
 
-// A plain inferred script does not bring setup's ambient preamble into scope.
-// Explicit dependencies make the raw owned/foreign-global controls meaningful
-// for that route too, without weakening any expected completion vector.
-pub(super) fn plain_script_origin_control<'a>(
+// The non-canonical bridge retains only explicitly opened overlays in its
+// private project. Open the real owned preamble and authored support files
+// beside the host so its raw origin controls exercise actual declarations.
+pub(super) async fn open_non_file_controls(
+    bridge: &vize_canon::CorsaBridge,
+    request_path: &str,
+    code: &str,
     src: &Path,
-    source: &'a str,
-    route: MemberCompletionRoute,
-) -> Cow<'a, str> {
-    if !matches!(route, MemberCompletionRoute::NonFileScript) || source.starts_with("<script setup")
-    {
-        return Cow::Borrowed(source);
-    }
-    fs::write(
-        src.join("owned-control.d.ts"),
-        vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
-    )
-    .unwrap();
-    Cow::Owned(source.replacen(
-        ">\n",
-        ">\n/// <reference path=\"./owned-control.d.ts\" />\n/// <reference path=\"./foreign.d.ts\" />\n",
-        1,
-    ))
+    extra_sources: &[(&str, &str)],
+) {
+    let uri = |path: &Path| vize_l0::String::from(Url::from_file_path(path).unwrap().as_str());
+    let mut documents = vec![
+        (uri(Path::new(request_path)), vize_l0::String::from(code)),
+        (
+            uri(&src.join("owned-control.d.ts")),
+            vize_l0::String::from(vize_canon::virtual_ts::SHARED_PREAMBLE_DTS),
+        ),
+    ];
+    documents.extend(
+        extra_sources
+            .iter()
+            .map(|(name, content)| (uri(&src.join(name)), vize_l0::String::from(*content))),
+    );
+    bridge
+        .open_virtual_documents_batch(&documents)
+        .await
+        .unwrap();
 }
 
 macro_rules! input {
@@ -69,7 +74,11 @@ fn pinned_helper_module_inputs_hide_only_owned_values() {
                     &[("foreign.d.ts", input!("foreign.d.ts.txt"))],
                 )
                 .await;
-                assert!(raw.iter().any(|name| name == "__vizeFunctionalSlots"));
+                assert!(
+                    raw.iter().any(|name| name == "__vizeFunctionalSlots"),
+                    "{route:?}: {cursor}: {:?}",
+                    generated_member_labels(&raw)
+                );
                 assert!(raw.iter().any(|name| name == "__vizeForeignGlobal"));
                 let mut actual = generated_member_labels(&labels);
                 actual.sort_unstable();
