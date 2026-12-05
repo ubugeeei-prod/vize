@@ -102,7 +102,7 @@ jobs:
       - name: Format Rust
         run: cargo fmt --all -- --check
   check-js:
-    runs-on: blacksmith-16vcpu-ubuntu-2404
+    runs-on: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'blacksmith-16vcpu-ubuntu-2404' || 'ubuntu-24.04' }}
     timeout-minutes: 15
     permissions: { contents: read, actions: read }
     env:
