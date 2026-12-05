@@ -307,7 +307,9 @@ const direct: Chip = 0;
             (7, 9, 7, 10, chip(ARGUMENT)),
             (8, 6, 8, 7, chip(ARGUMENT)),
             (9, 7, 9, 23, chip(ASSIGNMENT)),
-        ]
+        ],
+        "{}",
+        super::assertion::failure_context(&result)
     );
 }
 
