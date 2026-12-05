@@ -1,57 +1,125 @@
 {
-  "actualBoundSource": "edc336a319a871ad90b0aaa0204fda130da2ffca",
-  "actualBoundSourceTree": "26aa7031c47e81b8d6161de70101e9d16a2bd845",
+  "actualBoundSource": "8a94b50758ec2780540678abfa8f2dfacc75f270",
+  "actualBoundSourceTree": "1444ea21e63eee3212d6094ce29f55b80a940a46",
   "parents": [
-    "1734078469e1c1a732f657f0bd1e0e58a9c7089c"
+    "60b661b11b135a54cfea994cdab8b978a91a5193"
   ],
-  "kind": "ordinary main integration; not an equivalent-source rebind",
-  "previousScopedFunctionalSource": "68f74058f085176e2a9650dbe7c956ffb9f7af4b",
-  "previousScopedFunctionalDriver": "9d4b98c542c4c9a1ada125945525e8deeaac1162",
-  "typedChild": "2d0bc46e24f91d931e5b65bd1f080e1624a36b82",
-  "typedChildTree": "684ee8ebc055e6113277f9f113e41303a8966414",
-  "typedChildOnlyDeltaFrom68": [
-    "runtime.mjs\u2192runtime.ts with explicitly reviewed host and invalid-argv label changes",
-    "one derived linter input selector"
-  ],
-  "typedChildAllOtherGitEntriesModesBlobsExact68": 54022,
-  "mainIntegration": {
-    "main": "11dcbf5459333a16ed1ea7e113f9755e49d9416c",
-    "mainTree": "205a29f3d551ea43fe4509623eb2574eabcdd293",
-    "mergeBase": "9c51bffef517f75d4cc92010781a633377960fc6",
-    "onlyResolvedPath": "docs/davinci/plan/storage-inventory.tsv",
-    "approvedUnionSha256": "64b0928041767e692caa330a5b8954abf96feb026ca39e4cda9530e77b79ca70",
-    "all35SourceDisjointAnd816MainDisjointPathsByteModeExact": true,
-    "bothCompilerLinterManifestSidesTypeExact": true,
-    "manifestCases": {
-      "compiler": 156,
-      "linter": 1134
-    },
-    "actualStorageSourcePolicy": "6/6 PASS; no count regeneration",
-    "actualFullLinterRegistry": "1134manifest/904executable PASS"
+  "kind": "material owned-rewrite lifetime change plus compiler-warning cleanup; not equivalent-source qualification",
+  "previousScopedFunctionalSource": "edc336a319a871ad90b0aaa0204fda130da2ffca",
+  "previousScopedFunctionalDriver": "325c6a0463ea16eb0cd73c26faac505b69ae79e8",
+  "previousScopedFunctionalRun": 47501677602,
+  "previousScopeOnly": {
+    "originalFullPackets": 180,
+    "nativeFalseFactPackets": 41,
+    "wholeSfcPackets": 71,
+    "actualVueRootChildPackets": 142,
+    "selectedRustPasses": 360,
+    "unchangedL2IgnoredTests": 2,
+    "noPerformanceQualification": true
   },
-  "compiledRuntimeNowBroader": true,
-  "noRuntimeBinaryOrQualificationEquivalenceClaim": true,
-  "unchangedControllerOracles": "Original180 expected/cases/41native/71inputs and oldRustmodule remain fixed; separately named explicitFalse successor only pins original effective TESTINPUT. No expected/actual normalization.",
+  "sourceDelta": {
+    "crates/vize_atelier_sfc/src/compile/module_trace.rs": {
+      "sha256": "5e1011188bb0a30dbc70ddd6660a21631113ce63cd4377e384cc5c9f17e16de3",
+      "bytes": 10269
+    },
+    "crates/vize_atelier_sfc/src/compile/script_component.rs": {
+      "sha256": "36816fedfb8ce806b9f3b5c0be3fe4688b92f8b1c511e0277a014a77f982e566",
+      "bytes": 10130
+    },
+    "crates/vize_atelier_sfc/src/rewrite_default.rs": {
+      "sha256": "25065e06ae6c56d10c476513d7527ba5605970549c70944290304816c64c987b",
+      "bytes": 18052
+    },
+    "crates/vize_atelier_sfc/src/rewrite_default/tests.rs": {
+      "sha256": "a5f8ee0acfb29171bd0a8b4b2d837a3e646692cf3523b21d3b9711138844f60a",
+      "bytes": 8405
+    }
+  },
+  "approvedPatchSha256": "1b5477ae7d2f7bf9a8bbe32e685a446491a115e6527c86239fd9b950dafa88ea",
+  "fullOwnershipPeerSha256": "58438e4dc53ef5182a9acdfb93ec7003ad07cfce944c8495a5ca6610f3a83a89",
+  "nativeReadersGrammarAdmissionPublicApisAndAll2370ProtectedFilesUnchanged": true,
+  "originalScriptOnlyBodySha256": "27bb9b85c48c66e3573682262373e9c9a9effb94d079f3948b35af4b97c152c4",
+  "newSourceRequiresFirstActualFunctionalRun": true,
+  "allFunctionalBodiesProfilesOraclesWindowsUnchanged": "Only the two SOURCE literals and descriptive source metadata/README change relative to325. Original180/41/71/142, defaultTrue control, Node24 erasure+1078tokens/fullAST,11ELFs and complete before/finally custody stay mandatory.",
+  "allOldCostsHeld": {
+    "standaloneIr": 22,
+    "firstPipeline": 168,
+    "fourSource": 742,
+    "fourSourcePeak": 309
+  },
   "literalSourceAuthorityFiles": [
     ".github/workflows/shipped-profile-measure.yml",
     "tools/benchmarks/observations/options-binding-functional/functional.py"
   ],
-  "oldNativeProvenance": "native-provenance.json remains historical authored oracle custody; current source fields bind actual new checkout",
-  "integrationSource": "1734078469e1c1a732f657f0bd1e0e58a9c7089c",
-  "integrationSourceTree": "d976072424d0b9c56d6ae71d5e35c5461901dad2",
-  "integrationParents": [
-    "2d0bc46e24f91d931e5b65bd1f080e1624a36b82",
-    "11dcbf5459333a16ed1ea7e113f9755e49d9416c"
-  ],
-  "testFollowup": {
-    "patchSha256": "8d3e695bd73a9d83f4656b6392a4035dc8233b9158661d3afb5fe4aff883952a",
-    "paths": [
-      "crates/vize_atelier_sfc/tests/fixtures/options-binding-priority/runtime.ts",
-      "crates/vize_atelier_sfc/tests/shared_program/mod.rs",
-      "npm/devtools/tests/options-binding-runtime-types.ts"
+  "noRuntimeBinaryOrQualificationEquivalenceClaim": true,
+  "previousMainIntegrationAndEffectiveInputProvenance": {
+    "actualBoundSource": "edc336a319a871ad90b0aaa0204fda130da2ffca",
+    "actualBoundSourceTree": "26aa7031c47e81b8d6161de70101e9d16a2bd845",
+    "parents": [
+      "1734078469e1c1a732f657f0bd1e0e58a9c7089c"
     ],
-    "publicProductDefaultTrueAndAllWholeOraclesUnchanged": true,
-    "old173Failures": "real3typewarnings and96option-default-only differences retained; no old pass transfer"
+    "kind": "ordinary main integration; not an equivalent-source rebind",
+    "previousScopedFunctionalSource": "68f74058f085176e2a9650dbe7c956ffb9f7af4b",
+    "previousScopedFunctionalDriver": "9d4b98c542c4c9a1ada125945525e8deeaac1162",
+    "typedChild": "2d0bc46e24f91d931e5b65bd1f080e1624a36b82",
+    "typedChildTree": "684ee8ebc055e6113277f9f113e41303a8966414",
+    "typedChildOnlyDeltaFrom68": [
+      "runtime.mjs\u2192runtime.ts with explicitly reviewed host and invalid-argv label changes",
+      "one derived linter input selector"
+    ],
+    "typedChildAllOtherGitEntriesModesBlobsExact68": 54022,
+    "mainIntegration": {
+      "main": "11dcbf5459333a16ed1ea7e113f9755e49d9416c",
+      "mainTree": "205a29f3d551ea43fe4509623eb2574eabcdd293",
+      "mergeBase": "9c51bffef517f75d4cc92010781a633377960fc6",
+      "onlyResolvedPath": "docs/davinci/plan/storage-inventory.tsv",
+      "approvedUnionSha256": "64b0928041767e692caa330a5b8954abf96feb026ca39e4cda9530e77b79ca70",
+      "all35SourceDisjointAnd816MainDisjointPathsByteModeExact": true,
+      "bothCompilerLinterManifestSidesTypeExact": true,
+      "manifestCases": {
+        "compiler": 156,
+        "linter": 1134
+      },
+      "actualStorageSourcePolicy": "6/6 PASS; no count regeneration",
+      "actualFullLinterRegistry": "1134manifest/904executable PASS"
+    },
+    "compiledRuntimeNowBroader": true,
+    "noRuntimeBinaryOrQualificationEquivalenceClaim": true,
+    "unchangedControllerOracles": "Original180 expected/cases/41native/71inputs and oldRustmodule remain fixed; separately named explicitFalse successor only pins original effective TESTINPUT. No expected/actual normalization.",
+    "literalSourceAuthorityFiles": [
+      ".github/workflows/shipped-profile-measure.yml",
+      "tools/benchmarks/observations/options-binding-functional/functional.py"
+    ],
+    "oldNativeProvenance": "native-provenance.json remains historical authored oracle custody; current source fields bind actual new checkout",
+    "integrationSource": "1734078469e1c1a732f657f0bd1e0e58a9c7089c",
+    "integrationSourceTree": "d976072424d0b9c56d6ae71d5e35c5461901dad2",
+    "integrationParents": [
+      "2d0bc46e24f91d931e5b65bd1f080e1624a36b82",
+      "11dcbf5459333a16ed1ea7e113f9755e49d9416c"
+    ],
+    "testFollowup": {
+      "patchSha256": "8d3e695bd73a9d83f4656b6392a4035dc8233b9158661d3afb5fe4aff883952a",
+      "paths": [
+        "crates/vize_atelier_sfc/tests/fixtures/options-binding-priority/runtime.ts",
+        "crates/vize_atelier_sfc/tests/shared_program/mod.rs",
+        "npm/devtools/tests/options-binding-runtime-types.ts"
+      ],
+      "publicProductDefaultTrueAndAllWholeOraclesUnchanged": true,
+      "old173Failures": "real3typewarnings and96option-default-only differences retained; no old pass transfer"
+    },
+    "publicCaptureSuccessor": "public-input-successor.json preserves original file and explicitFalse effective input; whole180 still exact frozen old envelope"
   },
-  "publicCaptureSuccessor": "public-input-successor.json preserves original file and explicitFalse effective input; whole180 still exact frozen old envelope"
+  "materialSource": "60b661b11b135a54cfea994cdab8b978a91a5193",
+  "materialSourceTree": "78041a12a69505a3fbd2b3854d9cface2f0f3df2",
+  "warningCleanup": {
+    "parent": "60b661b11b135a54cfea994cdab8b978a91a5193",
+    "approvedPatchSha256": "add70f1a9560da5433c15c7048512976cfaa12b8201506370a019d1c7e731f0e",
+    "removedExactlyFourBytes": "mut ",
+    "wholeParentFileInverseExact": true,
+    "firstMaterialSourceCheck": 47505887700,
+    "firstMaterialSourceParcel": 47505887450,
+    "completedFailureLogsAudited": 8,
+    "cause": "unused_mut final_script rejected by strict warnings; all original failures retained",
+    "noOldSourceQualificationTransfer": true
+  }
 }

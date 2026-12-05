@@ -1,10 +1,24 @@
 # Options binding functional qualification
 
-This proposes the FIRST merged-source functional-only controller for source
-`edc336a319a871ad90b0aaa0204fda130da2ffca` (#14386, draft), test-only child
-of the ordinary2d0bc46e +main11dcbf54 integration17340784. It is local and unrun; publication and one first dispatch need
-full review. The main integration changes broader compiled runtime; this is not
-an equivalent-source rebind or a transfer of previous qualification.
+This proposes the FIRST functional-only controller for owned-rewrite lifetime
+source `8a94b50758ec2780540678abfa8f2dfacc75f270` (#14386, draft), child of
+`edc336a319a871ad90b0aaa0204fda130da2ffca`. The four approved Rust changes release
+rewrite/map/lazy-copy owners before Options observations; converting TypeScript
+still waits until the original Program arena drops. This is local and unrun;
+publication and one first dispatch need full review. No source equivalence or
+performance qualification is claimed.
+
+The preceding edc run47501677602 at driver325c6a04 passed its independently
+audited functional scope (original180, native41, SFC71, actualVue142,360 selected
+Rust passes with two unchanged L2 ignores, meaningful defaultTrue control and
+Clippy), with full source/11-ELF/provider custody. That result stays bound to edc.
+The first material source60b Check47505887700 and Parcel47505887450 exposed an
+obsolete `mut final_script` rejected by strict warnings. Eight completed failure
+logs retain that exact compiler error; the current child removes only those four
+bytes. No lint allowance, old oracle or failed outcome changed.
+
+All22/168/742 cost refusals, including309 peak refusals, remain held. The actual
+new-source functional run and all fixed-window performance gates are still required.
 
 Original run47480220538 remains failed at driver2639419c/source86d03. Corrected
 run47487612531 at driver9d4b98c/source68 passed its complete functional scope

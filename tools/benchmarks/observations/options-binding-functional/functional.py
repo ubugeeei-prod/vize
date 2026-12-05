@@ -10,7 +10,7 @@ import sys
 import struct
 from urllib.parse import urlparse, unquote
 
-SOURCE = 'edc336a319a871ad90b0aaa0204fda130da2ffca'
+SOURCE = '8a94b50758ec2780540678abfa8f2dfacc75f270'
 PROFILE = 'ci-opt'
 HERE = Path(__file__).resolve().parent
 ORIGINAL = HERE.parent / 'options-original-program'
