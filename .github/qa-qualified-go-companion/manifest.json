@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "state": "prepared-not-built-not-dispatched",
+  "scope": "Independent external Go companion provider, never a Vize product binary or product release qualification",
+  "upstream": {
+    "repository": "microsoft/TypeScript",
+    "commit": "d6c4afddb2c55f4a9dea7b59293a99a8fdea1799",
+    "tree": "1066897b6451c517d69834547aaa1491d94a78a4",
+    "workingDirectory": "tsc",
+    "goModGitBlob": "08b27081b54a1365637d0c0723f4e28059e5050d",
+    "goModSha256": "5be3a97953d97b3df4cd940b1d1582b7220b788af665e8e57287d29983aa6221"
+  },
+  "toolchain": {
+    "node": "24.14.0",
+    "go": "1.26.6",
+    "goOS": "linux",
+    "goArch": "amd64",
+    "runner": "ubuntu-24.04",
+    "setupGo": "actions/setup-go@4dc6199c7b1a012772edbd06daecab0f50c9053c"
+  },
+  "binary": {
+    "name": "tsgo",
+    "sha256": "77dd575e73107c00cc95cbccc3764ab7210089b5634f75e219b61632bd5d230b",
+    "bytes": 36698345,
+    "versionStdout": "Version 7.1.0-dev\n",
+    "mustMatchBeforeExecution": true
+  },
+  "recipeAuthority": {
+    "vizeCommit": "ec6ca6392336db1b30fb6ad25f19fb3763fed366",
+    "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+    "workflowGitBlob": "db84c71545ee3cd79b364118098236dcb9cda187",
+    "workflowBytes": 10925,
+    "workflowSha256": "452035514f55fdbcab8c6d4125555390cf71f5295db8388888c3ea4da1ebba83",
+    "script": "tools/ci/workflows/04-content-mapper-conformance/scripts/build-exact-upstream-tsgo.sh",
+    "scriptGitBlob": "d3a722c8d75f0cbb9c5de39b153a8959d3e8b1a1",
+    "scriptBytes": 338,
+    "scriptSha256": "5359a8494dfb3118bf909ccf5c730c9824d5545863c6976201e72abd4eda38e0",
+    "copiedUnchanged": true
+  },
+  "libraryReceiptGenerator": {
+    "sourceLabel": "provided unchanged make-libraries-receipt.mjs",
+    "bytes": 1923,
+    "sha256": "603d9a5ede3a5100289358ca8c8004fed388e3ddc5a29dc4a75e7c3e3a3f0bd6",
+    "copiedUnchanged": true
+  },
+  "recipe": {
+    "command": [
+      "go",
+      "build",
+      "-tags=noembed",
+      "-trimpath",
+      "-o",
+      "${RUNNER_TEMP}/tsgo",
+      "./cmd/tsc"
+    ],
+    "adjacentLibraries": "cp internal/bundled/libs/*.d.ts \"$RUNNER_TEMP/\"",
+    "sourceLibraries": "tsc/internal/bundled/libs/*.d.ts",
+    "fallbackAllowed": false
+  },
+  "artifacts": {
+    "largeProvider": "Named provider tar.gz containing tsgo and adjacent exact libraries/qualification receipt; retain in Actions and do not download locally",
+    "smallMetadata": "Source/tree/toolchain/flags/binary/library identities, unchanged library receipt, script sources and producer stdout/stderr/status; local verification uses only this artifact",
+    "link": "Provider upload artifact ID/URL/digest plus tar SHA256 recorded in small metadata",
+    "consumerRequirement": "Authenticate artifact/archive and exact binary/library hashes; require qualified=true before any hosted use",
+    "providerArchive": "typescript-go-companion-provider.tar.gz",
+    "metadataDirectory": "go-companion-metadata",
+    "largeBundleDirectory": "go-companion-bundles",
+    "producerFailure": "Unqualified raw provider attempt may be retained, but qualified=false prohibits use"
+  },
+  "workflow": {
+    "name": "06-native-smoke.yml",
+    "ref": "diag/qa2-qualified-go-companion-77dd-20261205",
+    "inputs": {
+      "target": "darwin-arm64",
+      "host_only": true
+    },
+    "executingJobs": 1,
+    "skippedJobDefinitions": [
+      "host-native-smoke",
+      "fresh-install-smoke",
+      "fresh-install-musl-smoke"
+    ]
+  },
+  "scripts": [
+    {
+      "path": "build-exact-upstream-tsgo.sh",
+      "bytes": 338,
+      "sha256": "5359a8494dfb3118bf909ccf5c730c9824d5545863c6976201e72abd4eda38e0"
+    },
+    {
+      "path": "link-artifact.mjs",
+      "bytes": 1429,
+      "sha256": "c1a2f79b9800f1a58fcd8089bc12821e5b82a062aec76b7b43c31ce506f990e4"
+    },
+    {
+      "path": "make-libraries-receipt.mjs",
+      "bytes": 1923,
+      "sha256": "603d9a5ede3a5100289358ca8c8004fed388e3ddc5a29dc4a75e7c3e3a3f0bd6"
+    },
+    {
+      "path": "produce.mjs",
+      "bytes": 13977,
+      "sha256": "bfabda5092de86d1a55b1332bc9146cd6353744ded61c2c3e184ad62cce0309d"
+    },
+    {
+      "path": "qualification.mjs",
+      "bytes": 456,
+      "sha256": "53c500290c5633e8d48fe513faffb651d9c604a3bb797f73d7f39e9b8ea889ff"
+    },
+    {
+      "path": "qualification.test.mjs",
+      "bytes": 1098,
+      "sha256": "15bb1258caa4a10c6e9385b9ef0e29aa4df6ca4f0bb16054211a4d69da951cd1"
+    }
+  ],
+  "documentation": {
+    "path": "README.md",
+    "bytes": 2850,
+    "sha256": "6710c9cf8c78665005233615756bd1b9330d8fe64f84636320d6f7cdde67e826"
+  }
+}
