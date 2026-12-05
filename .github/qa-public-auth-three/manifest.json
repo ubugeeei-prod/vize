@@ -1,0 +1,298 @@
+{
+  "schema": "vize.public-three.execution-revision.v1",
+  "state": "prepared-review-only-not-pushed-or-dispatched",
+  "sourceBase": "72c06a46506e968e2b7dfffca27a3e47a4020e62",
+  "version": null,
+  "candidate": null,
+  "releaseSource": null,
+  "actualPublicProviderExecuted": false,
+  "sourceFullQualification": null,
+  "officialCutAuthorization": null,
+  "publicFixedAcceptance": null,
+  "workflow": {
+    "name": "06-native-smoke.yml",
+    "ref": "diag/qa2-public-three-profile-auth-next-20261205",
+    "target": "darwin-arm64",
+    "host_only": true,
+    "expectedExecutingJobs": 1,
+    "expectedSkippedDefinitions": [
+      "host-native-smoke",
+      "fresh-install-smoke",
+      "fresh-install-musl-smoke"
+    ],
+    "runner": "ubuntu-24.04",
+    "node": "24.14.0",
+    "timeoutMinutes": 45,
+    "requiredExplicitInputs": [
+      "public_version",
+      "release_candidate",
+      "release_source",
+      "public_plan",
+      "public_plan_sha256"
+    ],
+    "versionSourceDefaults": null,
+    "sha256": "b1cbd675d91ac60ce7263ef0547532c6e4f3d9646a2abd2066569bbe55f2021a"
+  },
+  "publicProviders": "Normal fresh RUNNER_TEMP exact public npm prebuilt products only; no repository installs/builds/local substitutions/GH-release-asset fallback",
+  "planBoundary": "New explicitly reviewed consumer custody schema; observed registry SRI remains separate from actual official producerCandidate/nativeBuildReceipt schemas",
+  "profiles": [
+    "node-wrapper-default702-call69",
+    "standalone-default702-completion10",
+    "standalone-go77dd-protocol7"
+  ],
+  "frozenRunners": "Imported runtime/parser/transport/fixture/portable-proof bytes unchanged; original ancillary file hashes retained, local-path historical diff bodies omitted",
+  "goProvider": "Independent previous qualified remote artifact15926351129 only, no source rebuild/fallback; ZIP949531/tar494cb6/binary77dd/108adjacentlibs independently authenticated in hosted consumer",
+  "artifactBoundary": {
+    "largeRaw": "Actions remote only",
+    "smallMetadata": "Separate always-upload metadata + raw artifact ID/digest link"
+  },
+  "localValidation": "Built-in Node10 validator groups, Python5 archive groups, frozen transport9 controls, call69 self-check and protocol7 parser only; no actual Vize or SDK invocation",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 6816,
+      "sha256": "98d0f06815f0e8000893083b1578abff295f909c43eca19a47f1bd6e47e6c7ec"
+    },
+    {
+      "path": "archive.py",
+      "bytes": 3366,
+      "sha256": "0b83a1a0636429fef8275fbf9b26ebc74c1b5807e76b7ceaad2426f4be8d48ba"
+    },
+    {
+      "path": "archive_test.py",
+      "bytes": 3687,
+      "sha256": "9dd15fe36fa56867be98ad36095af955930113920fb86a12e7fad2342ab104a4"
+    },
+    {
+      "path": "custody-plan.example.json",
+      "bytes": 1453,
+      "sha256": "0b3c80ff2b24cbb2408ef3d6301593b86f24cd7b919077656b681f7f9b7083d0"
+    },
+    {
+      "path": "frozen/call69/README.md",
+      "bytes": 4314,
+      "sha256": "6497a318040855a40bb59994457820a0d00d604e405c644d1449d3ccdbeed560"
+    },
+    {
+      "path": "frozen/call69/fixtures.json",
+      "bytes": 17748,
+      "sha256": "06d137475ca29f95b7d52dee010a3ec8d9ae39556cf55924207b78c82601a4fe"
+    },
+    {
+      "path": "frozen/call69/preparation.json",
+      "bytes": 3348,
+      "sha256": "aaac7bb35defe36c1a4a669b3ee6ec048978f12420c034fe704595e03d0cddca"
+    },
+    {
+      "path": "frozen/call69/run.mjs",
+      "bytes": 23588,
+      "sha256": "c868c0717294bdcb5e3c267a6179176a3837618d1b654fa05d9658aa2e7b2004"
+    },
+    {
+      "path": "frozen/completion/README.md",
+      "bytes": 2527,
+      "sha256": "f686103979f33f92dfb906deddf4193551ef7cef5c211ba73ed3d0f46a834593"
+    },
+    {
+      "path": "frozen/completion/consumer.mjs",
+      "bytes": 8272,
+      "sha256": "963b495905aec4fe013a09b57c1d18b2129f86ed0aa471c0556fc8831b321d99"
+    },
+    {
+      "path": "frozen/completion/fake-peer.cjs",
+      "bytes": 1587,
+      "sha256": "0eb9b66682392c1f4674a140d60276d1042854026c0ffd05c44af703d715891d"
+    },
+    {
+      "path": "frozen/completion/lsp-types.ts",
+      "bytes": 4297,
+      "sha256": "1059b02d1abafdca2600e561b23dc2e15cf2a3130f258ba223b930753f4798fa"
+    },
+    {
+      "path": "frozen/completion/lsp-wire.ts",
+      "bytes": 7938,
+      "sha256": "88934c62469259e8acac42ce188a4b1fdb4903cf0321e45f769dbd22493d5bd5"
+    },
+    {
+      "path": "frozen/completion/package.json",
+      "bytes": 33,
+      "sha256": "a90fc33418afa2b9cbf4768524b021135b965ecdf993457505bfae3ac44a8428"
+    },
+    {
+      "path": "frozen/completion/safety-binding.json",
+      "bytes": 1175,
+      "sha256": "652e4d9f84b4dca0f67c4259ced2662f874b97948e79d035412f0eeb90bb29eb"
+    },
+    {
+      "path": "frozen/completion/transport.mjs",
+      "bytes": 2649,
+      "sha256": "6a2b2ab1ad75d1ed8fd59d64008a4448a87171151ff59648192d572d4238c81e"
+    },
+    {
+      "path": "frozen/completion/transport.test.mjs",
+      "bytes": 3889,
+      "sha256": "c552d2f9e5bd130745b88ffb2b024332843e71269c8cf9dae03878c6b7be2bb8"
+    },
+    {
+      "path": "frozen/completion/untitled-binding.json",
+      "bytes": 1993,
+      "sha256": "cd20c38f90c361a21b24e400525dbe1d3004b3a3de8db81d1336694323dd954d"
+    },
+    {
+      "path": "frozen/completion/untitled.mjs",
+      "bytes": 5545,
+      "sha256": "2a64ba83c3ea81e8469a7bcc49d9c2a14ff540a34f3a3c6a8ce622ee075ae762"
+    },
+    {
+      "path": "frozen/protocol7/README.md",
+      "bytes": 6902,
+      "sha256": "d5ceaa585b37276071f404ad9eb67805d857d5196999092817e6ec15463935e2"
+    },
+    {
+      "path": "frozen/protocol7/bundle-pins.json",
+      "bytes": 525,
+      "sha256": "20e6771e713e4f1a2ae6f979712b228de90c89db2414c7fb84a474311998ff39"
+    },
+    {
+      "path": "frozen/protocol7/config.example.json",
+      "bytes": 773,
+      "sha256": "3abfe18ec5c46e869ece79b0f2879d9e9b1f63fbe6e9bc975e7b242772e81cad"
+    },
+    {
+      "path": "frozen/protocol7/lsp-types.ts",
+      "bytes": 4297,
+      "sha256": "1059b02d1abafdca2600e561b23dc2e15cf2a3130f258ba223b930753f4798fa"
+    },
+    {
+      "path": "frozen/protocol7/lsp-wire.ts",
+      "bytes": 7938,
+      "sha256": "88934c62469259e8acac42ce188a4b1fdb4903cf0321e45f769dbd22493d5bd5"
+    },
+    {
+      "path": "frozen/protocol7/native-frames.mjs",
+      "bytes": 1360,
+      "sha256": "8e2d695d5e42dcccefcbcdd1a61187360ad1bd652c777d62adafe9c1ee689949"
+    },
+    {
+      "path": "frozen/protocol7/native-wire-proxy.mjs",
+      "bytes": 1722,
+      "sha256": "92ccb81f367850674a512f519d20edde92345a8eee847d43fab11e9a59a1649d"
+    },
+    {
+      "path": "frozen/protocol7/original-inputs.json",
+      "bytes": 2861,
+      "sha256": "b7320de07c5f04c5e674c8d89bf5f69bf1a8db20e153236c1046cd2ab11dde40"
+    },
+    {
+      "path": "frozen/protocol7/package.json",
+      "bytes": 33,
+      "sha256": "a90fc33418afa2b9cbf4768524b021135b965ecdf993457505bfae3ac44a8428"
+    },
+    {
+      "path": "frozen/protocol7/verify.mjs",
+      "bytes": 13233,
+      "sha256": "0f551792dc9c09b01db4f1cb33c48da14b0c6b8c38bd606c090278c2c23bf5b3"
+    },
+    {
+      "path": "frozen-bundles.json",
+      "bytes": 13930,
+      "sha256": "d41dad811103aa30fecf299727007f9b042768ed371c19c719beb68c94950bbb"
+    },
+    {
+      "path": "go-provider.mjs",
+      "bytes": 4198,
+      "sha256": "cecb15814fefda5409e705f21a7b73a1890b3cd8542354cc85dfed183c3feaa2"
+    },
+    {
+      "path": "inspect-installed.mjs",
+      "bytes": 1045,
+      "sha256": "682353fd3dceb991d4ef3811ee37084ca2ada285f53ae2496bd194f913e39107"
+    },
+    {
+      "path": "install.mjs",
+      "bytes": 7195,
+      "sha256": "0c40b517245a442a8cfa6156b324862175e496542f5beb95656e73ee6b95b5e9"
+    },
+    {
+      "path": "io.mjs",
+      "bytes": 4596,
+      "sha256": "22249576f5426a4f196485ef64a0a47e9791465b05f6120e66519658ae479b5d"
+    },
+    {
+      "path": "link-raw.mjs",
+      "bytes": 822,
+      "sha256": "9dde835feab9eff5f068acce089bc68f5018e9eefda7c727f7ae614e79c200f4"
+    },
+    {
+      "path": "pins.json",
+      "bytes": 1196,
+      "sha256": "0efba90f9167368f1766a3f321eec89cb06d3d3b1c598c6ff1b111d9d35d2615"
+    },
+    {
+      "path": "prior-go-qualification-reference.json",
+      "bytes": 2142,
+      "sha256": "85a9c35a3c4c4cd1100e14cbbb51abfaf659748f643a631b28b915e299396eab"
+    },
+    {
+      "path": "run.mjs",
+      "bytes": 12528,
+      "sha256": "cca070747758c42c211bfda6f7f0947566a00c171196acef959d40372f9a8ccb"
+    },
+    {
+      "path": "source-argument-contract.json",
+      "bytes": 998,
+      "sha256": "0990e109f7deccfa111d077263d90f0948735ec1c1e38312f888ddceaadaee43"
+    },
+    {
+      "path": "source-contracts/.github__actions__build-release-native__action.yml.txt",
+      "bytes": 5944,
+      "sha256": "97647b2c35589b52657beb8c10db59b5f3e4d916c804eeb8c52d3f0d1bbd0d55"
+    },
+    {
+      "path": "source-contracts/.github__actions__release-build-packages__action.yml.txt",
+      "bytes": 3193,
+      "sha256": "1117c07e7e4bb36b2d39c914692216301c07faa1a025d02ebcbb24fe3b3296f3"
+    },
+    {
+      "path": "source-contracts/tools__support__github__native-build-receipt.ts.txt",
+      "bytes": 3793,
+      "sha256": "e6a51f99b82cbf4efa5eb7d54346dd85f495b884771f2a6511e54acecda7f7ff"
+    },
+    {
+      "path": "source-contracts/tools__support__github__native-cli.ts.txt",
+      "bytes": 10246,
+      "sha256": "0a0146bfd147bdfbb21771d7e6dd9e5c51ce5b698b1b8c34ac532c92cd3a0981"
+    },
+    {
+      "path": "source-contracts/tools__support__release__release__producer_identity.ts.txt",
+      "bytes": 4110,
+      "sha256": "b22f6f6860891dc5de6a4a5d41d168f83ef7f5192e1284bec54efaf3ead023a7"
+    },
+    {
+      "path": "source-contracts.json",
+      "bytes": 1817,
+      "sha256": "b40bfb556a802c893a12844fee176c8d44e022bc403b20a81d01072b7c19e949"
+    },
+    {
+      "path": "source.mjs",
+      "bytes": 4082,
+      "sha256": "a050aa4ac17bf7513669739def74a897ae0a3e1e9b49d4df4edf0aa928a80e17"
+    },
+    {
+      "path": "validate.mjs",
+      "bytes": 9135,
+      "sha256": "57964d5117ac3b1d6d22b8837386981409926baf3e242c3316469507e58f4e4b"
+    },
+    {
+      "path": "validate.test.mjs",
+      "bytes": 10690,
+      "sha256": "762a8ea2c014d263aa4cfac658179294eae54ff8fd9d90acc3d86fabe832026d"
+    }
+  ],
+  "frozenSourceArgumentSemantics": {
+    "completion--source": "Authenticated official tag candidate commit, owner-required",
+    "protocol7.releaseSource": "Authenticated official tag candidate commit, owner-confirmed",
+    "outerSource": "Authenticated frozen sole parent, checked separately from candidate"
+  },
+  "coverageBoundary": "Frozen completion10/owning148 is not whole150/current external14488 source qualification; these profiles do not accept Nuxt14493 or authorize SourceFull/cut"
+}

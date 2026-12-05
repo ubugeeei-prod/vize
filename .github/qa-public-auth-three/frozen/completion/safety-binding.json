@@ -1,0 +1,37 @@
+{
+  "schema": "vize.public.completion.safety-successor.v1",
+  "state": "PREPARED_NOT_EXECUTED",
+  "ownerBeforeSha256": "ec4dcf11cfed8ec946f12dda959976b52ea55b21c26c82a4bab0d4e5a3152152",
+  "consumerSha256": "10ad31c5d8890d5000cb02059edae78fc1663252afcfcde3f5ef063c37bd09e7",
+  "semanticBodySha256": "bce635c53b3472750460b94ae67a5749e630dfa5e7ae86e68767db04989f74e4",
+  "semanticBodyByteIdentical": true,
+  "behaviorChecks": 6,
+  "nativeWireCaptured": false,
+  "publicVizeExecuted": false,
+  "nativeExecuted": false,
+  "build": false,
+  "install": false,
+  "dispatch": false,
+  "sourceParser": {
+    "source": "341b8b2251c4a02ebcfab156282739a4dbf8ceed",
+    "path": "tests/differential/lsp-wire.ts",
+    "sha256": "88934c62469259e8acac42ce188a4b1fdb4903cf0321e45f769dbd22493d5bd5",
+    "maximumBytes": 16777216,
+    "byteIdentical": true
+  },
+  "preflight": {
+    "node": "v26.13.0",
+    "syntaxFiles": 4,
+    "syntaxStatus": 0,
+    "nodeOnlyTransportTests": {
+      "tests": 9,
+      "pass": 9,
+      "fail": 0,
+      "skip": 0,
+      "durationMs": 5519.907083,
+      "toolSession": 59360,
+      "publicOrNativeExecuted": false
+    },
+    "originalFileUnchanged": true
+  }
+}

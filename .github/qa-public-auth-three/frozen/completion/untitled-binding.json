@@ -1,0 +1,46 @@
+{
+  "schema": "vize.public.completion.untitled-successor.v1",
+  "state": "PREPARED_NOT_EXECUTED",
+  "createdAt": "2026-12-05T09:39:44.103041+00:00",
+  "profile": "completion-14471-with-untitled-v2",
+  "requiredAncestor": "7ae29739fbfa6df998a3c8dca12ee86a8e90eec6",
+  "originalSixConsumerSha256": "ec4dcf11cfed8ec946f12dda959976b52ea55b21c26c82a4bab0d4e5a3152152",
+  "safetyConsumerSha256": "10ad31c5d8890d5000cb02059edae78fc1663252afcfcde3f5ef063c37bd09e7",
+  "consumerSha256": "963b495905aec4fe013a09b57c1d18b2129f86ed0aa471c0556fc8831b321d99",
+  "untitledSha256": "2a64ba83c3ea81e8469a7bcc49d9c2a14ff540a34f3a3c6a8ce622ee075ae762",
+  "originalSixBodyByteIdentical": true,
+  "originalSixBodySha256": "71002b6e89aaca88f89dd121f59b9909dfe23044047a357067a8461264439e3b",
+  "checks": {
+    "previous": 6,
+    "added": 4,
+    "total": 10,
+    "addedProfiles": [
+      "regular resolveSupport documentation",
+      "legacy documentationFormat without resolveSupport"
+    ],
+    "addedCases": [
+      "exact original untitled://workspace/Unsaved.vue fallback",
+      "setup/plain imported foreign value, closest same-name local shadow, nested shadow and out-of-scope shadow"
+    ],
+    "existingExpectationsWeakened": false
+  },
+  "sourceRed": {
+    "run": 47503845919,
+    "head": "3a2e2b32aa56fea8f6898c37597ab196824f4227",
+    "tests": 56,
+    "pass": 52,
+    "fail": 4
+  },
+  "syntax": "Node24.14.0 PASS for both new/changed files",
+  "nodeOnlySafetyControls": {
+    "node": "24.14.0",
+    "pass": 9,
+    "fail": 0,
+    "skip": 0
+  },
+  "publicOrNativeExecuted": false,
+  "independentNativeWireCaptured": false,
+  "sourceAncestryVerifiedByConsumer": false,
+  "externalReleaseGateRequired": "Authenticate exact registry SRI/tar platform-root Rust CLI member/version/hash and immutable tag source; assert requiredAncestor ancestry independently before invoking this runner with --source.",
+  "nativeProvider": "stock 7.0.2 Linux4f2d or Maca82f; separate77dd protocol7 qualification not claimed"
+}

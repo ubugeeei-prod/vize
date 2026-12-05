@@ -1,0 +1,35 @@
+{
+  "schema": "vize.publicConsumerCustodyPlan.v1",
+  "repository": "ubugeeei-prod/vize",
+  "version": "REPLACE_WITH_ACTUAL_PUBLIC_VERSION",
+  "candidate": "REPLACE_WITH_AUTHENTICATED_40_HEX_TAG_SHA",
+  "source": "REPLACE_WITH_AUTHENTICATED_40_HEX_SOLE_PARENT",
+  "release": {
+    "runId": "REPLACE_WITH_SUCCESSFUL_ORIGINAL_OFFICIAL_RELEASE_RUN",
+    "attempt": 1,
+    "workflowHead": "REPLACE_WITH_ACTUAL_RELEASE_WORKFLOW_40_HEX_HEAD",
+    "artifacts": {
+      "producerSource": {
+        "id": "REPLACE_WITH_ACTUAL_PRODUCER_SOURCE_ARTIFACT_ID",
+        "name": "release-producer-source-1",
+        "zipSha256": "REPLACE_WITH_REVIEWED_ACTUAL_ARTIFACT_ZIP_DIGEST"
+      },
+      "bindings": {
+        "id": "REPLACE_WITH_ACTUAL_LINUX_GNU_BINDINGS_ARTIFACT_ID",
+        "name": "bindings-x86_64-unknown-linux-gnu",
+        "zipSha256": "REPLACE_WITH_REVIEWED_ACTUAL_ARTIFACT_ZIP_DIGEST"
+      }
+    }
+  },
+  "registryObservedIntegrity": {
+    "vize": "REPLACE_WITH_OBSERVED_PUBLIC_EXACT_VERSION_SHA512_SRI",
+    "@vizejs/native": "REPLACE_WITH_OBSERVED_PUBLIC_EXACT_VERSION_SHA512_SRI",
+    "@vizejs/native-linux-x64-gnu": "REPLACE_WITH_OBSERVED_PUBLIC_EXACT_VERSION_SHA512_SRI"
+  },
+  "profiles": [
+    "node-wrapper-default702-call69",
+    "standalone-default702-completion10",
+    "standalone-go77dd-protocol7"
+  ],
+  "custodyBoundary": "Reviewed consumer plan; observed registry SRI is not a field asserted to exist in the official producer record"
+}

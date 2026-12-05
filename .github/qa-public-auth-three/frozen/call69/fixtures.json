@@ -1,0 +1,97 @@
+{
+  "schema": "vize-public-call-hierarchy-fixtures-v1",
+  "sourceCandidate": "5626b2637e9a22b0bf4a27ba79d2bb1ada32269d",
+  "mainMerge": "75e588f06dd0a0eabacf0945c560d2a60d55fda4",
+  "sourceFocusedRun": 47496924373,
+  "sourceProvider": "native TypeScript7.0.2 Linuxx64 SHA4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
+  "files": [
+    {
+      "name": "Leaf.vue",
+      "sourcePath": "tests/_fixtures/differential/lsp/call-hierarchy-declaration-range/Leaf.vue.txt",
+      "sourceBlob": "2ec169914981762cbe276d89c07cc123658c04fe",
+      "bytes": 142,
+      "sha256": "2681b1e3a1919e6274cfb92b5ed813142306621bc81d2bc80049658d5ca0a35c",
+      "wholeUtf8": "<script lang=\"ts\">\r\n// 日本語 🌱\r\nexport function 葉(value: string): string { return value }\r\n</script>\r\n<template><span /></template>\r\n"
+    },
+    {
+      "name": "Library.vue",
+      "sourcePath": "tests/_fixtures/differential/lsp/call-hierarchy-declaration-range/Library.vue.txt",
+      "sourceBlob": "85ff5ba437ce702e779751029bee9c39f99574dc",
+      "bytes": 254,
+      "sha256": "080f0524062a6467f453dfac8e93970047a797e2d3c7854de6ed48e7ab0598d9",
+      "wholeUtf8": "<script lang=\"ts\">\r\nimport { 葉 } from \"./Leaf.vue\"\r\nconst suffix = \"library\"; /* 🌱 */ function local(value: string): string { return 葉(value) }\r\nexport function library(): string { return local(suffix) }\r\n</script>\r\n<template><span /></template>\r\n"
+    },
+    {
+      "name": "App.vue",
+      "sourcePath": "tests/_fixtures/differential/lsp/call-hierarchy-declaration-range/App.vue.txt",
+      "sourceBlob": "b37908e1e285c33ff78ab19d6ef5fb4d79e2c857",
+      "bytes": 150,
+      "sha256": "c33e520be888021f10daf8970bf8ac18d79c90f7c6b47bb3075e059aa44ef707",
+      "wholeUtf8": "<script setup lang=\"ts\">\nimport { library } from \"./Library.vue\"\nfunction caller() { return library() }\n</script>\n<template>{{ caller() }}</template>\n"
+    },
+    {
+      "name": "Closed.vue",
+      "sourcePath": "tests/_fixtures/differential/lsp/call-hierarchy-declaration-range/Closed.vue.txt",
+      "sourceBlob": "7aeea6825fa04b2ccdb337738608e6fb83dd0f46",
+      "bytes": 162,
+      "sha256": "d7cf93e9c6356340153fc42ef5bc317667b9d56ad28ec2cb4f46d0ba922d057a",
+      "wholeUtf8": "<script setup lang=\"ts\">\nimport { library } from \"./Library.vue\"\nfunction closedCaller() { return library() }\n</script>\n<template>{{ closedCaller() }}</template>\n"
+    },
+    {
+      "name": "tsconfig.json",
+      "sourcePath": "tests/_fixtures/differential/lsp/call-hierarchy-declaration-range/tsconfig.json.txt",
+      "sourceBlob": "a8cff0c85744555a91904a948401e136eb8b96de",
+      "bytes": 134,
+      "sha256": "e49695f9a92fea832c7980b99e3b460e649801bd26e99fe14af0ce38426affb2",
+      "wholeUtf8": "{\"compilerOptions\":{\"strict\":true,\"target\":\"ES2022\",\"module\":\"ESNext\",\"moduleResolution\":\"bundler\",\"noEmit\":true},\"include\":[\"*.vue\"]}"
+    }
+  ],
+  "originalTestWitnesses": [
+    {
+      "path": "tests/tooling/lsp-call-hierarchy-vue-exports.test.ts",
+      "sha256": "bb7f0a2a723117860fb43a62b6d82133d8fa88104d06929a7ac89b03b3f0acd3",
+      "wholeUtf8": "import assert from \"node:assert/strict\";\nimport { readFileSync } from \"node:fs\";\nimport path from \"node:path\";\nimport { test } from \"node:test\";\nimport { pathToFileURL } from \"node:url\";\nimport { root } from \"./support/lsp/paths.ts\";\nimport {\n  workspace,\n  open,\n  prepare,\n  span,\n  type Incoming,\n  type Outgoing,\n} from \"./support/lsp/call-hierarchy.ts\";\nimport {\n  requireTypecheckDependency,\n  resolveTypecheckRuntime,\n} from \"./support/typecheck-dependency.ts\";\n\nconst leafFunction = \"export function 葉(value: string): string { return value }\";\nconst fixture = (name: string) =>\n  readFileSync(\n    new URL(\n      `../_fixtures/differential/lsp/call-hierarchy-declaration-range/${name}.txt`,\n      import.meta.url,\n    ),\n    \"utf8\",\n  );\nconst leaf = fixture(\"Leaf.vue\");\nconst localFunction = \"function local(value: string): string { return 葉(value) }\";\nconst libraryFunction = \"export function library(): string { return local(suffix) }\";\nconst library = fixture(\"Library.vue\");\nconst app = fixture(\"App.vue\");\nconst closed = fixture(\"Closed.vue\");\n\nfor (const opened of [false, true]) {\n  test(`named Vue functions retain call hierarchy through ${opened ? \"open\" : \"unopened\"} SFC dependencies`, async (t) => {\n    const runtime = requireTypecheckDependency(\n      t,\n      resolveTypecheckRuntime(root),\n      \"native TypeScript\",\n      \"native TypeScript unavailable\",\n    );\n    if (!runtime) return;\n    await workspace(\n      runtime,\n      { \"Leaf.vue\": leaf, \"Library.vue\": library, \"App.vue\": app, \"Closed.vue\": closed },\n      false,\n      async (session, directory) => {\n        const uri = (file: string) => pathToFileURL(path.join(directory, file)).href;\n        if (opened) {\n          await open(session, uri(\"Leaf.vue\"), leaf);\n          await open(session, uri(\"Library.vue\"), library);\n        }\n        await open(session, uri(\"App.vue\"), app);\n        const caller = await prepare(session, uri(\"App.vue\"), app, \"caller()\");\n        const calls = (await session.request(\"callHierarchy/outgoingCalls\", {\n          item: caller,\n        })) as Outgoing[];\n        assert.deepEqual(\n          calls.map(({ to, fromRanges }) => ({\n            name: to.name,\n            uri: to.uri,\n            range: to.range,\n            selection: to.selectionRange,\n            fromRanges,\n          })),\n          [\n            {\n              name: \"library\",\n              uri: uri(\"Library.vue\"),\n              range: span(library, libraryFunction, libraryFunction),\n              selection: span(library, \"library()\", \"library\"),\n              fromRanges: [span(app, \"return library()\", \"library\", 7)],\n            },\n          ],\n        );\n        const nested = (await session.request(\"callHierarchy/outgoingCalls\", {\n          item: calls[0].to,\n        })) as Outgoing[];\n        assert.deepEqual(\n          nested.map(({ to, fromRanges }) => ({\n            name: to.name,\n            uri: to.uri,\n            range: to.range,\n            selection: to.selectionRange,\n            fromRanges,\n          })),\n          [\n            {\n              name: \"local\",\n              uri: uri(\"Library.vue\"),\n              range: span(library, localFunction, localFunction),\n              selection: span(library, \"local(value\", \"local\"),\n              fromRanges: [span(library, \"local(suffix)\", \"local\")],\n            },\n          ],\n        );\n        const leaves = (await session.request(\"callHierarchy/outgoingCalls\", {\n          item: nested[0].to,\n        })) as Outgoing[];\n        assert.deepEqual(\n          leaves.map(({ to, fromRanges }) => ({\n            name: to.name,\n            uri: to.uri,\n            range: to.range,\n            selection: to.selectionRange,\n            fromRanges,\n          })),\n          [\n            {\n              name: \"葉\",\n              uri: uri(\"Leaf.vue\"),\n              range: span(leaf, leafFunction, leafFunction),\n              selection: span(leaf, \"葉(value\", \"葉\"),\n              fromRanges: [span(library, \"return 葉(value)\", \"葉\", 7)],\n            },\n          ],\n        );\n        assert.deepEqual(\n          await session.request(\"callHierarchy/outgoingCalls\", {\n            item: leaves[0].to,\n          }),\n          [],\n        );\n        const incoming = (await session.request(\"callHierarchy/incomingCalls\", {\n          item: calls[0].to,\n        })) as Incoming[];\n        assert.deepEqual(\n          incoming\n            .map(({ from, fromRanges }) => ({\n              name: from.name,\n              uri: from.uri,\n              selection: from.selectionRange,\n              fromRanges,\n            }))\n            .sort((a, b) => a.name.localeCompare(b.name)),\n          [\n            {\n              name: \"caller\",\n              uri: uri(\"App.vue\"),\n              selection: span(app, \"caller()\", \"caller\"),\n              fromRanges: [span(app, \"return library()\", \"library\", 7)],\n            },\n            {\n              name: \"closedCaller\",\n              uri: uri(\"Closed.vue\"),\n              selection: span(closed, \"closedCaller()\", \"closedCaller\"),\n              fromRanges: [span(closed, \"return library()\", \"library\", 7)],\n            },\n          ],\n        );\n        if (opened) {\n          const direct = await prepare(session, uri(\"Library.vue\"), library, \"library()\");\n          assert.deepEqual(direct.selectionRange, calls[0].to.selectionRange);\n          assert.deepEqual(direct.range, calls[0].to.range);\n        }\n      },\n    );\n  });\n}\n"
+    },
+    {
+      "path": "tests/tooling/support/lsp/call-hierarchy.ts",
+      "sha256": "e8b832862ae6f116714265efcbfa0ebf2eea212e15255a58ae90065f430cb655",
+      "wholeUtf8": "import assert from \"node:assert/strict\";\nimport fs from \"node:fs\";\nimport path from \"node:path\";\nimport { isDiagnosticsForUri, offsetToPosition } from \"./assertions.ts\";\nimport { root, testOutputRoot } from \"./paths.ts\";\nimport type { LspRange } from \"./protocol.ts\";\nimport { LspSession } from \"./session.ts\";\nimport { writeVueConfigFixture } from \"../vue-config-fixture.ts\";\n\nexport type Item = {\n  name: string;\n  uri: string;\n  range: LspRange;\n  selectionRange: LspRange;\n  data?: unknown;\n};\nexport type Outgoing = { to: Item; fromRanges: LspRange[] };\nexport type Incoming = { from: Item; fromRanges: LspRange[] };\n\nexport async function workspace(\n  runtime: string,\n  files: Record<string, string>,\n  jsx: boolean,\n  run: (session: LspSession, directory: string) => Promise<void>,\n) {\n  fs.mkdirSync(testOutputRoot, { recursive: true });\n  const directory = fs.mkdtempSync(path.join(testOutputRoot, \"call-hierarchy-project-\"));\n  for (const [name, source] of Object.entries(files))\n    fs.writeFileSync(path.join(directory, name), source);\n  fs.symlinkSync(\n    path.join(root, \"tests/node_modules\"),\n    path.join(directory, \"node_modules\"),\n    process.platform === \"win32\" ? \"junction\" : \"dir\",\n  );\n  fs.writeFileSync(\n    path.join(directory, \"tsconfig.json\"),\n    JSON.stringify({\n      compilerOptions: {\n        strict: true,\n        target: \"ES2022\",\n        module: \"ESNext\",\n        moduleResolution: \"bundler\",\n        jsx: \"preserve\",\n        jsxImportSource: \"vue\",\n        allowJs: true,\n        checkJs: true,\n        noEmit: true,\n      },\n      include: [\"*.vue\", \"*.ts\", \"*.tsx\", \"*.jsx\"],\n    }),\n  );\n  writeVueConfigFixture(directory, {\n    lsp: { lint: false, typecheck: true },\n    typeChecker: { corsaPath: runtime, jsxTypecheck: jsx },\n  });\n  const session = new LspSession();\n  try {\n    await session.initialize(directory, { editor: true, lint: false, typecheck: true });\n    await run(session, directory);\n  } finally {\n    await session.shutdown();\n    fs.rmSync(directory, { recursive: true, force: true });\n  }\n}\n\nexport async function open(session: LspSession, uri: string, text: string, languageId = \"vue\") {\n  session.notify(\"textDocument/didOpen\", { textDocument: { uri, text, languageId, version: 1 } });\n  await session.waitForNotification(\n    \"textDocument/publishDiagnostics\",\n    (params) => isDiagnosticsForUri(params, uri),\n    60_000,\n  );\n}\n\nexport async function prepare(\n  session: LspSession,\n  uri: string,\n  source: string,\n  marker: string,\n): Promise<Item> {\n  const items = (await session.request(\"textDocument/prepareCallHierarchy\", {\n    textDocument: { uri },\n    position: offsetToPosition(source, source.indexOf(marker) + 1),\n  })) as Item[];\n  assert.ok(Array.isArray(items), `missing hierarchy for ${marker}: ${JSON.stringify(items)}`);\n  assert.equal(items.length, 1);\n  return items[0];\n}\n\nexport function span(source: string, marker: string, name: string, within = 0): LspRange {\n  assert.ok(source.includes(marker), marker);\n  const start = source.indexOf(marker) + within;\n  return {\n    start: offsetToPosition(source, start),\n    end: offsetToPosition(source, start + name.length),\n  };\n}\n\nexport function sourceAt(source: string, range: LspRange): string {\n  const offset = (position: { line: number; character: number }) =>\n    source\n      .split(\"\\n\")\n      .slice(0, position.line)\n      .reduce((sum, line) => sum + line.length + 1, 0) + position.character;\n  return source.slice(offset(range.start), offset(range.end));\n}\n"
+    },
+    {
+      "path": "tests/tooling/support/vue-config-fixture.ts",
+      "sha256": "44d6a55c5b0e3f58ce913977bb695f47f3c2f94e4667d142a9db29b89c9507d1",
+      "wholeUtf8": "import { writeFileSync } from \"node:fs\";\nimport { join } from \"node:path\";\n\ntype ConfigObject = Record<string, unknown>;\ntype NativeConfigFixture = ConfigObject | string | Uint8Array;\n\nfunction configObject(value: unknown, label: string): ConfigObject {\n  if (value === null || typeof value !== \"object\" || Array.isArray(value)) {\n    throw new TypeError(`${label} must be a native configuration object`);\n  }\n  return value as ConfigObject;\n}\n\nfunction fixtureDocument(document: NativeConfigFixture): ConfigObject {\n  return configObject(\n    typeof document === \"string\"\n      ? JSON.parse(document)\n      : document instanceof Uint8Array\n        ? JSON.parse(new TextDecoder().decode(document))\n        : document,\n    \"Fixture\",\n  );\n}\n\n/**\n * Explicit plugin.config accepts native scoped compiler options that are not\n * part of canonical Vue entries. Carry those fixtures without discovery or\n * canonical rewrites, leaving module options to the real adapter's precedence.\n */\nexport function inlineVuePluginFixtureOptions(\n  moduleOptions: ConfigObject | false | undefined,\n  document: NativeConfigFixture | null | undefined,\n): ConfigObject | false {\n  if (moduleOptions === false) return false;\n  const options = structuredClone(moduleOptions ?? {});\n  if (document !== null && document !== undefined) {\n    options.config = structuredClone(fixtureDocument(document));\n  }\n  return options;\n}\n\n/**\n * Carry existing native JSON test vectors through the canonical Vite API.\n * This is test infrastructure, not support for discovering retired config files.\n * Native fixtures default JSX checking to false; Vite projects default it to true.\n * Document $schema metadata belongs on the Vite carrier, outside Vue options.\n */\nexport function nativeConfigToVueOptions(document: NativeConfigFixture): ConfigObject {\n  const options = structuredClone(fixtureDocument(document));\n  delete options.$schema;\n  const entries = options.entries;\n  if (\n    Object.hasOwn(options, \"extends\") ||\n    (Array.isArray(entries) &&\n      entries.some(\n        (entry) => entry !== null && typeof entry === \"object\" && Object.hasOwn(entry, \"extends\"),\n      ))\n  ) {\n    throw new TypeError(\"Custom config extends cannot be migrated by a fixture carrier\");\n  }\n\n  if (Object.hasOwn(options, \"vue\")) {\n    const vue = configObject(options.vue, \"Native vue\");\n    delete options.vue;\n    for (const [key, value] of Object.entries(vue)) {\n      if (Object.hasOwn(options, key)) {\n        throw new TypeError(`Duplicate Vue setting: ${key}`);\n      }\n      Object.defineProperty(options, key, {\n        value,\n        enumerable: true,\n        configurable: true,\n        writable: true,\n      });\n    }\n  }\n  if (Object.hasOwn(options, \"lsp\")) {\n    if (Object.hasOwn(options, \"languageServer\")) {\n      throw new TypeError(\"Duplicate languageServer settings\");\n    }\n    options.languageServer = options.lsp;\n    delete options.lsp;\n  }\n  const typeChecker =\n    options.typeChecker === undefined\n      ? {}\n      : configObject(options.typeChecker, \"Native typeChecker\");\n  options.typeChecker = { jsxTypecheck: false, ...typeChecker };\n  return options;\n}\n\n/** Preserve source fixtures and emit a separate ordinary Vite configuration. */\nexport function vueConfigFixtureSource(document: NativeConfigFixture): string {\n  const native = fixtureDocument(document);\n  const metadata = Object.hasOwn(native, \"$schema\")\n    ? `$schema: ${JSON.stringify(native.$schema)}, `\n    : \"\";\n  return `export default { ${metadata}vue: ${JSON.stringify(nativeConfigToVueOptions(native), null, 2)} };\\n`;\n}\n\n/** Write an active discovery carrier without modifying the original fixture. */\nexport function writeVueConfigFixture(root: string, document: NativeConfigFixture): string {\n  const path = join(root, \"vite.config.mjs\");\n  writeFileSync(path, vueConfigFixtureSource(document));\n  return path;\n}\n"
+    }
+  ],
+  "runtimeTsconfig": {
+    "compilerOptions": {
+      "strict": true,
+      "target": "ES2022",
+      "module": "ESNext",
+      "moduleResolution": "bundler",
+      "jsx": "preserve",
+      "jsxImportSource": "vue",
+      "allowJs": true,
+      "checkJs": true,
+      "noEmit": true
+    },
+    "include": [
+      "*.vue",
+      "*.ts",
+      "*.tsx",
+      "*.jsx"
+    ]
+  },
+  "runtimeCarrier": {
+    "vue": {
+      "languageServer": {
+        "lint": false,
+        "typecheck": true
+      },
+      "typeChecker": {
+        "jsxTypecheck": false
+      }
+    }
+  },
+  "boundary": "Standalone future public consumer; source focused proof is not a public package run. Runtime config follows original support/workspace; pinned minimal tsconfig retained above as immutable source context."
+}

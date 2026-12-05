@@ -1,0 +1,26 @@
+{
+  "schema": "vize.public-three.pins.v1",
+  "requiredAncestors": {
+    "completion": "7ae29739fbfa6df998a3c8dca12ee86a8e90eec6",
+    "protocol7": "2e57a85d5ed5f1388def8eca69e557659337d251",
+    "call69": "75e588f06dd0a0eabacf0945c560d2a60d55fda4"
+  },
+  "stockSdkSha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
+  "go": {
+    "runId": 47504177582,
+    "head": "c96fedcd0965bddceae21cc4391f851c02974cba",
+    "artifactId": 15926351129,
+    "artifactName": "go-companion-provider-77dd-c96fedcd0965bddceae21cc4391f851c02974cba-1",
+    "zipBytes": 18326317,
+    "zipSha256": "9495311d1e4023c436e7b4672fde6d0ae4aec7207767a17a1a90423621605e66",
+    "tarName": "typescript-go-companion-provider.tar.gz",
+    "tarBytes": 18326125,
+    "tarSha256": "494cb677c37e980b2e57646d4fdb8d6761c7ffc0273c6b8ffcbe7b7d38996086",
+    "nativeBytes": 36698345,
+    "nativeSha256": "77dd575e73107c00cc95cbccc3764ab7210089b5634f75e219b61632bd5d230b",
+    "libraryReceiptSha256": "d3ae2be936b6592d98946d2eaa279f3716ee9967c89d35a5155e9594c260f8ea",
+    "libraryCount": 108,
+    "upstream": "d6c4afddb2c55f4a9dea7b59293a99a8fdea1799",
+    "tree": "1066897b6451c517d69834547aaa1491d94a78a4"
+  }
+}

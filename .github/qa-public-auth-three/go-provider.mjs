@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { github, command, success, unpack, identity, owned, read, save } from './io.mjs';
+import { artifact } from './source.mjs';
+import { validateLibraries, validatePriorGo, linuxX64Elf } from './validate.mjs';
+
+export async function authenticateGo(scripts, evidence, pins) {
+  const p = pins.go;
+  const priorFile = path.join(scripts, 'prior-go-qualification-reference.json'), prior = read(priorFile);
+  validatePriorGo(prior, p);
+  const run = await github(`repos/ubugeeei-prod/vize/actions/runs/${p.runId}`, path.join(evidence, 'go-producer-run.json'));
+  assert.equal(run.head_sha, p.head); assert.equal(run.id, p.runId);
+  assert.equal(run.path, '.github/workflows/06-native-smoke.yml'); assert.equal(run.status, 'completed'); assert.equal(run.conclusion, 'success');
+  assert.equal(run.repository.full_name, 'ubugeeei-prod/vize');
+  const zip = await artifact(scripts, evidence, { id: String(p.artifactId), name: p.artifactName, zipSha256: p.zipSha256 }, p.runId, p.head, 'go-qualified-provider');
+  assert.equal(zip.archive.bytes, p.zipBytes);
+  assert.deepEqual(zip.members.filter(r => !r.directory).map(r => r.path), [p.tarName]);
+  const archive = path.join(zip.directory, p.tarName), tarIdentity = identity(archive);
+  assert.equal(tarIdentity.sha256, p.tarSha256); assert.equal(tarIdentity.bytes, p.tarBytes);
+  const root = path.join(evidence, 'go-provider-unpacked');
+  const members = unpack(scripts, evidence, 'go-provider-tar', 'tar', archive, root);
+  assert(members.every(row => row.path === 'provider' || row.path.startsWith('provider/')));
+  const directory = path.join(root, 'provider'), native = owned(root, path.join(directory, 'tsgo'));
+  const binary = identity(native);
+  assert.equal(binary.sha256, p.nativeSha256); assert.equal(binary.bytes, p.nativeBytes); assert.equal(binary.mode, 0o755);
+  linuxX64Elf(fs.readFileSync(native));
+  const librariesFile = path.join(directory, 'libraries-receipt.json');
+  assert.equal(identity(librariesFile).sha256, p.libraryReceiptSha256);
+  const libraries = read(librariesFile), actual = {};
+  for (const name of fs.readdirSync(directory).filter(n => /^lib.*\.d\.ts$/.test(n)).sort()) actual[name] = identity(owned(directory, path.join(directory, name)));
+  validateLibraries(libraries, actual, p);
+  assert.deepEqual(fs.readdirSync(directory).sort(), ['tsgo', 'libraries-receipt.json', 'provider-identity.json', ...Object.keys(actual)].sort());
+  const provenance = read(path.join(directory, 'provider-identity.json'));
+  assert.equal(provenance.bytesAuthenticated, true); assert.equal(provenance.failure, null);
+  assert.equal(provenance.version, 'Version 7.1.0-dev\n');
+  assert.equal(provenance.upstream.commit, p.upstream); assert.equal(provenance.upstream.tree, p.tree);
+  assert.equal(provenance.actual.sha256, p.nativeSha256); assert.equal(provenance.actual.bytes, p.nativeBytes);
+  assert.equal(provenance.librariesReceipt.sha256, p.libraryReceiptSha256);
+  assert.equal(provenance.recipe.scriptSha256, '5359a8494dfb3118bf909ccf5c730c9824d5545863c6976201e72abd4eda38e0');
+  const version = command(evidence, 'authenticated-go-version', native, ['--version']); success(version); assert.equal(version.stdout.trim(), 'Version 7.1.0-dev');
+  const receipt = { schema: 'vize.public-three.go-provider.v1', qualified: true, binary, librariesFile, libraryReceipt: identity(librariesFile), libraries, actualLibraries: actual, upstream: provenance.upstream, producer: { run: p.runId, head: p.head, artifact: p.artifactId, zip: zip.archive, tar: tarIdentity }, priorSourceQualification: { reference: identity(priorFile), originalReceiptSha256: prior.originalReceiptSha256, sourceBefore: prior.sourceBefore, sourceAfter: prior.sourceAfter, toolchain: prior.toolchain, boundary: 'Inherited root-reviewed source/tree/toolchain qualification; downloaded provider bytes independently reauthenticated here, no source rebuild.' }, scope: 'Authenticated independent Go companion; never a Vize product binary or substitute for public default7.0.2.' };
+  save(path.join(evidence, 'go-provider-authentication.json'), receipt); return receipt;
+}

@@ -1,0 +1,46 @@
+{
+  "schema": "vize.public.protocol7.original-unparsed-inputs.v1",
+  "source": "341b8b2251c4a02ebcfab156282739a4dbf8ceed",
+  "merge": "2e57a85d5ed5f1388def8eca69e557659337d251",
+  "helper": {
+    "path": "crates/vize_maestro/src/ide/diagnostics/editor_typecheck_fixture.rs",
+    "sha256": "aa964ec466a30741e24cc79fd64f63ad785a9c3b35e17d54045b9966fcbaa543"
+  },
+  "test": {
+    "path": "crates/vize_maestro/src/ide/diagnostics/editor_unparsed_script_tests.rs",
+    "sha256": "afae8b3ca223211e0b6b360d53c6925cce80ce4c2995184760618b1a0400d244"
+  },
+  "files": [
+    {
+      "file": "src/Parent.vue",
+      "text": "<script setup lang=\"ts\">\nimport { computed } from \"vue\";\nimport Child from \"./Child.vue\";\n\nconst doubled = computed(() => 2);\nfunction inc() {\n  cou step;\n}\n</script>\n\n<template>\n  <Child :label=\"`${doubled + 1}`\" @click=\"inc\" />\n</template>\n",
+      "sha256": "60d8dbe07db688b7fbf375702d60aaa47b1911d59ad643a330704cad7c7564e6"
+    },
+    {
+      "file": "src/Child.vue",
+      "text": "<script setup lang=\"ts\">\ndefineProps<{ label?: string }>();\n</script>\n\n<template>\n  <span>{{ label }}</span>\n</template>\n",
+      "sha256": "fb0afe3710e8227824be56dfc1c59007675bf51e8d2b405dccbfc4c186bdd94f"
+    },
+    {
+      "file": "node_modules/vue/package.json",
+      "text": "{\"name\":\"vue\",\"version\":\"3.0.0\",\"types\":\"index.d.ts\"}",
+      "sha256": "33bfe7e312c12e186c72c5203ab30a3f1202f3aa8ddb8a18bed331b682514937"
+    },
+    {
+      "file": "node_modules/vue/index.d.ts",
+      "text": "export type DefineComponent<P = any, _B = any, _D = any> = { new(): { $props: P } };\nexport type Slots = Readonly<Record<string, ((...args: any[]) => any[]) | undefined>>;\nexport interface ComponentPublicInstance {\n  $attrs: Record<string, unknown>;\n  $slots: Slots;\n  $refs: Record<string, unknown>;\n  $emit: (...args: unknown[]) => void;\n}\nexport interface Ref<T = unknown, _Raw = T> { value: T }\nexport interface ComputedRef<T = unknown> extends Ref<T> {}\nexport interface ShallowRef<T = unknown> extends Ref<T> {}\nexport function computed<T>(getter: () => T): ComputedRef<T>;\n",
+      "sha256": "ea1b3194c8254458fa56248fc303f25d8aa16b860134d84524c772a12bcf410d"
+    },
+    {
+      "file": "tsconfig.json",
+      "text": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"allowImportingTsExtensions\": true,\n    \"noEmit\": true\n  },\n  \"include\": [\"src/**/*\"]\n}",
+      "sha256": "0f7753174a5ad9fae20598948593655d385d204f6a1a027e255ea9de6142ecce"
+    }
+  ],
+  "initializationOptions": {
+    "lint": false,
+    "ecosystem": false,
+    "typecheck": true
+  },
+  "contract": "Exact original source/code/message/range tuple vectors and complete diagnostic cardinality; full raw messages retained."
+}

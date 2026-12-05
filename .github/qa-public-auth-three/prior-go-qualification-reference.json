@@ -1,0 +1,55 @@
+{
+  "schema": "vize.public-three.prior-go-qualification-reference.v1",
+  "originalReceiptLabel": "root-reviewed qualified-go-companion-77dd-receipt.json",
+  "originalReceiptSha256": "be4f0724c7767f7725571590473524c09eba64daf2cd088afc7e34301d6d7079",
+  "producerRun": 47504177582,
+  "producerHead": "c96fedcd0965bddceae21cc4391f851c02974cba",
+  "qualified": true,
+  "upstream": {
+    "repository": "microsoft/TypeScript",
+    "commit": "d6c4afddb2c55f4a9dea7b59293a99a8fdea1799",
+    "tree": "1066897b6451c517d69834547aaa1491d94a78a4",
+    "workingDirectory": "tsc",
+    "goModGitBlob": "08b27081b54a1365637d0c0723f4e28059e5050d",
+    "goModSha256": "5be3a97953d97b3df4cd940b1d1582b7220b788af665e8e57287d29983aa6221"
+  },
+  "sourceBefore": {
+    "commit": "d6c4afddb2c55f4a9dea7b59293a99a8fdea1799",
+    "tree": "1066897b6451c517d69834547aaa1491d94a78a4",
+    "status": "",
+    "remote": "https://github.com/microsoft/TypeScript"
+  },
+  "sourceAfter": {
+    "commit": "d6c4afddb2c55f4a9dea7b59293a99a8fdea1799",
+    "tree": "1066897b6451c517d69834547aaa1491d94a78a4",
+    "status": "",
+    "remote": "https://github.com/microsoft/TypeScript"
+  },
+  "toolchain": {
+    "GOVERSION": "go1.26.6",
+    "GOOS": "linux",
+    "GOARCH": "amd64",
+    "GOAMD64": "v1",
+    "CGO_ENABLED": "1",
+    "GOFLAGS": "",
+    "GOTOOLCHAIN": "local"
+  },
+  "recipe": {
+    "command": [
+      "go",
+      "build",
+      "-tags=noembed",
+      "-trimpath",
+      "-o",
+      "${RUNNER_TEMP}/tsgo",
+      "./cmd/tsc"
+    ],
+    "adjacentLibraries": "cp internal/bundled/libs/*.d.ts \"$RUNNER_TEMP/\"",
+    "sourceLibraries": "tsc/internal/bundled/libs/*.d.ts",
+    "fallbackAllowed": false
+  },
+  "all108SourceBuildCopyProviderLibraryHashesMatch": true,
+  "binarySha256": "77dd575e73107c00cc95cbccc3764ab7210089b5634f75e219b61632bd5d230b",
+  "libraryReceiptSha256": "d3ae2be936b6592d98946d2eaa279f3716ee9967c89d35a5155e9594c260f8ea",
+  "scope": "Portable derived reference to prior root-reviewed actual producer qualification. Future consumer independently authenticates downloaded ZIP/tar/binary/library bytes; this does not rebuild or rerun source qualification."
+}

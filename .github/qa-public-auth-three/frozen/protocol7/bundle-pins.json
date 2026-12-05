@@ -1,0 +1,16 @@
+{
+  "source": "341b8b2251c4a02ebcfab156282739a4dbf8ceed",
+  "fixtureSha256": "b7320de07c5f04c5e674c8d89bf5f69bf1a8db20e153236c1046cd2ab11dde40",
+  "parsers": [
+    {
+      "sourcePath": "tests/differential/lsp-wire.ts",
+      "file": "lsp-wire.ts",
+      "sha256": "88934c62469259e8acac42ce188a4b1fdb4903cf0321e45f769dbd22493d5bd5"
+    },
+    {
+      "sourcePath": "tests/differential/lsp-types.ts",
+      "file": "lsp-types.ts",
+      "sha256": "1059b02d1abafdca2600e561b23dc2e15cf2a3130f258ba223b930753f4798fa"
+    }
+  ]
+}

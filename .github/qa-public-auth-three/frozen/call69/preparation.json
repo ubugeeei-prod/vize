@@ -1,0 +1,89 @@
+{
+  "schema": "vize-call69-public-preparation-v1",
+  "status": "PREPARED_NOT_EXECUTED",
+  "livePublicAcceptance": null,
+  "preparationChecks": {
+    "nodeSyntax": "PASS",
+    "pinnedFixtureSHA256": "PASS",
+    "fragmentedUnicodeFrames": "PASS",
+    "truncatedEOFRejection": "PASS",
+    "duplicateLengthRejection": "PASS",
+    "nonAsciiHeaderRejection": "PASS",
+    "bareLFHeaderSeparatorRejection": "PASS"
+  },
+  "sourceGate": {
+    "pullRequest": 14469,
+    "mainMerge": "75e588f06dd0a0eabacf0945c560d2a60d55fda4",
+    "focusedRun": 47496924373,
+    "originalStdioTests": 2,
+    "skips": 0
+  },
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 4314,
+      "sha256": "6497a318040855a40bb59994457820a0d00d604e405c644d1449d3ccdbeed560"
+    },
+    {
+      "path": "run.mjs",
+      "bytes": 23588,
+      "sha256": "c868c0717294bdcb5e3c267a6179176a3837618d1b654fa05d9658aa2e7b2004"
+    },
+    {
+      "path": "fixtures.json",
+      "bytes": 17748,
+      "sha256": "06d137475ca29f95b7d52dee010a3ec8d9ae39556cf55924207b78c82601a4fe"
+    }
+  ],
+  "peerReview": {
+    "reviewer": "independent conformance baseline lane",
+    "fixtureSourceWitnesses": "independently matched5 fixture and3 witness SHA to75e Git objects",
+    "identifiedBlocker": "ASCII decoding cleared high bit and admitted malformed header",
+    "fix": "reject raw non-ASCII bytes before decoding; CR/LF only accepted as proper CRLF separators by strict header line grammar",
+    "livePublicRun": false,
+    "finalVerdict": "PASS: no additional blocker after raw high-bit header regression recheck; prepared only",
+    "finalReviewedRunnerSHA256": "c868c0717294bdcb5e3c267a6179176a3837618d1b654fa05d9658aa2e7b2004"
+  },
+  "sourceInputHashes": [
+    {
+      "path": "tests/_fixtures/differential/lsp/call-hierarchy-declaration-range/Leaf.vue.txt",
+      "bytes": 142,
+      "sha256": "2681b1e3a1919e6274cfb92b5ed813142306621bc81d2bc80049658d5ca0a35c"
+    },
+    {
+      "path": "tests/_fixtures/differential/lsp/call-hierarchy-declaration-range/Library.vue.txt",
+      "bytes": 254,
+      "sha256": "080f0524062a6467f453dfac8e93970047a797e2d3c7854de6ed48e7ab0598d9"
+    },
+    {
+      "path": "tests/_fixtures/differential/lsp/call-hierarchy-declaration-range/App.vue.txt",
+      "bytes": 150,
+      "sha256": "c33e520be888021f10daf8970bf8ac18d79c90f7c6b47bb3075e059aa44ef707"
+    },
+    {
+      "path": "tests/_fixtures/differential/lsp/call-hierarchy-declaration-range/Closed.vue.txt",
+      "bytes": 162,
+      "sha256": "d7cf93e9c6356340153fc42ef5bc317667b9d56ad28ec2cb4f46d0ba922d057a"
+    },
+    {
+      "path": "tests/_fixtures/differential/lsp/call-hierarchy-declaration-range/tsconfig.json.txt",
+      "bytes": 134,
+      "sha256": "e49695f9a92fea832c7980b99e3b460e649801bd26e99fe14af0ce38426affb2"
+    },
+    {
+      "path": "tests/tooling/lsp-call-hierarchy-vue-exports.test.ts",
+      "sha256": "bb7f0a2a723117860fb43a62b6d82133d8fa88104d06929a7ac89b03b3f0acd3"
+    },
+    {
+      "path": "tests/tooling/support/lsp/call-hierarchy.ts",
+      "sha256": "e8b832862ae6f116714265efcbfa0ebf2eea212e15255a58ae90065f430cb655"
+    },
+    {
+      "path": "tests/tooling/support/vue-config-fixture.ts",
+      "sha256": "44d6a55c5b0e3f58ce913977bb695f47f3c2f94e4667d142a9db29b89c9507d1"
+    }
+  ],
+  "publicExecutionCount": 0,
+  "newInstallCount": 0,
+  "newDispatchCount": 0
+}

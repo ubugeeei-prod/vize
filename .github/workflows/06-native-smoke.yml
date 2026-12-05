@@ -14,6 +14,26 @@ on:
         description: Produce one selected host artifact; not full matrix qualification
         type: boolean
         default: false
+      public_version:
+        description: Exact already public stable version; no default
+        type: string
+        required: true
+      release_candidate:
+        description: Exact authenticated public tag commit SHA
+        type: string
+        required: true
+      release_source:
+        description: Exact sole source parent SHA
+        type: string
+        required: true
+      public_plan:
+        description: Exact reviewed consumer custody plan JSON text
+        type: string
+        required: true
+      public_plan_sha256:
+        description: SHA256 of exact UTF-8 public_plan input text
+        type: string
+        required: true
   schedule:
     # Full native/fresh-install smoke is release evidence, not a per-push gate.
     # Keep it on a weekly cadence plus manual runs so normal PR pushes stay
@@ -296,34 +316,51 @@ jobs:
 
   selected-host-native-producer:
     if: github.event_name == 'workflow_dispatch' && inputs.host_only && inputs.target == 'darwin-arm64'
-    name: Published v0.843.0 consumer (${{ matrix.consumer }}, Node 24)
+    name: Authenticated public three-profile consumers (Node 24)
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        consumer: [core, nuxt, editor]
-    env:
-      PUBLIC_VERSION: 0.843.0
-      CASE_EXPECTATIONS: .github/qa-public-consumers/expected-v843.json
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
-          sparse-checkout: .github/qa-public-consumers
+          sparse-checkout: .github/qa-public-auth-three
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24.14.0
           package-manager-cache: false
-      - name: Observe exact public packages in a fresh consumer
+      - name: Authenticate exact public providers and run independent profiles
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .github/qa-public-consumers/batch.mjs "${{ matrix.consumer }}"
-      - name: Preserve raw public consumer evidence
+          PUBLIC_VERSION: ${{ inputs.public_version }}
+          RELEASE_CANDIDATE: ${{ inputs.release_candidate }}
+          RELEASE_SOURCE: ${{ inputs.release_source }}
+          PUBLIC_CUSTODY_PLAN: ${{ inputs.public_plan }}
+          PUBLIC_CUSTODY_PLAN_SHA256: ${{ inputs.public_plan_sha256 }}
+        run: node .github/qa-public-auth-three/run.mjs
+      - name: Preserve complete raw public/provider evidence remotely
+        id: raw
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: public-v843-${{ matrix.consumer }}-${{ github.sha }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/public-evidence-${{ matrix.consumer }}
+          name: public-three-profile-raw-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/public-three-profile-evidence
+          if-no-files-found: error
+          retention-days: 14
+      - name: Link remote raw archive from small metadata
+        if: always()
+        env:
+          RAW_ARTIFACT_ID: ${{ steps.raw.outputs.artifact-id }}
+          RAW_ARTIFACT_DIGEST: ${{ steps.raw.outputs.artifact-digest }}
+          RAW_ARTIFACT_URL: ${{ steps.raw.outputs.artifact-url }}
+        run: node .github/qa-public-auth-three/link-raw.mjs
+      - name: Preserve small review metadata separately
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: public-three-profile-metadata-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/public-three-profile-metadata
           if-no-files-found: error
           retention-days: 14

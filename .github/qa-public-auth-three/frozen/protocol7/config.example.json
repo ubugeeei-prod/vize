@@ -1,0 +1,14 @@
+{
+  "schema": "vize.public.protocol7-unparsed.config.v1",
+  "version": "REPLACE_WITH_NEW_PUBLIC_VERSION",
+  "releaseSource": "REPLACE_WITH_AUTHENTICATED_40_HEX_TAG_SOURCE",
+  "publicPackageJson": "/fresh-consumer/node_modules/vize/package.json",
+  "publicNative": "/fresh-consumer/path/to/actual/published/vize",
+  "publicNativeSha256": "REPLACE_WITH_RELEASE_AUTHENTICATED_64_HEX_SHA256",
+  "publicArtifactReceipt": "/fresh-consumer/public-artifact-authentication.json",
+  "publicArtifactReceiptSha256": "REPLACE_WITH_64_HEX_RECEIPT_SHA256",
+  "qualifiedNative": "/qualified/tsgo",
+  "qualifiedLibraries": "/qualified/libraries.json",
+  "qualifiedLibrariesSha256": "REPLACE_WITH_64_HEX_LIBRARIES_RECEIPT_SHA256",
+  "output": "/fresh-consumer/protocol7-original-unparsed"
+}

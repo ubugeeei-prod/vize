@@ -1,0 +1,41 @@
+{
+  "schema": "vize.public-three.source-contracts.v1",
+  "files": [
+    {
+      "path": "source-contracts/tools__support__release__release__producer_identity.ts.txt",
+      "gitCommit": "722f41d1c334d19c7defce7a88bd929de8f71e0d",
+      "gitPath": "tools/support/release/release/producer_identity.ts",
+      "sha256": "b22f6f6860891dc5de6a4a5d41d168f83ef7f5192e1284bec54efaf3ead023a7",
+      "bytes": 4110
+    },
+    {
+      "path": "source-contracts/tools__support__github__native-build-receipt.ts.txt",
+      "gitCommit": "722f41d1c334d19c7defce7a88bd929de8f71e0d",
+      "gitPath": "tools/support/github/native-build-receipt.ts",
+      "sha256": "e6a51f99b82cbf4efa5eb7d54346dd85f495b884771f2a6511e54acecda7f7ff",
+      "bytes": 3793
+    },
+    {
+      "path": "source-contracts/.github__actions__build-release-native__action.yml.txt",
+      "gitCommit": "722f41d1c334d19c7defce7a88bd929de8f71e0d",
+      "gitPath": ".github/actions/build-release-native/action.yml",
+      "sha256": "97647b2c35589b52657beb8c10db59b5f3e4d916c804eeb8c52d3f0d1bbd0d55",
+      "bytes": 5944
+    },
+    {
+      "path": "source-contracts/.github__actions__release-build-packages__action.yml.txt",
+      "gitCommit": "722f41d1c334d19c7defce7a88bd929de8f71e0d",
+      "gitPath": ".github/actions/release-build-packages/action.yml",
+      "sha256": "1117c07e7e4bb36b2d39c914692216301c07faa1a025d02ebcbb24fe3b3296f3",
+      "bytes": 3193
+    },
+    {
+      "path": "source-contracts/tools__support__github__native-cli.ts.txt",
+      "gitCommit": "722f41d1c334d19c7defce7a88bd929de8f71e0d",
+      "gitPath": "tools/support/github/native-cli.ts",
+      "sha256": "0a0146bfd147bdfbb21771d7e6dd9e5c51ce5b698b1b8c34ac532c92cd3a0981",
+      "bytes": 10246
+    }
+  ],
+  "scope": "Read-only source contracts, not executed or product substitutes."
+}

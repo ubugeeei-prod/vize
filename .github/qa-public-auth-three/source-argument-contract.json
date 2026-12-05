@@ -1,0 +1,19 @@
+{
+  "schema": "vize.public-three.source-argument-contract.v1",
+  "outerSource": "Authenticated frozen sole source parent",
+  "outerCandidate": "Authenticated official tag candidate commit",
+  "completionArgument": {
+    "field": "--source",
+    "semantic": "Authenticated official tag candidate commit",
+    "authority": "Explicit release-owner instruction reflecting completion-owner contract"
+  },
+  "protocol7Argument": {
+    "field": "config.releaseSource",
+    "semantic": "Authenticated official tag candidate commit",
+    "authority": "Explicit protocol7-owner contract confirmation after bounded handoff review",
+    "primaryLocator": "provided public-protocol7-unparsed/config.example.json:4",
+    "placeholder": "REPLACE_WITH_AUTHENTICATED_40_HEX_TAG_SOURCE"
+  },
+  "ancestryGate": "Required merges are ancestors of the actual frozen sole parent; tag/sole-parent association is separately asserted",
+  "scope": "Outer argument construction only; immutable frozen runners are unchanged"
+}

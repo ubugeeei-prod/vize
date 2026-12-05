@@ -1,0 +1,385 @@
+{
+  "schema": "vize.public-three.frozen-bundles.v1",
+  "copied": [
+    {
+      "path": "frozen/call69/run.mjs",
+      "bytes": 23588,
+      "sha256": "c868c0717294bdcb5e3c267a6179176a3837618d1b654fa05d9658aa2e7b2004",
+      "sourceLabel": "provided frozen call69-public-acceptance/run.mjs"
+    },
+    {
+      "path": "frozen/call69/fixtures.json",
+      "bytes": 17748,
+      "sha256": "06d137475ca29f95b7d52dee010a3ec8d9ae39556cf55924207b78c82601a4fe",
+      "sourceLabel": "provided frozen call69-public-acceptance/fixtures.json"
+    },
+    {
+      "path": "frozen/call69/preparation.json",
+      "bytes": 3348,
+      "sha256": "aaac7bb35defe36c1a4a669b3ee6ec048978f12420c034fe704595e03d0cddca",
+      "sourceLabel": "provided frozen call69-public-acceptance/preparation.json"
+    },
+    {
+      "path": "frozen/call69/README.md",
+      "bytes": 4314,
+      "sha256": "6497a318040855a40bb59994457820a0d00d604e405c644d1449d3ccdbeed560",
+      "sourceLabel": "provided frozen call69-public-acceptance/README.md"
+    },
+    {
+      "path": "frozen/completion/consumer.mjs",
+      "bytes": 8272,
+      "sha256": "963b495905aec4fe013a09b57c1d18b2129f86ed0aa471c0556fc8831b321d99",
+      "sourceLabel": "provided frozen editor-completion-public-untitled/consumer.mjs"
+    },
+    {
+      "path": "frozen/completion/untitled.mjs",
+      "bytes": 5545,
+      "sha256": "2a64ba83c3ea81e8469a7bcc49d9c2a14ff540a34f3a3c6a8ce622ee075ae762",
+      "sourceLabel": "provided frozen editor-completion-public-untitled/untitled.mjs"
+    },
+    {
+      "path": "frozen/completion/transport.mjs",
+      "bytes": 2649,
+      "sha256": "6a2b2ab1ad75d1ed8fd59d64008a4448a87171151ff59648192d572d4238c81e",
+      "sourceLabel": "provided frozen editor-completion-public-untitled/transport.mjs"
+    },
+    {
+      "path": "frozen/completion/lsp-wire.ts",
+      "bytes": 7938,
+      "sha256": "88934c62469259e8acac42ce188a4b1fdb4903cf0321e45f769dbd22493d5bd5",
+      "sourceLabel": "provided frozen editor-completion-public-untitled/lsp-wire.ts"
+    },
+    {
+      "path": "frozen/completion/lsp-types.ts",
+      "bytes": 4297,
+      "sha256": "1059b02d1abafdca2600e561b23dc2e15cf2a3130f258ba223b930753f4798fa",
+      "sourceLabel": "provided frozen editor-completion-public-untitled/lsp-types.ts"
+    },
+    {
+      "path": "frozen/completion/package.json",
+      "bytes": 33,
+      "sha256": "a90fc33418afa2b9cbf4768524b021135b965ecdf993457505bfae3ac44a8428",
+      "sourceLabel": "provided frozen editor-completion-public-untitled/package.json"
+    },
+    {
+      "path": "frozen/completion/fake-peer.cjs",
+      "bytes": 1587,
+      "sha256": "0eb9b66682392c1f4674a140d60276d1042854026c0ffd05c44af703d715891d",
+      "sourceLabel": "provided frozen editor-completion-public-untitled/fake-peer.cjs"
+    },
+    {
+      "path": "frozen/completion/transport.test.mjs",
+      "bytes": 3889,
+      "sha256": "c552d2f9e5bd130745b88ffb2b024332843e71269c8cf9dae03878c6b7be2bb8",
+      "sourceLabel": "provided frozen editor-completion-public-untitled/transport.test.mjs"
+    },
+    {
+      "path": "frozen/completion/README.md",
+      "bytes": 2527,
+      "sha256": "f686103979f33f92dfb906deddf4193551ef7cef5c211ba73ed3d0f46a834593",
+      "sourceLabel": "provided frozen editor-completion-public-untitled/README.md"
+    },
+    {
+      "path": "frozen/completion/safety-binding.json",
+      "bytes": 1175,
+      "sha256": "652e4d9f84b4dca0f67c4259ced2662f874b97948e79d035412f0eeb90bb29eb",
+      "sourceLabel": "provided frozen editor-completion-public-untitled/safety-binding.json"
+    },
+    {
+      "path": "frozen/completion/untitled-binding.json",
+      "bytes": 1993,
+      "sha256": "cd20c38f90c361a21b24e400525dbe1d3004b3a3de8db81d1336694323dd954d",
+      "sourceLabel": "provided frozen editor-completion-public-untitled/untitled-binding.json"
+    },
+    {
+      "path": "frozen/protocol7/verify.mjs",
+      "bytes": 13233,
+      "sha256": "0f551792dc9c09b01db4f1cb33c48da14b0c6b8c38bd606c090278c2c23bf5b3",
+      "sourceLabel": "provided frozen public-protocol7-unparsed/verify.mjs"
+    },
+    {
+      "path": "frozen/protocol7/native-wire-proxy.mjs",
+      "bytes": 1722,
+      "sha256": "92ccb81f367850674a512f519d20edde92345a8eee847d43fab11e9a59a1649d",
+      "sourceLabel": "provided frozen public-protocol7-unparsed/native-wire-proxy.mjs"
+    },
+    {
+      "path": "frozen/protocol7/native-frames.mjs",
+      "bytes": 1360,
+      "sha256": "8e2d695d5e42dcccefcbcdd1a61187360ad1bd652c777d62adafe9c1ee689949",
+      "sourceLabel": "provided frozen public-protocol7-unparsed/native-frames.mjs"
+    },
+    {
+      "path": "frozen/protocol7/lsp-wire.ts",
+      "bytes": 7938,
+      "sha256": "88934c62469259e8acac42ce188a4b1fdb4903cf0321e45f769dbd22493d5bd5",
+      "sourceLabel": "provided frozen public-protocol7-unparsed/lsp-wire.ts"
+    },
+    {
+      "path": "frozen/protocol7/lsp-types.ts",
+      "bytes": 4297,
+      "sha256": "1059b02d1abafdca2600e561b23dc2e15cf2a3130f258ba223b930753f4798fa",
+      "sourceLabel": "provided frozen public-protocol7-unparsed/lsp-types.ts"
+    },
+    {
+      "path": "frozen/protocol7/original-inputs.json",
+      "bytes": 2861,
+      "sha256": "b7320de07c5f04c5e674c8d89bf5f69bf1a8db20e153236c1046cd2ab11dde40",
+      "sourceLabel": "provided frozen public-protocol7-unparsed/original-inputs.json"
+    },
+    {
+      "path": "frozen/protocol7/package.json",
+      "bytes": 33,
+      "sha256": "a90fc33418afa2b9cbf4768524b021135b965ecdf993457505bfae3ac44a8428",
+      "sourceLabel": "provided frozen public-protocol7-unparsed/package.json"
+    },
+    {
+      "path": "frozen/protocol7/config.example.json",
+      "bytes": 773,
+      "sha256": "3abfe18ec5c46e869ece79b0f2879d9e9b1f63fbe6e9bc975e7b242772e81cad",
+      "sourceLabel": "provided frozen public-protocol7-unparsed/config.example.json"
+    },
+    {
+      "path": "frozen/protocol7/README.md",
+      "bytes": 6902,
+      "sha256": "d5ceaa585b37276071f404ad9eb67805d857d5196999092817e6ec15463935e2",
+      "sourceLabel": "provided frozen public-protocol7-unparsed/README.md"
+    },
+    {
+      "path": "frozen/protocol7/bundle-pins.json",
+      "bytes": 525,
+      "sha256": "20e6771e713e4f1a2ae6f979712b228de90c89db2414c7fb84a474311998ff39",
+      "sourceLabel": "provided frozen public-protocol7-unparsed/bundle-pins.json"
+    }
+  ],
+  "bundles": [
+    {
+      "label": "call69",
+      "providedLabel": "provided frozen call69-public-acceptance",
+      "fullProvidedFileManifest": [
+        {
+          "file": "README.md",
+          "bytes": 4314,
+          "sha256": "6497a318040855a40bb59994457820a0d00d604e405c644d1449d3ccdbeed560"
+        },
+        {
+          "file": "fixtures.json",
+          "bytes": 17748,
+          "sha256": "06d137475ca29f95b7d52dee010a3ec8d9ae39556cf55924207b78c82601a4fe"
+        },
+        {
+          "file": "preparation.json",
+          "bytes": 3348,
+          "sha256": "aaac7bb35defe36c1a4a669b3ee6ec048978f12420c034fe704595e03d0cddca"
+        },
+        {
+          "file": "run.mjs",
+          "bytes": 23588,
+          "sha256": "c868c0717294bdcb5e3c267a6179176a3837618d1b654fa05d9658aa2e7b2004"
+        }
+      ],
+      "copiedRuntimeAndPortableProofFiles": [
+        "run.mjs",
+        "fixtures.json",
+        "preparation.json",
+        "README.md"
+      ],
+      "omittedAncillaryFilesAreNotExecuted": true
+    },
+    {
+      "label": "completion",
+      "providedLabel": "provided frozen editor-completion-public-untitled",
+      "fullProvidedFileManifest": [
+        {
+          "file": "README.md",
+          "bytes": 2527,
+          "sha256": "f686103979f33f92dfb906deddf4193551ef7cef5c211ba73ed3d0f46a834593"
+        },
+        {
+          "file": "SHA256SUMS",
+          "bytes": 1141,
+          "sha256": "32f1e6e164ccad7b9e3facc4a38419088fdf94db843179dc290993030e46342b"
+        },
+        {
+          "file": "consumer.diff",
+          "bytes": 9097,
+          "sha256": "7a8f9b35e3b40769926f6db21a2f6ba48a46dc2c0836e1e36c9f3f777d01d595"
+        },
+        {
+          "file": "consumer.mjs",
+          "bytes": 8272,
+          "sha256": "963b495905aec4fe013a09b57c1d18b2129f86ed0aa471c0556fc8831b321d99"
+        },
+        {
+          "file": "consumer.owner-before.mjs",
+          "bytes": 10031,
+          "sha256": "ec4dcf11cfed8ec946f12dda959976b52ea55b21c26c82a4bab0d4e5a3152152"
+        },
+        {
+          "file": "fake-peer.cjs",
+          "bytes": 1587,
+          "sha256": "0eb9b66682392c1f4674a140d60276d1042854026c0ffd05c44af703d715891d"
+        },
+        {
+          "file": "lsp-types.ts",
+          "bytes": 4297,
+          "sha256": "1059b02d1abafdca2600e561b23dc2e15cf2a3130f258ba223b930753f4798fa"
+        },
+        {
+          "file": "lsp-wire.ts",
+          "bytes": 7938,
+          "sha256": "88934c62469259e8acac42ce188a4b1fdb4903cf0321e45f769dbd22493d5bd5"
+        },
+        {
+          "file": "package.json",
+          "bytes": 33,
+          "sha256": "a90fc33418afa2b9cbf4768524b021135b965ecdf993457505bfae3ac44a8428"
+        },
+        {
+          "file": "safety-binding.json",
+          "bytes": 1175,
+          "sha256": "652e4d9f84b4dca0f67c4259ced2662f874b97948e79d035412f0eeb90bb29eb"
+        },
+        {
+          "file": "transport.mjs",
+          "bytes": 2649,
+          "sha256": "6a2b2ab1ad75d1ed8fd59d64008a4448a87171151ff59648192d572d4238c81e"
+        },
+        {
+          "file": "transport.test.mjs",
+          "bytes": 3889,
+          "sha256": "c552d2f9e5bd130745b88ffb2b024332843e71269c8cf9dae03878c6b7be2bb8"
+        },
+        {
+          "file": "untitled-binding.json",
+          "bytes": 1993,
+          "sha256": "cd20c38f90c361a21b24e400525dbe1d3004b3a3de8db81d1336694323dd954d"
+        },
+        {
+          "file": "untitled.diff",
+          "bytes": 5164,
+          "sha256": "4840ddf713085668e97e3fbd49699f2f574b3cbf1ee7eb09c3cafa042782922d"
+        },
+        {
+          "file": "untitled.mjs",
+          "bytes": 5545,
+          "sha256": "2a64ba83c3ea81e8469a7bcc49d9c2a14ff540a34f3a3c6a8ce622ee075ae762"
+        }
+      ],
+      "copiedRuntimeAndPortableProofFiles": [
+        "consumer.mjs",
+        "untitled.mjs",
+        "transport.mjs",
+        "lsp-wire.ts",
+        "lsp-types.ts",
+        "package.json",
+        "fake-peer.cjs",
+        "transport.test.mjs",
+        "README.md",
+        "safety-binding.json",
+        "untitled-binding.json"
+      ],
+      "omittedAncillaryFilesAreNotExecuted": true
+    },
+    {
+      "label": "protocol7",
+      "providedLabel": "provided frozen public-protocol7-unparsed",
+      "fullProvidedFileManifest": [
+        {
+          "file": "README.md",
+          "bytes": 6902,
+          "sha256": "d5ceaa585b37276071f404ad9eb67805d857d5196999092817e6ec15463935e2"
+        },
+        {
+          "file": "SHA256SUMS",
+          "bytes": 1304,
+          "sha256": "3593909985dbf7527fdc98f58e5fc7412346beb840718326f9ed4906ea268bf9"
+        },
+        {
+          "file": "bundle-pins.json",
+          "bytes": 525,
+          "sha256": "20e6771e713e4f1a2ae6f979712b228de90c89db2414c7fb84a474311998ff39"
+        },
+        {
+          "file": "config.example.json",
+          "bytes": 773,
+          "sha256": "3abfe18ec5c46e869ece79b0f2879d9e9b1f63fbe6e9bc975e7b242772e81cad"
+        },
+        {
+          "file": "historical-metadata-successor-binding.json",
+          "bytes": 4326,
+          "sha256": "6f6e10a86db78857a09baaf65df43aaf894868af579e352fc957add005d3deca"
+        },
+        {
+          "file": "historical-native-receipt.json",
+          "bytes": 23329,
+          "sha256": "bbf9056f287e1fcade18a26d9d7d8286791cfd50cd5b3b94247e44b5c0241945"
+        },
+        {
+          "file": "lsp-types.ts",
+          "bytes": 4297,
+          "sha256": "1059b02d1abafdca2600e561b23dc2e15cf2a3130f258ba223b930753f4798fa"
+        },
+        {
+          "file": "lsp-wire.ts",
+          "bytes": 7938,
+          "sha256": "88934c62469259e8acac42ce188a4b1fdb4903cf0321e45f769dbd22493d5bd5"
+        },
+        {
+          "file": "make-libraries-receipt.mjs",
+          "bytes": 1923,
+          "sha256": "603d9a5ede3a5100289358ca8c8004fed388e3ddc5a29dc4a75e7c3e3a3f0bd6"
+        },
+        {
+          "file": "native-frames.mjs",
+          "bytes": 1360,
+          "sha256": "8e2d695d5e42dcccefcbcdd1a61187360ad1bd652c777d62adafe9c1ee689949"
+        },
+        {
+          "file": "native-wire-proxy.mjs",
+          "bytes": 1722,
+          "sha256": "92ccb81f367850674a512f519d20edde92345a8eee847d43fab11e9a59a1649d"
+        },
+        {
+          "file": "original-inputs.json",
+          "bytes": 2861,
+          "sha256": "b7320de07c5f04c5e674c8d89bf5f69bf1a8db20e153236c1046cd2ab11dde40"
+        },
+        {
+          "file": "package.json",
+          "bytes": 33,
+          "sha256": "a90fc33418afa2b9cbf4768524b021135b965ecdf993457505bfae3ac44a8428"
+        },
+        {
+          "file": "parser-preflight.json",
+          "bytes": 6411,
+          "sha256": "54df5db16e9785414bba575b3ca7d589176efde7171f6979d29024943af0a925"
+        },
+        {
+          "file": "source-qualification-profile.json",
+          "bytes": 6907,
+          "sha256": "dea8f814e4e4f11036d6dbd70af61bce4216a8578eb7b5c633599642fe6ac6d0"
+        },
+        {
+          "file": "verify.mjs",
+          "bytes": 13233,
+          "sha256": "0f551792dc9c09b01db4f1cb33c48da14b0c6b8c38bd606c090278c2c23bf5b3"
+        }
+      ],
+      "copiedRuntimeAndPortableProofFiles": [
+        "verify.mjs",
+        "native-wire-proxy.mjs",
+        "native-frames.mjs",
+        "lsp-wire.ts",
+        "lsp-types.ts",
+        "original-inputs.json",
+        "package.json",
+        "config.example.json",
+        "README.md",
+        "bundle-pins.json"
+      ],
+      "omittedAncillaryFilesAreNotExecuted": true
+    }
+  ],
+  "boundary": "Runtime and transport bytes copied unchanged; non-executed historical diffs with local headers remain in original immutable source bundles, represented only by hashes."
+}
