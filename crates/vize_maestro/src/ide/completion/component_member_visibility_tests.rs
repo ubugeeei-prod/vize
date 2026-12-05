@@ -7,6 +7,23 @@ use tower_lsp::lsp_types::Url;
 use super::{CompletionService, component_props_tests::resolve_tsgo_binary};
 use crate::{ide::IdeContext, server::ServerState};
 
+const ORIGIN_PARENT: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/_fixtures/differential/lsp/completion-global-origins-14471/Parent.vue.txt"
+));
+const ORIGIN_CHILD: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/_fixtures/differential/lsp/completion-global-origins-14471/Child.vue.txt"
+));
+const FOREIGN_GLOBAL: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/_fixtures/differential/lsp/completion-global-origins-14471/foreign.d.ts.txt"
+));
+const FOREIGN_MODULE: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/_fixtures/differential/lsp/completion-global-origins-14471/foreign.ts.txt"
+));
+
 /// Verify the script member route against a generated Vue 3 component that
 /// also contributes an authored value member.
 #[test]
@@ -31,6 +48,7 @@ defineProps<{ someMessage: string }>()
             "AuthoredChild.",
             MemberCompletionRoute::Script,
             false,
+            &[],
         )
         .await;
 
@@ -83,6 +101,7 @@ defineProps<{ someMessage: string }>()
             "AuthoredChild.",
             MemberCompletionRoute::Template,
             false,
+            &[],
         )
         .await;
 
@@ -138,6 +157,7 @@ defineEmits<{ save: [id: number] }>()
             "Child.",
             MemberCompletionRoute::Script,
             true,
+            &[],
         )
         .await;
 
@@ -165,10 +185,130 @@ defineEmits<{ save: [id: number] }>()
     });
 }
 
+/// Ambient helpers belong to the generated preamble, while foreign globals
+/// and the closest authored declarations keep their native completion identity.
+#[test]
+fn script_completion_hides_owned_globals_and_preserves_authored_shadowing() {
+    crate::runtime::block_on(async {
+        let Some(corsa_path) = resolve_tsgo_binary() else {
+            return;
+        };
+        let foreign = [
+            ("foreign.d.ts", FOREIGN_GLOBAL),
+            ("foreign.ts", FOREIGN_MODULE),
+        ];
+        for (body, cursor, expected) in [
+            ("const value = 1;\nval", "val", vec!["__vizeForeignGlobal"]),
+            (
+                "const __vizeDirective = 1;\n__vizeDirective",
+                "__vizeDirective",
+                vec!["__vizeDirective", "__vizeForeignGlobal"],
+            ),
+            (
+                "import { __vizeDirective } from './foreign';\n__vizeDirective",
+                "__vizeDirective",
+                vec!["__vizeDirective", "__vizeForeignGlobal"],
+            ),
+            (
+                "function nested() { const __vizeDirective = 1; }\nconst value = 1;\nval",
+                "val",
+                vec!["__vizeForeignGlobal"],
+            ),
+        ] {
+            let source = ORIGIN_PARENT.replace("const value = 1;\nval", body);
+            let (raw, labels) = component_member_completion_labels(
+                corsa_path.clone(),
+                ORIGIN_CHILD,
+                &source,
+                cursor,
+                MemberCompletionRoute::Script,
+                false,
+                &foreign,
+            )
+            .await;
+            assert!(
+                raw.iter().any(|name| name == "__vizeForeignGlobal"),
+                "the foreign global must be present in the real checker response: {raw:?}"
+            );
+            let mut actual = generated_member_labels(&labels);
+            actual.sort_unstable();
+            assert_eq!(actual, expected, "authored script: {source}");
+        }
+    });
+}
+
+/// The non-file fallback must use the same owned global catalog while mapped
+/// local/imported shadows and unrelated ambient globals keep their identity.
+#[test]
+fn non_file_script_completion_preserves_authored_and_foreign_origins() {
+    crate::runtime::block_on(async {
+        let Some(corsa_path) = resolve_tsgo_binary() else {
+            return;
+        };
+        let foreign = [
+            ("foreign.d.ts", FOREIGN_GLOBAL),
+            ("foreign.ts", FOREIGN_MODULE),
+        ];
+        for setup in [true, false] {
+            for (body, cursor, expected) in [
+                ("const value = 1;\nval", "val", vec!["__vizeForeignGlobal"]),
+                (
+                    "const __vizeDirective = 1;\n__vizeDirective",
+                    "__vizeDirective",
+                    vec!["__vizeDirective", "__vizeForeignGlobal"],
+                ),
+                (
+                    "import { __vizeDirective } from './foreign';\n__vizeDirective",
+                    "__vizeDirective",
+                    vec!["__vizeDirective", "__vizeForeignGlobal"],
+                ),
+                (
+                    "function nested() { const __vizeDirective = 1; __vizeDirective }",
+                    "__vizeDirective",
+                    vec!["__vizeDirective", "__vizeForeignGlobal"],
+                ),
+                (
+                    "function nested() { const __vizeDirective = 1; }\nconst value = 1;\nval",
+                    "val",
+                    vec!["__vizeForeignGlobal"],
+                ),
+            ] {
+                let mut source = ORIGIN_PARENT.replace("const value = 1;\nval", body);
+                if !setup {
+                    source = source.replace("<script setup", "<script");
+                }
+                let (raw, labels) = component_member_completion_labels(
+                    corsa_path.clone(),
+                    ORIGIN_CHILD,
+                    &source,
+                    cursor,
+                    MemberCompletionRoute::NonFileScript,
+                    false,
+                    &foreign,
+                )
+                .await;
+                assert!(
+                    raw.iter()
+                        .any(|name| name == "__vizeComponentGlobalHtmlAttrs"),
+                    "owned global absent from checker: {raw:?}"
+                );
+                assert!(
+                    raw.iter().any(|name| name == "__vizeForeignGlobal"),
+                    "foreign global absent from checker: {raw:?}"
+                );
+                let mut actual = generated_member_labels(&labels);
+                actual.sort_unstable();
+                assert_eq!(actual, expected, "non-file authored script: {source}");
+            }
+        }
+    });
+}
+
 #[derive(Clone, Copy)]
 enum MemberCompletionRoute {
     Script,
     Template,
+    NonFileScript,
 }
 
 /// Run one checker-backed component member request and return the raw checker
@@ -180,6 +320,7 @@ async fn component_member_completion_labels(
     cursor_needle: &str,
     route: MemberCompletionRoute,
     legacy_vue2: bool,
+    extra_sources: &[(&str, &str)],
 ) -> (Vec<String>, Vec<String>) {
     let dir = crate::test_support::tempdir().unwrap();
     let src = dir.path().join("src");
@@ -210,10 +351,18 @@ async fn component_member_completion_labels(
     )
     .unwrap();
     fs::write(src.join("Child.vue"), child_source).unwrap();
+    for (name, content) in extra_sources {
+        fs::write(src.join(name), content).unwrap();
+    }
     let parent_path = src.join("Parent.vue");
     fs::write(&parent_path, parent_source).unwrap();
 
-    let uri = Url::from_file_path(&parent_path).unwrap();
+    let file_uri = Url::from_file_path(&parent_path).unwrap();
+    let uri = if matches!(route, MemberCompletionRoute::NonFileScript) {
+        Url::parse(&vize_l0::cstr!("untitled://workspace{}", file_uri.path())).unwrap()
+    } else {
+        file_uri
+    };
     let state = ServerState::new();
     state.set_workspace_root(dir.path().to_path_buf());
     state.set_legacy_vue2_for_test(legacy_vue2);
@@ -239,29 +388,64 @@ async fn component_member_completion_labels(
 
     let offset = parent_source.rfind(cursor_needle).unwrap() + cursor_needle.len();
     let ctx = IdeContext::new(&state, &uri, offset).unwrap();
-    let document = crate::ide::corsa_support::open_canonical_virtual_document(&ctx, &bridge)
-        .await
+    let (request_uri, line, character) = if matches!(route, MemberCompletionRoute::NonFileScript) {
+        assert!(
+            crate::ide::corsa_support::open_canonical_virtual_document(&ctx, &bridge)
+                .await
+                .is_none(),
+            "the control must exercise the non-canonical checker fallback"
+        );
+        let setup = matches!(
+            ctx.block_type,
+            Some(crate::virtual_code::BlockType::ScriptSetup)
+        );
+        let docs = ctx.virtual_docs.as_ref().unwrap();
+        let doc = if setup {
+            &docs.script_setup
+        } else {
+            &docs.script
+        }
+        .as_ref()
         .unwrap();
-    let (line, character) =
-        crate::ide::corsa_support::canonical_source_offset_to_position(&document, ctx.offset)
+        let offset =
+            crate::ide::hover::HoverService::sfc_to_virtual_ts_script_offset(&ctx, offset).unwrap();
+        let (line, character) = crate::ide::offset_to_position(&doc.content, offset);
+        let request_path = crate::ide::corsa_support::script_request_path(&uri, setup);
+        let request_uri = bridge
+            .open_or_update_virtual_document(&request_path, &doc.content)
+            .await
             .unwrap();
-    let raw_labels = CompletionService::request_resolvable(
-        &ctx,
-        &bridge,
-        &document.request_uri,
-        line,
-        character,
-    )
-    .await
-    .into_iter()
-    .map(|item| item.label)
-    .collect::<Vec<_>>();
+        (request_uri, line, character)
+    } else {
+        let document = crate::ide::corsa_support::open_canonical_virtual_document(&ctx, &bridge)
+            .await
+            .unwrap();
+        let (line, character) =
+            crate::ide::corsa_support::canonical_source_offset_to_position(&document, ctx.offset)
+                .unwrap();
+        (document.request_uri, line, character)
+    };
+    let raw_labels =
+        CompletionService::request_resolvable(&ctx, &bridge, &request_uri, line, character)
+            .await
+            .into_iter()
+            .map(|item| item.label)
+            .collect::<Vec<_>>();
     let labels = match route {
         MemberCompletionRoute::Script => CompletionService::request_canonical(&ctx, &bridge)
             .await
             .unwrap(),
         MemberCompletionRoute::Template => {
             super::service_corsa_template::complete(&ctx, &bridge).await
+        }
+        MemberCompletionRoute::NonFileScript => {
+            match CompletionService::complete_with_corsa(&ctx, Some(bridge.clone()))
+                .await
+                .unwrap()
+            {
+                tower_lsp::lsp_types::CompletionResponse::Array(items) => items,
+                tower_lsp::lsp_types::CompletionResponse::List(list) => list.items,
+            }
         }
     }
     .into_iter()

@@ -17,7 +17,11 @@ import {
   runHistoryPack,
 } from "../differential/lsp-history.ts";
 
-import { verifyVueCompletionImportSuccessor } from "../differential/lsp-vue-import-successor.ts";
+import {
+  verifyVueCompletionImportSuccessor,
+  withVueCompletionImportSuccessor,
+} from "../differential/lsp-vue-import-successor.ts";
+import { withCompletionOriginSuccessor } from "../differential/lsp-completion-origin-successor.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const binary = path.join(root, "target/ci", process.platform === "win32" ? "vize.exe" : "vize");
@@ -105,10 +109,15 @@ void test("Vue completion import successors preserve both complete original pack
   );
   const loaded = loadHistoryManifest(root);
   for (const entry of receipt.cases) {
-    const before = JSON.parse(fs.readFileSync(path.join(root, entry.before.path), "utf8"));
+    const originalBytes = fs.readFileSync(path.join(root, entry.before.path));
+    const before = JSON.parse(originalBytes.toString("utf8"));
     const after = JSON.parse(fs.readFileSync(path.join(root, entry.after.path), "utf8"));
     verifyVueCompletionImportSuccessor(before, after, entry.additions);
-    assert.deepEqual(loaded.cases.find(({ data }) => data.id === entry.id)?.expected, after);
+    assert.deepEqual(withVueCompletionImportSuccessor(root, entry.id, originalBytes), after);
+    assert.deepEqual(
+      loaded.cases.find(({ data }) => data.id === entry.id)?.expected,
+      withCompletionOriginSuccessor(root, entry.id, originalBytes, after),
+    );
     const changed = structuredClone(after);
     changed[0].step = 999;
     assert.throws(() => verifyVueCompletionImportSuccessor(before, changed, entry.additions));
