@@ -7,6 +7,7 @@ import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
 import { compileFunction } from "node:vm";
 import { pathToFileURL } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 
 const repo = path.resolve(import.meta.dirname, "../../..");
 const out = path.resolve(process.env.ORACLE_CAPTURE_DIR);
@@ -25,9 +26,8 @@ if (process.argv.includes("--verify-source")) {
 }
 const requireFromTest = createRequire(path.join(repo, "tests/package.json"));
 const ts = requireFromTest("typescript");
-const { resolveVueTscBinary, symlinkVueTypes } = await import(
-  pathToFileURL(path.join(repo, "tests/_helpers/realworld-typecheck.ts"))
-);
+const { resolveVueTscBinary, resolveTsgoBinary, symlinkVueTypes, omitProgramEvidence } =
+  await import(pathToFileURL(path.join(repo, "tests/_helpers/realworld-typecheck.ts")));
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const fileRecord = (file) => {
   const real = fs.realpathSync(file);
@@ -186,6 +186,88 @@ function inputFiles(dir) {
   return result;
 }
 const rows = [];
+const productRows = [];
+const productBinary = process.env.VIZE_TEST_BIN;
+const corsa = productBinary ? resolveTsgoBinary() : null;
+const withoutVizeSourceContext = productBinary
+  ? (
+      await import(
+        pathToFileURL(
+          path.join(repo, "tools/support/compat/fixtures/typecheck-divergence-input.ts"),
+        )
+      )
+    ).withoutVizeSourceContext
+  : null;
+if (productBinary) {
+  fs.writeFileSync(
+    path.join(out, "product-binaries.json"),
+    JSON.stringify(
+      {
+        product: fileRecord(productBinary),
+        corsa: fileRecord(corsa),
+        sourceReceipt: JSON.parse(
+          fs.readFileSync(path.join(repo, "target/ci/vize.differential-build.json"), "utf8"),
+        ),
+        qualification: false,
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+}
+function observeProduct(id, cwd, patterns, expected, compare) {
+  if (!productBinary) return;
+  const args = [
+    "check",
+    ...patterns,
+    "--tsconfig",
+    "tsconfig.json",
+    "--format",
+    "json",
+    "--quiet",
+    "--corsa-path",
+    corsa,
+  ];
+  const inputs = inputFiles(cwd);
+  const result = spawnSync(productBinary, args, {
+    cwd,
+    env: { ...process.env, LANG: "C", LC_ALL: "C" },
+    timeout: 120_000,
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  const stdout = result.stdout ?? Buffer.alloc(0),
+    stderr = result.stderr ?? Buffer.alloc(0);
+  const safeId = String(productRows.length).padStart(2, "0");
+  fs.writeFileSync(path.join(out, `product-${safeId}.stdout`), stdout);
+  fs.writeFileSync(path.join(out, `product-${safeId}.stderr`), stderr);
+  const report = JSON.parse(stdout.toString());
+  const actual = compare(report);
+  const item = {
+    id,
+    command: productBinary,
+    args,
+    cwd,
+    inputs,
+    status: result.status,
+    signal: result.signal,
+    processError: result.error ? String(result.error) : null,
+    stdoutBase64: stdout.toString("base64"),
+    stderrBase64: stderr.toString("base64"),
+    stdoutSha256: sha(stdout),
+    stderrSha256: sha(stderr),
+    expectedOriginalProductValue: expected,
+    actualOriginalProductValue: actual,
+    matchesOriginalProductValue: isDeepStrictEqual(actual, expected),
+  };
+  productRows.push(item);
+  fs.writeFileSync(
+    path.join(out, "product-observations.partial.json"),
+    JSON.stringify(productRows, null, 2) + "\n",
+  );
+  assert.equal(result.error, undefined);
+  assert.equal(result.signal, null);
+  assert(Number.isInteger(result.status));
+}
 function observe(
   id,
   cwd,
@@ -252,8 +334,8 @@ function observe(
 observe("actual-cli-version", out, null, ["--version"]);
 const js = definitions(
   "tests/snapshots/check/javascript-sfc-checkjs-oracle.ts",
-  ["writeProject"],
-  ["cases", "writeProject"],
+  ["writeProject", "expectedReport"],
+  ["cases", "writeProject", "expectedReport"],
   { fs, path },
 );
 assert.equal(js.cases.length, 4);
@@ -263,24 +345,59 @@ for (const [index, testCase] of js.cases.entries()) {
   js.writeProject(dir, testCase);
   symlinkVueTypes(dir);
   observe(`checkJs: ${testCase.id}`, dir, testCase.vueTscOutput);
+  observeProduct(
+    `checkJs: ${testCase.id}`,
+    dir,
+    [],
+    js.expectedReport(testCase.diagnostics),
+    omitProgramEvidence,
+  );
 }
 const refs = definitions(
   "tests/snapshots/check/template-ref-unwrap-oracle.ts",
-  ["createWorkspace", "writeApp", "write"],
-  ["variants", "explicitLine", "createWorkspace", "writeApp"],
-  { fs, path, testOutputRoot: path.join(out, "workspaces"), symlinkVueTypes },
+  ["createWorkspace", "writeApp", "write", "normalizeVize"],
+  ["variants", "explicitLine", "autoLine", "createWorkspace", "writeApp", "normalizeVize"],
+  {
+    fs,
+    path,
+    assert,
+    testOutputRoot: path.join(out, "workspaces"),
+    symlinkVueTypes,
+    withoutVizeSourceContext,
+  },
 );
 assert.equal(refs.variants.length, 6);
 const explicit = refs.createWorkspace("explicit", false);
+const auto = productBinary ? refs.createWorkspace("auto", true) : null;
 for (const variant of refs.variants) {
   refs.writeApp(explicit, refs.explicitLine, variant);
   observe(`templateRef: ${variant.name}`, explicit, variant.expected);
+  observeProduct(
+    `templateRef explicit: ${variant.name}`,
+    explicit,
+    ["src"],
+    variant.expected,
+    (report) => refs.normalizeVize({ report }),
+  );
+  if (auto) {
+    refs.writeApp(auto, refs.autoLine, variant);
+    observeProduct(`templateRef auto: ${variant.name}`, auto, ["src"], variant.expected, (report) =>
+      refs.normalizeVize({ report }),
+    );
+  }
 }
 assert.equal(rows.length, 11);
 fs.writeFileSync(
   path.join(out, "source-inputs.json"),
   JSON.stringify(sourceRecords, null, 2) + "\n",
 );
+if (productBinary) {
+  assert.equal(productRows.length, 16);
+  fs.writeFileSync(
+    path.join(out, "product-observations.complete.json"),
+    JSON.stringify(productRows, null, 2) + "\n",
+  );
+}
 fs.writeFileSync(
   path.join(out, "observations.complete.json"),
   JSON.stringify(rows, null, 2) + "\n",

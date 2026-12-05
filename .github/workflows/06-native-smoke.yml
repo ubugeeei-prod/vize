@@ -296,12 +296,13 @@ jobs:
 
   selected-host-native-producer:
     if: github.event_name == 'workflow_dispatch' && inputs.host_only && inputs.target == 'darwin-arm64'
-    name: Temporary exact-source Vue oracle provenance observation
+    name: Temporary exact-source Vue oracle and original product observation
     runs-on: blacksmith-16vcpu-ubuntu-2404
-    timeout-minutes: 20
+    timeout-minutes: 35
     env:
       NODE_OPTIONS: "--disable-warning=DEP0040 --disable-warning=DEP0169"
       ORACLE_CAPTURE_DIR: "/tmp/vue-oracle-463bb-${{ github.run_id }}-${{ github.run_attempt }}"
+      VIZE_TEST_BIN: ${{ github.workspace }}/target/ci/vize
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with: { persist-credentials: false }
@@ -330,6 +331,21 @@ jobs:
         run: |
           set -euo pipefail
           . .github/actions/check-vue-parity/scripts/hydrate-fixtures-and-install-js-dependencies.sh
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: "1.100.0" }
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with: { wild-version: "0.9.0" }
+      - uses: ./.github/actions/setup-rust-sticky-cache
+        with:
+          key: vue-parity-oracle-observation
+          cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
+      - name: Build the original legacy product recipe without changing its contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --profile ci -p vize --features legacy
+          node tests/differential/build-receipt.ts --legacy
+          cp target/ci/vize.differential-build.json "$ORACLE_CAPTURE_DIR/product-build-receipt.json"
       - name: Observe original inputs, actual package loads and complete raw oracle outputs
         shell: bash
         run: |
