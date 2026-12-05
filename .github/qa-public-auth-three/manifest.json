@@ -50,8 +50,8 @@
   "files": [
     {
       "path": "README.md",
-      "bytes": 7279,
-      "sha256": "2403002d23c54cbe1cbe3a46d1ac598f17c4304e275d91023aa0418af6821912"
+      "bytes": 7651,
+      "sha256": "43f1b55bf6715b3b589b35a2535a14df8ce737ee302d75f0138dc5eedb35cc2f"
     },
     {
       "path": "archive.py",
@@ -235,8 +235,8 @@
     },
     {
       "path": "run.mjs",
-      "bytes": 12528,
-      "sha256": "cca070747758c42c211bfda6f7f0947566a00c171196acef959d40372f9a8ccb"
+      "bytes": 13243,
+      "sha256": "da45ffbf904a70048c36e2de3cd8bdd7ddd42315429b0832a6cf5db91e590104"
     },
     {
       "path": "source-argument-contract.json",
@@ -304,5 +304,16 @@
     ],
     "priorPeerEvidenceSha256": "2c0caf24ec8ff394f107b0dcce5221784ba65ed67d8bbba074add766185570f2",
     "priorFilenameSampleReplayed": false
+  },
+  "hostedArchiveValidation": {
+    "selection": [
+      "archive_test.ArchiveControls.test_exact_regular_archive_bytes_and_modes",
+      "archive_test.ArchiveControls.test_paths_are_canonical_and_cannot_escape",
+      "archive_test.ArchiveControls.test_regular_zip_and_oversized_tar",
+      "archive_test.ArchiveControls.test_zip_source_name_cannot_differ_from_interpreted_name"
+    ],
+    "groups": 4,
+    "scope": "Explicit benign regular-archive and plain metadata/path checks only; other two archive-construction groups and prior filename sample not invoked",
+    "authorityField": "archiveValidation"
   }
 }

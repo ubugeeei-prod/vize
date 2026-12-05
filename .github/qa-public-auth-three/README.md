@@ -107,3 +107,8 @@ checking its sole parent. A same-named branch cannot satisfy this gate. ZIP
 member source names must equal the parser's interpreted names before canonical
 path validation. The latter regression uses plain metadata; the earlier peer
 filename sample remains prior evidence and is not regenerated or replayed.
+The hosted entry point explicitly selects only four Python groups: regular
+archive bytes/modes, canonical path strings, a regular ZIP plus oversized fake
+metadata, and the source-name fake metadata check. Their names and status are
+recorded in the authority receipt. The other two archive-construction groups
+remain historical source and are not invoked by this workflow.

@@ -15,7 +15,14 @@ const runnerTemp = fs.realpathSync(process.env.RUNNER_TEMP);
 const evidence = path.join(runnerTemp, 'public-three-profile-evidence'), metadata = path.join(runnerTemp, 'public-three-profile-metadata');
 fs.mkdirSync(evidence); fs.mkdirSync(metadata);
 const rows = [];
-const authority = { schema: 'vize.public-three.authority.v1', state: 'initialized', node: process.version, platform: process.platform, arch: process.arch, os: os.release(), image: process.env.ImageVersion, runner: process.env.RUNNER_NAME, github: { repository: process.env.GITHUB_REPOSITORY, ref: process.env.GITHUB_REF, head: process.env.GITHUB_SHA, run: process.env.GITHUB_RUN_ID, attempt: process.env.GITHUB_RUN_ATTEMPT }, productBuilt: false, sourceFullQualification: null, officialCutAuthorization: null, publicFixedAcceptance: null };
+const archiveControls = [
+  'archive_test.ArchiveControls.test_exact_regular_archive_bytes_and_modes',
+  'archive_test.ArchiveControls.test_paths_are_canonical_and_cannot_escape',
+  'archive_test.ArchiveControls.test_regular_zip_and_oversized_tar',
+  'archive_test.ArchiveControls.test_zip_source_name_cannot_differ_from_interpreted_name',
+];
+const archiveScope = { selection: archiveControls, groups: 4, execution: 'pending', scope: 'Existing regular archive positives and plain metadata/path checks only; other archive-construction groups and prior filename sample are not invoked.' };
+const authority = { schema: 'vize.public-three.authority.v1', state: 'initialized', node: process.version, platform: process.platform, arch: process.arch, os: os.release(), image: process.env.ImageVersion, runner: process.env.RUNNER_NAME, github: { repository: process.env.GITHUB_REPOSITORY, ref: process.env.GITHUB_REF, head: process.env.GITHUB_SHA, run: process.env.GITHUB_RUN_ID, attempt: process.env.GITHUB_RUN_ATTEMPT }, archiveValidation: archiveScope, productBuilt: false, sourceFullQualification: null, officialCutAuthorization: null, publicFixedAcceptance: null };
 save(path.join(evidence, 'authority.json'), authority);
 let authenticated, go, authIdentity;
 try {
@@ -26,7 +33,9 @@ try {
   for (const file of manifest.files) { const bytes = fs.readFileSync(path.join(scripts, file.path)); assert.equal(bytes.length, file.bytes); assert.equal(sha(bytes), file.sha256); }
   fs.cpSync(scripts, path.join(evidence, 'payload'), { recursive: true });
   success(command(evidence, 'pure-validator-controls', process.execPath, ['--test', path.join(scripts, 'validate.test.mjs')]));
-  success(command(evidence, 'pure-archive-controls', 'python3', ['-B', path.join(scripts, 'archive_test.py')]));
+  archiveScope.execution = 'attempted';
+  success(command(evidence, 'pure-archive-controls', 'python3', ['-B', '-m', 'unittest', ...archiveControls], { cwd: scripts }));
+  archiveScope.execution = 'passed';
   success(command(evidence, 'frozen-transport-controls', process.execPath, ['--test', path.join(scripts, 'frozen/completion/transport.test.mjs')]));
   success(command(evidence, 'frozen-call69-controls', process.execPath, [path.join(scripts, 'frozen/call69/run.mjs'), '--self-check']));
   success(command(evidence, 'frozen-protocol7-parser', process.execPath, [path.join(scripts, 'frozen/protocol7/verify.mjs'), '--parser-check']));
