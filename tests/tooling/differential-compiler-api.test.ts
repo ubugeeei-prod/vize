@@ -96,9 +96,12 @@ void test("compiler successor chain preserves every authenticated stale-referenc
   assert.deepEqual(successorIds, [
     "compiler/sfc/imported-component-before-prop",
     "compiler/sfc/dynamic-loop-ref-for",
+    "compiler/sfc/computed-component-unref",
+    "compiler/sfc/custom-directive-child-patch",
     "compiler/sfc/dual-script-inline-type-only-imports",
     "compiler/sfc/separate-template-authored-render-binding",
     "compiler/sfc/invalid-template-expression-diagnostic",
+    "compiler/sfc/counter-source-map",
     "compiler/sfc/props-default-type-diagnostic",
   ]);
   const stale = structuredClone(packet());
@@ -106,18 +109,20 @@ void test("compiler successor chain preserves every authenticated stale-referenc
     if (!fixture.currentReference) continue;
     const predecessor = fixture.referenceHistory?.at(-1) ?? fixture.reference;
     const previous = JSON.parse(fs.readFileSync(path.join(root, predecessor.path), "utf8"));
-    stale.cases[index].result =
-      fixture.id === "compiler/sfc/props-default-type-diagnostic"
-        ? previous.compileResult
-        : previous;
+    stale.cases[index].result = [
+      "compiler/sfc/counter-source-map",
+      "compiler/sfc/props-default-type-diagnostic",
+    ].includes(fixture.id)
+      ? previous.compileResult
+      : previous;
   }
   const rows = compilerApiRows(loaded, attempts(stale), null);
   assert.deepEqual(
     rows.filter((row) => row.legacy.verdict === "baseline-drift").map((row) => row.id),
     successorIds,
   );
-  assert.equal(rows.filter((row) => row.legacy.verdict === "baseline-drift").length, 6);
-  assert.equal(rows.filter((row) => row.legacy.verdict === "matched-reference").length, 4);
+  assert.equal(rows.filter((row) => row.legacy.verdict === "baseline-drift").length, 9);
+  assert.equal(rows.filter((row) => row.legacy.verdict === "matched-reference").length, 1);
 });
 
 void test("imported component custody advances only the authenticated setup bracket read", () => {
