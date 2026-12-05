@@ -288,6 +288,7 @@ crates/vize_glyph/tests/vue2_filters.rs	sha256:9223c36becb9c341533eef9029d9a6060
 crates/vize_maestro/src/document/store/edits/tests.rs	sha256:0de1c7447291a30bd607f0546a21ff13280549689a065efafec1ba238b3dffe9	enforced	tests/_fixtures/differential/typechecker/manifest.json
 crates/vize_maestro/src/ide/completion/native_items.rs	sha256:c00b1925f785fc8d8f488345134a7bb02e1e4cdf64bc5f2292c991df0d41a93a	record-only	tests/_fixtures/differential/lsp/string-literal-completion-original/oracle-source.json
 crates/vize_maestro/src/ide/completion/template/tag_name_tests.rs	blob:6f2ed42781822a47d6ee1036cd478e1c91f72a5e	enforced	editors/vscode/test/css-hover-source-custody.json
+crates/vize_maestro/src/ide/corsa_support/canonical/declaration_range/tests.rs	sha256:821a625d880d5658c2e4b31f4102da440da2d789de4f469359814fd530a1bdb1	enforced	tests/_fixtures/differential/lsp/call-hierarchy-declaration-range/case.json
 crates/vize_maestro/src/ide/diagnostics/editor_unparsed_script_tests.rs	sha256:afae8b3ca223211e0b6b360d53c6925cce80ce4c2995184760618b1a0400d244	enforced	tests/_fixtures/differential/typechecker/manifest.json
 crates/vize_maestro/src/ide/diagnostics/native/script_syntax.rs	sha256:60dde16e47b7eb2268bfb41ce59b0c2be59e4cd8969eebfce47b073b0714ea47	enforced	tests/_fixtures/differential/typechecker/manifest.json
 crates/vize_maestro/src/ide/diagnostics/native/timeout.rs	blob:3f8bce2959ef8ffbd9aa60f24dbcf7b6a2b3313d	enforced	editors/vscode/test/css-hover-source-custody.json
