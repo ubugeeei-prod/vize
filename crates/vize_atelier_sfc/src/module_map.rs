@@ -102,6 +102,8 @@ pub(crate) fn build_module_map(
     segments.sort_by_key(|&(out, _)| out);
     segments.dedup_by_key(|segment| segment.0);
     let mut builder = SourceMapBuilder::new();
+    #[cfg(target_pointer_width = "64")]
+    let _ = builder.try_reserve_segments(segments.len());
     for (out, src) in segments {
         builder.add_raw(out, src as u32);
     }
