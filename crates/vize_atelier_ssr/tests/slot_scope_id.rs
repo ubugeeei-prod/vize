@@ -32,11 +32,14 @@ fn pushes(source: &str, options: SsrCompilerOptions) -> Vec<String> {
 
 #[test]
 fn slot_scope_reaches_static_dynamic_nested_and_void_elements() {
+    let source = include_str!(
+        "../../../tests/_fixtures/differential/compiler/ssr-slot-native-scope/Layout.vue.txt"
+    );
+    let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default())
+        .expect("parse original slotted-element SFC");
+    let template = descriptor.template.expect("authored template");
     assert_eq!(
-        pushes(
-            r#"<Child><section><i class="item">slotted</i><b :title="msg">x</b><img src="x" /></section></Child>"#,
-            Default::default()
-        ),
+        pushes(&template.content, Default::default()),
         [
             r#"_push(`<section${_scopeId}><i class="item"${_scopeId}>slotted</i><b${_ssrRenderAttr("title", _ctx.msg)}${_scopeId}>x</b><img src="x"${_scopeId}></section>`)"#
         ]
