@@ -137,60 +137,68 @@ void test("absolute macro ids retain extracted artifacts, private revisions and 
 
 for (const bridge of [false, true]) {
   for (const kind of ["namespaced physical page", "virtual alias", "canonical host id"]) {
-    void test(`actual SDK leaves ${kind} metadata with its post host provider (bridge=${bridge})`, async () => {
-      const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "vize-foreign-macro-")));
-      const file = path.join(root, "pages/host.vue").split(path.sep).join("/");
-      fs.mkdirSync(path.dirname(file), { recursive: true });
-      fs.writeFileSync(
-        file,
-        '<script setup>definePageMeta({title:"authored"})</script><template><p>page</p></template>',
-      );
-      const canonical = `${file}?macro=true`;
-      const alias = "\0virtual:aliases/host.vue?macro=true";
-      const request =
-        kind === "virtual alias" ? "/@id/__x00__virtual:aliases/host.vue?macro=true" : canonical;
-      const resolved =
-        kind === "canonical host id" ? canonical : `\0qa:host-owned:${file}?macro=true`;
-      const hostCode =
-        'const __nuxt_page_meta = {title:"host-owned"}; export default __nuxt_page_meta;';
-      const loads: string[] = [];
-      const host: Plugin = {
-        name: "host-page-meta-owner",
-        enforce: "post",
-        resolveId: {
-          order: "pre",
-          handler(source) {
-            if (source === request || source === alias || source === resolved) return resolved;
+    for (const environment of ["client", "ssr"]) {
+      void test(`actual SDK leaves ${kind} metadata with its post host provider (${environment}, bridge=${bridge})`, async () => {
+        const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "vize-foreign-macro-")));
+        const file = path.join(root, "pages/host.vue").split(path.sep).join("/");
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        fs.writeFileSync(
+          file,
+          '<script setup>definePageMeta({title:"authored"})</script><template><p>page</p></template>',
+        );
+        const canonical = `${file}?macro=true`;
+        const alias = "\0virtual:aliases/host.vue?macro=true";
+        const request =
+          kind === "virtual alias" ? "/@id/__x00__virtual:aliases/host.vue?macro=true" : canonical;
+        const resolved =
+          kind === "canonical host id" ? canonical : `\0qa:host-owned:${file}?macro=true`;
+        const hostCode =
+          'const __nuxt_page_meta = {title:"host-owned"}; export default __nuxt_page_meta;';
+        const loads: string[] = [];
+        const host: Plugin = {
+          name: "host-page-meta-owner",
+          enforce: "post",
+          resolveId: {
+            order: "pre",
+            handler(source) {
+              if (source === request || source === alias || source === resolved) return resolved;
+            },
           },
-        },
-        load(id) {
-          if (id !== resolved) return;
-          loads.push(this.environment.name);
-          return hostCode;
-        },
-      };
-      const server = await createServer({
-        root,
-        configFile: false,
-        appType: "custom",
-        logLevel: "silent",
-        optimizeDeps: { noDiscovery: true },
-        plugins: [
-          ...vize({ configMode: false, nuxtPageMeta: true, scanPatterns: [] }),
-          ...(bridge ? [createNuxtPageMetaModulePlugin() as unknown as Plugin] : []),
-          host,
-        ],
-        server: { middlewareMode: true, watch: null },
+          load(id) {
+            if (id !== resolved) return;
+            loads.push(this.environment.name);
+            return hostCode;
+          },
+        };
+        const server = await createServer({
+          root,
+          configFile: false,
+          appType: "custom",
+          logLevel: "silent",
+          optimizeDeps: { noDiscovery: true },
+          plugins: [
+            ...vize({ configMode: false, nuxtPageMeta: true, scanPatterns: [] }),
+            ...(bridge ? [createNuxtPageMetaModulePlugin() as unknown as Plugin] : []),
+            host,
+          ],
+          server: { middlewareMode: true, watch: null },
+        });
+        try {
+          if (environment === "client") {
+            assert.equal(
+              (await server.environments.client.transformRequest(request))?.code,
+              hostCode,
+            );
+          } else {
+            const ssr = await server.ssrLoadModule(request);
+            assert.deepEqual(ssr.default, { title: "host-owned" });
+          }
+          assert.deepEqual(loads, [environment]);
+        } finally {
+          await server.close();
+          fs.rmSync(root, { recursive: true, force: true });
+        }
       });
-      try {
-        assert.equal((await server.environments.client.transformRequest(request))?.code, hostCode);
-        const ssr = await server.ssrLoadModule(request);
-        assert.deepEqual(ssr.default, { title: "host-owned" });
-        assert.deepEqual(loads.sort(), ["client", "ssr"]);
-      } finally {
-        await server.close();
-        fs.rmSync(root, { recursive: true, force: true });
-      }
-    });
+    }
   }
 }
