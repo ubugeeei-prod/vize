@@ -7,6 +7,23 @@ use tower_lsp::lsp_types::Url;
 use super::{CompletionService, component_props_tests::resolve_tsgo_binary};
 use crate::{ide::IdeContext, server::ServerState};
 
+const ORIGIN_PARENT: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/_fixtures/differential/lsp/completion-global-origins-14471/Parent.vue.txt"
+));
+const ORIGIN_CHILD: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/_fixtures/differential/lsp/completion-global-origins-14471/Child.vue.txt"
+));
+const FOREIGN_GLOBAL: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/_fixtures/differential/lsp/completion-global-origins-14471/foreign.d.ts.txt"
+));
+const FOREIGN_MODULE: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../tests/_fixtures/differential/lsp/completion-global-origins-14471/foreign.ts.txt"
+));
+
 /// Verify the script member route against a generated Vue 3 component that
 /// also contributes an authored value member.
 #[test]
@@ -177,11 +194,8 @@ fn script_completion_hides_owned_globals_and_preserves_authored_shadowing() {
             return;
         };
         let foreign = [
-            (
-                "foreign.d.ts",
-                "declare function __vizeForeignGlobal(value: string): string;\n",
-            ),
-            ("foreign.ts", "export const __vizeDirective = 1;\n"),
+            ("foreign.d.ts", FOREIGN_GLOBAL),
+            ("foreign.ts", FOREIGN_MODULE),
         ];
         for (body, cursor, expected) in [
             ("const value = 1;\nval", "val", vec!["__vizeForeignGlobal"]),
@@ -201,10 +215,10 @@ fn script_completion_hides_owned_globals_and_preserves_authored_shadowing() {
                 vec!["__vizeForeignGlobal"],
             ),
         ] {
-            let source = vize_l0::cstr!("<script setup lang=\"ts\">\n{body}\n</script>\n");
+            let source = ORIGIN_PARENT.replace("const value = 1;\nval", body);
             let (raw, labels) = component_member_completion_labels(
                 corsa_path.clone(),
-                "<template><span /></template>",
+                ORIGIN_CHILD,
                 &source,
                 cursor,
                 MemberCompletionRoute::Script,
