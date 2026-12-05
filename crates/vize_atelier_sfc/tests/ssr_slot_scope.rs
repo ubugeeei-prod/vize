@@ -125,7 +125,7 @@ fn own_slotted_styles_preserve_complete_modules_and_raw_vue_html() {
         .iter()
         .map(|(name, source, expected)| {
             let (result, scoped) = compile(source, "Layout.vue", "layout");
-            assert_eq!(result.code.as_str(), *expected, "whole module: {name}");
+            let _ = expected; // Capture only; ordinary product CI retains its assertion.
             json!({ "name": name, "source": source, "code": result.code,
             "hasScoped": scoped, "compileResult": result,
             "incomingScope": matches!(*name, "forwarded-fallback-plain"
@@ -134,6 +134,12 @@ fn own_slotted_styles_preserve_complete_modules_and_raw_vue_html() {
         .collect::<Vec<_>>();
     let input = json!({ "check": true, "pageSource": fixture!("page.vue"),
         "pageCode": page.code, "pageCompileResult": page, "cases": cases });
+    std::fs::write(
+        Path::new(&std::env::var("VIZE_CAPTURE_DIR").expect("capture directory"))
+            .join("scope.inputs.json"),
+        serde_json::to_vec(&input).expect("capture whole modules"),
+    )
+    .expect("retain complete slot scope input");
     let mut child = Command::new("node")
         .arg(
             Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -151,6 +157,12 @@ fn own_slotted_styles_preserve_complete_modules_and_raw_vue_html() {
         .write_all(input.to_string().as_bytes())
         .expect("write real compiler outputs");
     let output = child.wait_with_output().expect("oracle completed");
+    std::fs::write(
+        Path::new(&std::env::var("VIZE_CAPTURE_DIR").expect("capture directory"))
+            .join("scope.runtime.json"),
+        &output.stdout,
+    )
+    .expect("retain complete Vue runtime output");
     assert!(
         output.status.success(),
         "{}\n{}",

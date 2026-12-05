@@ -67,6 +67,13 @@ fn whole_original_photo_metadata_has_no_unrelated_component_dependencies() {
             }
         }
     }
+    std::fs::write(
+        std::path::Path::new(&std::env::var("VIZE_CAPTURE_DIR").expect("capture directory"))
+            .join("photo.observations.json"),
+        serde_json::to_vec(&json!({"source": source, "observations": observations}))
+            .expect("capture complete photo observations"),
+    )
+    .expect("retain source-built photo packet");
     println!(
         "WHOLE_PHOTO_COMPILER={}",
         json!({"source": source, "observations": observations})

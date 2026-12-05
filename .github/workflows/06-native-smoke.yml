@@ -296,14 +296,62 @@ jobs:
 
   selected-host-native-producer:
     if: github.event_name == 'workflow_dispatch' && inputs.host_only && inputs.target == 'darwin-arm64'
-    name: Selected native producer (darwin-arm64)
-    runs-on: blacksmith-12vcpu-macos-15
-    timeout-minutes: 30
-    strategy:
-      matrix:
-        include:
-          - runner: blacksmith-12vcpu-macos-15
-            target: darwin-arm64
-            msvc_arch: amd64
-    env: *native-host-env
-    steps: *native-host-steps
+    name: Temporary SSR integration observation only
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CARGO_BUILD_JOBS: "2"
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with: { node-version-file: "package.json", package-manager-cache: false }
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with: { toolchain: "1.100.0" }
+      - uses: ./.github/actions/setup-wild-http-recovery
+        with: { wild-version: "0.9.0" }
+      - name: Record source custody and install the isolated public Vue oracle
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/ssr-integration-capture" "$RUNNER_TEMP/ssr-integration-oracle"
+          uname -a > "$RUNNER_TEMP/ssr-integration-capture/runner.txt"
+          rustc -Vv > "$RUNNER_TEMP/ssr-integration-capture/toolchain.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/ssr-integration-capture/source-sha.txt"
+          git rev-parse 'HEAD^{tree}' > "$RUNNER_TEMP/ssr-integration-capture/source-tree.txt"
+          git status --porcelain > "$RUNNER_TEMP/ssr-integration-capture/status-before.txt"
+          sha256sum crates/vize_atelier_ssr/src/codegen/element/plain.rs crates/vize_atelier_ssr/src/l4/emit/element.rs crates/vize_atelier_sfc/tests/dev_comment_hydration.rs crates/vize_atelier_sfc/tests/ssr_slot_scope.rs crates/vize_atelier_sfc/tests/nuxt_page_meta_dependencies.rs tests/tooling/support/dev-comment-hydration.mjs > "$RUNNER_TEMP/ssr-integration-capture/source-files.sha256"
+          npm install --prefix "$RUNNER_TEMP/ssr-integration-oracle" --no-audit --no-fund vue@3.5.45 @vue/compiler-sfc@3.5.45 @vue/server-renderer@3.5.45 happy-dom@21.0.4
+          test ! -e node_modules
+          test ! -e npm/ui/node_modules
+          ln -s "$RUNNER_TEMP/ssr-integration-oracle/node_modules" node_modules
+          ln -s "$RUNNER_TEMP/ssr-integration-oracle/node_modules" npm/ui/node_modules
+          cp "$RUNNER_TEMP/ssr-integration-oracle/package-lock.json" "$RUNNER_TEMP/ssr-integration-capture/oracle.package-lock.json"
+      - name: Capture complete source-built modules, raw Vue HTML and hydration
+        shell: bash
+        env:
+          VIZE_CAPTURE_DIR: ${{ runner.temp }}/ssr-integration-capture
+        run: |
+          set +e
+          cargo test --locked --profile ci -p vize_atelier_ssr --features legacy-differential --test slot_scope_id -- --nocapture > "$VIZE_CAPTURE_DIR/slot.tests.log" 2>&1
+          slot_status=$?
+          cargo test --locked --profile ci --no-fail-fast -p vize_atelier_sfc --features legacy-differential,vize_atelier_ssr/legacy-differential --test dev_comment_hydration --test nuxt_page_meta_dependencies --test ssr_slot_scope -- --nocapture > "$VIZE_CAPTURE_DIR/sfc.tests.log" 2>&1
+          sfc_status=$?
+          INSTA_UPDATE=always cargo test --locked --profile ci -p vize_atelier_jsx --test vapor_ssr -- --nocapture > "$VIZE_CAPTURE_DIR/jsx.tests.log" 2>&1
+          jsx_status=$?
+          printf '%s\n' "$slot_status" > "$VIZE_CAPTURE_DIR/slot.status.txt"
+          printf '%s\n' "$sfc_status" > "$VIZE_CAPTURE_DIR/sfc.status.txt"
+          printf '%s\n' "$jsx_status" > "$VIZE_CAPTURE_DIR/jsx.status.txt"
+          git diff --binary -- crates/vize_atelier_jsx/tests/snapshots > "$VIZE_CAPTURE_DIR/generated-goldens.patch"
+          git diff --name-only > "$VIZE_CAPTURE_DIR/generated-files.txt"
+          if [ "$slot_status" -ne 0 ]; then exit "$slot_status"; fi
+          if [ "$sfc_status" -ne 0 ]; then exit "$sfc_status"; fi
+          exit "$jsx_status"
+      - name: Preserve observations even when historical expectations fail
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: ssr-integration-capture-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ssr-integration-capture/
+          if-no-files-found: error
+          retention-days: 7

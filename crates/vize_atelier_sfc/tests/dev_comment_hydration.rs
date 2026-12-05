@@ -131,6 +131,12 @@ fn source_built_development_ssr_hydration_keeps_each_groups_images() {
             })
         })
         .collect();
+    std::fs::write(
+        Path::new(&std::env::var("VIZE_CAPTURE_DIR").expect("capture directory"))
+            .join("dev-comment.inputs.json"),
+        serde_json::to_vec(&cases).expect("capture complete modules"),
+    )
+    .expect("retain original source-built cases");
     let mut child = Command::new("node")
         .arg(
             Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -149,6 +155,12 @@ fn source_built_development_ssr_hydration_keeps_each_groups_images() {
         .write_all(&serde_json::to_vec(&cases).expect("complete modules"))
         .expect("send complete compiler outputs");
     let output = child.wait_with_output().expect("hydration completed");
+    std::fs::write(
+        Path::new(&std::env::var("VIZE_CAPTURE_DIR").expect("capture directory"))
+            .join("dev-comment.runtime.json"),
+        &output.stdout,
+    )
+    .expect("retain runtime observations");
     assert!(
         output.status.success(),
         "{}\n{}",
