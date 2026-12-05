@@ -326,6 +326,22 @@ export function verifyDocsWasmConsumers(root) {
       }
       if (step.uses.startsWith(".")) {
         if (
+          file === ".github/workflows/08-rspack.yml" &&
+          job === "tsrx-no-map" &&
+          step.uses === "./head/.github/actions/setup-wild-http-recovery"
+        ) {
+          assert.deepEqual(
+            step,
+            {
+              uses: "./head/.github/actions/setup-wild-http-recovery",
+              with: { "wild-version": "0.9.0" },
+            },
+            "TSRX observer recovery step changed",
+          );
+          assert(source.has(".github/actions/setup-wild-http-recovery/action.yml"));
+          continue;
+        }
+        if (
           file === ".github/workflows/07-upstream-style-products.yml" &&
           job === "products" &&
           step.uses === "./source/.github/actions/setup-wild-http-recovery"

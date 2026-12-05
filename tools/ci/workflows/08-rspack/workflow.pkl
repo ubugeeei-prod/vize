@@ -3,18 +3,38 @@ import "../../lib/Actions.pkl" as ci
 name = "Rspack SFC HMR"
 
 on {
-  workflow_dispatch = null
+  workflow_dispatch {
+    inputs {
+      base_sha {
+        description = "Exact baseline commit for the optional paired TSRX NoMap observer"
+        required = false
+        type = "string"
+        ["default"] = ""
+      }
+    }
+  }
   pull_request {
     paths = new Listing {
       ".github/workflows/08-rspack.yml"
-      "tools/ci/workflows/08-rspack/scripts/**"
+      "tools/ci/workflows/08-rspack/**"
       "npm/builder/rspack/**"
       "npm/builder/shared/**"
+      "npm/builder/vite/src/plugin/tsrx.ts"
+      "npm/builder/unplugin/src/tsrx.ts"
       "npm/native/**"
       "crates/vize_atelier_sfc/**"
       "crates/vize_vitrine/src/napi/sfc/**"
+      "crates/vize_vitrine/src/napi/tsrx.rs"
+      "crates/vize_vitrine/src/napi/tsrx/**"
+      "crates/vize/src/commands/build/runner/compile/tsrx.rs"
+      "davinci/vize_l4/**"
+      "tests/_fixtures/tsrx/**"
+      "tests/tooling/tsrx-mount.test.ts"
+      "tests/tooling/tsrx-oracle/**"
+      "tests/tooling/jsx-vapor-oracle/**"
+      "tools/benchmarks/scripts/tsrx-no-map*"
+      "tools/benchmarks/scripts/content-mapper-normalize-alloc.rs.txt"
       "crates/vize_croquis/src/sfc/**"
-      "tools/ci/workflows/08-rspack/jobs/**"
     }
   }
 }
@@ -72,4 +92,5 @@ jobs {
   }
 
   `source-ranges` = import("jobs/source-ranges.pkl")
+  `tsrx-no-map` = import("jobs/tsrx-no-map.pkl")
 }

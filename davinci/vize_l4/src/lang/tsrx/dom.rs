@@ -88,6 +88,8 @@ pub(super) fn module<'a>(
         let code = emit.code.as_str();
         let sections = emit.sections;
         let mut render = String::from("(_ctx, _cache) => {");
+        #[cfg(target_pointer_width = "64")]
+        crate::targets::dom::render_capacity::reserve(&mut render, code, &sections);
         render.push_str(
             code.get(sections.assets_start..sections.assets_end)
                 .unwrap_or_default(),
@@ -335,4 +337,157 @@ fn body(
 
 fn slice(source: &str, start: u32, end: u32) -> &str {
     source.get(start as usize..end as usize).unwrap_or_default()
+}
+
+pub(super) use mapped::module as mapped_module;
+
+mod mapped {
+    //! Optional component assembly uses the shared finite-span writer. The
+    //! ordinary String assembly above retains its independent call graph.
+
+    use alloc::vec::Vec;
+    use vize_l0::pass::NoObserver;
+    use vize_l0::{Allocator, Span};
+    use vize_l1::markup::tsrx::TsrxModule;
+    use vize_l1_to_l2::pass::{TransformProfile, run_transform_with_profile};
+    use vize_l1_to_l2::{LegacyCaps, Lowered};
+    use vize_l2::lang::tsrx::TsrxL2Templates;
+
+    use super::super::component;
+    use super::super::names::Names;
+    use super::super::{Compiled, EmitIssue, Failure};
+    use crate::targets::dom::artifact::{DomEmitMode, DomEmitOptions, RuntimeHelpers};
+
+    use super::{GENERATED, bindings};
+    use crate::targets::dom::artifact::emit_dom_recorded_with_options;
+    use crate::write::document::partial::Mapped;
+
+    #[cold]
+    #[inline(never)]
+    pub(in super::super) fn module<'a>(
+        allocator: &'a Allocator,
+        module: &'a TsrxModule<'a>,
+        artifacts: TsrxL2Templates<'a>,
+        filename: &str,
+    ) -> Result<Compiled, Failure> {
+        let mapped = assemble(allocator, module, artifacts)?;
+        let source = module.program().source_text;
+        let document = mapped.finish(source);
+        let map = document.partial_source_map(filename, source);
+        Ok(Compiled {
+            code: document.into_string(),
+            map: Some(map),
+        })
+    }
+
+    fn assemble<'a>(
+        allocator: &'a Allocator,
+        module: &'a TsrxModule<'a>,
+        artifacts: TsrxL2Templates<'a>,
+    ) -> Result<Mapped, Failure> {
+        let source = module.program().source_text;
+        let fail = |issue: EmitIssue, span: Span| Failure::emit(issue, span);
+        let components = component::collect(module, artifacts.regions())
+            .map_err(|(issue, span)| fail(issue, span))?;
+        let mut helpers = RuntimeHelpers::default();
+        let mut renders = Vec::with_capacity(components.len());
+        for (component, region) in components.iter().zip(artifacts.into_regions()) {
+            if component.region.span != region.span() {
+                return Err(fail(EmitIssue::OutsideComponent, region.span()));
+            }
+            let names = Names::of_component(module, component);
+            if component.render().is_none() {
+                return Err(fail(EmitIssue::NoRender, component.region.span));
+            }
+            let table = bindings(&names, &component.props);
+            let mut lowered = Lowered {
+                allocator,
+                op_count: region.artifact().node_count(),
+                artifact: region.into_artifact().into_parts(),
+                diagnostics: Vec::new(),
+                consumed_expressions: Vec::new(),
+                caps: LegacyCaps::VUE3,
+            };
+            let facts = run_transform_with_profile(
+                &mut lowered,
+                &mut NoObserver,
+                TransformProfile::DEFAULT
+                    .without_static_analysis()
+                    .without_complexity_analysis(),
+            );
+            let emission = emit_dom_recorded_with_options(
+                &lowered,
+                &facts,
+                &DomEmitOptions {
+                    mode: DomEmitMode::Module,
+                    prefix_identifiers: true,
+                    hoist_static: false,
+                    inline: true,
+                    component_name: Some(component.name),
+                    bindings: Some(&table),
+                    // Markup expressions are TypeScript; without the feature the
+                    // emitter refuses the ones that are not JavaScript.
+                    is_ts: cfg!(feature = "typescript"),
+                    ..DomEmitOptions::DEFAULT
+                },
+            )
+            .map_err(|_| fail(EmitIssue::Dom, component.region.span))?;
+            let emit = &emission.emit;
+            // Module-level hoists would be lost; inline emission never makes them.
+            if emit.preamble.len() != emit.sections.imports_len {
+                return Err(fail(EmitIssue::Dom, component.region.span));
+            }
+            helpers = helpers.union(emit.helpers);
+            let render = crate::targets::dom::module_links::render_function(
+                &emit.code,
+                &emission.links,
+                emit.sections,
+            );
+            renders.push((names, render));
+        }
+        let mut used = Names::of_program(module.program());
+        used.extend(renders.iter().flat_map(|(names, _)| names.free()));
+        if used.iter().any(|name| {
+            GENERATED.contains(name) || helpers.imports().any(|(_, alias)| alias == *name)
+        }) {
+            return Err(fail(EmitIssue::GeneratedName, Span::new(0, 0)));
+        }
+
+        // A hashbang and the directive prologue stay first, so directives keep
+        // their meaning (#13131); the runtime import follows their line.
+        let mut cursor = component::map_prologue_end(module.program());
+        let mut out = Mapped::with_capacity(crate::targets::dom::module_links::module_capacity(
+            source,
+            cursor,
+            components.is_empty(),
+        ));
+        out.copy(source, Span::new(0, cursor));
+        if cursor > 0 && !out.as_str().ends_with('\n') {
+            out.push('\n');
+        }
+        out.push_str(crate::targets::dom::module_links::IMPORT_HEAD);
+        if components
+            .iter()
+            .any(|component| component.props.rest().is_some())
+        {
+            out.push_str(", useAttrs as _useAttrs");
+        }
+        for (name, alias) in helpers.imports() {
+            out.push_str(", ");
+            out.push_str(name);
+            out.push_str(" as ");
+            out.push_str(alias);
+        }
+        out.push_str(crate::targets::dom::module_links::IMPORT_TAIL);
+        for (component, (names, render)) in components.iter().zip(&renders) {
+            out.copy(source, Span::new(cursor, component.span.start));
+            let linked = component
+                .linked(module.program(), names)
+                .ok_or_else(|| fail(EmitIssue::NoRender, component.region.span))?;
+            crate::targets::dom::module_links::write_component(&mut out, source, &linked, render);
+            cursor = component.span.end;
+        }
+        out.copy(source, Span::new(cursor, source.len() as u32));
+        Ok(out)
+    }
 }

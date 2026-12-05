@@ -224,6 +224,8 @@ fn encode_mappings(segments: &[ResolvedSegment]) -> String {
 mod vlq;
 use vlq::encode_vlq;
 
+mod partial;
+
 #[cfg(test)]
 mod tests;
 

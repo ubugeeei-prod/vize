@@ -423,3 +423,57 @@ for (const [name, separator] of [
     assert.throws(() => verifyDocsWasmConsumers(directory), /reviewed command producer changed/);
   });
 }
+
+const tsrxWorkflow = ".github/workflows/08-rspack.yml";
+const tsrxRecovery = "./head/.github/actions/setup-wild-http-recovery";
+
+void test("the exact TSRX recovery action introduces no Docs WASM or NAPI cache role", (t) => {
+  const directory = fixture(t);
+  const accepted = verifyDocsWasmConsumers(directory);
+  edit(directory, tsrxWorkflow, (document) => {
+    delete document.jobs["tsrx-no-map"];
+  });
+  assert.deepEqual(verifyDocsWasmConsumers(directory), accepted);
+});
+
+void test("TSRX recovery refuses changed metadata and foreign workflow or job owners", (t) => {
+  for (const patch of [
+    { with: { "wild-version": "0.9.1" } },
+    { if: "always()" },
+    { env: { EXTRA: "1" } },
+    { "continue-on-error": true },
+  ]) {
+    const directory = fixture(t);
+    edit(directory, tsrxWorkflow, (document) => {
+      const step = document.jobs["tsrx-no-map"].steps.find((item) => item.uses === tsrxRecovery);
+      assert.ok(step);
+      Object.assign(step, patch);
+    });
+    assert.throws(() => verifyDocsWasmConsumers(directory), /TSRX observer recovery step changed/);
+  }
+  for (const foreign of ["workflow", "job"]) {
+    const directory = fixture(t);
+    edit(directory, tsrxWorkflow, (document) => {
+      const job = document.jobs["tsrx-no-map"];
+      delete document.jobs["tsrx-no-map"];
+      if (foreign === "job") document.jobs.unreviewed = job;
+      else
+        writeFileSync(
+          join(directory, ".github/workflows/foreign-tsrx.yml"),
+          stringify({ jobs: { "tsrx-no-map": job } }),
+        );
+    });
+    assert.throws(
+      () => verifyDocsWasmConsumers(directory),
+      /unreviewed local cache consumer action/,
+    );
+  }
+});
+
+void test("the TSRX role still scans the canonical recovery action metadata", (t) => {
+  const directory = fixture(t);
+  edit(directory, ".github/actions/setup-wild-http-recovery/action.yml", (document) => {
+    document.runs.steps.push({ uses: "./unreviewed-recovery-action" });
+  });
+  assert.throws(() => verifyDocsWasmConsumers(directory), /unreviewed local cache consumer action/);
+});

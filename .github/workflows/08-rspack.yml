@@ -4,17 +4,34 @@ name: Rspack SFC HMR
 
 on:
   workflow_dispatch:
+    inputs:
+      base_sha:
+        description: Exact baseline commit for the optional paired TSRX NoMap observer
+        required: false
+        type: string
+        default: ""
   pull_request:
     paths:
       - ".github/workflows/08-rspack.yml"
-      - "tools/ci/workflows/08-rspack/scripts/**"
+      - tools/ci/workflows/08-rspack/**
       - "npm/builder/rspack/**"
       - "npm/builder/shared/**"
+      - npm/builder/vite/src/plugin/tsrx.ts
+      - npm/builder/unplugin/src/tsrx.ts
       - "npm/native/**"
       - "crates/vize_atelier_sfc/**"
       - "crates/vize_vitrine/src/napi/sfc/**"
+      - crates/vize_vitrine/src/napi/tsrx.rs
+      - crates/vize_vitrine/src/napi/tsrx/**
+      - crates/vize/src/commands/build/runner/compile/tsrx.rs
+      - davinci/vize_l4/**
+      - tests/_fixtures/tsrx/**
+      - tests/tooling/tsrx-mount.test.ts
+      - tests/tooling/tsrx-oracle/**
+      - tests/tooling/jsx-vapor-oracle/**
+      - tools/benchmarks/scripts/tsrx-no-map*
+      - tools/benchmarks/scripts/content-mapper-normalize-alloc.rs.txt
       - "crates/vize_croquis/src/sfc/**"
-      - tools/ci/workflows/08-rspack/jobs/**
 
 permissions: { contents: read }
 
@@ -96,8 +113,67 @@ jobs:
           cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
       - uses: ./.github/actions/setup-rust-script
       - name: Install the locked adapter and native dependencies
-        run: vp install --frozen-lockfile --prefer-offline --filter '@vizejs/rspack-plugin...' --filter '@vizejs/builder-shared...' --filter '@vizejs/native...'
+        run: . "${{ env.VIZE_CI_FILES }}/src-ranges-install-locked-dependencies.sh"
+      - name: Retain TSRX Rust capabilities, maps, mounted bytes and erasure
+        run: . "${{ env.VIZE_CI_FILES }}/src-ranges-test-tsrx-rust-boundaries.sh"
       - name: Prepare the exact source native image
         run: . "${{ env.VIZE_CI_FILES }}/src-ranges-prepare-the-exact-source-native-image.sh"
       - name: Retain original src boundaries, complete modules and source maps
         run: . "${{ env.VIZE_CI_FILES }}/src-ranges-retain-original-src-boundaries-complete-modules-and-source-maps.sh"
+      - name: Compose TSRX maps through the dist loader, SWC and standard devtool
+        run: . "${{ env.VIZE_CI_FILES }}/src-ranges-test-tsrx-dist-loader.sh"
+      - name: Retain the pinned TSRX mounted runtime oracle
+        run: node --test tests/tooling/tsrx-mount.test.ts
+  tsrx-no-map:
+    name: Paired TSRX NoMap observations
+    if: ${{ github.event_name == 'pull_request' || inputs.base_sha != '' }}
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 20
+    env:
+      NOMAP_BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
+      NOMAP_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      CARGO_INCREMENTAL: "0"
+      CARGO_BUILD_JOBS: "24"
+      RUSTUP_TOOLCHAIN: 1.100.0
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - name: Check out the immutable candidate and measurement source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ env.NOMAP_HEAD_SHA }}
+          path: head
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check out the exact baseline
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ env.NOMAP_BASE_SHA }}
+          path: base
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: 1.100.0
+      - uses: ./head/.github/actions/setup-wild-http-recovery
+        with:
+          wild-version: 0.9.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24.14.0
+      - name: Reject missing allocation evidence and preserve regression verdicts
+        run: node --test head/tools/benchmarks/scripts/tsrx-no-map-observation.test.ts
+      - name: Measure identical whole-compile inputs, native allocations and observer sizes
+        run: node head/tools/benchmarks/scripts/tsrx-no-map-observation.ts base head "$RUNNER_TEMP/tsrx-no-map"
+      - name: Retain raw samples, exact outputs, counters and build receipts
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: tsrx-no-map-${{ env.NOMAP_HEAD_SHA }}-${{ github.run_attempt }}
+          path: |-
+            ${{ runner.temp }}/tsrx-no-map/report.json
+            ${{ runner.temp }}/tsrx-no-map/summary.md
+            ${{ runner.temp }}/tsrx-no-map/inputs.json
+            ${{ runner.temp }}/tsrx-no-map/raw/
+            ${{ runner.temp }}/tsrx-no-map/*-latency
+            ${{ runner.temp }}/tsrx-no-map/*-allocations
+          if-no-files-found: warn
+          retention-days: 30

@@ -50,6 +50,22 @@ fn a_compiled_module_is_the_compile_entry_output() {
 }
 
 #[test]
+fn authored_dom_map_crosses_the_napi_boundary_without_changing_code() {
+    let plain = compile_tsrx_impl(BADGE, options(Some("dom"), false));
+    let mut requested = options(Some("dom"), false);
+    requested.source_map = Some(true);
+    let mapped = compile_tsrx_impl(BADGE, requested);
+    assert_eq!(mapped.errors, []);
+    assert_eq!(mapped.code, plain.code);
+    assert_eq!(plain.map, None);
+    let map: serde_json::Value = serde_json::from_str(mapped.map.as_deref().unwrap()).unwrap();
+    assert_eq!(map["version"], 3);
+    assert_eq!(map["sources"], serde_json::json!(["/src/Badge.tsrx"]));
+    assert_eq!(map["sourcesContent"], serde_json::json!([BADGE]));
+    assert!(!map["mappings"].as_str().unwrap().is_empty());
+}
+
+#[test]
 fn a_refused_module_has_every_diagnostic_and_no_code() {
     let source = include_str!("../../../../../tests/_fixtures/tsrx/errors/code-block-return.tsrx");
     let result = compile_tsrx_impl(source, TsrxCompileOptionsNapi::default());

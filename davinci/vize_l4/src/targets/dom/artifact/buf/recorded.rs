@@ -183,3 +183,99 @@ fn shifted(mut link: SpanLink, map: impl Fn(u32) -> u32) -> SpanLink {
     link.generated = Span::new(map(link.generated.start), map(link.generated.end));
     link
 }
+
+/// The partial module map's token-only sink. Its policy is a type constant;
+/// the ordinary recording sink retains its original state and operations.
+#[derive(Debug, Default, Clone)]
+#[repr(transparent)]
+pub(in crate::targets::dom::artifact) struct AuthoredRecorded(DomRecorded);
+
+impl AuthoredRecorded {
+    pub(in crate::targets::dom::artifact) fn into_parts(
+        self,
+    ) -> (Recorded, StdVec<(usize, SpanLink)>) {
+        (self.0.links, self.0.composed)
+    }
+}
+
+impl LinkSink for AuthoredRecorded {
+    const RECORDING: bool = true;
+
+    #[inline]
+    fn record(&mut self, generated: Span, authored: Span, name: Option<&str>) {
+        self.0.record(generated, authored, name);
+    }
+
+    #[inline]
+    fn append(&mut self, other: Self, base: u32) {
+        self.0.append(other.0, base);
+    }
+
+    #[inline]
+    fn into_document(self, text: vize_l0::String) -> crate::write::EmitDocument {
+        self.0.into_document(text)
+    }
+}
+
+impl DomLinks for AuthoredRecorded {
+    type At = Option<Span>;
+    const AUTHORED_TOKENS_ONLY: bool = true;
+
+    #[inline]
+    fn at(span: impl FnOnce() -> Span) -> Option<Span> {
+        DomRecorded::at(span)
+    }
+
+    #[inline]
+    fn unauthored() -> Option<Span> {
+        DomRecorded::unauthored()
+    }
+
+    #[inline]
+    fn span(at: Option<Span>) -> Option<Span> {
+        DomRecorded::span(at)
+    }
+
+    #[inline]
+    fn mark(&self) -> (usize, usize) {
+        self.0.mark()
+    }
+
+    #[inline]
+    fn split_off(&mut self, mark: (usize, usize), base: u32) -> Self {
+        Self(self.0.split_off(mark, base))
+    }
+
+    #[inline]
+    fn remap(&mut self, map: impl Fn(u32) -> u32) {
+        self.0.remap(map);
+    }
+
+    #[inline]
+    fn push(&mut self, link: SpanLink) {
+        self.0.push(link);
+    }
+
+    #[inline]
+    fn note(&mut self, text: &str, authored: Span) {
+        self.0.note(text, authored);
+    }
+
+    #[inline]
+    fn noted(&self, text: &str) -> Option<Span> {
+        self.0.noted(text)
+    }
+
+    #[inline]
+    fn set_quiet_static(&mut self, quiet: bool) -> bool {
+        self.0.set_quiet_static(quiet)
+    }
+
+    #[inline]
+    fn quiet_static(&self) -> bool {
+        self.0.quiet_static()
+    }
+
+    #[inline]
+    fn push_composed(&mut self, _link: SpanLink) {}
+}

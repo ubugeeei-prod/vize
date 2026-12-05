@@ -1,6 +1,9 @@
 //! The helper preamble: the function-mode destructure or the module-mode
 //! import, then the hoist block.
 
+#[cfg(target_pointer_width = "64")]
+mod capacity;
+
 use vize_l0::{String, ToCompactString};
 
 use super::super::options::{DomEmitMode, DomEmitOptions};
@@ -27,6 +30,11 @@ impl Buf {
         if listed.is_empty() {
             return (String::default(), 0);
         }
+        #[cfg(target_pointer_width = "64")]
+        let mut preamble = String::with_capacity(
+            capacity::preamble(&listed, &self.hoists, options).unwrap_or_default(),
+        );
+        #[cfg(not(target_pointer_width = "64"))]
         let mut preamble = String::default();
         match options.mode {
             DomEmitMode::Function => {

@@ -283,3 +283,162 @@ impl<'a> Visit<'a> for Returns {
 fn span(span: oxc_span::Span) -> Span {
     Span::new(span.start, span.end)
 }
+
+/// Key origins come from the accepted parameter AST, never a textual search.
+pub(super) fn prop_key(component: &Component<'_>, index: usize, key: &str) -> Option<Span> {
+    use oxc_ast::ast::{BindingPattern, PropertyKey};
+    let param = component.params.items.first()?;
+    let BindingPattern::ObjectPattern(pattern) = &param.pattern else {
+        return None;
+    };
+    match &pattern.properties.get(index)?.key {
+        PropertyKey::StaticIdentifier(id) if id.name == key => {
+            Some(Span::new(id.span.start, id.span.end))
+        }
+        _ => None,
+    }
+}
+
+pub(super) fn rest_origin(component: &Component<'_>) -> Option<Span> {
+    use oxc_ast::ast::BindingPattern;
+    let param = component.params.items.first()?;
+    let BindingPattern::ObjectPattern(pattern) = &param.pattern else {
+        return None;
+    };
+    match pattern.rest.as_ref().map(|rest| &rest.argument) {
+        Some(BindingPattern::BindingIdentifier(id)) => Some(Span::new(id.span.start, id.span.end)),
+        _ => None,
+    }
+}
+
+pub(super) fn name_origin<'a>(
+    program: &'a oxc_ast::ast::Program<'a>,
+    component: &Component<'_>,
+) -> Option<Span> {
+    use oxc_ast::ast::{Declaration, ExportDefaultDeclarationKind, Statement};
+    program.body.iter().find_map(|statement| {
+        let function = match statement {
+            Statement::FunctionDeclaration(function) => function,
+            Statement::ExportNamedDeclaration(export) => match &export.declaration {
+                Some(Declaration::FunctionDeclaration(function)) => function,
+                _ => return None,
+            },
+            Statement::ExportDefaultDeclaration(export) => match &export.declaration {
+                ExportDefaultDeclarationKind::FunctionDeclaration(function) => function,
+                _ => return None,
+            },
+            _ => return None,
+        };
+        if function.span.start != component.span.start {
+            return None;
+        }
+        let id = function.id.as_ref()?;
+        if id.name != component.name {
+            return None;
+        }
+        Some(Span::new(id.span.start, id.span.end))
+    })
+}
+
+impl<'a> Component<'a> {
+    /// Prepare only requested authored links from this retained declaration owner.
+    #[cold]
+    pub(super) fn linked(
+        &self,
+        program: &'a oxc_ast::ast::Program<'a>,
+        names: &super::names::Names<'a>,
+    ) -> Option<crate::targets::dom::module_links::LinkedComponent<'a>> {
+        use crate::targets::dom::module_links::{
+            LinkedComponent, LinkedProp, LinkedPropOptions, LinkedRead,
+        };
+        let region = self.region.span;
+        let (rendered, body) = match self.body {
+            None => (
+                self.render()?.span(),
+                Span::new(region.start + 1, region.end),
+            ),
+            Some(_) => (region, Span::new(self.tail.end, self.span.end)),
+        };
+        let prop = |index, key: &'a str, options: Option<&super::props::Options<'a>>| LinkedProp {
+            key,
+            origin: prop_key(self, index, key),
+            options: options.map(|options| LinkedPropOptions {
+                required: options.required,
+                type_: options.type_,
+                default: options.default,
+                factory: options.factory,
+                skip_factory: options.skip_factory,
+            }),
+        };
+        let props = match &self.props {
+            Props::None => Vec::new(),
+            Props::Destructured { props, .. } => props
+                .iter()
+                .enumerate()
+                .map(|(index, entry)| prop(index, entry.key, entry.options.as_ref()))
+                .collect(),
+            Props::Identifier { keys } => keys
+                .iter()
+                .enumerate()
+                .map(|(index, key)| prop(index, key, None))
+                .collect(),
+        };
+        let mut reads: Vec<_> = names
+            .reads
+            .iter()
+            .filter(|read| read.setup && !read.shadowed)
+            .filter_map(|read| {
+                Some(LinkedRead {
+                    span: read.span,
+                    name: read.name,
+                    key: self.props.local(read.name)?.key,
+                    shorthand: read.use_ == super::names::Use::Shorthand,
+                })
+            })
+            .collect();
+        reads.sort_by_key(|read| read.span.start);
+        Some(LinkedComponent {
+            name: self.name,
+            name_origin: name_origin(program, self),
+            declare: self.form == Form::Declaration,
+            terminate: self.form != Form::Initializer,
+            head: self.head,
+            params: span(self.params.span),
+            props_parameter: match self.props {
+                Props::Destructured { param, .. } => Some(param),
+                _ => None,
+            },
+            tail: self.tail,
+            body,
+            rendered,
+            return_render: self.body.is_none(),
+            rest: self.props.rest().map(|rest| (rest, rest_origin(self))),
+            props,
+            reads,
+        })
+    }
+}
+
+/// Where the line of the hashbang or the last directive ends (after its
+/// line break, unless a statement starts on that line), or 0.
+/// Kept local so the plain reader retains its original single caller.
+pub(super) fn map_prologue_end(program: &oxc_ast::ast::Program<'_>) -> u32 {
+    let end = program
+        .directives
+        .last()
+        .map(|directive| directive.span.end)
+        .or(program.hashbang.as_ref().map(|hashbang| hashbang.span.end))
+        .unwrap_or(0);
+    if end == 0 {
+        return 0;
+    }
+    let rest = program.source_text.get(end as usize..).unwrap_or_default();
+    let line = match rest.find('\n') {
+        Some(line) => end + line as u32 + 1,
+        None => program.source_text.len() as u32,
+    };
+    match program.body.first() {
+        Some(first) if oxc_span::GetSpan::span(first).start < line => end,
+        _ => line,
+    }
+}

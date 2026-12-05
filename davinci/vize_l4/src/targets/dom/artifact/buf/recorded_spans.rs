@@ -104,8 +104,8 @@ fn table_spans<'a>(authored: &'a str, emitted: &str) -> Option<Vec<RewrittenIden
                 at.first().is_some_and(|byte| starts_token(*byte))
                     && tokens().any(|t| {
                         k + t.len() <= inserted
-                            && at.starts_with(t)
                             && cell(&feasible, i * width + k + t.len())
+                            && at.starts_with(t)
                     })
             };
             let value = keeps || ends || inserts();
@@ -128,7 +128,7 @@ fn table_spans<'a>(authored: &'a str, emitted: &str) -> Option<Vec<RewrittenIden
         let at = output.get(i + k..).unwrap_or_default();
         // A feasible state always keeps a byte or inserts a token.
         let token = tokens().find(|t| {
-            k + t.len() <= inserted && at.starts_with(t) && cell(&feasible, i * width + k + t.len())
+            k + t.len() <= inserted && cell(&feasible, i * width + k + t.len()) && at.starts_with(t)
         })?;
         let is_prefix = PREFIXES.iter().any(|p| p.as_bytes() == token);
         let name = identifier_at(authored, i);

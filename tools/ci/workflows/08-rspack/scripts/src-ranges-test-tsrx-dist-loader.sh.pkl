@@ -1,0 +1,9 @@
+amends "../../../lib/ShellScript.pkl"
+
+interpreter = "bash"
+
+commands {
+  module.strictMode
+  #"vp run --filter @vizejs/rspack-plugin build"#
+  #"node npm/native/scripts/test-preparation.mjs node --test npm/builder/rspack/src/tsrx.test.ts"#
+}
