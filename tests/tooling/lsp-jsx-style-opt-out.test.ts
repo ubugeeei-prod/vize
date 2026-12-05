@@ -41,7 +41,7 @@ test("opt-out authority rejects changed profiles inputs positions and whole resp
   for (const fixture of cases) {
     for (const data of [
       { ...fixture.data, id: "lsp/regression/foreign" },
-      { ...fixture.data, languageId: "vue" },
+      { ...fixture.data, languageId: "vue" as const },
       {
         ...fixture.data,
         initializationOptions: { ...fixture.data.initializationOptions, hover: false },
