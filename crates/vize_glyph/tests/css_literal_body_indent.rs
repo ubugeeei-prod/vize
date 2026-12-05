@@ -60,6 +60,23 @@ fn already_indented_code_rebases_program_lines_without_rebasing_strings() {
 }
 
 #[test]
+fn preserved_comments_rebase_code_without_rebasing_continued_values() {
+    let source = "<style>\n  a {\n    /* preserved ` */\n    content: \"a\\\nb\";\n  }\n</style>\n";
+    check(source, source, &indented());
+}
+
+#[test]
+fn declined_css_formatting_still_rebases_only_program_lines() {
+    let depth = vize_l1::css::nesting::MAX_CSS_NESTING_DEPTH + 1;
+    let opening = "(".repeat(depth);
+    let closing = ")".repeat(depth);
+    let source = vize_l0::cstr!(
+        "<style>\n  a {{\n    content: \"a\\\n    b\";\n    --deep: {opening}0{closing};\n  }}\n</style>\n"
+    );
+    check(&source, &source, &indented());
+}
+
+#[test]
 fn indentation_disabled_keeps_the_same_literal_value_and_fixed_point() {
     check(SOURCE, SOURCE, &FormatOptions::default());
 }
