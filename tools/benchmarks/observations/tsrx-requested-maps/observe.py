@@ -9,8 +9,8 @@ import subprocess
 import sys
 
 BASE = "889a511e97570e98689ecac9e625e33b81a6fdbe"
-HEAD = "672d7ef45ce3ce585748cf3bd45c4ec54112f48b"
-HEAD_TREE = "2a5f045ba5f169e59d4c1b72d3e9209cb986dca2"
+HEAD = "3838e7835178b41084763c0ed6df767e47dfea01"
+HEAD_TREE = "98c8189799e1722fcf44bf55cb54abf896673e1a"
 FIXTURE_HASH = "2a324c180b777e07aefd3426bf1ea709b163534c2beda3df3e3b52e59be815c8"
 INPUT_NAMES = [
     "components.tsrx", "mount/and.tsrx", "mount/attributes.tsrx", "mount/branches.tsrx",
@@ -40,6 +40,10 @@ CHANGED = [
     "davinci/vize_l4/src/targets/dom/artifact/links/static_tree.rs",
     "davinci/vize_l4/src/targets/dom/artifact/run.rs",
     "davinci/vize_l4/src/targets/dom/artifact/buf/recorded_spans.rs",
+    "davinci/vize_l4/src/targets/dom.rs",
+    "davinci/vize_l4/src/targets/dom/artifact/buf/preamble.rs",
+    "davinci/vize_l4/src/targets/dom/render_capacity.rs",
+    "davinci/vize_l4/src/targets/dom/artifact/buf/preamble/capacity.rs",
 ]
 SOURCES = [
     "davinci/vize_l0/src/string_builder/text_buf.rs",
@@ -56,6 +60,12 @@ SOURCES = [
     "davinci/vize_l4/src/targets/dom/artifact/buf/links.rs",
     "davinci/vize_l4/src/targets/dom/artifact/links/static_tree.rs",
     "davinci/vize_l4/src/targets/dom/artifact/buf/recorded_spans.rs",
+    "davinci/vize_l4/src/targets/dom.rs",
+    "davinci/vize_l4/src/targets/dom/artifact/buf/preamble.rs",
+]
+HEAD_SOURCES = [
+    "davinci/vize_l4/src/targets/dom/render_capacity.rs",
+    "davinci/vize_l4/src/targets/dom/artifact/buf/preamble/capacity.rs",
 ]
 
 ALLOCATOR = "tools/benchmarks/scripts/content-mapper-normalize-alloc.rs.txt"
@@ -170,13 +180,17 @@ def main():
         assert command(side + "-head", ["git", "-C", str(root), "rev-parse", "HEAD"]).decode().strip() == expected
         manifest[side + "Tree"] = command(side + "-tree", ["git", "-C", str(root), "rev-parse", "HEAD^{tree}"]).decode().strip()
         assert command(side + "-clean", ["git", "-C", str(root), "status", "--porcelain"]).strip() == b""
-        for index, filename in enumerate(SOURCES):
+        for index, filename in enumerate(SOURCES + (HEAD_SOURCES if side == "head" else [])):
             blob = command(f"{side}-source-{index:02}", ["git", "-C", str(root), "show", f"{expected}:{filename}"])
             assert blob == (root / filename).read_bytes()
             target = out / "sources" / side / filename
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(blob)
             manifest["sources"].append({"side": side, "path": filename, "sha256": sha(blob)})
+    manifest["baseAbsentSources"] = HEAD_SOURCES
+    for index, filename in enumerate(HEAD_SOURCES):
+        assert not command(f"base-capacity-absent-{index:02}", ["git", "-C", str(base), "ls-tree", "--name-only", BASE, "--", filename]).strip()
+        assert not (base / filename).exists() and not (base / filename).is_symlink()
     assert command("head-tree", ["git", "-C", str(head), "rev-parse", "HEAD^{tree}"]).decode().strip() == HEAD_TREE
     command("base-fetch", ["git", "-C", str(head), "fetch", "--depth=1", "origin", BASE])
     changed = command("source-diff", ["git", "-C", str(head), "diff", "--name-only", BASE, HEAD]).decode().splitlines()
@@ -246,6 +260,8 @@ def main():
     manifest["changedFunctionWitnessBeforeWindows"] = True
 
     def check_custody(phase):
+        for filename in HEAD_SOURCES:
+            assert not (base / filename).exists() and not (base / filename).is_symlink()
         assert command("driver-" + phase + "-head", ["git", "-C", str(driver_root), "rev-parse", "HEAD"]).decode().strip() == driver_sha
         for side, root in roots.items():
             expected = BASE if side == "base" else HEAD
