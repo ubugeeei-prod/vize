@@ -6,7 +6,9 @@ fn rendered_event_body_bounds_spare_heap_without_changing_code() {
     let allocator = vize_l0::Allocator::new();
     let emitted = super::super::emit_dom_source(
         &allocator,
+        // v-on-storage-synthetic:start
         r#"<button @keyup.capture.once.stop.prevent.enter.escape="handler"></button>"#,
+        // v-on-storage-synthetic:end
     )
     .expect("the event-modifier regression fixture emits");
 
