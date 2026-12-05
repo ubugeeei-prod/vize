@@ -1,7 +1,7 @@
 //! Source-order publication has an explicit and narrow factory boundary.
 
 use crate::Linter;
-use crate::context::LintContext;
+use crate::context::{LintContext, TemplateCommentDirectives};
 use crate::markup::{
     LintInput, MarkupContext, MarkupDocument, MarkupRule, MarkupRuleRequirements, MarkupTraversal,
 };
@@ -193,8 +193,15 @@ fn directive_markers_errors_and_repairs_keep_inventory_and_full_packets() {
         "{{ /* eslint-disable vue/no-template-key */ value }}<template key='a'/>",
         "<!-- @vize:ignore-start -->\n<template key='a'/>\n<!-- @vize:ignore-end --><template key='b'/>",
         "<main><template key='a' :key=><span></main></span>",
-        "<table><div><template key='a'/></div><tr><td><template key='b'/></td></tr></table>",
+        "<div><b><p>x</b></p></div><template key='positive-tail'></template>",
     ] {
+        let arena = Allocator::new();
+        let input = LintInput::lower(&arena, source);
+        assert!(
+            TemplateCommentDirectives::new(input.surface()).requires_callback_walk()
+                || !input.surface_errors().is_empty(),
+            "an actual owner must establish the refusal witness"
+        );
         let counts = Counts::default();
         let candidate = linter(true, true, 1, &counts);
         let expected = original(1).lint_template(source, "Ordered.vue");
@@ -207,6 +214,71 @@ fn directive_markers_errors_and_repairs_keep_inventory_and_full_packets() {
         assert_eq!(counts.lock().unwrap().len(), 1);
         assert!(counts.lock().unwrap()[0] > 0, "refused stream: {source}");
     }
+}
+
+#[test]
+fn vue_tables_without_repairs_retain_the_single_stream_and_complete_original_packets() {
+    let source =
+        "<table><div><template key='a'/></div><tr><td><template key='b'/></td></tr></table>";
+    let arena = Allocator::new();
+    let (_, authored, errors) = vize_l1::markup::parse_with_authored_diagnostics(&arena, source);
+    assert!(
+        authored.is_none(),
+        "Vue Template construction does not foster table children"
+    );
+    assert!(errors.is_empty());
+    let counts = Counts::default();
+    let actual = linter(true, true, 1, &counts).lint_template(source, "Ordered.vue");
+    let expected = original(1).lint_template(source, "Ordered.vue");
+    assert_eq!(vize_l0::cstr!("{actual:?}"), vize_l0::cstr!("{expected:?}"));
+    assert_eq!(*counts.lock().unwrap(), vec![0]);
+}
+
+#[test]
+fn an_actual_authored_repair_retains_inventory_and_complete_original_diagnostics() {
+    let source = "<p><div><template key='a'></template></div></p>";
+    let arena = Allocator::new();
+    let (_, authored, _) = vize_l1::markup::parse_in_dom_with_authored_diagnostics(&arena, source);
+    assert!(
+        authored.is_some(),
+        "the DOM owner repairs the optional p close"
+    );
+    let counts = Counts::default();
+    let candidate = linter(true, true, 1, &counts);
+    let input = LintInput::lower_in_dom(&arena, source);
+    assert!(!input.source_headers_have_original_shape());
+    // Exercise the private source-shape boundary with its real repaired owner.
+    // Public standalone HTML retains its separate Relief admission below.
+    let dispatch = |linter: &Linter| {
+        input.lint_template().with_compatibility_root(|root| {
+            let mut header = None;
+            let mut context = LintContext::new(&arena, source, "Repaired.vue");
+            context.enable_callback_order();
+            super::super::dispatch_template_rules(
+                linter,
+                &mut context,
+                super::super::Dispatch {
+                    root,
+                    l2: &input,
+                    header: &mut header,
+                    analysis: None,
+                    rules: super::super::RULES,
+                    rule_count: 1,
+                },
+            );
+            context.into_diagnostics()
+        })
+    };
+    let actual = dispatch(&candidate);
+    let expected = dispatch(&original(1));
+    assert!(
+        expected
+            .iter()
+            .any(|diagnostic| diagnostic.rule_name == "vue/no-template-key")
+    );
+    assert_eq!(vize_l0::cstr!("{actual:?}"), vize_l0::cstr!("{expected:?}"));
+    assert_eq!(counts.lock().unwrap().len(), 1);
+    assert!(counts.lock().unwrap()[0] > 0);
 }
 
 #[test]

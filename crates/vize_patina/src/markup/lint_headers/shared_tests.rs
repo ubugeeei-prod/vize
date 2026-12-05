@@ -51,6 +51,7 @@ fn siblings_ptr(found: Option<(&[SurfaceChild<'_>], bool)>) -> Option<(*const ()
 fn completed_headers_match_the_original_walk_and_full_directive_projection() {
     let mut ignored = 0;
     let mut verbatim = 0;
+    let mut frozen_headers = 0;
     for source in [
         "<main><template key='雪' :key='a' .key='b'/><template :[key]='c'/></main>",
         "<template v-for='x in xs' key='a'/><template v-for.[ key='b'/><template :key..='c'/>",
@@ -102,6 +103,10 @@ fn completed_headers_match_the_original_walk_and_full_directive_projection() {
                 };
                 expected_headers.push((std::ptr::from_ref(element), frozen));
             });
+            frozen_headers += expected_headers
+                .iter()
+                .filter(|(_, frozen)| *frozen)
+                .count();
             if let Some(entries) = indexed.completed_lint_headers() {
                 let headers: Vec<_> = entries
                     .iter()
@@ -141,8 +146,14 @@ fn completed_headers_match_the_original_walk_and_full_directive_projection() {
         "the DOM repeated-form fixture reaches ignored-start policy"
     );
     assert!(
-        verbatim > 0,
-        "the v-pre fixtures reach native verbatim policy"
+        frozen_headers > 0,
+        "the unchanged normal header query observes authored v-pre scopes"
+    );
+    // LintInput uses ordinary NamespaceSink projection, whose documented
+    // contract does not activate native v-pre lexical suppression.
+    assert_eq!(
+        verbatim, 0,
+        "ordinary source factory is not a native component witness"
     );
 }
 
@@ -171,4 +182,58 @@ fn refused_nonpartition_falls_back_to_the_complete_original_query_without_prefix
         actual, expected,
         "complete fallback retains exactly one finding per attribute in original walk order"
     );
+}
+
+#[test]
+fn native_component_verbatim_facts_match_the_unchanged_normal_header_query() {
+    let arena = Allocator::new();
+    let source = "<section v-pre><template key='one' :key='two'/><div><template key='three'/></div></section>";
+    let input = LintInput::lower(&arena, source);
+    // This separate actual owner enables lexical v-pre policy. Using its raw
+    // tree here proves this query only, and grants no product-route admission.
+    let parsed = vize_l1::markup::parse_component(&arena, source).expect("native component");
+    assert!(parsed.errors.is_empty());
+    assert!(parsed.unsupported.is_empty());
+    let ordinary = L2Markup::from_lowered(input.lowered(), &parsed.tree);
+    let indexed = L2Markup::from_lowered_with_lint_headers(input.lowered(), &parsed.tree);
+    let entries = indexed
+        .completed_lint_headers()
+        .expect("complete native header receipt");
+    assert!(
+        entries
+            .iter()
+            .any(|entry| entry.element.open.is_verbatim()
+                && entry.lint_header_frozen() == Some(true))
+    );
+    let original = MarkupDocument::from_l2(&ordinary, TemplateSyntax::Vue);
+    let document = MarkupDocument::from_l2(&indexed, TemplateSyntax::Vue);
+    let mut expected_headers = Vec::new();
+    original.walk_lint_headers(&mut |header| {
+        let HeaderInner::Surface {
+            element, frozen, ..
+        } = header.inner
+        else {
+            unreachable!()
+        };
+        expected_headers.push((std::ptr::from_ref(element), frozen));
+    });
+    let actual_headers: Vec<_> = entries
+        .iter()
+        .filter_map(|entry| {
+            entry
+                .lint_header_frozen()
+                .map(|frozen| (std::ptr::from_ref(entry.element), frozen))
+        })
+        .collect();
+    assert_eq!(actual_headers, expected_headers);
+    let expected = original_findings(&original);
+    assert_eq!(
+        expected.len(),
+        2,
+        "frozen literal keys remain, the bound spelling is literal"
+    );
+    let mut lint = LintContext::new(&arena, source, "Native.vue");
+    let mut actual = Vec::new();
+    document.walk_template_keys(&mut lint, &mut |_, range| actual.push(range));
+    assert_eq!(actual, expected);
 }
