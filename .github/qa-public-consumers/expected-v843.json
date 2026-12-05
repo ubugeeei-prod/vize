@@ -1,9 +1,9 @@
 {
   "schema": "vize.qa.public-consumer-expectations",
   "version": "0.843.0",
-  "sourceTagCommit": null,
-  "sourceParentCommit": null,
-  "note": "Preparation only. Exact candidate tag and qualified source parent remain unset; runner refuses installation until both are frozen. Assuming all listed merged fixes are included, the unchanged original17 cases yield14green/3known-red, plus the new independent13-control editor observation yields15green/3known-red across18 IDs. No publication or execution claim.",
+  "sourceTagCommit": "90939842b8f666ded4fad29d899bd85bfcf6e98c",
+  "sourceParentCommit": "a1312c9b4a3e10c3b3feee4cf4527d58aa9839f0",
+  "note": "Frozen v0.843.0 cut: candidate90939842b8f666ded4fad29d899bd85bfcf6e98c has sole parent a1312c9b4a3e10c3b3feee4cf4527d58aa9839f0 with successful exact-source Check.18cases expect15green/3known-red. Linter35 merged after the cut, so original4-file baseline remains; mapper36/41 also remain known-red. Public exact-version graph and VSIX visibility must be confirmed before consumer dispatch; runtime independently checks source and artifact identities.",
   "cases": {
     "compiler-14438": {
       "state": "fixed-green",
@@ -242,10 +242,18 @@
     ]
   },
   "sourceQualification": {
-    "state": "Candidate/source still unfrozen; assumes the later qualified Vite34 and editor14456 merges are included.",
-    "observedSource": "143d27cf4b7f5bab6ee25a65b999d76d86fd31fa",
-    "observedCheckRun": 47476873497,
-    "mergedFixPrs": [
+    "state": "frozen",
+    "observedAt": "2026-12-05T04:34:39.251083+00:00",
+    "source": "a1312c9b4a3e10c3b3feee4cf4527d58aa9839f0",
+    "candidate": "90939842b8f666ded4fad29d899bd85bfcf6e98c",
+    "sourceCheck": {
+      "run": 47477505431,
+      "headSha": "a1312c9b4a3e10c3b3feee4cf4527d58aa9839f0",
+      "conclusion": "success",
+      "url": "https://github.com/ubugeeei-prod/vize/actions/runs/47477505431"
+    },
+    "officialReleaseRun": 47477722220,
+    "qualifiedIncludedPrs": [
       14431,
       14433,
       14428,
@@ -258,15 +266,10 @@
       14434,
       14456
     ],
-    "laterMergedFixes": [
-      {
-        "pr": 14434,
-        "mergeCommit": "4c9ce78876e4d20e8ce80d3766dd26fda9026b17"
-      },
-      {
-        "pr": 14456,
-        "mergeCommit": "14629a7889b3e5d603c5bd54591b7e0d1de4b7ba"
-      }
-    ]
+    "ancestryEvidence": "Release coordinator independently compared all11 qualified merge commits to this exact source; candidate sole parent and exact source Check independently rechecked during diagnostic preparation.",
+    "excludedLaterPrs": [
+      14435
+    ],
+    "excludedReason": "Linter35 merged after cut source a131; original4-file public known-red packet is retained. Mapper36/41 remain excluded."
   }
 }
