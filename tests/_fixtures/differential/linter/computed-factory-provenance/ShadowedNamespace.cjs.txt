@@ -1,0 +1,1 @@
+const Vue = require('vue'); function build(Vue) { return Vue.defineComponent({ computed: { count() { readCount() } }, render() { return h('p', String(this.count)); } }); } module.exports = build({ defineComponent: options => options });

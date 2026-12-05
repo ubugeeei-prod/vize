@@ -1,0 +1,3 @@
+require = () => ({ defineComponent: options => options });
+const { defineComponent: dc } = require('vue');
+dc({ computed: { count() { readCount() } } });

@@ -1047,6 +1047,167 @@
       }
     },
     {
+      "id": "linter/computed-factory-provenance",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "computed-factory-provenance",
+        "files": [
+          {
+            "path": "CjsDestructureAlias.cjs.txt",
+            "role": "factory-value-provenance-regression",
+            "sha256": "7ff1d921f03a28e722e4ec17f890b158578e097a713a371c14a05d31a11d02bb"
+          },
+          {
+            "path": "CjsDirect.cjs.txt",
+            "role": "factory-value-provenance-regression",
+            "sha256": "1cbf44c7398661acce0982abc8d920153062a171dcef8fb0a3e9e569bf3d556d"
+          },
+          {
+            "path": "CjsFactoryAlias.cjs.txt",
+            "role": "factory-value-provenance-regression",
+            "sha256": "d060a4665c083c1be7323bd7c9ef1af410f1969811cd664fde0dd3523a2ef7de"
+          },
+          {
+            "path": "CjsMemberAlias.cjs.txt",
+            "role": "factory-value-provenance-regression",
+            "sha256": "57f3545f66b43a708c85be58375a74e9c0ca1c181c8c9398add51b8a437b163a"
+          },
+          {
+            "path": "CjsNamespace.cjs.txt",
+            "role": "factory-value-provenance-regression",
+            "sha256": "68a6460dcff70838321676156a671e3a140bbe68d83a76869a5a665cececb68e"
+          },
+          {
+            "path": "CjsNamespaceAlias.cjs.txt",
+            "role": "factory-value-provenance-regression",
+            "sha256": "85ab0126d2896b8c2744de462af2db9d1b5cedc39a8a401cfa6e0d8f556311a9"
+          },
+          {
+            "path": "CjsResolve.cjs.txt",
+            "role": "runtime-require-identity-control",
+            "sha256": "adf06bd6b1daed4031b11b87118233db15e4ddafcc41d6df6dea4b94866c934e"
+          },
+          {
+            "path": "CjsTypeOnlyRequire.ts.txt",
+            "role": "runtime-require-identity-control",
+            "sha256": "1d0b75f157573151a0884d8e88096359a3957c7a7ac99f7603d074900a32dda4"
+          },
+          {
+            "path": "CjsUnrelatedRequire.cjs.txt",
+            "role": "factory-value-provenance-regression",
+            "sha256": "4d1f86403bd425f41e1f498b7dd027e7e1acae8516fb73cb7ba76b9295d8393b"
+          },
+          {
+            "path": "CjsValidReturn.cjs.txt",
+            "role": "factory-value-provenance-regression",
+            "sha256": "ef69768bbe858ef23b4d68969ede4b17e9d3fdb362865ce98d882305f7bfcbea"
+          },
+          {
+            "path": "CjsWrappedNamespace.ts.txt",
+            "role": "runtime-require-identity-control",
+            "sha256": "133499814c206900d1ffbe259141c0a3554d2c509fc8fa2ea9303bc4da55fe04"
+          },
+          {
+            "path": "CyclicFactory.cjs.txt",
+            "role": "factory-value-provenance-regression",
+            "sha256": "a369cc89d92cd2352462c85797a8c78f7d3bdb8ea1266d38f1567dd7876f02f7"
+          },
+          {
+            "path": "EsmAliasChain.mjs.txt",
+            "role": "factory-value-provenance-regression",
+            "sha256": "c21d17863aae0ff869fb1e6fbd1d8c5fc7e112eac1a5745bd4ce189f51c59933"
+          },
+          {
+            "path": "EsmDirect.mjs.txt",
+            "role": "factory-value-provenance-regression",
+            "sha256": "23908284086256c84ffe79b79638be8875570d074ef2f9b23788538cdbc075dc"
+          },
+          {
+            "path": "EsmFactoryAlias.mjs.txt",
+            "role": "factory-value-provenance-regression",
+            "sha256": "413a32288cb13b4252bb7b823dac1ce03081304ffc697e0e9e55945f90c0ba10"
+          },
+          {
+            "path": "EsmNamespaceAlias.mjs.txt",
+            "role": "factory-value-provenance-regression",
+            "sha256": "b4e673cc6a34af06774c853d53ba70252ddd772500cf97ff11784ba2d02a968f"
+          },
+          {
+            "path": "EsmNamespaceEscape.mjs.txt",
+            "role": "immutable-esm-namespace-control",
+            "sha256": "0648099b2e8765ff3690e9f2fd53d601f8aca46207a09a038225cbdd24ff4e79"
+          },
+          {
+            "path": "ForeignRequire.cjs.txt",
+            "role": "factory-value-provenance-regression",
+            "sha256": "8072ee32fa3d323a58a8831d621a457fa4889cbe7be97128804d86e8993c4f94"
+          },
+          {
+            "path": "GlobalRequireWrite.cjs.txt",
+            "role": "factory-value-provenance-regression",
+            "sha256": "efa6688a66c7c96a334dabc24f6790716924c63546ed7fe268c01ad24dd3ac18"
+          },
+          {
+            "path": "MacroAliases.mjs.txt",
+            "role": "factory-value-provenance-regression",
+            "sha256": "5f5bd1049fd8fec1b23875182e20897d6a8add9f7e9ff067215191f295954c04"
+          },
+          {
+            "path": "NamespaceLoopWrites.cjs.txt",
+            "role": "namespace-iteration-write-control",
+            "sha256": "ab2f30e16a49e00b93d7074fb366992cce93d96c1a8cba6f1e09711ad7cbdcf4"
+          },
+          {
+            "path": "NamespaceWrites.cjs.txt",
+            "role": "factory-value-provenance-regression",
+            "sha256": "670d02ccca2818273d1bae84c84d2ca46273d7b0ab4708888b925e7c68adf64f"
+          },
+          {
+            "path": "OtherLoadWrites.cjs.txt",
+            "role": "factory-value-provenance-regression",
+            "sha256": "0a2565d28eee0bffd29f524861b8d258cabadbad6c102c89a3b26c297b143b3d"
+          },
+          {
+            "path": "ReassignedFactory.cjs.txt",
+            "role": "factory-value-provenance-regression",
+            "sha256": "53b6bf02167706c20b48cd693c0501e7662c23fb70cd69cfa3bca2939534db74"
+          },
+          {
+            "path": "ShadowedNamespace.cjs.txt",
+            "role": "factory-value-provenance-regression",
+            "sha256": "08e00e0eb6d8e299f03d8ccb5dff1b853a5fb2be8b40531456d68896e38c779f"
+          },
+          {
+            "path": "ShadowedRequire.cjs.txt",
+            "role": "factory-value-provenance-regression",
+            "sha256": "df16dc20b90c247eae39681e73da91bb0fde336640743d299a73594b98dcb549"
+          },
+          {
+            "path": "vite.config.mjs",
+            "role": "rule-options",
+            "sha256": "186b29c1b292b1bc179030426840aa680a776ed90757000cb0dcc489f6058e6f"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "js",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/computed-memoization-14228",
       "state": "active",
       "targets": [

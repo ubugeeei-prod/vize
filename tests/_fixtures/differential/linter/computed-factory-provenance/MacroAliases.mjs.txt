@@ -1,0 +1,6 @@
+import { defineOptions as opts } from 'vue';
+opts({ computed: { count() { readCount() } } });
+const { defineOptions: options } = require('vue');
+options({ computed: { count() { readCount() } } });
+const alias = defineOptions;
+alias({ computed: { count() { readCount() } } });
