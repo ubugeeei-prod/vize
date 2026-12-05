@@ -786,8 +786,8 @@
       },
       "reference": {
         "path": "props-destructure-disabled/module.expected.txt",
-        "sha256": "e671a6b7f948db03e1a4142e32107a700c89ebbfcb2747a1d9c432162ed58ddb",
-        "source": "Source-built CLI with compiler.script.propsDestructure=false; full SSR module captured on Ubuntu with the same Rust source."
+        "sha256": "ad5de310964f873b8b95eb441de12fde6eec53834128e6d37841969dee4808e0",
+        "source": "Source-built CLI cargo --profile ci -p vize, Rust 1.100.0 Ubuntu24.04, source 30065e65f699d7d8f6b148b86bacff24c5c24f1c; complete module captured by Actions run 47462478918 with compiler.script.propsDestructure=false and no update flags."
       },
       "adapters": {
         "legacy": "compiler-cli-ssr-configured-project-v1",

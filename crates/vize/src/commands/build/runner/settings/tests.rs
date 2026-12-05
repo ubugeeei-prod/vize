@@ -126,13 +126,21 @@ fn entry_compiler_settings_apply_only_to_matching_files() {
             template_syntax: Some("strict"),
             whitespace: Some("condense".into()),
             vapor: Some(true),
-            props_destructure: None,
+            props_destructure: Some(vize_l0::config::CompilerPropsDestructure::False),
             custom_elements: vec!["legacy-*".into()],
         }],
         config_dir: project.path().to_path_buf(),
     };
     let settings = CompileFileSettings::resolve(&BuildArgs::default(), config);
     let legacy_settings = settings.compiler_for_path(&legacy);
+    assert_eq!(
+        legacy_settings.props_destructure,
+        vize_l0::config::CompilerPropsDestructure::False
+    );
+    assert_eq!(
+        settings.compiler_for_path(&modern).props_destructure,
+        vize_l0::config::CompilerPropsDestructure::True
+    );
     assert_eq!(legacy_settings.whitespace, WhitespaceStrategy::Condense);
     assert_eq!(
         legacy_settings.template_syntax,
