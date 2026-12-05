@@ -339,13 +339,13 @@ jobs:
           git diff --name-only HEAD^ HEAD > "$RUNNER_TEMP/model-name-before/tests-first-paths.txt"
           git ls-tree -r HEAD -- crates/vize_atelier_sfc/src > "$RUNNER_TEMP/model-name-before/production-source-tree.txt"
           sha256sum Cargo.toml Cargo.lock .config/nextest.toml crates/vize_atelier_sfc/Cargo.toml crates/vize_atelier_sfc/tests/duplicate_model_names.rs tests/_fixtures/differential/compiler/model-name-contracts/* > "$RUNNER_TEMP/model-name-before/source-files.sha256"
-          printf 'cargo profile: ci\nnextest profile: ci\nfeatures: package defaults\n' > "$RUNNER_TEMP/model-name-before/profile.txt"
+          printf 'cargo profile: ci\nnextest profile: pr\nfeatures: package defaults\n' > "$RUNNER_TEMP/model-name-before/profile.txt"
       - name: Run the six owning source-before regressions without update flags
         id: model-tests
         shell: bash
         run: |
           set -euo pipefail
-          cargo nextest run --locked --cargo-profile ci --profile ci -p vize_atelier_sfc --test duplicate_model_names --no-fail-fast --no-tests=fail 2>&1 | tee "$RUNNER_TEMP/model-name-before/tests.log"
+          cargo nextest run --locked --cargo-profile ci --profile pr -p vize_atelier_sfc --test duplicate_model_names --no-fail-fast --no-tests=fail 2>&1 | tee "$RUNNER_TEMP/model-name-before/tests.log"
       - name: Preserve the raw JUnit and outcome
         if: ${{ always() }}
         shell: bash
@@ -359,7 +359,7 @@ jobs:
           printf '%s\n' "$MODEL_TEST_OUTCOME" > "$RUNNER_TEMP/model-name-before/test-outcome.txt"
           printf '%s\n' "$WORKFLOW_SHA" > "$RUNNER_TEMP/model-name-before/workflow-sha.txt"
           printf '%s\n' "$DISPATCH_SHA" > "$RUNNER_TEMP/model-name-before/dispatch-sha.txt"
-          if test -f target/nextest/ci/junit.xml; then cp target/nextest/ci/junit.xml "$RUNNER_TEMP/model-name-before/junit.xml"; fi
+          if test -f target/nextest/pr/junit.xml; then cp target/nextest/pr/junit.xml "$RUNNER_TEMP/model-name-before/junit.xml"; fi
           git status --porcelain > "$RUNNER_TEMP/model-name-before/status-after.txt"
       - name: Upload immutable source-before regression evidence
         if: ${{ always() }}
