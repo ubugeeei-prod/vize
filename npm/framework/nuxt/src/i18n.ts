@@ -20,8 +20,8 @@ type AstNode = {
 };
 
 type ExistingUseI18nDestructure = {
-  declaration: AstNode;
   pattern: AstNode;
+  initializer: AstNode;
   locals: Set<string>;
 };
 
@@ -229,13 +229,14 @@ function findExistingUseI18nDestructure(setupBody: AstNode): ExistingUseI18nDest
       ) {
         continue;
       }
-      if (!isUseI18nCall(isNode(declaration.init) ? declaration.init : null)) {
+      const initializer = isNode(declaration.init) ? declaration.init : null;
+      if (!initializer || !isUseI18nCall(initializer)) {
         continue;
       }
 
       const locals = new Set<string>();
       collectPatternBindingNames(declaration.id, locals);
-      return { declaration: statement, pattern: declaration.id, locals };
+      return { pattern: declaration.id, initializer, locals };
     }
   }
 
@@ -245,11 +246,16 @@ function findExistingUseI18nDestructure(setupBody: AstNode): ExistingUseI18nDest
 function collectUsedI18nSpecifiers(
   setupBody: AstNode,
   authoredBindings: Set<string>,
+  initializer?: AstNode,
 ): {
   firstUseIndex: number;
   specifiers: string[];
+  usedInInitializer: boolean;
 } {
   const used = new Map<string, number>();
+  const initializerStart = initializer ? getNodeStart(initializer) : null;
+  const initializerEnd = typeof initializer?.end === "number" ? initializer.end : null;
+  let usedInInitializer = false;
 
   walkNode(setupBody, (node) => {
     if (node.type !== "CallExpression") {
@@ -268,6 +274,14 @@ function collectUsedI18nSpecifiers(
       return;
     }
 
+    if (
+      initializerStart != null &&
+      initializerEnd != null &&
+      callStart >= initializerStart &&
+      callStart < initializerEnd
+    ) {
+      usedInInitializer = true;
+    }
     if (!used.has(fnName)) {
       used.set(fnName, callStart);
     }
@@ -277,6 +291,7 @@ function collectUsedI18nSpecifiers(
   return {
     firstUseIndex: helpers[0]?.[1] ?? Number.POSITIVE_INFINITY,
     specifiers: helpers.map(([name]) => I18N_FN_MAP[name]).filter((value) => value != null),
+    usedInInitializer,
   };
 }
 
@@ -296,15 +311,15 @@ export function injectNuxtI18nHelpers(code: string, id = DEFAULT_PARSE_ID): stri
   const authoredBindings = new Set<string>();
   collectDirectBindingNames(program, authoredBindings);
   collectDirectBindingNames(setupBody, authoredBindings);
-  const { firstUseIndex, specifiers: usedSpecifiers } = collectUsedI18nSpecifiers(
-    setupBody,
-    authoredBindings,
-  );
+  const existing = findExistingUseI18nDestructure(setupBody);
+  const {
+    firstUseIndex,
+    specifiers: usedSpecifiers,
+    usedInInitializer,
+  } = collectUsedI18nSpecifiers(setupBody, authoredBindings, existing?.initializer);
   if (usedSpecifiers.length === 0) {
     return code;
   }
-
-  const existing = findExistingUseI18nDestructure(setupBody);
 
   if (existing) {
     const missingSpecifiers = usedSpecifiers.filter((specifier) => {
@@ -315,13 +330,13 @@ export function injectNuxtI18nHelpers(code: string, id = DEFAULT_PARSE_ID): stri
       return code;
     }
 
-    const declarationStart = getNodeStart(existing.declaration);
     const patternStart = getNodeStart(existing.pattern);
-    if (declarationStart == null || patternStart == null) {
+    if (patternStart == null) {
       return code;
     }
 
-    if (declarationStart > firstUseIndex) {
+    // Composer options and earlier sibling initializers run before this binding.
+    if (patternStart > firstUseIndex || usedInInitializer) {
       return (
         code.slice(0, insertAt) +
         `\nconst { ${missingSpecifiers.join(", ")} } = useI18n();\n` +
