@@ -25,6 +25,16 @@ const workflow = (name: string) =>
 function producerBefore(name: string, id: string, producer: Record<string, unknown>) {
   if (name === "check.yml" && (id === "iteration-plan" || id === "full-qualification"))
     return beforeV1ReleaseRouting(producer, id);
+  if (name === "check.yml" && id === "source-coverage") {
+    const original = structuredClone(producer);
+    const reports = (original.steps as Array<{ name?: string; run?: string }>).filter(
+      (step) => step.name === "Source coverage report",
+    );
+    assert.equal(reports.length, 1);
+    assert.equal(reports[0]!.run, "vp run --no-cache --workspace-root coverage:source");
+    reports[0]!.run = "vp run --workspace-root coverage:source";
+    return original;
+  }
   if (name === "pr-rust-products.yml" && id === "pr-rust-shard")
     return declarationEvidenceBefore(producer);
   if (name === "check.yml" && (id === "fmt-rust" || id === "check-js")) {
@@ -88,6 +98,39 @@ test("report consolidation retains every complete producer and workflow input co
   );
   for (const [id, digest] of Object.entries(ledger.checkJobs))
     assert.equal(hash(producerBefore("check.yml", id, check.jobs[id])), digest, id);
+});
+
+test("coverage cache bypass preserves the whole producer and rejects foreign edits", () => {
+  const live = workflow("check.yml").jobs["source-coverage"];
+  assert.equal(
+    hash(producerBefore("check.yml", "source-coverage", live)),
+    ledger.checkJobs["source-coverage"],
+  );
+  for (const mutation of ["cache", "duplicate", "threshold", "runtime", "budget"] as const) {
+    const changed = structuredClone(live);
+    const report = changed.steps.find(
+      (step: { name?: string }) => step.name === "Source coverage report",
+    );
+    if (mutation === "cache") report.run = "vp run --workspace-root coverage:source";
+    if (mutation === "duplicate") changed.steps.push(structuredClone(report));
+    if (mutation === "threshold")
+      changed.steps.find(
+        (step: { name?: string }) => step.name === "Verify source coverage summary",
+      ).run = "echo bypass";
+    if (mutation === "runtime") report.env.VIZE_NATIVE_SYNTAX_CAPTURE_DIR = "foreign-packet";
+    if (mutation === "budget") changed["timeout-minutes"] = 1;
+    if (mutation === "cache" || mutation === "duplicate") {
+      assert.throws(
+        () => producerBefore("check.yml", "source-coverage", changed),
+        assert.AssertionError,
+      );
+    } else {
+      assert.notEqual(
+        hash(producerBefore("check.yml", "source-coverage", changed)),
+        ledger.checkJobs["source-coverage"],
+      );
+    }
+  }
 });
 
 test("the routing successor retains both whole historical jobs and rejects foreign edits", () => {
