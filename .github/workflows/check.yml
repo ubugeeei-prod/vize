@@ -70,6 +70,8 @@ jobs:
           tool: cargo-llvm-cov,cargo-nextest@0.9.146
       - name: Provision the locked Full Rust native runtime
         run: node tools/support/compat/github/full-rust-runtime.ts
+      - name: Prepare temporary debugger without installing packages
+        run: node tools/ci/commands/coverage-stack-debugger.ts
       - name: Source coverage report
         env:
           VIZE_NATIVE_SYNTAX_CAPTURE_DIR: ${{ runner.temp }}/source-coverage-native-syntax

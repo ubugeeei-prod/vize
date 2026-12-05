@@ -45,6 +45,7 @@ steps = new Listing {
     with { tool = "cargo-llvm-cov,cargo-nextest@0.9.146" }
   }
   ci.command("Provision the locked Full Rust native runtime", "node tools/support/compat/github/full-rust-runtime.ts")
+  ci.command("Prepare temporary debugger without installing packages", "node tools/ci/commands/coverage-stack-debugger.ts")
   new Dynamic {
     name = "Source coverage report"
     env { VIZE_NATIVE_SYNTAX_CAPTURE_DIR = "${{ runner.temp }}/source-coverage-native-syntax" }

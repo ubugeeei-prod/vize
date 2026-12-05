@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { coverageDebugger } from "./coverage-stack-debugger.ts";
 
 const anchor = "5ec7a6f052abe41b23a44affe7e268aadff560c0";
 const [phase, output] = process.argv.slice(2);
@@ -82,8 +83,9 @@ if (phase === "snapshot") {
     rustc: command("rustc", ["--version", "--verbose"]),
     llvmCov: command("cargo", ["llvm-cov", "--version"]),
     nextest: command("cargo", ["nextest", "--version"]),
-    gdb: command("gdb", ["--version"]),
+    gdb: command(coverageDebugger().program, [...coverageDebugger().args, "--version"]),
   });
+  fs.copyFileSync(coverageDebugger().receipt, path.join(output, "debugger-provider.json"));
 } else if (phase === "collect") {
   const before = JSON.parse(fs.readFileSync(path.join(output, "before.json"), "utf8"));
   const inventory = JSON.parse(fs.readFileSync(path.join(output, "binaries.json"), "utf8"));
@@ -124,7 +126,8 @@ if (phase === "snapshot") {
       "--signal=TERM",
       "--kill-after=2s",
       "90s",
-      "gdb",
+      coverageDebugger().program,
+      ...coverageDebugger().args,
       "--batch",
       "--nx",
       "--nh",
