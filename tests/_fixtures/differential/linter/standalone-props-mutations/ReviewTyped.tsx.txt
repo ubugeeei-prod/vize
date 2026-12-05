@@ -1,0 +1,4 @@
+import { defineComponent as dc } from 'vue'
+const options = { props: { open: Boolean }, setup(props) { props.open = false; return () => <button /> } }
+const first = (dc as typeof dc)(options)
+export default dc!(options)

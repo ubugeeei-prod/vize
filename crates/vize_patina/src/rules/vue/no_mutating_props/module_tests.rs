@@ -1,5 +1,7 @@
 //! Standalone callbacks retain Vue ownership, lexical scope and actual options.
 
+mod ownership;
+
 use super::{NoMutatingProps, NoMutatingPropsOptions};
 use crate::{LintResult, Linter, RuleRegistry, Severity};
 use serde_json::{Value, json};

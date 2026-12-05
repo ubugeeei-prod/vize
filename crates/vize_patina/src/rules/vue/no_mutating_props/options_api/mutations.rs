@@ -1,8 +1,7 @@
 //! Walk an instance entry body; arrows inherit, ordinary functions rebind `this`.
 
 use oxc_ast::ast::{
-    AssignmentExpression, BindingIdentifier, CallExpression, Class, Function, Program,
-    UnaryExpression, UpdateExpression,
+    AssignmentExpression, CallExpression, Class, Function, UnaryExpression, UpdateExpression,
 };
 use oxc_ast_visit::{
     Visit,
@@ -11,6 +10,7 @@ use oxc_ast_visit::{
         walk_update_expression,
     },
 };
+use oxc_semantic::Scoping;
 use oxc_span::Span;
 use oxc_syntax::{operator::UnaryOperator, scope::ScopeFlags};
 use vize_l0::{FxHashSet, String, cstr};
@@ -19,23 +19,11 @@ use super::super::{META, script_mutations};
 use super::targets;
 use crate::{diagnostic::LintDiagnostic, rules::script::ScriptLintResult};
 
-pub(super) fn has_object_binding(program: &Program<'_>) -> bool {
-    struct Bindings(bool);
-    impl<'a> Visit<'a> for Bindings {
-        fn visit_binding_identifier(&mut self, identifier: &BindingIdentifier<'a>) {
-            self.0 |= identifier.name.as_str() == "Object";
-        }
-    }
-    let mut bindings = Bindings(false);
-    bindings.visit_program(program);
-    bindings.0
-}
-
 pub(super) fn check(
     function: &Function<'_>,
     props: &FxHashSet<String>,
     shallow_only: bool,
-    allow_object_assign: bool,
+    scoping: &Scoping,
     offset: usize,
     context_suffix: &'static str,
     result: &mut ScriptLintResult,
@@ -43,7 +31,7 @@ pub(super) fn check(
     let mut collector = Collector {
         props,
         shallow_only,
-        allow_object_assign,
+        scoping,
         offset: offset as u32,
         context_suffix,
         result,
@@ -57,7 +45,7 @@ pub(super) fn check(
 struct Collector<'r> {
     props: &'r FxHashSet<String>,
     shallow_only: bool,
-    allow_object_assign: bool,
+    scoping: &'r Scoping,
     offset: u32,
     context_suffix: &'static str,
     result: &'r mut ScriptLintResult,
@@ -126,8 +114,8 @@ impl<'a> Visit<'a> for Collector<'_> {
     }
 
     fn visit_call_expression(&mut self, expression: &CallExpression<'a>) {
-        if (self.allow_object_assign || !targets::object_assign(&expression.callee))
-            && let Some(target) = script_mutations::mutating_call_target(expression)
+        if let Some(target) =
+            script_mutations::scoped_mutating_call_target(expression, self.scoping)
         {
             self.record(
                 targets::expression(target, self.props),

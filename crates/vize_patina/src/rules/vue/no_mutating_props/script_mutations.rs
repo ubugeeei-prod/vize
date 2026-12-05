@@ -5,7 +5,9 @@
 //! status. Only unresolved calls to Vue's compiler macros are accepted; a
 //! user-defined function named `defineProps` is an ordinary local initializer.
 
+mod calls;
 mod depth;
+pub(super) use calls::{mutating_call_target, scoped_mutating_call_target};
 
 pub(super) use self::depth::ScriptPropMutationKind;
 use self::depth::{
@@ -26,23 +28,11 @@ use oxc_ast_visit::{
         walk_update_expression,
     },
 };
-use oxc_semantic::{Scoping, SemanticBuilder, SemanticBuilderReturn};
+use oxc_semantic::{Scoping, SemanticBuilderReturn};
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::operator::UnaryOperator;
 use oxc_syntax::symbol::SymbolId;
 use vize_l0::{FxHashMap, FxHashSet, String};
-
-const MUTATING_ARRAY_METHODS: &[&str] = &[
-    "push",
-    "pop",
-    "shift",
-    "unshift",
-    "reverse",
-    "splice",
-    "sort",
-    "copyWithin",
-    "fill",
-];
 
 pub(super) struct ScriptPropMutation {
     pub(super) target: String,
@@ -82,11 +72,9 @@ pub(super) fn find_prop_mutations<'a>(
 
 pub(super) fn find_setup_parameter_mutations(
     source: &str,
-    program: &Program<'_>,
+    scoping: &Scoping,
     function: &Function<'_>,
 ) -> Vec<ScriptPropMutation> {
-    let semantic = SemanticBuilder::new().build(program).semantic;
-    let scoping = semantic.scoping();
     let mut prop_symbols = FxHashMap::default();
     let Some(parameter) = function.params.items.first() else {
         return Vec::new();
@@ -404,7 +392,7 @@ impl<'a> Visit<'a> for MutationCollector<'_> {
     }
 
     fn visit_call_expression(&mut self, expression: &CallExpression<'a>) {
-        if let Some(target) = mutating_call_target(expression) {
+        if let Some(target) = scoped_mutating_call_target(expression, self.scoping) {
             self.record_mutating_call(target, expression.span);
         }
         walk_call_expression(self, expression);
@@ -431,44 +419,4 @@ fn root_reference<'a>(expression: &'a Expression<'a>) -> Option<&'a IdentifierRe
         }
         _ => None,
     }
-}
-
-pub(super) fn mutating_call_target<'a>(call: &'a CallExpression<'a>) -> Option<&'a Expression<'a>> {
-    let (object, property) = static_call_member(&call.callee)?;
-
-    if MUTATING_ARRAY_METHODS.contains(&property) {
-        return Some(object);
-    }
-
-    if property == "assign"
-        && is_identifier_named(object, "Object")
-        && let Some(argument) = call.arguments.first().and_then(Argument::as_expression)
-    {
-        return Some(argument);
-    }
-
-    None
-}
-
-fn static_call_member<'a>(callee: &'a Expression<'a>) -> Option<(&'a Expression<'a>, &'a str)> {
-    match callee.get_inner_expression() {
-        Expression::StaticMemberExpression(member) => {
-            Some((&member.object, member.property.name.as_str()))
-        }
-        Expression::ComputedMemberExpression(member) => match member
-            .expression
-            .get_inner_expression()
-        {
-            Expression::StringLiteral(property) => Some((&member.object, property.value.as_str())),
-            _ => None,
-        },
-        _ => None,
-    }
-}
-
-fn is_identifier_named(expression: &Expression<'_>, expected: &str) -> bool {
-    matches!(
-        expression.get_inner_expression(),
-        Expression::Identifier(identifier) if identifier.name.as_str() == expected
-    )
 }

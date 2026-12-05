@@ -2,16 +2,16 @@
 
 mod component;
 mod mutations;
+mod ownership;
 mod targets;
 #[cfg(test)]
 mod tests;
 
 use super::{META, NoMutatingPropsOptions};
+use crate::linter::sfc_scripts::BlockSemantic;
 use crate::rules::script::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
-use oxc_ast::ast::{
-    CallExpression, Declaration, ExportDefaultDeclarationKind, Expression,
-    ImportDeclarationSpecifier, ObjectExpression, Program, Statement,
-};
+use oxc_ast::ast::Program;
+use oxc_semantic::SemanticBuilderReturn;
 
 // Trait metadata projects the canonical rule metadata; it is never registered.
 static SCRIPT_META: ScriptRuleMeta = ScriptRuleMeta {
@@ -57,7 +57,9 @@ impl ScriptRule for OptionsApiScript {
         offset: usize,
         result: &mut ScriptLintResult,
     ) {
-        self.check_options(program, source, offset, false, result);
+        if may_have_props(source) {
+            self.check_options(program, source, offset, false, None, result);
+        }
     }
 
     fn check_program_with_sfc<'a>(
@@ -68,10 +70,17 @@ impl ScriptRule for OptionsApiScript {
         sfc: SfcScriptContext<'_>,
         result: &mut ScriptLintResult,
     ) {
-        if !sfc.is_sfc || sfc.is_script_setup {
+        if !sfc.is_sfc || sfc.is_script_setup || !may_have_props(source) {
             return;
         }
-        self.check_options(program, source, offset, true, result);
+        self.check_options(
+            program,
+            source,
+            offset,
+            true,
+            sfc.semantic_of(program),
+            result,
+        );
     }
 }
 
@@ -82,31 +91,35 @@ impl OptionsApiScript {
         source: &str,
         offset: usize,
         allow_default: bool,
+        shared: Option<&SemanticBuilderReturn<'a>>,
         result: &mut ScriptLintResult,
     ) {
         let context_suffix = if allow_default { " in <script>" } else { "" };
         let previous = result.diagnostics.len();
-        for options in component_options(program, allow_default) {
+        let built = BlockSemantic::of(shared, program, true);
+        let semantic = &built.semantic;
+        for options in ownership::options(semantic, allow_default) {
             let props = component::prop_names(options);
             if props.is_empty() {
                 continue;
             }
-            let allow_object_assign = !mutations::has_object_binding(program);
             component::visit_instance_functions(options, |function| {
                 mutations::check(
                     function,
                     &props,
                     self.shallow_only,
-                    allow_object_assign,
+                    semantic.scoping(),
                     offset,
                     context_suffix,
                     result,
                 );
             });
             if let Some(setup) = component::setup_function(options) {
-                for mutation in
-                    super::script_mutations::find_setup_parameter_mutations(source, program, setup)
-                {
+                for mutation in super::script_mutations::find_setup_parameter_mutations(
+                    source,
+                    semantic.scoping(),
+                    setup,
+                ) {
                     if self.shallow_only
                         && matches!(
                             mutation.kind,
@@ -139,112 +152,7 @@ impl OptionsApiScript {
     }
 }
 
-fn component_options<'a>(
-    program: &'a Program<'a>,
-    allow_default: bool,
-) -> Vec<&'a ObjectExpression<'a>> {
-    let mut options = Vec::new();
-    for statement in &program.body {
-        if !allow_default {
-            let declaration = match statement {
-                Statement::VariableDeclaration(declaration) => Some(declaration.as_ref()),
-                Statement::ExportNamedDeclaration(export) => match export.declaration.as_ref() {
-                    Some(Declaration::VariableDeclaration(declaration)) => {
-                        Some(declaration.as_ref())
-                    }
-                    _ => None,
-                },
-                _ => None,
-            };
-            if let Some(declaration) = declaration {
-                for declarator in &declaration.declarations {
-                    if let Some(Expression::CallExpression(call)) = declarator
-                        .init
-                        .as_ref()
-                        .map(Expression::get_inner_expression)
-                        && let Some(object) = component_call(program, call)
-                    {
-                        options.push(object);
-                    }
-                }
-            }
-        }
-        let Statement::ExportDefaultDeclaration(export) = statement else {
-            continue;
-        };
-        match &export.declaration {
-            ExportDefaultDeclarationKind::ObjectExpression(object) if allow_default => {
-                options.push(object.as_ref())
-            }
-            ExportDefaultDeclarationKind::CallExpression(call) => {
-                if let Some(object) = component_call(program, call) {
-                    options.push(object);
-                }
-            }
-            _ => {}
-        }
-    }
-    options
-}
-
-fn component_call<'a>(
-    program: &Program<'_>,
-    call: &'a CallExpression<'a>,
-) -> Option<&'a ObjectExpression<'a>> {
-    if !imported_define_component(program, &call.callee) {
-        return None;
-    }
-    match call
-        .arguments
-        .first()?
-        .as_expression()?
-        .get_inner_expression()
-    {
-        Expression::ObjectExpression(object) => Some(object.as_ref()),
-        _ => None,
-    }
-}
-
-fn imported_define_component(program: &Program<'_>, callee: &Expression<'_>) -> bool {
-    let callee = callee.get_inner_expression();
-    if let Expression::Identifier(identifier) = callee {
-        return imported_vue_local(program, identifier.name.as_str(), false);
-    }
-    let Some(member) = callee.as_member_expression() else {
-        return false;
-    };
-    if member.static_property_name() != Some("defineComponent") {
-        return false;
-    }
-    let Expression::Identifier(namespace) = member.object().get_inner_expression() else {
-        return false;
-    };
-    imported_vue_local(program, namespace.name.as_str(), true)
-}
-
-fn imported_vue_local(program: &Program<'_>, local: &str, namespace: bool) -> bool {
-    program.body.iter().any(|statement| {
-        let Statement::ImportDeclaration(import) = statement else {
-            return false;
-        };
-        import.source.value == "vue"
-            && !import.import_kind.is_type()
-            && import
-                .specifiers
-                .iter()
-                .flatten()
-                .any(|specifier| match specifier {
-                    ImportDeclarationSpecifier::ImportSpecifier(specifier) if !namespace => {
-                        !specifier.import_kind.is_type()
-                            && specifier.local.name == local
-                            && specifier.imported.name() == "defineComponent"
-                    }
-                    ImportDeclarationSpecifier::ImportNamespaceSpecifier(specifier)
-                        if namespace =>
-                    {
-                        specifier.local.name == local
-                    }
-                    _ => false,
-                })
-    })
+/// A known runtime props declaration spells this key; escapes keep admission conservative.
+pub(super) fn may_have_props(source: &str) -> bool {
+    source.contains("props") || source.contains('\\')
 }

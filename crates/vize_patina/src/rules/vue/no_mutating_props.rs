@@ -243,8 +243,9 @@ impl Rule for NoMutatingProps {
     fn as_module_script_rule(&self, source: &str) -> Option<&dyn crate::rules::script::ScriptRule> {
         // A real factory import names defineComponent, even when locally aliased.
         // Escapes can encode the import name, so keep that source conservative.
-        (source.contains("defineComponent") || source.contains('\\'))
-            .then_some(&self.options as &dyn crate::rules::script::ScriptRule)
+        ((source.contains("defineComponent") || source.contains('\\'))
+            && options_api::may_have_props(source))
+        .then_some(&self.options as &dyn crate::rules::script::ScriptRule)
     }
 
     fn run_on_sfc<'a>(&self, ctx: &mut LintContext<'a>) {
