@@ -23,7 +23,7 @@ impl Linter {
             filename,
             markup,
             None,
-            MarkupRules::new(&rules),
+            &MarkupRules::new(&rules),
         );
         self.apply_diagnostic_policy(result.into_public())
     }
@@ -36,7 +36,7 @@ impl Linter {
         filename: &'a str,
         markup: &'a L2Markup<'a>,
         analysis: Option<&'a Croquis>,
-        rules: MarkupRules<'_>,
+        rules: &MarkupRules<'_>,
     ) -> PendingLintResult {
         let document = MarkupDocument::from_l2(markup, TemplateSyntax::Vue);
         self.lint_markup_document(allocator, source, filename, document, analysis, rules)
@@ -51,7 +51,7 @@ impl Linter {
         filename: &'a str,
         root: &'a RootNode<'a>,
         analysis: Option<&'a Croquis>,
-        rules: MarkupRules<'_>,
+        rules: &MarkupRules<'_>,
     ) -> PendingLintResult {
         let document = MarkupDocument::new(root, TemplateSyntax::Vue);
         self.lint_markup_document(allocator, source, filename, document, analysis, rules)
@@ -64,7 +64,7 @@ impl Linter {
         filename: &'a str,
         mut document: MarkupDocument<'a>,
         analysis: Option<&'a Croquis>,
-        rules: MarkupRules<'_>,
+        rules: &MarkupRules<'_>,
     ) -> PendingLintResult {
         let mut ctx = self.markup_context(allocator, source, filename);
         if let Some(analysis) = analysis {
@@ -73,9 +73,9 @@ impl Linter {
         }
         profile!("patina.markup.dispatch", {
             let mut markup_ctx = MarkupContext::new(&mut ctx, &document);
-            document.visit_with(&rules, &mut markup_ctx);
+            document.visit_with(rules, &mut markup_ctx);
         });
-        finish_markup(filename, ctx)
+        finish_markup(filename, &mut ctx)
     }
 }
 
@@ -100,12 +100,12 @@ impl Linter {
     }
 }
 
-pub(super) fn finish_markup(filename: &str, ctx: LintContext<'_>) -> PendingLintResult {
+pub(super) fn finish_markup(filename: &str, ctx: &mut LintContext<'_>) -> PendingLintResult {
     let error_count = ctx.error_count();
     let warning_count = ctx.warning_count();
     PendingLintResult {
         filename: filename.to_compact_string(),
-        diagnostics: ctx.into_entries(),
+        diagnostics: ctx.take_entries(),
         error_count,
         warning_count,
     }

@@ -1,5 +1,5 @@
 // Trait hook inventories and the dispatch model, parsed from the real sources
-// (rule.rs / markup/rule.rs / linter/engine.rs), never hardcoded. Every anchor this
+// (rule.rs / markup/rule.rs / linter/engine*.rs), never hardcoded. Every anchor this
 // stage asserts is a claim the artifact makes about path membership, so drift
 // in the dispatch code fails the generator instead of silently skewing counts.
 
@@ -44,8 +44,17 @@ export function traitFnNames(stripped: string, traitName: string): string[] {
 }
 
 /** Verify the real markup phase and its public type-completion wrapper. */
-export function validateJsxDispatch(source: string): void {
-  const engine = stripRust(source);
+export function validateJsxDispatch(source: string, ownedMarkup?: string): void {
+  if (ownedMarkup !== undefined) {
+    const owner = stripRust(source);
+    if ((owner.match(/\bmod\s+jsx\s*;/gu) ?? []).length !== 1) {
+      throw new Error("dispatch model drift: expected one owned JSX module declaration");
+    }
+    if (/\bfn\s+lint_jsx_without_types\b/u.test(owner)) {
+      throw new Error("dispatch model drift: markup helper must remain in its owned JSX module");
+    }
+  }
+  const engine = stripRust(ownedMarkup === undefined ? source : `${source}\n${ownedMarkup}`);
   const body = (name: string, publicOnly = false): string => {
     const pattern = new RegExp(`\\b${publicOnly ? "pub\\s+" : ""}fn\\s+${name}\\b`, "gu");
     const matches = [...engine.matchAll(pattern)];
@@ -148,7 +157,8 @@ export function loadDispatchModel(): DispatchModel {
   }
   const markupHooks = markupFns.filter((f) => f !== "name");
 
-  validateJsxDispatch(engineRs);
+  const jsxRs = readFileSync(path.join(PATINA_SRC, "linter", "engine", "jsx.rs"), "utf8");
+  validateJsxDispatch(engineRs, jsxRs);
   if ((engineStripped.match(/\.run_on_sfc\(/g) ?? []).length !== 1) {
     throw new Error("dispatch model drift: expected exactly one run_on_sfc dispatch in engine.rs");
   }

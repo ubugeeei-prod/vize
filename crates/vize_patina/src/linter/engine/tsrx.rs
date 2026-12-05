@@ -41,6 +41,7 @@ impl Linter {
                 Err(issues) => diagnostics.append_rules(issues.iter().map(unsupported).collect()),
                 Ok(artifacts) => {
                     let rules = self.markup_rules(usize::MAX, |_, _| true);
+                    let mut batch = None;
                     for region in artifacts.regions() {
                         let markup = L2Markup::from_tsrx_artifact(region.artifact());
                         let result = self.lint_markup_l2(
@@ -49,7 +50,7 @@ impl Linter {
                             filename,
                             &markup,
                             None,
-                            MarkupRules::new(&rules),
+                            MarkupRules::get_or_insert(&mut batch, &rules),
                         );
                         diagnostics.append(result.diagnostics);
                     }

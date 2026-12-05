@@ -190,6 +190,19 @@ impl<'a> LintContext<'a> {
         entries
     }
 
+    /// Finish a private engine context in place, moving only its findings.
+    /// Callers discard the drained context immediately after publication.
+    pub(crate) fn take_entries(&mut self) -> crate::diagnostic::DiagnosticBatch {
+        let mut entries = crate::diagnostic::DiagnosticBatch::from_emissions(
+            std::mem::take(&mut self.diagnostics),
+            &self.operational_emissions,
+        );
+        if let Some(order) = self.callback_order.take() {
+            order.finish_entries(&mut entries);
+        }
+        entries
+    }
+
     /// Get reference to collected diagnostics.
     #[inline]
     pub fn diagnostics(&self) -> &[LintDiagnostic] {
@@ -425,3 +438,6 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+mod entries_tests;

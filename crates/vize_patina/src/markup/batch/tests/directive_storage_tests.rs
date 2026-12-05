@@ -36,14 +36,19 @@ fn default_directive_dispatch_stays_inline_without_losing_registry_order() {
         let batch = MarkupRules::new(&rules);
         assert_eq!(
             batch
-                .directives
-                .iter()
+                .directives()
+                .into_iter()
+                .flatten()
                 .map(|rule| rule.rank)
                 .collect::<Vec<_>>(),
             expected,
             "every selected directive rule retains registry order"
         );
-        assert!(!batch.directives.spilled(), "default dispatch stays inline");
+        assert!(!batch.inline.spilled(), "shared prefix stays inline");
+        assert!(
+            batch.directives()[1].is_empty(),
+            "default directive dispatch stays in the shared inline prefix"
+        );
     }
 }
 
@@ -74,7 +79,7 @@ impl MarkupRule for DirectiveProbe<'_> {
 #[test]
 fn inline_and_spilled_directive_dispatch_keep_every_real_callback_in_order() {
     const SOURCE: &str = "<div v-show=\"visible\"></div>";
-    for count in [8, 9, 16, 17] {
+    for count in [8, 9, 16, 17, 112, 113] {
         let seen = RefCell::new(Vec::new());
         let probes: Vec<_> = (0..count)
             .map(|rank| DirectiveProbe { rank, seen: &seen })
@@ -85,7 +90,8 @@ fn inline_and_spilled_directive_dispatch_keep_every_real_callback_in_order() {
             .map(|(rank, rule)| RankedMarkupRule::new(rank, rule))
             .collect();
         let batch = MarkupRules::new(&ranked);
-        assert_eq!(batch.directives.spilled(), count > 16);
+        assert!(!batch.inline.spilled());
+        assert_eq!(batch.directives()[1].len(), count.saturating_sub(112));
         let allocator = Allocator::new();
         let lowered = LintL2Template::lower(&allocator, SOURCE);
         assert!(lowered.lowered().diagnostics.is_empty());
