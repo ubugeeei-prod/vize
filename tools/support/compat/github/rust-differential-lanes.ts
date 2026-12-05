@@ -139,6 +139,7 @@ export const rustDifferentialLanes: readonly Lane[] = [
       corpus("vize_atelier_ssr", [
         "davinci_ssr_production_cases",
         "slot_element_text_children",
+        "slot_scope_id",
         "textarea_value",
       ]),
       {

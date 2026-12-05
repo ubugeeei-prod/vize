@@ -4,6 +4,7 @@ This weekly/manual read-only report records registry advisory matches across the
 complete pnpm graph, including development tools and pinned compatibility
 oracles. The Actions summary contains counts, advisory links and dependency
 scopes; the artifact retains every path, source commit and lock-file hash.
+Scopes follow pnpm's development flags and do not establish shipped artifact exposure.
 
 Successful collection means the report was delivered. Findings remain visible;
 they do not become an allowlist or an installed-source attestation. A process,

@@ -114,6 +114,11 @@ function workflowRunnerLabels(
       assert.equal(value["continue-on-error"], undefined);
       return [];
     }
+    if (file === "check.yml" && id === "fmt-rust") {
+      // rustfmt reads source without compiling it or using a sticky build disk.
+      assert.equal(value["runs-on"], "ubuntu-24.04");
+      return [];
+    }
     const sourceRunner = sourceRunnerChanges.find(
       (row) => row.workflow === `.github/workflows/${file}` && row.job === id,
     );

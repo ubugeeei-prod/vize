@@ -1,0 +1,149 @@
+{
+  "schema": "vize.contentMapperLazyReturnBaselines.v1",
+  "sourceIssue": 14325,
+  "change": "Complete diagnostic successors for the generated constructor return already merged in #14336; no product or host revision change.",
+  "producer": {
+    "path": "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs",
+    "bytes": 13512,
+    "sha256": "bf62b6127c34d1ff1875baa4ec544f4cdcf322d8310f74eb231b399360bc022d"
+  },
+  "observation": {
+    "run": "https://github.com/ubugeeei-prod/vize/actions/runs/47453711581",
+    "source": "4b21b966206e8f9482e1e9fc5f8d4b272109f2f0",
+    "hostUpstream": "d6c4afddb2c55f4a9dea7b59293a99a8fdea1799",
+    "hostVersion": "7.1.0-dev",
+    "hostSha256": "77dd575e73107c00cc95cbccc3764ab7210089b5634f75e219b61632bd5d230b",
+    "scope": "Observed complete process packets; not branch, merge or publication acceptance."
+  },
+  "sources": [
+    {
+      "path": "crates/vize/tests/content_mapper_tsgo_cli/kebab_global_component_ref_13237.rs",
+      "previous": {
+        "path": "tests/_fixtures/tooling/content-mapper-lazy-return-baselines/previous/kebab_global_component_ref_13237.rs.txt",
+        "bytes": 5873,
+        "sha256": "eb911b698117e7e10a7dd0b174200b71515bb1206afb0b02c30845cf4606a590"
+      },
+      "current": {
+        "path": "crates/vize/tests/content_mapper_tsgo_cli/kebab_global_component_ref_13237.rs",
+        "bytes": 5909,
+        "sha256": "0cc039e1661791255082ca5210ce8ccea2b19df533de428bb4272617d7245b1d"
+      },
+      "hunks": [
+        {
+          "before": "    assert_eq!(output.status.code(), Some(2), \"{}\", output_text(&output));\n    assert_eq!(\n        String::from_utf8_lossy(&output.stdout),\n        \"src/forms.vue(7,20): error TS2339: Property '__vizeMissing' does not exist on type '$ComponentInstance'.\\n\\\n         src/forms.vue(8,16): error TS2339: Property 'focus' does not exist on type 'Element'.\\n\\\n         src/parent.vue(8,14): error TS2339: Property '__vizeMissing' does not exist on type '$ComponentInstance'.\\n\\\n         src/pug.vue(6,14): error TS2339: Property '__vizeMissing' does not exist on type '$ComponentInstance'.\\n\",\n        \"{}\",\n        output_text(&output)\n    );\n",
+          "after": "    assert_eq!(output.status.code(), Some(2), \"{}\", output_text(&output));\n    assert_eq!(\n        String::from_utf8_lossy(&output.stdout),\n        \"src/forms.vue(7,20): error TS2339: Property '__vizeMissing' does not exist on type 'NoInfer<$ComponentInstance>'.\\n\\\n         src/forms.vue(8,16): error TS2339: Property 'focus' does not exist on type 'Element'.\\n\\\n         src/parent.vue(8,14): error TS2339: Property '__vizeMissing' does not exist on type 'NoInfer<$ComponentInstance>'.\\n\\\n         src/pug.vue(6,14): error TS2339: Property '__vizeMissing' does not exist on type 'NoInfer<$ComponentInstance>'.\\n\",\n        \"{}\",\n        output_text(&output)\n    );\n"
+        },
+        {
+          "before": "    assert_eq!(output.status.code(), Some(2), \"{}\", output_text(&output));\n    assert_eq!(\n        String::from_utf8_lossy(&output.stdout),\n        \"src/options.vue(10,55): error TS2339: Property '__vizeMissing' does not exist on type '$ComponentInstance'.\\n\",\n        \"{}\",\n        output_text(&output)\n    );\n",
+          "after": "    assert_eq!(output.status.code(), Some(2), \"{}\", output_text(&output));\n    assert_eq!(\n        String::from_utf8_lossy(&output.stdout),\n        \"src/options.vue(10,55): error TS2339: Property '__vizeMissing' does not exist on type 'NoInfer<$ComponentInstance>'.\\n\",\n        \"{}\",\n        output_text(&output)\n    );\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize/tests/content_mapper_tsgo_cli/nuxt_manifest_template_ref_13093.rs",
+      "previous": {
+        "path": "tests/_fixtures/tooling/content-mapper-lazy-return-baselines/previous/nuxt_manifest_template_ref_13093.rs.txt",
+        "bytes": 4587,
+        "sha256": "273cbb551816855e3cf197e83db553cdcf4df484db89635476512d6633d34647"
+      },
+      "current": {
+        "path": "crates/vize/tests/content_mapper_tsgo_cli/nuxt_manifest_template_ref_13093.rs",
+        "bytes": 4596,
+        "sha256": "f726ae19b6d1b0cc7b530414830faffb12064c1a709635212082e11727dab277"
+      },
+      "hunks": [
+        {
+          "before": "            assert_eq!(\n                stdout,\n                \"src/form.vue(5,37): error TS2554: Expected 0 arguments, but got 1.\\n\\\n                 src/parent.vue(7,16): error TS2339: Property '__vizeMissingComponent' does not exist on type '$ComponentInstance'.\\n\",\n                \"{manifest} via {selection}: {}\",\n                output_text(&output)\n            );\n",
+          "after": "            assert_eq!(\n                stdout,\n                \"src/form.vue(5,37): error TS2554: Expected 0 arguments, but got 1.\\n\\\n                 src/parent.vue(7,16): error TS2339: Property '__vizeMissingComponent' does not exist on type 'NoInfer<$ComponentInstance>'.\\n\",\n                \"{manifest} via {selection}: {}\",\n                output_text(&output)\n            );\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize/tests/content_mapper_tsgo_cli/reported_generic_components.rs",
+      "previous": {
+        "path": "tests/_fixtures/tooling/content-mapper-lazy-return-baselines/previous/reported_generic_components.rs.txt",
+        "bytes": 9339,
+        "sha256": "10efc6cbcb141d6d2683d612425d52abe03af787c6e5207d30475aa92a048fb4"
+      },
+      "current": {
+        "path": "crates/vize/tests/content_mapper_tsgo_cli/reported_generic_components.rs",
+        "bytes": 9351,
+        "sha256": "761edf5d5f930b4f78d438f6058281dd3c0c93447943f9e7c0e6f323124b01fd"
+      },
+      "hunks": [
+        {
+          "before": "    // All eighteen process packets are persisted before comparing the complete,\n    // independently reviewed native result vector, including exact byte streams.\n    let expected: Value = serde_json::from_str(include_str!(\n        \"reported_generic_components/expected-results.json\"\n    ))\n    .unwrap();\n    let actual = capture[\"observations\"]\n",
+          "after": "    // All eighteen process packets are persisted before comparing the complete,\n    // independently reviewed native result vector, including exact byte streams.\n    let expected: Value = serde_json::from_str(include_str!(\n        \"reported_generic_components/expected-results.lazy-return.json\"\n    ))\n    .unwrap();\n    let actual = capture[\"observations\"]\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize/tests/content_mapper_tsgo_cli/custom_properties_lazy_14325.rs",
+      "previous": {
+        "path": "tests/_fixtures/tooling/content-mapper-lazy-return-baselines/previous/custom_properties_lazy_14325.rs.txt",
+        "bytes": 5882,
+        "sha256": "bbdb25bf431f357b53cb9bfc64edeb4b10e61cde35ac14c9c55edf945169391f"
+      },
+      "current": {
+        "path": "crates/vize/tests/content_mapper_tsgo_cli/custom_properties_lazy_14325.rs",
+        "bytes": 6930,
+        "sha256": "7ede3493cfd1b5efca2b7a09da7705a2c98786b746e9acb3604ff953c8a7124d"
+      },
+      "hunks": [
+        {
+          "before": "    output_text,\n};\nuse std::path::{Path, PathBuf};\n\nmacro_rules! reported {\n    ($name:literal) => { include_str!(concat!(env!(\"CARGO_MANIFEST_DIR\"), \"/../../tests/_fixtures/differential/typechecker/component-custom-properties-lazy-14325/\", $name, \".txt\")) };\n",
+          "after": "    output_text,\n};\nuse std::path::{Path, PathBuf};\nuse std::process::Output;\n\nmacro_rules! reported {\n    ($name:literal) => { include_str!(concat!(env!(\"CARGO_MANIFEST_DIR\"), \"/../../tests/_fixtures/differential/typechecker/component-custom-properties-lazy-14325/\", $name, \".txt\")) };\n"
+        },
+        {
+          "before": "    std::fs::write(root.join(name), text).unwrap();\n}\n\nfn one_error(host: &Path, root: &Path, code: &str, line: usize, column: usize) {\n    let output = check_project(host, root, \"tsconfig.json\");\n    let text = output_text(&output);\n    assert!(!output.status.success(), \"{text}\");\n    let errors = text\n        .lines()\n        .filter(|line| line.contains(\": error \"))\n        .collect::<Vec<_>>();\n    assert_eq!(errors.len(), 1, \"{text}\");\n    let (location, diagnostic) = errors[0].split_once(\": error \").unwrap();\n    let (actual_code, _) = diagnostic.split_once(':').unwrap();\n    let expected_location = vize_l0::cstr!(\"src/main.ts({line},{column})\");\n    assert_eq!(\n        (location, actual_code),\n        (expected_location.as_str(), code),\n        \"{text}\"\n    );\n}\n\n#[test]\n",
+          "after": "    std::fs::write(root.join(name), text).unwrap();\n}\n\nfn assert_clean(output: &Output) {\n    assert_success(output);\n    assert_eq!(output.stdout, b\"\", \"{}\", output_text(output));\n    assert_eq!(output.stderr, b\"\", \"{}\", output_text(output));\n}\n\nfn error_packet(host: &Path, root: &Path, line: usize, column: usize) -> Output {\n    let output = check_project(host, root, \"tsconfig.json\");\n    let text = output_text(&output);\n    assert_eq!(output.status.code(), Some(2), \"{text}\");\n    assert_eq!(output.stderr, b\"\", \"{text}\");\n    let errors = text\n        .lines()\n        .filter(|line| line.contains(\": error \"))\n        .collect::<Vec<_>>();\n    assert_eq!(errors.len(), 1, \"{text}\");\n    let (location, _) = errors[0].split_once(\": error \").unwrap();\n    let expected_location = vize_l0::cstr!(\"src/main.ts({line},{column})\");\n    assert_eq!(location, expected_location.as_str(), \"{text}\");\n    output\n}\n\nfn one_error(host: &Path, root: &Path, code: &str, line: usize, column: usize) {\n    let output = error_packet(host, root, line, column);\n    let stdout = std::str::from_utf8(&output.stdout).unwrap();\n    let (_, diagnostic) = stdout.split_once(\": error \").unwrap();\n    let (actual_code, _) = diagnostic.split_once(':').unwrap();\n    assert_eq!(actual_code, code, \"{}\", output_text(&output));\n}\n\n#[test]\n"
+        },
+        {
+          "before": "        write(root, \"tsconfig.json\", reported!(\"tsconfig.json\"));\n        install_mapper_manifest(root);\n        install_vue_package(root);\n        assert_success(&check_project(&host, root, \"tsconfig.json\"));\n        write(\n            root,\n            \"src/main.ts\",\n",
+          "after": "        write(root, \"tsconfig.json\", reported!(\"tsconfig.json\"));\n        install_mapper_manifest(root);\n        install_vue_package(root);\n        assert_clean(&check_project(&host, root, \"tsconfig.json\"));\n        write(\n            root,\n            \"src/main.ts\",\n"
+        },
+        {
+          "before": "                \"{MAIN}\\nimport {{ h, useTemplateRef }} from 'vue'\\nexport const vnode = h(App)\\nexport const reference = useTemplateRef<InstanceType<typeof App>>('app')\\n\"\n            ),\n        );\n        assert_success(&check_project(&host, root, \"tsconfig.json\"));\n\n        let globals = GLOBALS.replace(\n            \"readonly editorTheme:\",\n",
+          "after": "                \"{MAIN}\\nimport {{ h, useTemplateRef }} from 'vue'\\nexport const vnode = h(App)\\nexport const reference = useTemplateRef<InstanceType<typeof App>>('app')\\n\"\n            ),\n        );\n        assert_clean(&check_project(&host, root, \"tsconfig.json\"));\n\n        let globals = GLOBALS.replace(\n            \"readonly editorTheme:\",\n"
+        },
+        {
+          "before": "                \"{MAIN}\\ndeclare const instance: Instance\\ninstance.simple.toUpperCase()\\n\"\n            ),\n        );\n        assert_success(&check_project(&host, root, \"tsconfig.json\"));\n        write(\n            root,\n            \"src/main.ts\",\n",
+          "after": "                \"{MAIN}\\ndeclare const instance: Instance\\ninstance.simple.toUpperCase()\\n\"\n            ),\n        );\n        assert_clean(&check_project(&host, root, \"tsconfig.json\"));\n        write(\n            root,\n            \"src/main.ts\",\n"
+        },
+        {
+          "before": "                \"/../../tests/_fixtures/tooling/lazy-constructor-return-diagnostic-span/plain-property-read.ts.txt\"\n            )),\n        );\n        one_error(&host, root, \"TS5114\", 6, 1);\n        write(root, \"tsconfig.json\", reported!(\"tsconfig.json\"));\n        write(\n            root,\n            \"src/main.ts\",\n            &vize_l0::cstr!(\"{MAIN}\\ndeclare const instance: Instance\\ninstance.editorTheme\\n\"),\n        );\n        one_error(&host, root, \"TS5114\", 6, 1);\n\n        write(\n            root,\n",
+          "after": "                \"/../../tests/_fixtures/tooling/lazy-constructor-return-diagnostic-span/plain-property-read.ts.txt\"\n            )),\n        );\n        // The qualified upstream source host and the published beta host use\n        // different recursive-instantiation diagnostics. The same unchanged\n        // plain TypeScript read is the oracle for this selected host; the SFC\n        // instance must preserve its complete diagnostic, not a code allowlist.\n        let reference = error_packet(&host, root, 6, 1);\n        write(root, \"tsconfig.json\", reported!(\"tsconfig.json\"));\n        write(\n            root,\n            \"src/main.ts\",\n            &vize_l0::cstr!(\"{MAIN}\\ndeclare const instance: Instance\\ninstance.editorTheme\\n\"),\n        );\n        let actual = error_packet(&host, root, 6, 1);\n        assert_eq!(\n            (actual.status.code(), actual.stdout, actual.stderr),\n            (reference.status.code(), reference.stdout, reference.stderr)\n        );\n\n        write(\n            root,\n"
+        },
+        {
+          "before": "            \"src/main.ts\",\n            \"import App from './App.vue'\\nnew App({ label: 'ok' })\\ndeclare const instance: InstanceType<typeof App>\\ninstance.$emit('select', 1)\\n\",\n        );\n        assert_success(&check_project(&host, root, \"tsconfig.json\"));\n        write(\n            root,\n            \"src/main.ts\",\n",
+          "after": "            \"src/main.ts\",\n            \"import App from './App.vue'\\nnew App({ label: 'ok' })\\ndeclare const instance: InstanceType<typeof App>\\ninstance.$emit('select', 1)\\n\",\n        );\n        assert_clean(&check_project(&host, root, \"tsconfig.json\"));\n        write(\n            root,\n            \"src/main.ts\",\n"
+        }
+      ]
+    }
+  ],
+  "genericResults": {
+    "previous": {
+      "path": "crates/vize/tests/content_mapper_tsgo_cli/reported_generic_components/expected-results.json",
+      "bytes": 12121,
+      "sha256": "df1a321b0741c73ceb144cd76cef752bab52469cbdc92f6f3f789782111b7427"
+    },
+    "current": {
+      "path": "crates/vize/tests/content_mapper_tsgo_cli/reported_generic_components/expected-results.lazy-return.json",
+      "bytes": 12233,
+      "sha256": "553f5a72b58c8508bb53b99217c70560091ad31b8b714a3a25bd97e03c35733d"
+    },
+    "count": 18,
+    "changes": [
+      {
+        "index": 14,
+        "before": "src/Probe.vue(5,14): error TS2339: Property 'nope' does not exist on type '$ComponentInstance'.\n",
+        "after": "src/Probe.vue(5,14): error TS2339: Property 'nope' does not exist on type 'NoInfer<$ComponentInstance>'.\n"
+      },
+      {
+        "index": 17,
+        "before": "src/Probe.vue(5,14): error TS2339: Property 'nope' does not exist on type '$ComponentInstance'.\n",
+        "after": "src/Probe.vue(5,14): error TS2339: Property 'nope' does not exist on type 'NoInfer<$ComponentInstance>'.\n"
+      }
+    ]
+  }
+}

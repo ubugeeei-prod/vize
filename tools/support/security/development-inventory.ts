@@ -82,6 +82,7 @@ export function renderInventory(inventory: Inventory, source: string, lockHash: 
     `Source: \`${source}\`; pnpm lock SHA-256: \`${lockHash}\`.`,
     "",
     "This report inventories registry advisory matches across production and development dependencies. Successful collection does not mean dependencies are healthy. The blocking production release audit and its installed-source attestations remain separate.",
+    "Dependency scopes follow pnpm's dev flag; they do not establish which dependencies are included in a released artifact.",
     "",
     "| Critical | High | Moderate | Low | Info |",
     "| --- | --- | --- | --- | --- |",

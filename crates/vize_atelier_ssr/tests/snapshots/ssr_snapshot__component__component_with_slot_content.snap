@@ -6,7 +6,7 @@ function ssrRender(_ctx, _push, _parent, _attrs) {
   _push(_ssrRenderComponent(_resolveComponent("Foo"), _attrs, {
     default: _withCtx((_, _push, _parent, _scopeId) => {
       if (_push) {
-        _push(`<div>slot content</div>`)
+        _push(`<div${_scopeId}>slot content</div>`)
       } else {
         return [_createElementVNode("div", null, "slot content")]
       }

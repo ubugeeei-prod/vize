@@ -1,0 +1,496 @@
+"use strict";
+
+const crypto = require("node:crypto");
+const path = require("node:path");
+const { createLazySfcScripts, createSourceDocuments } = require("./source-documents.cjs");
+const { loadNative } = require("./provider.cjs");
+const { createProjectOptions } = require("./project-options.cjs");
+const installedHosts = new WeakMap();
+
+// Host versions own open buffers; file events own closed mixed-content files.
+function installVueVirtualModules(ts, info) {
+  const host = info.languageServiceHost;
+  if (!host) return undefined;
+  if (installedHosts.has(host)) return installedHosts.get(host);
+  const serverHost = info.serverHost || ts.sys;
+  const bind = (name) =>
+    typeof host[name] === "function" ? host[name].bind(host) : serverHost[name]?.bind(serverHost);
+  const readFile = bind("readFile");
+  const fileExists = bind("fileExists");
+  const getSnapshot = bind("getScriptSnapshot");
+  const originalOptions = bind("getCompilationSettings");
+  const originalProjectVersion = bind("getProjectVersion");
+  const previousVersion = bind("getScriptVersion");
+  if (!readFile || !fileExists || !getSnapshot) return undefined;
+  const root = host.getCurrentDirectory?.() || info.project?.getCurrentDirectory?.();
+  const engine = loadNative(root, info.config?.nativePath);
+  try {
+    info.project?.projectService?.logger?.info?.(
+      `[vize] TypeScript native provider ${JSON.stringify({ origin: engine.origin, path: engine.path, version: engine.version, source: engine.source, target: engine.target, nativeBuildToken: engine.nativeBuildToken, error: engine.error, unavailable: engine.unavailable })}`,
+    );
+  } catch {
+    /* Logging cannot affect the host. */
+  }
+  const snapshots = new Map();
+  let sourceEpoch = 0,
+    settingsState;
+  const projectOptions = createProjectOptions(ts, info, originalOptions, readFile, fileExists);
+  const projectConfiguration = createProjectConfiguration(
+    engine,
+    readFile,
+    serverHost.watchFile?.bind(serverHost),
+    originalProjectVersion,
+    () => {
+      settingsState = undefined;
+      info.project?.refreshDiagnostics?.();
+    },
+    (configuration) => {
+      try {
+        info.project?.projectService?.logger?.info?.(
+          `[vize] TypeScript project configuration ${JSON.stringify(configuration)}`,
+        );
+      } catch {
+        /* Logging cannot affect the host. */
+      }
+    },
+    (name) => projectOptions?.refresh(name),
+  );
+  const sourceDocuments = createSourceDocuments(
+    info,
+    {
+      getSnapshot,
+      previousVersion,
+      readFile,
+      watchFile: serverHost.watchFile?.bind(serverHost),
+      isSfc,
+    },
+    snapshots,
+    () => {
+      sourceEpoch++;
+      info.project?.refreshDiagnostics?.();
+    },
+  );
+  const readSource = (name) => sourceDocuments.get(name)?.source;
+  const get = (fileName) => {
+    const cached = sourceDocuments.get(fileName);
+    if (!cached) return undefined;
+    const { source } = cached;
+    const settings = options();
+    const project = settingsState.project;
+    const configuration = project.configuration;
+    if (cached.configuration === configuration) return cached;
+    const version = crypto
+      .createHash("sha256")
+      .update(source)
+      .update("\0")
+      .update(configuration)
+      .digest("hex");
+    let projection, error;
+    try {
+      if (!engine.native) throw new Error(`Native projection unavailable: ${engine.error}`);
+      if (project.error) throw new Error(project.error);
+      projection = engine.toUtf16LanguageProjection(
+        source,
+        engine.native.generateVueLanguageCode(source, {
+          filename: fileName,
+          configFileName: settings.configFilePath,
+          checkJavaScript: settings.checkJs === true,
+          preserveUnusedDiagnostics: true,
+        }),
+      );
+    } catch (cause) {
+      error = cause instanceof Error ? cause.message : String(cause);
+    }
+    // Failed transforms remain explicit errors, never a permissive component type.
+    const snapshot = ts.ScriptSnapshot.fromString(projection?.text ?? "export {};\n");
+    const value = { ...cached, configuration, version, projection, error, snapshot };
+    snapshots.set(fileName, value);
+    return value;
+  };
+  const options = () => {
+    let original = originalOptions?.() || {};
+    const epoch = originalProjectVersion?.();
+    if (
+      originalProjectVersion &&
+      settingsState?.original === original &&
+      settingsState.epoch === epoch
+    )
+      return settingsState.settings;
+    let project = engine.native
+      ? projectConfiguration.get(original)
+      : { configuration: JSON.stringify([original.checkJs, original.configFilePath]) };
+    if (engine.native) {
+      projectOptions?.apply();
+      original = originalOptions?.() || {};
+      project = projectConfiguration.get(original);
+    }
+    // TypeScript stores the parsed configFile as a non-enumerable option.
+    // Losing it crashes configured-project reload when another SFC opens.
+    const settings = Object.create(Object.getPrototypeOf(original), {
+      ...Object.getOwnPropertyDescriptors(original),
+      allowNonTsExtensions: { value: true, enumerable: true, configurable: true, writable: true },
+    });
+    settingsState = { original, epoch: originalProjectVersion?.(), settings, project };
+    return settings;
+  };
+  const resolverHost = {
+    ...serverHost,
+    ...host,
+    readFile,
+    fileExists(candidate) {
+      return (
+        fileExists(candidate) ||
+        (/\.(?:vue|art)\.tsx?$/.test(candidate) && fileExists(candidate.replace(/\.tsx?$/, "")))
+      );
+    },
+  };
+  // A spread omits Project prototype methods, such as its own current directory.
+  for (const name of ["getCurrentDirectory", "directoryExists", "getDirectories", "realpath"]) {
+    const method = bind(name);
+    if (method) resolverHost[name] = method;
+  }
+  // A host project version is one snapshot of sources, files and options, so
+  // its lookups and package scopes are shared until the version changes.
+  let resolution;
+  const resolutionCache = (settings) => {
+    if (!originalProjectVersion || typeof ts.createModuleResolutionCache !== "function")
+      return undefined;
+    if (resolution?.settings !== settings) {
+      const caseSensitive =
+        serverHost.useCaseSensitiveFileNames ?? ts.sys.useCaseSensitiveFileNames;
+      resolution = {
+        settings,
+        cache: ts.createModuleResolutionCache(
+          resolverHost.getCurrentDirectory?.() ?? "",
+          caseSensitive ? (name) => name : (name) => name.toLowerCase(),
+          settings,
+        ),
+      };
+    }
+    return resolution.cache;
+  };
+  function resolve(name, containingFile, redirectedReference, resolutionMode) {
+    if (typeof name !== "string") return undefined;
+    const settings = options();
+    const result = ts.resolveModuleName(
+      name,
+      containingFile,
+      settings,
+      resolverHost,
+      resolutionCache(settings),
+      redirectedReference,
+      resolutionMode,
+    ).resolvedModule;
+    const resolvedFileName = result?.resolvedFileName.replace(/(\.(?:vue|art))\.tsx?$/, "$1");
+    if (!isSfc(name)) return result;
+    // Respect a real declaration or TypeScript module selected by TypeScript,
+    // such as Card.d.vue.ts. Only our nonexistent .vue.ts probe is virtual.
+    if (result && !isSfc(result.resolvedFileName) && fileExists(result.resolvedFileName))
+      return result;
+    if (!resolvedFileName || !isSfc(resolvedFileName) || !fileExists(resolvedFileName))
+      return undefined;
+    return { ...result, resolvedFileName, extension: ts.Extension.Ts };
+  }
+  const previousLiterals = bind("resolveModuleNameLiterals");
+  const previousNames = bind("resolveModuleNames");
+  const previousKind = bind("getScriptKind");
+  const resolveImport = (imported, sourceFile) => {
+    const settings = options();
+    sourceFile.impliedNodeFormat = ts.getImpliedNodeFormatForFile(
+      sourceFile.fileName,
+      resolutionCache(settings)?.getPackageJsonInfoCache(),
+      resolverHost,
+      settings,
+    );
+    let token = sourceFile;
+    for (;;) {
+      const child = token.forEachChild((node) =>
+        node.pos <= imported.pos && imported.pos < node.end ? node : undefined,
+      );
+      if (!child) break;
+      token = child;
+    }
+    const mode = ts.isStringLiteralLike(token)
+      ? ts.getModeForUsageLocation(sourceFile, token, settings)
+      : imported.resolutionMode;
+    return (
+      (mode !== undefined && resolve(imported.fileName, sourceFile.fileName, undefined, mode)) ||
+      resolve(imported.fileName, sourceFile.fileName)
+    );
+  };
+  function projectVersion() {
+    options();
+    return `${originalProjectVersion()}:${sourceEpoch}:${settingsState.project.configuration}`;
+  }
+  const lazy = createLazySfcScripts({
+    ts,
+    get,
+    options,
+    settings: () => settingsState,
+    sourceDocuments,
+    snapshots,
+    isSfc,
+    getSnapshot,
+    readFile,
+    resolveImport,
+    changed: () => {
+      sourceEpoch++;
+    },
+    projectVersion: originalProjectVersion && projectVersion,
+    scriptVersion: previousVersion,
+    openFiles: () =>
+      (host.getScriptFileNames?.() || []).filter(
+        (name) =>
+          /\.[cm]?[jt]sx?$/i.test(name) &&
+          info.project?.projectService?.getScriptInfo?.(name)?.isScriptOpen?.() === true,
+      ),
+    project: info.project,
+  });
+  const replacements = {
+    getCompilationSettings: options,
+    getScriptSnapshot: (name) => (isSfc(name) ? lazy.snapshot(name) : getSnapshot(name)),
+    getScriptKind: (name) =>
+      isSfc(name) ? ts.ScriptKind.TSX : (previousKind?.(name) ?? ts.ScriptKind.Unknown),
+    getScriptVersion: (name) =>
+      isSfc(name) ? (lazy.version(name) ?? "0") : (previousVersion?.(name) ?? "0"),
+    ...(originalProjectVersion ? { getProjectVersion: projectVersion } : {}),
+    resolveModuleNameLiterals(...args) {
+      const [literals, containingFile, redirectedReference, compilerOptions, sourceFile] = args;
+      const prior = previousLiterals?.(...args) || [];
+      return literals.map((literal, index) => {
+        // Ordinary imports keep the host's own result and resolution cache.
+        if (previousLiterals && !isSfc(literal.text)) return prior[index];
+        // String literals carry no mode; NodeNext must select import or require conditions.
+        const mode =
+          sourceFile && ts.getModeForUsageLocation
+            ? ts.getModeForUsageLocation(sourceFile, literal, compilerOptions || options())
+            : undefined;
+        // ESM performs no extension probing, so the virtual .vue.ts probe keeps the
+        // mode-less resolver when the selected import conditions find nothing.
+        const resolvedModule =
+          (mode !== undefined &&
+            resolve(literal.text, containingFile, redirectedReference, mode)) ||
+          resolve(literal.text, containingFile, redirectedReference);
+        return resolvedModule ? { resolvedModule } : prior[index] || { resolvedModule: undefined };
+      });
+    },
+    resolveModuleNames(...args) {
+      const [names, containingFile, , redirectedReference] = args;
+      const prior = previousNames?.(...args) || [];
+      return names.map((name, index) =>
+        previousNames && !isSfc(name)
+          ? prior[index]
+          : resolve(name, containingFile, redirectedReference) || prior[index],
+      );
+    },
+  };
+  const support = {
+    get,
+    ensure: lazy.ensure.bind(lazy),
+    projectVersion: originalProjectVersion && projectVersion,
+    readSource,
+    engine,
+    resolve,
+    fileExists,
+    readFile,
+    snapshots,
+  };
+  let restore;
+  support.dispose = () => {
+    projectConfiguration.dispose();
+    sourceDocuments.dispose();
+    snapshots.clear();
+    installedHosts.delete(host);
+    restore?.();
+  };
+  if (!engine.native) return support;
+  restore = installAtomically(host, replacements);
+  if (!restore) {
+    projectConfiguration.dispose();
+    return undefined;
+  }
+  installedHosts.set(host, support);
+  return support;
+}
+
+function installAtomically(host, replacements) {
+  const originals = Object.entries(replacements).map(([name]) => [
+    name,
+    Object.getOwnPropertyDescriptor(host, name),
+  ]);
+  try {
+    for (const [name, value] of Object.entries(replacements)) {
+      if (!Reflect.set(host, name, value) || host[name] !== value)
+        throw new Error("Host is read-only");
+    }
+    return () => {
+      for (const [name, descriptor] of originals) {
+        if (host[name] !== replacements[name]) continue;
+        if (descriptor) Object.defineProperty(host, name, descriptor);
+        else delete host[name];
+      }
+    };
+  } catch {
+    for (const [name, descriptor] of originals) {
+      try {
+        if (descriptor) Object.defineProperty(host, name, descriptor);
+        else delete host[name];
+      } catch {}
+    }
+    return false;
+  }
+}
+
+// One resolver snapshot belongs to the project, not to any individual SFC.
+// Known files are read and hashed once per project version or watcher event.
+function createProjectConfiguration(
+  engine,
+  readFile,
+  watchFile,
+  getProjectVersion,
+  changed,
+  trace,
+  refreshOptions,
+) {
+  let configFile, epoch, metadata, error;
+  let dirty = true;
+  let disposed = false;
+  let fingerprints = new Map();
+  const watchers = new Map();
+  const close = () => {
+    for (const watcher of watchers.values()) watcher.close();
+    watchers.clear();
+  };
+  function watch(files) {
+    const retained = new Set(files);
+    const added = new Map();
+    try {
+      if (watchFile)
+        for (const file of retained)
+          if (!watchers.has(file))
+            added.set(
+              file,
+              watchFile(
+                file,
+                () => {
+                  if (disposed) return;
+                  dirty = true;
+                  changed();
+                },
+                // Missing candidates use the server host's polling fallback.
+                250,
+              ),
+            );
+    } catch (cause) {
+      for (const watcher of added.values()) watcher.close();
+      throw cause;
+    }
+    for (const [file, watcher] of watchers)
+      if (!retained.has(file)) {
+        watcher.close();
+        watchers.delete(file);
+      }
+    for (const [file, watcher] of added) watchers.set(file, watcher);
+  }
+  return {
+    get(settings) {
+      const name = typeof settings.configFilePath === "string" ? settings.configFilePath : "";
+      if (name !== configFile) {
+        close();
+        configFile = name;
+        metadata = undefined;
+        error = undefined;
+        fingerprints = new Map();
+        dirty = true;
+      }
+      if (name) {
+        const version = getProjectVersion?.();
+        if (dirty || version !== epoch || (!metadata && !error)) {
+          epoch = version;
+          dirty = false;
+          const observed = new Map();
+          const fingerprint = (file) => {
+            if (observed.has(file)) return observed.get(file);
+            let source;
+            try {
+              source = readFile(file);
+            } catch {
+              // Resolver probes can be missing files or package directories.
+            }
+            const digest =
+              typeof source === "string"
+                ? crypto.createHash("sha256").update(source).digest("hex")
+                : undefined;
+            observed.set(file, digest);
+            return digest;
+          };
+          let altered = false;
+          // Every known input must precede the native snapshot, even after the
+          // first mismatch. Later reads must not bless concurrently changed bytes.
+          for (const [file, digest] of fingerprints)
+            if (fingerprint(file) !== digest) altered = true;
+          if (!metadata || error || altered) {
+            try {
+              if (typeof engine.native?.getVueLanguageProjectMetadata !== "function")
+                throw new Error("Native project configuration metadata is unavailable");
+              let next;
+              for (let capture = 0; capture < 3; capture++) {
+                const candidate = engine.native.getVueLanguageProjectMetadata(name);
+                if (
+                  !candidate ||
+                  typeof candidate.configIdentity !== "string" ||
+                  !Array.isArray(candidate.watchedFiles) ||
+                  candidate.watchedFiles.some(
+                    (file) => typeof file !== "string" || !path.isAbsolute(file),
+                  )
+                )
+                  throw new Error("Invalid native project configuration metadata");
+                const discovered = candidate.watchedFiles.filter((file) => !observed.has(file));
+                if (!discovered.length) {
+                  next = candidate;
+                  break;
+                }
+                // Newly discovered inputs must also be watched and fingerprinted
+                // before the snapshot whose identity we eventually admit.
+                watch([...watchers.keys(), ...candidate.watchedFiles]);
+                for (const file of discovered) fingerprint(file);
+              }
+              if (!next)
+                throw new Error("Project configuration dependencies changed during three captures");
+              watch(next.watchedFiles);
+              metadata = next;
+              error = undefined;
+              trace({
+                configFileName: name,
+                configIdentity: next.configIdentity,
+                nativeWatchedFiles: next.watchedFiles,
+                registeredFiles: [...watchers.keys()],
+              });
+            } catch (cause) {
+              error = cause instanceof Error ? cause.message : String(cause);
+              watch([...new Set([name, ...watchers.keys()])]);
+            }
+            refreshOptions?.(name);
+            epoch = getProjectVersion?.();
+          }
+          fingerprints = new Map(
+            (metadata?.watchedFiles || [name]).map((file) => [file, fingerprint(file)]),
+          );
+        }
+      }
+      return {
+        configuration: JSON.stringify([settings.checkJs, name, error || metadata?.configIdentity]),
+        error,
+      };
+    },
+    dispose() {
+      disposed = true;
+      close();
+    },
+  };
+}
+
+function isSfc(fileName) {
+  return typeof fileName === "string" && /\.(?:vue|art)$/i.test(fileName);
+}
+module.exports = { installVueVirtualModules, isSfc };

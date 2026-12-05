@@ -27113,6 +27113,49 @@
       }
     },
     {
+      "id": "linter/ssr-browser-globals-options-members",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "ssr-browser-globals-options-members",
+        "files": [
+          {
+            "path": "OptionsMembers.vue.txt",
+            "role": "regression-reproduction",
+            "sha256": "6ad1b1fe5b0b4244cc78a7453484b9906687a4194bff168edd756cb12dc71b73"
+          },
+          {
+            "path": "DefineComponentSetup.vue.txt",
+            "role": "regression-reproduction",
+            "sha256": "a6d9bb27786cb59267c92048a3eb41273ff28e1cb18c07c8e1dcafec11ccd7d2"
+          },
+          {
+            "path": "UndefinedMemberControl.vue.txt",
+            "role": "negative-control",
+            "sha256": "322ea3fa4f2b07755ec0a9114ce90c92d9d2b85ebd62bc9d0107de7750074e8a"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "js",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/ssr-browser-globals-prop-evidence-12336",
       "state": "active",
       "targets": [
