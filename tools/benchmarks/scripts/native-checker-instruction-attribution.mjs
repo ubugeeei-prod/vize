@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { LIBC_DISPATCH, parseCallgrind, parseIdentities } from "./instruction-counts-lib.mjs";
 
-const ANCHOR = "85a485547298f16f6c352ec35c98e237e3d60c71";
+const ANCHOR = "525fe84acafe570089e891ea25fe8da974304f00";
 const PROFILE =
   "crates/vize_maestro/src/source_project/script_queries/native/checker/tests/profile.rs";
 const INPUTS = {

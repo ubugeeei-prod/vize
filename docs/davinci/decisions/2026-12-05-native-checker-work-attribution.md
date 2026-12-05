@@ -39,3 +39,9 @@ all twelve ratios per input, including an adverse tail. Hosted Rust compilation 
 Valgrind execution are still required. These instruction counts and call graphs
 guide the next production change; this diagnostic build and its timings do not
 clear any native elapsed, memory, final-source latency or whole-Davinci gate.
+
+## Small descriptor return follow-up
+
+Production source `525fe84acafe570089e891ea25fe8da974304f00` changes the descriptor guard to return only `Option<SharedDescriptor>` while retaining pure empty products in a local filled under the original guard. Its original source-only resource run `47477353257` passes all 20 controls and the tracked Vue corpus, then refuses recovery hot at +0.537%/A-A 0.439% and +0.510%/A-A 0.502%. It remains unadopted.
+
+This follow-up keeps the same 96-window instruction protocol and original queries, but authenticates production bytes against `525fe84a`. It diagnoses the remaining work after the return representation changed; no native elapsed acceptance follows from the instrumented ELF. The earlier `8e536401` study and all its adverse and first-window control ratios remain separate. The original resource script and paired gates are unchanged. A repeated const source-type accessor is not a repeated language conversion, so no speculative grammar-selection rewrite is included.

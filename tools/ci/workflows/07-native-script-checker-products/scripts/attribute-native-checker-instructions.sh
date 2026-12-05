@@ -5,7 +5,7 @@ set -euo pipefail
 report="$RUNNER_TEMP/native-script-checker-products/instruction-attribution"
 mkdir -p "$report"
 git rev-parse HEAD > "$report/revision.txt"
-git cat-file -e 85a485547298f16f6c352ec35c98e237e3d60c71^{commit} 2>/dev/null || git fetch --no-tags --depth=1 origin 85a485547298f16f6c352ec35c98e237e3d60c71 > "$report/anchor-fetch.log" 2>&1
+git cat-file -e 525fe84acafe570089e891ea25fe8da974304f00^{commit} 2>/dev/null || git fetch --no-tags --depth=1 origin 525fe84acafe570089e891ea25fe8da974304f00 > "$report/anchor-fetch.log" 2>&1
 sudo apt-get update > "$report/tool-install.log" 2>&1
 sudo apt-get install -y valgrind jq >> "$report/tool-install.log" 2>&1
 valgrind --version > "$report/valgrind.txt"
