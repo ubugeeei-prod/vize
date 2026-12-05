@@ -61,8 +61,11 @@ fn project(name: &str, files: &[(&str, &str)]) -> PathBuf {
 }
 
 fn vize(root: &Path, args: &[&str]) -> Output {
+    // A task runner that forces colour must not reach the pinned plain digests.
     Command::new(env!("CARGO_BIN_EXE_vize"))
         .current_dir(root)
+        .env_remove("CLICOLOR_FORCE")
+        .env_remove("FORCE_COLOR")
         .args(args)
         .output()
         .expect("run vize")
@@ -313,6 +316,8 @@ fn check(root: &Path, corsa: &str, args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_vize"))
         .current_dir(root)
         .env("CORSA_PATH", corsa)
+        .env_remove("CLICOLOR_FORCE")
+        .env_remove("FORCE_COLOR")
         .args([&["check", "--no-config"][..], args].concat())
         .output()
         .expect("run vize check")

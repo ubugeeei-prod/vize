@@ -43,7 +43,9 @@ fn observe(content: &str, lang: Option<&str>) -> Option<BindingMetadata> {
     let facts = observer.finish().ok()?;
     let mut bindings = BindingMetadata::default();
     for binding in facts.bindings() {
-        let name = content.get(binding.name.start as usize..binding.name.end as usize)?;
+        let name = facts
+            .decoded_name(binding.name)
+            .or_else(|| content.get(binding.name.start as usize..binding.name.end as usize))?;
         bindings
             .bindings
             .entry(name.to_compact_string())
