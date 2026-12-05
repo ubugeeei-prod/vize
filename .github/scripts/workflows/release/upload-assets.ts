@@ -59,13 +59,13 @@ export async function uploadDraftAssets(
     assert.ok(response.ok, `GitHub ${method} ${endpoint} failed: HTTP ${response.status}`);
     return (await response.json()) as T;
   }
-  async function pages<T>(endpoint: string): Promise<T[]> {
+  async function pages<T>(endpoint: string, found?: (row: T) => boolean): Promise<T[]> {
     const result: T[] = [];
     for (let page = 1; page <= 100; page++) {
       const rows = await json<T[]>("GET", `${endpoint}?per_page=100&page=${page}`);
       assert.ok(Array.isArray(rows), "GitHub inventory must be an array");
       result.push(...rows);
-      if (rows.length < 100) return result;
+      if (rows.length < 100 || (found && rows.some(found))) return result;
     }
     throw new Error("GitHub inventory pagination exceeded its bound");
   }
@@ -76,9 +76,9 @@ export async function uploadDraftAssets(
   );
   let release: Release | undefined;
   if (tagged.status === 404) {
-    const matches = (await pages<Release>("releases")).filter(
-      (row) => row.tag_name === configuration.tag,
-    );
+    const matches = (
+      await pages<Release>("releases", (row) => row.tag_name === configuration.tag)
+    ).filter((row) => row.tag_name === configuration.tag);
     assert.ok(matches.length <= 1, "multiple releases for the selected tag");
     release = matches[0];
   } else {
