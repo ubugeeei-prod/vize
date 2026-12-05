@@ -50,7 +50,7 @@ fn mapped_delimiters_quasis_and_substitution_comments_keep_their_authored_spelli
         ),
         ("`a&amp;b${ x&#32;+&#9;y }z`", "`a&amp;b${x&#32;+&#9;y}z`"),
         ("`a${&#47;*x*&#47;b}z`", "`a${&#47;*x*&#47;b}z`"),
-        ("`a${b\n&#43;c}z`", "`a${b\n&#43; c}z`"),
+        ("`a${b\n&#43;c}z`", "`a${b\n&#43;\n  c}z`"),
         ("`a${&#39;x&#39;}z`", "`a${&#39;x&#39;}z`"),
     ] {
         for lang in [Lang::Js, Lang::Ts] {
@@ -186,12 +186,9 @@ fn tagged_templates_and_unsupported_substitutions_refuse_the_complete_original_t
 
 #[test]
 fn nested_template_substitutions_obey_the_existing_document_depth_limit() {
-    let mut source = "a".to_owned();
-    for _ in 0..16 {
-        source = format!("`${{{source}}}`");
-    }
+    let source = format!("`${{{}a}}`", "!".repeat(15));
     assert_preserved(&source, false);
-    source = format!("`${{{source}}}`");
+    let source = format!("`${{{}a}}`", "!".repeat(16));
     let arena = Allocator::default();
     let original = retained(
         &arena,
@@ -209,4 +206,50 @@ fn nested_template_substitutions_obey_the_existing_document_depth_limit() {
         ),
         Err(ExpressionRefusal::DepthLimit { .. })
     ));
+}
+
+#[test]
+fn nested_template_token_admission_remains_independent_of_document_depth() {
+    let mut source = "a".to_owned();
+    for _ in 0..16 {
+        source = format!("`${{{source}}}`");
+    }
+    let arena = Allocator::default();
+    let original = retained(
+        &arena,
+        &source,
+        Span::new(0, source.len() as u32),
+        Lang::Js,
+        false,
+    );
+    let hole = vize_l1::embed::syntax::EmbedHole::TokenBudget;
+    assert_eq!(original.hole(), Some(hole));
+    assert!(original.expression().is_none());
+    assert_eq!(
+        expression_document(
+            &original,
+            SourceRoot::new(&source).unwrap().whole_block(),
+            &arena
+        )
+        .unwrap_err(),
+        ExpressionRefusal::Unadmitted { hole: Some(hole) }
+    );
+}
+
+#[test]
+fn formerly_refused_plain_template_sequence_children_now_preserve_the_complete_original() {
+    let source = "/*kept*/ a,`x`";
+    assert_eq!(
+        format(
+            source,
+            Lang::Js,
+            false,
+            PrintOptions {
+                width: 200,
+                ..Default::default()
+            }
+        ),
+        "/*kept*/ a, `x`"
+    );
+    assert_preserved(source, false);
 }

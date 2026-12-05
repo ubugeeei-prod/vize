@@ -11,14 +11,17 @@ use vize_l0::{Allocator, Span};
 #[test]
 fn whole_scriptless_sfc_retains_prologue_tags_raw_quasis_comments_and_tail() {
     for (content, expected) in [
-        ("`${ a }${ b }`", "`${a}${b}`"),
-        ("`a${b+c}d`", "`a${b + c}d`"),
-        ("`a${`b${c+d}e`}f`", "`a${`b${c + d}e`}f`"),
+        ("`$&#123; a }$&#123; b }`", "`$&#123;a}$&#123;b}`"),
+        ("`a$&#123;b+c}d`", "`a$&#123;b + c}d`"),
+        (
+            "&#96;a&#36;{&#96;b&#36;{c+d}e&#96;}f&#96;",
+            "&#96;a&#36;{&#96;b&#36;{c + d}e&#96;}f&#96;",
+        ),
         (
             "&#96;a&#36;&#123;b&#43;c&#125;d&#96;",
             "&#96;a&#36;&#123;b &#43; c&#125;d&#96;",
         ),
-        ("`a\r\n${b/*keep*/}z`", "`a\r\n${b/*keep*/}z`"),
+        ("`a\r\n$&#123;b/*keep*/}z`", "`a\r\n$&#123;b/*keep*/}z`"),
     ] {
         let source = format!(
             "\u{feff}<!--前-->\r\n<template lang='html'><!--inside--><p>{{{{{content}}}}}</p></template><!--尾-->\r\n"
@@ -53,7 +56,8 @@ fn whole_scriptless_sfc_retains_prologue_tags_raw_quasis_comments_and_tail() {
 
 #[test]
 fn unsupported_late_substitution_retains_prior_operands_and_the_original_whole_source() {
-    let source = "<!--前--><template>{{1n}}<p>{{`a${fn(...x)}z`}}</p>{{later}}</template><!--尾-->";
+    let source =
+        "<!--前--><template>{{1n}}<p>{{`a$&#123;fn(...x)}z`}}</p>{{later}}</template><!--尾-->";
     let arena = Allocator::default();
     let owner = observe_native_sfc_in(&arena, source, Default::default());
     assert!(core::ptr::eq(owner.source(), source));
@@ -73,7 +77,7 @@ fn unsupported_late_substitution_retains_prior_operands_and_the_original_whole_s
     assert_eq!(owner.operands().len(), 2);
     assert_eq!(owner.operands().first().unwrap().raw_content(), "1n");
     let current = owner.operands().get(1).unwrap();
-    assert_eq!(current.raw_content(), "`a${fn(...x)}z`");
+    assert_eq!(current.raw_content(), "`a$&#123;fn(...x)}z`");
     let Expression::TemplateLiteral(template) = current.syntax().expression().unwrap() else {
         panic!("original refused TemplateLiteral")
     };
@@ -86,4 +90,24 @@ fn unsupported_late_substitution_retains_prior_operands_and_the_original_whole_s
     );
     assert!(owner.interpolation_failure().is_none());
     assert!(owner.selected().is_some());
+}
+
+#[test]
+fn raw_substitution_boundaries_still_refuse_at_the_original_descriptor() {
+    for content in ["`a${b+c}d`", "`a${`b${c+d}e`}f`", "`a${fn(...x)}z`"] {
+        let source = format!("<!--前--><template><p>{{{{{content}}}}}</p></template><!--尾-->");
+        let arena = Allocator::default();
+        let owner = observe_native_sfc_in(&arena, &source, Default::default());
+        assert!(core::ptr::eq(owner.source(), source.as_str()));
+        assert!(owner.l1ir().admitted().is_err());
+        assert!(
+            owner.l1ir().issues().iter().any(|issue| issue.code
+                == vize_l1::container::vue::DescriptorIssueCode::UnsupportedBoundary)
+        );
+        assert_eq!(owner.refusal(), Some(NativeSfcRefusal::Descriptor));
+        assert_eq!(owner.document().unwrap_err(), NativeSfcRefusal::Descriptor);
+        assert_eq!(owner.format().unwrap_err(), NativeSfcRefusal::Descriptor);
+        assert!(owner.operands().is_empty());
+        assert!(owner.selected().is_none());
+    }
 }

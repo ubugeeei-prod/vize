@@ -10,16 +10,19 @@ fn complete_selected_template_outputs_keep_raw_text_entities_and_original_substi
     for (content, body) in [
         ("``", "``"),
         (r"`日本\`\${raw}\uD800`", r"`日本\`\${raw}\uD800`"),
-        ("`${ a }${ b }`", "`${a}${b}`"),
-        ("`a${b+c}d`", "`a${b + c}d`"),
-        ("`a${`b${c+d}e`}f`", "`a${`b${c + d}e`}f`"),
+        ("`$&#123; a }$&#123; b }`", "`$&#123;a}$&#123;b}`"),
+        ("`a$&#123;b+c}d`", "`a$&#123;b + c}d`"),
+        (
+            "&#96;a&#36;{&#96;b&#36;{c+d}e&#96;}f&#96;",
+            "&#96;a&#36;{&#96;b&#36;{c + d}e&#96;}f&#96;",
+        ),
         (
             "&#96;a&#36;&#123;b&#43;c&#125;d&#96;",
             "&#96;a&#36;&#123;b &#43; c&#125;d&#96;",
         ),
         (
-            "`a${&#47;*before*&#47;b/*after*/}z`",
-            "`a${&#47;*before*&#47;b/*after*/}z`",
+            "`a$&#123;&#47;*before*&#47;b/*after*/}z`",
+            "`a$&#123;&#47;*before*&#47;b/*after*/}z`",
         ),
     ] {
         for script in ["", "<script setup lang=ts>let a=1</script>"] {
@@ -88,5 +91,28 @@ fn selected_template_documents_borrow_original_quasis_expressions_and_entity_map
                 map
             );
         }
+    }
+}
+
+#[test]
+fn formerly_refused_template_array_object_bigint_and_sequence_children_keep_complete_outputs() {
+    for (content, expected) in [
+        ("/*原*/ [a,`x`]", "/*原*/ [ a, `x` ]"),
+        ("/*原*/ 1n,`x` ", "/*原*/ 1n, `x`"),
+        ("/*keep*/ {a:`x`} ", "/*keep*/ { a: `x` }"),
+        ("/*原*/ a,`x`", "/*原*/ a, `x`"),
+    ] {
+        let source = format!("<template><p>{{{{{content}}}}}</p></template>");
+        assert_eq!(
+            format(
+                &source,
+                PrintOptions {
+                    width: 200,
+                    ..Default::default()
+                }
+            ),
+            format!("<p>{{{{ {expected} }}}}</p>")
+        );
+        assert_preserved(content);
     }
 }

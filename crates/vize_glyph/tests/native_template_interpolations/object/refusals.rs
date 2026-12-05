@@ -106,7 +106,7 @@ fn unsupported_object_keys_properties_values_and_decoded_prototype_keys_refuse_w
         ("{a:b,c:this}", false),
         ("{a:fn(...b)}", false),
         ("{a:/x/}", false),
-        ("{a:`x`}", false),
+        ("{a:tag`x`}", false),
         ("{a:()=>b}", false),
         ("{a:function(){} }", false),
         ("{a:await b}", false),

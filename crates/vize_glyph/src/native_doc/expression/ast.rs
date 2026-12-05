@@ -9,6 +9,7 @@ use vize_l0::{Span, Vec};
 
 use super::{
     Doc, ExpressionRefusal, MAX_EXPRESSION_DOCUMENT_DEPTH,
+    origin::Origin,
     source::{Context, Gap},
 };
 
@@ -80,7 +81,11 @@ impl<'a> Context<'_, 'a> {
             Expression::ArrayExpression(array) => self.array(array, span, depth),
             Expression::ObjectExpression(object) => self.object(object, span, depth),
             Expression::SequenceExpression(sequence) => self.sequence(sequence, span, depth),
-            Expression::TemplateLiteral(template) => self.template(template, span, depth),
+            Expression::TemplateLiteral(template)
+                if matches!(self.original, Origin::Retained(_)) =>
+            {
+                self.template(template, span, depth)
+            }
             Expression::ConditionalExpression(conditional) => {
                 self.conditional(conditional, span, depth)
             }
