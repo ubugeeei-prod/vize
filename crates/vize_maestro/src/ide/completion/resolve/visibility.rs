@@ -10,9 +10,7 @@ use oxc_semantic::SemanticBuilder;
 use oxc_span::{GetSpan, SourceType};
 use tower_lsp::lsp_types::CompletionItem;
 use vize_canon::{LspPosition, LspRange, virtual_ts::SHARED_PREAMBLE_DTS};
-use vize_l0::{FxHashMap, FxHashSet, String};
-
-use super::RESOLVE_DATA;
+use vize_l0::{FxHashSet, String};
 
 use crate::{
     ide::{IdeContext, corsa_support, offset_to_position, position_to_offset},
@@ -23,85 +21,37 @@ const GENERATED_COMPONENT_MARKER: &str = "__vizeComponentMarker";
 const GENERATED_COMPONENT_EMIT_PROPS: &str = "__vizeEmitProps";
 const GENERATED_MEMBER_PREFIX: &str = "__vize";
 
-// These names belong to the one generated global script, not to the current
-// virtual module. A prefix on an arbitrary completion is not ownership proof.
-struct GeneratedBindings {
-    globals: FxHashSet<String>,
-    modules: FxHashMap<String, FxHashSet<String>>,
-}
+// Globals and value exports of this generated helper module can both appear in
+// checker completions. A prefix on an arbitrary item is not ownership proof.
+static GENERATED_PREAMBLE_BINDINGS: LazyLock<FxHashSet<String>> =
+    LazyLock::new(|| generated_preamble_bindings(SHARED_PREAMBLE_DTS));
 
-static GENERATED_BINDINGS: LazyLock<GeneratedBindings> = LazyLock::new(|| {
+fn generated_preamble_bindings(preamble: &str) -> FxHashSet<String> {
     let allocator = Allocator::default();
-    let parsed = Parser::new(&allocator, SHARED_PREAMBLE_DTS, SourceType::ts()).parse();
+    let parsed = Parser::new(&allocator, preamble, SourceType::ts()).parse();
     let semantic = SemanticBuilder::new().build(&parsed.program).semantic;
     let scoping = semantic.scoping();
-    let values = |scope| {
-        scoping
-            .get_bindings(scope)
-            .iter()
-            .filter(|(name, symbol)| {
-                name.as_str().starts_with(GENERATED_MEMBER_PREFIX)
-                    && scoping.symbol_flags(**symbol).is_value()
-            })
-            .map(|(name, _)| String::from(name.as_str()))
-            .collect::<FxHashSet<String>>()
-    };
-    let globals = values(scoping.root_scope_id());
-    let mut modules: FxHashMap<String, FxHashSet<String>> = FxHashMap::default();
-    for statement in &parsed.program.body {
+    let helper_scopes = parsed.program.body.iter().filter_map(|statement| {
         let Statement::TSModuleDeclaration(module) = statement else {
-            continue;
+            return None;
         };
         let TSModuleDeclarationName::StringLiteral(name) = &module.id else {
-            continue;
+            return None;
         };
-        if module.declare
-            && let Some(scope) = module.scope_id.get()
-        {
-            modules
-                .entry(String::from(name.value.as_str()))
-                .or_default()
-                .extend(values(scope));
+        if name.value.as_str() != "vize:virtual-ts" {
+            return None;
         }
-    }
-    GeneratedBindings { globals, modules }
-});
-
-// A private name alone is insufficient: a foreign module may export it too.
-// The complete native item retains both its source and auto-import identity.
-fn retain_authored_module_imports(items: &mut Vec<CompletionItem>) {
-    items.retain(|item| {
-        let Some(native) = item
-            .data
-            .as_ref()
-            .and_then(|data| data.get(RESOLVE_DATA))
-            .and_then(|data| data.get("item"))
-        else {
-            return true;
-        };
-        let Some(data) = native.get("data") else {
-            return true;
-        };
-        let Some(source) = data.get("source").and_then(serde_json::Value::as_str) else {
-            return true;
-        };
-        let Some(owned) = GENERATED_BINDINGS.modules.get(source) else {
-            return true;
-        };
-        !(owned.contains(item.label.as_str())
-            && native.get("label").and_then(serde_json::Value::as_str) == Some(item.label.as_str())
-            && data.get("name").and_then(serde_json::Value::as_str) == Some(item.label.as_str())
-            && data
-                .get("autoImport")
-                .and_then(|import| import.get("moduleSpecifier"))
-                .and_then(serde_json::Value::as_str)
-                == Some(source)
-            && data
-                .get("autoImport")
-                .and_then(|import| import.get("name"))
-                .and_then(serde_json::Value::as_str)
-                == Some(item.label.as_str()))
+        module.scope_id.get()
     });
+    std::iter::once(scoping.root_scope_id())
+        .chain(helper_scopes)
+        .flat_map(|scope| scoping.get_bindings(scope).iter())
+        .filter(|(name, symbol)| {
+            name.as_str().starts_with(GENERATED_MEMBER_PREFIX)
+                && scoping.symbol_flags(**symbol).is_value()
+        })
+        .map(|(name, _)| String::from(name.as_str()))
+        .collect()
 }
 
 /// Remove generated lexical bindings and private generated component members
@@ -153,7 +103,6 @@ fn retain_bindings(
     items: &mut Vec<CompletionItem>,
     map_range: impl Fn(&LspRange) -> Option<tower_lsp::lsp_types::Range>,
 ) {
-    retain_authored_module_imports(items);
     if crate::ide::template_expression::is_at_member_access_position(&ctx.content, ctx.offset) {
         retain_authored_component_members(items);
         return;
@@ -187,7 +136,7 @@ fn retain_bindings(
         .min_by_key(|node| node.kind().span().size())
         .map_or(scoping.root_scope_id(), |node| node.scope_id());
     let mut seen = FxHashSet::default();
-    let mut generated = GENERATED_BINDINGS.globals.clone();
+    let mut generated = GENERATED_PREAMBLE_BINDINGS.clone();
     for scope in scoping.scope_ancestors(scope) {
         for (name, symbol) in scoping.get_bindings(scope) {
             if !seen.insert(name.as_str()) {
@@ -242,10 +191,32 @@ fn retain_authored_component_members(items: &mut Vec<CompletionItem>) {
 
 #[cfg(test)]
 mod tests {
-    use serde_json::json;
     use tower_lsp::lsp_types::{CompletionItemKind, Documentation};
 
     use super::*;
+
+    #[test]
+    fn only_root_and_owned_module_value_bindings_prove_preamble_ownership() {
+        let bindings = generated_preamble_bindings(
+            r#"
+declare function __vizeRoot(): void;
+declare module "vize:virtual-ts" {
+    function __vizeModuleValue(): void;
+    type __vizeTypeOnly = unknown;
+    namespace Nested { function __vizeNested(): void; }
+}
+declare module "foreign" { function __vizeForeignGlobal(): void; }
+namespace Unrelated { function __vizeOtherNamespace(): void; }
+"#,
+        );
+        assert_eq!(
+            bindings,
+            FxHashSet::from_iter([
+                String::from("__vizeRoot"),
+                String::from("__vizeModuleValue")
+            ])
+        );
+    }
 
     fn item(label: &str, kind: CompletionItemKind, documentation: &str) -> CompletionItem {
         CompletionItem {
@@ -254,84 +225,6 @@ mod tests {
             documentation: Some(Documentation::String(documentation.into())),
             ..Default::default()
         }
-    }
-
-    fn imported(label: &str, source: &str) -> CompletionItem {
-        let mut item = item(label, CompletionItemKind::FUNCTION, "complete native item");
-        item.sort_text = Some("16".into());
-        item.data = Some(json!({ RESOLVE_DATA: {
-            "uri": "file:///project/App.vue", "revision": 7,
-            "requestUri": "file:///project/App.vue.ts",
-            "item": { "label": label, "kind": 3, "sortText": "16", "data": {
-                "name": label, "source": source,
-                "autoImport": { "kind": 3, "name": label, "moduleSpecifier": source },
-                "opaque": { "future": [null, { "source": "untouched" }] }
-            }}
-        }}));
-        item
-    }
-
-    #[test]
-    fn owned_module_imports_do_not_hide_foreign_same_label_or_authored_bindings() {
-        let owned = imported("__vizeFunctionalSlots", "vize:virtual-ts");
-        let foreign = imported("__vizeFunctionalSlots", "./foreign");
-        let other_owned_module_name = imported("__vizeForeignGlobal", "vize:virtual-ts");
-        let mut local = owned.clone();
-        let data = local.data.as_mut().unwrap()[RESOLVE_DATA]["item"]["data"]
-            .as_object_mut()
-            .unwrap();
-        data.remove("source");
-        data.remove("autoImport");
-        let expected = vec![
-            foreign.clone(),
-            local.clone(),
-            other_owned_module_name.clone(),
-        ];
-        let mut items = vec![owned, foreign, local, other_owned_module_name];
-
-        retain_authored_module_imports(&mut items);
-
-        assert_eq!(
-            items, expected,
-            "retain order and complete foreign/local metadata"
-        );
-    }
-
-    #[test]
-    fn private_module_visibility_requires_matching_native_import_provenance() {
-        let owned = imported("__vizeFunctionalSlots", "vize:virtual-ts");
-        let mut bindings = GENERATED_BINDINGS.modules["vize:virtual-ts"]
-            .iter()
-            .map(String::as_str)
-            .collect::<Vec<_>>();
-        bindings.sort_unstable();
-        assert_eq!(bindings, ["__vizeFunctionalSlots"]);
-        let mut foreign_source = owned.clone();
-        foreign_source.data.as_mut().unwrap()[RESOLVE_DATA]["item"]["data"]["source"] =
-            json!("./foreign");
-        let mut foreign_import = owned.clone();
-        foreign_import.data.as_mut().unwrap()[RESOLVE_DATA]["item"]["data"]["autoImport"]["moduleSpecifier"] =
-            json!("./foreign");
-        let mut mismatched_name = owned.clone();
-        mismatched_name.data.as_mut().unwrap()[RESOLVE_DATA]["item"]["data"]["name"] =
-            json!("different");
-        let mut mismatched_label = owned.clone();
-        mismatched_label.data.as_mut().unwrap()[RESOLVE_DATA]["item"]["label"] = json!("different");
-        let opaque = CompletionItem {
-            label: "__vizeFunctionalSlots".into(),
-            data: Some(json!({ "foreign": { "source": "vize:virtual-ts" } })),
-            ..Default::default()
-        };
-        let expected = vec![
-            foreign_source,
-            foreign_import,
-            mismatched_name,
-            mismatched_label,
-            opaque,
-        ];
-        let mut items = expected.clone();
-        retain_authored_module_imports(&mut items);
-        assert_eq!(items, expected);
     }
 
     #[test]
