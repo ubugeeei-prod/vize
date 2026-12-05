@@ -42,6 +42,17 @@ await probe('compiler-14446', () => {
   caseResult('compiler-14446', result, healthy && result.equal === true, healthy && result.equal === false && result.actual?.html === expectedBrokenHtml);
 });
 
+await probe('compiler-14415', () => {
+  const raw = run('compiler-textarea-ssr', process.execPath, [path.join(scripts, 'textarea-runtime-public.cjs'), root]);
+  requireSuccess(raw, 'Public native textarea Vue SSR observation');
+  const result = JSON.parse(raw.stdout);
+  save('compiler-textarea-ssr.json', result);
+  const healthy = result.oracleMatchesPinnedHtml === true && result.evaluationError === null && equal(result.raw.errors, []) && equal(result.raw.warnings, []) && equal(result.actual?.warnings, []);
+  const fixedHtml = '<div><textarea>a &amp; &lt;b&gt;</textarea></div>';
+  const beforeHtml = '<div><textarea value="a &amp; <b>"></textarea></div>';
+  caseResult('compiler-14415', result, healthy && result.equal === true && result.actual?.html === fixedHtml, healthy && result.knownBeforeManifestation === true && result.equal === false && result.actual?.html === beforeHtml);
+});
+
 await probe('formatter-14433', () => {
 const formatter = path.join(root, 'formatter');
 fs.mkdirSync(formatter);

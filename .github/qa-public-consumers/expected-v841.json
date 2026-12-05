@@ -143,12 +143,20 @@
         14446
       ],
       "signature": "Stock Vue oracle equals pinned complete HTML; native errors/warnings empty, eval succeeds, actual HTML exactly differs by missing4 child slotted markers."
+    },
+    "compiler-14415": {
+      "state": "known-red",
+      "requiresMergedPrs": [
+        14415
+      ],
+      "signature": "Complete healthy old SSR HTML is <div><textarea value=\"a &amp; <b>\"></textarea></div>; fixed/stock is <div><textarea>a &amp; &lt;b&gt;</textarea></div>."
     }
   },
   "lanes": {
     "core": [
       "compiler-14438",
       "compiler-14446",
+      "compiler-14415",
       "formatter-14433",
       "linter-14435",
       "mapper-14436",
