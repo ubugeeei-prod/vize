@@ -5,7 +5,7 @@
     "fixCommit": "d4048a9613a67d540368a94f54e2df647ec56c4e",
     "witnessPath": "crates/vize_maestro/src/ide/completion/component_member_visibility_tests/foreign_origins.rs",
     "witnessTest": "foreign_ambient_global_keeps_owned_module_name",
-    "inputOrigin": "Exact source and support files consumed by two real-checker profiles: an unimported foreign ambient value or an unimported foreign module export with the private helper name",
+    "inputOrigin": "Exact source and support files consumed by two real-checker profiles: an unimported foreign ambient value or a foreign export made reachable by a side-effect module import, without importing the same-name binding",
     "contractOrigin": "The native witnesses require the foreign same-name value to remain visible and the owned module auto-import to stay hidden, with native producer preconditions recorded separately. Folding is only a completed request barrier."
   },
   "files": [
@@ -28,6 +28,11 @@
       "source": "foreign.ts.txt",
       "runtimePath": "src/foreign.ts",
       "sha256": "64bd80eb657248336b970065c2f3c87b7a302f964575772c42d84552ce63388d"
+    },
+    {
+      "source": "AutoImport.vue.txt",
+      "runtimePath": "src/AutoImport.vue",
+      "sha256": "35626c875755159b0006574b817e3f583cb872f25fa86776d00145ab1480f664"
     }
   ],
   "entry": "src/Parent.vue",

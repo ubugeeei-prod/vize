@@ -1814,12 +1814,16 @@
           {
             "path": "foreign.ts.txt",
             "sha256": "64bd80eb657248336b970065c2f3c87b7a302f964575772c42d84552ce63388d"
+          },
+          {
+            "path": "AutoImport.vue.txt",
+            "sha256": "35626c875755159b0006574b817e3f583cb872f25fa86776d00145ab1480f664"
           }
         ]
       },
       "case": {
         "path": "completion-module-origins-14502/case.json",
-        "sha256": "c1f7db812b6be6f76418599057dd7c89f9fcbe61a0dc6285276d1ea176b0a20e"
+        "sha256": "817a8371ed3cda6eea6b4a9d0d0f49d3d2de344ba125cd4041b35b724b480702"
       },
       "requestCount": 1,
       "initializationOptions": {

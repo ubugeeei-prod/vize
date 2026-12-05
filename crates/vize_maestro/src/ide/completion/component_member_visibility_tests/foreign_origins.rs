@@ -14,6 +14,7 @@ macro_rules! input {
 
 async fn preserve_foreign_value(
     corsa_path: std::path::PathBuf,
+    source: &str,
     ambient: &str,
     module: Option<&str>,
 ) {
@@ -27,9 +28,9 @@ async fn preserve_foreign_value(
     ] {
         for setup in [true, false] {
             let source = if setup {
-                input!("Parent.vue.txt").to_owned()
+                source.to_owned()
             } else {
-                input!("Parent.vue.txt").replace("<script setup", "<script")
+                source.replace("<script setup", "<script")
             };
             let (raw, labels) = component_member_completion_labels(
                 corsa_path.clone(),
@@ -60,7 +61,13 @@ fn foreign_ambient_global_keeps_owned_module_name() {
         let Some(corsa_path) = resolve_tsgo_binary() else {
             return;
         };
-        preserve_foreign_value(corsa_path, input!("same-name-global.d.ts.txt"), None).await;
+        preserve_foreign_value(
+            corsa_path,
+            input!("Parent.vue.txt"),
+            input!("same-name-global.d.ts.txt"),
+            None,
+        )
+        .await;
     });
 }
 
@@ -72,6 +79,7 @@ fn foreign_auto_import_keeps_owned_module_name() {
         };
         preserve_foreign_value(
             corsa_path,
+            input!("AutoImport.vue.txt"),
             input!("foreign.d.ts.txt"),
             Some(input!("foreign.ts.txt")),
         )
