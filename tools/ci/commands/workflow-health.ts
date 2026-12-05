@@ -65,7 +65,10 @@ async function api(endpoint: string, method = "GET", body?: unknown): Promise<un
   }
 }
 
-// The API serves at most 1,000 results per filter; every query here stays below it.
+const sourceWarnings: string[] = [];
+
+// The API serves at most 1,000 results per filter. Report the observation limit
+// rather than presenting a truncated sample as the complete time window.
 async function listRuns(scope: string, filter: string, days: number): Promise<Run[]> {
   const since = new Date(Date.now() - days * 86_400_000).toISOString();
   const runs: Run[] = [];
@@ -73,6 +76,7 @@ async function listRuns(scope: string, filter: string, days: number): Promise<Ru
     const query = `${filter}&status=completed&created=${encodeURIComponent(`>=${since}`)}&per_page=100&page=${page}`;
     const response = (await api(`repos/${repository}/actions/${scope}?${query}`)) as {
       workflow_runs: ApiRun[];
+      total_count?: number;
     };
     for (const run of response.workflow_runs) {
       runs.push({
@@ -86,6 +90,11 @@ async function listRuns(scope: string, filter: string, days: number): Promise<Ru
       });
     }
     if (response.workflow_runs.length < 100) break;
+    if (page === 10 && (response.total_count === undefined || response.total_count > runs.length)) {
+      sourceWarnings.push(
+        `${scope} (${filter}): only the newest ${runs.length} completed runs were observed because of the API's 1,000-run limit. Earlier failures may be missing.`,
+      );
+    }
   }
   return runs;
 }
@@ -149,13 +158,16 @@ const context = {
     ? `${server}/${repository}/actions/runs/${process.env.GITHUB_RUN_ID}`
     : undefined,
   failedJobs: jobs,
+  sourceWarnings: sourceWarnings.sort(),
 };
-const body = renderReport(report, context);
+const publish = process.argv.includes("--publish");
+const issue = publish ? await reportIssue() : undefined;
+const previous = previousChronic(issue?.body ?? "").filter((path) => files.has(path));
+const body = renderReport(report, context, previous);
 console.log(body);
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, body);
 
-if (process.argv.includes("--publish")) {
-  const issue = await reportIssue();
+if (publish) {
   if (!issue) {
     const created = (await api(`repos/${repository}/issues`, "POST", {
       title: issueTitle,
