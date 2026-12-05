@@ -26933,6 +26933,67 @@
       }
     },
     {
+      "id": "linter/setup-arrow-props-mutations",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "setup-arrow-props-mutations",
+        "files": [
+          {
+            "path": "ArrowBlock.vue.txt",
+            "role": "regression-reproduction",
+            "sha256": "0c9bf2b70a4670ef55f7fbfb86aa055758ccf278bf70b2b9ac6a13754de9f5fc"
+          },
+          {
+            "path": "ArrowConfig.vue.txt",
+            "role": "negative-control",
+            "sha256": "b204ff01dbc5e0f07d17f2c86df4316f51dfd9a2a354b006284d49a268af95bb"
+          },
+          {
+            "path": "ArrowExpression.vue.txt",
+            "role": "regression-reproduction",
+            "sha256": "3a08e03f5b8ae87b41108f7005fa6eeea6fc1375f230ea68dd9d2734ef807f32"
+          },
+          {
+            "path": "ArrowForeign.vue.txt",
+            "role": "negative-control",
+            "sha256": "3b3c57ab55bfb52fa2361feb411a14449d2213fcf9812bc1bc43dccf02344660"
+          },
+          {
+            "path": "ArrowLexical.vue.txt",
+            "role": "regression-reproduction",
+            "sha256": "5d86d383ca2775d201f88befdff3b4d679afecb2b26b43b746c32c11adda6459"
+          },
+          {
+            "path": "ArrowOrdinary.vue.txt",
+            "role": "negative-control",
+            "sha256": "5ed6600ef08a9519f2ef72f7e2202a8bdb777acfc751494988e3f44e695eb6e3"
+          },
+          {
+            "path": "vite.config.mjs",
+            "role": "config",
+            "sha256": "2906d5edf2dc2e1cea399e7bd252577c9d15384e1d4e4cf91123bd3847c4194b"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "js"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/setup-enum-computed-keys-12998",
       "state": "active",
       "targets": [

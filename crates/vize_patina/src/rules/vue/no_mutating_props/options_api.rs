@@ -118,7 +118,8 @@ impl OptionsApiScript {
                 for mutation in super::script_mutations::find_setup_parameter_mutations(
                     source,
                     semantic.scoping(),
-                    setup,
+                    setup.params,
+                    setup.body,
                 ) {
                     if self.shallow_only
                         && matches!(

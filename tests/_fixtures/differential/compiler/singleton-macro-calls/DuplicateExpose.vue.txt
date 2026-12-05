@@ -1,0 +1,5 @@
+<script setup>
+defineExpose({ first: 1 })
+defineExpose({ second: 2 })
+</script>
+<template><p /></template>

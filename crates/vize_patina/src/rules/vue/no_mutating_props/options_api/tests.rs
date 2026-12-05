@@ -4,6 +4,8 @@ use crate::linter::LintResult;
 use crate::{Linter, RuleRegistry};
 use serde_json::{Value, json};
 
+mod setup_arrows;
+
 const RULE: &str = "vue/no-mutating-props";
 const HELP: &str = "Use a local ref or emit an event instead of mutating props directly";
 const UPLOADER: &str = include_str!(concat!(
@@ -347,19 +349,25 @@ export default {
 }
 
 #[test]
-fn arrow_setup_is_an_explicitly_unchecked_options_api_form() {
-    // Options callbacks are limited to ordinary functions because their
-    // lexical and receiver semantics differ from arrows. Keep that boundary
-    // visible until setup arrows have their own binding-aware walker.
+fn arrow_setup_checks_parameters_without_inventing_an_instance_receiver() {
     let source = r#"<script>
 export default {
   props: ["items"],
-  setup: (props) => { props.items = []; }
+  setup: (props) => { props.items = []; this.items = [1]; },
+  methods: { unbound: () => { this.items = [2]; } }
 }
 </script>"#;
     assert_eq!(
         packet(&configured(false).lint_sfc(source, "Probe.vue")),
-        expected("Probe.vue", vec![])
+        expected(
+            "Probe.vue",
+            vec![diagnostic(
+                source,
+                "props.items = []",
+                "props.items",
+                "in <script>"
+            )]
+        )
     );
 }
 

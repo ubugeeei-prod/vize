@@ -1,0 +1,26 @@
+import { useSlots as _useSlots } from 'vue'
+import { ssrInterpolate as _ssrInterpolate, ssrRenderAttrs as _ssrRenderAttrs } from "@vue/server-renderer"
+
+
+function ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+  _push(`<p${_ssrRenderAttrs(_attrs)}>${_ssrInterpolate($setup.props.value)}</p>`)
+}
+
+export default /*@__PURE__*/Object.assign({ name: 'Singletons' }, {
+  __name: 'Layout',
+  props: ['value'],
+  emits: ['change'],
+  ssrRender: ssrRender,
+  setup(__props, { expose: __expose, emit: __emit }) {
+
+const emit = __emit
+const props = __props
+const slots = _useSlots()
+__expose({ props, emit, slots })
+
+const __returned__ = { emit, slots, props }
+Object.defineProperty(__returned__, '__isScriptSetup', { enumerable: false, value: true })
+return __returned__
+}
+
+})
