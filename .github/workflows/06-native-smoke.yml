@@ -317,7 +317,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/ssr-slot-scope-capture"
           uname -a > "$RUNNER_TEMP/ssr-slot-scope-capture/runner.txt"
           rustc -Vv > "$RUNNER_TEMP/ssr-slot-scope-capture/toolchain.txt"
-          sha256sum crates/vize_atelier_ssr/src/codegen/element/plain.rs crates/vize_atelier_ssr/src/l4/emit/element.rs crates/vize_atelier_ssr/examples/capture_slot_scope.rs > "$RUNNER_TEMP/ssr-slot-scope-capture/source-files.sha256"
+          sha256sum crates/vize_atelier_ssr/src/codegen/element/plain.rs crates/vize_atelier_ssr/src/l4/emit/element.rs crates/vize_atelier_ssr/examples/capture_slot_scope.rs crates/vize_atelier_ssr/tests/slot_scope_id.rs > "$RUNNER_TEMP/ssr-slot-scope-capture/source-files.sha256"
           git rev-parse HEAD > "$RUNNER_TEMP/ssr-slot-scope-capture/source-sha.txt"
           git rev-parse 'HEAD^{tree}' > "$RUNNER_TEMP/ssr-slot-scope-capture/source-tree.txt"
           git status --porcelain > "$RUNNER_TEMP/ssr-slot-scope-capture/status-before.txt"
@@ -333,6 +333,10 @@ jobs:
           set +e
           cargo test --locked --no-fail-fast --profile ci -p vize_atelier_ssr --features legacy-differential --lib --test ssr_snapshot --test dotted_slot_names --test slot_scope_id -- --nocapture > "$RUNNER_TEMP/ssr-slot-scope-capture/tests.log" 2>&1
           test_status=$?
+          cargo test --locked --no-fail-fast --profile ci -p vize_atelier_sfc --features legacy-differential,vize_atelier_ssr/legacy-differential --lib --test compile_history -- --nocapture > "$RUNNER_TEMP/ssr-slot-scope-capture/sfc-tests.log" 2>&1
+          sfc_status=$?
+          printf '%s\n' "$sfc_status" > "$RUNNER_TEMP/ssr-slot-scope-capture/sfc-test-status.txt"
+          if [ "$test_status" -eq 0 ] && [ "$sfc_status" -ne 0 ]; then test_status=$sfc_status; fi
           printf '%s\n' "$test_status" > "$RUNNER_TEMP/ssr-slot-scope-capture/original-test-status.txt"
           git diff --binary > "$RUNNER_TEMP/ssr-slot-scope-capture/generated-goldens.patch"
           git diff --name-only > "$RUNNER_TEMP/ssr-slot-scope-capture/generated-files.txt"
