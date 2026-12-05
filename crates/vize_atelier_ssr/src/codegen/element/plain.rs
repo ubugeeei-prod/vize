@@ -35,6 +35,10 @@ impl<'a> SsrCodegenContext<'a> {
             self.push_string_part_static(scope_id);
         }
 
+        if self.with_slot_scope_id {
+            self.push_string_part_dynamic("_scopeId");
+        }
+
         // `<option>` inside a `<select v-model>` ancestor needs a runtime
         // `selected` injection using the first authored static or bound value.
         if *tag == "option"
