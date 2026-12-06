@@ -253,10 +253,14 @@ export function scopeLabel(rule: RuleMetadata, example: RuleExample, ja: boolean
     return ja
       ? "Musea の .art.vue ファイルの art / variant / style"
       : "Musea .art.vue art, variant, and style blocks";
+  if (["type/no-floating-promises", "type/no-reactivity-loss"].includes(rule.name))
+    return ja
+      ? "Vue SFC の script・テンプレートと単独の TypeScript（.ts・.mts・.cts・.tsx）の型情報。宣言ファイルと単独の JavaScript は検査しません。"
+      : "Type information in Vue SFC scripts and templates and standalone TypeScript (.ts, .mts, .cts, .tsx); declaration files and standalone JavaScript are not checked";
   if (rule.name.startsWith("type/"))
     return ja
-      ? "Vue SFC の script とテンプレートの型情報。例に示した構文が対象です。"
-      : "Type information in Vue SFC scripts and templates, for the constructs shown below";
+      ? "Vue SFC の script とテンプレートの型情報のみ。例に示した構文が対象です。lint の入力パターンに含まれていても、単独の JavaScript・TypeScript ファイルは検査しません。"
+      : "Type information in Vue SFC scripts and templates only, for the constructs shown below; standalone JavaScript/TypeScript files are not checked, even when selected by the lint input patterns";
   if (
     ["script/no-options-api", "script/no-get-current-instance", "script/no-next-tick"].includes(
       rule.name,

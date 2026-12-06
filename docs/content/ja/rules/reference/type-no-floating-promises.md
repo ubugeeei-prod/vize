@@ -11,7 +11,7 @@ description: "処理しないまま放置された Promise を検出します。
 | --- | --- | --- | --- |
 | `warning` | `nuxt`, `opinionated` | なし | [ルールのオプション](../options.md) |
 
-適用範囲：Vue SFC の script とテンプレートの型情報。例に示した構文が対象です。
+適用範囲：Vue SFC の script・テンプレートと単独の TypeScript（.ts・.mts・.cts・.tsx）の型情報。宣言ファイルと単独の JavaScript は検査しません。
 
 このルールは TypeScript プロジェクト（`tsconfig.json`）の型情報を使うため、設定で `typeAware: true` を指定しています。`typeAware` だけでは、個別に有効化するルールは有効になりません。
 
