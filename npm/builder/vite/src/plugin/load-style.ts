@@ -1,5 +1,6 @@
 import fs from "node:fs";
-import { parseSfc } from "@vizejs/native";
+import path from "node:path";
+import { classifyVitePluginRequest, parseSfc } from "@vizejs/native";
 import { compileFile } from "../compiler.ts";
 import { getCompileOptionsForRequest, getEnvironmentCache, type VizePluginState } from "./state.ts";
 import { shouldLoadCompiledVueSfcPath } from "./load-sfc.ts";
@@ -8,6 +9,32 @@ import { scopeCssForPipeline, transformCssVarsForPipeline } from "../utils/css.t
 import { blockSourceMap, type SourceMapV3 } from "../utils/source-map.ts";
 
 export { normalizeStyleVirtualId } from "./style-request.ts";
+
+/** The owning SFC, including Vite's filesystem and root-relative request forms. */
+export function getStyleSourcePath(
+  state: VizePluginState,
+  request: ReturnType<typeof classifyVitePluginRequest>,
+  ssr: boolean,
+): string {
+  const isRootRelative =
+    !!request.querySuffix &&
+    new URLSearchParams(request.querySuffix.slice(1)).has("vize-root-relative");
+  const source = classifyVitePluginRequest(request.path);
+  let file =
+    source.vizeVirtualPath ?? source.normalizedFsId ?? source.normalizedVuePath ?? request.path;
+  if (file.startsWith("/") && (isRootRelative || !fs.existsSync(file))) {
+    const projectPath = path.resolve(state.root, file.slice(1));
+    if (
+      fs.existsSync(projectPath) ||
+      getEnvironmentCache(state, ssr).has(projectPath) ||
+      state.cache.has(projectPath) ||
+      state.ssrCache.has(projectPath)
+    ) {
+      file = projectPath;
+    }
+  }
+  return file;
+}
 
 /** Nuxt can load an emitted CSS entry before loading its owning SFC. */
 export function getCompiledStyleSource(state: VizePluginState, realPath: string, ssr: boolean) {
