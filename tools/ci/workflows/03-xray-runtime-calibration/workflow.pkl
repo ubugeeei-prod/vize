@@ -1,11 +1,18 @@
 import "../../lib/Actions.pkl" as ci
 // Diagnostic-only override. Never merge into main.
 name = "Compare published directory-world CLI processes"
-on { workflow_dispatch = null }
+on {
+  workflow_dispatch {
+    inputs {
+      calibrate_only { description = "Validate published baseline inputs and diagnostics without a timing comparison"; type = "boolean"; default = false; required = false }
+    }
+  }
+}
 permissions { contents = "read" }
 env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true }
 jobs {
   paired {
+    `if` = "${{ !inputs.calibrate_only }}"
     name = "Published CLI paired Blacksmith job ${{ matrix.replica }}"
     `runs-on` = ci.linux
     `timeout-minutes` = 20
@@ -19,6 +26,27 @@ jobs {
         `if` = "${{ always() }}"
         with {
           name = "public-directory-pair-${{ github.run_id }}-${{ matrix.replica }}"
+          path = "${{ runner.temp }}/public-directory-pair/*.json\n${{ runner.temp }}/public-directory-pair/*.stdout\n${{ runner.temp }}/public-directory-pair/*.stderr\n${{ runner.temp }}/public-directory-pair/*.py\n${{ runner.temp }}/public-directory-pair/*.c"
+          `if-no-files-found` = "error"
+          `retention-days` = 90
+        }
+      }
+    }
+  }
+  calibration {
+    `if` = "${{ inputs.calibrate_only }}"
+    name = "Published baseline input and diagnostic oracle"
+    `runs-on` = ci.linux
+    `timeout-minutes` = 10
+    env { DIRECTORY_REPLICA = "calibration"; PUBLIC_CALIBRATE_ONLY = "true"; GH_TOKEN = "${{ github.token }}" }
+    steps = new Listing {
+      ...ci.stageWorkflow("03-xray-runtime-calibration")
+      ci.command("Validate actual baseline inputs without a timing claim", "python3 \"$VIZE_CI_FILES/public-directory-pair.py\"")
+      new Dynamic {
+        uses = ci.uploadArtifact
+        `if` = "${{ always() }}"
+        with {
+          name = "public-directory-oracle-${{ github.run_id }}"
           path = "${{ runner.temp }}/public-directory-pair/*.json\n${{ runner.temp }}/public-directory-pair/*.stdout\n${{ runner.temp }}/public-directory-pair/*.stderr\n${{ runner.temp }}/public-directory-pair/*.py\n${{ runner.temp }}/public-directory-pair/*.c"
           `if-no-files-found` = "error"
           `retention-days` = 90

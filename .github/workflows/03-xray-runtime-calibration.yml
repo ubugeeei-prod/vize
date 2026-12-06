@@ -2,13 +2,19 @@
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
 name: Compare published directory-world CLI processes
 on:
-  workflow_dispatch: null
+  workflow_dispatch:
+    inputs:
+      calibrate_only:
+        description: Validate published baseline inputs and diagnostics without a timing comparison
+        type: boolean
+        required: false
 permissions:
   contents: read
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 jobs:
   paired:
+    if: ${{ !inputs.calibrate_only }}
     name: Published CLI paired Blacksmith job ${{ matrix.replica }}
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 20
@@ -41,6 +47,43 @@ jobs:
         if: ${{ always() }}
         with:
           name: public-directory-pair-${{ github.run_id }}-${{ matrix.replica }}
+          path: |-
+            ${{ runner.temp }}/public-directory-pair/*.json
+            ${{ runner.temp }}/public-directory-pair/*.stdout
+            ${{ runner.temp }}/public-directory-pair/*.stderr
+            ${{ runner.temp }}/public-directory-pair/*.py
+            ${{ runner.temp }}/public-directory-pair/*.c
+          if-no-files-found: error
+          retention-days: 90
+  calibration:
+    if: ${{ inputs.calibrate_only }}
+    name: Published baseline input and diagnostic oracle
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 10
+    env:
+      DIRECTORY_REPLICA: calibration
+      PUBLIC_CALIBRATE_ONLY: "true"
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check out the workflow's scripts
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: .vize-workflow-tools
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |-
+            /.github/actions/stage-workflow-scripts/
+            /tools/ci/lib/scripts/
+            /tools/ci/workflows/03-xray-runtime-calibration/scripts/
+      - name: Stage scripts outside the source checkout
+        uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
+      - name: Validate actual baseline inputs without a timing claim
+        run: python3 "$VIZE_CI_FILES/public-directory-pair.py"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: ${{ always() }}
+        with:
+          name: public-directory-oracle-${{ github.run_id }}
           path: |-
             ${{ runner.temp }}/public-directory-pair/*.json
             ${{ runner.temp }}/public-directory-pair/*.stdout

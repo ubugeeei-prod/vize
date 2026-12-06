@@ -2,7 +2,8 @@
 import hashlib,io,json,os,pathlib,re,statistics,subprocess,tarfile,time,urllib.request
 root=(pathlib.Path(os.environ['RUNNER_TEMP'])/'public-directory-pair').resolve();root.mkdir()
 driver=pathlib.Path(os.environ['VIZE_CI_FILES']);sha=lambda b:hashlib.sha256(b).hexdigest()
-versions={'base':'0.853.0','head':'0.854.0'}
+calibrate=os.environ.get('PUBLIC_CALIBRATE_ONLY')=='true'
+versions={'base':'0.853.0'} if calibrate else {'base':'0.853.0','head':'0.854.0'}
 identity={'schema':'vize.publicDirectoryCliPair.v1','driver':os.environ['GITHUB_SHA'],'replica':os.environ['DIRECTORY_REPLICA'],'versions':versions,'complete':False,'scope':'Actual published GNU x64 standalone Rust lint processes on a warm filesystem, CPU0, Rayon1. Not whole-LSP, typechecker or mapper throughput. All normal observations retained, independent jobs not pooled.','images':[],'facts':{k:subprocess.check_output(v,text=True).strip() for k,v in {'kernel':['uname','-a'],'libc':['getconf','GNU_LIBC_VERSION'],'cpu':['lscpu','--json'],'cc':['cc','--version'],'pageBytes':['getconf','PAGESIZE']}.items()}}
 identity['harnessSha256']=sha(pathlib.Path(__file__).read_bytes());(root/'public-directory-pair.py').write_bytes(pathlib.Path(__file__).read_bytes())
 def save():(root/'identity.json').write_text(json.dumps(identity,indent=2)+'\n')
@@ -32,7 +33,7 @@ for side,version in versions.items():
  image=root/(side+'-vize');image.write_bytes(binary);image.chmod(0o755);images[side]=image
  version_result=subprocess.run([str(image),'--version'],capture_output=True,text=True,check=True);assert re.search(r'(?<![0-9.])v?'+re.escape(version)+r'(?![0-9.])',version_result.stdout)
  identity['images'].append({'side':side,'version':version,'binarySha256':sha(binary),'versionStdout':version_result.stdout,'release':{'id':release['id'],'tag':release['tag_name'],'publishedAt':release['published_at'],'url':release['html_url']},'asset':{k:asset[k] for k in ['id','name','size','digest','browser_download_url']}});save()
-assert identity['images'][0]['binarySha256']!=identity['images'][1]['binarySha256']
+assert len(identity['images'])==1 if calibrate else identity['images'][0]['binarySha256']!=identity['images'][1]['binarySha256']
 corpus=root/'corpus';corpus.mkdir();cases=[]
 for entries in [16,256,2000,4096,10000]:
  folder=corpus/f'entries-{entries}';folder.mkdir()
@@ -55,6 +56,17 @@ def observed(label,argv):
  result=json.loads(paths[0].read_text());assert result['exitCode']==r.returncode and result['signal']==0
  return result,paths[1].read_bytes(),paths[2].read_bytes()
 busy,_,_=observed('control-cpu',[str(observer),'--control-cpu']);blocked,_,_=observed('control-sleep',[str(observer),'--control-sleep']);memory,_,_=observed('control-memory',[str(observer),'--control-memory']);assert busy['userCpuUs']+busy['systemCpuUs']>=18000 and blocked['wallNs']>=18000000 and blocked['userCpuUs']+blocked['systemCpuUs']<7000 and memory['maxRssKiB']>=7000
+if calibrate:
+ identity['schema']='vize.publicDirectoryCliOracle.v1';identity['scope']='Published 0.853.0 input/diagnostic protocol calibration only; no performance comparison';identity['oracles']=[];save()
+ for case in cases:
+  path=corpus/f"entries-{case['paddingEntries']}"/case['filename']
+  result,out,err=observed('oracle-'+case['id'],[str(images['base']),'lint','--no-config','--format','json',str(path)])
+  assert result['exitCode']==0
+  file,=json.loads(out);assert file['file']==str(path) and file['errorCount']==0
+  planted=[m for m in file['messages'] if m['ruleId']=='vue/no-undefined-refs' and 'publicDirectoryMissing' in m['message']];assert len(planted)==1 and planted[0]['severity']==1
+  assert file['warningCount']==sum(m['severity']==1 for m in file['messages'])
+  identity['oracles'].append({'case':case,'stdoutSha256':sha(out),'stderrSha256':sha(err),'diagnostics':file});save()
+ identity['complete']=True;save();print(json.dumps({'complete':True,'oracles':len(identity['oracles']),'scope':identity['scope']}));raise SystemExit(0)
 rows=[];packets={}
 for case in cases:
  for trial in range(22):
