@@ -57,7 +57,7 @@ async function load(root: string, id: string, ssr: boolean) {
 
 for (const ssr of [false, true]) {
   for (const scoped of [false, true]) {
-    test(`#14547 cold style-only load resolves a package src (ssr=${ssr}, scoped=${scoped})`, async (t) => {
+    void test(`#14547 cold style-only load resolves a package src (ssr=${ssr}, scoped=${scoped})`, async (t) => {
       const { root, write, style } = project(t, "bar/baz.css", scoped);
       const selector = scoped ? `.baz[${SCOPE}]` : ".baz";
       const css = (color: string) =>
@@ -76,7 +76,7 @@ for (const ssr of [false, true]) {
     });
   }
 
-  test(`#14547 relative style src remains a cold-load control (ssr=${ssr})`, async (t) => {
+  void test(`#14547 relative style src remains a cold-load control (ssr=${ssr})`, async (t) => {
     const { root, style } = project(t, "./bar/baz.css");
     assert.deepEqual(await load(root, style, ssr), {
       code: ".baz { color: red; }",
@@ -84,7 +84,7 @@ for (const ssr of [false, true]) {
     });
   });
 
-  test(`#14547 cold custom-block load prepares its owner's package style src (ssr=${ssr})`, async (t) => {
+  void test(`#14547 cold custom-block load prepares its owner's package style src (ssr=${ssr})`, async (t) => {
     const { root, file } = project(t);
     assert.deepEqual(await load(root, `${file}?vue&type=i18n&index=0`, ssr), {
       code: '{"locale":"en"}',
@@ -92,7 +92,7 @@ for (const ssr of [false, true]) {
     });
   });
 
-  test(`#14547 a missing package style src still rejects (ssr=${ssr})`, async (t) => {
+  void test(`#14547 a missing package style src still rejects (ssr=${ssr})`, async (t) => {
     const { root, file, style } = project(t, "missing-14547/baz.css");
     await assert.rejects(load(root, style, ssr), {
       message:
