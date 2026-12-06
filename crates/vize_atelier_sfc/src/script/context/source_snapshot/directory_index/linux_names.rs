@@ -6,6 +6,8 @@ use std::path::Path;
 
 use vize_carton::FxHashSet;
 
+mod entry;
+
 struct Directory(*mut libc::DIR);
 impl Drop for Directory {
     fn drop(&mut self) {
@@ -67,7 +69,7 @@ pub(super) fn list(path: &Path) -> Option<FxHashSet<OsString>> {
         }
         // SAFETY: readdir returned a live dirent with a NUL-terminated name.
         // Both borrows are consumed before this loop calls readdir again.
-        let (name, kind) = unsafe { (CStr::from_ptr((*entry).d_name.as_ptr()), (*entry).d_type) };
+        let (name, kind) = unsafe { (entry::entry_name(entry), (*entry).d_type) };
         let name_bytes = name.to_bytes();
         if name_bytes == b"." || name_bytes == b".." {
             continue;
