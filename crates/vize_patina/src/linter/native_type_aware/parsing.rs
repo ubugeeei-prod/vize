@@ -311,7 +311,7 @@ mod tests {
             "(pending = load());",
             "(pending = load()) as Promise<number>;",
         ] {
-            assert!(candidate_texts(source).is_empty(), "{source}");
+            assert_eq!(candidate_texts(source), Vec::<&str>::new(), "{source}");
         }
         assert_eq!(candidate_texts("pending = load(); load();"), vec!["load()"]);
         assert_eq!(
