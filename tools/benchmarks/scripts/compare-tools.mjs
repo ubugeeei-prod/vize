@@ -24,7 +24,7 @@ import { Worker } from "node:worker_threads";
 
 import { renderProvenanceLines, resolveBackend } from "./benchmark-provenance.mjs";
 import { resolveVuePackageDir } from "./check-gate-env.mjs";
-import { optionalWorkspaceBin, resolveWorkspaceBin } from "./benchmark-tool-bins.mjs";
+import { optionalWorkspaceBin, resolveWorkspaceBin } from "./benchmark-tool-bins.ts";
 import { createLargeSfcSource } from "./compare-tools-large-sfc.mjs";
 import { buildMetadata, selectedTasks } from "./compare-tools-metadata.mjs";
 import { DEFAULT_MUSEA_FILE_COUNT, measureMuseaSurface } from "./compare-tools-musea.mjs";
