@@ -407,6 +407,9 @@ async function hydrateNestedSubmodules(
 ): Promise<string | undefined> {
   const directory = path.join(root, fixture.fixturePath);
   const declared = await gitAsync(directory, ["cat-file", "-e", `${fixture.revision}:.gitmodules`]);
+  if (declared.error || declared.signal || declared.status === null) {
+    return `cannot inspect pinned nested fixture metadata: ${resultDetail(declared)}`;
+  }
   if (declared.status !== 0) return undefined;
   if (!existsSync(path.join(directory, ".gitmodules"))) {
     return "pinned revision declares .gitmodules, but the local file is missing";
@@ -421,7 +424,12 @@ async function hydrateNestedSubmodules(
     "1",
   ]);
   if (nested.error || nested.signal || nested.status !== 0) {
-    return `nested fixture hydration failed: ${resultDetail(nested)}`;
+    const detail = `nested fixture hydration failed: ${resultDetail(nested)}`;
+    const cleanup = await gitAsync(directory, ["submodule", "deinit", "--force", "--all"]);
+    if (cleanup.error || cleanup.signal || cleanup.status !== 0) {
+      return `${detail}; partial nested cleanup failed: ${resultDetail(cleanup)}`;
+    }
+    return detail;
   }
   return undefined;
 }

@@ -88,7 +88,11 @@ function initializeUpstream(directory: string): { pinned: string; later: string 
   return { pinned, later };
 }
 
-function runFixtureFetch(consumer: string, args: readonly string[]) {
+function runFixtureFetch(
+  consumer: string,
+  args: readonly string[],
+  extraEnv: Record<string, string> = {},
+) {
   return spawnSync(process.execPath, [script, ...args, "--root", consumer], {
     encoding: "utf8",
     env: {
@@ -98,6 +102,7 @@ function runFixtureFetch(consumer: string, args: readonly string[]) {
       GIT_CONFIG_NOSYSTEM: "1",
       GIT_CONFIG_GLOBAL: "/dev/null",
       GIT_ALLOW_PROTOCOL: "file",
+      ...extraEnv,
     },
   });
 }
@@ -249,6 +254,63 @@ test("recursive fetch hydrates submodule inputs inside the pinned upstream check
       readFileSync(path.join(nestedCheckout, "nested.txt"), "utf8"),
       "pinned nested input\n",
     );
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("failed recursive hydration cleans partial nested worktrees so a retry can run", () => {
+  const directory = mkdtempSync(path.join(tmpdir(), "vize-fixture-fetch-retry-"));
+  try {
+    const nested = path.join(directory, "nested-upstream");
+    mkdirSync(nested, { recursive: true });
+    git(nested, ["init", "--initial-branch=main"]);
+    git(nested, ["config", "user.name", "Fixture test"]);
+    git(nested, ["config", "user.email", "fixture@example.invalid"]);
+    writeFileSync(path.join(nested, "nested.txt"), "remote tip\n");
+    git(nested, ["add", "nested.txt"]);
+    git(nested, ["commit", "-qm", "Nested tip"]);
+    const nestedPin = git(nested, [
+      "commit-tree",
+      "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "-m",
+      "Unreferenced nested pin",
+    ]);
+    git(nested, ["config", "uploadpack.allowAnySHA1InWant", "false"]);
+
+    const upstream = path.join(directory, "upstream");
+    mkdirSync(upstream, { recursive: true });
+    git(upstream, ["init", "--initial-branch=main"]);
+    git(upstream, ["config", "user.name", "Fixture test"]);
+    git(upstream, ["config", "user.email", "fixture@example.invalid"]);
+    writeFileSync(
+      path.join(upstream, ".gitmodules"),
+      `[submodule "nested"]\n\tpath = nested\n\turl = ${pathToFileURL(nested).href}\n`,
+    );
+    git(upstream, ["add", ".gitmodules"]);
+    git(upstream, ["update-index", "--add", "--cacheinfo", `160000,${nestedPin},nested`]);
+    git(upstream, ["commit", "-qm", "Pinned recursive fixture"]);
+    const pinned = git(upstream, ["rev-parse", "HEAD"]);
+
+    const consumer = path.join(directory, "consumer");
+    mkdirSync(consumer, { recursive: true });
+    writeManifests(consumer, pathToFileURL(upstream).href, pinned);
+    const protocolV0 = {
+      GIT_CONFIG_COUNT: "1",
+      GIT_CONFIG_KEY_0: "protocol.version",
+      GIT_CONFIG_VALUE_0: "0",
+    };
+    const args = ["fetch", "--recursive", "--fixtures", "consumer-fixture", "--jobs", "1"];
+    const first = runFixtureFetch(consumer, args, protocolV0);
+    assert.equal(first.status, 1);
+    assert.match(first.stdout, /invalid consumer-fixture/);
+    const fixture = path.join(consumer, "tests/_fixtures/_git/consumer-fixture");
+    assert.equal(git(fixture, ["status", "--porcelain=v1", "--untracked-files=all"]), "");
+
+    const retry = runFixtureFetch(consumer, args, protocolV0);
+    assert.equal(retry.status, 1);
+    assert.match(retry.stdout, /invalid consumer-fixture/);
+    assert.doesNotMatch(retry.stdout, /foreign consumer-fixture/);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

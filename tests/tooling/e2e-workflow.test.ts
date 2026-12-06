@@ -315,7 +315,9 @@ test("Testbox still hydrates the exact 17-fixture App inventory", () => {
   const selection = /fixture-fetch\.ts fetch --recursive --jobs 4 --fixtures ([^\n]+)/.exec(
     action,
   )?.[1];
-  assert.deepEqual(selection?.split(","), fixtures);
+  const selected = selection?.split(",") ?? [];
+  assert.deepEqual([...selected].sort(), [...fixtures].sort());
+  assert.equal(new Set(selected).size, selected.length);
   assert.equal(
     loadWorkflow().jobs?.testbox?.steps?.filter(
       (step) => step.uses === "./.github/actions/hydrate-app-fixtures",
