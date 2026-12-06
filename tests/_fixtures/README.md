@@ -10,6 +10,13 @@ Do not patch fixture source to make a Vize test pass. Fix Vize itself, then reru
 revision. When adding a fixture, keep its upstream license files in the submodule and declare every
 license that applies to the tested source tree.
 
+Pinned fixtures can also be materialized directly from the registry with
+`node tools/support/compat/fixtures/fixture-fetch.ts fetch --fixtures <id>`. The command reads the
+same `repository`/`revision` pins, writes the same fixture paths, is idempotent when the checkout is
+already current, and never overwrites a foreign non-empty directory. Use `list` or `status` to inspect
+the manifest selection before fetching. Submodules remain the canonical mechanism while hydration is
+migrated in stages.
+
 If an upstream revision publishes no license, record `NONE` with no license files instead of
 guessing a license. The entry remains an external, read-only gitlink and does not grant permission
 to copy or redistribute its source as part of Vize.
