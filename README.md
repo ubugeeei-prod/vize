@@ -78,6 +78,12 @@ Slower in this run: Vite dev: component edit, hot-update hooks, Vite dev: shared
 
 **Sparse Linux type worlds:** selecting one SFC from a 10,000-file directory for lint uses **21.2–22.4% less CPU** in a paired source-build comparison on Blacksmith. Complete diagnostics match; batch controls and dense-import increases remain reported. [Figure, actual type-world timings, conditions and raw evidence](https://vizejs.dev/architecture/performance#linux-directory-probes).
 
+<!-- benchmark:directory-costs-readme:start -->
+
+**Linux type-world CPU:** resolving eight type imports among 10,000 padding siblings uses **95.9% less CPU** in paired Blacksmith source builds with identical complete worlds and props. Small-directory, dense-probe and full-CLI controls retain increases. [Figures, absolute timings, all controls and raw evidence](https://vizejs.dev/architecture/performance#type-imports-in-large-linux-directories).
+
+<!-- benchmark:directory-costs-readme:end -->
+
 ## Usage
 
 Vize is a toolchain you add to a Vue app. It does not scaffold the app itself. Pick the shortest
