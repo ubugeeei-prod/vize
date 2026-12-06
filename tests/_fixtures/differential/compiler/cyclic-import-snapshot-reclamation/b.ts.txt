@@ -1,0 +1,2 @@
+export * from './a';
+export type { Missing } from './absent';
