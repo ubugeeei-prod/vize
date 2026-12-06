@@ -1,0 +1,9 @@
+amends "../../../lib/ShellScript.pkl"
+interpreter = "bash"
+commands {
+  #"""
+  set -euo pipefail
+  sudo apt-get update -qq
+  sudo apt-get install -y -qq --no-install-recommends strace linux-tools-generic valgrind
+  """#
+}

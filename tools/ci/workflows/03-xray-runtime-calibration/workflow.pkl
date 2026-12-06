@@ -1,54 +1,30 @@
 import "../../lib/Actions.pkl" as ci
-
-name = "Calibrate Rust function tracing"
-`run-name` = "Calibrate real XRay function entry and exit records"
-on {
-  workflow_dispatch = null
-  pull_request {
-    paths = new Listing {
-      ".github/workflows/03-xray-runtime-calibration.yml"
-      "tools/ci/workflows/03-xray-runtime-calibration/**"
-      "tools/benchmarks/observers/xray-calibration.rs"
-      "tools/benchmarks/scripts/xray-runtime-calibration.ts"
-      "tools/benchmarks/scripts/xray-runtime-calibration.md"
-    }
-  }
-}
-concurrency {
-  group = "rust-xray-calibration-${{ github.event.pull_request.number || github.ref }}"
-  `cancel-in-progress` = true
-}
+// Diagnostic-only override. Never merge into main.
+name = "Observe inclusive directory syscalls and instruction models"
+on { workflow_dispatch = null }
 permissions { contents = "read" }
-env {
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
-  VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-xray-runtime-calibration/scripts"
-}
+env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true; RUSTUP_TOOLCHAIN = "1.100.0"; CARGO_TERM_COLOR = "never"; DIRECTORY_REPLICA = "trace" }
 jobs {
-  calibration {
-    name = "Require known Rust call counts and runtime controls"
+  observe {
     `runs-on` = ci.linux
-    `timeout-minutes` = 15
+    `timeout-minutes` = 30
     steps = new Listing {
-      new Dynamic {
-        uses = ci.checkout
-        with { `persist-credentials` = false }
-      }
+      ...ci.stageWorkflow("03-xray-runtime-calibration")
+      new Dynamic { uses = ci.checkout; with { ref = "1c58dd0f0286738f45187a2b564ccdb78dda3044"; `persist-credentials` = false } }
       ci.workspaceVp()
-      ci.command("Install the owned YAML parser", "vp install --frozen-lockfile --prefer-offline --filter vize-workspace --filter @vize/tools")
-      new Dynamic {
-        uses = ci.setupRust
-        with { toolchain = "1.100.0" }
-      }
-      ci.command("Install the separate XRay runtime and decoder", ci.workflowScript("install-xray-runtime.sh"))
-      ci.command("Require complete canary events and unchanged outputs", "node tools/benchmarks/scripts/xray-runtime-calibration.ts")
+      ci.command("Install identical locked dependencies", "vp install --frozen-lockfile --prefer-offline")
+      new Dynamic { uses = ci.setupRust; with { toolchain = "1.100.0" } }
+      new Dynamic { uses = "./.github/actions/setup-rust-sticky-cache"; with { key = "directory-128k-trace"; `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}" } }
+      ci.command("Install syscall and hardware-counter observers", ci.workflowScript("install-directory-observers.sh"))
+      ci.command("Observe fixed-work worlds separately from normal timings", "python3 \"$VIZE_CI_FILES/directory-trace.py\"")
       new Dynamic {
         uses = ci.uploadArtifact
         `if` = "${{ always() }}"
         with {
-          name = "xray-runtime-calibration-${{ github.run_id }}"
-          path = "${{ runner.temp }}/xray-runtime-calibration/"
+          name = "directory-cost-trace-${{ github.run_id }}"
+          path = "${{ runner.temp }}/directory-pair/*.json\n${{ runner.temp }}/directory-pair/*.jsonl\n${{ runner.temp }}/directory-pair/*.stdout\n${{ runner.temp }}/directory-pair/*.stderr\n${{ runner.temp }}/directory-pair/*.txt\n${{ runner.temp }}/directory-pair/*.rs\n${{ runner.temp }}/directory-pair/*.c"
           `if-no-files-found` = "error"
-          `retention-days` = 30
+          `retention-days` = 90
         }
       }
     }
