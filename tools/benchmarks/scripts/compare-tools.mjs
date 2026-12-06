@@ -180,6 +180,11 @@ function runCommand(binary, commandArgs, options) {
 }
 
 function resolveWorkspaceBin(name) {
+  if (name === "vue-tsc" && process.env.VIZE_TOOL_BENCH_VUE_TSC) {
+    const pinned = resolve(process.env.VIZE_TOOL_BENCH_VUE_TSC);
+    if (!existsSync(pinned)) throw new Error(`Pinned vue-tsc not found: ${pinned}`);
+    return pinned;
+  }
   const suffixes = process.platform === "win32" ? ["", ".cmd", ".ps1"] : [""];
   const candidates = [
     join(rootDir, "node_modules", ".bin", name),
