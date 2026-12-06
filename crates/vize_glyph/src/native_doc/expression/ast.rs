@@ -35,6 +35,9 @@ impl<'a> Context<'_, 'a> {
             | Expression::StringLiteral(_)
             | Expression::BooleanLiteral(_)
             | Expression::NullLiteral(_) => self.text(span),
+            Expression::RegExpLiteral(_) if matches!(self.original, Origin::Retained(_)) => {
+                self.text(span)
+            }
             Expression::ParenthesizedExpression(parentheses) => {
                 let inner = self.decoded_span(parentheses.expression.span())?;
                 if inner.start <= span.start || inner.end >= span.end {

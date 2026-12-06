@@ -13,6 +13,7 @@ mod layout;
 mod lifecycle;
 mod preservation;
 mod refusals;
+mod regexp;
 mod template;
 
 fn options(width: usize, indent: usize, ending: LineEnding) -> NativeSfcOptions {

@@ -124,6 +124,9 @@ mod projection_tests;
 /// Template quasis, delimiters and escapes remain authored slices; only the
 /// original substitution expressions and their checked whitespace are formatted.
 /// Tagged templates and unsupported substitution descendants refuse as a whole.
+/// Retained regular-expression literals keep their complete authored token,
+/// including pattern escapes, flag spelling and entity projections. This does
+/// not validate or regenerate the regular-expression pattern language.
 /// This template family requires the retained expression owner; dialect-specific
 /// borrowed Vue 1/2 text consumers keep their existing supported families.
 /// Original literal/operator spellings, parentheses, complete entities and
