@@ -62,7 +62,10 @@ for case,count,pattern,expected_exit in [('single-large-directory',10000,'Compon
    d,out,err=observed(f'lint-{case}-{trial}-{label}',[str(binary),'lint','--no-config','--format','json',str(corpus/f'lint-{count}'/pattern)]);assert d['exitCode']==expected_exit
    if expected_exit:
     packet=json.loads(out);assert b'directoryProbeMissing' in out and b'Component00000.vue' in out and f'Component{count-1:05}.vue'.encode() in out
-   else:assert not out.strip() or json.loads(out)==[]
+   else:
+    packet=json.loads(out);assert len(packet)==1 and packet[0]['file']==str(corpus/f'lint-{count}'/pattern)
+    assert packet[0]['errorCount']==0 and packet[0]['warningCount']==3
+    assert sorted(m['ruleId'] for m in packet[0]['messages'])==['script/define-props-destructuring','vue/mustache-interpolation-spacing','vue/mustache-interpolation-spacing']
    body=out+b'\nSTDERR\n'+err;assert case not in packets or packets[case]==body;packets[case]=body
    cli.append({'side':label,'case':case,'directoryEntries':count,'matchedFiles':1 if not expected_exit else count,'trial':trial,'warmup':warm,'observation':d,'stdoutSha256':hashlib.sha256(out).hexdigest(),'stderrSha256':hashlib.sha256(err).hexdigest()})
 (root/'function-samples.json').write_text(json.dumps(all_rows,indent=2)+'\n');(root/'cli-samples.json').write_text(json.dumps(cli,indent=2)+'\n');identity['complete']=True;identity['functionSamples']=len(all_rows);identity['worldOracleCohorts']=len(goldens);identity['cliSamples']=len(cli);identity['warmupCliSamples']=sum(x['warmup'] for x in cli);save();print(json.dumps({'root':str(root),'functionSamples':len(all_rows),'worldOracles':len(goldens),'cliSamples':len(cli),'allPacketsIdentical':True}))
