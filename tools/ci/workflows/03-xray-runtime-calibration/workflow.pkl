@@ -1,52 +1,40 @@
 import "../../lib/Actions.pkl" as ci
 
-name = "Calibrate Rust function tracing"
-`run-name` = "Calibrate real XRay function entry and exit records"
-on {
-  workflow_dispatch = null
-  pull_request {
-    paths = new Listing {
-      ".github/workflows/03-xray-runtime-calibration.yml"
-      "tools/ci/workflows/03-xray-runtime-calibration/**"
-      "tools/benchmarks/observers/xray-calibration.rs"
-      "tools/benchmarks/scripts/xray-runtime-calibration.ts"
-      "tools/benchmarks/scripts/xray-runtime-calibration.md"
-    }
-  }
-}
-concurrency {
-  group = "rust-xray-calibration-${{ github.event.pull_request.number || github.ref }}"
-  `cancel-in-progress` = true
-}
+// Diagnostic-only override. Never merge into main.
+name = "Measure directory indexing and real CLI lint"
+`run-name` = "Paired actual type worlds and standalone CLI lint"
+on { workflow_dispatch = null }
+concurrency { group = "directory-pair-${{ github.ref }}"; `cancel-in-progress` = false }
 permissions { contents = "read" }
 env {
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
-  VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-xray-runtime-calibration/scripts"
+  RUSTUP_TOOLCHAIN = "1.100.0"
+  CARGO_TERM_COLOR = "never"
 }
 jobs {
-  calibration {
-    name = "Require known Rust call counts and runtime controls"
+  paired {
+    name = "Independent paired Blacksmith job ${{ matrix.replica }}"
     `runs-on` = ci.linux
-    `timeout-minutes` = 15
+    `timeout-minutes` = 60
+    strategy {
+      `fail-fast` = false
+      matrix { replica = new Listing { 1; 2 } }
+    }
+    env { DIRECTORY_REPLICA = "${{ matrix.replica }}" }
     steps = new Listing {
-      new Dynamic {
-        uses = ci.checkout
-        with { `persist-credentials` = false }
-      }
+      ...ci.stageWorkflow("03-xray-runtime-calibration")
+      new Dynamic { uses = ci.checkout; with { ref = "de92bc72ee12ddf66ee2a8b8436b37023532d408"; `persist-credentials` = false } }
       ci.workspaceVp()
-      ci.command("Install the owned YAML parser", "vp install --frozen-lockfile --prefer-offline --filter vize-workspace --filter @vize/tools")
-      new Dynamic {
-        uses = ci.setupRust
-        with { toolchain = "1.100.0" }
-      }
-      ci.command("Install the separate XRay runtime and decoder", ci.workflowScript("install-xray-runtime.sh"))
-      ci.command("Require complete canary events and unchanged outputs", "node tools/benchmarks/scripts/xray-runtime-calibration.ts")
+      ci.command("Install the identical locked dependency graph", "vp install --frozen-lockfile --prefer-offline")
+      new Dynamic { uses = ci.setupRust; with { toolchain = "1.100.0" } }
+      new Dynamic { uses = "./.github/actions/setup-rust-sticky-cache"; with { key = "directory-pair-${{ matrix.replica }}"; `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}" } }
+      ci.command("Build isolated source pairs and measure actual work", ci.workflowScript("directory-pair.sh"))
       new Dynamic {
         uses = ci.uploadArtifact
         `if` = "${{ always() }}"
         with {
-          name = "xray-runtime-calibration-${{ github.run_id }}"
-          path = "${{ runner.temp }}/xray-runtime-calibration/"
+          name = "directory-pair-${{ github.run_id }}-${{ matrix.replica }}"
+          path = "${{ runner.temp }}/directory-pair/*.json\n${{ runner.temp }}/directory-pair/*.jsonl\n${{ runner.temp }}/directory-pair/*.stdout\n${{ runner.temp }}/directory-pair/*.stderr\n${{ runner.temp }}/directory-pair/*.rs\n${{ runner.temp }}/directory-pair/*.c"
           `if-no-files-found` = "error"
           `retention-days` = 30
         }
