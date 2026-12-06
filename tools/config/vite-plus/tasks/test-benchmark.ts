@@ -204,21 +204,8 @@ export const testAndBenchmarkTasks = defineTasks({
   "test:vue": task("cargo test -p vize_test_runner", { input: cacheInputs.rust }),
   coverage: task("cargo run -p vize_test_runner --bin coverage", { input: cacheInputs.rust }),
   "coverage:all": noCacheTask(runTasks("coverage", "coverage:source")),
-  "coverage:source": task(rustSourceCoverageCommand, {
-    // Always collect fresh profiles; the full run's output also exceeds the task cache limit.
-    cache: false,
-    env: [
-      "VIZE_NUXT_CONFIG_ITERATIONS",
-      "VIZE_NATIVE_SYNTAX_CAPTURE_DIR",
-      "CORSA_PATH",
-      "CORSA_EXECUTABLE",
-      "TSGO_PATH",
-      "TSGO_EXECUTABLE",
-      "TSRS_PATH",
-      "TSRS_EXECUTABLE",
-    ],
-    input: cacheInputs.rust,
-  }),
+  // Collect actual profiles without serializing the full test log into the task cache.
+  "coverage:source": noCacheTask(rustSourceCoverageCommand),
   "coverage:source:branch": task(rustBranchCoverageCommand, { input: cacheInputs.rust }),
   "coverage:verbose": task("cargo run -p vize_test_runner --bin coverage -- -v", {
     input: cacheInputs.rust,
