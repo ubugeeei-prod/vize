@@ -26072,6 +26072,68 @@
       }
     },
     {
+      "id": "linter/promise-assignment-14521",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "promise-assignment-14521",
+        "files": [
+          {
+            "path": "README.md",
+            "role": "reported-input-and-reviewed-storage-contract",
+            "sha256": "3676fec5d7c9ba2b5846292bdc59331e87a04208933048b1a0c63ae6f1e28961"
+          },
+          {
+            "path": "expected.json",
+            "role": "reported-input-and-reviewed-storage-contract",
+            "sha256": "8945ef1a687e02cc4e774967ec71f58fc968415381aa24a428ec5c2ff4d5fcf1"
+          },
+          {
+            "path": "src/Assign.vue.txt",
+            "role": "reported-input-and-reviewed-storage-contract",
+            "sha256": "b298b58f147323334e497a2b5e94602c62ecb51ba5a47e9f808cae809853ff83"
+          },
+          {
+            "path": "src/assign.ts.txt",
+            "role": "reported-input-and-reviewed-storage-contract",
+            "sha256": "4e3a7dc1bfd67f8ad40c6a41be4247ac3932d3e07fb25c087c10593188eb1896"
+          },
+          {
+            "path": "src/controls.ts.txt",
+            "role": "reported-input-and-reviewed-storage-contract",
+            "sha256": "474d0af10400b054cc8173796ecf54e962487085f286a1e90e2f92c15d511e58"
+          },
+          {
+            "path": "tsconfig.json",
+            "role": "reported-input-and-reviewed-storage-contract",
+            "sha256": "ac16f6b32d26919424f43ab2884804806f73d4c957c3991c50cb939a6f666018"
+          },
+          {
+            "path": "vite.config.ts.txt",
+            "role": "reported-input-and-reviewed-storage-contract",
+            "sha256": "eb38e96431e98137cdf5fce6c4295bb8aba749f7fcad7459564c5c7ea44b2b91"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/prop-name-casing-options-6097",
       "state": "active",
       "targets": [
