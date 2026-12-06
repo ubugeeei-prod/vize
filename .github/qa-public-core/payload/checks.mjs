@@ -77,6 +77,16 @@ export function compiler(output, nativeSha256, fixtures) {
   assert.equal(results.filter(r => r.control).length, 1);
   return { observations: 29, singleton: 16, model: 12, validSsrWholeModule: true, v8ObjectsPreserved: true };
 }
+function cssProcessHealthy(row, file, phase) {
+  assert.equal(row.status, 0); assert.equal(row.signal, null); assert.equal(row.error, null);
+  assert.deepEqual(row.utf8Errors, { stdout: null, stderr: null }); assert.equal(row.stdout, '');
+  const progress = {
+    firstWrite: `Found 1 file(s)\nReformatted: ${file}\n\nFormatted 1 file(s)\n  1 file(s) reformatted\n`,
+    unchangedWrite: 'Found 1 file(s)\n\nFormatted 1 file(s)\n  1 file(s) unchanged\n',
+    finalCheck: 'Found 1 file(s)\n\nChecked 1 file(s)\n  1 file(s) already formatted\n',
+  };
+  assert(Object.hasOwn(progress, phase)); assert.equal(row.stderr, progress[phase]);
+}
 export function css(output, sourcePins) {
   const { rows } = read(path.join(output, 'css-raw.json'));
   assert.deepEqual(rows.map(row => row.id), ['css-indent', 'css-declined']);
@@ -86,11 +96,12 @@ export function css(output, sourcePins) {
     assert.equal(row.inputMinified.error, null); assert.deepEqual(row.inputMinified.warnings, []); assert.equal(row.inputMinified.output, expected.minified);
     assert.deepEqual(row.expectedMinified, row.inputMinified);
     assert.deepEqual(row.passes.map(p => p.pass), [1, 2, 3]);
+    const file = path.join(output, row.id, 'App.vue');
     for (const pass of row.passes) {
-      processHealthy(pass, 0); assert.equal(pass.readError, null); assert.deepEqual(pass.output, row.expected);
+      cssProcessHealthy(pass, file, pass.pass === 1 ? 'firstWrite' : 'unchangedWrite'); assert.equal(pass.readError, null); assert.deepEqual(pass.output, row.expected);
       assert.deepEqual(pass.minified, row.inputMinified);
     }
-    processHealthy(row.finalCheck, 0); assert.equal(row.finalCheck.readError, null); assert.deepEqual(row.finalCheck.output, row.expected); assert.deepEqual(row.finalCheck.minified, row.inputMinified);
+    cssProcessHealthy(row.finalCheck, file, 'finalCheck'); assert.equal(row.finalCheck.readError, null); assert.deepEqual(row.finalCheck.output, row.expected); assert.deepEqual(row.finalCheck.minified, row.inputMinified);
   }
   return { observations: 2, exactBytesEveryPass: true, literalValuesPreserved: true, finalChecks: 2 };
 }

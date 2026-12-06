@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { parseDiagnostics, strictPacket, processHealthy, nameMapper } from './checks.mjs';
+import { parseDiagnostics, strictPacket, processHealthy, nameMapper, css } from './checks.mjs';
 import { cleanEnv, read, sha } from './io.mjs';
 import { betaSdk, validateBetaCommandTopology } from './auth.mjs';
 
@@ -57,6 +57,53 @@ test('expected diagnostic exit2 still requires normal complete execution and emp
   const row = { status: 2, signal: null, error: null, stderr: '', utf8Errors: { stdout: null, stderr: null } };
   processHealthy(row, 2);
   for (const changed of [{ ...row, signal: 'SIGTERM' }, { ...row, error: 'spawn failed' }, { ...row, status: 1 }, { ...row, stderr: 'warning' }, { ...row, utf8Errors: { stdout: 'invalid UTF8', stderr: null } }]) assert.throws(() => processHealthy(changed, 2));
+});
+test('CSS accepts exact normal stderr progress while preserving bytes, values, three writes and final check', () => {
+  const scripts = path.dirname(fileURLToPath(import.meta.url)), pins = read(path.join(scripts, 'source-pins.json'));
+  const output = fs.mkdtempSync(path.join(os.tmpdir(), 'vize-css-progress-'));
+  const bytes = data => ({ utf8: data.toString('utf8'), bytes: data.length, sha256: sha(data) });
+  try {
+    const rows = pins.cssOracle.rows.map(expected => {
+      const file = path.join(output, expected.id, 'App.vue');
+      const firstWrite = `Found 1 file(s)\nReformatted: ${file}\n\nFormatted 1 file(s)\n  1 file(s) reformatted\n`;
+      const unchangedWrite = 'Found 1 file(s)\n\nFormatted 1 file(s)\n  1 file(s) unchanged\n';
+      const finalCheck = 'Found 1 file(s)\n\nChecked 1 file(s)\n  1 file(s) already formatted\n';
+      const minified = { output: expected.minified, warnings: [], error: null };
+      const formatted = bytes(fs.readFileSync(path.join(scripts, 'fixtures', expected.id, 'reference.expected.txt')));
+      const process = stderr => ({ status: 0, signal: null, error: null, stdout: '', stderr,
+        utf8Errors: { stdout: null, stderr: null }, readError: null, output: structuredClone(formatted), minified: structuredClone(minified) });
+      return { id: expected.id, error: null, input: bytes(fs.readFileSync(path.join(scripts, 'fixtures', expected.id, 'App.vue.txt'))),
+        expected: formatted, inputMinified: minified, expectedMinified: structuredClone(minified),
+        passes: [1, 2, 3].map(pass => ({ pass, ...process(pass === 1 ? firstWrite : unchangedWrite) })), finalCheck: process(finalCheck) };
+    });
+    const write = value => fs.writeFileSync(path.join(output, 'css-raw.json'), JSON.stringify({ rows: value }));
+    write(rows); assert.equal(css(output, pins).observations, 2);
+    assert.throws(() => processHealthy(rows[0].passes[0], 0), 'The global empty-stderr contract stays strict');
+    for (const mutate of [
+      r => r[0].passes[0].stderr = r[0].passes[0].stderr.replace(path.join(output, 'css-indent', 'App.vue'), '/foreign/App.vue'),
+      r => r[0].passes[0].stderr = r[0].passes[0].stderr.replace('Found 1', 'Found 2'),
+      r => r[0].passes[0].stderr = r[0].passes[0].stderr.replace('Formatted 1', 'Formatted 2'),
+      r => r[0].passes[0].stderr += 'Error formatting App.vue: failure\n',
+      r => r[0].passes[0].stderr += 'Unexpected extra line\n',
+      r => r[0].passes[1].stderr = r[0].passes[0].stderr,
+      r => r[0].passes[0].stdout = 'Unexpected stdout\n',
+      r => r[0].passes[2].status = 1,
+      r => r[0].passes[2].signal = 'SIGTERM',
+      r => r[0].passes[2].error = 'spawn failed',
+      r => r[0].passes[0].utf8Errors.stderr = 'invalid UTF8',
+      r => r[0].passes[0].output.utf8 += ' ',
+      r => r[1].passes[1].output.sha256 = '0'.repeat(64),
+      r => r[0].passes[2].minified.output = 'a{content:"changed"}',
+      r => r[0].passes.pop(),
+      r => r[0].finalCheck.status = 1,
+      r => r[0].finalCheck.stderr = r[0].finalCheck.stderr.replace('already formatted', 'would be reformatted'),
+      r => r[0].finalCheck.stderr = '',
+      r => r[1].finalCheck.output.bytes++,
+      r => r[1].finalCheck.minified.warnings = ['unexpected'],
+    ]) {
+      const changed = structuredClone(rows); mutate(changed); write(changed); assert.throws(() => css(output, pins));
+    }
+  } finally { fs.rmSync(output, { recursive: true, force: true }); }
 });
 test('caller credentials and ambient provider overrides are absent from product children', () => {
   const env = cleanEnv({ GH_TOKEN: 'unit-only', GITHUB_TOKEN: 'unit-only', NPM_TOKEN: 'unit-only', NODE_AUTH_TOKEN: 'unit-only', CORSA_PATH: '/other', TSGO_PATH: '/other', TSRS_PATH: '/other', VIZE_NATIVE_PATH: '/other', CORE_PUBLIC_AUTH_RECEIPT: '/auth', CORE_PUBLIC_AUTH_RECEIPT_SHA256: 'unit-only', PATH: '/node/bin' });
