@@ -115,11 +115,19 @@ for count in [16,256,700,1024,2000,4000,4096,10000]:
    build_samples.append({'case':case,'directoryEntries':count+10,'side':label,'trial':trial,'warmup':trial<2,'observation':d,'stdoutSha256':hashlib.sha256(out).hexdigest(),'stderrSha256':hashlib.sha256(err).hexdigest(),'packet':packet})
 (root/'build-samples.json').write_text(json.dumps(build_samples,indent=2)+'\n');identity['buildNormalSamples']=sum(not r['warmup'] for r in build_samples);identity['buildWarmupSamples']=sum(r['warmup'] for r in build_samples);identity['completeBuildPacketCases']=len(build_packets);save()
 
+# Save every completed product before testing the independent startup observer.
+(root/'cli-samples.json').write_text(json.dumps(cli,indent=2)+'\n');identity['cliSamples']=len(cli);identity['warmupCliSamples']=sum(x['warmup'] for x in cli);save()
+startup_images={}
+for side in ['base','head']:
+ directory=root/('startup-'+side);directory.mkdir()
+ alias=directory/'vize';alias.symlink_to(images[(side,'build')]);startup_images[side]=alias
+identity['startupBinaryAliases']={side:str(path)for side,path in startup_images.items()};save()
 startup=[];startup_packets={}
 for flag in ['--version','--help']:
  for trial in range(22):
   for label in (['base','head'] if trial%2==0 else ['head','base']):
-   binary=images[(label,'build')]
+   binary=startup_images[label]
+   assert hashlib.sha256(binary.read_bytes()).hexdigest()==next(x['sha256']for x in identity['images']if x['side']==label and x['kind']=='build')
    prefix=f'startup-{flag.removeprefix("--")}-{trial}-{label}'
    d,out,err=observed(prefix,[str(binary),flag]);assert d['exitCode']==0 and out
    packet=(out,err);assert flag not in startup_packets or startup_packets[flag]==packet;startup_packets[flag]=packet
