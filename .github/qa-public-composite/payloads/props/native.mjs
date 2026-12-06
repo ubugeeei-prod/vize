@@ -6,20 +6,79 @@ import {payload, publicCall} from './common.mjs';
 import {observe} from './runtime.mjs';
 
 const stableFacets = [
-  'code', 'map', 'css', 'errors', 'warnings', 'templateHash', 'scriptHash', 'styleHash',
+  'code', 'map', 'css', 'errors', 'errorDetails', 'warnings', 'templateHash', 'scriptHash', 'styleHash',
   'hasScoped', 'styles', 'customBlocks', 'macroArtifacts', 'moduleShape',
 ];
 const refusalFacets = [
-  'code', 'map', 'css', 'errors', 'warnings', 'hasScoped', 'styles',
+  'code', 'map', 'css', 'errors', 'errorDetails', 'warnings', 'hasScoped', 'styles',
   'customBlocks', 'macroArtifacts', 'moduleShape',
 ];
 const keys = new Set([...stableFacets, 'typeProject', 'dependencies', 'path', 'scopeId']);
-function schema(row) {
+const detailKeys = new Set(['message', 'code', 'line', 'column', 'endLine', 'endColumn']);
+const refusalCodes = new Map([
+  ['Props destructure is explicitly prohibited via config.', 'PROPS_DESTRUCTURE_PROHIBITED'],
+  ["withDefaults' first argument must be a defineProps call.", 'WITH_DEFAULTS_DEFINE_PROPS'],
+]);
+
+/** The original props44 errors are direct script errors, not rendered template lists. */
+export function validateErrorDetails(row, source) {
+  if (source !== undefined) assert.equal(typeof source, 'string');
+  if (row.errors.length === 0) {
+    assert.equal(row.errorDetails, undefined, 'errorDetails must be absent without errors');
+    return;
+  }
+  if (row.errorDetails === undefined) {
+    // The DTO is optional (including older public records). The latest-source
+    // props44 matrix supplies source and requires its located refusal details.
+    assert.equal(source, undefined, 'props44 source refusals must retain errorDetails');
+    return;
+  }
+  assert(Object.hasOwn(row, 'errorDetails'));
+  assert(Array.isArray(row.errorDetails));
+  assert.equal(row.errorDetails.length, row.errors.length);
+  const lines = source === undefined ? undefined : source.split('\n');
+  for (const [index, detail] of row.errorDetails.entries()) {
+    assert(detail && typeof detail === 'object' && !Array.isArray(detail));
+    for (const key of Reflect.ownKeys(detail)) assert(detailKeys.has(key), `unreviewed error detail key: ${String(key)}`);
+    assert(Object.hasOwn(detail, 'message'));
+    assert.equal(typeof detail.message, 'string');
+    assert.equal(detail.message, row.errors[index]);
+    if (detail.code !== undefined) {
+      assert(Object.hasOwn(detail, 'code'));
+      assert.equal(typeof detail.code, 'string');
+    }
+    const code = refusalCodes.get(detail.message);
+    if (code !== undefined) assert.equal(detail.code, code);
+    for (const [lineKey, columnKey] of [['line', 'column'], ['endLine', 'endColumn']]) {
+      const line = detail[lineKey], column = detail[columnKey];
+      assert.equal(line === undefined, column === undefined, 'coordinate pairs must stay together');
+      if (line === undefined) {
+        if (source !== undefined && code !== undefined) assert.fail('known props44 refusal lost its source position');
+        continue;
+      }
+      assert(Object.hasOwn(detail, lineKey) && Object.hasOwn(detail, columnKey));
+      assert(Number.isInteger(line) && line >= 1 && line <= 0xffffffff, lineKey);
+      assert(Number.isInteger(column) && column >= 0 && column <= 0xffffffff, columnKey);
+      if (lines) {
+        assert(line <= lines.length, lineKey);
+        const text = lines[line - 1];
+        assert(column <= text.length, columnKey);
+        const previous = text.charCodeAt(column - 1), current = text.charCodeAt(column);
+        assert(!(previous >= 0xd800 && previous <= 0xdbff && current >= 0xdc00 && current <= 0xdfff), 'UTF-16 position splits a source character');
+      }
+    }
+    if (detail.line !== undefined && detail.endLine !== undefined)
+      assert(detail.endLine > detail.line || detail.endLine === detail.line && detail.endColumn >= detail.column, 'source span is reversed');
+  }
+}
+
+function schema(row, source) {
   for (const key of Reflect.ownKeys(row)) assert(keys.has(key), `unreviewed native result key: ${String(key)}`);
   assert.equal(typeof row.code, 'string');
   assert(Array.isArray(row.errors) && Array.isArray(row.warnings));
   assert.equal(typeof row.hasScoped, 'boolean');
   for (const key of ['styles', 'customBlocks', 'macroArtifacts']) assert(Array.isArray(row[key]), key);
+  validateErrorDetails(row, source);
 }
 function sameFacets(actual, expected) {
   schema(actual); schema(expected);
@@ -82,7 +141,7 @@ export async function nativeMatrix(ctx) {
     assert.equal(typeof targets.dependenciesShared[0], 'boolean');
     const message = rejection(row);
     for (const value of [single, ssr, results.results[0], ...targets.targets.map(target => target.results[0])]) {
-      schema(value);
+      schema(value, row.source);
       assert.deepEqual(value.errors, message ? [message] : []);
     }
     if (message) {
