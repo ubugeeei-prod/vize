@@ -1,6 +1,6 @@
 # DO NOT EDIT. Generated from tools/ci/workflows/03-xray-runtime-calibration/workflow.pkl.
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: Qualify direct directory iteration and shared names
+name: Investigate baseline and candidate context leaks
 on:
   workflow_dispatch: null
 permissions:
@@ -12,7 +12,7 @@ env:
 jobs:
   qualify:
     runs-on: blacksmith-32vcpu-ubuntu-2404
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - name: Check out the workflow's scripts
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -29,7 +29,7 @@ jobs:
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
-          ref: c40a42f1bc9cbaabb2fb2a7d125ff2c54ab0ef31
+          ref: b08b19cd69e641605cdd50fd4c781eb31b5b7bdf
           persist-credentials: false
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
         with:
@@ -46,12 +46,14 @@ jobs:
         with:
           key: directory-shared-name-qualification
           cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
-      - name: Require normal and address-sanitized real filesystem tests
-        run: . "${{ env.VIZE_CI_FILES }}/qualify-directory-names.sh"
+      - name: Install the explicit symbolizer
+        run: . "${{ env.VIZE_CI_FILES }}/install-directory-symbolizer.sh"
+      - name: Preserve baseline and candidate sanitizer results
+        run: python3 "$VIZE_CI_FILES/observe-directory-leaks.py"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: ${{ always() }}
         with:
-          name: directory-name-qualification-${{ github.run_id }}
-          path: ${{ runner.temp }}/directory-name-qualification/
+          name: directory-leak-comparison-${{ github.run_id }}
+          path: ${{ runner.temp }}/directory-leak-comparison/
           if-no-files-found: error
           retention-days: 90

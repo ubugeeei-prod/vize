@@ -1,25 +1,26 @@
 import "../../lib/Actions.pkl" as ci
 // Diagnostic-only override. Never merge into main.
-name = "Qualify direct directory iteration and shared names"
+name = "Investigate baseline and candidate context leaks"
 on { workflow_dispatch = null }
 permissions { contents = "read" }
 env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true; RUSTUP_TOOLCHAIN = "1.100.0"; CARGO_TERM_COLOR = "never" }
 jobs {
   qualify {
     `runs-on` = ci.linux
-    `timeout-minutes` = 40
+    `timeout-minutes` = 45
     steps = new Listing {
       ...ci.stageWorkflow("03-xray-runtime-calibration")
-      new Dynamic { uses = ci.checkout; with { ref = "c40a42f1bc9cbaabb2fb2a7d125ff2c54ab0ef31"; `persist-credentials` = false } }
+      new Dynamic { uses = ci.checkout; with { ref = "b08b19cd69e641605cdd50fd4c781eb31b5b7bdf"; `persist-credentials` = false } }
       ci.workspaceVp()
       ci.command("Install the identical locked graph", "vp install --frozen-lockfile --prefer-offline")
       new Dynamic { uses = ci.setupRust; with { toolchain = "1.100.0" } }
       new Dynamic { uses = "./.github/actions/setup-rust-sticky-cache"; with { key = "directory-shared-name-qualification"; `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}" } }
-      ci.command("Require normal and address-sanitized real filesystem tests", ci.workflowScript("qualify-directory-names.sh"))
+      ci.command("Install the explicit symbolizer", ci.workflowScript("install-directory-symbolizer.sh"))
+      ci.command("Preserve baseline and candidate sanitizer results", "python3 \"$VIZE_CI_FILES/observe-directory-leaks.py\"")
       new Dynamic {
         uses = ci.uploadArtifact
         `if` = "${{ always() }}"
-        with { name = "directory-name-qualification-${{ github.run_id }}"; path = "${{ runner.temp }}/directory-name-qualification/"; `if-no-files-found` = "error"; `retention-days` = 90 }
+        with { name = "directory-leak-comparison-${{ github.run_id }}"; path = "${{ runner.temp }}/directory-leak-comparison/"; `if-no-files-found` = "error"; `retention-days` = 90 }
       }
     }
   }
