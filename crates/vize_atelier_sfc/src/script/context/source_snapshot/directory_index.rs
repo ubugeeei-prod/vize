@@ -40,7 +40,7 @@ const PROBES_BEFORE_LISTING: u32 = 4;
 /// can leave a large directory with few files. Give costly listings more
 /// probes to amortize, rather than permanently disabling their index.
 #[cfg(target_os = "linux")]
-const LARGE_DIRECTORY_BYTES: u64 = 256 * 1024;
+const LARGE_DIRECTORY_BYTES: u64 = 128 * 1024;
 #[cfg(target_os = "linux")]
 const PROBES_BEFORE_LARGE_LISTING: u32 = 64;
 
@@ -112,7 +112,7 @@ impl ProbedDirectory {
             if probes < PROBES_BEFORE_LARGE_LISTING
                 && (probes != PROBES_BEFORE_LISTING
                     || std::fs::metadata(canonical)
-                        .is_ok_and(|metadata| metadata.len() > LARGE_DIRECTORY_BYTES))
+                        .is_ok_and(|metadata| metadata.len() >= LARGE_DIRECTORY_BYTES))
             {
                 return None;
             }
