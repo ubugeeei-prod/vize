@@ -69,7 +69,7 @@ README と全言語のページは、同じコミット済み成果物から生�
 
 **10,000個の兄弟ファイルがあるディレクトリで、8個の型 import を解決する型ワールドの CPU 時間が 95.9% 減少しました。** Blacksmith の独立した2ジョブで、完全な型ワールドと props 解決を比較しています。CLI 対照と密な探索の増加も下表に残しています。
 
-Linux の最初の4回の探索は直接答えます。5回目にディレクトリのメタデータサイズが256 KiBを超えていれば、列挙を65回目まで遅らせます。サイズは件数やファイルの存在を表さず、長い名前や削除履歴でも大きくなります。密な探索は既存の最大4,096件の索引を引き続き使い、リンク・不在・後から作られたファイルは直接探索に戻します。
+計測したソース [`030807d5`](https://github.com/ubugeeei-prod/vize/commit/030807d5fbe76b6d190a598161ea50f72e2d8ce7) では、Linux の最初の4回の探索は直接答えます。5回目にディレクトリのメタデータサイズが256 KiBを超えていれば、列挙を65回目まで遅らせます。サイズは件数やファイルの存在を表さず、長い名前や削除履歴でも大きくなります。密な探索は既存の最大4,096件の索引を引き続き使い、リンク・不在・後から作られたファイルは直接探索に戻します。
 
 <picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/linux-directory-costs-ja-mobile.svg"><img src="/benchmarks/linux-directory-costs-ja.svg" alt="型 import の CPU 比と小規模・密な探索・CLI の対照。増加も表示。" style="width:100%;height:auto"></picture>
 

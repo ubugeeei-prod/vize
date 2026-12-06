@@ -65,7 +65,7 @@ Backend: native TypeScript engine ready at <code>/home/runner/&#95;work/vize/viz
 
 **A complete type world resolving eight type imports among 10,000 padding siblings uses 95.9% less CPU.** Two independent Blacksmith jobs compare the full world and props resolution. CLI controls and dense-probe increases remain below.
 
-Linux answers the first four probes directly. On the fifth, a directory metadata size above 256 KiB defers listing until probe 65. Size is a cost hint, affected by long names and deletion history; it never proves entry counts or file existence. Dense walks still use the existing 4,096-entry index limit. Links, misses and late-created files retain their direct fallbacks.
+In measured source revision [`030807d5`](https://github.com/ubugeeei-prod/vize/commit/030807d5fbe76b6d190a598161ea50f72e2d8ce7), Linux answers the first four probes directly. On the fifth, a directory metadata size above 256 KiB defers listing until probe 65. Size is a cost hint, affected by long names and deletion history; it never proves entry counts or file existence. Dense walks still use the existing 4,096-entry index limit. Links, misses and late-created files retain their direct fallbacks.
 
 <picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/linux-directory-costs-en-mobile.svg"><img src="/benchmarks/linux-directory-costs-en.svg" alt="Type-import CPU ratios with small, dense-probe and CLI controls, retaining increases." style="width:100%;height:auto"></picture>
 
