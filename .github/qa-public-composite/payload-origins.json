@@ -154,8 +154,8 @@
     },
     {
       "path": "payloads/props/USAGE.txt",
-      "bytes": 4067,
-      "sha256": "04058149dfe0dd2ab0da21d06f6f69615127b2877ee0708304f8e5134d7dd0ca",
+      "bytes": 4365,
+      "sha256": "3c98f5ac4151f27e5a2375825696c9cc400ccc5bd52b803bfb9af05802a545e7",
       "originProfile": "props",
       "originRelativePath": "USAGE.txt",
       "copiedUnchanged": false
@@ -227,15 +227,15 @@
     {
       "path": "payloads/props/freeze.json",
       "bytes": 1621,
-      "sha256": "a2eb0abf71ffd305f6be4dde19476ce298d7b8ca2110b60790b256ac81303121",
+      "sha256": "d04105c645ce8563e590ec4d06eb95e958b153dc9416fa6ad05d6fd17d96647a",
       "originProfile": "props",
       "originRelativePath": "freeze.json",
       "copiedUnchanged": false
     },
     {
       "path": "payloads/props/native.mjs",
-      "bytes": 9331,
-      "sha256": "0c707d621991223d80a23ffc0388150a0af69ad8dcf1ae9fd41550514d70677d",
+      "bytes": 12577,
+      "sha256": "6802e99cb98df82f2645a8195ed5929a509eb525f79ac8e0bdacea0dba2f24fb",
       "originProfile": "props",
       "originRelativePath": "native.mjs",
       "copiedUnchanged": false
@@ -250,8 +250,8 @@
     },
     {
       "path": "payloads/props/prepared.json",
-      "bytes": 5384,
-      "sha256": "0206a5a8e0f51b8f5651bfeef9aada34fc8c1c246e77929a12a856df7858b4f0",
+      "bytes": 5938,
+      "sha256": "018e2a48320556ef8f22e6c75e0761d3d4daa96dd622b08b068c15c35d9bc694",
       "originProfile": "props",
       "originRelativePath": "prepared.json",
       "copiedUnchanged": false

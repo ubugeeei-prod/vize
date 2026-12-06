@@ -79,7 +79,8 @@
   "requiredNode": "24.14.0",
   "validationPerformed": [
     "Original preparation used JavaScript syntax checks only; no public package execution.",
-    "Scoped successor: four pure JSON requested-hash contract regressions passed; no public native/provider execution."
+    "Scoped successor: four pure JSON requested-hash contract regressions passed; no public native/provider execution.",
+    "853 schema successor: four DTO controls plus the four preserved requested-hash controls passed as pure metadata tests; no public provider execution."
   ],
   "negativeMetadataContract": {
     "basis": "source-inspected, not a fabricated observed native golden",
@@ -91,6 +92,8 @@
       "crates/vize_vitrine/src/napi/sfc/batch_results.rs",
       "crates/vize_vitrine/src/napi/sfc/batch_targets/file.rs",
       "crates/vize_croquis/src/sfc/types.rs"
-    ]
+    ],
+    "errorDetails": "Declared optional errorDetails vector from source7b10/candidatefec503: absent without errors; known latest-source refusals retain message/code/source-valid one-based-line, zero-based UTF16-column spans; complete six-field vectors compare across routes. This is not an independent location golden.",
+    "errorDetailsSourceRevision": "7b10d2d6816bf7b7a71d1f9b11d6be74724cb950"
   }
 }

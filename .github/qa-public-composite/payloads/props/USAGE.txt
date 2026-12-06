@@ -40,6 +40,10 @@ Coverage:
     as identical structure AND V8 bytes. Batch/target includeHashes=true requires
     exact descriptor hashes; omitted/false requires absent hash fields. Every
     other declared stable facet compares exactly. No observed object is normalized.
+    The declared optional 853 errorDetails vector is validated as six typed
+    fields, with source-valid UTF-16 spans and known primary messages/codes; its
+    complete array compares across single/results/targets. No new public golden
+    or independent error-location qualification is inferred.
   - Exact original 602-byte False module and existing stable facet contract,
     native batch/result/stats parity, complete seven-field CLI JSON contracts.
   - Actual installed CLI --help/build --help/--version precede build argv. One
