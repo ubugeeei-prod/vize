@@ -61,6 +61,72 @@ README と全言語のページは、同じコミット済み成果物から生�
 
 <!-- benchmark:environment:end -->
 
+<!-- benchmark:directory-costs:start -->
+
+<span id="linux-directory-cost-hints"></span>
+
+## Linux の大きなディレクトリで型 import を解決
+
+**10,000個の兄弟ファイルがあるディレクトリで、8個の型 import を解決する型ワールドの CPU 時間が 95.9% 減少しました。** Blacksmith の独立した2ジョブで、完全な型ワールドと props 解決を比較しています。CLI 対照と密な探索の増加も下表に残しています。
+
+計測したソース [`030807d5`](https://github.com/ubugeeei-prod/vize/commit/030807d5fbe76b6d190a598161ea50f72e2d8ce7) では、Linux の最初の4回の探索は直接答えます。5回目にディレクトリのメタデータサイズが256 KiBを超えていれば、列挙を65回目まで遅らせます。サイズは件数やファイルの存在を表さず、長い名前や削除履歴でも大きくなります。密な探索は既存の最大4,096件の索引を引き続き使い、リンク・不在・後から作られたファイルは直接探索に戻します。
+
+<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/linux-directory-costs-ja-mobile.svg"><img src="/benchmarks/linux-directory-costs-ja.svg" alt="型 import の CPU 比と小規模・密な探索・CLI の対照。増加も表示。" style="width:100%;height:auto"></picture>
+
+`resolve_descriptor_type_world` と props 解決を毎回完了し、20ケースの完全なワールド・プロパティを版・試行間で照合しました。各サンプルは新しいワールドまたは snapshot を50個作成・破棄します。追加の兄弟数は固定フィクスチャ10個を除きます。2,000個のケースだけ名前が128 Bで、それ以外の追加ファイル名は11 Bです。
+
+| 追加の兄弟ファイル | 型ワールド         | CPU µs: ジョブ1 |         ジョブ2 | ペアごとの変化 |
+| -----------------: | ------------------ | --------------: | --------------: | -------------: |
+|                 16 | eight-type-imports |   38.36 → 39.34 |   37.86 → 37.61 |    −0.7%…+1.2% |
+|                 16 | inline             |     4.06 → 4.11 |     4.05 → 4.01 |    −0.9%…+1.1% |
+|                 16 | one-type-import    |     7.33 → 7.43 |     7.24 → 7.15 |    −0.7%…−0.3% |
+|                 16 | value-import       |     5.18 → 5.31 |     5.12 → 5.13 |    +0.7%…+1.0% |
+|                256 | eight-type-imports |   79.96 → 81.24 |   78.50 → 78.48 |    −0.1%…+1.4% |
+|                256 | inline             |     4.04 → 4.11 |     4.01 → 3.95 |    −0.1%…+1.2% |
+|                256 | one-type-import    |     7.34 → 7.50 |     7.25 → 7.13 |    +0.1%…+2.0% |
+|                256 | value-import       |     5.20 → 5.32 |     5.13 → 5.11 |    +1.9%…+2.3% |
+|  2,000 / 名前128 B | eight-type-imports |  723.37 → 35.41 |  712.34 → 34.43 |         −95.1% |
+|  2,000 / 名前128 B | inline             |     4.15 → 4.09 |     3.97 → 3.97 |    −1.4%…+0.3% |
+|  2,000 / 名前128 B | one-type-import    |     7.67 → 7.53 |     7.29 → 7.27 |    −1.9%…−0.2% |
+|  2,000 / 名前128 B | value-import       |     5.37 → 5.28 |     5.11 → 5.13 |    −0.6%…+1.7% |
+|              4,096 | eight-type-imports | 794.16 → 786.10 | 745.58 → 739.53 |          −0.8% |
+|              4,096 | inline             |     4.11 → 4.06 |     3.96 → 3.96 |    −0.6%…+0.1% |
+|              4,096 | one-type-import    |     7.70 → 7.58 |     7.39 → 7.38 |    −1.8%…−0.1% |
+|              4,096 | value-import       |     5.41 → 5.31 |     5.17 → 5.18 |    −1.0%…+0.1% |
+|             10,000 | eight-type-imports |  908.09 → 37.35 |  881.19 → 35.93 |         −95.9% |
+|             10,000 | inline             |     4.06 → 4.12 |     3.98 → 3.96 |    +0.2%…+3.0% |
+|             10,000 | one-type-import    |     7.57 → 7.73 |     7.32 → 7.33 |    +0.2%…+2.0% |
+|             10,000 | value-import       |     5.28 → 5.32 |     5.16 → 5.23 |    +1.2%…+1.3% |
+
+小規模ディレクトリのメタデータ取得と、65回目までの直接探索には追加コストがあります。直接探索は default/request の両 snapshot で1・4・5・32・64・65・256・2,048回を測定しました。以下は2ジョブの大きい方の CPU 比で並べた、増加上位5ケースです。全100ケースと全ペアは JSON に収録しています。
+
+| 増加の大きい直接探索                     | CPU µs: ジョブ1 |         ジョブ2 | ペアごとの変化 |
+| ---------------------------------------- | --------------: | --------------: | -------------: |
+| 2,000 / 名前128 B / request / 65 probes  | 707.23 → 769.32 | 686.79 → 748.22 |    +8.3%…+8.8% |
+| 2,000 / 名前128 B / request / 256 probes | 757.21 → 815.69 | 740.07 → 799.19 |    +8.0%…+8.1% |
+| 4,096 / default / 1 probes               |     0.67 → 0.72 |     0.66 → 0.67 |    +2.4%…+7.2% |
+| 256 / request / 1 probes                 |     1.08 → 1.14 |     1.07 → 1.10 |    +2.3%…+5.5% |
+| 16 / default / 5 probes                  |     7.59 → 7.92 |     7.51 → 7.84 |    +3.9%…+5.3% |
+
+CLI は warm filesystem 上で standalone Rust バイナリの新規プロセスを起動し、同じ絶対パスの入力と全 stdout/stderr を照合しています。単一 SFC と1,000/10,000ファイルの全診断、先頭・末尾の意図的な警告まで検証します。各対照は1ウォームアップペア後の6交互ペアです。この関数の改善を CLI 全体や LSP 全体の速度には広げていません。
+
+| CLI 対照               | ジョブ | CPU ms: 前 → 後 | 経過 ms: 前 → 後 | RSS MiB: 前 → 後 | CPU ペア比 |
+| ---------------------- | -----: | --------------: | ---------------: | ---------------: | ---------: |
+| flat-1000              |      1 |   40.67 → 41.67 |    40.76 → 41.77 |    34.00 → 33.75 |      +1.2% |
+| flat-10000             |      1 | 383.49 → 376.72 |  384.05 → 377.18 |    82.38 → 82.25 |      −1.6% |
+| single-large-directory |      1 |     2.96 → 3.33 |      3.02 → 3.38 |    26.63 → 26.75 |      +5.4% |
+| flat-1000              |      2 |   40.23 → 39.99 |    40.33 → 40.08 |    34.00 → 34.00 |      −1.0% |
+| flat-10000             |      2 | 375.69 → 369.66 |  376.23 → 370.15 |    82.13 → 82.13 |      −1.9% |
+| single-large-directory |      2 |     3.35 → 3.31 |      3.40 → 3.37 |    26.50 → 26.50 |      −3.1% |
+
+通常計測は Linux x64、Rust 1.100.0、最適化 ci-opt、CPU 0、Rayon 1 worker、同じ依存・入力、分離した Cargo target、profiling feature 無効です。関数はスレッド CPU、CLI は校正済み wait4 user+system CPU。3ペア×5サンプルの各中央値を使い、絶対値はペア中央値の中央値、比はペア比の中央値です。2ジョブをプールせず、図の点や範囲は信頼区間ではありません。ディレクトリセルは両版とも 80 Bで、追加キャッシュ領域はありません。
+
+別の instrumented ジョブでは同じ型ワールド50個を処理し、getdents64 が 250回 → 0回になりました。直接探索の statx 増加も JSON に残しています。VM の PMU カウンタは既知のCPU処理による校正を通らず、cycles・instructions・cache-misses の速度主張には使っていません。トレース時間は通常計測に混ぜていません。
+
+[通常計測と生データ](https://github.com/ubugeeei-prod/vize/actions/runs/47659393752) · [システムコール・PMU校正](https://github.com/ubugeeei-prod/vize/actions/runs/47659437996) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/linux-directory-costs.json) · [固定した計測器](https://github.com/ubugeeei-prod/vize/blob/e7ee7d90b510642c46331df4bf732c1202d93159/tools/ci/workflows/03-xray-runtime-calibration/scripts/directory-pair.py) · [PR #14537](https://github.com/ubugeeei-prod/vize/pull/14537). 通常計測 artifact は30日、トレースは90日保持。初期候補の全結果も記録しています。
+
+<!-- benchmark:directory-costs:end -->
+
 <!-- benchmark:directory-worlds:start -->
 
 <span id="linux-directory-probes"></span>
