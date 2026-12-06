@@ -23,7 +23,7 @@ fn assert_directory_probes(entries: usize) {
     fs::write(root.join("file.ts"), "").unwrap();
     fs::create_dir(root.join("directory.ts")).unwrap();
     std::os::unix::fs::symlink(root.join("file.ts"), root.join("link.ts")).unwrap();
-    let expensive = fs::metadata(&root).unwrap().len() > LARGE_DIRECTORY_BYTES;
+    let expensive = fs::metadata(&root).unwrap().len() >= LARGE_DIRECTORY_BYTES;
     for (index, sources) in [
         TypeSourceSnapshot::default(),
         TypeSourceSnapshot::for_request(),

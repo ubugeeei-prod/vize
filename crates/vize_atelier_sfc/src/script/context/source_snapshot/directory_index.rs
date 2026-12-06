@@ -112,7 +112,7 @@ impl ProbedDirectory {
             if probes < PROBES_BEFORE_LARGE_LISTING
                 && (probes != PROBES_BEFORE_LISTING
                     || std::fs::metadata(canonical)
-                        .is_ok_and(|metadata| metadata.len() > LARGE_DIRECTORY_BYTES))
+                        .is_ok_and(|metadata| metadata.len() >= LARGE_DIRECTORY_BYTES))
             {
                 return None;
             }
