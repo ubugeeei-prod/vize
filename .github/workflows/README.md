@@ -118,7 +118,7 @@ Wall time, allocation, instruction, memory, scaling, and reproducible benchmark 
 | 03.20 | Benchmark - Vite request filters       | [`03-vite-filter.yml`](./03-vite-filter.yml)                           |
 | 03.21 | Benchmark - VS Code startup            | [`03-vscode-startup.yml`](./03-vscode-startup.yml)                     |
 | 03.22 | Vue Benchmarks Replay                  | [`03-vue-benchmarks.yml`](./03-vue-benchmarks.yml)                     |
-| 03.23 | Calibrate Rust function tracing        | [`03-xray-runtime-calibration.yml`](./03-xray-runtime-calibration.yml) |
+| 03.23 | Measure medium Linux directory budgets | [`03-xray-runtime-calibration.yml`](./03-xray-runtime-calibration.yml) |
 | 03.24 | Level instruction counts               | [`level-instruction-counts.yml`](./level-instruction-counts.yml)       |
 | 03.25 | Shipped release-profile measure        | [`shipped-profile-measure.yml`](./shipped-profile-measure.yml)         |
 
