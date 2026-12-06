@@ -24,7 +24,7 @@ hero:
       text: "基准测试"
       link: /zh-CN/benchmarks.md
     - theme: alt
-      text: "Linux · 15,000 个 SFC · 1T：4.9× 更快，对比 @vue/compiler-sfc (1T)"
+      text: "Linux · 15,000 个 SFC · 1T：5.1× 更快，对比 @vue/compiler-sfc (1T)"
       link: /zh-CN/benchmarks.md#sfc-compile
     # benchmark:hero:end
 features:

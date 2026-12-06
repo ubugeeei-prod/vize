@@ -17,30 +17,30 @@ Vize が時間を短縮できる処理と、まだ時間がかかる処理を実
 
 記録されたコミットからビルドしています。ビルド自身が返すバージョン表記: `vize 0.474.0-dev`.
 
-**計測日時:** 2026-12-02T06:51:16.091Z · **実行環境:** `blacksmith-32vcpu-ubuntu-2404` (32 CPU, x64) · **計測回数 / ウォームアップ回数:** 3 / 1.
+**計測日時:** 2026-12-06T14:14:44.313Z · **実行環境:** `blacksmith-32vcpu-ubuntu-2404` (32 CPU, x64) · **計測回数 / ウォームアップ回数:** 5 / 1.
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [ソースコミット](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [生の JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47658407031) · [ソースコミット](https://github.com/ubugeeei-prod/vize/commit/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6) · [生の JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
 コンパイル・lint・format は両ツールの 1 thread 設定を使います。lint は記録されたルール除外を含め、ESLint Vue recommended の API と Vize ecosystem の CLI を比較しており、ルール集合と起動処理の計測範囲は異なります。ビルドは記録された計測設定を使い、Vite は標準の分割サイズではなく入力全体を 1 batch で事前コンパイルします。並列スケーリングと全設定は詳細スナップショットに残しています。移植可能なコンパイルは両ツールとも 1 thread の逐次ループです。
 
 | 処理                                                  | ファイル数 | 既存ツール             | 既存ツールの時間 | Vize の時間 | 比較                                               |
 | ----------------------------------------------------- | ---------- | ---------------------- | ---------------- | ----------- | -------------------------------------------------- |
-| SFC コンパイル                                        | 15,000     | @vue/compiler-sfc (1T) | 15.78s           | 3.22s       | 4.9× 高速                                          |
-| 巨大 SFC コンパイル                                   | 1          | @vue/compiler-sfc (1T) | 173.8ms          | 34.0ms      | 5.1× 高速                                          |
-| 巨大 SFC 型検査                                       | 1          | vue-tsc                | 2.75s            | 429.1ms     | 6.4× 高速                                          |
-| Lint                                                  | 15,000     | eslint-plugin-vue (1T) | 96.52s           | 6.17s       | 15.6× 高速                                         |
-| フォーマット                                          | 15,000     | Prettier CLI           | 140.11s          | 3.94s       | 35.6× 高速                                         |
-| 型検査                                                | 500        | vue-tsc                | 7.20s            | 498.5ms     | 診断結果が不一致のため比較不可 (450 vs 0 件の診断) |
-| Vite ビルド                                           | 1,000      | @vitejs/plugin-vue     | 1.27s            | 473.3ms     | 2.7× 高速                                          |
-| Vite dev: サーバー起動                                | 1,000      | @vitejs/plugin-vue     | 115.4ms          | 101.6ms     | 1.1× 高速                                          |
-| Vite dev: 初回ロード (client)                         | 1,000      | @vitejs/plugin-vue     | 879.4ms          | 438.2ms     | 2.0× 高速                                          |
-| Vite dev: 初回ロード (ssr)                            | 1,000      | @vitejs/plugin-vue     | 619.1ms          | 317.4ms     | 2.0× 高速                                          |
-| Vite dev: コンポーネント編集の HMR フック             | 1,000      | @vitejs/plugin-vue     | 6.5ms            | 33.3ms      | 5.1× 低速                                          |
-| Vite dev: コンポーネント編集後の再配信 (client + ssr) | 1,000      | @vitejs/plugin-vue     | 4.3ms            | 2.7ms       | 1.6× 高速                                          |
-| Vite dev: 共有型編集の HMR フック                     | 1,000      | @vitejs/plugin-vue     | 3.5ms            | 26.0ms      | 7.4× 低速                                          |
-| Vite dev: 共有型編集後の再配信 (client + ssr)         | 1,000      | @vitejs/plugin-vue     | 977.7ms          | 444.9ms     | 2.2× 高速                                          |
-| Nuxt ビルド                                           | 500        | Nuxt default compiler  | 3.54s            | 3.11s       | 1.1× 高速                                          |
-| Musea                                                 | 240        | —                      | n/a              | 119.8ms     | 比較不可                                           |
+| SFC コンパイル                                        | 15,000     | @vue/compiler-sfc (1T) | 16.76s           | 3.28s       | 5.1× 高速                                          |
+| 巨大 SFC コンパイル                                   | 1          | @vue/compiler-sfc (1T) | 169.0ms          | 35.2ms      | 4.8× 高速                                          |
+| 巨大 SFC 型検査                                       | 1          | vue-tsc                | 2.90s            | 435.3ms     | 6.7× 高速                                          |
+| Lint                                                  | 15,000     | eslint-plugin-vue (1T) | 97.46s           | 6.28s       | 15.5× 高速                                         |
+| フォーマット                                          | 15,000     | Prettier CLI           | 145.13s          | 4.04s       | 35.9× 高速                                         |
+| 型検査                                                | 500        | vue-tsc                | 7.70s            | 507.8ms     | 診断結果が不一致のため比較不可 (450 vs 0 件の診断) |
+| Vite ビルド                                           | 1,000      | @vitejs/plugin-vue     | 1.31s            | 477.8ms     | 2.7× 高速                                          |
+| Vite dev: サーバー起動                                | 1,000      | @vitejs/plugin-vue     | 115.6ms          | 109.6ms     | 1.1× 高速                                          |
+| Vite dev: 初回ロード (client)                         | 1,000      | @vitejs/plugin-vue     | 909.2ms          | 480.6ms     | 1.9× 高速                                          |
+| Vite dev: 初回ロード (ssr)                            | 1,000      | @vitejs/plugin-vue     | 632.1ms          | 317.3ms     | 2.0× 高速                                          |
+| Vite dev: コンポーネント編集の HMR フック             | 1,000      | @vitejs/plugin-vue     | 6.3ms            | 22.3ms      | 3.5× 低速                                          |
+| Vite dev: コンポーネント編集後の再配信 (client + ssr) | 1,000      | @vitejs/plugin-vue     | 3.9ms            | 2.6ms       | 1.5× 高速                                          |
+| Vite dev: 共有型編集の HMR フック                     | 1,000      | @vitejs/plugin-vue     | 3.6ms            | 26.4ms      | 7.3× 低速                                          |
+| Vite dev: 共有型編集後の再配信 (client + ssr)         | 1,000      | @vitejs/plugin-vue     | 1.01s            | 441.2ms     | 2.3× 高速                                          |
+| Nuxt ビルド                                           | 500        | Nuxt default compiler  | 3.62s            | 3.15s       | 1.2× 高速                                          |
+| Musea                                                 | 240        | —                      | n/a              | 118.5ms     | 比較不可                                           |
 
 **Type check: 診断結果が不一致のため比較不可.** 以下は診断数 / 終了コードです。同じエンジン内でも診断結果が異なるため、時間は観測値として残し、速度比やエンジン内順位は掲載しません。エラー注入テストの成功は同等の検査を保証しません。
 
@@ -58,31 +58,31 @@ vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+che
 
 | コマンド / マッパー                | 設定                             | 経過時間 p50 | CPU p50 | ピーク RSS p50 | 診断数 |
 | ---------------------------------- | -------------------------------- | ------------ | ------- | -------------- | ------ |
-| vue-tsc                            | default                          | 7.20s        | 11.15s  | 1245 MiB       | 450    |
-| Vize check (1T)                    | --servers 1, RAYON_NUM_THREADS=1 | 626.6ms      | 3.01s   | 540 MiB        | 0      |
-| Vize check (max)                   | auto servers                     | 498.5ms      | 4.18s   | 151 MiB        | 0      |
-| Vize check (--checkers 4)          | --checkers 4                     | 442.7ms      | 5.46s   | 175 MiB        | 0      |
-| Vize check (--checkers 8)          | --checkers 8                     | 435.4ms      | 5.23s   | 261 MiB        | 0      |
-| Vize check (--checkers 16)         | --checkers 16                    | 447.1ms      | 5.09s   | 444 MiB        | 0      |
-| Vize check (--checkers 32)         | --checkers 32                    | 470.9ms      | 5.34s   | 822 MiB        | 0      |
-| tsgo + Vize mapper                 | default                          | 259.3ms      | 1.92s   | 245 MiB        | 0      |
-| tsgo + Vize mapper (--checkers 4)  | --checkers 4                     | 257.5ms      | 1.95s   | 243 MiB        | 0      |
-| tsgo + Vize mapper (--checkers 8)  | --checkers 8                     | 254.3ms      | 1.93s   | 252 MiB        | 0      |
-| tsgo + Vize mapper (--checkers 16) | --checkers 16                    | 255.0ms      | 2.13s   | 271 MiB        | 0      |
-| tsgo + Vize mapper (--checkers 32) | --checkers 32                    | 268.4ms      | 2.45s   | 313 MiB        | 0      |
-| tsgo + Vue mapper                  | default                          | 2.83s        | 6.53s   | 533 MiB        | 450    |
-| tsgo + Vue mapper (--checkers 4)   | --checkers 4                     | 2.86s        | 6.52s   | 530 MiB        | 450    |
-| tsgo + Vue mapper (--checkers 8)   | --checkers 8                     | 2.75s        | 7.15s   | 527 MiB        | 450    |
-| tsgo + Vue mapper (--checkers 16)  | --checkers 16                    | 2.69s        | 7.62s   | 542 MiB        | 450    |
-| tsgo + Vue mapper (--checkers 32)  | --checkers 32                    | 2.70s        | 9.75s   | 694 MiB        | 450    |
-| tsrs + Vize mapper                 | default                          | 217.1ms      | 680.0ms | 191 MiB        | 0      |
-| tsrs + Vize mapper (--fast)        | --fast                           | 211.9ms      | 760.0ms | 201 MiB        | 0      |
-| tsrs + Vue mapper                  | default                          | 2.68s        | 4.40s   | 523 MiB        | 450    |
-| tsrs + Vue mapper (--fast)         | --fast                           | 2.55s        | 4.73s   | 527 MiB        | 450    |
+| vue-tsc                            | default                          | 7.70s        | 11.92s  | 1306 MiB       | 450    |
+| Vize check (1T)                    | --servers 1, RAYON_NUM_THREADS=1 | 637.8ms      | 2.96s   | 572 MiB        | 0      |
+| Vize check (max)                   | auto servers                     | 507.8ms      | 4.25s   | 151 MiB        | 0      |
+| Vize check (--checkers 4)          | --checkers 4                     | 462.6ms      | 5.61s   | 181 MiB        | 0      |
+| Vize check (--checkers 8)          | --checkers 8                     | 457.0ms      | 5.59s   | 261 MiB        | 0      |
+| Vize check (--checkers 16)         | --checkers 16                    | 456.9ms      | 5.43s   | 452 MiB        | 0      |
+| Vize check (--checkers 32)         | --checkers 32                    | 499.2ms      | 5.64s   | 833 MiB        | 0      |
+| tsgo + Vize mapper                 | default                          | 258.4ms      | 1.87s   | 227 MiB        | 0      |
+| tsgo + Vize mapper (--checkers 4)  | --checkers 4                     | 257.6ms      | 1.69s   | 229 MiB        | 0      |
+| tsgo + Vize mapper (--checkers 8)  | --checkers 8                     | 251.8ms      | 1.89s   | 231 MiB        | 0      |
+| tsgo + Vize mapper (--checkers 16) | --checkers 16                    | 257.3ms      | 1.98s   | 248 MiB        | 0      |
+| tsgo + Vize mapper (--checkers 32) | --checkers 32                    | 263.3ms      | 2.19s   | 272 MiB        | 0      |
+| tsgo + Vue mapper                  | default                          | 2.90s        | 6.53s   | 532 MiB        | 450    |
+| tsgo + Vue mapper (--checkers 4)   | --checkers 4                     | 2.87s        | 6.52s   | 538 MiB        | 450    |
+| tsgo + Vue mapper (--checkers 8)   | --checkers 8                     | 2.83s        | 6.71s   | 529 MiB        | 450    |
+| tsgo + Vue mapper (--checkers 16)  | --checkers 16                    | 2.79s        | 7.28s   | 532 MiB        | 450    |
+| tsgo + Vue mapper (--checkers 32)  | --checkers 32                    | 2.76s        | 8.68s   | 622 MiB        | 450    |
+| tsrs + Vize mapper                 | default                          | 225.3ms      | 720.0ms | 175 MiB        | 0      |
+| tsrs + Vize mapper (--fast)        | --fast                           | 223.7ms      | 800.0ms | 177 MiB        | 0      |
+| tsrs + Vue mapper                  | default                          | 2.79s        | 4.65s   | 529 MiB        | 450    |
+| tsrs + Vue mapper (--fast)         | --fast                           | 2.70s        | 4.84s   | 533 MiB        | 450    |
 
-tsgo: `Version 7.1.0-beta` · tsrs: `Version 7.1.0-beta (tsrs 0.20.1-ts7.1.0-beta, microsoft/TypeScript@3e9236361fa9)` · @vue/content-mapper: `4.0.0-alpha.3` · Vize check backend: `Version 7.0.2` · Vue: `3.6.0-beta.10`.
+tsgo: `Version 7.1.1-rc` · tsrs: `Version 7.1.1-rc (tsrs 7.1.0-rc.1, microsoft/TypeScript@752806420946)` · @vue/content-mapper: `4.0.0-alpha.8` · Vize check backend: `Version 7.0.2` · Vue: `3.6.0-beta.10`.
 
-[パッケージの正確なバージョン](https://github.com/ubugeeei-prod/vize/tree/70da12bb7dab271730fe5bc73c29bcc37d0edbc7/tools/benchmarks) · [計測方法・全バリアント・生のサンプル](./architecture/performance-blacksmith.md)
+[パッケージの正確なバージョン](https://github.com/ubugeeei-prod/vize/tree/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6/tools/benchmarks) · [計測方法・全バリアント・生のサンプル](./architecture/performance-blacksmith.md)
 
 ## 公開 npm リリース: 移植可能なワークロード: Linux · 0.853.0
 

@@ -61,7 +61,7 @@ workloads and conditions; the [support status](https://vizejs.dev/stability) des
 
 ## Benchmarks
 
-SFC compile (15,000 files): **4.9× faster**; Lint (15,000 files): **15.6× faster**; Format (15,000 files): **35.6× faster**; Vite build (1,000 files): **2.7× faster**. Synthetic Linux workloads, source build at [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) (2026-12-02). Compiler, lint and format use the recorded single-thread configurations. Lint compares ESLint Vue recommended (API) with Vize ecosystem (CLI); rule sets and startup boundaries differ. Build rows retain the recorded configuration; Vite precompiles one full batch.
+SFC compile (15,000 files): **5.1× faster**; Lint (15,000 files): **15.5× faster**; Format (15,000 files): **35.9× faster**; Vite build (1,000 files): **2.7× faster**. Synthetic Linux workloads, source build at [6e3d8d46bf0e](https://github.com/ubugeeei-prod/vize/commit/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6) (2026-12-06). Compiler, lint and format use the recorded single-thread configurations. Lint compares ESLint Vue recommended (API) with Vize ecosystem (CLI); rule sets and startup boundaries differ. Build rows retain the recorded configuration; Vite precompiles one full batch.
 
 Slower in this run: Vite dev: component edit, hot-update hooks, Vite dev: shared type edit, hot-update hooks.
 
@@ -69,13 +69,13 @@ Slower in this run: Vite dev: component edit, hot-update hooks, Vite dev: shared
 
 <!-- benchmark:readme:end -->
 
-**Published Rust CLI, measured again:** 0.846.0 uses **17.5–31.4% less CPU** than 0.845.0 in seven scoped-CSS single-SFC builds on Blacksmith. Three independent runs, one CPU, identical output, and fresh processes with a warm filesystem; lint/format controls and all increases remain reported. [Figure, absolute timings, memory, conditions and raw evidence](https://vizejs.dev/guide/standalone-cli-performance).
+**Published Rust CLI, measured again:** 0.846.0 uses **17.5–31.4% less CPU** than 0.845.0 in seven scoped-CSS single-SFC builds on Blacksmith. Three independent runs, one CPU, identical output, and fresh processes with a warm filesystem; lint/format controls and all increases remain reported. [Absolute timings, memory, conditions and raw evidence](https://vizejs.dev/guide/standalone-cli-performance).
 
-**Sparse Linux type worlds:** selecting one SFC from a 10,000-file directory for lint uses **21.2–22.4% less CPU** in a paired source-build comparison on Blacksmith. Complete diagnostics match; batch controls and dense-import increases remain reported. [Figure, actual type-world timings, conditions and raw evidence](https://vizejs.dev/architecture/performance#linux-directory-probes).
+**Sparse Linux type worlds:** selecting one SFC from a 10,000-file directory for lint uses **21.2–22.4% less CPU** in a paired source-build comparison on Blacksmith. Complete diagnostics match; batch controls and dense-import increases remain reported. [Actual type-world timings, conditions and raw evidence](https://vizejs.dev/architecture/performance#linux-directory-probes).
 
 <!-- benchmark:directory-costs-readme:start -->
 
-**Linux type-world CPU:** resolving eight type imports among 10,000 padding siblings uses **95.9% less CPU** in paired Blacksmith source builds with identical complete worlds and props. Small-directory, dense-probe and full-CLI controls retain increases. [Figures, absolute timings, all controls and raw evidence](https://vizejs.dev/architecture/performance#type-imports-in-large-linux-directories).
+**Linux type-world CPU:** resolving eight type imports among 10,000 padding siblings uses **95.9% less CPU** in paired Blacksmith source builds with identical complete worlds and props. Small-directory, dense-probe and full-CLI controls retain increases. [Absolute timings, all controls and raw evidence](https://vizejs.dev/architecture/performance#type-imports-in-large-linux-directories).
 
 <!-- benchmark:directory-costs-readme:end -->
 
@@ -151,22 +151,22 @@ Details are in the [type checking guide](https://vizejs.dev/guide/type-checking)
 
 <!-- benchmark:native-checking:start -->
 
-Type checking on the same **500 generated Vue SFCs**, with strict templates. Median of 3 measured runs on blacksmith-32vcpu-ubuntu-2404, recorded 2026-12-02:
+Type checking on the same **500 generated Vue SFCs**, with strict templates. Median of 5 measured runs on blacksmith-32vcpu-ubuntu-2404, recorded 2026-12-06:
 
 | Command / mapper            | Elapsed p50 | Diagnostics |
 | --------------------------- | ----------- | ----------- |
-| vue-tsc                     | 7.20s       | 450         |
-| Vize check (max)            | 498.5ms     | 0           |
-| tsgo + Vize mapper          | 259.3ms     | 0           |
-| tsgo + Vue mapper           | 2.83s       | 450         |
-| tsrs + Vize mapper          | 217.1ms     | 0           |
-| tsrs + Vize mapper (--fast) | 211.9ms     | 0           |
-| tsrs + Vue mapper           | 2.68s       | 450         |
-| tsrs + Vue mapper (--fast)  | 2.55s       | 450         |
+| vue-tsc                     | 7.70s       | 450         |
+| Vize check (max)            | 507.8ms     | 0           |
+| tsgo + Vize mapper          | 258.4ms     | 0           |
+| tsgo + Vue mapper           | 2.90s       | 450         |
+| tsrs + Vize mapper          | 225.3ms     | 0           |
+| tsrs + Vize mapper (--fast) | 223.7ms     | 0           |
+| tsrs + Vue mapper           | 2.79s       | 450         |
+| tsrs + Vue mapper (--fast)  | 2.70s       | 450         |
 
 Diagnostic sets differ across mappers, so these timings do not establish a speed ranking. Every row must detect planted script and template errors before timing. Commands retain their recorded worker policies.
 
-[All worker settings, CPU, memory and conditions](https://vizejs.dev/benchmarks) · [Exact source and dependency locks](https://github.com/ubugeeei-prod/vize/tree/70da12bb7dab271730fe5bc73c29bcc37d0edbc7/tools/benchmarks) · [Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440).
+[All worker settings, CPU, memory and conditions](https://vizejs.dev/benchmarks) · [Exact source and dependency locks](https://github.com/ubugeeei-prod/vize/tree/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6/tools/benchmarks) · [Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47658407031).
 
 <!-- benchmark:native-checking:end -->
 
