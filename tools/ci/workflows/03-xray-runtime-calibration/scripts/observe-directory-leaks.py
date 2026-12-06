@@ -1,6 +1,6 @@
 import hashlib,json,os,pathlib,subprocess
 root=pathlib.Path(os.environ['RUNNER_TEMP'])/'directory-leak-comparison';root.mkdir();root=root.resolve()
-base='b08b19cd69e641605cdd50fd4c781eb31b5b7bdf';head='421d171f97263416168f9e19a653eea0b6f0b0a3'
+base='b08b19cd69e641605cdd50fd4c781eb31b5b7bdf';head='414a840a2da561e82a310ff8f983546eeac5bad3'
 identity={'base':base,'head':head,'driver':os.environ['GITHUB_SHA'],'complete':False,'observations':[],'scope':'Reproduce the existing baseline leak and require every candidate suite to be leak-free; sanitizer findings remain enabled.'}
 def save():(root/'identity.json').write_text(json.dumps(identity,indent=2)+'\n')
 env=dict(os.environ,RUSTC_BOOTSTRAP='1',RUSTFLAGS='-Zsanitizer=address -Cforce-frame-pointers=yes -Cdebuginfo=1',ASAN_OPTIONS='detect_leaks=1:halt_on_error=1:abort_on_error=1:malloc_context_size=64',ASAN_SYMBOLIZER_PATH='/usr/bin/llvm-symbolizer-18',RUST_MIN_STACK='16777216')
@@ -23,4 +23,3 @@ for row in identity['observations']:
   assert row['returncode'] != 0 and '2948 byte(s) leaked in 15 allocation(s)' in stderr, 'Baseline must reproduce the independently observed leak'
  else:
   assert row['returncode']==0 and 'ERROR: AddressSanitizer' not in stderr and 'LeakSanitizer' not in stderr, row
-
