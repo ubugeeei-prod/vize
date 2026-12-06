@@ -11,7 +11,6 @@ import { SNAPSHOT_LOCALES, surfaceLabel } from "./published-snapshot-locales.mjs
 import { SHOWCASE_LOCALES } from "./benchmark-showcase-locales.ts";
 
 const repository = "https://github.com/ubugeeei-prod/vize";
-const chartIds = ["compile", "lint", "fmt", "vite", "nuxt"];
 const pathFor = (locale: ShowcaseLocale) => (locale === "en" ? "" : `${locale}/`);
 export const showcasePath = (locale: ShowcaseLocale) =>
   `docs/content/${pathFor(locale)}benchmarks.md`;
@@ -65,6 +64,94 @@ function measuredTable(data: BenchmarkSnapshot, locale: ShowcaseLocale, portable
   );
 }
 
+const checkText = {
+  en: {
+    columns: [
+      "Command / mapper",
+      "Setting",
+      "Elapsed p50",
+      "CPU p50",
+      "Peak RSS p50",
+      "Diagnostics",
+    ],
+    scope:
+      "The same generated SFCs, strict templates, and planted-error gates apply to every row. Each setting uses its recorded worker policy; widths and --fast are separate rows. Diagnostics differ across mappers, so these timings do not establish a speed ranking. CPU includes reaped descendants; RSS is the largest individual process, not total process-tree memory. Each Vize check invocation starts with an empty application cache; OS caches are not flushed.",
+  },
+  ja: {
+    columns: ["コマンド / マッパー", "設定", "経過時間 p50", "CPU p50", "ピーク RSS p50", "診断数"],
+    scope:
+      "全行で同じ生成 SFC、strictTemplates、埋め込みエラーの検出ゲートを使います。worker 方針は各設定の記録どおりで、worker 数と --fast を別行にしています。マッパー間で診断が異なるため、時間から速度順位は付けません。CPU は終了した子孫プロセスを含み、RSS は最大の単一プロセスです。プロセスツリーの合計メモリではありません。Vize check は毎回空のアプリケーションキャッシュから開始し、OS キャッシュは flush していません。",
+  },
+  "zh-CN": {
+    columns: ["命令 / 映射器", "配置", "耗时 p50", "CPU p50", "峰值 RSS p50", "诊断数"],
+    scope:
+      "各行使用相同的生成 SFC、严格模板和植入错误检测。各配置保留其工作线程策略，线程数和 --fast 分行列出。映射器的诊断不同，因此耗时不构成速度排名。CPU 包含已回收的子进程；RSS 是最大单个进程的峰值，并非进程树总内存。每次 Vize check 使用空应用缓存，不清空 OS 缓存。",
+  },
+  fr: {
+    columns: [
+      "Commande / mapper",
+      "Configuration",
+      "Durée p50",
+      "CPU p50",
+      "Pic RSS p50",
+      "Diagnostics",
+    ],
+    scope:
+      "Chaque ligne utilise les mêmes SFC générés, les templates stricts et les contrôles d’erreurs injectées. Les politiques de workers sont conservées ; les largeurs et --fast occupent des lignes distinctes. Les diagnostics diffèrent entre mappers : ces durées ne constituent donc pas un classement. Le CPU inclut les descendants terminés ; le RSS est le pic du plus grand processus individuel, pas la mémoire totale de l’arbre. Chaque exécution de Vize check démarre avec un cache applicatif vide ; le cache OS reste intact.",
+  },
+  "pt-BR": {
+    columns: [
+      "Comando / mapper",
+      "Configuração",
+      "Tempo p50",
+      "CPU p50",
+      "Pico RSS p50",
+      "Diagnósticos",
+    ],
+    scope:
+      "Todas as linhas usam os mesmos SFCs gerados, templates estritos e controles de erros inseridos. Cada configuração mantém sua política de workers; larguras e --fast aparecem separadamente. Os diagnósticos diferem entre mappers, portanto os tempos não estabelecem uma classificação. CPU inclui descendentes encerrados; RSS é o pico do maior processo individual, não a memória total da árvore. Cada execução de Vize check inicia com cache da aplicação vazio; o cache do SO permanece aquecido.",
+  },
+};
+
+function typecheckTable(data: BenchmarkSnapshot, locale: ShowcaseLocale): string[] {
+  const surface = data.surfaces.find((row) => row.id === "check");
+  if (!surface) return [];
+  const text = checkText[locale];
+  const rows = surface.variants.filter(
+    (row) => row.id === "vue-tsc" || row.id.startsWith("vize-check-") || row.id.includes("-mapper"),
+  );
+  return [
+    `## ${surfaceLabel(surface, locale)} · ${surface.files.toLocaleString("en-US")} SFC`,
+    "",
+    text.scope,
+    "",
+    table(
+      text.columns,
+      rows.map((row) => [
+        row.label.replace(/^tsc \+ /u, "tsgo + "),
+        row.setting ?? "default",
+        formatMs(row.medianMs),
+        formatMs(row.cpuMedianMs),
+        typeof row.rssMedianKb === "number" ? `${(row.rssMedianKb / 1024).toFixed(0)} MiB` : "—",
+        String(row.correctness?.diagnosticCount ?? "—"),
+      ]),
+    ),
+    "",
+    [
+      ["tsgo", data.versions.typescriptMapperHost],
+      ["tsrs", data.versions.tsrs],
+      ["@vue/content-mapper", data.versions.vueContentMapper],
+      ["Vize check backend", data.versions.tsgo],
+      ["Vue", data.versions.vue],
+    ]
+      .map(([name, version]) => name + ": `" + version + "`")
+      .join(" · ") + ".",
+    "",
+    `[${SHOWCASE_LOCALES[locale].versions}](https://github.com/ubugeeei-prod/vize/tree/${data.commit.sha}/tools/benchmarks) · [${SHOWCASE_LOCALES[locale].evidence}](./architecture/performance-blacksmith.md)`,
+    "",
+  ];
+}
+
 function metadata(data: BenchmarkSnapshot, locale: ShowcaseLocale, rawPath: string): string {
   const t = SHOWCASE_LOCALES[locale];
   return [
@@ -105,10 +192,6 @@ export function showcasePage(
     "",
     t.parallel,
     "",
-    t.chart,
-    "",
-    `<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/tool-comparison-${locale}-mobile.svg"><img src="/benchmarks/tool-comparison-${locale}.svg" alt="${escape(t.chart)}" style="width:100%;height:auto"></picture>`,
-    "",
     measuredTable(data, locale),
     "",
     ...data.surfaces
@@ -121,6 +204,7 @@ export function showcasePage(
     `[${t.evidence}](./architecture/performance-blacksmith.md)`,
     "",
   ];
+  lines.push(...typecheckTable(data, locale));
   for (const result of portable) {
     const rawPath = `tools/benchmarks/results/portable-public-${result.runner.platform}.json`;
     const lockPath = rawPath.replace(/\.json$/, "/package-lock.json");
@@ -153,71 +237,6 @@ export function showcasePage(
   return lines.join("\n");
 }
 
-const escape = (value: string | number) =>
-  String(value).replace(
-    /[&<>"']/g,
-    (char) =>
-      (
-        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }) as Record<
-          string,
-          string
-        >
-      )[char] ?? char,
-  );
-
-/** Paired durations in the site's monochrome editorial typography and palette. */
-export function showcaseChart(
-  data: BenchmarkSnapshot,
-  locale: ShowcaseLocale,
-  mobile = false,
-): string {
-  const t = SHOWCASE_LOCALES[locale];
-  const surfaces = chartIds.map((id) => data.surfaces.find((surface) => surface.id === id)!);
-  const width = mobile ? 320 : 960;
-  const step = mobile ? 208 : 144;
-  const top = mobile ? 84 : 68;
-  const height = top + surfaces.length * step - 12;
-  // Match docs/vite.config.ts and the square, rule-led docs/theme/style.css.
-  // Embedded SVG color-scheme follows the page's explicit theme via its picture.
-  const lines = [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title desc">`,
-    `<title id="title">${escape(t.title)}</title><desc id="desc">${escape(t.chart)}</desc>`,
-    `<style>:root{--ink:#121212;--muted:#5a5750;--rule:#c6c2b6;--paper:#f4f1e9}text{font:16px 'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif;fill:var(--ink)}.label{font-size:${mobile ? 18 : 20}px;font-weight:600;letter-spacing:-.02em}.muted{fill:var(--muted)}.meta{font:14px 'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace;fill:var(--muted)}.ratio{font-size:18px;font-weight:500;letter-spacing:-.02em}.rule{stroke:var(--rule)}.baseline{fill:none;stroke:var(--muted)}.vize{fill:var(--ink)}.paper{fill:var(--paper)}@media(prefers-color-scheme:dark){:root{--ink:#e8e4dc;--muted:#aba79e;--rule:#4b4942;--paper:#141414}}</style>`,
-    `<rect class="paper" width="${width}" height="${height}"/>`,
-    `<path class="rule" d="M0 .5H${width}"/>`,
-    `<text class="meta" x="2" y="28">${escape(data.runner.label)}${mobile ? "" : ` · ${escape(data.generatedAt.slice(0, 10))}`}</text>`,
-  ];
-  if (mobile)
-    lines.push(`<text class="meta" x="2" y="50">${escape(data.generatedAt.slice(0, 10))}</text>`);
-  for (const [index, surface] of surfaces.entries()) {
-    const { baseline, vize, ratio } = showcasePair(surface);
-    if (!baseline || !vize) throw new Error(`showcase: missing chart pair for ${surface.id}`);
-    const max = Math.max(baseline.medianMs, vize.medianMs);
-    const y = top + index * step;
-    lines.push(
-      `<text class="label" x="2" y="${y}">${escape(surfaceLabel(surface, locale))}${mobile ? "" : ` · ${surface.files.toLocaleString("en-US")}`}</text>`,
-      `<text class="ratio" x="${width - 2}" y="${y + (mobile ? 26 : 0)}" text-anchor="end">${escape(comparison(ratio, locale))}</text>`,
-    );
-    if (mobile)
-      lines.push(
-        `<text class="meta" x="2" y="${y + 26}">${surface.files.toLocaleString("en-US")}</text>`,
-      );
-    for (const [index, variant] of [baseline, vize].entries()) {
-      const labelY = y + (mobile ? 56 : 30) + index * (mobile ? 62 : 42);
-      const barY = labelY + (mobile ? 32 : 12);
-      const barWidth = max > 0 ? ((width - 1) * variant.medianMs) / max : 0;
-      lines.push(
-        `<text class="${index === 0 ? "muted" : ""}" x="2" y="${labelY}">${escape(variant.label)}</text>`,
-        `<text x="${width - 2}" y="${labelY + (mobile ? 22 : 0)}" text-anchor="end">${escape(formatMs(variant.medianMs))}</text>`,
-        `<rect class="${index === 0 ? "baseline" : "vize"}" x=".5" y="${barY}" width="${barWidth.toFixed(2)}" height="6"/>`,
-      );
-    }
-    if (index < surfaces.length - 1)
-      lines.push(`<path class="rule" d="M0 ${y + step - 28}.5H${width}"/>`);
-  }
-  return `${lines.join("\n")}\n</svg>\n`;
-}
-
 export function showcaseSources(
   data: BenchmarkSnapshot,
   portable: PortableSnapshot[],
@@ -225,14 +244,47 @@ export function showcaseSources(
   const sources = new Map<string, string>();
   for (const locale of Object.keys(SHOWCASE_LOCALES) as ShowcaseLocale[]) {
     sources.set(showcasePath(locale), showcasePage(data, portable, locale));
-    sources.set(
-      `docs/public/benchmarks/tool-comparison-${locale}.svg`,
-      showcaseChart(data, locale),
-    );
-    sources.set(
-      `docs/public/benchmarks/tool-comparison-${locale}-mobile.svg`,
-      showcaseChart(data, locale, true),
-    );
   }
   return sources;
+}
+
+/** Keep the README's checker matrix on the same snapshot as its tool timings. */
+export function updateReadmeTypecheck(readme: string, data: BenchmarkSnapshot): string {
+  const surface = data.surfaces.find((row) => row.id === "check");
+  if (!surface) return readme;
+  const ids = new Set([
+    "vue-tsc",
+    "vize-check-max",
+    "tsc-vize-mapper",
+    "tsrs-vize-mapper",
+    "tsrs-vize-mapper-fast",
+    "tsc-vue-mapper",
+    "tsrs-vue-mapper",
+    "tsrs-vue-mapper-fast",
+  ]);
+  const rows = surface.variants.filter((row) => ids.has(row.id));
+  const start = "<!-- benchmark:native-checking:start -->";
+  const end = "<!-- benchmark:native-checking:end -->";
+  if (readme.split(start).length !== 2 || readme.split(end).length !== 2)
+    throw new Error("README checker comparison markers must occur once");
+  const summary = [
+    `Type checking on the same **${surface.files.toLocaleString("en-US")} generated Vue SFCs**, with strict templates. Median of ${data.settings.runs} measured runs on ${data.runner.label}, recorded ${data.generatedAt.slice(0, 10)}:`,
+    "",
+    table(
+      ["Command / mapper", "Elapsed p50", "Diagnostics"],
+      rows.map((row) => [
+        row.label.replace(/^tsc \+ /u, "tsgo + "),
+        formatMs(row.medianMs),
+        String(row.correctness?.diagnosticCount ?? "—"),
+      ]),
+    ),
+    "",
+    "Diagnostic sets differ across mappers, so these timings do not establish a speed ranking. Every row must detect planted script and template errors before timing. Commands retain their recorded worker policies.",
+    "",
+    `[All worker settings, CPU, memory and conditions](https://vizejs.dev/benchmarks) · [Exact source and dependency locks](https://github.com/ubugeeei-prod/vize/tree/${data.commit.sha}/tools/benchmarks) · [Actions](${data.commit.runUrl}).`,
+  ].join("\n");
+  return readme.replace(
+    new RegExp(`${start}[\\s\\S]*?${end}`, "u"),
+    `${start}\n\n${summary}\n\n${end}`,
+  );
 }

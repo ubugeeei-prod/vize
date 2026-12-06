@@ -46,11 +46,6 @@ It plugs into the tools you already use: `@vizejs/vite-plugin` for Vite, `@vizej
 the `vize` package for project scripts, `oxlint-plugin-vize` for Oxlint, and
 `@vizejs/vite-plugin-musea` for the component gallery.
 
-<picture>
-  <source media="(max-width: 767px)" srcset="./docs/public/diagrams/vue-toolchain-mobile.svg" />
-  <img src="./docs/public/diagrams/vue-toolchain.svg" alt="Vue sources connect to Vize's Rust foundation for compilation, linting, formatting, type checking, language services, and build integrations." width="960" />
-</picture>
-
 | Your workflow | What Vize brings                                                                              | Start here                                                                                  |
 | ------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | Compile       | Vue SFC compilation for Vite, with Nuxt integration                                           | [Vite](https://vizejs.dev/guide/vite-plugin) · [Nuxt](https://vizejs.dev/integrations/nuxt) |
@@ -70,7 +65,7 @@ SFC compile (15,000 files): **4.9× faster**; Lint (15,000 files): **15.6× fast
 
 Slower in this run: Vite dev: component edit, hot-update hooks, Vite dev: shared type edit, hot-update hooks.
 
-[Full benchmarks](https://vizejs.dev/benchmarks): every row, dev-server edits, public npm results on Linux/macOS/Windows, and reproducible methodology. Type-check comparisons with differing diagnostics are withheld; results depend on the workload.
+[Full benchmarks](https://vizejs.dev/benchmarks): every row, dev-server edits, public npm results on Linux/macOS/Windows, and reproducible methodology. Type-check speedup ratios are withheld when diagnostics differ; results depend on the workload.
 
 <!-- benchmark:readme:end -->
 
@@ -156,16 +151,22 @@ Details are in the [type checking guide](https://vizejs.dev/guide/type-checking)
 
 <!-- benchmark:native-checking:start -->
 
-Native Vue checking on pinned real-project sources, with the **same source-built Vize mapper and matching normalized diagnostics**. Seven fresh-cache runs on Blacksmith 32 vCPU, recorded 2026-12-04:
+Type checking on the same **500 generated Vue SFCs**, with strict templates. Median of 3 measured runs on blacksmith-32vcpu-ubuntu-2404, recorded 2026-12-02:
 
-| Corpus (SFCs)          | Native TS 7.1 beta | tsrs 0.20 default | tsrs 0.20 --fast | tsrs 0.23 --fast |
-| ---------------------- | -----------------: | ----------------: | ---------------: | ---------------: |
-| misskey frontend (583) |            1191 ms |            439 ms |           280 ms |           278 ms |
-| n8n editor-ui (1113)   |            2786 ms |           1021 ms |           562 ms |           562 ms |
-| nuxt/ui src (187)      |             811 ms |            304 ms |           213 ms |           213 ms |
-| reka-ui core (455)     |             668 ms |            283 ms |           195 ms |           194 ms |
+| Command / mapper            | Elapsed p50 | Diagnostics |
+| --------------------------- | ----------- | ----------- |
+| vue-tsc                     | 7.20s       | 450         |
+| Vize check (max)            | 498.5ms     | 0           |
+| tsgo + Vize mapper          | 259.3ms     | 0           |
+| tsgo + Vue mapper           | 2.83s       | 450         |
+| tsrs + Vize mapper          | 217.1ms     | 0           |
+| tsrs + Vize mapper (--fast) | 211.9ms     | 0           |
+| tsrs + Vue mapper           | 2.68s       | 450         |
+| tsrs + Vue mapper (--fast)  | 2.55s       | 450         |
 
-Median elapsed time; benchmark dependency closures include unresolved imports. Commands use their default worker policies. [Charts, CPU, memory, 144 planted error scenarios, exact versions and raw evidence](https://vizejs.dev/guide/content-mapper#recorded-checker-comparison) explain the measured scope. These are checker-configuration results, not a Vize/Vue mapper speed ranking.
+Diagnostic sets differ across mappers, so these timings do not establish a speed ranking. Every row must detect planted script and template errors before timing. Commands retain their recorded worker policies.
+
+[All worker settings, CPU, memory and conditions](https://vizejs.dev/benchmarks) · [Exact source and dependency locks](https://github.com/ubugeeei-prod/vize/tree/70da12bb7dab271730fe5bc73c29bcc37d0edbc7/tools/benchmarks) · [Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440).
 
 <!-- benchmark:native-checking:end -->
 

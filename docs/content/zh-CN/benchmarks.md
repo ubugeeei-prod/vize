@@ -23,10 +23,6 @@ description: "查看 Vize 在哪些任务中节省时间，在哪些任务中仍
 
 编译、lint 和格式化使用记录中的单线程配置。lint 比较 ESLint Vue recommended API 与 Vize ecosystem CLI，包含记录中的规则排除；规则集和启动边界不同。构建保留记录中的配置：Vite 一次预编译全部输入，而非使用默认分块。完整快照保留并行扩展和全部配置。可移植编译对两种工具均使用单线程顺序循环。
 
-每项任务的耗时，越短越快。条形宽度在每行内单独归一化。
-
-<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/tool-comparison-zh-CN-mobile.svg"><img src="/benchmarks/tool-comparison-zh-CN.svg" alt="每项任务的耗时，越短越快。条形宽度在每行内单独归一化。" style="width:100%;height:auto"></picture>
-
 | 任务                                             | 文件数 | 现有工具               | 现有工具耗时 | Vize 耗时 | 比较                                       |
 | ------------------------------------------------ | ------ | ---------------------- | ------------ | --------- | ------------------------------------------ |
 | SFC 编译                                         | 15,000 | @vue/compiler-sfc (1T) | 15.78s       | 3.22s     | 4.9× 更快                                  |
@@ -56,71 +52,103 @@ vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+che
 
 [完整方法、配置与原始样本](./architecture/performance-blacksmith.md)
 
-## 公开 npm 版本：可移植工作负载: Linux · 0.830.0
+## 类型检查 · 500 SFC
 
-**测量时间:** 2026-12-02T07:53:43.344Z · **运行环境:** `blacksmith-32vcpu-ubuntu-2404` (32 CPU, x64) · **测量次数 / 预热次数:** 3 / 1.
+各行使用相同的生成 SFC、严格模板和植入错误检测。各配置保留其工作线程策略，线程数和 --fast 分行列出。映射器的诊断不同，因此耗时不构成速度排名。CPU 包含已回收的子进程；RSS 是最大单个进程的峰值，并非进程树总内存。每次 Vize check 使用空应用缓存，不清空 OS 缓存。
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46835569125) · [源代码提交](https://github.com/ubugeeei-prod/vize/commit/8fee73b203d1d5f3ccead6890d1eff13bbb376a2) · [原始 JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-linux.json)
+| 命令 / 映射器                      | 配置                             | 耗时 p50 | CPU p50 | 峰值 RSS p50 | 诊断数 |
+| ---------------------------------- | -------------------------------- | -------- | ------- | ------------ | ------ |
+| vue-tsc                            | default                          | 7.20s    | 11.15s  | 1245 MiB     | 450    |
+| Vize check (1T)                    | --servers 1, RAYON_NUM_THREADS=1 | 626.6ms  | 3.01s   | 540 MiB      | 0      |
+| Vize check (max)                   | auto servers                     | 498.5ms  | 4.18s   | 151 MiB      | 0      |
+| Vize check (--checkers 4)          | --checkers 4                     | 442.7ms  | 5.46s   | 175 MiB      | 0      |
+| Vize check (--checkers 8)          | --checkers 8                     | 435.4ms  | 5.23s   | 261 MiB      | 0      |
+| Vize check (--checkers 16)         | --checkers 16                    | 447.1ms  | 5.09s   | 444 MiB      | 0      |
+| Vize check (--checkers 32)         | --checkers 32                    | 470.9ms  | 5.34s   | 822 MiB      | 0      |
+| tsgo + Vize mapper                 | default                          | 259.3ms  | 1.92s   | 245 MiB      | 0      |
+| tsgo + Vize mapper (--checkers 4)  | --checkers 4                     | 257.5ms  | 1.95s   | 243 MiB      | 0      |
+| tsgo + Vize mapper (--checkers 8)  | --checkers 8                     | 254.3ms  | 1.93s   | 252 MiB      | 0      |
+| tsgo + Vize mapper (--checkers 16) | --checkers 16                    | 255.0ms  | 2.13s   | 271 MiB      | 0      |
+| tsgo + Vize mapper (--checkers 32) | --checkers 32                    | 268.4ms  | 2.45s   | 313 MiB      | 0      |
+| tsgo + Vue mapper                  | default                          | 2.83s    | 6.53s   | 533 MiB      | 450    |
+| tsgo + Vue mapper (--checkers 4)   | --checkers 4                     | 2.86s    | 6.52s   | 530 MiB      | 450    |
+| tsgo + Vue mapper (--checkers 8)   | --checkers 8                     | 2.75s    | 7.15s   | 527 MiB      | 450    |
+| tsgo + Vue mapper (--checkers 16)  | --checkers 16                    | 2.69s    | 7.62s   | 542 MiB      | 450    |
+| tsgo + Vue mapper (--checkers 32)  | --checkers 32                    | 2.70s    | 9.75s   | 694 MiB      | 450    |
+| tsrs + Vize mapper                 | default                          | 217.1ms  | 680.0ms | 191 MiB      | 0      |
+| tsrs + Vize mapper (--fast)        | --fast                           | 211.9ms  | 760.0ms | 201 MiB      | 0      |
+| tsrs + Vue mapper                  | default                          | 2.68s    | 4.40s   | 523 MiB      | 450    |
+| tsrs + Vue mapper (--fast)         | --fast                           | 2.55s    | 4.73s   | 527 MiB      | 450    |
 
-**精确的软件包版本:** `@vizejs/native@0.830.0` · `@vizejs/vite-plugin@0.830.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
+tsgo: `Version 7.1.0-beta` · tsrs: `Version 7.1.0-beta (tsrs 0.20.1-ts7.1.0-beta, microsoft/TypeScript@3e9236361fa9)` · @vue/content-mapper: `4.0.0-alpha.3` · Vize check backend: `Version 7.0.2` · Vue: `3.6.0-beta.10`.
 
-[npm 锁文件](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-linux/package-lock.json) · SHA-256: `eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20`
+[精确的软件包版本](https://github.com/ubugeeei-prod/vize/tree/70da12bb7dab271730fe5bc73c29bcc37d0edbc7/tools/benchmarks) · [完整方法、配置与原始样本](./architecture/performance-blacksmith.md)
+
+## 公开 npm 版本：可移植工作负载: Linux · 0.853.0
+
+**测量时间:** 2026-12-06T14:16:52.760Z · **运行环境:** `blacksmith-32vcpu-ubuntu-2404` (32 CPU, x64) · **测量次数 / 预热次数:** 3 / 1.
+
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47659673556) · [源代码提交](https://github.com/ubugeeei-prod/vize/commit/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6) · [原始 JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-linux.json)
+
+**精确的软件包版本:** `@vizejs/native@0.853.0` · `@vizejs/vite-plugin@0.853.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
+
+[npm 锁文件](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-linux/package-lock.json) · SHA-256: `cff1d1210fa70578f3be75f0f135cf930c3cadcb86b890107a00e8e1156efe44`
 
 | 任务                                             | 文件数 | 现有工具               | 现有工具耗时 | Vize 耗时 | 比较      |
 | ------------------------------------------------ | ------ | ---------------------- | ------------ | --------- | --------- |
-| SFC 编译                                         | 1,000  | @vue/compiler-sfc (1T) | 56.3ms       | 21.3ms    | 2.6× 更快 |
-| Vite build                                       | 1,000  | @vitejs/plugin-vue     | 297.1ms      | 156.2ms   | 1.9× 更快 |
-| Vite dev：服务器启动                             | 1,000  | @vitejs/plugin-vue     | 93.1ms       | 114.3ms   | 1.2× 更慢 |
-| Vite dev：首次加载（client）                     | 1,000  | @vitejs/plugin-vue     | 837.6ms      | 433.6ms   | 1.9× 更快 |
-| Vite dev：首次加载（ssr）                        | 1,000  | @vitejs/plugin-vue     | 589.2ms      | 286.2ms   | 2.1× 更快 |
-| Vite dev：组件编辑的热更新钩子                   | 1,000  | @vitejs/plugin-vue     | 8.4ms        | 13.8ms    | 1.6× 更慢 |
+| SFC 编译                                         | 1,000  | @vue/compiler-sfc (1T) | 59.2ms       | 21.7ms    | 2.7× 更快 |
+| Vite build                                       | 1,000  | @vitejs/plugin-vue     | 291.2ms      | 153.8ms   | 1.9× 更快 |
+| Vite dev：服务器启动                             | 1,000  | @vitejs/plugin-vue     | 100.3ms      | 108.5ms   | 1.1× 更慢 |
+| Vite dev：首次加载（client）                     | 1,000  | @vitejs/plugin-vue     | 847.1ms      | 434.2ms   | 2.0× 更快 |
+| Vite dev：首次加载（ssr）                        | 1,000  | @vitejs/plugin-vue     | 583.0ms      | 286.9ms   | 2.0× 更快 |
+| Vite dev：组件编辑的热更新钩子                   | 1,000  | @vitejs/plugin-vue     | 8.5ms        | 10.0ms    | 1.2× 更慢 |
 | Vite dev：组件编辑后重新提供（client + ssr）     | 1,000  | @vitejs/plugin-vue     | 3.4ms        | 2.2ms     | 1.6× 更快 |
-| Vite dev：共享类型编辑的热更新钩子               | 1,000  | @vitejs/plugin-vue     | 3.6ms        | 24.0ms    | 6.6× 更慢 |
-| Vite dev：共享类型编辑后重新提供（client + ssr） | 1,000  | @vitejs/plugin-vue     | 964.7ms      | 421.4ms   | 2.3× 更快 |
+| Vite dev：共享类型编辑的热更新钩子               | 1,000  | @vitejs/plugin-vue     | 3.6ms        | 23.4ms    | 6.4× 更慢 |
+| Vite dev：共享类型编辑后重新提供（client + ssr） | 1,000  | @vitejs/plugin-vue     | 969.9ms      | 418.1ms   | 2.3× 更快 |
 
-## 公开 npm 版本：可移植工作负载: macOS · 0.830.0
+## 公开 npm 版本：可移植工作负载: macOS · 0.853.0
 
-**测量时间:** 2026-12-02T06:57:24.292Z · **运行环境:** `blacksmith-12vcpu-macos-15` (12 CPU, arm64) · **测量次数 / 预热次数:** 3 / 1.
+**测量时间:** 2026-12-06T14:16:54.452Z · **运行环境:** `blacksmith-12vcpu-macos-15` (12 CPU, arm64) · **测量次数 / 预热次数:** 3 / 1.
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46828422000) · [源代码提交](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [原始 JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-darwin.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47659673556) · [源代码提交](https://github.com/ubugeeei-prod/vize/commit/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6) · [原始 JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-darwin.json)
 
-**精确的软件包版本:** `@vizejs/native@0.830.0` · `@vizejs/vite-plugin@0.830.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
+**精确的软件包版本:** `@vizejs/native@0.853.0` · `@vizejs/vite-plugin@0.853.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
 
-[npm 锁文件](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-darwin/package-lock.json) · SHA-256: `eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20`
-
-| 任务                                             | 文件数 | 现有工具               | 现有工具耗时 | Vize 耗时 | 比较      |
-| ------------------------------------------------ | ------ | ---------------------- | ------------ | --------- | --------- |
-| SFC 编译                                         | 1,000  | @vue/compiler-sfc (1T) | 41.7ms       | 16.9ms    | 2.5× 更快 |
-| Vite build                                       | 1,000  | @vitejs/plugin-vue     | 205.7ms      | 173.4ms   | 1.2× 更快 |
-| Vite dev：服务器启动                             | 1,000  | @vitejs/plugin-vue     | 62.2ms       | 67.0ms    | 1.1× 更慢 |
-| Vite dev：首次加载（client）                     | 1,000  | @vitejs/plugin-vue     | 604.9ms      | 387.2ms   | 1.6× 更快 |
-| Vite dev：首次加载（ssr）                        | 1,000  | @vitejs/plugin-vue     | 380.2ms      | 275.1ms   | 1.4× 更快 |
-| Vite dev：组件编辑的热更新钩子                   | 1,000  | @vitejs/plugin-vue     | 0.7ms        | 4.2ms     | 6.1× 更慢 |
-| Vite dev：组件编辑后重新提供（client + ssr）     | 1,000  | @vitejs/plugin-vue     | 10.1ms       | 6.1ms     | 1.7× 更快 |
-| Vite dev：共享类型编辑的热更新钩子               | 1,000  | @vitejs/plugin-vue     | 9.2ms        | 49.1ms    | 5.3× 更慢 |
-| Vite dev：共享类型编辑后重新提供（client + ssr） | 1,000  | @vitejs/plugin-vue     | 608.1ms      | 425.1ms   | 1.4× 更快 |
-
-## 公开 npm 版本：可移植工作负载: Windows · 0.830.0
-
-**测量时间:** 2026-12-02T06:58:10.308Z · **运行环境:** `blacksmith-32vcpu-windows-2025` (32 CPU, x64) · **测量次数 / 预热次数:** 3 / 1.
-
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46828422000) · [源代码提交](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [原始 JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-win32.json)
-
-**精确的软件包版本:** `@vizejs/native@0.830.0` · `@vizejs/vite-plugin@0.830.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
-
-[npm 锁文件](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-win32/package-lock.json) · SHA-256: `eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20`
+[npm 锁文件](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-darwin/package-lock.json) · SHA-256: `cff1d1210fa70578f3be75f0f135cf930c3cadcb86b890107a00e8e1156efe44`
 
 | 任务                                             | 文件数 | 现有工具               | 现有工具耗时 | Vize 耗时 | 比较      |
 | ------------------------------------------------ | ------ | ---------------------- | ------------ | --------- | --------- |
-| SFC 编译                                         | 1,000  | @vue/compiler-sfc (1T) | 157.1ms      | 24.7ms    | 6.4× 更快 |
-| Vite build                                       | 1,000  | @vitejs/plugin-vue     | 615.0ms      | 353.3ms   | 1.7× 更快 |
-| Vite dev：服务器启动                             | 1,000  | @vitejs/plugin-vue     | 105.6ms      | 86.0ms    | 1.2× 更快 |
-| Vite dev：首次加载（client）                     | 1,000  | @vitejs/plugin-vue     | 1.26s        | 631.1ms   | 2.0× 更快 |
-| Vite dev：首次加载（ssr）                        | 1,000  | @vitejs/plugin-vue     | 838.1ms      | 399.2ms   | 2.1× 更快 |
-| Vite dev：组件编辑的热更新钩子                   | 1,000  | @vitejs/plugin-vue     | 21.4ms       | 27.5ms    | 1.3× 更慢 |
-| Vite dev：组件编辑后重新提供（client + ssr）     | 1,000  | @vitejs/plugin-vue     | 4.9ms        | 3.3ms     | 1.5× 更快 |
-| Vite dev：共享类型编辑的热更新钩子               | 1,000  | @vitejs/plugin-vue     | 3.6ms        | 29.3ms    | 8.3× 更慢 |
-| Vite dev：共享类型编辑后重新提供（client + ssr） | 1,000  | @vitejs/plugin-vue     | 1.40s        | 547.5ms   | 2.6× 更快 |
+| SFC 编译                                         | 1,000  | @vue/compiler-sfc (1T) | 42.8ms       | 18.0ms    | 2.4× 更快 |
+| Vite build                                       | 1,000  | @vitejs/plugin-vue     | 216.1ms      | 170.6ms   | 1.3× 更快 |
+| Vite dev：服务器启动                             | 1,000  | @vitejs/plugin-vue     | 61.9ms       | 69.6ms    | 1.1× 更慢 |
+| Vite dev：首次加载（client）                     | 1,000  | @vitejs/plugin-vue     | 612.1ms      | 411.0ms   | 1.5× 更快 |
+| Vite dev：首次加载（ssr）                        | 1,000  | @vitejs/plugin-vue     | 400.9ms      | 281.3ms   | 1.4× 更快 |
+| Vite dev：组件编辑的热更新钩子                   | 1,000  | @vitejs/plugin-vue     | 0.7ms        | 3.9ms     | 5.8× 更慢 |
+| Vite dev：组件编辑后重新提供（client + ssr）     | 1,000  | @vitejs/plugin-vue     | 10.1ms       | 6.4ms     | 1.6× 更快 |
+| Vite dev：共享类型编辑的热更新钩子               | 1,000  | @vitejs/plugin-vue     | 9.4ms        | 50.6ms    | 5.4× 更慢 |
+| Vite dev：共享类型编辑后重新提供（client + ssr） | 1,000  | @vitejs/plugin-vue     | 618.2ms      | 428.8ms   | 1.4× 更快 |
+
+## 公开 npm 版本：可移植工作负载: Windows · 0.853.0
+
+**测量时间:** 2026-12-06T14:17:37.813Z · **运行环境:** `blacksmith-32vcpu-windows-2025` (32 CPU, x64) · **测量次数 / 预热次数:** 3 / 1.
+
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47659673556) · [源代码提交](https://github.com/ubugeeei-prod/vize/commit/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6) · [原始 JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-win32.json)
+
+**精确的软件包版本:** `@vizejs/native@0.853.0` · `@vizejs/vite-plugin@0.853.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
+
+[npm 锁文件](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-win32/package-lock.json) · SHA-256: `cff1d1210fa70578f3be75f0f135cf930c3cadcb86b890107a00e8e1156efe44`
+
+| 任务                                             | 文件数 | 现有工具               | 现有工具耗时 | Vize 耗时 | 比较      |
+| ------------------------------------------------ | ------ | ---------------------- | ------------ | --------- | --------- |
+| SFC 编译                                         | 1,000  | @vue/compiler-sfc (1T) | 139.8ms      | 29.4ms    | 4.8× 更快 |
+| Vite build                                       | 1,000  | @vitejs/plugin-vue     | 648.4ms      | 343.1ms   | 1.9× 更快 |
+| Vite dev：服务器启动                             | 1,000  | @vitejs/plugin-vue     | 107.1ms      | 92.1ms    | 1.2× 更快 |
+| Vite dev：首次加载（client）                     | 1,000  | @vitejs/plugin-vue     | 1.21s        | 664.5ms   | 1.8× 更快 |
+| Vite dev：首次加载（ssr）                        | 1,000  | @vitejs/plugin-vue     | 863.9ms      | 388.1ms   | 2.2× 更快 |
+| Vite dev：组件编辑的热更新钩子                   | 1,000  | @vitejs/plugin-vue     | 26.0ms       | 29.2ms    | 1.1× 更慢 |
+| Vite dev：组件编辑后重新提供（client + ssr）     | 1,000  | @vitejs/plugin-vue     | 5.1ms        | 2.8ms     | 1.8× 更快 |
+| Vite dev：共享类型编辑的热更新钩子               | 1,000  | @vitejs/plugin-vue     | 3.7ms        | 28.9ms    | 7.9× 更慢 |
+| Vite dev：共享类型编辑后重新提供（client + ssr） | 1,000  | @vitejs/plugin-vue     | 1.39s        | 553.4ms   | 2.5× 更快 |
 
 ## 如何解读结果
 

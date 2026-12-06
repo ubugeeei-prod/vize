@@ -67,6 +67,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  VIZE_TOOL_BENCH_HOSTS_DIR: tools/benchmarks/typecheck-current-hosts
+  VIZE_TOOL_BENCH_VUE_TSC: tools/benchmarks/vue-tsc-current/node_modules/.bin/vue-tsc
   CARGO_TERM_COLOR: always
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   VIZE_TOOL_BENCH_FILE_COUNT: ${{ github.event_name == 'workflow_dispatch' && inputs.file_count || '3000' }}
@@ -225,7 +227,10 @@ jobs:
         run: vp install --frozen-lockfile --prefer-offline
 
       - name: Install the pinned content-mapper hosts and Vue mapper
-        run: npm ci --prefix tools/benchmarks/typecheck-hosts --ignore-scripts --no-audit --no-fund
+        run: npm ci --prefix tools/benchmarks/typecheck-current-hosts --legacy-peer-deps --ignore-scripts --no-audit --no-fund
+
+      - name: Install the current vue-tsc reference
+        run: npm ci --prefix tools/benchmarks/vue-tsc-current --ignore-scripts --no-audit --no-fund
 
       - name: Install the pinned Nuxt benchmark app
         run: npm ci --prefix tools/benchmarks/nuxt-app --ignore-scripts --no-audit --no-fund
@@ -245,6 +250,16 @@ jobs:
       - name: Build Nuxt package stack
         run: vp run --workspace-root build:nuxt-stack
 
+      - name: Audit the documented vue-tsc feature differences
+        run: node tools/benchmarks/scripts/vue-tsc-feature-audit.ts
+
+      - name: Preserve the feature comparison before benchmarking
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: vue-tsc-feature-audit
+          path: vue-tsc-feature-audit.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Generate benchmark input
         run: node tools/benchmarks/scripts/generate.mjs "$VIZE_TOOL_BENCH_FILE_COUNT"
 
@@ -265,6 +280,7 @@ jobs:
             tool-benchmark-summary.md
             tool-benchmark-results.json
             performance-blacksmith.md
+            vue-tsc-feature-audit.json
           if-no-files-found: error
           retention-days: 30
 

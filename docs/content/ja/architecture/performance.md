@@ -137,8 +137,6 @@ CLI は warm filesystem 上で standalone Rust バイナリの新規プロセス
 
 Linux の型ワールドは、最初の 4 回の探索を直接答え、必要になった時点でディレクトリ索引を作ります。少数のファイルしか使わないワールドは無関係な兄弟ファイルを列挙せずに済みます。シンボリックリンク、後から作成されたファイル、正規化パスの扱いは維持しています。
 
-<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/linux-directory-worlds-ja-mobile.svg"><img src="/benchmarks/linux-directory-worlds-ja.svg" alt="実際の型ワールド生成と CLI lint の CPU 比。8 import とバッチ対照の増加も掲載。絶対値と条件は下表。" style="width:100%;height:auto"></picture>
-
 | CLI lint                  | ペアごとの CPU 変化: ジョブ 1 | ジョブ 2 |
 | ------------------------- | ----------------------------: | -------: |
 | CLI · 1 SFC, 10k ファイル |                        −21.2% |   −22.4% |

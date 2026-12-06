@@ -8,11 +8,6 @@ title: TypeScript Content Mapper
 [tsrs](https://github.com/oxc-project/tsrs) or TypeScript 7.1 to check scripts and templates
 as one project. Keep your `tsconfig`, imports, and authored `.vue` files.
 
-<picture>
-  <source media="(max-width: 767px)" srcset="/diagrams/native-vue-types-mobile.svg" />
-  <img src="/diagrams/native-vue-types.svg" alt="Vue scripts and templates pass through Vize's Rust Content Mapper to tsrs or TypeScript 7.1; diagnostics return to authored Vue source." style="width:100%;height:auto" />
-</picture>
-
 This is the recommended way to type-check Vue files. Use TypeScript 7.1 or newer.
 [tsrs](https://github.com/oxc-project/tsrs) can run the same `tsconfig`. For editor setup,
 see the [VS Code integration](../integrations/vscode.md). Day-to-day lint and format stay in
@@ -171,8 +166,6 @@ Keep the Vize mapper fixed and compare checker configurations. All seven runs in
 These are pinned real-project source corpora with benchmark dependencies, including unresolved imports; they are not complete application installations. Each command uses its default worker policy on the same 32-vCPU VM. Every mode is shown, including `--fast`; this is not a worker-normalized comparison. Each round keeps checker order fixed and alternates mapper order. Application caches start empty; OS caches are not flushed.
 
 Vize uses a source-built release-mode native addon through the npm JavaScript mapper launcher. This does not measure the published package's native CLI path.
-
-<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/native-vue-checking-en-mobile.svg"><img src="/benchmarks/native-vue-checking-en.svg" alt="Wall time for every checker configuration using the same Vize mapper; CPU and memory appear in the table below." style="width:100%;height:auto"></picture>
 
 | Corpus (SFCs)          | Checker + Vize mapper        | Wall p50 | Process-tree CPU p50 | Largest-process RSS p50 |
 | ---------------------- | ---------------------------- | -------: | -------------------: | ----------------------: |

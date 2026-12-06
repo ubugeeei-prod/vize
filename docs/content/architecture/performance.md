@@ -131,8 +131,6 @@ A separate instrumented job completes 50 identical worlds: getdents64 falls from
 
 Linux type worlds answer their first four probes directly, then build a directory index when needed. A sparse world can finish without enumerating unrelated siblings. Canonical paths, symlinks and files created after indexing retain their existing fallbacks.
 
-<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/linux-directory-worlds-en-mobile.svg"><img src="/benchmarks/linux-directory-worlds-en.svg" alt="CPU ratios for actual type-world construction and CLI lint, retaining eight-import and batch-control increases. Absolute values and conditions follow." style="width:100%;height:auto"></picture>
-
 | CLI lint                 | Paired CPU change: job 1 |  Job 2 |
 | ------------------------ | -----------------------: | -----: |
 | CLI · one SFC, 10k files |                   −21.2% | −22.4% |

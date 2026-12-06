@@ -63,6 +63,6 @@ void test("a missed planted error or collateral change cannot earn coverage", ()
   }
 });
 
-void test("published tables and responsive figures match the retained samples", async () => {
+void test("published tables match the retained samples", async () => {
   await publishNativeChecking(true);
 });

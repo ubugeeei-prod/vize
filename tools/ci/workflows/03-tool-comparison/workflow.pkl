@@ -85,6 +85,8 @@ concurrency {
 }
 
 env {
+  VIZE_TOOL_BENCH_HOSTS_DIR = "tools/benchmarks/typecheck-current-hosts"
+  VIZE_TOOL_BENCH_VUE_TSC = "tools/benchmarks/vue-tsc-current/node_modules/.bin/vue-tsc"
   CARGO_TERM_COLOR = "always"
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
   VIZE_TOOL_BENCH_FILE_COUNT = "${{ github.event_name == 'workflow_dispatch' && inputs.file_count || '3000' }}"
@@ -192,7 +194,11 @@ jobs {
       ci.command("Install JS dependencies", "vp install --frozen-lockfile --prefer-offline")
       new Dynamic {
         name = "Install the pinned content-mapper hosts and Vue mapper"
-        run = "npm ci --prefix tools/benchmarks/typecheck-hosts --ignore-scripts --no-audit --no-fund"
+        run = "npm ci --prefix tools/benchmarks/typecheck-current-hosts --legacy-peer-deps --ignore-scripts --no-audit --no-fund"
+      }
+      new Dynamic {
+        name = "Install the current vue-tsc reference"
+        run = "npm ci --prefix tools/benchmarks/vue-tsc-current --ignore-scripts --no-audit --no-fund"
       }
       new Dynamic {
         name = "Install the pinned Nuxt benchmark app"
@@ -206,6 +212,17 @@ jobs {
       ci.command("Build native package", "vp run --workspace-root build:native")
       ci.command("Build Vite plugin package", "vp run --workspace-root build:vite-plugin")
       ci.command("Build Nuxt package stack", "vp run --workspace-root build:nuxt-stack")
+      ci.command("Audit the documented vue-tsc feature differences", "node tools/benchmarks/scripts/vue-tsc-feature-audit.ts")
+      new Dynamic {
+        name = "Preserve the feature comparison before benchmarking"
+        uses = ci.uploadArtifact
+        with {
+          name = "vue-tsc-feature-audit"
+          path = "vue-tsc-feature-audit.json"
+          `if-no-files-found` = "error"
+          `retention-days` = 30
+        }
+      }
       ci.command("Generate benchmark input", #"node tools/benchmarks/scripts/generate.mjs "$VIZE_TOOL_BENCH_FILE_COUNT""#)
       new Dynamic {
         name = "Compare Vize with existing tools"
@@ -225,6 +242,7 @@ jobs {
           tool-benchmark-summary.md
           tool-benchmark-results.json
           performance-blacksmith.md
+          vue-tsc-feature-audit.json
 
           """
           `if-no-files-found` = "error"

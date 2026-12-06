@@ -3,11 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { PortableSnapshot } from "../../tools/benchmarks/scripts/benchmark-types.ts";
 import { mismatchCell } from "../../tools/benchmarks/scripts/benchmark-comparability.ts";
-import {
-  comparison,
-  showcasePage,
-  showcaseChart,
-} from "../../tools/benchmarks/scripts/benchmark-showcase.ts";
+import { comparison, showcasePage } from "../../tools/benchmarks/scripts/benchmark-showcase.ts";
 import {
   SHOWCASE_LOCALES,
   type ShowcaseLocale,
@@ -42,10 +38,7 @@ test("every locale publishes every measured workload and its exact source identi
     assert.ok(page.includes(SHOWCASE_LOCALES[locale].scope));
     const check = data.surfaces.find((surface: { id: string }) => surface.id === "check");
     assert.ok(page.includes(mismatchCell(check, locale)));
-    const chart = showcaseChart(data, locale);
-    assert.ok(chart.includes('role="img"'));
-    assert.ok(chart.includes(SHOWCASE_LOCALES[locale].chart));
-    assert.ok(page.indexOf(SHOWCASE_LOCALES[locale].chart) < page.indexOf("<picture"));
+    assert.doesNotMatch(page, /<picture|\.svg/u);
     for (const result of portable) {
       const section = page
         .split(

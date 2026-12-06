@@ -31,7 +31,7 @@ export function shortReadmeBenchmark(data: BenchmarkSnapshot): string {
           "",
         ]
       : []),
-    "[Full benchmarks](https://vizejs.dev/benchmarks): every row, dev-server edits, public npm results on Linux/macOS/Windows, and reproducible methodology. Type-check comparisons with differing diagnostics are withheld; results depend on the workload.",
+    "[Full benchmarks](https://vizejs.dev/benchmarks): every row, dev-server edits, public npm results on Linux/macOS/Windows, and reproducible methodology. Type-check speedup ratios are withheld when diagnostics differ; results depend on the workload.",
   ].join("\n");
 }
 

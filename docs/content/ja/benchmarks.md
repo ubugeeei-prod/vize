@@ -23,10 +23,6 @@ Vize が時間を短縮できる処理と、まだ時間がかかる処理を実
 
 コンパイル・lint・format は両ツールの 1 thread 設定を使います。lint は記録されたルール除外を含め、ESLint Vue recommended の API と Vize ecosystem の CLI を比較しており、ルール集合と起動処理の計測範囲は異なります。ビルドは記録された計測設定を使い、Vite は標準の分割サイズではなく入力全体を 1 batch で事前コンパイルします。並列スケーリングと全設定は詳細スナップショットに残しています。移植可能なコンパイルは両ツールとも 1 thread の逐次ループです。
 
-各処理の時間です。短いほど高速です。バーの幅は行ごとに正規化しています。
-
-<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/tool-comparison-ja-mobile.svg"><img src="/benchmarks/tool-comparison-ja.svg" alt="各処理の時間です。短いほど高速です。バーの幅は行ごとに正規化しています。" style="width:100%;height:auto"></picture>
-
 | 処理                                                  | ファイル数 | 既存ツール             | 既存ツールの時間 | Vize の時間 | 比較                                               |
 | ----------------------------------------------------- | ---------- | ---------------------- | ---------------- | ----------- | -------------------------------------------------- |
 | SFC コンパイル                                        | 15,000     | @vue/compiler-sfc (1T) | 15.78s           | 3.22s       | 4.9× 高速                                          |
@@ -56,71 +52,103 @@ vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+che
 
 [計測方法・全バリアント・生のサンプル](./architecture/performance-blacksmith.md)
 
-## 公開 npm リリース: 移植可能なワークロード: Linux · 0.830.0
+## 型検査 · 500 SFC
 
-**計測日時:** 2026-12-02T07:53:43.344Z · **実行環境:** `blacksmith-32vcpu-ubuntu-2404` (32 CPU, x64) · **計測回数 / ウォームアップ回数:** 3 / 1.
+全行で同じ生成 SFC、strictTemplates、埋め込みエラーの検出ゲートを使います。worker 方針は各設定の記録どおりで、worker 数と --fast を別行にしています。マッパー間で診断が異なるため、時間から速度順位は付けません。CPU は終了した子孫プロセスを含み、RSS は最大の単一プロセスです。プロセスツリーの合計メモリではありません。Vize check は毎回空のアプリケーションキャッシュから開始し、OS キャッシュは flush していません。
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46835569125) · [ソースコミット](https://github.com/ubugeeei-prod/vize/commit/8fee73b203d1d5f3ccead6890d1eff13bbb376a2) · [生の JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-linux.json)
+| コマンド / マッパー                | 設定                             | 経過時間 p50 | CPU p50 | ピーク RSS p50 | 診断数 |
+| ---------------------------------- | -------------------------------- | ------------ | ------- | -------------- | ------ |
+| vue-tsc                            | default                          | 7.20s        | 11.15s  | 1245 MiB       | 450    |
+| Vize check (1T)                    | --servers 1, RAYON_NUM_THREADS=1 | 626.6ms      | 3.01s   | 540 MiB        | 0      |
+| Vize check (max)                   | auto servers                     | 498.5ms      | 4.18s   | 151 MiB        | 0      |
+| Vize check (--checkers 4)          | --checkers 4                     | 442.7ms      | 5.46s   | 175 MiB        | 0      |
+| Vize check (--checkers 8)          | --checkers 8                     | 435.4ms      | 5.23s   | 261 MiB        | 0      |
+| Vize check (--checkers 16)         | --checkers 16                    | 447.1ms      | 5.09s   | 444 MiB        | 0      |
+| Vize check (--checkers 32)         | --checkers 32                    | 470.9ms      | 5.34s   | 822 MiB        | 0      |
+| tsgo + Vize mapper                 | default                          | 259.3ms      | 1.92s   | 245 MiB        | 0      |
+| tsgo + Vize mapper (--checkers 4)  | --checkers 4                     | 257.5ms      | 1.95s   | 243 MiB        | 0      |
+| tsgo + Vize mapper (--checkers 8)  | --checkers 8                     | 254.3ms      | 1.93s   | 252 MiB        | 0      |
+| tsgo + Vize mapper (--checkers 16) | --checkers 16                    | 255.0ms      | 2.13s   | 271 MiB        | 0      |
+| tsgo + Vize mapper (--checkers 32) | --checkers 32                    | 268.4ms      | 2.45s   | 313 MiB        | 0      |
+| tsgo + Vue mapper                  | default                          | 2.83s        | 6.53s   | 533 MiB        | 450    |
+| tsgo + Vue mapper (--checkers 4)   | --checkers 4                     | 2.86s        | 6.52s   | 530 MiB        | 450    |
+| tsgo + Vue mapper (--checkers 8)   | --checkers 8                     | 2.75s        | 7.15s   | 527 MiB        | 450    |
+| tsgo + Vue mapper (--checkers 16)  | --checkers 16                    | 2.69s        | 7.62s   | 542 MiB        | 450    |
+| tsgo + Vue mapper (--checkers 32)  | --checkers 32                    | 2.70s        | 9.75s   | 694 MiB        | 450    |
+| tsrs + Vize mapper                 | default                          | 217.1ms      | 680.0ms | 191 MiB        | 0      |
+| tsrs + Vize mapper (--fast)        | --fast                           | 211.9ms      | 760.0ms | 201 MiB        | 0      |
+| tsrs + Vue mapper                  | default                          | 2.68s        | 4.40s   | 523 MiB        | 450    |
+| tsrs + Vue mapper (--fast)         | --fast                           | 2.55s        | 4.73s   | 527 MiB        | 450    |
 
-**パッケージの正確なバージョン:** `@vizejs/native@0.830.0` · `@vizejs/vite-plugin@0.830.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
+tsgo: `Version 7.1.0-beta` · tsrs: `Version 7.1.0-beta (tsrs 0.20.1-ts7.1.0-beta, microsoft/TypeScript@3e9236361fa9)` · @vue/content-mapper: `4.0.0-alpha.3` · Vize check backend: `Version 7.0.2` · Vue: `3.6.0-beta.10`.
 
-[npm ロックファイル](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-linux/package-lock.json) · SHA-256: `eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20`
+[パッケージの正確なバージョン](https://github.com/ubugeeei-prod/vize/tree/70da12bb7dab271730fe5bc73c29bcc37d0edbc7/tools/benchmarks) · [計測方法・全バリアント・生のサンプル](./architecture/performance-blacksmith.md)
+
+## 公開 npm リリース: 移植可能なワークロード: Linux · 0.853.0
+
+**計測日時:** 2026-12-06T14:16:52.760Z · **実行環境:** `blacksmith-32vcpu-ubuntu-2404` (32 CPU, x64) · **計測回数 / ウォームアップ回数:** 3 / 1.
+
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47659673556) · [ソースコミット](https://github.com/ubugeeei-prod/vize/commit/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6) · [生の JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-linux.json)
+
+**パッケージの正確なバージョン:** `@vizejs/native@0.853.0` · `@vizejs/vite-plugin@0.853.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
+
+[npm ロックファイル](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-linux/package-lock.json) · SHA-256: `cff1d1210fa70578f3be75f0f135cf930c3cadcb86b890107a00e8e1156efe44`
 
 | 処理                                                  | ファイル数 | 既存ツール             | 既存ツールの時間 | Vize の時間 | 比較      |
 | ----------------------------------------------------- | ---------- | ---------------------- | ---------------- | ----------- | --------- |
-| SFC コンパイル                                        | 1,000      | @vue/compiler-sfc (1T) | 56.3ms           | 21.3ms      | 2.6× 高速 |
-| Vite build                                            | 1,000      | @vitejs/plugin-vue     | 297.1ms          | 156.2ms     | 1.9× 高速 |
-| Vite dev: サーバー起動                                | 1,000      | @vitejs/plugin-vue     | 93.1ms           | 114.3ms     | 1.2× 低速 |
-| Vite dev: 初回ロード (client)                         | 1,000      | @vitejs/plugin-vue     | 837.6ms          | 433.6ms     | 1.9× 高速 |
-| Vite dev: 初回ロード (ssr)                            | 1,000      | @vitejs/plugin-vue     | 589.2ms          | 286.2ms     | 2.1× 高速 |
-| Vite dev: コンポーネント編集の HMR フック             | 1,000      | @vitejs/plugin-vue     | 8.4ms            | 13.8ms      | 1.6× 低速 |
+| SFC コンパイル                                        | 1,000      | @vue/compiler-sfc (1T) | 59.2ms           | 21.7ms      | 2.7× 高速 |
+| Vite build                                            | 1,000      | @vitejs/plugin-vue     | 291.2ms          | 153.8ms     | 1.9× 高速 |
+| Vite dev: サーバー起動                                | 1,000      | @vitejs/plugin-vue     | 100.3ms          | 108.5ms     | 1.1× 低速 |
+| Vite dev: 初回ロード (client)                         | 1,000      | @vitejs/plugin-vue     | 847.1ms          | 434.2ms     | 2.0× 高速 |
+| Vite dev: 初回ロード (ssr)                            | 1,000      | @vitejs/plugin-vue     | 583.0ms          | 286.9ms     | 2.0× 高速 |
+| Vite dev: コンポーネント編集の HMR フック             | 1,000      | @vitejs/plugin-vue     | 8.5ms            | 10.0ms      | 1.2× 低速 |
 | Vite dev: コンポーネント編集後の再配信 (client + ssr) | 1,000      | @vitejs/plugin-vue     | 3.4ms            | 2.2ms       | 1.6× 高速 |
-| Vite dev: 共有型編集の HMR フック                     | 1,000      | @vitejs/plugin-vue     | 3.6ms            | 24.0ms      | 6.6× 低速 |
-| Vite dev: 共有型編集後の再配信 (client + ssr)         | 1,000      | @vitejs/plugin-vue     | 964.7ms          | 421.4ms     | 2.3× 高速 |
+| Vite dev: 共有型編集の HMR フック                     | 1,000      | @vitejs/plugin-vue     | 3.6ms            | 23.4ms      | 6.4× 低速 |
+| Vite dev: 共有型編集後の再配信 (client + ssr)         | 1,000      | @vitejs/plugin-vue     | 969.9ms          | 418.1ms     | 2.3× 高速 |
 
-## 公開 npm リリース: 移植可能なワークロード: macOS · 0.830.0
+## 公開 npm リリース: 移植可能なワークロード: macOS · 0.853.0
 
-**計測日時:** 2026-12-02T06:57:24.292Z · **実行環境:** `blacksmith-12vcpu-macos-15` (12 CPU, arm64) · **計測回数 / ウォームアップ回数:** 3 / 1.
+**計測日時:** 2026-12-06T14:16:54.452Z · **実行環境:** `blacksmith-12vcpu-macos-15` (12 CPU, arm64) · **計測回数 / ウォームアップ回数:** 3 / 1.
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46828422000) · [ソースコミット](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [生の JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-darwin.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47659673556) · [ソースコミット](https://github.com/ubugeeei-prod/vize/commit/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6) · [生の JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-darwin.json)
 
-**パッケージの正確なバージョン:** `@vizejs/native@0.830.0` · `@vizejs/vite-plugin@0.830.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
+**パッケージの正確なバージョン:** `@vizejs/native@0.853.0` · `@vizejs/vite-plugin@0.853.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
 
-[npm ロックファイル](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-darwin/package-lock.json) · SHA-256: `eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20`
-
-| 処理                                                  | ファイル数 | 既存ツール             | 既存ツールの時間 | Vize の時間 | 比較      |
-| ----------------------------------------------------- | ---------- | ---------------------- | ---------------- | ----------- | --------- |
-| SFC コンパイル                                        | 1,000      | @vue/compiler-sfc (1T) | 41.7ms           | 16.9ms      | 2.5× 高速 |
-| Vite build                                            | 1,000      | @vitejs/plugin-vue     | 205.7ms          | 173.4ms     | 1.2× 高速 |
-| Vite dev: サーバー起動                                | 1,000      | @vitejs/plugin-vue     | 62.2ms           | 67.0ms      | 1.1× 低速 |
-| Vite dev: 初回ロード (client)                         | 1,000      | @vitejs/plugin-vue     | 604.9ms          | 387.2ms     | 1.6× 高速 |
-| Vite dev: 初回ロード (ssr)                            | 1,000      | @vitejs/plugin-vue     | 380.2ms          | 275.1ms     | 1.4× 高速 |
-| Vite dev: コンポーネント編集の HMR フック             | 1,000      | @vitejs/plugin-vue     | 0.7ms            | 4.2ms       | 6.1× 低速 |
-| Vite dev: コンポーネント編集後の再配信 (client + ssr) | 1,000      | @vitejs/plugin-vue     | 10.1ms           | 6.1ms       | 1.7× 高速 |
-| Vite dev: 共有型編集の HMR フック                     | 1,000      | @vitejs/plugin-vue     | 9.2ms            | 49.1ms      | 5.3× 低速 |
-| Vite dev: 共有型編集後の再配信 (client + ssr)         | 1,000      | @vitejs/plugin-vue     | 608.1ms          | 425.1ms     | 1.4× 高速 |
-
-## 公開 npm リリース: 移植可能なワークロード: Windows · 0.830.0
-
-**計測日時:** 2026-12-02T06:58:10.308Z · **実行環境:** `blacksmith-32vcpu-windows-2025` (32 CPU, x64) · **計測回数 / ウォームアップ回数:** 3 / 1.
-
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46828422000) · [ソースコミット](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [生の JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-win32.json)
-
-**パッケージの正確なバージョン:** `@vizejs/native@0.830.0` · `@vizejs/vite-plugin@0.830.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
-
-[npm ロックファイル](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-win32/package-lock.json) · SHA-256: `eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20`
+[npm ロックファイル](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-darwin/package-lock.json) · SHA-256: `cff1d1210fa70578f3be75f0f135cf930c3cadcb86b890107a00e8e1156efe44`
 
 | 処理                                                  | ファイル数 | 既存ツール             | 既存ツールの時間 | Vize の時間 | 比較      |
 | ----------------------------------------------------- | ---------- | ---------------------- | ---------------- | ----------- | --------- |
-| SFC コンパイル                                        | 1,000      | @vue/compiler-sfc (1T) | 157.1ms          | 24.7ms      | 6.4× 高速 |
-| Vite build                                            | 1,000      | @vitejs/plugin-vue     | 615.0ms          | 353.3ms     | 1.7× 高速 |
-| Vite dev: サーバー起動                                | 1,000      | @vitejs/plugin-vue     | 105.6ms          | 86.0ms      | 1.2× 高速 |
-| Vite dev: 初回ロード (client)                         | 1,000      | @vitejs/plugin-vue     | 1.26s            | 631.1ms     | 2.0× 高速 |
-| Vite dev: 初回ロード (ssr)                            | 1,000      | @vitejs/plugin-vue     | 838.1ms          | 399.2ms     | 2.1× 高速 |
-| Vite dev: コンポーネント編集の HMR フック             | 1,000      | @vitejs/plugin-vue     | 21.4ms           | 27.5ms      | 1.3× 低速 |
-| Vite dev: コンポーネント編集後の再配信 (client + ssr) | 1,000      | @vitejs/plugin-vue     | 4.9ms            | 3.3ms       | 1.5× 高速 |
-| Vite dev: 共有型編集の HMR フック                     | 1,000      | @vitejs/plugin-vue     | 3.6ms            | 29.3ms      | 8.3× 低速 |
-| Vite dev: 共有型編集後の再配信 (client + ssr)         | 1,000      | @vitejs/plugin-vue     | 1.40s            | 547.5ms     | 2.6× 高速 |
+| SFC コンパイル                                        | 1,000      | @vue/compiler-sfc (1T) | 42.8ms           | 18.0ms      | 2.4× 高速 |
+| Vite build                                            | 1,000      | @vitejs/plugin-vue     | 216.1ms          | 170.6ms     | 1.3× 高速 |
+| Vite dev: サーバー起動                                | 1,000      | @vitejs/plugin-vue     | 61.9ms           | 69.6ms      | 1.1× 低速 |
+| Vite dev: 初回ロード (client)                         | 1,000      | @vitejs/plugin-vue     | 612.1ms          | 411.0ms     | 1.5× 高速 |
+| Vite dev: 初回ロード (ssr)                            | 1,000      | @vitejs/plugin-vue     | 400.9ms          | 281.3ms     | 1.4× 高速 |
+| Vite dev: コンポーネント編集の HMR フック             | 1,000      | @vitejs/plugin-vue     | 0.7ms            | 3.9ms       | 5.8× 低速 |
+| Vite dev: コンポーネント編集後の再配信 (client + ssr) | 1,000      | @vitejs/plugin-vue     | 10.1ms           | 6.4ms       | 1.6× 高速 |
+| Vite dev: 共有型編集の HMR フック                     | 1,000      | @vitejs/plugin-vue     | 9.4ms            | 50.6ms      | 5.4× 低速 |
+| Vite dev: 共有型編集後の再配信 (client + ssr)         | 1,000      | @vitejs/plugin-vue     | 618.2ms          | 428.8ms     | 1.4× 高速 |
+
+## 公開 npm リリース: 移植可能なワークロード: Windows · 0.853.0
+
+**計測日時:** 2026-12-06T14:17:37.813Z · **実行環境:** `blacksmith-32vcpu-windows-2025` (32 CPU, x64) · **計測回数 / ウォームアップ回数:** 3 / 1.
+
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47659673556) · [ソースコミット](https://github.com/ubugeeei-prod/vize/commit/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6) · [生の JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-win32.json)
+
+**パッケージの正確なバージョン:** `@vizejs/native@0.853.0` · `@vizejs/vite-plugin@0.853.0` · `@vitejs/plugin-vue@6.0.10` · `vite@8.0.0` · `vue@3.5.46` · `typescript@6.0.3`.
+
+[npm ロックファイル](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/portable-public-win32/package-lock.json) · SHA-256: `cff1d1210fa70578f3be75f0f135cf930c3cadcb86b890107a00e8e1156efe44`
+
+| 処理                                                  | ファイル数 | 既存ツール             | 既存ツールの時間 | Vize の時間 | 比較      |
+| ----------------------------------------------------- | ---------- | ---------------------- | ---------------- | ----------- | --------- |
+| SFC コンパイル                                        | 1,000      | @vue/compiler-sfc (1T) | 139.8ms          | 29.4ms      | 4.8× 高速 |
+| Vite build                                            | 1,000      | @vitejs/plugin-vue     | 648.4ms          | 343.1ms     | 1.9× 高速 |
+| Vite dev: サーバー起動                                | 1,000      | @vitejs/plugin-vue     | 107.1ms          | 92.1ms      | 1.2× 高速 |
+| Vite dev: 初回ロード (client)                         | 1,000      | @vitejs/plugin-vue     | 1.21s            | 664.5ms     | 1.8× 高速 |
+| Vite dev: 初回ロード (ssr)                            | 1,000      | @vitejs/plugin-vue     | 863.9ms          | 388.1ms     | 2.2× 高速 |
+| Vite dev: コンポーネント編集の HMR フック             | 1,000      | @vitejs/plugin-vue     | 26.0ms           | 29.2ms      | 1.1× 低速 |
+| Vite dev: コンポーネント編集後の再配信 (client + ssr) | 1,000      | @vitejs/plugin-vue     | 5.1ms            | 2.8ms       | 1.8× 高速 |
+| Vite dev: 共有型編集の HMR フック                     | 1,000      | @vitejs/plugin-vue     | 3.7ms            | 28.9ms      | 7.9× 低速 |
+| Vite dev: 共有型編集後の再配信 (client + ssr)         | 1,000      | @vitejs/plugin-vue     | 1.39s            | 553.4ms     | 2.5× 高速 |
 
 ## 結果の読み方
 
