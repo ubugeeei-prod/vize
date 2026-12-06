@@ -1,6 +1,6 @@
 # DO NOT EDIT. Generated from tools/ci/workflows/03-xray-runtime-calibration/workflow.pkl.
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: Measure directory staging with the shipping release profile
+name: Measure directory staging with the exact GNU release recipe
 run-name: ${{ inputs.public_version && format('Public mapper consumers {0}', inputs.public_version) || 'Merged actual type worlds and complete CLI products' }}
 on:
   workflow_dispatch:
@@ -63,8 +63,12 @@ jobs:
           toolchain: 1.100.0
       - uses: ./.github/actions/setup-rust-sticky-cache
         with:
-          key: directory-owned-fat-release-pair-${{ matrix.replica }}
+          key: directory-owned-gnu-release-pair-${{ matrix.replica }}
           cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
+      - uses: goto-bus-stop/setup-zig@abea47f85e598557f500fa1fd2ab7464fcb39406
+        with:
+          version: 0.15.1
+      - uses: ./.github/actions/setup-cargo-zigbuild
       - name: Build isolated source pairs and measure actual work
         run: . "${{ env.VIZE_CI_FILES }}/directory-pair.sh"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a

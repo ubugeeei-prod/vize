@@ -6,7 +6,7 @@ source='crates/vize_atelier_sfc/src/script/context/source_snapshot.rs'
 corpus=root/'corpus';corpus.mkdir();identity={'base':base,'head':head,'driver':os.environ['GITHUB_SHA'],'replica':os.environ['DIRECTORY_REPLICA'],'paddingDirectoryEntriesExcludeTenFixtureFiles':True,'harnessSha256':hashlib.sha256(harness).hexdigest(),'images':[],'scope':'Actual private probes, actual descriptor type worlds, and fixed-work standalone Rust CLI lint; no whole-LSP or npm-launcher speed claim','facts':{k:subprocess.check_output(v,text=True).strip() for k,v in {'rustc':['rustc','-Vv'],'kernel':['uname','-a'],'libc':['getconf','GNU_LIBC_VERSION'],'cpu':['lscpu','--json'],'clockTicks':['getconf','CLK_TCK'],'pageBytes':['getconf','PAGESIZE'],'cc':['cc','--version']}.items()}}
 def save(): (root/'identity.json').write_text(json.dumps(identity,indent=2)+'\n')
 identity['facts']['libcPackages']=subprocess.check_output(['dpkg-query','-W','-f=${binary:Package}=${Version}\n','libc6','libc-bin'],text=True).strip()
-identity['cargoBuildRecipe']={'profile':'release','target':'x86_64-unknown-linux-gnu','package':'vize','locked':True,'lto':'fat','codegenUnits':1,'note':'The Cargo release profile is unchanged on both source revisions; exact same shipping GNU CLI build flags.'}
+identity['cargoBuildRecipe']={'profile':'release','target':'x86_64-unknown-linux-gnu','package':'vize','locked':True,'lto':'fat','codegenUnits':1,'cliLinker':'cargo-zigbuild, Zig 0.15.1, repository GNU glibc floor; test binary uses the host linker','note':'Source-version pair using the exact GNU release CLI recipe and unchanged Cargo release profile; these are not published release assets.'}
 identity['facts']['clocksource']=pathlib.Path('/sys/devices/system/clocksource/clocksource0/current_clocksource').read_text().strip()
 save();assert identity['facts']['rustc'].startswith('rustc 1.100.0 ')
 for entries in [16,256,700,1024,2000,4000,4096,10000]:
@@ -25,7 +25,7 @@ for count in [1000,10000]:
   (p/f'Component{i:05}.vue').write_text('<script setup lang="ts">type Props={message:string;count:number};const p=defineProps<Props>();</script><template><div>{{p.message}}'+marker+'</div></template>\n')
 manifest=[{'path':str(p.relative_to(corpus)),'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in sorted(corpus.rglob('*')) if p.is_file()];(root/'input-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n');identity['inputManifestSha256']=hashlib.sha256((root/'input-manifest.json').read_bytes()).hexdigest();save()
 for sha in [base,head]:subprocess.run(['git','fetch','--no-tags','origin',sha],check=True)
-env=dict(os.environ,SOURCE_DATE_EPOCH=subprocess.check_output(['git','show','-s','--format=%ct',base],text=True).strip(),DIRECTORY_CORPUS_ROOT=str(corpus),RUST_MIN_STACK='16777216',RAYON_NUM_THREADS='1',GOMAXPROCS='1',NO_COLOR='1')
+env=dict(os.environ,SOURCE_DATE_EPOCH=subprocess.check_output(['git','show','-s','--format=%ct',base],text=True).strip(),DIRECTORY_CORPUS_ROOT=str(corpus),RUST_MIN_STACK='16777216',RAYON_NUM_THREADS='1',GOMAXPROCS='1',NO_COLOR='1',VIZE_RELEASE_VERSION='0.474.0-dev')
 observer=root/'command-rusage';subprocess.run(['cc','-O2','-std=c11','-Wall','-Wextra','-Werror',str(driver/'command-rusage.c'),'-o',str(observer)],check=True)
 shutil.copy2(driver/'command-rusage.c',root/'command-rusage.c');(root/'directory-benchmark.rs').write_bytes(harness);identity['observerSourceSha256']=hashlib.sha256((driver/'command-rusage.c').read_bytes()).hexdigest();identity['observerImageSha256']=hashlib.sha256(observer.read_bytes()).hexdigest();save()
 def observed(label,cmd):
@@ -41,9 +41,16 @@ for label,sha in [('base',base),('head',head)]:
  build_env=dict(env,CARGO_TARGET_DIR=str(pathlib.Path.cwd()/'target'/('directory-'+label)))
  for command,package,target in [('test','vize_atelier_sfc','vize_atelier_sfc'),('build','vize','vize')]:
   args=['cargo',command,'--locked','--release','--target','x86_64-unknown-linux-gnu','-p',package,'--message-format=json']+(['--lib','--no-run'] if command=='test' else [])
+  if command=='build':
+   floor=subprocess.check_output(['node','tools/support/github/glibc-floor.ts','target','x86_64-unknown-linux-gnu'],cwd=checkout,text=True).strip()
+   args=['cargo','zigbuild','--locked','--release','-p',package,'--target',floor,'--message-format=json']
+  identity.setdefault('buildCommands',[]).append({'side':label,'kind':command,'argv':args,'cwd':str(checkout),'VIZE_RELEASE_VERSION':'0.474.0-dev'});save()
   log=root/f'{label}-{command}-build.jsonl'
   with log.open('wb') as f:subprocess.run(args,cwd=checkout,env=build_env,stdout=f,check=True)
   records=[json.loads(line) for line in log.read_text().splitlines() if line.startswith('{')];artifacts=[a for a in records if a.get('reason')=='compiler-artifact' and a.get('executable') and a['target']['name']==target];assert len(artifacts)==1
+  if command=='build':
+   floor_proof=subprocess.check_output(['node','tools/ci/commands/github/verify-glibc-symbols.ts',artifacts[0]['executable']],cwd=checkout,text=True)
+   identity.setdefault('glibcFloorProofs',[]).append({'side':label,'stdout':floor_proof});save()
   a=artifacts[0];assert 'profiling' not in a['features'] and 'micro-profiling' not in a['features'];binary=root/f'{label}-{target}';shutil.copy2(a['executable'],binary);images[(label,command)]=binary;identity['images'].append({'side':label,'source':sha,'kind':command,'sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),'cargoArtifact':a,'separateTargetDirectory':build_env['CARGO_TARGET_DIR'],'sourceOriginalSha256':hashlib.sha256(original).hexdigest(),'harnessAppendOnly':True});save()
  (root/f'{label}-directory-index.rs').write_bytes((checkout/'crates/vize_atelier_sfc/src/script/context/source_snapshot/directory_index.rs').read_bytes())
 for side in ['base','head']:
