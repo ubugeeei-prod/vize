@@ -1,6 +1,6 @@
 # DO NOT EDIT. Generated from tools/ci/workflows/03-xray-runtime-calibration/workflow.pkl.
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: Measure shared names with startup controls
+name: Measure direct directory staging with owned keys
 run-name: ${{ inputs.public_version && format('Public mapper consumers {0}', inputs.public_version) || 'Merged actual type worlds and complete CLI products' }}
 on:
   workflow_dispatch:
@@ -63,7 +63,7 @@ jobs:
           toolchain: 1.100.0
       - uses: ./.github/actions/setup-rust-sticky-cache
         with:
-          key: directory-shared-v2-pair-${{ matrix.replica }}
+          key: directory-owned-control-pair-${{ matrix.replica }}
           cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
       - name: Build isolated source pairs and measure actual work
         run: . "${{ env.VIZE_CI_FILES }}/directory-pair.sh"
