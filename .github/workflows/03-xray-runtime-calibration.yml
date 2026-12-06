@@ -1,37 +1,14 @@
 # DO NOT EDIT. Generated from tools/ci/workflows/03-xray-runtime-calibration/workflow.pkl.
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: Measure directory indexing and real CLI lint
-run-name: ${{ inputs.public_version && format('Public mapper consumers {0}', inputs.public_version) || 'Paired actual type worlds and standalone CLI lint' }}
+name: Observe Linux directory metadata cost hints
 on:
-  workflow_dispatch:
-    inputs:
-      public_version:
-        description: Published exact version for fresh public mapper consumers; empty runs paired source measurements
-        type: string
-        required: false
-concurrency:
-  group: directory-pair-${{ github.ref }}
-  cancel-in-progress: false
+  workflow_dispatch: null
 permissions:
   contents: read
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  RUSTUP_TOOLCHAIN: 1.100.0
-  CARGO_TERM_COLOR: never
 jobs:
-  paired:
-    if: ${{ inputs.public_version == '' }}
-    name: Independent paired Blacksmith job ${{ matrix.replica }}
+  metadata:
     runs-on: blacksmith-32vcpu-ubuntu-2404
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        replica:
-          - 1
-          - 2
-    env:
-      DIRECTORY_REPLICA: ${{ matrix.replica }}
+    timeout-minutes: 10
     steps:
       - name: Check out the workflow's scripts
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -46,77 +23,13 @@ jobs:
             /tools/ci/workflows/03-xray-runtime-calibration/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with:
-          ref: de92bc72ee12ddf66ee2a8b8436b37023532d408
-          persist-credentials: false
-      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
-        with:
-          version: 1.8.0
-          node-version-file: package.json
-          cache: true
-          run-install: false
-      - name: Install the identical locked dependency graph
-        run: vp install --frozen-lockfile --prefer-offline
-      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
-        with:
-          toolchain: 1.100.0
-      - uses: ./.github/actions/setup-rust-sticky-cache
-        with:
-          key: directory-pair-${{ matrix.replica }}
-          cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
-      - name: Build isolated source pairs and measure actual work
-        run: . "${{ env.VIZE_CI_FILES }}/directory-pair.sh"
+      - name: Record actual filesystem metadata without a performance claim
+        run: python3 "$VIZE_CI_FILES/directory-metadata.py"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: ${{ always() }}
         with:
-          name: directory-pair-${{ github.run_id }}-${{ matrix.replica }}
+          name: linux-directory-metadata-${{ github.run_id }}
           path: |-
-            ${{ runner.temp }}/directory-pair/*.json
-            ${{ runner.temp }}/directory-pair/*.jsonl
-            ${{ runner.temp }}/directory-pair/*.stdout
-            ${{ runner.temp }}/directory-pair/*.stderr
-            ${{ runner.temp }}/directory-pair/*.rs
-            ${{ runner.temp }}/directory-pair/*.c
-          if-no-files-found: error
-          retention-days: 30
-  public_mapper:
-    if: ${{ inputs.public_version != '' }}
-    name: Fresh public TypeScript and tsrs mapper consumers
-    runs-on: blacksmith-32vcpu-ubuntu-2404
-    timeout-minutes: 20
-    env:
-      PUBLIC_VERSION: ${{ inputs.public_version }}
-    steps:
-      - name: Check out the workflow's scripts
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-        with:
-          ref: ${{ github.workflow_sha }}
-          path: .vize-workflow-tools
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |-
-            /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-xray-runtime-calibration/scripts/
-      - name: Stage scripts outside the source checkout
-        uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with:
-          node-version: 24.14.0
-          package-manager-cache: false
-      - name: Verify fifteen clean, broken and repaired public checker outcomes
-        run: node "$VIZE_CI_FILES/public-mapper-acceptance.ts" "$PUBLIC_VERSION"
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        if: ${{ always() }}
-        with:
-          name: public-mapper-${{ inputs.public_version }}-${{ github.run_id }}
-          path: |-
-            ${{ runner.temp }}/public-mapper-acceptance/${{ inputs.public_version }}/receipt.json
-            ${{ runner.temp }}/public-mapper-acceptance/${{ inputs.public_version }}/package*.json
-            ${{ runner.temp }}/public-mapper-acceptance/${{ inputs.public_version }}/tsconfig.json
-            ${{ runner.temp }}/public-mapper-acceptance/${{ inputs.public_version }}/src
-            ${{ runner.temp }}/public-mapper-acceptance/${{ inputs.public_version }}/logs
-            ${{ env.VIZE_CI_FILES }}/public-mapper-acceptance.ts
+            ${{ runner.temp }}/linux-directory-metadata/*.json
+            ${{ env.VIZE_CI_FILES }}/directory-metadata.py
           if-no-files-found: error
           retention-days: 90
