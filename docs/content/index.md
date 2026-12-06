@@ -24,7 +24,7 @@ hero:
       text: "Benchmarks"
       link: /benchmarks.md
     - theme: alt
-      text: "Linux · 15,000 SFCs · 1T: 4.9× faster vs @vue/compiler-sfc (1T)"
+      text: "Linux · 15,000 SFCs · 1T: 5.1× faster vs @vue/compiler-sfc (1T)"
       link: /benchmarks.md#sfc-compile
     # benchmark:hero:end
 features:

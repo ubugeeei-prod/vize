@@ -18,9 +18,9 @@ README と全言語のページは、同じコミット済み成果物から生�
 
 | ランナー                                 | 計測日時                 | 計測回数 | ウォームアップ |
 | ---------------------------------------- | ------------------------ | -------- | -------------- |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-02T06:51:16.091Z | 3        | 1              |
+| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-06T14:14:44.313Z | 5        | 1              |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47658407031) · [6e3d8d46bf0e](https://github.com/ubugeeei-prod/vize/commit/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
 以下のローカル環境での Linter・Formatter・実装プロファイルは過去の計測で、このスナップショットの結果ではありません。記録された環境は MacBook Pro M2 Max (12 コア、96 GB RAM)、macOS 15.3.2、Node v24.14.0、Vite v8.0.0、Vue v3.6.0-beta.10 です。
 
@@ -30,30 +30,30 @@ README と全言語のページは、同じコミット済み成果物から生�
 
 |               | @vue/compiler-sfc | Vize    | 速度比    |
 | ------------- | ----------------- | ------- | --------- |
-| 1T            | 15.78s            | 3.22s   | **4.9x**  |
-| workers / max | 6.00s             | 340.4ms | **17.6x** |
-| 1T / max      | 15.78s            | 340.4ms | **46.3x** |
+| 1T            | 16.76s            | 3.28s   | **5.1x**  |
+| workers / max | 5.71s             | 353.4ms | **16.1x** |
+| 1T / max      | 16.76s            | 353.4ms | **47.4x** |
 
 [詳しい計測方法と検証結果](./performance-blacksmith.md)
 
 <details class="benchmark-provenance">
 <summary>ツールのバージョンとバイナリのチェックサム</summary>
 
-| ツール                   | バージョン                                                                                    | バイナリ SHA-256                                                              |
-| ------------------------ | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Vize                     | <code>vize 0.474.0-dev</code>                                                                 | <code>49dfbcda9705f9ae9d07641465a7643b9de0c509e5984d1e1c72aa4aa30d9344</code> |
-| tsgo                     | <code>Version 7.0.2</code>                                                                    | <code>4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4</code> |
-| vue-tsc                  | <code>Version 6.0.3</code>                                                                    | <code>7f45490a56e078689e0b4ff8879f109c26c41964fe4ec25850dc2e78acc84e3c</code> |
-| verter-tsc               | <code>verter-tsc 0.0.1-beta.7</code>                                                          | <code>4b739e86911e95c30f248b9c49bbdabd8fef44a633cf56d4031c10b370bf706c</code> |
-| Golar                    | <code>Golar version 0.1.11</code>                                                             | <code>a3c2ad9bd238c0d131b2f46826cdf50a819a25d2d9983bc9795f095112d535b7</code> |
-| TypeScript (mapper host) | <code>Version 7.1.0-beta</code>                                                               | <code>2219f428a7e55aaf1f7ad85b9b0f0cf5078aeb76ccc9a7c6036c92d48f492ffd</code> |
-| tsrs                     | <code>Version 7.1.0-beta (tsrs 0.20.1-ts7.1.0-beta, microsoft/TypeScript@3e9236361fa9)</code> | <code>9d7f26b2c80d4e45576f6e783675c5f624b055a15f94cb4089b9e9cc529722f3</code> |
-| @vue/content-mapper      | <code>4.0.0-alpha.3</code>                                                                    | n/a                                                                           |
-| TypeScript (vue-tsc)     | n/a                                                                                           | n/a                                                                           |
-| Vue                      | <code>3.6.0-beta.10</code>                                                                    | n/a                                                                           |
-| ESLint                   | <code>v10.4.1</code>                                                                          | <code>41dd060d45aca4a2144b94862e21e285bbb726b19e61db7a03c5b2e0b67973cc</code> |
-| Prettier                 | <code>3.9.10</code>                                                                           | <code>76c9f9e82a68d0d4329e63823ee814192de154d6f0a6440b0c7df6c30c3ee816</code> |
-| Node.js                  | <code>v24.14.0</code>                                                                         | n/a                                                                           |
+| ツール                   | バージョン                                                                         | バイナリ SHA-256                                                              |
+| ------------------------ | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Vize                     | <code>vize 0.474.0-dev</code>                                                      | <code>9417814df48badcdb49c916370027539532143f18246e7f7153f3f93c18e1955</code> |
+| tsgo                     | <code>Version 7.0.2</code>                                                         | <code>4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4</code> |
+| vue-tsc                  | <code>Version 6.0.3</code>                                                         | <code>8abac3bc0ab3cec75fe48dcb893d4afb0906a76447e52fceb9294309a9d35dba</code> |
+| verter-tsc               | <code>verter-tsc 0.0.1-beta.7</code>                                               | <code>4b739e86911e95c30f248b9c49bbdabd8fef44a633cf56d4031c10b370bf706c</code> |
+| Golar                    | <code>Golar version 0.1.11</code>                                                  | <code>a3c2ad9bd238c0d131b2f46826cdf50a819a25d2d9983bc9795f095112d535b7</code> |
+| TypeScript (mapper host) | <code>Version 7.1.1-rc</code>                                                      | <code>2219f428a7e55aaf1f7ad85b9b0f0cf5078aeb76ccc9a7c6036c92d48f492ffd</code> |
+| tsrs                     | <code>Version 7.1.1-rc (tsrs 7.1.0-rc.1, microsoft/TypeScript@752806420946)</code> | <code>9d7f26b2c80d4e45576f6e783675c5f624b055a15f94cb4089b9e9cc529722f3</code> |
+| @vue/content-mapper      | <code>4.0.0-alpha.8</code>                                                         | n/a                                                                           |
+| TypeScript (vue-tsc)     | <code>6.0.3</code>                                                                 | n/a                                                                           |
+| Vue                      | <code>3.6.0-beta.10</code>                                                         | n/a                                                                           |
+| ESLint                   | <code>v10.4.1</code>                                                               | <code>41dd060d45aca4a2144b94862e21e285bbb726b19e61db7a03c5b2e0b67973cc</code> |
+| Prettier                 | <code>3.9.10</code>                                                                | <code>76c9f9e82a68d0d4329e63823ee814192de154d6f0a6440b0c7df6c30c3ee816</code> |
+| Node.js                  | <code>v24.14.0</code>                                                              | n/a                                                                           |
 
 バックエンド: ネイティブ TypeScript エンジンのパスは <code>/home/runner/&#95;work/vize/vize/node&#95;modules/@typescript/typescript-linux-x64/lib/tsc</code> です。型検査の計測では、意図的に追加した診断が検出されることを tools/benchmarks/scripts/check-gate.mjs（.github/workflows/03-check-gate.yml）で検証します。
 
@@ -70,8 +70,6 @@ README と全言語のページは、同じコミット済み成果物から生�
 **10,000個の兄弟ファイルがあるディレクトリで、8個の型 import を解決する型ワールドの CPU 時間が 95.9% 減少しました。** Blacksmith の独立した2ジョブで、完全な型ワールドと props 解決を比較しています。CLI 対照と密な探索の増加も下表に残しています。
 
 計測したソース [`030807d5`](https://github.com/ubugeeei-prod/vize/commit/030807d5fbe76b6d190a598161ea50f72e2d8ce7) では、Linux の最初の4回の探索は直接答えます。5回目にディレクトリのメタデータサイズが256 KiBを超えていれば、列挙を65回目まで遅らせます。サイズは件数やファイルの存在を表さず、長い名前や削除履歴でも大きくなります。密な探索は既存の最大4,096件の索引を引き続き使い、リンク・不在・後から作られたファイルは直接探索に戻します。
-
-<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/linux-directory-costs-ja-mobile.svg"><img src="/benchmarks/linux-directory-costs-ja.svg" alt="型 import の CPU 比と小規模・密な探索・CLI の対照。増加も表示。" style="width:100%;height:auto"></picture>
 
 `resolve_descriptor_type_world` と props 解決を毎回完了し、20ケースの完全なワールド・プロパティを版・試行間で照合しました。各サンプルは新しいワールドまたは snapshot を50個作成・破棄します。追加の兄弟数は固定フィクスチャ10個を除きます。2,000個のケースだけ名前が128 Bで、それ以外の追加ファイル名は11 Bです。
 
@@ -330,14 +328,14 @@ README と全言語のページは、同じコミット済み成果物から生�
 
 | ランナー                                 | 計測日時                 | 計測回数 | ウォームアップ |
 | ---------------------------------------- | ------------------------ | -------- | -------------- |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-02T06:51:16.091Z | 3        | 1              |
+| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-06T14:14:44.313Z | 5        | 1              |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47658407031) · [6e3d8d46bf0e](https://github.com/ubugeeei-prod/vize/commit/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
 | 対象            | ファイル数 | 比較ツール | 比較ツールの中央値 | Vize 1T | Vize max | 速度比                                             |
 | --------------- | ---------- | ---------- | ------------------ | ------- | -------- | -------------------------------------------------- |
-| 型検査          | 500        | vue-tsc    | 7.20s              | 626.6ms | 498.5ms  | 診断結果が不一致のため比較不可 (450 vs 0 件の診断) |
-| 巨大 SFC 型検査 | 1          | vue-tsc    | 2.75s              | 422.6ms | 429.1ms  | **6.4x**                                           |
+| 型検査          | 500        | vue-tsc    | 7.70s              | 637.8ms | 507.8ms  | 診断結果が不一致のため比較不可 (450 vs 0 件の診断) |
+| 巨大 SFC 型検査 | 1          | vue-tsc    | 2.90s              | 430.1ms | 435.3ms  | **6.7x**                                           |
 
 **Type check: 診断結果が不一致のため比較不可.** 以下は診断数 / 終了コードです。同じエンジン内でも診断結果が異なるため、時間は観測値として残し、速度比やエンジン内順位は掲載しません。エラー注入テストの成功は同等の検査を保証しません。
 
@@ -387,22 +385,22 @@ README と全言語のページは、同じコミット済み成果物から生�
 
 | ランナー                                 | 計測日時                 | 計測回数 | ウォームアップ |
 | ---------------------------------------- | ------------------------ | -------- | -------------- |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-02T06:51:16.091Z | 3        | 1              |
+| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-06T14:14:44.313Z | 5        | 1              |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47658407031) · [6e3d8d46bf0e](https://github.com/ubugeeei-prod/vize/commit/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
 ファイル数: **1,000**.
 
 |                                                       | @vitejs/plugin-vue | @vizejs/vite-plugin | 速度比   |
 | ----------------------------------------------------- | ------------------ | ------------------- | -------- |
-| Vite ビルド                                           | 1.27s              | 473.3ms             | **2.7x** |
-| Vite dev: サーバー起動                                | 115.4ms            | 101.6ms             | 1.1x     |
-| Vite dev: 初回ロード (client)                         | 879.4ms            | 438.2ms             | 2.0x     |
-| Vite dev: 初回ロード (ssr)                            | 619.1ms            | 317.4ms             | 2.0x     |
-| Vite dev: コンポーネント編集の HMR フック             | 6.5ms              | 33.3ms              | 0.20x    |
-| Vite dev: コンポーネント編集後の再配信 (client + ssr) | 4.3ms              | 2.7ms               | 1.6x     |
-| Vite dev: 共有型編集の HMR フック                     | 3.5ms              | 26.0ms              | 0.14x    |
-| Vite dev: 共有型編集後の再配信 (client + ssr)         | 977.7ms            | 444.9ms             | 2.2x     |
+| Vite ビルド                                           | 1.31s              | 477.8ms             | **2.7x** |
+| Vite dev: サーバー起動                                | 115.6ms            | 109.6ms             | 1.1x     |
+| Vite dev: 初回ロード (client)                         | 909.2ms            | 480.6ms             | 1.9x     |
+| Vite dev: 初回ロード (ssr)                            | 632.1ms            | 317.3ms             | 2.0x     |
+| Vite dev: コンポーネント編集の HMR フック             | 6.3ms              | 22.3ms              | 0.28x    |
+| Vite dev: コンポーネント編集後の再配信 (client + ssr) | 3.9ms              | 2.6ms               | 1.5x     |
+| Vite dev: 共有型編集の HMR フック                     | 3.6ms              | 26.4ms              | 0.14x    |
+| Vite dev: 共有型編集後の再配信 (client + ssr)         | 1.01s              | 441.2ms             | 2.3x     |
 
 [詳しい計測方法と検証結果](./performance-blacksmith.md)
 

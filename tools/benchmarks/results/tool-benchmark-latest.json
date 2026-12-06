@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
   "kind": "tool-comparison",
-  "generatedAt": "2026-12-02T06:51:16.091Z",
+  "generatedAt": "2026-12-06T14:14:44.313Z",
   "commit": {
-    "sha": "70da12bb7dab271730fe5bc73c29bcc37d0edbc7",
-    "ref": "tp2-bench-finish",
+    "sha": "6e3d8d46bf0ea754bdca725b06b12c4be942c9d6",
+    "ref": "docs/refresh-benchmarks-vue-tsc-20261206",
     "repository": "ubugeeei-prod/vize",
-    "runUrl": "https://github.com/ubugeeei-prod/vize/actions/runs/46826004440"
+    "runUrl": "https://github.com/ubugeeei-prod/vize/actions/runs/47658407031"
   },
   "runner": {
     "label": "blacksmith-32vcpu-ubuntu-2404",
@@ -24,19 +24,19 @@
     "vueTsc": "Version 6.0.3",
     "verterTsc": "verter-tsc 0.0.1-beta.7",
     "golar": "Golar version 0.1.11",
-    "typescriptMapperHost": "Version 7.1.0-beta",
-    "tsrs": "Version 7.1.0-beta (tsrs 0.20.1-ts7.1.0-beta, microsoft/TypeScript@3e9236361fa9)",
-    "vueContentMapper": "4.0.0-alpha.3",
-    "typescript": null,
+    "typescriptMapperHost": "Version 7.1.1-rc",
+    "tsrs": "Version 7.1.1-rc (tsrs 7.1.0-rc.1, microsoft/TypeScript@752806420946)",
+    "vueContentMapper": "4.0.0-alpha.8",
+    "typescript": "6.0.3",
     "vue": "3.6.0-beta.10",
     "eslint": "v10.4.1",
     "prettier": "3.9.10",
     "node": "v24.14.0"
   },
   "binaries": {
-    "vize": "49dfbcda9705f9ae9d07641465a7643b9de0c509e5984d1e1c72aa4aa30d9344",
+    "vize": "9417814df48badcdb49c916370027539532143f18246e7f7153f3f93c18e1955",
     "tsgo": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
-    "vueTsc": "7f45490a56e078689e0b4ff8879f109c26c41964fe4ec25850dc2e78acc84e3c",
+    "vueTsc": "8abac3bc0ab3cec75fe48dcb893d4afb0906a76447e52fceb9294309a9d35dba",
     "verterTsc": "4b739e86911e95c30f248b9c49bbdabd8fef44a633cf56d4031c10b370bf706c",
     "golar": "a3c2ad9bd238c0d131b2f46826cdf50a819a25d2d9983bc9795f095112d535b7",
     "typescriptMapperHost": "2219f428a7e55aaf1f7ad85b9b0f0cf5078aeb76ccc9a7c6036c92d48f492ffd",
@@ -65,14 +65,14 @@
     "largeSfcBytes": 689259
   },
   "settings": {
-    "runs": 3,
+    "runs": 5,
     "warmups": 1,
     "tasks": ["compile", "large", "lint", "fmt", "check", "vite", "vite-dev", "nuxt", "musea"]
   },
   "commands": {
-    "workflowDispatch": "gh workflow run 03-tool-comparison.yml --ref <branch> -f file_count=15000 -f check_file_count=500 -f vite_file_count=1000 -f nuxt_file_count=500 -f musea_file_count=240 -f large_blocks=900 -f runs=3 -f warmups=1 -f commit_results=true",
+    "workflowDispatch": "gh workflow run 03-tool-comparison.yml --ref <branch> -f file_count=15000 -f check_file_count=500 -f vite_file_count=1000 -f nuxt_file_count=500 -f musea_file_count=240 -f large_blocks=900 -f runs=5 -f warmups=1 -f commit_results=true",
     "generate": "node tools/benchmarks/scripts/generate.mjs 15000",
-    "benchmark": "node tools/benchmarks/scripts/compare-tools.mjs --input tools/benchmarks/scripts/__in__ --vize-bin target/release/vize --runs 3 --warmups 1 --check-file-count 500 --vite-file-count 1000 --nuxt-file-count 500 --musea-file-count 240 --large-blocks 900 --runner-label \"ubuntu-24.04\" --out tool-benchmark-summary.md --json tool-benchmark-results.json --doc performance-blacksmith.md"
+    "benchmark": "node tools/benchmarks/scripts/compare-tools.mjs --input tools/benchmarks/scripts/__in__ --vize-bin target/release/vize --runs 5 --warmups 1 --check-file-count 500 --vite-file-count 1000 --nuxt-file-count 500 --musea-file-count 240 --large-blocks 900 --runner-label \"ubuntu-24.04\" --out tool-benchmark-summary.md --json tool-benchmark-results.json --doc performance-blacksmith.md"
   },
   "fairness": [
     "All tools run on the same generated Vue SFC corpus from the same checkout and lockfile.",
@@ -81,12 +81,12 @@
     "Destructive formatter runs restore the same unformatted input before each invocation, in a work dir each formatter keeps for the whole surface. Lint and fmt therefore both run with a warm `vite.config` evaluation cache (`node_modules/.vize/config-cache`), which the first warmup run fills; neither row includes Vite config loading.",
     "SFC compile Vize max uses `compileSfcBatchWithResults` wall time so the primary number includes generated output crossing the JS/native boundary; the stats-only native `timeMs` is shown only in variant details. Explicit sequence variants run 1→max and max→1 in one Node process and measure the second call's full JavaScript wall time, including scoped pool creation.",
     "Vite build timings exclude fixture copy/setup; the Vize max lane sets `precompileBatchSize` to the benchmark file count so Blacksmith max runs one native precompile batch instead of the memory-safe default chunks.",
-    "Vite dev rows run one fresh dev server per compiler and run, each in its own Node process on a freshly written project with no `node_modules/.vite` or `.vize` cache, from the dev-server reproduction contributed for the @vitejs/plugin-vue comparison (tools/benchmarks/scripts/vite-dev-bench.mjs). The project has 1,000 components whose props type extends a type from a 200-module star barrel, and `client`, `ssr` and a component-free `worker` environment. Both sides use the benchmark package's pinned Vite, Vue and @vitejs/plugin-vue, and plugin-vue resolves the imported props type with the TypeScript that package's vue-tsc is peered with, as a user's project installs one. Every step is published with both sides, including the steps where Vize is slower; a run whose watcher misses an edit, or that serves a stale component or shared type after an edit, fails the lane; restored outputs are checked too, and the outputs carrying the shared type edit are published beside the timings.",
+    "Vite dev rows run one fresh dev server per compiler and run, each in its own Node process on a freshly written project with no `node_modules/.vite` or `.vize` cache, from the dev-server reproduction contributed for the @vitejs/plugin-vue comparison (tools/benchmarks/scripts/vite-dev-bench.ts). The project has 1,000 components whose props type extends a type from a 200-module star barrel, and `client`, `ssr` and a component-free `worker` environment. Both sides use the benchmark package's pinned Vite, Vue and @vitejs/plugin-vue, and plugin-vue resolves the imported props type with the TypeScript that package's vue-tsc is peered with, as a user's project installs one. Every step is published with both sides, including the steps where Vize is slower; a run whose watcher misses an edit, or that serves a stale component or shared type after an edit, fails the lane; restored outputs are checked too, and the outputs carrying the shared type edit are published beside the timings.",
     "Nuxt SPA build timings exclude synthetic app generation and compare `nuxt build` with Nuxt's default compiler against the same app with `@vizejs/nuxt` installed. Nuxt and Vue come from tools/benchmarks/nuxt-app/package-lock.json, resolved the way a user's app resolves them (no workspace overrides), and `@vizejs/nuxt` is this commit's build installed beside them as package files. Vue SFC compilation is roughly 2% of that build (measured on the 500-file corpus in #3426), so this row cannot be moved by making the Vue compiler faster — it is dominated by Nitro, Rollup and Nuxt's own module graph work. `tools/benchmarks/scripts/nuxt-bridge-transform.mjs` isolates the part of this surface Vize does own, the Nuxt module's per-module bridge transform.",
     "Musea rows are the one surface that does not run on the shared SFC corpus: `@vizejs/vite-plugin-musea` only does work for `.art.vue` files, so the lane generates its own pinned art corpus from `tools/benchmarks/scripts/musea-corpus.mjs`. They publish no speedup because no incumbent tool performs this work, and they measure the plugin's own `buildStart`/`load`/`transform` hooks rather than an end-to-end build — by the same reasoning as the Nuxt row above, a whole-build number would sit under the noise floor and could not move when the plugin regresses. `tools/benchmarks/scripts/musea.mjs` runs the lane on its own.",
     "Single-thread lanes are shown where useful, and the primary speedup compares the incumbent default/single-thread lane with Vize's max runner lane.",
     "Type-check rows publish their speedup against vue-tsc, the type checker Vue projects actually run. That ratio spans two TypeScript engines — vue-tsc runs the JavaScript compiler while Vize check runs native tsgo (Corsa) — so it measures the whole toolchain a reader would replace, not the Vue layer alone, and part of it is TypeScript's Go rewrite rather than anything Vize does. The per-engine-class ranking published beside it isolates the Vue layer by rating each row against the fastest row of its own engine, which is where the same-engine native checkers (verter-tsc, Golar) appear; they are reference rows and never the headline comparison, because almost nobody runs them. tools/benchmarks/scripts/check-gate.mjs publishes the same per-engine-class split with planted-diagnostic gating.",
-    "Type-check rows also run TypeScript 7.1's content-mapper hosts, `tsc --runExternalCode` and `tsrs --runExternalCode` (default and `--fast`), each with Vize's mapper and with Vue's official `@vue/content-mapper`. `tsc` and `vize check` are also measured at `--checkers` 4, 8, 16 and the runner's vCPU count, so the full matrix shows what extra parallelism costs in CPU and memory; the README lists each tool at its fastest setting and names it. The Vize mapper is this commit's `vize` package and `@vizejs/native` build, installed into the project as files; the hosts and Vue's mapper are pinned by tools/benchmarks/typecheck-hosts/package-lock.json. `vize check` keeps its own pinned tsgo, so its engine version can differ from the mapper hosts' TypeScript; both versions are listed below.",
+    "Type-check rows also run TypeScript 7.1's content-mapper hosts, `tsc --runExternalCode` and `tsrs --runExternalCode` (default and `--fast`), each with Vize's mapper and with Vue's official `@vue/content-mapper`. `tsc` and `vize check` are also measured at `--checkers` 4, 8, 16 and the runner's vCPU count, so the full matrix shows what extra parallelism costs in CPU and memory; the full snapshot lists every measured setting. The Vize mapper is this commit's `vize` package and `@vizejs/native` build, installed into the project as files; the hosts and Vue's mapper are pinned by tools/benchmarks/typecheck-hosts/package-lock.json. `vize check` keeps its own pinned tsgo, so its engine version can differ from the mapper hosts' TypeScript; both versions are listed below.",
     "Every `vize check` run starts from an empty user cache (`XDG_CACHE_HOME`). It keeps its generated project and tsgo's `--incremental` build info there, and with a reused cache a run over the unchanged project would replay the previous run's diagnostics instead of checking. Snapshots before this fix measured that replay.",
     "Every type-check row records wall time, CPU time (user+sys of the whole process tree, mapper and checker processes included, from the kernel's reaped-child accounting) and peak RSS (GNU time `%M`: the largest single process of the tree, not the sum). Cold is each row's first timed run after the planted-diagnostic preflight; it never enters the warm median."
   ],
@@ -100,57 +100,57 @@
         {
           "id": "vue-compiler-sfc-1t",
           "label": "@vue/compiler-sfc (1T)",
-          "medianMs": 15777.343,
-          "runs": [15777.343, 15786.233, 15621.743],
-          "throughput": "951 files/s"
+          "medianMs": 16762.186,
+          "runs": [16827.984, 16887.427, 16672.263, 16736.832, 16762.186],
+          "throughput": "895 files/s"
         },
         {
           "id": "vue-compiler-sfc-workers",
           "label": "@vue/compiler-sfc (32 workers)",
-          "medianMs": 5998.121,
-          "runs": [6191.541, 5998.121, 5477.535],
-          "throughput": "2.5k files/s"
+          "medianMs": 5706.49,
+          "runs": [5616.803, 5542.337, 5781.071, 5937.304, 5706.49],
+          "throughput": "2.6k files/s"
         },
         {
           "id": "vize-native-1t",
           "label": "Vize native loop (1T)",
-          "medianMs": 3223.251,
-          "runs": [3223.251, 3257.005, 3222.401],
-          "throughput": "4.7k files/s"
+          "medianMs": 3282.51,
+          "runs": [3286.005, 3272.782, 3256.003, 3282.51, 3283.259],
+          "throughput": "4.6k files/s"
         },
         {
           "id": "vize-native-max",
           "label": "Vize native batch results (max)",
-          "medianMs": 340.406,
-          "runs": [340.406, 321.896, 349.614],
-          "throughput": "44.1k files/s"
+          "medianMs": 353.368,
+          "runs": [341.768, 354.145, 355.707, 353.368, 348.948],
+          "throughput": "42.4k files/s"
         },
         {
           "id": "vize-native-core-max",
           "label": "Vize native batch stats-only (core max)",
-          "medianMs": 142.823,
-          "runs": [142.823, 145.212, 142.381],
-          "throughput": "105.0k files/s"
+          "medianMs": 146.457,
+          "runs": [145.944, 146.457, 153.03, 147.696, 144.926],
+          "throughput": "102.4k files/s"
         },
         {
           "id": "vize-native-sequence-1-max",
           "label": "Vize batch sequence (1→32T, measures 32T)",
-          "medianMs": 154.161,
-          "runs": [154.161, 150.663, 154.53],
-          "throughput": "97.3k files/s"
+          "medianMs": 156.174,
+          "runs": [156.174, 155.808, 155.832, 160.084, 157.094],
+          "throughput": "96.0k files/s"
         },
         {
           "id": "vize-native-sequence-max-1",
           "label": "Vize batch sequence (32T→1, measures 1T)",
-          "medianMs": 2359.395,
-          "runs": [2364.099, 2359.395, 2353.054],
-          "throughput": "6.4k files/s"
+          "medianMs": 2367.243,
+          "runs": [2361.546, 2374.026, 2369.766, 2367.243, 2360.859],
+          "throughput": "6.3k files/s"
         }
       ],
       "baselineId": "vue-compiler-sfc-1t",
       "vizeSingleId": "vize-native-1t",
       "vizeMaxId": "vize-native-max",
-      "primarySpeedup": 46.348604313672496,
+      "primarySpeedup": 47.43549500803695,
       "speedupBaselineId": "vue-compiler-sfc-1t",
       "speedupStatus": "ranked",
       "engineClassRanking": null
@@ -164,57 +164,57 @@
         {
           "id": "vue-compiler-sfc-1t",
           "label": "@vue/compiler-sfc (1T)",
-          "medianMs": 173.752,
-          "runs": [178.63, 169.985, 173.752],
+          "medianMs": 169.033,
+          "runs": [180.426, 179.615, 163.517, 169.033, 163.738],
           "throughput": "6 files/s"
         },
         {
           "id": "vue-compiler-sfc-workers",
           "label": "@vue/compiler-sfc (1 workers)",
-          "medianMs": 416.064,
-          "runs": [416.064, 404.863, 422.274],
+          "medianMs": 415.621,
+          "runs": [423.225, 413.32, 409.481, 418.496, 415.621],
           "throughput": "2 files/s"
         },
         {
           "id": "vize-native-1t",
           "label": "Vize native loop (1T)",
-          "medianMs": 33.973,
-          "runs": [34.414, 31.541, 33.973],
-          "throughput": "29 files/s"
+          "medianMs": 35.242,
+          "runs": [35.274, 38.182, 35.242, 32.39, 34.462],
+          "throughput": "28 files/s"
         },
         {
           "id": "vize-native-max",
           "label": "Vize native batch results (max)",
-          "medianMs": 31.421,
-          "runs": [32.03, 31.28, 31.421],
-          "throughput": "32 files/s"
+          "medianMs": 32.565,
+          "runs": [32.61, 36.997, 32.139, 32.016, 32.565],
+          "throughput": "31 files/s"
         },
         {
           "id": "vize-native-core-max",
           "label": "Vize native batch stats-only (core max)",
-          "medianMs": 26.196,
-          "runs": [26.196, 27.197, 25.938],
+          "medianMs": 26.353,
+          "runs": [26.31, 31.326, 26.172, 26.694, 26.353],
           "throughput": "38 files/s"
         },
         {
           "id": "vize-native-sequence-1-max",
           "label": "Vize batch sequence (1→32T, measures 32T)",
-          "medianMs": 28.92,
-          "runs": [28.67, 28.92, 30.094],
+          "medianMs": 28.358,
+          "runs": [28.913, 28.295, 30.036, 26.789, 28.358],
           "throughput": "35 files/s"
         },
         {
           "id": "vize-native-sequence-max-1",
           "label": "Vize batch sequence (32T→1, measures 1T)",
-          "medianMs": 26.681,
-          "runs": [29.918, 26.681, 26.277],
-          "throughput": "37 files/s"
+          "medianMs": 26.345,
+          "runs": [25.924, 26.005, 27.774, 26.345, 27.08],
+          "throughput": "38 files/s"
         }
       ],
       "baselineId": "vue-compiler-sfc-1t",
       "vizeSingleId": "vize-native-1t",
       "vizeMaxId": "vize-native-max",
-      "primarySpeedup": 5.529804907545909,
+      "primarySpeedup": 5.190634116382619,
       "speedupBaselineId": "vue-compiler-sfc-1t",
       "speedupStatus": "ranked",
       "engineClassRanking": null
@@ -230,15 +230,15 @@
           "label": "vue-tsc",
           "tool": "vue-tsc",
           "setting": "default",
-          "medianMs": 2753.368,
-          "runs": [2797.14, 2753.368, 2737.609],
+          "medianMs": 2902.171,
+          "runs": [2902.171, 2878.238, 2902.756, 2928.381, 2876.378],
           "throughput": "0 files/s",
-          "coldMs": 2808.673,
-          "coldCpuMs": 4580,
-          "cpuRuns": [4870, 4550, 4590],
-          "cpuMedianMs": 4590,
-          "rssRuns": [666568, 685276, 692296],
-          "rssMedianKb": 685276,
+          "coldMs": 2906.809,
+          "coldCpuMs": 4790,
+          "cpuRuns": [4860, 4750, 4780, 4850, 4790],
+          "cpuMedianMs": 4790,
+          "rssRuns": [687392, 693612, 679424, 684516, 676976],
+          "rssMedianKb": 684516,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -254,15 +254,15 @@
           "label": "verter-tsc",
           "tool": "verter-tsc",
           "setting": "default",
-          "medianMs": 1948.886,
-          "runs": [1948.886, 2000.601, 1942.107],
+          "medianMs": 1977.945,
+          "runs": [1964.754, 1975.794, 1977.945, 1982.026, 1999.653],
           "throughput": "1 files/s",
-          "coldMs": 2004.995,
-          "coldCpuMs": 1230,
-          "cpuRuns": [1200, 1230, 1200],
-          "cpuMedianMs": 1200,
-          "rssRuns": [159216, 158948, 157916],
-          "rssMedianKb": 158948,
+          "coldMs": 1974.898,
+          "coldCpuMs": 1240,
+          "cpuRuns": [1230, 1250, 1200, 1210, 1240],
+          "cpuMedianMs": 1230,
+          "rssRuns": [158700, 159156, 158924, 158712, 158684],
+          "rssMedianKb": 158712,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -278,15 +278,15 @@
           "label": "Golar typecheck",
           "tool": "Golar typecheck",
           "setting": "default",
-          "medianMs": 1379.262,
-          "runs": [1373.069, 1381.921, 1379.262],
+          "medianMs": 1374.114,
+          "runs": [1374.114, 1376.638, 1369.024, 1408.69, 1360.062],
           "throughput": "1 files/s",
-          "coldMs": 1372.136,
-          "coldCpuMs": 2560,
-          "cpuRuns": [2510, 2570, 2520],
-          "cpuMedianMs": 2520,
-          "rssRuns": [672084, 659928, 650112],
-          "rssMedianKb": 659928,
+          "coldMs": 1379.171,
+          "coldCpuMs": 2470,
+          "cpuRuns": [2470, 2490, 2560, 2510, 2530],
+          "cpuMedianMs": 2510,
+          "rssRuns": [692036, 669688, 662880, 670004, 640336],
+          "rssMedianKb": 669688,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -302,15 +302,15 @@
           "label": "Golar (lint+check)",
           "tool": "Golar (lint+check)",
           "setting": "default",
-          "medianMs": 1362.338,
-          "runs": [1357.972, 1362.338, 1375.819],
+          "medianMs": 1385.042,
+          "runs": [1385.042, 1357.484, 1373.516, 1390.622, 1392.639],
           "throughput": "1 files/s",
-          "coldMs": 1351.183,
-          "coldCpuMs": 2480,
-          "cpuRuns": [2450, 2490, 2620],
-          "cpuMedianMs": 2490,
-          "rssRuns": [663652, 657656, 674184],
-          "rssMedianKb": 663652,
+          "coldMs": 1387.718,
+          "coldCpuMs": 2500,
+          "cpuRuns": [2620, 2410, 2520, 2500, 2660],
+          "cpuMedianMs": 2520,
+          "rssRuns": [660912, 675620, 660920, 681992, 669568],
+          "rssMedianKb": 669568,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -326,15 +326,15 @@
           "label": "Vize check (1T)",
           "tool": "vize check",
           "setting": "--servers 1, RAYON_NUM_THREADS=1",
-          "medianMs": 422.593,
-          "runs": [422.593, 431.892, 421.517],
+          "medianMs": 430.05,
+          "runs": [438.272, 427.144, 435.067, 430.05, 425.891],
           "throughput": "2 files/s",
-          "coldMs": 418.175,
+          "coldMs": 439.154,
           "coldCpuMs": 610,
-          "cpuRuns": [610, 610, 620],
+          "cpuRuns": [620, 610, 630, 610, 590],
           "cpuMedianMs": 610,
-          "rssRuns": [147968, 148736, 147968],
-          "rssMedianKb": 147968,
+          "rssRuns": [148224, 148992, 146688, 147200, 150784],
+          "rssMedianKb": 148224,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -350,15 +350,15 @@
           "label": "Vize check (max)",
           "tool": "vize check",
           "setting": "auto servers",
-          "medianMs": 429.149,
-          "runs": [429.149, 420.445, 440.212],
+          "medianMs": 435.25,
+          "runs": [419.501, 445.633, 436.561, 427.286, 435.25],
           "throughput": "2 files/s",
-          "coldMs": 443.771,
-          "coldCpuMs": 650,
-          "cpuRuns": [620, 620, 640],
-          "cpuMedianMs": 620,
-          "rssRuns": [148992, 147712, 148480],
-          "rssMedianKb": 148480,
+          "coldMs": 420.009,
+          "coldCpuMs": 620,
+          "cpuRuns": [620, 630, 680, 680, 640],
+          "cpuMedianMs": 640,
+          "rssRuns": [147200, 149760, 145664, 148224, 147712],
+          "rssMedianKb": 147712,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -374,15 +374,15 @@
           "label": "Vize check (--checkers 4)",
           "tool": "vize check",
           "setting": "--checkers 4",
-          "medianMs": 428.281,
-          "runs": [428.281, 431.552, 424],
+          "medianMs": 427.328,
+          "runs": [427.328, 422.195, 427.701, 430.423, 422.948],
           "throughput": "2 files/s",
-          "coldMs": 435.562,
-          "coldCpuMs": 680,
-          "cpuRuns": [640, 610, 630],
-          "cpuMedianMs": 630,
-          "rssRuns": [146432, 149504, 146688],
-          "rssMedianKb": 146688,
+          "coldMs": 425.182,
+          "coldCpuMs": 620,
+          "cpuRuns": [620, 620, 620, 630, 600],
+          "cpuMedianMs": 620,
+          "rssRuns": [145920, 145920, 146432, 146944, 150272],
+          "rssMedianKb": 146432,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -398,15 +398,15 @@
           "label": "Vize check (--checkers 8)",
           "tool": "vize check",
           "setting": "--checkers 8",
-          "medianMs": 424.753,
-          "runs": [420.994, 429.719, 424.753],
+          "medianMs": 436.204,
+          "runs": [430.175, 428.85, 453.086, 441.813, 436.204],
           "throughput": "2 files/s",
-          "coldMs": 423.385,
-          "coldCpuMs": 590,
-          "cpuRuns": [610, 660, 630],
-          "cpuMedianMs": 630,
-          "rssRuns": [147712, 146944, 147968],
-          "rssMedianKb": 147712,
+          "coldMs": 419.755,
+          "coldCpuMs": 610,
+          "cpuRuns": [680, 630, 670, 630, 680],
+          "cpuMedianMs": 670,
+          "rssRuns": [146688, 147200, 147968, 149760, 148736],
+          "rssMedianKb": 147968,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -422,15 +422,15 @@
           "label": "Vize check (--checkers 16)",
           "tool": "vize check",
           "setting": "--checkers 16",
-          "medianMs": 437.499,
-          "runs": [423.444, 441.983, 437.499],
+          "medianMs": 431.503,
+          "runs": [429.889, 423.181, 438.424, 435.571, 431.503],
           "throughput": "2 files/s",
-          "coldMs": 421.05,
-          "coldCpuMs": 640,
-          "cpuRuns": [630, 660, 630],
+          "coldMs": 435.831,
+          "coldCpuMs": 650,
+          "cpuRuns": [620, 640, 640, 610, 630],
           "cpuMedianMs": 630,
-          "rssRuns": [150784, 152832, 152832],
-          "rssMedianKb": 152832,
+          "rssRuns": [150784, 151552, 152832, 152576, 152320],
+          "rssMedianKb": 152320,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -446,15 +446,15 @@
           "label": "Vize check (--checkers 32)",
           "tool": "vize check",
           "setting": "--checkers 32",
-          "medianMs": 428.327,
-          "runs": [436.276, 428.327, 423.404],
+          "medianMs": 435.05,
+          "runs": [433.512, 435.05, 435.754, 435.629, 426.221],
           "throughput": "2 files/s",
-          "coldMs": 431.292,
-          "coldCpuMs": 640,
-          "cpuRuns": [660, 650, 700],
+          "coldMs": 421.331,
+          "coldCpuMs": 690,
+          "cpuRuns": [660, 660, 670, 660, 640],
           "cpuMedianMs": 660,
-          "rssRuns": [161536, 161024, 157184],
-          "rssMedianKb": 161024,
+          "rssRuns": [158464, 160512, 160256, 158720, 160512],
+          "rssMedianKb": 160256,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -470,15 +470,15 @@
           "label": "tsc + Vize mapper",
           "tool": "tsc + Vize mapper",
           "setting": "default",
-          "medianMs": 456.783,
-          "runs": [449.724, 462.073, 456.783],
-          "throughput": "2 files/s",
-          "coldMs": 452.336,
-          "coldCpuMs": 660,
-          "cpuRuns": [690, 690, 630],
-          "cpuMedianMs": 690,
-          "rssRuns": [122624, 115456, 125952],
-          "rssMedianKb": 122624,
+          "medianMs": 325.353,
+          "runs": [325.353, 321.124, 321.307, 325.481, 328.435],
+          "throughput": "3 files/s",
+          "coldMs": 321.213,
+          "coldCpuMs": 500,
+          "cpuRuns": [530, 480, 500, 500, 530],
+          "cpuMedianMs": 500,
+          "rssRuns": [116736, 118016, 119040, 112384, 112896],
+          "rssMedianKb": 116736,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -494,15 +494,15 @@
           "label": "tsc + Vize mapper (--checkers 4)",
           "tool": "tsc + Vize mapper",
           "setting": "--checkers 4",
-          "medianMs": 448.467,
-          "runs": [445.062, 454.563, 448.467],
-          "throughput": "2 files/s",
-          "coldMs": 447.67,
-          "coldCpuMs": 620,
-          "cpuRuns": [610, 630, 630],
-          "cpuMedianMs": 630,
-          "rssRuns": [124928, 125184, 125440],
-          "rssMedianKb": 125184,
+          "medianMs": 321.065,
+          "runs": [327.001, 321.065, 316.378, 323.646, 317.018],
+          "throughput": "3 files/s",
+          "coldMs": 328.091,
+          "coldCpuMs": 520,
+          "cpuRuns": [510, 520, 490, 550, 470],
+          "cpuMedianMs": 510,
+          "rssRuns": [118784, 113408, 118016, 112896, 119552],
+          "rssMedianKb": 118016,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -518,15 +518,15 @@
           "label": "tsc + Vize mapper (--checkers 8)",
           "tool": "tsc + Vize mapper",
           "setting": "--checkers 8",
-          "medianMs": 461.831,
-          "runs": [461.831, 461.915, 456.549],
-          "throughput": "2 files/s",
-          "coldMs": 455.031,
-          "coldCpuMs": 650,
-          "cpuRuns": [660, 700, 660],
-          "cpuMedianMs": 660,
-          "rssRuns": [122880, 123904, 126720],
-          "rssMedianKb": 123904,
+          "medianMs": 323.101,
+          "runs": [317.089, 322.882, 326.028, 323.101, 329.067],
+          "throughput": "3 files/s",
+          "coldMs": 315.522,
+          "coldCpuMs": 480,
+          "cpuRuns": [500, 500, 530, 480, 510],
+          "cpuMedianMs": 500,
+          "rssRuns": [116224, 119552, 115200, 112640, 120832],
+          "rssMedianKb": 116224,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -542,15 +542,15 @@
           "label": "tsc + Vize mapper (--checkers 16)",
           "tool": "tsc + Vize mapper",
           "setting": "--checkers 16",
-          "medianMs": 456.249,
-          "runs": [456.249, 444.137, 458.735],
-          "throughput": "2 files/s",
-          "coldMs": 457.99,
-          "coldCpuMs": 680,
-          "cpuRuns": [630, 620, 700],
-          "cpuMedianMs": 630,
-          "rssRuns": [130816, 130048, 127232],
-          "rssMedianKb": 130048,
+          "medianMs": 326.875,
+          "runs": [328.615, 317.839, 330.725, 315.525, 326.875],
+          "throughput": "3 files/s",
+          "coldMs": 326.264,
+          "coldCpuMs": 520,
+          "cpuRuns": [520, 510, 530, 500, 510],
+          "cpuMedianMs": 510,
+          "rssRuns": [121856, 122624, 118016, 119808, 115200],
+          "rssMedianKb": 119808,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -566,15 +566,15 @@
           "label": "tsc + Vize mapper (--checkers 32)",
           "tool": "tsc + Vize mapper",
           "setting": "--checkers 32",
-          "medianMs": 452.256,
-          "runs": [445.877, 452.256, 457.574],
-          "throughput": "2 files/s",
-          "coldMs": 450.907,
-          "coldCpuMs": 660,
-          "cpuRuns": [670, 720, 720],
-          "cpuMedianMs": 720,
-          "rssRuns": [135424, 134400, 132352],
-          "rssMedianKb": 134400,
+          "medianMs": 326.63,
+          "runs": [320.319, 322.36, 328.456, 326.63, 329.26],
+          "throughput": "3 files/s",
+          "coldMs": 326.869,
+          "coldCpuMs": 550,
+          "cpuRuns": [530, 590, 540, 500, 560],
+          "cpuMedianMs": 540,
+          "rssRuns": [123648, 126720, 125184, 119296, 125696],
+          "rssMedianKb": 125184,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -590,15 +590,15 @@
           "label": "tsc + Vue mapper",
           "tool": "tsc + Vue mapper",
           "setting": "default",
-          "medianMs": 8279.418,
-          "runs": [7814.471, 8339.625, 8279.418],
+          "medianMs": 8411.107,
+          "runs": [8381.39, 8336.84, 8484.978, 8411.107, 8434.673],
           "throughput": "0 files/s",
-          "coldMs": 7758.328,
-          "coldCpuMs": 8780,
-          "cpuRuns": [8810, 9340, 9360],
-          "cpuMedianMs": 9340,
-          "rssRuns": [381464, 378916, 404140],
-          "rssMedianKb": 381464,
+          "coldMs": 8231.789,
+          "coldCpuMs": 9300,
+          "cpuRuns": [9400, 9320, 9480, 9370, 9400],
+          "cpuMedianMs": 9400,
+          "rssRuns": [388820, 391152, 388520, 395008, 390064],
+          "rssMedianKb": 390064,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -614,15 +614,15 @@
           "label": "tsc + Vue mapper (--checkers 4)",
           "tool": "tsc + Vue mapper",
           "setting": "--checkers 4",
-          "medianMs": 8295.808,
-          "runs": [7942.188, 8295.808, 8368.22],
+          "medianMs": 8375.872,
+          "runs": [7858.838, 8375.872, 8534.961, 7988.419, 8458.03],
           "throughput": "0 files/s",
-          "coldMs": 8052.855,
-          "coldCpuMs": 9140,
-          "cpuRuns": [8920, 9310, 9420],
-          "cpuMedianMs": 9310,
-          "rssRuns": [388820, 383776, 386956],
-          "rssMedianKb": 386956,
+          "coldMs": 7876.103,
+          "coldCpuMs": 8920,
+          "cpuRuns": [8880, 9420, 9560, 9050, 9500],
+          "cpuMedianMs": 9420,
+          "rssRuns": [385532, 392712, 389760, 388736, 387964],
+          "rssMedianKb": 388736,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -638,15 +638,15 @@
           "label": "tsc + Vue mapper (--checkers 8)",
           "tool": "tsc + Vue mapper",
           "setting": "--checkers 8",
-          "medianMs": 8362.137,
-          "runs": [8362.137, 8346.409, 8403.105],
+          "medianMs": 8101.769,
+          "runs": [8472.355, 7911.987, 7975.389, 8402.085, 8101.769],
           "throughput": "0 files/s",
-          "coldMs": 8318.188,
-          "coldCpuMs": 9350,
-          "cpuRuns": [9360, 9370, 9480],
-          "cpuMedianMs": 9370,
-          "rssRuns": [386224, 388260, 402564],
-          "rssMedianKb": 388260,
+          "coldMs": 8035.643,
+          "coldCpuMs": 9120,
+          "cpuRuns": [9490, 8930, 9050, 9430, 9140],
+          "cpuMedianMs": 9140,
+          "rssRuns": [393804, 414124, 400692, 389732, 394376],
+          "rssMedianKb": 394376,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -662,15 +662,15 @@
           "label": "tsc + Vue mapper (--checkers 16)",
           "tool": "tsc + Vue mapper",
           "setting": "--checkers 16",
-          "medianMs": 7959.314,
-          "runs": [7859.673, 8347.448, 7959.314],
+          "medianMs": 8123.625,
+          "runs": [8123.625, 7897.183, 8584.329, 8092.191, 8391.928],
           "throughput": "0 files/s",
-          "coldMs": 8321.109,
+          "coldMs": 8443.402,
           "coldCpuMs": 9430,
-          "cpuRuns": [8860, 9390, 8920],
-          "cpuMedianMs": 8920,
-          "rssRuns": [385568, 393248, 392324],
-          "rssMedianKb": 392324,
+          "cpuRuns": [9180, 8950, 9640, 9130, 9400],
+          "cpuMedianMs": 9180,
+          "rssRuns": [393804, 390408, 391820, 387076, 388556],
+          "rssMedianKb": 390408,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -686,15 +686,15 @@
           "label": "tsc + Vue mapper (--checkers 32)",
           "tool": "tsc + Vue mapper",
           "setting": "--checkers 32",
-          "medianMs": 7978.062,
-          "runs": [8335.596, 7903.055, 7978.062],
+          "medianMs": 8415.351,
+          "runs": [8415.351, 8422.092, 8410.46, 8441.573, 8349.246],
           "throughput": "0 files/s",
-          "coldMs": 8052.526,
-          "coldCpuMs": 9110,
-          "cpuRuns": [9450, 9030, 8950],
-          "cpuMedianMs": 9030,
-          "rssRuns": [383976, 386044, 386648],
-          "rssMedianKb": 386044,
+          "coldMs": 8436.504,
+          "coldCpuMs": 9530,
+          "cpuRuns": [9510, 9550, 9420, 9450, 9380],
+          "cpuMedianMs": 9450,
+          "rssRuns": [395408, 392020, 387672, 390856, 389896],
+          "rssMedianKb": 390856,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -710,15 +710,15 @@
           "label": "tsrs + Vize mapper",
           "tool": "tsrs + Vize mapper",
           "setting": "default",
-          "medianMs": 266.949,
-          "runs": [270.782, 266.949, 257.78],
+          "medianMs": 253.401,
+          "runs": [257.202, 253.401, 257.067, 247.045, 248.468],
           "throughput": "4 files/s",
-          "coldMs": 266.134,
-          "coldCpuMs": 300,
-          "cpuRuns": [290, 300, 280],
-          "cpuMedianMs": 290,
-          "rssRuns": [112148, 109956, 117652],
-          "rssMedianKb": 112148,
+          "coldMs": 255.411,
+          "coldCpuMs": 280,
+          "cpuRuns": [280, 290, 290, 270, 280],
+          "cpuMedianMs": 280,
+          "rssRuns": [103816, 106228, 100728, 102228, 102536],
+          "rssMedianKb": 102536,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -734,15 +734,15 @@
           "label": "tsrs + Vize mapper (--fast)",
           "tool": "tsrs + Vize mapper",
           "setting": "--fast",
-          "medianMs": 263.627,
-          "runs": [267.451, 260.485, 263.627],
+          "medianMs": 257.531,
+          "runs": [257.531, 262.866, 255.437, 253.67, 264.296],
           "throughput": "4 files/s",
-          "coldMs": 264.838,
-          "coldCpuMs": 310,
-          "cpuRuns": [320, 300, 300],
+          "coldMs": 252.051,
+          "coldCpuMs": 300,
+          "cpuRuns": [300, 300, 300, 310, 300],
           "cpuMedianMs": 300,
-          "rssRuns": [114224, 112060, 112564],
-          "rssMedianKb": 112564,
+          "rssRuns": [101044, 104700, 104184, 106008, 104576],
+          "rssMedianKb": 104576,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -758,15 +758,15 @@
           "label": "tsrs + Vue mapper",
           "tool": "tsrs + Vue mapper",
           "setting": "default",
-          "medianMs": 8087.373,
-          "runs": [8093.426, 8087.373, 7609.054],
+          "medianMs": 8240.948,
+          "runs": [7904.52, 8240.948, 8341.174, 8328.133, 7697.011],
           "throughput": "0 files/s",
-          "coldMs": 8119.606,
-          "coldCpuMs": 8880,
-          "cpuRuns": [8830, 8850, 8370],
-          "cpuMedianMs": 8830,
-          "rssRuns": [377284, 390556, 384552],
-          "rssMedianKb": 384552,
+          "coldMs": 8171.431,
+          "coldCpuMs": 8930,
+          "cpuRuns": [8760, 8970, 9110, 9080, 8500],
+          "cpuMedianMs": 8970,
+          "rssRuns": [396856, 391552, 384204, 392524, 387776],
+          "rssMedianKb": 391552,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -782,15 +782,15 @@
           "label": "tsrs + Vue mapper (--fast)",
           "tool": "tsrs + Vue mapper",
           "setting": "--fast",
-          "medianMs": 7978.382,
-          "runs": [7566.589, 7978.382, 8089.154],
+          "medianMs": 7869.521,
+          "runs": [7764.773, 7869.521, 7829.755, 8170.426, 8523.032],
           "throughput": "0 files/s",
-          "coldMs": 8158.916,
-          "coldCpuMs": 8920,
-          "cpuRuns": [8390, 8830, 8880],
-          "cpuMedianMs": 8830,
-          "rssRuns": [384340, 407664, 384592],
-          "rssMedianKb": 384592,
+          "coldMs": 7750.128,
+          "coldCpuMs": 8570,
+          "cpuRuns": [8580, 8710, 8640, 8950, 9300],
+          "cpuMedianMs": 8710,
+          "rssRuns": [381648, 415788, 415960, 384432, 388424],
+          "rssMedianKb": 388424,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -832,7 +832,7 @@
         "tsrs-vue-mapper": "tsrs-native",
         "tsrs-vue-mapper-fast": "tsrs-native"
       },
-      "primarySpeedup": 6.415878867246574,
+      "primarySpeedup": 6.667825387708214,
       "speedupBaselineId": "vue-tsc",
       "speedupStatus": "cross-engine",
       "engineClassRanking": [
@@ -843,7 +843,7 @@
             {
               "id": "vue-tsc",
               "label": "vue-tsc",
-              "medianMs": 2753.368,
+              "medianMs": 2902.171,
               "relativeToFastest": 1
             }
           ]
@@ -853,118 +853,118 @@
           "label": "native TypeScript engine (tsgo)",
           "rows": [
             {
-              "id": "vize-check-1t",
-              "label": "Vize check (1T)",
-              "medianMs": 422.593,
-              "relativeToFastest": 1
-            },
-            {
-              "id": "vize-check-checkers-8",
-              "label": "Vize check (--checkers 8)",
-              "medianMs": 424.753,
-              "relativeToFastest": 1.005
-            },
-            {
-              "id": "vize-check-checkers-4",
-              "label": "Vize check (--checkers 4)",
-              "medianMs": 428.281,
-              "relativeToFastest": 1.013
-            },
-            {
-              "id": "vize-check-checkers-max",
-              "label": "Vize check (--checkers 32)",
-              "medianMs": 428.327,
-              "relativeToFastest": 1.014
-            },
-            {
-              "id": "vize-check-max",
-              "label": "Vize check (max)",
-              "medianMs": 429.149,
-              "relativeToFastest": 1.016
-            },
-            {
-              "id": "vize-check-checkers-16",
-              "label": "Vize check (--checkers 16)",
-              "medianMs": 437.499,
-              "relativeToFastest": 1.035
-            },
-            {
               "id": "tsc-vize-mapper-checkers-4",
               "label": "tsc + Vize mapper (--checkers 4)",
-              "medianMs": 448.467,
-              "relativeToFastest": 1.061
-            },
-            {
-              "id": "tsc-vize-mapper-checkers-max",
-              "label": "tsc + Vize mapper (--checkers 32)",
-              "medianMs": 452.256,
-              "relativeToFastest": 1.07
-            },
-            {
-              "id": "tsc-vize-mapper-checkers-16",
-              "label": "tsc + Vize mapper (--checkers 16)",
-              "medianMs": 456.249,
-              "relativeToFastest": 1.08
-            },
-            {
-              "id": "tsc-vize-mapper",
-              "label": "tsc + Vize mapper",
-              "medianMs": 456.783,
-              "relativeToFastest": 1.081
+              "medianMs": 321.065,
+              "relativeToFastest": 1
             },
             {
               "id": "tsc-vize-mapper-checkers-8",
               "label": "tsc + Vize mapper (--checkers 8)",
-              "medianMs": 461.831,
-              "relativeToFastest": 1.093
+              "medianMs": 323.101,
+              "relativeToFastest": 1.006
             },
             {
-              "id": "golar-default",
-              "label": "Golar (lint+check)",
-              "medianMs": 1362.338,
-              "relativeToFastest": 3.224
+              "id": "tsc-vize-mapper",
+              "label": "tsc + Vize mapper",
+              "medianMs": 325.353,
+              "relativeToFastest": 1.013
+            },
+            {
+              "id": "tsc-vize-mapper-checkers-max",
+              "label": "tsc + Vize mapper (--checkers 32)",
+              "medianMs": 326.63,
+              "relativeToFastest": 1.017
+            },
+            {
+              "id": "tsc-vize-mapper-checkers-16",
+              "label": "tsc + Vize mapper (--checkers 16)",
+              "medianMs": 326.875,
+              "relativeToFastest": 1.018
+            },
+            {
+              "id": "vize-check-checkers-4",
+              "label": "Vize check (--checkers 4)",
+              "medianMs": 427.328,
+              "relativeToFastest": 1.331
+            },
+            {
+              "id": "vize-check-1t",
+              "label": "Vize check (1T)",
+              "medianMs": 430.05,
+              "relativeToFastest": 1.339
+            },
+            {
+              "id": "vize-check-checkers-16",
+              "label": "Vize check (--checkers 16)",
+              "medianMs": 431.503,
+              "relativeToFastest": 1.344
+            },
+            {
+              "id": "vize-check-checkers-max",
+              "label": "Vize check (--checkers 32)",
+              "medianMs": 435.05,
+              "relativeToFastest": 1.355
+            },
+            {
+              "id": "vize-check-max",
+              "label": "Vize check (max)",
+              "medianMs": 435.25,
+              "relativeToFastest": 1.356
+            },
+            {
+              "id": "vize-check-checkers-8",
+              "label": "Vize check (--checkers 8)",
+              "medianMs": 436.204,
+              "relativeToFastest": 1.359
             },
             {
               "id": "golar-typecheck",
               "label": "Golar typecheck",
-              "medianMs": 1379.262,
-              "relativeToFastest": 3.264
+              "medianMs": 1374.114,
+              "relativeToFastest": 4.28
+            },
+            {
+              "id": "golar-default",
+              "label": "Golar (lint+check)",
+              "medianMs": 1385.042,
+              "relativeToFastest": 4.314
             },
             {
               "id": "verter-tsc",
               "label": "verter-tsc",
-              "medianMs": 1948.886,
-              "relativeToFastest": 4.612
-            },
-            {
-              "id": "tsc-vue-mapper-checkers-16",
-              "label": "tsc + Vue mapper (--checkers 16)",
-              "medianMs": 7959.314,
-              "relativeToFastest": 18.834
-            },
-            {
-              "id": "tsc-vue-mapper-checkers-max",
-              "label": "tsc + Vue mapper (--checkers 32)",
-              "medianMs": 7978.062,
-              "relativeToFastest": 18.879
-            },
-            {
-              "id": "tsc-vue-mapper",
-              "label": "tsc + Vue mapper",
-              "medianMs": 8279.418,
-              "relativeToFastest": 19.592
-            },
-            {
-              "id": "tsc-vue-mapper-checkers-4",
-              "label": "tsc + Vue mapper (--checkers 4)",
-              "medianMs": 8295.808,
-              "relativeToFastest": 19.631
+              "medianMs": 1977.945,
+              "relativeToFastest": 6.161
             },
             {
               "id": "tsc-vue-mapper-checkers-8",
               "label": "tsc + Vue mapper (--checkers 8)",
-              "medianMs": 8362.137,
-              "relativeToFastest": 19.788
+              "medianMs": 8101.769,
+              "relativeToFastest": 25.234
+            },
+            {
+              "id": "tsc-vue-mapper-checkers-16",
+              "label": "tsc + Vue mapper (--checkers 16)",
+              "medianMs": 8123.625,
+              "relativeToFastest": 25.302
+            },
+            {
+              "id": "tsc-vue-mapper-checkers-4",
+              "label": "tsc + Vue mapper (--checkers 4)",
+              "medianMs": 8375.872,
+              "relativeToFastest": 26.088
+            },
+            {
+              "id": "tsc-vue-mapper",
+              "label": "tsc + Vue mapper",
+              "medianMs": 8411.107,
+              "relativeToFastest": 26.198
+            },
+            {
+              "id": "tsc-vue-mapper-checkers-max",
+              "label": "tsc + Vue mapper (--checkers 32)",
+              "medianMs": 8415.351,
+              "relativeToFastest": 26.211
             }
           ]
         },
@@ -973,28 +973,28 @@
           "label": "native TypeScript port (tsrs)",
           "rows": [
             {
-              "id": "tsrs-vize-mapper-fast",
-              "label": "tsrs + Vize mapper (--fast)",
-              "medianMs": 263.627,
+              "id": "tsrs-vize-mapper",
+              "label": "tsrs + Vize mapper",
+              "medianMs": 253.401,
               "relativeToFastest": 1
             },
             {
-              "id": "tsrs-vize-mapper",
-              "label": "tsrs + Vize mapper",
-              "medianMs": 266.949,
-              "relativeToFastest": 1.013
+              "id": "tsrs-vize-mapper-fast",
+              "label": "tsrs + Vize mapper (--fast)",
+              "medianMs": 257.531,
+              "relativeToFastest": 1.016
             },
             {
               "id": "tsrs-vue-mapper-fast",
               "label": "tsrs + Vue mapper (--fast)",
-              "medianMs": 7978.382,
-              "relativeToFastest": 30.264
+              "medianMs": 7869.521,
+              "relativeToFastest": 31.056
             },
             {
               "id": "tsrs-vue-mapper",
               "label": "tsrs + Vue mapper",
-              "medianMs": 8087.373,
-              "relativeToFastest": 30.677
+              "medianMs": 8240.948,
+              "relativeToFastest": 32.521
             }
           ]
         }
@@ -1009,44 +1009,44 @@
         {
           "id": "eslint-plugin-vue-1t",
           "label": "eslint-plugin-vue (1T)",
-          "medianMs": 96524.695,
-          "runs": [96524.695, 97227.316, 95509.784],
-          "throughput": "155 files/s"
+          "medianMs": 97455.5,
+          "runs": [97455.5, 98525.069, 96857.996, 97613.415, 97013.002],
+          "throughput": "154 files/s"
         },
         {
           "id": "eslint-plugin-vue-workers",
           "label": "eslint-plugin-vue (32 workers)",
-          "medianMs": 25142.754,
-          "runs": [24648.482, 25142.754, 25283.015],
-          "throughput": "597 files/s"
+          "medianMs": 25261.333,
+          "runs": [25044.262, 26845.747, 25261.333, 25541.704, 24814.918],
+          "throughput": "594 files/s"
         },
         {
           "id": "vize-lint-1t",
           "label": "Vize lint (1T)",
-          "medianMs": 6174.469,
-          "runs": [6174.469, 6161.621, 6208.448],
+          "medianMs": 6283.433,
+          "runs": [6283.433, 6246.865, 6332.425, 6240.961, 6297.73],
           "throughput": "2.4k files/s",
-          "coldMs": 6344.24,
-          "coldCpuMs": 6380,
-          "cpuRuns": [6130, 6130, 6150],
-          "cpuMedianMs": 6130
+          "coldMs": 6415.192,
+          "coldCpuMs": 6510,
+          "cpuRuns": [6240, 6200, 6270, 6200, 6240],
+          "cpuMedianMs": 6240
         },
         {
           "id": "vize-lint-max",
           "label": "Vize lint (max)",
-          "medianMs": 440.903,
-          "runs": [430.427, 440.903, 451.297],
-          "throughput": "34.0k files/s",
-          "coldMs": 571.3,
-          "coldCpuMs": 9870,
-          "cpuRuns": [9650, 9670, 9680],
-          "cpuMedianMs": 9670
+          "medianMs": 454.738,
+          "runs": [441.383, 447.01, 454.738, 458.334, 464.375],
+          "throughput": "33.0k files/s",
+          "coldMs": 568.923,
+          "coldCpuMs": 10070,
+          "cpuRuns": [9900, 9950, 9900, 9950, 9910],
+          "cpuMedianMs": 9910
         }
       ],
       "baselineId": "eslint-plugin-vue-1t",
       "vizeSingleId": "vize-lint-1t",
       "vizeMaxId": "vize-lint-max",
-      "primarySpeedup": 218.92501298471547,
+      "primarySpeedup": 214.31131772581134,
       "speedupBaselineId": "eslint-plugin-vue-1t",
       "speedupStatus": "ranked",
       "engineClassRanking": null
@@ -1060,41 +1060,41 @@
         {
           "id": "prettier-cli",
           "label": "Prettier CLI",
-          "medianMs": 140110.002,
-          "runs": [139984.775, 143692.343, 140110.002],
-          "throughput": "107 files/s",
-          "coldMs": 142059.024,
-          "coldCpuMs": 175060,
-          "cpuRuns": [173300, 177670, 173860],
-          "cpuMedianMs": 173860
+          "medianMs": 145129.861,
+          "runs": [145273.233, 143529.214, 145129.861, 145358.396, 142686.398],
+          "throughput": "103 files/s",
+          "coldMs": 143264.483,
+          "coldCpuMs": 176910,
+          "cpuRuns": [180030, 177460, 179700, 180200, 175550],
+          "cpuMedianMs": 179700
         },
         {
           "id": "vize-fmt-1t",
           "label": "Vize fmt (1T)",
-          "medianMs": 3939.701,
-          "runs": [4041.136, 3939.701, 3900.58],
-          "throughput": "3.8k files/s",
-          "coldMs": 4026.8,
-          "coldCpuMs": 4060,
-          "cpuRuns": [4060, 3890, 3850],
-          "cpuMedianMs": 3890
+          "medianMs": 4037.895,
+          "runs": [4196.347, 3994.802, 4037.895, 4053.633, 4016.845],
+          "throughput": "3.7k files/s",
+          "coldMs": 4168.405,
+          "coldCpuMs": 4140,
+          "cpuRuns": [4270, 3950, 3980, 4000, 3960],
+          "cpuMedianMs": 3980
         },
         {
           "id": "vize-fmt-max",
           "label": "Vize fmt (max)",
-          "medianMs": 1047.997,
-          "runs": [1188.189, 1047.997, 1042.359],
-          "throughput": "14.3k files/s",
-          "coldMs": 1165.028,
-          "coldCpuMs": 5200,
-          "cpuRuns": [5310, 5120, 5010],
-          "cpuMedianMs": 5120
+          "medianMs": 1120.36,
+          "runs": [1243.079, 1110.32, 1097.457, 1120.36, 1121.571],
+          "throughput": "13.4k files/s",
+          "coldMs": 1241.258,
+          "coldCpuMs": 5460,
+          "cpuRuns": [5410, 5230, 5200, 5340, 5250],
+          "cpuMedianMs": 5250
         }
       ],
       "baselineId": "prettier-cli",
       "vizeSingleId": "vize-fmt-1t",
       "vizeMaxId": "vize-fmt-max",
-      "primarySpeedup": 133.69313270934936,
+      "primarySpeedup": 129.5385956299761,
       "speedupBaselineId": "prettier-cli",
       "speedupStatus": "ranked",
       "engineClassRanking": null
@@ -1110,15 +1110,15 @@
           "label": "vue-tsc",
           "tool": "vue-tsc",
           "setting": "default",
-          "medianMs": 7201.436,
-          "runs": [7216.138, 7092.732, 7201.436],
-          "throughput": "69 files/s",
-          "coldMs": 7250.23,
-          "coldCpuMs": 11090,
-          "cpuRuns": [11160, 11010, 11150],
-          "cpuMedianMs": 11150,
-          "rssRuns": [1276524, 1267996, 1274604],
-          "rssMedianKb": 1274604,
+          "medianMs": 7701.255,
+          "runs": [7710.303, 7668.587, 7673.107, 7805.534, 7701.255],
+          "throughput": "65 files/s",
+          "coldMs": 7704.454,
+          "coldCpuMs": 11990,
+          "cpuRuns": [11930, 11860, 11890, 12050, 11920],
+          "cpuMedianMs": 11920,
+          "rssRuns": [1337844, 1336472, 1344580, 1336432, 1338420],
+          "rssMedianKb": 1337844,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1134,15 +1134,15 @@
           "label": "verter-tsc",
           "tool": "verter-tsc",
           "setting": "default",
-          "medianMs": 5551.486,
-          "runs": [5563.743, 5531.196, 5551.486],
-          "throughput": "90 files/s",
-          "coldMs": 5557.781,
-          "coldCpuMs": 3910,
-          "cpuRuns": [3890, 3900, 3900],
-          "cpuMedianMs": 3900,
-          "rssRuns": [617448, 617304, 616796],
-          "rssMedianKb": 617304,
+          "medianMs": 5633.211,
+          "runs": [5619.502, 5616.805, 5639.743, 5662.818, 5633.211],
+          "throughput": "89 files/s",
+          "coldMs": 5630.552,
+          "coldCpuMs": 3980,
+          "cpuRuns": [3950, 3930, 3970, 3980, 3960],
+          "cpuMedianMs": 3960,
+          "rssRuns": [619900, 620308, 620320, 619288, 619116],
+          "rssMedianKb": 619900,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1158,15 +1158,15 @@
           "label": "Golar typecheck",
           "tool": "Golar typecheck",
           "setting": "default",
-          "medianMs": 2212.004,
-          "runs": [2212.004, 2238.956, 2202.089],
-          "throughput": "226 files/s",
-          "coldMs": 2210.979,
-          "coldCpuMs": 5850,
-          "cpuRuns": [6140, 6000, 6070],
-          "cpuMedianMs": 6070,
-          "rssRuns": [945016, 1037088, 923124],
-          "rssMedianKb": 945016,
+          "medianMs": 2266.463,
+          "runs": [2276.088, 2270.757, 2209.36, 2266.463, 2263.278],
+          "throughput": "221 files/s",
+          "coldMs": 2235.144,
+          "coldCpuMs": 6130,
+          "cpuRuns": [6110, 5860, 6040, 5990, 6080],
+          "cpuMedianMs": 6040,
+          "rssRuns": [1119780, 1142252, 927312, 965556, 909072],
+          "rssMedianKb": 965556,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1182,15 +1182,15 @@
           "label": "Golar (lint+check)",
           "tool": "Golar (lint+check)",
           "setting": "default",
-          "medianMs": 2178.386,
-          "runs": [2178.386, 2171.926, 2226.148],
-          "throughput": "230 files/s",
-          "coldMs": 2223.392,
-          "coldCpuMs": 6060,
-          "cpuRuns": [6010, 5780, 6040],
-          "cpuMedianMs": 6010,
-          "rssRuns": [925192, 932540, 1115760],
-          "rssMedianKb": 932540,
+          "medianMs": 2235.446,
+          "runs": [2239.417, 2244.887, 2235.446, 2214.84, 2231.367],
+          "throughput": "224 files/s",
+          "coldMs": 2197.188,
+          "coldCpuMs": 5910,
+          "cpuRuns": [6040, 5820, 6080, 5920, 5960],
+          "cpuMedianMs": 5960,
+          "rssRuns": [991308, 938340, 1073940, 944112, 987104],
+          "rssMedianKb": 987104,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1206,15 +1206,15 @@
           "label": "Vize check (1T)",
           "tool": "vize check",
           "setting": "--servers 1, RAYON_NUM_THREADS=1",
-          "medianMs": 626.6,
-          "runs": [626.6, 612.738, 637.297],
-          "throughput": "798 files/s",
-          "coldMs": 618.858,
-          "coldCpuMs": 3040,
-          "cpuRuns": [2980, 3010, 3170],
-          "cpuMedianMs": 3010,
-          "rssRuns": [552704, 551168, 554752],
-          "rssMedianKb": 552704,
+          "medianMs": 637.794,
+          "runs": [641.315, 631.032, 618.968, 648.253, 637.794],
+          "throughput": "784 files/s",
+          "coldMs": 629.103,
+          "coldCpuMs": 3050,
+          "cpuRuns": [3270, 2960, 2840, 3360, 2930],
+          "cpuMedianMs": 2960,
+          "rssRuns": [602604, 585216, 599284, 561152, 583168],
+          "rssMedianKb": 585216,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1230,15 +1230,15 @@
           "label": "Vize check (max)",
           "tool": "vize check",
           "setting": "auto servers",
-          "medianMs": 498.528,
-          "runs": [498.528, 499.233, 496.568],
-          "throughput": "1.0k files/s",
-          "coldMs": 497.807,
-          "coldCpuMs": 4190,
-          "cpuRuns": [4180, 4290, 4150],
-          "cpuMedianMs": 4180,
-          "rssRuns": [151552, 154112, 158208],
-          "rssMedianKb": 154112,
+          "medianMs": 507.808,
+          "runs": [500.699, 509.968, 499.224, 508.673, 507.808],
+          "throughput": "985 files/s",
+          "coldMs": 501.794,
+          "coldCpuMs": 4290,
+          "cpuRuns": [4220, 4300, 4250, 4070, 4480],
+          "cpuMedianMs": 4250,
+          "rssRuns": [156672, 150528, 150528, 156672, 154624],
+          "rssMedianKb": 154624,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1254,15 +1254,15 @@
           "label": "Vize check (--checkers 4)",
           "tool": "vize check",
           "setting": "--checkers 4",
-          "medianMs": 442.725,
-          "runs": [442.725, 452.278, 440.394],
+          "medianMs": 462.616,
+          "runs": [452.178, 465.231, 446.662, 472.637, 462.616],
           "throughput": "1.1k files/s",
-          "coldMs": 441.601,
-          "coldCpuMs": 5420,
-          "cpuRuns": [5600, 5420, 5460],
-          "cpuMedianMs": 5460,
-          "rssRuns": [179456, 173568, 185344],
-          "rssMedianKb": 179456,
+          "coldMs": 454.608,
+          "coldCpuMs": 5500,
+          "cpuRuns": [5500, 5610, 5570, 5780, 5610],
+          "cpuMedianMs": 5610,
+          "rssRuns": [180480, 187648, 186368, 185600, 179200],
+          "rssMedianKb": 185600,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1278,14 +1278,14 @@
           "label": "Vize check (--checkers 8)",
           "tool": "vize check",
           "setting": "--checkers 8",
-          "medianMs": 435.35,
-          "runs": [430.032, 451.326, 435.35],
+          "medianMs": 457.048,
+          "runs": [462.047, 458.948, 446.793, 453.237, 457.048],
           "throughput": "1.1k files/s",
-          "coldMs": 457.341,
-          "coldCpuMs": 5350,
-          "cpuRuns": [5140, 5500, 5230],
-          "cpuMedianMs": 5230,
-          "rssRuns": [277248, 265472, 267264],
+          "coldMs": 437.84,
+          "coldCpuMs": 5380,
+          "cpuRuns": [5710, 5920, 5520, 5440, 5590],
+          "cpuMedianMs": 5590,
+          "rssRuns": [264448, 267776, 273664, 260608, 267264],
           "rssMedianKb": 267264,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
@@ -1302,15 +1302,15 @@
           "label": "Vize check (--checkers 16)",
           "tool": "vize check",
           "setting": "--checkers 16",
-          "medianMs": 447.082,
-          "runs": [444.88, 456.997, 447.082],
+          "medianMs": 456.875,
+          "runs": [456.875, 454.459, 448.968, 462.828, 464.312],
           "throughput": "1.1k files/s",
-          "coldMs": 442.107,
-          "coldCpuMs": 5370,
-          "cpuRuns": [5090, 5460, 4940],
-          "cpuMedianMs": 5090,
-          "rssRuns": [451584, 456448, 454656],
-          "rssMedianKb": 454656,
+          "coldMs": 456.15,
+          "coldCpuMs": 5000,
+          "cpuRuns": [5600, 5430, 5020, 5340, 5600],
+          "cpuMedianMs": 5430,
+          "rssRuns": [426496, 466944, 463104, 453632, 464896],
+          "rssMedianKb": 463104,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1326,15 +1326,15 @@
           "label": "Vize check (--checkers 32)",
           "tool": "vize check",
           "setting": "--checkers 32",
-          "medianMs": 470.897,
-          "runs": [471.43, 467.361, 470.897],
-          "throughput": "1.1k files/s",
-          "coldMs": 463.135,
-          "coldCpuMs": 5530,
-          "cpuRuns": [5240, 5370, 5340],
-          "cpuMedianMs": 5340,
-          "rssRuns": [848384, 837888, 841984],
-          "rssMedianKb": 841984,
+          "medianMs": 499.207,
+          "runs": [484.527, 476.177, 499.207, 499.212, 507.048],
+          "throughput": "1.0k files/s",
+          "coldMs": 485.519,
+          "coldCpuMs": 5380,
+          "cpuRuns": [5640, 5380, 5280, 5670, 5920],
+          "cpuMedianMs": 5640,
+          "rssRuns": [856040, 849656, 852480, 850176, 863188],
+          "rssMedianKb": 852480,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1350,15 +1350,15 @@
           "label": "tsc + Vize mapper",
           "tool": "tsc + Vize mapper",
           "setting": "default",
-          "medianMs": 259.257,
-          "runs": [273.585, 255.302, 259.257],
+          "medianMs": 258.397,
+          "runs": [261.092, 260.171, 256.896, 257.156, 258.397],
           "throughput": "1.9k files/s",
-          "coldMs": 261.685,
-          "coldCpuMs": 2030,
-          "cpuRuns": [2040, 1920, 1850],
-          "cpuMedianMs": 1920,
-          "rssRuns": [268544, 246272, 250624],
-          "rssMedianKb": 250624,
+          "coldMs": 261.04,
+          "coldCpuMs": 1800,
+          "cpuRuns": [1870, 1900, 1850, 1880, 1840],
+          "cpuMedianMs": 1870,
+          "rssRuns": [238592, 249856, 229376, 232192, 228352],
+          "rssMedianKb": 232192,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1374,15 +1374,15 @@
           "label": "tsc + Vize mapper (--checkers 4)",
           "tool": "tsc + Vize mapper",
           "setting": "--checkers 4",
-          "medianMs": 257.497,
-          "runs": [257.497, 260.159, 257.114],
+          "medianMs": 257.614,
+          "runs": [257.614, 256.834, 259.089, 252.753, 260.474],
           "throughput": "1.9k files/s",
-          "coldMs": 262.584,
-          "coldCpuMs": 1940,
-          "cpuRuns": [1950, 1950, 2010],
-          "cpuMedianMs": 1950,
-          "rssRuns": [248576, 246528, 261376],
-          "rssMedianKb": 248576,
+          "coldMs": 272.986,
+          "coldCpuMs": 1880,
+          "cpuRuns": [1680, 1690, 1820, 1680, 1800],
+          "cpuMedianMs": 1690,
+          "rssRuns": [238336, 240384, 233728, 234752, 227072],
+          "rssMedianKb": 234752,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1398,15 +1398,15 @@
           "label": "tsc + Vize mapper (--checkers 8)",
           "tool": "tsc + Vize mapper",
           "setting": "--checkers 8",
-          "medianMs": 254.316,
-          "runs": [253.196, 259.132, 254.316],
+          "medianMs": 251.798,
+          "runs": [249.619, 257.726, 251.798, 252.16, 249.86],
           "throughput": "2.0k files/s",
-          "coldMs": 253.35,
-          "coldCpuMs": 2020,
-          "cpuRuns": [1980, 1930, 1890],
-          "cpuMedianMs": 1930,
-          "rssRuns": [256512, 258304, 261120],
-          "rssMedianKb": 258304,
+          "coldMs": 251.386,
+          "coldCpuMs": 1880,
+          "cpuRuns": [1850, 1890, 1910, 1890, 1900],
+          "cpuMedianMs": 1890,
+          "rssRuns": [238848, 236800, 234240, 235264, 237056],
+          "rssMedianKb": 236800,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1422,15 +1422,15 @@
           "label": "tsc + Vize mapper (--checkers 16)",
           "tool": "tsc + Vize mapper",
           "setting": "--checkers 16",
-          "medianMs": 255.041,
-          "runs": [255.041, 250.129, 257.801],
-          "throughput": "2.0k files/s",
-          "coldMs": 254.034,
-          "coldCpuMs": 2130,
-          "cpuRuns": [2130, 1970, 2140],
-          "cpuMedianMs": 2130,
-          "rssRuns": [278528, 277504, 273152],
-          "rssMedianKb": 277504,
+          "medianMs": 257.252,
+          "runs": [250.417, 253.175, 262.739, 262.222, 257.252],
+          "throughput": "1.9k files/s",
+          "coldMs": 252.2,
+          "coldCpuMs": 2010,
+          "cpuRuns": [1900, 2020, 1930, 2010, 1980],
+          "cpuMedianMs": 1980,
+          "rssRuns": [254208, 251136, 253184, 257280, 258816],
+          "rssMedianKb": 254208,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1446,15 +1446,15 @@
           "label": "tsc + Vize mapper (--checkers 32)",
           "tool": "tsc + Vize mapper",
           "setting": "--checkers 32",
-          "medianMs": 268.42,
-          "runs": [269.859, 268.42, 267.08],
+          "medianMs": 263.283,
+          "runs": [257.225, 263.283, 265.466, 268.929, 259.563],
           "throughput": "1.9k files/s",
-          "coldMs": 266.372,
-          "coldCpuMs": 2410,
-          "cpuRuns": [2430, 2510, 2450],
-          "cpuMedianMs": 2450,
-          "rssRuns": [312832, 323840, 320512],
-          "rssMedianKb": 320512,
+          "coldMs": 256.07,
+          "coldCpuMs": 2010,
+          "cpuRuns": [2040, 2190, 2050, 2240, 2190],
+          "cpuMedianMs": 2190,
+          "rssRuns": [279552, 278016, 278528, 277504, 279040],
+          "rssMedianKb": 278528,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1470,15 +1470,15 @@
           "label": "tsc + Vue mapper",
           "tool": "tsc + Vue mapper",
           "setting": "default",
-          "medianMs": 2833.675,
-          "runs": [2830.305, 2866.373, 2833.675],
-          "throughput": "176 files/s",
-          "coldMs": 2830.02,
-          "coldCpuMs": 6900,
-          "cpuRuns": [6440, 6840, 6530],
+          "medianMs": 2899.955,
+          "runs": [2865.86, 2899.955, 2868.54, 2905.554, 2922.249],
+          "throughput": "172 files/s",
+          "coldMs": 2896.155,
+          "coldCpuMs": 6510,
+          "cpuRuns": [6560, 6530, 6510, 6420, 6530],
           "cpuMedianMs": 6530,
-          "rssRuns": [555092, 546120, 543800],
-          "rssMedianKb": 546120,
+          "rssRuns": [561296, 545288, 545196, 544568, 538856],
+          "rssMedianKb": 545196,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1494,15 +1494,15 @@
           "label": "tsc + Vue mapper (--checkers 4)",
           "tool": "tsc + Vue mapper",
           "setting": "--checkers 4",
-          "medianMs": 2855.442,
-          "runs": [2855.442, 2857.477, 2850.531],
-          "throughput": "175 files/s",
-          "coldMs": 2859.656,
-          "coldCpuMs": 6540,
-          "cpuRuns": [6490, 6520, 6630],
+          "medianMs": 2874.148,
+          "runs": [2873.62, 2874.148, 2863.971, 2918.755, 2928.175],
+          "throughput": "174 files/s",
+          "coldMs": 2872.878,
+          "coldCpuMs": 6350,
+          "cpuRuns": [6320, 6320, 6520, 6520, 6530],
           "cpuMedianMs": 6520,
-          "rssRuns": [542140, 545672, 543208],
-          "rssMedianKb": 543208,
+          "rssRuns": [550772, 555728, 541960, 548532, 558108],
+          "rssMedianKb": 550772,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1518,15 +1518,15 @@
           "label": "tsc + Vue mapper (--checkers 8)",
           "tool": "tsc + Vue mapper",
           "setting": "--checkers 8",
-          "medianMs": 2748.12,
-          "runs": [2741.321, 2748.12, 2770.07],
-          "throughput": "182 files/s",
-          "coldMs": 2777.356,
-          "coldCpuMs": 7190,
-          "cpuRuns": [7080, 7150, 7330],
-          "cpuMedianMs": 7150,
-          "rssRuns": [547192, 537608, 539760],
-          "rssMedianKb": 539760,
+          "medianMs": 2827.933,
+          "runs": [2745.637, 2777.342, 2827.933, 2843.884, 2849.87],
+          "throughput": "177 files/s",
+          "coldMs": 2879.889,
+          "coldCpuMs": 6630,
+          "cpuRuns": [6600, 6780, 6920, 6660, 6710],
+          "cpuMedianMs": 6710,
+          "rssRuns": [546908, 557880, 537012, 541340, 541808],
+          "rssMedianKb": 541808,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1542,15 +1542,15 @@
           "label": "tsc + Vue mapper (--checkers 16)",
           "tool": "tsc + Vue mapper",
           "setting": "--checkers 16",
-          "medianMs": 2694.823,
-          "runs": [2720.277, 2681.871, 2694.823],
-          "throughput": "186 files/s",
-          "coldMs": 2692.543,
-          "coldCpuMs": 7800,
-          "cpuRuns": [7620, 7740, 7430],
-          "cpuMedianMs": 7620,
-          "rssRuns": [551628, 565900, 555248],
-          "rssMedianKb": 555248,
+          "medianMs": 2789.767,
+          "runs": [2791.409, 2699.274, 2806.035, 2789.767, 2767.352],
+          "throughput": "179 files/s",
+          "coldMs": 2748.431,
+          "coldCpuMs": 7260,
+          "cpuRuns": [7150, 7110, 7280, 7380, 7310],
+          "cpuMedianMs": 7280,
+          "rssRuns": [544604, 541836, 551872, 550588, 542688],
+          "rssMedianKb": 544604,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1566,15 +1566,15 @@
           "label": "tsc + Vue mapper (--checkers 32)",
           "tool": "tsc + Vue mapper",
           "setting": "--checkers 32",
-          "medianMs": 2701.382,
-          "runs": [2701.382, 2668.602, 2740.862],
-          "throughput": "185 files/s",
-          "coldMs": 2705.535,
-          "coldCpuMs": 9210,
-          "cpuRuns": [9750, 9740, 9810],
-          "cpuMedianMs": 9750,
-          "rssRuns": [699392, 711024, 722892],
-          "rssMedianKb": 711024,
+          "medianMs": 2764.1,
+          "runs": [2783.354, 2734.1, 2762.652, 2790.594, 2764.1],
+          "throughput": "181 files/s",
+          "coldMs": 2804.212,
+          "coldCpuMs": 8960,
+          "cpuRuns": [8560, 8680, 8920, 8600, 8870],
+          "cpuMedianMs": 8680,
+          "rssRuns": [634368, 593152, 637696, 636636, 637952],
+          "rssMedianKb": 636636,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1590,15 +1590,15 @@
           "label": "tsrs + Vize mapper",
           "tool": "tsrs + Vize mapper",
           "setting": "default",
-          "medianMs": 217.109,
-          "runs": [217.109, 214.111, 226.13],
-          "throughput": "2.3k files/s",
-          "coldMs": 214.289,
-          "coldCpuMs": 700,
-          "cpuRuns": [680, 680, 680],
-          "cpuMedianMs": 680,
-          "rssRuns": [197636, 195844, 195208],
-          "rssMedianKb": 195844,
+          "medianMs": 225.293,
+          "runs": [225.293, 224.933, 233.655, 229.977, 223.801],
+          "throughput": "2.2k files/s",
+          "coldMs": 228.967,
+          "coldCpuMs": 730,
+          "cpuRuns": [730, 720, 720, 710, 710],
+          "cpuMedianMs": 720,
+          "rssRuns": [179580, 181000, 177292, 176976, 179804],
+          "rssMedianKb": 179580,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1614,15 +1614,15 @@
           "label": "tsrs + Vize mapper (--fast)",
           "tool": "tsrs + Vize mapper",
           "setting": "--fast",
-          "medianMs": 211.895,
-          "runs": [211.895, 205.276, 220.919],
-          "throughput": "2.4k files/s",
-          "coldMs": 209.911,
-          "coldCpuMs": 750,
-          "cpuRuns": [760, 760, 770],
-          "cpuMedianMs": 760,
-          "rssRuns": [204652, 205512, 206136],
-          "rssMedianKb": 205512,
+          "medianMs": 223.727,
+          "runs": [223.673, 216.993, 225.728, 223.727, 231.524],
+          "throughput": "2.2k files/s",
+          "coldMs": 223.06,
+          "coldCpuMs": 790,
+          "cpuRuns": [790, 800, 780, 800, 810],
+          "cpuMedianMs": 800,
+          "rssRuns": [180992, 180028, 181100, 182304, 185068],
+          "rssMedianKb": 181100,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1638,15 +1638,15 @@
           "label": "tsrs + Vue mapper",
           "tool": "tsrs + Vue mapper",
           "setting": "default",
-          "medianMs": 2683.422,
-          "runs": [2701.902, 2637.671, 2683.422],
-          "throughput": "186 files/s",
-          "coldMs": 2612.888,
-          "coldCpuMs": 4260,
-          "cpuRuns": [4480, 4380, 4400],
-          "cpuMedianMs": 4400,
-          "rssRuns": [535908, 546740, 533384],
-          "rssMedianKb": 535908,
+          "medianMs": 2790.891,
+          "runs": [2817.014, 2819.067, 2790.891, 2751.166, 2773.058],
+          "throughput": "179 files/s",
+          "coldMs": 2761.843,
+          "coldCpuMs": 4530,
+          "cpuRuns": [4650, 4680, 4650, 4580, 4560],
+          "cpuMedianMs": 4650,
+          "rssRuns": [539336, 539204, 543416, 543772, 542116],
+          "rssMedianKb": 542116,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1662,15 +1662,15 @@
           "label": "tsrs + Vue mapper (--fast)",
           "tool": "tsrs + Vue mapper",
           "setting": "--fast",
-          "medianMs": 2550.614,
-          "runs": [2532.129, 2602.039, 2550.614],
-          "throughput": "196 files/s",
-          "coldMs": 2549.889,
-          "coldCpuMs": 4790,
-          "cpuRuns": [4530, 4860, 4730],
-          "cpuMedianMs": 4730,
-          "rssRuns": [537824, 555648, 539780],
-          "rssMedianKb": 539780,
+          "medianMs": 2695.498,
+          "runs": [2683.796, 2695.498, 2652.257, 2723.096, 2759.639],
+          "throughput": "185 files/s",
+          "coldMs": 2703.367,
+          "coldCpuMs": 4960,
+          "cpuRuns": [4840, 4810, 4750, 4850, 4840],
+          "cpuMedianMs": 4840,
+          "rssRuns": [551672, 543420, 539528, 545592, 555908],
+          "rssMedianKb": 545592,
           "correctness": {
             "minimalPlants": ["script", "templateProp", "templateEvent", "componentProp"],
             "corpusPlant": true,
@@ -1712,7 +1712,7 @@
         "tsrs-vue-mapper": "tsrs-native",
         "tsrs-vue-mapper-fast": "tsrs-native"
       },
-      "primarySpeedup": 14.445399255407919,
+      "primarySpeedup": 15.16568269897284,
       "speedupBaselineId": "vue-tsc",
       "speedupStatus": "cross-engine",
       "engineClassRanking": [
@@ -1723,7 +1723,7 @@
             {
               "id": "vue-tsc",
               "label": "vue-tsc",
-              "medianMs": 7201.436,
+              "medianMs": 7701.255,
               "relativeToFastest": 1
             }
           ]
@@ -1735,116 +1735,116 @@
             {
               "id": "tsc-vize-mapper-checkers-8",
               "label": "tsc + Vize mapper (--checkers 8)",
-              "medianMs": 254.316,
+              "medianMs": 251.798,
               "relativeToFastest": 1
             },
             {
               "id": "tsc-vize-mapper-checkers-16",
               "label": "tsc + Vize mapper (--checkers 16)",
-              "medianMs": 255.041,
-              "relativeToFastest": 1.003
+              "medianMs": 257.252,
+              "relativeToFastest": 1.022
             },
             {
               "id": "tsc-vize-mapper-checkers-4",
               "label": "tsc + Vize mapper (--checkers 4)",
-              "medianMs": 257.497,
-              "relativeToFastest": 1.013
+              "medianMs": 257.614,
+              "relativeToFastest": 1.023
             },
             {
               "id": "tsc-vize-mapper",
               "label": "tsc + Vize mapper",
-              "medianMs": 259.257,
-              "relativeToFastest": 1.019
+              "medianMs": 258.397,
+              "relativeToFastest": 1.026
             },
             {
               "id": "tsc-vize-mapper-checkers-max",
               "label": "tsc + Vize mapper (--checkers 32)",
-              "medianMs": 268.42,
-              "relativeToFastest": 1.055
-            },
-            {
-              "id": "vize-check-checkers-8",
-              "label": "Vize check (--checkers 8)",
-              "medianMs": 435.35,
-              "relativeToFastest": 1.712
-            },
-            {
-              "id": "vize-check-checkers-4",
-              "label": "Vize check (--checkers 4)",
-              "medianMs": 442.725,
-              "relativeToFastest": 1.741
+              "medianMs": 263.283,
+              "relativeToFastest": 1.046
             },
             {
               "id": "vize-check-checkers-16",
               "label": "Vize check (--checkers 16)",
-              "medianMs": 447.082,
-              "relativeToFastest": 1.758
+              "medianMs": 456.875,
+              "relativeToFastest": 1.814
+            },
+            {
+              "id": "vize-check-checkers-8",
+              "label": "Vize check (--checkers 8)",
+              "medianMs": 457.048,
+              "relativeToFastest": 1.815
+            },
+            {
+              "id": "vize-check-checkers-4",
+              "label": "Vize check (--checkers 4)",
+              "medianMs": 462.616,
+              "relativeToFastest": 1.837
             },
             {
               "id": "vize-check-checkers-max",
               "label": "Vize check (--checkers 32)",
-              "medianMs": 470.897,
-              "relativeToFastest": 1.852
+              "medianMs": 499.207,
+              "relativeToFastest": 1.983
             },
             {
               "id": "vize-check-max",
               "label": "Vize check (max)",
-              "medianMs": 498.528,
-              "relativeToFastest": 1.96
+              "medianMs": 507.808,
+              "relativeToFastest": 2.017
             },
             {
               "id": "vize-check-1t",
               "label": "Vize check (1T)",
-              "medianMs": 626.6,
-              "relativeToFastest": 2.464
+              "medianMs": 637.794,
+              "relativeToFastest": 2.533
             },
             {
               "id": "golar-default",
               "label": "Golar (lint+check)",
-              "medianMs": 2178.386,
-              "relativeToFastest": 8.566
+              "medianMs": 2235.446,
+              "relativeToFastest": 8.878
             },
             {
               "id": "golar-typecheck",
               "label": "Golar typecheck",
-              "medianMs": 2212.004,
-              "relativeToFastest": 8.698
-            },
-            {
-              "id": "tsc-vue-mapper-checkers-16",
-              "label": "tsc + Vue mapper (--checkers 16)",
-              "medianMs": 2694.823,
-              "relativeToFastest": 10.596
+              "medianMs": 2266.463,
+              "relativeToFastest": 9.001
             },
             {
               "id": "tsc-vue-mapper-checkers-max",
               "label": "tsc + Vue mapper (--checkers 32)",
-              "medianMs": 2701.382,
-              "relativeToFastest": 10.622
+              "medianMs": 2764.1,
+              "relativeToFastest": 10.977
+            },
+            {
+              "id": "tsc-vue-mapper-checkers-16",
+              "label": "tsc + Vue mapper (--checkers 16)",
+              "medianMs": 2789.767,
+              "relativeToFastest": 11.079
             },
             {
               "id": "tsc-vue-mapper-checkers-8",
               "label": "tsc + Vue mapper (--checkers 8)",
-              "medianMs": 2748.12,
-              "relativeToFastest": 10.806
-            },
-            {
-              "id": "tsc-vue-mapper",
-              "label": "tsc + Vue mapper",
-              "medianMs": 2833.675,
-              "relativeToFastest": 11.142
+              "medianMs": 2827.933,
+              "relativeToFastest": 11.231
             },
             {
               "id": "tsc-vue-mapper-checkers-4",
               "label": "tsc + Vue mapper (--checkers 4)",
-              "medianMs": 2855.442,
-              "relativeToFastest": 11.228
+              "medianMs": 2874.148,
+              "relativeToFastest": 11.414
+            },
+            {
+              "id": "tsc-vue-mapper",
+              "label": "tsc + Vue mapper",
+              "medianMs": 2899.955,
+              "relativeToFastest": 11.517
             },
             {
               "id": "verter-tsc",
               "label": "verter-tsc",
-              "medianMs": 5551.486,
-              "relativeToFastest": 21.829
+              "medianMs": 5633.211,
+              "relativeToFastest": 22.372
             }
           ]
         },
@@ -1855,26 +1855,26 @@
             {
               "id": "tsrs-vize-mapper-fast",
               "label": "tsrs + Vize mapper (--fast)",
-              "medianMs": 211.895,
+              "medianMs": 223.727,
               "relativeToFastest": 1
             },
             {
               "id": "tsrs-vize-mapper",
               "label": "tsrs + Vize mapper",
-              "medianMs": 217.109,
-              "relativeToFastest": 1.025
+              "medianMs": 225.293,
+              "relativeToFastest": 1.007
             },
             {
               "id": "tsrs-vue-mapper-fast",
               "label": "tsrs + Vue mapper (--fast)",
-              "medianMs": 2550.614,
-              "relativeToFastest": 12.037
+              "medianMs": 2695.498,
+              "relativeToFastest": 12.048
             },
             {
               "id": "tsrs-vue-mapper",
               "label": "tsrs + Vue mapper",
-              "medianMs": 2683.422,
-              "relativeToFastest": 12.664
+              "medianMs": 2790.891,
+              "relativeToFastest": 12.475
             }
           ]
         }
@@ -1889,22 +1889,22 @@
         {
           "id": "vite-plugin-vue",
           "label": "@vitejs/plugin-vue",
-          "medianMs": 1273.897,
-          "runs": [1278.116, 1273.897, 1251.017],
-          "throughput": "785 files/s"
+          "medianMs": 1306.848,
+          "runs": [1288.541, 1466.306, 1297.798, 1320.82, 1306.848],
+          "throughput": "765 files/s"
         },
         {
           "id": "vize-vite-plugin",
           "label": "@vizejs/vite-plugin",
-          "medianMs": 473.319,
-          "runs": [473.319, 520.579, 470.366],
+          "medianMs": 477.842,
+          "runs": [478.902, 470.137, 487.767, 476.325, 477.842],
           "throughput": "2.1k files/s"
         }
       ],
       "baselineId": "vite-plugin-vue",
       "vizeSingleId": null,
       "vizeMaxId": "vize-vite-plugin",
-      "primarySpeedup": 2.691413190681126,
+      "primarySpeedup": 2.7348956349588356,
       "speedupBaselineId": "vite-plugin-vue",
       "speedupStatus": "ranked",
       "engineClassRanking": null
@@ -1918,104 +1918,168 @@
         {
           "id": "vite-plugin-vue",
           "label": "@vitejs/plugin-vue",
-          "medianMs": 115.371,
-          "runs": [115.37081, 104.871638, 119.519844],
+          "medianMs": 115.614,
+          "runs": [97.63821800000001, 116.908424, 117.29746399999999, 106.830817, 115.613967],
           "throughput": "n/a",
           "devRuns": [
             {
-              "startMs": 115.37081,
+              "startMs": 97.63821800000001,
               "firstLoad": {
-                "clientMs": 879.3745279999998,
-                "ssrMs": 604.27422,
+                "clientMs": 880.5033799999999,
+                "ssrMs": 622.557873,
                 "componentUrl": "/src/components/Item0.vue"
               },
               "componentEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 1,
-                "hookMs": 5.7690470000000005,
-                "clientMs": 2.005497000000105,
-                "ssrMs": 1.8016240000001744,
-                "servedMs": 3.8071210000002793,
+                "hookMs": 6.327536000000009,
+                "clientMs": 2.098555000000033,
+                "ssrMs": 1.7719529999999395,
+                "servedMs": 3.8705079999999725,
                 "outputs": 1,
                 "clientCarrying": 1,
-                "ssrCarrying": 1,
-                "sawRestore": true
+                "ssrCarrying": 1
               },
               "typeEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 1,
-                "hookMs": 3.575536000000284,
-                "clientMs": 469.50141900000017,
-                "ssrMs": 509.21057500000006,
-                "servedMs": 978.7119940000002,
+                "hookMs": 3.472873000000618,
+                "clientMs": 474.60907899999984,
+                "ssrMs": 534.607062,
+                "servedMs": 1009.2161409999999,
                 "outputs": 1000,
                 "clientCarrying": 1000,
-                "ssrCarrying": 1000,
-                "sawRestore": true
+                "ssrCarrying": 1000
               }
             },
             {
-              "startMs": 104.871638,
+              "startMs": 116.908424,
               "firstLoad": {
-                "clientMs": 856.870071,
-                "ssrMs": 619.8568700000001,
+                "clientMs": 953.1842560000001,
+                "ssrMs": 646.4321240000002,
                 "componentUrl": "/src/components/Item0.vue"
               },
               "componentEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 1,
-                "hookMs": 9.470190000000002,
-                "clientMs": 2.326340000000073,
-                "ssrMs": 1.9407559999999648,
-                "servedMs": 4.267096000000038,
+                "hookMs": 5.765420999999833,
+                "clientMs": 3.0796140000002197,
+                "ssrMs": 2.6303929999999127,
+                "servedMs": 5.710007000000132,
                 "outputs": 1,
                 "clientCarrying": 1,
-                "ssrCarrying": 1,
-                "sawRestore": true
+                "ssrCarrying": 1
               },
               "typeEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 1,
-                "hookMs": 3.35608400000001,
-                "clientMs": 462.18532700000014,
-                "ssrMs": 513.3140830000002,
-                "servedMs": 975.4994100000004,
+                "hookMs": 3.7502429999995,
+                "clientMs": 507.6854060000005,
+                "ssrMs": 546.6915840000001,
+                "servedMs": 1054.3769900000007,
                 "outputs": 1000,
                 "clientCarrying": 1000,
-                "ssrCarrying": 1000,
-                "sawRestore": true
+                "ssrCarrying": 1000
               }
             },
             {
-              "startMs": 119.519844,
+              "startMs": 117.29746399999999,
               "firstLoad": {
-                "clientMs": 884.8559009999999,
-                "ssrMs": 619.0949280000002,
+                "clientMs": 909.2045329999999,
+                "ssrMs": 659.211839,
                 "componentUrl": "/src/components/Item0.vue"
               },
               "componentEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 1,
-                "hookMs": 6.5014320000000225,
-                "clientMs": 2.2373829999996815,
-                "ssrMs": 2.2557780000001912,
-                "servedMs": 4.493160999999873,
+                "hookMs": 10.707169000000022,
+                "clientMs": 2.034936000000016,
+                "ssrMs": 1.8293109999999615,
+                "servedMs": 3.8642469999999776,
                 "outputs": 1,
                 "clientCarrying": 1,
-                "ssrCarrying": 1,
-                "sawRestore": true
+                "ssrCarrying": 1
               },
               "typeEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 1,
-                "hookMs": 3.5286980000000767,
-                "clientMs": 462.81840900000043,
-                "ssrMs": 514.8738330000006,
-                "servedMs": 977.692242000001,
+                "hookMs": 3.7300450000002456,
+                "clientMs": 482.31843599999956,
+                "ssrMs": 521.1455970000006,
+                "servedMs": 1003.4640330000002,
                 "outputs": 1000,
                 "clientCarrying": 1000,
-                "ssrCarrying": 1000,
-                "sawRestore": true
+                "ssrCarrying": 1000
+              }
+            },
+            {
+              "startMs": 106.830817,
+              "firstLoad": {
+                "clientMs": 917.6507809999999,
+                "ssrMs": 629.3765799999999,
+                "componentUrl": "/src/components/Item0.vue"
+              },
+              "componentEdit": {
+                "sawChange": true,
+                "sawRestore": true,
+                "hookCalls": 1,
+                "hookMs": 9.367437000000109,
+                "clientMs": 1.9537239999999656,
+                "ssrMs": 1.752737000000252,
+                "servedMs": 3.7064610000002176,
+                "outputs": 1,
+                "clientCarrying": 1,
+                "ssrCarrying": 1
+              },
+              "typeEdit": {
+                "sawChange": true,
+                "sawRestore": true,
+                "hookCalls": 1,
+                "hookMs": 3.6304190000000744,
+                "clientMs": 484.1418370000001,
+                "ssrMs": 524.9645289999999,
+                "servedMs": 1009.106366,
+                "outputs": 1000,
+                "clientCarrying": 1000,
+                "ssrCarrying": 1000
+              }
+            },
+            {
+              "startMs": 115.613967,
+              "firstLoad": {
+                "clientMs": 901.498171,
+                "ssrMs": 632.086321,
+                "componentUrl": "/src/components/Item0.vue"
+              },
+              "componentEdit": {
+                "sawChange": true,
+                "sawRestore": true,
+                "hookCalls": 1,
+                "hookMs": 5.852936,
+                "clientMs": 1.7984120000000985,
+                "ssrMs": 2.08974999999964,
+                "servedMs": 3.8881619999997383,
+                "outputs": 1,
+                "clientCarrying": 1,
+                "ssrCarrying": 1
+              },
+              "typeEdit": {
+                "sawChange": true,
+                "sawRestore": true,
+                "hookCalls": 1,
+                "hookMs": 3.5450790000004417,
+                "clientMs": 473.1989960000001,
+                "ssrMs": 519.8343190000005,
+                "servedMs": 993.0333150000006,
+                "outputs": 1000,
+                "clientCarrying": 1000,
+                "ssrCarrying": 1000
               }
             }
           ]
@@ -2023,104 +2087,168 @@
         {
           "id": "vize-vite-plugin",
           "label": "@vizejs/vite-plugin",
-          "medianMs": 101.583,
-          "runs": [96.938415, 108.136571, 101.582951],
+          "medianMs": 109.6,
+          "runs": [94.95931400000002, 132.192927, 111.051031, 109.6002, 108.60685799999999],
           "throughput": "n/a",
           "devRuns": [
             {
-              "startMs": 96.938415,
+              "startMs": 94.95931400000002,
               "firstLoad": {
-                "clientMs": 464.287889,
-                "ssrMs": 317.44144300000005,
+                "clientMs": 480.56208200000003,
+                "ssrMs": 320.9795230000001,
                 "componentUrl": "/src/components/Item0.vue?vue&vize"
               },
               "componentEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 3,
-                "hookMs": 33.320951000000036,
-                "clientMs": 1.6141020000000026,
-                "ssrMs": 1.0024329999996553,
-                "servedMs": 2.616534999999658,
+                "hookMs": 23.607219999999984,
+                "clientMs": 2.687869999999748,
+                "ssrMs": 1.3090750000001208,
+                "servedMs": 3.9969449999998687,
                 "outputs": 1,
                 "clientCarrying": 1,
-                "ssrCarrying": 1,
-                "sawRestore": true
+                "ssrCarrying": 1
               },
               "typeEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 3,
-                "hookMs": 25.978299000000334,
-                "clientMs": 198.16027699999995,
-                "ssrMs": 246.77493799999957,
-                "servedMs": 444.9352149999995,
+                "hookMs": 27.610004000000117,
+                "clientMs": 191.55189599999994,
+                "ssrMs": 249.62091600000076,
+                "servedMs": 441.1728120000007,
                 "outputs": 1000,
                 "clientCarrying": 1000,
-                "ssrCarrying": 1000,
-                "sawRestore": true
+                "ssrCarrying": 1000
               }
             },
             {
-              "startMs": 108.136571,
+              "startMs": 132.192927,
               "firstLoad": {
-                "clientMs": 438.185246,
-                "ssrMs": 309.762608,
+                "clientMs": 453.930241,
+                "ssrMs": 331.9802619999999,
                 "componentUrl": "/src/components/Item0.vue?vue&vize"
               },
               "componentEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 3,
-                "hookMs": 30.084854999999948,
-                "clientMs": 1.7430340000000797,
-                "ssrMs": 0.9260589999998956,
-                "servedMs": 2.6690929999999753,
+                "hookMs": 22.30157100000031,
+                "clientMs": 1.71535700000004,
+                "ssrMs": 0.870361999999659,
+                "servedMs": 2.585718999999699,
                 "outputs": 1,
                 "clientCarrying": 1,
-                "ssrCarrying": 1,
-                "sawRestore": true
+                "ssrCarrying": 1
               },
               "typeEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 3,
-                "hookMs": 27.65671300000031,
-                "clientMs": 193.02838500000053,
-                "ssrMs": 243.09585700000025,
-                "servedMs": 436.1242420000008,
+                "hookMs": 27.00840799999969,
+                "clientMs": 186.4862119999998,
+                "ssrMs": 247.69213899999977,
+                "servedMs": 434.17835099999957,
                 "outputs": 1000,
                 "clientCarrying": 1000,
-                "ssrCarrying": 1000,
-                "sawRestore": true
+                "ssrCarrying": 1000
               }
             },
             {
-              "startMs": 101.582951,
+              "startMs": 111.051031,
               "firstLoad": {
-                "clientMs": 436.87819,
-                "ssrMs": 325.02081999999996,
+                "clientMs": 469.906511,
+                "ssrMs": 317.284714,
                 "componentUrl": "/src/components/Item0.vue?vue&vize"
               },
               "componentEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 3,
-                "hookMs": 34.32264200000009,
-                "clientMs": 2.4476180000001477,
-                "ssrMs": 1.493174000000181,
-                "servedMs": 3.9407920000003287,
+                "hookMs": 21.84620700000005,
+                "clientMs": 1.7046669999999722,
+                "ssrMs": 0.9030229999998483,
+                "servedMs": 2.6076899999998204,
                 "outputs": 1,
                 "clientCarrying": 1,
-                "ssrCarrying": 1,
-                "sawRestore": true
+                "ssrCarrying": 1
               },
               "typeEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 3,
-                "hookMs": 25.38842199999999,
-                "clientMs": 197.65693999999985,
-                "ssrMs": 250.53669499999978,
-                "servedMs": 448.19363499999963,
+                "hookMs": 25.925369000000046,
+                "clientMs": 202.19848300000012,
+                "ssrMs": 253.9272920000003,
+                "servedMs": 456.12577500000043,
                 "outputs": 1000,
                 "clientCarrying": 1000,
-                "ssrCarrying": 1000,
-                "sawRestore": true
+                "ssrCarrying": 1000
+              }
+            },
+            {
+              "startMs": 109.6002,
+              "firstLoad": {
+                "clientMs": 483.5701839999999,
+                "ssrMs": 314.71350300000006,
+                "componentUrl": "/src/components/Item0.vue?vue&vize"
+              },
+              "componentEdit": {
+                "sawChange": true,
+                "sawRestore": true,
+                "hookCalls": 3,
+                "hookMs": 24.611163000000147,
+                "clientMs": 1.8027810000003228,
+                "ssrMs": 0.9775740000000042,
+                "servedMs": 2.780355000000327,
+                "outputs": 1,
+                "clientCarrying": 1,
+                "ssrCarrying": 1
+              },
+              "typeEdit": {
+                "sawChange": true,
+                "sawRestore": true,
+                "hookCalls": 3,
+                "hookMs": 26.39882500000067,
+                "clientMs": 193.76909200000046,
+                "ssrMs": 244.16674800000055,
+                "servedMs": 437.935840000001,
+                "outputs": 1000,
+                "clientCarrying": 1000,
+                "ssrCarrying": 1000
+              }
+            },
+            {
+              "startMs": 108.60685799999999,
+              "firstLoad": {
+                "clientMs": 483.815534,
+                "ssrMs": 316.83377800000005,
+                "componentUrl": "/src/components/Item0.vue?vue&vize"
+              },
+              "componentEdit": {
+                "sawChange": true,
+                "sawRestore": true,
+                "hookCalls": 3,
+                "hookMs": 22.111795999999913,
+                "clientMs": 1.465447999999924,
+                "ssrMs": 0.8551640000000589,
+                "servedMs": 2.320611999999983,
+                "outputs": 1,
+                "clientCarrying": 1,
+                "ssrCarrying": 1
+              },
+              "typeEdit": {
+                "sawChange": true,
+                "sawRestore": true,
+                "hookCalls": 3,
+                "hookMs": 26.25169900000037,
+                "clientMs": 198.29067699999996,
+                "ssrMs": 253.54257000000052,
+                "servedMs": 451.8332470000005,
+                "outputs": 1000,
+                "clientCarrying": 1000,
+                "ssrCarrying": 1000
               }
             }
           ]
@@ -2129,7 +2257,7 @@
       "baselineId": "vite-plugin-vue",
       "vizeSingleId": null,
       "vizeMaxId": "vize-vite-plugin",
-      "primarySpeedup": 1.135731372375299,
+      "primarySpeedup": 1.0548722627737228,
       "speedupBaselineId": "vite-plugin-vue",
       "speedupStatus": "ranked",
       "engineClassRanking": null
@@ -2143,22 +2271,24 @@
         {
           "id": "vite-plugin-vue",
           "label": "@vitejs/plugin-vue",
-          "medianMs": 879.375,
-          "runs": [879.3745279999998, 856.870071, 884.8559009999999],
+          "medianMs": 909.205,
+          "runs": [
+            880.5033799999999, 953.1842560000001, 909.2045329999999, 917.6507809999999, 901.498171
+          ],
           "throughput": "n/a"
         },
         {
           "id": "vize-vite-plugin",
           "label": "@vizejs/vite-plugin",
-          "medianMs": 438.185,
-          "runs": [464.287889, 438.185246, 436.87819],
+          "medianMs": 480.562,
+          "runs": [480.56208200000003, 453.930241, 469.906511, 483.5701839999999, 483.815534],
           "throughput": "n/a"
         }
       ],
       "baselineId": "vite-plugin-vue",
       "vizeSingleId": null,
       "vizeMaxId": "vize-vite-plugin",
-      "primarySpeedup": 2.0068578340198773,
+      "primarySpeedup": 1.8919619112622306,
       "speedupBaselineId": "vite-plugin-vue",
       "speedupStatus": "ranked",
       "engineClassRanking": null
@@ -2172,22 +2302,24 @@
         {
           "id": "vite-plugin-vue",
           "label": "@vitejs/plugin-vue",
-          "medianMs": 619.095,
-          "runs": [604.27422, 619.8568700000001, 619.0949280000002],
+          "medianMs": 632.086,
+          "runs": [622.557873, 646.4321240000002, 659.211839, 629.3765799999999, 632.086321],
           "throughput": "n/a"
         },
         {
           "id": "vize-vite-plugin",
           "label": "@vizejs/vite-plugin",
-          "medianMs": 317.441,
-          "runs": [317.44144300000005, 309.762608, 325.02081999999996],
+          "medianMs": 317.285,
+          "runs": [
+            320.9795230000001, 331.9802619999999, 317.284714, 314.71350300000006, 316.83377800000005
+          ],
           "throughput": "n/a"
         }
       ],
       "baselineId": "vite-plugin-vue",
       "vizeSingleId": null,
       "vizeMaxId": "vize-vite-plugin",
-      "primarySpeedup": 1.9502679238031637,
+      "primarySpeedup": 1.9921710764769842,
       "speedupBaselineId": "vite-plugin-vue",
       "speedupStatus": "ranked",
       "engineClassRanking": null
@@ -2201,22 +2333,27 @@
         {
           "id": "vite-plugin-vue",
           "label": "@vitejs/plugin-vue",
-          "medianMs": 6.501,
-          "runs": [5.7690470000000005, 9.470190000000002, 6.5014320000000225],
+          "medianMs": 6.328,
+          "runs": [
+            6.327536000000009, 5.765420999999833, 10.707169000000022, 9.367437000000109, 5.852936
+          ],
           "throughput": "n/a"
         },
         {
           "id": "vize-vite-plugin",
           "label": "@vizejs/vite-plugin",
-          "medianMs": 33.321,
-          "runs": [33.320951000000036, 30.084854999999948, 34.32264200000009],
+          "medianMs": 22.302,
+          "runs": [
+            23.607219999999984, 22.30157100000031, 21.84620700000005, 24.611163000000147,
+            22.111795999999913
+          ],
           "throughput": "n/a"
         }
       ],
       "baselineId": "vite-plugin-vue",
       "vizeSingleId": null,
       "vizeMaxId": "vize-vite-plugin",
-      "primarySpeedup": 0.19510218780948954,
+      "primarySpeedup": 0.2837413684871312,
       "speedupBaselineId": "vite-plugin-vue",
       "speedupStatus": "ranked",
       "engineClassRanking": null
@@ -2230,22 +2367,28 @@
         {
           "id": "vite-plugin-vue",
           "label": "@vitejs/plugin-vue",
-          "medianMs": 4.267,
-          "runs": [3.8071210000002793, 4.267096000000038, 4.493160999999873],
+          "medianMs": 3.871,
+          "runs": [
+            3.8705079999999725, 5.710007000000132, 3.8642469999999776, 3.7064610000002176,
+            3.8881619999997383
+          ],
           "throughput": "n/a"
         },
         {
           "id": "vize-vite-plugin",
           "label": "@vizejs/vite-plugin",
-          "medianMs": 2.669,
-          "runs": [2.616534999999658, 2.6690929999999753, 3.9407920000003287],
+          "medianMs": 2.608,
+          "runs": [
+            3.9969449999998687, 2.585718999999699, 2.6076899999998204, 2.780355000000327,
+            2.320611999999983
+          ],
           "throughput": "n/a"
         }
       ],
       "baselineId": "vite-plugin-vue",
       "vizeSingleId": null,
       "vizeMaxId": "vize-vite-plugin",
-      "primarySpeedup": 1.5987261146496816,
+      "primarySpeedup": 1.4842791411042944,
       "speedupBaselineId": "vite-plugin-vue",
       "speedupStatus": "ranked",
       "engineClassRanking": null
@@ -2259,22 +2402,28 @@
         {
           "id": "vite-plugin-vue",
           "label": "@vitejs/plugin-vue",
-          "medianMs": 3.529,
-          "runs": [3.575536000000284, 3.35608400000001, 3.5286980000000767],
+          "medianMs": 3.63,
+          "runs": [
+            3.472873000000618, 3.7502429999995, 3.7300450000002456, 3.6304190000000744,
+            3.5450790000004417
+          ],
           "throughput": "n/a"
         },
         {
           "id": "vize-vite-plugin",
           "label": "@vizejs/vite-plugin",
-          "medianMs": 25.978,
-          "runs": [25.978299000000334, 27.65671300000031, 25.38842199999999],
+          "medianMs": 26.399,
+          "runs": [
+            27.610004000000117, 27.00840799999969, 25.925369000000046, 26.39882500000067,
+            26.25169900000037
+          ],
           "throughput": "n/a"
         }
       ],
       "baselineId": "vite-plugin-vue",
       "vizeSingleId": null,
       "vizeMaxId": "vize-vite-plugin",
-      "primarySpeedup": 0.13584571560551234,
+      "primarySpeedup": 0.13750520853062614,
       "speedupBaselineId": "vite-plugin-vue",
       "speedupStatus": "ranked",
       "engineClassRanking": null
@@ -2288,15 +2437,21 @@
         {
           "id": "vite-plugin-vue",
           "label": "@vitejs/plugin-vue",
-          "medianMs": 977.692,
-          "runs": [978.7119940000002, 975.4994100000004, 977.692242000001],
+          "medianMs": 1009.106,
+          "runs": [
+            1009.2161409999999, 1054.3769900000007, 1003.4640330000002, 1009.106366,
+            993.0333150000006
+          ],
           "throughput": "n/a"
         },
         {
           "id": "vize-vite-plugin",
           "label": "@vizejs/vite-plugin",
-          "medianMs": 444.935,
-          "runs": [444.9352149999995, 436.1242420000008, 448.19363499999963],
+          "medianMs": 441.173,
+          "runs": [
+            441.1728120000007, 434.17835099999957, 456.12577500000043, 437.935840000001,
+            451.8332470000005
+          ],
           "throughput": "n/a"
         }
       ],
@@ -2315,7 +2470,7 @@
           "outputs": 1000
         }
       },
-      "primarySpeedup": 2.1973816400148336,
+      "primarySpeedup": 2.2873249269560922,
       "speedupBaselineId": "vite-plugin-vue",
       "speedupStatus": "ranked",
       "engineClassRanking": null
@@ -2329,30 +2484,30 @@
         {
           "id": "nuxt-default",
           "label": "Nuxt default compiler",
-          "medianMs": 3536.673,
-          "runs": [3455.034, 3536.673, 3556.464],
-          "throughput": "141 files/s",
-          "coldMs": 3788.704,
-          "coldCpuMs": 6900,
-          "cpuRuns": [6280, 6650, 6680],
-          "cpuMedianMs": 6650
+          "medianMs": 3620.92,
+          "runs": [3694.473, 3620.92, 3620.101, 3564.851, 3628.066],
+          "throughput": "138 files/s",
+          "coldMs": 3830.563,
+          "coldCpuMs": 6940,
+          "cpuRuns": [6810, 6760, 6760, 6430, 6760],
+          "cpuMedianMs": 6760
         },
         {
           "id": "vize-nuxt",
           "label": "@vizejs/nuxt",
-          "medianMs": 3106.659,
-          "runs": [3089.987, 3106.659, 3136.399],
-          "throughput": "161 files/s",
-          "coldMs": 3112.152,
-          "coldCpuMs": 5750,
-          "cpuRuns": [5900, 5790, 5980],
-          "cpuMedianMs": 5900
+          "medianMs": 3148.496,
+          "runs": [3163.053, 3157.795, 3134.82, 3148.496, 3122.51],
+          "throughput": "159 files/s",
+          "coldMs": 3169.043,
+          "coldCpuMs": 5900,
+          "cpuRuns": [5880, 5860, 5790, 5790, 5730],
+          "cpuMedianMs": 5790
         }
       ],
       "baselineId": "nuxt-default",
       "vizeSingleId": null,
       "vizeMaxId": "vize-nuxt",
-      "primarySpeedup": 1.1384168651918345,
+      "primarySpeedup": 1.1500475147498996,
       "speedupBaselineId": "nuxt-default",
       "speedupStatus": "ranked",
       "engineClassRanking": null
@@ -2368,7 +2523,7 @@
           "label": "options: preserve configured Rollup inputs",
           "medianMs": 0.004,
           "msPerUnit": 0.004,
-          "runs": [0.012, 0.004, 0.002],
+          "runs": [0.013, 0.004, 0.002, 0.004, 0.002],
           "units": 1,
           "unitLabel": "build hooks",
           "digest": "836b4ad1c5a4e4607258e6f145ee3419b6837fed4d9a6d015f0947a4bae8fa13",
@@ -2377,9 +2532,9 @@
         {
           "id": "musea-build-start",
           "label": "buildStart: scan + parse art files",
-          "medianMs": 78.698,
-          "msPerUnit": 0.327908,
-          "runs": [80.897, 78.698, 77.762],
+          "medianMs": 79.144,
+          "msPerUnit": 0.329767,
+          "runs": [84.119, 79.326, 79.144, 76.32, 76.665],
           "units": 240,
           "unitLabel": "art files",
           "digest": "7f811b11eff15557a82d71d973206fe51b143458fea4a5904a7979e75aae0249",
@@ -2388,42 +2543,42 @@
         {
           "id": "musea-load",
           "label": "load: generate art modules",
-          "medianMs": 30.309,
-          "msPerUnit": 0.126287,
-          "runs": [30.159, 30.309, 30.329],
+          "medianMs": 31.244,
+          "msPerUnit": 0.130183,
+          "runs": [32.444, 31.61, 31.244, 30.672, 30.724],
           "units": 240,
           "unitLabel": "art files",
           "digest": "7f811b11eff15557a82d71d973206fe51b143458fea4a5904a7979e75aae0249",
-          "throughput": "7.9k art files/s"
+          "throughput": "7.7k art files/s"
         },
         {
           "id": "musea-transform",
           "label": "transform: TS to JS on generated modules",
-          "medianMs": 3.694,
-          "msPerUnit": 0.015392,
-          "runs": [3.836, 3.677, 3.694],
+          "medianMs": 3.792,
+          "msPerUnit": 0.0158,
+          "runs": [4.026, 3.687, 3.792, 3.705, 3.799],
           "units": 240,
           "unitLabel": "art files",
           "digest": "fb3626c5feaf190fd9eec4ceec01e945b4a49187fe1954378d659069ecaddcfa",
-          "throughput": "65.0k art files/s"
+          "throughput": "63.3k art files/s"
         },
         {
           "id": "musea-nuxt-virtual",
           "label": "musea-nuxt: resolve Nuxt mock specifiers",
-          "medianMs": 0.176,
-          "msPerUnit": 0.000081,
-          "runs": [0.4, 0.176, 0.117],
+          "medianMs": 0.133,
+          "msPerUnit": 0.000062,
+          "runs": [0.242, 0.185, 0.123, 0.133, 0.122],
           "units": 2160,
           "unitLabel": "resolutions",
           "digest": "6358f2a63fa3f8e55456d2ccfc391351c5daaa3424bd7b62c31d0c65ccad4021",
-          "throughput": "12.3M resolutions/s"
+          "throughput": "16.2M resolutions/s"
         },
         {
           "id": "musea-plugin-total",
           "label": "whole plugin: config + options + buildStart + load + transform",
-          "medianMs": 119.809,
-          "msPerUnit": 0.499204,
-          "runs": [119.809, 124.49, 108.959],
+          "medianMs": 118.466,
+          "msPerUnit": 0.493608,
+          "runs": [122.08, 115.648, 119.356, 115.684, 118.466],
           "units": 240,
           "unitLabel": "art files",
           "digest": "9aa1bfacec274b8f586184c44bc430c9cb0107fe5616e1551fd457fda42bbf19",
@@ -2448,7 +2603,7 @@
           "pinned": true
         },
         "museaPlugin": {
-          "sha256": "09421a38d4af7fa99f4ed567189ec02c8bcd93200835074d0514383983c15d2e",
+          "sha256": "b48118912a7103a89253262e3bf3565a4c4174fb61bd116c2113fcf51cb24600",
           "pinned": true
         },
         "museaPlugin:a11y/index.mjs": {
@@ -2911,8 +3066,8 @@
           "sha256": "16e3fe836f834ebf3fedd38b970ba231bb91ae7914b6cd82608aab044058652e",
           "pinned": true
         },
-        "museaPlugin:plugin-CWPwx-W2.mjs": {
-          "sha256": "0cc45cc9e39d8b9db2c62f8abcb1ec68c02e0310d20ed93053bddf4e6472c3c5",
+        "museaPlugin:plugin-Dh4UnrZc.mjs": {
+          "sha256": "dc60121ffb82d37ac0747b9657f6584edb1dfc66f511377006853244bfed2fcc",
           "pinned": true
         },
         "museaPlugin:report-7HLR6KqD.mjs": {
@@ -2948,11 +3103,11 @@
           "pinned": true
         },
         "native": {
-          "sha256": "2717bed6090713c9b05ae35e1ad65c167c7a16b19074efaf78a876330d1bf61c",
+          "sha256": "2774cf665b54182b355b269581bbc10e6cfba98cdacf1c2bd6a22a2f5c8dbf5f",
           "pinned": true
         },
         "nativeLoader:index.d.ts": {
-          "sha256": "4e529f2b89c54a662bee1731aae72e6fb034f0d8c2fe5c6f0f1df1079e2fb328",
+          "sha256": "a0120441f829c555d4b72a8ac58a0fbcbc4a0709c6deced72fb6cbb4b7bd13ce",
           "pinned": true
         },
         "nativeLoader:index.js": {

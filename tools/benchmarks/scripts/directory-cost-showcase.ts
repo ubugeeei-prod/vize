@@ -138,7 +138,6 @@ for (const language of ["en", "ja"] as const) {
     ja
       ? `計測したソース [\`${record.head.slice(0, 8)}\`](https://github.com/ubugeeei-prod/vize/commit/${record.head}) では、Linux の最初の4回の探索は直接答えます。5回目にディレクトリのメタデータサイズが256 KiBを超えていれば、列挙を65回目まで遅らせます。サイズは件数やファイルの存在を表さず、長い名前や削除履歴でも大きくなります。密な探索は既存の最大4,096件の索引を引き続き使い、リンク・不在・後から作られたファイルは直接探索に戻します。`
       : `In measured source revision [\`${record.head.slice(0, 8)}\`](https://github.com/ubugeeei-prod/vize/commit/${record.head}), Linux answers the first four probes directly. On the fifth, a directory metadata size above 256 KiB defers listing until probe 65. Size is a cost hint, affected by long names and deletion history; it never proves entry counts or file existence. Dense walks still use the existing 4,096-entry index limit. Links, misses and late-created files retain their direct fallbacks.`,
-    `<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/linux-directory-costs-${language}-mobile.svg"><img src="/benchmarks/linux-directory-costs-${language}.svg" alt="${ja ? "型 import の CPU 比と小規模・密な探索・CLI の対照。増加も表示。" : "Type-import CPU ratios with small, dense-probe and CLI controls, retaining increases."}" style="width:100%;height:auto"></picture>`,
     ja
       ? "`resolve_descriptor_type_world` と props 解決を毎回完了し、20ケースの完全なワールド・プロパティを版・試行間で照合しました。各サンプルは新しいワールドまたは snapshot を50個作成・破棄します。追加の兄弟数は固定フィクスチャ10個を除きます。2,000個のケースだけ名前が128 Bで、それ以外の追加ファイル名は11 Bです。"
       : "Every world measurement completes `resolve_descriptor_type_world` and props resolution. Twenty complete world/property packets match across revisions and trials. Each sample creates and drops 50 fresh worlds or snapshots. Padding counts exclude ten fixture files. The 2,000-padding layout uses 128-byte names; other padding names use 11 bytes.",
@@ -173,59 +172,11 @@ for (const language of ["en", "ja"] as const) {
   const formatted = await format(path, updated);
   assert.equal(formatted.errors.length, 0);
   writeFileSync(path, formatted.code);
-  for (const mobile of [false, true]) {
-    const width = mobile ? 560 : 960,
-      step = mobile ? 78 : 51,
-      first = 180;
-    const bottom = first + record.chart.length * step,
-      height = bottom + 100;
-    const left = mobile ? 24 : 350,
-      right = mobile ? width - 24 : 780;
-    const max = Math.max(1.3, ...record.chart.flatMap((row) => row.ratios)) * 1.04;
-    const x = (value: number) => left + (value / max) * (right - left);
-    const title = ja ? "8 import の型ワールドを軽く" : "Eight imports, fewer directory reads";
-    const svg = [
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title desc">`,
-      `<title id="title">${title}</title><desc id="desc">${ja ? "実際の型ワールド、直接探索、CLIのCPU比。増加も掲載。2ジョブを個別に表示。" : "Actual type-world, direct-probe and CLI CPU ratios. Increases retained; two jobs shown separately."}</desc>`,
-      `<style>text{font:18px 'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP',system-ui,sans-serif;fill:#121212}.headline{font-size:${mobile ? 21 : 25}px;font-weight:600;letter-spacing:-.5px}.meta{font:13px 'JetBrains Mono',ui-monospace,monospace;fill:#5a5750}.rule{stroke:#c6c2b6}.range{stroke:#121212;stroke-width:3;stroke-linecap:round}.dot{fill:#121212}.paper{fill:#f4f1e9}@media(prefers-color-scheme:dark){text{fill:#e8e4dc}.meta{fill:#aba79e}.rule{stroke:#4b4942}.range{stroke:#e8e4dc}.dot{fill:#e8e4dc}.paper{fill:#141414}}</style>`,
-      `<rect class="paper" width="${width}" height="${height}"/><path class="rule" d="M24 16.5H${width - 24}"/>`,
-      `<text class="headline" x="24" y="54">${title}</text>`,
-      `<text class="meta" x="24" y="82">${record.base.slice(0, 8)} → ${record.head.slice(0, 8)} / SOURCE / LINUX / 1 CPU</text>`,
-      '<text class="meta" x="24" y="104">2 BLACKSMITH JOBS / SAME COMPLETE OUTPUTS</text>',
-      `<text class="meta" x="24" y="130">${ja ? "CPU 比 / 変更前 = 1.0× / 小さいほど CPU が少ない" : "CPU RATIO / BASE = 1.0× / LOWER USES LESS CPU"}</text>`,
-    ];
-    for (const [i, row] of record.chart.entries()) {
-      const y = first + i * step,
-        plotY = mobile ? y + 24 : y - 5;
-      const low = Math.min(...row.ratios),
-        high = Math.max(...row.ratios);
-      svg.push(
-        `<text x="24" y="${y}">${row[language]}</text><text x="${width - 24}" y="${y}" text-anchor="end">${range(row.ratios)}</text>`,
-      );
-      svg.push(
-        `<path class="rule" d="M${x(0).toFixed(2)} ${plotY}H${x(max).toFixed(2)}"/><path class="rule" d="M${x(1).toFixed(2)} ${plotY - 12}v24"/><path class="range" d="M${x(low).toFixed(2)} ${plotY}H${x(high).toFixed(2)}"/>`,
-      );
-      row.ratios.forEach((ratio, job) =>
-        svg.push(
-          `<circle class="dot" cx="${x(ratio).toFixed(2)}" cy="${plotY}" r="${job ? 3.2 : 4.2}"/>`,
-        ),
-      );
-    }
-    svg.push(
-      `<path class="rule" d="M24 ${bottom}H${width - 24}"/><text class="meta" x="24" y="${bottom + 28}">3 PAIRS × 5 SAMPLES / CLI: 6 PAIRS</text><text class="meta" x="24" y="${bottom + 51}">${ja ? "各点はジョブ別の中央値。ホスト間のプールなし。" : "DOTS ARE JOB MEDIANS. NO CROSS-HOST POOLING."}</text><text class="meta" x="24" y="${bottom + 74}">${ja ? "兄弟数は固定フィクスチャ10個を除く。増加も掲載。" : "PADDING EXCLUDES TEN FIXTURE FILES. INCREASES RETAINED."}</text></svg>`,
-    );
-    writeFileSync(
-      resolve(
-        root,
-        `docs/public/benchmarks/linux-directory-costs-${language}${mobile ? "-mobile" : ""}.svg`,
-      ),
-      svg.join("\n") + "\n",
-    );
-  }
 }
+
 const readmePath = resolve(root, "README.md");
 const readme = readFileSync(readmePath, "utf8");
-const summary = `<!-- benchmark:directory-costs-readme:start -->\n\n**Linux type-world CPU:** resolving eight type imports among 10,000 padding siblings uses **${savingRange}% less CPU** in paired Blacksmith source builds with identical complete worlds and props. Small-directory, dense-probe and full-CLI controls retain increases. [Figures, absolute timings, all controls and raw evidence](https://vizejs.dev/architecture/performance#type-imports-in-large-linux-directories).\n\n<!-- benchmark:directory-costs-readme:end -->`;
+const summary = `<!-- benchmark:directory-costs-readme:start -->\n\n**Linux type-world CPU:** resolving eight type imports among 10,000 padding siblings uses **${savingRange}% less CPU** in paired Blacksmith source builds with identical complete worlds and props. Small-directory, dense-probe and full-CLI controls retain increases. [Absolute timings, all controls and raw evidence](https://vizejs.dev/architecture/performance#type-imports-in-large-linux-directories).\n\n<!-- benchmark:directory-costs-readme:end -->`;
 const marker =
   /<!-- benchmark:directory-costs-readme:start -->[\s\S]*?<!-- benchmark:directory-costs-readme:end -->/u;
 const updated = marker.test(readme)

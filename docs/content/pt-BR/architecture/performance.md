@@ -18,9 +18,9 @@ Um único artefato versionado alimenta o README e todos os idiomas. A quantidade
 
 | Ambiente                                 | Data                     | Medições | Aquecimentos |
 | ---------------------------------------- | ------------------------ | -------- | ------------ |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-02T06:51:16.091Z | 3        | 1            |
+| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-06T14:14:44.313Z | 5        | 1            |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47658407031) · [6e3d8d46bf0e](https://github.com/ubugeeei-prod/vize/commit/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
 As medições locais de linter, formatador e os perfis abaixo são históricos e não pertencem a este snapshot. Ambiente registrado: MacBook Pro M2 Max (12 núcleos, 96 GB RAM), macOS 15.3.2, Node v24.14.0, Vite v8.0.0 e Vue v3.6.0-beta.10.
 
@@ -30,30 +30,30 @@ Arquivos: **15,000** (61,516,500 bytes).
 
 |               | @vue/compiler-sfc | Vize    | Razão     |
 | ------------- | ----------------- | ------- | --------- |
-| 1T            | 15.78s            | 3.22s   | **4.9x**  |
-| workers / max | 6.00s             | 340.4ms | **17.6x** |
-| 1T / max      | 15.78s            | 340.4ms | **46.3x** |
+| 1T            | 16.76s            | 3.28s   | **5.1x**  |
+| workers / max | 5.71s             | 353.4ms | **16.1x** |
+| 1T / max      | 16.76s            | 353.4ms | **47.4x** |
 
 [Metodologia e resultados completos](./performance-blacksmith.md)
 
 <details class="benchmark-provenance">
 <summary>Versões das ferramentas e checksums</summary>
 
-| Ferramenta               | Versão                                                                                        | SHA-256 do binário                                                            |
-| ------------------------ | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Vize                     | <code>vize 0.474.0-dev</code>                                                                 | <code>49dfbcda9705f9ae9d07641465a7643b9de0c509e5984d1e1c72aa4aa30d9344</code> |
-| tsgo                     | <code>Version 7.0.2</code>                                                                    | <code>4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4</code> |
-| vue-tsc                  | <code>Version 6.0.3</code>                                                                    | <code>7f45490a56e078689e0b4ff8879f109c26c41964fe4ec25850dc2e78acc84e3c</code> |
-| verter-tsc               | <code>verter-tsc 0.0.1-beta.7</code>                                                          | <code>4b739e86911e95c30f248b9c49bbdabd8fef44a633cf56d4031c10b370bf706c</code> |
-| Golar                    | <code>Golar version 0.1.11</code>                                                             | <code>a3c2ad9bd238c0d131b2f46826cdf50a819a25d2d9983bc9795f095112d535b7</code> |
-| TypeScript (mapper host) | <code>Version 7.1.0-beta</code>                                                               | <code>2219f428a7e55aaf1f7ad85b9b0f0cf5078aeb76ccc9a7c6036c92d48f492ffd</code> |
-| tsrs                     | <code>Version 7.1.0-beta (tsrs 0.20.1-ts7.1.0-beta, microsoft/TypeScript@3e9236361fa9)</code> | <code>9d7f26b2c80d4e45576f6e783675c5f624b055a15f94cb4089b9e9cc529722f3</code> |
-| @vue/content-mapper      | <code>4.0.0-alpha.3</code>                                                                    | n/a                                                                           |
-| TypeScript (vue-tsc)     | n/a                                                                                           | n/a                                                                           |
-| Vue                      | <code>3.6.0-beta.10</code>                                                                    | n/a                                                                           |
-| ESLint                   | <code>v10.4.1</code>                                                                          | <code>41dd060d45aca4a2144b94862e21e285bbb726b19e61db7a03c5b2e0b67973cc</code> |
-| Prettier                 | <code>3.9.10</code>                                                                           | <code>76c9f9e82a68d0d4329e63823ee814192de154d6f0a6440b0c7df6c30c3ee816</code> |
-| Node.js                  | <code>v24.14.0</code>                                                                         | n/a                                                                           |
+| Ferramenta               | Versão                                                                             | SHA-256 do binário                                                            |
+| ------------------------ | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Vize                     | <code>vize 0.474.0-dev</code>                                                      | <code>9417814df48badcdb49c916370027539532143f18246e7f7153f3f93c18e1955</code> |
+| tsgo                     | <code>Version 7.0.2</code>                                                         | <code>4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4</code> |
+| vue-tsc                  | <code>Version 6.0.3</code>                                                         | <code>8abac3bc0ab3cec75fe48dcb893d4afb0906a76447e52fceb9294309a9d35dba</code> |
+| verter-tsc               | <code>verter-tsc 0.0.1-beta.7</code>                                               | <code>4b739e86911e95c30f248b9c49bbdabd8fef44a633cf56d4031c10b370bf706c</code> |
+| Golar                    | <code>Golar version 0.1.11</code>                                                  | <code>a3c2ad9bd238c0d131b2f46826cdf50a819a25d2d9983bc9795f095112d535b7</code> |
+| TypeScript (mapper host) | <code>Version 7.1.1-rc</code>                                                      | <code>2219f428a7e55aaf1f7ad85b9b0f0cf5078aeb76ccc9a7c6036c92d48f492ffd</code> |
+| tsrs                     | <code>Version 7.1.1-rc (tsrs 7.1.0-rc.1, microsoft/TypeScript@752806420946)</code> | <code>9d7f26b2c80d4e45576f6e783675c5f624b055a15f94cb4089b9e9cc529722f3</code> |
+| @vue/content-mapper      | <code>4.0.0-alpha.8</code>                                                         | n/a                                                                           |
+| TypeScript (vue-tsc)     | <code>6.0.3</code>                                                                 | n/a                                                                           |
+| Vue                      | <code>3.6.0-beta.10</code>                                                         | n/a                                                                           |
+| ESLint                   | <code>v10.4.1</code>                                                               | <code>41dd060d45aca4a2144b94862e21e285bbb726b19e61db7a03c5b2e0b67973cc</code> |
+| Prettier                 | <code>3.9.10</code>                                                                | <code>76c9f9e82a68d0d4329e63823ee814192de154d6f0a6440b0c7df6c30c3ee816</code> |
+| Node.js                  | <code>v24.14.0</code>                                                              | n/a                                                                           |
 
 Backend: native TypeScript engine ready at <code>/home/runner/&#95;work/vize/vize/node&#95;modules/@typescript/typescript-linux-x64/lib/tsc</code>. Planted-diagnostic gating for the type-check rows lives in tools/benchmarks/scripts/check-gate.mjs (.github/workflows/03-check-gate.yml).
 
@@ -216,14 +216,14 @@ Um único artefato versionado alimenta o README e todos os idiomas. A quantidade
 
 | Ambiente                                 | Data                     | Medições | Aquecimentos |
 | ---------------------------------------- | ------------------------ | -------- | ------------ |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-02T06:51:16.091Z | 3        | 1            |
+| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-06T14:14:44.313Z | 5        | 1            |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47658407031) · [6e3d8d46bf0e](https://github.com/ubugeeei-prod/vize/commit/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
 | Medição              | Arquivos | Ferramenta comparada | Mediana comparada | Vize 1T | Vize max | Razão                                                           |
 | -------------------- | -------- | -------------------- | ----------------- | ------- | -------- | --------------------------------------------------------------- |
-| Verificação de tipos | 500      | vue-tsc              | 7.20s             | 626.6ms | 498.5ms  | Diagnósticos diferentes; sem comparação (450 vs 0 diagnósticos) |
-| Tipos em SFC grande  | 1        | vue-tsc              | 2.75s             | 422.6ms | 429.1ms  | **6.4x**                                                        |
+| Verificação de tipos | 500      | vue-tsc              | 7.70s             | 637.8ms | 507.8ms  | Diagnósticos diferentes; sem comparação (450 vs 0 diagnósticos) |
+| Tipos em SFC grande  | 1        | vue-tsc              | 2.90s             | 430.1ms | 435.3ms  | **6.7x**                                                        |
 
 **Type check: Diagnósticos diferentes; sem comparação.** Os valores indicam diagnósticos / código de saída. Os tempos são preservados sem razão de velocidade ou classificação, pois os diagnósticos diferem até no mesmo mecanismo. Os testes com erros injetados não demonstram verificação equivalente.
 
@@ -274,22 +274,22 @@ Um único artefato versionado alimenta o README e todos os idiomas. A quantidade
 
 | Ambiente                                 | Data                     | Medições | Aquecimentos |
 | ---------------------------------------- | ------------------------ | -------- | ------------ |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-02T06:51:16.091Z | 3        | 1            |
+| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-06T14:14:44.313Z | 5        | 1            |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47658407031) · [6e3d8d46bf0e](https://github.com/ubugeeei-prod/vize/commit/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
 Arquivos: **1,000**.
 
 |                                                                    | @vitejs/plugin-vue | @vizejs/vite-plugin | Razão    |
 | ------------------------------------------------------------------ | ------------------ | ------------------- | -------- |
-| Build Vite                                                         | 1.27s              | 473.3ms             | **2.7x** |
-| Vite dev: início do servidor                                       | 115.4ms            | 101.6ms             | 1.1x     |
-| Vite dev: primeiro carregamento, client                            | 879.4ms            | 438.2ms             | 2.0x     |
-| Vite dev: primeiro carregamento, ssr                               | 619.1ms            | 317.4ms             | 2.0x     |
-| Vite dev: edição de componente, hooks de hot update                | 6.5ms              | 33.3ms              | 0.20x    |
-| Vite dev: componente editado servido de novo, client + ssr         | 4.3ms              | 2.7ms               | 1.6x     |
-| Vite dev: edição do tipo compartilhado, hooks de hot update        | 3.5ms              | 26.0ms              | 0.14x    |
-| Vite dev: tipo compartilhado editado servido de novo, client + ssr | 977.7ms            | 444.9ms             | 2.2x     |
+| Build Vite                                                         | 1.31s              | 477.8ms             | **2.7x** |
+| Vite dev: início do servidor                                       | 115.6ms            | 109.6ms             | 1.1x     |
+| Vite dev: primeiro carregamento, client                            | 909.2ms            | 480.6ms             | 1.9x     |
+| Vite dev: primeiro carregamento, ssr                               | 632.1ms            | 317.3ms             | 2.0x     |
+| Vite dev: edição de componente, hooks de hot update                | 6.3ms              | 22.3ms              | 0.28x    |
+| Vite dev: componente editado servido de novo, client + ssr         | 3.9ms              | 2.6ms               | 1.5x     |
+| Vite dev: edição do tipo compartilhado, hooks de hot update        | 3.6ms              | 26.4ms              | 0.14x    |
+| Vite dev: tipo compartilhado editado servido de novo, client + ssr | 1.01s              | 441.2ms             | 2.3x     |
 
 [Metodologia e resultados completos](./performance-blacksmith.md)
 

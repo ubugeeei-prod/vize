@@ -17,30 +17,30 @@ description: "查看 Vize 在哪些任务中节省时间，在哪些任务中仍
 
 从记录的提交构建。构建自身报告的版本字符串为 `vize 0.474.0-dev`.
 
-**测量时间:** 2026-12-02T06:51:16.091Z · **运行环境:** `blacksmith-32vcpu-ubuntu-2404` (32 CPU, x64) · **测量次数 / 预热次数:** 3 / 1.
+**测量时间:** 2026-12-06T14:14:44.313Z · **运行环境:** `blacksmith-32vcpu-ubuntu-2404` (32 CPU, x64) · **测量次数 / 预热次数:** 5 / 1.
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [源代码提交](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [原始 JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47658407031) · [源代码提交](https://github.com/ubugeeei-prod/vize/commit/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6) · [原始 JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
 编译、lint 和格式化使用记录中的单线程配置。lint 比较 ESLint Vue recommended API 与 Vize ecosystem CLI，包含记录中的规则排除；规则集和启动边界不同。构建保留记录中的配置：Vite 一次预编译全部输入，而非使用默认分块。完整快照保留并行扩展和全部配置。可移植编译对两种工具均使用单线程顺序循环。
 
 | 任务                                             | 文件数 | 现有工具               | 现有工具耗时 | Vize 耗时 | 比较                                       |
 | ------------------------------------------------ | ------ | ---------------------- | ------------ | --------- | ------------------------------------------ |
-| SFC 编译                                         | 15,000 | @vue/compiler-sfc (1T) | 15.78s       | 3.22s     | 4.9× 更快                                  |
-| 大型 SFC 编译                                    | 1      | @vue/compiler-sfc (1T) | 173.8ms      | 34.0ms    | 5.1× 更快                                  |
-| 大型 SFC 类型检查                                | 1      | vue-tsc                | 2.75s        | 429.1ms   | 6.4× 更快                                  |
-| Lint                                             | 15,000 | eslint-plugin-vue (1T) | 96.52s       | 6.17s     | 15.6× 更快                                 |
-| 格式化                                           | 15,000 | Prettier CLI           | 140.11s      | 3.94s     | 35.6× 更快                                 |
-| 类型检查                                         | 500    | vue-tsc                | 7.20s        | 498.5ms   | 诊断结果不一致，不可比较 (450 vs 0 条诊断) |
-| Vite 构建                                        | 1,000  | @vitejs/plugin-vue     | 1.27s        | 473.3ms   | 2.7× 更快                                  |
-| Vite dev：服务器启动                             | 1,000  | @vitejs/plugin-vue     | 115.4ms      | 101.6ms   | 1.1× 更快                                  |
-| Vite dev：首次加载（client）                     | 1,000  | @vitejs/plugin-vue     | 879.4ms      | 438.2ms   | 2.0× 更快                                  |
-| Vite dev：首次加载（ssr）                        | 1,000  | @vitejs/plugin-vue     | 619.1ms      | 317.4ms   | 2.0× 更快                                  |
-| Vite dev：组件编辑的热更新钩子                   | 1,000  | @vitejs/plugin-vue     | 6.5ms        | 33.3ms    | 5.1× 更慢                                  |
-| Vite dev：组件编辑后重新提供（client + ssr）     | 1,000  | @vitejs/plugin-vue     | 4.3ms        | 2.7ms     | 1.6× 更快                                  |
-| Vite dev：共享类型编辑的热更新钩子               | 1,000  | @vitejs/plugin-vue     | 3.5ms        | 26.0ms    | 7.4× 更慢                                  |
-| Vite dev：共享类型编辑后重新提供（client + ssr） | 1,000  | @vitejs/plugin-vue     | 977.7ms      | 444.9ms   | 2.2× 更快                                  |
-| Nuxt 构建                                        | 500    | Nuxt default compiler  | 3.54s        | 3.11s     | 1.1× 更快                                  |
-| Musea                                            | 240    | —                      | n/a          | 119.8ms   | 不可比较                                   |
+| SFC 编译                                         | 15,000 | @vue/compiler-sfc (1T) | 16.76s       | 3.28s     | 5.1× 更快                                  |
+| 大型 SFC 编译                                    | 1      | @vue/compiler-sfc (1T) | 169.0ms      | 35.2ms    | 4.8× 更快                                  |
+| 大型 SFC 类型检查                                | 1      | vue-tsc                | 2.90s        | 435.3ms   | 6.7× 更快                                  |
+| Lint                                             | 15,000 | eslint-plugin-vue (1T) | 97.46s       | 6.28s     | 15.5× 更快                                 |
+| 格式化                                           | 15,000 | Prettier CLI           | 145.13s      | 4.04s     | 35.9× 更快                                 |
+| 类型检查                                         | 500    | vue-tsc                | 7.70s        | 507.8ms   | 诊断结果不一致，不可比较 (450 vs 0 条诊断) |
+| Vite 构建                                        | 1,000  | @vitejs/plugin-vue     | 1.31s        | 477.8ms   | 2.7× 更快                                  |
+| Vite dev：服务器启动                             | 1,000  | @vitejs/plugin-vue     | 115.6ms      | 109.6ms   | 1.1× 更快                                  |
+| Vite dev：首次加载（client）                     | 1,000  | @vitejs/plugin-vue     | 909.2ms      | 480.6ms   | 1.9× 更快                                  |
+| Vite dev：首次加载（ssr）                        | 1,000  | @vitejs/plugin-vue     | 632.1ms      | 317.3ms   | 2.0× 更快                                  |
+| Vite dev：组件编辑的热更新钩子                   | 1,000  | @vitejs/plugin-vue     | 6.3ms        | 22.3ms    | 3.5× 更慢                                  |
+| Vite dev：组件编辑后重新提供（client + ssr）     | 1,000  | @vitejs/plugin-vue     | 3.9ms        | 2.6ms     | 1.5× 更快                                  |
+| Vite dev：共享类型编辑的热更新钩子               | 1,000  | @vitejs/plugin-vue     | 3.6ms        | 26.4ms    | 7.3× 更慢                                  |
+| Vite dev：共享类型编辑后重新提供（client + ssr） | 1,000  | @vitejs/plugin-vue     | 1.01s        | 441.2ms   | 2.3× 更快                                  |
+| Nuxt 构建                                        | 500    | Nuxt default compiler  | 3.62s        | 3.15s     | 1.2× 更快                                  |
+| Musea                                            | 240    | —                      | n/a          | 118.5ms   | 不可比较                                   |
 
 **Type check: 诊断结果不一致，不可比较.** 以下为诊断数 / 退出状态。同一引擎内的诊断结果也不同，因此仅保留实测时间，不公布加速比或引擎内排名。错误注入测试通过不代表检查等价。
 
@@ -58,31 +58,31 @@ vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+che
 
 | 命令 / 映射器                      | 配置                             | 耗时 p50 | CPU p50 | 峰值 RSS p50 | 诊断数 |
 | ---------------------------------- | -------------------------------- | -------- | ------- | ------------ | ------ |
-| vue-tsc                            | default                          | 7.20s    | 11.15s  | 1245 MiB     | 450    |
-| Vize check (1T)                    | --servers 1, RAYON_NUM_THREADS=1 | 626.6ms  | 3.01s   | 540 MiB      | 0      |
-| Vize check (max)                   | auto servers                     | 498.5ms  | 4.18s   | 151 MiB      | 0      |
-| Vize check (--checkers 4)          | --checkers 4                     | 442.7ms  | 5.46s   | 175 MiB      | 0      |
-| Vize check (--checkers 8)          | --checkers 8                     | 435.4ms  | 5.23s   | 261 MiB      | 0      |
-| Vize check (--checkers 16)         | --checkers 16                    | 447.1ms  | 5.09s   | 444 MiB      | 0      |
-| Vize check (--checkers 32)         | --checkers 32                    | 470.9ms  | 5.34s   | 822 MiB      | 0      |
-| tsgo + Vize mapper                 | default                          | 259.3ms  | 1.92s   | 245 MiB      | 0      |
-| tsgo + Vize mapper (--checkers 4)  | --checkers 4                     | 257.5ms  | 1.95s   | 243 MiB      | 0      |
-| tsgo + Vize mapper (--checkers 8)  | --checkers 8                     | 254.3ms  | 1.93s   | 252 MiB      | 0      |
-| tsgo + Vize mapper (--checkers 16) | --checkers 16                    | 255.0ms  | 2.13s   | 271 MiB      | 0      |
-| tsgo + Vize mapper (--checkers 32) | --checkers 32                    | 268.4ms  | 2.45s   | 313 MiB      | 0      |
-| tsgo + Vue mapper                  | default                          | 2.83s    | 6.53s   | 533 MiB      | 450    |
-| tsgo + Vue mapper (--checkers 4)   | --checkers 4                     | 2.86s    | 6.52s   | 530 MiB      | 450    |
-| tsgo + Vue mapper (--checkers 8)   | --checkers 8                     | 2.75s    | 7.15s   | 527 MiB      | 450    |
-| tsgo + Vue mapper (--checkers 16)  | --checkers 16                    | 2.69s    | 7.62s   | 542 MiB      | 450    |
-| tsgo + Vue mapper (--checkers 32)  | --checkers 32                    | 2.70s    | 9.75s   | 694 MiB      | 450    |
-| tsrs + Vize mapper                 | default                          | 217.1ms  | 680.0ms | 191 MiB      | 0      |
-| tsrs + Vize mapper (--fast)        | --fast                           | 211.9ms  | 760.0ms | 201 MiB      | 0      |
-| tsrs + Vue mapper                  | default                          | 2.68s    | 4.40s   | 523 MiB      | 450    |
-| tsrs + Vue mapper (--fast)         | --fast                           | 2.55s    | 4.73s   | 527 MiB      | 450    |
+| vue-tsc                            | default                          | 7.70s    | 11.92s  | 1306 MiB     | 450    |
+| Vize check (1T)                    | --servers 1, RAYON_NUM_THREADS=1 | 637.8ms  | 2.96s   | 572 MiB      | 0      |
+| Vize check (max)                   | auto servers                     | 507.8ms  | 4.25s   | 151 MiB      | 0      |
+| Vize check (--checkers 4)          | --checkers 4                     | 462.6ms  | 5.61s   | 181 MiB      | 0      |
+| Vize check (--checkers 8)          | --checkers 8                     | 457.0ms  | 5.59s   | 261 MiB      | 0      |
+| Vize check (--checkers 16)         | --checkers 16                    | 456.9ms  | 5.43s   | 452 MiB      | 0      |
+| Vize check (--checkers 32)         | --checkers 32                    | 499.2ms  | 5.64s   | 833 MiB      | 0      |
+| tsgo + Vize mapper                 | default                          | 258.4ms  | 1.87s   | 227 MiB      | 0      |
+| tsgo + Vize mapper (--checkers 4)  | --checkers 4                     | 257.6ms  | 1.69s   | 229 MiB      | 0      |
+| tsgo + Vize mapper (--checkers 8)  | --checkers 8                     | 251.8ms  | 1.89s   | 231 MiB      | 0      |
+| tsgo + Vize mapper (--checkers 16) | --checkers 16                    | 257.3ms  | 1.98s   | 248 MiB      | 0      |
+| tsgo + Vize mapper (--checkers 32) | --checkers 32                    | 263.3ms  | 2.19s   | 272 MiB      | 0      |
+| tsgo + Vue mapper                  | default                          | 2.90s    | 6.53s   | 532 MiB      | 450    |
+| tsgo + Vue mapper (--checkers 4)   | --checkers 4                     | 2.87s    | 6.52s   | 538 MiB      | 450    |
+| tsgo + Vue mapper (--checkers 8)   | --checkers 8                     | 2.83s    | 6.71s   | 529 MiB      | 450    |
+| tsgo + Vue mapper (--checkers 16)  | --checkers 16                    | 2.79s    | 7.28s   | 532 MiB      | 450    |
+| tsgo + Vue mapper (--checkers 32)  | --checkers 32                    | 2.76s    | 8.68s   | 622 MiB      | 450    |
+| tsrs + Vize mapper                 | default                          | 225.3ms  | 720.0ms | 175 MiB      | 0      |
+| tsrs + Vize mapper (--fast)        | --fast                           | 223.7ms  | 800.0ms | 177 MiB      | 0      |
+| tsrs + Vue mapper                  | default                          | 2.79s    | 4.65s   | 529 MiB      | 450    |
+| tsrs + Vue mapper (--fast)         | --fast                           | 2.70s    | 4.84s   | 533 MiB      | 450    |
 
-tsgo: `Version 7.1.0-beta` · tsrs: `Version 7.1.0-beta (tsrs 0.20.1-ts7.1.0-beta, microsoft/TypeScript@3e9236361fa9)` · @vue/content-mapper: `4.0.0-alpha.3` · Vize check backend: `Version 7.0.2` · Vue: `3.6.0-beta.10`.
+tsgo: `Version 7.1.1-rc` · tsrs: `Version 7.1.1-rc (tsrs 7.1.0-rc.1, microsoft/TypeScript@752806420946)` · @vue/content-mapper: `4.0.0-alpha.8` · Vize check backend: `Version 7.0.2` · Vue: `3.6.0-beta.10`.
 
-[精确的软件包版本](https://github.com/ubugeeei-prod/vize/tree/70da12bb7dab271730fe5bc73c29bcc37d0edbc7/tools/benchmarks) · [完整方法、配置与原始样本](./architecture/performance-blacksmith.md)
+[精确的软件包版本](https://github.com/ubugeeei-prod/vize/tree/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6/tools/benchmarks) · [完整方法、配置与原始样本](./architecture/performance-blacksmith.md)
 
 ## 公开 npm 版本：可移植工作负载: Linux · 0.853.0
 
