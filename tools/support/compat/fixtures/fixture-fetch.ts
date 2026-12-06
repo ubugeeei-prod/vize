@@ -248,7 +248,14 @@ export function inspectFixture(root: string, fixture: PinnedFixture): FixtureSta
   // so a dirty unborn checkout is foreign rather than missing.
   if (head === "unborn") {
     const dirty = git(directory, ["status", "--porcelain"]);
-    if (!dirty.error && !dirty.signal && dirty.status === 0 && dirty.stdout.trim().length > 0) {
+    if (dirty.error || dirty.signal || dirty.status !== 0) {
+      return {
+        ...fixture,
+        state: "invalid",
+        detail: `cannot inspect unborn checkout: ${resultDetail(dirty)}`,
+      };
+    }
+    if (dirty.stdout.trim().length > 0) {
       return { ...fixture, state: "foreign", detail: "unborn checkout holds local work" };
     }
     return { ...fixture, state: "missing", detail: "checkout has no commit yet" };
@@ -349,6 +356,7 @@ export async function fetchFixture(root: string, fixture: PinnedFixture): Promis
   const before = inspectFixture(root, fixture);
   if (before.state === "current") return before;
   if (before.state === "foreign") return before;
+  if (before.state === "invalid") return before;
 
   const initialize = await initializeEmptyFixture(root, fixture);
   if (initialize) return { ...fixture, state: "invalid", detail: initialize };

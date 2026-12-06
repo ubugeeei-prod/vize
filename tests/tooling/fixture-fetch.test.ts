@@ -323,3 +323,36 @@ test("fixture-fetch refuses an unborn checkout holding local work", () => {
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test("an uninspectable unborn checkout is invalid and never overwritten", () => {
+  const directory = mkdtempSync(path.join(tmpdir(), "vize-fixture-fetch-unborn-invalid-"));
+  try {
+    const upstream = path.join(directory, "upstream");
+    const consumer = path.join(directory, "consumer");
+    const { pinned } = initializeUpstream(upstream);
+    mkdirSync(consumer, { recursive: true });
+    writeManifests(consumer, pathToFileURL(upstream).href, pinned);
+
+    const fixture = path.join(consumer, "tests/_fixtures/_git/consumer-fixture");
+    mkdirSync(fixture, { recursive: true });
+    git(fixture, ["init", "-q", "--initial-branch=main"]);
+    writeFileSync(path.join(fixture, "fixture.vue"), "local work");
+    writeFileSync(path.join(fixture, ".git/index"), "not a git index");
+    const pins = readPinnedFixtures(consumer);
+    const fixturePin = selectFixtures(pins, "consumer-fixture")[0]!;
+    assert.equal(inspectFixture(consumer, fixturePin).state, "invalid");
+
+    const fetched = runFixtureFetch(consumer, [
+      "fetch",
+      "--fixtures",
+      "consumer-fixture",
+      "--jobs",
+      "1",
+    ]);
+    assert.notEqual(fetched.status, 0);
+    assert.match(fetched.stdout, /invalid consumer-fixture/);
+    assert.equal(readFileSync(path.join(fixture, "fixture.vue"), "utf8"), "local work");
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
