@@ -1,74 +1,28 @@
 import "../../lib/Actions.pkl" as ci
-
 // Diagnostic-only override. Never merge into main.
-name = "Measure directory indexing and real CLI lint"
-`run-name` = "${{ inputs.public_version && format('Public mapper consumers {0}', inputs.public_version) || 'Paired actual type worlds and standalone CLI lint' }}"
-on {
-  workflow_dispatch {
-    inputs {
-      public_version {
-        description = "Published exact version for fresh public mapper consumers; empty runs paired source measurements"
-        type = "string"
-        required = false
-        default = ""
-      }
-    }
-  }
-}
-concurrency { group = "directory-pair-${{ github.ref }}"; `cancel-in-progress` = false }
+name = "Observe actual directory-world syscalls"
+on { workflow_dispatch = null }
 permissions { contents = "read" }
-env {
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
-  RUSTUP_TOOLCHAIN = "1.100.0"
-  CARGO_TERM_COLOR = "never"
-}
+env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true; RUSTUP_TOOLCHAIN = "1.100.0"; CARGO_TERM_COLOR = "never"; DIRECTORY_REPLICA = "trace" }
 jobs {
-  paired {
-    `if` = "${{ inputs.public_version == '' }}"
-    name = "Independent paired Blacksmith job ${{ matrix.replica }}"
+  observe {
     `runs-on` = ci.linux
-    `timeout-minutes` = 60
-    strategy {
-      `fail-fast` = false
-      matrix { replica = new Listing { 1; 2 } }
-    }
-    env { DIRECTORY_REPLICA = "${{ matrix.replica }}" }
+    `timeout-minutes` = 30
     steps = new Listing {
       ...ci.stageWorkflow("03-xray-runtime-calibration")
       new Dynamic { uses = ci.checkout; with { ref = "1f3aa08b7ee1986d7aff01585c388598cbf1cc8a"; `persist-credentials` = false } }
       ci.workspaceVp()
-      ci.command("Install the identical locked dependency graph", "vp install --frozen-lockfile --prefer-offline")
+      ci.command("Install identical locked dependencies", "vp install --frozen-lockfile --prefer-offline")
       new Dynamic { uses = ci.setupRust; with { toolchain = "1.100.0" } }
-      new Dynamic { uses = "./.github/actions/setup-rust-sticky-cache"; with { key = "directory-budget-pair-${{ matrix.replica }}"; `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}" } }
-      ci.command("Build isolated source pairs and measure actual work", ci.workflowScript("directory-pair.sh"))
+      new Dynamic { uses = "./.github/actions/setup-rust-sticky-cache"; with { key = "directory-cost-trace"; `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}" } }
+      ci.command("Install syscall and hardware-counter observers", ci.workflowScript("install-directory-observers.sh"))
+      ci.command("Observe fixed-work worlds separately from normal timings", "python3 \"$VIZE_CI_FILES/directory-trace.py\"")
       new Dynamic {
         uses = ci.uploadArtifact
         `if` = "${{ always() }}"
         with {
-          name = "directory-pair-${{ github.run_id }}-${{ matrix.replica }}"
-          path = "${{ runner.temp }}/directory-pair/*.json\n${{ runner.temp }}/directory-pair/*.jsonl\n${{ runner.temp }}/directory-pair/*.stdout\n${{ runner.temp }}/directory-pair/*.stderr\n${{ runner.temp }}/directory-pair/*.rs\n${{ runner.temp }}/directory-pair/*.c"
-          `if-no-files-found` = "error"
-          `retention-days` = 30
-        }
-      }
-    }
-  }
-  public_mapper {
-    `if` = "${{ inputs.public_version != '' }}"
-    name = "Fresh public TypeScript and tsrs mapper consumers"
-    `runs-on` = ci.linux
-    `timeout-minutes` = 20
-    env { PUBLIC_VERSION = "${{ inputs.public_version }}" }
-    steps = new Listing {
-      ...ci.stageWorkflow("03-xray-runtime-calibration")
-      new Dynamic { uses = ci.setupNode; with { `node-version` = "24.14.0"; `package-manager-cache` = false } }
-      ci.command("Verify fifteen clean, broken and repaired public checker outcomes", "node \"$VIZE_CI_FILES/public-mapper-acceptance.ts\" \"$PUBLIC_VERSION\"")
-      new Dynamic {
-        uses = ci.uploadArtifact
-        `if` = "${{ always() }}"
-        with {
-          name = "public-mapper-${{ inputs.public_version }}-${{ github.run_id }}"
-          path = "${{ runner.temp }}/public-mapper-acceptance/${{ inputs.public_version }}/receipt.json\n${{ runner.temp }}/public-mapper-acceptance/${{ inputs.public_version }}/package*.json\n${{ runner.temp }}/public-mapper-acceptance/${{ inputs.public_version }}/tsconfig.json\n${{ runner.temp }}/public-mapper-acceptance/${{ inputs.public_version }}/src\n${{ runner.temp }}/public-mapper-acceptance/${{ inputs.public_version }}/logs\n${{ env.VIZE_CI_FILES }}/public-mapper-acceptance.ts"
+          name = "directory-cost-trace-${{ github.run_id }}"
+          path = "${{ runner.temp }}/directory-pair/*.json\n${{ runner.temp }}/directory-pair/*.jsonl\n${{ runner.temp }}/directory-pair/*.stdout\n${{ runner.temp }}/directory-pair/*.stderr\n${{ runner.temp }}/directory-pair/*.txt\n${{ runner.temp }}/directory-pair/*.rs\n${{ runner.temp }}/directory-pair/*.c"
           `if-no-files-found` = "error"
           `retention-days` = 90
         }

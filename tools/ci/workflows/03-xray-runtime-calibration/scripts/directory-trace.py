@@ -1,0 +1,79 @@
+import hashlib,json,os,pathlib,shutil,subprocess,statistics
+root=pathlib.Path(os.environ['RUNNER_TEMP'])/'directory-pair';root.mkdir();root=root.resolve()
+driver=pathlib.Path(os.environ['VIZE_CI_FILES']);harness=(driver/'directory-benchmark.rs').read_bytes()
+base='1f3aa08b7ee1986d7aff01585c388598cbf1cc8a';head='1806687d5af38b2b26b48127912d1983b92d2fa8'
+source='crates/vize_atelier_sfc/src/script/context/source_snapshot.rs'
+corpus=root/'corpus';corpus.mkdir();identity={'base':base,'head':head,'driver':os.environ['GITHUB_SHA'],'replica':os.environ['DIRECTORY_REPLICA'],'paddingDirectoryEntriesExcludeTenFixtureFiles':True,'harnessSha256':hashlib.sha256(harness).hexdigest(),'images':[],'scope':'Actual private probes, actual descriptor type worlds, and fixed-work standalone Rust CLI lint; no whole-LSP or npm-launcher speed claim','facts':{k:subprocess.check_output(v,text=True).strip() for k,v in {'rustc':['rustc','-Vv'],'kernel':['uname','-a'],'libc':['getconf','GNU_LIBC_VERSION'],'cpu':['lscpu','--json'],'clockTicks':['getconf','CLK_TCK'],'pageBytes':['getconf','PAGESIZE'],'cc':['cc','--version']}.items()}}
+def save(): (root/'identity.json').write_text(json.dumps(identity,indent=2)+'\n')
+save();assert identity['facts']['rustc'].startswith('rustc 1.100.0 ')
+for entries in [16,256,2000,4096,10000]:
+ p=corpus/f'entries-{entries}';p.mkdir()
+ for i in range(entries):
+  name=f'Pad{i:05}.ts';name=name.ljust(128,'x') if entries==2000 else name
+  (p/name).write_text('export type Pad = string;\n')
+ (p/'Host.vue').write_text('<script setup lang="ts">type Props={message:string;count:number};defineProps<Props>();</script>')
+ (p/'Peer.vue').write_text('<template><div/></template>')
+ for i in range(8):(p/f'types{i}.ts').write_text(f'export interface P{i} {{ p{i}: string }}\n')
+identity['directoryMetadata']=[{'paddingEntries':n,'entryCount':len(list((corpus/f'entries-{n}').iterdir())),'stSize':(corpus/f'entries-{n}').stat().st_size,'stBlocks':(corpus/f'entries-{n}').stat().st_blocks,'filesystem':subprocess.check_output(['stat','-f','-c','%T:%S',str(corpus/f'entries-{n}')],text=True).strip(),'paddingFilenameBytes':128 if n==2000 else 11} for n in [16,256,2000,4096,10000]];save()
+for count in [1000,10000]:
+ p=corpus/f'lint-{count}';p.mkdir()
+ for i in range(count):
+  marker='{{ directoryProbeMissing }}' if i in [0,count-1] else ''
+  (p/f'Component{i:05}.vue').write_text('<script setup lang="ts">type Props={message:string;count:number};const p=defineProps<Props>();</script><template><div>{{p.message}}'+marker+'</div></template>\n')
+manifest=[{'path':str(p.relative_to(corpus)),'bytes':p.stat().st_size,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in sorted(corpus.rglob('*')) if p.is_file()];(root/'input-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n');identity['inputManifestSha256']=hashlib.sha256((root/'input-manifest.json').read_bytes()).hexdigest();save()
+for sha in [base,head]:subprocess.run(['git','fetch','--no-tags','origin',sha],check=True)
+env=dict(os.environ,SOURCE_DATE_EPOCH=subprocess.check_output(['git','show','-s','--format=%ct',base],text=True).strip(),DIRECTORY_CORPUS_ROOT=str(corpus),RUST_MIN_STACK='16777216',RAYON_NUM_THREADS='1',GOMAXPROCS='1',NO_COLOR='1')
+observer=root/'command-rusage';subprocess.run(['cc','-O2','-std=c11','-Wall','-Wextra','-Werror',str(driver/'command-rusage.c'),'-o',str(observer)],check=True)
+shutil.copy2(driver/'command-rusage.c',root/'command-rusage.c');(root/'directory-benchmark.rs').write_bytes(harness);identity['observerSourceSha256']=hashlib.sha256((driver/'command-rusage.c').read_bytes()).hexdigest();identity['observerImageSha256']=hashlib.sha256(observer.read_bytes()).hexdigest();save()
+def observed(label,cmd):
+ paths=[root/(label+x) for x in ['.json','.stdout','.stderr']]
+ (root/(label+'.command.json')).write_text(json.dumps({'argv':cmd,'cwd':str(corpus),'affinity':'0','RAYON_NUM_THREADS':'1','GOMAXPROCS':'1'},indent=2)+'\n')
+ r=subprocess.run(['taskset','-c','0',str(observer),*[str(p) for p in paths],'--',*cmd],env=env,cwd=corpus,timeout=300)
+ d=json.loads(paths[0].read_text());assert d['exitCode']==r.returncode and d['signal']==0;return d,paths[1].read_bytes(),paths[2].read_bytes()
+busy,_,_=observed('control-cpu',[str(observer),'--control-cpu']);blocked,_,_=observed('control-sleep',[str(observer),'--control-sleep']);memory,_,_=observed('control-memory',[str(observer),'--control-memory']);assert busy['userCpuUs']+busy['systemCpuUs']>=18000 and blocked['wallNs']>=18000000 and blocked['userCpuUs']+blocked['systemCpuUs']<7000 and memory['maxRssKiB']>=7000
+images={}
+for label,sha in [('base',base),('head',head)]:
+ checkout=root/label;subprocess.run(['git','worktree','add','--detach',str(checkout),sha],check=True);os.symlink(pathlib.Path.cwd()/'node_modules',checkout/'node_modules',target_is_directory=True)
+ original=(checkout/source).read_bytes();extra=b'\n#[cfg(test)]\n#[path = "source_snapshot/directory-benchmark.rs"]\nmod directory_benchmark;\n';(checkout/source).write_bytes(original+extra);(checkout/source).with_name('source_snapshot').joinpath('directory-benchmark.rs').write_bytes(harness)
+ build_env=dict(env,CARGO_TARGET_DIR=str(pathlib.Path.cwd()/'target'/('directory-'+label)))
+ for command,package,target in [('test','vize_atelier_sfc','vize_atelier_sfc')]:
+  args=['cargo',command,'--locked','--profile','ci-opt','-p',package,'--message-format=json']+(['--lib','--no-run'] if command=='test' else [])
+  log=root/f'{label}-{command}-build.jsonl'
+  with log.open('wb') as f:subprocess.run(args,cwd=checkout,env=build_env,stdout=f,check=True)
+  records=[json.loads(line) for line in log.read_text().splitlines() if line.startswith('{')];artifacts=[a for a in records if a.get('reason')=='compiler-artifact' and a.get('executable') and a['target']['name']==target];assert len(artifacts)==1
+  a=artifacts[0];assert 'profiling' not in a['features'] and 'micro-profiling' not in a['features'];binary=root/f'{label}-{target}';shutil.copy2(a['executable'],binary);images[(label,command)]=binary;identity['images'].append({'side':label,'source':sha,'kind':command,'sha256':hashlib.sha256(binary.read_bytes()).hexdigest(),'cargoArtifact':a,'separateTargetDirectory':build_env['CARGO_TARGET_DIR'],'sourceOriginalSha256':hashlib.sha256(original).hexdigest(),'harnessAppendOnly':True});save()
+ (root/f'{label}-directory-index.rs').write_bytes((checkout/'crates/vize_atelier_sfc/src/script/context/source_snapshot/directory_index.rs').read_bytes())
+
+identity['scope']='Instrumented syscall counts and hardware-counter capability; never compare traced elapsed time to normal timings'
+identity['profiles']=[];save()
+packets={}
+for entries,imports in [(16,0),(256,8),(2000,8),(4096,8),(10000,8)]:
+ for side in ['base','head']:
+  label=f'trace-{entries}-{imports}-{side}';trace=root/(label+'.strace.txt')
+  argv=['strace','-f','-c','-o',str(trace),'taskset','-c','0',str(images[(side,'test')]),'directory_benchmark::trace_actual_world_queries','--ignored','--nocapture','--test-threads=1']
+  trace_env=dict(env,DIRECTORY_TRACE_ENTRIES=str(entries),DIRECTORY_TRACE_IMPORTS=str(imports))
+  r=subprocess.run(argv,env=trace_env,cwd=corpus,capture_output=True,timeout=180)
+  (root/(label+'.stdout')).write_bytes(r.stdout);(root/(label+'.stderr')).write_bytes(r.stderr)
+  assert r.returncode==0,r.stderr.decode(errors='replace')
+  packet,=[json.loads(line.split('DIRTRACE ',1)[1]) for line in r.stdout.decode().splitlines() if 'DIRTRACE ' in line]
+  key=(entries,imports);assert key not in packets or packet==packets[key];packets[key]=packet
+  identity['profiles'].append({'entries':entries,'imports':imports,'side':side,'argv':argv,'exitCode':r.returncode,'packet':packet,'straceSha256':hashlib.sha256(trace.read_bytes()).hexdigest()});save()
+perf=shutil.which('perf')
+if perf:
+ probe=subprocess.run([perf,'--version'],capture_output=True,text=True)
+ if probe.returncode:
+  installed=sorted(pathlib.Path('/usr/lib/linux-tools').glob('*/perf'))
+  if installed:perf=str(installed[-1])
+identity['perfCommand']=perf
+identity['hardwareCounters']=[];save()
+for side in ['base','head']:
+ label=f'perf-{side}';output=root/(label+'.counters.txt')
+ if not perf:
+  identity['hardwareCounters'].append({'side':side,'available':False,'reason':'perf binary unavailable'});save();continue
+ argv=[perf,'stat','-x,','--no-big-num','-o',str(output),'-e','task-clock,cycles,instructions,branches,branch-misses,cache-misses','--','taskset','-c','0',str(images[(side,'test')]),'directory_benchmark::trace_actual_world_queries','--ignored','--nocapture','--test-threads=1']
+ r=subprocess.run(argv,env=dict(env,DIRECTORY_TRACE_ENTRIES='10000',DIRECTORY_TRACE_IMPORTS='8'),cwd=corpus,capture_output=True,timeout=180)
+ (root/(label+'.stdout')).write_bytes(r.stdout);(root/(label+'.stderr')).write_bytes(r.stderr)
+ if r.returncode==0:
+  packet,=[json.loads(line.split('DIRTRACE ',1)[1]) for line in r.stdout.decode().splitlines() if 'DIRTRACE ' in line];assert packet==packets[(10000,8)]
+ identity['hardwareCounters'].append({'side':side,'exitCode':r.returncode,'argv':argv,'counterFile':output.name,'counterText':output.read_text() if output.exists() else None,'stderr':r.stderr.decode(errors='replace')});save()
+identity['complete']=True;save();print(json.dumps({'complete':True,'profiles':len(identity['profiles']),'hardwareCounters':identity['hardwareCounters']}))
