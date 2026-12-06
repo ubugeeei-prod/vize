@@ -10,8 +10,8 @@
   "files": [
     {
       "path": "README.md",
-      "bytes": 6906,
-      "sha256": "72e42b3eb476e0ec0ff362a7ac858e7031aa71b0cea1e4e5469258cac95db29e"
+      "bytes": 8097,
+      "sha256": "5b537f8d0b8c25baa64720b625d41c6387fbeb068850eefeec5ef9ba2bb878d9"
     },
     {
       "path": "child-plan-templates.json",
@@ -45,8 +45,8 @@
     },
     {
       "path": "payload-origins.json",
-      "bytes": 10199,
-      "sha256": "3e0f67aa72fa3333419d4cc24305e741cab50597378701d3466a2cef9336aa6f"
+      "bytes": 10200,
+      "sha256": "e05080ba31181d15cbaf57ce1a742a059b6b71d8adeef9aad6aeb6c53ebdf406"
     },
     {
       "path": "payloads/nuxt3/README.md",
@@ -140,8 +140,8 @@
     },
     {
       "path": "payloads/props/USAGE.txt",
-      "bytes": 4365,
-      "sha256": "3c98f5ac4151f27e5a2375825696c9cc400ccc5bd52b803bfb9af05802a545e7"
+      "bytes": 4477,
+      "sha256": "3fd82536a492f6fdbb764ef3cd4fc4d695f57b597d228f6c4df8eca52e92c5af"
     },
     {
       "path": "payloads/props/cli.mjs",
@@ -186,7 +186,7 @@
     {
       "path": "payloads/props/freeze.json",
       "bytes": 1621,
-      "sha256": "d04105c645ce8563e590ec4d06eb95e958b153dc9416fa6ad05d6fd17d96647a"
+      "sha256": "004c3fac224bee5bfc5645c389c5314dc8b888d50d50660cbd03fa13a5bbee0c"
     },
     {
       "path": "payloads/props/native.mjs",
@@ -195,13 +195,13 @@
     },
     {
       "path": "payloads/props/pkl.mjs",
-      "bytes": 3642,
-      "sha256": "71f557e908aec756235b3f60479f8d9d8882b8745614e8cd16d396b4bb5696d5"
+      "bytes": 4702,
+      "sha256": "66d793e14c30d693decd7843816b5b7bf3541694a90f44c97a1de2661ef0af35"
     },
     {
       "path": "payloads/props/prepared.json",
-      "bytes": 5938,
-      "sha256": "018e2a48320556ef8f22e6c75e0761d3d4daa96dd622b08b068c15c35d9bc694"
+      "bytes": 6058,
+      "sha256": "2fb1910a41025411a4aa0a443559c35b91c844d876e623ada1d794c7b8a7649f"
     },
     {
       "path": "payloads/props/probe.mjs",
@@ -282,6 +282,21 @@
       "path": "tests/props-error-details.test.mjs",
       "bytes": 4390,
       "sha256": "64d17454bf3d7c3102194423b6af196fa8927832875f06fbcc4c7c20ffcbbc81"
+    },
+    {
+      "path": "tests/fixtures/props-pkl/eval.stdout.bin",
+      "bytes": 78,
+      "sha256": "617d10810b6552f7a34faa38cbeed300f21d4a963a601758bda74dd299a6864c"
+    },
+    {
+      "path": "tests/fixtures/props-pkl/serialized-pkl.stderr.bin",
+      "bytes": 127,
+      "sha256": "498643354ead53e1b05e2ac93080b19ecbd21554b91cffce5ad488516a72fb0c"
+    },
+    {
+      "path": "tests/props-pkl-transport.test.mjs",
+      "bytes": 3076,
+      "sha256": "a1697eb78aa7f03a8597c1008d1da0f456ad159c42e3e1649e3e0c40ad1b8609"
     }
   ]
 }

@@ -72,8 +72,8 @@
   "files": [
     {
       "path": "README.md",
-      "bytes": 6715,
-      "sha256": "7dc7812cce0cf4ca7db4eab5a9272fc5ac850ca462f4f9f672d3014893ce4ebc"
+      "bytes": 7110,
+      "sha256": "9636a4b190cbb57e4477a75a944a594a2f8cd4d59d0940ee055ec09b56909fa9"
     },
     {
       "path": "auth.mjs",
@@ -107,13 +107,13 @@
     },
     {
       "path": "checks.mjs",
-      "bytes": 10255,
-      "sha256": "741585296c707ef363eb2fc2ed9506e1c401b91433b8f8f98c4292bf4add38ff"
+      "bytes": 11022,
+      "sha256": "8f536afa2d8c31e621c54bc584058df8bd39e9a1ec32290f0b4b2e9749ed53f0"
     },
     {
       "path": "checks.test.mjs",
-      "bytes": 8333,
-      "sha256": "cbe2d1956fbbaa0ba3db1f7d55420fbc29509ce02548cd010001738a468a76c7"
+      "bytes": 11794,
+      "sha256": "acbe0c54cef3e6e3d60fca61023393c2b64a980044422cfc35bc0c70bb32bc98"
     },
     {
       "path": "compile-one.mjs",

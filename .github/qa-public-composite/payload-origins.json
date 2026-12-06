@@ -154,8 +154,8 @@
     },
     {
       "path": "payloads/props/USAGE.txt",
-      "bytes": 4365,
-      "sha256": "3c98f5ac4151f27e5a2375825696c9cc400ccc5bd52b803bfb9af05802a545e7",
+      "bytes": 4477,
+      "sha256": "3fd82536a492f6fdbb764ef3cd4fc4d695f57b597d228f6c4df8eca52e92c5af",
       "originProfile": "props",
       "originRelativePath": "USAGE.txt",
       "copiedUnchanged": false
@@ -227,7 +227,7 @@
     {
       "path": "payloads/props/freeze.json",
       "bytes": 1621,
-      "sha256": "d04105c645ce8563e590ec4d06eb95e958b153dc9416fa6ad05d6fd17d96647a",
+      "sha256": "004c3fac224bee5bfc5645c389c5314dc8b888d50d50660cbd03fa13a5bbee0c",
       "originProfile": "props",
       "originRelativePath": "freeze.json",
       "copiedUnchanged": false
@@ -242,16 +242,16 @@
     },
     {
       "path": "payloads/props/pkl.mjs",
-      "bytes": 3642,
-      "sha256": "71f557e908aec756235b3f60479f8d9d8882b8745614e8cd16d396b4bb5696d5",
+      "bytes": 4702,
+      "sha256": "66d793e14c30d693decd7843816b5b7bf3541694a90f44c97a1de2661ef0af35",
       "originProfile": "props",
       "originRelativePath": "pkl.mjs",
-      "copiedUnchanged": true
+      "copiedUnchanged": false
     },
     {
       "path": "payloads/props/prepared.json",
-      "bytes": 5938,
-      "sha256": "018e2a48320556ef8f22e6c75e0761d3d4daa96dd622b08b068c15c35d9bc694",
+      "bytes": 6058,
+      "sha256": "2fb1910a41025411a4aa0a443559c35b91c844d876e623ada1d794c7b8a7649f",
       "originProfile": "props",
       "originRelativePath": "prepared.json",
       "copiedUnchanged": false

@@ -100,6 +100,12 @@ and native object V8 records are preserved. Projects and copies remain available
 on failure. Incomplete inventories, timeouts, unexpected stderr, changed package
 identities, parser errors and arbitrary nonzero exits never count as acceptance.
 
+For CSS formatting only, exact source-defined normal stderr progress is required
+for the first write, unchanged repeated writes and final check. The reformatted
+path must be the independent fixture path. Empty stdout, normal execution and
+valid UTF-8 remain mandatory; additional stderr is rejected. All exact48/125-byte
+outputs, literal values, three writes and final checks remain unchanged.
+
 The copied owner verifiers remain provenance; the runtime uses their unchanged
 capture adapters and a separate strict comparison stage. The transport wrapper
 adds bounded calls and lossless raw-byte records. No archive processing exists

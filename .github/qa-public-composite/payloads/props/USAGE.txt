@@ -52,8 +52,10 @@ Coverage:
     bytes and real SSR behavior. This proves functional noncontamination only;
     it does not infer cache hits or expose an invented cache API.
   - serialized-config.pkl amends the actual installed vize/pkl/vize.pkl by file
-    URI. Direct public Pkl evaluation, the same raw evaluated JSON, and actual
-    CLI .pkl/.json routes are retained. Dedicated vize.config.pkl remains an
+    URI. Direct public Pkl evaluation forwards the complete evaluated stdout
+    bytes unchanged through the supported CLI serialized-config.json route.
+    Direct serialized-config.pkl admission is an exact rejection control.
+    Dedicated vize.config.pkl remains an
     unsupported negative control. The public CLI package name is vize.
 
 Raw probe stdout/stderr, every CLI/Pkl argv/cwd/status/signal/stdout/stderr, original

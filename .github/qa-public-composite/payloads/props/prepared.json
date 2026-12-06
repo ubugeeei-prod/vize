@@ -74,7 +74,7 @@
     "Only stock sources, refusal classes and runtime HTML are used as independent expectations; stock compiled JavaScript is never executed or transplanted.",
     "The 602-byte original module is an observed source-CLI code golden. Other stable facets are contract assertions and cross-route comparisons, not fabricated full native goldens.",
     "No install, build, dispatch, published package execution or baseline/fixed public cohort was performed while preparing this payload.",
-    "Dedicated vize.config.pkl remains unsupported; supported explicit serialized-config.pkl is evaluated against the installed vize/pkl/vize.pkl schema."
+    "The installed vize/pkl/vize.pkl schema is evaluated by Pkl and its complete stdout bytes are forwarded unchanged through supported serialized-config.json. Direct serialized-config.pkl public CLI admission and dedicated vize.config.pkl remain strict rejection controls."
   ],
   "requiredNode": "24.14.0",
   "validationPerformed": [
