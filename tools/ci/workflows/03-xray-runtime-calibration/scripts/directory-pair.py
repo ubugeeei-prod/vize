@@ -1,7 +1,7 @@
 import hashlib,json,os,pathlib,shutil,subprocess,statistics
 root=pathlib.Path(os.environ['RUNNER_TEMP'])/'directory-pair';root.mkdir();root=root.resolve()
 driver=pathlib.Path(os.environ['VIZE_CI_FILES']);harness=(driver/'directory-benchmark.rs').read_bytes()
-base='b08b19cd69e641605cdd50fd4c781eb31b5b7bdf';head='c40a42f1bc9cbaabb2fb2a7d125ff2c54ab0ef31'
+base='b08b19cd69e641605cdd50fd4c781eb31b5b7bdf';head='03b2e11bd547b14c7a75c51ad3cdf0cbb2c3af65'
 source='crates/vize_atelier_sfc/src/script/context/source_snapshot.rs'
 corpus=root/'corpus';corpus.mkdir();identity={'base':base,'head':head,'driver':os.environ['GITHUB_SHA'],'replica':os.environ['DIRECTORY_REPLICA'],'paddingDirectoryEntriesExcludeTenFixtureFiles':True,'harnessSha256':hashlib.sha256(harness).hexdigest(),'images':[],'scope':'Actual private probes, actual descriptor type worlds, and fixed-work standalone Rust CLI lint; no whole-LSP or npm-launcher speed claim','facts':{k:subprocess.check_output(v,text=True).strip() for k,v in {'rustc':['rustc','-Vv'],'kernel':['uname','-a'],'libc':['getconf','GNU_LIBC_VERSION'],'cpu':['lscpu','--json'],'clockTicks':['getconf','CLK_TCK'],'pageBytes':['getconf','PAGESIZE'],'cc':['cc','--version']}.items()}}
 def save(): (root/'identity.json').write_text(json.dumps(identity,indent=2)+'\n')
