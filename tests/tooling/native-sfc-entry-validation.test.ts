@@ -179,7 +179,10 @@ test("original SFC entry failures and type-only controls cross the actual public
     record(first.value);
     const result = first.value;
     for (const key of Reflect.ownKeys(result))
-      assert.ok(typeof key === "string" && allowed.includes(key));
+      assert.ok(
+        typeof key === "string" &&
+          (allowed.includes(key) || (row.expect !== "valid" && key === "errorDetails")),
+      );
     if (Object.hasOwn(result, "typeProject")) {
       record(result.typeProject);
       assert.deepEqual(Object.keys(result.typeProject).sort(), ["revision", "root"]);
@@ -193,6 +196,7 @@ test("original SFC entry failures and type-only controls cross the actual public
     assert.deepEqual(result.macroArtifacts, []);
     if (row.expect === "valid") {
       assert.deepEqual(result.errors, []);
+      assert.equal(Object.hasOwn(result, "errorDetails"), false);
       assert.ok(result.code.length > 0);
       const parsedModule = spawnSync(process.execPath, ["--input-type=module", "--check"], {
         input: result.code,
@@ -217,11 +221,31 @@ test("original SFC entry failures and type-only controls cross the actual public
       assert.deepEqual(parsedModule.stdout, Buffer.alloc(0));
       assert.deepEqual(parsedModule.stderr, Buffer.alloc(0));
     } else {
-      assert.deepEqual(result.errors, [
+      const message =
         row.expect === "export-error"
           ? "<script setup> cannot contain ES module exports."
-          : "At least one <template> or <script> is required in a single file component.",
-      ]);
+          : "At least one <template> or <script> is required in a single file component.";
+      assert.deepEqual(result.errors, [message]);
+      const detail: Record<string, unknown> = {
+        message,
+        code: row.expect === "export-error" ? "SCRIPT_SETUP_EXPORT" : "SFC_MISSING_BLOCK",
+      };
+      if (row.expect === "export-error") {
+        // Each frozen export case ends its setup body with one runtime export.
+        // JavaScript string lengths give the independently authored UTF-16 positions.
+        const start = row.source.indexOf("export ");
+        const end = row.source.slice(0, row.source.lastIndexOf("</script>")).trimEnd().length;
+        assert.ok(start >= 0 && end > start);
+        const before = row.source.slice(0, start).split("\n");
+        const through = row.source.slice(0, end).split("\n");
+        Object.assign(detail, {
+          line: before.length,
+          column: before.at(-1)!.length,
+          endLine: through.length,
+          endColumn: through.at(-1)!.length,
+        });
+      }
+      assert.deepEqual(result.errorDetails, [detail]);
       assert.equal(result.code, "");
       for (const key of ["map", "css", "moduleShape", "dependencies"])
         assert.equal(result[key], undefined);

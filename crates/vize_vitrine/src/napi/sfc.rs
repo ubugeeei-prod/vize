@@ -33,6 +33,7 @@ mod bundler;
 mod codegen_options;
 mod compile;
 mod css;
+mod error_details;
 mod experimentals;
 #[cfg(test)]
 mod page_meta_tests;

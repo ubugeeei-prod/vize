@@ -1,0 +1,31 @@
+{
+  "command": [
+    "vize",
+    "lint",
+    "--format",
+    "json",
+    "src/assign.ts",
+    "src/Assign.vue"
+  ],
+  "exitCode": 0,
+  "reports": [
+    {
+      "file": "src/Assign.vue",
+      "messages": [],
+      "errorCount": 0,
+      "warningCount": 0
+    },
+    {
+      "file": "src/assign.ts",
+      "messages": [],
+      "errorCount": 0,
+      "warningCount": 0
+    }
+  ],
+  "controls": {
+    "source": "src/controls.ts.txt",
+    "reportedDroppedCalls": 2,
+    "reportedStoredCalls": 0,
+    "rule": "type/no-floating-promises"
+  }
+}

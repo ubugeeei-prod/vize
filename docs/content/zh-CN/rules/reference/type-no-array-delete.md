@@ -11,7 +11,7 @@ description: "禁止对类数组值使用 delete 删除元素。"
 | --- | --- | --- | --- |
 | `warning` | `nuxt`, `opinionated` | 不支持 | 无 |
 
-适用范围：Vue SFC 脚本和模板中下方所示结构的类型信息。
+适用范围：仅限 Vue SFC 脚本和模板中下方所示结构的类型信息；即使 lint 输入模式选中了独立 JavaScript/TypeScript 文件，也不会检查这些文件。
 
 这条规则会读取 TypeScript 项目（`tsconfig.json`）中的类型信息，因此配置中设置了 `typeAware: true`。仅设置 `typeAware` 不会启用需要单独开启的规则。
 

@@ -504,7 +504,7 @@ jobs:
         with:
           tool: cargo-llvm-cov
       - name: Branch coverage report
-        run: vp run --workspace-root coverage:source:branch
+        run: vp run --no-cache --workspace-root coverage:source:branch
       - name: Verify branch coverage summary
         run: . "${{ env.VIZE_CI_FILES }}/verify-branch-coverage-summary.sh"
       - name: Upload branch coverage summary

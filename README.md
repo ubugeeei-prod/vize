@@ -74,6 +74,10 @@ Slower in this run: Vite dev: component edit, hot-update hooks, Vite dev: shared
 
 <!-- benchmark:readme:end -->
 
+**Published Rust CLI, measured again:** 0.846.0 uses **17.5–31.4% less CPU** than 0.845.0 in seven scoped-CSS single-SFC builds on Blacksmith. Three independent runs, one CPU, identical output, and fresh processes with a warm filesystem; lint/format controls and all increases remain reported. [Figure, absolute timings, memory, conditions and raw evidence](https://vizejs.dev/guide/standalone-cli-performance).
+
+**Sparse Linux type worlds:** selecting one SFC from a 10,000-file directory for lint uses **21.2–22.4% less CPU** in a paired source-build comparison on Blacksmith. Complete diagnostics match; batch controls and dense-import increases remain reported. [Figure, actual type-world timings, conditions and raw evidence](https://vizejs.dev/architecture/performance#linux-directory-probes).
+
 ## Usage
 
 Vize is a toolchain you add to a Vue app. It does not scaffold the app itself. Pick the shortest

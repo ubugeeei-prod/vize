@@ -1,11 +1,11 @@
-use vize_carton::{String, cstr};
+use vize_carton::{String, append, cstr};
 use vize_croquis::Croquis;
 use vize_l0::ts;
 use vize_l0::ts_emit::TsString;
 
 use super::setup_scope::{define_emits_type_requires_setup_scope, macro_type_requires_setup_scope};
 use crate::virtual_ts::{
-    generated_names as names,
+    generated_names::{self as names, ModuleEmits},
     generic_parameters::GenericParameters,
     helpers::{EMIT_OVERLOAD_HELPERS, EMIT_PROPS_HELPER},
     macro_type_mappings::MacroTypeMappings,
@@ -139,6 +139,25 @@ fn model_update_payload(
     }
 }
 
+/// The `update:` events of every model, as one object type.
+fn model_events(
+    generic_parameters: Option<&GenericParameters>,
+    models: &[vize_croquis::macros::ModelDefinition],
+) -> String {
+    let mut events = String::from("{\n");
+    for model in models {
+        let name = serde_json::to_string(cstr!("update:{}", model.name).as_str());
+        let payload = model_update_payload(generic_parameters, model);
+        append!(
+            events,
+            "  {}: [value: {payload}];\n",
+            name.unwrap_or_default()
+        );
+    }
+    events.push('}');
+    events
+}
+
 pub(super) fn template_model_emit_type(
     summary: &Croquis,
     generic_parameters: Option<&GenericParameters>,
@@ -166,10 +185,10 @@ pub(super) fn emit_emits_type(
     has_runtime_emits: bool,
 ) -> EmitsInfo {
     let generated_start = ts.len();
-    let emits_already_defined = summary
-        .type_exports
-        .iter()
-        .any(|te| te.name.as_str() == "Emits");
+    // Only an authored `Emits` that `defineEmits` names is the contract; any
+    // other binding of the name keeps its own meaning beside a generated alias.
+    let emits_binding = names::emits_binding();
+    let emits_already_defined = emits_binding == ModuleEmits::Contract;
     let define_emits_type_args = summary
         .macros
         .define_emits()
@@ -215,7 +234,16 @@ pub(super) fn emit_emits_type(
             } else {
                 String::from(inner_type_of(type_args))
             };
-            if has_model_emits {
+            if has_model_emits && emits_binding == ModuleEmits::Shadowed {
+                // Beside an authored `Emits`, an object-shaped macro type is
+                // extended in place so its property symbols keep their docs;
+                // call signatures still combine as overloads.
+                let events = model_events(generic_param, models);
+                append!(
+                    *ts,
+                    "{head}{emits_generic_suffix} = ({inner_type}) extends (...args: any[]) => any ? {emit_fn}<{inner_type}> & {emit_fn}<{events}> : ({inner_type}) & {events};\n"
+                );
+            } else if has_model_emits {
                 ts! { &mut *ts =>
                     #head #emits_generic_suffix = #emit_fn<#inner_type> & #emit_fn<{
                         #(model in models =>

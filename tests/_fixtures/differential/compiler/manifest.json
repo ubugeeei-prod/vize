@@ -3498,6 +3498,50 @@
       }
     },
     {
+      "id": "compiler/sfc/scoped-css-at-rule-bodies",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "scoped-css-at-rule-bodies",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "6b9e1622f53c0aa4f90d79a9d169da6dc1a060479b8b30caea8151394dcf9ab2",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "scoped-css-at-rule-bodies/module.expected.txt",
+        "sha256": "590a7aa09c345c132b4c19d1376c2269a1493a3b0aacfb8913c44c54cbc93876",
+        "cssPath": "scoped-css-at-rule-bodies/style.expected.css",
+        "cssSha256": "edc2d2361cdcb3d61d58e6b1219b8de0b1ed2f372ba02390c445114131109844",
+        "source": "crates/vize_atelier_sfc/tests/scoped_css_at_rule_bodies.rs:ssr_module_and_scoped_css_match_the_pinned_differential_reference"
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler remains unavailable; this source-built SSR observation pins the scoped CSS of descriptor at-rules (@font-face, @property, @page) and of rules that follow a nested at-rule block, without native parity credit."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/scoped-css-string-ends",
       "state": "active",
       "targets": ["ssr"],

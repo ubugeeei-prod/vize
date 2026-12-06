@@ -59,6 +59,51 @@ Backend: native TypeScript engine ready at <code>/home/runner/&#95;work/vize/viz
 
 <!-- benchmark:environment:end -->
 
+<!-- benchmark:directory-worlds:start -->
+
+<span id="linux-directory-probes"></span>
+
+## Linux directory probes
+
+**Linting one SFC selected from a 10,000-file directory uses 21.2–22.4% less CPU.** Two Blacksmith jobs compare source builds with identical inputs and complete diagnostic output. The 1,000-file batch varies from −2.7% to +1.3%; these results do not establish a whole-batch or whole-LSP speedup.
+
+Linux type worlds answer their first four probes directly, then build a directory index when needed. A sparse world can finish without enumerating unrelated siblings. Canonical paths, symlinks and files created after indexing retain their existing fallbacks.
+
+<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/linux-directory-worlds-en-mobile.svg"><img src="/benchmarks/linux-directory-worlds-en.svg" alt="CPU ratios for actual type-world construction and CLI lint, retaining eight-import and batch-control increases. Absolute values and conditions follow." style="width:100%;height:auto"></picture>
+
+| CLI lint                 | Paired CPU change: job 1 |  Job 2 |
+| ------------------------ | -----------------------: | -----: |
+| CLI · one SFC, 10k files |                   −21.2% | −22.4% |
+| CLI · 1,000 SFCs         |                    −2.7% |  +1.3% |
+| CLI · 10,000 SFCs        |                    −1.0% |  −1.6% |
+
+The actual function region completes `resolve_descriptor_type_world` and property resolution, constructing and dropping 50 fresh worlds per sample. Complete world and property packets match in all 12 input cohorts. Each job has three alternating process pairs and five samples per pair. Absolute CPU below is the median of pair medians; percentage change is the median of paired ratios.
+
+| Padding siblings | Type world         |   CPU µs: job 1 |   CPU µs: job 2 | Paired CPU change |
+| ---------------: | ------------------ | --------------: | --------------: | ----------------: |
+|               16 | eight-type-imports |   36.95 → 39.08 |   36.92 → 38.73 |        +4.9…+5.5% |
+|               16 | inline             |     8.57 → 4.04 |     8.60 → 4.01 |      −53.7…−52.8% |
+|               16 | one-type-import    |    11.61 → 7.36 |    11.61 → 7.27 |      −37.8…−36.9% |
+|               16 | value-import       |     9.35 → 5.19 |     9.41 → 5.12 |      −45.6…−44.5% |
+|              256 | eight-type-imports |   77.54 → 80.05 |   76.88 → 78.08 |        +1.8…+3.6% |
+|              256 | inline             |    48.31 → 3.99 |    47.72 → 3.95 |      −91.7…−91.7% |
+|              256 | one-type-import    |    51.59 → 7.34 |    50.95 → 7.23 |      −85.8…−85.8% |
+|              256 | value-import       |    48.95 → 5.17 |    48.61 → 5.08 |      −89.6…−89.4% |
+|           10,000 | eight-type-imports | 898.32 → 895.23 | 893.92 → 886.66 |        −0.8…−0.5% |
+|           10,000 | inline             |   867.14 → 3.99 |   859.77 → 3.99 |      −99.5…−99.5% |
+|           10,000 | one-type-import    |   868.98 → 7.30 |   863.16 → 7.30 |      −99.2…−99.2% |
+|           10,000 | value-import       |   868.39 → 5.21 |   860.61 → 5.14 |      −99.4…−99.4% |
+
+Padding counts exclude ten fixed fixture files. Eight imported types in the small directory cost 4.9–5.5% more CPU; with 256 padding files they cost 1.8–3.6% more. Direct bursts that reach the fifth probe also retain the cost of four initial probes before indexing. All 36 function cohorts, including held-snapshot controls, remain in the JSON record.
+
+Conditions: Linux x64, glibc 2.39, AMD EPYC, Rust 1.100.0, optimized `ci-opt`, CPU 0, one Rayon worker, identical dependencies and inputs, separate Cargo targets, and no profiling features. Functions use thread CPU; the calibrated CLI observer uses `wait4` user+system CPU. Every CLI observation starts a new process on a warm filesystem. Six alternating pairs follow one explicitly excluded warmup pair. Full stdout/stderr matches across versions and trials; every batch file and planted warnings in its first and last file are checked.
+
+Jobs are not pooled and ranges are not confidence intervals. This is a source comparison, not a published-binary or whole-LSP benchmark. The JSON retains every pair, CLI elapsed time and peak child RSS, source/image/input identities, and complete artifact hashes.
+
+[Measurement run and raw artifacts](https://github.com/ubugeeei-prod/vize/actions/runs/47643552995) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/linux-directory-worlds.json) · [Immutable driver](https://github.com/ubugeeei-prod/vize/blob/987174b3087cc44bd651e0d31984fe7be9b7c580/tools/ci/workflows/03-xray-runtime-calibration/scripts/directory-pair.py) · [PR #14530](https://github.com/ubugeeei-prod/vize/pull/14530). Artifacts are retained for 30 days. Earlier runs stopped on harness warning assumptions and remain identified in the record.
+
+<!-- benchmark:directory-worlds:end -->
+
 ## Why Rust?
 
 ### Zero-Cost Abstractions

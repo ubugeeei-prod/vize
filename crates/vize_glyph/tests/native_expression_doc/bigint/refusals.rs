@@ -87,7 +87,7 @@ fn unsupported_children_and_bigint_property_keys_still_refuse_complete_documents
         "1n,await a",
         "!(1n,++a)",
         "{1n:a}",
-        "1n + /x/",
+        "1n + new X",
         "new A(1n)",
         "1n + this",
     ] {

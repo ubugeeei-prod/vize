@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="1138" viewBox="0 0 560 1138" role="img" aria-labelledby="title desc">
+<title id="title">Sparse type worlds, fewer directory reads</title>
+<desc id="desc">CPU ratios for actual Linux type-world functions and CLI controls. Two Blacksmith jobs shown separately. Includes eight-import cases and lint controls, retaining increases. Not whole-LSP performance or confidence intervals.</desc>
+<style>text{font:18px 'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP',system-ui,sans-serif;fill:#121212}.headline{font-size:21px;font-weight:600;letter-spacing:-.5px}.meta{font:13px 'JetBrains Mono',ui-monospace,monospace;fill:#5a5750}.rule{stroke:#c6c2b6}.range{stroke:#121212;stroke-width:3;stroke-linecap:round}.dot{fill:#121212}.paper{fill:#f4f1e9}@media(prefers-color-scheme:dark){text{fill:#e8e4dc}.meta{fill:#aba79e}.rule{stroke:#4b4942}.range{stroke:#e8e4dc}.dot{fill:#e8e4dc}.paper{fill:#141414}}</style>
+<rect class="paper" width="560" height="1138"/><path class="rule" d="M24 16.5H536"/>
+<text class="headline" x="24" y="54">Sparse type worlds, fewer directory reads</text>
+<text class="meta" x="24" y="82">de92bc72 → bbbc8414 / SOURCE BUILD / LINUX / 1 CPU</text>
+<text class="meta" x="24" y="104">2 BLACKSMITH JOBS / SAME INPUTS / COMPLETE OUTPUT PARITY</text>
+<text class="meta" x="24" y="130">CPU RATIO / BASE = 1.0× / LOWER USES LESS CPU</text>
+<text x="24" y="180">Inline props · 16</text>
+<text x="536" y="180" text-anchor="end">−53.7…−52.8%</text>
+<path class="rule" d="M24.00 204H536.00"/>
+<path class="rule" d="M402.70 192v24"/>
+<path class="range" d="M199.51 204H202.70"/>
+<circle class="dot" cx="202.70" cy="204" r="4.2"/>
+<circle class="dot" cx="199.51" cy="204" r="3.2"/>
+<text x="24" y="258">Value import · 16</text>
+<text x="536" y="258" text-anchor="end">−45.6…−44.5%</text>
+<path class="rule" d="M24.00 282H536.00"/>
+<path class="rule" d="M402.70 270v24"/>
+<path class="range" d="M230.13 282H234.29"/>
+<circle class="dot" cx="234.29" cy="282" r="4.2"/>
+<circle class="dot" cx="230.13" cy="282" r="3.2"/>
+<text x="24" y="336">One type import · 16</text>
+<text x="536" y="336" text-anchor="end">−37.8…−36.9%</text>
+<path class="rule" d="M24.00 360H536.00"/>
+<path class="rule" d="M402.70 348v24"/>
+<path class="range" d="M259.51 360H262.93"/>
+<circle class="dot" cx="262.93" cy="360" r="4.2"/>
+<circle class="dot" cx="259.51" cy="360" r="3.2"/>
+<text x="24" y="414">Eight type imports · 16</text>
+<text x="536" y="414" text-anchor="end">+4.9…+5.5%</text>
+<path class="rule" d="M24.00 438H536.00"/>
+<path class="rule" d="M402.70 426v24"/>
+<path class="range" d="M421.31 438H423.64"/>
+<circle class="dot" cx="423.64" cy="438" r="4.2"/>
+<circle class="dot" cx="421.31" cy="438" r="3.2"/>
+<text x="24" y="492">Inline props · 10k</text>
+<text x="536" y="492" text-anchor="end">−99.5…−99.5%</text>
+<path class="rule" d="M24.00 516H536.00"/>
+<path class="rule" d="M402.70 504v24"/>
+<path class="range" d="M25.74 516H25.76"/>
+<circle class="dot" cx="25.74" cy="516" r="4.2"/>
+<circle class="dot" cx="25.76" cy="516" r="3.2"/>
+<text x="24" y="570">Value import · 10k</text>
+<text x="536" y="570" text-anchor="end">−99.4…−99.4%</text>
+<path class="rule" d="M24.00 594H536.00"/>
+<path class="rule" d="M402.70 582v24"/>
+<path class="range" d="M26.26 594H26.26"/>
+<circle class="dot" cx="26.26" cy="594" r="4.2"/>
+<circle class="dot" cx="26.26" cy="594" r="3.2"/>
+<text x="24" y="648">One type import · 10k</text>
+<text x="536" y="648" text-anchor="end">−99.2…−99.2%</text>
+<path class="rule" d="M24.00 672H536.00"/>
+<path class="rule" d="M402.70 660v24"/>
+<path class="range" d="M27.18 672H27.21"/>
+<circle class="dot" cx="27.18" cy="672" r="4.2"/>
+<circle class="dot" cx="27.21" cy="672" r="3.2"/>
+<text x="24" y="726">Eight type imports · 10k</text>
+<text x="536" y="726" text-anchor="end">−0.8…−0.5%</text>
+<path class="rule" d="M24.00 750H536.00"/>
+<path class="rule" d="M402.70 738v24"/>
+<path class="range" d="M399.62 750H400.81"/>
+<circle class="dot" cx="400.81" cy="750" r="4.2"/>
+<circle class="dot" cx="399.62" cy="750" r="3.2"/>
+<text x="24" y="804">CLI · one SFC, 10k files</text>
+<text x="536" y="804" text-anchor="end">−22.4…−21.2%</text>
+<path class="rule" d="M24.00 828H536.00"/>
+<path class="rule" d="M402.70 816v24"/>
+<path class="range" d="M317.85 828H322.46"/>
+<circle class="dot" cx="322.46" cy="828" r="4.2"/>
+<circle class="dot" cx="317.85" cy="828" r="3.2"/>
+<text x="24" y="882">CLI · 1,000 SFCs</text>
+<text x="536" y="882" text-anchor="end">−2.7…+1.3%</text>
+<path class="rule" d="M24.00 906H536.00"/>
+<path class="rule" d="M402.70 894v24"/>
+<path class="range" d="M392.30 906H407.67"/>
+<circle class="dot" cx="392.30" cy="906" r="4.2"/>
+<circle class="dot" cx="407.67" cy="906" r="3.2"/>
+<text x="24" y="960">CLI · 10,000 SFCs</text>
+<text x="536" y="960" text-anchor="end">−1.6…−1.0%</text>
+<path class="rule" d="M24.00 984H536.00"/>
+<path class="rule" d="M402.70 972v24"/>
+<path class="range" d="M396.51 984H398.98"/>
+<circle class="dot" cx="398.98" cy="984" r="4.2"/>
+<circle class="dot" cx="396.51" cy="984" r="3.2"/>
+<path class="rule" d="M24 1038H536"/>
+<text class="meta" x="24" y="1066">WORLD: 3 PAIRS × 5 SAMPLES / CLI: 6 PAIRS</text>
+<text class="meta" x="24" y="1089">DOTS ARE JOB MEDIANS. NO CROSS-HOST POOLING.</text>
+<text class="meta" x="24" y="1112">WORLD LABELS EXCLUDE TEN FIXTURE FILES.</text></svg>
