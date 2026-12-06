@@ -18,11 +18,21 @@
 //! first probe. Linux gives directories with a large metadata size 64 probes
 //! before listing; size is a cost hint, never an entry count or file oracle.
 
-use std::ffi::{OsStr, OsString};
+use std::ffi::OsStr;
+#[cfg(not(all(target_os = "linux", target_pointer_width = "64")))]
+use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
+#[cfg(not(all(target_os = "linux", target_pointer_width = "64")))]
 use vize_carton::FxHashSet;
+
+#[cfg(all(target_os = "linux", target_pointer_width = "64"))]
+mod linux_names;
+#[cfg(all(target_os = "linux", target_pointer_width = "64"))]
+type DirectoryFiles = vize_carton::FxHashSet<linux_names::DirectoryName>;
+#[cfg(not(all(target_os = "linux", target_pointer_width = "64")))]
+type DirectoryFiles = FxHashSet<OsString>;
 
 use super::TypeSourceSnapshot;
 
@@ -49,7 +59,7 @@ const PROBES_BEFORE_LARGE_LISTING: u32 = 64;
 pub(in crate::script::context) struct ProbedDirectory {
     canonical: OnceLock<Option<PathBuf>>,
     /// Entries that are regular files themselves, never symbolic links.
-    files: OnceLock<Option<FxHashSet<OsString>>>,
+    files: OnceLock<Option<DirectoryFiles>>,
     #[cfg(target_os = "linux")]
     probes: std::sync::atomic::AtomicU32,
 }
@@ -76,25 +86,32 @@ impl ProbedDirectory {
     }
 
     /// List a directory whose canonical path is already known.
-    fn list(canonical: &Path) -> Option<FxHashSet<OsString>> {
-        let mut files = FxHashSet::default();
-        for (index, entry) in std::fs::read_dir(canonical).ok()?.enumerate() {
-            if index >= MAX_INDEXED_ENTRIES {
-                return None;
-            }
-            let entry = entry.ok()?;
-            // The directory entry type needs no further syscall on Linux,
-            // macOS or Windows. A link stays out: its identity is its target.
-            if entry.file_type().ok()?.is_file() {
-                files.insert(entry.file_name());
-            }
+    fn list(canonical: &Path) -> Option<DirectoryFiles> {
+        #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
+        {
+            linux_names::list(canonical)
         }
-        Some(files)
+        #[cfg(not(all(target_os = "linux", target_pointer_width = "64")))]
+        {
+            let mut files = FxHashSet::default();
+            for (index, entry) in std::fs::read_dir(canonical).ok()?.enumerate() {
+                if index >= MAX_INDEXED_ENTRIES {
+                    return None;
+                }
+                let entry = entry.ok()?;
+                // The directory entry type needs no further syscall on Linux,
+                // macOS or Windows. A link stays out: its identity is its target.
+                if entry.file_type().ok()?.is_file() {
+                    files.insert(entry.file_name());
+                }
+            }
+            Some(files)
+        }
     }
 
     /// The listing, once this directory has earned one. Linux can answer a
     /// few probes without enumerating unrelated files in the directory.
-    fn files(&self, canonical: &Path) -> Option<&FxHashSet<OsString>> {
+    fn files(&self, canonical: &Path) -> Option<&DirectoryFiles> {
         if let Some(files) = self.files.get() {
             return files.as_ref();
         }
