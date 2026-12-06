@@ -409,3 +409,9 @@ README と全言語のページは、同じコミット済み成果物から生�
 <!-- benchmark:vite:end -->
 
 それまでここに掲載していた `957ms` / `479ms` / `2.0x` は、#3392 以前の `tools/benchmarks/scripts/vite.ts` によるものでした。このハーネスは、ウォームアップが残した永続プリコンパイルキャッシュ付きの Vize と、ゼロからコンパイルする `@vitejs/plugin-vue` を比較していました。現在このハーネスは実行マシン上でコールドとウォームを別々に報告するため、その出力はローカルな診断値であり、公開できる速度比ではありません。`vp run --workspace-root bench:vite` は変更前後の自己比較に使ってください。
+
+<!-- benchmark:directory-layouts:start -->
+
+[Linux ディレクトリの物理配置](./linux-directory-layouts.md)では、同じファイル群が124〜132 KiBに分かれた3キャンペーンの全結果、改善が出なかった配置、密な探索の増加、通常 CLI と libc の対照を公開しています。
+
+<!-- benchmark:directory-layouts:end -->

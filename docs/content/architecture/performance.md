@@ -466,3 +466,9 @@ Files: **1,000**.
 <!-- benchmark:vite:end -->
 
 The figure published here until then — `957ms` / `479ms` / `2.0x` — came from `tools/benchmarks/scripts/vite.ts` before #3392, which timed Vize with a warm persistent pre-compile cache left behind by its own warmup while `@vitejs/plugin-vue` compiled from scratch. That harness now reports separate cold and warm rows on the machine it runs on, so it produces a local diagnostic, not a publishable speedup; use `vp run --workspace-root bench:vite` to compare a change against itself, not to source a number for this page.
+
+<!-- benchmark:directory-layouts:start -->
+
+[Physical layouts of Linux directories](./linux-directory-layouts.md) retains all three campaigns: identical files occupying 124–132 KiB, unchanged layouts, dense-probe increases, normal CLI controls and libc observations.
+
+<!-- benchmark:directory-layouts:end -->
