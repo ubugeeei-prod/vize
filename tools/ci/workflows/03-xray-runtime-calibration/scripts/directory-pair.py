@@ -54,18 +54,22 @@ for pair in range(3):
   (root/f'functions-{pair}-{label}.json').write_text(json.dumps(rows,indent=2)+'\n')
 (root/'function-samples.json').write_text(json.dumps(all_rows,indent=2)+'\n')
 cli=[];packets={}
-for case,count,pattern,expected_exit in [('single-large-directory',10000,'Component00001.vue',0),('flat-1000',1000,'*.vue',1),('flat-10000',10000,'*.vue',1)]:
+for case,count,pattern in [('single-large-directory',10000,'Component00001.vue'),('flat-1000',1000,'*.vue'),('flat-10000',10000,'*.vue')]:
  for trial in range(7):
   warm=trial==0
   for label in (['base','head'] if trial%2==0 else ['head','base']):
    binary=images[(label,'build')];assert hashlib.sha256(binary.read_bytes()).hexdigest()==next(x['sha256'] for x in identity['images'] if x['side']==label and x['kind']=='build')
-   d,out,err=observed(f'lint-{case}-{trial}-{label}',[str(binary),'lint','--no-config','--format','json',str(corpus/f'lint-{count}'/pattern)]);assert d['exitCode']==expected_exit
-   if expected_exit:
-    packet=json.loads(out);assert b'directoryProbeMissing' in out and b'Component00000.vue' in out and f'Component{count-1:05}.vue'.encode() in out
+   d,out,err=observed(f'lint-{case}-{trial}-{label}',[str(binary),'lint','--no-config','--format','json',str(corpus/f'lint-{count}'/pattern)]);assert d['exitCode']==0
+   if pattern=='*.vue':
+    packet=json.loads(out);assert len(packet)==count and len({r['file'] for r in packet})==count
+    assert sum(r['errorCount'] for r in packet)==0 and sum(r['warningCount'] for r in packet)==count*3+2
+    undefined=[(r,m) for r in packet for m in r['messages'] if m['ruleId']=='vue/no-undefined-refs']
+    assert len(undefined)==2 and {pathlib.Path(r['file']).name for r,m in undefined}=={'Component00000.vue',f'Component{count-1:05}.vue'}
+    assert all(m['severity']==1 and 'directoryProbeMissing' in m['message'] for r,m in undefined)
    else:
     packet=json.loads(out);assert len(packet)==1 and packet[0]['file']==str(corpus/f'lint-{count}'/pattern)
     assert packet[0]['errorCount']==0 and packet[0]['warningCount']==3
     assert sorted(m['ruleId'] for m in packet[0]['messages'])==['script/define-props-destructuring','vue/mustache-interpolation-spacing','vue/mustache-interpolation-spacing']
    body=out+b'\nSTDERR\n'+err;assert case not in packets or packets[case]==body;packets[case]=body
-   cli.append({'side':label,'case':case,'directoryEntries':count,'matchedFiles':1 if not expected_exit else count,'trial':trial,'warmup':warm,'observation':d,'stdoutSha256':hashlib.sha256(out).hexdigest(),'stderrSha256':hashlib.sha256(err).hexdigest()})
+   cli.append({'side':label,'case':case,'directoryEntries':count,'matchedFiles':count if pattern=='*.vue' else 1,'trial':trial,'warmup':warm,'observation':d,'stdoutSha256':hashlib.sha256(out).hexdigest(),'stderrSha256':hashlib.sha256(err).hexdigest()})
 (root/'function-samples.json').write_text(json.dumps(all_rows,indent=2)+'\n');(root/'cli-samples.json').write_text(json.dumps(cli,indent=2)+'\n');identity['complete']=True;identity['functionSamples']=len(all_rows);identity['worldOracleCohorts']=len(goldens);identity['cliSamples']=len(cli);identity['warmupCliSamples']=sum(x['warmup'] for x in cli);save();print(json.dumps({'root':str(root),'functionSamples':len(all_rows),'worldOracles':len(goldens),'cliSamples':len(cli),'allPacketsIdentical':True}))
