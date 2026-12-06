@@ -3,7 +3,7 @@ import hashlib,io,json,os,pathlib,re,shutil,statistics,subprocess,tarfile,time,u
 root=(pathlib.Path(os.environ['RUNNER_TEMP'])/'public-directory-pair').resolve();root.mkdir()
 driver=pathlib.Path(os.environ['VIZE_CI_FILES']);sha=lambda b:hashlib.sha256(b).hexdigest()
 calibrate=os.environ.get('PUBLIC_CALIBRATE_ONLY')=='true'
-versions={'base':'0.854.0'} if calibrate else {'base':'0.854.0','head':'0.855.0'}
+versions={'base':'0.855.0'} if calibrate else {'base':'0.855.0','head':'0.856.0'}
 identity={'schema':'vize.publicDirectoryCliPair.v1','driver':os.environ['GITHUB_SHA'],'replica':os.environ['DIRECTORY_REPLICA'],'versions':versions,'complete':False,'scope':'Actual published GNU x64 standalone Rust lint/build processes on a warm filesystem, CPU0, Rayon1. Not whole-LSP, typechecker or mapper throughput. All normal observations retained, independent jobs not pooled.','images':[],'facts':{k:subprocess.check_output(v,text=True).strip() for k,v in {'kernel':['uname','-a'],'libc':['getconf','GNU_LIBC_VERSION'],'cpu':['lscpu','--json'],'cc':['cc','--version'],'pageBytes':['getconf','PAGESIZE']}.items()}}
 identity['harnessSha256']=sha(pathlib.Path(__file__).read_bytes());(root/'public-directory-pair.py').write_bytes(pathlib.Path(__file__).read_bytes())
 def save():(root/'identity.json').write_text(json.dumps(identity,indent=2)+'\n')
