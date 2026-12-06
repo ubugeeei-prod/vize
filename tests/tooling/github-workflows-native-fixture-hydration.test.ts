@@ -146,8 +146,8 @@ test("the actual preparation delegates exact-pin recovery to fixture-fetch", () 
     )
     .run.split(" && ")[1];
   assert.equal(preparation, hydrationCommand);
-  const behavior = readRepoFile("tests", "tooling", "fixture-fetch.test.ts");
-  assert.match(behavior, /fetch materializes the pinned revision/);
-  assert.match(behavior, /fetch repairs a drifted fixture checkout/);
-  assert.match(behavior, /foreign fixture content is reported and never overwritten/);
+  const implementation = readRepoFile("tools", "support", "compat", "fixtures", "fixture-fetch.ts");
+  assert.match(implementation, /checkout holds local work/);
+  assert.match(implementation, /fixture path crosses a symlink/);
+  assert.match(implementation, /if \(!unsupported\) return resultDetail\(shallow\)/);
 });

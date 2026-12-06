@@ -212,6 +212,9 @@ test("recursive fetch hydrates submodule inputs inside the pinned upstream check
     git(nested, ["add", "nested.txt"]);
     git(nested, ["commit", "-qm", "Nested fixture"]);
     const nestedPin = git(nested, ["rev-parse", "HEAD"]);
+    writeFileSync(path.join(nested, "nested.txt"), "later nested input\n");
+    git(nested, ["commit", "-qam", "Later nested input"]);
+    assert.notEqual(git(nested, ["rev-parse", "HEAD"]), nestedPin);
 
     const upstream = path.join(directory, "upstream");
     mkdirSync(upstream, { recursive: true });

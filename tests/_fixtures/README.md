@@ -14,17 +14,15 @@ Pinned fixtures are materialized directly from the registry with
 `node tools/support/compat/fixtures/fixture-fetch.ts fetch --fixtures <id>`. The command reads the
 same `repository`/`revision` pins, writes the same fixture paths, is idempotent when the checkout is
 already current. The non-empty-directory protection applies only to paths that are not Git checkout
-roots: an unrelated checkout sitting at a fixture path is treated as drifted, has its `origin`
-repointed at the pinned repository, and is force-checked out at the pin. Fetching a checkout at a
-different revision runs a forced checkout, so uncommitted tracked edits inside a drifted fixture are
-discarded, and untracked files whose paths occur in the pinned revision are overwritten in both
-drifted and unborn checkouts — save or commit them elsewhere before running `fetch`. In an unborn
-checkout a non-ignored untracked file makes the checkout foreign; after saving it elsewhere, remove
-the original before retrying. Ignored untracked files do not dirty an unborn checkout, so they can
-still be overwritten. Use `list` or `status` to inspect the manifest selection before fetching. Lanes that exercise upstream test applications pass `--recursive`, which hydrates any submodules inside the pinned upstream checkout; those nested pins are still fixed by the pinned top-level revision.
+roots. A clean checkout at a different revision is repaired by fetching the pin and force-checking
+it out. Any tracked or untracked local work makes the checkout foreign instead: `fetch` refuses it
+rather than discarding or overwriting local files, so save or remove that work before retrying.
+Symlinked fixture paths and symlinked ancestors are refused before any write. Use `list` or `status` to inspect the manifest selection before fetching. Lanes that exercise upstream test applications pass `--recursive`, which hydrates any submodules inside the pinned upstream checkout; those nested pins are still fixed by the pinned top-level revision.
 Manifest/direct hydration is the canonical path for ordinary automation and local fixture setup. The legacy
 submodule metadata still mirrors the same pins while the canonical Davinci object-cache evidence is migrated;
 that remaining cache path is the only intentional submodule-dependent lane and is retired separately.
+Local commands that inspect the canonical Davinci object-cache evidence therefore still require the legacy
+submodule metadata/objects; ordinary fixture consumers should use `fixture-fetch.ts` instead.
 
 If an upstream revision publishes no license, record `NONE` with no license files instead of
 guessing a license. The entry remains an external, read-only pinned checkout and does not grant permission
