@@ -30,6 +30,7 @@
       "/guide/doctor": "Doctor",
       "/guide/cli": "CLI reference",
       "/guide/standalone-cli-performance": "Standalone CLI performance",
+      "/guide/standalone-cli-directory-performance": "Published CLI type imports",
       "/guide/jsr": "JavaScript APIs on JSR",
       "/guide/lib-pull": "Source distribution",
       "/guide/auto-imports": "Auto-imports",

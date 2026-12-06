@@ -119,6 +119,8 @@ A separate instrumented job completes 50 identical worlds: getdents64 falls from
 
 [Normal timings and raw data](https://github.com/ubugeeei-prod/vize/actions/runs/47659393752) · [Syscalls and PMU calibration](https://github.com/ubugeeei-prod/vize/actions/runs/47659437996) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/linux-directory-costs.json) · [Immutable driver](https://github.com/ubugeeei-prod/vize/blob/e7ee7d90b510642c46331df4bf732c1202d93159/tools/ci/workflows/03-xray-runtime-calibration/scripts/directory-pair.py) · [PR #14537](https://github.com/ubugeeei-prod/vize/pull/14537). Timing artifacts retain 30 days; traces retain 90 days. All prototype campaigns are also identified in the record.
 
+[All build and lint controls from the published CLI comparison](../guide/standalone-cli-directory-performance.md).
+
 <!-- benchmark:directory-costs:end -->
 
 <!-- benchmark:directory-worlds:start -->

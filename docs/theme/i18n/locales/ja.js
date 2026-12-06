@@ -29,6 +29,7 @@
       "/guide/doctor": "Doctor",
       "/guide/cli": "CLI リファレンス",
       "/guide/standalone-cli-performance": "単独 CLI のパフォーマンス",
+      "/guide/standalone-cli-directory-performance": "公開 CLI の型インポート性能",
       "/guide/jsr": "JSR から API を使う",
       "/guide/lib-pull": "ソース配布",
       "/guide/auto-imports": "自動インポート",

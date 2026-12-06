@@ -123,6 +123,8 @@ CLI は warm filesystem 上で standalone Rust バイナリの新規プロセス
 
 [通常計測と生データ](https://github.com/ubugeeei-prod/vize/actions/runs/47659393752) · [システムコール・PMU校正](https://github.com/ubugeeei-prod/vize/actions/runs/47659437996) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/linux-directory-costs.json) · [固定した計測器](https://github.com/ubugeeei-prod/vize/blob/e7ee7d90b510642c46331df4bf732c1202d93159/tools/ci/workflows/03-xray-runtime-calibration/scripts/directory-pair.py) · [PR #14537](https://github.com/ubugeeei-prod/vize/pull/14537). 通常計測 artifact は30日、トレースは90日保持。初期候補の全結果も記録しています。
 
+[公開版 CLI の全 build・lint 対照](../guide/standalone-cli-directory-performance.md).
+
 <!-- benchmark:directory-costs:end -->
 
 <!-- benchmark:directory-worlds:start -->

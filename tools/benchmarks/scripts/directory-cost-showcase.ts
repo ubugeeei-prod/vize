@@ -158,6 +158,9 @@ for (const language of ["en", "ja"] as const) {
       : `A separate instrumented job completes 50 identical worlds: getdents64 falls from ${trace.base} calls to ${trace.head}. Increased direct-probe statx calls remain in the JSON. VM PMU counters fail calibration against known CPU work, so cycles, instructions and cache misses support no speed claim. Traced time is excluded from normal timings.`,
     `[${ja ? "通常計測と生データ" : "Normal timings and raw data"}](https://github.com/ubugeeei-prod/vize/actions/runs/${record.run}) · [${ja ? "システムコール・PMU校正" : "Syscalls and PMU calibration"}](https://github.com/ubugeeei-prod/vize/actions/runs/${record.trace.run}) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/linux-directory-costs.json) · [${ja ? "固定した計測器" : "Immutable driver"}](https://github.com/ubugeeei-prod/vize/blob/${record.driver}/tools/ci/workflows/03-xray-runtime-calibration/scripts/directory-pair.py) · [PR #14537](https://github.com/ubugeeei-prod/vize/pull/14537). ${ja ? "通常計測 artifact は30日、トレースは90日保持。初期候補の全結果も記録しています。" : "Timing artifacts retain 30 days; traces retain 90 days. All prototype campaigns are also identified in the record."}`,
   ];
+  text.push(
+    `[${ja ? "公開版 CLI の全 build・lint 対照" : "All build and lint controls from the published CLI comparison"}](../guide/standalone-cli-directory-performance.md).`,
+  );
   const path = resolve(root, `docs/content/${ja ? "ja/" : ""}architecture/performance.md`);
   const source = readFileSync(path, "utf8");
   const section = `<!-- benchmark:directory-costs:start -->\n\n${text.join("\n\n")}\n\n<!-- benchmark:directory-costs:end -->`;

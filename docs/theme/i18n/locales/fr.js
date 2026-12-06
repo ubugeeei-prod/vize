@@ -29,6 +29,8 @@
       "/guide/doctor": "Doctor",
       "/guide/cli": "Référence CLI",
       "/guide/standalone-cli-performance": "Performances de la CLI autonome",
+      "/guide/standalone-cli-directory-performance":
+        "Performances des imports de types de la CLI publiée",
       "/guide/jsr": "API JavaScript via JSR",
       "/guide/lib-pull": "Distribution des sources",
       "/guide/auto-imports": "Imports automatiques",
