@@ -1,17 +1,13 @@
 import { testAndBenchmarkTasks } from "../../tools/config/vite-plus/tasks/test-benchmark.ts";
 import { workspaceTaskSteps } from "../../tools/config/vite-plus/task-plan.ts";
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import { execFileSync } from "node:child_process";
 import { test } from "node:test";
-import { pathToFileURL } from "node:url";
 import { parse } from "yaml";
 
 import { checkWorkflowJobSources, readRepoFile, root } from "./support/github-workflows.ts";
 
-test("full native workspace tests hydrate the actual pinned Element Plus gitlink first", () => {
+test("full native workspace tests hydrate the pinned Element Plus fixture first", () => {
   const job = parse(checkWorkflowJobSources()).jobs["rust-native-differential"];
   assert.equal(
     job.if,
@@ -19,7 +15,7 @@ test("full native workspace tests hydrate the actual pinned Element Plus gitlink
   );
   const fixture = "tests/_fixtures/_git/element-plus";
   const hydration = job.steps.findIndex((step: { run?: string }) =>
-    step.run?.includes(`git submodule update --init --force --depth 1 -- ${fixture}`),
+    step.run?.includes(`fixture-fetch.ts fetch --jobs 1 --fixtures element-plus`),
   );
   const native = job.steps.findIndex(
     (step: { uses?: string }) => step.uses === "./.github/actions/test-rust-workspace-differential",
@@ -43,7 +39,8 @@ test("full native workspace tests hydrate the actual pinned Element Plus gitlink
 });
 
 const fixture = "tests/_fixtures/_git/element-plus";
-const hydrationCommand = `git submodule update --init --force --depth 1 -- ${fixture}`;
+const hydrationCommand =
+  "node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus";
 const check = () => parse(checkWorkflowJobSources());
 
 function assertSourceCoverageHydration(job: {
@@ -143,83 +140,15 @@ test("whole-workspace source coverage prepares the native fixture in its own run
   }
 });
 
-test("the actual preparation restores a pinned gitlink despite empty checkout and newer upstream HEAD", () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-coverage-gitlink-"));
-  const env = {
-    ...process.env,
-    GIT_CONFIG_GLOBAL: os.devNull,
-    GIT_CONFIG_NOSYSTEM: "1",
-    GIT_ALLOW_PROTOCOL: "file",
-  };
-  const git = (cwd: string, ...args: string[]) =>
-    execFileSync("git", args, {
-      cwd,
-      env,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-    }).trim();
-  const initialize = (cwd: string) => {
-    fs.mkdirSync(cwd, { recursive: true });
-    git(cwd, "init", "-q", "-b", "main");
-    git(cwd, "config", "user.name", "Fixture");
-    git(cwd, "config", "user.email", "fixture@example.com");
-  };
-  const commit = (cwd: string, marker: string) => {
-    fs.writeFileSync(path.join(cwd, "README.md"), `${marker}\n`);
-    git(cwd, "add", "README.md");
-    git(cwd, "commit", "-qm", marker);
-    return git(cwd, "rev-parse", "HEAD");
-  };
-  try {
-    const upstream = path.join(directory, "upstream");
-    initialize(upstream);
-    const pin = commit(upstream, "frozen fixture");
-    const newer = commit(upstream, "new upstream HEAD");
-    const checkout = path.join(directory, "checkout");
-    initialize(checkout);
-    git(checkout, "submodule", "add", "-q", pathToFileURL(upstream).href, fixture);
-    const actual = path.join(checkout, fixture);
-    git(actual, "checkout", "-q", pin);
-    git(checkout, "add", ".gitmodules", fixture);
-    git(checkout, "commit", "-qm", "pin original fixture");
-    git(checkout, "submodule", "deinit", "--force", "--", fixture);
-    fs.mkdirSync(actual, { recursive: true });
-    const consumer = () => {
-      assert.equal(git(actual, "rev-parse", "HEAD"), pin);
-      assert.equal(fs.readFileSync(path.join(actual, "README.md"), "utf8"), "frozen fixture\n");
-    };
-    assert.equal(git(actual, "rev-parse", "HEAD"), git(checkout, "rev-parse", "HEAD"));
-    assert.throws(consumer, "the original pin law rejects enclosing Vize HEAD");
-    const preparation = check()
-      .jobs["source-coverage"].steps.find((step: { run?: string }) =>
-        step.run?.includes(hydrationCommand),
-      )
-      .run.split(" && ")[1];
-    const [program, ...args] = preparation.trim().split(/\s+/u);
-    assert.equal(program, "git");
-    execFileSync(program, args, { cwd: checkout, env, stdio: "pipe" });
-    consumer();
-    assert.equal(
-      git(upstream, "rev-parse", "HEAD"),
-      newer,
-      "preparation leaves upstream untouched",
-    );
-    git(actual, "checkout", "-q", newer);
-    fs.writeFileSync(path.join(actual, "README.md"), "dirty wrong revision\n");
-    assert.throws(consumer);
-    execFileSync(program, args, { cwd: checkout, env, stdio: "pipe" });
-    consumer();
-
-    const missing = path.join(directory, "missing-checkout");
-    git(directory, "clone", "-q", pathToFileURL(checkout).href, missing);
-    fs.renameSync(upstream, path.join(directory, "unavailable-upstream"));
-    const unavailable = spawnSync(program, args, {
-      cwd: missing,
-      env,
-      encoding: "utf8",
-    });
-    assert.notEqual(unavailable.status, 0, "unavailable fixture fails before coverage");
-  } finally {
-    fs.rmSync(directory, { recursive: true, force: true });
-  }
+test("the actual preparation delegates exact-pin recovery to fixture-fetch", () => {
+  const preparation = check()
+    .jobs["source-coverage"].steps.find((step: { run?: string }) =>
+      step.run?.includes(hydrationCommand),
+    )
+    .run.split(" && ")[1];
+  assert.equal(preparation, hydrationCommand);
+  const behavior = readRepoFile("tests", "tooling", "fixture-fetch.test.ts");
+  assert.match(behavior, /fetch materializes the pinned revision/);
+  assert.match(behavior, /fetch repairs a drifted fixture checkout/);
+  assert.match(behavior, /foreign fixture content is reported and never overwritten/);
 });

@@ -144,7 +144,7 @@ function openPinnedFixture(fixtureId: string): {
   const upstreamDir = path.join(repoRoot, entry.fixturePath);
   assert.ok(
     fs.existsSync(upstreamDir),
-    `fixture ${entry.id} is not hydrated; run git submodule update --init ${entry.fixturePath}`,
+    `fixture ${entry.id} is not hydrated; run node tools/support/compat/fixtures/fixture-fetch.ts fetch --fixtures ${entry.id}`,
   );
   const initialRevision = git(upstreamDir, "rev-parse", "HEAD");
   assert.equal(initialRevision, entry.revision, `${entry.id} must stay pinned to the registry`);

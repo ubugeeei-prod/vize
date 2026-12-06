@@ -1,16 +1,16 @@
 # Third-party fixtures
 
-Projects under `_git/` are read-only upstream test inputs pinned as Git submodules. They are not
-covered by Vize's license. Each project's revision, SPDX expression, and preserved license files
+Projects under `_git/` are read-only upstream test inputs pinned by repository/revision manifests.
+They are not covered by Vize's license. Each project's revision, SPDX expression, and preserved license files
 are recorded in `vue-ecosystem-fixtures.json`. The benchmark-only `vue-benchmarks` submodule is
 registered separately in `vue-benchmarks-upstream.json`; it adds no ecosystem/App membership,
 product oracle, current performance result, or native migration credit.
 
 Do not patch fixture source to make a Vize test pass. Fix Vize itself, then rerun the same pinned
-revision. When adding a fixture, keep its upstream license files in the submodule and declare every
+revision. When adding a fixture, keep its upstream license files in the hydrated checkout and declare every
 license that applies to the tested source tree.
 
-Pinned fixtures can also be materialized directly from the registry with
+Pinned fixtures are materialized directly from the registry with
 `node tools/support/compat/fixtures/fixture-fetch.ts fetch --fixtures <id>`. The command reads the
 same `repository`/`revision` pins, writes the same fixture paths, is idempotent when the checkout is
 already current. The non-empty-directory protection applies only to paths that are not Git checkout
@@ -21,11 +21,13 @@ discarded, and untracked files whose paths occur in the pinned revision are over
 drifted and unborn checkouts — save or commit them elsewhere before running `fetch`. In an unborn
 checkout a non-ignored untracked file makes the checkout foreign; after saving it elsewhere, remove
 the original before retrying. Ignored untracked files do not dirty an unborn checkout, so they can
-still be overwritten. Use `list` or `status` to inspect the manifest selection before fetching. Submodules
-remain the canonical mechanism while hydration is migrated in stages.
+still be overwritten. Use `list` or `status` to inspect the manifest selection before fetching. Lanes that exercise upstream test applications pass `--recursive`, which hydrates any submodules inside the pinned upstream checkout; those nested pins are still fixed by the pinned top-level revision.
+Manifest/direct hydration is the canonical path for ordinary automation and local fixture setup. The legacy
+submodule metadata still mirrors the same pins while the canonical Davinci object-cache evidence is migrated;
+that remaining cache path is the only intentional submodule-dependent lane and is retired separately.
 
 If an upstream revision publishes no license, record `NONE` with no license files instead of
-guessing a license. The entry remains an external, read-only gitlink and does not grant permission
+guessing a license. The entry remains an external, read-only pinned checkout and does not grant permission
 to copy or redistribute its source as part of Vize.
 
 `compat-baseline.json` is the per-PR drop-in compatibility ratchet baseline: the accepted

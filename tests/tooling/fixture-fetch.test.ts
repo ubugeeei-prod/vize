@@ -192,6 +192,57 @@ test("fetch repairs a drifted fixture checkout back to the manifest pin", () => 
   }
 });
 
+test("recursive fetch hydrates submodule inputs inside the pinned upstream checkout", () => {
+  const directory = mkdtempSync(path.join(tmpdir(), "vize-fixture-fetch-recursive-"));
+  try {
+    const nested = path.join(directory, "nested-upstream");
+    mkdirSync(nested, { recursive: true });
+    git(nested, ["init", "--initial-branch=main"]);
+    git(nested, ["config", "user.name", "Fixture test"]);
+    git(nested, ["config", "user.email", "fixture@example.invalid"]);
+    writeFileSync(path.join(nested, "nested.txt"), "pinned nested input\n");
+    git(nested, ["add", "nested.txt"]);
+    git(nested, ["commit", "-qm", "Nested fixture"]);
+    const nestedPin = git(nested, ["rev-parse", "HEAD"]);
+
+    const upstream = path.join(directory, "upstream");
+    mkdirSync(upstream, { recursive: true });
+    git(upstream, ["init", "--initial-branch=main"]);
+    git(upstream, ["config", "user.name", "Fixture test"]);
+    git(upstream, ["config", "user.email", "fixture@example.invalid"]);
+    writeFileSync(path.join(upstream, "fixture.vue"), "<template>recursive fixture</template>\n");
+    writeFileSync(
+      path.join(upstream, ".gitmodules"),
+      `[submodule "nested"]\n\tpath = nested\n\turl = ${pathToFileURL(nested).href}\n`,
+    );
+    git(upstream, ["add", "fixture.vue", ".gitmodules"]);
+    git(upstream, ["update-index", "--add", "--cacheinfo", `160000,${nestedPin},nested`]);
+    git(upstream, ["commit", "-qm", "Pinned recursive fixture"]);
+    const pinned = git(upstream, ["rev-parse", "HEAD"]);
+
+    const consumer = path.join(directory, "consumer");
+    mkdirSync(consumer, { recursive: true });
+    writeManifests(consumer, pathToFileURL(upstream).href, pinned);
+    const fetched = runFixtureFetch(consumer, [
+      "fetch",
+      "--recursive",
+      "--fixtures",
+      "consumer-fixture",
+      "--jobs",
+      "1",
+    ]);
+    assert.equal(fetched.status, 0, fetched.stderr || fetched.stdout);
+    const nestedCheckout = path.join(consumer, "tests/_fixtures/_git/consumer-fixture/nested");
+    assert.equal(git(nestedCheckout, ["rev-parse", "HEAD"]), nestedPin);
+    assert.equal(
+      readFileSync(path.join(nestedCheckout, "nested.txt"), "utf8"),
+      "pinned nested input\n",
+    );
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
 test("foreign fixture content is reported and never overwritten", () => {
   const directory = mkdtempSync(path.join(tmpdir(), "vize-fixture-fetch-foreign-"));
   try {
