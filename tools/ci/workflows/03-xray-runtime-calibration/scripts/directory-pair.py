@@ -6,6 +6,7 @@ source='crates/vize_atelier_sfc/src/script/context/source_snapshot.rs'
 corpus=root/'corpus';corpus.mkdir();identity={'base':base,'head':head,'driver':os.environ['GITHUB_SHA'],'replica':os.environ['DIRECTORY_REPLICA'],'paddingDirectoryEntriesExcludeTenFixtureFiles':True,'harnessSha256':hashlib.sha256(harness).hexdigest(),'images':[],'scope':'Actual private probes, actual descriptor type worlds, and fixed-work standalone Rust CLI lint; no whole-LSP or npm-launcher speed claim','facts':{k:subprocess.check_output(v,text=True).strip() for k,v in {'rustc':['rustc','-Vv'],'kernel':['uname','-a'],'libc':['getconf','GNU_LIBC_VERSION'],'cpu':['lscpu','--json'],'clockTicks':['getconf','CLK_TCK'],'pageBytes':['getconf','PAGESIZE'],'cc':['cc','--version']}.items()}}
 def save(): (root/'identity.json').write_text(json.dumps(identity,indent=2)+'\n')
 identity['facts']['libcPackages']=subprocess.check_output(['dpkg-query','-W','-f=${binary:Package}=${Version}\n','libc6','libc-bin'],text=True).strip()
+identity['cargoBuildRecipe']={'profile':'release','target':'x86_64-unknown-linux-gnu','package':'vize','locked':True,'lto':'fat','codegenUnits':1,'note':'The Cargo release profile is unchanged on both source revisions; exact same shipping GNU CLI build flags.'}
 identity['facts']['clocksource']=pathlib.Path('/sys/devices/system/clocksource/clocksource0/current_clocksource').read_text().strip()
 save();assert identity['facts']['rustc'].startswith('rustc 1.100.0 ')
 for entries in [16,256,700,1024,2000,4000,4096,10000]:
@@ -39,7 +40,7 @@ for label,sha in [('base',base),('head',head)]:
  original=(checkout/source).read_bytes();extra=b'\n#[cfg(test)]\n#[path = "source_snapshot/directory-benchmark.rs"]\nmod directory_benchmark;\n';(checkout/source).write_bytes(original+extra);(checkout/source).with_name('source_snapshot').joinpath('directory-benchmark.rs').write_bytes(harness)
  build_env=dict(env,CARGO_TARGET_DIR=str(pathlib.Path.cwd()/'target'/('directory-'+label)))
  for command,package,target in [('test','vize_atelier_sfc','vize_atelier_sfc'),('build','vize','vize')]:
-  args=['cargo',command,'--locked','--profile','ci-opt','-p',package,'--message-format=json']+(['--lib','--no-run'] if command=='test' else [])
+  args=['cargo',command,'--locked','--release','--target','x86_64-unknown-linux-gnu','-p',package,'--message-format=json']+(['--lib','--no-run'] if command=='test' else [])
   log=root/f'{label}-{command}-build.jsonl'
   with log.open('wb') as f:subprocess.run(args,cwd=checkout,env=build_env,stdout=f,check=True)
   records=[json.loads(line) for line in log.read_text().splitlines() if line.startswith('{')];artifacts=[a for a in records if a.get('reason')=='compiler-artifact' and a.get('executable') and a['target']['name']==target];assert len(artifacts)==1

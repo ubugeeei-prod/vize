@@ -1,7 +1,7 @@
 import "../../lib/Actions.pkl" as ci
 
 // Diagnostic-only override. Never merge into main.
-name = "Measure direct directory staging with owned keys"
+name = "Measure directory staging with the shipping release profile"
 `run-name` = "${{ inputs.public_version && format('Public mapper consumers {0}', inputs.public_version) || 'Merged actual type worlds and complete CLI products' }}"
 on {
   workflow_dispatch {
@@ -27,7 +27,7 @@ jobs {
     `if` = "${{ inputs.public_version == '' }}"
     name = "Independent paired Blacksmith job ${{ matrix.replica }}"
     `runs-on` = ci.linux
-    `timeout-minutes` = 60
+    `timeout-minutes` = 90
     strategy {
       `fail-fast` = false
       matrix { replica = new Listing { 1; 2 } }
@@ -39,7 +39,7 @@ jobs {
       ci.workspaceVp()
       ci.command("Install the identical locked dependency graph", "vp install --frozen-lockfile --prefer-offline")
       new Dynamic { uses = ci.setupRust; with { toolchain = "1.100.0" } }
-      new Dynamic { uses = "./.github/actions/setup-rust-sticky-cache"; with { key = "directory-owned-control-pair-${{ matrix.replica }}"; `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}" } }
+      new Dynamic { uses = "./.github/actions/setup-rust-sticky-cache"; with { key = "directory-owned-fat-release-pair-${{ matrix.replica }}"; `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}" } }
       ci.command("Build isolated source pairs and measure actual work", ci.workflowScript("directory-pair.sh"))
       new Dynamic {
         uses = ci.uploadArtifact

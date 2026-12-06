@@ -1,6 +1,6 @@
 # DO NOT EDIT. Generated from tools/ci/workflows/03-xray-runtime-calibration/workflow.pkl.
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: Measure direct directory staging with owned keys
+name: Measure directory staging with the shipping release profile
 run-name: ${{ inputs.public_version && format('Public mapper consumers {0}', inputs.public_version) || 'Merged actual type worlds and complete CLI products' }}
 on:
   workflow_dispatch:
@@ -23,7 +23,7 @@ jobs:
     if: ${{ inputs.public_version == '' }}
     name: Independent paired Blacksmith job ${{ matrix.replica }}
     runs-on: blacksmith-32vcpu-ubuntu-2404
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -63,7 +63,7 @@ jobs:
           toolchain: 1.100.0
       - uses: ./.github/actions/setup-rust-sticky-cache
         with:
-          key: directory-owned-control-pair-${{ matrix.replica }}
+          key: directory-owned-fat-release-pair-${{ matrix.replica }}
           cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
       - name: Build isolated source pairs and measure actual work
         run: . "${{ env.VIZE_CI_FILES }}/directory-pair.sh"
