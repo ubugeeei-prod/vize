@@ -61,8 +61,6 @@ Backend: native TypeScript engine ready at <code>/home/runner/&#95;work/vize/viz
 
 <!-- benchmark:directory-worlds:start -->
 
-<span id="linux-directory-probes"></span>
-
 ## Linux directory probes
 
 **Linting one SFC selected from a 10,000-file directory uses 21.2–22.4% less CPU.** Two Blacksmith jobs compare source builds with identical inputs and complete diagnostic output. The 1,000-file batch varies from −2.7% to +1.3%; these results do not establish a whole-batch or whole-LSP speedup.
