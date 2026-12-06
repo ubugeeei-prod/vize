@@ -71,6 +71,8 @@ const hydratedLanes = ["program", "sfc-project", "navigation"];
 const recipe = workflow(`${recipePath}/action.yml`);
 const fixturePath = "tests/_fixtures/_git/element-plus";
 const hydrationArgs = ["submodule", "update", "--init", "--depth", "1", "--", fixturePath];
+const directHydrationCommand =
+  "node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus";
 const realGit = execFileSync("which", ["git"], { encoding: "utf8" }).trim();
 const fixturePin = execFileSync(realGit, ["ls-tree", "HEAD", fixturePath], {
   cwd: root,
@@ -214,9 +216,11 @@ function fixture(lane: string) {
     const action = join(root, ".github/actions/test-native-navigation");
     let result: SpawnSyncReturns<string> | undefined;
     for (const step of selectedSteps(lane)) {
-      const run = step.run?.startsWith("node tools/support/compat/fixtures/fixture-fetch.ts ")
-        ? `git ${hydrationArgs.join(" ")}`
-        : (step.run ?? "");
+      let run = step.run ?? "";
+      if (run.startsWith("node tools/support/compat/fixtures/fixture-fetch.ts ")) {
+        assert.equal(run, directHydrationCommand);
+        run = `git ${hydrationArgs.join(" ")}`;
+      }
       const stepEnv: NodeJS.ProcessEnv = {
         ...env,
         GITHUB_ACTION_PATH: action,
