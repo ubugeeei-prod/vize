@@ -88,19 +88,21 @@ fn main() {
         binding_metadata: Some(bindings()),
         ..Default::default()
     };
-    // Parse/transform and the public whole-output control are outside every
-    // emitter window. The actual measured body directly enters core codegen.
-    let (root, diagnostics, public) = compile(
+    // The no-map native entry can return an untransformed compatibility AST.
+    // Prepare the transformed AST through the map-requested entry outside every
+    // emitter window, then retain the original requested-map public control.
+    let preparation_options = DomCompilerOptions {
+        mode: CodegenMode::Module,
+        inline: true,
+        prefix_identifiers: true,
+        source_map: true,
+        binding_metadata: Some(bindings()),
+        ..Default::default()
+    };
+    let (root, diagnostics, prepared_public) = compile(
         &arena,
         &source,
-        DomCompilerOptions {
-            mode: CodegenMode::Module,
-            inline: true,
-            prefix_identifiers: true,
-            source_map: map,
-            binding_metadata: Some(bindings()),
-            ..Default::default()
-        },
+        preparation_options.clone(),
         TemplateSyntaxMode::Standard,
         None,
         CustomElementMatcher::from_static_predicate(|_| false),
@@ -110,6 +112,27 @@ fn main() {
         },
     );
     assert_eq!(diagnostics.len(), 0, "no diagnostics may be discarded");
+    let public = if map {
+        prepared_public
+    } else {
+        let (_, diagnostics, public) = compile(
+            &arena,
+            &source,
+            DomCompilerOptions {
+                source_map: false,
+                ..preparation_options
+            },
+            TemplateSyntaxMode::Standard,
+            None,
+            CustomElementMatcher::from_static_predicate(|_| false),
+            CodegenOptions {
+                filename: "Recorded.vue".into(),
+                ..Default::default()
+            },
+        );
+        assert_eq!(diagnostics.len(), 0, "public diagnostics remain complete");
+        public
+    };
     let expected = normalize(&public);
     let routine = || {
         generate(

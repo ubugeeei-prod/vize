@@ -33,7 +33,7 @@
   "separateRssPairs": 5,
   "instructionPairs": 3,
   "costWindow": "CodegenOptions clone and direct core generate return. Prepared AST, public/direct control, separate real allocation probe, returned result destruction and serialization are outside emitter wall/instruction windows. Whole-process wall/CPU/RSS include all setup, controls, allocation probe, loops, drops and serialization. GNU time CPU is quantized to 0.01s; emitter wall is recorded in nanoseconds.",
-  "scope": "Reuse immutable actual selected RED/GREEN pair; execute corrected original after full workspace LLVM coverage and70% gates plus same source-paired cached-emitter cost. No publication, speed or general no-regression claim. No debugger, binary internals or signal-frame examination.",
+  "scope": "Reuse immutable actual selected RED/GREEN pair and independently verified successful original after full LLVM coverage; measure the same source-paired cached emitter with corrected prepared AST. No publication, speed or general no-regression claim. No debugger, binary internals or signal-frame examination.",
   "fullAfterTask": "vp run --no-cache --workspace-root coverage:source",
   "fullAfterThreshold": "Original vp task invokes source-coverage.ts --min-lines70 --min-functions70 --min-regions70. Final unchanged shell checks report nonempty only.",
   "selectedPairReuse": {
@@ -74,5 +74,28 @@
     "conclusion": "failure",
     "cause": "Cache update failed: Encoded sequence length exceeded preallocation limit of 4194304 bytes (needed 4987704 bytes)",
     "boundary": "Retain this failed whole-task result. The successor disables only the task output cache, reruns actual coverage and unchanged 70/70/70 gates, then executes the original cost cohorts. No green qualification credit is carried from the failed task."
+  },
+  "fullAfterReuse": {
+    "run": 47645063907,
+    "driver": "a8afbe8ea1b826205c8070958c62ba44b79224fc",
+    "summaryArtifact": 15986667939,
+    "summaryArtifactSha256": "06b701c220fae86165a407fcff9ac3e3b50fedd985cb96441d3950b2923ee5f1",
+    "rawArtifact": 15986538541,
+    "rawArtifactSha256": "2eac45f2b5e9dd5d31b0d798520b373d03dfdf5e22cc4fc56e129627a0e5ada2",
+    "source": "7010223a1286a4562be95312d234cf6d5ef08551",
+    "commandExit": 0,
+    "executedTests": 25654,
+    "profileSkipped": 76,
+    "scope": "Reuse only completed original full coverage and its actual unchanged 70/70/70 gates. Entire source run still failed at first cost warmup; no cost qualification is reused."
+  },
+  "costFailurePredecessor": {
+    "run": 47645063907,
+    "cohort": "cached_static_d8_s1_mapfalse",
+    "kind": "warmup",
+    "index": 0,
+    "world": "before",
+    "exit": 101,
+    "cause": "No-map native compile returned an untransformed compatibility AST; direct msg versus public msg.value. Whole-output equality rejected observer before any qualified cost row.",
+    "change": "Prepare transformed AST through original map-requested entry outside cost windows; compare against original requested-map public output unchanged. All inputs/options/cohorts, assertions and actual instruction requirements remain."
   }
 }

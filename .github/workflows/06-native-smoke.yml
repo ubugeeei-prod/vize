@@ -1,5 +1,5 @@
 name: Native Smoke
-run-name: Cached static ordinary source pair
+run-name: Cached static prepared-AST cost pair
 on:
   workflow_dispatch:
     inputs:
@@ -12,6 +12,7 @@ on:
         default: false
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: cached-static-pair-${{ github.ref }}
   cancel-in-progress: false
@@ -57,10 +58,11 @@ jobs:
         with: {tool: "cargo-llvm-cov@0.8.7,cargo-nextest@0.9.146"}
       - name: Install ordinary instruction collector
         run: . .github/scripts/workflows/level-instruction-counts/install-callgrind-and-matching-client-request-headers.sh
-      - name: Execute ordinary source-pair coverage and cached emitter measurements
+      - name: Verify original coverage and measure the prepared cached emitter
         env:
+          GH_TOKEN: ${{ github.token }}
           VIZE_NATIVE_SYNTAX_CAPTURE_DIR: ${{ runner.temp }}/cached-static-results/native-syntax
-        run: bash "${{ runner.temp }}/cached-static-driver/driver.sh"
+        run: bash "${{ runner.temp }}/cached-static-driver/driver-cost.sh"
       - name: Archive source observations and reports
         if: ${{ always() }}
         run: bash "${{ runner.temp }}/cached-static-driver/archive.sh"
@@ -81,6 +83,7 @@ jobs:
             ${{ runner.temp }}/cached-static-results/*cost-build-receipt.json
             ${{ runner.temp }}/cached-static-results/cost-summary.json
             ${{ runner.temp }}/cached-static-results/full-after-result.json
+            ${{ runner.temp }}/cached-static-results/reused-full-coverage.json
             ${{ runner.temp }}/cached-static-results/before/correctness.json
             ${{ runner.temp }}/cached-static-results/after/correctness.json
             ${{ runner.temp }}/cached-static-results/observer-failure.json
