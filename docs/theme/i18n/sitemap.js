@@ -84,6 +84,7 @@
     "/guide/musea-hosting",
     "/guide/doctor",
     "/guide/standalone-cli-performance",
+    "/guide/standalone-cli-directory-performance",
   ]);
   const englishOnly = new Set(["/guide/musea-testing"]);
   const section = (key, paths) => {
@@ -234,6 +235,7 @@
     section("tools", [
       "/guide/cli",
       "/guide/standalone-cli-performance",
+      "/guide/standalone-cli-directory-performance",
       "/guide/doctor",
       "/guide/testing",
     ]),
