@@ -1,7 +1,7 @@
 import hashlib,json,os,pathlib,shutil,subprocess,statistics
 root=pathlib.Path(os.environ['RUNNER_TEMP'])/'directory-pair';root.mkdir();root=root.resolve()
 driver=pathlib.Path(os.environ['VIZE_CI_FILES']);harness=(driver/'directory-benchmark.rs').read_bytes()
-base='1c58dd0f0286738f45187a2b564ccdb78dda3044';head='1bb34fa53e29dccd8b8c67b4a064c1c9e278cf1c'
+base='03b2e11bd547b14c7a75c51ad3cdf0cbb2c3af65';head='8d9342ff623c0145797c22bff2cfa1b31e6f9ebe'
 source='crates/vize_atelier_sfc/src/script/context/source_snapshot.rs'
 corpus=root/'corpus';corpus.mkdir();identity={'base':base,'head':head,'driver':os.environ['GITHUB_SHA'],'replica':os.environ['DIRECTORY_REPLICA'],'paddingDirectoryEntriesExcludeTenFixtureFiles':True,'harnessSha256':hashlib.sha256(harness).hexdigest(),'images':[],'scope':'Actual private probes, actual descriptor type worlds, and fixed-work standalone Rust CLI lint; no whole-LSP or npm-launcher speed claim','facts':{k:subprocess.check_output(v,text=True).strip() for k,v in {'rustc':['rustc','-Vv'],'kernel':['uname','-a'],'libc':['getconf','GNU_LIBC_VERSION'],'cpu':['lscpu','--json'],'clockTicks':['getconf','CLK_TCK'],'pageBytes':['getconf','PAGESIZE'],'cc':['cc','--version']}.items()}}
 def save(): (root/'identity.json').write_text(json.dumps(identity,indent=2)+'\n')
@@ -106,7 +106,7 @@ for cache in sorted(pathlib.Path('/sys/devices/system/cpu/cpu0/cache').glob('ind
   if path.exists():record[field]=path.read_text().strip()
  identity['kernelReportedCpu0CacheLayout'].append(record)
 save()
-for entries in [256,4000,4096]:
+for entries in [256,4000,4096,10000]:
  for side in ['base','head']:
   label=f'callgrind-{entries}-8-{side}';output=root/(label+'.callgrind.txt')
   argv=['taskset','-c','0','valgrind','--tool=callgrind','--cache-sim=no','--branch-sim=yes','--error-exitcode=91','--callgrind-out-file='+str(output),str(images[(side,'test')]),'directory_benchmark::trace_actual_world_queries','--ignored','--nocapture','--test-threads=1']

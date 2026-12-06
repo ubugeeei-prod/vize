@@ -1,6 +1,6 @@
 # DO NOT EDIT. Generated from tools/ci/workflows/03-xray-runtime-calibration/workflow.pkl.
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: Observe inclusive directory syscalls and instruction models
+name: Observe shared-name libc work and instruction models
 on:
   workflow_dispatch: null
 permissions:
@@ -45,7 +45,7 @@ jobs:
           toolchain: 1.100.0
       - uses: ./.github/actions/setup-rust-sticky-cache
         with:
-          key: directory-128k-trace
+          key: directory-shared-name-v2-trace
           cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
       - name: Install syscall and hardware-counter observers
         run: . "${{ env.VIZE_CI_FILES }}/install-directory-observers.sh"
