@@ -24,6 +24,7 @@ import { Worker } from "node:worker_threads";
 
 import { renderProvenanceLines, resolveBackend } from "./benchmark-provenance.mjs";
 import { resolveVuePackageDir } from "./check-gate-env.mjs";
+import { optionalWorkspaceBin, resolveWorkspaceBin } from "./benchmark-tool-bins.mjs";
 import { createLargeSfcSource } from "./compare-tools-large-sfc.mjs";
 import { buildMetadata, selectedTasks } from "./compare-tools-metadata.mjs";
 import { DEFAULT_MUSEA_FILE_COUNT, measureMuseaSurface } from "./compare-tools-musea.mjs";
@@ -177,39 +178,6 @@ function runCommand(binary, commandArgs, options) {
     );
   }
   return { ms: elapsedMs, cpuMs: cpuBefore == null ? null : cpuAfter - cpuBefore };
-}
-
-function resolveWorkspaceBin(name) {
-  if (name === "vue-tsc" && process.env.VIZE_TOOL_BENCH_VUE_TSC) {
-    const pinned = resolve(process.env.VIZE_TOOL_BENCH_VUE_TSC);
-    if (!existsSync(pinned)) throw new Error(`Pinned vue-tsc not found: ${pinned}`);
-    return pinned;
-  }
-  const suffixes = process.platform === "win32" ? ["", ".cmd", ".ps1"] : [""];
-  const candidates = [
-    join(rootDir, "node_modules", ".bin", name),
-    join(benchDir, "node_modules", ".bin", name),
-    join(rootDir, "npm", "framework/nuxt", "node_modules", ".bin", name),
-  ];
-  for (const candidate of candidates) {
-    for (const suffix of suffixes) {
-      const bin = `${candidate}${suffix}`;
-      if (existsSync(bin)) {
-        return bin;
-      }
-    }
-  }
-  throw new Error(`Could not resolve ${name} from workspace node_modules/.bin`);
-}
-
-/** Same lookup as resolveWorkspaceBin, but null instead of throwing: a tool
- * that is not installed records a null version rather than failing the run. */
-function optionalWorkspaceBin(name) {
-  try {
-    return resolveWorkspaceBin(name);
-  } catch {
-    return null;
-  }
 }
 
 function collectVueFiles(inputDir, limit = Infinity) {

@@ -23,6 +23,9 @@ export interface DevRun {
 export interface MeasuredVariant {
   id: string;
   label: string;
+  setting?: string;
+  cpuMedianMs?: number | null;
+  rssMedianKb?: number | null;
   medianMs: number;
   runs: number[];
   throughput?: string;

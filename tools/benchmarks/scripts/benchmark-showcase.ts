@@ -64,6 +64,94 @@ function measuredTable(data: BenchmarkSnapshot, locale: ShowcaseLocale, portable
   );
 }
 
+const checkText = {
+  en: {
+    columns: [
+      "Command / mapper",
+      "Setting",
+      "Elapsed p50",
+      "CPU p50",
+      "Peak RSS p50",
+      "Diagnostics",
+    ],
+    scope:
+      "The same generated SFCs, strict templates, and planted-error gates apply to every row. Each setting uses its recorded worker policy; widths and --fast are separate rows. Diagnostics differ across mappers, so these timings do not establish a speed ranking. CPU includes reaped descendants; RSS is the largest individual process, not total process-tree memory. Each Vize check invocation starts with an empty application cache; OS caches are not flushed.",
+  },
+  ja: {
+    columns: ["コマンド / マッパー", "設定", "経過時間 p50", "CPU p50", "ピーク RSS p50", "診断数"],
+    scope:
+      "全行で同じ生成 SFC、strictTemplates、埋め込みエラーの検出ゲートを使います。worker 方針は各設定の記録どおりで、worker 数と --fast を別行にしています。マッパー間で診断が異なるため、時間から速度順位は付けません。CPU は終了した子孫プロセスを含み、RSS は最大の単一プロセスです。プロセスツリーの合計メモリではありません。Vize check は毎回空のアプリケーションキャッシュから開始し、OS キャッシュは flush していません。",
+  },
+  "zh-CN": {
+    columns: ["命令 / 映射器", "配置", "耗时 p50", "CPU p50", "峰值 RSS p50", "诊断数"],
+    scope:
+      "各行使用相同的生成 SFC、严格模板和植入错误检测。各配置保留其工作线程策略，线程数和 --fast 分行列出。映射器的诊断不同，因此耗时不构成速度排名。CPU 包含已回收的子进程；RSS 是最大单个进程的峰值，并非进程树总内存。每次 Vize check 使用空应用缓存，不清空 OS 缓存。",
+  },
+  fr: {
+    columns: [
+      "Commande / mapper",
+      "Configuration",
+      "Durée p50",
+      "CPU p50",
+      "Pic RSS p50",
+      "Diagnostics",
+    ],
+    scope:
+      "Chaque ligne utilise les mêmes SFC générés, les templates stricts et les contrôles d’erreurs injectées. Les politiques de workers sont conservées ; les largeurs et --fast occupent des lignes distinctes. Les diagnostics diffèrent entre mappers : ces durées ne constituent donc pas un classement. Le CPU inclut les descendants terminés ; le RSS est le pic du plus grand processus individuel, pas la mémoire totale de l’arbre. Chaque exécution de Vize check démarre avec un cache applicatif vide ; le cache OS reste intact.",
+  },
+  "pt-BR": {
+    columns: [
+      "Comando / mapper",
+      "Configuração",
+      "Tempo p50",
+      "CPU p50",
+      "Pico RSS p50",
+      "Diagnósticos",
+    ],
+    scope:
+      "Todas as linhas usam os mesmos SFCs gerados, templates estritos e controles de erros inseridos. Cada configuração mantém sua política de workers; larguras e --fast aparecem separadamente. Os diagnósticos diferem entre mappers, portanto os tempos não estabelecem uma classificação. CPU inclui descendentes encerrados; RSS é o pico do maior processo individual, não a memória total da árvore. Cada execução de Vize check inicia com cache da aplicação vazio; o cache do SO permanece aquecido.",
+  },
+};
+
+function typecheckTable(data: BenchmarkSnapshot, locale: ShowcaseLocale): string[] {
+  const surface = data.surfaces.find((row) => row.id === "check");
+  if (!surface) return [];
+  const text = checkText[locale];
+  const rows = surface.variants.filter(
+    (row) => row.id === "vue-tsc" || row.id.startsWith("vize-check-") || row.id.includes("-mapper"),
+  );
+  return [
+    `## ${surfaceLabel(surface, locale)} · ${surface.files.toLocaleString("en-US")} SFC`,
+    "",
+    text.scope,
+    "",
+    table(
+      text.columns,
+      rows.map((row) => [
+        row.label.replace(/^tsc \+ /u, "tsgo + "),
+        row.setting ?? "default",
+        formatMs(row.medianMs),
+        formatMs(row.cpuMedianMs),
+        typeof row.rssMedianKb === "number" ? `${(row.rssMedianKb / 1024).toFixed(0)} MiB` : "—",
+        String(row.correctness?.diagnosticCount ?? "—"),
+      ]),
+    ),
+    "",
+    [
+      ["tsgo", data.versions.typescriptMapperHost],
+      ["tsrs", data.versions.tsrs],
+      ["@vue/content-mapper", data.versions.vueContentMapper],
+      ["Vize check backend", data.versions.tsgo],
+      ["Vue", data.versions.vue],
+    ]
+      .map(([name, version]) => name + ": `" + version + "`")
+      .join(" · ") + ".",
+    "",
+    `[${SHOWCASE_LOCALES[locale].versions}](https://github.com/ubugeeei-prod/vize/tree/${data.commit.sha}/tools/benchmarks) · [${SHOWCASE_LOCALES[locale].evidence}](./architecture/performance-blacksmith.md)`,
+    "",
+  ];
+}
+
 function metadata(data: BenchmarkSnapshot, locale: ShowcaseLocale, rawPath: string): string {
   const t = SHOWCASE_LOCALES[locale];
   return [
@@ -116,6 +204,7 @@ export function showcasePage(
     `[${t.evidence}](./architecture/performance-blacksmith.md)`,
     "",
   ];
+  lines.push(...typecheckTable(data, locale));
   for (const result of portable) {
     const rawPath = `tools/benchmarks/results/portable-public-${result.runner.platform}.json`;
     const lockPath = rawPath.replace(/\.json$/, "/package-lock.json");
@@ -157,4 +246,45 @@ export function showcaseSources(
     sources.set(showcasePath(locale), showcasePage(data, portable, locale));
   }
   return sources;
+}
+
+/** Keep the README's checker matrix on the same snapshot as its tool timings. */
+export function updateReadmeTypecheck(readme: string, data: BenchmarkSnapshot): string {
+  const surface = data.surfaces.find((row) => row.id === "check");
+  if (!surface) return readme;
+  const ids = new Set([
+    "vue-tsc",
+    "vize-check-max",
+    "tsc-vize-mapper",
+    "tsrs-vize-mapper",
+    "tsrs-vize-mapper-fast",
+    "tsc-vue-mapper",
+    "tsrs-vue-mapper",
+    "tsrs-vue-mapper-fast",
+  ]);
+  const rows = surface.variants.filter((row) => ids.has(row.id));
+  const start = "<!-- benchmark:native-checking:start -->";
+  const end = "<!-- benchmark:native-checking:end -->";
+  if (readme.split(start).length !== 2 || readme.split(end).length !== 2)
+    throw new Error("README checker comparison markers must occur once");
+  const summary = [
+    `Type checking on the same **${surface.files.toLocaleString("en-US")} generated Vue SFCs**, with strict templates. Median of ${data.settings.runs} measured runs on ${data.runner.label}, recorded ${data.generatedAt.slice(0, 10)}:`,
+    "",
+    table(
+      ["Command / mapper", "Elapsed p50", "Diagnostics"],
+      rows.map((row) => [
+        row.label.replace(/^tsc \+ /u, "tsgo + "),
+        formatMs(row.medianMs),
+        String(row.correctness?.diagnosticCount ?? "—"),
+      ]),
+    ),
+    "",
+    "Diagnostic sets differ across mappers, so these timings do not establish a speed ranking. Every row must detect planted script and template errors before timing. Commands retain their recorded worker policies.",
+    "",
+    `[All worker settings, CPU, memory and conditions](https://vizejs.dev/benchmarks) · [Exact source and dependency locks](https://github.com/ubugeeei-prod/vize/tree/${data.commit.sha}/tools/benchmarks) · [Actions](${data.commit.runUrl}).`,
+  ].join("\n");
+  return readme.replace(
+    new RegExp(`${start}[\\s\\S]*?${end}`, "u"),
+    `${start}\n\n${summary}\n\n${end}`,
+  );
 }

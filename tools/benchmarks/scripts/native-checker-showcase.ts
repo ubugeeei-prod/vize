@@ -201,10 +201,7 @@ function section(measurement: Measurement, corpora: Corpus[], japanese: boolean)
 export async function publishNativeChecking(check = false): Promise<void> {
   const { measurement, corpora } = loadResults();
   const products = new Map<string, string>();
-  for (const [language, japanese] of [
-    ["en", false],
-    ["ja", true],
-  ] as const) {
+  for (const japanese of [false, true]) {
     const file = `docs/content/${japanese ? "ja/" : ""}guide/content-mapper.md`;
     const current = readFileSync(resolve(root, file), "utf8");
     const start = "<!-- benchmark:native-checking:start -->",
@@ -219,29 +216,6 @@ export async function publishNativeChecking(check = false): Promise<void> {
       ),
     );
   }
-  const readme = "README.md",
-    current = readFileSync(resolve(root, readme), "utf8");
-  const start = "<!-- benchmark:native-checking:start -->",
-    end = "<!-- benchmark:native-checking:end -->";
-  assert.equal(current.split(start).length, 2);
-  assert.equal(current.split(end).length, 2);
-  const rows = corpora.map(
-    (corpus) =>
-      `| ${corpus.label} (${corpus.sfcs}) | ${hosts.map((host) => `${milliseconds(laneFor(corpus, host))} ms`).join(" | ")} |`,
-  );
-  const table = [
-    "Native Vue checking on pinned real-project sources, with the **same source-built Vize mapper and matching normalized diagnostics**. Seven fresh-cache runs on Blacksmith 32 vCPU, recorded 2026-12-04:",
-    "",
-    "| Corpus (SFCs) | Native TS 7.1 beta | tsrs 0.20 default | tsrs 0.20 --fast | tsrs 0.23 --fast |",
-    "| --- | ---: | ---: | ---: | ---: |",
-    ...rows,
-    "",
-    "Median elapsed time; benchmark dependency closures include unresolved imports. Commands use their default worker policies. [CPU, memory, 144 planted error scenarios, exact versions and raw evidence](https://vizejs.dev/guide/content-mapper#recorded-checker-comparison) explain the measured scope. These are checker-configuration results, not a Vize/Vue mapper speed ranking.",
-  ].join("\n");
-  products.set(
-    readme,
-    current.replace(new RegExp(`${start}[\\s\\S]*?${end}`, "u"), `${start}\n\n${table}\n\n${end}`),
-  );
   for (const [file, contents] of products) {
     const path = resolve(root, file);
     const result = file.endsWith(".md")

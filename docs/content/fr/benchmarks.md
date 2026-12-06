@@ -52,6 +52,38 @@ Les rapports de vérification des types comparent Vize et vue-tsc, le vérificat
 
 [Méthodologie, variantes et échantillons bruts](./architecture/performance-blacksmith.md)
 
+## Vérification des types · 500 SFC
+
+Chaque ligne utilise les mêmes SFC générés, les templates stricts et les contrôles d’erreurs injectées. Les politiques de workers sont conservées ; les largeurs et --fast occupent des lignes distinctes. Les diagnostics diffèrent entre mappers : ces durées ne constituent donc pas un classement. Le CPU inclut les descendants terminés ; le RSS est le pic du plus grand processus individuel, pas la mémoire totale de l’arbre. Chaque exécution de Vize check démarre avec un cache applicatif vide ; le cache OS reste intact.
+
+| Commande / mapper                  | Configuration                    | Durée p50 | CPU p50 | Pic RSS p50 | Diagnostics |
+| ---------------------------------- | -------------------------------- | --------- | ------- | ----------- | ----------- |
+| vue-tsc                            | default                          | 7.20s     | 11.15s  | 1245 MiB    | 450         |
+| Vize check (1T)                    | --servers 1, RAYON_NUM_THREADS=1 | 626.6ms   | 3.01s   | 540 MiB     | 0           |
+| Vize check (max)                   | auto servers                     | 498.5ms   | 4.18s   | 151 MiB     | 0           |
+| Vize check (--checkers 4)          | --checkers 4                     | 442.7ms   | 5.46s   | 175 MiB     | 0           |
+| Vize check (--checkers 8)          | --checkers 8                     | 435.4ms   | 5.23s   | 261 MiB     | 0           |
+| Vize check (--checkers 16)         | --checkers 16                    | 447.1ms   | 5.09s   | 444 MiB     | 0           |
+| Vize check (--checkers 32)         | --checkers 32                    | 470.9ms   | 5.34s   | 822 MiB     | 0           |
+| tsgo + Vize mapper                 | default                          | 259.3ms   | 1.92s   | 245 MiB     | 0           |
+| tsgo + Vize mapper (--checkers 4)  | --checkers 4                     | 257.5ms   | 1.95s   | 243 MiB     | 0           |
+| tsgo + Vize mapper (--checkers 8)  | --checkers 8                     | 254.3ms   | 1.93s   | 252 MiB     | 0           |
+| tsgo + Vize mapper (--checkers 16) | --checkers 16                    | 255.0ms   | 2.13s   | 271 MiB     | 0           |
+| tsgo + Vize mapper (--checkers 32) | --checkers 32                    | 268.4ms   | 2.45s   | 313 MiB     | 0           |
+| tsgo + Vue mapper                  | default                          | 2.83s     | 6.53s   | 533 MiB     | 450         |
+| tsgo + Vue mapper (--checkers 4)   | --checkers 4                     | 2.86s     | 6.52s   | 530 MiB     | 450         |
+| tsgo + Vue mapper (--checkers 8)   | --checkers 8                     | 2.75s     | 7.15s   | 527 MiB     | 450         |
+| tsgo + Vue mapper (--checkers 16)  | --checkers 16                    | 2.69s     | 7.62s   | 542 MiB     | 450         |
+| tsgo + Vue mapper (--checkers 32)  | --checkers 32                    | 2.70s     | 9.75s   | 694 MiB     | 450         |
+| tsrs + Vize mapper                 | default                          | 217.1ms   | 680.0ms | 191 MiB     | 0           |
+| tsrs + Vize mapper (--fast)        | --fast                           | 211.9ms   | 760.0ms | 201 MiB     | 0           |
+| tsrs + Vue mapper                  | default                          | 2.68s     | 4.40s   | 523 MiB     | 450         |
+| tsrs + Vue mapper (--fast)         | --fast                           | 2.55s     | 4.73s   | 527 MiB     | 450         |
+
+tsgo: `Version 7.1.0-beta` · tsrs: `Version 7.1.0-beta (tsrs 0.20.1-ts7.1.0-beta, microsoft/TypeScript@3e9236361fa9)` · @vue/content-mapper: `4.0.0-alpha.3` · Vize check backend: `Version 7.0.2` · Vue: `3.6.0-beta.10`.
+
+[Versions exactes des paquets](https://github.com/ubugeeei-prod/vize/tree/70da12bb7dab271730fe5bc73c29bcc37d0edbc7/tools/benchmarks) · [Méthodologie, variantes et échantillons bruts](./architecture/performance-blacksmith.md)
+
 ## Version npm publique : charges portables: Linux · 0.830.0
 
 **Mesuré le:** 2026-12-02T07:53:43.344Z · **Environnement:** `blacksmith-32vcpu-ubuntu-2404` (32 CPU, x64) · **Mesures / préchauffages:** 3 / 1.
