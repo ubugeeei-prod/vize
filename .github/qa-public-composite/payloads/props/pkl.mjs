@@ -5,6 +5,28 @@ import {pathToFileURL} from 'node:url';
 import {hash, payload} from './common.mjs';
 import {cliCommand, readCliOutput} from './cli.mjs';
 
+export function serializedPklSettings(bytes) {
+  assert(Buffer.isBuffer(bytes), 'retain the actual evaluator stdout bytes');
+  const value = JSON.parse(bytes);
+  assert.equal(value?.compiler?.script?.propsDestructure, false);
+  return bytes;
+}
+
+export function serializedPklBuildControl(extension) {
+  assert(extension === 'pkl' || extension === 'json');
+  return {
+    args: ['build', 'Layout.vue', '--format', 'json', '--output', extension + '-out', '--ssr', '--config', 'serialized-config.' + extension],
+    status: extension === 'json' ? 0 : 1,
+  };
+}
+
+export function assertDirectPklRejected(result) {
+  assert.equal(result.status, 1);
+  assert.equal(result.signal, null);
+  assert.deepEqual(result.stdout, Buffer.alloc(0));
+  assert.deepEqual(result.stderr, Buffer.from('\x1b[31mError:\x1b[0m failed to parse serialized-config.pkl: explicit --config must be a JavaScript, TypeScript, or JSON Vite config\n'));
+}
+
 export function pklRoute(ctx, fixed) {
   const provider = ctx.require('@pkl-community/pkl');
   const executable = ctx.inside(provider.getExePath());
@@ -34,9 +56,7 @@ export function pklRoute(ctx, fixed) {
   assert(source.includes(`amends "${schemaURI}"`));
   const file = ctx.write('pkl/serialized-config.pkl', source);
   const evaluated = ctx.command('pkl/eval', executable, ['eval', '--format', 'json', file], cwd);
-  const value = JSON.parse(evaluated.stdout);
-  assert.equal(value.compiler.script.propsDestructure, false);
-  ctx.write('pkl/serialized-config.json', evaluated.stdout);
+  ctx.write('pkl/serialized-config.json', serializedPklSettings(evaluated.stdout));
   ctx.json('pkl/provider-schema-receipt', {
     provider: '@pkl-community/pkl@0.30.2', executable, executableSHA256: hash(bytes),
     projectCommandShim: shim, projectCommandShimSHA256: hash(shimBytes),
@@ -46,7 +66,14 @@ export function pklRoute(ctx, fixed) {
     dedicatedVizeConfigSupported: false,
   });
   for (const extension of ['pkl', 'json']) {
-    cliCommand(ctx, 'serialized-' + extension, ['build', 'Layout.vue', '--format', 'json', '--output', extension + '-out', '--ssr', '--config', 'serialized-config.' + extension], cwd);
+    const control = serializedPklBuildControl(extension);
+    const result = cliCommand(ctx, 'serialized-' + extension, control.args, cwd, control.status);
+    if (extension === 'pkl') {
+      // Public checked --config admits JS/TS/JSON. PKL evaluation above remains
+      // positive; its verbatim serialized JSON is the supported build transport.
+      assertDirectPklRejected(result);
+      continue;
+    }
     const output = readCliOutput(ctx, 'serialized-' + extension, path.join(cwd, extension + '-out/Layout.json'), 'Layout.vue', fixed.result);
     assert.equal(output.code, fixed.expected);
   }

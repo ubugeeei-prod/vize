@@ -1,0 +1,1 @@
+[31mError:[0m failed to parse serialized-config.pkl: explicit --config must be a JavaScript, TypeScript, or JSON Vite config
