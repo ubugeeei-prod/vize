@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { resolveViteConfigExport } from "../../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
-import { assertConfigScopedVueHelper } from "./typechecker-native-vue-helper-config.mjs";
+import { assertConfigScopedVueHelper } from "./typechecker-native-vue-helper-config.ts";
 
 const root = process.env.VIZE_VUE_HELPER_CAPTURE;
 assert(root, "the required native helper capture is absent");

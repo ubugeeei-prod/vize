@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { assertConfigScopedVueHelper } from "../../tools/benchmarks/scripts/typechecker-native-vue-helper-config.mjs";
+import { assertConfigScopedVueHelper } from "../../tools/benchmarks/scripts/typechecker-native-vue-helper-config.ts";
 
 const scoped = "../../apps/web/__vize_helpers.d.ts";
 const root = "../../__vize_helpers.d.ts";

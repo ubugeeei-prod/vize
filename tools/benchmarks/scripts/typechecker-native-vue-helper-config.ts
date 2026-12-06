@@ -1,10 +1,6 @@
 import assert from "node:assert/strict";
 
-/**
- * @param {Record<string, unknown>} config
- * @param {string} mode
- */
-export function assertConfigScopedVueHelper(config, mode) {
+export function assertConfigScopedVueHelper(config: Record<string, unknown>, mode: string): void {
   assert(mode === "explicit" || mode === "default" || mode === "sharded");
   const field = mode === "sharded" ? "files" : "include";
   const entries = config[field];
