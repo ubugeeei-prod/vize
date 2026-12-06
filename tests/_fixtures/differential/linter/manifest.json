@@ -26128,7 +26128,7 @@
               "html-template",
               "ts"
             ],
-            "selector": "original plain TypeScript/SFC assignment pair, dropped-call positive controls and exact desired JSON"
+            "selector": "linter manifest pinned authored sources"
           }
         ]
       }
