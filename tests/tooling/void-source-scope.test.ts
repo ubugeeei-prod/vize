@@ -129,7 +129,7 @@ type VoidWorkflow = {
   jobs: Record<string, { "continue-on-error"?: unknown; steps: RunStep[] }>;
 };
 const commandText = (value: unknown) =>
-  typeof value === "string" ? value.trim().replace(/\s+/gu, " ") : "";
+  typeof value === "string" ? value.trim().replace(/[ \t]+/gu, " ") : "";
 const requiredVoidCommands = [
   "vp run --no-cache --filter './npm/native' build:debug",
   "cargo build --profile ci -p vize",
@@ -159,6 +159,7 @@ function assertDedicatedVoidGate(workflow: VoidWorkflow) {
     ),
   );
   assert.ok(verify && verify.if === undefined && verify["continue-on-error"] !== true);
+  assert.doesNotMatch(commandText(verify.run), /[\r\n]/u);
   assert.ok(commandText(verify.run).endsWith("target/ci/vize"));
 }
 
@@ -179,6 +180,8 @@ test("Void's dedicated gate retains real native, CLI, SSR, HMR and tooling execu
       "conditional-false",
       "ignored-failure",
       "masked-failure",
+      "split-command",
+      "split-crlf",
     ]) {
       const changed = structuredClone(original);
       const step = changed.jobs["void-vue"]!.steps.find(
@@ -189,6 +192,8 @@ test("Void's dedicated gate retains real native, CLI, SSR, HMR and tooling execu
       if (mutation === "conditional-false") step.if = false;
       if (mutation === "ignored-failure") step["continue-on-error"] = true;
       if (mutation === "masked-failure") step.run += " || true";
+      if (mutation === "split-command") step.run = step.run!.replace(" ", "\n");
+      if (mutation === "split-crlf") step.run = step.run!.replace(" ", "\r\n");
       assert.throws(() => assertDedicatedVoidGate(changed), `${command}: ${mutation}`);
     }
   }
@@ -198,6 +203,8 @@ test("Void's dedicated gate retains real native, CLI, SSR, HMR and tooling execu
     "conditional-false",
     "ignored-failure",
     "masked-failure",
+    "split-argument",
+    "split-crlf",
   ]) {
     const changed = structuredClone(original);
     const step = changed.jobs["void-vue"]!.steps.find((step) =>
@@ -210,6 +217,10 @@ test("Void's dedicated gate retains real native, CLI, SSR, HMR and tooling execu
     if (mutation === "conditional-false") step.if = false;
     if (mutation === "ignored-failure") step["continue-on-error"] = true;
     if (mutation === "masked-failure") step.run += " || true";
+    if (mutation === "split-argument")
+      step.run = step.run!.replace(" target/ci/vize", " \ntarget/ci/vize");
+    if (mutation === "split-crlf")
+      step.run = step.run!.replace(" target/ci/vize", " \r\ntarget/ci/vize");
     assert.throws(() => assertDedicatedVoidGate(changed), mutation);
   }
 });
