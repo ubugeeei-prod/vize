@@ -1,6 +1,6 @@
 import hashlib,json,os,pathlib,subprocess
 root=pathlib.Path(os.environ['RUNNER_TEMP'])/'directory-leak-comparison';root.mkdir();root=root.resolve()
-base='03b2e11bd547b14c7a75c51ad3cdf0cbb2c3af65';head='8d9342ff623c0145797c22bff2cfa1b31e6f9ebe'
+base='03b2e11bd547b14c7a75c51ad3cdf0cbb2c3af65';head='41398fd5c948b4a0293d80ad3a668ddd86c1ce99'
 identity={'base':base,'head':head,'driver':os.environ['GITHUB_SHA'],'complete':False,'observations':[],'scope':'Require both cycle-fixed baseline and shared-name candidate to pass every selected sanitizer suite; leak detection remains enabled.'}
 def save():(root/'identity.json').write_text(json.dumps(identity,indent=2)+'\n')
 env=dict(os.environ,RUSTC_BOOTSTRAP='1',RUSTFLAGS='-Zsanitizer=address -Cforce-frame-pointers=yes -Cdebuginfo=1',ASAN_OPTIONS='detect_leaks=1:halt_on_error=1:abort_on_error=1:malloc_context_size=64',ASAN_SYMBOLIZER_PATH='/usr/bin/llvm-symbolizer-18',RUST_MIN_STACK='16777216')

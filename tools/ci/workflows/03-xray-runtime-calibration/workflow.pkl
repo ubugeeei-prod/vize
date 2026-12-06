@@ -1,6 +1,6 @@
 import "../../lib/Actions.pkl" as ci
 // Diagnostic-only override. Never merge into main.
-name = "Qualify shared directory names after cache reclamation"
+name = "Qualify direct directory staging with owned keys"
 on { workflow_dispatch = null }
 permissions { contents = "read" }
 env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true; RUSTUP_TOOLCHAIN = "1.100.0"; CARGO_TERM_COLOR = "never" }
