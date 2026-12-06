@@ -111,7 +111,11 @@ export function readPinnedFixtures(root = repositoryRoot): PinnedFixture[] {
 
   const benchmark = readJson(root, benchmarkPath) as RegistryProject;
   fixtures.push(
-    pinnedFixture(benchmark, benchmarkPath, fixtureName(String(benchmark.fixturePath ?? ""))),
+    pinnedFixture(
+      benchmark,
+      benchmarkPath,
+      fixtureName(typeof benchmark.fixturePath === "string" ? benchmark.fixturePath : ""),
+    ),
   );
 
   // Some logical projects are separate lenses over one upstream checkout
@@ -215,13 +219,13 @@ function realpathOrSelf(directory: string): string {
 // because Git discovers the parent checkout, so a fixture checkout is only
 // real when its worktree root is the fixture directory itself. Submodules
 // whose `.git` is a file report the same top-level, so they pass unchanged.
-function readCheckoutHead(root: string, fixturePath: string): "unborn" | string | undefined {
+function readCheckoutHead(root: string, fixturePath: string): string | null | undefined {
   const directory = path.join(root, fixturePath);
   const topLevel = git(directory, ["rev-parse", "--show-toplevel"]);
   if (topLevel.error || topLevel.signal || topLevel.status !== 0) return undefined;
   if (realpathOrSelf(topLevel.stdout.trim()) !== realpathOrSelf(directory)) return undefined;
   const result = git(directory, ["rev-parse", "--verify", "HEAD"]);
-  if (result.error || result.signal || result.status !== 0) return "unborn";
+  if (result.error || result.signal || result.status !== 0) return null;
   const head = result.stdout.trim();
   return validRevision(head) ? head : undefined;
 }
@@ -246,7 +250,7 @@ export function inspectFixture(root: string, fixture: PinnedFixture): FixtureSta
   // A repository whose HEAD is unborn is only retryable when it carries no local
   // work: staged or untracked files would be overwritten by the forced checkout,
   // so a dirty unborn checkout is foreign rather than missing.
-  if (head === "unborn") {
+  if (head === null) {
     const dirty = git(directory, ["status", "--porcelain"]);
     if (dirty.error || dirty.signal || dirty.status !== 0) {
       return {
