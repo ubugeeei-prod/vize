@@ -419,7 +419,7 @@
               "html-template",
               "ts"
             ],
-            "selector": "compiler-cli-ssr-project-v1 cyclic re-exports with an unresolved export and aliased imported props"
+            "selector": "compiler-cli-ssr-project-v1 project inputs with cyclic re-exports with an unresolved export and aliased imported props"
           }
         ]
       }
