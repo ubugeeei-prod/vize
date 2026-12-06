@@ -142,6 +142,21 @@ tsrs は同じマッパー設定を使いますが、バージョン、通常／
 [vue-tsc を超える型チェック](./type-checking-beyond-vue-tsc.md)では、解決できない prop 型、
 未定義の slot、ネイティブイベントの引数型など、Vize の診断がより正確になる実例を紹介しています。
 
+<span id="published-package-acceptance"></span>
+
+### 公開パッケージの利用者検証
+
+公開 npm の Vize **0.855.0** を、Blacksmith の新しい Linux x64 プロジェクトへインストールして検証しました。同じ Vue 入力を、正常・型エラー2件を追加・修復の順で検査します。各ホストでエラーが元ソース上の同じ行・列に現れ、診断全文が一致し、正常・修復後には成功することを確認します。
+
+| ホスト構成                                                                                      | Vue             | 成功した段階検証 |
+| ----------------------------------------------------------------------------------------------- | --------------- | ---------------: |
+| TypeScript `7.1.1-rc`、tsrs `7.1.0-rc.1` の通常・`--fast`                                       | `3.6.0-beta.10` |              9/9 |
+| TypeScript `7.1.0-beta`、tsrs `0.20.1-ts7.1.0-beta` と `0.23.0-ts7.1.0-beta` の各通常・`--fast` | `3.5.44`        |            15/15 |
+
+24件すべての生出力は、公開済み Vize **0.854.0** とも一致しました。公開 native 依存のバージョンと integrity hash も lockfile で固定しています。この固定入力でのリリース検証と、以下の実プロジェクトでのカバレッジ・性能計測は別の結果です。
+
+[RC の Actions 証跡](https://github.com/ubugeeei-prod/vize/actions/runs/47683720633) · [Beta の Actions 証跡](https://github.com/ubugeeei-prod/vize/actions/runs/47683700974) · [正確なバージョンと診断全文](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/public-mapper-0855-acceptance.json)
+
 ### Blacksmith での性能比較
 
 [ベンチマーク](../benchmarks.md)では compiler・linter・formatter・type checker・Vite の build と
