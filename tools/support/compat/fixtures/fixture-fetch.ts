@@ -243,9 +243,14 @@ export function inspectFixture(root: string, fixture: PinnedFixture): FixtureSta
   if (head === undefined) {
     return { ...fixture, state: "foreign", detail: "path is not a git checkout" };
   }
-  // A repository whose HEAD is unborn (initialization or a failed fetch left no
-  // commit behind) carries no work to preserve, so hydration may retry into it.
+  // A repository whose HEAD is unborn is only retryable when it carries no local
+  // work: staged or untracked files would be overwritten by the forced checkout,
+  // so a dirty unborn checkout is foreign rather than missing.
   if (head === "unborn") {
+    const dirty = git(directory, ["status", "--porcelain"]);
+    if (!dirty.error && !dirty.signal && dirty.status === 0 && dirty.stdout.trim().length > 0) {
+      return { ...fixture, state: "foreign", detail: "unborn checkout holds local work" };
+    }
     return { ...fixture, state: "missing", detail: "checkout has no commit yet" };
   }
   if (head === fixture.revision) {

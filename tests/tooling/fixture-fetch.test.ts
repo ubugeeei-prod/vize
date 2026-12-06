@@ -292,3 +292,34 @@ test("a fixture repository without commits stays retryable", () => {
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test("fixture-fetch refuses an unborn checkout holding local work", () => {
+  const directory = mkdtempSync(path.join(tmpdir(), "vize-fixture-fetch-unborn-dirty-"));
+  try {
+    const upstream = path.join(directory, "upstream");
+    const consumer = path.join(directory, "consumer");
+    const { pinned } = initializeUpstream(upstream);
+    mkdirSync(consumer, { recursive: true });
+    writeManifests(consumer, pathToFileURL(upstream).href, pinned);
+
+    const fixture = path.join(consumer, "tests/_fixtures/_git/consumer-fixture");
+    mkdirSync(fixture, { recursive: true });
+    git(fixture, ["init", "-q", "--initial-branch=main"]);
+    writeFileSync(path.join(fixture, "uncommitted.txt"), "local work");
+    const pins = readPinnedFixtures(consumer);
+    const fixturePin = selectFixtures(pins, "consumer-fixture")[0]!;
+    assert.equal(inspectFixture(consumer, fixturePin).state, "foreign");
+
+    const fetched = runFixtureFetch(consumer, [
+      "fetch",
+      "--fixtures",
+      "consumer-fixture",
+      "--jobs",
+      "1",
+    ]);
+    assert.notEqual(fetched.status, 0);
+    assert.equal(readFileSync(path.join(fixture, "uncommitted.txt"), "utf8"), "local work");
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
