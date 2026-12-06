@@ -58,9 +58,13 @@ pub(super) fn append_model_update_check(
         source_context.inert(),
         indent,
     );
+    let static_listeners =
+        crate::virtual_ts::helpers::shared_types::EMIT_LISTENERS.select(hoist_shared_preamble);
+    // A props-only generic resolver cannot replace a fixed imported Emits
+    // contract. Native constructors keep the factory's inferred listeners.
     append!(
         *ts,
-        ");\n{indent}type {payload} = typeof {payload}_props extends {{ "
+        ");\n{indent}type {payload}_component = __{component_type_name}_Component_{idx};\n{indent}type {payload}_listeners = {payload}_component extends {{ __vizeResolveEmitProps?: (...args: any[]) => any }} ? typeof {payload}_props : {payload}_component extends {{ __vizeResolveProps?: (...args: any[]) => any }} ? {static_listeners}<{payload}_component> : typeof {payload}_props;\n{indent}type {payload} = {payload}_listeners extends {{ "
     );
     push_ts_string_literal(
         ts,

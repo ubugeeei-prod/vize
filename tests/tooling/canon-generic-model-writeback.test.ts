@@ -23,6 +23,7 @@ for (const [name, defaulted, widened, otherProp, strict, count] of [
   ["defaulted-widened", true, true, false, true, 1],
   ["inferred-widened", false, true, false, true, 1],
   ["other-prop", true, false, true, true, 1],
+  ["static-imported-emits", true, false, false, true, 1],
   ["loose", true, true, false, false, 0],
 ] as const) {
   test(`generic model write-back retains per-usage inference: ${name}`, async () => {
@@ -31,6 +32,12 @@ for (const [name, defaulted, widened, otherProp, strict, count] of [
       let child = originalChild;
       if (!defaulted) child = child.replace(" = string | null", "");
       if (widened) child = child.replace("[value: T]", "[value: T | number]");
+      if (name === "static-imported-emits") {
+        child = child
+          .replace("defineProps", "import type { Emits } from './emits';\ndefineProps")
+          .replace("defineEmits<{ 'update:modelValue': [value: T] }>()", "defineEmits<Emits>()");
+        fs.copyFileSync(path.join(fixture, "emits.ts.txt"), path.join(directory, "emits.ts"));
+      }
       let app = originalApp;
       if (otherProp) {
         child = child.replace("modelValue?: T", "modelValue?: NoInfer<T>; choices: readonly T[]");
