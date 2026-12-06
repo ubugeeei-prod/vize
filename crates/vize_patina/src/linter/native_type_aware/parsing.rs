@@ -179,6 +179,9 @@ fn property_name<'a>(key: &'a PropertyKey<'a>) -> Option<&'a str> {
 fn is_explicitly_handled(expression: &Expression<'_>) -> bool {
     match expression {
         Expression::AwaitExpression(_) => true,
+        // Assignment stores the Promise instead of dropping it, matching the
+        // SFC/typescript-eslint path. The visitor still walks nested bodies.
+        Expression::AssignmentExpression(_) => true,
         Expression::UnaryExpression(unary) => unary.operator == UnaryOperator::Void,
         Expression::ParenthesizedExpression(paren) => is_explicitly_handled(&paren.expression),
         Expression::TSAsExpression(ts_as) => is_explicitly_handled(&ts_as.expression),
@@ -297,6 +300,23 @@ mod tests {
         assert!(
             candidate_texts("await buildPreview(input, (folderId) => getFolderChildren(folderId))")
                 .is_empty()
+        );
+    }
+
+    #[test]
+    fn assigned_promises_are_stored_without_hiding_nested_floating_calls() {
+        for source in [
+            "pending = load();",
+            "pending ??= load();",
+            "(pending = load());",
+            "(pending = load()) as Promise<number>;",
+        ] {
+            assert!(candidate_texts(source).is_empty(), "{source}");
+        }
+        assert_eq!(candidate_texts("pending = load(); load();"), vec!["load()"]);
+        assert_eq!(
+            candidate_texts("pending = (() => { load(); return load(); })();"),
+            vec!["load()"]
         );
     }
 }
