@@ -1,6 +1,6 @@
 import "../../lib/Actions.pkl" as ci
 // Diagnostic-only override. Never merge into main.
-name = "Observe shared-name libc work and instruction models"
+name = "Observe owned-name staging libc work and instruction models"
 on { workflow_dispatch = null }
 permissions { contents = "read" }
 env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true; RUSTUP_TOOLCHAIN = "1.100.0"; CARGO_TERM_COLOR = "never"; DIRECTORY_REPLICA = "trace" }
@@ -14,7 +14,7 @@ jobs {
       ci.workspaceVp()
       ci.command("Install identical locked dependencies", "vp install --frozen-lockfile --prefer-offline")
       new Dynamic { uses = ci.setupRust; with { toolchain = "1.100.0" } }
-      new Dynamic { uses = "./.github/actions/setup-rust-sticky-cache"; with { key = "directory-shared-name-v2-trace"; `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}" } }
+      new Dynamic { uses = "./.github/actions/setup-rust-sticky-cache"; with { key = "directory-owned-name-control-trace"; `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}" } }
       ci.command("Install syscall and hardware-counter observers", ci.workflowScript("install-directory-observers.sh"))
       ci.command("Observe fixed-work worlds separately from normal timings", "python3 \"$VIZE_CI_FILES/directory-trace.py\"")
       new Dynamic {
