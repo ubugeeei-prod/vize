@@ -70,28 +70,12 @@ impl EmitsInfo {
         ts: &mut crate::virtual_ts::TextBuf,
         summary: &Croquis,
         forwards_roots: bool,
-        (legacy_vue2, hoist_shared_preamble, checks): (
-            bool,
-            bool,
-            crate::virtual_ts::types::VirtualTsCheckOptions,
-        ),
+        (legacy_vue2, hoist_shared_preamble): (bool, bool),
     ) {
-        let models_infer_emits = checks.strict_v_model
-            && checks.check_emits
-            && vize_croquis::facts::component_usage_slice(summary)
-                .iter()
-                .any(|usage| {
-                    usage.props.iter().any(|prop| {
-                        prop.value.is_some()
-                            && crate::virtual_ts::expressions::model_update::is_model_prop(
-                                usage, prop,
-                            )
-                    })
-                });
         let event_inference = crate::virtual_ts::scope::emit_event_inference_helpers(
             ts,
             summary,
-            forwards_roots || models_infer_emits,
+            forwards_roots,
             legacy_vue2,
             hoist_shared_preamble,
         );

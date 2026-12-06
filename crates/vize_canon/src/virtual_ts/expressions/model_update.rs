@@ -127,7 +127,7 @@ mod tests {
             let factory =
                 crate::virtual_ts::helpers::shared_types::EMIT_PROPS_FACTORY.select(hoisted);
             let expected = vize_carton::cstr!(
-                "  const __Child_0_model_modelValue_props = (undefined as unknown as {factory}<__Child_Component_0>)(undefined as unknown as __Child_Component_0)({"
+                "  const __Child_0_model_modelValue_props = (undefined as unknown as {factory}<__Child_Component_0>)(undefined as unknown as __Child_Component_0)({{"
             );
             let calls = output
                 .code

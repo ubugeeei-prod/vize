@@ -719,8 +719,8 @@ pub(crate) fn generate_virtual_ts_with_shared_parses(
     let (has_exposed_type, exposed_is_generic) =
         emit_exposed_type(&mut ts, summary, generic_injection.as_ref());
     ts.push('\n');
-    let forwards = template_record.forwarded.emit_helpers(&mut ts);
-    let emit_mode = (legacy_vue2, hoist_shared_preamble, check_options);
+    let forwards = template_record.emit_helpers(&mut ts);
+    let emit_mode = (legacy_vue2, hoist_shared_preamble);
     emits_info.emit(&mut ts, summary, forwards, emit_mode);
     let generic_component_params =
         setup_props_plan.generic_component_params(generic_parameters, authored_generic);
