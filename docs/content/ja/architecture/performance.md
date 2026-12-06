@@ -61,6 +61,51 @@ README と全言語のページは、同じコミット済み成果物から生�
 
 <!-- benchmark:environment:end -->
 
+<!-- benchmark:directory-worlds:start -->
+
+<span id="linux-directory-probes"></span>
+
+## Linux のディレクトリ探索
+
+**10,000 ファイルのディレクトリから単一 SFC を lint する CPU 時間が 21.2〜22.4% 減少しました。** 同じ入力・同じ診断を返すソースビルドを Blacksmith の 2 ジョブで比較しています。1,000 ファイルのバッチは −2.7〜+1.3% と結果が分かれており、バッチ全体や LSP 全体への速度比には広げていません。
+
+Linux の型ワールドは、最初の 4 回の探索を直接答え、必要になった時点でディレクトリ索引を作ります。少数のファイルしか使わないワールドは無関係な兄弟ファイルを列挙せずに済みます。シンボリックリンク、後から作成されたファイル、正規化パスの扱いは維持しています。
+
+<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/linux-directory-worlds-ja-mobile.svg"><img src="/benchmarks/linux-directory-worlds-ja.svg" alt="実際の型ワールド生成と CLI lint の CPU 比。8 import とバッチ対照の増加も掲載。絶対値と条件は下表。" style="width:100%;height:auto"></picture>
+
+| CLI lint                  | ペアごとの CPU 変化: ジョブ 1 | ジョブ 2 |
+| ------------------------- | ----------------------------: | -------: |
+| CLI · 1 SFC, 10k ファイル |                        −21.2% |   −22.4% |
+| CLI · 1,000 SFC           |                         −2.7% |    +1.3% |
+| CLI · 10,000 SFC          |                         −1.0% |    −1.6% |
+
+実関数は `resolve_descriptor_type_world` と props 解決を最後まで実行します。各サンプルで新しいワールドを 50 個作成・破棄し、完全なワールドとプロパティのパケットを 12 ケースで照合しました。表はジョブ別に、3 ペアそれぞれの 5 サンプルの中央値から算出しています。絶対 CPU はペア中央値の中央値、変化率はペアごとの比の中央値です。
+
+| 追加の兄弟ファイル | 型ワールド         | CPU µs: ジョブ 1 | CPU µs: ジョブ 2 | ペアごとの CPU 変化 |
+| -----------------: | ------------------ | ---------------: | ---------------: | ------------------: |
+|                 16 | eight-type-imports |    36.95 → 39.08 |    36.92 → 38.73 |          +4.9…+5.5% |
+|                 16 | inline             |      8.57 → 4.04 |      8.60 → 4.01 |        −53.7…−52.8% |
+|                 16 | one-type-import    |     11.61 → 7.36 |     11.61 → 7.27 |        −37.8…−36.9% |
+|                 16 | value-import       |      9.35 → 5.19 |      9.41 → 5.12 |        −45.6…−44.5% |
+|                256 | eight-type-imports |    77.54 → 80.05 |    76.88 → 78.08 |          +1.8…+3.6% |
+|                256 | inline             |     48.31 → 3.99 |     47.72 → 3.95 |        −91.7…−91.7% |
+|                256 | one-type-import    |     51.59 → 7.34 |     50.95 → 7.23 |        −85.8…−85.8% |
+|                256 | value-import       |     48.95 → 5.17 |     48.61 → 5.08 |        −89.6…−89.4% |
+|             10,000 | eight-type-imports |  898.32 → 895.23 |  893.92 → 886.66 |          −0.8…−0.5% |
+|             10,000 | inline             |    867.14 → 3.99 |    859.77 → 3.99 |        −99.5…−99.5% |
+|             10,000 | one-type-import    |    868.98 → 7.30 |    863.16 → 7.30 |        −99.2…−99.2% |
+|             10,000 | value-import       |    868.39 → 5.21 |    860.61 → 5.14 |        −99.4…−99.4% |
+
+追加ファイル数には固定フィクスチャ 10 個を含みません。8 個の型 import を解決する小さなディレクトリでは CPU が 4.9〜5.5% 増え、256 個では 1.8〜3.6% 増えました。5 回目に索引を作る直接探索も、最初の 4 回分の追加コストを保持します。held snapshot の対照を含む全 36 ケースは JSON に残しています。
+
+条件は Linux x64、glibc 2.39、AMD EPYC、Rust 1.100.0、最適化 `ci-opt`、CPU 0、Rayon 1 worker、同じ依存・入力、分離した Cargo target です。計測用 profiling feature は無効です。関数はスレッド CPU、CLI は校正済み `wait4` の user+system CPU を使います。CLI は warm filesystem 上の新規プロセスで、6 ペアに先立つ 1 ペアをウォームアップとして明示的に除外しています。全 stdout/stderr は版・試行間で一致し、バッチの全ファイル、先頭と末尾の意図的な警告を検証しています。
+
+ジョブをまたいだプールや信頼区間ではありません。公開バイナリ同士の比較や LSP 全体の速度ではありません。JSON には全ペア、CLI の経過時間・ピーク子 RSS、ソース・実行ファイル・入力・artifact のハッシュを収録しています。
+
+[計測実行と生データ](https://github.com/ubugeeei-prod/vize/actions/runs/47643552995) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/linux-directory-worlds.json) · [固定した計測器](https://github.com/ubugeeei-prod/vize/blob/987174b3087cc44bd651e0d31984fe7be9b7c580/tools/ci/workflows/03-xray-runtime-calibration/scripts/directory-pair.py) · [PR #14530](https://github.com/ubugeeei-prod/vize/pull/14530). Artifact は 30 日間保持。初期の警告判定で中断した実行も記録に明示しています。
+
+<!-- benchmark:directory-worlds:end -->
+
 ## なぜ Rust なのか?
 
 ### ゼロコストの抽象化
