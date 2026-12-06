@@ -192,7 +192,18 @@ for (const ja of [false, true]) {
   const start = "<!-- benchmark:directory-layouts:start -->",
     end = "<!-- benchmark:directory-layouts:end -->";
   let source = fs.readFileSync(file, "utf8");
-  const block = `${start}\n${render(ja)}${end}`;
+  const detail = render(ja).replace(/^## /m, "# ");
+  const detailPath = path.join(
+    root,
+    "docs/content",
+    ja ? "ja/architecture/linux-directory-layouts.md" : "architecture/linux-directory-layouts.md",
+  );
+  const title = ja ? "Linux ディレクトリの物理配置" : "Physical layouts of Linux directories";
+  fs.writeFileSync(detailPath, `---\ntitle: ${title}\n---\n\n${detail}`);
+  const summary = ja
+    ? "[Linux ディレクトリの物理配置](./linux-directory-layouts.md)では、同じファイル群が124〜132 KiBに分かれた3キャンペーンの全結果、改善が出なかった配置、密な探索の増加、通常 CLI と libc の対照を公開しています。"
+    : "[Physical layouts of Linux directories](./linux-directory-layouts.md) retains all three campaigns: identical files occupying 124–132 KiB, unchanged layouts, dense-probe increases, normal CLI controls and libc observations.";
+  const block = `${start}\n\n${summary}\n\n${end}`;
   if (source.includes(start)) {
     const begin = source.indexOf(start),
       finish = source.indexOf(end, begin);
