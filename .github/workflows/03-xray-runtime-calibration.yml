@@ -1,6 +1,6 @@
 # DO NOT EDIT. Generated from tools/ci/workflows/03-xray-runtime-calibration/workflow.pkl.
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: Investigate baseline and candidate context leaks
+name: Verify cyclic dependency cache reclamation
 on:
   workflow_dispatch: null
 permissions:
@@ -54,6 +54,6 @@ jobs:
         if: ${{ always() }}
         with:
           name: directory-leak-comparison-${{ github.run_id }}
-          path: ${{ runner.temp }}/directory-leak-comparison/
+          path: "${{ runner.temp }}/directory-leak-comparison/*.json\n${{ runner.temp }}/directory-leak-comparison/*.jsonl\n${{ runner.temp }}/directory-leak-comparison/*.stdout\n${{ runner.temp }}/directory-leak-comparison/*.stderr"
           if-no-files-found: error
           retention-days: 90
