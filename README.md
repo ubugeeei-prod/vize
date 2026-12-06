@@ -174,6 +174,8 @@ Diagnostic sets differ across mappers, so these timings do not establish a speed
 
 <!-- benchmark:native-checking:end -->
 
+**Published mapper, 0.855.0:** 24/24 clean, planted-error and repaired checks pass across the recorded TypeScript and tsrs beta/RC configurations, including default and `--fast` modes. Full diagnostics match 0.854.0. [Exact versions and public-package evidence](https://vizejs.dev/guide/content-mapper#published-package-acceptance).
+
 ### New setup
 
 Create a Vue + Vite or Nuxt app first, then let `vize init` wire the toolchain.
