@@ -34,7 +34,7 @@
   "instructionPairs": 3,
   "costWindow": "CodegenOptions clone and direct core generate return. Prepared AST, public/direct control, separate real allocation probe, returned result destruction and serialization are outside emitter wall/instruction windows. Whole-process wall/CPU/RSS include all setup, controls, allocation probe, loops, drops and serialization. GNU time CPU is quantized to 0.01s; emitter wall is recorded in nanoseconds.",
   "scope": "Reuse immutable actual selected RED/GREEN pair; execute corrected original after full workspace LLVM coverage and70% gates plus same source-paired cached-emitter cost. No publication, speed or general no-regression claim. No debugger, binary internals or signal-frame examination.",
-  "fullAfterTask": "vp run --workspace-root coverage:source",
+  "fullAfterTask": "vp run --no-cache --workspace-root coverage:source",
   "fullAfterThreshold": "Original vp task invokes source-coverage.ts --min-lines70 --min-functions70 --min-regions70. Final unchanged shell checks report nonempty only.",
   "selectedPairReuse": {
     "run": 47548019516,
@@ -54,5 +54,25 @@
     "skippedPerSide": 0,
     "scope": "Completed original selected pair only. Failed whole task and unrun cost remain adverse/unqualified."
   },
-  "sourceContext": "Immutable Actions driver SHA saved separately. Product GITHUB_SHA is the asserted actual checkout SHA; original locked runtime provisioner runs under that same context for each side, receipts are never rewritten. Inherited SDK overrides fail closed; only the previous own CORSA binding is removed for fresh default selection."
+  "sourceContext": "Immutable Actions driver SHA saved separately. Product GITHUB_SHA is the asserted actual checkout SHA; original locked runtime provisioner runs under that same context for each side, receipts are never rewritten. Inherited SDK overrides fail closed; only the previous own CORSA binding is removed for fresh default selection.",
+  "cacheFailurePredecessor": {
+    "run": 47641082795,
+    "driver": "8e1df28ba7276d0cb0eff862e28eba72f1b99dcc",
+    "source": "7010223a1286a4562be95312d234cf6d5ef08551",
+    "rawArtifact": 15984948017,
+    "rawArtifactSha256": "20d842a58fd1a26cb4486a97ccd50a40dd457aa44c7f35a6c40d4d8b1c8ac3dc",
+    "summaryArtifact": 15985350836,
+    "summaryArtifactSha256": "83ead2cf3567cd97c3b812c2fa19c378de6f480d1695d03a0965d8cad1cc2708",
+    "passedTests": 25654,
+    "nextestProfileSkipped": 76,
+    "coveragePercent": {
+      "lines": 88.97170625803989,
+      "functions": 90.92287751134154,
+      "regions": 86.7088526242185
+    },
+    "taskExit": 1,
+    "conclusion": "failure",
+    "cause": "Cache update failed: Encoded sequence length exceeded preallocation limit of 4194304 bytes (needed 4987704 bytes)",
+    "boundary": "Retain this failed whole-task result. The successor disables only the task output cache, reruns actual coverage and unchanged 70/70/70 gates, then executes the original cost cohorts. No green qualification credit is carried from the failed task."
+  }
 }

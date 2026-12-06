@@ -47,7 +47,7 @@ for world in before after; do
       if test -f "$junit"; then mv "$junit" "$OUT/full-after/stale-$(echo "$junit" | tr / -)"; fi
     done
     set +e
-    vp run --workspace-root coverage:source >"$OUT/full-after/coverage.stdout" 2>"$OUT/full-after/coverage.stderr"
+    vp run --no-cache --workspace-root coverage:source >"$OUT/full-after/coverage.stdout" 2>"$OUT/full-after/coverage.stderr"
     full_code=$?
     set -e
     printf '%s\n' "$full_code" >"$OUT/full-after/coverage.exit"
