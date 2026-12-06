@@ -52,8 +52,6 @@ pub(in crate::script::context) struct ProbedDirectory {
     files: OnceLock<Option<FxHashSet<OsString>>>,
     #[cfg(target_os = "linux")]
     probes: std::sync::atomic::AtomicU32,
-    #[cfg(target_os = "linux")]
-    expensive: OnceLock<bool>,
 }
 
 /// What one probe of a name in a canonical directory proved.
@@ -109,10 +107,12 @@ impl ProbedDirectory {
                 return None;
             }
             if probes < PROBES_BEFORE_LARGE_LISTING
-                && *self.expensive.get_or_init(|| {
-                    std::fs::metadata(canonical)
-                        .is_ok_and(|metadata| metadata.len() > LARGE_DIRECTORY_BYTES)
-                })
+                // Only the fifth caller checks the size. A small directory
+                // initializes `files` immediately; while that caller works,
+                // later callers can answer directly without waiting for it.
+                && (probes != PROBES_BEFORE_LISTING
+                    || std::fs::metadata(canonical)
+                        .is_ok_and(|metadata| metadata.len() > LARGE_DIRECTORY_BYTES))
             {
                 return None;
             }
