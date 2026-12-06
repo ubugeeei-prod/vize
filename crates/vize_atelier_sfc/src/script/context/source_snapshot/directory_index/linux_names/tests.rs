@@ -4,7 +4,7 @@ use std::fs;
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
 
 #[test]
-fn shared_names_match_the_regular_file_oracle_with_arbitrary_unix_bytes() {
+fn owned_names_match_the_regular_file_oracle_with_arbitrary_unix_bytes() {
     let temporary = tempfile::tempdir().unwrap();
     let root = temporary.path().canonicalize().unwrap();
     for name in [
@@ -24,8 +24,7 @@ fn shared_names_match_the_regular_file_oracle_with_arbitrary_unix_bytes() {
         .map(|entry| entry.file_name())
         .collect();
     let index = list(&root).unwrap();
-    let actual: std::collections::BTreeSet<_> =
-        index.iter().map(|name| name.name().to_owned()).collect();
+    let actual: std::collections::BTreeSet<_> = index.iter().cloned().collect();
     assert_eq!(actual, expected);
     std::thread::scope(|scope| {
         for _ in 0..8 {

@@ -18,20 +18,14 @@
 //! first probe. Linux gives directories with a large metadata size 64 probes
 //! before listing; size is a cost hint, never an entry count or file oracle.
 
-use std::ffi::OsStr;
-#[cfg(not(all(target_os = "linux", target_pointer_width = "64")))]
-use std::ffi::OsString;
+use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
-#[cfg(not(all(target_os = "linux", target_pointer_width = "64")))]
 use vize_carton::FxHashSet;
 
 #[cfg(all(target_os = "linux", target_pointer_width = "64"))]
 mod linux_names;
-#[cfg(all(target_os = "linux", target_pointer_width = "64"))]
-type DirectoryFiles = vize_carton::FxHashSet<linux_names::DirectoryName>;
-#[cfg(not(all(target_os = "linux", target_pointer_width = "64")))]
 type DirectoryFiles = FxHashSet<OsString>;
 
 use super::TypeSourceSnapshot;

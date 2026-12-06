@@ -1,48 +1,10 @@
-//! Borrow libc entry names, then keep regular names in one shared byte pool.
-use std::borrow::Borrow;
-use std::ffi::{CStr, CString, OsStr};
-use std::fmt;
-use std::hash::{Hash, Hasher};
+//! Stage libc entry names and reserve the regular-file set exactly once.
+use std::ffi::{CStr, CString, OsString};
 use std::mem::MaybeUninit;
-use std::os::unix::ffi::OsStrExt;
+use std::os::unix::ffi::{OsStrExt, OsStringExt};
 use std::path::Path;
-use std::sync::Arc;
 
 use vize_carton::FxHashSet;
-
-/// Each key borrows its exact Unix bytes from the same immutable allocation.
-/// Owning the pool makes both borrowed lookup and concurrent reads safe.
-pub(super) struct DirectoryName {
-    bytes: Arc<[u8]>,
-    start: u32,
-    end: u32,
-}
-impl DirectoryName {
-    fn name(&self) -> &OsStr {
-        OsStr::from_bytes(&self.bytes[self.start as usize..self.end as usize])
-    }
-}
-impl Borrow<OsStr> for DirectoryName {
-    fn borrow(&self) -> &OsStr {
-        self.name()
-    }
-}
-impl Hash for DirectoryName {
-    fn hash<H: Hasher>(&self, state: &mut H) {
-        self.name().hash(state);
-    }
-}
-impl PartialEq for DirectoryName {
-    fn eq(&self, other: &Self) -> bool {
-        self.name() == other.name()
-    }
-}
-impl Eq for DirectoryName {}
-impl fmt::Debug for DirectoryName {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        fmt::Debug::fmt(self.name(), formatter)
-    }
-}
 
 struct Directory(*mut libc::DIR);
 impl Drop for Directory {
@@ -77,7 +39,7 @@ fn regular(directory: &Directory, name: &CStr, kind: u8) -> Option<bool> {
     Some(mode & libc::S_IFMT == libc::S_IFREG)
 }
 
-pub(super) fn list(path: &Path) -> Option<FxHashSet<DirectoryName>> {
+pub(super) fn list(path: &Path) -> Option<FxHashSet<OsString>> {
     let path = CString::new(path.as_os_str().as_bytes()).ok()?;
     // SAFETY: the C string lives across this call. A non-null result becomes
     // the exclusively owned guard; it is never shared with another reader.
@@ -129,19 +91,11 @@ pub(super) fn list(path: &Path) -> Option<FxHashSet<DirectoryName>> {
     if files == 0 {
         return Some(index);
     }
-    let bytes: Arc<[u8]> = Arc::from(bytes);
-    let mut start = 0;
     for name in bytes.split(|byte| *byte == 0) {
         if name.is_empty() {
             break;
         }
-        let end = start + name.len();
-        index.insert(DirectoryName {
-            bytes: Arc::clone(&bytes),
-            start: u32::try_from(start).ok()?,
-            end: u32::try_from(end).ok()?,
-        });
-        start = end + 1;
+        index.insert(OsString::from_vec(name.to_vec()));
     }
     Some(index)
 }
