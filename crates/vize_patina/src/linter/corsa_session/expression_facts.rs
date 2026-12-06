@@ -304,7 +304,11 @@ async fn load(
         .map(ExpressionQuery::widens)
         .collect::<Vec<_>>();
     widen.extend(extra.iter().map(|(_, widen)| *widen));
-    let (responses, handles) = type_responses(session, file, source, &spans, &widen).await?;
+    let batch::Responses {
+        types: responses,
+        handles,
+        source_file_kind,
+    } = type_responses(session, file, source, &spans, &widen).await?;
     if responses.len() != spans.len() {
         return Err(corsa::CorsaError::Protocol(
             "Incomplete expression type batch".into(),
@@ -332,7 +336,7 @@ async fn load(
     };
     let mut details = DetailCache::default();
     let mut shapes = ShapeCache::default();
-    let mut trees = shape::Shapes::new(memo, file);
+    let mut trees = shape::Shapes::new(memo, file, source_file_kind);
     let mut promises = PromiseChecker::new(memo);
     let mut probe = TypeNodeProbe::new(
         memo,

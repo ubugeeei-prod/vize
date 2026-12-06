@@ -500,6 +500,58 @@
       }
     },
     {
+      "id": "linter/checker-declaration-kinds-14520",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "checker-declaration-kinds-14520",
+        "files": [
+          {
+            "path": "README.md",
+            "role": "reported-input-and-supported-sdk-diagnostic-contract",
+            "sha256": "e7a2968efbacbf22c255c9aa374a4d2c57e89ba308351e9b07b8565dc4bd3342"
+          },
+          {
+            "path": "expected.json",
+            "role": "reported-input-and-supported-sdk-diagnostic-contract",
+            "sha256": "ba8723e56a186a80d7480279d7dae5e1ca97ca6fae74f15337d4b3f5c120097f"
+          },
+          {
+            "path": "src/Unbound.vue.txt",
+            "role": "reported-input-and-supported-sdk-diagnostic-contract",
+            "sha256": "9dc04b6aae1473aa2c2ecadbc703f21f2b7e82b0a5c85cfd45d21005dd32d5f4"
+          },
+          {
+            "path": "tsconfig.json",
+            "role": "reported-input-and-supported-sdk-diagnostic-contract",
+            "sha256": "ac16f6b32d26919424f43ab2884804806f73d4c957c3991c50cb939a6f666018"
+          },
+          {
+            "path": "vite.config.ts.txt",
+            "role": "reported-input-and-supported-sdk-diagnostic-contract",
+            "sha256": "1bb561fed8a83e47120ced76b35b17f841fd858e3fcb0eeadd266c73b7753051"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/complexity-coordinates-10465",
       "state": "active",
       "targets": [
