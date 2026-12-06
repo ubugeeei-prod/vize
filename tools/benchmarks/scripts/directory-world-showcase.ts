@@ -95,7 +95,6 @@ for (const language of ["en", "ja"] as const) {
         "ジョブをまたいだプールや信頼区間ではありません。公開バイナリ同士の比較や LSP 全体の速度ではありません。JSON には全ペア、CLI の経過時間・ピーク子 RSS、ソース・実行ファイル・入力・artifact のハッシュを収録しています。",
       ]
     : [
-        '<span id="linux-directory-probes"></span>',
         "## Linux directory probes",
         `**Linting one SFC selected from a 10,000-file directory uses ${savings}% less CPU.** Two Blacksmith jobs compare source builds with identical inputs and complete diagnostic output. The 1,000-file batch varies from ${batchChange}; these results do not establish a whole-batch or whole-LSP speedup.`,
         "Linux type worlds answer their first four probes directly, then build a directory index when needed. A sparse world can finish without enumerating unrelated siblings. Canonical paths, symlinks and files created after indexing retain their existing fallbacks.",
