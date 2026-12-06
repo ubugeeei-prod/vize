@@ -97,11 +97,11 @@ fn shared_aliases_follow_actual_model_and_spread_reads() {
     for (attributes, strict_model, typed_spread, emits, reads) in [
         (":label=\"value\"", false, false, true, 0),
         ("v-model=\"value\"", false, false, true, 0),
-        ("v-model=\"value\"", true, false, true, 1),
+        ("v-model=\"value\"", true, false, true, 2),
         ("v-model=\"value\"", true, false, false, 0),
         ("v-bind=\"attrs\"", false, false, true, 0),
         ("v-bind=\"attrs\"", false, true, true, 1),
-        ("v-model=\"value\" v-bind=\"attrs\"", true, true, true, 2),
+        ("v-model=\"value\" v-bind=\"attrs\"", true, true, true, 3),
     ] {
         for dynamic in [false, true] {
             for hoist in [false, true] {

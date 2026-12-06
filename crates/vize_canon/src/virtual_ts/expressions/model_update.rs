@@ -31,9 +31,10 @@ pub(super) fn append_model_update_check(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
     (component_type_name, idx): (&str, usize),
-    (usage, prop, source_context): (
+    (usage, prop, template_binding_access, source_context): (
         &ComponentUsage,
         &PassedProp,
+        &crate::virtual_ts::template_binding_access::TemplateBindingAccess,
         super::component_props::ComponentPropSource<'_>,
     ),
     target: &str,
@@ -42,18 +43,25 @@ pub(super) fn append_model_update_check(
 ) {
     let safe_prop_name = to_safe_identifier_fragment(prop.name.as_str());
     let payload = vize_carton::cstr!("__{component_type_name}_{idx}_model_{safe_prop_name}");
-    if hoist_shared_preamble {
-        let emit_listeners = crate::virtual_ts::helpers::shared_types::EMIT_LISTENERS.select(true);
-        append!(
-            *ts,
-            "{indent}type {payload} = {emit_listeners}<__{component_type_name}_Component_{idx}> extends {{ ",
-        );
-    } else {
-        append!(
-            *ts,
-            "{indent}type {payload} = $EmitListeners<__{component_type_name}_Component_{idx}> extends {{ ",
-        );
-    }
+    // A real call keeps generic parameters open until every authored prop is
+    // available. A type-level ReturnType would select the default/constraint.
+    let factory =
+        crate::virtual_ts::helpers::shared_types::EMIT_PROPS_FACTORY.select(hoist_shared_preamble);
+    append!(
+        *ts,
+        "{indent}// @ts-ignore Inference-only call; mapped prop checks own input diagnostics.\n{indent}const {payload}_props = (undefined as unknown as {factory}<__{component_type_name}_Component_{idx}>)(undefined as unknown as __{component_type_name}_Component_{idx})(",
+    );
+    super::props_literal::append_inference_props_literal(
+        ts,
+        usage,
+        template_binding_access,
+        source_context.inert(),
+        indent,
+    );
+    append!(
+        *ts,
+        ");\n{indent}type {payload} = typeof {payload}_props extends {{ "
+    );
     push_ts_string_literal(
         ts,
         &vize_carton::cstr!("onUpdate:{}", camelize(prop.name.as_str())),
@@ -78,4 +86,66 @@ pub(super) fn append_model_update_check(
             src_range: target_source,
         }],
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::virtual_ts::{
+        generator::generate_virtual_ts_with_offsets_and_checks,
+        types::{VirtualTsCheckOptions, VirtualTsGenerationOptions, VirtualTsOptions},
+    };
+
+    #[test]
+    fn strict_model_inference_has_inline_and_shared_factory_helpers() {
+        let script = "import Child from './Child.vue'; let value = 'a';";
+        let allocator = vize_carton::Allocator::new();
+        let (root, errors) = vize_armature::parse(&allocator, "<Child v-model=\"value\" />");
+        assert_eq!(errors.len(), 0);
+        let mut analyzer =
+            vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+        analyzer.analyze_script_setup(script);
+        analyzer.analyze_template(&root);
+        let summary = analyzer.finish();
+        for hoisted in [false, true] {
+            let output = generate_virtual_ts_with_offsets_and_checks(
+                &summary,
+                Some(script),
+                Some(&root),
+                0,
+                0,
+                &VirtualTsOptions::default(),
+                VirtualTsGenerationOptions {
+                    check_options: VirtualTsCheckOptions {
+                        strict_v_model: true,
+                        check_emits: true,
+                        ..Default::default()
+                    },
+                    hoist_shared_preamble: hoisted,
+                    ..Default::default()
+                },
+            );
+            let factory =
+                crate::virtual_ts::helpers::shared_types::EMIT_PROPS_FACTORY.select(hoisted);
+            let expected = vize_carton::cstr!(
+                "  const __Child_0_model_modelValue_props = (undefined as unknown as {factory}<__Child_Component_0>)(undefined as unknown as __Child_Component_0)({"
+            );
+            let calls = output
+                .code
+                .lines()
+                .filter(|line| {
+                    line.trim_start()
+                        .starts_with("const __Child_0_model_modelValue_props =")
+                })
+                .collect::<Vec<_>>();
+            assert_eq!(calls, [expected.as_str()], "{}", output.code);
+            assert_eq!(
+                output.code.matches("type $EmitPropsFactory<C>").count(),
+                usize::from(!hoisted)
+            );
+            assert_eq!(
+                output.code.matches("value = __vize_model_value;").count(),
+                1
+            );
+        }
+    }
 }

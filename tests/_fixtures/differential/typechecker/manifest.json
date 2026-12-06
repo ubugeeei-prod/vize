@@ -83985,6 +83985,55 @@
           }
         ]
       }
+    },
+    {
+      "id": "typechecker/regression/generic-model-writeback-14523",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "generic-model-writeback-14523/App.vue.txt",
+          "role": "regression-reproduction",
+          "sha256": "89554472fdde100460151b639df0a3ab8b8adf1f6f1ffec9d94c6d8bd40f1e56"
+        },
+        {
+          "path": "generic-model-writeback-14523/Comp.vue.txt",
+          "role": "regression-reproduction",
+          "sha256": "454f2eb6dd7cd8dbcfc10d249331db78fca2a728b03e3d3f1cc306da7e738202"
+        },
+        {
+          "path": "generic-model-writeback-14523/README.md",
+          "role": "regression-reproduction",
+          "sha256": "8522e4a08e1dc6661c7a4fa41877af3ac17a2865ffb9419ad312210900fc7bfd"
+        },
+        {
+          "path": "generic-model-writeback-14523/expected.json",
+          "role": "regression-reproduction",
+          "sha256": "132444c0b64aa30b4f16c74243900ba919fd1b9915f0b87a28e4f46e9eeb6c85"
+        },
+        {
+          "path": "generic-model-writeback-14523/tsconfig.json",
+          "role": "regression-reproduction",
+          "sha256": "09be89cafc9c5162660db2fa77991d00b226ce37b3208546e8ae09d276e74083"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "canon-generic-model-writeback.test.ts: exact mapped diagnostic identities against vue-tsc for inferred/defaulted/widened model payloads; authored inputs, no diagnostic pack"
+          }
+        ]
+      }
     }
   ],
   "protocolCases": [
