@@ -1,0 +1,6 @@
+<script setup lang="ts" generic="T extends string | null = string | null">
+defineProps<{ modelValue?: T }>()
+defineEmits<{ 'update:modelValue': [value: T] }>()
+</script>
+
+<template><div /></template>
