@@ -106,10 +106,10 @@ impl ProbedDirectory {
             if probes < PROBES_BEFORE_LISTING {
                 return None;
             }
+            // Only the fifth caller checks the size. A small directory
+            // initializes `files` immediately; while that caller works,
+            // later callers can answer directly without waiting for it.
             if probes < PROBES_BEFORE_LARGE_LISTING
-                // Only the fifth caller checks the size. A small directory
-                // initializes `files` immediately; while that caller works,
-                // later callers can answer directly without waiting for it.
                 && (probes != PROBES_BEFORE_LISTING
                     || std::fs::metadata(canonical)
                         .is_ok_and(|metadata| metadata.len() > LARGE_DIRECTORY_BYTES))

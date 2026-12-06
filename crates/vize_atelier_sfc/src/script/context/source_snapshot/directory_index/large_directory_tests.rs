@@ -16,10 +16,13 @@ fn costly_directories_keep_probing_and_eventually_index() {
     fs::create_dir(root.join("directory.ts")).unwrap();
     std::os::unix::fs::symlink(root.join("file.ts"), root.join("link.ts")).unwrap();
     let expensive = fs::metadata(&root).unwrap().len() > LARGE_DIRECTORY_BYTES;
-    for sources in [
+    for (index, sources) in [
         TypeSourceSnapshot::default(),
         TypeSourceSnapshot::for_request(),
-    ] {
+    ]
+    .into_iter()
+    .enumerate()
+    {
         let probe = |name: &str| sources.probe_in(&root, name.as_ref());
         for _ in 0..5 {
             assert_eq!(probe("file.ts"), Probe::Found(root.join("file.ts")));
@@ -30,8 +33,9 @@ fn costly_directories_keep_probing_and_eventually_index() {
         assert_eq!(probe("directory.ts"), Probe::Unknown);
         assert_eq!(probe("link.ts"), Probe::Unknown);
         assert_eq!(probe("missing.ts"), Probe::Absent(root.join("missing.ts")));
-        fs::write(root.join("later.ts"), "").unwrap();
-        assert_eq!(probe("later.ts"), Probe::Found(root.join("later.ts")));
+        let later = format!("later-{index}.ts");
+        fs::write(root.join(&later), "").unwrap();
+        assert_eq!(probe(&later), Probe::Found(root.join(&later)));
         for _ in 0..PROBES_BEFORE_LARGE_LISTING {
             assert_eq!(probe("file.ts"), Probe::Found(root.join("file.ts")));
         }
@@ -44,10 +48,8 @@ fn costly_directories_keep_probing_and_eventually_index() {
                 .is_some()
         );
         assert_eq!(probe("link.ts"), Probe::Unknown);
-        fs::write(root.join("after-listing.ts"), "").unwrap();
-        assert_eq!(
-            probe("after-listing.ts"),
-            Probe::Found(root.join("after-listing.ts"))
-        );
+        let after = format!("after-listing-{index}.ts");
+        fs::write(root.join(&after), "").unwrap();
+        assert_eq!(probe(&after), Probe::Found(root.join(&after)));
     }
 }
