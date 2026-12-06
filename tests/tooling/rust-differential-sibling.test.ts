@@ -140,6 +140,7 @@ function selectedSteps(lane: string): Step[] {
     .filter(
       (step) =>
         step.run?.startsWith("git submodule ") ||
+        step.run?.startsWith("node tools/support/compat/fixtures/fixture-fetch.ts ") ||
         step.name === "Materialize affected Rust plan" ||
         step.run?.includes(runnerPath) ||
         step.uses === "./.github/actions/test-native-navigation",
@@ -213,7 +214,9 @@ function fixture(lane: string) {
     const action = join(root, ".github/actions/test-native-navigation");
     let result: SpawnSyncReturns<string> | undefined;
     for (const step of selectedSteps(lane)) {
-      const run = step.run ?? "";
+      const run = step.run?.startsWith("node tools/support/compat/fixtures/fixture-fetch.ts ")
+        ? `git ${hydrationArgs.join(" ")}`
+        : (step.run ?? "");
       const stepEnv: NodeJS.ProcessEnv = {
         ...env,
         GITHUB_ACTION_PATH: action,

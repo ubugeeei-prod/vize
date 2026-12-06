@@ -1,10 +1,10 @@
 # DO NOT EDIT. Generated from tools/config/pkl/actions/hydrate-pinned-fixture.pkl.
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
 name: Hydrate the exact pinned fixture
-description: Fetch the manifest-pinned fixture directly into its checkout
+description: Fetch the source gitlink directly into a private submodule checkout
 inputs:
   fixture:
-    description: Fixture path or manifest id
+    description: Source-tree fixture gitlink
     required: true
 runs:
   using: composite

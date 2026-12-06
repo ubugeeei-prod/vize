@@ -13,7 +13,6 @@ test("full native workspace tests hydrate the pinned Element Plus fixture first"
     job.if,
     "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}",
   );
-  const fixture = "tests/_fixtures/_git/element-plus";
   const hydration = job.steps.findIndex((step: { run?: string }) =>
     step.run?.includes(`fixture-fetch.ts fetch --jobs 1 --fixtures element-plus`),
   );
