@@ -13,7 +13,9 @@ license that applies to the tested source tree.
 Pinned fixtures can also be materialized directly from the registry with
 `node tools/support/compat/fixtures/fixture-fetch.ts fetch --fixtures <id>`. The command reads the
 same `repository`/`revision` pins, writes the same fixture paths, is idempotent when the checkout is
-already current, and never overwrites a foreign non-empty directory. Use `list` or `status` to inspect
+already current, and never overwrites a foreign non-empty directory. Fetching a checkout at a different revision runs a
+forced checkout, so uncommitted tracked edits inside a drifted fixture are discarded — save or commit
+them elsewhere before running `fetch`. Use `list` or `status` to inspect
 the manifest selection before fetching. Submodules remain the canonical mechanism while hydration is
 migrated in stages.
 

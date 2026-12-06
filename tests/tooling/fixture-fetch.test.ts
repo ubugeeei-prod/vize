@@ -1,13 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import {
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  renameSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
@@ -123,7 +116,13 @@ test("fetch materializes the pinned revision and a repeated run does not contact
     mkdirSync(consumer, { recursive: true });
     writeManifests(consumer, pathToFileURL(upstream).href, pinned);
 
-    const first = runFixtureFetch(consumer, ["fetch", "--fixtures", "consumer-fixture", "--jobs", "1"]);
+    const first = runFixtureFetch(consumer, [
+      "fetch",
+      "--fixtures",
+      "consumer-fixture",
+      "--jobs",
+      "1",
+    ]);
     assert.equal(first.status, 0, first.stderr || first.stdout);
     const fixture = path.join(consumer, "tests/_fixtures/_git/consumer-fixture");
     assert.equal(git(fixture, ["rev-parse", "HEAD"]), pinned);
@@ -136,7 +135,13 @@ test("fetch materializes the pinned revision and a repeated run does not contact
     // Once the checkout matches the pin there is no fetch at all: removing the
     // upstream cannot break the second run, which proves idempotence offline.
     renameSync(upstream, `${upstream}.moved`);
-    const second = runFixtureFetch(consumer, ["fetch", "--fixtures", "consumer-fixture", "--jobs", "1"]);
+    const second = runFixtureFetch(consumer, [
+      "fetch",
+      "--fixtures",
+      "consumer-fixture",
+      "--jobs",
+      "1",
+    ]);
     assert.equal(second.status, 0, second.stderr || second.stdout);
     assert.match(second.stdout, /current consumer-fixture/);
   } finally {
@@ -153,7 +158,13 @@ test("fetch repairs a drifted fixture checkout back to the manifest pin", () => 
     mkdirSync(consumer, { recursive: true });
     writeManifests(consumer, pathToFileURL(upstream).href, pinned);
 
-    const first = runFixtureFetch(consumer, ["fetch", "--fixtures", "consumer-fixture", "--jobs", "1"]);
+    const first = runFixtureFetch(consumer, [
+      "fetch",
+      "--fixtures",
+      "consumer-fixture",
+      "--jobs",
+      "1",
+    ]);
     assert.equal(first.status, 0, first.stderr || first.stdout);
     const fixture = path.join(consumer, "tests/_fixtures/_git/consumer-fixture");
     assert.notEqual(git(fixture, ["rev-parse", "HEAD"]), later);
@@ -161,9 +172,19 @@ test("fetch repairs a drifted fixture checkout back to the manifest pin", () => 
     git(fixture, ["config", "user.email", "fixture@example.invalid"]);
     writeFileSync(path.join(fixture, "fixture.vue"), "<template>local drift</template>\n");
     git(fixture, ["commit", "-qam", "Local drift"]);
-    assert.equal(inspectFixture(consumer, selectFixtures(readPinnedFixtures(consumer), "consumer-fixture")[0]!).state, "drifted");
+    assert.equal(
+      inspectFixture(consumer, selectFixtures(readPinnedFixtures(consumer), "consumer-fixture")[0]!)
+        .state,
+      "drifted",
+    );
 
-    const repaired = runFixtureFetch(consumer, ["fetch", "--fixtures", "consumer-fixture", "--jobs", "1"]);
+    const repaired = runFixtureFetch(consumer, [
+      "fetch",
+      "--fixtures",
+      "consumer-fixture",
+      "--jobs",
+      "1",
+    ]);
     assert.equal(repaired.status, 0, repaired.stderr || repaired.stdout);
     assert.equal(git(fixture, ["rev-parse", "HEAD"]), pinned);
   } finally {
@@ -187,9 +208,86 @@ test("foreign fixture content is reported and never overwritten", () => {
     assert.equal(status.status, 1);
     assert.match(status.stdout, /foreign consumer-fixture/);
 
-    const fetched = runFixtureFetch(consumer, ["fetch", "--fixtures", "consumer-fixture", "--jobs", "1"]);
+    const fetched = runFixtureFetch(consumer, [
+      "fetch",
+      "--fixtures",
+      "consumer-fixture",
+      "--jobs",
+      "1",
+    ]);
     assert.equal(fetched.status, 1);
     assert.equal(readFileSync(path.join(fixture, "keep.txt"), "utf8"), "not a checkout\n");
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("plain directories inside a git consumer stay foreign and untouched", () => {
+  const directory = mkdtempSync(path.join(tmpdir(), "vize-fixture-fetch-parent-"));
+  try {
+    const upstream = path.join(directory, "upstream");
+    const consumer = path.join(directory, "consumer");
+    const { pinned } = initializeUpstream(upstream);
+    mkdirSync(consumer, { recursive: true });
+    writeManifests(consumer, pathToFileURL(upstream).href, pinned);
+    // Git discovers enclosing checkouts, so a consumer that is itself a repository
+    // must not turn plain directories into apparent drifted fixtures.
+    git(consumer, ["init", "-q", "--initial-branch=main"]);
+    git(consumer, ["config", "user.name", "Fixture test"]);
+    git(consumer, ["config", "user.email", "fixture@example.invalid"]);
+    git(consumer, ["add", "."]);
+    git(consumer, ["commit", "-qm", "consumer root"]);
+
+    const fixture = path.join(consumer, "tests/_fixtures/_git/consumer-fixture");
+    mkdirSync(fixture, { recursive: true });
+    writeFileSync(path.join(fixture, "fixture.vue"), "<template>colliding name</template>\n");
+    const pins = readPinnedFixtures(consumer);
+    const fixturePin = selectFixtures(pins, "consumer-fixture")[0]!;
+    assert.equal(inspectFixture(consumer, fixturePin).state, "foreign");
+
+    const fetched = runFixtureFetch(consumer, [
+      "fetch",
+      "--fixtures",
+      "consumer-fixture",
+      "--jobs",
+      "1",
+    ]);
+    assert.equal(fetched.status, 1);
+    assert.match(fetched.stdout, /foreign consumer-fixture/);
+    assert.equal(
+      readFileSync(path.join(fixture, "fixture.vue"), "utf8"),
+      "<template>colliding name</template>\n",
+    );
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("a fixture repository without commits stays retryable", () => {
+  const directory = mkdtempSync(path.join(tmpdir(), "vize-fixture-fetch-unborn-"));
+  try {
+    const upstream = path.join(directory, "upstream");
+    const consumer = path.join(directory, "consumer");
+    const { pinned } = initializeUpstream(upstream);
+    mkdirSync(consumer, { recursive: true });
+    writeManifests(consumer, pathToFileURL(upstream).href, pinned);
+
+    const fixture = path.join(consumer, "tests/_fixtures/_git/consumer-fixture");
+    mkdirSync(fixture, { recursive: true });
+    git(fixture, ["init", "-q", "--initial-branch=main"]);
+    const pins = readPinnedFixtures(consumer);
+    const fixturePin = selectFixtures(pins, "consumer-fixture")[0]!;
+    assert.equal(inspectFixture(consumer, fixturePin).state, "missing");
+
+    const fetched = runFixtureFetch(consumer, [
+      "fetch",
+      "--fixtures",
+      "consumer-fixture",
+      "--jobs",
+      "1",
+    ]);
+    assert.equal(fetched.status, 0, fetched.stderr || fetched.stdout);
+    assert.equal(git(fixture, ["rev-parse", "HEAD"]), pinned);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

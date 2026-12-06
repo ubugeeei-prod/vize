@@ -12,8 +12,8 @@
  *   node tools/support/compat/fixtures/fixture-fetch.ts fetch [--fixtures id,id] [--jobs N]
  */
 
-import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -81,17 +81,20 @@ function validRepository(repository: string): boolean {
   return repository.length > 0 && !repository.startsWith("-") && !/\s/u.test(repository);
 }
 
-function pinnedFixture(
-  value: RegistryProject,
-  source: string,
-  fallbackId?: string,
-): PinnedFixture {
+function pinnedFixture(value: RegistryProject, source: string, fallbackId?: string): PinnedFixture {
   const fixturePath = typeof value.fixturePath === "string" ? value.fixturePath : "";
   const repository = typeof value.repository === "string" ? value.repository : "";
   const revision = typeof value.revision === "string" ? value.revision : "";
   const id = typeof value.id === "string" ? value.id : (fallbackId ?? fixtureName(fixturePath));
-  if (!id || !validRelativePath(fixturePath) || !validRepository(repository) || !validRevision(revision)) {
-    throw new Error(`${source}: invalid pinned fixture entry for ${id || fixturePath || "unknown"}`);
+  if (
+    !id ||
+    !validRelativePath(fixturePath) ||
+    !validRepository(repository) ||
+    !validRevision(revision)
+  ) {
+    throw new Error(
+      `${source}: invalid pinned fixture entry for ${id || fixturePath || "unknown"}`,
+    );
   }
   return { id, aliases: [id], fixturePath, repository, revision, source };
 }
@@ -107,13 +110,18 @@ export function readPinnedFixtures(root = repositoryRoot): PinnedFixture[] {
   }
 
   const benchmark = readJson(root, benchmarkPath) as RegistryProject;
-  fixtures.push(pinnedFixture(benchmark, benchmarkPath, fixtureName(String(benchmark.fixturePath ?? ""))));
+  fixtures.push(
+    pinnedFixture(benchmark, benchmarkPath, fixtureName(String(benchmark.fixturePath ?? ""))),
+  );
 
   // Some logical projects are separate lenses over one upstream checkout
   // (Primevue, Volt and the showcase share the same repository and pin). The
   // hydration unit is the checkout path, so identical aliases collapse while
   // conflicting pins remain a registry error.
-  const byPath = new Map<string, { -readonly [Key in keyof PinnedFixture]: PinnedFixture[Key] } & { aliases: string[] }>();
+  const byPath = new Map<
+    string,
+    { -readonly [Key in keyof PinnedFixture]: PinnedFixture[Key] } & { aliases: string[] }
+  >();
   for (const fixture of fixtures) {
     const existing = byPath.get(fixture.fixturePath);
     if (existing) {
@@ -127,7 +135,9 @@ export function readPinnedFixtures(root = repositoryRoot): PinnedFixture[] {
     }
     byPath.set(fixture.fixturePath, { ...fixture, aliases: [...fixture.aliases] });
   }
-  return [...byPath.values()].sort((left, right) => left.fixturePath.localeCompare(right.fixturePath));
+  return [...byPath.values()].sort((left, right) =>
+    left.fixturePath.localeCompare(right.fixturePath),
+  );
 }
 
 export function selectFixtures(fixtures: readonly PinnedFixture[], list?: string): PinnedFixture[] {
@@ -166,15 +176,52 @@ function git(cwd: string, args: readonly string[]): GitResult {
   };
 }
 
+function gitAsync(cwd: string, args: readonly string[]): Promise<GitResult> {
+  return new Promise((resolve, reject) => {
+    const child = spawn("git", [...args], {
+      cwd,
+      env: { ...process.env, LANG: "C", LC_ALL: "C" },
+    });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (chunk: Buffer) => {
+      stdout += chunk.toString("utf8");
+    });
+    child.stderr.on("data", (chunk: Buffer) => {
+      stderr += chunk.toString("utf8");
+    });
+    child.on("error", reject);
+    child.on("close", (status, signal) => {
+      resolve({ status, signal, stdout, stderr });
+    });
+  });
+}
+
 function resultDetail(result: GitResult): string {
   if (result.error) return result.error.message;
   const detail = (result.stderr || result.stdout).trim().split("\n").at(-1);
   return detail || `git exited ${result.status ?? result.signal ?? "without a status"}`;
 }
 
-function readHead(root: string, fixturePath: string): string | undefined {
-  const result = git(path.join(root, fixturePath), ["rev-parse", "HEAD"]);
-  if (result.error || result.signal || result.status !== 0) return undefined;
+function realpathOrSelf(directory: string): string {
+  try {
+    return realpathSync(directory);
+  } catch {
+    return directory;
+  }
+}
+
+// A plain directory inside the host repository still answers `git rev-parse`
+// because Git discovers the parent checkout, so a fixture checkout is only
+// real when its worktree root is the fixture directory itself. Submodules
+// whose `.git` is a file report the same top-level, so they pass unchanged.
+function readCheckoutHead(root: string, fixturePath: string): "unborn" | string | undefined {
+  const directory = path.join(root, fixturePath);
+  const topLevel = git(directory, ["rev-parse", "--show-toplevel"]);
+  if (topLevel.error || topLevel.signal || topLevel.status !== 0) return undefined;
+  if (realpathOrSelf(topLevel.stdout.trim()) !== realpathOrSelf(directory)) return undefined;
+  const result = git(directory, ["rev-parse", "--verify", "HEAD"]);
+  if (result.error || result.signal || result.status !== 0) return "unborn";
   const head = result.stdout.trim();
   return validRevision(head) ? head : undefined;
 }
@@ -192,9 +239,14 @@ export function inspectFixture(root: string, fixture: PinnedFixture): FixtureSta
   if (!existsSync(directory) || !isNonEmptyDirectory(directory)) {
     return { ...fixture, state: "missing" };
   }
-  const head = readHead(root, fixture.fixturePath);
-  if (!head) {
+  const head = readCheckoutHead(root, fixture.fixturePath);
+  if (head === undefined) {
     return { ...fixture, state: "foreign", detail: "path is not a git checkout" };
+  }
+  // A repository whose HEAD is unborn (initialization or a failed fetch left no
+  // commit behind) carries no work to preserve, so hydration may retry into it.
+  if (head === "unborn") {
+    return { ...fixture, state: "missing", detail: "checkout has no commit yet" };
   }
   if (head === fixture.revision) {
     return { ...fixture, state: "current", head };
@@ -202,23 +254,50 @@ export function inspectFixture(root: string, fixture: PinnedFixture): FixtureSta
   return { ...fixture, state: "drifted", head, detail: `checked out ${head}` };
 }
 
-function initializeEmptyFixture(root: string, fixture: PinnedFixture): string | undefined {
+async function initializeEmptyFixture(
+  root: string,
+  fixture: PinnedFixture,
+): Promise<string | undefined> {
   const directory = path.join(root, fixture.fixturePath);
   if (existsSync(directory) && !isNonEmptyDirectory(directory)) {
     mkdirSync(directory, { recursive: true });
   } else if (!existsSync(directory)) {
     mkdirSync(directory, { recursive: true });
   }
-  const initialized = git(directory, ["init", "--initial-branch=main"]);
+  const initialized = await gitAsync(directory, ["init", "--initial-branch=main"]);
   if (initialized.error || initialized.signal || initialized.status !== 0) {
     return resultDetail(initialized);
   }
   return undefined;
 }
 
-function fetchPinnedRevision(root: string, fixture: PinnedFixture): string | undefined {
+// Hydrated checkouts keep `origin` pointing at the pinned repository so the
+// submodule update path can still fetch commits the pin does not contain.
+async function ensureOriginRemote(
+  root: string,
+  fixture: PinnedFixture,
+): Promise<string | undefined> {
   const directory = path.join(root, fixture.fixturePath);
-  const shallow = git(directory, [
+  const existing = await gitAsync(directory, ["remote", "get-url", "origin"]);
+  if (!existing.error && !existing.signal && existing.status === 0) {
+    if (existing.stdout.trim() === fixture.repository) return undefined;
+    const updated = await gitAsync(directory, ["remote", "set-url", "origin", fixture.repository]);
+    if (!updated.error && !updated.signal && updated.status === 0) return undefined;
+    return resultDetail(updated);
+  }
+  const added = await gitAsync(directory, ["remote", "add", "origin", fixture.repository]);
+  if (added.error || added.signal || added.status !== 0) {
+    return resultDetail(added);
+  }
+  return undefined;
+}
+
+async function fetchPinnedRevision(
+  root: string,
+  fixture: PinnedFixture,
+): Promise<string | undefined> {
+  const directory = path.join(root, fixture.fixturePath);
+  const shallow = await gitAsync(directory, [
     "fetch",
     "--depth",
     "1",
@@ -228,39 +307,51 @@ function fetchPinnedRevision(root: string, fixture: PinnedFixture): string | und
   ]);
   if (!shallow.error && !shallow.signal && shallow.status === 0) return undefined;
 
-  // Some Git servers do not advertise arbitrary object ids. A full fetch is
-  // the compatibility fallback; it is only attempted after the shallow pin
-  // fetch failed, so normal hydration never pays for unrelated history.
-  const full = git(directory, ["fetch", "--no-tags", fixture.repository]);
+  // Some Git servers do not advertise arbitrary object ids. The compatibility
+  // fallback fetches every branch head explicitly: a bare `git fetch <url>`
+  // only downloads the remote HEAD, which cannot reach a pin that lives on a
+  // non-default branch. It is only attempted after the shallow pin fetch
+  // failed, so normal hydration never pays for unrelated history.
+  const full = await gitAsync(directory, [
+    "fetch",
+    "--no-tags",
+    fixture.repository,
+    "+refs/heads/*:refs/remotes/fixture-fetch/*",
+  ]);
   if (full.error || full.signal || full.status !== 0) {
     return `${resultDetail(shallow)}; full fallback failed: ${resultDetail(full)}`;
   }
   return undefined;
 }
 
-function checkoutPinnedRevision(root: string, fixture: PinnedFixture): string | undefined {
+async function checkoutPinnedRevision(
+  root: string,
+  fixture: PinnedFixture,
+): Promise<string | undefined> {
   const directory = path.join(root, fixture.fixturePath);
-  const checkout = git(directory, ["checkout", "--force", "--detach", fixture.revision]);
+  const checkout = await gitAsync(directory, ["checkout", "--force", "--detach", fixture.revision]);
   if (checkout.error || checkout.signal || checkout.status !== 0) {
     return resultDetail(checkout);
   }
-  const head = readHead(root, fixture.fixturePath);
+  const head = readCheckoutHead(root, fixture.fixturePath);
   if (head !== fixture.revision) {
     return `checked out ${head ?? "no revision"}, expected ${fixture.revision}`;
   }
   return undefined;
 }
 
-export function fetchFixture(root: string, fixture: PinnedFixture): FixtureStatus {
+export async function fetchFixture(root: string, fixture: PinnedFixture): Promise<FixtureStatus> {
   const before = inspectFixture(root, fixture);
   if (before.state === "current") return before;
   if (before.state === "foreign") return before;
 
-  const initialize = initializeEmptyFixture(root, fixture);
+  const initialize = await initializeEmptyFixture(root, fixture);
   if (initialize) return { ...fixture, state: "invalid", detail: initialize };
-  const fetched = fetchPinnedRevision(root, fixture);
+  const remote = await ensureOriginRemote(root, fixture);
+  if (remote) return { ...fixture, state: "invalid", detail: remote };
+  const fetched = await fetchPinnedRevision(root, fixture);
   if (fetched) return { ...fixture, state: "invalid", detail: fetched };
-  const checkedOut = checkoutPinnedRevision(root, fixture);
+  const checkedOut = await checkoutPinnedRevision(root, fixture);
   if (checkedOut) return { ...fixture, state: "invalid", detail: checkedOut };
   return inspectFixture(root, fixture);
 }
@@ -279,7 +370,7 @@ async function fetchSelected(
       if (index >= fixtures.length) return;
       const fixture = fixtures[index]!;
       process.stdout.write(`fetch ${fixture.id}: ${fixture.fixturePath}\n`);
-      results[index] = fetchFixture(root, fixture);
+      results[index] = await fetchFixture(root, fixture);
     }
   };
   await Promise.all(Array.from({ length: Math.max(1, jobs) }, worker));
@@ -357,7 +448,9 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     const statuses = fixtures.map((fixture) => inspectFixture(options.root, fixture));
     printStatus(statuses);
     const counts = summarize(statuses);
-    process.stdout.write(`status: ${counts.current} current, ${statuses.length - counts.current} not current\n`);
+    process.stdout.write(
+      `status: ${counts.current} current, ${statuses.length - counts.current} not current\n`,
+    );
     return counts.current === statuses.length ? 0 : 1;
   }
 
