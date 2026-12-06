@@ -253,6 +253,13 @@ jobs:
       - name: Audit the documented vue-tsc feature differences
         run: node tools/benchmarks/scripts/vue-tsc-feature-audit.ts
 
+      - name: Preserve the feature comparison before benchmarking
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: vue-tsc-feature-audit
+          path: vue-tsc-feature-audit.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Generate benchmark input
         run: node tools/benchmarks/scripts/generate.mjs "$VIZE_TOOL_BENCH_FILE_COUNT"
 

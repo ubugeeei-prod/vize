@@ -214,7 +214,11 @@ export async function measureTypecheckSurface({
   if (!options.backend.ready) {
     throw new Error(`Type-check surface requires a ready tsgo backend: ${options.backend.reason}`);
   }
-  const mapperHosts = resolveMapperHosts(process.env.VIZE_TOOL_BENCH_HOSTS_DIR);
+  const mapperHosts = resolveMapperHosts(
+    process.env.VIZE_TOOL_BENCH_HOSTS_DIR
+      ? resolve(process.env.VIZE_TOOL_BENCH_HOSTS_DIR)
+      : undefined,
+  );
   const prepareProject = (dir) => {
     prepareTypecheckPackages(dir);
     prepareMapperPackages(dir, mapperHosts);

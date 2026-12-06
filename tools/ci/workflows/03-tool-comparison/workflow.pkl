@@ -213,6 +213,16 @@ jobs {
       ci.command("Build Vite plugin package", "vp run --workspace-root build:vite-plugin")
       ci.command("Build Nuxt package stack", "vp run --workspace-root build:nuxt-stack")
       ci.command("Audit the documented vue-tsc feature differences", "node tools/benchmarks/scripts/vue-tsc-feature-audit.ts")
+      new Dynamic {
+        name = "Preserve the feature comparison before benchmarking"
+        uses = ci.uploadArtifact
+        with {
+          name = "vue-tsc-feature-audit"
+          path = "vue-tsc-feature-audit.json"
+          `if-no-files-found` = "error"
+          `retention-days` = 30
+        }
+      }
       ci.command("Generate benchmark input", #"node tools/benchmarks/scripts/generate.mjs "$VIZE_TOOL_BENCH_FILE_COUNT""#)
       new Dynamic {
         name = "Compare Vize with existing tools"
