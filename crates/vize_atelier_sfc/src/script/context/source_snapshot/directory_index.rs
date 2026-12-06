@@ -223,5 +223,4 @@ impl TypeSourceSnapshot {
 }
 
 #[cfg(all(test, target_os = "linux"))]
-#[path = "directory_index/large_directory_tests.rs"]
 mod large_directory_tests;
