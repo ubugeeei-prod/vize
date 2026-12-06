@@ -11,13 +11,21 @@ fn listed_files_resolve_to_their_realpath_and_each_directory_lists_once() {
     fs::create_dir_all(root.join("kit")).unwrap();
     fs::create_dir_all(root.join("features/a")).unwrap();
     fs::create_dir_all(root.join("features/b")).unwrap();
-    for name in ["Field.vue", "Tabs.vue"] {
+    let names = [
+        "Field.vue",
+        "Tabs.vue",
+        "Select.vue",
+        "Button.vue",
+        "Switch.vue",
+        "Panel.vue",
+    ];
+    for name in names {
         fs::write(root.join("kit").join(name), "<template />").unwrap();
     }
     let sources = TypeSourceSnapshot::default();
     for feature in ["a", "b"] {
         let importer = root.join("features").join(feature).join("Widget.vue");
-        for name in ["Field.vue", "Tabs.vue"] {
+        for name in names {
             let specifier = vize_carton::cstr!("../../kit/{name}");
             assert_eq!(
                 sources.resolve_import(&importer, &specifier),
@@ -40,13 +48,18 @@ fn listed_files_resolve_to_their_realpath_and_each_directory_lists_once() {
 fn files_created_after_a_listing_still_resolve_in_the_same_snapshot() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().canonicalize().unwrap();
-    fs::write(root.join("first.ts"), "export type First = 1").unwrap();
     let importer = root.join("App.vue");
     let sources = TypeSourceSnapshot::default();
-    assert_eq!(
-        sources.resolve_import(&importer, "./first"),
-        Some(root.join("first.ts"))
-    );
+    // Exercise the populated directory index before creating the new file.
+    for name in ["first", "second", "third", "fourth", "fifth", "sixth"] {
+        let filename = vize_carton::cstr!("{name}.ts");
+        let specifier = vize_carton::cstr!("./{name}");
+        fs::write(root.join(filename.as_str()), "export type First = 1").unwrap();
+        assert_eq!(
+            sources.resolve_import(&importer, &specifier),
+            Some(root.join(filename.as_str()))
+        );
+    }
     fs::write(root.join("later.ts"), "export type Later = 2").unwrap();
     assert_eq!(
         sources.resolve_import(&importer, "./later"),
