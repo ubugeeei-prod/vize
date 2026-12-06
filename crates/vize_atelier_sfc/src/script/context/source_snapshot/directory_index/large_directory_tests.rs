@@ -4,12 +4,20 @@ use std::fs;
 
 #[test]
 fn costly_directories_keep_probing_and_eventually_index() {
+    // Include a directory whose name storage is between 128 and 256 KiB on
+    // the Linux benchmark filesystem, as well as the larger original case.
+    for entries in [1024, 2000] {
+        assert_directory_probes(entries);
+    }
+}
+
+fn assert_directory_probes(entries: usize) {
     let temporary = tempfile::tempdir().unwrap();
     let root = temporary.path().canonicalize().unwrap();
-    // Fewer than MAX_INDEXED_ENTRIES, but >256 KiB on directory filesystems
+    // Fewer than MAX_INDEXED_ENTRIES, but costly on directory filesystems
     // that account for names. Filesystems reporting a small size still use
     // the ordinary fifth-probe listing and must give the same answers.
-    for index in 0..2000 {
+    for index in 0..entries {
         fs::write(root.join(format!("{index:04}{}", "x".repeat(124))), "").unwrap();
     }
     fs::write(root.join("file.ts"), "").unwrap();
