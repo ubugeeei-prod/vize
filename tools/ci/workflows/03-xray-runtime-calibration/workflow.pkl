@@ -1,31 +1,22 @@
 import "../../lib/Actions.pkl" as ci
 // Diagnostic-only override. Never merge into main.
-name = "Qualify direct directory staging with owned keys"
+name = "Verify the real dirent boundary with Miri"
 on { workflow_dispatch = null }
 permissions { contents = "read" }
-env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true; RUSTUP_TOOLCHAIN = "1.100.0"; CARGO_TERM_COLOR = "never" }
+env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true; RUSTUP_TOOLCHAIN = "nightly"; CARGO_TERM_COLOR = "never" }
 jobs {
   qualify {
     `runs-on` = ci.linux
-    `timeout-minutes` = 45
+    `timeout-minutes` = 30
     steps = new Listing {
       ...ci.stageWorkflow("03-xray-runtime-calibration")
-      new Dynamic { uses = ci.checkout; with { ref = "b08b19cd69e641605cdd50fd4c781eb31b5b7bdf"; `persist-credentials` = false } }
-      ci.workspaceVp()
-      ci.command("Install the identical locked graph", "vp install --frozen-lockfile --prefer-offline")
-      new Dynamic { uses = ci.setupRust; with { toolchain = "1.100.0" } }
-      new Dynamic { uses = "./.github/actions/setup-rust-sticky-cache"; with { key = "directory-shared-name-qualification"; `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}" } }
-      ci.command("Install the explicit symbolizer", ci.workflowScript("install-directory-symbolizer.sh"))
-      ci.command("Preserve baseline and candidate sanitizer results", "python3 \"$VIZE_CI_FILES/observe-directory-leaks.py\"")
+      new Dynamic { uses = ci.checkout; with { ref = "1bdae18d5bf1a90e1c8e1395743765e11e45eb12"; `persist-credentials` = false } }
+      new Dynamic { uses = ci.setupRust; with { toolchain = "nightly"; components = "miri" } }
+      ci.command("Require the old reference to fail and the real candidate to pass", "python3 \"$VIZE_CI_FILES/check-directory-record-miri.py\"")
       new Dynamic {
         uses = ci.uploadArtifact
         `if` = "${{ always() }}"
-        with { name = "directory-leak-comparison-${{ github.run_id }}"; path = """
-          ${{ runner.temp }}/directory-leak-comparison/*.json
-          ${{ runner.temp }}/directory-leak-comparison/*.jsonl
-          ${{ runner.temp }}/directory-leak-comparison/*.stdout
-          ${{ runner.temp }}/directory-leak-comparison/*.stderr
-          """; `if-no-files-found` = "error"; `retention-days` = 90 }
+        with { name = "directory-record-miri-${{ github.run_id }}"; path = "${{ runner.temp }}/directory-record-miri/*.json\n${{ runner.temp }}/directory-record-miri/*.rs\n${{ runner.temp }}/directory-record-miri/*.stdout\n${{ runner.temp }}/directory-record-miri/*.stderr\n${{ runner.temp }}/directory-record-miri/*.lock"; `if-no-files-found` = "error"; `retention-days` = 90 }
       }
     }
   }
