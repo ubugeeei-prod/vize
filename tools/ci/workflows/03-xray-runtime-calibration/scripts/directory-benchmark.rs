@@ -52,7 +52,7 @@ fn measure_actual_directory_work() {
     let busy_cpu = cpu_ns() - cpu;
     assert!(busy_cpu > 10_000_000);
     emit(
-        serde_json::json!({"kind":"controls","sleepCpuNs":sleep_cpu,"sleepWallNs":sleep_wall.to_string(),"busyCpuNs":busy_cpu,"sink":sink}),
+        serde_json::json!({"kind":"controls","probedDirectorySizeBytes":std::mem::size_of::<super::directory_index::ProbedDirectory>(),"sleepCpuNs":sleep_cpu,"sleepWallNs":sleep_wall.to_string(),"busyCpuNs":busy_cpu,"sink":sink}),
     );
     for entries in [16, 256, 2000, 4096, 10_000] {
         let directory = root.join(format!("entries-{entries}"));
@@ -211,7 +211,7 @@ fn trace_actual_world_queries() {
         if iteration == 0 {
             println!(
                 "DIRTRACE {}",
-                serde_json::json!({"entries":entries,"imports":imports,"source":source,"worldDebug":format!("{world:?}"),"propertiesDebug":format!("{properties:?}"),"iterations":50})
+                serde_json::json!({"entries":entries,"imports":imports,"source":source,"worldDebug":format!("{world:?}"),"propertiesDebug":format!("{properties:?}"),"iterations":50,"probedDirectorySizeBytes":std::mem::size_of::<super::directory_index::ProbedDirectory>()})
             );
         }
         black_box(properties);

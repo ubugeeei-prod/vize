@@ -1,7 +1,7 @@
 import hashlib,json,os,pathlib,shutil,subprocess,statistics
 root=pathlib.Path(os.environ['RUNNER_TEMP'])/'directory-pair';root.mkdir();root=root.resolve()
 driver=pathlib.Path(os.environ['VIZE_CI_FILES']);harness=(driver/'directory-benchmark.rs').read_bytes()
-base='1f3aa08b7ee1986d7aff01585c388598cbf1cc8a';head='1806687d5af38b2b26b48127912d1983b92d2fa8'
+base='1f3aa08b7ee1986d7aff01585c388598cbf1cc8a';head='030807d5fbe76b6d190a598161ea50f72e2d8ce7'
 source='crates/vize_atelier_sfc/src/script/context/source_snapshot.rs'
 corpus=root/'corpus';corpus.mkdir();identity={'base':base,'head':head,'driver':os.environ['GITHUB_SHA'],'replica':os.environ['DIRECTORY_REPLICA'],'paddingDirectoryEntriesExcludeTenFixtureFiles':True,'harnessSha256':hashlib.sha256(harness).hexdigest(),'images':[],'scope':'Actual private probes, actual descriptor type worlds, and fixed-work standalone Rust CLI lint; no whole-LSP or npm-launcher speed claim','facts':{k:subprocess.check_output(v,text=True).strip() for k,v in {'rustc':['rustc','-Vv'],'kernel':['uname','-a'],'libc':['getconf','GNU_LIBC_VERSION'],'cpu':['lscpu','--json'],'clockTicks':['getconf','CLK_TCK'],'pageBytes':['getconf','PAGESIZE'],'cc':['cc','--version']}.items()}}
 def save(): (root/'identity.json').write_text(json.dumps(identity,indent=2)+'\n')
@@ -65,7 +65,25 @@ if perf:
   installed=sorted(pathlib.Path('/usr/lib/linux-tools').glob('*/perf'))
   if installed:perf=str(installed[-1])
 identity['perfCommand']=perf
-identity['hardwareCounters']=[];save()
+identity['hardwareCounters']=[];identity['perfEnvironment']={'perfEventParanoid':pathlib.Path('/proc/sys/kernel/perf_event_paranoid').read_text().strip(),'eventSources':sorted(p.name for p in pathlib.Path('/sys/bus/event_source/devices').iterdir())};save()
+def read_counts(text):
+ result={}
+ for line in text.splitlines():
+  fields=line.split(',')
+  if len(fields)>=3 and fields[0].replace('.','',1).isdigit():result[fields[2]]=float(fields[0])
+ return result
+hardware_controls=[]
+for control in ['cpu','sleep']:
+ output=root/f'perf-control-{control}.counters.txt'
+ argv=[perf,'stat','-x,','--no-big-num','-o',str(output),'-e','task-clock,cycles,instructions,branches,branch-misses,cache-misses','--',str(observer),'--control-'+control] if perf else []
+ r=subprocess.run(argv,cwd=corpus,env=env,capture_output=True,timeout=60) if perf else None
+ (root/f'perf-control-{control}.stdout').write_bytes(r.stdout if r else b'');(root/f'perf-control-{control}.stderr').write_bytes(r.stderr if r else b'')
+ text=output.read_text() if output.exists() else ''
+ hardware_controls.append({'control':control,'argv':argv,'exitCode':r.returncode if r else None,'counts':read_counts(text),'raw':text})
+identity['hardwareControls']=hardware_controls
+busy=hardware_controls[0]['counts'];sleep=hardware_controls[1]['counts']
+get=lambda d,key:next((v for k,v in d.items() if k.split(':')[0]==key),0)
+identity['hardwareCounterQualification']={'qualified':get(busy,'cycles')>1000000 and get(busy,'instructions')>100000 and get(busy,'cycles')>5*get(sleep,'cycles'),'rule':'20ms known busy control must exceed 1M cycles, 100k instructions and five times the sleep cycles; a successful perf exit is insufficient'};save()
 for side in ['base','head']:
  label=f'perf-{side}';output=root/(label+'.counters.txt')
  if not perf:
