@@ -302,7 +302,7 @@ test("Testbox still hydrates the exact 17-fixture App inventory", () => {
     "hoppscotch",
     "misskey",
     "naive-ui",
-    "npmx.dev",
+    "npmx",
     "nuxt-ui",
     "openvue",
     "primevue",

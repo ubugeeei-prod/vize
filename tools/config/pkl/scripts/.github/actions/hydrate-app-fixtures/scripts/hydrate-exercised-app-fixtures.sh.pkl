@@ -4,6 +4,6 @@ interpreter = "bash"
 
 commands {
   #"""
-  node tools/support/compat/fixtures/fixture-fetch.ts fetch --recursive --jobs 4 --fixtures ant-design-vue,directus,element-plus,elk,frontend-phpcon-do-website,hoppscotch,misskey,naive-ui,npmx.dev,nuxt-ui,openvue,primevue,reka-ui,voicevox,vue-vben-admin,vuefes-2025,vuetify
+  node tools/support/compat/fixtures/fixture-fetch.ts fetch --recursive --jobs 4 --fixtures ant-design-vue,directus,element-plus,elk,frontend-phpcon-do-website,hoppscotch,misskey,naive-ui,npmx,nuxt-ui,openvue,primevue,reka-ui,voicevox,vue-vben-admin,vuefes-2025,vuetify
   """#
 }

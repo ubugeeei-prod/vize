@@ -13,7 +13,7 @@
  */
 
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -207,6 +207,30 @@ function resultDetail(result: GitResult): string {
   return detail || `git exited ${result.status ?? result.signal ?? "without a status"}`;
 }
 
+function redirectedFixturePath(root: string, fixturePath: string): string | undefined {
+  const directory = path.resolve(root, fixturePath);
+  const relative = path.relative(root, directory);
+  if (relative.startsWith("..") || path.isAbsolute(relative)) {
+    return "fixture path escapes the workspace";
+  }
+  let current = directory;
+  while (current !== root) {
+    try {
+      if (lstatSync(current).isSymbolicLink()) {
+        return `fixture path crosses a symlink: ${path.relative(root, current)}`;
+      }
+    } catch (error: unknown) {
+      if (!(error instanceof Error) || !("code" in error) || error.code !== "ENOENT") {
+        return error instanceof Error ? error.message : String(error);
+      }
+    }
+    const parent = path.dirname(current);
+    if (parent === current) return "fixture path escapes the workspace";
+    current = parent;
+  }
+  return undefined;
+}
+
 function realpathOrSelf(directory: string): string {
   try {
     return realpathSync(directory);
@@ -240,6 +264,8 @@ function isNonEmptyDirectory(directory: string): boolean {
 
 export function inspectFixture(root: string, fixture: PinnedFixture): FixtureStatus {
   const directory = path.join(root, fixture.fixturePath);
+  const redirected = redirectedFixturePath(root, fixture.fixturePath);
+  if (redirected) return { ...fixture, state: "foreign", detail: redirected };
   if (!existsSync(directory) || !isNonEmptyDirectory(directory)) {
     return { ...fixture, state: "missing" };
   }
@@ -263,6 +289,17 @@ export function inspectFixture(root: string, fixture: PinnedFixture): FixtureSta
       return { ...fixture, state: "foreign", detail: "unborn checkout holds local work" };
     }
     return { ...fixture, state: "missing", detail: "checkout has no commit yet" };
+  }
+  const dirty = git(directory, ["status", "--porcelain=v1", "--untracked-files=all"]);
+  if (dirty.error || dirty.signal || dirty.status !== 0) {
+    return {
+      ...fixture,
+      state: "invalid",
+      detail: `cannot inspect checkout: ${resultDetail(dirty)}`,
+    };
+  }
+  if (dirty.stdout.trim().length > 0) {
+    return { ...fixture, state: "foreign", head, detail: "checkout holds local work" };
   }
   if (head === fixture.revision) {
     return { ...fixture, state: "current", head };
@@ -322,6 +359,14 @@ async function fetchPinnedRevision(
     fixture.revision,
   ]);
   if (!shallow.error && !shallow.signal && shallow.status === 0) return undefined;
+  const detail = `${shallow.stderr}
+${shallow.stdout}`;
+  const unsupported = [
+    `Server does not allow request for unadvertised object ${fixture.revision}`,
+    `remote error: upload-pack: not our ref ${fixture.revision}`,
+    `couldn't find remote ref ${fixture.revision}`,
+  ].some((message) => detail.includes(message));
+  if (!unsupported) return resultDetail(shallow);
 
   // Some Git servers do not advertise arbitrary object ids. The compatibility
   // fallback fetches every branch head explicitly: a bare `git fetch <url>`
@@ -361,10 +406,15 @@ async function hydrateNestedSubmodules(
   fixture: PinnedFixture,
 ): Promise<string | undefined> {
   const directory = path.join(root, fixture.fixturePath);
-  if (!existsSync(path.join(directory, ".gitmodules"))) return undefined;
+  const declared = await gitAsync(directory, ["cat-file", "-e", `${fixture.revision}:.gitmodules`]);
+  if (declared.status !== 0) return undefined;
+  if (!existsSync(path.join(directory, ".gitmodules"))) {
+    return "pinned revision declares .gitmodules, but the local file is missing";
+  }
   const nested = await gitAsync(directory, [
     "submodule",
     "update",
+    "--checkout",
     "--init",
     "--recursive",
     "--depth",

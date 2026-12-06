@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
@@ -213,7 +221,7 @@ test("recursive fetch hydrates submodule inputs inside the pinned upstream check
     writeFileSync(path.join(upstream, "fixture.vue"), "<template>recursive fixture</template>\n");
     writeFileSync(
       path.join(upstream, ".gitmodules"),
-      `[submodule "nested"]\n\tpath = nested\n\turl = ${pathToFileURL(nested).href}\n`,
+      `[submodule "nested"]\n\tpath = nested\n\turl = ${pathToFileURL(nested).href}\n\tupdate = none\n`,
     );
     git(upstream, ["add", "fixture.vue", ".gitmodules"]);
     git(upstream, ["update-index", "--add", "--cacheinfo", `160000,${nestedPin},nested`]);
@@ -237,6 +245,75 @@ test("recursive fetch hydrates submodule inputs inside the pinned upstream check
     assert.equal(
       readFileSync(path.join(nestedCheckout, "nested.txt"), "utf8"),
       "pinned nested input\n",
+    );
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("dirty pinned checkouts are refused without discarding local edits", () => {
+  const directory = mkdtempSync(path.join(tmpdir(), "vize-fixture-fetch-dirty-"));
+  try {
+    const upstream = path.join(directory, "upstream");
+    const consumer = path.join(directory, "consumer");
+    const { pinned } = initializeUpstream(upstream);
+    mkdirSync(consumer, { recursive: true });
+    writeManifests(consumer, pathToFileURL(upstream).href, pinned);
+    const first = runFixtureFetch(consumer, [
+      "fetch",
+      "--fixtures",
+      "consumer-fixture",
+      "--jobs",
+      "1",
+    ]);
+    assert.equal(first.status, 0, first.stderr || first.stdout);
+    const fixture = path.join(consumer, "tests/_fixtures/_git/consumer-fixture");
+    writeFileSync(path.join(fixture, "fixture.vue"), "<template>local edit</template>\n");
+    const second = runFixtureFetch(consumer, [
+      "fetch",
+      "--fixtures",
+      "consumer-fixture",
+      "--jobs",
+      "1",
+    ]);
+    assert.equal(second.status, 1);
+    assert.match(second.stdout, /foreign consumer-fixture/);
+    assert.equal(
+      readFileSync(path.join(fixture, "fixture.vue"), "utf8"),
+      "<template>local edit</template>\n",
+    );
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("symlinked fixture paths are refused before any write outside the workspace", () => {
+  const directory = mkdtempSync(path.join(tmpdir(), "vize-fixture-fetch-link-"));
+  try {
+    const upstream = path.join(directory, "upstream");
+    const consumer = path.join(directory, "consumer");
+    const outside = path.join(directory, "outside");
+    const { pinned } = initializeUpstream(upstream);
+    mkdirSync(consumer, { recursive: true });
+    mkdirSync(outside, { recursive: true });
+    writeManifests(consumer, pathToFileURL(upstream).href, pinned);
+    const fixture = path.join(consumer, "tests/_fixtures/_git/consumer-fixture");
+    mkdirSync(path.dirname(fixture), { recursive: true });
+    symlinkSync(outside, fixture);
+    const fetched = runFixtureFetch(consumer, [
+      "fetch",
+      "--fixtures",
+      "consumer-fixture",
+      "--jobs",
+      "1",
+    ]);
+    assert.equal(fetched.status, 1);
+    assert.match(fetched.stdout, /crosses a symlink/);
+    assert.equal(readFileSync(path.join(upstream, "fixture.vue"), "utf8").length > 0, true);
+    assert.equal(
+      spawnSync("test", ["-e", path.join(outside, ".git")]).status,
+      1,
+      "the external directory must not become a Git checkout",
     );
   } finally {
     rmSync(directory, { recursive: true, force: true });
