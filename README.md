@@ -71,7 +71,11 @@ Slower in this run: Vite dev: component edit, hot-update hooks, Vite dev: shared
 
 **Published Rust CLI, measured again:** 0.846.0 uses **17.5–31.4% less CPU** than 0.845.0 in seven scoped-CSS single-SFC builds on Blacksmith. Three independent runs, one CPU, identical output, and fresh processes with a warm filesystem; lint/format controls and all increases remain reported. [Absolute timings, memory, conditions and raw evidence](https://vizejs.dev/guide/standalone-cli-performance).
 
-**Sparse Linux type worlds:** selecting one SFC from a 10,000-file directory for lint uses **21.2–22.4% less CPU** in a paired source-build comparison on Blacksmith. Complete diagnostics match; batch controls and dense-import increases remain reported. [Actual type-world timings, conditions and raw evidence](https://vizejs.dev/architecture/performance#linux-directory-probes).
+<!-- benchmark:public-directory-readme:start -->
+
+**Published Rust lint, 0.854.0:** one SFC with eight type imports among 10,000 padding siblings uses **21.5–22.6% less CPU** than 0.853.0 on Blacksmith. Full diagnostics and emitted JavaScript match; small-directory, inline and build controls retain increases. [CPU/wall/RSS, all twelve cases and raw evidence](https://vizejs.dev/guide/standalone-cli-directory-performance).
+
+<!-- benchmark:public-directory-readme:end -->
 
 <!-- benchmark:directory-costs-readme:start -->
 
