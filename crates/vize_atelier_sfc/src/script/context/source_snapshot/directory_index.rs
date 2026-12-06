@@ -9,11 +9,12 @@
 //! On Linux, `realpath(dir/name)` is `realpath(dir)/name` whenever `name` is
 //! no link, since glibc keeps every spelled name. What `lstat` reports
 //! therefore answers a candidate (a request's snapshot asks it of an
-//! `O_PATH | O_NOFOLLOW` handle it holds for the file's read). A request's
-//! snapshot lists a directory only once it has answered four probes: an
-//! editor's lone transform probes a directory two or three times. Other
-//! snapshots, and every snapshot on macOS (which respells names in their
-//! on-disk case) and Windows (which canonicalizes through a handle), list a
+//! `O_PATH | O_NOFOLLOW` handle it holds for the file's read). A Linux
+//! snapshot lists a directory only once it has answered four probes: a
+//! short-lived type world often probes only its own root, and an editor's
+//! lone transform probes a directory two or three times. Every snapshot on
+//! macOS (which respells names in their on-disk case) and Windows (which
+//! canonicalizes through a handle) lists a
 //! directory's regular files on its first probe.
 
 use std::ffi::{OsStr, OsString};
@@ -28,7 +29,7 @@ use super::TypeSourceSnapshot;
 /// file is cheaper than reading a large package store to answer it.
 const MAX_INDEXED_ENTRIES: usize = 4096;
 
-/// Probes a request's snapshot answers in a directory with one `O_PATH` open
+/// Probes a Linux snapshot answers with `lstat` or one held `O_PATH` open
 /// each before it lists the directory: a listing costs an open, a `fstat`,
 /// two `getdents64` and a close.
 #[cfg(target_os = "linux")]
@@ -82,27 +83,20 @@ impl ProbedDirectory {
         Some(files)
     }
 
-    /// The listing, once this directory has earned one: a request's snapshot
-    /// defers it, any other snapshot lists on the first probe.
-    fn files(
-        &self,
-        snapshot: &TypeSourceSnapshot,
-        canonical: &Path,
-    ) -> Option<&FxHashSet<OsString>> {
+    /// The listing, once this directory has earned one. Linux can answer a
+    /// few probes without enumerating unrelated files in the directory.
+    fn files(&self, canonical: &Path) -> Option<&FxHashSet<OsString>> {
         if let Some(files) = self.files.get() {
             return files.as_ref();
         }
         #[cfg(target_os = "linux")]
-        if snapshot.held.enabled()
-            && self
-                .probes
-                .fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-                < PROBES_BEFORE_LISTING
+        if self
+            .probes
+            .fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+            < PROBES_BEFORE_LISTING
         {
             return None;
         }
-        #[cfg(not(target_os = "linux"))]
-        let _ = snapshot;
         self.files.get_or_init(|| Self::list(canonical)).as_ref()
     }
 
@@ -110,7 +104,7 @@ impl ProbedDirectory {
     /// probed again, so files created after the listing still resolve.
     fn probe(&self, snapshot: &TypeSourceSnapshot, canonical: &Path, name: &OsStr) -> Probe {
         if self
-            .files(snapshot, canonical)
+            .files(canonical)
             .is_some_and(|files| files.contains(name))
         {
             return Probe::Found(canonical.join(name));
