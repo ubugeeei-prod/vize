@@ -9,7 +9,7 @@ const cwd=process.cwd(),out=path.join(process.env.RUNNER_TEMP,'lsp-cpu-clock');
 fs.mkdirSync(out,{recursive:true});
 const {foldPerfData,writeGzip,flamegraph,perfMaps}=await import(pathToFileURL(path.join(cwd,'tools/benchmarks/scripts/typecheck-profile-perf.ts')).href);
 const hash=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex');
-const capture=(cmd,args)=>{const r=spawnSync(cmd,args,{encoding:'utf8',maxBuffer:32*1024*1024});assert.equal(r.status,0,r.stderr);return r.stdout.trim();};
+const capture=(cmd,args)=>{const r=spawnSync(cmd,args,{encoding:'utf8',timeout:60_000,maxBuffer:32*1024*1024});assert.ifError(r.error);assert.equal(r.status,0,r.stderr);return r.stdout.trim();};
 const source=capture('git',['rev-parse','HEAD']);
 assert.equal(source,'6d360b2f024d3a22d153973e9bbb3e13970d99d6');
 const perf=process.env.PERF_BIN;assert(perf&&fs.existsSync(perf));
@@ -66,7 +66,9 @@ async function decode(label,data){
   const lines=Array.from(folder.folded(),l=>l.replace(/^vize check \(node\);/u,'observer (node);'));
   await writeGzip(lines,path.join(out,label+'-folded.txt.gz'));
   const header=capture(perf,['report','--stdio','--header-only','-i',data]);fs.writeFileSync(path.join(out,label+'-header.txt'),header);
-  fs.writeFileSync(path.join(out,label+'-buildids.txt'),capture(perf,['buildid-list','-i',data]));
+  // buildid-list forces a sample walk when HEADER_BUILD_ID is absent, so it
+  // would reintroduce the post-pass deliberately disabled during recording.
+  fs.writeFileSync(path.join(out,label+'-buildids.txt'),'Recording build-id post-pass disabled; complete image SHA256 and ELF notes retained independently.\n');
   return {profile,lines};
 }
 for(const mode of ['busy','blocked']){
@@ -86,6 +88,7 @@ const report=JSON.parse(fs.readFileSync(resource,'utf8'));assert(report.complete
 assert.equal(report.per_run[0].resident_document_witnesses,10000);assert.equal(report.per_run[0].successful_unique_provider_requests,16);assert(report.per_run[0].corsa_gate_cleanup.no_orphans);
 const backend=report.per_run[0].dependencies.corsaPath;assert.equal(hash(backend),report.per_run[0].corpus.backendSha256);fs.copyFileSync(backend,path.join(out,'corsa-image'));
 identity.backend={path:backend,sha256:hash(backend),version:capture(backend,['--version'])};save();
+fs.writeFileSync(path.join(out,'backend-elf-notes.txt'),capture('readelf',['-n',backend]));
 for(const name of perfMaps())if(!initialMaps.has(name))fs.copyFileSync(path.join('/tmp',name),path.join(out,name+'.txt'));
 const {profile,lines}=await decode('lsp',data);assert(profile.samples>100);
 const folded=path.join(out,'lsp-folded.txt');fs.writeFileSync(folded,lines.join('\n')+'\n');
