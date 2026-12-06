@@ -23,10 +23,6 @@ Vize が時間を短縮できる処理と、まだ時間がかかる処理を実
 
 コンパイル・lint・format は両ツールの 1 thread 設定を使います。lint は記録されたルール除外を含め、ESLint Vue recommended の API と Vize ecosystem の CLI を比較しており、ルール集合と起動処理の計測範囲は異なります。ビルドは記録された計測設定を使い、Vite は標準の分割サイズではなく入力全体を 1 batch で事前コンパイルします。並列スケーリングと全設定は詳細スナップショットに残しています。移植可能なコンパイルは両ツールとも 1 thread の逐次ループです。
 
-各処理の時間です。短いほど高速です。バーの幅は行ごとに正規化しています。
-
-<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/tool-comparison-ja-mobile.svg"><img src="/benchmarks/tool-comparison-ja.svg" alt="各処理の時間です。短いほど高速です。バーの幅は行ごとに正規化しています。" style="width:100%;height:auto"></picture>
-
 | 処理                                                  | ファイル数 | 既存ツール             | 既存ツールの時間 | Vize の時間 | 比較                                               |
 | ----------------------------------------------------- | ---------- | ---------------------- | ---------------- | ----------- | -------------------------------------------------- |
 | SFC コンパイル                                        | 15,000     | @vue/compiler-sfc (1T) | 15.78s           | 3.22s       | 4.9× 高速                                          |

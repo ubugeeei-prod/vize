@@ -10,8 +10,6 @@ title: 単独 CLI のパフォーマンス
 
 毎回プロセスを起動し直し、1 つの SFC をコンパイルしてディスクへ出力します。ファイルシステムが温まった状態で、CPU 1 個、`--threads 1` に固定した短い `vize build` の測定です。Vite/Nuxt アプリ全体のビルドや、起動済みコンパイラーの処理時間を測った結果ではありません。
 
-<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/public-cli-scoped-css-ja-mobile.svg"><img src="/benchmarks/public-cli-scoped-css-ja.svg" alt="scoped CSS のビルド 7 ケースと lint・format 対照ケースの CPU 比。独立した Blacksmith 3 実行で測定。lint は微増しています。各範囲は下表に掲載しています。" style="width:100%;height:auto"></picture>
-
 各点は、独立した 1 実行で旧版・新版を交互に測った 9 ペアの比率の中央値です。範囲は 3 実行の中央値の最小〜最大を表し、信頼区間ではありません。異なる実行のサンプルは混ぜていません。
 
 <!-- benchmark:public-cli:start -->

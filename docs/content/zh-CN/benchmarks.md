@@ -23,10 +23,6 @@ description: "查看 Vize 在哪些任务中节省时间，在哪些任务中仍
 
 编译、lint 和格式化使用记录中的单线程配置。lint 比较 ESLint Vue recommended API 与 Vize ecosystem CLI，包含记录中的规则排除；规则集和启动边界不同。构建保留记录中的配置：Vite 一次预编译全部输入，而非使用默认分块。完整快照保留并行扩展和全部配置。可移植编译对两种工具均使用单线程顺序循环。
 
-每项任务的耗时，越短越快。条形宽度在每行内单独归一化。
-
-<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/tool-comparison-zh-CN-mobile.svg"><img src="/benchmarks/tool-comparison-zh-CN.svg" alt="每项任务的耗时，越短越快。条形宽度在每行内单独归一化。" style="width:100%;height:auto"></picture>
-
 | 任务                                             | 文件数 | 现有工具               | 现有工具耗时 | Vize 耗时 | 比较                                       |
 | ------------------------------------------------ | ------ | ---------------------- | ------------ | --------- | ------------------------------------------ |
 | SFC 编译                                         | 15,000 | @vue/compiler-sfc (1T) | 15.78s       | 3.22s     | 4.9× 更快                                  |

@@ -53,11 +53,6 @@ features:
 
 ## ツールチェーンの構成
 
-<picture>
-  <source media="(max-width: 767px)" srcset="/diagrams/vue-toolchain-mobile.svg" />
-  <img src="/diagrams/vue-toolchain.svg" alt="Vue ソースを Vize の Rust 基盤で扱い、コンパイル、lint、format、ネイティブ型チェック、LSP、Vite・Nuxt 連携を個別に導入する図。" style="width:100%;height:auto" />
-</picture>
-
 コンパイル・lint・format・editor tooling は共通の Rust 基盤で動作します。1 つずつ導入できます。
 
 | ツール                   | 置き換え・併用の対象   | コマンド                                                | ガイド                                      |

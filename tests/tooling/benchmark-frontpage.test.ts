@@ -11,7 +11,7 @@ import {
   SHOWCASE_LOCALES,
   type ShowcaseLocale,
 } from "../../tools/benchmarks/scripts/benchmark-showcase-locales.ts";
-import { showcaseChart, showcasePair } from "../../tools/benchmarks/scripts/benchmark-showcase.ts";
+import { showcasePair } from "../../tools/benchmarks/scripts/benchmark-showcase.ts";
 
 const data = JSON.parse(
   readFileSync(
@@ -41,7 +41,7 @@ test("every home refresh preserves existing content and links a scoped recorded 
   }
 });
 
-test("headline and chart cannot gain speedup from an unrelated max-thread measurement", () => {
+test("headline cannot gain speedup from an unrelated max-thread measurement", () => {
   const changed = structuredClone(data);
   for (const id of ["compile", "lint", "fmt"]) {
     const surface = changed.surfaces.find((row) => row.id === id)!;
@@ -50,7 +50,6 @@ test("headline and chart cannot gain speedup from an unrelated max-thread measur
   }
   assert.equal(shortReadmeBenchmark(changed), shortReadmeBenchmark(data));
   assert.equal(heroBenchmarkSummary(changed, "en"), heroBenchmarkSummary(data, "en"));
-  assert.equal(showcaseChart(changed, "en"), showcaseChart(data, "en"));
   assert.match(shortReadmeBenchmark(data), /single-thread configurations/u);
   for (const id of ["compile", "lint", "fmt"]) {
     const missing = structuredClone(data.surfaces.find((row) => row.id === id)!);

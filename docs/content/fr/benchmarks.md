@@ -23,10 +23,6 @@ Compilation depuis le commit indiqué. La chaîne de version renvoyée par cette
 
 Compilation, lint et formatage utilisent les configurations monothread enregistrées. Le lint compare l’API ESLint Vue recommended au CLI Vize ecosystem, avec les exclusions de règles indiquées ; règles et périmètres de démarrage diffèrent. Les builds conservent la configuration mesurée : Vite précompile toutes les entrées en un lot, au lieu des blocs par défaut. L’instantané complet conserve les mesures parallèles et toutes les configurations. La compilation portable utilise une boucle séquentielle monothread pour les deux outils.
 
-Temps par tâche : une barre plus courte est plus rapide. Les largeurs sont normalisées séparément sur chaque ligne.
-
-<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/tool-comparison-fr-mobile.svg"><img src="/benchmarks/tool-comparison-fr.svg" alt="Temps par tâche : une barre plus courte est plus rapide. Les largeurs sont normalisées séparément sur chaque ligne." style="width:100%;height:auto"></picture>
-
 | Tâche                                                            | Fichiers | Outil existant         | Existant | Vize    | Comparaison                                                            |
 | ---------------------------------------------------------------- | -------- | ---------------------- | -------- | ------- | ---------------------------------------------------------------------- |
 | Compilation SFC                                                  | 15,000   | @vue/compiler-sfc (1T) | 15.78s   | 3.22s   | 4.9× plus rapide                                                       |

@@ -13,7 +13,6 @@ commands {
     docs/content/{ja,zh-CN,fr,pt-BR}/architecture/performance{,-blacksmith}.md \
     docs/content/benchmarks.md docs/content/{ja,zh-CN,fr,pt-BR}/benchmarks.md \
     docs/content/index.md docs/content/{ja,zh-CN,fr,pt-BR}/index.md \
-    docs/public/benchmarks/tool-comparison-{en,ja,zh-CN,fr,pt-BR}{,-mobile}.svg \
     tools/benchmarks/results/portable-public-{linux,darwin,win32}.json \
     tools/benchmarks/results/portable-public-{linux,darwin,win32}/package-lock.json
   if git diff --cached --quiet; then

@@ -194,7 +194,7 @@ jobs {
       ci.command("Install JS dependencies", "vp install --frozen-lockfile --prefer-offline")
       new Dynamic {
         name = "Install the pinned content-mapper hosts and Vue mapper"
-        run = "npm ci --prefix tools/benchmarks/typecheck-current-hosts --ignore-scripts --no-audit --no-fund"
+        run = "npm ci --prefix tools/benchmarks/typecheck-current-hosts --legacy-peer-deps --ignore-scripts --no-audit --no-fund"
       }
       new Dynamic {
         name = "Install the current vue-tsc reference"

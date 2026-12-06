@@ -11,7 +11,6 @@ import { SNAPSHOT_LOCALES, surfaceLabel } from "./published-snapshot-locales.mjs
 import { SHOWCASE_LOCALES } from "./benchmark-showcase-locales.ts";
 
 const repository = "https://github.com/ubugeeei-prod/vize";
-const chartIds = ["compile", "lint", "fmt", "vite", "nuxt"];
 const pathFor = (locale: ShowcaseLocale) => (locale === "en" ? "" : `${locale}/`);
 export const showcasePath = (locale: ShowcaseLocale) =>
   `docs/content/${pathFor(locale)}benchmarks.md`;
@@ -105,10 +104,6 @@ export function showcasePage(
     "",
     t.parallel,
     "",
-    t.chart,
-    "",
-    `<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/tool-comparison-${locale}-mobile.svg"><img src="/benchmarks/tool-comparison-${locale}.svg" alt="${escape(t.chart)}" style="width:100%;height:auto"></picture>`,
-    "",
     measuredTable(data, locale),
     "",
     ...data.surfaces
@@ -153,71 +148,6 @@ export function showcasePage(
   return lines.join("\n");
 }
 
-const escape = (value: string | number) =>
-  String(value).replace(
-    /[&<>"']/g,
-    (char) =>
-      (
-        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }) as Record<
-          string,
-          string
-        >
-      )[char] ?? char,
-  );
-
-/** Paired durations in the site's monochrome editorial typography and palette. */
-export function showcaseChart(
-  data: BenchmarkSnapshot,
-  locale: ShowcaseLocale,
-  mobile = false,
-): string {
-  const t = SHOWCASE_LOCALES[locale];
-  const surfaces = chartIds.map((id) => data.surfaces.find((surface) => surface.id === id)!);
-  const width = mobile ? 320 : 960;
-  const step = mobile ? 208 : 144;
-  const top = mobile ? 84 : 68;
-  const height = top + surfaces.length * step - 12;
-  // Match docs/vite.config.ts and the square, rule-led docs/theme/style.css.
-  // Embedded SVG color-scheme follows the page's explicit theme via its picture.
-  const lines = [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title desc">`,
-    `<title id="title">${escape(t.title)}</title><desc id="desc">${escape(t.chart)}</desc>`,
-    `<style>:root{--ink:#121212;--muted:#5a5750;--rule:#c6c2b6;--paper:#f4f1e9}text{font:16px 'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif;fill:var(--ink)}.label{font-size:${mobile ? 18 : 20}px;font-weight:600;letter-spacing:-.02em}.muted{fill:var(--muted)}.meta{font:14px 'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace;fill:var(--muted)}.ratio{font-size:18px;font-weight:500;letter-spacing:-.02em}.rule{stroke:var(--rule)}.baseline{fill:none;stroke:var(--muted)}.vize{fill:var(--ink)}.paper{fill:var(--paper)}@media(prefers-color-scheme:dark){:root{--ink:#e8e4dc;--muted:#aba79e;--rule:#4b4942;--paper:#141414}}</style>`,
-    `<rect class="paper" width="${width}" height="${height}"/>`,
-    `<path class="rule" d="M0 .5H${width}"/>`,
-    `<text class="meta" x="2" y="28">${escape(data.runner.label)}${mobile ? "" : ` · ${escape(data.generatedAt.slice(0, 10))}`}</text>`,
-  ];
-  if (mobile)
-    lines.push(`<text class="meta" x="2" y="50">${escape(data.generatedAt.slice(0, 10))}</text>`);
-  for (const [index, surface] of surfaces.entries()) {
-    const { baseline, vize, ratio } = showcasePair(surface);
-    if (!baseline || !vize) throw new Error(`showcase: missing chart pair for ${surface.id}`);
-    const max = Math.max(baseline.medianMs, vize.medianMs);
-    const y = top + index * step;
-    lines.push(
-      `<text class="label" x="2" y="${y}">${escape(surfaceLabel(surface, locale))}${mobile ? "" : ` · ${surface.files.toLocaleString("en-US")}`}</text>`,
-      `<text class="ratio" x="${width - 2}" y="${y + (mobile ? 26 : 0)}" text-anchor="end">${escape(comparison(ratio, locale))}</text>`,
-    );
-    if (mobile)
-      lines.push(
-        `<text class="meta" x="2" y="${y + 26}">${surface.files.toLocaleString("en-US")}</text>`,
-      );
-    for (const [index, variant] of [baseline, vize].entries()) {
-      const labelY = y + (mobile ? 56 : 30) + index * (mobile ? 62 : 42);
-      const barY = labelY + (mobile ? 32 : 12);
-      const barWidth = max > 0 ? ((width - 1) * variant.medianMs) / max : 0;
-      lines.push(
-        `<text class="${index === 0 ? "muted" : ""}" x="2" y="${labelY}">${escape(variant.label)}</text>`,
-        `<text x="${width - 2}" y="${labelY + (mobile ? 22 : 0)}" text-anchor="end">${escape(formatMs(variant.medianMs))}</text>`,
-        `<rect class="${index === 0 ? "baseline" : "vize"}" x=".5" y="${barY}" width="${barWidth.toFixed(2)}" height="6"/>`,
-      );
-    }
-    if (index < surfaces.length - 1)
-      lines.push(`<path class="rule" d="M0 ${y + step - 28}.5H${width}"/>`);
-  }
-  return `${lines.join("\n")}\n</svg>\n`;
-}
-
 export function showcaseSources(
   data: BenchmarkSnapshot,
   portable: PortableSnapshot[],
@@ -225,14 +155,6 @@ export function showcaseSources(
   const sources = new Map<string, string>();
   for (const locale of Object.keys(SHOWCASE_LOCALES) as ShowcaseLocale[]) {
     sources.set(showcasePath(locale), showcasePage(data, portable, locale));
-    sources.set(
-      `docs/public/benchmarks/tool-comparison-${locale}.svg`,
-      showcaseChart(data, locale),
-    );
-    sources.set(
-      `docs/public/benchmarks/tool-comparison-${locale}-mobile.svg`,
-      showcaseChart(data, locale, true),
-    );
   }
   return sources;
 }

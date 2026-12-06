@@ -10,11 +10,6 @@ title: TypeScript Content Mapper
 [tsrs](https://github.com/oxc-project/tsrs)、または TypeScript 7.1 を組み合わせ、script と
 template を 1 つのプロジェクトとして検査します。既存の `tsconfig`、import、`.vue` を使えます。
 
-<picture>
-  <source media="(max-width: 767px)" srcset="/diagrams/native-vue-types-mobile.svg" />
-  <img src="/diagrams/native-vue-types.svg" alt="Vue の script と template を Vize の Rust 製 Content Mapper が tsrs または TypeScript 7.1 に渡し、診断を元の Vue ソースに対応づける図。" style="width:100%;height:auto" />
-</picture>
-
 Vue ファイルの型チェックは、この方法を推奨します。TypeScript 7.1 以降を使ってください。
 [tsrs](https://github.com/oxc-project/tsrs) でも同じ `tsconfig` を実行できます。
 エディターの設定は [VS Code 連携](../integrations/vscode.md)、日常の lint とフォーマットは
@@ -170,8 +165,6 @@ tsrs は同じマッパー設定を使いますが、バージョン、通常／
 実プロジェクトの固定ソースとベンチマーク用依存構成を使います。未解決 import を含み、アプリ全体をインストールした結果ではありません。同じ 32-vCPU VM で各コマンドの通常の worker 方針を使い、`--fast` は別設定として全件掲載しています。worker 数を揃えた比較ではありません。各反復で checker の順番は固定し、マッパーの順番を交互に変えます。アプリのキャッシュは毎回空にし、OS キャッシュは flush していません。
 
 Vize はソースから release モードでビルドしたネイティブアドオンを、npm の JavaScript マッパーランチャー経由で起動しています。公開パッケージのネイティブ CLI 経路を計測した値ではありません。
-
-<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/native-vue-checking-ja-mobile.svg"><img src="/benchmarks/native-vue-checking-ja.svg" alt="同じ Vize マッパーを使う各 checker 設定の時間。数値と CPU・メモリは下表。" style="width:100%;height:auto"></picture>
 
 | Corpus (SFCs)          | Checker + Vize mapper        | Wall p50 | Process-tree CPU p50 | Largest-process RSS p50 |
 | ---------------------- | ---------------------------- | -------: | -------------------: | ----------------------: |

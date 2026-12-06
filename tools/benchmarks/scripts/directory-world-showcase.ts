@@ -86,7 +86,6 @@ for (const language of ["en", "ja"] as const) {
         "## Linux のディレクトリ探索",
         `**10,000 ファイルのディレクトリから単一 SFC を lint する CPU 時間が ${savings}% 減少しました。** 同じ入力・同じ診断を返すソースビルドを Blacksmith の 2 ジョブで比較しています。1,000 ファイルのバッチは ${batchChange} と結果が分かれており、バッチ全体や LSP 全体への速度比には広げていません。`,
         "Linux の型ワールドは、最初の 4 回の探索を直接答え、必要になった時点でディレクトリ索引を作ります。少数のファイルしか使わないワールドは無関係な兄弟ファイルを列挙せずに済みます。シンボリックリンク、後から作成されたファイル、正規化パスの扱いは維持しています。",
-        '<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/linux-directory-worlds-ja-mobile.svg"><img src="/benchmarks/linux-directory-worlds-ja.svg" alt="実際の型ワールド生成と CLI lint の CPU 比。8 import とバッチ対照の増加も掲載。絶対値と条件は下表。" style="width:100%;height:auto"></picture>',
         cliTable,
         "実関数は `resolve_descriptor_type_world` と props 解決を最後まで実行します。各サンプルで新しいワールドを 50 個作成・破棄し、完全なワールドとプロパティのパケットを 12 ケースで照合しました。表はジョブ別に、3 ペアそれぞれの 5 サンプルの中央値から算出しています。絶対 CPU はペア中央値の中央値、変化率はペアごとの比の中央値です。",
         table,
@@ -98,7 +97,6 @@ for (const language of ["en", "ja"] as const) {
         "## Linux directory probes",
         `**Linting one SFC selected from a 10,000-file directory uses ${savings}% less CPU.** Two Blacksmith jobs compare source builds with identical inputs and complete diagnostic output. The 1,000-file batch varies from ${batchChange}; these results do not establish a whole-batch or whole-LSP speedup.`,
         "Linux type worlds answer their first four probes directly, then build a directory index when needed. A sparse world can finish without enumerating unrelated siblings. Canonical paths, symlinks and files created after indexing retain their existing fallbacks.",
-        '<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/linux-directory-worlds-en-mobile.svg"><img src="/benchmarks/linux-directory-worlds-en.svg" alt="CPU ratios for actual type-world construction and CLI lint, retaining eight-import and batch-control increases. Absolute values and conditions follow." style="width:100%;height:auto"></picture>',
         cliTable,
         "The actual function region completes `resolve_descriptor_type_world` and property resolution, constructing and dropping 50 fresh worlds per sample. Complete world and property packets match in all 12 input cohorts. Each job has three alternating process pairs and five samples per pair. Absolute CPU below is the median of pair medians; percentage change is the median of paired ratios.",
         table,
@@ -123,67 +121,4 @@ for (const language of ["en", "ja"] as const) {
   const formatted = await format(path, updated);
   assert.equal(formatted.errors.length, 0, `format ${path}`);
   writeFileSync(path, formatted.code);
-}
-for (const language of ["en", "ja"] as const) {
-  for (const mobile of [false, true]) {
-    const ja = language === "ja";
-    const width = mobile ? 560 : 960;
-    const step = mobile ? 78 : 51;
-    const first = 180;
-    const bottom = first + record.chart.length * step;
-    const height = bottom + 100;
-    const left = mobile ? 24 : 350;
-    const right = mobile ? width - 24 : 780;
-    const max = Math.max(1.3, ...record.chart.flatMap((r) => r.ratios)) * 1.04;
-    const x = (ratio: number) => left + (ratio / max) * (right - left);
-    const title = ja
-      ? "小さな型ワールドでディレクトリ走査を削減"
-      : "Sparse type worlds, fewer directory reads";
-    const svg = [
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title desc">`,
-      `<title id="title">${title}</title>`,
-      `<desc id="desc">${ja ? "Linux の実関数と CLI 対照の CPU 比。2 つの Blacksmith ジョブを個別に表示。8 import ケースと lint 対照も含み、増加も掲載。LSP 全体の速度や信頼区間ではありません。" : "CPU ratios for actual Linux type-world functions and CLI controls. Two Blacksmith jobs shown separately. Includes eight-import cases and lint controls, retaining increases. Not whole-LSP performance or confidence intervals."}</desc>`,
-      `<style>text{font:18px 'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP',system-ui,sans-serif;fill:#121212}.headline{font-size:${mobile ? 21 : 25}px;font-weight:600;letter-spacing:-.5px}.meta{font:13px 'JetBrains Mono',ui-monospace,monospace;fill:#5a5750}.rule{stroke:#c6c2b6}.range{stroke:#121212;stroke-width:3;stroke-linecap:round}.dot{fill:#121212}.paper{fill:#f4f1e9}@media(prefers-color-scheme:dark){text{fill:#e8e4dc}.meta{fill:#aba79e}.rule{stroke:#4b4942}.range{stroke:#e8e4dc}.dot{fill:#e8e4dc}.paper{fill:#141414}}</style>`,
-      `<rect class="paper" width="${width}" height="${height}"/><path class="rule" d="M24 16.5H${width - 24}"/>`,
-      `<text class="headline" x="24" y="54">${title}</text>`,
-      `<text class="meta" x="24" y="82">de92bc72 → bbbc8414 / SOURCE BUILD / LINUX / 1 CPU</text>`,
-      `<text class="meta" x="24" y="104">2 BLACKSMITH JOBS / SAME INPUTS / COMPLETE OUTPUT PARITY</text>`,
-      `<text class="meta" x="24" y="130">${ja ? "CPU 比 / 変更前 = 1.0× / 小さいほど CPU が少ない" : "CPU RATIO / BASE = 1.0× / LOWER USES LESS CPU"}</text>`,
-    ];
-    for (const [i, row] of record.chart.entries()) {
-      const y = first + i * step;
-      const plotY = mobile ? y + 24 : y - 5;
-      const low = Math.min(...row.ratios),
-        high = Math.max(...row.ratios);
-      svg.push(`<text x="24" y="${y}">${row[language]}</text>`);
-      svg.push(
-        `<text x="${width - 24}" y="${y}" text-anchor="end">${change(low)}…${change(high)}%</text>`,
-      );
-      svg.push(`<path class="rule" d="M${x(0).toFixed(2)} ${plotY}H${x(max).toFixed(2)}"/>`);
-      svg.push(`<path class="rule" d="M${x(1).toFixed(2)} ${plotY - 12}v24"/>`);
-      svg.push(`<path class="range" d="M${x(low).toFixed(2)} ${plotY}H${x(high).toFixed(2)}"/>`);
-      row.ratios.forEach((ratio, job) =>
-        svg.push(
-          `<circle class="dot" cx="${x(ratio).toFixed(2)}" cy="${plotY}" r="${job ? 3.2 : 4.2}"/>`,
-        ),
-      );
-    }
-    svg.push(`<path class="rule" d="M24 ${bottom}H${width - 24}"/>`);
-    svg.push(
-      `<text class="meta" x="24" y="${bottom + 28}">${ja ? "型ワールド: 3 ペア × 5 サンプル / CLI: 6 ペア" : "WORLD: 3 PAIRS × 5 SAMPLES / CLI: 6 PAIRS"}</text>`,
-    );
-    svg.push(
-      `<text class="meta" x="24" y="${bottom + 51}">${ja ? "各点はジョブ別の中央値。ホスト間のプールなし。" : "DOTS ARE JOB MEDIANS. NO CROSS-HOST POOLING."}</text>`,
-    );
-    svg.push(
-      `<text class="meta" x="24" y="${bottom + 74}">${ja ? "型ワールドの兄弟数は固定フィクスチャ 10 個を除く。" : "WORLD LABELS EXCLUDE TEN FIXTURE FILES."}</text></svg>`,
-    );
-    writeFileSync(
-      resolve(
-        root,
-        `docs/public/benchmarks/linux-directory-worlds-${language}${mobile ? "-mobile" : ""}.svg`,
-      ),
-      svg.join("\n") + "\n",
-    );
-  }
 }

@@ -23,10 +23,6 @@ Compilado a partir do commit registrado. A versão informada pela própria compi
 
 Compilação, lint e formatação usam as configurações registradas de uma thread. O lint compara a API ESLint Vue recommended ao CLI Vize ecosystem, com as exclusões de regras registradas; regras e limites de inicialização diferem. Builds mantêm a configuração medida: o Vite pré-compila toda a entrada em um lote, em vez dos blocos padrão. O snapshot completo preserva as medições paralelas e todas as configurações. A compilação portável usa um loop sequencial de uma thread para ambas as ferramentas.
 
-Tempo em cada tarefa: uma barra menor é mais rápida. As larguras são normalizadas separadamente por linha.
-
-<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/tool-comparison-pt-BR-mobile.svg"><img src="/benchmarks/tool-comparison-pt-BR.svg" alt="Tempo em cada tarefa: uma barra menor é mais rápida. As larguras são normalizadas separadamente por linha." style="width:100%;height:auto"></picture>
-
 | Tarefa                                                             | Arquivos | Ferramenta existente   | Existente | Vize    | Comparação                                                      |
 | ------------------------------------------------------------------ | -------- | ---------------------- | --------- | ------- | --------------------------------------------------------------- |
 | Compilação SFC                                                     | 15,000   | @vue/compiler-sfc (1T) | 15.78s    | 3.22s   | 4.9× mais rápido                                                |

@@ -8,8 +8,6 @@ title: Standalone CLI performance
 
 Each observation starts a new process and writes one compiled SFC to disk. This measures the short standalone `vize build` path with a warm filesystem, one CPU and `--threads 1`. It does not measure an entire Vite/Nuxt application build or an already-running compiler.
 
-<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/public-cli-scoped-css-en-mobile.svg"><img src="/benchmarks/public-cli-scoped-css-en.svg" alt="CPU ratios for seven scoped-CSS builds plus lint and format controls. Three independent Blacksmith runs; lint increases slightly. Exact ranges are in the table." style="width:100%;height:auto"></picture>
-
 The markers show three independent runs. Each marker is the median of nine alternating baseline/head pairs for that case. The displayed range spans those three medians; it is not a confidence interval. No observations are pooled across runners.
 
 <!-- benchmark:public-cli:start -->

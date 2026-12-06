@@ -46,11 +46,6 @@ It plugs into the tools you already use: `@vizejs/vite-plugin` for Vite, `@vizej
 the `vize` package for project scripts, `oxlint-plugin-vize` for Oxlint, and
 `@vizejs/vite-plugin-musea` for the component gallery.
 
-<picture>
-  <source media="(max-width: 767px)" srcset="./docs/public/diagrams/vue-toolchain-mobile.svg" />
-  <img src="./docs/public/diagrams/vue-toolchain.svg" alt="Vue sources connect to Vize's Rust foundation for compilation, linting, formatting, type checking, language services, and build integrations." width="960" />
-</picture>
-
 | Your workflow | What Vize brings                                                                              | Start here                                                                                  |
 | ------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | Compile       | Vue SFC compilation for Vite, with Nuxt integration                                           | [Vite](https://vizejs.dev/guide/vite-plugin) · [Nuxt](https://vizejs.dev/integrations/nuxt) |
@@ -159,7 +154,7 @@ Native Vue checking on pinned real-project sources, with the **same source-built
 | nuxt/ui src (187)      |             811 ms |            304 ms |           213 ms |           213 ms |
 | reka-ui core (455)     |             668 ms |            283 ms |           195 ms |           194 ms |
 
-Median elapsed time; benchmark dependency closures include unresolved imports. Commands use their default worker policies. [Charts, CPU, memory, 144 planted error scenarios, exact versions and raw evidence](https://vizejs.dev/guide/content-mapper#recorded-checker-comparison) explain the measured scope. These are checker-configuration results, not a Vize/Vue mapper speed ranking.
+Median elapsed time; benchmark dependency closures include unresolved imports. Commands use their default worker policies. [CPU, memory, 144 planted error scenarios, exact versions and raw evidence](https://vizejs.dev/guide/content-mapper#recorded-checker-comparison) explain the measured scope. These are checker-configuration results, not a Vize/Vue mapper speed ranking.
 
 <!-- benchmark:native-checking:end -->
 

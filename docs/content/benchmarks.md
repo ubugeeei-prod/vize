@@ -21,10 +21,6 @@ Built from source at the recorded commit. The build's own version string is `viz
 
 Compiler, lint and format rows use the recorded single-thread configurations. Lint compares ESLint Vue recommended (API) with Vize ecosystem (CLI), with the recorded rule exclusions; rule sets and startup boundaries differ. Build rows retain the recorded benchmark configuration: the Vite row precompiles the entire input in one batch, rather than default chunks. Parallel scaling and every configuration remain in the full snapshot. Portable compilation uses a sequential single-thread loop for both tools.
 
-Time within each workload; shorter is faster. Bar widths are normalized separately for each row.
-
-<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/tool-comparison-en-mobile.svg"><img src="/benchmarks/tool-comparison-en.svg" alt="Time within each workload; shorter is faster. Bar widths are normalized separately for each row." style="width:100%;height:auto"></picture>
-
 | Workload                                        | Files  | Existing tool          | Existing | Vize    | Comparison                                                 |
 | ----------------------------------------------- | ------ | ---------------------- | -------- | ------- | ---------------------------------------------------------- |
 | SFC compile                                     | 15,000 | @vue/compiler-sfc (1T) | 15.78s   | 3.22s   | 4.9× faster                                                |

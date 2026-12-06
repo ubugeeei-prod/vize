@@ -38,7 +38,10 @@ test("tool benchmark workflow produces docs artifacts, PR comments, and conventi
   );
   assert.match(benchmarkJob, /vp run --workspace-root build:native/);
   // Mapper lanes need the locked hosts and Vue mapper, and the built vize package.
-  assert.match(benchmarkJob, /npm ci --prefix tools\/benchmarks\/typecheck-hosts --ignore-scripts/);
+  assert.match(
+    benchmarkJob,
+    /npm ci --prefix tools\/benchmarks\/typecheck-current-hosts --legacy-peer-deps --ignore-scripts/,
+  );
   assert.match(benchmarkJob, /vp run --workspace-root build:vite-plugin/);
   assert.match(benchmarkJob, /vp run --workspace-root build:nuxt-stack/);
   assert.match(
@@ -99,11 +102,6 @@ test("tool benchmark workflow produces docs artifacts, PR comments, and conventi
     "docs/content/index.md",
     ...["ja", "zh-CN", "fr", "pt-BR"].map((locale) => `docs/content/${locale}/index.md`),
     ...["ja", "zh-CN", "fr", "pt-BR"].map((locale) => `docs/content/${locale}/benchmarks.md`),
-    ...["en", "ja", "zh-CN", "fr", "pt-BR"].flatMap((locale) =>
-      ["", "-mobile"].map(
-        (suffix) => `docs/public/benchmarks/tool-comparison-${locale}${suffix}.svg`,
-      ),
-    ),
     ...["linux", "darwin", "win32"].flatMap((platform) => [
       `tools/benchmarks/results/portable-public-${platform}.json`,
       `tools/benchmarks/results/portable-public-${platform}/package-lock.json`,
