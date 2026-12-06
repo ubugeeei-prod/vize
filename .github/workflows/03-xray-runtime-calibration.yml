@@ -1,6 +1,6 @@
 # DO NOT EDIT. Generated from tools/ci/workflows/03-xray-runtime-calibration/workflow.pkl.
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-name: Verify cyclic dependency cache reclamation
+name: Qualify shared directory names after cache reclamation
 on:
   workflow_dispatch: null
 permissions:
