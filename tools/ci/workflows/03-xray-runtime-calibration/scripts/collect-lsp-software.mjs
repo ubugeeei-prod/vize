@@ -13,8 +13,9 @@ const capture=(cmd,args)=>{const r=spawnSync(cmd,args,{encoding:'utf8',timeout:6
 const source=capture('git',['rev-parse','HEAD']);
 assert.equal(source,'6d360b2f024d3a22d153973e9bbb3e13970d99d6');
 const perf=process.env.PERF_BIN;assert(perf&&fs.existsSync(perf));
+const callGraph='dwarf,65528';
 const server=fs.realpathSync('target/ci-opt/vize');
-const identity={source,workflowHead:process.env.GITHUB_SHA,node:process.version,recipe:{profile:'ci-opt',instrumentation:'no Rust profiling feature; frame pointers and line tables enabled; unstripped',rustflags:process.env.RUSTFLAGS,event:'cpu-clock',frequency:99,callGraph:'dwarf,8192',cpus:'0-7'},binary:{path:server,sha256:hash(server),bytes:fs.statSync(server).size},facts:{rustc:capture('rustc',['-Vv']),cargo:capture('cargo',['-Vv']),kernel:capture('uname',['-a']),libc:capture('getconf',['GNU_LIBC_VERSION']),pageBytes:capture('getconf',['PAGESIZE']),clockTicks:capture('getconf',['CLK_TCK']),cpu:capture('lscpu',['--json']),perf:capture(perf,['--version'])},controls:[],scope:['Diagnostic CPU attribution, not shipping performance or before/after speedup','Includes outer Node observer; its samples are labelled observer (node)','60 seconds without input does not establish quiescent idle','All observed functions retained, not exhaustive Rust source function coverage','No PMU cycle/instruction/cache counter claims']};
+const identity={source,workflowHead:process.env.GITHUB_SHA,node:process.version,recipe:{profile:'ci-opt',instrumentation:'no Rust profiling feature; frame pointers and line tables enabled; unstripped',rustflags:process.env.RUSTFLAGS,event:'cpu-clock',frequency:99,callGraph,cpus:'0-7'},binary:{path:server,sha256:hash(server),bytes:fs.statSync(server).size},facts:{rustc:capture('rustc',['-Vv']),cargo:capture('cargo',['-Vv']),kernel:capture('uname',['-a']),libc:capture('getconf',['GNU_LIBC_VERSION']),pageBytes:capture('getconf',['PAGESIZE']),clockTicks:capture('getconf',['CLK_TCK']),cpu:capture('lscpu',['--json']),perf:capture(perf,['--version'])},controls:[],scope:['Diagnostic CPU attribution, not shipping performance or before/after speedup','Includes outer Node observer; its samples are labelled observer (node)','60 seconds without input does not establish quiescent idle','All observed functions retained, not exhaustive Rust source function coverage','No PMU cycle/instruction/cache counter claims']};
 const save=()=>fs.writeFileSync(path.join(out,'identity.json'),JSON.stringify(identity,null,2)+'\n');save();
 assert(identity.facts.rustc.startsWith('rustc 1.100.0 '));
 fs.copyFileSync(server,path.join(out,'vize-symbols'));
@@ -44,7 +45,7 @@ function run(label,command,args){
   // perf's default build-id post-pass resolves callchains and can repeatedly
   // invoke addr2line on Rust DWARF. Sampling needs neither that pass nor its
   // shared cache; actual images are hashed above and decoded with --no-inline.
-  const result=spawnSync(perf,['record','--no-buildid','--no-buildid-cache','-e','cpu-clock','-F','99','--call-graph','dwarf,8192','--inherit','-o',data,'--','taskset','-c',label==='lsp'?'0-7':'0',command,...args],{cwd,env,encoding:'utf8',timeout:600_000,maxBuffer:32*1024*1024});
+  const result=spawnSync(perf,['record','--no-buildid','--no-buildid-cache','-e','cpu-clock','-F','99','--call-graph',callGraph,'--inherit','-o',data,'--','taskset','-c',label==='lsp'?'0-7':'0',command,...args],{cwd,env,encoding:'utf8',timeout:600_000,maxBuffer:32*1024*1024});
   fs.writeFileSync(path.join(out,label+'.stdout'),result.stdout??'');fs.writeFileSync(path.join(out,label+'.stderr'),result.stderr??'');
   identity.recordings.push({label,startedUtc,finishedUtc:new Date().toISOString(),elapsedMs:performance.now()-started,status:result.status,signal:result.signal,error:result.error?.message});save();
   for(const name of perfMaps())if(!initialMaps.has(name)&&fs.existsSync(path.join('/tmp',name)))fs.copyFileSync(path.join('/tmp',name),path.join(out,name+'.txt'));
