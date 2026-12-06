@@ -24,6 +24,13 @@ enum Syntax {
     String(std::string::String, std::string::String),
     Boolean(bool, std::string::String),
     Null(std::string::String),
+    RegExp(
+        std::string::String,
+        u8,
+        Option<std::string::String>,
+        bool,
+        std::string::String,
+    ),
     Parentheses(std::boxed::Box<Syntax>),
     Unary(&'static str, std::boxed::Box<Syntax>),
     StaticMember(
@@ -89,6 +96,13 @@ fn fingerprint(original: &RetainedExpression<'_>, expression: &Expression<'_>) -
             bigint.base,
             bigint.value.as_str().to_owned(),
             bigint.raw.as_ref().map(|raw| raw.as_str().to_owned()),
+            spelling,
+        ),
+        Expression::RegExpLiteral(literal) => Syntax::RegExp(
+            literal.regex.pattern.text.as_str().to_owned(),
+            literal.regex.flags.bits(),
+            literal.raw.as_ref().map(|raw| raw.as_str().to_owned()),
+            literal.regex.pattern.pattern.is_some(),
             spelling,
         ),
         Expression::StringLiteral(string) => {

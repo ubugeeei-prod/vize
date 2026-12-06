@@ -15,7 +15,7 @@ fn spread_or_unsupported_array_descendants_refuse_the_complete_selected_document
         ("[,a,...b]", false),
         ("[a,...b,c]", false),
         ("[a,fn(...b)]", false),
-        ("[a,/x/]", false),
+        ("[a,new X]", false),
         ("[a,tag`x`]", false),
         ("[a,()=>b]", false),
         ("[a,function(){}]", false),

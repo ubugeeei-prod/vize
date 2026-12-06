@@ -14,6 +14,13 @@ use super::{bigint::BigIntFingerprint, format, operands, selected};
 pub(super) enum Syntax {
     Atom(&'static str, std::string::String, std::string::String),
     BigInt(BigIntFingerprint),
+    RegExp(
+        std::string::String,
+        u8,
+        Option<std::string::String>,
+        bool,
+        std::string::String,
+    ),
     Parentheses(std::boxed::Box<Syntax>),
     Unary(&'static str, std::boxed::Box<Syntax>),
     StaticMember(
@@ -81,6 +88,13 @@ pub(super) fn fingerprint(
         Expression::NumericLiteral(number) => {
             Syntax::Atom("number", number.value.to_bits().to_string(), spelling)
         }
+        Expression::RegExpLiteral(literal) => Syntax::RegExp(
+            literal.regex.pattern.text.as_str().to_owned(),
+            literal.regex.flags.bits(),
+            literal.raw.as_ref().map(|raw| raw.as_str().to_owned()),
+            literal.regex.pattern.pattern.is_some(),
+            spelling,
+        ),
         Expression::StringLiteral(string) => {
             Syntax::Atom("string", string.value.as_str().to_owned(), spelling)
         }
