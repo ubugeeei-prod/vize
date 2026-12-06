@@ -1,7 +1,7 @@
 import hashlib,json,os,pathlib,shutil,subprocess,statistics
 root=pathlib.Path(os.environ['RUNNER_TEMP'])/'directory-pair';root.mkdir();root=root.resolve()
 driver=pathlib.Path(os.environ['VIZE_CI_FILES']);harness=(driver/'directory-benchmark.rs').read_bytes()
-base='b08b19cd69e641605cdd50fd4c781eb31b5b7bdf';head='c40a42f1bc9cbaabb2fb2a7d125ff2c54ab0ef31'
+base='03b2e11bd547b14c7a75c51ad3cdf0cbb2c3af65';head='8d9342ff623c0145797c22bff2cfa1b31e6f9ebe'
 source='crates/vize_atelier_sfc/src/script/context/source_snapshot.rs'
 corpus=root/'corpus';corpus.mkdir();identity={'base':base,'head':head,'driver':os.environ['GITHUB_SHA'],'replica':os.environ['DIRECTORY_REPLICA'],'paddingDirectoryEntriesExcludeTenFixtureFiles':True,'harnessSha256':hashlib.sha256(harness).hexdigest(),'images':[],'scope':'Actual private probes, actual descriptor type worlds, and fixed-work standalone Rust CLI lint; no whole-LSP or npm-launcher speed claim','facts':{k:subprocess.check_output(v,text=True).strip() for k,v in {'rustc':['rustc','-Vv'],'kernel':['uname','-a'],'libc':['getconf','GNU_LIBC_VERSION'],'cpu':['lscpu','--json'],'clockTicks':['getconf','CLK_TCK'],'pageBytes':['getconf','PAGESIZE'],'cc':['cc','--version']}.items()}}
 def save(): (root/'identity.json').write_text(json.dumps(identity,indent=2)+'\n')
@@ -62,8 +62,8 @@ for pair in range(3):
 (root/'function-samples.json').write_text(json.dumps(all_rows,indent=2)+'\n')
 cli=[];packets={}
 for case,count,pattern in [('single-large-directory',10000,'Component00001.vue'),('flat-1000',1000,'*.vue'),('flat-10000',10000,'*.vue')]:
- for trial in range(7):
-  warm=trial==0
+ for trial in range(22):
+  warm=trial<2
   for label in (['base','head'] if trial%2==0 else ['head','base']):
    binary=images[(label,'build')];assert hashlib.sha256(binary.read_bytes()).hexdigest()==next(x['sha256'] for x in identity['images'] if x['side']==label and x['kind']=='build')
    d,out,err=observed(f'lint-{case}-{trial}-{label}',[str(binary),'lint','--no-config','--format','json',str(corpus/f'lint-{count}'/pattern)]);assert d['exitCode']==0
@@ -84,21 +84,21 @@ for case,count,pattern in [('single-large-directory',10000,'Component00001.vue')
 # of the index entry cap. Preserve every diagnostic byte on both revisions.
 for count in [16,256,700,1024,2000,4000,4096,10000]:
  case=f'eight-type-imports-{count}'
- for trial in range(7):
+ for trial in range(22):
   for label in (['base','head'] if trial%2==0 else ['head','base']):
    binary=images[(label,'build')];assert hashlib.sha256(binary.read_bytes()).hexdigest()==next(x['sha256'] for x in identity['images'] if x['side']==label and x['kind']=='build')
    d,out,err=observed(f'lint-{case}-{trial}-{label}',[str(binary),'lint','--no-config','--format','json',str(corpus/f'entries-{count}'/'Host.vue')]);assert d['exitCode']==0
    packet=json.loads(out);assert len(packet)==1 and packet[0]['file']==str(corpus/f'entries-{count}'/'Host.vue') and packet[0]['errorCount']==0
    undefined=[m for m in packet[0]['messages'] if m['ruleId']=='vue/no-undefined-refs'];assert len(undefined)==1 and undefined[0]['severity']==1 and 'directoryProbeMissing' in undefined[0]['message']
    body=out+b'\nSTDERR\n'+err;assert case not in packets or packets[case]==body;packets[case]=body
-   cli.append({'side':label,'case':case,'directoryEntries':count+10,'matchedFiles':1,'trial':trial,'warmup':trial==0,'observation':d,'stdoutSha256':hashlib.sha256(out).hexdigest(),'stderrSha256':hashlib.sha256(err).hexdigest()})
+   cli.append({'side':label,'case':case,'directoryEntries':count+10,'matchedFiles':1,'trial':trial,'warmup':trial<2,'observation':d,'stdoutSha256':hashlib.sha256(out).hexdigest(),'stderrSha256':hashlib.sha256(err).hexdigest()})
 # Normal shipping CLI source builds: preserve the entire emitted JavaScript.
 # All original function/lint observations stay intact; validation is untimed.
 import re
 build_samples=[];build_packets={};output=root/'compiled-output'
 for count in [16,256,700,1024,2000,4000,4096,10000]:
  case=f'eight-type-imports-build-{count}'
- for trial in range(7):
+ for trial in range(22):
   for label in (['base','head'] if trial%2==0 else ['head','base']):
    binary=images[(label,'build')];assert hashlib.sha256(binary.read_bytes()).hexdigest()==next(x['sha256'] for x in identity['images'] if x['side']==label and x['kind']=='build')
    if output.exists():shutil.rmtree(output)
@@ -112,7 +112,18 @@ for count in [16,256,700,1024,2000,4000,4096,10000]:
    clean,matches=re.subn(r'(?m)(^✓ 1 file compiled in )\d+\.\d{4}s$',r'\1<elapsed>s',clean);assert matches==1,clean
    packet={'codeSha256':hashlib.sha256(code).hexdigest(),'codeBytes':len(code),'stdout':out.decode(),'stderrExceptElapsedSummary':clean}
    assert case not in build_packets or build_packets[case]==packet;build_packets[case]=packet
-   build_samples.append({'case':case,'directoryEntries':count+10,'side':label,'trial':trial,'warmup':trial==0,'observation':d,'stdoutSha256':hashlib.sha256(out).hexdigest(),'stderrSha256':hashlib.sha256(err).hexdigest(),'packet':packet})
+   build_samples.append({'case':case,'directoryEntries':count+10,'side':label,'trial':trial,'warmup':trial<2,'observation':d,'stdoutSha256':hashlib.sha256(out).hexdigest(),'stderrSha256':hashlib.sha256(err).hexdigest(),'packet':packet})
 (root/'build-samples.json').write_text(json.dumps(build_samples,indent=2)+'\n');identity['buildNormalSamples']=sum(not r['warmup'] for r in build_samples);identity['buildWarmupSamples']=sum(r['warmup'] for r in build_samples);identity['completeBuildPacketCases']=len(build_packets);save()
+
+startup=[];startup_packets={}
+for flag in ['--version','--help']:
+ for trial in range(22):
+  for label in (['base','head'] if trial%2==0 else ['head','base']):
+   binary=images[(label,'build')]
+   prefix=f'startup-{flag.removeprefix("--")}-{trial}-{label}'
+   d,out,err=observed(prefix,[str(binary),flag]);assert d['exitCode']==0 and out
+   packet=(out,err);assert flag not in startup_packets or startup_packets[flag]==packet;startup_packets[flag]=packet
+   startup.append({'side':label,'flag':flag,'trial':trial,'warmup':trial<2,'observation':d,'stdoutSha256':hashlib.sha256(out).hexdigest(),'stderrSha256':hashlib.sha256(err).hexdigest()})
+(root/'startup-samples.json').write_text(json.dumps(startup,indent=2)+'\n');identity['startupNormalSamples']=sum(not r['warmup'] for r in startup);identity['startupWarmupSamples']=sum(r['warmup'] for r in startup);save()
 
 (root/'function-samples.json').write_text(json.dumps(all_rows,indent=2)+'\n');(root/'cli-samples.json').write_text(json.dumps(cli,indent=2)+'\n');identity['complete']=True;identity['functionSamples']=len(all_rows);identity['worldOracleCohorts']=len(goldens);identity['cliSamples']=len(cli);identity['warmupCliSamples']=sum(x['warmup'] for x in cli);save();print(json.dumps({'root':str(root),'functionSamples':len(all_rows),'worldOracles':len(goldens),'cliSamples':len(cli),'allPacketsIdentical':True}))

@@ -1,7 +1,7 @@
 import "../../lib/Actions.pkl" as ci
 
 // Diagnostic-only override. Never merge into main.
-name = "Measure shared Linux directory names"
+name = "Measure shared names with startup controls"
 `run-name` = "${{ inputs.public_version && format('Public mapper consumers {0}', inputs.public_version) || 'Merged actual type worlds and complete CLI products' }}"
 on {
   workflow_dispatch {
@@ -39,7 +39,7 @@ jobs {
       ci.workspaceVp()
       ci.command("Install the identical locked dependency graph", "vp install --frozen-lockfile --prefer-offline")
       new Dynamic { uses = ci.setupRust; with { toolchain = "1.100.0" } }
-      new Dynamic { uses = "./.github/actions/setup-rust-sticky-cache"; with { key = "directory-shared-names-pair-${{ matrix.replica }}"; `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}" } }
+      new Dynamic { uses = "./.github/actions/setup-rust-sticky-cache"; with { key = "directory-shared-v2-pair-${{ matrix.replica }}"; `cache-key-suffix` = "${{ runner.os }}-${{ runner.arch }}" } }
       ci.command("Build isolated source pairs and measure actual work", ci.workflowScript("directory-pair.sh"))
       new Dynamic {
         uses = ci.uploadArtifact
