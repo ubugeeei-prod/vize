@@ -6,8 +6,8 @@ use oxc_allocator::Allocator;
 use oxc_codegen::{Codegen, CodegenOptions, IndentChar};
 use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
-use oxc_span::SourceType;
-use oxc_transformer::{JsxOptions, TransformOptions, Transformer, TypeScriptOptions};
+use oxc_span::{GetSpan, SourceType};
+use oxc_transformer::{JsxOptions, JsxRuntime, TransformOptions, Transformer, TypeScriptOptions};
 use vize_carton::{String, ToCompactString, profile};
 
 use crate::module_map::{Runs, reprint_points};
@@ -30,6 +30,23 @@ pub(crate) fn transform_script_to_js(code: &str, source_type: SourceType) -> Str
 pub(crate) fn transform_script_to_js_traced(code: &str, source_type: SourceType) -> (String, Runs) {
     let (js, runs) = strip_typescript(code, source_type, true);
     (js, runs.unwrap_or_else(|| Runs::identity(code.len())))
+}
+
+/// Transform TSX to JavaScript through JSX's automatic runtime, stripping
+/// TypeScript types in the same pass. `import_source` names the package whose
+/// `jsx-runtime` submodule the caller arranges to resolve. The package must
+/// also expose a compatible `createElement` at its root: the automatic runtime
+/// falls back to that import when an explicit key follows a spread prop.
+/// Leading file-level JSX pragmas cannot override this caller-selected
+/// runtime.
+pub fn transform_tsx_to_automatic_js(code: &str, import_source: &str) -> String {
+    let jsx = JsxOptions {
+        runtime: JsxRuntime::Automatic,
+        import_source: Some(import_source.into()),
+        throw_if_namespace: false,
+        ..JsxOptions::default()
+    };
+    strip_typescript_with_jsx(code, SourceType::tsx().with_module(true), false, Some(jsx)).0
 }
 
 /// Print `program` as JavaScript indented by two spaces, plus the printed
@@ -64,17 +81,29 @@ pub(super) fn print_javascript(
 /// `trace` is set and the code was re-printed, its provenance in `code`.
 /// `None` provenance means `code` came back unchanged.
 fn strip_typescript(code: &str, source_type: SourceType, trace: bool) -> (String, Option<Runs>) {
+    strip_typescript_with_jsx(code, source_type, trace, None)
+}
+
+fn strip_typescript_with_jsx(
+    code: &str,
+    source_type: SourceType,
+    trace: bool,
+    jsx_override: Option<JsxOptions>,
+) -> (String, Option<Runs>) {
     let allocator = Allocator::default();
     // `lang="tsx"` output keeps its JSX for the bundler's JSX plugin.
     let parse_result = profile!(
         "atelier.script.ts.parse",
         crate::script::parse_script_block(&allocator, code, source_type)
     );
-    let jsx = if parse_result.program.source_type.is_jsx() {
-        JsxOptions::disable()
-    } else {
-        JsxOptions::default()
-    };
+    let has_explicit_jsx = jsx_override.is_some();
+    let jsx = jsx_override.unwrap_or_else(|| {
+        if parse_result.program.source_type.is_jsx() {
+            JsxOptions::disable()
+        } else {
+            JsxOptions::default()
+        }
+    });
 
     if !parse_result.diagnostics.is_empty() {
         // If parsing fails, return original code
@@ -111,11 +140,21 @@ fn strip_typescript(code: &str, source_type: SourceType, trace: bool) -> (String
         jsx,
         ..Default::default()
     };
+    let pragma_scan_source = if has_explicit_jsx {
+        source_without_leading_jsx_pragmas(&allocator, &program)
+    } else {
+        None
+    };
+    let original_source_text = program.source_text;
+    if let Some(scan_source) = pragma_scan_source {
+        program.source_text = scan_source;
+    }
     let ret = profile!(
         "atelier.script.ts.transform",
         Transformer::new(&allocator, std::path::Path::new(""), &transform_options)
             .build_with_scoping(scoping, &mut program)
     );
+    program.source_text = original_source_text;
 
     if !ret.diagnostics.is_empty() {
         // If transformation fails, return original code
@@ -127,6 +166,51 @@ fn strip_typescript(code: &str, source_type: SourceType, trace: bool) -> (String
         "atelier.script.ts.codegen",
         print_javascript(&program, code, trace)
     )
+}
+
+/// Return a copy of the source in which leading comments containing `@jsx`
+/// are blanked out. The copy has exactly the same byte length and newline
+/// positions as the original, so every AST span still reads the same source
+/// text outside those comments. Oxc scans leading comments for file-level JSX
+/// pragmas before transforming; giving it this copy keeps those pragmas from
+/// replacing the caller's explicitly selected runtime. The AST itself keeps
+/// the original comments, and the original source text is restored before
+/// code generation, so comments are printed normally.
+fn source_without_leading_jsx_pragmas<'a>(
+    allocator: &'a Allocator,
+    program: &oxc_ast::ast::Program<'a>,
+) -> Option<&'a str> {
+    let first_statement = program.body.first()?;
+    let first_statement_start = first_statement.span().start;
+    let pragma_spans = program
+        .comments
+        .iter()
+        .take_while(|comment| comment.span.start < first_statement_start)
+        .filter(|comment| {
+            comment
+                .content_span()
+                .source_text(program.source_text)
+                .contains("@jsx")
+        })
+        .map(|comment| comment.span)
+        .collect::<std::vec::Vec<_>>();
+    if pragma_spans.is_empty() {
+        return None;
+    }
+
+    let mut scan_source = program.source_text.as_bytes().to_vec();
+    for span in pragma_spans {
+        let start = usize::try_from(span.start).ok()?;
+        let end = usize::try_from(span.end).ok()?;
+        let comment_bytes = scan_source.get_mut(start..end)?;
+        for byte in comment_bytes {
+            if !matches!(*byte, b'\n' | b'\r') {
+                *byte = b' ';
+            }
+        }
+    }
+    let scan_source = std::str::from_utf8(&scan_source).ok()?;
+    Some(allocator.alloc_str(scan_source))
 }
 
 /// Report whether `code` already parses as plain ECMAScript.
