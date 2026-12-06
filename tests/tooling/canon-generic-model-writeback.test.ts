@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import {
   check,
@@ -11,11 +10,27 @@ import {
 } from "./support/upstream/vue-language-tools.ts";
 import { vueTscDiagnostics } from "./support/vue-tsc-oracle.ts";
 
-const fixture = fileURLToPath(
-  new URL("../_fixtures/differential/typechecker/generic-model-writeback-14523/", import.meta.url),
+const originalChild = fs.readFileSync(
+  new URL(
+    "../_fixtures/differential/typechecker/generic-model-writeback-14523/Comp.vue.txt",
+    import.meta.url,
+  ),
+  "utf8",
 );
-const originalChild = fs.readFileSync(path.join(fixture, "Comp.vue.txt"), "utf8");
-const originalApp = fs.readFileSync(path.join(fixture, "App.vue.txt"), "utf8");
+const originalApp = fs.readFileSync(
+  new URL(
+    "../_fixtures/differential/typechecker/generic-model-writeback-14523/App.vue.txt",
+    import.meta.url,
+  ),
+  "utf8",
+);
+const fixedEmits = fs.readFileSync(
+  new URL(
+    "../_fixtures/differential/typechecker/generic-model-writeback-14523/emits.ts.txt",
+    import.meta.url,
+  ),
+  "utf8",
+);
 
 for (const [name, defaulted, widened, otherProp, strict, count] of [
   ["defaulted", true, false, false, true, 0],
@@ -36,7 +51,7 @@ for (const [name, defaulted, widened, otherProp, strict, count] of [
         child = child
           .replace("defineProps", "import type { Emits } from './emits';\ndefineProps")
           .replace("defineEmits<{ 'update:modelValue': [value: T] }>()", "defineEmits<Emits>()");
-        fs.copyFileSync(path.join(fixture, "emits.ts.txt"), path.join(directory, "emits.ts"));
+        fs.writeFileSync(path.join(directory, "emits.ts"), fixedEmits);
       }
       let app = originalApp;
       if (otherProp) {
