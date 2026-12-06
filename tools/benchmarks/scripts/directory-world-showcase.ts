@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { format } from "oxfmt";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 type Row = { id: string; en: string; ja: string; ratios: number[] };
@@ -91,15 +92,15 @@ for (const language of ["en", "ja"] as const) {
   const section = `<!-- benchmark:directory-worlds:start -->\n\n${text.join("\n\n")}\n\n<!-- benchmark:directory-worlds:end -->`;
   const marker =
     /<!-- benchmark:directory-worlds:start -->[\s\S]*?<!-- benchmark:directory-worlds:end -->/u;
-  writeFileSync(
-    path,
-    marker.test(source)
-      ? source.replace(marker, section)
-      : source.replace(
-          "<!-- benchmark:environment:end -->",
-          `<!-- benchmark:environment:end -->\n\n${section}`,
-        ),
-  );
+  const updated = marker.test(source)
+    ? source.replace(marker, section)
+    : source.replace(
+        "<!-- benchmark:environment:end -->",
+        `<!-- benchmark:environment:end -->\n\n${section}`,
+      );
+  const formatted = await format(path, updated);
+  assert.equal(formatted.errors.length, 0, `format ${path}`);
+  writeFileSync(path, formatted.code);
 }
 for (const language of ["en", "ja"] as const) {
   for (const mobile of [false, true]) {
