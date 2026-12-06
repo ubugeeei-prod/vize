@@ -123,30 +123,95 @@ test("mixed changes preserve every actual product closure", () => {
   }
 });
 
-test("Void's dedicated gate retains real native, CLI, SSR, HMR and tooling execution", () => {
-  const workflow = parse(readFileSync(join(root, ".github/workflows/08-void.yml"), "utf8"));
+type RunStep = { run?: string; if?: unknown; "continue-on-error"?: unknown };
+type VoidWorkflow = {
+  on: Record<string, { paths?: string[] }>;
+  jobs: Record<string, { "continue-on-error"?: unknown; steps: RunStep[] }>;
+};
+const commandText = (value: unknown) =>
+  typeof value === "string" ? value.trim().replace(/\s+/gu, " ") : "";
+const requiredVoidCommands = [
+  "vp run --no-cache --filter './npm/native' build:debug",
+  "cargo build --profile ci -p vize",
+  "npm ci --no-audit --no-fund",
+];
+
+function assertDedicatedVoidGate(workflow: VoidWorkflow) {
   for (const event of ["pull_request", "push"])
-    assert.ok(workflow.on[event].paths.includes("tools/support/compat/void/**"));
+    assert.ok(workflow.on[event]?.paths?.includes("tools/support/compat/void/**"));
   assert.ok(Object.hasOwn(workflow.on, "workflow_dispatch"));
   const job = workflow.jobs["void-vue"];
+  assert.ok(job);
   assert.notEqual(job["continue-on-error"], true);
-  for (const command of [
-    "vp run --no-cache --filter './npm/native' build:debug",
-    "cargo build --profile ci -p vize",
-    "npm ci --no-audit --no-fund",
-  ])
+  for (const command of requiredVoidCommands)
     assert.ok(
       job.steps.some(
-        (step: { run?: string; "continue-on-error"?: boolean }) =>
-          step.run === command && step["continue-on-error"] !== true,
+        (step) =>
+          commandText(step.run) === command &&
+          step.if === undefined &&
+          step["continue-on-error"] !== true,
       ),
       command,
     );
-  const verify = job.steps.find((step: { run?: string }) =>
-    step.run?.startsWith("vp env exec node tools/support/compat/void/void-vue-build.ts "),
+  const verify = job.steps.find((step) =>
+    commandText(step.run).startsWith(
+      "vp env exec node tools/support/compat/void/void-vue-build.ts ",
+    ),
   );
-  assert.ok(verify && !verify.if && verify["continue-on-error"] !== true);
-  assert.ok(verify.run.endsWith("target/ci/vize"));
+  assert.ok(verify && verify.if === undefined && verify["continue-on-error"] !== true);
+  assert.ok(commandText(verify.run).endsWith("target/ci/vize"));
+}
+
+test("Void's dedicated gate retains real native, CLI, SSR, HMR and tooling execution", () => {
+  const original: VoidWorkflow = parse(
+    readFileSync(join(root, ".github/workflows/08-void.yml"), "utf8"),
+  );
+  assertDedicatedVoidGate(original);
+  const formatted = structuredClone(original);
+  for (const step of formatted.jobs["void-vue"]!.steps)
+    if (step.run) step.run = `  ${step.run.replaceAll(" ", "  ")}\n`;
+  assertDedicatedVoidGate(formatted);
+
+  for (const command of requiredVoidCommands) {
+    for (const mutation of [
+      "missing",
+      "conditional",
+      "conditional-false",
+      "ignored-failure",
+      "masked-failure",
+    ]) {
+      const changed = structuredClone(original);
+      const step = changed.jobs["void-vue"]!.steps.find(
+        (step) => commandText(step.run) === command,
+      )!;
+      if (mutation === "missing") delete step.run;
+      if (mutation === "conditional") step.if = "false";
+      if (mutation === "conditional-false") step.if = false;
+      if (mutation === "ignored-failure") step["continue-on-error"] = true;
+      if (mutation === "masked-failure") step.run += " || true";
+      assert.throws(() => assertDedicatedVoidGate(changed), `${command}: ${mutation}`);
+    }
+  }
+  for (const mutation of [
+    "missing-cli",
+    "conditional",
+    "conditional-false",
+    "ignored-failure",
+    "masked-failure",
+  ]) {
+    const changed = structuredClone(original);
+    const step = changed.jobs["void-vue"]!.steps.find((step) =>
+      commandText(step.run).startsWith(
+        "vp env exec node tools/support/compat/void/void-vue-build.ts ",
+      ),
+    )!;
+    if (mutation === "missing-cli") step.run = step.run!.replace(" target/ci/vize", "");
+    if (mutation === "conditional") step.if = "false";
+    if (mutation === "conditional-false") step.if = false;
+    if (mutation === "ignored-failure") step["continue-on-error"] = true;
+    if (mutation === "masked-failure") step.run += " || true";
+    assert.throws(() => assertDedicatedVoidGate(changed), mutation);
+  }
 });
 
 test("Void helper imports only Node builtins and retains the real process regression", () => {
