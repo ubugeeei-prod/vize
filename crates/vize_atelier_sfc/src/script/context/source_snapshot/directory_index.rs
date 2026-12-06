@@ -14,8 +14,9 @@
 //! short-lived type world often probes only its own root, and an editor's
 //! lone transform probes a directory two or three times. Every snapshot on
 //! macOS (which respells names in their on-disk case) and Windows (which
-//! canonicalizes through a handle) lists a
-//! directory's regular files on its first probe.
+//! canonicalizes through a handle) lists a directory's regular files on its
+//! first probe. Linux gives directories with a large metadata size 64 probes
+//! before listing; size is a cost hint, never an entry count or file oracle.
 
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
@@ -35,6 +36,14 @@ const MAX_INDEXED_ENTRIES: usize = 4096;
 #[cfg(target_os = "linux")]
 const PROBES_BEFORE_LISTING: u32 = 4;
 
+/// Linux directory sizes are only a cost hint: long names and deleted entries
+/// can leave a large directory with few files. Give costly listings more
+/// probes to amortize, rather than permanently disabling their index.
+#[cfg(target_os = "linux")]
+const LARGE_DIRECTORY_BYTES: u64 = 256 * 1024;
+#[cfg(target_os = "linux")]
+const PROBES_BEFORE_LARGE_LISTING: u32 = 64;
+
 /// A directory spelling as this snapshot first resolved it.
 #[derive(Debug, Default)]
 pub(in crate::script::context) struct ProbedDirectory {
@@ -43,6 +52,8 @@ pub(in crate::script::context) struct ProbedDirectory {
     files: OnceLock<Option<FxHashSet<OsString>>>,
     #[cfg(target_os = "linux")]
     probes: std::sync::atomic::AtomicU32,
+    #[cfg(target_os = "linux")]
+    expensive: OnceLock<bool>,
 }
 
 /// What one probe of a name in a canonical directory proved.
@@ -90,12 +101,21 @@ impl ProbedDirectory {
             return files.as_ref();
         }
         #[cfg(target_os = "linux")]
-        if self
-            .probes
-            .fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-            < PROBES_BEFORE_LISTING
         {
-            return None;
+            let probes = self
+                .probes
+                .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            if probes < PROBES_BEFORE_LISTING {
+                return None;
+            }
+            if probes < PROBES_BEFORE_LARGE_LISTING
+                && *self.expensive.get_or_init(|| {
+                    std::fs::metadata(canonical)
+                        .is_ok_and(|metadata| metadata.len() > LARGE_DIRECTORY_BYTES)
+                })
+            {
+                return None;
+            }
         }
         self.files.get_or_init(|| Self::list(canonical)).as_ref()
     }
@@ -201,3 +221,7 @@ impl TypeSourceSnapshot {
         ))
     }
 }
+
+#[cfg(all(test, target_os = "linux"))]
+#[path = "directory_index/large_directory_tests.rs"]
+mod large_directory_tests;
