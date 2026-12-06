@@ -26,7 +26,7 @@ jobs {
         `if` = "${{ always() }}"
         with {
           name = "public-directory-pair-${{ github.run_id }}-${{ matrix.replica }}"
-          path = "${{ runner.temp }}/public-directory-pair/*.json\n${{ runner.temp }}/public-directory-pair/*.stdout\n${{ runner.temp }}/public-directory-pair/*.stderr\n${{ runner.temp }}/public-directory-pair/*.py\n${{ runner.temp }}/public-directory-pair/*.c"
+          path = "${{ runner.temp }}/public-directory-pair/*.json\n${{ runner.temp }}/public-directory-pair/*.stdout\n${{ runner.temp }}/public-directory-pair/*.stderr\n${{ runner.temp }}/public-directory-pair/*.py\n${{ runner.temp }}/public-directory-pair/*.js\n${{ runner.temp }}/public-directory-pair/*.c"
           `if-no-files-found` = "error"
           `retention-days` = 90
         }
@@ -47,7 +47,7 @@ jobs {
         `if` = "${{ always() }}"
         with {
           name = "public-directory-oracle-${{ github.run_id }}"
-          path = "${{ runner.temp }}/public-directory-pair/*.json\n${{ runner.temp }}/public-directory-pair/*.stdout\n${{ runner.temp }}/public-directory-pair/*.stderr\n${{ runner.temp }}/public-directory-pair/*.py\n${{ runner.temp }}/public-directory-pair/*.c"
+          path = "${{ runner.temp }}/public-directory-pair/*.json\n${{ runner.temp }}/public-directory-pair/*.stdout\n${{ runner.temp }}/public-directory-pair/*.stderr\n${{ runner.temp }}/public-directory-pair/*.py\n${{ runner.temp }}/public-directory-pair/*.js\n${{ runner.temp }}/public-directory-pair/*.c"
           `if-no-files-found` = "error"
           `retention-days` = 90
         }

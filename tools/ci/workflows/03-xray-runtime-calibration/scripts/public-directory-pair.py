@@ -1,10 +1,10 @@
 """Published standalone CLI processes; never mix these with source/function timings."""
-import hashlib,io,json,os,pathlib,re,statistics,subprocess,tarfile,time,urllib.request
+import hashlib,io,json,os,pathlib,re,shutil,statistics,subprocess,tarfile,time,urllib.request
 root=(pathlib.Path(os.environ['RUNNER_TEMP'])/'public-directory-pair').resolve();root.mkdir()
 driver=pathlib.Path(os.environ['VIZE_CI_FILES']);sha=lambda b:hashlib.sha256(b).hexdigest()
 calibrate=os.environ.get('PUBLIC_CALIBRATE_ONLY')=='true'
 versions={'base':'0.853.0'} if calibrate else {'base':'0.853.0','head':'0.854.0'}
-identity={'schema':'vize.publicDirectoryCliPair.v1','driver':os.environ['GITHUB_SHA'],'replica':os.environ['DIRECTORY_REPLICA'],'versions':versions,'complete':False,'scope':'Actual published GNU x64 standalone Rust lint processes on a warm filesystem, CPU0, Rayon1. Not whole-LSP, typechecker or mapper throughput. All normal observations retained, independent jobs not pooled.','images':[],'facts':{k:subprocess.check_output(v,text=True).strip() for k,v in {'kernel':['uname','-a'],'libc':['getconf','GNU_LIBC_VERSION'],'cpu':['lscpu','--json'],'cc':['cc','--version'],'pageBytes':['getconf','PAGESIZE']}.items()}}
+identity={'schema':'vize.publicDirectoryCliPair.v1','driver':os.environ['GITHUB_SHA'],'replica':os.environ['DIRECTORY_REPLICA'],'versions':versions,'complete':False,'scope':'Actual published GNU x64 standalone Rust lint/build processes on a warm filesystem, CPU0, Rayon1. Not whole-LSP, typechecker or mapper throughput. All normal observations retained, independent jobs not pooled.','images':[],'facts':{k:subprocess.check_output(v,text=True).strip() for k,v in {'kernel':['uname','-a'],'libc':['getconf','GNU_LIBC_VERSION'],'cpu':['lscpu','--json'],'cc':['cc','--version'],'pageBytes':['getconf','PAGESIZE']}.items()}}
 identity['harnessSha256']=sha(pathlib.Path(__file__).read_bytes());(root/'public-directory-pair.py').write_bytes(pathlib.Path(__file__).read_bytes())
 def save():(root/'identity.json').write_text(json.dumps(identity,indent=2)+'\n')
 def get(url,api=False):
@@ -46,6 +46,7 @@ for entries in [16,256,2000,4096,10000]:
  (folder/'Inline.vue').write_text('<script setup lang="ts">type Props={message:string};const p=defineProps<Props>();</script><template><div>{{p.message}}{{publicDirectoryMissing}}</div></template>\n')
  cases.append({'id':f'eight-imports-{entries}','paddingEntries':entries,'filename':'Host.vue'})
 cases.append({'id':'inline-10000','paddingEntries':10000,'filename':'Inline.vue'})
+cases=[{**case,'id':operation+'-'+case['id'],'operation':operation} for operation in ['lint','build'] for case in cases]
 manifest=[{'path':str(p.relative_to(corpus)),'bytes':p.stat().st_size,'sha256':sha(p.read_bytes())} for p in sorted(corpus.rglob('*')) if p.is_file()];(root/'input-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n');identity['inputManifestSha256']=sha((root/'input-manifest.json').read_bytes());identity['cases']=cases;identity['directoryMetadata']=[{'paddingEntries':n,'entries':len(list((corpus/f'entries-{n}').iterdir())),'stSize':(corpus/f'entries-{n}').stat().st_size,'filesystem':subprocess.check_output(['stat','-f','-c','%T:%S',str(corpus/f'entries-{n}')],text=True).strip()} for n in [16,256,2000,4096,10000]];save()
 observer=root/'command-rusage';source=(driver/'command-rusage.c').read_bytes();(root/'command-rusage.c').write_bytes(source);subprocess.run(['cc','-O2','-std=c11','-Wall','-Wextra','-Werror',str(driver/'command-rusage.c'),'-o',str(observer)],check=True);identity['observerSourceSha256']=sha(source);identity['observerImageSha256']=sha(observer.read_bytes());save()
 env=dict(os.environ,RAYON_NUM_THREADS='1',GOMAXPROCS='1',NO_COLOR='1')
@@ -56,16 +57,34 @@ def observed(label,argv):
  result=json.loads(paths[0].read_text());assert result['exitCode']==r.returncode and result['signal']==0
  return result,paths[1].read_bytes(),paths[2].read_bytes()
 busy,_,_=observed('control-cpu',[str(observer),'--control-cpu']);blocked,_,_=observed('control-sleep',[str(observer),'--control-sleep']);memory,_,_=observed('control-memory',[str(observer),'--control-memory']);assert busy['userCpuUs']+busy['systemCpuUs']>=18000 and blocked['wallNs']>=18000000 and blocked['userCpuUs']+blocked['systemCpuUs']<7000 and memory['maxRssKiB']>=7000
-if calibrate:
- identity['schema']='vize.publicDirectoryCliOracle.v1';identity['scope']='Published 0.853.0 input/diagnostic protocol calibration only; no performance comparison';identity['oracles']=[];save()
- for case in cases:
-  path=corpus/f"entries-{case['paddingEntries']}"/case['filename']
-  result,out,err=observed('oracle-'+case['id'],[str(images['base']),'lint','--no-config','--format','json',str(path)])
-  assert result['exitCode']==0
+output=root/'compiled-output'
+def command(case,side):
+ path=corpus/f"entries-{case['paddingEntries']}"/case['filename']
+ if case['operation']=='build':
+  if output.exists():shutil.rmtree(output)
+  return [str(images[side]),'build','--no-config','--threads','1','--output',str(output),str(path)]
+ return [str(images[side]),'lint','--no-config','--format','json',str(path)]
+def packet(case,label,result,out,err):
+ assert result['exitCode']==0
+ path=corpus/f"entries-{case['paddingEntries']}"/case['filename']
+ if case['operation']=='lint':
   file,=json.loads(out);assert file['file']==str(path) and file['errorCount']==0
   planted=[m for m in file['messages'] if m['ruleId']=='vue/no-undefined-refs' and 'publicDirectoryMissing' in m['message']];assert len(planted)==1 and planted[0]['severity']==1
   assert file['warningCount']==sum(m['severity']==1 for m in file['messages'])
-  identity['oracles'].append({'case':case,'stdoutSha256':sha(out),'stderrSha256':sha(err),'diagnostics':file});save()
+  return {'operation':'lint','stdout':out.decode(),'stderr':err.decode()}
+ name=path.with_suffix('.js').name;assert sorted(p.name for p in output.iterdir())==[name]
+ code=(output/name).read_bytes();assert len(code)>100
+ if case['filename']=='Host.vue':assert all(re.search(rb'\b'+f'p{i}'.encode()+rb'\b',code) for i in range(8)),code.decode()
+ else:assert b'message' in code
+ (root/(label+'-output.js')).write_bytes(code)
+ clean=re.sub(r'\x1b\[[0-?]*[ -/]*[@-~]','',err.decode())
+ clean,count=re.subn(r'(?m)(^✓ 1 file compiled in )\d+\.\d{4}s$',r'\1<elapsed>s',clean);assert count==1,clean
+ return {'operation':'build','codeSha256':sha(code),'codeBytes':len(code),'outputFile':name,'stdout':out.decode(),'stderrExceptElapsedSummary':clean}
+if calibrate:
+ identity['schema']='vize.publicDirectoryCliOracle.v1';identity['scope']='Published 0.853.0 input/diagnostic/compiled-prop calibration only; no performance comparison';identity['oracles']=[];save()
+ for case in cases:
+  label='oracle-'+case['id'];result,out,err=observed(label,command(case,'base'));product=packet(case,label,result,out,err)
+  identity['oracles'].append({'case':case,'stdoutSha256':sha(out),'stderrSha256':sha(err),'packet':product});save()
  identity['complete']=True;save();print(json.dumps({'complete':True,'oracles':len(identity['oracles']),'scope':identity['scope']}));raise SystemExit(0)
 rows=[];packets={}
 for case in cases:
@@ -74,11 +93,8 @@ for case in cases:
   order=['base','head'] if (trial+int(identity['replica']))%2==0 else ['head','base']
   for side in order:
    binary=images[side];assert sha(binary.read_bytes())==next(image['binarySha256'] for image in identity['images'] if image['side']==side)
-   path=corpus/f"entries-{case['paddingEntries']}"/case['filename'];label=f"lint-{case['id']}-{trial}-{side}"
-   result,out,err=observed(label,[str(binary),'lint','--no-config','--format','json',str(path)]);assert result['exitCode']==0
-   diagnostics=json.loads(out);file,=diagnostics;assert file['file']==str(path) and file['errorCount']==0
-   planted=[m for m in file['messages'] if m['ruleId']=='vue/no-undefined-refs' and 'publicDirectoryMissing' in m['message']];assert len(planted)==1 and planted[0]['severity']==1
-   assert file['warningCount']==sum(m['severity']==1 for m in file['messages'])
-   packet=(out,err);assert case['id'] not in packets or packets[case['id']]==packet;packets[case['id']]=packet
-   rows.append({'case':case['id'],'side':side,'trial':trial,'warmup':warmup,'observation':result,'stdoutSha256':sha(out),'stderrSha256':sha(err)})
+   label=f"run-{case['id']}-{trial}-{side}";argv=command(case,side)
+   result,out,err=observed(label,argv);product=packet(case,label,result,out,err)
+   assert case['id'] not in packets or packets[case['id']]==product;packets[case['id']]=product
+   rows.append({'case':case['id'],'operation':case['operation'],'side':side,'trial':trial,'warmup':warmup,'observation':result,'stdoutSha256':sha(out),'stderrSha256':sha(err),'packet':product})
 (root/'samples.json').write_text(json.dumps(rows,indent=2)+'\n');identity['normalSamples']=sum(not r['warmup'] for r in rows);identity['warmupSamples']=sum(r['warmup'] for r in rows);identity['complete']=True;save();print(json.dumps({'complete':True,'normalSamples':identity['normalSamples'],'warmupSamples':identity['warmupSamples'],'identicalCompletePacketCases':len(packets)}))

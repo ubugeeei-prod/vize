@@ -52,6 +52,7 @@ jobs:
             ${{ runner.temp }}/public-directory-pair/*.stdout
             ${{ runner.temp }}/public-directory-pair/*.stderr
             ${{ runner.temp }}/public-directory-pair/*.py
+            ${{ runner.temp }}/public-directory-pair/*.js
             ${{ runner.temp }}/public-directory-pair/*.c
           if-no-files-found: error
           retention-days: 90
@@ -89,6 +90,7 @@ jobs:
             ${{ runner.temp }}/public-directory-pair/*.stdout
             ${{ runner.temp }}/public-directory-pair/*.stderr
             ${{ runner.temp }}/public-directory-pair/*.py
+            ${{ runner.temp }}/public-directory-pair/*.js
             ${{ runner.temp }}/public-directory-pair/*.c
           if-no-files-found: error
           retention-days: 90
