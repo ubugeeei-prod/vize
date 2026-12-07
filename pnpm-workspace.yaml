@@ -30,8 +30,9 @@ packages:
   - "crates/vize_patina/tests/fixtures/unsafe-template-binding/reports-8752-8755"
 
 minimumReleaseAgeExclude:
-  - hono@4.13.16
-  - '@vizejs/native-*'
+  - "hono@4.13.16"
+  # First-party native binaries are published by our own release; any version.
+  - "@vizejs/native-*"
 
 patchedDependencies:
   "@ox-content/vite-plugin@3.8.2": "patches/@ox-content__vite-plugin@3.8.2.patch"
