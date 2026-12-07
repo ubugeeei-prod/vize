@@ -1,0 +1,146 @@
+{
+  "status": "unadopted: identified and corrected invalid fixed-array dirent borrow; all earlier native prototype measurements are historical and inadmissible for adoption; corrected-source Miri, sanitizer and GNU release comparisons running",
+  "base": "b08b19cd69e641605cdd50fd4c781eb31b5b7bdf",
+  "head": "c40a42f1bc9cbaabb2fb2a7d125ff2c54ab0ef31",
+  "branch": "perf/linux-directory-shared-name-pool-20261207",
+  "hypothesis": "Direct readdir staging and exact shared OsStr keys reduce observed libc allocation and rehash work, including layouts below the metadata hint",
+  "requiredWorkRemaining": [
+    "normal and address-sanitized real-filesystem tests on Actions",
+    "independent paired Blacksmith comparisons with small, dense, long-name and all existing complete product oracles",
+    "source review and adoption decision; no performance claim before evidence"
+  ],
+  "qualificationRun": 47680673456,
+  "qualificationDriver": "fe80ce1d7e873d6cef5731232e2204b1f604efcd",
+  "qualificationFirstResult": {
+    "normal.stdout": [
+      "test result: ok. 155 passed; 0 failed; 1 ignored; 0 measured; 893 filtered out; finished in 3.37s"
+    ],
+    "address.stdout": [
+      "test result: ok. 155 passed; 0 failed; 1 ignored; 0 measured; 893 filtered out; finished in 9.05s"
+    ],
+    "sanitizerReports": [
+      "==37137==ERROR: LeakSanitizer: detected memory leaks",
+      "SUMMARY: AddressSanitizer: 2948 byte(s) leaked in 15 allocation(s)."
+    ]
+  },
+  "leakComparisonRun": 47681850143,
+  "leakComparisonDriver": "e736c9ebc4e87b1a97c08b3586ce22ed3e3c6b1a",
+  "benchmarkRun": 47682146576,
+  "benchmarkDriver": "50e1f30fb953c8096c035f8ecda8ad3148a91804",
+  "expectedFunctionSamples": 9600,
+  "expectedProbeResults": 118800000,
+  "expectedWorldQueries": 96000,
+  "expectedNormalCliSamples": 456,
+  "expectedWarmupCliSamples": 76,
+  "normalAudit": {
+    "functionSamples": 9600,
+    "validatedProbeResults": 118800000,
+    "worldQueries": 96000,
+    "completeWorldCohorts": 32,
+    "normalCliSamples": 456,
+    "warmupCliSamples": 76,
+    "lintCases": 11,
+    "buildCases": 8,
+    "cellBytes": 80,
+    "allRawOraclesMatch": true,
+    "adoption": "withheld: CLI controls include +12.6% and build increases in replica2; preserve every cohort, investigate before adoption"
+  },
+  "baselineLeak": {
+    "run": 47681850143,
+    "baseDirectoryExit": 0,
+    "headDirectoryExit": 0,
+    "baseContextLeakBytes": 2948,
+    "headContextLeakBytes": 2948,
+    "cause": "Strong Follow slot links retain cyclic resolved dependency cells",
+    "fixPr": 14545,
+    "sanitizerFixRun": 47684273205
+  },
+  "secondCampaign": {
+    "base": "03b2e11bd547b14c7a75c51ad3cdf0cbb2c3af65",
+    "head": "8d9342ff62",
+    "normalPair": 47685501273,
+    "sanitizer": 47685381348,
+    "normalCliProductSamples": 1520,
+    "normalStartupSamples": 160,
+    "explicitWarmups": 168,
+    "status": "running; no adoption before all raw products, leak-free qualification and representative CLI costs are understood",
+    "traceRun": 47686064361,
+    "traceDriver": "a29124b22b",
+    "sanitizerComplete": true,
+    "sanitizerAllFourSuitesClean": true,
+    "sanitizerNormalContextTests": {
+      "base": 151,
+      "head": 155
+    },
+    "directoryTests": {
+      "base": 7,
+      "head": 11
+    },
+    "observerFailureRun": 47685501273,
+    "observerFailure": "Help Usage line includes base-vize/head-vize; strict observer stopped before final receipt. All 1520 normal full-product observations independently recovered and verified from immutable raw archive; no source/oracle waiver.",
+    "correctedNormalPair": 47686620630,
+    "correctedDriver": "4eff07f17d",
+    "traceAudit": {
+      "allRawWorldPacketsMatch": true,
+      "models": 8,
+      "completeFunctionSelfCostsConserved": true,
+      "cellBytes": 80,
+      "pmuQualified": false,
+      "mallocCalls256Worlds": {
+        "base": 43819,
+        "head": 16919
+      },
+      "wholeCommandGuestInstructions256": {
+        "base": 38690427,
+        "head": 29740346
+      },
+      "largerMetadataGraceLayouts": "unchanged modeled work; no shared-name listing for the sparse eight-import worlds"
+    },
+    "correctedIndependentAudit": {
+      "run": 47686620630,
+      "allRawPacketsMatch": true,
+      "functionSamples": 9600,
+      "normalProductObservations": 1520,
+      "normalStartupObservations": 160,
+      "explicitWarmups": 168,
+      "adoption": "still withheld while owned-key control completes; retain flat lint increases and mixed build controls"
+    }
+  },
+  "ownedKeyControl": {
+    "base": "03b2e11bd547b14c7a75c51ad3cdf0cbb2c3af65",
+    "head": "41398fd5c948b4a0293d80ad3a668ddd86c1ce99",
+    "branch": "perf/linux-directory-owned-names-control-20261207",
+    "pairRun": 47687056498,
+    "pairDriver": "3f022f3565",
+    "sanitizerRun": 47687129727,
+    "sanitizerDriver": "ae519f7e48",
+    "hypothesis": "Keep standard OsString keys and their hot-path representation while isolating direct libc staging and one exact hash-set reservation; compare all function and CLI controls instead of assuming shared ownership is best.",
+    "status": "unadopted experiment; paired Blacksmith and leak-enabled qualification running",
+    "sanitizerIndependentAuditComplete": true,
+    "traceRun": 47687938001,
+    "traceDriver": "b91dc9580a",
+    "releasePairRun": 47688292558,
+    "releasePairDriver": "25d0e67b3c",
+    "releaseProfile": "Exact target x86_64-unknown-linux-gnu, Cargo release, fat LTO, one codegen unit; not ci-opt",
+    "normalCiOptAuditComplete": true,
+    "normalCiOptFullProducts": 1520,
+    "normalCiOptStartupControls": 160,
+    "gnuReleasePairRun": 47688605711,
+    "gnuReleasePairDriver": "85034cc45b",
+    "gnuReleaseProfile": "CLI cargo zigbuild --locked --release with repository GNU floor, Zig 0.15.1 and symbol-floor verification; source version 0.474.0-dev on both sides; test image uses host linker",
+    "hostReleaseProfileLimitation": "47688292558 uses the shipping Cargo release profile but the host linker, so its original identity note overstates full recipe equivalence. Keep it as a separate host-linker experiment, never label it the exact release artifact recipe."
+  },
+  "direntSafetyCorrection": {
+    "head": "1bdae18d5bf1a90e1c8e1395743765e11e45eb12",
+    "miriRun": 47689675945,
+    "miriDriver": "1b63f4647a",
+    "gnuReleasePair": 47689792034,
+    "gnuReleaseDriver": "2c95e3f3f3",
+    "oldProfilesCancelled": [
+      47688292558,
+      47688605711
+    ],
+    "oldSourceMeasurementsAdmission": "not admissible after discovering array-reference bounds violation; retained only as historical investigation",
+    "contract": "Raw field projection to the actual NUL-terminated name, no reference to the declared 256-byte array; actual source helper tested on a shorter aligned allocation"
+  }
+}

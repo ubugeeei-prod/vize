@@ -1,0 +1,112 @@
+{
+  "identity": {
+    "source": "1bdae18d5bf1a90e1c8e1395743765e11e45eb12",
+    "driver": "1b63f4647a6d10f540ebbb3e1be356ed5366feb9",
+    "complete": true,
+    "libcVersion": "0.2.190",
+    "libcChecksum": "ce5d3ddc6d3fa000eb1536d85e147bfe31aacaba692ed6a876f95cb7c855be78",
+    "sourceHelperSha256": "c64b64362d4e8932f88017dd897364278efb333496774c4fdb06665b5e6facc3",
+    "compiler": "rustc 1.102.0-nightly (522d96a57 2026-12-05)\nbinary: rustc\ncommit-hash: 522d96a5707c154b15960db186c03b84a52b4efb\ncommit-date: 2026-12-05\nhost: x86_64-unknown-linux-gnu\nrelease: 1.102.0-nightly\nLLVM version: 23.1.7\n",
+    "observations": [
+      {
+        "side": "negative",
+        "mode": "stacked",
+        "flags": "",
+        "argv": [
+          "cargo",
+          "+nightly",
+          "miri",
+          "test",
+          "--locked",
+          "--manifest-path",
+          "/home/runner/_work/_temp/directory-record-miri/negative/Cargo.toml",
+          "--lib",
+          "--",
+          "--nocapture"
+        ],
+        "returncode": 1,
+        "stdoutSha256": "0c4f6ee71dcc60537f048aeb6bd99cd1fbe78dcc309e4b54257103ec2c9e1520",
+        "stderrSha256": "0f35d809a5f175e84a1dac27868b0fc27b6a0a48deb03521d4971581894e4c7d"
+      },
+      {
+        "side": "negative",
+        "mode": "tree",
+        "flags": "-Zmiri-tree-borrows",
+        "argv": [
+          "cargo",
+          "+nightly",
+          "miri",
+          "test",
+          "--locked",
+          "--manifest-path",
+          "/home/runner/_work/_temp/directory-record-miri/negative/Cargo.toml",
+          "--lib",
+          "--",
+          "--nocapture"
+        ],
+        "returncode": 1,
+        "stdoutSha256": "0c4f6ee71dcc60537f048aeb6bd99cd1fbe78dcc309e4b54257103ec2c9e1520",
+        "stderrSha256": "94985ba2723fcc91c44e8ea22ff3f81977f11f08bff03d114ef2650058c5b2c2"
+      },
+      {
+        "side": "candidate",
+        "mode": "stacked",
+        "flags": "",
+        "argv": [
+          "cargo",
+          "+nightly",
+          "miri",
+          "test",
+          "--locked",
+          "--manifest-path",
+          "/home/runner/_work/_temp/directory-record-miri/candidate/Cargo.toml",
+          "--lib",
+          "--",
+          "--nocapture"
+        ],
+        "returncode": 0,
+        "stdoutSha256": "d2ae92c400b80ee71edd78aa7afb7a0ceb0699091e4f38fd9c6180f852b2296c",
+        "stderrSha256": "bda88ecec7e2d7b886d885034aa1486c9bdd93221f3ad14274dd67aa616ffe4b"
+      },
+      {
+        "side": "candidate",
+        "mode": "tree",
+        "flags": "-Zmiri-tree-borrows",
+        "argv": [
+          "cargo",
+          "+nightly",
+          "miri",
+          "test",
+          "--locked",
+          "--manifest-path",
+          "/home/runner/_work/_temp/directory-record-miri/candidate/Cargo.toml",
+          "--lib",
+          "--",
+          "--nocapture"
+        ],
+        "returncode": 0,
+        "stdoutSha256": "441f688652d69c03c27aa556c7097236a56bf2da0ed94b1365124f39eef14bb9",
+        "stderrSha256": "b138460463af77554308f7ecea9985dedd4a279a7138abf62b22dde4431200ad"
+      }
+    ],
+    "scope": "The actual source helper and its short-record regression, isolated with the same pinned libc types. Interpreter qualification only; no performance samples or claim to interpret the whole repository."
+  },
+  "sourceBytesVerified": true,
+  "allRawLogsHashed": true,
+  "negativeControlsDetectUndefinedBehavior": true,
+  "candidatePassesBothInterpreterSettings": true,
+  "negativeCauses": [
+    {
+      "mode": "default",
+      "cause": [
+        "error: Undefined Behavior: constructing invalid value of type &[i8; 256]: encountered a dangling reference (going beyond the bounds of its allocation)"
+      ]
+    },
+    {
+      "mode": "-Zmiri-tree-borrows",
+      "cause": [
+        "error: Undefined Behavior: constructing invalid value of type &[i8; 256]: encountered a dangling reference (going beyond the bounds of its allocation)"
+      ]
+    }
+  ]
+}

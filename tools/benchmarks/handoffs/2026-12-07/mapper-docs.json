@@ -1,0 +1,19 @@
+{
+  "pr": 14546,
+  "head": "a7844f798df903817daa2d5c2b77e80491795858",
+  "merge": "837e69ba9070a54eeb95477bd323ba31cb27131b",
+  "checkRun": 47685008108,
+  "success": 65,
+  "skipped": 11,
+  "review": "APPROVED",
+  "mergedAt": "2026-12-06T18:40:29Z",
+  "buildRun": 47686709150,
+  "status": "merged, deployed, and both public localized pages verified",
+  "mergeReviewedDocBlobsIdentical": true,
+  "mergeContainsOnlyReviewedDocsAboveValidatedProduct": "92da5c1d80e89db62306f1a28fd1da2fec650d6e",
+  "buildComplete": true,
+  "deployRun": 47687806723,
+  "deployComplete": true,
+  "publicHttpAcceptance": true,
+  "publicBrowserAcceptance": true
+}

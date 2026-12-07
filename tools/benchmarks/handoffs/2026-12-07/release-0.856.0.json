@@ -1,0 +1,91 @@
+{
+  "pr": 14545,
+  "branch": "fix/type-world-follow-cycle-20261207",
+  "base": "09c40534c213014b74379b5a3883cdf33af94627",
+  "head": "03b2e11bd547b14c7a75c51ad3cdf0cbb2c3af65",
+  "originalAsan": 47683960393,
+  "exactSourceAsan": 47684273205,
+  "status": "0.856.0 fully delivered; user requested a machine-change checkpoint, stop new work",
+  "checkRun": 47684625145,
+  "asanProof": {
+    "initialSource": "421d171f97263416168f9e19a653eea0b6f0b0a3",
+    "initialRun": 47683960393,
+    "sourceWithFixture": "414a840a2da561e82a310ff8f983546eeac5bad3",
+    "fixtureRun": 47684273205,
+    "baseContextLeakedBytes": 2948,
+    "baseContextLeakedAllocations": 15,
+    "headContextTestsPassed": 151,
+    "headContextLeakReport": false
+  },
+  "previousFailures": [
+    "initial PR lacked required pinned differential fixture",
+    "new fixture required finite project registration and exact selector; now validated with canonical gate"
+  ],
+  "autoMerge": "MERGE",
+  "review": "APPROVED",
+  "normalPair": {
+    "run": 47684783312,
+    "source": "03b2e11bd547b14c7a75c51ad3cdf0cbb2c3af65",
+    "replicas": 2,
+    "functionSamples": 9600,
+    "probes": 118800000,
+    "worldQueries": 96000,
+    "normalCliObservations": 456,
+    "warmups": 76,
+    "allRawWorldLintAndJsProductsMatch": true,
+    "cpuWorldChangePercentRange": [
+      -2.7,
+      2.8
+    ],
+    "cliCpuChangePercentRange": [
+      -6.7,
+      9.9
+    ],
+    "claim": "Memory reclamation fix; no speedup claimed; every control retained"
+  },
+  "merge": "92da5c1d80e89db62306f1a28fd1da2fec650d6e",
+  "measuredTreeEqualsMerge": true,
+  "checkSuccess": 65,
+  "checkSkipped": 11,
+  "qualificationBranch": "release/v0.856.0-cycle-cache-qualified-20261207-92da5c1d",
+  "qualificationRun": 47686000942,
+  "intendedVersion": "0.856.0",
+  "mergedAt": "2026-12-06T18:32:09Z",
+  "reviewedAndMergedMeasuredTree": "03b2e11bd547b14c7a75c51ad3cdf0cbb2c3af65",
+  "version": "0.856.0",
+  "candidate": "66f554279958c5482ca338a63a434ddeb842a2be",
+  "releaseRun": 47688098694,
+  "producerArtifact": 16004101459,
+  "workflowHead": "837e69ba9070a54eeb95477bd323ba31cb27131b",
+  "qualificationSuccess": 101,
+  "qualificationSkipped": 3,
+  "publicConsumerDispatchWatcherSession": 52179,
+  "preparedPublicCliBranch": "perf/public-directory-cli-0856-pair-20261207",
+  "preparedPublicCliDriver": "8ce379cd52",
+  "releaseSuccess": 58,
+  "publicAssets": 158,
+  "publicNpm": 4,
+  "publicCrates": 27,
+  "releaseVerify": {
+    "run": 47692212370,
+    "success": 19,
+    "skipped": 1
+  },
+  "jsr": {
+    "run": 47692845615,
+    "success": 24
+  },
+  "publicMapper": {
+    "legacyRun": 47692624349,
+    "rcRun": 47692627083,
+    "packets": 24,
+    "allRawPacketsMatch0855": true
+  },
+  "publicCli": {
+    "run": 47693107222,
+    "normalObservations": 960,
+    "warmups": 96,
+    "allTwelveRawProductsMatch": true
+  },
+  "localAutomaticDispatchers": "finished; none remains"
+}
