@@ -1,15 +1,14 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   beforeForgePrivateKeySecurity,
   reverseForgePrivateKeySecurityLeaves,
   beforeCrossSpawnSecurity,
+  dependencyOwner,
 } from "./support/cross-spawn-security-history.ts";
-const root = new URL("../../", import.meta.url);
 for (const file of ["pnpm-lock.yaml", "pnpm-workspace.yaml"]) {
   test(`Forge security successor preserves every historical byte of ${file}`, () => {
-    const current = readFileSync(new URL(file, root));
+    const current = dependencyOwner(file);
     const previous = beforeForgePrivateKeySecurity(file, current);
     assert.notDeepEqual(previous, current);
     assert.deepEqual(

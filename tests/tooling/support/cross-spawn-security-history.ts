@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 
 const hashes: Record<string, { current: string; previous: string }> = {
   "pnpm-lock.yaml": {
@@ -75,6 +76,22 @@ export function reverseForgePrivateKeySecurityLeaves(file: string, current: Buff
     body = body.replaceAll(after, before);
   }
   return Buffer.from(body);
+}
+
+const root = new URL("../../../", import.meta.url);
+
+/**
+ * The bytes a dependency owner's history is anchored on. The lockfile and the
+ * workspace manifest are frozen at the Forge security graph, so dependency
+ * changes never rewrite this history; other owners are read live.
+ */
+export function dependencyOwner(file: string): Buffer {
+  if (!Object.hasOwn(forgeHashes, file)) return readFileSync(new URL(file, root));
+  const frozen = readFileSync(
+    new URL(`tests/_fixtures/byte-custody/${file}.forge-private-key-security.txt`, root),
+  );
+  assert.equal(hash(frozen), forgeHashes[file], `${file}: frozen Forge security graph`);
+  return frozen;
 }
 
 /** Only the exact Forge security graph may inherit the unchanged older history. */

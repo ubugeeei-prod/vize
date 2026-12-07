@@ -31,6 +31,19 @@ pub(super) fn reviewed_source(path: &str) -> PathBuf {
     reviewed_source_in(&repository(), path)
 }
 
+/// The dependency owner whose bytes the history chain is anchored on. The
+/// lockfile and workspace manifest are frozen at their last reviewed bytes, so
+/// dependency changes never rewrite this history; other owners are read live.
+pub(super) fn dependency_owner(path: &str) -> PathBuf {
+    if matches!(path, "pnpm-lock.yaml" | "pnpm-workspace.yaml") {
+        repository()
+            .join("tests/_fixtures/byte-custody")
+            .join(format!("{path}.forge-private-key-security.txt"))
+    } else {
+        repository().join(relative(path))
+    }
+}
+
 pub(super) fn corpus() -> PathBuf {
     repository().join("tests/_fixtures/differential/typechecker/empty-vue-star-exports")
 }
