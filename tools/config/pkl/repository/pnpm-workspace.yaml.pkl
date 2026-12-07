@@ -251,6 +251,7 @@ catalogs {
     `@rsbuild/core` = "2.3.8"
     `@rslib/core` = "1.1.1"
     `@rstest/core` = "0.12.6"
+    rstack = "0.10.1"
     esbuild = "0.28.2"
     rollup = "4.68.0"
     webpack = "5.112.2"

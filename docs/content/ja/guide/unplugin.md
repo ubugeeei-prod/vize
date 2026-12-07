@@ -162,6 +162,29 @@ export default defineConfig({
 ブラウザーで動かすライブラリを Rslib でビルドする場合は、`output.target: "web"` を指定してください。
 Rspress はページを React で描画します。`pluginVize` はページが import する `.vue` モジュールをコンパイルしますが、それをマウントする処理は各自のコンポーネントで用意してください。
 
+### Rstack CLI
+
+[Rstack CLI](https://rstack.rs/guide/configuration)（`rs`）では、`rstack.config.ts` で
+`@vizejs/rspack-plugin/rstack` の共有設定を `define.extends()` に渡します。
+`targets` には Vue をコンパイルするツール（`app`・`lib`・`doc`、デフォルトは `["app"]`）を指定します。
+`rs test` は `define.app()` または `define.lib()` からプラグインを継承します。
+
+```typescript
+// rstack.config.ts
+import { define } from "rstack";
+import { vize } from "@vizejs/rspack-plugin/rstack";
+
+define.extends([vize()]);
+
+define.app({});
+define.test({ testEnvironment: "happy-dom" });
+```
+
+プロジェクトが定義するツールだけを指定してください。Rstack CLI は `rs test` の継承で
+`define.app()` を優先するため、ライブラリでは `vize({ targets: ["lib"] })` を使います。
+その他のオプションは `pluginVize` と同じです。`rs lint` と `rs fmt` は Vize 経由で Vue SFC を扱わないため、
+`vize lint`・`vize fmt`・`vize check` を `rs check` と並べて package scripts から実行します。
+
 ## 注意事項
 
 - 対応範囲と検証実績を重視する場合は、Vite 統合を使ってください。

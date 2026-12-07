@@ -40,6 +40,11 @@
       "import": "./dist/rsbuild/index.mjs",
       "default": "./dist/rsbuild/index.mjs"
     },
+    "./rstack": {
+      "types": "./dist/rstack/index.d.mts",
+      "import": "./dist/rstack/index.mjs",
+      "default": "./dist/rstack/index.mjs"
+    },
     "./loader": {
       "types": "./dist/loader/index.d.mts",
       "import": "./dist/loader/index.mjs",
@@ -91,6 +96,7 @@
     "@rslib/core": "catalog:bundlers",
     "@rspack/core": "catalog:bundlers",
     "@rstest/core": "catalog:bundlers",
+    "rstack": "catalog:bundlers",
     "@tsdown/css": "catalog:content",
     "@types/node": "catalog:typescript",
     "@vizejs/builder-shared": "workspace:*",

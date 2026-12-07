@@ -233,6 +233,30 @@ CSS Modules, and strips TypeScript from compiled SFCs with Rsbuild's own SWC
 options, so `browserslist` targets apply. See the
 [API reference](./docs/api.md#pluginvize-rsbuild) for options.
 
+### Rstack CLI
+
+With the [Rstack CLI](https://rstack.rs/guide/configuration) (`rs`), extend the
+shared configuration from `@vizejs/rspack-plugin/rstack` in `rstack.config.ts`.
+`targets` lists the tools that compile Vue (`app`, `lib`, `doc`; default
+`["app"]`). `rs test` inherits the plugin from `define.app()` or `define.lib()`.
+
+```typescript
+// rstack.config.ts
+import { define } from "rstack";
+import { vize } from "@vizejs/rspack-plugin/rstack";
+
+define.extends([vize()]);
+
+define.app({});
+define.test({ testEnvironment: "happy-dom" });
+```
+
+List only the tools the project defines: Rstack CLI prefers `define.app()` when
+`rs test` inherits a configuration, so a library uses
+`vize({ targets: ["lib"] })`. The other options are those of `pluginVize`.
+`rs lint` and `rs fmt` do not handle Vue SFCs through Vize; run `vize lint`,
+`vize fmt` and `vize check` from package scripts alongside `rs check`.
+
 ## Detailed configuration
 
 - [Manual `oneOf` rules and style request routing](./docs/manual-rules.md)

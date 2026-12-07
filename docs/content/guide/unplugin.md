@@ -154,6 +154,30 @@ Environments with `output.target: "node"` compile SFCs for SSR, as `@rsbuild/plu
 Set `output.target: "web"` in Rslib when the library runs in browsers.
 Rspress renders its pages with React: `pluginVize` compiles the `.vue` modules a page imports, and mounting them is up to your components.
 
+### Rstack CLI
+
+With the [Rstack CLI](https://rstack.rs/guide/configuration) (`rs`), extend the
+shared configuration from `@vizejs/rspack-plugin/rstack` in `rstack.config.ts`.
+`targets` lists the tools that compile Vue (`app`, `lib`, `doc`; default
+`["app"]`). `rs test` inherits the plugin from `define.app()` or `define.lib()`.
+
+```typescript
+// rstack.config.ts
+import { define } from "rstack";
+import { vize } from "@vizejs/rspack-plugin/rstack";
+
+define.extends([vize()]);
+
+define.app({});
+define.test({ testEnvironment: "happy-dom" });
+```
+
+List only the tools the project defines: Rstack CLI prefers `define.app()` when
+`rs test` inherits a configuration, so a library uses
+`vize({ targets: ["lib"] })`. The other options are those of `pluginVize`.
+`rs lint` and `rs fmt` do not handle Vue SFCs through Vize; run `vize lint`,
+`vize fmt` and `vize check` from package scripts alongside `rs check`.
+
 ## Caveats
 
 - Vite is still the recommended integration if you need the most complete and best-tested behavior.
