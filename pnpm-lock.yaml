@@ -1085,6 +1085,12 @@ importers:
       '@types/node':
         specifier: catalog:typescript
         version: 25.9.2
+      '@vizejs/locale-ja':
+        specifier: workspace:*
+        version: link:../locale/ja
+      '@vizejs/locale-zh':
+        specifier: workspace:*
+        version: link:../locale/zh
       json-schema-to-typescript:
         specifier: catalog:repo-tooling
         version: 16.0.0
@@ -1653,6 +1659,10 @@ importers:
         specifier: catalog:native-binaries
         version: 0.474.0
 
+  npm/locale/ja: {}
+
+  npm/locale/zh: {}
+
   npm/mcp-musea:
     dependencies:
       '@modelcontextprotocol/sdk':
@@ -1692,6 +1702,12 @@ importers:
       '@napi-rs/cli':
         specifier: catalog:integrations
         version: 3.10.12(@emnapi/runtime@1.11.3)(@types/node@25.9.2)(supports-color@10.2.2)
+      '@vizejs/locale-ja':
+        specifier: workspace:*
+        version: link:../locale/ja
+      '@vizejs/locale-zh':
+        specifier: workspace:*
+        version: link:../locale/zh
     optionalDependencies:
       '@vizejs/native-darwin-arm64':
         specifier: catalog:native-binaries
@@ -1848,6 +1864,12 @@ importers:
       '@playwright/test':
         specifier: catalog:testing
         version: 1.65.0
+      '@vizejs/locale-ja':
+        specifier: workspace:*
+        version: link:../npm/locale/ja
+      '@vizejs/locale-zh':
+        specifier: workspace:*
+        version: link:../npm/locale/zh
       '@vizejs/vite-plugin':
         specifier: workspace:*
         version: link:../npm/builder/vite

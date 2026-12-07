@@ -220,6 +220,15 @@ Default discovery lints Vue, HTML, JavaScript/TypeScript, JSX/TSX and TSRX files
 | `--profile`                          | Print timing profile                                                                                                                    |
 | `--slow-threshold`                   | Slow file threshold for profile output                                                                                                  |
 
+Only English messages are built into `vize`. Japanese and Chinese come from optional packages: install `@vizejs/locale-ja` or `@vizejs/locale-zh` in the project, then pass `--locale`:
+
+```bash
+vp install -D @vizejs/locale-ja
+vize lint --locale ja src
+```
+
+`vize` looks for the package in `node_modules` above the project and the working directory, then next to its own install. To use a catalog from somewhere else, set `VIZE_LOCALE_DIR` to a directory that holds `ja.json` or `zh.json`, or to a `node_modules` directory. Without the package, `vize` prints one warning and reports in English.
+
 Presets are intended for staged adoption:
 
 | Preset        | Use it when                                                            |

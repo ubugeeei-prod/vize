@@ -80,6 +80,8 @@ Linted 1 files in 1.8971ms
 | `--locale`     | `en`（既定）、`ja`、`zh`                                                     | メッセージとヘルプの言語を切り替えます。                  |
 | `--quiet`      |                                                                              | 集計結果だけを表示します。                                |
 
+`--locale ja` と `--locale zh` には、プロジェクトに `@vizejs/locale-ja` または `@vizejs/locale-zh` パッケージが必要です。ないときはメッセージが英語のままになります。[CLI](cli.md) を参照してください。
+
 `--format plain` は診断を 1 行ずつ出力するので、CI のログで読みやすくなります。
 
 ```diagnostic

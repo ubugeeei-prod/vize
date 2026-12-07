@@ -185,6 +185,8 @@ wasm-bindgen \
 | `ja` | 日语（日本語） |
 | `zh` | 中文（中文）   |
 
+WASM 模块只内置英文。若要使用日文或中文，请安装 `@vizejs/locale-ja` 或 `@vizejs/locale-zh`，并将其 `messages.json` 的文本在 `init()` 之后传给 `registerLocale` 一次（例如将 `@vizejs/locale-ja/messages.json` 导入为 `messages`，再调用 `registerLocale("ja", JSON.stringify(messages))`）。注册之前，该语言的消息为英文。
+
 将`locale`选项传递给任何产生诊断的API：
 
 ```javascript

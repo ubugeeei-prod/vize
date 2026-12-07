@@ -879,6 +879,12 @@ export interface InspectorSourceFileNapi {
 
 export declare function isBuiltinViteDefine(key: string): boolean;
 
+/**
+ * Whether `code`'s messages are available: always for English, for `ja` and
+ * `zh` once registered, never for an unknown code.
+ */
+export declare function isLocaleRegistered(code: string): boolean;
+
 export declare function isSfcImportableAssetUrl(url: string): boolean;
 
 export declare function isViteBareSpecifier(id: string): boolean;
@@ -1455,6 +1461,14 @@ export interface RelatedLocationNapi {
   end: number;
   filename?: string;
 }
+
+/**
+ * Install a locale's flat JSON catalog (`@vizejs/locale-<code>/messages.json`)
+ * for the rest of the process. Returns `true` when this call installed it;
+ * `false` for English (built in), an unknown code, an already registered
+ * locale or a catalog without messages.
+ */
+export declare function registerLocale(code: string, messagesJson: string): boolean;
 
 /**
  * Verify one projected `{ digest, plan }` (JSON) and keep it for later

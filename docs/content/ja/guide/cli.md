@@ -219,6 +219,15 @@ vize lint --help-level short src
 | `--profile`                          | 処理時間のプロファイルを表示する                                                                                                    |
 | `--slow-threshold`                   | プロファイルで遅いファイルとして報告する時間のしきい値                                                                              |
 
+`vize` に組み込まれているのは英語のメッセージだけです。日本語と中国語は別パッケージで提供します。プロジェクトに `@vizejs/locale-ja` または `@vizejs/locale-zh` をインストールしてから `--locale` を指定してください。
+
+```bash
+vp install -D @vizejs/locale-ja
+vize lint --locale ja src
+```
+
+`vize` は、プロジェクトと作業ディレクトリから上の `node_modules`、次に `vize` 自身のインストール先の隣からパッケージを探します。別の場所のカタログを使うときは、`ja.json` または `zh.json` があるディレクトリ（または `node_modules` ディレクトリ）を `VIZE_LOCALE_DIR` に指定します。パッケージがないときは警告を 1 回表示し、英語で報告します。
+
 プリセットを選ぶと、段階的にルールを導入できます。
 
 | プリセット    | 選ぶ場面                                                           |
