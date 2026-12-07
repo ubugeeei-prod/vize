@@ -249,7 +249,10 @@ export function expectedInitOutput(
   projectRoot: string,
   manager: PackageManager,
   mode: InitMode,
-  options: { readonly bootstrapped?: boolean } = {},
+  options: {
+    readonly bootstrapped?: boolean;
+    readonly workspaceDetection?: readonly string[];
+  } = {},
 ): string {
   const dependencies = shape.plannedDependencies.join(" ");
   const installer = shape.id === "vite-plus-vue-ts" ? "vp" : manager.detectedPackageManager;
@@ -287,6 +290,7 @@ export function expectedInitOutput(
   return [
     `[vize init] detected in ${projectRoot}:`,
     ...plan.detection,
+    ...(options.workspaceDetection ?? []),
     ...planLines(plan.verb, plan),
     ...(plan.editors ? EDITOR_REPORT : []),
     "",
