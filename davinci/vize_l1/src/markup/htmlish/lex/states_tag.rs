@@ -312,6 +312,10 @@ impl<P: Profile, S: Sink> Lexer<'_, P, S> {
             self.emit_attr_value(quote_type);
         } else if c == AMP {
             self.start_entity();
+        } else {
+            // A quoted value ignores every other byte.
+            let rest = self.input.get(self.index + 1..).unwrap_or_default();
+            self.skip_run_before(super::run_scan::find3(rest, quote, AMP, AMP));
         }
     }
 

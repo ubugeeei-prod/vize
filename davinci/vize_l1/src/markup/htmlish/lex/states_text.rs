@@ -183,10 +183,30 @@ impl<P: Profile, S: Sink> Lexer<'_, P, S> {
             self.section_start = self.index;
         } else if c == AMP {
             self.start_entity();
-        } else if self.sink.mode() == LexMode::Normal && self.at_opening_delimiter(c) {
-            self.state = State::InterpolationOpen;
-            self.delimiter_index = 0;
-            self.state_interpolation_open(c);
+        } else if S::POLLS_MODE_PER_TEXT_BYTE {
+            if self.sink.mode() == LexMode::Normal && self.at_opening_delimiter(c) {
+                self.state = State::InterpolationOpen;
+                self.delimiter_index = 0;
+                self.state_interpolation_open(c);
+            }
+        } else {
+            // One mode read serves the whole run: no event fires inside it,
+            // so nothing can change the sink's mode before its end.
+            let delimiter = match self.delimiter_open.first() {
+                Some(&open) if self.sink.mode() == LexMode::Normal => Some(open),
+                _ => None,
+            };
+            if delimiter == Some(c) {
+                self.state = State::InterpolationOpen;
+                self.delimiter_index = 0;
+                self.state_interpolation_open(c);
+                return;
+            }
+            // Text ignores every other byte: jump to the next `<`, `&` or
+            // opening delimiter.
+            let rest = self.input.get(self.index + 1..).unwrap_or_default();
+            let open = delimiter.unwrap_or(AMP);
+            self.skip_run_before(super::run_scan::find3(rest, LT, AMP, open));
         }
     }
 

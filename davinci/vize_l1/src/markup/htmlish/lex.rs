@@ -11,6 +11,7 @@ mod configuration;
 mod dynamic_arg;
 pub mod formatting;
 mod in_tag_comment;
+mod run_scan;
 mod sequences;
 mod states_special;
 mod states_tag;
@@ -164,6 +165,19 @@ impl<'a, P: Profile, S: Sink> Lexer<'a, P, S> {
         }
         self.index = self.input.len().saturating_sub(1);
         false
+    }
+
+    /// Leave `index` on the byte before the next one a run state must see,
+    /// so the driver's increment lands on it; at the end of input, on the
+    /// last byte. The bytes skipped are the ones that state ignores, so the
+    /// events are those of stepping through them one at a time. The search
+    /// is [`run_scan`]'s inline SWAR instead of one state dispatch per byte.
+    #[inline]
+    fn skip_run_before(&mut self, found: Option<usize>) {
+        self.index = match found {
+            Some(offset) => self.index + offset,
+            None => self.input.len().saturating_sub(1),
+        };
     }
 
     /// Lex the whole input, pushing every event and finally `on_end` into
