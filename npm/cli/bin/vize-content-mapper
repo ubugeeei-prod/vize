@@ -148,14 +148,15 @@ if resolve_native; then
   exec "$executable" content-mapper --reply-when-ready "$@"
 fi
 cd -- "$here" 2>/dev/null || true
-# The Node launcher: $NODE (npm sets it for scripts), then node on PATH.
-# No other location is guessed; an unrelated node could be any version.
+# The Node launcher: $NODE (npm sets it for scripts), then node on PATH, then
+# bun on PATH (a Bun-only machine; the launcher runs on Bun). No other
+# location is guessed; an unrelated runtime could be any version.
 node=${NODE:-${npm_node_execpath:-}}
 if [ -z "$node" ] || [ ! -x "$node" ]; then
-  node=$(command -v node 2>/dev/null) || node=
+  node=$(command -v node 2>/dev/null) || node=$(command -v bun 2>/dev/null) || node=
 fi
 if [ -z "$node" ]; then
-  printf '%s\n' "vize-content-mapper: $reason, and no node was found to run the Node launcher (set NODE or PATH)" >&2
+  printf '%s\n' "vize-content-mapper: $reason, and no node or bun was found to run the Node launcher (set NODE or PATH)" >&2
   exit 127
 fi
 exec "$node" "$dir/vize" content-mapper "$@"
