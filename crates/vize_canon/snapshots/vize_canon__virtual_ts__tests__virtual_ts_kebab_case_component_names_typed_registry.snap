@@ -252,7 +252,16 @@ function handleUpdate(value: string) {
   // @vize-map: prop -> 11:25
   const __vize_prop_check_0_label: __my_widget_0_prop_label = value;
   void __vize_prop_check_0_label;
-  (undefined as unknown as __my_widget_Check_0)({
+  // @ts-ignore Inference-only gate.
+  type __vize_check_bound_0_ctor = typeof my_widget extends { readonly __vizeComponentMarker: true } ? any : typeof my_widget; type __vize_check_bound_0_length = globalThis.ConstructorParameters<__vize_check_bound_0_ctor>["length"]; type __vize_check_bound_0 = number extends __vize_check_bound_0_length ? false : 0 extends __vize_check_bound_0_length ? false : 1 extends __vize_check_bound_0_length ? true : 2 extends __vize_check_bound_0_length ? true : false; type __vize_check_bound_0_input = __vize_check_bound_0 extends true ? globalThis.ConstructorParameters<__vize_check_bound_0_ctor>[0] : never;
+  // @ts-ignore Inference-only bound instance; the mapped whole-props call owns diagnostics.
+  const __vize_check_bound_0_instance = new (undefined as unknown as (__vize_check_bound_0 extends true ? typeof my_widget : any))({
+    ...{} as { "onUpdate:modelValue": never },
+    "label": (undefined as unknown as { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V })(value),
+  });
+  // @ts-ignore An instance may lack the member.
+  type __vize_check_bound_0_checker = __vize_check_bound_0 extends true ? 0 extends (1 & (typeof __vize_check_bound_0_instance)["$props"]) ? __my_widget_Check_0 : $PropChecker<typeof my_widget, (typeof __vize_check_bound_0_instance)["$props"] & $EmitListeners<typeof my_widget>, $ComponentCheckTail<typeof my_widget>> : __my_widget_Check_0;
+  (undefined as unknown as __vize_check_bound_0_checker)({
     ...{} as { "onUpdate:modelValue": never },
     "label": (undefined as unknown as { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V })(value),
   });

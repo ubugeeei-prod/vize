@@ -239,7 +239,16 @@ defineProps<Props>()
   // @vize-map: prop -> 25:52
   const __vize_prop_check_0_hide_details: __v_select_0_prop_hide_details = hideDetails;
   void __vize_prop_check_0_hide_details;
-  (undefined as unknown as __v_select_Check_0)({
+  // @ts-ignore Inference-only gate.
+  type __vize_check_bound_0_ctor = typeof v_select extends { readonly __vizeComponentMarker: true } ? any : typeof v_select; type __vize_check_bound_0_length = globalThis.ConstructorParameters<__vize_check_bound_0_ctor>["length"]; type __vize_check_bound_0 = number extends __vize_check_bound_0_length ? false : 0 extends __vize_check_bound_0_length ? false : 1 extends __vize_check_bound_0_length ? true : 2 extends __vize_check_bound_0_length ? true : false; type __vize_check_bound_0_input = __vize_check_bound_0 extends true ? globalThis.ConstructorParameters<__vize_check_bound_0_ctor>[0] : never;
+  // @ts-ignore Inference-only bound instance; the mapped whole-props call owns diagnostics.
+  const __vize_check_bound_0_instance = new (undefined as unknown as (__vize_check_bound_0 extends true ? typeof v_select : any))({
+    "width": (undefined as unknown as { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V })(width),
+    "hideDetails": (undefined as unknown as { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V })(hideDetails),
+  });
+  // @ts-ignore An instance may lack the member.
+  type __vize_check_bound_0_checker = __vize_check_bound_0 extends true ? 0 extends (1 & (typeof __vize_check_bound_0_instance)["$props"]) ? __v_select_Check_0 : $PropChecker<typeof v_select, (typeof __vize_check_bound_0_instance)["$props"] & $EmitListeners<typeof v_select>, $ComponentCheckTail<typeof v_select>> : __v_select_Check_0;
+  (undefined as unknown as __vize_check_bound_0_checker)({
     "width": (undefined as unknown as { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V })(width),
     "hideDetails": (undefined as unknown as { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V })(hideDetails),
   });

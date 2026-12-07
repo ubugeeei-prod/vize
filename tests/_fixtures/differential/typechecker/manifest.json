@@ -65188,6 +65188,51 @@
       }
     },
     {
+      "id": "typechecker/generic-constructor-missing-props/bound-instance-props-check",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::generic_constructor_missing_props::generic_constructor_missing_props_read_the_bound_instance",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "generic-constructor-missing-props/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "generic-constructor-missing-props/App.vue.txt",
+          "sha256": "274e2a653821d39cdde83809786d7cf401415ae81f0e65b3642ab70674d080ad"
+        },
+        {
+          "file": "src/Child.vue",
+          "path": "generic-constructor-missing-props/Child.vue.txt",
+          "sha256": "cd1cb2d5cc468fa4dcfbe902c7f6e0294c2c8353d1647228300cf05eacde057c"
+        },
+        {
+          "file": "cases.json",
+          "path": "generic-constructor-missing-props/cases.json",
+          "sha256": "112d63020778f9ac97a54198a21af90d1c8f02c3b92fe564122fa1084000f476"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::generic_constructor_missing_props::generic_constructor_missing_props_read_the_bound_instance; the whole-props check of an overloaded or lone generic constructor usage reads the $props of the instance its props construct, as vue-tsc's new Component(props), so a missing prop names the bound payload and a prop that disagrees with the inferred type parameter is rejected. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/generic-constructor-model-payload/bound-instance-payloads",
       "state": "active",
       "targets": [
