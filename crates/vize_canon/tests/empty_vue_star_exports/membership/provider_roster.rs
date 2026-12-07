@@ -85,7 +85,7 @@ fn final_graph(record: &Value, lock: &[u8], package: &[u8]) -> Checked<()> {
 
 pub(super) fn apply(manifest: &mut Value, members: &mut Vec<Value>) {
     let record = load();
-    let lock = fs::read(support::repository().join("pnpm-lock.yaml")).unwrap();
+    let lock = fs::read(support::dependency_owner("pnpm-lock.yaml")).unwrap();
     let package = fs::read(support::repository().join("package.json")).unwrap();
     let qualification = qualification_graph::authorize(&record, &lock, &package)
         .expect("the captured graph is never a substitute for the reviewed final graph");

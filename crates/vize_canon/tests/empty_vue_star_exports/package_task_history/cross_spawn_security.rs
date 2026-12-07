@@ -61,7 +61,7 @@ pub(super) fn before_cross_spawn_security(path: &str, current: &[u8]) -> Option<
 #[test]
 fn exact_security_update_preserves_both_complete_historical_dependency_owners() {
     for path in ["pnpm-lock.yaml", "pnpm-workspace.yaml"] {
-        let current = std::fs::read(support::repository().join(path)).unwrap();
+        let current = std::fs::read(support::dependency_owner(path)).unwrap();
         let (_, before) = identities(path).unwrap();
         let original = before_cross_spawn_security(path, &current).unwrap();
         assert_eq!(support::hash(&original), before);
@@ -88,7 +88,7 @@ fn exact_security_update_preserves_both_complete_historical_dependency_owners() 
 #[test]
 fn changed_leaf_counts_integrity_and_source_boundaries_cannot_create_history() {
     let path = "pnpm-lock.yaml";
-    let current = std::fs::read(support::repository().join(path)).unwrap();
+    let current = std::fs::read(support::dependency_owner(path)).unwrap();
     let text = std::str::from_utf8(&current).unwrap();
     for (after, changed) in [
         ("cross-spawn@>=7.0.0 <7.1.1: 7.1.1", "cross-spawn: 7.1.1"),
@@ -153,7 +153,7 @@ fn before_forge_private_key_security(path: &str, current: &[u8]) -> Option<Vec<u
 #[test]
 fn exact_forge_security_update_preserves_every_older_dependency_byte() {
     for path in ["pnpm-lock.yaml", "pnpm-workspace.yaml"] {
-        let current = std::fs::read(support::repository().join(path)).unwrap();
+        let current = std::fs::read(support::dependency_owner(path)).unwrap();
         let previous = before_forge_private_key_security(path, &current).unwrap();
         assert_eq!(support::hash(&previous), identities(path).unwrap().0);
         assert_eq!(
