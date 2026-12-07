@@ -15,6 +15,8 @@ export default defineConfig({
       "src/index.ts",
       "src/babel.ts",
       "src/bun.ts",
+      "src/bun-preload.ts",
+      "src/bun-serve.ts",
       "src/esbuild.ts",
       "src/rollup.ts",
       "src/rolldown.ts",

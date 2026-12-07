@@ -116,7 +116,16 @@ test("@vizejs/unplugin exposes per-bundler subpath entries with jiti-safe webpac
   const manifest = readManifest("builder/unplugin");
   assert.equal(manifest.name, "@vizejs/unplugin");
 
-  for (const subpath of ["./esbuild", "./rollup", "./rolldown", "./webpack", "./babel"]) {
+  for (const subpath of [
+    "./esbuild",
+    "./bun",
+    "./bun/preload",
+    "./bun/serve",
+    "./rollup",
+    "./rolldown",
+    "./webpack",
+    "./babel",
+  ]) {
     const entry = manifest.exports?.[subpath];
     assert.ok(entry, `missing export subpath ${subpath}`);
     assert.equal(typeof entry, "object", `export subpath ${subpath} must be a conditions object`);
