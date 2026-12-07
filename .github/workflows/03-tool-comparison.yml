@@ -186,7 +186,7 @@ jobs:
         part:
           - tools
           - typecheck
-    timeout-minutes: 330
+    timeout-minutes: 480
     permissions:
       contents: read
     env:
@@ -281,6 +281,8 @@ jobs:
           VIZE_BENCHMARK_REVISION: "${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}"
           VIZE_BENCH_REF: ${{ github.ref_name }}
           NODE_OPTIONS: ${{ matrix.part == 'typecheck' && '--max-old-space-size=65536' || '' }}
+          VIZE_TYPECHECK_LIMIT_MS: ${{ matrix.part == 'typecheck' && '1200000' || '' }}
+          VIZE_TYPECHECK_LANES: ${{ matrix.part == 'typecheck' && 'core' || '' }}
         run: . "${{ env.VIZE_CI_FILES }}/compare-vize-with-existing-tools.sh"
 
       - name: Write job summary

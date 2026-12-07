@@ -49,7 +49,8 @@ const TYPECHECK_LABELS: Record<string, string> = {
   "tsc-vue-mapper": "tsgo + @vue/content-mapper",
   "vue-tsc": "vue-tsc",
 };
-export const typecheckLabel = (row: MeasuredVariant) => TYPECHECK_LABELS[row.id] ?? row.label;
+export const typecheckLabel = (row: { id: string; label: string }) =>
+  TYPECHECK_LABELS[row.id] ?? row.label;
 const isVizeRow = (id: string) => id.startsWith("vize-") || id.includes("vize-mapper");
 
 export const OVERVIEW_SURFACES = ["compile", "lint", "fmt", "check", "vite", "nuxt"];
@@ -78,6 +79,7 @@ type ChartText = {
   oneThread: string;
   allCores: (cores: number) => string;
   noParallel: string;
+  unfinished: (kind: string) => string;
 };
 
 export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
@@ -97,6 +99,8 @@ export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
     oneThread: "1 thread each",
     allCores: (n) => `All ${n} cores, each tool’s parallel mode`,
     noParallel: "no parallel mode",
+    unfinished: (kind) =>
+      kind === "out-of-memory" ? "did not finish: out of memory" : "did not finish: time limit",
   },
   ja: {
     overview: "Vize と既存ツールの比較",
@@ -115,6 +119,8 @@ export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
     oneThread: "両方 1 スレッド",
     allCores: (n) => `全 ${n} コア（各ツールの並列モード）`,
     noParallel: "並列モードなし",
+    unfinished: (kind) =>
+      kind === "out-of-memory" ? "完走せず: メモリ不足" : "完走せず: 時間上限",
   },
   "zh-CN": {
     overview: "Vize 与现有工具对比",
@@ -131,6 +137,7 @@ export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
     oneThread: "均为单线程",
     allCores: (n) => `全部 ${n} 核（各工具的并行模式）`,
     noParallel: "无并行模式",
+    unfinished: (kind) => (kind === "out-of-memory" ? "未完成：内存不足" : "未完成：超出时间上限"),
   },
   fr: {
     overview: "Vize face aux outils existants",
@@ -150,6 +157,8 @@ export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
     oneThread: "1 thread chacun",
     allCores: (n) => `${n} cœurs, mode parallèle de chaque outil`,
     noParallel: "pas de mode parallèle",
+    unfinished: (kind) =>
+      kind === "out-of-memory" ? "non terminé : mémoire épuisée" : "non terminé : limite de temps",
   },
   "pt-BR": {
     overview: "Vize vs. ferramentas atuais",
@@ -168,12 +177,48 @@ export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
     oneThread: "1 thread cada",
     allCores: (n) => `Todos os ${n} núcleos, modo paralelo de cada ferramenta`,
     noParallel: "sem modo paralelo",
+    unfinished: (kind) =>
+      kind === "out-of-memory" ? "não terminou: sem memória" : "não terminou: limite de tempo",
   },
 };
 
+/** A checker that ran out of memory or time: it ran `medianMs` without finishing. */
+export type Unfinished = { kind: string; elapsedMs: number; limitMs: number };
+export type ChartVariant = MeasuredVariant & { unfinished?: Unfinished };
+
+/** A measured row, or the record of a lane that did not finish the corpus. */
+export function variantOrUnfinished(
+  surface: MeasuredSurface,
+  id: string | null,
+): ChartVariant | undefined {
+  const measured = surface.variants.find((row) => row.id === id);
+  if (measured) return measured;
+  const rejected = (
+    surface as {
+      rejectedVariants?: Array<{ id: string; label: string; didNotFinish?: Unfinished }>;
+    }
+  ).rejectedVariants?.find((row) => row.id === id && row.didNotFinish);
+  return rejected
+    ? {
+        id: rejected.id,
+        label: rejected.label,
+        medianMs: rejected.didNotFinish!.elapsedMs,
+        runs: [],
+        unfinished: rejected.didNotFinish,
+      }
+    : undefined;
+}
+
+/** "> 9m 30s"-style: an unfinished lane only bounds its time from below. */
+export const formatTime = (row: ChartVariant) =>
+  row.unfinished
+    ? `> ${row.medianMs >= 60_000 ? `${(row.medianMs / 60_000).toFixed(1)} min` : formatMs(row.medianMs)}`
+    : formatMs(row.medianMs);
+
 /** Rows check the same work only when their diagnostic results agree. */
-export function sameDiagnostics(a?: MeasuredVariant, b?: MeasuredVariant): boolean {
+export function sameDiagnostics(a?: ChartVariant, b?: ChartVariant): boolean {
   if (!a || !b) return false;
+  if (a.unfinished || b.unfinished) return false;
   if (!a.correctness && !b.correctness) return true;
   return (
     a.correctness?.status === b.correctness?.status &&
@@ -181,11 +226,19 @@ export function sameDiagnostics(a?: MeasuredVariant, b?: MeasuredVariant): boole
   );
 }
 
-export function speedRatio(baseline?: MeasuredVariant, vize?: MeasuredVariant): number | null {
-  if (!baseline || !vize || !sameDiagnostics(baseline, vize)) return null;
+/**
+ * Baseline time over Vize time. When the baseline did not finish, its elapsed
+ * time bounds the ratio from below (see `ratioText`); Vize must have finished.
+ */
+export function speedRatio(baseline?: ChartVariant, vize?: ChartVariant): number | null {
+  if (!baseline || !vize || vize.unfinished) return null;
+  if (!baseline.unfinished && !sameDiagnostics(baseline, vize)) return null;
   const [b, v] = [baseline.medianMs, vize.medianMs];
   return Number.isFinite(b) && Number.isFinite(v) && b > 0 && v > 0 ? b / v : null;
 }
+
+export const ratioText = (ratio: number, baseline?: ChartVariant) =>
+  `${baseline?.unfinished ? ">" : ""}${formatRatio(ratio)}`;
 
 export function formatRatio(ratio: number): string {
   const value = ratio >= 1 ? ratio : 1 / ratio;
@@ -290,6 +343,13 @@ class Svg {
         : `<path d="${d}" fill="${this.c.alt}" stroke="${this.c.muted}" stroke-width="1.25"/>`,
     );
   }
+  /** An axis break across a bar that runs past the chart. */
+  breakMark(x: number, y: number, height: number) {
+    for (const offset of [0, 7])
+      this.parts.push(
+        `<path d="M${(x + offset + SLANT).toFixed(1)} ${y - 3}L${(x + offset).toFixed(1)} ${y + height + 3}" stroke="${this.c.paper}" stroke-width="3"/>`,
+      );
+  }
   rule(x1: number, y1: number, x2: number, y2: number, dash = false) {
     this.parts.push(
       `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${this.c.rule}" stroke-width="1"${dash ? ' stroke-dasharray="3 4"' : ""}/>`,
@@ -358,8 +418,8 @@ function barLabel(
 
 type BarPair = {
   caption?: string;
-  baseline: MeasuredVariant;
-  vize: MeasuredVariant;
+  baseline: ChartVariant;
+  vize: ChartVariant;
   baselineLabel?: string;
   vizeLabel?: string;
 };
@@ -375,11 +435,12 @@ type PairRow = BarPair & {
 function pairBars(
   svg: Svg,
   pair: {
-    baseline: MeasuredVariant;
-    vize: MeasuredVariant;
+    baseline: ChartVariant;
+    vize: ChartVariant;
     vizeLabel?: string;
     baselineLabel?: string;
   },
+  locale: ShowcaseLocale,
   left: number,
   top: number,
   barWidth: number,
@@ -391,14 +452,17 @@ function pairBars(
   const h = 26;
   const widths = [pair.baseline, pair.vize].map((row) => (barWidth * row.medianMs) / scale);
   svg.bar(left, top, widths[0]!, h, false);
+  if (pair.baseline.unfinished) svg.breakMark(left + widths[0]! - 120, top, h);
   barLabel(
     svg,
     left,
     top,
     widths[0]!,
     h,
-    pair.baselineLabel ?? pair.baseline.label,
-    formatMs(pair.baseline.medianMs),
+    pair.baseline.unfinished
+      ? `${pair.baselineLabel ?? pair.baseline.label} · ${CHART_TEXT[locale].unfinished(pair.baseline.unfinished.kind)}`
+      : (pair.baselineLabel ?? pair.baseline.label),
+    formatTime(pair.baseline),
     false,
     false,
   );
@@ -416,8 +480,8 @@ function pairBars(
   );
   if (ratio != null) {
     const faster = ratio >= 1;
-    svg.text(right, top + 34, formatRatio(ratio), {
-      size: faster ? 40 : 26,
+    svg.text(right, top + 34, ratioText(ratio, pair.baseline), {
+      size: faster ? (pair.baseline.unfinished ? 34 : 40) : 26,
       weight: faster ? 800 : 600,
       anchor: "end",
       spacing: -1.2,
@@ -480,7 +544,7 @@ function pairChart(
         svg.text(left, y + 10, pair.caption, { size: 13, mono: true, fill: svg.c.muted });
         y += 20;
       }
-      y = pairBars(svg, pair, left, y, barWidth, right, t) + 10;
+      y = pairBars(svg, pair, locale, left, y, barWidth, right, t) + 10;
     }
     y += 12;
     svg.rule(left, y, right, y);
@@ -496,7 +560,7 @@ function surfacePair(
 ): PairRow | null {
   const surface = data.surfaces.find((row) => row.id === id);
   if (!surface) return null;
-  const baseline = surface.variants.find((row) => row.id === surface.baselineId);
+  const baseline = variantOrUnfinished(surface, surface.baselineId);
   const vize = surface.variants.find((row) => row.id === vizeId(surface));
   if (!baseline || !vize) return null;
   return {
@@ -592,11 +656,11 @@ function niceStep(max: number): number {
   return [1, 2, 2.5, 5, 10].map((m) => m * power).find((step) => step >= raw)!;
 }
 
-export function typecheckRows(data: BenchmarkSnapshot): MeasuredVariant[] {
+export function typecheckRows(data: BenchmarkSnapshot): ChartVariant[] {
   const surface = data.surfaces.find((row) => row.id === "check");
   if (!surface) return [];
-  return TYPECHECK_ROWS.map((id) => surface.variants.find((row) => row.id === id)).filter(
-    (row): row is MeasuredVariant => row != null && Number.isFinite(row.medianMs),
+  return TYPECHECK_ROWS.map((id) => variantOrUnfinished(surface, id)).filter(
+    (row): row is ChartVariant => row != null && Number.isFinite(row.medianMs),
   );
 }
 
@@ -612,7 +676,8 @@ export function typecheckChart(
   if (!surface || !hero) return null;
   const text = CHART_TEXT[locale];
   const svg = new Svg(theme);
-  const agree = rows.every((row) => sameDiagnostics(row, hero));
+  const finished = rows.filter((row) => !row.unfinished);
+  const agree = finished.every((row) => sameDiagnostics(row, hero));
   const note = agree
     ? text.typecheckNote(String(hero.correctness?.diagnosticCount ?? 0))
     : text.typecheckMismatch;
@@ -622,28 +687,30 @@ export function typecheckChart(
   const right = WIDTH - 28;
 
   // Callout: the documented setup and its two fair comparisons.
+  const versus = (id: string, label: string) => {
+    const baseline = rows.find((row) => row.id === id);
+    const ratio = speedRatio(baseline, hero);
+    return ratio == null
+      ? []
+      : [
+          [
+            ratioText(ratio, baseline),
+            baseline?.unfinished
+              ? `${label} (${text.unfinished(baseline.unfinished.kind)})`
+              : label,
+          ] as const,
+        ];
+  };
   const callouts = [
-    [
-      speedRatio(
-        rows.find((row) => row.id === "vue-tsc"),
-        hero,
-      ),
-      text.vsVueTsc,
-    ],
-    [
-      speedRatio(
-        rows.find((row) => row.id === TYPECHECK_SAME_ENGINE_ID),
-        hero,
-      ),
-      text.vsSameEngine,
-    ],
-  ].filter((entry): entry is [number, string] => typeof entry[0] === "number");
+    ...versus("vue-tsc", text.vsVueTsc),
+    ...versus(TYPECHECK_SAME_ENGINE_ID, text.vsSameEngine),
+  ];
   y += 38;
   svg.text(left, y, typecheckLabel(hero), { size: 19, weight: 700, spacing: -0.2 });
   svg.text(right, y, formatMs(hero.medianMs), { size: 19, mono: true, anchor: "end" });
   for (const [ratio, label] of callouts) {
     y += 54;
-    svg.pair(left, y, formatRatio(ratio), label, {
+    svg.pair(left, y, ratio, label, {
       size: 46,
       secondSize: 16,
       weight: 800,
@@ -654,7 +721,8 @@ export function typecheckChart(
   y += 26;
   svg.rule(left, y, right, y);
 
-  const max = Math.max(...rows.map((row) => row.medianMs));
+  // Unfinished lanes run off the axis; the finished ones set its scale.
+  const max = Math.max(...finished.map((row) => row.medianMs));
   const step = niceStep(max / 1000) * 1000;
   const axisMax = Math.ceil(max / step) * step;
   const plotLeft = left;
@@ -679,17 +747,21 @@ export function typecheckChart(
     const vize = isVizeRow(row.id);
     const bold = row.id === TYPECHECK_HERO_ID;
     const height = bold ? 30 : 24;
-    svg.bar(plotLeft, barTop, scale(row.medianMs), height, vize);
+    const width = row.unfinished ? plotWidth : Math.min(scale(row.medianMs), plotWidth);
+    svg.bar(plotLeft, barTop, width, height, vize);
+    if (row.unfinished) svg.breakMark(plotLeft + width - 150, barTop, height);
     const diagnostics =
       agree || row.correctness == null ? "" : ` · ${row.correctness.diagnosticCount} diag.`;
     barLabel(
       svg,
       plotLeft,
       barTop,
-      scale(row.medianMs),
+      width,
       height,
-      typecheckLabel(row),
-      formatMs(row.medianMs) + diagnostics,
+      row.unfinished
+        ? `${typecheckLabel(row)} · ${text.unfinished(row.unfinished.kind)}`
+        : typecheckLabel(row),
+      formatTime(row) + diagnostics,
       vize,
       bold,
     );

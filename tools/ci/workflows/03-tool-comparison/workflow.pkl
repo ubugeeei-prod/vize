@@ -176,7 +176,7 @@ jobs {
       `fail-fast` = false
       matrix { part = new Listing { "tools"; "typecheck" } }
     }
-    `timeout-minutes` = 330
+    `timeout-minutes` = 480
     permissions { contents = "read" }
     env { VIZE_TOOL_BENCH_PART = "${{ matrix.part }}" }
     steps = new Listing {
@@ -248,6 +248,11 @@ jobs {
           // process in the type-check job gets the same raised limit, and the
           // snapshot records it beside the timings.
           NODE_OPTIONS = "${{ matrix.part == 'typecheck' && '--max-old-space-size=65536' || '' }}"
+          // A checker that runs out of memory or past 20 minutes on the 15,000
+          // SFCs is published as not finished, with how long it ran; the core
+          // lane set leaves the --checkers widths to the full matrix elsewhere.
+          VIZE_TYPECHECK_LIMIT_MS = "${{ matrix.part == 'typecheck' && '1200000' || '' }}"
+          VIZE_TYPECHECK_LANES = "${{ matrix.part == 'typecheck' && 'core' || '' }}"
         }
         run = ci.workflowScript("compare-vize-with-existing-tools.sh")
       }

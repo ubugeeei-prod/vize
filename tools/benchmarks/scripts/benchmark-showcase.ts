@@ -16,6 +16,9 @@ import {
   CHART_TEXT,
   typecheckLabel,
   typecheckRows,
+  variantOrUnfinished,
+  formatTime,
+  type ChartVariant,
 } from "./benchmark-charts.ts";
 
 const repository = "https://github.com/ubugeeei-prod/vize";
@@ -26,7 +29,7 @@ export const showcasePath = (locale: ShowcaseLocale) =>
 /** Keep parallel scaling out of the single-thread compiler, lint and format comparison. */
 export function showcasePair(surface: MeasuredSurface, portable = false) {
   const single = !portable && ["compile", "large-compile", "lint", "fmt"].includes(surface.id);
-  const baseline = surface.variants.find((row) => row.id === surface.baselineId);
+  const baseline = variantOrUnfinished(surface, surface.baselineId);
   const vizeId = portable ? surface.vizeMaxId : overviewVizeId(surface);
   const vize = surface.variants.find((row) => row.id === vizeId);
   if (single && (!baseline || !vize))
@@ -40,8 +43,18 @@ export function showcasePair(surface: MeasuredSurface, portable = false) {
 export const pairMismatch = (surface: MeasuredSurface, portable = false) => {
   if (!["check", "large-check"].includes(surface.id)) return false;
   const { baseline, vize } = showcasePair(surface, portable);
-  return !sameDiagnostics(baseline, vize);
+  return !baseline?.unfinished && !sameDiagnostics(baseline, vize);
 };
+
+/** The comparison, as a lower bound when the existing tool did not finish. */
+export function comparisonWith(
+  ratio: number | null | undefined,
+  baseline: ChartVariant | undefined,
+  locale: ShowcaseLocale,
+): string {
+  const text = comparison(ratio, locale);
+  return baseline?.unfinished && typeof ratio === "number" ? `> ${text}` : text;
+}
 
 export function comparison(ratio: number | null | undefined, locale: ShowcaseLocale): string {
   const t = SHOWCASE_LOCALES[locale];
@@ -65,11 +78,13 @@ function measuredTable(data: BenchmarkSnapshot, locale: ShowcaseLocale, portable
           : surfaceLabel(surface, locale),
         surface.files.toLocaleString("en-US"),
         baseline?.label ?? "—",
-        formatMs(baseline?.medianMs),
+        baseline?.unfinished
+          ? `${formatTime(baseline)} (${CHART_TEXT[locale].unfinished(baseline.unfinished.kind)})`
+          : formatMs(baseline?.medianMs),
         formatMs(vize?.medianMs),
         pairMismatch(surface, portable)
           ? mismatchCell(surface, locale, vize?.id ?? null)
-          : comparison(ratio, locale),
+          : comparisonWith(ratio, baseline, locale),
       ];
     }),
   );
@@ -176,7 +191,7 @@ export function typecheckHeapNote(data: BenchmarkSnapshot, locale: ShowcaseLocal
 
 /** The agreement sentence for the checker rows a page shows. */
 export function checkAgreementText(data: BenchmarkSnapshot, locale: ShowcaseLocale): string {
-  const rows = typecheckRows(data);
+  const rows = typecheckRows(data).filter((row) => !row.unfinished);
   const first = rows[0];
   return first && rows.every((row) => sameDiagnostics(row, first))
     ? checkAgreement[locale].agree(String(first.correctness?.diagnosticCount ?? 0))
@@ -187,9 +202,15 @@ function typecheckTable(data: BenchmarkSnapshot, locale: ShowcaseLocale): string
   const surface = data.surfaces.find((row) => row.id === "check");
   if (!surface) return [];
   const text = checkText[locale];
-  const rows = surface.variants.filter(
-    (row) => row.id === "vue-tsc" || row.id.startsWith("vize-check-") || row.id.includes("-mapper"),
-  );
+  const shown = (id: string) =>
+    id === "vue-tsc" || id.startsWith("vize-check-") || id.includes("-mapper");
+  const unfinished = (
+    (surface as { rejectedVariants?: Array<{ id: string }> }).rejectedVariants ?? []
+  )
+    .filter((row) => shown(row.id))
+    .map((row) => variantOrUnfinished(surface, row.id))
+    .filter((row): row is ChartVariant => row?.unfinished != null);
+  const rows: ChartVariant[] = [...surface.variants.filter((row) => shown(row.id)), ...unfinished];
   return [
     `## ${surfaceLabel(surface, locale)} · ${surface.files.toLocaleString("en-US")} SFC`,
     "",
@@ -208,10 +229,12 @@ function typecheckTable(data: BenchmarkSnapshot, locale: ShowcaseLocale): string
       rows.map((row) => [
         row.label.replace(/^tsc \+ /u, "tsgo + "),
         row.setting ?? "default",
-        formatMs(row.medianMs),
-        formatMs(row.cpuMedianMs),
+        formatTime(row),
+        row.unfinished ? "—" : formatMs(row.cpuMedianMs),
         typeof row.rssMedianKb === "number" ? `${(row.rssMedianKb / 1024).toFixed(0)} MiB` : "—",
-        String(row.correctness?.diagnosticCount ?? "—"),
+        row.unfinished
+          ? CHART_TEXT[locale].unfinished(row.unfinished.kind)
+          : String(row.correctness?.diagnosticCount ?? "—"),
       ]),
     ),
     "",
@@ -339,6 +362,7 @@ export function typecheckHighlight(data: BenchmarkSnapshot) {
   if (!hero) return null;
   return {
     hero,
+    vueTsc: rows.find((row) => row.id === "vue-tsc"),
     vsVueTsc: speedRatio(
       rows.find((row) => row.id === "vue-tsc"),
       hero,
@@ -362,7 +386,10 @@ export function updateReadmeTypecheck(readme: string, data: BenchmarkSnapshot): 
   const files = surface.files.toLocaleString("en-US");
   const highlight = typecheckHighlight(data);
   const claims = [
-    highlight?.vsVueTsc != null && `**${comparison(highlight.vsVueTsc, "en")} than vue-tsc**`,
+    highlight?.vsVueTsc != null &&
+      (highlight.vueTsc?.unfinished
+        ? `**${comparisonWith(highlight.vsVueTsc, highlight.vueTsc, "en")} than vue-tsc**, which ${highlight.vueTsc.unfinished.kind === "out-of-memory" ? "ran out of memory" : "hit the time limit"} after ${formatMs(highlight.vueTsc.medianMs)} without finishing`
+        : `**${comparison(highlight.vsVueTsc, "en")} than vue-tsc**`),
     highlight?.vsSameEngine != null &&
       `**${comparison(highlight.vsSameEngine, "en")} than the same \`tsrs --fast\` with \`@vue/content-mapper\`**`,
   ].filter(Boolean);
@@ -377,8 +404,10 @@ export function updateReadmeTypecheck(readme: string, data: BenchmarkSnapshot): 
       ["Command / mapper", "Elapsed p50", "Diagnostics"],
       rows.map((row) => [
         row.id === TYPECHECK_HERO_ID ? `**${typecheckLabel(row)}**` : typecheckLabel(row),
-        row.id === TYPECHECK_HERO_ID ? `**${formatMs(row.medianMs)}**` : formatMs(row.medianMs),
-        String(row.correctness?.diagnosticCount ?? "—"),
+        row.id === TYPECHECK_HERO_ID ? `**${formatMs(row.medianMs)}**` : formatTime(row),
+        row.unfinished
+          ? CHART_TEXT.en.unfinished(row.unfinished.kind)
+          : String(row.correctness?.diagnosticCount ?? "—"),
       ]),
     ),
     "",

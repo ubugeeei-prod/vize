@@ -229,6 +229,9 @@ export async function measureTypecheckSurface({
   const rejectedVariants = [];
   const onRejected = (variant, error, phase) =>
     recordTypecheckRejection(rejectedVariants, variant, error, phase);
+  // `core` measures each checker at its default setting (and tsrs --fast),
+  // leaving the --checkers widths to the smaller published corpus.
+  const laneSet = process.env.VIZE_TYPECHECK_LANES === "core" ? "core" : "all";
   const variants = gateTypecheckVariants(
     createTypecheckToolVariants({
       fileCount: files.length,
@@ -236,7 +239,7 @@ export async function measureTypecheckSurface({
       corsaPath: options.backend.corsaPath,
       resolveWorkspaceBin,
       mapperHosts,
-    }),
+    }).filter((variant) => laneSet === "all" || !variant.id.includes("-checkers-")),
     checkDir,
     prepareProject,
     onRejected,
@@ -252,6 +255,7 @@ export async function measureTypecheckSurface({
       correctness: variants.find((variant) => variant.id === measured.id).correctness,
     })),
     rejectedVariants,
+    ...(laneSet === "core" ? { laneSet } : {}),
     baselineId: "vue-tsc",
     vizeSingleId: "vize-check-1t",
     vizeMaxId: "vize-check-max",
