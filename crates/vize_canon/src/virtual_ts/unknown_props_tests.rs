@@ -247,7 +247,8 @@ fn abstract_component_constructor_extracts_its_actual_instance_props() {
         1,
         "{code}"
     );
-    assert_eq!(code.matches("\"foo\": \"x\"").count(), 1, "{code}");
+    // The mapped whole-props literal and the bound instance's inert copy.
+    assert_eq!(code.matches("\"foo\": \"x\"").count(), 2, "{code}");
     assert_eq!(
         code.matches("$ComponentRawProps<typeof is>").count(),
         2,

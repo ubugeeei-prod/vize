@@ -48,6 +48,7 @@ mod generic_component_defaulted_function_props;
 mod generic_component_mount_slots;
 mod generic_component_parity;
 mod generic_constructor_callback_props;
+mod generic_constructor_missing_props;
 mod generic_constructor_model_payload;
 mod generic_constructor_slots;
 mod generic_fallthrough_key_witness;
