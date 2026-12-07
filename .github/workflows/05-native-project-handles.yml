@@ -1,0 +1,93 @@
+# DO NOT EDIT. Generated from tools/ci/workflows/05-native-project-handles/workflow.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+name: Native project handles
+on:
+  pull_request:
+    paths:
+      - crates/vize_canon/src/lsp_client/initial_diagnostics/**
+      - tools/ci/workflows/05-native-project-handles/**
+      - .github/workflows/05-native-project-handles.yml
+  workflow_dispatch:
+    inputs:
+      version:
+        type: string
+        description: Public Vize version for the Windows consumer
+      expect_refusal:
+        type: boolean
+        description: Observe the original public baseline refusal
+permissions:
+  contents: read
+concurrency:
+  group: native-project-handles-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+jobs:
+  official-sdk:
+    name: Owned compiler diagnostics (${{ matrix.version }})
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        version:
+          - 7.0.2
+          - 7.1.1-rc
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_BUILD_JOBS: "24"
+      SDK_VERSION: ${{ matrix.version }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: 1.100.0
+      - uses: wild-linker/action@0bbbfa5df4380cab8e63cb8505a1ce65e1d10203
+        with:
+          wild-version: 0.9.0
+      - uses: ./.github/actions/setup-rust-sticky-cache
+        with:
+          key: native-project-handles
+          cache-key-suffix: ${{ matrix.version }}
+      - name: Install public SDK and run actual compiler error and repair
+        run: node tools/ci/workflows/05-native-project-handles/scripts/native-sdk.ts
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: native-project-handles-${{ matrix.version }}-${{ github.sha }}
+          path: ${{ runner.temp }}/native-project-handles
+          if-no-files-found: error
+  windows-consumer:
+    name: Windows original report consumer
+    runs-on: blacksmith-32vcpu-windows-2025
+    timeout-minutes: 10
+    env:
+      VIZE_CONSUMER_VERSION: ${{ inputs.version || '0.857.0' }}
+      VIZE_EXPECT_REFUSAL: ${{ github.event_name == 'pull_request' || inputs.expect_refusal }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.5
+      - name: Install the reporter fixture and exercise the public LSP
+        run: node tools/ci/workflows/05-native-project-handles/scripts/windows-consumer.ts
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: native-project-handles-windows-${{ github.run_id }}
+          path: ${{ runner.temp }}/native-project-handles-windows
+          if-no-files-found: error

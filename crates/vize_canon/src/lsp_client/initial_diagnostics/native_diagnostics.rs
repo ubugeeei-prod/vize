@@ -28,6 +28,8 @@ use crate::{
     lsp_client::editor_lsp::snapshot_source::{SourceTextRefusal, decode_snapshot_text},
 };
 
+mod project_handle;
+
 enum Failure {
     Unsupported,
     Failed(String),
@@ -45,20 +47,21 @@ pub(in crate::lsp_client) fn read(
             .filter(|path| path.is_absolute())
             .ok_or(Failure::Unsupported)?;
         let file = path_to_typescript_name(&path);
-        let params = json!({"snapshot":snapshot.handle,"project":project.id,"file":file});
+        let mut params = json!({"snapshot":snapshot.handle,"project":project.id,"file":file});
         let derived_snapshots = client.dialect() == Some(ApiDialect::DerivedSnapshots);
         let kinds = required_kinds(&project.compiler_options)?;
         // A configured API snapshot need not include every editor buffer.
         // Prove this file's source ownership before asking any compiler kind.
         let mut texts = FxHashMap::<String, SnapshotText>::default();
-        let (text, protocol7) = read_snapshot_source(client, snapshot, project, &file, &params)?;
+        let (text, protocol7) =
+            read_snapshot_source(client, snapshot, project, &file, &mut params)?;
         texts.insert(file.clone(), text);
         // The qualified protocol-7 host uses `files` even with the session
         // snapshot dialect. Its strictly decoded owned SourceFile supplies that
         // ABI evidence; a transport handshake alone does not. The single-file
         // native-7.0 DTO stays unchanged. Never ask for all files then filter.
         let kind_params = if protocol7 || derived_snapshots {
-            json!({"snapshot":snapshot.handle,"project":project.id,"files":[file]})
+            json!({"snapshot":snapshot.handle,"project":params["project"],"files":[file]})
         } else {
             params.clone()
         };
@@ -97,7 +100,7 @@ pub(in crate::lsp_client) fn read(
             }
             texts.insert(
                 name.into(),
-                read_snapshot_source(client, snapshot, project, name, &params)?.0,
+                read_snapshot_source(client, snapshot, project, name, &mut params)?.0,
             );
         }
         checkpoint()?;
@@ -125,15 +128,16 @@ fn read_snapshot_source(
     snapshot: &ManagedSnapshot,
     project: &ProjectResponse,
     name: &str,
-    params: &Value,
+    params: &mut Value,
 ) -> Result<(SnapshotText, bool), Failure> {
     if !Path::new(name).is_absolute() || name.contains('\0') {
         return Err(Failure::Failed(cstr!("Invalid native source identity")));
     }
     checkpoint()?;
-    let encoded =
-        block_on(client.get_source_file(snapshot.handle.clone(), project.id.clone(), name))
-            .map_err(|error| classify("getSourceFile", error))?;
+    let mut source_params = params.clone();
+    source_params["file"] = Value::from(name);
+    let encoded = project_handle::read_source(client, snapshot, project, &mut source_params)?;
+    params["project"] = source_params["project"].clone();
     checkpoint()?;
     let encoded = encoded.ok_or(Failure::Unsupported)?;
     let text = match decode_snapshot_text(&encoded, name) {
