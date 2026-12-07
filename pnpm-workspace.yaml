@@ -163,6 +163,7 @@ catalogs:
     prettier: 3.9.10
     semver: 7.8.6
     tinyglobby: "0.2.17"
+    turbo: 2.11.13
     zigpty: "0.2.1"
 
   # TypeScript toolchain shared across workspace packages.
