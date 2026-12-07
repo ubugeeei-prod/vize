@@ -21,6 +21,11 @@ Built from source at the recorded commit. The build's own version string is `viz
 
 Compiler, lint and format rows use the recorded single-thread configurations. Lint compares ESLint Vue recommended (API) with Vize ecosystem (CLI), with the recorded rule exclusions; rule sets and startup boundaries differ. Build rows retain the recorded benchmark configuration: the Vite row precompiles the entire input in one batch, rather than default chunks. Parallel scaling and every configuration remain in the full snapshot. Portable compilation uses a sequential single-thread loop for both tools.
 
+<p class="benchmark-chart">
+<img class="benchmark-chart-light" src="/benchmarks/overview-en-light.svg" alt="Vize vs. existing tools" width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/overview-en-dark.svg" alt="Vize vs. existing tools" width="720">
+</p>
+
 | Workload                                        | Files  | Existing tool          | Existing | Vize    | Comparison                                                 |
 | ----------------------------------------------- | ------ | ---------------------- | -------- | ------- | ---------------------------------------------------------- |
 | SFC compile                                     | 15,000 | @vue/compiler-sfc (1T) | 16.76s   | 3.28s   | 5.1× faster                                                |
@@ -28,7 +33,7 @@ Compiler, lint and format rows use the recorded single-thread configurations. Li
 | Large SFC type check                            | 1      | vue-tsc                | 2.90s    | 435.3ms | 6.7× faster                                                |
 | Lint                                            | 15,000 | eslint-plugin-vue (1T) | 97.46s   | 6.28s   | 15.5× faster                                               |
 | Format                                          | 15,000 | Prettier CLI           | 145.13s  | 4.04s   | 35.9× faster                                               |
-| Type check                                      | 500    | vue-tsc                | 7.70s    | 507.8ms | Diagnostic mismatch; not comparable (450 vs 0 diagnostics) |
+| Type check (tsrs --fast + Vize Content Mapper)  | 500    | vue-tsc                | 7.70s    | 223.7ms | Diagnostic mismatch; not comparable (450 vs 0 diagnostics) |
 | Vite build                                      | 1,000  | @vitejs/plugin-vue     | 1.31s    | 477.8ms | 2.7× faster                                                |
 | Vite dev: server start                          | 1,000  | @vitejs/plugin-vue     | 115.6ms  | 109.6ms | 1.1× faster                                                |
 | Vite dev: first load, client                    | 1,000  | @vitejs/plugin-vue     | 909.2ms  | 480.6ms | 1.9× faster                                                |
@@ -39,6 +44,11 @@ Compiler, lint and format rows use the recorded single-thread configurations. Li
 | Vite dev: shared type edit served, client + ssr | 1,000  | @vitejs/plugin-vue     | 1.01s    | 441.2ms | 2.3× faster                                                |
 | Nuxt build                                      | 500    | Nuxt default compiler  | 3.62s    | 3.15s   | 1.2× faster                                                |
 | Musea                                           | 240    | —                      | n/a      | 118.5ms | unavailable                                                |
+
+<p class="benchmark-chart">
+<img class="benchmark-chart-light" src="/benchmarks/vite-dev-en-light.svg" alt="Every measured step, including slower ones. Each row is scaled to its slower tool." width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/vite-dev-en-dark.svg" alt="Every measured step, including slower ones. Each row is scaled to its slower tool." width="720">
+</p>
 
 **Type check: Diagnostic mismatch; not comparable.** Counts below are diagnostics / exit status. Timings are retained as observations; no speedup or engine ranking is published because these rows checked different diagnostic results, including within the same engine. Passing planted-error tests does not establish equivalent checking.
 
@@ -52,7 +62,12 @@ Type-check ratios compare Vize with vue-tsc, the type checker Vue projects run t
 
 ## Type check · 500 SFC
 
-The same generated SFCs, strict templates, and planted-error gates apply to every row. Each setting uses its recorded worker policy; widths and --fast are separate rows. Diagnostics differ across mappers, so these timings do not establish a speed ranking. CPU includes reaped descendants; RSS is the largest individual process, not total process-tree memory. Each Vize check invocation starts with an empty application cache; OS caches are not flushed.
+The same generated SFCs, strict templates, and planted-error gates apply to every row. Each setting uses its recorded worker policy; widths and --fast are separate rows. CPU includes reaped descendants; RSS is the largest individual process, not total process-tree memory. Each Vize check invocation starts with an empty application cache; OS caches are not flushed. Diagnostics differ between some rows; a speed ratio is published only between rows that report the same diagnostics.
+
+<p class="benchmark-chart">
+<img class="benchmark-chart-light" src="/benchmarks/typecheck-en-light.svg" alt="Type check · 500 SFCs" width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/typecheck-en-dark.svg" alt="Type check · 500 SFCs" width="720">
+</p>
 
 | Command / mapper                   | Setting                          | Elapsed p50 | CPU p50 | Peak RSS p50 | Diagnostics |
 | ---------------------------------- | -------------------------------- | ----------- | ------- | ------------ | ----------- |

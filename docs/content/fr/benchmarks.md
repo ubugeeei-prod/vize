@@ -23,6 +23,11 @@ Compilation depuis le commit indiqué. La chaîne de version renvoyée par cette
 
 Compilation, lint et formatage utilisent les configurations monothread enregistrées. Le lint compare l’API ESLint Vue recommended au CLI Vize ecosystem, avec les exclusions de règles indiquées ; règles et périmètres de démarrage diffèrent. Les builds conservent la configuration mesurée : Vite précompile toutes les entrées en un lot, au lieu des blocs par défaut. L’instantané complet conserve les mesures parallèles et toutes les configurations. La compilation portable utilise une boucle séquentielle monothread pour les deux outils.
 
+<p class="benchmark-chart">
+<img class="benchmark-chart-light" src="/benchmarks/overview-fr-light.svg" alt="Vize face aux outils existants" width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/overview-fr-dark.svg" alt="Vize face aux outils existants" width="720">
+</p>
+
 | Tâche                                                            | Fichiers | Outil existant         | Existant | Vize    | Comparaison                                                            |
 | ---------------------------------------------------------------- | -------- | ---------------------- | -------- | ------- | ---------------------------------------------------------------------- |
 | Compilation SFC                                                  | 15,000   | @vue/compiler-sfc (1T) | 16.76s   | 3.28s   | 5.1× plus rapide                                                       |
@@ -30,7 +35,7 @@ Compilation, lint et formatage utilisent les configurations monothread enregistr
 | Vérification SFC volumineux                                      | 1        | vue-tsc                | 2.90s    | 435.3ms | 6.7× plus rapide                                                       |
 | Lint                                                             | 15,000   | eslint-plugin-vue (1T) | 97.46s   | 6.28s   | 15.5× plus rapide                                                      |
 | Formatage                                                        | 15,000   | Prettier CLI           | 145.13s  | 4.04s   | 35.9× plus rapide                                                      |
-| Vérification des types                                           | 500      | vue-tsc                | 7.70s    | 507.8ms | Diagnostics différents ; comparaison impossible (450 vs 0 diagnostics) |
+| Vérification des types (tsrs --fast + Vize Content Mapper)       | 500      | vue-tsc                | 7.70s    | 223.7ms | Diagnostics différents ; comparaison impossible (450 vs 0 diagnostics) |
 | Build Vite                                                       | 1,000    | @vitejs/plugin-vue     | 1.31s    | 477.8ms | 2.7× plus rapide                                                       |
 | Vite dev : démarrage du serveur                                  | 1,000    | @vitejs/plugin-vue     | 115.6ms  | 109.6ms | 1.1× plus rapide                                                       |
 | Vite dev : premier chargement, client                            | 1,000    | @vitejs/plugin-vue     | 909.2ms  | 480.6ms | 1.9× plus rapide                                                       |
@@ -41,6 +46,11 @@ Compilation, lint et formatage utilisent les configurations monothread enregistr
 | Vite dev : type partagé édité resservi, client + ssr             | 1,000    | @vitejs/plugin-vue     | 1.01s    | 441.2ms | 2.3× plus rapide                                                       |
 | Build Nuxt                                                       | 500      | Nuxt default compiler  | 3.62s    | 3.15s   | 1.2× plus rapide                                                       |
 | Musea                                                            | 240      | —                      | n/a      | 118.5ms | indisponible                                                           |
+
+<p class="benchmark-chart">
+<img class="benchmark-chart-light" src="/benchmarks/vite-dev-fr-light.svg" alt="Toutes les étapes mesurées, y compris les plus lentes. Chaque ligne est mise à l’échelle de l’outil le plus lent." width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/vite-dev-fr-dark.svg" alt="Toutes les étapes mesurées, y compris les plus lentes. Chaque ligne est mise à l’échelle de l’outil le plus lent." width="720">
+</p>
 
 **Type check: Diagnostics différents ; comparaison impossible.** Les valeurs indiquent diagnostics / code de sortie. Les temps sont conservés sans rapport de vitesse ni classement, car les diagnostics diffèrent, même avec le même moteur. Les erreurs injectées ne démontrent pas une vérification équivalente.
 
@@ -54,7 +64,12 @@ Les rapports de vérification des types comparent Vize et vue-tsc, le vérificat
 
 ## Vérification des types · 500 SFC
 
-Chaque ligne utilise les mêmes SFC générés, les templates stricts et les contrôles d’erreurs injectées. Les politiques de workers sont conservées ; les largeurs et --fast occupent des lignes distinctes. Les diagnostics diffèrent entre mappers : ces durées ne constituent donc pas un classement. Le CPU inclut les descendants terminés ; le RSS est le pic du plus grand processus individuel, pas la mémoire totale de l’arbre. Chaque exécution de Vize check démarre avec un cache applicatif vide ; le cache OS reste intact.
+Chaque ligne utilise les mêmes SFC générés, les templates stricts et les contrôles d’erreurs injectées. Les politiques de workers sont conservées ; les largeurs et --fast occupent des lignes distinctes. Le CPU inclut les descendants terminés ; le RSS est le pic du plus grand processus individuel, pas la mémoire totale de l’arbre. Chaque exécution de Vize check démarre avec un cache applicatif vide ; le cache OS reste intact. Les diagnostics diffèrent entre certaines lignes ; un rapport de vitesse n’est publié qu’entre lignes aux diagnostics identiques.
+
+<p class="benchmark-chart">
+<img class="benchmark-chart-light" src="/benchmarks/typecheck-fr-light.svg" alt="Vérification des types · 500 SFC" width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/typecheck-fr-dark.svg" alt="Vérification des types · 500 SFC" width="720">
+</p>
 
 | Commande / mapper                  | Configuration                    | Durée p50 | CPU p50 | Pic RSS p50 | Diagnostics |
 | ---------------------------------- | -------------------------------- | --------- | ------- | ----------- | ----------- |

@@ -23,6 +23,11 @@ Vize が時間を短縮できる処理と、まだ時間がかかる処理を実
 
 コンパイル・lint・format は両ツールの 1 thread 設定を使います。lint は記録されたルール除外を含め、ESLint Vue recommended の API と Vize ecosystem の CLI を比較しており、ルール集合と起動処理の計測範囲は異なります。ビルドは記録された計測設定を使い、Vite は標準の分割サイズではなく入力全体を 1 batch で事前コンパイルします。並列スケーリングと全設定は詳細スナップショットに残しています。移植可能なコンパイルは両ツールとも 1 thread の逐次ループです。
 
+<p class="benchmark-chart">
+<img class="benchmark-chart-light" src="/benchmarks/overview-ja-light.svg" alt="Vize と既存ツールの比較" width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/overview-ja-dark.svg" alt="Vize と既存ツールの比較" width="720">
+</p>
+
 | 処理                                                  | ファイル数 | 既存ツール             | 既存ツールの時間 | Vize の時間 | 比較                                               |
 | ----------------------------------------------------- | ---------- | ---------------------- | ---------------- | ----------- | -------------------------------------------------- |
 | SFC コンパイル                                        | 15,000     | @vue/compiler-sfc (1T) | 16.76s           | 3.28s       | 5.1× 高速                                          |
@@ -30,7 +35,7 @@ Vize が時間を短縮できる処理と、まだ時間がかかる処理を実
 | 巨大 SFC 型検査                                       | 1          | vue-tsc                | 2.90s            | 435.3ms     | 6.7× 高速                                          |
 | Lint                                                  | 15,000     | eslint-plugin-vue (1T) | 97.46s           | 6.28s       | 15.5× 高速                                         |
 | フォーマット                                          | 15,000     | Prettier CLI           | 145.13s          | 4.04s       | 35.9× 高速                                         |
-| 型検査                                                | 500        | vue-tsc                | 7.70s            | 507.8ms     | 診断結果が不一致のため比較不可 (450 vs 0 件の診断) |
+| 型検査 (tsrs --fast + Vize Content Mapper)            | 500        | vue-tsc                | 7.70s            | 223.7ms     | 診断結果が不一致のため比較不可 (450 vs 0 件の診断) |
 | Vite ビルド                                           | 1,000      | @vitejs/plugin-vue     | 1.31s            | 477.8ms     | 2.7× 高速                                          |
 | Vite dev: サーバー起動                                | 1,000      | @vitejs/plugin-vue     | 115.6ms          | 109.6ms     | 1.1× 高速                                          |
 | Vite dev: 初回ロード (client)                         | 1,000      | @vitejs/plugin-vue     | 909.2ms          | 480.6ms     | 1.9× 高速                                          |
@@ -41,6 +46,11 @@ Vize が時間を短縮できる処理と、まだ時間がかかる処理を実
 | Vite dev: 共有型編集後の再配信 (client + ssr)         | 1,000      | @vitejs/plugin-vue     | 1.01s            | 441.2ms     | 2.3× 高速                                          |
 | Nuxt ビルド                                           | 500        | Nuxt default compiler  | 3.62s            | 3.15s       | 1.2× 高速                                          |
 | Musea                                                 | 240        | —                      | n/a              | 118.5ms     | 比較不可                                           |
+
+<p class="benchmark-chart">
+<img class="benchmark-chart-light" src="/benchmarks/vite-dev-ja-light.svg" alt="Vize が遅い工程も含め、計測した全工程です。各行は遅い方のツールを基準に表示しています。" width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/vite-dev-ja-dark.svg" alt="Vize が遅い工程も含め、計測した全工程です。各行は遅い方のツールを基準に表示しています。" width="720">
+</p>
 
 **Type check: 診断結果が不一致のため比較不可.** 以下は診断数 / 終了コードです。同じエンジン内でも診断結果が異なるため、時間は観測値として残し、速度比やエンジン内順位は掲載しません。エラー注入テストの成功は同等の検査を保証しません。
 
@@ -54,7 +64,12 @@ vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+che
 
 ## 型検査 · 500 SFC
 
-全行で同じ生成 SFC、strictTemplates、埋め込みエラーの検出ゲートを使います。worker 方針は各設定の記録どおりで、worker 数と --fast を別行にしています。マッパー間で診断が異なるため、時間から速度順位は付けません。CPU は終了した子孫プロセスを含み、RSS は最大の単一プロセスです。プロセスツリーの合計メモリではありません。Vize check は毎回空のアプリケーションキャッシュから開始し、OS キャッシュは flush していません。
+全行で同じ生成 SFC、strictTemplates、埋め込みエラーの検出ゲートを使います。worker 方針は各設定の記録どおりで、worker 数と --fast を別行にしています。CPU は終了した子孫プロセスを含み、RSS は最大の単一プロセスです。プロセスツリーの合計メモリではありません。Vize check は毎回空のアプリケーションキャッシュから開始し、OS キャッシュは flush していません。一部の行で診断結果が異なります。速度比は診断結果が一致する行同士でのみ掲載します。
+
+<p class="benchmark-chart">
+<img class="benchmark-chart-light" src="/benchmarks/typecheck-ja-light.svg" alt="型検査 · 500 SFC" width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/typecheck-ja-dark.svg" alt="型検査 · 500 SFC" width="720">
+</p>
 
 | コマンド / マッパー                | 設定                             | 経過時間 p50 | CPU p50 | ピーク RSS p50 | 診断数 |
 | ---------------------------------- | -------------------------------- | ------------ | ------- | -------------- | ------ |

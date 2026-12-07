@@ -1,7 +1,8 @@
 import type { BenchmarkSnapshot } from "./benchmark-types.ts";
 import type { ShowcaseLocale } from "./benchmark-showcase-locales.ts";
 import { publishedRatio } from "./benchmark-comparability.ts";
-import { comparison, showcasePair } from "./benchmark-showcase.ts";
+import { comparison, showcasePair, typecheckHighlight } from "./benchmark-showcase.ts";
+import { CHART_TEXT, readmeChart } from "./benchmark-charts.ts";
 import { SHOWCASE_LOCALES } from "./benchmark-showcase-locales.ts";
 import { surfaceLabel } from "./published-snapshot-locales.mjs";
 
@@ -20,10 +21,27 @@ export function shortReadmeBenchmark(data: BenchmarkSnapshot): string {
     const ratio = publishedRatio(surface);
     return ratio != null && ratio < 1;
   });
+  const typecheck = typecheckHighlight(data);
+  const checkSurface = data.surfaces.find((surface) => surface.id === "check");
+  const typecheckClaim =
+    typecheck?.vsVueTsc != null && checkSurface
+      ? ` Type check (${checkSurface.files.toLocaleString("en-US")} files) with \`tsrs --fast\` + Vize Content Mapper: **${comparison(typecheck.vsVueTsc, "en")}** than vue-tsc${typecheck.vsSameEngine != null ? ` and **${comparison(typecheck.vsSameEngine, "en")}** than the same \`tsrs --fast\` with \`@vue/content-mapper\`` : ""}.`
+      : "";
   return [
     "## Benchmarks",
     "",
-    `${highlights}. Synthetic Linux workloads, source build at [${data.commit.sha.slice(0, 12)}](https://github.com/ubugeeei-prod/vize/commit/${data.commit.sha}) (${data.generatedAt.slice(0, 10)}). Compiler, lint and format use the recorded single-thread configurations. Lint compares ESLint Vue recommended (API) with Vize ecosystem (CLI); rule sets and startup boundaries differ. Build rows retain the recorded configuration; Vite precompiles one full batch.`,
+    readmeChart("overview", CHART_TEXT.en.overview),
+    "",
+    ...(checkSurface && typecheck
+      ? [
+          readmeChart(
+            "typecheck",
+            CHART_TEXT.en.typecheck(checkSurface.files.toLocaleString("en-US")),
+          ),
+          "",
+        ]
+      : []),
+    `${highlights}.${typecheckClaim} Synthetic Linux workloads, source build at [${data.commit.sha.slice(0, 12)}](https://github.com/ubugeeei-prod/vize/commit/${data.commit.sha}) (${data.generatedAt.slice(0, 10)}). Compiler, lint and format use the recorded single-thread configurations. Lint compares ESLint Vue recommended (API) with Vize ecosystem (CLI); rule sets and startup boundaries differ. Build rows retain the recorded configuration; Vite precompiles one full batch.`,
     "",
     ...(slower.length
       ? [

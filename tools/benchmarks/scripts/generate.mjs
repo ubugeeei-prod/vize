@@ -696,7 +696,9 @@ export function typecheckCorpusFiles(files, limit = Infinity) {
   return files
     .filter((file) => {
       const index = Number(/^Component(\d+)\.vue$/.exec(file)?.[1]);
-      return !Number.isInteger(index) || index % SFC_TEMPLATES.length !== CLASS_STYLE_TEMPLATE_INDEX;
+      return (
+        !Number.isInteger(index) || index % SFC_TEMPLATES.length !== CLASS_STYLE_TEMPLATE_INDEX
+      );
     })
     .slice(0, limit);
 }

@@ -23,6 +23,11 @@ Compilado a partir do commit registrado. A versão informada pela própria compi
 
 Compilação, lint e formatação usam as configurações registradas de uma thread. O lint compara a API ESLint Vue recommended ao CLI Vize ecosystem, com as exclusões de regras registradas; regras e limites de inicialização diferem. Builds mantêm a configuração medida: o Vite pré-compila toda a entrada em um lote, em vez dos blocos padrão. O snapshot completo preserva as medições paralelas e todas as configurações. A compilação portável usa um loop sequencial de uma thread para ambas as ferramentas.
 
+<p class="benchmark-chart">
+<img class="benchmark-chart-light" src="/benchmarks/overview-pt-BR-light.svg" alt="Vize vs. ferramentas atuais" width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/overview-pt-BR-dark.svg" alt="Vize vs. ferramentas atuais" width="720">
+</p>
+
 | Tarefa                                                             | Arquivos | Ferramenta existente   | Existente | Vize    | Comparação                                                      |
 | ------------------------------------------------------------------ | -------- | ---------------------- | --------- | ------- | --------------------------------------------------------------- |
 | Compilação SFC                                                     | 15,000   | @vue/compiler-sfc (1T) | 16.76s    | 3.28s   | 5.1× mais rápido                                                |
@@ -30,7 +35,7 @@ Compilação, lint e formatação usam as configurações registradas de uma thr
 | Tipos em SFC grande                                                | 1        | vue-tsc                | 2.90s     | 435.3ms | 6.7× mais rápido                                                |
 | Lint                                                               | 15,000   | eslint-plugin-vue (1T) | 97.46s    | 6.28s   | 15.5× mais rápido                                               |
 | Formatação                                                         | 15,000   | Prettier CLI           | 145.13s   | 4.04s   | 35.9× mais rápido                                               |
-| Verificação de tipos                                               | 500      | vue-tsc                | 7.70s     | 507.8ms | Diagnósticos diferentes; sem comparação (450 vs 0 diagnósticos) |
+| Verificação de tipos (tsrs --fast + Vize Content Mapper)           | 500      | vue-tsc                | 7.70s     | 223.7ms | Diagnósticos diferentes; sem comparação (450 vs 0 diagnósticos) |
 | Build Vite                                                         | 1,000    | @vitejs/plugin-vue     | 1.31s     | 477.8ms | 2.7× mais rápido                                                |
 | Vite dev: início do servidor                                       | 1,000    | @vitejs/plugin-vue     | 115.6ms   | 109.6ms | 1.1× mais rápido                                                |
 | Vite dev: primeiro carregamento, client                            | 1,000    | @vitejs/plugin-vue     | 909.2ms   | 480.6ms | 1.9× mais rápido                                                |
@@ -41,6 +46,11 @@ Compilação, lint e formatação usam as configurações registradas de uma thr
 | Vite dev: tipo compartilhado editado servido de novo, client + ssr | 1,000    | @vitejs/plugin-vue     | 1.01s     | 441.2ms | 2.3× mais rápido                                                |
 | Build Nuxt                                                         | 500      | Nuxt default compiler  | 3.62s     | 3.15s   | 1.2× mais rápido                                                |
 | Musea                                                              | 240      | —                      | n/a       | 118.5ms | indisponível                                                    |
+
+<p class="benchmark-chart">
+<img class="benchmark-chart-light" src="/benchmarks/vite-dev-pt-BR-light.svg" alt="Todas as etapas medidas, incluindo as mais lentas. Cada linha usa a ferramenta mais lenta como escala." width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/vite-dev-pt-BR-dark.svg" alt="Todas as etapas medidas, incluindo as mais lentas. Cada linha usa a ferramenta mais lenta como escala." width="720">
+</p>
 
 **Type check: Diagnósticos diferentes; sem comparação.** Os valores indicam diagnósticos / código de saída. Os tempos são preservados sem razão de velocidade ou classificação, pois os diagnósticos diferem até no mesmo mecanismo. Os testes com erros injetados não demonstram verificação equivalente.
 
@@ -54,7 +64,12 @@ As razões da verificação de tipos comparam Vize e vue-tsc, o verificador que 
 
 ## Verificação de tipos · 500 SFC
 
-Todas as linhas usam os mesmos SFCs gerados, templates estritos e controles de erros inseridos. Cada configuração mantém sua política de workers; larguras e --fast aparecem separadamente. Os diagnósticos diferem entre mappers, portanto os tempos não estabelecem uma classificação. CPU inclui descendentes encerrados; RSS é o pico do maior processo individual, não a memória total da árvore. Cada execução de Vize check inicia com cache da aplicação vazio; o cache do SO permanece aquecido.
+Todas as linhas usam os mesmos SFCs gerados, templates estritos e controles de erros inseridos. Cada configuração mantém sua política de workers; larguras e --fast aparecem separadamente. CPU inclui descendentes encerrados; RSS é o pico do maior processo individual, não a memória total da árvore. Cada execução de Vize check inicia com cache da aplicação vazio; o cache do SO permanece aquecido. Os diagnósticos diferem entre algumas linhas; a razão de velocidade é publicada apenas entre linhas com os mesmos diagnósticos.
+
+<p class="benchmark-chart">
+<img class="benchmark-chart-light" src="/benchmarks/typecheck-pt-BR-light.svg" alt="Verificação de tipos · 500 SFCs" width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/typecheck-pt-BR-dark.svg" alt="Verificação de tipos · 500 SFCs" width="720">
+</p>
 
 | Comando / mapper                   | Configuração                     | Tempo p50 | CPU p50 | Pico RSS p50 | Diagnósticos |
 | ---------------------------------- | -------------------------------- | --------- | ------- | ------------ | ------------ |

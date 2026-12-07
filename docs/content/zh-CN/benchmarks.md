@@ -23,6 +23,11 @@ description: "查看 Vize 在哪些任务中节省时间，在哪些任务中仍
 
 编译、lint 和格式化使用记录中的单线程配置。lint 比较 ESLint Vue recommended API 与 Vize ecosystem CLI，包含记录中的规则排除；规则集和启动边界不同。构建保留记录中的配置：Vite 一次预编译全部输入，而非使用默认分块。完整快照保留并行扩展和全部配置。可移植编译对两种工具均使用单线程顺序循环。
 
+<p class="benchmark-chart">
+<img class="benchmark-chart-light" src="/benchmarks/overview-zh-CN-light.svg" alt="Vize 与现有工具对比" width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/overview-zh-CN-dark.svg" alt="Vize 与现有工具对比" width="720">
+</p>
+
 | 任务                                             | 文件数 | 现有工具               | 现有工具耗时 | Vize 耗时 | 比较                                       |
 | ------------------------------------------------ | ------ | ---------------------- | ------------ | --------- | ------------------------------------------ |
 | SFC 编译                                         | 15,000 | @vue/compiler-sfc (1T) | 16.76s       | 3.28s     | 5.1× 更快                                  |
@@ -30,7 +35,7 @@ description: "查看 Vize 在哪些任务中节省时间，在哪些任务中仍
 | 大型 SFC 类型检查                                | 1      | vue-tsc                | 2.90s        | 435.3ms   | 6.7× 更快                                  |
 | Lint                                             | 15,000 | eslint-plugin-vue (1T) | 97.46s       | 6.28s     | 15.5× 更快                                 |
 | 格式化                                           | 15,000 | Prettier CLI           | 145.13s      | 4.04s     | 35.9× 更快                                 |
-| 类型检查                                         | 500    | vue-tsc                | 7.70s        | 507.8ms   | 诊断结果不一致，不可比较 (450 vs 0 条诊断) |
+| 类型检查 (tsrs --fast + Vize Content Mapper)     | 500    | vue-tsc                | 7.70s        | 223.7ms   | 诊断结果不一致，不可比较 (450 vs 0 条诊断) |
 | Vite 构建                                        | 1,000  | @vitejs/plugin-vue     | 1.31s        | 477.8ms   | 2.7× 更快                                  |
 | Vite dev：服务器启动                             | 1,000  | @vitejs/plugin-vue     | 115.6ms      | 109.6ms   | 1.1× 更快                                  |
 | Vite dev：首次加载（client）                     | 1,000  | @vitejs/plugin-vue     | 909.2ms      | 480.6ms   | 1.9× 更快                                  |
@@ -41,6 +46,11 @@ description: "查看 Vize 在哪些任务中节省时间，在哪些任务中仍
 | Vite dev：共享类型编辑后重新提供（client + ssr） | 1,000  | @vitejs/plugin-vue     | 1.01s        | 441.2ms   | 2.3× 更快                                  |
 | Nuxt 构建                                        | 500    | Nuxt default compiler  | 3.62s        | 3.15s     | 1.2× 更快                                  |
 | Musea                                            | 240    | —                      | n/a          | 118.5ms   | 不可比较                                   |
+
+<p class="benchmark-chart">
+<img class="benchmark-chart-light" src="/benchmarks/vite-dev-zh-CN-light.svg" alt="包括较慢步骤在内的全部实测步骤。每行以较慢的工具为基准。" width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/vite-dev-zh-CN-dark.svg" alt="包括较慢步骤在内的全部实测步骤。每行以较慢的工具为基准。" width="720">
+</p>
 
 **Type check: 诊断结果不一致，不可比较.** 以下为诊断数 / 退出状态。同一引擎内的诊断结果也不同，因此仅保留实测时间，不公布加速比或引擎内排名。错误注入测试通过不代表检查等价。
 
@@ -54,7 +64,12 @@ vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+che
 
 ## 类型检查 · 500 SFC
 
-各行使用相同的生成 SFC、严格模板和植入错误检测。各配置保留其工作线程策略，线程数和 --fast 分行列出。映射器的诊断不同，因此耗时不构成速度排名。CPU 包含已回收的子进程；RSS 是最大单个进程的峰值，并非进程树总内存。每次 Vize check 使用空应用缓存，不清空 OS 缓存。
+各行使用相同的生成 SFC、严格模板和植入错误检测。各配置保留其工作线程策略，线程数和 --fast 分行列出。CPU 包含已回收的子进程；RSS 是最大单个进程的峰值，并非进程树总内存。每次 Vize check 使用空应用缓存，不清空 OS 缓存。部分行的诊断结果不同；仅在诊断结果相同的行之间公布速度比。
+
+<p class="benchmark-chart">
+<img class="benchmark-chart-light" src="/benchmarks/typecheck-zh-CN-light.svg" alt="类型检查 · 500 个 SFC" width="720">
+<img class="benchmark-chart-dark" src="/benchmarks/typecheck-zh-CN-dark.svg" alt="类型检查 · 500 个 SFC" width="720">
+</p>
 
 | 命令 / 映射器                      | 配置                             | 耗时 p50 | CPU p50 | 峰值 RSS p50 | 诊断数 |
 | ---------------------------------- | -------------------------------- | -------- | ------- | ------------ | ------ |
