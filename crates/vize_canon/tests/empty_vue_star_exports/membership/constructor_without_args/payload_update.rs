@@ -199,7 +199,7 @@ pub(super) fn source_before(path: &str) -> String {
 /// Only the eleven named files can be projected; every other source-cone
 /// member is read unchanged and remains subject to its existing frozen hash.
 fn source_before_uncached(path: &str) -> String {
-    let actual = fs::read_to_string(support::repository().join(path)).unwrap();
+    let actual = fs::read_to_string(support::dependency_owner(path)).unwrap();
     let Some(index) = PATHS.iter().position(|candidate| *candidate == path) else {
         return emit_overloads::source_before(path, actual);
     };

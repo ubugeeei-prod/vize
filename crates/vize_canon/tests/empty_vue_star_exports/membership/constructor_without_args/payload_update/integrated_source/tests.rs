@@ -3,7 +3,7 @@ use super::*;
 #[test]
 fn exact_integrated_source_reconstructs_the_merge_base() {
     for file in &FILES {
-        let current = std::fs::read_to_string(support::repository().join(file.path)).unwrap();
+        let current = std::fs::read_to_string(support::dependency_owner(file.path)).unwrap();
         source_before(file.path, current);
     }
     preamble_before(vize_canon::virtual_ts::SHARED_PREAMBLE_DTS);
@@ -13,7 +13,7 @@ fn exact_integrated_source_reconstructs_the_merge_base() {
 #[test]
 fn missing_duplicate_and_foreign_integrated_bytes_are_refused() {
     for file in &FILES {
-        let current = std::fs::read_to_string(support::repository().join(file.path)).unwrap();
+        let current = std::fs::read_to_string(support::dependency_owner(file.path)).unwrap();
         for changed in [
             String::new(),
             format!("{current}{current}"),
