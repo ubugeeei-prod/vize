@@ -21,6 +21,7 @@
       "/guide/configuration-reference": "配置参考",
       "/guide/compiler-configuration-reference": "编译器选项参考",
       "/guide/workflows": "日常工作流",
+      "/guide/turborepo": "Turborepo",
       "/guide/jsx": "JSX 与 TSX",
       "/guide/vapor": "Vapor 模式",
       "/guide/jsx-babel-compat": "Babel JSX 兼容",

@@ -172,6 +172,8 @@ catalogs {
     prettier = "3.9.10"
     semver = "7.8.6"
     tinyglobby = "0.2.17"
+    // Real Turborepo for the `vize init` turbo.json end-to-end test.
+    turbo = "2.11.13"
     zigpty = "0.2.1"
   }
 

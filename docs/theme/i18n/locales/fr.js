@@ -21,6 +21,7 @@
       "/guide/configuration-reference": "Référence de configuration",
       "/guide/compiler-configuration-reference": "Référence des options du compilateur",
       "/guide/workflows": "Flux de travail",
+      "/guide/turborepo": "Turborepo",
       "/guide/jsx": "JSX et TSX",
       "/guide/vapor": "Mode Vapor",
       "/guide/jsx-babel-compat": "Compatibilité Babel JSX",

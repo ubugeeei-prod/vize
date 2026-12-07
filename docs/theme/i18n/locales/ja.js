@@ -21,6 +21,7 @@
       "/guide/configuration-reference": "設定リファレンス",
       "/guide/compiler-configuration-reference": "コンパイラー設定リファレンス",
       "/guide/workflows": "日常の開発ワークフロー",
+      "/guide/turborepo": "Turborepo",
       "/guide/jsx": "JSX と TSX",
       "/guide/vapor": "Vapor モード",
       "/guide/jsx-babel-compat": "Babel JSX 互換",
