@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 # DO NOT EDIT. Generated from tools/ci/workflows/03-tool-comparison/scripts/compare-vize-with-existing-tools.sh.pkl.
 # Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# The type-check job measures only the type check; the workload job measures
+# everything else, so tool-benchmark-merge joins disjoint surfaces.
+tasks="${VIZE_TOOL_BENCH_TASKS:-compile,large,lint,fmt,check,vite,vite-dev,nuxt,musea}"
+case "${VIZE_TOOL_BENCH_PART:-}" in
+  typecheck) tasks=check ;;
+  tools) tasks="$(printf '%s\n' "$tasks" | tr ',' '\n' | grep -vx check | paste -sd, -)" ;;
+esac
 # Restore benchmark metadata label with:
 node tools/benchmarks/scripts/compare-tools.mjs \
   --input tools/benchmarks/scripts/__in__ \
@@ -12,7 +19,7 @@ node tools/benchmarks/scripts/compare-tools.mjs \
   --nuxt-file-count "$VIZE_TOOL_BENCH_NUXT_FILE_COUNT" \
   --musea-file-count "$VIZE_TOOL_BENCH_MUSEA_FILE_COUNT" \
   --large-blocks "$VIZE_TOOL_BENCH_LARGE_BLOCKS" \
-  ${VIZE_TOOL_BENCH_TASKS:+--tasks "$VIZE_TOOL_BENCH_TASKS"} \
+  --tasks "$tasks" \
   --runner-label "blacksmith-32vcpu-ubuntu-2404" \
   --commit "${VIZE_BENCHMARK_REVISION}" \
   --ref "$VIZE_BENCH_REF" \

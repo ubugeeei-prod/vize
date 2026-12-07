@@ -155,6 +155,25 @@ const checkAgreement = {
   },
 } satisfies Record<ShowcaseLocale, { agree: (n: string) => string; differ: string }>;
 
+const heapNote = {
+  en: (o: string) =>
+    `vue-tsc exhausts Node's default heap on this corpus, so every Node process in the type-check job ran with \`NODE_OPTIONS=${o}\`; native checkers are unaffected.`,
+  ja: (o: string) =>
+    `このコーパスでは vue-tsc が Node の既定ヒープを使い切るため、型検査ジョブの全 Node プロセスを \`NODE_OPTIONS=${o}\` で実行しています。ネイティブのチェッカーには影響しません。`,
+  "zh-CN": (o: string) =>
+    `vue-tsc 在此语料上会耗尽 Node 的默认堆，因此类型检查任务中的所有 Node 进程均以 \`NODE_OPTIONS=${o}\` 运行；原生检查器不受影响。`,
+  fr: (o: string) =>
+    `vue-tsc épuise le tas par défaut de Node sur ce corpus : chaque processus Node du job de vérification des types tourne avec \`NODE_OPTIONS=${o}\` ; les vérificateurs natifs ne sont pas concernés.`,
+  "pt-BR": (o: string) =>
+    `O vue-tsc esgota o heap padrão do Node neste corpus, então todo processo Node do job de verificação de tipos rodou com \`NODE_OPTIONS=${o}\`; verificadores nativos não são afetados.`,
+} satisfies Record<ShowcaseLocale, (options: string) => string>;
+
+/** The raised Node heap, when the type-check job needed one. */
+export function typecheckHeapNote(data: BenchmarkSnapshot, locale: ShowcaseLocale): string {
+  const options = (data.settings as { typecheckNodeOptions?: string | null }).typecheckNodeOptions;
+  return options ? heapNote[locale](options) : "";
+}
+
 /** The agreement sentence for the checker rows a page shows. */
 export function checkAgreementText(data: BenchmarkSnapshot, locale: ShowcaseLocale): string {
   const rows = typecheckRows(data);
@@ -174,9 +193,9 @@ function typecheckTable(data: BenchmarkSnapshot, locale: ShowcaseLocale): string
   return [
     `## ${surfaceLabel(surface, locale)} · ${surface.files.toLocaleString("en-US")} SFC`,
     "",
-    [text.scope, checkAgreementText(data, locale)].join(
-      ["ja", "zh-CN"].includes(locale) ? "" : " ",
-    ),
+    [text.scope, checkAgreementText(data, locale), typecheckHeapNote(data, locale)]
+      .filter(Boolean)
+      .join(["ja", "zh-CN"].includes(locale) ? "" : " "),
     "",
     docsChart(
       "typecheck",
@@ -363,7 +382,13 @@ export function updateReadmeTypecheck(readme: string, data: BenchmarkSnapshot): 
       ]),
     ),
     "",
-    `${checkAgreementText(data, "en")} Every row must detect planted script and template errors before timing. Commands retain their recorded worker policies.`,
+    [
+      checkAgreementText(data, "en"),
+      "Every row must detect planted script and template errors before timing. Commands retain their recorded worker policies.",
+      typecheckHeapNote(data, "en"),
+    ]
+      .filter(Boolean)
+      .join(" "),
     "",
     `[All worker settings, CPU, memory and conditions](https://vizejs.dev/benchmarks) · [Exact source and dependency locks](https://github.com/ubugeeei-prod/vize/tree/${data.commit.sha}/tools/benchmarks) · [Actions](${data.commit.runUrl}).`,
   ].join("\n");

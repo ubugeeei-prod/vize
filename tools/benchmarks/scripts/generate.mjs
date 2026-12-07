@@ -857,8 +857,29 @@ app.mount('#app')
   };
 }
 
+/** The smallest generated corpus whose type-check selection reaches `count` files. */
+export function corpusSizeForTypecheck(count) {
+  const perCycle = SFC_TEMPLATES.length - (CLASS_STYLE_TEMPLATE_INDEX >= 0 ? 1 : 0);
+  let size = Math.ceil((count * SFC_TEMPLATES.length) / perCycle);
+  while (size > 0 && eligibleTypecheckFiles(size - 1) >= count) size -= 1;
+  return size;
+}
+
+function eligibleTypecheckFiles(size) {
+  const cycles = Math.floor(size / SFC_TEMPLATES.length);
+  const rest = size % SFC_TEMPLATES.length;
+  const skipped =
+    cycles + (CLASS_STYLE_TEMPLATE_INDEX >= 0 && rest > CLASS_STYLE_TEMPLATE_INDEX ? 1 : 0);
+  return size - (CLASS_STYLE_TEMPLATE_INDEX >= 0 ? skipped : 0);
+}
+
+/** `generate.mjs <count>` or `generate.mjs --typecheck-files <count>`. */
 export function main(argv = process.argv.slice(2)) {
-  return generateCorpus({ fileCount: parseFileCount(argv[0]) });
+  const fileCount =
+    argv[0] === "--typecheck-files"
+      ? corpusSizeForTypecheck(parseFileCount(argv[1]))
+      : parseFileCount(argv[0]);
+  return generateCorpus({ fileCount });
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {

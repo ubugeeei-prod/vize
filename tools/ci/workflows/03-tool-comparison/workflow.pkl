@@ -12,9 +12,9 @@ on {
         ["default"] = "15000"
       }
       check_file_count {
-        description = "Generated SFC files for vue-tsc/Vize check benchmarks"
+        description = "Generated SFC files for vue-tsc/Vize check benchmarks (measured in their own job)"
         required = true
-        ["default"] = "2000"
+        ["default"] = "15000"
       }
       vite_file_count {
         description = "Generated SFC files imported by the Vite benchmark entry"
@@ -165,14 +165,20 @@ jobs {
   }
 
   `tool-benchmark` {
-    name = "tool-benchmark"
+    name = "tool-benchmark (${{ matrix.part }})"
     needs = "tool-benchmark-impact"
     `if` = "${{ always() && !cancelled() && inputs.portable_only != true && (github.event_name != 'pull_request' || needs.tool-benchmark-impact.outputs.runtime == 'true') }}"
     `runs-on` = ci.linux
-    // The published dispatch measures 2,000 type-checked SFCs across every
-    // checker lane after the 15,000-file Prettier and ESLint baselines.
-    `timeout-minutes` = 150
+    // The type check runs every checker lane over 15,000 SFCs in its own job,
+    // on the same runner type and commit as the other workloads, so neither
+    // half has to wait for the other; tool-benchmark-merge joins them.
+    strategy {
+      `fail-fast` = false
+      matrix { part = new Listing { "tools"; "typecheck" } }
+    }
+    `timeout-minutes` = 330
     permissions { contents = "read" }
+    env { VIZE_TOOL_BENCH_PART = "${{ matrix.part }}" }
     steps = new Listing {
       ...ci.stageWorkflow("03-tool-comparison")
       new Dynamic {
@@ -204,19 +210,26 @@ jobs {
       }
       new Dynamic {
         name = "Install the pinned Nuxt benchmark app"
+        `if` = "${{ matrix.part == 'tools' }}"
         run = "npm ci --prefix tools/benchmarks/nuxt-app --ignore-scripts --no-audit --no-fund"
       }
       ci.command("Build Vize CLI", "cargo build --release -p vize")
       new Dynamic {
         name = "Verify CSS recovery in the shipped release profile"
+        `if` = "${{ matrix.part == 'tools' }}"
         run = "cargo run --release -p vize_atelier_sfc --example css_engine_recovery"
       }
       ci.command("Build native package", "vp run --workspace-root build:native")
       ci.command("Build Vite plugin package", "vp run --workspace-root build:vite-plugin")
-      ci.command("Build Nuxt package stack", "vp run --workspace-root build:nuxt-stack")
-      ci.command("Audit the documented vue-tsc feature differences", "node tools/benchmarks/scripts/vue-tsc-feature-audit.ts")
+      (ci.command("Build Nuxt package stack", "vp run --workspace-root build:nuxt-stack")) {
+        `if` = "${{ matrix.part == 'tools' }}"
+      }
+      (ci.command("Audit the documented vue-tsc feature differences", "node tools/benchmarks/scripts/vue-tsc-feature-audit.ts")) {
+        `if` = "${{ matrix.part == 'tools' }}"
+      }
       new Dynamic {
         name = "Preserve the feature comparison before benchmarking"
+        `if` = "${{ matrix.part == 'tools' }}"
         uses = ci.uploadArtifact
         with {
           name = "vue-tsc-feature-audit"
@@ -225,16 +238,74 @@ jobs {
           `retention-days` = 30
         }
       }
-      ci.command("Generate benchmark input", #"node tools/benchmarks/scripts/generate.mjs "$VIZE_TOOL_BENCH_FILE_COUNT""#)
+      ci.command("Generate benchmark input", ci.workflowScript("generate-benchmark-input.sh"))
       new Dynamic {
         name = "Compare Vize with existing tools"
         env {
           VIZE_BENCHMARK_REVISION = "${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}"
           VIZE_BENCH_REF = "${{ github.ref_name }}"
+          // vue-tsc exhausts Node's default heap at 15,000 SFCs; every Node
+          // process in the type-check job gets the same raised limit, and the
+          // snapshot records it beside the timings.
+          NODE_OPTIONS = "${{ matrix.part == 'typecheck' && '--max-old-space-size=65536' || '' }}"
         }
         run = ci.workflowScript("compare-vize-with-existing-tools.sh")
       }
       ci.command("Write job summary", ci.workflowScript("write-job-summary.sh"))
+      new Dynamic {
+        name = "Upload tool benchmark results"
+        uses = ci.uploadArtifact
+        with {
+          name = "tool-benchmark-${{ matrix.part }}"
+          path = """
+          tool-benchmark-summary.md
+          tool-benchmark-results.json
+          performance-blacksmith.md
+          vue-tsc-feature-audit.json
+
+          """
+          `if-no-files-found` = "ignore"
+          `retention-days` = 30
+        }
+      }
+    }
+  }
+
+  `tool-benchmark-merge` {
+    name = "tool-benchmark-merge"
+    needs = "tool-benchmark"
+    `if` = "${{ !cancelled() && needs.tool-benchmark.result == 'success' }}"
+    `runs-on` = ci.linux
+    `timeout-minutes` = 10
+    permissions { contents = "read" }
+    steps = new Listing {
+      ...ci.stageWorkflow("03-tool-comparison")
+      new Dynamic {
+        name = "Checkout benchmark commit"
+        uses = ci.checkout
+        with {
+          ref = "${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}"
+        }
+      }
+      ci.workspaceVp()
+      ci.command("Install JS dependencies", "vp install --frozen-lockfile --prefer-offline")
+      new Dynamic {
+        name = "Download the workload results"
+        uses = ci.downloadArtifact
+        with {
+          name = "tool-benchmark-tools"
+          path = "tool-benchmark-tools"
+        }
+      }
+      new Dynamic {
+        name = "Download the type-check results"
+        uses = ci.downloadArtifact
+        with {
+          name = "tool-benchmark-typecheck"
+          path = "tool-benchmark-typecheck"
+        }
+      }
+      ci.command("Merge the type-check job into one snapshot", ci.workflowScript("merge-benchmark-parts.sh"))
       new Dynamic {
         name = "Upload tool benchmark results"
         uses = ci.uploadArtifact
@@ -259,7 +330,7 @@ jobs {
     `runs-on` = ci.linux
     `timeout-minutes` = 5
     `if` = "${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}"
-    needs = List("tool-benchmark")
+    needs = List("tool-benchmark-merge")
     permissions {
       actions = "read"
       contents = "read"
@@ -296,8 +367,8 @@ jobs {
     `timeout-minutes` = 5
     // The implicit success() is false whenever an ancestor job was skipped, and
     // tool-benchmark-impact is skipped on every dispatch; gate on the measured job.
-    `if` = "${{ !cancelled() && needs.tool-benchmark.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.commit_results && startsWith(github.ref, 'refs/heads/') && github.ref_name != 'main' }}"
-    needs = List("tool-benchmark")
+    `if` = "${{ !cancelled() && needs.tool-benchmark-merge.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.commit_results && startsWith(github.ref, 'refs/heads/') && github.ref_name != 'main' }}"
+    needs = List("tool-benchmark-merge")
     permissions {
       actions = "read"
       contents = "write"
