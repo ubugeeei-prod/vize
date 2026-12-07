@@ -73,7 +73,7 @@ function findRepositoryRoot(from: string): string | null {
 }
 
 function declaresWorkspace(directory: string): boolean {
-  if (fs.existsSync(path.join(directory, "pnpm-workspace.yaml"))) {
+  if (declaresPnpmPackages(directory)) {
     return true;
   }
   if (rootTurboConfig(directory) !== null) {
@@ -91,6 +91,37 @@ function declaresWorkspace(directory: string): boolean {
   }
   const packages = (workspaces as { packages?: unknown } | null | undefined)?.packages;
   return Array.isArray(packages) && packages.length > 0;
+}
+
+/**
+ * pnpm also writes `pnpm-workspace.yaml` for settings alone (built
+ * dependencies, overrides), so only a non-empty `packages` list declares one.
+ */
+function declaresPnpmPackages(directory: string): boolean {
+  let source: string;
+  try {
+    source = fs.readFileSync(path.join(directory, "pnpm-workspace.yaml"), "utf8");
+  } catch {
+    return false;
+  }
+  const lines = source.split(/\r?\n/u);
+  const start = lines.findIndex((line) => /^packages\s*:/u.test(line));
+  if (start === -1) {
+    return false;
+  }
+  const inline = lines[start]!.replace(/^packages\s*:/u, "")
+    .replace(/#.*$/u, "")
+    .trim();
+  if (inline !== "") {
+    return /^\[\s*[^\s\]]/u.test(inline);
+  }
+  for (const line of lines.slice(start + 1)) {
+    if (/^\s*(#.*)?$/u.test(line)) {
+      continue;
+    }
+    return /^\s+-\s*\S/u.test(line);
+  }
+  return false;
 }
 
 function rootTurboConfig(directory: string): string | null {
