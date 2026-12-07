@@ -119,14 +119,16 @@ export function runTypecheckCommand(binary, args, { cwd, env = {} }) {
   }
   // An uncaught exception: its error line plus a JavaScript stack, which no
   // diagnostic output contains. The checker stopped before reporting the corpus.
+  // Node prints the same header for any uncaught value, Error or not: the
+  // throwing file and line, the source line, and a caret beneath it.
   const exception = /^(?:\w*Error|\w+Exception)(?: \[[^\]]+\])?: .*$/mu.exec(output);
+  const uncaught = /^\S+\.[cm]?js:\d+\r?\n.*\r?\n\s*\^+\s*\r?\n(?:\s*\r?\n)*(.*)$/mu.exec(output);
   if (
     result.status !== 0 &&
-    exception &&
-    /^\s+at .+:\d+:\d+\)?$/mu.test(output.slice(exception.index))
+    (uncaught || (exception && /^\s+at .+:\d+:\d+\)?$/mu.test(output.slice(exception.index))))
   ) {
     if (rssFile) rmSync(rssFile, { force: true });
-    throw didNotFinish("crashed", ms, limitMs, exception[0]);
+    throw didNotFinish("crashed", ms, limitMs, (exception?.[0] ?? uncaught?.[1] ?? "").trim());
   }
   if (
     result.error?.code === "ETIMEDOUT" ||
@@ -203,7 +205,9 @@ export function normalizeTypecheckResult(result, cwd, format) {
       ) {
         continuation = false;
       } else {
-        throw new Error(`unexpected type-check output\n${line}`);
+        throw new Error(
+          `unexpected type-check output\n${line}\n--- first output lines ---\n${output.split(/\r?\n/u).slice(0, 40).join("\n")}`,
+        );
       }
     }
   }

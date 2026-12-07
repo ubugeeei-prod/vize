@@ -66,6 +66,29 @@ void test("a checker that dies on an uncaught exception did not finish; diagnost
   }
 });
 
+void test("an uncaught non-Error value is a crash too", () => {
+  const crashed = script(
+    [
+      'echo "/checker/index.js:71" >&2',
+      'echo "            throw err;" >&2',
+      'echo "            ^" >&2',
+      'echo "" >&2',
+      'echo "[object Object]" >&2',
+      "echo '(Use node --trace-uncaught to show where the exception was thrown)' >&2",
+      "exit 1",
+    ].join("\n"),
+  );
+  try {
+    assert.throws(
+      () => runTypecheckCommand(crashed.file, [], { cwd: tmpdir() }),
+      (error: { didNotFinish?: { kind: string }; message: string }) =>
+        error.didNotFinish?.kind === "crashed" && /\[object Object\]/u.test(error.message),
+    );
+  } finally {
+    crashed.cleanup();
+  }
+});
+
 void test("a checker past the invocation limit is recorded as not finished", () => {
   const checker = script("sleep 5");
   const previous = process.env.VIZE_TYPECHECK_LIMIT_MS;
