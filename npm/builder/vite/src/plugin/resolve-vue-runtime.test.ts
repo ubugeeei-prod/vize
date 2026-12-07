@@ -222,3 +222,24 @@ function createState(root: string): VizePluginState {
     );
   }
 }
+
+{
+  // pnpm and Bun's isolated linker leave no `node_modules/vue` at a workspace
+  // root; each links the store's Vue into its hoist directory instead.
+  for (const store of [".pnpm", ".bun"]) {
+    const projectRoot = fs.mkdtempSync(path.join(testRoot, `isolated-${store.slice(1)}-hoist-`));
+    const nodeModules = path.join(projectRoot, "node_modules");
+    const vuePackage = path.join(nodeModules, store, "vue@3.6.0", "node_modules", "vue");
+    writeFixtureFile(path.join(vuePackage, "package.json"), '{"name":"vue"}');
+    const entry = path.join(vuePackage, "dist", "vue.runtime.esm-bundler.js");
+    writeFixtureFile(entry, "export {};");
+    fs.mkdirSync(path.join(nodeModules, store, "node_modules"), { recursive: true });
+    fs.symlinkSync(vuePackage, path.join(nodeModules, store, "node_modules", "vue"), "dir");
+    const importer = path.join(projectRoot, "src", "App.vue");
+    writeFixtureFile(importer, "<template><div /></template>");
+
+    const state = { ...createState(projectRoot), server: null };
+    const resolved = await resolveIdHook({ resolve: async () => null }, state, "vue", importer);
+    assert.equal(resolved, entry, `${store}: the hoisted store Vue is the project's runtime`);
+  }
+}

@@ -92,7 +92,12 @@ void test("task cache is opt-in and only checks cache without restoring outputs"
       return cache.input;
     };
     const common = [{ auto: true }, "!**/node_modules", "!**/node_modules/**", "!**/.vize/**"];
-    assert.deepEqual(lockfileInputs("bun@1.3.14"), [...common, "bun.lock", "bun.lockb"]);
+    assert.deepEqual(lockfileInputs("bun@1.3.14"), [
+      ...common,
+      "bun.lock",
+      "bun.lockb",
+      "bunfig.toml",
+    ]);
     assert.deepEqual(lockfileInputs("npm@11.11.0"), [
       ...common,
       "npm-shrinkwrap.json",
@@ -100,7 +105,11 @@ void test("task cache is opt-in and only checks cache without restoring outputs"
     ]);
     assert.deepEqual(lockfileInputs("pnpm@12.1.0"), [...common, "pnpm-lock.yaml"]);
     assert.deepEqual(lockfileInputs("yarn@4.12.0"), [...common, "yarn.lock"]);
-    assert.deepEqual(lockfileInputs(undefined, ["bun.lock"]), [...common, "bun.lock"]);
+    assert.deepEqual(lockfileInputs(undefined, ["bun.lock"]), [
+      ...common,
+      "bun.lock",
+      "bunfig.toml",
+    ]);
     assert.deepEqual(lockfileInputs(undefined, ["package-lock.json", "yarn.lock"]), [
       ...common,
       "package-lock.json",
@@ -141,5 +150,22 @@ void test("task cache is opt-in and only checks cache without restoring outputs"
   } finally {
     process.chdir(previous);
     rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+void test("task commands run on the runtime that evaluated the config", () => {
+  const command = (): string => {
+    const task = createTasks({}, { test: "t" })["t"];
+    if (typeof task !== "object" || typeof task.command !== "string") {
+      assert.fail("test is a command task");
+    }
+    return task.command;
+  };
+  assert.match(command(), /^node "?\S*vite-plus-task\S*"? test$/);
+  Object.defineProperty(process.versions, "bun", { value: "1.3.14", configurable: true });
+  try {
+    assert.match(command(), /^bun "?\S*vite-plus-task\S*"? test$/);
+  } finally {
+    Reflect.deleteProperty(process.versions, "bun");
   }
 });
