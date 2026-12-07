@@ -158,8 +158,10 @@ fn collect_walked_files(root: &Path, pattern: Option<&BuildGlob>, files: &mut Ve
         visited += 1;
         let path = entry.path();
 
-        if path.is_file()
-            && is_build_source(path)
+        // The extension test is a string compare; `is_file` is a `stat`
+        // system call, so it runs only for the few entries that are sources.
+        if is_build_source(path)
+            && path.is_file()
             && pattern.is_none_or(|pattern| pattern.matches(path))
         {
             files.push(path.to_path_buf());
