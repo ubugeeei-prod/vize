@@ -63,10 +63,10 @@ export function beforeBoundPropsChecker(source: string): string {
 
     const checker = statements[index + 5];
     assert.ok(checker && ts.isTypeAliasDeclaration(checker));
-    assert.equal(checker.name.text, `${gate}_checker`);
     assert.ok(ts.isConditionalTypeNode(checker.type));
     const original = checker.type.falseType.getText(parsed);
     assert.match(original, /^__\w+_Check_\d+$/u);
+    assert.equal(checker.name.text, `${original}_bound`);
     const checkerLine = lineStart(checker.getStart(parsed));
     assert.equal(source.slice(lineEnd(instance.end), checkerLine), `${indent}${checkerComment}\n`);
     const end = lineEnd(checker.end);
@@ -75,7 +75,7 @@ export function beforeBoundPropsChecker(source: string): string {
 
     let references = 0;
     function callee(child: ts.Node): void {
-      if (ts.isTypeReferenceNode(child) && child.typeName.getText(parsed) === `${gate}_checker`) {
+      if (ts.isTypeReferenceNode(child) && child.typeName.getText(parsed) === `${original}_bound`) {
         references += 1;
         edits.push({ start: child.getStart(parsed), end: child.end, previous: original });
       }

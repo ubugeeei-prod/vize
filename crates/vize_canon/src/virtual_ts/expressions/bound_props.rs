@@ -113,6 +113,9 @@ pub(super) fn append_instance(
 /// supplies the `$props` instead. An unmarked constructor has no emit or
 /// fallthrough marker, so its listeners add nothing either way. Every other
 /// component, and an instance without typed `$props`, keeps `checker`.
+///
+/// The alias extends the usage checker's name, so the call still reads as the
+/// usage's whole-props check to consumers that place probes before it.
 pub(super) fn append_checker(
     ts: &mut crate::virtual_ts::TextBuf,
     indent: &str,
@@ -131,7 +134,7 @@ pub(super) fn append_checker(
     let emit_listeners = crate::virtual_ts::helpers::shared_types::EMIT_LISTENERS.select(hoisted);
     append!(
         *ts,
-        ");\n{indent}// @ts-ignore An instance may lack the member.\n{indent}type {gate}_checker = {gate} extends true ? 0 extends (1 & (typeof {gate}_instance)[\"$props\"]) ? {checker} : {prop_checker}<typeof {component}, (typeof {gate}_instance)[\"$props\"] & {emit_listeners}<typeof {component}>, $ComponentCheckTail<typeof {component}>> : {checker};\n",
+        ");\n{indent}// @ts-ignore An instance may lack the member.\n{indent}type {checker}_bound = {gate} extends true ? 0 extends (1 & (typeof {gate}_instance)[\"$props\"]) ? {checker} : {prop_checker}<typeof {component}, (typeof {gate}_instance)[\"$props\"] & {emit_listeners}<typeof {component}>, $ComponentCheckTail<typeof {component}>> : {checker};\n",
     );
-    cstr!("{gate}_checker")
+    cstr!("{checker}_bound")
 }

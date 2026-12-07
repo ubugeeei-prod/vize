@@ -23,7 +23,7 @@ test("changed or incomplete checker witnesses cannot restore historical bytes", 
   for (const [from, to] of [
     ["1 extends __vize_check_bound_", "7 extends __vize_check_bound_"],
     ["// @ts-ignore An instance may lack the member.", "// An instance may lack the member."],
-    ["__vize_check_bound_8_checker)(", "__vize_check_bound_99_checker)("],
+    ["__Over_Check_8_bound)(", "__Over_Check_99_bound)("],
   ] as const) {
     const changed = current.replace(from, to);
     assert.notEqual(changed, current);

@@ -12,8 +12,8 @@ function __template() {
     "value": "text",
   });
   // @ts-ignore An instance may lack the member.
-  type __vize_check_bound_8_checker = __vize_check_bound_8 extends true ? 0 extends (1 & (typeof __vize_check_bound_8_instance)["$props"]) ? __Over_Check_8 : $PropChecker<typeof Over, (typeof __vize_check_bound_8_instance)["$props"] & $EmitListeners<typeof Over>, $ComponentCheckTail<typeof Over>> : __Over_Check_8;
-  (undefined as unknown as __vize_check_bound_8_checker)({
+  type __Over_Check_8_bound = __vize_check_bound_8 extends true ? 0 extends (1 & (typeof __vize_check_bound_8_instance)["$props"]) ? __Over_Check_8 : $PropChecker<typeof Over, (typeof __vize_check_bound_8_instance)["$props"] & $EmitListeners<typeof Over>, $ComponentCheckTail<typeof Over>> : __Over_Check_8;
+  (undefined as unknown as __Over_Check_8_bound)({
     "value": "text",
   });
   type $SlotContract_8 = $StructuralSlots<typeof Over>;
@@ -29,8 +29,8 @@ function __template() {
     "value": "text",
   });
   // @ts-ignore An instance may lack the member.
-  type __vize_check_bound_9_checker = __vize_check_bound_9 extends true ? 0 extends (1 & (typeof __vize_check_bound_9_instance)["$props"]) ? __Pair_Check_9 : $PropChecker<typeof Pair, (typeof __vize_check_bound_9_instance)["$props"] & $EmitListeners<typeof Pair>, $ComponentCheckTail<typeof Pair>> : __Pair_Check_9;
-  (undefined as unknown as __vize_check_bound_9_checker)({
+  type __Pair_Check_9_bound = __vize_check_bound_9 extends true ? 0 extends (1 & (typeof __vize_check_bound_9_instance)["$props"]) ? __Pair_Check_9 : $PropChecker<typeof Pair, (typeof __vize_check_bound_9_instance)["$props"] & $EmitListeners<typeof Pair>, $ComponentCheckTail<typeof Pair>> : __Pair_Check_9;
+  (undefined as unknown as __Pair_Check_9_bound)({
     "value": "text",
   });
   type $SlotContract_9 = $StructuralSlots<typeof Pair>;
@@ -50,8 +50,8 @@ function __template() {
     "other": 1,
   });
   // @ts-ignore An instance may lack the member.
-  type __vize_check_bound_10_checker = __vize_check_bound_10 extends true ? 0 extends (1 & (typeof __vize_check_bound_10_instance)["$props"]) ? __Pair_Check_10 : $PropChecker<typeof Pair, (typeof __vize_check_bound_10_instance)["$props"] & $EmitListeners<typeof Pair>, $ComponentCheckTail<typeof Pair>> : __Pair_Check_10;
-  (undefined as unknown as __vize_check_bound_10_checker)({
+  type __Pair_Check_10_bound = __vize_check_bound_10 extends true ? 0 extends (1 & (typeof __vize_check_bound_10_instance)["$props"]) ? __Pair_Check_10 : $PropChecker<typeof Pair, (typeof __vize_check_bound_10_instance)["$props"] & $EmitListeners<typeof Pair>, $ComponentCheckTail<typeof Pair>> : __Pair_Check_10;
+  (undefined as unknown as __Pair_Check_10_bound)({
     "value": "text",
     "other": 1,
   });
@@ -72,8 +72,8 @@ function __template() {
     "other": "x",
   });
   // @ts-ignore An instance may lack the member.
-  type __vize_check_bound_11_checker = __vize_check_bound_11 extends true ? 0 extends (1 & (typeof __vize_check_bound_11_instance)["$props"]) ? __Pair_Check_11 : $PropChecker<typeof Pair, (typeof __vize_check_bound_11_instance)["$props"] & $EmitListeners<typeof Pair>, $ComponentCheckTail<typeof Pair>> : __Pair_Check_11;
-  (undefined as unknown as __vize_check_bound_11_checker)({
+  type __Pair_Check_11_bound = __vize_check_bound_11 extends true ? 0 extends (1 & (typeof __vize_check_bound_11_instance)["$props"]) ? __Pair_Check_11 : $PropChecker<typeof Pair, (typeof __vize_check_bound_11_instance)["$props"] & $EmitListeners<typeof Pair>, $ComponentCheckTail<typeof Pair>> : __Pair_Check_11;
+  (undefined as unknown as __Pair_Check_11_bound)({
     "value": "text",
     "other": "x",
   });
@@ -92,8 +92,8 @@ function __template() {
       "value": 1,
     });
     // @ts-ignore An instance may lack the member.
-    type __vize_check_bound_12_checker = __vize_check_bound_12 extends true ? 0 extends (1 & (typeof __vize_check_bound_12_instance)["$props"]) ? __Pair_Check_12 : $PropChecker<typeof Pair, (typeof __vize_check_bound_12_instance)["$props"] & $EmitListeners<typeof Pair>, $ComponentCheckTail<typeof Pair>> : __Pair_Check_12;
-    (undefined as unknown as __vize_check_bound_12_checker)({
+    type __Pair_Check_12_bound = __vize_check_bound_12 extends true ? 0 extends (1 & (typeof __vize_check_bound_12_instance)["$props"]) ? __Pair_Check_12 : $PropChecker<typeof Pair, (typeof __vize_check_bound_12_instance)["$props"] & $EmitListeners<typeof Pair>, $ComponentCheckTail<typeof Pair>> : __Pair_Check_12;
+    (undefined as unknown as __Pair_Check_12_bound)({
       "value": 1,
     });
     type $SlotContract_12 = __Pair_slot_contract;
@@ -115,8 +115,8 @@ function __template() {
     "other": 2,
   });
   // @ts-ignore An instance may lack the member.
-  type __vize_check_bound_14_checker = __vize_check_bound_14 extends true ? 0 extends (1 & (typeof __vize_check_bound_14_instance)["$props"]) ? __Pair_Check_14 : $PropChecker<typeof Pair, (typeof __vize_check_bound_14_instance)["$props"] & $EmitListeners<typeof Pair>, $ComponentCheckTail<typeof Pair>> : __Pair_Check_14;
-  (undefined as unknown as __vize_check_bound_14_checker)({
+  type __Pair_Check_14_bound = __vize_check_bound_14 extends true ? 0 extends (1 & (typeof __vize_check_bound_14_instance)["$props"]) ? __Pair_Check_14 : $PropChecker<typeof Pair, (typeof __vize_check_bound_14_instance)["$props"] & $EmitListeners<typeof Pair>, $ComponentCheckTail<typeof Pair>> : __Pair_Check_14;
+  (undefined as unknown as __Pair_Check_14_bound)({
     ...{} as { "onClick": never },
     "value": 1,
     "other": 2,
@@ -134,8 +134,8 @@ function __template() {
     "value": 1,
   });
   // @ts-ignore An instance may lack the member.
-  type __vize_check_bound_15_checker = __vize_check_bound_15 extends true ? 0 extends (1 & (typeof __vize_check_bound_15_instance)["$props"]) ? __Plain_Check_15 : $PropChecker<typeof Plain, (typeof __vize_check_bound_15_instance)["$props"] & $EmitListeners<typeof Plain>, $ComponentCheckTail<typeof Plain>> : __Plain_Check_15;
-  (undefined as unknown as __vize_check_bound_15_checker)({
+  type __Plain_Check_15_bound = __vize_check_bound_15 extends true ? 0 extends (1 & (typeof __vize_check_bound_15_instance)["$props"]) ? __Plain_Check_15 : $PropChecker<typeof Plain, (typeof __vize_check_bound_15_instance)["$props"] & $EmitListeners<typeof Plain>, $ComponentCheckTail<typeof Plain>> : __Plain_Check_15;
+  (undefined as unknown as __Plain_Check_15_bound)({
     "value": 1,
   });
   type $SlotContract_15 = $StructuralSlots<typeof Plain>;
@@ -152,8 +152,8 @@ function __template() {
     "value": 'one',
   });
   // @ts-ignore An instance may lack the member.
-  type __vize_check_bound_16_checker = __vize_check_bound_16 extends true ? 0 extends (1 & (typeof __vize_check_bound_16_instance)["$props"]) ? __Lone_Check_16 : $PropChecker<typeof Lone, (typeof __vize_check_bound_16_instance)["$props"] & $EmitListeners<typeof Lone>, $ComponentCheckTail<typeof Lone>> : __Lone_Check_16;
-  (undefined as unknown as __vize_check_bound_16_checker)({
+  type __Lone_Check_16_bound = __vize_check_bound_16 extends true ? 0 extends (1 & (typeof __vize_check_bound_16_instance)["$props"]) ? __Lone_Check_16 : $PropChecker<typeof Lone, (typeof __vize_check_bound_16_instance)["$props"] & $EmitListeners<typeof Lone>, $ComponentCheckTail<typeof Lone>> : __Lone_Check_16;
+  (undefined as unknown as __Lone_Check_16_bound)({
     ...{} as { "onFooBar": never },
     "value": 'one',
   });
@@ -242,8 +242,8 @@ function __template() {
       "other": 2,
     });
     // @ts-ignore An instance may lack the member.
-    type __vize_check_bound_13_checker = __vize_check_bound_13 extends true ? 0 extends (1 & (typeof __vize_check_bound_13_instance)["$props"]) ? __Pair_Check_13 : $PropChecker<typeof Pair, (typeof __vize_check_bound_13_instance)["$props"] & $EmitListeners<typeof Pair>, $ComponentCheckTail<typeof Pair>> : __Pair_Check_13;
-    (undefined as unknown as __vize_check_bound_13_checker)({
+    type __Pair_Check_13_bound = __vize_check_bound_13 extends true ? 0 extends (1 & (typeof __vize_check_bound_13_instance)["$props"]) ? __Pair_Check_13 : $PropChecker<typeof Pair, (typeof __vize_check_bound_13_instance)["$props"] & $EmitListeners<typeof Pair>, $ComponentCheckTail<typeof Pair>> : __Pair_Check_13;
+    (undefined as unknown as __Pair_Check_13_bound)({
       "value": row,
       "other": 2,
     });

@@ -247,8 +247,8 @@ defineProps<Props>()
     "hideDetails": (undefined as unknown as { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V })(hideDetails),
   });
   // @ts-ignore An instance may lack the member.
-  type __vize_check_bound_0_checker = __vize_check_bound_0 extends true ? 0 extends (1 & (typeof __vize_check_bound_0_instance)["$props"]) ? __v_select_Check_0 : $PropChecker<typeof v_select, (typeof __vize_check_bound_0_instance)["$props"] & $EmitListeners<typeof v_select>, $ComponentCheckTail<typeof v_select>> : __v_select_Check_0;
-  (undefined as unknown as __vize_check_bound_0_checker)({
+  type __v_select_Check_0_bound = __vize_check_bound_0 extends true ? 0 extends (1 & (typeof __vize_check_bound_0_instance)["$props"]) ? __v_select_Check_0 : $PropChecker<typeof v_select, (typeof __vize_check_bound_0_instance)["$props"] & $EmitListeners<typeof v_select>, $ComponentCheckTail<typeof v_select>> : __v_select_Check_0;
+  (undefined as unknown as __v_select_Check_0_bound)({
     "width": (undefined as unknown as { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V })(width),
     "hideDetails": (undefined as unknown as { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V })(hideDetails),
   });
