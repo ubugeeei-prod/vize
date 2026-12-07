@@ -45,12 +45,19 @@ export interface RuntimeObservations {
   lsp: "clean";
   native: string;
   oxlint?: string;
+  unplugin?: string;
   vite: Record<string, string>;
 }
 
 function consumerProgram(
   installDir: string,
-  name: "native-check.cjs" | "native-observation.cjs" | "init.mjs" | "lsp.mjs",
+  name:
+    | "native-check.cjs"
+    | "native-observation.cjs"
+    | "init.mjs"
+    | "lsp.mjs"
+    | "unplugin-transform.mjs"
+    | "unplugin-bun.mjs",
 ): string {
   // CommonJS and ESM must both resolve the freshly installed consumer package.
   const folder = path.join(installDir, ".vize-runtime-check");
@@ -250,6 +257,18 @@ export function runRuntimeChecks(
     observations.vite = treeObservation(path.join(installDir, "dist"), installDir);
     if (kind === "node") console.log("runtime: @vizejs/vite-plugin vite build");
     else console.log("runtime (Bun): @vizejs/vite-plugin vite build");
+  }
+  if (packages.some((entry) => entry.name === "@vizejs/unplugin")) {
+    const program = consumerProgram(installDir, "unplugin-transform.mjs");
+    observations.unplugin = normalizeRuntimeText(
+      runCommand(runtime, [program], installDir),
+      installDir,
+    );
+    console.log(`${runtimePrefix}: @vizejs/unplugin transform`);
+    if (kind === "bun") {
+      runCommand(runtime, [consumerProgram(installDir, "unplugin-bun.mjs")], installDir);
+      console.log(`${runtimePrefix}: @vizejs/unplugin/bun Bun.build and Bun.plugin`);
+    }
   }
   if (fullProducts && packages.some((entry) => entry.name === "oxlint-plugin-vize")) {
     const oxlintVize = resolveInstalledBin(installDir, "oxlint-plugin-vize", "oxlint-vize");
