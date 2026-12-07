@@ -7,8 +7,6 @@
       "npm:vize",
       "npm:@vizejs/babel-plugin",
       "npm:@vizejs/native",
-      "npm:@vizejs/locale-ja",
-      "npm:@vizejs/locale-zh",
       "npm:@vizejs/vite-plugin",
       "npm:@vizejs/unplugin",
       "npm:@vizejs/native-darwin-arm64",

@@ -132,18 +132,10 @@
   },
   "peerDependencies": {
     "@pkl-community/pkl": "catalog:repo-tooling",
-    "@vizejs/locale-ja": "workspace:*",
-    "@vizejs/locale-zh": "workspace:*",
     "vue": ">=2.6.0 || >=3.6.0-0"
   },
   "peerDependenciesMeta": {
     "@pkl-community/pkl": {
-      "optional": true
-    },
-    "@vizejs/locale-ja": {
-      "optional": true
-    },
-    "@vizejs/locale-zh": {
       "optional": true
     },
     "vue": {

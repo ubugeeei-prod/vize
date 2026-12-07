@@ -47,18 +47,6 @@
     "@vizejs/locale-ja": "workspace:*",
     "@vizejs/locale-zh": "workspace:*"
   },
-  "peerDependencies": {
-    "@vizejs/locale-ja": "workspace:*",
-    "@vizejs/locale-zh": "workspace:*"
-  },
-  "peerDependenciesMeta": {
-    "@vizejs/locale-ja": {
-      "optional": true
-    },
-    "@vizejs/locale-zh": {
-      "optional": true
-    }
-  },
   "optionalDependencies": {
     "@vizejs/native-darwin-arm64": "catalog:native-binaries",
     "@vizejs/native-darwin-x64": "catalog:native-binaries",
