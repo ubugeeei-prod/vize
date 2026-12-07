@@ -203,10 +203,13 @@ impl<P: Profile, S: Sink> Lexer<'_, P, S> {
                 return;
             }
             // Text ignores every other byte: jump to the next `<`, `&` or
-            // opening delimiter.
+            // opening delimiter and handle it here, as the driver's next
+            // iteration would, without a trip through the driver loop.
             let rest = self.input.get(self.index + 1..).unwrap_or_default();
             let open = delimiter.unwrap_or(AMP);
-            self.skip_run_before(super::run_scan::find3(rest, LT, AMP, open));
+            if let Some(at) = self.skip_run_to(super::run_scan::find3(rest, LT, AMP, open)) {
+                self.state_text(at);
+            }
         }
     }
 
