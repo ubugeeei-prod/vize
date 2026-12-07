@@ -7,6 +7,7 @@
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
+use vize_carton::i18n::{Locale, install_catalog};
 
 use serde::Deserialize;
 use serde_json::Value;
@@ -67,21 +68,21 @@ fn ledger() -> Corpus {
     // from @vizejs/locale-ja at runtime; these tests install the source copy.
     for (locale, catalog) in [
         (
-            vize_carton::i18n::Locale::Ja,
+            Locale::Ja,
             include_str!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
                 "/../vize_carton/src/i18n/ja.json"
             )),
         ),
         (
-            vize_carton::i18n::Locale::Zh,
+            Locale::Zh,
             include_str!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
                 "/../vize_carton/src/i18n/zh.json"
             )),
         ),
     ] {
-        vize_carton::i18n::install_catalog(locale, catalog);
+        install_catalog(locale, catalog);
     }
     serde_json::from_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),

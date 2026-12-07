@@ -62,21 +62,21 @@ impl CompilerError {
 mod tests {
     use super::{COMPILER_ERROR, CompilerError, ErrorCode};
     use crate::SourceLocation;
-    use vize_carton::i18n::{Locale, translator};
+    use vize_carton::i18n::{Locale, install_catalog, translator};
     use vize_l0::Span;
     use vize_l0::diag::{Advisory, Diagnostic, DiagnosticPart, PartKind, Stage};
 
     /// Install the Japanese and Chinese catalogs these tests assert on;
     /// shipped builds load them from `@vizejs/locale-*` at runtime.
     fn install_catalogs() {
-        vize_carton::i18n::install_catalog(
+        install_catalog(
             Locale::Ja,
             include_str!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
                 "/../vize_carton/src/i18n/ja.json"
             )),
         );
-        vize_carton::i18n::install_catalog(
+        install_catalog(
             Locale::Zh,
             include_str!(concat!(
                 env!("CARGO_MANIFEST_DIR"),

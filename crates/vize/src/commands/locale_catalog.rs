@@ -2,7 +2,7 @@
 //!
 //! Only English is built into the binary. Japanese and Chinese come from the
 //! `@vizejs/locale-ja` / `@vizejs/locale-zh` packages, found on disk the way
-//! [`vize_carton::i18n::ensure_catalog`] describes.
+//! [`ensure_catalog`] describes.
 
 use std::path::Path;
 
