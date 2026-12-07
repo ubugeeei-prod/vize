@@ -14,6 +14,8 @@ const HANDLE_REFUSAL: &str = "api: invalid request: failed to unmarshal *api.Get
 
 #[cfg(all(test, unix))]
 mod native_tests;
+#[cfg(test)]
+mod root_text_tests;
 #[cfg(all(test, unix))]
 mod wire_tests;
 
@@ -21,20 +23,26 @@ pub(super) fn read_source(
     client: &ApiClient,
     snapshot: &ManagedSnapshot,
     project: &ProjectResponse,
-    params: &mut Value,
+    name: &str,
+    project_wire: &mut Value,
 ) -> Result<Option<EncodedPayload>, Failure> {
-    let result = block_on(client.raw_binary_request("getSourceFile", params.clone()));
+    let request = |wire: &Value| json!({"snapshot":snapshot.handle,"project":wire,"file":name});
+    let result = block_on(client.raw_binary_request("getSourceFile", request(project_wire)));
     match result {
-        Err(CorsaError::Rpc(error)) if error.code == -32603 && error.message == HANDLE_REFUSAL => {
+        Err(CorsaError::Rpc(error))
+            if project_wire.is_string()
+                && error.code == -32603
+                && error.message == HANDLE_REFUSAL =>
+        {
             super::checkpoint()?;
             let response = block_on(client.raw_json_request(
                 "getDefaultProjectForFile",
-                json!({"snapshot":snapshot.handle,"file":params["file"]}),
+                json!({"snapshot":snapshot.handle,"file":name}),
             ))
             .map_err(|error| super::classify("getDefaultProjectForFile", error))?;
-            params["project"] = lifetime_handle(project, response)?;
+            *project_wire = lifetime_handle(project, response)?;
             super::checkpoint()?;
-            block_on(client.raw_binary_request("getSourceFile", params.clone()))
+            block_on(client.raw_binary_request("getSourceFile", request(project_wire)))
                 .map_err(|error| super::classify("getSourceFile", error))
         }
         result => result.map_err(|error| super::classify("getSourceFile", error)),
