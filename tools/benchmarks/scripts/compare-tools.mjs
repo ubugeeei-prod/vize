@@ -26,7 +26,7 @@ import { renderProvenanceLines, resolveBackend } from "./benchmark-provenance.mj
 import { resolveVuePackageDir } from "./check-gate-env.mjs";
 import { optionalWorkspaceBin, resolveWorkspaceBin } from "./benchmark-tool-bins.ts";
 import { createLargeSfcSource } from "./compare-tools-large-sfc.mjs";
-import { typecheckCorpusFiles } from "./generate.mjs";
+import { typecheckCorpusFiles } from "./typecheck-corpus.ts";
 import { buildMetadata, selectedTasks } from "./compare-tools-metadata.mjs";
 import { DEFAULT_MUSEA_FILE_COUNT, measureMuseaSurface } from "./compare-tools-musea.mjs";
 import { measureViteDevSurfaces } from "./compare-tools-vite-dev.ts";
@@ -734,7 +734,8 @@ function measureFormat(inputDir, files, options) {
   });
 }
 
-function measureCheck(inputDir, files, options) {
+function measureCheck(inputDir, allFiles, options) {
+  const files = typecheckCorpusFiles(allFiles, options.checkFileCount);
   return measureTypecheckSurface({
     files,
     bytes: totalFileBytes(inputDir, files),
@@ -1030,9 +1031,7 @@ async function runBenchmarks(args) {
     data.surfaces.push(await measureFormat(inputDir, allFiles, options));
   }
   if (taskList.includes("check")) {
-    data.surfaces.push(
-      await measureCheck(inputDir, typecheckCorpusFiles(allFiles, options.checkFileCount), options),
-    );
+    data.surfaces.push(await measureCheck(inputDir, allFiles, options));
   }
   if (taskList.includes("vite")) {
     data.surfaces.push(

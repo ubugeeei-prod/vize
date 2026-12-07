@@ -4,7 +4,7 @@
 # The type-check job generates enough files that its selection, which leaves
 # out the class-style template, reaches the requested count.
 if [ "${VIZE_TOOL_BENCH_PART:-}" = typecheck ]; then
-  node tools/benchmarks/scripts/generate.mjs --typecheck-files "$VIZE_TOOL_BENCH_CHECK_FILE_COUNT"
+  node tools/benchmarks/scripts/typecheck-corpus.ts "$VIZE_TOOL_BENCH_CHECK_FILE_COUNT"
 else
   node tools/benchmarks/scripts/generate.mjs "$VIZE_TOOL_BENCH_FILE_COUNT"
 fi

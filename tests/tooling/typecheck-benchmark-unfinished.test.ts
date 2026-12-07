@@ -14,7 +14,7 @@ import {
   recordTypecheckRejection,
 } from "../../tools/benchmarks/scripts/typecheck-readiness.mjs";
 
-function script(body) {
+function script(body: string) {
   const dir = mkdtempSync(join(tmpdir(), "vize-unfinished-"));
   const file = join(dir, "checker");
   writeFileSync(file, `#!/bin/sh\n${body}\n`);
@@ -22,14 +22,14 @@ function script(body) {
   return { file, cleanup: () => rmSync(dir, { recursive: true, force: true }) };
 }
 
-test("a checker that exhausts its heap is recorded as not finished, with its elapsed time", () => {
+void test("a checker that exhausts its heap is recorded as not finished, with its elapsed time", () => {
   const checker = script(
     'echo "FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory" >&2; exit 134',
   );
   try {
     assert.throws(
       () => runTypecheckCommand(checker.file, [], { cwd: tmpdir() }),
-      (error) =>
+      (error: { didNotFinish?: { kind: string; elapsedMs: number }; message: string }) =>
         error.didNotFinish?.kind === "out-of-memory" &&
         error.didNotFinish.elapsedMs > 0 &&
         /did not finish: ran out of memory/u.test(error.message),
@@ -39,14 +39,15 @@ test("a checker that exhausts its heap is recorded as not finished, with its ela
   }
 });
 
-test("a checker past the invocation limit is recorded as not finished", () => {
+void test("a checker past the invocation limit is recorded as not finished", () => {
   const checker = script("sleep 5");
   const previous = process.env.VIZE_TYPECHECK_LIMIT_MS;
   process.env.VIZE_TYPECHECK_LIMIT_MS = "1000";
   try {
     assert.throws(
       () => runTypecheckCommand(checker.file, [], { cwd: tmpdir() }),
-      (error) => error.didNotFinish?.kind === "time-limit" && error.didNotFinish.limitMs === 1000,
+      (error: { didNotFinish?: { kind: string; limitMs: number } }) =>
+        error.didNotFinish?.kind === "time-limit" && error.didNotFinish.limitMs === 1000,
     );
   } finally {
     if (previous == null) delete process.env.VIZE_TYPECHECK_LIMIT_MS;
@@ -55,8 +56,8 @@ test("a checker past the invocation limit is recorded as not finished", () => {
   }
 });
 
-test("any lane may not finish, but other failures still reject only optional lanes", () => {
-  const rejected = [];
+void test("any lane may not finish, but other failures still reject only optional lanes", () => {
+  const rejected: Array<{ didNotFinish?: { kind: string } }> = [];
   const wrapped = new Error("vue-tsc: refusing", {
     cause: didNotFinish("out-of-memory", 570_000, 1_200_000),
   });
@@ -66,7 +67,7 @@ test("any lane may not finish, but other failures still reject only optional lan
     limitMs: 1_200_000,
   });
   recordTypecheckRejection(rejected, { id: "vue-tsc", label: "vue-tsc" }, wrapped, "preflight");
-  assert.equal(rejected[0].didNotFinish.kind, "out-of-memory");
+  assert.equal(rejected[0]?.didNotFinish?.kind, "out-of-memory");
   assert.throws(
     () =>
       recordTypecheckRejection(
@@ -79,8 +80,8 @@ test("any lane may not finish, but other failures still reject only optional lan
   );
 });
 
-test("an unfinished baseline publishes no measured ratio", () => {
-  const variant = (id, ms) => ({ id, label: id, medianMs: ms, runs: [ms] });
+void test("an unfinished baseline publishes no measured ratio", () => {
+  const variant = (id: string, ms: number) => ({ id, label: id, medianMs: ms, runs: [ms] });
   const surface = createSurface({
     id: "fmt",
     label: "Format",

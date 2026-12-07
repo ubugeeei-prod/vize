@@ -8,12 +8,12 @@ import { pathToFileURL } from "node:url";
 import { resolveViteConfigExport } from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
 
 import { prepareTypecheckDir } from "../../tools/benchmarks/scripts/compare-tools-typecheck.mjs";
+import { generateCorpus, SFC_TEMPLATES } from "../../tools/benchmarks/scripts/generate.mjs";
 import {
   CLASS_STYLE_TEMPLATE_INDEX,
-  generateCorpus,
-  SFC_TEMPLATES,
+  corpusSizeForTypecheck,
   typecheckCorpusFiles,
-} from "../../tools/benchmarks/scripts/generate.mjs";
+} from "../../tools/benchmarks/scripts/typecheck-corpus.ts";
 
 function withTempDir(fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vize-bench-generator-"));
@@ -269,4 +269,13 @@ test("the type-check corpus keeps every template except the undecorated class", 
   for (const file of selected)
     assert.notEqual(Number(file.slice(9, 13)) % SFC_TEMPLATES.length, CLASS_STYLE_TEMPLATE_INDEX);
   assert.deepEqual(typecheckCorpusFiles(files, 4), files.slice(0, 4));
+  for (const count of [9, 10, 500, 15_000]) {
+    const size = corpusSizeForTypecheck(count);
+    const corpus = Array.from(
+      { length: size },
+      (_, index) => `Component${String(index).padStart(4, "0")}.vue`,
+    );
+    assert.equal(typecheckCorpusFiles(corpus).length, count);
+    assert.equal(typecheckCorpusFiles(corpus.slice(0, -1)).length, count - 1);
+  }
 });

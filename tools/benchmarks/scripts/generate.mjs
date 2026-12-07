@@ -684,25 +684,6 @@ export default class ClassBenchComponent__BENCH_ID__ {
 `,
 ];
 
-// An undecorated exported class is not a Vue component for Vue's runtime or for
-// vue-tsc, so the type-check corpus leaves this template out; every checker
-// then reads only SFCs that all of them accept as Vue.
-export const CLASS_STYLE_TEMPLATE_INDEX = SFC_TEMPLATES.findIndex((template) =>
-  template.includes("export default class "),
-);
-
-/** The first `limit` generated files every compared type checker accepts as Vue. */
-export function typecheckCorpusFiles(files, limit = Infinity) {
-  return files
-    .filter((file) => {
-      const index = Number(/^Component(\d+)\.vue$/.exec(file)?.[1]);
-      return (
-        !Number.isInteger(index) || index % SFC_TEMPLATES.length !== CLASS_STYLE_TEMPLATE_INDEX
-      );
-    })
-    .slice(0, limit);
-}
-
 // Every generated body must be unique. Repeating identical bodies lets
 // content-addressed compile caches (e.g. the `vize build --format stats`
 // dedup cache) serve most of the corpus from a hash lookup, so the benchmark
@@ -857,29 +838,8 @@ app.mount('#app')
   };
 }
 
-/** The smallest generated corpus whose type-check selection reaches `count` files. */
-export function corpusSizeForTypecheck(count) {
-  const perCycle = SFC_TEMPLATES.length - (CLASS_STYLE_TEMPLATE_INDEX >= 0 ? 1 : 0);
-  let size = Math.ceil((count * SFC_TEMPLATES.length) / perCycle);
-  while (size > 0 && eligibleTypecheckFiles(size - 1) >= count) size -= 1;
-  return size;
-}
-
-function eligibleTypecheckFiles(size) {
-  const cycles = Math.floor(size / SFC_TEMPLATES.length);
-  const rest = size % SFC_TEMPLATES.length;
-  const skipped =
-    cycles + (CLASS_STYLE_TEMPLATE_INDEX >= 0 && rest > CLASS_STYLE_TEMPLATE_INDEX ? 1 : 0);
-  return size - (CLASS_STYLE_TEMPLATE_INDEX >= 0 ? skipped : 0);
-}
-
-/** `generate.mjs <count>` or `generate.mjs --typecheck-files <count>`. */
 export function main(argv = process.argv.slice(2)) {
-  const fileCount =
-    argv[0] === "--typecheck-files"
-      ? corpusSizeForTypecheck(parseFileCount(argv[1]))
-      : parseFileCount(argv[0]);
-  return generateCorpus({ fileCount });
+  return generateCorpus({ fileCount: parseFileCount(argv[0]) });
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {

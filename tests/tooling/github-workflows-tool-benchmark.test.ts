@@ -53,10 +53,7 @@ test("tool benchmark workflow produces docs artifacts, PR comments, and conventi
   // before the comment and commit jobs read the single snapshot.
   const parsed = parse(workflow);
   assert.deepEqual(parsed.jobs["tool-benchmark"].strategy.matrix.part, ["tools", "typecheck"]);
-  assert.match(
-    benchmarkJob,
-    /generate\.mjs --typecheck-files "\$VIZE_TOOL_BENCH_CHECK_FILE_COUNT"/,
-  );
+  assert.match(benchmarkJob, /typecheck-corpus\.ts "\$VIZE_TOOL_BENCH_CHECK_FILE_COUNT"/);
   assert.match(benchmarkJob, /typecheck\) tasks=check ;;/);
   assert.match(benchmarkJob, /grep -vx check/);
   assert.match(
