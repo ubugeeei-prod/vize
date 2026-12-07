@@ -64772,6 +64772,46 @@
       }
     },
     {
+      "id": "typechecker/exhausted-session-budget/every-session-route",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "exhausted_session_budget::every_session_route_reports_the_clean_cli_result_or_fails",
+      "inputs": [
+        {
+          "file": "broken.ts",
+          "path": "exhausted-session-budget/broken.ts.txt",
+          "role": "syntax-error-route",
+          "sha256": "d7cebf5313d0374fc4c489f794d144a9b78bf93f845e956878611329ef93d745"
+        },
+        {
+          "path": "exhausted-session-budget/degraded-corsa.cjs.txt",
+          "role": "cli-dies-by-signal",
+          "sha256": "1fbaf1d1802bdf85ed31cf008ca4d056643c0dcb6f9086370add94c3b5939c9e"
+        },
+        {
+          "file": "first.ts",
+          "path": "exhausted-session-budget/heavy.ts.txt",
+          "role": "relation-budget-template",
+          "sha256": "5292b5c9ed381e149faa857821198ba188b57169a9718ac99a805402fe0282d6"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "ts"
+            ],
+            "selector": "every_session_route_reports_the_clean_cli_result_or_fails; two heavy files each fit a fresh checker's relation budget, so a two-checker CLI run reports only the planted TS2322s, while one session checker exhausts its budget on the second file (TS2859). The persistent route re-checks through the CLI and reports the clean rows; the degraded route (CLI killed) and the syntax-error route fail the run."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/expect-instance-primary-11675",
       "state": "active",
       "targets": [
