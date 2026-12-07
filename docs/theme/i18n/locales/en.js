@@ -49,6 +49,7 @@
       "/guide/vue-configuration": "Shared Vue configuration",
       "/guide/vite-scoped-compiler": "Scoped compiler settings",
       "/guide/unplugin": "Bundler integrations",
+      "/guide/bun": "Bun",
       "/guide/wasm": "WASM bindings",
       "/guide/static-analysis": "Static analysis",
       "/guide/type-checking": "Type checking",

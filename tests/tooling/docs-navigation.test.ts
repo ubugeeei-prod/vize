@@ -239,6 +239,7 @@ void test("the sidebar groups the pages the site actually publishes", () => {
     "/integrations/nuxt",
     "/integrations/void",
     "/guide/unplugin",
+    "/guide/bun",
     "/guide/jsx",
     "/guide/jsx-babel-compat",
     "/guide/vapor",

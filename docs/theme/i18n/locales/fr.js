@@ -49,6 +49,7 @@
       "/guide/vue-configuration": "Configuration Vue partagée",
       "/guide/vite-scoped-compiler": "Compilateur par portée",
       "/guide/unplugin": "Intégrations des bundlers",
+      "/guide/bun": "Bun",
       "/guide/wasm": "Bindings WASM",
       "/guide/static-analysis": "Analyse statique",
       "/guide/type-checking": "Vérification des types",

@@ -48,6 +48,7 @@
       "/guide/vue-configuration": "Vue の設定を共有する",
       "/guide/vite-scoped-compiler": "範囲ごとのコンパイラー設定",
       "/guide/unplugin": "バンドラー統合",
+      "/guide/bun": "Bun",
       "/guide/wasm": "WASM バインディング",
       "/guide/static-analysis": "静的解析",
       "/guide/type-checking": "型チェック",
