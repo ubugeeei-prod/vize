@@ -684,6 +684,23 @@ export default class ClassBenchComponent__BENCH_ID__ {
 `,
 ];
 
+// An undecorated exported class is not a Vue component for Vue's runtime or for
+// vue-tsc, so the type-check corpus leaves this template out; every checker
+// then reads only SFCs that all of them accept as Vue.
+export const CLASS_STYLE_TEMPLATE_INDEX = SFC_TEMPLATES.findIndex((template) =>
+  template.includes("export default class "),
+);
+
+/** The first `limit` generated files every compared type checker accepts as Vue. */
+export function typecheckCorpusFiles(files, limit = Infinity) {
+  return files
+    .filter((file) => {
+      const index = Number(/^Component(\d+)\.vue$/.exec(file)?.[1]);
+      return !Number.isInteger(index) || index % SFC_TEMPLATES.length !== CLASS_STYLE_TEMPLATE_INDEX;
+    })
+    .slice(0, limit);
+}
+
 // Every generated body must be unique. Repeating identical bodies lets
 // content-addressed compile caches (e.g. the `vize build --format stats`
 // dedup cache) serve most of the corpus from a hash lookup, so the benchmark

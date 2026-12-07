@@ -56,7 +56,9 @@ export function prepareTypecheckDir({
     `${JSON.stringify(
       {
         extends: relative(outputDir, join(inputDir, "tsconfig.json")).split(sep).join("/"),
-        vueCompilerOptions: { strictTemplates: true },
+        // Strict templates reject undeclared attributes; a project using
+        // `data-*` attributes declares them, as the corpus's SFCs do.
+        vueCompilerOptions: { strictTemplates: true, dataAttributes: ["data-*"] },
         include: files,
       },
       null,

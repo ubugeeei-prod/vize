@@ -8,7 +8,12 @@ import { pathToFileURL } from "node:url";
 import { resolveViteConfigExport } from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
 
 import { prepareTypecheckDir } from "../../tools/benchmarks/scripts/compare-tools-typecheck.mjs";
-import { generateCorpus, SFC_TEMPLATES } from "../../tools/benchmarks/scripts/generate.mjs";
+import {
+  CLASS_STYLE_TEMPLATE_INDEX,
+  generateCorpus,
+  SFC_TEMPLATES,
+  typecheckCorpusFiles,
+} from "../../tools/benchmarks/scripts/generate.mjs";
 
 function withTempDir(fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vize-bench-generator-"));
@@ -234,7 +239,10 @@ test("timed typecheck directories carry the generated Vue policy and preserve th
     const tsconfig = JSON.parse(fs.readFileSync(path.join(output, "tsconfig.json"), "utf8"));
     assert.equal(path.resolve(output, tsconfig.extends), path.join(inputDir, "tsconfig.json"));
     assert.deepEqual(tsconfig.include, files);
-    assert.deepEqual(tsconfig.vueCompilerOptions, { strictTemplates: true });
+    assert.deepEqual(tsconfig.vueCompilerOptions, {
+      strictTemplates: true,
+      dataAttributes: ["data-*"],
+    });
     const { default: source } = await import(
       pathToFileURL(path.join(output, "vite.config.mjs")).href
     );
@@ -244,4 +252,21 @@ test("timed typecheck directories carry the generated Vue policy and preserve th
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("the type-check corpus keeps every template except the undecorated class", () => {
+  assert.ok(SFC_TEMPLATES[CLASS_STYLE_TEMPLATE_INDEX]?.includes("export default class "));
+  assert.equal(
+    SFC_TEMPLATES.filter((template) => template.includes("export default class ")).length,
+    1,
+  );
+  const files = Array.from(
+    { length: SFC_TEMPLATES.length * 3 },
+    (_, index) => `Component${String(index).padStart(4, "0")}.vue`,
+  );
+  const selected = typecheckCorpusFiles(files, files.length);
+  assert.equal(selected.length, (SFC_TEMPLATES.length - 1) * 3);
+  for (const file of selected)
+    assert.notEqual(Number(file.slice(9, 13)) % SFC_TEMPLATES.length, CLASS_STYLE_TEMPLATE_INDEX);
+  assert.deepEqual(typecheckCorpusFiles(files, 4), files.slice(0, 4));
 });
