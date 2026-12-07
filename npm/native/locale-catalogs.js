@@ -89,18 +89,6 @@ function ensureLocale(binding, value, bases, warn) {
   }
 }
 
-/** The `--locale` value among CLI `args`, if any. */
-function cliLocale(args) {
-  if (!Array.isArray(args)) return undefined;
-  for (let index = 0; index < args.length; index += 1) {
-    const arg = args[index];
-    if (arg === "--locale") return args[index + 1];
-    if (typeof arg === "string" && arg.startsWith("--locale="))
-      return arg.slice("--locale=".length);
-  }
-  return undefined;
-}
-
 /** `settings.vize.locale` of an oxlint root config snapshot. */
 function oxlintLocale(rootJson) {
   if (typeof rootJson !== "string" || !rootJson.includes("locale")) return undefined;
@@ -128,15 +116,8 @@ function wrapLocaleCalls(binding) {
       return lintOxlintHtml(options);
     };
   }
-  const runCli = binding.runCli;
-  if (typeof runCli === "function") {
-    binding.runCli = function (args) {
-      // The CLI searches the project itself and prints the notice when the
-      // package is missing; resolving here adds the installed vize package.
-      ensureLocale(binding, cliLocale(args), [process.cwd()], false);
-      return runCli(args);
-    };
-  }
+  // `runCli` stays the addon's own export: the CLI resolves the catalog
+  // package from the project itself and prints the notice when it is missing.
   return binding;
 }
 
