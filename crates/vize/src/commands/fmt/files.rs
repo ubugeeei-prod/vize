@@ -232,7 +232,9 @@ fn is_dependency_path(path: &Path) -> bool {
 
 fn is_tool_state_dir(entry: &ignore::DirEntry) -> bool {
     entry.file_type().is_some_and(|kind| kind.is_dir())
-        && TOOL_STATE_DIRS.iter().any(|name| entry.file_name() == *name)
+        && TOOL_STATE_DIRS
+            .iter()
+            .any(|name| entry.file_name() == *name)
 }
 
 #[inline]

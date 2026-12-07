@@ -55,7 +55,10 @@ fn collect_files_skips_vize_and_turbo_state_but_honors_an_explicit_root() {
         fs::write(dir.join("App.vue"), "<template><div/></template>").unwrap();
     }
 
-    let broad = collect_files(&[root.join("**/*.vue").to_string_lossy().into_owned()], None);
+    let broad = collect_files(
+        &[root.join("**/*.vue").to_string_lossy().into_owned()],
+        None,
+    );
     let explicit = collect_files(
         &[turbo_state.join("*.vue").to_string_lossy().into_owned()],
         None,
