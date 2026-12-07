@@ -1,0 +1,5 @@
+<template>
+  <section class="card">
+    <p class="card__body">Some text that is here</p><span class="card__label card__label--muted">x</span>
+  </section>
+</template>

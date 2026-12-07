@@ -1,0 +1,66 @@
+{
+  "rule": "ecosystem/tailwind-enforce-consistent-line-wrapping",
+  "file": "src/components/Card.vue",
+  "cases": [
+    {
+      "name": "plain class names without linter.tailwind",
+      "source": "Card.vue.txt",
+      "config": { "linter": { "preset": "all" } },
+      "messages": []
+    },
+    {
+      "name": "formatter printWidth 120",
+      "source": "Wide.vue.txt",
+      "config": {
+        "formatter": { "printWidth": 120 },
+        "linter": { "preset": "all", "tailwind": { "entry": "src/app.css" } }
+      },
+      "messages": ["Class list makes its line longer than 120 characters"]
+    },
+    {
+      "name": "formatter preset compact",
+      "source": "Wide.vue.txt",
+      "config": {
+        "formatter": { "preset": "compact" },
+        "linter": { "preset": "all", "tailwind": { "entry": "src/app.css" } }
+      },
+      "messages": ["Class list makes its line longer than 120 characters"]
+    },
+    {
+      "name": "legacy fmt alias",
+      "source": "Wide.vue.txt",
+      "config": {
+        "fmt": { "printWidth": 120 },
+        "linter": { "preset": "all", "tailwind": { "entry": "src/app.css" } }
+      },
+      "messages": ["Class list makes its line longer than 120 characters"]
+    },
+    {
+      "name": "formatter default printWidth",
+      "source": "Wide.vue.txt",
+      "config": { "linter": { "preset": "all", "tailwind": { "entry": "src/app.css" } } },
+      "messages": [
+        "Class list makes its line longer than 100 characters",
+        "Class list makes its line longer than 100 characters"
+      ]
+    },
+    {
+      "name": "explicit rule printWidth wins",
+      "source": "Wide.vue.txt",
+      "config": {
+        "formatter": { "printWidth": 120 },
+        "linter": {
+          "preset": "all",
+          "tailwind": { "entry": "src/app.css" },
+          "ruleOptions": {
+            "ecosystem/tailwind-enforce-consistent-line-wrapping": { "printWidth": 80 }
+          }
+        }
+      },
+      "messages": [
+        "Class list makes its line longer than 80 characters",
+        "Class list makes its line longer than 80 characters"
+      ]
+    }
+  ]
+}
