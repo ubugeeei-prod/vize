@@ -48,7 +48,12 @@ test("tool benchmark workflow produces docs artifacts, PR comments, and conventi
     benchmarkJob,
     /node tools\/benchmarks\/scripts\/generate\.mjs "\$VIZE_TOOL_BENCH_FILE_COUNT"/,
   );
-  assert.match(benchmarkJob, /node tools\/benchmarks\/scripts\/compare-tools\.mjs/);
+  // Only the harness process gets a larger heap (its in-process Vite builds);
+  // NODE_OPTIONS stays empty in the workload job so spawned tools keep defaults.
+  assert.match(
+    benchmarkJob,
+    /node --max-old-space-size=16384 tools\/benchmarks\/scripts\/compare-tools\.mjs/,
+  );
   // The type check runs in its own matrix job; the merge job joins both halves
   // before the comment and commit jobs read the single snapshot.
   const parsed = parse(workflow);

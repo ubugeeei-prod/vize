@@ -8,8 +8,10 @@ case "${VIZE_TOOL_BENCH_PART:-}" in
   typecheck) tasks=check ;;
   tools) tasks="$(printf '%s\n' "$tasks" | tr ',' '\n' | grep -vx check | paste -sd, -)" ;;
 esac
-# Restore benchmark metadata label with:
-node tools/benchmarks/scripts/compare-tools.mjs \
+# Vite builds run inside this harness process, and 5,000-SFC builds for both
+# plugins outgrow Node's default heap. The flag only sizes this process's
+# heap; the tools it spawns keep their own defaults.
+node --max-old-space-size=16384 tools/benchmarks/scripts/compare-tools.mjs \
   --input tools/benchmarks/scripts/__in__ \
   --vize-bin target/release/vize \
   --runs "$VIZE_TOOL_BENCH_RUNS" \

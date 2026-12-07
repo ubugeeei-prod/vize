@@ -59,7 +59,11 @@ export function prepareTypecheckDir({
         // Strict templates reject undeclared attributes; a project using
         // `data-*` attributes declares them, as the corpus's SFCs do.
         vueCompilerOptions: { strictTemplates: true, dataAttributes: ["data-*"] },
-        include: files,
+        // The directory holds only the selected SFCs, so a glob names the same
+        // set. Listing every file instead makes TypeScript 5 compile one
+        // alternation per file into a single pattern, which V8 rejects as too
+        // large at 15,000 SFCs, crashing vue-tsc on the harness's account.
+        include: ["./*.vue"],
       },
       null,
       2,

@@ -238,7 +238,16 @@ test("timed typecheck directories carry the generated Vue policy and preserve th
       );
     const tsconfig = JSON.parse(fs.readFileSync(path.join(output, "tsconfig.json"), "utf8"));
     assert.equal(path.resolve(output, tsconfig.extends), path.join(inputDir, "tsconfig.json"));
-    assert.deepEqual(tsconfig.include, files);
+    // A glob, not a file list (TypeScript 5 turns a 15,000-entry list into one
+    // oversized pattern); the directory holds exactly the selected SFCs.
+    assert.deepEqual(tsconfig.include, ["./*.vue"]);
+    assert.deepEqual(
+      fs
+        .readdirSync(output)
+        .filter((name) => name.endsWith(".vue"))
+        .sort(),
+      files,
+    );
     assert.deepEqual(tsconfig.vueCompilerOptions, {
       strictTemplates: true,
       dataAttributes: ["data-*"],

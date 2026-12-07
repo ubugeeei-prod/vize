@@ -71,6 +71,12 @@ const OUT_OF_MEMORY =
  * diagnostics. It is recorded as not finished, with how long it ran, instead of
  * as a wrong result: that time is a lower bound on what the corpus would take.
  */
+// An exception message can embed a whole generated pattern; the published
+// reason keeps only its head.
+function clip(detail) {
+  return detail.length > 400 ? `${detail.slice(0, 400)}…` : detail;
+}
+
 export function didNotFinish(kind, elapsedMs, limitMs, detail = "") {
   const what =
     kind === "out-of-memory"
@@ -80,7 +86,7 @@ export function didNotFinish(kind, elapsedMs, limitMs, detail = "") {
         : `reached the ${Math.round(limitMs / 60_000)}-minute limit`;
   return Object.assign(
     new Error(
-      `did not finish: ${what} after ${(elapsedMs / 1000).toFixed(1)}s${detail ? `\n${detail}` : ""}`,
+      `did not finish: ${what} after ${(elapsedMs / 1000).toFixed(1)}s${detail ? `\n${clip(detail)}` : ""}`,
     ),
     { didNotFinish: { kind, elapsedMs, limitMs } },
   );
