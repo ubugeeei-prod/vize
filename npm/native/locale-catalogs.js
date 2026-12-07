@@ -89,11 +89,19 @@ function ensureLocale(binding, value, bases, warn) {
   }
 }
 
-/** `settings.vize.locale` of an oxlint root config snapshot. */
-function oxlintLocale(rootJson) {
-  if (typeof rootJson !== "string" || !rootJson.includes("locale")) return undefined;
+/** `settings.vize.locale` of the oxlint root config file. */
+function oxlintLocale(rootJson, cwd) {
+  if (typeof rootJson !== "string" || rootJson === "") return undefined;
   try {
-    return JSON.parse(rootJson)?.settings?.vize?.locale;
+    // `rootJson` names the oxlint root config file, relative to `cwd`.
+    const source = fs.readFileSync(path.resolve(cwd, rootJson), "utf8");
+    if (!source.includes("locale")) return undefined;
+    try {
+      return JSON.parse(source)?.settings?.vize?.locale;
+    } catch {
+      // JSONC: the native side parses it; only the locale name matters here.
+      return /"locale"\s*:\s*"([A-Za-z-]+)"/u.exec(source)?.[1];
+    }
   } catch {
     return undefined;
   }
@@ -112,7 +120,7 @@ function wrapLocaleCalls(binding) {
   if (typeof lintOxlintHtml === "function") {
     binding.lintOxlintHtml = function (options) {
       const cwd = typeof options?.cwd === "string" ? options.cwd : process.cwd();
-      ensureLocale(binding, oxlintLocale(options?.rootJson), [cwd], true);
+      ensureLocale(binding, oxlintLocale(options?.rootJson, cwd), [cwd], true);
       return lintOxlintHtml(options);
     };
   }
