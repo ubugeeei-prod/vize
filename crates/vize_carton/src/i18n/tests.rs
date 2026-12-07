@@ -1,17 +1,98 @@
 use super::load::unescape_json_string;
-use super::{Locale, Translator};
+use super::{Locale, MessageMap, Translator};
 use std::borrow::Cow;
+use std::sync::OnceLock;
 use vize_l0::diag::MessageLookup;
 
 fn fixture_translator() -> Translator {
-    let mut messages = std::array::from_fn(|_| rustc_hash::FxHashMap::default());
-    messages[0].insert("shared", "English");
-    messages[1].insert("shared", "日本語");
-    messages[2].insert("shared", "中文");
-    messages[0].insert("fallback", "Hello {name}");
-    messages[1].insert("local-only", "日本語だけ");
-    messages[0].insert("template", "{name}: {name}, {later}, {missing}");
-    Translator { messages }
+    let mut english = MessageMap::default();
+    let mut ja = MessageMap::default();
+    let mut zh = MessageMap::default();
+    english.insert("shared", "English");
+    ja.insert("shared", "日本語");
+    zh.insert("shared", "中文");
+    english.insert("fallback", "Hello {name}");
+    ja.insert("local-only", "日本語だけ");
+    english.insert("template", "{name}: {name}, {later}, {missing}");
+    Translator {
+        english,
+        localized: [OnceLock::from(ja), OnceLock::from(zh)],
+    }
+}
+
+/// A translator with only `english`: no locale catalog installed yet.
+fn english_only(english: MessageMap) -> Translator {
+    Translator {
+        english,
+        localized: Default::default(),
+    }
+}
+
+#[test]
+fn an_installed_catalog_answers_its_locale_once_and_english_stays_built_in() {
+    let mut english = MessageMap::default();
+    english.insert("shared", "English");
+    english.insert("fallback", "Hello {name}");
+    let translator = english_only(english);
+    assert!(translator.has_catalog(Locale::En));
+    assert!(!translator.has_catalog(Locale::Ja));
+    assert_eq!(translator.get(Locale::Ja, "shared"), "English");
+    assert!(!translator.has_key(Locale::Ja, "shared"));
+    assert_eq!(translator.keys(Locale::Ja).count(), 0);
+
+    assert!(!translator.install(Locale::En, r#"{ "shared": "replaced" }"#));
+    assert!(!translator.install(Locale::Ja, "{}"));
+    assert!(!translator.install(Locale::Ja, "not json"));
+    assert!(!translator.has_catalog(Locale::Ja));
+
+    assert!(translator.install(Locale::Ja, r#"{ "shared": "日本語\n二行目" }"#));
+    assert!(!translator.install(Locale::Ja, r#"{ "shared": "second" }"#));
+    assert!(translator.has_catalog(Locale::Ja));
+    assert!(!translator.has_catalog(Locale::Zh));
+    assert_eq!(translator.get(Locale::Ja, "shared"), "日本語\n二行目");
+    assert_eq!(translator.get(Locale::Ja, "fallback"), "Hello {name}");
+    assert_eq!(translator.get(Locale::En, "shared"), "English");
+    assert_eq!(translator.get(Locale::Zh, "shared"), "English");
+}
+
+#[test]
+fn the_missing_catalog_notice_names_the_package_to_install() {
+    assert_eq!(super::missing_catalog_warning(Locale::En), None);
+    assert_eq!(
+        super::missing_catalog_warning(Locale::Ja).as_deref(),
+        Some(
+            "Locale \"ja\" needs @vizejs/locale-ja; install it to see Japanese messages. Using English."
+        )
+    );
+    assert_eq!(
+        super::missing_catalog_warning(Locale::Zh).as_deref(),
+        Some(
+            "Locale \"zh\" needs @vizejs/locale-zh; install it to see Chinese messages. Using English."
+        )
+    );
+}
+
+#[test]
+fn every_shipped_catalog_parses_and_only_names_english_keys() {
+    let english = &super::translator().english;
+    for (locale, json) in [
+        (Locale::Ja, include_str!("ja.json")),
+        (Locale::Zh, include_str!("zh.json")),
+    ] {
+        let translator = english_only(english.clone());
+        assert!(translator.install(locale, json));
+        let mut keys = 0;
+        for key in translator.keys(locale) {
+            keys += 1;
+            assert!(
+                english.contains_key(key),
+                "{} catalog key `{key}` has no English text",
+                locale.code()
+            );
+        }
+        let entries = json.lines().filter(|line| line.starts_with("  \"")).count();
+        assert_eq!(keys, entries, "{}", locale.code());
+    }
 }
 
 #[test]

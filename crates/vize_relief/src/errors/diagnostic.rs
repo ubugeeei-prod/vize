@@ -62,12 +62,32 @@ impl CompilerError {
 mod tests {
     use super::{COMPILER_ERROR, CompilerError, ErrorCode};
     use crate::SourceLocation;
-    use vize_carton::i18n::{Locale, translator};
+    use vize_carton::i18n::{Locale, install_catalog, translator};
     use vize_l0::Span;
     use vize_l0::diag::{Advisory, Diagnostic, DiagnosticPart, PartKind, Stage};
 
+    /// Install the Japanese and Chinese catalogs these tests assert on;
+    /// shipped builds load them from `@vizejs/locale-*` at runtime.
+    fn install_catalogs() {
+        install_catalog(
+            Locale::Ja,
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../vize_carton/src/i18n/ja.json"
+            )),
+        );
+        install_catalog(
+            Locale::Zh,
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../vize_carton/src/i18n/zh.json"
+            )),
+        );
+    }
+
     #[test]
     fn every_code_speaks_its_own_english_and_translates_in_ja_and_zh() {
+        install_catalogs();
         for code in ErrorCode::ALL {
             assert_eq!(
                 code.localized_message_with(&translator().for_locale(Locale::En))
@@ -91,6 +111,7 @@ mod tests {
 
     #[test]
     fn a_standard_error_becomes_a_localized_diagnostic_with_help_and_exemption() {
+        install_catalogs();
         let loc = SourceLocation {
             span: Span::new(4, 9),
         };
@@ -111,6 +132,7 @@ mod tests {
 
     #[test]
     fn a_recoverable_error_is_a_warning_and_a_custom_message_is_kept() {
+        install_catalogs();
         let error = CompilerError::with_message(
             ErrorCode::DuplicateAttribute,
             "Duplicate attribute `class`.",

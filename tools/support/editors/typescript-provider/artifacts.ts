@@ -32,6 +32,7 @@ export const providerFiles = [
   "native-targets.js",
   "language-projection.js",
   "language-projection.d.ts",
+  "locale-catalogs.js",
 ] as const;
 export const providerPrefix = "extension/native/typescript-projection/";
 export const providerSchema = "vize.vscodeNativeProvider.v1";

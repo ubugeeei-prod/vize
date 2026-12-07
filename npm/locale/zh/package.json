@@ -1,0 +1,52 @@
+{
+  "name": "@vizejs/locale-zh",
+  "version": "0.474.0",
+  "description": "Chinese (Simplified) messages for Vize diagnostics (opt-in locale catalog)",
+  "keywords": [
+    "chinese",
+    "i18n",
+    "locale",
+    "vize",
+    "vue"
+  ],
+  "homepage": "https://github.com/ubugeeei-prod/vize",
+  "bugs": {
+    "url": "https://github.com/ubugeeei-prod/vize/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ubugeeei-prod/vize.git",
+    "directory": "npm/locale/zh"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "messages.json"
+  ],
+  "type": "commonjs",
+  "sideEffects": false,
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./messages.json": "./messages.json",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "metadata": {
+    "vize": {
+      "stability": "alpha-supported",
+      "stabilityDocs": "https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#package-support-tiers",
+      "channel": "v1-alpha"
+    }
+  }
+}

@@ -43,6 +43,7 @@ steps = new Listing {
       RESUME_VERSION = "${{ inputs.version }}"
       RELEASE_SOURCE_INPUT = "${{ inputs.source }}"
       RELEASE_JS_PACKAGES = "${{ env.RELEASE_JS_PACKAGES }}"
+      RELEASE_LOCALE_PACKAGES = "${{ env.RELEASE_LOCALE_PACKAGES }}"
     }
     run = #"node tools/support/release/npm_resume/main.ts "$RESUME_VERSION" "$RESUME_RUN""#
   }

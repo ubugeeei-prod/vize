@@ -220,7 +220,7 @@ Default discovery lints Vue, HTML, JavaScript/TypeScript, JSX/TSX and TSRX files
 | `--profile`                          | Print timing profile                                                                                                                    |
 | `--slow-threshold`                   | Slow file threshold for profile output                                                                                                  |
 
-Presets are intended for staged adoption:
+Only English is built into `vize`: for `--locale ja` or `zh`, install `@vizejs/locale-ja` or `@vizejs/locale-zh` in the project (`vize` searches `node_modules` above the project, the working directory and its own install), or point `VIZE_LOCALE_DIR` at a directory holding `ja.json` / `zh.json`. Without one, `vize` warns once and reports in English. Presets are intended for staged adoption:
 
 | Preset        | Use it when                                                            |
 | ------------- | ---------------------------------------------------------------------- |

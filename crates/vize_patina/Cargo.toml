@@ -96,6 +96,8 @@ rustix = { workspace = true, features = ["process"] }
 
 [dev-dependencies]
 insta.workspace = true
+# Tests assert Japanese and Chinese output; shipped builds load those catalogs at runtime.
+vize_carton = { workspace = true, features = ["embedded-locales"] }
 vize_glyph.workspace = true
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]

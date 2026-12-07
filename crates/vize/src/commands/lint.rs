@@ -79,6 +79,7 @@ pub fn run(mut args: LintArgs) {
         );
         return;
     }
+    super::locale_catalog::prepare(locale, &[config_dir, cwd.as_path()]);
     let configured_corsa_path = config
         .type_checker
         .runtime_path()
