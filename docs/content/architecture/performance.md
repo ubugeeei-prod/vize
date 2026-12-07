@@ -16,9 +16,9 @@ One committed artifact supplies the README and every locale. File counts are sta
 
 | Runner                                   | Measured                 | Runs | Warmups |
 | ---------------------------------------- | ------------------------ | ---- | ------- |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-07T04:58:47.025Z | 5    | 1       |
+| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-07T11:12:50.137Z | 5    | 1       |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47751565763) · [65fe556597cd](https://github.com/ubugeeei-prod/vize/commit/65fe556597cd4335c6e915e5daa1b80f52632edf) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47804899213) · [f69a5d5a14e2](https://github.com/ubugeeei-prod/vize/commit/f69a5d5a14e232e424ed53f7dfe470403a3ccbda) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
 The local linter, formatter and implementation profiles below are historical measurements, not results from this snapshot. Their recorded workstation is a MacBook Pro M2 Max (12 cores, 96 GB RAM), macOS 15.3.2, Node v24.14.0, Vite v8.0.0 and Vue v3.6.0-beta.10.
 
@@ -28,9 +28,9 @@ Files: **15,000** (61,516,500 bytes).
 
 |               | @vue/compiler-sfc | Vize    | Speedup   |
 | ------------- | ----------------- | ------- | --------- |
-| 1T            | 15.96s            | 3.34s   | **4.8x**  |
-| workers / max | 5.67s             | 355.2ms | **16.0x** |
-| 1T / max      | 15.96s            | 355.2ms | **44.9x** |
+| 1T            | 15.87s            | 3.30s   | **4.8x**  |
+| workers / max | 5.70s             | 350.1ms | **16.3x** |
+| 1T / max      | 15.87s            | 350.1ms | **45.3x** |
 
 [Full methodology and evidence](./performance-blacksmith.md)
 
@@ -39,7 +39,7 @@ Files: **15,000** (61,516,500 bytes).
 
 | Tool                     | Version                                                                            | Binary SHA-256                                                                |
 | ------------------------ | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Vize                     | <code>vize 0.474.0-dev</code>                                                      | <code>ab263dc3afded90f0d283a17fe0d0ed44dcd400fcf1a434b1bc3786c254dee0b</code> |
+| Vize                     | <code>vize 0.474.0-dev</code>                                                      | <code>29e2b3cd5eb67ae32c0ba40d03a38dfea36f807cefd039259669fa594181a0ed</code> |
 | tsgo                     | <code>Version 7.0.2</code>                                                         | <code>4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4</code> |
 | vue-tsc                  | <code>Version 6.0.3</code>                                                         | <code>8abac3bc0ab3cec75fe48dcb893d4afb0906a76447e52fceb9294309a9d35dba</code> |
 | verter-tsc               | <code>verter-tsc 0.0.1-beta.7</code>                                               | <code>4b739e86911e95c30f248b9c49bbdabd8fef44a633cf56d4031c10b370bf706c</code> |
@@ -386,18 +386,14 @@ One committed artifact supplies the README and every locale. File counts are sta
 
 | Runner                                   | Measured                 | Runs | Warmups |
 | ---------------------------------------- | ------------------------ | ---- | ------- |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-07T04:58:47.025Z | 5    | 1       |
+| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-07T11:12:50.137Z | 5    | 1       |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47751565763) · [65fe556597cd](https://github.com/ubugeeei-prod/vize/commit/65fe556597cd4335c6e915e5daa1b80f52632edf) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47804899213) · [f69a5d5a14e2](https://github.com/ubugeeei-prod/vize/commit/f69a5d5a14e232e424ed53f7dfe470403a3ccbda) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
-| Surface              | Files | Existing tool | Existing median | Vize 1T | Vize max | Speedup                                                  |
-| -------------------- | ----- | ------------- | --------------- | ------- | -------- | -------------------------------------------------------- |
-| Type check           | 500   | vue-tsc       | 8.08s           | 649.5ms | 528.6ms  | Diagnostic mismatch; not comparable (0 vs 0 diagnostics) |
-| Large SFC type check | 1     | vue-tsc       | 2.90s           | 429.6ms | 435.2ms  | **6.7x**                                                 |
-
-**Type check: Diagnostic mismatch; not comparable.** Counts below are diagnostics / exit status. Timings are retained as observations; no speedup or engine ranking is published because these rows checked different diagnostic results, including within the same engine. Passing planted-error tests does not establish equivalent checking.
-
-vue-tsc: 0 / 0; verter-tsc: 0 / 0; Golar typecheck: 0 / 0; Golar (lint+check): 0 / 0; Vize check (1T): 0 / 0; Vize check (max): 0 / 0; Vize check (--checkers 4): 0 / 0; Vize check (--checkers 8): 0 / 0; Vize check (--checkers 16): 0 / 0; Vize check (--checkers 32): 0 / 0; tsc + Vize mapper: 0 / 0; tsc + Vize mapper (--checkers 4): 0 / 0; tsc + Vize mapper (--checkers 8): 0 / 0; tsc + Vize mapper (--checkers 16): 0 / 0; tsc + Vize mapper (--checkers 32): 0 / 0; tsc + Vue mapper: 55 / 2; tsc + Vue mapper (--checkers 4): 55 / 2; tsc + Vue mapper (--checkers 8): 55 / 2; tsc + Vue mapper (--checkers 16): 55 / 2; tsc + Vue mapper (--checkers 32): 55 / 2; tsrs + Vize mapper: 0 / 0; tsrs + Vize mapper (--fast): 0 / 0; tsrs + Vue mapper: 55 / 2; tsrs + Vue mapper (--fast): 55 / 2.
+| Surface              | Files  | Existing tool | Existing median | Vize 1T | Vize max | Speedup   |
+| -------------------- | ------ | ------------- | --------------- | ------- | -------- | --------- |
+| Type check           | 15,000 | vue-tsc       | 259.76s         | 12.56s  | 7.26s    | **35.8x** |
+| Large SFC type check | 1      | vue-tsc       | 2.83s           | 426.0ms | 424.1ms  | **6.7x**  |
 
 Type-check ratios compare Vize with vue-tsc, the type checker Vue projects run today. vue-tsc drives the JavaScript TypeScript compiler while Vize drives native tsgo, so the ratio covers the whole toolchain rather than the Vue layer alone; the per-engine-class tables in the full snapshot rank same-engine tools against each other to isolate that layer. Each timed invocation passes diagnostic-work validation. Diagnostic coverage differs between tools; these ratios do not prove accuracy parity or a performance improvement over an earlier Vize version. Rejected comparators have no published timing or rank.
 
@@ -444,22 +440,22 @@ One committed artifact supplies the README and every locale. File counts are sta
 
 | Runner                                   | Measured                 | Runs | Warmups |
 | ---------------------------------------- | ------------------------ | ---- | ------- |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-07T04:58:47.025Z | 5    | 1       |
+| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-07T11:12:50.137Z | 5    | 1       |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47751565763) · [65fe556597cd](https://github.com/ubugeeei-prod/vize/commit/65fe556597cd4335c6e915e5daa1b80f52632edf) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47804899213) · [f69a5d5a14e2](https://github.com/ubugeeei-prod/vize/commit/f69a5d5a14e232e424ed53f7dfe470403a3ccbda) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
-Files: **1,000**.
+Files: **5,000**.
 
 |                                                 | @vitejs/plugin-vue | @vizejs/vite-plugin | Speedup  |
 | ----------------------------------------------- | ------------------ | ------------------- | -------- |
-| Vite build                                      | 1.33s              | 492.0ms             | **2.7x** |
-| Vite dev: server start                          | 103.7ms            | 111.8ms             | 0.93x    |
-| Vite dev: first load, client                    | 898.7ms            | 478.7ms             | 1.9x     |
-| Vite dev: first load, ssr                       | 643.1ms            | 319.7ms             | 2.0x     |
-| Vite dev: component edit, hot-update hooks      | 6.3ms              | 24.6ms              | 0.25x    |
-| Vite dev: component edit served, client + ssr   | 3.9ms              | 2.5ms               | 1.6x     |
-| Vite dev: shared type edit, hot-update hooks    | 3.4ms              | 26.5ms              | 0.13x    |
-| Vite dev: shared type edit served, client + ssr | 1.00s              | 449.8ms             | 2.2x     |
+| Vite build                                      | 6.79s              | 3.16s               | **2.1x** |
+| Vite dev: server start                          | 98.9ms             | 110.8ms             | 0.89x    |
+| Vite dev: first load, client                    | 893.4ms            | 466.4ms             | 1.9x     |
+| Vite dev: first load, ssr                       | 609.6ms            | 317.7ms             | 1.9x     |
+| Vite dev: component edit, hot-update hooks      | 6.3ms              | 24.3ms              | 0.26x    |
+| Vite dev: component edit served, client + ssr   | 4.1ms              | 2.4ms               | 1.7x     |
+| Vite dev: shared type edit, hot-update hooks    | 3.5ms              | 25.5ms              | 0.14x    |
+| Vite dev: shared type edit served, client + ssr | 997.6ms            | 447.2ms             | 2.2x     |
 
 [Full methodology and evidence](./performance-blacksmith.md)
 

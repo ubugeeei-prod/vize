@@ -33,11 +33,17 @@ test("every home refresh preserves existing content and links a scoped recorded 
     assert.ok(refreshed.includes(heroBenchmarkSummary(data, locale)));
     assert.equal(refreshed.split("\nfeatures:\n")[1], source.split("\nfeatures:\n")[1]);
   }
+  // The type-check claim comes from the recorded medians, never from the
+  // surface's primary ratio; a slower primary ratio is still disclosed.
   const changed = structuredClone(data);
+  const withoutSlower = (text: string) => text.replace(/^Slower in this run: .*\n\n/mu, "");
   for (const ratio of [999999, 0.000001]) {
     changed.surfaces.find((row) => row.id === "check")!.primarySpeedup = ratio;
     assert.equal(heroBenchmarkSummary(changed, "en"), heroBenchmarkSummary(data, "en"));
-    assert.equal(shortReadmeBenchmark(changed), shortReadmeBenchmark(data));
+    assert.equal(
+      withoutSlower(shortReadmeBenchmark(changed)),
+      withoutSlower(shortReadmeBenchmark(data)),
+    );
   }
 });
 

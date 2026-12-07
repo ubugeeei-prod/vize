@@ -18,9 +18,9 @@ Un seul artefact versionné alimente le README et toutes les langues. Le nombre 
 
 | Machine                                  | Date                     | Mesures | Préchauffages |
 | ---------------------------------------- | ------------------------ | ------- | ------------- |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-07T04:58:47.025Z | 5       | 1             |
+| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-07T11:12:50.137Z | 5       | 1             |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47751565763) · [65fe556597cd](https://github.com/ubugeeei-prod/vize/commit/65fe556597cd4335c6e915e5daa1b80f52632edf) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47804899213) · [f69a5d5a14e2](https://github.com/ubugeeei-prod/vize/commit/f69a5d5a14e232e424ed53f7dfe470403a3ccbda) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
 Les mesures locales du linter, du formateur et les profils ci-dessous sont historiques et distincts de cet instantané. Machine enregistrée : MacBook Pro M2 Max (12 cœurs, 96 Go RAM), macOS 15.3.2, Node v24.14.0, Vite v8.0.0 et Vue v3.6.0-beta.10.
 
@@ -30,9 +30,9 @@ Fichiers: **15,000** (61,516,500 bytes).
 
 |               | @vue/compiler-sfc | Vize    | Rapport   |
 | ------------- | ----------------- | ------- | --------- |
-| 1T            | 15.96s            | 3.34s   | **4.8x**  |
-| workers / max | 5.67s             | 355.2ms | **16.0x** |
-| 1T / max      | 15.96s            | 355.2ms | **44.9x** |
+| 1T            | 15.87s            | 3.30s   | **4.8x**  |
+| workers / max | 5.70s             | 350.1ms | **16.3x** |
+| 1T / max      | 15.87s            | 350.1ms | **45.3x** |
 
 [Méthodologie et résultats complets](./performance-blacksmith.md)
 
@@ -41,7 +41,7 @@ Fichiers: **15,000** (61,516,500 bytes).
 
 | Outil                    | Version                                                                            | SHA-256 du binaire                                                            |
 | ------------------------ | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Vize                     | <code>vize 0.474.0-dev</code>                                                      | <code>ab263dc3afded90f0d283a17fe0d0ed44dcd400fcf1a434b1bc3786c254dee0b</code> |
+| Vize                     | <code>vize 0.474.0-dev</code>                                                      | <code>29e2b3cd5eb67ae32c0ba40d03a38dfea36f807cefd039259669fa594181a0ed</code> |
 | tsgo                     | <code>Version 7.0.2</code>                                                         | <code>4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4</code> |
 | vue-tsc                  | <code>Version 6.0.3</code>                                                         | <code>8abac3bc0ab3cec75fe48dcb893d4afb0906a76447e52fceb9294309a9d35dba</code> |
 | verter-tsc               | <code>verter-tsc 0.0.1-beta.7</code>                                               | <code>4b739e86911e95c30f248b9c49bbdabd8fef44a633cf56d4031c10b370bf706c</code> |
@@ -216,18 +216,14 @@ Un seul artefact versionné alimente le README et toutes les langues. Le nombre 
 
 | Machine                                  | Date                     | Mesures | Préchauffages |
 | ---------------------------------------- | ------------------------ | ------- | ------------- |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-07T04:58:47.025Z | 5       | 1             |
+| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-07T11:12:50.137Z | 5       | 1             |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47751565763) · [65fe556597cd](https://github.com/ubugeeei-prod/vize/commit/65fe556597cd4335c6e915e5daa1b80f52632edf) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47804899213) · [f69a5d5a14e2](https://github.com/ubugeeei-prod/vize/commit/f69a5d5a14e232e424ed53f7dfe470403a3ccbda) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
-| Mesure                      | Fichiers | Outil comparé | Médiane comparée | Vize 1T | Vize max | Rapport                                                              |
-| --------------------------- | -------- | ------------- | ---------------- | ------- | -------- | -------------------------------------------------------------------- |
-| Vérification des types      | 500      | vue-tsc       | 8.08s            | 649.5ms | 528.6ms  | Diagnostics différents ; comparaison impossible (0 vs 0 diagnostics) |
-| Vérification SFC volumineux | 1        | vue-tsc       | 2.90s            | 429.6ms | 435.2ms  | **6.7x**                                                             |
-
-**Type check: Diagnostics différents ; comparaison impossible.** Les valeurs indiquent diagnostics / code de sortie. Les temps sont conservés sans rapport de vitesse ni classement, car les diagnostics diffèrent, même avec le même moteur. Les erreurs injectées ne démontrent pas une vérification équivalente.
-
-vue-tsc: 0 / 0; verter-tsc: 0 / 0; Golar typecheck: 0 / 0; Golar (lint+check): 0 / 0; Vize check (1T): 0 / 0; Vize check (max): 0 / 0; Vize check (--checkers 4): 0 / 0; Vize check (--checkers 8): 0 / 0; Vize check (--checkers 16): 0 / 0; Vize check (--checkers 32): 0 / 0; tsc + Vize mapper: 0 / 0; tsc + Vize mapper (--checkers 4): 0 / 0; tsc + Vize mapper (--checkers 8): 0 / 0; tsc + Vize mapper (--checkers 16): 0 / 0; tsc + Vize mapper (--checkers 32): 0 / 0; tsc + Vue mapper: 55 / 2; tsc + Vue mapper (--checkers 4): 55 / 2; tsc + Vue mapper (--checkers 8): 55 / 2; tsc + Vue mapper (--checkers 16): 55 / 2; tsc + Vue mapper (--checkers 32): 55 / 2; tsrs + Vize mapper: 0 / 0; tsrs + Vize mapper (--fast): 0 / 0; tsrs + Vue mapper: 55 / 2; tsrs + Vue mapper (--fast): 55 / 2.
+| Mesure                      | Fichiers | Outil comparé | Médiane comparée | Vize 1T | Vize max | Rapport   |
+| --------------------------- | -------- | ------------- | ---------------- | ------- | -------- | --------- |
+| Vérification des types      | 15,000   | vue-tsc       | 259.76s          | 12.56s  | 7.26s    | **35.8x** |
+| Vérification SFC volumineux | 1        | vue-tsc       | 2.83s            | 426.0ms | 424.1ms  | **6.7x**  |
 
 Les rapports de vérification des types comparent Vize et vue-tsc, le vérificateur qu'utilisent aujourd'hui les projets Vue. vue-tsc s'appuie sur le compilateur TypeScript en JavaScript tandis que Vize s'appuie sur tsgo natif : le rapport porte donc sur toute la chaîne d'outils et non sur la seule couche Vue ; les tableaux par classe de moteur de l'instantané complet classent les outils d'un même moteur entre eux pour isoler cette couche. Chaque exécution chronométrée valide le travail de diagnostic, mais la couverture varie selon les outils. Ces rapports ne prouvent ni une précision équivalente ni un gain par rapport à une ancienne version de Vize. Aucun temps ni classement n'est publié pour les comparateurs rejetés.
 
@@ -274,22 +270,22 @@ Un seul artefact versionné alimente le README et toutes les langues. Le nombre 
 
 | Machine                                  | Date                     | Mesures | Préchauffages |
 | ---------------------------------------- | ------------------------ | ------- | ------------- |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-07T04:58:47.025Z | 5       | 1             |
+| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-07T11:12:50.137Z | 5       | 1             |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47751565763) · [65fe556597cd](https://github.com/ubugeeei-prod/vize/commit/65fe556597cd4335c6e915e5daa1b80f52632edf) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47804899213) · [f69a5d5a14e2](https://github.com/ubugeeei-prod/vize/commit/f69a5d5a14e232e424ed53f7dfe470403a3ccbda) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
-Fichiers: **1,000**.
+Fichiers: **5,000**.
 
 |                                                                  | @vitejs/plugin-vue | @vizejs/vite-plugin | Rapport  |
 | ---------------------------------------------------------------- | ------------------ | ------------------- | -------- |
-| Build Vite                                                       | 1.33s              | 492.0ms             | **2.7x** |
-| Vite dev : démarrage du serveur                                  | 103.7ms            | 111.8ms             | 0.93x    |
-| Vite dev : premier chargement, client                            | 898.7ms            | 478.7ms             | 1.9x     |
-| Vite dev : premier chargement, ssr                               | 643.1ms            | 319.7ms             | 2.0x     |
-| Vite dev : édition d’un composant, hooks de mise à jour à chaud  | 6.3ms              | 24.6ms              | 0.25x    |
-| Vite dev : composant édité resservi, client + ssr                | 3.9ms              | 2.5ms               | 1.6x     |
-| Vite dev : édition du type partagé, hooks de mise à jour à chaud | 3.4ms              | 26.5ms              | 0.13x    |
-| Vite dev : type partagé édité resservi, client + ssr             | 1.00s              | 449.8ms             | 2.2x     |
+| Build Vite                                                       | 6.79s              | 3.16s               | **2.1x** |
+| Vite dev : démarrage du serveur                                  | 98.9ms             | 110.8ms             | 0.89x    |
+| Vite dev : premier chargement, client                            | 893.4ms            | 466.4ms             | 1.9x     |
+| Vite dev : premier chargement, ssr                               | 609.6ms            | 317.7ms             | 1.9x     |
+| Vite dev : édition d’un composant, hooks de mise à jour à chaud  | 6.3ms              | 24.3ms              | 0.26x    |
+| Vite dev : composant édité resservi, client + ssr                | 4.1ms              | 2.4ms               | 1.7x     |
+| Vite dev : édition du type partagé, hooks de mise à jour à chaud | 3.5ms              | 25.5ms              | 0.14x    |
+| Vite dev : type partagé édité resservi, client + ssr             | 997.6ms            | 447.2ms             | 2.2x     |
 
 [Méthodologie et résultats complets](./performance-blacksmith.md)
 

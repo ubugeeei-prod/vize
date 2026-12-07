@@ -57,6 +57,8 @@ const TYPECHECK_ROWS = [
   "tsrs-vue-mapper-fast",
   "tsrs-vue-mapper",
   "tsc-vue-mapper",
+  "golar-typecheck",
+  "verter-tsc",
   "vue-tsc",
 ];
 const TYPECHECK_LABELS: Record<string, string> = {
@@ -67,6 +69,8 @@ const TYPECHECK_LABELS: Record<string, string> = {
   "tsrs-vue-mapper-fast": "tsrs --fast + @vue/content-mapper",
   "tsrs-vue-mapper": "tsrs + @vue/content-mapper",
   "tsc-vue-mapper": "tsgo + @vue/content-mapper",
+  "golar-typecheck": "Golar",
+  "verter-tsc": "verter",
   "vue-tsc": "vue-tsc",
 };
 export const typecheckLabel = (row: { id: string; label: string }) =>
