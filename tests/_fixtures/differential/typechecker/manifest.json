@@ -84981,5 +84981,121 @@
         }
       ]
     }
+  ],
+  "projectLifetimeCases": [
+    {
+      "id": "typechecker/protocol/native-project-lifetime-14549",
+      "state": "active",
+      "adapter": "owned-native-project-lifetime-v1",
+      "targets": [
+        "native-compiler-diagnostics"
+      ],
+      "qualificationCredit": false,
+      "sources": [
+        {
+          "path": "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics.rs",
+          "before": "3f894e94bd99869fae63e5ab9d434adf299818648b9c54ba945bd4351e50933c",
+          "after": "aaed576342496a93c8f893b71fff6fe3e6d2ee57be570bd8596869cfeda2b103"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics/project_handle.rs",
+          "before": null,
+          "after": "10a320dea478b488bd14ce95786c4579f2820d57fb971554ae3d5142732c2a4d"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source.rs",
+          "before": "373e9dc56413c16938efe8271b71467dbd5b47384bf1ead8f893a17dfbda4c1e",
+          "after": "de8b6fdc1b3243b22ea42f8df463a6d1d68dfc119a4a94a2a0c9f82a40bc787f"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol.rs",
+          "before": "0abff72be922cf0cf14bbd013ad64c4364feac184571d1743e0c0ed2afd4addf",
+          "after": "52e1ed0f65d9d29c6c5f3d30858f24a44c6f5ebeb95444810130f61c06ecfa26"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol9.rs",
+          "before": "b709f334ca25aa503778f7d5fb4bdfb7859d064813599b69314401e3ff546e73",
+          "after": "c713ba232e4b97b71d6e3b107fe18d9445ae46c2635007795300f8cd00d70985"
+        }
+      ],
+      "inputs": [
+        {
+          "path": "tests/_fixtures/differential/typechecker/native-project-lifetime-14549/input.json",
+          "sha256": "1ca9fc8a846fd84a6fb4b47ca7c49b45aa0aa3ece685643e30d5d67df893ce45"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/native-project-lifetime-14549/protocol9-rc.bin",
+          "sha256": "7eff80429ba7d4b660668c1c68787dbe301506bb80827092574515b6eeb0d96b"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/native-project-lifetime-14549/protocol9-rc.json",
+          "sha256": "b30246c455714c85bb2b081fd120d10863b4af646c08fe1f91a3145c84628177"
+        }
+      ],
+      "tests": [
+        {
+          "path": "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics/project_handle/wire_tests.rs",
+          "sha256": "5d8ffd9c9c58c842df4149df37b8b41126db910878a27917b27a2d884ad4d7c5",
+          "selector": "lsp_client::initial_diagnostics::native_diagnostics::project_handle::wire_tests::numeric_lifetime_retry_preserves_owned_source_kinds_and_rejects_foreign_metadata",
+          "input": "native-project-lifetime-14549/input.json"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics/project_handle/native_tests.rs",
+          "sha256": "54968898ef6840375f0f964cf7b49f8b7b537127bd73678db7bbfdb9f7ad088e",
+          "selector": "lsp_client::initial_diagnostics::native_diagnostics::project_handle::native_tests::official_sdk_reports_error_repair_and_scoped_neighbor_with_the_same_owned_snapshot",
+          "input": "native-project-lifetime-14549/input.json"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics/project_handle/root_text_tests.rs",
+          "sha256": "74b76821578361e6eadb37a1ac5c75ccdde7b7591fe060d9c0da441db53f0b48",
+          "selector": "lsp_client::initial_diagnostics::native_diagnostics::project_handle::root_text_tests::rc_native_text_requires_its_proven_abi_and_retains_all_root_bounds",
+          "input": "native-project-lifetime-14549/protocol9-rc"
+        }
+      ],
+      "producers": [
+        {
+          "path": "tools/ci/workflows/05-native-project-handles/workflow.pkl",
+          "sha256": "6fa86f7399b1c0857c5d69ffa637bb63ded9a001ac5a336e915f6037ea9d6d93"
+        },
+        {
+          "path": ".github/workflows/05-native-project-handles.yml",
+          "sha256": "a16e996634521fb1689da7ece607b8fd69732cfd0dc6be053c455175dd0ab970"
+        },
+        {
+          "path": "tools/ci/workflows/05-native-project-handles/scripts/native-sdk.ts",
+          "sha256": "b50d9bdbce3560194685b809848da8d60d7ff1fd33c1f88009cb1fa275e0b589"
+        },
+        {
+          "path": "tools/ci/workflows/05-native-project-handles/scripts/windows-consumer.ts",
+          "sha256": "ba200d88f931203bdb4acc3766992930b6bcf5b3360f7bbbaff5ffafd0ecb393"
+        }
+      ],
+      "unchanged": [
+        {
+          "path": "crates/vize_canon/src/lsp_client/initial_diagnostics/diagnostic_response.rs",
+          "sha256": "a6e466261f9df2c9b79eae3c4558615849a4b06565a4e81c01107eab973fb7f1"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/initial_diagnostics/read_view.rs",
+          "sha256": "a99dcc4c81694007498af5c3fb3759cb12c7d567be10ef159b24d327a571c70e"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta.rs",
+          "sha256": "c75ef79c388eb5aee6c93115150196c42aecb75d638ead10dab1a1b94872ca61"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/session/capabilities.rs",
+          "sha256": "7f2ef7ceddc5ddc3137137629d15afbc8fdf576ce19b1fbae2ded86f893bbfcb"
+        },
+        {
+          "path": ".github/workflows/05-native-diagnostic-dto.yml",
+          "sha256": "6742b93bd3a0a219f480aaa750b2eb3117cd96bccc30878d3f5e020178850acf"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/snapshot-source-text/protocol7-unicode.json",
+          "sha256": "b257d1f65a3403212ea39e105706f54be217167cdc080b9abcd07de67b083e34"
+        }
+      ]
+    }
   ]
 }

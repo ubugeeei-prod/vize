@@ -125,6 +125,7 @@ interface Manifest {
   levelConsumerCases?: unknown;
   compilerDomStackCases?: unknown;
   snapshotSourceCases?: unknown;
+  projectLifetimeCases?: unknown;
 }
 
 const manifestPath = (product: Product) => `tests/_fixtures/differential/${product}/manifest.json`;
@@ -318,7 +319,7 @@ function checkProduct(
             identitySuccessor.historyRead,
           )
         : { ids: [] as string[], sources: new Set<string>() };
-    const { currentObserver, snapshot7, dtoRequired } = nativeDtoCorrections(
+    const { currentObserver, snapshot7, projectLifetime, dtoRequired } = nativeDtoCorrections(
       product,
       before,
       manifest,
@@ -352,6 +353,7 @@ function checkProduct(
               !identity.sources.has(path) &&
               !identitySuccessor.sources.has(path) &&
               !snapshot7.sources.has(path) &&
+              !projectLifetime.sources.has(path) &&
               !(dtoRegistered && nativeBetaDtoProtocolSource(path)) &&
               !(product === "typechecker" && nativeShutdownProtocolSource(path)),
           )
@@ -451,6 +453,7 @@ function checkProduct(
         ...identity.ids,
         ...identitySuccessor.ids,
         ...snapshot7.ids,
+        ...projectLifetime.ids,
       ],
       ...(currentObserver.evidence ? { currentObserverSuccessor: currentObserver.evidence } : {}),
     };
