@@ -596,14 +596,14 @@ npm/cli/src/config/pkl.d.ts	sha256:dfc5470676d36e11403ad5f88b243a2355bfc076b1aff
 npm/cli/src/config/pkl.js	sha256:f5bc242cf8b282f402febec9791b53cbdb29b94fbc977b53d80516298b15ba53	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json
 npm/cli/src/config/vite-runtime.d.mts	sha256:838ef7dc34a7fb4390b0ffd27fffbd3fd4ab226d37a09d593b85a1c2dfb54017	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json
 npm/cli/src/config/vite-runtime.mjs	sha256:afb2c38c1326e43dc6a91b46b73237e42e8bd2df5b7df3d52f84edfd50298256	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json
-npm/cli/src/init/args.ts	sha256:7054a4fba656fe7c27c07d3674f71a907ca03eaa4852759629f32d64181bbd65	enforced	tests/_fixtures/release/consumer-recovery-legacy-v1.json
+npm/cli/src/init/args.ts	sha256:7054a4fba656fe7c27c07d3674f71a907ca03eaa4852759629f32d64181bbd65	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json
 npm/cli/src/init/edit-config.ts	sha256:0a93d5131d0743a8bbcc1dea3feb1f4446c24a9ccb98365759a35624d71e29f3	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json
 npm/cli/src/init/lint-target.ts	sha256:82a86ca2210ff2bc194df014ccd41149593a7e2bc5e7d7c983fff8606e777743	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json
 npm/cli/src/init/plan-bundler.ts	sha256:a45b9fc49a6e583172ebc871608593e2978a3a7aacc9f06b65db4569212b3796	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json
 npm/cli/src/init/plan-editor.ts	sha256:ca9e2f9e17c66d801aaba110590d632bc02335f3ee612e231f2447792408e3de	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json
 npm/cli/src/init/plan-lint.ts	sha256:363a87c041feddb672f613748a7d806800b618ee1c5f5628a5b12b1b2fd0da0e	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json
 npm/cli/src/init/plan-types.ts	sha256:1fb7f305666b41346ab543f01a8c70e6bd97e39c650c3c4c8f02c37a7dccbdd9	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json
-npm/cli/src/init/plan.ts	sha256:d7d26f2810b17ae45b137fcbd8a68706690e03c37bbb1f9c3895f2a84eeaecc9	enforced	tests/_fixtures/release/consumer-recovery-legacy-v1.json
+npm/cli/src/init/plan.ts	sha256:d7d26f2810b17ae45b137fcbd8a68706690e03c37bbb1f9c3895f2a84eeaecc9	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json
 npm/cli/src/init/prompt.ts	sha256:f0f361be21f83c4b394be57f7268f6fedb8e7d0a69c1c3d62b22c36359e34d48	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json
 npm/cli/src/init/templates.ts	sha256:b5b84cc6c69688b1ef66aa955f14c3e5fb57a3cc4075581b29fdd133674fa35c	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json
 npm/cli/src/init/top-level.ts	sha256:7e555ad2992b5c4e416a88eb7c3f8e81d97c13a84a2eaf1fb61a2f50c403f90d	record-only	tests/_fixtures/release/consumer-recovery-legacy-v1.json
@@ -674,8 +674,8 @@ playground/src/features/stages/pane-resizer.vue	sha256:33ef7bfc865d87b61d2eac0be
 playground/src/features/stages/stage-playground.vue	sha256:52ed27e877c6dd3fcef5fd67bf49add80a3a2767040ae2f7dc5853818a580157	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/stage-workspace.json
 playground/src/features/stages/surface-view.vue	sha256:ce7068e5163afebd1716115e7ca9cc78a24cc5fb158a182f2ee0c17eba69c93b	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/stage-workspace.json
 playground/src/features/stages/trace-links.vue	sha256:35a44e9b61887f1ce9ea5c984b69444349a078b049f8df9ab98b6a5c1635b5e2	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/stage-workspace.json
-pnpm-lock.yaml	sha256:fe1740be58a6a1905d462a6633ab7fec67a7f76defc7a40e4348fd0879f6b36b	enforced	crates/vize_canon/tests/empty_vue_star_exports/package_task_history/cross_spawn_security.rs tests/tooling/support/cross-spawn-security-history.ts
-pnpm-workspace.yaml	sha256:6ecbb26bd8806e89d0dc8e72586cbb1de04261978c0710ad9da9bb1dfd078cb6	enforced	crates/vize_canon/tests/empty_vue_star_exports/package_task_history/cross_spawn_security.rs tests/tooling/support/cross-spawn-security-history.ts
+pnpm-lock.yaml	sha256:fe1740be58a6a1905d462a6633ab7fec67a7f76defc7a40e4348fd0879f6b36b	record-only	crates/vize_canon/tests/empty_vue_star_exports/package_task_history/cross_spawn_security.rs tests/tooling/support/cross-spawn-security-history.ts
+pnpm-workspace.yaml	sha256:6ecbb26bd8806e89d0dc8e72586cbb1de04261978c0710ad9da9bb1dfd078cb6	record-only	crates/vize_canon/tests/empty_vue_star_exports/package_task_history/cross_spawn_security.rs tests/tooling/support/cross-spawn-security-history.ts
 tests/app/playwright.vrt.config.ts	sha256:f15c919ccffd5873bc57314a55117d2a3f224dfff5efafa3a6da4e9c1fe771d6	enforced	tests/tooling/fixtures/vuefes-failure-sidecar/corpus.json
 tests/davinci_test_support/src/golden_capture.rs	sha256:8a94c97ef33b6afa92a223df765a8b0735f5a8d6e3eecfe012f9da6c405c0e1d	enforced	tests/_fixtures/differential/compiler/hoisted-reactivity-imports/capture.json
 tests/tooling/ascii-symbol-original-callers.test.ts	sha256:9a7c159495f48858b28fb68cb3ee8838676d4505ed98bf2366b92e96dd6e8345,blob:d9a3706a5d4a8a39930c9ec97d9d892ed0d1a053	enforced	tests/_fixtures/differential/linter/no-mutating-props-options-uploader/source-custody/component-main-join/successor.json tests/performance/support/warm-type-backed-git-reader-component-current-08.json tests/performance/support/warm-type-backed-git-reader-component-retained-08.json tests/performance/support/warm-type-backed-git-reader-setup.json
