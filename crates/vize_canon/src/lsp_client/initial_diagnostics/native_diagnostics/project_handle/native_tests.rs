@@ -59,6 +59,14 @@ fn official_sdk_reports_error_repair_and_scoped_neighbor_with_the_same_owned_sna
             .unwrap()
             .expect("source adapter must complete, never hide behind an unsupported result");
         assert_eq!(rows.len(), count);
+        assert_eq!(
+            serde_json::to_value(&rows).unwrap(),
+            if count == 0 {
+                json!([])
+            } else {
+                fixture["expectedSourceError"].clone()
+            }
+        );
         if count != 0 {
             assert_eq!(
                 rows[0].diagnostic.code,
@@ -72,6 +80,10 @@ fn official_sdk_reports_error_repair_and_scoped_neighbor_with_the_same_owned_sna
             outside.len(),
             1,
             "repair must not consume a neighbor's diagnostics"
+        );
+        assert_eq!(
+            serde_json::to_value(&outside).unwrap(),
+            fixture["expectedNeighborError"]
         );
         assert_eq!(
             outside[0].diagnostic.code,

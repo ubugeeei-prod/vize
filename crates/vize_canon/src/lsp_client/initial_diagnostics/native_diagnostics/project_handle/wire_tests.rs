@@ -9,8 +9,6 @@ use std::{
     time::Duration,
 };
 
-const FILE: &str = "/workspace/Ünicode #.ts";
-const URI: &str = "file:///workspace/%C3%9Cnicode%20%23.ts";
 const SNAPSHOT: &str = "n0000000000000001";
 const PROJECT: &str = "p./workspace/tsconfig.json";
 
@@ -23,6 +21,10 @@ fn numeric_lifetime_retry_preserves_owned_source_kinds_and_rejects_foreign_metad
     .unwrap();
     assert_eq!(input["getSourceFileRefusal"], HANDLE_REFUSAL);
     assert_eq!(input["lifetimeHandle"], 41);
+    let metadata: Value = serde_json::from_str(include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/_fixtures/differential/typechecker/native-project-lifetime-14549/protocol9-rc.json"))).unwrap();
+    let uri = crate::file_uri::path_to_file_uri(std::path::Path::new(
+        metadata["fileName"].as_str().unwrap(),
+    ));
     for mode in ["owned", "foreign", "malformed", "unrelated"] {
         let directory = tempfile::tempdir().unwrap();
         let socket = directory.path().join("lifetime.sock");
@@ -30,7 +32,7 @@ fn numeric_lifetime_retry_preserves_owned_source_kinds_and_rejects_foreign_metad
         let worker = std::thread::spawn(move || peer(listener, mode));
         let client = block_on(ApiClient::connect_pipe(&socket)).unwrap();
         let snapshot = block_on(client.update_snapshot(Default::default())).unwrap();
-        let result = read(&client, &snapshot, snapshot.projects.first().unwrap(), URI);
+        let result = read(&client, &snapshot, snapshot.projects.first().unwrap(), &uri);
         block_on(snapshot.release()).unwrap();
         block_on(client.close()).unwrap();
         let methods = worker.join().unwrap();
@@ -93,8 +95,9 @@ fn peer(listener: UnixListener, mode: &str) -> Vec<String> {
         .unwrap();
     let mut reader = BufReader::new(stream.try_clone().unwrap());
     let mut writer = BufWriter::new(stream);
-    let descriptor = json!({"id":PROJECT,"configFileName":"/workspace/tsconfig.json", "compilerOptions":{},"rootFiles":[FILE]});
-    let fixture: Value = serde_json::from_str(include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/_fixtures/differential/typechecker/snapshot-source-text/protocol7-unicode.json"))).unwrap();
+    let fixture: Value = serde_json::from_str(include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/_fixtures/differential/typechecker/native-project-lifetime-14549/protocol9-rc.json"))).unwrap();
+    let file = fixture["fileName"].as_str().unwrap();
+    let descriptor = json!({"id":PROJECT,"configFileName":"/workspace/tsconfig.json", "compilerOptions":{},"rootFiles":[file]});
     let mut methods = Vec::new();
     loop {
         let message: RawMessage =
@@ -112,14 +115,14 @@ fn peer(listener: UnixListener, mode: &str) -> Vec<String> {
             "getSourceFile" if params["project"].is_string() => {
                 assert_eq!(
                     params,
-                    json!({"snapshot":SNAPSHOT,"project":PROJECT,"file":FILE})
+                    json!({"snapshot":SNAPSHOT,"project":PROJECT,"file":file})
                 );
                 let error = json!({"jsonrpc":"2.0","id":message.id,"error":{"code":-32603,"message":if mode == "unrelated" {"unrelated compiler failure"} else {HANDLE_REFUSAL}}});
                 write_frame(&mut writer, &serde_json::to_vec(&error).unwrap()).unwrap();
                 continue;
             }
             "getDefaultProjectForFile" => {
-                assert_eq!(params, json!({"snapshot":SNAPSHOT,"file":FILE}));
+                assert_eq!(params, json!({"snapshot":SNAPSHOT,"file":file}));
                 let mut current = descriptor.clone();
                 current["handle"] = if mode == "malformed" {
                     json!("41")
@@ -134,17 +137,17 @@ fn peer(listener: UnixListener, mode: &str) -> Vec<String> {
             "getSourceFile" => {
                 assert_eq!(
                     params,
-                    json!({"snapshot":SNAPSHOT,"project":41,"file":FILE})
+                    json!({"snapshot":SNAPSHOT,"project":41,"file":file})
                 );
                 json!({"data":fixture["base64"]})
             }
             "getSyntacticDiagnostics" | "getSemanticDiagnostics" | "getSuggestionDiagnostics" => {
                 assert_eq!(
                     params,
-                    json!({"snapshot":SNAPSHOT,"project":41,"files":[FILE]})
+                    json!({"snapshot":SNAPSHOT,"project":41,"files":[file]})
                 );
                 if method == "getSemanticDiagnostics" {
-                    json!([{"fileName":FILE,"pos":0,"end":1,"code":2322,"category":1,"text":"owned semantic"}])
+                    json!([{"fileName":file,"pos":0,"end":1,"code":2322,"category":1,"text":"owned semantic"}])
                 } else {
                     json!([])
                 }

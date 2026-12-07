@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { newNativeProjectLifetimeCases } from "./native-project-lifetime-fixtures.ts";
+import { newNativeProjectLifetimeCases } from "../../tools/support/compat/github/native-project-lifetime-fixtures.ts";
 
 const noRead = () => {
   throw new Error("an unregistered closure must never read sources");

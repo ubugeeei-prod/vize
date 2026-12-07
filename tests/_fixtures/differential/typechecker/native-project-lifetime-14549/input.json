@@ -19,5 +19,41 @@
   "lifetimeHandle": 41,
   "getSourceFileRefusal": "api: invalid request: failed to unmarshal *api.GetSourceFileParams: json: cannot unmarshal JSON string into Go project.Handle within \"/project\"",
   "expectedErrorCode": 2322,
-  "qualification": "Pinned source and API-shape regression input. Actual SDK execution, Windows reproduction and public fixed-consumer acceptance are separate Actions results."
+  "qualification": "Pinned source and API-shape regression input. Actual SDK execution, Windows reproduction and public fixed-consumer acceptance are separate Actions results.",
+  "expectedSourceError": [
+    {
+      "range": {
+        "start": {
+          "line": 0,
+          "character": 13
+        },
+        "end": {
+          "line": 0,
+          "character": 18
+        }
+      },
+      "severity": 1,
+      "code": 2322,
+      "source": "ts",
+      "message": "Type 'string' is not assignable to type 'number'."
+    }
+  ],
+  "expectedNeighborError": [
+    {
+      "range": {
+        "start": {
+          "line": 0,
+          "character": 13
+        },
+        "end": {
+          "line": 0,
+          "character": 20
+        }
+      },
+      "severity": 1,
+      "code": 2322,
+      "source": "ts",
+      "message": "Type 'number' is not assignable to type 'string'."
+    }
+  ]
 }
