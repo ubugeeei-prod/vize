@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { inspect } from "node:util";
 
 assert.equal(process.platform, "win32", "original report qualification requires real Windows");
 const version = process.env.VIZE_CONSUMER_VERSION ?? "0.857.0";
@@ -198,7 +199,7 @@ try {
         packageSha256: createHash("sha256").update(fs.readFileSync(packagePath)).digest("hex"),
         qualification:
           "real Windows stdio LSP with reporter's original config and frozen fixture; VS Code GUI not executed",
-        failure: failure ? String(failure) : null,
+        failure: failure ? inspect(failure, { depth: 3 }) : null,
       },
       null,
       2,

@@ -85067,7 +85067,7 @@
         },
         {
           "path": "tools/ci/workflows/05-native-project-handles/scripts/windows-consumer.ts",
-          "sha256": "6ce70e056f18dfdcb830950c17f4120763df21e53a7869937a3135cafe8b6773"
+          "sha256": "d0f4121cb8e50f73a19a2a90674e00c68e252983185b0177bb63346818adb206"
         }
       ],
       "unchanged": [
