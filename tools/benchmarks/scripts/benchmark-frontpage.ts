@@ -32,7 +32,7 @@ export function shortReadmeBenchmark(data: BenchmarkSnapshot): string {
   const checkSurface = data.surfaces.find((surface) => surface.id === "check");
   const typecheckClaim =
     typecheck?.vsVueTsc != null && checkSurface
-      ? ` Type check (${checkSurface.files.toLocaleString("en-US")} files) with \`tsrs --fast\` + Vize Content Mapper: **${comparisonWith(typecheck.vsVueTsc, typecheck.vueTsc, "en")}** than vue-tsc${typecheck.vueTsc?.unfinished ? ` (vue-tsc did not finish: ${typecheck.vueTsc.unfinished.kind === "out-of-memory" ? "out of memory" : "time limit"} after ${formatMs(typecheck.vueTsc.medianMs)})` : ""}${typecheck.vsSameEngine != null ? ` and **${comparison(typecheck.vsSameEngine, "en")}** than the same \`tsrs --fast\` with \`@vue/content-mapper\`` : ""}.`
+      ? ` Type check (${checkSurface.files.toLocaleString("en-US")} files) with \`tsrs --fast\` + Vize Content Mapper: **${comparisonWith(typecheck.vsVueTsc, typecheck.vueTsc, "en")}** than vue-tsc${typecheck.vueTsc?.unfinished ? ` (vue-tsc did not finish: ${{ "out-of-memory": "out of memory", crashed: "crashed" }[typecheck.vueTsc.unfinished.kind] ?? "time limit"} after ${formatMs(typecheck.vueTsc.medianMs)})` : ""}${typecheck.vsSameEngine != null ? ` and **${comparison(typecheck.vsSameEngine, "en")}** than the same \`tsrs --fast\` with \`@vue/content-mapper\`` : ""}.`
       : "";
   return [
     "## Benchmarks",

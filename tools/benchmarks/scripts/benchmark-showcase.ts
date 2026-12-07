@@ -388,7 +388,7 @@ export function updateReadmeTypecheck(readme: string, data: BenchmarkSnapshot): 
   const claims = [
     highlight?.vsVueTsc != null &&
       (highlight.vueTsc?.unfinished
-        ? `**${comparisonWith(highlight.vsVueTsc, highlight.vueTsc, "en")} than vue-tsc**, which ${highlight.vueTsc.unfinished.kind === "out-of-memory" ? "ran out of memory" : "hit the time limit"} after ${formatMs(highlight.vueTsc.medianMs)} without finishing`
+        ? `**${comparisonWith(highlight.vsVueTsc, highlight.vueTsc, "en")} than vue-tsc**, which ${{ "out-of-memory": "ran out of memory", crashed: "crashed" }[highlight.vueTsc.unfinished.kind] ?? "hit the time limit"} after ${formatMs(highlight.vueTsc.medianMs)} without finishing`
         : `**${comparison(highlight.vsVueTsc, "en")} than vue-tsc**`),
     highlight?.vsSameEngine != null &&
       `**${comparison(highlight.vsSameEngine, "en")} than the same \`tsrs --fast\` with \`@vue/content-mapper\`**`,

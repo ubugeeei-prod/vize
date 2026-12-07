@@ -39,6 +39,33 @@ void test("a checker that exhausts its heap is recorded as not finished, with it
   }
 });
 
+void test("a checker that dies on an uncaught exception did not finish; diagnostics never qualify", () => {
+  const crashed = script(
+    [
+      'echo "/checker/index.js:71" >&2',
+      'echo "            throw err;" >&2',
+      'echo "RangeError: Maximum call stack size exceeded" >&2',
+      'echo "    at checkSourceFile (/checker/typescript.js:1:2)" >&2',
+      "exit 1",
+    ].join("\n"),
+  );
+  const diagnostics = script(
+    "echo \"Component0001.vue(2,3): error TS2322: Type 'string' is not assignable.\"; exit 2",
+  );
+  try {
+    assert.throws(
+      () => runTypecheckCommand(crashed.file, [], { cwd: tmpdir() }),
+      (error: { didNotFinish?: { kind: string }; message: string }) =>
+        error.didNotFinish?.kind === "crashed" &&
+        /RangeError: Maximum call stack/u.test(error.message),
+    );
+    assert.equal(runTypecheckCommand(diagnostics.file, [], { cwd: tmpdir() }).status, 2);
+  } finally {
+    crashed.cleanup();
+    diagnostics.cleanup();
+  }
+});
+
 void test("a checker past the invocation limit is recorded as not finished", () => {
   const checker = script("sleep 5");
   const previous = process.env.VIZE_TYPECHECK_LIMIT_MS;

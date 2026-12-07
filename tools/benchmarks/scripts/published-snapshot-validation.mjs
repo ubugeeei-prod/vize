@@ -115,7 +115,7 @@ export function validatePublishedSnapshot(
     for (const rejected of surface.rejectedVariants ?? [])
       if (rejected.didNotFinish)
         requireValue(
-          ["out-of-memory", "time-limit"].includes(rejected.didNotFinish.kind) &&
+          ["out-of-memory", "time-limit", "crashed"].includes(rejected.didNotFinish.kind) &&
             rejected.didNotFinish.elapsedMs > 0 &&
             rejected.didNotFinish.limitMs > 0,
           `invalid ${surface.id}/${rejected.id} did-not-finish record`,

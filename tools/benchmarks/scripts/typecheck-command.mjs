@@ -75,7 +75,9 @@ export function didNotFinish(kind, elapsedMs, limitMs, detail = "") {
   const what =
     kind === "out-of-memory"
       ? "ran out of memory"
-      : `reached the ${Math.round(limitMs / 60_000)}-minute limit`;
+      : kind === "crashed"
+        ? "crashed"
+        : `reached the ${Math.round(limitMs / 60_000)}-minute limit`;
   return Object.assign(
     new Error(
       `did not finish: ${what} after ${(elapsedMs / 1000).toFixed(1)}s${detail ? `\n${detail}` : ""}`,
@@ -114,6 +116,17 @@ export function runTypecheckCommand(binary, args, { cwd, env = {} }) {
   if (OUT_OF_MEMORY.test(output)) {
     if (rssFile) rmSync(rssFile, { force: true });
     throw didNotFinish("out-of-memory", ms, limitMs, output.match(OUT_OF_MEMORY)?.[0]);
+  }
+  // An uncaught exception: its error line plus a JavaScript stack, which no
+  // diagnostic output contains. The checker stopped before reporting the corpus.
+  const exception = /^(?:\w*Error|\w+Exception)(?: \[[^\]]+\])?: .*$/mu.exec(output);
+  if (
+    result.status !== 0 &&
+    exception &&
+    /^\s+at .+:\d+:\d+\)?$/mu.test(output.slice(exception.index))
+  ) {
+    if (rssFile) rmSync(rssFile, { force: true });
+    throw didNotFinish("crashed", ms, limitMs, exception[0]);
   }
   if (
     result.error?.code === "ETIMEDOUT" ||

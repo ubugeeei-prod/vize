@@ -37,7 +37,11 @@ export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
     allCores: (n) => `All ${n} cores, each tool’s parallel mode`,
     noParallel: "no parallel mode",
     unfinished: (kind) =>
-      kind === "out-of-memory" ? "did not finish: out of memory" : "did not finish: time limit",
+      kind === "out-of-memory"
+        ? "did not finish: out of memory"
+        : kind === "crashed"
+          ? "did not finish: crashed"
+          : "did not finish: time limit",
   },
   ja: {
     overview: "Vize と既存ツールの比較",
@@ -57,7 +61,11 @@ export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
     allCores: (n) => `全 ${n} コア（各ツールの並列モード）`,
     noParallel: "並列モードなし",
     unfinished: (kind) =>
-      kind === "out-of-memory" ? "完走せず: メモリ不足" : "完走せず: 時間上限",
+      kind === "out-of-memory"
+        ? "完走せず: メモリ不足"
+        : kind === "crashed"
+          ? "完走せず: クラッシュ"
+          : "完走せず: 時間上限",
   },
   "zh-CN": {
     overview: "Vize 与现有工具对比",
@@ -74,7 +82,12 @@ export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
     oneThread: "均为单线程",
     allCores: (n) => `全部 ${n} 核（各工具的并行模式）`,
     noParallel: "无并行模式",
-    unfinished: (kind) => (kind === "out-of-memory" ? "未完成：内存不足" : "未完成：超出时间上限"),
+    unfinished: (kind) =>
+      kind === "out-of-memory"
+        ? "未完成：内存不足"
+        : kind === "crashed"
+          ? "未完成：崩溃"
+          : "未完成：超出时间上限",
   },
   fr: {
     overview: "Vize face aux outils existants",
@@ -95,7 +108,11 @@ export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
     allCores: (n) => `${n} cœurs, mode parallèle de chaque outil`,
     noParallel: "pas de mode parallèle",
     unfinished: (kind) =>
-      kind === "out-of-memory" ? "non terminé : mémoire épuisée" : "non terminé : limite de temps",
+      kind === "out-of-memory"
+        ? "non terminé : mémoire épuisée"
+        : kind === "crashed"
+          ? "non terminé : plantage"
+          : "non terminé : limite de temps",
   },
   "pt-BR": {
     overview: "Vize vs. ferramentas atuais",
@@ -115,6 +132,10 @@ export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
     allCores: (n) => `Todos os ${n} núcleos, modo paralelo de cada ferramenta`,
     noParallel: "sem modo paralelo",
     unfinished: (kind) =>
-      kind === "out-of-memory" ? "não terminou: sem memória" : "não terminou: limite de tempo",
+      kind === "out-of-memory"
+        ? "não terminou: sem memória"
+        : kind === "crashed"
+          ? "não terminou: falhou"
+          : "não terminou: limite de tempo",
   },
 };
