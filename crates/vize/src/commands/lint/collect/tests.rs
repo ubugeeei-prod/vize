@@ -186,6 +186,7 @@ fn broad_discovery_skips_git_dependency_and_generated_trees_without_gitignore() 
     let dependency = root.join("node_modules/vue/index.ts");
     let nested_dependency = root.join("packages/app/node_modules/vue/index.ts");
     let generated = root.join(".vize/canon/projects/cache.vue");
+    let turbo_state = root.join("packages/app/.turbo/cache/state.ts");
     for file in [
         &source,
         &dot_source,
@@ -193,6 +194,7 @@ fn broad_discovery_skips_git_dependency_and_generated_trees_without_gitignore() 
         &dependency,
         &nested_dependency,
         &generated,
+        &turbo_state,
     ] {
         fs::create_dir_all(file.parent().unwrap()).unwrap();
         fs::write(file, "").unwrap();
@@ -214,7 +216,7 @@ fn broad_discovery_skips_git_dependency_and_generated_trees_without_gitignore() 
 fn explicit_inputs_can_select_files_under_normally_excluded_directories() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
-    for excluded in [".vize", "node_modules"] {
+    for excluded in [".vize", ".turbo", "node_modules"] {
         let file = root.join(excluded).join("probe.vue");
         fs::create_dir_all(file.parent().unwrap()).unwrap();
         fs::write(&file, "").unwrap();

@@ -44,6 +44,29 @@ fn collect_files_skips_generated_vize_workspace() {
 }
 
 #[test]
+fn collect_files_skips_vize_and_turbo_state_but_honors_an_explicit_root() {
+    let root = unique_case_dir("tool-state");
+    let src = root.join("src");
+    let vize_state = root.join(".vize/patina/session");
+    let turbo_state = root.join("packages/app/.turbo");
+    let _ = fs::remove_dir_all(&root);
+    for dir in [&src, &vize_state, &turbo_state] {
+        fs::create_dir_all(dir).unwrap();
+        fs::write(dir.join("App.vue"), "<template><div/></template>").unwrap();
+    }
+
+    let broad = collect_files(&[root.join("**/*.vue").to_string_lossy().into_owned()], None);
+    let explicit = collect_files(
+        &[turbo_state.join("*.vue").to_string_lossy().into_owned()],
+        None,
+    );
+    let _ = fs::remove_dir_all(&root);
+
+    assert_eq!(broad, vec![src.join("App.vue")]);
+    assert_eq!(explicit, vec![turbo_state.join("App.vue")]);
+}
+
+#[test]
 fn directory_walk_collects_only_implemented_formats() {
     let root = unique_case_dir("format-targets");
     let src = root.join("src");
