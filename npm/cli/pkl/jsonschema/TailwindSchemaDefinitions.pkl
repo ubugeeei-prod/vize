@@ -45,7 +45,7 @@ ruleOptionProperties: Mapping<String, JsonSchema> = new {
     type = "object"
     properties {
       ["printWidth"] = new JsonSchema {
-        description = "The longest line a class list may make; defaults to 80"
+        description = "The longest line a class list may make; defaults to the formatter printWidth"
         type = "integer"
         minimum = 1
       }

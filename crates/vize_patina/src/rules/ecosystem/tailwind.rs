@@ -5,8 +5,9 @@
 //! every class list a template writes (see [`class_lists`]) and keep the exact
 //! position of each class. Whitespace, duplicates and line wrapping need no
 //! Tailwind install; the other rules ask the project's own Tailwind v4 design
-//! system (see [`design_system`]). All of them are opt-in: no preset enables
-//! them.
+//! system (see [`design_system`]). Line wrapping and the design-system rules
+//! check only files with a Tailwind CSS entry (`linter.tailwind.entry`). All
+//! of them are opt-in: no preset enables them.
 
 mod candidate;
 mod class_lists;
@@ -79,9 +80,12 @@ pub(crate) fn configure(registry: &mut RuleRegistry, options: &TailwindRuleOptio
         Box::new(TailwindNoConflictingClasses::configured(config.clone())),
         Box::new(TailwindNoDeprecatedClasses::configured(config.clone())),
         Box::new(TailwindEnforceCanonicalClasses::configured(config.clone())),
-        Box::new(TailwindEnforceConsistentClassOrder::configured(config)),
-        Box::new(TailwindEnforceConsistentLineWrapping::new(
-            wrapping.print_width,
+        Box::new(TailwindEnforceConsistentClassOrder::configured(
+            config.clone(),
+        )),
+        Box::new(TailwindEnforceConsistentLineWrapping::configured(
+            config,
+            wrapping.print_width.or(options.formatter_print_width),
             wrapping.classes_per_line,
         )),
     ];
