@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { beforeNamedComponent } from "./named-component-transition.ts";
+import { reviewedSource } from "./reviewed-source.ts";
 
 export const constructorExportSource =
   "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs";
@@ -132,5 +133,5 @@ export function beforeConstructorExport(path: string, current: string): string {
 /** Historical admissions read their frozen producer rather than the changed file. */
 export function readHistoricalConstructorSource(relative: string): string {
   if (relative === `../../../../${constructorExportSource}`) return predecessor();
-  return readFileSync(new URL(relative, import.meta.url), "utf8");
+  return readFileSync(reviewedSource(relative.replace("../../../../", "")), "utf8");
 }
