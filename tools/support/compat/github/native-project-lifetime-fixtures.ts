@@ -15,7 +15,7 @@ type Registration = {
   producers: Pin[];
   unchanged: Pin[];
 };
-const registrationSha256 = "6b4821376d8bab241c651fea13ea5c763608dd4d5f60c7b0e7b8f5f8a96c6966";
+const registrationSha256 = "b2f9ecc4f977d6a3df9eb8201b9b13634889ef489abc70c06577fc0126f38eee";
 const hash = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
 function pinned(read: Read, side: "base" | "head", path: string, expected: string): Buffer {
   assert.match(path, /^(?:[a-zA-Z0-9_.-]+\/)*[a-zA-Z0-9_.-]+$/);

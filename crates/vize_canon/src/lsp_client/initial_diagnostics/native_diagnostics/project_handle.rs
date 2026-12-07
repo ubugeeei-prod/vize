@@ -11,6 +11,8 @@ use super::{
 use corsa::api::EncodedPayload;
 
 const HANDLE_REFUSAL: &str = "api: invalid request: failed to unmarshal *api.GetSourceFileParams: json: cannot unmarshal JSON string into Go project.Handle within \"/project\"";
+// Both complete error forms have been observed from the public native SDK.
+const HANDLE_REFUSAL_ALTERNATE: &str = "api: invalid request: failed to unmarshal *api.GetSourceFileParams: json: unable to unmarshal JSON string into Go project.Handle within \"/project\"";
 
 #[cfg(all(test, unix))]
 mod native_tests;
@@ -32,7 +34,10 @@ pub(super) fn read_source(
         Err(CorsaError::Rpc(error))
             if project_wire.is_string()
                 && error.code == -32603
-                && error.message == HANDLE_REFUSAL =>
+                && matches!(
+                    error.message.as_str(),
+                    HANDLE_REFUSAL | HANDLE_REFUSAL_ALTERNATE
+                ) =>
         {
             super::checkpoint()?;
             let response = block_on(client.raw_json_request(

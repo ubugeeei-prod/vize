@@ -85000,7 +85000,7 @@
         {
           "path": "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics/project_handle.rs",
           "before": null,
-          "after": "bcdb57c823bf3227ac2df831ecbc90dd4770d063725bfcb1a3a265f093ce9233"
+          "after": "10a320dea478b488bd14ce95786c4579f2820d57fb971554ae3d5142732c2a4d"
         },
         {
           "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source.rs",
@@ -85021,7 +85021,7 @@
       "inputs": [
         {
           "path": "tests/_fixtures/differential/typechecker/native-project-lifetime-14549/input.json",
-          "sha256": "17f9c3d1c969b312812068b47a374df293655ebc067ca67e5d530ba0edcb61b4"
+          "sha256": "1ca9fc8a846fd84a6fb4b47ca7c49b45aa0aa3ece685643e30d5d67df893ce45"
         },
         {
           "path": "tests/_fixtures/differential/typechecker/native-project-lifetime-14549/protocol9-rc.bin",
@@ -85035,7 +85035,7 @@
       "tests": [
         {
           "path": "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics/project_handle/wire_tests.rs",
-          "sha256": "d9cad7b88c49210dddd35bbbc32c0cc7c8f86640af0231addfddec29d48b5427",
+          "sha256": "5d8ffd9c9c58c842df4149df37b8b41126db910878a27917b27a2d884ad4d7c5",
           "selector": "lsp_client::initial_diagnostics::native_diagnostics::project_handle::wire_tests::numeric_lifetime_retry_preserves_owned_source_kinds_and_rejects_foreign_metadata",
           "input": "native-project-lifetime-14549/input.json"
         },
@@ -85067,7 +85067,7 @@
         },
         {
           "path": "tools/ci/workflows/05-native-project-handles/scripts/windows-consumer.ts",
-          "sha256": "d0f4121cb8e50f73a19a2a90674e00c68e252983185b0177bb63346818adb206"
+          "sha256": "ba200d88f931203bdb4acc3766992930b6bcf5b3360f7bbbaff5ffafd0ecb393"
         }
       ],
       "unchanged": [

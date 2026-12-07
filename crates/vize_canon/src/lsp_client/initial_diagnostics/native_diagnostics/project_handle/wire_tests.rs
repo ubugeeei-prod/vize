@@ -1,7 +1,7 @@
 //! A real framed SDK peer rejects the old request, then owns the numeric retry.
 
 use super::super::{ApiClient, String, Value, block_on, json, read};
-use super::HANDLE_REFUSAL;
+use super::{HANDLE_REFUSAL, HANDLE_REFUSAL_ALTERNATE};
 use corsa::jsonrpc::{RawMessage, read_frame, write_frame};
 use std::{
     io::{BufReader, BufWriter},
@@ -20,12 +20,22 @@ fn numeric_lifetime_retry_preserves_owned_source_kinds_and_rejects_foreign_metad
     )))
     .unwrap();
     assert_eq!(input["getSourceFileRefusal"], HANDLE_REFUSAL);
+    assert_eq!(
+        input["getSourceFileRefusalAlternate"],
+        HANDLE_REFUSAL_ALTERNATE
+    );
     assert_eq!(input["lifetimeHandle"], 41);
     let metadata: Value = serde_json::from_str(include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/_fixtures/differential/typechecker/native-project-lifetime-14549/protocol9-rc.json"))).unwrap();
     let uri = crate::file_uri::path_to_file_uri(std::path::Path::new(
         metadata["fileName"].as_str().unwrap(),
     ));
-    for mode in ["owned", "foreign", "malformed", "unrelated"] {
+    for mode in [
+        "owned",
+        "owned-alternate",
+        "foreign",
+        "malformed",
+        "unrelated",
+    ] {
         let directory = tempfile::tempdir().unwrap();
         let socket = directory.path().join("lifetime.sock");
         let listener = UnixListener::bind(&socket).unwrap();
@@ -36,7 +46,7 @@ fn numeric_lifetime_retry_preserves_owned_source_kinds_and_rejects_foreign_metad
         block_on(snapshot.release()).unwrap();
         block_on(client.close()).unwrap();
         let methods = worker.join().unwrap();
-        if mode == "owned" {
+        if mode.starts_with("owned") {
             let rows = result.unwrap().unwrap();
             assert_eq!(rows.len(), 1);
             assert_eq!(
@@ -117,7 +127,12 @@ fn peer(listener: UnixListener, mode: &str) -> Vec<String> {
                     params,
                     json!({"snapshot":SNAPSHOT,"project":PROJECT,"file":file})
                 );
-                let error = json!({"jsonrpc":"2.0","id":message.id,"error":{"code":-32603,"message":if mode == "unrelated" {"unrelated compiler failure"} else {HANDLE_REFUSAL}}});
+                let refusal = match mode {
+                    "unrelated" => "unrelated compiler failure",
+                    "owned-alternate" => HANDLE_REFUSAL_ALTERNATE,
+                    _ => HANDLE_REFUSAL,
+                };
+                let error = json!({"jsonrpc":"2.0","id":message.id,"error":{"code":-32603,"message":refusal}});
                 write_frame(&mut writer, &serde_json::to_vec(&error).unwrap()).unwrap();
                 continue;
             }

@@ -55,5 +55,6 @@
       "source": "ts",
       "message": "Type 'number' is not assignable to type 'string'."
     }
-  ]
+  ],
+  "getSourceFileRefusalAlternate": "api: invalid request: failed to unmarshal *api.GetSourceFileParams: json: unable to unmarshal JSON string into Go project.Handle within \"/project\""
 }

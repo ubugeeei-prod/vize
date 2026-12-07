@@ -115,7 +115,10 @@ function diagnostics(documentVersion: number): Published | undefined {
   }
   return undefined;
 }
-const refusal = () => stderr.includes("cannot unmarshal JSON string into Go project.Handle");
+const refusal = () =>
+  /failed to unmarshal \*api\.GetSourceFileParams: json: (?:cannot|unable to) unmarshal JSON string into Go project\.Handle/.test(
+    stderr,
+  );
 let failure: unknown;
 try {
   send({
@@ -168,7 +171,7 @@ try {
     });
     await wait(() => diagnostics(3) !== undefined, "repaired source diagnostics");
     assert.ok(!diagnostics(3)!.diagnostics.some((row) => String(row.code) === "2322"));
-    assert.ok(!/respawning and retrying|corsa retry failed|cannot unmarshal/.test(stderr));
+    assert.ok(!refusal() && !/respawning and retrying|corsa retry failed/.test(stderr));
   }
 } catch (error) {
   failure = error;
