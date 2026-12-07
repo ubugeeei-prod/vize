@@ -69252,6 +69252,50 @@
       }
     },
     {
+      "id": "typechecker/regression/generic-component-contextual-function-props",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "generic-component-contextual-function-props/sort.ts.txt",
+          "sha256": "abd64307f4cbaafaab31be6004c1beba19081fb1f3db83caf71ef2746088c6a5",
+          "role": "issue-authored-reproduction"
+        },
+        {
+          "path": "generic-component-contextual-function-props/DataTable.vue.txt",
+          "sha256": "16ab953bcdfd45c25edcbc4b00f2572c69b51dcef56c85763bdbba49e314544e",
+          "role": "issue-authored-reproduction"
+        },
+        {
+          "path": "generic-component-contextual-function-props/App.vue.txt",
+          "sha256": "d40384866548a5b6580c858fb4fca6f1c38970007d39571fbca7e23e9ee5eb8e",
+          "role": "issue-authored-reproduction"
+        },
+        {
+          "path": "generic-component-contextual-function-props/Negative.vue.txt",
+          "sha256": "fd5f6b930b7d5f593d38b0c7fba299447234977d9a8d5560ba4df1f241f7db4e",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "generic_component_instantiates_a_generic_function_prop_from_its_context: issue 14553 generic sort prop keeps the rows' element type, and a vue-tsc 3.4.1 negative slot member."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/generic-component-defaulted-function-props",
       "state": "active",
       "targets": [
