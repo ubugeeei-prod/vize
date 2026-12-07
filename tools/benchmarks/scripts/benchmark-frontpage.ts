@@ -2,7 +2,7 @@ import type { BenchmarkSnapshot } from "./benchmark-types.ts";
 import type { ShowcaseLocale } from "./benchmark-showcase-locales.ts";
 import { publishedRatio } from "./benchmark-comparability.ts";
 import { comparison, showcasePair, typecheckHighlight } from "./benchmark-showcase.ts";
-import { CHART_TEXT, readmeChart } from "./benchmark-charts.ts";
+import { CHART_TEXT, parallelPair, readmeChart, speedRatio } from "./benchmark-charts.ts";
 import { SHOWCASE_LOCALES } from "./benchmark-showcase-locales.ts";
 import { surfaceLabel } from "./published-snapshot-locales.mjs";
 
@@ -12,10 +12,11 @@ export function shortReadmeBenchmark(data: BenchmarkSnapshot): string {
     data.surfaces.find((surface) => surface.id === id)!,
   );
   const highlights = rows
-    .map(
-      (surface) =>
-        `${surfaceLabel(surface, "en")} (${surface.files.toLocaleString("en-US")} files): **${comparison(showcasePair(surface).ratio, "en")}**`,
-    )
+    .map((surface) => {
+      const parallel = parallelPair(surface, "en");
+      const allCores = parallel ? speedRatio(parallel.baseline, parallel.vize) : null;
+      return `${surfaceLabel(surface, "en")} (${surface.files.toLocaleString("en-US")} files): **${comparison(showcasePair(surface).ratio, "en")}**${allCores == null ? "" : ` on one thread each, **${comparison(allCores, "en")}** on all ${data.runner.cpuCount} cores`}`;
+    })
     .join("; ");
   const slower = data.surfaces.filter((surface) => {
     const ratio = publishedRatio(surface);
@@ -41,7 +42,7 @@ export function shortReadmeBenchmark(data: BenchmarkSnapshot): string {
           "",
         ]
       : []),
-    `${highlights}.${typecheckClaim} Synthetic Linux workloads, source build at [${data.commit.sha.slice(0, 12)}](https://github.com/ubugeeei-prod/vize/commit/${data.commit.sha}) (${data.generatedAt.slice(0, 10)}). Compiler, lint and format use the recorded single-thread configurations. Lint compares ESLint Vue recommended (API) with Vize ecosystem (CLI); rule sets and startup boundaries differ. Build rows retain the recorded configuration; Vite precompiles one full batch.`,
+    `${highlights}.${typecheckClaim} Synthetic Linux workloads, source build at [${data.commit.sha.slice(0, 12)}](https://github.com/ubugeeei-prod/vize/commit/${data.commit.sha}) (${data.generatedAt.slice(0, 10)}). Compiler, lint and format compare one thread each and each tool's parallel mode (Prettier has none). Lint compares ESLint Vue recommended (API) with Vize ecosystem (CLI); rule sets and startup boundaries differ. Build rows retain the recorded configuration; Vite precompiles one full batch.`,
     "",
     ...(slower.length
       ? [

@@ -71,9 +71,9 @@ workloads and conditions; the [support status](https://vizejs.dev/stability) des
   <img src="./docs/public/benchmarks/typecheck-en-light.svg" alt="Type check · 500 SFCs" width="720" />
 </picture>
 
-SFC compile (15,000 files): **5.1× faster**; Lint (15,000 files): **15.5× faster**; Format (15,000 files): **35.9× faster**; Vite build (1,000 files): **2.7× faster**. Synthetic Linux workloads, source build at [6e3d8d46bf0e](https://github.com/ubugeeei-prod/vize/commit/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6) (2026-12-06). Compiler, lint and format use the recorded single-thread configurations. Lint compares ESLint Vue recommended (API) with Vize ecosystem (CLI); rule sets and startup boundaries differ. Build rows retain the recorded configuration; Vite precompiles one full batch.
+SFC compile (15,000 files): **4.8× faster** on one thread each, **16.0× faster** on all 32 cores; Lint (15,000 files): **15.4× faster** on one thread each, **57.0× faster** on all 32 cores; Format (15,000 files): **36.0× faster** on one thread each, **128.1× faster** on all 32 cores; Vite build (1,000 files): **2.7× faster**. Type check (500 files) with `tsrs --fast` + Vize Content Mapper: **35.6× faster** than vue-tsc. Synthetic Linux workloads, source build at [65fe556597cd](https://github.com/ubugeeei-prod/vize/commit/65fe556597cd4335c6e915e5daa1b80f52632edf) (2026-12-07). Compiler, lint and format compare one thread each and each tool's parallel mode (Prettier has none). Lint compares ESLint Vue recommended (API) with Vize ecosystem (CLI); rule sets and startup boundaries differ. Build rows retain the recorded configuration; Vite precompiles one full batch.
 
-Slower in this run: Vite dev: component edit, hot-update hooks, Vite dev: shared type edit, hot-update hooks.
+Slower in this run: Vite dev: server start, Vite dev: component edit, hot-update hooks, Vite dev: shared type edit, hot-update hooks.
 
 [Full benchmarks](https://vizejs.dev/benchmarks): every row, dev-server edits, public npm results on Linux/macOS/Windows, and reproducible methodology. Type-check speedup ratios are withheld when diagnostics differ; results depend on the workload.
 
@@ -165,22 +165,22 @@ Details are in the [type checking guide](https://vizejs.dev/guide/type-checking)
 
 <!-- benchmark:native-checking:start -->
 
-Type checking on the same **500 generated Vue SFCs**, with strict templates. Median of 5 measured runs on blacksmith-32vcpu-ubuntu-2404, recorded 2026-12-06:
+With `tsrs --fast`, Vize's Content Mapper checks **500 generated Vue SFCs** with strict templates in **227.3ms**: **35.6× faster than vue-tsc**. Median of 5 measured runs on blacksmith-32vcpu-ubuntu-2404, recorded 2026-12-07:
 
 | Command / mapper                      | Elapsed p50 | Diagnostics |
 | ------------------------------------- | ----------- | ----------- |
-| **tsrs --fast + Vize Content Mapper** | **223.7ms** | 0           |
-| tsrs + Vize Content Mapper            | 225.3ms     | 0           |
-| tsgo + Vize Content Mapper            | 258.4ms     | 0           |
-| vize check                            | 507.8ms     | 0           |
-| tsrs --fast + @vue/content-mapper     | 2.70s       | 450         |
-| tsrs + @vue/content-mapper            | 2.79s       | 450         |
-| tsgo + @vue/content-mapper            | 2.90s       | 450         |
-| vue-tsc                               | 7.70s       | 450         |
+| **tsrs --fast + Vize Content Mapper** | **227.3ms** | 0           |
+| tsrs + Vize Content Mapper            | 239.9ms     | 0           |
+| tsgo + Vize Content Mapper            | 271.1ms     | 0           |
+| vize check                            | 528.6ms     | 0           |
+| tsrs --fast + @vue/content-mapper     | 2.86s       | 55          |
+| tsrs + @vue/content-mapper            | 2.94s       | 55          |
+| tsgo + @vue/content-mapper            | 3.07s       | 55          |
+| vue-tsc                               | 8.08s       | 0           |
 
 Diagnostics differ between some rows; a speed ratio is published only between rows that report the same diagnostics. Every row must detect planted script and template errors before timing. Commands retain their recorded worker policies.
 
-[All worker settings, CPU, memory and conditions](https://vizejs.dev/benchmarks) · [Exact source and dependency locks](https://github.com/ubugeeei-prod/vize/tree/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6/tools/benchmarks) · [Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47658407031).
+[All worker settings, CPU, memory and conditions](https://vizejs.dev/benchmarks) · [Exact source and dependency locks](https://github.com/ubugeeei-prod/vize/tree/65fe556597cd4335c6e915e5daa1b80f52632edf/tools/benchmarks) · [Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47751565763).
 
 <!-- benchmark:native-checking:end -->
 

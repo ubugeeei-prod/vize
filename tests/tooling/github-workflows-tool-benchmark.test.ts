@@ -98,6 +98,12 @@ test("tool benchmark workflow produces docs artifacts, PR comments, and conventi
     (step: { name?: string }) => step.name === "Commit benchmark snapshot",
   );
   const expectedFiles = [
+    // Every generated chart: three charts in five locales, light and dark.
+    ...["overview", "typecheck", "vite-dev"].flatMap((chart) =>
+      ["en", "ja", "zh-CN", "fr", "pt-BR"].flatMap((locale) =>
+        ["light", "dark"].map((theme) => `docs/public/benchmarks/${chart}-${locale}-${theme}.svg`),
+      ),
+    ),
     "docs/content/benchmarks.md",
     "docs/content/index.md",
     ...["ja", "zh-CN", "fr", "pt-BR"].map((locale) => `docs/content/${locale}/index.md`),

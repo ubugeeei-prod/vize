@@ -75,12 +75,15 @@ type ChartText = {
   dev: (files: string) => string;
   devNote: string;
   files: string;
+  oneThread: string;
+  allCores: (cores: number) => string;
+  noParallel: string;
 };
 
 export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
   en: {
     overview: "Vize vs. existing tools",
-    overviewNote: "Shorter is faster. Each row is scaled to its slower tool.",
+    overviewNote: "Shorter is faster. Each pair of bars is scaled to its slower tool.",
     typecheck: (files) => `Type check · ${files} SFCs`,
     typecheckNote: (d) =>
       `Same SFCs and strict templates; every row reports ${d} diagnostics. One time axis.`,
@@ -91,10 +94,13 @@ export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
     dev: (files) => `Vite dev server · ${files} components`,
     devNote: "Every measured step, including slower ones. Each row is scaled to its slower tool.",
     files: "files",
+    oneThread: "1 thread each",
+    allCores: (n) => `All ${n} cores, each tool’s parallel mode`,
+    noParallel: "no parallel mode",
   },
   ja: {
     overview: "Vize と既存ツールの比較",
-    overviewNote: "短いほど高速です。各行は遅い方のツールを基準に表示しています。",
+    overviewNote: "短いほど高速です。各ペアは遅い方のツールを基準に表示しています。",
     typecheck: (files) => `型検査 · ${files} SFC`,
     typecheckNote: (d) =>
       `同じ SFC・strictTemplates で、全行の診断は ${d} 件で一致。時間軸は共通です。`,
@@ -106,10 +112,13 @@ export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
     devNote:
       "Vize が遅い工程も含め、計測した全工程です。各行は遅い方のツールを基準に表示しています。",
     files: "ファイル",
+    oneThread: "両方 1 スレッド",
+    allCores: (n) => `全 ${n} コア（各ツールの並列モード）`,
+    noParallel: "並列モードなし",
   },
   "zh-CN": {
     overview: "Vize 与现有工具对比",
-    overviewNote: "越短越快。每行以较慢的工具为基准。",
+    overviewNote: "越短越快。每组条形以较慢的工具为基准。",
     typecheck: (files) => `类型检查 · ${files} 个 SFC`,
     typecheckNote: (d) => `相同的 SFC 与严格模板；每行均报告 ${d} 条诊断。共用时间轴。`,
     typecheckMismatch: "各行诊断结果不同，仅显示耗时，不给出倍数。",
@@ -119,11 +128,14 @@ export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
     dev: (files) => `Vite 开发服务器 · ${files} 个组件`,
     devNote: "包括较慢步骤在内的全部实测步骤。每行以较慢的工具为基准。",
     files: "个文件",
+    oneThread: "均为单线程",
+    allCores: (n) => `全部 ${n} 核（各工具的并行模式）`,
+    noParallel: "无并行模式",
   },
   fr: {
     overview: "Vize face aux outils existants",
     overviewNote:
-      "Plus court = plus rapide. Chaque ligne est mise à l’échelle de l’outil le plus lent.",
+      "Plus court = plus rapide. Chaque paire est mise à l’échelle de l’outil le plus lent.",
     typecheck: (files) => `Vérification des types · ${files} SFC`,
     typecheckNote: (d) =>
       `Mêmes SFC et templates stricts ; chaque ligne rapporte ${d} diagnostics. Un seul axe de temps.`,
@@ -135,10 +147,13 @@ export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
     devNote:
       "Toutes les étapes mesurées, y compris les plus lentes. Chaque ligne est mise à l’échelle de l’outil le plus lent.",
     files: "fichiers",
+    oneThread: "1 thread chacun",
+    allCores: (n) => `${n} cœurs, mode parallèle de chaque outil`,
+    noParallel: "pas de mode parallèle",
   },
   "pt-BR": {
     overview: "Vize vs. ferramentas atuais",
-    overviewNote: "Menor é mais rápido. Cada linha usa a ferramenta mais lenta como escala.",
+    overviewNote: "Menor é mais rápido. Cada par usa a ferramenta mais lenta como escala.",
     typecheck: (files) => `Verificação de tipos · ${files} SFCs`,
     typecheckNote: (d) =>
       `Mesmos SFCs e templates estritos; todas as linhas relatam ${d} diagnósticos. Um só eixo de tempo.`,
@@ -150,6 +165,9 @@ export const CHART_TEXT: Record<ShowcaseLocale, ChartText> = {
     devNote:
       "Todas as etapas medidas, incluindo as mais lentas. Cada linha usa a ferramenta mais lenta como escala.",
     files: "arquivos",
+    oneThread: "1 thread cada",
+    allCores: (n) => `Todos os ${n} núcleos, modo paralelo de cada ferramenta`,
+    noParallel: "sem modo paralelo",
   },
 };
 
@@ -338,13 +356,84 @@ function barLabel(
   }
 }
 
-type PairRow = {
-  label: string;
-  files: number;
+type BarPair = {
+  caption?: string;
   baseline: MeasuredVariant;
   vize: MeasuredVariant;
+  baselineLabel?: string;
   vizeLabel?: string;
 };
+
+type PairRow = BarPair & {
+  label: string;
+  files: number;
+  /** The same workload with each tool in its parallel mode. */
+  parallel?: BarPair;
+};
+
+/** Two bars scaled to the slower one, with the ratio in the right column. */
+function pairBars(
+  svg: Svg,
+  pair: {
+    baseline: MeasuredVariant;
+    vize: MeasuredVariant;
+    vizeLabel?: string;
+    baselineLabel?: string;
+  },
+  left: number,
+  top: number,
+  barWidth: number,
+  right: number,
+  t: (typeof SHOWCASE_LOCALES)[ShowcaseLocale],
+): number {
+  const ratio = speedRatio(pair.baseline, pair.vize);
+  const scale = Math.max(pair.baseline.medianMs, pair.vize.medianMs);
+  const h = 26;
+  const widths = [pair.baseline, pair.vize].map((row) => (barWidth * row.medianMs) / scale);
+  svg.bar(left, top, widths[0]!, h, false);
+  barLabel(
+    svg,
+    left,
+    top,
+    widths[0]!,
+    h,
+    pair.baselineLabel ?? pair.baseline.label,
+    formatMs(pair.baseline.medianMs),
+    false,
+    false,
+  );
+  svg.bar(left, top + h + 8, widths[1]!, h, true);
+  barLabel(
+    svg,
+    left,
+    top + h + 8,
+    widths[1]!,
+    h,
+    pair.vizeLabel ?? pair.vize.label,
+    formatMs(pair.vize.medianMs),
+    true,
+    true,
+  );
+  if (ratio != null) {
+    const faster = ratio >= 1;
+    svg.text(right, top + 34, formatRatio(ratio), {
+      size: faster ? 40 : 26,
+      weight: faster ? 800 : 600,
+      anchor: "end",
+      spacing: -1.2,
+      fill: faster ? svg.c.ink : svg.c.muted,
+    });
+    svg.text(right, top + 56, faster ? t.faster : t.slower, {
+      size: 14,
+      anchor: "end",
+      fill: svg.c.muted,
+    });
+  } else {
+    svg.text(right, top + 34, "—", { size: 26, anchor: "end", fill: svg.c.muted });
+    svg.text(right, top + 56, t.unavailable, { size: 13, anchor: "end", fill: svg.c.muted });
+  }
+  return top + 2 * h + 8;
+}
 
 function pairChart(
   data: BenchmarkSnapshot,
@@ -381,53 +470,19 @@ function pairChart(
         },
       );
     else svg.text(left, y, row.label, { size: labelSize, weight: 700, spacing: -0.3 });
-    const ratio = speedRatio(row.baseline, row.vize);
-    const scale = Math.max(row.baseline.medianMs, row.vize.medianMs);
-    const barTop = y + 14;
-    const h = 26;
-    svg.bar(left, barTop, (barWidth * row.baseline.medianMs) / scale, h, false);
-    barLabel(
-      svg,
-      left,
-      barTop,
-      (barWidth * row.baseline.medianMs) / scale,
-      h,
-      row.baseline.label,
-      formatMs(row.baseline.medianMs),
-      false,
-      false,
-    );
-    svg.bar(left, barTop + h + 8, (barWidth * row.vize.medianMs) / scale, h, true);
-    barLabel(
-      svg,
-      left,
-      barTop + h + 8,
-      (barWidth * row.vize.medianMs) / scale,
-      h,
-      row.vizeLabel ?? row.vize.label,
-      formatMs(row.vize.medianMs),
-      true,
-      true,
-    );
-    if (ratio != null) {
-      const faster = ratio >= 1;
-      svg.text(right, barTop + 34, formatRatio(ratio), {
-        size: faster ? 40 : 26,
-        weight: faster ? 800 : 600,
-        anchor: "end",
-        spacing: -1.2,
-        fill: faster ? svg.c.ink : svg.c.muted,
-      });
-      svg.text(right, barTop + 56, faster ? t.faster : t.slower, {
-        size: 14,
-        anchor: "end",
-        fill: svg.c.muted,
-      });
-    } else {
-      svg.text(right, barTop + 34, "—", { size: 26, anchor: "end", fill: svg.c.muted });
-      svg.text(right, barTop + 56, t.unavailable, { size: 13, anchor: "end", fill: svg.c.muted });
+    y += 14;
+    for (const pair of [
+      { caption: row.caption, baseline: row.baseline, vize: row.vize, vizeLabel: row.vizeLabel },
+      ...(row.parallel ? [row.parallel] : []),
+    ]) {
+      if (pair.caption) {
+        y += 4;
+        svg.text(left, y + 10, pair.caption, { size: 13, mono: true, fill: svg.c.muted });
+        y += 20;
+      }
+      y = pairBars(svg, pair, left, y, barWidth, right, t) + 10;
     }
-    y = barTop + 2 * h + 8 + 22;
+    y += 12;
     svg.rule(left, y, right, y);
   }
   return svg.render(y + 28, title, note);
@@ -464,15 +519,41 @@ export function overviewVizeId(surface: MeasuredSurface): string | null {
     : surface.vizeMaxId;
 }
 
+/** Each tool's parallel configuration of a single-thread headline workload. */
+export function parallelPair(surface: MeasuredSurface, locale: ShowcaseLocale): BarPair | null {
+  if (!["compile", "lint", "fmt"].includes(surface.id)) return null;
+  const vize = surface.variants.find((row) => row.id === surface.vizeMaxId);
+  const workers = surface.variants.find((row) => row.id.endsWith("-workers"));
+  const baseline = workers ?? surface.variants.find((row) => row.id === surface.baselineId);
+  if (!vize || !baseline || vize.id === surface.vizeSingleId) return null;
+  return {
+    baseline,
+    vize,
+    baselineLabel: workers ? undefined : `${baseline.label} (${CHART_TEXT[locale].noParallel})`,
+  };
+}
+
 export function overviewChart(
   data: BenchmarkSnapshot,
   locale: ShowcaseLocale,
   theme: ChartTheme,
 ): string {
-  const rows = OVERVIEW_SURFACES.map((id) => surfacePair(data, id, overviewVizeId, locale)).filter(
-    (row): row is PairRow => row != null,
-  );
   const text = CHART_TEXT[locale];
+  const rows = OVERVIEW_SURFACES.flatMap((id) => {
+    const row = surfacePair(data, id, overviewVizeId, locale);
+    const surface = data.surfaces.find((entry) => entry.id === id);
+    if (!row || !surface) return [];
+    const parallel = parallelPair(surface, locale);
+    return [
+      parallel
+        ? {
+            ...row,
+            caption: text.oneThread,
+            parallel: { ...parallel, caption: text.allCores(data.runner.cpuCount) },
+          }
+        : row,
+    ];
+  });
   return pairChart(data, rows, locale, theme, text.overview, text.overviewNote);
 }
 

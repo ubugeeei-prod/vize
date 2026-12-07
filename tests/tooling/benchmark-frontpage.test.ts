@@ -41,16 +41,19 @@ test("every home refresh preserves existing content and links a scoped recorded 
   }
 });
 
-test("headline cannot gain speedup from an unrelated max-thread measurement", () => {
+test("one-thread claims cannot gain speedup from a max-thread measurement", () => {
   const changed = structuredClone(data);
   for (const id of ["compile", "lint", "fmt"]) {
     const surface = changed.surfaces.find((row) => row.id === id)!;
     surface.variants.find((row) => row.id === surface.vizeMaxId)!.medianMs = 0.00001;
     surface.primarySpeedup = 9999999;
   }
-  assert.equal(shortReadmeBenchmark(changed), shortReadmeBenchmark(data));
+  // Only the separately labelled all-cores claims may change.
+  const oneThread = (text: string) => text.replace(/, \*\*[^*]+\*\* on all \d+ cores/gu, "");
+  assert.equal(oneThread(shortReadmeBenchmark(changed)), oneThread(shortReadmeBenchmark(data)));
+  assert.notEqual(shortReadmeBenchmark(changed), shortReadmeBenchmark(data));
   assert.equal(heroBenchmarkSummary(changed, "en"), heroBenchmarkSummary(data, "en"));
-  assert.match(shortReadmeBenchmark(data), /single-thread configurations/u);
+  assert.match(shortReadmeBenchmark(data), /one thread each/u);
   for (const id of ["compile", "lint", "fmt"]) {
     const missing = structuredClone(data.surfaces.find((row) => row.id === id)!);
     missing.vizeSingleId = null;

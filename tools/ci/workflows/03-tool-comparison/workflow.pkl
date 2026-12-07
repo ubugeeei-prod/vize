@@ -14,17 +14,17 @@ on {
       check_file_count {
         description = "Generated SFC files for vue-tsc/Vize check benchmarks"
         required = true
-        ["default"] = "500"
+        ["default"] = "2000"
       }
       vite_file_count {
         description = "Generated SFC files imported by the Vite benchmark entry"
         required = true
-        ["default"] = "1000"
+        ["default"] = "5000"
       }
       nuxt_file_count {
         description = "Generated SFC files imported by the Nuxt benchmark app"
         required = true
-        ["default"] = "500"
+        ["default"] = "2000"
       }
       musea_file_count {
         description = "Generated art files measured by the Musea plugin benchmark"
@@ -169,7 +169,9 @@ jobs {
     needs = "tool-benchmark-impact"
     `if` = "${{ always() && !cancelled() && inputs.portable_only != true && (github.event_name != 'pull_request' || needs.tool-benchmark-impact.outputs.runtime == 'true') }}"
     `runs-on` = ci.linux
-    `timeout-minutes` = 75
+    // The published dispatch measures 2,000 type-checked SFCs across every
+    // checker lane after the 15,000-file Prettier and ESLint baselines.
+    `timeout-minutes` = 150
     permissions { contents = "read" }
     steps = new Listing {
       ...ci.stageWorkflow("03-tool-comparison")
