@@ -316,16 +316,18 @@ export function ruleConfiguration(rule: RuleMetadata, example: RuleExample) {
     ...(example.reportUnusedDisableDirectives ? { reportUnusedDisableDirectives: true } : {}),
     ...(example.typeAware || rule.name.startsWith("type/") ? { typeAware: true } : {}),
     ...(example.ruleOptions ? { ruleOptions: { [rule.name]: example.ruleOptions } } : {}),
-    ...(TAILWIND_DESIGN_SYSTEM_RULES.has(rule.name)
-      ? { tailwind: { entry: "./src/app.css" } }
-      : {}),
+    ...(TAILWIND_ENTRY_RULES.has(rule.name) ? { tailwind: { entry: "./src/app.css" } } : {}),
   };
 }
 
-/** Rules that read the Tailwind design system of `linter.tailwind.entry`. */
-const TAILWIND_DESIGN_SYSTEM_RULES = new Set([
+/**
+ * Rules that check only files with a `linter.tailwind.entry`: the design-system
+ * rules and line wrapping.
+ */
+const TAILWIND_ENTRY_RULES = new Set([
   "ecosystem/tailwind-enforce-canonical-classes",
   "ecosystem/tailwind-enforce-consistent-class-order",
+  "ecosystem/tailwind-enforce-consistent-line-wrapping",
   "ecosystem/tailwind-no-deprecated-classes",
   "ecosystem/tailwind-no-conflicting-classes",
   "ecosystem/tailwind-no-unknown-classes",
