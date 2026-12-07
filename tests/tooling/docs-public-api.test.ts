@@ -120,6 +120,7 @@ const packages = [
       new URL("builder/rspack/src/loader/tsrx-loader.ts", npmRoot),
       new URL("builder/rspack/src/loader/style-loader.ts", npmRoot),
       new URL("builder/rspack/src/loader/scope-loader.ts", npmRoot),
+      new URL("builder/rspack/src/rsbuild/index.ts", npmRoot),
     ],
   },
   {

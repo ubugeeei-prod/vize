@@ -18,6 +18,7 @@ export default defineConfig({
       "src/loader/tsrx-loader.ts",
       "src/loader/style-loader.ts",
       "src/loader/scope-loader.ts",
+      "src/rsbuild/index.ts",
     ],
     format: "esm",
     dts: { eager: true, resolver: "tsc" },

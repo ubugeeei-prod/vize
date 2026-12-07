@@ -170,6 +170,69 @@ export default {
 };
 ```
 
+## Rsbuild / Rslib / Rstest / Rspress
+
+`@vizejs/rspack-plugin/rsbuild` exports `pluginVize`, an Rsbuild plugin that
+replaces `@rsbuild/plugin-vue`. Rslib, Rstest and Rspress accept Rsbuild
+plugins, so the same plugin covers the Rstack family. `@rsbuild/core` 2.x is an
+optional peer dependency.
+
+```bash
+vp install -D @vizejs/rspack-plugin @rsbuild/core
+```
+
+```typescript
+// rsbuild.config.ts
+import { defineConfig } from "@rsbuild/core";
+import { pluginVize } from "@vizejs/rspack-plugin/rsbuild";
+
+export default defineConfig({
+  plugins: [pluginVize()],
+});
+```
+
+```typescript
+// rslib.config.ts — Vue component library
+import { defineConfig } from "@rslib/core";
+import { pluginVize } from "@vizejs/rspack-plugin/rsbuild";
+
+export default defineConfig({
+  lib: [{ format: "esm" }],
+  output: { target: "web" },
+  plugins: [pluginVize()],
+});
+```
+
+```typescript
+// rstest.config.ts — import .vue components in tests
+import { defineConfig } from "@rstest/core";
+import { pluginVize } from "@vizejs/rspack-plugin/rsbuild";
+
+export default defineConfig({
+  plugins: [pluginVize()],
+  testEnvironment: "happy-dom",
+});
+```
+
+```typescript
+// rspress.config.ts
+import { defineConfig } from "@rspress/core";
+import { pluginVize } from "@vizejs/rspack-plugin/rsbuild";
+
+export default defineConfig({
+  builderConfig: { plugins: [pluginVize()] },
+});
+```
+
+Each `<style>` block is requested as `App.vue.<lang>` (an inline match
+resource), so Rsbuild's own CSS, Sass, Less and Stylus rules process it:
+`output.injectStyles`, `output.cssModules`, PostCSS, Lightning CSS and
+`output.emitCss` behave as they do for `.css` files. The plugin adds the Vize
+scope loader to those rules for `<style scoped>`, makes `<style module>` blocks
+CSS Modules, and strips TypeScript from compiled SFCs with Rsbuild's own SWC
+options, so `browserslist` targets apply. See the
+[API reference](./docs/api.md#pluginvize-rsbuild) for options.
+
 ## Detailed configuration
 
 - [Manual `oneOf` rules and style request routing](./docs/manual-rules.md)
