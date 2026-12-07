@@ -32,13 +32,15 @@ pub(super) fn reviewed_source(path: &str) -> PathBuf {
 }
 
 /// The dependency owner whose bytes the history chain is anchored on. The
-/// lockfile and workspace manifest are frozen at their last reviewed bytes, so
-/// dependency changes never rewrite this history; other owners are read live.
+/// lockfile, workspace manifest and CLI manifest are frozen at their last
+/// reviewed bytes, so dependency changes never rewrite this history; other
+/// owners are read live.
 pub(super) fn dependency_owner(path: &str) -> PathBuf {
+    let frozen = repository().join("tests/_fixtures/byte-custody");
     if matches!(path, "pnpm-lock.yaml" | "pnpm-workspace.yaml") {
-        repository()
-            .join("tests/_fixtures/byte-custody")
-            .join(format!("{path}.forge-private-key-security.txt"))
+        frozen.join(format!("{path}.forge-private-key-security.txt"))
+    } else if path == "npm/cli/package.json" {
+        frozen.join(relative(path))
     } else {
         repository().join(relative(path))
     }
