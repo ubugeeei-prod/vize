@@ -75808,7 +75808,62 @@
               "html-template",
               "ts"
             ],
-            "selector": "batch::type_checker::tests::recent_issues::vapor_component_type::vapor_sfc_default_export_is_a_vapor_component; a <script setup vapor> SFC exports the functional component signature vue-tsc 3.3.14 emits for it (language-core reads the vapor attribute as a bare generic), so createVaporApp and VaporComponent accept it with or without props and emits, and a VDOM template still checks its props. A required defineSlots slot and a VDOM SFC stay rejected at the positions vue-tsc reports. Input-only registration; no native parity claim."
+            "selector": "batch::type_checker::tests::recent_issues::vapor_component_type::vapor_sfc_default_export_is_a_vapor_component; a <script setup vapor> SFC exports the functional component signature vue-tsc 3.3.14 emits for it (language-core reads the vapor attribute as a bare generic), so createVaporApp and VaporComponent accept it with or without props, emits and required defineSlots slots, and a VDOM template still checks its props. A VDOM SFC stays rejected at the position vue-tsc reports. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/vapor-sfc-required-slot-component/required-slot-component",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::vapor_component_type::vapor_sfc_with_a_required_slot_is_a_component",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "vapor-sfc-required-slot-component/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/Shell.vue",
+          "path": "vapor-sfc-required-slot-component/Shell.vue.txt",
+          "sha256": "b6ef038fa142d463792964bbc6423d661c3cf8be306a5299f2f546210a903a41"
+        },
+        {
+          "file": "src/Optional.vue",
+          "path": "vapor-sfc-required-slot-component/Optional.vue.txt",
+          "sha256": "129b91d4db96c909684ea17b0a86ef69b2dc5459362242c386232a45b1aabff1"
+        },
+        {
+          "file": "src/Labeled.vue",
+          "path": "vapor-sfc-required-slot-component/Labeled.vue.txt",
+          "sha256": "77f7e602ba0db8f0c25982149dfc07084d7d2ee4764664f4108c1109919b22b6"
+        },
+        {
+          "file": "src/Parent.vue",
+          "path": "vapor-sfc-required-slot-component/Parent.vue.txt",
+          "sha256": "5f9bbea9321999e9f098b3b234e5670cc93a158a4aaf833e7b6a620bbb2ebcf4"
+        },
+        {
+          "file": "src/main.ts",
+          "path": "vapor-sfc-required-slot-component/main.ts.txt",
+          "sha256": "0e208fa936c726f21936197156bb0b3db42ce1549f62f7af00c4c20aa3b27340"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::vapor_component_type::vapor_sfc_with_a_required_slot_is_a_component; a <script setup vapor> SFC whose defineSlots declares a required slot stays assignable to Component, h and createVaporApp, as before 0.815.0: the attrs-only context fallback accepts Vue's index-signature InternalSlots and StaticSlots, while the retained __ctx keeps slot and emit inference. vue-tsc 3.4.1 rejects these three (TS2322/TS2769/TS2345); Vize deliberately accepts them. Props stay checked in templates and through Parameters<typeof C>[0], and InstanceType<typeof C> stays TS2344 as in vue-tsc because a Vapor SFC exports a function. Input-only registration; no native parity claim."
           }
         ]
       }
