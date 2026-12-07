@@ -16,6 +16,13 @@ const PROJECT: &str = "p./workspace/tsconfig.json";
 
 #[test]
 fn numeric_lifetime_retry_preserves_owned_source_kinds_and_rejects_foreign_metadata() {
+    let input: Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/native-project-lifetime-14549/input.json"
+    )))
+    .unwrap();
+    assert_eq!(input["getSourceFileRefusal"], HANDLE_REFUSAL);
+    assert_eq!(input["lifetimeHandle"], 41);
     for mode in ["owned", "foreign", "malformed", "unrelated"] {
         let directory = tempfile::tempdir().unwrap();
         let socket = directory.path().join("lifetime.sock");

@@ -62,7 +62,7 @@ jobs:
         if: always()
         with:
           name: native-project-handles-${{ matrix.version }}-${{ github.sha }}
-          path: ${{ runner.temp }}/native-project-handles
+          path: "${{ runner.temp }}/native-project-handles/*.json\n${{ runner.temp }}/native-project-handles/*.log"
           if-no-files-found: error
   windows-consumer:
     name: Windows original report consumer
@@ -89,5 +89,5 @@ jobs:
         if: always()
         with:
           name: native-project-handles-windows-${{ github.run_id }}
-          path: ${{ runner.temp }}/native-project-handles-windows
+          path: "${{ runner.temp }}/native-project-handles-windows/*.json\n${{ runner.temp }}/native-project-handles-windows/*.log"
           if-no-files-found: error
