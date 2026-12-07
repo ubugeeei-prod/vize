@@ -13,6 +13,7 @@ export const VUE_DECLARATION_PROJECT_ROOT = "vue-declaration-props-13577";
 export const ALIASED_SPECIFIER_PROJECT_ROOT = "imported-props-aliased-specifier";
 export const MODULE_SCOPED_NAMES_PROJECT_ROOT = "imported-props-module-scoped-names";
 export const CYCLIC_IMPORTS_PROJECT_ROOT = "cyclic-import-snapshot-reclamation";
+export const NESTED_INDEXED_ACCESS_PROJECT_ROOT = "imported-props-nested-indexed-access";
 export const COMPILER_PROJECT_ADAPTER = "compiler-cli-ssr-project-v1";
 export const COMPILER_PROJECT_CONTRACT = "compiler-ssr-project-module-bytes-v1";
 const inputs = [
@@ -81,6 +82,11 @@ const cyclicImportsInputs = [
   ["a.ts.txt", "dependency", "a.ts"],
   ["b.ts.txt", "dependency", "b.ts"],
 ] as const;
+const nestedIndexedAccessInputs = [
+  ["Layout.vue.txt", "entry", "Layout.vue"],
+  ["types.ts.txt", "dependency", "types.ts"],
+  ["options.ts.txt", "dependency", "options.ts"],
+] as const;
 const cohorts = new Map<
   string,
   { inputs: readonly (readonly [string, string, string])[]; selector: string }
@@ -142,6 +148,13 @@ const cohorts = new Map<
     {
       inputs: cyclicImportsInputs,
       selector: "cyclic re-exports with an unresolved export and aliased imported props",
+    },
+  ],
+  [
+    NESTED_INDEXED_ACCESS_PROJECT_ROOT,
+    {
+      inputs: nestedIndexedAccessInputs,
+      selector: "indexed access props whose object is an indexed access or its alias",
     },
   ],
 ]);
