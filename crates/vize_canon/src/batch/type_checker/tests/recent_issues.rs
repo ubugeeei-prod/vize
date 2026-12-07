@@ -43,6 +43,7 @@ mod fallthrough_builtin_roots;
 mod fallthrough_global_roots;
 mod fallthrough_known_attributes;
 mod generic_component_cast;
+mod generic_component_contextual_function_props;
 mod generic_component_defaulted_function_props;
 mod generic_component_mount_slots;
 mod generic_component_parity;
