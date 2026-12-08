@@ -20,6 +20,7 @@ on {
       "npm/cli/**"
       "npm/native/**"
       "npm/builder/vite/**"
+      "npm/builder/unplugin/**"
       "npm/linter/oxlint/**"
       "crates/vize_carton/src/config/loader/js/runtime_file.rs"
       "crates/vize_carton/src/config/loader/js/runtime_file/tests.rs"
