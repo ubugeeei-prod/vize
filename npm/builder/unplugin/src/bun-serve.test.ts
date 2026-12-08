@@ -42,13 +42,18 @@ function serve(
       REPORT: JSON.stringify(report),
     }),
   );
-  const result = spawnSync("bun", ["run", "./serve.ts"], {
-    cwd: root,
-    env: { ...process.env, NODE_ENV: development ? "development" : "production" },
-    encoding: "utf8",
-    maxBuffer: 16 * 1024 * 1024,
-    timeout: 120_000,
-  });
+  const run = () =>
+    spawnSync("bun", ["run", "./serve.ts"], {
+      cwd: root,
+      env: { ...process.env, NODE_ENV: development ? "development" : "production" },
+      encoding: "utf8",
+      maxBuffer: 16 * 1024 * 1024,
+      timeout: 120_000,
+    });
+  let result = run();
+  // Bun 1.3 intermittently segfaults while starting its dev server on Linux
+  // ("Bun has crashed"); that is Bun's own fault, so start it once more.
+  if (result.status === null && result.stderr.includes("Bun has crashed")) result = run();
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   return JSON.parse(fs.readFileSync(report, "utf8"));
 }
