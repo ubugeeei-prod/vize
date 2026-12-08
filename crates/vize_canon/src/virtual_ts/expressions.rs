@@ -38,7 +38,8 @@ pub(crate) use props_literal::is_dynamic_name_binding;
 pub(crate) use props_literal::key_sub_spans;
 pub(crate) use props_literal::{
     NAMED_PROP_DIAGNOSTIC_MARKER, append_inference_props_literal, append_props_literal,
-    append_spread_value, prop_entry_sub_spans_with_synthetic_value_gaps,
+    append_spread_value, flush_binding_reads, prop_entry_sub_spans_with_synthetic_value_gaps,
+    reset_binding_reads,
 };
 mod instance_rewrite;
 pub(crate) use instance_rewrite::{PreparedInstanceRewrite, prepare_instance_rewrite};
