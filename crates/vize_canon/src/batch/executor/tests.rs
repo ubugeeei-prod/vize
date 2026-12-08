@@ -294,7 +294,7 @@ fn fallback_notice_is_observable_once_and_silenceable() {
 
     // Re-arm the once-per-run guard and ensure the notice is not suppressed,
     // regardless of earlier degradations in this process.
-    super::fallback::FALLBACK_NOTICE_EMITTED.store(false, std::sync::atomic::Ordering::Relaxed);
+    super::fallback::FALLBACK_NOTICES_EMITTED.store(0, std::sync::atomic::Ordering::Relaxed);
     // SAFETY: single-threaded test; the var is only read by the helper.
     unsafe { std::env::remove_var("VIZE_SILENCE_CORSA_FALLBACK") };
 
@@ -318,14 +318,32 @@ fn fallback_notice_is_observable_once_and_silenceable() {
         "notice must name the step and cause, got: {notice:?}"
     );
 
-    // A second degradation in the same run must stay quiet (once per run).
-    assert!(
-        fallback_stderr_notice(FallbackStep::CliToSession, FallbackCause::Parse, "x").is_none(),
-        "the stderr notice must fire at most once per run"
+    // The same step again stays quiet (once per run per step).
+    assert_eq!(
+        fallback_stderr_notice(FallbackStep::SessionToCli, FallbackCause::Parse, "x"),
+        None,
+        "a step's stderr notice must fire at most once per run"
+    );
+    // A later, different step is still announced: a run that degrades from
+    // the single CLI to the session must say so, not only its first step.
+    assert_eq!(
+        fallback_stderr_notice(
+            FallbackStep::CliToSession,
+            FallbackCause::Spawn,
+            "signal: 9"
+        )
+        .as_deref(),
+        Some(
+            "\x1b[33mwarning:\x1b[0m corsa: Corsa CLI fast path unavailable; degraded to the slower project-session API (spawn failure: signal: 9). Type checking continues on a slower path."
+        )
+    );
+    assert_eq!(
+        fallback_stderr_notice(FallbackStep::CliToSession, FallbackCause::Spawn, "x"),
+        None
     );
 
     // Opt-out suppresses the stderr notice without claiming the guard.
-    super::fallback::FALLBACK_NOTICE_EMITTED.store(false, std::sync::atomic::Ordering::Relaxed);
+    super::fallback::FALLBACK_NOTICES_EMITTED.store(0, std::sync::atomic::Ordering::Relaxed);
     // SAFETY: single-threaded test; restored immediately after the call.
     unsafe { std::env::set_var("VIZE_SILENCE_CORSA_FALLBACK", "1") };
     let suppressed = fallback_stderr_notice(FallbackStep::CliToSession, FallbackCause::Check, "x");
@@ -335,8 +353,9 @@ fn fallback_notice_is_observable_once_and_silenceable() {
         suppressed.is_none(),
         "silenced fallback must not emit a notice"
     );
-    assert!(
-        !super::fallback::FALLBACK_NOTICE_EMITTED.load(std::sync::atomic::Ordering::Relaxed),
+    assert_eq!(
+        super::fallback::FALLBACK_NOTICES_EMITTED.load(std::sync::atomic::Ordering::Relaxed),
+        0,
         "silenced fallback must not claim the once-per-run guard"
     );
 }

@@ -138,7 +138,7 @@ fn parallel_consumers_keep_cycles_and_missing_exports_explicit() {
     )
     .unwrap();
     let sources = TypeSourceSnapshot::default();
-    std::thread::scope(|scope| {
+    let worlds = std::thread::scope(|scope| {
         let handles: Vec<_> = (0..8)
             .map(|index| {
                 let sources = &sources;
@@ -159,13 +159,36 @@ fn parallel_consumers_keep_cycles_and_missing_exports_explicit() {
                         TypeLookup::Unknown(_)
                     ));
                     assert_eq!(world.modules.len(), 3);
+                    world
                 })
             })
             .collect();
-        for handle in handles {
-            handle.join().unwrap();
-        }
+        handles
+            .into_iter()
+            .map(|handle| handle.join().unwrap())
+            .collect::<Vec<_>>()
     });
+    let (slots, dependencies): (Vec<_>, Vec<_>) = sources
+        .resolved
+        .lock()
+        .unwrap()
+        .values()
+        .map(|slot| {
+            (
+                Arc::downgrade(slot),
+                Arc::downgrade(slot.get().unwrap().as_ref().unwrap()),
+            )
+        })
+        .unzip();
+    assert_eq!(slots.len(), 2);
+    drop(sources);
+    assert!(slots.iter().all(|slot| slot.upgrade().is_none()));
+    assert!(dependencies.iter().all(|value| value.upgrade().is_none()));
+    // A completed world owns the module facts it needs, without retaining the
+    // snapshot's resolver cache or its cyclic dependency graph.
+    for world in worlds {
+        assert_eq!(body(&world, "Public"), "string");
+    }
 }
 
 #[test]

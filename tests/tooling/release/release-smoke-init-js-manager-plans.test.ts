@@ -24,6 +24,7 @@ function ordinaryViteJavaScriptPlan(packageManager: "bun" | "pnpm") {
     "  editor    configured writes .vscode/extensions.json recommending ubugeeei.vize",
     "[vize init] would create tsconfig.json",
     "[vize init] would create .vscode/extensions.json",
+    "[vize init] would create .gitignore",
     "[vize init] would update vite.config.js",
     "[vize init] would update package.json",
     "[vize init] would add scripts: vize:fmt, vize:fmt:fix, vize:check",

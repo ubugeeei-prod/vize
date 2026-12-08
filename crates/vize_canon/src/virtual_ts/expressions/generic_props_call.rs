@@ -30,6 +30,10 @@ use vize_croquis::croquis::ComponentUsage;
 /// checked separately against the resolver's instantiated prop type. This call
 /// receives `never` for that one entry so it keeps whole-object/required-prop
 /// validation without also reporting a coarse property-key error.
+///
+/// A native constructor's usage checks the `$props` of the instance its props
+/// construct instead (see [`super::bound_props::append_checker`]); a usage that
+/// forwards its required props keeps the relaxed checker.
 #[expect(
     clippy::too_many_arguments,
     reason = "generic prop checks share the component source context"
@@ -37,12 +41,11 @@ use vize_croquis::croquis::ComponentUsage;
 pub(super) fn generate_generic_props_call(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
-    usage: &ComponentUsage,
-    idx: usize,
+    (usage, idx, component_ref): (&ComponentUsage, usize, &str),
     template_binding_access: &TemplateBindingAccess,
     source_context: ComponentPropSource<'_>,
     indent: &str,
-    typed_fallthrough_values: bool,
+    (typed_fallthrough_values, relaxed_required): (bool, bool),
     hoist_shared_preamble: bool,
 ) {
     let component_type_name = to_safe_identifier_fragment(usage.name.as_str());
@@ -56,10 +59,42 @@ pub(super) fn generate_generic_props_call(
         append_chained_vif_guard_open(ts, indent, guard, "Inference-only guard");
     }
 
-    vize_l0::emit_ts!(
-        ts,
-        "{expr_indent}(undefined as unknown as __{component_type_name}_Check_{idx})("
-    );
+    // A root slot host's props already read its captured constructor result.
+    if !relaxed_required
+        && super::bound_props::applies(usage, component_ref, source_context.scopes)
+        && constructor_instance::root_slot_scope(
+            source_context.scopes,
+            usage,
+            hoist_shared_preamble,
+        )
+        .is_none()
+    {
+        let checker = super::bound_props::append_checker(
+            ts,
+            expr_indent.as_str(),
+            (
+                component_ref,
+                cstr!("__{component_type_name}_Check_{idx}").as_str(),
+                idx,
+            ),
+            hoist_shared_preamble,
+            |ts| {
+                append_inference_props_literal(
+                    ts,
+                    usage,
+                    template_binding_access,
+                    source_context,
+                    expr_indent.as_str(),
+                );
+            },
+        );
+        vize_l0::emit_ts!(ts, "{expr_indent}(undefined as unknown as {checker})(");
+    } else {
+        vize_l0::emit_ts!(
+            ts,
+            "{expr_indent}(undefined as unknown as __{component_type_name}_Check_{idx})("
+        );
+    }
     let check_spread_values = typed_fallthrough_values && !usage.spread_props.is_empty();
     // TypeScript anchors an *argument* assignability failure — `TS2345` — at the
     // opening brace of the object literal. Mapping only that byte gives the

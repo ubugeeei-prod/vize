@@ -21,6 +21,7 @@ const issueLabel = "area:ci";
 
 interface ApiRun {
   id: number;
+  run_attempt: number;
   path: string;
   event: string;
   conclusion: string | null;
@@ -51,8 +52,12 @@ async function listRuns(scope: string, filter: string, days: number): Promise<Ru
       total_count?: number;
     };
     for (const run of response.workflow_runs) {
+      if (!Number.isSafeInteger(run.run_attempt) || run.run_attempt < 1) {
+        throw new Error(`Invalid Actions attempt for run ${run.id}`);
+      }
       runs.push({
         id: run.id,
+        attempt: run.run_attempt,
         path: run.path,
         event: run.event,
         conclusion: run.conclusion,
@@ -78,10 +83,10 @@ async function workflowFiles(): Promise<Set<string>> {
   return new Set(entries.map((entry) => entry.path));
 }
 
-async function failedJobs(runId: number): Promise<string[]> {
+async function failedJobs(run: Run): Promise<string[]> {
   let jobs;
   try {
-    jobs = await listRunJobs(source, runId);
+    jobs = await listRunJobs(source, run.id, run.attempt);
   } catch {
     // The report matters more than one run's detail.
     return ["job list unavailable"];
@@ -92,7 +97,7 @@ async function failedJobs(runId: number): Promise<string[]> {
       const step = job.steps?.find((entry) => entry.conclusion === "failure")?.name;
       return step ? `${job.name}: ${step}` : job.name;
     });
-  // A gate job that only repeats its dependencies' failure adds nothing.
+  // Bound the inline diagnosis; all jobs remain visible in the linked attempt.
   return lines.length > 3 ? [...lines.slice(0, 3), `and ${lines.length - 3} more`] : lines;
 }
 
@@ -120,9 +125,11 @@ const report = buildReport({
 const explained = [
   ...report.schedules.filter((health) => health.state !== "healthy"),
   ...report.main,
-].flatMap((health) => (health.latestFailure ? [health.latestFailure.id] : []));
+].flatMap((health) => (health.latestFailure ? [health.latestFailure] : []));
 const jobs = new Map<number, readonly string[]>();
-for (const id of new Set(explained)) jobs.set(id, await failedJobs(id));
+for (const run of new Map(explained.map((run) => [run.id, run])).values()) {
+  jobs.set(run.id, await failedJobs(run));
+}
 
 const server = process.env.GITHUB_SERVER_URL ?? "https://github.com";
 const context = {

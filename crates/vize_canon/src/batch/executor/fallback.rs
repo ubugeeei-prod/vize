@@ -4,7 +4,8 @@
 use vize_carton::{String, cstr};
 
 use super::super::error::{CorsaError, CorsaResult};
-use super::super::type_checker::TypeCheckResult;
+use super::diagnostics::parse_diagnostic_code;
+use crate::corsa_client::LspDiagnostic;
 
 /// A degradation step on the Corsa fallback ladder. Each variant names the
 /// faster/stronger path that failed and the slower/weaker path taken instead,
@@ -23,6 +24,15 @@ pub(super) enum FallbackStep {
 }
 
 impl FallbackStep {
+    /// This step's bit in [`FALLBACK_NOTICES_EMITTED`].
+    const fn notice_bit(self) -> u8 {
+        match self {
+            FallbackStep::ShardedCliToSingleCli => 1,
+            FallbackStep::CliToSession => 2,
+            FallbackStep::SessionToCli => 4,
+        }
+    }
+
     pub(super) const fn description(self) -> &'static str {
         match self {
             FallbackStep::ShardedCliToSingleCli => {
@@ -92,12 +102,14 @@ pub(super) fn classify_fallback_cause(error: &CorsaError) -> FallbackCause {
     }
 }
 
-/// Whether the once-per-run fallback signal has already been emitted to stderr.
-/// The structured `tracing` event fires on every degradation (subscribers can
-/// dedup/aggregate), but the human-facing stderr line is emitted at most once
-/// per process so a large project's repeated fallbacks stay quiet.
-pub(super) static FALLBACK_NOTICE_EMITTED: std::sync::atomic::AtomicBool =
-    std::sync::atomic::AtomicBool::new(false);
+/// The ladder steps whose stderr notice this process has already printed, one
+/// bit per [`FallbackStep`]. The structured `tracing` event fires on every
+/// degradation (subscribers can dedup/aggregate), but each step's
+/// human-facing line is printed at most once per process, so a large
+/// project's repeated fallbacks stay quiet while a later, different step
+/// (single CLI, then the session) is still announced.
+pub(super) static FALLBACK_NOTICES_EMITTED: std::sync::atomic::AtomicU8 =
+    std::sync::atomic::AtomicU8::new(0);
 
 /// Serializes tests that exercise the process-global notice and environment
 /// policy while the Rust test runner executes unrelated checks in parallel.
@@ -127,10 +139,11 @@ pub(super) fn warn_fallback(step: FallbackStep, error: &CorsaError) {
 }
 
 /// Build the human-facing stderr warning for a ladder degradation, claiming the
-/// once-per-process slot as a side effect. Returns `None` when the notice is
-/// suppressed (`VIZE_SILENCE_CORSA_FALLBACK`) or already emitted this run, so a
-/// large project's repeated fallbacks stay quiet. Separated from `eprintln!` so
-/// the once/suppression policy is unit-testable without capturing real stderr.
+/// step's once-per-process slot as a side effect. Returns `None` when the
+/// notice is suppressed (`VIZE_SILENCE_CORSA_FALLBACK`) or this step was
+/// already announced this run, so a large project's repeated fallbacks stay
+/// quiet. Separated from `eprintln!` so the once/suppression policy is
+/// unit-testable without capturing real stderr.
 pub(super) fn fallback_stderr_notice(
     step: FallbackStep,
     cause: FallbackCause,
@@ -141,7 +154,8 @@ pub(super) fn fallback_stderr_notice(
     if std::env::var_os("VIZE_SILENCE_CORSA_FALLBACK").is_some() {
         return None;
     }
-    if FALLBACK_NOTICE_EMITTED.swap(true, std::sync::atomic::Ordering::Relaxed) {
+    let bit = step.notice_bit();
+    if FALLBACK_NOTICES_EMITTED.fetch_or(bit, std::sync::atomic::Ordering::Relaxed) & bit != 0 {
         return None;
     }
     Some(cstr!(
@@ -174,17 +188,33 @@ pub(super) fn fallback_reason(error: &str) -> String {
 /// TypeScript's "Excessive complexity comparing types".
 const EXCESSIVE_COMPLEXITY: u32 = 2859;
 
-/// Refuse a degraded result whose session gave up comparing types. On a large
-/// project such a session reports false errors beside TS2859 and drops real
-/// ones, so its diagnostics cannot stand in for the CLI's.
-pub(super) fn refuse_exhausted_session(result: TypeCheckResult) -> CorsaResult<TypeCheckResult> {
-    let exhausted = result
-        .diagnostics
+/// Refuse a session result that gave up comparing types.
+///
+/// A TypeScript checker caches every relation it computes and gives each new
+/// comparison a budget of an eighth of what is left below 16 million cached
+/// relations. A comparison that runs out reports TS2859, and the pair stays
+/// cached as failed for the rest of the walk. The native CLI spreads the files
+/// over its `--checkers` checkers, each with its own cache; the project
+/// session answers every file from one checker. On a large project that one
+/// cache fills, later comparisons fail with TS2859, false errors appear beside
+/// them and real ones vanish. Such a result says how the files were spread
+/// over checkers, not what the code is, so it is never reported: a caller that
+/// can re-check through the CLI does, the others fail the run.
+///
+/// It reads the session's own reply, before mapping: an overflow in generated
+/// code that maps to no authored position still poisons the files after it.
+pub(super) fn refuse_exhausted_session(
+    raw_diagnostics: &[(String, Vec<LspDiagnostic>)],
+) -> CorsaResult<()> {
+    let exhausted = raw_diagnostics
         .iter()
-        .filter(|diagnostic| diagnostic.code == Some(EXCESSIVE_COMPLEXITY))
+        .flat_map(|(_, diagnostics)| diagnostics)
+        .filter(|diagnostic| {
+            parse_diagnostic_code(diagnostic.code.as_ref()) == Some(EXCESSIVE_COMPLEXITY)
+        })
         .count();
     if exhausted == 0 {
-        return Ok(result);
+        return Ok(());
     }
     Err(CorsaError::CorsaExecution {
         exit_code: 1,

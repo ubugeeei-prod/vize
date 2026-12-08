@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 
 const hashes: Record<string, { current: string; previous: string }> = {
   "pnpm-lock.yaml": {
@@ -14,6 +15,7 @@ const hashes: Record<string, { current: string; previous: string }> = {
 const hash = (body: Buffer) => createHash("sha256").update(body).digest("hex");
 
 export function reverseCrossSpawnSecurityLeaves(file: string, current: Buffer): Buffer {
+  current = beforeForgePrivateKeySecurity(file, current);
   assert.ok(Object.hasOwn(hashes, file), "only the two reviewed dependency owners");
   let body = current.toString("utf8");
   assert.ok(Buffer.from(body).equals(current), "dependency owner must be complete UTF-8");
@@ -40,9 +42,62 @@ export function reverseCrossSpawnSecurityLeaves(file: string, current: Buffer): 
 
 /** Unknown bodies retain their bytes and remain subject to every original assertion. */
 export function beforeCrossSpawnSecurity(file: string, current: Buffer): Buffer {
+  current = beforeForgePrivateKeySecurity(file, current);
   const binding = Object.hasOwn(hashes, file) ? hashes[file] : undefined;
   if (!binding || hash(current) !== binding.current) return current;
   const previous = reverseCrossSpawnSecurityLeaves(file, current);
   assert.equal(hash(previous), binding.previous, `${file}: complete original dependency owner`);
+  return previous;
+}
+
+const forgeHashes: Record<string, string> = {
+  "pnpm-lock.yaml": "fe1740be58a6a1905d462a6633ab7fec67a7f76defc7a40e4348fd0879f6b36b",
+  "pnpm-workspace.yaml": "6ecbb26bd8806e89d0dc8e72586cbb1de04261978c0710ad9da9bb1dfd078cb6",
+};
+
+export function reverseForgePrivateKeySecurityLeaves(file: string, current: Buffer): Buffer {
+  assert.ok(Object.hasOwn(forgeHashes, file), "only two Forge dependency owners");
+  let body = current.toString("utf8");
+  assert.ok(Buffer.from(body).equals(current), "complete UTF-8 dependency owner");
+  const edits: [string, string, number][] =
+    file === "pnpm-lock.yaml"
+      ? [
+          ["  node-forge: 1.4.4\n", "  node-forge: 1.4.3\n", 2],
+          ["  node-forge@1.4.4:", "  node-forge@1.4.3:", 2],
+          [
+            "sha512-T6VRRpF3+czIGcXW/LOeoD7Ej28d8CF1UMEAbJyJRUtYMvyXAgxUPW2kbUibumvV9LiUQAznJOFyeYclzSJMMg==",
+            "sha512-P6wzfh6t70avmV8FrVEAd/36sOPJQ+hkaJVX1Laap9J/77m7M0eyozDvc8SwnDf4P7MP94gwbAAo0rg3YVXT+g==",
+            1,
+          ],
+        ]
+      : [['  node-forge: "1.4.4"\n', '  node-forge: "1.4.3"\n', 1]];
+  for (const [after, before, count] of edits) {
+    assert.equal(body.split(after).length - 1, count, "exact Forge security leaf count");
+    body = body.replaceAll(after, before);
+  }
+  return Buffer.from(body);
+}
+
+const root = new URL("../../../", import.meta.url);
+
+/**
+ * The bytes a dependency owner's history is anchored on. The lockfile and the
+ * workspace manifest are frozen at the Forge security graph, so dependency
+ * changes never rewrite this history; other owners are read live.
+ */
+export function dependencyOwner(file: string): Buffer {
+  if (!Object.hasOwn(forgeHashes, file)) return readFileSync(new URL(file, root));
+  const frozen = readFileSync(
+    new URL(`tests/_fixtures/byte-custody/${file}.forge-private-key-security.txt`, root),
+  );
+  assert.equal(hash(frozen), forgeHashes[file], `${file}: frozen Forge security graph`);
+  return frozen;
+}
+
+/** Only the exact Forge security graph may inherit the unchanged older history. */
+export function beforeForgePrivateKeySecurity(file: string, current: Buffer): Buffer {
+  if (!Object.hasOwn(forgeHashes, file) || hash(current) !== forgeHashes[file]) return current;
+  const previous = reverseForgePrivateKeySecurityLeaves(file, current);
+  assert.equal(hash(previous), hashes[file]!.current, "complete pre-Forge dependency owner");
   return previous;
 }

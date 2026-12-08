@@ -170,6 +170,7 @@ test("check workflow blocks on Rust source and branch coverage budgets", () => {
   assert.match(branchJob, /tool:\s*cargo-llvm-cov/);
   assert.match(branchJob, /vp install --frozen-lockfile --prefer-offline/);
   assert.match(branchJob, /setup-rust-script[\s\S]*coverage:source:branch/);
+  assert.match(branchJob, /vp run --no-cache --workspace-root coverage:source:branch/);
   assert.match(branchJob, /Verify branch coverage summary/);
   assert.match(branchJob, /test -s target\/llvm-cov\/source-branch-summary\.json/);
   assert.match(branchJob, /source-branch-summary\.json/);

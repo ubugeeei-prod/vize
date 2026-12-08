@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import { pathToFileURL } from "node:url";
 
 import { testOutputRoot } from "./support/lsp/paths.ts";
@@ -34,7 +34,10 @@ const api = createApi();
 <template><p>{{ api.greetVis }}</p></template>`,
 };
 
-test("completion resolves authored documentation through the real server", async (t) => {
+async function authoredDocumentation(
+  t: TestContext,
+  capabilities: Record<string, unknown> | undefined,
+) {
   fs.mkdirSync(testOutputRoot, { recursive: true });
   const workspace = fs.mkdtempSync(path.join(testOutputRoot, "completion-resolve-"));
   const vuePackage = path.dirname(createRequire(import.meta.url).resolve("vue/package.json"));
@@ -48,6 +51,10 @@ test("completion resolves authored documentation through the real server", async
   );
   const appPath = path.join(workspace, "App.vue");
   fs.writeFileSync(appPath, sources.setup);
+  fs.writeFileSync(
+    path.join(workspace, "completion-foreign.ts"),
+    "export function __vizeForeignGlobal(name: string): string { return name; }",
+  );
   fs.writeFileSync(
     path.join(workspace, "tsconfig.json"),
     JSON.stringify({
@@ -120,7 +127,10 @@ test("completion resolves authored documentation through the real server", async
     );
   };
   try {
-    await session.initialize(workspace, undefined, completionDocumentationResolveCapabilities);
+    const initialized = (await session.initialize(workspace, undefined, capabilities)) as {
+      capabilities: { completionProvider: { resolveProvider: boolean } };
+    };
+    assert.equal(initialized.capabilities.completionProvider.resolveProvider, true);
     for (const [name, source] of Object.entries(sources)) {
       await t.test(name, async () => {
         open(source);
@@ -206,6 +216,43 @@ test("completion resolves authored documentation through the real server", async
       assertResolved(item, await resolve(item), documentation);
       close(target);
     });
+    await t.test("non-file fallback retains nearest authored and foreign bindings", async () => {
+      const target = `untitled://workspace${new URL(uri).pathname}`;
+      for (const setup of [true, false]) {
+        for (const [body, shadow] of [
+          [script, false],
+          [`const __vizeDirective = 1;\n${script}`, true],
+          [`function nested() { const __vizeDirective = 1;\n${script}\n}`, true],
+          [`function outside() { const __vizeDirective = 1; }\n${script}`, false],
+        ] as const) {
+          const source = `<script ${setup ? "setup " : ""}lang="ts">\nimport { __vizeForeignGlobal } from './completion-foreign';\n${body}\n</script>`;
+          open(source, target);
+          try {
+            const response = (await session.request("textDocument/completion", {
+              textDocument: { uri: target },
+              position: offsetToPosition(
+                source,
+                source.lastIndexOf("greetVis") + "greetVis".length,
+              ),
+            })) as Item[] | { items: Item[] };
+            const items = Array.isArray(response) ? response : response.items;
+            assert.deepEqual(
+              items
+                .filter((item) => /^\$\$|^__vize/.test(String(item.label)))
+                .map((item) => item.label)
+                .sort((left, right) => String(left).localeCompare(String(right))),
+              shadow ? ["__vizeDirective", "__vizeForeignGlobal"] : ["__vizeForeignGlobal"],
+              `only the nearest authored shadow and external import survive: ${source}`,
+            );
+            const item = items.find((candidate) => candidate.label === "greetVisitor");
+            assert.ok(item?.data, "the untitled checker candidate keeps native resolve data");
+            assertResolved(item, await resolve(item), documentation);
+          } finally {
+            close(target);
+          }
+        }
+      }
+    });
     await t.test("foreign and malformed items remain unchanged", async () => {
       for (const item of [
         { label: "other", detail: "authored detail", data: { extension: true } },
@@ -217,4 +264,10 @@ test("completion resolves authored documentation through the real server", async
     await session.shutdown();
     fs.rmSync(workspace, { recursive: true, force: true });
   }
-});
+}
+
+test("completion resolves authored documentation through the real server", (t) =>
+  authoredDocumentation(t, completionDocumentationResolveCapabilities));
+
+test("legacy completion clients retain native resolution without resolveSupport", (t) =>
+  authoredDocumentation(t, undefined));

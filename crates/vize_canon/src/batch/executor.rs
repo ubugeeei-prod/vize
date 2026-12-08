@@ -204,7 +204,7 @@ impl CorsaExecutor {
             }
         }
 
-        let (cli_error, degraded) = match profile!(
+        let cli_error = match profile!(
             "canon.corsa.cli",
             check_with_cli_classified(&self.corsa_path, project, self.unsharded_checkers())
         ) {
@@ -212,22 +212,17 @@ impl CorsaExecutor {
             Err(cli_error) => {
                 // Parser abort requires the complete same-config semantic phase;
                 // only an unexpected runtime failure degrades this capability.
-                let degraded = matches!(cli_error, CheckFailure::Runtime(_));
                 if let CheckFailure::Runtime(ref error) = cli_error {
                     warn_fallback(FallbackStep::CliToSession, error);
                 }
-                (cli_error.into_error(), degraded)
+                cli_error.into_error()
             }
         };
 
+        // The session refuses a result whose comparisons ran out of budget
+        // (see `refuse_exhausted_session`), so none of these routes can report
+        // diagnostics that a clean CLI run would not.
         self.check_with_project_session(project)
-            .and_then(|result| {
-                if degraded {
-                    fallback::refuse_exhausted_session(result)
-                } else {
-                    Ok(result)
-                }
-            })
             .map_err(|session_error| CorsaError::CorsaExecution {
                 exit_code: 1,
                 message: cstr!(

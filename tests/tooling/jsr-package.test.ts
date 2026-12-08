@@ -310,6 +310,9 @@ await test("Deno exempts exactly the fresh Vize dependency closure and retains t
   const directories = new Set([
     ...Object.values(entrypoints).map(({ directory }) => directory),
     "npm/builder/unplugin",
+    // Optional peers of vize and @vizejs/native: the opt-in locale catalogs.
+    "npm/locale/ja",
+    "npm/locale/zh",
   ]);
   const manifests = new Map<string, Manifest>();
   for (const directory of directories) {

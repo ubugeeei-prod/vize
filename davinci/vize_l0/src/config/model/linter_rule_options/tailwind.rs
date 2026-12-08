@@ -70,7 +70,7 @@ impl<'de> Deserialize<'de> for TailwindEntry {
 #[serde(default, deny_unknown_fields, rename_all = "camelCase")]
 pub struct TailwindSettings {
     /// The Tailwind v4 CSS entry (`@import "tailwindcss"`), relative to the
-    /// project. The design-system rules skip files without one.
+    /// project. The design-system and line-wrapping rules skip files without one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub entry: Option<TailwindEntry>,
     /// Helper functions whose arguments are class lists. `None` keeps the
@@ -91,7 +91,8 @@ pub struct TailwindUnknownClassesOptions {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, deny_unknown_fields, rename_all = "camelCase")]
 pub struct TailwindLineWrappingOptions {
-    /// The longest line a class list may make. Defaults to 80.
+    /// The longest line a class list may make. Defaults to the formatter's
+    /// `printWidth`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub print_width: Option<u32>,
     /// At most this many classes per wrapped line; `0` or absent fills lines
@@ -119,10 +120,15 @@ pub struct TailwindRuleOptions {
         skip_serializing_if = "Option::is_none"
     )]
     pub line_wrapping: Option<TailwindLineWrappingOptions>,
+    /// The formatter's effective `printWidth`, the line-wrapping rule's
+    /// default width. Hosts fill it from the config; it is never authored.
+    #[serde(skip)]
+    pub formatter_print_width: Option<u32>,
 }
 
 impl TailwindRuleOptions {
-    /// Whether nothing Tailwind-related is configured.
+    /// Whether nothing Tailwind-related is configured. The formatter's width
+    /// alone configures nothing.
     pub fn is_empty(&self) -> bool {
         self.settings.is_none() && self.no_unknown_classes.is_none() && self.line_wrapping.is_none()
     }
@@ -138,6 +144,9 @@ impl TailwindRuleOptions {
         if overlay.line_wrapping.is_some() {
             self.line_wrapping = overlay.line_wrapping;
         }
+        if overlay.formatter_print_width.is_some() {
+            self.formatter_print_width = overlay.formatter_print_width;
+        }
     }
 }
 
@@ -146,6 +155,12 @@ impl super::ConfigLintRuleOptions {
     #[inline]
     pub fn tailwind(&self) -> &TailwindRuleOptions {
         &self.tailwind
+    }
+
+    /// Carry the formatter's effective `printWidth`, the default width of
+    /// `ecosystem/tailwind-enforce-consistent-line-wrapping`.
+    pub fn set_formatter_print_width(&mut self, print_width: u32) {
+        self.tailwind.formatter_print_width = Some(print_width);
     }
 
     /// Carry `linter.tailwind` with these options; it replaces any earlier value.

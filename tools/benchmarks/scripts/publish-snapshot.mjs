@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { format } from "oxfmt";
 import { homeBenchmarkAction } from "./benchmark-frontpage.ts";
+import { updateReadmeTypecheck } from "./benchmark-showcase.ts";
 import { prepareShowcase } from "./publish-showcase.ts";
 import { SNAPSHOT_LOCALES } from "./published-snapshot-locales.mjs";
 import { RESULT_PATH, snapshotPage } from "./published-snapshot-render.mjs";
@@ -23,7 +24,7 @@ export async function preparePublication(input, read) {
   const data = validatePublishedSnapshot(input);
   const sources = new Map([
     [RESULT_PATH, `${JSON.stringify(data, null, 2)}\n`],
-    ["README.md", updateReadme(read("README.md"), data)],
+    ["README.md", updateReadmeTypecheck(updateReadme(read("README.md"), data), data)],
   ]);
   for (const locale of Object.keys(SNAPSHOT_LOCALES)) {
     const home = `docs/content/${locale === "en" ? "" : locale + "/"}index.md`;

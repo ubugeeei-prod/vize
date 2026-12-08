@@ -64772,6 +64772,46 @@
       }
     },
     {
+      "id": "typechecker/exhausted-session-budget/every-session-route",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "exhausted_session_budget::every_session_route_reports_the_clean_cli_result_or_fails",
+      "inputs": [
+        {
+          "file": "broken.ts",
+          "path": "exhausted-session-budget/broken.ts.txt",
+          "role": "syntax-error-route",
+          "sha256": "d7cebf5313d0374fc4c489f794d144a9b78bf93f845e956878611329ef93d745"
+        },
+        {
+          "path": "exhausted-session-budget/degraded-corsa.cjs.txt",
+          "role": "cli-dies-by-signal",
+          "sha256": "1fbaf1d1802bdf85ed31cf008ca4d056643c0dcb6f9086370add94c3b5939c9e"
+        },
+        {
+          "file": "first.ts",
+          "path": "exhausted-session-budget/heavy.ts.txt",
+          "role": "relation-budget-template",
+          "sha256": "5292b5c9ed381e149faa857821198ba188b57169a9718ac99a805402fe0282d6"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "ts"
+            ],
+            "selector": "every_session_route_reports_the_clean_cli_result_or_fails; two heavy files each fit a fresh checker's relation budget, so a two-checker CLI run reports only the planted TS2322s, while one session checker exhausts its budget on the second file (TS2859). The persistent route re-checks through the CLI and reports the clean rows; the degraded route (CLI killed) and the syntax-error route fail the run."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/expect-instance-primary-11675",
       "state": "active",
       "targets": [
@@ -65143,6 +65183,51 @@
               "ts"
             ],
             "selector": "batch::type_checker::tests::recent_issues::generic_constructor_callback_props::generic_constructor_callback_props_read_the_bound_instance; an inline callback prop of an overloaded or lone generic constructor is typed from the instance its usage's other props construct, as vue-tsc's new Component(props). Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/generic-constructor-missing-props/bound-instance-props-check",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::generic_constructor_missing_props::generic_constructor_missing_props_read_the_bound_instance",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "generic-constructor-missing-props/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "generic-constructor-missing-props/App.vue.txt",
+          "sha256": "274e2a653821d39cdde83809786d7cf401415ae81f0e65b3642ab70674d080ad"
+        },
+        {
+          "file": "src/Child.vue",
+          "path": "generic-constructor-missing-props/Child.vue.txt",
+          "sha256": "cd1cb2d5cc468fa4dcfbe902c7f6e0294c2c8353d1647228300cf05eacde057c"
+        },
+        {
+          "file": "cases.json",
+          "path": "generic-constructor-missing-props/cases.json",
+          "sha256": "112d63020778f9ac97a54198a21af90d1c8f02c3b92fe564122fa1084000f476"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::generic_constructor_missing_props::generic_constructor_missing_props_read_the_bound_instance; the whole-props check of an overloaded or lone generic constructor usage reads the $props of the instance its props construct, as vue-tsc's new Component(props), so a missing prop names the bound payload and a prop that disagrees with the inferred type parameter is rejected. Input-only registration; no native parity claim."
           }
         ]
       }
@@ -68783,6 +68868,65 @@
       }
     },
     {
+      "id": "typechecker/regression/emits-binding-name",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "emits-binding-name/events.ts.txt",
+          "sha256": "526023dc6e2b0f49d90b85f11b0c3867900a89c005f4c063deac08e2bcc3c07d",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "emits-binding-name/ImportedEmits.vue.txt",
+          "sha256": "13d2e97212a3b1af186b49564f0f797ce653ecab16b7a72d26619c37b5d9b622",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "emits-binding-name/ModelEmits.vue.txt",
+          "sha256": "0f7c6b5d7159d2a444e50e44f2099645c7f1a494105b012b01dada96091b9db0",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "emits-binding-name/WidenedEmits.vue.txt",
+          "sha256": "3ff19dc8d59e2b53abc484de4e1f198dbe2d65343d405da1f29bf9744f755616",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "emits-binding-name/ValueEmits.vue.txt",
+          "sha256": "ab76c9085a1b6fc0b607467d2145b4023fd9b446b1e386cee9278d65ddf9b146",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "emits-binding-name/GenericEmits.vue.txt",
+          "sha256": "9dc2cd820074330b0e60dfcf8e1637fc3b30d0399af09679919f6b3d72e78d30",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "emits-binding-name/App.vue.txt",
+          "sha256": "c37e727a8a833bdd9c77d82dbe051309c0ed03371e97d41f49fecde90e05cf2a",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::emits_binding_name::an_emits_binding_is_the_contract_only_while_define_emits_names_it; an imported Emits type, an authored Emits beside a model, an intersected Emits interface, an unrelated Emits value import and a generic Emits alias, pinned and physically consumed; expected rows are vue-tsc 3.3.14's seven listener payload errors. Input-only registration, no diagnostic pack."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/escaped-reserved-binding-11769",
       "state": "active",
       "targets": [
@@ -69193,6 +69337,50 @@
       }
     },
     {
+      "id": "typechecker/regression/generic-component-contextual-function-props",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "generic-component-contextual-function-props/sort.ts.txt",
+          "sha256": "abd64307f4cbaafaab31be6004c1beba19081fb1f3db83caf71ef2746088c6a5",
+          "role": "issue-authored-reproduction"
+        },
+        {
+          "path": "generic-component-contextual-function-props/DataTable.vue.txt",
+          "sha256": "16ab953bcdfd45c25edcbc4b00f2572c69b51dcef56c85763bdbba49e314544e",
+          "role": "issue-authored-reproduction"
+        },
+        {
+          "path": "generic-component-contextual-function-props/App.vue.txt",
+          "sha256": "d40384866548a5b6580c858fb4fca6f1c38970007d39571fbca7e23e9ee5eb8e",
+          "role": "issue-authored-reproduction"
+        },
+        {
+          "path": "generic-component-contextual-function-props/Negative.vue.txt",
+          "sha256": "fd5f6b930b7d5f593d38b0c7fba299447234977d9a8d5560ba4df1f241f7db4e",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "generic_component_instantiates_a_generic_function_prop_from_its_context: issue 14553 generic sort prop keeps the rows' element type, and a vue-tsc 3.4.1 negative slot member."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/generic-component-defaulted-function-props",
       "state": "active",
       "targets": [
@@ -69344,6 +69532,60 @@
               "ts"
             ],
             "selector": "generic_library_children::checked_unknown_props_reach_generic_library_children; exact #11628 library, SFC and strict/open configs are consumed by the batch regression, including file-comment opt-in. Input-only registration, no native diagnostic pack."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/regression/generic-model-writeback-14523",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "generic-model-writeback-14523/App.vue.txt",
+          "role": "regression-reproduction",
+          "sha256": "89554472fdde100460151b639df0a3ab8b8adf1f6f1ffec9d94c6d8bd40f1e56"
+        },
+        {
+          "path": "generic-model-writeback-14523/Comp.vue.txt",
+          "role": "regression-reproduction",
+          "sha256": "454f2eb6dd7cd8dbcfc10d249331db78fca2a728b03e3d3f1cc306da7e738202"
+        },
+        {
+          "path": "generic-model-writeback-14523/README.md",
+          "role": "regression-reproduction",
+          "sha256": "6064a4de5e5da4f2500aff3f3c662a9cf0d698a1e371411ce8ecf10492f2e448"
+        },
+        {
+          "path": "generic-model-writeback-14523/emits.ts.txt",
+          "role": "regression-reproduction",
+          "sha256": "351e62e186cc992852a9292b88f490120f00f68f220ca8213ef04554efd90874"
+        },
+        {
+          "path": "generic-model-writeback-14523/expected.json",
+          "role": "regression-reproduction",
+          "sha256": "132444c0b64aa30b4f16c74243900ba919fd1b9915f0b87a28e4f46e9eeb6c85"
+        },
+        {
+          "path": "generic-model-writeback-14523/tsconfig.json",
+          "role": "regression-reproduction",
+          "sha256": "09be89cafc9c5162660db2fa77991d00b226ce37b3208546e8ae09d276e74083"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "canon-generic-model-writeback.test.ts: exact mapped diagnostic identities against vue-tsc for inferred/defaulted/widened model payloads; authored inputs, no diagnostic pack"
           }
         ]
       }
@@ -75695,7 +75937,62 @@
               "html-template",
               "ts"
             ],
-            "selector": "batch::type_checker::tests::recent_issues::vapor_component_type::vapor_sfc_default_export_is_a_vapor_component; a <script setup vapor> SFC exports the functional component signature vue-tsc 3.3.14 emits for it (language-core reads the vapor attribute as a bare generic), so createVaporApp and VaporComponent accept it with or without props and emits, and a VDOM template still checks its props. A required defineSlots slot and a VDOM SFC stay rejected at the positions vue-tsc reports. Input-only registration; no native parity claim."
+            "selector": "batch::type_checker::tests::recent_issues::vapor_component_type::vapor_sfc_default_export_is_a_vapor_component; a <script setup vapor> SFC exports the functional component signature vue-tsc 3.3.14 emits for it (language-core reads the vapor attribute as a bare generic), so createVaporApp and VaporComponent accept it with or without props, emits and required defineSlots slots, and a VDOM template still checks its props. A VDOM SFC stays rejected at the position vue-tsc reports. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/vapor-sfc-required-slot-component/required-slot-component",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::vapor_component_type::vapor_sfc_with_a_required_slot_is_a_component",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "vapor-sfc-required-slot-component/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/Shell.vue",
+          "path": "vapor-sfc-required-slot-component/Shell.vue.txt",
+          "sha256": "b6ef038fa142d463792964bbc6423d661c3cf8be306a5299f2f546210a903a41"
+        },
+        {
+          "file": "src/Optional.vue",
+          "path": "vapor-sfc-required-slot-component/Optional.vue.txt",
+          "sha256": "129b91d4db96c909684ea17b0a86ef69b2dc5459362242c386232a45b1aabff1"
+        },
+        {
+          "file": "src/Labeled.vue",
+          "path": "vapor-sfc-required-slot-component/Labeled.vue.txt",
+          "sha256": "77f7e602ba0db8f0c25982149dfc07084d7d2ee4764664f4108c1109919b22b6"
+        },
+        {
+          "file": "src/Parent.vue",
+          "path": "vapor-sfc-required-slot-component/Parent.vue.txt",
+          "sha256": "5f9bbea9321999e9f098b3b234e5670cc93a158a4aaf833e7b6a620bbb2ebcf4"
+        },
+        {
+          "file": "src/main.ts",
+          "path": "vapor-sfc-required-slot-component/main.ts.txt",
+          "sha256": "0e208fa936c726f21936197156bb0b3db42ce1549f62f7af00c4c20aa3b27340"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::vapor_component_type::vapor_sfc_with_a_required_slot_is_a_component; a <script setup vapor> SFC whose defineSlots declares a required slot stays assignable to Component, h and createVaporApp, as before 0.815.0: the attrs-only context fallback accepts Vue's index-signature InternalSlots and StaticSlots, while the retained __ctx keeps slot and emit inference. vue-tsc 3.4.1 rejects these three (TS2322/TS2769/TS2345); Vize deliberately accepts them. Props stay checked in templates and through Parameters<typeof C>[0], and InstanceType<typeof C> stays TS2344 as in vue-tsc because a Vapor SFC exports a function. Input-only registration; no native parity claim."
           }
         ]
       }
@@ -84865,6 +85162,122 @@
         {
           "path": "tests/_fixtures/byte-custody/crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics.rs",
           "sha256": "603e0c54b1d49f71e0216f8b7e02fd4f641897ff6f6d27cf1e903d0fde7262e4"
+        }
+      ]
+    }
+  ],
+  "projectLifetimeCases": [
+    {
+      "id": "typechecker/protocol/native-project-lifetime-14549",
+      "state": "active",
+      "adapter": "owned-native-project-lifetime-v1",
+      "targets": [
+        "native-compiler-diagnostics"
+      ],
+      "qualificationCredit": false,
+      "sources": [
+        {
+          "path": "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics.rs",
+          "before": "3f894e94bd99869fae63e5ab9d434adf299818648b9c54ba945bd4351e50933c",
+          "after": "aaed576342496a93c8f893b71fff6fe3e6d2ee57be570bd8596869cfeda2b103"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics/project_handle.rs",
+          "before": null,
+          "after": "10a320dea478b488bd14ce95786c4579f2820d57fb971554ae3d5142732c2a4d"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source.rs",
+          "before": "373e9dc56413c16938efe8271b71467dbd5b47384bf1ead8f893a17dfbda4c1e",
+          "after": "de8b6fdc1b3243b22ea42f8df463a6d1d68dfc119a4a94a2a0c9f82a40bc787f"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol.rs",
+          "before": "0abff72be922cf0cf14bbd013ad64c4364feac184571d1743e0c0ed2afd4addf",
+          "after": "52e1ed0f65d9d29c6c5f3d30858f24a44c6f5ebeb95444810130f61c06ecfa26"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol9.rs",
+          "before": "b709f334ca25aa503778f7d5fb4bdfb7859d064813599b69314401e3ff546e73",
+          "after": "c713ba232e4b97b71d6e3b107fe18d9445ae46c2635007795300f8cd00d70985"
+        }
+      ],
+      "inputs": [
+        {
+          "path": "tests/_fixtures/differential/typechecker/native-project-lifetime-14549/input.json",
+          "sha256": "1ca9fc8a846fd84a6fb4b47ca7c49b45aa0aa3ece685643e30d5d67df893ce45"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/native-project-lifetime-14549/protocol9-rc.bin",
+          "sha256": "7eff80429ba7d4b660668c1c68787dbe301506bb80827092574515b6eeb0d96b"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/native-project-lifetime-14549/protocol9-rc.json",
+          "sha256": "b30246c455714c85bb2b081fd120d10863b4af646c08fe1f91a3145c84628177"
+        }
+      ],
+      "tests": [
+        {
+          "path": "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics/project_handle/wire_tests.rs",
+          "sha256": "5d8ffd9c9c58c842df4149df37b8b41126db910878a27917b27a2d884ad4d7c5",
+          "selector": "lsp_client::initial_diagnostics::native_diagnostics::project_handle::wire_tests::numeric_lifetime_retry_preserves_owned_source_kinds_and_rejects_foreign_metadata",
+          "input": "native-project-lifetime-14549/input.json"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics/project_handle/native_tests.rs",
+          "sha256": "54968898ef6840375f0f964cf7b49f8b7b537127bd73678db7bbfdb9f7ad088e",
+          "selector": "lsp_client::initial_diagnostics::native_diagnostics::project_handle::native_tests::official_sdk_reports_error_repair_and_scoped_neighbor_with_the_same_owned_snapshot",
+          "input": "native-project-lifetime-14549/input.json"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics/project_handle/root_text_tests.rs",
+          "sha256": "74b76821578361e6eadb37a1ac5c75ccdde7b7591fe060d9c0da441db53f0b48",
+          "selector": "lsp_client::initial_diagnostics::native_diagnostics::project_handle::root_text_tests::rc_native_text_requires_its_proven_abi_and_retains_all_root_bounds",
+          "input": "native-project-lifetime-14549/protocol9-rc"
+        }
+      ],
+      "producers": [
+        {
+          "path": "tools/ci/workflows/05-native-project-handles/workflow.pkl",
+          "sha256": "6fa86f7399b1c0857c5d69ffa637bb63ded9a001ac5a336e915f6037ea9d6d93"
+        },
+        {
+          "path": ".github/workflows/05-native-project-handles.yml",
+          "sha256": "a16e996634521fb1689da7ece607b8fd69732cfd0dc6be053c455175dd0ab970"
+        },
+        {
+          "path": "tools/ci/workflows/05-native-project-handles/scripts/native-sdk.ts",
+          "sha256": "b50d9bdbce3560194685b809848da8d60d7ff1fd33c1f88009cb1fa275e0b589"
+        },
+        {
+          "path": "tools/ci/workflows/05-native-project-handles/scripts/windows-consumer.ts",
+          "sha256": "ba200d88f931203bdb4acc3766992930b6bcf5b3360f7bbbaff5ffafd0ecb393"
+        }
+      ],
+      "unchanged": [
+        {
+          "path": "crates/vize_canon/src/lsp_client/initial_diagnostics/diagnostic_response.rs",
+          "sha256": "a6e466261f9df2c9b79eae3c4558615849a4b06565a4e81c01107eab973fb7f1"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/initial_diagnostics/read_view.rs",
+          "sha256": "a99dcc4c81694007498af5c3fb3759cb12c7d567be10ef159b24d327a571c70e"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta.rs",
+          "sha256": "c75ef79c388eb5aee6c93115150196c42aecb75d638ead10dab1a1b94872ca61"
+        },
+        {
+          "path": "crates/vize_canon/src/lsp_client/session/capabilities.rs",
+          "sha256": "7f2ef7ceddc5ddc3137137629d15afbc8fdf576ce19b1fbae2ded86f893bbfcb"
+        },
+        {
+          "path": ".github/workflows/05-native-diagnostic-dto.yml",
+          "sha256": "6742b93bd3a0a219f480aaa750b2eb3117cd96bccc30878d3f5e020178850acf"
+        },
+        {
+          "path": "tests/_fixtures/differential/typechecker/snapshot-source-text/protocol7-unicode.json",
+          "sha256": "b257d1f65a3403212ea39e105706f54be217167cdc080b9abcd07de67b083e34"
         }
       ]
     }

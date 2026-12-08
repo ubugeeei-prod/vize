@@ -511,6 +511,7 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
     env: { VIZE_TEST_REQUIRE_TSGO: "1" },
     commands: [
       "test -p vize_canon --lib batch::materialize_fs::",
+      "test -p vize_canon --lib corsa_bridge::vue_dependencies_alias::context::cache::fingerprint::tests::",
       "test -p vize_patina --lib linter::corsa_session::paths",
       "test -p vize --test integration -- --exact check_removed_node_modules_package_cli::removing_a_package_between_checks_drops_its_stale_mirror_link lint_solution_tsconfig_cli::included_declarations_and_unimported_module_augmentations_join_the_lint_program lint_solution_tsconfig_cli::alias_augmentations_and_referencing_ambient_declarations_join_the_lint_program",
       "test -p vize_l2 --features router-project-queries --test router_project_queries",

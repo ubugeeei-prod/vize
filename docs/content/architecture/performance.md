@@ -16,9 +16,9 @@ One committed artifact supplies the README and every locale. File counts are sta
 
 | Runner                                   | Measured                 | Runs | Warmups |
 | ---------------------------------------- | ------------------------ | ---- | ------- |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-02T06:51:16.091Z | 3    | 1       |
+| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-07T11:12:50.137Z | 5    | 1       |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47804899213) · [f69a5d5a14e2](https://github.com/ubugeeei-prod/vize/commit/f69a5d5a14e232e424ed53f7dfe470403a3ccbda) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
 The local linter, formatter and implementation profiles below are historical measurements, not results from this snapshot. Their recorded workstation is a MacBook Pro M2 Max (12 cores, 96 GB RAM), macOS 15.3.2, Node v24.14.0, Vite v8.0.0 and Vue v3.6.0-beta.10.
 
@@ -28,36 +28,141 @@ Files: **15,000** (61,516,500 bytes).
 
 |               | @vue/compiler-sfc | Vize    | Speedup   |
 | ------------- | ----------------- | ------- | --------- |
-| 1T            | 15.78s            | 3.22s   | **4.9x**  |
-| workers / max | 6.00s             | 340.4ms | **17.6x** |
-| 1T / max      | 15.78s            | 340.4ms | **46.3x** |
+| 1T            | 15.87s            | 3.30s   | **4.8x**  |
+| workers / max | 5.70s             | 350.1ms | **16.3x** |
+| 1T / max      | 15.87s            | 350.1ms | **45.3x** |
 
 [Full methodology and evidence](./performance-blacksmith.md)
 
 <details class="benchmark-provenance">
 <summary>Tool versions and binary checksums</summary>
 
-| Tool                     | Version                                                                                       | Binary SHA-256                                                                |
-| ------------------------ | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Vize                     | <code>vize 0.474.0-dev</code>                                                                 | <code>49dfbcda9705f9ae9d07641465a7643b9de0c509e5984d1e1c72aa4aa30d9344</code> |
-| tsgo                     | <code>Version 7.0.2</code>                                                                    | <code>4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4</code> |
-| vue-tsc                  | <code>Version 6.0.3</code>                                                                    | <code>7f45490a56e078689e0b4ff8879f109c26c41964fe4ec25850dc2e78acc84e3c</code> |
-| verter-tsc               | <code>verter-tsc 0.0.1-beta.7</code>                                                          | <code>4b739e86911e95c30f248b9c49bbdabd8fef44a633cf56d4031c10b370bf706c</code> |
-| Golar                    | <code>Golar version 0.1.11</code>                                                             | <code>a3c2ad9bd238c0d131b2f46826cdf50a819a25d2d9983bc9795f095112d535b7</code> |
-| TypeScript (mapper host) | <code>Version 7.1.0-beta</code>                                                               | <code>2219f428a7e55aaf1f7ad85b9b0f0cf5078aeb76ccc9a7c6036c92d48f492ffd</code> |
-| tsrs                     | <code>Version 7.1.0-beta (tsrs 0.20.1-ts7.1.0-beta, microsoft/TypeScript@3e9236361fa9)</code> | <code>9d7f26b2c80d4e45576f6e783675c5f624b055a15f94cb4089b9e9cc529722f3</code> |
-| @vue/content-mapper      | <code>4.0.0-alpha.3</code>                                                                    | n/a                                                                           |
-| TypeScript (vue-tsc)     | n/a                                                                                           | n/a                                                                           |
-| Vue                      | <code>3.6.0-beta.10</code>                                                                    | n/a                                                                           |
-| ESLint                   | <code>v10.4.1</code>                                                                          | <code>41dd060d45aca4a2144b94862e21e285bbb726b19e61db7a03c5b2e0b67973cc</code> |
-| Prettier                 | <code>3.9.10</code>                                                                           | <code>76c9f9e82a68d0d4329e63823ee814192de154d6f0a6440b0c7df6c30c3ee816</code> |
-| Node.js                  | <code>v24.14.0</code>                                                                         | n/a                                                                           |
+| Tool                     | Version                                                                            | Binary SHA-256                                                                |
+| ------------------------ | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Vize                     | <code>vize 0.474.0-dev</code>                                                      | <code>29e2b3cd5eb67ae32c0ba40d03a38dfea36f807cefd039259669fa594181a0ed</code> |
+| tsgo                     | <code>Version 7.0.2</code>                                                         | <code>4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4</code> |
+| vue-tsc                  | <code>Version 6.0.3</code>                                                         | <code>8abac3bc0ab3cec75fe48dcb893d4afb0906a76447e52fceb9294309a9d35dba</code> |
+| verter-tsc               | <code>verter-tsc 0.0.1-beta.7</code>                                               | <code>4b739e86911e95c30f248b9c49bbdabd8fef44a633cf56d4031c10b370bf706c</code> |
+| Golar                    | <code>Golar version 0.1.11</code>                                                  | <code>a3c2ad9bd238c0d131b2f46826cdf50a819a25d2d9983bc9795f095112d535b7</code> |
+| TypeScript (mapper host) | <code>Version 7.1.1-rc</code>                                                      | <code>2219f428a7e55aaf1f7ad85b9b0f0cf5078aeb76ccc9a7c6036c92d48f492ffd</code> |
+| tsrs                     | <code>Version 7.1.1-rc (tsrs 7.1.0-rc.1, microsoft/TypeScript@752806420946)</code> | <code>9d7f26b2c80d4e45576f6e783675c5f624b055a15f94cb4089b9e9cc529722f3</code> |
+| @vue/content-mapper      | <code>4.0.0-alpha.8</code>                                                         | n/a                                                                           |
+| TypeScript (vue-tsc)     | <code>6.0.3</code>                                                                 | n/a                                                                           |
+| Vue                      | <code>3.6.0-beta.10</code>                                                         | n/a                                                                           |
+| ESLint                   | <code>v10.4.1</code>                                                               | <code>41dd060d45aca4a2144b94862e21e285bbb726b19e61db7a03c5b2e0b67973cc</code> |
+| Prettier                 | <code>3.9.10</code>                                                                | <code>76c9f9e82a68d0d4329e63823ee814192de154d6f0a6440b0c7df6c30c3ee816</code> |
+| Node.js                  | <code>v24.14.0</code>                                                              | n/a                                                                           |
 
 Backend: native TypeScript engine ready at <code>/home/runner/&#95;work/vize/vize/node&#95;modules/@typescript/typescript-linux-x64/lib/tsc</code>. Planted-diagnostic gating for the type-check rows lives in tools/benchmarks/scripts/check-gate.mjs (.github/workflows/03-check-gate.yml).
 
 </details>
 
 <!-- benchmark:environment:end -->
+
+<!-- benchmark:directory-costs:start -->
+
+## Type imports in large Linux directories
+
+**A complete type world resolving eight type imports among 10,000 padding siblings uses 95.9% less CPU.** Two independent Blacksmith jobs compare the full world and props resolution. CLI controls and dense-probe increases remain below.
+
+In measured source revision [`030807d5`](https://github.com/ubugeeei-prod/vize/commit/030807d5fbe76b6d190a598161ea50f72e2d8ce7), Linux answers the first four probes directly. On the fifth, a directory metadata size above 256 KiB defers listing until probe 65. Size is a cost hint, affected by long names and deletion history; it never proves entry counts or file existence. Dense walks still use the existing 4,096-entry index limit. Links, misses and late-created files retain their direct fallbacks.
+
+Every world measurement completes `resolve_descriptor_type_world` and props resolution. Twenty complete world/property packets match across revisions and trials. Each sample creates and drops 50 fresh worlds or snapshots. Padding counts exclude ten fixture files. The 2,000-padding layout uses 128-byte names; other padding names use 11 bytes.
+
+|    Padding siblings | Type world         |   CPU µs: job 1 |           Job 2 | Paired change |
+| ------------------: | ------------------ | --------------: | --------------: | ------------: |
+|                  16 | eight-type-imports |   38.36 → 39.34 |   37.86 → 37.61 |   −0.7%…+1.2% |
+|                  16 | inline             |     4.06 → 4.11 |     4.05 → 4.01 |   −0.9%…+1.1% |
+|                  16 | one-type-import    |     7.33 → 7.43 |     7.24 → 7.15 |   −0.7%…−0.3% |
+|                  16 | value-import       |     5.18 → 5.31 |     5.12 → 5.13 |   +0.7%…+1.0% |
+|                 256 | eight-type-imports |   79.96 → 81.24 |   78.50 → 78.48 |   −0.1%…+1.4% |
+|                 256 | inline             |     4.04 → 4.11 |     4.01 → 3.95 |   −0.1%…+1.2% |
+|                 256 | one-type-import    |     7.34 → 7.50 |     7.25 → 7.13 |   +0.1%…+2.0% |
+|                 256 | value-import       |     5.20 → 5.32 |     5.13 → 5.11 |   +1.9%…+2.3% |
+| 2,000 / 128 B names | eight-type-imports |  723.37 → 35.41 |  712.34 → 34.43 |        −95.1% |
+| 2,000 / 128 B names | inline             |     4.15 → 4.09 |     3.97 → 3.97 |   −1.4%…+0.3% |
+| 2,000 / 128 B names | one-type-import    |     7.67 → 7.53 |     7.29 → 7.27 |   −1.9%…−0.2% |
+| 2,000 / 128 B names | value-import       |     5.37 → 5.28 |     5.11 → 5.13 |   −0.6%…+1.7% |
+|               4,096 | eight-type-imports | 794.16 → 786.10 | 745.58 → 739.53 |         −0.8% |
+|               4,096 | inline             |     4.11 → 4.06 |     3.96 → 3.96 |   −0.6%…+0.1% |
+|               4,096 | one-type-import    |     7.70 → 7.58 |     7.39 → 7.38 |   −1.8%…−0.1% |
+|               4,096 | value-import       |     5.41 → 5.31 |     5.17 → 5.18 |   −1.0%…+0.1% |
+|              10,000 | eight-type-imports |  908.09 → 37.35 |  881.19 → 35.93 |        −95.9% |
+|              10,000 | inline             |     4.06 → 4.12 |     3.98 → 3.96 |   +0.2%…+3.0% |
+|              10,000 | one-type-import    |     7.57 → 7.73 |     7.32 → 7.33 |   +0.2%…+2.0% |
+|              10,000 | value-import       |     5.28 → 5.32 |     5.16 → 5.23 |   +1.2%…+1.3% |
+
+The metadata lookup and direct probes before indexing add cost. Both default and request snapshots sweep 1, 4, 5, 32, 64, 65, 256 and 2,048 probes. The five largest increases below are ranked by the higher job CPU ratio. All 100 cohorts and every pair remain in the JSON.
+
+| Largest direct-probe increases             |   CPU µs: job 1 |           Job 2 | Paired change |
+| ------------------------------------------ | --------------: | --------------: | ------------: |
+| 2,000 / 128 B names / request / 65 probes  | 707.23 → 769.32 | 686.79 → 748.22 |   +8.3%…+8.8% |
+| 2,000 / 128 B names / request / 256 probes | 757.21 → 815.69 | 740.07 → 799.19 |   +8.0%…+8.1% |
+| 4,096 / default / 1 probes                 |     0.67 → 0.72 |     0.66 → 0.67 |   +2.4%…+7.2% |
+| 256 / request / 1 probes                   |     1.08 → 1.14 |     1.07 → 1.10 |   +2.3%…+5.5% |
+| 16 / default / 5 probes                    |     7.59 → 7.92 |     7.51 → 7.84 |   +3.9%…+5.3% |
+
+CLI controls start fresh standalone Rust processes on a warm filesystem, sharing absolute inputs and matching all stdout/stderr. They verify the selected SFC or every diagnostic in 1,000/10,000-file batches, including planted first/last-file warnings. Six alternating pairs follow one warmup pair. The function improvement does not establish a whole-CLI or whole-LSP speedup.
+
+| CLI control            | Job | CPU ms: base → head | Wall ms: base → head | RSS MiB: base → head | Paired CPU change |
+| ---------------------- | --: | ------------------: | -------------------: | -------------------: | ----------------: |
+| flat-1000              |   1 |       40.67 → 41.67 |        40.76 → 41.77 |        34.00 → 33.75 |             +1.2% |
+| flat-10000             |   1 |     383.49 → 376.72 |      384.05 → 377.18 |        82.38 → 82.25 |             −1.6% |
+| single-large-directory |   1 |         2.96 → 3.33 |          3.02 → 3.38 |        26.63 → 26.75 |             +5.4% |
+| flat-1000              |   2 |       40.23 → 39.99 |        40.33 → 40.08 |        34.00 → 34.00 |             −1.0% |
+| flat-10000             |   2 |     375.69 → 369.66 |      376.23 → 370.15 |        82.13 → 82.13 |             −1.9% |
+| single-large-directory |   2 |         3.35 → 3.31 |          3.40 → 3.37 |        26.50 → 26.50 |             −3.1% |
+
+Normal timings use Linux x64, Rust 1.100.0, optimized ci-opt, CPU 0, one Rayon worker, identical dependencies/inputs, separate Cargo targets and no profiling features. Functions use thread CPU; CLI uses calibrated wait4 user+system CPU. Each of three pairs contains five samples. Absolute values are medians of pair medians; ratios are medians of pair ratios. Jobs are not pooled; figure dots and ranges are not confidence intervals. Directory cells remain 80 bytes on both sides, without an added cache field.
+
+A separate instrumented job completes 50 identical worlds: getdents64 falls from 250 calls to 0. Increased direct-probe statx calls remain in the JSON. VM PMU counters fail calibration against known CPU work, so cycles, instructions and cache misses support no speed claim. Traced time is excluded from normal timings.
+
+[Normal timings and raw data](https://github.com/ubugeeei-prod/vize/actions/runs/47659393752) · [Syscalls and PMU calibration](https://github.com/ubugeeei-prod/vize/actions/runs/47659437996) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/linux-directory-costs.json) · [Immutable driver](https://github.com/ubugeeei-prod/vize/blob/e7ee7d90b510642c46331df4bf732c1202d93159/tools/ci/workflows/03-xray-runtime-calibration/scripts/directory-pair.py) · [PR #14537](https://github.com/ubugeeei-prod/vize/pull/14537). Timing artifacts retain 30 days; traces retain 90 days. All prototype campaigns are also identified in the record.
+
+[All build and lint controls from the published CLI comparison](../guide/standalone-cli-directory-performance.md).
+
+<!-- benchmark:directory-costs:end -->
+
+<!-- benchmark:directory-worlds:start -->
+
+## Linux directory probes
+
+**Linting one SFC selected from a 10,000-file directory uses 21.2–22.4% less CPU.** Two Blacksmith jobs compare source builds with identical inputs and complete diagnostic output. The 1,000-file batch varies from −2.7% to +1.3%; these results do not establish a whole-batch or whole-LSP speedup.
+
+Linux type worlds answer their first four probes directly, then build a directory index when needed. A sparse world can finish without enumerating unrelated siblings. Canonical paths, symlinks and files created after indexing retain their existing fallbacks.
+
+| CLI lint                 | Paired CPU change: job 1 |  Job 2 |
+| ------------------------ | -----------------------: | -----: |
+| CLI · one SFC, 10k files |                   −21.2% | −22.4% |
+| CLI · 1,000 SFCs         |                    −2.7% |  +1.3% |
+| CLI · 10,000 SFCs        |                    −1.0% |  −1.6% |
+
+The actual function region completes `resolve_descriptor_type_world` and property resolution, constructing and dropping 50 fresh worlds per sample. Complete world and property packets match in all 12 input cohorts. Each job has three alternating process pairs and five samples per pair. Absolute CPU below is the median of pair medians; percentage change is the median of paired ratios.
+
+| Padding siblings | Type world         |   CPU µs: job 1 |   CPU µs: job 2 | Paired CPU change |
+| ---------------: | ------------------ | --------------: | --------------: | ----------------: |
+|               16 | eight-type-imports |   36.95 → 39.08 |   36.92 → 38.73 |        +4.9…+5.5% |
+|               16 | inline             |     8.57 → 4.04 |     8.60 → 4.01 |      −53.7…−52.8% |
+|               16 | one-type-import    |    11.61 → 7.36 |    11.61 → 7.27 |      −37.8…−36.9% |
+|               16 | value-import       |     9.35 → 5.19 |     9.41 → 5.12 |      −45.6…−44.5% |
+|              256 | eight-type-imports |   77.54 → 80.05 |   76.88 → 78.08 |        +1.8…+3.6% |
+|              256 | inline             |    48.31 → 3.99 |    47.72 → 3.95 |      −91.7…−91.7% |
+|              256 | one-type-import    |    51.59 → 7.34 |    50.95 → 7.23 |      −85.8…−85.8% |
+|              256 | value-import       |    48.95 → 5.17 |    48.61 → 5.08 |      −89.6…−89.4% |
+|           10,000 | eight-type-imports | 898.32 → 895.23 | 893.92 → 886.66 |        −0.8…−0.5% |
+|           10,000 | inline             |   867.14 → 3.99 |   859.77 → 3.99 |      −99.5…−99.5% |
+|           10,000 | one-type-import    |   868.98 → 7.30 |   863.16 → 7.30 |      −99.2…−99.2% |
+|           10,000 | value-import       |   868.39 → 5.21 |   860.61 → 5.14 |      −99.4…−99.4% |
+
+Padding counts exclude ten fixed fixture files. Eight imported types in the small directory cost 4.9–5.5% more CPU; with 256 padding files they cost 1.8–3.6% more. Direct bursts that reach the fifth probe also retain the cost of four initial probes before indexing. All 36 function cohorts, including held-snapshot controls, remain in the JSON record.
+
+Conditions: Linux x64, glibc 2.39, AMD EPYC, Rust 1.100.0, optimized `ci-opt`, CPU 0, one Rayon worker, identical dependencies and inputs, separate Cargo targets, and no profiling features. Functions use thread CPU; the calibrated CLI observer uses `wait4` user+system CPU. Every CLI observation starts a new process on a warm filesystem. Six alternating pairs follow one explicitly excluded warmup pair. Full stdout/stderr matches across versions and trials; every batch file and planted warnings in its first and last file are checked.
+
+Jobs are not pooled and ranges are not confidence intervals. This is a source comparison, not a published-binary or whole-LSP benchmark. The JSON retains every pair, CLI elapsed time and peak child RSS, source/image/input identities, and complete artifact hashes.
+
+[Measurement run and raw artifacts](https://github.com/ubugeeei-prod/vize/actions/runs/47643552995) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/linux-directory-worlds.json) · [Immutable driver](https://github.com/ubugeeei-prod/vize/blob/987174b3087cc44bd651e0d31984fe7be9b7c580/tools/ci/workflows/03-xray-runtime-calibration/scripts/directory-pair.py) · [PR #14530](https://github.com/ubugeeei-prod/vize/pull/14530). Artifacts are retained for 30 days. Earlier runs stopped on harness warning assumptions and remain identified in the record.
+
+<!-- benchmark:directory-worlds:end -->
 
 ## Why Rust?
 
@@ -281,18 +386,14 @@ One committed artifact supplies the README and every locale. File counts are sta
 
 | Runner                                   | Measured                 | Runs | Warmups |
 | ---------------------------------------- | ------------------------ | ---- | ------- |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-02T06:51:16.091Z | 3    | 1       |
+| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-07T11:12:50.137Z | 5    | 1       |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47804899213) · [f69a5d5a14e2](https://github.com/ubugeeei-prod/vize/commit/f69a5d5a14e232e424ed53f7dfe470403a3ccbda) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
-| Surface              | Files | Existing tool | Existing median | Vize 1T | Vize max | Speedup                                                    |
-| -------------------- | ----- | ------------- | --------------- | ------- | -------- | ---------------------------------------------------------- |
-| Type check           | 500   | vue-tsc       | 7.20s           | 626.6ms | 498.5ms  | Diagnostic mismatch; not comparable (450 vs 0 diagnostics) |
-| Large SFC type check | 1     | vue-tsc       | 2.75s           | 422.6ms | 429.1ms  | **6.4x**                                                   |
-
-**Type check: Diagnostic mismatch; not comparable.** Counts below are diagnostics / exit status. Timings are retained as observations; no speedup or engine ranking is published because these rows checked different diagnostic results, including within the same engine. Passing planted-error tests does not establish equivalent checking.
-
-vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+check): 450 / 1; Vize check (1T): 0 / 0; Vize check (max): 0 / 0; Vize check (--checkers 4): 0 / 0; Vize check (--checkers 8): 0 / 0; Vize check (--checkers 16): 0 / 0; Vize check (--checkers 32): 0 / 0; tsc + Vize mapper: 0 / 0; tsc + Vize mapper (--checkers 4): 0 / 0; tsc + Vize mapper (--checkers 8): 0 / 0; tsc + Vize mapper (--checkers 16): 0 / 0; tsc + Vize mapper (--checkers 32): 0 / 0; tsc + Vue mapper: 450 / 2; tsc + Vue mapper (--checkers 4): 450 / 2; tsc + Vue mapper (--checkers 8): 450 / 2; tsc + Vue mapper (--checkers 16): 450 / 2; tsc + Vue mapper (--checkers 32): 450 / 2; tsrs + Vize mapper: 0 / 0; tsrs + Vize mapper (--fast): 0 / 0; tsrs + Vue mapper: 450 / 2; tsrs + Vue mapper (--fast): 450 / 2.
+| Surface              | Files  | Existing tool | Existing median | Vize 1T | Vize max | Speedup   |
+| -------------------- | ------ | ------------- | --------------- | ------- | -------- | --------- |
+| Type check           | 15,000 | vue-tsc       | 259.76s         | 12.56s  | 7.26s    | **35.8x** |
+| Large SFC type check | 1      | vue-tsc       | 2.83s           | 426.0ms | 424.1ms  | **6.7x**  |
 
 Type-check ratios compare Vize with vue-tsc, the type checker Vue projects run today. vue-tsc drives the JavaScript TypeScript compiler while Vize drives native tsgo, so the ratio covers the whole toolchain rather than the Vue layer alone; the per-engine-class tables in the full snapshot rank same-engine tools against each other to isolate that layer. Each timed invocation passes diagnostic-work validation. Diagnostic coverage differs between tools; these ratios do not prove accuracy parity or a performance improvement over an earlier Vize version. Rejected comparators have no published timing or rank.
 
@@ -339,25 +440,31 @@ One committed artifact supplies the README and every locale. File counts are sta
 
 | Runner                                   | Measured                 | Runs | Warmups |
 | ---------------------------------------- | ------------------------ | ---- | ------- |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-02T06:51:16.091Z | 3    | 1       |
+| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-07T11:12:50.137Z | 5    | 1       |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47804899213) · [f69a5d5a14e2](https://github.com/ubugeeei-prod/vize/commit/f69a5d5a14e232e424ed53f7dfe470403a3ccbda) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
-Files: **1,000**.
+Files: **5,000**.
 
 |                                                 | @vitejs/plugin-vue | @vizejs/vite-plugin | Speedup  |
 | ----------------------------------------------- | ------------------ | ------------------- | -------- |
-| Vite build                                      | 1.27s              | 473.3ms             | **2.7x** |
-| Vite dev: server start                          | 115.4ms            | 101.6ms             | 1.1x     |
-| Vite dev: first load, client                    | 879.4ms            | 438.2ms             | 2.0x     |
-| Vite dev: first load, ssr                       | 619.1ms            | 317.4ms             | 2.0x     |
-| Vite dev: component edit, hot-update hooks      | 6.5ms              | 33.3ms              | 0.20x    |
-| Vite dev: component edit served, client + ssr   | 4.3ms              | 2.7ms               | 1.6x     |
-| Vite dev: shared type edit, hot-update hooks    | 3.5ms              | 26.0ms              | 0.14x    |
-| Vite dev: shared type edit served, client + ssr | 977.7ms            | 444.9ms             | 2.2x     |
+| Vite build                                      | 6.79s              | 3.16s               | **2.1x** |
+| Vite dev: server start                          | 98.9ms             | 110.8ms             | 0.89x    |
+| Vite dev: first load, client                    | 893.4ms            | 466.4ms             | 1.9x     |
+| Vite dev: first load, ssr                       | 609.6ms            | 317.7ms             | 1.9x     |
+| Vite dev: component edit, hot-update hooks      | 6.3ms              | 24.3ms              | 0.26x    |
+| Vite dev: component edit served, client + ssr   | 4.1ms              | 2.4ms               | 1.7x     |
+| Vite dev: shared type edit, hot-update hooks    | 3.5ms              | 25.5ms              | 0.14x    |
+| Vite dev: shared type edit served, client + ssr | 997.6ms            | 447.2ms             | 2.2x     |
 
 [Full methodology and evidence](./performance-blacksmith.md)
 
 <!-- benchmark:vite:end -->
 
 The figure published here until then — `957ms` / `479ms` / `2.0x` — came from `tools/benchmarks/scripts/vite.ts` before #3392, which timed Vize with a warm persistent pre-compile cache left behind by its own warmup while `@vitejs/plugin-vue` compiled from scratch. That harness now reports separate cold and warm rows on the machine it runs on, so it produces a local diagnostic, not a publishable speedup; use `vp run --workspace-root bench:vite` to compare a change against itself, not to source a number for this page.
+
+<!-- benchmark:directory-layouts:start -->
+
+[Physical layouts of Linux directories](./linux-directory-layouts.md) retains all three campaigns: identical files occupying 124–132 KiB, unchanged layouts, dense-probe increases, normal CLI controls and libc observations.
+
+<!-- benchmark:directory-layouts:end -->

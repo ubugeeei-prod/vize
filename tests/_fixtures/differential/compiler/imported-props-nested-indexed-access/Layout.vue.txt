@@ -1,0 +1,21 @@
+<script setup lang="ts">
+import type { Query as ImportedQuery, Options as ImportedOptions } from './types'
+import type { Options as PrivateOptions } from './options'
+
+type Query = { options: { areas: { id: number }[]; owner: { id: number } } }
+type Options = Query['options']
+
+defineProps<{
+  nested: Query['options']['areas']
+  viaAlias: Options['areas']
+  viaAliasObject: Options['owner']
+  direct: Query['options']
+  importedNested: ImportedQuery['options']['areas']
+  importedViaAlias: ImportedOptions['areas']
+  importedViaAliasObject: ImportedOptions['owner']
+  privateViaAlias: PrivateOptions['areas']
+  privateNested: PrivateOptions['owner']['id']
+}>()
+</script>
+
+<template><div /></template>

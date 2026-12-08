@@ -2,6 +2,7 @@
 // custody only; exact-host execution and whole-product acceptance stay separate.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { newNativeProjectLifetimeCases } from "./native-project-lifetime-fixtures.ts";
 import { currentNativeBetaDtoObserver } from "./native-beta-dto-observer-successor.ts";
 import {
   NATIVE_BETA_DTO_PROTOCOL_ID,
@@ -10,7 +11,11 @@ import {
 import { protocolPartition } from "./native-beta-logical-workspace-fixtures.ts";
 
 type Read = (side: "base" | "head", path: string) => Buffer | null;
-type Manifest = { protocolCases?: unknown; snapshotSourceCases?: unknown };
+type Manifest = {
+  protocolCases?: unknown;
+  snapshotSourceCases?: unknown;
+  projectLifetimeCases?: unknown;
+};
 export const SNAPSHOT_PROTOCOL7_ID = "typechecker/protocol/snapshot-source-text-7-14466";
 const manifestPath = "tests/_fixtures/differential/typechecker/manifest.json";
 const prefix = "crates/vize_canon/src/lsp_client/";
@@ -61,6 +66,7 @@ export function nativeDtoCorrections(
     return {
       currentObserver: empty,
       snapshot7: { ids: [] as string[], sources: new Set<string>() },
+      projectLifetime: { ids: [] as string[], sources: new Set<string>() },
       dtoRequired: false,
     };
   }
@@ -76,11 +82,21 @@ export function nativeDtoCorrections(
     read,
     paths,
   );
-  const allowed = [...otherSources, currentObserver.sources, snapshot7.sources];
+  const projectLifetime = newNativeProjectLifetimeCases(
+    previous?.projectLifetimeCases,
+    current.projectLifetimeCases,
+    read,
+  );
+  const allowed = [
+    ...otherSources,
+    currentObserver.sources,
+    snapshot7.sources,
+    projectLifetime.sources,
+  ];
   const dtoRequired = paths.some(
     (path) => nativeBetaDtoProtocolSource(path) && allowed.every((sources) => !sources.has(path)),
   );
-  return { currentObserver, snapshot7, dtoRequired };
+  return { currentObserver, snapshot7, projectLifetime, dtoRequired };
 }
 
 export function newSnapshotProtocol7Cases(
