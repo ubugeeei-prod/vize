@@ -35,12 +35,9 @@ pub(super) fn find3(bytes: &[u8], a: u8, b: u8, c: u8) -> Option<usize> {
 
 #[inline(never)]
 fn find3_words(bytes: &[u8], a: u8, b: u8, c: u8) -> Option<usize> {
-    let mut chunks = bytes.chunks_exact(8);
+    let (words, tail) = bytes.as_chunks::<8>();
     let mut offset = 0;
-    for chunk in chunks.by_ref() {
-        let Ok(word) = <[u8; 8]>::try_from(chunk) else {
-            break;
-        };
+    for &word in words {
         let word = u64::from_le_bytes(word);
         let found = matches(word, a) | matches(word, b) | matches(word, c);
         if found != 0 {
@@ -48,9 +45,7 @@ fn find3_words(bytes: &[u8], a: u8, b: u8, c: u8) -> Option<usize> {
         }
         offset += 8;
     }
-    chunks
-        .remainder()
-        .iter()
+    tail.iter()
         .position(|&byte| byte == a || byte == b || byte == c)
         .map(|position| offset + position)
 }
