@@ -30,7 +30,6 @@ use vize_l2::walk::{PageWalk, visit_nodes};
 pub(super) mod binding;
 pub(super) mod bound;
 pub(super) mod children;
-mod headers;
 mod original;
 pub(super) mod surface;
 mod surface_index;
@@ -76,20 +75,20 @@ pub struct L2Markup<'a> {
 impl<'a> L2Markup<'a> {
     /// View a lowered Vue template and the L1 tree it was lowered from.
     pub fn from_lowered<P>(lowered: &'a Lowered<'a, P>, surface: &'a SurfaceTree<'a>) -> Self {
-        let mut markup = Self::from_lowered_unindexed(lowered, surface);
-        markup.text_index = texts::index(lowered.allocator, &lowered.artifact.texts);
-        markup.surface_index = surface_index::build(lowered.allocator, surface);
-        markup
-    }
-
-    pub(super) fn from_lowered_with_lint_headers<P>(
-        lowered: &'a Lowered<'a, P>,
-        surface: &'a SurfaceTree<'a>,
-    ) -> Self {
-        let mut markup = Self::from_lowered_unindexed(lowered, surface);
-        markup.text_index = texts::index(lowered.allocator, &lowered.artifact.texts);
-        markup.surface_index = surface_index::build_with_lint_headers(lowered.allocator, surface);
-        markup
+        Self {
+            root: &lowered.artifact.root,
+            source: lowered.artifact.source,
+            op_count: lowered.op_count,
+            origin: L2Origin::Template,
+            texts: Some(&lowered.artifact.texts),
+            text_index: texts::index(lowered.allocator, &lowered.artifact.texts),
+            allocator: Some(lowered.allocator),
+            surface: Some(surface),
+            authored: None,
+            surface_index: surface_index::build(lowered.allocator, surface),
+            authored_index: None,
+            jsx_syntax: None,
+        }
     }
 
     /// View a sealed L2 artifact of markup embedded in a script module (a

@@ -4,10 +4,9 @@
 //! Embedded markup keeps its existing attribute projection; no Relief nodes,
 //! expression indexes, value decoders or attribute vectors are constructed.
 
-use super::l2::surface::{attr_span, offset_in, token_range};
+use super::l2::surface::{offset_in, token_range};
 use super::lint_listeners::LintListener;
-use super::{MarkupBindingKind, MarkupDocument, MarkupDocumentInner, MarkupElement};
-use crate::context::{CallbackSite, LintContext};
+use super::{MarkupDocument, MarkupDocumentInner, MarkupElement};
 use crate::ir::ByteRange;
 use vize_l1::framework::vue::directive::{DirectivePrefix, DirectiveSyntax, VueDirectives};
 use vize_l1::markup::{Attribute, Element, SurfaceChild};
@@ -101,66 +100,12 @@ impl<'a> LintHeader<'a> {
 }
 
 impl<'a> MarkupDocument<'a> {
-    /// Exact authored key findings on a template without its own list directive.
-    /// Select the L1 plane once, keeping its per-header query independent of
-    /// embedded markup's normalized attribute projection.
-    pub(crate) fn walk_template_keys<'ctx>(
-        &self,
-        lint: &mut LintContext<'ctx>,
-        visitor: &mut impl FnMut(&mut LintContext<'ctx>, ByteRange),
-    ) {
-        if let MarkupDocumentInner::L2(doc) = self.inner
-            && let Some(surface) = doc.surface
-        {
-            if let Some(headers) = doc.completed_lint_headers() {
-                for header in headers {
-                    if let Some(frozen) = header.lint_header_frozen() {
-                        walk_surface_template_keys(
-                            header.element,
-                            doc.source,
-                            frozen,
-                            lint,
-                            visitor,
-                        );
-                    }
-                }
-            } else {
-                walk_surface(
-                    &surface.children,
-                    doc.source,
-                    false,
-                    &mut |element, source, frozen| {
-                        walk_surface_template_keys(element, source, frozen, lint, visitor);
-                    },
-                );
-            }
-            return;
-        }
-        self.walk_tree(
-            &mut |element| walk_markup_template_keys(element, lint, visitor),
-            &mut |_| {},
-        );
-    }
-
     /// Visit the normal L1 attribute plane used by the compatibility linter.
     pub(crate) fn walk_lint_headers(&self, visitor: &mut impl FnMut(LintHeader<'a>)) {
         if let MarkupDocumentInner::L2(doc) = self.inner
             && let Some(surface) = doc.surface
         {
-            walk_surface(
-                &surface.children,
-                doc.source,
-                false,
-                &mut |element, source, frozen| {
-                    visitor(LintHeader {
-                        inner: HeaderInner::Surface {
-                            element,
-                            source,
-                            frozen,
-                        },
-                    });
-                },
-            );
+            walk_surface(&surface.children, doc.source, false, visitor);
             return;
         }
         self.walk_tree(
@@ -174,65 +119,11 @@ impl<'a> MarkupDocument<'a> {
     }
 }
 
-fn walk_surface_template_keys<'ctx>(
-    element: &Element<'_>,
-    source: &str,
-    frozen: bool,
-    lint: &mut LintContext<'ctx>,
-    visitor: &mut impl FnMut(&mut LintContext<'ctx>, ByteRange),
-) {
-    if element.tag() != "template"
-        || (!frozen
-            && element
-                .open
-                .attrs
-                .iter()
-                .any(|attribute| is_for_directive(attribute.name.text)))
-    {
-        return;
-    }
-    let mut attributes = element.open.attrs.iter().filter(|attribute| {
-        attribute.name.text == "key" || (!frozen && is_bound_template_key(attribute.name.text))
-    });
-    let Some(first) = attributes.next() else {
-        return;
-    };
-    let start = offset_in(source, element.open.lt_name.text);
-    // All these findings belong to the same original element visit. Keep its
-    // nonconsuming publication site active through the attribute sequence.
-    lint.at_callback_site(CallbackSite::Element(start), |lint| {
-        for attribute in std::iter::once(first).chain(attributes) {
-            let span = attr_span(source, attribute);
-            visitor(lint, ByteRange::new(span.start, span.end));
-        }
-    });
-}
-
-fn walk_markup_template_keys<'ctx>(
-    element: MarkupElement<'_>,
-    lint: &mut LintContext<'ctx>,
-    visitor: &mut impl FnMut(&mut LintContext<'ctx>, ByteRange),
-) {
-    if element.tag() != "template" || element.has_own_v_for() {
-        return;
-    }
-    element.walk_bindings(&mut |binding| {
-        if binding.arg_name() == Some("key")
-            && (binding.kind() == MarkupBindingKind::Attribute
-                || (binding.kind() == MarkupBindingKind::Bind && binding.argument_is_static()))
-        {
-            lint.at_callback_site(CallbackSite::Element(element.range().start), |lint| {
-                visitor(lint, binding.range())
-            });
-        }
-    });
-}
-
 fn walk_surface<'a>(
     children: &'a [SurfaceChild<'a>],
     source: &'a str,
     inherited_frozen: bool,
-    visitor: &mut impl FnMut(&'a Element<'a>, &'a str, bool),
+    visitor: &mut impl FnMut(LintHeader<'a>),
 ) {
     for child in children {
         let SurfaceChild::Element(element) = child else {
@@ -240,9 +131,7 @@ fn walk_surface<'a>(
         };
         vize_l0::ensure_sufficient_stack(|| {
             if element.open.is_ignored_start() {
-                if !element.children.is_empty() {
-                    walk_surface(&element.children, source, inherited_frozen, visitor);
-                }
+                walk_surface(&element.children, source, inherited_frozen, visitor);
                 return;
             }
             let frozen = inherited_frozen
@@ -252,40 +141,19 @@ fn walk_surface<'a>(
                     .attrs
                     .iter()
                     .any(|attribute| is_v_pre(attribute.name.text));
-            visitor(element, source, frozen);
-            if !element.children.is_empty() {
-                walk_surface(&element.children, source, frozen, visitor);
-            }
+            visitor(LintHeader {
+                inner: HeaderInner::Surface {
+                    element,
+                    source,
+                    frozen,
+                },
+            });
+            walk_surface(&element.children, source, frozen, visitor);
         });
     }
 }
 
-// These queries classify the already authoritative L1 attribute-name token.
-// A full directive value carries argument/modifier strings these two boolean
-// questions do not read. Keep their exact lexical boundaries and leave frozen
-// syntax and embedded markup on their established paths.
-#[inline]
-fn is_for_directive(name: &str) -> bool {
-    name.strip_prefix("v-for")
-        .is_some_and(|tail| tail.is_empty() || tail.starts_with(':') || tail.starts_with('.'))
-}
-
-#[inline]
-fn is_bound_template_key(name: &str) -> bool {
-    name.strip_prefix(':')
-        .or_else(|| name.strip_prefix('.'))
-        .or_else(|| name.strip_prefix("v-bind:"))
-        .and_then(|argument| argument.strip_prefix("key"))
-        .is_some_and(|tail| tail.is_empty() || tail.starts_with('.'))
-}
-
-#[inline]
-pub(in crate::markup) fn is_v_pre(name: &str) -> bool {
-    // Full directive names begin with v-. Keep the complete framework parse
-    // for possible v-pre tokens, including its recovered/invalid-tail policy.
-    if !name.starts_with("v-pre") {
-        return false;
-    }
+fn is_v_pre(name: &str) -> bool {
     VueDirectives
         .decompose(name, 0)
         .ok()
@@ -308,9 +176,3 @@ pub(super) fn attribute_range(source: &str, attribute: &Attribute<'_>) -> ByteRa
     );
     ByteRange::new(start, end)
 }
-
-#[cfg(test)]
-mod template_key_tests;
-
-#[cfg(test)]
-mod shared_tests;

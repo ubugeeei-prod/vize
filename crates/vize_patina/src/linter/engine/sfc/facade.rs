@@ -106,7 +106,6 @@ pub(in crate::linter::engine) const RULES: &[&str] = &[
     "vue/no-restricted-static-attribute",
     "html/id-duplication",
     "vue/no-restricted-v-on",
-    "vue/no-template-key",
 ];
 
 pub(in crate::linter::engine) struct Dispatch<'a> {
@@ -181,30 +180,12 @@ pub(in crate::linter::engine) fn dispatch_template_rules<'a>(
             }
         }
     }
-    let markup = &*input
-        .header
-        .insert(if selected.iter().all(|rule| rule.source_headers_only()) {
-            input.l2.source_header_markup()
-        } else if selected.iter().any(|rule| rule.ordered_source_headers()) {
-            input.l2.markup_with_lint_headers()
-        } else {
-            input.l2.markup()
-        });
+    let markup = &*input.header.insert(input.l2.markup());
     let mut document = MarkupDocument::from_l2(markup, TemplateSyntax::Vue);
     if let Some(analysis) = input.analysis {
         document = document.with_analysis(analysis);
     }
-    // One explicitly ordered header consumer needs no legacy callbacks. Keep
-    // the existing pass for every ordinary/mixed/duplicate/directive/repaired
-    // input; no rule-name, L1-level or traversal-only inference is sufficient.
-    let native_header_stream = all_rules.len() == 1
-        && selected.len() == 1
-        && selected
-            .first()
-            .is_some_and(|rule| rule.rank() == 0 && rule.ordered_source_headers())
-        && !directives.requires_callback_walk()
-        && input.l2.source_headers_have_original_shape();
-    if !native_header_stream {
+    {
         let mut visitor = if let Some(plan) = cached_legacy.as_deref() {
             LintVisitor::with_rule_plan(ctx, rules, names, exit, &plan.indices, &plan.hooks)
         } else {

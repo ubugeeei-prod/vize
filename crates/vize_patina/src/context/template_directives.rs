@@ -46,12 +46,6 @@ impl<'t, 'a> TemplateCommentDirectives<'t, 'a> {
         }
     }
 
-    /// An empty recording pass has no comment effects only when the source
-    /// contains no directive marker at all, including expression comments.
-    pub(crate) fn requires_callback_walk(&self) -> bool {
-        self.has_directive_marker
-    }
-
     /// Register suppression-only effects before template-level callbacks run.
     pub(crate) fn prescan(&self, ctx: &mut LintContext<'_>) {
         if !self.has_directive_marker {

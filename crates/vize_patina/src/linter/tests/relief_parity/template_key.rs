@@ -1,6 +1,6 @@
 //! Retained local `v-for` evidence and the independent original element hook.
 
-use super::{ReliefOnly, linter};
+use super::linter;
 use crate::context::LintContext;
 use crate::markup::MarkupRule;
 use crate::rule::{Rule, RuleHooks, RuleMeta};
@@ -8,12 +8,60 @@ use crate::rules::vue::{NoTemplateKey, ValidVIf};
 use crate::{HelpLevel, Linter, Locale, Severity};
 use vize_atelier_jsx::JsxLang;
 use vize_l0::config::VueVersion;
-use vize_relief::ElementNode;
+use vize_relief::{ElementNode, ExpressionNode, PropNode};
 
 const NAME: &str = "vue/no-template-key";
 
 fn family() -> Vec<Box<dyn Rule>> {
     vec![Box::new(NoTemplateKey)]
+}
+
+/// The original Relief implementation, kept verbatim as the oracle.
+struct Original;
+
+impl Rule for Original {
+    fn meta(&self) -> &'static RuleMeta {
+        NoTemplateKey.meta()
+    }
+    fn template_hooks(&self) -> RuleHooks {
+        RuleHooks::ELEMENT
+    }
+    fn enter_element<'a>(&self, ctx: &mut LintContext<'a>, element: &ElementNode<'a>) {
+        if element.tag != "template" {
+            return;
+        }
+        let has_v_for = element.props.iter().any(|prop| match prop {
+            PropNode::Directive(dir) => dir.name == "for",
+            _ => false,
+        });
+        for prop in element.props.iter() {
+            match prop {
+                PropNode::Attribute(attr) => {
+                    if attr.name == "key" && !has_v_for {
+                        ctx.error_with_help(
+                            ctx.t("vue/no-template-key.message"),
+                            &attr.loc,
+                            ctx.t("vue/no-template-key.help"),
+                        );
+                    }
+                }
+                PropNode::Directive(dir) => {
+                    if dir.name == "bind"
+                        && let Some(ExpressionNode::Simple(arg)) = &dir.arg
+                        && arg.is_static
+                        && arg.content == "key"
+                        && !has_v_for
+                    {
+                        ctx.error_with_help(
+                            ctx.t("vue/no-template-key.message"),
+                            &dir.loc,
+                            ctx.t("vue/no-template-key.help"),
+                        );
+                    }
+                }
+            }
+        }
+    }
 }
 
 const TEMPLATES: &[&str] = &[
@@ -70,8 +118,7 @@ fn complete_packets_keep_dialects_repairs_and_malformed_input() {
         Some(VueVersion::V3),
     ] {
         let actual = linter(Box::new(NoTemplateKey)).with_vue_version(version);
-        let original =
-            linter(Box::new(ReliefOnly(Box::new(NoTemplateKey)))).with_vue_version(version);
+        let original = linter(Box::new(Original)).with_vue_version(version);
         for source in TEMPLATES {
             assert_eq!(
                 format!("{:?}", actual.lint_template(source, "/元/Key.vue")),
@@ -113,7 +160,7 @@ fn configured_packets_and_suppressions_match_without_changing_the_oracle() {
                             .with_no_inline_config(no_inline)
                     };
                     let actual = configure(linter(Box::new(NoTemplateKey)));
-                    let original = configure(linter(Box::new(ReliefOnly(Box::new(NoTemplateKey)))));
+                    let original = configure(linter(Box::new(Original)));
                     assert_eq!(
                         format!("{:?}", actual.lint_template(source, "/元/Key.vue")),
                         format!("{:?}", original.lint_template(source, "/元/Key.vue")),
@@ -134,7 +181,7 @@ fn mixed_legacy_callbacks_and_duplicate_instances_keep_the_complete_stream() {
                 if native {
                     Box::new(NoTemplateKey)
                 } else {
-                    Box::new(ReliefOnly(Box::new(NoTemplateKey)))
+                    Box::new(Original)
                 }
             };
             if reversed {
@@ -165,20 +212,6 @@ fn mixed_legacy_callbacks_and_duplicate_instances_keep_the_complete_stream() {
     }
 }
 
-struct OriginalKey(NoTemplateKey);
-
-impl Rule for OriginalKey {
-    fn meta(&self) -> &'static RuleMeta {
-        self.0.meta()
-    }
-    fn template_hooks(&self) -> RuleHooks {
-        RuleHooks::ELEMENT
-    }
-    fn enter_element<'a>(&self, ctx: &mut LintContext<'a>, element: &ElementNode<'a>) {
-        Rule::enter_element(&self.0, ctx, element);
-    }
-}
-
 #[test]
 fn grouped_key_reports_keep_default_and_mixed_fix_packets() {
     let source = "<main>\r\n<!-- eslint-disable-next-line vue/no-template-key -->\r\n<template  key='雪' :key='two' v-bind:key='three' v-if/>\r\n<template key='four' :key='five'/><div v-pre><template key='literal' :key='plain'/></div><template v-for='x in xs' key='valid'/></main>";
@@ -189,7 +222,7 @@ fn grouped_key_reports_keep_default_and_mixed_fix_packets() {
                     if native {
                         Box::new(NoTemplateKey)
                     } else {
-                        Box::new(OriginalKey(NoTemplateKey))
+                        Box::new(Original)
                     }
                 };
                 if defaults {
@@ -283,7 +316,7 @@ fn the_actual_sfc_and_jsx_consumers_run_the_native_entry() {
 }
 
 #[test]
-fn typed_source_headers_keep_repaired_unicode_and_ordered_fix_packets() {
+fn repaired_unicode_and_malformed_packets_match_the_original_hook() {
     let fixtures = [
         "<div title='日本語😀'><template  key='雪' :key='é' v-if/><template key='a' :key='b'/></div>",
         "<templateé key='no'/><étemplate key='no'/><template  key='yes' :key='same'/>",
@@ -301,7 +334,7 @@ fn typed_source_headers_keep_repaired_unicode_and_ordered_fix_packets() {
                     if native {
                         Box::new(NoTemplateKey)
                     } else {
-                        Box::new(OriginalKey(NoTemplateKey))
+                        Box::new(Original)
                     }
                 };
                 if defaults {
@@ -348,9 +381,9 @@ fn typed_source_headers_keep_repaired_unicode_and_ordered_fix_packets() {
 }
 
 #[test]
-fn typed_source_and_markup_fallback_keep_the_registered_native_authority() {
+fn the_registered_markup_entry_matches_the_original_hook() {
     let actual = linter(Box::new(NativeOnly(NoTemplateKey)));
-    let original = linter(Box::new(OriginalKey(NoTemplateKey)));
+    let original = linter(Box::new(Original));
     let source = "<div title='日本語😀'><template key='雪' :key='é' v-bind:key='three'/><template v-if='ok' key='four'/></div>";
     let expected = original.lint_template(source, "Native.vue");
     assert_eq!(expected.error_count, 4);

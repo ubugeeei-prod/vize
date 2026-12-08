@@ -23,11 +23,9 @@
 
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
-use crate::markup::{
-    MarkupContext, MarkupDocument, MarkupRule, MarkupRuleRequirements, MarkupTraversal,
-};
+use crate::markup::{MarkupBindingKind, MarkupContext, MarkupElement, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{ElementNode, PropNode};
+use vize_relief::ElementNode;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-template-key",
@@ -40,31 +38,42 @@ static META: RuleMeta = RuleMeta {
 /// Disallow a `key` attribute on `<template>`.
 pub struct NoTemplateKey;
 
+impl NoTemplateKey {
+    fn check_element(ctx: &mut LintContext<'_>, element: &MarkupElement<'_>) {
+        // Exact lowercase tag: `<Template>` and `<other:template>` are not
+        // Vue templates. A `v-for` on the element itself permits the key.
+        if element.tag() != "template" || element.has_own_v_for() {
+            return;
+        }
+
+        // Plain `key` and `v-bind` with the static argument `key`, in source
+        // order. `:[key]` and differently cased names are not reported.
+        element.walk_bindings(&mut |binding| {
+            if binding.arg_name() == Some("key")
+                && (binding.kind() == MarkupBindingKind::Attribute
+                    || (binding.kind() == MarkupBindingKind::Bind && binding.argument_is_static()))
+            {
+                ctx.error_at_with_help(
+                    ctx.t("vue/no-template-key.message"),
+                    binding.range(),
+                    ctx.t("vue/no-template-key.help"),
+                );
+            }
+        });
+    }
+}
+
 impl MarkupRule for NoTemplateKey {
     fn name(&self) -> &'static str {
         META.name
     }
 
     fn traversal(&self) -> MarkupTraversal {
-        MarkupTraversal::Document
+        MarkupTraversal::Elements
     }
 
-    fn markup_requirements(&self, _: MarkupTraversal) -> MarkupRuleRequirements {
-        MarkupRuleRequirements {
-            source_headers_only: true,
-            ordered_source_headers: true,
-            ..MarkupRuleRequirements::default()
-        }
-    }
-
-    fn enter_document(&self, ctx: &mut MarkupContext<'_, '_>, document: &MarkupDocument) {
-        document.walk_template_keys(ctx.lint(), &mut |lint, range| {
-            lint.error_at_with_help(
-                lint.t("vue/no-template-key.message"),
-                range,
-                lint.t("vue/no-template-key.help"),
-            );
-        });
+    fn enter_element<'a>(&self, ctx: &mut MarkupContext<'_, 'a>, element: &MarkupElement<'a>) {
+        Self::check_element(ctx.lint(), element);
     }
 }
 
@@ -82,44 +91,7 @@ impl Rule for NoTemplateKey {
     }
 
     fn enter_element<'a>(&self, ctx: &mut LintContext<'a>, element: &ElementNode<'a>) {
-        // Only check <template> elements
-        if element.tag != "template" {
-            return;
-        }
-
-        let has_v_for = element.props.iter().any(|prop| match prop {
-            PropNode::Directive(dir) => dir.name == "for",
-            _ => false,
-        });
-
-        // Check for key attribute or :key directive
-        for prop in element.props.iter() {
-            match prop {
-                PropNode::Attribute(attr) => {
-                    if attr.name == "key" && !has_v_for {
-                        ctx.error_with_help(
-                            ctx.t("vue/no-template-key.message"),
-                            &attr.loc,
-                            ctx.t("vue/no-template-key.help"),
-                        );
-                    }
-                }
-                PropNode::Directive(dir) => {
-                    if dir.name == "bind"
-                        && let Some(vize_relief::ExpressionNode::Simple(arg)) = &dir.arg
-                        && arg.is_static
-                        && arg.content == "key"
-                        && !has_v_for
-                    {
-                        ctx.error_with_help(
-                            ctx.t("vue/no-template-key.message"),
-                            &dir.loc,
-                            ctx.t("vue/no-template-key.help"),
-                        );
-                    }
-                }
-            }
-        }
+        Self::check_element(ctx, &MarkupElement::new(element));
     }
 }
 
