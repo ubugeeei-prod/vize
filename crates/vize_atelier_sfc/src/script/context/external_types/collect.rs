@@ -19,7 +19,7 @@ use super::walk::{RequestedExports, TypeDependency, Walk};
 use super::work::{Step, count};
 use super::{
     BatchDependencyNames, FileTypeSummary, ImportedTypes, ScriptCompileContext,
-    SharedDependencyPaths, extract_script_summary_binding,
+    SharedDependencyPaths,
 };
 
 impl ScriptCompileContext {
@@ -75,9 +75,7 @@ impl ScriptCompileContext {
         // The parsed specifier list is the precise "is there anything to
         // follow?" signal — strictly tighter than the old substring guard, so
         // no separate text pre-check is needed.
-        let mut root = FileTypeSummary::default();
-        let mut bindings = Vec::new();
-        extract_script_summary_binding(source, &mut root, false, &mut bindings);
+        let (root, bindings) = super::root_script_summary(source);
         if root.specifiers.is_empty() {
             // Nothing to resolve — skip base-file canonicalization entirely
             // (the common case: scripts with only runtime imports).
