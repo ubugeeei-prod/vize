@@ -60,6 +60,8 @@ export interface BenchmarkSnapshot {
   settings: { runs: number; warmups: number };
   versions: Record<string, string | null>;
   surfaces: MeasuredSurface[];
+  /** The type check at each measured project size, smallest first, same commit and runner. */
+  typecheckScaling?: MeasuredSurface[];
 }
 
 export interface PortableSnapshot extends BenchmarkSnapshot {

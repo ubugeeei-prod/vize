@@ -4,6 +4,7 @@ import { formatMs } from "./compare-tools.mjs";
 import { surfaceLabel } from "./published-snapshot-locales.mjs";
 import { SHOWCASE_LOCALES } from "./benchmark-showcase-locales.ts";
 import { CHART_TEXT } from "./benchmark-chart-text.ts";
+import { typecheckScalingChart } from "./benchmark-chart-scaling.ts";
 import {
   barLabel,
   escape,
@@ -24,6 +25,7 @@ import {
 } from "./benchmark-chart-ratios.ts";
 
 export { CHART_TEXT } from "./benchmark-chart-text.ts";
+export { scalingSeries, typecheckScalingChart } from "./benchmark-chart-scaling.ts";
 export {
   formatRatio,
   formatTime,
@@ -77,7 +79,8 @@ export const typecheckLabel = (row: { id: string; label: string }) =>
   TYPECHECK_LABELS[row.id] ?? row.label;
 const isVizeRow = (id: string) => id.startsWith("vize-") || id.includes("vize-mapper");
 
-export const OVERVIEW_SURFACES = ["compile", "lint", "fmt", "check", "vite", "nuxt"];
+// The type check has its own charts: one ratio at one size would overstate it.
+export const OVERVIEW_SURFACES = ["compile", "lint", "fmt", "vite", "nuxt"];
 export const DEV_SURFACES = [
   "vite-dev-start",
   "vite-dev-load-client",
@@ -358,41 +361,8 @@ export function typecheckChart(
   const left = 28;
   const right = WIDTH - 28;
 
-  // Callout: the documented setup and its two fair comparisons.
-  const versus = (id: string, label: string) => {
-    const baseline = rows.find((row) => row.id === id);
-    const ratio = speedRatio(baseline, hero);
-    return ratio == null
-      ? []
-      : [
-          [
-            ratioText(ratio, baseline),
-            baseline?.unfinished
-              ? `${label} (${text.unfinished(baseline.unfinished.kind)})`
-              : label,
-          ] as const,
-        ];
-  };
-  const callouts = [
-    ...versus("vue-tsc", text.vsVueTsc),
-    ...versus(TYPECHECK_SAME_ENGINE_ID, text.vsSameEngine),
-  ];
-  y += 38;
-  svg.text(left, y, typecheckLabel(hero), { size: 19, weight: 700, spacing: -0.2 });
-  svg.text(right, y, formatMs(hero.medianMs), { size: 19, mono: true, anchor: "end" });
-  for (const [ratio, label] of callouts) {
-    y += 54;
-    svg.pair(left, y, ratio, label, {
-      size: 46,
-      secondSize: 16,
-      weight: 800,
-      secondMono: false,
-      spacing: -1.6,
-    });
-  }
-  y += 26;
-  svg.rule(left, y, right, y);
-
+  // No ratio callout: one size overstates a gap that depends on project size;
+  // the scaling chart shows how it grows.
   // Unfinished lanes run off the axis; the finished ones set its scale.
   const max = Math.max(...finished.map((row) => row.medianMs));
   const step = niceStep(max / 1000) * 1000;
@@ -451,6 +421,8 @@ export function chartSources(data: BenchmarkSnapshot): Map<string, string> {
       sources.set(chartPath("overview", locale, theme), overviewChart(data, locale, theme));
       const typecheck = typecheckChart(data, locale, theme);
       if (typecheck) sources.set(chartPath("typecheck", locale, theme), typecheck);
+      const scaling = typecheckScalingChart(data, locale, theme);
+      if (scaling) sources.set(chartPath("typecheck-scaling", locale, theme), scaling);
       const dev = devChart(data, locale, theme);
       if (dev) sources.set(chartPath("vite-dev", locale, theme), dev);
     }

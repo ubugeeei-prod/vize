@@ -54,10 +54,20 @@ test("tool benchmark workflow produces docs artifacts, PR comments, and conventi
     benchmarkJob,
     /node --max-old-space-size=16384 tools\/benchmarks\/scripts\/compare-tools\.mjs/,
   );
-  // The type check runs in its own matrix job; the merge job joins both halves
-  // before the comment and commit jobs read the single snapshot.
+  // A plan job lays out the workload job, the full-size type check and one
+  // job per smaller type-check size; the merge job joins them before the
+  // comment and commit jobs read the single snapshot.
   const parsed = parse(workflow);
-  assert.deepEqual(parsed.jobs["tool-benchmark"].strategy.matrix.part, ["tools", "typecheck"]);
+  assert.equal(
+    parsed.jobs["tool-benchmark"].strategy.matrix,
+    "${{ fromJSON(needs.tool-benchmark-plan.outputs.matrix) }}",
+  );
+  assert.equal(parsed.on.workflow_dispatch.inputs.check_scales.default, "500,1000,2500,5000,10000");
+  assert.match(parsed.env.VIZE_TOOL_BENCH_CHECK_SCALES, /inputs\.check_scales \|\| ''/u);
+  assert.match(benchmarkJob, /VIZE_TOOL_BENCH_CHECK_FILE_COUNT: \$\{\{ matrix\.check \}\}/u);
+  const plan = workflowJobBody(workflow, "tool-benchmark-plan");
+  assert.match(plan, /typecheck-\$size/u);
+  assert.match(plan, /is not below check_file_count/u);
   assert.match(benchmarkJob, /typecheck-corpus\.ts "\$VIZE_TOOL_BENCH_CHECK_FILE_COUNT"/);
   assert.match(benchmarkJob, /typecheck\) tasks=check ;;/);
   assert.match(benchmarkJob, /grep -vx check/);
@@ -67,6 +77,8 @@ test("tool benchmark workflow produces docs artifacts, PR comments, and conventi
   );
   const mergeJob = workflowJobBody(workflow, "tool-benchmark-merge");
   assert.match(mergeJob, /merge-tool-benchmark-parts\.ts/);
+  assert.match(mergeJob, /pattern: tool-benchmark-typecheck-\*/u);
+  assert.match(mergeJob, /--scale "\$dir\/tool-benchmark-results\.json"/u);
   assert.match(mergeJob, /name: tool-benchmark\n/);
   assert.deepEqual(parsed.jobs["tool-benchmark-comment"].needs, ["tool-benchmark-merge"]);
   assert.deepEqual(parsed.jobs["tool-benchmark-commit"].needs, ["tool-benchmark-merge"]);
@@ -166,7 +178,8 @@ test("portable public-release lanes run independently without building source pr
     ["linux", "macos", "windows"],
   );
   assert.match(portable.if, /inputs.public_version != ''/);
-  assert.match(workflow.jobs["tool-benchmark"].if, /inputs.portable_only != true/);
+  assert.match(workflow.jobs["tool-benchmark-plan"].if, /inputs.portable_only != true/);
+  assert.match(workflow.jobs["tool-benchmark"].if, /needs\.tool-benchmark-plan\.result == 'success'/u);
   assert.match(workflow.concurrency.group, /inputs.portable_only/);
   assert.match(JSON.stringify(portable.steps), /portable-release-ci.ts/);
   assert.doesNotMatch(JSON.stringify(portable.steps), /cargo|build:native|build:vite-plugin/);

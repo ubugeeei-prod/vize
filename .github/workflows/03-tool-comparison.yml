@@ -13,6 +13,10 @@ on:
         description: Generated SFC files for vue-tsc/Vize check benchmarks (measured in their own job)
         required: true
         default: "15000"
+      check_scales:
+        description: Smaller SFC counts for the type-check scaling chart, comma-separated; each runs in its own job (empty skips)
+        required: false
+        default: 500,1000,2500,5000,10000
       vite_file_count:
         description: Generated SFC files imported by the Vite benchmark entry
         required: true
@@ -73,6 +77,7 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   VIZE_TOOL_BENCH_FILE_COUNT: ${{ github.event_name == 'workflow_dispatch' && inputs.file_count || '3000' }}
   VIZE_TOOL_BENCH_CHECK_FILE_COUNT: ${{ github.event_name == 'workflow_dispatch' && inputs.check_file_count || '500' }}
+  VIZE_TOOL_BENCH_CHECK_SCALES: ${{ github.event_name == 'workflow_dispatch' && inputs.check_scales || '' }}
   VIZE_TOOL_BENCH_VITE_FILE_COUNT: ${{ github.event_name == 'workflow_dispatch' && inputs.vite_file_count || '1000' }}
   VIZE_TOOL_BENCH_NUXT_FILE_COUNT: ${{ github.event_name == 'workflow_dispatch' && inputs.nuxt_file_count || '250' }}
   VIZE_TOOL_BENCH_MUSEA_FILE_COUNT: ${{ github.event_name == 'workflow_dispatch' && inputs.musea_file_count || '240' }}
@@ -174,23 +179,49 @@ jobs:
               - '!tools/ci/commands/check-warning-budget.ts'
               - '!tools/commands/release/npm/tag.ts'
               - '!tools/support/release/inject_native_optional_deps/**'
+  tool-benchmark-plan:
+    name: tool-benchmark-plan
+    if: ${{ always() && !cancelled() && inputs.portable_only != true }}
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - name: Check out the workflow's scripts
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: .vize-workflow-tools
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |-
+            /.github/actions/stage-workflow-scripts/
+            /tools/ci/lib/scripts/
+            /tools/ci/workflows/03-tool-comparison/scripts/
+      - name: Stage scripts outside the source checkout
+        uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
+      - name: Plan the workload and type-check jobs
+        id: plan
+        run: . "${{ env.VIZE_CI_FILES }}/plan-benchmark-matrix.sh"
 
   tool-benchmark:
-    name: tool-benchmark (${{ matrix.part }})
-    needs: tool-benchmark-impact
-    if: ${{ always() && !cancelled() && inputs.portable_only != true && (github.event_name != 'pull_request' || needs.tool-benchmark-impact.outputs.runtime == 'true') }}
+    name: tool-benchmark (${{ matrix.name }})
+    needs:
+      - tool-benchmark-impact
+      - tool-benchmark-plan
+    if: ${{ always() && needs.tool-benchmark-plan.result == 'success' && (github.event_name != 'pull_request' || needs.tool-benchmark-impact.outputs.runtime == 'true') }}
     runs-on: blacksmith-32vcpu-ubuntu-2404
     strategy:
       fail-fast: false
-      matrix:
-        part:
-          - tools
-          - typecheck
+      matrix: ${{ fromJSON(needs.tool-benchmark-plan.outputs.matrix) }}
     timeout-minutes: 480
     permissions:
       contents: read
     env:
       VIZE_TOOL_BENCH_PART: ${{ matrix.part }}
+      VIZE_TOOL_BENCH_CHECK_FILE_COUNT: ${{ matrix.check }}
     steps:
       - name: Check out the workflow's scripts
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -291,7 +322,7 @@ jobs:
       - name: Upload tool benchmark results
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: tool-benchmark-${{ matrix.part }}
+          name: tool-benchmark-${{ matrix.name }}
           path: |
             tool-benchmark-summary.md
             tool-benchmark-results.json
@@ -343,6 +374,11 @@ jobs:
         with:
           name: tool-benchmark-typecheck
           path: tool-benchmark-typecheck
+      - name: Download the smaller type-check sizes
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          pattern: tool-benchmark-typecheck-*
+          path: tool-benchmark-scales
       - name: Merge the type-check job into one snapshot
         run: . "${{ env.VIZE_CI_FILES }}/merge-benchmark-parts.sh"
       - name: Upload tool benchmark results

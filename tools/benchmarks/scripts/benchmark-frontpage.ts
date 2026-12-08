@@ -1,14 +1,9 @@
 import type { BenchmarkSnapshot } from "./benchmark-types.ts";
 import type { ShowcaseLocale } from "./benchmark-showcase-locales.ts";
 import { publishedRatio } from "./benchmark-comparability.ts";
-import {
-  comparison,
-  comparisonWith,
-  showcasePair,
-  typecheckHighlight,
-} from "./benchmark-showcase.ts";
-import { formatMs } from "./compare-tools.mjs";
+import { comparison, showcasePair } from "./benchmark-showcase.ts";
 import { CHART_TEXT, parallelPair, readmeChart, speedRatio } from "./benchmark-charts.ts";
+import { scalingSentence } from "./benchmark-chart-scaling.ts";
 import { SHOWCASE_LOCALES } from "./benchmark-showcase-locales.ts";
 import { surfaceLabel } from "./published-snapshot-locales.mjs";
 
@@ -28,25 +23,18 @@ export function shortReadmeBenchmark(data: BenchmarkSnapshot): string {
     const ratio = publishedRatio(surface);
     return ratio != null && ratio < 1;
   });
-  const typecheck = typecheckHighlight(data);
+  // Plain times at the smallest and largest sizes: the type-check gap depends
+  // on the project's size, which the scaling chart shows.
   const checkSurface = data.surfaces.find((surface) => surface.id === "check");
-  const typecheckClaim =
-    typecheck?.vsVueTsc != null && checkSurface
-      ? ` Type check (${checkSurface.files.toLocaleString("en-US")} files) with \`tsrs --fast\` + Vize Content Mapper: **${comparisonWith(typecheck.vsVueTsc, typecheck.vueTsc, "en")}** than vue-tsc${typecheck.vueTsc?.unfinished ? ` (vue-tsc did not finish: ${{ "out-of-memory": "out of memory", crashed: "crashed" }[typecheck.vueTsc.unfinished.kind] ?? "time limit"} after ${formatMs(typecheck.vueTsc.medianMs)})` : ""}${typecheck.vsSameEngine != null ? ` and **${comparison(typecheck.vsSameEngine, "en")}** than the same \`tsrs --fast\` with \`@vue/content-mapper\`` : ""}.`
-      : "";
+  const scaling = scalingSentence(data);
+  const typecheckClaim = scaling ? ` ${scaling}` : "";
   return [
     "## Benchmarks",
     "",
     readmeChart("overview", CHART_TEXT.en.overview),
     "",
-    ...(checkSurface && typecheck
-      ? [
-          readmeChart(
-            "typecheck",
-            CHART_TEXT.en.typecheck(checkSurface.files.toLocaleString("en-US")),
-          ),
-          "",
-        ]
+    ...(checkSurface && data.typecheckScaling
+      ? [readmeChart("typecheck-scaling", "Type check time by project size"), ""]
       : []),
     `${highlights}.${typecheckClaim} Synthetic Linux workloads, source build at [${data.commit.sha.slice(0, 12)}](https://github.com/ubugeeei-prod/vize/commit/${data.commit.sha}) (${data.generatedAt.slice(0, 10)}). Compiler, lint and format compare one thread each and each tool's parallel mode (Prettier has none). Lint compares ESLint Vue recommended (API) with Vize ecosystem (CLI); rule sets and startup boundaries differ. Build rows retain the recorded configuration; Vite precompiles one full batch.`,
     "",

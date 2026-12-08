@@ -16,6 +16,11 @@ on {
         required = true
         ["default"] = "15000"
       }
+      check_scales {
+        description = "Smaller SFC counts for the type-check scaling chart, comma-separated; each runs in its own job (empty skips)"
+        required = false
+        ["default"] = "500,1000,2500,5000,10000"
+      }
       vite_file_count {
         description = "Generated SFC files imported by the Vite benchmark entry"
         required = true
@@ -91,6 +96,7 @@ env {
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
   VIZE_TOOL_BENCH_FILE_COUNT = "${{ github.event_name == 'workflow_dispatch' && inputs.file_count || '3000' }}"
   VIZE_TOOL_BENCH_CHECK_FILE_COUNT = "${{ github.event_name == 'workflow_dispatch' && inputs.check_file_count || '500' }}"
+  VIZE_TOOL_BENCH_CHECK_SCALES = "${{ github.event_name == 'workflow_dispatch' && inputs.check_scales || '' }}"
   VIZE_TOOL_BENCH_VITE_FILE_COUNT = "${{ github.event_name == 'workflow_dispatch' && inputs.vite_file_count || '1000' }}"
   VIZE_TOOL_BENCH_NUXT_FILE_COUNT = "${{ github.event_name == 'workflow_dispatch' && inputs.nuxt_file_count || '250' }}"
   VIZE_TOOL_BENCH_MUSEA_FILE_COUNT = "${{ github.event_name == 'workflow_dispatch' && inputs.musea_file_count || '240' }}"
@@ -164,21 +170,42 @@ jobs {
     }
   }
 
+  `tool-benchmark-plan` {
+    name = "tool-benchmark-plan"
+    `if` = "${{ always() && !cancelled() && inputs.portable_only != true }}"
+    `runs-on` = ci.linux
+    `timeout-minutes` = 5
+    permissions { contents = "read" }
+    outputs { matrix = "${{ steps.plan.outputs.matrix }}" }
+    steps = new Listing {
+      ...ci.stageWorkflow("03-tool-comparison")
+      new Dynamic {
+        name = "Plan the workload and type-check jobs"
+        id = "plan"
+        run = ci.workflowScript("plan-benchmark-matrix.sh")
+      }
+    }
+  }
+
   `tool-benchmark` {
-    name = "tool-benchmark (${{ matrix.part }})"
-    needs = "tool-benchmark-impact"
-    `if` = "${{ always() && !cancelled() && inputs.portable_only != true && (github.event_name != 'pull_request' || needs.tool-benchmark-impact.outputs.runtime == 'true') }}"
+    name = "tool-benchmark (${{ matrix.name }})"
+    needs = List("tool-benchmark-impact", "tool-benchmark-plan")
+    // The plan job already skips cancelled and portable-only runs.
+    `if` = "${{ always() && needs.tool-benchmark-plan.result == 'success' && (github.event_name != 'pull_request' || needs.tool-benchmark-impact.outputs.runtime == 'true') }}"
     `runs-on` = ci.linux
     // The type check runs every checker lane over 15,000 SFCs in its own job,
-    // on the same runner type and commit as the other workloads, so neither
-    // half has to wait for the other; tool-benchmark-merge joins them.
+    // and once more per smaller project size, on the same runner type and
+    // commit as the other workloads; tool-benchmark-merge joins them.
     strategy {
       `fail-fast` = false
-      matrix { part = new Listing { "tools"; "typecheck" } }
+      matrix = "${{ fromJSON(needs.tool-benchmark-plan.outputs.matrix) }}"
     }
     `timeout-minutes` = 480
     permissions { contents = "read" }
-    env { VIZE_TOOL_BENCH_PART = "${{ matrix.part }}" }
+    env {
+      VIZE_TOOL_BENCH_PART = "${{ matrix.part }}"
+      VIZE_TOOL_BENCH_CHECK_FILE_COUNT = "${{ matrix.check }}"
+    }
     steps = new Listing {
       ...ci.stageWorkflow("03-tool-comparison")
       new Dynamic {
@@ -261,7 +288,7 @@ jobs {
         name = "Upload tool benchmark results"
         uses = ci.uploadArtifact
         with {
-          name = "tool-benchmark-${{ matrix.part }}"
+          name = "tool-benchmark-${{ matrix.name }}"
           path = """
           tool-benchmark-summary.md
           tool-benchmark-results.json
@@ -308,6 +335,14 @@ jobs {
         with {
           name = "tool-benchmark-typecheck"
           path = "tool-benchmark-typecheck"
+        }
+      }
+      new Dynamic {
+        name = "Download the smaller type-check sizes"
+        uses = ci.downloadArtifact
+        with {
+          pattern = "tool-benchmark-typecheck-*"
+          path = "tool-benchmark-scales"
         }
       }
       ci.command("Merge the type-check job into one snapshot", ci.workflowScript("merge-benchmark-parts.sh"))

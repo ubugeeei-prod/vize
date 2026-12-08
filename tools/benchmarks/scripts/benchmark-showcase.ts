@@ -2,6 +2,7 @@ import type { BenchmarkSnapshot, MeasuredSurface, PortableSnapshot } from "./ben
 import type { ShowcaseLocale } from "./benchmark-showcase-locales.ts";
 import { diagnosticMismatchNote, mismatchCell } from "./benchmark-comparability.ts";
 import { formatMs } from "./compare-tools.mjs";
+import { scalingSentence, scalingTitle } from "./benchmark-chart-scaling.ts";
 import { table, RESULT_PATH } from "./published-snapshot-render.mjs";
 import { SNAPSHOT_LOCALES, surfaceLabel } from "./published-snapshot-locales.mjs";
 import { SHOWCASE_LOCALES } from "./benchmark-showcase-locales.ts";
@@ -218,6 +219,9 @@ function typecheckTable(data: BenchmarkSnapshot, locale: ShowcaseLocale): string
       .filter(Boolean)
       .join(["ja", "zh-CN"].includes(locale) ? "" : " "),
     "",
+    ...(data.typecheckScaling
+      ? [docsChart("typecheck-scaling", locale, scalingTitle(locale)), ""]
+      : []),
     docsChart(
       "typecheck",
       locale,
@@ -385,18 +389,13 @@ export function updateReadmeTypecheck(readme: string, data: BenchmarkSnapshot): 
     throw new Error("README checker comparison markers must occur once");
   const files = surface.files.toLocaleString("en-US");
   const highlight = typecheckHighlight(data);
-  const claims = [
-    highlight?.vsVueTsc != null &&
-      (highlight.vueTsc?.unfinished
-        ? `**${comparisonWith(highlight.vsVueTsc, highlight.vueTsc, "en")} than vue-tsc**, which ${{ "out-of-memory": "ran out of memory", crashed: "crashed" }[highlight.vueTsc.unfinished.kind] ?? "hit the time limit"} after ${formatMs(highlight.vueTsc.medianMs)} without finishing`
-        : `**${comparison(highlight.vsVueTsc, "en")} than vue-tsc**`),
-    highlight?.vsSameEngine != null &&
-      `**${comparison(highlight.vsSameEngine, "en")} than the same \`tsrs --fast\` with \`@vue/content-mapper\`**`,
-  ].filter(Boolean);
-  const lead =
-    highlight && claims.length
-      ? `With \`tsrs --fast\`, Vize's Content Mapper checks **${files} generated Vue SFCs** with strict templates in **${formatMs(highlight.hero.medianMs)}**: ${claims.join(" and ")}. Median of ${data.settings.runs} measured runs on ${data.runner.label}, recorded ${data.generatedAt.slice(0, 10)}:`
-      : `Type checking on the same **${files} generated Vue SFCs**, with strict templates. Median of ${data.settings.runs} measured runs on ${data.runner.label}, recorded ${data.generatedAt.slice(0, 10)}:`;
+  const scaling = scalingSentence(data);
+  const vueTsc = highlight?.vueTsc;
+  // Plain times, no ratio: the gap depends on the project's size (see the
+  // scaling chart), so one size's ratio would overstate it.
+  const lead = highlight
+    ? `With \`tsrs --fast\`, Vize's Content Mapper checks **${files} generated Vue SFCs** with strict templates in **${formatMs(highlight.hero.medianMs)}**${vueTsc ? `; vue-tsc ${vueTsc.unfinished ? `stopped after ${formatMs(vueTsc.medianMs)} (${CHART_TEXT.en.unfinished(vueTsc.unfinished.kind)})` : `takes ${formatMs(vueTsc.medianMs)}`} on the same SFCs` : ""}.${scaling ? ` ${scaling} The gap depends on the project's size; [the scaling chart](https://vizejs.dev/benchmarks) shows how each checker grows.` : ""} Median of ${data.settings.runs} measured runs on ${data.runner.label}, recorded ${data.generatedAt.slice(0, 10)}:`
+    : `Type checking on the same **${files} generated Vue SFCs**, with strict templates. Median of ${data.settings.runs} measured runs on ${data.runner.label}, recorded ${data.generatedAt.slice(0, 10)}:`;
   const summary = [
     lead,
     "",

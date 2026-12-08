@@ -28,6 +28,34 @@ function median(runs) {
 }
 
 /** Validate recorded work and provenance without manufacturing replacement measurements. */
+/** Smaller type-check sizes, smallest first, ending at the published size. */
+function validateTypecheckScaling(input) {
+  const scaling = input.typecheckScaling;
+  if (scaling === undefined) return;
+  requireValue(Array.isArray(scaling) && scaling.length >= 2, "invalid type-check scaling series");
+  scaling.forEach((point, index) => {
+    requireValue(
+      point?.id === "check" &&
+        Number.isInteger(point.files) &&
+        point.files > 0 &&
+        (index === 0 || point.files > scaling[index - 1].files),
+      "invalid type-check scaling size order",
+    );
+    for (const variant of point.variants ?? [])
+      requireValue(
+        Array.isArray(variant.runs) &&
+          variant.runs.length === input.settings?.runs &&
+          variant.runs.every((ms) => Number.isFinite(ms) && ms > 0) &&
+          variant.medianMs === median(variant.runs),
+        `invalid type-check scaling ${point.files}/${variant.id} samples`,
+      );
+  });
+  requireValue(
+    scaling.at(-1).files === input.surfaces?.find((surface) => surface.id === "check")?.files,
+    "type-check scaling does not end at the published size",
+  );
+}
+
 export function validatePublishedSnapshot(
   input,
   { requireDev = input?.surfaces?.some((s) => s.id.startsWith("vite-dev-")) } = {},
@@ -98,6 +126,7 @@ export function validatePublishedSnapshot(
       `missing vite-dev-type-edit/${id} outputs carrying the edit`,
     );
   }
+  validateTypecheckScaling(input);
   const data = rerenderData(input);
   for (const surface of data.surfaces) {
     requireValue(

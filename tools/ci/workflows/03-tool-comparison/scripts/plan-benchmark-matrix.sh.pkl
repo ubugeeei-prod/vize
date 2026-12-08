@@ -1,0 +1,26 @@
+amends "../../../lib/ShellScript.pkl"
+
+interpreter = "bash"
+
+commands {
+  #"""
+  # One job measures every other workload and one the type check at the full
+  # size; each smaller type-check size gets its own job on the same runner type.
+  full="$VIZE_TOOL_BENCH_CHECK_FILE_COUNT"
+  entries="{\"part\":\"tools\",\"name\":\"tools\",\"check\":\"$full\"},{\"part\":\"typecheck\",\"name\":\"typecheck\",\"check\":\"$full\"}"
+  for size in $(printf '%s' "${VIZE_TOOL_BENCH_CHECK_SCALES:-}" | tr ',' ' '); do
+    case "$size" in
+      '' | *[!0-9]*)
+        echo "check_scales: not a positive SFC count: $size" >&2
+        exit 1
+        ;;
+    esac
+    if [ "$size" -ge "$full" ]; then
+      echo "check_scales: $size is not below check_file_count $full" >&2
+      exit 1
+    fi
+    entries="$entries,{\"part\":\"typecheck\",\"name\":\"typecheck-$size\",\"check\":\"$size\"}"
+  done
+  echo "matrix={\"include\":[$entries]}" >> "$GITHUB_OUTPUT"
+  """#
+}
