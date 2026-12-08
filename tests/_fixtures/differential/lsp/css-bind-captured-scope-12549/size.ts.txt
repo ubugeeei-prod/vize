@@ -1,0 +1,1 @@
+export interface Size { px: number }

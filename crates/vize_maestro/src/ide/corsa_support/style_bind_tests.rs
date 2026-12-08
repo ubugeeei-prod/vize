@@ -16,7 +16,15 @@ use crate::ide::{
 };
 use crate::server::ServerState;
 
-const CHILD: &str = "<script setup lang=\"ts\">defineProps<{ label: string }>()</script><template><span>{{ label }}</span></template>";
+macro_rules! input {
+    ($name:literal) => {
+        include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../tests/_fixtures/differential/lsp/css-bind-captured-scope-12549/",
+            $name
+        ))
+    };
+}
 
 fn location(uri: &Url, source: &str, start: usize, length: usize) -> Location {
     let (start_line, start_character) = offset_to_position(source, start);
@@ -45,38 +53,30 @@ fn captured_and_uncaptured_style_bind_queries_keep_exact_authored_answers() {
         let Some(tsgo) = crate::test_support::tsgo() else {
             return;
         };
-        for (name, binding, template, captured) in [
-            ("plain", "", "<p>{{ width.px }}</p>", false),
-            (
-                "component-ref",
-                "const child = useTemplateRef('child')",
-                "<Child ref=\"child\" label=\"x\" />",
-                true,
-            ),
-            ("inferred-slot", "", "<slot />", true),
+        for (name, source, captured) in [
+            ("plain", input!("Control.vue.txt"), false),
+            ("component-ref", input!("Component.vue.txt"), true),
+            ("inferred-slot", input!("Slot.vue.txt"), true),
         ] {
             let root = crate::test_support::tempdir().expect("physical test root");
             let src = root.path().join("src");
             fs::create_dir_all(&src).unwrap();
             fs::write(
                 root.path().join("tsconfig.json"),
-                r#"{"compilerOptions":{"strict":true,"target":"ES2022","module":"ESNext","moduleResolution":"bundler","noEmit":true},"include":["src/**/*"]}"#,
+                input!("tsconfig.json.txt"),
             )
             .unwrap();
-            let shape = "export interface Size { px: number }\n";
+            let shape = input!("size.ts.txt");
             fs::write(src.join("size.ts"), shape).unwrap();
-            fs::write(src.join("Child.vue"), CHILD).unwrap();
-            let source = vize_l0::cstr!(
-                "<script setup lang=\"ts\">\nimport {{ useTemplateRef }} from 'vue'\nimport Child from './Child.vue'\nimport type {{ Size }} from './size'\nconst width: Size = {{ px: 10 }}\nfunction scale(value: Size, ratio: number): number {{ return value.px * ratio }}\n{binding}\n</script>\n<template>{template}</template>\n<style>\n.box {{ width: v-bind(width.px); height: v-bind('scale(width, 2)'); }}\n</style>\n"
-            );
-            fs::write(src.join("Box.vue"), source.as_str()).unwrap();
+            fs::write(src.join("Child.vue"), input!("Child.vue.txt")).unwrap();
+            fs::write(src.join("Box.vue"), source).unwrap();
             let uri = Url::from_file_path(src.join("Box.vue")).unwrap();
             let state = ServerState::new();
             state.set_workspace_root(root.path().to_path_buf());
             state
                 .documents
                 .open(uri.clone(), source.to_string(), 1, "vue".to_owned());
-            state.update_virtual_docs(&uri, &source);
+            state.update_virtual_docs(&uri, source);
             let bridge = Arc::new(CorsaBridge::with_config(CorsaBridgeConfig {
                 corsa_path: Some(tsgo.clone()),
                 working_dir: Some(root.path().to_path_buf()),
@@ -102,7 +102,7 @@ fn captured_and_uncaptured_style_bind_queries_keep_exact_authored_answers() {
 
             let expected = vec![location(
                 &uri,
-                &source,
+                source,
                 source.find("const width").unwrap() + "const ".len(),
                 "width".len(),
             )];

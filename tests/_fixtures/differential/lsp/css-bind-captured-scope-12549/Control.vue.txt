@@ -1,0 +1,12 @@
+<script setup lang="ts">
+import { useTemplateRef } from 'vue'
+import Child from './Child.vue'
+import type { Size } from './size'
+const width: Size = { px: 10 }
+function scale(value: Size, ratio: number): number { return value.px * ratio }
+
+</script>
+<template><p>{{ width.px }}</p></template>
+<style>
+.box { width: v-bind(width.px); height: v-bind('scale(width, 2)'); }
+</style>
