@@ -42,7 +42,7 @@ void test("the corpus pair workflow builds both SHAs and measures on the 32-vCPU
   );
   assert.match(
     script,
-    /git submodule update --init --depth 1 -- tests\/_fixtures\/_git\/misskey tests\/_fixtures\/_git\/n8n tests\/_fixtures\/_git\/nuxt-ui tests\/_fixtures\/_git\/reka-ui$/mu,
+    /fixture-fetch\.ts fetch --jobs 4 --fixtures misskey,n8n,nuxt-ui,reka-ui$/mu,
   );
   // The target lane's tsrs 0.23 sits beside typecheck-hosts' 0.20.1.
   assert.match(

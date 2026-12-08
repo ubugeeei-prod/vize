@@ -10,6 +10,7 @@ import {
   dependencyOwner,
   reverseCrossSpawnSecurityLeaves,
 } from "./support/cross-spawn-security-history.ts";
+import { sourceLibraryNames } from "../../tools/support/lib/packages.ts";
 
 const root = new URL("../../", import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, root));
@@ -88,6 +89,25 @@ void test("modular libraries add only their importers, browser test tools, and b
       }
     }
     assert.deepEqual(current, previous);
+  }
+});
+
+void test("application libraries add source importers that match the modular library graph", () => {
+  const graph = parseAllDocuments(read("pnpm-lock.yaml").toString())
+    .map((document) => document.toJS())
+    .find((document) => document.importers?.tools);
+  const importers = sourceLibraryNames
+    .filter((name) => name !== "button" && name !== "events")
+    .map((name) => `npm/lib/${name}`);
+  assert.deepEqual(importers, [
+    "npm/lib/dialog",
+    "npm/lib/fetch",
+    "npm/lib/query",
+    "npm/lib/state",
+    "npm/lib/validation",
+  ]);
+  for (const importer of importers) {
+    assert.deepEqual(graph.importers[importer], graph.importers["npm/lib/events"], importer);
   }
 });
 

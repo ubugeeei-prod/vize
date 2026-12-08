@@ -1,4 +1,5 @@
 import type { PackagePath, TaskInput } from "./task-helpers.ts";
+import { sourceLibraryPaths } from "../../support/lib/packages.ts";
 
 /**
  * Packages whose TypeScript, Vite, or package-level checks are part of the root
@@ -11,8 +12,7 @@ import type { PackagePath, TaskInput } from "./task-helpers.ts";
  * commands.
  */
 export const checkedPackages = [
-  "./npm/lib/button",
-  "./npm/lib/events",
+  ...sourceLibraryPaths,
   "./npm/cli",
   "./npm/create-fresco",
   "./npm/builder/vite",
@@ -62,8 +62,7 @@ export const checkedPackagesBeforeNativeBuild = checkedPackagesViaVpRun.filter(
 );
 
 export const packedPackages = [
-  "./npm/lib/button",
-  "./npm/lib/events",
+  ...sourceLibraryPaths,
   "./npm/cli",
   "./npm/create-fresco",
   "./npm/builder/vite",
@@ -84,8 +83,7 @@ export const packedPackages = [
 ] satisfies PackagePath[];
 
 export const testedPackages = [
-  "./npm/lib/button",
-  "./npm/lib/events",
+  ...sourceLibraryPaths,
   "./npm/cli",
   "./npm/create-fresco",
   "./npm/builder/vite",
@@ -108,7 +106,11 @@ export const testedPackages = [
 
 export const floatingPromiseTestPatterns = ["tests/**/*.ts"];
 
-const taskConfigInputs = ["vite.config.ts", "tools/config/vite-plus/**"];
+const taskConfigInputs = [
+  "vite.config.ts",
+  "tools/config/vite-plus/**",
+  "tools/support/lib/packages.ts",
+];
 const toolingInputs = [
   "package.json",
   ...taskConfigInputs,

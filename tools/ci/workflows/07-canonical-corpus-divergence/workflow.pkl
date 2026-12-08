@@ -70,7 +70,7 @@ jobs {
         name = "Hydrate the selected pinned fixture"
         `if` = "${{ steps.reduction.outputs.required == 'true' }}"
         env { FIXTURE_PATH = "${{ steps.reduction.outputs.fixture_path }}" }
-        run = #"git submodule update --init --depth 1 -- "$FIXTURE_PATH""#
+        run = #"node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures "$FIXTURE_PATH""#
       }
       new Dynamic {
         name = "Setup Rust"

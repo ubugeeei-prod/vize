@@ -33,6 +33,7 @@ authored-declarations = ["native", "vize_l1/authored-declarations"]
 cache-custody = ["native"]
 profiling = ["native", "vize_l0/micro-profiling", "vize_carton/micro-profiling"]
 native = [
+  "vize_l1/authored-script-queries",
   "dep:oxc_sourcemap",
   "dep:walkdir",
   "dep:dirs",

@@ -25,6 +25,8 @@ pub use dependency_products::{
 };
 mod modules;
 mod required;
+mod root_summary;
+use root_summary::root_script_summary;
 mod summary_cache;
 mod walk;
 pub(super) mod work;
