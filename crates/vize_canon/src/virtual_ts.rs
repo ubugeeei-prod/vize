@@ -181,6 +181,7 @@ pub fn generate_virtual_ts_with_offsets_and_lib_references(
 
 #[cfg(feature = "plain-script-bridges")]
 pub use generator::entry::{PlainScriptBridge, PlainScriptBridgeError, PlainScriptExportText};
+pub(crate) mod css_bind_expressions;
 #[cfg(feature = "original-style-bindings")]
 mod style_bindings;
 #[cfg(feature = "original-style-bindings")]

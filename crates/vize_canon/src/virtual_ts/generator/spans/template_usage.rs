@@ -9,11 +9,22 @@ pub(in crate::virtual_ts::generator) fn template_usage(
     template_ast: Option<&vize_relief::RootNode<'_>>,
     generation_options: crate::virtual_ts::types::VirtualTsGenerationOptions<'_>,
 ) -> (FxHashSet<String>, FxHashSet<String>, bool) {
-    let (names, value_names) = collect_template_referenced_names(
+    let (mut names, mut value_names) = collect_template_referenced_names(
         summary,
         template_ast,
         generation_options.extra_template_referenced_names,
     );
+    // The CSS `v-bind()` checks read in the same scope, so their names need
+    // the same unwrapped bindings and props locals as a template read.
+    crate::virtual_ts::css_bind_expressions::with_current(|expressions| {
+        for css in expressions {
+            for name in vize_croquis::drawer::extract_identifiers_oxc(css.expression.as_str()) {
+                let name = String::from(name.as_str());
+                value_names.insert(name.clone());
+                names.insert(name);
+            }
+        }
+    });
     let has_scope = template_ast.is_some() || !names.is_empty();
     (names, value_names, has_scope)
 }

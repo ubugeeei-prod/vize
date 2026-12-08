@@ -406,6 +406,14 @@ pub(super) fn emit_scope_closures(
     }
 
     if check_options.check_template_bindings {
+        super::css_bind_checks::emit_css_bind_checks(
+            ts,
+            mappings.navigation,
+            summary,
+            template_binding_access,
+            parses,
+            &options,
+        );
         profile!("canon.virtual_ts.undefined_refs", {
             generate_undefined_refs(
                 parses,
