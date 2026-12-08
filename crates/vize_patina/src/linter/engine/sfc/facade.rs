@@ -106,6 +106,7 @@ pub(in crate::linter::engine) const RULES: &[&str] = &[
     "vue/no-restricted-static-attribute",
     "html/id-duplication",
     "vue/no-restricted-v-on",
+    "vue/no-template-key",
 ];
 
 pub(in crate::linter::engine) struct Dispatch<'a> {
