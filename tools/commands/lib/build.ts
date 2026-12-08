@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { isEntrypoint } from "../../support/command-runtime.ts";
 import { buildPackageRegistry } from "../../support/lib/package-registry.ts";
+import { sourceLibraryPaths } from "../../support/lib/packages.ts";
 
 /** Build a verified registry before replacing the package's previous distribution. */
 export function writePackageRegistry(packageRoot: string): string {
@@ -32,8 +33,16 @@ export function writePackageRegistry(packageRoot: string): string {
 
 if (isEntrypoint(import.meta.url)) {
   if (process.argv.length < 3)
-    throw new Error("Usage: node tools/commands/lib/build.ts <package-directory>...");
-  for (const packageRoot of process.argv.slice(2)) {
+    throw new Error("Usage: node tools/commands/lib/build.ts --all | <package-directory>...");
+  const packages =
+    process.argv[2] === "--all"
+      ? sourceLibraryPaths.map((directory) =>
+          path.resolve(import.meta.dirname, "../../..", directory),
+        )
+      : process.argv.slice(2);
+  if (process.argv[2] === "--all" && process.argv.length > 3)
+    throw new Error("--all does not accept package paths");
+  for (const packageRoot of packages) {
     console.log(path.relative(process.cwd(), writePackageRegistry(packageRoot)));
   }
 }

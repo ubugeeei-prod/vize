@@ -29,8 +29,14 @@ pub(super) fn slot_resolver_field(
         names::lib("Record"),
         names::declared("$Slots"),
     );
+    // Slot-name navigation also reads the open instantiation, where a name
+    // that depends on a type argument stays accepted.
+    let mut open_arguments = String::default();
+    for index in 0..generic_names.split(',').count() {
+        open_arguments.push_str(if index == 0 { "any" } else { ", any" });
+    }
     cstr!(
-        "__vizeResolveSlots?: <{resolver_decl}>(props: {partial}<{props_type}<{generic_names}>> & {record}<string, unknown>) => {slots}<{generic_names}>; "
+        "__vizeResolveSlots?: <{resolver_decl}>(props: {partial}<{props_type}<{generic_names}>> & {record}<string, unknown>) => {slots}<{generic_names}>; readonly __vizeOpenSlots?: {slots}<{open_arguments}>; "
     )
 }
 

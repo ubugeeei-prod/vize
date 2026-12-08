@@ -12,9 +12,26 @@ Runtime、Vendor、Bundler Agnostic を一貫した条件とします。
 Vite は第一級の接続先とし、実行環境には Bun、配信先には Vercel も含めます。
 通常の機能、サーバー専用処理、ビルド処理、環境との接続は、個別の入口から選びます。
 
-[button](./button/README.md) と [events](./events/README.md) から実装を開始しています。
-機能別の配布一覧を生成し、ローカルのソースを取得して編集・更新する経路を検証します。
-新パッケージは未公開です。以下の残りの構成は設計例であり、対応済みの一覧ではありません。
+次のソースパッケージを実装しています。すべて開発初期・未公開です。
+アーカイブはこのチェックアウトから生成し、CLI でローカルのプロジェクトへ取得できます。
+
+| パッケージ                           | 実装している入口                                                         |
+| ------------------------------------ | ------------------------------------------------------------------------ |
+| [button](./button/README.md)         | ネイティブボタン、無効・処理中の状態                                     |
+| [dialog](./dialog/README.md)         | ネイティブダイアログ、モーダル、フォーカス、フォームによる終了           |
+| [events](./events/README.md)         | 型付きのイベント購読と解除                                               |
+| [state](./state/README.md)           | atom、派生値、独立したストア、まとめた通知、Vue の接続                   |
+| [fetch](./fetch/README.md)           | Web HTTP、明示的なデコード、中止・期限・再試行、Vue の要求状態           |
+| [query](./query/README.md)           | キャッシュ、要求の共有、無効化、回収、先行更新、mutation、SSR の状態移送 |
+| [validation](./validation/README.md) | Standard Schema、入出力型、パス、非同期の検証状態                        |
+
+```sh
+node tools/commands/lib/build.ts --all
+```
+
+`--with-examples` は使用例の SFC と Art、Musea の `play` を一緒に取得します。
+取得後の実装と操作テストも、そのプロジェクトで保守できます。
+以下の `calendar`、`focus`、`storage` はまだ設計例です。
 
 ```text
 npm/lib/
@@ -25,6 +42,9 @@ npm/lib/
   focus/        # フォーカスの制御
   storage/      # 保存・復元
   fetch/        # 通信
+  query/        # 要求の共有とキャッシュ
+  state/        # atom とストア
+  validation/   # 入出力の検証
 ```
 
 この構成は分割の例です。各パッケージは `package.json`、説明、実装、テスト、使用例を持ちます。
@@ -44,6 +64,8 @@ npm/lib/
 
 実装と使用例は `vize lint --preset opinionated --max-warnings 0 npm/lib` を基準にします。
 props の既定値は分割代入に記述し、`withDefaults` は使いません。
+SFC の整形は `vize fmt --no-config --check 'npm/lib/**/*.vue'` で確認します。
+既定のネイティブ整形と opinionated lint を、どちらも CI で検証します。
 
 - [バンドルサイズ](../../docs/project/lib/bundle-size.md)
 

@@ -30,18 +30,61 @@
 //! mismatch still reads `Type 'number' is not assignable ...`, exactly as the
 //! bare read does. Template locals (`v-for`, `v-slot`, handler and callback
 //! parameters) stay bare, as vue-tsc reads them directly too.
+//!
+//! Every read in one template function goes through one alias of that
+//! overload set, declared once at the end of the function. A type literal
+//! written at each read is a fresh type with three fresh signatures, so the
+//! checker resolved and instantiated every copy on its own; the alias gives
+//! every read the same signatures, so an instantiation for one value type is
+//! made once. The overloads and the function scope they sit in are
+//! unchanged. A read outside a template function keeps the inline literal.
+
+use std::cell::Cell;
 
 use crate::virtual_ts::TextBuf;
 use vize_croquis::{ScopeChain, ScopeId, ScopeKind};
 
-const OPEN: &str = concat!(
-    "(undefined as unknown as { ",
+/// The overload set, spelled once per template function.
+const READ_TYPE: &str = concat!(
+    "{ ",
     "<__V extends () => unknown>(__v: __V): __V; ",
     "<__V extends (...__a: never[]) => unknown>(__v: __V): ",
     "[__V][__V extends unknown ? 0 : never]; ",
     "<__V>(__v: __V): __V ",
-    "})("
+    "}"
 );
+const READ_ALIAS: &str = "__vize_binding_read";
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum AliasState {
+    /// No template function is open; a read spells the overloads inline.
+    Closed,
+    /// A template function is open and no read has used the alias yet.
+    Open,
+    /// The open template function owes the alias declaration.
+    Used,
+}
+
+thread_local! {
+    static ALIAS: Cell<AliasState> = const { Cell::new(AliasState::Closed) };
+}
+
+/// Opens a template function whose reads share one alias.
+pub(crate) fn reset() {
+    ALIAS.with(|state| state.set(AliasState::Open));
+}
+
+/// Declares the alias at the end of the template function when a read used it.
+pub(crate) fn flush(ts: &mut TextBuf) {
+    let used = ALIAS.with(|state| state.replace(AliasState::Closed)) == AliasState::Used;
+    if used {
+        ts.push_str("  type ");
+        ts.push_str(READ_ALIAS);
+        ts.push_str(" = ");
+        ts.push_str(READ_TYPE);
+        ts.push_str(";\n");
+    }
+}
 
 /// Names that are a value literal or a keyword, never a script binding.
 const NOT_BINDINGS: &[&str] = &[
@@ -64,7 +107,16 @@ pub(super) fn reads_script_binding(value: &str, scopes: &ScopeChain, scope: Scop
 }
 
 pub(super) fn open(ts: &mut TextBuf) {
-    ts.push_str(OPEN);
+    ts.push_str("(undefined as unknown as ");
+    let shared = ALIAS.with(|state| {
+        let open = state.get() != AliasState::Closed;
+        if open {
+            state.set(AliasState::Used);
+        }
+        open
+    });
+    ts.push_str(if shared { READ_ALIAS } else { READ_TYPE });
+    ts.push_str(")(");
 }
 
 pub(super) fn close(ts: &mut TextBuf) {
@@ -107,6 +159,36 @@ fn bound_in_template(scopes: &ScopeChain, start: ScopeId, name: &str) -> bool {
 mod tests {
     use super::{is_plain_identifier, reads_script_binding};
     use vize_croquis::{ScopeChain, ScopeId};
+
+    #[test]
+    fn reads_in_a_template_function_share_one_declared_alias() {
+        const OVERLOADS: &str = "{ <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V }";
+        let mut ts = crate::virtual_ts::TextBuf::with_capacity(0);
+        super::open(&mut ts);
+        super::close(&mut ts);
+        assert_eq!(
+            ts.as_str(),
+            vize_carton::cstr!("(undefined as unknown as {OVERLOADS})()").as_str()
+        );
+        let mut ts = crate::virtual_ts::TextBuf::with_capacity(0);
+        super::reset();
+        super::open(&mut ts);
+        super::close(&mut ts);
+        super::open(&mut ts);
+        super::close(&mut ts);
+        super::flush(&mut ts);
+        assert_eq!(
+            ts.as_str(),
+            vize_carton::cstr!(
+                "(undefined as unknown as __vize_binding_read)()(undefined as unknown as __vize_binding_read)()  type __vize_binding_read = {OVERLOADS};\n"
+            )
+            .as_str()
+        );
+        let mut ts = crate::virtual_ts::TextBuf::with_capacity(0);
+        super::reset();
+        super::flush(&mut ts);
+        assert_eq!(ts.as_str(), "");
+    }
 
     #[test]
     fn only_bare_binding_names_are_routed_through_the_generic_read() {

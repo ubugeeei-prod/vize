@@ -347,6 +347,8 @@ pub(super) fn generate_vue_virtual_ts(
     // restores this scope before those suffixes are appended.
     let _generated_names =
         crate::virtual_ts::generated_names::bind(generic_parameters.as_ref(), &croquis);
+    let _css_bind_expressions =
+        crate::virtual_ts::css_bind_expressions::bind(source, &descriptor.styles);
     let repaired_values = crate::virtual_ts::repaired_values::collect();
     let mut output = if let Some(plan) = generic_parameters
         .as_ref()

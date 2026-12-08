@@ -35,7 +35,7 @@ jobs:
           cache: true
           run-install: false
       - name: Hydrate the read-only licensed n8n fixture
-        run: git submodule update --init --depth 1 -- tests/_fixtures/_git/n8n
+        run: node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures n8n
       - name: Verify complete fixture and frozen adoption configuration
         env:
           VIZE_N8N_FIXTURE_REQUIRED: "1"
@@ -81,7 +81,7 @@ jobs:
         run: vp pack
         working-directory: npm/cli
       - name: Hydrate unchanged licensed n8n CLI inputs
-        run: git submodule update --init --depth 1 -- tests/_fixtures/_git/n8n
+        run: node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures n8n
       - name: Verify current-source CLI configuration, entries and independent witnesses
         run: . "${{ env.VIZE_CI_FILES }}/verify-current-source-cli-configuration-entries-and-independent-witnesse.sh"
       - name: Verify both slot modifier options through whole source CLI and JSON-RPC packets

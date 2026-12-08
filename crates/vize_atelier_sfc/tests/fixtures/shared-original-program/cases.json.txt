@@ -1,0 +1,97 @@
+{
+  "schema": "vize.sfc.original-program-parity",
+  "version": 1,
+  "filename": "SharedProgram.vue",
+  "targets": [
+    "dom",
+    "ssr",
+    "vapor"
+  ],
+  "sourceMaps": [
+    false,
+    true
+  ],
+  "cases": [
+    {
+      "id": "js-module-return",
+      "source": "<script>const state = { value: 1 }; export default { data() { return state } }</script>\n<template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false
+    },
+    {
+      "id": "js-local-shadow",
+      "source": "<script>const state = { moduleOnly: 1 }; export default { data() { const state = { localOnly: 2 }; return state } }</script>\n<template><p>{{ localOnly }} / {{ moduleOnly }}</p></template>",
+      "nuxtPageMeta": false
+    },
+    {
+      "id": "ts-module-return",
+      "source": "<script lang=\"ts\">interface Item { value: number }; const state: Item = { value: 1 }; export default { data() { const unrelated: number = 2; return state } }</script>\n<template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false
+    },
+    {
+      "id": "js-unicode-crlf",
+      "source": "<!-- 日本 Ω -->\r\n<script>const state = { label: \"雪🌸\" }; export default { data() { return state } }</script>\r\n<template><p :title=\"label\">{{ label }}</p></template>",
+      "nuxtPageMeta": false
+    },
+    {
+      "id": "js-no-component",
+      "source": "<script>export const value = 1;</script>\n<template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false
+    },
+    {
+      "id": "js-script-only",
+      "source": "<script>export default { data() { return { value: 1 } } }\n</script>",
+      "nuxtPageMeta": false
+    },
+    {
+      "id": "js-dirty",
+      "source": "<script>export default { data() { return { value: } } }</script>\n<template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false
+    },
+    {
+      "id": "js-flow-refusal",
+      "source": "<script>/* @flow */ super;</script>\n<template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false
+    },
+    {
+      "id": "jsx-original",
+      "source": "<script lang=\"jsx\">export default { data() { return { value: 1 } }, renderBadge() { return <span>{1}</span> } }</script>\n<template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false
+    },
+    {
+      "id": "tsx-typescript-fallback",
+      "source": "<script lang=\"tsx\">const value = <number>1; export default { data() { return { value } } }</script>\n<template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false
+    },
+    {
+      "id": "lazy-prepared",
+      "source": "<script>const LazyChild = defineLazyHydrationComponent(\"visible\", () => import(\"./LazyChild.vue\")); const state = { value: 1 }; export default { data() { return state }, components: { LazyChild } }</script>\n<template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false
+    },
+    {
+      "id": "artifact-preserved",
+      "source": "<script>definePageMeta({ title: \"雪🌸\" }); const state = { value: 1 }; export default { data() { return state } }</script>\n<template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false
+    },
+    {
+      "id": "artifact-erased",
+      "source": "<script>definePageMeta({ title: \"雪🌸\" }); const state = { value: 1 }; export default { data() { return state } }</script>\n<template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": true
+    },
+    {
+      "id": "unshadowed-nested-blocks",
+      "source": "<script>const state = { value: 1 }; export default { data() {{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{{const unrelated = 2;}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}return state } }</script>\n<template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false
+    },
+    {
+      "id": "template-model-error",
+      "source": "<script>export default { data() { return { left: 1, right: 2 } } }</script>\n<template><input v-model=\"left + right\" /></template>",
+      "nuxtPageMeta": false
+    },
+    {
+      "id": "ts-erased-output",
+      "source": "<script lang=\"ts\">interface Item { value: number }; const state: Item = { value: 1 }; export default { data() { const unrelated: number = 2; return state } }</script>\n<template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "outputTypeScript": false
+    }
+  ]
+}

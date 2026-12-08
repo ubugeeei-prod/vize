@@ -7,7 +7,7 @@ runs:
   steps:
     - name: Hydrate the unchanged pinned Router page corpus
       shell: bash
-      run: git submodule update --init --force --depth 1 -- tests/_fixtures/_git/vue-router
+      run: node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures vue-router
     - name: Verify closed provider transport controls
       shell: bash
       run: vp node --test tests/fixtures/typechecker/page-route-types/provider-archive.test.ts

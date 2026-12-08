@@ -247,7 +247,12 @@ export const PRODUCT_CHANNELS = {
     },
     npm: [
       "@vizejs/lib-button",
+      "@vizejs/lib-dialog",
       "@vizejs/lib-events",
+      "@vizejs/lib-fetch",
+      "@vizejs/lib-query",
+      "@vizejs/lib-state",
+      "@vizejs/lib-validation",
       "@vizejs/composable",
       "@vizejs/data",
       "@vizejs/router",

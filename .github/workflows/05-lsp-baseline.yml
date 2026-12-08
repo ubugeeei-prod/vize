@@ -61,7 +61,7 @@ jobs:
       - name: Install locked JavaScript and native TypeScript dependencies
         run: vp install --frozen-lockfile --prefer-offline
       - name: Hydrate only the pinned Misskey fixture
-        run: git submodule update --init --depth 1 tests/_fixtures/_git/misskey
+        run: node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures misskey
       - name: Install repository Rust toolchain
         run: . "${{ env.VIZE_CI_FILES }}/install-repository-rust-toolchain.sh"
       - uses: wild-linker/action@0bbbfa5df4380cab8e63cb8505a1ce65e1d10203 # v0.9.0

@@ -6,7 +6,9 @@
 mod options;
 mod ordinary;
 mod vapor;
-pub(super) use options::options_api;
+pub(super) use options::{
+    OriginalOptionsBindings, from_original_program, options_api, original_program_profile_matches,
+};
 pub(super) use ordinary::ordinary;
 pub(super) use vapor::for_vapor;
 

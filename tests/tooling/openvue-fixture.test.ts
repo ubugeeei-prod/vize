@@ -73,6 +73,6 @@ test("OpenVue source, license, globs, and App E2E selectors stay pinned together
       path.join(root, ".github/actions/hydrate-app-fixtures/action.yml"),
       "utf8",
     ),
-    /tests\/_fixtures\/_git\/openvue/,
+    /--fixtures[^\n]*openvue/,
   );
 });

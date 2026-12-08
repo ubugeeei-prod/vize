@@ -211,7 +211,7 @@ defineProps<Props>()
   type $StructuralSlots<C> = C extends { readonly __vizeSlots?: infer __S } ? NonNullable<__S> : any;
   type $EmptyVueNavigationSlots<C> = ('__isFragment' | '__isTeleport' | '__isSuspense' | 'slots') extends keyof C ? $IsAny<C[Extract<'__isFragment' | '__isTeleport' | '__isSuspense', keyof C>]> extends true ? any : [NonNullable<C[Extract<'__isFragment' | '__isTeleport' | '__isSuspense', keyof C>]>] extends [never] ? C extends { slots?: infer __S } ? $IsAny<__S> extends true ? any : unknown extends __S ? any : [keyof NonNullable<__S>] extends [never] ? C extends { setup?: (props: infer __P, ...args: any[]) => any } ? string extends keyof __P ? any : {} : {} : any : any : any : any;
   type $NativeNavigationSlots<C> = C extends new (...args: any[]) => { $slots: any } ? $IsAny<InstanceType<C>> extends true ? $EmptyVueNavigationSlots<C> : $IsAny<InstanceType<C>['$slots']> extends true ? any : unknown extends InstanceType<C>['$slots'] ? any : InstanceType<C>['$slots'] : any;
-  type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : $NativeNavigationSlots<C>;
+  type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : C extends { readonly __vizeResolveSlots?: (...args: any[]) => infer __S; readonly __vizeOpenSlots?: infer __O } ? $IsAny<__S> extends true ? any : unknown extends __S ? any : ((__S extends unknown ? keyof __S : never) | (NonNullable<__O> extends infer __N ? __N extends unknown ? keyof __N : never : never)) extends infer __K ? [__K] extends [never] ? $NativeNavigationSlots<C> : [Exclude<__K, keyof __S>] extends [never] ? __S : __S & { readonly [__P in Exclude<__K, keyof __S> & PropertyKey]?: any } : never : $NativeNavigationSlots<C>;
   type $RequiredSlotKeys<__S> = { [__K in keyof __S]-?: undefined extends __S[__K] ? never : __K }[keyof __S];
   type $MissingRequiredSlots<__S, __P> = Exclude<$RequiredSlotKeys<__S>, keyof __P>;
   type $RequiredSlots<__S, __P> = $IsAny<__S> extends true ? {} : string extends keyof __S ? {} : [keyof __S] extends [never] ? {} : [$MissingRequiredSlots<__S, __P>] extends [never] ? {} : { readonly __vizeMissingSlots: $MissingRequiredSlots<__S, __P> };
@@ -243,18 +243,19 @@ defineProps<Props>()
   type __vize_check_bound_0_ctor = typeof v_select extends { readonly __vizeComponentMarker: true } ? any : typeof v_select; type __vize_check_bound_0_length = globalThis.ConstructorParameters<__vize_check_bound_0_ctor>["length"]; type __vize_check_bound_0 = number extends __vize_check_bound_0_length ? false : 0 extends __vize_check_bound_0_length ? false : 1 extends __vize_check_bound_0_length ? true : 2 extends __vize_check_bound_0_length ? true : false; type __vize_check_bound_0_input = __vize_check_bound_0 extends true ? globalThis.ConstructorParameters<__vize_check_bound_0_ctor>[0] : never;
   // @ts-ignore Inference-only bound instance; the mapped whole-props call owns diagnostics.
   const __vize_check_bound_0_instance = new (undefined as unknown as (__vize_check_bound_0 extends true ? typeof v_select : any))({
-    "width": (undefined as unknown as { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V })(width),
-    "hideDetails": (undefined as unknown as { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V })(hideDetails),
+    "width": (undefined as unknown as __vize_binding_read)(width),
+    "hideDetails": (undefined as unknown as __vize_binding_read)(hideDetails),
   });
   // @ts-ignore An instance may lack the member.
   type __v_select_Check_0_bound = __vize_check_bound_0 extends true ? 0 extends (1 & (typeof __vize_check_bound_0_instance)["$props"]) ? __v_select_Check_0 : $PropChecker<typeof v_select, (typeof __vize_check_bound_0_instance)["$props"] & $EmitListeners<typeof v_select>, $ComponentCheckTail<typeof v_select>> : __v_select_Check_0;
   (undefined as unknown as __v_select_Check_0_bound)({
-    "width": (undefined as unknown as { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V })(width),
-    "hideDetails": (undefined as unknown as { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V })(hideDetails),
+    "width": (undefined as unknown as __vize_binding_read)(width),
+    "hideDetails": (undefined as unknown as __vize_binding_read)(hideDetails),
   });
   type $SlotContract_0 = $StructuralSlots<typeof v_select>;
   const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, {}> = {};
   void __vize_required_slots_0;
+  type __vize_binding_read = { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V };
 
   // Mark used components as referenced
   void v_select;

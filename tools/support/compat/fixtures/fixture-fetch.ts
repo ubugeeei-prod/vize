@@ -9,11 +9,11 @@
  *
  *   node tools/support/compat/fixtures/fixture-fetch.ts list [--fixtures id,id]
  *   node tools/support/compat/fixtures/fixture-fetch.ts status [--fixtures id,id]
- *   node tools/support/compat/fixtures/fixture-fetch.ts fetch [--fixtures id,id] [--jobs N]
+ *   node tools/support/compat/fixtures/fixture-fetch.ts fetch [--fixtures id,id] [--jobs N] [--recursive]
  */
 
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -207,6 +207,30 @@ function resultDetail(result: GitResult): string {
   return detail || `git exited ${result.status ?? result.signal ?? "without a status"}`;
 }
 
+function redirectedFixturePath(root: string, fixturePath: string): string | undefined {
+  const directory = path.resolve(root, fixturePath);
+  const relative = path.relative(root, directory);
+  if (relative.startsWith("..") || path.isAbsolute(relative)) {
+    return "fixture path escapes the workspace";
+  }
+  let current = directory;
+  while (current !== root) {
+    try {
+      if (lstatSync(current).isSymbolicLink()) {
+        return `fixture path crosses a symlink: ${path.relative(root, current)}`;
+      }
+    } catch (error: unknown) {
+      if (!(error instanceof Error) || !("code" in error) || error.code !== "ENOENT") {
+        return error instanceof Error ? error.message : String(error);
+      }
+    }
+    const parent = path.dirname(current);
+    if (parent === current) return "fixture path escapes the workspace";
+    current = parent;
+  }
+  return undefined;
+}
+
 function realpathOrSelf(directory: string): string {
   try {
     return realpathSync(directory);
@@ -240,6 +264,8 @@ function isNonEmptyDirectory(directory: string): boolean {
 
 export function inspectFixture(root: string, fixture: PinnedFixture): FixtureStatus {
   const directory = path.join(root, fixture.fixturePath);
+  const redirected = redirectedFixturePath(root, fixture.fixturePath);
+  if (redirected) return { ...fixture, state: "foreign", detail: redirected };
   if (!existsSync(directory) || !isNonEmptyDirectory(directory)) {
     return { ...fixture, state: "missing" };
   }
@@ -263,6 +289,17 @@ export function inspectFixture(root: string, fixture: PinnedFixture): FixtureSta
       return { ...fixture, state: "foreign", detail: "unborn checkout holds local work" };
     }
     return { ...fixture, state: "missing", detail: "checkout has no commit yet" };
+  }
+  const dirty = git(directory, ["status", "--porcelain=v1", "--untracked-files=all"]);
+  if (dirty.error || dirty.signal || dirty.status !== 0) {
+    return {
+      ...fixture,
+      state: "invalid",
+      detail: `cannot inspect checkout: ${resultDetail(dirty)}`,
+    };
+  }
+  if (dirty.stdout.trim().length > 0) {
+    return { ...fixture, state: "foreign", head, detail: "checkout holds local work" };
   }
   if (head === fixture.revision) {
     return { ...fixture, state: "current", head };
@@ -322,6 +359,14 @@ async function fetchPinnedRevision(
     fixture.revision,
   ]);
   if (!shallow.error && !shallow.signal && shallow.status === 0) return undefined;
+  const detail = `${shallow.stderr}
+${shallow.stdout}`;
+  const unsupported = [
+    `Server does not allow request for unadvertised object ${fixture.revision}`,
+    `remote error: upload-pack: not our ref ${fixture.revision}`,
+    `couldn't find remote ref ${fixture.revision}`,
+  ].some((message) => detail.includes(message));
+  if (!unsupported) return resultDetail(shallow);
 
   // Some Git servers do not advertise arbitrary object ids. The compatibility
   // fallback fetches every branch head explicitly: a bare `git fetch <url>`
@@ -356,9 +401,50 @@ async function checkoutPinnedRevision(
   return undefined;
 }
 
-export async function fetchFixture(root: string, fixture: PinnedFixture): Promise<FixtureStatus> {
+async function hydrateNestedSubmodules(
+  root: string,
+  fixture: PinnedFixture,
+): Promise<string | undefined> {
+  const directory = path.join(root, fixture.fixturePath);
+  const declared = await gitAsync(directory, ["cat-file", "-e", `${fixture.revision}:.gitmodules`]);
+  if (declared.error || declared.signal || declared.status === null) {
+    return `cannot inspect pinned nested fixture metadata: ${resultDetail(declared)}`;
+  }
+  if (declared.status !== 0) return undefined;
+  if (!existsSync(path.join(directory, ".gitmodules"))) {
+    return "pinned revision declares .gitmodules, but the local file is missing";
+  }
+  const nested = await gitAsync(directory, [
+    "submodule",
+    "update",
+    "--checkout",
+    "--init",
+    "--recursive",
+    "--depth",
+    "1",
+  ]);
+  if (nested.error || nested.signal || nested.status !== 0) {
+    const detail = `nested fixture hydration failed: ${resultDetail(nested)}`;
+    const cleanup = await gitAsync(directory, ["submodule", "deinit", "--force", "--all"]);
+    if (cleanup.error || cleanup.signal || cleanup.status !== 0) {
+      return `${detail}; partial nested cleanup failed: ${resultDetail(cleanup)}`;
+    }
+    return detail;
+  }
+  return undefined;
+}
+
+export async function fetchFixture(
+  root: string,
+  fixture: PinnedFixture,
+  recursive = false,
+): Promise<FixtureStatus> {
   const before = inspectFixture(root, fixture);
-  if (before.state === "current") return before;
+  if (before.state === "current") {
+    if (!recursive) return before;
+    const nested = await hydrateNestedSubmodules(root, fixture);
+    return nested ? { ...fixture, state: "invalid", detail: nested } : before;
+  }
   if (before.state === "foreign") return before;
   if (before.state === "invalid") return before;
 
@@ -370,6 +456,10 @@ export async function fetchFixture(root: string, fixture: PinnedFixture): Promis
   if (fetched) return { ...fixture, state: "invalid", detail: fetched };
   const checkedOut = await checkoutPinnedRevision(root, fixture);
   if (checkedOut) return { ...fixture, state: "invalid", detail: checkedOut };
+  if (recursive) {
+    const nested = await hydrateNestedSubmodules(root, fixture);
+    if (nested) return { ...fixture, state: "invalid", detail: nested };
+  }
   return inspectFixture(root, fixture);
 }
 
@@ -377,6 +467,7 @@ async function fetchSelected(
   root: string,
   fixtures: readonly PinnedFixture[],
   jobs: number,
+  recursive: boolean,
 ): Promise<FixtureStatus[]> {
   const results: (FixtureStatus | undefined)[] = Array.from({ length: fixtures.length });
   let next = 0;
@@ -387,7 +478,7 @@ async function fetchSelected(
       if (index >= fixtures.length) return;
       const fixture = fixtures[index]!;
       process.stdout.write(`fetch ${fixture.id}: ${fixture.fixturePath}\n`);
-      results[index] = await fetchFixture(root, fixture);
+      results[index] = await fetchFixture(root, fixture, recursive);
     }
   };
   await Promise.all(Array.from({ length: Math.max(1, jobs) }, worker));
@@ -402,14 +493,16 @@ function parseArguments(argv: readonly string[]): {
   fixtures?: string;
   jobs: number;
   root: string;
+  recursive: boolean;
 } {
   const [command = "status", ...rest] = argv;
   if (!["list", "status", "fetch"].includes(command)) {
     throw new Error(`unknown command: ${command || "missing"}`);
   }
-  const options: { fixtures?: string; jobs: number; root: string } = {
+  const options: { fixtures?: string; jobs: number; root: string; recursive: boolean } = {
     jobs: defaultJobs,
     root: repositoryRoot,
+    recursive: false,
   };
   for (let index = 0; index < rest.length; index += 1) {
     const argument = rest[index]!;
@@ -417,6 +510,8 @@ function parseArguments(argv: readonly string[]): {
     if (argument === "--fixtures" && value) {
       options.fixtures = value;
       index += 1;
+    } else if (argument === "--recursive") {
+      options.recursive = true;
     } else if (argument === "--jobs" && value) {
       options.jobs = Number.parseInt(value, 10);
       if (!Number.isInteger(options.jobs) || options.jobs < 1) {
@@ -471,7 +566,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     return counts.current === statuses.length ? 0 : 1;
   }
 
-  const statuses = await fetchSelected(options.root, fixtures, options.jobs);
+  const statuses = await fetchSelected(options.root, fixtures, options.jobs, options.recursive);
   printStatus(statuses);
   const counts = summarize(statuses);
   process.stdout.write(
@@ -488,7 +583,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     (error: unknown) => {
       console.error(error instanceof Error ? error.message : String(error));
       console.error(
-        "Usage: fixture-fetch.ts list|status|fetch [--fixtures id,id] [--jobs N] [--root PATH]",
+        "Usage: fixture-fetch.ts list|status|fetch [--fixtures id,id] [--jobs N] [--recursive] [--root PATH]",
       );
       process.exitCode = 2;
     },

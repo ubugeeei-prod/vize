@@ -65,7 +65,7 @@ test("TS-42 runs over the hydrated corpus shard and proves the seeded defect cau
   );
   assert.ok(job.steps.some((step) => step.uses?.startsWith("voidzero-dev/setup-vp@")));
   assert.deepEqual(runs(job), [
-    `git submodule update --init --depth 1 -- ${shard.map((id) => `tests/_fixtures/_git/${id}`).join(" ")}`,
+    "node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 3 --fixtures splitpanes,layoutit-grid,cssgridgenerator",
     "cargo test -p vize_incremental",
     "cargo test --locked --profile ci-opt -p vize_incremental --features block-queries --lib block_query::",
     `git ls-files -z -- '*.vue' '*.vue.txt' > "$RUNNER_TEMP/resident-block-query-files"`,

@@ -1,0 +1,14 @@
+export enum Chip {
+  None,
+  Small,
+  Large,
+}
+
+export interface Info {
+  chip: Chip;
+  dna: string;
+}
+
+export declare function submit(info: Info): void;
+export declare function useChip(source: (() => Chip) | Chip): void;
+export declare function pick(source: Chip | Chip[]): void;
