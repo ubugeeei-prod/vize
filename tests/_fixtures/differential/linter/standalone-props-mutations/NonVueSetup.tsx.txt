@@ -1,0 +1,7 @@
+import { defineComponent } from 'other-framework'
+export default defineComponent({
+  props: { open: Boolean },
+  setup(props) {
+    return () => <button onClick={() => { props.open = false }} />
+  }
+})

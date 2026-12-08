@@ -213,6 +213,7 @@ fn is_default_excluded_dir(
     let name = entry.file_name().to_str();
     match name {
         Some(".vize") => !explicitly_selected.is_some_and(|dirs| dirs.vize),
+        Some(".turbo") => !explicitly_selected.is_some_and(|dirs| dirs.turbo),
         Some("node_modules") => !explicitly_selected.is_some_and(|dirs| dirs.node_modules),
         _ => false,
     }
@@ -293,6 +294,7 @@ struct LintInputGlob {
 #[derive(Clone, Copy)]
 struct ExplicitDirectories {
     vize: bool,
+    turbo: bool,
     node_modules: bool,
 }
 
@@ -311,6 +313,7 @@ impl LintInputGlob {
             .unwrap_or_default();
         let explicit_directories = ExplicitDirectories {
             vize: dynamic_part.split('/').any(|part| part == ".vize"),
+            turbo: dynamic_part.split('/').any(|part| part == ".turbo"),
             node_modules: dynamic_part.split('/').any(|part| part == "node_modules"),
         };
         Pattern::new(normalized.as_str()).ok().map(|pattern| Self {

@@ -33,7 +33,7 @@ export default {
 
 assert.match(
   augmentsExistingDestructure,
-  /const \{ locale, setLocale: setNuxti18nLocale, t: \$t, d: \$d \} = useI18n\(\);/,
+  /const \{ t: \$t, d: \$d, locale, setLocale: setNuxti18nLocale \} = useI18n\(\);/,
   "existing useI18n destructure should be extended with missing helpers",
 );
 assert.equal(

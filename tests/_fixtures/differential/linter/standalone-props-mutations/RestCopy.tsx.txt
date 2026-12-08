@@ -1,0 +1,2 @@
+import { defineComponent } from 'vue'
+export default defineComponent({ props: { open: Boolean, state: Object }, setup({ ...local }) { local.open = false; delete local.state; Object.assign(local, { open: true }); return () => <button /> } })

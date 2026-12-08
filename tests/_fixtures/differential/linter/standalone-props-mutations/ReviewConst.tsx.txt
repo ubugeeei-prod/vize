@@ -1,0 +1,4 @@
+import { defineComponent } from 'vue'
+export const options = { props: { open: Boolean }, setup(props) { props.open = false; return () => <button /> } }
+const alias = options
+export default defineComponent(alias)

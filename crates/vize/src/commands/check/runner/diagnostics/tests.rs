@@ -1,5 +1,5 @@
 use super::{
-    is_shared_helpers_target, render_diagnostics, save_virtual_ts_for_path,
+    is_shared_helpers_target, render_diagnostics, save_virtual_ts_for_path, select_shared_helpers,
     user_facing_type_message, virtual_ts_save_path,
 };
 
@@ -123,6 +123,7 @@ fn save_virtual_ts_for_path_writes_matching_canonical_file() {
         std::path::Path::new("src/Hoge.vue"),
         temp.path(),
         [(canonical_source.as_path(), "const value = 1;\n")],
+        None,
     )
     .unwrap();
 
@@ -164,6 +165,7 @@ fn save_virtual_ts_for_path_writes_shared_helpers_preamble() {
         std::path::Path::new(vize_canon::virtual_ts::SHARED_PREAMBLE_FILE_NAME),
         temp.path(),
         std::iter::empty(),
+        Some(vize_canon::virtual_ts::SHARED_PREAMBLE_DTS),
     )
     .unwrap();
 
@@ -189,6 +191,7 @@ fn save_virtual_ts_for_path_writes_shared_helpers_to_absolute_target() {
         &target,
         std::path::Path::new("/nonexistent"),
         std::iter::empty(),
+        Some(vize_canon::virtual_ts::SHARED_PREAMBLE_DTS),
     )
     .unwrap();
 
@@ -196,5 +199,49 @@ fn save_virtual_ts_for_path_writes_shared_helpers_to_absolute_target() {
     assert_eq!(
         std::fs::read_to_string(saved).unwrap(),
         vize_canon::virtual_ts::SHARED_PREAMBLE_DTS
+    );
+}
+
+#[test]
+fn save_virtual_ts_helpers_use_the_configured_strict_preamble() {
+    let temp = tempfile::tempdir().unwrap();
+    let helpers = vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS;
+    let selected = select_shared_helpers([helpers, helpers]).unwrap();
+    let target = save_virtual_ts_for_path(
+        std::path::Path::new(vize_canon::virtual_ts::SHARED_PREAMBLE_FILE_NAME),
+        temp.path(),
+        std::iter::empty(),
+        selected,
+    )
+    .unwrap();
+    assert_eq!(std::fs::read_to_string(target).unwrap(), helpers);
+    assert_ne!(helpers, vize_canon::virtual_ts::SHARED_PREAMBLE_DTS);
+}
+
+#[test]
+fn shared_virtual_ts_helpers_refuse_ambiguous_or_absent_programs() {
+    let temp = tempfile::tempdir().unwrap();
+    let target = temp
+        .path()
+        .join(vize_canon::virtual_ts::SHARED_PREAMBLE_FILE_NAME);
+    let error = select_shared_helpers([
+        vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+        vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
+    ])
+    .unwrap_err();
+    assert_eq!(
+        error.as_str(),
+        "Shared Virtual TS helpers differ between tsconfig programs; select a single --tsconfig when saving __vize_helpers.d.ts"
+    );
+    assert_eq!(select_shared_helpers(std::iter::empty()).unwrap(), None);
+    let missing =
+        save_virtual_ts_for_path(&target, temp.path(), std::iter::empty(), None).unwrap_err();
+    assert_eq!(
+        missing.as_str(),
+        "No shared Virtual TS helpers were generated"
+    );
+    assert_eq!(
+        std::fs::read(&target).unwrap_err().kind(),
+        std::io::ErrorKind::NotFound
     );
 }

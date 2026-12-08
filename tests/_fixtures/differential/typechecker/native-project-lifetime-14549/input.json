@@ -1,0 +1,60 @@
+{
+  "case": "native-project-lifetime-14549",
+  "sdkVersion": "7.1.1-rc",
+  "upstream": "microsoft/TypeScript@75280642094620aaa7fa01077be1f456d0178655",
+  "sourceInvalid": "export const count: number = 'wrong';\n",
+  "sourceRepair": "export const count: number = 1;\n",
+  "neighbor": "export const outside: string = 42;\n",
+  "config": {
+    "compilerOptions": {
+      "strict": true,
+      "target": "ESNext",
+      "module": "ESNext",
+      "moduleResolution": "Bundler",
+      "types": [],
+      "noEmit": true
+    },
+    "files": ["source.ts", "neighbor.ts"]
+  },
+  "lifetimeHandle": 41,
+  "getSourceFileRefusal": "api: invalid request: failed to unmarshal *api.GetSourceFileParams: json: cannot unmarshal JSON string into Go project.Handle within \"/project\"",
+  "expectedErrorCode": 2322,
+  "qualification": "Pinned source and API-shape regression input. Actual SDK execution, Windows reproduction and public fixed-consumer acceptance are separate Actions results.",
+  "expectedSourceError": [
+    {
+      "range": {
+        "start": {
+          "line": 0,
+          "character": 13
+        },
+        "end": {
+          "line": 0,
+          "character": 18
+        }
+      },
+      "severity": 1,
+      "code": 2322,
+      "source": "ts",
+      "message": "Type 'string' is not assignable to type 'number'."
+    }
+  ],
+  "expectedNeighborError": [
+    {
+      "range": {
+        "start": {
+          "line": 0,
+          "character": 13
+        },
+        "end": {
+          "line": 0,
+          "character": 20
+        }
+      },
+      "severity": 1,
+      "code": 2322,
+      "source": "ts",
+      "message": "Type 'number' is not assignable to type 'string'."
+    }
+  ],
+  "getSourceFileRefusalAlternate": "api: invalid request: failed to unmarshal *api.GetSourceFileParams: json: unable to unmarshal JSON string into Go project.Handle within \"/project\""
+}

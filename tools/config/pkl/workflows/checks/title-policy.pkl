@@ -27,7 +27,8 @@ env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true }
 jobs {
   `issue-pr-title-policy` {
     name = "Normalize titles and assignees"
-    `runs-on` = ci.linuxSmall
+    // Hosted: an 11-second API call per PR event should not take a Blacksmith slot.
+    `runs-on` = "ubuntu-24.04"
     `timeout-minutes` = 5
     steps = new Listing {
       new Dynamic {

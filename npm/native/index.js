@@ -82,6 +82,7 @@ module.exports.hasVitePrecompileFileMetadataChanged =
   nativeBinding.hasVitePrecompileFileMetadataChanged;
 module.exports.inspectLintPlan = nativeBinding.inspectLintPlan;
 module.exports.isBuiltinViteDefine = nativeBinding.isBuiltinViteDefine;
+module.exports.isLocaleRegistered = nativeBinding.isLocaleRegistered;
 module.exports.isSfcImportableAssetUrl = nativeBinding.isSfcImportableAssetUrl;
 module.exports.isViteBareSpecifier = nativeBinding.isViteBareSpecifier;
 module.exports.lint = nativeBinding.lint;
@@ -108,6 +109,7 @@ module.exports.analyzeSfc = nativeBinding.analyzeSfc;
 module.exports.parseSfc = nativeBinding.parseSfc;
 module.exports.parseTemplate = nativeBinding.parseTemplate;
 module.exports.printCssAst = nativeBinding.printCssAst;
+module.exports.registerLocale = nativeBinding.registerLocale;
 module.exports.registerPluginPlan = nativeBinding.registerPluginPlan;
 module.exports.resolveDesignTokenReferences = nativeBinding.resolveDesignTokenReferences;
 module.exports.resolveViteAliasRequest = nativeBinding.resolveViteAliasRequest;
@@ -134,3 +136,5 @@ module.exports.typeProjectInputs = nativeBinding.typeProjectInputs;
 module.exports.typeProjectOwners = nativeBinding.typeProjectOwners;
 module.exports.validateDesignTokenReference = nativeBinding.validateDesignTokenReference;
 module.exports.wrapSfcScopedPreprocessorStyle = nativeBinding.wrapSfcScopedPreprocessorStyle;
+
+require("./locale-catalogs").wrapLocaleCalls(nativeBinding);

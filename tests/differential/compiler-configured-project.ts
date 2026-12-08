@@ -9,6 +9,17 @@ export const COMPILER_CONFIGURED_PROJECT_CONTRACT =
   "compiler-ssr-configured-project-module-bytes-v1";
 export const COMPILER_CONFIGURED_PROJECT_CONFIG =
   "export default { vue: { experimentals: { patternedTemplate: true } } };\n";
+export const COMPILER_PROPS_DESTRUCTURE_ROOT = "props-destructure-disabled";
+export const COMPILER_PROPS_DESTRUCTURE_CONFIG =
+  "export default { vue: { compiler: { script: { propsDestructure: false } } } };\n";
+const configurations = new Map([
+  [COMPILER_CONFIGURED_PROJECT_ROOT, COMPILER_CONFIGURED_PROJECT_CONFIG],
+  [COMPILER_PROPS_DESTRUCTURE_ROOT, COMPILER_PROPS_DESTRUCTURE_CONFIG],
+]);
+function selector(root: string) {
+  return `${COMPILER_CONFIGURED_PROJECT_ADAPTER} pinned vite.config.mjs ${root === COMPILER_PROPS_DESTRUCTURE_ROOT ? "disables reactive props destructure" : "enables patterned templates"}`;
+}
+
 export const COMPILER_CONFIGURED_PROJECT_ARGV = [
   "build",
   "Layout.vue",
@@ -54,11 +65,13 @@ export function validateConfiguredCompilerProjectCase(
   value: unknown,
 ): asserts value is ConfiguredProjectCase {
   const row = value as ConfiguredProjectCase;
-  assert.equal(row.id, `compiler/project/${COMPILER_CONFIGURED_PROJECT_ROOT}`);
+  const root = row.inputs.root;
+  assert.ok(configurations.has(root), "unregistered configured compiler project");
+  assert.equal(row.id, `compiler/project/${root}`);
   assert.equal(row.state, "active");
   assert.deepEqual(row.targets, ["ssr"]);
   assert.deepEqual(Object.keys(row.inputs).sort(), ["files", "root"]);
-  assert.equal(row.inputs.root, COMPILER_CONFIGURED_PROJECT_ROOT);
+
   assert.equal(row.inputs.files.length, inputs.length);
   for (const [index, [file, role]] of inputs.entries()) {
     const input = row.inputs.files[index]!;
@@ -73,7 +86,7 @@ export function validateConfiguredCompilerProjectCase(
   assert.equal(typeof row.adapters.reasons.native, "string");
   assert.ok(row.adapters.reasons.native.length > 0);
   assert.deepEqual(Object.keys(row.reference).sort(), ["path", "sha256", "source"]);
-  assert.equal(row.reference.path, `${COMPILER_CONFIGURED_PROJECT_ROOT}/module.expected.txt`);
+  assert.equal(row.reference.path, `${root}/module.expected.txt`);
   assert.match(row.reference.sha256, /^[a-f0-9]{64}$/);
   assert.equal(typeof row.reference.source, "string");
   assert.ok(row.reference.source.length > 0);
@@ -93,7 +106,7 @@ export function validateConfiguredCompilerProjectCase(
       {
         kind: "source-inspection",
         dialects: ["vue3-sfc", "html-template"],
-        selector: `${COMPILER_CONFIGURED_PROJECT_ADAPTER} pinned vite.config.mjs enables patterned templates`,
+        selector: selector(root),
       },
     ],
   });
@@ -104,17 +117,14 @@ export function loadConfiguredCompilerProjectInputs(
   read: (file: string) => Buffer | null,
 ) {
   validateConfiguredCompilerProjectCase(value);
+  const config = configurations.get(value.inputs.root)!;
   return inputs.map(([file, , output], index): ConfiguredCompilerProjectFile => {
     const pinned = value.inputs.files[index]!;
-    const bytes = read(`${COMPILER_CONFIGURED_PROJECT_ROOT}/${file}`);
+    const bytes = read(`${value.inputs.root}/${file}`);
     assert.ok(bytes, `missing pinned configured compiler input: ${file}`);
     assert.equal(hash(bytes), pinned.sha256, `SHA256 mismatch: configured compiler input: ${file}`);
     if (output === "vite.config.mjs") {
-      assert.equal(
-        bytes.toString("utf8"),
-        COMPILER_CONFIGURED_PROJECT_CONFIG,
-        "unregistered compiler configuration",
-      );
+      assert.equal(bytes.toString("utf8"), config, "unregistered compiler configuration");
     }
     return { path: output, sha256: pinned.sha256, bytes };
   });
@@ -135,7 +145,10 @@ export function materializeConfiguredCompilerProjectInputs(
       `configured input changed before materialization: ${file.path}`,
     );
     if (file.path === "vite.config.mjs") {
-      assert.equal(file.bytes.toString("utf8"), COMPILER_CONFIGURED_PROJECT_CONFIG);
+      assert.ok(
+        [...configurations.values()].includes(file.bytes.toString("utf8")),
+        "unregistered compiler configuration",
+      );
     }
   }
   for (const file of files) fs.writeFileSync(path.join(directory, file.path), file.bytes);

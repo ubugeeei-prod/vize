@@ -1,0 +1,8 @@
+@font-face{
+  font-family: "Brand";
+  src: url("brand.woff2") format("woff2");
+  font-display: swap
+}@property --angle{
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;}@layer components{@media (min-width: 640px){.title[data-v-b84fad59]{ font-size: 2rem; }}.title[data-v-b84fad59]{ font-family: "Brand"; }.title[data-v-b84fad59]:hover{ color: red; }}@media print{@page{ margin: 1in }.title[data-v-b84fad59]{ color: black; }}

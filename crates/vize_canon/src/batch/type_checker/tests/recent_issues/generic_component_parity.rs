@@ -42,7 +42,7 @@ fn optional_define_model_rejects_a_non_optional_parent_target() {
             cstr!("src/Parent.vue"),
             Some(2322_u32),
             cstr!(
-                "7:32:error Type 'any[] | undefined' is not assignable to type 'number[]'.\n\
+                "7:32:error Type 'number[] | undefined' is not assignable to type 'number[]'.\n\
                  Type 'undefined' is not assignable to type 'number[]'.",
             ),
         )]
@@ -71,7 +71,7 @@ fn generated_define_model_rejects_a_non_optional_parent_target() {
             cstr!("src/Parent.vue"),
             Some(2322_u32),
             cstr!(
-                "7:32:error Type 'any[] | undefined' is not assignable to type 'number[]'.\n\
+                "7:32:error Type 'number[] | undefined' is not assignable to type 'number[]'.\n\
                  Type 'undefined' is not assignable to type 'number[]'.",
             ),
         )]

@@ -1,0 +1,369 @@
+{
+  "schema": "vize.script-binding-identity.performance-observation",
+  "version": 1,
+  "qualification": "held: observed formatter regression candidate; not a passing performance gate",
+  "source": {
+    "base": "9c51bffef517f75d4cc92010781a633377960fc6",
+    "head": "9aa892dcd1d517dee7534fa497d89984eecc90d0"
+  },
+  "actionsRun": "https://github.com/ubugeeei-prod/vize/actions/runs/47379163783",
+  "artifact": {
+    "id": 15863448129,
+    "name": "pr-performance-14375-9aa892dcd1d517dee7534fa497d89984eecc90d0-1",
+    "sha256": "c56191fc32cdc44a0187c8d9b6926024a1ee617ba6431b88d1672c306989f60e"
+  },
+  "profile": {
+    "name": "ci-opt",
+    "optimization": 3,
+    "lto": "thin",
+    "codegenUnits": 16,
+    "debugInfo": 0,
+    "allocationInstrumentation": false
+  },
+  "binaries": {
+    "base": {
+      "bytes": 82720728,
+      "sha256": "4aa64bb8be6597bef98d4266e2ae4114e378864dab83e8af4c3526acbc1b8dab",
+      "version": "vize 0.474.0-dev"
+    },
+    "head": {
+      "bytes": 82732760,
+      "sha256": "b0bb4e27283c577ce72886f5afb9f45cb3bf0bfea55cc762c4e56fbe03823c12",
+      "version": "vize 0.474.0-dev"
+    }
+  },
+  "rawObservationValidation": {
+    "records": 98,
+    "phases": {
+      "warmup": 14,
+      "timing": 70,
+      "rss": 14
+    },
+    "distinctEmptyCacheRoots": 98,
+    "individualInvocationReceipts": "all equal full report rows after removing only side/phase/index campaign labels",
+    "completeCheckPacketEquality": {
+      "check": {
+        "fileCount": 1001,
+        "errorCount": 700,
+        "warningCount": 0
+      },
+      "check-max": {
+        "fileCount": 1001,
+        "errorCount": 700,
+        "warningCount": 0
+      }
+    },
+    "inputAndBinaryIdentitiesUnchanged": true
+  },
+  "results": [
+    {
+      "id": "compile",
+      "label": "Compile SFC",
+      "threads": 1,
+      "baseRuns": [
+        162.04026899999997, 161.61291600000004, 158.85961500000008, 160.564296, 164.71056399999998
+      ],
+      "headRuns": [
+        158.27585900000008, 159.8972839999999, 159.0863220000001, 159.13629500000002,
+        160.01345199999992
+      ],
+      "rss": {
+        "base": 31326208,
+        "head": 31064064,
+        "ratio": 0.9916317991631799
+      },
+      "comparison": {
+        "availability": "observed",
+        "reason": null,
+        "result": {
+          "id": "compile",
+          "label": "Compile SFC",
+          "baseMs": 161.61291600000004,
+          "headMs": 159.13629500000002,
+          "rate": 0.9893843138131352,
+          "changePercent": -1.0615686186864814,
+          "status": "stable",
+          "thresholdPercent": 5,
+          "baseRuns": [
+            162.04026899999997, 161.61291600000004, 158.85961500000008, 160.564296,
+            164.71056399999998
+          ],
+          "headRuns": [
+            158.27585900000008, 159.8972839999999, 159.0863220000001, 159.13629500000002,
+            160.01345199999992
+          ],
+          "pairRates": [
+            0.9767686759394365, 0.9893843138131352, 1.0014270902016225, 0.9911063602832351,
+            0.9714826305858557
+          ]
+        }
+      }
+    },
+    {
+      "id": "lint",
+      "label": "Lint (1T)",
+      "threads": 1,
+      "baseRuns": [
+        451.4058409999998, 459.11209400000007, 450.649711, 453.2836379999999, 462.63650300000063
+      ],
+      "headRuns": [
+        465.93275300000005, 450.8639439999997, 454.6412390000005, 452.8937560000004, 462.498474
+      ],
+      "rss": {
+        "base": 58982400,
+        "head": 58720256,
+        "ratio": 0.9955555555555555
+      },
+      "comparison": {
+        "availability": "observed",
+        "reason": null,
+        "result": {
+          "id": "lint",
+          "label": "Lint (1T)",
+          "baseMs": 453.2836379999999,
+          "headMs": 454.6412390000005,
+          "rate": 0.999701646975313,
+          "changePercent": -0.029835302468694813,
+          "status": "stable",
+          "thresholdPercent": 5,
+          "baseRuns": [
+            451.4058409999998, 459.11209400000007, 450.649711, 453.2836379999999, 462.63650300000063
+          ],
+          "headRuns": [
+            465.93275300000005, 450.8639439999997, 454.6412390000005, 452.8937560000004, 462.498474
+          ],
+          "pairRates": [
+            1.0321814887636784, 0.9820345616946428, 1.0088572740702377, 0.9991398718874571,
+            0.999701646975313
+          ]
+        }
+      }
+    },
+    {
+      "id": "lint-max",
+      "label": "Lint (max)",
+      "threads": "max",
+      "baseRuns": [
+        49.98487100000057, 52.787474999999176, 47.347437000000355, 52.16372300000148,
+        48.79175899999973
+      ],
+      "headRuns": [
+        51.497081000001344, 48.21315299999878, 46.767399000000296, 47.37248499999987,
+        48.95147100000031
+      ],
+      "rss": {
+        "base": 95944704,
+        "head": 99876864,
+        "ratio": 1.040983606557377
+      },
+      "comparison": {
+        "availability": "observed",
+        "reason": null,
+        "result": {
+          "id": "lint-max",
+          "label": "Lint (max)",
+          "baseMs": 49.98487100000057,
+          "headMs": 48.21315299999878,
+          "rate": 0.9877493263257301,
+          "changePercent": -1.2250673674269907,
+          "status": "stable",
+          "thresholdPercent": 10,
+          "baseRuns": [
+            49.98487100000057, 52.787474999999176, 47.347437000000355, 52.16372300000148,
+            48.79175899999973
+          ],
+          "headRuns": [
+            51.497081000001344, 48.21315299999878, 46.767399000000296, 47.37248499999987,
+            48.95147100000031
+          ],
+          "pairRates": [
+            1.0302533540598866, 0.9133445575868051, 0.9877493263257301, 0.9081499991861878,
+            1.0032733396637858
+          ]
+        }
+      }
+    },
+    {
+      "id": "fmt",
+      "label": "Format (1T)",
+      "threads": 1,
+      "baseRuns": [
+        172.99278700000104, 191.39072699999997, 175.38142300000072, 172.3896939999995,
+        170.96136299999853
+      ],
+      "headRuns": [
+        182.9262429999999, 173.80343899999934, 184.83430599999883, 184.96317699999963,
+        181.0444779999998
+      ],
+      "rss": {
+        "base": 25427968,
+        "head": 25690112,
+        "ratio": 1.0103092783505154
+      },
+      "comparison": {
+        "availability": "observed",
+        "reason": null,
+        "result": {
+          "id": "fmt",
+          "label": "Format (1T)",
+          "baseMs": 172.99278700000104,
+          "headMs": 182.9262429999999,
+          "rate": 1.0574212149087971,
+          "changePercent": 5.742121490879715,
+          "status": "regression",
+          "thresholdPercent": 5,
+          "baseRuns": [
+            172.99278700000104, 191.39072699999997, 175.38142300000072, 172.3896939999995,
+            170.96136299999853
+          ],
+          "headRuns": [
+            182.9262429999999, 173.80343899999934, 184.83430599999883, 184.96317699999963,
+            181.0444779999998
+          ],
+          "pairRates": [
+            1.0574212149087971, 0.9081079408826289, 1.0538989981852187, 1.0729363960701743,
+            1.0589789109250454
+          ]
+        }
+      }
+    },
+    {
+      "id": "fmt-max",
+      "label": "Format (max)",
+      "threads": "max",
+      "baseRuns": [
+        24.729832000000897, 23.547302999999374, 22.611955000000307, 22.20528100000047,
+        23.48211899999842
+      ],
+      "headRuns": [
+        22.531763999999384, 22.54030000000057, 22.51948099999936, 22.967952999999397,
+        23.118586000000505
+      ],
+      "rss": {
+        "base": 36175872,
+        "head": 36438016,
+        "ratio": 1.0072463768115942
+      },
+      "comparison": {
+        "availability": "observed",
+        "reason": null,
+        "result": {
+          "id": "fmt-max",
+          "label": "Format (max)",
+          "baseMs": 23.48211899999842,
+          "headMs": 22.54030000000057,
+          "rate": 0.9845187310396503,
+          "changePercent": -1.5481268960349737,
+          "status": "stable",
+          "thresholdPercent": 10,
+          "baseRuns": [
+            24.729832000000897, 23.547302999999374, 22.611955000000307, 22.20528100000047,
+            23.48211899999842
+          ],
+          "headRuns": [
+            22.531763999999384, 22.54030000000057, 22.51948099999936, 22.967952999999397,
+            23.118586000000505
+          ],
+          "pairRates": [
+            0.9111167435346332, 0.9572348901273818, 0.9959103934179532, 1.0343464241681477,
+            0.9845187310396503
+          ]
+        }
+      }
+    },
+    {
+      "id": "check",
+      "label": "Type check (1T)",
+      "threads": 1,
+      "baseRuns": [
+        983.5758269999969, 1020.0335229999982, 1008.6446759999999, 1009.1926250000033,
+        1005.0327639999996
+      ],
+      "headRuns": [
+        992.9255859999976, 998.7563059999993, 1022.4334220000019, 1014.0603529999971,
+        1019.1876540000012
+      ],
+      "rss": {
+        "base": 983945216,
+        "head": 1004544000,
+        "ratio": 1.0209348891229326
+      },
+      "comparison": {
+        "availability": "observed",
+        "reason": null,
+        "result": {
+          "id": "check",
+          "label": "Type check (1T)",
+          "baseMs": 1008.6446759999999,
+          "headMs": 1014.0603529999971,
+          "rate": 1.0095058853047643,
+          "changePercent": 0.9505885304764261,
+          "status": "stable",
+          "thresholdPercent": 5,
+          "baseRuns": [
+            983.5758269999969, 1020.0335229999982, 1008.6446759999999, 1009.1926250000033,
+            1005.0327639999996
+          ],
+          "headRuns": [
+            992.9255859999976, 998.7563059999993, 1022.4334220000019, 1014.0603529999971,
+            1019.1876540000012
+          ],
+          "pairRates": [
+            1.0095058853047643, 0.9791406688895665, 1.0136705683657443, 1.0048233883992106,
+            1.014084008509002
+          ]
+        }
+      }
+    },
+    {
+      "id": "check-max",
+      "label": "Type check (max)",
+      "threads": "max",
+      "baseRuns": [
+        953.3279159999947, 950.9238110000006, 941.1367529999989, 1015.7028109999956,
+        973.7451440000004
+      ],
+      "headRuns": [
+        946.2735190000021, 1027.1907599999977, 943.9190080000044, 983.7832630000048,
+        1001.5447149999964
+      ],
+      "rss": {
+        "base": 334888960,
+        "head": 333168640,
+        "ratio": 0.9948630136986302
+      },
+      "comparison": {
+        "availability": "observed",
+        "reason": null,
+        "result": {
+          "id": "check-max",
+          "label": "Type check (max)",
+          "baseMs": 953.3279159999947,
+          "headMs": 983.7832630000048,
+          "rate": 1.0029562706919444,
+          "changePercent": 0.2956270691944374,
+          "status": "stable",
+          "thresholdPercent": 5,
+          "baseRuns": [
+            953.3279159999947, 950.9238110000006, 941.1367529999989, 1015.7028109999956,
+            973.7451440000004
+          ],
+          "headRuns": [
+            946.2735190000021, 1027.1907599999977, 943.9190080000044, 983.7832630000048,
+            1001.5447149999964
+          ],
+          "pairRates": [
+            0.9926002408178797, 1.0802030069262796, 1.0029562706919444, 0.9685739296432931,
+            1.0285491241433045
+          ]
+        }
+      }
+    }
+  ],
+  "limitations": [
+    "Five alternating timed pairs and one separate GNU time resource sample per side/lane. RSS is a maximum individual process or waited child, not combined process-tree memory or PSS.",
+    "Compile/lint/format validate exit contracts and unchanged inputs; they are not complete semantic output oracles. Typecheck has the separate complete normalized packet control recorded above.",
+    "This is not the uncached 500ms qualification, shipping release-profile performance, or a whole-product no-regression result.",
+    "The original 98 raw records, build receipts, outputs, controls and hashes remain in the authenticated Actions artifact and locally retained archive. No samples were removed."
+  ]
+}

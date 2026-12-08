@@ -71,7 +71,7 @@ mod tests {
             let path = file["path"].as_str().unwrap();
             let current = super::super::island_raw_props::source_before(
                 path,
-                fs::read_to_string(support::repository().join(path)).unwrap(),
+                fs::read_to_string(support::dependency_owner(path)).unwrap(),
             );
             let previous = restore(current.clone(), file);
             let frozen = if path == "npm/cli/package.json" {

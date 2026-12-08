@@ -1,0 +1,575 @@
+{
+  "argv": [
+    "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin/node",
+    "/home/runner/_work/vize/vize/tests/node_modules/vue-tsc/bin/vue-tsc.js",
+    "--noEmit",
+    "--pretty",
+    "false",
+    "-p",
+    "tsconfig.json"
+  ],
+  "execPath": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin/node",
+  "versions": {
+    "node": "24.14.0",
+    "acorn": "8.15.0",
+    "ada": "3.4.2",
+    "amaro": "1.1.7",
+    "ares": "1.34.6",
+    "brotli": "1.2.0",
+    "cldr": "48.0",
+    "icu": "78.2",
+    "llhttp": "9.3.0",
+    "merve": "1.0.0",
+    "modules": "137",
+    "napi": "10",
+    "nbytes": "0.1.1",
+    "ncrypto": "0.0.1",
+    "nghttp2": "1.68.0",
+    "openssl": "3.5.5",
+    "simdjson": "4.2.4",
+    "simdutf": "6.4.0",
+    "sqlite": "3.51.2",
+    "tz": "2025c",
+    "undici": "7.21.0",
+    "unicode": "17.0",
+    "uv": "1.51.0",
+    "uvwasi": "0.0.23",
+    "v8": "13.6.233.17-node.41",
+    "zlib": "1.3.1-e00f703",
+    "zstd": "1.5.7"
+  },
+  "packages": [
+    {
+      "name": "vue-tsc",
+      "version": "3.3.14",
+      "packagePath": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc/package.json",
+      "packageSha256": "67735278837919c44599f777ecc70f11f5b8bebdb2a789dff41a525bcc67f99c",
+      "loaded": [
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc/bin/vue-tsc.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc/bin/vue-tsc.js",
+          "bytes": 50,
+          "sha256": "8abac3bc0ab3cec75fe48dcb893d4afb0906a76447e52fceb9294309a9d35dba"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc/index.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc/index.js",
+          "bytes": 3488,
+          "sha256": "0f0f68f475387c75e35592f7816e1409a8c7bc2c1ff825a02f532235722a5b41"
+        }
+      ]
+    },
+    {
+      "name": "@vue/language-core",
+      "version": "3.3.14",
+      "packagePath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/package.json",
+      "packageSha256": "0d3d28c5e59e52a1a92dd90ffde69c5d03328ce4cb3b61937e9d93d3b4bb0ad0",
+      "loaded": [
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/index.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/index.js",
+          "bytes": 2019,
+          "sha256": "2d5ca9f62563f10b90ffe66a90148e7c1c7b806bc3b6780ad3c71b1e5a9d4ea8"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/codeFeatures.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/codeFeatures.js",
+          "bytes": 2951,
+          "sha256": "1d9e3d800499ddf8f4f8ede2c0d3f3c6a73984f81049fa4c92df520ebd56cd50"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/index.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/index.js",
+          "bytes": 6821,
+          "sha256": "95a059043ba92bb7d1bf4865ea225c7b98c0bd92afe114ea1be34708fe74baec"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/names.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/names.js",
+          "bytes": 1956,
+          "sha256": "259ef01e2f86362cde63d41e0e9fa8db7ed5839eba5d2716513dccf259872e83"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/utils/index.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/utils/index.js",
+          "bytes": 3694,
+          "sha256": "d7936a4b0c7a8bc29c9a9c5a53c3899b4016e65fd4d74825b524fc23219195fe"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/utils/boundary.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/utils/boundary.js",
+          "bytes": 639,
+          "sha256": "13b80cb987ce91312a861727d75e250f66f65518528d2f32743a600f03cca0c4"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/context.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/context.js",
+          "bytes": 11520,
+          "sha256": "6afe8058f481a2ddacb9df2789ac9cb422543a1a1f74c58d373bfbff19829eea"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/utils/camelized.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/utils/camelized.js",
+          "bytes": 771,
+          "sha256": "3a51801a00dfe820944658ec7b4a24ddfed2bef53ede1a74b08b970709058a01"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/objectProperty.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/objectProperty.js",
+          "bytes": 1834,
+          "sha256": "5bbaef22970e99e9f1e67e5c8acac56ffce1c847350958c22e6b849c52b596e9"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/utils/stringLiteralKey.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/utils/stringLiteralKey.js",
+          "bytes": 507,
+          "sha256": "a4d2c4d67d23a9b3fac681d54b8cd52ef2fbcc7db3e541d2a60a8e7175336817"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/interpolation.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/interpolation.js",
+          "bytes": 13156,
+          "sha256": "c8afeb3f67be7e2c56a1164583fb5a35bbe4c7115984aa4239f6645496001653"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/utils/shared.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/utils/shared.js",
+          "bytes": 1828,
+          "sha256": "7b40aaad3ef7cba9b91e85091c74e2d3a3bff5b8c8bf648a82a3744a5afab994"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/bindingReferences.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/bindingReferences.js",
+          "bytes": 25330,
+          "sha256": "04998bd7cce9578322f359a9f499ec3193ea1ce75ffbf50d21ace87ea12078fa"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/utils/collectBindings.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/utils/collectBindings.js",
+          "bytes": 1258,
+          "sha256": "170938bfad352c2e68317fc4dd9e3d264d7ee0f962246968d23b14f0732a1d2b"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/styleScopedClasses.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/styleScopedClasses.js",
+          "bytes": 7282,
+          "sha256": "db4be7de5894145e9c525784442b6e9aaffe0be823df5432df7f98f31be1e3f8"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/utils/escaped.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/utils/escaped.js",
+          "bytes": 678,
+          "sha256": "6eca3a727bc0e4e29d4d377e7edab7fff0fad737e1337bdf9a9e59745323b42c"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/templateChild.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/templateChild.js",
+          "bytes": 6075,
+          "sha256": "e8f3d16c820b9bf512e7e0ac154f060a69ffb29685e7fde5c226b2c24645124f"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/element.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/element.js",
+          "bytes": 18676,
+          "sha256": "a566368ba51ee193dfe9ce947635be05bb85bf6216463be85a1b974f0c78037f"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/inlayHints.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/inlayHints.js",
+          "bytes": 715,
+          "sha256": "0a7ba11eb14406452741c68fbf59c0b1e21462e12dcd602e5074d492149b350a"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/elementDirectives.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/elementDirectives.js",
+          "bytes": 7921,
+          "sha256": "2ee037457c822a84f2f80ff63ff742958f7f789341d1d2df8a9a6e3f98d1d44f"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/elementProps.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/elementProps.js",
+          "bytes": 13841,
+          "sha256": "383b8bfbeecf5b69930b2aad9eebd5cd229bbdc5aecd90b5f4dccb3d7e9af80b"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/utils/unicode.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/utils/unicode.js",
+          "bytes": 867,
+          "sha256": "d4b898dda5d130ffc31fbbb050e5ab151308404158f1e8c403d05c297fe00558"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/elementEvents.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/elementEvents.js",
+          "bytes": 12909,
+          "sha256": "7f3140d4922a6e0bca87771f2502b94c5f8f9afd1981d8bc288717c25ced40ef"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/parsers/utils.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/parsers/utils.js",
+          "bytes": 4213,
+          "sha256": "087c9ac1a121180ee93552e9e3ec65d3a41f54eb070bea96a64148b6693c465d"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/propertyAccess.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/propertyAccess.js",
+          "bytes": 849,
+          "sha256": "b1abb544eab2eee709a278ba590d36c711478411b3a57e1d796409b6a6b19df4"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/vSlot.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/vSlot.js",
+          "bytes": 6607,
+          "sha256": "07b0722f75f46852591c22e93611cd4944aaa6c77769982414cf504ed079b7c8"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/slotOutlet.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/slotOutlet.js",
+          "bytes": 7126,
+          "sha256": "a6c5ed4e178f4d76560d787003ae3a23269246e339cab274eb2078bbd86ce92d"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/vFor.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/vFor.js",
+          "bytes": 6467,
+          "sha256": "8150819b941d1482b78325c9ddd9786babc0657291797c93d9c176ff7f108946"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/vIf.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/template/vIf.js",
+          "bytes": 3280,
+          "sha256": "e543b0b23ae864c7a87902e2b3b63d677856b83131358c1bf7eaba60bdf850cc"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/compilerOptions.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/compilerOptions.js",
+          "bytes": 10860,
+          "sha256": "5e1b79d23bf77e3f839ddb457caa7d2a7e994de59754661e99bad3d7f496bc35"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/languagePlugin.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/languagePlugin.js",
+          "bytes": 5645,
+          "sha256": "99d8fedf846200e0956db67df2d8580b337f1d17fe1f7fd4be24f459cf5c7392"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins.js",
+          "bytes": 3253,
+          "sha256": "c6d8027fe8cd3c40d2378e59d816e523f0e639463781ad531d7cabd22f657441"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/file-html.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/file-html.js",
+          "bytes": 3597,
+          "sha256": "12e71e6c26c9b3bc52f2eac7ea517f2be62ca56ee35a15df77f3a2d7ae865929"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/file-md.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/file-md.js",
+          "bytes": 4178,
+          "sha256": "5b2e81c28fd50d8f4fce089f8376dae68ebfd0fe1af489b255550bcbd78cf49a"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/utils/buildMappings.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/utils/buildMappings.js",
+          "bytes": 670,
+          "sha256": "cd89b331ab6f02597dc2a627f3a820a18c85596c723b06a0f2d13392c865f897"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/utils/parseSfc.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/utils/parseSfc.js",
+          "bytes": 6149,
+          "sha256": "a7a3a834a9e69b9b7b0461363aa72aff6614a562a5ab0874bd823f6578ed844f"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/file-vue.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/file-vue.js",
+          "bytes": 3138,
+          "sha256": "83a21cccb8b8dabfceafac56223e430d06a5cb591fbf2ef89a309874dedc1020"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/vue-root-tags.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/vue-root-tags.js",
+          "bytes": 1802,
+          "sha256": "7174d153ef0f5680a07ca624ad5ff8091709646bdafcae9cc77ab7688ffd85cb"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/vue-script-js.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/vue-script-js.js",
+          "bytes": 490,
+          "sha256": "f04896c46c04403745f46331335690e35eef7d67289aa1e686ee352db9618e74"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/vue-sfc-customblocks.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/vue-sfc-customblocks.js",
+          "bytes": 1005,
+          "sha256": "7c882f24ac8e1bd71e8a4267391af8f7b5375eaba1ddbb5c6e92214fe82276b0"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/vue-sfc-scripts.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/vue-sfc-scripts.js",
+          "bytes": 1175,
+          "sha256": "486e081f527c0749a046f218df8d0779c27926851d1522b196e0b261ea03a006"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/vue-sfc-styles.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/vue-sfc-styles.js",
+          "bytes": 1966,
+          "sha256": "376c9ce0e5243e74c5e0b5950b0c63b6ca4ed658c4919e3be90612d7fa7813fe"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/vue-sfc-template.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/vue-sfc-template.js",
+          "bytes": 936,
+          "sha256": "dfe7bce980fb51e6fe21582e180994d9b8fd200da89928c75ee81d77462cee2c"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/vue-style-css.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/vue-style-css.js",
+          "bytes": 3862,
+          "sha256": "99f256c7ea6a08015a04929aaac4092278feef196a453617ef9dc441295514c6"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/vue-template-html.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/vue-template-html.js",
+          "bytes": 10601,
+          "sha256": "70e4067ae9973ef75d70e387908665251ad7b6866ba13fdba05ffbe66c9a8c29"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/template/compile.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/template/compile.js",
+          "bytes": 1210,
+          "sha256": "74845ba69ab611681b6382c765586887414d04ca6bc12f6ec50c92679d573ad5"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/template/transforms/transformElement.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/template/transforms/transformElement.js",
+          "bytes": 4762,
+          "sha256": "3ae78d58541605bc81c3e964b66282dc35e311049710f9a0b443401cc6b1e125"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/template/transforms/transformText.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/template/transforms/transformText.js",
+          "bytes": 1488,
+          "sha256": "e0676bc396ecbddcb6842acf4c51b5e226f0081b1af03b53b1492414ff4a0bef"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/template/transforms/vFor.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/template/transforms/vFor.js",
+          "bytes": 1608,
+          "sha256": "2b2daee380a82030708ab11e1f748d9d485a767e92544d2383a453105c6d5249"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/template/utils.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/template/utils.js",
+          "bytes": 1269,
+          "sha256": "f3f96a8b504f7065424205aaafb1ecb5c6675a7674e0ff9be404576f74f56d3c"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/template/transforms/vIf.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/template/transforms/vIf.js",
+          "bytes": 3549,
+          "sha256": "4df1b6f188c11ef2d4819c927bfe9938b86002c81ff3a9398d7e8d739e2f195b"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/vue-template-inline-css.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/vue-template-inline-css.js",
+          "bytes": 2936,
+          "sha256": "1e57ea7846fa3b181125dae518400b1977f6ca844ad4fa7de6f9221e0fe93d17"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/utils/forEachTemplateNode.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/utils/forEachTemplateNode.js",
+          "bytes": 3233,
+          "sha256": "4a98767b8c7718febbbd0ebd4085611a6e503346dc55687fff8cbda4c93876cc"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/vue-template-inline-ts.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/vue-template-inline-ts.js",
+          "bytes": 10663,
+          "sha256": "0185984f425f60fd1f59a9ff37507beac2ca541f0b618f5495762bbfdab92f31"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/vue-tsx.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/plugins/vue-tsx.js",
+          "bytes": 12931,
+          "sha256": "d14b3fe8bcd8ac6fe0e170d64dc2e345808c28462d65fd469ac3791ba8cadcf8"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/script/index.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/script/index.js",
+          "bytes": 10311,
+          "sha256": "8d9a2e155d113e6d5734729100cc1c8dc75500fb2db9f39f591425001c5a5327"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/script/context.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/script/context.js",
+          "bytes": 508,
+          "sha256": "1fd44a40b899a40fee8212da266ea2e892e60aeddb84640229ab5ce3793161e7"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/localTypes.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/localTypes.js",
+          "bytes": 4421,
+          "sha256": "4e0c9cbcf57e641e706d2ceb1da10da7d04e083cbe065ad702565d133dc0fe78"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/script/scriptSetup.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/script/scriptSetup.js",
+          "bytes": 24627,
+          "sha256": "d3db03b4131d4faca008c6dab0751d6874b469e4a1f6357041708cb1abd8a66e"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/utils/transform.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/utils/transform.js",
+          "bytes": 829,
+          "sha256": "c27f4bd826a75299d6f67088a4b9fb4e4490abc2a59c2e5152810332d957bc16"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/script/component.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/script/component.js",
+          "bytes": 5625,
+          "sha256": "59fb4f0b79a75b07e2887b3c10d991e8fa69b601eeefcff9439ba2d7612eda87"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/utils/merge.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/utils/merge.js",
+          "bytes": 727,
+          "sha256": "d93723bf0756af341735839b08f091b5be2e44f7f8f57409ed0ee04431a580b5"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/script/template.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/script/template.js",
+          "bytes": 7943,
+          "sha256": "4666e29ffaaaf49e3b2c1e7e79b4a772e522eee974d0d80efa66b922c6e04d06"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/style/index.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/style/index.js",
+          "bytes": 1704,
+          "sha256": "256e8b00055b9fa3611400b3b4dba3c37e025a267f06cc214a124a11b2c38e23"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/style/modules.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/style/modules.js",
+          "bytes": 2534,
+          "sha256": "f02555b918862314cc52e69dc9c8e04a090b9fb03f63d0477a1c4c77728b5643"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/style/common.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/style/common.js",
+          "bytes": 1595,
+          "sha256": "fdd6e24284538b9d3ec394e613c97141dbaada11158e0df6b51d9b2291b5eeb2"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/style/scopedClasses.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/codegen/style/scopedClasses.js",
+          "bytes": 1989,
+          "sha256": "440e562d16927553a972252a7421d3db43cab49461206d5d97530d01da34b627"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/parsers/scriptRanges.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/parsers/scriptRanges.js",
+          "bytes": 3422,
+          "sha256": "363c525c053c84a95dba45e0357d0997bf8d66cc34907da11d7457db7fcc8150"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/parsers/scriptSetupRanges.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/parsers/scriptSetupRanges.js",
+          "bytes": 13229,
+          "sha256": "f2ad069240f615a0eae2e855e70ab89c6efffb89267f77e831015124788025df"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/parsers/vueCompilerOptions.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/parsers/vueCompilerOptions.js",
+          "bytes": 779,
+          "sha256": "d5f76b962d8d825cd5418813d5081fe9f72b1800bc9f179db4b41e8d92973a25"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/utils/signals.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/utils/signals.js",
+          "bytes": 2253,
+          "sha256": "cd1657820d0e9500892191ff361756096e9cdefe27794d610f54cca69ff3bc92"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/types.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/types.js",
+          "bytes": 181,
+          "sha256": "5d8fceaf51f69395b5566e017985e7b986f7cbe0838e37d0e50b2a78ecdfc976"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/virtualCode/index.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/virtualCode/index.js",
+          "bytes": 3249,
+          "sha256": "efcde0b251cb5c15ff060443c5215a2fa5571c9ccff733019fc5005274d97c0a"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/virtualCode/embeddedCodes.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/virtualCode/embeddedCodes.js",
+          "bytes": 8039,
+          "sha256": "815596ce9cbd69b7f438d2ab69a544ad4c0cf235eb9a709823b0c01ad3628e56"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/virtualCode/ir.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+language-core@3.3.14/node_modules/@vue/language-core/lib/virtualCode/ir.js",
+          "bytes": 12139,
+          "sha256": "2d85659966223136f30bcfa9187c4302cd7a8a7625435d9e5a602398d41ace21"
+        }
+      ]
+    },
+    {
+      "name": "@vue/compiler-dom",
+      "version": "3.5.45",
+      "packagePath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+compiler-dom@3.5.45/node_modules/@vue/compiler-dom/package.json",
+      "packageSha256": "d7a3737c0d23429c02b8573fd912469a48dff1b5485a7f1c8565692a6f196130",
+      "loaded": [
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+compiler-dom@3.5.45/node_modules/@vue/compiler-dom/index.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+compiler-dom@3.5.45/node_modules/@vue/compiler-dom/index.js",
+          "bytes": 189,
+          "sha256": "21407fc5cebe255208627dd039f2284156be88abbd9123281a79581d349b48c1"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+compiler-dom@3.5.45/node_modules/@vue/compiler-dom/dist/compiler-dom.cjs.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+compiler-dom@3.5.45/node_modules/@vue/compiler-dom/dist/compiler-dom.cjs.js",
+          "bytes": 27696,
+          "sha256": "54bf0068f97adb1e2cfeabfd381a7611326b9b4bda6a704b0b3c548f297d8b90"
+        }
+      ]
+    },
+    {
+      "name": "@vue/shared",
+      "version": "3.5.45",
+      "packagePath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+shared@3.5.45/node_modules/@vue/shared/package.json",
+      "packageSha256": "971d480a55128b7bfc217935b5530c3a1e8ab9ae6dcb1bea186f3bc386c06bb4",
+      "loaded": [
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+shared@3.5.45/node_modules/@vue/shared/index.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+shared@3.5.45/node_modules/@vue/shared/index.js",
+          "bytes": 177,
+          "sha256": "22aeabedc1f2782f67b05c54df4382d4e52a0e0c384ff02349372e2acd9974ed"
+        },
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+shared@3.5.45/node_modules/@vue/shared/dist/shared.cjs.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+shared@3.5.45/node_modules/@vue/shared/dist/shared.cjs.js",
+          "bytes": 26254,
+          "sha256": "5b623d0674d5f97fc844025659d9891eb6cd2d0c3dde9980a29ff9c59cb56a0e"
+        }
+      ]
+    },
+    {
+      "name": "typescript",
+      "version": "6.0.3",
+      "packagePath": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/package.json",
+      "packageSha256": "9332e97c30d3e53ed54910b89207ed657fb444066484df6e5b6965bf130865e9",
+      "loaded": [
+        {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/package.json",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/package.json",
+          "bytes": 3527,
+          "sha256": "9332e97c30d3e53ed54910b89207ed657fb444066484df6e5b6965bf130865e9"
+        }
+      ]
+    }
+  ]
+}

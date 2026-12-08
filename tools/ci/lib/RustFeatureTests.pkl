@@ -8,7 +8,8 @@ import "Actions.pkl" as ci
 function job(rows: String, condition: String): Dynamic = new {
   name = "Rust feature tests (${{ matrix.rows }})"
   `if` = condition
-  `runs-on` = "${{ matrix.runner }}"
+  // Full qualification and PR validation use the same deterministic Windows row.
+  `runs-on` = "${{ matrix.rows == 'windows-project-paths' && matrix.runner == '\(ci.windows)' && 'windows-2025' || matrix.runner }}"
   `timeout-minutes` = 45
   strategy {
     `fail-fast` = false
@@ -18,7 +19,7 @@ function job(rows: String, condition: String): Dynamic = new {
     run { shell = "bash" }
   }
   env {
-    CARGO_BUILD_JOBS = "24"
+    CARGO_BUILD_JOBS = "${{ matrix.rows == 'windows-project-paths' && matrix.runner == '\(ci.windows)' && '4' || '24' }}"
     CARGO_INCREMENTAL = "0"
     NODE_OPTIONS = "--disable-warning=DEP0040 --disable-warning=DEP0169"
     ROWS = "${{ matrix.rows }}"

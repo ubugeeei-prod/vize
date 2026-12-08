@@ -16,7 +16,10 @@ export interface LintOptions {
   preset?: LintPreset;
   /** Run only the named rules. */
   enabledRules?: string[];
-  /** Locale for diagnostic messages (default: "en"). */
+  /**
+   * Locale for diagnostic messages (default: "en"). `ja` and `zh` need their
+   * catalog registered first with `registerLocale`; otherwise messages are English.
+   */
   locale?: "en" | "ja" | "zh";
 }
 

@@ -434,7 +434,7 @@ test("source coverage uses the same carrier before full native tests and retains
   assert.equal(steps[carrier].run, "node tools/support/compat/github/full-rust-runtime.ts");
   assert.equal(
     steps.find((step) => step.name === "Source coverage report")?.run,
-    "vp run --workspace-root coverage:source",
+    "vp run --no-cache --workspace-root coverage:source",
   );
   const retained = steps.find(
     (step) => step.name === "Retain source coverage native runtime provider",

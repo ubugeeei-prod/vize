@@ -20,6 +20,7 @@ mod lazy_constructor_return_generated;
 mod provider_roster;
 mod public_instance_props_generated;
 mod setup_verbatim_generated;
+mod static_slot_name_generated;
 
 type Roots = [(&'static str, PathBuf); 3];
 type Checked<T> = Result<T, &'static str>;
@@ -259,6 +260,7 @@ fn expected(current_providers: bool) -> (Value, Value) {
     jsx_union_spread_generated::apply(&mut manifest, &mut members);
     public_instance_props_generated::apply(&mut manifest, &mut members);
     lazy_constructor_return_generated::apply(&mut manifest, &mut members);
+    static_slot_name_generated::apply(&mut manifest, &mut members);
     (manifest, json!(members))
 }
 
@@ -389,11 +391,48 @@ fn normalize(roots: &Roots, members: &[Member]) -> Checked<Value> {
     Ok(json!(vector))
 }
 
+/// The shared store directory's peer-context suffix follows unrelated workspace
+/// dependencies; every rooted package path, length and SHA256 stays exact.
+fn without_peer_context(roots: &Roots, roster: &Value) -> Value {
+    let Some((store, _)) = roots.get(2) else {
+        return roster.clone();
+    };
+    let prefix = format!("{store}/");
+    let Some(members) = roster.as_array() else {
+        return roster.clone();
+    };
+    json!(
+        members
+            .iter()
+            .map(|member| {
+                let mut member = member.clone();
+                if let Some(path) = member[0]
+                    .as_str()
+                    .and_then(|path| path.strip_prefix(&prefix))
+                {
+                    let (directory, rest) = path.split_once('/').unwrap_or((path, ""));
+                    let package = directory.split('_').next().unwrap_or_default();
+                    member[0] = json!(format!("{prefix}{package}/{rest}"));
+                }
+                member
+            })
+            .collect::<Vec<_>>()
+    )
+}
+
 fn compare(roots: &Roots, members: &[Member], expected: &Value) -> Checked<Value> {
     let actual = normalize(roots, members)?;
-    if &actual != expected {
-        let actual_members = actual.as_array().ok_or("normalized actual roster")?;
-        let expected_members = expected.as_array().ok_or("normalized expected roster")?;
+    let (actual_identity, expected_identity) = (
+        without_peer_context(roots, &actual),
+        without_peer_context(roots, expected),
+    );
+    if actual_identity != expected_identity {
+        let actual_members = actual_identity
+            .as_array()
+            .ok_or("normalized actual roster")?;
+        let expected_members = expected_identity
+            .as_array()
+            .ok_or("normalized expected roster")?;
         let mismatch = actual_members
             .iter()
             .zip(expected_members)

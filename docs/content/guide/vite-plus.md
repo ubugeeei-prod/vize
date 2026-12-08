@@ -4,9 +4,10 @@ title: Vite+
 
 # Vite+
 
-Use Vite+'s own `defineConfig` for Vite+, the Vize compiler, native linter,
-formatter, and library declarations. Keeping the outer call owned by Vite+
-lets `vp run` read literal tasks without bundling or evaluating the config.
+Use Vite+'s own `defineConfig` and add Vize to its `plugins` array for Vite+,
+the Vize compiler, native linter, formatter, and library declarations. Keeping
+the outer call owned by Vite+ lets `vp run` read literal tasks without bundling
+or evaluating the config.
 Type-check with the content mapper.
 Install `@vizejs/vite-plugin` and
 your preferred compatible `vite-plus` version in the project:
@@ -22,12 +23,10 @@ import/plugin diffs, or follow [Getting Started](../getting-started.md).
 ```ts
 // vite.config.ts
 import { defineConfig } from "vite-plus";
-import { vitePlusConfig } from "@vizejs/vite-plugin/vite-plus";
-
-const vize = await vitePlusConfig({ vue: {} });
+import { vize } from "@vizejs/vite-plugin/vite-plus";
 
 export default defineConfig({
-  ...vize,
+  plugins: [vize({ vue: {} })],
   run: {
     tasks: {
       "editor:setup": { command: "vize-vp-task editor:setup", cache: false },
@@ -60,37 +59,39 @@ Ordinary Vite projects can keep the usual plugin entry point.
 
 ```ts
 import { defineConfig } from "vite-plus";
-import { vitePlusConfig } from "@vizejs/vite-plugin/vite-plus";
+import { vize } from "@vizejs/vite-plugin/vite-plus";
 import { defineVizeLintConfig, flatConfigs } from "oxlint-plugin-vize";
 
-const vize = await vitePlusConfig({
+export default defineConfig({
   server: { port: 3000 },
   lint: {
     rules: { "no-debugger": "error" },
     ignorePatterns: ["dist/**"],
   },
   fmt: { ignorePatterns: ["dist/**"] },
-  vue: {
-    lint: defineVizeLintConfig(...flatConfigs.recommended, ...flatConfigs.ecosystem, {
-      ignorePatterns: ["dist/**"],
-      rules: { "no-console": "warn" },
-    }),
-    fmt: { singleQuote: true },
-    entries: [
-      {
-        files: ["src/admin/**/*.vue"],
-        linter: { rules: { "vue/no-v-html": "off" } },
+  plugins: [
+    vize({
+      vue: {
+        lint: defineVizeLintConfig(...flatConfigs.recommended, ...flatConfigs.ecosystem, {
+          ignorePatterns: ["dist/**"],
+          rules: { "no-console": "warn" },
+        }),
+        fmt: { singleQuote: true },
+        entries: [
+          {
+            files: ["src/admin/**/*.vue"],
+            linter: { rules: { "vue/no-v-html": "off" } },
+          },
+        ],
       },
-    ],
-  },
+    }),
+  ],
 });
-
-export default defineConfig({ ...vize });
 ```
 
 Keep the root object as an ordinary Vite+ config and put shared Vue settings in
-its `vue` key. `vitePlusConfig()` composes the Vue flat lint layer with that root
-configuration, so the root
+the plugin's `vue` option. The plugin composes the Vue flat lint layer with the
+root `lint` block while Vite+ resolves the config, so the root
 `no-debugger` policy remains active alongside `flatConfigs.recommended`,
 `flatConfigs.ecosystem`, and the Vue-specific `no-console` rule. Use `compile`,
 `typeCheck`, `lint`, and `fmt`. `lint` is the host Oxlint block; its
@@ -99,6 +100,48 @@ configuration, so the root
 `typeChecker`, `linter`, and `formatter` names remain compatibility aliases, but
 do not specify an alias together with its replacement. See [Shared
 Vue configuration](./vue-configuration.md) for paths and scoped entries.
+
+| Plugin option                         | Owner                                                                                                         |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `vue.compile` (`compiler` alias)      | Native compiler settings shared with the CLI and editor                                                       |
+| `vue.typeCheck` (`typeChecker` alias) | Native checker settings; TypeScript defaults come from `tsconfig.json`                                        |
+| `vue.lint` (`linter` alias)           | Host Oxlint settings; `settings.vize`, `vize/*` rules, and overrides project into native Vue lint             |
+| `vue.fmt` (`formatter` alias)         | Native Vue formatting options                                                                                 |
+| `vue.languageServer`                  | Shared language-server features                                                                               |
+| `compiler`                            | Vite+ compiler plugin controls; `false` keeps the existing Vue compiler when `vue.compiler` is absent         |
+| `typecheck`                           | Native-check task controls; `false` disables the task unless `vue.typeChecker.enabled` explicitly enables it |
+| `lint`                                | Native lint task options, including `typecheck`, `locale` and `helpLevel`                                     |
+| `fmt`                                 | Native formatter task options; `false` returns formatting to Oxfmt when `vue.formatter` is absent             |
+| `pack`                                | Native declaration and map options applied to every root `pack` entry                                       |
+| `conflicts`                           | `false` keeps overlapping Oxlint rules and leaves Vue files to Oxfmt                                          |
+
+The root `lint`, `fmt` and `pack` blocks stay the installed Vite+ / Oxlint,
+Oxfmt and tsdown configuration; `ignorePatterns` there also exclude native lint
+and Vue formatting inputs. Put Vue settings in the plugin, not in a root `vue`
+key, and add the plugin once; `vize-vp-task` reads the same options from the
+plugin.
+
+### Spread configuration
+
+`vitePlusConfig()` returns the same integration as an object to spread into
+Vite+'s `defineConfig`. Its integration fields sit in the root blocks instead of
+plugin options:
+
+```ts
+import { defineConfig } from "vite-plus";
+import { vitePlusConfig } from "@vizejs/vite-plugin/vite-plus";
+
+const vize = await vitePlusConfig({
+  lint: { rules: { "no-debugger": "error" }, vue: { locale: "ja" } },
+  fmt: { ignorePatterns: ["dist/**"] },
+  vue: { fmt: { singleQuote: true } },
+});
+
+export default defineConfig({ ...vize });
+```
+
+In this form the shared Vue settings sit in the root `vue` key, and the task
+options sit in the `vue` member of each tool block:
 
 | Section                               | Owner                                                                                                              |
 | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
@@ -116,8 +159,8 @@ Vue configuration](./vue-configuration.md) for paths and scoped entries.
 | `pack.vue`                            | Native declaration and map options                                                                                 |
 | Other `pack` fields                   | The installed Vite+ / tsdown configuration                                                                         |
 
-Canonical `vue` settings take precedence over the corresponding task convenience
-options. Supplying `vue.lint` makes the host Oxlint block own the lint pass and
+In both forms, canonical `vue` settings take precedence over the corresponding
+task convenience options. Supplying `vue.lint` makes the host Oxlint block own the lint pass and
 disables the duplicate native lint task. Keep TypeScript strictness and template
 options in the existing TypeScript project:
 
@@ -130,8 +173,8 @@ options in the existing TypeScript project:
 ```
 
 The typechecker runs once per task, including `check` when lint requests it.
-The helper removes its integration fields before passing the remaining config
-to Vite+. Other Vite+ options keep their upstream types, including future
+The plugin and the helper keep their integration fields out of the config that
+Vite+ reads. Other Vite+ options keep their upstream types, including future
 additions. The static integration accepts a literal object.
 
 ### Dynamic configuration compatibility
@@ -156,8 +199,8 @@ files and top-level `vize:` settings are retired. Standard TypeScript `extends`
 and `references` in `tsconfig.json` remain supported.
 
 The standalone `withVue` helper and the `withVize` compatibility name remain
-supported, but literal task-heavy projects should use `vitePlusConfig()` and
-Vite+'s outer `defineConfig`.
+supported, but literal task-heavy projects should use the `vize()` plugin (or
+`vitePlusConfig()`) with Vite+'s outer `defineConfig`.
 
 ## Tasks
 

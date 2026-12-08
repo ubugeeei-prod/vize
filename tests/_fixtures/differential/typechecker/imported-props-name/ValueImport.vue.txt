@@ -1,0 +1,9 @@
+<script setup lang="ts">
+import { Props } from "./types";
+
+defineProps<{ step: number }>();
+</script>
+
+<template>
+  <span>{{ Props.sizes[step] }}</span>
+</template>

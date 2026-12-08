@@ -14,6 +14,7 @@ const FEATURE_SCRIPTS: Readonly<Record<FeatureId, readonly string[]>> = {
   fmt: ["vize:fmt", "vize:fmt:fix"],
   typecheck: ["vize:check"],
   editor: [],
+  turbo: [],
 };
 
 /**

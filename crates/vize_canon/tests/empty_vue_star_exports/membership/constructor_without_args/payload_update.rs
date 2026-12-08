@@ -25,6 +25,7 @@ mod emit_overload_window;
 mod emit_overloads;
 mod emit_props_block_scope;
 mod emit_props_twins;
+mod emits_binding_name;
 mod entry_package_exports;
 mod extra_fallthrough_keys;
 mod extra_keys_policy;
@@ -198,7 +199,7 @@ pub(super) fn source_before(path: &str) -> String {
 /// Only the eleven named files can be projected; every other source-cone
 /// member is read unchanged and remains subject to its existing frozen hash.
 fn source_before_uncached(path: &str) -> String {
-    let actual = fs::read_to_string(support::repository().join(path)).unwrap();
+    let actual = fs::read_to_string(support::dependency_owner(path)).unwrap();
     let Some(index) = PATHS.iter().position(|candidate| *candidate == path) else {
         return emit_overloads::source_before(path, actual);
     };

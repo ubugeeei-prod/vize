@@ -6,6 +6,10 @@ title: TypeScript Content Mapper
 
 # TypeScript Content Mapper
 
+**Vue のソースを、そのままネイティブ型チェックへ。** Vize の Rust 製 Content Mapper と
+[tsrs](https://github.com/oxc-project/tsrs)、または TypeScript 7.1 を組み合わせ、script と
+template を 1 つのプロジェクトとして検査します。既存の `tsconfig`、import、`.vue` を使えます。
+
 Vue ファイルの型チェックは、この方法を推奨します。TypeScript 7.1 以降を使ってください。
 [tsrs](https://github.com/oxc-project/tsrs) でも同じ `tsconfig` を実行できます。
 エディターの設定は [VS Code 連携](../integrations/vscode.md)、日常の lint とフォーマットは
@@ -116,6 +120,107 @@ tsc --runExternalCode --noEmit -p tsconfig.app.json
 [`vize check`](./cli.md#check) はこの構成でも追加の設定は不要です。各 `.vue` ファイルが
 属する参照先のプロジェクトを自動で選びます。
 
+## 対応範囲 {#coverage}
+
+Vize は `<script>` だけでなく、コンポーネントの型契約、template 内の式、そのソース位置を
+ホストの TypeScript プログラムに対応づけます。次の領域には専用の回帰テストがあります。
+
+| 領域                        | 検査・保持する内容                                                     | 回帰テスト                                                                                                                                                                                                                                                                                                                                                                                                |
+| --------------------------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Props                       | import した型、必須 props、ジェネリクス、コールバックの文脈型          | [Props](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/props_binding.rs) · [Generics](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/quoted_generic_parameters.rs)                                                                                                                                                  |
+| Slots・events・models       | slot props、イベント引数、`v-model` の prop 契約                       | [Slots](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/generic_constructor_slots.rs) · [Events](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/template_callback_event_navigation.rs) · [Models](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/template_model_props.rs) |
+| Script・template のスコープ | Options API、JavaScript の `checkJs`、template refs、未使用ローカル    | [Options API](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/options_api_diagnostics.rs) · [JavaScript](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/javascript_check_js.rs)                                                                                                                                      |
+| プロジェクト構成            | solution 形式の tsconfig、import した props、alias、package references | [Project references](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/solution_tsconfig_imported_props.rs) · [Aliases](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_cli/project_contracts/aliases.rs)                                                                                                                   |
+| ライブラリー配布            | 宣言出力、declaration maps、利用側から元の `.vue` への移動             | [Build・宣言テスト](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_build.rs)                                                                                                                                                                                                                                                                                       |
+| エディター                  | 元ソース上の診断、補完、hover、定義への移動、rename                    | [ネイティブホストの LSP テスト](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/tests/content_mapper_tsgo_lsp.rs) · [VS Code の設定](../integrations/vscode.md)                                                                                                                                                                                                                               |
+
+各リンクはテスト対象を示すもので、Vue の全機能や全ホストバージョンの動作を保証するものではありません。
+[準拠性検証](https://github.com/ubugeeei-prod/vize/actions/workflows/04-content-mapper-conformance.yml)は、
+このページの[プロトコル](#プロトコル)に示す正確な TypeScript ホストで CLI・build・watch・incremental・editor を検査します。
+tsrs は同じマッパー設定を使いますが、バージョン、通常／`--fast` モード、エディターの動作は個別に確認します。
+
+[vue-tsc を超える型チェック](./type-checking-beyond-vue-tsc.md)では、解決できない prop 型、
+未定義の slot、ネイティブイベントの引数型など、Vize の診断がより正確になる実例を紹介しています。
+
+<span id="published-package-acceptance"></span>
+
+### 公開パッケージの利用者検証
+
+公開 npm の Vize **0.855.0** を、Blacksmith の新しい Linux x64 プロジェクトへインストールして検証しました。同じ Vue 入力を、正常・型エラー2件を追加・修復の順で検査します。各ホストでエラーが元ソース上の同じ行・列に現れ、診断全文が一致し、正常・修復後には成功することを確認します。
+
+| ホスト構成                                                                                      | Vue             | 成功した段階検証 |
+| ----------------------------------------------------------------------------------------------- | --------------- | ---------------: |
+| TypeScript `7.1.1-rc`、tsrs `7.1.0-rc.1` の通常・`--fast`                                       | `3.6.0-beta.10` |              9/9 |
+| TypeScript `7.1.0-beta`、tsrs `0.20.1-ts7.1.0-beta` と `0.23.0-ts7.1.0-beta` の各通常・`--fast` | `3.5.44`        |            15/15 |
+
+24件すべての生出力は、公開済み Vize **0.854.0** とも一致しました。公開 native 依存のバージョンと integrity hash も lockfile で固定しています。この固定入力でのリリース検証と、以下の実プロジェクトでのカバレッジ・性能計測は別の結果です。
+
+[RC の Actions 証跡](https://github.com/ubugeeei-prod/vize/actions/runs/47683720633) · [Beta の Actions 証跡](https://github.com/ubugeeei-prod/vize/actions/runs/47683700974) · [正確なバージョンと診断全文](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/public-mapper-0855-acceptance.json)
+
+### Blacksmith での性能比較
+
+[ベンチマーク](../benchmarks.md)では compiler・linter・formatter・type checker・Vite の build と
+更新・Nuxt build を掲載しています。[実プロジェクト比較](https://github.com/ubugeeei-prod/vize/actions/workflows/03-typecheck-compare.yml)では、
+リビジョンを固定した Misskey・n8n・Nuxt UI・Reka UI を tsrs と Vize／Vue マッパーで検査します。
+
+マッパーの比較では、checker のバージョン・モード・依存・対象ファイル・worker 数を揃えます。
+同じ Blacksmith runner でキャッシュを分け、順番を交互に変えて繰り返し実行し、診断全体を比較してから
+時間を評価します。CPU・メモリ・mapper 待機時間・生成出力量も併記します。`tsrs --fast` は両側とも
+独立した設定として測ります。vue-tsc との比較は checker エンジンも異なるため、両方の構成を明記します。
+
+公開中の型チェック結果で診断が異なる行には速度順位を付けていません。
+プロジェクトの解析方法は[性能ガイド](./check-performance.md)を参照してください。
+
+<!-- benchmark:native-checking:start -->
+
+### 記録された checker 比較
+
+同じ Vize マッパーを使い、checker と実行モードを比較しました。4 コーパスすべてで、全 7 回の正規化済み診断（ファイル・重要度・行・列・コード・メッセージ）が一致しました。
+
+実プロジェクトの固定ソースとベンチマーク用依存構成を使います。未解決 import を含み、アプリ全体をインストールした結果ではありません。同じ 32-vCPU VM で各コマンドの通常の worker 方針を使い、`--fast` は別設定として全件掲載しています。worker 数を揃えた比較ではありません。各反復で checker の順番は固定し、マッパーの順番を交互に変えます。アプリのキャッシュは毎回空にし、OS キャッシュは flush していません。
+
+Vize はソースから release モードでビルドしたネイティブアドオンを、npm の JavaScript マッパーランチャー経由で起動しています。公開パッケージのネイティブ CLI 経路を計測した値ではありません。
+
+| Corpus (SFCs)          | Checker + Vize mapper        | Wall p50 | Process-tree CPU p50 | Largest-process RSS p50 |
+| ---------------------- | ---------------------------- | -------: | -------------------: | ----------------------: |
+| misskey frontend (583) | TypeScript 7.1 beta (native) |  1191 ms |               9.75 s |                 883 MiB |
+| misskey frontend (583) | tsrs 0.20 · default          |   439 ms |               2.26 s |                 507 MiB |
+| misskey frontend (583) | tsrs 0.20 · --fast           |   280 ms |               2.97 s |                 581 MiB |
+| misskey frontend (583) | tsrs 0.23 · --fast           |   278 ms |               2.90 s |                 574 MiB |
+| n8n editor-ui (1113)   | TypeScript 7.1 beta (native) |  2786 ms |              23.85 s |                2071 MiB |
+| n8n editor-ui (1113)   | tsrs 0.20 · default          |  1021 ms |               5.69 s |                1059 MiB |
+| n8n editor-ui (1113)   | tsrs 0.20 · --fast           |   562 ms |               6.53 s |                1111 MiB |
+| n8n editor-ui (1113)   | tsrs 0.23 · --fast           |   562 ms |               6.46 s |                1105 MiB |
+| nuxt/ui src (187)      | TypeScript 7.1 beta (native) |   811 ms |               6.36 s |                 668 MiB |
+| nuxt/ui src (187)      | tsrs 0.20 · default          |   304 ms |               1.39 s |                 358 MiB |
+| nuxt/ui src (187)      | tsrs 0.20 · --fast           |   213 ms |               2.24 s |                 491 MiB |
+| nuxt/ui src (187)      | tsrs 0.23 · --fast           |   213 ms |               2.28 s |                 487 MiB |
+| reka-ui core (455)     | TypeScript 7.1 beta (native) |   668 ms |               5.16 s |                 540 MiB |
+| reka-ui core (455)     | tsrs 0.20 · default          |   283 ms |               1.34 s |                 302 MiB |
+| reka-ui core (455)     | tsrs 0.20 · --fast           |   195 ms |               1.91 s |                 409 MiB |
+| reka-ui core (455)     | tsrs 0.23 · --fast           |   194 ms |               1.92 s |                 404 MiB |
+
+時間・CPU・RSS はそれぞれ 7 回の中央値です。RSS は最大の単一プロセスの high-water mark で、プロセスツリーの合計ではありません。速い設定が使う CPU とメモリも比較してください。
+
+**実コードへの仕込みエラー 144 件。** TypeScript 7.1 と tsrs 0.20 `--fast` の両方で、指定位置に各診断が 1 回だけ現れ、他の診断に変化がないことを検査しました。全 Vue 機能の網羅率ではありません。tsrs 0.23 と通常モードには、この仕込み検査の結果を転用していません。
+
+| Corpus           | TypeScript + Vize | tsrs 0.20 --fast + Vize | Collateral changes |
+| ---------------- | ----------------: | ----------------------: | -----------------: |
+| misskey frontend |             35/35 |                   35/35 |                  0 |
+| n8n editor-ui    |             36/36 |                   36/36 |                  0 |
+| nuxt/ui src      |             36/36 |                   36/36 |                  0 |
+| reka-ui core     |             37/37 |                   37/37 |                  0 |
+
+Vue マッパーと vue-tsc は参照として実行していますが、診断が異なるため速度順位に含めていません。同一ソースを 2 回配置した A/A 比較であり、Vize の変更前後の高速化を示す計測ではありません。
+
+**2026-12-04** · `blacksmith-32vcpu-ubuntu-2404` · Node `v24.14.0` · Vize source [`9c51bffef517`](https://github.com/ubugeeei-prod/vize/commit/9c51bffef517f75d4cc92010781a633377960fc6)
+
+TypeScript `7.1.0-beta` · tsrs `0.20.1-ts7.1.0-beta` / `0.23.0-ts7.1.0-beta` · Vue `3.5.44` · @vue/content-mapper `4.0.0-alpha.3`.
+
+[Actions and original artifact](https://github.com/ubugeeei-prod/vize/actions/runs/47381314444) · [All 336 samples and source revisions](https://github.com/ubugeeei-prod/vize/tree/main/tools/benchmarks/results/native-vue-checking) · [Reproduce the corpus comparison](https://github.com/ubugeeei-prod/vize/blob/9c51bffef517f75d4cc92010781a633377960fc6/.github/workflows/03-typecheck-compare.yml)
+
+<!-- benchmark:native-checking:end -->
+
 ## オプション
 
 マッパーの設定には `options` オブジェクトを指定できます。
@@ -132,8 +237,8 @@ tsc --runExternalCode --noEmit -p tsconfig.app.json
 }
 ```
 
-| オプション   | デフォルト | 用途                                                            |
-| ------------ | ---------- | --------------------------------------------------------------- |
+| オプション   | デフォルト | 用途                                                              |
+| ------------ | ---------- | ----------------------------------------------------------------- |
 | `optionsApi` | `true`     | テンプレート内で Vue Options API のインスタンスメンバーを解決する |
 
 不正なオプションがあっても、そのためにビルドは失敗しません。Vize は tsconfig の該当箇所に
@@ -164,7 +269,7 @@ TS6133 を報告しません。
 
 ```vue
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref } from "vue";
 
 const floatingElement = ref<HTMLElement | null>(null);
 </script>

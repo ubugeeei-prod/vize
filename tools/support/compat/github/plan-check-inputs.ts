@@ -3,6 +3,7 @@ import { appendFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { comparisonBase } from "./comparison-base.ts";
+import { requiresV1Completeness } from "./full-qualification-channel.ts";
 import { isOpinionatedSourceInput } from "../../github/opinionated-source-inputs.ts";
 
 export function planCheckInputs(paths: readonly string[], full = false) {
@@ -71,7 +72,14 @@ function main() {
       .filter(Boolean);
   }
   const plan = planCheckInputs(paths, full);
-  const output = Object.entries(plan)
+  const output = Object.entries({
+    ...plan,
+    "v1-completeness-required": requiresV1Completeness({
+      event,
+      ref: process.env.GITHUB_REF,
+      releaseQualification: process.env.RELEASE_QUALIFICATION,
+    }),
+  })
     .map(([key, value]) => `${key}=${value}`)
     .join("\n");
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${output}\n`);

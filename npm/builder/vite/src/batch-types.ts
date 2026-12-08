@@ -3,6 +3,7 @@
  * the per-file source-length budget.
  */
 
+import type { SfcErrorDetail } from "./compile-error.ts";
 import type { ExperimentalCompileFlags } from "./experimental-options.ts";
 import type { ModuleOutputInfo } from "./utils/module-output.ts";
 import type { MacroArtifact, NativeStyleBlockInfo } from "./types.ts";
@@ -29,6 +30,8 @@ export interface BatchFileResult {
   scopeId: string;
   hasScoped: boolean;
   errors: string[];
+  /** `errors` one by one and located; absent without errors and from older bindings. */
+  errorDetails?: SfcErrorDetail[];
   warnings: string[];
   templateHash?: string;
   styleHash?: string;

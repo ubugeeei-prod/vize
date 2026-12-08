@@ -119,6 +119,11 @@ impl Rule for HtmlQuotes {
             if range.quote == Some(expected) {
                 continue;
             }
+            // A JSX value without quotes is an expression container, not an
+            // unquoted HTML value: quoting `{count}` would make it a string.
+            if range.quote.is_none() && ctx.is_jsx_file() {
+                continue;
+            }
             if (is_directive || (self.avoid_escape && range.quote.is_some()))
                 && holds(ctx.source, range, expected)
             {

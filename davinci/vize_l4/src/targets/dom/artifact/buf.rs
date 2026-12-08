@@ -60,8 +60,18 @@ impl Buf {
         }
     }
 
+    /// Bound spare emit capacity without changing the text buffer's append path.
+    #[inline(always)]
+    fn reserve_for_append(&mut self, additional: usize) {
+        let len = self.code.len();
+        if additional > self.code.capacity() - len {
+            self.code.reserve_exact(additional.max(len / 2));
+        }
+    }
+
     #[inline(always)]
     pub(super) fn push(&mut self, text: &str) {
+        self.reserve_for_append(text.len());
         self.code.push_str(text);
     }
 
@@ -71,21 +81,21 @@ impl Buf {
         // Only asset names take this path; escape into a scratch string.
         let mut literal = String::default();
         vize_l0::js_string::push_js_string_literal(&mut literal, value);
-        self.code.push_str(&literal);
+        self.push(&literal);
     }
 
     pub(super) fn newline(&mut self) {
         const SPACES: &str = "                                                                ";
-        self.code.push('\n');
+        self.push("\n");
         let mut remaining = self.indent;
         while remaining >= 32 {
-            self.code.push_str(SPACES);
+            self.push(SPACES);
             remaining -= 32;
         }
         if remaining != 0
             && let Some(spaces) = SPACES.get(..remaining as usize * 2)
         {
-            self.code.push_str(spaces);
+            self.push(spaces);
         }
     }
 

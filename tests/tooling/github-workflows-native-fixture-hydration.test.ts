@@ -55,7 +55,7 @@ function assertSourceCoverageHydration(job: {
     "${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !(inputs.release-qualification && (startsWith(github.ref, 'refs/heads/release/v') || startsWith(github.ref, 'refs/tags/v')))) }}",
   );
   const consumer = job.steps.findIndex(
-    (step) => step.run === "vp run --workspace-root coverage:source",
+    (step) => step.run === "vp run --no-cache --workspace-root coverage:source",
   );
   const preparation = job.steps.findIndex((step) => step.run?.includes(hydrationCommand));
   assert.ok(preparation >= 0 && preparation < consumer, "hydrate this coverage runner first");
@@ -71,7 +71,7 @@ test("whole-workspace source coverage prepares the native fixture in its own run
   const report = job.steps.find(
     (step: { name?: string }) => step.name === "Source coverage report",
   );
-  assert.equal(report.run, "vp run --workspace-root coverage:source");
+  assert.equal(report.run, "vp run --no-cache --workspace-root coverage:source");
   assert.deepEqual(report.env, {
     VIZE_NATIVE_SYNTAX_CAPTURE_DIR: "${{ runner.temp }}/source-coverage-native-syntax",
   });

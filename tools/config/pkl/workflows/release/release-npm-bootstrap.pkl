@@ -24,7 +24,12 @@ on {
         description = "Explicitly approved package from the npm-packages artifact"
         required = true
         type = "choice"
-        options = List("npm/framework/nuxt-lint-config", "npm/plugin-sdk")
+        options = List(
+          "npm/framework/nuxt-lint-config",
+          "npm/plugin-sdk",
+          "npm/locale/ja",
+          "npm/locale/zh"
+        )
       }
     }
   }

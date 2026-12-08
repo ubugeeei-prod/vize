@@ -38,6 +38,8 @@ runs:
           npm/ui
           npm/plugin-sdk
           npm/builder/babel
+          npm/locale/ja
+          npm/locale/zh
           npm/lib/button
           npm/lib/events
           !npm/**/node_modules

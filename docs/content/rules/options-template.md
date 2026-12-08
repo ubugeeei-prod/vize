@@ -250,7 +250,9 @@ installed, or Tailwind v3), the first affected file shows one notice and these r
 checks. The whitespace, duplicate and line-wrapping rules need no Tailwind and keep running.
 
 `ecosystem/tailwind-enforce-consistent-line-wrapping` takes `{ printWidth?: number;
-classesPerLine?: number }` (80 and no limit by default). It wraps static `class` values only, and
+classesPerLine?: number }`. `printWidth` defaults to the formatter's `printWidth`, so `vize fmt`
+output passes, and there is no class limit by default. Like the design-system rules, it checks only
+files that have an `entry`; it does not load the entry. It wraps static `class` values only, and
 suits projects whose formatter leaves class values alone.
 
 `ecosystem/tailwind-no-unknown-classes` also takes `{ ignore: string[] }`: regular expressions for

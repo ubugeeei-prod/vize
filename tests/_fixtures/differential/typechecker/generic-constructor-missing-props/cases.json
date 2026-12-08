@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "issue": 14053,
+  "diagnosticContract": {
+    "requiredTier": "T1",
+    "positionBase": 1,
+    "positions": "authored UTF16 start",
+    "comparison": "all production diagnostics in returned order",
+    "missingFields": ["end", "relatedInformation", "raw backend diagnostics"],
+    "native": "unsupported"
+  },
+  "cases": [
+    {
+      "id": "bound-instance-props-check",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "source": "tsconfig.json.txt"
+        },
+        {
+          "file": "src/App.vue",
+          "source": "App.vue.txt"
+        },
+        {
+          "file": "src/Child.vue",
+          "source": "Child.vue.txt"
+        }
+      ],
+      "diagnostics": [
+        {
+          "file": "src/App.vue",
+          "line": 21,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{ onFooBar: never; }' is not assignable to parameter of type '$ComponentCheckProps<{ value: unknown; }, Record<string, unknown>>'.\nProperty 'value' is missing in type '{ onFooBar: never; }' but required in type '{ readonly value: unknown; }'."
+        },
+        {
+          "file": "src/App.vue",
+          "line": 22,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<{ value: unknown; }, Record<string, unknown>>'.\nProperty 'value' is missing in type '{}' but required in type '{ readonly value: unknown; }'."
+        },
+        {
+          "file": "src/App.vue",
+          "line": 23,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<{ value: unknown; }, Record<string, unknown>>'.\nProperty 'value' is missing in type '{}' but required in type '{ readonly value: unknown; }'."
+        },
+        {
+          "file": "src/App.vue",
+          "line": 24,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{ onFooBar: never; }' is not assignable to parameter of type '$ComponentCheckProps<{ value: unknown; }, Record<string, unknown>>'.\nProperty 'value' is missing in type '{ onFooBar: never; }' but required in type '{ readonly value: unknown; }'."
+        },
+        {
+          "file": "src/App.vue",
+          "line": 25,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{ onFooBar: never; }' is not assignable to parameter of type '$ComponentCheckProps<{ value: string | number; }, Record<string, unknown>>'.\nProperty 'value' is missing in type '{ onFooBar: never; }' but required in type '{ readonly value: string | number; }'."
+        },
+        {
+          "file": "src/App.vue",
+          "line": 26,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<{ value: string; }, Record<string, unknown>>'.\nProperty 'value' is missing in type '{}' but required in type '{ readonly value: string; }'."
+        },
+        {
+          "file": "src/App.vue",
+          "line": 27,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{}' is not assignable to parameter of type '$SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>'.\nProperty 'value' is missing in type '{}' but required in type '$SetupProps'."
+        },
+        {
+          "file": "src/App.vue",
+          "line": 28,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{ onPick: never; }' is not assignable to parameter of type '$SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>'.\nProperty 'value' is missing in type '{ onPick: never; }' but required in type '$SetupProps'."
+        },
+        {
+          "file": "src/App.vue",
+          "line": 28,
+          "column": 28,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type 'unknown' is not assignable to parameter of type 'string'."
+        },
+        {
+          "file": "src/App.vue",
+          "line": 30,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{ value: string; }' is not assignable to parameter of type '$ComponentCheckProps<{ value: string; other: string; }, Record<string, unknown>>'.\nProperty 'other' is missing in type '{ value: string; }' but required in type '{ readonly value: string; readonly other: string; }'."
+        },
+        {
+          "file": "src/App.vue",
+          "line": 31,
+          "column": 23,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'number' is not assignable to type 'string'."
+        },
+        {
+          "file": "src/App.vue",
+          "line": 33,
+          "column": 4,
+          "severity": 1,
+          "code": 2345,
+          "message": "Argument of type '{ value: number; }' is not assignable to parameter of type '$ComponentCheckProps<{ value: number; other: number; }, Record<string, unknown>>'.\nProperty 'other' is missing in type '{ value: number; }' but required in type '{ readonly value: number; readonly other: number; }'."
+        },
+        {
+          "file": "src/App.vue",
+          "line": 34,
+          "column": 54,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'number' is not assignable to type 'string'."
+        },
+        {
+          "file": "src/App.vue",
+          "line": 36,
+          "column": 11,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'number' is not assignable to type 'string'."
+        }
+      ]
+    }
+  ]
+}

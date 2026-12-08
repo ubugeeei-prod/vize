@@ -149,6 +149,7 @@ export function main(argv = process.argv.slice(2)) {
       arch: process.arch,
       cpuCount: os.cpus().length,
       availableParallelism: os.availableParallelism(),
+      nativeCheckersPerProcess: 1,
       node: process.version,
     },
     dependencies: {

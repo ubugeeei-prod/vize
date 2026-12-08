@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "lsp/regression/unparsed-script-syntax-only",
+  "provenance": {
+    "fixCommit": "ba30ecf77f71e7e3fe6afbf4019d704eff914bb9",
+    "witnessPath": "crates/vize_maestro/src/ide/diagnostics/editor_unparsed_script_tests.rs",
+    "witnessTest": "an_unfinished_statement_reports_its_syntax_error_alone",
+    "inputOrigin": "minimal TypeScript SFC whose setup script holds a statement being typed (`cou step;`), beside a computed ref and an imported component the template reads",
+    "contractOrigin": "authored folding ranges of the pinned SFC"
+  },
+  "files": [
+    {
+      "source": "Parent.vue.txt",
+      "runtimePath": "Parent.vue",
+      "sha256": "60d8dbe07db688b7fbf375702d60aaa47b1911d59ad643a330704cad7c7564e6"
+    },
+    {
+      "source": "Child.vue.txt",
+      "runtimePath": "Child.vue",
+      "sha256": "fb0afe3710e8227824be56dfc1c59007675bf51e8d2b405dccbfc4c186bdd94f"
+    }
+  ],
+  "entry": "Parent.vue",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": true,
+    "typecheck": false
+  },
+  "method": "textDocument/foldingRange",
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "21150c0eeb54e93479e44a8a8dde4fbc6ef5000c7a76ffd4e25682bcbb491cce"
+  },
+  "scope": "Folding provides a completed request barrier for a script the parser gives up on. The witness test consumes these bytes with type checking on and requires the checker's syntax error alone: no TS2440 on the component import, no TS2365 on the template read of the ref."
+}

@@ -27,10 +27,8 @@ import {
   killSurvivors,
   machineMemory,
   percentile,
-  procStatHasAddressSpace,
   psTimeSeconds,
   readTree,
-  reconcilePssSnapshot,
 } from "../../tools/benchmarks/scripts/lsp-vs-volar-metrics.ts";
 import {
   markdown,
@@ -306,68 +304,6 @@ test("statistics use nearest rank and ps CPU time parses every width", () => {
   assert.equal(percentile([], 50), null);
   assert.equal(psTimeSeconds("0:01.50"), 1.5);
   assert.equal(psTimeSeconds("1-02:03:04"), 93784);
-});
-
-test("PSS snapshots drop only members that exited during the memory read", () => {
-  const members = [{ pid: 1 }, { pid: 2 }, { pid: 3 }];
-  const pss = new Map([
-    [1, 10],
-    [2, null],
-    [3, null],
-  ]);
-  const snapshot = reconcilePssSnapshot(
-    members,
-    (pid) => pss.get(pid) ?? null,
-    (pid) => pid !== 2,
-  );
-  assert.deepEqual(snapshot, {
-    members: [
-      { member: { pid: 1 }, pssBytes: 10 },
-      { member: { pid: 3 }, pssBytes: null },
-    ],
-    exited: 1,
-  });
-});
-
-test("zombies no longer invalidate an otherwise complete PSS snapshot", () => {
-  assert.equal(procStatHasAddressSpace("1 (node worker) R 0 0 0"), true);
-  assert.equal(procStatHasAddressSpace("2 (node worker) Z 1 0 0"), false);
-  assert.equal(procStatHasAddressSpace("3 (node worker) X 1 0 0"), false);
-});
-
-test("PSS retries one transient live read and retains persistent failures", () => {
-  const reads = new Map<number, number>();
-  const alive = new Map<number, number>();
-  const snapshot = reconcilePssSnapshot(
-    [1, 2, 3, 4].map((pid) => ({ pid })),
-    (pid) => {
-      const count = (reads.get(pid) ?? 0) + 1;
-      reads.set(pid, count);
-      return pid === 1 ? 10 : pid === 2 && count === 2 ? 20 : null;
-    },
-    (pid) => {
-      const count = (alive.get(pid) ?? 0) + 1;
-      alive.set(pid, count);
-      return pid !== 4 || count === 1;
-    },
-  );
-  assert.deepEqual(snapshot, {
-    members: [
-      { member: { pid: 1 }, pssBytes: 10 },
-      { member: { pid: 2 }, pssBytes: 20 },
-      { member: { pid: 3 }, pssBytes: null },
-    ],
-    exited: 1,
-  });
-  assert.deepEqual(
-    [...reads],
-    [
-      [1, 1],
-      [2, 2],
-      [3, 2],
-      [4, 2],
-    ],
-  );
 });
 
 test("reports exclude failed samples from latency and say so", () => {

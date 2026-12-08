@@ -1,0 +1,5 @@
+<script setup lang="ts">
+import { library } from "./Library.vue"
+function closedCaller() { return library() }
+</script>
+<template>{{ closedCaller() }}</template>

@@ -26,6 +26,41 @@ Enable both Vize debug output and Rspack's logger to display debug messages:
 Warnings and errors do not depend on `debug`. Deprecated plugin fields remain
 accepted with migration warnings; their previous behavior is retained.
 
+### pluginVize (Rsbuild)
+
+`pluginVize(options?)` from `@vizejs/rspack-plugin/rsbuild` is an Rsbuild
+plugin (`rsbuild:vize`). Use it in `plugins` for Rsbuild, Rslib and Rstest, and
+in `builderConfig.plugins` for Rspress. It throws when `@rsbuild/plugin-vue` is
+also registered.
+
+| Option          | Default    | Effect                                                                 |
+| --------------- | ---------- | ---------------------------------------------------------------------- |
+| `test`          | `/\.vue$/` | Files compiled as Vue SFCs                                             |
+| `loaderOptions` | `{}`       | [SFC loader](#sfc-loader) options, except `css`                        |
+| `jsx`           | `false`    | Compile `.jsx`/`.tsx` with the [JSX loader](#jsx-loader); takes `test` |
+| `tsrx`          | `false`    | Compile `.tsrx` modules with the TSRX loader                           |
+
+What the plugin configures:
+
+- `.vue` rule with the SFC loader, a `.vue` `?raw`/`with { type: "text" }`
+  source rule, and `.vue` in `resolve.extensions`.
+- SFC loader `inlineMatchResource: true`: style blocks are requested as
+  `App.vue.<lang>?vue&type=style&...!=!./App.vue?vue&type=style&...`, so
+  Rsbuild's CSS, Sass, Less and Stylus rules (and `lang="postcss"`) handle them.
+- An `enforce: "pre"` rule that extracts each style block, and the scope loader
+  in every CSS branch so `<style scoped>` works after preprocessors.
+- `output.cssModules.auto` extended so `<style module>` blocks are CSS Modules
+  (an explicit `auto: false` is kept); with built-in CSS (`css: true`) they get
+  `type: "css/module"`.
+- A `.vue` `enforce: "post"` `builtin:swc-loader` rule using Rsbuild's SWC
+  options with the TypeScript parser.
+- `source.define` defaults for `__VUE_OPTIONS_API__` (`true`),
+  `__VUE_PROD_DEVTOOLS__` and `__VUE_PROD_HYDRATION_MISMATCH_DETAILS__`
+  (`false`); values in your own `source.define` win.
+- `ssr: true` for `output.target: "node"` environments (not under Rstest), and
+  hot reload only for web development builds with `dev.hmr` enabled. Both can
+  be overridden through `loaderOptions`.
+
 ### SFC loader
 
 `@vizejs/rspack-plugin/loader` accepts `VizeSfcLoaderOptions`:
@@ -43,18 +78,19 @@ const options = {
 } satisfies VizeSfcLoaderOptions;
 ```
 
-| Option               | Behavior                                                                                                                        |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `ssr`                | Server compilation; defaults to false; disables client HMR                                                                      |
-| `vapor`              | Default SFC compilation mode; defaults to false                                                                                 |
-| `sourceMap`          | Forwards available native maps through output assembly; falls back to `compilerOptions.sourceMap`, then Rspack's loader context |
-| `isProduction`       | Override SFC production output; otherwise use loader mode / NODE_ENV                                                            |
-| `root`               | Base for scope IDs and development file paths; relative values resolve against Rspack context                                   |
-| `compilerOptions`    | Additional native compiler options                                                                                              |
-| `css.native`         | Explicit mode for a manually routed SFC chain (`autoRules: false`); otherwise must match the plugin mode                        |
-| `customElement`      | Custom element selection; defaults to matching .ce.vue                                                                          |
-| `hotReload`          | Enables client HMR injection in development; false disables it                                                                  |
-| `transformAssetUrls` | Rewrites supported static template asset URLs; defaults to true                                                                 |
+| Option                | Behavior                                                                                                                           |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `ssr`                 | Server compilation; defaults to false; disables client HMR                                                                         |
+| `vapor`               | Default SFC compilation mode; defaults to false                                                                                    |
+| `sourceMap`           | Forwards available native maps through output assembly; falls back to `compilerOptions.sourceMap`, then Rspack's loader context    |
+| `isProduction`        | Override SFC production output; otherwise use loader mode / NODE_ENV                                                               |
+| `root`                | Base for scope IDs and development file paths; relative values resolve against Rspack context                                      |
+| `compilerOptions`     | Additional native compiler options                                                                                                 |
+| `css.native`          | Explicit mode for a manually routed SFC chain (`autoRules: false`); otherwise must match the plugin mode                           |
+| `customElement`       | Custom element selection; defaults to matching .ce.vue                                                                             |
+| `hotReload`           | Enables client HMR injection in development; false disables it                                                                     |
+| `transformAssetUrls`  | Rewrites supported static template asset URLs; defaults to true                                                                    |
+| `inlineMatchResource` | Requests style blocks as `App.vue.<lang>` match resources for the bundler's own CSS rules; defaults to false (set by `pluginVize`) |
 
 Set `ssr`, `vapor`, and `sourceMap` at loader top level. Their nested
 `compilerOptions` counterparts remain as deprecated fallbacks. Explicit top-level

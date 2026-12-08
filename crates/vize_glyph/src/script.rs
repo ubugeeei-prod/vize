@@ -116,13 +116,26 @@ pub(crate) fn format_ts_script_content_stable(
     )
 }
 
-pub(crate) fn source_type_for_script_lang(lang: Option<&str>) -> SourceType {
-    match lang {
-        Some("ts") => SourceType::from(FileExtension::Ts).with_module(true),
-        Some("jsx") => SourceType::jsx().with_module(true),
-        Some("tsx") => SourceType::tsx().with_module(true),
-        _ => SourceType::ts().with_module(true),
-    }
+pub(crate) fn source_type_for_script_lang(lang: Option<&str>) -> Option<SourceType> {
+    let lang = lang.unwrap_or_default();
+    let source_type = if lang.eq_ignore_ascii_case("ts") {
+        SourceType::from(FileExtension::Ts)
+    } else if lang.is_empty()
+        || ["js", "javascript", "typescript"]
+            .iter()
+            .any(|known| lang.eq_ignore_ascii_case(known))
+    {
+        SourceType::ts()
+    } else if lang.eq_ignore_ascii_case("jsx") {
+        SourceType::jsx()
+    } else if lang.eq_ignore_ascii_case("tsx") {
+        SourceType::tsx()
+    } else {
+        // Another language may also parse as JavaScript but has different
+        // string or statement semantics. Keep its body as authored.
+        return None;
+    };
+    Some(source_type.with_module(true))
 }
 
 #[cfg(test)]

@@ -6,10 +6,10 @@ function ssrRender(_ctx, _push, _parent, _attrs) {
   _push(_ssrRenderComponent(_resolveComponent("Outer"), _attrs, {
     default: _withCtx((_, _push, _parent, _scopeId) => {
       if (_push) {
-        _push(`<button>`)
+        _push(`<button${_scopeId}>`)
         _ssrRenderSlot(_ctx.$slots, "default", { ui: _ctx.ui }, () => {
           if (_ctx.label) {
-            _push(`<span>${_ssrInterpolate(_ctx.label)}</span>`)
+            _push(`<span${_scopeId}>${_ssrInterpolate(_ctx.label)}</span>`)
           } else {
             _push(`<!---->`)
           }

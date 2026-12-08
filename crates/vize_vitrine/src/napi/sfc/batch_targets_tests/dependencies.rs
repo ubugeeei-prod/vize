@@ -13,6 +13,7 @@ fn result_with(dependencies: Option<&[&str]>) -> BatchFileResultNapi {
         scope_id: String::new(),
         has_scoped: false,
         errors: vec![],
+        error_details: None,
         warnings: vec![],
         template_hash: None,
         style_hash: None,

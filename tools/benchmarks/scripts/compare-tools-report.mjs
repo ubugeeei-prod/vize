@@ -71,7 +71,7 @@ function assertRequiredEngineVariants(surface) {
   const actualIds = new Set(surface.variants.map((variant) => variant.id));
   for (const rejected of surface.rejectedVariants ?? []) {
     if (
-      !OPTIONAL_TYPECHECK_VARIANTS.has(rejected.id) ||
+      (!OPTIONAL_TYPECHECK_VARIANTS.has(rejected.id) && !rejected.didNotFinish) ||
       actualIds.has(rejected.id) ||
       !["preflight", "warmup", "measure"].includes(rejected.phase) ||
       typeof rejected.label !== "string" ||
@@ -82,7 +82,10 @@ function assertRequiredEngineVariants(surface) {
       throw new Error(`compare-tools: invalid rejected type-check variant: ${rejected.id}`);
     actualIds.add(rejected.id);
   }
-  const missing = Object.keys(expected).filter((id) => !actualIds.has(id));
+  // A core lane set measures each checker once, without its --checkers widths.
+  const missing = Object.keys(expected).filter(
+    (id) => !actualIds.has(id) && !(surface.laneSet === "core" && id.includes("-checkers-")),
+  );
   if (missing.length > 0) {
     throw new Error(
       `compare-tools: ${surface.id} is missing required engine-class variants: ${missing.join(", ")}`,

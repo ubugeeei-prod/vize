@@ -5,6 +5,9 @@ export const i18nHostImports: Record<string, readonly string[]> = {
     "use vize_carton::i18n::{Locale, Translator, translator};",
   ],
   "crates/vize/src/commands/explain/page.rs": ["use vize_carton::i18n::Locale;"],
+  "crates/vize/src/commands/locale_catalog.rs": [
+    "use vize_carton::i18n::{CatalogStatus, Locale, ensure_catalog, take_missing_warning};",
+  ],
   "crates/vize/src/commands/lint/rich.rs": [
     "use vize_carton::i18n::{Locale, Translator, translator};",
     "use vize_carton::i18n::Locale;",
@@ -15,7 +18,16 @@ export const i18nHostImports: Record<string, readonly string[]> = {
   "crates/vize/tests/diagnostic_render.rs": ["use vize_carton::i18n::{Locale, translator};"],
   "crates/vize/tests/diagnostic_render/cases/markup.rs": ["use vize_carton::i18n::Locale;"],
   "crates/vize/tests/diagnostic_render/cases.rs": ["use vize_carton::i18n::Locale;"],
-  "crates/vize_relief/src/errors/diagnostic.rs": ["use vize_carton::i18n::{Locale, translator};"],
+  "crates/vize_relief/src/errors/diagnostic.rs": [
+    "use vize_carton::i18n::{Locale, translator};",
+    "use vize_carton::i18n::{Locale, install_catalog, translator};",
+  ],
+  "crates/vize_vitrine/src/napi/locale.rs": [
+    "use vize_carton::i18n::{Locale, has_catalog, install_catalog};",
+  ],
+  "crates/vize_vitrine/src/napi/lint/oxlint_html/tests.rs": [
+    "use vize_carton::i18n::{Locale, install_catalog};",
+  ],
   "crates/vize_patina/src/lib.rs": ["pub use vize_carton::i18n::Locale;"],
   "crates/vize_patina/src/context.rs": ["use vize_carton::i18n::{Locale, t, t_fmt};"],
   "crates/vize_patina/src/linter/config.rs": ["use vize_carton::i18n::Locale;"],
@@ -96,6 +108,8 @@ export const i18nHostImports: Record<string, readonly string[]> = {
   "crates/vize_canon/src/diagnostic.rs": ["use vize_carton::i18n::{Locale, t, t_fmt};"],
   "crates/vize_vitrine/src/wasm/lint.rs": [
     "use vize_carton::i18n::{Locale as TranslationLocale, t_fmt};",
+    "use vize_carton::i18n::{Locale as CatalogLocale, install_catalog};",
+    "use vize_carton::i18n::{Locale as CatalogLocale, has_catalog};",
   ],
 };
 

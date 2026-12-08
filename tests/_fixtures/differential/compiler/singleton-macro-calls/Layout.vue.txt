@@ -1,0 +1,8 @@
+<script setup>
+const props = defineProps(['value'])
+const emit = defineEmits(['change'])
+defineOptions({ name: 'Singletons' })
+const slots = defineSlots()
+defineExpose({ props, emit, slots })
+</script>
+<template><p>{{ props.value }}</p></template>

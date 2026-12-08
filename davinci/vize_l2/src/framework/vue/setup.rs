@@ -8,6 +8,8 @@
 //! `defineProps` call declares the component's props contract.
 
 mod bindings;
+mod names;
+pub(in crate::framework::vue) use names::Names;
 mod props;
 pub(in crate::framework::vue) use bindings::Bindings;
 pub use bindings::{ReactiveSource, SetupBinding, SetupBindingKind};
@@ -21,7 +23,7 @@ use crate::file::{ScopeId, ScriptUnit};
 use crate::lang::js::{CallEvent, DeclaredEvent, L2IrObserver, StatementEvent};
 use crate::resolution::ResolutionErrorKind;
 use alloc::vec::Vec;
-use oxc_ast::ast::{Argument, CallExpression, Expression, Statement};
+use oxc_ast::ast::{CallExpression, Expression, Statement};
 use oxc_span::GetSpan;
 use vize_l0::Span;
 
@@ -47,6 +49,7 @@ pub struct SetupAnalysis {
     macro_calls: Vec<MacroCall>,
     runtime_prop_keys: Vec<Span>,
     bindings: Vec<SetupBinding>,
+    names: Names,
     props_destructure: Option<PropsDestructure>,
     unclassified: Vec<Span>,
     contract: ComponentContract,
@@ -75,6 +78,13 @@ impl SetupAnalysis {
         &self.bindings
     }
 
+    /// The original parser's decoded identity for an escaped binding or runtime
+    /// prop key. `None` means its authored spelling is already the identity.
+    #[must_use]
+    pub fn decoded_name(&self, span: Span) -> Option<&str> {
+        self.names.decoded(span)
+    }
+
     /// The `defineProps` destructure, when there is one.
     #[must_use]
     pub fn props_destructure(&self) -> Option<&PropsDestructure> {
@@ -89,7 +99,7 @@ impl SetupAnalysis {
 
     /// `defineProps` destructure patterns whose bindings are not classified
     /// (a second destructure, or one Vue rejects), and runtime prop keys
-    /// whose text is not their source text. A consumer that needs every
+    /// whose decoded identity is not representable as UTF-8. A consumer that needs every
     /// binding refuses a non-empty list.
     #[must_use]
     pub fn unclassified(&self) -> &[Span] {
@@ -150,8 +160,16 @@ impl<'a> SetupObserver<'a> {
         self
     }
 
+    /// Classify props destructures as reactive bindings, or as ordinary locals.
+    /// Vue 3.5 enables the transform by default.
+    #[must_use]
+    pub fn with_props_destructure(mut self, enabled: bool) -> Self {
+        self.bindings.set_props_destructure(enabled);
+        self
+    }
+
     /// The facts, once every top-level statement was seen.
-    pub fn finish(self) -> Result<SetupAnalysis, SetupAnalysisIncomplete> {
+    pub fn finish(mut self) -> Result<SetupAnalysis, SetupAnalysisIncomplete> {
         let Some(program) = self.program else {
             return Err(SetupAnalysisIncomplete::NoProgram);
         };
@@ -167,10 +185,12 @@ impl<'a> SetupObserver<'a> {
                 expected: program.statements,
             });
         }
+        self.bindings.names.finish();
         Ok(SetupAnalysis {
             macro_calls: self.calls,
             runtime_prop_keys: self.runtime_prop_keys,
             bindings: self.bindings.rows,
+            names: self.bindings.names,
             props_destructure: self.bindings.props,
             unclassified: self.bindings.unclassified,
             contract: self.contract.finish(&self.types, self.bindings.defaults),
@@ -188,7 +208,7 @@ impl<'a> SetupObserver<'a> {
     }
 
     fn call(&mut self, base: u32, call: &CallExpression<'a>, declarator: Option<Span>) {
-        let Expression::Identifier(callee) = &call.callee else {
+        let Some(callee) = super::direct_callee(call) else {
             return;
         };
         let Some(row) = lookup(callee.name.as_str()) else {
@@ -222,8 +242,7 @@ impl<'a> SetupObserver<'a> {
                 });
         }
         if row.kind == MacroKind::WithDefaults
-            && let Some(Argument::CallExpression(inner)) = call.arguments.first()
-            && matches!(&inner.callee, Expression::Identifier(id) if id.name == super::DEFINE_PROPS)
+            && let Some(inner) = super::with_defaults_props(call)
         {
             self.call(base, inner, declarator);
             let inner = self.authored(base, inner.span);
@@ -249,11 +268,18 @@ impl<'a> SetupObserver<'a> {
             (authored(argument.span()), read)
         });
         if let Some((_, read)) = &runtime {
+            for named in &read.props {
+                self.bindings.names.record(named.prop.name, named.key);
+            }
             self.runtime_prop_keys
                 .extend(read.props.iter().map(|named| named.prop.name));
-            self.bindings
-                .unclassified
-                .extend(read.escaped.iter().copied());
+            if !read.escaped.is_empty() {
+                escaped_runtime_props(
+                    &read.escaped,
+                    &mut self.bindings,
+                    &mut self.runtime_prop_keys,
+                );
+            }
         }
         if self.contract.props.is_some() {
             self.contract.duplicates.push(span);
@@ -265,6 +291,25 @@ impl<'a> SetupObserver<'a> {
             .and_then(|arguments| arguments.params.first());
         self.contract.props = Some(PropsDraft::new(span, type_argument, runtime, authored));
     }
+}
+
+/// Escaped keys retain source order without another read of the Program.
+#[cold]
+#[inline(never)]
+fn escaped_runtime_props(
+    escaped: &[contract::EscapedProp<'_>],
+    bindings: &mut bindings::Bindings<'_>,
+    keys: &mut Vec<Span>,
+) {
+    for prop in escaped {
+        if let Some((key, name)) = prop.identity {
+            bindings.names.record(name, key);
+            keys.push(name);
+        } else {
+            bindings.unclassified.push(prop.literal);
+        }
+    }
+    keys.sort_unstable_by_key(|span| (span.start, span.end));
 }
 
 fn authored(base: u32, span: oxc_span::Span, overflow: &mut bool) -> Span {
@@ -290,6 +335,12 @@ impl<'a> L2IrObserver<'a> for SetupObserver<'a> {
             base: unit.span.start,
             statements: unit.origin.length,
         });
+    }
+
+    fn imports(&mut self, entries: &[oxc_syntax::module_record::ImportEntry<'a>]) {
+        if self.program.is_some() && !self.second_program {
+            self.bindings.imports(entries);
+        }
     }
 
     fn statement(&mut self, event: StatementEvent<'_, 'a>) {
@@ -329,6 +380,7 @@ impl<'a> L2IrObserver<'a> for SetupObserver<'a> {
             runtime_prop_keys: self.runtime_prop_keys.len(),
             observed: self.observed,
             bindings: self.bindings.rows.len(),
+            names: self.bindings.names.len(),
             props: self.bindings.props.is_some(),
             unclassified: self.bindings.unclassified.len(),
             defaults: self.bindings.defaults.len(),
@@ -348,6 +400,7 @@ impl<'a> L2IrObserver<'a> for SetupObserver<'a> {
             .truncate(checkpoint.runtime_prop_keys);
         self.observed = checkpoint.observed;
         self.bindings.rows.truncate(checkpoint.bindings);
+        self.bindings.names.truncate(checkpoint.names);
         self.bindings.unclassified.truncate(checkpoint.unclassified);
         if !checkpoint.props {
             self.bindings.props = None;
@@ -365,6 +418,7 @@ pub struct SetupCheckpoint {
     runtime_prop_keys: usize,
     observed: usize,
     bindings: usize,
+    names: usize,
     props: bool,
     unclassified: usize,
     defaults: usize,

@@ -11,7 +11,7 @@ Exiger des expressions booléennes sûres dans les conditions des scripts et des
 | --- | --- | --- | --- |
 | `warning` | Aucune | Non | [Options des règles](/rules/options.md) |
 
-Champ d’application : Informations de type dans les scripts et templates des SFC Vue, pour les constructions présentées ci-dessous.
+Champ d’application : Informations de type uniquement dans les scripts et templates des SFC Vue, pour les constructions présentées ci-dessous ; les fichiers JavaScript/TypeScript autonomes ne sont pas vérifiés, même si les motifs de lint les sélectionnent.
 
 Activez explicitement typeAware et cette règle. Par défaut, les nombres pouvant être nuls sont interdits, tandis que les nombres non nuls sont autorisés.
 

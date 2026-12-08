@@ -1,0 +1,6 @@
+const Vue = require('vue');
+for (Vue.defineComponent of [foreignFactory]) {}
+Vue.defineComponent({ computed: { count() { readCount() } } });
+const other = require('vue');
+for (other['defineComponent'] in { foreign: 1 }) {}
+other.defineComponent({ computed: { count() { readCount() } } });

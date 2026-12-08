@@ -1,0 +1,170 @@
+{
+  "sourceProduct": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c",
+  "diagnosticCheckout": "802eebd8e0420f0e44506ff09a301cad5c91def6",
+  "runtime": {
+    "execPath": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin/node",
+    "versions": {
+      "node": "24.14.0",
+      "acorn": "8.15.0",
+      "ada": "3.4.2",
+      "amaro": "1.1.7",
+      "ares": "1.34.6",
+      "brotli": "1.2.0",
+      "cldr": "48.0",
+      "icu": "78.2",
+      "llhttp": "9.3.0",
+      "merve": "1.0.0",
+      "modules": "137",
+      "napi": "10",
+      "nbytes": "0.1.1",
+      "ncrypto": "0.0.1",
+      "nghttp2": "1.68.0",
+      "openssl": "3.5.5",
+      "simdjson": "4.2.4",
+      "simdutf": "6.4.0",
+      "sqlite": "3.51.2",
+      "tz": "2025c",
+      "undici": "7.21.0",
+      "unicode": "17.0",
+      "uv": "1.51.0",
+      "uvwasi": "0.0.23",
+      "v8": "13.6.233.17-node.41",
+      "zlib": "1.3.1-e00f703",
+      "zstd": "1.5.7"
+    }
+  },
+  "selectedBinary": {
+    "path": "/home/runner/_work/vize/vize/tests/node_modules/.bin/vue-tsc",
+    "realpath": "/home/runner/_work/vize/vize/tests/node_modules/.bin/vue-tsc",
+    "bytes": 2134,
+    "sha256": "ca4dc5d26ab3afb2ecba8e26afe96143dd4eb14c6477b469c25a542bc3297ab8"
+  },
+  "selectedShimBytesBase64": "IyEvYmluL3NoCiMgUmVzb2x2ZSAkMCB0aHJvdWdoIHN5bWxpbmtzIHNvIGJhc2VkaXIgaXMgdGhlIHNoaW0ncyByZWFsIGRpcmVjdG9yeS4KIyBDYXAgaG9wcyBhdCB0aGUga2VybmVsJ3MgRUxPT1AgbGltaXQgc28gYSBjeWNsZSBjYW5ub3QgaGFuZyB0aGUgc2hpbS4KbGluaz0iJDAiCmhvcHM9MAp3aGlsZSBbIC1MICIkbGluayIgXSAmJiBbICIkaG9wcyIgLWx0IDQwIF07IGRvCiAgaG9wcz0kKChob3BzKzEpKQogIHRhcmdldD0kKHJlYWRsaW5rICIkbGluayIpCiAgY2FzZSAiJHRhcmdldCIgaW4KICAgIC8qKSBsaW5rPSIkdGFyZ2V0IiA7OwogICAgKikgIGxpbms9IiQoZGlybmFtZSAiJGxpbmsiKS8kdGFyZ2V0IiA7OwogIGVzYWMKZG9uZQpiYXNlZGlyPSQoZGlybmFtZSAiJChlY2hvICIkbGluayIgfCBzZWQgLWUgJ3MsXFwsLyxnJykiKQpiYXNlZGlyX3dpbj0iJGJhc2VkaXIiCmV4ZT0iIgptc3lzPSIiCgpjYXNlIGB1bmFtZSAtYWAgaW4KICAqQ1lHV0lOKnwqTUlOR1cqfCpNU1lTKikKICAgIGlmIGNvbW1hbmQgLXYgY3lncGF0aCA+IC9kZXYvbnVsbCAyPiYxOyB0aGVuCiAgICAgIGJhc2VkaXJfd2luPWBjeWdwYXRoIC13ICIkYmFzZWRpciJgCiAgICBmaQogICAgZXhlPSIuZXhlIgogICAgbXN5cz0idHJ1ZSIKICA7OwogICpXU0wyKikKICAgIGlmIGNvbW1hbmQgLXYgd3NscGF0aCA+IC9kZXYvbnVsbCAyPiYxOyB0aGVuCiAgICAgIGJhc2VkaXJfd2luPSIkKHdzbHBhdGggLXcgIiRiYXNlZGlyIiAyPiAvZGV2L251bGwpIgogICAgICBpZiBbICQ/IC1uZSAwIF0gfHwgWyAteiAiJGJhc2VkaXJfd2luIiBdOyB0aGVuCiAgICAgICAgYmFzZWRpcl93aW49IiRiYXNlZGlyIgogICAgICBlbHNlCiAgICAgICAgZXhlPSIuZXhlIgogICAgICBmaQogICAgZmkKICA7Owplc2FjCgppZiBbIC16ICIkTk9ERV9QQVRIIiBdOyB0aGVuCiAgZXhwb3J0IE5PREVfUEFUSD0iL2hvbWUvcnVubmVyL193b3JrL3ZpemUvdml6ZS9ub2RlX21vZHVsZXMvLnBucG0vdnVlLXRzY0AzLjMuMTRfdHlwZXNjcmlwdEA2LjAuMy9ub2RlX21vZHVsZXMvdnVlLXRzYy9ub2RlX21vZHVsZXM6L2hvbWUvcnVubmVyL193b3JrL3ZpemUvdml6ZS9ub2RlX21vZHVsZXMvLnBucG0vdnVlLXRzY0AzLjMuMTRfdHlwZXNjcmlwdEA2LjAuMy9ub2RlX21vZHVsZXM6L2hvbWUvcnVubmVyL193b3JrL3ZpemUvdml6ZS9ub2RlX21vZHVsZXMvLnBucG0vbm9kZV9tb2R1bGVzIgplbHNlCiAgZXhwb3J0IE5PREVfUEFUSD0iL2hvbWUvcnVubmVyL193b3JrL3ZpemUvdml6ZS9ub2RlX21vZHVsZXMvLnBucG0vdnVlLXRzY0AzLjMuMTRfdHlwZXNjcmlwdEA2LjAuMy9ub2RlX21vZHVsZXMvdnVlLXRzYy9ub2RlX21vZHVsZXM6L2hvbWUvcnVubmVyL193b3JrL3ZpemUvdml6ZS9ub2RlX21vZHVsZXMvLnBucG0vdnVlLXRzY0AzLjMuMTRfdHlwZXNjcmlwdEA2LjAuMy9ub2RlX21vZHVsZXM6L2hvbWUvcnVubmVyL193b3JrL3ZpemUvdml6ZS9ub2RlX21vZHVsZXMvLnBucG0vbm9kZV9tb2R1bGVzOiROT0RFX1BBVEgiCmZpCmlmIFsgLW4gIiRleGUiIF0gJiYgWyAteCAiJGJhc2VkaXIvbm9kZS5leGUiIF07IHRoZW4KICBleGVjICIkYmFzZWRpci9ub2RlLmV4ZSIgICIkYmFzZWRpcl93aW4vLi4vdnVlLXRzYy9iaW4vdnVlLXRzYy5qcyIgIiRAIgplbGlmIFsgLXggIiRiYXNlZGlyL25vZGUiIF07IHRoZW4KICBleGVjICIkYmFzZWRpci9ub2RlIiAgIiRiYXNlZGlyLy4uL3Z1ZS10c2MvYmluL3Z1ZS10c2MuanMiICIkQCIKZWxpZiBjb21tYW5kIC12IG5vZGUgPi9kZXYvbnVsbCAyPiYxOyB0aGVuCiAgZXhlYyBub2RlICAiJGJhc2VkaXIvLi4vdnVlLXRzYy9iaW4vdnVlLXRzYy5qcyIgIiRAIgplbGlmIFsgLW4gIiRleGUiIF0gJiYgY29tbWFuZCAtdiBub2RlLmV4ZSA+L2Rldi9udWxsIDI+JjE7IHRoZW4KICBleGVjIG5vZGUuZXhlICAiJGJhc2VkaXJfd2luLy4uL3Z1ZS10c2MvYmluL3Z1ZS10c2MuanMiICIkQCIKZWxzZQogIGV4ZWMgbm9kZSAgIiRiYXNlZGlyLy4uL3Z1ZS10c2MvYmluL3Z1ZS10c2MuanMiICIkQCIKZmkKIyBjbWQtc2hpbS10YXJnZXQ9L2hvbWUvcnVubmVyL193b3JrL3ZpemUvdml6ZS90ZXN0cy9ub2RlX21vZHVsZXMvdnVlLXRzYy8uL2Jpbi92dWUtdHNjLmpzCg==",
+  "override": null,
+  "packages": [
+    {
+      "name": "vue-tsc",
+      "version": "3.3.14",
+      "package": {
+        "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc/package.json",
+        "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc/package.json",
+        "bytes": 571,
+        "sha256": "67735278837919c44599f777ecc70f11f5b8bebdb2a789dff41a525bcc67f99c"
+      },
+      "entry": {
+        "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc/index.js",
+        "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc/index.js",
+        "bytes": 3488,
+        "sha256": "0f0f68f475387c75e35592f7816e1409a8c7bc2c1ff825a02f532235722a5b41"
+      },
+      "bins": {
+        "vue-tsc": {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc/bin/vue-tsc.js",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-tsc@3.3.14_typescript@6.0.3/node_modules/vue-tsc/bin/vue-tsc.js",
+          "bytes": 50,
+          "sha256": "8abac3bc0ab3cec75fe48dcb893d4afb0906a76447e52fceb9294309a9d35dba"
+        }
+      }
+    },
+    {
+      "name": "typescript",
+      "version": "6.0.3",
+      "package": {
+        "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/package.json",
+        "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/package.json",
+        "bytes": 3527,
+        "sha256": "9332e97c30d3e53ed54910b89207ed657fb444066484df6e5b6965bf130865e9"
+      },
+      "entry": {
+        "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.js",
+        "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.js",
+        "bytes": 9144216,
+        "sha256": "569177652966bd528c319171c7dd22860dbf72bde116cbc4f644f1d02bb12e39"
+      },
+      "bins": {
+        "tsc": {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/bin/tsc",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/bin/tsc",
+          "bytes": 45,
+          "sha256": "8d5fa5bd883fec0979fc2004f1fe1d99aef40570155d550eadc0b03b55513bf0"
+        },
+        "tsserver": {
+          "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/bin/tsserver",
+          "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/bin/tsserver",
+          "bytes": 50,
+          "sha256": "a088f0c3419bcb2f7b860ad42e4c9f25ead067eda70af6a10d0a7d453954aada"
+        }
+      }
+    },
+    {
+      "name": "vue",
+      "version": "3.6.0-beta.10",
+      "package": {
+        "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue@3.6.0-beta.10_typescript@6.0.3/node_modules/vue/package.json",
+        "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue@3.6.0-beta.10_typescript@6.0.3/node_modules/vue/package.json",
+        "bytes": 2881,
+        "sha256": "cee6c3f39c78ad85415fa0afbfd19fd3f9fdee0f04d92f1d33ce1fcc3ad757b9"
+      },
+      "entry": {
+        "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue@3.6.0-beta.10_typescript@6.0.3/node_modules/vue/index.js",
+        "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue@3.6.0-beta.10_typescript@6.0.3/node_modules/vue/index.js",
+        "bytes": 171,
+        "sha256": "a5287f6056bc5c2c569d318063ee043f55a0d323fa7262f64456d58fd574f928"
+      },
+      "bins": {}
+    },
+    {
+      "name": "@vue/compiler-sfc",
+      "version": "3.6.0-beta.10",
+      "package": {
+        "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+compiler-sfc@3.6.0-beta.10/node_modules/@vue/compiler-sfc/package.json",
+        "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+compiler-sfc@3.6.0-beta.10/node_modules/@vue/compiler-sfc/package.json",
+        "bytes": 1787,
+        "sha256": "b66e77d0cefb3364b2e8fb68178f8ee7a23f99607d1fa0996da6ef0fcfc3eb11"
+      },
+      "entry": {
+        "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+compiler-sfc@3.6.0-beta.10/node_modules/@vue/compiler-sfc/dist/compiler-sfc.cjs.js",
+        "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+compiler-sfc@3.6.0-beta.10/node_modules/@vue/compiler-sfc/dist/compiler-sfc.cjs.js",
+        "bytes": 592576,
+        "sha256": "131cae84341c63aeb3c10dcdc2401a7bfd299adff8ef64bf5fcc1d734fed1cce"
+      },
+      "bins": {}
+    }
+  ],
+  "compilerFromVueTsc": {
+    "name": "typescript",
+    "version": "6.0.3",
+    "package": {
+      "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/package.json",
+      "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/package.json",
+      "bytes": 3527,
+      "sha256": "9332e97c30d3e53ed54910b89207ed657fb444066484df6e5b6965bf130865e9"
+    },
+    "entry": {
+      "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.js",
+      "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.js",
+      "bytes": 9144216,
+      "sha256": "569177652966bd528c319171c7dd22860dbf72bde116cbc4f644f1d02bb12e39"
+    },
+    "bins": {
+      "tsc": {
+        "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/bin/tsc",
+        "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/bin/tsc",
+        "bytes": 45,
+        "sha256": "8d5fa5bd883fec0979fc2004f1fe1d99aef40570155d550eadc0b03b55513bf0"
+      },
+      "tsserver": {
+        "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/bin/tsserver",
+        "realpath": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/bin/tsserver",
+        "bytes": 50,
+        "sha256": "a088f0c3419bcb2f7b860ad42e4c9f25ead067eda70af6a10d0a7d453954aada"
+      }
+    }
+  },
+  "runtimeVersions": {
+    "typescript": "6.0.3",
+    "vue": "3.6.0-beta.10",
+    "compilerSfc": "3.6.0-beta.10"
+  },
+  "qualification": false
+}

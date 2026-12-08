@@ -126,6 +126,12 @@ export function lintSfc(_source, options = {}) {
     }],
   };
 }
+export function registerLocale() {
+  return false;
+}
+export function isLocaleRegistered(code) {
+  return code === "en";
+}
 export function formatSfc(source) {
   return { code: source.replace("  id", " id"), changed: true };
 }
