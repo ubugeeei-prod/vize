@@ -31390,7 +31390,7 @@
       "sourceRevision": "e96023e4393b0301a2e6a76621053202676ff2d5",
       "packReference": {
         "path": "normalized-public-instance-refs-4111/cases.json",
-        "sha256": "ddbdbb0c1c344b9cc677d93668b67be36971c404953f643d568a3161574a201c"
+        "sha256": "8504d633cf0cf32bd73cf80139fe01156bbe5812cdc38ab2c665a7d3ef49bb37"
       },
       "inputs": [
         {
@@ -31482,7 +31482,7 @@
       "sourceRevision": "e96023e4393b0301a2e6a76621053202676ff2d5",
       "packReference": {
         "path": "normalized-public-instance-refs-4111/cases.json",
-        "sha256": "ddbdbb0c1c344b9cc677d93668b67be36971c404953f643d568a3161574a201c"
+        "sha256": "8504d633cf0cf32bd73cf80139fe01156bbe5812cdc38ab2c665a7d3ef49bb37"
       },
       "inputs": [
         {
@@ -31574,7 +31574,7 @@
       "sourceRevision": "e96023e4393b0301a2e6a76621053202676ff2d5",
       "packReference": {
         "path": "normalized-public-instance-refs-4111/cases.json",
-        "sha256": "ddbdbb0c1c344b9cc677d93668b67be36971c404953f643d568a3161574a201c"
+        "sha256": "8504d633cf0cf32bd73cf80139fe01156bbe5812cdc38ab2c665a7d3ef49bb37"
       },
       "inputs": [
         {
@@ -40070,7 +40070,7 @@
       "sourceRevision": "d4c05ee736862e678ff8b7cac8a728d80f2193c0",
       "packReference": {
         "path": "public-instance-contract-alignment-6027/cases.json",
-        "sha256": "9fccd0b7b80a715ce15bc0cc1ca26973ce61049a8126cc98be56bdc97f836e2a"
+        "sha256": "7bf8482fb48df57256cc840a4ab8a17f804e80af3b4709fcab5675b1c9a5adfe"
       },
       "inputs": [
         {
@@ -40122,7 +40122,7 @@
       "sourceRevision": "d4c05ee736862e678ff8b7cac8a728d80f2193c0",
       "packReference": {
         "path": "public-instance-contract-alignment-6027/cases.json",
-        "sha256": "9fccd0b7b80a715ce15bc0cc1ca26973ce61049a8126cc98be56bdc97f836e2a"
+        "sha256": "7bf8482fb48df57256cc840a4ab8a17f804e80af3b4709fcab5675b1c9a5adfe"
       },
       "inputs": [
         {
@@ -40174,7 +40174,7 @@
       "sourceRevision": "d4c05ee736862e678ff8b7cac8a728d80f2193c0",
       "packReference": {
         "path": "public-instance-contract-alignment-6027/cases.json",
-        "sha256": "9fccd0b7b80a715ce15bc0cc1ca26973ce61049a8126cc98be56bdc97f836e2a"
+        "sha256": "7bf8482fb48df57256cc840a4ab8a17f804e80af3b4709fcab5675b1c9a5adfe"
       },
       "inputs": [
         {
@@ -40236,7 +40236,7 @@
       "sourceRevision": "d4c05ee736862e678ff8b7cac8a728d80f2193c0",
       "packReference": {
         "path": "public-instance-contract-alignment-6027/cases.json",
-        "sha256": "9fccd0b7b80a715ce15bc0cc1ca26973ce61049a8126cc98be56bdc97f836e2a"
+        "sha256": "7bf8482fb48df57256cc840a4ab8a17f804e80af3b4709fcab5675b1c9a5adfe"
       },
       "inputs": [
         {
@@ -65350,6 +65350,61 @@
               "ts"
             ],
             "selector": "Pinned reporter project physically consumed by the exact native batch TS2536 regression."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/generic-slot-names/unknown-slot-names",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::generic_slot_names::generic_children_report_unknown_slot_names",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "generic-slot-names/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/GenericBox.vue",
+          "path": "generic-slot-names/GenericBox.vue.txt",
+          "sha256": "0482c3624b583a575da2a6e6ac49b60fc99dbcf22e0f17761b5fe559ea3882c1"
+        },
+        {
+          "file": "src/GenericList.vue",
+          "path": "generic-slot-names/GenericList.vue.txt",
+          "sha256": "e8e5b3cb7531b00e2218d68363cf4f98b4c3a00e1df43a6486e703f80bd7bcba"
+        },
+        {
+          "file": "src/GenericTable.vue",
+          "path": "generic-slot-names/GenericTable.vue.txt",
+          "sha256": "d37e6eeed9f0c0440cd9cbdba38330a1586e03192ea2a26a8a5d3447340378db"
+        },
+        {
+          "file": "src/UseGeneric.vue",
+          "path": "generic-slot-names/UseGeneric.vue.txt",
+          "sha256": "7707397367c963a848af5815b1f9c85c15aa70f3eb6dd11363986a3dc4956deb"
+        },
+        {
+          "file": "cases.json",
+          "path": "generic-slot-names/cases.json",
+          "sha256": "e565dd2a913e280054ecbfa401f44ffa409fa965f0ab54383eb643efd4095dcb"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::generic_slot_names::generic_children_report_unknown_slot_names; an unknown <template #name> on a generic child is reported at its name like on a non-generic child, while declared slots, scoped slot payloads and slot names that depend on a type argument stay valid. Input-only registration; no native parity claim."
           }
         ]
       }
