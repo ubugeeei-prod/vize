@@ -112,6 +112,21 @@ runs {
       }
     }
     new Dynamic {
+      name = "Retain complete pending source revision session"
+      `if` = "${{ always() }}"
+      uses = ci.uploadArtifact
+      with {
+        name = "pending-virtual-source-${{ github.run_id }}-${{ github.run_attempt }}"
+        path = """
+        target/differential/lsp-pending-virtual-source
+        target/ci/vize.differential-build.json
+
+        """
+        `if-no-files-found` = "error"
+        `retention-days` = 7
+      }
+    }
+    new Dynamic {
       name = "Preserve source identity and LSP responses on failure"
       `if` = "${{ failure() }}"
       uses = ci.uploadArtifact

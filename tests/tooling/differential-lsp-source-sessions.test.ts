@@ -25,6 +25,7 @@ import {
 } from "../differential/lsp-model-binding-source-unit.ts";
 import { FIRST_FILE_WORKSPACE_ID } from "../differential/lsp-first-file-workspace.ts";
 import { ADMITTED_LINKED_ID } from "../differential/lsp-admitted-linked-editing.ts";
+import { PENDING_VIRTUAL_ID } from "../differential/lsp-pending-virtual-source.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const fixture = readLocalResolveSourceSession(root);
@@ -136,6 +137,7 @@ test("unsupported transitions get no synthetic wire, reference match or native c
     FIRST_FILE_WORKSPACE_ID,
     LOCAL_RESOLVE_SESSION_ID,
     NATIVE_CAPACITY_ID,
+    PENDING_VIRTUAL_ID,
   ];
   const firstFileWorkspace = loaded.cases.find(({ id }) => id === FIRST_FILE_WORKSPACE_ID);
   assert.ok(firstFileWorkspace);

@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "commit": "a0e0efd776d16ed02c659ee58c3bc41f041ba299",
+  "id": "lsp/fix-history/global-declaration-file-events-3013",
+  "requirement": "With fileRename disabled, declaration create/change/rename/delete notifications and watched create/change/delete events refresh the existing open document; declaration registration and complete initialize capabilities remain advertised.",
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": true,
+    "fileRename": false,
+    "formatting": false
+  },
+  "packages": ["vue"],
+  "files": {
+    "tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"noEmit\": true\n  },\n  \"include\": [\"src/**/*\"]\n}",
+    "src/GlobalBadge.vue": "<script setup lang=\"ts\">\ndefineProps<{ level: number }>()\n</script>\n<template><span /></template>\n",
+    "src/App.vue": "<template><GlobalBadge :level=\"'x'\" /></template>\n",
+    "src/StringBadge.vue": "<script setup lang=\"ts\">\ndefineProps<{ level: string }>()\n</script>\n<template><span /></template>\n"
+  },
+  "steps": [
+    {
+      "open": "src/App.vue"
+    },
+    {
+      "diagnostics": "src/App.vue"
+    },
+    {
+      "serverRequests": "client/registerCapability",
+      "waitForCount": 1
+    },
+    {
+      "write": "src/components.d.ts",
+      "text": "import GlobalBadge from './GlobalBadge.vue'\ndeclare module 'vue' { export interface GlobalComponents { GlobalBadge: typeof GlobalBadge } }\nexport {}\n"
+    },
+    {
+      "notify": "workspace/didCreateFiles",
+      "params": {
+        "files": [
+          {
+            "uri": "${workspace}/src/components.d.ts"
+          }
+        ]
+      }
+    },
+    {
+      "diagnostics": "src/App.vue"
+    },
+    {
+      "write": "src/components.d.ts",
+      "text": "import GlobalBadge from './StringBadge.vue'\ndeclare module 'vue' { export interface GlobalComponents { GlobalBadge: typeof GlobalBadge } }\nexport {}\n"
+    },
+    {
+      "notify": "workspace/didChangeWatchedFiles",
+      "params": {
+        "changes": [
+          {
+            "uri": "${workspace}/src/components.d.ts",
+            "type": 2
+          }
+        ]
+      }
+    },
+    {
+      "diagnostics": "src/App.vue"
+    },
+    {
+      "write": "src/components.d.mts",
+      "text": "import GlobalBadge from './GlobalBadge.vue'\ndeclare module 'vue' { export interface GlobalComponents { GlobalBadge: typeof GlobalBadge } }\nexport {}\n"
+    },
+    {
+      "remove": "src/components.d.ts"
+    },
+    {
+      "notify": "workspace/didRenameFiles",
+      "params": {
+        "files": [
+          {
+            "oldUri": "${workspace}/src/components.d.ts",
+            "newUri": "${workspace}/src/components.d.mts"
+          }
+        ]
+      }
+    },
+    {
+      "diagnostics": "src/App.vue"
+    },
+    {
+      "remove": "src/components.d.mts"
+    },
+    {
+      "notify": "workspace/didDeleteFiles",
+      "params": {
+        "files": [
+          {
+            "uri": "${workspace}/src/components.d.mts"
+          }
+        ]
+      }
+    },
+    {
+      "diagnostics": "src/App.vue"
+    },
+    {
+      "write": "src/components.d.cts",
+      "text": "import GlobalBadge from './GlobalBadge.vue'\ndeclare module '@vue/runtime-dom' { export interface GlobalComponents { GlobalBadge: typeof GlobalBadge } }\nexport {}\n"
+    },
+    {
+      "notify": "workspace/didChangeWatchedFiles",
+      "params": {
+        "changes": [
+          {
+            "uri": "${workspace}/src/components.d.cts",
+            "type": 1
+          }
+        ]
+      }
+    },
+    {
+      "diagnostics": "src/App.vue"
+    },
+    {
+      "remove": "src/components.d.cts"
+    },
+    {
+      "notify": "workspace/didChangeWatchedFiles",
+      "params": {
+        "changes": [
+          {
+            "uri": "${workspace}/src/components.d.cts",
+            "type": 3
+          }
+        ]
+      }
+    },
+    {
+      "diagnostics": "src/App.vue"
+    },
+    {
+      "write": "src/commonjs-vue.d.cts",
+      "text": "import GlobalBadge from './GlobalBadge.vue'\ndeclare module 'vue' { export interface GlobalComponents { GlobalBadge: typeof GlobalBadge } }\nexport {}\n"
+    },
+    {
+      "notify": "workspace/didChangeWatchedFiles",
+      "params": {
+        "changes": [
+          {
+            "uri": "${workspace}/src/commonjs-vue.d.cts",
+            "type": 1
+          }
+        ]
+      }
+    },
+    {
+      "change": "src/App.vue",
+      "version": 2,
+      "contentChanges": [
+        {
+          "text": "<template><GlobalBadge :level=\"'x'\" /></template>\n"
+        }
+      ]
+    },
+    {
+      "diagnostics": "src/App.vue"
+    },
+    {
+      "serverRequests": "client/registerCapability"
+    }
+  ],
+  "recordInitialize": true,
+  "capabilities": {
+    "workspace": {
+      "didChangeWatchedFiles": {
+        "dynamicRegistration": true,
+        "relativePatternSupport": false
+      }
+    }
+  }
+}

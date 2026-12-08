@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "commit": "22a49aca2fb9331217d59511fbd6cf4f2414cd04",
+  "id": "lsp/fix-history/ambient-global-component-props-3011",
+  "requirement": "Project GlobalComponents declarations reach the shipped editor template checker. Reuses the exact existing lsp/regression/declared-global-component-props authored files and complete typecheck-only diagnostic payload.",
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": true,
+    "fileRename": false,
+    "formatting": false
+  },
+  "packages": ["vue"],
+  "files": {
+    "tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"noEmit\": true\n  },\n  \"include\": [\"src/**/*\"]\n}",
+    "src/components.d.ts": "import GlobalBadge from './GlobalBadge.vue'\ndeclare module 'vue' { export interface GlobalComponents { GlobalBadge: typeof GlobalBadge } }\nexport {}\n",
+    "src/GlobalBadge.vue": "<script setup lang=\"ts\">\ndefineProps<{ level: number }>()\n</script>\n<template><span /></template>\n",
+    "src/App.vue": "<template><GlobalBadge :level=\"'x'\" /></template>\n"
+  },
+  "steps": [
+    {
+      "open": "src/App.vue"
+    },
+    {
+      "diagnostics": "src/App.vue"
+    }
+  ]
+}
