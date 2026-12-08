@@ -1,0 +1,5 @@
+export {}
+declare global {
+  export type { Composer, GenericBox } from '../../app/types'
+  import('../../app/types')
+}

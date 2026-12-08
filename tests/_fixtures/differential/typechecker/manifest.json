@@ -85560,6 +85560,86 @@
           "sha256": "b257d1f65a3403212ea39e105706f54be217167cdc080b9abcd07de67b083e34"
         }
       ]
+    },
+    {
+      "id": "typechecker/nuxt-unexported-types-14625/generated-membership",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "check_nuxt_manifest_ambient_cli::unexported_types::generated_imports_own_global_type_membership",
+      "inputs": [
+        {
+          "path": "nuxt-unexported-types-14625/Reported.vue.txt",
+          "role": "whole-reported-sfc",
+          "sha256": "95a7737c23ec18348914f130165855865a5590b1ed2265886e82419274dbe51b"
+        },
+        {
+          "path": "nuxt-unexported-types-14625/Clean.vue.txt",
+          "role": "whole-repaired-sfc",
+          "sha256": "f4996d9cfa82a2f5b080af814157f0391ea9d2a0e879893db57f2a07a90a4a52"
+        },
+        {
+          "path": "nuxt-unexported-types-14625/Declared.vue.txt",
+          "role": "declared-generic-control",
+          "sha256": "03cc82d3344224fef9ca8a88ddf419f25f35a405ce494aff66c8c7023e980496"
+        },
+        {
+          "path": "nuxt-unexported-types-14625/tsconfig.json.txt",
+          "role": "project-config",
+          "sha256": "512ad43b6c359ce354a041eb219a7c8e9dec8fdc750ebfd0bceaf02ff41546a9"
+        },
+        {
+          "path": "nuxt-unexported-types-14625/nuxt.config.ts.txt",
+          "role": "nuxt-project-marker",
+          "sha256": "2189fa994891ed46f10fbcd98ebfcd2d2178e871753ae2d2d6b09f6e24b282ad"
+        },
+        {
+          "path": "nuxt-unexported-types-14625/nuxt.d.ts.txt",
+          "role": "generated-reference-manifest",
+          "sha256": "c6d4a52886fd9ce250b2120862365f2428d25f2c32751b514d7c463261a5dcf2"
+        },
+        {
+          "path": "nuxt-unexported-types-14625/nuxt-components-only.d.ts.txt",
+          "role": "unprepared-reference-control",
+          "sha256": "69f4371002c5240d1ad9da0db3005771dce260e36a308efa43271a7b9e6bfcee"
+        },
+        {
+          "path": "nuxt-unexported-types-14625/imports-empty.d.ts.txt",
+          "role": "generated-import-manifest",
+          "sha256": "7992a39d6cde5e050eb78461a8bf9ad986175a94826e835c110b3967290bd249"
+        },
+        {
+          "path": "nuxt-unexported-types-14625/imports-declared.d.ts.txt",
+          "role": "declared-type-reexports",
+          "sha256": "f739a2dc974487d17f8634747c4752124563626ba91a796c77278e4b318dcc7e"
+        },
+        {
+          "path": "nuxt-unexported-types-14625/payload-types.ts.txt",
+          "role": "exported-generic-types",
+          "sha256": "f74833fb94a67def39d5e9bd96baa9bffee3e6c0c17f3be9771859842ff13c85"
+        },
+        {
+          "path": "nuxt-unexported-types-14625/components.d.ts.txt",
+          "role": "component-reference-control",
+          "sha256": "7a0cba734e6705c9fa8ff80c70f8ee763105bd895e3cbde830f7c35f90b540b2"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "Whole reported and repaired SFCs from the fresh Nuxt 4.7 consumer, plus independently authored declaration and no-manifest controls; input-only registration, no native parity credit."
+          }
+        ]
+      }
     }
   ]
 }

@@ -1,0 +1,6 @@
+declare module 'vue' {
+  interface GlobalComponents {
+    NuxtTime: new () => { $props: { datetime: string | number | Date } }
+  }
+}
+export {}

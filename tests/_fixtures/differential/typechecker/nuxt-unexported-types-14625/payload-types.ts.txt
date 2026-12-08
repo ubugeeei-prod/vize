@@ -1,0 +1,2 @@
+export interface Composer { real: boolean }
+export interface GenericBox<A, B> { left: A; right: B }

@@ -6,16 +6,6 @@ use vize_l0::config::VueVersion;
 
 fn assert_complete_stubs(options: &VirtualTsOptions, mut expected: Vec<&str>) {
     expected.extend([
-        "type Composer = any;",
-        "type Ref<T = any> = import('vue').Ref<T>;",
-        "type ComputedRef<T = any> = import('vue').ComputedRef<T>;",
-        "type WritableComputedRef<T = any> = import('vue').WritableComputedRef<T>;",
-        "type ShallowRef<T = any> = import('vue').ShallowRef<T>;",
-        "type UnwrapRef<T> = import('vue').UnwrapRef<T>;",
-        "type UnwrapNestedRefs<T> = import('vue').UnwrapNestedRefs<T>;",
-        "type MaybeRef<T = any> = import('vue').MaybeRef<T>;",
-        "type MaybeRefOrGetter<T = any> = import('vue').MaybeRefOrGetter<T>;",
-        "type Component = import('vue').Component;",
         "declare const NuxtLink: any;",
         "declare const NuxtPage: any;",
         "declare const NuxtLayout: any;",

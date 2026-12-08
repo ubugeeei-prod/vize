@@ -5,6 +5,8 @@
 #![expect(clippy::disallowed_types, reason = "fixtures use std strings")]
 #![expect(clippy::disallowed_macros, reason = "fixtures use std strings")]
 
+mod unexported_types;
+
 use std::{path::Path, process::Command};
 
 use crate::check_canon_recent_issues_cli::{
