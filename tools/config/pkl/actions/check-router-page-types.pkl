@@ -6,7 +6,7 @@ runs {
     new Dynamic {
       name = "Hydrate the unchanged pinned Router page corpus"
       shell = "bash"
-      run = "git submodule update --init --force --depth 1 -- tests/_fixtures/_git/vue-router"
+      run = "node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures vue-router"
     }
     new Dynamic {
       name = "Verify closed provider transport controls"

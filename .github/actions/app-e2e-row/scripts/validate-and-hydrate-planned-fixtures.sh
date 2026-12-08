@@ -14,4 +14,5 @@ if (( ${#fixture_paths[@]} == 0 )); then
   echo "::error title=Empty App E2E shard::planner selected no fixtures"
   exit 1
 fi
-git submodule update --init --recursive --depth 1 -- "${fixture_paths[@]}"
+fixtures_csv="$(IFS=,; printf '%s' "${fixture_paths[*]}")"
+node tools/support/compat/fixtures/fixture-fetch.ts fetch --recursive --jobs 4 --fixtures "$fixtures_csv"
