@@ -275,6 +275,7 @@ void test("the sidebar groups the pages the site actually publishes", () => {
     "/guide/init",
     "/guide/vite-plus",
     "/guide/workflows",
+    "/guide/turborepo",
     "/guide/migration",
     "/guide/tool-integrations",
     "/guide/troubleshooting",

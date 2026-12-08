@@ -122,6 +122,8 @@ similar.workspace = true
 
 [dev-dependencies]
 davinci_harness.workspace = true
+# Tests assert Japanese and Chinese output; shipped builds load those catalogs at runtime.
+vize_carton = { workspace = true, features = ["embedded-locales"] }
 corsa.workspace = true
 corsa_lsp.workspace = true
 davinci_test_support = { workspace = true, features = [

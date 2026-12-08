@@ -360,6 +360,71 @@
       }
     },
     {
+      "id": "compiler/project/cyclic-import-snapshot-reclamation",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "cyclic-import-snapshot-reclamation",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "role": "entry",
+            "sha256": "9cf003b74ecbace8758d08c0fe9f0b6b0ae732ff14e2b47892982688d599a509"
+          },
+          {
+            "path": "a.ts.txt",
+            "role": "dependency",
+            "sha256": "544027249286298781ce20462f29a9685c2a131d873c96009aad414022519c7d"
+          },
+          {
+            "path": "b.ts.txt",
+            "role": "dependency",
+            "sha256": "4b277e782d15f8592fd695eb7689b278def36a654ffe5cb554b6c53c48e92f31"
+          }
+        ]
+      },
+      "reference": {
+        "path": "cyclic-import-snapshot-reclamation/module.expected.txt",
+        "sha256": "fc4674eb45f149dd9e4c0143dc5385467181a0f8a0e5623c35563bdfe34125fc",
+        "source": "Unchanged SSR module contract for Layout.vue with string runtime props; the cyclic imported graph must preserve the established aliased-props module bytes. Cache reclamation is asserted by the parallel snapshot regression."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-project-v1",
+        "native": null,
+        "reasons": {
+          "native": "Pins the source-built SSR module for cyclic imports. Native parity is unavailable; resolver cache reclamation is separately checked with leak detection and concurrent Rust tests."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-project-module-bytes-v1",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ],
+        "scriptLang": "ts"
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "compiler-cli-ssr-project-v1 project inputs with cyclic re-exports with an unresolved export and aliased imported props"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/project/imported-props-aliased-specifier",
       "state": "active",
       "targets": ["ssr"],
@@ -456,6 +521,59 @@
             "kind": "source-inspection",
             "dialects": ["vue3-sfc", "html-template", "ts"],
             "selector": "compiler-cli-ssr-project-v1 project inputs with a same-named type declared by another imported module"
+          }
+        ]
+      }
+    },
+    {
+      "id": "compiler/project/imported-props-nested-indexed-access",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "imported-props-nested-indexed-access",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "role": "entry",
+            "sha256": "17b7f526426ad4fa3250abc14853c7ab3e37e8ea40ebb22152a8ebd1d20be05e"
+          },
+          {
+            "path": "types.ts.txt",
+            "role": "dependency",
+            "sha256": "2bf59d61078c9f906c7e11e403ae4e53f4087fdff66427621a2c3e3db110d804"
+          },
+          {
+            "path": "options.ts.txt",
+            "role": "dependency",
+            "sha256": "c23acfbd05b78283a9899b7cbbb6c6f9a6a21f1f5923d68c7887e7f730eaaa0b"
+          }
+        ]
+      },
+      "reference": {
+        "path": "imported-props-nested-indexed-access/module.expected.txt",
+        "sha256": "76dbccae0ddac95597f753f3d68ad949c8a22cccdc64c093383cdf68aac02532",
+        "source": "Source-built compile_sfc SSR output; its runtime props match @vue/compiler-sfc 3.5.41 compileScript with fs type resolution (issue 14551)."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-project-v1",
+        "native": null,
+        "reasons": {
+          "native": "This fixture authenticates source-built CLI whole SSR output; indexed access resolution through nested and aliased object types is qualified by the focused Rust regressions."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-project-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"],
+        "scriptLang": "ts"
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template", "ts"],
+            "selector": "compiler-cli-ssr-project-v1 project inputs with indexed access props whose object is an indexed access or its alias"
           }
         ]
       }
@@ -761,6 +879,54 @@
             "kind": "source-inspection",
             "dialects": ["vue3-sfc", "html-template", "ts"],
             "selector": "compiler-cli-ssr-project-v1 project inputs with TypeScript custom export conditions"
+          }
+        ]
+      }
+    },
+    {
+      "id": "compiler/project/props-destructure-disabled",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "props-destructure-disabled",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "role": "entry",
+            "sha256": "6fc51e59b41c419588dfe836893e2e50428743bee672720b9767f327612b1965"
+          },
+          {
+            "path": "vite.config.mjs.txt",
+            "role": "config",
+            "sha256": "c03a40c7ac46755916ba4fecc11ac6d814c61dabf31e5bbc074adf16af1cdcb3"
+          }
+        ]
+      },
+      "reference": {
+        "path": "props-destructure-disabled/module.expected.txt",
+        "sha256": "ad5de310964f873b8b95eb441de12fde6eec53834128e6d37841969dee4808e0",
+        "source": "Source-built CLI cargo --profile ci -p vize, Rust 1.100.0 Ubuntu24.04, source 30065e65f699d7d8f6b148b86bacff24c5c24f1c; complete module captured by Actions run 47462478918 with compiler.script.propsDestructure=false and no update flags."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-configured-project-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler path unavailable; this row records the source-built compatibility adapter with explicit propsDestructure=false."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-configured-project-module-bytes-v1",
+        "scriptLang": "js",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template"],
+            "selector": "compiler-cli-ssr-configured-project-v1 pinned vite.config.mjs disables reactive props destructure"
           }
         ]
       }
@@ -1738,6 +1904,112 @@
       }
     },
     {
+      "id": "compiler/sfc/escaped-prop-string-keys",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "escaped-prop-string-keys",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "c15a37b4d99ea2facc684b464a8f4bd3fac84e8df9af8519199e8260cc388848",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "escaped-prop-string-keys/module.expected.txt",
+        "sha256": "996c851e1ca39390e51833dcdfc2bc53326734ae90b473a7baee33bbe3b4a950",
+        "source": "Complete public SFC API observation from production d7ecab996c13b1bea9eafb76545fed1f3a2d46c1; crates/vize_atelier_sfc/tests/escaped_prop_fixture.rs reproduces every result field and module. The separately rebuilt original baseline serializes its complete refusal; Vue3.5.35/3.6.0-beta.10 execute the actual new module."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native SFC compilation remains unprovided; this pins the shipped compiler consumer of original parser string identities. It grants no whole-file native admission."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
+      "id": "compiler/sfc/escaped-script-binding-identities",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "escaped-script-binding-identities",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "22ea2baf2d221afcb36d9aef1cd124dd8d570aea7b60854e3c53af3faf3e8af2",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "escaped-script-binding-identities/module.expected.txt",
+        "sha256": "29b8f9dcbeb37d04d27ee97c036d39b1e4eb7b37ce5d88cd2c4cd01e787feb98",
+        "source": "Complete public SFC API observation from production source 944cae9d371139f4cd8503112b6d4510726f4884; crates/vize_atelier_sfc/tests/script_binding_fixture.rs reproduces the whole packet and module. Actual CLI differential acceptance remains required."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native SFC compilation remains unavailable; this guards the shipped compiler consumer of the original L2 decoded names."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/for-alias-initializers-10746",
       "state": "active",
       "targets": ["ssr"],
@@ -1864,6 +2136,59 @@
           {
             "kind": "source-inspection",
             "dialects": ["vue3-sfc", "html-template", "ts"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
+      "id": "compiler/sfc/hoisted-reactivity-imports",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "hoisted-reactivity-imports",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "ab01164a4e4472203c847e88ba8ae80bf1e30908738488e247bc581db8d4513c",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "hoisted-reactivity-imports/module.expected.txt",
+        "sha256": "e251b261a8eee9090cdb0d69c52532b0278489555f2d05d366fc90abf04bde11",
+        "source": "Complete public SFC API capture from production source 747129dce49382177a7d0ffcc239873748c9e66b; crates/vize_atelier_sfc/tests/vue_import_binding_fixture.rs reproduces the whole result and module, including corrected binding metadata."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native SFC compilation remains unavailable; this pins the input and compatibility module separately from the whole public binding packet."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
         ]
@@ -2403,6 +2728,60 @@
       "provenance": {
         "issue": "https://github.com/ubugeeei-prod/vize/issues/14313",
         "reporter": "makarasty"
+      }
+    },
+    {
+      "id": "compiler/sfc/model-name-contracts",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "model-name-contracts",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "cf30fce4b62f5a5655c791806b1b33c060465558882b1c9af928e8a89f092995",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "model-name-contracts/module.expected.txt",
+        "sha256": "52807a4c22adf3fa5cd3e4beaa1072786907d1b15ef4653dd1bc7bd4dd3d348d",
+        "source": "Complete successful @vizejs/native 0.839.0 SSR module with two distinct model names, accepted by Vue 3.5.45. Pinned duplicate default, explicit-default and named model SFCs are rejected by the dedicated Rust regression, not this successful whole-module adapter."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-module native compiler routing is unavailable. Dedicated Rust integration regressions cover model name uniqueness across DOM development/production, SSR, Vapor and checker/LSP semantic validation."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "scriptLang": "js",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
       }
     },
     {
@@ -3237,6 +3616,50 @@
       }
     },
     {
+      "id": "compiler/sfc/scoped-css-at-rule-bodies",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "scoped-css-at-rule-bodies",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "6b9e1622f53c0aa4f90d79a9d169da6dc1a060479b8b30caea8151394dcf9ab2",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "scoped-css-at-rule-bodies/module.expected.txt",
+        "sha256": "590a7aa09c345c132b4c19d1376c2269a1493a3b0aacfb8913c44c54cbc93876",
+        "cssPath": "scoped-css-at-rule-bodies/style.expected.css",
+        "cssSha256": "edc2d2361cdcb3d61d58e6b1219b8de0b1ed2f372ba02390c445114131109844",
+        "source": "crates/vize_atelier_sfc/tests/scoped_css_at_rule_bodies.rs:ssr_module_and_scoped_css_match_the_pinned_differential_reference"
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler remains unavailable; this source-built SSR observation pins the scoped CSS of descriptor at-rules (@font-face, @property, @page) and of rules that follow a nested at-rule block, without native parity credit."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/scoped-css-string-ends",
       "state": "active",
       "targets": ["ssr"],
@@ -3755,9 +4178,9 @@
         ]
       },
       "reference": {
-        "path": "setup-binding-kinds-12404/module.expected.txt",
-        "sha256": "e06b6b5ddaf20f00fb9e88cbebc3c170ace5d603dbf2cd1b0927b98d920126be",
-        "source": "Compiler-under-test module bytes from source-built compiler-cli-ssr-v1 at PR head 4ce24ba46b476b6e5bf26933fe013f1af2c319c5; they are regression bytes, not independent Vue-parity evidence. Only binding metadata is independently checked against @vue/compiler-sfc 3.5.35."
+        "path": "setup-binding-kinds-12404/module.props-wrapper-14447.expected.txt",
+        "sha256": "fae47178e8e3d040d302d50c18d284a179267396fe75b3778d9055e54f2c0fd6",
+        "source": "Complete source-built CLI module from Check run 47465355054, PR head ff4588e217555415f044b8a1fb7876434b514f09 (Actions merge a9e9cb156f126f89e17d06bdb3b7e8390d1e3628). Supersedes preserved module.expected.txt e06b6b5ddaf20f00fb9e88cbebc3c170ace5d603dbf2cd1b0927b98d920126be only by the runtime props declaration restored for an outer TypeScript assertion. Original input, invocation and facets are unchanged. Independent Vue 3.5.35 reference and actual SSR controls cover the restored props semantics; full module bytes remain compiler regression evidence."
       },
       "adapters": {
         "legacy": "compiler-cli-ssr-v1",
@@ -4039,6 +4462,115 @@
           {
             "kind": "source-inspection",
             "dialects": ["vue3-sfc", "html-template", "ts"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
+      "id": "compiler/sfc/single-props-macro-control",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "single-props-macro-control",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "72fc570d6853f0fbf4b410b682f0e6d099406ec62db560fb1cea96280e899373",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "single-props-macro-control/module.expected.txt",
+        "sha256": "db1c63e263acf736665330ced82ebf123a996c7f0204a1ba059187952907b165",
+        "source": "@vizejs/native 0.839.0 public native SSR compiler, filename Layout.vue; single withDefaults/defineProps control containing a second macro name only in a comment. Exact duplicate-call diagnostics are independently asserted in crates/vize_atelier_sfc/tests/duplicate_define_props.rs."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "The compiler differential adapter retains the complete SSR control module; whole-product native compiler routing is unavailable. Duplicate macro rejection is independently tested across DOM development/production, SSR, Vapor and the shared checker/LSP semantic validator."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "scriptLang": "ts",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
+      "id": "compiler/sfc/singleton-macro-calls",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "singleton-macro-calls",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "4d5058d3284511276c7553716ed35c787b2a3356616ce0cf0440c6792c6c2d0b",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "singleton-macro-calls/module.expected.txt",
+        "sha256": "3edc4a5e6b966eb0f85b13cbc1b65d91b455d21d2a7e37fa12aa87759d296036",
+        "source": "Complete successful native 0.839.0 SSR control with one of each singleton, accepted by Vue 3.5.45. The four invalid duplicate SFCs are rejected by the dedicated Rust regression, not this successful whole-module adapter."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "No whole-module native SFC differential adapter is registered; the dedicated Rust integration regression validates all four duplicate macros across DOM dev/prod, SSR and Vapor."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "scriptLang": "js",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
         ]
@@ -4343,6 +4875,12 @@
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
         ]
+      },
+      "currentReference": {
+        "path": "ssr-dotted-slot-names/module.slot-scope-14442.expected.txt",
+        "sha256": "7c3f52beff31921b2131a4aeaed722dea1ce71245a34f96b96f7a12527fb4ead",
+        "supersedesSha256": "8f9b9e170d4618bf5900540693b2c2110793c96f48ad5982bbb1206c9b649464",
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14442"
       }
     },
     {
@@ -4383,6 +4921,59 @@
           {
             "kind": "source-inspection",
             "dialects": ["vue3-sfc", "html-template", "ts"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
+      "id": "compiler/sfc/ssr-slot-native-scope",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "ssr-slot-native-scope",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "079ab2b2d965a27d056444d07c5c278cddef598d9185a85c7ad331b3fa72487d",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "ssr-slot-native-scope/module.expected.txt",
+        "sha256": "e1df2afbde143e72c45ec3cdaebe70774c2637568e675da7eb0f7ff426b9f581",
+        "source": "Hosted source-built SSR capture f746b2c2af991a1a902ee3b76aeef3cae0bee3e0 (Actions 47457490476). Complete rendered HTML matches @vue/compiler-ssr and Vue 3.5.45, including static/dynamic/nested/void slotted elements."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "No whole-module native SFC differential adapter is registered; slot_scope_id.rs independently compares selected s4 and retained SSR code, preamble and map."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
         ]
@@ -4474,6 +5065,12 @@
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
         ]
+      },
+      "currentReference": {
+        "path": "ssr-slot-scalar-text-11610/module.slot-scope-14442.expected.txt",
+        "sha256": "2134290b12b6fc72d1ce0d6f0919552add79242cdf74e12c55f992d86cf9ee13",
+        "supersedesSha256": "235250c87f8d3d525741865533f4c27b4229c0699a052544883e8b26103c048d",
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14442"
       }
     },
     {
@@ -4588,6 +5185,48 @@
         "native": null,
         "reasons": {
           "native": "Whole-product native SFC and Vue markup paths are unavailable (#6835, #6842); parser and codegen remain legacy-backed."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
+      "id": "compiler/sfc/ssr-textarea-value",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "ssr-textarea-value",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "1f46766ba864cafa511b7b3a7e5d7aa848cf92f08b28520561903a2f99997485",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "ssr-textarea-value/module.expected.txt",
+        "sha256": "6ba09912f992e917d4fa7e7d2112c0c425551d4c0ec66c66bb5f63590111b2c1",
+        "source": "crates/vize_atelier_sfc/tests/ssr_textarea_value.rs:ssr_module_matches_the_pinned_differential_reference"
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler remains unavailable; this source-built SSR observation pins a textarea's bound and static value as its text content, as @vue/compiler-ssr writes it, without native parity credit."
         }
       },
       "comparison": {
@@ -5946,6 +6585,48 @@
       }
     },
     {
+      "id": "compiler/sfc/v-for-item-directives",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "v-for-item-directives",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "edc64d78df970440cc1de1fd2b13de3b609ea66445b2055b3539c6644206fedf",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "v-for-item-directives/module.expected.txt",
+        "sha256": "7e3129d45255dc3799cde2b8832212b87939205d6726d2965a08f7f16de26ff1",
+        "source": "crates/vize_atelier_sfc/tests/v_for_item_directives.rs:client_and_ssr_modules_match_the_pinned_references; the client module of the same input is pinned beside it as dom.expected.txt"
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler remains unavailable; this source-built SSR observation pins v-show, native v-model and custom directives on v-for item roots, including the sole element under <template v-for> and constant-range loop items, without native parity credit."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/v-model-maybe-ref-9897",
       "state": "active",
       "targets": ["ssr"],
@@ -6507,6 +7188,12 @@
             "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
           }
         ]
+      },
+      "currentReference": {
+        "path": "vue2-preserve-boundaries-9886/module.slot-scope-14442.expected.txt",
+        "sha256": "df80220a1d64a73500f91ad5dad82c8fca4e65bc611a3de0e66edf5aa2be3908",
+        "supersedesSha256": "0224e97f4f870c7b6417e8467f94976fa79009dc937672fe59e9124f19c58dd8",
+        "issue": "https://github.com/ubugeeei-prod/vize/issues/14442"
       }
     },
     {
@@ -7364,6 +8051,42 @@
           "sha256": "8aee148532c2957e155058ccb0491debf44261907be3187422aeee9a9e15d8ce"
         }
       ]
+    }
+  ],
+  "compilerDomStackCases": [
+    {
+      "id": "compiler/dom/cached-static-stack",
+      "state": "active",
+      "adapter": "compiler-dom-recorded-map-rust-api-v1",
+      "targets": [
+        "dom"
+      ],
+      "scope": "Original compatibility and recorded DOM module/map equality and cached-tree stack safety; registration is not execution or CLI/SSR parity evidence.",
+      "sources": [
+        {
+          "path": "crates/vize_atelier_core/src/codegen/children.rs",
+          "beforeSha256": "5b1a243a7ab30864cca0c733b8de917db3e0c8e01acdaf75446f93151e198ae5",
+          "afterSha256": "bf1ef9a10eab55d9e372e69d4b7b0c7f8b6dcefaa802e0ea82bd74df32afaa35"
+        }
+      ],
+      "inputs": [
+        {
+          "path": "tests/_fixtures/differential/compiler/cached-static-stack/cached-1-siblings.vue.txt",
+          "sha256": "2ffbd703165b645c6d0bfb1d01622ab22f5cbc37d3c79a02eca25090ad5d96f2"
+        },
+        {
+          "path": "tests/_fixtures/differential/compiler/cached-static-stack/cached-2-siblings.vue.txt",
+          "sha256": "8a8ae7092fefe89424a18758723062ab1f85674b956e314902f22b433e04302e"
+        }
+      ],
+      "witness": {
+        "path": "crates/vize_atelier_dom/tests/l4_recorded_links.rs",
+        "beforeSha256": "0d77047e93242eff27f382c725bb37673aabcb2cf38957df041b01eae84feaeb",
+        "afterSha256": "0709b915958e4e4aaab0d3b5db92a2eee346b2b5e7cb1fb9661f06f2073194b2",
+        "package": "vize_atelier_dom",
+        "target": "integration",
+        "selector": "l4_recorded_links::recorded_cached_trees_keep_deep_links_on_a_small_stack"
+      }
     }
   ]
 }

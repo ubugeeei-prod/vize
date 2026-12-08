@@ -241,7 +241,7 @@ export default defineConfig({}).withVue({
 
 未知のクラス・衝突・非推奨・正規の書き方・クラスの順序のルールは、プロジェクトの `tailwindcss` と `@tailwindcss/node`（`@tailwindcss/vite`、`@tailwindcss/postcss`、`@tailwindcss/cli` と一緒に入ります）を通して、エントリーに対応する Tailwind 自身のデザインシステムに問い合わせます。テーマの値、`@utility`、`@custom-variant`、プラグインもすべて反映され、クラスの順序は prettier-plugin-tailwindcss や oxfmt と同じです。Vize は実行ごとに Node.js を 1 回だけ起動し（`PATH` 上の `node` の代わりに `VIZE_NODE` を指定できます）、エントリーは 1 回だけ読み込み、各クラスは 1 回だけ問い合わせます。正規の書き方には Tailwind 4.1.15 以降が必要で、Tailwind はその表をエントリーごとに 1 回だけ作ります（約 2 秒）。`entry` を設定しないと、これらのルールは何もチェックしません。Tailwind を読み込めないとき（エントリーのファイルがない、Tailwind が入っていない、Tailwind v3 のとき）は、最初に該当したファイルに通知を 1 回だけ出し、これらのルールはチェックを行いません。空白・重複・折り返しのルールは Tailwind を必要とせず、そのまま動きます。
 
-`ecosystem/tailwind-enforce-consistent-line-wrapping` は `{ printWidth?: number; classesPerLine?: number }` を受け付けます（既定は 80 で、1 行あたりのクラス数の上限はありません）。静的な `class` の値だけを折り返します。フォーマッターがクラスの値を書き換えないプロジェクト向けです。
+`ecosystem/tailwind-enforce-consistent-line-wrapping` は `{ printWidth?: number; classesPerLine?: number }` を受け付けます。`printWidth` の既定はフォーマッターの `printWidth` なので、`vize fmt` の出力はそのまま通ります。1 行あたりのクラス数の上限は既定ではありません。デザインシステムのルールと同じく、`entry` が当てはまるファイルだけをチェックします（エントリーは読み込みません）。静的な `class` の値だけを折り返します。フォーマッターがクラスの値を書き換えないプロジェクト向けです。
 
 `ecosystem/tailwind-no-unknown-classes` は `{ ignore: string[] }` も受け付けます。ほかの CSS が定義するクラスを正規表現で指定します。コンポーネント自身の `<style>` が選択しているクラスと、`group`・`peer` のマーカーは報告しません。
 

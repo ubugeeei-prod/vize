@@ -19,6 +19,7 @@ pub mod ide;
 pub mod inspector;
 pub mod library;
 pub mod lint;
+pub(crate) mod locale_catalog;
 #[cfg(feature = "maestro")]
 pub mod lsp;
 pub mod musea;

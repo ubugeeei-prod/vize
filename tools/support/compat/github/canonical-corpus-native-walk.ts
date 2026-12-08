@@ -34,6 +34,14 @@ import {
 export { collectFinitePhysical } from "./canonical-corpus-finite-walk.mjs";
 
 import { qualifyRecapturedObservation } from "./canonical-corpus-recapture.ts";
+import { captureLeafRefusal } from "./canonical-corpus-leaf-refusal.ts";
+import { collectorHarness, parseNativeVector } from "./canonical-corpus-native-contract.ts";
+import {
+  archiveLeafRefusals,
+  validateLeafRefusalArchive,
+  requireLeafRefusalIdentity,
+} from "./canonical-corpus-leaf-archive.ts";
+export { collectorHarness, parseNativeVector } from "./canonical-corpus-native-contract.ts";
 
 import type {
   RecaptureBasis,
@@ -63,42 +71,6 @@ const digest = (bytes: string | Uint8Array) => createHash("sha256").update(bytes
 const gitSource = (cwd: string, sha: string, path: string) =>
   execFileSync("git", ["show", `${sha}:${path}`], { cwd });
 const excluded = (name: string) => ["node_modules", "_git-worktrees"].includes(name);
-
-export function collectorHarness(bytes: Uint8Array): { body: string; harness: Buffer } {
-  const source = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  const bodies = source.match(
-    /pub fn collect_vue_files\(root: &Path, out: &mut Vec<PathBuf>\) \{[\s\S]*?\n\}\n/g,
-  );
-  assert.equal(bodies?.length, 1, "Missing unique original Rust collector body");
-  const body = bodies[0];
-  const names = ["fail_corpus_io", "corpus_entry_path", "collect_vue_edges"];
-  const helpers = names.flatMap((name) => {
-    const matches = source.match(new RegExp(`^fn ${name}\\([\\s\\S]*?\\n\\}\\n`, "gm")) ?? [];
-    assert(matches.length <= 1, `Missing unique original Rust helper ${name}`);
-    return matches;
-  });
-  const program = [...helpers, body].join("\n");
-  for (const name of names)
-    assert(
-      !new RegExp(`\\b${name}\\(`).test(program) ||
-        helpers.some((helper) => helper.startsWith(`fn ${name}(`)),
-      `Missing unique original Rust helper ${name}`,
-    );
-  const prefix = helpers.length ? `${helpers.join("\n")}\n` : "";
-  const harness = `use std::{fs, io::{self, Write}, path::{Path, PathBuf}};\n${prefix}${body}\nfn main() {
-    let root = std::env::args_os().nth(1).expect("corpus root");
-    let root = Path::new(&root);
-    let mut files = Vec::new();
-    collect_vue_files(root, &mut files);
-    let mut output = io::stdout().lock();
-    for file in files {
-        let path = file.strip_prefix(root).unwrap().to_str().expect("UTF8 corpus path");
-        output.write_all(path.as_bytes()).unwrap();
-        output.write_all(&[0]).unwrap();
-    }
-}\n`;
-  return { body, harness: Buffer.from(harness) };
-}
 
 // This shallow walk authenticates symlinks before native traversal; it never
 // follows them or removes logical aliases from the actual collector output.
@@ -144,12 +116,40 @@ export function collectNativePhysical(
   recapture?: RecaptureBasis,
 ): { files: VueFile[]; boundary: Boundary; committed: Array<[string, string]> } {
   validateLogicalGraph(nodes, children);
-  const physical: PhysicalEntry[] | null = observe || recapture ? [] : null;
-  const metadata: MetadataEntry[] | null = observe || recapture ? [] : null;
+  const physical: PhysicalEntry[] = [];
+  const metadata: MetadataEntry[] = [];
   const files: VueFile[] = [];
   const rejected: Boundary["rejected"] = [];
   const witnesses: KernelPrefixWitness[] = [];
+  const pendingLeaves: Array<{ physicalPath: string; observed: MetadataEntry }> = [];
   let successfulFollows = 0;
+  let leafBoundary: number | undefined;
+  let nextPendingLeaf = 0;
+  const capturePendingLeaves = (): void => {
+    if (leafBoundary === undefined) return;
+    while (nextPendingLeaf < pendingLeaves.length) {
+      const { physicalPath, observed } = pendingLeaves[nextPendingLeaf++]!;
+      if (observed.followed === undefined || observed.followed + 1 >= leafBoundary) continue;
+      try {
+        captureLeafRefusal(
+          root,
+          physicalPath,
+          resolveLogical(nodes, observed.path),
+          observed,
+          physical,
+        );
+      } catch (error) {
+        observed.leafRefusalError = {
+          code: (error as NodeJS.ErrnoException).code,
+          errno: (error as NodeJS.ErrnoException).errno,
+          syscall: (error as NodeJS.ErrnoException).syscall,
+          path: (error as NodeJS.ErrnoException).path,
+          message: (error as NodeJS.ErrnoException).message,
+        };
+        throw error;
+      }
+    }
+  };
   // Retain raw logical metadata calls for the witnessed original kernel boundary.
   // Directory enumeration and whole-byte reads use the already shortened parent,
   // so those syscalls cannot exhaust a different lookup budget on the same alias.
@@ -192,6 +192,18 @@ export function collectNativePhysical(
         );
         if (witness) witnesses.push(witness);
         observed.followed = node.followed;
+        pendingLeaves.push({ physicalPath, observed });
+        if (witness && leafBoundary === undefined) {
+          // The first actual owned witness authenticates which earlier leaves
+          // need new proof. Final qualification still checks every witness.
+          leafBoundary = qualifyKernelBoundary(
+            nodes,
+            rejected,
+            successfulFollows,
+            witnesses,
+          ).firstRejected;
+        }
+        capturePendingLeaves();
         isDirectory = false;
       }
       if (isDirectory) {
@@ -230,7 +242,7 @@ export function collectNativePhysical(
     throw observationError;
   }
   if (traversalFailure) throw traversalFailure.error;
-  const boundary = qualifyKernelBoundary(nodes, rejected, successfulFollows, witnesses);
+  const boundary = qualifyKernelBoundary(nodes, rejected, successfulFollows, witnesses, metadata);
   if (recapture) {
     qualifyRecapturedObservation(
       nodes,
@@ -353,6 +365,7 @@ export function captureNativeWalk(
   );
   writeFileSync(join(directory, "native-vector.nul"), vector);
   writeFileSync(join(directory, "native-rustc.txt"), toolchain);
+  const leafEvidenceSha256 = archiveLeafRefusals(observation, directory, original.boundary);
   const receipt: NativeReceipt = {
     schema: "vize.canonical-native-walk",
     version: 1,
@@ -373,30 +386,22 @@ export function captureNativeWalk(
     traversal: proof.traversal,
     originalVectorSha256: digest(originalVector),
     originalFilesSha256: digest(JSON.stringify(original.files)),
+    ...(leafEvidenceSha256 ? { leafEvidenceSha256 } : {}),
   };
   writeFileSync(join(directory, "native-walk.json"), JSON.stringify(receipt) + "\n");
   if (recapture) validateNativeSource(directory, identity, cwd);
-  else validateNativeWalk(directory, identity, proof, files, cwd);
+  else
+    validateNativeWalk(
+      directory,
+      { ...identity, nativeWalk: identity.nativeWalk ?? nativeWalkIdentity(receipt) },
+      proof,
+      files,
+      cwd,
+    );
   return {
     files,
     nativeWalk: nativeWalkIdentity(receipt),
   };
-}
-
-export function parseNativeVector(vector: Uint8Array): string[] {
-  assert(vector.length > 0 && vector.at(-1) === 0, "Incomplete original Rust path vector");
-  const paths = new TextDecoder("utf-8", { fatal: true }).decode(vector).slice(0, -1).split("\0");
-  assert(
-    paths.every(
-      (path) =>
-        path &&
-        !path.startsWith("/") &&
-        !path.split("/").some((part) => ["", ".", ".."].includes(part)),
-    ),
-    "Foreign native corpus path",
-  );
-  assert.equal(new Set(paths).size, paths.length, "Duplicate original Rust logical path");
-  return paths;
 }
 
 export function validateNativeSource(
@@ -409,6 +414,7 @@ export function validateNativeSource(
   );
   assert.equal(receipt.schema, "vize.canonical-native-walk", "Foreign native walk receipt");
   assert.equal(receipt.version, 1, "Unknown native walk receipt version");
+  validateLeafRefusalArchive(directory, receipt);
   for (const key of ["sha", "tree", "runId", "attempt"] as const)
     assert.equal(receipt[key], identity[key], `Native walk ${key} changed`);
   const source = gitSource(cwd, identity.sha, collectorSource);
@@ -467,6 +473,7 @@ export function validateNativeWalk(
 ): void {
   if (!needsNativeWalk(identity.gitlinks) && identity.nativeWalk === undefined) return;
   const { receipt, paths, original } = validateNativeSource(directory, identity, cwd);
+  requireLeafRefusalIdentity(identity, receipt);
   assert.deepEqual(
     receipt.boundary,
     proof.kernelBoundary,

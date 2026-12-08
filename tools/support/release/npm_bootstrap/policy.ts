@@ -17,6 +17,8 @@ const fullSha = /^[0-9a-f]{40}$/;
 export const bootstrapPackages = new Map([
   ["npm/framework/nuxt-lint-config", "@vizejs/nuxt-lint-config"],
   ["npm/plugin-sdk", "@vizejs/plugin-sdk"],
+  ["npm/locale/ja", "@vizejs/locale-ja"],
+  ["npm/locale/zh", "@vizejs/locale-zh"],
 ] as const);
 
 function requireValue(value: unknown, message: string): asserts value {

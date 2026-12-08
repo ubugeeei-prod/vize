@@ -1,4 +1,7 @@
-//! Inline callback props of constructors whose props are instantiated per use.
+//! Props of constructors whose type parameters are instantiated per use.
+//!
+//! The whole-props check of such a usage reads the bound instance as well
+//! ([`append_checker`]); the rest of this module types its inline callbacks.
 //!
 //! A usage with an inline callback prop already resolves its child's props from
 //! a copy of its literal, and selects a union branch from a second copy whose
@@ -65,7 +68,10 @@ pub(super) fn append_gate(
     component: &str,
     idx: usize,
 ) {
-    let (gate, _) = names(idx);
+    write_gate(ts, indent, component, names(idx).0.as_str());
+}
+
+fn write_gate(ts: &mut crate::virtual_ts::TextBuf, indent: &str, component: &str, gate: &str) {
     // Qualified, so that an authored type of the same name cannot shadow it.
     let parameters = cstr!("globalThis.ConstructorParameters<{gate}_ctor>");
     append!(
@@ -95,4 +101,40 @@ pub(super) fn append_instance(
         "{indent}// @ts-ignore Inference-only bound instance; the canonical component-props call owns diagnostics.\n{indent}const {instance} = new (undefined as unknown as ({gate} extends true ? typeof {component} : any))(undefined as unknown as typeof {selected});\n{indent}// @ts-ignore An instance may lack the member.\n{indent}type {gate}_props = {gate} extends true ? 0 extends (1 & (typeof {instance})[\"$props\"]) ? typeof {resolved} : (typeof {instance})[\"$props\"] : typeof {resolved};\n",
     );
     cstr!("{gate}_props")
+}
+
+/// The whole-props check of a usage, typed from the instance that its authored
+/// props construct, as vue-tsc's `new Component({ ... })`.
+///
+/// The usage's checker reads the last construct signature with its type
+/// parameters erased, so `<Pair value="text" :other="1" />` checked
+/// `other: unknown` and a missing prop was reported against `unknown`. Where
+/// the gate holds, the instance that an inert copy of the literal constructs
+/// supplies the `$props` instead. An unmarked constructor has no emit or
+/// fallthrough marker, so its listeners add nothing either way. Every other
+/// component, and an instance without typed `$props`, keeps `checker`.
+///
+/// The alias extends the usage checker's name, so the call still reads as the
+/// usage's whole-props check to consumers that place probes before it.
+pub(super) fn append_checker(
+    ts: &mut crate::virtual_ts::TextBuf,
+    indent: &str,
+    (component, checker, idx): (&str, &str, usize),
+    hoisted: bool,
+    literal: impl FnOnce(&mut crate::virtual_ts::TextBuf),
+) -> String {
+    let gate = cstr!("__vize_check_bound_{idx}");
+    write_gate(ts, indent, component, gate.as_str());
+    append!(
+        *ts,
+        "{indent}// @ts-ignore Inference-only bound instance; the mapped whole-props call owns diagnostics.\n{indent}const {gate}_instance = new (undefined as unknown as ({gate} extends true ? typeof {component} : any))("
+    );
+    literal(ts);
+    let prop_checker = crate::virtual_ts::helpers::shared_types::PROP_CHECKER.select(hoisted);
+    let emit_listeners = crate::virtual_ts::helpers::shared_types::EMIT_LISTENERS.select(hoisted);
+    append!(
+        *ts,
+        ");\n{indent}// @ts-ignore An instance may lack the member.\n{indent}type {checker}_bound = {gate} extends true ? 0 extends (1 & (typeof {gate}_instance)[\"$props\"]) ? {checker} : {prop_checker}<typeof {component}, (typeof {gate}_instance)[\"$props\"] & {emit_listeners}<typeof {component}>, $ComponentCheckTail<typeof {component}>> : {checker};\n",
+    );
+    cstr!("{checker}_bound")
 }

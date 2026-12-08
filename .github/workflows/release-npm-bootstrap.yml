@@ -24,6 +24,8 @@ on:
         options:
           - npm/framework/nuxt-lint-config
           - npm/plugin-sdk
+          - npm/locale/ja
+          - npm/locale/zh
 
 run-name: Prepare npm handoff for ${{ inputs.package_path }} from ${{ inputs.tag_name }} run ${{ inputs.release_run_id }}
 

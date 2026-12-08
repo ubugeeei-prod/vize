@@ -1,0 +1,4 @@
+<script setup lang="ts" generic="$SlotNameConstraint extends 'header' | 'footer'">
+defineSlots<Record<$SlotNameConstraint, () => unknown>>()
+</script>
+<template><slot name="nope" /></template>

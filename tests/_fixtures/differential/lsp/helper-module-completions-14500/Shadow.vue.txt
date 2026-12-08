@@ -1,0 +1,4 @@
+<script setup lang="ts">
+const __vizeFunctionalSlots = 1;
+__vizeFunctionalSlots
+</script>

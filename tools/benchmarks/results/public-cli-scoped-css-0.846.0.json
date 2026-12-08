@@ -1,0 +1,109 @@
+{
+  "schema": "vize.publicCliScopedCss.v1",
+  "dateUTC": "2026-12-05",
+  "driver": "08c6f418db486c68bd44927aa4983967ec87cf13",
+  "baselineSource": "839f125761654b5c9a80450f39303d1e350f6846",
+  "headSource": "4c01394537c1d04a4d83a281361a25af96beb4aa",
+  "images": [
+    {
+      "side": "base",
+      "version": "0.845.0",
+      "bytes": 68600216,
+      "sha256": "4ff26baebd03d4ec700aee41c03bfd345b9231bb4d00828b5ab1a4e1b31ba75d"
+    },
+    {
+      "side": "head",
+      "version": "0.846.0",
+      "bytes": 68599000,
+      "sha256": "3eede145dddd0668db199ec43b1cd4adda3da489a233760492876a3cdd22781f"
+    }
+  ],
+  "runs": [
+    {
+      "run": 47562219015,
+      "artifact": 15950099719,
+      "artifactSHA256": "52b908578f8c78da84592cce1bdea72ac74ba6dc6f3ba5d0a2cf5507e4e3eb08"
+    },
+    {
+      "run": 47562552261,
+      "artifact": 15950756557,
+      "artifactSHA256": "0d6537c4ca996cdce5f4366551655d30d3757be3f44f0eed163cb59217bd80fc"
+    },
+    {
+      "run": 47562687702,
+      "artifact": 15950218042,
+      "artifactSHA256": "144869ecdc8ae6e7ea822ecdc509b2fe70bb138059d8e2378afe1aee4f303f16"
+    }
+  ],
+  "measurement": {
+    "runner": "blacksmith-32vcpu-ubuntu-2404",
+    "affinity": "CPU 0",
+    "cpu": "Linux wait4 child user+system microseconds",
+    "wall": "CLOCK_MONOTONIC_RAW nanoseconds around fork/exec/wait",
+    "rss": "wait4 child peak RSS KiB; not a simultaneous process-tree peak",
+    "pairsPerCasePerRun": 9,
+    "normalSamples": 486,
+    "warmups": 54,
+    "sameJobObserverControls": 51,
+    "filesystem": "warm; new CLI process on every observation; semantic process state absent",
+    "equality": "All compiled JS bytes, full ordered lint JSON, and formatted Vue bytes identical across versions; inputs restored before every invocation",
+    "scope": "Seven single-SFC disk-output builds plus unchanged lint/fmt controls, one CPU, actual public Linux GNU shipping binaries. Ranges describe three per-run medians of nine paired ratios; not confidence intervals or pooled measurements. No whole-app build or all-platform speed claim.",
+    "entryPoint": "Direct published Rust ELF executable from the GitHub release archive"
+  },
+  "rows": [
+    {
+      "case": "build-plain",
+      "cpuRatios": [0.750167672702884, 0.7050669216061185, 0.7050028752156412],
+      "wallRatios": [0.7560606960144665, 0.7034358147964823, 0.7142141356339338],
+      "rssRatios": [0.9036144578313253, 0.9036144578313253, 0.9024390243902439]
+    },
+    {
+      "case": "build-unicode",
+      "cpuRatios": [0.7295563869588455, 0.7217441193344808, 0.7070175438596491],
+      "wallRatios": [0.7319728307487227, 0.7280561357370001, 0.7141478654076795],
+      "rssRatios": [0.9024390243902439, 0.8928571428571429, 0.9036144578313253]
+    },
+    {
+      "case": "build-media",
+      "cpuRatios": [0.7071509648127128, 0.7223489167616876, 0.6857142857142857],
+      "wallRatios": [0.7135041469916307, 0.7526343829770371, 0.6944487561862613],
+      "rssRatios": [0.891566265060241, 0.8928571428571429, 0.9024390243902439]
+    },
+    {
+      "case": "build-keyframes",
+      "cpuRatios": [0.7982693347755544, 0.8098434004474273, 0.8245798319327731],
+      "wallRatios": [0.811124712302223, 0.812872986655147, 0.8750935559701886],
+      "rssRatios": [0.9404761904761905, 0.9518072289156626, 0.9518072289156626]
+    },
+    {
+      "case": "build-vendor",
+      "cpuRatios": [0.800755939524838, 0.7955531453362256, 0.8024628014366342],
+      "wallRatios": [0.7944800975449176, 0.798897073217704, 0.8072037420163708],
+      "rssRatios": [0.9404761904761905, 0.9523809523809523, 0.9634146341463414]
+    },
+    {
+      "case": "build-quoted",
+      "cpuRatios": [0.7187833511205977, 0.7081260364842454, 0.7140439932318104],
+      "wallRatios": [0.710829220984163, 0.6982127643095035, 0.7220550184495045],
+      "rssRatios": [0.8809523809523809, 0.8928571428571429, 0.8941176470588236]
+    },
+    {
+      "case": "build-large",
+      "cpuRatios": [0.7217763509898342, 0.7316939890710382, 0.7015005359056806],
+      "wallRatios": [0.7464179627432775, 0.7562560344332482, 0.7074519663534896],
+      "rssRatios": [0.9146341463414634, 0.9024390243902439, 0.8795180722891566]
+    },
+    {
+      "case": "lint",
+      "cpuRatios": [1.0253411306042886, 1.0110633066994468, 1.0140939597315437],
+      "wallRatios": [1.0275687860555498, 1.01221582751029, 1.0133141202114313],
+      "rssRatios": [1.0227272727272727, 1.0340909090909092, 1.0340909090909092]
+    },
+    {
+      "case": "fmt",
+      "cpuRatios": [0.9865079365079366, 0.9876828329484219, 0.9969254419677172],
+      "wallRatios": [0.9861794097646811, 0.979261567500268, 0.9941362670034729],
+      "rssRatios": [1, 1, 1]
+    }
+  ]
+}

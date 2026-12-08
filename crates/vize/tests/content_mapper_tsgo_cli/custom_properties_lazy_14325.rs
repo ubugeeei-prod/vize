@@ -5,6 +5,7 @@ use super::{
     output_text,
 };
 use std::path::{Path, PathBuf};
+use std::process::Output;
 
 macro_rules! reported {
     ($name:literal) => { include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../tests/_fixtures/differential/typechecker/component-custom-properties-lazy-14325/", $name, ".txt")) };
@@ -25,23 +26,34 @@ fn write(root: &Path, name: &str, text: &str) {
     std::fs::write(root.join(name), text).unwrap();
 }
 
-fn one_error(host: &Path, root: &Path, code: &str, line: usize, column: usize) {
+fn assert_clean(output: &Output) {
+    assert_success(output);
+    assert_eq!(output.stdout, b"", "{}", output_text(output));
+    assert_eq!(output.stderr, b"", "{}", output_text(output));
+}
+
+fn error_packet(host: &Path, root: &Path, line: usize, column: usize) -> Output {
     let output = check_project(host, root, "tsconfig.json");
     let text = output_text(&output);
-    assert!(!output.status.success(), "{text}");
+    assert_eq!(output.status.code(), Some(2), "{text}");
+    assert_eq!(output.stderr, b"", "{text}");
     let errors = text
         .lines()
         .filter(|line| line.contains(": error "))
         .collect::<Vec<_>>();
     assert_eq!(errors.len(), 1, "{text}");
-    let (location, diagnostic) = errors[0].split_once(": error ").unwrap();
-    let (actual_code, _) = diagnostic.split_once(':').unwrap();
+    let (location, _) = errors[0].split_once(": error ").unwrap();
     let expected_location = vize_l0::cstr!("src/main.ts({line},{column})");
-    assert_eq!(
-        (location, actual_code),
-        (expected_location.as_str(), code),
-        "{text}"
-    );
+    assert_eq!(location, expected_location.as_str(), "{text}");
+    output
+}
+
+fn one_error(host: &Path, root: &Path, code: &str, line: usize, column: usize) {
+    let output = error_packet(host, root, line, column);
+    let stdout = std::str::from_utf8(&output.stdout).unwrap();
+    let (_, diagnostic) = stdout.split_once(": error ").unwrap();
+    let (actual_code, _) = diagnostic.split_once(':').unwrap();
+    assert_eq!(actual_code, code, "{}", output_text(&output));
 }
 
 #[test]
@@ -62,7 +74,7 @@ fn unused_recursive_custom_properties_preserve_instances_and_actual_read_errors(
         write(root, "tsconfig.json", reported!("tsconfig.json"));
         install_mapper_manifest(root);
         install_vue_package(root);
-        assert_success(&check_project(&host, root, "tsconfig.json"));
+        assert_clean(&check_project(&host, root, "tsconfig.json"));
         write(
             root,
             "src/main.ts",
@@ -70,7 +82,7 @@ fn unused_recursive_custom_properties_preserve_instances_and_actual_read_errors(
                 "{MAIN}\nimport {{ h, useTemplateRef }} from 'vue'\nexport const vnode = h(App)\nexport const reference = useTemplateRef<InstanceType<typeof App>>('app')\n"
             ),
         );
-        assert_success(&check_project(&host, root, "tsconfig.json"));
+        assert_clean(&check_project(&host, root, "tsconfig.json"));
 
         let globals = GLOBALS.replace(
             "readonly editorTheme:",
@@ -84,7 +96,7 @@ fn unused_recursive_custom_properties_preserve_instances_and_actual_read_errors(
                 "{MAIN}\ndeclare const instance: Instance\ninstance.simple.toUpperCase()\n"
             ),
         );
-        assert_success(&check_project(&host, root, "tsconfig.json"));
+        assert_clean(&check_project(&host, root, "tsconfig.json"));
         write(
             root,
             "src/main.ts",
@@ -115,14 +127,22 @@ fn unused_recursive_custom_properties_preserve_instances_and_actual_read_errors(
                 "/../../tests/_fixtures/tooling/lazy-constructor-return-diagnostic-span/plain-property-read.ts.txt"
             )),
         );
-        one_error(&host, root, "TS5114", 6, 1);
+        // The qualified upstream source host and the published beta host use
+        // different recursive-instantiation diagnostics. The same unchanged
+        // plain TypeScript read is the oracle for this selected host; the SFC
+        // instance must preserve its complete diagnostic, not a code allowlist.
+        let reference = error_packet(&host, root, 6, 1);
         write(root, "tsconfig.json", reported!("tsconfig.json"));
         write(
             root,
             "src/main.ts",
             &vize_l0::cstr!("{MAIN}\ndeclare const instance: Instance\ninstance.editorTheme\n"),
         );
-        one_error(&host, root, "TS5114", 6, 1);
+        let actual = error_packet(&host, root, 6, 1);
+        assert_eq!(
+            (actual.status.code(), actual.stdout, actual.stderr),
+            (reference.status.code(), reference.stdout, reference.stderr)
+        );
 
         write(
             root,
@@ -134,7 +154,7 @@ fn unused_recursive_custom_properties_preserve_instances_and_actual_read_errors(
             "src/main.ts",
             "import App from './App.vue'\nnew App({ label: 'ok' })\ndeclare const instance: InstanceType<typeof App>\ninstance.$emit('select', 1)\n",
         );
-        assert_success(&check_project(&host, root, "tsconfig.json"));
+        assert_clean(&check_project(&host, root, "tsconfig.json"));
         write(
             root,
             "src/main.ts",

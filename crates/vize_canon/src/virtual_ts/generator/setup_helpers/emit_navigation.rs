@@ -13,6 +13,7 @@ use vize_carton::{CompactString, FxHashSet, String, append};
 use vize_croquis::Croquis;
 
 use super::declarations::SetupHelperPlan;
+use crate::virtual_ts::generated_names::{ModuleEmits, emits_binding};
 use crate::virtual_ts::{VizeMapping, generic_parameters::GenericParameters};
 
 pub(super) struct OwnedEmitCall {
@@ -164,12 +165,7 @@ impl SetupHelperPlan {
         }
         let generic_names = generic_param
             .filter(|_| super::define_emits_runtime_args(summary).is_none())
-            .filter(|_| {
-                !summary
-                    .type_exports
-                    .iter()
-                    .any(|export| export.name == "Emits")
-            })
+            .filter(|_| emits_binding() != ModuleEmits::Contract)
             .map(|generic| generic.names.clone())
             .unwrap_or_default();
         let generic_suffix = if generic_names.is_empty() {

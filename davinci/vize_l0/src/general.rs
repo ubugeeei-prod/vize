@@ -93,19 +93,21 @@ pub fn is_model_listener(key: &str) -> bool {
 #[inline]
 pub fn camelize(s: &str) -> String {
     let mut result = String::with_capacity(s.len());
-    let mut chars = s.chars().peekable();
-
-    while let Some(c) = chars.next() {
-        if c == '-' {
-            match chars.next_if(|next| next.is_ascii_alphanumeric() || *next == '_') {
-                Some(next) => result.push(next.to_ascii_uppercase()),
-                None => result.push(c),
-            }
-        } else {
-            result.push(c);
+    let mut start = 0;
+    for at in memchr::memchr_iter(b'-', s.as_bytes()) {
+        if let Some(&next) = s
+            .as_bytes()
+            .get(at + 1)
+            .filter(|next| next.is_ascii_alphanumeric() || **next == b'_')
+        {
+            // The delimiter and admitted successor are ASCII, so both ends
+            // are UTF-8 boundaries. Copy unchanged text without decoding it.
+            result.push_str(s.get(start..at).unwrap_or_default());
+            result.push(char::from(next.to_ascii_uppercase()));
+            start = at + 2;
         }
     }
-
+    result.push_str(s.get(start..).unwrap_or_default());
     result
 }
 
@@ -141,7 +143,7 @@ pub fn capitalize(s: &str) -> String {
         Some(first) => {
             let mut result = String::with_capacity(s.len());
             result.push(first.to_ascii_uppercase());
-            result.extend(chars);
+            result.push_str(chars.as_str());
             result
         }
     }
@@ -150,14 +152,98 @@ pub fn capitalize(s: &str) -> String {
 /// Convert a string to an event handler key
 /// Example: "click" -> "onClick"
 pub fn to_handler_key(s: &str) -> String {
-    if s.is_empty() {
+    let mut chars = s.chars();
+    let Some(first) = chars.next() else {
         return String::new("");
-    }
+    };
 
     let mut result = String::with_capacity(s.len() + 2);
     result.push_str("on");
-    result.push_str(&capitalize(s));
+    result.push(first.to_ascii_uppercase());
+    result.push_str(chars.as_str());
     result
+}
+
+#[cfg(test)]
+mod name_case_tests {
+    use super::{camelize, capitalize, to_handler_key};
+
+    fn scalar_camelize(source: &str) -> std::string::String {
+        let mut result = std::string::String::new();
+        let mut characters = source.chars().peekable();
+        while let Some(character) = characters.next() {
+            if character == '-'
+                && characters
+                    .peek()
+                    .is_some_and(|next| next.is_ascii_alphanumeric() || *next == '_')
+            {
+                if let Some(next) = characters.next() {
+                    result.push(next.to_ascii_uppercase());
+                }
+            } else {
+                result.push(character);
+            }
+        }
+        result
+    }
+
+    fn scalar_capitalize(source: &str) -> std::string::String {
+        source
+            .chars()
+            .enumerate()
+            .map(|(at, character)| {
+                if at == 0 {
+                    character.to_ascii_uppercase()
+                } else {
+                    character
+                }
+            })
+            .collect()
+    }
+
+    fn check(source: &str) {
+        assert_eq!(camelize(source), scalar_camelize(source), "{source:?}");
+        let capitalized = scalar_capitalize(source);
+        assert_eq!(capitalize(source), capitalized, "{source:?}");
+        let handler = if source.is_empty() {
+            std::string::String::new()
+        } else {
+            ["on", capitalized.as_str()].concat()
+        };
+        assert_eq!(to_handler_key(source), handler, "{source:?}");
+    }
+
+    fn walk(source: &mut std::string::String, depth: usize) {
+        check(source);
+        if depth == 0 {
+            return;
+        }
+        for character in [
+            'a', 'Z', '-', '_', '0', '.', '\0', '\n', 'é', '雪', '😀', '\u{301}',
+        ] {
+            source.push(character);
+            walk(source, depth - 1);
+            source.pop();
+        }
+    }
+
+    #[test]
+    fn short_names_match_scalar_transformations() {
+        walk(&mut std::string::String::new(), 4);
+    }
+
+    #[test]
+    fn names_cross_inline_heap_and_vector_boundaries() {
+        for length in [
+            0, 1, 15, 16, 17, 22, 23, 24, 31, 32, 33, 63, 64, 65, 255, 256, 4096,
+        ] {
+            for unit in ["a", "é", "😀", "-", "a-", "-a", "-0", "-_", "-é", "--Z"] {
+                let source = unit.repeat(length);
+                check(&source);
+                check(&["雪", source.as_str(), "-😀_tail-"].concat());
+            }
+        }
+    }
 }
 
 /// Get the modifiers prop name for v-model

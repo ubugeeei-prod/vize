@@ -1,0 +1,2 @@
+declare const __vizeForeignGlobal: number;
+declare const __vizeFunctionalSlots: number;

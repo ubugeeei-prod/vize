@@ -8,8 +8,9 @@ use vize_l0::{String, cstr};
 use super::{
     CheckArgs, JsonOutput, ProgramExecution,
     diagnostics::{
-        emit_json_output, is_reported, is_suppressed_false_positive, render_diagnostics,
-        save_virtual_ts_targets, write_profile_virtual_ts,
+        emit_json_output, is_reported, is_shared_helpers_target, is_suppressed_false_positive,
+        render_diagnostics, save_virtual_ts_targets, select_shared_helpers,
+        write_profile_virtual_ts,
     },
 };
 use crate::commands::check::path_cache::CanonicalPathCache;
@@ -46,7 +47,16 @@ pub(super) fn save_virtual_ts_targets_or_exit<'a, C>(
 ) where
     C: IntoIterator<Item = (&'a Path, &'a str)>,
 {
-    save_virtual_ts_targets(requested_paths, cwd, candidates, quiet).unwrap_or_else(|error| {
+    // The legacy socket response exposes its generic shared preamble. The
+    // direct runner below supplies the actual per-program configured preamble.
+    save_virtual_ts_targets(
+        requested_paths,
+        cwd,
+        candidates,
+        quiet,
+        Some(vize_canon::virtual_ts::SHARED_PREAMBLE_DTS),
+    )
+    .unwrap_or_else(|error| {
         let style = super::text_style::TextStyle::stderr();
         eprintln!("{} {error}", style.red("Error:"));
         std::process::exit(1);
@@ -131,12 +141,39 @@ fn report_executions(
         return Ok(0);
     }
 
+    let shared_helpers = if args
+        .save_virtual_ts_for
+        .iter()
+        .any(|path| is_shared_helpers_target(path))
+    {
+        let selected = select_shared_helpers(
+            executions
+                .iter()
+                .filter_map(|execution| execution.checker.shared_helpers_preamble()),
+        )?;
+        Some(
+            selected
+                .ok_or_else(|| vize_l0::cstr!("No shared Virtual TS helpers were generated"))?,
+        )
+    } else {
+        None
+    };
+
     if args.show_virtual_ts {
-        if executions
+        let mut shown_helpers = Vec::new();
+        for helpers in executions
             .iter()
-            .any(|execution| execution.checker.shared_helpers_preamble().is_some())
+            .filter_map(|execution| execution.checker.shared_helpers_preamble())
         {
-            print_shared_helpers_preamble();
+            if shown_helpers.contains(&helpers) {
+                continue;
+            }
+            eprintln!(
+                "\n=== {} ===",
+                vize_canon::virtual_ts::SHARED_PREAMBLE_FILE_NAME
+            );
+            eprintln!("{helpers}");
+            shown_helpers.push(helpers);
         }
         for file in &virtual_files {
             eprintln!("\n=== {} ===", file.original_path.display());
@@ -154,6 +191,7 @@ fn report_executions(
                     .map(|file| (file.original_path.as_path(), file.content.as_str()))
             },
             args.quiet,
+            shared_helpers,
         )?;
     }
 

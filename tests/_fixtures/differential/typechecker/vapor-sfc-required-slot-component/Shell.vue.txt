@@ -1,0 +1,9 @@
+<script setup vapor lang="ts">
+defineSlots<{
+  default(): unknown;
+}>();
+</script>
+
+<template>
+  <main><slot /></main>
+</template>

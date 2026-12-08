@@ -1,4 +1,9 @@
 import { writeVueConfigFixture } from "./support/vue-config-fixture.ts";
+import {
+  currentRuleDocumentationJson,
+  currentRuleDocumentationPacket,
+  currentRuleDocumentationPlain,
+} from "./support/current-rule-documentation.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -116,7 +121,8 @@ await test(
           "--help-level",
           "none",
         ]);
-        assert.deepEqual(json, Buffer.from(JSON.stringify(expected, null, 2)));
+        const expectedJson = currentRuleDocumentationJson(JSON.stringify(expected, null, 2));
+        assert.deepEqual(json, Buffer.from(expectedJson));
         const plain = invoke([
           "lint",
           "WidthLabel.vue",
@@ -126,18 +132,15 @@ await test(
           "--help-level",
           "none",
         ]);
-        assert.deepEqual(
-          plain,
-          Buffer.from(
-            "Patina lint report: 3 warnings in 1 file\n\nWidthLabel.vue\n" +
-              spans
-                .map(
-                  ([name, line, column]) =>
-                    `  WidthLabel.vue:${line}:${column} warning ${rule} ${message(name)}\n    Reference: docs/content/rules/ssr.md\n`,
-                )
-                .join(""),
-          ),
-        );
+        const expectedPlain =
+          "Patina lint report: 3 warnings in 1 file\n\nWidthLabel.vue\n" +
+          spans
+            .map(
+              ([name, line, column]) =>
+                `  WidthLabel.vue:${line}:${column} warning ${rule} ${message(name)}\n    Reference: docs/content/rules/ssr.md\n`,
+            )
+            .join("");
+        assert.deepEqual(plain, Buffer.from(currentRuleDocumentationPlain(expectedPlain, rule)));
       }
       for (const [file, expectedNames] of [
         ["DocsBad.vue.txt", ["window"]],
@@ -158,14 +161,17 @@ await test(
           ...jsonMessages[0],
           message: `[vize:${rule}] ${message(name)}`,
         }));
-        assert.deepEqual(json, [
-          {
-            file: "DocsExample.vue",
-            messages: expectedMessages,
-            errorCount: 0,
-            warningCount: expectedNames.length,
-          },
-        ]);
+        assert.deepEqual(
+          json,
+          currentRuleDocumentationPacket([
+            {
+              file: "DocsExample.vue",
+              messages: expectedMessages,
+              errorCount: 0,
+              warningCount: expectedNames.length,
+            },
+          ]),
+        );
       }
       process.env.VIZE_LSP_BIN = binary;
       process.env.VIZE_LSP_REQUIRE_SOURCE_BUILD = "1";

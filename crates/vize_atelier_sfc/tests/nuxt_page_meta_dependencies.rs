@@ -94,10 +94,31 @@ fn whole_original_photo_metadata_has_no_unrelated_component_dependencies() {
     .expect("complete original-source compiler packet");
     assert_eq!(packet["source"], source);
     assert_eq!(
-        json!(observations),
-        current_scope_ownership(packet)["observations"],
+        json!({"source": source, "observations": observations}),
+        current_slot_scope_reference(current_scope_ownership(packet)),
         "whole code, CSS, maps, errors, warnings, bindings and provenance stay exact"
     );
+}
+
+fn current_slot_scope_reference(previous: serde_json::Value) -> serde_json::Value {
+    let current: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../tests/_fixtures/differential/compiler/vuefes-page-meta-dependencies/compiler.slot-scope-14442.json"
+    ))
+    .expect("source-built complete slot-scope successor");
+    assert_eq!(current.as_object().expect("successor object").len(), 4);
+    assert_eq!(
+        current["sourceCommit"],
+        "cf2e9a7b50e866cf2bb3df8c55579963ae19fcad"
+    );
+    assert_eq!(
+        current["issue"],
+        "https://github.com/ubugeeei-prod/vize/issues/14442"
+    );
+    assert_eq!(
+        current["previous"], previous,
+        "the complete historical predecessor stays exact"
+    );
+    current["current"].clone()
 }
 
 // #11921: retain the original whole packet and apply only the reviewed scope

@@ -291,3 +291,49 @@ void test("an unscoped render function gets a component export", (t) => {
   t.assert.match(out, /_sfc_main\.render = render;/);
   t.assert.equal(out.includes("__scopeId"), false);
 });
+
+// A later plain block overrides an earlier CSS Module of equal specificity, so
+// the imports follow the blocks, as with @vitejs/plugin-vue.
+void test("style blocks are imported in source order around CSS Modules", (t) => {
+  const styles = [
+    makeBlock({ index: 0 }),
+    makeBlock({ index: 1, module: true }),
+    makeBlock({ index: 2, scoped: true }),
+    makeBlock({ index: 3, module: "named" }),
+    makeBlock({ index: 4, src: "./theme.css" }),
+  ];
+  const imports = (out: string) => out.split("\n").filter((line) => line.startsWith("import "));
+
+  t.assert.deepEqual(
+    imports(
+      generateOutput(makeCompiled({ hasScoped: true, styles }), {
+        hostCss: "preprocessors",
+        filePath: "/proj/App.vue",
+      }),
+    ),
+    [
+      'import "/proj/App.vue?vue&type=style&index=0&lang.css";',
+      'import $style from "/proj/App.vue?vue&type=style&index=1&module&lang.module.css";',
+      'import "/proj/App.vue?vue&type=style&index=2&scoped=data-v-abc123&lang.css";',
+      'import named from "/proj/App.vue?vue&type=style&index=3&module=named&lang.module.css";',
+      'import "./theme.css";',
+    ],
+  );
+
+  // Webpack style files: the namespace imports keep their place, and the
+  // class-name bindings follow every import.
+  const files = generateOutput(makeCompiled({ styles: styles.slice(0, 3) }), {
+    hostCss: "preprocessors",
+    filePath: "/proj/App.vue",
+    styleRequest: (block) => `./App.vue.${block.index}.css`,
+  });
+  t.assert.deepEqual(imports(files), [
+    'import "./App.vue.0.css";',
+    'import * as __vize_css_module_1__ from "./App.vue.1.css";',
+    'import "./App.vue.2.css";',
+  ]);
+  t.assert.ok(
+    files.indexOf("const $style = __vize_css_module_locals__(__vize_css_module_1__);") >
+      files.indexOf('import "./App.vue.2.css";'),
+  );
+});

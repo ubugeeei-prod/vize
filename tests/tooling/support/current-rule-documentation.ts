@@ -6,7 +6,10 @@ import { asRecord, asString } from "../../../tools/support/json-value.ts";
 const pages = new Map<string, readonly [string, string]>([
   ["a11y/interactive-supports-focus", ["accessibility", "a11y-interactive-supports-focus"]],
   ["a11y/no-aria-hidden-on-focusable", ["accessibility", "a11y-no-aria-hidden-on-focusable"]],
+  ["a11y/no-redundant-roles", ["accessibility", "a11y-no-redundant-roles"]],
   ["css/no-display-none", ["musea-and-css", "css-no-display-none"]],
+  ["css/no-important", ["musea-and-css", "css-no-important"]],
+  ["ssr/no-browser-globals-in-ssr", ["ssr", "ssr-no-browser-globals-in-ssr"]],
   ["script/no-import-compiler-macros", ["type-and-script", "script-no-import-compiler-macros"]],
   [
     "script/no-required-prop-with-default",
@@ -56,6 +59,13 @@ const pages = new Map<string, readonly [string, string]>([
   ["vue/require-v-for-key", ["vue", "vue-require-v-for-key"]],
   ["vue/v-slot-style", ["vue", "vue-v-slot-style"]],
   ["nuxt/nuxt-config-keys-order", ["index", "nuxt-nuxt-config-keys-order"]],
+  ["script/no-ref-as-operand", ["type-and-script", "script-no-ref-as-operand"]],
+  ["vue/attribute-hyphenation", ["vue", "vue-attribute-hyphenation"]],
+  ["vue/no-child-content", ["vue", "vue-no-child-content"]],
+  ["vue/no-v-html", ["vue", "vue-no-v-html"]],
+  ["vue/valid-v-bind", ["vue", "vue-valid-v-bind"]],
+  ["vue/valid-v-on", ["vue", "vue-valid-v-on"]],
+  ["vue/valid-v-slot", ["vue", "vue-valid-v-slot"]],
   ["vue/comment-directive", ["vue", ""]],
   ["cross-file", ["cross-file", ""]],
 ]);

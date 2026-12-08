@@ -124,6 +124,8 @@ Options:
       --typecheck            vize check (creates tsconfig.json when missing)
       --no-typecheck
       --editor / --no-editor .vscode/extensions.json recommendation
+      --turbo / --no-turbo   Turborepo tasks in the root turbo.json (default: on when
+                             a turbo.json is found; --turbo creates one otherwise)
       --dry-run              Print the plan without writing anything
       --no-install           Write configuration without installing dependencies
       --package-manager <PM> One of ${PACKAGE_MANAGERS.join(", ")} (default: detected)

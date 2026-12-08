@@ -1,0 +1,8 @@
+#!/usr/bin/env node
+// A Corsa whose program CLI dies by signal; its project session runs as is.
+const { spawn } = require("node:child_process");
+const args = process.argv.slice(2);
+if (args.includes("--tsBuildInfoFile")) process.kill(process.pid, "SIGKILL");
+const child = spawn(NATIVE_RUNTIME, args, { stdio: "inherit" });
+child.on("close", (code) => process.exit(code ?? 1));
+for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => child.kill(signal));

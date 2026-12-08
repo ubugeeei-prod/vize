@@ -2,7 +2,7 @@
 use super::{Checked, Value, WORKSPACE, bound, fs, json, support};
 
 pub(super) fn historical_workspace() -> std::io::Result<Vec<u8>> {
-    let current = fs::read(support::repository().join(WORKSPACE))?;
+    let current = fs::read(support::dependency_owner(WORKSPACE))?;
     Ok(
         crate::package_task_history::before_audit_dependencies(WORKSPACE, &current)
             .unwrap_or(current),
@@ -15,7 +15,7 @@ pub(super) fn authorize(previous: &Value, lock: &[u8], package: &[u8]) -> Checke
     {
         let predecessor = super::authorize(previous, &previous_lock, package)?
             .ok_or("the audited dependency graph requires its complete historical predecessor")?;
-        let workspace = fs::read(support::repository().join(WORKSPACE))
+        let workspace = fs::read(support::dependency_owner(WORKSPACE))
             .map_err(|_| "complete audited workspace manifest")?;
         let previous_workspace =
             crate::package_task_history::before_audit_dependencies(WORKSPACE, &workspace)
@@ -52,7 +52,7 @@ mod tests {
 
     #[test]
     fn audited_graph_keeps_the_complete_predecessor_without_native_credit() {
-        let lock = fs::read(support::repository().join("pnpm-lock.yaml")).unwrap();
+        let lock = fs::read(support::dependency_owner("pnpm-lock.yaml")).unwrap();
         let package = fs::read(support::repository().join("package.json")).unwrap();
         let previous = super::super::super::load();
         let update = authorize(&previous, &lock, &package).unwrap().unwrap();

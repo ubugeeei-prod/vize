@@ -145,6 +145,17 @@ export function validateCompilerOutput(result: JsonObject, target: CompilerTarge
   }
 }
 
+/** A combined capture may advance its complete Result, never its invocation or located context. */
+export function combinedCompilerSuccessor(current: JsonObject, next: JsonObject): JsonObject {
+  assert.deepEqual(Object.keys(next).sort(), Object.keys(current).sort());
+  const { compileResult: previousResult, ...previousContext } = current;
+  const { compileResult: nextResult, ...nextContext } = next;
+  assert.ok(previousResult, "combined predecessor requires its full Result");
+  assert.deepEqual(nextContext, previousContext, "combined compiler invocation/context drifted");
+  validateCompilerOutput(nextResult as JsonObject, "dom");
+  return next;
+}
+
 export function loadCompilerApiManifest(manifestPath: string, repoRoot: string) {
   const loaded = loadProductManifest(manifestPath, "compiler");
   const fixtures = loaded.cases as CompilerFixture[];
@@ -220,9 +231,13 @@ export function loadCompilerApiManifest(manifestPath: string, repoRoot: string) 
               experimental: { self_component: experimental.selfComponent },
             },
           };
-          expected = combined.compileResult;
+          let current: JsonObject = combined;
+          for (const successor of successors) {
+            const next: JsonObject = JSON.parse(readPinnedArtifact(repoRoot, successor).toString());
+            current = combinedCompilerSuccessor(current, next);
+          }
+          expected = current.compileResult as JsonObject;
           entrypoint = combined.entrypoint;
-          assert.equal(successors.length, 0, "combined captures cannot bypass their packet");
           validateCompilerOutput(expected, target);
           return { ...fixture, input, originalOptions, expected, entrypoint };
         }

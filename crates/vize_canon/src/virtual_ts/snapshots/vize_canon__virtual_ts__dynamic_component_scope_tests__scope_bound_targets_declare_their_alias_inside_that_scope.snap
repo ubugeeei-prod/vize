@@ -286,7 +286,16 @@ expression: template
     // @vize-map: prop -> 62:68
     const __vize_prop_check_0_x: ____vize_dynamic_is_35_0_prop_x = 1;
     void __vize_prop_check_0_x;
-    (undefined as unknown as ____vize_dynamic_is_35_Check_0)({
+    // @ts-ignore Inference-only gate.
+    type __vize_check_bound_0_ctor = typeof __vize_dynamic_is_35 extends { readonly __vizeComponentMarker: true } ? any : typeof __vize_dynamic_is_35; type __vize_check_bound_0_length = globalThis.ConstructorParameters<__vize_check_bound_0_ctor>["length"]; type __vize_check_bound_0 = number extends __vize_check_bound_0_length ? false : 0 extends __vize_check_bound_0_length ? false : 1 extends __vize_check_bound_0_length ? true : 2 extends __vize_check_bound_0_length ? true : false; type __vize_check_bound_0_input = __vize_check_bound_0 extends true ? globalThis.ConstructorParameters<__vize_check_bound_0_ctor>[0] : never;
+    // @ts-ignore Inference-only bound instance; the mapped whole-props call owns diagnostics.
+    const __vize_check_bound_0_instance = new (undefined as unknown as (__vize_check_bound_0 extends true ? typeof __vize_dynamic_is_35 : any))({
+      ...{} as { "onPick": never },
+      "x": 1,
+    });
+    // @ts-ignore An instance may lack the member.
+    type ____vize_dynamic_is_35_Check_0_bound = __vize_check_bound_0 extends true ? 0 extends (1 & (typeof __vize_check_bound_0_instance)["$props"]) ? ____vize_dynamic_is_35_Check_0 : $PropChecker<typeof __vize_dynamic_is_35, (typeof __vize_check_bound_0_instance)["$props"] & $EmitListeners<typeof __vize_dynamic_is_35>, $ComponentCheckTail<typeof __vize_dynamic_is_35>> : ____vize_dynamic_is_35_Check_0;
+    (undefined as unknown as ____vize_dynamic_is_35_Check_0_bound)({
       ...{} as { "onPick": never },
       "x": 1,
     });

@@ -80,6 +80,7 @@ function evaluate(products: Product[]): ConfigValue[] {
 // These snapshots are compared with the original reports and workflow revisions.
 const archivedFixtureInputs = new Set([
   "crates/vize_patina/tests/fixtures/issue-7905/original-command.sh",
+  "tests/_fixtures/byte-custody/npm/cli/package.json",
   "tests/_fixtures/byte-custody/pnpm-workspace.yaml",
   "tests/_fixtures/differential/lint-regressions/router-app-reachability-7932/original/command.sh",
   "tests/_fixtures/differential/lsp/string-literal-completion-original/reproduction.sh",
@@ -308,7 +309,9 @@ async function main(): Promise<void> {
   console.log(`${products.length} Pkl outputs checked, ${changes.length} updated.`);
 
   const ush = syncUshPrograms(root, check);
-  console.log(`${ush.programs.length} ush programs checked, ${ush.updated.length} updated.`);
+  if (ush.skipped)
+    console.warn(`${ush.programs.length} ush programs left as committed: ${ush.skipped}`);
+  else console.log(`${ush.programs.length} ush programs checked, ${ush.updated.length} updated.`);
 }
 
 await main();

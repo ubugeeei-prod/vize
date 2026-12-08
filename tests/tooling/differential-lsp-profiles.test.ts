@@ -21,6 +21,8 @@ test("authored LSP profiles preserve the historical default and reject unsupport
       ["lsp/regression/jsx-classic-map-scope-control-12477-references", "javascriptreact"],
       ["lsp/regression/jsx-intrinsic-hover-10521-jsx", "javascriptreact"],
       ["lsp/regression/jsx-intrinsic-hover-10521-tsx", "typescriptreact"],
+      ["lsp/regression/jsx-style-opt-out-14488-jsx", "typescriptreact"],
+      ["lsp/regression/jsx-style-opt-out-14488-tsx", "typescriptreact"],
     ],
     "historical rows retain their original didOpen profiles",
   );

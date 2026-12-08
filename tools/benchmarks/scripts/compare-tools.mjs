@@ -24,7 +24,9 @@ import { Worker } from "node:worker_threads";
 
 import { renderProvenanceLines, resolveBackend } from "./benchmark-provenance.mjs";
 import { resolveVuePackageDir } from "./check-gate-env.mjs";
+import { optionalWorkspaceBin, resolveWorkspaceBin } from "./benchmark-tool-bins.ts";
 import { createLargeSfcSource } from "./compare-tools-large-sfc.mjs";
+import { typecheckCorpusFiles } from "./typecheck-corpus.ts";
 import { buildMetadata, selectedTasks } from "./compare-tools-metadata.mjs";
 import { DEFAULT_MUSEA_FILE_COUNT, measureMuseaSurface } from "./compare-tools-musea.mjs";
 import { measureViteDevSurfaces } from "./compare-tools-vite-dev.ts";
@@ -177,34 +179,6 @@ function runCommand(binary, commandArgs, options) {
     );
   }
   return { ms: elapsedMs, cpuMs: cpuBefore == null ? null : cpuAfter - cpuBefore };
-}
-
-function resolveWorkspaceBin(name) {
-  const suffixes = process.platform === "win32" ? ["", ".cmd", ".ps1"] : [""];
-  const candidates = [
-    join(rootDir, "node_modules", ".bin", name),
-    join(benchDir, "node_modules", ".bin", name),
-    join(rootDir, "npm", "framework/nuxt", "node_modules", ".bin", name),
-  ];
-  for (const candidate of candidates) {
-    for (const suffix of suffixes) {
-      const bin = `${candidate}${suffix}`;
-      if (existsSync(bin)) {
-        return bin;
-      }
-    }
-  }
-  throw new Error(`Could not resolve ${name} from workspace node_modules/.bin`);
-}
-
-/** Same lookup as resolveWorkspaceBin, but null instead of throwing: a tool
- * that is not installed records a null version rather than failing the run. */
-function optionalWorkspaceBin(name) {
-  try {
-    return resolveWorkspaceBin(name);
-  } catch {
-    return null;
-  }
 }
 
 function collectVueFiles(inputDir, limit = Infinity) {
@@ -760,7 +734,8 @@ function measureFormat(inputDir, files, options) {
   });
 }
 
-function measureCheck(inputDir, files, options) {
+function measureCheck(inputDir, allFiles, options) {
+  const files = typecheckCorpusFiles(allFiles, options.checkFileCount);
   return measureTypecheckSurface({
     files,
     bytes: totalFileBytes(inputDir, files),
@@ -1056,9 +1031,7 @@ async function runBenchmarks(args) {
     data.surfaces.push(await measureFormat(inputDir, allFiles, options));
   }
   if (taskList.includes("check")) {
-    data.surfaces.push(
-      await measureCheck(inputDir, allFiles.slice(0, options.checkFileCount), options),
-    );
+    data.surfaces.push(await measureCheck(inputDir, allFiles, options));
   }
   if (taskList.includes("vite")) {
     data.surfaces.push(

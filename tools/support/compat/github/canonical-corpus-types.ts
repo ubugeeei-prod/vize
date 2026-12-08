@@ -18,6 +18,7 @@ export interface Boundary {
   code: string;
   firstRejected: number;
   rejected: RejectedPath[];
+  leafRefusals?: MetadataEntry[];
 }
 export interface KernelPrefixWitness {
   path: string;
@@ -43,6 +44,7 @@ export interface NativeWalkIdentity extends CollectorDigests {
   boundarySha256: string;
   originalVectorSha256?: string;
   originalFilesSha256?: string;
+  leafEvidenceSha256?: string;
 }
 export interface CorpusIdentity {
   sha: string;
@@ -66,6 +68,7 @@ export interface NativeReceipt
   traversal?: "finite-physical-edges";
   originalVectorSha256: string;
   originalFilesSha256: string;
+  leafEvidenceSha256?: string;
 }
 export type PhysicalEntry = {
   path: string;
@@ -80,6 +83,12 @@ export type MetadataEntry = {
   isDirectory?: boolean;
   followed?: number;
   error?: Pick<NodeJS.ErrnoException, "code" | "errno" | "syscall" | "path" | "message">;
+  leafRefusalError?: Pick<NodeJS.ErrnoException, "code" | "errno" | "syscall" | "path" | "message">;
+  leafRefusal?: {
+    physical: PhysicalEntry;
+    bytesBase64: string;
+    sha256: string;
+  };
 };
 export interface NativeObservation {
   physical: PhysicalEntry[] | null;

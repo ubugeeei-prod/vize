@@ -1,0 +1,19 @@
+[
+  {
+    "params": {},
+    "error": {
+      "code": -32601,
+      "message": "Method not found"
+    }
+  },
+  {
+    "method": "$/cancelRequest",
+    "params": {
+      "id": 42
+    },
+    "error": {
+      "code": -32601,
+      "message": "Method not found"
+    }
+  }
+]

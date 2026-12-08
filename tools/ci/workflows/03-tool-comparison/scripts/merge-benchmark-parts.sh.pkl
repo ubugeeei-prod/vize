@@ -1,0 +1,16 @@
+amends "../../../lib/ShellScript.pkl"
+
+interpreter = "bash"
+
+commands {
+  #"""
+  node tools/benchmarks/scripts/merge-tool-benchmark-parts.ts \
+    --tools tool-benchmark-tools/tool-benchmark-results.json \
+    --typecheck tool-benchmark-typecheck/tool-benchmark-results.json \
+    --json tool-benchmark-results.json \
+    --out tool-benchmark-summary.md \
+    --doc performance-blacksmith.md
+  cp tool-benchmark-tools/vue-tsc-feature-audit.json vue-tsc-feature-audit.json
+  cat tool-benchmark-summary.md >> "$GITHUB_STEP_SUMMARY"
+  """#
+}

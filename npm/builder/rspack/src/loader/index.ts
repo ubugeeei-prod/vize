@@ -173,6 +173,7 @@ export default function vizeLoader(this: LoaderContext<VizeLoaderOptions>, sourc
       isProduction,
       rootContext,
       nativeCss,
+      inlineMatchResource: options.inlineMatchResource === true,
     });
 
     const map =

@@ -62,7 +62,7 @@ function order(): string {
 const Harness = defineComponent({
   props: {
     listProps: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
-    log: { type: Array as PropType<string[]>, default: () => [] },
+    onLog: { type: Function as PropType<(entry: string) => void>, default: () => {} },
   },
   setup(props) {
     const items = ref<readonly Photo[]>(photos);
@@ -77,13 +77,13 @@ const Harness = defineComponent({
             getTextValue: (photo: Photo) => photo.title,
             ...props.listProps,
             "onUpdate:selection": (value: readonly string[]) =>
-              props.log.push(`selection:${value.join("")}`),
-            onAction: (photo: Photo) => props.log.push(`action:${photo.id}`),
+              props.onLog(`selection:${value.join("")}`),
+            onAction: (photo: Photo) => props.onLog(`action:${photo.id}`),
             "onUpdate:items": (value: readonly Photo[]) => {
               items.value = value;
             },
             onReorder: (event: GridListReorderEvent<Photo>) =>
-              props.log.push(`reorder:${event.key}:${event.fromIndex}->${event.toIndex}`),
+              props.onLog(`reorder:${event.key}:${event.fromIndex}->${event.toIndex}`),
           },
           {
             item: (slot: GridListItemSlotProps<Photo>) => [
@@ -104,7 +104,9 @@ const Harness = defineComponent({
 });
 
 function mountList(props: Record<string, unknown> = {}, log: string[] = []): InteractionHandle {
-  const handle = mountInteraction(Harness, { props: { listProps: props, log } });
+  const handle = mountInteraction(Harness, {
+    props: { listProps: props, onLog: (entry: string) => log.push(entry) },
+  });
   handles.push(handle);
   return handle;
 }

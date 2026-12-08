@@ -85,7 +85,7 @@ fn final_graph(record: &Value, lock: &[u8], package: &[u8]) -> Checked<()> {
 
 pub(super) fn apply(manifest: &mut Value, members: &mut Vec<Value>) {
     let record = load();
-    let lock = fs::read(support::repository().join("pnpm-lock.yaml")).unwrap();
+    let lock = fs::read(support::dependency_owner("pnpm-lock.yaml")).unwrap();
     let package = fs::read(support::repository().join("package.json")).unwrap();
     let qualification = qualification_graph::authorize(&record, &lock, &package)
         .expect("the captured graph is never a substitute for the reviewed final graph");
@@ -132,7 +132,10 @@ pub(super) fn validate(packet: &Value, roots: &Roots, record: &Value) {
         let expected_path = roots[2].1.join(support::relative(
             binding["manifestRelativePath"].as_str().unwrap(),
         ));
-        assert_eq!(actual_path, expected_path);
+        assert_eq!(
+            without_peer_context(&actual_path),
+            without_peer_context(&expected_path)
+        );
         let source = &provider["actual"];
         let source_text = source["wholeUtf8"].as_str().unwrap();
         assert_eq!(source["bytes"], json!(source_text.len()));
@@ -247,4 +250,22 @@ mod tests {
             Err("exact final qualification graph bytes")
         );
     }
+}
+
+/// The store directory's peer-context suffix follows unrelated workspace
+/// dependencies; the package name, version and manifest bytes stay exact.
+fn without_peer_context(path: &Path) -> std::path::PathBuf {
+    let mut previous_is_store = false;
+    path.components()
+        .map(|component| {
+            let text = component.as_os_str().to_string_lossy();
+            let kept = if previous_is_store {
+                text.split('_').next().unwrap_or_default().to_owned()
+            } else {
+                text.into_owned()
+            };
+            previous_is_store = component.as_os_str() == ".pnpm";
+            kept
+        })
+        .collect()
 }

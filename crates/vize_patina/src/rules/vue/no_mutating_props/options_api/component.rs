@@ -1,7 +1,8 @@
-//! Only literal options and ordinary functions whose receiver Vue binds.
+//! Static options, setup parameters, and ordinary functions whose receiver Vue binds.
 
 use oxc_ast::ast::{
-    Expression, Function, ObjectExpression, ObjectProperty, ObjectPropertyKind, PropertyKind,
+    Expression, FormalParameters, Function, FunctionBody, ObjectExpression, ObjectProperty,
+    ObjectPropertyKind, PropertyKind,
 };
 use vize_l0::{FxHashSet, String};
 
@@ -62,8 +63,27 @@ fn ordinary<'a>(property: &'a ObjectProperty<'a>) -> Option<&'a Function<'a>> {
     }
 }
 
-pub(super) fn setup_function<'a>(options: &'a ObjectExpression<'a>) -> Option<&'a Function<'a>> {
-    option(options, "setup").and_then(ordinary)
+pub(super) struct SetupFunction<'a> {
+    pub(super) params: &'a FormalParameters<'a>,
+    pub(super) body: &'a FunctionBody<'a>,
+}
+
+pub(super) fn setup_function<'a>(options: &'a ObjectExpression<'a>) -> Option<SetupFunction<'a>> {
+    let property = option(options, "setup")?;
+    if property.kind != PropertyKind::Init {
+        return None;
+    }
+    match property.value.get_inner_expression() {
+        Expression::FunctionExpression(function) => Some(SetupFunction {
+            params: &function.params,
+            body: function.body.as_deref()?,
+        }),
+        Expression::ArrowFunctionExpression(function) => Some(SetupFunction {
+            params: &function.params,
+            body: &function.body,
+        }),
+        _ => None,
+    }
 }
 
 fn object<'a>(property: &'a ObjectProperty<'a>) -> Option<&'a ObjectExpression<'a>> {

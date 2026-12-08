@@ -16,6 +16,8 @@ assert.ok(
   nativePreparationIsActive(nativeDir),
   "this exact source's genuine native preparation is required",
 );
+// Japanese and Chinese are opt-in catalogs; read the canonical ones in place.
+process.env.VIZE_LOCALE_DIR ??= path.join(root, "crates/vize_carton/src/i18n");
 const native = createRequire(import.meta.url)(path.join(nativeDir, "index.js"));
 assert.equal(typeof native.lintOxlintHtml, "function");
 const corpusDir = path.join(

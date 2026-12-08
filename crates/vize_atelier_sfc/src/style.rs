@@ -11,6 +11,7 @@ use vize_carton::{String, ToCompactString};
 use where_selector::add_scope_to_element;
 pub(crate) use where_selector::scope_bare_where;
 
+use crate::css::at_rule_blocks::{AtRuleBlocks, pending_descriptor};
 use crate::css::scoped_selector::split_before_trailing_universal_or_pseudo;
 use crate::css::string_body::StringBody;
 
@@ -114,12 +115,11 @@ pub fn apply_scoped_css(css: &str, scope_id: &str) -> String {
     let mut in_comment = false;
     let mut in_at_rule = false; // Track if we're in an at-rule header
     let mut brace_depth: u32 = 0;
-    let mut at_rule_depth: u32 = 0; // Track nested at-rule depth
+    let mut at_rules = AtRuleBlocks::default();
     let mut last_selector_end = 0;
     let mut current = String::default();
     let mut pending_keyframes = false;
     let mut keyframes_brace_depth: Option<u32> = None;
-    let mut saved_at_rule_depth: Option<u32> = None;
 
     while let Some(c) = chars.next() {
         current.push(c);
@@ -164,11 +164,10 @@ pub fn apply_scoped_css(css: &str, scope_id: &str) -> String {
                     output.push('{');
                     in_at_rule = false;
                     if pending_keyframes {
-                        saved_at_rule_depth = Some(at_rule_depth);
                         keyframes_brace_depth = Some(brace_depth);
                         pending_keyframes = false;
                     }
-                    at_rule_depth = brace_depth;
+                    at_rules.open(brace_depth);
                     in_selector = true;
                     last_selector_end = current.len();
                 } else if keyframes_brace_depth.is_some_and(|d| brace_depth > d) {
@@ -178,18 +177,11 @@ pub fn apply_scoped_css(css: &str, scope_id: &str) -> String {
                     output.push('{');
                     in_selector = false;
                     last_selector_end = current.len();
-                } else if in_selector && brace_depth == 1 {
-                    // End of selector at root level, apply scope
-                    let selector_part = pending_header(&current, last_selector_end);
-                    output.push_str(&scope_selector_with_leading_comments(
-                        selector_part,
-                        &attr_selector,
-                    ));
-                    output.push('{');
-                    in_selector = false;
-                    last_selector_end = current.len();
-                } else if in_selector && at_rule_depth > 0 && brace_depth > at_rule_depth {
-                    // End of selector inside at-rule (e.g., inside @media), apply scope
+                } else if in_selector
+                    && (brace_depth == 1
+                        || (at_rules.depth() > 0 && brace_depth > at_rules.depth()))
+                {
+                    // End of a selector at root level or inside an at-rule block: apply scope
                     let selector_part = pending_header(&current, last_selector_end);
                     output.push_str(&scope_selector_with_leading_comments(
                         selector_part,
@@ -203,20 +195,21 @@ pub fn apply_scoped_css(css: &str, scope_id: &str) -> String {
                 }
             }
             '}' => {
+                if in_selector && brace_depth > 0 {
+                    let pending = current.get(last_selector_end..current.len() - 1);
+                    output.push_str(pending_descriptor(pending.unwrap_or_default()));
+                }
                 brace_depth = brace_depth.saturating_sub(1);
                 output.push(c);
-                // Check @keyframes block end — restore parent at_rule_depth
                 if keyframes_brace_depth.is_some_and(|d| brace_depth < d) {
                     keyframes_brace_depth = None;
-                    if let Some(saved) = saved_at_rule_depth.take() {
-                        at_rule_depth = saved;
-                    }
                 }
+                // The enclosing at-rule block, if any, is the innermost again.
+                at_rules.close_to(brace_depth);
                 if brace_depth == 0 {
                     in_selector = true;
-                    at_rule_depth = 0;
                     last_selector_end = current.len();
-                } else if at_rule_depth > 0 && brace_depth >= at_rule_depth {
+                } else if at_rules.depth() > 0 && brace_depth >= at_rules.depth() {
                     // Inside at-rule, back to selector mode for next rule
                     in_selector = true;
                     last_selector_end = current.len();
@@ -242,6 +235,11 @@ pub fn apply_scoped_css(css: &str, scope_id: &str) -> String {
                 in_at_rule = false;
                 in_selector = true;
                 pending_keyframes = false;
+                last_selector_end = current.len();
+            }
+            ';' if in_selector && brace_depth > 0 => {
+                // A descriptor of the open at-rule block (`@font-face`): verbatim.
+                output.push_str(current.get(last_selector_end..).unwrap_or_default());
                 last_selector_end = current.len();
             }
             _ if in_selector || in_at_rule => {

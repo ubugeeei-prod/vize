@@ -144,7 +144,7 @@ version = "0.10.1"
 version = "1.4.0"
 
 [dependencies.lightningcss-derive]
-version = "=1.0.0-alpha.43"
+version = "1.0.0-alpha.43"
 
 [dependencies.parcel_selectors]
 version = "0.28.3"

@@ -49,8 +49,10 @@ export const frenchShared = {
   "Nuxt configuration files (nuxt.config.ts)": "Fichiers de configuration Nuxt (nuxt.config.ts)",
   "Reachable project declarations and imported components":
     "Déclarations du projet accessibles et composants importés",
-  "Type information in Vue SFC scripts and templates, for the constructs shown below":
-    "Informations de type dans les scripts et templates des SFC Vue, pour les constructions présentées ci-dessous",
+  "Type information in Vue SFC scripts and templates and standalone TypeScript (.ts, .mts, .cts, .tsx); declaration files and standalone JavaScript are not checked":
+    "Informations de type dans les scripts et templates des SFC Vue et les fichiers TypeScript autonomes (.ts, .mts, .cts, .tsx) ; les fichiers de déclaration et JavaScript autonomes ne sont pas vérifiés",
+  "Type information in Vue SFC scripts and templates only, for the constructs shown below; standalone JavaScript/TypeScript files are not checked, even when selected by the lint input patterns":
+    "Informations de type uniquement dans les scripts et templates des SFC Vue, pour les constructions présentées ci-dessous ; les fichiers JavaScript/TypeScript autonomes ne sont pas vérifiés, même si les motifs de lint les sélectionnent",
   "Vapor-oriented script checks; explicit enablement also applies the restriction to ordinary scripts":
     "Contrôles de script destinés à Vapor ; une activation explicite applique aussi la restriction aux scripts ordinaires",
   "No per-code options; supported CLI findings accept severity overrides":

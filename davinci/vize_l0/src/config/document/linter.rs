@@ -137,9 +137,17 @@ fn load_linter_plan_with_config_rule_options_from_raw_config(
             global_ignores: global_ignores_from_raw_config(config),
             rule_options: config.linter.rule_options().stable_options().clone(),
         },
-        rule_options: config.linter.rule_options().clone(),
+        rule_options: config_rule_options(config),
         entry_rule_options,
     }
+}
+
+/// The top-level rule options, with the formatter's width for the rules that
+/// must agree with `vize fmt`.
+fn config_rule_options(config: &RawVizeConfig) -> crate::config::ConfigLintRuleOptions {
+    let mut rule_options = config.linter.rule_options().clone();
+    rule_options.set_formatter_print_width(config.formatter_print_width());
+    rule_options
 }
 
 fn global_ignores_from_raw_config(config: &RawVizeConfig) -> Vec<ConfigEntryIgnore> {

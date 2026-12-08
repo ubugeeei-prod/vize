@@ -257,7 +257,9 @@ export async function compileAll(
         state.ssrPrecompileMetadata?.delete(fileResult.path);
         epoch?.forgetSource(fileResult.path);
         cache.delete(fileResult.path);
-        precompileFailures.push(formatCompileErrorMessage(fileResult.path, fileResult.errors));
+        precompileFailures.push(
+          formatCompileErrorMessage(fileResult.path, fileResult.errors, fileResult.errorDetails),
+        );
         continue;
       }
 

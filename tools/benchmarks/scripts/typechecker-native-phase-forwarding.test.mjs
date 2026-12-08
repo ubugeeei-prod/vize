@@ -3,13 +3,79 @@ import { readToolingProgram } from "../../../tests/tooling/support/program-path.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmodSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import os from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
 import test from "node:test";
-import { assertNoNativeFallback } from "./typechecker-native-phase-runner.mjs";
+import { assertNoNativeFallback, createPhaseRunner } from "./typechecker-native-phase-runner.mjs";
+import { corpusManifest } from "./type-snapshot-cli-corpus.mjs";
+import { MODES } from "./type-snapshot-cli-protocol.mjs";
+
+await test("phase runner explicitly requests one native checker in both frontend modes", () => {
+  const root = mkdtempSync(join(os.tmpdir(), "native-phase-checkers-"));
+  try {
+    const project = join(root, "project");
+    const directory = join(root, "evidence");
+    mkdirSync(project);
+    for (const name of ["raw", "inputs"]) mkdirSync(join(directory, name), { recursive: true });
+    writeFileSync(join(project, "App.vue"), "<template><div /></template>\n");
+    writeFileSync(join(project, "tsconfig.json"), '{"include":["App.vue"]}\n');
+    const capture = join(root, "actual-cli-argv.json");
+    const cli = join(root, "transport-control.cjs");
+    writeFileSync(
+      cli,
+      readToolingProgram("commands/typechecker-native-phase-forwarding/capture-cli.cjs.in", {
+        CAPTURE: JSON.stringify(capture),
+      }),
+    );
+    chmodSync(cli, 0o755);
+    const native = join(root, "unused-native-control");
+    const runner = createPhaseRunner({
+      root,
+      directory,
+      binaries: {
+        vize: { measuredPath: cli },
+        native: { measuredPath: native },
+      },
+      wrapper: join(root, "unused-wrapper-control"),
+    });
+    const corpus = { dir: project, manifest: corpusManifest(project) };
+    for (const mode of MODES) {
+      // This child captures the actual OS argv and deliberately refuses before
+      // any report can be mistaken for native/performance evidence.
+      assert.throws(
+        () => runner.pair(corpus, mode, `worker-${mode.id}`),
+        /native fallback is not evidence/u,
+      );
+      assert.deepEqual(JSON.parse(readFileSync(capture, "utf8")), [
+        "check",
+        ".",
+        "--quiet",
+        "--format",
+        "json",
+        "--tsconfig",
+        "tsconfig.json",
+        "--corsa-path",
+        native,
+        "--checkers",
+        "1",
+        ...mode.args,
+      ]);
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
 
 await test("native forwarding drains stdout/stderr pipes and preserves nonzero status", () => {
   const dir = mkdtempSync(join(os.tmpdir(), "native-phase-forwarding-"));

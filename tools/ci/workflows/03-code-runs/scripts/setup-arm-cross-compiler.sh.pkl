@@ -1,0 +1,11 @@
+amends "../../../lib/ShellScript.pkl"
+
+interpreter = "bash"
+commands {
+  #"""
+  set -euo pipefail
+  sudo apt-get update
+  sudo apt-get install --yes --no-install-recommends gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
+  aarch64-linux-gnu-gcc --version
+  """#
+}

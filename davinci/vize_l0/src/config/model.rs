@@ -26,11 +26,12 @@ use self::{compiler::RawCompilerConfig, experimentals::RawExperimentalsConfig, v
 use serde::{Deserialize, Serialize};
 
 use crate::{String, dialect::VueDialect};
-pub use compiler::{JsxCompat, JsxMode};
+pub use compiler::{CompilerPropsDestructure, JsxCompat, JsxMode};
 pub(crate) use entries::RawConfigEntry;
 pub use entries::{
-    CompilerConfigEntry, ConfigEntryFiles, ConfigEntryIgnore, LinterConfigEntry, LinterConfigPlan,
-    LinterConfigPlanWithConfigRuleOptions, LinterConfigPlanWithRuleOptions, ResolvedLinterConfig,
+    CompilerConfigEntry, CompilerConfigEntryWithScript, ConfigEntryFiles, ConfigEntryIgnore,
+    LinterConfigEntry, LinterConfigPlan, LinterConfigPlanWithConfigRuleOptions,
+    LinterConfigPlanWithRuleOptions, ResolvedLinterConfig,
     ResolvedLinterConfigWithConfigRuleOptions,
 };
 pub use experimentals::ConfigExperimentalVueFlags;
@@ -223,6 +224,15 @@ impl RawVizeConfig {
         match &self.legacy_formatter {
             Some(legacy) if self.formatter.is_unset() => &legacy.ignore_patterns,
             _ => &self.formatter.ignore_patterns,
+        }
+    }
+
+    /// The effective formatter `printWidth`, falling back to the legacy `fmt`
+    /// alias as the formatter does.
+    pub(crate) fn formatter_print_width(&self) -> u32 {
+        match &self.legacy_formatter {
+            Some(legacy) if self.formatter.is_unset() => legacy.config.print_width,
+            _ => self.formatter.config.print_width,
         }
     }
 

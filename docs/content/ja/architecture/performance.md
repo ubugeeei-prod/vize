@@ -18,9 +18,9 @@ README と全言語のページは、同じコミット済み成果物から生�
 
 | ランナー                                 | 計測日時                 | 計測回数 | ウォームアップ |
 | ---------------------------------------- | ------------------------ | -------- | -------------- |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-02T06:51:16.091Z | 3        | 1              |
+| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-07T11:12:50.137Z | 5        | 1              |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47804899213) · [f69a5d5a14e2](https://github.com/ubugeeei-prod/vize/commit/f69a5d5a14e232e424ed53f7dfe470403a3ccbda) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
 以下のローカル環境での Linter・Formatter・実装プロファイルは過去の計測で、このスナップショットの結果ではありません。記録された環境は MacBook Pro M2 Max (12 コア、96 GB RAM)、macOS 15.3.2、Node v24.14.0、Vite v8.0.0、Vue v3.6.0-beta.10 です。
 
@@ -30,36 +30,145 @@ README と全言語のページは、同じコミット済み成果物から生�
 
 |               | @vue/compiler-sfc | Vize    | 速度比    |
 | ------------- | ----------------- | ------- | --------- |
-| 1T            | 15.78s            | 3.22s   | **4.9x**  |
-| workers / max | 6.00s             | 340.4ms | **17.6x** |
-| 1T / max      | 15.78s            | 340.4ms | **46.3x** |
+| 1T            | 15.87s            | 3.30s   | **4.8x**  |
+| workers / max | 5.70s             | 350.1ms | **16.3x** |
+| 1T / max      | 15.87s            | 350.1ms | **45.3x** |
 
 [詳しい計測方法と検証結果](./performance-blacksmith.md)
 
 <details class="benchmark-provenance">
 <summary>ツールのバージョンとバイナリのチェックサム</summary>
 
-| ツール                   | バージョン                                                                                    | バイナリ SHA-256                                                              |
-| ------------------------ | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Vize                     | <code>vize 0.474.0-dev</code>                                                                 | <code>49dfbcda9705f9ae9d07641465a7643b9de0c509e5984d1e1c72aa4aa30d9344</code> |
-| tsgo                     | <code>Version 7.0.2</code>                                                                    | <code>4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4</code> |
-| vue-tsc                  | <code>Version 6.0.3</code>                                                                    | <code>7f45490a56e078689e0b4ff8879f109c26c41964fe4ec25850dc2e78acc84e3c</code> |
-| verter-tsc               | <code>verter-tsc 0.0.1-beta.7</code>                                                          | <code>4b739e86911e95c30f248b9c49bbdabd8fef44a633cf56d4031c10b370bf706c</code> |
-| Golar                    | <code>Golar version 0.1.11</code>                                                             | <code>a3c2ad9bd238c0d131b2f46826cdf50a819a25d2d9983bc9795f095112d535b7</code> |
-| TypeScript (mapper host) | <code>Version 7.1.0-beta</code>                                                               | <code>2219f428a7e55aaf1f7ad85b9b0f0cf5078aeb76ccc9a7c6036c92d48f492ffd</code> |
-| tsrs                     | <code>Version 7.1.0-beta (tsrs 0.20.1-ts7.1.0-beta, microsoft/TypeScript@3e9236361fa9)</code> | <code>9d7f26b2c80d4e45576f6e783675c5f624b055a15f94cb4089b9e9cc529722f3</code> |
-| @vue/content-mapper      | <code>4.0.0-alpha.3</code>                                                                    | n/a                                                                           |
-| TypeScript (vue-tsc)     | n/a                                                                                           | n/a                                                                           |
-| Vue                      | <code>3.6.0-beta.10</code>                                                                    | n/a                                                                           |
-| ESLint                   | <code>v10.4.1</code>                                                                          | <code>41dd060d45aca4a2144b94862e21e285bbb726b19e61db7a03c5b2e0b67973cc</code> |
-| Prettier                 | <code>3.9.10</code>                                                                           | <code>76c9f9e82a68d0d4329e63823ee814192de154d6f0a6440b0c7df6c30c3ee816</code> |
-| Node.js                  | <code>v24.14.0</code>                                                                         | n/a                                                                           |
+| ツール                   | バージョン                                                                         | バイナリ SHA-256                                                              |
+| ------------------------ | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Vize                     | <code>vize 0.474.0-dev</code>                                                      | <code>29e2b3cd5eb67ae32c0ba40d03a38dfea36f807cefd039259669fa594181a0ed</code> |
+| tsgo                     | <code>Version 7.0.2</code>                                                         | <code>4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4</code> |
+| vue-tsc                  | <code>Version 6.0.3</code>                                                         | <code>8abac3bc0ab3cec75fe48dcb893d4afb0906a76447e52fceb9294309a9d35dba</code> |
+| verter-tsc               | <code>verter-tsc 0.0.1-beta.7</code>                                               | <code>4b739e86911e95c30f248b9c49bbdabd8fef44a633cf56d4031c10b370bf706c</code> |
+| Golar                    | <code>Golar version 0.1.11</code>                                                  | <code>a3c2ad9bd238c0d131b2f46826cdf50a819a25d2d9983bc9795f095112d535b7</code> |
+| TypeScript (mapper host) | <code>Version 7.1.1-rc</code>                                                      | <code>2219f428a7e55aaf1f7ad85b9b0f0cf5078aeb76ccc9a7c6036c92d48f492ffd</code> |
+| tsrs                     | <code>Version 7.1.1-rc (tsrs 7.1.0-rc.1, microsoft/TypeScript@752806420946)</code> | <code>9d7f26b2c80d4e45576f6e783675c5f624b055a15f94cb4089b9e9cc529722f3</code> |
+| @vue/content-mapper      | <code>4.0.0-alpha.8</code>                                                         | n/a                                                                           |
+| TypeScript (vue-tsc)     | <code>6.0.3</code>                                                                 | n/a                                                                           |
+| Vue                      | <code>3.6.0-beta.10</code>                                                         | n/a                                                                           |
+| ESLint                   | <code>v10.4.1</code>                                                               | <code>41dd060d45aca4a2144b94862e21e285bbb726b19e61db7a03c5b2e0b67973cc</code> |
+| Prettier                 | <code>3.9.10</code>                                                                | <code>76c9f9e82a68d0d4329e63823ee814192de154d6f0a6440b0c7df6c30c3ee816</code> |
+| Node.js                  | <code>v24.14.0</code>                                                              | n/a                                                                           |
 
 バックエンド: ネイティブ TypeScript エンジンのパスは <code>/home/runner/&#95;work/vize/vize/node&#95;modules/@typescript/typescript-linux-x64/lib/tsc</code> です。型検査の計測では、意図的に追加した診断が検出されることを tools/benchmarks/scripts/check-gate.mjs（.github/workflows/03-check-gate.yml）で検証します。
 
 </details>
 
 <!-- benchmark:environment:end -->
+
+<!-- benchmark:directory-costs:start -->
+
+<span id="linux-directory-cost-hints"></span>
+
+## Linux の大きなディレクトリで型 import を解決
+
+**10,000個の兄弟ファイルがあるディレクトリで、8個の型 import を解決する型ワールドの CPU 時間が 95.9% 減少しました。** Blacksmith の独立した2ジョブで、完全な型ワールドと props 解決を比較しています。CLI 対照と密な探索の増加も下表に残しています。
+
+計測したソース [`030807d5`](https://github.com/ubugeeei-prod/vize/commit/030807d5fbe76b6d190a598161ea50f72e2d8ce7) では、Linux の最初の4回の探索は直接答えます。5回目にディレクトリのメタデータサイズが256 KiBを超えていれば、列挙を65回目まで遅らせます。サイズは件数やファイルの存在を表さず、長い名前や削除履歴でも大きくなります。密な探索は既存の最大4,096件の索引を引き続き使い、リンク・不在・後から作られたファイルは直接探索に戻します。
+
+`resolve_descriptor_type_world` と props 解決を毎回完了し、20ケースの完全なワールド・プロパティを版・試行間で照合しました。各サンプルは新しいワールドまたは snapshot を50個作成・破棄します。追加の兄弟数は固定フィクスチャ10個を除きます。2,000個のケースだけ名前が128 Bで、それ以外の追加ファイル名は11 Bです。
+
+| 追加の兄弟ファイル | 型ワールド         | CPU µs: ジョブ1 |         ジョブ2 | ペアごとの変化 |
+| -----------------: | ------------------ | --------------: | --------------: | -------------: |
+|                 16 | eight-type-imports |   38.36 → 39.34 |   37.86 → 37.61 |    −0.7%…+1.2% |
+|                 16 | inline             |     4.06 → 4.11 |     4.05 → 4.01 |    −0.9%…+1.1% |
+|                 16 | one-type-import    |     7.33 → 7.43 |     7.24 → 7.15 |    −0.7%…−0.3% |
+|                 16 | value-import       |     5.18 → 5.31 |     5.12 → 5.13 |    +0.7%…+1.0% |
+|                256 | eight-type-imports |   79.96 → 81.24 |   78.50 → 78.48 |    −0.1%…+1.4% |
+|                256 | inline             |     4.04 → 4.11 |     4.01 → 3.95 |    −0.1%…+1.2% |
+|                256 | one-type-import    |     7.34 → 7.50 |     7.25 → 7.13 |    +0.1%…+2.0% |
+|                256 | value-import       |     5.20 → 5.32 |     5.13 → 5.11 |    +1.9%…+2.3% |
+|  2,000 / 名前128 B | eight-type-imports |  723.37 → 35.41 |  712.34 → 34.43 |         −95.1% |
+|  2,000 / 名前128 B | inline             |     4.15 → 4.09 |     3.97 → 3.97 |    −1.4%…+0.3% |
+|  2,000 / 名前128 B | one-type-import    |     7.67 → 7.53 |     7.29 → 7.27 |    −1.9%…−0.2% |
+|  2,000 / 名前128 B | value-import       |     5.37 → 5.28 |     5.11 → 5.13 |    −0.6%…+1.7% |
+|              4,096 | eight-type-imports | 794.16 → 786.10 | 745.58 → 739.53 |          −0.8% |
+|              4,096 | inline             |     4.11 → 4.06 |     3.96 → 3.96 |    −0.6%…+0.1% |
+|              4,096 | one-type-import    |     7.70 → 7.58 |     7.39 → 7.38 |    −1.8%…−0.1% |
+|              4,096 | value-import       |     5.41 → 5.31 |     5.17 → 5.18 |    −1.0%…+0.1% |
+|             10,000 | eight-type-imports |  908.09 → 37.35 |  881.19 → 35.93 |         −95.9% |
+|             10,000 | inline             |     4.06 → 4.12 |     3.98 → 3.96 |    +0.2%…+3.0% |
+|             10,000 | one-type-import    |     7.57 → 7.73 |     7.32 → 7.33 |    +0.2%…+2.0% |
+|             10,000 | value-import       |     5.28 → 5.32 |     5.16 → 5.23 |    +1.2%…+1.3% |
+
+小規模ディレクトリのメタデータ取得と、65回目までの直接探索には追加コストがあります。直接探索は default/request の両 snapshot で1・4・5・32・64・65・256・2,048回を測定しました。以下は2ジョブの大きい方の CPU 比で並べた、増加上位5ケースです。全100ケースと全ペアは JSON に収録しています。
+
+| 増加の大きい直接探索                     | CPU µs: ジョブ1 |         ジョブ2 | ペアごとの変化 |
+| ---------------------------------------- | --------------: | --------------: | -------------: |
+| 2,000 / 名前128 B / request / 65 probes  | 707.23 → 769.32 | 686.79 → 748.22 |    +8.3%…+8.8% |
+| 2,000 / 名前128 B / request / 256 probes | 757.21 → 815.69 | 740.07 → 799.19 |    +8.0%…+8.1% |
+| 4,096 / default / 1 probes               |     0.67 → 0.72 |     0.66 → 0.67 |    +2.4%…+7.2% |
+| 256 / request / 1 probes                 |     1.08 → 1.14 |     1.07 → 1.10 |    +2.3%…+5.5% |
+| 16 / default / 5 probes                  |     7.59 → 7.92 |     7.51 → 7.84 |    +3.9%…+5.3% |
+
+CLI は warm filesystem 上で standalone Rust バイナリの新規プロセスを起動し、同じ絶対パスの入力と全 stdout/stderr を照合しています。単一 SFC と1,000/10,000ファイルの全診断、先頭・末尾の意図的な警告まで検証します。各対照は1ウォームアップペア後の6交互ペアです。この関数の改善を CLI 全体や LSP 全体の速度には広げていません。
+
+| CLI 対照               | ジョブ | CPU ms: 前 → 後 | 経過 ms: 前 → 後 | RSS MiB: 前 → 後 | CPU ペア比 |
+| ---------------------- | -----: | --------------: | ---------------: | ---------------: | ---------: |
+| flat-1000              |      1 |   40.67 → 41.67 |    40.76 → 41.77 |    34.00 → 33.75 |      +1.2% |
+| flat-10000             |      1 | 383.49 → 376.72 |  384.05 → 377.18 |    82.38 → 82.25 |      −1.6% |
+| single-large-directory |      1 |     2.96 → 3.33 |      3.02 → 3.38 |    26.63 → 26.75 |      +5.4% |
+| flat-1000              |      2 |   40.23 → 39.99 |    40.33 → 40.08 |    34.00 → 34.00 |      −1.0% |
+| flat-10000             |      2 | 375.69 → 369.66 |  376.23 → 370.15 |    82.13 → 82.13 |      −1.9% |
+| single-large-directory |      2 |     3.35 → 3.31 |      3.40 → 3.37 |    26.50 → 26.50 |      −3.1% |
+
+通常計測は Linux x64、Rust 1.100.0、最適化 ci-opt、CPU 0、Rayon 1 worker、同じ依存・入力、分離した Cargo target、profiling feature 無効です。関数はスレッド CPU、CLI は校正済み wait4 user+system CPU。3ペア×5サンプルの各中央値を使い、絶対値はペア中央値の中央値、比はペア比の中央値です。2ジョブをプールせず、図の点や範囲は信頼区間ではありません。ディレクトリセルは両版とも 80 Bで、追加キャッシュ領域はありません。
+
+別の instrumented ジョブでは同じ型ワールド50個を処理し、getdents64 が 250回 → 0回になりました。直接探索の statx 増加も JSON に残しています。VM の PMU カウンタは既知のCPU処理による校正を通らず、cycles・instructions・cache-misses の速度主張には使っていません。トレース時間は通常計測に混ぜていません。
+
+[通常計測と生データ](https://github.com/ubugeeei-prod/vize/actions/runs/47659393752) · [システムコール・PMU校正](https://github.com/ubugeeei-prod/vize/actions/runs/47659437996) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/linux-directory-costs.json) · [固定した計測器](https://github.com/ubugeeei-prod/vize/blob/e7ee7d90b510642c46331df4bf732c1202d93159/tools/ci/workflows/03-xray-runtime-calibration/scripts/directory-pair.py) · [PR #14537](https://github.com/ubugeeei-prod/vize/pull/14537). 通常計測 artifact は30日、トレースは90日保持。初期候補の全結果も記録しています。
+
+[公開版 CLI の全 build・lint 対照](../guide/standalone-cli-directory-performance.md).
+
+<!-- benchmark:directory-costs:end -->
+
+<!-- benchmark:directory-worlds:start -->
+
+<span id="linux-directory-probes"></span>
+
+## Linux のディレクトリ探索
+
+**10,000 ファイルのディレクトリから単一 SFC を lint する CPU 時間が 21.2〜22.4% 減少しました。** 同じ入力・同じ診断を返すソースビルドを Blacksmith の 2 ジョブで比較しています。1,000 ファイルのバッチは −2.7〜+1.3% と結果が分かれており、バッチ全体や LSP 全体への速度比には広げていません。
+
+Linux の型ワールドは、最初の 4 回の探索を直接答え、必要になった時点でディレクトリ索引を作ります。少数のファイルしか使わないワールドは無関係な兄弟ファイルを列挙せずに済みます。シンボリックリンク、後から作成されたファイル、正規化パスの扱いは維持しています。
+
+| CLI lint                  | ペアごとの CPU 変化: ジョブ 1 | ジョブ 2 |
+| ------------------------- | ----------------------------: | -------: |
+| CLI · 1 SFC, 10k ファイル |                        −21.2% |   −22.4% |
+| CLI · 1,000 SFC           |                         −2.7% |    +1.3% |
+| CLI · 10,000 SFC          |                         −1.0% |    −1.6% |
+
+実関数は `resolve_descriptor_type_world` と props 解決を最後まで実行します。各サンプルで新しいワールドを 50 個作成・破棄し、完全なワールドとプロパティのパケットを 12 ケースで照合しました。表はジョブ別に、3 ペアそれぞれの 5 サンプルの中央値から算出しています。絶対 CPU はペア中央値の中央値、変化率はペアごとの比の中央値です。
+
+| 追加の兄弟ファイル | 型ワールド         | CPU µs: ジョブ 1 | CPU µs: ジョブ 2 | ペアごとの CPU 変化 |
+| -----------------: | ------------------ | ---------------: | ---------------: | ------------------: |
+|                 16 | eight-type-imports |    36.95 → 39.08 |    36.92 → 38.73 |          +4.9…+5.5% |
+|                 16 | inline             |      8.57 → 4.04 |      8.60 → 4.01 |        −53.7…−52.8% |
+|                 16 | one-type-import    |     11.61 → 7.36 |     11.61 → 7.27 |        −37.8…−36.9% |
+|                 16 | value-import       |      9.35 → 5.19 |      9.41 → 5.12 |        −45.6…−44.5% |
+|                256 | eight-type-imports |    77.54 → 80.05 |    76.88 → 78.08 |          +1.8…+3.6% |
+|                256 | inline             |     48.31 → 3.99 |     47.72 → 3.95 |        −91.7…−91.7% |
+|                256 | one-type-import    |     51.59 → 7.34 |     50.95 → 7.23 |        −85.8…−85.8% |
+|                256 | value-import       |     48.95 → 5.17 |     48.61 → 5.08 |        −89.6…−89.4% |
+|             10,000 | eight-type-imports |  898.32 → 895.23 |  893.92 → 886.66 |          −0.8…−0.5% |
+|             10,000 | inline             |    867.14 → 3.99 |    859.77 → 3.99 |        −99.5…−99.5% |
+|             10,000 | one-type-import    |    868.98 → 7.30 |    863.16 → 7.30 |        −99.2…−99.2% |
+|             10,000 | value-import       |    868.39 → 5.21 |    860.61 → 5.14 |        −99.4…−99.4% |
+
+追加ファイル数には固定フィクスチャ 10 個を含みません。8 個の型 import を解決する小さなディレクトリでは CPU が 4.9〜5.5% 増え、256 個では 1.8〜3.6% 増えました。5 回目に索引を作る直接探索も、最初の 4 回分の追加コストを保持します。held snapshot の対照を含む全 36 ケースは JSON に残しています。
+
+条件は Linux x64、glibc 2.39、AMD EPYC、Rust 1.100.0、最適化 `ci-opt`、CPU 0、Rayon 1 worker、同じ依存・入力、分離した Cargo target です。計測用 profiling feature は無効です。関数はスレッド CPU、CLI は校正済み `wait4` の user+system CPU を使います。CLI は warm filesystem 上の新規プロセスで、6 ペアに先立つ 1 ペアをウォームアップとして明示的に除外しています。全 stdout/stderr は版・試行間で一致し、バッチの全ファイル、先頭と末尾の意図的な警告を検証しています。
+
+ジョブをまたいだプールや信頼区間ではありません。公開バイナリ同士の比較や LSP 全体の速度ではありません。JSON には全ペア、CLI の経過時間・ピーク子 RSS、ソース・実行ファイル・入力・artifact のハッシュを収録しています。
+
+[計測実行と生データ](https://github.com/ubugeeei-prod/vize/actions/runs/47643552995) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/linux-directory-worlds.json) · [固定した計測器](https://github.com/ubugeeei-prod/vize/blob/987174b3087cc44bd651e0d31984fe7be9b7c580/tools/ci/workflows/03-xray-runtime-calibration/scripts/directory-pair.py) · [PR #14530](https://github.com/ubugeeei-prod/vize/pull/14530). Artifact は 30 日間保持。初期の警告判定で中断した実行も記録に明示しています。
+
+<!-- benchmark:directory-worlds:end -->
 
 ## なぜ Rust なのか?
 
@@ -221,18 +330,14 @@ README と全言語のページは、同じコミット済み成果物から生�
 
 | ランナー                                 | 計測日時                 | 計測回数 | ウォームアップ |
 | ---------------------------------------- | ------------------------ | -------- | -------------- |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-02T06:51:16.091Z | 3        | 1              |
+| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-07T11:12:50.137Z | 5        | 1              |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47804899213) · [f69a5d5a14e2](https://github.com/ubugeeei-prod/vize/commit/f69a5d5a14e232e424ed53f7dfe470403a3ccbda) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
-| 対象            | ファイル数 | 比較ツール | 比較ツールの中央値 | Vize 1T | Vize max | 速度比                                             |
-| --------------- | ---------- | ---------- | ------------------ | ------- | -------- | -------------------------------------------------- |
-| 型検査          | 500        | vue-tsc    | 7.20s              | 626.6ms | 498.5ms  | 診断結果が不一致のため比較不可 (450 vs 0 件の診断) |
-| 巨大 SFC 型検査 | 1          | vue-tsc    | 2.75s              | 422.6ms | 429.1ms  | **6.4x**                                           |
-
-**Type check: 診断結果が不一致のため比較不可.** 以下は診断数 / 終了コードです。同じエンジン内でも診断結果が異なるため、時間は観測値として残し、速度比やエンジン内順位は掲載しません。エラー注入テストの成功は同等の検査を保証しません。
-
-vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+check): 450 / 1; Vize check (1T): 0 / 0; Vize check (max): 0 / 0; Vize check (--checkers 4): 0 / 0; Vize check (--checkers 8): 0 / 0; Vize check (--checkers 16): 0 / 0; Vize check (--checkers 32): 0 / 0; tsc + Vize mapper: 0 / 0; tsc + Vize mapper (--checkers 4): 0 / 0; tsc + Vize mapper (--checkers 8): 0 / 0; tsc + Vize mapper (--checkers 16): 0 / 0; tsc + Vize mapper (--checkers 32): 0 / 0; tsc + Vue mapper: 450 / 2; tsc + Vue mapper (--checkers 4): 450 / 2; tsc + Vue mapper (--checkers 8): 450 / 2; tsc + Vue mapper (--checkers 16): 450 / 2; tsc + Vue mapper (--checkers 32): 450 / 2; tsrs + Vize mapper: 0 / 0; tsrs + Vize mapper (--fast): 0 / 0; tsrs + Vue mapper: 450 / 2; tsrs + Vue mapper (--fast): 450 / 2.
+| 対象            | ファイル数 | 比較ツール | 比較ツールの中央値 | Vize 1T | Vize max | 速度比    |
+| --------------- | ---------- | ---------- | ------------------ | ------- | -------- | --------- |
+| 型検査          | 15,000     | vue-tsc    | 259.76s            | 12.56s  | 7.26s    | **35.8x** |
+| 巨大 SFC 型検査 | 1          | vue-tsc    | 2.83s              | 426.0ms | 424.1ms  | **6.7x**  |
 
 型検査の速度比は、Vue プロジェクトが実際に使っている型チェッカー vue-tsc との比較です。vue-tsc は JavaScript 版 TypeScript コンパイラを、Vize はネイティブ tsgo を動かすため、この倍率にはツールチェーン全体の差が含まれ、Vue レイヤ単体の差ではありません。Vue レイヤだけを見たい場合は、詳細スナップショットのエンジンクラス別の表で同一エンジン同士の順位を比較してください。各計測で診断処理の検証を通過していますが、ツール間で診断の対応範囲は異なります。精度の同等性や、過去の Vize からの性能改善を示す倍率ではありません。検証を通過しなかった比較ツールには、時間や順位を掲載しません。
 
@@ -278,25 +383,31 @@ README と全言語のページは、同じコミット済み成果物から生�
 
 | ランナー                                 | 計測日時                 | 計測回数 | ウォームアップ |
 | ---------------------------------------- | ------------------------ | -------- | -------------- |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-02T06:51:16.091Z | 3        | 1              |
+| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-07T11:12:50.137Z | 5        | 1              |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47804899213) · [f69a5d5a14e2](https://github.com/ubugeeei-prod/vize/commit/f69a5d5a14e232e424ed53f7dfe470403a3ccbda) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
-ファイル数: **1,000**.
+ファイル数: **5,000**.
 
 |                                                       | @vitejs/plugin-vue | @vizejs/vite-plugin | 速度比   |
 | ----------------------------------------------------- | ------------------ | ------------------- | -------- |
-| Vite ビルド                                           | 1.27s              | 473.3ms             | **2.7x** |
-| Vite dev: サーバー起動                                | 115.4ms            | 101.6ms             | 1.1x     |
-| Vite dev: 初回ロード (client)                         | 879.4ms            | 438.2ms             | 2.0x     |
-| Vite dev: 初回ロード (ssr)                            | 619.1ms            | 317.4ms             | 2.0x     |
-| Vite dev: コンポーネント編集の HMR フック             | 6.5ms              | 33.3ms              | 0.20x    |
-| Vite dev: コンポーネント編集後の再配信 (client + ssr) | 4.3ms              | 2.7ms               | 1.6x     |
-| Vite dev: 共有型編集の HMR フック                     | 3.5ms              | 26.0ms              | 0.14x    |
-| Vite dev: 共有型編集後の再配信 (client + ssr)         | 977.7ms            | 444.9ms             | 2.2x     |
+| Vite ビルド                                           | 6.79s              | 3.16s               | **2.1x** |
+| Vite dev: サーバー起動                                | 98.9ms             | 110.8ms             | 0.89x    |
+| Vite dev: 初回ロード (client)                         | 893.4ms            | 466.4ms             | 1.9x     |
+| Vite dev: 初回ロード (ssr)                            | 609.6ms            | 317.7ms             | 1.9x     |
+| Vite dev: コンポーネント編集の HMR フック             | 6.3ms              | 24.3ms              | 0.26x    |
+| Vite dev: コンポーネント編集後の再配信 (client + ssr) | 4.1ms              | 2.4ms               | 1.7x     |
+| Vite dev: 共有型編集の HMR フック                     | 3.5ms              | 25.5ms              | 0.14x    |
+| Vite dev: 共有型編集後の再配信 (client + ssr)         | 997.6ms            | 447.2ms             | 2.2x     |
 
 [詳しい計測方法と検証結果](./performance-blacksmith.md)
 
 <!-- benchmark:vite:end -->
 
 それまでここに掲載していた `957ms` / `479ms` / `2.0x` は、#3392 以前の `tools/benchmarks/scripts/vite.ts` によるものでした。このハーネスは、ウォームアップが残した永続プリコンパイルキャッシュ付きの Vize と、ゼロからコンパイルする `@vitejs/plugin-vue` を比較していました。現在このハーネスは実行マシン上でコールドとウォームを別々に報告するため、その出力はローカルな診断値であり、公開できる速度比ではありません。`vp run --workspace-root bench:vite` は変更前後の自己比較に使ってください。
+
+<!-- benchmark:directory-layouts:start -->
+
+[Linux ディレクトリの物理配置](./linux-directory-layouts.md)では、同じファイル群が124〜132 KiBに分かれた3キャンペーンの全結果、改善が出なかった配置、密な探索の増加、通常 CLI と libc の対照を公開しています。
+
+<!-- benchmark:directory-layouts:end -->

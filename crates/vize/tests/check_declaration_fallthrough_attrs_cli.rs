@@ -8,6 +8,8 @@ use std::{
 };
 use vize_l0::String;
 
+mod process;
+
 const CONFIG: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../tests/_fixtures/differential/typechecker/declaration-fallthrough-attrs-11454/tsconfig.json.txt"
@@ -58,7 +60,14 @@ fn link_provider(project: &Path) {
 type Case<'a> = (&'a str, &'a str, String, &'a str, Vec<(u32, u32, u32)>);
 
 /// `(line, column, code)` of each vue-tsc diagnostic in the consumer.
-fn consume(corsa: &Path, foo: &str, probe: &str, config: &str) -> Vec<(u32, u32, u32)> {
+fn consume(
+    evidence: &process::Evidence,
+    id: &str,
+    corsa: &Path,
+    foo: &str,
+    probe: &str,
+    config: &str,
+) -> Vec<(u32, u32, u32)> {
     let dir = tempfile::Builder::new()
         .prefix("declaration-fallthrough-11454-")
         .tempdir()
@@ -83,12 +92,16 @@ fn consume(corsa: &Path, foo: &str, probe: &str, config: &str) -> Vec<(u32, u32,
             link_provider(project);
         }
     }
-    let emitted = Command::new(env!("CARGO_BIN_EXE_vize"))
-        .current_dir(&producer)
-        .env("CORSA_PATH", corsa)
-        .args(["check", "--declaration", "--declaration-dir", "../out"])
-        .arg("src/Foo.vue")
-        .output()
+    let emitted = evidence
+        .capture(
+            id,
+            "declaration",
+            Command::new(env!("CARGO_BIN_EXE_vize"))
+                .current_dir(&producer)
+                .env("CORSA_PATH", corsa)
+                .args(["check", "--declaration", "--declaration-dir", "../out"])
+                .arg("src/Foo.vue"),
+        )
         .unwrap();
     assert!(
         emitted.status.success(),
@@ -103,11 +116,15 @@ fn consume(corsa: &Path, foo: &str, probe: &str, config: &str) -> Vec<(u32, u32,
         )
         .unwrap();
     }
-    let checked = Command::new("node")
-        .current_dir(&consumer)
-        .arg(root().join("tests/node_modules/vue-tsc/bin/vue-tsc.js"))
-        .args(["--noEmit", "-p", "tsconfig.json", "--pretty", "false"])
-        .output()
+    let checked = evidence
+        .capture(
+            id,
+            "consumer",
+            Command::new("node")
+                .current_dir(&consumer)
+                .arg(root().join("tests/node_modules/vue-tsc/bin/vue-tsc.js"))
+                .args(["--noEmit", "-p", "tsconfig.json", "--pretty", "false"]),
+        )
         .unwrap();
     let stdout = std::str::from_utf8(&checked.stdout).unwrap();
     let sites: Vec<(u32, u32, u32)> = stdout
@@ -138,6 +155,7 @@ fn emitted_declarations_accept_fallthrough_attributes_in_vue_tsc_templates() {
     };
     let vue_tsc = root().join("tests/node_modules/vue-tsc/bin/vue-tsc.js");
     assert!(vue_tsc.is_file(), "vue-tsc provider required");
+    let evidence = process::Evidence::new().unwrap();
     let two = FOO.replace("bar: number", "bar: number; baz: number");
     let two_without_emits = two.replace("defineEmits<{ change: [] }>();\n", "");
     let emit_only = FOO.replace("defineProps<{ bar: number }>();\n", "");
@@ -231,6 +249,10 @@ fn emitted_declarations_accept_fallthrough_attributes_in_vue_tsc_templates() {
         ),
     ];
     for (id, foo, probe, config, expected) in cases {
-        assert_eq!(consume(&corsa, foo, &probe, config), expected, "{id}");
+        assert_eq!(
+            consume(&evidence, id, &corsa, foo, &probe, config),
+            expected,
+            "{id}"
+        );
     }
 }

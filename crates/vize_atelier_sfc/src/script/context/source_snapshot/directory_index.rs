@@ -9,12 +9,14 @@
 //! On Linux, `realpath(dir/name)` is `realpath(dir)/name` whenever `name` is
 //! no link, since glibc keeps every spelled name. What `lstat` reports
 //! therefore answers a candidate (a request's snapshot asks it of an
-//! `O_PATH | O_NOFOLLOW` handle it holds for the file's read). A request's
-//! snapshot lists a directory only once it has answered four probes: an
-//! editor's lone transform probes a directory two or three times. Other
-//! snapshots, and every snapshot on macOS (which respells names in their
-//! on-disk case) and Windows (which canonicalizes through a handle), list a
-//! directory's regular files on its first probe.
+//! `O_PATH | O_NOFOLLOW` handle it holds for the file's read). A Linux
+//! snapshot lists a directory only once it has answered four probes: a
+//! short-lived type world often probes only its own root, and an editor's
+//! lone transform probes a directory two or three times. Every snapshot on
+//! macOS (which respells names in their on-disk case) and Windows (which
+//! canonicalizes through a handle) lists a directory's regular files on its
+//! first probe. Linux gives directories with a large metadata size 64 probes
+//! before listing; size is a cost hint, never an entry count or file oracle.
 
 use std::ffi::{OsStr, OsString};
 use std::path::{Path, PathBuf};
@@ -28,11 +30,19 @@ use super::TypeSourceSnapshot;
 /// file is cheaper than reading a large package store to answer it.
 const MAX_INDEXED_ENTRIES: usize = 4096;
 
-/// Probes a request's snapshot answers in a directory with one `O_PATH` open
+/// Probes a Linux snapshot answers with `lstat` or one held `O_PATH` open
 /// each before it lists the directory: a listing costs an open, a `fstat`,
 /// two `getdents64` and a close.
 #[cfg(target_os = "linux")]
 const PROBES_BEFORE_LISTING: u32 = 4;
+
+/// Linux directory sizes are only a cost hint: long names and deleted entries
+/// can leave a large directory with few files. Give costly listings more
+/// probes to amortize, rather than permanently disabling their index.
+#[cfg(target_os = "linux")]
+const LARGE_DIRECTORY_BYTES: u64 = 128 * 1024;
+#[cfg(target_os = "linux")]
+const PROBES_BEFORE_LARGE_LISTING: u32 = 64;
 
 /// A directory spelling as this snapshot first resolved it.
 #[derive(Debug, Default)]
@@ -82,27 +92,31 @@ impl ProbedDirectory {
         Some(files)
     }
 
-    /// The listing, once this directory has earned one: a request's snapshot
-    /// defers it, any other snapshot lists on the first probe.
-    fn files(
-        &self,
-        snapshot: &TypeSourceSnapshot,
-        canonical: &Path,
-    ) -> Option<&FxHashSet<OsString>> {
+    /// The listing, once this directory has earned one. Linux can answer a
+    /// few probes without enumerating unrelated files in the directory.
+    fn files(&self, canonical: &Path) -> Option<&FxHashSet<OsString>> {
         if let Some(files) = self.files.get() {
             return files.as_ref();
         }
         #[cfg(target_os = "linux")]
-        if snapshot.held.enabled()
-            && self
-                .probes
-                .fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-                < PROBES_BEFORE_LISTING
         {
-            return None;
+            let probes = self
+                .probes
+                .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            if probes < PROBES_BEFORE_LISTING {
+                return None;
+            }
+            // Only the fifth caller checks the size. A small directory
+            // initializes `files` immediately; while that caller works,
+            // later callers can answer directly without waiting for it.
+            if probes < PROBES_BEFORE_LARGE_LISTING
+                && (probes != PROBES_BEFORE_LISTING
+                    || std::fs::metadata(canonical)
+                        .is_ok_and(|metadata| metadata.len() >= LARGE_DIRECTORY_BYTES))
+            {
+                return None;
+            }
         }
-        #[cfg(not(target_os = "linux"))]
-        let _ = snapshot;
         self.files.get_or_init(|| Self::list(canonical)).as_ref()
     }
 
@@ -110,7 +124,7 @@ impl ProbedDirectory {
     /// probed again, so files created after the listing still resolve.
     fn probe(&self, snapshot: &TypeSourceSnapshot, canonical: &Path, name: &OsStr) -> Probe {
         if self
-            .files(snapshot, canonical)
+            .files(canonical)
             .is_some_and(|files| files.contains(name))
         {
             return Probe::Found(canonical.join(name));
@@ -207,3 +221,6 @@ impl TypeSourceSnapshot {
         ))
     }
 }
+
+#[cfg(all(test, target_os = "linux"))]
+mod large_directory_tests;
