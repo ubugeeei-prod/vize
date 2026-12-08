@@ -83,13 +83,20 @@ fn captured_and_uncaptured_style_bind_queries_keep_exact_authored_answers() {
             let (projection, _, _) = super::StyleBindProjection::open(&ctx, &bridge)
                 .await
                 .unwrap_or_else(|| panic!("style projection for {name}"));
+            let scopes = projection
+                .document
+                .virtual_result
+                .code
+                .lines()
+                .filter(|line| line.ends_with("(function __template() {"))
+                .collect::<Vec<_>>();
             assert_eq!(
-                projection
-                    .document
-                    .virtual_result
-                    .code
-                    .contains("const __vize_template ="),
-                captured,
+                scopes,
+                [if captured {
+                    "  const __vize_template = (function __template() {"
+                } else {
+                    "  ;(function __template() {"
+                }],
                 "{name} must exercise its intended template shape"
             );
             projection.close(&bridge).await;
