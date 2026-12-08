@@ -1,10 +1,4 @@
 //! Real checker answers must survive both canonical template scope shapes.
-#![expect(
-    clippy::expect_used,
-    clippy::panic,
-    reason = "tests assert exact authored answers"
-)]
-
 use std::{fs, sync::Arc};
 
 use tower_lsp::lsp_types::{GotoDefinitionResponse, Location, Range, Url};
