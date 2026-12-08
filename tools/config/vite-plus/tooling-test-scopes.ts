@@ -162,6 +162,7 @@ export const toolingTestScopes = [
       "tests/tooling/canon-directive-contracts.test.ts",
       "tests/tooling/canon-event-ownership.test.ts",
       "tests/tooling/canon-generic-fallthrough-roots.test.ts",
+      "tests/tooling/canon-generic-model-writeback.test.ts",
       "tests/tooling/canon-generic-public-contracts.test.ts",
       "tests/tooling/canon-global-ref-admission.test.ts",
       "tests/tooling/canon-pattern-reference.test.ts",

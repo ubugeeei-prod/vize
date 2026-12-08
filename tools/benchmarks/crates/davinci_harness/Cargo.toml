@@ -28,7 +28,7 @@ thiserror = { workspace = true }
 libc = { workspace = true }
 
 [target.'cfg(all(target_os = "linux", target_arch = "x86_64"))'.dependencies]
-valgrind-requests = { version = "=1.2.0", optional = true, default-features = false, features = [
+valgrind-requests = { version = "1.2.0", optional = true, default-features = false, features = [
   "act",
 ] }
 stacker = { workspace = true, optional = true }

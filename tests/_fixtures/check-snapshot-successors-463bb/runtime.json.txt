@@ -1,0 +1,140 @@
+{
+  "source": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c",
+  "observer": "84d08da100dcb14d40bf59a55b6cb350b4e6749d",
+  "node": {
+    "version": "v24.14.0",
+    "execPath": "/home/runner/.vite-plus/js_runtime/node/24.14.0/bin/node",
+    "versions": {
+      "node": "24.14.0",
+      "acorn": "8.15.0",
+      "ada": "3.4.2",
+      "amaro": "1.1.7",
+      "ares": "1.34.6",
+      "brotli": "1.2.0",
+      "cldr": "48.0",
+      "icu": "78.2",
+      "llhttp": "9.3.0",
+      "merve": "1.0.0",
+      "modules": "137",
+      "napi": "10",
+      "nbytes": "0.1.1",
+      "ncrypto": "0.0.1",
+      "nghttp2": "1.68.0",
+      "openssl": "3.5.5",
+      "simdjson": "4.2.4",
+      "simdutf": "6.4.0",
+      "sqlite": "3.51.2",
+      "tz": "2025c",
+      "undici": "7.21.0",
+      "unicode": "17.0",
+      "uv": "1.51.0",
+      "uvwasi": "0.0.23",
+      "v8": "13.6.233.17-node.41",
+      "zlib": "1.3.1-e00f703",
+      "zstd": "1.5.7"
+    }
+  },
+  "binary": {
+    "path": "/home/runner/_work/vize/vize/target/ci/vize",
+    "realPath": "/home/runner/_work/vize/vize/target/ci/vize",
+    "bytes": 319198933,
+    "sha256": "98c2c42ae5c33737708c12fc5878e3d1dc0464314bacfaf01713a18eb4976211"
+  },
+  "receipt": {
+    "schema": "vize.differential.build",
+    "version": 1,
+    "recipe": "cargo build --profile ci -p vize --features legacy",
+    "sourceRevision": "84d08da100dcb14d40bf59a55b6cb350b4e6749d",
+    "binaryPath": "target/ci/vize",
+    "binarySha256": "98c2c42ae5c33737708c12fc5878e3d1dc0464314bacfaf01713a18eb4976211",
+    "cliVersion": "vize 0.474.0-dev"
+  },
+  "corsa": {
+    "path": "/home/runner/_work/vize/vize/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+    "realPath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+    "bytes": 24101026,
+    "sha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4"
+  },
+  "snapshotCorsa": {
+    "path": "/home/runner/_work/vize/vize/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+    "realPath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+    "bytes": 24101026,
+    "sha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4"
+  },
+  "packages": [
+    {
+      "specifier": "typescript",
+      "entrySpecifier": "typescript",
+      "name": "typescript",
+      "version": "6.0.3",
+      "package": {
+        "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/package.json",
+        "realPath": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/package.json",
+        "bytes": 3527,
+        "sha256": "9332e97c30d3e53ed54910b89207ed657fb444066484df6e5b6965bf130865e9"
+      },
+      "entry": {
+        "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.js",
+        "realPath": "/home/runner/_work/vize/vize/node_modules/.pnpm/typescript@6.0.3/node_modules/typescript/lib/typescript.js",
+        "bytes": 9144216,
+        "sha256": "569177652966bd528c319171c7dd22860dbf72bde116cbc4f644f1d02bb12e39"
+      }
+    },
+    {
+      "specifier": "vue",
+      "entrySpecifier": "vue",
+      "name": "vue",
+      "version": "3.6.0-beta.10",
+      "package": {
+        "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue@3.6.0-beta.10_typescript@6.0.3/node_modules/vue/package.json",
+        "realPath": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue@3.6.0-beta.10_typescript@6.0.3/node_modules/vue/package.json",
+        "bytes": 2881,
+        "sha256": "cee6c3f39c78ad85415fa0afbfd19fd3f9fdee0f04d92f1d33ce1fcc3ad757b9"
+      },
+      "entry": {
+        "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue@3.6.0-beta.10_typescript@6.0.3/node_modules/vue/index.js",
+        "realPath": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue@3.6.0-beta.10_typescript@6.0.3/node_modules/vue/index.js",
+        "bytes": 171,
+        "sha256": "a5287f6056bc5c2c569d318063ee043f55a0d323fa7262f64456d58fd574f928"
+      }
+    },
+    {
+      "specifier": "@vue/compiler-sfc",
+      "entrySpecifier": "@vue/compiler-sfc",
+      "name": "@vue/compiler-sfc",
+      "version": "3.6.0-beta.10",
+      "package": {
+        "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+compiler-sfc@3.6.0-beta.10/node_modules/@vue/compiler-sfc/package.json",
+        "realPath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+compiler-sfc@3.6.0-beta.10/node_modules/@vue/compiler-sfc/package.json",
+        "bytes": 1787,
+        "sha256": "b66e77d0cefb3364b2e8fb68178f8ee7a23f99607d1fa0996da6ef0fcfc3eb11"
+      },
+      "entry": {
+        "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+compiler-sfc@3.6.0-beta.10/node_modules/@vue/compiler-sfc/dist/compiler-sfc.cjs.js",
+        "realPath": "/home/runner/_work/vize/vize/node_modules/.pnpm/@vue+compiler-sfc@3.6.0-beta.10/node_modules/@vue/compiler-sfc/dist/compiler-sfc.cjs.js",
+        "bytes": 592576,
+        "sha256": "131cae84341c63aeb3c10dcdc2401a7bfd299adff8ef64bf5fcc1d734fed1cce"
+      }
+    },
+    {
+      "specifier": "vue-sfc-compiler-2-6",
+      "entrySpecifier": "vue-sfc-compiler-2-6/build",
+      "name": "vue-template-compiler",
+      "version": "2.6.14",
+      "package": {
+        "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-template-compiler@2.6.14/node_modules/vue-template-compiler/package.json",
+        "realPath": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-template-compiler@2.6.14/node_modules/vue-template-compiler/package.json",
+        "bytes": 709,
+        "sha256": "4239b6a3f2c693d405fe33499c7761ba5f4fa4686eac24a1599e8aa6100e0342"
+      },
+      "entry": {
+        "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-template-compiler@2.6.14/node_modules/vue-template-compiler/build.js",
+        "realPath": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-template-compiler@2.6.14/node_modules/vue-template-compiler/build.js",
+        "bytes": 145300,
+        "sha256": "c3513f4d8564444f8b4b5ce4039ccf08c3026bae302fa1a7441b61020e4c4f5e"
+      }
+    }
+  ],
+  "workspaceVueVersion": "3.6.0-beta.10",
+  "qualificationCredit": false
+}

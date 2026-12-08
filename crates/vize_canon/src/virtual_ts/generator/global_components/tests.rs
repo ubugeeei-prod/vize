@@ -185,9 +185,10 @@ fn dynamic_component_constructor_union_keeps_props_checks() {
     assert_eq!(checked.mapping, default.mapping);
     assert_eq!(
         occurrence_count(&checked.code, "typeof __vize_dynamic_is_"),
-        5
+        11
     );
-    assert_eq!(occurrence_count(&checked.code, "'wrong'"), 3);
+    // The bound whole-props check adds one inert copy of the literal.
+    assert_eq!(occurrence_count(&checked.code, "'wrong'"), 4);
 }
 
 #[test]

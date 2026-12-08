@@ -48,6 +48,8 @@ fn inverse(path: &str, current: &[u8]) -> Option<Vec<u8>> {
 }
 
 pub(super) fn before_cross_spawn_security(path: &str, current: &[u8]) -> Option<Vec<u8>> {
+    let successor = before_forge_private_key_security(path, current);
+    let current = successor.as_deref().unwrap_or(current);
     let (after, before) = identities(path)?;
     if support::hash(current) != after {
         return None;
@@ -59,7 +61,7 @@ pub(super) fn before_cross_spawn_security(path: &str, current: &[u8]) -> Option<
 #[test]
 fn exact_security_update_preserves_both_complete_historical_dependency_owners() {
     for path in ["pnpm-lock.yaml", "pnpm-workspace.yaml"] {
-        let current = std::fs::read(support::repository().join(path)).unwrap();
+        let current = std::fs::read(support::dependency_owner(path)).unwrap();
         let (_, before) = identities(path).unwrap();
         let original = before_cross_spawn_security(path, &current).unwrap();
         assert_eq!(support::hash(&original), before);
@@ -86,7 +88,7 @@ fn exact_security_update_preserves_both_complete_historical_dependency_owners() 
 #[test]
 fn changed_leaf_counts_integrity_and_source_boundaries_cannot_create_history() {
     let path = "pnpm-lock.yaml";
-    let current = std::fs::read(support::repository().join(path)).unwrap();
+    let current = std::fs::read(support::dependency_owner(path)).unwrap();
     let text = std::str::from_utf8(&current).unwrap();
     for (after, changed) in [
         ("cross-spawn@>=7.0.0 <7.1.1: 7.1.1", "cross-spawn: 7.1.1"),
@@ -105,4 +107,85 @@ fn changed_leaf_counts_integrity_and_source_boundaries_cannot_create_history() {
     assert!(before_cross_spawn_security(path, changed.as_bytes()).is_none());
     assert!(inverse("foreign", &current).is_none());
     assert!(inverse(path, &[0xff]).is_none());
+}
+
+// Forge's separate installed-source and real consumer laws grant current-graph
+// acceptance. This inverse preserves history only and changes no older digest.
+fn inverse_forge(path: &str, current: &[u8]) -> Option<Vec<u8>> {
+    let mut text = std::str::from_utf8(current).ok()?.to_owned();
+    let edits = match path {
+        "pnpm-lock.yaml" => vec![
+            ("  node-forge: 1.4.4\n", "  node-forge: 1.4.3\n", 2),
+            ("  node-forge@1.4.4:", "  node-forge@1.4.3:", 2),
+            (
+                "sha512-T6VRRpF3+czIGcXW/LOeoD7Ej28d8CF1UMEAbJyJRUtYMvyXAgxUPW2kbUibumvV9LiUQAznJOFyeYclzSJMMg==",
+                "sha512-P6wzfh6t70avmV8FrVEAd/36sOPJQ+hkaJVX1Laap9J/77m7M0eyozDvc8SwnDf4P7MP94gwbAAo0rg3YVXT+g==",
+                1,
+            ),
+        ],
+        "pnpm-workspace.yaml" => {
+            vec![("  node-forge: \"1.4.4\"\n", "  node-forge: \"1.4.3\"\n", 1)]
+        }
+        _ => return None,
+    };
+    for (after, before, count) in edits {
+        if text.matches(after).count() != count {
+            return None;
+        }
+        text = text.replace(after, before);
+    }
+    Some(text.into_bytes())
+}
+
+fn before_forge_private_key_security(path: &str, current: &[u8]) -> Option<Vec<u8>> {
+    let after = match path {
+        "pnpm-lock.yaml" => "fe1740be58a6a1905d462a6633ab7fec67a7f76defc7a40e4348fd0879f6b36b",
+        "pnpm-workspace.yaml" => "6ecbb26bd8806e89d0dc8e72586cbb1de04261978c0710ad9da9bb1dfd078cb6",
+        _ => return None,
+    };
+    if support::hash(current) != after {
+        return None;
+    }
+    let previous = inverse_forge(path, current)?;
+    (support::hash(&previous) == identities(path)?.0).then_some(previous)
+}
+
+#[test]
+fn exact_forge_security_update_preserves_every_older_dependency_byte() {
+    for path in ["pnpm-lock.yaml", "pnpm-workspace.yaml"] {
+        let current = std::fs::read(support::dependency_owner(path)).unwrap();
+        let previous = before_forge_private_key_security(path, &current).unwrap();
+        assert_eq!(support::hash(&previous), identities(path).unwrap().0);
+        assert_eq!(
+            before_cross_spawn_security(path, &current),
+            before_cross_spawn_security(path, &previous)
+        );
+        assert!(before_forge_private_key_security(path, &previous).is_none());
+        assert!(before_forge_private_key_security("foreign", &current).is_none());
+        for leaf in if path == "pnpm-lock.yaml" {
+            vec![
+                "  node-forge: 1.4.4\n",
+                "  node-forge@1.4.4:",
+                "sha512-T6VRRpF3+czIGcXW/LOeoD7Ej28d8CF1UMEAbJyJRUtYMvyXAgxUPW2kbUibumvV9LiUQAznJOFyeYclzSJMMg==",
+            ]
+        } else {
+            vec!["  node-forge: \"1.4.4\"\n"]
+        } {
+            let text = std::str::from_utf8(&current).unwrap();
+            for changed in [
+                text.replacen(leaf, "", 1),
+                text.replacen(leaf, &leaf.repeat(2), 1),
+            ] {
+                assert!(inverse_forge(path, changed.as_bytes()).is_none());
+                assert!(before_forge_private_key_security(path, changed.as_bytes()).is_none());
+            }
+        }
+        let changed = [current.as_slice(), b"\n"].concat();
+        assert!(inverse_forge(path, &changed).is_some());
+        assert!(before_forge_private_key_security(path, &changed).is_none());
+        let mut changed = current;
+        changed[0] ^= 1;
+        assert!(before_forge_private_key_security(path, &changed).is_none());
+        assert!(inverse_forge(path, &[0xff]).is_none());
+    }
 }

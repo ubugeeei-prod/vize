@@ -70,6 +70,9 @@ impl TailwindConfig {
 
     /// The CSS entry for the file at `filename`.
     pub(super) fn entry_for(&self, filename: &str) -> EntryLookup {
+        if matches!(self.entry, EntrySetting::Unset) {
+            return EntryLookup::Unset;
+        }
         let Ok(file) = std::path::absolute(filename) else {
             return EntryLookup::Unmatched;
         };

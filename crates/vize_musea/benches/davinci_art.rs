@@ -111,8 +111,9 @@ import Card from "./Card.vue";
 </style>
 "#;
 
-/// An inline `<art>` block in a real gallery component.
-const INLINE: &str = include_str!("../../../examples/vite-musea/src/components/MuseaBadge.vue");
+/// The allocation-qualified inline gallery input, independent of live examples.
+const INLINE: &str = include_str!("fixtures/inline-badge.vue.txt");
+const INLINE_EXPECTED: &[u8] = include_bytes!("fixtures/inline-badge.expected.json.txt");
 
 fn bench_case(criterion: &mut Criterion, id: &str, fixture: &str, source: &'static str) {
     bench_stage_with_metrics(criterion, id, fixture, |window| {
@@ -145,9 +146,19 @@ fn davinci_art(criterion: &mut Criterion) {
     bench_case(
         criterion,
         &cstr!("musea_parse_art_inline"),
-        "examples/vite-musea/src/components/MuseaBadge.vue",
+        "fixture:crates/vize_musea/benches/fixtures/inline-badge.vue.txt",
         INLINE,
     );
+    // Preserve every parsed field, including the explicit defineArt target.
+    // Run after all original windows so this cannot prewarm their state.
+    {
+        let allocator = Allocator::new();
+        let art = parse_art(&allocator, INLINE, ArtParseOptions::default())
+            .expect("the frozen inline fixture parses completely");
+        let actual = serde_json::to_vec(&art.into_owned())
+            .expect("the complete owned descriptor serializes");
+        assert_eq!(actual.as_slice(), INLINE_EXPECTED);
+    }
 }
 
 criterion_group!(davinci_art_group, davinci_art);

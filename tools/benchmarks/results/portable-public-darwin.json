@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "kind": "portable-public-release",
-  "generatedAt": "2026-12-02T06:57:24.292Z",
-  "release": "0.830.0",
+  "generatedAt": "2026-12-07T04:48:17.612Z",
+  "release": "0.857.0",
   "versions": {
-    "@vizejs/native": "0.830.0",
-    "@vizejs/vite-plugin": "0.830.0",
+    "@vizejs/native": "0.857.0",
+    "@vizejs/vite-plugin": "0.857.0",
     "@vitejs/plugin-vue": "6.0.10",
     "vite": "8.0.0",
     "vue": "3.5.46",
     "typescript": "6.0.3"
   },
   "commit": {
-    "sha": "70da12bb7dab271730fe5bc73c29bcc37d0edbc7",
-    "runUrl": "https://github.com/ubugeeei-prod/vize/actions/runs/46828422000"
+    "sha": "65fe556597cd4335c6e915e5daa1b80f52632edf",
+    "runUrl": "https://github.com/ubugeeei-prod/vize/actions/runs/47751565763"
   },
   "runner": {
     "label": "blacksmith-12vcpu-macos-15",
@@ -29,7 +29,7 @@
     "components": 1000,
     "barrelModules": 200
   },
-  "packageLockSha256": "eda026de5cfabf5c0517910fb13122da88f1dfe790d7fe2b1b25c5816d2c2e20",
+  "packageLockSha256": "7793e1277fcfe5da4617b0b14f68a2955ddd88182080766d7b9eb1ac73d4af54",
   "surfaces": [
     {
       "id": "compile",
@@ -43,19 +43,19 @@
         {
           "id": "vite-plugin-vue",
           "label": "@vue/compiler-sfc (1T)",
-          "runs": [41.685874999999214, 42.716082999999344, 39.035750000002736],
-          "medianMs": 41.686,
+          "runs": [42.43499999999767, 41.480083000002196, 40.032124999997905],
+          "medianMs": 41.48,
           "throughput": "n/a"
         },
         {
           "id": "vize-vite-plugin",
           "label": "@vizejs/native (1T)",
-          "runs": [17.098832999996375, 16.901582999998936, 16.749500000005355],
-          "medianMs": 16.902,
+          "runs": [17.59649999999965, 17.377416999996058, 17.131666999994195],
+          "medianMs": 17.377,
           "throughput": "n/a"
         }
       ],
-      "primarySpeedup": 2.466335344929594,
+      "primarySpeedup": 2.3870633596132818,
       "speedupBaselineId": "vite-plugin-vue",
       "speedupStatus": "ranked",
       "engineClassRanking": null
@@ -72,19 +72,19 @@
         {
           "id": "vite-plugin-vue",
           "label": "@vitejs/plugin-vue",
-          "runs": [205.67662500000006, 210.14454200000182, 204.03208399999858],
-          "medianMs": 205.677,
+          "runs": [208.2965839999997, 216.94962499999383, 201.41150000000198],
+          "medianMs": 208.297,
           "throughput": "n/a"
         },
         {
           "id": "vize-vite-plugin",
           "label": "@vizejs/vite-plugin",
-          "runs": [186.49458400000003, 173.40316699999676, 169.55250000000524],
-          "medianMs": 173.403,
+          "runs": [177.16133299999638, 175.9484999999986, 163.33550000000105],
+          "medianMs": 175.948,
           "throughput": "n/a"
         }
       ],
-      "primarySpeedup": 1.1861213473815333,
+      "primarySpeedup": 1.1838554572942004,
       "speedupBaselineId": "vite-plugin-vue",
       "speedupStatus": "ranked",
       "engineClassRanking": null
@@ -98,104 +98,104 @@
         {
           "id": "vite-plugin-vue",
           "label": "@vitejs/plugin-vue",
-          "medianMs": 62.195,
-          "runs": [68.24783300000001, 60.180082999999996, 62.195333999999995],
+          "medianMs": 61.081,
+          "runs": [61.081125, 60.30466600000001, 64.62541599999999],
           "throughput": "n/a",
           "devRuns": [
             {
-              "startMs": 68.24783300000001,
+              "startMs": 61.081125,
               "firstLoad": {
-                "clientMs": 604.942666,
-                "ssrMs": 380.2287919999999,
+                "clientMs": 602.877625,
+                "ssrMs": 413.5244170000001,
                 "componentUrl": "/src/components/Item0.vue"
               },
               "componentEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 1,
-                "hookMs": 0.6596660000000156,
-                "clientMs": 4.677750000000287,
-                "ssrMs": 5.200458000000253,
-                "servedMs": 9.87820800000054,
+                "hookMs": 0.677208999999948,
+                "clientMs": 5.014165999999932,
+                "ssrMs": 4.735999999999876,
+                "servedMs": 9.750165999999808,
                 "outputs": 1,
                 "clientCarrying": 1,
-                "ssrCarrying": 1,
-                "sawRestore": true
+                "ssrCarrying": 1
               },
               "typeEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 1,
-                "hookMs": 8.541667000000416,
-                "clientMs": 279.0884580000002,
-                "ssrMs": 329.00287500000013,
-                "servedMs": 608.0913330000003,
+                "hookMs": 9.769666999999572,
+                "clientMs": 285.4522909999996,
+                "ssrMs": 315.21791699999994,
+                "servedMs": 600.6702079999995,
                 "outputs": 1000,
                 "clientCarrying": 1000,
-                "ssrCarrying": 1000,
-                "sawRestore": true
+                "ssrCarrying": 1000
               }
             },
             {
-              "startMs": 60.180082999999996,
+              "startMs": 60.30466600000001,
               "firstLoad": {
-                "clientMs": 589.902791,
-                "ssrMs": 411.5589590000001,
+                "clientMs": 599.9985,
+                "ssrMs": 383.19108299999994,
                 "componentUrl": "/src/components/Item0.vue"
               },
               "componentEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 1,
-                "hookMs": 0.8454160000001139,
-                "clientMs": 6.638790999999856,
-                "ssrMs": 6.281416999999692,
-                "servedMs": 12.920207999999548,
+                "hookMs": 0.8409589999998843,
+                "clientMs": 4.7323749999995925,
+                "ssrMs": 4.872041999999965,
+                "servedMs": 9.604416999999557,
                 "outputs": 1,
                 "clientCarrying": 1,
-                "ssrCarrying": 1,
-                "sawRestore": true
+                "ssrCarrying": 1
               },
               "typeEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 1,
-                "hookMs": 11.080500000000029,
-                "clientMs": 315.2757080000001,
-                "ssrMs": 319.2305830000005,
-                "servedMs": 634.5062910000006,
+                "hookMs": 9.211959000000206,
+                "clientMs": 282.7323329999999,
+                "ssrMs": 312.4360829999996,
+                "servedMs": 595.1684159999995,
                 "outputs": 1000,
                 "clientCarrying": 1000,
-                "ssrCarrying": 1000,
-                "sawRestore": true
+                "ssrCarrying": 1000
               }
             },
             {
-              "startMs": 62.195333999999995,
+              "startMs": 64.62541599999999,
               "firstLoad": {
-                "clientMs": 625.617958,
-                "ssrMs": 376.50262499999997,
+                "clientMs": 629.91625,
+                "ssrMs": 381.63245800000004,
                 "componentUrl": "/src/components/Item0.vue"
               },
               "componentEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 1,
-                "hookMs": 0.6830419999998867,
-                "clientMs": 4.7099169999996775,
-                "ssrMs": 5.438582999999653,
-                "servedMs": 10.14849999999933,
+                "hookMs": 0.9952089999999316,
+                "clientMs": 5.358499999999822,
+                "ssrMs": 4.966292000000067,
+                "servedMs": 10.324791999999889,
                 "outputs": 1,
                 "clientCarrying": 1,
-                "ssrCarrying": 1,
-                "sawRestore": true
+                "ssrCarrying": 1
               },
               "typeEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 1,
-                "hookMs": 9.189792000000125,
-                "clientMs": 291.2706669999998,
-                "ssrMs": 316.57908300000054,
-                "servedMs": 607.8497500000003,
+                "hookMs": 9.288125000000036,
+                "clientMs": 289.3155829999996,
+                "ssrMs": 321.7613339999998,
+                "servedMs": 611.0769169999994,
                 "outputs": 1000,
                 "clientCarrying": 1000,
-                "ssrCarrying": 1000,
-                "sawRestore": true
+                "ssrCarrying": 1000
               }
             }
           ]
@@ -203,104 +203,104 @@
         {
           "id": "vize-vite-plugin",
           "label": "@vizejs/vite-plugin",
-          "medianMs": 67.029,
-          "runs": [67.029334, 64.26191700000001, 71.31475],
+          "medianMs": 68.23,
+          "runs": [68.229834, 68.34979200000001, 63.359708],
           "throughput": "n/a",
           "devRuns": [
             {
-              "startMs": 67.029334,
+              "startMs": 68.229834,
               "firstLoad": {
-                "clientMs": 387.208,
-                "ssrMs": 275.06125000000003,
+                "clientMs": 406.78308300000003,
+                "ssrMs": 276.057,
                 "componentUrl": "/src/components/Item0.vue?vue&vize"
               },
               "componentEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 3,
-                "hookMs": 4.178331999999955,
-                "clientMs": 3.4131670000001577,
-                "ssrMs": 2.532583999999588,
-                "servedMs": 5.9457509999997455,
+                "hookMs": 3.815458999999919,
+                "clientMs": 3.7857500000000073,
+                "ssrMs": 3.156666999999743,
+                "servedMs": 6.94241699999975,
                 "outputs": 1,
                 "clientCarrying": 1,
-                "ssrCarrying": 1,
-                "sawRestore": true
+                "ssrCarrying": 1
               },
               "typeEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 3,
-                "hookMs": 47.77370799999926,
-                "clientMs": 204.6954999999998,
-                "ssrMs": 220.3991670000005,
-                "servedMs": 425.0946670000003,
+                "hookMs": 49.02641699999958,
+                "clientMs": 199.8441669999993,
+                "ssrMs": 234.19354199999998,
+                "servedMs": 434.03770899999927,
                 "outputs": 1000,
                 "clientCarrying": 1000,
-                "ssrCarrying": 1000,
-                "sawRestore": true
+                "ssrCarrying": 1000
               }
             },
             {
-              "startMs": 64.26191700000001,
+              "startMs": 68.34979200000001,
               "firstLoad": {
-                "clientMs": 398.732792,
-                "ssrMs": 278.926917,
+                "clientMs": 397.33275,
+                "ssrMs": 275.39599999999996,
                 "componentUrl": "/src/components/Item0.vue?vue&vize"
               },
               "componentEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 3,
-                "hookMs": 3.9954999999999927,
-                "clientMs": 6.939750000000004,
-                "ssrMs": 3.5908330000002024,
-                "servedMs": 10.530583000000206,
+                "hookMs": 3.8360000000001264,
+                "clientMs": 3.0394169999999576,
+                "ssrMs": 2.4554999999995744,
+                "servedMs": 5.494916999999532,
                 "outputs": 1,
                 "clientCarrying": 1,
-                "ssrCarrying": 1,
-                "sawRestore": true
+                "ssrCarrying": 1
               },
               "typeEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 3,
-                "hookMs": 66.53054100000008,
-                "clientMs": 218.8003749999998,
-                "ssrMs": 232.76937500000076,
-                "servedMs": 451.56975000000057,
+                "hookMs": 49.747041999999965,
+                "clientMs": 187.51150000000052,
+                "ssrMs": 221.71212500000001,
+                "servedMs": 409.22362500000054,
                 "outputs": 1000,
                 "clientCarrying": 1000,
-                "ssrCarrying": 1000,
-                "sawRestore": true
+                "ssrCarrying": 1000
               }
             },
             {
-              "startMs": 71.31475,
+              "startMs": 63.359708,
               "firstLoad": {
-                "clientMs": 378.8915,
-                "ssrMs": 270.88400000000007,
+                "clientMs": 377.220583,
+                "ssrMs": 268.62729099999996,
                 "componentUrl": "/src/components/Item0.vue?vue&vize"
               },
               "componentEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 3,
-                "hookMs": 5.061707999999953,
-                "clientMs": 3.307209000000057,
-                "ssrMs": 2.765291000000161,
-                "servedMs": 6.072500000000218,
+                "hookMs": 4.32770800000003,
+                "clientMs": 3.3978329999999914,
+                "ssrMs": 2.6673329999998714,
+                "servedMs": 6.065165999999863,
                 "outputs": 1,
                 "clientCarrying": 1,
-                "ssrCarrying": 1,
-                "sawRestore": true
+                "ssrCarrying": 1
               },
               "typeEdit": {
                 "sawChange": true,
+                "sawRestore": true,
                 "hookCalls": 3,
-                "hookMs": 49.14200000000028,
-                "clientMs": 190.79733299999953,
-                "ssrMs": 223.60329199999978,
-                "servedMs": 414.4006249999993,
+                "hookMs": 47.63099999999986,
+                "clientMs": 197.99374999999964,
+                "ssrMs": 218.21658300000036,
+                "servedMs": 416.210333,
                 "outputs": 1000,
                 "clientCarrying": 1000,
-                "ssrCarrying": 1000,
-                "sawRestore": true
+                "ssrCarrying": 1000
               }
             }
           ]
@@ -309,7 +309,7 @@
       "baselineId": "vite-plugin-vue",
       "vizeSingleId": null,
       "vizeMaxId": "vize-vite-plugin",
-      "primarySpeedup": 0.9278819615390353,
+      "primarySpeedup": 0.89522204308955,
       "speedupBaselineId": "vite-plugin-vue",
       "speedupStatus": "ranked",
       "engineClassRanking": null
@@ -323,22 +323,22 @@
         {
           "id": "vite-plugin-vue",
           "label": "@vitejs/plugin-vue",
-          "medianMs": 604.943,
-          "runs": [604.942666, 589.902791, 625.617958],
+          "medianMs": 602.878,
+          "runs": [602.877625, 599.9985, 629.91625],
           "throughput": "n/a"
         },
         {
           "id": "vize-vite-plugin",
           "label": "@vizejs/vite-plugin",
-          "medianMs": 387.208,
-          "runs": [387.208, 398.732792, 378.8915],
+          "medianMs": 397.333,
+          "runs": [406.78308300000003, 397.33275, 377.220583],
           "throughput": "n/a"
         }
       ],
       "baselineId": "vite-plugin-vue",
       "vizeSingleId": null,
       "vizeMaxId": "vize-vite-plugin",
-      "primarySpeedup": 1.56232050990682,
+      "primarySpeedup": 1.5173116755970433,
       "speedupBaselineId": "vite-plugin-vue",
       "speedupStatus": "ranked",
       "engineClassRanking": null
@@ -352,22 +352,22 @@
         {
           "id": "vite-plugin-vue",
           "label": "@vitejs/plugin-vue",
-          "medianMs": 380.229,
-          "runs": [380.2287919999999, 411.5589590000001, 376.50262499999997],
+          "medianMs": 383.191,
+          "runs": [413.5244170000001, 383.19108299999994, 381.63245800000004],
           "throughput": "n/a"
         },
         {
           "id": "vize-vite-plugin",
           "label": "@vizejs/vite-plugin",
-          "medianMs": 275.061,
-          "runs": [275.06125000000003, 278.926917, 270.88400000000007],
+          "medianMs": 275.396,
+          "runs": [276.057, 275.39599999999996, 268.62729099999996],
           "throughput": "n/a"
         }
       ],
       "baselineId": "vite-plugin-vue",
       "vizeSingleId": null,
       "vizeMaxId": "vize-vite-plugin",
-      "primarySpeedup": 1.3823442799960737,
+      "primarySpeedup": 1.391418176008366,
       "speedupBaselineId": "vite-plugin-vue",
       "speedupStatus": "ranked",
       "engineClassRanking": null
@@ -381,22 +381,22 @@
         {
           "id": "vite-plugin-vue",
           "label": "@vitejs/plugin-vue",
-          "medianMs": 0.683,
-          "runs": [0.6596660000000156, 0.8454160000001139, 0.6830419999998867],
+          "medianMs": 0.841,
+          "runs": [0.677208999999948, 0.8409589999998843, 0.9952089999999316],
           "throughput": "n/a"
         },
         {
           "id": "vize-vite-plugin",
           "label": "@vizejs/vite-plugin",
-          "medianMs": 4.178,
-          "runs": [4.178331999999955, 3.9954999999999927, 5.061707999999953],
+          "medianMs": 3.836,
+          "runs": [3.815458999999919, 3.8360000000001264, 4.32770800000003],
           "throughput": "n/a"
         }
       ],
       "baselineId": "vite-plugin-vue",
       "vizeSingleId": null,
       "vizeMaxId": "vize-vite-plugin",
-      "primarySpeedup": 0.16347534705600766,
+      "primarySpeedup": 0.21923879040667363,
       "speedupBaselineId": "vite-plugin-vue",
       "speedupStatus": "ranked",
       "engineClassRanking": null
@@ -410,22 +410,22 @@
         {
           "id": "vite-plugin-vue",
           "label": "@vitejs/plugin-vue",
-          "medianMs": 10.148,
-          "runs": [9.87820800000054, 12.920207999999548, 10.14849999999933],
+          "medianMs": 9.75,
+          "runs": [9.750165999999808, 9.604416999999557, 10.324791999999889],
           "throughput": "n/a"
         },
         {
           "id": "vize-vite-plugin",
           "label": "@vizejs/vite-plugin",
-          "medianMs": 6.073,
-          "runs": [5.9457509999997455, 10.530583000000206, 6.072500000000218],
+          "medianMs": 6.065,
+          "runs": [6.94241699999975, 5.494916999999532, 6.065165999999863],
           "throughput": "n/a"
         }
       ],
       "baselineId": "vite-plugin-vue",
       "vizeSingleId": null,
       "vizeMaxId": "vize-vite-plugin",
-      "primarySpeedup": 1.6710027992754815,
+      "primarySpeedup": 1.6075845012366035,
       "speedupBaselineId": "vite-plugin-vue",
       "speedupStatus": "ranked",
       "engineClassRanking": null
@@ -439,22 +439,22 @@
         {
           "id": "vite-plugin-vue",
           "label": "@vitejs/plugin-vue",
-          "medianMs": 9.19,
-          "runs": [8.541667000000416, 11.080500000000029, 9.189792000000125],
+          "medianMs": 9.288,
+          "runs": [9.769666999999572, 9.211959000000206, 9.288125000000036],
           "throughput": "n/a"
         },
         {
           "id": "vize-vite-plugin",
           "label": "@vizejs/vite-plugin",
-          "medianMs": 49.142,
-          "runs": [47.77370799999926, 66.53054100000008, 49.14200000000028],
+          "medianMs": 49.026,
+          "runs": [49.02641699999958, 49.747041999999965, 47.63099999999986],
           "throughput": "n/a"
         }
       ],
       "baselineId": "vite-plugin-vue",
       "vizeSingleId": null,
       "vizeMaxId": "vize-vite-plugin",
-      "primarySpeedup": 0.1870090757396931,
+      "primarySpeedup": 0.18945049565536654,
       "speedupBaselineId": "vite-plugin-vue",
       "speedupStatus": "ranked",
       "engineClassRanking": null
@@ -468,15 +468,15 @@
         {
           "id": "vite-plugin-vue",
           "label": "@vitejs/plugin-vue",
-          "medianMs": 608.091,
-          "runs": [608.0913330000003, 634.5062910000006, 607.8497500000003],
+          "medianMs": 600.67,
+          "runs": [600.6702079999995, 595.1684159999995, 611.0769169999994],
           "throughput": "n/a"
         },
         {
           "id": "vize-vite-plugin",
           "label": "@vizejs/vite-plugin",
-          "medianMs": 425.095,
-          "runs": [425.0946670000003, 451.56975000000057, 414.4006249999993],
+          "medianMs": 416.21,
+          "runs": [434.03770899999927, 409.22362500000054, 416.210333],
           "throughput": "n/a"
         }
       ],
@@ -495,7 +495,7 @@
           "outputs": 1000
         }
       },
-      "primarySpeedup": 1.4304825980075042,
+      "primarySpeedup": 1.4431897359506018,
       "speedupBaselineId": "vite-plugin-vue",
       "speedupStatus": "ranked",
       "engineClassRanking": null
@@ -504,197 +504,197 @@
   "devRuns": {
     "vite-plugin-vue": [
       {
-        "startMs": 68.24783300000001,
+        "startMs": 61.081125,
         "firstLoad": {
-          "clientMs": 604.942666,
-          "ssrMs": 380.2287919999999,
+          "clientMs": 602.877625,
+          "ssrMs": 413.5244170000001,
           "componentUrl": "/src/components/Item0.vue"
         },
         "componentEdit": {
           "sawChange": true,
+          "sawRestore": true,
           "hookCalls": 1,
-          "hookMs": 0.6596660000000156,
-          "clientMs": 4.677750000000287,
-          "ssrMs": 5.200458000000253,
-          "servedMs": 9.87820800000054,
+          "hookMs": 0.677208999999948,
+          "clientMs": 5.014165999999932,
+          "ssrMs": 4.735999999999876,
+          "servedMs": 9.750165999999808,
           "outputs": 1,
           "clientCarrying": 1,
-          "ssrCarrying": 1,
-          "sawRestore": true
+          "ssrCarrying": 1
         },
         "typeEdit": {
           "sawChange": true,
+          "sawRestore": true,
           "hookCalls": 1,
-          "hookMs": 8.541667000000416,
-          "clientMs": 279.0884580000002,
-          "ssrMs": 329.00287500000013,
-          "servedMs": 608.0913330000003,
+          "hookMs": 9.769666999999572,
+          "clientMs": 285.4522909999996,
+          "ssrMs": 315.21791699999994,
+          "servedMs": 600.6702079999995,
           "outputs": 1000,
           "clientCarrying": 1000,
-          "ssrCarrying": 1000,
-          "sawRestore": true
+          "ssrCarrying": 1000
         }
       },
       {
-        "startMs": 60.180082999999996,
+        "startMs": 60.30466600000001,
         "firstLoad": {
-          "clientMs": 589.902791,
-          "ssrMs": 411.5589590000001,
+          "clientMs": 599.9985,
+          "ssrMs": 383.19108299999994,
           "componentUrl": "/src/components/Item0.vue"
         },
         "componentEdit": {
           "sawChange": true,
+          "sawRestore": true,
           "hookCalls": 1,
-          "hookMs": 0.8454160000001139,
-          "clientMs": 6.638790999999856,
-          "ssrMs": 6.281416999999692,
-          "servedMs": 12.920207999999548,
+          "hookMs": 0.8409589999998843,
+          "clientMs": 4.7323749999995925,
+          "ssrMs": 4.872041999999965,
+          "servedMs": 9.604416999999557,
           "outputs": 1,
           "clientCarrying": 1,
-          "ssrCarrying": 1,
-          "sawRestore": true
+          "ssrCarrying": 1
         },
         "typeEdit": {
           "sawChange": true,
+          "sawRestore": true,
           "hookCalls": 1,
-          "hookMs": 11.080500000000029,
-          "clientMs": 315.2757080000001,
-          "ssrMs": 319.2305830000005,
-          "servedMs": 634.5062910000006,
+          "hookMs": 9.211959000000206,
+          "clientMs": 282.7323329999999,
+          "ssrMs": 312.4360829999996,
+          "servedMs": 595.1684159999995,
           "outputs": 1000,
           "clientCarrying": 1000,
-          "ssrCarrying": 1000,
-          "sawRestore": true
+          "ssrCarrying": 1000
         }
       },
       {
-        "startMs": 62.195333999999995,
+        "startMs": 64.62541599999999,
         "firstLoad": {
-          "clientMs": 625.617958,
-          "ssrMs": 376.50262499999997,
+          "clientMs": 629.91625,
+          "ssrMs": 381.63245800000004,
           "componentUrl": "/src/components/Item0.vue"
         },
         "componentEdit": {
           "sawChange": true,
+          "sawRestore": true,
           "hookCalls": 1,
-          "hookMs": 0.6830419999998867,
-          "clientMs": 4.7099169999996775,
-          "ssrMs": 5.438582999999653,
-          "servedMs": 10.14849999999933,
+          "hookMs": 0.9952089999999316,
+          "clientMs": 5.358499999999822,
+          "ssrMs": 4.966292000000067,
+          "servedMs": 10.324791999999889,
           "outputs": 1,
           "clientCarrying": 1,
-          "ssrCarrying": 1,
-          "sawRestore": true
+          "ssrCarrying": 1
         },
         "typeEdit": {
           "sawChange": true,
+          "sawRestore": true,
           "hookCalls": 1,
-          "hookMs": 9.189792000000125,
-          "clientMs": 291.2706669999998,
-          "ssrMs": 316.57908300000054,
-          "servedMs": 607.8497500000003,
+          "hookMs": 9.288125000000036,
+          "clientMs": 289.3155829999996,
+          "ssrMs": 321.7613339999998,
+          "servedMs": 611.0769169999994,
           "outputs": 1000,
           "clientCarrying": 1000,
-          "ssrCarrying": 1000,
-          "sawRestore": true
+          "ssrCarrying": 1000
         }
       }
     ],
     "vize-vite-plugin": [
       {
-        "startMs": 67.029334,
+        "startMs": 68.229834,
         "firstLoad": {
-          "clientMs": 387.208,
-          "ssrMs": 275.06125000000003,
+          "clientMs": 406.78308300000003,
+          "ssrMs": 276.057,
           "componentUrl": "/src/components/Item0.vue?vue&vize"
         },
         "componentEdit": {
           "sawChange": true,
+          "sawRestore": true,
           "hookCalls": 3,
-          "hookMs": 4.178331999999955,
-          "clientMs": 3.4131670000001577,
-          "ssrMs": 2.532583999999588,
-          "servedMs": 5.9457509999997455,
+          "hookMs": 3.815458999999919,
+          "clientMs": 3.7857500000000073,
+          "ssrMs": 3.156666999999743,
+          "servedMs": 6.94241699999975,
           "outputs": 1,
           "clientCarrying": 1,
-          "ssrCarrying": 1,
-          "sawRestore": true
+          "ssrCarrying": 1
         },
         "typeEdit": {
           "sawChange": true,
+          "sawRestore": true,
           "hookCalls": 3,
-          "hookMs": 47.77370799999926,
-          "clientMs": 204.6954999999998,
-          "ssrMs": 220.3991670000005,
-          "servedMs": 425.0946670000003,
+          "hookMs": 49.02641699999958,
+          "clientMs": 199.8441669999993,
+          "ssrMs": 234.19354199999998,
+          "servedMs": 434.03770899999927,
           "outputs": 1000,
           "clientCarrying": 1000,
-          "ssrCarrying": 1000,
-          "sawRestore": true
+          "ssrCarrying": 1000
         }
       },
       {
-        "startMs": 64.26191700000001,
+        "startMs": 68.34979200000001,
         "firstLoad": {
-          "clientMs": 398.732792,
-          "ssrMs": 278.926917,
+          "clientMs": 397.33275,
+          "ssrMs": 275.39599999999996,
           "componentUrl": "/src/components/Item0.vue?vue&vize"
         },
         "componentEdit": {
           "sawChange": true,
+          "sawRestore": true,
           "hookCalls": 3,
-          "hookMs": 3.9954999999999927,
-          "clientMs": 6.939750000000004,
-          "ssrMs": 3.5908330000002024,
-          "servedMs": 10.530583000000206,
+          "hookMs": 3.8360000000001264,
+          "clientMs": 3.0394169999999576,
+          "ssrMs": 2.4554999999995744,
+          "servedMs": 5.494916999999532,
           "outputs": 1,
           "clientCarrying": 1,
-          "ssrCarrying": 1,
-          "sawRestore": true
+          "ssrCarrying": 1
         },
         "typeEdit": {
           "sawChange": true,
+          "sawRestore": true,
           "hookCalls": 3,
-          "hookMs": 66.53054100000008,
-          "clientMs": 218.8003749999998,
-          "ssrMs": 232.76937500000076,
-          "servedMs": 451.56975000000057,
+          "hookMs": 49.747041999999965,
+          "clientMs": 187.51150000000052,
+          "ssrMs": 221.71212500000001,
+          "servedMs": 409.22362500000054,
           "outputs": 1000,
           "clientCarrying": 1000,
-          "ssrCarrying": 1000,
-          "sawRestore": true
+          "ssrCarrying": 1000
         }
       },
       {
-        "startMs": 71.31475,
+        "startMs": 63.359708,
         "firstLoad": {
-          "clientMs": 378.8915,
-          "ssrMs": 270.88400000000007,
+          "clientMs": 377.220583,
+          "ssrMs": 268.62729099999996,
           "componentUrl": "/src/components/Item0.vue?vue&vize"
         },
         "componentEdit": {
           "sawChange": true,
+          "sawRestore": true,
           "hookCalls": 3,
-          "hookMs": 5.061707999999953,
-          "clientMs": 3.307209000000057,
-          "ssrMs": 2.765291000000161,
-          "servedMs": 6.072500000000218,
+          "hookMs": 4.32770800000003,
+          "clientMs": 3.3978329999999914,
+          "ssrMs": 2.6673329999998714,
+          "servedMs": 6.065165999999863,
           "outputs": 1,
           "clientCarrying": 1,
-          "ssrCarrying": 1,
-          "sawRestore": true
+          "ssrCarrying": 1
         },
         "typeEdit": {
           "sawChange": true,
+          "sawRestore": true,
           "hookCalls": 3,
-          "hookMs": 49.14200000000028,
-          "clientMs": 190.79733299999953,
-          "ssrMs": 223.60329199999978,
-          "servedMs": 414.4006249999993,
+          "hookMs": 47.63099999999986,
+          "clientMs": 197.99374999999964,
+          "ssrMs": 218.21658300000036,
+          "servedMs": 416.210333,
           "outputs": 1000,
           "clientCarrying": 1000,
-          "ssrCarrying": 1000,
-          "sawRestore": true
+          "ssrCarrying": 1000
         }
       }
     ]

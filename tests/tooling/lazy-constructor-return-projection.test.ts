@@ -9,6 +9,7 @@ import {
   constructorBytePoint,
   lazyConstructorEdits,
 } from "../_helpers/lazy-constructor-return-output-transition.ts";
+import { readLazyConstructorSuccessor } from "./support/lazy-constructor-return-snapshot.ts";
 
 const root = new URL("../../", import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, root));
@@ -191,7 +192,7 @@ test("all twelve current projection records bind to the full native packets", ()
   const body = (text: string) => text.split("---\n").slice(2).join("---\n");
   for (const record of records) {
     const old = predecessors[record.path]!;
-    const current = read(record.path);
+    const current = readLazyConstructorSuccessor(record.path);
     assert.equal(sha(Buffer.from(old)), record.before.sha256);
     assert.equal(sha(current), record.after.sha256);
     const oldLines = body(old).split("\n");

@@ -112,8 +112,16 @@ export function runWorkspacePackageCheck(
         env: projectEnv(),
       },
     );
-  assert.equal(init(["--dry-run"]), expectedInitOutput(shape, project, manager, "dry"));
-  assert.equal(init(["--no-install"]), expectedInitOutput(shape, project, manager, "apply"));
+  // A workspace package reports where its workspace and Turborepo config sit.
+  const workspaceDetection = ["  workspace:       package in ../..", "  turborepo:       none"];
+  assert.equal(
+    init(["--dry-run"]),
+    expectedInitOutput(shape, project, manager, "dry", { workspaceDetection }),
+  );
+  assert.equal(
+    init(["--no-install"]),
+    expectedInitOutput(shape, project, manager, "apply", { workspaceDetection }),
+  );
 
   const specs = shape.plannedDependencies.map(
     (name: string) => `${name}@${packedFileSpec(context.packed.get(name))}`,

@@ -55,6 +55,7 @@ test("the checklist pre-ticks what detection found and reports what it cannot of
   3. [x] fmt (vize fmt)
   4. [x] typecheck (vize check)
   5. [x] editor extension (.vscode/extensions.json recommendation)
+  6. [ ] Turborepo tasks (root turbo.json) (no turbo.json found; --turbo creates one)
 
 `,
   );
@@ -66,6 +67,7 @@ test("the checklist pre-ticks what detection found and reports what it cannot of
       ["fmt", "configured"],
       ["typecheck", "configured"],
       ["editor", "configured"],
+      ["turbo", "skipped"],
     ],
   );
 });
@@ -86,6 +88,7 @@ test("toggling a number off removes exactly that feature from the plan", async (
       ["fmt", "configured"],
       ["typecheck", "skipped"],
       ["editor", "skipped"],
+      ["turbo", "skipped"],
     ],
   );
   assert.deepEqual(result.plan?.addedScripts, ["vize:lint", "vize:fmt", "vize:fmt:fix"]);
@@ -105,12 +108,13 @@ test("an out-of-range answer is rejected without changing the selection", async 
   3. [x] fmt (vize fmt)
   4. [x] typecheck (vize check)
   5. [x] editor extension (.vscode/extensions.json recommendation)
+  6. [ ] Turborepo tasks (root turbo.json) (no turbo.json found; --turbo creates one)
 
 `;
   // The rejected answer is reported and the checklist is re-rendered unchanged.
   assert.equal(
     prompt.transcript(),
-    `${checklist}Enter numbers between 1 and 5, or press Enter to accept.\n${checklist}`,
+    `${checklist}Enter numbers between 1 and 6, or press Enter to accept.\n${checklist}`,
   );
   assert.deepEqual(prompt.asked(), ["> ", "> ", "Apply this selection? [Y/n] "]);
 });
@@ -158,6 +162,7 @@ test("an unavailable bundler is listed without a number while typecheck scaffold
   2. [x] fmt (vize fmt)
   3. [x] typecheck (vize check) (creates tsconfig.json)
   4. [x] editor extension (.vscode/extensions.json recommendation)
+  5. [ ] Turborepo tasks (root turbo.json) (no turbo.json found; --turbo creates one)
 
 `,
   );
@@ -169,6 +174,7 @@ test("an unavailable bundler is listed without a number while typecheck scaffold
       ["fmt", "configured"],
       ["typecheck", "configured"],
       ["editor", "configured"],
+      ["turbo", "skipped"],
     ],
   );
 });

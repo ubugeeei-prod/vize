@@ -4,6 +4,8 @@ title: CLI
 
 # CLI Reference
 
+[Published CLI measurements](./standalone-cli-performance.md) compare fresh single-SFC builds, CPU, memory and unchanged lint/format controls on Blacksmith.
+
 Use the CLI to compile, format, lint, and type-check Vue files from a terminal or CI job.
 For apps, install the `vize` npm package and start with the [package scripts below](#application-package-scripts). For LSP, IDE management, `check-server`, and profiling, use the [Rust binary installation](#rust-binary-installation).
 
@@ -82,7 +84,7 @@ When invoked without a command, `vize` defaults to `build`.
 | ---------------- | ----------------------------------------------------------------- |
 | `build`          | Compile Vue SFC files                                             |
 | `fmt`            | Format Vue SFC files                                              |
-| `lint`           | Lint Vue SFC files                                                |
+| `lint`           | Lint Vue, HTML and script files                                   |
 | `check`          | Type check Vue SFC, TS, TSX, and `.d.ts` inputs                   |
 | `explain`        | Print the documentation page for a diagnostic code                |
 | `doctor`         | Analyze whole-application health                                  |
@@ -196,7 +198,7 @@ vize lint --preset opinionated src
 vize lint --help-level short src
 ```
 
-Default discovery lints Vue, HTML, JavaScript/TypeScript, JSX/TSX and TSRX files. Each markup region of a `.tsrx` module runs through the same markup rules as a JSX/TSX render root; script rules do not check the host TypeScript of a `.tsrx` module yet. Syntax errors, and constructs the lowering does not support yet, are [`parser/tsrx`](../rules/reference/parser-tsrx.md) errors. The Node API (`lint`, `lintPatinaSfc`) and the language server lint `.tsrx` modules the same way. Key options:
+Default discovery lints Vue, HTML, JavaScript/TypeScript, JSX/TSX and TSRX files. Each markup region of a `.tsrx` module runs through the same markup rules as a JSX/TSX render root; script rules do not check the host TypeScript of a `.tsrx` module yet. Syntax errors, and constructs the lowering does not support yet, are [`parser/tsrx`](../rules/reference/parser-tsrx.md) errors. The Node API (`lint`, `lintPatinaSfc`) and the language server lint `.tsrx` modules the same way. Most `type/*` rules run only on Vue SFC scripts and templates: selecting a standalone `.ts` or `.js` file does not enable those rules there. The standalone TypeScript exceptions are [`type/no-floating-promises`](../rules/reference/type-no-floating-promises.md) and [`type/no-reactivity-loss`](../rules/reference/type-no-reactivity-loss.md), for `.ts`, `.mts`, `.cts` and `.tsx` files (excluding declarations). `typeAware: true` enables checker access; it does not expand a rule’s file scope. Key options:
 
 | Option                               | Description                                                                                                                             |
 | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -218,7 +220,7 @@ Default discovery lints Vue, HTML, JavaScript/TypeScript, JSX/TSX and TSRX files
 | `--profile`                          | Print timing profile                                                                                                                    |
 | `--slow-threshold`                   | Slow file threshold for profile output                                                                                                  |
 
-Presets are intended for staged adoption:
+Only English is built into `vize`: for `--locale ja` or `zh`, install `@vizejs/locale-ja` or `@vizejs/locale-zh` in the project (`vize` searches `node_modules` above the project, the working directory and its own install), or point `VIZE_LOCALE_DIR` at a directory holding `ja.json` / `zh.json`. Without one, `vize` warns once and reports in English. Presets are intended for staged adoption:
 
 | Preset        | Use it when                                                            |
 | ------------- | ---------------------------------------------------------------------- |

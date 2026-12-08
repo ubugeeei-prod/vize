@@ -13,6 +13,7 @@ const canonicalFiles = [
   "native-targets.js",
   "language-projection.js",
   "language-projection.d.ts",
+  "locale-catalogs.js",
 ];
 const targets = {
   "x86_64-apple-darwin": ["darwin-x64", "vize-vitrine.darwin-x64.node"],

@@ -247,7 +247,8 @@ fn abstract_component_constructor_extracts_its_actual_instance_props() {
         1,
         "{code}"
     );
-    assert_eq!(code.matches("\"foo\": \"x\"").count(), 1, "{code}");
+    // The mapped whole-props literal and the bound instance's inert copy.
+    assert_eq!(code.matches("\"foo\": \"x\"").count(), 2, "{code}");
     assert_eq!(
         code.matches("$ComponentRawProps<typeof is>").count(),
         2,
@@ -313,7 +314,7 @@ fn checked_component_props_camelize_aria_with_a_present_value_witness() {
         "the whole-object ARIA witness must defer diagnostics once: {code}"
     );
     assert_eq!(
-        code.matches("\"dataTest\": (<__V,>(__v: __V) => __v)(label)")
+        code.matches("\"dataTest\": (undefined as unknown as { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V })(label)")
             .count(),
         1,
         "{code}"

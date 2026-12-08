@@ -213,7 +213,7 @@ Settings are passed through `settings.vize`:
 }
 ```
 
-- `locale` controls the diagnostic language.
+- `locale` controls the diagnostic language. `"ja"` and `"zh"` need `@vizejs/locale-ja` or `@vizejs/locale-zh` installed in the project; without it, the plugin prints one warning and reports in English.
 - `preset` accepts `"general-recommended"`/`"happy-path"`, `"essential"`, `"ecosystem"`, `"incremental"`, `"opinionated"`, `"nuxt"`, or `"all"`.
 - Without a runtime `preset`, the bridge runs explicitly configured rules as `"incremental"`.
   This also applies when Oxlint does not propagate settings through `extends`.

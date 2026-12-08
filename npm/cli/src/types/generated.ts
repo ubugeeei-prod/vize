@@ -977,7 +977,7 @@ export interface LintRuleOptions {
   };
   "ecosystem/tailwind-enforce-consistent-line-wrapping"?: {
     /**
-     * The longest line a class list may make; defaults to 80
+     * The longest line a class list may make; defaults to the formatter printWidth
      */
     printWidth?: number;
     /**

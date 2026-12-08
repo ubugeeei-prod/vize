@@ -189,3 +189,15 @@ fn compiles_the_pinned_module_scoped_names_project() {
         ],
     );
 }
+
+#[test]
+fn compiles_the_pinned_nested_indexed_access_project() {
+    compile_pinned_project(
+        "imported-props-nested-indexed-access",
+        &[
+            ("Layout.vue.txt", "Layout.vue"),
+            ("types.ts.txt", "types.ts"),
+            ("options.ts.txt", "options.ts"),
+        ],
+    );
+}

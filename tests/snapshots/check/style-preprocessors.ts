@@ -5,14 +5,21 @@ import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { stylePreprocessorsApp, requireVizeAndCorsaBins } from "../../_helpers/apps.ts";
 import { assertSnapshot } from "../../_helpers/snapshot.ts";
-import { runVizeCheckJson, stringifyDiagnosticSnapshot } from "../../_helpers/vize-check.ts";
+import {
+  readSnapshotSuccessor,
+  retainSnapshotObservation,
+} from "../../_helpers/check-snapshot-successors.ts";
+import {
+  runVizeCheckJsonWithReceipt,
+  stringifyDiagnosticSnapshot,
+} from "../../_helpers/vize-check.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SNAPSHOT_DIR = path.join(__dirname, "__snapshots__");
 const app = stylePreprocessorsApp;
 // Ref shadows name the shared unwrap alias directly (#12431).
 const qualifiedTemplateRefUnwrap = 'import("vize:virtual-ts").$TemplateRefUnwrap';
-const currentReceipt = {
+const previousReceipt = {
   helperHoistProvenance: "#11049 / ac442c78c8dda5dd05ee3c30049fa2d970bd9bc1",
   // Regenerated at the shared-unwrap head: every diagnostic field is unchanged; only
   // `virtualTs` moved (shared unwrap references, #12460, and the constructor shape since #12162).
@@ -25,14 +32,26 @@ const currentReceipt = {
     "src/StylusStyle.vue",
   ],
 } as const;
+const snapshotRepoRoot = path.resolve(__dirname, "../../..");
+const currentSnapshot = readSnapshotSuccessor(
+  snapshotRepoRoot,
+  "style-preprocessors",
+  previousReceipt,
+);
+const currentReceipt = currentSnapshot.receipt;
 
 describe(`${app.name} check (type checker)`, () => {
   before(requireVizeAndCorsaBins);
 
   it("vize check passes with no errors for style preprocessors", () => {
     const checkConfig = app.check!;
-    const parsed = runVizeCheckJson(checkConfig.cwd, checkConfig.patterns, {
+    const observation = runVizeCheckJsonWithReceipt(checkConfig.cwd, checkConfig.patterns, {
       showVirtualTs: true,
+    });
+    const parsed = observation.parsed;
+    retainSnapshotObservation(snapshotRepoRoot, "style-preprocessors", {
+      ...observation,
+      cwd: checkConfig.cwd,
     });
     console.log(`fileCount=${parsed.fileCount}, errorCount=${parsed.errorCount}`);
     assert.ok(parsed.fileCount > 0, "fileCount should be > 0");
@@ -60,7 +79,7 @@ describe(`${app.name} check (type checker)`, () => {
     }
 
     const prettyOutput = stringifyDiagnosticSnapshot(parsed, checkConfig.cwd);
-    assertSnapshot(SNAPSHOT_DIR, `${app.name}-check`, prettyOutput);
+    assertSnapshot(SNAPSHOT_DIR, currentSnapshot.snapshotName, prettyOutput);
     assert.equal(
       sha256(prettyOutput),
       currentReceipt.snapshotSha256,

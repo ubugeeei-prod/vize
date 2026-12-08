@@ -24,7 +24,7 @@ hero:
       text: "Benchmarks"
       link: /benchmarks.md
     - theme: alt
-      text: "Linux · 15,000 SFCs · 1T: 4.9× faster vs @vue/compiler-sfc (1T)"
+      text: "Linux · 15,000 SFCs · 1T: 4.8× faster vs @vue/compiler-sfc (1T)"
       link: /benchmarks.md#sfc-compile
     # benchmark:hero:end
 features:
@@ -52,11 +52,6 @@ features:
 ---
 
 ## What's in the toolchain
-
-<picture>
-  <source media="(max-width: 767px)" srcset="/diagrams/vue-toolchain-mobile.svg" />
-  <img src="/diagrams/vue-toolchain.svg" alt="Vue sources connect to Vize's Rust foundation for compilation, linting, formatting, native type checking, language services, and Vite or Nuxt integrations." style="width:100%;height:auto" />
-</picture>
 
 Compilation, linting, formatting, and editor tooling build on the same Rust foundation.
 Adopt them one at a time.

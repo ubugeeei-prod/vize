@@ -209,7 +209,12 @@ function compileBatchOf(state: VizePluginState, batch: [string, QueuedFile][]): 
         if (failures.has(file)) throw failures.get(file);
         const result = byPath.get(file);
         if (!result) return compileAlone(state, file, queued.source);
-        if (result.errors.length > 0) throw new VizeSfcCompileError(file, result.errors);
+        if (result.errors.length > 0) {
+          throw new VizeSfcCompileError(file, result.errors, {
+            details: result.errorDetails,
+            source: queued.source,
+          });
+        }
         for (const warning of result.warnings) {
           console.warn(`[vize] Warning in ${file}: ${warning}`);
         }

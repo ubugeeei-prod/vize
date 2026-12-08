@@ -1,5 +1,5 @@
 //! The type batch behind the fact pass, and the per-query lookups (signatures, promise facts, symbols) answered off it.
-use super::super::boolean::checker_node_locations;
+use super::super::boolean::{checker_node_locations, checker_source_file_kind};
 use super::super::checker_memo::CheckerMemo;
 use super::super::promise_facts::PromiseChecker;
 use super::{ExpressionFact, ExpressionQuery};
@@ -7,7 +7,11 @@ use corsa::api::{NodeHandle, ProjectSession, TypeResponse};
 use corsa::fast::ToCompactString as _;
 use vize_l0::String as CompactString;
 
-type Responses = (Vec<Option<TypeResponse>>, Option<Vec<Option<NodeHandle>>>);
+pub(super) struct Responses {
+    pub(super) types: Vec<Option<TypeResponse>>,
+    pub(super) handles: Option<Vec<Option<NodeHandle>>>,
+    pub(super) source_file_kind: Option<u32>,
+}
 
 /// Types for `ranges`, with the checker node handles when the source file's
 /// syntax tree could be read.
@@ -19,11 +23,18 @@ pub(super) async fn type_responses(
     widen: &[bool],
 ) -> corsa::Result<Responses> {
     let usable = ranges.iter().all(|&(start, end)| start < end);
-    if usable
-        && let Some((responses, handles)) = node_types(session, file, source, ranges, widen).await?
-    {
-        return Ok((responses, Some(handles)));
-    }
+    let source_file_kind = if usable {
+        if let Some(batch) = node_types(session, file, source, ranges, widen).await? {
+            if batch.handles.is_some() {
+                return Ok(batch);
+            }
+            batch.source_file_kind
+        } else {
+            None
+        }
+    } else {
+        None
+    };
     let positions = ranges.iter().map(|&(start, _)| start).collect();
     let responses = session
         .client()
@@ -34,7 +45,11 @@ pub(super) async fn type_responses(
             positions,
         )
         .await?;
-    Ok((responses, None))
+    Ok(Responses {
+        types: responses,
+        handles: None,
+        source_file_kind,
+    })
 }
 
 pub(super) async fn node_types(
@@ -43,7 +58,7 @@ pub(super) async fn node_types(
     source: &str,
     ranges: &[(u32, u32)],
     widen: &[bool],
-) -> corsa::Result<Option<(Vec<Option<TypeResponse>>, Vec<Option<NodeHandle>>)>> {
+) -> corsa::Result<Option<Responses>> {
     let encoded = session
         .client()
         .get_source_file(
@@ -59,8 +74,13 @@ pub(super) async fn node_types(
     // stays untyped on its own: a caret type describes the token at the start
     // (`isListening` for `isListening.value`), so falling back for the whole
     // batch would mistype every other expression in the script.
+    let source_file_kind = checker_source_file_kind(encoded.as_bytes()).ok();
     let Ok(each) = checker_node_locations(encoded.as_bytes(), source, ranges, widen) else {
-        return Ok(None);
+        return Ok(Some(Responses {
+            types: Vec::new(),
+            handles: None,
+            source_file_kind,
+        }));
     };
     let handles = each.into_iter().map(Result::ok).collect::<Vec<_>>();
     let located = handles.iter().flatten().cloned().collect::<Vec<_>>();
@@ -69,7 +89,11 @@ pub(super) async fn node_types(
         .iter()
         .map(|handle| handle.as_ref().and_then(|_| types.next().flatten()))
         .collect();
-    Ok(Some((responses, handles)))
+    Ok(Some(Responses {
+        types: responses,
+        handles: Some(handles),
+        source_file_kind,
+    }))
 }
 
 /// TypeScript 7.0.2 can panic while serializing an empty tuple returned by

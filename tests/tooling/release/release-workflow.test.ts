@@ -239,7 +239,10 @@ test("npm exposes every native platform before packages that depend on it", () =
 
   assert.match(run, /^platforms=\(npm\/native\/npm\)$/m);
   assert.match(run, /^native=\(npm\/native\)$/m);
-  assert.match(run, /^dependents=\(npm\/fresco-native npm\/wasm "\$\{js\[@\]\}"\)$/m);
+  assert.match(
+    run,
+    /^dependents=\(npm\/fresco-native npm\/wasm "\$\{js\[@\]\}" "\$\{locales\[@\]\}"\)$/m,
+  );
   assert.equal(platformLine, platformPublish, "waits for every platform package to become visible");
   assert.equal(nativeLine, nativePublish, "waits for the native wrapper to become visible");
   assert.ok(

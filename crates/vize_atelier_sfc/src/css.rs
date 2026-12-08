@@ -12,6 +12,7 @@
 #[cfg(not(feature = "native"))]
 use vize_carton::ToCompactString;
 use vize_carton::{FxHashMap, String};
+pub(crate) mod at_rule_blocks;
 #[cfg(feature = "native")]
 mod parser;
 pub(crate) mod scope_mode;

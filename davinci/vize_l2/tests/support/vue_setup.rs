@@ -62,8 +62,32 @@ pub fn corpus() -> (PathBuf, Vec<PathBuf>) {
     for tree in CORPUS {
         collect(&root.join(tree), &mut files);
     }
+    // Tests in other crates run beside this walk and may write `.vue` files
+    // into these trees; only the committed corpus counts.
+    let tracked = tracked_vue_files(&root);
+    files.retain(|file| {
+        file.strip_prefix(&root)
+            .is_ok_and(|relative| tracked.contains(relative))
+    });
     files.sort();
     (root, files)
+}
+
+fn tracked_vue_files(root: &Path) -> std::collections::HashSet<PathBuf> {
+    let output = std::process::Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(["ls-files", "-z", "--"])
+        .args(CORPUS.iter().map(|tree| format!("{tree}/*.vue")))
+        .output()
+        .expect("the corpus is read from a git checkout");
+    assert!(output.status.success(), "git ls-files failed");
+    output
+        .stdout
+        .split(|byte| *byte == 0)
+        .filter(|path| !path.is_empty())
+        .map(|path| PathBuf::from(std::str::from_utf8(path).expect("UTF-8 corpus path")))
+        .collect()
 }
 
 pub fn slice(source: &str, base: u32, span: vize_l0::Span) -> Option<String> {

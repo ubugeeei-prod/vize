@@ -56,8 +56,14 @@ export function prepareTypecheckDir({
     `${JSON.stringify(
       {
         extends: relative(outputDir, join(inputDir, "tsconfig.json")).split(sep).join("/"),
-        vueCompilerOptions: { strictTemplates: true },
-        include: files,
+        // Strict templates reject undeclared attributes; a project using
+        // `data-*` attributes declares them, as the corpus's SFCs do.
+        vueCompilerOptions: { strictTemplates: true, dataAttributes: ["data-*"] },
+        // The directory holds only the selected SFCs, so a glob names the same
+        // set. Listing every file instead makes TypeScript 5 compile one
+        // alternation per file into a single pattern, which V8 rejects as too
+        // large at 15,000 SFCs, crashing vue-tsc on the harness's account.
+        include: ["./*.vue"],
       },
       null,
       2,
@@ -188,7 +194,7 @@ export function typecheckToolBins(optionalWorkspaceBin) {
     vueTscBin: optionalWorkspaceBin("vue-tsc"),
     verterTscBin: optionalWorkspaceBin("verter-tsc"),
     golarBin: optionalWorkspaceBin("golar"),
-    ...mapperHostBins(),
+    ...mapperHostBins(process.env.VIZE_TOOL_BENCH_HOSTS_DIR),
   };
 }
 
@@ -214,7 +220,11 @@ export async function measureTypecheckSurface({
   if (!options.backend.ready) {
     throw new Error(`Type-check surface requires a ready tsgo backend: ${options.backend.reason}`);
   }
-  const mapperHosts = resolveMapperHosts();
+  const mapperHosts = resolveMapperHosts(
+    process.env.VIZE_TOOL_BENCH_HOSTS_DIR
+      ? resolve(process.env.VIZE_TOOL_BENCH_HOSTS_DIR)
+      : undefined,
+  );
   const prepareProject = (dir) => {
     prepareTypecheckPackages(dir);
     prepareMapperPackages(dir, mapperHosts);
@@ -223,6 +233,9 @@ export async function measureTypecheckSurface({
   const rejectedVariants = [];
   const onRejected = (variant, error, phase) =>
     recordTypecheckRejection(rejectedVariants, variant, error, phase);
+  // `core` measures each checker at its default setting (and tsrs --fast),
+  // leaving the --checkers widths to the smaller published corpus.
+  const laneSet = process.env.VIZE_TYPECHECK_LANES === "core" ? "core" : "all";
   const variants = gateTypecheckVariants(
     createTypecheckToolVariants({
       fileCount: files.length,
@@ -230,7 +243,7 @@ export async function measureTypecheckSurface({
       corsaPath: options.backend.corsaPath,
       resolveWorkspaceBin,
       mapperHosts,
-    }),
+    }).filter((variant) => laneSet === "all" || !variant.id.includes("-checkers-")),
     checkDir,
     prepareProject,
     onRejected,
@@ -246,6 +259,7 @@ export async function measureTypecheckSurface({
       correctness: variants.find((variant) => variant.id === measured.id).correctness,
     })),
     rejectedVariants,
+    ...(laneSet === "core" ? { laneSet } : {}),
     baselineId: "vue-tsc",
     vizeSingleId: "vize-check-1t",
     vizeMaxId: "vize-check-max",

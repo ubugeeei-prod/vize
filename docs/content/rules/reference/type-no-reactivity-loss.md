@@ -11,7 +11,7 @@ Disallow plain snapshots of reactive values across assignments and calls.
 | --- | --- | --- | --- |
 | `warning` | `nuxt`, `opinionated` | No | None |
 
-Applies to: Type information in Vue SFC scripts and templates, for the constructs shown below.
+Applies to: Type information in Vue SFC scripts and templates and standalone TypeScript (.ts, .mts, .cts, .tsx); declaration files and standalone JavaScript are not checked.
 
 This rule reads type information from your TypeScript project (`tsconfig.json`), so the configuration sets `typeAware: true`. `typeAware` does not turn on opt-in rules by itself.
 

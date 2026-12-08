@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1112" viewBox="0 0 720 1112" role="img" aria-labelledby="title desc">
+<title id="title">Vite 開発サーバー · 1,000 コンポーネント</title><desc id="desc">Vize が遅い工程も含め、計測した全工程です。各行は遅い方のツールを基準に表示しています。</desc>
+<rect width="720" height="1112" fill="#e2ded2"/>
+<text x="28.0" y="40.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="13" fill="#5a5750">blacksmith-32vcpu-ubuntu-2404 · 2026-12-07 · p50 × 5</text>
+<text x="28.0" y="82.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="30" font-weight="700" letter-spacing="-0.6" fill="#121212">Vite 開発サーバー · 1,000 コンポーネント</text>
+<text x="28.0" y="110.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="15" fill="#5a5750">Vize が遅い工程も含め、計測した全工程です。各行は遅い方のツールを基準に表示しています。</text>
+<path d="M28 132L692 132" stroke="#c6c2b6" stroke-width="1"/>
+<text x="28.0" y="172.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="20" font-weight="700" letter-spacing="-0.3" fill="#121212">サーバー起動</text>
+<path d="M37.0 186H502.7L493.7 212H28.0Z" fill="#d8d4ca" stroke="#5a5750" stroke-width="1.25"/>
+<text x="45.0" y="204.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#121212">@vitejs/plugin-vue</text>
+<text x="485.7" y="204.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#121212">98.9ms</text>
+<path d="M37.0 220H560.0L551.0 246H28.0Z" fill="#121212"/>
+<text x="45.0" y="238.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" font-weight="700" fill="#e2ded2">@vizejs/vite-plugin</text>
+<text x="543.0" y="238.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#e2ded2">110.8ms</text>
+<text x="692.0" y="220.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="26" font-weight="600" text-anchor="end" letter-spacing="-1.2" fill="#5a5750">1.1×</text>
+<text x="692.0" y="242.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" text-anchor="end" fill="#5a5750">低速</text>
+<path d="M28 268L692 268" stroke="#c6c2b6" stroke-width="1"/>
+<text x="28.0" y="308.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="20" font-weight="700" letter-spacing="-0.3" fill="#121212">初回ロード (client)</text>
+<path d="M37.0 322H560.0L551.0 348H28.0Z" fill="#d8d4ca" stroke="#5a5750" stroke-width="1.25"/>
+<text x="45.0" y="340.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#121212">@vitejs/plugin-vue</text>
+<text x="543.0" y="340.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#121212">893.4ms</text>
+<path d="M37.0 356H305.7L296.7 382H28.0Z" fill="#121212"/>
+<text x="45.0" y="374.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" font-weight="700" fill="#e2ded2">@vizejs/vite-plugin</text>
+<text x="288.7" y="374.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#e2ded2">466.4ms</text>
+<text x="692.0" y="356.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="40" font-weight="800" text-anchor="end" letter-spacing="-1.2" fill="#121212">1.9×</text>
+<text x="692.0" y="378.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" text-anchor="end" fill="#5a5750">高速</text>
+<path d="M28 404L692 404" stroke="#c6c2b6" stroke-width="1"/>
+<text x="28.0" y="444.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="20" font-weight="700" letter-spacing="-0.3" fill="#121212">初回ロード (ssr)</text>
+<path d="M37.0 458H560.0L551.0 484H28.0Z" fill="#d8d4ca" stroke="#5a5750" stroke-width="1.25"/>
+<text x="45.0" y="476.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#121212">@vitejs/plugin-vue</text>
+<text x="543.0" y="476.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#121212">609.6ms</text>
+<path d="M37.0 492H305.2L296.2 518H28.0Z" fill="#121212"/>
+<text x="45.0" y="510.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" font-weight="700" fill="#e2ded2">@vizejs/vite-plugin</text>
+<text x="288.2" y="510.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#e2ded2">317.7ms</text>
+<text x="692.0" y="492.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="40" font-weight="800" text-anchor="end" letter-spacing="-1.2" fill="#121212">1.9×</text>
+<text x="692.0" y="514.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" text-anchor="end" fill="#5a5750">高速</text>
+<path d="M28 540L692 540" stroke="#c6c2b6" stroke-width="1"/>
+<text x="28.0" y="580.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="20" font-weight="700" letter-spacing="-0.3" fill="#121212">コンポーネント編集の HMR フック</text>
+<path d="M37.0 594H165.7L156.7 620H28.0Z" fill="#d8d4ca" stroke="#5a5750" stroke-width="1.25"/>
+<text x="175.7" y="612.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#121212"><tspan>@vitejs/plugin-vue</tspan><tspan dx="8" font-size="14" font-weight="400" letter-spacing="0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" fill="#5a5750">6.3ms</tspan></text>
+<path d="M37.0 628H560.0L551.0 654H28.0Z" fill="#121212"/>
+<text x="45.0" y="646.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" font-weight="700" fill="#e2ded2">@vizejs/vite-plugin</text>
+<text x="543.0" y="646.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#e2ded2">24.3ms</text>
+<text x="692.0" y="628.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="26" font-weight="600" text-anchor="end" letter-spacing="-1.2" fill="#5a5750">3.9×</text>
+<text x="692.0" y="650.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" text-anchor="end" fill="#5a5750">低速</text>
+<path d="M28 676L692 676" stroke="#c6c2b6" stroke-width="1"/>
+<text x="28.0" y="716.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="20" font-weight="700" letter-spacing="-0.3" fill="#121212">コンポーネント編集後の再配信 (client + ssr)</text>
+<path d="M37.0 730H560.0L551.0 756H28.0Z" fill="#d8d4ca" stroke="#5a5750" stroke-width="1.25"/>
+<text x="45.0" y="748.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#121212">@vitejs/plugin-vue</text>
+<text x="543.0" y="748.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#121212">4.1ms</text>
+<path d="M37.0 764H339.0L330.0 790H28.0Z" fill="#121212"/>
+<text x="45.0" y="782.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" font-weight="700" fill="#e2ded2">@vizejs/vite-plugin</text>
+<text x="322.0" y="782.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#e2ded2">2.4ms</text>
+<text x="692.0" y="764.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="40" font-weight="800" text-anchor="end" letter-spacing="-1.2" fill="#121212">1.7×</text>
+<text x="692.0" y="786.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" text-anchor="end" fill="#5a5750">高速</text>
+<path d="M28 812L692 812" stroke="#c6c2b6" stroke-width="1"/>
+<text x="28.0" y="852.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="20" font-weight="700" letter-spacing="-0.3" fill="#121212">共有型編集の HMR フック</text>
+<path d="M37.0 866H100.1L91.1 892H28.0Z" fill="#d8d4ca" stroke="#5a5750" stroke-width="1.25"/>
+<text x="110.1" y="884.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#121212"><tspan>@vitejs/plugin-vue</tspan><tspan dx="8" font-size="14" font-weight="400" letter-spacing="0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" fill="#5a5750">3.5ms</tspan></text>
+<path d="M37.0 900H560.0L551.0 926H28.0Z" fill="#121212"/>
+<text x="45.0" y="918.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" font-weight="700" fill="#e2ded2">@vizejs/vite-plugin</text>
+<text x="543.0" y="918.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#e2ded2">25.5ms</text>
+<text x="692.0" y="900.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="26" font-weight="600" text-anchor="end" letter-spacing="-1.2" fill="#5a5750">7.4×</text>
+<text x="692.0" y="922.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" text-anchor="end" fill="#5a5750">低速</text>
+<path d="M28 948L692 948" stroke="#c6c2b6" stroke-width="1"/>
+<text x="28.0" y="988.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="20" font-weight="700" letter-spacing="-0.3" fill="#121212">共有型編集後の再配信 (client + ssr)</text>
+<path d="M37.0 1002H560.0L551.0 1028H28.0Z" fill="#d8d4ca" stroke="#5a5750" stroke-width="1.25"/>
+<text x="45.0" y="1020.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#121212">@vitejs/plugin-vue</text>
+<text x="543.0" y="1020.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#121212">997.6ms</text>
+<path d="M37.0 1036H266.5L257.5 1062H28.0Z" fill="#121212"/>
+<text x="276.5" y="1054.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#121212"><tspan font-weight="700">@vizejs/vite-plugin</tspan><tspan dx="8" font-size="14" font-weight="400" letter-spacing="0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" fill="#5a5750">447.2ms</tspan></text>
+<text x="692.0" y="1036.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="40" font-weight="800" text-anchor="end" letter-spacing="-1.2" fill="#121212">2.2×</text>
+<text x="692.0" y="1058.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" text-anchor="end" fill="#5a5750">高速</text>
+<path d="M28 1084L692 1084" stroke="#c6c2b6" stroke-width="1"/>
+</svg>

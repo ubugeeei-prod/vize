@@ -16,7 +16,9 @@ if vp exec pkg-pr-new publish --pnpm --packageManager=pnpm --comment=update \
   './npm/framework/musea-nuxt' \
   './npm/framework/nuxt-lint-config' \
   './npm/framework/nuxt' \
-  './npm/ui' 2>&1 | tee "$OUTPUT_FILE"; then
+  './npm/ui' \
+  './npm/locale/ja' \
+  './npm/locale/zh' 2>&1 | tee "$OUTPUT_FILE"; then
   exit 0
 fi
 if grep -q "The app https://github.com/apps/pkg-pr-new is not installed" "$OUTPUT_FILE"; then

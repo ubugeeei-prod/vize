@@ -14,6 +14,8 @@ import initWasm, {
   compileJsx as wasmCompileJsx,
   compileCss as wasmCompileCss,
   lintSfc as wasmLintSfc,
+  registerLocale as wasmRegisterLocale,
+  isLocaleRegistered as wasmIsLocaleRegistered,
   formatSfc as wasmFormatSfc,
 } from "./vize_vitrine.js";
 
@@ -257,6 +259,30 @@ export function compileCss(css, options = {}) {
 export function lintSfc(source, options = {}) {
   ensureInitialized();
   return wasmLintSfc(source, options);
+}
+
+/**
+ * Install a locale's flat JSON catalog. Only English is built in; pass the
+ * text of `@vizejs/locale-ja/messages.json` (or `-zh`) to lint in that locale.
+ *
+ * @param {string} code
+ * @param {string} messagesJson
+ * @returns {boolean} whether this call installed the catalog
+ */
+export function registerLocale(code, messagesJson) {
+  ensureInitialized();
+  return wasmRegisterLocale(code, messagesJson);
+}
+
+/**
+ * Whether `code`'s messages are available: English always, `ja`/`zh` once registered.
+ *
+ * @param {string} code
+ * @returns {boolean}
+ */
+export function isLocaleRegistered(code) {
+  ensureInitialized();
+  return wasmIsLocaleRegistered(code);
 }
 
 /**

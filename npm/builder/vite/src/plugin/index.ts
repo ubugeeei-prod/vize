@@ -25,6 +25,7 @@ import {
 } from "./resolve-filter.ts";
 import { hostResolvedVueImporters } from "./host-vue-runtime.ts";
 import { LOAD_ID_FILTER, TRANSFORM_ID_FILTER, loadHook, transformHook } from "./load.ts";
+import { prepareBlockLoad } from "./prepare-load.ts";
 import { buildWatchScope, resetBuildWatches } from "./dependency-watches.ts";
 import { getSfcModuleRequest, requestResolvedSfc, transformSfcModule } from "./sfc-module.ts";
 import { resetDemandCompiles, setCompileInputOwners } from "./demand-compile.ts";
@@ -399,9 +400,13 @@ export function vize(
 
     load: {
       filter: { id: LOAD_ID_FILTER },
-      handler(id, loadOptions) {
+      async handler(id, loadOptions) {
+        const ssr = resolveHookSsr(this, loadOptions);
+        await prepareBlockLoad(state, id, ssr, (request, importer) =>
+          this.resolve(request, importer, { skipSelf: true }),
+        );
         return loadHook(state, id, {
-          ssr: resolveHookSsr(this, loadOptions),
+          ssr,
           addWatchFile: (file) => this.addWatchFile(file),
         });
       },
