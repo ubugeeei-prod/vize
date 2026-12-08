@@ -837,6 +837,7 @@
         "lsp"
       ],
       "diff": "curator-compare",
+      "lspRequestTimeoutMs": 240000,
       "lspAuthoredOracle": {
         "templateBinding": {
           "file": "apps/showcase/components/doc/DocCopyMarkdown.vue",

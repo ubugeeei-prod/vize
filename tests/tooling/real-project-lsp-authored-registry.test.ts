@@ -67,6 +67,7 @@ test("authored LSP feature oracles are explicit and ratcheted", () => {
       .map((project) => ({ id: project.id, timeoutMs: project.lspRequestTimeoutMs })),
     [
       { id: "primevue-volt", timeoutMs: 240_000 },
+      { id: "primevue-showcase", timeoutMs: 240_000 },
       { id: "naive-ui", timeoutMs: 240_000 },
     ],
     "only observed large-project LSP requests may extend the default deadline",
