@@ -1,6 +1,7 @@
 # vize lib の設計
 
-`button` と `events` の実装、機能別のソース配布、取得・更新の検証を開始しています。
+`button`、`dialog`、`events`、`state`、`fetch`、`query`、`validation` と、
+機能別のソース配布、使用例・Art・play の取得と更新を実装しています。
 [実装と利用手順](../../../npm/lib/README.md)を参照してください。
 以下は全体の設計であり、未実装の機能も含みます。
 
@@ -67,8 +68,9 @@ Bun、Vercel を含む対応対象は、[独立性と対応環境](./portability
 パッケージ名とディレクトリ名を揃え、その中の機能名を CLI でも使います。
 `dialog` は `npm/lib/dialog/`、`events/use-event-listener` は
 `npm/lib/events/src/use-event-listener.ts` からたどれます。
-現在の CLI は `button` と `events/use-event-listener` の取得に対応しています。
-`dialog` など、まだ実装のないパッケージは取得できません。
+現在の CLI は上記パッケージの名前付き入口を取得できます。
+新パッケージは未公開のため、このチェックアウトで生成した配布一覧を指定します。
+まだ実装のないパッケージは取得できません。
 
 ## ソースを追加して編集する
 

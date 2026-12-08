@@ -428,7 +428,7 @@ pub(crate) fn authored_instance_declares_unknown_names(
 /// Whether the SFC authored a `<script setup>` block: its bindings are the
 /// template's real surface, and the plain script's default export next to it
 /// carries only the options the setup form cannot express.
-fn has_script_setup(summary: &Croquis) -> bool {
+pub(super) fn has_script_setup(summary: &Croquis) -> bool {
     summary
         .scopes
         .iter()

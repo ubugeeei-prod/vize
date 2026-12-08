@@ -1575,14 +1575,14 @@
       "commit": "d4c05ee736862e678ff8b7cac8a728d80f2193c0",
       "case": "tc-public-instance-contract-alignment-6027-public-instance-exact-emit-and-constraint-controls/case.json",
       "sha256": "2976b273379d048d26b7f87d5a6c9bdbc42e6895c47b4f9e3176f246d3610421",
-      "expectedSha256": "664b2914248d84211aae3877f6c3e13ae632ce64d038107ca49ddc45030912c3"
+      "expectedSha256": "07305a2c31361a13dc74b9b8939e94517c9cbe0a21b2d258f69a06b543013a23"
     },
     {
       "id": "lsp/fix-history/tc-public-instance-contract-alignment-6027-public-instance-satisfies-component-public-instanc",
       "commit": "d4c05ee736862e678ff8b7cac8a728d80f2193c0",
       "case": "tc-public-instance-contract-alignment-6027-public-instance-satisfies-component-public-instanc/case.json",
       "sha256": "1fd3b4c399fd82c5154f212d8219e79a0fdc9f5531be4981adadd4e3ec74e54b",
-      "expectedSha256": "4da469ae613991f79616c9cc61189b1e938c66602a46690adfa76df6396d2007"
+      "expectedSha256": "27981d00b5a020566a9b726b8d85ea5940ef0951cca043bb27b9158c84f136b2"
     },
     {
       "id": "lsp/fix-history/tc-real-project-parity-models-slots-5967-configured-alias-vue-type-import",

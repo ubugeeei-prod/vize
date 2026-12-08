@@ -33,6 +33,8 @@ pub(super) fn first_scalar(value: DecodedEntity) -> Option<char> {
 }
 
 impl<C: Callbacks> Sink for CompatSink<C> {
+    const POLLS_MODE_PER_TEXT_BYTE: bool = true;
+
     fn on_text(&mut self, start: usize, end: usize) {
         self.callbacks.on_text(start, end);
     }
