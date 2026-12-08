@@ -15,7 +15,7 @@ const raw = readFileSync(
 );
 assert.equal(
   createHash("sha256").update(raw).digest("hex"),
-  "2d660405a4f2db7611d01c5679660f5ccbc8aac2caeb0195361c3854b4096c53",
+  "ecbdb6ce3825d67b65b68d2dfae71fbe32f2c8e00070c4c546c9ea260f0e7a6f",
 );
 const record = JSON.parse(raw.toString("utf8")) as {
   schema: string;

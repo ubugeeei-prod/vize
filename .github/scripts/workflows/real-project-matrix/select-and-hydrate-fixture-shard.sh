@@ -13,4 +13,5 @@ if (( ${#fixture_paths[@]} == 0 )); then
 fi
 mkdir -p "$FIXTURE_REPORT_DIR"
 printf '%s\n' "${fixture_paths[@]}" > "$FIXTURE_REPORT_DIR/selected-fixtures.txt"
-git submodule update --init --depth 1 -- "${fixture_paths[@]}"
+fixtures_csv="$(IFS=,; printf '%s' "${fixture_paths[*]}")"
+node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 4 --fixtures "$fixtures_csv"

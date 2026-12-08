@@ -176,18 +176,53 @@ impl<P: Profile, S: Sink> Lexer<'_, P, S> {
 
     pub(super) fn state_text(&mut self, c: u8) {
         if c == LT {
-            if self.index > self.section_start {
-                self.sink.on_text(self.section_start, self.index);
-            }
-            self.state = State::BeforeTagName;
-            self.section_start = self.index;
+            self.text_tag_open();
         } else if c == AMP {
             self.start_entity();
-        } else if self.sink.mode() == LexMode::Normal && self.at_opening_delimiter(c) {
-            self.state = State::InterpolationOpen;
-            self.delimiter_index = 0;
-            self.state_interpolation_open(c);
+        } else if S::POLLS_MODE_PER_TEXT_BYTE {
+            if self.sink.mode() == LexMode::Normal && self.at_opening_delimiter(c) {
+                self.text_delimiter_open(c);
+            }
+        } else {
+            // One mode read serves the whole run: no event fires inside it,
+            // so nothing can change the sink's mode before its end.
+            let delimiter = match self.delimiter_open.first() {
+                Some(&open) if self.sink.mode() == LexMode::Normal => Some(open),
+                _ => None,
+            };
+            if delimiter == Some(c) {
+                self.text_delimiter_open(c);
+                return;
+            }
+            // Text ignores every other byte: jump to the next `<`, `&` or
+            // opening delimiter and handle it here, as the driver's next
+            // iteration would, without a trip through the driver loop. The
+            // byte is one of the three, so no further run starts from it.
+            let rest = self.input.get(self.index + 1..).unwrap_or_default();
+            let open = delimiter.unwrap_or(AMP);
+            match self.skip_run_to(super::run_scan::find3(rest, LT, AMP, open)) {
+                Some(LT) => self.text_tag_open(),
+                Some(AMP) => self.start_entity(),
+                Some(at) => self.text_delimiter_open(at),
+                None => {}
+            }
         }
+    }
+
+    #[inline(always)]
+    fn text_tag_open(&mut self) {
+        if self.index > self.section_start {
+            self.sink.on_text(self.section_start, self.index);
+        }
+        self.state = State::BeforeTagName;
+        self.section_start = self.index;
+    }
+
+    #[inline(always)]
+    fn text_delimiter_open(&mut self, c: u8) {
+        self.state = State::InterpolationOpen;
+        self.delimiter_index = 0;
+        self.state_interpolation_open(c);
     }
 
     pub(super) fn state_interpolation_open(&mut self, c: u8) {

@@ -314,7 +314,7 @@ fn checked_component_props_camelize_aria_with_a_present_value_witness() {
         "the whole-object ARIA witness must defer diagnostics once: {code}"
     );
     assert_eq!(
-        code.matches("\"dataTest\": (undefined as unknown as { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V })(label)")
+        code.matches("\"dataTest\": (undefined as unknown as __vize_binding_read)(label)")
             .count(),
         1,
         "{code}"

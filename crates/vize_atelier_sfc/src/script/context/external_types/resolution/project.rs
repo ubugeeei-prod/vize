@@ -111,8 +111,8 @@ impl Project {
                 if !matches!(script.lang.as_deref(), Some("ts" | "tsx")) {
                     return false;
                 }
-                let mut summary = super::super::FileTypeSummary::default();
-                super::super::extract_script_summary(&script.content, &mut summary, false);
+                // The compile reads this summary again; share the parse.
+                let (summary, _) = super::super::root_script_summary(&script.content);
                 !summary.specifiers.is_empty()
             })
     }

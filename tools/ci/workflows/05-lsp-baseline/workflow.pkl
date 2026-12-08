@@ -48,7 +48,7 @@ jobs {
       }
       ci.workspaceVp()
       ci.command("Install locked JavaScript and native TypeScript dependencies", "vp install --frozen-lockfile --prefer-offline")
-      ci.command("Hydrate only the pinned Misskey fixture", "git submodule update --init --depth 1 tests/_fixtures/_git/misskey")
+      ci.command("Hydrate only the pinned Misskey fixture", "node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures misskey")
       new Dynamic {
         name = "Install repository Rust toolchain"
         run = ci.workflowScript("install-repository-rust-toolchain.sh")
