@@ -195,54 +195,30 @@ pub(super) fn collect_root(
     Ok(())
 }
 
-/// `selected` on an `<option>` inside a `<select v-model>`.
+/// `selected` on an `<option>` inside a `<select v-model>`. An authored static
+/// `selected` owns selection, so no model comparison is emitted for it; a bound
+/// `:selected` keeps the comparison.
 pub(super) fn emit_option_selected(
     em: &mut Emitter<'_, '_, '_, '_, '_, '_>,
     attached: &Attached<'_, '_>,
 ) -> Result<()> {
-    let Some(model) = em.select_models.last() else {
+    let Some(model) = em.select_models.last().cloned() else {
         return Ok(());
     };
-    // Keep the first usable value borrowed while finishing this option lookup:
-    // a later static selected owns selection before any model helper or value
-    // expression is materialized. Bound selected retains the model comparison.
-    let mut value_source = None;
-    for segment in attached {
-        match segment.source {
-            Source::Attribute(attr) => {
-                if attr.name == "selected" {
-                    return Ok(());
-                }
-                if value_source.is_none() && attr.name == "value" && attr.value.is_some() {
-                    value_source = Some(segment.source);
-                }
-            }
-            Source::Binding(l2::BindingOp::Bind(bind))
-                if value_source.is_none()
-                    && matches!(bind.name, Some(DynamicName::Static(name)) if name == "value")
-                    && bind.value.is_some() =>
-            {
-                value_source = Some(segment.source);
-            }
-            _ => {}
-        }
+    if attached
+        .iter()
+        .any(|segment| matches!(segment.source, Source::Attribute(attr) if attr.name == "selected"))
+    {
+        return Ok(());
     }
-    let model: String = model.clone();
     em.ctx.use_ssr_helper(RuntimeHelper::SsrIncludeBooleanAttr);
     em.ctx.use_ssr_helper(RuntimeHelper::SsrLooseContain);
     em.ctx.use_ssr_helper(RuntimeHelper::SsrLooseEqual);
-    let value = match value_source {
-        Some(Source::Attribute(attr)) => attr
-            .value
-            .map(|value| quoted_js_string(&decode_template_entities(value))),
-        Some(Source::Binding(l2::BindingOp::Bind(bind))) => bind
-            .value
-            .as_ref()
-            .map(|value| em.expr(value, TransformContent::Decoded))
-            .transpose()?,
-        _ => None,
-    }
-    .unwrap_or_else(|| "null".to_compact_string());
-    em.ctx.push_option_model_selection(&model, &value);
+    let value = em
+        .model_attr_value(attached, "value")?
+        .unwrap_or_else(|| "null".to_compact_string());
+    em.ctx.push_string_part_dynamic(&cstr!(
+        "((_ssrIncludeBooleanAttr(Array.isArray({model}) ? _ssrLooseContain({model}, {value}) : _ssrLooseEqual({model}, {value}))) ? \" selected\" : \"\")"
+    ));
     Ok(())
 }

@@ -43,9 +43,24 @@ impl<'a> SsrCodegenContext<'a> {
         }
 
         // `<option>` inside a `<select v-model>` ancestor needs a runtime
-        // `selected` injection using the first authored static or bound value.
-        if !self.select_v_model_stack.is_empty() && *tag == "option" {
-            self.process_modeled_option_selection(el);
+        // `selected` injection using the first authored static or bound value,
+        // unless an authored static `selected` already owns selection.
+        if *tag == "option"
+            && let Some(model_exp) = self.select_v_model_stack.last().cloned()
+            && !el
+                .props
+                .iter()
+                .any(|prop| matches!(prop, PropNode::Attribute(attr) if attr.name == "selected"))
+        {
+            self.use_ssr_helper(RuntimeHelper::SsrIncludeBooleanAttr);
+            self.use_ssr_helper(RuntimeHelper::SsrLooseContain);
+            self.use_ssr_helper(RuntimeHelper::SsrLooseEqual);
+            let value_exp = self
+                .model_attr_value(el, "value")
+                .unwrap_or_else(|| "null".to_compact_string());
+            self.push_string_part_dynamic(&cstr!(
+                "((_ssrIncludeBooleanAttr(Array.isArray({model_exp}) ? _ssrLooseContain({model_exp}, {value_exp}) : _ssrLooseEqual({model_exp}, {value_exp}))) ? \" selected\" : \"\")"
+            ));
         }
 
         // Check if void element
