@@ -9,7 +9,7 @@
 
 use vize_l0::{Allocator, FxHashMap, SourceRoot, Span, String, ToCompactString, camelize, profile};
 use vize_l1::embed::{EmbedSource, syntax::parse_program_once};
-use vize_l2::framework::vue::{OptionMemberKind, OptionsObserver};
+use vize_l2::framework::vue::{OptionMemberKind, OptionsBindingObserver};
 use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
 
 use crate::compile::setup_facts::program_options;
@@ -41,10 +41,51 @@ fn observe(content: &str, lang: Option<&str>) -> Option<BindingMetadata> {
         EmbedSource::authored(content, span).ok()?,
         program_options(lang),
     );
-    let block = SourceRoot::new(content).ok()?.whole_block();
-    let input = ProgramInput::checked(syntax.admitted_program()?, block, 0).ok()?;
-    let mut observer = OptionsObserver::new();
-    L2IrProducer::new(&arena, content)
+    match from_original_program(&arena, syntax.admitted_program()?, content, lang) {
+        OriginalOptionsBindings::Observed(bindings) => bindings,
+        OriginalOptionsBindings::Unavailable => None,
+    }
+}
+
+pub(in crate::compile) enum OriginalOptionsBindings {
+    Observed(Option<BindingMetadata>),
+    Unavailable,
+}
+
+/// A necessary grammar match only; admitted syntax and source authority are
+/// still checked separately before any original-program facts are consumed.
+pub(in crate::compile) fn original_program_profile_matches(
+    source_type: oxc_span::SourceType,
+    lang: Option<&str>,
+) -> bool {
+    source_type == program_options(lang).source_type()
+}
+
+pub(in crate::compile) fn from_original_program<'p, 'a>(
+    arena: &'a Allocator,
+    admitted: oxc_parser::AdmittedProgram<'p, 'a>,
+    content: &'a str,
+    lang: Option<&str>,
+) -> OriginalOptionsBindings {
+    if !original_program_profile_matches(admitted.source_type(), lang) {
+        return OriginalOptionsBindings::Unavailable;
+    }
+    let Ok(root) = SourceRoot::new(content) else {
+        return OriginalOptionsBindings::Unavailable;
+    };
+    let Ok(input) = ProgramInput::checked(admitted, root.whole_block(), 0) else {
+        return OriginalOptionsBindings::Unavailable;
+    };
+    OriginalOptionsBindings::Observed(observe_input(arena, content, input))
+}
+
+fn observe_input<'a>(
+    arena: &'a Allocator,
+    content: &'a str,
+    input: ProgramInput<'_, 'a>,
+) -> Option<BindingMetadata> {
+    let mut observer = OptionsBindingObserver::new();
+    L2IrProducer::new(arena, content)
         .ok()?
         .program_observed(input, ProgramScope::Nested, &mut observer)
         .ok()?;
@@ -65,6 +106,9 @@ fn observe(content: &str, lang: Option<&str>) -> Option<BindingMetadata> {
             }
             OptionMemberKind::Filter => continue,
         };
+        if !facts.permits_binding(member.kind) {
+            continue;
+        }
         let name = content.get(member.name.start as usize..member.name.end as usize)?;
         let Some(name) = template_name(name, member.kind) else {
             continue;
@@ -104,8 +148,92 @@ fn template_name(name: &str, kind: OptionMemberKind) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::options_api;
+    use super::{OriginalOptionsBindings, from_original_program, options_api};
     use crate::types::BindingType;
+
+    #[test]
+    fn original_program_reuse_requires_the_exact_source_and_default_grammar() {
+        use oxc_parser::{ParseOptions, Parser};
+        use oxc_span::SourceType;
+        use vize_l0::{Allocator, String};
+
+        let arena = Allocator::default();
+        let source = "const state = { value: 1 }; export default { data() { return state } }";
+        let parsed = Parser::new(arena.as_oxc(), source, SourceType::mjs()).parse_observed();
+        let OriginalOptionsBindings::Observed(Some(bindings)) =
+            from_original_program(&arena, parsed.admitted().unwrap(), source, None)
+        else {
+            panic!("clean original data facts")
+        };
+        assert_eq!(
+            serde_json::to_value(bindings).unwrap(),
+            serde_json::json!({
+                "bindings": { "value": "data" }, "propsAliases": {}, "isScriptSetup": false,
+            })
+        );
+        let foreign = String::from(source);
+        assert!(!core::ptr::eq(source, foreign.as_str()));
+        assert!(matches!(
+            from_original_program(&arena, parsed.admitted().unwrap(), &foreign, None),
+            OriginalOptionsBindings::Unavailable
+        ));
+        let typed = Parser::new(arena.as_oxc(), source, SourceType::ts()).parse_observed();
+        assert!(matches!(
+            from_original_program(&arena, typed.admitted().unwrap(), source, None),
+            OriginalOptionsBindings::Unavailable
+        ));
+        assert!(
+            matches!(
+                from_original_program(&arena, typed.admitted().unwrap(), source, Some("ts")),
+                OriginalOptionsBindings::Unavailable
+            ),
+            "an original Unambiguous request cannot become module authority"
+        );
+        let typed_module = Parser::new(arena.as_oxc(), source, SourceType::ts().with_module(true))
+            .parse_observed();
+        assert!(matches!(
+            from_original_program(&arena, typed_module.admitted().unwrap(), source, Some("ts")),
+            OriginalOptionsBindings::Observed(Some(_))
+        ));
+        let jsx = Parser::new(arena.as_oxc(), source, SourceType::jsx()).parse_observed();
+        let OriginalOptionsBindings::Observed(Some(jsx_bindings)) =
+            from_original_program(&arena, jsx.admitted().unwrap(), source, Some("jsx"))
+        else {
+            panic!("the rewrite-only JSX exclusion must not refuse standalone facts")
+        };
+        assert_eq!(
+            serde_json::to_value(jsx_bindings).unwrap(),
+            serde_json::json!({
+                "bindings": { "value": "data" }, "propsAliases": {}, "isScriptSetup": false,
+            })
+        );
+        assert_eq!(
+            serde_json::to_value(options_api(source, Some("jsx"))).unwrap(),
+            serde_json::json!({
+                "bindings": { "value": "data" }, "propsAliases": {}, "isScriptSetup": false,
+            })
+        );
+        let nondefault = Parser::new(arena.as_oxc(), source, SourceType::mjs())
+            .with_options(ParseOptions {
+                allow_return_outside_function: true,
+                ..ParseOptions::default()
+            })
+            .parse_observed();
+        assert!(matches!(
+            from_original_program(&arena, nondefault.admitted().unwrap(), source, None),
+            OriginalOptionsBindings::Unavailable
+        ));
+
+        let empty = "export default {}";
+        let empty_parsed = Parser::new(arena.as_oxc(), empty, SourceType::mjs()).parse_observed();
+        assert!(
+            matches!(
+                from_original_program(&arena, empty_parsed.admitted().unwrap(), empty, None),
+                OriginalOptionsBindings::Observed(None)
+            ),
+            "clean absence is observed, not an unavailable reuse route"
+        );
+    }
 
     #[test]
     fn members_bind_by_option_group() {
