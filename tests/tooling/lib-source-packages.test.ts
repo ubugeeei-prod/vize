@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -9,9 +17,40 @@ import { pathToFileURL } from "node:url";
 
 import { buildPackageRegistry } from "../../tools/support/lib/package-registry.ts";
 import { sourceImports } from "../../tools/support/lib/source-imports.ts";
+import { sourceLibraryNames } from "../../tools/support/lib/packages.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const digest = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+
+void test("every implemented source package builds named units without leaking development code", () => {
+  const directories = readdirSync(path.join(root, "npm/lib"), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+  assert.deepEqual(directories, [...sourceLibraryNames]);
+  for (const name of sourceLibraryNames) {
+    const directory = path.join(root, "npm/lib", name);
+    const manifest = JSON.parse(readFileSync(path.join(directory, "package.json"), "utf8"));
+    const bundle = buildPackageRegistry(directory);
+    assert.equal(bundle.manifest.items.length, Object.keys(manifest.exports).length);
+    for (const item of bundle.manifest.items) {
+      for (const file of item.files) {
+        assert.doesNotMatch(file.path, /\.(?:play|art|test|types)\./);
+        assert.equal(file.sha256, digest(readFileSync(path.join(directory, "src", file.path))));
+      }
+      const examples = item.examples;
+      if (examples.length > 0) {
+        assert.equal(
+          examples.length,
+          3,
+          `${name}/${item.name}: copy the example with its Art and play`,
+        );
+        assert.ok(examples.some((file) => file.path.endsWith(".play.ts")));
+        assert.ok(examples.some((file) => file.path.endsWith(".art.vue")));
+      }
+    }
+  }
+});
 
 function fixture(
   files: Record<string, string>,
@@ -45,7 +84,9 @@ void test("real source packages include exact owned files, docs, examples and re
     assert.equal(bundle.manifest.items.length, 1);
     const item = bundle.manifest.items[0]!;
     assert.deepEqual(item.dependencies, [{ name: "vue", range: "^3.5.0", kind: "peer" }]);
-    assert.equal(item.examples.length, 1);
+    assert.equal(item.examples.length, 3);
+    assert.ok(item.examples.some((example) => example.path.endsWith(".art.vue")));
+    assert.ok(item.examples.some((example) => example.path.endsWith(".play.ts")));
     for (const file of [...item.files, ...item.examples]) {
       const original = readFileSync(path.join(directory, "src", file.path));
       assert.deepEqual(bundle.files.get(file.path), original);
@@ -218,6 +259,37 @@ void test("CommonJS entries and references cannot bypass source closure validati
   );
   try {
     assert.throws(() => buildPackageRegistry(directory), /CommonJS/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+void test("optional Art and play files must use only their owned source and example closure", () => {
+  const directory = fixture({
+    "alpha.ts": "/** Alpha value. */\nexport const alpha = 1;\n",
+    "alpha-example.vue":
+      '<!-- Alpha example. -->\n<script setup>\nimport { alpha } from "./alpha.ts";\n</script>\n<template><output>{{ alpha }}</output></template>',
+    "alpha.art.vue":
+      '<!-- Alpha gallery. -->\n<script setup>\nimport Example from "./alpha-example.vue";\nimport { play } from "./alpha.play.ts";\n</script>\n<art><variant :play="play"><Example /></variant></art>',
+    "alpha.play.ts":
+      '/** Alpha interaction. */\nimport { unowned } from "./unowned.ts";\nexport const play = () => unowned;\n',
+    "unowned.ts": "/** Not part of this unit. */\nexport const unowned = 0;",
+  });
+  try {
+    assert.throws(
+      () => buildPackageRegistry(directory),
+      /example references source outside its unit/,
+    );
+    writeFileSync(
+      path.join(directory, "src/alpha.play.ts"),
+      "/** Alpha interaction. */\nexport const play = () => {};\n",
+    );
+    const bundle = buildPackageRegistry(directory);
+    assert.deepEqual(
+      bundle.manifest.items[0]!.examples.map((file) => file.path),
+      ["alpha-example.vue", "alpha.art.vue", "alpha.play.ts"],
+    );
+    assert.equal(bundle.files.has("unowned.ts"), false);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

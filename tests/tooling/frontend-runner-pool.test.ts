@@ -140,6 +140,19 @@ function restoreCoverageBeforeRuntimeProvisioning(job: Job) {
   }
 }
 
+function restoreSubmoduleFixtureHydration(job: Job) {
+  const step = job.steps?.find(
+    (candidate) => candidate.name === "Install Pkl CLI and hydrate pinned native fixture",
+  );
+  assert(step);
+  assert.equal(
+    step.run,
+    "npm install --global @pkl-community/pkl@0.27.2 && node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus",
+  );
+  step.run =
+    "npm install --global @pkl-community/pkl@0.27.2 && git submodule update --init --force --depth 1 -- tests/_fixtures/_git/element-plus";
+}
+
 function restoreCoverageSummaryPublisher(job: Job, original: Job) {
   const steps = job.steps;
   const originalSteps = original.steps;
@@ -211,6 +224,7 @@ test("the reviewed frontend runner transition preserves every original job contr
         "branch",
       );
       restoreCoverageBeforeRuntimeProvisioning(restored.jobs["source-coverage"]);
+      restoreSubmoduleFixtureHydration(restored.jobs["source-coverage"]);
       restoreQueueOnlyInstructionCeilings(restored.jobs["instruction-counts"]);
       restoreCoverageSummaryPublisher(restored.jobs.coverage, before.jobs.coverage);
       restoreTestReportComment(restored, before);

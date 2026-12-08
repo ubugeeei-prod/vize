@@ -10,7 +10,7 @@ use serde::{Deserialize, Serialize};
 use vize_l0::{String, cstr};
 
 use super::error::{LibError, LibResult};
-use super::fs_ops::{join_relative, sha256_hex};
+use super::fs_ops::{content_hash, join_relative, sha256_hex};
 use super::validate::validate_manifest;
 
 /// Registry document versions this CLI understands.
@@ -69,6 +69,23 @@ pub struct RegistryExample {
 }
 
 impl RegistryItem {
+    /// Track exactly the selected source, including optional examples and their interaction tests.
+    pub fn selected_content_hash(&self, with_examples: bool) -> String {
+        if !with_examples || self.examples.is_empty() {
+            return self.content_hash.clone();
+        }
+        content_hash(
+            self.files
+                .iter()
+                .map(|file| (file.path.as_str(), file.sha256.as_str()))
+                .chain(
+                    self.examples
+                        .iter()
+                        .map(|file| (file.path.as_str(), file.sha256.as_str())),
+                ),
+        )
+    }
+
     /// Files a pull writes: the item's sources plus, on request, its examples.
     pub fn pulled_files(&self, with_examples: bool) -> Vec<RegistryFile> {
         let examples = self

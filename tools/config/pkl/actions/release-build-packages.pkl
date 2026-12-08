@@ -24,7 +24,7 @@ runs {
     new Dynamic {
       name = "Build release npm packages"
       shell = "bash"
-      run = "node tools/support/github/run-many.ts vp run --filter './npm/cli' build -- vp run --filter './npm/create-fresco' build -- vp run --filter './npm/builder/vite' build -- vp run --filter './npm/linter/oxlint' build -- vp run --filter './npm/builder/unplugin' build -- vp run --filter './npm/fresco' build -- vp run --filter './npm/mcp-musea' build -- vp run --filter './npm/builder/vite-musea' build -- vp run --filter './npm/builder/vite-musea' build:gallery -- vp run --filter './npm/builder/rspack' build -- vp run --filter './npm/framework/musea-nuxt' build -- vp run --filter './npm/framework/nuxt-lint-config' build -- vp run --filter './npm/framework/nuxt' build -- vp run --filter './npm/compose/core' build -- vp run --filter './npm/compose/router' build -- vp run --filter './npm/compose/data' build -- vp run --filter './npm/ui' build -- vp run --filter './npm/builder/babel' build -- node tools/commands/lib/build.ts npm/lib/button npm/lib/events"
+      run = "node tools/support/github/run-many.ts vp run --filter './npm/cli' build -- vp run --filter './npm/create-fresco' build -- vp run --filter './npm/builder/vite' build -- vp run --filter './npm/linter/oxlint' build -- vp run --filter './npm/builder/unplugin' build -- vp run --filter './npm/fresco' build -- vp run --filter './npm/mcp-musea' build -- vp run --filter './npm/builder/vite-musea' build -- vp run --filter './npm/builder/vite-musea' build:gallery -- vp run --filter './npm/builder/rspack' build -- vp run --filter './npm/framework/musea-nuxt' build -- vp run --filter './npm/framework/nuxt-lint-config' build -- vp run --filter './npm/framework/nuxt' build -- vp run --filter './npm/compose/core' build -- vp run --filter './npm/compose/router' build -- vp run --filter './npm/compose/data' build -- vp run --filter './npm/ui' build -- vp run --filter './npm/builder/babel' build -- node tools/commands/lib/build.ts --all"
     }
     // Paths share the npm/ root, so downloading into npm/ restores every package in place.
     new Dynamic {
@@ -53,8 +53,7 @@ runs {
         npm/builder/babel
         npm/locale/ja
         npm/locale/zh
-        npm/lib/button
-        npm/lib/events
+        npm/lib/*
         !npm/**/node_modules
 
         """

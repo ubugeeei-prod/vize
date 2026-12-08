@@ -115,7 +115,7 @@ jobs {
       }
       new Dynamic {
         name = "Hydrate the corpus shard"
-        run = "git submodule update --init --depth 1 -- tests/_fixtures/_git/splitpanes tests/_fixtures/_git/layoutit-grid tests/_fixtures/_git/cssgridgenerator"
+        run = "node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 3 --fixtures splitpanes,layoutit-grid,cssgridgenerator"
       }
       ci.rust("stable")
       ci.wild()

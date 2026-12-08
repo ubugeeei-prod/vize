@@ -35,16 +35,21 @@ test("Vue parity structurally gates compiler fixtures and incremental LSP behavi
   const hydration = steps.find(
     (step) => step.name === "Hydrate fixtures and install JS dependencies",
   );
-  assert.match(hydration?.run ?? "", /tests\/_fixtures\/_git\/create-vue/);
-  assert.match(hydration?.run ?? "", /tests\/_fixtures\/_git\/element-plus/);
-  assert.match(hydration?.run ?? "", /tests\/_fixtures\/_git\/misskey/);
-  assert.match(hydration?.run ?? "", /tests\/_fixtures\/_git\/nuxt-ui/);
-  assert.match(hydration?.run ?? "", /tests\/_fixtures\/_git\/pinia/);
-  assert.match(hydration?.run ?? "", /tests\/_fixtures\/_git\/reka-ui/);
-  assert.match(hydration?.run ?? "", /tests\/_fixtures\/_git\/vue-router/);
-  assert.match(hydration?.run ?? "", /tests\/_fixtures\/_git\/vue-element-admin/);
-  assert.match(hydration?.run ?? "", /tests\/_fixtures\/_git\/vue-vben-admin/);
-  assert.match(hydration?.run ?? "", /tests\/_fixtures\/_git\/vitepress/);
+  const selected = /--fixtures ([^\n]+)/.exec(hydration?.run ?? "")?.[1]?.split(",");
+  assert.ok(selected);
+  for (const fixture of [
+    "create-vue",
+    "element-plus",
+    "misskey",
+    "nuxt-ui",
+    "pinia",
+    "reka-ui",
+    "vue-router",
+    "vue-element-admin",
+    "vue-vben-admin",
+    "vitepress",
+  ])
+    assert.ok(selected.includes(fixture), fixture);
   assert.match(hydration?.run ?? "", /vp install --frozen-lockfile --prefer-offline/);
   const build = steps.find((step) => step.name === "Build vize CLI");
   assert.deepEqual(build?.env, { RUNNER_ENVIRONMENT: "${{ runner.environment }}" });
