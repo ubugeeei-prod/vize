@@ -1,10 +1,42 @@
 # Production Readiness
 
-Use this page to answer whether Vize is ready for production use. The current answer is scoped:
-Vize can support early production trials for the alpha-supported package set, but the whole
-repository is not yet a stable, production-ready toolchain.
+Use this page to answer whether a named Vize product is ready for production use. The current
+0.x packages support early production trials within their documented limits. A stable v1.0.0
+candidate has not yet satisfied the complete qualification contract.
 
-## Current Support Scope
+## v1 Release Scope and Decision
+
+The active scope decision is [#13016](https://github.com/ubugeeei-prod/vize/issues/13016),
+also recorded in the [alpha tracker](https://github.com/ubugeeei-prod/vize/issues/6239).
+The [v1.0.0 quality tracker](https://github.com/ubugeeei-prod/vize/issues/14618) records
+the current audit, delivery order, and acceptance criteria.
+
+| Channel           | Products and release obligations                                                                                                              |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| v1                | VDOM/Vapor compiler, Nuxt/Vite integrations, native linter and all owned rules, typechecker/Content Mapper, LSP and shipped editor extensions |
+| Independent v0    | Glyph formatter and Musea                                                                                                                     |
+| Early development | UI and Fresco                                                                                                                                 |
+| v2 roadmap        | Additional frameworks, dialects, environments and adapters, including ESLint, Prettier and Babel integrations                                 |
+| v3 roadmap        | Complete Davinci migration and product unification                                                                                            |
+
+Independent channels do not block the v1 decision merely because they remain experimental.
+A regression in shared code that affects a v1 product still blocks that product's qualification.
+Naming a product in the v1 scope is an obligation to qualify it, not a promotion of its current tier.
+
+The generated [supported matrix](./v1-supported-matrix.json) is the qualification inventory.
+At source `e0489ebde616c1fc13ef11834c9c6424f6cbb42b` (2026-12-09 audit), it reports
+`releaseReady: false`, six blocking gaps, and zero completed required host rows out of 420.
+Content Mapper has 44 obligations, of which 12 are unbound and none is marked complete.
+These counts describe missing joined qualification evidence; they do not mean every implemented
+feature fails. Read the generated inventory again for any later candidate.
+
+Stable release acceptance requires terminal Actions results and admitted positive, negative,
+boundary, malformed-edit and repair receipts for one exact candidate, including its declared
+hosts and packaged consumers. A passing ordinary PR/push Check, a closed issue, or a historical
+alpha audit does not establish that acceptance. Publication additionally requires exact-version
+artifact and registry visibility followed by fresh-consumer checks.
+
+## Current 0.x Support Tiers
 
 | Scope                          | Status          | Notes                                                                                                                                                                                                                                    |
 | ------------------------------ | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -75,14 +107,17 @@ fails with the package name and the package-manager-specific install command rat
 a clean project. The Rust Script smoke is backed by the `release-smoke-init-*` tooling tests so the
 matrix shape stays covered without a JavaScript command entrypoint.
 
-Covered today: npm, a Vite + Vue TypeScript project shape, and the host the smoke runs on. Still
-open under [#3956](https://github.com/ubugeeei-prod/vize/issues/3956): pnpm, yarn, Bun and Vite+;
-the create-vue JavaScript/checkJs, monorepo, Nuxt and pre-configured shapes; the lint half of the
-plan; `vize lsp` and packaged editor hosts; and the install-time metrics the issue enumerates.
+This smoke is one producer in the [supported matrix](./v1-supported-matrix.json).
+The inventory also declares npm, pnpm, yarn, Bun and Vite+ project cells, including JavaScript
+with `checkJs` and Nuxt shapes. Declaring a cell does not qualify it: the exact candidate still
+needs the matching install, lint/typecheck, LSP/editor and repair receipts. Track remaining
+setup obligations through [#3956](https://github.com/ubugeeei-prod/vize/issues/3956),
+[#13011](https://github.com/ubugeeei-prod/vize/issues/13011), and the generated inventory.
 
-## Current Audit Snapshot
+## Historical Audit Snapshot (2026-05-18)
 
-Local audit evidence from May 18, 2026:
+The following local observations are historical alpha evidence, not current-main or stable-v1
+qualification results:
 
 - `vp run --workspace-root check:ci` passes.
 - `cargo fmt --all -- --check` passes.
@@ -98,8 +133,8 @@ Local audit evidence from May 18, 2026:
   reports core Rust branch coverage at `44.34%`, above the `40%` release gate.
 - `node tools/benchmarks/scripts/test-inventory.ts --json ...` reports `4,480` tracked cases across `607` files.
 
-These results are strong alpha evidence, but they are not enough to call the whole repository
-production ready. The formerly missing release-blocking checks are tracked by these fix requests and now
+These historical results cannot establish a later candidate's production readiness. The formerly
+missing alpha checks were tracked by these fix requests and have
 have explicit gates in CI and release docs:
 
 - [#492](https://github.com/ubugeeei-prod/vize/issues/492): source line and branch coverage gates, with function and region budgets included.
@@ -123,10 +158,10 @@ Do not remove the public work-in-progress or experimental warnings until:
 
 ## How To Answer The Readiness Question
 
-When asked whether Vize is completely production ready, answer from the support scope:
+When asked whether Vize is production ready, name the product, version and support scope:
 
-- The whole repo is not completely production ready while preview, experimental, and incubating
-  surfaces remain.
+- The current stable-v1 decision is no-go while its required candidate evidence is incomplete.
+- Independent preview, experimental and incubating channels keep their own support tiers.
 - The alpha-supported packages may be used for early production trials when the required gates pass
   and the release notes match the adopter's risk tolerance.
 - Official Vue tooling remains the compatibility baseline whenever Vize output disagrees with it
