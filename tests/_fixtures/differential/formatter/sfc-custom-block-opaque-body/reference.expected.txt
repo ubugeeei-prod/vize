@@ -1,0 +1,21 @@
+<template>
+  <n-data-table :columns="columns" />
+</template>
+
+<markdown>
+  # Merge cell
+
+  Set colspan and rowspan by setting `colSpan` and `rowSpan` of column object.
+</markdown>
+
+<example-meta lang="json">
+  {
+    "figma": "https://www.figma.com/design/kit?node-id=2747-66100"
+  }
+</example-meta>
+
+<docs lang="md">
+    indented code
+
+  A paragraph after it.
+</docs>
