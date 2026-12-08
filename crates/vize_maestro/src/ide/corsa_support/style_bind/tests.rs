@@ -108,10 +108,8 @@ fn captured_and_uncaptured_style_bind_queries_keep_exact_authored_answers() {
                 "width".len(),
             )];
             assert_eq!(
-                locations(
-                    DeclarationService::declaration_with_corsa(&ctx, Some(bridge.clone())).await
-                ),
-                expected,
+                DeclarationService::declaration_with_corsa(&ctx, Some(bridge.clone())).await,
+                Some(GotoDefinitionResponse::Scalar(expected[0].clone())),
                 "declaration: {name}"
             );
             assert_eq!(

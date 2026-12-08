@@ -3,19 +3,17 @@
     "line": 10,
     "character": 23
   },
-  "result": [
-    {
-      "uri": "${workspace}/src/Box.vue",
-      "range": {
-        "start": {
-          "line": 4,
-          "character": 6
-        },
-        "end": {
-          "line": 4,
-          "character": 11
-        }
+  "result": {
+    "uri": "${workspace}/src/Box.vue",
+    "range": {
+      "start": {
+        "line": 4,
+        "character": 6
+      },
+      "end": {
+        "line": 4,
+        "character": 11
       }
     }
-  ]
+  }
 }

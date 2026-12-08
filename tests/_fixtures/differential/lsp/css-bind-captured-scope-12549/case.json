@@ -50,6 +50,6 @@
   "method": "textDocument/declaration",
   "expected": {
     "source": "response.expected.json",
-    "sha256": "da418325398890c0a3918c4b1782ff1b193ab97841a424396a8c66c1e2f52611"
+    "sha256": "de641841e0c5aaa1563c101d2d14a6adbbf7064cca17c9c6b6ece1ca31e7ad99"
   }
 }
