@@ -74,9 +74,7 @@ pub fn corpus() -> (PathBuf, Vec<PathBuf>) {
 }
 
 fn tracked_vue_files(root: &Path) -> std::collections::HashSet<PathBuf> {
-    let output = std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
+    let output = repository_git(root)
         .args(["ls-files", "-z", "--"])
         .args(CORPUS.iter().map(|tree| format!("{tree}/*.vue")))
         .output()
@@ -88,6 +86,24 @@ fn tracked_vue_files(root: &Path) -> std::collections::HashSet<PathBuf> {
         .filter(|path| !path.is_empty())
         .map(|path| PathBuf::from(std::str::from_utf8(path).expect("UTF-8 corpus path")))
         .collect()
+}
+
+/// Explicit repository roots must not inherit another worktree or index.
+fn repository_git(root: &Path) -> std::process::Command {
+    let mut command = std::process::Command::new("git");
+    command.arg("-C").arg(root);
+    for name in [
+        "GIT_DIR",
+        "GIT_COMMON_DIR",
+        "GIT_WORK_TREE",
+        "GIT_INDEX_FILE",
+        "GIT_OBJECT_DIRECTORY",
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+        "GIT_NAMESPACE",
+    ] {
+        command.env_remove(name);
+    }
+    command
 }
 
 pub fn slice(source: &str, base: u32, span: vize_l0::Span) -> Option<String> {
@@ -144,12 +160,7 @@ fn tracked_corpus_excludes_hydrated_gitlink_contents_and_untracked_files() {
     let directory = tempfile::tempdir().unwrap();
     let root = directory.path();
     let git = |args: &[&str]| {
-        let output = std::process::Command::new("git")
-            .arg("-C")
-            .arg(root)
-            .args(args)
-            .output()
-            .unwrap();
+        let output = repository_git(root).args(args).output().unwrap();
         assert!(output.status.success(), "{output:?}");
     };
     git(&["init", "--quiet"]);
@@ -172,4 +183,45 @@ fn tracked_corpus_excludes_hydrated_gitlink_contents_and_untracked_files() {
     .unwrap();
     std::fs::write(root.join("tests/_fixtures/Untracked.vue"), "<template />").unwrap();
     assert_eq!(tracked_vue_files(root), expected);
+
+    const CONTROL: &str = "VIZE_TEST_CORPUS_FOREIGN_GIT_CONTROL";
+    if std::env::var_os(CONTROL).is_none() {
+        let foreign = tempfile::tempdir().unwrap();
+        let foreign_root = foreign.path();
+        assert!(
+            repository_git(foreign_root)
+                .args(["init", "--quiet"])
+                .status()
+                .unwrap()
+                .success()
+        );
+        std::fs::write(foreign_root.join("preserved.txt"), "caller index").unwrap();
+        assert!(
+            repository_git(foreign_root)
+                .args(["add", "preserved.txt"])
+                .status()
+                .unwrap()
+                .success()
+        );
+        let foreign_git = foreign_root.join(".git");
+        let index = foreign_git.join("index");
+        let before = std::fs::read(&index).unwrap();
+        let thread = std::thread::current();
+        let output = std::process::Command::new(std::env::current_exe().unwrap())
+            .args(["--exact", thread.name().unwrap()])
+            .env(CONTROL, "1")
+            .env("GIT_DIR", &foreign_git)
+            .env("GIT_COMMON_DIR", &foreign_git)
+            .env("GIT_WORK_TREE", foreign_root)
+            .env("GIT_INDEX_FILE", &index)
+            .env("GIT_OBJECT_DIRECTORY", foreign_git.join("objects"))
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{output:?}");
+        assert_eq!(
+            std::fs::read(index).unwrap(),
+            before,
+            "caller index changed"
+        );
+    }
 }
