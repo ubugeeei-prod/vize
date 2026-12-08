@@ -233,7 +233,7 @@ test("queue Rust keeps affected doctests beside archive builds and the different
   const hydration = recipe.runs.steps[0];
   assert.equal(
     hydration.run,
-    "git submodule update --init --depth 1 -- tests/_fixtures/_git/element-plus",
+    "node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus",
   );
   assert.equal(hydration.if, undefined);
   assert.notEqual(hydration["continue-on-error"], true);

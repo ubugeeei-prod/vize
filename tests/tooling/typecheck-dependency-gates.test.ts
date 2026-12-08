@@ -31,7 +31,7 @@ test("test:scripts requires its typecheck dependencies", () => {
   );
   assert.match(
     readAutomationPrograms(".github", "actions", "test-full-tooling", "action.yml"),
-    /git submodule update --init --force --depth 1 -- tests\/_fixtures\/_git\/ant-design-vue tests\/_fixtures\/_git\/create-vue tests\/_fixtures\/_git\/layoutit-grid tests\/_fixtures\/_git\/vue-select tests\/_fixtures\/_git\/vue-router && vp install --frozen-lockfile --prefer-offline/,
+    /fixture-fetch\.ts fetch --jobs 4 --fixtures ant-design-vue,create-vue,layoutit-grid,vue-select,vue-router && vp install --frozen-lockfile --prefer-offline/,
   );
 });
 test("typecheck and LSP gates do not carry raw dependency skips", () => {

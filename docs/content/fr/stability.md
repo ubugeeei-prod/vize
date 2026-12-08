@@ -79,6 +79,8 @@ Tous les canaux sont encore publiés ensemble sous un seul numéro de version : 
 ne signifie pas partager une maturité. La plupart des paquets npm enregistrent aussi leur canal dans
 `metadata.vize.channel`. Le tableau est généré depuis `tools/support/release/product-channels.ts`.
 
+Ce tableau inclut aussi les artefacts en attente de leur première publication. Une entrée npm ou JSR désigne le canal de distribution enregistré, sans garantir que le paquet est déjà disponible dans ce registre.
+
 <!-- product-channels:start -->
 
 | Canal | Produit | Responsable | Artefacts |
@@ -94,7 +96,7 @@ ne signifie pas partager une maturité. La plupart des paquets npm enregistrent 
 | v0 | Musea | `musea/vize_musea` | npm: `@vizejs/vite-plugin-musea`, `@vizejs/musea-mcp-server`, `@vizejs/musea-nuxt`; crates.io: `vize_musea`; JSR: `@vizejs/vite-plugin-musea`, `@vizejs/musea-mcp-server`, `@vizejs/musea-nuxt`; VS Code Marketplace: `vize-art` |
 | Développement précoce | UI | `ui/@vizejs/ui` | npm: `@vizejs/ui`; JSR: `@vizejs/ui` |
 | Développement précoce | Fresco | `fresco/vize_fresco` | npm: `@vizejs/fresco`, `@vizejs/fresco-native`, `@vizejs/create-fresco`, `@vizejs/tui`; crates.io: `vize_fresco`; JSR: `@vizejs/fresco` |
-| Développement précoce | Fondations d’application | `library/runtime` | npm: `@vizejs/lib-button`, `@vizejs/lib-events`, `@vizejs/composable`, `@vizejs/data`, `@vizejs/router`, `@vizejs/state`, `@vizejs/devtools`; JSR: `@vizejs/composable`, `@vizejs/data`, `@vizejs/router` |
+| Développement précoce | Fondations d’application | `library/runtime` | npm: `@vizejs/lib-button`, `@vizejs/lib-dialog`, `@vizejs/lib-events`, `@vizejs/lib-fetch`, `@vizejs/lib-query`, `@vizejs/lib-state`, `@vizejs/lib-validation`, `@vizejs/composable`, `@vizejs/data`, `@vizejs/router`, `@vizejs/state`, `@vizejs/devtools`; JSR: `@vizejs/composable`, `@vizejs/data`, `@vizejs/router` |
 | Développement précoce | Doctor et analyse de projet | `doctor/vize_doctor` | npm: `@vizejs/doctor`, `@vizejs/curator`; crates.io: `vize_doctor`, `vize_croquis_cf` |
 | Aperçu v2 | Dialectes JSX et TSRX | `compiler/vize_atelier_jsx` | npm: `@vizejs/compile-jsx`, `@vizejs/compile-tsrx`; crates.io: `vize_atelier_jsx` |
 | Aperçu v2 | Adaptateurs de builders, ESLint, Prettier et Volar | `integrations/adapters` | npm: `@vizejs/babel-plugin`, `@vizejs/rspack-plugin`, `@vizejs/turbopack-plugin`, `@vizejs/parcel-transformer`, `@vizejs/parcel-transformer-native`, `eslint-plugin-vize`, `prettier-plugin-vize`, `@vizejs/volar-plugin`; JSR: `@vizejs/babel-plugin`, `@vizejs/rspack-plugin` |
