@@ -80,7 +80,7 @@ export async function beginN8nReplay({ root, packageDir, artifacts, receipt, bin
   assert.equal(laws.status, 0);
   const hydrate = await captureProjectCommand(
     "git",
-    ["submodule", "update", "--init", "--depth", "1", "--", fixturePath],
+    ["submodule", "update", "--init", "--checkout", "--depth", "1", "--", fixturePath],
     {
       cwd: root,
       encoding: "utf8",
