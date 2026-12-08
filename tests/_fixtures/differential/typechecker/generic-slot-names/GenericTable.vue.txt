@@ -1,0 +1,12 @@
+<script setup lang="ts" generic="T extends object">
+defineProps<{ rows: T[] }>();
+defineSlots<
+  { [K in keyof T & string as `cell-${K}`]?: (props: { value: T[K] }) => unknown } & {
+    header?(): unknown;
+  }
+>();
+</script>
+
+<template>
+  <table><slot name="header" /></table>
+</template>
