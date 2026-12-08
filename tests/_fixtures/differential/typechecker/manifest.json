@@ -65188,6 +65188,51 @@
       }
     },
     {
+      "id": "typechecker/generic-constructor-bound-copy/bound-copy-reports-nothing",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::generic_constructor_bound_copy::generic_constructor_bound_copy_reports_only_the_authored_values",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "generic-constructor-bound-copy/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/components.ts",
+          "path": "generic-constructor-bound-copy/components.ts.txt",
+          "sha256": "584ada33e6cc5ddade66aaf14153aea92438fac63a5e46d1281f022824d9f33b"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "generic-constructor-bound-copy/App.vue.txt",
+          "sha256": "6b2aa5a573891181c86da186e5b9d970922d4bcff7c8af0a3ed3e6b269214b4c"
+        },
+        {
+          "file": "cases.json",
+          "path": "generic-constructor-bound-copy/cases.json",
+          "sha256": "147f936f55e90ba846b5f18dd44fe0188b1352047272d6cdb5394486ce110561"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::generic_constructor_bound_copy::generic_constructor_bound_copy_reports_only_the_authored_values; the inference-only copy that binds a constructor usage's instance reports no diagnostic of its own, so an error inside a prop value is reported once at vue-tsc's position, and a narrowed ref destructured in a generic SFC reads its getter type, so a generic constructor accepts it as vue-tsc does. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/generic-constructor-callback-props/bound-instance-callbacks",
       "state": "active",
       "targets": [

@@ -1,0 +1,16 @@
+<script setup lang="ts" generic="U">
+import { ref } from "vue";
+import { Box, List } from "./components";
+function useItems<V>() {
+  return { items: ref<V[]>([]), more: ref<V[]>([]) };
+}
+const { items, more } = useItems<U>();
+</script>
+<template>
+  <Box :width="$missing.width" />
+  <Box
+    :width="$missing.width"
+  />
+  <List :data="items" />
+  <List v-if="more.length" :data="more" />
+</template>

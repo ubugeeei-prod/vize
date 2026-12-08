@@ -48,7 +48,7 @@ fn generic_setup_local_indexing_reports_the_vue_ref_distribution_error() {
         matches!(
             actual[0].2.as_str(),
             "6:17:error Type 'K' cannot be used to index type '__UN<T>'."
-                | "6:17:error Type 'K' cannot be used to index type 'T extends Ref<infer __V, infer __V> ? __V : T'."
+                | "6:17:error Type 'K' cannot be used to index type 'T extends Ref<any, any> & { readonly value: infer __V; } ? __V : T'."
         ),
         "unexpected generic local indexing diagnostic: {actual:#?}"
     );

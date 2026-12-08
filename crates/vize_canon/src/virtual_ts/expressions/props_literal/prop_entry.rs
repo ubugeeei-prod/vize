@@ -201,7 +201,10 @@ pub(super) fn append_prop_entry<'p>(
         src_range: prop_src_start..prop_src_end,
         sub_spans,
     });
-    if merge_named_bindings && !template_binding_access.is_empty() {
+    // An inert copy's mappings are discarded, but a rewritten `$global` read
+    // would still publish its receiver anchor and map the copy's diagnostic.
+    let maps_bindings = !template_binding_access.is_empty() && !source_context.is_inert();
+    if merge_named_bindings && maps_bindings {
         for ((binding, _), generated) in class_bindings.iter().zip(&merged_value_ranges) {
             if binding.is_dynamic
                 && let Some(value) = binding.value.as_ref()
@@ -219,7 +222,7 @@ pub(super) fn append_prop_entry<'p>(
             }
         }
     }
-    if !template_binding_access.is_empty()
+    if maps_bindings
         && prop.is_dynamic
         && !inline_callback
         && !merge_named_bindings
