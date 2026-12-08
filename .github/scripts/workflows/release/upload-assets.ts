@@ -19,6 +19,39 @@ type Release = { id: number; tag_name: string; draft: boolean };
 type File = { name: string; read: () => Uint8Array };
 const digest = (bytes: Uint8Array) => `sha256:${createHash("sha256").update(bytes).digest("hex")}`;
 
+/** A dropped connection or a GitHub 5xx: nothing in the draft is wrong, so the pass may run again. */
+export class TransientReleaseError extends Error {}
+
+const transient = (error: unknown) =>
+  error instanceof TransientReleaseError ||
+  // undici reports a connection closed while reading a body as `TypeError: terminated`.
+  error instanceof TypeError ||
+  (error instanceof DOMException && (error.name === "TimeoutError" || error.name === "AbortError"));
+
+/**
+ * Repeat the whole idempotent pass after a transient failure. A repeated pass finds the draft by
+ * its tag, reuses every verified asset and replaces a half-written one, so no write is duplicated.
+ */
+export async function uploadDraftAssetsWithRetries(
+  configuration: Configuration,
+  files: File[],
+  fetcher: typeof fetch = fetch,
+  pause: (milliseconds: number) => Promise<unknown> = setTimeout,
+  passes = 3,
+): Promise<number> {
+  for (let pass = 1; ; pass++) {
+    try {
+      return await uploadDraftAssets(configuration, files, fetcher, pause);
+    } catch (error) {
+      if (pass >= passes || !transient(error)) throw error;
+      console.log(
+        `Transient GitHub failure, repeating the upload pass ${pass + 1}/${passes}: ${String(error)}`,
+      );
+      await pause(30_000 * pass);
+    }
+  }
+}
+
 /** Reuse authenticated SHA-256 matches; pace every write, including replacement deletes. */
 export async function uploadDraftAssets(
   configuration: Configuration,
@@ -33,18 +66,37 @@ export async function uploadDraftAssets(
   async function request(method: string, url: string, body?: string | Uint8Array) {
     for (let attempt = 0; attempt < 4; attempt++) {
       if (method !== "GET") await pause(1_500);
-      const response = await fetcher(url, {
-        method,
-        headers: {
-          accept: "application/vnd.github+json",
-          authorization: `Bearer ${configuration.token}`,
-          "content-type":
-            typeof body === "string" ? "application/json" : "application/octet-stream",
-          "x-github-api-version": "2022-11-28",
-        },
-        body: body as NonNullable<Parameters<typeof fetch>[1]>["body"],
-        signal: AbortSignal.timeout(300_000),
-      });
+      let response: Response;
+      try {
+        response = await fetcher(url, {
+          method,
+          headers: {
+            accept: "application/vnd.github+json",
+            authorization: `Bearer ${configuration.token}`,
+            "content-type":
+              typeof body === "string" ? "application/json" : "application/octet-stream",
+            "x-github-api-version": "2022-11-28",
+          },
+          body: body as NonNullable<Parameters<typeof fetch>[1]>["body"],
+          signal: AbortSignal.timeout(300_000),
+        });
+      } catch (error) {
+        // A write may have landed before the connection dropped: only the whole pass may repeat it.
+        if (method !== "GET" || attempt === 3)
+          throw new TransientReleaseError(`GitHub ${method} ${url}: ${String(error)}`, {
+            cause: error,
+          });
+        await pause(5_000 * 2 ** attempt);
+        continue;
+      }
+      if (response.status >= 500) {
+        if (method !== "GET" || attempt === 3)
+          throw new TransientReleaseError(
+            `GitHub ${method} ${url} failed: HTTP ${response.status}`,
+          );
+        await pause(5_000 * 2 ** attempt);
+        continue;
+      }
       const limited =
         response.status === 429 ||
         (response.status === 403 && /rate limit/iu.test(await response.clone().text()));
@@ -111,7 +163,13 @@ export async function uploadDraftAssets(
         accept: "application/octet-stream",
       },
       signal: AbortSignal.timeout(300_000),
+    }).catch((error: unknown) => {
+      throw new TransientReleaseError(`cannot read asset ${asset.name}: ${String(error)}`, {
+        cause: error,
+      });
     });
+    if (response.status >= 500)
+      throw new TransientReleaseError(`cannot read asset ${asset.name}: HTTP ${response.status}`);
     assert.ok(response.ok, `cannot verify existing asset ${asset.name}`);
     return digest(new Uint8Array(await response.arrayBuffer()));
   }
@@ -180,7 +238,7 @@ async function main() {
   );
   assert.ok(RELEASE_PRERELEASE === "true" || RELEASE_PRERELEASE === "false");
   const paths = [...new Set(globSync(RELEASE_ASSET_FILES.trim().split(/\r?\n/u)))].sort();
-  const id = await uploadDraftAssets(
+  const id = await uploadDraftAssetsWithRetries(
     {
       api: process.env.GITHUB_API_URL ?? "https://api.github.com",
       uploads: "https://uploads.github.com",
