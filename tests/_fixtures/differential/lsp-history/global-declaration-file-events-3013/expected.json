@@ -234,7 +234,7 @@
                   "globPattern": "**/package.json"
                 },
                 {
-                  "globPattern": "**/{pnpm-lock.yaml,pnpm-workspace.yaml,yarn.lock,bun.lock,bun.lockb}"
+                  "globPattern": "**/{pnpm-lock.yaml,pnpm-workspace.yaml,yarn.lock,bun.lock,bun.lockb,bunfig.toml}"
                 },
                 {
                   "globPattern": "**/vite.config.*"
@@ -358,7 +358,7 @@
                   "globPattern": "**/package.json"
                 },
                 {
-                  "globPattern": "**/{pnpm-lock.yaml,pnpm-workspace.yaml,yarn.lock,bun.lock,bun.lockb}"
+                  "globPattern": "**/{pnpm-lock.yaml,pnpm-workspace.yaml,yarn.lock,bun.lock,bun.lockb,bunfig.toml}"
                 },
                 {
                   "globPattern": "**/vite.config.*"
