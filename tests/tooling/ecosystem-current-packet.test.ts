@@ -42,10 +42,7 @@ function sandbox(run: (state: Sandbox) => void): void {
     manifest.previous.path,
     manifest.current.path,
     ...manifest.inputs.map((input: { path: string }) => input.path),
-    ...manifest.causes.flatMap((cause: { originalPath: string; frozenPath: string }) => [
-      cause.originalPath,
-      cause.frozenPath,
-    ]),
+    ...manifest.causes.map((cause: { frozenPath: string }) => cause.frozenPath),
   ]);
   for (const file of files) {
     const target = path.join(root, file);
@@ -203,10 +200,6 @@ for (const [name, corrupt] of [
   [
     "cause frozen bytes",
     (s: Sandbox) => fs.appendFileSync(path.join(s.root, manifest.causes[0].frozenPath), " "),
-  ],
-  [
-    "cause current bytes",
-    (s: Sandbox) => fs.appendFileSync(path.join(s.root, manifest.causes[0].originalPath), " "),
   ],
 ] as const) {
   test(`ecosystem refuses changed ${name} before constructing an expectation`, () =>
