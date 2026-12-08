@@ -18,7 +18,10 @@ import "./n8n-worker-record-publication.test.mjs";
 import "./n8n-baseline-four-workers.test.ts";
 
 const inventory = {
-  files: ["a.vue", "b.vue", "c.vue"].map((file, index) => ({ file, sha256: `source-${index}` })),
+  files: ["a.vue", "b.vue", "c.vue", "d.vue", "e.vue"].map((file, index) => ({
+    file,
+    sha256: `source-${index}`,
+  })),
 };
 const rules = Object.fromEntries(
   Array.from({ length: 51 }, (_, index) => [`vize/rule-${index}`, ["error", { literal: index }]]),
@@ -67,7 +70,7 @@ void test("fixed input ranges cover the original ordered1369 once and admit no a
   assert.equal(baselineMode({ VIZE_N8N_BASELINE_MODE: "partitioned" }), "partitioned");
   assert.throws(() => baselineMode({ VIZE_N8N_BASELINE_MODE: "three" }));
   assert.equal(admittedPartition(inventory, {}), null);
-  const expected = baselinePartitions(3)[1];
+  const expected = baselinePartitions(inventory.files.length)[1];
   assert.deepEqual(
     admittedPartition(inventory, { VIZE_N8N_BASELINE_PARTITION: JSON.stringify(expected) }),
     expected,
@@ -84,7 +87,7 @@ void test("fixed input ranges cover the original ordered1369 once and admit no a
 });
 
 void test("whole51-rule vectors survive validation and missing, duplicate, reordered or substituted rows fail", () => {
-  const part = baselinePartitions(3)[0],
+  const part = baselinePartitions(inventory.files.length)[0],
     original = rows(part),
     before = structuredClone(original);
   const totals = validatePartitionRows(inventory, part, original, () => rules);
