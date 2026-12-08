@@ -6,10 +6,12 @@ expression: "routed.join(\"\\n\")"
 .pnp.data.json
 bun.lock
 bun.lockb
+bunfig.toml
 node_modules/.pnp.cjs
 node_modules/.pnp.data.json
 node_modules/bun.lock
 node_modules/bun.lockb
+node_modules/bunfig.toml
 node_modules/node_modules/vue-class-component
 node_modules/node_modules/vue-class-component/package.json
 node_modules/npm-shrinkwrap.json
@@ -21,6 +23,7 @@ node_modules/vue-class-component/.pnp.cjs
 node_modules/vue-class-component/.pnp.data.json
 node_modules/vue-class-component/bun.lock
 node_modules/vue-class-component/bun.lockb
+node_modules/vue-class-component/bunfig.toml
 node_modules/vue-class-component/index
 node_modules/vue-class-component/index/index.cjs
 node_modules/vue-class-component/index/index.cts
@@ -81,6 +84,7 @@ node_modules/vue-property-decorator/.pnp.cjs
 node_modules/vue-property-decorator/.pnp.data.json
 node_modules/vue-property-decorator/bun.lock
 node_modules/vue-property-decorator/bun.lockb
+node_modules/vue-property-decorator/bunfig.toml
 node_modules/vue-property-decorator/index
 node_modules/vue-property-decorator/index/index.cjs
 node_modules/vue-property-decorator/index/index.cts
@@ -148,6 +152,7 @@ src/.pnp.cjs
 src/.pnp.data.json
 src/bun.lock
 src/bun.lockb
+src/bunfig.toml
 src/node_modules/vue-property-decorator
 src/node_modules/vue-property-decorator/package.json
 src/npm-shrinkwrap.json
