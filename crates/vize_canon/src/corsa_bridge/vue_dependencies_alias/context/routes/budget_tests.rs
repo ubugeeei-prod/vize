@@ -78,21 +78,25 @@ fn exhausted_editor_route_keeps_native_spelling_and_invalidation_inputs() {
 }
 
 #[test]
-fn reachability_cache_separates_importer_and_resolution_context() {
+fn reachability_cache_shares_equal_routes_and_separates_packages_and_contexts() {
     let root = tempfile::tempdir().unwrap();
     let importer = root.path().join("src/entry.ts");
+    let sibling_importer = root.path().join("src/nested/entry.ts");
     let other_importer = root.path().join("other/entry.ts");
-    let package = root.path().join("node_modules/typed-package");
-    write(&importer, "import type { Value } from 'typed-package';\n");
-    write(
-        &other_importer,
-        "import type { Value } from 'typed-package';\n",
-    );
-    write(
-        &package.join("package.json"),
-        r#"{"name":"typed-package","types":"./index.d.ts"}"#,
-    );
-    write(&package.join("index.d.ts"), "export interface Value {}\n");
+    for path in [&importer, &sibling_importer, &other_importer] {
+        write(path, "import type { Value } from 'typed-package';\n");
+    }
+    // `other` resolves the same specifier to its own copy of the package.
+    for package in [
+        root.path().join("node_modules/typed-package"),
+        root.path().join("other/node_modules/typed-package"),
+    ] {
+        write(
+            &package.join("package.json"),
+            r#"{"name":"typed-package","types":"./index.d.ts"}"#,
+        );
+        write(&package.join("index.d.ts"), "export interface Value {}\n");
+    }
     let settings =
         crate::batch::virtual_project::package_resolution::PackageResolutionSettings::default();
     let mut resolver = crate::PackageRouteResolver::default();
@@ -120,11 +124,15 @@ fn reachability_cache_separates_importer_and_resolution_context() {
         "typed-package",
         crate::PackageResolutionMode::Require,
     ));
-    assert!(!discovery.resolve(
-        &other_importer,
-        "typed-package",
-        crate::PackageResolutionMode::Import,
-    ));
+    // Another importer reaching the equal route shares its scan; a separate
+    // copy of the package is scanned on its own.
+    for importer in [&sibling_importer, &other_importer] {
+        assert!(!discovery.resolve(
+            importer,
+            "typed-package",
+            crate::PackageResolutionMode::Import,
+        ));
+    }
     // A repeated resolution is a cache hit, so it must not scan again or move
     // the cumulative work counters.
     assert!(!discovery.resolve(
@@ -134,6 +142,26 @@ fn reachability_cache_separates_importer_and_resolution_context() {
     ));
 
     assert_eq!(reachability.len(), 3);
+    assert!(reachability.values().all(|routes| routes.len() == 1));
+    assert_eq!(resolver.metrics().reachability_checks, 3);
+
+    // The next preparation starts a fresh map but reuses the session scan,
+    // whichever importer reaches the route first.
+    let (mut routes, mut reachability) = (FxHashMap::default(), FxHashMap::default());
+    let mut discovery = RouteDiscovery::new(
+        &settings,
+        &mut resolver,
+        &mut routes,
+        &mut reachability,
+        &mut bindings,
+        &mut inputs,
+        &[],
+    );
+    assert!(!discovery.resolve(
+        &sibling_importer,
+        "typed-package",
+        crate::PackageResolutionMode::Import,
+    ));
     assert_eq!(resolver.metrics().reachability_checks, 3);
 }
 

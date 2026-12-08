@@ -18,6 +18,7 @@ mod config;
 mod package_routes;
 #[cfg(test)]
 mod source_content_tests;
+mod walk_registration;
 
 pub(super) use package_routes::RouteBatch;
 
