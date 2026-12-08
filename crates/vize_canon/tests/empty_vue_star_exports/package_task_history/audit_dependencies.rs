@@ -59,7 +59,7 @@ pub(crate) fn before_audit_dependencies(path: &str, body: &[u8]) -> Option<Vec<u
 }
 
 pub(crate) fn historical_lock_before_audit_dependencies() -> Vec<u8> {
-    let current = std::fs::read(support::repository().join("pnpm-lock.yaml")).unwrap();
+    let current = std::fs::read(support::dependency_owner("pnpm-lock.yaml")).unwrap();
     before_audit_dependencies("pnpm-lock.yaml", &current).unwrap_or(current)
 }
 
@@ -71,7 +71,7 @@ mod tests {
     fn historical_bytes_are_bound_to_the_complete_current_graph() {
         for entry in record()["files"].as_array().unwrap() {
             let path = entry["path"].as_str().unwrap();
-            let current = std::fs::read(support::repository().join(path)).unwrap();
+            let current = std::fs::read(support::dependency_owner(path)).unwrap();
             let previous = before_audit_dependencies(path, &current).unwrap();
             assert_eq!(support::hash(&previous), entry["before"]["sha256"]);
             assert!(before_audit_dependencies(path, &previous).is_none());

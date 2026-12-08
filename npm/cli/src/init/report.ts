@@ -1,3 +1,5 @@
+import path from "node:path";
+
 import type { ProjectDetection } from "./detect.js";
 import { unreadOxlintConfig } from "./lint-target.js";
 import type { InitPlan } from "./plan.js";
@@ -24,6 +26,13 @@ export function renderDetection(detection: ProjectDetection): string {
     `  Vue settings:    ${detection.viteConfigs.length > 0 ? "vue: in vite.config.*" : "defaults"}`,
     `  oxlint config:   ${describeOxlintConfig(detection)}`,
   ];
+  // Single-package projects without Turborepo keep the shorter summary.
+  if (detection.workspace.workspaceRoot !== null || detection.workspace.turboConfig !== null) {
+    lines.push(
+      `  workspace:       ${describeWorkspace(detection)}`,
+      `  turborepo:       ${describeTurbo(detection)}`,
+    );
+  }
   if (detection.vizeConfig !== null) {
     lines.push(
       `  removed config:  ${detection.vizeConfig} (not read; migrate to vue: in vite.config.*)`,
@@ -41,6 +50,42 @@ function describeFramework(detection: ProjectDetection): string {
     return detection.usesVitePlus ? `Vite+ (${configs})` : `Vite (${configs})`;
   }
   return "none (no vite.config or nuxt.config)";
+}
+
+function describeWorkspace(detection: ProjectDetection): string {
+  const { workspaceRoot, isWorkspaceRoot } = detection.workspace;
+  if (workspaceRoot === null) {
+    return "single package";
+  }
+  if (isWorkspaceRoot) {
+    return detection.vueApp ? "workspace root (also a Vue app)" : "workspace root";
+  }
+  return `package in ${relativeTo(detection, workspaceRoot)}`;
+}
+
+function describeTurbo(detection: ProjectDetection): string {
+  const config = detection.workspace.turboConfig;
+  return config === null ? "none" : relativeTo(detection, config);
+}
+
+function relativeTo(detection: ProjectDetection, target: string): string {
+  return path.relative(detection.root, target).split(path.sep).join("/") || ".";
+}
+
+/**
+ * Printed at a workspace root that is not a Vue app itself. The app features
+ * belong to each package; saying so up front is clearer than a plan full of
+ * skipped rows.
+ */
+export function renderWorkspaceRoot(detection: ProjectDetection): string {
+  return (
+    `${PREFIX} ${detection.root} is a workspace root without a Vue app.
+` +
+    `${PREFIX} lint, bundler, fmt and typecheck are configured per package: run \`vize init\` in each Vue package.
+` +
+    `${PREFIX} shared setup (Turborepo tasks, .gitignore, editor) can still be configured here.
+`
+  );
 }
 
 function describeOxlintConfig(detection: ProjectDetection): string {
@@ -62,6 +107,9 @@ export function renderPlan(plan: InitPlan, dryRun: boolean): string {
   const verb = dryRun ? "would" : "will";
   const lines: string[] = [`${PREFIX} plan:`];
   for (const feature of plan.features) {
+    if (isUnrelatedTurbo(plan, feature)) {
+      continue;
+    }
     lines.push(`  ${feature.id.padEnd(9)} ${feature.outcome.padEnd(10)} ${feature.detail}`);
   }
   for (const filename of plan.createdFiles) {
@@ -80,6 +128,15 @@ export function renderPlan(plan: InitPlan, dryRun: boolean): string {
     lines.push(`${PREFIX} nothing to do; the project is already configured`);
   }
   return `${lines.join("\n")}\n`;
+}
+
+/** A skipped Turborepo row in a project that has no turbo.json says nothing. */
+function isUnrelatedTurbo(plan: InitPlan, feature: InitPlan["features"][number]): boolean {
+  return (
+    feature.id === "turbo" &&
+    feature.outcome === "skipped" &&
+    plan.detection.workspace.turboConfig === null
+  );
 }
 
 /**

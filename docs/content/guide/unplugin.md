@@ -11,7 +11,7 @@ title: Experimental Bundler Integrations
 Vize provides an experimental [unplugin](https://unplugin.unjs.io/) package for `rollup`, `webpack`, and `esbuild`, plus a dedicated `Rspack` package:
 
 - `@vizejs/unplugin` — `rollup` / `webpack` / `esbuild`
-- `@vizejs/rspack-plugin` — `Rspack` only
+- `@vizejs/rspack-plugin` — `Rspack`, plus `pluginVize` for Rsbuild, Rslib, Rstest and Rspress
 
 Rspack intentionally does **not** go through the shared unplugin path.
 Its loader chain, `experiments.css`, and HMR behavior need Rspack-specific handling.
@@ -91,6 +91,92 @@ export default {
 ```
 
 See the package README for the full Rspack configuration surface.
+
+## Rsbuild, Rslib, Rstest and Rspress
+
+`@vizejs/rspack-plugin/rsbuild` exports `pluginVize`, an Rsbuild plugin.
+Rslib, Rstest and Rspress accept Rsbuild plugins, so one plugin covers the whole Rstack family.
+It replaces `@rsbuild/plugin-vue`; do not register both.
+
+```bash
+vp install -D @vizejs/rspack-plugin @rsbuild/core
+```
+
+```typescript
+// rsbuild.config.ts
+import { defineConfig } from "@rsbuild/core";
+import { pluginVize } from "@vizejs/rspack-plugin/rsbuild";
+
+export default defineConfig({
+  plugins: [pluginVize()],
+});
+```
+
+Style blocks go through Rsbuild's own CSS pipeline, so `output.injectStyles`, `output.cssModules`, PostCSS, Lightning CSS and plugins such as `@rsbuild/plugin-sass` or `@rsbuild/plugin-less` apply to `<style>` blocks as they do to `.css` files.
+`<style scoped>` and `<style module>` work in both the default CSS pipeline and Rsbuild's built-in CSS (`css: true`).
+
+Use the same plugin in the other Rstack tools:
+
+```typescript
+// rslib.config.ts — a Vue component library
+import { defineConfig } from "@rslib/core";
+import { pluginVize } from "@vizejs/rspack-plugin/rsbuild";
+
+export default defineConfig({
+  lib: [{ format: "esm" }],
+  output: { target: "web" },
+  plugins: [pluginVize()],
+});
+```
+
+```typescript
+// rstest.config.ts — import .vue components in tests
+import { defineConfig } from "@rstest/core";
+import { pluginVize } from "@vizejs/rspack-plugin/rsbuild";
+
+export default defineConfig({
+  plugins: [pluginVize()],
+  testEnvironment: "happy-dom",
+});
+```
+
+```typescript
+// rspress.config.ts
+import { defineConfig } from "@rspress/core";
+import { pluginVize } from "@vizejs/rspack-plugin/rsbuild";
+
+export default defineConfig({
+  builderConfig: { plugins: [pluginVize()] },
+});
+```
+
+Environments with `output.target: "node"` compile SFCs for SSR, as `@rsbuild/plugin-vue` does; Rstest always compiles for the client.
+Set `output.target: "web"` in Rslib when the library runs in browsers.
+Rspress renders its pages with React: `pluginVize` compiles the `.vue` modules a page imports, and mounting them is up to your components.
+
+### Rstack CLI
+
+With the [Rstack CLI](https://rstack.rs/guide/configuration) (`rs`), extend the
+shared configuration from `@vizejs/rspack-plugin/rstack` in `rstack.config.ts`.
+`targets` lists the tools that compile Vue (`app`, `lib`, `doc`; default
+`["app"]`). `rs test` inherits the plugin from `define.app()` or `define.lib()`.
+
+```typescript
+// rstack.config.ts
+import { define } from "rstack";
+import { vize } from "@vizejs/rspack-plugin/rstack";
+
+define.extends([vize()]);
+
+define.app({});
+define.test({ testEnvironment: "happy-dom" });
+```
+
+List only the tools the project defines: Rstack CLI prefers `define.app()` when
+`rs test` inherits a configuration, so a library uses
+`vize({ targets: ["lib"] })`. The other options are those of `pluginVize`.
+`rs lint` and `rs fmt` do not handle Vue SFCs through Vize; run `vize lint`,
+`vize fmt` and `vize check` from package scripts alongside `rs check`.
 
 ## Caveats
 

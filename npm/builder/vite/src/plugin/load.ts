@@ -1,5 +1,4 @@
 import fs from "node:fs";
-import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { classifyVitePluginRequest } from "@vizejs/native";
 import type { TransformResult } from "vite";
@@ -23,6 +22,7 @@ import { transformVizeVirtualModule } from "./vite-transform.ts";
 import { transformTsrxRequest } from "./tsrx.ts";
 import {
   getCompiledStyleSource,
+  getStyleSourcePath,
   getVirtualStyleContent,
   getVirtualStyleSourceMap,
   normalizeStyleVirtualId,
@@ -32,6 +32,7 @@ import { loadCustomBlock } from "./custom-block-load.ts";
 import { isServedFileAllowed, servedStylesheetRoots } from "./served-files.ts";
 import { getSfcModuleRequest, loadSfcModuleSource } from "./sfc-module.ts";
 import { requestClassifier } from "./request-facts.ts";
+import { isForeignVueMacroRequest } from "./macro-ownership.ts";
 
 export { normalizeVueServerRendererImport };
 export { getBoundaryPlaceholderCode } from "./sfc-module.ts";
@@ -109,6 +110,7 @@ export function loadHook(
   loadOptions?: LoadOptions,
 ): string | { code: string; map: SourceMapV3 | null } | null {
   if (!LOAD_ID_FILTER.some((pattern) => pattern.test(id))) return null;
+  if (isForeignVueMacroRequest(id)) return null;
 
   const classify = requestClassifier(state);
   const request = classify(id);
@@ -136,27 +138,7 @@ export function loadHook(
 
   const styleRequest = classify(styleId);
   if (styleRequest.isVueStyleQuery) {
-    const isRootRelative =
-      !!styleRequest.querySuffix &&
-      new URLSearchParams(styleRequest.querySuffix.slice(1)).has("vize-root-relative");
-    const sourceRequest = classifyVitePluginRequest(styleRequest.path);
-    let realPath =
-      sourceRequest.vizeVirtualPath ??
-      sourceRequest.normalizedFsId ??
-      sourceRequest.normalizedVuePath ??
-      styleRequest.path;
-    if (realPath.startsWith("/") && (isRootRelative || !fs.existsSync(realPath))) {
-      const projectPath = path.resolve(state.root, realPath.slice(1));
-      const projectCache = getEnvironmentCache(state, !!loadOptions?.ssr);
-      if (
-        fs.existsSync(projectPath) ||
-        projectCache.has(projectPath) ||
-        state.cache.has(projectPath) ||
-        state.ssrCache.has(projectPath)
-      ) {
-        realPath = projectPath;
-      }
-    }
+    const realPath = getStyleSourcePath(state, styleRequest, !!loadOptions?.ssr);
     if (!isServedFileAllowed(state, realPath, !!loadOptions?.ssr)) return null;
     const lang = styleRequest.styleLang ?? null;
     const scoped = styleRequest.styleScoped ?? null;
@@ -344,6 +326,7 @@ export async function transformHook(
   const admitted = TRANSFORM_ID_FILTER.find((pattern) => pattern.test(id));
   // Every `.jsx`/`.tsx` module passes the filter; a story is a plain Vite input.
   if (!admitted || (admitted === JSX_MODULE && !isJsxComponentPath(id))) return null;
+  if (isForeignVueMacroRequest(id)) return null;
 
   // `.tsrx` modules are real files too; no other plugin reads them.
   const tsrxResult = transformTsrxRequest(state, code, id, { ssr: options?.ssr });

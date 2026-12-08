@@ -11,7 +11,7 @@ description: "関数から any 型の値を返している箇所を検出しま�
 | --- | --- | --- | --- |
 | `warning` | `nuxt`, `opinionated` | なし | なし |
 
-適用範囲：Vue SFC の script とテンプレートの型情報。例に示した構文が対象です。
+適用範囲：Vue SFC の script とテンプレートの型情報のみ。例に示した構文が対象です。lint の入力パターンに含まれていても、単独の JavaScript・TypeScript ファイルは検査しません。
 
 このルールは TypeScript プロジェクト（`tsconfig.json`）の型情報を使うため、設定で `typeAware: true` を指定しています。`typeAware` だけでは、個別に有効化するルールは有効になりません。
 

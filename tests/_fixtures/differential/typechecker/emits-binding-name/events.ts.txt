@@ -1,0 +1,2 @@
+export type Emits = { imported: [flag: boolean] };
+export const Emits = { ready: "ready" } as const;

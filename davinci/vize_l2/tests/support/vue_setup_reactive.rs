@@ -72,7 +72,7 @@ pub fn compare_corpus() {
     eprintln!(
         "compared {sources} reactive sources (+{hydrated} in hydrated fixtures) in {compared} setup scripts"
     );
-    assert_eq!(sources, 3_194, "corpus reactive-source inventory changed");
+    assert_eq!(sources, 3_198, "corpus reactive-source inventory changed");
     assert_eq!(new_ui, 29, "new UI reactive-source inventory changed");
     assert_eq!(mismatches, Vec::<String>::new());
     additions.finish();

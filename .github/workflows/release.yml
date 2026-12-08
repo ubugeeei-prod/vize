@@ -53,6 +53,7 @@ env:
   VIZE_RELEASE_BUILD: "1"
   # JS packages built by ./.github/actions/release-build-packages.
   RELEASE_JS_PACKAGES: npm/cli npm/create-fresco npm/builder/vite npm/linter/oxlint npm/builder/unplugin npm/fresco npm/mcp-musea npm/builder/vite-musea npm/builder/rspack npm/framework/musea-nuxt npm/framework/nuxt-lint-config npm/framework/nuxt npm/compose/core npm/compose/router npm/compose/data npm/ui npm/plugin-sdk npm/builder/babel
+  RELEASE_LOCALE_PACKAGES: npm/locale/ja npm/locale/zh
 jobs:
   version:
     if: github.repository == 'ubugeeei-prod/vize' && github.ref == 'refs/heads/main'
@@ -100,6 +101,7 @@ jobs:
           RESUME_VERSION: ${{ inputs.version }}
           RELEASE_SOURCE_INPUT: ${{ inputs.source }}
           RELEASE_JS_PACKAGES: ${{ env.RELEASE_JS_PACKAGES }}
+          RELEASE_LOCALE_PACKAGES: ${{ env.RELEASE_LOCALE_PACKAGES }}
         run: node tools/support/release/npm_resume/main.ts "$RESUME_VERSION" "$RESUME_RUN"
       - name: Check out the requested main commit
         if: inputs.npm_resume_run == '' && inputs.source != ''
@@ -995,16 +997,11 @@ jobs:
       - name: Upload assets to draft release
         id: draft-release
         if: steps.release-state.outputs.published != 'true'
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
-        with:
-          tag_name: ${{ needs.version.outputs.tag }}
-          body_path: ${{ runner.temp }}/release-notes.md
-          generate_release_notes: false
-          draft: true
-          prerelease: ${{ needs.version.outputs.prerelease }}
-          make_latest: "false"
-          overwrite_files: true
-          files: |
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_NOTES_PATH: ${{ runner.temp }}/release-notes.md
+          RELEASE_PRERELEASE: ${{ needs.version.outputs.prerelease }}
+          RELEASE_ASSET_FILES: |
             cli-artifacts/*.tar.gz
             cli-artifacts/*.zip
             editor-extension-artifacts/editors/vscode/dist/*.vsix
@@ -1023,6 +1020,7 @@ jobs:
             vize-${{ needs.version.outputs.tag }}-*.sig
             vize-${{ needs.version.outputs.tag }}-*.pem
             vize-${{ needs.version.outputs.tag }}-*.cosign.bundle
+        run: node "$VIZE_CI_FILES/upload-assets.ts"
       - name: Publish completed draft release
         if: steps.release-state.outputs.published != 'true'
         env:

@@ -1,0 +1,41 @@
+{
+  "schema": "vize.jsx-opt-out-source-transition",
+  "version": 1,
+  "source": "crates/vize_maestro/src/server/handlers/typed.rs",
+  "reviewedRevision": "0d9600ef78741a9fead8fd0f2ea60844fef653f7",
+  "before": {
+    "sha256": "a9b01ada45f700fd584ae3a3cd37d4932b0ccabb4fd75aeb9f146a4038ec458e",
+    "blob": "222ef305dd813cc7fe4ea141d3fc888925c4f52e"
+  },
+  "after": {
+    "sha256": "f341f7d928bb667927457fda2d1a53fd2013464dcf73a0a29766dbe2ad493a50",
+    "blob": "a04021fe464281c7b6b7691077e30642707a8b8c"
+  },
+  "edits": [
+    {
+      "offset": 3046,
+      "before": "",
+      "after": "        #[cfg(feature = \"native\")]\n        let jsx = crate::utils::is_jsx_path(uri.path());\n        // An opted-out JSX request has no IDE context to prepare, even when\n        // the resident SFC parser recognizes a literal style element inside it.\n        #[cfg(feature = \"native\")]\n        if jsx && !self.state.jsx_typecheck_enabled() {\n            return Ok(None);\n        }\n"
+    },
+    {
+      "offset": 3921,
+      "before": "        if crate::utils::is_jsx_path(uri.path()) {\n            if self.state.jsx_typecheck_enabled() {\n                if let Some(hover) = self.jsx_intrinsic_hover(&ctx, position).await {\n                    return Ok(Some(hover));\n                }\n                let corsa_bridge = self.state.get_corsa_bridge().await;\n                return Ok(crate::ide::JsxService::hover(&ctx, corsa_bridge).await);\n",
+      "after": "        if jsx {\n            if let Some(hover) = self.jsx_intrinsic_hover(&ctx, position).await {\n                return Ok(Some(hover));\n"
+    },
+    {
+      "offset": 4074,
+      "before": "            return Ok(None);\n",
+      "after": "            let corsa_bridge = self.state.get_corsa_bridge().await;\n            return Ok(crate::ide::JsxService::hover(&ctx, corsa_bridge).await);\n"
+    },
+    {
+      "offset": 6234,
+      "before": "",
+      "after": "        #[cfg(feature = \"native\")]\n        let jsx = crate::utils::is_jsx_path(uri.path());\n        #[cfg(feature = \"native\")]\n        if jsx && !self.state.jsx_typecheck_enabled() {\n            return Ok(None);\n        }\n"
+    },
+    {
+      "offset": 6792,
+      "before": "        if crate::utils::is_jsx_path(uri.path()) {\n            if self.state.jsx_typecheck_enabled() {\n                let corsa_bridge = self.state.get_corsa_bridge().await;\n                if let Some(response) = crate::ide::JsxService::completion(&ctx, corsa_bridge).await\n                {\n                    return Ok(Some(response));\n                }\n",
+      "after": "        if jsx {\n            let corsa_bridge = self.state.get_corsa_bridge().await;\n            if let Some(response) = crate::ide::JsxService::completion(&ctx, corsa_bridge).await {\n                return Ok(Some(response));\n"
+    }
+  ]
+}

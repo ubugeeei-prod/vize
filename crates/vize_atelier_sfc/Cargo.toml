@@ -119,7 +119,7 @@ libc.workspace = true
 
 # A type module's change time and file id, read without opening its contents.
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "=0.61.2", features = ["Win32_Foundation", "Win32_Storage_FileSystem"] }
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_Storage_FileSystem"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
 davinci_harness = { workspace = true }

@@ -11,7 +11,7 @@ use super::expression::generate_expression;
 use super::helpers::escape_js_string;
 use super::node::generate_node;
 use super::props::generate_props;
-use vize_l0::ToCompactString;
+use vize_l0::{ToCompactString, ensure_sufficient_stack};
 
 /// Generate children array
 pub fn generate_children(ctx: &mut CodegenContext, children: &[TemplateChildNode<'_>]) {
@@ -308,6 +308,14 @@ fn generate_cached_static_element(ctx: &mut CodegenContext, el: &ElementNode<'_>
 /// @vue/compiler-core serializes a cached static subtree: a single cache entry
 /// whose children are plain recursive `createElementVNode` calls.
 fn generate_cached_static_vnode(ctx: &mut CodegenContext, el: &ElementNode<'_>, cached: bool) {
+    ensure_sufficient_stack(|| generate_cached_static_vnode_guarded(ctx, el, cached));
+}
+
+fn generate_cached_static_vnode_guarded(
+    ctx: &mut CodegenContext,
+    el: &ElementNode<'_>,
+    cached: bool,
+) {
     ctx.use_helper(RuntimeHelper::CreateElementVNode);
     ctx.push_vnode_helper(RuntimeHelper::CreateElementVNode);
     ctx.push("(\"");

@@ -10,6 +10,20 @@ Do not patch fixture source to make a Vize test pass. Fix Vize itself, then reru
 revision. When adding a fixture, keep its upstream license files in the submodule and declare every
 license that applies to the tested source tree.
 
+Pinned fixtures can also be materialized directly from the registry with
+`node tools/support/compat/fixtures/fixture-fetch.ts fetch --fixtures <id>`. The command reads the
+same `repository`/`revision` pins, writes the same fixture paths, is idempotent when the checkout is
+already current. The non-empty-directory protection applies only to paths that are not Git checkout
+roots: an unrelated checkout sitting at a fixture path is treated as drifted, has its `origin`
+repointed at the pinned repository, and is force-checked out at the pin. Fetching a checkout at a
+different revision runs a forced checkout, so uncommitted tracked edits inside a drifted fixture are
+discarded, and untracked files whose paths occur in the pinned revision are overwritten in both
+drifted and unborn checkouts — save or commit them elsewhere before running `fetch`. In an unborn
+checkout a non-ignored untracked file makes the checkout foreign; after saving it elsewhere, remove
+the original before retrying. Ignored untracked files do not dirty an unborn checkout, so they can
+still be overwritten. Use `list` or `status` to inspect the manifest selection before fetching. Submodules
+remain the canonical mechanism while hydration is migrated in stages.
+
 If an upstream revision publishes no license, record `NONE` with no license files instead of
 guessing a license. The entry remains an external, read-only gitlink and does not grant permission
 to copy or redistribute its source as part of Vize.

@@ -1,0 +1,101 @@
+{
+  "schema": "vize.editor.completion-wire-diagnostic.v1",
+  "qualificationCredit": false,
+  "driver": "7da19c4d0a8dba0540f32363fafc833577397aa1",
+  "source": "85d48c54d25ef5f3f018601b0ddb2b8189db3005",
+  "sourceFiles": {
+    "tests/differential/lsp-history.ts": "7b8a190058f1f4c0d5cd145e5b35841966047f91f02fa2e523c1999471eb4bf1",
+    "tests/differential/lsp-history-values.ts": "4881dcfdfdcedef42a2da1aa66f1e569ea4c374fa41482ebee2d94d477af9224",
+    "tests/differential/lsp-wire.ts": "88934c62469259e8acac42ce188a4b1fdb4903cf0321e45f769dbd22493d5bd5",
+    "tests/_fixtures/differential/lsp-history/member-completion-without-vue-extras-3936/case.json": "4d29a23de0fb341354c08740401badc46b09fef1dc069ac885f172b71aeb20ae"
+  },
+  "provider": {
+    "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/@typescript+typescript-linux-x64@7.0.2/node_modules/@typescript/typescript-linux-x64/lib/tsc",
+    "sha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
+    "version": "Version 7.0.2"
+  },
+  "binaries": [
+    {
+      "name": "old",
+      "root": "/home/runner/_work/_temp/completion-wire-old",
+      "run": 47482829268,
+      "artifact": 15917531278,
+      "source": "fb965d71fde04717170fd936b9abd8e60869ce7b",
+      "sha256": "bb0e89d41f4f37315cbd61648bfc20f32d601cc9fff07cf0b9d073a9f4328922",
+      "path": "/home/runner/_work/_temp/completion-wire-old/target/ci/vize",
+      "receipt": {
+        "schema": "vize.differential.build",
+        "version": 1,
+        "recipe": "cargo build --profile ci -p vize",
+        "sourceRevision": "fb965d71fde04717170fd936b9abd8e60869ce7b",
+        "binaryPath": "target/ci/vize",
+        "binarySha256": "bb0e89d41f4f37315cbd61648bfc20f32d601cc9fff07cf0b9d073a9f4328922",
+        "cliVersion": "vize 0.474.0-dev"
+      },
+      "version": "vize 0.474.0-dev",
+      "artifactMetadata": {
+        "id": 15917531278,
+        "node_id": "MDg6QXJ0aWZhY3QxNTkxNzUzMTI3OA==",
+        "name": "source-cli-47482829268-1",
+        "size_in_bytes": 72512533,
+        "url": "https://api.github.com/repos/ubugeeei-prod/vize/actions/artifacts/15917531278",
+        "archive_download_url": "https://api.github.com/repos/ubugeeei-prod/vize/actions/artifacts/15917531278/zip",
+        "expired": false,
+        "digest": "sha256:10acdf28680a5cee4e3fb3a1e82d3ca700f811712d9e325aed29e77b748594c7",
+        "created_at": "2026-12-05T05:22:16Z",
+        "updated_at": "2026-12-05T05:22:16Z",
+        "expires_at": "2026-12-12T05:22:14Z",
+        "workflow_run": {
+          "id": 47482829268,
+          "repository_id": 1123610216,
+          "head_repository_id": 1123610216,
+          "head_branch": "work/script-binding-delivered-merge-fb965d71-20261205",
+          "head_sha": "fb965d71fde04717170fd936b9abd8e60869ce7b"
+        }
+      }
+    },
+    {
+      "name": "current",
+      "root": "/home/runner/_work/_temp/completion-wire-current",
+      "run": 47492254941,
+      "artifact": 15921565343,
+      "source": "85d48c54d25ef5f3f018601b0ddb2b8189db3005",
+      "sha256": "dc4bdf8c94f470e9c2fdf362e159264c0a3fd8efee8b9a77629a0e05f873983d",
+      "path": "/home/runner/_work/_temp/completion-wire-current/target/ci/vize",
+      "receipt": {
+        "schema": "vize.differential.build",
+        "version": 1,
+        "recipe": "cargo build --profile ci -p vize",
+        "sourceRevision": "85d48c54d25ef5f3f018601b0ddb2b8189db3005",
+        "binaryPath": "target/ci/vize",
+        "binarySha256": "dc4bdf8c94f470e9c2fdf362e159264c0a3fd8efee8b9a77629a0e05f873983d",
+        "cliVersion": "vize 0.474.0-dev"
+      },
+      "version": "vize 0.474.0-dev",
+      "artifactMetadata": {
+        "id": 15921565343,
+        "node_id": "MDg6QXJ0aWZhY3QxNTkyMTU2NTM0Mw==",
+        "name": "source-cli-47492254941-1",
+        "size_in_bytes": 72588705,
+        "url": "https://api.github.com/repos/ubugeeei-prod/vize/actions/artifacts/15921565343",
+        "archive_download_url": "https://api.github.com/repos/ubugeeei-prod/vize/actions/artifacts/15921565343/zip",
+        "expired": false,
+        "digest": "sha256:2f2ce6a3bd68f849e71cc69a58d91243da0500bd98e8dcf73b9520bd1b0a645b",
+        "created_at": "2026-12-05T07:07:08Z",
+        "updated_at": "2026-12-05T07:07:08Z",
+        "expires_at": "2026-12-12T07:07:04Z",
+        "workflow_run": {
+          "id": 47492254941,
+          "repository_id": 1123610216,
+          "head_repository_id": 1123610216,
+          "head_branch": "fix/qa2-editor-completion-origin-20261205",
+          "head_sha": "537d8bfe9e0c7129e9de5d80f19a1a622f477a90"
+        }
+      }
+    }
+  ],
+  "node": "v24.14.0",
+  "argv": [
+    "lsp"
+  ]
+}

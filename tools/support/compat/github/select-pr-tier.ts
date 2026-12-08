@@ -1,5 +1,5 @@
-/** PRs run affected product checks; the queue retains canonical/browser coverage.
- * Full qualification can be requested explicitly with the `full-ci` label. */
+/** PRs run affected product/runtime checks independently of this heavy tier.
+ * Additional canonical/browser coverage uses the `full-ci` label. */
 import { appendFileSync } from "node:fs";
 
 import { changedPaths } from "./plan-source-checks.ts";
@@ -17,7 +17,7 @@ export function selectPrTier({ eventName, paths, labels }: TierRequest): Tier {
   if (eventName === "merge_group") return "heavy";
   if (eventName !== "pull_request") throw new Error("expected a PR or merge-group context");
   if (labels.includes("full-ci")) return "heavy";
-  // A hotfix keeps every check: the queue it jumps still runs all of them.
+  // Hotfixes still run affected native oracles; only the heavy tier is fast.
   if (labels.includes("hotfix")) return "fast";
   // An unknown diff is never a reason to skip.
   if (paths.length === 0) return "heavy";

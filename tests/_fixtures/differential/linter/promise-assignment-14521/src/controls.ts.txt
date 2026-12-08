@@ -1,0 +1,6 @@
+async function load(): Promise<number> { return 1 }
+let pending: Promise<number> | undefined
+pending = load()
+pending ??= load()
+load()
+pending = (() => { load(); return load() })()

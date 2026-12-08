@@ -1,7 +1,15 @@
-import type { ProjectDetection } from "./detect.js";
-import { discoveredOxlintConfig, unreadOxlintConfig } from "./lint-target.js";
+import path from "node:path";
 
-export const FEATURE_IDS = ["lint", "bundler", "fmt", "typecheck", "editor"] as const;
+import { isBareWorkspaceRoot, type ProjectDetection } from "./detect.js";
+import { discoveredOxlintConfig, unreadOxlintConfig } from "./lint-target.js";
+import { missingTurboTasks } from "./plan-turbo.js";
+
+export const FEATURE_IDS = ["lint", "bundler", "fmt", "typecheck", "editor", "turbo"] as const;
+
+/** Features that configure a Vue app; a bare workspace root has none. */
+export const APP_FEATURE_IDS = ["lint", "bundler", "fmt", "typecheck"] as const;
+
+export const WORKSPACE_ROOT_NOTE = "workspace root; run `vize init` in each Vue package";
 
 export type FeatureId = (typeof FEATURE_IDS)[number];
 
@@ -21,19 +29,25 @@ export interface FeatureOffer {
 }
 
 /**
- * Turns detection into the five offers `init` presents.
+ * Turns detection into the offers `init` presents.
  *
  * Already-configured features stay selected by default so a re-run is a no-op
- * the user can confirm rather than a set of boxes they have to re-tick.
+ * the user can confirm rather than a set of boxes they have to re-tick. At a
+ * workspace root without a Vue app, the app features are offered as
+ * unavailable: the root is not an app, its packages are.
  */
 export function offerFeatures(detection: ProjectDetection): readonly FeatureOffer[] {
-  return [
+  const appOffers = [
     lintOffer(detection),
     bundlerOffer(detection),
     fmtOffer(detection),
     typecheckOffer(detection),
-    editorOffer(detection),
-  ];
+  ].map((offer) =>
+    isBareWorkspaceRoot(detection)
+      ? { ...offer, available: false, note: WORKSPACE_ROOT_NOTE, defaultSelected: false }
+      : offer,
+  );
+  return [...appOffers, editorOffer(detection), turboOffer(detection)];
 }
 
 /** Selection implied by detection alone, used by `--yes` and as the prompt default. */
@@ -44,6 +58,7 @@ export function defaultSelection(offers: readonly FeatureOffer[]): FeatureSelect
     fmt: false,
     typecheck: false,
     editor: false,
+    turbo: false,
   };
   for (const offer of offers) {
     selection[offer.id] = offer.defaultSelected;
@@ -148,6 +163,30 @@ function editorOffer(detection: ProjectDetection): FeatureOffer {
     available: true,
     configured: detection.vscodeRecommendsVize,
     note: detection.vscodeRecommendsVize ? "already recommended" : "",
+    defaultSelected: true,
+  };
+}
+
+function turboOffer(detection: ProjectDetection): FeatureOffer {
+  const config = detection.workspace.turboConfig;
+  if (config === null) {
+    return {
+      id: "turbo",
+      label: "Turborepo tasks (root turbo.json)",
+      available: true,
+      configured: false,
+      note: "no turbo.json found; --turbo creates one",
+      defaultSelected: false,
+    };
+  }
+  const configured = missingTurboTasks(detection).length === 0;
+  const display = path.relative(detection.root, config).split(path.sep).join("/");
+  return {
+    id: "turbo",
+    label: `Turborepo tasks (${display})`,
+    available: true,
+    configured,
+    note: configured ? "already configured" : "",
     defaultSelected: true,
   };
 }

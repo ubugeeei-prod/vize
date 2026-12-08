@@ -35,7 +35,7 @@ function workspacePackage(metadata: Metadata, name: string): Package {
   return found;
 }
 
-test("Davinci and OXC share one exact CompactString implementation", () => {
+test("Davinci and OXC lock one CompactString implementation with a compatible requirement", () => {
   const metadata = readMetadata();
   const versions = metadata.packages
     .filter((pkg) => pkg.name === "compact_str")
@@ -49,7 +49,8 @@ test("Davinci and OXC share one exact CompactString implementation", () => {
     (dependency) => dependency.name === "compact_str",
   );
   assert.ok(cartonDependency, "the L0 package must depend on compact_str");
-  assert.equal(cartonDependency.req, "=0.10.0");
+  // Published libraries allow compatible consumers; Cargo.lock still selects one implementation.
+  assert.equal(cartonDependency.req, "^0.10.0");
 
   const oxcSpan = workspacePackage(metadata, "oxc_span");
   assert.ok(

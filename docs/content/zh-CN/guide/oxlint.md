@@ -104,7 +104,7 @@ vp exec oxlint-vize -c .oxlintrc.json -f stylish src
 }
 ```
 
-- `locale`控制诊断语言。
+- `locale`控制诊断语言。`"ja"` 和 `"zh"` 需要在项目中安装 `@vizejs/locale-ja` 或 `@vizejs/locale-zh`；没有时插件会打印一次警告并以英文报告。
 - `preset`接受`"general-recommended"`、`"essential"`、`"ecosystem"`、`"incremental"`、`"opinionated"`或`"nuxt"`。
 - `preset`默认`"general-recommended"`。
 - `incremental`只运行你明确配置的规则。

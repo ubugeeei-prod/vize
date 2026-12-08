@@ -175,6 +175,15 @@ vize lint --help-level short src
 | `--profile`           | 打印时序配置文件                                                                                                                 |
 | `--slow-threshold`    | 配置文件输出的慢文件阈值                                                                                                         |
 
+`vize` 只内置英文消息。日文和中文由可选包提供：在项目中安装 `@vizejs/locale-ja` 或 `@vizejs/locale-zh`，然后传入 `--locale`：
+
+```bash
+vp install -D @vizejs/locale-zh
+vize lint --locale zh src
+```
+
+`vize` 会在项目和工作目录上方的 `node_modules` 中查找该包，然后在自身安装位置旁查找。若要使用其他位置的目录，请将 `VIZE_LOCALE_DIR` 设置为包含 `ja.json` 或 `zh.json` 的目录（或某个 `node_modules` 目录）。没有该包时，`vize` 会打印一次警告并以英文报告。
+
 预设旨在分阶段采用：
 
 | 预设          | 在                                       |

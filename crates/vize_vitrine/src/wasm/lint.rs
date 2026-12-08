@@ -169,3 +169,21 @@ pub fn get_locales_wasm() -> Result<JsValue, JsValue> {
 
     to_js_value(&locales)
 }
+
+/// Install a locale's flat JSON catalog (the `messages.json` of
+/// `@vizejs/locale-ja` / `@vizejs/locale-zh`) for this module instance.
+/// Only English is built in; until a catalog is registered, `ja` and `zh`
+/// lint messages are English. Returns `true` when this call installed it.
+#[wasm_bindgen(js_name = "registerLocale")]
+pub fn register_locale_wasm(code: &str, messages_json: &str) -> bool {
+    use vize_carton::i18n::{Locale as CatalogLocale, install_catalog};
+    CatalogLocale::parse(code).is_some_and(|locale| install_catalog(locale, messages_json))
+}
+
+/// Whether `code`'s messages are available: always for English, for `ja`
+/// and `zh` once registered.
+#[wasm_bindgen(js_name = "isLocaleRegistered")]
+pub fn is_locale_registered_wasm(code: &str) -> bool {
+    use vize_carton::i18n::{Locale as CatalogLocale, has_catalog};
+    CatalogLocale::parse(code).is_some_and(has_catalog)
+}

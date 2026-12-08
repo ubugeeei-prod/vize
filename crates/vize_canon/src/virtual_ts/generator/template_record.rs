@@ -26,6 +26,8 @@ pub(super) struct TemplateRecord {
     component_dollar_refs: bool,
     /// Registry targets name the shared SDK helpers instead of per-file aliases.
     shared_refs: bool,
+    /// Strict model write-back uses the same emit factory as authored listeners.
+    infer_model_emits: bool,
 }
 
 impl TemplateRecord {
@@ -43,6 +45,18 @@ impl TemplateRecord {
             super::setup_helpers::registers_template_refs(infer_template_refs, scope.checks);
         Self {
             forwarded: ForwardedRoots::plan(scope, template_ast, generic),
+            infer_model_emits: scope.checks.strict_v_model
+                && scope.checks.check_emits
+                && vize_croquis::facts::component_usage_slice(scope.summary)
+                    .iter()
+                    .any(|usage| {
+                        usage.props.iter().any(|prop| {
+                            prop.value.is_some()
+                                && crate::virtual_ts::expressions::model_update::is_model_prop(
+                                    usage, prop,
+                                )
+                        })
+                    }),
             ref_starts: if registers_refs && template_ast.is_some() && scope.checks.check_props {
                 instantiated_ref_starts(scope.summary)
             } else {
@@ -52,6 +66,11 @@ impl TemplateRecord {
             component_dollar_refs: scope.checks.infer_component_dollar_refs,
             shared_refs,
         }
+    }
+
+    /// Emit root-forwarding helpers, and request emit inference for strict models.
+    pub(super) fn emit_helpers(&self, ts: &mut crate::virtual_ts::TextBuf) -> bool {
+        self.forwarded.emit_helpers(ts) || self.infer_model_emits
     }
 
     /// A record that instantiates the component refs at `ref_starts`.

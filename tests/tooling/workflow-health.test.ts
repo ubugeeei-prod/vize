@@ -19,14 +19,16 @@ let nextId = 1;
 function runs(path: string, event: string, conclusions: readonly (string | null)[]): Run[] {
   return conclusions.map((conclusion, index) => {
     const created = new Date(Date.UTC(2026, 10, 1 + index, 3)).toISOString();
+    const id = nextId++;
     return {
-      id: nextId++,
+      id,
+      attempt: 1,
       path,
       event,
       conclusion,
       createdAt: created,
       updatedAt: new Date(Date.parse(created) + 10 * 60_000).toISOString(),
-      url: `https://github.com/o/r/actions/runs/${nextId}`,
+      url: `https://github.com/o/r/actions/runs/${id}`,
     };
   });
 }

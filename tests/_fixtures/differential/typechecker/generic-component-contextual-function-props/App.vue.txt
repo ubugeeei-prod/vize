@@ -1,0 +1,14 @@
+<script setup lang="ts">
+import DataTable from "./DataTable.vue";
+import { sortByName } from "./sort";
+
+const rows = [{ id: 1, name: "a" }];
+</script>
+
+<template>
+  <DataTable :items="rows" :custom-sort="sortByName">
+    <template #item="{ item }">
+      <tr :key="item.id">{{ item.name }}</tr>
+    </template>
+  </DataTable>
+</template>

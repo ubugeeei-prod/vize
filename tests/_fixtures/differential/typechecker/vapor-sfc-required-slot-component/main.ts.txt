@@ -1,0 +1,22 @@
+import { type Component, createVaporApp, h } from 'vue'
+import Labeled from './Labeled.vue'
+import Optional from './Optional.vue'
+import Shell from './Shell.vue'
+
+export const optional: Component = Optional
+export const shell: Component = Shell
+export const labeled: Component = Labeled
+export const vnode = h(Shell)
+createVaporApp(Shell).mount('#shell')
+createVaporApp(Labeled, { label: 'list' }).mount('#labeled')
+export type LabeledProps = Parameters<typeof Labeled>[0]
+export const props: LabeledProps = { label: 1 }
+export type ShellInstanceProps = InstanceType<typeof Shell>['$props']
+
+// vue-component-type-helpers read a function component's context like this.
+type SlotsOf<T> = T extends (props: any, ctx: { slots: infer S; attrs: any; emit: any }, ...args: any) => any ? NonNullable<S> : {}
+type EmitOf<T> = T extends (props: any, ctx: { slots: any; attrs: any; emit: infer E }, ...args: any) => any ? NonNullable<E> : {}
+export const shellSlots: SlotsOf<typeof Shell> = {}
+export const itemId: string = null! as Parameters<SlotsOf<typeof Labeled>['item']>[0]['id']
+export const emit: EmitOf<typeof Labeled> = null!
+emit('select', 'one')

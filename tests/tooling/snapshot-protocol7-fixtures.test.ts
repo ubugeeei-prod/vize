@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import fs from "node:fs";
 import { test } from "node:test";
 import {
   newSnapshotProtocol7Cases,
@@ -10,7 +9,15 @@ import { analyzeLegacyFix } from "../../tools/support/compat/github/report-legac
 
 const base = "463bb1ce6fa9ba3354a14314bfbb88d2404db05c";
 const manifestPath = "tests/_fixtures/differential/typechecker/manifest.json";
-const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+// Replay this closed correction against its reviewed source world. Later ABI
+// corrections have their own admission gates and cannot rewrite this preimage.
+const head = "f1e985c9f0ab9d7afee6bd9b077423ee3a46b959";
+const manifest = JSON.parse(
+  execFileSync("git", ["show", `${head}:${manifestPath}`], {
+    encoding: "utf8",
+    maxBuffer: 32 << 20,
+  }),
+);
 const current = manifest.snapshotSourceCases;
 const row = current[0];
 const paths = [
@@ -25,13 +32,10 @@ function read(side: Side, path: string): Buffer | null {
   const key = `${side}:${path}`;
   if (cache.has(key)) return cache.get(key)!;
   let bytes: Buffer | null = null;
-  if (side === "head" && fs.existsSync(path)) bytes = fs.readFileSync(path);
-  else {
-    const revision = side === "base" ? base : "HEAD";
-    const present = execFileSync("git", ["ls-tree", revision, "--", path], { encoding: "utf8" });
-    if (present)
-      bytes = execFileSync("git", ["show", `${revision}:${path}`], { maxBuffer: 32 << 20 });
-  }
+  const revision = side === "base" ? base : head;
+  const present = execFileSync("git", ["ls-tree", revision, "--", path], { encoding: "utf8" });
+  if (present)
+    bytes = execFileSync("git", ["show", `${revision}:${path}`], { maxBuffer: 32 << 20 });
   cache.set(key, bytes);
   return bytes;
 }

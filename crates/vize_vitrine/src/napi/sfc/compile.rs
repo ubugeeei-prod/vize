@@ -1,4 +1,5 @@
 use super::codegen_options::sfc_codegen_options;
+use super::error_details::error_details;
 use napi::{Result, Status};
 use napi_derive::napi;
 use vize_atelier_sfc::module_shape::finalize_module_output_with_map;
@@ -42,6 +43,7 @@ pub fn compile_sfc(
                 code: String::new(),
                 map: None,
                 css: None,
+                error_details: error_details(&source, None, std::slice::from_ref(&e)),
                 errors: vec![e.message.into()],
                 warnings: vec![],
                 template_hash: None,
@@ -225,6 +227,7 @@ fn compile_descriptor(
                 code,
                 map,
                 css: result.css.map(Into::into),
+                error_details: error_details(&descriptor.source, Some(descriptor), &result.errors),
                 errors: result
                     .errors
                     .into_iter()
@@ -251,6 +254,11 @@ fn compile_descriptor(
             code: String::new(),
             map: None,
             css: None,
+            error_details: error_details(
+                &descriptor.source,
+                Some(descriptor),
+                std::slice::from_ref(&e),
+            ),
             errors: vec![e.message.into()],
             warnings: vec![],
             template_hash,

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
+import { createHash, generateKeyPairSync } from "node:crypto";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import os from "node:os";
@@ -8,7 +8,10 @@ import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import YAML from "yaml";
 
-import { verifyForgeSecurity } from "../../tools/support/security/node-forge-laws.ts";
+import {
+  verifyForgePrivateKeyShapes,
+  verifyForgeSecurity,
+} from "../../tools/support/security/node-forge-laws.ts";
 import {
   advisoryId,
   assertCleanReport,
@@ -33,22 +36,22 @@ test("the lock binds the upstream registry identity without a local patch", () =
 test("changed registry, version, graph, aliases or direct importer reject recognition", () => {
   for (const mutate of [
     (next: typeof lock) => {
-      next.packages["node-forge@1.4.3"].resolution.integrity += "x";
+      next.packages["node-forge@1.4.4"].resolution.integrity += "x";
     },
     (next: typeof lock) => {
       next.overrides["node-forge"] = "1.4.0";
     },
     (next: typeof lock) => {
-      next.snapshots["unreviewed@1.0.0"] = { dependencies: { "node-forge": "1.4.3" } };
+      next.snapshots["unreviewed@1.0.0"] = { dependencies: { "node-forge": "1.4.4" } };
     },
     (next: typeof lock) => {
-      next.snapshots["unreviewed@1.0.0"] = { dependencies: { renamed: "node-forge@1.4.3" } };
+      next.snapshots["unreviewed@1.0.0"] = { dependencies: { renamed: "node-forge@1.4.4" } };
     },
     (next: typeof lock) => {
       next.snapshots["unreviewed@1.0.0"] = { dependencies: { renamed: "listhen@1.10.1" } };
     },
     (next: typeof lock) => {
-      next.importers["."].dependencies = { "node-forge": { specifier: "1.4.3", version: "1.4.3" } };
+      next.importers["."].dependencies = { "node-forge": { specifier: "1.4.4", version: "1.4.4" } };
     },
     (next: typeof lock) => {
       next.importers["."].dependencies = { listhen: { specifier: "1.10.1", version: "1.10.1" } };
@@ -65,19 +68,19 @@ test("changed registry, version, graph, aliases or direct importer reject recogn
     },
     (next: typeof lock) => {
       next.importers["."].dependencies = {
-        renamed: { specifier: "npm:node-forge", version: "node-forge@1.4.3" },
+        renamed: { specifier: "npm:node-forge", version: "node-forge@1.4.4" },
       };
     },
     (next: typeof lock) => {
       next.importers["."].dependencies = {
-        renamed: { specifier: "*", version: "node-forge@1.4.3" },
+        renamed: { specifier: "*", version: "node-forge@1.4.4" },
       };
     },
     (next: typeof lock) => {
-      next.packages["node-forge@1.4.0"] = next.packages["node-forge@1.4.3"];
+      next.packages["node-forge@1.4.0"] = next.packages["node-forge@1.4.4"];
     },
     (next: typeof lock) => {
-      next.snapshots["node-forge@1.4.3(patch_hash=unexpected)"] = {};
+      next.snapshots["node-forge@1.4.4(patch_hash=unexpected)"] = {};
     },
   ]) {
     const next = structuredClone(lock);
@@ -92,7 +95,7 @@ test("changed registry, version, graph, aliases or direct importer reject recogn
 
 test("no old or new Forge patch registration can inherit the upstream proof", () => {
   const forgePatchPrefix = "patches/" + "node-" + "forge@";
-  for (const version of ["1.4.0", "1.4.1", "1.4.2", "1.4.3"]) {
+  for (const version of ["1.4.0", "1.4.1", "1.4.2", "1.4.3", "1.4.4"]) {
     for (const patch of [
       "unexpected-patch-hash",
       { hash: "unexpected-patch-hash", path: forgePatchPrefix + version + ".patch" },
@@ -186,7 +189,7 @@ test("a direct or browser-distribution consumer does not inherit the Node listhe
 
 function installedForge(): string {
   const store = path.join(root, "node_modules/.pnpm");
-  const entry = fs.readdirSync(store).find((name) => name.startsWith("node-forge@1.4.3"));
+  const entry = fs.readdirSync(store).find((name) => name.startsWith("node-forge@1.4.4"));
   assert.ok(entry, "real installed Forge required");
   return fs.realpathSync(path.join(store, entry, "node_modules/node-forge"));
 }
@@ -231,7 +234,7 @@ test("only four observed pnpm launchers vary while all listhen source files rema
 });
 
 test("upstream canonical DER rejects original and partial repairs while retaining RSA, X509 and PKCS12", () => {
-  const candidateHash = "6632e195295ce76f6bb9131ee770dcd6cc1ee4ffac7906302208b00faf95a87f";
+  const candidateHash = "7de298acd2ecc2124763430c9d139a2c4cdf9958b1402962f7455703e992cb63";
   const packageRoot = path.join(scratch, "node-forge");
   fs.cpSync(installedForge(), packageRoot, { recursive: true });
   const rsaFile = path.join(packageRoot, "lib/rsa.js");
@@ -274,4 +277,34 @@ test("upstream canonical DER rejects original and partial repairs while retainin
   }
   fs.writeFileSync(rsaFile, candidate);
   assertForgePackage(packageRoot);
+});
+
+test("RSA private-key shape rejection cannot inherit a missing upstream guard", () => {
+  const packageRoot = path.join(scratch, "node-forge-key-shapes");
+  fs.cpSync(installedForge(), packageRoot, { recursive: true });
+  const keys = generateKeyPairSync("rsa", {
+    modulusLength: 2048,
+    privateKeyEncoding: { type: "pkcs1", format: "pem" },
+    publicKeyEncoding: { type: "spki", format: "pem" },
+  });
+  assertForgePackage(packageRoot);
+  verifyForgePrivateKeyShapes(loadFresh(packageRoot), keys.privateKey);
+  const rsaFile = path.join(packageRoot, "lib/rsa.js");
+  const candidate = fs.readFileSync(rsaFile, "utf8");
+  const start = candidate.indexOf("  // only two-prime keys (version 0) are supported;");
+  const end = candidate.indexOf("  // FIXME: inefficient, get a BigInteger", start);
+  assert.ok(start >= 0 && end > start);
+  assert.equal(
+    candidate.indexOf("  // only two-prime keys (version 0) are supported;", start + 1),
+    -1,
+  );
+  fs.writeFileSync(rsaFile, candidate.slice(0, start) + candidate.slice(end));
+  assert.throws(() => assertForgePackage(packageRoot), /unreviewed or modified/);
+  assert.throws(
+    () => verifyForgePrivateKeyShapes(loadFresh(packageRoot), keys.privateKey),
+    /Missing expected exception/,
+  );
+  fs.writeFileSync(rsaFile, candidate);
+  assertForgePackage(packageRoot);
+  verifyForgePrivateKeyShapes(loadFresh(packageRoot), keys.privateKey);
 });

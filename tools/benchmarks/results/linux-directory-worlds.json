@@ -1,0 +1,6335 @@
+{
+  "schema": "vize.linuxDirectoryWorlds.v1",
+  "dateUTC": "2026-12-06",
+  "run": 47643552995,
+  "base": "de92bc72ee12ddf66ee2a8b8436b37023532d408",
+  "head": "bbbc841483c2845ab1799923bfcd4419e3dbb34c",
+  "driver": "987174b3087cc44bd651e0d31984fe7be9b7c580",
+  "scope": "Source-built Linux x64 ci-opt, separate Cargo targets, one CPU and one Rayon worker. Actual full descriptor worlds and properties, actual probe bursts, and complete standalone CLI lint controls. Not published-binary or whole-LSP performance. No cross-job pooling; all normal samples retained.",
+  "earlierAbortedHarnessRuns": [47642211558, 47642867515],
+  "earlierRunNote": "Retained evidence; successful lint warnings invalidated initial harness exit/empty-output assumptions. Primary record uses the complete campaign with all functional and accounting controls passing.",
+  "chart": [
+    {
+      "id": "inline-16",
+      "en": "Inline props · 16",
+      "ja": "インライン props · 16",
+      "ratios": [0.47187247422246936, 0.46345372744064434]
+    },
+    {
+      "id": "value-import-16",
+      "en": "Value import · 16",
+      "ja": "値の import · 16",
+      "ratios": [0.5553036686613257, 0.5443035553770535]
+    },
+    {
+      "id": "one-type-import-16",
+      "en": "One type import · 16",
+      "ja": "型 import 1 個 · 16",
+      "ratios": [0.6309155893379617, 0.6218950211807834]
+    },
+    {
+      "id": "eight-type-imports-16",
+      "en": "Eight type imports · 16",
+      "ja": "型 import 8 個 · 16",
+      "ratios": [1.0553110785781825, 1.049152956485513]
+    },
+    {
+      "id": "inline-10000",
+      "en": "Inline props · 10k",
+      "ja": "インライン props · 10k",
+      "ratios": [0.004600311709312776, 0.004657204766346083]
+    },
+    {
+      "id": "value-import-10000",
+      "en": "Value import · 10k",
+      "ja": "値の import · 10k",
+      "ratios": [0.0059613143334387685, 0.005966776257718296]
+    },
+    {
+      "id": "one-type-import-10000",
+      "en": "One type import · 10k",
+      "ja": "型 import 1 個 · 10k",
+      "ratios": [0.008385806951554303, 0.008481095575780888]
+    },
+    {
+      "id": "eight-type-imports-10000",
+      "en": "Eight type imports · 10k",
+      "ja": "型 import 8 個 · 10k",
+      "ratios": [0.995013649004664, 0.9918766785663466]
+    },
+    {
+      "id": "single-large-directory",
+      "en": "CLI · one SFC, 10k files",
+      "ja": "CLI · 1 SFC, 10k ファイル",
+      "ratios": [0.788118976527578, 0.7759451851568899]
+    },
+    {
+      "id": "flat-1000",
+      "en": "CLI · 1,000 SFCs",
+      "ja": "CLI · 1,000 SFC",
+      "ratios": [0.9725533942317637, 1.013141282797037]
+    },
+    {
+      "id": "flat-10000",
+      "en": "CLI · 10,000 SFCs",
+      "ja": "CLI · 10,000 SFC",
+      "ratios": [0.9901832232040961, 0.9836508891035161]
+    }
+  ],
+  "cohorts": [
+    {
+      "case": {
+        "case": "eight-type-imports",
+        "entries": 10000,
+        "operation": "descriptor_world_and_properties"
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 0.995013649004664,
+          "base": {
+            "cpuNs": 898317.02,
+            "wallNs": 898655.02
+          },
+          "head": {
+            "cpuNs": 895227.2,
+            "wallNs": 896299.58
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.9918766785663466,
+          "base": {
+            "cpuNs": 893917.6,
+            "wallNs": 893991.4
+          },
+          "head": {
+            "cpuNs": 886656.02,
+            "wallNs": 886858.64
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "case": "eight-type-imports",
+        "entries": 16,
+        "operation": "descriptor_world_and_properties"
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 1.0553110785781825,
+          "base": {
+            "cpuNs": 36948.82,
+            "wallNs": 36952.1
+          },
+          "head": {
+            "cpuNs": 39084.48,
+            "wallNs": 39087.72
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 1.049152956485513,
+          "base": {
+            "cpuNs": 36917.82,
+            "wallNs": 36957.42
+          },
+          "head": {
+            "cpuNs": 38732.44,
+            "wallNs": 38735.56
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "case": "eight-type-imports",
+        "entries": 256,
+        "operation": "descriptor_world_and_properties"
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 1.0359747481506196,
+          "base": {
+            "cpuNs": 77538.76,
+            "wallNs": 77702.54
+          },
+          "head": {
+            "cpuNs": 80046.06,
+            "wallNs": 81201.32
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 1.017820643759725,
+          "base": {
+            "cpuNs": 76883.22,
+            "wallNs": 77044.08
+          },
+          "head": {
+            "cpuNs": 78077.64,
+            "wallNs": 78264.8
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "case": "inline",
+        "entries": 10000,
+        "operation": "descriptor_world_and_properties"
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 0.004600311709312776,
+          "base": {
+            "cpuNs": 867141.24,
+            "wallNs": 867273.38
+          },
+          "head": {
+            "cpuNs": 3989.12,
+            "wallNs": 3991.52
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.004657204766346083,
+          "base": {
+            "cpuNs": 859771.58,
+            "wallNs": 859775.74
+          },
+          "head": {
+            "cpuNs": 3992.5,
+            "wallNs": 3996.08
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "case": "inline",
+        "entries": 16,
+        "operation": "descriptor_world_and_properties"
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 0.47187247422246936,
+          "base": {
+            "cpuNs": 8573.16,
+            "wallNs": 8575.32
+          },
+          "head": {
+            "cpuNs": 4040.04,
+            "wallNs": 4042.4
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.46345372744064434,
+          "base": {
+            "cpuNs": 8597.32,
+            "wallNs": 8599.92
+          },
+          "head": {
+            "cpuNs": 4007.72,
+            "wallNs": 4010.32
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "case": "inline",
+        "entries": 256,
+        "operation": "descriptor_world_and_properties"
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 0.08327950435449209,
+          "base": {
+            "cpuNs": 48307.46,
+            "wallNs": 48346.14
+          },
+          "head": {
+            "cpuNs": 3993.12,
+            "wallNs": 3995.32
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.0827006036256072,
+          "base": {
+            "cpuNs": 47722.72,
+            "wallNs": 47725.2
+          },
+          "head": {
+            "cpuNs": 3948.8,
+            "wallNs": 3951.0
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "case": "one-type-import",
+        "entries": 10000,
+        "operation": "descriptor_world_and_properties"
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 0.008385806951554303,
+          "base": {
+            "cpuNs": 868984.94,
+            "wallNs": 868987.02
+          },
+          "head": {
+            "cpuNs": 7299.96,
+            "wallNs": 7302.32
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.008481095575780888,
+          "base": {
+            "cpuNs": 863157.12,
+            "wallNs": 863158.86
+          },
+          "head": {
+            "cpuNs": 7299.5,
+            "wallNs": 7301.88
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "case": "one-type-import",
+        "entries": 16,
+        "operation": "descriptor_world_and_properties"
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 0.6309155893379617,
+          "base": {
+            "cpuNs": 11607.26,
+            "wallNs": 11609.64
+          },
+          "head": {
+            "cpuNs": 7357.46,
+            "wallNs": 7359.64
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.6218950211807834,
+          "base": {
+            "cpuNs": 11609.58,
+            "wallNs": 11611.96
+          },
+          "head": {
+            "cpuNs": 7271.64,
+            "wallNs": 7274.22
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "case": "one-type-import",
+        "entries": 256,
+        "operation": "descriptor_world_and_properties"
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 0.14235827632753156,
+          "base": {
+            "cpuNs": 51591.24,
+            "wallNs": 51594.46
+          },
+          "head": {
+            "cpuNs": 7344.44,
+            "wallNs": 7346.82
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.14181473338962008,
+          "base": {
+            "cpuNs": 50953.38,
+            "wallNs": 50956.24
+          },
+          "head": {
+            "cpuNs": 7225.94,
+            "wallNs": 7228.34
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "case": "value-import",
+        "entries": 10000,
+        "operation": "descriptor_world_and_properties"
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 0.0059613143334387685,
+          "base": {
+            "cpuNs": 868388.02,
+            "wallNs": 868389.1
+          },
+          "head": {
+            "cpuNs": 5206.42,
+            "wallNs": 5209.2
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.005966776257718296,
+          "base": {
+            "cpuNs": 860609.94,
+            "wallNs": 860674.2
+          },
+          "head": {
+            "cpuNs": 5135.44,
+            "wallNs": 5137.82
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "case": "value-import",
+        "entries": 16,
+        "operation": "descriptor_world_and_properties"
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 0.5553036686613257,
+          "base": {
+            "cpuNs": 9351.64,
+            "wallNs": 9354.4
+          },
+          "head": {
+            "cpuNs": 5193.0,
+            "wallNs": 5195.38
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.5443035553770535,
+          "base": {
+            "cpuNs": 9411.66,
+            "wallNs": 9414.24
+          },
+          "head": {
+            "cpuNs": 5122.8,
+            "wallNs": 5125.2
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "case": "value-import",
+        "entries": 256,
+        "operation": "descriptor_world_and_properties"
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 0.10621010838791818,
+          "base": {
+            "cpuNs": 48948.26,
+            "wallNs": 49121.78
+          },
+          "head": {
+            "cpuNs": 5173.94,
+            "wallNs": 5176.34
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.10433199998027098,
+          "base": {
+            "cpuNs": 48606.36,
+            "wallNs": 48615.06
+          },
+          "head": {
+            "cpuNs": 5076.72,
+            "wallNs": 5079.3
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 10000,
+        "operation": "probe_in",
+        "probes": 1,
+        "request": false
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 0.0008033542352062362,
+          "base": {
+            "cpuNs": 864774.18,
+            "wallNs": 864774.68
+          },
+          "head": {
+            "cpuNs": 694.72,
+            "wallNs": 696.7
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.000789610515923151,
+          "base": {
+            "cpuNs": 855694.92,
+            "wallNs": 855696.08
+          },
+          "head": {
+            "cpuNs": 680.68,
+            "wallNs": 682.88
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 10000,
+        "operation": "probe_in",
+        "probes": 1,
+        "request": true
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 1.0041128414125742,
+          "base": {
+            "cpuNs": 1092.86,
+            "wallNs": 1095.26
+          },
+          "head": {
+            "cpuNs": 1093.08,
+            "wallNs": 1095.06
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.9930602319491207,
+          "base": {
+            "cpuNs": 1069.2,
+            "wallNs": 1071.4
+          },
+          "head": {
+            "cpuNs": 1068.4,
+            "wallNs": 1070.6
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 10000,
+        "operation": "probe_in",
+        "probes": 32,
+        "request": false
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 0.9955721156223459,
+          "base": {
+            "cpuNs": 877285.78,
+            "wallNs": 877285.82
+          },
+          "head": {
+            "cpuNs": 873401.26,
+            "wallNs": 873401.72
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.9883518952545902,
+          "base": {
+            "cpuNs": 874641.86,
+            "wallNs": 874642.38
+          },
+          "head": {
+            "cpuNs": 864642.9,
+            "wallNs": 864644.24
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 10000,
+        "operation": "probe_in",
+        "probes": 32,
+        "request": true
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 0.9948368386558004,
+          "base": {
+            "cpuNs": 889505.42,
+            "wallNs": 890700.66
+          },
+          "head": {
+            "cpuNs": 884912.76,
+            "wallNs": 885692.84
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.9848694824330054,
+          "base": {
+            "cpuNs": 889308.64,
+            "wallNs": 890772.36
+          },
+          "head": {
+            "cpuNs": 875852.94,
+            "wallNs": 877228.6
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 10000,
+        "operation": "probe_in",
+        "probes": 4,
+        "request": false
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 0.0027123875243264665,
+          "base": {
+            "cpuNs": 862414.36,
+            "wallNs": 862415.66
+          },
+          "head": {
+            "cpuNs": 2353.84,
+            "wallNs": 2356.04
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.002679703689206481,
+          "base": {
+            "cpuNs": 862798.04,
+            "wallNs": 862804.0
+          },
+          "head": {
+            "cpuNs": 2321.58,
+            "wallNs": 2323.94
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 10000,
+        "operation": "probe_in",
+        "probes": 4,
+        "request": true
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 1.0111229021734858,
+          "base": {
+            "cpuNs": 4070.88,
+            "wallNs": 4073.08
+          },
+          "head": {
+            "cpuNs": 3992.92,
+            "wallNs": 3995.12
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.9877267661911311,
+          "base": {
+            "cpuNs": 3984.28,
+            "wallNs": 3986.46
+          },
+          "head": {
+            "cpuNs": 3935.38,
+            "wallNs": 3937.58
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 10000,
+        "operation": "probe_in",
+        "probes": 5,
+        "request": false
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 0.9957752856854065,
+          "base": {
+            "cpuNs": 855584.48,
+            "wallNs": 855584.8
+          },
+          "head": {
+            "cpuNs": 861622.06,
+            "wallNs": 861625.78
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.9920053413584169,
+          "base": {
+            "cpuNs": 858508.2,
+            "wallNs": 858511.16
+          },
+          "head": {
+            "cpuNs": 850557.1,
+            "wallNs": 850558.08
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 10000,
+        "operation": "probe_in",
+        "probes": 5,
+        "request": true
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 0.992739754573425,
+          "base": {
+            "cpuNs": 863974.48,
+            "wallNs": 864321.04
+          },
+          "head": {
+            "cpuNs": 859890.98,
+            "wallNs": 859892.72
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.987270980605158,
+          "base": {
+            "cpuNs": 863587.34,
+            "wallNs": 863981.8
+          },
+          "head": {
+            "cpuNs": 855962.04,
+            "wallNs": 856230.7
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 16,
+        "operation": "probe_in",
+        "probes": 1,
+        "request": false
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 0.13398446137072365,
+          "base": {
+            "cpuNs": 5246.28,
+            "wallNs": 5248.46
+          },
+          "head": {
+            "cpuNs": 702.92,
+            "wallNs": 705.12
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.13056903224801614,
+          "base": {
+            "cpuNs": 5140.84,
+            "wallNs": 5143.02
+          },
+          "head": {
+            "cpuNs": 672.24,
+            "wallNs": 674.26
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 16,
+        "operation": "probe_in",
+        "probes": 1,
+        "request": true
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 1.0502945174444949,
+          "base": {
+            "cpuNs": 1120.32,
+            "wallNs": 1122.5
+          },
+          "head": {
+            "cpuNs": 1159.0,
+            "wallNs": 1161.58
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.9904796055580458,
+          "base": {
+            "cpuNs": 1115.5,
+            "wallNs": 1117.68
+          },
+          "head": {
+            "cpuNs": 1119.9,
+            "wallNs": 1122.1
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 16,
+        "operation": "probe_in",
+        "probes": 32,
+        "request": false
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 1.1328510511036975,
+          "base": {
+            "cpuNs": 11636.34,
+            "wallNs": 11638.7
+          },
+          "head": {
+            "cpuNs": 13182.24,
+            "wallNs": 13184.78
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 1.1214646045912917,
+          "base": {
+            "cpuNs": 11668.28,
+            "wallNs": 11670.46
+          },
+          "head": {
+            "cpuNs": 13095.18,
+            "wallNs": 13097.52
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 16,
+        "operation": "probe_in",
+        "probes": 32,
+        "request": true
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 1.0028171404102553,
+          "base": {
+            "cpuNs": 15029.72,
+            "wallNs": 15032.08
+          },
+          "head": {
+            "cpuNs": 15040.76,
+            "wallNs": 15043.08
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.9991445656911285,
+          "base": {
+            "cpuNs": 14814.18,
+            "wallNs": 14816.34
+          },
+          "head": {
+            "cpuNs": 14809.0,
+            "wallNs": 14811.16
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 16,
+        "operation": "probe_in",
+        "probes": 4,
+        "request": false
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 0.3927127820560245,
+          "base": {
+            "cpuNs": 5875.46,
+            "wallNs": 5877.66
+          },
+          "head": {
+            "cpuNs": 2335.62,
+            "wallNs": 2338.2
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.39355860430688727,
+          "base": {
+            "cpuNs": 5816.9,
+            "wallNs": 5819.1
+          },
+          "head": {
+            "cpuNs": 2290.1,
+            "wallNs": 2292.3
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 16,
+        "operation": "probe_in",
+        "probes": 4,
+        "request": true
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 1.0311375168047183,
+          "base": {
+            "cpuNs": 4141.4,
+            "wallNs": 4143.6
+          },
+          "head": {
+            "cpuNs": 4256.82,
+            "wallNs": 4259.0
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.9965661795245776,
+          "base": {
+            "cpuNs": 4141.16,
+            "wallNs": 4143.36
+          },
+          "head": {
+            "cpuNs": 4130.56,
+            "wallNs": 4132.74
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 16,
+        "operation": "probe_in",
+        "probes": 5,
+        "request": false
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 1.2740128315364772,
+          "base": {
+            "cpuNs": 6047.6,
+            "wallNs": 6049.78
+          },
+          "head": {
+            "cpuNs": 7704.72,
+            "wallNs": 7707.5
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 1.2290636827381933,
+          "base": {
+            "cpuNs": 6030.12,
+            "wallNs": 6032.5
+          },
+          "head": {
+            "cpuNs": 7426.12,
+            "wallNs": 7428.52
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 16,
+        "operation": "probe_in",
+        "probes": 5,
+        "request": true
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 1.0086930494929236,
+          "base": {
+            "cpuNs": 9154.44,
+            "wallNs": 9156.82
+          },
+          "head": {
+            "cpuNs": 9334.4,
+            "wallNs": 9336.56
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.9947945431852872,
+          "base": {
+            "cpuNs": 9198.04,
+            "wallNs": 9200.24
+          },
+          "head": {
+            "cpuNs": 9150.16,
+            "wallNs": 9152.74
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 256,
+        "operation": "probe_in",
+        "probes": 1,
+        "request": false
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 0.015571062817923273,
+          "base": {
+            "cpuNs": 44915.64,
+            "wallNs": 44917.88
+          },
+          "head": {
+            "cpuNs": 691.5,
+            "wallNs": 694.52
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.015146320138519829,
+          "base": {
+            "cpuNs": 44408.68,
+            "wallNs": 44410.96
+          },
+          "head": {
+            "cpuNs": 675.08,
+            "wallNs": 677.28
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 256,
+        "operation": "probe_in",
+        "probes": 1,
+        "request": true
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 1.0361218505444427,
+          "base": {
+            "cpuNs": 1089.46,
+            "wallNs": 1091.66
+          },
+          "head": {
+            "cpuNs": 1125.72,
+            "wallNs": 1128.12
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 1.0082260772243983,
+          "base": {
+            "cpuNs": 1093.84,
+            "wallNs": 1096.04
+          },
+          "head": {
+            "cpuNs": 1092.86,
+            "wallNs": 1094.84
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 256,
+        "operation": "probe_in",
+        "probes": 32,
+        "request": false
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 1.042989514974176,
+          "base": {
+            "cpuNs": 50861.86,
+            "wallNs": 50963.26
+          },
+          "head": {
+            "cpuNs": 53237.94,
+            "wallNs": 53240.16
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 1.0506147575222562,
+          "base": {
+            "cpuNs": 50273.48,
+            "wallNs": 50326.64
+          },
+          "head": {
+            "cpuNs": 52726.9,
+            "wallNs": 52729.16
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 256,
+        "operation": "probe_in",
+        "probes": 32,
+        "request": true
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 1.0058698457918152,
+          "base": {
+            "cpuNs": 55302.22,
+            "wallNs": 55378.56
+          },
+          "head": {
+            "cpuNs": 55323.26,
+            "wallNs": 55325.46
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.996555849630762,
+          "base": {
+            "cpuNs": 54747.9,
+            "wallNs": 54750.34
+          },
+          "head": {
+            "cpuNs": 54231.12,
+            "wallNs": 54233.38
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 256,
+        "operation": "probe_in",
+        "probes": 4,
+        "request": false
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 0.05180949570547648,
+          "base": {
+            "cpuNs": 45176.14,
+            "wallNs": 45178.36
+          },
+          "head": {
+            "cpuNs": 2345.62,
+            "wallNs": 2348.02
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.051392051735198896,
+          "base": {
+            "cpuNs": 44482.46,
+            "wallNs": 44484.92
+          },
+          "head": {
+            "cpuNs": 2308.52,
+            "wallNs": 2310.92
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 256,
+        "operation": "probe_in",
+        "probes": 4,
+        "request": true
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 1.0390794006890474,
+          "base": {
+            "cpuNs": 3953.06,
+            "wallNs": 3955.24
+          },
+          "head": {
+            "cpuNs": 4114.34,
+            "wallNs": 4116.54
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 0.9864866881937638,
+          "base": {
+            "cpuNs": 4019.74,
+            "wallNs": 4021.94
+          },
+          "head": {
+            "cpuNs": 3965.42,
+            "wallNs": 3967.64
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 256,
+        "operation": "probe_in",
+        "probes": 5,
+        "request": false
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 1.0412346794500267,
+          "base": {
+            "cpuNs": 45274.72,
+            "wallNs": 45277.16
+          },
+          "head": {
+            "cpuNs": 47162.28,
+            "wallNs": 47164.52
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 1.039868120559728,
+          "base": {
+            "cpuNs": 44655.54,
+            "wallNs": 44657.86
+          },
+          "head": {
+            "cpuNs": 46913.8,
+            "wallNs": 46916.08
+          }
+        }
+      ]
+    },
+    {
+      "case": {
+        "entries": 256,
+        "operation": "probe_in",
+        "probes": 5,
+        "request": true
+      },
+      "jobs": [
+        {
+          "replica": "1",
+          "medianPairedCpuRatio": 1.0115619034382397,
+          "base": {
+            "cpuNs": 48926.2,
+            "wallNs": 48928.42
+          },
+          "head": {
+            "cpuNs": 49491.88,
+            "wallNs": 49494.08
+          }
+        },
+        {
+          "replica": "2",
+          "medianPairedCpuRatio": 1.0004580956866609,
+          "base": {
+            "cpuNs": 48068.56,
+            "wallNs": 48070.84
+          },
+          "head": {
+            "cpuNs": 47669.02,
+            "wallNs": 47672.1
+          }
+        }
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "artifact": {
+        "id": 15985755493,
+        "name": "directory-pair-47643552995-1",
+        "digest": "sha256:b1656824b3404a7ab6e57087aaba6d5bd23cafa6ca02a77585d3ce892c210b8d"
+      },
+      "identity": {
+        "base": "de92bc72ee12ddf66ee2a8b8436b37023532d408",
+        "head": "bbbc841483c2845ab1799923bfcd4419e3dbb34c",
+        "driver": "987174b3087cc44bd651e0d31984fe7be9b7c580",
+        "replica": "1",
+        "paddingDirectoryEntriesExcludeTenFixtureFiles": true,
+        "harnessSha256": "82a66f91a9b87e618653d0de02fce6fc48bda7f1f7c0e2500c851b26563f66ce",
+        "images": [
+          {
+            "side": "base",
+            "source": "de92bc72ee12ddf66ee2a8b8436b37023532d408",
+            "kind": "test",
+            "sha256": "ae99f105105cd74c63e25e177f195a42b89e6a0ba0f07753b0377d14ac0baace",
+            "cargoArtifact": {
+              "reason": "compiler-artifact",
+              "package_id": "path+file:///home/runner/_work/_temp/directory-pair/base/crates/vize_atelier_sfc#0.474.0",
+              "manifest_path": "/home/runner/_work/_temp/directory-pair/base/crates/vize_atelier_sfc/Cargo.toml",
+              "target": {
+                "kind": ["lib"],
+                "crate_types": ["lib"],
+                "name": "vize_atelier_sfc",
+                "src_path": "/home/runner/_work/_temp/directory-pair/base/crates/vize_atelier_sfc/src/lib.rs",
+                "edition": "2024",
+                "doc": true,
+                "doctest": true,
+                "test": true
+              },
+              "profile": {
+                "opt_level": "3",
+                "debuginfo": 0,
+                "debug_assertions": false,
+                "overflow_checks": false,
+                "test": true
+              },
+              "features": ["default", "native"],
+              "filenames": [
+                "/home/runner/_work/vize/vize/target/directory-base/ci-opt/build/vize_atelier_sfc/c3cef0c38d3395e0/out/vize_atelier_sfc-c3cef0c38d3395e0"
+              ],
+              "executable": "/home/runner/_work/vize/vize/target/directory-base/ci-opt/build/vize_atelier_sfc/c3cef0c38d3395e0/out/vize_atelier_sfc-c3cef0c38d3395e0",
+              "fresh": false
+            },
+            "separateTargetDirectory": "/home/runner/_work/vize/vize/target/directory-base",
+            "sourceOriginalSha256": "08f7c82b2a6afaa373bdb1d7281aff9ff14985818b7afc29f6fd7709f60c8461",
+            "harnessAppendOnly": true
+          },
+          {
+            "side": "base",
+            "source": "de92bc72ee12ddf66ee2a8b8436b37023532d408",
+            "kind": "build",
+            "sha256": "60f9ae76660d306df1eea32b02b72a174827ff83d62b52e90bfa2b32596d7d2a",
+            "cargoArtifact": {
+              "reason": "compiler-artifact",
+              "package_id": "path+file:///home/runner/_work/_temp/directory-pair/base/crates/vize#0.474.0",
+              "manifest_path": "/home/runner/_work/_temp/directory-pair/base/crates/vize/Cargo.toml",
+              "target": {
+                "kind": ["bin"],
+                "crate_types": ["bin"],
+                "name": "vize",
+                "src_path": "/home/runner/_work/_temp/directory-pair/base/crates/vize/src/main.rs",
+                "edition": "2024",
+                "doc": true,
+                "doctest": false,
+                "test": true
+              },
+              "profile": {
+                "opt_level": "3",
+                "debuginfo": 0,
+                "debug_assertions": false,
+                "overflow_checks": false,
+                "test": false
+              },
+              "features": ["default", "glyph", "maestro"],
+              "filenames": ["/home/runner/_work/vize/vize/target/directory-base/ci-opt/vize"],
+              "executable": "/home/runner/_work/vize/vize/target/directory-base/ci-opt/vize",
+              "fresh": false
+            },
+            "separateTargetDirectory": "/home/runner/_work/vize/vize/target/directory-base",
+            "sourceOriginalSha256": "08f7c82b2a6afaa373bdb1d7281aff9ff14985818b7afc29f6fd7709f60c8461",
+            "harnessAppendOnly": true
+          },
+          {
+            "side": "head",
+            "source": "bbbc841483c2845ab1799923bfcd4419e3dbb34c",
+            "kind": "test",
+            "sha256": "a97a787edceda8d5e3b77b9ce4198f9f56bfea66b21787960abe08365b083f4d",
+            "cargoArtifact": {
+              "reason": "compiler-artifact",
+              "package_id": "path+file:///home/runner/_work/_temp/directory-pair/head/crates/vize_atelier_sfc#0.474.0",
+              "manifest_path": "/home/runner/_work/_temp/directory-pair/head/crates/vize_atelier_sfc/Cargo.toml",
+              "target": {
+                "kind": ["lib"],
+                "crate_types": ["lib"],
+                "name": "vize_atelier_sfc",
+                "src_path": "/home/runner/_work/_temp/directory-pair/head/crates/vize_atelier_sfc/src/lib.rs",
+                "edition": "2024",
+                "doc": true,
+                "doctest": true,
+                "test": true
+              },
+              "profile": {
+                "opt_level": "3",
+                "debuginfo": 0,
+                "debug_assertions": false,
+                "overflow_checks": false,
+                "test": true
+              },
+              "features": ["default", "native"],
+              "filenames": [
+                "/home/runner/_work/vize/vize/target/directory-head/ci-opt/build/vize_atelier_sfc/c3cef0c38d3395e0/out/vize_atelier_sfc-c3cef0c38d3395e0"
+              ],
+              "executable": "/home/runner/_work/vize/vize/target/directory-head/ci-opt/build/vize_atelier_sfc/c3cef0c38d3395e0/out/vize_atelier_sfc-c3cef0c38d3395e0",
+              "fresh": false
+            },
+            "separateTargetDirectory": "/home/runner/_work/vize/vize/target/directory-head",
+            "sourceOriginalSha256": "08f7c82b2a6afaa373bdb1d7281aff9ff14985818b7afc29f6fd7709f60c8461",
+            "harnessAppendOnly": true
+          },
+          {
+            "side": "head",
+            "source": "bbbc841483c2845ab1799923bfcd4419e3dbb34c",
+            "kind": "build",
+            "sha256": "0aa62b1503f7c2c3280e52d060403641f04e36aa69c83b7d482d9b2bef9aeaef",
+            "cargoArtifact": {
+              "reason": "compiler-artifact",
+              "package_id": "path+file:///home/runner/_work/_temp/directory-pair/head/crates/vize#0.474.0",
+              "manifest_path": "/home/runner/_work/_temp/directory-pair/head/crates/vize/Cargo.toml",
+              "target": {
+                "kind": ["bin"],
+                "crate_types": ["bin"],
+                "name": "vize",
+                "src_path": "/home/runner/_work/_temp/directory-pair/head/crates/vize/src/main.rs",
+                "edition": "2024",
+                "doc": true,
+                "doctest": false,
+                "test": true
+              },
+              "profile": {
+                "opt_level": "3",
+                "debuginfo": 0,
+                "debug_assertions": false,
+                "overflow_checks": false,
+                "test": false
+              },
+              "features": ["default", "glyph", "maestro"],
+              "filenames": ["/home/runner/_work/vize/vize/target/directory-head/ci-opt/vize"],
+              "executable": "/home/runner/_work/vize/vize/target/directory-head/ci-opt/vize",
+              "fresh": false
+            },
+            "separateTargetDirectory": "/home/runner/_work/vize/vize/target/directory-head",
+            "sourceOriginalSha256": "08f7c82b2a6afaa373bdb1d7281aff9ff14985818b7afc29f6fd7709f60c8461",
+            "harnessAppendOnly": true
+          }
+        ],
+        "scope": "Actual private probes, actual descriptor type worlds, and fixed-work standalone Rust CLI lint; no whole-LSP or npm-launcher speed claim",
+        "facts": {
+          "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0\nLLVM version: 23.1.5",
+          "kernel": "Linux ip-172-31-73-130 6.6.141 #1 SMP PREEMPT_DYNAMIC Fri Nov 13 23:04:50 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+          "libc": "glibc 2.39",
+          "cpu": "{\n   \"lscpu\": [\n      {\n         \"field\": \"Architecture:\",\n         \"data\": \"x86_64\"\n      },{\n         \"field\": \"CPU op-mode(s):\",\n         \"data\": \"32-bit, 64-bit\"\n      },{\n         \"field\": \"Address sizes:\",\n         \"data\": \"48 bits physical, 48 bits virtual\"\n      },{\n         \"field\": \"Byte Order:\",\n         \"data\": \"Little Endian\"\n      },{\n         \"field\": \"CPU(s):\",\n         \"data\": \"32\"\n      },{\n         \"field\": \"On-line CPU(s) list:\",\n         \"data\": \"0-31\"\n      },{\n         \"field\": \"Vendor ID:\",\n         \"data\": \"AuthenticAMD\"\n      },{\n         \"field\": \"Model name:\",\n         \"data\": \"AMD EPYC\"\n      },{\n         \"field\": \"CPU family:\",\n         \"data\": \"26\"\n      },{\n         \"field\": \"Model:\",\n         \"data\": \"68\"\n      },{\n         \"field\": \"Thread(s) per core:\",\n         \"data\": \"1\"\n      },{\n         \"field\": \"Core(s) per socket:\",\n         \"data\": \"32\"\n      },{\n         \"field\": \"Socket(s):\",\n         \"data\": \"1\"\n      },{\n         \"field\": \"Stepping:\",\n         \"data\": \"0\"\n      },{\n         \"field\": \"BogoMIPS:\",\n         \"data\": \"8583.79\"\n      },{\n         \"field\": \"Flags:\",\n         \"data\": \"fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext perfctr_core ssbd perfmon_v2 ibrs ibpb stibp ibrs_enhanced vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 clzero xsaveerptr wbnoinvd arat npt lbrv nrip_save tsc_scale vmcb_clean flushbyasid pausefilter pfthreshold v_vmsave_vmload vgif vnmi avx512vbmi umip pku avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid movdiri movdir64b fsrm avx512_vp2intersect flush_l1d\"\n      },{\n         \"field\": \"Virtualization:\",\n         \"data\": \"AMD-V\"\n      },{\n         \"field\": \"Hypervisor vendor:\",\n         \"data\": \"KVM\"\n      },{\n         \"field\": \"Virtualization type:\",\n         \"data\": \"full\"\n      },{\n         \"field\": \"L1d cache:\",\n         \"data\": \"1.5 MiB (32 instances)\"\n      },{\n         \"field\": \"L1i cache:\",\n         \"data\": \"1 MiB (32 instances)\"\n      },{\n         \"field\": \"L2 cache:\",\n         \"data\": \"32 MiB (32 instances)\"\n      },{\n         \"field\": \"L3 cache:\",\n         \"data\": \"32 MiB (1 instance)\"\n      },{\n         \"field\": \"NUMA node(s):\",\n         \"data\": \"1\"\n      },{\n         \"field\": \"NUMA node0 CPU(s):\",\n         \"data\": \"0-31\"\n      },{\n         \"field\": \"Vulnerability Gather data sampling:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Indirect target selection:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Itlb multihit:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability L1tf:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Mds:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Meltdown:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Mmio stale data:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Reg file data sampling:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Retbleed:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Spec rstack overflow:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Spec store bypass:\",\n         \"data\": \"Vulnerable\"\n      },{\n         \"field\": \"Vulnerability Spectre v1:\",\n         \"data\": \"Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers\"\n      },{\n         \"field\": \"Vulnerability Spectre v2:\",\n         \"data\": \"Vulnerable; IBPB: disabled; STIBP: disabled; PBRSB-eIBRS: Not affected; BHI: Not affected\"\n      },{\n         \"field\": \"Vulnerability Srbds:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Tsa:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Tsx async abort:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Vmscape:\",\n         \"data\": \"Not affected\"\n      }\n   ]\n}",
+          "clockTicks": "100",
+          "pageBytes": "4096",
+          "cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+        },
+        "inputManifestSha256": "7dc0075e5f51dc4ba5a391773a1b1809b34aeb2fa81a0c722b073f485a9f854f",
+        "observerSourceSha256": "2e7857801a5132a0380f293e7a0ec877b89e8841832bde3373ad92447284bbd1",
+        "observerImageSha256": "f5c091ad00ba8bf8cf0008f66742b9a0a5c43ea52a43101565a88cb66231f88e",
+        "complete": true,
+        "functionSamples": 1080,
+        "worldOracleCohorts": 12,
+        "cliSamples": 42,
+        "warmupCliSamples": 6
+      },
+      "audit": {
+        "replica": "1",
+        "driver": "987174b3087cc44bd651e0d31984fe7be9b7c580",
+        "base": "de92bc72ee12ddf66ee2a8b8436b37023532d408",
+        "head": "bbbc841483c2845ab1799923bfcd4419e3dbb34c",
+        "inputManifestSha256": "7dc0075e5f51dc4ba5a391773a1b1809b34aeb2fa81a0c722b073f485a9f854f",
+        "functionSamples": 1080,
+        "validatedProbeResults": 378000,
+        "validatedWorldQueries": 18000,
+        "identicalCompleteWorldPackets": 12,
+        "identicalCompleteCliPacketCases": 3,
+        "cliNormalSamples": 36,
+        "cliWarmupSamples": 6,
+        "clockControls": 6,
+        "functionPairs": [
+          {
+            "case": {
+              "case": "eight-type-imports",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 906409.44,
+              "wallNs": 906785.28
+            },
+            "head": {
+              "cpuNs": 898476.54,
+              "wallNs": 898800.08
+            },
+            "cpuReductionPercent": 0.8752005054139644
+          },
+          {
+            "case": {
+              "case": "eight-type-imports",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 898317.02,
+              "wallNs": 898655.02
+            },
+            "head": {
+              "cpuNs": 895227.2,
+              "wallNs": 896299.58
+            },
+            "cpuReductionPercent": 0.3439565243904763
+          },
+          {
+            "case": {
+              "case": "eight-type-imports",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 893310.56,
+              "wallNs": 893891.86
+            },
+            "head": {
+              "cpuNs": 888856.2,
+              "wallNs": 889368.96
+            },
+            "cpuReductionPercent": 0.4986350995335953
+          },
+          {
+            "case": {
+              "case": "eight-type-imports",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 37035.98,
+              "wallNs": 37038.86
+            },
+            "head": {
+              "cpuNs": 39084.48,
+              "wallNs": 39087.72
+            },
+            "cpuReductionPercent": -5.5311078578182515
+          },
+          {
+            "case": {
+              "case": "eight-type-imports",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 36948.82,
+              "wallNs": 36952.1
+            },
+            "head": {
+              "cpuNs": 39264.2,
+              "wallNs": 39267.06
+            },
+            "cpuReductionPercent": -6.266451810910323
+          },
+          {
+            "case": {
+              "case": "eight-type-imports",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 36789.54,
+              "wallNs": 36792.0
+            },
+            "head": {
+              "cpuNs": 38792.92,
+              "wallNs": 38796.38
+            },
+            "cpuReductionPercent": -5.4455152198152
+          },
+          {
+            "case": {
+              "case": "eight-type-imports",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 77538.76,
+              "wallNs": 78050.78
+            },
+            "head": {
+              "cpuNs": 81035.54,
+              "wallNs": 81665.2
+            },
+            "cpuReductionPercent": -4.509718752273062
+          },
+          {
+            "case": {
+              "case": "eight-type-imports",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 77266.42,
+              "wallNs": 77467.48
+            },
+            "head": {
+              "cpuNs": 80046.06,
+              "wallNs": 81201.32
+            },
+            "cpuReductionPercent": -3.597474815061963
+          },
+          {
+            "case": {
+              "case": "eight-type-imports",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 77651.34,
+              "wallNs": 77702.54
+            },
+            "head": {
+              "cpuNs": 79264.58,
+              "wallNs": 80504.22
+            },
+            "cpuReductionPercent": -2.0775430275897344
+          },
+          {
+            "case": {
+              "case": "inline",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 871320.74,
+              "wallNs": 871322.2
+            },
+            "head": {
+              "cpuNs": 4021.98,
+              "wallNs": 4024.58
+            },
+            "cpuReductionPercent": 99.53840419315624
+          },
+          {
+            "case": {
+              "case": "inline",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 867141.24,
+              "wallNs": 867273.38
+            },
+            "head": {
+              "cpuNs": 3989.12,
+              "wallNs": 3991.52
+            },
+            "cpuReductionPercent": 99.53996882906873
+          },
+          {
+            "case": {
+              "case": "inline",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 861758.12,
+              "wallNs": 861758.42
+            },
+            "head": {
+              "cpuNs": 3957.86,
+              "wallNs": 3960.24
+            },
+            "cpuReductionPercent": 99.54072263339972
+          },
+          {
+            "case": {
+              "case": "inline",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 8599.8,
+              "wallNs": 8601.98
+            },
+            "head": {
+              "cpuNs": 4063.66,
+              "wallNs": 4067.04
+            },
+            "cpuReductionPercent": 52.74704062885183
+          },
+          {
+            "case": {
+              "case": "inline",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 8561.72,
+              "wallNs": 8563.92
+            },
+            "head": {
+              "cpuNs": 4040.04,
+              "wallNs": 4042.4
+            },
+            "cpuReductionPercent": 52.812752577753066
+          },
+          {
+            "case": {
+              "case": "inline",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 8573.16,
+              "wallNs": 8575.32
+            },
+            "head": {
+              "cpuNs": 3965.88,
+              "wallNs": 3968.28
+            },
+            "cpuReductionPercent": 53.74074436963734
+          },
+          {
+            "case": {
+              "case": "inline",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 48410.26,
+              "wallNs": 48412.46
+            },
+            "head": {
+              "cpuNs": 4036.2,
+              "wallNs": 4038.4
+            },
+            "cpuReductionPercent": 91.66251121146634
+          },
+          {
+            "case": {
+              "case": "inline",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 48307.46,
+              "wallNs": 48346.14
+            },
+            "head": {
+              "cpuNs": 3993.12,
+              "wallNs": 3995.32
+            },
+            "cpuReductionPercent": 91.73394751038452
+          },
+          {
+            "case": {
+              "case": "inline",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 47743.8,
+              "wallNs": 47749.82
+            },
+            "head": {
+              "cpuNs": 3976.08,
+              "wallNs": 3978.5
+            },
+            "cpuReductionPercent": 91.67204956455079
+          },
+          {
+            "case": {
+              "case": "one-type-import",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 868984.94,
+              "wallNs": 868987.02
+            },
+            "head": {
+              "cpuNs": 7374.08,
+              "wallNs": 7376.46
+            },
+            "cpuReductionPercent": 99.15141452278793
+          },
+          {
+            "case": {
+              "case": "one-type-import",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 872596.74,
+              "wallNs": 872598.42
+            },
+            "head": {
+              "cpuNs": 7299.96,
+              "wallNs": 7302.32
+            },
+            "cpuReductionPercent": 99.16342112394322
+          },
+          {
+            "case": {
+              "case": "one-type-import",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 867766.22,
+              "wallNs": 867769.54
+            },
+            "head": {
+              "cpuNs": 7276.92,
+              "wallNs": 7280.08
+            },
+            "cpuReductionPercent": 99.16141930484457
+          },
+          {
+            "case": {
+              "case": "one-type-import",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 11661.56,
+              "wallNs": 11664.14
+            },
+            "head": {
+              "cpuNs": 7357.46,
+              "wallNs": 7359.64
+            },
+            "cpuReductionPercent": 36.908441066203835
+          },
+          {
+            "case": {
+              "case": "one-type-import",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 11607.26,
+              "wallNs": 11609.64
+            },
+            "head": {
+              "cpuNs": 7381.1,
+              "wallNs": 7384.08
+            },
+            "cpuReductionPercent": 36.40962638900136
+          },
+          {
+            "case": {
+              "case": "one-type-import",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 11595.66,
+              "wallNs": 11598.02
+            },
+            "head": {
+              "cpuNs": 7182.34,
+              "wallNs": 7184.72
+            },
+            "cpuReductionPercent": 38.060101796706704
+          },
+          {
+            "case": {
+              "case": "one-type-import",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 51591.24,
+              "wallNs": 51594.46
+            },
+            "head": {
+              "cpuNs": 7344.44,
+              "wallNs": 7346.82
+            },
+            "cpuReductionPercent": 85.76417236724684
+          },
+          {
+            "case": {
+              "case": "one-type-import",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 51205.7,
+              "wallNs": 51208.72
+            },
+            "head": {
+              "cpuNs": 7364.28,
+              "wallNs": 7366.84
+            },
+            "cpuReductionPercent": 85.6182417191836
+          },
+          {
+            "case": {
+              "case": "one-type-import",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 52375.9,
+              "wallNs": 52798.3
+            },
+            "head": {
+              "cpuNs": 7278.9,
+              "wallNs": 7281.08
+            },
+            "cpuReductionPercent": 86.10257771226844
+          },
+          {
+            "case": {
+              "case": "value-import",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 873672.0,
+              "wallNs": 873757.6
+            },
+            "head": {
+              "cpuNs": 5206.42,
+              "wallNs": 5209.2
+            },
+            "cpuReductionPercent": 99.40407612925675
+          },
+          {
+            "case": {
+              "case": "value-import",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 868388.02,
+              "wallNs": 868389.1
+            },
+            "head": {
+              "cpuNs": 5208.4,
+              "wallNs": 5211.2
+            },
+            "cpuReductionPercent": 99.40022203438504
+          },
+          {
+            "case": {
+              "case": "value-import",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 862641.98,
+              "wallNs": 862642.48
+            },
+            "head": {
+              "cpuNs": 5142.48,
+              "wallNs": 5144.86
+            },
+            "cpuReductionPercent": 99.40386856665613
+          },
+          {
+            "case": {
+              "case": "value-import",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 9351.64,
+              "wallNs": 9354.4
+            },
+            "head": {
+              "cpuNs": 5193.0,
+              "wallNs": 5195.38
+            },
+            "cpuReductionPercent": 44.469633133867426
+          },
+          {
+            "case": {
+              "case": "value-import",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 9313.96,
+              "wallNs": 9316.52
+            },
+            "head": {
+              "cpuNs": 5214.62,
+              "wallNs": 5216.8
+            },
+            "cpuReductionPercent": 44.012858118351375
+          },
+          {
+            "case": {
+              "case": "value-import",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 9363.44,
+              "wallNs": 9367.02
+            },
+            "head": {
+              "cpuNs": 5144.1,
+              "wallNs": 5146.68
+            },
+            "cpuReductionPercent": 45.0618576078877
+          },
+          {
+            "case": {
+              "case": "value-import",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 48948.26,
+              "wallNs": 49121.78
+            },
+            "head": {
+              "cpuNs": 5198.8,
+              "wallNs": 5201.2
+            },
+            "cpuReductionPercent": 89.37898916120818
+          },
+          {
+            "case": {
+              "case": "value-import",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 48568.54,
+              "wallNs": 48755.5
+            },
+            "head": {
+              "cpuNs": 5173.94,
+              "wallNs": 5176.34
+            },
+            "cpuReductionPercent": 89.34713705620963
+          },
+          {
+            "case": {
+              "case": "value-import",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 50941.6,
+              "wallNs": 50946.22
+            },
+            "head": {
+              "cpuNs": 5173.54,
+              "wallNs": 5176.14
+            },
+            "cpuReductionPercent": 89.8441745057085
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 874800.9,
+              "wallNs": 874801.52
+            },
+            "head": {
+              "cpuNs": 714.94,
+              "wallNs": 717.74
+            },
+            "cpuReductionPercent": 99.9182739752554
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 860966.86,
+              "wallNs": 862886.74
+            },
+            "head": {
+              "cpuNs": 686.3,
+              "wallNs": 689.1
+            },
+            "cpuReductionPercent": 99.92028729189414
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 864774.18,
+              "wallNs": 864774.68
+            },
+            "head": {
+              "cpuNs": 694.72,
+              "wallNs": 696.7
+            },
+            "cpuReductionPercent": 99.91966457647938
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 1092.86,
+              "wallNs": 1095.26
+            },
+            "head": {
+              "cpuNs": 1135.14,
+              "wallNs": 1137.54
+            },
+            "cpuReductionPercent": -3.8687480555606557
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 1140.16,
+              "wallNs": 1142.34
+            },
+            "head": {
+              "cpuNs": 1093.08,
+              "wallNs": 1095.06
+            },
+            "cpuReductionPercent": 4.129245018243067
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 1069.82,
+              "wallNs": 1072.02
+            },
+            "head": {
+              "cpuNs": 1074.22,
+              "wallNs": 1076.42
+            },
+            "cpuReductionPercent": -0.4112841412574175
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 880707.22,
+              "wallNs": 880708.66
+            },
+            "head": {
+              "cpuNs": 874910.5,
+              "wallNs": 874910.76
+            },
+            "cpuReductionPercent": 0.6581892220663299
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 877285.78,
+              "wallNs": 877285.82
+            },
+            "head": {
+              "cpuNs": 873401.26,
+              "wallNs": 873401.72
+            },
+            "cpuReductionPercent": 0.4427884377654068
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 869676.24,
+              "wallNs": 869676.9
+            },
+            "head": {
+              "cpuNs": 865959.06,
+              "wallNs": 865958.32
+            },
+            "cpuReductionPercent": 0.4274211285799745
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 895045.86,
+              "wallNs": 897292.26
+            },
+            "head": {
+              "cpuNs": 888999.62,
+              "wallNs": 890796.44
+            },
+            "cpuReductionPercent": 0.6755229279536534
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 889505.42,
+              "wallNs": 890700.66
+            },
+            "head": {
+              "cpuNs": 884912.76,
+              "wallNs": 885692.84
+            },
+            "cpuReductionPercent": 0.5163161344199585
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 885846.5,
+              "wallNs": 887029.34
+            },
+            "head": {
+              "cpuNs": 881404.16,
+              "wallNs": 883100.16
+            },
+            "cpuReductionPercent": 0.5014796581574776
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 870841.64,
+              "wallNs": 870841.9
+            },
+            "head": {
+              "cpuNs": 2362.06,
+              "wallNs": 2364.24
+            },
+            "cpuReductionPercent": 99.72876124756735
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 857826.1,
+              "wallNs": 857826.42
+            },
+            "head": {
+              "cpuNs": 2307.94,
+              "wallNs": 2310.16
+            },
+            "cpuReductionPercent": 99.73095479375132
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 862414.36,
+              "wallNs": 862415.66
+            },
+            "head": {
+              "cpuNs": 2353.84,
+              "wallNs": 2356.04
+            },
+            "cpuReductionPercent": 99.7270639139172
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 4070.88,
+              "wallNs": 4073.08
+            },
+            "head": {
+              "cpuNs": 4116.16,
+              "wallNs": 4118.54
+            },
+            "cpuReductionPercent": -1.1122902173485771
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 4151.84,
+              "wallNs": 4154.0
+            },
+            "head": {
+              "cpuNs": 3992.92,
+              "wallNs": 3995.12
+            },
+            "cpuReductionPercent": 3.8277004894215594
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 3907.36,
+              "wallNs": 3909.76
+            },
+            "head": {
+              "cpuNs": 3966.88,
+              "wallNs": 3969.06
+            },
+            "cpuReductionPercent": -1.5232791449981464
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 872090.8,
+              "wallNs": 872090.44
+            },
+            "head": {
+              "cpuNs": 862441.8,
+              "wallNs": 862542.5
+            },
+            "cpuReductionPercent": 1.1064214873038436
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 854306.28,
+              "wallNs": 854908.72
+            },
+            "head": {
+              "cpuNs": 861622.06,
+              "wallNs": 861625.78
+            },
+            "cpuReductionPercent": -0.8563415921512441
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 855584.48,
+              "wallNs": 855584.8
+            },
+            "head": {
+              "cpuNs": 851969.88,
+              "wallNs": 853052.66
+            },
+            "cpuReductionPercent": 0.42247143145934807
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 873707.22,
+              "wallNs": 873774.62
+            },
+            "head": {
+              "cpuNs": 863817.98,
+              "wallNs": 863952.94
+            },
+            "cpuReductionPercent": 1.131871154733044
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 863974.48,
+              "wallNs": 864321.04
+            },
+            "head": {
+              "cpuNs": 859890.98,
+              "wallNs": 859892.72
+            },
+            "cpuReductionPercent": 0.47264127523766186
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 861574.18,
+              "wallNs": 862001.08
+            },
+            "head": {
+              "cpuNs": 855318.94,
+              "wallNs": 856772.44
+            },
+            "cpuReductionPercent": 0.7260245426574996
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 5250.9,
+              "wallNs": 5253.08
+            },
+            "head": {
+              "cpuNs": 707.14,
+              "wallNs": 709.34
+            },
+            "cpuReductionPercent": 86.53297529947247
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 5246.28,
+              "wallNs": 5248.46
+            },
+            "head": {
+              "cpuNs": 702.92,
+              "wallNs": 705.12
+            },
+            "cpuReductionPercent": 86.60155386292764
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 5168.34,
+              "wallNs": 5170.52
+            },
+            "head": {
+              "cpuNs": 680.28,
+              "wallNs": 682.5
+            },
+            "cpuReductionPercent": 86.83755325694517
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 1120.32,
+              "wallNs": 1122.5
+            },
+            "head": {
+              "cpuNs": 1189.44,
+              "wallNs": 1191.84
+            },
+            "cpuReductionPercent": -6.169665809768654
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 1103.5,
+              "wallNs": 1105.68
+            },
+            "head": {
+              "cpuNs": 1159.0,
+              "wallNs": 1161.58
+            },
+            "cpuReductionPercent": -5.029451744449487
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 1121.52,
+              "wallNs": 1123.7
+            },
+            "head": {
+              "cpuNs": 1129.74,
+              "wallNs": 1131.92
+            },
+            "cpuReductionPercent": -0.7329338754547443
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 11636.34,
+              "wallNs": 11638.7
+            },
+            "head": {
+              "cpuNs": 13182.24,
+              "wallNs": 13184.78
+            },
+            "cpuReductionPercent": -13.285105110369756
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 11691.84,
+              "wallNs": 11694.2
+            },
+            "head": {
+              "cpuNs": 13321.72,
+              "wallNs": 13323.86
+            },
+            "cpuReductionPercent": -13.940320770725556
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 11586.46,
+              "wallNs": 11588.8
+            },
+            "head": {
+              "cpuNs": 13094.48,
+              "wallNs": 13096.82
+            },
+            "cpuReductionPercent": -13.015364485787728
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 15029.72,
+              "wallNs": 15032.08
+            },
+            "head": {
+              "cpuNs": 15040.76,
+              "wallNs": 15043.08
+            },
+            "cpuReductionPercent": -0.07345446222550844
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 15086.22,
+              "wallNs": 15101.6
+            },
+            "head": {
+              "cpuNs": 15128.72,
+              "wallNs": 15131.24
+            },
+            "cpuReductionPercent": -0.281714041025527
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 14778.24,
+              "wallNs": 14780.6
+            },
+            "head": {
+              "cpuNs": 14840.78,
+              "wallNs": 14843.12
+            },
+            "cpuReductionPercent": -0.4231897709064292
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 5947.4,
+              "wallNs": 5949.78
+            },
+            "head": {
+              "cpuNs": 2335.62,
+              "wallNs": 2338.2
+            },
+            "cpuReductionPercent": 60.72872179439754
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 5850.62,
+              "wallNs": 5853.0
+            },
+            "head": {
+              "cpuNs": 2382.1,
+              "wallNs": 2384.28
+            },
+            "cpuReductionPercent": 59.28465701070997
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 5875.46,
+              "wallNs": 5877.66
+            },
+            "head": {
+              "cpuNs": 2299.54,
+              "wallNs": 2301.72
+            },
+            "cpuReductionPercent": 60.861958042434125
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 4150.62,
+              "wallNs": 4152.8
+            },
+            "head": {
+              "cpuNs": 4279.86,
+              "wallNs": 4282.26
+            },
+            "cpuReductionPercent": -3.1137516804718324
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 4098.52,
+              "wallNs": 4100.9
+            },
+            "head": {
+              "cpuNs": 4256.82,
+              "wallNs": 4259.0
+            },
+            "cpuReductionPercent": -3.862369831060941
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 4141.4,
+              "wallNs": 4143.6
+            },
+            "head": {
+              "cpuNs": 4146.02,
+              "wallNs": 4148.2
+            },
+            "cpuReductionPercent": -0.11155647848555272
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 6047.6,
+              "wallNs": 6049.78
+            },
+            "head": {
+              "cpuNs": 7704.72,
+              "wallNs": 7707.5
+            },
+            "cpuReductionPercent": -27.401283153647714
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 6061.62,
+              "wallNs": 6063.6
+            },
+            "head": {
+              "cpuNs": 7747.4,
+              "wallNs": 7750.38
+            },
+            "cpuReductionPercent": -27.810717267001216
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 5991.68,
+              "wallNs": 5993.86
+            },
+            "head": {
+              "cpuNs": 7563.06,
+              "wallNs": 7565.42
+            },
+            "cpuReductionPercent": -26.22603343302714
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 9273.88,
+              "wallNs": 9276.06
+            },
+            "head": {
+              "cpuNs": 9334.4,
+              "wallNs": 9336.56
+            },
+            "cpuReductionPercent": -0.6525855413268333
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 9148.06,
+              "wallNs": 9150.4
+            },
+            "head": {
+              "cpuNs": 9428.96,
+              "wallNs": 9431.34
+            },
+            "cpuReductionPercent": -3.070596388742519
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 9154.44,
+              "wallNs": 9156.82
+            },
+            "head": {
+              "cpuNs": 9234.02,
+              "wallNs": 9236.38
+            },
+            "cpuReductionPercent": -0.8693049492923599
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 45129.66,
+              "wallNs": 45138.7
+            },
+            "head": {
+              "cpuNs": 704.92,
+              "wallNs": 707.12
+            },
+            "cpuReductionPercent": 98.43801172000852
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 44915.64,
+              "wallNs": 44917.88
+            },
+            "head": {
+              "cpuNs": 688.7,
+              "wallNs": 690.9
+            },
+            "cpuReductionPercent": 98.46668109371257
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 44409.3,
+              "wallNs": 44588.46
+            },
+            "head": {
+              "cpuNs": 691.5,
+              "wallNs": 694.52
+            },
+            "cpuReductionPercent": 98.44289371820767
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 1089.46,
+              "wallNs": 1091.66
+            },
+            "head": {
+              "cpuNs": 1152.38,
+              "wallNs": 1154.78
+            },
+            "cpuReductionPercent": -5.775338240963412
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 1098.28,
+              "wallNs": 1100.48
+            },
+            "head": {
+              "cpuNs": 1125.72,
+              "wallNs": 1128.12
+            },
+            "cpuReductionPercent": -2.4984521251411262
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 1070.82,
+              "wallNs": 1073.02
+            },
+            "head": {
+              "cpuNs": 1109.5,
+              "wallNs": 1111.7
+            },
+            "cpuReductionPercent": -3.6121850544442724
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 51105.9,
+              "wallNs": 51108.32
+            },
+            "head": {
+              "cpuNs": 53237.94,
+              "wallNs": 53240.16
+            },
+            "cpuReductionPercent": -4.171807951723783
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 50861.86,
+              "wallNs": 50963.26
+            },
+            "head": {
+              "cpuNs": 53377.4,
+              "wallNs": 53380.0
+            },
+            "cpuReductionPercent": -4.945827777434797
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 50599.78,
+              "wallNs": 50602.18
+            },
+            "head": {
+              "cpuNs": 52775.04,
+              "wallNs": 52777.68
+            },
+            "cpuReductionPercent": -4.298951497417591
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 55302.22,
+              "wallNs": 55378.56
+            },
+            "head": {
+              "cpuNs": 55849.06,
+              "wallNs": 56132.56
+            },
+            "cpuReductionPercent": -0.9888210636028738
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 55509.62,
+              "wallNs": 55512.22
+            },
+            "head": {
+              "cpuNs": 55323.26,
+              "wallNs": 55325.46
+            },
+            "cpuReductionPercent": 0.3357255913479462
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 54716.94,
+              "wallNs": 54979.6
+            },
+            "head": {
+              "cpuNs": 55038.12,
+              "wallNs": 55040.5
+            },
+            "cpuReductionPercent": -0.5869845791815154
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 45273.94,
+              "wallNs": 45276.16
+            },
+            "head": {
+              "cpuNs": 2345.62,
+              "wallNs": 2348.02
+            },
+            "cpuReductionPercent": 94.81905042945236
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 45176.14,
+              "wallNs": 45178.36
+            },
+            "head": {
+              "cpuNs": 2329.4,
+              "wallNs": 2331.6
+            },
+            "cpuReductionPercent": 94.84373830964753
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 44791.24,
+              "wallNs": 44793.44
+            },
+            "head": {
+              "cpuNs": 2364.66,
+              "wallNs": 2366.66
+            },
+            "cpuReductionPercent": 94.72070878144922
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 3993.92,
+              "wallNs": 3996.52
+            },
+            "head": {
+              "cpuNs": 4150.0,
+              "wallNs": 4152.22
+            },
+            "cpuReductionPercent": -3.907940068904736
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 3944.82,
+              "wallNs": 3947.22
+            },
+            "head": {
+              "cpuNs": 4114.34,
+              "wallNs": 4116.54
+            },
+            "cpuReductionPercent": -4.2972809912746435
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 3953.06,
+              "wallNs": 3955.24
+            },
+            "head": {
+              "cpuNs": 3956.88,
+              "wallNs": 3959.04
+            },
+            "cpuReductionPercent": -0.09663399998989242
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 45494.74,
+              "wallNs": 45510.4
+            },
+            "head": {
+              "cpuNs": 47162.28,
+              "wallNs": 47164.52
+            },
+            "cpuReductionPercent": -3.6653468071254025
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 45274.72,
+              "wallNs": 45277.16
+            },
+            "head": {
+              "cpuNs": 47278.7,
+              "wallNs": 47565.26
+            },
+            "cpuReductionPercent": -4.426267020535946
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 45066.92,
+              "wallNs": 45088.2
+            },
+            "head": {
+              "cpuNs": 46925.24,
+              "wallNs": 46927.66
+            },
+            "cpuReductionPercent": -4.123467945002668
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 48931.02,
+              "wallNs": 48961.08
+            },
+            "head": {
+              "cpuNs": 49756.16,
+              "wallNs": 49758.38
+            },
+            "cpuReductionPercent": -1.6863331277378046
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 48926.2,
+              "wallNs": 48928.42
+            },
+            "head": {
+              "cpuNs": 49491.88,
+              "wallNs": 49494.08
+            },
+            "cpuReductionPercent": -1.1561903438239707
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 48595.98,
+              "wallNs": 48638.48
+            },
+            "head": {
+              "cpuNs": 48982.1,
+              "wallNs": 48984.54
+            },
+            "cpuReductionPercent": -0.794551318853931
+          }
+        ],
+        "cliPairs": [
+          {
+            "case": "flat-1000",
+            "trial": 1,
+            "base": {
+              "cpuUs": 41915,
+              "wallNs": 42012555,
+              "maxRssKiB": 34560
+            },
+            "head": {
+              "cpuUs": 40907,
+              "wallNs": 40989959,
+              "maxRssKiB": 34816
+            },
+            "ratios": {
+              "cpuUs": 0.9759513300727664,
+              "wallNs": 0.9756597521859834,
+              "maxRssKiB": 1.0074074074074073
+            }
+          },
+          {
+            "case": "flat-1000",
+            "trial": 2,
+            "base": {
+              "cpuUs": 41560,
+              "wallNs": 41659060,
+              "maxRssKiB": 34560
+            },
+            "head": {
+              "cpuUs": 39785,
+              "wallNs": 39855020,
+              "maxRssKiB": 34816
+            },
+            "ratios": {
+              "cpuUs": 0.9572906641000962,
+              "wallNs": 0.9566951342637112,
+              "maxRssKiB": 1.0074074074074073
+            }
+          },
+          {
+            "case": "flat-1000",
+            "trial": 3,
+            "base": {
+              "cpuUs": 40732,
+              "wallNs": 40832652,
+              "maxRssKiB": 34560
+            },
+            "head": {
+              "cpuUs": 39143,
+              "wallNs": 39223649,
+              "maxRssKiB": 34560
+            },
+            "ratios": {
+              "cpuUs": 0.9609889030737504,
+              "wallNs": 0.9605951874005146,
+              "maxRssKiB": 1.0
+            }
+          },
+          {
+            "case": "flat-1000",
+            "trial": 4,
+            "base": {
+              "cpuUs": 41346,
+              "wallNs": 41429196,
+              "maxRssKiB": 34560
+            },
+            "head": {
+              "cpuUs": 40774,
+              "wallNs": 40885281,
+              "maxRssKiB": 34560
+            },
+            "ratios": {
+              "cpuUs": 0.9861655299182509,
+              "wallNs": 0.9868712151691286,
+              "maxRssKiB": 1.0
+            }
+          },
+          {
+            "case": "flat-1000",
+            "trial": 5,
+            "base": {
+              "cpuUs": 41638,
+              "wallNs": 41749239,
+              "maxRssKiB": 34304
+            },
+            "head": {
+              "cpuUs": 41157,
+              "wallNs": 41223188,
+              "maxRssKiB": 35072
+            },
+            "ratios": {
+              "cpuUs": 0.9884480522599548,
+              "wallNs": 0.9873997463762154,
+              "maxRssKiB": 1.0223880597014925
+            }
+          },
+          {
+            "case": "flat-1000",
+            "trial": 6,
+            "base": {
+              "cpuUs": 42082,
+              "wallNs": 42166756,
+              "maxRssKiB": 34560
+            },
+            "head": {
+              "cpuUs": 40784,
+              "wallNs": 40878949,
+              "maxRssKiB": 34560
+            },
+            "ratios": {
+              "cpuUs": 0.9691554583907609,
+              "wallNs": 0.9694591872327101,
+              "maxRssKiB": 1.0
+            }
+          },
+          {
+            "case": "flat-10000",
+            "trial": 1,
+            "base": {
+              "cpuUs": 380510,
+              "wallNs": 381059061,
+              "maxRssKiB": 83968
+            },
+            "head": {
+              "cpuUs": 375925,
+              "wallNs": 376388860,
+              "maxRssKiB": 83968
+            },
+            "ratios": {
+              "cpuUs": 0.9879503823815405,
+              "wallNs": 0.9877441544422427,
+              "maxRssKiB": 1.0
+            }
+          },
+          {
+            "case": "flat-10000",
+            "trial": 2,
+            "base": {
+              "cpuUs": 380203,
+              "wallNs": 380664779,
+              "maxRssKiB": 84224
+            },
+            "head": {
+              "cpuUs": 377000,
+              "wallNs": 377564065,
+              "maxRssKiB": 83968
+            },
+            "ratios": {
+              "cpuUs": 0.9915755530598128,
+              "wallNs": 0.9918544762450954,
+              "maxRssKiB": 0.9969604863221885
+            }
+          },
+          {
+            "case": "flat-10000",
+            "trial": 3,
+            "base": {
+              "cpuUs": 391269,
+              "wallNs": 391822847,
+              "maxRssKiB": 84224
+            },
+            "head": {
+              "cpuUs": 369049,
+              "wallNs": 369518714,
+              "maxRssKiB": 83968
+            },
+            "ratios": {
+              "cpuUs": 0.9432104255639981,
+              "wallNs": 0.9430759763735779,
+              "maxRssKiB": 0.9969604863221885
+            }
+          },
+          {
+            "case": "flat-10000",
+            "trial": 4,
+            "base": {
+              "cpuUs": 376076,
+              "wallNs": 376575523,
+              "maxRssKiB": 83968
+            },
+            "head": {
+              "cpuUs": 385759,
+              "wallNs": 386371263,
+              "maxRssKiB": 84224
+            },
+            "ratios": {
+              "cpuUs": 1.025747455301588,
+              "wallNs": 1.0260126837824242,
+              "maxRssKiB": 1.0030487804878048
+            }
+          },
+          {
+            "case": "flat-10000",
+            "trial": 5,
+            "base": {
+              "cpuUs": 381605,
+              "wallNs": 382137985,
+              "maxRssKiB": 84224
+            },
+            "head": {
+              "cpuUs": 379839,
+              "wallNs": 380313045,
+              "maxRssKiB": 84224
+            },
+            "ratios": {
+              "cpuUs": 0.9953721780374996,
+              "wallNs": 0.9952243951880366,
+              "maxRssKiB": 1.0
+            }
+          },
+          {
+            "case": "flat-10000",
+            "trial": 6,
+            "base": {
+              "cpuUs": 384598,
+              "wallNs": 385063017,
+              "maxRssKiB": 83968
+            },
+            "head": {
+              "cpuUs": 380287,
+              "wallNs": 380883271,
+              "maxRssKiB": 84224
+            },
+            "ratios": {
+              "cpuUs": 0.9887908933483793,
+              "wallNs": 0.9891452935871013,
+              "maxRssKiB": 1.0030487804878048
+            }
+          },
+          {
+            "case": "single-large-directory",
+            "trial": 1,
+            "base": {
+              "cpuUs": 4301,
+              "wallNs": 4358053,
+              "maxRssKiB": 27648
+            },
+            "head": {
+              "cpuUs": 3396,
+              "wallNs": 3451655,
+              "maxRssKiB": 27392
+            },
+            "ratios": {
+              "cpuUs": 0.7895838177168101,
+              "wallNs": 0.7920176739475174,
+              "maxRssKiB": 0.9907407407407407
+            }
+          },
+          {
+            "case": "single-large-directory",
+            "trial": 2,
+            "base": {
+              "cpuUs": 4268,
+              "wallNs": 4323037,
+              "maxRssKiB": 27904
+            },
+            "head": {
+              "cpuUs": 3855,
+              "wallNs": 3913826,
+              "maxRssKiB": 27648
+            },
+            "ratios": {
+              "cpuUs": 0.9032333645735707,
+              "wallNs": 0.9053417770886532,
+              "maxRssKiB": 0.9908256880733946
+            }
+          },
+          {
+            "case": "single-large-directory",
+            "trial": 3,
+            "base": {
+              "cpuUs": 4368,
+              "wallNs": 4432032,
+              "maxRssKiB": 27648
+            },
+            "head": {
+              "cpuUs": 3412,
+              "wallNs": 3464880,
+              "maxRssKiB": 27648
+            },
+            "ratios": {
+              "cpuUs": 0.7811355311355311,
+              "wallNs": 0.7817813589793575,
+              "maxRssKiB": 1.0
+            }
+          },
+          {
+            "case": "single-large-directory",
+            "trial": 4,
+            "base": {
+              "cpuUs": 4233,
+              "wallNs": 4283933,
+              "maxRssKiB": 27648
+            },
+            "head": {
+              "cpuUs": 3404,
+              "wallNs": 3457917,
+              "maxRssKiB": 27392
+            },
+            "ratios": {
+              "cpuUs": 0.8041578077013938,
+              "wallNs": 0.8071827920744792,
+              "maxRssKiB": 0.9907407407407407
+            }
+          },
+          {
+            "case": "single-large-directory",
+            "trial": 5,
+            "base": {
+              "cpuUs": 4256,
+              "wallNs": 4309111,
+              "maxRssKiB": 27136
+            },
+            "head": {
+              "cpuUs": 3348,
+              "wallNs": 3400379,
+              "maxRssKiB": 27392
+            },
+            "ratios": {
+              "cpuUs": 0.7866541353383458,
+              "wallNs": 0.7891138102499564,
+              "maxRssKiB": 1.009433962264151
+            }
+          },
+          {
+            "case": "single-large-directory",
+            "trial": 6,
+            "base": {
+              "cpuUs": 4323,
+              "wallNs": 4374945,
+              "maxRssKiB": 27904
+            },
+            "head": {
+              "cpuUs": 3242,
+              "wallNs": 3293156,
+              "maxRssKiB": 27136
+            },
+            "ratios": {
+              "cpuUs": 0.749942169789498,
+              "wallNs": 0.7527308343304887,
+              "maxRssKiB": 0.9724770642201835
+            }
+          }
+        ],
+        "cli": [
+          {
+            "case": "flat-1000",
+            "base": {
+              "cpuUs": 41599.0,
+              "wallNs": 41704149.5,
+              "maxRssKiB": 34560.0
+            },
+            "head": {
+              "cpuUs": 40779.0,
+              "wallNs": 40882115.0,
+              "maxRssKiB": 34688.0
+            },
+            "medianPairedRatios": {
+              "cpuUs": 0.9725533942317637,
+              "wallNs": 0.9725594697093467,
+              "maxRssKiB": 1.0037037037037035
+            },
+            "reductionsPercent": {
+              "cpuUs": 1.9712012307988136,
+              "wallNs": 1.9711096134450656,
+              "maxRssKiB": -0.37037037037037646
+            }
+          },
+          {
+            "case": "flat-10000",
+            "base": {
+              "cpuUs": 381057.5,
+              "wallNs": 381598523.0,
+              "maxRssKiB": 84096.0
+            },
+            "head": {
+              "cpuUs": 378419.5,
+              "wallNs": 378938555.0,
+              "maxRssKiB": 84096.0
+            },
+            "medianPairedRatios": {
+              "cpuUs": 0.9901832232040961,
+              "wallNs": 0.9904998849160984,
+              "maxRssKiB": 1.0
+            },
+            "reductionsPercent": {
+              "cpuUs": 0.6922839728912278,
+              "wallNs": 0.6970593017730287,
+              "maxRssKiB": 0.0
+            }
+          },
+          {
+            "case": "single-large-directory",
+            "base": {
+              "cpuUs": 4284.5,
+              "wallNs": 4340545.0,
+              "maxRssKiB": 27648.0
+            },
+            "head": {
+              "cpuUs": 3400.0,
+              "wallNs": 3454786.0,
+              "maxRssKiB": 27392.0
+            },
+            "medianPairedRatios": {
+              "cpuUs": 0.788118976527578,
+              "wallNs": 0.7905657420987369,
+              "maxRssKiB": 0.9907832144070676
+            },
+            "reductionsPercent": {
+              "cpuUs": 20.644182518380205,
+              "wallNs": 20.40663096454477,
+              "maxRssKiB": 0.92592592592593
+            }
+          }
+        ],
+        "scope": "Within-job paired medians; no cross-host pooling or whole-LSP claim. All normal samples retained. Function regions include full snapshot bursts or full world/property construction; CLI covers complete fresh processes on a warm filesystem."
+      }
+    },
+    {
+      "artifact": {
+        "id": 15984883261,
+        "name": "directory-pair-47643552995-2",
+        "digest": "sha256:c88c84259d58d2a2d40a784b99f108f5f70b82cc783ecf0338dd460bdc32f97c"
+      },
+      "identity": {
+        "base": "de92bc72ee12ddf66ee2a8b8436b37023532d408",
+        "head": "bbbc841483c2845ab1799923bfcd4419e3dbb34c",
+        "driver": "987174b3087cc44bd651e0d31984fe7be9b7c580",
+        "replica": "2",
+        "paddingDirectoryEntriesExcludeTenFixtureFiles": true,
+        "harnessSha256": "82a66f91a9b87e618653d0de02fce6fc48bda7f1f7c0e2500c851b26563f66ce",
+        "images": [
+          {
+            "side": "base",
+            "source": "de92bc72ee12ddf66ee2a8b8436b37023532d408",
+            "kind": "test",
+            "sha256": "ae99f105105cd74c63e25e177f195a42b89e6a0ba0f07753b0377d14ac0baace",
+            "cargoArtifact": {
+              "reason": "compiler-artifact",
+              "package_id": "path+file:///home/runner/_work/_temp/directory-pair/base/crates/vize_atelier_sfc#0.474.0",
+              "manifest_path": "/home/runner/_work/_temp/directory-pair/base/crates/vize_atelier_sfc/Cargo.toml",
+              "target": {
+                "kind": ["lib"],
+                "crate_types": ["lib"],
+                "name": "vize_atelier_sfc",
+                "src_path": "/home/runner/_work/_temp/directory-pair/base/crates/vize_atelier_sfc/src/lib.rs",
+                "edition": "2024",
+                "doc": true,
+                "doctest": true,
+                "test": true
+              },
+              "profile": {
+                "opt_level": "3",
+                "debuginfo": 0,
+                "debug_assertions": false,
+                "overflow_checks": false,
+                "test": true
+              },
+              "features": ["default", "native"],
+              "filenames": [
+                "/home/runner/_work/vize/vize/target/directory-base/ci-opt/build/vize_atelier_sfc/c3cef0c38d3395e0/out/vize_atelier_sfc-c3cef0c38d3395e0"
+              ],
+              "executable": "/home/runner/_work/vize/vize/target/directory-base/ci-opt/build/vize_atelier_sfc/c3cef0c38d3395e0/out/vize_atelier_sfc-c3cef0c38d3395e0",
+              "fresh": false
+            },
+            "separateTargetDirectory": "/home/runner/_work/vize/vize/target/directory-base",
+            "sourceOriginalSha256": "08f7c82b2a6afaa373bdb1d7281aff9ff14985818b7afc29f6fd7709f60c8461",
+            "harnessAppendOnly": true
+          },
+          {
+            "side": "base",
+            "source": "de92bc72ee12ddf66ee2a8b8436b37023532d408",
+            "kind": "build",
+            "sha256": "60f9ae76660d306df1eea32b02b72a174827ff83d62b52e90bfa2b32596d7d2a",
+            "cargoArtifact": {
+              "reason": "compiler-artifact",
+              "package_id": "path+file:///home/runner/_work/_temp/directory-pair/base/crates/vize#0.474.0",
+              "manifest_path": "/home/runner/_work/_temp/directory-pair/base/crates/vize/Cargo.toml",
+              "target": {
+                "kind": ["bin"],
+                "crate_types": ["bin"],
+                "name": "vize",
+                "src_path": "/home/runner/_work/_temp/directory-pair/base/crates/vize/src/main.rs",
+                "edition": "2024",
+                "doc": true,
+                "doctest": false,
+                "test": true
+              },
+              "profile": {
+                "opt_level": "3",
+                "debuginfo": 0,
+                "debug_assertions": false,
+                "overflow_checks": false,
+                "test": false
+              },
+              "features": ["default", "glyph", "maestro"],
+              "filenames": ["/home/runner/_work/vize/vize/target/directory-base/ci-opt/vize"],
+              "executable": "/home/runner/_work/vize/vize/target/directory-base/ci-opt/vize",
+              "fresh": false
+            },
+            "separateTargetDirectory": "/home/runner/_work/vize/vize/target/directory-base",
+            "sourceOriginalSha256": "08f7c82b2a6afaa373bdb1d7281aff9ff14985818b7afc29f6fd7709f60c8461",
+            "harnessAppendOnly": true
+          },
+          {
+            "side": "head",
+            "source": "bbbc841483c2845ab1799923bfcd4419e3dbb34c",
+            "kind": "test",
+            "sha256": "a97a787edceda8d5e3b77b9ce4198f9f56bfea66b21787960abe08365b083f4d",
+            "cargoArtifact": {
+              "reason": "compiler-artifact",
+              "package_id": "path+file:///home/runner/_work/_temp/directory-pair/head/crates/vize_atelier_sfc#0.474.0",
+              "manifest_path": "/home/runner/_work/_temp/directory-pair/head/crates/vize_atelier_sfc/Cargo.toml",
+              "target": {
+                "kind": ["lib"],
+                "crate_types": ["lib"],
+                "name": "vize_atelier_sfc",
+                "src_path": "/home/runner/_work/_temp/directory-pair/head/crates/vize_atelier_sfc/src/lib.rs",
+                "edition": "2024",
+                "doc": true,
+                "doctest": true,
+                "test": true
+              },
+              "profile": {
+                "opt_level": "3",
+                "debuginfo": 0,
+                "debug_assertions": false,
+                "overflow_checks": false,
+                "test": true
+              },
+              "features": ["default", "native"],
+              "filenames": [
+                "/home/runner/_work/vize/vize/target/directory-head/ci-opt/build/vize_atelier_sfc/c3cef0c38d3395e0/out/vize_atelier_sfc-c3cef0c38d3395e0"
+              ],
+              "executable": "/home/runner/_work/vize/vize/target/directory-head/ci-opt/build/vize_atelier_sfc/c3cef0c38d3395e0/out/vize_atelier_sfc-c3cef0c38d3395e0",
+              "fresh": false
+            },
+            "separateTargetDirectory": "/home/runner/_work/vize/vize/target/directory-head",
+            "sourceOriginalSha256": "08f7c82b2a6afaa373bdb1d7281aff9ff14985818b7afc29f6fd7709f60c8461",
+            "harnessAppendOnly": true
+          },
+          {
+            "side": "head",
+            "source": "bbbc841483c2845ab1799923bfcd4419e3dbb34c",
+            "kind": "build",
+            "sha256": "0aa62b1503f7c2c3280e52d060403641f04e36aa69c83b7d482d9b2bef9aeaef",
+            "cargoArtifact": {
+              "reason": "compiler-artifact",
+              "package_id": "path+file:///home/runner/_work/_temp/directory-pair/head/crates/vize#0.474.0",
+              "manifest_path": "/home/runner/_work/_temp/directory-pair/head/crates/vize/Cargo.toml",
+              "target": {
+                "kind": ["bin"],
+                "crate_types": ["bin"],
+                "name": "vize",
+                "src_path": "/home/runner/_work/_temp/directory-pair/head/crates/vize/src/main.rs",
+                "edition": "2024",
+                "doc": true,
+                "doctest": false,
+                "test": true
+              },
+              "profile": {
+                "opt_level": "3",
+                "debuginfo": 0,
+                "debug_assertions": false,
+                "overflow_checks": false,
+                "test": false
+              },
+              "features": ["default", "glyph", "maestro"],
+              "filenames": ["/home/runner/_work/vize/vize/target/directory-head/ci-opt/vize"],
+              "executable": "/home/runner/_work/vize/vize/target/directory-head/ci-opt/vize",
+              "fresh": false
+            },
+            "separateTargetDirectory": "/home/runner/_work/vize/vize/target/directory-head",
+            "sourceOriginalSha256": "08f7c82b2a6afaa373bdb1d7281aff9ff14985818b7afc29f6fd7709f60c8461",
+            "harnessAppendOnly": true
+          }
+        ],
+        "scope": "Actual private probes, actual descriptor type worlds, and fixed-work standalone Rust CLI lint; no whole-LSP or npm-launcher speed claim",
+        "facts": {
+          "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0\nLLVM version: 23.1.5",
+          "kernel": "Linux ip-172-31-73-130 6.6.141 #1 SMP PREEMPT_DYNAMIC Fri Nov 13 23:04:50 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+          "libc": "glibc 2.39",
+          "cpu": "{\n   \"lscpu\": [\n      {\n         \"field\": \"Architecture:\",\n         \"data\": \"x86_64\"\n      },{\n         \"field\": \"CPU op-mode(s):\",\n         \"data\": \"32-bit, 64-bit\"\n      },{\n         \"field\": \"Address sizes:\",\n         \"data\": \"48 bits physical, 48 bits virtual\"\n      },{\n         \"field\": \"Byte Order:\",\n         \"data\": \"Little Endian\"\n      },{\n         \"field\": \"CPU(s):\",\n         \"data\": \"32\"\n      },{\n         \"field\": \"On-line CPU(s) list:\",\n         \"data\": \"0-31\"\n      },{\n         \"field\": \"Vendor ID:\",\n         \"data\": \"AuthenticAMD\"\n      },{\n         \"field\": \"Model name:\",\n         \"data\": \"AMD EPYC\"\n      },{\n         \"field\": \"CPU family:\",\n         \"data\": \"26\"\n      },{\n         \"field\": \"Model:\",\n         \"data\": \"68\"\n      },{\n         \"field\": \"Thread(s) per core:\",\n         \"data\": \"1\"\n      },{\n         \"field\": \"Core(s) per socket:\",\n         \"data\": \"32\"\n      },{\n         \"field\": \"Socket(s):\",\n         \"data\": \"1\"\n      },{\n         \"field\": \"Stepping:\",\n         \"data\": \"0\"\n      },{\n         \"field\": \"BogoMIPS:\",\n         \"data\": \"8583.86\"\n      },{\n         \"field\": \"Flags:\",\n         \"data\": \"fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw topoext perfctr_core ssbd perfmon_v2 ibrs ibpb stibp ibrs_enhanced vmmcall fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx_vnni avx512_bf16 clzero xsaveerptr wbnoinvd arat npt lbrv nrip_save tsc_scale vmcb_clean flushbyasid pausefilter pfthreshold v_vmsave_vmload vgif vnmi avx512vbmi umip pku avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq rdpid movdiri movdir64b fsrm avx512_vp2intersect flush_l1d\"\n      },{\n         \"field\": \"Virtualization:\",\n         \"data\": \"AMD-V\"\n      },{\n         \"field\": \"Hypervisor vendor:\",\n         \"data\": \"KVM\"\n      },{\n         \"field\": \"Virtualization type:\",\n         \"data\": \"full\"\n      },{\n         \"field\": \"L1d cache:\",\n         \"data\": \"1.5 MiB (32 instances)\"\n      },{\n         \"field\": \"L1i cache:\",\n         \"data\": \"1 MiB (32 instances)\"\n      },{\n         \"field\": \"L2 cache:\",\n         \"data\": \"32 MiB (32 instances)\"\n      },{\n         \"field\": \"L3 cache:\",\n         \"data\": \"32 MiB (1 instance)\"\n      },{\n         \"field\": \"NUMA node(s):\",\n         \"data\": \"1\"\n      },{\n         \"field\": \"NUMA node0 CPU(s):\",\n         \"data\": \"0-31\"\n      },{\n         \"field\": \"Vulnerability Gather data sampling:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Indirect target selection:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Itlb multihit:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability L1tf:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Mds:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Meltdown:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Mmio stale data:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Reg file data sampling:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Retbleed:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Spec rstack overflow:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Spec store bypass:\",\n         \"data\": \"Vulnerable\"\n      },{\n         \"field\": \"Vulnerability Spectre v1:\",\n         \"data\": \"Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers\"\n      },{\n         \"field\": \"Vulnerability Spectre v2:\",\n         \"data\": \"Vulnerable; IBPB: disabled; STIBP: disabled; PBRSB-eIBRS: Not affected; BHI: Not affected\"\n      },{\n         \"field\": \"Vulnerability Srbds:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Tsa:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Tsx async abort:\",\n         \"data\": \"Not affected\"\n      },{\n         \"field\": \"Vulnerability Vmscape:\",\n         \"data\": \"Not affected\"\n      }\n   ]\n}",
+          "clockTicks": "100",
+          "pageBytes": "4096",
+          "cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\nCopyright (C) 2023 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+        },
+        "inputManifestSha256": "7dc0075e5f51dc4ba5a391773a1b1809b34aeb2fa81a0c722b073f485a9f854f",
+        "observerSourceSha256": "2e7857801a5132a0380f293e7a0ec877b89e8841832bde3373ad92447284bbd1",
+        "observerImageSha256": "f5c091ad00ba8bf8cf0008f66742b9a0a5c43ea52a43101565a88cb66231f88e",
+        "complete": true,
+        "functionSamples": 1080,
+        "worldOracleCohorts": 12,
+        "cliSamples": 42,
+        "warmupCliSamples": 6
+      },
+      "audit": {
+        "replica": "2",
+        "driver": "987174b3087cc44bd651e0d31984fe7be9b7c580",
+        "base": "de92bc72ee12ddf66ee2a8b8436b37023532d408",
+        "head": "bbbc841483c2845ab1799923bfcd4419e3dbb34c",
+        "inputManifestSha256": "7dc0075e5f51dc4ba5a391773a1b1809b34aeb2fa81a0c722b073f485a9f854f",
+        "functionSamples": 1080,
+        "validatedProbeResults": 378000,
+        "validatedWorldQueries": 18000,
+        "identicalCompleteWorldPackets": 12,
+        "identicalCompleteCliPacketCases": 3,
+        "cliNormalSamples": 36,
+        "cliWarmupSamples": 6,
+        "clockControls": 6,
+        "functionPairs": [
+          {
+            "case": {
+              "case": "eight-type-imports",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 893917.6,
+              "wallNs": 893991.4
+            },
+            "head": {
+              "cpuNs": 886656.02,
+              "wallNs": 886858.64
+            },
+            "cpuReductionPercent": 0.8123321433653352
+          },
+          {
+            "case": {
+              "case": "eight-type-imports",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 893968.32,
+              "wallNs": 894365.72
+            },
+            "head": {
+              "cpuNs": 891689.24,
+              "wallNs": 892470.96
+            },
+            "cpuReductionPercent": 0.2549396828737671
+          },
+          {
+            "case": {
+              "case": "eight-type-imports",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 892498.76,
+              "wallNs": 892873.52
+            },
+            "head": {
+              "cpuNs": 884572.46,
+              "wallNs": 886224.86
+            },
+            "cpuReductionPercent": 0.8881020742258605
+          },
+          {
+            "case": {
+              "case": "eight-type-imports",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 36967.14,
+              "wallNs": 36969.64
+            },
+            "head": {
+              "cpuNs": 38375.78,
+              "wallNs": 38378.68
+            },
+            "cpuReductionPercent": -3.8105192882111005
+          },
+          {
+            "case": {
+              "case": "eight-type-imports",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 36917.82,
+              "wallNs": 36957.42
+            },
+            "head": {
+              "cpuNs": 38732.44,
+              "wallNs": 38735.56
+            },
+            "cpuReductionPercent": -4.91529564855131
+          },
+          {
+            "case": {
+              "case": "eight-type-imports",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 36544.54,
+              "wallNs": 36631.42
+            },
+            "head": {
+              "cpuNs": 38839.44,
+              "wallNs": 38842.34
+            },
+            "cpuReductionPercent": -6.27973426399675
+          },
+          {
+            "case": {
+              "case": "eight-type-imports",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 77056.7,
+              "wallNs": 77171.14
+            },
+            "head": {
+              "cpuNs": 78429.9,
+              "wallNs": 79665.02
+            },
+            "cpuReductionPercent": -1.782064375972503
+          },
+          {
+            "case": {
+              "case": "eight-type-imports",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 76883.22,
+              "wallNs": 77044.08
+            },
+            "head": {
+              "cpuNs": 77788.7,
+              "wallNs": 78264.8
+            },
+            "cpuReductionPercent": -1.1777342312145667
+          },
+          {
+            "case": {
+              "case": "eight-type-imports",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 76212.34,
+              "wallNs": 76218.16
+            },
+            "head": {
+              "cpuNs": 78077.64,
+              "wallNs": 78080.24
+            },
+            "cpuReductionPercent": -2.447503908159754
+          },
+          {
+            "case": {
+              "case": "inline",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 860315.18,
+              "wallNs": 860317.94
+            },
+            "head": {
+              "cpuNs": 4046.2,
+              "wallNs": 4048.78
+            },
+            "cpuReductionPercent": 99.52968399325466
+          },
+          {
+            "case": {
+              "case": "inline",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 859771.58,
+              "wallNs": 859775.74
+            },
+            "head": {
+              "cpuNs": 3992.3,
+              "wallNs": 3994.68
+            },
+            "cpuReductionPercent": 99.53565573777166
+          },
+          {
+            "case": {
+              "case": "inline",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 857273.88,
+              "wallNs": 857278.06
+            },
+            "head": {
+              "cpuNs": 3992.5,
+              "wallNs": 3996.08
+            },
+            "cpuReductionPercent": 99.53427952336538
+          },
+          {
+            "case": {
+              "case": "inline",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 8716.94,
+              "wallNs": 8720.92
+            },
+            "head": {
+              "cpuNs": 4023.94,
+              "wallNs": 4026.34
+            },
+            "cpuReductionPercent": 53.83769992680918
+          },
+          {
+            "case": {
+              "case": "inline",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 8545.22,
+              "wallNs": 8547.6
+            },
+            "head": {
+              "cpuNs": 4007.72,
+              "wallNs": 4010.32
+            },
+            "cpuReductionPercent": 53.09986167705454
+          },
+          {
+            "case": {
+              "case": "inline",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 8597.32,
+              "wallNs": 8599.92
+            },
+            "head": {
+              "cpuNs": 3984.46,
+              "wallNs": 3986.88
+            },
+            "cpuReductionPercent": 53.65462725593557
+          },
+          {
+            "case": {
+              "case": "inline",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 47748.14,
+              "wallNs": 47810.94
+            },
+            "head": {
+              "cpuNs": 3948.8,
+              "wallNs": 3951.0
+            },
+            "cpuReductionPercent": 91.72993963743929
+          },
+          {
+            "case": {
+              "case": "inline",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 47722.72,
+              "wallNs": 47725.2
+            },
+            "head": {
+              "cpuNs": 3954.02,
+              "wallNs": 3956.4
+            },
+            "cpuReductionPercent": 91.71459631806401
+          },
+          {
+            "case": {
+              "case": "inline",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 47481.26,
+              "wallNs": 47483.54
+            },
+            "head": {
+              "cpuNs": 3920.96,
+              "wallNs": 3923.36
+            },
+            "cpuReductionPercent": 91.74208940537804
+          },
+          {
+            "case": {
+              "case": "one-type-import",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 863157.12,
+              "wallNs": 863158.86
+            },
+            "head": {
+              "cpuNs": 7259.42,
+              "wallNs": 7261.8
+            },
+            "cpuReductionPercent": 99.15896887926962
+          },
+          {
+            "case": {
+              "case": "one-type-import",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 864576.98,
+              "wallNs": 864580.52
+            },
+            "head": {
+              "cpuNs": 7332.56,
+              "wallNs": 7335.14
+            },
+            "cpuReductionPercent": 99.1518904424219
+          },
+          {
+            "case": {
+              "case": "one-type-import",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 860305.2,
+              "wallNs": 860306.32
+            },
+            "head": {
+              "cpuNs": 7299.5,
+              "wallNs": 7301.88
+            },
+            "cpuReductionPercent": 99.15152204124769
+          },
+          {
+            "case": {
+              "case": "one-type-import",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 11729.4,
+              "wallNs": 11731.78
+            },
+            "head": {
+              "cpuNs": 7271.64,
+              "wallNs": 7274.22
+            },
+            "cpuReductionPercent": 38.00501304414547
+          },
+          {
+            "case": {
+              "case": "one-type-import",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 11609.58,
+              "wallNs": 11611.96
+            },
+            "head": {
+              "cpuNs": 7219.94,
+              "wallNs": 7222.52
+            },
+            "cpuReductionPercent": 37.810497881921656
+          },
+          {
+            "case": {
+              "case": "one-type-import",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 11566.88,
+              "wallNs": 11569.66
+            },
+            "head": {
+              "cpuNs": 7326.54,
+              "wallNs": 7328.92
+            },
+            "cpuReductionPercent": 36.659323862614634
+          },
+          {
+            "case": {
+              "case": "one-type-import",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 50953.38,
+              "wallNs": 50956.24
+            },
+            "head": {
+              "cpuNs": 7225.94,
+              "wallNs": 7228.34
+            },
+            "cpuReductionPercent": 85.81852666103799
+          },
+          {
+            "case": {
+              "case": "one-type-import",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 50986.04,
+              "wallNs": 50988.28
+            },
+            "head": {
+              "cpuNs": 7193.08,
+              "wallNs": 7195.48
+            },
+            "cpuReductionPercent": 85.89205986579856
+          },
+          {
+            "case": {
+              "case": "one-type-import",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 50449.02,
+              "wallNs": 50453.5
+            },
+            "head": {
+              "cpuNs": 7242.76,
+              "wallNs": 7245.76
+            },
+            "cpuReductionPercent": 85.64340793934153
+          },
+          {
+            "case": {
+              "case": "value-import",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 860672.46,
+              "wallNs": 860674.2
+            },
+            "head": {
+              "cpuNs": 5135.44,
+              "wallNs": 5137.82
+            },
+            "cpuReductionPercent": 99.40332237422818
+          },
+          {
+            "case": {
+              "case": "value-import",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 860609.94,
+              "wallNs": 860757.56
+            },
+            "head": {
+              "cpuNs": 5162.48,
+              "wallNs": 5165.06
+            },
+            "cpuReductionPercent": 99.40013707022719
+          },
+          {
+            "case": {
+              "case": "value-import",
+              "entries": 10000,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 858099.82,
+              "wallNs": 858101.78
+            },
+            "head": {
+              "cpuNs": 5115.8,
+              "wallNs": 5117.98
+            },
+            "cpuReductionPercent": 99.4038222732642
+          },
+          {
+            "case": {
+              "case": "value-import",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 9506.22,
+              "wallNs": 9508.82
+            },
+            "head": {
+              "cpuNs": 5099.34,
+              "wallNs": 5101.76
+            },
+            "cpuReductionPercent": 46.35785832854699
+          },
+          {
+            "case": {
+              "case": "value-import",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 9347.92,
+              "wallNs": 9350.5
+            },
+            "head": {
+              "cpuNs": 5145.82,
+              "wallNs": 5148.46
+            },
+            "cpuReductionPercent": 44.952246061155854
+          },
+          {
+            "case": {
+              "case": "value-import",
+              "entries": 16,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 9411.66,
+              "wallNs": 9414.24
+            },
+            "head": {
+              "cpuNs": 5122.8,
+              "wallNs": 5125.2
+            },
+            "cpuReductionPercent": 45.56964446229465
+          },
+          {
+            "case": {
+              "case": "value-import",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 48659.28,
+              "wallNs": 48661.56
+            },
+            "head": {
+              "cpuNs": 5076.72,
+              "wallNs": 5079.3
+            },
+            "cpuReductionPercent": 89.56680000197291
+          },
+          {
+            "case": {
+              "case": "value-import",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 48606.36,
+              "wallNs": 48609.04
+            },
+            "head": {
+              "cpuNs": 5169.92,
+              "wallNs": 5172.48
+            },
+            "cpuReductionPercent": 89.3636964380793
+          },
+          {
+            "case": {
+              "case": "value-import",
+              "entries": 256,
+              "operation": "descriptor_world_and_properties"
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 48433.06,
+              "wallNs": 48615.06
+            },
+            "head": {
+              "cpuNs": 5051.5,
+              "wallNs": 5053.86
+            },
+            "cpuReductionPercent": 89.57014072618992
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 855694.92,
+              "wallNs": 855696.08
+            },
+            "head": {
+              "cpuNs": 686.1,
+              "wallNs": 688.5
+            },
+            "cpuReductionPercent": 99.91981955438042
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 866902.94,
+              "wallNs": 866904.68
+            },
+            "head": {
+              "cpuNs": 680.68,
+              "wallNs": 682.88
+            },
+            "cpuReductionPercent": 99.9214814059807
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 852141.64,
+              "wallNs": 852142.82
+            },
+            "head": {
+              "cpuNs": 672.86,
+              "wallNs": 675.06
+            },
+            "cpuReductionPercent": 99.92103894840768
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 1112.1,
+              "wallNs": 1114.28
+            },
+            "head": {
+              "cpuNs": 1068.4,
+              "wallNs": 1070.6
+            },
+            "cpuReductionPercent": 3.92950274255911
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 1069.2,
+              "wallNs": 1071.4
+            },
+            "head": {
+              "cpuNs": 1061.78,
+              "wallNs": 1064.0
+            },
+            "cpuReductionPercent": 0.6939768050879258
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 1064.2,
+              "wallNs": 1066.4
+            },
+            "head": {
+              "cpuNs": 1076.22,
+              "wallNs": 1078.42
+            },
+            "cpuReductionPercent": -1.1294869385453765
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 874641.86,
+              "wallNs": 874642.38
+            },
+            "head": {
+              "cpuNs": 864453.94,
+              "wallNs": 864455.88
+            },
+            "cpuReductionPercent": 1.1648104745409782
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 881733.56,
+              "wallNs": 881738.66
+            },
+            "head": {
+              "cpuNs": 864642.9,
+              "wallNs": 864644.24
+            },
+            "cpuReductionPercent": 1.9383020875376467
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 867401.48,
+              "wallNs": 867408.22
+            },
+            "head": {
+              "cpuNs": 866052.36,
+              "wallNs": 866053.48
+            },
+            "cpuReductionPercent": 0.1555358194685108
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 889308.64,
+              "wallNs": 890772.36
+            },
+            "head": {
+              "cpuNs": 875852.94,
+              "wallNs": 877228.6
+            },
+            "cpuReductionPercent": 1.5130517566994572
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 897434.04,
+              "wallNs": 898973.76
+            },
+            "head": {
+              "cpuNs": 880602.6,
+              "wallNs": 881622.24
+            },
+            "cpuReductionPercent": 1.8755071960497527
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 883252.62,
+              "wallNs": 884634.88
+            },
+            "head": {
+              "cpuNs": 873540.78,
+              "wallNs": 874734.74
+            },
+            "cpuReductionPercent": 1.0995540551014704
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 862798.04,
+              "wallNs": 862804.0
+            },
+            "head": {
+              "cpuNs": 2327.76,
+              "wallNs": 2329.96
+            },
+            "cpuReductionPercent": 99.73020801020827
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 867570.2,
+              "wallNs": 867571.32
+            },
+            "head": {
+              "cpuNs": 2321.58,
+              "wallNs": 2323.94
+            },
+            "cpuReductionPercent": 99.73240436335871
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 855131.86,
+              "wallNs": 855133.24
+            },
+            "head": {
+              "cpuNs": 2291.5,
+              "wallNs": 2293.5
+            },
+            "cpuReductionPercent": 99.73202963107936
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 4135.96,
+              "wallNs": 4138.16
+            },
+            "head": {
+              "cpuNs": 3941.2,
+              "wallNs": 3943.38
+            },
+            "cpuReductionPercent": 4.708943026528312
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 3984.28,
+              "wallNs": 3986.46
+            },
+            "head": {
+              "cpuNs": 3935.38,
+              "wallNs": 3937.58
+            },
+            "cpuReductionPercent": 1.227323380886891
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 3973.22,
+              "wallNs": 3975.84
+            },
+            "head": {
+              "cpuNs": 3928.76,
+              "wallNs": 3931.16
+            },
+            "cpuReductionPercent": 1.1189916490906504
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 858508.2,
+              "wallNs": 858511.16
+            },
+            "head": {
+              "cpuNs": 851644.72,
+              "wallNs": 851646.28
+            },
+            "cpuReductionPercent": 0.7994658641583108
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 863429.24,
+              "wallNs": 863430.56
+            },
+            "head": {
+              "cpuNs": 849769.4,
+              "wallNs": 849770.98
+            },
+            "cpuReductionPercent": 1.5820451019240456
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 851375.84,
+              "wallNs": 851377.4
+            },
+            "head": {
+              "cpuNs": 850557.1,
+              "wallNs": 850558.08
+            },
+            "cpuReductionPercent": 0.09616669413592405
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 863587.34,
+              "wallNs": 863981.8
+            },
+            "head": {
+              "cpuNs": 852594.72,
+              "wallNs": 853009.04
+            },
+            "cpuReductionPercent": 1.2729019394841945
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 874516.62,
+              "wallNs": 875191.4
+            },
+            "head": {
+              "cpuNs": 856592.44,
+              "wallNs": 857065.64
+            },
+            "cpuReductionPercent": 2.0496099891160524
+          },
+          {
+            "case": {
+              "entries": 10000,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 859413.68,
+              "wallNs": 859463.34
+            },
+            "head": {
+              "cpuNs": 855962.04,
+              "wallNs": 856230.7
+            },
+            "cpuReductionPercent": 0.4016273047922625
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 5239.84,
+              "wallNs": 5242.02
+            },
+            "head": {
+              "cpuNs": 674.26,
+              "wallNs": 676.66
+            },
+            "cpuReductionPercent": 87.1320498335827
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 5136.44,
+              "wallNs": 5138.64
+            },
+            "head": {
+              "cpuNs": 670.66,
+              "wallNs": 672.86
+            },
+            "cpuReductionPercent": 86.94309677519838
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 5140.84,
+              "wallNs": 5143.02
+            },
+            "head": {
+              "cpuNs": 672.24,
+              "wallNs": 674.26
+            },
+            "cpuReductionPercent": 86.92353778759892
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 1138.76,
+              "wallNs": 1140.94
+            },
+            "head": {
+              "cpuNs": 1119.9,
+              "wallNs": 1122.1
+            },
+            "cpuReductionPercent": 1.6561874319435121
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 1115.5,
+              "wallNs": 1117.68
+            },
+            "head": {
+              "cpuNs": 1104.88,
+              "wallNs": 1107.08
+            },
+            "cpuReductionPercent": 0.9520394441954183
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 1112.1,
+              "wallNs": 1114.08
+            },
+            "head": {
+              "cpuNs": 1121.32,
+              "wallNs": 1123.52
+            },
+            "cpuReductionPercent": -0.8290621347001093
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 11699.54,
+              "wallNs": 11701.7
+            },
+            "head": {
+              "cpuNs": 13120.62,
+              "wallNs": 13122.98
+            },
+            "cpuReductionPercent": -12.146460459129171
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 11627.82,
+              "wallNs": 11630.18
+            },
+            "head": {
+              "cpuNs": 13095.18,
+              "wallNs": 13097.52
+            },
+            "cpuReductionPercent": -12.619390393040142
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 11668.28,
+              "wallNs": 11670.46
+            },
+            "head": {
+              "cpuNs": 13067.52,
+              "wallNs": 13069.88
+            },
+            "cpuReductionPercent": -11.991827415865908
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 14965.26,
+              "wallNs": 14967.44
+            },
+            "head": {
+              "cpuNs": 14853.64,
+              "wallNs": 14856.24
+            },
+            "cpuReductionPercent": 0.7458607468229794
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 14814.18,
+              "wallNs": 14816.34
+            },
+            "head": {
+              "cpuNs": 14809.0,
+              "wallNs": 14811.16
+            },
+            "cpuReductionPercent": 0.034966498314459304
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 14776.12,
+              "wallNs": 14778.3
+            },
+            "head": {
+              "cpuNs": 14763.48,
+              "wallNs": 14765.66
+            },
+            "cpuReductionPercent": 0.08554343088714722
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 5910.9,
+              "wallNs": 5913.08
+            },
+            "head": {
+              "cpuNs": 2290.1,
+              "wallNs": 2292.3
+            },
+            "cpuReductionPercent": 61.256323064169585
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 5816.9,
+              "wallNs": 5819.1
+            },
+            "head": {
+              "cpuNs": 2293.9,
+              "wallNs": 2296.3
+            },
+            "cpuReductionPercent": 60.5649057057883
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 5809.3,
+              "wallNs": 5811.88
+            },
+            "head": {
+              "cpuNs": 2286.3,
+              "wallNs": 2288.5
+            },
+            "cpuReductionPercent": 60.64413956931127
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 4224.92,
+              "wallNs": 4227.12
+            },
+            "head": {
+              "cpuNs": 4130.56,
+              "wallNs": 4132.74
+            },
+            "cpuReductionPercent": 2.233415070581213
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 4141.16,
+              "wallNs": 4143.36
+            },
+            "head": {
+              "cpuNs": 4126.94,
+              "wallNs": 4129.12
+            },
+            "cpuReductionPercent": 0.34338204754224
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 4131.14,
+              "wallNs": 4133.54
+            },
+            "head": {
+              "cpuNs": 4156.4,
+              "wallNs": 4158.6
+            },
+            "cpuReductionPercent": -0.611453497097636
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 6077.0,
+              "wallNs": 6079.58
+            },
+            "head": {
+              "cpuNs": 7469.02,
+              "wallNs": 7471.4
+            },
+            "cpuReductionPercent": -22.906368273819332
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 6030.12,
+              "wallNs": 6032.5
+            },
+            "head": {
+              "cpuNs": 7399.28,
+              "wallNs": 7402.26
+            },
+            "cpuReductionPercent": -22.705352463964235
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 6004.66,
+              "wallNs": 6006.84
+            },
+            "head": {
+              "cpuNs": 7426.12,
+              "wallNs": 7428.52
+            },
+            "cpuReductionPercent": -23.67261426958396
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 9298.86,
+              "wallNs": 9301.22
+            },
+            "head": {
+              "cpuNs": 9211.48,
+              "wallNs": 9213.86
+            },
+            "cpuReductionPercent": 0.9396850796764444
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 9198.04,
+              "wallNs": 9200.24
+            },
+            "head": {
+              "cpuNs": 9150.16,
+              "wallNs": 9152.74
+            },
+            "cpuReductionPercent": 0.520545681471285
+          },
+          {
+            "case": {
+              "entries": 16,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 9190.84,
+              "wallNs": 9193.22
+            },
+            "head": {
+              "cpuNs": 9148.76,
+              "wallNs": 9151.34
+            },
+            "cpuReductionPercent": 0.4578471608688628
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 44408.68,
+              "wallNs": 44410.96
+            },
+            "head": {
+              "cpuNs": 690.1,
+              "wallNs": 692.7
+            },
+            "cpuReductionPercent": 98.44602451592796
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 45579.88,
+              "wallNs": 45582.38
+            },
+            "head": {
+              "cpuNs": 675.08,
+              "wallNs": 677.28
+            },
+            "cpuReductionPercent": 98.51890790410155
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 44331.56,
+              "wallNs": 44334.04
+            },
+            "head": {
+              "cpuNs": 671.46,
+              "wallNs": 673.66
+            },
+            "cpuReductionPercent": 98.48536798614802
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 1121.5,
+              "wallNs": 1123.7
+            },
+            "head": {
+              "cpuNs": 1092.86,
+              "wallNs": 1094.84
+            },
+            "cpuReductionPercent": 2.5537226928221246
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 1093.84,
+              "wallNs": 1096.04
+            },
+            "head": {
+              "cpuNs": 1112.1,
+              "wallNs": 1113.9
+            },
+            "cpuReductionPercent": -1.6693483507642881
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 1,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 1072.2,
+              "wallNs": 1074.42
+            },
+            "head": {
+              "cpuNs": 1081.02,
+              "wallNs": 1082.82
+            },
+            "cpuReductionPercent": -0.8226077224398276
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 50273.48,
+              "wallNs": 50275.76
+            },
+            "head": {
+              "cpuNs": 52818.06,
+              "wallNs": 52820.32
+            },
+            "cpuReductionPercent": -5.061475752225619
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 50829.54,
+              "wallNs": 50831.8
+            },
+            "head": {
+              "cpuNs": 52244.58,
+              "wallNs": 52246.86
+            },
+            "cpuReductionPercent": -2.7838929882111785
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 49945.68,
+              "wallNs": 50326.64
+            },
+            "head": {
+              "cpuNs": 52726.9,
+              "wallNs": 52729.16
+            },
+            "cpuReductionPercent": -5.568489607109162
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 54747.9,
+              "wallNs": 54750.34
+            },
+            "head": {
+              "cpuNs": 54559.34,
+              "wallNs": 54561.6
+            },
+            "cpuReductionPercent": 0.34441503692379527
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 55206.76,
+              "wallNs": 55209.0
+            },
+            "head": {
+              "cpuNs": 53928.94,
+              "wallNs": 53931.0
+            },
+            "cpuReductionPercent": 2.314607848748962
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 32,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 54287.62,
+              "wallNs": 54290.1
+            },
+            "head": {
+              "cpuNs": 54231.12,
+              "wallNs": 54233.38
+            },
+            "cpuReductionPercent": 0.10407529377784996
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 44482.46,
+              "wallNs": 44484.92
+            },
+            "head": {
+              "cpuNs": 2328.96,
+              "wallNs": 2331.16
+            },
+            "cpuReductionPercent": 94.76431834030763
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 45124.46,
+              "wallNs": 45126.72
+            },
+            "head": {
+              "cpuNs": 2308.52,
+              "wallNs": 2310.92
+            },
+            "cpuReductionPercent": 94.88410498430342
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 44237.58,
+              "wallNs": 44241.88
+            },
+            "head": {
+              "cpuNs": 2273.46,
+              "wallNs": 2275.66
+            },
+            "cpuReductionPercent": 94.86079482648012
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 4094.46,
+              "wallNs": 4096.88
+            },
+            "head": {
+              "cpuNs": 3956.44,
+              "wallNs": 3958.62
+            },
+            "cpuReductionPercent": 3.370896284247493
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 4019.74,
+              "wallNs": 4021.94
+            },
+            "head": {
+              "cpuNs": 3965.42,
+              "wallNs": 3967.64
+            },
+            "cpuReductionPercent": 1.3513311806236161
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 4,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 3925.16,
+              "wallNs": 3927.36
+            },
+            "head": {
+              "cpuNs": 3969.46,
+              "wallNs": 3971.64
+            },
+            "cpuReductionPercent": -1.128616413088901
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": false
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 44655.54,
+              "wallNs": 44657.86
+            },
+            "head": {
+              "cpuNs": 47376.04,
+              "wallNs": 47378.34
+            },
+            "cpuReductionPercent": -6.092189233407552
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": false
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 45240.86,
+              "wallNs": 45243.14
+            },
+            "head": {
+              "cpuNs": 46913.8,
+              "wallNs": 46916.08
+            },
+            "cpuReductionPercent": -3.6978518975987695
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": false
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 44234.34,
+              "wallNs": 44236.86
+            },
+            "head": {
+              "cpuNs": 45997.88,
+              "wallNs": 46000.16
+            },
+            "cpuReductionPercent": -3.9868120559727993
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": true
+            },
+            "pair": 0,
+            "base": {
+              "cpuNs": 48068.56,
+              "wallNs": 48070.84
+            },
+            "head": {
+              "cpuNs": 48090.58,
+              "wallNs": 48092.68
+            },
+            "cpuReductionPercent": -0.04580956866608865
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": true
+            },
+            "pair": 1,
+            "base": {
+              "cpuNs": 48566.28,
+              "wallNs": 48568.78
+            },
+            "head": {
+              "cpuNs": 47599.26,
+              "wallNs": 47601.76
+            },
+            "cpuReductionPercent": 1.9911345896782673
+          },
+          {
+            "case": {
+              "entries": 256,
+              "operation": "probe_in",
+              "probes": 5,
+              "request": true
+            },
+            "pair": 2,
+            "base": {
+              "cpuNs": 47579.04,
+              "wallNs": 47584.72
+            },
+            "head": {
+              "cpuNs": 47669.02,
+              "wallNs": 47672.1
+            },
+            "cpuReductionPercent": -0.18911688844498453
+          }
+        ],
+        "cliPairs": [
+          {
+            "case": "flat-1000",
+            "trial": 1,
+            "base": {
+              "cpuUs": 39933,
+              "wallNs": 40027357,
+              "maxRssKiB": 34304
+            },
+            "head": {
+              "cpuUs": 40008,
+              "wallNs": 40090034,
+              "maxRssKiB": 34816
+            },
+            "ratios": {
+              "cpuUs": 1.001878145894373,
+              "wallNs": 1.001565854073253,
+              "maxRssKiB": 1.0149253731343284
+            }
+          },
+          {
+            "case": "flat-1000",
+            "trial": 2,
+            "base": {
+              "cpuUs": 39531,
+              "wallNs": 39621215,
+              "maxRssKiB": 34304
+            },
+            "head": {
+              "cpuUs": 41236,
+              "wallNs": 41318910,
+              "maxRssKiB": 34560
+            },
+            "ratios": {
+              "cpuUs": 1.0431307075459766,
+              "wallNs": 1.0428481307299637,
+              "maxRssKiB": 1.007462686567164
+            }
+          },
+          {
+            "case": "flat-1000",
+            "trial": 3,
+            "base": {
+              "cpuUs": 39400,
+              "wallNs": 39510748,
+              "maxRssKiB": 34560
+            },
+            "head": {
+              "cpuUs": 39758,
+              "wallNs": 39830077,
+              "maxRssKiB": 34560
+            },
+            "ratios": {
+              "cpuUs": 1.0090862944162438,
+              "wallNs": 1.0080820793369947,
+              "maxRssKiB": 1.0
+            }
+          },
+          {
+            "case": "flat-1000",
+            "trial": 4,
+            "base": {
+              "cpuUs": 39710,
+              "wallNs": 39761228,
+              "maxRssKiB": 34304
+            },
+            "head": {
+              "cpuUs": 41923,
+              "wallNs": 42019615,
+              "maxRssKiB": 34560
+            },
+            "ratios": {
+              "cpuUs": 1.055729035507429,
+              "wallNs": 1.0567987236209102,
+              "maxRssKiB": 1.007462686567164
+            }
+          },
+          {
+            "case": "flat-1000",
+            "trial": 5,
+            "base": {
+              "cpuUs": 40300,
+              "wallNs": 40382323,
+              "maxRssKiB": 34304
+            },
+            "head": {
+              "cpuUs": 38901,
+              "wallNs": 38992265,
+              "maxRssKiB": 34816
+            },
+            "ratios": {
+              "cpuUs": 0.9652853598014889,
+              "wallNs": 0.9655775622417759,
+              "maxRssKiB": 1.0149253731343284
+            }
+          },
+          {
+            "case": "flat-1000",
+            "trial": 6,
+            "base": {
+              "cpuUs": 39369,
+              "wallNs": 39423164,
+              "maxRssKiB": 34560
+            },
+            "head": {
+              "cpuUs": 40046,
+              "wallNs": 40143745,
+              "maxRssKiB": 35072
+            },
+            "ratios": {
+              "cpuUs": 1.0171962711778302,
+              "wallNs": 1.0182781118227853,
+              "maxRssKiB": 1.0148148148148148
+            }
+          },
+          {
+            "case": "flat-10000",
+            "trial": 1,
+            "base": {
+              "cpuUs": 379205,
+              "wallNs": 379655475,
+              "maxRssKiB": 83968
+            },
+            "head": {
+              "cpuUs": 372593,
+              "wallNs": 373037747,
+              "maxRssKiB": 84224
+            },
+            "ratios": {
+              "cpuUs": 0.9825635210506191,
+              "wallNs": 0.9825691227026293,
+              "maxRssKiB": 1.0030487804878048
+            }
+          },
+          {
+            "case": "flat-10000",
+            "trial": 2,
+            "base": {
+              "cpuUs": 371797,
+              "wallNs": 372317486,
+              "maxRssKiB": 83968
+            },
+            "head": {
+              "cpuUs": 376312,
+              "wallNs": 376802451,
+              "maxRssKiB": 83968
+            },
+            "ratios": {
+              "cpuUs": 1.0121437235910995,
+              "wallNs": 1.0120460767185133,
+              "maxRssKiB": 1.0
+            }
+          },
+          {
+            "case": "flat-10000",
+            "trial": 3,
+            "base": {
+              "cpuUs": 368337,
+              "wallNs": 368812248,
+              "maxRssKiB": 84224
+            },
+            "head": {
+              "cpuUs": 365715,
+              "wallNs": 366350128,
+              "maxRssKiB": 83968
+            },
+            "ratios": {
+              "cpuUs": 0.9928815188265094,
+              "wallNs": 0.9933241913375935,
+              "maxRssKiB": 0.9969604863221885
+            }
+          },
+          {
+            "case": "flat-10000",
+            "trial": 4,
+            "base": {
+              "cpuUs": 382201,
+              "wallNs": 382829580,
+              "maxRssKiB": 84224
+            },
+            "head": {
+              "cpuUs": 373292,
+              "wallNs": 373721961,
+              "maxRssKiB": 83968
+            },
+            "ratios": {
+              "cpuUs": 0.9766902755356475,
+              "wallNs": 0.9762097301885606,
+              "maxRssKiB": 0.9969604863221885
+            }
+          },
+          {
+            "case": "flat-10000",
+            "trial": 5,
+            "base": {
+              "cpuUs": 372186,
+              "wallNs": 372654117,
+              "maxRssKiB": 83968
+            },
+            "head": {
+              "cpuUs": 364017,
+              "wallNs": 364557735,
+              "maxRssKiB": 84224
+            },
+            "ratios": {
+              "cpuUs": 0.9780512969321791,
+              "wallNs": 0.9782737352664214,
+              "maxRssKiB": 1.0030487804878048
+            }
+          },
+          {
+            "case": "flat-10000",
+            "trial": 6,
+            "base": {
+              "cpuUs": 379380,
+              "wallNs": 379934578,
+              "maxRssKiB": 84224
+            },
+            "head": {
+              "cpuUs": 373590,
+              "wallNs": 374221448,
+              "maxRssKiB": 83968
+            },
+            "ratios": {
+              "cpuUs": 0.984738257156413,
+              "wallNs": 0.9849628585266593,
+              "maxRssKiB": 0.9969604863221885
+            }
+          },
+          {
+            "case": "single-large-directory",
+            "trial": 1,
+            "base": {
+              "cpuUs": 4217,
+              "wallNs": 4268990,
+              "maxRssKiB": 27392
+            },
+            "head": {
+              "cpuUs": 3212,
+              "wallNs": 3260979,
+              "maxRssKiB": 27136
+            },
+            "ratios": {
+              "cpuUs": 0.7616789186625563,
+              "wallNs": 0.7638759987725434,
+              "maxRssKiB": 0.9906542056074766
+            }
+          },
+          {
+            "case": "single-large-directory",
+            "trial": 2,
+            "base": {
+              "cpuUs": 4212,
+              "wallNs": 4263340,
+              "maxRssKiB": 27648
+            },
+            "head": {
+              "cpuUs": 3176,
+              "wallNs": 3226684,
+              "maxRssKiB": 27392
+            },
+            "ratios": {
+              "cpuUs": 0.7540360873694207,
+              "wallNs": 0.7568441644344575,
+              "maxRssKiB": 0.9907407407407407
+            }
+          },
+          {
+            "case": "single-large-directory",
+            "trial": 3,
+            "base": {
+              "cpuUs": 4283,
+              "wallNs": 4334142,
+              "maxRssKiB": 27904
+            },
+            "head": {
+              "cpuUs": 3254,
+              "wallNs": 3319539,
+              "maxRssKiB": 27392
+            },
+            "ratios": {
+              "cpuUs": 0.7597478402988559,
+              "wallNs": 0.7659045319696494,
+              "maxRssKiB": 0.981651376146789
+            }
+          },
+          {
+            "case": "single-large-directory",
+            "trial": 4,
+            "base": {
+              "cpuUs": 4198,
+              "wallNs": 4265463,
+              "maxRssKiB": 27392
+            },
+            "head": {
+              "cpuUs": 3338,
+              "wallNs": 3399880,
+              "maxRssKiB": 27392
+            },
+            "ratios": {
+              "cpuUs": 0.7951405431157694,
+              "wallNs": 0.7970717364093887,
+              "maxRssKiB": 1.0
+            }
+          },
+          {
+            "case": "single-large-directory",
+            "trial": 5,
+            "base": {
+              "cpuUs": 4209,
+              "wallNs": 4261085,
+              "maxRssKiB": 27648
+            },
+            "head": {
+              "cpuUs": 3326,
+              "wallNs": 3382286,
+              "maxRssKiB": 27392
+            },
+            "ratios": {
+              "cpuUs": 0.7902114516512235,
+              "wallNs": 0.793761682763897,
+              "maxRssKiB": 0.9907407407407407
+            }
+          },
+          {
+            "case": "single-large-directory",
+            "trial": 6,
+            "base": {
+              "cpuUs": 4301,
+              "wallNs": 4359490,
+              "maxRssKiB": 27648
+            },
+            "head": {
+              "cpuUs": 3496,
+              "wallNs": 3560311,
+              "maxRssKiB": 27136
+            },
+            "ratios": {
+              "cpuUs": 0.8128342245989305,
+              "wallNs": 0.8166806208983161,
+              "maxRssKiB": 0.9814814814814815
+            }
+          }
+        ],
+        "cli": [
+          {
+            "case": "flat-1000",
+            "base": {
+              "cpuUs": 39620.5,
+              "wallNs": 39691221.5,
+              "maxRssKiB": 34304.0
+            },
+            "head": {
+              "cpuUs": 40027.0,
+              "wallNs": 40116889.5,
+              "maxRssKiB": 34688.0
+            },
+            "medianPairedRatios": {
+              "cpuUs": 1.013141282797037,
+              "wallNs": 1.01318009557989,
+              "maxRssKiB": 1.0111387506909895
+            },
+            "reductionsPercent": {
+              "cpuUs": -1.0259840234222217,
+              "wallNs": -1.07244872773693,
+              "maxRssKiB": -1.1194029850746245
+            }
+          },
+          {
+            "case": "flat-10000",
+            "base": {
+              "cpuUs": 375695.5,
+              "wallNs": 376154796.0,
+              "maxRssKiB": 84096.0
+            },
+            "head": {
+              "cpuUs": 372942.5,
+              "wallNs": 373379854.0,
+              "maxRssKiB": 83968.0
+            },
+            "medianPairedRatios": {
+              "cpuUs": 0.9836508891035161,
+              "wallNs": 0.9837659906146443,
+              "maxRssKiB": 0.9984802431610942
+            },
+            "reductionsPercent": {
+              "cpuUs": 0.7327742812996196,
+              "wallNs": 0.7377127792888794,
+              "maxRssKiB": 0.15220700152207556
+            }
+          },
+          {
+            "case": "single-large-directory",
+            "base": {
+              "cpuUs": 4214.5,
+              "wallNs": 4267226.5,
+              "maxRssKiB": 27648.0
+            },
+            "head": {
+              "cpuUs": 3290.0,
+              "wallNs": 3350912.5,
+              "maxRssKiB": 27392.0
+            },
+            "medianPairedRatios": {
+              "cpuUs": 0.7759451851568899,
+              "wallNs": 0.7798331073667732,
+              "maxRssKiB": 0.9906974731741087
+            },
+            "reductionsPercent": {
+              "cpuUs": 21.936172736979476,
+              "wallNs": 21.4732918442459,
+              "maxRssKiB": 0.92592592592593
+            }
+          }
+        ],
+        "scope": "Within-job paired medians; no cross-host pooling or whole-LSP claim. All normal samples retained. Function regions include full snapshot bursts or full world/property construction; CLI covers complete fresh processes on a warm filesystem."
+      }
+    }
+  ]
+}

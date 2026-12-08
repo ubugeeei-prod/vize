@@ -174,6 +174,8 @@ The `locale` option on `lintSfc` localizes lint diagnostics. The supported langu
 | `ja` | Japanese (日本語) |
 | `zh` | Chinese (中文)    |
 
+Only English is built into the WASM module. For Japanese or Chinese, install `@vizejs/locale-ja` or `@vizejs/locale-zh` and pass the text of its `messages.json` to `registerLocale` once after `init()`, for example `registerLocale("ja", JSON.stringify(messages))` with `messages` imported from `@vizejs/locale-ja/messages.json`. Until a locale is registered, its messages are English.
+
 Pass `locale` when calling `lintSfc`. `CompilerOptions` does not include `locale`; compilation and parsing use their existing diagnostic messages:
 
 ```javascript

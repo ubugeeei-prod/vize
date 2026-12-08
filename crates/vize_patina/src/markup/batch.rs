@@ -336,7 +336,7 @@ impl MarkupRule for MarkupRules<'_> {
 mod tests {
     use super::*;
     use std::cell::{Cell, RefCell};
-
+    mod directive_storage_tests;
     struct PhaseProbe {
         traversal: Cell<MarkupTraversal>,
         reads: RefCell<Vec<&'static str>>,
