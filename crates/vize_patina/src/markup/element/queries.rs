@@ -70,6 +70,35 @@ impl<'a> MarkupElement<'a> {
         found
     }
 
+    /// Whether this element itself spells `v-for`, including the directive
+    /// consumed into an L2 list scope. An enclosing list is not evidence.
+    /// Frozen `v-pre` spellings are plain attributes, as in the original parse.
+    pub(crate) fn has_own_v_for(&self) -> bool {
+        let authored = |element: &vize_l1::markup::Element<'_>| {
+            element.open.attrs.iter().any(|attribute| {
+                SurfaceDirective::parse(attribute.name.text)
+                    .is_some_and(|directive| directive.name == "for")
+            })
+        };
+        match self.inner {
+            MarkupElementInner::Relief(element) => element.props.iter().any(|prop| {
+                matches!(prop, vize_relief::PropNode::Directive(directive) if directive.name == "for")
+            }),
+            MarkupElementInner::Authored { element, frozen, .. }
+            | MarkupElementInner::L2 {
+                surface: Some(element),
+                frozen,
+                ..
+            } => !frozen && authored(element),
+            MarkupElementInner::L2Carrier { element, doc, span, .. } => {
+                !doc.frozen_at(span.start) && authored(element)
+            }
+            // A source-less JSX projection retains attached directives. A
+            // surrounding lowered `.map()` must not exempt a child template.
+            MarkupElementInner::L2 { surface: None, .. } => self.has_directive("for"),
+        }
+    }
+
     /// Check if this element contains a bound attribute for the given arg name.
     pub fn has_bound_attribute(&self, name: &str) -> bool {
         let mut found = false;

@@ -1,0 +1,74 @@
+[
+  {
+    "step": 1,
+    "version": 1,
+    "diagnostics": []
+  },
+  {
+    "step": 2,
+    "serverRequests": []
+  },
+  {
+    "step": 14,
+    "version": 2,
+    "diagnostics": []
+  },
+  {
+    "step": 17,
+    "version": 2,
+    "diagnostics": [
+      {
+        "range": {
+          "start": {
+            "line": 0,
+            "character": 24
+          },
+          "end": {
+            "line": 0,
+            "character": 29
+          }
+        },
+        "severity": 1,
+        "code": 2322,
+        "source": "vize/types",
+        "message": "Type 'string' is not assignable to type 'number'."
+      }
+    ]
+  },
+  {
+    "step": 20,
+    "version": 2,
+    "diagnostics": []
+  },
+  {
+    "step": 24,
+    "version": 2,
+    "diagnostics": [
+      {
+        "range": {
+          "start": {
+            "line": 0,
+            "character": 24
+          },
+          "end": {
+            "line": 0,
+            "character": 29
+          }
+        },
+        "severity": 1,
+        "code": 2322,
+        "source": "vize/types",
+        "message": "Type 'string' is not assignable to type 'number'."
+      }
+    ]
+  },
+  {
+    "step": 27,
+    "version": 2,
+    "diagnostics": []
+  },
+  {
+    "step": 28,
+    "serverRequests": []
+  }
+]

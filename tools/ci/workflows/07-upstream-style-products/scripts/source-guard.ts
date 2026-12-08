@@ -109,13 +109,28 @@ export function assertRegistryExtension(base: Buffer, current: Buffer, files: un
     const digest = string(row.sha256, "helper digest");
     assert(/^[a-z-]+\.ts$/.test(name) && /^[a-f0-9]{64}$/.test(digest));
     const path = prefix + "scripts/" + name;
-    assert(!lines.some((line) => line.startsWith(path + "\t")));
     return `${path}\tsha256:${digest}\tenforced\t${prefix}scripts/helper-origin.json`;
   });
   assert.equal(added.length, 7);
   assert.equal(new Set(added).size, 7);
-  const expected = [...headers, ...[...lines, ...added].sort(), ""].join("\n");
-  assert.deepEqual(current, Buffer.from(expected), "only seven new enforced registrations");
+  const registered = added.filter((row) => {
+    const path = row.slice(0, row.indexOf("\t"));
+    const existing = lines.filter((line) => line.startsWith(path + "\t"));
+    assert(existing.length <= 1, "duplicate owning helper registration");
+    if (existing.length === 0) return false;
+    assert.equal(existing[0], row, "owning helper registration changed");
+    return true;
+  });
+  assert(
+    registered.length === 0 || registered.length === added.length,
+    "owning source must contain all or none of the seven helper registrations",
+  );
+  // A later product child already owns these exact helper rows. Its complete
+  // table is the authority; no unrelated row may change in the observer commit.
+  const expected = registered.length
+    ? base
+    : Buffer.from([...headers, ...[...lines, ...added].sort(), ""].join("\n"));
+  assert.deepEqual(current, expected, "only seven new or unchanged enforced registrations");
 }
 export function verifyLocks(source: string): void {
   for (const [path, expected] of Object.entries(locks))

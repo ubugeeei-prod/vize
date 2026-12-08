@@ -8,9 +8,11 @@
 #[cfg(feature = "native")]
 mod closed;
 mod edits;
+mod position;
 mod structural_navigation;
 mod text_batches;
 mod text_snapshot;
+mod unopened;
 mod uri_snapshot;
 
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
@@ -19,12 +21,13 @@ use std::sync::{Arc, OnceLock};
 use dashmap::DashMap;
 use tower_lsp::lsp_types::{TextDocumentContentChangeEvent, Url};
 
+#[cfg(feature = "native")]
+pub(crate) use self::position::CapturedDocumentRevision;
 use self::text_snapshot::TextSnapshotCache;
 use self::uri_snapshot::UriSnapshotCache;
 use super::DocumentText;
 use super::edit_cancel::EditCancellation;
 use crate::ide::references::StructuralSnapshotCell;
-use crate::utils::position_to_offset;
 
 /// Source of [`Document::revision`] stamps.
 ///
@@ -34,6 +37,16 @@ use crate::utils::position_to_offset;
 /// resets on reopen, and is reused across documents, so equal versions do not
 /// imply equal text.
 static NEXT_DOCUMENT_REVISION: AtomicU64 = AtomicU64::new(1);
+
+#[cfg(all(test, feature = "native"))]
+std::thread_local! {
+    static TEST_DOCUMENT_GETS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(all(test, feature = "native"))]
+fn note_test_document_get() {
+    TEST_DOCUMENT_GETS.with(|count| count.set(count.get() + 1));
+}
 
 fn next_revision() -> u64 {
     NEXT_DOCUMENT_REVISION.fetch_add(1, Ordering::Relaxed)
@@ -292,6 +305,8 @@ impl DocumentStore {
 
     /// Get a document by URI.
     pub fn get(&self, uri: &Url) -> Option<dashmap::mapref::one::Ref<'_, Url, Document>> {
+        #[cfg(all(test, feature = "native"))]
+        note_test_document_get();
         self.documents.get(uri)
     }
 
@@ -336,22 +351,6 @@ impl DocumentStore {
         self.documents
             .get(uri)
             .map(|document| document.text_snapshot())
-    }
-
-    /// Capture text and an exact UTF-16 LSP position under one document guard.
-    /// Ropey owns the coordinate conversion; requests avoid a second full-text
-    /// line scan and release the map guard before any async backend work.
-    pub(crate) fn snapshot_at(
-        &self,
-        uri: &Url,
-        position: tower_lsp::lsp_types::Position,
-    ) -> Option<DocumentPositionSnapshot> {
-        let document = self.documents.get(uri)?;
-        let offset = position_to_offset(&document.content, position)?;
-        Some(DocumentPositionSnapshot {
-            content: document.text_snapshot(),
-            offset,
-        })
     }
 
     /// Owned snapshot of a document's version, holding no lock on return.

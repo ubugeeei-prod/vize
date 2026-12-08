@@ -105,7 +105,17 @@ fn ide_context_survives_a_virtual_docs_write_across_an_await() {
         // Stands in for `get_corsa_bridge().await` handing the single executor
         // thread to a queued `didChange` while `ctx` is still live.
         futures::future::ready(()).await;
-        state.update_virtual_docs(&uri, &source("blue"));
+        let after = source("blue");
+        assert!(state.documents.apply_changes(
+            &uri,
+            vec![tower_lsp::lsp_types::TextDocumentContentChangeEvent {
+                range: None,
+                range_length: None,
+                text: after.clone(),
+            }],
+            2,
+        ));
+        state.update_virtual_docs(&uri, &after);
         futures::future::ready(()).await;
         styles(ctx.virtual_docs.as_ref().unwrap())
     });

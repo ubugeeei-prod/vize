@@ -1,0 +1,24 @@
+[
+  {
+    "step": 1,
+    "version": 1,
+    "diagnostics": [
+      {
+        "range": {
+          "start": {
+            "line": 1,
+            "character": 52
+          },
+          "end": {
+            "line": 1,
+            "character": 59
+          }
+        },
+        "severity": 1,
+        "code": 2339,
+        "source": "vize/types",
+        "message": "Property 'missing' does not exist on type '{ label: string; }'."
+      }
+    ]
+  }
+]

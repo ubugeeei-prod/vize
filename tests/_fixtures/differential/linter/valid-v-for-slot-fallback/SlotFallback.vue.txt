@@ -1,0 +1,21 @@
+<script setup lang="ts">
+defineProps<{ rows: { id: number }[] }>();
+</script>
+<template>
+  <table>
+    <tbody>
+      <template v-for="row in rows">
+        <slot :row="row"><tr><td>{{ row.id }}</td></tr></slot>
+      </template>
+      <template v-for="row in rows">
+        <slot key="static" :row="row"><tr><td>{{ row.id }}</td></tr></slot>
+      </template>
+      <template v-for="row in rows">
+        <slot v-bind="{ key: row.id }"><tr><td>{{ row.id }}</td></tr></slot>
+      </template>
+      <template v-for="row in rows">
+        <slot :row="row"><tr :key="row.id"><td>{{ row.id }}</td></tr></slot>
+      </template>
+    </tbody>
+  </table>
+</template>

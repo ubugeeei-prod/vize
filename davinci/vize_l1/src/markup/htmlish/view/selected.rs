@@ -72,6 +72,32 @@ impl<'a> SelectedTemplateComponent<'a> {
             setup: descriptor.setup().map(Selection::original),
         }))
     }
+    pub(super) fn parse_diagnostics_in(
+        allocator: &'a Allocator,
+        descriptor: AdmittedDescriptor<'_, 'a>,
+    ) -> Result<Option<(Self, vize_l0::Vec<'a, crate::markup::SurfaceError>)>, ComponentSourceError>
+    {
+        let Some(template) = descriptor.template() else {
+            return Ok(None);
+        };
+        let grammar = match descriptor.template_lang() {
+            Lang::Js => TemplateGrammar::JavaScriptModule,
+            Lang::Ts => TemplateGrammar::TypeScriptModule,
+        };
+        let (component, diagnostics) =
+            OwnedComponent::parse_diagnostics_in(allocator, template.block())?;
+        Ok(Some((
+            Self {
+                component,
+                index: template.container_index(),
+                grammar,
+                has_styles: descriptor.styles().len() != 0,
+                ordinary: descriptor.ordinary().map(Selection::original),
+                setup: descriptor.setup().map(Selection::original),
+            },
+            diagnostics,
+        )))
+    }
     #[must_use]
     pub fn component(&self) -> &OwnedComponent<'a> {
         &self.component

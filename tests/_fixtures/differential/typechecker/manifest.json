@@ -76143,6 +76143,51 @@
       }
     },
     {
+      "id": "typechecker/vapor-sfc-slot-payload/use-site-payloads",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::vapor_component_type::vapor_sfc_slot_payloads_are_typed_at_use_sites",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "vapor-sfc-slot-payload/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/Counter.vue",
+          "path": "vapor-sfc-slot-payload/Counter.vue.txt",
+          "sha256": "a321b335f7181fec79df4cc630cc0fd1e6cd45558da39e70223aec7c207d0a64"
+        },
+        {
+          "file": "src/GenericCounter.vue",
+          "path": "vapor-sfc-slot-payload/GenericCounter.vue.txt",
+          "sha256": "1133927d9c81de68a27494150a8107cecd9147d3803098f6fd0d3aabb1330a4c"
+        },
+        {
+          "file": "src/Parent.vue",
+          "path": "vapor-sfc-slot-payload/Parent.vue.txt",
+          "sha256": "35286a48ab328eab359e7adafc64066bc7901e23a78a95fcb1750a6b44012688"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::vapor_component_type::vapor_sfc_slot_payloads_are_typed_at_use_sites; issue 14558: scoped slot payloads of a <script setup vapor> SFC (default v-slot and named #default/#label templates) and of a generic SFC whose defineSlots does not take its type parameters keep their declared types at use sites, as a VDOM SFC's do. vue-tsc 3.3.14 reports the same four errors (TS2339 x3, TS2551); correct uses of the same payloads stay clean. Before the fix these payloads were any and nothing was reported. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/vfor-const-listener-narrowing-11973",
       "state": "active",
       "targets": [

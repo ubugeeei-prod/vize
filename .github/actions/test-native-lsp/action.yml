@@ -81,6 +81,16 @@ runs:
           target/ci/vize.differential-build.json
         if-no-files-found: error
         retention-days: 7
+    - name: Retain complete pending source revision session
+      if: ${{ always() }}
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: pending-virtual-source-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |
+          target/differential/lsp-pending-virtual-source
+          target/ci/vize.differential-build.json
+        if-no-files-found: error
+        retention-days: 7
     - name: Preserve source identity and LSP responses on failure
       if: ${{ failure() }}
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

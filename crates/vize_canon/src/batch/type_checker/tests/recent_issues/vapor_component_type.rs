@@ -190,3 +190,53 @@ fn vapor_sfc_with_a_required_slot_is_a_component() {
         ]
     );
 }
+
+/// Scoped slot payloads of a Vapor SFC keep their declared types at use
+/// sites, as a VDOM SFC's do, and so do those of a generic SFC whose slots
+/// do not take its type parameters. vue-tsc 3.4.1 reports the same four
+/// errors; correct uses of the same payloads stay clean.
+#[test]
+fn vapor_sfc_slot_payloads_are_typed_at_use_sites() {
+    if resolve_test_tsgo_binary().is_none() {
+        return;
+    }
+    let diagnostics = check(
+        "vapor-sfc-slot-payload",
+        &[
+            (
+                "tsconfig.json",
+                fixture!("vapor-sfc-slot-payload", "tsconfig.json.txt"),
+            ),
+            (
+                "src/Counter.vue",
+                fixture!("vapor-sfc-slot-payload", "Counter.vue.txt"),
+            ),
+            (
+                "src/GenericCounter.vue",
+                fixture!("vapor-sfc-slot-payload", "GenericCounter.vue.txt"),
+            ),
+            (
+                "src/Parent.vue",
+                fixture!("vapor-sfc-slot-payload", "Parent.vue.txt"),
+            ),
+        ],
+    );
+    let missing = |position: &str, member: &str, ty: &str| {
+        let reason = format!("{position}:error Property '{member}' does not exist on type '{ty}'.");
+        diagnostic("src/Parent.vue", 2339, position, &reason)
+    };
+    assert_eq!(
+        diagnostics,
+        vec![
+            missing("14:45", "startsWith", "number"),
+            missing("18:57", "startsWith", "number"),
+            missing("8:40", "startsWith", "number"),
+            diagnostic(
+                "src/Parent.vue",
+                2551,
+                "15:41",
+                "15:41:error Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?",
+            ),
+        ]
+    );
+}

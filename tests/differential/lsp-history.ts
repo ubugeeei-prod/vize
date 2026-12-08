@@ -48,7 +48,7 @@ export type HistoryStep =
   | { notify: string; params?: unknown }
   | { closeStderr: true }
   // Records the params of every server-to-client request with this method so far.
-  | { serverRequests: string }
+  | { serverRequests: string; waitForCount?: number }
   | { diagnostics: string; version?: number | null }
   | {
       request: string;
@@ -113,6 +113,13 @@ export function validateHistoryCase(value: HistoryCase): HistoryCase {
     assert.equal(typeof value.files[name], "string");
   }
   assert(value.steps.length > 0, `${value.id}: steps`);
+  for (const step of value.steps) {
+    if ("serverRequests" in step && step.waitForCount !== undefined)
+      assert(
+        Number.isSafeInteger(step.waitForCount) && step.waitForCount > 0,
+        `${value.id}: positive safe server request count required`,
+      );
+  }
   assert(
     value.steps.some(
       (step) => "request" in step || "diagnostics" in step || "serverRequests" in step,
@@ -317,9 +324,13 @@ export async function runHistoryCase(
         fs.rmSync(path.join(workspace, step.remove), { recursive: true, force: true });
       } else if ("serverRequests" in step) {
         const method = step.serverRequests;
-        const seen = wire.messages.filter(
-          (message) => message.method === method && message.id !== undefined,
-        );
+        const matches = (message: JsonRpcMessage) =>
+          message.method === method && message.id !== undefined;
+        const observed = () => active.messages.filter(matches);
+        const count = step.waitForCount;
+        if (count !== undefined)
+          await wire.waitFor((message) => matches(message) && observed().length >= count);
+        const seen = observed();
         records.push({
           step: index,
           serverRequests: seen.map((message) => normalize(message.params ?? null, workspace)),

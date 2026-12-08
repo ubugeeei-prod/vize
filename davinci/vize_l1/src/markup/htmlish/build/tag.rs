@@ -20,6 +20,8 @@ impl<'a, const RAW: bool, const TAG_FACTS: bool, const STRUCTURAL_DIAGNOSTICS: b
         let tag = crate::slice::range(self.src, name_s, name_e);
         let mut attrs: Vec<'a, Attribute<'a>> = Vec::new_in(&self.allocator);
         let mut slash = None;
+        let mut header_literal = false;
+        let mut body_verbatim = false;
         let gt;
         loop {
             match self.events.get(self.i).map(|next| next.kind) {
@@ -31,8 +33,16 @@ impl<'a, const RAW: bool, const TAG_FACTS: bool, const STRUCTURAL_DIAGNOSTICS: b
                     let idx = self.events.get(self.i).map_or(self.cursor, |event| {
                         lt_name.mark_verbatim_opening(event.is_verbatim_opening());
                         if TAG_FACTS {
+                            if STRUCTURAL_DIAGNOSTICS {
+                                header_literal = event.header_is_literal();
+                                body_verbatim = event.is_verbatim_opening();
+                            }
                             lt_name.mark_tag_facts(
-                                event.tag_facts(),
+                                if STRUCTURAL_DIAGNOSTICS {
+                                    event.diagnostic_tag_facts()
+                                } else {
+                                    event.tag_facts()
+                                },
                                 event.header_is_literal(),
                                 event.in_table_context(),
                                 event.in_recovery_context(),
@@ -48,8 +58,16 @@ impl<'a, const RAW: bool, const TAG_FACTS: bool, const STRUCTURAL_DIAGNOSTICS: b
                     let idx = self.events.get(self.i).map_or(self.cursor, |event| {
                         lt_name.mark_verbatim_opening(event.is_verbatim_opening());
                         if TAG_FACTS {
+                            if STRUCTURAL_DIAGNOSTICS {
+                                header_literal = event.header_is_literal();
+                                body_verbatim = event.is_verbatim_opening();
+                            }
                             lt_name.mark_tag_facts(
-                                event.tag_facts(),
+                                if STRUCTURAL_DIAGNOSTICS {
+                                    event.diagnostic_tag_facts()
+                                } else {
+                                    event.tag_facts()
+                                },
                                 event.header_is_literal(),
                                 event.in_table_context(),
                                 event.in_recovery_context(),
@@ -77,10 +95,18 @@ impl<'a, const RAW: bool, const TAG_FACTS: bool, const STRUCTURAL_DIAGNOSTICS: b
             }
         }
         let self_closing = slash.is_some();
-        let inherited_v_pre =
-            STRUCTURAL_DIAGNOSTICS && self.stack.last().is_some_and(|frame| frame.in_v_pre);
+        let inherited_v_pre = STRUCTURAL_DIAGNOSTICS
+            && if TAG_FACTS {
+                header_literal
+            } else {
+                self.stack.last().is_some_and(|frame| frame.in_v_pre)
+            };
         let in_v_pre = STRUCTURAL_DIAGNOSTICS
-            && (inherited_v_pre || attrs.iter().any(|attr| attr.name.text == "v-pre"));
+            && if TAG_FACTS {
+                body_verbatim
+            } else {
+                inherited_v_pre || attrs.iter().any(|attr| attr.name.text == "v-pre")
+            };
         if STRUCTURAL_DIAGNOSTICS {
             for (index, attr) in attrs.iter().enumerate() {
                 if (!is_directive(attr.name.text) || inherited_v_pre)
@@ -104,10 +130,10 @@ impl<'a, const RAW: bool, const TAG_FACTS: bool, const STRUCTURAL_DIAGNOSTICS: b
                 }
             }
         }
-        // The lint-header provider already records unsupported directive heads
-        // in its typed `unsupported` channel. Keep that selected-owner contract
-        // separate; the ordinary surface path owns parser/template diagnostics.
-        if STRUCTURAL_DIAGNOSTICS && !TAG_FACTS && !inherited_v_pre {
+        // Full diagnostic owners retain ordinary parser head errors even on
+        // an own-pre header. Inherited pre headers were already lexed literally.
+        // The selected reader still uses its unchanged lexer-only error vector.
+        if STRUCTURAL_DIAGNOSTICS && !inherited_v_pre {
             for attr in &attrs {
                 self.directive_errors(attr.name.text);
             }
@@ -127,6 +153,24 @@ impl<'a, const RAW: bool, const TAG_FACTS: bool, const STRUCTURAL_DIAGNOSTICS: b
             slash,
             gt,
         };
+        if STRUCTURAL_DIAGNOSTICS
+            && TAG_FACTS
+            && self_closing
+            && ns == crate::markup::Namespace::Html
+            && !is_void_tag(tag)
+            && matches!(
+                open.tag_facts(),
+                Some(
+                    crate::markup::htmlish::surface::TagKindInfo::Element
+                        | crate::markup::htmlish::surface::TagKindInfo::InheritedTemplate
+                        | crate::markup::htmlish::surface::TagKindInfo::DiagnosticAmbiguousElement
+                )
+            )
+        {
+            let span = self.open_span(&open);
+            self.errors
+                .push(crate::markup::SurfaceError::self_closing_non_void(span));
+        }
         if ignored_start {
             let span = self.open_span(&open);
             self.errors

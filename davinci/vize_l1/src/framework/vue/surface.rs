@@ -22,6 +22,7 @@ pub(crate) struct HeaderPolicy {
 pub(crate) trait SurfacePolicy {
     type Boundary;
     const RECORD_TAG_FACTS: bool = false;
+    const RECORD_DIAGNOSTIC_FACTS: bool = false;
     const LEXICAL_SCOPE: LexicalScope = LexicalScope::Recovered;
 
     fn pre(raw: &str, offset: u32, source: &str) -> Result<bool, Self::Boundary>;

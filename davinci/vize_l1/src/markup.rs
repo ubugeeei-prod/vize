@@ -53,11 +53,13 @@ pub use htmlish::view::{
     AttributeForHeadFailure, AttributeForHeadView, AttributeHandler, AttributeHandlerFailure,
     AttributeHandlerView, AttributeHead, AttributeModelExpression, AttributeModelExpressionView,
     AttributeOperandError, AttributeValueFailure, AttributeValueOperand, AttributeValueView,
-    AttributeView, AttributesView, ChildView, ChildrenView, ConditionKind, ElementClosingName,
-    ElementNameRefusal, ElementNames, ElementView, InterpolationError, InterpolationFailure,
-    InterpolationOperand, InterpolationView, ModelHead, OwnedComponent, RootText, RootTextError,
-    RootTextProfile, RootTextView, ScriptSelection, SelectedTemplateComponent, StaticBindingHead,
-    TemplateGrammar, TextValue, TextValueError, TextValueFailure, TextValueView,
+    AttributeView, AttributesView, ChildView, ChildrenView, ConditionKind, DiagnosticComponent,
+    DiagnosticComponentView, DiagnosticElementRefusal, DiagnosticTagKind,
+    DiagnosticTemplateComponent, ElementClosingName, ElementNameRefusal, ElementNames, ElementView,
+    InterpolationError, InterpolationFailure, InterpolationOperand, InterpolationView, ModelHead,
+    OwnedComponent, RootText, RootTextError, RootTextProfile, RootTextView, ScriptSelection,
+    SelectedTemplateComponent, StaticBindingHead, TemplateGrammar, TextValue, TextValueError,
+    TextValueFailure, TextValueView,
 };
 pub use profile::{Component, Document, Profile, ProfileKind};
 pub use token::{LexErrorCode, LexMode, Namespace, QuoteType, Sink};

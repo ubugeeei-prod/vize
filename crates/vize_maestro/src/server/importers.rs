@@ -47,8 +47,13 @@ impl OpenImportIndex {
         }
     }
 
+    #[cfg(feature = "native")]
     pub(super) fn update(&self, importer: &Url, source: &str) {
-        let dependencies = importer
+        self.commit_update(importer, self.prepare_update(importer, source));
+    }
+
+    pub(super) fn prepare_update(&self, importer: &Url, source: &str) -> Vec<PathBuf> {
+        importer
             .to_file_path()
             .ok()
             .map(|path| {
@@ -58,7 +63,11 @@ impl OpenImportIndex {
                 let _validation = package_routes.validation_scope();
                 collect_dependencies(&path, importer, source, &mut package_routes)
             })
-            .unwrap_or_default();
+            .unwrap_or_default()
+    }
+
+    /// Commit a prepared source's edges without parsing or resolving paths.
+    pub(super) fn commit_update(&self, importer: &Url, dependencies: Vec<PathBuf>) {
         remove_importer(&mut self.canonical.write(), importer);
         let mut index = self.inner.write();
         remove_importer(&mut index, importer);
