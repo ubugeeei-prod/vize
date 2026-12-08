@@ -175,7 +175,16 @@ pub(super) fn generate_native_prop_statement(
         share_dom_type,
         literal_target,
         component_reference,
-    ): (&str, usize, usize, bool, bool, bool, Option<u32>, Option<&str>),
+    ): (
+        &str,
+        usize,
+        usize,
+        bool,
+        bool,
+        bool,
+        Option<u32>,
+        Option<&str>,
+    ),
     template_offset: u32,
     indent: &str,
 ) {
@@ -230,7 +239,9 @@ pub(super) fn generate_native_prop_statement(
                         " = (undefined as unknown as <__C>(component: __C) => (props: __C extends new (...args: any) => any ? ",
                     );
                     ts.push_str(pick.as_str());
-                    ts.push_str("<$PublicComponentInputProps, \"key\"> : { key?: unknown }) => void)(");
+                    ts.push_str(
+                        "<$PublicComponentInputProps, \"key\"> : { key?: unknown }) => void)(",
+                    );
                     ts.push_str(component_reference.unwrap_or(dynamic.reference.as_str()));
                     ts.push_str(")(");
                 } else {
