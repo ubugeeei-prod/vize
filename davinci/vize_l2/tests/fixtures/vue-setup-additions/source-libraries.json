@@ -2,14 +2,6 @@
   "schemaVersion": 1,
   "files": [
     {
-      "path": "npm/lib/button/src/button.vue",
-      "sha256": "feb66ee21d88c108f0c877d87ec673714dfca247cc691afff29db567379c7074",
-      "differences": [],
-      "reactiveSources": []
-    },
-    {
-      "path": "npm/lib/button/src/button-example.vue",
-      "sha256": "89c3c539cac547be0fc76c278dd4b9222a967910b2ab2c28699926465618e7bb",
       "differences": [
         {
           "name": "ref",
@@ -17,17 +9,84 @@
           "oracle": "Some(SetupMaybeRef)"
         }
       ],
+      "path": "npm/lib/button/src/button-example.vue",
       "reactiveSources": [
         {
           "name": "count",
           "native": "Some(Ref)",
           "oracle": "Some(Ref)"
         }
-      ]
+      ],
+      "sha256": "89c3c539cac547be0fc76c278dd4b9222a967910b2ab2c28699926465618e7bb"
     },
     {
-      "path": "npm/lib/events/src/use-event-listener-example.vue",
-      "sha256": "02586f1649cfa436dc3eefd6e010c6215f0cd23aa1b23d8a87ffd2f1269c3828",
+      "differences": [],
+      "path": "npm/lib/button/src/button.vue",
+      "reactiveSources": [],
+      "sha256": "feb66ee21d88c108f0c877d87ec673714dfca247cc691afff29db567379c7074"
+    },
+    {
+      "differences": [
+        {
+          "name": "ref",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        }
+      ],
+      "path": "npm/lib/dialog/src/dialog-example.vue",
+      "reactiveSources": [
+        {
+          "name": "open",
+          "native": "Some(Ref)",
+          "oracle": "Some(Ref)"
+        }
+      ],
+      "sha256": "3c5befe074fc4932a3bdd287b870169e25262311d55bb9c0f817ea67dbcf5694"
+    },
+    {
+      "differences": [
+        {
+          "name": "onActivated",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        },
+        {
+          "name": "onBeforeUnmount",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        },
+        {
+          "name": "onDeactivated",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        },
+        {
+          "name": "useTemplateRef",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        },
+        {
+          "name": "watch",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        }
+      ],
+      "path": "npm/lib/dialog/src/dialog.vue",
+      "reactiveSources": [
+        {
+          "name": "open",
+          "native": "Some(Model)",
+          "oracle": "Some(Ref)"
+        },
+        {
+          "name": "dialog",
+          "native": "Some(TemplateRef)",
+          "oracle": "Some(ShallowRef)"
+        }
+      ],
+      "sha256": "80ba57a35d7dce93aae4a227605661aee2dc7e2e50db7e56aba19630ba7db536"
+    },
+    {
       "differences": [
         {
           "name": "ref",
@@ -40,6 +99,7 @@
           "oracle": "Some(SetupMaybeRef)"
         }
       ],
+      "path": "npm/lib/events/src/use-event-listener-example.vue",
       "reactiveSources": [
         {
           "name": "button",
@@ -51,7 +111,50 @@
           "native": "Some(Ref)",
           "oracle": "Some(Ref)"
         }
-      ]
+      ],
+      "sha256": "02586f1649cfa436dc3eefd6e010c6215f0cd23aa1b23d8a87ffd2f1269c3828"
+    },
+    {
+      "differences": [],
+      "path": "npm/lib/fetch/src/use-fetch-example.vue",
+      "reactiveSources": [],
+      "sha256": "c5adfc47c63d3ec909ead2b516d354212a8e854a4fa878395a77466a0c0f58c2"
+    },
+    {
+      "differences": [
+        {
+          "name": "onScopeDispose",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        }
+      ],
+      "path": "npm/lib/query/src/use-query-example.vue",
+      "reactiveSources": [],
+      "sha256": "0b95ea6a98ec0b5567fd5372fbb346de1514e0eaf6c34cdada9934395a0092fb"
+    },
+    {
+      "differences": [],
+      "path": "npm/lib/state/src/use-atom-example.vue",
+      "reactiveSources": [],
+      "sha256": "235a0581f57fe0642422885128361b105c96bc9e4d864f8fe8402e8421ef6484"
+    },
+    {
+      "differences": [
+        {
+          "name": "ref",
+          "native": "Some(SetupConst)",
+          "oracle": "Some(SetupMaybeRef)"
+        }
+      ],
+      "path": "npm/lib/validation/src/use-validation-example.vue",
+      "reactiveSources": [
+        {
+          "name": "input",
+          "native": "Some(Ref)",
+          "oracle": "Some(Ref)"
+        }
+      ],
+      "sha256": "de2f2ae8e1b74d014c2c4061dd1f6b8f0a0593a0d6f76bf8363f6f7672fcf8e8"
     }
   ]
 }

@@ -18,7 +18,7 @@ Commands:
   curator         Curator utilities for diagnostics and reports
   doctor          Analyze whole-application health
   clean           Remove Vize-generated cache artifacts
-  lib             Pull versioned @vizejs/ui and @vizejs/composable sources into the project
+  lib             Copy modular Vue source packages into the project for local ownership
   plugin          Inspect experimental plugin API v2 plans (vue.plugins)
   check-server    Start type check JSON-RPC server (Unix only)
   content-mapper  Start the TypeScript content-mapper protocol server

@@ -323,6 +323,20 @@ test("passive native LSP capture retains the complete original Matrix workflow",
   // The matrix reader and final verdict also moved to their qualified Node
   // successors. Authenticate the exact executable-only replacements before
   // restoring the archived commands for the whole-workflow comparison.
+  const hydration = steps.find((step) => step.name === "Select and hydrate fixture shard");
+  assert.ok(hydration);
+  assert.match(
+    hydration.run,
+    /fixtures_csv="\$\(IFS=,; printf '%s' "\$\{fixture_paths\[\*\]\}"\)"/,
+  );
+  assert.match(
+    hydration.run,
+    /node tools\/support\/compat\/fixtures\/fixture-fetch\.ts fetch --jobs 4 --fixtures "\$fixtures_csv"/,
+  );
+  hydration.run = hydration.run.replace(
+    /\n\s*fixtures_csv="\$\(IFS=,; printf '%s' "\$\{fixture_paths\[\*\]\}"\)"\n\s*node tools\/support\/compat\/fixtures\/fixture-fetch\.ts fetch --jobs 4 --fixtures "\$fixtures_csv"/,
+    '\n  git submodule update --init --depth 1 -- "${fixture_paths[@]}"',
+  );
   for (const [name, rustCommand, nodeCommand] of [
     [
       "Select and hydrate fixture shard",

@@ -80,7 +80,9 @@ pub fn status(context: &mut LibContext) -> LibResult<String> {
                 let version = registry.manifest.package.version.clone();
                 match registry.item(&item.name) {
                     None => ("removed-upstream", Some(version)),
-                    Some(latest) if latest.content_hash == item.content_hash => {
+                    Some(latest)
+                        if latest.selected_content_hash(item.examples) == item.content_hash =>
+                    {
                         ("up-to-date", Some(version))
                     }
                     Some(_) => ("update-available", Some(version)),

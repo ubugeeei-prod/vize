@@ -1,4 +1,5 @@
 import type { PackagePath } from "./task-helpers.ts";
+import { sourceLibraryPaths } from "../../support/lib/packages.ts";
 
 export type TestedPackageGroup = {
   readonly name: string;
@@ -39,8 +40,7 @@ export const testedPackageGroups = [
   {
     name: "ui",
     packages: [
-      "./npm/lib/button",
-      "./npm/lib/events",
+      ...sourceLibraryPaths,
       "./npm/mcp-musea",
       "./npm/fresco",
       "./npm/compose/core",

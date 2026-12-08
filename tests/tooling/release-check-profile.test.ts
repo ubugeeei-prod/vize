@@ -148,6 +148,16 @@ test("parallel Rust jobs preserve setup and apply the reviewed Clippy and TS-24 
     assert.deepEqual(currentSetup, expectedSetup, `${id} changed setup`);
     tasks.push(...jobs[id].steps.slice(currentTask));
   }
+  const migratedHydration = tasks.find(
+    (step) => step.name === "Install Pkl CLI and hydrate pinned native fixture",
+  );
+  assert.equal(
+    migratedHydration?.run,
+    "npm install --global @pkl-community/pkl@0.27.2 && node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus",
+  );
+  assert.ok(migratedHydration);
+  migratedHydration.run =
+    "npm install --global @pkl-community/pkl@0.27.2 && git submodule update --init --force --depth 1 -- tests/_fixtures/_git/element-plus";
   const expectedTasks = structuredClone(original.steps.slice(firstCommand));
   const clippy = expectedTasks.find((step) => step.name === "Clippy");
   assert.ok(clippy?.run);

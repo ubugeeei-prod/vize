@@ -1,0 +1,21 @@
+<script setup lang="ts">
+import GenericBox from "./GenericBox.vue";
+import GenericList from "./GenericList.vue";
+import GenericTable from "./GenericTable.vue";
+</script>
+
+<template>
+  <GenericBox :value="1">
+    <template #default>box</template>
+    <template #nope>x</template>
+  </GenericBox>
+  <GenericList :items="['a']">
+    <template #item="{ item }">{{ item.toUpperCase() }}</template>
+    <template #empty>empty</template>
+    <template #nope>x</template>
+  </GenericList>
+  <GenericTable :rows="[{ name: 'a' }]">
+    <template #header>header</template>
+    <template #cell-name="{ value }">{{ value.toUpperCase() }}</template>
+  </GenericTable>
+</template>

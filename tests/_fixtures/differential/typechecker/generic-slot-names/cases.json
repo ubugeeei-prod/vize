@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "issue": 14581,
+  "diagnosticContract": {
+    "requiredTier": "T1",
+    "positionBase": 1,
+    "positions": "authored UTF16 start",
+    "comparison": "all production diagnostics in returned order",
+    "missingFields": [
+      "end",
+      "relatedInformation",
+      "raw backend diagnostics"
+    ],
+    "native": "unsupported"
+  },
+  "cases": [
+    {
+      "id": "unknown-slot-names",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "source": "tsconfig.json.txt"
+        },
+        {
+          "file": "src/GenericBox.vue",
+          "source": "GenericBox.vue.txt"
+        },
+        {
+          "file": "src/GenericList.vue",
+          "source": "GenericList.vue.txt"
+        },
+        {
+          "file": "src/GenericTable.vue",
+          "source": "GenericTable.vue.txt"
+        },
+        {
+          "file": "src/UseGeneric.vue",
+          "source": "UseGeneric.vue.txt"
+        }
+      ],
+      "diagnostics": [
+        {
+          "file": "src/UseGeneric.vue",
+          "line": 10,
+          "column": 16,
+          "severity": 1,
+          "code": 2339,
+          "message": "Property 'nope' does not exist on type '{ default?: ((props: {}) => any) | undefined; }'."
+        },
+        {
+          "file": "src/UseGeneric.vue",
+          "line": 15,
+          "column": 16,
+          "severity": 1,
+          "code": 2339,
+          "message": "Property 'nope' does not exist on type '$Slots<unknown>'."
+        }
+      ]
+    }
+  ]
+}
