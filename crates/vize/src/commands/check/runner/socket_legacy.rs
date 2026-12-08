@@ -155,7 +155,11 @@ pub(crate) fn run_legacy_with_socket(args: &CheckArgs, socket_path: &str) {
                 .filter(|diagnostic| diagnostic.severity == "warning")
                 .count();
             if args.show_virtual_ts && !shown_shared_helpers {
-                super::output::print_shared_helpers_preamble();
+                eprintln!(
+                    "\n=== {} ===",
+                    vize_canon::virtual_ts::SHARED_PREAMBLE_FILE_NAME
+                );
+                eprintln!("{}", vize_canon::virtual_ts::SHARED_PREAMBLE_DTS);
                 shown_shared_helpers = true;
             }
             if args.show_virtual_ts {

@@ -2,15 +2,6 @@ use super::*;
 use std::{hint::black_box, time::Instant};
 use vize_patina::{Fix, LintDiagnostic, TextEdit};
 
-fn original(document: &AutofixDocument<'_>) -> Option<String> {
-    let (source, result) = document.parts();
-    apply_lint_fixes(source, result)
-}
-
-fn versioned(document: &AutofixDocument<'_>) -> Option<String> {
-    document.apply_fixes()
-}
-
 fn fixture(edits: Vec<TextEdit>) -> Vec<LintDiagnostic> {
     vec![
         LintDiagnostic::warn("test/selection", "fixture", 0, 0)
@@ -26,29 +17,24 @@ fn profile(label: &str, source: &str, messages: Vec<LintDiagnostic>) {
         diagnostics: messages,
     };
     compare(source, &result);
-    // Retain the actual production owner outside timing; measure its real
-    // application method, without source/diagnostic clones in either operation.
-    let mut document = AutofixDocument::new(std::path::Path::new("a.vue"), source.into());
-    let mut fixture_result = Some(result);
-    document.produce(&mut |_, _| fixture_result.take().expect("one controlled producer call"));
-    let time = |operation: fn(&AutofixDocument<'_>) -> Option<String>| {
+    let time = |operation: fn(&str, &LintResult) -> Option<String>| {
         let start = Instant::now();
         for _ in 0..256 {
-            black_box(operation(black_box(&document)));
+            black_box(operation(black_box(source), black_box(&result)));
         }
         start.elapsed().as_nanos() / 256
     };
     let mut old = vec![];
     let mut new = vec![];
     let mut ratios = vec![];
-    time(original);
-    time(versioned);
+    time(original_apply_lint_fixes);
+    time(apply_lint_fixes);
     for i in 0..31 {
         let (a, b) = if i % 2 == 0 {
-            (time(original), time(versioned))
+            (time(original_apply_lint_fixes), time(apply_lint_fixes))
         } else {
-            let b = time(versioned);
-            (time(original), b)
+            let b = time(apply_lint_fixes);
+            (time(original_apply_lint_fixes), b)
         };
         old.push(a);
         new.push(b);
@@ -75,7 +61,7 @@ fn profile(label: &str, source: &str, messages: Vec<LintDiagnostic>) {
 }
 
 #[test]
-#[ignore = "paired optimized comparison of the real CLI application with a versioned selection"]
+#[ignore = "paired optimized comparison of the original CLI applier with the current one"]
 fn paired_fix_batches() {
     profile("empty", "one short source", vec![]);
     profile(
@@ -107,5 +93,6 @@ fn paired_fix_batches() {
     }
 }
 
+mod emission;
 mod large;
 mod medium;

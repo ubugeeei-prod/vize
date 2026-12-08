@@ -11,10 +11,6 @@ use vize_l0::{SourceRoot, Span, String};
 
 use crate::embed::{EmbedSource, SourceError};
 
-mod emission;
-mod text_edit;
-pub use text_edit::TextEdit;
-
 /// A refusal leaves the authored snapshot untouched.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EditError {
@@ -228,7 +224,6 @@ impl<'edits, 'source, 'replacement, K: Copy + Eq> EditSet<'edits, 'source, 'repl
     /// Adapters that publish the checked edits without materializing a new
     /// source buffer must still perform this check while holding their normal
     /// host synchronization boundary.
-    #[inline]
     pub fn check_current(self, current: VersionedSource<'_, K>) -> Result<(), EditError> {
         self.snapshot.check(current)
     }
@@ -236,10 +231,22 @@ impl<'edits, 'source, 'replacement, K: Copy + Eq> EditSet<'edits, 'source, 'repl
     /// Check the current host snapshot, then produce one new authored string.
     /// Validation and reservation precede emission; errors never mutate source.
     /// The host must serialize this check/application with its document changes.
-    #[inline(always)]
     pub fn apply(self, current: VersionedSource<'_, K>) -> Result<String, EditError> {
         self.check_current(current)?;
-        emission::emit(self.snapshot, self.edits, self.output_len, None)
+        let source = self.snapshot.root.source();
+        let mut output =
+            String::try_with_capacity(self.output_len).map_err(|_| EditError::AllocationFailed)?;
+        let mut cursor = 0usize;
+        for edit in self.edits {
+            let unchanged = source
+                .get(cursor..edit.span.start as usize)
+                .ok_or(EditError::InvalidRange)?;
+            output.push_str(unchanged);
+            output.push_str(edit.replacement);
+            cursor = edit.span.end as usize;
+        }
+        output.push_str(source.get(cursor..).ok_or(EditError::InvalidRange)?);
+        Ok(output)
     }
 }
 

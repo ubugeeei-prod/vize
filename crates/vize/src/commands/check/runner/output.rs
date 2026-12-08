@@ -23,18 +23,6 @@ use declarations::emit_declarations;
 use json::emit_json;
 use profile::print_profile;
 
-// Keep the large helper text at one formatting site shared by both
-// optional virtual-TS reporters.
-#[cold]
-#[inline(never)]
-pub(super) fn print_shared_helpers_preamble() {
-    eprintln!(
-        "\n=== {} ===",
-        vize_canon::virtual_ts::SHARED_PREAMBLE_FILE_NAME
-    );
-    eprintln!("{}", vize_canon::virtual_ts::SHARED_PREAMBLE_DTS);
-}
-
 #[expect(clippy::disallowed_types, reason = "serde_json keys are std String")]
 type RenderedDiagnostics =
     std::collections::BTreeMap<std::string::String, Vec<std::string::String>>;

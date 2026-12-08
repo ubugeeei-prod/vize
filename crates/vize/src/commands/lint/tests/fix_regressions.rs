@@ -30,17 +30,6 @@ fn replacement_result(source: &str, replacement: &str) -> LintResult {
     }
 }
 
-fn initial_result_fixture(
-    source: &str,
-    result: LintResult,
-    mut relint: impl FnMut(&str) -> LintResult,
-) -> (vize_l0::String, LintResult) {
-    let mut initial = Some(result);
-    fix_until_stable(Path::new("App.vue"), source.into(), |_, current| {
-        initial.take().unwrap_or_else(|| relint(current))
-    })
-}
-
 #[test]
 fn overlapping_binding_fixes_converge_in_one_invocation() {
     let source = include_str!(
@@ -146,7 +135,7 @@ fn disabled_fix_retains_original_source_and_diagnostics_without_writing() {
 #[test]
 fn no_op_fix_does_not_relint() {
     let initial = replacement_result("same", "same");
-    let (source, result) = initial_result_fixture("same", initial, |_| panic!("no-op must stop"));
+    let (source, result) = fix_until_stable("same".into(), initial, |_| panic!("no-op must stop"));
     assert_eq!(source.as_str(), "same");
     assert_eq!(result.diagnostics[0].message, "same");
 }
@@ -155,7 +144,7 @@ fn no_op_fix_does_not_relint() {
 fn absent_fixes_do_not_relint() {
     let mut initial = replacement_result("same", "same");
     initial.diagnostics[0].fix = None;
-    let (source, result) = initial_result_fixture("same", initial, |_| panic!("no fix must stop"));
+    let (source, result) = fix_until_stable("same".into(), initial, |_| panic!("no fix must stop"));
     assert_eq!(source.as_str(), "same");
     assert!(result.diagnostics[0].fix.is_none());
 }
@@ -163,7 +152,7 @@ fn absent_fixes_do_not_relint() {
 #[test]
 fn cyclic_fixes_restore_original_source_and_diagnostics() {
     let mut calls = 0;
-    let (source, result) = initial_result_fixture("a", replacement_result("a", "b"), |source| {
+    let (source, result) = fix_until_stable("a".into(), replacement_result("a", "b"), |source| {
         calls += 1;
         replacement_result(source, "a")
     });
@@ -179,7 +168,7 @@ fn cyclic_fixes_restore_original_source_and_diagnostics() {
 #[test]
 fn nonconvergent_fixes_stop_after_ten_passes_and_report_final_source() {
     let mut calls = 0;
-    let (source, result) = initial_result_fixture("0", replacement_result("0", "1"), |source| {
+    let (source, result) = fix_until_stable("0".into(), replacement_result("0", "1"), |source| {
         calls += 1;
         let next = ["2", "3", "4", "5", "6", "7", "8", "9", "10", "11"][calls - 1];
         replacement_result(source, next)

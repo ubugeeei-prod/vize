@@ -5,11 +5,9 @@ use std::path::Path;
 use super::collect::{is_plain_script_path, is_standalone_html_path};
 use super::tsrx::is_tsrx_path;
 use crate::commands::atomic_write::atomic_write_in_project;
-#[cfg(test)]
-use vize_l0::Span;
-use vize_l0::{SourceRoot, String, ToCompactString, profiler::global_profiler};
-use vize_l1::edit::{EditError, VersionedSource};
-use vize_patina::{JsxLang, LintResult, Linter, TextEdit};
+use vize_l0::{SourceRoot, Span, String, ToCompactString, profiler::global_profiler};
+use vize_l1::edit::VersionedSource;
+use vize_patina::{JsxLang, LintResult, Linter};
 
 const MAX_AUTOFIX_PASSES: usize = 10;
 
@@ -20,16 +18,14 @@ pub(super) fn lint_source_with_optional_fix(
     filename: &str,
     should_fix: bool,
 ) -> std::io::Result<(String, LintResult, bool)> {
+    let initial_result = lint_source(linter, path, &source, filename);
     if !should_fix {
-        let initial_result = lint_source(linter, path, &source, filename);
         return Ok((source, initial_result, false));
     }
-    let mut document = AutofixDocument::new(path, source);
-    let mut lint = |path: &Path, source: &str| lint_source(linter, path, source, filename);
-    document.produce(&mut lint);
-    let original = document.source.clone();
-    stabilize_document(&mut document, &mut lint);
-    let (source, result) = document.into_parts();
+    let original = source.clone();
+    let (source, result) = fix_until_stable(source, initial_result, |source| {
+        lint_source(linter, path, source, filename)
+    });
     let fixed = source != original;
     if fixed {
         atomic_write_in_project(path, source.as_bytes()).inspect_err(|error| {
@@ -48,27 +44,23 @@ pub(super) fn relint_with_fixes(
     source: String,
     filename: &str,
 ) -> (String, LintResult) {
-    fix_until_stable(path, source, |path, source| {
+    let result = lint_source(linter, path, &source, filename);
+    fix_until_stable(source, result, |source| {
         lint_source(linter, path, source, filename)
     })
 }
 
 pub(super) fn fix_until_stable(
-    path: &Path,
     source: String,
-    mut lint: impl FnMut(&Path, &str) -> LintResult,
+    result: LintResult,
+    mut lint: impl FnMut(&str) -> LintResult,
 ) -> (String, LintResult) {
-    let mut document = AutofixDocument::new(path, source);
-    document.produce(&mut lint);
-    stabilize_document(&mut document, &mut lint);
-    document.into_parts()
-}
-
-fn stabilize_document(
-    document: &mut AutofixDocument<'_>,
-    lint: &mut impl FnMut(&Path, &str) -> LintResult,
-) {
-    let original_result = document.result().clone();
+    let original_result = result.clone();
+    let mut document = AutofixDocument {
+        revision: 0,
+        source,
+        result,
+    };
     let mut seen_sources = vec![document.source.clone()];
     for _ in 0..MAX_AUTOFIX_PASSES {
         let Some(fixed_source) = document.apply_fixes() else {
@@ -79,116 +71,34 @@ fn stabilize_document(
         }
         if seen_sources.contains(&fixed_source) {
             // Conflicting rules must not alternate file bytes across invocations.
-            // Terminal reporting only: the caller immediately extracts these
-            // restored values; the clone is never offered for another checked plan.
-            document.source = seen_sources.remove(0);
-            document.result = original_result;
-            return;
+            return (seen_sources.remove(0), original_result);
         }
-        document.accept(fixed_source, lint);
+        document.result = lint(&fixed_source);
+        document.source = fixed_source;
+        document.revision += 1;
         seen_sources.push(document.source.clone());
     }
+    (document.source, document.result)
 }
 
-/// One actual CLI processing session, retaining the bytes that produced its diagnostics.
-/// This revision belongs to the CLI's bounded relint loop, not an LSP client.
-pub(super) struct AutofixDocument<'path> {
-    path: &'path Path,
+/// The bytes that produced `result`, owned by the CLI's bounded relint loop.
+/// Each accepted pass advances `revision`; fixes apply only to the snapshot
+/// whose diagnostics proposed them.
+struct AutofixDocument {
     revision: i32,
     source: String,
     result: LintResult,
 }
 
-#[derive(Clone, Copy)]
-struct AutofixOwner<'document, 'path>(&'document AutofixDocument<'path>);
-
-impl PartialEq for AutofixOwner<'_, '_> {
-    fn eq(&self, other: &Self) -> bool {
-        core::ptr::eq(self.0, other.0)
+impl AutofixDocument {
+    fn apply_fixes(&self) -> Option<String> {
+        let root = SourceRoot::new(&self.source).ok()?;
+        apply_selected(
+            VersionedSource::new(self.revision, self.revision, root),
+            &self.result,
+        )
     }
 }
-
-impl Eq for AutofixOwner<'_, '_> {}
-
-type AutofixKey<'document, 'path> = (AutofixOwner<'document, 'path>, i32);
-
-impl<'path> AutofixDocument<'path> {
-    pub(super) fn new(path: &'path Path, source: String) -> Self {
-        Self {
-            path,
-            revision: 0,
-            source,
-            // No diagnostics exist before the actual owner is first linted.
-            // An empty result needs no allocation and cannot produce an edit.
-            result: empty_lint_result(""),
-        }
-    }
-
-    /// Lint only this owner's original buffer, after the owner is in its final
-    /// location. Even an inline source is not moved between lint and planning.
-    pub(super) fn produce(&mut self, lint: &mut impl FnMut(&Path, &str) -> LintResult) {
-        self.result = lint(self.path, &self.source);
-    }
-
-    fn result(&self) -> &LintResult {
-        &self.result
-    }
-
-    fn into_parts(self) -> (String, LintResult) {
-        (self.source, self.result)
-    }
-
-    fn snapshot(&self) -> Option<VersionedSource<'_, AutofixKey<'_, 'path>>> {
-        Some(VersionedSource::new(
-            (AutofixOwner(self), self.revision),
-            self.revision,
-            SourceRoot::new(&self.source).ok()?,
-        ))
-    }
-
-    pub(super) fn apply_fixes(&self) -> Option<String> {
-        let result = &self.result;
-        let mut raw = result
-            .diagnostics
-            .iter()
-            .filter_map(|diagnostic| diagnostic.fix.as_ref())
-            .flat_map(|fix| &fix.edits);
-        // Empty/non-fixable batches still return before snapshot construction.
-        // The shared checked selector admits every span exactly once, including
-        // this first raw candidate and any invalid-only batch.
-        let first = raw.next()?;
-        let Some(snapshot) = self.snapshot() else {
-            // Keep the existing behavior beyond the native root's u32 bound.
-            return apply_lint_fixes(&self.source, result);
-        };
-        let candidates = core::iter::once(first).chain(raw);
-        let prepared = snapshot.apply_selected_text_edits(snapshot, candidates);
-        match prepared {
-            Ok(fixed) => fixed,
-            // Preserve the old allocator/output-size behavior outside native admission.
-            Err(EditError::AllocationFailed | EditError::OutputTooLarge) => {
-                apply_lint_fixes(&self.source, result)
-            }
-            // A mismatched or invalid authored snapshot must never be applied unchecked.
-            Err(_) => None,
-        }
-    }
-
-    fn accept(&mut self, source: String, lint: &mut impl FnMut(&Path, &str) -> LintResult) {
-        self.source = source;
-        // Only accepted changes advance this real host revision; at most ten occur.
-        self.revision += 1;
-        self.produce(lint);
-    }
-
-    #[cfg(test)]
-    pub(super) fn parts(&self) -> (&str, &LintResult) {
-        (&self.source, self.result())
-    }
-}
-
-#[cfg(test)]
-mod versioned_tests;
 
 fn lint_source(linter: &Linter, path: &Path, source: &str, filename: &str) -> LintResult {
     if is_standalone_html_path(path) {
@@ -206,46 +116,25 @@ fn lint_source(linter: &Linter, path: &Path, source: &str, filename: &str) -> Li
     }
 }
 
+/// Apply one batch of lint fixes to `source`, for callers without a relint loop.
 pub(super) fn apply_lint_fixes(source: &str, result: &LintResult) -> Option<String> {
-    let mut edits: Vec<&TextEdit> = result
+    apply_selected(
+        VersionedSource::new(0, 0, SourceRoot::new(source).ok()?),
+        result,
+    )
+}
+
+/// Select every fix edit against `snapshot` through the shared L1 selector:
+/// drop invalid ranges, order by (start, end) keeping report order for ties,
+/// keep the first nonoverlapping edits, then build the output in one pass.
+fn apply_selected(snapshot: VersionedSource<'_, i32>, result: &LintResult) -> Option<String> {
+    let candidates = result
         .diagnostics
         .iter()
         .filter_map(|diagnostic| diagnostic.fix.as_ref())
-        .flat_map(|fix| fix.edits.iter())
-        .filter(|edit| {
-            let start = edit.start as usize;
-            let end = edit.end as usize;
-            start <= end
-                && end <= source.len()
-                && source.is_char_boundary(start)
-                && source.is_char_boundary(end)
-        })
-        .collect();
-
-    if edits.is_empty() {
-        return None;
-    }
-
-    edits.sort_by_key(|edit| (edit.start, edit.end));
-    let mut selected = Vec::with_capacity(edits.len());
-    let mut last_end = 0u32;
-    for edit in edits {
-        if edit.start < last_end {
-            continue;
-        }
-        last_end = edit.end;
-        selected.push(edit);
-    }
-
-    if selected.is_empty() {
-        return None;
-    }
-
-    let mut fixed = source.to_compact_string();
-    for edit in selected.into_iter().rev() {
-        fixed.replace_range(edit.start as usize..edit.end as usize, &edit.new_text);
-    }
-    Some(fixed)
+        .flat_map(|fix| &fix.edits)
+        .map(|edit| (Span::new(edit.start, edit.end), edit.new_text.as_str()));
+    snapshot.apply_selected_edits(snapshot, candidates).ok()?
 }
 
 pub(super) fn jsx_lang_for_path(path: &Path) -> Option<JsxLang> {

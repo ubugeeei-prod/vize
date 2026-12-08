@@ -51,8 +51,48 @@ impl HelpLevel {
     }
 }
 
-// Preserve the linter's existing public TextEdit paths while L1 owns its checked-plan API.
-pub use vize_l1::edit::TextEdit;
+/// A text edit for auto-fixing a diagnostic.
+///
+/// Represents a single text replacement in the source code.
+#[derive(Debug, Clone, Serialize)]
+pub struct TextEdit {
+    /// Start byte offset.
+    pub start: u32,
+    /// End byte offset.
+    pub end: u32,
+    /// Replacement text.
+    pub new_text: String,
+}
+
+impl TextEdit {
+    /// Create a new text edit.
+    #[inline]
+    pub fn new(start: u32, end: u32, new_text: impl Into<String>) -> Self {
+        Self {
+            start,
+            end,
+            new_text: new_text.into(),
+        }
+    }
+
+    /// Create an insertion edit.
+    #[inline]
+    pub fn insert(offset: u32, text: impl Into<String>) -> Self {
+        Self::new(offset, offset, text)
+    }
+
+    /// Create a deletion edit.
+    #[inline]
+    pub fn delete(start: u32, end: u32) -> Self {
+        Self::new(start, end, "")
+    }
+
+    /// Create a replacement edit.
+    #[inline]
+    pub fn replace(start: u32, end: u32, text: impl Into<String>) -> Self {
+        Self::new(start, end, text)
+    }
+}
 
 /// A fix for a diagnostic, containing one or more text edits.
 #[derive(Debug, Clone, Serialize)]
