@@ -1,0 +1,136 @@
+{
+  "schema": "vize.lsp.global-declaration.module-mode-oracle",
+  "version": 1,
+  "typescript": {
+    "version": "6.0.3",
+    "files": [
+      {
+        "path": "package.json",
+        "sha256": "9332e97c30d3e53ed54910b89207ed657fb444066484df6e5b6965bf130865e9"
+      },
+      {
+        "path": "lib/tsc.js",
+        "sha256": "2cffde0b8c6760dfb0b5b0382bbb7e00ba6a8b2d981b9205b256a700a481d983"
+      },
+      {
+        "path": "lib/_tsc.js",
+        "sha256": "1c59e77a54b186ec43fa7f3e0d3c4bb15ca5eb5ba43e96b1d3a267139eddd3e3"
+      }
+    ]
+  },
+  "vue": {
+    "version": "3.6.0-beta.10",
+    "files": [
+      {
+        "path": "package.json",
+        "sha256": "cee6c3f39c78ad85415fa0afbfd19fd3f9fdee0f04d92f1d33ce1fcc3ad757b9"
+      },
+      {
+        "path": "dist/vue.d.ts",
+        "sha256": "cbc939cd9351f7e21a265536da5d5a0ad132a555b43687e64819722761f4dfd0"
+      },
+      {
+        "path": "dist/vue.d.mts",
+        "sha256": "cbc939cd9351f7e21a265536da5d5a0ad132a555b43687e64819722761f4dfd0"
+      }
+    ]
+  },
+  "runtimeDom": {
+    "version": "3.6.0-beta.10",
+    "files": [
+      {
+        "path": "package.json",
+        "sha256": "c9de47781a637bac8505f2ccc86d2d743dbb25dcbd01d2da40422b27dffb2259"
+      },
+      {
+        "path": "dist/runtime-dom.d.ts",
+        "sha256": "410348a43bd25a6853f84c154cfd5da14923de2ce12bc24f8db2e1e0dc4bcdf8"
+      }
+    ]
+  },
+  "files": {
+    "tsconfig.json": "{\n  \"compilerOptions\": {\n    \"strict\": true,\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"noEmit\": true\n  },\n  \"include\": [\"src/**/*\"]\n}",
+    "src/App.ts": "import type { GlobalComponents } from 'vue'\nconst props: InstanceType<GlobalComponents['GlobalBadge']>['$props'] = { level: 'x' }\nvoid props\n",
+    "src/GlobalBadge.ts": "import type { DefineComponent } from 'vue'\ndeclare const badge: DefineComponent<{ level: number }>\nexport default badge\n"
+  },
+  "authoredPackageJson": null,
+  "providerTemplate": "import GlobalBadge from './GlobalBadge.js'\ndeclare module '${module}' { export interface GlobalComponents { GlobalBadge: typeof GlobalBadge } }\nexport {}\n",
+  "cases": [
+    {
+      "module": "vue",
+      "extension": "d.ts",
+      "levelType": "number",
+      "exitCode": 2,
+      "stdout": "src/App.ts(2,74): error TS2322: Type 'string' is not assignable to type 'number'.\n"
+    },
+    {
+      "module": "vue",
+      "extension": "d.mts",
+      "levelType": "number",
+      "exitCode": 2,
+      "stdout": "src/App.ts(2,74): error TS2322: Type 'string' is not assignable to type 'number'.\n"
+    },
+    {
+      "module": "vue",
+      "extension": "d.cts",
+      "levelType": "number",
+      "exitCode": 2,
+      "stdout": "src/App.ts(2,44): error TS2339: Property 'GlobalBadge' does not exist on type 'GlobalComponents'.\n"
+    },
+    {
+      "module": "@vue/runtime-dom",
+      "extension": "d.ts",
+      "levelType": "number",
+      "exitCode": 2,
+      "stdout": "src/App.ts(2,74): error TS2322: Type 'string' is not assignable to type 'number'.\n"
+    },
+    {
+      "module": "@vue/runtime-dom",
+      "extension": "d.mts",
+      "levelType": "number",
+      "exitCode": 2,
+      "stdout": "src/App.ts(2,74): error TS2322: Type 'string' is not assignable to type 'number'.\n"
+    },
+    {
+      "module": "@vue/runtime-dom",
+      "extension": "d.cts",
+      "levelType": "number",
+      "exitCode": 2,
+      "stdout": "src/App.ts(2,74): error TS2322: Type 'string' is not assignable to type 'number'.\n"
+    },
+    {
+      "module": "@vue/runtime-dom",
+      "extension": "d.ts",
+      "levelType": "string",
+      "exitCode": 0,
+      "stdout": ""
+    },
+    {
+      "module": "@vue/runtime-dom",
+      "extension": "d.mts",
+      "levelType": "string",
+      "exitCode": 0,
+      "stdout": ""
+    },
+    {
+      "module": "@vue/runtime-dom",
+      "extension": "d.cts",
+      "levelType": "string",
+      "exitCode": 0,
+      "stdout": ""
+    }
+  ],
+  "earlierObservation": {
+    "head": "2224cfff5396deeb1024941d909da525d0b6088c",
+    "sourceRevision": "b84281c22e0b1ffbc83d77009e732f21d91f57cb",
+    "sourceTree": "6d0ec43a3785dfb8a1f8eff556fa3c7122e3bad9",
+    "runId": 47358220758,
+    "jobId": 145129310810,
+    "artifactId": 15853619373,
+    "archive": "observed-2224-failures.zip",
+    "sha256": "ceccf09837f7e0056c46d8a91579d83b2e9f7cb90eeec7136a936db29931006e",
+    "sessionsEqual": 345,
+    "sessionsTotal": 347,
+    "limitation": "Both new .d.cts inputs incorrectly assumed a Vue require-wrapper augmentation reaches the ESM consumer. The TypeScript oracle rejects that assumption. All 343 existing history sessions and both new original .d.ts repros matched."
+  }
+}

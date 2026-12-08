@@ -9,6 +9,7 @@ import { sourceInspectedDialectCoverage } from "./source-dialect-coverage.ts";
 import { validateLocalResolveSourceSession } from "./lsp-source-sessions.ts";
 import { validateFirstFileWorkspaceSession } from "./lsp-first-file-workspace.ts";
 import { validateAdmittedLinkedSession } from "./lsp-admitted-linked-editing.ts";
+import { validatePendingVirtualSourceSession } from "./lsp-pending-virtual-source.ts";
 import { JSX_STYLE_OPT_OUT_IDS, loadJsxStyleOptOut } from "./lsp-jsx-style-opt-out.ts";
 import { validateNativeCapacitySourceSession } from "./lsp-native-capacity-session.ts";
 import {
@@ -137,15 +138,17 @@ export function loadLspManifest(manifestPath: string): LoadedLspManifest {
     let requests: LspFixture["requests"];
     if (data.sourceSession) {
       const validate =
-        data.sourceSession.kind === "admitted-linked-editing-v1"
-          ? validateAdmittedLinkedSession
-          : data.sourceSession.kind === "first-file-workspace-v1"
-            ? validateFirstFileWorkspaceSession
-            : data.sourceSession.kind === "reported-model-binding-source-unit-v1"
-              ? validateModelBindingSourceUnit
-              : data.sourceSession.kind === "native-diagnostic-capacity-v1"
-                ? validateNativeCapacitySourceSession
-                : validateLocalResolveSourceSession;
+        data.sourceSession.kind === "pending-virtual-source-v1"
+          ? validatePendingVirtualSourceSession
+          : data.sourceSession.kind === "admitted-linked-editing-v1"
+            ? validateAdmittedLinkedSession
+            : data.sourceSession.kind === "first-file-workspace-v1"
+              ? validateFirstFileWorkspaceSession
+              : data.sourceSession.kind === "reported-model-binding-source-unit-v1"
+                ? validateModelBindingSourceUnit
+                : data.sourceSession.kind === "native-diagnostic-capacity-v1"
+                  ? validateNativeCapacitySourceSession
+                  : validateLocalResolveSourceSession;
       validate(data, new Map(files.map((file) => [file.runtimePath, file.bytes])), expected);
       requests = [];
     } else if (JSX_STYLE_OPT_OUT_IDS.has(data.id)) {

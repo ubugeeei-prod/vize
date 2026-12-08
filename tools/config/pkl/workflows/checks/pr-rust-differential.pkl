@@ -81,7 +81,7 @@ jobs {
         name = "Hydrate pinned Element Plus fixture"
         // The planner marks the jobs whose lanes read the fixture (rust-differential-lanes.ts).
         `if` = "${{ matrix.elementPlus }}"
-        run = "git submodule update --init --depth 1 -- tests/_fixtures/_git/element-plus"
+        run = "node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus"
       }
       new Dynamic {
         name = "Materialize affected Rust plan"

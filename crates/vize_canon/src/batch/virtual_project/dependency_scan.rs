@@ -337,6 +337,7 @@ impl VirtualProject {
                 })
                 .for_importer(&importer);
 
+            let mut reached = Vec::new();
             for (specifier, mode, is_reference) in specifiers {
                 // Path references are always relative to the containing file,
                 // even without `./`; import aliases and packages do not apply.
@@ -405,30 +406,15 @@ impl VirtualProject {
                 // Register the canonical path: a workspace symlink is
                 // first-party where it actually lives, so it must not enter the
                 // virtual tree under `node_modules`.
-                // A reachable dependency is inferred, not requested: an
-                // unreadable file or a malformed sibling-package SFC must not
-                // abort the check the user actually asked for, so registration
-                // failure degrades to the pre-#3887 ambient stub for that one
-                // import instead of propagating (#3898).
-                let root_cache = runtime_prop_resolve_cache.with_shared_type_sources();
-                let registered = match overlays.get(&key) {
-                    Some(content) => {
-                        self.register_content_with_prop_cache(&key, content, Some(&root_cache))
-                    }
-                    None => match vize_carton::profile!(
-                        "canon.file.read",
-                        std::fs::read_to_string(&key)
-                    ) {
-                        Ok(content) => {
-                            self.register_content_with_prop_cache(&key, &content, Some(&root_cache))
-                        }
-                        Err(error) => Err(error.into()),
-                    },
-                };
-                if registered.is_ok() {
-                    may_have_authored_vue_ts |= self.source_has_authored_vue_ts_specifiers(&key);
-                    queue.push(key);
-                }
+                reached.push(key);
+            }
+            // Resolving this importer's later specifiers reads only its own
+            // registration, so its new targets register together, in order.
+            for key in
+                self.register_reached_dependencies(reached, overlays, &runtime_prop_resolve_cache)
+            {
+                may_have_authored_vue_ts |= self.source_has_authored_vue_ts_specifiers(&key);
+                queue.push(key);
             }
             let released = self.replace_canonical_dependency_edges(
                 canonical_importer(&canonical_importers, &importer),

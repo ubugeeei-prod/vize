@@ -38,7 +38,7 @@ pub(super) fn expected(fixtures: &Path, frozen_pack: &[u8], case: &Case) -> Vec<
         .expect("the current key vector exists");
     assert_eq!(
         digest(&bytes),
-        "7f13dcbf3ad2bc8002e2a3af3d61a8fccf969304e83a8910b0868140b2993618",
+        "7ef820c3eb33db5cac8b3011dfa03f24ffd04c0209885481daa7109670f9b277",
         "the complete current key vector stays exact"
     );
     serde_json::from_slice(&bytes).expect("the complete current key vector is valid")

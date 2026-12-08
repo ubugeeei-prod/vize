@@ -9,6 +9,8 @@ description = "L2 - the Davinci semantic IR (codename Disegno): the neutral op f
 metadata.vize.stability = "experimental"
 
 [features]
+# Named routes from original plain-module Programs for explicit project requests.
+router-project-queries = ["vize_l1/authored-script-queries", "dep:oxc_semantic"]
 # Lexical scopes for direct arrow initializers, selected on an original script input.
 lexical-arrow-initializers = []
 # Original listener operations and method-reference queries for explicit tool requests.
@@ -48,10 +50,16 @@ script-declaration-queries = ["vize_l1/authored-script-queries"]
 oxc_ast = { workspace = true }
 oxc_ast_visit = { workspace = true }
 oxc_parser = { workspace = true }
+oxc_semantic = { workspace = true, optional = true }
 oxc_span = { workspace = true }
 oxc_syntax = { workspace = true }
 vize_l0 = { workspace = true }
 vize_l1.workspace = true
+
+[[test]]
+name = "router_project_queries"
+path = "tests/router_project_queries/main.rs"
+required-features = ["router-project-queries"]
 
 [[test]]
 name = "file_program_unwind_alloc"

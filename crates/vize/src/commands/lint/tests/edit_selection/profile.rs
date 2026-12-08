@@ -27,14 +27,14 @@ fn profile(label: &str, source: &str, messages: Vec<LintDiagnostic>) {
     let mut old = vec![];
     let mut new = vec![];
     let mut ratios = vec![];
+    time(original_apply_lint_fixes);
     time(apply_lint_fixes);
-    time(selected);
     for i in 0..31 {
         let (a, b) = if i % 2 == 0 {
-            (time(apply_lint_fixes), time(selected))
+            (time(original_apply_lint_fixes), time(apply_lint_fixes))
         } else {
-            let b = time(selected);
-            (time(apply_lint_fixes), b)
+            let b = time(apply_lint_fixes);
+            (time(original_apply_lint_fixes), b)
         };
         old.push(a);
         new.push(b);
@@ -61,7 +61,7 @@ fn profile(label: &str, source: &str, messages: Vec<LintDiagnostic>) {
 }
 
 #[test]
-#[ignore = "paired optimized comparison of the real CLI application with a versioned selection"]
+#[ignore = "paired optimized comparison of the original CLI applier with the current one"]
 fn paired_fix_batches() {
     profile("empty", "one short source", vec![]);
     profile(
@@ -92,3 +92,7 @@ fn paired_fix_batches() {
         profile(&vize_l0::cstr!("{count} reversed"), &source, fixture(edits));
     }
 }
+
+mod emission;
+mod large;
+mod medium;

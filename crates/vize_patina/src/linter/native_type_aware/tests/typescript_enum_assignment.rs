@@ -232,36 +232,12 @@ fn reported_form_flows_match_upstream_packets() {
     if !corsa_available() {
         return;
     }
-    let chips = r#"export enum Chip {
-  None,
-  Small,
-  Large,
-}
-
-export interface Info {
-  chip: Chip;
-  dna: string;
-}
-
-export declare function submit(info: Info): void;
-export declare function useChip(source: (() => Chip) | Chip): void;
-export declare function pick(source: Chip | Chip[]): void;
-"#;
-    let form = r#"<script setup lang="ts">
-import { type Chip, pick, submit, useChip } from "./chips";
-
-const form = { chip: 0, dna: "" };
-submit(form);
-submit({ chip: 1, dna: "" });
-useChip(0);
-pick(2);
-const direct: Chip = 0;
-</script>
-
-<template>
-  <p>{{ direct }}</p>
-</template>
-"#;
+    let chips = include_str!(
+        "../../../../../../tests/_fixtures/differential/linter/no-unsafe-enum-assignment-form-12994/chips.ts.txt"
+    );
+    let form = include_str!(
+        "../../../../../../tests/_fixtures/differential/linter/no-unsafe-enum-assignment-form-12994/Form.vue.txt"
+    );
     let workspace = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/vize-tests");
     std::fs::create_dir_all(&workspace).expect("test workspace");
     let project = tempfile::Builder::new()
@@ -272,7 +248,9 @@ const direct: Chip = 0;
     std::fs::create_dir(&source_dir).expect("source directory");
     std::fs::write(
         project.path().join("tsconfig.json"),
-        r#"{"compilerOptions":{"module":"ESNext","moduleResolution":"Bundler","strict":true,"target":"ES2022","noEmit":true},"include":["src/**/*.ts","src/**/*.vue"]}"#,
+        include_str!(
+            "../../../../../../tests/_fixtures/differential/linter/no-unsafe-enum-assignment-form-12994/tsconfig.json.txt"
+        ),
     )
     .expect("tsconfig");
     std::fs::write(source_dir.join("chips.ts"), chips).expect("chips module");
@@ -307,7 +285,9 @@ const direct: Chip = 0;
             (7, 9, 7, 10, chip(ARGUMENT)),
             (8, 6, 8, 7, chip(ARGUMENT)),
             (9, 7, 9, 23, chip(ASSIGNMENT)),
-        ]
+        ],
+        "{}",
+        super::assertion::failure_context(&result)
     );
 }
 

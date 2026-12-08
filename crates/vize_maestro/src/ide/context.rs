@@ -13,6 +13,12 @@ use crate::virtual_code::{
     find_art_block_at_offset, find_block_at_completion_offset, find_block_at_offset,
 };
 
+#[cfg(feature = "native")]
+enum PositionVirtualDocuments<'a> {
+    Deferred,
+    Captured(Option<crate::document::CapturedDocumentRevision<'a>>),
+}
+
 /// Context for IDE operations.
 pub struct IdeContext<'a> {
     /// Server state
@@ -74,6 +80,26 @@ impl<'a> IdeContext<'a> {
 
     /// Capture one exact open-document snapshot and convert the LSP position
     /// with the resident Rope before releasing the document-store guard.
+    #[cfg(feature = "native")]
+    pub(crate) fn at_position(
+        state: &'a ServerState,
+        uri: &'a Url,
+        position: Position,
+    ) -> Option<Self> {
+        let (snapshot, revision) = state.documents.snapshot_at_with_revision(uri, position)?;
+        Some(Self::assemble_with_virtual_docs(
+            state,
+            uri,
+            snapshot.offset,
+            snapshot.content,
+            false,
+            PositionVirtualDocuments::Captured(revision),
+        ))
+    }
+
+    // Keep the original current-owner lookup when native response barriers
+    // are unavailable; no historical positioned-cache token is minted.
+    #[cfg(not(feature = "native"))]
     pub(crate) fn at_position(
         state: &'a ServerState,
         uri: &'a Url,
@@ -142,6 +168,25 @@ impl<'a> IdeContext<'a> {
         Some(Self::assemble(state, uri, offset, content, completion))
     }
 
+    #[cfg(feature = "native")]
+    fn assemble(
+        state: &'a ServerState,
+        uri: &'a Url,
+        offset: usize,
+        content: Arc<String>,
+        completion: bool,
+    ) -> Self {
+        Self::assemble_with_virtual_docs(
+            state,
+            uri,
+            offset,
+            content,
+            completion,
+            PositionVirtualDocuments::Deferred,
+        )
+    }
+
+    #[cfg(not(feature = "native"))]
     fn assemble(
         state: &'a ServerState,
         uri: &'a Url,
@@ -180,6 +225,74 @@ impl<'a> IdeContext<'a> {
         };
 
         let virtual_docs = state.get_virtual_docs(uri);
+
+        Self {
+            state,
+            uri,
+            content,
+            offset,
+            block_type,
+            virtual_docs,
+            descriptor,
+            #[cfg(feature = "native")]
+            foreground_preparation: None,
+            #[cfg(feature = "native")]
+            initial_canonical_document: None,
+            #[cfg(feature = "experimental-component-props")]
+            nonexporting_setup: None,
+            pug_scope: OnceLock::new(),
+        }
+    }
+
+    #[cfg(feature = "native")]
+    fn assemble_with_virtual_docs(
+        state: &'a ServerState,
+        uri: &'a Url,
+        offset: usize,
+        content: Arc<String>,
+        completion: bool,
+        virtual_docs: PositionVirtualDocuments<'a>,
+    ) -> Self {
+        let descriptor = OnceLock::new();
+        // Determine block type
+        let block_type = if uri.path().ends_with(".art.vue") {
+            // For art files, use art-specific block detection
+            if completion {
+                find_art_block_at_completion_offset(&content, offset)
+            } else {
+                find_art_block_at_offset(&content, offset)
+            }
+        } else if is_standalone_html_path(uri.path()) {
+            Some(standalone_html_block_at_offset(&content, offset))
+        } else {
+            // The resident descriptor determines the block type.
+            descriptor
+                .get_or_init(|| state.sfc_descriptor(uri, &content))
+                .as_deref()
+                .and_then(|descriptor| {
+                    if completion {
+                        find_block_at_completion_offset(descriptor, offset)
+                    } else {
+                        find_block_at_offset(descriptor, offset)
+                    }
+                    .or_else(|| {
+                        (state.patterned_template_enabled()
+                            && root_match_subject_at(descriptor, offset, completion))
+                        .then_some(BlockType::Template)
+                    })
+                })
+        };
+
+        // Lookup occurs only after classification. The private token binds a
+        // cache hit to this owned source; no map guard survived the parser.
+        let virtual_docs = match virtual_docs {
+            PositionVirtualDocuments::Captured(Some(revision)) => {
+                state.get_virtual_docs_for_position(uri, revision)
+            }
+            PositionVirtualDocuments::Captured(None) | PositionVirtualDocuments::Deferred => {
+                state.get_virtual_docs(uri)
+            }
+        };
 
         Self {
             state,

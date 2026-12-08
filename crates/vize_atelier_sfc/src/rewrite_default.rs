@@ -4,7 +4,7 @@
 //! allowing the compiler to inject properties like render functions.
 
 use oxc_allocator::Allocator;
-use oxc_ast::ast::{ExportDefaultDeclarationKind, Statement};
+use oxc_ast::ast::{ExportDefaultDeclarationKind, Program, Statement};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
 use vize_carton::{String, ToCompactString, profile};
@@ -51,8 +51,58 @@ pub(crate) fn rewrite_default_traced(
         );
     }
 
-    let program = ret.program;
+    rewrite_original_program(input, as_name, &ret.program)
+}
 
+/// Observe the same clean original Program used for the textual rewrite.
+/// The callback returns only owned data; original syntax cannot escape its arena.
+/// JSX recovery keeps its existing parser route and grants no native authority.
+pub(crate) fn rewrite_default_traced_observed<T, U>(
+    input: &str,
+    as_name: &str,
+    source_type: SourceType,
+    finish: impl FnOnce((String, bool, Runs)) -> T,
+    observe: impl for<'p, 'a> FnOnce(&'a vize_l0::Allocator, oxc_parser::AdmittedProgram<'p, 'a>) -> U,
+) -> (T, Option<U>) {
+    if source_type.is_jsx() {
+        return (
+            finish(rewrite_default_traced(input, as_name, source_type)),
+            None,
+        );
+    }
+    let fallback = {
+        let arena = vize_l0::Allocator::default();
+        let observation = profile!(
+            "atelier.normal_script.rewrite_default.parse",
+            Parser::new(arena.as_oxc(), input, source_type).parse_observed()
+        );
+        if !observation.diagnostics().is_empty() {
+            (
+                input.to_compact_string(),
+                false,
+                Runs::identity(input.len()),
+            )
+        } else if let Some(admitted) = observation.admitted() {
+            // The finisher consumes the owned rewrite and releases temporary
+            // output/provenance owners before producing owned observations.
+            // The original Program and its source remain immutable and live.
+            let rewritten = finish(rewrite_original_program(input, as_name, admitted.program()));
+            let owned = observe(&arena, admitted);
+            return (rewritten, Some(owned));
+        } else {
+            rewrite_default_traced(input, as_name, source_type)
+        }
+    };
+    // Recovery keeps its original arena-drop boundary before later processing.
+    (finish(fallback), None)
+}
+
+#[inline]
+fn rewrite_original_program(
+    input: &str,
+    as_name: &str,
+    program: &Program<'_>,
+) -> (String, bool, Runs) {
     // Check if there's a default export
     let has_default = program.body.iter().any(|stmt| {
         matches!(stmt, Statement::ExportDefaultDeclaration(_))

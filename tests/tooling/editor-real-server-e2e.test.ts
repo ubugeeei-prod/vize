@@ -171,10 +171,7 @@ test("CI hydrates the exact pinned create-vue revision before the packaged host"
   assert.ok(hydrateAt >= 0, "editor host CI must hydrate create-vue");
   assert.ok(hostAt > hydrateAt, "create-vue must be pinned before the host starts");
   const hydration = action.slice(hydrateAt, hostAt);
-  assert.match(
-    hydration,
-    /git submodule update --init --force --depth 1 -- tests\/_fixtures\/_git\/create-vue/,
-  );
+  assert.match(hydration, /fixture-fetch\.ts fetch --jobs 1 --fixtures create-vue/);
   assert.match(hydration, /git rev-parse HEAD:tests\/_fixtures\/_git\/create-vue/);
   assert.match(hydration, /git -C tests\/_fixtures\/_git\/create-vue rev-parse HEAD/);
 });

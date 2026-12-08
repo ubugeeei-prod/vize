@@ -10,6 +10,20 @@
       "expectedSha256": "d3ee6da6be2fe2b2cea31361d43c26e227d7c77fc4f9f5f049f4a0572b8a327c"
     },
     {
+      "id": "lsp/fix-history/ambient-global-component-props-3011",
+      "commit": "22a49aca2fb9331217d59511fbd6cf4f2414cd04",
+      "case": "ambient-global-component-props-3011/case.json",
+      "sha256": "9162924241121c7441ae133cf5865899e9cd6b28ff4c938918f4a0e444607b40",
+      "expectedSha256": "f06120febb351bf4fda1906981cac26183a2a6d942cf1a15cb01cbee7876f1a3"
+    },
+    {
+      "id": "lsp/fix-history/ambient-global-slot-host-3011",
+      "commit": "22a49aca2fb9331217d59511fbd6cf4f2414cd04",
+      "case": "ambient-global-slot-host-3011/case.json",
+      "sha256": "0a345819b23d1f6226684bf7f71dc24eb5b8d41bc94ac800109c750851bef3d5",
+      "expectedSha256": "97554fb341d768e668eb93095749efd8cb496bd5a2ed476774516e8538aa66bc"
+    },
+    {
       "id": "lsp/fix-history/anchor-image-map-attributes-2570",
       "commit": "617f04d3432bcdedc8ddaa2d35edf9edc6bea56a",
       "case": "anchor-image-map-attributes-2570/case.json",
@@ -589,6 +603,20 @@
       "case": "global-attribute-metadata-2564/case.json",
       "sha256": "53a7aee92040d2ad7ad8fa035c5e7e3bcb5a139159497557a285680c3a53a1c4",
       "expectedSha256": "8a869238515672bcbfa14f9bbf00bd4c4eb8c0f075cb986fe4801e7ec4f93d63"
+    },
+    {
+      "id": "lsp/fix-history/global-declaration-excluded-and-nuxt-events-3015",
+      "commit": "37d5c18c2af7f0d75e225b77250e0a4e677570e6",
+      "case": "global-declaration-excluded-and-nuxt-events-3015/case.json",
+      "sha256": "ba15a2f38fb110bb12f52441a9f248d062f285c55a66cc6223aef5f4cf7edc78",
+      "expectedSha256": "3b6b89e2964b77d7c7d77dd9b68dea5373d475b9479def47ccaac1bbcb7beea6"
+    },
+    {
+      "id": "lsp/fix-history/global-declaration-file-events-3013",
+      "commit": "a0e0efd776d16ed02c659ee58c3bc41f041ba299",
+      "case": "global-declaration-file-events-3013/case.json",
+      "sha256": "9090654862cba202110882e00339a7b02b4891813f606555e812481c9ffa3845",
+      "expectedSha256": "564bdfc47ca0ac4a5de156065ebb84586d9eef64a2f30cd7e3267d778011e972"
     },
     {
       "id": "lsp/fix-history/hover-signature-first-3907",
@@ -1575,14 +1603,14 @@
       "commit": "d4c05ee736862e678ff8b7cac8a728d80f2193c0",
       "case": "tc-public-instance-contract-alignment-6027-public-instance-exact-emit-and-constraint-controls/case.json",
       "sha256": "2976b273379d048d26b7f87d5a6c9bdbc42e6895c47b4f9e3176f246d3610421",
-      "expectedSha256": "664b2914248d84211aae3877f6c3e13ae632ce64d038107ca49ddc45030912c3"
+      "expectedSha256": "07305a2c31361a13dc74b9b8939e94517c9cbe0a21b2d258f69a06b543013a23"
     },
     {
       "id": "lsp/fix-history/tc-public-instance-contract-alignment-6027-public-instance-satisfies-component-public-instanc",
       "commit": "d4c05ee736862e678ff8b7cac8a728d80f2193c0",
       "case": "tc-public-instance-contract-alignment-6027-public-instance-satisfies-component-public-instanc/case.json",
       "sha256": "1fd3b4c399fd82c5154f212d8219e79a0fdc9f5531be4981adadd4e3ec74e54b",
-      "expectedSha256": "4da469ae613991f79616c9cc61189b1e938c66602a46690adfa76df6396d2007"
+      "expectedSha256": "27981d00b5a020566a9b726b8d85ea5940ef0951cca043bb27b9158c84f136b2"
     },
     {
       "id": "lsp/fix-history/tc-real-project-parity-models-slots-5967-configured-alias-vue-type-import",

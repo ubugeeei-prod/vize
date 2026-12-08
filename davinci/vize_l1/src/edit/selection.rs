@@ -3,7 +3,7 @@
 //! through the same versioned EditSet as other authored edits.
 
 use super::{EditError, EditSet, SpanEdit, VersionedSource};
-use vize_l0::{SmallVec, Span};
+use vize_l0::{SmallVec, Span, String};
 
 /// Selected edits in byte order. Borrow the set for either publication or
 /// one-pass application against the host's current version.
@@ -34,6 +34,125 @@ impl<'source, K: Copy + Eq> VersionedSource<'source, K> {
             return Ok(None);
         };
         SelectedEdits::from_first(self, first, valid).map(Some)
+    }
+}
+
+impl<K: Copy + Eq> VersionedSource<'_, K> {
+    /// Select with the [`Self::select_edits`] policy and apply the result to
+    /// this snapshot, after checking that `current` is still this snapshot.
+    /// `Ok(None)` means no candidate had a usable range.
+    ///
+    /// Candidates that already arrive in (start, end) order are measured in a
+    /// first pass and written in a second, so they are never buffered. Other
+    /// batches buffer only spans and borrowed replacements before a stable
+    /// sort. Either way the output is allocated once at its exact length.
+    pub fn apply_selected_edits<'replacement, I>(
+        self,
+        current: VersionedSource<'_, K>,
+        candidates: I,
+    ) -> Result<Option<String>, EditError>
+    where
+        I: IntoIterator<Item = (Span, &'replacement str)>,
+        I::IntoIter: Clone,
+    {
+        self.check(current)?;
+        let candidates = candidates.into_iter();
+        let mut measure = SelectionLength::default();
+        let mut previous = (0, 0);
+        let mut any = false;
+        let mut ordered = true;
+        for (span, replacement) in candidates.clone() {
+            if !self.root.contains_span(span) {
+                continue;
+            }
+            any = true;
+            if (span.start, span.end) < previous {
+                ordered = false;
+                break;
+            }
+            previous = (span.start, span.end);
+            measure.keep(span, replacement)?;
+        }
+        if !any {
+            return Ok(None);
+        }
+        if ordered {
+            let valid = candidates.filter(|(span, _)| self.root.contains_span(*span));
+            return self.emit(measure, valid).map(Some);
+        }
+        let mut edits = SmallVec::<[(Span, &'replacement str); 4]>::new();
+        for (span, replacement) in candidates {
+            if self.root.contains_span(span) {
+                edits
+                    .try_reserve(1)
+                    .map_err(|_| EditError::AllocationFailed)?;
+                edits.push((span, replacement));
+            }
+        }
+        // Stable: equal ranges keep their reporting order.
+        edits.sort_by_key(|(span, _)| (span.start, span.end));
+        let mut measure = SelectionLength::default();
+        for &(span, replacement) in &edits {
+            measure.keep(span, replacement)?;
+        }
+        self.emit(measure, edits.iter().copied()).map(Some)
+    }
+
+    /// Write ordered, valid edits, skipping each one that overlaps a kept edit.
+    fn emit<'replacement>(
+        self,
+        measure: SelectionLength,
+        edits: impl Iterator<Item = (Span, &'replacement str)>,
+    ) -> Result<String, EditError> {
+        let source = self.root.source();
+        let output_len = (source.len() - measure.removed)
+            .checked_add(measure.added)
+            .ok_or(EditError::OutputTooLarge)?;
+        if output_len > u32::MAX as usize {
+            return Err(EditError::OutputTooLarge);
+        }
+        let mut output =
+            String::try_with_capacity(output_len).map_err(|_| EditError::AllocationFailed)?;
+        let mut cursor = 0usize;
+        let mut last_end = 0;
+        for (span, replacement) in edits {
+            if span.start < last_end {
+                continue;
+            }
+            last_end = span.end;
+            let start = span.start as usize;
+            if cursor < start {
+                output.push_str(source.get(cursor..start).ok_or(EditError::InvalidRange)?);
+            }
+            output.push_str(replacement);
+            cursor = span.end as usize;
+        }
+        output.push_str(source.get(cursor..).ok_or(EditError::InvalidRange)?);
+        Ok(output)
+    }
+}
+
+/// Bytes removed and added by the kept edits of one ordered batch.
+#[derive(Default)]
+struct SelectionLength {
+    last_end: u32,
+    removed: usize,
+    added: usize,
+}
+
+impl SelectionLength {
+    fn keep(&mut self, span: Span, replacement: &str) -> Result<(), EditError> {
+        if span.start < self.last_end {
+            return Ok(());
+        }
+        self.last_end = span.end;
+        // Kept ranges are disjoint, so removed bytes never exceed the source.
+        self.removed += (span.end - span.start) as usize;
+        self.added = self
+            .added
+            .checked_add(replacement.len())
+            .ok_or(EditError::OutputTooLarge)?;
+        Ok(())
     }
 }
 

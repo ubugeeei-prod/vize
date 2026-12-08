@@ -49,7 +49,7 @@ pub struct LockedItem {
     pub package: String,
     /// Exact package version the files were pulled from.
     pub version: String,
-    /// Registry `contentHash` of the pulled version.
+    /// Fingerprint of the selected registry sources and optional examples.
     pub content_hash: String,
     /// Project-relative POSIX directory the registry layout was copied into.
     pub dir: String,

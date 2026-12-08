@@ -21,7 +21,7 @@ let text = "hello"
     assert!(
         output
             .code
-            .contains(r#""modelValue": (undefined as unknown as { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V })(text)"#),
+            .contains(r#""modelValue": (undefined as unknown as __vize_binding_read)(text)"#),
         "argument-less v-model should still pass modelValue:\n{}",
         output.code
     );
@@ -35,7 +35,7 @@ let text = "hello"
     assert!(
         output
             .code
-            .contains(r#""title": (undefined as unknown as { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V })(text)"#),
+            .contains(r#""title": (undefined as unknown as __vize_binding_read)(text)"#),
         "named v-model should still pass the named prop:\n{}",
         output.code
     );

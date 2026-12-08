@@ -262,39 +262,46 @@ function unitExample(
   item: RegistryItem,
   items: readonly RegistryItem[],
 ): RegistryItem["examples"] {
-  const example = item.entry.replace(/\.(?:ts|vue)$/, "-example.vue");
+  const stem = item.entry.replace(/\.(?:ts|vue)$/, "");
+  const example = `${stem}-example.vue`;
   if (!existsSync(path.join(context.sourceRoot, example))) return [];
-  const bytes = sourceFile(context.sourceRoot, example);
+  const examples = [example, `${stem}.art.vue`, `${stem}.play.ts`].filter((file) =>
+    existsSync(path.join(context.sourceRoot, file)),
+  );
   const dependencies = items.filter((candidate) =>
     item.registryDependencies.includes(candidate.name),
   );
-  const included = new Set(
-    [item, ...dependencies].flatMap((candidate) => candidate.files.map((file) => file.path)),
-  );
+  const included = new Set([
+    ...examples,
+    ...[item, ...dependencies].flatMap((candidate) => candidate.files.map((file) => file.path)),
+  ]);
   const external = new Set(
     [item, ...dependencies].flatMap((candidate) =>
       candidate.dependencies.map((dependency) => dependency.name),
     ),
   );
-  for (const specifier of sourceImports(example, bytes.toString("utf8"))) {
-    if (specifier.startsWith("./") || specifier.startsWith("../")) {
-      const file = path.posix.normalize(path.posix.join(path.posix.dirname(example), specifier));
-      if (!included.has(file))
-        throw new Error(`${example}: example references source outside its unit: ${specifier}`);
-    } else if (!external.has(packageName(specifier))) {
-      throw new Error(`${example}: example dependency is not declared by its unit: ${specifier}`);
+  return examples.map((file) => {
+    const bytes = sourceFile(context.sourceRoot, file);
+    for (const specifier of sourceImports(file, bytes.toString("utf8"))) {
+      if (specifier.startsWith("./") || specifier.startsWith("../")) {
+        const dependency = path.posix.normalize(
+          path.posix.join(path.posix.dirname(file), specifier),
+        );
+        if (!included.has(dependency))
+          throw new Error(`${file}: example references source outside its unit: ${specifier}`);
+      } else if (!external.has(packageName(specifier))) {
+        throw new Error(`${file}: example dependency is not declared by its unit: ${specifier}`);
+      }
     }
-  }
-  context.files.set(example, bytes);
-  return [
-    {
-      path: example,
+    context.files.set(file, bytes);
+    return {
+      path: file,
       title: `${item.title} example`,
-      description: description(example, bytes),
+      description: description(file, bytes),
       sha256: hash(bytes),
       size: bytes.length,
-    },
-  ];
+    };
+  });
 }
 
 /** Derive source units and dependency closures from a package's explicit export entries. */

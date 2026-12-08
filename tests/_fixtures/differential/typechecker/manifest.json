@@ -31390,7 +31390,7 @@
       "sourceRevision": "e96023e4393b0301a2e6a76621053202676ff2d5",
       "packReference": {
         "path": "normalized-public-instance-refs-4111/cases.json",
-        "sha256": "ddbdbb0c1c344b9cc677d93668b67be36971c404953f643d568a3161574a201c"
+        "sha256": "8504d633cf0cf32bd73cf80139fe01156bbe5812cdc38ab2c665a7d3ef49bb37"
       },
       "inputs": [
         {
@@ -31482,7 +31482,7 @@
       "sourceRevision": "e96023e4393b0301a2e6a76621053202676ff2d5",
       "packReference": {
         "path": "normalized-public-instance-refs-4111/cases.json",
-        "sha256": "ddbdbb0c1c344b9cc677d93668b67be36971c404953f643d568a3161574a201c"
+        "sha256": "8504d633cf0cf32bd73cf80139fe01156bbe5812cdc38ab2c665a7d3ef49bb37"
       },
       "inputs": [
         {
@@ -31574,7 +31574,7 @@
       "sourceRevision": "e96023e4393b0301a2e6a76621053202676ff2d5",
       "packReference": {
         "path": "normalized-public-instance-refs-4111/cases.json",
-        "sha256": "ddbdbb0c1c344b9cc677d93668b67be36971c404953f643d568a3161574a201c"
+        "sha256": "8504d633cf0cf32bd73cf80139fe01156bbe5812cdc38ab2c665a7d3ef49bb37"
       },
       "inputs": [
         {
@@ -40070,7 +40070,7 @@
       "sourceRevision": "d4c05ee736862e678ff8b7cac8a728d80f2193c0",
       "packReference": {
         "path": "public-instance-contract-alignment-6027/cases.json",
-        "sha256": "9fccd0b7b80a715ce15bc0cc1ca26973ce61049a8126cc98be56bdc97f836e2a"
+        "sha256": "7bf8482fb48df57256cc840a4ab8a17f804e80af3b4709fcab5675b1c9a5adfe"
       },
       "inputs": [
         {
@@ -40122,7 +40122,7 @@
       "sourceRevision": "d4c05ee736862e678ff8b7cac8a728d80f2193c0",
       "packReference": {
         "path": "public-instance-contract-alignment-6027/cases.json",
-        "sha256": "9fccd0b7b80a715ce15bc0cc1ca26973ce61049a8126cc98be56bdc97f836e2a"
+        "sha256": "7bf8482fb48df57256cc840a4ab8a17f804e80af3b4709fcab5675b1c9a5adfe"
       },
       "inputs": [
         {
@@ -40174,7 +40174,7 @@
       "sourceRevision": "d4c05ee736862e678ff8b7cac8a728d80f2193c0",
       "packReference": {
         "path": "public-instance-contract-alignment-6027/cases.json",
-        "sha256": "9fccd0b7b80a715ce15bc0cc1ca26973ce61049a8126cc98be56bdc97f836e2a"
+        "sha256": "7bf8482fb48df57256cc840a4ab8a17f804e80af3b4709fcab5675b1c9a5adfe"
       },
       "inputs": [
         {
@@ -40236,7 +40236,7 @@
       "sourceRevision": "d4c05ee736862e678ff8b7cac8a728d80f2193c0",
       "packReference": {
         "path": "public-instance-contract-alignment-6027/cases.json",
-        "sha256": "9fccd0b7b80a715ce15bc0cc1ca26973ce61049a8126cc98be56bdc97f836e2a"
+        "sha256": "7bf8482fb48df57256cc840a4ab8a17f804e80af3b4709fcab5675b1c9a5adfe"
       },
       "inputs": [
         {
@@ -64522,6 +64522,51 @@
       }
     },
     {
+      "id": "typechecker/dynamic-component-keys/keys-follow-the-is-target",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::dynamic_component_keys::dynamic_component_keys_follow_the_is_target",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "dynamic-component-keys/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/Child.vue",
+          "path": "dynamic-component-keys/Child.vue.txt",
+          "sha256": "c6613ffbe2aa3a0ed421e4b586109b83192340d8a643c97965ea513daefe3af9"
+        },
+        {
+          "file": "src/List.vue",
+          "path": "dynamic-component-keys/List.vue.txt",
+          "sha256": "fbd80e831dc15d96c35dcca5fe589e7fa6dbfe1cfa7b282f93aef71cbca6f95a"
+        },
+        {
+          "file": "cases.json",
+          "path": "dynamic-component-keys/cases.json",
+          "sha256": "9a524006403cd5513840b74c37ba4d492b975be7ce3c2477c509194f2eee4f5d"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::dynamic_component_keys::dynamic_component_keys_follow_the_is_target; the reserved key of a dynamic <component> is typed through its :is value: a component constructor reports a bigint-capable key, while a tag name, a VNode, a union with a tag name, a static is or a missing is stay silent. Static components and native elements still report it, every report at the authored key name. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/dynamic-listener-member-arity/typed-reference",
       "state": "active",
       "targets": [
@@ -65143,6 +65188,51 @@
       }
     },
     {
+      "id": "typechecker/generic-constructor-bound-copy/bound-copy-reports-nothing",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::generic_constructor_bound_copy::generic_constructor_bound_copy_reports_only_the_authored_values",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "generic-constructor-bound-copy/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/components.ts",
+          "path": "generic-constructor-bound-copy/components.ts.txt",
+          "sha256": "584ada33e6cc5ddade66aaf14153aea92438fac63a5e46d1281f022824d9f33b"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "generic-constructor-bound-copy/App.vue.txt",
+          "sha256": "6b2aa5a573891181c86da186e5b9d970922d4bcff7c8af0a3ed3e6b269214b4c"
+        },
+        {
+          "file": "cases.json",
+          "path": "generic-constructor-bound-copy/cases.json",
+          "sha256": "147f936f55e90ba846b5f18dd44fe0188b1352047272d6cdb5394486ce110561"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::generic_constructor_bound_copy::generic_constructor_bound_copy_reports_only_the_authored_values; the inference-only copy that binds a constructor usage's instance reports no diagnostic of its own, so an error inside a prop value is reported once at vue-tsc's position, and a narrowed ref destructured in a generic SFC reads its getter type, so a generic constructor accepts it as vue-tsc does. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/generic-constructor-callback-props/bound-instance-callbacks",
       "state": "active",
       "targets": [
@@ -65350,6 +65440,61 @@
               "ts"
             ],
             "selector": "Pinned reporter project physically consumed by the exact native batch TS2536 regression."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/generic-slot-names/unknown-slot-names",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::generic_slot_names::generic_children_report_unknown_slot_names",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "generic-slot-names/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/GenericBox.vue",
+          "path": "generic-slot-names/GenericBox.vue.txt",
+          "sha256": "0482c3624b583a575da2a6e6ac49b60fc99dbcf22e0f17761b5fe559ea3882c1"
+        },
+        {
+          "file": "src/GenericList.vue",
+          "path": "generic-slot-names/GenericList.vue.txt",
+          "sha256": "e8e5b3cb7531b00e2218d68363cf4f98b4c3a00e1df43a6486e703f80bd7bcba"
+        },
+        {
+          "file": "src/GenericTable.vue",
+          "path": "generic-slot-names/GenericTable.vue.txt",
+          "sha256": "d37e6eeed9f0c0440cd9cbdba38330a1586e03192ea2a26a8a5d3447340378db"
+        },
+        {
+          "file": "src/UseGeneric.vue",
+          "path": "generic-slot-names/UseGeneric.vue.txt",
+          "sha256": "7707397367c963a848af5815b1f9c85c15aa70f3eb6dd11363986a3dc4956deb"
+        },
+        {
+          "file": "cases.json",
+          "path": "generic-slot-names/cases.json",
+          "sha256": "e565dd2a913e280054ecbfa401f44ffa409fa965f0ab54383eb643efd4095dcb"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::generic_slot_names::generic_children_report_unknown_slot_names; an unknown <template #name> on a generic child is reported at its name like on a non-generic child, while declared slots, scoped slot payloads and slot names that depend on a type argument stay valid. Input-only registration; no native parity claim."
           }
         ]
       }
@@ -67972,7 +68117,7 @@
         },
         {
           "path": "template-key-expression-typing-4240/reserved-component-keys-current.json",
-          "sha256": "7f13dcbf3ad2bc8002e2a3af3d61a8fccf969304e83a8910b0868140b2993618",
+          "sha256": "7ef820c3eb33db5cac8b3011dfa03f24ffd04c0209885481daa7109670f9b277",
           "role": "current-diagnostic-reference"
         }
       ],
@@ -75147,6 +75292,96 @@
       }
     },
     {
+      "id": "typechecker/style-v-bind-checks/options-api-surface",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::style_v_bind_checks::style_v_bind_arguments_are_checked_in_the_template_scope",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "style-v-bind-checks/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/StyleVBind.vue",
+          "path": "style-v-bind-checks/StyleVBind.vue.txt",
+          "sha256": "2763e78e1a5fa3dab3b52ce465a00b154bb5d130cede2352f8413ed997e0ad98"
+        },
+        {
+          "file": "src/OptionsVBind.vue",
+          "path": "style-v-bind-checks/OptionsVBind.vue.txt",
+          "sha256": "591d7951c5069072ec21996a0071bfd3de6b8248ab964a1fb88e8f0f7611538e"
+        },
+        {
+          "file": "cases.json",
+          "path": "style-v-bind-checks/cases.json",
+          "sha256": "dd75515eb49bb8b2332086b53ffe5608d90363a42de1efcc5f01cb6a13c1ef5f"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::style_v_bind_checks::style_v_bind_arguments_are_checked_in_the_template_scope; the same CSS v-bind() checks hold when the project enables the Options API template surface, as vize check and the editor do by default: <script setup> components still report the undeclared name and the missing member, and the plain <script> component stays unchecked. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/style-v-bind-checks/template-scope-reads",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::style_v_bind_checks::style_v_bind_arguments_are_checked_in_the_template_scope",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "style-v-bind-checks/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/StyleVBind.vue",
+          "path": "style-v-bind-checks/StyleVBind.vue.txt",
+          "sha256": "2763e78e1a5fa3dab3b52ce465a00b154bb5d130cede2352f8413ed997e0ad98"
+        },
+        {
+          "file": "src/OptionsVBind.vue",
+          "path": "style-v-bind-checks/OptionsVBind.vue.txt",
+          "sha256": "591d7951c5069072ec21996a0071bfd3de6b8248ab964a1fb88e8f0f7611538e"
+        },
+        {
+          "file": "cases.json",
+          "path": "style-v-bind-checks/cases.json",
+          "sha256": "dd75515eb49bb8b2332086b53ffe5608d90363a42de1efcc5f01cb6a13c1ef5f"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::style_v_bind_checks::style_v_bind_arguments_are_checked_in_the_template_scope; CSS v-bind() arguments of a <script setup> component are checked in the root template scope, so an undeclared name and a missing member are reported at their bytes inside <style>, while setup bindings, unwrapped refs, props and globals stay valid. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/symlinked-source-ownership-13090/reported-project",
       "state": "active",
       "targets": [
@@ -75993,6 +76228,51 @@
               "ts"
             ],
             "selector": "batch::type_checker::tests::recent_issues::vapor_component_type::vapor_sfc_with_a_required_slot_is_a_component; a <script setup vapor> SFC whose defineSlots declares a required slot stays assignable to Component, h and createVaporApp, as before 0.815.0: the attrs-only context fallback accepts Vue's index-signature InternalSlots and StaticSlots, while the retained __ctx keeps slot and emit inference. vue-tsc 3.4.1 rejects these three (TS2322/TS2769/TS2345); Vize deliberately accepts them. Props stay checked in templates and through Parameters<typeof C>[0], and InstanceType<typeof C> stays TS2344 as in vue-tsc because a Vapor SFC exports a function. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/vapor-sfc-slot-payload/use-site-payloads",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::vapor_component_type::vapor_sfc_slot_payloads_are_typed_at_use_sites",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "vapor-sfc-slot-payload/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/Counter.vue",
+          "path": "vapor-sfc-slot-payload/Counter.vue.txt",
+          "sha256": "a321b335f7181fec79df4cc630cc0fd1e6cd45558da39e70223aec7c207d0a64"
+        },
+        {
+          "file": "src/GenericCounter.vue",
+          "path": "vapor-sfc-slot-payload/GenericCounter.vue.txt",
+          "sha256": "1133927d9c81de68a27494150a8107cecd9147d3803098f6fd0d3aabb1330a4c"
+        },
+        {
+          "file": "src/Parent.vue",
+          "path": "vapor-sfc-slot-payload/Parent.vue.txt",
+          "sha256": "35286a48ab328eab359e7adafc64066bc7901e23a78a95fcb1750a6b44012688"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::vapor_component_type::vapor_sfc_slot_payloads_are_typed_at_use_sites; issue 14558: scoped slot payloads of a <script setup vapor> SFC (default v-slot and named #default/#label templates) and of a generic SFC whose defineSlots does not take its type parameters keep their declared types at use sites, as a VDOM SFC's do. vue-tsc 3.3.14 reports the same four errors (TS2339 x3, TS2551); correct uses of the same payloads stay clean. Before the fix these payloads were any and nothing was reported. Input-only registration; no native parity claim."
           }
         ]
       }

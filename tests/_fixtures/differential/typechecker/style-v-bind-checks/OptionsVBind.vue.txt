@@ -1,0 +1,14 @@
+<script lang="ts">
+import { defineComponent } from 'vue'
+export default defineComponent({
+  data: () => ({ tone: 'red' }),
+})
+</script>
+
+<template>
+  <div class="a">x</div>
+</template>
+
+<style>
+.a { color: v-bind(tone); }
+</style>

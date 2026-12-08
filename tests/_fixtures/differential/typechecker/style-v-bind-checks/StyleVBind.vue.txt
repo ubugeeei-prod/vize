@@ -1,0 +1,25 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+const color = 'red'
+const theme = { color: 'red' }
+const size = ref(2)
+const props = defineProps<{ accent: string }>()
+</script>
+
+<template>
+  <div class="a">x</div>
+</template>
+
+<style scoped>
+.a {
+  color: v-bind(color);
+  background: v-bind(nopeColor);
+  border-color: v-bind('theme.nope');
+  outline-color: v-bind("theme.color");
+  width: v-bind("size.toFixed(1) + 'px'");
+  caret-color: v-bind(accent);
+  fill: v-bind('props.accent');
+  /* v-bind(commented) */
+  height: v-bind("Math.max(1, size) + 'px'");
+}
+</style>

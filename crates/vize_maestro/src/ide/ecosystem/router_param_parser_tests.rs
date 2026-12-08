@@ -1,6 +1,4 @@
-use tower_lsp::lsp_types::Url;
-
-use super::router::route_params_for_file;
+use super::{router::route_params_for_file, router_test_support::file_uri};
 
 #[test]
 fn parser_suffix_preserves_param_modifiers_and_custom_names() {
@@ -15,7 +13,7 @@ fn parser_suffix_preserves_param_modifiers_and_custom_names() {
         ("[id].vue", "id", false, false),
     ];
     for (file, name, optional, repeatable) in cases {
-        let uri = Url::parse(&vize_l0::cstr!("file:///repo/src/pages/users/{file}")).unwrap();
+        let uri = file_uri(&vize_l0::cstr!("file:///repo/src/pages/users/{file}"));
         let params = route_params_for_file(&uri);
         let observed = params
             .iter()
@@ -27,10 +25,9 @@ fn parser_suffix_preserves_param_modifiers_and_custom_names() {
 
 #[test]
 fn parser_names_do_not_change_source_order_deduplication_or_empty_param_refusal() {
-    let uri = Url::parse(
+    let uri = file_uri(
         "file:///repo/src/pages/[tenant=uuid]/[tenant]/product_[id=int]_[slug=uuid]/[=int].vue",
-    )
-    .unwrap();
+    );
     let params = route_params_for_file(&uri);
     let observed = params
         .iter()

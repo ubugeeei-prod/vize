@@ -8,7 +8,10 @@ import {
   publishDraft,
 } from "../../../.github/scripts/workflows/release/publication.ts";
 import { readAutomationPrograms } from "../support/automation-source.ts";
-import { uploadDraftAssets } from "../../../.github/scripts/workflows/release/upload-assets.ts";
+import {
+  uploadDraftAssets,
+  uploadDraftAssetsWithRetries,
+} from "../../../.github/scripts/workflows/release/upload-assets.ts";
 
 const configuration = {
   repository: "owner/repository",
@@ -316,6 +319,61 @@ test("published releases, duplicate names and incomplete final uploads cannot be
     ),
     /inventory/u,
   );
+});
+
+test("reads retry a GitHub 5xx in place; a dropped write repeats the whole idempotent pass", async () => {
+  const flaky = assetApi();
+  let failedList = false;
+  const listing: typeof fetch = async (input, init) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    if (!failedList && /\/releases\?per_page=/u.test(url)) {
+      failedList = true;
+      return new Response("bad gateway", { status: 502 });
+    }
+    return flaky.fetcher(input, init);
+  };
+  assert.equal(
+    await uploadDraftAssets(uploadConfiguration, [assetFile("file-0.tgz")], listing, flaky.pause),
+    42,
+  );
+  assert.deepEqual(flaky.waits, [5000, 1500]);
+
+  // The upload lands, then the connection drops before the response: the next pass reuses it.
+  const dropped = assetApi({ count: 0 });
+  let closed = false;
+  const closing: typeof fetch = async (input, init) => {
+    const response = await dropped.fetcher(input, init);
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    if (!closed && init?.method === "POST" && url.startsWith(uploadConfiguration.uploads)) {
+      closed = true;
+      throw new TypeError("terminated");
+    }
+    return response;
+  };
+  assert.equal(
+    await uploadDraftAssetsWithRetries(
+      uploadConfiguration,
+      [assetFile("file-0.tgz")],
+      closing,
+      dropped.pause,
+    ),
+    42,
+  );
+  assert.equal(dropped.calls.filter((call) => call.method === "POST").length, 1);
+  assert.ok(dropped.waits.includes(30000));
+
+  // Wrong release state is not transient: one pass, no repetition.
+  const published = assetApi({ published: true });
+  await assert.rejects(
+    uploadDraftAssetsWithRetries(
+      uploadConfiguration,
+      [assetFile("file-0.tgz")],
+      published.fetcher,
+      published.pause,
+    ),
+    /immutable/u,
+  );
+  assert.equal(published.calls.filter((call) => call.path.includes("/releases/tags/")).length, 1);
 });
 
 test("prerelease drafts keep the channel and do not become the latest stable release", async () => {

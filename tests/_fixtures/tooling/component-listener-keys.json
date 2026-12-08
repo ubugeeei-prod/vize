@@ -13,13 +13,51 @@
         "sha256": "e709c26433cd5689b4033fcc291b4c17ddc12f9a9717f16977ecd495a6fef188"
       },
       "after": {
-        "bytes": 12576,
-        "sha256": "639ebfda2bfb1ca4446a56776e98577df90da555f66aad395e78eb86f739d7eb"
+        "bytes": 13088,
+        "sha256": "62d6d819e48d7adc66ae4ca21cc54a4d3284e080ff83173b81284e9e2d68025c"
       },
       "hunks": [
         {
           "before": "export type $ComponentEvents<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? NonNullable<__E> : NonNullable<__R> & $KebabEventAliases<NonNullable<__R>> : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as $EventName<K>]: (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {})[K] };\nexport type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\n",
           "after": "export type $ComponentEvents<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? NonNullable<__E> : NonNullable<__R> & $KebabEventAliases<NonNullable<__R>> : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as $EventName<K>]: (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {})[K] };\nexport type $ComponentListenerKeys<C> = keyof $ComponentEvents<C> extends infer __K ? { [K in __K & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown } : never;\nexport type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\n"
+        },
+        {
+          "before": "export type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : $NativeNavigationSlots<C>;\n",
+          "after": "export type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : C extends { readonly __vizeResolveSlots?: (...args: any[]) => infer __S; readonly __vizeOpenSlots?: infer __O } ? $IsAny<__S> extends true ? any : unknown extends __S ? any : ((__S extends unknown ? keyof __S : never) | (NonNullable<__O> extends infer __N ? __N extends unknown ? keyof __N : never : never)) extends infer __K ? [__K] extends [never] ? $NativeNavigationSlots<C> : [Exclude<__K, keyof __S>] extends [never] ? __S : __S & { readonly [__P in Exclude<__K, keyof __S> & PropertyKey]?: any } : never : $NativeNavigationSlots<C>;\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-slot-resolver.d.ts.txt",
+      "before": {
+        "bytes": 3941,
+        "sha256": "006e5e87753459fd60490c8ab7d15f21822d450aef12da24ca55d9a0c70e98cf"
+      },
+      "after": {
+        "bytes": 4002,
+        "sha256": "cfd2ce492ed1c191572f2e9da149430a40712957519d53ba9f6d16e7c7f953aa"
+      },
+      "hunks": [
+        {
+          "before": "  export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : C extends (...args: any[]) => infer R ? \"__ctx\" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n",
+          "after": "  export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : [C] extends [{ readonly __vizeComponentMarker: true }] ? S : C extends (...args: any[]) => infer R ? \"__ctx\" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/slot-resolver.d.ts.txt",
+      "before": {
+        "bytes": 4544,
+        "sha256": "27c582078e7f61abaf468b893536d4fead041620b1691a5c49078e28a77e843b"
+      },
+      "after": {
+        "bytes": 4605,
+        "sha256": "ab8eebcbd1c1e782289570705b457ab9228e2db9521bd263c5d253339e69e28d"
+      },
+      "hunks": [
+        {
+          "before": "type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : C extends (...args: any[]) => infer R ? \"__ctx\" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n",
+          "after": "type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : [C] extends [{ readonly __vizeComponentMarker: true }] ? S : C extends (...args: any[]) => infer R ? \"__ctx\" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n"
         }
       ]
     },
@@ -58,19 +96,40 @@
       ]
     },
     {
+      "path": "npm/cli/virtual-ts-slots.d.ts",
+      "before": {
+        "bytes": 4561,
+        "sha256": "55894b6a1c7df549d2242f972f280850e8a253f556f259793ff2edb832f433f6"
+      },
+      "after": {
+        "bytes": 4654,
+        "sha256": "93594dcdb529c11e8aa1926e9bf809aea7f235facf548c98d7f6020d6f43da41"
+      },
+      "hunks": [
+        {
+          "before": "export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never]\n  ? <S>(\n      instance: unknown,\n      slots: S,\n    ) => $HasSlotResolver<C> extends true\n      ? S\n      : C extends (...args: any[]) => infer R\n        ? \"__ctx\" extends keyof R\n          ? S extends { __ctx?: infer X }\n            ? NonNullable<X> extends { slots: infer Slots }\n              ? Slots\n              : any\n            : any\n          : S\n        : S\n  : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n",
+          "after": "export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never]\n  ? <S>(\n      instance: unknown,\n      slots: S,\n    ) => $HasSlotResolver<C> extends true\n      ? S\n      : [C] extends [{ readonly __vizeComponentMarker: true }]\n        ? S\n        : C extends (...args: any[]) => infer R\n          ? \"__ctx\" extends keyof R\n            ? S extends { __ctx?: infer X }\n              ? NonNullable<X> extends { slots: infer Slots }\n                ? Slots\n                : any\n              : any\n            : S\n          : S\n  : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n"
+        }
+      ]
+    },
+    {
       "path": "npm/cli/virtual-ts.d.cts",
       "before": {
         "bytes": 18451,
         "sha256": "2ac14635e717258647b7e80ea95522882b021c2b3847c86cb8e5cd751f70a8c0"
       },
       "after": {
-        "bytes": 18538,
-        "sha256": "bf2d5946fe5c9a1e16f3b25be77e9fe967759ebeb8c9c5f186193b723776e53c"
+        "bytes": 18987,
+        "sha256": "1d5477236292d3ea9a1cd44f1da834fcc8a81d544a7eaf08f86a1481fd4ece29"
       },
       "hunks": [
         {
           "before": "    };\nexport type $IsLibraryGenericExport<C> = C extends\n",
           "after": "    };\nexport type $ComponentListenerKeys<C> = $ComponentListenerKeyMap<$ComponentEvents<C>>;\nexport type $IsLibraryGenericExport<C> = C extends\n"
+        },
+        {
+          "before": "export type $NavigationSlots<C> =\n  $IsAny<C> extends true\n    ? any\n    : C extends { readonly __vizeSlots?: infer __S }\n      ? $IsAny<__S> extends true\n        ? __S\n        : unknown extends __S\n          ? [keyof NonNullable<__S>] extends [never]\n            ? $NativeNavigationSlots<C>\n            : NonNullable<__S>\n          : NonNullable<__S>\n      : $NativeNavigationSlots<C>;\n",
+          "after": "// prettier-ignore\nexport type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : C extends { readonly __vizeResolveSlots?: (...args: any[]) => infer __S; readonly __vizeOpenSlots?: infer __O } ? $IsAny<__S> extends true ? any : unknown extends __S ? any : ((__S extends unknown ? keyof __S : never) | (NonNullable<__O> extends infer __N ? __N extends unknown ? keyof __N : never : never)) extends infer __K ? [__K] extends [never] ? $NativeNavigationSlots<C> : [Exclude<__K, keyof __S>] extends [never] ? __S : __S & { readonly [__P in Exclude<__K, keyof __S> & PropertyKey]?: any } : never : $NativeNavigationSlots<C>;\n"
         }
       ]
     },
@@ -81,13 +140,17 @@
         "sha256": "2ac14635e717258647b7e80ea95522882b021c2b3847c86cb8e5cd751f70a8c0"
       },
       "after": {
-        "bytes": 18538,
-        "sha256": "bf2d5946fe5c9a1e16f3b25be77e9fe967759ebeb8c9c5f186193b723776e53c"
+        "bytes": 18987,
+        "sha256": "1d5477236292d3ea9a1cd44f1da834fcc8a81d544a7eaf08f86a1481fd4ece29"
       },
       "hunks": [
         {
           "before": "    };\nexport type $IsLibraryGenericExport<C> = C extends\n",
           "after": "    };\nexport type $ComponentListenerKeys<C> = $ComponentListenerKeyMap<$ComponentEvents<C>>;\nexport type $IsLibraryGenericExport<C> = C extends\n"
+        },
+        {
+          "before": "export type $NavigationSlots<C> =\n  $IsAny<C> extends true\n    ? any\n    : C extends { readonly __vizeSlots?: infer __S }\n      ? $IsAny<__S> extends true\n        ? __S\n        : unknown extends __S\n          ? [keyof NonNullable<__S>] extends [never]\n            ? $NativeNavigationSlots<C>\n            : NonNullable<__S>\n          : NonNullable<__S>\n      : $NativeNavigationSlots<C>;\n",
+          "after": "// prettier-ignore\nexport type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : C extends { readonly __vizeResolveSlots?: (...args: any[]) => infer __S; readonly __vizeOpenSlots?: infer __O } ? $IsAny<__S> extends true ? any : unknown extends __S ? any : ((__S extends unknown ? keyof __S : never) | (NonNullable<__O> extends infer __N ? __N extends unknown ? keyof __N : never : never)) extends infer __K ? [__K] extends [never] ? $NativeNavigationSlots<C> : [Exclude<__K, keyof __S>] extends [never] ? __S : __S & { readonly [__P in Exclude<__K, keyof __S> & PropertyKey]?: any } : never : $NativeNavigationSlots<C>;\n"
         }
       ]
     },
@@ -98,13 +161,17 @@
         "sha256": "2ac14635e717258647b7e80ea95522882b021c2b3847c86cb8e5cd751f70a8c0"
       },
       "after": {
-        "bytes": 18538,
-        "sha256": "bf2d5946fe5c9a1e16f3b25be77e9fe967759ebeb8c9c5f186193b723776e53c"
+        "bytes": 18987,
+        "sha256": "1d5477236292d3ea9a1cd44f1da834fcc8a81d544a7eaf08f86a1481fd4ece29"
       },
       "hunks": [
         {
           "before": "    };\nexport type $IsLibraryGenericExport<C> = C extends\n",
           "after": "    };\nexport type $ComponentListenerKeys<C> = $ComponentListenerKeyMap<$ComponentEvents<C>>;\nexport type $IsLibraryGenericExport<C> = C extends\n"
+        },
+        {
+          "before": "export type $NavigationSlots<C> =\n  $IsAny<C> extends true\n    ? any\n    : C extends { readonly __vizeSlots?: infer __S }\n      ? $IsAny<__S> extends true\n        ? __S\n        : unknown extends __S\n          ? [keyof NonNullable<__S>] extends [never]\n            ? $NativeNavigationSlots<C>\n            : NonNullable<__S>\n          : NonNullable<__S>\n      : $NativeNavigationSlots<C>;\n",
+          "after": "// prettier-ignore\nexport type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : C extends { readonly __vizeResolveSlots?: (...args: any[]) => infer __S; readonly __vizeOpenSlots?: infer __O } ? $IsAny<__S> extends true ? any : unknown extends __S ? any : ((__S extends unknown ? keyof __S : never) | (NonNullable<__O> extends infer __N ? __N extends unknown ? keyof __N : never : never)) extends infer __K ? [__K] extends [never] ? $NativeNavigationSlots<C> : [Exclude<__K, keyof __S>] extends [never] ? __S : __S & { readonly [__P in Exclude<__K, keyof __S> & PropertyKey]?: any } : never : $NativeNavigationSlots<C>;\n"
         }
       ]
     }
@@ -117,13 +184,21 @@
         "sha256": "14b61453adc9bca9d38ebacfa505667660bed7ac25a243b17e5f908f2ea3f22e"
       },
       "after": {
-        "bytes": 62294,
-        "sha256": "2c0ae45a685c603319b324b5057b278ee216d12e5a5f366ff92c72b6e95409ca"
+        "bytes": 62867,
+        "sha256": "23be926479ff63b9354355120aa27e9f579171b7ecd9c6913ba37140c93373dd"
       },
       "hunks": [
         {
           "before": "export type $ComponentEvents<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? NonNullable<__E> : NonNullable<__R> & $KebabEventAliases<NonNullable<__R>> : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as $EventName<K>]: (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {})[K] };\nexport type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\n",
           "after": "export type $ComponentEvents<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? NonNullable<__E> : NonNullable<__R> & $KebabEventAliases<NonNullable<__R>> : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as $EventName<K>]: (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {})[K] };\nexport type $ComponentListenerKeys<C> = keyof $ComponentEvents<C> extends infer __K ? { [K in __K & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown } : never;\nexport type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\n"
+        },
+        {
+          "before": "export type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : $NativeNavigationSlots<C>;\n",
+          "after": "export type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : C extends { readonly __vizeResolveSlots?: (...args: any[]) => infer __S; readonly __vizeOpenSlots?: infer __O } ? $IsAny<__S> extends true ? any : unknown extends __S ? any : ((__S extends unknown ? keyof __S : never) | (NonNullable<__O> extends infer __N ? __N extends unknown ? keyof __N : never : never)) extends infer __K ? [__K] extends [never] ? $NativeNavigationSlots<C> : [Exclude<__K, keyof __S>] extends [never] ? __S : __S & { readonly [__P in Exclude<__K, keyof __S> & PropertyKey]?: any } : never : $NativeNavigationSlots<C>;\n"
+        },
+        {
+          "before": "  export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : C extends (...args: any[]) => infer R ? \"__ctx\" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n",
+          "after": "  export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : [C] extends [{ readonly __vizeComponentMarker: true }] ? S : C extends (...args: any[]) => infer R ? \"__ctx\" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n"
         }
       ]
     },
@@ -134,13 +209,21 @@
         "sha256": "189ffa989175f6623e415a45a51b3fa0b6d45a937724db94988187f1bf6a42bb"
       },
       "after": {
-        "bytes": 62085,
-        "sha256": "6c804c7138b215ce94d69140e71df06deef233b81ac080aaa9fc92a333dce5d0"
+        "bytes": 62658,
+        "sha256": "e00ca282c3fc2348e28f3d6f8b6caa593bc0d1417331271e373068a2f5c29c58"
       },
       "hunks": [
         {
           "before": "export type $ComponentEvents<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? NonNullable<__E> : NonNullable<__R> & $KebabEventAliases<NonNullable<__R>> : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as $EventName<K>]: (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {})[K] };\nexport type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\n",
           "after": "export type $ComponentEvents<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? NonNullable<__E> : NonNullable<__R> & $KebabEventAliases<NonNullable<__R>> : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as $EventName<K>]: (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {})[K] };\nexport type $ComponentListenerKeys<C> = keyof $ComponentEvents<C> extends infer __K ? { [K in __K & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown } : never;\nexport type $IsLibraryGenericExport<C> = C extends { __vizeCheck: any } | { readonly __vizeComponentMarker: true } ? false : C extends (...args: any[]) => infer __R ? 0 extends (1 & __R) ? false : '__ctx' extends keyof __R ? true : false : false;\n"
+        },
+        {
+          "before": "export type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : $NativeNavigationSlots<C>;\n",
+          "after": "export type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : C extends { readonly __vizeResolveSlots?: (...args: any[]) => infer __S; readonly __vizeOpenSlots?: infer __O } ? $IsAny<__S> extends true ? any : unknown extends __S ? any : ((__S extends unknown ? keyof __S : never) | (NonNullable<__O> extends infer __N ? __N extends unknown ? keyof __N : never : never)) extends infer __K ? [__K] extends [never] ? $NativeNavigationSlots<C> : [Exclude<__K, keyof __S>] extends [never] ? __S : __S & { readonly [__P in Exclude<__K, keyof __S> & PropertyKey]?: any } : never : $NativeNavigationSlots<C>;\n"
+        },
+        {
+          "before": "  export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : C extends (...args: any[]) => infer R ? \"__ctx\" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n",
+          "after": "  export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : [C] extends [{ readonly __vizeComponentMarker: true }] ? S : C extends (...args: any[]) => infer R ? \"__ctx\" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n"
         }
       ]
     }

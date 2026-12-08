@@ -248,7 +248,7 @@ test("shared row action validates the plan and never parallelizes fixture proces
   assert.match(hydration.run ?? "", /mapfile -t fixture_paths/);
   assert.match(
     hydration.run ?? "",
-    /git submodule update --init --recursive --depth 1 -- "\$\{fixture_paths\[@\]\}"/,
+    /fixture-fetch\.ts fetch --recursive --jobs 4 --fixtures "\$fixtures_csv"/,
   );
   const install = namedStep({ steps: action.runs?.steps }, "Install JavaScript dependencies");
   assert.match(install.run ?? "", /--filter '\.\/npm\/linter\/oxlint\.\.\.'/);
@@ -302,7 +302,7 @@ test("Testbox still hydrates the exact 17-fixture App inventory", () => {
     "hoppscotch",
     "misskey",
     "naive-ui",
-    "npmx.dev",
+    "npmx",
     "nuxt-ui",
     "openvue",
     "primevue",
@@ -312,9 +312,12 @@ test("Testbox still hydrates the exact 17-fixture App inventory", () => {
     "vuefes-2025",
     "vuetify",
   ];
-  for (const fixture of fixtures)
-    assert.match(action, new RegExp(`tests/_fixtures/_git/${fixture.replace(".", "\\.")}`));
-  assert.equal(action.match(/tests\/_fixtures\/_git\//g)?.length, fixtures.length);
+  const selection = /fixture-fetch\.ts fetch --recursive --jobs 4 --fixtures ([^\n]+)/.exec(
+    action,
+  )?.[1];
+  const selected = selection?.split(",") ?? [];
+  assert.deepEqual([...selected].sort(), [...fixtures].sort());
+  assert.equal(new Set(selected).size, selected.length);
   assert.equal(
     loadWorkflow().jobs?.testbox?.steps?.filter(
       (step) => step.uses === "./.github/actions/hydrate-app-fixtures",

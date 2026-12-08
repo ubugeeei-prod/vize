@@ -1,10 +1,104 @@
 use super::IdeContext;
+#[cfg(feature = "native")]
+use super::PositionVirtualDocuments;
 use crate::server::ServerState;
 use crate::virtual_code::BlockType;
 use std::sync::Arc;
 use tower_lsp::lsp_types::{Position, TextDocumentContentChangeEvent, Url};
 
 const CONTEXT_SFC: &str = "<script setup>\r\nconst count = 1\r\n</script>\r\n<template><div title=\"雪😀\"  class=\"a\">{{ count }}</div></template>";
+
+#[test]
+fn positioned_cache_capture_rejects_a_pending_source_before_production() {
+    for (name, original) in [
+        (
+            "Pending.vue",
+            "<script setup lang=\"ts\">\nconst shared = 'old'\n</script>\n<template><p>{{ shared }}</p></template>\n",
+        ),
+        (
+            "Pending.art.vue",
+            "<script setup lang=\"ts\">\nconst shared = 'old'\n</script>\n<art title=\"Scope\" component=\"./Child.vue\"><variant name=\"A\" default><p>{{ shared }}</p></variant></art>\n",
+        ),
+    ] {
+        let state = ServerState::new();
+        let uri = Url::parse(&vize_l0::cstr!("file:///{name}")).unwrap();
+        state
+            .documents
+            .open(uri.clone(), original.into(), 1, "vue".into());
+        state.update_virtual_docs(&uri, original);
+        let previous = state.get_virtual_docs(&uri).unwrap();
+        let warm = IdeContext::at_position(&state, &uri, Position::new(0, 0)).unwrap();
+        assert!(Arc::ptr_eq(warm.virtual_docs.as_ref().unwrap(), &previous));
+
+        let edited = original.replace("'old'", "'new雪😀'");
+        assert!(state.documents.apply_changes(
+            &uri,
+            vec![TextDocumentContentChangeEvent {
+                range: None,
+                range_length: None,
+                text: edited.clone(),
+            }],
+            2
+        ));
+        state.documents.await_production(&uri);
+        let current = IdeContext::at_position(&state, &uri, Position::new(0, 0)).unwrap();
+        assert_eq!(current.content.as_str(), edited);
+        assert!(!Arc::ptr_eq(
+            current.virtual_docs.as_ref().unwrap(),
+            &previous
+        ));
+
+        let independent = ServerState::new();
+        independent
+            .documents
+            .open(uri.clone(), edited.clone(), 2, "vue".into());
+        independent.update_virtual_docs(&uri, &edited);
+        assert_eq!(
+            vize_l0::cstr!("{:#?}", current.virtual_docs.as_ref().unwrap()),
+            vize_l0::cstr!("{:#?}", independent.get_virtual_docs(&uri).unwrap())
+        );
+    }
+}
+
+#[cfg(feature = "native")]
+#[test]
+fn a_position_snapshot_does_not_lend_its_projection_to_a_reopened_owner() {
+    let state = ServerState::new();
+    let uri = Url::parse("file:///ReopenedPosition.vue").unwrap();
+    state
+        .documents
+        .open(uri.clone(), CONTEXT_SFC.into(), 1, "vue".into());
+    state.update_virtual_docs(&uri, CONTEXT_SFC);
+    let previous = state.get_virtual_docs(&uri).unwrap();
+    let (snapshot, captured) = state
+        .documents
+        .snapshot_at_with_revision(&uri, Position::new(0, 0))
+        .unwrap();
+    state.documents.close(&uri);
+    state
+        .documents
+        .open(uri.clone(), CONTEXT_SFC.into(), 1, "vue".into());
+
+    // An already-owned input keeps its own matching source and projection.
+    // A new request must validate the newly opened owner independently.
+    let old = IdeContext::assemble_with_virtual_docs(
+        &state,
+        &uri,
+        snapshot.offset,
+        snapshot.content,
+        false,
+        PositionVirtualDocuments::Captured(captured),
+    );
+    assert!(Arc::ptr_eq(old.virtual_docs.as_ref().unwrap(), &previous));
+    let reopened = IdeContext::at_position(&state, &uri, Position::new(0, 0)).unwrap();
+    assert!(reopened.virtual_docs.is_none());
+    state.documents.await_production(&uri);
+    let current = IdeContext::at_position(&state, &uri, Position::new(0, 0)).unwrap();
+    assert!(!Arc::ptr_eq(
+        current.virtual_docs.as_ref().unwrap(),
+        &previous
+    ));
+}
 
 #[test]
 fn completion_request_consumes_its_snapshot_and_keeps_every_cursor_boundary() {

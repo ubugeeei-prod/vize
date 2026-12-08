@@ -69,7 +69,9 @@ pub fn outdated(context: &mut LibContext) -> LibResult<String> {
                 wanted = Some(registry.manifest.package.version.clone());
                 state = match registry.item(&locked.name) {
                     None => OutdatedState::RemovedUpstream,
-                    Some(item) if item.content_hash == locked.content_hash => {
+                    Some(item)
+                        if item.selected_content_hash(locked.examples) == locked.content_hash =>
+                    {
                         OutdatedState::UpToDate
                     }
                     Some(_) => OutdatedState::UpdateAvailable,

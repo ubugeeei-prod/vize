@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "lsp/source-session/pending-virtual-source-14369",
+  "provenance": {
+    "fixCommit": "ba3a360c1a17c0775154e76e24afe6afe3252abc"
+  },
+  "documentVersion": 1,
+  "openDocument": false,
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": true
+  },
+  "files": [
+    {
+      "source": "Warm.art.vue.txt",
+      "runtimePath": "Warm.art.vue",
+      "sha256": "9ba194ddf4d076b3f9a0acc9474e8b067e7f15a0eda610d61bbac7e3634daf74"
+    },
+    {
+      "source": "changed.art.vue.txt",
+      "runtimePath": "transition/changed.art.vue",
+      "sha256": "1be079e168c0a0b403d6b6b7021e19d625e5b31e8a5dfa7ce6dfa9494701d5fd"
+    },
+    {
+      "source": "Child.vue.txt",
+      "runtimePath": "Child.vue",
+      "sha256": "c4e75a2b5d0b350bf89669429d287dc39fd987d7405d4118895a8d69443898c4"
+    },
+    {
+      "source": "tsconfig.json",
+      "runtimePath": "tsconfig.json",
+      "sha256": "419141fe2ebdf10cac9f8a3143e0cb85ee7eb447a0fc3048a642480c779662c1"
+    }
+  ],
+  "entry": "Warm.art.vue",
+  "expected": {
+    "source": "responses.expected.json",
+    "sha256": "68972c12029046947ef84541931f54fd064ccdefe9564444fe0cc4b0e9aa8c23"
+  },
+  "method": "source-session/pending-virtual-source",
+  "sourceSession": {
+    "kind": "pending-virtual-source-v1",
+    "state": "source-inspected",
+    "executor": "tests/tooling/lsp-pending-virtual-source.test.ts",
+    "sessions": 1,
+    "plannedClientRpcCount": 8,
+    "genericNativeParityChecked": 0
+  }
+}

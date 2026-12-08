@@ -49,7 +49,7 @@ jobs:
       - name: Hydrate the selected pinned fixture
         if: ${{ steps.reduction.outputs.required == 'true' }}
         env: { FIXTURE_PATH: "${{ steps.reduction.outputs.fixture_path }}" }
-        run: git submodule update --init --depth 1 -- "$FIXTURE_PATH"
+        run: node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures "$FIXTURE_PATH"
       - name: Setup Rust
         if: ${{ steps.reduction.outputs.required == 'true' }}
         uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0 # stable

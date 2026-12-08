@@ -1,5 +1,37 @@
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
+
+import { MUSEA_PLAY_RUNTIME_CODE } from "../../../npm/builder/vite-musea/src/preview/play.ts";
+
+interface PreviewReport {
+  readonly trace: readonly { readonly name: string; readonly status: string }[];
+}
+
+/** Run the exact context injected into Musea previews against a rendered browser example. */
+export async function runMuseaPreviewPlay(
+  play: MuseaPlay,
+  canvasElement: HTMLElement,
+): Promise<PreviewReport> {
+  const moduleURL = URL.createObjectURL(
+    new Blob([MUSEA_PLAY_RUNTIME_CODE, "\nexport { __museaCreatePlayContext };"], {
+      type: "text/javascript",
+    }),
+  );
+  try {
+    const module = (await import(/* @vite-ignore */ moduleURL)) as {
+      __museaCreatePlayContext(element: HTMLElement): MuseaPlayContext & {
+        __museaReport(): PreviewReport;
+      };
+    };
+    const context = module.__museaCreatePlayContext(canvasElement);
+    await play(context);
+    const report = context.__museaReport();
+    expect(report.trace.some((entry) => entry.status === "failed")).toBe(false);
+    return report;
+  } finally {
+    URL.revokeObjectURL(moduleURL);
+  }
+}
 
 /** Run an authored Musea play with Vitest's native browser interactions. */
 export async function runMuseaPlay(play: MuseaPlay, canvasElement: HTMLElement): Promise<void> {
@@ -34,11 +66,13 @@ export async function runMuseaPlay(play: MuseaPlay, canvasElement: HTMLElement):
     user,
     userEvent: user,
     expect: (actual) => expect(actual),
+    waitFor: (assert, options) => vi.waitFor(assert, options),
     step: async (name, run) => {
       try {
         return await run();
       } catch (cause) {
-        throw new Error(`Musea step failed: ${name}`, { cause });
+        const detail = cause instanceof Error ? cause.message : String(cause);
+        throw new Error(`Musea step failed: ${name}: ${detail}`, { cause });
       }
     },
   });

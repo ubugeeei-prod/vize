@@ -1,0 +1,2 @@
+export declare const Box: new (props: { width?: number }) => { $props: typeof props };
+export declare const List: new <T>(props: { data: T[] }) => { $props: typeof props };

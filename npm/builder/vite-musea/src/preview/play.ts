@@ -2,6 +2,7 @@
 export const MUSEA_PLAY_RUNTIME_CODE = String.raw`
 function __museaCreatePlayContext(canvasElement) {
   const trace = [];
+  const failedAssertions = new WeakMap();
   const describeTarget = (element) => {
     if (!(element instanceof Element)) return undefined;
     const id = element.id ? '#' + element.id : '';
@@ -38,8 +39,10 @@ function __museaCreatePlayContext(canvasElement) {
       return labelledBy.split(/\s+/).map((id) => document.getElementById(id)?.textContent || '').join(' ');
     }
     return element.getAttribute?.('aria-label')
+      || [...(element.labels || [])].map((label) => label.textContent || '').join(' ')
       || element.getAttribute?.('alt')
       || element.getAttribute?.('title')
+      || (element.tagName === 'INPUT' && ['button', 'submit', 'reset'].includes(element.type) ? element.value : '')
       || element.textContent
       || '';
   };
@@ -50,10 +53,16 @@ function __museaCreatePlayContext(canvasElement) {
     if (tag === 'img') return 'img';
     if (tag === 'select') return 'combobox';
     if (tag === 'textarea') return 'textbox';
+    if (tag === 'dialog') return 'dialog';
+    if (tag === 'output') return 'status';
     if (tag === 'input') {
       const type = (element.getAttribute('type') || 'text').toLowerCase();
       if (type === 'checkbox') return 'checkbox';
       if (type === 'radio') return 'radio';
+      if (type === 'hidden') return null;
+      if (type === 'range') return 'slider';
+      if (type === 'number') return 'spinbutton';
+      if (type === 'search') return 'searchbox';
       if (type === 'button' || type === 'submit' || type === 'reset') return 'button';
       return 'textbox';
     }
@@ -64,6 +73,10 @@ function __museaCreatePlayContext(canvasElement) {
   };
   const allElements = () => [canvasElement, ...canvasElement.querySelectorAll('*')];
   const queryAllByRole = (role, options = {}) => allElements().filter((element) => {
+    const style = getComputedStyle(element);
+    const inert = element.closest('[inert]');
+    const modal = element.closest('dialog:modal');
+    if (element.closest('[hidden],[aria-hidden="true"]') || (inert && (!modal || modal.contains(inert))) || style.visibility === 'hidden' || !element.getClientRects().length) return false;
     const actual = element.getAttribute?.('role') || implicitRole(element);
     return actual === role && (options.name === undefined || matchesText(accessibleName(element), options.name));
   });
@@ -132,8 +145,13 @@ function __museaCreatePlayContext(canvasElement) {
     const check = (pass, message) => {
       const passed = negate ? !pass : pass;
       const detail = (negate ? 'Expected not: ' : 'Expected: ') + message;
-      trace.push({ kind: 'assertion', name: detail, status: passed ? 'passed' : 'failed', duration: 0 });
-      if (!passed) throw new Error(detail);
+      const entry = { kind: 'assertion', name: detail, status: passed ? 'passed' : 'failed', duration: 0 };
+      trace.push(entry);
+      if (!passed) {
+        const error = new Error(detail);
+        failedAssertions.set(error, entry);
+        throw error;
+      }
     };
     const api = {
       get not() { return createExpectation(actual, !negate); },
@@ -155,12 +173,66 @@ function __museaCreatePlayContext(canvasElement) {
     };
     return api;
   };
+  const removeFailedAssertions = (error) => {
+    const pending = [error];
+    const visited = new Set();
+    while (pending.length) {
+      const current = pending.pop();
+      if (visited.has(current)) continue;
+      visited.add(current);
+      const entry = failedAssertions.get(current);
+      const index = entry === undefined ? -1 : trace.indexOf(entry);
+      if (index >= 0) trace.splice(index, 1);
+      if (current !== null && typeof current === 'object') {
+        // Standard error causes and aggregate members preserve a failure across wrapper identities.
+        const cause = Object.getOwnPropertyDescriptor(current, 'cause');
+        if (cause && 'value' in cause) pending.push(cause.value);
+        const members = Object.getOwnPropertyDescriptor(current, 'errors');
+        if (members && Array.isArray(members.value)) pending.push(...members.value);
+      }
+    }
+  };
+  const waitFor = (assert, options = {}) => {
+    const timeout = options.timeout ?? 1000;
+    const interval = options.interval ?? 16;
+    if (!Number.isFinite(timeout) || timeout < 0 || !Number.isFinite(interval) || interval <= 0) {
+      throw new RangeError('waitFor requires a nonnegative timeout and a positive interval');
+    }
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      let retry;
+      let lastError;
+      const finish = (commit) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(deadline);
+        clearTimeout(retry);
+        commit();
+      };
+      const deadline = setTimeout(() => finish(() => reject(lastError ?? new Error('waitFor timed out after ' + timeout + ' ms'))), timeout);
+      const attempt = async () => {
+        if (settled) return;
+        try {
+          const value = await assert();
+          finish(() => resolve(value));
+        } catch (error) {
+          // Remove causally linked failures without truncating concurrent or subsequent work.
+          removeFailedAssertions(error);
+          if (settled) return;
+          lastError = error;
+          retry = setTimeout(attempt, interval);
+        }
+      };
+      void attempt();
+    });
+  };
   return {
     canvas,
     canvasElement,
     user: userEvent,
     userEvent,
     expect: (actual) => createExpectation(actual),
+    waitFor,
     step: (name, run) => record('step', String(name), undefined, run),
     __museaReport: () => ({ trace: trace.map((entry) => ({ ...entry })) }),
   };
