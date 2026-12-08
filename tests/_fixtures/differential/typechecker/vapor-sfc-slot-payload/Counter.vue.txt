@@ -1,0 +1,10 @@
+<script setup lang="ts" vapor>
+defineSlots<{
+  default(props: { count: number }): any
+  label?(props: { text: string }): any
+}>()
+</script>
+
+<template>
+  <div><slot :count="1" /><slot name="label" text="one" /></div>
+</template>
