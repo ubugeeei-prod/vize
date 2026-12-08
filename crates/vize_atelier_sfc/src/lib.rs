@@ -36,8 +36,10 @@ pub mod bundler;
 pub mod compile;
 pub mod compile_script;
 pub mod compile_template;
+pub mod component_output;
 pub mod croquis;
 pub mod css;
+pub mod embedding;
 pub(crate) mod module_map;
 pub mod module_shape;
 pub mod native_vapor;
@@ -103,9 +105,22 @@ pub use compile_script::props::{
     script_setup_has_semantic_validator_candidates, validate_script_setup_semantics,
     validate_script_setup_semantics_located, validate_script_setup_semantics_with_parses,
 };
+pub use compile_script::typescript::{
+    ensure_javascript_output, is_plain_javascript, transform_tsx_to_automatic_js,
+    transform_typescript_to_js,
+};
+pub use component_output::{
+    SfcComponentAssembly, SfcComponentAssemblyError, assemble_sfc_component_output,
+    assemble_sfc_component_output_with_shape,
+};
 pub use css::{
     CssAstResult, CssCompileOptions, CssCompileResult, CssTargets, bundle_css, compile_css,
     compile_style_block, parse_css_ast, print_css_ast,
+};
+pub use embedding::{EmbeddedSfcCompileResult, compile_sfc_for_embedding};
+pub use module_shape::{
+    SfcModuleImport, SfcModuleShape, analyze_module_shape, finalize_module_output,
+    finalize_module_output_with_map,
 };
 pub use native::{
     NativeSfcCompilation, NativeSfcCompileError, NativeSfcCompileOptions, NativeSfcOutput,

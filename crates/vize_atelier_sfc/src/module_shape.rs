@@ -46,6 +46,7 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::Visit;
 use oxc_parser::Parser;
+use oxc_semantic::SemanticBuilder;
 use oxc_span::{GetSpan, SourceType};
 use oxc_syntax::{identifier::is_white_space, line_terminator::is_line_terminator};
 use vize_carton::profile;
@@ -83,6 +84,10 @@ pub struct SfcModuleShape {
     pub default_export_is_sfc_main: bool,
     /// Local binding exported by default, for identifiers and named declarations.
     pub default_export_local: Option<vize_carton::String>,
+    /// Whether the default export is a function or class declaration rather
+    /// than an expression. Declaration rewriting has to preserve both its
+    /// statement boundary and, when named, its module binding.
+    pub default_export_is_declaration: bool,
     /// Runtime import bindings after type-only imports have been excluded.
     pub imports: Vec<SfcModuleImport>,
     /// A bare runtime import cannot be compared without replaying its effects.
@@ -248,16 +253,16 @@ fn shape_from_program(code: &str, program: &Program<'_>) -> Option<SfcModuleShap
                     Some(keyword_end(code, span.start, &program.comments)?);
                 shape.default_export_is_sfc_main = exports_sfc_main(&export.declaration);
                 shape.default_export_local = default_export_local(&export.declaration);
+                shape.default_export_is_declaration = matches!(
+                    export.declaration,
+                    ExportDefaultDeclarationKind::FunctionDeclaration(_)
+                        | ExportDefaultDeclarationKind::ClassDeclaration(_)
+                );
             }
             Statement::ImportDeclaration(import) => collect_import(import, &mut shape),
             Statement::ExportAllDeclaration(export) => {
                 if !export.export_kind.is_type() {
                     shape.has_reexport = true;
-                }
-            }
-            Statement::VariableDeclaration(declaration) => {
-                if declares_sfc_main(declaration) {
-                    shape.has_sfc_main_defined = true;
                 }
             }
             Statement::ExportNamedDeclaration(export) => {
@@ -273,14 +278,38 @@ fn shape_from_program(code: &str, program: &Program<'_>) -> Option<SfcModuleShap
                         _ => {}
                     }
                 }
-                if let Some(Declaration::VariableDeclaration(declaration)) = &export.declaration
-                    && declares_sfc_main(declaration)
+                if export
+                    .declaration
+                    .as_ref()
+                    .is_some_and(declaration_defines_sfc_main)
                 {
                     shape.has_sfc_main_defined = true;
                 }
             }
-            _ => {}
+            _ => {
+                if let Some(declaration) = statement.as_declaration()
+                    && declaration_defines_sfc_main(declaration)
+                {
+                    shape.has_sfc_main_defined = true;
+                }
+            }
         }
+    }
+
+    // The direct scan above covers the shapes the compiler itself emits. For
+    // unusual authored modules, use the root scope as the authority: it also
+    // covers imports, destructuring declarations, and `var` bindings hoisted
+    // out of top-level blocks. Gate the semantic pass on the name appearing at
+    // all so ordinary inline-default and template-only modules remain a
+    // parse-only inspection.
+    if !shape.has_sfc_main_defined && code.contains(SFC_MAIN) {
+        let semantic = SemanticBuilder::new().build(program);
+        let scoping = semantic.semantic.into_scoping();
+        let root = scoping.root_scope_id();
+        shape.has_sfc_main_defined = scoping
+            .get_bindings(root)
+            .keys()
+            .any(|name| name.as_str() == SFC_MAIN);
     }
     Some(shape)
 }
@@ -324,6 +353,9 @@ fn collect_import(import: &oxc_ast::ast::ImportDeclaration<'_>, shape: &mut SfcM
                 (specifier.local.name.as_str(), true)
             }
         };
+        if local == SFC_MAIN {
+            shape.has_sfc_main_defined = true;
+        }
         shape.imports.push(SfcModuleImport {
             source: source.into(),
             local: local.into(),
@@ -385,13 +417,31 @@ fn default_export_local(
     }
 }
 
-fn declares_sfc_main(declaration: &VariableDeclaration<'_>) -> bool {
+fn variable_declares_sfc_main(declaration: &VariableDeclaration<'_>) -> bool {
     declaration.declarations.iter().any(|declarator| {
-        declarator
+        !declarator
             .id
-            .get_binding_identifier()
-            .is_some_and(|identifier| identifier.name == SFC_MAIN)
+            .all_binding_identifiers(&mut |identifier| identifier.name != SFC_MAIN)
     })
+}
+
+fn declaration_defines_sfc_main(declaration: &Declaration<'_>) -> bool {
+    match declaration {
+        Declaration::VariableDeclaration(declaration) => variable_declares_sfc_main(declaration),
+        Declaration::FunctionDeclaration(function) => {
+            function.id.as_ref().is_some_and(|id| id.name == SFC_MAIN)
+        }
+        Declaration::ClassDeclaration(class) => {
+            class.id.as_ref().is_some_and(|id| id.name == SFC_MAIN)
+        }
+        Declaration::TSEnumDeclaration(enumeration) => enumeration.id.name == SFC_MAIN,
+        Declaration::TSModuleDeclaration(module) => matches!(
+            &module.id,
+            oxc_ast::ast::TSModuleDeclarationName::Identifier(id) if id.name == SFC_MAIN
+        ),
+        Declaration::TSImportEqualsDeclaration(import) => import.id.name == SFC_MAIN,
+        _ => false,
+    }
 }
 
 /// Names a `export ...` statement introduces, whether through a declaration or

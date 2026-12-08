@@ -1,0 +1,16 @@
+---
+source: crates/vize_atelier_sfc/src/embedding/tests.rs
+expression: lowered.as_str()
+---
+import { openBlock as _openBlock, createBlock as _createBlock } from "vue";
+import { jsx as _jsx } from "@example/plugin-ui/jsx-runtime";
+const _sfc_main = {
+  __name: "anonymous",
+  setup(__props) {
+    const Message = () => /* @__PURE__ */ _jsx("p", { children: "hello" });
+    return (_ctx, _cache) => {
+      return _openBlock(), _createBlock(Message);
+    };
+  }
+};
+export default _sfc_main;
