@@ -129,8 +129,8 @@ pub fn create_bare_import_bases(root: &str, importer: Option<&str>) -> Vec<Strin
         push_unique(&mut candidates, base);
     }
     push_unique(&mut candidates, path_join_to_string(root, "package.json"));
-    push_pnpm_hoist_bases(&mut candidates, importer, false);
-    push_pnpm_hoist_bases(&mut candidates, Some(root), true);
+    push_isolated_hoist_bases(&mut candidates, importer, false);
+    push_isolated_hoist_bases(&mut candidates, Some(root), true);
     candidates
 }
 
@@ -250,7 +250,15 @@ fn path_join_to_string(base: &str, tail: &str) -> String {
     path_to_string(&Path::new(base).join(tail))
 }
 
-fn push_pnpm_hoist_bases(candidates: &mut Vec<String>, start: Option<&str>, is_directory: bool) {
+/// Isolated-linker stores whose `node_modules/<store>/node_modules` holds hoisted
+/// packages, checked in this order at each directory: pnpm, then Bun.
+const ISOLATED_HOIST_STORES: [&str; 2] = [".pnpm", ".bun"];
+
+fn push_isolated_hoist_bases(
+    candidates: &mut Vec<String>,
+    start: Option<&str>,
+    is_directory: bool,
+) {
     let Some(start) = start else {
         return;
     };
@@ -262,13 +270,16 @@ fn push_pnpm_hoist_bases(candidates: &mut Vec<String>, start: Option<&str>, is_d
     };
 
     loop {
-        let pnpm_hoist = dir.join("node_modules").join(".pnpm").join("node_modules");
-        if pnpm_hoist.exists() {
-            push_unique(candidates, path_to_string(&pnpm_hoist.join("package.json")));
-            break;
+        let mut found = false;
+        for store in ISOLATED_HOIST_STORES {
+            let hoist = dir.join("node_modules").join(store).join("node_modules");
+            if hoist.exists() {
+                push_unique(candidates, path_to_string(&hoist.join("package.json")));
+                found = true;
+            }
         }
 
-        if !dir.pop() {
+        if found || !dir.pop() {
             break;
         }
     }
@@ -337,6 +348,9 @@ fn lexical_normalize(path: &Path) -> PathBuf {
 
     normalized
 }
+
+#[cfg(test)]
+mod hoist_tests;
 
 #[cfg(test)]
 mod module_id_tests;
