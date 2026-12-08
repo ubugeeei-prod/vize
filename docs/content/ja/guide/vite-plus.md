@@ -72,6 +72,41 @@ TypeScript の設定は既存の `tsconfig.json` を使います。
 }
 ```
 
+### plugins から設定する
+
+Vite+ の `defineConfig` をそのまま使い、`plugins` に `vize()` を加える形でも設定できます。
+外側の呼び出しが Vite+ のままなので、Vite+ 1.5 以降の `vp run` はリテラルのタスクを
+設定の評価なしに読み取れます。
+
+```ts
+import { defineConfig } from "vite-plus";
+import { vize } from "@vizejs/vite-plugin/vite-plus";
+
+export default defineConfig({
+  lint: { rules: { "no-debugger": "error" }, ignorePatterns: ["dist/**"] },
+  fmt: { ignorePatterns: ["dist/**"] },
+  plugins: [
+    vize({
+      vue: { fmt: { singleQuote: true } },
+      lint: { locale: "ja" },
+    }),
+  ],
+  run: {
+    tasks: {
+      check: { command: "vize-vp-task check", cache: false },
+      lint: { command: "vize-vp-task lint", cache: false },
+      fmt: { command: "vize-vp-task fmt", cache: false },
+    },
+  },
+});
+```
+
+共有 Vue 設定はプラグインの `vue` に置きます。`compiler`・`typecheck`・`lint`・`fmt`・`pack` は
+それぞれのタスクのオプション（`withVue` 形式の `lint.vue` などに相当）で、`conflicts: false` で
+Oxlint の重複ルール無効化と Vue ファイルの Oxfmt 除外を止められます。ルートの `lint`・`fmt`・`pack` は
+Vite+ の設定のままで、プラグインが Vite+ の設定解決時に Vue 用の調整を合成します。
+ルートの `vue` キーとの併用や、プラグインの二重登録はエラーになります。
+
 ### 既存の設定を拡張する
 
 ```ts

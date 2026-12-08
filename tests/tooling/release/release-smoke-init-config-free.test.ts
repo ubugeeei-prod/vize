@@ -42,8 +42,8 @@ test("current initializer changes only the declared generated-plan capability", 
     assert.deepEqual(
       current.createdFiles,
       id === "vite-vue-js-checkjs"
-        ? ["tsconfig.json", ".vscode/extensions.json"]
-        : [".vscode/extensions.json"],
+        ? ["tsconfig.json", ".vscode/extensions.json", ".gitignore"]
+        : [".vscode/extensions.json", ".gitignore"],
     );
     assert.deepEqual(current.features, [
       "  lint      skipped    not selected",

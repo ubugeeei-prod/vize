@@ -123,7 +123,7 @@ export default {
   }
 }
 `);
-  assert.match(out, /const \{ t: \$t, d: \$d \} = useI18n\(\);/);
+  assert.match(out, /const \{ d: \$d, t: \$t \} = useI18n\(\);/);
   assert.equal(out.match(/useI18n\(\)/g)?.length, 1, "no duplicate useI18n() should be emitted");
 });
 

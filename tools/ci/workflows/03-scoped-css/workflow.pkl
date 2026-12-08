@@ -1,0 +1,84 @@
+import "../../lib/Actions.pkl" as ci
+
+name = "Benchmark - scoped CSS"
+on {
+  pull_request {
+    paths = List("crates/vize_atelier_sfc/src/style.rs", "crates/vize_atelier_sfc/src/style/**", "tools/benchmarks/src/scoped_css.rs", "tools/benchmarks/scripts/scoped-css-paired.ts", "tools/ci/workflows/03-scoped-css/**", ".github/workflows/03-scoped-css.yml")
+  }
+  workflow_dispatch {
+    inputs {
+      base {
+        description = "Exact base commit"
+        type = "string"
+        required = true
+      }
+      head {
+        description = "Exact head commit"
+        type = "string"
+        required = true
+      }
+    }
+  }
+}
+permissions { contents = "read" }
+concurrency {
+  group = "scoped-css-paired-${{ github.event.pull_request.number || github.run_id }}"
+  `cancel-in-progress` = true
+}
+env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true }
+jobs {
+  measure {
+    `runs-on` = ci.linux
+    `timeout-minutes` = 40
+    env {
+      BASE_SHA = "${{ github.event.pull_request.base.sha || inputs.base }}"
+      // The merge result includes the event base, so unrelated main changes
+      // cannot be attributed to the PR. Manual comparisons keep exact inputs.
+      HEAD_SHA = "${{ github.event_name == 'pull_request' && github.sha || inputs.head }}"
+    }
+    steps = new Listing {
+      new Dynamic {
+        uses = ci.checkout
+        with { `persist-credentials` = false }
+      }
+      new Dynamic {
+        uses = ci.setupNode
+        with {
+          `node-version-file` = "package.json"
+          `package-manager-cache` = false
+        }
+      }
+      ci.rust("1.100.0")
+      ci.command("Build authentic source consumers and separate allocation observers", "node tools/benchmarks/scripts/scoped-css-paired.ts prepare")
+      ci.command("Require equal full outputs, first-call and warm CPU pairs, allocation witnesses", "node tools/benchmarks/scripts/scoped-css-paired.ts measure")
+      new Dynamic {
+        name = "Retain every source identity, sample, observer and raw profile"
+        `if` = "always()"
+        uses = ci.uploadArtifact
+        with {
+          name = "scoped-css-paired-${{ github.run_id }}"
+          path = """
+            ${{ runner.temp }}/scoped-css/*.json
+            ${{ runner.temp }}/scoped-css/*.time
+            ${{ runner.temp }}/scoped-css/*.stdout
+            ${{ runner.temp }}/scoped-css/*.stderr
+            ${{ runner.temp }}/scoped-css/base/*.json
+            ${{ runner.temp }}/scoped-css/base/*.jsonl
+            ${{ runner.temp }}/scoped-css/base/*.stderr
+            ${{ runner.temp }}/scoped-css/base/Cargo.*
+            ${{ runner.temp }}/scoped-css/base/main.rs
+            ${{ runner.temp }}/scoped-css/base/scoped-css-*
+            ${{ runner.temp }}/scoped-css/head/*.json
+            ${{ runner.temp }}/scoped-css/head/*.jsonl
+            ${{ runner.temp }}/scoped-css/head/*.stderr
+            ${{ runner.temp }}/scoped-css/head/Cargo.*
+            ${{ runner.temp }}/scoped-css/head/main.rs
+            ${{ runner.temp }}/scoped-css/head/scoped-css-*
+            """
+          `if-no-files-found` = "error"
+          `retention-days` = 90
+        }
+      }
+    }
+  }
+}

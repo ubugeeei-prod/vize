@@ -40,7 +40,13 @@ pub(super) fn generate_expression_match(
         indent,
         |ts, mappings, scope, indent| {
             if matches!(scope.data(), ScopeData::VMatch(_)) {
-                super::node::generate_scope_contents(ts, mappings, ctx, scope, indent);
+                super::node::generate_scope_contents(
+                    ts,
+                    &mut ScopeMappings::new(mappings, diagnostics),
+                    ctx,
+                    scope,
+                    indent,
+                );
             } else {
                 super::closures::generate_scope_node(
                     ts,

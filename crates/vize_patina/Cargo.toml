@@ -60,7 +60,7 @@ oxc_ast_visit.workspace = true
 oxc_diagnostics.workspace = true
 # The miette that `oxc_diagnostics` renders with; its `Diagnostic` trait lets
 # the text report render a sourced diagnostic without building a `Report`.
-miette = { package = "oxc-miette", version = "=3.0.1" }
+miette = { package = "oxc-miette", version = "3.0.1" }
 oxc_ecmascript.workspace = true
 oxc_span.workspace = true
 oxc_syntax.workspace = true
@@ -96,6 +96,8 @@ rustix = { workspace = true, features = ["process"] }
 
 [dev-dependencies]
 insta.workspace = true
+# Tests assert Japanese and Chinese output; shipped builds load those catalogs at runtime.
+vize_carton = { workspace = true, features = ["embedded-locales"] }
 vize_glyph.workspace = true
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]

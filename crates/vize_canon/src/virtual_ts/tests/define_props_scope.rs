@@ -1,6 +1,7 @@
 use super::generate_virtual_ts_with_offsets;
 use vize_croquis::{Analyzer, AnalyzerOptions};
 
+mod emits_binding;
 mod imported_props;
 mod public_types;
 mod template_model_props;

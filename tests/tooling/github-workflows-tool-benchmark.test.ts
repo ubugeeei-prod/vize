@@ -38,14 +38,38 @@ test("tool benchmark workflow produces docs artifacts, PR comments, and conventi
   );
   assert.match(benchmarkJob, /vp run --workspace-root build:native/);
   // Mapper lanes need the locked hosts and Vue mapper, and the built vize package.
-  assert.match(benchmarkJob, /npm ci --prefix tools\/benchmarks\/typecheck-hosts --ignore-scripts/);
+  assert.match(
+    benchmarkJob,
+    /npm ci --prefix tools\/benchmarks\/typecheck-current-hosts --legacy-peer-deps --ignore-scripts/,
+  );
   assert.match(benchmarkJob, /vp run --workspace-root build:vite-plugin/);
   assert.match(benchmarkJob, /vp run --workspace-root build:nuxt-stack/);
   assert.match(
     benchmarkJob,
     /node tools\/benchmarks\/scripts\/generate\.mjs "\$VIZE_TOOL_BENCH_FILE_COUNT"/,
   );
-  assert.match(benchmarkJob, /node tools\/benchmarks\/scripts\/compare-tools\.mjs/);
+  // Only the harness process gets a larger heap (its in-process Vite builds);
+  // NODE_OPTIONS stays empty in the workload job so spawned tools keep defaults.
+  assert.match(
+    benchmarkJob,
+    /node --max-old-space-size=16384 tools\/benchmarks\/scripts\/compare-tools\.mjs/,
+  );
+  // The type check runs in its own matrix job; the merge job joins both halves
+  // before the comment and commit jobs read the single snapshot.
+  const parsed = parse(workflow);
+  assert.deepEqual(parsed.jobs["tool-benchmark"].strategy.matrix.part, ["tools", "typecheck"]);
+  assert.match(benchmarkJob, /typecheck-corpus\.ts "\$VIZE_TOOL_BENCH_CHECK_FILE_COUNT"/);
+  assert.match(benchmarkJob, /typecheck\) tasks=check ;;/);
+  assert.match(benchmarkJob, /grep -vx check/);
+  assert.match(
+    benchmarkJob,
+    /NODE_OPTIONS: \$\{\{ matrix\.part == 'typecheck' && '--max-old-space-size=65536'/,
+  );
+  const mergeJob = workflowJobBody(workflow, "tool-benchmark-merge");
+  assert.match(mergeJob, /merge-tool-benchmark-parts\.ts/);
+  assert.match(mergeJob, /name: tool-benchmark\n/);
+  assert.deepEqual(parsed.jobs["tool-benchmark-comment"].needs, ["tool-benchmark-merge"]);
+  assert.deepEqual(parsed.jobs["tool-benchmark-commit"].needs, ["tool-benchmark-merge"]);
   assert.match(benchmarkJob, /--nuxt-file-count "\$VIZE_TOOL_BENCH_NUXT_FILE_COUNT"/);
   assert.match(benchmarkJob, /--musea-file-count "\$VIZE_TOOL_BENCH_MUSEA_FILE_COUNT"/);
   assert.match(benchmarkJob, /--large-blocks "\$VIZE_TOOL_BENCH_LARGE_BLOCKS"/);
@@ -83,7 +107,7 @@ test("tool benchmark workflow produces docs artifacts, PR comments, and conventi
   // main runs publish artifacts without trying to push back.
   assert.match(
     commitJob,
-    /if:\s*\$\{\{\s*!cancelled\(\) && needs\.tool-benchmark\.result == 'success' && github\.event_name == 'workflow_dispatch' && inputs\.commit_results && startsWith\(github\.ref, 'refs\/heads\/'\) && github\.ref_name != 'main'\s*\}\}/,
+    /if:\s*\$\{\{\s*!cancelled\(\) && needs\.tool-benchmark-merge\.result == 'success' && github\.event_name == 'workflow_dispatch' && inputs\.commit_results && startsWith\(github\.ref, 'refs\/heads\/'\) && github\.ref_name != 'main'\s*\}\}/,
   );
   assert.match(commitJob, /contents:\s*write/);
   assert.match(
@@ -95,15 +119,16 @@ test("tool benchmark workflow produces docs artifacts, PR comments, and conventi
     (step: { name?: string }) => step.name === "Commit benchmark snapshot",
   );
   const expectedFiles = [
+    // Every generated chart: three charts in five locales, light and dark.
+    ...["overview", "typecheck", "vite-dev"].flatMap((chart) =>
+      ["en", "ja", "zh-CN", "fr", "pt-BR"].flatMap((locale) =>
+        ["light", "dark"].map((theme) => `docs/public/benchmarks/${chart}-${locale}-${theme}.svg`),
+      ),
+    ),
     "docs/content/benchmarks.md",
     "docs/content/index.md",
     ...["ja", "zh-CN", "fr", "pt-BR"].map((locale) => `docs/content/${locale}/index.md`),
     ...["ja", "zh-CN", "fr", "pt-BR"].map((locale) => `docs/content/${locale}/benchmarks.md`),
-    ...["en", "ja", "zh-CN", "fr", "pt-BR"].flatMap((locale) =>
-      ["", "-mobile"].map(
-        (suffix) => `docs/public/benchmarks/tool-comparison-${locale}${suffix}.svg`,
-      ),
-    ),
     ...["linux", "darwin", "win32"].flatMap((platform) => [
       `tools/benchmarks/results/portable-public-${platform}.json`,
       `tools/benchmarks/results/portable-public-${platform}/package-lock.json`,

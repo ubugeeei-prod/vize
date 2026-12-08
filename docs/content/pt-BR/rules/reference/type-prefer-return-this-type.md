@@ -11,7 +11,7 @@ Exigir `this` quando o método devolve apenas o tipo `this`.
 | --- | --- | --- | --- |
 | `warning` | `nuxt`, `opinionated` | Não | Nenhuma |
 
-Aplicável a: Informações de tipos em scripts e templates de SFCs Vue, para as construções mostradas abaixo.
+Aplicável a: Informações de tipos apenas em scripts e templates de SFCs Vue, para as construções mostradas abaixo; arquivos JavaScript/TypeScript independentes não são verificados, mesmo quando selecionados pelos padrões de lint.
 
 Esta regra lê informações de tipo do seu projeto TypeScript (`tsconfig.json`), por isso a configuração define `typeAware: true`. `typeAware` sozinho não ativa regras opcionais.
 

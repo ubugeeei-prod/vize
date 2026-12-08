@@ -1,0 +1,10 @@
+<script setup lang="ts">
+class Counter {
+  value = 0
+  increment(): void { this.value += 1 }
+}
+const counter = new Counter()
+const unbound = counter.increment
+defineExpose({ unbound })
+</script>
+<template><div /></template>

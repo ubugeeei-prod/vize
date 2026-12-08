@@ -18,6 +18,10 @@ import {
 } from "../differential/linter-native.ts";
 import { sha256 } from "../differential/harness.mjs";
 import {
+  ORIGINAL_INLINE_STYLE_WIRES,
+  expectedInlineStyleReason,
+} from "../differential/linter-inline-style-contract.ts";
+import {
   ORIGINAL_INPUT_LABEL_WIRES,
   expectedInputLabelReason,
 } from "../differential/linter-input-label-contract.ts";
@@ -63,6 +67,50 @@ void test("input-label native contract pins all six whole originals and rejects 
       };
       assert.throws(() => expectedInputLabelReason(changed, "--native-current-api"), key);
     }
+  }
+});
+
+void test("inline-style native contract pins both whole originals and its exact context refusal", () => {
+  const originals = JSON.parse(
+    fs.readFileSync(
+      path.join(root, "crates/vize_patina/tests/fixtures/lint-history/cases.json"),
+      "utf8",
+    ),
+  ).filter(
+    (wire: { rule: string; entry: string }) =>
+      wire.rule === "vue/no-inline-style" && wire.entry === "template",
+  );
+  assert.deepEqual(ORIGINAL_INLINE_STYLE_WIRES, originals);
+  for (const original of ORIGINAL_INLINE_STYLE_WIRES) {
+    const fixture = loaded.cases.find(
+      (fixture: { id: string }) => fixture.id === `linter/current-api/${original.id}`,
+    );
+    assert(fixture);
+    assert.deepEqual(JSON.parse(fixture.input.toString()), original);
+    const expected =
+      original.id === "h3-inline-style-dynamic-binding-5989"
+        ? null
+        : {
+            api: "--native-current-api",
+            entry: "template",
+            kind: "UnsupportedContext",
+            detail: "UnsupportedContext { span: Span { start: 0, end: 49 } }",
+          };
+    assert.deepEqual(expectedInlineStyleReason(original, "--native-current-api"), expected);
+    assert.deepEqual(expectedNativeReason(fixture), expected);
+    assert.throws(() => expectedInlineStyleReason(original, "--unprovided-native-api"));
+    assert.throws(() =>
+      expectedInlineStyleReason({ ...original, extra: true }, "--native-current-api"),
+    );
+    for (const [key, value] of Object.entries(original))
+      assert.throws(
+        () =>
+          expectedInlineStyleReason(
+            { ...original, [key]: typeof value === "number" ? value + 1 : `${value}EXTRA` },
+            "--native-current-api",
+          ),
+        key,
+      );
   }
 });
 
@@ -178,11 +226,11 @@ function baseline() {
       legacyMatches: loaded.cases.length,
       legacyFailures: 0,
       baselineDrift: 0,
-      nativeUnsupported: loaded.cases.length - 28,
+      nativeUnsupported: loaded.cases.length - 29,
       nativeFailures: 0,
-      nativeHandled: 28,
-      nativeEquivalent: 28,
-      pairedComparisons: 28,
+      nativeHandled: 29,
+      nativeEquivalent: 29,
+      pairedComparisons: 29,
     },
   };
 }
@@ -200,9 +248,9 @@ void test("shared acceptance counts only validated whole-product linter observat
   const acceptance = summarizeLinterAcceptance(loaded, baseline(), receipt);
   assert.deepEqual(acceptance.total, {
     planned: loaded.cases.length,
-    nativeHandled: 28,
-    nativeEquivalent: 28,
-    unsupported: loaded.cases.length - 28,
+    nativeHandled: 29,
+    nativeEquivalent: 29,
+    unsupported: loaded.cases.length - 29,
     legacyBacked: 0,
     unverified: 0,
   });
@@ -220,7 +268,21 @@ void test("whole native linter report rejects forged output, refusal, repeat and
     (row: any) => row.native.reason?.kind === "ApiUnavailable",
   );
   const entry = valid.rows.findIndex((row: any) => row.native.reason?.kind === "EntryUnavailable");
+  const inlineStyleHandled = valid.rows.findIndex(
+    (row: any) => row.id === "linter/current-api/h3-inline-style-dynamic-binding-5989",
+  );
+  const inlineStyleRefused = valid.rows.findIndex(
+    (row: any) => row.id === "linter/current-api/h3-inline-style-component-static-only-5989",
+  );
   const mutations = [
+    (r: any) =>
+      changePacket(r.rows[inlineStyleHandled], (packet) => {
+        packet.observation = packet.observation.replace("History.vue", "Foreign.vue");
+      }),
+    (r: any) =>
+      changePacket(r.rows[inlineStyleRefused], (packet) => {
+        packet.reason.detail = "UnsupportedContext { span: Span { start: 0, end: 48 } }";
+      }),
     (r: any) => r.rows[handled].native.attempts.pop(),
     (r: any) => r.rows[unprovided].native.attempts.pop(),
     (r: any) => {

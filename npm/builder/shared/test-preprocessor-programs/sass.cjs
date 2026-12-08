@@ -19,6 +19,10 @@ const run = (source, options = {}) => {
 exports.info = "dart-sass\t1.80.0";
 exports.compileString = run;
 exports.compileStringAsync = async (source, options) => run(source, options);
+exports.initCompiler = () => ({
+  compileString: (source, options) => run(source, options),
+  dispose() {},
+});
 exports.initAsyncCompiler = async () => ({
   compileStringAsync: async (source, options) => run(source, options),
   dispose() {},

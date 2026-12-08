@@ -7,6 +7,7 @@ import { taskConfigKey } from "./types.ts";
 import { loadConfig, resolveConfigExport } from "../config.ts";
 import { resolveVitePlus } from "./runtime.ts";
 import { relocateTaskConfig } from "./config-paths.ts";
+import { findPluginOptions, pluginTaskConfig } from "./plugin.ts";
 
 export type Execute = (command: string, args: string[], stdin?: string) => Promise<number>;
 
@@ -113,11 +114,7 @@ export async function runTask(argv: string[]): Promise<number> {
   const loaded = await withConfigMetadataResolution(() =>
     loadConfigFromFile({ command: "build", mode: "production" }),
   );
-  const metadata = (loaded?.config as ConfigWithVizeTasks | undefined)?.[taskConfigKey];
-  if (!metadata)
-    throw new Error(
-      "The current vite.config must use defineConfig from @vizejs/vite-plugin/vite-plus.",
-    );
+  const metadata = await taskMetadata(loaded?.config as ConfigWithVizeTasks | undefined);
   if (task === "editor:setup") {
     const env = { command: "build", mode: "production" } as const;
     const config =
@@ -130,6 +127,24 @@ export async function runTask(argv: string[]): Promise<number> {
   }
   const native = nativeBinary();
   return runTools(task as VizeTask, args, metadata, vp, native, execute);
+}
+
+/** Read task settings from the config wrapper or from the vize() plugin. */
+export async function taskMetadata(
+  config: ConfigWithVizeTasks | undefined,
+): Promise<VizeTaskConfig> {
+  const wrapped = config?.[taskConfigKey];
+  const plugin = await withConfigMetadataResolution(() => findPluginOptions(config?.plugins));
+  if (wrapped && plugin) {
+    throw new Error(
+      "Configure Vize once: use the vize() plugin or vitePlusConfig()/defineConfig() from @vizejs/vite-plugin/vite-plus, not both.",
+    );
+  }
+  if (wrapped) return wrapped;
+  if (plugin && config) return pluginTaskConfig(config, plugin);
+  throw new Error(
+    "The current vite.config must add vize() from @vizejs/vite-plugin/vite-plus to plugins, or use its vitePlusConfig() or defineConfig().",
+  );
 }
 
 export async function execute(command: string, args: string[], stdin?: string): Promise<number> {

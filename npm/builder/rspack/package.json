@@ -35,6 +35,16 @@
       "import": "./dist/index.mjs",
       "default": "./dist/index.mjs"
     },
+    "./rsbuild": {
+      "types": "./dist/rsbuild/index.d.mts",
+      "import": "./dist/rsbuild/index.mjs",
+      "default": "./dist/rsbuild/index.mjs"
+    },
+    "./rstack": {
+      "types": "./dist/rstack/index.d.mts",
+      "import": "./dist/rstack/index.mjs",
+      "default": "./dist/rstack/index.mjs"
+    },
     "./loader": {
       "types": "./dist/loader/index.d.mts",
       "import": "./dist/loader/index.mjs",
@@ -82,12 +92,17 @@
   },
   "devDependencies": {
     "@jridgewell/trace-mapping": "0.3.31",
+    "@rsbuild/core": "catalog:bundlers",
+    "@rslib/core": "catalog:bundlers",
     "@rspack/core": "catalog:bundlers",
+    "@rstest/core": "catalog:bundlers",
     "@tsdown/css": "catalog:content",
     "@types/node": "catalog:typescript",
     "@vizejs/builder-shared": "workspace:*",
     "css-loader": "7.1.5",
+    "happy-dom": "catalog:testing",
     "oxc-parser": "catalog:oxc",
+    "rstack": "catalog:bundlers",
     "tsdown": "catalog:vite-stack",
     "typescript": "catalog:typescript",
     "vite": "catalog:vite-stack",
@@ -95,7 +110,13 @@
     "vue": "catalog:vue-stable"
   },
   "peerDependencies": {
+    "@rsbuild/core": "^2.0.0",
     "@rspack/core": "^1.0.0 || ^2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@rsbuild/core": {
+      "optional": true
+    }
   },
   "engines": {
     "node": ">=22"

@@ -107,7 +107,7 @@ mod tests {
     fn exact_security_transition_preserves_both_complete_predecessors() {
         for entry in record()["files"].as_array().unwrap() {
             let path = entry["path"].as_str().unwrap();
-            let current = std::fs::read(support::repository().join(path)).unwrap();
+            let current = std::fs::read(support::dependency_owner(path)).unwrap();
             let previous = before_dompurify_security(path, &current).unwrap();
             assert_eq!(support::hash(&previous), entry["before"]["sha256"]);
             assert_eq!(
@@ -134,7 +134,7 @@ mod tests {
     fn changed_security_bindings_and_frozen_bytes_cannot_create_history() {
         for entry in record()["files"].as_array().unwrap() {
             let path = entry["path"].as_str().unwrap();
-            let current = std::fs::read(support::repository().join(path)).unwrap();
+            let current = std::fs::read(support::dependency_owner(path)).unwrap();
             let previous = before_dompurify_security(path, &current).unwrap();
             for (side, field) in [
                 ("before", "sha256"),

@@ -18,7 +18,11 @@ const labels: Record<string, string> = {
 };
 export const mismatchLabel = (locale = "en"): string => labels[locale] ?? labels.en!;
 
-export function mismatchCell(surface: MeasuredSurface, locale = "en"): string {
+export function mismatchCell(
+  surface: MeasuredSurface,
+  locale = "en",
+  vizeId: string | null = surface.vizeMaxId,
+): string {
   const count = (id: string | null) =>
     surface.variants.find((row) => row.id === id)?.correctness?.diagnosticCount ?? "?";
   const units: Record<string, string> = {
@@ -28,7 +32,7 @@ export function mismatchCell(surface: MeasuredSurface, locale = "en"): string {
     fr: "diagnostics",
     "pt-BR": "diagnósticos",
   };
-  return `${mismatchLabel(locale)} (${count(surface.baselineId)} vs ${count(surface.vizeMaxId)} ${units[locale] ?? units.en})`;
+  return `${mismatchLabel(locale)} (${count(surface.baselineId)} vs ${count(vizeId)} ${units[locale] ?? units.en})`;
 }
 
 export function diagnosticMismatchNote(surface: MeasuredSurface, locale = "en"): string {

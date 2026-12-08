@@ -146,6 +146,11 @@ pub(crate) fn run(args: BuildArgs) {
     let profiles: Mutex<Vec<FileProfile>> = Mutex::new(Vec::new());
 
     let compile_start = Instant::now();
+    // Every output is written after the last compile returns, so the sources
+    // hold still for the whole compile phase: let the compiles share one view
+    // of the imported type modules, reading and resolving each one once
+    // instead of once per SFC.
+    let type_resolution_batch = vize_atelier_sfc::begin_type_resolution_batch();
     let mut compile_settings = CompileFileSettings::resolve(&args, build_config);
     if !stats_only {
         compile_settings.preprocessed_styles =
@@ -206,6 +211,7 @@ pub(crate) fn run(args: BuildArgs) {
             })
             .collect()
     };
+    drop(type_resolution_batch);
     let compile_elapsed = compile_start.elapsed();
 
     let io_start = Instant::now();

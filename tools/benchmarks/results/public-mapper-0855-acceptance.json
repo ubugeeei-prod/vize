@@ -1,0 +1,561 @@
+{
+  "schema": "vize.publicMapperReleaseAcceptance.v1",
+  "date": "2026-12-07",
+  "scope": "Fresh Linux x64 public npm installations on Blacksmith. Fixed clean/broken/repaired fixture; full diagnostics and positions are compared, not a Vue feature-coverage percentage or throughput result.",
+  "families": [
+    {
+      "family": "beta",
+      "run": 47683700974,
+      "baselineRun": 47669689560,
+      "publicVersion": "0.855.0",
+      "baselineVersion": "0.854.0",
+      "current": {
+        "version": "0.855.0",
+        "archiveSha256": "b4d71066ab032d62145aa19542feb0547fb39bafa4a4e63a31c3c7b22bd4b658",
+        "harnessSha256": "d6b8d7462fb1af415127724072b72d319521b2725690894196c026c2137a3577",
+        "records": 15,
+        "packets": {
+          "clean/typescript": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "clean/tsrs020-default": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "clean/tsrs020-fast": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "clean/tsrs023-default": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "clean/tsrs023-fast": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "broken/typescript": {
+            "stdout": "src/App.vue(4,29): error TS2339: Property 'toUpperCase' does not exist on type 'number'.\nsrc/App.vue(7,62): error TS2551: Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?\n",
+            "stderr": "",
+            "diagnostics": [
+              {
+                "file": "src/App.vue",
+                "line": 4,
+                "column": 29,
+                "code": 2339,
+                "message": "Property 'toUpperCase' does not exist on type 'number'."
+              },
+              {
+                "file": "src/App.vue",
+                "line": 7,
+                "column": 62,
+                "code": 2551,
+                "message": "Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?"
+              }
+            ]
+          },
+          "broken/tsrs020-default": {
+            "stdout": "src/App.vue(4,29): error TS2339: Property 'toUpperCase' does not exist on type 'number'.\nsrc/App.vue(7,62): error TS2551: Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?\n",
+            "stderr": "",
+            "diagnostics": [
+              {
+                "file": "src/App.vue",
+                "line": 4,
+                "column": 29,
+                "code": 2339,
+                "message": "Property 'toUpperCase' does not exist on type 'number'."
+              },
+              {
+                "file": "src/App.vue",
+                "line": 7,
+                "column": 62,
+                "code": 2551,
+                "message": "Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?"
+              }
+            ]
+          },
+          "broken/tsrs020-fast": {
+            "stdout": "src/App.vue(4,29): error TS2339: Property 'toUpperCase' does not exist on type 'number'.\nsrc/App.vue(7,62): error TS2551: Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?\n",
+            "stderr": "",
+            "diagnostics": [
+              {
+                "file": "src/App.vue",
+                "line": 4,
+                "column": 29,
+                "code": 2339,
+                "message": "Property 'toUpperCase' does not exist on type 'number'."
+              },
+              {
+                "file": "src/App.vue",
+                "line": 7,
+                "column": 62,
+                "code": 2551,
+                "message": "Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?"
+              }
+            ]
+          },
+          "broken/tsrs023-default": {
+            "stdout": "src/App.vue(4,29): error TS2339: Property 'toUpperCase' does not exist on type 'number'.\nsrc/App.vue(7,62): error TS2551: Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?\n",
+            "stderr": "",
+            "diagnostics": [
+              {
+                "file": "src/App.vue",
+                "line": 4,
+                "column": 29,
+                "code": 2339,
+                "message": "Property 'toUpperCase' does not exist on type 'number'."
+              },
+              {
+                "file": "src/App.vue",
+                "line": 7,
+                "column": 62,
+                "code": 2551,
+                "message": "Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?"
+              }
+            ]
+          },
+          "broken/tsrs023-fast": {
+            "stdout": "src/App.vue(4,29): error TS2339: Property 'toUpperCase' does not exist on type 'number'.\nsrc/App.vue(7,62): error TS2551: Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?\n",
+            "stderr": "",
+            "diagnostics": [
+              {
+                "file": "src/App.vue",
+                "line": 4,
+                "column": 29,
+                "code": 2339,
+                "message": "Property 'toUpperCase' does not exist on type 'number'."
+              },
+              {
+                "file": "src/App.vue",
+                "line": 7,
+                "column": 62,
+                "code": 2551,
+                "message": "Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?"
+              }
+            ]
+          },
+          "repaired/typescript": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "repaired/tsrs020-default": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "repaired/tsrs020-fast": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "repaired/tsrs023-default": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "repaired/tsrs023-fast": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          }
+        },
+        "allRawPacketsReparsed": true,
+        "publicLockIntegrityVerified": true
+      },
+      "baseline": {
+        "version": "0.854.0",
+        "archiveSha256": "5509ff8a5a8ce81c391966fca57dab17a1b7c9c3aae0c205bce7197c9b76b7bf",
+        "harnessSha256": "d6b8d7462fb1af415127724072b72d319521b2725690894196c026c2137a3577",
+        "records": 15,
+        "packets": {
+          "clean/typescript": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "clean/tsrs020-default": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "clean/tsrs020-fast": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "clean/tsrs023-default": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "clean/tsrs023-fast": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "broken/typescript": {
+            "stdout": "src/App.vue(4,29): error TS2339: Property 'toUpperCase' does not exist on type 'number'.\nsrc/App.vue(7,62): error TS2551: Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?\n",
+            "stderr": "",
+            "diagnostics": [
+              {
+                "file": "src/App.vue",
+                "line": 4,
+                "column": 29,
+                "code": 2339,
+                "message": "Property 'toUpperCase' does not exist on type 'number'."
+              },
+              {
+                "file": "src/App.vue",
+                "line": 7,
+                "column": 62,
+                "code": 2551,
+                "message": "Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?"
+              }
+            ]
+          },
+          "broken/tsrs020-default": {
+            "stdout": "src/App.vue(4,29): error TS2339: Property 'toUpperCase' does not exist on type 'number'.\nsrc/App.vue(7,62): error TS2551: Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?\n",
+            "stderr": "",
+            "diagnostics": [
+              {
+                "file": "src/App.vue",
+                "line": 4,
+                "column": 29,
+                "code": 2339,
+                "message": "Property 'toUpperCase' does not exist on type 'number'."
+              },
+              {
+                "file": "src/App.vue",
+                "line": 7,
+                "column": 62,
+                "code": 2551,
+                "message": "Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?"
+              }
+            ]
+          },
+          "broken/tsrs020-fast": {
+            "stdout": "src/App.vue(4,29): error TS2339: Property 'toUpperCase' does not exist on type 'number'.\nsrc/App.vue(7,62): error TS2551: Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?\n",
+            "stderr": "",
+            "diagnostics": [
+              {
+                "file": "src/App.vue",
+                "line": 4,
+                "column": 29,
+                "code": 2339,
+                "message": "Property 'toUpperCase' does not exist on type 'number'."
+              },
+              {
+                "file": "src/App.vue",
+                "line": 7,
+                "column": 62,
+                "code": 2551,
+                "message": "Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?"
+              }
+            ]
+          },
+          "broken/tsrs023-default": {
+            "stdout": "src/App.vue(4,29): error TS2339: Property 'toUpperCase' does not exist on type 'number'.\nsrc/App.vue(7,62): error TS2551: Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?\n",
+            "stderr": "",
+            "diagnostics": [
+              {
+                "file": "src/App.vue",
+                "line": 4,
+                "column": 29,
+                "code": 2339,
+                "message": "Property 'toUpperCase' does not exist on type 'number'."
+              },
+              {
+                "file": "src/App.vue",
+                "line": 7,
+                "column": 62,
+                "code": 2551,
+                "message": "Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?"
+              }
+            ]
+          },
+          "broken/tsrs023-fast": {
+            "stdout": "src/App.vue(4,29): error TS2339: Property 'toUpperCase' does not exist on type 'number'.\nsrc/App.vue(7,62): error TS2551: Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?\n",
+            "stderr": "",
+            "diagnostics": [
+              {
+                "file": "src/App.vue",
+                "line": 4,
+                "column": 29,
+                "code": 2339,
+                "message": "Property 'toUpperCase' does not exist on type 'number'."
+              },
+              {
+                "file": "src/App.vue",
+                "line": 7,
+                "column": 62,
+                "code": 2551,
+                "message": "Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?"
+              }
+            ]
+          },
+          "repaired/typescript": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "repaired/tsrs020-default": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "repaired/tsrs020-fast": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "repaired/tsrs023-default": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "repaired/tsrs023-fast": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          }
+        },
+        "allRawPacketsReparsed": true,
+        "publicLockIntegrityVerified": true
+      },
+      "allCrossVersionRawPacketsIdentical": true
+    },
+    {
+      "family": "rc",
+      "run": 47683720633,
+      "baselineRun": 47673342511,
+      "publicVersion": "0.855.0",
+      "baselineVersion": "0.854.0",
+      "current": {
+        "version": "0.855.0",
+        "archiveSha256": "d679101bc8beac5726e4dd07ca41b4ae7ed2b48574d99b1500950b91f6c07763",
+        "harnessSha256": "df5ec1a3c7349b1b76867c93bd7ccb8b8e4121c551b94f63557fafa1a27c9171",
+        "records": 9,
+        "packets": {
+          "clean/typescript": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "clean/tsrs-rc-default": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "clean/tsrs-rc-fast": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "broken/typescript": {
+            "stdout": "src/App.vue(4,29): error TS2339: Property 'toUpperCase' does not exist on type 'number'.\nsrc/App.vue(7,62): error TS2551: Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?\n",
+            "stderr": "",
+            "diagnostics": [
+              {
+                "file": "src/App.vue",
+                "line": 4,
+                "column": 29,
+                "code": 2339,
+                "message": "Property 'toUpperCase' does not exist on type 'number'."
+              },
+              {
+                "file": "src/App.vue",
+                "line": 7,
+                "column": 62,
+                "code": 2551,
+                "message": "Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?"
+              }
+            ]
+          },
+          "broken/tsrs-rc-default": {
+            "stdout": "src/App.vue(4,29): error TS2339: Property 'toUpperCase' does not exist on type 'number'.\nsrc/App.vue(7,62): error TS2551: Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?\n",
+            "stderr": "",
+            "diagnostics": [
+              {
+                "file": "src/App.vue",
+                "line": 4,
+                "column": 29,
+                "code": 2339,
+                "message": "Property 'toUpperCase' does not exist on type 'number'."
+              },
+              {
+                "file": "src/App.vue",
+                "line": 7,
+                "column": 62,
+                "code": 2551,
+                "message": "Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?"
+              }
+            ]
+          },
+          "broken/tsrs-rc-fast": {
+            "stdout": "src/App.vue(4,29): error TS2339: Property 'toUpperCase' does not exist on type 'number'.\nsrc/App.vue(7,62): error TS2551: Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?\n",
+            "stderr": "",
+            "diagnostics": [
+              {
+                "file": "src/App.vue",
+                "line": 4,
+                "column": 29,
+                "code": 2339,
+                "message": "Property 'toUpperCase' does not exist on type 'number'."
+              },
+              {
+                "file": "src/App.vue",
+                "line": 7,
+                "column": 62,
+                "code": 2551,
+                "message": "Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?"
+              }
+            ]
+          },
+          "repaired/typescript": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "repaired/tsrs-rc-default": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "repaired/tsrs-rc-fast": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          }
+        },
+        "allRawPacketsReparsed": true,
+        "publicLockIntegrityVerified": true
+      },
+      "baseline": {
+        "version": "0.854.0",
+        "archiveSha256": "615c4d2a05525937a3d4ca7276e0d239d50f743842e2952c2d434ed44716e7b5",
+        "harnessSha256": "df5ec1a3c7349b1b76867c93bd7ccb8b8e4121c551b94f63557fafa1a27c9171",
+        "records": 9,
+        "packets": {
+          "clean/typescript": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "clean/tsrs-rc-default": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "clean/tsrs-rc-fast": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "broken/typescript": {
+            "stdout": "src/App.vue(4,29): error TS2339: Property 'toUpperCase' does not exist on type 'number'.\nsrc/App.vue(7,62): error TS2551: Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?\n",
+            "stderr": "",
+            "diagnostics": [
+              {
+                "file": "src/App.vue",
+                "line": 4,
+                "column": 29,
+                "code": 2339,
+                "message": "Property 'toUpperCase' does not exist on type 'number'."
+              },
+              {
+                "file": "src/App.vue",
+                "line": 7,
+                "column": 62,
+                "code": 2551,
+                "message": "Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?"
+              }
+            ]
+          },
+          "broken/tsrs-rc-default": {
+            "stdout": "src/App.vue(4,29): error TS2339: Property 'toUpperCase' does not exist on type 'number'.\nsrc/App.vue(7,62): error TS2551: Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?\n",
+            "stderr": "",
+            "diagnostics": [
+              {
+                "file": "src/App.vue",
+                "line": 4,
+                "column": 29,
+                "code": 2339,
+                "message": "Property 'toUpperCase' does not exist on type 'number'."
+              },
+              {
+                "file": "src/App.vue",
+                "line": 7,
+                "column": 62,
+                "code": 2551,
+                "message": "Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?"
+              }
+            ]
+          },
+          "broken/tsrs-rc-fast": {
+            "stdout": "src/App.vue(4,29): error TS2339: Property 'toUpperCase' does not exist on type 'number'.\nsrc/App.vue(7,62): error TS2551: Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?\n",
+            "stderr": "",
+            "diagnostics": [
+              {
+                "file": "src/App.vue",
+                "line": 4,
+                "column": 29,
+                "code": 2339,
+                "message": "Property 'toUpperCase' does not exist on type 'number'."
+              },
+              {
+                "file": "src/App.vue",
+                "line": 7,
+                "column": 62,
+                "code": 2551,
+                "message": "Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?"
+              }
+            ]
+          },
+          "repaired/typescript": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "repaired/tsrs-rc-default": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          },
+          "repaired/tsrs-rc-fast": {
+            "stdout": "",
+            "stderr": "",
+            "diagnostics": []
+          }
+        },
+        "allRawPacketsReparsed": true,
+        "publicLockIntegrityVerified": true
+      },
+      "allCrossVersionRawPacketsIdentical": true
+    }
+  ],
+  "variants": {
+    "beta": [
+      "TypeScript 7.1.0-beta",
+      "tsrs 0.20.1-ts7.1.0-beta default",
+      "tsrs 0.20.1-ts7.1.0-beta --fast",
+      "tsrs 0.23.0-ts7.1.0-beta default",
+      "tsrs 0.23.0-ts7.1.0-beta --fast"
+    ],
+    "rc": ["TypeScript 7.1.1-rc", "tsrs 7.1.0-rc.1 default", "tsrs 7.1.0-rc.1 --fast"]
+  },
+  "vue": {
+    "beta": "3.5.44",
+    "rc": "3.6.0-beta.10"
+  },
+  "stages": ["clean", "broken", "repaired"],
+  "plantedCodes": [2339, 2551],
+  "publicPackageLockIntegrityVerified": true,
+  "withinStageAndCrossVersionPacketIdentityVerified": true
+}

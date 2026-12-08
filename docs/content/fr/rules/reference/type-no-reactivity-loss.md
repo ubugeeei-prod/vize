@@ -11,7 +11,7 @@ Interdire les instantanés ordinaires de valeurs réactives lors des affectation
 | --- | --- | --- | --- |
 | `warning` | `nuxt`, `opinionated` | Non | Aucune |
 
-Champ d’application : Informations de type dans les scripts et templates des SFC Vue, pour les constructions présentées ci-dessous.
+Champ d’application : Informations de type dans les scripts et templates des SFC Vue et les fichiers TypeScript autonomes (.ts, .mts, .cts, .tsx) ; les fichiers de déclaration et JavaScript autonomes ne sont pas vérifiés.
 
 Cette règle lit les informations de type de votre projet TypeScript (`tsconfig.json`) ; la configuration définit donc `typeAware: true`. `typeAware` seul n’active pas les règles à activer explicitement.
 

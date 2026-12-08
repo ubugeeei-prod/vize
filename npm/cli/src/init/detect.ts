@@ -9,6 +9,7 @@ import {
   VIZE_CONFIG_FILES,
 } from "../setup/config.js";
 import { packageSubdirectoryMessage } from "./package-root.js";
+import { detectWorkspace, hasVueSources, type WorkspaceLayout } from "./workspace.js";
 
 export const NUXT_CONFIG_FILES = [
   "nuxt.config.ts",
@@ -54,6 +55,19 @@ export interface ProjectDetection {
   readonly dependencies: ReadonlySet<string>;
   readonly scripts: Readonly<Record<string, string>>;
   readonly vscodeRecommendsVize: boolean;
+  /** Workspace, Turborepo and repository roots around the package. */
+  readonly workspace: WorkspaceLayout;
+  /** The package is a Vue app itself: a Vite/Nuxt config or `.vue` sources of its own. */
+  readonly vueApp: boolean;
+}
+
+/**
+ * A workspace root that is not itself a Vue app. `init` configures the shared
+ * pieces there (Turborepo, editor, `.gitignore`) and leaves the app features to
+ * each package.
+ */
+export function isBareWorkspaceRoot(detection: ProjectDetection): boolean {
+  return detection.workspace.isWorkspaceRoot && !detection.vueApp;
 }
 
 /**
@@ -160,11 +174,12 @@ export function detectProject(root: string): ProjectDetection {
   );
   const viteSource = viteConfigs.length === 1 ? readFile(root, viteConfigs[0]!) : null;
   const nuxtSource = nuxtConfig === null ? null : readFile(root, nuxtConfig);
+  const framework = detectFramework(nuxtConfig, viteConfigs, dependencies);
 
   return {
     root,
     packageManager: detectPackageManager(root),
-    framework: detectFramework(nuxtConfig, viteConfigs, dependencies),
+    framework,
     nuxtConfig,
     nuxtMajor: declaredNuxtMajor(packageJson),
     viteConfigs,
@@ -179,6 +194,8 @@ export function detectProject(root: string): ProjectDetection {
     dependencies,
     scripts,
     vscodeRecommendsVize: detectVscodeRecommendation(root),
+    workspace: detectWorkspace(root),
+    vueApp: framework !== "none" || hasVueSources(root),
   };
 }
 

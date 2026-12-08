@@ -5,9 +5,11 @@ import type { PortableSnapshot } from "../../tools/benchmarks/scripts/benchmark-
 import { mismatchCell } from "../../tools/benchmarks/scripts/benchmark-comparability.ts";
 import {
   comparison,
+  pairMismatch,
   showcasePage,
-  showcaseChart,
+  showcasePair,
 } from "../../tools/benchmarks/scripts/benchmark-showcase.ts";
+import { chartPath } from "../../tools/benchmarks/scripts/benchmark-charts.ts";
 import {
   SHOWCASE_LOCALES,
   type ShowcaseLocale,
@@ -34,18 +36,27 @@ test("every locale publishes every measured workload and its exact source identi
   for (const locale of Object.keys(SHOWCASE_LOCALES) as ShowcaseLocale[]) {
     const page = showcasePage(data, portable, locale);
     for (const surface of data.surfaces) {
-      assert.ok(page.includes(`| ${surfaceLabel(surface, locale)} |`), `${locale}/${surface.id}`);
+      assert.ok(page.includes(`| ${surfaceLabel(surface, locale)}`), `${locale}/${surface.id}`);
     }
     assert.ok(page.includes(data.commit.sha));
     assert.ok(page.includes(data.commit.runUrl));
     assert.ok(page.includes(data.versions.vize));
     assert.ok(page.includes(SHOWCASE_LOCALES[locale].scope));
     const check = data.surfaces.find((surface: { id: string }) => surface.id === "check");
-    assert.ok(page.includes(mismatchCell(check, locale)));
-    const chart = showcaseChart(data, locale);
-    assert.ok(chart.includes('role="img"'));
-    assert.ok(chart.includes(SHOWCASE_LOCALES[locale].chart));
-    assert.ok(page.indexOf(SHOWCASE_LOCALES[locale].chart) < page.indexOf("<picture"));
+    assert.ok(
+      page.includes(
+        pairMismatch(check)
+          ? mismatchCell(check, locale, showcasePair(check).vize?.id ?? null)
+          : comparison(showcasePair(check).ratio, locale),
+      ),
+    );
+    for (const name of ["overview", "typecheck", "vite-dev"])
+      for (const theme of ["light", "dark"] as const)
+        assert.ok(
+          page.includes(chartPath(name, locale, theme).replace(/^docs\/public/u, "")),
+          `${locale}/${name}-${theme}`,
+        );
+    assert.doesNotMatch(page, /<picture/u);
     for (const result of portable) {
       const section = page
         .split(

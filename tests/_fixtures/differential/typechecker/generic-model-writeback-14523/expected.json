@@ -1,0 +1,20 @@
+{
+  "base": [],
+  "no-default": [],
+  "widened": [
+    {
+      "file": "src/App.vue",
+      "line": 9,
+      "column": 18,
+      "code": 2322
+    }
+  ],
+  "no-default-widened": [
+    {
+      "file": "src/App.vue",
+      "line": 9,
+      "column": 18,
+      "code": 2322
+    }
+  ]
+}

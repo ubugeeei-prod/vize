@@ -153,6 +153,13 @@ export interface VizeLoaderOptions {
    * true=built-in tags, false=disabled, object=custom map. @default true
    */
   transformAssetUrls?: boolean | Record<string, string[]>;
+
+  /**
+   * Emit inline style requests as `App.vue.<lang>?vue&type=style...!=!./App.vue?vue&type=style...`
+   * so the bundler's own `.css`/`.scss`/`.less` rules handle each style block.
+   * `pluginVize` from `@vizejs/rspack-plugin/rsbuild` enables this. @default false
+   */
+  inlineMatchResource?: boolean;
 }
 
 /** Options accepted by the SFC loader. JSX compilation uses a separate loader. */

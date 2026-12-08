@@ -1,0 +1,5 @@
+export type Named = { name: string };
+
+export function sortByName<T extends Named>(items: T[], sortBy: string[]): T[] {
+  return sortBy[0] === "name" ? [...items].sort((a, b) => a.name.localeCompare(b.name)) : items;
+}

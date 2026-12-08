@@ -10,11 +10,8 @@ pub(crate) fn find_bytes(haystack: &[u8], needle: &[u8]) -> Option<usize> {
     haystack.windows(needle.len()).position(|w| w == needle)
 }
 
-/// Check if a byte is a valid tag name character.
-#[inline(always)]
-pub(crate) fn is_tag_name_char(b: u8) -> bool {
-    matches!(b, b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'_' | b':' | b'.')
-}
+#[cfg(test)]
+pub(crate) use vize_l1::markup::htmlish::lex::formatting::is_tag_name_char;
 
 /// The byte at `index`, or NUL past the end: NUL matches none of the
 /// delimiters or character classes the template scanners test for.

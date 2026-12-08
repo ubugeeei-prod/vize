@@ -81,7 +81,7 @@ pub fn observe() -> Result<Vec<Value>, Box<dyn std::error::Error>> {
                 },
                 ..SfcParseOptions::default()
             };
-            let options = match index {
+            let mut options = match index {
                 0 => SfcCompileOptions {
                     script: ScriptCompileOptions {
                         is_ts: true,
@@ -122,6 +122,8 @@ pub fn observe() -> Result<Vec<Value>, Box<dyn std::error::Error>> {
                 },
                 _ => SfcCompileOptions::default(),
             };
+            // Historical packets pin False explicitly; current defaults have separate controls.
+            options.script.props_destructure = vize_atelier_sfc::PropsDestructure::False;
             let output_mode = if index == 0 || index == 2 || index == 6 {
                 SfcScriptOutputMode::SeparateTemplate
             } else {

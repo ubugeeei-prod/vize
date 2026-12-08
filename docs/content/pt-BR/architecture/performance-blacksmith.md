@@ -10,32 +10,28 @@ Um único artefato versionado alimenta o README e todos os idiomas. A quantidade
 
 | Ambiente                                 | Data                     | Medições | Aquecimentos |
 | ---------------------------------------- | ------------------------ | -------- | ------------ |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-02T06:51:16.091Z | 3        | 1            |
+| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-07T11:12:50.137Z | 5        | 1            |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/46826004440) · [70da12bb7dab](https://github.com/ubugeeei-prod/vize/commit/70da12bb7dab271730fe5bc73c29bcc37d0edbc7) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47804899213) · [f69a5d5a14e2](https://github.com/ubugeeei-prod/vize/commit/f69a5d5a14e232e424ed53f7dfe470403a3ccbda) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
-| Medição                                                            | Arquivos | Ferramenta comparada   | Mediana comparada | Vize 1T | Vize max | Razão                                                           |
-| ------------------------------------------------------------------ | -------- | ---------------------- | ----------------- | ------- | -------- | --------------------------------------------------------------- |
-| Compilação SFC                                                     | 15,000   | @vue/compiler-sfc (1T) | 15.78s            | 3.22s   | 340.4ms  | **46.3x**                                                       |
-| Compilação de SFC grande                                           | 1        | @vue/compiler-sfc (1T) | 173.8ms           | 34.0ms  | 31.4ms   | **5.5x**                                                        |
-| Tipos em SFC grande                                                | 1        | vue-tsc                | 2.75s             | 422.6ms | 429.1ms  | **6.4x**                                                        |
-| Lint                                                               | 15,000   | eslint-plugin-vue (1T) | 96.52s            | 6.17s   | 440.9ms  | **218.9x**                                                      |
-| Formatação                                                         | 15,000   | Prettier CLI           | 140.11s           | 3.94s   | 1.05s    | **133.7x**                                                      |
-| Verificação de tipos                                               | 500      | vue-tsc                | 7.20s             | 626.6ms | 498.5ms  | Diagnósticos diferentes; sem comparação (450 vs 0 diagnósticos) |
-| Build Vite                                                         | 1,000    | @vitejs/plugin-vue     | 1.27s             | n/a     | 473.3ms  | **2.7x**                                                        |
-| Vite dev: início do servidor                                       | 1,000    | @vitejs/plugin-vue     | 115.4ms           | n/a     | 101.6ms  | **1.1x**                                                        |
-| Vite dev: primeiro carregamento, client                            | 1,000    | @vitejs/plugin-vue     | 879.4ms           | n/a     | 438.2ms  | **2.0x**                                                        |
-| Vite dev: primeiro carregamento, ssr                               | 1,000    | @vitejs/plugin-vue     | 619.1ms           | n/a     | 317.4ms  | **2.0x**                                                        |
-| Vite dev: edição de componente, hooks de hot update                | 1,000    | @vitejs/plugin-vue     | 6.5ms             | n/a     | 33.3ms   | **0.20x**                                                       |
-| Vite dev: componente editado servido de novo, client + ssr         | 1,000    | @vitejs/plugin-vue     | 4.3ms             | n/a     | 2.7ms    | **1.6x**                                                        |
-| Vite dev: edição do tipo compartilhado, hooks de hot update        | 1,000    | @vitejs/plugin-vue     | 3.5ms             | n/a     | 26.0ms   | **0.14x**                                                       |
-| Vite dev: tipo compartilhado editado servido de novo, client + ssr | 1,000    | @vitejs/plugin-vue     | 977.7ms           | n/a     | 444.9ms  | **2.2x**                                                        |
-| Build Nuxt                                                         | 500      | Nuxt default compiler  | 3.54s             | n/a     | 3.11s    | **1.1x**                                                        |
-| Musea                                                              | 240      | n/a                    | n/a               | n/a     | 119.8ms  | n/a                                                             |
-
-**Type check: Diagnósticos diferentes; sem comparação.** Os valores indicam diagnósticos / código de saída. Os tempos são preservados sem razão de velocidade ou classificação, pois os diagnósticos diferem até no mesmo mecanismo. Os testes com erros injetados não demonstram verificação equivalente.
-
-vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+check): 450 / 1; Vize check (1T): 0 / 0; Vize check (max): 0 / 0; Vize check (--checkers 4): 0 / 0; Vize check (--checkers 8): 0 / 0; Vize check (--checkers 16): 0 / 0; Vize check (--checkers 32): 0 / 0; tsc + Vize mapper: 0 / 0; tsc + Vize mapper (--checkers 4): 0 / 0; tsc + Vize mapper (--checkers 8): 0 / 0; tsc + Vize mapper (--checkers 16): 0 / 0; tsc + Vize mapper (--checkers 32): 0 / 0; tsc + Vue mapper: 450 / 2; tsc + Vue mapper (--checkers 4): 450 / 2; tsc + Vue mapper (--checkers 8): 450 / 2; tsc + Vue mapper (--checkers 16): 450 / 2; tsc + Vue mapper (--checkers 32): 450 / 2; tsrs + Vize mapper: 0 / 0; tsrs + Vize mapper (--fast): 0 / 0; tsrs + Vue mapper: 450 / 2; tsrs + Vue mapper (--fast): 450 / 2.
+| Medição                                                            | Arquivos | Ferramenta comparada   | Mediana comparada | Vize 1T | Vize max | Razão      |
+| ------------------------------------------------------------------ | -------- | ---------------------- | ----------------- | ------- | -------- | ---------- |
+| Compilação SFC                                                     | 15,000   | @vue/compiler-sfc (1T) | 15.87s            | 3.30s   | 350.1ms  | **45.3x**  |
+| Compilação de SFC grande                                           | 1        | @vue/compiler-sfc (1T) | 172.3ms           | 33.5ms  | 31.3ms   | **5.5x**   |
+| Tipos em SFC grande                                                | 1        | vue-tsc                | 2.83s             | 426.0ms | 424.1ms  | **6.7x**   |
+| Lint                                                               | 15,000   | eslint-plugin-vue (1T) | 94.53s            | 6.19s   | 432.1ms  | **218.8x** |
+| Formatação                                                         | 15,000   | Prettier CLI           | 142.99s           | 4.04s   | 1.10s    | **130.2x** |
+| Verificação de tipos                                               | 15,000   | vue-tsc                | 259.76s           | 12.56s  | 7.26s    | **35.8x**  |
+| Build Vite                                                         | 5,000    | @vitejs/plugin-vue     | 6.79s             | n/a     | 3.16s    | **2.1x**   |
+| Vite dev: início do servidor                                       | 1,000    | @vitejs/plugin-vue     | 98.9ms            | n/a     | 110.8ms  | **0.89x**  |
+| Vite dev: primeiro carregamento, client                            | 1,000    | @vitejs/plugin-vue     | 893.4ms           | n/a     | 466.4ms  | **1.9x**   |
+| Vite dev: primeiro carregamento, ssr                               | 1,000    | @vitejs/plugin-vue     | 609.6ms           | n/a     | 317.7ms  | **1.9x**   |
+| Vite dev: edição de componente, hooks de hot update                | 1,000    | @vitejs/plugin-vue     | 6.3ms             | n/a     | 24.3ms   | **0.26x**  |
+| Vite dev: componente editado servido de novo, client + ssr         | 1,000    | @vitejs/plugin-vue     | 4.1ms             | n/a     | 2.4ms    | **1.7x**   |
+| Vite dev: edição do tipo compartilhado, hooks de hot update        | 1,000    | @vitejs/plugin-vue     | 3.5ms             | n/a     | 25.5ms   | **0.14x**  |
+| Vite dev: tipo compartilhado editado servido de novo, client + ssr | 1,000    | @vitejs/plugin-vue     | 997.6ms           | n/a     | 447.2ms  | **2.2x**   |
+| Build Nuxt                                                         | 2,000    | Nuxt default compiler  | 7.80s             | n/a     | 6.75s    | **1.2x**   |
+| Musea                                                              | 240      | n/a                    | n/a               | n/a     | 110.9ms  | n/a        |
 
 As razões da verificação de tipos comparam Vize e vue-tsc, o verificador que os projetos Vue usam hoje. O vue-tsc executa o compilador TypeScript em JavaScript enquanto o Vize executa o tsgo nativo, portanto a razão cobre toda a cadeia de ferramentas e não apenas a camada Vue; as tabelas por classe de motor do instantâneo completo classificam ferramentas do mesmo motor entre si para isolar essa camada. Cada execução cronometrada valida o trabalho de diagnóstico, mas a cobertura varia entre ferramentas. Essas razões não demonstram precisão equivalente nem uma melhoria sobre uma versão anterior do Vize. Comparadores rejeitados não recebem tempo publicado nem classificação.
 
@@ -44,21 +40,21 @@ As razões da verificação de tipos comparam Vize e vue-tsc, o verificador que 
 <details class="benchmark-provenance">
 <summary>Versões das ferramentas e checksums</summary>
 
-| Ferramenta               | Versão                                                                                        | SHA-256 do binário                                                            |
-| ------------------------ | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Vize                     | <code>vize 0.474.0-dev</code>                                                                 | <code>49dfbcda9705f9ae9d07641465a7643b9de0c509e5984d1e1c72aa4aa30d9344</code> |
-| tsgo                     | <code>Version 7.0.2</code>                                                                    | <code>4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4</code> |
-| vue-tsc                  | <code>Version 6.0.3</code>                                                                    | <code>7f45490a56e078689e0b4ff8879f109c26c41964fe4ec25850dc2e78acc84e3c</code> |
-| verter-tsc               | <code>verter-tsc 0.0.1-beta.7</code>                                                          | <code>4b739e86911e95c30f248b9c49bbdabd8fef44a633cf56d4031c10b370bf706c</code> |
-| Golar                    | <code>Golar version 0.1.11</code>                                                             | <code>a3c2ad9bd238c0d131b2f46826cdf50a819a25d2d9983bc9795f095112d535b7</code> |
-| TypeScript (mapper host) | <code>Version 7.1.0-beta</code>                                                               | <code>2219f428a7e55aaf1f7ad85b9b0f0cf5078aeb76ccc9a7c6036c92d48f492ffd</code> |
-| tsrs                     | <code>Version 7.1.0-beta (tsrs 0.20.1-ts7.1.0-beta, microsoft/TypeScript@3e9236361fa9)</code> | <code>9d7f26b2c80d4e45576f6e783675c5f624b055a15f94cb4089b9e9cc529722f3</code> |
-| @vue/content-mapper      | <code>4.0.0-alpha.3</code>                                                                    | n/a                                                                           |
-| TypeScript (vue-tsc)     | n/a                                                                                           | n/a                                                                           |
-| Vue                      | <code>3.6.0-beta.10</code>                                                                    | n/a                                                                           |
-| ESLint                   | <code>v10.4.1</code>                                                                          | <code>41dd060d45aca4a2144b94862e21e285bbb726b19e61db7a03c5b2e0b67973cc</code> |
-| Prettier                 | <code>3.9.10</code>                                                                           | <code>76c9f9e82a68d0d4329e63823ee814192de154d6f0a6440b0c7df6c30c3ee816</code> |
-| Node.js                  | <code>v24.14.0</code>                                                                         | n/a                                                                           |
+| Ferramenta               | Versão                                                                             | SHA-256 do binário                                                            |
+| ------------------------ | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Vize                     | <code>vize 0.474.0-dev</code>                                                      | <code>29e2b3cd5eb67ae32c0ba40d03a38dfea36f807cefd039259669fa594181a0ed</code> |
+| tsgo                     | <code>Version 7.0.2</code>                                                         | <code>4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4</code> |
+| vue-tsc                  | <code>Version 6.0.3</code>                                                         | <code>8abac3bc0ab3cec75fe48dcb893d4afb0906a76447e52fceb9294309a9d35dba</code> |
+| verter-tsc               | <code>verter-tsc 0.0.1-beta.7</code>                                               | <code>4b739e86911e95c30f248b9c49bbdabd8fef44a633cf56d4031c10b370bf706c</code> |
+| Golar                    | <code>Golar version 0.1.11</code>                                                  | <code>a3c2ad9bd238c0d131b2f46826cdf50a819a25d2d9983bc9795f095112d535b7</code> |
+| TypeScript (mapper host) | <code>Version 7.1.1-rc</code>                                                      | <code>2219f428a7e55aaf1f7ad85b9b0f0cf5078aeb76ccc9a7c6036c92d48f492ffd</code> |
+| tsrs                     | <code>Version 7.1.1-rc (tsrs 7.1.0-rc.1, microsoft/TypeScript@752806420946)</code> | <code>9d7f26b2c80d4e45576f6e783675c5f624b055a15f94cb4089b9e9cc529722f3</code> |
+| @vue/content-mapper      | <code>4.0.0-alpha.8</code>                                                         | n/a                                                                           |
+| TypeScript (vue-tsc)     | <code>6.0.3</code>                                                                 | n/a                                                                           |
+| Vue                      | <code>3.6.0-beta.10</code>                                                         | n/a                                                                           |
+| ESLint                   | <code>v10.4.1</code>                                                               | <code>41dd060d45aca4a2144b94862e21e285bbb726b19e61db7a03c5b2e0b67973cc</code> |
+| Prettier                 | <code>3.9.10</code>                                                                | <code>76c9f9e82a68d0d4329e63823ee814192de154d6f0a6440b0c7df6c30c3ee816</code> |
+| Node.js                  | <code>v24.14.0</code>                                                              | n/a                                                                           |
 
 Backend: native TypeScript engine ready at <code>/home/runner/&#95;work/vize/vize/node&#95;modules/@typescript/typescript-linux-x64/lib/tsc</code>. Planted-diagnostic gating for the type-check rows lives in tools/benchmarks/scripts/check-gate.mjs (.github/workflows/03-check-gate.yml).
 
@@ -70,30 +66,30 @@ Backend: native TypeScript engine ready at <code>/home/runner/&#95;work/vize/viz
 
 | Classe de mecanismo                   | Variante                          | Mediana | Em relação ao mais rápido da classe |
 | ------------------------------------- | --------------------------------- | ------: | ----------------------------------: |
-| Mecanismo TypeScript JavaScript (tsc) | vue-tsc                           |   2.75s |                               1.00x |
-| Mecanismo TypeScript nativo (tsgo)    | Vize check (1T)                   | 422.6ms |                               1.00x |
-| Mecanismo TypeScript nativo (tsgo)    | Vize check (--checkers 8)         | 424.8ms |                               1.00x |
-| Mecanismo TypeScript nativo (tsgo)    | Vize check (--checkers 4)         | 428.3ms |                               1.01x |
-| Mecanismo TypeScript nativo (tsgo)    | Vize check (--checkers 32)        | 428.3ms |                               1.01x |
-| Mecanismo TypeScript nativo (tsgo)    | Vize check (max)                  | 429.1ms |                               1.02x |
-| Mecanismo TypeScript nativo (tsgo)    | Vize check (--checkers 16)        | 437.5ms |                               1.03x |
-| Mecanismo TypeScript nativo (tsgo)    | tsc + Vize mapper (--checkers 4)  | 448.5ms |                               1.06x |
-| Mecanismo TypeScript nativo (tsgo)    | tsc + Vize mapper (--checkers 32) | 452.3ms |                               1.07x |
-| Mecanismo TypeScript nativo (tsgo)    | tsc + Vize mapper (--checkers 16) | 456.2ms |                               1.08x |
-| Mecanismo TypeScript nativo (tsgo)    | tsc + Vize mapper                 | 456.8ms |                               1.08x |
-| Mecanismo TypeScript nativo (tsgo)    | tsc + Vize mapper (--checkers 8)  | 461.8ms |                               1.09x |
-| Mecanismo TypeScript nativo (tsgo)    | Golar (lint+check)                |   1.36s |                               3.22x |
-| Mecanismo TypeScript nativo (tsgo)    | Golar typecheck                   |   1.38s |                               3.26x |
-| Mecanismo TypeScript nativo (tsgo)    | verter-tsc                        |   1.95s |                               4.61x |
-| Mecanismo TypeScript nativo (tsgo)    | tsc + Vue mapper (--checkers 16)  |   7.96s |                              18.83x |
-| Mecanismo TypeScript nativo (tsgo)    | tsc + Vue mapper (--checkers 32)  |   7.98s |                              18.88x |
-| Mecanismo TypeScript nativo (tsgo)    | tsc + Vue mapper                  |   8.28s |                              19.59x |
-| Mecanismo TypeScript nativo (tsgo)    | tsc + Vue mapper (--checkers 4)   |   8.30s |                              19.63x |
-| Mecanismo TypeScript nativo (tsgo)    | tsc + Vue mapper (--checkers 8)   |   8.36s |                              19.79x |
-| Port nativo de TypeScript (tsrs)      | tsrs + Vize mapper (--fast)       | 263.6ms |                               1.00x |
-| Port nativo de TypeScript (tsrs)      | tsrs + Vize mapper                | 266.9ms |                               1.01x |
-| Port nativo de TypeScript (tsrs)      | tsrs + Vue mapper (--fast)        |   7.98s |                              30.26x |
-| Port nativo de TypeScript (tsrs)      | tsrs + Vue mapper                 |   8.09s |                              30.68x |
+| Mecanismo TypeScript JavaScript (tsc) | vue-tsc                           |   2.83s |                               1.00x |
+| Mecanismo TypeScript nativo (tsgo)    | tsc + Vize mapper (--checkers 8)  | 317.2ms |                               1.00x |
+| Mecanismo TypeScript nativo (tsgo)    | tsc + Vize mapper (--checkers 16) | 317.6ms |                               1.00x |
+| Mecanismo TypeScript nativo (tsgo)    | tsc + Vize mapper                 | 318.1ms |                               1.00x |
+| Mecanismo TypeScript nativo (tsgo)    | tsc + Vize mapper (--checkers 4)  | 318.3ms |                               1.00x |
+| Mecanismo TypeScript nativo (tsgo)    | tsc + Vize mapper (--checkers 32) | 321.4ms |                               1.01x |
+| Mecanismo TypeScript nativo (tsgo)    | Vize check (--checkers 8)         | 423.1ms |                               1.33x |
+| Mecanismo TypeScript nativo (tsgo)    | Vize check (max)                  | 424.1ms |                               1.34x |
+| Mecanismo TypeScript nativo (tsgo)    | Vize check (1T)                   | 426.0ms |                               1.34x |
+| Mecanismo TypeScript nativo (tsgo)    | Vize check (--checkers 4)         | 427.3ms |                               1.35x |
+| Mecanismo TypeScript nativo (tsgo)    | Vize check (--checkers 32)        | 429.9ms |                               1.35x |
+| Mecanismo TypeScript nativo (tsgo)    | Vize check (--checkers 16)        | 431.5ms |                               1.36x |
+| Mecanismo TypeScript nativo (tsgo)    | Golar typecheck                   |   1.35s |                               4.26x |
+| Mecanismo TypeScript nativo (tsgo)    | Golar (lint+check)                |   1.36s |                               4.27x |
+| Mecanismo TypeScript nativo (tsgo)    | verter-tsc                        |   1.98s |                               6.24x |
+| Mecanismo TypeScript nativo (tsgo)    | tsc + Vue mapper (--checkers 4)   |   7.89s |                              24.87x |
+| Mecanismo TypeScript nativo (tsgo)    | tsc + Vue mapper                  |   7.94s |                              25.02x |
+| Mecanismo TypeScript nativo (tsgo)    | tsc + Vue mapper (--checkers 16)  |   8.33s |                              26.25x |
+| Mecanismo TypeScript nativo (tsgo)    | tsc + Vue mapper (--checkers 32)  |   8.38s |                              26.43x |
+| Mecanismo TypeScript nativo (tsgo)    | tsc + Vue mapper (--checkers 8)   |   8.43s |                              26.56x |
+| Port nativo de TypeScript (tsrs)      | tsrs + Vize mapper (--fast)       | 248.2ms |                               1.00x |
+| Port nativo de TypeScript (tsrs)      | tsrs + Vize mapper                | 249.3ms |                               1.00x |
+| Port nativo de TypeScript (tsrs)      | tsrs + Vue mapper                 |   7.83s |                              31.56x |
+| Port nativo de TypeScript (tsrs)      | tsrs + Vue mapper (--fast)        |   8.16s |                              32.87x |
 
 As razões comparam apenas ferramentas da mesma classe de mecanismo TypeScript. A cobertura dos diagnósticos pode diferir; isso não demonstra precisão equivalente. O vue-tsc, que usa o mecanismo TypeScript JavaScript, aparece como referência de tempo da mesma execução, sem razão entre mecanismos diferentes.
 
@@ -126,239 +122,201 @@ Validação do trabalho de verificação de tipos (templates estritos; antes do 
 | tsrs + Vue mapper                 |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
 | tsrs + Vue mapper (--fast)        |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
 
-#### Type check — Diagnósticos diferentes; sem comparação
+#### Verificação de tipos: classificação separada por mecanismo
 
-| Classe de mecanismo                   | Variante                          | Mediana | Diagnósticos / Código de saída |
-| ------------------------------------- | --------------------------------- | ------: | -----------------------------: |
-| Mecanismo TypeScript JavaScript (tsc) | vue-tsc                           |   7.20s |                        450 / 2 |
-| Mecanismo TypeScript nativo (tsgo)    | verter-tsc                        |   5.55s |                        200 / 1 |
-| Mecanismo TypeScript nativo (tsgo)    | Golar typecheck                   |   2.21s |                        450 / 1 |
-| Mecanismo TypeScript nativo (tsgo)    | Golar (lint+check)                |   2.18s |                        450 / 1 |
-| Mecanismo TypeScript nativo (tsgo)    | Vize check (1T)                   | 626.6ms |                          0 / 0 |
-| Mecanismo TypeScript nativo (tsgo)    | Vize check (max)                  | 498.5ms |                          0 / 0 |
-| Mecanismo TypeScript nativo (tsgo)    | Vize check (--checkers 4)         | 442.7ms |                          0 / 0 |
-| Mecanismo TypeScript nativo (tsgo)    | Vize check (--checkers 8)         | 435.4ms |                          0 / 0 |
-| Mecanismo TypeScript nativo (tsgo)    | Vize check (--checkers 16)        | 447.1ms |                          0 / 0 |
-| Mecanismo TypeScript nativo (tsgo)    | Vize check (--checkers 32)        | 470.9ms |                          0 / 0 |
-| Mecanismo TypeScript nativo (tsgo)    | tsc + Vize mapper                 | 259.3ms |                          0 / 0 |
-| Mecanismo TypeScript nativo (tsgo)    | tsc + Vize mapper (--checkers 4)  | 257.5ms |                          0 / 0 |
-| Mecanismo TypeScript nativo (tsgo)    | tsc + Vize mapper (--checkers 8)  | 254.3ms |                          0 / 0 |
-| Mecanismo TypeScript nativo (tsgo)    | tsc + Vize mapper (--checkers 16) | 255.0ms |                          0 / 0 |
-| Mecanismo TypeScript nativo (tsgo)    | tsc + Vize mapper (--checkers 32) | 268.4ms |                          0 / 0 |
-| Mecanismo TypeScript nativo (tsgo)    | tsc + Vue mapper                  |   2.83s |                        450 / 2 |
-| Mecanismo TypeScript nativo (tsgo)    | tsc + Vue mapper (--checkers 4)   |   2.86s |                        450 / 2 |
-| Mecanismo TypeScript nativo (tsgo)    | tsc + Vue mapper (--checkers 8)   |   2.75s |                        450 / 2 |
-| Mecanismo TypeScript nativo (tsgo)    | tsc + Vue mapper (--checkers 16)  |   2.69s |                        450 / 2 |
-| Mecanismo TypeScript nativo (tsgo)    | tsc + Vue mapper (--checkers 32)  |   2.70s |                        450 / 2 |
-| Port nativo de TypeScript (tsrs)      | tsrs + Vize mapper                | 217.1ms |                          0 / 0 |
-| Port nativo de TypeScript (tsrs)      | tsrs + Vize mapper (--fast)       | 211.9ms |                          0 / 0 |
-| Port nativo de TypeScript (tsrs)      | tsrs + Vue mapper                 |   2.68s |                        450 / 2 |
-| Port nativo de TypeScript (tsrs)      | tsrs + Vue mapper (--fast)        |   2.55s |                        450 / 2 |
+| Classe de mecanismo                   | Variante                    | Mediana | Em relação ao mais rápido da classe |
+| ------------------------------------- | --------------------------- | ------: | ----------------------------------: |
+| Mecanismo TypeScript JavaScript (tsc) | vue-tsc                     | 259.76s |                               1.00x |
+| Mecanismo TypeScript nativo (tsgo)    | tsc + Vize mapper           |   2.52s |                               1.00x |
+| Mecanismo TypeScript nativo (tsgo)    | Vize check (max)            |   7.26s |                               2.88x |
+| Mecanismo TypeScript nativo (tsgo)    | Vize check (1T)             |  12.56s |                               4.98x |
+| Mecanismo TypeScript nativo (tsgo)    | Golar typecheck             |  48.13s |                              19.09x |
+| Mecanismo TypeScript nativo (tsgo)    | Golar (lint+check)          |  48.34s |                              19.18x |
+| Mecanismo TypeScript nativo (tsgo)    | tsc + Vue mapper            |  87.21s |                              34.60x |
+| Mecanismo TypeScript nativo (tsgo)    | verter-tsc                  | 183.24s |                              72.69x |
+| Port nativo de TypeScript (tsrs)      | tsrs + Vize mapper          |   1.83s |                               1.00x |
+| Port nativo de TypeScript (tsrs)      | tsrs + Vize mapper (--fast) |   1.86s |                               1.01x |
+| Port nativo de TypeScript (tsrs)      | tsrs + Vue mapper (--fast)  |  78.90s |                              43.05x |
+| Port nativo de TypeScript (tsrs)      | tsrs + Vue mapper           |  81.01s |                              44.21x |
 
-**Type check: Diagnósticos diferentes; sem comparação.** Os valores indicam diagnósticos / código de saída. Os tempos são preservados sem razão de velocidade ou classificação, pois os diagnósticos diferem até no mesmo mecanismo. Os testes com erros injetados não demonstram verificação equivalente.
-
-vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+check): 450 / 1; Vize check (1T): 0 / 0; Vize check (max): 0 / 0; Vize check (--checkers 4): 0 / 0; Vize check (--checkers 8): 0 / 0; Vize check (--checkers 16): 0 / 0; Vize check (--checkers 32): 0 / 0; tsc + Vize mapper: 0 / 0; tsc + Vize mapper (--checkers 4): 0 / 0; tsc + Vize mapper (--checkers 8): 0 / 0; tsc + Vize mapper (--checkers 16): 0 / 0; tsc + Vize mapper (--checkers 32): 0 / 0; tsc + Vue mapper: 450 / 2; tsc + Vue mapper (--checkers 4): 450 / 2; tsc + Vue mapper (--checkers 8): 450 / 2; tsc + Vue mapper (--checkers 16): 450 / 2; tsc + Vue mapper (--checkers 32): 450 / 2; tsrs + Vize mapper: 0 / 0; tsrs + Vize mapper (--fast): 0 / 0; tsrs + Vue mapper: 450 / 2; tsrs + Vue mapper (--fast): 450 / 2.
+As razões comparam apenas ferramentas da mesma classe de mecanismo TypeScript. A cobertura dos diagnósticos pode diferir; isso não demonstra precisão equivalente. O vue-tsc, que usa o mecanismo TypeScript JavaScript, aparece como referência de tempo da mesma execução, sem razão entre mecanismos diferentes.
 
 Validação do trabalho de verificação de tipos (templates estritos; antes do aquecimento; diagnósticos conferidos a cada execução):
 
-| Variante                          | Erros mínimos injetados | Injeção no corpus | Diagnósticos | Código de saída | SHA-256 dos diagnósticos                                           |
-| --------------------------------- | ----------------------: | ----------------- | -----------: | --------------: | ------------------------------------------------------------------ |
-| vue-tsc                           |                       4 | aprovada          |          450 |               2 | `ca130bc55a0235c3dada35ca3a7aca8558f63858d7d03ec3ec586f4828773dd5` |
-| verter-tsc                        |                       4 | aprovada          |          200 |               1 | `4b6026a0b212b7dee15860e81e33e52f7b6cc4421e125806f0bf0730062ad409` |
-| Golar typecheck                   |                       4 | aprovada          |          450 |               1 | `a1e099e8b892d03273500d20402088245fb23e59133e621656e97d0b0815661a` |
-| Golar (lint+check)                |                       4 | aprovada          |          450 |               1 | `a1e099e8b892d03273500d20402088245fb23e59133e621656e97d0b0815661a` |
-| Vize check (1T)                   |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
-| Vize check (max)                  |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
-| Vize check (--checkers 4)         |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
-| Vize check (--checkers 8)         |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
-| Vize check (--checkers 16)        |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
-| Vize check (--checkers 32)        |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
-| tsc + Vize mapper                 |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
-| tsc + Vize mapper (--checkers 4)  |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
-| tsc + Vize mapper (--checkers 8)  |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
-| tsc + Vize mapper (--checkers 16) |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
-| tsc + Vize mapper (--checkers 32) |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
-| tsc + Vue mapper                  |                       4 | aprovada          |          450 |               2 | `d151e8b1bf5bdaeb8064fc5e287ccdf138ec0ad2a6c46de016a5f3d98f874a37` |
-| tsc + Vue mapper (--checkers 4)   |                       4 | aprovada          |          450 |               2 | `d151e8b1bf5bdaeb8064fc5e287ccdf138ec0ad2a6c46de016a5f3d98f874a37` |
-| tsc + Vue mapper (--checkers 8)   |                       4 | aprovada          |          450 |               2 | `d151e8b1bf5bdaeb8064fc5e287ccdf138ec0ad2a6c46de016a5f3d98f874a37` |
-| tsc + Vue mapper (--checkers 16)  |                       4 | aprovada          |          450 |               2 | `d151e8b1bf5bdaeb8064fc5e287ccdf138ec0ad2a6c46de016a5f3d98f874a37` |
-| tsc + Vue mapper (--checkers 32)  |                       4 | aprovada          |          450 |               2 | `d151e8b1bf5bdaeb8064fc5e287ccdf138ec0ad2a6c46de016a5f3d98f874a37` |
-| tsrs + Vize mapper                |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
-| tsrs + Vize mapper (--fast)       |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
-| tsrs + Vue mapper                 |                       4 | aprovada          |          450 |               2 | `d151e8b1bf5bdaeb8064fc5e287ccdf138ec0ad2a6c46de016a5f3d98f874a37` |
-| tsrs + Vue mapper (--fast)        |                       4 | aprovada          |          450 |               2 | `d151e8b1bf5bdaeb8064fc5e287ccdf138ec0ad2a6c46de016a5f3d98f874a37` |
+| Variante                    | Erros mínimos injetados | Injeção no corpus | Diagnósticos | Código de saída | SHA-256 dos diagnósticos                                           |
+| --------------------------- | ----------------------: | ----------------- | -----------: | --------------: | ------------------------------------------------------------------ |
+| vue-tsc                     |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
+| verter-tsc                  |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
+| Golar typecheck             |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
+| Golar (lint+check)          |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
+| Vize check (1T)             |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
+| Vize check (max)            |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
+| tsc + Vize mapper           |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
+| tsc + Vue mapper            |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
+| tsrs + Vize mapper          |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
+| tsrs + Vize mapper (--fast) |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
+| tsrs + Vue mapper           |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
+| tsrs + Vue mapper (--fast)  |                       4 | aprovada          |            0 |               0 | `6f6df0f8037998d14783ed2bdf8e9cf61e2837b6b595f5f53c8933069ef0dc87` |
 
 ## Variantes e medições brutas
 
 ### Compilação SFC
 
-| Variante                                  | Mediana (ms) | Execuções (ms)                  |
-| ----------------------------------------- | ------------ | ------------------------------- |
-| @vue/compiler-sfc (1T)                    | 15777.343    | 15777.343, 15786.233, 15621.743 |
-| @vue/compiler-sfc (32 workers)            | 5998.121     | 6191.541, 5998.121, 5477.535    |
-| Vize native loop (1T)                     | 3223.251     | 3223.251, 3257.005, 3222.401    |
-| Vize native batch results (max)           | 340.406      | 340.406, 321.896, 349.614       |
-| Vize native batch stats-only (core max)   | 142.823      | 142.823, 145.212, 142.381       |
-| Vize batch sequence (1→32T, measures 32T) | 154.161      | 154.161, 150.663, 154.53        |
-| Vize batch sequence (32T→1, measures 1T)  | 2359.395     | 2364.099, 2359.395, 2353.054    |
+| Variante                                  | Mediana (ms) | Execuções (ms)                                        |
+| ----------------------------------------- | ------------ | ----------------------------------------------------- |
+| @vue/compiler-sfc (1T)                    | 15865.457    | 15900.061, 15874.551, 15865.457, 15825.017, 15790.738 |
+| @vue/compiler-sfc (32 workers)            | 5699.156     | 5826.991, 5705.954, 5699.156, 5550.801, 5678.147      |
+| Vize native loop (1T)                     | 3298.527     | 3298.527, 3284.353, 3315.005, 3294.209, 3310.931      |
+| Vize native batch results (max)           | 350.113      | 342.845, 351.443, 348.195, 350.113, 350.646           |
+| Vize native batch stats-only (core max)   | 142.97       | 141.895, 143.585, 142.323, 142.97, 144.538            |
+| Vize batch sequence (1→32T, measures 32T) | 154.287      | 192.494, 150.722, 154.241, 154.287, 154.597           |
+| Vize batch sequence (32T→1, measures 1T)  | 2374.363     | 2374.827, 2374.363, 2379.919, 2367.05, 2355.779       |
 
 ### Compilação de SFC grande
 
-| Variante                                  | Mediana (ms) | Execuções (ms)            |
-| ----------------------------------------- | ------------ | ------------------------- |
-| @vue/compiler-sfc (1T)                    | 173.752      | 178.63, 169.985, 173.752  |
-| @vue/compiler-sfc (1 workers)             | 416.064      | 416.064, 404.863, 422.274 |
-| Vize native loop (1T)                     | 33.973       | 34.414, 31.541, 33.973    |
-| Vize native batch results (max)           | 31.421       | 32.03, 31.28, 31.421      |
-| Vize native batch stats-only (core max)   | 26.196       | 26.196, 27.197, 25.938    |
-| Vize batch sequence (1→32T, measures 32T) | 28.92        | 28.67, 28.92, 30.094      |
-| Vize batch sequence (32T→1, measures 1T)  | 26.681       | 29.918, 26.681, 26.277    |
+| Variante                                  | Mediana (ms) | Execuções (ms)                              |
+| ----------------------------------------- | ------------ | ------------------------------------------- |
+| @vue/compiler-sfc (1T)                    | 172.349      | 177.692, 172.349, 166.089, 172.933, 166.93  |
+| @vue/compiler-sfc (1 workers)             | 404.816      | 404.816, 396.055, 404.855, 396.005, 405.808 |
+| Vize native loop (1T)                     | 33.538       | 34.108, 31.46, 33.538, 33.164, 35.545       |
+| Vize native batch results (max)           | 31.324       | 31.136, 31.324, 31.128, 38.876, 32.148      |
+| Vize native batch stats-only (core max)   | 25.566       | 25.378, 29.045, 25.518, 29.693, 25.566      |
+| Vize batch sequence (1→32T, measures 32T) | 28.356       | 26.982, 28.579, 29.459, 26.685, 28.356      |
+| Vize batch sequence (32T→1, measures 1T)  | 28.605       | 32.815, 27.288, 25.043, 28.605, 31.708      |
 
 ### Tipos em SFC grande
 
-| Variante                          | Mediana (ms) | Execuções (ms)               |
-| --------------------------------- | ------------ | ---------------------------- |
-| vue-tsc                           | 2753.368     | 2797.14, 2753.368, 2737.609  |
-| verter-tsc                        | 1948.886     | 1948.886, 2000.601, 1942.107 |
-| Golar typecheck                   | 1379.262     | 1373.069, 1381.921, 1379.262 |
-| Golar (lint+check)                | 1362.338     | 1357.972, 1362.338, 1375.819 |
-| Vize check (1T)                   | 422.593      | 422.593, 431.892, 421.517    |
-| Vize check (max)                  | 429.149      | 429.149, 420.445, 440.212    |
-| Vize check (--checkers 4)         | 428.281      | 428.281, 431.552, 424        |
-| Vize check (--checkers 8)         | 424.753      | 420.994, 429.719, 424.753    |
-| Vize check (--checkers 16)        | 437.499      | 423.444, 441.983, 437.499    |
-| Vize check (--checkers 32)        | 428.327      | 436.276, 428.327, 423.404    |
-| tsc + Vize mapper                 | 456.783      | 449.724, 462.073, 456.783    |
-| tsc + Vize mapper (--checkers 4)  | 448.467      | 445.062, 454.563, 448.467    |
-| tsc + Vize mapper (--checkers 8)  | 461.831      | 461.831, 461.915, 456.549    |
-| tsc + Vize mapper (--checkers 16) | 456.249      | 456.249, 444.137, 458.735    |
-| tsc + Vize mapper (--checkers 32) | 452.256      | 445.877, 452.256, 457.574    |
-| tsc + Vue mapper                  | 8279.418     | 7814.471, 8339.625, 8279.418 |
-| tsc + Vue mapper (--checkers 4)   | 8295.808     | 7942.188, 8295.808, 8368.22  |
-| tsc + Vue mapper (--checkers 8)   | 8362.137     | 8362.137, 8346.409, 8403.105 |
-| tsc + Vue mapper (--checkers 16)  | 7959.314     | 7859.673, 8347.448, 7959.314 |
-| tsc + Vue mapper (--checkers 32)  | 7978.062     | 8335.596, 7903.055, 7978.062 |
-| tsrs + Vize mapper                | 266.949      | 270.782, 266.949, 257.78     |
-| tsrs + Vize mapper (--fast)       | 263.627      | 267.451, 260.485, 263.627    |
-| tsrs + Vue mapper                 | 8087.373     | 8093.426, 8087.373, 7609.054 |
-| tsrs + Vue mapper (--fast)        | 7978.382     | 7566.589, 7978.382, 8089.154 |
+| Variante                          | Mediana (ms) | Execuções (ms)                                   |
+| --------------------------------- | ------------ | ------------------------------------------------ |
+| vue-tsc                           | 2831.733     | 2845.579, 2888.873, 2831.733, 2808.821, 2825.51  |
+| verter-tsc                        | 1980.711     | 2005.731, 1980.711, 1975.371, 2020.044, 1973.844 |
+| Golar typecheck                   | 1351.029     | 1350.348, 1357.578, 1366.16, 1338.409, 1351.029  |
+| Golar (lint+check)                | 1355.563     | 1348.634, 1352.613, 1356.542, 1359.353, 1355.563 |
+| Vize check (1T)                   | 425.957      | 437.124, 425.631, 425.957, 430.445, 422.07       |
+| Vize check (max)                  | 424.14       | 417.112, 424.14, 430.279, 435.033, 423.915       |
+| Vize check (--checkers 4)         | 427.255      | 433.048, 442.67, 419.579, 427.255, 426.754       |
+| Vize check (--checkers 8)         | 423.116      | 425.557, 419.729, 423.116, 418.391, 423.187      |
+| Vize check (--checkers 16)        | 431.456      | 431.456, 423.819, 438.816, 437.814, 430.474      |
+| Vize check (--checkers 32)        | 429.947      | 433.668, 447.313, 416.445, 420.26, 429.947       |
+| tsc + Vize mapper                 | 318.076      | 318.076, 314.578, 321.888, 321.982, 315.332      |
+| tsc + Vize mapper (--checkers 4)  | 318.318      | 320.242, 318.318, 312.843, 322.451, 314.059      |
+| tsc + Vize mapper (--checkers 8)  | 317.232      | 314.343, 317.232, 310.468, 317.293, 325.875      |
+| tsc + Vize mapper (--checkers 16) | 317.616      | 317.18, 317.616, 311.278, 324.217, 317.996       |
+| tsc + Vize mapper (--checkers 32) | 321.432      | 323.317, 319.461, 316.252, 321.432, 326.585      |
+| tsc + Vue mapper                  | 7938.798     | 7865.064, 8066.256, 7938.798, 8345.352, 7809.349 |
+| tsc + Vue mapper (--checkers 4)   | 7889.676     | 7889.676, 7858.809, 8343.07, 8077.186, 7830.818  |
+| tsc + Vue mapper (--checkers 8)   | 8426.983     | 8106.039, 8516.068, 8426.983, 7953.974, 8486.65  |
+| tsc + Vue mapper (--checkers 16)  | 8327.448     | 8418.726, 7897.713, 7885.019, 8327.448, 8417.013 |
+| tsc + Vue mapper (--checkers 32)  | 8384.554     | 7880.537, 8375.67, 8546.96, 8384.554, 8406.78    |
+| tsrs + Vize mapper                | 249.272      | 246.067, 252.442, 249.272, 241.056, 254.12       |
+| tsrs + Vize mapper (--fast)       | 248.18       | 243.268, 244.639, 250.106, 248.18, 256.008       |
+| tsrs + Vue mapper                 | 7831.902     | 8203.491, 7831.902, 7692.294, 7729.063, 8295.631 |
+| tsrs + Vue mapper (--fast)        | 8156.493     | 8156.493, 7755.967, 8237.757, 8289.485, 7943.398 |
 
 ### Lint
 
-| Variante                       | Mediana (ms) | Execuções (ms)                  |
-| ------------------------------ | ------------ | ------------------------------- |
-| eslint-plugin-vue (1T)         | 96524.695    | 96524.695, 97227.316, 95509.784 |
-| eslint-plugin-vue (32 workers) | 25142.754    | 24648.482, 25142.754, 25283.015 |
-| Vize lint (1T)                 | 6174.469     | 6174.469, 6161.621, 6208.448    |
-| Vize lint (max)                | 440.903      | 430.427, 440.903, 451.297       |
+| Variante                       | Mediana (ms) | Execuções (ms)                                        |
+| ------------------------------ | ------------ | ----------------------------------------------------- |
+| eslint-plugin-vue (1T)         | 94534.268    | 94534.268, 94606.144, 93539.071, 95270.133, 94012.656 |
+| eslint-plugin-vue (32 workers) | 24746.739    | 24807.821, 24746.739, 24414.566, 25383.019, 24556.736 |
+| Vize lint (1T)                 | 6191.853     | 6191.853, 6145.163, 6250.805, 6178.106, 6255.616      |
+| Vize lint (max)                | 432.125      | 422.679, 429.919, 434.774, 432.125, 440.051           |
 
 ### Formatação
 
-| Variante       | Mediana (ms) | Execuções (ms)                     |
-| -------------- | ------------ | ---------------------------------- |
-| Prettier CLI   | 140110.002   | 139984.775, 143692.343, 140110.002 |
-| Vize fmt (1T)  | 3939.701     | 4041.136, 3939.701, 3900.58        |
-| Vize fmt (max) | 1047.997     | 1188.189, 1047.997, 1042.359       |
+| Variante       | Mediana (ms) | Execuções (ms)                                             |
+| -------------- | ------------ | ---------------------------------------------------------- |
+| Prettier CLI   | 142993.898   | 143393.694, 142993.898, 142340.071, 142469.336, 143006.742 |
+| Vize fmt (1T)  | 4040.478     | 4171.506, 4018.162, 4039.655, 4050.748, 4040.478           |
+| Vize fmt (max) | 1098.541     | 1228.371, 1108.101, 1098.541, 1094.991, 1089.19            |
 
 ### Verificação de tipos
 
-| Variante                          | Mediana (ms) | Execuções (ms)               |
-| --------------------------------- | ------------ | ---------------------------- |
-| vue-tsc                           | 7201.436     | 7216.138, 7092.732, 7201.436 |
-| verter-tsc                        | 5551.486     | 5563.743, 5531.196, 5551.486 |
-| Golar typecheck                   | 2212.004     | 2212.004, 2238.956, 2202.089 |
-| Golar (lint+check)                | 2178.386     | 2178.386, 2171.926, 2226.148 |
-| Vize check (1T)                   | 626.6        | 626.6, 612.738, 637.297      |
-| Vize check (max)                  | 498.528      | 498.528, 499.233, 496.568    |
-| Vize check (--checkers 4)         | 442.725      | 442.725, 452.278, 440.394    |
-| Vize check (--checkers 8)         | 435.35       | 430.032, 451.326, 435.35     |
-| Vize check (--checkers 16)        | 447.082      | 444.88, 456.997, 447.082     |
-| Vize check (--checkers 32)        | 470.897      | 471.43, 467.361, 470.897     |
-| tsc + Vize mapper                 | 259.257      | 273.585, 255.302, 259.257    |
-| tsc + Vize mapper (--checkers 4)  | 257.497      | 257.497, 260.159, 257.114    |
-| tsc + Vize mapper (--checkers 8)  | 254.316      | 253.196, 259.132, 254.316    |
-| tsc + Vize mapper (--checkers 16) | 255.041      | 255.041, 250.129, 257.801    |
-| tsc + Vize mapper (--checkers 32) | 268.42       | 269.859, 268.42, 267.08      |
-| tsc + Vue mapper                  | 2833.675     | 2830.305, 2866.373, 2833.675 |
-| tsc + Vue mapper (--checkers 4)   | 2855.442     | 2855.442, 2857.477, 2850.531 |
-| tsc + Vue mapper (--checkers 8)   | 2748.12      | 2741.321, 2748.12, 2770.07   |
-| tsc + Vue mapper (--checkers 16)  | 2694.823     | 2720.277, 2681.871, 2694.823 |
-| tsc + Vue mapper (--checkers 32)  | 2701.382     | 2701.382, 2668.602, 2740.862 |
-| tsrs + Vize mapper                | 217.109      | 217.109, 214.111, 226.13     |
-| tsrs + Vize mapper (--fast)       | 211.895      | 211.895, 205.276, 220.919    |
-| tsrs + Vue mapper                 | 2683.422     | 2701.902, 2637.671, 2683.422 |
-| tsrs + Vue mapper (--fast)        | 2550.614     | 2532.129, 2602.039, 2550.614 |
+| Variante                    | Mediana (ms) | Execuções (ms)                                             |
+| --------------------------- | ------------ | ---------------------------------------------------------- |
+| vue-tsc                     | 259755.376   | 250031.5, 254476.603, 267336.7, 259755.376, 268746.957     |
+| verter-tsc                  | 183239.921   | 181044.633, 184074.949, 181302.617, 183239.921, 183511.785 |
+| Golar typecheck             | 48128.074    | 47968.055, 48732.172, 48191.078, 48128.074, 48047.672      |
+| Golar (lint+check)          | 48337.122    | 48520.259, 48362.754, 47987.358, 48337.122, 47915.228      |
+| Vize check (1T)             | 12562.966    | 12441.015, 12426.205, 12830.774, 12836.976, 12562.966      |
+| Vize check (max)            | 7259.481     | 7302.224, 7232.031, 7272.529, 7259.481, 7204.975           |
+| tsc + Vize mapper           | 2520.761     | 2589.119, 2488.856, 2520.761, 2489.616, 2559.819           |
+| tsc + Vue mapper            | 87211.462    | 86928.976, 87427.303, 86982.493, 87292.348, 87211.462      |
+| tsrs + Vize mapper          | 1832.625     | 1845.335, 1780.927, 1832.625, 1783.139, 1845.811           |
+| tsrs + Vize mapper (--fast) | 1857.552     | 1857.552, 1890.928, 1758.772, 1881.37, 1841.354            |
+| tsrs + Vue mapper           | 81014.243    | 80926.081, 80730.201, 81014.243, 81610.193, 86395.158      |
+| tsrs + Vue mapper (--fast)  | 78899.74     | 78303.321, 79356.244, 78412.364, 78899.74, 79786.864       |
 
 ### Build Vite
 
-| Variante            | Mediana (ms) | Execuções (ms)               |
-| ------------------- | ------------ | ---------------------------- |
-| @vitejs/plugin-vue  | 1273.897     | 1278.116, 1273.897, 1251.017 |
-| @vizejs/vite-plugin | 473.319      | 473.319, 520.579, 470.366    |
+| Variante            | Mediana (ms) | Execuções (ms)                                   |
+| ------------------- | ------------ | ------------------------------------------------ |
+| @vitejs/plugin-vue  | 6791.552     | 6716.678, 6791.552, 6838.892, 6764.141, 6944.862 |
+| @vizejs/vite-plugin | 3158.912     | 2915.257, 2970.567, 3177.095, 3158.912, 4274.107 |
 
 ### Vite dev: início do servidor
 
-| Variante            | Mediana (ms) | Execuções (ms)                    |
-| ------------------- | ------------ | --------------------------------- |
-| @vitejs/plugin-vue  | 115.371      | 115.37081, 104.871638, 119.519844 |
-| @vizejs/vite-plugin | 101.583      | 96.938415, 108.136571, 101.582951 |
+| Variante            | Mediana (ms) | Execuções (ms)                                                                          |
+| ------------------- | ------------ | --------------------------------------------------------------------------------------- |
+| @vitejs/plugin-vue  | 98.854       | 98.42024300000001, 104.653207, 98.35988800000001, 101.47728200000002, 98.85380699999999 |
+| @vizejs/vite-plugin | 110.793      | 110.79300500000001, 99.852391, 110.637772, 112.87412400000001, 128.644342               |
 
 ### Vite dev: primeiro carregamento, client
 
-| Variante            | Mediana (ms) | Execuções (ms)                                   |
-| ------------------- | ------------ | ------------------------------------------------ |
-| @vitejs/plugin-vue  | 879.375      | 879.3745279999998, 856.870071, 884.8559009999999 |
-| @vizejs/vite-plugin | 438.185      | 464.287889, 438.185246, 436.87819                |
+| Variante            | Mediana (ms) | Execuções (ms)                                                                             |
+| ------------------- | ------------ | ------------------------------------------------------------------------------------------ |
+| @vitejs/plugin-vue  | 893.422      | 882.5496340000001, 901.620375, 893.42232, 892.0006, 912.7683370000001                      |
+| @vizejs/vite-plugin | 466.391      | 466.39082199999996, 451.44861099999997, 456.36700700000006, 474.97119899999996, 473.211592 |
 
 ### Vite dev: primeiro carregamento, ssr
 
-| Variante            | Mediana (ms) | Execuções (ms)                                     |
-| ------------------- | ------------ | -------------------------------------------------- |
-| @vitejs/plugin-vue  | 619.095      | 604.27422, 619.8568700000001, 619.0949280000002    |
-| @vizejs/vite-plugin | 317.441      | 317.44144300000005, 309.762608, 325.02081999999996 |
+| Variante            | Mediana (ms) | Execuções (ms)                                                                                |
+| ------------------- | ------------ | --------------------------------------------------------------------------------------------- |
+| @vitejs/plugin-vue  | 609.595      | 639.5707990000001, 609.5954629999999, 645.7656509999999, 607.6068250000001, 608.6912990000001 |
+| @vizejs/vite-plugin | 317.683      | 317.683445, 313.144714, 318.639416, 315.13628500000004, 318.127342                            |
 
 ### Vite dev: edição de componente, hooks de hot update
 
-| Variante            | Mediana (ms) | Execuções (ms)                                            |
-| ------------------- | ------------ | --------------------------------------------------------- |
-| @vitejs/plugin-vue  | 6.501        | 5.7690470000000005, 9.470190000000002, 6.5014320000000225 |
-| @vizejs/vite-plugin | 33.321       | 33.320951000000036, 30.084854999999948, 34.32264200000009 |
+| Variante            | Mediana (ms) | Execuções (ms)                                                                                    |
+| ------------------- | ------------ | ------------------------------------------------------------------------------------------------- |
+| @vitejs/plugin-vue  | 6.3          | 6.3001100000001315, 8.04947600000014, 7.707159999999931, 5.815581999999949, 6.171974000000091     |
+| @vizejs/vite-plugin | 24.345       | 24.345218000000045, 27.542604000000097, 24.675382000000013, 20.443786000000046, 23.82549099999983 |
 
 ### Vite dev: componente editado servido de novo, client + ssr
 
-| Variante            | Mediana (ms) | Execuções (ms)                                            |
-| ------------------- | ------------ | --------------------------------------------------------- |
-| @vitejs/plugin-vue  | 4.267        | 3.8071210000002793, 4.267096000000038, 4.493160999999873  |
-| @vizejs/vite-plugin | 2.669        | 2.616534999999658, 2.6690929999999753, 3.9407920000003287 |
+| Variante            | Mediana (ms) | Execuções (ms)                                                                                   |
+| ------------------- | ------------ | ------------------------------------------------------------------------------------------------ |
+| @vitejs/plugin-vue  | 4.134        | 4.134318999999778, 4.8723699999995915, 3.5958150000001297, 5.694704999999885, 3.5537679999997636 |
+| @vizejs/vite-plugin | 2.417        | 2.381358000000091, 2.3590240000003178, 2.503178999999818, 3.5934739999997873, 2.4170859999999266 |
 
 ### Vite dev: edição do tipo compartilhado, hooks de hot update
 
-| Variante            | Mediana (ms) | Execuções (ms)                                           |
-| ------------------- | ------------ | -------------------------------------------------------- |
-| @vitejs/plugin-vue  | 3.529        | 3.575536000000284, 3.35608400000001, 3.5286980000000767  |
-| @vizejs/vite-plugin | 25.978       | 25.978299000000334, 27.65671300000031, 25.38842199999999 |
+| Variante            | Mediana (ms) | Execuções (ms)                                                                                   |
+| ------------------- | ------------ | ------------------------------------------------------------------------------------------------ |
+| @vitejs/plugin-vue  | 3.456        | 3.5161950000001525, 3.2755409999999756, 3.4561109999995097, 3.54435199999989, 3.324797000000217  |
+| @vizejs/vite-plugin | 25.493       | 25.01206400000001, 26.15056900000036, 25.316571999999724, 25.492815000000064, 26.948897000000215 |
 
 ### Vite dev: tipo compartilhado editado servido de novo, client + ssr
 
-| Variante            | Mediana (ms) | Execuções (ms)                                           |
-| ------------------- | ------------ | -------------------------------------------------------- |
-| @vitejs/plugin-vue  | 977.692      | 978.7119940000002, 975.4994100000004, 977.692242000001   |
-| @vizejs/vite-plugin | 444.935      | 444.9352149999995, 436.1242420000008, 448.19363499999963 |
+| Variante            | Mediana (ms) | Execuções (ms)                                                                                    |
+| ------------------- | ------------ | ------------------------------------------------------------------------------------------------- |
+| @vitejs/plugin-vue  | 997.598      | 1010.7479400000002, 992.5213180000001, 998.9066219999995, 997.598054, 990.4590430000007           |
+| @vizejs/vite-plugin | 447.185      | 450.7116610000003, 447.18482700000004, 435.11511399999927, 417.08177799999976, 459.36848999999984 |
 
 ### Build Nuxt
 
-| Variante              | Mediana (ms) | Execuções (ms)               |
-| --------------------- | ------------ | ---------------------------- |
-| Nuxt default compiler | 3536.673     | 3455.034, 3536.673, 3556.464 |
-| @vizejs/nuxt          | 3106.659     | 3089.987, 3106.659, 3136.399 |
+| Variante              | Mediana (ms) | Execuções (ms)                                   |
+| --------------------- | ------------ | ------------------------------------------------ |
+| Nuxt default compiler | 7797.32      | 8004.452, 7827.567, 7786.587, 7744.511, 7797.32  |
+| @vizejs/nuxt          | 6754.515     | 6754.515, 6700.881, 6774.084, 6768.467, 6724.292 |
 
 ### Musea
 
-| Variante                                                       | Mediana (ms) | Execuções (ms)           |
-| -------------------------------------------------------------- | ------------ | ------------------------ |
-| options: preserve configured Rollup inputs                     | 0.004        | 0.012, 0.004, 0.002      |
-| buildStart: scan + parse art files                             | 78.698       | 80.897, 78.698, 77.762   |
-| load: generate art modules                                     | 30.309       | 30.159, 30.309, 30.329   |
-| transform: TS to JS on generated modules                       | 3.694        | 3.836, 3.677, 3.694      |
-| musea-nuxt: resolve Nuxt mock specifiers                       | 0.176        | 0.4, 0.176, 0.117        |
-| whole plugin: config + options + buildStart + load + transform | 119.809      | 119.809, 124.49, 108.959 |
+| Variante                                                       | Mediana (ms) | Execuções (ms)                              |
+| -------------------------------------------------------------- | ------------ | ------------------------------------------- |
+| options: preserve configured Rollup inputs                     | 0.004        | 0.012, 0.004, 0.002, 0.004, 0.002           |
+| buildStart: scan + parse art files                             | 77.282       | 80.55, 78.335, 77.282, 74.059, 73.409       |
+| load: generate art modules                                     | 30.732       | 31.208, 30.398, 30.732, 31.208, 29.514      |
+| transform: TS to JS on generated modules                       | 3.677        | 3.828, 3.55, 3.677, 3.622, 3.682            |
+| musea-nuxt: resolve Nuxt mock specifiers                       | 0.124        | 1.697, 0.178, 0.12, 0.118, 0.124            |
+| whole plugin: config + options + buildStart + load + transform | 110.872      | 129.336, 119.764, 110.179, 110.872, 106.983 |

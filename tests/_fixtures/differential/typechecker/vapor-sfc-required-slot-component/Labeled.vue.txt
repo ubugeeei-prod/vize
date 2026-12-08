@@ -1,0 +1,9 @@
+<script setup vapor lang="ts">
+defineProps<{ label: string }>()
+defineEmits<{ select: [id: number] }>()
+defineSlots<{ item(props: { id: number }): unknown }>()
+</script>
+
+<template>
+  <ul :aria-label="label"><slot name="item" :id="1" /></ul>
+</template>

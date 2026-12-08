@@ -103,6 +103,10 @@ export function createPhaseRunner({ root, directory, binaries, wrapper }) {
         "tsconfig.json",
         "--corsa-path",
         wrapped ? wrapper : binaries.native.measuredPath,
+        // Phase capture fixes native workers independently of frontend/shard
+        // concurrency. The unsharded production default is eight workers.
+        "--checkers",
+        "1",
         ...mode.args,
       ];
       if (captureVirtual)
@@ -125,6 +129,7 @@ export function createPhaseRunner({ root, directory, binaries, wrapper }) {
           RAYON_NUM_THREADS: env.RAYON_NUM_THREADS ?? null,
           GOMAXPROCS: env.GOMAXPROCS ?? null,
         },
+        requestedNativeCheckers: 1,
         excludedFromTimings: true,
       };
       writeJson(join(directory, "raw", `${id}.json`), record);

@@ -89,10 +89,10 @@ fn kebab_global_component_refs_hold_the_component_instance() {
     assert_eq!(output.status.code(), Some(2), "{}", output_text(&output));
     assert_eq!(
         String::from_utf8_lossy(&output.stdout),
-        "src/forms.vue(7,20): error TS2339: Property '__vizeMissing' does not exist on type '$ComponentInstance'.\n\
+        "src/forms.vue(7,20): error TS2339: Property '__vizeMissing' does not exist on type 'NoInfer<$ComponentInstance>'.\n\
          src/forms.vue(8,16): error TS2339: Property 'focus' does not exist on type 'Element'.\n\
-         src/parent.vue(8,14): error TS2339: Property '__vizeMissing' does not exist on type '$ComponentInstance'.\n\
-         src/pug.vue(6,14): error TS2339: Property '__vizeMissing' does not exist on type '$ComponentInstance'.\n",
+         src/parent.vue(8,14): error TS2339: Property '__vizeMissing' does not exist on type 'NoInfer<$ComponentInstance>'.\n\
+         src/pug.vue(6,14): error TS2339: Property '__vizeMissing' does not exist on type 'NoInfer<$ComponentInstance>'.\n",
         "{}",
         output_text(&output)
     );
@@ -144,7 +144,7 @@ fn kebab_global_component_dollar_refs_hold_the_component_instance() {
     assert_eq!(output.status.code(), Some(2), "{}", output_text(&output));
     assert_eq!(
         String::from_utf8_lossy(&output.stdout),
-        "src/options.vue(10,55): error TS2339: Property '__vizeMissing' does not exist on type '$ComponentInstance'.\n",
+        "src/options.vue(10,55): error TS2339: Property '__vizeMissing' does not exist on type 'NoInfer<$ComponentInstance>'.\n",
         "{}",
         output_text(&output)
     );

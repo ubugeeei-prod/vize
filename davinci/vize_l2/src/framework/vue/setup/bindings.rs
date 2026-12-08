@@ -9,10 +9,11 @@ mod pattern;
 
 use self::classify::{by_initializer, call, is_static_node};
 use super::super::{MacroKind, lookup};
+use super::Names;
 use super::props::{self, PropsDestructure};
 use alloc::vec::Vec;
 use oxc_ast::ast::{
-    BindingPattern, CallExpression, Declaration, Expression, ImportDeclaration,
+    BindingIdentifier, BindingPattern, CallExpression, Declaration, Expression, ImportDeclaration,
     ImportDeclarationSpecifier, Statement, VariableDeclarationKind, VariableDeclarator,
 };
 use vize_l0::Span;
@@ -124,6 +125,7 @@ fn vue_setup_call(name: &str) -> Option<&'static (&'static str, SetupBindingKind
 #[derive(Debug)]
 pub(in crate::framework::vue) struct Bindings<'a> {
     pub(in crate::framework::vue) rows: Vec<SetupBinding>,
+    pub(in crate::framework::vue) names: Names,
     pub(super) props: Option<PropsDestructure>,
     /// `defineProps` destructures the facts do not cover.
     pub(super) unclassified: Vec<Span>,
@@ -132,6 +134,7 @@ pub(in crate::framework::vue) struct Bindings<'a> {
     aliases: Vec<(&'a str, &'static str)>,
     hoist_static: bool,
     script_setup: bool,
+    reactive_props_destructure: bool,
     pub(in crate::framework::vue) overflow: bool,
 }
 
@@ -139,18 +142,40 @@ impl Default for Bindings<'_> {
     fn default() -> Self {
         Self {
             rows: Vec::new(),
+            names: Names::default(),
             props: None,
             unclassified: Vec::new(),
             defaults: Vec::new(),
             aliases: Vec::new(),
             hoist_static: true,
             script_setup: true,
+            reactive_props_destructure: true,
             overflow: false,
         }
     }
 }
 
 impl<'a> Bindings<'a> {
+    /// Imports are module-wide, including declarations after their first use.
+    /// Read the already collected original parser entries, without another AST walk.
+    pub(in crate::framework::vue) fn imports(
+        &mut self,
+        entries: &[oxc_syntax::module_record::ImportEntry<'a>],
+    ) {
+        use oxc_syntax::module_record::ImportImportName;
+
+        for entry in entries {
+            if entry.is_type || entry.module_request.name != "vue" {
+                continue;
+            }
+            if let ImportImportName::Name(imported) = &entry.import_name
+                && let Some((api, _, _)) = vue_setup_call(imported.name.as_str())
+            {
+                self.aliases.push((entry.local_name.name.as_str(), api));
+            }
+        }
+    }
+
     pub(in crate::framework::vue) fn ordinary() -> Self {
         Self {
             script_setup: false,
@@ -160,6 +185,10 @@ impl<'a> Bindings<'a> {
 
     pub(super) fn set_hoist_static(&mut self, enabled: bool) {
         self.hoist_static = enabled;
+    }
+
+    pub(super) fn set_props_destructure(&mut self, enabled: bool) {
+        self.reactive_props_destructure = enabled;
     }
 
     fn authored(&mut self, base: u32, span: oxc_span::Span) -> Span {
@@ -172,19 +201,24 @@ impl<'a> Bindings<'a> {
         }
     }
 
-    fn push(&mut self, base: u32, name: oxc_span::Span, kind: SetupBindingKind) {
+    fn push(&mut self, base: u32, name: &BindingIdentifier<'_>, kind: SetupBindingKind) {
         self.push_source(base, name, kind, None);
     }
 
     fn push_source(
         &mut self,
         base: u32,
-        name: oxc_span::Span,
+        name: &BindingIdentifier<'_>,
         kind: SetupBindingKind,
         source: Option<ReactiveSource>,
     ) {
-        let name = self.authored(base, name);
-        self.rows.push(SetupBinding { name, kind, source });
+        let span = self.authored(base, name.span);
+        self.names.record(span, name.name.as_str());
+        self.rows.push(SetupBinding {
+            name: span,
+            kind,
+            source,
+        });
     }
 
     pub(in crate::framework::vue) fn statement(&mut self, base: u32, statement: &Statement<'a>) {
@@ -199,12 +233,12 @@ impl<'a> Bindings<'a> {
             }
             Statement::FunctionDeclaration(function) if !function.declare => {
                 if let Some(id) = &function.id {
-                    self.push(base, id.span, SetupBindingKind::SetupConst);
+                    self.push(base, id, SetupBindingKind::SetupConst);
                 }
             }
             Statement::ClassDeclaration(class) if !class.declare => {
                 if let Some(id) = &class.id {
-                    self.push(base, id.span, SetupBindingKind::SetupConst);
+                    self.push(base, id, SetupBindingKind::SetupConst);
                 }
             }
             Statement::TSEnumDeclaration(enumeration) if !enumeration.declare => {
@@ -218,7 +252,7 @@ impl<'a> Bindings<'a> {
                 } else {
                     SetupBindingKind::SetupConst
                 };
-                self.push(base, enumeration.id.span, kind);
+                self.push(base, &enumeration.id, kind);
             }
             Statement::ExportNamedDeclaration(export) if !self.script_setup => {
                 if let Some(declaration) = &export.declaration {
@@ -238,12 +272,12 @@ impl<'a> Bindings<'a> {
             }
             Declaration::FunctionDeclaration(function) if !function.declare => {
                 if let Some(id) = &function.id {
-                    self.push(base, id.span, SetupBindingKind::SetupConst);
+                    self.push(base, id, SetupBindingKind::SetupConst);
                 }
             }
             Declaration::ClassDeclaration(class) if !class.declare => {
                 if let Some(id) = &class.id {
-                    self.push(base, id.span, SetupBindingKind::SetupConst);
+                    self.push(base, id, SetupBindingKind::SetupConst);
                 }
             }
             Declaration::TSEnumDeclaration(enumeration) if !enumeration.declare => {
@@ -257,7 +291,7 @@ impl<'a> Bindings<'a> {
                 } else {
                     SetupBindingKind::SetupConst
                 };
-                self.push(base, enumeration.id.span, kind);
+                self.push(base, &enumeration.id, kind);
             }
             _ => {}
         }
@@ -272,11 +306,7 @@ impl<'a> Bindings<'a> {
                     if named.import_kind.is_type() {
                         continue;
                     }
-                    let local = named.local.name.as_str();
                     let imported = named.imported.name();
-                    if from_vue && let Some((api, _, _)) = vue_setup_call(imported.as_str()) {
-                        self.aliases.push((local, api));
-                    }
                     // `{ default as Child }` from a `.vue` file is its
                     // component, as a default specifier is (Vue's rule).
                     let component =
@@ -286,7 +316,7 @@ impl<'a> Bindings<'a> {
                     } else {
                         SetupBindingKind::SetupMaybeRef
                     };
-                    self.push(base, named.local.span, kind);
+                    self.push(base, &named.local, kind);
                 }
                 ImportDeclarationSpecifier::ImportDefaultSpecifier(default) => {
                     let kind = if from_vue || import.source.value.ends_with(".vue") {
@@ -294,10 +324,10 @@ impl<'a> Bindings<'a> {
                     } else {
                         SetupBindingKind::SetupMaybeRef
                     };
-                    self.push(base, default.local.span, kind);
+                    self.push(base, &default.local, kind);
                 }
                 ImportDeclarationSpecifier::ImportNamespaceSpecifier(namespace) => {
-                    self.push(base, namespace.local.span, SetupBindingKind::SetupConst);
+                    self.push(base, &namespace.local, SetupBindingKind::SetupConst);
                 }
             }
         }
@@ -324,13 +354,13 @@ impl<'a> Bindings<'a> {
                 None => (by_initializer(kind, init, self.hoist_static), None),
             },
         };
-        self.push_source(base, id.span, class, source);
+        self.push_source(base, id, class, source);
     }
 
     /// A second destructure, like a pattern Vue rejects, stays unclassified.
     fn props_destructure(&mut self, base: u32, pattern: &oxc_ast::ast::ObjectPattern<'a>) {
         let mut overflow = false;
-        let observed = props::destructure(pattern, |span| {
+        let observed = props::destructure(pattern, &mut self.names, |span| {
             match (base.checked_add(span.start), base.checked_add(span.end)) {
                 (Some(start), Some(end)) => Span::new(start, end),
                 _ => {
@@ -359,7 +389,7 @@ impl<'a> Bindings<'a> {
         kind: VariableDeclarationKind,
         init: &Expression<'a>,
     ) -> (SetupBindingKind, Option<ReactiveSource>) {
-        let Expression::Identifier(callee) = &call.callee else {
+        let Some(callee) = super::super::direct_callee(call) else {
             return (by_initializer(kind, init, self.hoist_static), None);
         };
         let callee = callee.name.as_str();

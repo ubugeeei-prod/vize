@@ -29,19 +29,19 @@ Install the `vite-plus` version your project uses, then configure the whole tool
 ```ts
 // vite.config.ts
 import { defineConfig } from "vite-plus";
-import { vitePlusConfig } from "@vizejs/vite-plugin/vite-plus";
-
-const vize = await vitePlusConfig({
-  server: { port: 3000 },
-  vue: {
-    compiler: { sourceMap: true },
-    linter: { preset: "essential" },
-    formatter: { singleQuote: true },
-  },
-});
+import { vize } from "@vizejs/vite-plugin/vite-plus";
 
 export default defineConfig({
-  ...vize,
+  server: { port: 3000 },
+  plugins: [
+    vize({
+      vue: {
+        compiler: { sourceMap: true },
+        linter: { preset: "essential" },
+        formatter: { singleQuote: true },
+      },
+    }),
+  ],
   run: {
     tasks: {
       check: { command: "vize-vp-task check", cache: false },
@@ -57,9 +57,11 @@ the config. Native lint runs alongside Oxlint; overlapping rules and Vue
 formatting ownership are configured automatically. The Vite+ guide lists the
 complete literal task table, including typecheck, build, pack, and editor setup.
 
-Keep shared native settings in `vue:`. Import ordinary JavaScript objects to
-reuse settings; custom config `extends` is no longer supported.
-Use `pack.vue` for native declarations, declaration maps, and compiler maps.
+Keep shared native settings in the plugin's `vue` option. Import ordinary
+JavaScript objects to reuse settings; custom config `extends` is no longer supported.
+Use the plugin's `pack` option for native declarations, declaration maps, and
+compiler maps. `vitePlusConfig()` returns the same integration as an object to
+spread into `defineConfig`.
 The `defineConfig(vpConfig).withVue(vueConfig)` wrapper, standalone `withVue`,
 and `withVize` names remain available for dynamic configuration and older Vite+
 versions, but they require config evaluation before task lookup.

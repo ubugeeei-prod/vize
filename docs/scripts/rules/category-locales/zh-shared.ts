@@ -47,8 +47,10 @@ export const chineseShared: Record<string, string> = {
   "Musea .art.vue art, variant, and style blocks": "Musea .art.vue 的 art、variant 和 style 块",
   "Nuxt configuration files (nuxt.config.ts)": "Nuxt 配置文件（nuxt.config.ts）",
   "Reachable project declarations and imported components": "可达的项目声明及导入组件",
-  "Type information in Vue SFC scripts and templates, for the constructs shown below":
-    "Vue SFC 脚本和模板中下方所示结构的类型信息",
+  "Type information in Vue SFC scripts and templates and standalone TypeScript (.ts, .mts, .cts, .tsx); declaration files and standalone JavaScript are not checked":
+    "Vue SFC 脚本和模板以及独立 TypeScript（.ts、.mts、.cts、.tsx）的类型信息；不检查声明文件和独立 JavaScript",
+  "Type information in Vue SFC scripts and templates only, for the constructs shown below; standalone JavaScript/TypeScript files are not checked, even when selected by the lint input patterns":
+    "仅限 Vue SFC 脚本和模板中下方所示结构的类型信息；即使 lint 输入模式选中了独立 JavaScript/TypeScript 文件，也不会检查这些文件",
   "Vapor-oriented script checks; explicit enablement also applies the restriction to ordinary scripts":
     "面向 Vapor 的脚本检查；显式启用后，限制也适用于普通脚本",
   "No per-code options; supported CLI findings accept severity overrides":

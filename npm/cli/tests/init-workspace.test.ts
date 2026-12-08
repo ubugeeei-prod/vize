@@ -5,6 +5,7 @@ import path from "node:path";
 import { test } from "vite-plus/test";
 
 import { detectPackageManager } from "../src/init/detect.ts";
+import { detectWorkspace } from "../src/init/workspace.ts";
 
 import { manifest, runInit, temporaryProject, write, writeManifest } from "./init-support.ts";
 
@@ -69,4 +70,22 @@ test("a lockfile above the repository root is not the project's", () => {
 
   assert.equal(detectPackageManager(repository), null);
   assert.equal(detectPackageManager(nested), null);
+});
+
+test("a settings-only pnpm-workspace.yaml keeps a single app a single package", () => {
+  const cases: [string, string, boolean][] = [
+    ["settings", "onlyBuiltDependencies:\n  - esbuild\n", false],
+    ["empty-list", "packages: []\n", false],
+    ["block-list", '# apps\npackages:\n\n  - "packages/*"\n', true],
+    ["inline-list", 'packages: ["apps/*"]\n', true],
+  ];
+  for (const [name, source, declares] of cases) {
+    const project = temporaryProject(`pnpm-workspace-${name}`);
+    fs.mkdirSync(path.join(project, ".git"));
+    writeManifest(project, manifest({}));
+    write(project, "pnpm-workspace.yaml", source);
+    const layout = detectWorkspace(project);
+    assert.equal(layout.workspaceRoot, declares ? project : null, name);
+    assert.equal(layout.isWorkspaceRoot, declares, name);
+  }
 });

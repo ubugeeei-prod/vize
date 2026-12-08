@@ -5,7 +5,7 @@
 //! binds a local named like its key as a prop, a renamed local as an aliased
 //! prop, and the rest object as a reactive constant.
 
-use super::super::contract::string_key;
+use super::Names;
 use super::bindings::{SetupBinding, SetupBindingKind};
 use alloc::vec::Vec;
 use oxc_ast::ast::{BindingPattern, ObjectPattern, PropertyKey};
@@ -39,9 +39,10 @@ type Destructured<'a> = (PropsDestructure, Vec<SetupBinding>, Vec<(&'a str, Span
 
 /// The destructure, its bindings and each default's prop key, or `None` for
 /// a pattern Vue rejects (computed or numeric key, nested pattern) or one
-/// whose key text is not its source text (an escaped string literal).
+/// whose string key cannot be represented as a Rust string (a lone surrogate).
 pub(super) fn destructure<'a>(
     pattern: &ObjectPattern<'a>,
+    names: &mut Names,
     mut authored: impl FnMut(oxc_span::Span) -> Span,
 ) -> Option<Destructured<'a>> {
     let mut fields = Vec::with_capacity(pattern.properties.len());
@@ -50,7 +51,10 @@ pub(super) fn destructure<'a>(
     for property in &pattern.properties {
         let (key, key_span) = match &property.key {
             PropertyKey::StaticIdentifier(id) if !property.computed => (id.name.as_str(), id.span),
-            PropertyKey::StringLiteral(literal) => (literal.value.as_str(), string_key(literal)?),
+            PropertyKey::StringLiteral(literal) if !literal.lone_surrogates => (
+                literal.value.as_str(),
+                oxc_span::Span::new(literal.span.start + 1, literal.span.end - 1),
+            ),
             _ => return None,
         };
         let (local, default) = match &property.value {
@@ -67,12 +71,15 @@ pub(super) fn destructure<'a>(
             SetupBindingKind::PropsAliased
         };
         let local_span = authored(local.span);
+        let key_span = authored(key_span);
+        names.record(local_span, local.name.as_str());
+        names.record(key_span, key);
         let default = default.map(&mut authored);
         if let Some(default) = default {
             defaults.push((key, default));
         }
         fields.push(PropsField {
-            key: authored(key_span),
+            key: key_span,
             local: local_span,
             default,
         });
@@ -86,6 +93,7 @@ pub(super) fn destructure<'a>(
         None => None,
         Some(BindingPattern::BindingIdentifier(id)) => {
             let name = authored(id.span);
+            names.record(name, id.name.as_str());
             bindings.push(SetupBinding {
                 name,
                 kind: SetupBindingKind::SetupReactiveConst,

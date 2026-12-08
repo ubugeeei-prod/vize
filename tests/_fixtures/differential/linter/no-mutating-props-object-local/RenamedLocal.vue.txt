@@ -1,0 +1,14 @@
+<script setup lang="ts">
+const p = withDefaults(
+  defineProps<{ count?: number; open?: boolean; user?: { name: string } }>(),
+  { count: 0, open: false, user: () => ({ name: "" }) },
+);
+</script>
+
+<template>
+  <input v-model="p.count" type="number">
+  <input v-model="p.user.name">
+  <button type="button" @click="p.open = false">Close</button>
+  <button type="button" @click="p.count++">Add</button>
+  <output>{{ p.count }}</output>
+</template>

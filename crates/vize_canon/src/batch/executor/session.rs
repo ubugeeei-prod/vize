@@ -11,6 +11,7 @@ use super::{
 };
 use crate::batch::error::CorsaResult;
 use crate::batch::executor::diagnostics::map_batch_diagnostics;
+use crate::batch::executor::fallback::refuse_exhausted_session;
 use crate::batch::source_policy::SourceFilePolicy;
 use crate::batch::type_checker::IncrementalCheckMetrics;
 use crate::batch::virtual_project::IncrementalMaterialization;
@@ -299,6 +300,7 @@ fn check_session_client(
     native_test_receipt::capture(client, project, uris, &raw_diagnostics);
     #[cfg(test)]
     lexical_dollar_receipt::capture(client, project, uris, &raw_diagnostics);
+    refuse_exhausted_session(&raw_diagnostics)?;
     let diagnostics = profile!(
         "canon.corsa.map_diagnostics",
         map_batch_diagnostics(raw_diagnostics, project)

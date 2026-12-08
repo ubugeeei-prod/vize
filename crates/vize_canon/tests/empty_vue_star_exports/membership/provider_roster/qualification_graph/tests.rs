@@ -24,7 +24,7 @@ fn current_lock_before_entry_packages() -> Vec<u8> {
 }
 
 fn current_workspace_before_entry_packages() -> Vec<u8> {
-    let current = fs::read(support::repository().join(WORKSPACE)).unwrap();
+    let current = fs::read(support::dependency_owner(WORKSPACE)).unwrap();
     entry_packages::reconstruct_workspace_predecessor(&current).unwrap_or(current)
 }
 #[test]
@@ -87,9 +87,9 @@ mod docs_metadata_successor {
             predecessor: create_fresco_update(),
             predecessor_bytes: fs::read(support::corpus().join(create_fresco::UPDATE)).unwrap(),
             update: docs_metadata_update(),
-            lock: fs::read(support::repository().join("pnpm-lock.yaml")).unwrap(),
+            lock: fs::read(support::dependency_owner("pnpm-lock.yaml")).unwrap(),
             package: fs::read(support::repository().join("package.json")).unwrap(),
-            workspace: fs::read(support::repository().join(WORKSPACE)).unwrap(),
+            workspace: fs::read(support::dependency_owner(WORKSPACE)).unwrap(),
             manifest: crate::package_task_history::read(DOCS_METADATA_MANIFEST)
                 .unwrap()
                 .into_bytes(),
@@ -254,9 +254,9 @@ mod create_fresco_successor {
             predecessor: strict_checker_update(),
             predecessor_bytes: fs::read(support::corpus().join(strict_checker::UPDATE)).unwrap(),
             update: create_fresco_update(),
-            lock: fs::read(support::repository().join("pnpm-lock.yaml")).unwrap(),
+            lock: fs::read(support::dependency_owner("pnpm-lock.yaml")).unwrap(),
             package: fs::read(support::repository().join("package.json")).unwrap(),
-            workspace: fs::read(support::repository().join(WORKSPACE)).unwrap(),
+            workspace: fs::read(support::dependency_owner(WORKSPACE)).unwrap(),
             manifest: fs::read(support::repository().join(CREATE_FRESCO_MANIFEST)).unwrap(),
         }
     }

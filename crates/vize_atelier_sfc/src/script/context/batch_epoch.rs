@@ -161,6 +161,32 @@ pub(super) fn current_batch_epoch() -> u64 {
     ACTIVE_BATCH_EPOCH.load(Ordering::Relaxed)
 }
 
+/// The process working directory, read once per batch generation.
+///
+/// `std::env::current_dir` is several system calls on macOS (`getcwd` opens
+/// the directory and asks for its path), and resolution asks for it per
+/// compiled file and per project lookup. A batch holds its inputs still, the
+/// working directory they are relative to included; outside a batch every
+/// call reads it again.
+pub(super) fn batch_current_dir() -> std::io::Result<std::path::PathBuf> {
+    static CURRENT_DIR: Mutex<(u64, Option<std::path::PathBuf>)> = Mutex::new((NO_EPOCH, None));
+    let epoch = current_batch_epoch();
+    if epoch == NO_EPOCH {
+        return std::env::current_dir();
+    }
+    let mut slot = CURRENT_DIR
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if slot.0 == epoch
+        && let Some(directory) = &slot.1
+    {
+        return Ok(directory.clone());
+    }
+    let directory = std::env::current_dir()?;
+    *slot = (epoch, Some(directory.clone()));
+    Ok(directory)
+}
+
 #[cfg(test)]
 pub(super) mod tests {
     use super::{

@@ -1,0 +1,2 @@
+export type Query = { options: { areas: { id: number }[]; owner: { id: number } } }
+export type Options = Query['options']

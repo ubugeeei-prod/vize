@@ -23,7 +23,11 @@ export const sourceFiles = {
 };
 const fileStep =
   '. "${{ env.VIZE_CI_FILES }}/qualify-declared-template-emits-and-config-scoped-vue-helpers-in-the-sou.sh"';
-const driverDigest = "3dc91f244812e1333c5f44686f9794f203c515520001b2cb49c1f53b7a8a2af7";
+// Retain the exact historical dispatcher and the import-complete successor.
+const driverDigests = new Set([
+  "3dc91f244812e1333c5f44686f9794f203c515520001b2cb49c1f53b7a8a2af7",
+  "173217cf137de3a8131ce2710708643323c4535843112a536e0fcd10e665c708",
+]);
 const REPO = "ubugeeei-prod/vize";
 const INLINE_BEGIN = "  # VIZE_NATIVE_SOURCE_INLINE_BEGIN\n";
 const INLINE_END = "  # VIZE_NATIVE_SOURCE_INLINE_END\n";
@@ -48,9 +52,8 @@ export function declaredSourceRecipe(run, readGitSource) {
       "function",
       "the workflow file requires authenticated Git input",
     );
-    assert.equal(
-      hash(readSource(sourceFiles.driver)),
-      driverDigest,
+    assert.ok(
+      driverDigests.has(hash(readSource(sourceFiles.driver))),
       "unrecognized recipe dispatcher",
     );
     const recipe = readSource(sourceFiles.recipe);
@@ -324,6 +327,10 @@ async function main() {
   assert.equal(
     readFileSync(new URL("./typechecker-native-release-metadata.mjs", import.meta.url), "utf8"),
     object(root, workflow, metadataPath),
+  );
+  assert.equal(
+    readFileSync(new URL("../../support/ci/generated-header.ts", import.meta.url), "utf8"),
+    object(root, workflow, "tools/support/ci/generated-header.ts"),
   );
   const event = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, "utf8"));
   let selected;

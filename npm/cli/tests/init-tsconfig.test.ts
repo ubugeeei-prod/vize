@@ -83,6 +83,7 @@ export default defineConfig({});
       ["fmt", "configured"],
       ["typecheck", "configured"],
       ["editor", "configured"],
+      ["turbo", "skipped"],
     ],
   );
   assert.deepEqual(result.plan?.addedScripts, [
@@ -130,13 +131,13 @@ test("a TypeScript project without a config gets a strict minimum scaffold", asy
 
   const dryRun = await runInit(root, [...args, "--dry-run"]);
   assert.deepEqual(dryRun.written, []);
-  assert.deepEqual(dryRun.plan?.createdFiles, ["tsconfig.json"]);
+  assert.deepEqual(dryRun.plan?.createdFiles, ["tsconfig.json", ".gitignore"]);
   assert.deepEqual(dryRun.plan?.updatedFiles, ["package.json"]);
   assert.equal(exists(root, "tsconfig.json"), false);
 
   const result = await runInit(root, args);
 
-  assert.deepEqual(result.written, ["tsconfig.json", "package.json"]);
+  assert.deepEqual(result.written, ["tsconfig.json", "package.json", ".gitignore"]);
   assert.equal(read(root, "tsconfig.json"), EXPECTED_TYPESCRIPT_TSCONFIG);
   assert.equal(
     result.plan?.features.find((feature) => feature.id === "typecheck")?.outcome,
@@ -168,7 +169,7 @@ test("a missing tsconfig is added while an unused dedicated config is preserved"
     "--no-install",
   ]);
 
-  assert.deepEqual(result.written, ["tsconfig.json"]);
+  assert.deepEqual(result.written, ["tsconfig.json", ".gitignore"]);
   assert.equal(read(root, "vize.config.ts"), existingConfig);
   assert.equal(read(root, "tsconfig.json"), EXPECTED_TYPESCRIPT_TSCONFIG);
   assert.deepEqual(

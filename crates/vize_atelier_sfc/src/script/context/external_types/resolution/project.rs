@@ -14,7 +14,7 @@ use vize_carton::typescript_project::{
 };
 use vize_carton::{FxHashMap, String, ToCompactString, cstr};
 
-use super::super::super::batch_epoch::{NO_EPOCH, current_batch_epoch};
+use super::super::super::batch_epoch::{NO_EPOCH, batch_current_dir, current_batch_epoch};
 use super::super::{FileStamp, file_stamp};
 
 mod host;
@@ -130,7 +130,7 @@ impl Project {
         let path = if path.is_absolute() {
             path.to_path_buf()
         } else {
-            std::env::current_dir()
+            batch_current_dir()
                 .map_err(|error| cstr!("cannot select TypeScript project: {error}"))?
                 .join(path)
         };
@@ -236,7 +236,7 @@ fn absolute(file: &Path) -> Result<PathBuf, String> {
     if file.is_absolute() {
         return Ok(file.to_path_buf());
     }
-    Ok(std::env::current_dir()
+    Ok(batch_current_dir()
         .map_err(|error| cstr!("cannot select TypeScript project: {error}"))?
         .join(file))
 }

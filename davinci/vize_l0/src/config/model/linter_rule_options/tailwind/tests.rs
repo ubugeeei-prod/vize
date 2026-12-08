@@ -83,3 +83,24 @@ fn rejects_unknown_fields_and_wrong_types() {
         );
     }
 }
+
+#[test]
+fn the_formatter_width_reaches_entry_scoped_tailwind_options() {
+    let document: crate::config::ConfigDocument = serde_json::from_str(
+        r#"{ "formatter": { "printWidth": 120 },
+             "entries": [{ "files": ["apps/web/**"],
+                           "linter": { "tailwind": { "entry": "apps/web/src/app.css" } } }] }"#,
+    )
+    .unwrap();
+    let plan = document.linter_plan_with_config_rule_options();
+    assert!(plan.rule_options.is_empty());
+    let resolved = plan.resolve_matching_entries(&[0]);
+    let tailwind = resolved.rule_options.tailwind();
+    assert_eq!(tailwind.formatter_print_width, Some(120));
+    assert!(tailwind.settings.is_some());
+    // The width is supplied by the host, never written back as an option.
+    assert_eq!(
+        serde_json::to_value(&resolved.rule_options).unwrap()["tailwind"],
+        serde_json::json!({ "entry": "apps/web/src/app.css" })
+    );
+}

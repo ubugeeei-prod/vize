@@ -48,7 +48,11 @@ function configFreeShape(shape: ProjectShape): ProjectShape {
       "  typecheck unchanged  uses tsconfig.json and project settings",
       shape.reconfiguredFeatures[4],
     ],
-    createdFiles: shape.createdFiles.filter((filename) => filename !== "vize.config.ts"),
+    // `.vize/` is git-ignored by every init that selects typechecking.
+    createdFiles: [
+      ...shape.createdFiles.filter((filename) => filename !== "vize.config.ts"),
+      ".gitignore",
+    ],
     expectedFiles,
   };
 }

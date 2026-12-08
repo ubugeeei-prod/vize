@@ -16,30 +16,28 @@ pub(super) enum MutationTargetKind {
 pub(super) fn is_prop_mutation_target(
     content: &str,
     prop_names: &FxHashSet<&str>,
-    has_props_object_binding: bool,
+    props_object: Option<&str>,
 ) -> bool {
-    prop_mutation_target_kind(content, prop_names, has_props_object_binding).is_some()
+    prop_mutation_target_kind(content, prop_names, props_object).is_some()
 }
 
+/// `props_object` is the local the component's `defineProps` initializes,
+/// under the name its author gave it.
 pub(super) fn prop_mutation_target_kind(
     content: &str,
     prop_names: &FxHashSet<&str>,
-    has_props_object_binding: bool,
+    props_object: Option<&str>,
 ) -> Option<MutationTargetKind> {
     let content = content.trim();
     if prop_names.contains(content) {
         return Some(MutationTargetKind::Direct);
     }
 
-    if has_props_object_binding
-        && content
-            .strip_prefix("props")
-            .and_then(|rest| props_object_member_mutation_kind(rest, prop_names))
-            .is_some()
+    if let Some(kind) = props_object
+        .and_then(|local| content.strip_prefix(local))
+        .and_then(|rest| props_object_member_mutation_kind(rest, prop_names))
     {
-        return content
-            .strip_prefix("props")
-            .and_then(|rest| props_object_member_mutation_kind(rest, prop_names));
+        return Some(kind);
     }
 
     prop_names.iter().find_map(|name| {
@@ -132,59 +130,90 @@ mod tests {
     fn prop_mutation_target_matches_member_roots() {
         let prop_names = FxHashSet::from_iter(["count", "user"]);
 
-        assert!(is_prop_mutation_target("count", &prop_names, false));
-        assert!(is_prop_mutation_target("user.name", &prop_names, false));
-        assert!(is_prop_mutation_target("user?.name", &prop_names, false));
-        assert!(is_prop_mutation_target("props.count", &prop_names, true));
+        assert!(is_prop_mutation_target("count", &prop_names, None));
+        assert!(is_prop_mutation_target("user.name", &prop_names, None));
+        assert!(is_prop_mutation_target("user?.name", &prop_names, None));
+        assert!(is_prop_mutation_target(
+            "props.count",
+            &prop_names,
+            Some("props")
+        ));
         assert!(is_prop_mutation_target(
             "props.user.name",
             &prop_names,
-            true
+            Some("props")
         ));
-        assert!(is_prop_mutation_target("props['count']", &prop_names, true));
-        assert!(is_prop_mutation_target("props[key]", &prop_names, true));
+        assert!(is_prop_mutation_target(
+            "props['count']",
+            &prop_names,
+            Some("props")
+        ));
+        assert!(is_prop_mutation_target(
+            "props[key]",
+            &prop_names,
+            Some("props")
+        ));
         assert!(is_prop_mutation_target(
             "props[key].name",
             &prop_names,
-            true
+            Some("props")
         ));
         assert!(is_prop_mutation_target(
             "props?.user.name",
             &prop_names,
-            true
+            Some("props")
         ));
-        assert!(!is_prop_mutation_target("props.extra", &prop_names, true));
+        assert!(!is_prop_mutation_target(
+            "props.extra",
+            &prop_names,
+            Some("props")
+        ));
         assert!(!is_prop_mutation_target(
             "props['extra']",
             &prop_names,
-            true
+            Some("props")
         ));
         assert!(!is_prop_mutation_target(
             "props.user.name",
             &prop_names,
-            false
+            None
         ));
-        assert!(!is_prop_mutation_target(
-            "counter.value",
-            &prop_names,
-            false
-        ));
+        assert!(!is_prop_mutation_target("counter.value", &prop_names, None));
         assert!(!is_prop_mutation_target(
             "propsState.count",
             &prop_names,
-            true
+            Some("props")
+        ));
+
+        // The local keeps the name its author chose; a longer identifier that
+        // merely starts with it is another binding.
+        assert!(is_prop_mutation_target("p.count", &prop_names, Some("p")));
+        assert!(is_prop_mutation_target(
+            "p?.user.name",
+            &prop_names,
+            Some("p")
+        ));
+        assert!(!is_prop_mutation_target(
+            "pending.count",
+            &prop_names,
+            Some("p")
+        ));
+        assert!(!is_prop_mutation_target(
+            "props.count",
+            &prop_names,
+            Some("p")
         ));
 
         let unknown_prop_names = FxHashSet::default();
         assert!(is_prop_mutation_target(
             "props.title",
             &unknown_prop_names,
-            true
+            Some("props")
         ));
         assert!(is_prop_mutation_target(
             "props[field]",
             &unknown_prop_names,
-            true
+            Some("props")
         ));
     }
 
@@ -193,35 +222,35 @@ mod tests {
         let prop_names = FxHashSet::from_iter(["count", "user"]);
 
         assert_eq!(
-            prop_mutation_target_kind("count", &prop_names, false),
+            prop_mutation_target_kind("count", &prop_names, None),
             Some(MutationTargetKind::Direct)
         );
         assert_eq!(
-            prop_mutation_target_kind("user.name", &prop_names, false),
+            prop_mutation_target_kind("user.name", &prop_names, None),
             Some(MutationTargetKind::Deep)
         );
         assert_eq!(
-            prop_mutation_target_kind("props.count", &prop_names, true),
+            prop_mutation_target_kind("props.count", &prop_names, Some("props")),
             Some(MutationTargetKind::Direct)
         );
         assert_eq!(
-            prop_mutation_target_kind("props.user.name", &prop_names, true),
+            prop_mutation_target_kind("props.user.name", &prop_names, Some("props")),
             Some(MutationTargetKind::Deep)
         );
         assert_eq!(
-            prop_mutation_target_kind("props['count']", &prop_names, true),
+            prop_mutation_target_kind("props['count']", &prop_names, Some("props")),
             Some(MutationTargetKind::Direct)
         );
         assert_eq!(
-            prop_mutation_target_kind("props['user'].name", &prop_names, true),
+            prop_mutation_target_kind("props['user'].name", &prop_names, Some("props")),
             Some(MutationTargetKind::Deep)
         );
         assert_eq!(
-            prop_mutation_target_kind("props[key]", &prop_names, true),
+            prop_mutation_target_kind("props[key]", &prop_names, Some("props")),
             Some(MutationTargetKind::Direct)
         );
         assert_eq!(
-            prop_mutation_target_kind("props[key].name", &prop_names, true),
+            prop_mutation_target_kind("props[key].name", &prop_names, Some("props")),
             Some(MutationTargetKind::Deep)
         );
     }

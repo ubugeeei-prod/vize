@@ -2,12 +2,14 @@ import type { VizeNuxtCompilerOptions } from "./compiler-options.ts";
 import type { VizeNuxtOptions } from "./options.ts";
 import { splitNuxtCompilerDefaults } from "./compiler-option-bridge.ts";
 import { placeVizeCompileStage } from "./host-vue-bridge.ts";
+import { createNuxtPageMetaModulePlugin } from "./page-meta-module.ts";
 import { patchNuxtSsrStylesPlugin, type NuxtSsrStylesVitePlugin } from "./ssr-styles-bridge.ts";
 import { setupNuxtTemplateDiagnostics } from "./template-diagnostics.ts";
 import { resolve } from "node:path";
 
 type NuxtCompilerHost = {
   options: {
+    dev?: boolean;
     srcDir?: string;
     buildDir?: string;
     typesDir?: string;
@@ -39,13 +41,13 @@ export function nuxtTypeResolutionFallback(
 export async function setupNuxtViteCompiler(
   compilerOptions: VizeNuxtCompilerOptions,
   nuxt: NuxtCompilerHost,
-  compiler: VizeNuxtOptions["compiler"],
+  moduleOptions: VizeNuxtOptions,
 ): Promise<void> {
   const { default: vize } = await import("@vizejs/vite-plugin");
   const host = nuxt.options;
   const { options: explicit, defaults } = splitNuxtCompilerDefaults(
     compilerOptions,
-    compiler,
+    moduleOptions.compiler,
     host.vue?.compilerOptions,
   );
   host.vite ||= {};
@@ -62,8 +64,13 @@ export async function setupNuxtViteCompiler(
     "nuxt",
   );
   host.vite.plugins.push(plugins);
+  if (host.dev === true) host.vite.plugins.push(createNuxtPageMetaModulePlugin());
   // The host compiler's node transforms report Nuxt's template diagnostics.
-  setupNuxtTemplateDiagnostics(nuxt, host.vite.plugins);
+  setupNuxtTemplateDiagnostics(
+    nuxt,
+    host.vite.plugins,
+    moduleOptions.compatibility?.templateDiagnosticsSource,
+  );
   const stage = plugins.find((plugin) => plugin.name === "vite-plugin-vize:sfc");
   nuxt.hook("vite:configResolved", (config) => {
     const resolved = (config as { plugins: NuxtSsrStylesVitePlugin[] }).plugins;

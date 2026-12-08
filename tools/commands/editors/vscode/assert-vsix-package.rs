@@ -409,18 +409,20 @@ fn assert_grammar(
         .get("embeddedLanguages")
         .and_then(Value::as_object)
         .ok_or_else(|| format!("grammar {language} missing embeddedLanguages"))?;
-    for (scope, language) in [
-        ("source.css", "css"),
-        ("source.css.less", "less"),
-        ("source.css.scss", "scss"),
-        ("source.js", "javascript"),
-        ("source.json", "json"),
-        ("source.ts", "typescript"),
-        ("text.html.basic", "html"),
+    // VS Code resolves the language at a position from the scopes the grammars
+    // assign to block bodies. Its language id for Pug is `jade`.
+    for (embedded_scope, embedded_language) in [
+        ("meta.embedded.block.css", "css"),
+        ("meta.embedded.block.less", "less"),
+        ("meta.embedded.block.scss", "scss"),
+        ("meta.embedded.block.javascript", "javascript"),
+        ("meta.embedded.block.json", "json"),
+        ("meta.embedded.block.typescript", "typescript"),
+        ("meta.embedded.block.pug", "jade"),
     ] {
-        if embedded.get(scope).and_then(Value::as_str) != Some(language) {
+        if embedded.get(embedded_scope).and_then(Value::as_str) != Some(embedded_language) {
             return Err(format!(
-                "grammar {language} missing embedded language {scope}"
+                "grammar {language} missing embedded language {embedded_scope}"
             ));
         }
     }

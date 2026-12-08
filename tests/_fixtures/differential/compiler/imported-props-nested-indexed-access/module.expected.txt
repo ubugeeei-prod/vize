@@ -1,0 +1,29 @@
+import { ssrRenderAttrs as _ssrRenderAttrs } from "@vue/server-renderer"
+
+
+function ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+  _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+}
+
+export default {
+  __name: 'Layout',
+  props: {
+    nested: { type: Array, required: true },
+    viaAlias: { type: Array, required: true },
+    viaAliasObject: { type: Object, required: true },
+    direct: { type: Object, required: true },
+    importedNested: { type: Array, required: true },
+    importedViaAlias: { type: Array, required: true },
+    importedViaAliasObject: { type: Object, required: true },
+    privateViaAlias: { type: Array, required: true },
+    privateNested: { type: Number, required: true }
+  },
+  ssrRender: ssrRender,
+  setup(__props, { expose: __expose }) {
+  __expose();
+
+
+return {}
+}
+
+}

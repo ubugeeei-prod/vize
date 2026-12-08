@@ -29,6 +29,8 @@
   },
   "devDependencies": {
     "@playwright/test": "catalog:testing",
+    "@vizejs/locale-ja": "workspace:*",
+    "@vizejs/locale-zh": "workspace:*",
     "@vizejs/vite-plugin": "workspace:*",
     "@vue/test-utils": "catalog:vue-stable",
     "playwright": "catalog:testing",

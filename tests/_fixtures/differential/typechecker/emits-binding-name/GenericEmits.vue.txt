@@ -1,0 +1,10 @@
+<script setup lang="ts" generic="T extends string | number">
+type Emits = { pick: [value: T] };
+
+defineProps<{ items: T[] }>();
+const emit = defineEmits<Emits>();
+</script>
+
+<template>
+  <button v-for="item in items" :key="item" @click="emit('pick', item)">{{ item }}</button>
+</template>

@@ -31,6 +31,7 @@ const approvedRunnerLabels = new Set([
 const hostedZeroComputeJobs: Readonly<Record<string, readonly string[]>> = {
   "check.yml": ["iteration-plan", "test-report"],
   "01-rust-feature-tests.yml": ["rust-feature-plan"],
+  "11-workflow-health.yml": ["report"],
   "06-browser-oracles.yml": ["changes"],
   // Queue cleanup frees Blacksmith slots, so it must not wait for one itself.
   "cleanup-obsolete-merge-groups.yml": ["cleanup"],
@@ -89,6 +90,18 @@ function workflowRunnerLabels(
   assert.ok(isRecord(workflow) && isRecord(workflow.jobs), "workflow must define jobs");
   return Object.entries(workflow.jobs).flatMap(([id, value]) => {
     assert.ok(isRecord(value), "workflow job must be a mapping");
+    // This read-only release gate installs auditors but builds no products.
+    // It must remain available while native build runners are saturated.
+    if (
+      (file === "11-dependency-audit.yml" && id === "audit") ||
+      (file === "11-development-inventory.yml" && id === "inventory")
+    ) {
+      assert.equal(value["runs-on"], "ubuntu-24.04");
+      assert.deepEqual(workflow.permissions, { contents: "read" });
+      assert.equal(value.permissions, undefined);
+      assert.equal(value["continue-on-error"], undefined);
+      return [];
+    }
     if (pairedQualificationJobs[file] === id && value["runs-on"] === pairedQualificationRunner) {
       assert.equal(value["timeout-minutes"], 30);
       assert.deepEqual(value.env, {
@@ -99,6 +112,11 @@ function workflowRunnerLabels(
       });
       assert.equal(value.strategy, undefined);
       assert.equal(value["continue-on-error"], undefined);
+      return [];
+    }
+    if (file === "check.yml" && id === "fmt-rust") {
+      // rustfmt reads source without compiling it or using a sticky build disk.
+      assert.equal(value["runs-on"], "ubuntu-24.04");
       return [];
     }
     const sourceRunner = sourceRunnerChanges.find(

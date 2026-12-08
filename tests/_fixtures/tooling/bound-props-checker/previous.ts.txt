@@ -1,0 +1,179 @@
+// Template checks of the generic-constructor-missing-props fixture's App.vue,
+// as the content mapper projects them.
+function __template() {
+  // Component props value checks (template scope)
+  // @vize-map: prop -> 1002:1014
+  const __vize_prop_check_8_value: $AttrValue<__Over_Props_8, "value", typeof Over, __Over_8_prop_value> = "text" satisfies __Over_8_prop_value;
+  void __vize_prop_check_8_value;
+  (undefined as unknown as __Over_Check_8)({
+    "value": "text",
+  });
+  type $SlotContract_8 = $StructuralSlots<typeof Over>;
+  const __vize_required_slots_8: $RequiredSlots<$SlotContract_8, {}> = {};
+  void __vize_required_slots_8;
+  // @vize-map: prop -> 1026:1038
+  const __vize_prop_check_9_value: $AttrValue<__Pair_Props_9, "value", typeof Pair, __Pair_9_prop_value> = "text" satisfies __Pair_9_prop_value;
+  void __vize_prop_check_9_value;
+  (undefined as unknown as __Pair_Check_9)({
+    "value": "text",
+  });
+  type $SlotContract_9 = $StructuralSlots<typeof Pair>;
+  const __vize_required_slots_9: $RequiredSlots<$SlotContract_9, {}> = {};
+  void __vize_required_slots_9;
+  // @vize-map: prop -> 1050:1062
+  const __vize_prop_check_10_value: $AttrValue<__Pair_Props_10, "value", typeof Pair, __Pair_10_prop_value> = "text" satisfies __Pair_10_prop_value;
+  void __vize_prop_check_10_value;
+  // @vize-map: prop -> 1063:1073
+  const __vize_prop_check_10_other: $AttrValue<__Pair_Props_10, "other", typeof Pair, __Pair_10_prop_other> = 1 satisfies __Pair_10_prop_other;
+  void __vize_prop_check_10_other;
+  (undefined as unknown as __Pair_Check_10)({
+    "value": "text",
+    "other": 1,
+  });
+  type $SlotContract_10 = $StructuralSlots<typeof Pair>;
+  const __vize_required_slots_10: $RequiredSlots<$SlotContract_10, {}> = {};
+  void __vize_required_slots_10;
+  // @vize-map: prop -> 1085:1097
+  const __vize_prop_check_11_value: $AttrValue<__Pair_Props_11, "value", typeof Pair, __Pair_11_prop_value> = "text" satisfies __Pair_11_prop_value;
+  void __vize_prop_check_11_value;
+  // @vize-map: prop -> 1098:1107
+  const __vize_prop_check_11_other: $AttrValue<__Pair_Props_11, "other", typeof Pair, __Pair_11_prop_other> = "x" satisfies __Pair_11_prop_other;
+  void __vize_prop_check_11_other;
+  (undefined as unknown as __Pair_Check_11)({
+    "value": "text",
+    "other": "x",
+  });
+  type $SlotContract_11 = $StructuralSlots<typeof Pair>;
+  const __vize_required_slots_11: $RequiredSlots<$SlotContract_11, {}> = {};
+  void __vize_required_slots_11;
+  // @vize-map: prop -> 1134:1144
+  // @ts-ignore Inference-only guard; authored v-if checks own diagnostics.
+  if ((visible)) {
+    const __vize_prop_check_12_value: $AttrValue<__Pair_Props_12, "value", typeof Pair, __Pair_12_prop_value> = 1 satisfies __Pair_12_prop_value;
+    void __vize_prop_check_12_value;
+    (undefined as unknown as __Pair_Check_12)({
+      "value": 1,
+    });
+    type $SlotContract_12 = __Pair_slot_contract;
+    const __vize_required_slots_12: $RequiredSlots<$SlotContract_12, {}> = {};
+    void __vize_required_slots_12;
+  }
+  // @vize-map: prop -> 1222:1232
+  const __vize_prop_check_14_value: $AttrValue<__Pair_Props_14, "value", typeof Pair, __Pair_14_prop_value> = 1 satisfies __Pair_14_prop_value;
+  void __vize_prop_check_14_value;
+  // @vize-map: prop -> 1233:1243
+  const __vize_prop_check_14_other: $AttrValue<__Pair_Props_14, "other", typeof Pair, __Pair_14_prop_other> = 2 satisfies __Pair_14_prop_other;
+  void __vize_prop_check_14_other;
+  (undefined as unknown as __Pair_Check_14)({
+    ...{} as { "onClick": never },
+    "value": 1,
+    "other": 2,
+  });
+  type $SlotContract_14 = $StructuralSlots<typeof Pair>;
+  const __vize_required_slots_14: $RequiredSlots<$SlotContract_14, {}> = {};
+  void __vize_required_slots_14;
+  // @vize-map: prop -> 1274:1284
+  const __vize_prop_check_15_value: $AttrValue<__Plain_Props_15, "value", typeof Plain, __Plain_15_prop_value> = 1 satisfies __Plain_15_prop_value;
+  void __vize_prop_check_15_value;
+  (undefined as unknown as __Plain_Check_15)({
+    "value": 1,
+  });
+  type $SlotContract_15 = $StructuralSlots<typeof Plain>;
+  const __vize_required_slots_15: $RequiredSlots<$SlotContract_15, {}> = {};
+  void __vize_required_slots_15;
+  // @vize-map: prop -> 1296:1310
+  const __vize_prop_check_16_value: $AttrValue<__Lone_Props_16, "value", typeof Lone, __Lone_16_prop_value> = 'one' satisfies __Lone_16_prop_value;
+  void __vize_prop_check_16_value;
+  (undefined as unknown as __Lone_Check_16)({
+    ...{} as { "onFooBar": never },
+    "value": 'one',
+  });
+  type $SlotContract_16 = $StructuralSlots<typeof Lone>;
+  const __vize_required_slots_16: $RequiredSlots<$SlotContract_16, {}> = {};
+  void __vize_required_slots_16;
+  void [
+    () => {
+      (undefined as unknown as __Over_Check_0)({
+        ...{} as { "onFooBar": never },
+      });
+      type $SlotContract_0 = $StructuralSlots<typeof Over>;
+      const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, {}> = {};
+      void __vize_required_slots_0;
+    },
+    () => {
+      (undefined as unknown as __Over_Check_1)({
+      });
+      type $SlotContract_1 = $StructuralSlots<typeof Over>;
+      const __vize_required_slots_1: $RequiredSlots<$SlotContract_1, {}> = {};
+      void __vize_required_slots_1;
+    },
+    () => {
+      (undefined as unknown as __Lone_Check_2)({
+      });
+      type $SlotContract_2 = $StructuralSlots<typeof Lone>;
+      const __vize_required_slots_2: $RequiredSlots<$SlotContract_2, {}> = {};
+      void __vize_required_slots_2;
+    },
+    () => {
+      (undefined as unknown as __Lone_Check_3)({
+        ...{} as { "onFooBar": never },
+      });
+      type $SlotContract_3 = $StructuralSlots<typeof Lone>;
+      const __vize_required_slots_3: $RequiredSlots<$SlotContract_3, {}> = {};
+      void __vize_required_slots_3;
+    },
+    () => {
+      (undefined as unknown as __Literal_Check_4)({
+        ...{} as { "onFooBar": never },
+      });
+      type $SlotContract_4 = $StructuralSlots<typeof Literal>;
+      const __vize_required_slots_4: $RequiredSlots<$SlotContract_4, {}> = {};
+      void __vize_required_slots_4;
+    },
+    () => {
+      (undefined as unknown as __Plain_Check_5)({
+      });
+      type $SlotContract_5 = $StructuralSlots<typeof Plain>;
+      const __vize_required_slots_5: $RequiredSlots<$SlotContract_5, {}> = {};
+      void __vize_required_slots_5;
+    },
+    () => {
+      (undefined as unknown as __Child_Check_6)({
+      });
+      type $SlotContract_6 = $StructuralSlots<typeof Child>;
+      const __vize_required_slots_6: $RequiredSlots<$SlotContract_6, {}> = {};
+      void __vize_required_slots_6;
+    },
+    () => {
+      (undefined as unknown as __Child_Check_7)({
+        ...{} as { "onPick": never },
+      });
+      type $SlotContract_7 = $StructuralSlots<typeof Child>;
+      const __vize_required_slots_7: $RequiredSlots<$SlotContract_7, {}> = {};
+      void __vize_required_slots_7;
+    },
+  ];
+
+  // Component props in v-for scope: row in rows
+  {
+  const __vize_v_for_source_12 = __vForList(rows);
+  for (const [row] of __vize_v_for_source_12) {
+    void row;
+    // @vize-map: prop -> 1187:1199
+    const __vize_prop_check_13_value: $AttrValue<__Pair_Props_13, "value", typeof Pair, __Pair_13_prop_value> = row satisfies __Pair_13_prop_value;
+    void __vize_prop_check_13_value;
+    // @vize-map: prop -> 1200:1210
+    const __vize_prop_check_13_other: $AttrValue<__Pair_Props_13, "other", typeof Pair, __Pair_13_prop_other> = 2 satisfies __Pair_13_prop_other;
+    void __vize_prop_check_13_other;
+    (undefined as unknown as __Pair_Check_13)({
+      "value": row,
+      "other": 2,
+    });
+    type $SlotContract_13 = $StructuralSlots<typeof Pair>;
+    const __vize_required_slots_13: $RequiredSlots<$SlotContract_13, {}> = {};
+    void __vize_required_slots_13;
+  }
+  }
+  type __Pair_slot_contract = $StructuralSlots<typeof Pair>;
+
+}

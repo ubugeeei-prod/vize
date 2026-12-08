@@ -37,7 +37,7 @@ steps = new Listing {
     uses = "taiki-e/install-action@184183c2401be73c3bf42c2e61268aa5855379c1"  // v2
     with { tool = "cargo-llvm-cov" }
   }
-  ci.command("Branch coverage report", "vp run --workspace-root coverage:source:branch")
+  ci.command("Branch coverage report", "vp run --no-cache --workspace-root coverage:source:branch")
   ci.command("Verify branch coverage summary", #". "${{ env.VIZE_CI_FILES }}/verify-branch-coverage-summary.sh""#)
   new Dynamic {
     name = "Upload branch coverage summary"

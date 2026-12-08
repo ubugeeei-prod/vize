@@ -4,6 +4,8 @@ use crate::linter::LintResult;
 use crate::{Linter, RuleRegistry};
 use serde_json::{Value, json};
 
+mod setup_arrows;
+
 const RULE: &str = "vue/no-mutating-props";
 const HELP: &str = "Use a local ref or emit an event instead of mutating props directly";
 const UPLOADER: &str = include_str!(concat!(
@@ -184,7 +186,6 @@ fn shadowed_object_assign_never_inherits_the_global_mutator() {
     for prefix in [
         "const Object = foreign;",
         "import Object from 'foreign';",
-        "function unrelated(Object) {}",
         "const { Object } = foreign;",
     ] {
         let source = format!(
@@ -348,19 +349,25 @@ export default {
 }
 
 #[test]
-fn arrow_setup_is_an_explicitly_unchecked_options_api_form() {
-    // Options callbacks are limited to ordinary functions because their
-    // lexical and receiver semantics differ from arrows. Keep that boundary
-    // visible until setup arrows have their own binding-aware walker.
+fn arrow_setup_checks_parameters_without_inventing_an_instance_receiver() {
     let source = r#"<script>
 export default {
   props: ["items"],
-  setup: (props) => { props.items = []; }
+  setup: (props) => { props.items = []; this.items = [1]; },
+  methods: { unbound: () => { this.items = [2]; } }
 }
 </script>"#;
     assert_eq!(
         packet(&configured(false).lint_sfc(source, "Probe.vue")),
-        expected("Probe.vue", vec![])
+        expected(
+            "Probe.vue",
+            vec![diagnostic(
+                source,
+                "props.items = []",
+                "props.items",
+                "in <script>"
+            )]
+        )
     );
 }
 
@@ -403,5 +410,34 @@ fn mixed_blocks_preserve_complete_existing_packets_and_utf8_byte_offsets() {
     assert_eq!(
         packet(&configured(false).lint_sfc(&source, "Mixed.vue")),
         wanted
+    );
+}
+
+#[test]
+fn unrelated_object_bindings_do_not_hide_global_mutators_in_inherited_arrows() {
+    let source = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/linter/standalone-props-mutations/ReviewObject.vue.txt"
+    ));
+    let first = diagnostic(
+        source,
+        "Object.assign(this.state, { count: 1 })",
+        "state",
+        "in <script>",
+    );
+    let arrow = diagnostic(
+        source,
+        "Object.assign(this.state, { count: 2 })",
+        "state",
+        "in <script>",
+    );
+    let direct = diagnostic(source, "this.state = { count: 4 }", "state", "in <script>");
+    assert_eq!(
+        packet(&configured(false).lint_sfc(source, "Object.vue")),
+        expected("Object.vue", vec![first, arrow, direct.clone()])
+    );
+    assert_eq!(
+        packet(&configured(true).lint_sfc(source, "Object.vue")),
+        expected("Object.vue", vec![direct])
     );
 }

@@ -112,9 +112,23 @@ export function validatePublishedSnapshot(
       surface.variants.some((v) => v.id === surface.vizeMaxId),
       `missing ${surface.id} Vize lane`,
     );
+    for (const rejected of surface.rejectedVariants ?? [])
+      if (rejected.didNotFinish)
+        requireValue(
+          ["out-of-memory", "time-limit", "crashed"].includes(rejected.didNotFinish.kind) &&
+            rejected.didNotFinish.elapsedMs > 0 &&
+            rejected.didNotFinish.limitMs > 0,
+          `invalid ${surface.id}/${rejected.id} did-not-finish record`,
+        );
+    // A baseline that ran out of memory or time is a published result, not a
+    // missing one: its elapsed time bounds the comparison from below.
+    const baselineUnfinished = (surface.rejectedVariants ?? []).some(
+      (rejected) => rejected.id === surface.baselineId && rejected.didNotFinish,
+    );
     if (REQUIRED_SURFACES.includes(surface.id) && !surface.id.endsWith("-hook")) {
       requireValue(
-        surface.primarySpeedup > 0 && Number.isFinite(surface.primarySpeedup),
+        baselineUnfinished ||
+          (surface.primarySpeedup > 0 && Number.isFinite(surface.primarySpeedup)),
         `missing ${surface.id} measured baseline`,
       );
     }

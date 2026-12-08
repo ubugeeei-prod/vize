@@ -5,6 +5,7 @@ import { syncBuiltinESMExports } from "node:module";
 import { constants, tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { fixture, metadataFailure } from "./support/canonical-leaf-fixture.ts";
 import {
   cycleOwner,
@@ -121,47 +122,10 @@ await test("last-prefix ignored leaves stay unread without weakening earlier pro
 
 for (const replacement of ["fifo", "symlink"]) {
   await test(`a real ${replacement} replacement at open cannot block or obtain leaf authority`, () => {
-    const helper = new URL(
-      "../../tools/support/compat/github/canonical-corpus-leaf-refusal.ts",
-      import.meta.url,
-    ).href;
-    const script = `
-      import assert from "node:assert/strict";
-      import fs from "node:fs";
-      import { execFileSync } from "node:child_process";
-      import { createHash } from "node:crypto";
-      import { syncBuiltinESMExports } from "node:module";
-      import { tmpdir } from "node:os";
-      import { join } from "node:path";
-      import { captureLeafRefusal } from ${JSON.stringify(helper)};
-      const root = fs.realpathSync(fs.mkdtempSync(join(tmpdir(), "canonical-leaf-swap-")));
-      const leaf = join(root, "leaf");
-      const bytes = Buffer.from("committed whole bytes");
-      try {
-        fs.writeFileSync(leaf, bytes);
-        const stat = fs.lstatSync(leaf);
-        const census = [{ path: "leaf", mode: stat.mode, size: stat.size, mtimeMs: stat.mtimeMs, ctimeMs: stat.ctimeMs }];
-        const resolved = { path: "leaf", mode: "100644", allowed: true, followed: 1, id: createHash("sha1").update("blob " + bytes.length).update(Buffer.from([0])).update(bytes).digest("hex") };
-        const observed = { path: "alias/leaf", followed: 1 };
-        const open = fs.openSync;
-        let swapped = false;
-        fs.openSync = (path, ...args) => {
-          if (path === leaf) {
-            fs.unlinkSync(leaf);
-            if (${JSON.stringify(replacement)} === "fifo") execFileSync("mkfifo", [leaf]);
-            else { fs.writeFileSync(join(root, "other"), bytes); fs.symlinkSync("other", leaf); }
-            swapped = true;
-          }
-          return open(path, ...args);
-        };
-        syncBuiltinESMExports();
-        assert.throws(() => captureLeafRefusal(root, leaf, resolved, observed, census),
-          ${JSON.stringify(replacement)} === "fifo" ? /changed while opening/ : { code: "ELOOP" });
-        assert.equal(swapped, true);
-        assert.equal(observed.leafRefusal, undefined);
-      } finally { fs.rmSync(root, { recursive: true, force: true }); }
-    `;
-    const child = spawnSync(process.execPath, ["--input-type=module", "--eval", script], {
+    const program = fileURLToPath(
+      new URL("./support/canonical-leaf-open-race.ts", import.meta.url),
+    );
+    const child = spawnSync(process.execPath, [program, replacement], {
       encoding: "utf8",
       timeout: 5_000,
     });

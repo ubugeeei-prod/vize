@@ -1,0 +1,40 @@
+<script>
+export default {
+  name: "HistoryPanel",
+  inject: ["parent"],
+  props: {
+    prompt: { type: String, default: "" },
+    top: { type: Number, default: 0 },
+  },
+  emits: ["close"],
+  data() {
+    return { open: false, history: [] };
+  },
+  computed: {
+    location() {
+      return this.history.at(-1) ?? "";
+    },
+  },
+  methods: {
+    close() {
+      this.open = false;
+      this.$emit("close");
+    },
+    print() {
+      this.history.push(this.prompt);
+    },
+  },
+};
+</script>
+
+<template>
+  <section v-if="open" :style="{ top: top + 'px' }" :data-parent="parent">
+    <h2>{{ prompt }}</h2>
+    <p>{{ location }}</p>
+    <ul>
+      <li v-for="entry in history" :key="entry">{{ entry }}</li>
+    </ul>
+    <button type="button" @click="print">Record</button>
+    <button type="button" @click="close">Close</button>
+  </section>
+</template>
