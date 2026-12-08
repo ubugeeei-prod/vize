@@ -254,11 +254,13 @@ pub(super) fn generate_native_prop_statement(
                 argument_anchor = Some(start..ts.len());
                 ts.push(' ');
                 // TypeScript reports the mismatch on the property name, which
-                // `vue-tsc` maps to the start of the authored `key`.
+                // `vue-tsc` maps to the start of the authored `key`. The span
+                // keeps the colon so it never reads as a copied prop name the
+                // editor could rename: the reserved key has no declaration.
                 let key_start = ts.len();
-                ts.push_str("key");
+                ts.push_str("key:");
                 key_anchor = Some(key_start..ts.len());
-                ts.push_str(": ");
+                ts.push(' ');
             }
             NativePropTarget::Spread {
                 tag,
