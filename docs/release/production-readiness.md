@@ -3,6 +3,7 @@
 Use this page to answer whether a named Vize product is ready for production use. The current
 0.x packages support early production trials within their documented limits. A stable v1.0.0
 candidate has not yet satisfied the complete qualification contract.
+Vize is not yet a stable, production-ready toolchain for that declared v1 scope.
 
 ## v1 Release Scope and Decision
 
@@ -36,7 +37,9 @@ hosts and packaged consumers. A passing ordinary PR/push Check, a closed issue, 
 alpha audit does not establish that acceptance. Publication additionally requires exact-version
 artifact and registry visibility followed by fresh-consumer checks.
 
-## Current 0.x Support Tiers
+## Current Support Scope
+
+These are the current 0.x support tiers; the v1 obligations above do not promote them.
 
 | Scope                          | Status          | Notes                                                                                                                                                                                                                                    |
 | ------------------------------ | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -114,7 +117,11 @@ needs the matching install, lint/typecheck, LSP/editor and repair receipts. Trac
 setup obligations through [#3956](https://github.com/ubugeeei-prod/vize/issues/3956),
 [#13011](https://github.com/ubugeeei-prod/vize/issues/13011), and the generated inventory.
 
-## Historical Audit Snapshot (2026-05-18)
+## Current Audit Snapshot
+
+Current candidate qualification is recorded in the generated matrix and v1.0.0 tracker above.
+
+### Historical Alpha Audit (2026-05-18)
 
 The following local observations are historical alpha evidence, not current-main or stable-v1
 qualification results:
