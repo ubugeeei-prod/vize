@@ -16,6 +16,7 @@ import {
 import { isHeldByBuild, type VizePluginState } from "./state.ts";
 import { isInsidePath, isProjectSourceImporter, normalizeImporterFilePath } from "./importer.ts";
 import { classifyImporterRequest } from "./importer-request.ts";
+import { compiledSfcImporter, shouldCompileVueSfcRequest } from "./resolve-sfc-request.ts";
 import { resolvePackageJsonImportFromVizeImporter } from "./package-imports.ts";
 import { cleanVueSfcImporter, resolveRelativeVueSfcImport } from "./resolve-relative-vue.ts";
 import { resolvePageMacroRequest } from "./resolve-page-macro.ts";
@@ -655,35 +656,6 @@ export function isPotentialVizeImporter(importer: string | undefined): boolean {
   return importer.includes(".vue");
 }
 
-function shouldCompileVueSfcRequest(
-  request: ReturnType<typeof classifyVitePluginRequest>,
-): boolean {
-  if (
-    !request.isVueSfcPath ||
-    request.isVueStyleQuery ||
-    request.hasMacroQuery ||
-    request.hasDefinePageQuery
-  ) {
-    return false;
-  }
-
-  if (!request.querySuffix) {
-    return true;
-  }
-
-  const params = new URLSearchParams(request.querySuffix.slice(1));
-  if (
-    params.has("raw") ||
-    params.has("url") ||
-    params.has("worker") ||
-    params.has("sharedworker")
-  ) {
-    return false;
-  }
-
-  return params.has("nuxt_component");
-}
-
 function hasNuxtComponentQuery(request: ReturnType<typeof classifyVitePluginRequest>): boolean {
   if (!request.querySuffix) {
     return false;
@@ -887,12 +859,16 @@ export async function resolveIdHook(
   const isMacroImporter = importerRequest?.isMacroVirtualId ?? false;
   const isVizeVirtualImporter = importerRequest?.isVizeVirtual ?? false;
   const isVueSfcImporter = importerRequest?.isVueSfcPath ?? false;
-  if (importer && (isVizeVirtualImporter || isMacroImporter || isVueSfcImporter)) {
+  const compiledImporter = compiledSfcImporter(state, importerRequest);
+  if (
+    importer &&
+    (isVizeVirtualImporter || isMacroImporter || isVueSfcImporter || compiledImporter)
+  ) {
     const cleanImporter = isMacroImporter
       ? (importerRequest?.strippedVirtualPath ?? "")
       : isVizeVirtualImporter
         ? (importerRequest?.vizeVirtualPath ?? "")
-        : cleanVueSfcImporter(importer, importerRequest, classify);
+        : (compiledImporter ?? cleanVueSfcImporter(importer, importerRequest, classify));
 
     state.logger.log(`resolveId from virtual: id=${id}, cleanImporter=${cleanImporter}`);
 
