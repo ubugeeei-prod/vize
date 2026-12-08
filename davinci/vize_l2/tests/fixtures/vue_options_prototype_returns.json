@@ -1,0 +1,63 @@
+{
+  "schema": "vize.vue.options.prototype-return",
+  "version": 1,
+  "vueVersion": "3.5.35",
+  "cases": [
+    {
+      "id": "bare-setter",
+      "script": "const state = { moduleOnly: 1 }; export default { data() { const state = { __proto__: { inherited: 1 }, localOnly: 2 }; return state } }",
+      "nativeKeys": [],
+      "runtimeOwnKeys": ["localOnly"],
+      "runtimeProtoKind": "prototype",
+      "runtimeProtoValue": null
+    },
+    {
+      "id": "quoted-setter",
+      "script": "const state = { moduleOnly: 1 }; export default { data() { const state = { '__proto__': 1, localOnly: 2 }; return state } }",
+      "nativeKeys": [],
+      "runtimeOwnKeys": ["localOnly"],
+      "runtimeProtoKind": "default-prototype",
+      "runtimeProtoValue": null
+    },
+    {
+      "id": "shorthand",
+      "script": "const state = { moduleOnly: 1 }; export default { data() { const __proto__ = 3; const state = { __proto__, localOnly: 2 }; return state } }",
+      "nativeKeys": ["__proto__", "localOnly"],
+      "runtimeOwnKeys": ["__proto__", "localOnly"],
+      "runtimeProtoKind": "number",
+      "runtimeProtoValue": 3
+    },
+    {
+      "id": "getter",
+      "script": "const state = { moduleOnly: 1 }; export default { data() { const state = { get __proto__() { return 3 }, localOnly: 2 }; return state } }",
+      "nativeKeys": ["__proto__", "localOnly"],
+      "runtimeOwnKeys": ["__proto__", "localOnly"],
+      "runtimeProtoKind": "getter",
+      "runtimeProtoValue": 3
+    },
+    {
+      "id": "setter",
+      "script": "const state = { moduleOnly: 1 }; export default { data() { const state = { set __proto__(value) { this.localOnly = value }, localOnly: 2 }; return state } }",
+      "nativeKeys": ["__proto__", "localOnly"],
+      "runtimeOwnKeys": ["__proto__", "localOnly"],
+      "runtimeProtoKind": "setter",
+      "runtimeProtoValue": null
+    },
+    {
+      "id": "method",
+      "script": "const state = { moduleOnly: 1 }; export default { data() { const state = { __proto__() { return 3 }, localOnly: 2 }; return state } }",
+      "nativeKeys": ["__proto__", "localOnly"],
+      "runtimeOwnKeys": ["__proto__", "localOnly"],
+      "runtimeProtoKind": "method",
+      "runtimeProtoValue": 3
+    },
+    {
+      "id": "computed",
+      "script": "const state = { moduleOnly: 1 }; export default { data() { const state = { ['__proto__']: 3, localOnly: 2 }; return state } }",
+      "nativeKeys": [],
+      "runtimeOwnKeys": ["__proto__", "localOnly"],
+      "runtimeProtoKind": "number",
+      "runtimeProtoValue": 3
+    }
+  ]
+}

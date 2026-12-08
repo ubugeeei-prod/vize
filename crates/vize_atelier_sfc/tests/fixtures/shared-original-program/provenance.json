@@ -1,0 +1,968 @@
+{
+  "schema": "vize.sfc.complete-public-result-provenance",
+  "version": 1,
+  "state": "complete",
+  "timestampUtc": "2026-12-04T19:22:28.207235+00:00",
+  "worktree": "/private/tmp/vize-options-sfc-0af-capture-20261205",
+  "sourceSha": "0af0e2c09ceecb53c385a2544981493e2991fc52",
+  "sourceTree": "8cbf5ce74dd4821522a18a2f6f47b81c01876da1",
+  "trackedDiff": "",
+  "cargoLockSha256": "4a14a7573c5feff07aaf0fbb289be93f0c7b25b997762e90bdbc39fa88fac947",
+  "harnessPath": "/private/tmp/vize-options-sfc-0af-capture-20261205/crates/vize_atelier_sfc/examples/shared_program_oracle_capture.rs",
+  "harnessSha256": "8efcd42d84b827ad4ab8153134c20b4542f4df8c13d71040743411d1efc43e6f",
+  "casePath": "/private/tmp/vize-options-shared-program-cases.json",
+  "caseSha256": "c9b25e779d69279c532fe9d2765d771e44e3a6114f2f89dcbb3d88e8415dfd3d",
+  "originalSourceSha256": {
+    "js-module-return": "33bfc543cbe2f14d7b971a15e23770375243ec35358e9ea06a8b8169cea17b0e",
+    "js-local-shadow": "d388389cf960f06fb57e1becf91d7ca810576cbc584de28f193dbc21fe8ed32d",
+    "ts-module-return": "26a718744edfb18914210339bcb60d0f99a58df2733d2b413c907b21943bd016",
+    "js-unicode-crlf": "5a71711dcd624724e59c840971157264d4339808cbfdeb23541bc2a8c73f9ff5",
+    "js-no-component": "7ab5c7a0395b2abb07bc99f7ce93cdce0da6c4e6ba577d61cb35514845229cf1",
+    "js-script-only": "b6bd7e4d9efd332b0562e0c0d2cad89dc9e6b80e997e8ce0c283403f0f01a074",
+    "js-dirty": "928c7b164b6637d2765429787671b33c9e0466db7365c2f9077e8d8a0bfe7960",
+    "js-flow-refusal": "5b5334d97cee6a2fdd661ac77a219396f7e2fbd2451bf44362870535652dfe0f",
+    "jsx-original": "0d41986f2f19cfcce5e60e3b12e7f32fb5e22da9a107c1a0e9b633b80ffc67d2",
+    "tsx-typescript-fallback": "0db033fe62c6535fd58e8913a5e347cf2d38b0422ba8a6bf406eff0c130e396f",
+    "lazy-prepared": "76c1cec1c6a06d90cd36456cd72d07b37a7bcf79cd36bfc60e994b5bc6315556",
+    "artifact-preserved": "dd511c4cf56258aaad9ab76e2541eebeef9822796582e7122d2363c500506803",
+    "artifact-erased": "dd511c4cf56258aaad9ab76e2541eebeef9822796582e7122d2363c500506803",
+    "unshadowed-nested-blocks": "bb7b9213947b3d8766445d056a3313edb7021fdf542ddf2e50d35e85cb02537d",
+    "template-model-error": "23dfdceddafb82ad288f4945e3c5a338c449e8d16ab7ff7c2084959f47f3bd8f",
+    "ts-erased-output": "26a718744edfb18914210339bcb60d0f99a58df2733d2b413c907b21943bd016"
+  },
+  "rustcVv": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: aarch64-apple-darwin\nrelease: 1.100.0\nLLVM version: 23.1.5\n",
+  "cargoVersion": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+  "profile": "ci",
+  "features": "default (native)",
+  "targetDir": "/private/tmp/vize-options-sfc-0af-capture-20261205/target-shared-program",
+  "buildJobs": 2,
+  "logicalFilename": "SharedProgram.vue",
+  "scriptOutput": "SeparateTemplate",
+  "targets": ["dom", "ssr", "vapor"],
+  "sourceMaps": [false, true],
+  "nuxtEntrypointOnly": ["artifact-erased"],
+  "expectedRows": 96,
+  "captureSemantics": "serde_json::to_value of the complete public Result; no path/source/code/result normalization; full input caseSpec; fresh parse per row; parse failures and panic payloads retained",
+  "command": [
+    "/Users/ubugeeei/.rustup/toolchains/1.100.0-aarch64-apple-darwin/bin/cargo",
+    "run",
+    "--locked",
+    "--profile",
+    "ci",
+    "-p",
+    "vize_atelier_sfc",
+    "--example",
+    "shared_program_oracle_capture",
+    "--target-dir",
+    "/private/tmp/vize-options-sfc-0af-capture-20261205/target-shared-program",
+    "--",
+    "/private/tmp/vize-options-shared-program-cases.json",
+    "/private/tmp/vize-options-shared-program-0af-oracle.json"
+  ],
+  "environment": {
+    "RUSTC": "/Users/ubugeeei/.rustup/toolchains/1.100.0-aarch64-apple-darwin/bin/rustc",
+    "RUSTDOC": "/Users/ubugeeei/.rustup/toolchains/1.100.0-aarch64-apple-darwin/bin/rustdoc",
+    "CARGO_BUILD_JOBS": "2"
+  },
+  "stdoutLog": "/private/tmp/vize-options-shared-program-0af-96-stdout.log",
+  "buildRunLog": "/private/tmp/vize-options-shared-program-0af-96-build-run.log",
+  "completedUtc": "2026-12-04T19:22:28.207702+00:00",
+  "exitCode": 0,
+  "outputPath": "/private/tmp/vize-options-shared-program-0af-oracle.json",
+  "outputBytes": 282346,
+  "outputSha256": "af89a1e4800d7c856c56b6e93421fe4a3826112f1dfab9fb2cf72e0b0818d6f4",
+  "actualRows": 96,
+  "outcomeCounts": {
+    "compileOk": 96
+  },
+  "buildWarnings": [
+    "rust-objcopy could not strip debug info because installed toolchain libLLVM.dylib is absent; cargo build and execution succeeded"
+  ],
+  "trackedDiffAfter": "",
+  "rowSummaries": [
+    {
+      "id": "js-module-return",
+      "target": "dom",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-module-return",
+      "target": "dom",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-module-return",
+      "target": "ssr",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-module-return",
+      "target": "ssr",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-module-return",
+      "target": "vapor",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-module-return",
+      "target": "vapor",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-local-shadow",
+      "target": "dom",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-local-shadow",
+      "target": "dom",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-local-shadow",
+      "target": "ssr",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-local-shadow",
+      "target": "ssr",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-local-shadow",
+      "target": "vapor",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-local-shadow",
+      "target": "vapor",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "ts-module-return",
+      "target": "dom",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "ts-module-return",
+      "target": "dom",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "ts-module-return",
+      "target": "ssr",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "ts-module-return",
+      "target": "ssr",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "ts-module-return",
+      "target": "vapor",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "ts-module-return",
+      "target": "vapor",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-unicode-crlf",
+      "target": "dom",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-unicode-crlf",
+      "target": "dom",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-unicode-crlf",
+      "target": "ssr",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-unicode-crlf",
+      "target": "ssr",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-unicode-crlf",
+      "target": "vapor",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-unicode-crlf",
+      "target": "vapor",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-no-component",
+      "target": "dom",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-no-component",
+      "target": "dom",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-no-component",
+      "target": "ssr",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-no-component",
+      "target": "ssr",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-no-component",
+      "target": "vapor",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-no-component",
+      "target": "vapor",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-script-only",
+      "target": "dom",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-script-only",
+      "target": "dom",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-script-only",
+      "target": "ssr",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-script-only",
+      "target": "ssr",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-script-only",
+      "target": "vapor",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-script-only",
+      "target": "vapor",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-dirty",
+      "target": "dom",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-dirty",
+      "target": "dom",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-dirty",
+      "target": "ssr",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-dirty",
+      "target": "ssr",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-dirty",
+      "target": "vapor",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-dirty",
+      "target": "vapor",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-flow-refusal",
+      "target": "dom",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-flow-refusal",
+      "target": "dom",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-flow-refusal",
+      "target": "ssr",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-flow-refusal",
+      "target": "ssr",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-flow-refusal",
+      "target": "vapor",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "js-flow-refusal",
+      "target": "vapor",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "jsx-original",
+      "target": "dom",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "jsx-original",
+      "target": "dom",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "jsx-original",
+      "target": "ssr",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "jsx-original",
+      "target": "ssr",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "jsx-original",
+      "target": "vapor",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "jsx-original",
+      "target": "vapor",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "tsx-typescript-fallback",
+      "target": "dom",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "tsx-typescript-fallback",
+      "target": "dom",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "tsx-typescript-fallback",
+      "target": "ssr",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "tsx-typescript-fallback",
+      "target": "ssr",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "tsx-typescript-fallback",
+      "target": "vapor",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "tsx-typescript-fallback",
+      "target": "vapor",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "lazy-prepared",
+      "target": "dom",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "lazy-prepared",
+      "target": "dom",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "lazy-prepared",
+      "target": "ssr",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "lazy-prepared",
+      "target": "ssr",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "lazy-prepared",
+      "target": "vapor",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "lazy-prepared",
+      "target": "vapor",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "artifact-preserved",
+      "target": "dom",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "artifact-preserved",
+      "target": "dom",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "artifact-preserved",
+      "target": "ssr",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "artifact-preserved",
+      "target": "ssr",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "artifact-preserved",
+      "target": "vapor",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "artifact-preserved",
+      "target": "vapor",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "artifact-erased",
+      "target": "dom",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "artifact-erased",
+      "target": "dom",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "artifact-erased",
+      "target": "ssr",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "artifact-erased",
+      "target": "ssr",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "artifact-erased",
+      "target": "vapor",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "artifact-erased",
+      "target": "vapor",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "unshadowed-nested-blocks",
+      "target": "dom",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "unshadowed-nested-blocks",
+      "target": "dom",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "unshadowed-nested-blocks",
+      "target": "ssr",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "unshadowed-nested-blocks",
+      "target": "ssr",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "unshadowed-nested-blocks",
+      "target": "vapor",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "unshadowed-nested-blocks",
+      "target": "vapor",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "template-model-error",
+      "target": "dom",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 1,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "template-model-error",
+      "target": "dom",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 1,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "template-model-error",
+      "target": "ssr",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 1,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "template-model-error",
+      "target": "ssr",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 1,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "template-model-error",
+      "target": "vapor",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "template-model-error",
+      "target": "vapor",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "ts-erased-output",
+      "target": "dom",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "ts-erased-output",
+      "target": "dom",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "ts-erased-output",
+      "target": "ssr",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "ts-erased-output",
+      "target": "ssr",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "ts-erased-output",
+      "target": "vapor",
+      "sourceMap": false,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    },
+    {
+      "id": "ts-erased-output",
+      "target": "vapor",
+      "sourceMap": true,
+      "resultVariant": "Ok",
+      "errorCount": 0,
+      "warningCount": 0,
+      "dependencies": []
+    }
+  ],
+  "original14Capture": "/private/tmp/vize-options-shared-program-0af-14-oracle.json",
+  "original14CaptureSha256": "3b7ed8189786f5048a5f843c5349fdda8b40f652a454b59a949d2c59c0d1d775",
+  "original14RowsExactlyPreserved": true,
+  "original14HarnessPath": "/private/tmp/vize-options-shared-program-harness-14.rs",
+  "original14HarnessSha256": "713581e34342065355386231ab570be7593b7f0b3729e2af5bef2c9b084bf2e8",
+  "original14ProvenancePath": "/private/tmp/vize-options-shared-program-0af-14-provenance.json",
+  "boundedHarnessExtension": "Optional case.outputTypeScript bool overrides prior inference; absent option preserves exact prior behavior.",
+  "inheritedBuildEnvironment": {
+    "RUSTFLAGS": null,
+    "CARGO_ENCODED_RUSTFLAGS": null,
+    "RUSTC_WRAPPER": null,
+    "RUSTC_WORKSPACE_WRAPPER": null,
+    "CARGO_PROFILE_CI_OPT_LEVEL": null,
+    "CARGO_TARGET_DIR": null,
+    "MACOSX_DEPLOYMENT_TARGET": null,
+    "SDKROOT": null
+  },
+  "original14CasePath": "/private/tmp/vize-options-shared-program-14-cases.json",
+  "original14CaseSha256": "63c5a18d584c73d0d0356fa041a667ad823fadaff65243354aa792aedfa1f8f0",
+  "final16CaseArchivePath": "/private/tmp/vize-options-shared-program-16-cases.json"
+}

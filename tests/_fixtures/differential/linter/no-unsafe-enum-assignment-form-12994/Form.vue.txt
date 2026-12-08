@@ -1,0 +1,14 @@
+<script setup lang="ts">
+import { type Chip, pick, submit, useChip } from "./chips";
+
+const form = { chip: 0, dna: "" };
+submit(form);
+submit({ chip: 1, dna: "" });
+useChip(0);
+pick(2);
+const direct: Chip = 0;
+</script>
+
+<template>
+  <p>{{ direct }}</p>
+</template>

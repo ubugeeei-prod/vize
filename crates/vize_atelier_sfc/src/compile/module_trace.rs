@@ -7,13 +7,14 @@
 use oxc_span::SourceType;
 use vize_carton::{String, ToCompactString, profile};
 
+use super::bindings;
 use crate::compile_script::artifacts::erase_artifact_macro_statements_traced;
 use crate::compile_script::lazy_hydration::{
     LazyHydrationTransform, transform_lazy_hydration_macros_with_runtime,
 };
 use crate::compile_script::typescript::{transform_script_to_js, transform_script_to_js_traced};
 use crate::module_map::{Runs, edit_runs, module_map_value};
-use crate::rewrite_default::rewrite_default_traced;
+use crate::rewrite_default::{rewrite_default_traced, rewrite_default_traced_observed};
 use crate::types::{SfcDescriptor, SfcScriptBlock};
 
 use super::output_module::{rewrite_client_render_for_sfc_main, rewrite_client_render_traced};
@@ -84,6 +85,103 @@ pub(super) fn script_module(
         }
     );
     (script, runs, needs_component_binding)
+}
+
+/// Normal scripts with templates share their clean original Program with binding analysis.
+pub(super) fn script_module_with_options(
+    content: &str,
+    runs: Option<Runs>,
+    source_type: SourceType,
+    is_ts: bool,
+    requires_generated_component: bool,
+    lang: Option<&str>,
+    preamble: Option<String>,
+) -> (
+    String,
+    Option<Runs>,
+    bool,
+    usize,
+    bindings::OriginalOptionsBindings,
+) {
+    let convert_typescript = source_type.is_typescript() && !is_ts;
+    let mut preamble = preamble;
+    let ((script, runs, needs_component_binding, script_at), observed) = profile!(
+        "atelier.sfc.normal_script.rewrite_default",
+        rewrite_default_traced_observed(
+            content,
+            "_sfc_main",
+            source_type,
+            |rewrite| {
+                let (script, runs, needs_component_binding) = {
+                    let (rewritten, has_default_export, rewrite_runs) = rewrite;
+                    let needs_component_binding =
+                        requires_generated_component || !has_default_export;
+                    let (rewritten, rewrite_runs) = if needs_component_binding {
+                        (rewritten, rewrite_runs)
+                    } else {
+                        (content.to_compact_string(), Runs::identity(content.len()))
+                    };
+                    let runs = runs.map(|runs| rewrite_runs.compose(&runs));
+                    (rewritten, runs, needs_component_binding)
+                };
+                let (script, script_at) = if convert_typescript {
+                    (script, 0)
+                } else {
+                    prepend_preamble(script, preamble.take())
+                };
+                (script, runs, needs_component_binding, script_at)
+            },
+            |arena, admitted| {
+                profile!(
+                    "atelier.sfc.normal_script.options_api_bindings",
+                    bindings::from_original_program(arena, admitted, content, lang)
+                )
+            }
+        )
+    );
+    // Unavailable observations retain the caller's original fallback timing,
+    // after rewrite/TypeScript/lazy temporaries have been dropped.
+    let options_bindings = observed.unwrap_or(bindings::OriginalOptionsBindings::Unavailable);
+    if convert_typescript {
+        // The observed helper has returned and dropped its original Program
+        // arena before the TypeScript transformer allocates its own arena.
+        let (script, runs) = profile!(
+            "atelier.sfc.normal_script.ts_to_js",
+            match runs {
+                Some(runs) => {
+                    let (js, js_runs) = transform_script_to_js_traced(&script, source_type);
+                    (js, Some(js_runs.compose(&runs)))
+                }
+                None => (transform_script_to_js(&script, source_type), None),
+            }
+        );
+        let (script, script_at) = prepend_preamble(script, preamble);
+        return (
+            script,
+            runs,
+            needs_component_binding,
+            script_at,
+            options_bindings,
+        );
+    }
+    (
+        script,
+        runs,
+        needs_component_binding,
+        script_at,
+        options_bindings,
+    )
+}
+
+pub(super) fn prepend_preamble(script: String, preamble: Option<String>) -> (String, usize) {
+    match preamble {
+        Some(mut preamble) => {
+            let script_at = preamble.len();
+            preamble.push_str(&script);
+            (preamble, script_at)
+        }
+        None => (script, 0),
+    }
 }
 
 /// Carry `runs` through v-model demotion, which rewrote `const` to `let` at
