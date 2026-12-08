@@ -2226,6 +2226,67 @@
       }
     },
     {
+      "id": "lsp/regression/css-bind-captured-scope-12549",
+      "state": "active",
+      "targets": [
+        "stdio"
+      ],
+      "inputs": {
+        "root": "css-bind-captured-scope-12549",
+        "files": [
+          {
+            "path": "Slot.vue.txt",
+            "sha256": "aecb26f9cf24de70494c34ac50baea44525bc6ccb109971f634a8bd7da1fe847"
+          },
+          {
+            "path": "Control.vue.txt",
+            "sha256": "54c10f55ecf557d9a17f8d7c267963f92c5cde86da2444be55d19c87e09db04c"
+          },
+          {
+            "path": "Component.vue.txt",
+            "sha256": "a188a782642842b1b568ab8f74cabd05d00a7143b093784fb729d6e0eb241729"
+          },
+          {
+            "path": "Child.vue.txt",
+            "sha256": "786af3c90c30ec8eb7716118802801bd659f93469cf8adf557da1fd5dff6bbb5"
+          },
+          {
+            "path": "size.ts.txt",
+            "sha256": "8eec05cc007af5d4b3c137799ec225d1c76cc168eff20c415c2cc74e9f2aa4fd"
+          },
+          {
+            "path": "tsconfig.json.txt",
+            "sha256": "dc8dfa3a4e8b0710d4e5ac116b720ac314405742805e7ed31e7fd406724549a9"
+          }
+        ]
+      },
+      "case": {
+        "path": "css-bind-captured-scope-12549/case.json",
+        "sha256": "a9167f60148361ea587dfacea0cacc845c5b9b1041f8b4aaa50778bc2c021207"
+      },
+      "requestCount": 1,
+      "initializationOptions": {
+        "editor": true,
+        "lint": false,
+        "typecheck": true
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "LSP manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "lsp/regression/css-color-declaration-admission-10562-css",
       "state": "active",
       "targets": [

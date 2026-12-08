@@ -19,7 +19,11 @@ use super::{CanonicalVirtualDocument, map_canonical_corsa_location};
 use crate::ide::{IdeContext, offset_to_position, position_to_offset};
 use crate::virtual_code::BlockType;
 
-const TEMPLATE_SCOPE: &str = ";(function __template() {\n";
+// Both the standalone statement and the captured template use this function.
+const TEMPLATE_SCOPE: &str = "(function __template() {\n";
+
+#[cfg(test)]
+mod tests;
 
 pub(crate) struct StyleBindProjection {
     pub(crate) document: CanonicalVirtualDocument,

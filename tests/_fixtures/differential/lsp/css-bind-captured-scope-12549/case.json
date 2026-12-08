@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "id": "lsp/regression/css-bind-captured-scope-12549",
+  "provenance": {
+    "fixCommit": "8d510518f1489b19e0c52b256c6c44205b6638e8",
+    "witnessPath": "crates/vize_maestro/src/ide/corsa_support/style_bind_tests.rs",
+    "witnessTest": "captured_and_uncaptured_style_bind_queries_keep_exact_authored_answers",
+    "inputOrigin": "issue #12549; exact sources consumed by the real-checker Rust regression",
+    "contractOrigin": "CSS v-bind declaration returns the authored width binding; the Rust regression also asserts implementation, type definition and signature help for all three scope shapes"
+  },
+  "files": [
+    {
+      "source": "Slot.vue.txt",
+      "runtimePath": "src/Box.vue",
+      "sha256": "aecb26f9cf24de70494c34ac50baea44525bc6ccb109971f634a8bd7da1fe847"
+    },
+    {
+      "source": "Control.vue.txt",
+      "runtimePath": "src/Control.vue",
+      "sha256": "54c10f55ecf557d9a17f8d7c267963f92c5cde86da2444be55d19c87e09db04c"
+    },
+    {
+      "source": "Component.vue.txt",
+      "runtimePath": "src/Component.vue",
+      "sha256": "a188a782642842b1b568ab8f74cabd05d00a7143b093784fb729d6e0eb241729"
+    },
+    {
+      "source": "Child.vue.txt",
+      "runtimePath": "src/Child.vue",
+      "sha256": "786af3c90c30ec8eb7716118802801bd659f93469cf8adf557da1fd5dff6bbb5"
+    },
+    {
+      "source": "size.ts.txt",
+      "runtimePath": "src/size.ts",
+      "sha256": "8eec05cc007af5d4b3c137799ec225d1c76cc168eff20c415c2cc74e9f2aa4fd"
+    },
+    {
+      "source": "tsconfig.json.txt",
+      "runtimePath": "tsconfig.json",
+      "sha256": "dc8dfa3a4e8b0710d4e5ac116b720ac314405742805e7ed31e7fd406724549a9"
+    }
+  ],
+  "entry": "src/Box.vue",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "editor": true,
+    "lint": false,
+    "typecheck": true
+  },
+  "method": "textDocument/declaration",
+  "expected": {
+    "source": "response.expected.json",
+    "sha256": "de641841e0c5aaa1563c101d2d14a6adbbf7064cca17c9c6b6ece1ca31e7ad99"
+  }
+}
