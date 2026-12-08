@@ -138,3 +138,38 @@ pub fn observe(
     let content = source.get(block.span().start as usize..block.span().end as usize)?;
     Some((String::from(content), block.span().start, facts))
 }
+
+#[test]
+fn tracked_corpus_excludes_hydrated_gitlink_contents_and_untracked_files() {
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path();
+    let git = |args: &[&str]| {
+        let output = std::process::Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{output:?}");
+    };
+    git(&["init", "--quiet"]);
+    let tracked = PathBuf::from("tests/_fixtures/Tracked.vue");
+    std::fs::create_dir_all(root.join("tests/_fixtures/_git/hydrated")).unwrap();
+    std::fs::write(root.join(&tracked), "<template />").unwrap();
+    git(&["add", "tests/_fixtures/Tracked.vue"]);
+    git(&[
+        "update-index",
+        "--add",
+        "--cacheinfo",
+        "160000,1111111111111111111111111111111111111111,tests/_fixtures/_git/hydrated",
+    ]);
+    let expected = std::collections::HashSet::from([tracked]);
+    assert_eq!(tracked_vue_files(root), expected);
+    std::fs::write(
+        root.join("tests/_fixtures/_git/hydrated/Excluded.vue"),
+        "<script setup>defineProps(['hydrated'])</script>",
+    )
+    .unwrap();
+    std::fs::write(root.join("tests/_fixtures/Untracked.vue"), "<template />").unwrap();
+    assert_eq!(tracked_vue_files(root), expected);
+}
