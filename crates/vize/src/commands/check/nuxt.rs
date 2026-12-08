@@ -183,10 +183,13 @@ pub(in crate::commands::check) fn detect(
             &mut type_auto_imports,
         );
     }
-    // Reserve scanned source names before claiming the fallback aliases.
-    // The aliases keep their place ahead of the other fallbacks.
-    let aliases = claim_fallback_type_alias_stubs(&mut type_auto_imports);
-    collected.splice(fallback_aliases_at..fallback_aliases_at, aliases);
+    // Generated manifests own global type membership. Fallback aliases would
+    // silently admit types the program never declared (for example Composer).
+    if !has_generated_imports {
+        // Reserve scanned source names and keep aliases ahead of value fallbacks.
+        let aliases = claim_fallback_type_alias_stubs(&mut type_auto_imports);
+        collected.splice(fallback_aliases_at..fallback_aliases_at, aliases);
+    }
     collected.extend(type_auto_imports.render_stub());
     let explicit_aliases = collect_explicit_virtual_module_aliases(tsconfig_path);
     collect_fallback_module_stubs(cwd, &mut collected, &explicit_aliases);

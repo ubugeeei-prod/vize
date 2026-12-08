@@ -454,14 +454,13 @@ export {}
             options.auto_import_stubs
         );
     }
-    assert!(
-        options
-            .auto_import_stubs
-            .iter()
-            .any(|stub| stub == "type Ref<T = any> = import('vue').Ref<T>;"),
-        "auto-imported type aliases should still be injected: {:#?}",
-        options.auto_import_stubs
-    );
+    let type_aliases = options
+        .auto_import_stubs
+        .iter()
+        .map(|stub| stub.as_str())
+        .filter(|stub| stub.starts_with("type "))
+        .collect::<Vec<_>>();
+    assert_eq!(type_aliases, Vec::<&str>::new());
     assert!(
         options
             .auto_import_stubs

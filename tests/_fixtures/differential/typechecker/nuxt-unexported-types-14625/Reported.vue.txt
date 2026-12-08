@@ -1,0 +1,6 @@
+<script setup lang="ts">
+const count = 1
+const composer: Composer = { madeUp: 'wrong' }
+const calibration: number = 'wrong'
+</script>
+<template><NuxtTime :datetime="count" />{{ composer }}{{ calibration }}</template>

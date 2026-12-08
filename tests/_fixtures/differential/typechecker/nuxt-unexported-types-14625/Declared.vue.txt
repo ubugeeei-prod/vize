@@ -1,0 +1,6 @@
+<script setup lang="ts">
+const count = 1
+const composer: Composer = { real: true }
+const box: GenericBox<string, number> = { left: 'ok', right: 1 }
+</script>
+<template><NuxtTime :datetime="count" />{{ composer }}{{ box }}</template>
