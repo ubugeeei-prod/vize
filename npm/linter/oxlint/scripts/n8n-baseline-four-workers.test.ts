@@ -90,11 +90,11 @@ void test("four workers share one output cap and all close when the fourth cross
     assert.equal(result.packet.totalOutputBytes, 12);
     assert.equal(result.packet.workers.length, 4);
     assert.deepEqual(
-      result.packet.workers.map(({ closed }) => closed),
+      result.packet.workers.map(({ closed }: { closed: boolean }) => closed),
       [true, true, true, true],
     );
     assert.deepEqual(
-      result.packet.workers.map(({ signal }) => signal),
+      result.packet.workers.map(({ signal }: { signal: string | null }) => signal),
       Array(4).fill("SIGKILL"),
     );
   } finally {
@@ -119,11 +119,11 @@ void test("four workers retain the shared deadline and larger or reordered campa
     assert.equal(result.packet.deadlineMs, 100);
     assert.equal(result.packet.failure, "shared original 900s deadline");
     assert.deepEqual(
-      result.packet.workers.map(({ closed }) => closed),
+      result.packet.workers.map(({ closed }: { closed: boolean }) => closed),
       [true, true, true, true],
     );
     assert.deepEqual(
-      result.packet.workers.map(({ signal }) => signal),
+      result.packet.workers.map(({ signal }: { signal: string | null }) => signal),
       Array(4).fill("SIGKILL"),
     );
   } finally {
