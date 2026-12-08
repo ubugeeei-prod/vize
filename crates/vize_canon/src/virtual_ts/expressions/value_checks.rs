@@ -105,6 +105,7 @@ impl TemplateValueCheckTables {
                 options.check_options.check_props && !legacy_vue2,
             ),
             native_props: collect_native_prop_bindings(
+                summary,
                 options.template_ast,
                 options.check_options.check_props && !legacy_vue2,
             ),

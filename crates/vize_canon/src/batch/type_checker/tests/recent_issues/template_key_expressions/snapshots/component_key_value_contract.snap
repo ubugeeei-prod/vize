@@ -8,13 +8,13 @@ expression: snapshot
         Some(
             2322,
         ),
-        "8:40:error Type 'string | null' is not assignable to type 'PropertyKey | undefined'.\nType 'null' is not assignable to type 'PropertyKey | undefined'.",
+        "8:37:error Type 'string | null' is not assignable to type 'PropertyKey | undefined'.\nType 'null' is not assignable to type 'PropertyKey | undefined'.",
     ),
     (
         "src/Component.vue",
         Some(
             2322,
         ),
-        "9:37:error Type '{ id: number; }' is not assignable to type 'PropertyKey | undefined'.",
+        "9:34:error Type '{ id: number; }' is not assignable to type 'PropertyKey | undefined'.",
     ),
 ]
