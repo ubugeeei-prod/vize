@@ -47,6 +47,7 @@ mod generic_component_contextual_function_props;
 mod generic_component_defaulted_function_props;
 mod generic_component_mount_slots;
 mod generic_component_parity;
+mod generic_constructor_bound_copy;
 mod generic_constructor_callback_props;
 mod generic_constructor_missing_props;
 mod generic_constructor_model_payload;
