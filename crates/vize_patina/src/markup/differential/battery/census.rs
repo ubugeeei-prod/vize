@@ -67,7 +67,10 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // Component `for` IDs add six literal fixtures.
         + 6
         // Template rule options add one literal fixture.
-        + 1,
+        + 1
+        // Slot fallbacks in template loops move their one literal fixture
+        // into the loop over the n8n witnesses.
+        - 1,
     // Original 1057/87 census plus non-literal calls in valid_v_slot (3 + 1),
     // require_toggle_inside_transition (3), the v-else-if/v-is/v-pre rules (38
     // templates over 42 calls, one `v-pre` helper, #8856) and v_bind_style (one
@@ -275,6 +278,9 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // The seeded Tailwind project lints through one helper-driven call.
         + 1
         // The Tailwind line-wrapping tests lint through one helper-driven call.
+        + 1
+        // Slot fallbacks in template loops lint through one loop-driven call
+        // and one helper-driven call in place of their literal call.
         + 1,
     rule_fixture_skipped: 87
         + 4
@@ -350,7 +356,9 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // The seeded Tailwind project lints through one helper-driven skip.
         + 1
         // The Tailwind line-wrapping tests lint through one helper-driven skip.
-        + 1,
+        + 1
+        // The slot fallback loop and helper remain explicit scanner skips.
+        + 2,
     matrix: 90,
     template_lines: 6316 + 233 + 5 + 10 + 25 + 7 - 49
         + 31
@@ -418,7 +426,9 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // The six component `for` ID fixtures retain forty-one trace lines.
         + 41
         // Template rule options add seven fixture lines.
-        + 7,
+        + 7
+        // The slot fallback literal moved into a loop retires eleven lines.
+        - 11,
     restructured: 0,
     jsx: JsxComparison {
         roots: 14,
