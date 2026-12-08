@@ -17,9 +17,10 @@ on {
         ["default"] = "15000"
       }
       check_scales {
-        description = "Smaller SFC counts for the type-check scaling chart, comma-separated; each runs in its own job (empty skips)"
+        // Space-separated: an unquoted YAML default with commas reads as one number.
+        description = "Smaller SFC counts for the type-check scaling chart, space-separated; each runs in its own job (empty skips)"
         required = false
-        ["default"] = "500,1000,2500,5000,10000"
+        ["default"] = "500 1000 2500 5000 10000"
       }
       vite_file_count {
         description = "Generated SFC files imported by the Vite benchmark entry"

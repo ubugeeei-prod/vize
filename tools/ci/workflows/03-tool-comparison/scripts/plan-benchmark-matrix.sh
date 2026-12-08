@@ -12,7 +12,7 @@ for size in $(printf '%s' "${VIZE_TOOL_BENCH_CHECK_SCALES:-}" | tr ',' ' '); do
       exit 1
       ;;
   esac
-  if [ "$size" -ge "$full" ]; then
+  if ! [ "$size" -lt "$full" ]; then
     echo "check_scales: $size is not below check_file_count $full" >&2
     exit 1
   fi

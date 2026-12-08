@@ -62,7 +62,8 @@ test("tool benchmark workflow produces docs artifacts, PR comments, and conventi
     parsed.jobs["tool-benchmark"].strategy.matrix,
     "${{ fromJSON(needs.tool-benchmark-plan.outputs.matrix) }}",
   );
-  assert.equal(parsed.on.workflow_dispatch.inputs.check_scales.default, "500,1000,2500,5000,10000");
+  // Spaces, not commas: GitHub reads an unquoted `500,1000` default as one number.
+  assert.equal(parsed.on.workflow_dispatch.inputs.check_scales.default, "500 1000 2500 5000 10000");
   assert.match(parsed.env.VIZE_TOOL_BENCH_CHECK_SCALES, /inputs\.check_scales \|\| ''/u);
   assert.match(benchmarkJob, /VIZE_TOOL_BENCH_CHECK_FILE_COUNT: \$\{\{ matrix\.check \}\}/u);
   const plan = workflowJobBody(workflow, "tool-benchmark-plan");
