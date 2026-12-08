@@ -1,0 +1,5 @@
+<script setup>
+import { value } from "virtual:demo.vue.ts"
+</script>
+
+<template>{{ value }}</template>

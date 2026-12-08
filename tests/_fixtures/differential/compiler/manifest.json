@@ -2056,6 +2056,59 @@
       }
     },
     {
+      "id": "compiler/sfc/foreign-vue-virtual-14590",
+      "state": "active",
+      "targets": [
+        "ssr"
+      ],
+      "inputs": {
+        "root": "foreign-vue-virtual-14590",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "401af166cc1429c81a082819367af18e8985ba6e801ebedf4da2c28acedc6f81",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "foreign-vue-virtual-14590/module.expected.txt",
+        "sha256": "0b1c716360de3562119770aa3c55185d6f6ac7fa190c27e01c2c7e3ae396f797",
+        "source": "Public vize@0.865.0 CLI whole SSR module for an SFC importing the original virtual:demo.vue.ts from #14590. This pins SFC import preservation; the separate foreign-virtual-module.test.ts Vite build observes provider ownership and all twelve module exports."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler parity is unavailable; this row preserves the SFC import while the actual SDK/Vite regression separately verifies foreign module routing."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": [
+          "code",
+          "css",
+          "errors",
+          "warnings",
+          "macro_artifacts"
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/generic-keyof-operands-skip-check",
       "state": "active",
       "targets": ["ssr"],
