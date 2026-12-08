@@ -75147,6 +75147,51 @@
       }
     },
     {
+      "id": "typechecker/style-v-bind-checks/options-api-surface",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::style_v_bind_checks::style_v_bind_arguments_are_checked_in_the_template_scope",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "style-v-bind-checks/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/StyleVBind.vue",
+          "path": "style-v-bind-checks/StyleVBind.vue.txt",
+          "sha256": "2763e78e1a5fa3dab3b52ce465a00b154bb5d130cede2352f8413ed997e0ad98"
+        },
+        {
+          "file": "src/OptionsVBind.vue",
+          "path": "style-v-bind-checks/OptionsVBind.vue.txt",
+          "sha256": "591d7951c5069072ec21996a0071bfd3de6b8248ab964a1fb88e8f0f7611538e"
+        },
+        {
+          "file": "cases.json",
+          "path": "style-v-bind-checks/cases.json",
+          "sha256": "dd75515eb49bb8b2332086b53ffe5608d90363a42de1efcc5f01cb6a13c1ef5f"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::style_v_bind_checks::style_v_bind_arguments_are_checked_in_the_template_scope; the same CSS v-bind() checks hold when the project enables the Options API template surface, as vize check and the editor do by default: <script setup> components still report the undeclared name and the missing member, and the plain <script> component stays unchecked. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/style-v-bind-checks/template-scope-reads",
       "state": "active",
       "targets": [
