@@ -127,6 +127,7 @@ mod spread_scope_bindings;
 mod static_listener_emit_gate;
 mod strict_attrs_merge_props;
 mod strict_route_instance_global;
+mod style_v_bind_checks;
 mod template_handler_block_globals;
 mod template_handler_ts7006;
 mod template_instance_props;
