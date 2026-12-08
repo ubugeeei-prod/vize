@@ -907,6 +907,32 @@ function expectResolvedId(resolved: Awaited<ReturnType<typeof resolveIdHook>>): 
     vueBundlerEntry,
     "Build imports from compiled .vue.ts modules must not let Nuxt's #entry alias replace Vue runtime imports",
   );
+
+  const tsxResolved = await resolveIdHook(
+    { resolve: async (id) => (id === "vue" ? { id: "#entry" } : null) },
+    state,
+    "vue",
+    `${importer}.tsx`,
+    undefined,
+  );
+  assert.equal(expectResolvedId(tsxResolved), vueBundlerEntry);
+
+  // An authored script with the same stem belongs to its own module provider.
+  writeFixtureFile(compiledImporter, "export const value = 42;");
+  for (const foreign of [
+    compiledImporter,
+    "virtual:demo.vue.ts",
+    path.join(projectRoot, "missing.vue.ts"),
+  ]) {
+    const foreignResolved = await resolveIdHook(
+      { resolve: async (id) => (id === "vue" ? { id: "#entry" } : null) },
+      state,
+      "vue",
+      foreign,
+      undefined,
+    );
+    assert.equal(foreignResolved, null, `Foreign importer must keep its host resolver: ${foreign}`);
+  }
 }
 
 {

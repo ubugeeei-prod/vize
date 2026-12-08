@@ -684,6 +684,20 @@ function shouldCompileVueSfcRequest(
   return params.has("nuxt_component");
 }
 
+function compiledSfcImporter(
+  state: VizePluginState,
+  request: ReturnType<typeof classifyVitePluginRequest> | null,
+): string | null {
+  if (state.server !== null || !request || request.isVueSfcPath || request.querySuffix) return null;
+  const file = request.normalizedFsId ?? request.path;
+  if (!path.isAbsolute(file) || !/\.vue\.tsx?$/.test(file)) return null;
+  // Some build hosts expose a compiled SFC without its virtual marker. A real
+  // TypeScript file owns that name; only an absent script backed by an SFC is ours.
+  if (fs.existsSync(file)) return null;
+  const source = file.replace(/\.tsx?$/, "");
+  return state.cache.has(source) || fs.existsSync(source) ? source : null;
+}
+
 function hasNuxtComponentQuery(request: ReturnType<typeof classifyVitePluginRequest>): boolean {
   if (!request.querySuffix) {
     return false;
@@ -887,12 +901,16 @@ export async function resolveIdHook(
   const isMacroImporter = importerRequest?.isMacroVirtualId ?? false;
   const isVizeVirtualImporter = importerRequest?.isVizeVirtual ?? false;
   const isVueSfcImporter = importerRequest?.isVueSfcPath ?? false;
-  if (importer && (isVizeVirtualImporter || isMacroImporter || isVueSfcImporter)) {
+  const compiledImporter = compiledSfcImporter(state, importerRequest);
+  if (
+    importer &&
+    (isVizeVirtualImporter || isMacroImporter || isVueSfcImporter || compiledImporter)
+  ) {
     const cleanImporter = isMacroImporter
       ? (importerRequest?.strippedVirtualPath ?? "")
       : isVizeVirtualImporter
         ? (importerRequest?.vizeVirtualPath ?? "")
-        : cleanVueSfcImporter(importer, importerRequest, classify);
+        : (compiledImporter ?? cleanVueSfcImporter(importer, importerRequest, classify));
 
     state.logger.log(`resolveId from virtual: id=${id}, cleanImporter=${cleanImporter}`);
 
