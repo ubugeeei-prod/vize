@@ -104,7 +104,7 @@ function canonicalFallback(root: string, fixture: string) {
   // Keep the original transport available; no failed fetch authorizes a fixture.
   execFileSync(
     "git",
-    ["-C", root, "submodule", "update", "--init", "--depth", "1", "--", fixture],
+    ["-C", root, "submodule", "update", "--init", "--checkout", "--depth", "1", "--", fixture],
     {
       stdio: "inherit",
     },

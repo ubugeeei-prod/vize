@@ -33,6 +33,16 @@ function pinGitlink(root: string, relPath: string, revision: string): void {
   git(root, ["update-index", "--add", "--cacheinfo", `160000,${revision},${relPath}`]);
 }
 
+function assertRecoveryCommand(message: string, fixture: string): void {
+  const command = /^\s*git submodule update (.+) -- (.+)$/m.exec(message);
+  assert(command, "a recovery command must separate options from fixture paths");
+  const options = new Set(command[1].split(/\s+/));
+  assert(options.has("--init"));
+  assert(options.has("--checkout"));
+  assert.match(command[1], /(?:^|\s)--depth\s+1(?:\s|$)/);
+  assert.equal(command[2], fixture);
+}
+
 test("corpus hydration preflight catches missing, empty, and wrong fixture gitlinks", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-corpus-hydration-"));
   try {
@@ -74,7 +84,7 @@ test("corpus hydration preflight catches missing, empty, and wrong fixture gitli
       (error) => {
         assert(error instanceof Error);
         assert.match(error.message, /corpus fixture hydration preflight failed:/);
-        assert.match(error.message, /git submodule update --init --depth 1 -- fixtures\/missing/);
+        assertRecoveryCommand(error.message, "fixtures/missing");
         return true;
       },
     );
@@ -86,7 +96,7 @@ test("corpus hydration preflight catches missing, empty, and wrong fixture gitli
         ),
       (error) => {
         assert(error instanceof Error);
-        assert.match(error.message, /git submodule update --init --depth 1 -- fixtures\/missing/);
+        assertRecoveryCommand(error.message, "fixtures/missing");
         assert.doesNotMatch(error.message, /git submodule update[^\n]*\.\.\/escape/);
         assert.doesNotMatch(error.message, /git submodule update[^\n]*\/absolute/);
         assert.doesNotMatch(error.message, /git submodule update[^\n]*fixtures\/not-gitlink/);

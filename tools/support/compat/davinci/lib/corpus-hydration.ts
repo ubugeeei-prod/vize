@@ -102,7 +102,7 @@ function recoveryCommandLines(recoveryPaths: readonly string[]): string[] {
   if (recoveryPaths.length === 0) return [];
   return [
     "Run:",
-    `  git submodule update --init --depth 1 -- ${recoveryPaths.map(shellQuote).join(" ")}`,
+    `  git submodule update --init --checkout --depth 1 -- ${recoveryPaths.map(shellQuote).join(" ")}`,
   ];
 }
 

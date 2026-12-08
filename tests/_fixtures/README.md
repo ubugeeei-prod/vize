@@ -1,5 +1,11 @@
 # Third-party fixtures
 
+Test corpus submodules use `update = none` so downstream Cargo git dependencies
+do not recursively clone them. Their URLs, gitlinks and exact revision pins stay
+in this repository. Ordinary `git clone --recursive` and `git submodule update`
+also leave these optional fixtures uninitialized. Use the selective hydration
+command below, or explicitly pass `--checkout` when updating a fixture submodule.
+
 Projects under `_git/` are read-only upstream test inputs pinned by repository/revision manifests.
 They are not covered by Vize's license. Each project's revision, SPDX expression, and preserved license files
 are recorded in `vue-ecosystem-fixtures.json`. The benchmark-only `vue-benchmarks` submodule is
