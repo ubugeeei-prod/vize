@@ -28,6 +28,40 @@
       ]
     },
     {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-slot-resolver.d.ts.txt",
+      "before": {
+        "bytes": 3941,
+        "sha256": "006e5e87753459fd60490c8ab7d15f21822d450aef12da24ca55d9a0c70e98cf"
+      },
+      "after": {
+        "bytes": 4002,
+        "sha256": "cfd2ce492ed1c191572f2e9da149430a40712957519d53ba9f6d16e7c7f953aa"
+      },
+      "hunks": [
+        {
+          "before": "  export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : C extends (...args: any[]) => infer R ? \"__ctx\" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n",
+          "after": "  export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : [C] extends [{ readonly __vizeComponentMarker: true }] ? S : C extends (...args: any[]) => infer R ? \"__ctx\" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n"
+        }
+      ]
+    },
+    {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/slot-resolver.d.ts.txt",
+      "before": {
+        "bytes": 4544,
+        "sha256": "27c582078e7f61abaf468b893536d4fead041620b1691a5c49078e28a77e843b"
+      },
+      "after": {
+        "bytes": 4605,
+        "sha256": "ab8eebcbd1c1e782289570705b457ab9228e2db9521bd263c5d253339e69e28d"
+      },
+      "hunks": [
+        {
+          "before": "type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : C extends (...args: any[]) => infer R ? \"__ctx\" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n",
+          "after": "type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : [C] extends [{ readonly __vizeComponentMarker: true }] ? S : C extends (...args: any[]) => infer R ? \"__ctx\" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n"
+        }
+      ]
+    },
+    {
       "path": "crates/vize_canon/src/virtual_ts/helpers/shared_types.rs",
       "before": {
         "bytes": 5111,
@@ -58,6 +92,23 @@
         {
           "before": "  type $FallthroughKeyWitness<F> = [{ [K in keyof F as string extends K ? never : K]?: unknown }];\n  // Declared fallthrough keys of a component no native HTML attribute covers;\n",
           "after": "  type $FallthroughKeyWitness<F> = [{ [K in keyof F as string extends K ? never : K]?: unknown }];\n  // Share the listener-name witness while preserving the event map's common\n  // keys for union components, before camel-casing their names.\n  type $ComponentListenerKeyMap<E> = keyof E extends infer __K\n    ? { [K in __K & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown }\n    : never;\n  // Declared fallthrough keys of a component no native HTML attribute covers;\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts-slots.d.ts",
+      "before": {
+        "bytes": 4561,
+        "sha256": "55894b6a1c7df549d2242f972f280850e8a253f556f259793ff2edb832f433f6"
+      },
+      "after": {
+        "bytes": 4654,
+        "sha256": "93594dcdb529c11e8aa1926e9bf809aea7f235facf548c98d7f6020d6f43da41"
+      },
+      "hunks": [
+        {
+          "before": "export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never]\n  ? <S>(\n      instance: unknown,\n      slots: S,\n    ) => $HasSlotResolver<C> extends true\n      ? S\n      : C extends (...args: any[]) => infer R\n        ? \"__ctx\" extends keyof R\n          ? S extends { __ctx?: infer X }\n            ? NonNullable<X> extends { slots: infer Slots }\n              ? Slots\n              : any\n            : any\n          : S\n        : S\n  : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n",
+          "after": "export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never]\n  ? <S>(\n      instance: unknown,\n      slots: S,\n    ) => $HasSlotResolver<C> extends true\n      ? S\n      : [C] extends [{ readonly __vizeComponentMarker: true }]\n        ? S\n        : C extends (...args: any[]) => infer R\n          ? \"__ctx\" extends keyof R\n            ? S extends { __ctx?: infer X }\n              ? NonNullable<X> extends { slots: infer Slots }\n                ? Slots\n                : any\n              : any\n            : S\n          : S\n  : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n"
         }
       ]
     },
@@ -133,8 +184,8 @@
         "sha256": "14b61453adc9bca9d38ebacfa505667660bed7ac25a243b17e5f908f2ea3f22e"
       },
       "after": {
-        "bytes": 62806,
-        "sha256": "9bb21a3fb3485bf810e1964753d1e938dc7aab15ecb122cff76ecfb55b0ede52"
+        "bytes": 62867,
+        "sha256": "23be926479ff63b9354355120aa27e9f579171b7ecd9c6913ba37140c93373dd"
       },
       "hunks": [
         {
@@ -144,6 +195,10 @@
         {
           "before": "export type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : $NativeNavigationSlots<C>;\n",
           "after": "export type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : C extends { readonly __vizeResolveSlots?: (...args: any[]) => infer __S; readonly __vizeOpenSlots?: infer __O } ? $IsAny<__S> extends true ? any : unknown extends __S ? any : ((__S extends unknown ? keyof __S : never) | (NonNullable<__O> extends infer __N ? __N extends unknown ? keyof __N : never : never)) extends infer __K ? [__K] extends [never] ? $NativeNavigationSlots<C> : [Exclude<__K, keyof __S>] extends [never] ? __S : __S & { readonly [__P in Exclude<__K, keyof __S> & PropertyKey]?: any } : never : $NativeNavigationSlots<C>;\n"
+        },
+        {
+          "before": "  export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : C extends (...args: any[]) => infer R ? \"__ctx\" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n",
+          "after": "  export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : [C] extends [{ readonly __vizeComponentMarker: true }] ? S : C extends (...args: any[]) => infer R ? \"__ctx\" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n"
         }
       ]
     },
@@ -154,8 +209,8 @@
         "sha256": "189ffa989175f6623e415a45a51b3fa0b6d45a937724db94988187f1bf6a42bb"
       },
       "after": {
-        "bytes": 62597,
-        "sha256": "65ec089bf8bcdda0d73708af613fac74e996e36b4b92a1c4767dafb876fd8096"
+        "bytes": 62658,
+        "sha256": "e00ca282c3fc2348e28f3d6f8b6caa593bc0d1417331271e373068a2f5c29c58"
       },
       "hunks": [
         {
@@ -165,6 +220,10 @@
         {
           "before": "export type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : $NativeNavigationSlots<C>;\n",
           "after": "export type $NavigationSlots<C> = $IsAny<C> extends true ? any : C extends { readonly __vizeSlots?: infer __S } ? $IsAny<__S> extends true ? __S : unknown extends __S ? [keyof NonNullable<__S>] extends [never] ? $NativeNavigationSlots<C> : NonNullable<__S> : NonNullable<__S> : C extends { readonly __vizeResolveSlots?: (...args: any[]) => infer __S; readonly __vizeOpenSlots?: infer __O } ? $IsAny<__S> extends true ? any : unknown extends __S ? any : ((__S extends unknown ? keyof __S : never) | (NonNullable<__O> extends infer __N ? __N extends unknown ? keyof __N : never : never)) extends infer __K ? [__K] extends [never] ? $NativeNavigationSlots<C> : [Exclude<__K, keyof __S>] extends [never] ? __S : __S & { readonly [__P in Exclude<__K, keyof __S> & PropertyKey]?: any } : never : $NativeNavigationSlots<C>;\n"
+        },
+        {
+          "before": "  export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : C extends (...args: any[]) => infer R ? \"__ctx\" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n",
+          "after": "  export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : [C] extends [{ readonly __vizeComponentMarker: true }] ? S : C extends (...args: any[]) => infer R ? \"__ctx\" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n"
         }
       ]
     }

@@ -133,7 +133,7 @@ type $SlotContractHasKeys<S> = [keyof S] extends [never] ? false : true;
 type $SlotConstructorFallback<C, Z, P> = $SlotContractIsUsable<$SlotHostSlots<C>> extends true ? { $slots: $SlotHostSlots<C> } : Z extends unknown ? P extends unknown ? { $slots: any } : never : never;
 type $SlotConstructorInstance<C, Z, P> = [$SlotConstructorHasArguments<C>] extends [never] ? Z : P extends { $slots: infer S } ? $SlotContractIsUsable<S> extends true ? $SlotContractHasKeys<S> extends true ? P : $SlotConstructorFallback<C, Z, P> : $SlotConstructorFallback<C, Z, P> : $SlotConstructorFallback<C, Z, P>;
 declare function __vizeSlotConstructorInstance<C>(): <Z, P>(withoutArguments: Z, withArguments: P) => $SlotConstructorInstance<C, Z, P>;
-type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : C extends (...args: any[]) => infer R ? "__ctx" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I["$slots"];
+type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : [C] extends [{ readonly __vizeComponentMarker: true }] ? S : C extends (...args: any[]) => infer R ? "__ctx" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I["$slots"];
 // @ts-ignore A missing provider keeps its framework error-any fallback.
 type $SilentAny = {}["__vizeSilentAny"];
 type $RegisteredSlotProvider<__G, __K extends string | number | symbol, __F extends string | number | symbol = __K, __L extends string | number | symbol = __F> = $IsAny<__G> extends true ? $SilentAny : __K extends keyof __G ? __G[__K] : __F extends keyof __G ? __G[__F] : __L extends keyof __G ? __G[__L] : $SilentAny;
@@ -167,7 +167,7 @@ function __setup() {
   // User setup code
 const items = ['a', 'b']
 
-  // @vize-map: 22473:22499 -> 0:59
+  // @vize-map: 22534:22560 -> 0:59
 
   // ========== Template Scope (inherits from setup) ==========
   ;(function __template() {
