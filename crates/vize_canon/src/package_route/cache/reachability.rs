@@ -9,22 +9,24 @@ use std::path::PathBuf;
 
 use vize_carton::String;
 
-use super::super::PackageResolutionContext;
 use super::super::stamp::{
     InputStamp, stamp_paths, stamp_paths_with_cache, stamps_are_current,
     stamps_are_current_with_cache,
 };
+use super::super::{PackageResolutionContext, PackageRoute};
 use super::PackageRouteResolver;
 use crate::batch::virtual_project::PackageRouteReachability;
 
-/// `(resolution scope, importer, manifest, specifier, context, budget)`. The
-/// scope identifies the aliases and compiler options the scan resolved with.
-pub(crate) type ReachabilityCacheKey =
-    (u64, PathBuf, PathBuf, String, PackageResolutionContext, u8);
+/// `(resolution scope, manifest, specifier, context, budget)`. The scope
+/// identifies the aliases and compiler options the scan resolved with. The
+/// importer is not part of it: a scan reads only its route, which the entry
+/// keeps and compares, so every importer reaching an equal route shares it.
+pub(crate) type ReachabilityCacheKey = (u64, PathBuf, String, PackageResolutionContext, u8);
 
 const REACHABILITY_CACHE_CAPACITY: usize = 512;
 
 pub(super) struct CachedReachability {
+    route: PackageRoute,
     reachability: PackageRouteReachability,
     stamps: Vec<InputStamp>,
     last_used: u64,
@@ -36,6 +38,7 @@ impl PackageRouteResolver {
     pub(crate) fn cached_reachability(
         &self,
         key: &ReachabilityCacheKey,
+        route: &PackageRoute,
     ) -> Option<PackageRouteReachability> {
         let mut state = self
             .state
@@ -45,6 +48,7 @@ impl PackageRouteResolver {
         let (validated, stamps) = state
             .reachability
             .get(key)
+            .filter(|cached| cached.route == *route)
             .map(|cached| (cached.last_validated_epoch, cached.stamps.clone()))?;
         let current = (epoch != 0 && validated == epoch)
             || if epoch == 0 {
@@ -67,6 +71,7 @@ impl PackageRouteResolver {
     pub(crate) fn store_reachability(
         &self,
         key: ReachabilityCacheKey,
+        route: &PackageRoute,
         reachability: &PackageRouteReachability,
     ) {
         let mut state = self
@@ -92,6 +97,7 @@ impl PackageRouteResolver {
         }
         state.clock = state.clock.wrapping_add(1);
         let entry = CachedReachability {
+            route: route.clone(),
             reachability: reachability.clone(),
             stamps,
             last_used: state.clock,

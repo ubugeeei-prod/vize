@@ -16,6 +16,7 @@ use crate::virtual_ts::VirtualTsCheckOptions;
 mod artifacts;
 mod config;
 mod package_routes;
+mod walk_registration;
 #[cfg(test)]
 mod source_content_tests;
 

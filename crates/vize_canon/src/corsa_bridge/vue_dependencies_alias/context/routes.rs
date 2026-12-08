@@ -12,20 +12,19 @@ use crate::batch::virtual_project::{
 #[expect(clippy::disallowed_types, reason = "serde_json keys are std String")] // Compiler-option aliases originate in serde_json maps.
 type CompilerAlias = (std::string::String, std::string::String);
 
-type ReachabilityCacheKey = (
-    PathBuf,
-    PathBuf,
-    CompactString,
-    crate::PackageResolutionContext,
-    u8,
-);
+/// `(manifest, specifier, context, budget)`. A scan reads only its route, the
+/// aliases and the compiler options, never the importer, so every importer that
+/// resolves an equal route shares one scan.
+type ReachabilityCacheKey = (PathBuf, CompactString, crate::PackageResolutionContext, u8);
+
+type ScannedRoutes = Vec<(crate::PackageRoute, PackageRouteReachability)>;
 
 // Compiler-option aliases originate in serde_json maps.
 pub(super) struct RouteDiscovery<'a> {
     settings: &'a PackageResolutionSettings,
     resolver: &'a mut crate::PackageRouteResolver,
     routes: &'a mut FxHashMap<(PathBuf, CompactString), crate::PackageRoute>,
-    reachability: &'a mut FxHashMap<ReachabilityCacheKey, PackageRouteReachability>,
+    reachability: &'a mut FxHashMap<ReachabilityCacheKey, ScannedRoutes>,
     bindings: &'a mut Vec<crate::PackageRouteBinding>,
     inputs: &'a mut FxHashSet<PathBuf>,
     aliases: &'a [CompilerAlias],
@@ -38,7 +37,7 @@ impl<'a> RouteDiscovery<'a> {
         settings: &'a PackageResolutionSettings,
         resolver: &'a mut crate::PackageRouteResolver,
         routes: &'a mut FxHashMap<(PathBuf, CompactString), crate::PackageRoute>,
-        reachability: &'a mut FxHashMap<ReachabilityCacheKey, PackageRouteReachability>,
+        reachability: &'a mut FxHashMap<ReachabilityCacheKey, ScannedRoutes>,
         bindings: &'a mut Vec<crate::PackageRouteBinding>,
         inputs: &'a mut FxHashSet<PathBuf>,
         aliases: &'a [CompilerAlias],
@@ -102,30 +101,28 @@ impl<'a> RouteDiscovery<'a> {
             .as_ref()
             .map_or_else(PackageRouteReachability::default, |route| {
                 let key = (
-                    logical_absolute(importer),
                     route.manifest_path.clone(),
                     CompactString::from(specifier),
                     context.clone(),
                     crate::batch::PACKAGE_REACHABILITY_BUDGET_REVISION,
                 );
-                let scope = self.scope;
-                self.reachability
-                    .entry(key)
-                    .or_insert_with_key(|(importer, manifest, specifier, context, budget)| {
-                        // Edits rebuild the alias context; the session resolver
-                        // keeps scans whose consulted inputs are unchanged.
-                        let shared = (
-                            scope,
-                            importer.clone(),
-                            manifest.clone(),
-                            specifier.clone(),
-                            context.clone(),
-                            *budget,
-                        );
-                        if let Some(cached) = self.resolver.cached_reachability(&shared) {
-                            return cached;
-                        }
-                        let scanned = crate::batch::virtual_project::package_route_reaches_vue(
+                let shared = (
+                    self.scope,
+                    key.0.clone(),
+                    key.1.clone(),
+                    key.2.clone(),
+                    key.3,
+                );
+                let scanned = self.reachability.entry(key).or_default();
+                if let Some((_, known)) = scanned.iter().find(|(known, _)| known == route) {
+                    return known.clone();
+                }
+                // Edits rebuild the alias context; the session resolver keeps
+                // scans whose consulted inputs are unchanged.
+                let reachability = match self.resolver.cached_reachability(&shared, route) {
+                    Some(cached) => cached,
+                    None => {
+                        let fresh = crate::batch::virtual_project::package_route_reaches_vue(
                             route,
                             self.aliases,
                             self.settings,
@@ -133,11 +130,13 @@ impl<'a> RouteDiscovery<'a> {
                             crate::PackageSourceOptions::new(true, true),
                             &mut Default::default(),
                         );
-                        scanned.record_work(self.resolver);
-                        self.resolver.store_reachability(shared, &scanned);
-                        scanned
-                    })
-                    .clone()
+                        fresh.record_work(self.resolver);
+                        self.resolver.store_reachability(shared, route, &fresh);
+                        fresh
+                    }
+                };
+                scanned.push((route.clone(), reachability.clone()));
+                reachability
             });
         // Private imports need their authored manifest even for plain TS
         // targets: the mirror's synthetic package boundary has no imports map.
