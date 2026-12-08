@@ -1,0 +1,9 @@
+import { ssrRenderAttrs as _ssrRenderAttrs, ssrIncludeBooleanAttr as _ssrIncludeBooleanAttr, ssrLooseEqual as _ssrLooseEqual, ssrLooseContain as _ssrLooseContain } from "@vue/server-renderer"
+
+function ssrRender(_ctx, _push, _parent, _attrs) {
+  _push(`<select${_ssrRenderAttrs(_attrs)}><option value="a" selected>A</option><option value="b"${((_ssrIncludeBooleanAttr(Array.isArray(_ctx.x) ? _ssrLooseContain(_ctx.x, "b") : _ssrLooseEqual(_ctx.x, "b"))) ? " selected" : "")}>B</option></select>`)
+}
+
+const _sfc_main = {}
+_sfc_main.ssrRender = ssrRender
+export default _sfc_main

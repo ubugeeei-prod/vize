@@ -195,7 +195,9 @@ pub(super) fn collect_root(
     Ok(())
 }
 
-/// `selected` on an `<option>` inside a `<select v-model>`.
+/// `selected` on an `<option>` inside a `<select v-model>`. An authored static
+/// `selected` owns selection, so no model comparison is emitted for it; a bound
+/// `:selected` keeps the comparison.
 pub(super) fn emit_option_selected(
     em: &mut Emitter<'_, '_, '_, '_, '_, '_>,
     attached: &Attached<'_, '_>,
@@ -203,6 +205,12 @@ pub(super) fn emit_option_selected(
     let Some(model) = em.select_models.last().cloned() else {
         return Ok(());
     };
+    if attached
+        .iter()
+        .any(|segment| matches!(segment.source, Source::Attribute(attr) if attr.name == "selected"))
+    {
+        return Ok(());
+    }
     em.ctx.use_ssr_helper(RuntimeHelper::SsrIncludeBooleanAttr);
     em.ctx.use_ssr_helper(RuntimeHelper::SsrLooseContain);
     em.ctx.use_ssr_helper(RuntimeHelper::SsrLooseEqual);

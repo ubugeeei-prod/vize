@@ -43,9 +43,14 @@ impl<'a> SsrCodegenContext<'a> {
         }
 
         // `<option>` inside a `<select v-model>` ancestor needs a runtime
-        // `selected` injection using the first authored static or bound value.
+        // `selected` injection using the first authored static or bound value,
+        // unless an authored static `selected` already owns selection.
         if *tag == "option"
             && let Some(model_exp) = self.select_v_model_stack.last().cloned()
+            && !el
+                .props
+                .iter()
+                .any(|prop| matches!(prop, PropNode::Attribute(attr) if attr.name == "selected"))
         {
             self.use_ssr_helper(RuntimeHelper::SsrIncludeBooleanAttr);
             self.use_ssr_helper(RuntimeHelper::SsrLooseContain);

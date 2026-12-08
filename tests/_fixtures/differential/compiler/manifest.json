@@ -5215,6 +5215,48 @@
       }
     },
     {
+      "id": "compiler/sfc/ssr-static-selected",
+      "state": "active",
+      "targets": ["ssr"],
+      "inputs": {
+        "root": "ssr-static-selected",
+        "files": [
+          {
+            "path": "Layout.vue.txt",
+            "sha256": "e524d1f86c05e96b824b24cb27e8675c9b511e1521609aeeca1331a6c6e1c8cd",
+            "role": "entry"
+          }
+        ]
+      },
+      "reference": {
+        "path": "ssr-static-selected/module.expected.txt",
+        "sha256": "a68f4b28f900211e7ce757107f6ec4ee269647f75ee6f48a77f6a948b87f727e",
+        "source": "Actual source CLI capture https://github.com/ubugeeei-prod/vize/actions/runs/47452924516, artifact 15904095646 ZIP c7d5bcb619b68a140024b103cb9c0be478a5583dc3f5dd39e730e4a6189f3bbc; original owning CLI producer merge ea06de81c88baeec805dc4d80b15357a9123599d contains candidate 3f466b295f2ba2f5041a58adbd28e8aeebf2179f. Both complete seven-field CLI results repeated byte-exact, retained with provenance in this folder; entire SFC HTML independently matched Vue 3.5.35 / 3.6.0-rc.17 for 28 context/attribute pairs."
+      },
+      "adapters": {
+        "legacy": "compiler-cli-ssr-v1",
+        "native": null,
+        "reasons": {
+          "native": "Whole-product native compiler acceptance is not expanded. This source-built CLI fixture pins the existing SSR module contract; direct two-lane Rust semantic cases must execute separately in their owning tests."
+        }
+      },
+      "comparison": {
+        "contract": "compiler-ssr-module-bytes-v1",
+        "requiredFacets": ["code", "css", "errors", "warnings", "macro_artifacts"]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": ["vue3-sfc", "html-template"],
+            "selector": "compiler-cli-ssr-v1 default Vue 3 dialect"
+          }
+        ]
+      }
+    },
+    {
       "id": "compiler/sfc/ssr-template-text-fragments-11920",
       "state": "active",
       "targets": ["ssr"],
