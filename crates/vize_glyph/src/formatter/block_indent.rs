@@ -73,24 +73,42 @@ pub(super) fn kept_block_body(content: &str, newline: &str) -> vize_l0::String {
 }
 
 /// [`kept_block_body`] for a body that is not JavaScript (a style language or
-/// a custom block), where a backtick opens nothing and every line is rebased.
+/// a script in another language), where a backtick opens nothing and every line is rebased.
 ///
 /// Only the indentation all lines share is removed. Trimming the body instead
 /// dedents its first line alone, which re-nests indentation-based languages
-/// (Sass, Stylus, YAML).
+/// (Sass, Stylus).
 pub(super) fn kept_plain_body(content: &str, newline: &str) -> vize_l0::String {
     rebased_body(content, newline, false)
 }
 
-fn rebased_body(content: &str, newline: &str, template_literals: bool) -> vize_l0::String {
+/// A custom block body is an opaque payload the SFC parser hands to a loader
+/// byte for byte, so only its blank edge lines are layout. Every line keeps
+/// its indentation and its terminator as written: rebasing a Markdown body
+/// turns an indented code block into a paragraph, and re-ending a CRLF body
+/// rewrites the payload the loader reads.
+pub(super) fn kept_opaque_body(content: &str) -> &str {
+    content
+        .get(first_line_start(content)..)
+        .unwrap_or_default()
+        .trim_end()
+}
+
+/// The start of the first non-blank line, so it keeps its indentation.
+fn first_line_start(content: &str) -> usize {
     let is_terminator = |c: char| c == '\n' || c == '\r';
-    // Start at the first non-blank line, keeping its indentation.
-    let start = content
+    content
         .find(|c: char| !c.is_whitespace())
         .and_then(|first| content.get(..first))
         .and_then(|blank| blank.rfind(is_terminator))
-        .map_or(0, |terminator| terminator + 1);
-    let body = content.get(start..).unwrap_or_default().trim_end();
+        .map_or(0, |terminator| terminator + 1)
+}
+
+fn rebased_body(content: &str, newline: &str, template_literals: bool) -> vize_l0::String {
+    let body = content
+        .get(first_line_start(content)..)
+        .unwrap_or_default()
+        .trim_end();
     let lines = || {
         body.split('\n')
             .flat_map(|line| line.strip_suffix('\r').unwrap_or(line).split('\r'))
