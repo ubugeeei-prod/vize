@@ -30,7 +30,7 @@ pub(super) fn successor(previous: &Value, previous_lock: &[u8], lock: &[u8]) -> 
 #[test]
 fn changing_a_dependency_or_any_other_lock_byte_refuses_the_translation_worker() {
     let path = "pnpm-lock.yaml";
-    let lock = fs::read_to_string(support::repository().join(path)).unwrap();
+    let lock = fs::read_to_string(support::dependency_owner(path)).unwrap();
     assert!(before_translation_worker(path, lock.as_bytes()).is_some());
     for changed in [
         lock.replacen("pythonia@1.2.6", "pythonia@0.0.0", 1),

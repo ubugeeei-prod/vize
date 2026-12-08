@@ -1,0 +1,35 @@
+{
+  "command": [
+    "vize",
+    "lint",
+    "--format",
+    "json",
+    "src/Unbound.vue"
+  ],
+  "exitCode": 1,
+  "reports": [
+    {
+      "file": "src/Unbound.vue",
+      "messages": [
+        {
+          "ruleId": "type/unbound-method",
+          "ruleDocsPath": "docs/content/rules/reference/type-unbound-method.md",
+          "severity": 2,
+          "message": "[vize:type/unbound-method] Avoid referencing unbound methods which may cause unintentional scoping of `this`.",
+          "line": 7,
+          "column": 17,
+          "endLine": 7,
+          "endColumn": 34
+        }
+      ],
+      "errorCount": 1,
+      "warningCount": 0
+    }
+  ],
+  "sdkMatrix": [
+    "typescript@7.0.2",
+    "typescript@7.1.0-beta",
+    "tsrs@7.1.0-beta.tsrs9"
+  ],
+  "unknownSourceKind": "Do not classify declaration kinds for an unrecognized root"
+}

@@ -1,0 +1,26 @@
+import { defineComponent, ref } from "vue";
+import BaseButton from "./BaseButton";
+
+export default defineComponent({
+  name: "StepCounter",
+  props: { label: { type: String, required: true }, step: { type: Number, default: 1 } },
+  emits: ["change"],
+  setup(props, { emit }) {
+    const count = ref(0);
+    const add = () => {
+      count.value += props.step;
+      emit("change", count.value);
+    };
+    return () => (
+      <section class="counter" aria-label={props.label}>
+        <input type="number" value={count.value} readonly />
+        <BaseButton disabled={count.value > 10} stepLabel={`+${props.step}`} onClick={add} />
+        <ul>
+          {[1, 2, 3].map((n) => (
+            <li key={n} class={{ on: n === count.value }}>{n}</li>
+          ))}
+        </ul>
+      </section>
+    );
+  },
+});

@@ -20,7 +20,7 @@ runs {
   using = "composite"
   steps = new Listing {
     ci.workspaceVp()
-    ci.rust("stable")
+    ci.rust("1.100.0")
     ci.wild()
     new Dynamic {
       uses = "./.github/actions/setup-rust-sticky-cache"

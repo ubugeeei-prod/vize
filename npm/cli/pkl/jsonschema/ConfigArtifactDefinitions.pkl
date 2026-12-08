@@ -67,6 +67,21 @@ compilerConfigDef: JsonSchema = new JsonSchema {
   type = "object"
   description = "Vue compiler options"
   properties {
+    ["script"] = new JsonSchema {
+      type = "object"
+      description = "Script setup compiler options"
+      properties {
+        ["propsDestructure"] = new JsonSchema {
+          description = "Reactive prop reads by default; false keeps JavaScript destructuring, error rejects it"
+          oneOf = new Listing {
+            new JsonSchema { type = "boolean" }
+            new JsonSchema { type = "string"; enum = new Listing { "error" } }
+          }
+        }
+      }
+      additionalProperties = false
+    }
+
     ["mode"] = new JsonSchema {
       type = "string"
       enum = new Listing { "module"; "function" }

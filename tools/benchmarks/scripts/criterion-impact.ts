@@ -161,7 +161,7 @@ function dependsOnAny(packageId: string, changedIds: Set<string>, graph: Map<str
 
 function isCrateBenchmarkSubjectPath(path: string): boolean {
   const parts = path.split("/");
-  if (parts[0] !== "crates" || parts.length < 3) return false;
+  if ((parts[0] !== "crates" && parts[0] !== "davinci") || parts.length < 3) return false;
   const cratePath = parts.slice(2).join("/");
   return (
     cratePath === "Cargo.toml" ||
@@ -228,7 +228,10 @@ export function selectCriterionSuites({
   }
 
   const rustPaths = normalizedPaths.filter(
-    (path) => path.startsWith("crates/") || path.startsWith("tools/benchmarks/crates/"),
+    (path) =>
+      path.startsWith("crates/") ||
+      path.startsWith("davinci/") ||
+      path.startsWith("tools/benchmarks/crates/"),
   );
   const unknownPaths = rustPaths.filter((path) => ownerForPath(path, packages) == null);
   if (unknownPaths.length > 0) {

@@ -1,0 +1,4 @@
+<script setup lang="ts">
+const config = { computed: { load() { sendTelemetry() } } }
+</script>
+<template><pre>{{ config }}</pre></template>

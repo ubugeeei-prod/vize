@@ -9,7 +9,7 @@
  * the project, as `npm i -D typescript@beta` provides it.
  */
 
-import { existsSync, realpathSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -143,19 +143,38 @@ export function resolveMapperHosts(
   };
 }
 
+// `@vue/content-mapper` does not read the tsconfig's `vueCompilerOptions`; its
+// README moves them into the entry's `options`. These are the project options
+// it accepts there, so both mappers check the project as configured.
+const VUE_MAPPER_PROJECT_OPTIONS = ["dataAttributes", "htmlAttributes"];
+
+function vueMapperOptions(dir: string): Record<string, unknown> | undefined {
+  const path = join(dir, "tsconfig.json");
+  if (!existsSync(path)) return undefined;
+  const project = JSON.parse(readFileSync(path, "utf8")).vueCompilerOptions ?? {};
+  const options = Object.fromEntries(
+    VUE_MAPPER_PROJECT_OPTIONS.filter((key) => key in project).map((key) => [key, project[key]]),
+  );
+  return Object.keys(options).length ? options : undefined;
+}
+
 /** Install both mappers into one project and write one tsconfig per mapper. */
 export function prepareMapperPackages(dir: string, hosts: MapperHosts): void {
   const modules = join(dir, "node_modules");
   installPackageFiles(hosts.vizeCliDir, modules, "vize");
   linkPackage(hosts.vueMapperDir, join(modules, "@vue", "content-mapper"));
   linkPackage(hosts.typescriptDir, join(modules, "typescript"));
+  const vueOptions = vueMapperOptions(dir);
   for (const mapper of CONTENT_MAPPERS) {
+    const options = mapper.id === "vue" ? vueOptions : undefined;
     writeFileSync(
       join(dir, mapperTsconfigName(mapper)),
       `${JSON.stringify(
         {
           extends: "./tsconfig.json",
-          contentMappers: [{ package: mapper.package, extensions: [".vue"] }],
+          contentMappers: [
+            { package: mapper.package, extensions: [".vue"], ...(options ? { options } : {}) },
+          ],
         },
         null,
         2,

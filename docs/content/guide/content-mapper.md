@@ -8,11 +8,6 @@ title: TypeScript Content Mapper
 [tsrs](https://github.com/oxc-project/tsrs) or TypeScript 7.1 to check scripts and templates
 as one project. Keep your `tsconfig`, imports, and authored `.vue` files.
 
-<picture>
-  <source media="(max-width: 767px)" srcset="/diagrams/native-vue-types-mobile.svg" />
-  <img src="/diagrams/native-vue-types.svg" alt="Vue scripts and templates pass through Vize's Rust Content Mapper to tsrs or TypeScript 7.1; diagnostics return to authored Vue source." style="width:100%;height:auto" />
-</picture>
-
 This is the recommended way to type-check Vue files. Use TypeScript 7.1 or newer.
 [tsrs](https://github.com/oxc-project/tsrs) can run the same `tsconfig`. For editor setup,
 see the [VS Code integration](../integrations/vscode.md). Day-to-day lint and format stay in
@@ -145,6 +140,19 @@ default/`--fast` mode, and editor support need their own execution evidence.
 See [Type Checking Beyond vue-tsc](./type-checking-beyond-vue-tsc.md) for source examples where
 Vize catches an unresolved prop type, an unknown slot, or a wrongly typed native event handler.
 
+### Published package acceptance
+
+Vize **0.855.0** was installed from public npm in fresh Blacksmith Linux x64 projects. The same Vue fixture is checked clean, with two planted type errors, then repaired. Each host must report both errors at the authored line and column, with identical complete diagnostics; clean and repaired stages must succeed.
+
+| Host configuration                                                                                       | Vue             | Successful stage checks |
+| -------------------------------------------------------------------------------------------------------- | --------------- | ----------------------: |
+| TypeScript `7.1.1-rc`; tsrs `7.1.0-rc.1`, default and `--fast`                                           | `3.6.0-beta.10` |                     9/9 |
+| TypeScript `7.1.0-beta`; tsrs `0.20.1-ts7.1.0-beta` and `0.23.0-ts7.1.0-beta`, each default and `--fast` | `3.5.44`        |                   15/15 |
+
+All 24 raw output packets also match public Vize **0.854.0**. Package locks pin the public native dependencies and their integrity hashes. This confirms these fixed release scenarios; the real-project coverage and performance observations below remain separate.
+
+[RC Actions evidence](https://github.com/ubugeeei-prod/vize/actions/runs/47683720633) · [Beta Actions evidence](https://github.com/ubugeeei-prod/vize/actions/runs/47683700974) · [Exact versions and complete diagnostic packets](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/public-mapper-0855-acceptance.json)
+
 ### Performance on Blacksmith
 
 The [benchmark page](../benchmarks.md) includes compilation, linting, formatting, type checking,
@@ -170,7 +178,7 @@ Keep the Vize mapper fixed and compare checker configurations. All seven runs in
 
 These are pinned real-project source corpora with benchmark dependencies, including unresolved imports; they are not complete application installations. Each command uses its default worker policy on the same 32-vCPU VM. Every mode is shown, including `--fast`; this is not a worker-normalized comparison. Each round keeps checker order fixed and alternates mapper order. Application caches start empty; OS caches are not flushed.
 
-<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/native-vue-checking-en-mobile.svg"><img src="/benchmarks/native-vue-checking-en.svg" alt="Wall time for every checker configuration using the same Vize mapper; CPU and memory appear in the table below." style="width:100%;height:auto"></picture>
+Vize uses a source-built release-mode native addon through the npm JavaScript mapper launcher. This does not measure the published package's native CLI path.
 
 | Corpus (SFCs)          | Checker + Vize mapper        | Wall p50 | Process-tree CPU p50 | Largest-process RSS p50 |
 | ---------------------- | ---------------------------- | -------: | -------------------: | ----------------------: |

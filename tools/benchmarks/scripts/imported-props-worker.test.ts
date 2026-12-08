@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import "./imported-props-declarations.test.ts";
 import {
   arrayIsolation,
   freshness,

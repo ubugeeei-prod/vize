@@ -53,21 +53,21 @@ impl TemplateFormatter<'_> {
                 && source.get(end.saturating_sub(1)) == Some(&b'>')
             {
                 if self.options.sort_attributes {
-                    super::sort_attributes(&tag_name, &mut attrs, self.options);
+                    super::sort_attributes(tag_name, &mut attrs, self.options);
                 }
                 output.push('<');
-                output.push_str(&tag_name);
-                let own_line = self.write_opening_attributes(&mut output, &tag_name, &attrs, depth);
+                output.push_str(tag_name);
+                let own_line = self.write_opening_attributes(&mut output, tag_name, &attrs, depth);
                 if self_closing {
                     output.push_str(if own_line { "/>" } else { " />" });
                 } else {
-                    if super::is_whitespace_significant_element(&tag_name, &attrs) {
+                    if super::is_whitespace_significant_element(tag_name, &attrs) {
                         // v-pre and native raw text retain nested markup too.
                         let content_start = output.len() + 1;
                         let close = self.copy_whitespace_significant_element(
                             text,
                             end,
-                            &tag_name,
+                            tag_name,
                             source.len(),
                             &mut output,
                         );
@@ -83,7 +83,7 @@ impl TemplateFormatter<'_> {
                         continue;
                     }
                     output.push('>');
-                    if !helpers::is_void_element_str(&tag_name) {
+                    if !helpers::is_void_element_str(tag_name) {
                         // `depth` starts one level in, at the template block.
                         super::nesting::open_element(depth.saturating_sub(1))?;
                         depth += 1;

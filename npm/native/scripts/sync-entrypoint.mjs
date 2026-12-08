@@ -5,6 +5,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const rootExport = "module.exports = nativeBinding;";
+// Calls that take a locale load its opt-in catalog package first (locale-catalogs.js).
+const localeWrapper = 'require("./locale-catalogs").wrapLocaleCalls(nativeBinding);';
 const namedExportPattern =
   /module\.exports\.([$A-Z_a-z][$\w]*)\s*=\s*nativeBinding\.([$A-Z_a-z][$\w]*)\s*;?(?=\s|$)/g;
 const scriptPath = fileURLToPath(import.meta.url);
@@ -48,7 +50,7 @@ function collectNamedExports(source) {
     cursor = (match.index ?? 0) + match[0].length;
   }
 
-  const trailing = footer.slice(cursor).trim();
+  const trailing = footer.slice(cursor).trim().replace(localeWrapper, "").trim();
   if (trailing !== "") {
     throw new Error(`Unsupported generated entrypoint footer: ${trailing}`);
   }
@@ -102,6 +104,8 @@ export function synchronizeNativeEntrypoint(source) {
     "",
     rootExport,
     ...namedExports.map(renderNamedExport),
+    "",
+    localeWrapper,
   ].join("\n")}\n`;
 }
 

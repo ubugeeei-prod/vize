@@ -63,12 +63,9 @@ test("the prerelease channel reaches editors and GitHub Release", () => {
     assert.equal(release.jobs[name].env?.NPM_TAG, "${{ needs.version.outputs.npm_tag }}", name);
   }
 
-  const create = release.jobs["github-release"].steps?.find((step) =>
-    step.uses?.startsWith("softprops/action-gh-release@"),
-  );
-  assert.equal(create?.with?.prerelease, "${{ needs.version.outputs.prerelease }}");
-  assert.equal(create?.with?.draft, true);
-  assert.equal(create?.with?.make_latest, "false");
+  const create = release.jobs["github-release"].steps?.find((step) => step.id === "draft-release");
+  assert.equal(create?.env?.RELEASE_PRERELEASE, "${{ needs.version.outputs.prerelease }}");
+  assert.match(create?.run ?? "", /\$VIZE_CI_FILES\/upload-assets\.ts/u);
   const publish = release.jobs["github-release"].steps?.find(
     (step) => step.env?.RELEASE_MAKE_LATEST != null,
   );

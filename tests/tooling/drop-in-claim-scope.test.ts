@@ -111,13 +111,15 @@ test("release notes retain the evergreen drop-in scope before the explicit versi
   const workflow = readRepoFile(".github", "workflows", "release.yml");
   const upload = workflow.indexOf("id: draft-release");
   assert.ok(upload >= 0, "the release workflow must upload the draft's assets");
-  const inputs = workflow.slice(upload, workflow.indexOf("files:", upload));
-  assert.match(inputs, /body_path: \$\{\{ runner\.temp \}\}\/release-notes\.md/u);
-  assert.match(inputs, /draft: true/u);
-  assert.match(
-    inputs,
-    /generate_release_notes: false/u,
-    "the action must not append another implicitly selected historical range",
+  const inputs = workflow.slice(upload, workflow.indexOf("RELEASE_ASSET_FILES:", upload));
+  assert.match(inputs, /RELEASE_NOTES_PATH: \$\{\{ runner\.temp \}\}\/release-notes\.md/u);
+  const driver = readRepoFile(".github", "scripts", "workflows", "release", "upload-assets.ts");
+  assert.match(driver, /body: configuration\.notes/u);
+  assert.match(driver, /draft: true/u);
+  assert.doesNotMatch(
+    driver,
+    /generate_release_notes/u,
+    "the uploader must not request another implicitly selected historical range",
   );
 
   const generator = readRepoFile("tools", "support", "release", "github_release_notes.ts");

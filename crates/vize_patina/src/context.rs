@@ -341,6 +341,16 @@ impl<'a> LintContext<'a> {
         self.document_kind == TemplateDocumentKind::StandaloneHtml
     }
 
+    /// Whether the linted file writes its elements in JSX syntax (`.jsx`,
+    /// `.tsx`, `.tsrx`). An attribute there is JavaScript, so a rule about
+    /// template attribute text has nothing to check.
+    #[inline]
+    pub(crate) fn is_jsx_file(&self) -> bool {
+        [".jsx", ".tsx", ".tsrx"]
+            .iter()
+            .any(|extension| self.filename.ends_with(extension))
+    }
+
     /// Check if the document being linted uses the petite-vue dialect.
     #[inline]
     pub fn is_petite_vue(&self) -> bool {

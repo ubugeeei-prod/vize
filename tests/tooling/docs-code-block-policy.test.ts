@@ -84,7 +84,13 @@ void test("Vite+ configuration examples use a supported Vue integration", () => 
         scriptLanguages.has(fence.language) &&
         (/from\s+["'](?:vite|vite-plus|@vizejs\/vite-plugin\/vite-plus)["']/u.test(source) ||
           /\/\/\s*vite\.config\.[cm]?[jt]s/u.test(source));
-      const integratesVue = source.includes(".withVue(") || source.includes("vitePlusConfig(");
+      const integratesVue =
+        source.includes(".withVue(") ||
+        source.includes("vitePlusConfig(") ||
+        (/import\s*\{[^}]*\bvize\b[^}]*\}\s*from\s*["']@vizejs\/vite-plugin\/vite-plus["']/u.test(
+          source,
+        ) &&
+          /plugins:\s*\[[^\]]*\bvize\(/u.test(source));
       if (viteConfig && !integratesVue) {
         violations.push(`${path.relative(repoRoot, file)}:${fence.line}`);
       }

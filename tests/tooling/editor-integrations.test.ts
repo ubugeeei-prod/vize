@@ -96,10 +96,12 @@ test("vscode-vize wires art-vue documents into editor features", () => {
   const vueGrammarContribution = manifest.contributes?.grammars?.find(
     (grammar) => grammar.language === "vue",
   );
-  assert.equal(vueGrammarContribution?.embeddedLanguages?.["source.tsx"], "typescriptreact");
-  assert.equal(vueGrammarContribution?.embeddedLanguages?.["source.js.jsx"], "javascriptreact");
-  assert.equal(vueGrammarContribution?.embeddedLanguages?.["text.pug"], "pug");
-  assert.equal(vueGrammarContribution?.embeddedLanguages?.["source.graphql"], "graphql");
+  const embeddedLanguages = vueGrammarContribution?.embeddedLanguages;
+  assert.equal(embeddedLanguages?.["meta.embedded.block.tsx"], "typescriptreact");
+  assert.equal(embeddedLanguages?.["meta.embedded.block.jsx"], "javascriptreact");
+  // VS Code's built-in Pug extension registers the language id `jade`.
+  assert.equal(embeddedLanguages?.["meta.embedded.block.pug"], "jade");
+  assert.equal(embeddedLanguages?.["meta.embedded.block.graphql"], "graphql");
 
   const languageScopedCommands = new Set(["vize.restartServer", "vize.showOutput"]);
   for (const item of manifest.contributes?.menus?.commandPalette ?? []) {

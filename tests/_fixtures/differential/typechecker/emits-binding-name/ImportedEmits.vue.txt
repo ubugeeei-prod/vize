@@ -1,0 +1,9 @@
+<script setup lang="ts">
+import type { Emits } from "./events";
+
+const emit = defineEmits<Emits>();
+</script>
+
+<template>
+  <button @click="emit('imported', true)">imported</button>
+</template>

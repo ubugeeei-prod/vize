@@ -27,7 +27,12 @@ async function missing(
   tagVersion: string,
 ): Promise<string[]> {
   const bin = mkdtempSync(path.join(tmpdir(), "vize-verify-published-"));
-  const saved = { ...process.env };
+  const saved = {
+    PATH: process.env.PATH,
+    TEST_PUBLISHED: process.env.TEST_PUBLISHED,
+    TEST_TAG: process.env.TEST_TAG,
+    TEST_TAG_VERSION: process.env.TEST_TAG_VERSION,
+  };
   try {
     fakeRegistry(bin);
     process.env.PATH = `${bin}${path.delimiter}${process.env.PATH ?? ""}`;
@@ -36,7 +41,12 @@ async function missing(
     process.env.TEST_TAG_VERSION = tagVersion;
     return await missingFromRegistry(target, ["vize", "@vizejs/native"], 1, 0);
   } finally {
-    process.env = saved;
+    // Keep the environment object's identity so later child processes still
+    // observe the next test's fake PATH and registry responses on Node 26.
+    for (const [key, value] of Object.entries(saved)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
     rmSync(bin, { recursive: true, force: true });
   }
 }

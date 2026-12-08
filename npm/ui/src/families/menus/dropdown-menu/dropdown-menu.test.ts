@@ -33,7 +33,7 @@ afterEach(cleanup);
 
 const Fixture = defineComponent({
   props: {
-    log: { type: Array as PropType<string[]>, default: () => [] },
+    onLog: { type: Function as PropType<(entry: string) => void>, default: () => {} },
     triggerProps: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
     rootProps: { type: Object as PropType<Record<string, unknown>>, default: () => ({}) },
   },
@@ -44,12 +44,12 @@ const Fixture = defineComponent({
         {
           id: "file",
           ...props.rootProps,
-          "onUpdate:open": (value: boolean) => props.log.push(`open:${value}`),
+          "onUpdate:open": (value: boolean) => props.onLog(`open:${value}`),
         },
         () => [
           h(DropdownMenuTrigger, { ...props.triggerProps }, () => "File"),
           h(DropdownMenuContent, null, () => [
-            h(DropdownMenuItem, { onSelect: () => props.log.push("select:new") }, () => "New"),
+            h(DropdownMenuItem, { onSelect: () => props.onLog("select:new") }, () => "New"),
             h(DropdownMenuItem, null, () => "Save"),
             h(DropdownMenuSub, null, () => [
               h(DropdownMenuSubTrigger, null, () => "Export"),
@@ -67,7 +67,7 @@ function trigger(): HTMLElement {
 
 test("mouse pointer-down toggles the menu and focuses the content", async () => {
   const log: string[] = [];
-  mountMenu(Fixture, { props: { log } });
+  mountMenu(Fixture, { props: { onLog: (entry: string) => log.push(entry) } });
   const down = pointer(trigger(), "pointerdown");
   await settle();
   assert.equal(down.defaultPrevented, true, "opening keeps focus off the trigger");
@@ -146,7 +146,7 @@ test("disabled triggers ignore every activation", async () => {
 
 test("items and submenus are the shared menu parts", async () => {
   const log: string[] = [];
-  mountMenu(Fixture, { props: { log } });
+  mountMenu(Fixture, { props: { onLog: (entry: string) => log.push(entry) } });
   trigger().focus();
   keydown(trigger(), "Enter");
   await settle();

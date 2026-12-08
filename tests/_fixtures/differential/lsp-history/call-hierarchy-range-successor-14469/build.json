@@ -1,0 +1,9 @@
+{
+  "schema": "vize.differential.build",
+  "version": 1,
+  "recipe": "cargo build --profile ci -p vize",
+  "sourceRevision": "791a98e29cf05303a546a393150ec5ef2460c62c",
+  "binaryPath": "target/ci/vize",
+  "binarySha256": "85a263c2546afa875d6543cb36417bd95f3df0ef9e075e774f1e24450696d3cb",
+  "cliVersion": "vize 0.474.0-dev"
+}

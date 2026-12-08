@@ -11,7 +11,7 @@ Interdire un type d’objet vide produit par une opération de type.
 | --- | --- | --- | --- |
 | `warning` | `nuxt`, `opinionated` | Non | Aucune |
 
-Champ d’application : Informations de type dans les scripts et templates des SFC Vue, pour les constructions présentées ci-dessous.
+Champ d’application : Informations de type uniquement dans les scripts et templates des SFC Vue, pour les constructions présentées ci-dessous ; les fichiers JavaScript/TypeScript autonomes ne sont pas vérifiés, même si les motifs de lint les sélectionnent.
 
 Cette règle lit les informations de type de votre projet TypeScript (`tsconfig.json`) ; la configuration définit donc `typeAware: true`. `typeAware` seul n’active pas les règles à activer explicitement.
 

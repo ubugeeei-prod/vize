@@ -4,7 +4,12 @@ import path from "node:path";
 
 import { atomicWriteFile, requireSharedConfig } from "./setup/config.js";
 import { initHelp, parseInitArgs, type InitArgs } from "./init/args.js";
-import { detectProject, withFramework, type ProjectDetection } from "./init/detect.js";
+import {
+  detectProject,
+  isBareWorkspaceRoot,
+  withFramework,
+  type ProjectDetection,
+} from "./init/detect.js";
 import { failedInstallMessage } from "./init/install-failure.js";
 import { planInit, type InitCommand, type InitPlan } from "./init/plan.js";
 import {
@@ -21,6 +26,7 @@ import {
   renderEditors,
   renderNonInteractiveRefusal,
   renderPlan,
+  renderWorkspaceRoot,
 } from "./init/report.js";
 import { defaultSelection, offerFeatures, type FeatureSelection } from "./init/select.js";
 
@@ -110,6 +116,9 @@ export async function initProject(options: InitOptions): Promise<InitPlan | null
   const root = path.resolve(args.root ?? options.root);
   const detection = withFramework(detectProject(root), args.bundlerOverride);
   output(renderDetection(detection));
+  if (isBareWorkspaceRoot(detection)) {
+    output(renderWorkspaceRoot(detection));
+  }
   requireSharedConfig(root, detection.viteConfigs);
 
   const selection = await resolveSelection(detection, args, {

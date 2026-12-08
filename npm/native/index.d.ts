@@ -138,6 +138,8 @@ export interface BatchCompileOptionsNapi {
   templateComments?: boolean;
   templateHoistStatic?: boolean;
   templatePrefixIdentifiers?: boolean;
+  /** Reactive props destructuring; omitted enables the Vue 3.5 behavior. */
+  propsDestructure?: boolean | string;
   /** Inline the render into setup() and keep the ES module. */
   inlineTemplate?: boolean;
   /** Drop dev-only prop runtime types. */
@@ -248,6 +250,8 @@ export interface BatchFileResultNapi {
   scopeId: string;
   hasScoped: boolean;
   errors: Array<string>;
+  /** What `errors` reports, error by error and located. Absent without errors. */
+  errorDetails?: Array<SfcErrorDetailNapi>;
   warnings: Array<string>;
   templateHash?: string;
   styleHash?: string;
@@ -875,6 +879,12 @@ export interface InspectorSourceFileNapi {
 
 export declare function isBuiltinViteDefine(key: string): boolean;
 
+/**
+ * Whether `code`'s messages are available: always for English, for `ja` and
+ * `zh` once registered, never for an unknown code.
+ */
+export declare function isLocaleRegistered(code: string): boolean;
+
 export declare function isSfcImportableAssetUrl(url: string): boolean;
 
 export declare function isViteBareSpecifier(id: string): boolean;
@@ -1453,6 +1463,14 @@ export interface RelatedLocationNapi {
 }
 
 /**
+ * Install a locale's flat JSON catalog (`@vizejs/locale-<code>/messages.json`)
+ * for the rest of the process. Returns `true` when this call installed it;
+ * `false` for English (built in), an unknown code, an already registered
+ * locale or a catalog without messages.
+ */
+export declare function registerLocale(code: string, messagesJson: string): boolean;
+
+/**
  * Verify one projected `{ digest, plan }` (JSON) and keep it for later
  * compiles; returns the digest compile options name it by.
  */
@@ -1567,6 +1585,8 @@ export interface SfcCompileOptionsNapi {
   templateComments?: boolean;
   templateHoistStatic?: boolean;
   templatePrefixIdentifiers?: boolean;
+  /** Reactive props destructuring; omitted enables the Vue 3.5 behavior. */
+  propsDestructure?: boolean | string;
   /** Inline the render into setup() and keep the ES module. */
   inlineTemplate?: boolean;
   /** Drop dev-only prop runtime types. */
@@ -1590,6 +1610,8 @@ export interface SfcCompileResultNapi {
   map?: string;
   css?: string;
   errors: Array<string>;
+  /** What `errors` reports, error by error and located. Absent without errors. */
+  errorDetails?: Array<SfcErrorDetailNapi>;
   warnings: Array<string>;
   templateHash?: string;
   styleHash?: string;
@@ -1622,6 +1644,23 @@ export interface SfcParseResultNapi {
   scriptSetup: SfcParsedScriptNapi | null;
   styles: Array<SfcParsedStyleNapi>;
   customBlocks: Array<SfcParsedCustomBlockNapi>;
+}
+
+/**
+ * One compile error on its own, with its place in the source the compile
+ * received when it has one.
+ */
+export interface SfcErrorDetailNapi {
+  /** The error's own message: a template error's, not the rendered list. */
+  message: string;
+  /** The `SfcError` code, or a template error's `ErrorCode` name. */
+  code?: string;
+  /** One-based line. */
+  line?: number;
+  /** Zero-based column, in UTF-16 code units. */
+  column?: number;
+  endLine?: number;
+  endColumn?: number;
 }
 
 /** An effective parsed attribute. Boolean and empty values remain empty strings. */

@@ -1,0 +1,6 @@
+// Relating S to T walks half of T for every arm of S.
+type S = SOURCE_ARMS;
+type T = TARGET_ARMS;
+declare const s: S;
+export const t: T = s;
+export const planted: number = "text";

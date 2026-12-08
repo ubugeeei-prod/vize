@@ -11,7 +11,7 @@ description: "禁止悬空（未处理）的 Promise。"
 | --- | --- | --- | --- |
 | `warning` | `nuxt`, `opinionated` | 不支持 | [规则选项](/rules/options.md) |
 
-适用范围：Vue SFC 脚本和模板中下方所示结构的类型信息。
+适用范围：Vue SFC 脚本和模板以及独立 TypeScript（.ts、.mts、.cts、.tsx）的类型信息；不检查声明文件和独立 JavaScript。
 
 这条规则会读取 TypeScript 项目（`tsconfig.json`）中的类型信息，因此配置中设置了 `typeAware: true`。仅设置 `typeAware` 不会启用需要单独开启的规则。
 

@@ -1,0 +1,9 @@
+async function load(): Promise<number> {
+  return 1
+}
+
+export let pending: Promise<number> | undefined
+
+export function start(): void {
+  pending = load()
+}

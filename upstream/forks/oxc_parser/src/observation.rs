@@ -144,6 +144,13 @@ impl<'p, 'a> AdmittedProgram<'p, 'a> {
         &self.observation.parsed.program
     }
 
+    /// Import entries collected by this same original parser invocation.
+    /// Names are decoded atoms; type-only entries retain their original flag.
+    #[must_use]
+    pub fn import_entries(&self) -> &'p [oxc_syntax::module_record::ImportEntry<'a>] {
+        &self.observation.parsed.module_record.import_entries
+    }
+
     /// Actual original bytes, including comments and line endings.
     #[must_use]
     pub fn source(&self) -> &'a str {
@@ -233,3 +240,48 @@ mod legacy_literal_tests {
 
 #[cfg(test)]
 mod jsdoc_tests;
+
+#[cfg(test)]
+mod import_tests {
+    use super::*;
+    use oxc_allocator::Allocator;
+    use oxc_syntax::module_record::ImportImportName;
+
+    #[test]
+    fn original_import_entries_keep_decoded_atoms_flags_and_authored_ranges() {
+        let arena = Allocator::default();
+        let source = r"const count=r(0); import { 'ref' as \u0072, type computed as c } from 'v\u0075e'; import type { ref as typeRef } from 'vue'; import Vue, * as namespace from 'vue';";
+        let observed = Parser::new(&arena, source, SourceType::ts()).parse_observed();
+        let original = observed.admitted().expect("complete original parse");
+        let entries = original.import_entries();
+        assert_eq!(entries.len(), 5);
+        let actual = entries
+            .iter()
+            .map(|entry| {
+                let imported = match &entry.import_name {
+                    ImportImportName::Name(name) => name.name.as_str(),
+                    ImportImportName::Default(_) => "default",
+                    ImportImportName::NamespaceObject => "*",
+                };
+                (
+                    entry.module_request.name.as_str(),
+                    imported,
+                    entry.local_name.name.as_str(),
+                    entry.is_type,
+                    entry.local_name.span.source_text(source),
+                )
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(
+            actual,
+            [
+                ("vue", "ref", "r", false, r"\u0072"),
+                ("vue", "computed", "c", true, "c"),
+                ("vue", "ref", "typeRef", true, "typeRef"),
+                ("vue", "default", "Vue", false, "Vue"),
+                ("vue", "*", "namespace", false, "namespace"),
+            ]
+        );
+        assert!(core::ptr::eq(original.source(), source));
+    }
+}

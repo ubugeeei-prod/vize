@@ -28,7 +28,7 @@ pub(in crate::virtual_ts) fn define_props_type_requires_setup_scope(summary: &Cr
 /// parameters. Copying their bare names into a module-level `Emits<T>` would
 /// instead instantiate the hoisted aliases with their fallback defaults.
 /// Setup values and non-hoisted aliases are invisible at module scope.
-pub(super) fn define_emits_type_requires_setup_scope(summary: &Croquis) -> bool {
+pub(in crate::virtual_ts) fn define_emits_type_requires_setup_scope(summary: &Croquis) -> bool {
     public_macro_type_requires_setup_scope(
         summary,
         summary

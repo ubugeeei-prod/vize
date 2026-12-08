@@ -1,0 +1,10 @@
+<script>
+export default {
+  props: ['open'],
+  setup(props) {
+    const Object = { assign() {} }
+    Object.assign(props, { open: false })
+    return null
+  }
+}
+</script>

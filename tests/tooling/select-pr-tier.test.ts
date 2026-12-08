@@ -39,7 +39,7 @@ test("a PR runs affected checks and explicitly requests duplicate heavy qualific
   assert.equal(pr(["docs/content/guide/index.md"], ["full-ci"]), "heavy");
 });
 
-test("other PRs and hotfixes leave the heavy lanes to the queue", () => {
+test("other PRs and hotfixes select the fast heavy-work tier", () => {
   for (const path of [
     "docs/content/guide/index.md",
     "AGENTS.md",

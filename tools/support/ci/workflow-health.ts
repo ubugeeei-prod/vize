@@ -4,6 +4,8 @@
 
 export interface Run {
   readonly id: number;
+  /** Attempt observed with the run's conclusion; later reruns are separate evidence. */
+  readonly attempt: number;
   /** Workflow file, e.g. `.github/workflows/check.yml`. */
   readonly path: string;
   readonly event: string;
@@ -13,7 +15,7 @@ export interface Run {
   readonly url: string;
 }
 
-export type ScheduleState = "chronic" | "failing" | "unstable" | "healthy";
+export type ScheduleState = "chronic" | "failing" | "unstable" | "unknown" | "healthy";
 
 export interface ScheduleHealth {
   readonly path: string;
@@ -47,6 +49,7 @@ export interface QueueHealth {
 export interface Report {
   readonly schedules: readonly ScheduleHealth[];
   readonly main: readonly BranchHealth[];
+  readonly mainDecidedRuns: number;
   readonly queue: readonly QueueHealth[];
 }
 
@@ -58,6 +61,7 @@ export interface ReportContext {
   readonly runUrl: string | undefined;
   /** Failed `job: step` lines of a run, by run id. */
   readonly failedJobs: ReadonlyMap<number, readonly string[]>;
+  readonly sourceWarnings?: readonly string[];
 }
 
 /** Three reds in a row is a broken schedule, not a bad night. */
@@ -89,7 +93,7 @@ export function scheduleHealth(path: string, runs: readonly Run[]): ScheduleHeal
   const firstSuccess = newestFirst.findIndex((run) => !isFailure(run));
   const streak = firstSuccess < 0 ? newestFirst.length : firstSuccess;
   const failures = newestFirst.filter(isFailure).length;
-  let state: ScheduleState = "healthy";
+  let state: ScheduleState = newestFirst.length === 0 ? "unknown" : "healthy";
   if (streak >= chronicStreak) state = "chronic";
   else if (streak > 0) state = "failing";
   else if (failures >= 2 && failures / newestFirst.length >= unstableRate) state = "unstable";
@@ -139,7 +143,8 @@ const stateOrder: Readonly<Record<ScheduleState, number>> = {
   chronic: 0,
   failing: 1,
   unstable: 2,
-  healthy: 3,
+  unknown: 3,
+  healthy: 4,
 };
 
 export function buildReport(input: {
@@ -153,7 +158,6 @@ export function buildReport(input: {
     [...groupByPath(runs)].filter(([path]) => input.workflowFiles.has(path));
   const schedules = current(input.scheduled)
     .map(([path, runs]) => scheduleHealth(path, runs))
-    .filter((health) => health.decided > 0)
     .sort(
       (a, b) =>
         stateOrder[a.state] - stateOrder[b.state] ||
@@ -161,8 +165,8 @@ export function buildReport(input: {
         b.failures - a.failures ||
         a.path.localeCompare(b.path),
     );
-  const main = current(input.mainPushes)
-    .map(([path, runs]) => branchHealth(path, runs))
+  const mainHealth = current(input.mainPushes).map(([path, runs]) => branchHealth(path, runs));
+  const main = mainHealth
     .filter((health) => health.failures > 0)
     .sort(
       (a, b) => b.failures / b.decided - a.failures / a.decided || a.path.localeCompare(b.path),
@@ -173,7 +177,12 @@ export function buildReport(input: {
       input.checks.filter((run) => run.event === event),
     ),
   );
-  return { schedules, main, queue };
+  return {
+    schedules,
+    main,
+    mainDecidedRuns: mainHealth.reduce((count, health) => count + health.decided, 0),
+    queue,
+  };
 }
 
 export const reportMarker = "<!-- workflow-health-report -->";
@@ -218,7 +227,7 @@ function failureCell(context: ReportContext, run: Run | undefined): string {
   if (!run) return "–";
   const jobs = context.failedJobs.get(run.id) ?? [];
   const detail = jobs.length > 0 ? `<br>${jobs.map((job) => `\`${job}\``).join("<br>")}` : "";
-  return `[${day(run.createdAt)}](${run.url})${detail}`;
+  return `[${day(run.createdAt)} / attempt ${run.attempt}](${run.url}/attempts/${run.attempt})${detail}`;
 }
 
 function scheduleSection(report: Report, context: ReportContext): string[] {
@@ -231,6 +240,14 @@ function scheduleSection(report: Report, context: ReportContext): string[] {
       `\`chronic\` means ${chronicStreak} or more consecutive failures.`,
     "",
   ];
+  if (report.schedules.length === 0) {
+    lines.push("No scheduled runs were observed; schedule health is unknown.", "");
+  } else if (report.schedules.some((s) => s.state === "unknown")) {
+    lines.push(
+      "`unknown` means no successful or failed runs were observed; cancellations and skips establish no health.",
+      "",
+    );
+  }
   if (unhealthy.length > 0) {
     lines.push(
       "| Workflow | State | Streak | Failed / decided | Last success | Latest failure |",
@@ -257,6 +274,13 @@ function scheduleSection(report: Report, context: ReportContext): string[] {
 
 function mainSection(report: Report, context: ReportContext): string[] {
   const lines = ["## Main branch", ""];
+  if (report.mainDecidedRuns === 0) {
+    return [
+      ...lines,
+      "No successful or failed main push runs were observed; main health is unknown.",
+      "",
+    ];
+  }
   if (report.main.length === 0) {
     return [
       ...lines,
@@ -295,14 +319,33 @@ function queueSection(report: Report, context: ReportContext): string[] {
   ];
 }
 
-export function renderReport(report: Report, context: ReportContext): string {
-  const chronic = report.schedules.filter((s) => s.state === "chronic").map((s) => s.path);
+export function renderReport(
+  report: Report,
+  context: ReportContext,
+  previous: readonly string[] = [],
+): string {
+  const healthy = new Set(report.schedules.filter((s) => s.state === "healthy").map((s) => s.path));
+  // An unstable or unobserved day must not erase a chronic incident before recovery.
+  const chronic = [
+    ...new Set([
+      ...previous,
+      ...report.schedules.filter((s) => s.state === "chronic").map((s) => s.path),
+    ]),
+  ].filter((path) => !healthy.has(path));
   const source = context.runUrl ? ` by [this run](${context.runUrl})` : "";
   return [
     reportMarker,
     `<!-- workflow-health-state ${JSON.stringify(chronic)} -->`,
     `Generated ${context.generatedAt}${source} from \`tools/ci/commands/workflow-health.ts\`. This body is rewritten daily; a comment is added only when a schedule becomes chronic or recovers.`,
     "",
+    ...(context.sourceWarnings?.length
+      ? [
+          "## Observation limits",
+          "",
+          ...context.sourceWarnings.map((warning) => `- ${warning}`),
+          "",
+        ]
+      : []),
     ...scheduleSection(report, context),
     ...mainSection(report, context),
     ...queueSection(report, context),

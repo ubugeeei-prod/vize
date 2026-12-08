@@ -3,6 +3,7 @@
 // it once) and comments only when a schedule becomes chronic or recovers.
 import fs from "node:fs";
 
+import { listRunJobs, repositoryFromEnvironment } from "../../support/ci/github-api.ts";
 import {
   buildReport,
   previousChronic,
@@ -20,6 +21,7 @@ const issueLabel = "area:ci";
 
 interface ApiRun {
   id: number;
+  run_attempt: number;
   path: string;
   event: string;
   conclusion: string | null;
@@ -27,45 +29,19 @@ interface ApiRun {
   updated_at: string;
   html_url: string;
 }
-interface ApiJob {
-  name: string;
-  conclusion: string | null;
-  steps?: { name: string; conclusion: string | null }[];
-}
 interface ApiIssue {
   number: number;
   body: string | null;
   pull_request?: unknown;
 }
 
-const repository = process.env.GITHUB_REPOSITORY ?? "";
-const token = process.env.GH_TOKEN ?? "";
-if (!/^[\w.-]+\/[\w.-]+$/u.test(repository) || !token) {
-  throw new Error("GITHUB_REPOSITORY and GH_TOKEN are required");
-}
+const source = repositoryFromEnvironment();
+const { name: repository, api } = source;
 
-async function api(endpoint: string, method = "GET", body?: unknown): Promise<unknown> {
-  // The runs API answers 502 under load; a GET is safe to repeat.
-  for (let attempt = 1; ; attempt += 1) {
-    const response = await fetch(`https://api.github.com/${endpoint}`, {
-      method,
-      signal: AbortSignal.timeout(30_000),
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-      },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-    if (response.ok) return response.json();
-    if (method !== "GET" || response.status < 500 || attempt === 4) {
-      throw new Error(`GitHub ${response.status}: ${method} ${endpoint}`);
-    }
-    await new Promise((resolve) => setTimeout(resolve, attempt * 2_000));
-  }
-}
+const sourceWarnings: string[] = [];
 
-// The API serves at most 1,000 results per filter; every query here stays below it.
+// The API serves at most 1,000 results per filter. Report the observation limit
+// rather than presenting a truncated sample as the complete time window.
 async function listRuns(scope: string, filter: string, days: number): Promise<Run[]> {
   const since = new Date(Date.now() - days * 86_400_000).toISOString();
   const runs: Run[] = [];
@@ -73,10 +49,15 @@ async function listRuns(scope: string, filter: string, days: number): Promise<Ru
     const query = `${filter}&status=completed&created=${encodeURIComponent(`>=${since}`)}&per_page=100&page=${page}`;
     const response = (await api(`repos/${repository}/actions/${scope}?${query}`)) as {
       workflow_runs: ApiRun[];
+      total_count?: number;
     };
     for (const run of response.workflow_runs) {
+      if (!Number.isSafeInteger(run.run_attempt) || run.run_attempt < 1) {
+        throw new Error(`Invalid Actions attempt for run ${run.id}`);
+      }
       runs.push({
         id: run.id,
+        attempt: run.run_attempt,
         path: run.path,
         event: run.event,
         conclusion: run.conclusion,
@@ -86,6 +67,11 @@ async function listRuns(scope: string, filter: string, days: number): Promise<Ru
       });
     }
     if (response.workflow_runs.length < 100) break;
+    if (page === 10 && (response.total_count === undefined || response.total_count > runs.length)) {
+      sourceWarnings.push(
+        `${scope} (${filter}): only the newest ${runs.length} completed runs were observed because of the API's 1,000-run limit. Earlier failures may be missing.`,
+      );
+    }
   }
   return runs;
 }
@@ -97,17 +83,21 @@ async function workflowFiles(): Promise<Set<string>> {
   return new Set(entries.map((entry) => entry.path));
 }
 
-async function failedJobs(runId: number): Promise<string[]> {
-  const response = (await api(
-    `repos/${repository}/actions/runs/${runId}/jobs?filter=latest&per_page=100`,
-  )) as { jobs: ApiJob[] };
-  const lines = response.jobs
+async function failedJobs(run: Run): Promise<string[]> {
+  let jobs;
+  try {
+    jobs = await listRunJobs(source, run.id, run.attempt);
+  } catch {
+    // The report matters more than one run's detail.
+    return ["job list unavailable"];
+  }
+  const lines = jobs
     .filter((job) => job.conclusion === "failure" || job.conclusion === "timed_out")
     .map((job) => {
       const step = job.steps?.find((entry) => entry.conclusion === "failure")?.name;
       return step ? `${job.name}: ${step}` : job.name;
     });
-  // A gate job that only repeats its dependencies' failure adds nothing.
+  // Bound the inline diagnosis; all jobs remain visible in the linked attempt.
   return lines.length > 3 ? [...lines.slice(0, 3), `and ${lines.length - 3} more`] : lines;
 }
 
@@ -135,9 +125,11 @@ const report = buildReport({
 const explained = [
   ...report.schedules.filter((health) => health.state !== "healthy"),
   ...report.main,
-].flatMap((health) => (health.latestFailure ? [health.latestFailure.id] : []));
+].flatMap((health) => (health.latestFailure ? [health.latestFailure] : []));
 const jobs = new Map<number, readonly string[]>();
-for (const id of new Set(explained)) jobs.set(id, await failedJobs(id));
+for (const run of new Map(explained.map((run) => [run.id, run])).values()) {
+  jobs.set(run.id, await failedJobs(run));
+}
 
 const server = process.env.GITHUB_SERVER_URL ?? "https://github.com";
 const context = {
@@ -149,13 +141,16 @@ const context = {
     ? `${server}/${repository}/actions/runs/${process.env.GITHUB_RUN_ID}`
     : undefined,
   failedJobs: jobs,
+  sourceWarnings: sourceWarnings.sort(),
 };
-const body = renderReport(report, context);
+const publish = process.argv.includes("--publish");
+const issue = publish ? await reportIssue() : undefined;
+const previous = previousChronic(issue?.body ?? "").filter((path) => files.has(path));
+const body = renderReport(report, context, previous);
 console.log(body);
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, body);
 
-if (process.argv.includes("--publish")) {
-  const issue = await reportIssue();
+if (publish) {
   if (!issue) {
     const created = (await api(`repos/${repository}/issues`, "POST", {
       title: issueTitle,

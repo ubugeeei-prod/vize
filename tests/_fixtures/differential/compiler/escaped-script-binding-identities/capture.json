@@ -1,0 +1,66 @@
+{
+  "schema": "vize.script-binding-identity.capture",
+  "version": 1,
+  "productionRevision": "944cae9d371139f4cd8503112b6d4510726f4884",
+  "observerSource": "crates/vize_atelier_sfc/tests/script_binding_fixture.rs",
+  "observerSha256": "a27e3d452e818311640ab83c386140a1cc08b81245001fd72a98d9352058b3b2",
+  "inputSha256": "22ea2baf2d221afcb36d9aef1cd124dd8d570aea7b60854e3c53af3faf3e8af2",
+  "toolchain": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: aarch64-apple-darwin\nrelease: 1.100.0\nLLVM version: 23.1.5\n",
+  "command": [
+    "cargo",
+    "+1.100.0",
+    "test",
+    "-p",
+    "vize_atelier_sfc",
+    "--test",
+    "script_binding_fixture",
+    "--",
+    "--nocapture"
+  ],
+  "captureEnvironment": {
+    "VIZE_GOLDEN_CAPTURE": "/private/tmp/vize-script-binding-capture-20261205",
+    "CARGO_BUILD_JOBS": "4"
+  },
+  "status": 101,
+  "executable": {
+    "path": "target/debug/build/vize_atelier_sfc/e23a3377733e2572/out/script_binding_fixture-e23a3377733e2572",
+    "sha256": "a1df148062ccaf15fe45009862376f0efb825f811453cd36750124812cf70745"
+  },
+  "logSha256": "e38e0e8581ac5bf977397513907a6ec54fc22c2aac7a65af7050aa7d8ec38222",
+  "outputs": {
+    "module.expected.txt": "29b8f9dcbeb37d04d27ee97c036d39b1e4eb7b37ce5d88cd2c4cd01e787feb98",
+    "result.expected.json": "135b267e5026bf6f466a7f6bc8f0ae411adfba314587d244d29c8f215abd2acb"
+  },
+  "limitations": [
+    "The observer and input were added to the named production revision locally; the production source bytes were unchanged. This is not an exact-commit hosted qualification.",
+    "The initial observation was written before the mandatory equality against an empty initial golden failed. These new golden bytes are copied from that actual observation.",
+    "Actual CLI differential, existing historical packets, hosted tests, performance and protected merge remain separate gates."
+  ],
+  "baseline": {
+    "productionRevision": "9c51bffef517f75d4cc92010781a633377960fc6",
+    "worktree": "/private/tmp/vize-script-binding-base-20261205",
+    "trackedProductSourceChanged": false,
+    "testSourceSha256": {
+      "crates/vize_atelier_sfc/tests/script_binding_fixture.rs": "a27e3d452e818311640ab83c386140a1cc08b81245001fd72a98d9352058b3b2",
+      "crates/vize_atelier_sfc/tests/script_binding_spelling.rs": "9c30f2733263110869520039e39aed4ddb9e2c83b0aa55de12c7b0c3a069dbe7"
+    },
+    "command": [
+      "cargo",
+      "+1.100.0",
+      "test",
+      "-p",
+      "vize_atelier_sfc",
+      "--test",
+      "script_binding_fixture",
+      "--test",
+      "script_binding_spelling",
+      "--no-fail-fast"
+    ],
+    "status": 101,
+    "failedTargets": 2,
+    "failedTests": 4,
+    "logSha256": "a86491bc99084cf6dfc55897847b0827e1b45e398f2e33f80dd0b8639388ec1c",
+    "observationSha256": "e94043ab68c1c4ec8fad330992bdb6b0bb4be4e3b60013deb53097e9f2e00fd3",
+    "limitation": "Only the new tests and their pinned inputs/goldens were copied into the unchanged baseline production tree. This is functional red-test evidence, not performance qualification."
+  }
+}

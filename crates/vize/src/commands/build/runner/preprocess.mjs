@@ -27,10 +27,26 @@ function load(file, names) {
   return null;
 }
 
+// One long-lived compiler per Sass package. `sass-embedded` otherwise starts
+// a new Dart process for every `compileString` call, which costs tens of
+// milliseconds per block; the compiler API keeps one process for the build.
+// Output and errors are the same as the package-level `compileString`.
+const compilers = new Map();
+
+function sassCompiler(tool) {
+  if (typeof tool.initCompiler !== "function") return tool;
+  let compiler = compilers.get(tool);
+  if (compiler === undefined) {
+    compiler = tool.initCompiler();
+    compilers.set(tool, compiler);
+  }
+  return compiler;
+}
+
 async function compile(tool, { file, lang, source }) {
   const dir = dirname(file);
   if (lang === "scss" || lang === "sass") {
-    return tool.compileString(source, {
+    return sassCompiler(tool).compileString(source, {
       syntax: lang === "sass" ? "indented" : "scss",
       url: pathToFileURL(file),
       loadPaths: [dir],
@@ -68,4 +84,5 @@ for (const job of jobs) {
     results.push({ error: { message, ...position(job.lang, error) } });
   }
 }
+for (const compiler of compilers.values()) compiler.dispose();
 process.stdout.write(JSON.stringify(results));

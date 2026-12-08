@@ -1,0 +1,1 @@
+<!-- 日本🌸 --><script setup>const { 'mes\u0073age': local } = defineProps({ message: String });</script><template><p>{{ local }}</p></template>

@@ -196,7 +196,7 @@ function ssrRender(_ctx, _push, _parent, _attrs) {
   _push(_ssrRenderComponent(_resolveComponent("List"), _attrs, {
     default: _withCtx((item, _push, _parent, _scopeId) => {
       if (_push) {
-        _push(`<li>${_ssrInterpolate(item)}</li>`)
+        _push(`<li${_scopeId}>${_ssrInterpolate(item)}</li>`)
       } else {
         return [_createElementVNode("li", null, _toDisplayString(item), 1 /* TEXT */)]
       }
@@ -217,14 +217,14 @@ function ssrRender(_ctx, _push, _parent, _attrs) {
   _push(_ssrRenderComponent(_resolveComponent("Comp"), _attrs, {
     header: _withCtx((_, _push, _parent, _scopeId) => {
       if (_push) {
-        _push(`<h1>H</h1>`)
+        _push(`<h1${_scopeId}>H</h1>`)
       } else {
         return [_createElementVNode("h1", null, "H")]
       }
     }),
     default: _withCtx((_, _push, _parent, _scopeId) => {
       if (_push) {
-        _push(`<p>P</p>`)
+        _push(`<p${_scopeId}>P</p>`)
       } else {
         return [_createElementVNode("p", null, "P")]
       }
@@ -261,7 +261,7 @@ function ssrRender(_ctx, _push, _parent, _attrs) {
       if (_push) {
         _push(`<!--[-->`)
         _ssrRenderList(rows, (r) => {
-          _push(`<li>${_ssrInterpolate(r)}</li>`)
+          _push(`<li${_scopeId}>${_ssrInterpolate(r)}</li>`)
         })
         _push(`<!--]-->`)
       } else {

@@ -29,5 +29,5 @@
   },
   "runs": 7,
   "inputs": ["misskey.json", "n8n.json", "nuxt-ui.json", "reka-ui.json"],
-  "scope": "Pinned real-project sources with the benchmark dependency closure; includes unresolved imports; not complete application installations. Each command uses its default worker policy on the same 32-vCPU runner. Fresh application caches; OS caches not flushed. Checker order fixed within each round; mapper variant order alternates. A/A source builds are a noise control, not an optimization comparison. Diagnostic identity uses normalized file, severity, line, column, code and complete message tuples. Planted checks cover tsc and tsrs 0.20 --fast only."
+  "scope": "Pinned real-project sources with the benchmark dependency closure; includes unresolved imports; not complete application installations. Each command uses its default worker policy on the same 32-vCPU runner. Fresh application caches; OS caches not flushed. Checker order fixed within each round; mapper variant order alternates. A/A source builds are a noise control, not an optimization comparison. Diagnostic identity uses normalized file, severity, line, column, code and complete message tuples. Planted checks cover tsc and tsrs 0.20 --fast only. Vize uses a source-built release-mode native addon behind the npm JavaScript mapper launcher; not a published-package native CLI path measurement."
 }

@@ -324,6 +324,7 @@ impl super::CompletionService {
 
                     let mut items =
                         Self::request_resolvable(ctx, bridge, &uri, line, character).await;
+                    Self::retain_script_bindings(ctx, s, line, character, &mut items);
                     improve_unknown_reactive_completions(ctx, is_setup, &mut items);
                     return items;
                 }

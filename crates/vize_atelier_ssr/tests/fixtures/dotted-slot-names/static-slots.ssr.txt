@@ -2,7 +2,7 @@ function ssrRender(_ctx, _push, _parent, _attrs) {
   _push(_ssrRenderComponent(_resolveComponent("Comp"), _attrs, {
     "item.alpha": _withCtx(({ x }, _push, _parent, _scopeId) => {
       if (_push) {
-        _push(`<b>${_ssrInterpolate(x)}</b>`)
+        _push(`<b${_scopeId}>${_ssrInterpolate(x)}</b>`)
       } else {
         return [_createElementVNode("b", null, _toDisplayString(x), 1 /* TEXT */)]
       }

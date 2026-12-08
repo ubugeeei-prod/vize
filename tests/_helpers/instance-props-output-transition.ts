@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import ts from "../../npm/cli/node_modules/typescript/lib/typescript.js";
+import { beforeBoundPropsChecker } from "./bound-props-checker-transition.ts";
 import { beforeBoundCallbackProps } from "./bound-props-output-transition.ts";
 import { beforeReadonlyPublicProps } from "./public-instance-props-output-transition.ts";
 
@@ -43,6 +44,7 @@ export function beforeAuthoredOptionsMetadata(source: string): string {
 /** Restore only the shared root-instance expression for historical byte oracles. */
 export function beforeSharedInstanceProps(source: string): string {
   source = beforeReadonlyPublicProps(source);
+  source = beforeBoundPropsChecker(source);
   source = beforeBoundCallbackProps(source);
   const parsed = ts.createSourceFile("projection.ts", source, ts.ScriptTarget.Latest, true);
   const edits: { start: number; end: number; previous: string }[] = [];

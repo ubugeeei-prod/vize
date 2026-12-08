@@ -17,6 +17,14 @@ pub(super) fn source_text<'a>(
     bytes: &'a [u8],
     expected_name: &str,
 ) -> Result<(&'a str, &'a str, &'a str), SourceTextRefusal> {
+    source_text_with_kind(bytes, expected_name, SOURCE_FILE_KIND)
+}
+
+pub(super) fn source_text_with_kind<'a>(
+    bytes: &'a [u8],
+    expected_name: &str,
+    source_file_kind: u32,
+) -> Result<(&'a str, &'a str, &'a str), SourceTextRefusal> {
     use SourceTextRefusal as Refuse;
     if bytes.len() < HEADER || u32::try_from(bytes.len()).is_err() {
         return Err(Refuse::Header);
@@ -53,7 +61,7 @@ pub(super) fn source_text<'a>(
         return Err(Refuse::Root);
     }
     let root = nodes + NODE;
-    if word(bytes, root)? != SOURCE_FILE_KIND
+    if word(bytes, root)? != source_file_kind
         || word(bytes, root + 4)? != 0
         || word(bytes, root + 12)? != 0
         || word(bytes, root + 16)? != 0

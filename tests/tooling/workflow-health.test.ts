@@ -19,14 +19,16 @@ let nextId = 1;
 function runs(path: string, event: string, conclusions: readonly (string | null)[]): Run[] {
   return conclusions.map((conclusion, index) => {
     const created = new Date(Date.UTC(2026, 10, 1 + index, 3)).toISOString();
+    const id = nextId++;
     return {
-      id: nextId++,
+      id,
+      attempt: 1,
       path,
       event,
       conclusion,
       createdAt: created,
       updatedAt: new Date(Date.parse(created) + 10 * 60_000).toISOString(),
-      url: `https://github.com/o/r/actions/runs/${nextId}`,
+      url: `https://github.com/o/r/actions/runs/${id}`,
     };
   });
 }
@@ -141,7 +143,7 @@ test("the rendered state round-trips and reports only transitions", () => {
   assert.match(body, /1 of 2 scheduled workflows are not healthy/u);
   assert.match(body, /\| chronic \| 3 \| 3 \/ 3 \| none in window \|/u);
   assert.match(body, /`build: Compile`/u);
-  assert.match(body, /No workflow failed on a push to main/u);
+  assert.match(body, /main health is unknown/u);
 
   assert.deepEqual(transitions(report, [nightly]), { broken: [], recovered: [] });
   assert.equal(renderTransitions(transitions(report, [nightly]), context), undefined);
@@ -155,4 +157,61 @@ test("the rendered state round-trips and reports only transitions", () => {
 test("a body without readable state lists nothing as previously chronic", () => {
   assert.deepEqual(previousChronic("no marker"), []);
   assert.deepEqual(previousChronic('<!-- workflow-health-state [1,"a.yml"] -->'), ["a.yml"]);
+});
+
+test("empty, cancelled and skipped observations do not establish health", () => {
+  const report = buildReport({
+    scheduled: runs(nightly, "schedule", ["cancelled", "skipped"]),
+    mainPushes: runs(nightly, "push", ["cancelled"]),
+    checks: [],
+    workflowFiles: new Set([nightly]),
+  });
+  assert.equal(report.schedules[0]!.state, "unknown");
+  assert.equal(report.mainDecidedRuns, 0);
+  const body = renderReport(report, context);
+  assert.match(body, /\| unknown \| 0 \| 0 \/ 0 \|/u);
+  assert.match(body, /main health is unknown/u);
+  assert.doesNotMatch(body, /No workflow failed/u);
+
+  const successful = buildReport({
+    scheduled: [],
+    mainPushes: runs(nightly, "push", ["success"]),
+    checks: [],
+    workflowFiles: new Set([nightly]),
+  });
+  assert.match(renderReport(successful, context), /schedule health is unknown/u);
+  assert.match(renderReport(successful, context), /No workflow failed on a push to main/u);
+});
+
+test("a chronic incident survives unstable and missing observations until a healthy report", () => {
+  const reportFor = (conclusions: readonly string[]) =>
+    buildReport({
+      scheduled: runs(nightly, "schedule", conclusions),
+      mainPushes: [],
+      checks: [],
+      workflowFiles: new Set([nightly]),
+    });
+  const unstable = reportFor(["failure", "failure", "failure", "success"]);
+  const pending = previousChronic(renderReport(unstable, context, [nightly]));
+  assert.deepEqual(pending, [nightly]);
+  assert.deepEqual(transitions(unstable, pending), { broken: [], recovered: [] });
+  assert.deepEqual(previousChronic(renderReport(reportFor([]), context, pending)), [nightly]);
+  const healthy = reportFor(["success"]);
+  assert.deepEqual(transitions(healthy, pending), { broken: [], recovered: [nightly] });
+  assert.deepEqual(previousChronic(renderReport(healthy, context, pending)), []);
+});
+
+test("truncated collection warnings are visible before the health tables", () => {
+  const report = buildReport({
+    scheduled: [],
+    mainPushes: [],
+    checks: [],
+    workflowFiles: new Set(),
+  });
+  const body = renderReport(report, {
+    ...context,
+    sourceWarnings: ["Only the newest 1000 runs were observed."],
+  });
+  assert.match(body, /## Observation limits/u);
+  assert.ok(body.indexOf("1000 runs") < body.indexOf("## Scheduled workflows"));
 });

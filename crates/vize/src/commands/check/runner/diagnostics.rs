@@ -120,30 +120,51 @@ pub(super) fn render_diagnostics(
 ///
 /// Matched purely on the file name so the flag accepts the bare
 /// `__vize_helpers.d.ts`, a relative path, or an absolute path interchangeably.
-fn is_shared_helpers_target(requested_path: &Path) -> bool {
+pub(super) fn is_shared_helpers_target(requested_path: &Path) -> bool {
     requested_path
         .file_name()
         .and_then(|name| name.to_str())
         .is_some_and(|name| name == vize_canon::virtual_ts::SHARED_PREAMBLE_FILE_NAME)
 }
 
+/// A single saved helpers file must describe every selected program exactly.
+pub(super) fn select_shared_helpers<'a>(
+    preambles: impl IntoIterator<Item = &'a str>,
+) -> Result<Option<&'a str>, CompactString> {
+    let mut selected = None;
+    for preamble in preambles {
+        if let Some(previous) = selected {
+            if previous != preamble {
+                return Err(cstr!(
+                    "Shared Virtual TS helpers differ between tsconfig programs; select a single --tsconfig when saving __vize_helpers.d.ts"
+                ));
+            }
+        } else {
+            selected = Some(preamble);
+        }
+    }
+    Ok(selected)
+}
+
 /// Save the generated virtual TypeScript for a single `--save-virtual-ts-for`
 /// target.
 ///
 /// A target that names the shared helpers file (`__vize_helpers.d.ts`) writes
-/// the program-wide helpers preamble ([`SHARED_PREAMBLE_DTS`]) verbatim at the
+/// the selected program's configured helpers preamble verbatim at the
 /// requested location. Every other target resolves to a generated per-`.vue`
 /// virtual module and is written next to its source as `<file>.virtual.ts`,
 /// exactly as before.
 ///
-/// [`SHARED_PREAMBLE_DTS`]: vize_canon::virtual_ts::SHARED_PREAMBLE_DTS
 pub(super) fn save_virtual_ts_for_path<'a>(
     requested_path: &Path,
     cwd: &Path,
     candidates: impl IntoIterator<Item = (&'a Path, &'a str)>,
+    shared_helpers: Option<&str>,
 ) -> Result<PathBuf, CompactString> {
     if is_shared_helpers_target(requested_path) {
-        return save_shared_helpers_virtual_ts(requested_path, cwd);
+        let helpers =
+            shared_helpers.ok_or_else(|| cstr!("No shared Virtual TS helpers were generated"))?;
+        return save_shared_helpers_virtual_ts(requested_path, cwd, helpers);
     }
 
     let requested_path = normalize_requested_virtual_ts_path(cwd, requested_path);
@@ -168,12 +189,13 @@ pub(super) fn save_virtual_ts_targets<'a, C>(
     cwd: &Path,
     candidates: impl Fn() -> C,
     quiet: bool,
+    shared_helpers: Option<&str>,
 ) -> Result<(), CompactString>
 where
     C: IntoIterator<Item = (&'a Path, &'a str)>,
 {
     for requested_path in requested_paths {
-        let target = save_virtual_ts_for_path(requested_path, cwd, candidates())?;
+        let target = save_virtual_ts_for_path(requested_path, cwd, candidates(), shared_helpers)?;
         if !quiet {
             eprintln!("Saved Virtual TS to {}", target.display());
         }
@@ -185,13 +207,14 @@ where
 fn save_shared_helpers_virtual_ts(
     requested_path: &Path,
     cwd: &Path,
+    content: &str,
 ) -> Result<PathBuf, CompactString> {
     let target = if requested_path.is_absolute() {
         requested_path.to_path_buf()
     } else {
         cwd.join(requested_path)
     };
-    write_virtual_ts(&target, vize_canon::virtual_ts::SHARED_PREAMBLE_DTS)
+    write_virtual_ts(&target, content)
 }
 
 fn write_virtual_ts(target: &Path, content: &str) -> Result<PathBuf, CompactString> {

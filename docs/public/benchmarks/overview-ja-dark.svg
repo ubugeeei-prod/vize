@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1330" viewBox="0 0 720 1330" role="img" aria-labelledby="title desc">
+<title id="title">Vize と既存ツールの比較</title><desc id="desc">短いほど高速です。各ペアは遅い方のツールを基準に表示しています。</desc>
+<rect width="720" height="1330" fill="#141414"/>
+<text x="28.0" y="40.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="13" fill="#9a978f">blacksmith-32vcpu-ubuntu-2404 · 2026-12-07 · p50 × 5</text>
+<text x="28.0" y="82.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="30" font-weight="700" letter-spacing="-0.6" fill="#e8e4dc">Vize と既存ツールの比較</text>
+<text x="28.0" y="110.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="15" fill="#9a978f">短いほど高速です。各ペアは遅い方のツールを基準に表示しています。</text>
+<path d="M28 132L692 132" stroke="#34332f" stroke-width="1"/>
+<text x="28.0" y="172.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="20" fill="#e8e4dc"><tspan font-weight="700" letter-spacing="-0.3">SFC コンパイル</tspan><tspan dx="12" font-size="14" font-weight="400" letter-spacing="0" fill="#9a978f">15,000 ファイル</tspan></text>
+<text x="28.0" y="200.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="13" fill="#9a978f">両方 1 スレッド</text>
+<path d="M37.0 210H560.0L551.0 236H28.0Z" fill="#1f1f1f" stroke="#9a978f" stroke-width="1.25"/>
+<text x="45.0" y="228.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc">@vue/compiler-sfc (1T)</text>
+<text x="543.0" y="228.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#e8e4dc">15.87s</text>
+<path d="M37.0 244H138.6L129.6 270H28.0Z" fill="#e8e4dc"/>
+<text x="148.6" y="262.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc"><tspan font-weight="700">Vize native loop (1T)</tspan><tspan dx="8" font-size="14" font-weight="400" letter-spacing="0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" fill="#9a978f">3.30s</tspan></text>
+<text x="692.0" y="244.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="40" font-weight="800" text-anchor="end" letter-spacing="-1.2" fill="#e8e4dc">4.8×</text>
+<text x="692.0" y="266.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" text-anchor="end" fill="#9a978f">高速</text>
+<text x="28.0" y="294.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="13" fill="#9a978f">全 32 コア（各ツールの並列モード）</text>
+<path d="M37.0 304H560.0L551.0 330H28.0Z" fill="#1f1f1f" stroke="#9a978f" stroke-width="1.25"/>
+<text x="45.0" y="322.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc">@vue/compiler-sfc (32 workers)</text>
+<text x="543.0" y="322.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#e8e4dc">5.70s</text>
+<path d="M37.0 338H60.7L51.7 364H28.0Z" fill="#e8e4dc"/>
+<text x="70.7" y="356.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc"><tspan font-weight="700">Vize native batch results (max)</tspan><tspan dx="8" font-size="14" font-weight="400" letter-spacing="0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" fill="#9a978f">350.1ms</tspan></text>
+<text x="692.0" y="338.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="40" font-weight="800" text-anchor="end" letter-spacing="-1.2" fill="#e8e4dc">16.3×</text>
+<text x="692.0" y="360.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" text-anchor="end" fill="#9a978f">高速</text>
+<path d="M28 386L692 386" stroke="#34332f" stroke-width="1"/>
+<text x="28.0" y="426.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="20" fill="#e8e4dc"><tspan font-weight="700" letter-spacing="-0.3">Lint</tspan><tspan dx="12" font-size="14" font-weight="400" letter-spacing="0" fill="#9a978f">15,000 ファイル</tspan></text>
+<text x="28.0" y="454.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="13" fill="#9a978f">両方 1 スレッド</text>
+<path d="M37.0 464H560.0L551.0 490H28.0Z" fill="#1f1f1f" stroke="#9a978f" stroke-width="1.25"/>
+<text x="45.0" y="482.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc">eslint-plugin-vue (1T)</text>
+<text x="543.0" y="482.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#e8e4dc">94.53s</text>
+<path d="M37.0 498H62.8L53.8 524H28.0Z" fill="#e8e4dc"/>
+<text x="72.8" y="516.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc"><tspan font-weight="700">Vize lint (1T)</tspan><tspan dx="8" font-size="14" font-weight="400" letter-spacing="0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" fill="#9a978f">6.19s</tspan></text>
+<text x="692.0" y="498.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="40" font-weight="800" text-anchor="end" letter-spacing="-1.2" fill="#e8e4dc">15.3×</text>
+<text x="692.0" y="520.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" text-anchor="end" fill="#9a978f">高速</text>
+<text x="28.0" y="548.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="13" fill="#9a978f">全 32 コア（各ツールの並列モード）</text>
+<path d="M37.0 558H560.0L551.0 584H28.0Z" fill="#1f1f1f" stroke="#9a978f" stroke-width="1.25"/>
+<text x="45.0" y="576.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc">eslint-plugin-vue (32 workers)</text>
+<text x="543.0" y="576.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#e8e4dc">24.75s</text>
+<path d="M37.0 592H40.0L31.0 618H28.0Z" fill="#e8e4dc"/>
+<text x="50.0" y="610.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc"><tspan font-weight="700">Vize lint (max)</tspan><tspan dx="8" font-size="14" font-weight="400" letter-spacing="0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" fill="#9a978f">432.1ms</tspan></text>
+<text x="692.0" y="592.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="40" font-weight="800" text-anchor="end" letter-spacing="-1.2" fill="#e8e4dc">57.3×</text>
+<text x="692.0" y="614.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" text-anchor="end" fill="#9a978f">高速</text>
+<path d="M28 640L692 640" stroke="#34332f" stroke-width="1"/>
+<text x="28.0" y="680.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="20" fill="#e8e4dc"><tspan font-weight="700" letter-spacing="-0.3">フォーマット</tspan><tspan dx="12" font-size="14" font-weight="400" letter-spacing="0" fill="#9a978f">15,000 ファイル</tspan></text>
+<text x="28.0" y="708.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="13" fill="#9a978f">両方 1 スレッド</text>
+<path d="M37.0 718H560.0L551.0 744H28.0Z" fill="#1f1f1f" stroke="#9a978f" stroke-width="1.25"/>
+<text x="45.0" y="736.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc">Prettier CLI</text>
+<text x="543.0" y="736.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#e8e4dc">142.99s</text>
+<path d="M37.0 752H43.0L34.0 778H28.0Z" fill="#e8e4dc"/>
+<text x="53.0" y="770.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc"><tspan font-weight="700">Vize fmt (1T)</tspan><tspan dx="8" font-size="14" font-weight="400" letter-spacing="0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" fill="#9a978f">4.04s</tspan></text>
+<text x="692.0" y="752.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="40" font-weight="800" text-anchor="end" letter-spacing="-1.2" fill="#e8e4dc">35.4×</text>
+<text x="692.0" y="774.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" text-anchor="end" fill="#9a978f">高速</text>
+<text x="28.0" y="802.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="13" fill="#9a978f">全 32 コア（各ツールの並列モード）</text>
+<path d="M37.0 812H560.0L551.0 838H28.0Z" fill="#1f1f1f" stroke="#9a978f" stroke-width="1.25"/>
+<text x="45.0" y="830.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc">Prettier CLI (並列モードなし)</text>
+<text x="543.0" y="830.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#e8e4dc">142.99s</text>
+<path d="M37.0 846H40.0L31.0 872H28.0Z" fill="#e8e4dc"/>
+<text x="50.0" y="864.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc"><tspan font-weight="700">Vize fmt (max)</tspan><tspan dx="8" font-size="14" font-weight="400" letter-spacing="0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" fill="#9a978f">1.10s</tspan></text>
+<text x="692.0" y="846.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="40" font-weight="800" text-anchor="end" letter-spacing="-1.2" fill="#e8e4dc">130×</text>
+<text x="692.0" y="868.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" text-anchor="end" fill="#9a978f">高速</text>
+<path d="M28 894L692 894" stroke="#34332f" stroke-width="1"/>
+<text x="28.0" y="934.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="20" fill="#e8e4dc"><tspan font-weight="700" letter-spacing="-0.3">型検査</tspan><tspan dx="12" font-size="14" font-weight="400" letter-spacing="0" fill="#9a978f">15,000 ファイル</tspan></text>
+<path d="M37.0 948H560.0L551.0 974H28.0Z" fill="#1f1f1f" stroke="#9a978f" stroke-width="1.25"/>
+<text x="45.0" y="966.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc">vue-tsc</text>
+<text x="543.0" y="966.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#e8e4dc">259.76s</text>
+<path d="M37.0 982H40.0L31.0 1008H28.0Z" fill="#e8e4dc"/>
+<text x="50.0" y="1000.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc"><tspan font-weight="700">tsrs --fast + Vize Content Mapper</tspan><tspan dx="8" font-size="14" font-weight="400" letter-spacing="0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" fill="#9a978f">1.86s</tspan></text>
+<text x="692.0" y="982.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="40" font-weight="800" text-anchor="end" letter-spacing="-1.2" fill="#e8e4dc">140×</text>
+<text x="692.0" y="1004.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" text-anchor="end" fill="#9a978f">高速</text>
+<path d="M28 1030L692 1030" stroke="#34332f" stroke-width="1"/>
+<text x="28.0" y="1070.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="20" fill="#e8e4dc"><tspan font-weight="700" letter-spacing="-0.3">Vite ビルド</tspan><tspan dx="12" font-size="14" font-weight="400" letter-spacing="0" fill="#9a978f">5,000 ファイル</tspan></text>
+<path d="M37.0 1084H560.0L551.0 1110H28.0Z" fill="#1f1f1f" stroke="#9a978f" stroke-width="1.25"/>
+<text x="45.0" y="1102.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc">@vitejs/plugin-vue</text>
+<text x="543.0" y="1102.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#e8e4dc">6.79s</text>
+<path d="M37.0 1118H275.4L266.4 1144H28.0Z" fill="#e8e4dc"/>
+<text x="45.0" y="1136.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" font-weight="700" fill="#141414">@vizejs/vite-plugin</text>
+<text x="258.4" y="1136.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#141414">3.16s</text>
+<text x="692.0" y="1118.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="40" font-weight="800" text-anchor="end" letter-spacing="-1.2" fill="#e8e4dc">2.1×</text>
+<text x="692.0" y="1140.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" text-anchor="end" fill="#9a978f">高速</text>
+<path d="M28 1166L692 1166" stroke="#34332f" stroke-width="1"/>
+<text x="28.0" y="1206.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="20" fill="#e8e4dc"><tspan font-weight="700" letter-spacing="-0.3">Nuxt ビルド</tspan><tspan dx="12" font-size="14" font-weight="400" letter-spacing="0" fill="#9a978f">2,000 ファイル</tspan></text>
+<path d="M37.0 1220H560.0L551.0 1246H28.0Z" fill="#1f1f1f" stroke="#9a978f" stroke-width="1.25"/>
+<text x="45.0" y="1238.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc">Nuxt default compiler</text>
+<text x="543.0" y="1238.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#e8e4dc">7.80s</text>
+<path d="M37.0 1254H488.9L479.9 1280H28.0Z" fill="#e8e4dc"/>
+<text x="45.0" y="1272.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" font-weight="700" fill="#141414">@vizejs/nuxt</text>
+<text x="471.9" y="1272.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#141414">6.75s</text>
+<text x="692.0" y="1254.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="40" font-weight="800" text-anchor="end" letter-spacing="-1.2" fill="#e8e4dc">1.2×</text>
+<text x="692.0" y="1276.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" text-anchor="end" fill="#9a978f">高速</text>
+<path d="M28 1302L692 1302" stroke="#34332f" stroke-width="1"/>
+</svg>

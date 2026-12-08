@@ -1,0 +1,16 @@
+<script setup lang="ts" generic="Item extends object">
+defineProps<{
+  items: Item[];
+  customSort?: (items: Item[], sortBy: string[]) => Item[];
+}>();
+
+defineSlots<{ item(props: { item: Item }): unknown }>();
+</script>
+
+<template>
+  <table>
+    <template v-for="(item, index) in items" :key="index">
+      <slot name="item" :item />
+    </template>
+  </table>
+</template>
