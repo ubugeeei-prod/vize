@@ -115,7 +115,11 @@ impl PackageRouteResolver {
         let stamps = if validation_epoch == 0 {
             stamp_paths(&lookup.invalidation_paths)
         } else {
-            stamp_paths_with_cache(&lookup.invalidation_paths, &mut caches.stamps)
+            stamp_paths_with_cache(
+                &lookup.invalidation_paths,
+                &mut caches.stamps,
+                Some(&mut caches.canonical_paths),
+            )
         };
 
         let mut state = self

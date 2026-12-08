@@ -438,11 +438,26 @@ pub(super) fn stamp_paths(paths: &[PathBuf]) -> Vec<InputStamp> {
     paths.iter().cloned().map(InputStamp::capture).collect()
 }
 
+/// Stamps from `cache`; with `listings`, a path they prove missing is
+/// stamped without touching the filesystem.
 pub(super) fn stamp_paths_with_cache(
     paths: &[PathBuf],
     cache: &mut InputStampCache,
+    mut listings: Option<&mut super::PackagePathCache>,
 ) -> Vec<InputStamp> {
-    paths.iter().map(|path| cache.capture(path)).collect()
+    paths
+        .iter()
+        .map(|path| {
+            if listings
+                .as_deref_mut()
+                .is_some_and(|listings| listings.absent(path))
+            {
+                cache.capture_missing(path)
+            } else {
+                cache.capture(path)
+            }
+        })
+        .collect()
 }
 
 pub(super) fn stamps_are_current(stamps: &[InputStamp]) -> bool {
@@ -461,6 +476,8 @@ pub(super) fn stamps_are_current_with_cache(
 pub(super) fn manifest_path(root: &Path) -> PathBuf {
     root.join("package.json")
 }
+
+mod missing;
 
 #[cfg(test)]
 mod tests;

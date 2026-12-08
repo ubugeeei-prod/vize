@@ -121,10 +121,14 @@ fn probe_import_base(
             return Some(canonical_paths.canonicalize(&candidate));
         }
     }
+    // `base/index.<ext>` can only exist inside a directory; one `stat` of
+    // `base` stands for the dozen that would each fail. The candidates are
+    // still recorded as consulted.
+    let base_is_dir = base.is_dir();
     for ext in options.resolve_extensions() {
         let candidate = base.join(cstr_index(ext));
         record_consulted(inputs.as_deref_mut(), &candidate);
-        if candidate.is_file() {
+        if base_is_dir && candidate.is_file() {
             return Some(canonical_paths.canonicalize(&candidate));
         }
     }
