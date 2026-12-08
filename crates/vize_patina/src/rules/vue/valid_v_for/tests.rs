@@ -1,6 +1,7 @@
 use super::ValidVFor;
 use crate::linter::Linter;
 use crate::rule::RuleRegistry;
+use crate::rules::vue::RequireVForKey;
 
 fn create_linter() -> Linter {
     let mut registry = RuleRegistry::new();
@@ -137,13 +138,43 @@ fn ordinary_template_iterations_still_require_keys_on_component_bodies() {
 }
 
 #[test]
-fn template_iterations_require_keys_on_slot_bodies() {
-    let linter = create_linter();
-    let result = linter.lint_template(
+fn template_iterations_leave_unkeyed_slot_fallbacks_to_require_v_for_key() {
+    // The slot outlet itself never needs a key. Its unkeyed fallback element is
+    // reported once, by vue/require-v-for-key, matching eslint-plugin-vue.
+    for source in [
         r#"<template v-for="item in items"><slot :item="item"><span>{{ item }}</span></slot></template>"#,
-        "test.vue",
-    );
-    assert_eq!(result.error_count, 1, "{:?}", result.diagnostics);
+        r#"<table><tbody><template v-for="row in rows"><slot :row="row"><tr><td>{{ row.id }}</td></tr></slot></template></tbody></table>"#,
+        r#"<template v-for="row in rows"><slot key="static" :row="row"><div>{{ row.id }}</div></slot></template>"#,
+        r#"<template v-for="row in rows"><slot v-bind="{ key: row.id }"><div>{{ row.id }}</div></slot></template>"#,
+    ] {
+        let result = create_linter().lint_template(source, "test.vue");
+        assert_eq!(result.error_count, 0, "{source}: {:?}", result.diagnostics);
+        assert_eq!(
+            key_rule_names(source),
+            ["vue/require-v-for-key"],
+            "{source}"
+        );
+    }
+}
+
+#[test]
+fn template_iterations_accept_component_slot_fallbacks() {
+    // The slot outlet renders one keyed fragment per iteration, so a component
+    // fallback is not a repeated sibling that needs a key from either rule.
+    let source = r#"<template v-for="item in items"><slot :item="item"><MyItem :item="item" /></slot></template>"#;
+    assert_eq!(key_rule_names(source), [] as [&str; 0], "{source}");
+}
+
+fn key_rule_names(source: &str) -> Vec<&'static str> {
+    let mut registry = RuleRegistry::new();
+    registry.register(Box::new(ValidVFor));
+    registry.register(Box::new(RequireVForKey));
+    Linter::with_registry(registry)
+        .lint_template(source, "test.vue")
+        .diagnostics
+        .iter()
+        .map(|diagnostic| diagnostic.rule_name)
+        .collect()
 }
 
 #[test]
