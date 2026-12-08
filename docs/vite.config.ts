@@ -18,6 +18,7 @@ const themeCss = [
   "navigation.css",
   "entry-layout.css",
   "benchmark-hero.css",
+  "benchmark-chart.css",
   "features.css",
   "code-annotations.css",
   "command-tabs.css",

@@ -18,9 +18,9 @@ README 与所有语言页面均由同一个已提交的产物生成。文件数�
 
 | 运行环境                                 | 测量时间                 | 测量次数 | 预热次数 |
 | ---------------------------------------- | ------------------------ | -------- | -------- |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-06T14:14:44.313Z | 5        | 1        |
+| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-07T11:12:50.137Z | 5        | 1        |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47658407031) · [6e3d8d46bf0e](https://github.com/ubugeeei-prod/vize/commit/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47804899213) · [f69a5d5a14e2](https://github.com/ubugeeei-prod/vize/commit/f69a5d5a14e232e424ed53f7dfe470403a3ccbda) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
 下方本地 Linter、Formatter 和实现分析属于历史测量，并非此快照的结果。记录的环境为 MacBook Pro M2 Max（12 核、96 GB RAM）、macOS 15.3.2、Node v24.14.0、Vite v8.0.0 和 Vue v3.6.0-beta.10。
 
@@ -30,9 +30,9 @@ README 与所有语言页面均由同一个已提交的产物生成。文件数�
 
 |               | @vue/compiler-sfc | Vize    | 速度比    |
 | ------------- | ----------------- | ------- | --------- |
-| 1T            | 16.76s            | 3.28s   | **5.1x**  |
-| workers / max | 5.71s             | 353.4ms | **16.1x** |
-| 1T / max      | 16.76s            | 353.4ms | **47.4x** |
+| 1T            | 15.87s            | 3.30s   | **4.8x**  |
+| workers / max | 5.70s             | 350.1ms | **16.3x** |
+| 1T / max      | 15.87s            | 350.1ms | **45.3x** |
 
 [完整方法与验证结果](./performance-blacksmith.md)
 
@@ -41,7 +41,7 @@ README 与所有语言页面均由同一个已提交的产物生成。文件数�
 
 | 工具                     | 版本                                                                               | 二进制 SHA-256                                                                |
 | ------------------------ | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Vize                     | <code>vize 0.474.0-dev</code>                                                      | <code>9417814df48badcdb49c916370027539532143f18246e7f7153f3f93c18e1955</code> |
+| Vize                     | <code>vize 0.474.0-dev</code>                                                      | <code>29e2b3cd5eb67ae32c0ba40d03a38dfea36f807cefd039259669fa594181a0ed</code> |
 | tsgo                     | <code>Version 7.0.2</code>                                                         | <code>4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4</code> |
 | vue-tsc                  | <code>Version 6.0.3</code>                                                         | <code>8abac3bc0ab3cec75fe48dcb893d4afb0906a76447e52fceb9294309a9d35dba</code> |
 | verter-tsc               | <code>verter-tsc 0.0.1-beta.7</code>                                               | <code>4b739e86911e95c30f248b9c49bbdabd8fef44a633cf56d4031c10b370bf706c</code> |
@@ -217,18 +217,14 @@ README 与所有语言页面均由同一个已提交的产物生成。文件数�
 
 | 运行环境                                 | 测量时间                 | 测量次数 | 预热次数 |
 | ---------------------------------------- | ------------------------ | -------- | -------- |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-06T14:14:44.313Z | 5        | 1        |
+| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-07T11:12:50.137Z | 5        | 1        |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47658407031) · [6e3d8d46bf0e](https://github.com/ubugeeei-prod/vize/commit/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47804899213) · [f69a5d5a14e2](https://github.com/ubugeeei-prod/vize/commit/f69a5d5a14e232e424ed53f7dfe470403a3ccbda) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
-| 项目              | 文件数 | 比较工具 | 比较工具中位数 | Vize 1T | Vize max | 速度比                                     |
-| ----------------- | ------ | -------- | -------------- | ------- | -------- | ------------------------------------------ |
-| 类型检查          | 500    | vue-tsc  | 7.70s          | 637.8ms | 507.8ms  | 诊断结果不一致，不可比较 (450 vs 0 条诊断) |
-| 大型 SFC 类型检查 | 1      | vue-tsc  | 2.90s          | 430.1ms | 435.3ms  | **6.7x**                                   |
-
-**Type check: 诊断结果不一致，不可比较.** 以下为诊断数 / 退出状态。同一引擎内的诊断结果也不同，因此仅保留实测时间，不公布加速比或引擎内排名。错误注入测试通过不代表检查等价。
-
-vue-tsc: 450 / 2; verter-tsc: 200 / 1; Golar typecheck: 450 / 1; Golar (lint+check): 450 / 1; Vize check (1T): 0 / 0; Vize check (max): 0 / 0; Vize check (--checkers 4): 0 / 0; Vize check (--checkers 8): 0 / 0; Vize check (--checkers 16): 0 / 0; Vize check (--checkers 32): 0 / 0; tsc + Vize mapper: 0 / 0; tsc + Vize mapper (--checkers 4): 0 / 0; tsc + Vize mapper (--checkers 8): 0 / 0; tsc + Vize mapper (--checkers 16): 0 / 0; tsc + Vize mapper (--checkers 32): 0 / 0; tsc + Vue mapper: 450 / 2; tsc + Vue mapper (--checkers 4): 450 / 2; tsc + Vue mapper (--checkers 8): 450 / 2; tsc + Vue mapper (--checkers 16): 450 / 2; tsc + Vue mapper (--checkers 32): 450 / 2; tsrs + Vize mapper: 0 / 0; tsrs + Vize mapper (--fast): 0 / 0; tsrs + Vue mapper: 450 / 2; tsrs + Vue mapper (--fast): 450 / 2.
+| 项目              | 文件数 | 比较工具 | 比较工具中位数 | Vize 1T | Vize max | 速度比    |
+| ----------------- | ------ | -------- | -------------- | ------- | -------- | --------- |
+| 类型检查          | 15,000 | vue-tsc  | 259.76s        | 12.56s  | 7.26s    | **35.8x** |
+| 大型 SFC 类型检查 | 1      | vue-tsc  | 2.83s          | 426.0ms | 424.1ms  | **6.7x**  |
 
 类型检查速度比比较 Vize 与 vue-tsc，即 Vue 项目当前实际使用的类型检查器。vue-tsc 运行 JavaScript 版 TypeScript 编译器，而 Vize 运行原生 tsgo，因此该比值涵盖整条工具链，而非仅 Vue 层；完整快照中按引擎类别分组的表格会在同一引擎内部排名，用于单独衡量 Vue 层。每次计时都通过诊断工作验证，但不同工具的诊断覆盖范围并不相同。这些比值不代表准确性相同，也不代表相对于旧版 Vize 的性能提升。未通过验证的比较工具不发布耗时或排名。
 
@@ -275,22 +271,22 @@ README 与所有语言页面均由同一个已提交的产物生成。文件数�
 
 | 运行环境                                 | 测量时间                 | 测量次数 | 预热次数 |
 | ---------------------------------------- | ------------------------ | -------- | -------- |
-| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-06T14:14:44.313Z | 5        | 1        |
+| `blacksmith-32vcpu-ubuntu-2404` (32 CPU) | 2026-12-07T11:12:50.137Z | 5        | 1        |
 
-[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47658407031) · [6e3d8d46bf0e](https://github.com/ubugeeei-prod/vize/commit/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
+[Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47804899213) · [f69a5d5a14e2](https://github.com/ubugeeei-prod/vize/commit/f69a5d5a14e232e424ed53f7dfe470403a3ccbda) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/tool-benchmark-latest.json)
 
-文件数: **1,000**.
+文件数: **5,000**.
 
 |                                                  | @vitejs/plugin-vue | @vizejs/vite-plugin | 速度比   |
 | ------------------------------------------------ | ------------------ | ------------------- | -------- |
-| Vite 构建                                        | 1.31s              | 477.8ms             | **2.7x** |
-| Vite dev：服务器启动                             | 115.6ms            | 109.6ms             | 1.1x     |
-| Vite dev：首次加载（client）                     | 909.2ms            | 480.6ms             | 1.9x     |
-| Vite dev：首次加载（ssr）                        | 632.1ms            | 317.3ms             | 2.0x     |
-| Vite dev：组件编辑的热更新钩子                   | 6.3ms              | 22.3ms              | 0.28x    |
-| Vite dev：组件编辑后重新提供（client + ssr）     | 3.9ms              | 2.6ms               | 1.5x     |
-| Vite dev：共享类型编辑的热更新钩子               | 3.6ms              | 26.4ms              | 0.14x    |
-| Vite dev：共享类型编辑后重新提供（client + ssr） | 1.01s              | 441.2ms             | 2.3x     |
+| Vite 构建                                        | 6.79s              | 3.16s               | **2.1x** |
+| Vite dev：服务器启动                             | 98.9ms             | 110.8ms             | 0.89x    |
+| Vite dev：首次加载（client）                     | 893.4ms            | 466.4ms             | 1.9x     |
+| Vite dev：首次加载（ssr）                        | 609.6ms            | 317.7ms             | 1.9x     |
+| Vite dev：组件编辑的热更新钩子                   | 6.3ms              | 24.3ms              | 0.26x    |
+| Vite dev：组件编辑后重新提供（client + ssr）     | 4.1ms              | 2.4ms               | 1.7x     |
+| Vite dev：共享类型编辑的热更新钩子               | 3.5ms              | 25.5ms              | 0.14x    |
+| Vite dev：共享类型编辑后重新提供（client + ssr） | 997.6ms            | 447.2ms             | 2.2x     |
 
 [完整方法与验证结果](./performance-blacksmith.md)
 

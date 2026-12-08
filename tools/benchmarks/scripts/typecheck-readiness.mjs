@@ -146,9 +146,25 @@ export function gateTypecheckVariants(variants, checkDir, prepareProject, onReje
 
 export const OPTIONAL_TYPECHECK_VARIANTS = new Set(["golar-typecheck", "golar-default"]);
 
+/** The did-not-finish record behind an error, through gate and measurement wrappers. */
+export function didNotFinishOf(error) {
+  for (let current = error; current; current = current.cause)
+    if (current.didNotFinish) return current.didNotFinish;
+  return null;
+}
+
 export function recordTypecheckRejection(rejected, variant, error, phase) {
-  if (!OPTIONAL_TYPECHECK_VARIANTS.has(variant.id)) {
+  // Any lane may run out of memory or time on a large corpus; that is a
+  // published result. Any other failure rejects only the optional lanes.
+  const unfinished = didNotFinishOf(error);
+  if (!unfinished && !OPTIONAL_TYPECHECK_VARIANTS.has(variant.id)) {
     throw new Error(`${variant.id}: ${error.message}`, { cause: error });
   }
-  rejected.push({ id: variant.id, label: variant.label, phase, reason: error.message });
+  rejected.push({
+    id: variant.id,
+    label: variant.label,
+    phase,
+    reason: error.message,
+    ...(unfinished ? { didNotFinish: unfinished } : {}),
+  });
 }

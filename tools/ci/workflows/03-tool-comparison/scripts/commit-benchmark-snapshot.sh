@@ -11,7 +11,8 @@ git add README.md tools/benchmarks/results/tool-benchmark-latest.json \
   docs/content/benchmarks.md docs/content/{ja,zh-CN,fr,pt-BR}/benchmarks.md \
   docs/content/index.md docs/content/{ja,zh-CN,fr,pt-BR}/index.md \
   tools/benchmarks/results/portable-public-{linux,darwin,win32}.json \
-  tools/benchmarks/results/portable-public-{linux,darwin,win32}/package-lock.json
+  tools/benchmarks/results/portable-public-{linux,darwin,win32}/package-lock.json \
+  docs/public/benchmarks
 if git diff --cached --quiet; then
   echo "No benchmark snapshot changes to commit."
 else

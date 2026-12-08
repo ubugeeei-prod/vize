@@ -1,0 +1,30 @@
+/* Generated benchmark charts ship as light and dark images; show the one for the active theme. */
+.benchmark-chart {
+  margin: 2rem 0;
+  max-width: 720px;
+}
+
+.benchmark-chart img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.benchmark-chart .benchmark-chart-dark,
+[data-theme="dark"] .benchmark-chart .benchmark-chart-light {
+  display: none;
+}
+
+[data-theme="dark"] .benchmark-chart .benchmark-chart-dark {
+  display: block;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .benchmark-chart .benchmark-chart-light {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]) .benchmark-chart .benchmark-chart-dark {
+    display: block;
+  }
+}

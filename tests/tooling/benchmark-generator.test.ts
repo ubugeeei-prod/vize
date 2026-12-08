@@ -9,6 +9,11 @@ import { resolveViteConfigExport } from "../../crates/vize_carton/src/config/loa
 
 import { prepareTypecheckDir } from "../../tools/benchmarks/scripts/compare-tools-typecheck.mjs";
 import { generateCorpus, SFC_TEMPLATES } from "../../tools/benchmarks/scripts/generate.mjs";
+import {
+  CLASS_STYLE_TEMPLATE_INDEX,
+  corpusSizeForTypecheck,
+  typecheckCorpusFiles,
+} from "../../tools/benchmarks/scripts/typecheck-corpus.ts";
 
 function withTempDir(fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vize-bench-generator-"));
@@ -233,8 +238,20 @@ test("timed typecheck directories carry the generated Vue policy and preserve th
       );
     const tsconfig = JSON.parse(fs.readFileSync(path.join(output, "tsconfig.json"), "utf8"));
     assert.equal(path.resolve(output, tsconfig.extends), path.join(inputDir, "tsconfig.json"));
-    assert.deepEqual(tsconfig.include, files);
-    assert.deepEqual(tsconfig.vueCompilerOptions, { strictTemplates: true });
+    // A glob, not a file list (TypeScript 5 turns a 15,000-entry list into one
+    // oversized pattern); the directory holds exactly the selected SFCs.
+    assert.deepEqual(tsconfig.include, ["./*.vue"]);
+    assert.deepEqual(
+      fs
+        .readdirSync(output)
+        .filter((name) => name.endsWith(".vue"))
+        .sort(),
+      files,
+    );
+    assert.deepEqual(tsconfig.vueCompilerOptions, {
+      strictTemplates: true,
+      dataAttributes: ["data-*"],
+    });
     const { default: source } = await import(
       pathToFileURL(path.join(output, "vite.config.mjs")).href
     );
@@ -243,5 +260,31 @@ test("timed typecheck directories carry the generated Vue policy and preserve th
     assert.equal(configured.linter.preset, "ecosystem");
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the type-check corpus keeps every template except the undecorated class", () => {
+  assert.ok(SFC_TEMPLATES[CLASS_STYLE_TEMPLATE_INDEX]?.includes("export default class "));
+  assert.equal(
+    SFC_TEMPLATES.filter((template) => template.includes("export default class ")).length,
+    1,
+  );
+  const files = Array.from(
+    { length: SFC_TEMPLATES.length * 3 },
+    (_, index) => `Component${String(index).padStart(4, "0")}.vue`,
+  );
+  const selected = typecheckCorpusFiles(files, files.length);
+  assert.equal(selected.length, (SFC_TEMPLATES.length - 1) * 3);
+  for (const file of selected)
+    assert.notEqual(Number(file.slice(9, 13)) % SFC_TEMPLATES.length, CLASS_STYLE_TEMPLATE_INDEX);
+  assert.deepEqual(typecheckCorpusFiles(files, 4), files.slice(0, 4));
+  for (const count of [9, 10, 500, 15_000]) {
+    const size = corpusSizeForTypecheck(count);
+    const corpus = Array.from(
+      { length: size },
+      (_, index) => `Component${String(index).padStart(4, "0")}.vue`,
+    );
+    assert.equal(typecheckCorpusFiles(corpus).length, count);
+    assert.equal(typecheckCorpusFiles(corpus.slice(0, -1)).length, count - 1);
   }
 });

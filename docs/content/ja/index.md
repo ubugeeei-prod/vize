@@ -24,7 +24,7 @@ hero:
       text: "ベンチマーク"
       link: /ja/benchmarks.md
     - theme: alt
-      text: "Linux・15,000 SFC・1T: 5.1× 高速（比較: @vue/compiler-sfc (1T)）"
+      text: "Linux・15,000 SFC・1T: 4.8× 高速（比較: @vue/compiler-sfc (1T)）"
       link: /ja/benchmarks.md#sfc-compile
     # benchmark:hero:end
 features:

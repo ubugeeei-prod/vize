@@ -43,7 +43,7 @@ test("all public type-check rows name and time vue-tsc, the incumbent readers ru
           .find((row) => row[0] === rowLabels[index]);
         assert.ok(row, `${locale}/${page}: missing ${id}`);
         assert.equal(row[2], "vue-tsc");
-        assert.equal(row[1], String(surface.files));
+        assert.equal(row[1], surface.files.toLocaleString("en-US"));
         const baseline = surface.variants.find((v: { id: string }) => v.id === "vue-tsc");
         const max = surface.variants.find((v: { id: string }) => v.id === surface.vizeMaxId);
         assert.equal(

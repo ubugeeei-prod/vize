@@ -192,6 +192,29 @@ void test("the Vize mapper is installed as its published files, never into a lin
     );
   }
 
+  // Vue's mapper reads the project's Vue options from its entry, not the tsconfig.
+  write(
+    join(project, "tsconfig.json"),
+    JSON.stringify({
+      vueCompilerOptions: { strictTemplates: true, dataAttributes: ["data-*"] },
+    }),
+  );
+  prepareMapperPackages(project, hosts);
+  assert.deepEqual(
+    JSON.parse(readFileSync(join(project, "tsconfig.vue-mapper.json"), "utf8")).contentMappers,
+    [
+      {
+        package: "@vue/content-mapper",
+        extensions: [".vue"],
+        options: { dataAttributes: ["data-*"] },
+      },
+    ],
+  );
+  assert.deepEqual(
+    JSON.parse(readFileSync(join(project, "tsconfig.vize-mapper.json"), "utf8")).contentMappers,
+    [{ package: "vize", extensions: [".vue"] }],
+  );
+
   rmSync(join(cli, "dist"), { recursive: true });
   assert.throws(() => prepareMapperPackages(join(root, "unbuilt"), hosts), /vize is not built/u);
   assert.throws(() => resolveMapperHosts(join(root, "no-hosts"), cli), /not found/u);

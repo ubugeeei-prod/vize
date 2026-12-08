@@ -61,9 +61,19 @@ workloads and conditions; the [support status](https://vizejs.dev/stability) des
 
 ## Benchmarks
 
-SFC compile (15,000 files): **5.1× faster**; Lint (15,000 files): **15.5× faster**; Format (15,000 files): **35.9× faster**; Vite build (1,000 files): **2.7× faster**. Synthetic Linux workloads, source build at [6e3d8d46bf0e](https://github.com/ubugeeei-prod/vize/commit/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6) (2026-12-06). Compiler, lint and format use the recorded single-thread configurations. Lint compares ESLint Vue recommended (API) with Vize ecosystem (CLI); rule sets and startup boundaries differ. Build rows retain the recorded configuration; Vite precompiles one full batch.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/public/benchmarks/overview-en-dark.svg" />
+  <img src="./docs/public/benchmarks/overview-en-light.svg" alt="Vize vs. existing tools" width="720" />
+</picture>
 
-Slower in this run: Vite dev: component edit, hot-update hooks, Vite dev: shared type edit, hot-update hooks.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/public/benchmarks/typecheck-en-dark.svg" />
+  <img src="./docs/public/benchmarks/typecheck-en-light.svg" alt="Type check · 15,000 SFCs" width="720" />
+</picture>
+
+SFC compile (15,000 files): **4.8× faster** on one thread each, **16.3× faster** on all 32 cores; Lint (15,000 files): **15.3× faster** on one thread each, **57.3× faster** on all 32 cores; Format (15,000 files): **35.4× faster** on one thread each, **130.2× faster** on all 32 cores; Vite build (5,000 files): **2.1× faster**. Type check (15,000 files) with `tsrs --fast` + Vize Content Mapper: **139.8× faster** than vue-tsc and **42.5× faster** than the same `tsrs --fast` with `@vue/content-mapper`. Synthetic Linux workloads, source build at [f69a5d5a14e2](https://github.com/ubugeeei-prod/vize/commit/f69a5d5a14e232e424ed53f7dfe470403a3ccbda) (2026-12-07). Compiler, lint and format compare one thread each and each tool's parallel mode (Prettier has none). Lint compares ESLint Vue recommended (API) with Vize ecosystem (CLI); rule sets and startup boundaries differ. Build rows retain the recorded configuration; Vite precompiles one full batch.
+
+Slower in this run: Vite dev: server start, Vite dev: component edit, hot-update hooks, Vite dev: shared type edit, hot-update hooks.
 
 [Full benchmarks](https://vizejs.dev/benchmarks): every row, dev-server edits, public npm results on Linux/macOS/Windows, and reproducible methodology. Type-check speedup ratios are withheld when diagnostics differ; results depend on the workload.
 
@@ -155,22 +165,24 @@ Details are in the [type checking guide](https://vizejs.dev/guide/type-checking)
 
 <!-- benchmark:native-checking:start -->
 
-Type checking on the same **500 generated Vue SFCs**, with strict templates. Median of 5 measured runs on blacksmith-32vcpu-ubuntu-2404, recorded 2026-12-06:
+With `tsrs --fast`, Vize's Content Mapper checks **15,000 generated Vue SFCs** with strict templates in **1.86s**: **139.8× faster than vue-tsc** and **42.5× faster than the same `tsrs --fast` with `@vue/content-mapper`**. Median of 5 measured runs on blacksmith-32vcpu-ubuntu-2404, recorded 2026-12-07:
 
-| Command / mapper            | Elapsed p50 | Diagnostics |
-| --------------------------- | ----------- | ----------- |
-| vue-tsc                     | 7.70s       | 450         |
-| Vize check (max)            | 507.8ms     | 0           |
-| tsgo + Vize mapper          | 258.4ms     | 0           |
-| tsgo + Vue mapper           | 2.90s       | 450         |
-| tsrs + Vize mapper          | 225.3ms     | 0           |
-| tsrs + Vize mapper (--fast) | 223.7ms     | 0           |
-| tsrs + Vue mapper           | 2.79s       | 450         |
-| tsrs + Vue mapper (--fast)  | 2.70s       | 450         |
+| Command / mapper                      | Elapsed p50 | Diagnostics |
+| ------------------------------------- | ----------- | ----------- |
+| **tsrs --fast + Vize Content Mapper** | **1.86s**   | 0           |
+| tsrs + Vize Content Mapper            | 1.83s       | 0           |
+| tsgo + Vize Content Mapper            | 2.52s       | 0           |
+| vize check                            | 7.26s       | 0           |
+| tsrs --fast + @vue/content-mapper     | 78.90s      | 0           |
+| tsrs + @vue/content-mapper            | 81.01s      | 0           |
+| tsgo + @vue/content-mapper            | 87.21s      | 0           |
+| Golar                                 | 48.13s      | 0           |
+| verter                                | 183.24s     | 0           |
+| vue-tsc                               | 259.76s     | 0           |
 
-Diagnostic sets differ across mappers, so these timings do not establish a speed ranking. Every row must detect planted script and template errors before timing. Commands retain their recorded worker policies.
+Every row reports the same 0 diagnostics with the same exit status, so the timings compare the same checked work. Every row must detect planted script and template errors before timing. Commands retain their recorded worker policies. vue-tsc exhausts Node's default heap on this corpus, so every Node process in the type-check job ran with `NODE_OPTIONS=--max-old-space-size=65536`; native checkers are unaffected.
 
-[All worker settings, CPU, memory and conditions](https://vizejs.dev/benchmarks) · [Exact source and dependency locks](https://github.com/ubugeeei-prod/vize/tree/6e3d8d46bf0ea754bdca725b06b12c4be942c9d6/tools/benchmarks) · [Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47658407031).
+[All worker settings, CPU, memory and conditions](https://vizejs.dev/benchmarks) · [Exact source and dependency locks](https://github.com/ubugeeei-prod/vize/tree/f69a5d5a14e232e424ed53f7dfe470403a3ccbda/tools/benchmarks) · [Actions](https://github.com/ubugeeei-prod/vize/actions/runs/47804899213).
 
 <!-- benchmark:native-checking:end -->
 
