@@ -1,5 +1,5 @@
-export const coreSource = "5975bf2f147a2357949c0b647833e91bb8a94c79";
-export const coreTree = "f230dd6e228d5be67db47f4727d0b2a07f24635b";
+export const coreSource = "9be6a3ad43bc82c633991f7c7009db23478af1a8";
+export const coreTree = "f8ab6274af26191c9a51ec916012c9557d544e44";
 // This product child already owns all seven enforced helper registrations.
 export const registryBaseSource = coreSource;
 export const nodeVersion = "v24.14.0";
@@ -12,9 +12,9 @@ export const project = "/tmp/vize-upstream-result-reference-project-20261203-03"
 export const referencePhysicalProject =
   "/private/tmp/vize-upstream-result-reference-project-20261203-03";
 export const locks = {
-  "Cargo.lock": "9e55515bd57adefa23e1aa76e32eef28385ec11e45d45a63797151cb1c3bdf3c",
+  "Cargo.lock": "90edd344ec05e324d93956e41bbbad93338ed3e55a06263d8ecd40885a4cdb4d",
   "crates/vize_incremental/providers/graph/Cargo.lock":
-    "95c2fc73edd3c6d95f6620e5d2ca48949ab3404c6015956940dbeafff6d69dad",
+    "d703c8b8485f7b310095187a628b84260f82fec651a4d5177003e6a9553ec176",
   "editors/zed/Cargo.lock": "8784f940e1f58e82e76e82efb46d40b5fcc92bf758a20c1ef1f2d13c1cf6c726",
   "tests/formal/creusot/Cargo.lock":
     "f94b15b96fc013efdac865255d8f35064ba2d5d255e3a010610d8bc5d777a274",
