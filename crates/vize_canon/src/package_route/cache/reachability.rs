@@ -76,7 +76,7 @@ impl PackageRouteResolver {
         let stamps = if state.validation_epoch == 0 {
             stamp_paths(&reachability.inputs)
         } else {
-            stamp_paths_with_cache(&reachability.inputs, &mut state.stamp_snapshots)
+            stamp_paths_with_cache(&reachability.inputs, &mut state.stamp_snapshots, None)
         };
         if state.reachability.len() >= REACHABILITY_CACHE_CAPACITY
             && !state.reachability.contains_key(&key)

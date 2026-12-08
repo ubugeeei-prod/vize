@@ -334,3 +334,31 @@ fn only_settled_regular_disk_reads_carry_an_identity() {
         assert!(super::settled_identity(&metadata, std::time::SystemTime::now()).is_none());
     }
 }
+
+#[test]
+fn listing_proven_missing_paths_stamp_like_a_failed_capture() {
+    let root = tempfile::tempdir().unwrap();
+    let package = root.path().join("pkg");
+    std::fs::create_dir_all(&package).unwrap();
+    std::fs::write(package.join("index.js"), "export {};\n").unwrap();
+    let mut listings = super::super::PackagePathCache::default();
+    let mut cache = InputStampCache::default();
+    let paths = [
+        package.join("missing.d.ts"),
+        package.join("index.js/index.d.ts"),
+        root.path().join("absent/index.d.ts"),
+        package.join("index.js"),
+    ];
+    let stamps = super::stamp_paths_with_cache(&paths, &mut cache, Some(&mut listings));
+    for (stamp, path) in stamps.iter().zip(&paths) {
+        let captured = InputStamp::capture(path);
+        assert_eq!(stamp, &captured);
+        assert_eq!(cstr_debug(stamp), cstr_debug(&captured));
+    }
+    // Only the existing file reached the filesystem.
+    assert_eq!(cache.captures(), 1);
+}
+
+fn cstr_debug(stamp: &InputStamp) -> vize_carton::String {
+    vize_carton::cstr!("{stamp:?}")
+}

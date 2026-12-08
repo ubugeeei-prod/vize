@@ -55,7 +55,9 @@ fn validation_epoch_reuses_stamp_snapshots_for_shared_route_inputs() {
     let (canonical_paths, stamp_paths, stamp_captures) = resolver.debug_validation_cache_counts();
     assert!(canonical_paths > 0);
     assert!(stamp_paths > 0);
-    assert_eq!(stamp_captures, stamp_paths);
+    // Inputs the directory listings prove missing are stamped without a
+    // capture; the rest are captured once.
+    assert!(stamp_captures > 0 && stamp_captures < stamp_paths);
 
     let _ = resolver.lookup(
         &importer,

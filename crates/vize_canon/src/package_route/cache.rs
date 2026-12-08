@@ -267,7 +267,12 @@ impl PackageRouteResolver {
         let stamps = if state.validation_epoch == 0 {
             stamp_paths(&lookup.invalidation_paths)
         } else {
-            stamp_paths_with_cache(&lookup.invalidation_paths, &mut state.stamp_snapshots)
+            let state = &mut *state;
+            stamp_paths_with_cache(
+                &lookup.invalidation_paths,
+                &mut state.stamp_snapshots,
+                Some(&mut state.canonical_paths),
+            )
         };
         if state.resolutions.len() >= RESOLUTION_CACHE_CAPACITY {
             let oldest = state
