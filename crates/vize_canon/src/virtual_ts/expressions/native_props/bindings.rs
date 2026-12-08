@@ -1,14 +1,17 @@
 //! Discover authored native prop bindings and reserved component keys.
 
 use super::{
-    NativePropBinding, NativePropBindings, NativePropTarget, binds_dom_property, dom_property_key,
+    DynamicComponentKey, NativePropBinding, NativePropBindings, NativePropTarget,
+    binds_dom_property, dom_property_key,
 };
 use vize_carton::is_native_tag;
+use vize_croquis::Croquis;
 use vize_relief::{
     DirectiveNode, ElementNode, ExpressionNode, PropNode, RootNode, TemplateChildNode,
 };
 
 pub(crate) fn collect_native_prop_bindings(
+    summary: &Croquis,
     root: Option<&RootNode<'_>>,
     enabled: bool,
 ) -> NativePropBindings {
@@ -16,37 +19,82 @@ pub(crate) fn collect_native_prop_bindings(
     let Some(root) = root.filter(|_| enabled) else {
         return bindings;
     };
+    let collector = Collector { summary, root };
     for child in &root.children {
-        collect_child_bindings(child, &mut bindings);
+        collector.child(child, &mut bindings);
     }
     bindings
 }
 
-fn collect_child_bindings(child: &TemplateChildNode<'_>, bindings: &mut NativePropBindings) {
-    match child {
-        TemplateChildNode::Element(element) => collect_element_bindings(element, bindings),
-        TemplateChildNode::If(node) => {
-            for branch in &node.branches {
-                for child in &branch.children {
-                    collect_child_bindings(child, bindings);
+struct Collector<'s, 'r> {
+    summary: &'s Croquis,
+    root: &'r RootNode<'r>,
+}
+
+impl Collector<'_, '_> {
+    fn child(&self, child: &TemplateChildNode<'_>, bindings: &mut NativePropBindings) {
+        match child {
+            TemplateChildNode::Element(element) => {
+                collect_element_bindings(self, element, bindings);
+                for child in &element.children {
+                    self.child(child, bindings);
                 }
             }
-        }
-        TemplateChildNode::IfBranch(branch) => {
-            for child in &branch.children {
-                collect_child_bindings(child, bindings);
+            TemplateChildNode::If(node) => {
+                for branch in &node.branches {
+                    for child in &branch.children {
+                        self.child(child, bindings);
+                    }
+                }
             }
-        }
-        TemplateChildNode::For(node) => {
-            for child in &node.children {
-                collect_child_bindings(child, bindings);
+            TemplateChildNode::IfBranch(branch) => {
+                for child in &branch.children {
+                    self.child(child, bindings);
+                }
             }
+            TemplateChildNode::For(node) => {
+                for child in &node.children {
+                    self.child(child, bindings);
+                }
+            }
+            _ => {}
         }
-        _ => {}
+    }
+
+    /// What the reserved `key` of a `<component>` is typed through.
+    ///
+    /// `vue-tsc` reads the key as a prop of whatever `:is` evaluates to: a
+    /// component constructor declares Vue's `key`, while a tag name, a `VNode`
+    /// or a union with either accepts any key. Without a dynamic `:is` (a
+    /// static `is="div"`, or none at all) it checks nothing. `None` leaves the
+    /// key unchecked; a reference names the value the template scope already
+    /// binds for this `:is`.
+    fn dynamic_component_key(&self, element: &ElementNode<'_>) -> Option<DynamicComponentKey> {
+        let start = element.loc.span.start;
+        let usage = vize_croquis::facts::component_usage_slice(self.summary)
+            .iter()
+            .find(|usage| usage.start == start)?;
+        if crate::virtual_ts::scope::is_owned_dynamic_component_alias(Some(self.root), usage) {
+            return Some(DynamicComponentKey {
+                reference: usage.name.clone(),
+                authored: false,
+            });
+        }
+        let root = usage.name.split('.').next().unwrap_or_default().trim();
+        (crate::virtual_ts::scope::is_owned_named_dynamic_component(Some(self.root), usage)
+            && self.summary.bindings.contains(root))
+        .then(|| DynamicComponentKey {
+            reference: usage.name.trim().into(),
+            authored: true,
+        })
     }
 }
 
-fn collect_element_bindings(element: &ElementNode<'_>, bindings: &mut NativePropBindings) {
+fn collect_element_bindings(
+    collector: &Collector<'_, '_>,
+    element: &ElementNode<'_>,
+    bindings: &mut NativePropBindings,
+) {
     if is_native_tag(element.tag) {
         let renders_as_fragment = renders_as_fragment(element);
         for (index, prop) in element.props.iter().enumerate() {
@@ -100,6 +148,14 @@ fn collect_element_bindings(element: &ElementNode<'_>, bindings: &mut NativeProp
             }
         }
     } else {
+        let dynamic = if element.tag == "component" {
+            let Some(key) = collector.dynamic_component_key(element) else {
+                return;
+            };
+            Some(key)
+        } else {
+            None
+        };
         for prop in &element.props {
             let PropNode::Directive(directive) = prop else {
                 continue;
@@ -114,16 +170,15 @@ fn collect_element_bindings(element: &ElementNode<'_>, bindings: &mut NativeProp
                 bindings.insert(
                     (location.span.start, location.span.end),
                     NativePropBinding {
-                        target: NativePropTarget::ComponentKey,
+                        target: NativePropTarget::ComponentKey {
+                            dynamic: dynamic.clone(),
+                        },
                         name_start: argument.loc.span.start,
                         name_end: argument.loc.span.end,
                     },
                 );
             }
         }
-    }
-    for child in &element.children {
-        collect_child_bindings(child, bindings);
     }
 }
 
