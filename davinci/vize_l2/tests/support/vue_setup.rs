@@ -157,7 +157,30 @@ pub fn observe(
 
 #[test]
 fn tracked_corpus_excludes_hydrated_gitlink_contents_and_untracked_files() {
-    let directory = tempfile::tempdir().unwrap();
+    struct Directory(PathBuf);
+    impl Directory {
+        fn new() -> Self {
+            static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+            let root = std::env::temp_dir().join(format!(
+                "vize-setup-corpus-{}-{}",
+                std::process::id(),
+                NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+            ));
+            // Exclusive creation refuses a pre-existing directory or symlink.
+            std::fs::create_dir(&root).unwrap();
+            Self(root)
+        }
+
+        fn path(&self) -> &Path {
+            &self.0
+        }
+    }
+    impl Drop for Directory {
+        fn drop(&mut self) {
+            std::fs::remove_dir_all(&self.0).unwrap();
+        }
+    }
+    let directory = Directory::new();
     let root = directory.path();
     let git = |args: &[&str]| {
         let output = repository_git(root).args(args).output().unwrap();
@@ -186,7 +209,7 @@ fn tracked_corpus_excludes_hydrated_gitlink_contents_and_untracked_files() {
 
     const CONTROL: &str = "VIZE_TEST_CORPUS_FOREIGN_GIT_CONTROL";
     if std::env::var_os(CONTROL).is_none() {
-        let foreign = tempfile::tempdir().unwrap();
+        let foreign = Directory::new();
         let foreign_root = foreign.path();
         assert!(
             repository_git(foreign_root)

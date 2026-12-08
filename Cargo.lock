@@ -4991,7 +4991,6 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
- "tempfile",
  "vize_armature",
  "vize_croquis",
  "vize_l0",
