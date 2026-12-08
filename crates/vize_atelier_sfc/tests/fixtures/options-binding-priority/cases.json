@@ -1,0 +1,1452 @@
+{
+  "vueVersion": "3.5.35",
+  "cases": [
+    {
+      "id": "opaque-local-data-prop-collision",
+      "source": "<script>\nconst state = { value: 2 };\nexport default {\n  props: { value: { type: Number, default: 1 } },\n  data() { const state = JSON.parse('{\"value\":3}'); return state }\n}\n</script>\n<template><p>{{ value }}</p></template>\n",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "3",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-local-noncolliding-prop",
+      "source": "<script>\nconst state = { moduleOnly: 2 };\nexport default {\n  props: { value: { type: Number, default: 1 } },\n  data() { const state = JSON.parse('{\"other\":3}'); return state }\n}\n</script>\n<template><p>{{ value }}</p></template>\n",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "1",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "known-local-data-prop-collision",
+      "source": "<script>\nconst state = { value: 2 };\nexport default {\n  props: { value: { type: Number, default: 1 } },\n  data() { const state = { value: 3 }; return state }\n}\n</script>\n<template><p>{{ value }}</p></template>\n",
+      "nuxtPageMeta": false,
+      "receiver": "$data.value",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "3",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "known-prop-only",
+      "source": "<script>export default { props: { value: { type: Number, default: 1 } } }</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "$props.value",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "1",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-local-setup-data-collision",
+      "source": "<script>\nconst state = { value: 2 };\nexport default {\n  props: { value: { type: Number, default: 1 } },\n  data() { return { value: 3 } }, setup() { const state = JSON.parse('{\"value\":4}'); return state }\n}\n</script>\n<template><p>{{ value }}</p></template>\n",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "4",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "data-opaque-spread",
+      "source": "<script>export default {props:{value:{default:1}}, data(){return {...JSON.parse('{\"value\":3}')}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "3",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "data-partial-known-spread",
+      "source": "<script>export default {props:{value:{default:1}}, data(){return {known:2,...JSON.parse('{\"value\":3}')}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "3",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "setup-opaque-spread",
+      "source": "<script>export default {props:{value:{default:1}}, data(){return {value:3}}, setup(){return {...JSON.parse('{\"value\":4}')}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "4",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "setup-partial-known-spread",
+      "source": "<script>export default {props:{value:{default:1}}, data(){return {value:3}}, setup(){return {known:2,...JSON.parse('{\"value\":4}')}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "4",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "data-computed-key",
+      "source": "<script>export default {props:{value:{default:1}}, data(){return {[JSON.parse('\"value\"')]:3}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "3",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "setup-computed-key",
+      "source": "<script>export default {props:{value:{default:1}}, data(){return {value:3}}, setup(){return {[JSON.parse('\"value\"')]:4}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "4",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "data-noncolliding-spread",
+      "source": "<script>export default {props:{value:{default:1}}, data(){return {...JSON.parse('{\"other\":3}')}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "1",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "data-known-key-with-spread",
+      "source": "<script>export default {props:{value:{default:1}}, data(){return {value:2,...JSON.parse('{\"value\":3}')}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "$data.value",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "3",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "data-known-empty",
+      "source": "<script>export default {props:{value:{default:1}}, data(){return {}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "$props.value",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "1",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "data-no-return",
+      "source": "<script>export default {props:{value:{default:1}}, data(){}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "1",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "data-non-object-return",
+      "source": "<script>export default {props:{value:{default:1}}, data(){return 0}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "1",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "data-unread-call",
+      "source": "<script>export default {props:{value:{default:1}}, data:()=>JSON.parse('{\"value\":3}')}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "3",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "data-conditional-earlier-return",
+      "source": "<script>export default {props:{value:{default:1}}, data(){if(JSON.parse('true'))return JSON.parse('{\"value\":3}');return {}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "3",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "setup-conditional-earlier-return",
+      "source": "<script>export default {props:{value:{default:1}}, data(){return {value:3}}, setup(){if(JSON.parse('true'))return JSON.parse('{\"value\":4}');return {}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "4",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "options-unobserved-data",
+      "source": "<script>export default {props:{value:{default:1}}, ...{data(){return {value:3}}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "3",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "outer-prototype-data",
+      "source": "<script>export default {__proto__:{data(){return {value:3}}},props:{value:{default:1}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "1",
+            "props": {},
+            "children": []
+          }
+        ]
+      },
+      "childVueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "3",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "duplicate-data-known-first",
+      "source": "<script>export default {props:{value:{default:1}},data(){return {value:2}},data(){return {other:3}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "1",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "duplicate-setup-known-first",
+      "source": "<script>export default {props:{value:{default:1}},data(){return {value:3}},setup(){return {other:2}},setup(){return {value:4}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "4",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "last-opaque-module-alias",
+      "source": "<script>var state={value:2};var state=JSON.parse('{\"other\":3}');export default {props:{value:{default:1}},data(){return state}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "1",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "unresolved-earlier-empty-fallback",
+      "source": "<script>const opaque=JSON.parse('{\"value\":3}');const known={};export default {props:{value:{default:1}},data(){return opaque;return known}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "3",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "unresolved-earlier-known-fallback",
+      "source": "<script>const opaque=JSON.parse('{\"other\":3}');const known={value:2};export default {props:{value:{default:1}},data(){return opaque;return known}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "1",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "known-mixin-data-with-unproven-own-return",
+      "source": "<script>const opaque=JSON.parse('{\"other\":3}');const known={value:2};export default {props:{value:{default:1}},data(){return opaque;return known},mixins:[{data(){return {mixin:4}}}]}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "1",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "unresolved-mixin-data",
+      "source": "<script>function make(){return {data(){return {value:3}}}}const opaque=make();export default {props:{value:{default:1}},mixins:[opaque]}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "3",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "known-setup-with-opaque-data",
+      "source": "<script>export default {props:{value:{default:1}},data(){return JSON.parse('{\"value\":3}')},setup(){return {value:4}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "4",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "no-return-setup-with-known-data",
+      "source": "<script>export default {props:{value:{default:1}},data(){return {value:3}},setup(){}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "3",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "alias-snapshot-known-first",
+      "source": "<script>var Original={props:{value:{default:1}}};const Alias=Original;var Original={data(){return {value:3}}};export default Alias</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "1",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "alias-snapshot-opaque-first",
+      "source": "<script>var Original=JSON.parse('{\"props\":{\"value\":{\"default\":1}}}');const Alias=Original;var Original={data(){return {value:3}}};export default Alias</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "1",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "alias-snapshot-chain",
+      "source": "<script>var Original={props:{value:{default:1}}};const First=Original;const Alias=First;var Original={data(){return {value:3}}};export default Alias</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "1",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "alias-after-redeclaration",
+      "source": "<script>var Original={props:{value:{default:1}}};const Before=Original;var Original={data(){return {value:3}}};const After=Original;export default After</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "3",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "unused-ambiguous-alias-shares-slot",
+      "source": "<script>const Shared={props:{value:{default:1}}};var Other=Shared;var Other=JSON.parse('{}');export default Shared</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "$props.value",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "1",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "unused-ambiguous-component",
+      "source": "<script>var Other={data(){return {other:2}}};var Other=JSON.parse('{}');export default {props:{value:{default:1}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "$props.value",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "1",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "unambiguous-component-alias",
+      "source": "<script>const Shared={props:{value:{default:1}}};const Alias=Shared;export default Alias</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "$props.value",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "1",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "proto-bare-direct",
+      "source": "<script>export default {props:{value:{default:1}},data(){return {__proto__:{prototypeValue:3},known:2}}}</script><template><p>{{ __proto__ }}</p></template>",
+      "nuxtPageMeta": false,
+      "member": "__proto__",
+      "receiver": "_ctx.__proto__",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "proto-bare-named",
+      "source": "<script>export default {props:{value:{default:1}},data(){const state={__proto__:{prototypeValue:3},known:2};return state}}</script><template><p>{{ __proto__ }}</p></template>",
+      "nuxtPageMeta": false,
+      "member": "__proto__",
+      "receiver": "_ctx.__proto__",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "proto-quoted-direct",
+      "source": "<script>export default {props:{value:{default:1}},data(){return {'__proto__':{prototypeValue:3},known:2}}}</script><template><p>{{ __proto__ }}</p></template>",
+      "nuxtPageMeta": false,
+      "member": "__proto__",
+      "receiver": "_ctx.__proto__",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "proto-quoted-named",
+      "source": "<script>export default {props:{value:{default:1}},data(){const state={'__proto__':{prototypeValue:3},known:2};return state}}</script><template><p>{{ __proto__ }}</p></template>",
+      "nuxtPageMeta": false,
+      "member": "__proto__",
+      "receiver": "_ctx.__proto__",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "proto-shorthand-direct",
+      "source": "<script>const __proto__=7;export default {props:{value:{default:1}},data(){return {__proto__,known:2}}}</script><template><p>{{ __proto__ }}</p></template>",
+      "nuxtPageMeta": false,
+      "member": "__proto__",
+      "receiver": "$data.__proto__",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "7",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "proto-shorthand-named",
+      "source": "<script>const __proto__=7;export default {props:{value:{default:1}},data(){const state={__proto__,known:2};return state}}</script><template><p>{{ __proto__ }}</p></template>",
+      "nuxtPageMeta": false,
+      "member": "__proto__",
+      "receiver": "$data.__proto__",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "7",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "proto-computed-direct",
+      "source": "<script>export default {props:{value:{default:1}},data(){return {['__proto__']:7,known:2}}}</script><template><p>{{ __proto__ }}</p></template>",
+      "nuxtPageMeta": false,
+      "member": "__proto__",
+      "receiver": "_ctx.__proto__",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "7",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "proto-computed-named",
+      "source": "<script>export default {props:{value:{default:1}},data(){const state={['__proto__']:7,known:2};return state}}</script><template><p>{{ __proto__ }}</p></template>",
+      "nuxtPageMeta": false,
+      "member": "__proto__",
+      "receiver": "_ctx.__proto__",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "7",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "proto-getter-direct",
+      "source": "<script>export default {props:{value:{default:1}},data(){return {get __proto__(){return 7},known:2}}}</script><template><p>{{ __proto__ }}</p></template>",
+      "nuxtPageMeta": false,
+      "member": "__proto__",
+      "receiver": "$data.__proto__",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "7",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "proto-getter-named",
+      "source": "<script>export default {props:{value:{default:1}},data(){const state={get __proto__(){return 7},known:2};return state}}</script><template><p>{{ __proto__ }}</p></template>",
+      "nuxtPageMeta": false,
+      "member": "__proto__",
+      "receiver": "$data.__proto__",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "7",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "proto-setter-direct",
+      "source": "<script>export default {props:{value:{default:1}},data(){return {set __proto__(next){},known:2}}}</script><template><p>{{ __proto__ }}</p></template>",
+      "nuxtPageMeta": false,
+      "member": "__proto__",
+      "receiver": "$data.__proto__",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "proto-setter-named",
+      "source": "<script>export default {props:{value:{default:1}},data(){const state={set __proto__(next){},known:2};return state}}</script><template><p>{{ __proto__ }}</p></template>",
+      "nuxtPageMeta": false,
+      "member": "__proto__",
+      "receiver": "$data.__proto__",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "proto-method-direct",
+      "source": "<script>export default {props:{value:{default:1}},data(){return {__proto__(){return 7},known:2}}}</script><template><p>{{ __proto__ }}</p></template>",
+      "nuxtPageMeta": false,
+      "member": "__proto__",
+      "receiver": "$data.__proto__",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "__proto__(){return 7}",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "proto-method-named",
+      "source": "<script>export default {props:{value:{default:1}},data(){const state={__proto__(){return 7},known:2};return state}}</script><template><p>{{ __proto__ }}</p></template>",
+      "nuxtPageMeta": false,
+      "member": "__proto__",
+      "receiver": "$data.__proto__",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "__proto__(){return 7}",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-props-method-collision",
+      "source": "<script>var defs={value:{default:1}};var defs=JSON.parse('{\"value\":{\"default\":1}}');export default {props:defs,methods:{value(){return 2}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "1",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-props-computed-collision",
+      "source": "<script>var defs={value:{default:1}};var defs=JSON.parse('{\"value\":{\"default\":1}}');export default {props:defs,computed:{value(){return 2}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "1",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-props-inject-collision",
+      "source": "<script>var defs={value:{default:1}};var defs=JSON.parse('{\"value\":{\"default\":1}}');export default {props:defs,inject:{value:{from:'injected',default:2}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "1",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-props-noncolliding-computed",
+      "source": "<script>var defs={other:{default:9}};var defs=JSON.parse('{\"other\":{\"default\":9}}');export default {props:defs,computed:{value(){return 2}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "2",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "known-empty-props-lower-receiver",
+      "source": "<script>export default {props:{},computed:{value(){return 2}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "$options.value",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "2",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "missing-props-lower-receiver",
+      "source": "<script>export default {computed:{value(){return 2}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "$options.value",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "2",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "known-prop-upper-receiver",
+      "source": "<script>export default {props:{value:{default:1}},computed:{value(){return 2}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "$props.value",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "1",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-props-known-data-upper",
+      "source": "<script>var defs={value:{default:1}};var defs=JSON.parse('{\"value\":{\"default\":1}}');export default {props:defs,data(){return {value:3}},computed:{value(){return 2}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "$data.value",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "3",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-props-known-setup-upper",
+      "source": "<script>var defs={value:{default:1}};var defs=JSON.parse('{\"value\":{\"default\":1}}');export default {props:defs,data(){return {value:3}},setup(){return {value:4}},computed:{value(){return 2}}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "4",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "props-then-data-uncertainty",
+      "source": "<script>const defs=JSON.parse('{\"value\":{\"default\":1}}');export default {props:defs,data(){return JSON.parse('{\"value\":3}')},mixins:[{props:{value:{default:1}}}]}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "3",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "data-then-props-uncertainty",
+      "source": "<script>const defs=JSON.parse('{\"value\":{\"default\":1}}');export default {props:{value:{default:1}},data(){return JSON.parse('{\"value\":3}')},mixins:[{props:defs}]}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "3",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "setup-dominates-later-props-data",
+      "source": "<script>const defs=JSON.parse('{\"value\":{\"default\":1}}');export default {props:{value:{default:1}},data(){return {value:3}},setup(){return JSON.parse('{\"value\":4}')},mixins:[{props:defs,data(){return JSON.parse('{\"value\":5}')}}]}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "4",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-mixin-own-data",
+      "source": "<script>function make(){return {data(){return {value:9}},setup(){return {value:8}}}}const opaque=make();export default {props:{value:{default:1}},data(){return {value:3}},mixins:[opaque]}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "$data.value",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "3",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-mixin-own-setup",
+      "source": "<script>function make(){return {data(){return {value:9}},setup(){return {value:8}}}}const opaque=make();export default {data(){return {value:3}},setup(){return {value:4}},mixins:[opaque]}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "4",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-mixin-unknown-data-shadows-prop",
+      "source": "<script>function make(){return {data(){return {value:9}},setup(){return {value:8}}}}const opaque=make();export default {props:{value:{default:1}},mixins:[opaque]}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "9",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-mixin-own-opaque-setup",
+      "source": "<script>function make(){return {data(){return {value:9}},setup(){return {value:8}}}}const opaque=make();export default {mixins:[opaque],data(){return {value:3}},setup(){return JSON.parse('{\"value\":4}')}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "4",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-extends-own-data",
+      "source": "<script>function make(){return {data(){return {value:9}},setup(){return {value:8}}}}const opaque=make();export default {props:{value:{default:1}},data(){return {value:3}},extends:opaque}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "$data.value",
+      "fullRenderParameters": true,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "3",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-extends-own-setup",
+      "source": "<script>function make(){return {data(){return {value:9}},setup(){return {value:8}}}}const opaque=make();export default {data(){return {value:3}},setup(){return {value:4}},extends:opaque}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "4",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-extends-unknown-data-shadows-prop",
+      "source": "<script>function make(){return {data(){return {value:9}},setup(){return {value:8}}}}const opaque=make();export default {props:{value:{default:1}},extends:opaque}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "9",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "opaque-extends-own-opaque-setup",
+      "source": "<script>function make(){return {data(){return {value:9}},setup(){return {value:8}}}}const opaque=make();export default {extends:opaque,data(){return {value:3}},setup(){return JSON.parse('{\"value\":4}')}}</script><template><p>{{ value }}</p></template>",
+      "nuxtPageMeta": false,
+      "receiver": "_ctx.value",
+      "fullRenderParameters": false,
+      "vueTree": {
+        "tag": "root",
+        "text": null,
+        "props": {},
+        "children": [
+          {
+            "tag": "p",
+            "text": "4",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    }
+  ]
+}
