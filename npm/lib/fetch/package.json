@@ -1,6 +1,6 @@
 {
   "name": "@vizejs/lib-fetch",
-  "version": "0.474.0",
+  "version": "0.862.0",
   "description": "Abortable Web HTTP clients and scoped Vue request state",
   "license": "MIT",
   "repository": {
