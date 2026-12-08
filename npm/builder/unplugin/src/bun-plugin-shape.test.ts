@@ -6,7 +6,7 @@ import { bunHotReloadCode } from "./bun-hot-reload.ts";
 import { normalizeOptions } from "./unplugin.ts";
 import { resolveFixturePath } from "./test/helpers.ts";
 
-void test("Bun bundler filters admit every id the shared hooks claim", (t) => {
+void test("Bun bundler filters admit every id the shared hooks claim", () => {
   for (const id of [
     "/p/App.vue",
     "/p/App.vue?vue&type=style&index=0&lang.css",
