@@ -23,7 +23,6 @@ use crate::virtual_code::BlockType;
 const TEMPLATE_SCOPE: &str = "(function __template() {\n";
 
 #[cfg(test)]
-#[path = "style_bind_tests.rs"]
 mod tests;
 
 pub(crate) struct StyleBindProjection {
