@@ -112,7 +112,13 @@ impl<'o, 'a> ElementView<'o, 'a> {
             Some(TagKindInfo::Component) => TagAnalysisKind::Component,
             Some(TagKindInfo::Slot) => TagAnalysisKind::Slot,
             Some(TagKindInfo::Template) => TagAnalysisKind::Template,
-            Some(TagKindInfo::AmbiguousVerbatim) => {
+            Some(
+                TagKindInfo::AmbiguousVerbatim
+                | TagKindInfo::DiagnosticAmbiguousElement
+                | TagKindInfo::DiagnosticAmbiguousComponent
+                | TagKindInfo::DiagnosticAmbiguousSlot
+                | TagKindInfo::DiagnosticAmbiguousTemplate,
+            ) => {
                 return Err(TagAnalysisRefusal::AmbiguousVerbatim);
             }
             Some(TagKindInfo::InheritedTemplate) => {

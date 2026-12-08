@@ -1,0 +1,10 @@
+<template>
+  <div text="60" />
+</template>
+
+<route lang="yaml">
+meta:
+  layout: settings
+  stageTransition:
+    name: slide
+</route>

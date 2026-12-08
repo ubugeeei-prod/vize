@@ -29869,6 +29869,43 @@
       }
     },
     {
+      "id": "linter/valid-v-for-slot-fallback",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "valid-v-for-slot-fallback",
+        "files": [
+          {
+            "path": "README.md",
+            "role": "reported-input-and-provider-rule-identity-contract",
+            "sha256": "3d36190b84b0fde12ef5ce53596894a6fcaeb471b7c5ef38e32e1b22a7a84996"
+          },
+          {
+            "path": "SlotFallback.vue.txt",
+            "role": "reported-input-and-provider-rule-identity-contract",
+            "sha256": "fb6abfe33b3632e25c47b5cbd0d4d7ecd23135e28b3b20a9196f56adb38c39b8"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/vize-script-suppressions-11150",
       "state": "active",
       "targets": [

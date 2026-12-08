@@ -5,6 +5,11 @@ use crate::markup::{ComponentParse, ComponentSourceError, parse_component};
 use vize_l0::{Allocator, SourceBlock};
 
 mod child;
+mod diagnostics;
+pub use diagnostics::{
+    DiagnosticComponent, DiagnosticComponentView, DiagnosticElementRefusal, DiagnosticTagKind,
+    DiagnosticTemplateComponent,
+};
 mod element;
 mod interpolation;
 mod operand;
@@ -91,6 +96,24 @@ impl<'a> OwnedComponent<'a> {
                 block.source(),
             )?,
         })
+    }
+    fn parse_diagnostics_in(
+        allocator: &'a Allocator,
+        block: SourceBlock<'a>,
+    ) -> Result<(Self, vize_l0::Vec<'a, crate::markup::SurfaceError>), ComponentSourceError> {
+        let (component, diagnostics) =
+            crate::framework::vue::version::v3::surface::parse_component_with_diagnostics(
+                allocator,
+                block.source(),
+            )?;
+        Ok((
+            Self {
+                allocator,
+                block,
+                component,
+            },
+            diagnostics,
+        ))
     }
     #[must_use]
     pub fn allocator(&self) -> &'a Allocator {

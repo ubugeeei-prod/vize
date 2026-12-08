@@ -2051,6 +2051,246 @@
       ]
     },
     {
+      "id": "formatter/sfc/custom-block-crlf-body",
+      "state": "active",
+      "targets": [
+        "fmt"
+      ],
+      "inputs": {
+        "root": "sfc-custom-block-crlf-body",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "sha256": "9a267d01a43358e0965de9f4896f511918cf2f7c108d24a8833576f42cbc1f2c",
+            "role": "entry",
+            "kind": "vue",
+            "runtimeFileName": "App.vue"
+          }
+        ],
+        "config": []
+      },
+      "provenance": {
+        "commits": [
+          {
+            "sha": "a77893eab692fdb0f45c0c9ce99e883538f1f5b9",
+            "role": "pre-fix-base",
+            "paths": [
+              "crates/vize_glyph/src/formatter/block_indent.rs",
+              "crates/vize_glyph/src/formatter/custom_block.rs"
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "kind": "repository-authored-regression",
+            "path": "crates/vize_glyph/tests/custom_block_opaque_body.rs",
+            "symbol": "crlf_custom_block_payload_keeps_its_terminators"
+          }
+        ]
+      },
+      "witnesses": [
+        {
+          "path": "crates/vize_glyph/tests/custom_block_opaque_body.rs",
+          "symbol": "crlf_custom_block_payload_keeps_its_terminators",
+          "executor": "rust-test",
+          "asserts": [
+            "full-output-bytes",
+            "FormatResult.changed",
+            "3-pass-idempotence"
+          ],
+          "limitations": [
+            "The CLI input covers the default LF layout over a CRLF file; CRLF and auto layouts stay in the Rust witness file."
+          ]
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "custom-blocks"
+            ],
+            "selector": "A CRLF YAML route block from airi formatted with --no-config."
+          }
+        ]
+      },
+      "adapters": {
+        "legacy": "formatter-cli-v1",
+        "native": null,
+        "reasons": {
+          "legacy": "Source-built formatter CLI compares complete output and a three-pass fixed point.",
+          "native": "No verified native formatter adapter; unsupported is nonpass."
+        }
+      },
+      "expectations": {
+        "legacy": {
+          "state": "pending",
+          "artifacts": [
+            {
+              "path": "sfc-custom-block-crlf-body/reference.expected.txt",
+              "sha256": "a7e7221dd372e1da85a916921d01b40160048416e69c683fabaea0a65470955f",
+              "role": "repository-authored-regression-reference",
+              "provenance": {
+                "path": "crates/vize_glyph/tests/custom_block_opaque_body.rs",
+                "symbol": "crlf_custom_block_payload_keeps_its_terminators",
+                "assertion": "The custom block payload keeps its CRLF terminators while the layout ends its own lines with LF."
+              },
+              "mediaType": "text/x-vue",
+              "runtimeFileName": "App.vue"
+            }
+          ],
+          "contract": "formatter-byte-output-v1",
+          "fields": [
+            "reference-full-output-bytes",
+            "candidate-cli-output-bytes",
+            "3-pass-idempotence"
+          ],
+          "missingFields": [
+            "structured-FormatResult.changed is not compared by the CLI adapter"
+          ],
+          "referenceState": "independently-authored-complete-output; Real Project Matrix run 47879258327 parse-preservation violations minimized"
+        }
+      },
+      "comparison": {
+        "contract": "formatter-byte-output-v1",
+        "requiredFacets": [
+          "full-output-bytes",
+          "idempotence"
+        ],
+        "transportMappings": []
+      },
+      "scenarios": [
+        {
+          "id": "initial",
+          "inputRef": "App.vue",
+          "operations": []
+        }
+      ]
+    },
+    {
+      "id": "formatter/sfc/custom-block-opaque-body",
+      "state": "active",
+      "targets": [
+        "fmt"
+      ],
+      "inputs": {
+        "root": "sfc-custom-block-opaque-body",
+        "files": [
+          {
+            "path": "App.vue.txt",
+            "sha256": "3a50983e9415cd2fda48ed895265c30ff5c96347dfeff9dbd399511ffb14f4e3",
+            "role": "entry",
+            "kind": "vue",
+            "runtimeFileName": "App.vue"
+          }
+        ],
+        "config": []
+      },
+      "provenance": {
+        "commits": [
+          {
+            "sha": "a77893eab692fdb0f45c0c9ce99e883538f1f5b9",
+            "role": "pre-fix-base",
+            "paths": [
+              "crates/vize_glyph/src/formatter/block_indent.rs",
+              "crates/vize_glyph/src/formatter/custom_block.rs"
+            ]
+          }
+        ],
+        "sources": [
+          {
+            "kind": "repository-authored-regression",
+            "path": "crates/vize_glyph/tests/custom_block_opaque_body.rs",
+            "symbol": "indented_custom_block_payloads_keep_every_line"
+          }
+        ]
+      },
+      "witnesses": [
+        {
+          "path": "crates/vize_glyph/tests/custom_block_opaque_body.rs",
+          "symbol": "indented_custom_block_payloads_keep_every_line",
+          "executor": "rust-test",
+          "asserts": [
+            "full-output-bytes",
+            "FormatResult.changed",
+            "3-pass-idempotence"
+          ],
+          "limitations": [
+            "The fixture covers the default preset with LF input; the Prettier preset stays in the Rust witness file."
+          ]
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "custom-blocks"
+            ],
+            "selector": "Indented Markdown, JSON and Markdown-code custom block bodies from naive-ui and vuetify formatted with --no-config."
+          }
+        ]
+      },
+      "adapters": {
+        "legacy": "formatter-cli-v1",
+        "native": null,
+        "reasons": {
+          "legacy": "Source-built formatter CLI compares complete output and a three-pass fixed point.",
+          "native": "No verified native formatter adapter; unsupported is nonpass."
+        }
+      },
+      "expectations": {
+        "legacy": {
+          "state": "pending",
+          "artifacts": [
+            {
+              "path": "sfc-custom-block-opaque-body/reference.expected.txt",
+              "sha256": "55d4535870dc4659d7869bb901498ff893e71361313c13f118e0defcfd2ef00e",
+              "role": "repository-authored-regression-reference",
+              "provenance": {
+                "path": "crates/vize_glyph/tests/custom_block_opaque_body.rs",
+                "symbol": "indented_custom_block_payloads_keep_every_line",
+                "assertion": "Every custom block body line keeps its indentation; only blank edge lines and the closing tag's indentation move."
+              },
+              "mediaType": "text/x-vue",
+              "runtimeFileName": "App.vue"
+            }
+          ],
+          "contract": "formatter-byte-output-v1",
+          "fields": [
+            "reference-full-output-bytes",
+            "candidate-cli-output-bytes",
+            "3-pass-idempotence"
+          ],
+          "missingFields": [
+            "structured-FormatResult.changed is not compared by the CLI adapter"
+          ],
+          "referenceState": "independently-authored-complete-output; Real Project Matrix run 47879258327 parse-preservation violations minimized"
+        }
+      },
+      "comparison": {
+        "contract": "formatter-byte-output-v1",
+        "requiredFacets": [
+          "full-output-bytes",
+          "idempotence"
+        ],
+        "transportMappings": []
+      },
+      "scenarios": [
+        {
+          "id": "initial",
+          "inputRef": "App.vue",
+          "operations": []
+        }
+      ]
+    },
+    {
       "id": "formatter/sfc/directive-expression-indent-width",
       "state": "active",
       "targets": [
@@ -3067,12 +3307,12 @@
           "artifacts": [
             {
               "path": "sfc-kept-body-shared-indent/reference.expected.txt",
-              "sha256": "6929b0bb3726eb076ffa960a17479ba193eb98dec937cbdd94d84510da94a2dd",
+              "sha256": "db2b480d4a273a85dea65437082403f23c13cf34607502f68c51b1efa9f955d7",
               "role": "repository-authored-regression-reference",
               "provenance": {
                 "path": "crates/vize_glyph/tests/kept_block_indentation.rs",
                 "symbol": "kept_bodies_keep_their_relative_indentation",
-                "assertion": "A kept body is rebased by the indentation its lines share; every line keeps its position relative to the others."
+                "assertion": "A kept script or style body is rebased by the indentation its lines share; a custom block body keeps every line as written."
               },
               "mediaType": "text/x-vue",
               "runtimeFileName": "App.vue"

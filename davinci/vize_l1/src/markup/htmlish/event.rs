@@ -103,6 +103,14 @@ impl Event {
         TagKindInfo::from_aux(self.aux)
     }
 
+    pub(crate) fn diagnostic_tag_facts(&self) -> Option<TagKindInfo> {
+        debug_assert!(matches!(
+            self.kind,
+            EventKind::OpenTagEnd | EventKind::SelfClosingTag
+        ));
+        TagKindInfo::from_diagnostic_aux(self.aux)
+    }
+
     pub(crate) fn header_is_literal(&self) -> bool {
         debug_assert!(matches!(
             self.kind,
@@ -196,6 +204,28 @@ impl Recorder<'_, '_> {
             start: end as u32,
             end: end as u32,
         });
+    }
+    pub(crate) fn opening_end_with_diagnostic_facts(
+        &mut self,
+        kind: EventKind,
+        end: usize,
+        verbatim: bool,
+        facts: HeaderAnalysis,
+    ) {
+        let category = facts.kind.map_or(0, |fact| fact as u8);
+        self.opening_end_with_tag_facts(
+            kind,
+            end,
+            verbatim,
+            HeaderAnalysis {
+                kind: None,
+                ..facts
+            },
+        );
+        if let Some(event) = self.events.last_mut() {
+            // The unused opening-end bit extends only this private constructor.
+            event.aux |= ((category & 7) << 1) | ((category & 8) << 4);
+        }
     }
 }
 

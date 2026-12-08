@@ -277,7 +277,14 @@ impl<P: SurfacePolicy> Sink for VueSink<'_, '_, P> {
 
     fn on_open_tag_end(&mut self, end: usize) {
         let (verbatim, facts) = self.finish_tag(false);
-        if P::RECORD_TAG_FACTS {
+        if P::RECORD_DIAGNOSTIC_FACTS {
+            self.recorder.opening_end_with_diagnostic_facts(
+                EventKind::OpenTagEnd,
+                end,
+                verbatim,
+                facts,
+            );
+        } else if P::RECORD_TAG_FACTS {
             self.recorder
                 .opening_end_with_tag_facts(EventKind::OpenTagEnd, end, verbatim, facts);
         } else {
@@ -288,7 +295,14 @@ impl<P: SurfacePolicy> Sink for VueSink<'_, '_, P> {
 
     fn on_self_closing_tag(&mut self, end: usize) {
         let (verbatim, facts) = self.finish_tag(true);
-        if P::RECORD_TAG_FACTS {
+        if P::RECORD_DIAGNOSTIC_FACTS {
+            self.recorder.opening_end_with_diagnostic_facts(
+                EventKind::SelfClosingTag,
+                end,
+                verbatim,
+                facts,
+            );
+        } else if P::RECORD_TAG_FACTS {
             self.recorder.opening_end_with_tag_facts(
                 EventKind::SelfClosingTag,
                 end,

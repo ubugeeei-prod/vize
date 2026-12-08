@@ -18,8 +18,8 @@
 </style>
 
 <i18n lang="yaml">
-en:
-  hello: Hello
-ja:
-  hello: World
+  en:
+    hello: Hello
+  ja:
+    hello: World
 </i18n>

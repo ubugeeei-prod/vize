@@ -316,6 +316,28 @@ await test("helper custody admits only seven enforced additions and preserves ev
   );
   const valid = Buffer.from([...header, ...[legacy, ...additions].sort(), ""].join("\n"));
   assertRegistryExtension(base, valid, files);
+  // A real later product source already owns the seven rows and unrelated
+  // additions. Rebinding preserves that whole table byte for byte.
+  const newerRow = "new/source.ts\tsha256:" + "3".repeat(64) + "\tenforced\tnew/pin.json";
+  const owning = Buffer.from(
+    [...header, ...[legacy, newerRow, ...additions].sort(), ""].join("\n"),
+  );
+  assertRegistryExtension(owning, owning, files);
+  assert.throws(() => assertRegistryExtension(owning, valid, files));
+  assert.throws(() =>
+    assertRegistryExtension(owning, Buffer.from(owning.toString() + "\n"), files),
+  );
+  const first = additions.at(0);
+  assert(typeof first === "string");
+  const partial = Buffer.from([...header, legacy, first, ""].join("\n"));
+  assert.throws(() => assertRegistryExtension(partial, valid, files), /all or none/);
+  const duplicate = Buffer.from([...header, legacy, ...additions, first, ""].join("\n"));
+  assert.throws(() => assertRegistryExtension(duplicate, duplicate, files), /duplicate/);
+  const changedPin = Buffer.from(owning.toString().replace(first, first + " changed"));
+  assert.throws(
+    () => assertRegistryExtension(changedPin, changedPin, files),
+    /registration changed/,
+  );
   for (const changed of [
     Buffer.from(valid.toString("utf8").replace("old/source.ts", "changed/source.ts")),
     Buffer.from(valid.toString("utf8").replaceAll("\tenforced\t", "\trecord-only\t")),
