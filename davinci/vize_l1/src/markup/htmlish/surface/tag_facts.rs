@@ -9,9 +9,25 @@ pub(crate) enum TagKindInfo {
     Template = 4,
     AmbiguousVerbatim = 5,
     InheritedTemplate = 6,
+    // Preserve the old lint refusal and the independent default parser kind.
+    DiagnosticAmbiguousElement = 7,
+    DiagnosticAmbiguousComponent = 8,
+    DiagnosticAmbiguousSlot = 9,
+    DiagnosticAmbiguousTemplate = 10,
 }
 
 impl TagKindInfo {
+    pub(crate) fn from_diagnostic_aux(aux: u8) -> Option<Self> {
+        match ((aux >> 1) & 7) | ((aux >> 4) & 8) {
+            7 => Some(Self::DiagnosticAmbiguousElement),
+            8 => Some(Self::DiagnosticAmbiguousComponent),
+            9 => Some(Self::DiagnosticAmbiguousSlot),
+            10 => Some(Self::DiagnosticAmbiguousTemplate),
+            1..=6 => Self::from_aux(aux),
+            _ => None,
+        }
+    }
+
     pub(crate) fn from_aux(aux: u8) -> Option<Self> {
         match (aux >> 1) & 7 {
             1 => Some(Self::Element),

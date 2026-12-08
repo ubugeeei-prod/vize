@@ -316,6 +316,32 @@ pub(crate) fn construct_with_tag_facts<'a, const RAW: bool, const TAG_FACTS: boo
     )
 }
 
+/// Keep the selected reader's lexer-only vector while collecting structural
+/// diagnostics during the same event-to-tree construction. Neither tree nor
+/// lexical pass is duplicated; only the small diagnostic records are copied.
+pub(crate) fn construct_component_diagnostics<'a>(
+    allocator: &'a Allocator,
+    source: &'a str,
+    record: impl FnOnce(&mut Vec<'a, Event>, &mut Vec<'a, SurfaceError>),
+) -> (
+    SurfaceTree<'a>,
+    Vec<'a, SurfaceError>,
+    Vec<'a, SurfaceError>,
+) {
+    let mut events = Vec::new_in(&allocator);
+    let mut lexical = Vec::new_in(&allocator);
+    record(&mut events, &mut lexical);
+    let mut full = Vec::new_in(&allocator);
+    full.extend(lexical.iter().copied());
+    let (tree, repaired) =
+        build::<false, true, true>(allocator, source, &events, &mut full, false, false);
+    debug_assert!(!repaired);
+    lexical.sort_by_key(|error| error.encounter);
+    full.sort_by_key(|error| error.encounter);
+    debug_assert!(check_fidelity(&tree).is_ok(), "diagnostic L1 fidelity");
+    (tree, lexical, full)
+}
+
 fn construct_with_tag_facts_and_diagnostics<'a, const RAW: bool, const TAG_FACTS: bool>(
     allocator: &'a Allocator,
     source: &'a str,
