@@ -320,3 +320,6 @@ tests/_fixtures/differential/jsx/fragment-whitespace-successor/** -text
 # Keep the qualified allocation workload and full-result reference byte-exact.
 crates/vize_musea/benches/fixtures/inline-badge.vue.txt -text
 crates/vize_musea/benches/fixtures/inline-badge.expected.json.txt -text
+
+# Original Router project source and whole-fact witnesses retain their literal bytes.
+tests/_fixtures/davinci-routes/** -text

@@ -13,7 +13,7 @@ use crate::ide::{IdeContext, offset_to_position};
 const ROUTER_PUSH: &str = "router.push(";
 const ROUTER_REPLACE: &str = "router.replace(";
 
-pub(crate) use vize_croquis_cf::providers::vue_router::RouteParam;
+pub(crate) use vize_l2::framework::vue_router::RouteParam;
 
 pub(crate) fn completions(
     ctx: &IdeContext<'_>,
@@ -303,7 +303,7 @@ fn collect_segment_params(
 
 /// Params of a Vue Router path, through the provider's one path grammar.
 fn collect_path_params(path: &str, seen: &mut FxHashSet<String>, params: &mut Vec<RouteParam>) {
-    for param in vize_croquis_cf::providers::vue_router::parse_route_params(path) {
+    for param in vize_l2::framework::vue_router::parse_route_params(path) {
         if seen.insert(param.name.clone()) {
             params.push(param);
         }
@@ -540,7 +540,7 @@ fn push_name(name: &str, seen: &mut FxHashSet<String>, names: &mut Vec<String>) 
 
 #[cfg(test)]
 mod tests {
-    use tower_lsp::lsp_types::Url;
+    use super::super::router_test_support::file_uri;
     use vize_l0::{FxHashSet, String};
 
     use super::{collect_path_params, is_route_name_context, route_names, route_params_for_file};
@@ -574,8 +574,7 @@ definePage({ name: "settings" })
 
     #[test]
     fn infers_params_from_vue_router_file_names() {
-        let uri = Url::parse("file:///repo/src/pages/articles/[[slug]]+/product_[skuId]_[seo].vue")
-            .unwrap();
+        let uri = file_uri("file:///repo/src/pages/articles/[[slug]]+/product_[skuId]_[seo].vue");
         let params = route_params_for_file(&uri);
         let names = params
             .iter()
