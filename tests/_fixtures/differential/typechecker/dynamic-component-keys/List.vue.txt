@@ -1,0 +1,31 @@
+<script setup lang="ts">
+import type { VNode } from 'vue'
+import Child from './Child.vue'
+
+type Key = string | number | bigint
+
+defineProps<{
+  rows: { is: string, key: Key }[]
+  nodes: { is: VNode, item: { key: Key } }[]
+  mixed: { is: typeof Child | 'div', key: Key }[]
+  children: { is: typeof Child, key: Key }[]
+  tag: string
+  comp: typeof Child
+  k: Key
+}>()
+</script>
+
+<template>
+  <component :is="row.is" v-for="row in rows" :key="row.key" />
+  <component :is="is" v-for="{ is, item } in nodes" :key="item.key" />
+  <component :is="row.is" v-for="row in mixed" :key="row.key" label="x" />
+  <component :is="tag" :key="k" />
+  <component :is="'div'" :key="k" />
+  <component is="div" :key="k" />
+  <component :key="k" />
+  <component :is="row.is" v-for="row in children" :key="row.key" label="x" />
+  <component :is="comp" :key="k" label="x" />
+  <component :is="Child" :key="k" label="x" />
+  <Child :key="k" label="x" />
+  <div :key="k" />
+</template>

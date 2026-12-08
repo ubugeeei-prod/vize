@@ -15,7 +15,7 @@ const lazyReference = {
 const keyPack = "template-key-expression-typing-4240";
 const keyReference = {
   path: `${keyPack}/reserved-component-keys-current.json`,
-  sha256: "7f13dcbf3ad2bc8002e2a3af3d61a8fccf969304e83a8910b0868140b2993618",
+  sha256: "7ef820c3eb33db5cac8b3011dfa03f24ffd04c0209885481daa7109670f9b277",
 };
 type Frozen = Artifact & { bytes: number; body: string };
 type HistoricalCase = {

@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "issue": 14410,
+  "diagnosticContract": {
+    "requiredTier": "T1",
+    "positionBase": 1,
+    "positions": "authored UTF16 start",
+    "comparison": "all production diagnostics in returned order",
+    "missingFields": [
+      "end",
+      "relatedInformation",
+      "raw backend diagnostics"
+    ],
+    "native": "unsupported"
+  },
+  "cases": [
+    {
+      "id": "keys-follow-the-is-target",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "source": "tsconfig.json.txt"
+        },
+        {
+          "file": "src/Child.vue",
+          "source": "Child.vue.txt"
+        },
+        {
+          "file": "src/List.vue",
+          "source": "List.vue.txt"
+        }
+      ],
+      "diagnostics": [
+        {
+          "file": "src/List.vue",
+          "line": 26,
+          "column": 52,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'Key' is not assignable to type 'PropertyKey | undefined'.\nType 'bigint' is not assignable to type 'PropertyKey | undefined'."
+        },
+        {
+          "file": "src/List.vue",
+          "line": 27,
+          "column": 26,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'Key' is not assignable to type 'PropertyKey | undefined'.\nType 'bigint' is not assignable to type 'PropertyKey | undefined'."
+        },
+        {
+          "file": "src/List.vue",
+          "line": 28,
+          "column": 27,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'Key' is not assignable to type 'PropertyKey | undefined'.\nType 'bigint' is not assignable to type 'PropertyKey | undefined'."
+        },
+        {
+          "file": "src/List.vue",
+          "line": 29,
+          "column": 11,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'Key' is not assignable to type 'PropertyKey | undefined'.\nType 'bigint' is not assignable to type 'PropertyKey | undefined'."
+        },
+        {
+          "file": "src/List.vue",
+          "line": 30,
+          "column": 9,
+          "severity": 1,
+          "code": 2322,
+          "message": "Type 'Key' is not assignable to type 'PropertyKey | undefined'.\nType 'bigint' is not assignable to type 'PropertyKey | undefined'."
+        }
+      ]
+    }
+  ]
+}

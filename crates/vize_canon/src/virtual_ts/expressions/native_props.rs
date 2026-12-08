@@ -59,7 +59,26 @@ pub(crate) struct NativePropBinding {
     name_end: u32,
 }
 
+/// The value a dynamic `<component>` renders, as the template scope binds it.
+#[derive(Clone)]
+pub(crate) struct DynamicComponentKey {
+    reference: CompactString,
+    /// An authored binding the template rewrites like any other read, rather
+    /// than the inference-only alias declared for the `:is` expression.
+    authored: bool,
+}
+
 impl NativePropBinding {
+    /// The authored binding a dynamic `<component>` key is typed through.
+    pub(super) fn authored_component_reference(&self) -> Option<&str> {
+        match &self.target {
+            NativePropTarget::ComponentKey {
+                dynamic: Some(dynamic),
+            } if dynamic.authored => Some(dynamic.reference.as_str()),
+            _ => None,
+        }
+    }
+
     pub(super) fn dom_target_key(&self) -> Option<(&str, u8, &str)> {
         match &self.target {
             NativePropTarget::DomProperty {
@@ -84,7 +103,11 @@ enum NativePropTarget {
         namespace: Namespace,
         name: CompactString,
     },
-    ComponentKey,
+    /// Vue's reserved `key` on a component, typed through the `:is` value of
+    /// a dynamic `<component>`.
+    ComponentKey {
+        dynamic: Option<DynamicComponentKey>,
+    },
     Spread {
         tag: CompactString,
         overridden: Vec<CompactString>,
@@ -151,7 +174,17 @@ pub(super) fn generate_native_prop_statement(
         compact_read,
         share_dom_type,
         literal_target,
-    ): (&str, usize, usize, bool, bool, bool, Option<u32>),
+        component_reference,
+    ): (
+        &str,
+        usize,
+        usize,
+        bool,
+        bool,
+        bool,
+        Option<u32>,
+        Option<&str>,
+    ),
     template_offset: u32,
     indent: &str,
 ) {
@@ -175,6 +208,7 @@ pub(super) fn generate_native_prop_statement(
     append!(*ts, "__vize_native_prop_check_{check_id}");
     let check_name_end = ts.len();
     let mut argument_anchor = None;
+    let mut key_anchor = None;
     if reused {
         ts.push_str(" = ");
     } else {
@@ -193,16 +227,40 @@ pub(super) fn generate_native_prop_statement(
             } => {
                 dom_types::generate(ts, tag.as_str(), *namespace, name.as_str(), share_dom_type);
             }
-            NativePropTarget::ComponentKey => {
+            NativePropTarget::ComponentKey { dynamic } => {
                 // Preserve optionality instead of indexing `key`, which adds
                 // undefined even under exactOptionalPropertyTypes (#14226).
-                ts.push_str(" = (undefined as unknown as (props: ");
-                ts.push_str(crate::virtual_ts::generated_names::lib("Pick").as_str());
-                ts.push_str("<$PublicComponentInputProps, \"key\">) => void)(");
+                let pick = crate::virtual_ts::generated_names::lib("Pick");
+                if let Some(dynamic) = dynamic {
+                    // `vue-tsc` constructs the `:is` value to find its props,
+                    // so only a constructor (each member of a union) declares
+                    // Vue's `key`; a tag name or a `VNode` accepts any key.
+                    ts.push_str(
+                        " = (undefined as unknown as <__C>(component: __C) => (props: __C extends new (...args: any) => any ? ",
+                    );
+                    ts.push_str(pick.as_str());
+                    ts.push_str(
+                        "<$PublicComponentInputProps, \"key\"> : { key?: unknown }) => void)(",
+                    );
+                    ts.push_str(component_reference.unwrap_or(dynamic.reference.as_str()));
+                    ts.push_str(")(");
+                } else {
+                    ts.push_str(" = (undefined as unknown as (props: ");
+                    ts.push_str(pick.as_str());
+                    ts.push_str("<$PublicComponentInputProps, \"key\">) => void)(");
+                }
                 let start = ts.len();
                 ts.push('{');
                 argument_anchor = Some(start..ts.len());
-                ts.push_str(" key: ");
+                ts.push(' ');
+                // TypeScript reports the mismatch on the property name, which
+                // `vue-tsc` maps to the start of the authored `key`. The span
+                // keeps the colon so it never reads as a copied prop name the
+                // editor could rename: the reserved key has no declaration.
+                let key_start = ts.len();
+                ts.push_str("key:");
+                key_anchor = Some(key_start..ts.len());
+                ts.push(' ');
             }
             NativePropTarget::Spread {
                 tag,
@@ -255,7 +313,7 @@ pub(super) fn generate_native_prop_statement(
     ts.push_str(generated_expression);
     let value_full_end = ts.len();
     let value_gen_end = value_gen_start + mapped_start + mapped_len;
-    if matches!(native_prop.target, NativePropTarget::ComponentKey) {
+    if matches!(native_prop.target, NativePropTarget::ComponentKey { .. }) {
         ts.push_str(") });\n");
     } else if is_spread {
         ts.push_str(") };\n");
@@ -295,7 +353,7 @@ pub(super) fn generate_native_prop_statement(
             src_range: name_src_start..name_src_end,
         },
     ];
-    if let Some(gen_range) = argument_anchor {
+    for gen_range in argument_anchor.into_iter().chain(key_anchor) {
         sub_spans.push(VizeSubSpan {
             gen_range,
             src_range: name_src_start..name_src_end,

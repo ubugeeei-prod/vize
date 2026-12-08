@@ -78,12 +78,14 @@ pub(super) fn generate_generic_props_call(
                 idx,
             ),
             hoist_shared_preamble,
+            // The copy spans lines its `@ts-ignore` does not reach. Inert, its
+            // diagnostics stay unmapped; the mapped call reports each value.
             |ts| {
                 append_inference_props_literal(
                     ts,
                     usage,
                     template_binding_access,
-                    source_context,
+                    source_context.inert(),
                     expr_indent.as_str(),
                 );
             },

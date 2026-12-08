@@ -42,9 +42,14 @@ const NARROWED_REF_UNWRAP_HELPER: &str = "    type __UN<T> = [T] extends [import
 /// to every generic setup binding leaves unrelated conditional-object locals
 /// unresolved, so keep it on the `__UN` path only (#11589).
 ///
+/// Each ref member infers from its `value` getter, as `Ref<infer V, unknown>`
+/// does: `Ref<infer __V>` also infers from the setter's type argument, so
+/// `ref<U[]>()` unwrapped to `U[] | UnwrapRefSimple<U>[]`. The structural
+/// member needs no second type argument, which a Vue before 3.5 lacks.
+///
 /// The defaulted `__R` protects projects whose missing or temporary Vue
 /// declarations resolve `Ref` to `any`; those projects must retain `T`.
-const GENERIC_NARROWED_REF_UNWRAP_HELPER: &str = "    type __UN<T, __R = import('vue').Ref<any>> = 0 extends (1 & __R) ? T : T extends import('vue').Ref<infer __V> ? __V : T;\n";
+const GENERIC_NARROWED_REF_UNWRAP_HELPER: &str = "    type __UN<T, __R = import('vue').Ref<any>> = 0 extends (1 & __R) ? T : T extends import('vue').Ref<any> & { readonly value: infer __V } ? __V : T;\n";
 
 pub(super) struct TemplateRefUnwraps {
     setup_bindings: Vec<String>,

@@ -333,6 +333,12 @@ fn emit_expression_statement(
     let mapped_bounds = isolated_expression.mapped_bounds();
 
     if let Some(native_prop) = native_prop {
+        // An authored `:is` binding is read the way the template reads it.
+        let authored_reference = native_prop.authored_component_reference();
+        let rewritten_reference = authored_reference.and_then(|reference| {
+            rewrite_reserved_template_binding(reference, template_binding_access)
+        });
+        let component_reference = rewritten_reference.as_deref().or(authored_reference);
         generate_native_prop_statement(
             ts,
             mappings,
@@ -346,6 +352,7 @@ fn emit_expression_statement(
                 checks.compact_native_reads,
                 checks.share_dom_prop_types,
                 checks.native_literal_target,
+                component_reference,
             ),
             template_offset,
             indent,
