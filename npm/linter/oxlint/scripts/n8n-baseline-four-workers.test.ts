@@ -19,7 +19,7 @@ const jobs = (root: string, source: (index: number) => string, count = 4) =>
 const barrier = (root: string, index: number, body: string) =>
   `const fs=require('node:fs');const root=${JSON.stringify(root)};fs.writeFileSync(root+'/${index}.ready','');const timer=setInterval(()=>{if(![0,1,2,3].every(i=>fs.existsSync(root+'/'+i+'.ready')))return;clearInterval(timer);${body}},5);`;
 
-test("fixed partitions cover small and uneven inventories and assign controls exactly once", () => {
+void test("fixed partitions cover small and uneven inventories and assign controls exactly once", () => {
   for (const length of [2, 3, 4, 5, 1369]) {
     const parts = baselinePartitions(length);
     assert.equal(parts.length, Math.min(length, 4));
@@ -46,7 +46,7 @@ test("fixed partitions cover small and uneven inventories and assign controls ex
   }
 });
 
-test("all four real workers overlap and retain complete streams in original worker order", async () => {
+void test("all four real workers overlap and retain complete streams in original worker order", async () => {
   const root = make();
   try {
     const result = await runBaselineProcesses(
@@ -75,7 +75,7 @@ test("all four real workers overlap and retain complete streams in original work
   }
 });
 
-test("four workers share one output cap and all close when the fourth crosses it", async () => {
+void test("four workers share one output cap and all close when the fourth crosses it", async () => {
   const root = make();
   try {
     const result = await runBaselineProcesses(
@@ -102,7 +102,7 @@ test("four workers share one output cap and all close when the fourth crosses it
   }
 });
 
-test("four workers retain the shared deadline and larger or reordered campaigns are refused", async () => {
+void test("four workers retain the shared deadline and larger or reordered campaigns are refused", async () => {
   const root = make();
   try {
     const selected = jobs(root, () => "setInterval(()=>{},1000);");
