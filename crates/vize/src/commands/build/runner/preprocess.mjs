@@ -14,12 +14,12 @@ const PACKAGES = {
   styl: ["stylus"],
 };
 
-function load(file, names) {
+function resolveTool(file, names) {
   const require = createRequire(file);
   for (const name of names) {
     try {
       const loaded = require(name);
-      return loaded.default ?? loaded;
+      return { name, tool: loaded.default ?? loaded };
     } catch (error) {
       if (error?.code !== "MODULE_NOT_FOUND") throw error;
     }
@@ -27,30 +27,67 @@ function load(file, names) {
   return null;
 }
 
+// Node resolves a bare request from the requiring file's directory alone, so
+// the blocks of one directory share a lookup; without this every block walks
+// the `node_modules` chain again.
+const resolved = new Map();
+
+function load(file, names) {
+  const key = `${dirname(file)}\0${names.join("\0")}`;
+  let entry = resolved.get(key);
+  if (entry === undefined) {
+    try {
+      entry = { value: resolveTool(file, names) };
+    } catch (error) {
+      entry = { error };
+    }
+    resolved.set(key, entry);
+  }
+  if ("error" in entry) throw entry.error;
+  return entry.value;
+}
+
 // One long-lived compiler per Sass package. `sass-embedded` otherwise starts
 // a new Dart process for every `compileString` call, which costs tens of
 // milliseconds per block; the compiler API keeps one process for the build.
-// Output and errors are the same as the package-level `compileString`.
+// `sass-embedded` gets the async compiler, so the Dart process works on every
+// block at once instead of one round trip at a time; the JavaScript `sass`
+// keeps the sync one, which is its faster API. Output and errors are the
+// same as the package-level `compileString`.
 const compilers = new Map();
 
-function sassCompiler(tool) {
-  if (typeof tool.initCompiler !== "function") return tool;
+function sassCompiler({ name, tool }) {
   let compiler = compilers.get(tool);
   if (compiler === undefined) {
-    compiler = tool.initCompiler();
+    if (name === "sass-embedded" && typeof tool.initAsyncCompiler === "function") {
+      compiler = tool.initAsyncCompiler();
+    } else if (typeof tool.initCompiler === "function") {
+      compiler = tool.initCompiler();
+    } else {
+      return tool;
+    }
     compilers.set(tool, compiler);
   }
   return compiler;
 }
 
-async function compile(tool, { file, lang, source }) {
+async function compileSass(loaded, source, options) {
+  const compiler = await sassCompiler(loaded);
+  if (typeof compiler.compileStringAsync === "function") {
+    return (await compiler.compileStringAsync(source, options)).css;
+  }
+  return compiler.compileString(source, options).css;
+}
+
+async function compile(loaded, { file, lang, source }) {
+  const { tool } = loaded;
   const dir = dirname(file);
   if (lang === "scss" || lang === "sass") {
-    return sassCompiler(tool).compileString(source, {
+    return compileSass(loaded, source, {
       syntax: lang === "sass" ? "indented" : "scss",
       url: pathToFileURL(file),
       loadPaths: [dir],
-    }).css;
+    });
   }
   if (lang === "less") {
     return (await tool.render(source, { filename: file, paths: [dir] })).css;
@@ -72,17 +109,43 @@ function position(lang, error) {
   return {};
 }
 
+/** Whether `job` compiles on the async `sass-embedded` compiler. */
+function isConcurrent(job) {
+  if (job.lang !== "scss" && job.lang !== "sass") return false;
+  try {
+    const loaded = load(job.file, PACKAGES[job.lang]);
+    return loaded?.name === "sass-embedded" && typeof loaded.tool.initAsyncCompiler === "function";
+  } catch {
+    return false;
+  }
+}
+
+async function run(job) {
+  const names = PACKAGES[job.lang];
+  try {
+    const loaded = load(job.file, names);
+    return loaded ? { css: await compile(loaded, job) } : { missing: names[0] };
+  } catch (error) {
+    const message = String(error?.sassMessage ?? error?.message ?? error).split("\n")[0];
+    return { error: { message, ...position(job.lang, error) } };
+  }
+}
+
+// Sass blocks on the async compiler run together; every other block runs on
+// its own, in order, as before. Results keep the job order.
 const jobs = JSON.parse(readFileSync(0, "utf8"));
 const results = [];
 for (const job of jobs) {
-  const names = PACKAGES[job.lang];
+  const pending = run(job);
+  results.push(isConcurrent(job) ? pending : await pending);
+}
+const settled = await Promise.all(results);
+for (const compiler of compilers.values()) {
   try {
-    const tool = load(job.file, names);
-    results.push(tool ? { css: await compile(tool, job) } : { missing: names[0] });
-  } catch (error) {
-    const message = String(error?.sassMessage ?? error?.message ?? error).split("\n")[0];
-    results.push({ error: { message, ...position(job.lang, error) } });
+    await (await compiler).dispose();
+  } catch {
+    // A compiler that failed to start has nothing to release; its blocks
+    // already carry the error.
   }
 }
-for (const compiler of compilers.values()) compiler.dispose();
-process.stdout.write(JSON.stringify(results));
+process.stdout.write(JSON.stringify(settled));

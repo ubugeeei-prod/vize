@@ -76,9 +76,44 @@ fn build(dir: &Path, name: &str) -> (Option<i32>, String, serde_json::Value) {
     )
 }
 
+/// Install the Sass stand-in under the `sass-embedded` name only, so the
+/// build takes that package's async compiler.
+fn embedded_only(dir: &Path) {
+    let modules = dir.join("node_modules");
+    fs::rename(modules.join("sass"), modules.join("sass-embedded")).unwrap();
+    let manifest = modules.join("sass-embedded").join("package.json");
+    let text = fs::read_to_string(&manifest).unwrap();
+    fs::write(&manifest, text.replace("\"sass\"", "\"sass-embedded\"")).unwrap();
+}
+
 #[test]
 fn preprocessor_output_is_scoped_bound_and_module_mapped() {
+    assert_card_output(&project(true, "Card.vue", CARD));
+}
+
+#[test]
+fn embedded_sass_output_matches_sass() {
     let dir = project(true, "Card.vue", CARD);
+    embedded_only(dir.path());
+    assert_card_output(&dir);
+}
+
+#[test]
+fn embedded_sass_errors_point_into_the_sfc() {
+    let source = "<template><div /></template>\n<style lang=\"scss\">\n.a { color: red; }\n</style>\n<style lang=\"scss\">\n.b {\n  @error \"bad scss\";\n}\n</style>\n";
+    let dir = project(true, "Broken.vue", source);
+    embedded_only(dir.path());
+    let (code, stderr, _) = build(dir.path(), "Broken.vue");
+    assert_eq!(code, Some(1));
+    let reported: Vec<&str> = stderr
+        .lines()
+        .map(str::trim)
+        .filter(|line| line.ends_with("scss error: bad scss"))
+        .collect();
+    assert_eq!(reported, vec!["Broken.vue:7:3: scss error: bad scss"]);
+}
+
+fn assert_card_output(dir: &tempfile::TempDir) {
     let (code, stderr, built) = build(dir.path(), "Card.vue");
     assert_eq!(code, Some(0), "{stderr}");
     assert_eq!(built["warnings"], serde_json::json!([]));
