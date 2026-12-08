@@ -411,7 +411,7 @@ pub fn resolve_corpus_sources(repo_root: &Path) -> Result<ResolvedSources, Strin
         let root = shard_project_dir(repo_root, id);
         if !root.exists() || list_vue_files(&root)?.is_empty() {
             return Err(format!(
-                "corpus shard project {id} is not hydrated. Run:\n  git submodule update --init --depth 1 -- tests/_fixtures/_git/{id}"
+                "corpus shard project {id} is not hydrated. Run:\n  git submodule update --init --checkout --depth 1 -- tests/_fixtures/_git/{id}"
             ));
         }
         roots.push(SourceRoot {

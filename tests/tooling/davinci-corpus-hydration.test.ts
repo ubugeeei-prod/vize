@@ -74,7 +74,10 @@ test("corpus hydration preflight catches missing, empty, and wrong fixture gitli
       (error) => {
         assert(error instanceof Error);
         assert.match(error.message, /corpus fixture hydration preflight failed:/);
-        assert.match(error.message, /git submodule update --init --depth 1 -- fixtures\/missing/);
+        assert.match(
+          error.message,
+          /git submodule update --init --checkout --depth 1 -- fixtures\/missing/,
+        );
         return true;
       },
     );
@@ -86,7 +89,10 @@ test("corpus hydration preflight catches missing, empty, and wrong fixture gitli
         ),
       (error) => {
         assert(error instanceof Error);
-        assert.match(error.message, /git submodule update --init --depth 1 -- fixtures\/missing/);
+        assert.match(
+          error.message,
+          /git submodule update --init --checkout --depth 1 -- fixtures\/missing/,
+        );
         assert.doesNotMatch(error.message, /git submodule update[^\n]*\.\.\/escape/);
         assert.doesNotMatch(error.message, /git submodule update[^\n]*\/absolute/);
         assert.doesNotMatch(error.message, /git submodule update[^\n]*fixtures\/not-gitlink/);

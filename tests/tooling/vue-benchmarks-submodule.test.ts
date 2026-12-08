@@ -27,6 +27,7 @@ void test("benchmark inputs are a real upstream gitlink with preserved license c
   assert.equal(git("config", "-f", ".gitmodules", "--get", `${section}.path`), fixture);
   assert.equal(git("config", "-f", ".gitmodules", "--get", `${section}.url`), manifest.repository);
   assert.equal(git("config", "-f", ".gitmodules", "--get", `${section}.shallow`), "true");
+  assert.equal(git("config", "-f", ".gitmodules", "--get", `${section}.update`), "none");
   assert.deepEqual(manifest.license, {
     spdx: "MIT",
     files: [

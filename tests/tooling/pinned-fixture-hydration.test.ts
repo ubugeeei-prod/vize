@@ -73,6 +73,7 @@ function fixtureRepository() {
   git(source, "init", "--template=");
   git(source, "submodule", "add", pathToFileURL(upstream).href, fixture);
   git(join(source, fixture), "checkout", "--detach", pin);
+  git(source, "config", "--file", ".gitmodules", `submodule.${fixture}.update`, "none");
   git(source, "add", ".");
   git(source, "commit", "-m", "pin fixture");
   const clone = (name: string) => {
@@ -160,7 +161,18 @@ test("exact-pin fetch omits unrelated default HEAD and preserves the whole origi
     withEnvironment({ GIT_TRACE_PACKET: before }, () => {
       execFileSync(
         actualGit,
-        ["-C", canonical, "submodule", "update", "--init", "--depth", "1", "--", fixture],
+        [
+          "-C",
+          canonical,
+          "submodule",
+          "update",
+          "--init",
+          "--checkout",
+          "--depth",
+          "1",
+          "--",
+          fixture,
+        ],
         { env: process.env },
       );
     });
@@ -257,7 +269,7 @@ test("unavailable exact fetch retains the original canonical fallback and whole 
   try {
     const canonical = data.clone("canonical");
     const fallback = data.clone("fallback");
-    git(canonical, "submodule", "update", "--init", "--depth", "1", "--", fixture);
+    git(canonical, "submodule", "update", "--init", "--checkout", "--depth", "1", "--", fixture);
     const result = withEnvironment(
       { PATH: gitWrapper(data.directory, "unavailable", data.defaultHead) },
       () => hydratePinnedFixture(fallback, fixture),
@@ -394,7 +406,7 @@ test("plain local relative origins retain canonical history and parent-repositor
     git(data.source, "commit", "-m", "relative origin");
     const canonical = data.clone("relative-before");
     const direct = data.clone("relative-after");
-    git(canonical, "submodule", "update", "--init", "--depth", "1", "--", fixture);
+    git(canonical, "submodule", "update", "--init", "--checkout", "--depth", "1", "--", fixture);
     const result = withEnvironment({}, () => hydratePinnedFixture(direct, fixture));
     assert.equal(result.mode, "fallback");
     assert.equal(snapshot(canonical).shallow, "false");
@@ -415,7 +427,7 @@ test("file-protocol relative origins keep exact-fetch depth and original whole-s
     const direct = data.clone("file-after");
     for (const root of [canonical, direct])
       git(root, "remote", "set-url", "origin", pathToFileURL(data.source).href);
-    git(canonical, "submodule", "update", "--init", "--depth", "1", "--", fixture);
+    git(canonical, "submodule", "update", "--init", "--checkout", "--depth", "1", "--", fixture);
     const result = withEnvironment({}, () => hydratePinnedFixture(direct, fixture));
     assert.equal(result.mode, "direct");
     assert.equal(snapshot(canonical).shallow, "true");
