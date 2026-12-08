@@ -324,7 +324,7 @@ impl<P: Profile, S: Sink> Lexer<'_, P, S> {
     #[inline(never)]
     fn skip_attr_value_run(&mut self, quote: u8, quote_type: QuoteType) {
         let rest = self.input.get(self.index + 1..).unwrap_or_default();
-        match self.skip_run_to(super::run_scan::find3(rest, quote, AMP, AMP)) {
+        match self.skip_run_to(super::run_scan::find3_word_first(rest, quote, AMP, AMP)) {
             Some(at) if at == quote => self.emit_attr_value(quote_type),
             Some(_) => self.start_entity(),
             None => {}

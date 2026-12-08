@@ -33,6 +33,26 @@ pub(super) fn find3(bytes: &[u8], a: u8, b: u8, c: u8) -> Option<usize> {
     }
 }
 
+/// [`find3`] that also tests the first word inline: for callers that are
+/// already out of line, where the runs are short (attribute values) and a
+/// second call would cost more than the bytes it skips.
+#[inline(always)]
+pub(super) fn find3_word_first(bytes: &[u8], a: u8, b: u8, c: u8) -> Option<usize> {
+    let (words, _) = bytes.as_chunks::<8>();
+    let Some(&first) = words.first() else {
+        return bytes
+            .iter()
+            .position(|&byte| byte == a || byte == b || byte == c);
+    };
+    let word = u64::from_le_bytes(first);
+    let found = matches(word, a) | matches(word, b) | matches(word, c);
+    if found != 0 {
+        return Some((found.trailing_zeros() / 8) as usize);
+    }
+    let rest = bytes.get(8..).unwrap_or_default();
+    find3_words(rest, a, b, c).map(|offset| offset + 8)
+}
+
 #[inline(never)]
 fn find3_words(bytes: &[u8], a: u8, b: u8, c: u8) -> Option<usize> {
     let (words, tail) = bytes.as_chunks::<8>();
@@ -52,7 +72,7 @@ fn find3_words(bytes: &[u8], a: u8, b: u8, c: u8) -> Option<usize> {
 
 #[cfg(test)]
 mod tests {
-    use super::find3;
+    use super::{find3, find3_word_first};
 
     fn naive(bytes: &[u8], a: u8, b: u8, c: u8) -> Option<usize> {
         bytes.iter().position(|&x| x == a || x == b || x == c)
@@ -73,15 +93,18 @@ mod tests {
                     let base = [filler; 24];
                     let base = &base[..len];
                     assert_eq!(find3(base, a, b, c), naive(base, a, b, c));
+                    assert_eq!(find3_word_first(base, a, b, c), naive(base, a, b, c));
                     for at in 0..len {
                         for &needle in &[a, b, c] {
                             let mut bytes = [filler; 24];
                             let bytes = &mut bytes[..len];
                             bytes[at] = needle;
                             assert_eq!(find3(bytes, a, b, c), naive(bytes, a, b, c));
+                            assert_eq!(find3_word_first(bytes, a, b, c), naive(bytes, a, b, c));
                             if at + 1 < len {
                                 bytes[at + 1] = needle.wrapping_sub(1);
                                 assert_eq!(find3(bytes, a, b, c), naive(bytes, a, b, c));
+                                assert_eq!(find3_word_first(bytes, a, b, c), naive(bytes, a, b, c));
                             }
                         }
                     }
