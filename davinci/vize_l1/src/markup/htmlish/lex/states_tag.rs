@@ -313,14 +313,21 @@ impl<P: Profile, S: Sink> Lexer<'_, P, S> {
         } else if c == AMP {
             self.start_entity();
         } else {
-            // A quoted value ignores every other byte: jump to the quote or
-            // `&` and handle it here, as the driver's next iteration would.
-            let rest = self.input.get(self.index + 1..).unwrap_or_default();
-            match self.skip_run_to(super::run_scan::find3(rest, quote, AMP, AMP)) {
-                Some(at) if at == quote => self.emit_attr_value(quote_type),
-                Some(_) => self.start_entity(),
-                None => {}
-            }
+            self.skip_attr_value_run(quote, quote_type);
+        }
+    }
+
+    /// A quoted value ignores every other byte: jump to the quote or `&` and
+    /// handle it here, as the driver's next iteration would. Out of line:
+    /// it runs once per value, and inlined it would grow the per-byte driver
+    /// loop that every state shares.
+    #[inline(never)]
+    fn skip_attr_value_run(&mut self, quote: u8, quote_type: QuoteType) {
+        let rest = self.input.get(self.index + 1..).unwrap_or_default();
+        match self.skip_run_to(super::run_scan::find3(rest, quote, AMP, AMP)) {
+            Some(at) if at == quote => self.emit_attr_value(quote_type),
+            Some(_) => self.start_entity(),
+            None => {}
         }
     }
 
