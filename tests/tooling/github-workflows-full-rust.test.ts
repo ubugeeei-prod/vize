@@ -1,3 +1,4 @@
+import { beforeCoverageCacheBypass } from "./support/coverage-cache-successor.ts";
 import { restoreCiLibraryPaths } from "./support/ci-library-paths.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
@@ -272,6 +273,7 @@ void test("full-only extraction preserves all seventeen complete original job ob
   const full = parse(readAutomationPrograms(".github/workflows/full-qualification.yml"));
   const original = structuredClone(full.jobs);
   // This later transfer from Check has a separate complete job contract.
+  original["branch-coverage"] = beforeCoverageCacheBypass(original["branch-coverage"], "branch");
   assert.equal(restoreVpVersionPin(original["branch-coverage"].steps), 1);
   assert.equal(
     createHash("sha256").update(JSON.stringify(original["branch-coverage"])).digest("hex"),
@@ -287,7 +289,7 @@ void test("full-only extraction preserves all seventeen complete original job ob
   assert.deepEqual(original["v1-supported-matrix"], {
     if: "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}",
     uses: "./.github/workflows/v1-supported-matrix.yml",
-    with: { enforce_complete: true },
+    with: { enforce_complete: "${{ inputs.enforce-v1-complete != false }}" },
   });
   delete original["v1-supported-matrix"];
   assert.deepEqual(original["nuxt-module-qualification"], {

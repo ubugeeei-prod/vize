@@ -11,7 +11,7 @@ description: "要求脚本和模板条件使用安全的布尔表达式。"
 | --- | --- | --- | --- |
 | `warning` | 无 | 不支持 | [规则选项](/rules/options.md) |
 
-适用范围：Vue SFC 脚本和模板中下方所示结构的类型信息。
+适用范围：仅限 Vue SFC 脚本和模板中下方所示结构的类型信息；即使 lint 输入模式选中了独立 JavaScript/TypeScript 文件，也不会检查这些文件。
 
 显式启用 typeAware 和此规则。默认不允许可空数字，允许非空数字。
 

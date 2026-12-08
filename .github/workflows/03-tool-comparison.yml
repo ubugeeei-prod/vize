@@ -10,17 +10,17 @@ on:
         required: true
         default: "15000"
       check_file_count:
-        description: Generated SFC files for vue-tsc/Vize check benchmarks
+        description: Generated SFC files for vue-tsc/Vize check benchmarks (measured in their own job)
         required: true
-        default: "500"
+        default: "15000"
       vite_file_count:
         description: Generated SFC files imported by the Vite benchmark entry
         required: true
-        default: "1000"
+        default: "5000"
       nuxt_file_count:
         description: Generated SFC files imported by the Nuxt benchmark app
         required: true
-        default: "500"
+        default: "2000"
       musea_file_count:
         description: Generated art files measured by the Musea plugin benchmark
         required: true
@@ -67,6 +67,8 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  VIZE_TOOL_BENCH_HOSTS_DIR: tools/benchmarks/typecheck-current-hosts
+  VIZE_TOOL_BENCH_VUE_TSC: tools/benchmarks/vue-tsc-current/node_modules/.bin/vue-tsc
   CARGO_TERM_COLOR: always
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
   VIZE_TOOL_BENCH_FILE_COUNT: ${{ github.event_name == 'workflow_dispatch' && inputs.file_count || '3000' }}
@@ -174,13 +176,21 @@ jobs:
               - '!tools/support/release/inject_native_optional_deps/**'
 
   tool-benchmark:
-    name: tool-benchmark
+    name: tool-benchmark (${{ matrix.part }})
     needs: tool-benchmark-impact
     if: ${{ always() && !cancelled() && inputs.portable_only != true && (github.event_name != 'pull_request' || needs.tool-benchmark-impact.outputs.runtime == 'true') }}
     runs-on: blacksmith-32vcpu-ubuntu-2404
-    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - tools
+          - typecheck
+    timeout-minutes: 480
     permissions:
       contents: read
+    env:
+      VIZE_TOOL_BENCH_PART: ${{ matrix.part }}
     steps:
       - name: Check out the workflow's scripts
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -225,15 +235,20 @@ jobs:
         run: vp install --frozen-lockfile --prefer-offline
 
       - name: Install the pinned content-mapper hosts and Vue mapper
-        run: npm ci --prefix tools/benchmarks/typecheck-hosts --ignore-scripts --no-audit --no-fund
+        run: npm ci --prefix tools/benchmarks/typecheck-current-hosts --legacy-peer-deps --ignore-scripts --no-audit --no-fund
+
+      - name: Install the current vue-tsc reference
+        run: npm ci --prefix tools/benchmarks/vue-tsc-current --ignore-scripts --no-audit --no-fund
 
       - name: Install the pinned Nuxt benchmark app
+        if: ${{ matrix.part == 'tools' }}
         run: npm ci --prefix tools/benchmarks/nuxt-app --ignore-scripts --no-audit --no-fund
 
       - name: Build Vize CLI
         run: cargo build --release -p vize
 
       - name: Verify CSS recovery in the shipped release profile
+        if: ${{ matrix.part == 'tools' }}
         run: cargo run --release -p vize_atelier_sfc --example css_engine_recovery
 
       - name: Build native package
@@ -244,14 +259,30 @@ jobs:
 
       - name: Build Nuxt package stack
         run: vp run --workspace-root build:nuxt-stack
+        if: ${{ matrix.part == 'tools' }}
 
+      - name: Audit the documented vue-tsc feature differences
+        run: node tools/benchmarks/scripts/vue-tsc-feature-audit.ts
+        if: ${{ matrix.part == 'tools' }}
+
+      - name: Preserve the feature comparison before benchmarking
+        if: ${{ matrix.part == 'tools' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: vue-tsc-feature-audit
+          path: vue-tsc-feature-audit.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Generate benchmark input
-        run: node tools/benchmarks/scripts/generate.mjs "$VIZE_TOOL_BENCH_FILE_COUNT"
+        run: . "${{ env.VIZE_CI_FILES }}/generate-benchmark-input.sh"
 
       - name: Compare Vize with existing tools
         env:
           VIZE_BENCHMARK_REVISION: "${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}"
           VIZE_BENCH_REF: ${{ github.ref_name }}
+          NODE_OPTIONS: ${{ matrix.part == 'typecheck' && '--max-old-space-size=65536' || '' }}
+          VIZE_TYPECHECK_LIMIT_MS: ${{ matrix.part == 'typecheck' && '1200000' || '' }}
+          VIZE_TYPECHECK_LANES: ${{ matrix.part == 'typecheck' && 'core' || '' }}
         run: . "${{ env.VIZE_CI_FILES }}/compare-vize-with-existing-tools.sh"
 
       - name: Write job summary
@@ -260,11 +291,69 @@ jobs:
       - name: Upload tool benchmark results
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
+          name: tool-benchmark-${{ matrix.part }}
+          path: |
+            tool-benchmark-summary.md
+            tool-benchmark-results.json
+            performance-blacksmith.md
+            vue-tsc-feature-audit.json
+          if-no-files-found: ignore
+          retention-days: 30
+  tool-benchmark-merge:
+    name: tool-benchmark-merge
+    needs: tool-benchmark
+    if: ${{ !cancelled() && needs.tool-benchmark.result == 'success' }}
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the workflow's scripts
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: .vize-workflow-tools
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |-
+            /.github/actions/stage-workflow-scripts/
+            /tools/ci/lib/scripts/
+            /tools/ci/workflows/03-tool-comparison/scripts/
+      - name: Stage scripts outside the source checkout
+        uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
+      - name: Checkout benchmark commit
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        with:
+          version: 1.8.0
+          node-version-file: package.json
+          cache: true
+          run-install: false
+      - name: Install JS dependencies
+        run: vp install --frozen-lockfile --prefer-offline
+      - name: Download the workload results
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: tool-benchmark-tools
+          path: tool-benchmark-tools
+      - name: Download the type-check results
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          name: tool-benchmark-typecheck
+          path: tool-benchmark-typecheck
+      - name: Merge the type-check job into one snapshot
+        run: . "${{ env.VIZE_CI_FILES }}/merge-benchmark-parts.sh"
+      - name: Upload tool benchmark results
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
           name: tool-benchmark
           path: |
             tool-benchmark-summary.md
             tool-benchmark-results.json
             performance-blacksmith.md
+            vue-tsc-feature-audit.json
           if-no-files-found: error
           retention-days: 30
 
@@ -274,7 +363,7 @@ jobs:
     timeout-minutes: 5
     if: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
     needs:
-      - tool-benchmark
+      - tool-benchmark-merge
     permissions:
       actions: read
       contents: read
@@ -305,9 +394,9 @@ jobs:
     timeout-minutes: 5
     # The implicit success() is false whenever an ancestor job was skipped, and
     # tool-benchmark-impact is skipped on every dispatch; gate on the measured job.
-    if: ${{ !cancelled() && needs.tool-benchmark.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.commit_results && startsWith(github.ref, 'refs/heads/') && github.ref_name != 'main' }}
+    if: ${{ !cancelled() && needs.tool-benchmark-merge.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.commit_results && startsWith(github.ref, 'refs/heads/') && github.ref_name != 'main' }}
     needs:
-      - tool-benchmark
+      - tool-benchmark-merge
     permissions:
       actions: read
       contents: write

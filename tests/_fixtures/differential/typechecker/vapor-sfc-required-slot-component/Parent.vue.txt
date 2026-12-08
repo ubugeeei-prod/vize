@@ -1,0 +1,14 @@
+<script setup lang="ts">
+import Labeled from './Labeled.vue'
+import Shell from './Shell.vue'
+</script>
+
+<template>
+  <Shell><p>ok</p></Shell>
+  <Labeled label="list">
+    <template #item>one</template>
+  </Labeled>
+  <Labeled :label="1">
+    <template #item>two</template>
+  </Labeled>
+</template>

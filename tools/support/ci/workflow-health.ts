@@ -4,6 +4,8 @@
 
 export interface Run {
   readonly id: number;
+  /** Attempt observed with the run's conclusion; later reruns are separate evidence. */
+  readonly attempt: number;
   /** Workflow file, e.g. `.github/workflows/check.yml`. */
   readonly path: string;
   readonly event: string;
@@ -225,7 +227,7 @@ function failureCell(context: ReportContext, run: Run | undefined): string {
   if (!run) return "–";
   const jobs = context.failedJobs.get(run.id) ?? [];
   const detail = jobs.length > 0 ? `<br>${jobs.map((job) => `\`${job}\``).join("<br>")}` : "";
-  return `[${day(run.createdAt)}](${run.url})${detail}`;
+  return `[${day(run.createdAt)} / attempt ${run.attempt}](${run.url}/attempts/${run.attempt})${detail}`;
 }
 
 function scheduleSection(report: Report, context: ReportContext): string[] {

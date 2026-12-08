@@ -379,7 +379,12 @@ function compileFiles(
     }
   }
   if (!own) return alone();
-  if (own.errors.length > 0) throw new VizeSfcCompileError(file, own.errors);
+  if (own.errors.length > 0) {
+    throw new VizeSfcCompileError(file, own.errors, {
+      details: own.errorDetails,
+      source: sources.get(file),
+    });
+  }
   if (logWarnings) printWarnings(file, own.warnings);
   return cache.get(file) ?? alone();
 }

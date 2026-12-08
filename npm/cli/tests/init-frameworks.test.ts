@@ -47,6 +47,7 @@ test("a Nuxt project is configured through the Nuxt module, not the Vite plugin"
     "nuxt.config.ts",
     ".vscode/extensions.json",
     "package.json",
+    ".gitignore",
   ]);
   assert.equal(
     read(root, "nuxt.config.ts"),
@@ -182,6 +183,7 @@ export default defineConfig({
       ["fmt", "configured"],
       ["typecheck", "configured"],
       ["editor", "configured"],
+      ["turbo", "skipped"],
     ],
   );
   // The lint block is untouched; only the plugin list gained an entry, and the
@@ -249,7 +251,7 @@ test("an oxlint config name oxlint never reads is reported, not counted as confi
   ]);
 
   assert.equal(result.plan?.lintTarget.kind, "oxlint");
-  assert.deepEqual(result.plan?.createdFiles, ["oxlint.config.ts"]);
+  assert.deepEqual(result.plan?.createdFiles, ["oxlint.config.ts", ".gitignore"]);
   assert.equal(read(root, "oxlint.config.mjs"), "export default {};\n");
   assert.equal(
     result.output.split("\n")[6],

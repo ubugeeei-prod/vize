@@ -5,7 +5,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use tower_lsp::lsp_types::{CompletionItem, CompletionResponse, CompletionTextEdit, Url};
 
-use crate::ide::{CompletionService, IdeContext, position_to_offset};
+use crate::ide::completion::imports::RESOLVE_DATA;
+use crate::ide::{CompletionService, IdeContext, corsa_support, position_to_offset};
 use crate::server::ServerState;
 
 const TSCONFIG: &str = r#"{"compilerOptions":{"strict":true,"target":"ES2022","module":"ESNext","moduleResolution":"bundler","noEmit":true},"include":["src/**/*"]}"#;
@@ -279,9 +280,57 @@ fn the_pinned_component_prop_response_is_complete() {
             return;
         };
         let uri = project.open("src/App.vue", APP);
-        let items = project.complete(&uri, caret(APP, "{ name: '|' }")).await;
+        let offset = caret(APP, "{ name: '|' }");
+        let items = project
+            .complete(&uri, offset)
+            .await
+            .expect("source completion");
+        let ctx = IdeContext::at_completion(&project.state, &uri, offset).expect("context");
+        let document = corsa_support::open_canonical_virtual_document(&ctx, &project.bridge)
+            .await
+            .expect("canonical source");
+        let projections = corsa_support::canonical_literal_projections(&document, APP, offset);
+        let (line, character) = projections
+            .primary
+            .expect("pinned literal projection")
+            .position(&document, offset);
+        let native = project
+            .bridge
+            .completion_raw(&document.request_uri, line, character)
+            .await
+            .expect("independent checker request")
+            .expect("native response");
+        let native_items = native
+            .as_array()
+            .or_else(|| native.get("items")?.as_array())
+            .expect("native items");
+        let revision = project
+            .state
+            .documents
+            .get(&uri)
+            .expect("open source")
+            .revision();
+        let mut actual = json!(items);
+        let presented = actual.as_array_mut().expect("presented items");
+        assert_eq!(presented.len(), native_items.len());
+        for (item, native_item) in presented.iter_mut().zip(native_items) {
+            // Validate the complete private resolve capability against a fresh
+            // backend response before comparing the unchanged authored fixture.
+            let capability = item
+                .as_object_mut()
+                .expect("item")
+                .remove("data")
+                .expect("native resolve capability");
+            assert_eq!(
+                capability,
+                json!({ RESOLVE_DATA: {
+                    "uri": uri.as_str(), "revision": revision,
+                    "requestUri": &document.request_uri, "item": native_item,
+                }})
+            );
+        }
         let expected: Value = serde_json::from_str(EXPECTED).expect("pinned response");
-        assert_eq!(json!(items), expected);
+        assert_eq!(actual, expected);
         let _ = project.bridge.shutdown().await;
     });
 }

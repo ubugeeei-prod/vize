@@ -1,0 +1,75 @@
+# DO NOT EDIT. Generated from tools/ci/workflows/03-scoped-css/workflow.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+name: Benchmark - scoped CSS
+on:
+  pull_request:
+    paths:
+      - crates/vize_atelier_sfc/src/style.rs
+      - crates/vize_atelier_sfc/src/style/**
+      - tools/benchmarks/src/scoped_css.rs
+      - tools/benchmarks/scripts/scoped-css-paired.ts
+      - tools/ci/workflows/03-scoped-css/**
+      - .github/workflows/03-scoped-css.yml
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Exact base commit
+        type: string
+        required: true
+      head:
+        description: Exact head commit
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: scoped-css-paired-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+jobs:
+  measure:
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 40
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base }}
+      HEAD_SHA: ${{ github.event_name == 'pull_request' && github.sha || inputs.head }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0
+        with:
+          toolchain: 1.100.0
+      - name: Build authentic source consumers and separate allocation observers
+        run: node tools/benchmarks/scripts/scoped-css-paired.ts prepare
+      - name: Require equal full outputs, first-call and warm CPU pairs, allocation witnesses
+        run: node tools/benchmarks/scripts/scoped-css-paired.ts measure
+      - name: Retain every source identity, sample, observer and raw profile
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: scoped-css-paired-${{ github.run_id }}
+          path: |-
+            ${{ runner.temp }}/scoped-css/*.json
+            ${{ runner.temp }}/scoped-css/*.time
+            ${{ runner.temp }}/scoped-css/*.stdout
+            ${{ runner.temp }}/scoped-css/*.stderr
+            ${{ runner.temp }}/scoped-css/base/*.json
+            ${{ runner.temp }}/scoped-css/base/*.jsonl
+            ${{ runner.temp }}/scoped-css/base/*.stderr
+            ${{ runner.temp }}/scoped-css/base/Cargo.*
+            ${{ runner.temp }}/scoped-css/base/main.rs
+            ${{ runner.temp }}/scoped-css/base/scoped-css-*
+            ${{ runner.temp }}/scoped-css/head/*.json
+            ${{ runner.temp }}/scoped-css/head/*.jsonl
+            ${{ runner.temp }}/scoped-css/head/*.stderr
+            ${{ runner.temp }}/scoped-css/head/Cargo.*
+            ${{ runner.temp }}/scoped-css/head/main.rs
+            ${{ runner.temp }}/scoped-css/head/scoped-css-*
+          if-no-files-found: error
+          retention-days: 90

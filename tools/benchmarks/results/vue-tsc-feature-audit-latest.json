@@ -1,0 +1,583 @@
+{
+  "generatedAt": "2026-12-06T14:14:42.456Z",
+  "source": "6e3d8d46bf0ea754bdca725b06b12c4be942c9d6",
+  "run": "https://github.com/ubugeeei-prod/vize/actions/runs/47658407031",
+  "versions": {
+    "vue-tsc": "3.4.0",
+    "typescript": "6.0.3",
+    "vue": "3.5.47",
+    "native": "Version 7.0.2"
+  },
+  "cases": [
+    {
+      "name": "static-component-is-template-ref",
+      "fixed": false,
+      "strictTemplates": false,
+      "vueTsc": {
+        "status": 0,
+        "diagnostics": [],
+        "stdout": "",
+        "stderr": ""
+      },
+      "vize": {
+        "status": 1,
+        "diagnostics": [
+          [
+            "src/SearchBox.vue",
+            "error",
+            "7",
+            "16",
+            "TS2551",
+            "Property 'selct' does not exist on type 'HTMLInputElement'. Did you mean 'select'?"
+          ]
+        ],
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"src/SearchBox.vue\",\n      \"diagnostics\": [\n        \"error:7:16 [TS2551] Property 'selct' does not exist on type 'HTMLInputElement'. Did you mean 'select'?\"\n      ]\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.json\",\n      \"compilerOptions\": {\n        \"lib\": [\n          \"ESNext\",\n          \"DOM\"\n        ],\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"src/SearchBox.vue\"\n      ]\n    }\n  ],\n  \"errorCount\": 1,\n  \"warningCount\": 0,\n  \"fileCount\": 1\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "static-component-is-template-ref",
+      "fixed": false,
+      "strictTemplates": true,
+      "vueTsc": {
+        "status": 2,
+        "diagnostics": [
+          [
+            "src/SearchBox.vue",
+            "error",
+            "12",
+            "4",
+            "TS2339",
+            "Property 'component' does not exist on type '{}'."
+          ]
+        ],
+        "stdout": "src/SearchBox.vue(12,4): error TS2339: Property 'component' does not exist on type '{}'.\n",
+        "stderr": ""
+      },
+      "vize": {
+        "status": 1,
+        "diagnostics": [
+          [
+            "src/SearchBox.vue",
+            "error",
+            "7",
+            "16",
+            "TS2551",
+            "Property 'selct' does not exist on type 'HTMLInputElement'. Did you mean 'select'?"
+          ]
+        ],
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"src/SearchBox.vue\",\n      \"diagnostics\": [\n        \"error:7:16 [TS2551] Property 'selct' does not exist on type 'HTMLInputElement'. Did you mean 'select'?\"\n      ]\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.json\",\n      \"compilerOptions\": {\n        \"lib\": [\n          \"ESNext\",\n          \"DOM\"\n        ],\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"src/SearchBox.vue\"\n      ]\n    }\n  ],\n  \"errorCount\": 1,\n  \"warningCount\": 0,\n  \"fileCount\": 1\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "static-component-is-template-ref",
+      "fixed": true,
+      "strictTemplates": false,
+      "vueTsc": {
+        "status": 0,
+        "diagnostics": [],
+        "stdout": "",
+        "stderr": ""
+      },
+      "vize": {
+        "status": 0,
+        "diagnostics": [],
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"src/SearchBox.vue\",\n      \"diagnostics\": []\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.json\",\n      \"compilerOptions\": {\n        \"lib\": [\n          \"ESNext\",\n          \"DOM\"\n        ],\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"src/SearchBox.vue\"\n      ]\n    }\n  ],\n  \"errorCount\": 0,\n  \"warningCount\": 0,\n  \"fileCount\": 1\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "static-component-is-template-ref",
+      "fixed": true,
+      "strictTemplates": true,
+      "vueTsc": {
+        "status": 2,
+        "diagnostics": [
+          [
+            "src/SearchBox.vue",
+            "error",
+            "12",
+            "4",
+            "TS2339",
+            "Property 'component' does not exist on type '{}'."
+          ]
+        ],
+        "stdout": "src/SearchBox.vue(12,4): error TS2339: Property 'component' does not exist on type '{}'.\n",
+        "stderr": ""
+      },
+      "vize": {
+        "status": 0,
+        "diagnostics": [],
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"src/SearchBox.vue\",\n      \"diagnostics\": []\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.json\",\n      \"compilerOptions\": {\n        \"lib\": [\n          \"ESNext\",\n          \"DOM\"\n        ],\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"src/SearchBox.vue\"\n      ]\n    }\n  ],\n  \"errorCount\": 0,\n  \"warningCount\": 0,\n  \"fileCount\": 1\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "template-ref-key-in-local-function",
+      "fixed": false,
+      "strictTemplates": false,
+      "vueTsc": {
+        "status": 2,
+        "diagnostics": [
+          [
+            "src/ConfirmDialog.vue",
+            "error",
+            "6",
+            "30",
+            "TS2339",
+            "Property 'showModal' does not exist on type '{}'."
+          ]
+        ],
+        "stdout": "src/ConfirmDialog.vue(6,30): error TS2339: Property 'showModal' does not exist on type '{}'.\n",
+        "stderr": ""
+      },
+      "vize": {
+        "status": 1,
+        "diagnostics": [
+          [
+            "src/ConfirmDialog.vue",
+            "error",
+            "5",
+            "33",
+            "TS2339",
+            "Property 'dialgo' does not exist on type '$TemplateRefs'."
+          ],
+          [
+            "src/ConfirmDialog.vue",
+            "error",
+            "6",
+            "30",
+            "TS2339",
+            "Property 'showModal' does not exist on type '{}'."
+          ]
+        ],
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"src/ConfirmDialog.vue\",\n      \"diagnostics\": [\n        \"error:5:33 [TS2339] Property 'dialgo' does not exist on type '$TemplateRefs'.\",\n        \"error:6:30 [TS2339] Property 'showModal' does not exist on type '{}'.\"\n      ]\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.json\",\n      \"compilerOptions\": {\n        \"lib\": [\n          \"ESNext\",\n          \"DOM\"\n        ],\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"src/ConfirmDialog.vue\"\n      ]\n    }\n  ],\n  \"errorCount\": 2,\n  \"warningCount\": 0,\n  \"fileCount\": 1\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "template-ref-key-in-local-function",
+      "fixed": false,
+      "strictTemplates": true,
+      "vueTsc": {
+        "status": 2,
+        "diagnostics": [
+          [
+            "src/ConfirmDialog.vue",
+            "error",
+            "6",
+            "30",
+            "TS2339",
+            "Property 'showModal' does not exist on type '{}'."
+          ]
+        ],
+        "stdout": "src/ConfirmDialog.vue(6,30): error TS2339: Property 'showModal' does not exist on type '{}'.\n",
+        "stderr": ""
+      },
+      "vize": {
+        "status": 1,
+        "diagnostics": [
+          [
+            "src/ConfirmDialog.vue",
+            "error",
+            "5",
+            "33",
+            "TS2339",
+            "Property 'dialgo' does not exist on type '$TemplateRefs'."
+          ],
+          [
+            "src/ConfirmDialog.vue",
+            "error",
+            "6",
+            "30",
+            "TS2339",
+            "Property 'showModal' does not exist on type '{}'."
+          ]
+        ],
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"src/ConfirmDialog.vue\",\n      \"diagnostics\": [\n        \"error:5:33 [TS2339] Property 'dialgo' does not exist on type '$TemplateRefs'.\",\n        \"error:6:30 [TS2339] Property 'showModal' does not exist on type '{}'.\"\n      ]\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.json\",\n      \"compilerOptions\": {\n        \"lib\": [\n          \"ESNext\",\n          \"DOM\"\n        ],\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"src/ConfirmDialog.vue\"\n      ]\n    }\n  ],\n  \"errorCount\": 2,\n  \"warningCount\": 0,\n  \"fileCount\": 1\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "template-ref-key-in-local-function",
+      "fixed": true,
+      "strictTemplates": false,
+      "vueTsc": {
+        "status": 2,
+        "diagnostics": [
+          [
+            "src/ConfirmDialog.vue",
+            "error",
+            "6",
+            "30",
+            "TS2339",
+            "Property 'showModal' does not exist on type '{}'."
+          ]
+        ],
+        "stdout": "src/ConfirmDialog.vue(6,30): error TS2339: Property 'showModal' does not exist on type '{}'.\n",
+        "stderr": ""
+      },
+      "vize": {
+        "status": 0,
+        "diagnostics": [],
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"src/ConfirmDialog.vue\",\n      \"diagnostics\": []\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.json\",\n      \"compilerOptions\": {\n        \"lib\": [\n          \"ESNext\",\n          \"DOM\"\n        ],\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"src/ConfirmDialog.vue\"\n      ]\n    }\n  ],\n  \"errorCount\": 0,\n  \"warningCount\": 0,\n  \"fileCount\": 1\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "template-ref-key-in-local-function",
+      "fixed": true,
+      "strictTemplates": true,
+      "vueTsc": {
+        "status": 2,
+        "diagnostics": [
+          [
+            "src/ConfirmDialog.vue",
+            "error",
+            "6",
+            "30",
+            "TS2339",
+            "Property 'showModal' does not exist on type '{}'."
+          ]
+        ],
+        "stdout": "src/ConfirmDialog.vue(6,30): error TS2339: Property 'showModal' does not exist on type '{}'.\n",
+        "stderr": ""
+      },
+      "vize": {
+        "status": 0,
+        "diagnostics": [],
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"src/ConfirmDialog.vue\",\n      \"diagnostics\": []\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.json\",\n      \"compilerOptions\": {\n        \"lib\": [\n          \"ESNext\",\n          \"DOM\"\n        ],\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"src/ConfirmDialog.vue\"\n      ]\n    }\n  ],\n  \"errorCount\": 0,\n  \"warningCount\": 0,\n  \"fileCount\": 1\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "unknown-native-event",
+      "fixed": false,
+      "strictTemplates": false,
+      "vueTsc": {
+        "status": 0,
+        "diagnostics": [],
+        "stdout": "",
+        "stderr": ""
+      },
+      "vize": {
+        "status": 1,
+        "diagnostics": [
+          [
+            "src/Accordion.vue",
+            "error",
+            "8",
+            "41",
+            "TS2345",
+            "Argument of type '(el: HTMLElement) => void' is not assignable to parameter of type '(_e: Event) => unknown'.\nTypes of parameters 'el' and '_e' are incompatible.\nType 'Event' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 318 more. (source: <div class=\"accordion\" @before-enter=\"beforeEnter\">; binding: @before-enter)"
+          ]
+        ],
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"src/Accordion.vue\",\n      \"diagnostics\": [\n        \"error:8:41 [TS2345] Argument of type '(el: HTMLElement) => void' is not assignable to parameter of type '(_e: Event) => unknown'.\\nTypes of parameters 'el' and '_e' are incompatible.\\nType 'Event' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 318 more. (source: <div class=\\\"accordion\\\" @before-enter=\\\"beforeEnter\\\">; binding: @before-enter)\"\n      ]\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.json\",\n      \"compilerOptions\": {\n        \"lib\": [\n          \"ESNext\",\n          \"DOM\"\n        ],\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"src/Accordion.vue\"\n      ]\n    }\n  ],\n  \"errorCount\": 1,\n  \"warningCount\": 0,\n  \"fileCount\": 1\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "unknown-native-event",
+      "fixed": false,
+      "strictTemplates": true,
+      "vueTsc": {
+        "status": 0,
+        "diagnostics": [],
+        "stdout": "",
+        "stderr": ""
+      },
+      "vize": {
+        "status": 1,
+        "diagnostics": [
+          [
+            "src/Accordion.vue",
+            "error",
+            "8",
+            "41",
+            "TS2345",
+            "Argument of type '(el: HTMLElement) => void' is not assignable to parameter of type '(_e: Event) => unknown'.\nTypes of parameters 'el' and '_e' are incompatible.\nType 'Event' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 318 more. (source: <div class=\"accordion\" @before-enter=\"beforeEnter\">; binding: @before-enter)"
+          ]
+        ],
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"src/Accordion.vue\",\n      \"diagnostics\": [\n        \"error:8:41 [TS2345] Argument of type '(el: HTMLElement) => void' is not assignable to parameter of type '(_e: Event) => unknown'.\\nTypes of parameters 'el' and '_e' are incompatible.\\nType 'Event' is missing the following properties from type 'HTMLElement': accessKey, accessKeyLabel, autocapitalize, autocorrect, and 318 more. (source: <div class=\\\"accordion\\\" @before-enter=\\\"beforeEnter\\\">; binding: @before-enter)\"\n      ]\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.json\",\n      \"compilerOptions\": {\n        \"lib\": [\n          \"ESNext\",\n          \"DOM\"\n        ],\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"src/Accordion.vue\"\n      ]\n    }\n  ],\n  \"errorCount\": 1,\n  \"warningCount\": 0,\n  \"fileCount\": 1\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "unknown-native-event",
+      "fixed": true,
+      "strictTemplates": false,
+      "vueTsc": {
+        "status": 0,
+        "diagnostics": [],
+        "stdout": "",
+        "stderr": ""
+      },
+      "vize": {
+        "status": 0,
+        "diagnostics": [],
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"src/Accordion.vue\",\n      \"diagnostics\": []\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.json\",\n      \"compilerOptions\": {\n        \"lib\": [\n          \"ESNext\",\n          \"DOM\"\n        ],\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"src/Accordion.vue\"\n      ]\n    }\n  ],\n  \"errorCount\": 0,\n  \"warningCount\": 0,\n  \"fileCount\": 1\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "unknown-native-event",
+      "fixed": true,
+      "strictTemplates": true,
+      "vueTsc": {
+        "status": 0,
+        "diagnostics": [],
+        "stdout": "",
+        "stderr": ""
+      },
+      "vize": {
+        "status": 0,
+        "diagnostics": [],
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"src/Accordion.vue\",\n      \"diagnostics\": []\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.json\",\n      \"compilerOptions\": {\n        \"lib\": [\n          \"ESNext\",\n          \"DOM\"\n        ],\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"src/Accordion.vue\"\n      ]\n    }\n  ],\n  \"errorCount\": 0,\n  \"warningCount\": 0,\n  \"fileCount\": 1\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "unknown-slot-name",
+      "fixed": false,
+      "strictTemplates": false,
+      "vueTsc": {
+        "status": 0,
+        "diagnostics": [],
+        "stdout": "",
+        "stderr": ""
+      },
+      "vize": {
+        "status": 1,
+        "diagnostics": [
+          [
+            "src/Panel.vue",
+            "error",
+            "7",
+            "16",
+            "TS2339",
+            "Property 'description' does not exist on type 'Partial<$Slots>'. (source: <template #description>Connect a node first.</template>; binding: #description)"
+          ]
+        ],
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"src/EmptyState.vue\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"src/Panel.vue\",\n      \"diagnostics\": [\n        \"error:7:16 [TS2339] Property 'description' does not exist on type 'Partial<$Slots>'. (source: <template #description>Connect a node first.</template>; binding: #description)\"\n      ]\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.json\",\n      \"compilerOptions\": {\n        \"lib\": [\n          \"ESNext\",\n          \"DOM\"\n        ],\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"src/EmptyState.vue\",\n        \"src/Panel.vue\"\n      ]\n    }\n  ],\n  \"errorCount\": 1,\n  \"warningCount\": 0,\n  \"fileCount\": 2\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "unknown-slot-name",
+      "fixed": false,
+      "strictTemplates": true,
+      "vueTsc": {
+        "status": 0,
+        "diagnostics": [],
+        "stdout": "",
+        "stderr": ""
+      },
+      "vize": {
+        "status": 1,
+        "diagnostics": [
+          [
+            "src/Panel.vue",
+            "error",
+            "7",
+            "16",
+            "TS2339",
+            "Property 'description' does not exist on type 'Partial<$Slots>'. (source: <template #description>Connect a node first.</template>; binding: #description)"
+          ]
+        ],
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"src/EmptyState.vue\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"src/Panel.vue\",\n      \"diagnostics\": [\n        \"error:7:16 [TS2339] Property 'description' does not exist on type 'Partial<$Slots>'. (source: <template #description>Connect a node first.</template>; binding: #description)\"\n      ]\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.json\",\n      \"compilerOptions\": {\n        \"lib\": [\n          \"ESNext\",\n          \"DOM\"\n        ],\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"src/EmptyState.vue\",\n        \"src/Panel.vue\"\n      ]\n    }\n  ],\n  \"errorCount\": 1,\n  \"warningCount\": 0,\n  \"fileCount\": 2\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "unknown-slot-name",
+      "fixed": true,
+      "strictTemplates": false,
+      "vueTsc": {
+        "status": 0,
+        "diagnostics": [],
+        "stdout": "",
+        "stderr": ""
+      },
+      "vize": {
+        "status": 0,
+        "diagnostics": [],
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"src/EmptyState.vue\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"src/Panel.vue\",\n      \"diagnostics\": []\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.json\",\n      \"compilerOptions\": {\n        \"lib\": [\n          \"ESNext\",\n          \"DOM\"\n        ],\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"src/EmptyState.vue\",\n        \"src/Panel.vue\"\n      ]\n    }\n  ],\n  \"errorCount\": 0,\n  \"warningCount\": 0,\n  \"fileCount\": 2\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "unknown-slot-name",
+      "fixed": true,
+      "strictTemplates": true,
+      "vueTsc": {
+        "status": 0,
+        "diagnostics": [],
+        "stdout": "",
+        "stderr": ""
+      },
+      "vize": {
+        "status": 0,
+        "diagnostics": [],
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"src/EmptyState.vue\",\n      \"diagnostics\": []\n    },\n    {\n      \"file\": \"src/Panel.vue\",\n      \"diagnostics\": []\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.json\",\n      \"compilerOptions\": {\n        \"lib\": [\n          \"ESNext\",\n          \"DOM\"\n        ],\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"src/EmptyState.vue\",\n        \"src/Panel.vue\"\n      ]\n    }\n  ],\n  \"errorCount\": 0,\n  \"warningCount\": 0,\n  \"fileCount\": 2\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "unresolved-prop-type",
+      "fixed": false,
+      "strictTemplates": false,
+      "vueTsc": {
+        "status": 2,
+        "diagnostics": [
+          [
+            "src/NodePanel.vue",
+            "error",
+            "3",
+            "30",
+            "TS2307",
+            "Cannot find module 'missing-run-data' or its corresponding type declarations."
+          ]
+        ],
+        "stdout": "src/NodePanel.vue(3,30): error TS2307: Cannot find module 'missing-run-data' or its corresponding type declarations.\n",
+        "stderr": ""
+      },
+      "vize": {
+        "status": 1,
+        "diagnostics": [
+          [
+            "src/NodePanel.vue",
+            "error",
+            "16",
+            "18",
+            "TS2339",
+            "Property 'label' does not exist on type 'PanelNode'. (source: <span>{{ node?.label }}</span>)"
+          ],
+          [
+            "src/NodePanel.vue",
+            "error",
+            "3",
+            "30",
+            "TS2307",
+            "Cannot find module 'missing-run-data' or its corresponding type declarations."
+          ]
+        ],
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"src/NodePanel.vue\",\n      \"diagnostics\": [\n        \"error:3:30 [TS2307] Cannot find module 'missing-run-data' or its corresponding type declarations.\",\n        \"error:16:18 [TS2339] Property 'label' does not exist on type 'PanelNode'. (source: <span>{{ node?.label }}</span>)\"\n      ]\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.json\",\n      \"compilerOptions\": {\n        \"lib\": [\n          \"ESNext\",\n          \"DOM\"\n        ],\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"src/NodePanel.vue\"\n      ]\n    }\n  ],\n  \"errorCount\": 2,\n  \"warningCount\": 0,\n  \"fileCount\": 1\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "unresolved-prop-type",
+      "fixed": false,
+      "strictTemplates": true,
+      "vueTsc": {
+        "status": 2,
+        "diagnostics": [
+          [
+            "src/NodePanel.vue",
+            "error",
+            "3",
+            "30",
+            "TS2307",
+            "Cannot find module 'missing-run-data' or its corresponding type declarations."
+          ]
+        ],
+        "stdout": "src/NodePanel.vue(3,30): error TS2307: Cannot find module 'missing-run-data' or its corresponding type declarations.\n",
+        "stderr": ""
+      },
+      "vize": {
+        "status": 1,
+        "diagnostics": [
+          [
+            "src/NodePanel.vue",
+            "error",
+            "16",
+            "18",
+            "TS2339",
+            "Property 'label' does not exist on type 'PanelNode'. (source: <span>{{ node?.label }}</span>)"
+          ],
+          [
+            "src/NodePanel.vue",
+            "error",
+            "3",
+            "30",
+            "TS2307",
+            "Cannot find module 'missing-run-data' or its corresponding type declarations."
+          ]
+        ],
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"src/NodePanel.vue\",\n      \"diagnostics\": [\n        \"error:3:30 [TS2307] Cannot find module 'missing-run-data' or its corresponding type declarations.\",\n        \"error:16:18 [TS2339] Property 'label' does not exist on type 'PanelNode'. (source: <span>{{ node?.label }}</span>)\"\n      ]\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.json\",\n      \"compilerOptions\": {\n        \"lib\": [\n          \"ESNext\",\n          \"DOM\"\n        ],\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"src/NodePanel.vue\"\n      ]\n    }\n  ],\n  \"errorCount\": 2,\n  \"warningCount\": 0,\n  \"fileCount\": 1\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "unresolved-prop-type",
+      "fixed": true,
+      "strictTemplates": false,
+      "vueTsc": {
+        "status": 2,
+        "diagnostics": [
+          [
+            "src/NodePanel.vue",
+            "error",
+            "3",
+            "30",
+            "TS2307",
+            "Cannot find module 'missing-run-data' or its corresponding type declarations."
+          ]
+        ],
+        "stdout": "src/NodePanel.vue(3,30): error TS2307: Cannot find module 'missing-run-data' or its corresponding type declarations.\n",
+        "stderr": ""
+      },
+      "vize": {
+        "status": 1,
+        "diagnostics": [
+          [
+            "src/NodePanel.vue",
+            "error",
+            "3",
+            "30",
+            "TS2307",
+            "Cannot find module 'missing-run-data' or its corresponding type declarations."
+          ]
+        ],
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"src/NodePanel.vue\",\n      \"diagnostics\": [\n        \"error:3:30 [TS2307] Cannot find module 'missing-run-data' or its corresponding type declarations.\"\n      ]\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.json\",\n      \"compilerOptions\": {\n        \"lib\": [\n          \"ESNext\",\n          \"DOM\"\n        ],\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"src/NodePanel.vue\"\n      ]\n    }\n  ],\n  \"errorCount\": 1,\n  \"warningCount\": 0,\n  \"fileCount\": 1\n}\n",
+        "stderr": ""
+      }
+    },
+    {
+      "name": "unresolved-prop-type",
+      "fixed": true,
+      "strictTemplates": true,
+      "vueTsc": {
+        "status": 2,
+        "diagnostics": [
+          [
+            "src/NodePanel.vue",
+            "error",
+            "3",
+            "30",
+            "TS2307",
+            "Cannot find module 'missing-run-data' or its corresponding type declarations."
+          ]
+        ],
+        "stdout": "src/NodePanel.vue(3,30): error TS2307: Cannot find module 'missing-run-data' or its corresponding type declarations.\n",
+        "stderr": ""
+      },
+      "vize": {
+        "status": 1,
+        "diagnostics": [
+          [
+            "src/NodePanel.vue",
+            "error",
+            "3",
+            "30",
+            "TS2307",
+            "Cannot find module 'missing-run-data' or its corresponding type declarations."
+          ]
+        ],
+        "stdout": "{\n  \"files\": [\n    {\n      \"file\": \"src/NodePanel.vue\",\n      \"diagnostics\": [\n        \"error:3:30 [TS2307] Cannot find module 'missing-run-data' or its corresponding type declarations.\"\n      ]\n    }\n  ],\n  \"programs\": [\n    {\n      \"root\": \".\",\n      \"tsconfig\": \"tsconfig.json\",\n      \"compilerOptions\": {\n        \"lib\": [\n          \"ESNext\",\n          \"DOM\"\n        ],\n        \"module\": \"ESNext\",\n        \"moduleResolution\": \"Bundler\",\n        \"noEmit\": true,\n        \"skipLibCheck\": true,\n        \"strict\": true,\n        \"target\": \"ESNext\",\n        \"types\": []\n      },\n      \"files\": [\n        \"src/NodePanel.vue\"\n      ]\n    }\n  ],\n  \"errorCount\": 1,\n  \"warningCount\": 0,\n  \"fileCount\": 1\n}\n",
+        "stderr": ""
+      }
+    }
+  ]
+}

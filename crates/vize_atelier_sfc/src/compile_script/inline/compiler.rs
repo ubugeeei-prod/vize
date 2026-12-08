@@ -23,11 +23,11 @@ use vize_carton::{String, ToCompactString, profile};
 use crate::script::ScriptCompileContext;
 use crate::types::{CssModuleMapping, SfcError};
 
-use super::super::artifacts::erase_artifact_macro_statements;
+use super::super::artifacts::erase_artifact_macro_statements_traced;
 use super::super::function_mode::contains_top_level_await;
 use super::super::lazy_hydration::transform_lazy_hydration_macros;
 use super::super::props::{
-    extract_with_defaults_values, validate_macro_scope_references,
+    extract_with_defaults_values, validate_macro_scope_references, validate_model_names,
     validate_props_destructure_default_types,
 };
 use super::super::runtime_imports::RuntimeModule;
@@ -54,18 +54,29 @@ pub fn compile_script_setup_inline(
     scope_id: &str,
     filename: Option<&str>,
 ) -> Result<ScriptCompileResult, SfcError> {
+    let source = content;
     let transformed = transform_lazy_hydration_macros(content);
     let content = transformed
         .as_ref()
         .map(|result| result.code.as_str())
         .unwrap_or(content);
-    let erased_content = erase_artifact_macro_statements(content);
+    let erased_content = erase_artifact_macro_statements_traced(content, false);
     let content = erased_content
         .as_ref()
-        .map(|content| content.as_str())
+        .map(|(content, _)| content.as_str())
         .unwrap_or(content);
-    let mut ctx =
+    let (mut ctx, facts) =
         build_script_setup_context(content, normal_script_content, filename, source_is_ts);
+    if facts.duplicate_model_name.is_some() {
+        let mut runs = crate::module_map::Runs::identity(source.len());
+        if let Some(lazy) = &transformed {
+            runs = lazy.runs.compose(&runs);
+        }
+        if let Some((_, erased_runs)) = &erased_content {
+            runs = erased_runs.compose(&runs);
+        }
+        validate_model_names(&facts, 0, source, Some(&runs))?;
+    }
     let mut result = compile_script_setup_inline_with_context(
         &mut ctx,
         crate::types::PropsDestructure::True,
@@ -277,7 +288,7 @@ fn build_script_setup_context(
     normal_script_content: Option<&str>,
     filename: Option<&str>,
     source_is_ts: bool,
-) -> ScriptCompileContext {
+) -> (ScriptCompileContext, crate::script::ScriptAnalysisFacts) {
     let mut ctx = profile!(
         "atelier.script_inline.context.new",
         ScriptCompileContext::new(content)
@@ -307,6 +318,9 @@ fn build_script_setup_context(
             );
         }
     }
-    profile!("atelier.script_inline.context.analyze", ctx.analyze());
-    ctx
+    let facts = profile!(
+        "atelier.script_inline.context.analyze",
+        ctx.analyze_checked(crate::types::PropsDestructure::True)
+    );
+    (ctx, facts)
 }

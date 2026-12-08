@@ -1,0 +1,257 @@
+// Template checks of the generic-constructor-missing-props fixture's App.vue,
+// as the content mapper projects them.
+function __template() {
+  // Component props value checks (template scope)
+  // @vize-map: prop -> 1002:1014
+  const __vize_prop_check_8_value: $AttrValue<__Over_Props_8, "value", typeof Over, __Over_8_prop_value> = "text" satisfies __Over_8_prop_value;
+  void __vize_prop_check_8_value;
+  // @ts-ignore Inference-only gate.
+  type __vize_check_bound_8_ctor = typeof Over extends { readonly __vizeComponentMarker: true } ? any : typeof Over; type __vize_check_bound_8_length = globalThis.ConstructorParameters<__vize_check_bound_8_ctor>["length"]; type __vize_check_bound_8 = number extends __vize_check_bound_8_length ? false : 0 extends __vize_check_bound_8_length ? false : 1 extends __vize_check_bound_8_length ? true : 2 extends __vize_check_bound_8_length ? true : false; type __vize_check_bound_8_input = __vize_check_bound_8 extends true ? globalThis.ConstructorParameters<__vize_check_bound_8_ctor>[0] : never;
+  // @ts-ignore Inference-only bound instance; the mapped whole-props call owns diagnostics.
+  const __vize_check_bound_8_instance = new (undefined as unknown as (__vize_check_bound_8 extends true ? typeof Over : any))({
+    "value": "text",
+  });
+  // @ts-ignore An instance may lack the member.
+  type __Over_Check_8_bound = __vize_check_bound_8 extends true ? 0 extends (1 & (typeof __vize_check_bound_8_instance)["$props"]) ? __Over_Check_8 : $PropChecker<typeof Over, (typeof __vize_check_bound_8_instance)["$props"] & $EmitListeners<typeof Over>, $ComponentCheckTail<typeof Over>> : __Over_Check_8;
+  (undefined as unknown as __Over_Check_8_bound)({
+    "value": "text",
+  });
+  type $SlotContract_8 = $StructuralSlots<typeof Over>;
+  const __vize_required_slots_8: $RequiredSlots<$SlotContract_8, {}> = {};
+  void __vize_required_slots_8;
+  // @vize-map: prop -> 1026:1038
+  const __vize_prop_check_9_value: $AttrValue<__Pair_Props_9, "value", typeof Pair, __Pair_9_prop_value> = "text" satisfies __Pair_9_prop_value;
+  void __vize_prop_check_9_value;
+  // @ts-ignore Inference-only gate.
+  type __vize_check_bound_9_ctor = typeof Pair extends { readonly __vizeComponentMarker: true } ? any : typeof Pair; type __vize_check_bound_9_length = globalThis.ConstructorParameters<__vize_check_bound_9_ctor>["length"]; type __vize_check_bound_9 = number extends __vize_check_bound_9_length ? false : 0 extends __vize_check_bound_9_length ? false : 1 extends __vize_check_bound_9_length ? true : 2 extends __vize_check_bound_9_length ? true : false; type __vize_check_bound_9_input = __vize_check_bound_9 extends true ? globalThis.ConstructorParameters<__vize_check_bound_9_ctor>[0] : never;
+  // @ts-ignore Inference-only bound instance; the mapped whole-props call owns diagnostics.
+  const __vize_check_bound_9_instance = new (undefined as unknown as (__vize_check_bound_9 extends true ? typeof Pair : any))({
+    "value": "text",
+  });
+  // @ts-ignore An instance may lack the member.
+  type __Pair_Check_9_bound = __vize_check_bound_9 extends true ? 0 extends (1 & (typeof __vize_check_bound_9_instance)["$props"]) ? __Pair_Check_9 : $PropChecker<typeof Pair, (typeof __vize_check_bound_9_instance)["$props"] & $EmitListeners<typeof Pair>, $ComponentCheckTail<typeof Pair>> : __Pair_Check_9;
+  (undefined as unknown as __Pair_Check_9_bound)({
+    "value": "text",
+  });
+  type $SlotContract_9 = $StructuralSlots<typeof Pair>;
+  const __vize_required_slots_9: $RequiredSlots<$SlotContract_9, {}> = {};
+  void __vize_required_slots_9;
+  // @vize-map: prop -> 1050:1062
+  const __vize_prop_check_10_value: $AttrValue<__Pair_Props_10, "value", typeof Pair, __Pair_10_prop_value> = "text" satisfies __Pair_10_prop_value;
+  void __vize_prop_check_10_value;
+  // @vize-map: prop -> 1063:1073
+  const __vize_prop_check_10_other: $AttrValue<__Pair_Props_10, "other", typeof Pair, __Pair_10_prop_other> = 1 satisfies __Pair_10_prop_other;
+  void __vize_prop_check_10_other;
+  // @ts-ignore Inference-only gate.
+  type __vize_check_bound_10_ctor = typeof Pair extends { readonly __vizeComponentMarker: true } ? any : typeof Pair; type __vize_check_bound_10_length = globalThis.ConstructorParameters<__vize_check_bound_10_ctor>["length"]; type __vize_check_bound_10 = number extends __vize_check_bound_10_length ? false : 0 extends __vize_check_bound_10_length ? false : 1 extends __vize_check_bound_10_length ? true : 2 extends __vize_check_bound_10_length ? true : false; type __vize_check_bound_10_input = __vize_check_bound_10 extends true ? globalThis.ConstructorParameters<__vize_check_bound_10_ctor>[0] : never;
+  // @ts-ignore Inference-only bound instance; the mapped whole-props call owns diagnostics.
+  const __vize_check_bound_10_instance = new (undefined as unknown as (__vize_check_bound_10 extends true ? typeof Pair : any))({
+    "value": "text",
+    "other": 1,
+  });
+  // @ts-ignore An instance may lack the member.
+  type __Pair_Check_10_bound = __vize_check_bound_10 extends true ? 0 extends (1 & (typeof __vize_check_bound_10_instance)["$props"]) ? __Pair_Check_10 : $PropChecker<typeof Pair, (typeof __vize_check_bound_10_instance)["$props"] & $EmitListeners<typeof Pair>, $ComponentCheckTail<typeof Pair>> : __Pair_Check_10;
+  (undefined as unknown as __Pair_Check_10_bound)({
+    "value": "text",
+    "other": 1,
+  });
+  type $SlotContract_10 = $StructuralSlots<typeof Pair>;
+  const __vize_required_slots_10: $RequiredSlots<$SlotContract_10, {}> = {};
+  void __vize_required_slots_10;
+  // @vize-map: prop -> 1085:1097
+  const __vize_prop_check_11_value: $AttrValue<__Pair_Props_11, "value", typeof Pair, __Pair_11_prop_value> = "text" satisfies __Pair_11_prop_value;
+  void __vize_prop_check_11_value;
+  // @vize-map: prop -> 1098:1107
+  const __vize_prop_check_11_other: $AttrValue<__Pair_Props_11, "other", typeof Pair, __Pair_11_prop_other> = "x" satisfies __Pair_11_prop_other;
+  void __vize_prop_check_11_other;
+  // @ts-ignore Inference-only gate.
+  type __vize_check_bound_11_ctor = typeof Pair extends { readonly __vizeComponentMarker: true } ? any : typeof Pair; type __vize_check_bound_11_length = globalThis.ConstructorParameters<__vize_check_bound_11_ctor>["length"]; type __vize_check_bound_11 = number extends __vize_check_bound_11_length ? false : 0 extends __vize_check_bound_11_length ? false : 1 extends __vize_check_bound_11_length ? true : 2 extends __vize_check_bound_11_length ? true : false; type __vize_check_bound_11_input = __vize_check_bound_11 extends true ? globalThis.ConstructorParameters<__vize_check_bound_11_ctor>[0] : never;
+  // @ts-ignore Inference-only bound instance; the mapped whole-props call owns diagnostics.
+  const __vize_check_bound_11_instance = new (undefined as unknown as (__vize_check_bound_11 extends true ? typeof Pair : any))({
+    "value": "text",
+    "other": "x",
+  });
+  // @ts-ignore An instance may lack the member.
+  type __Pair_Check_11_bound = __vize_check_bound_11 extends true ? 0 extends (1 & (typeof __vize_check_bound_11_instance)["$props"]) ? __Pair_Check_11 : $PropChecker<typeof Pair, (typeof __vize_check_bound_11_instance)["$props"] & $EmitListeners<typeof Pair>, $ComponentCheckTail<typeof Pair>> : __Pair_Check_11;
+  (undefined as unknown as __Pair_Check_11_bound)({
+    "value": "text",
+    "other": "x",
+  });
+  type $SlotContract_11 = $StructuralSlots<typeof Pair>;
+  const __vize_required_slots_11: $RequiredSlots<$SlotContract_11, {}> = {};
+  void __vize_required_slots_11;
+  // @vize-map: prop -> 1134:1144
+  // @ts-ignore Inference-only guard; authored v-if checks own diagnostics.
+  if ((visible)) {
+    const __vize_prop_check_12_value: $AttrValue<__Pair_Props_12, "value", typeof Pair, __Pair_12_prop_value> = 1 satisfies __Pair_12_prop_value;
+    void __vize_prop_check_12_value;
+    // @ts-ignore Inference-only gate.
+    type __vize_check_bound_12_ctor = typeof Pair extends { readonly __vizeComponentMarker: true } ? any : typeof Pair; type __vize_check_bound_12_length = globalThis.ConstructorParameters<__vize_check_bound_12_ctor>["length"]; type __vize_check_bound_12 = number extends __vize_check_bound_12_length ? false : 0 extends __vize_check_bound_12_length ? false : 1 extends __vize_check_bound_12_length ? true : 2 extends __vize_check_bound_12_length ? true : false; type __vize_check_bound_12_input = __vize_check_bound_12 extends true ? globalThis.ConstructorParameters<__vize_check_bound_12_ctor>[0] : never;
+    // @ts-ignore Inference-only bound instance; the mapped whole-props call owns diagnostics.
+    const __vize_check_bound_12_instance = new (undefined as unknown as (__vize_check_bound_12 extends true ? typeof Pair : any))({
+      "value": 1,
+    });
+    // @ts-ignore An instance may lack the member.
+    type __Pair_Check_12_bound = __vize_check_bound_12 extends true ? 0 extends (1 & (typeof __vize_check_bound_12_instance)["$props"]) ? __Pair_Check_12 : $PropChecker<typeof Pair, (typeof __vize_check_bound_12_instance)["$props"] & $EmitListeners<typeof Pair>, $ComponentCheckTail<typeof Pair>> : __Pair_Check_12;
+    (undefined as unknown as __Pair_Check_12_bound)({
+      "value": 1,
+    });
+    type $SlotContract_12 = __Pair_slot_contract;
+    const __vize_required_slots_12: $RequiredSlots<$SlotContract_12, {}> = {};
+    void __vize_required_slots_12;
+  }
+  // @vize-map: prop -> 1222:1232
+  const __vize_prop_check_14_value: $AttrValue<__Pair_Props_14, "value", typeof Pair, __Pair_14_prop_value> = 1 satisfies __Pair_14_prop_value;
+  void __vize_prop_check_14_value;
+  // @vize-map: prop -> 1233:1243
+  const __vize_prop_check_14_other: $AttrValue<__Pair_Props_14, "other", typeof Pair, __Pair_14_prop_other> = 2 satisfies __Pair_14_prop_other;
+  void __vize_prop_check_14_other;
+  // @ts-ignore Inference-only gate.
+  type __vize_check_bound_14_ctor = typeof Pair extends { readonly __vizeComponentMarker: true } ? any : typeof Pair; type __vize_check_bound_14_length = globalThis.ConstructorParameters<__vize_check_bound_14_ctor>["length"]; type __vize_check_bound_14 = number extends __vize_check_bound_14_length ? false : 0 extends __vize_check_bound_14_length ? false : 1 extends __vize_check_bound_14_length ? true : 2 extends __vize_check_bound_14_length ? true : false; type __vize_check_bound_14_input = __vize_check_bound_14 extends true ? globalThis.ConstructorParameters<__vize_check_bound_14_ctor>[0] : never;
+  // @ts-ignore Inference-only bound instance; the mapped whole-props call owns diagnostics.
+  const __vize_check_bound_14_instance = new (undefined as unknown as (__vize_check_bound_14 extends true ? typeof Pair : any))({
+    ...{} as { "onClick": never },
+    "value": 1,
+    "other": 2,
+  });
+  // @ts-ignore An instance may lack the member.
+  type __Pair_Check_14_bound = __vize_check_bound_14 extends true ? 0 extends (1 & (typeof __vize_check_bound_14_instance)["$props"]) ? __Pair_Check_14 : $PropChecker<typeof Pair, (typeof __vize_check_bound_14_instance)["$props"] & $EmitListeners<typeof Pair>, $ComponentCheckTail<typeof Pair>> : __Pair_Check_14;
+  (undefined as unknown as __Pair_Check_14_bound)({
+    ...{} as { "onClick": never },
+    "value": 1,
+    "other": 2,
+  });
+  type $SlotContract_14 = $StructuralSlots<typeof Pair>;
+  const __vize_required_slots_14: $RequiredSlots<$SlotContract_14, {}> = {};
+  void __vize_required_slots_14;
+  // @vize-map: prop -> 1274:1284
+  const __vize_prop_check_15_value: $AttrValue<__Plain_Props_15, "value", typeof Plain, __Plain_15_prop_value> = 1 satisfies __Plain_15_prop_value;
+  void __vize_prop_check_15_value;
+  // @ts-ignore Inference-only gate.
+  type __vize_check_bound_15_ctor = typeof Plain extends { readonly __vizeComponentMarker: true } ? any : typeof Plain; type __vize_check_bound_15_length = globalThis.ConstructorParameters<__vize_check_bound_15_ctor>["length"]; type __vize_check_bound_15 = number extends __vize_check_bound_15_length ? false : 0 extends __vize_check_bound_15_length ? false : 1 extends __vize_check_bound_15_length ? true : 2 extends __vize_check_bound_15_length ? true : false; type __vize_check_bound_15_input = __vize_check_bound_15 extends true ? globalThis.ConstructorParameters<__vize_check_bound_15_ctor>[0] : never;
+  // @ts-ignore Inference-only bound instance; the mapped whole-props call owns diagnostics.
+  const __vize_check_bound_15_instance = new (undefined as unknown as (__vize_check_bound_15 extends true ? typeof Plain : any))({
+    "value": 1,
+  });
+  // @ts-ignore An instance may lack the member.
+  type __Plain_Check_15_bound = __vize_check_bound_15 extends true ? 0 extends (1 & (typeof __vize_check_bound_15_instance)["$props"]) ? __Plain_Check_15 : $PropChecker<typeof Plain, (typeof __vize_check_bound_15_instance)["$props"] & $EmitListeners<typeof Plain>, $ComponentCheckTail<typeof Plain>> : __Plain_Check_15;
+  (undefined as unknown as __Plain_Check_15_bound)({
+    "value": 1,
+  });
+  type $SlotContract_15 = $StructuralSlots<typeof Plain>;
+  const __vize_required_slots_15: $RequiredSlots<$SlotContract_15, {}> = {};
+  void __vize_required_slots_15;
+  // @vize-map: prop -> 1296:1310
+  const __vize_prop_check_16_value: $AttrValue<__Lone_Props_16, "value", typeof Lone, __Lone_16_prop_value> = 'one' satisfies __Lone_16_prop_value;
+  void __vize_prop_check_16_value;
+  // @ts-ignore Inference-only gate.
+  type __vize_check_bound_16_ctor = typeof Lone extends { readonly __vizeComponentMarker: true } ? any : typeof Lone; type __vize_check_bound_16_length = globalThis.ConstructorParameters<__vize_check_bound_16_ctor>["length"]; type __vize_check_bound_16 = number extends __vize_check_bound_16_length ? false : 0 extends __vize_check_bound_16_length ? false : 1 extends __vize_check_bound_16_length ? true : 2 extends __vize_check_bound_16_length ? true : false; type __vize_check_bound_16_input = __vize_check_bound_16 extends true ? globalThis.ConstructorParameters<__vize_check_bound_16_ctor>[0] : never;
+  // @ts-ignore Inference-only bound instance; the mapped whole-props call owns diagnostics.
+  const __vize_check_bound_16_instance = new (undefined as unknown as (__vize_check_bound_16 extends true ? typeof Lone : any))({
+    ...{} as { "onFooBar": never },
+    "value": 'one',
+  });
+  // @ts-ignore An instance may lack the member.
+  type __Lone_Check_16_bound = __vize_check_bound_16 extends true ? 0 extends (1 & (typeof __vize_check_bound_16_instance)["$props"]) ? __Lone_Check_16 : $PropChecker<typeof Lone, (typeof __vize_check_bound_16_instance)["$props"] & $EmitListeners<typeof Lone>, $ComponentCheckTail<typeof Lone>> : __Lone_Check_16;
+  (undefined as unknown as __Lone_Check_16_bound)({
+    ...{} as { "onFooBar": never },
+    "value": 'one',
+  });
+  type $SlotContract_16 = $StructuralSlots<typeof Lone>;
+  const __vize_required_slots_16: $RequiredSlots<$SlotContract_16, {}> = {};
+  void __vize_required_slots_16;
+  void [
+    () => {
+      (undefined as unknown as __Over_Check_0)({
+        ...{} as { "onFooBar": never },
+      });
+      type $SlotContract_0 = $StructuralSlots<typeof Over>;
+      const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, {}> = {};
+      void __vize_required_slots_0;
+    },
+    () => {
+      (undefined as unknown as __Over_Check_1)({
+      });
+      type $SlotContract_1 = $StructuralSlots<typeof Over>;
+      const __vize_required_slots_1: $RequiredSlots<$SlotContract_1, {}> = {};
+      void __vize_required_slots_1;
+    },
+    () => {
+      (undefined as unknown as __Lone_Check_2)({
+      });
+      type $SlotContract_2 = $StructuralSlots<typeof Lone>;
+      const __vize_required_slots_2: $RequiredSlots<$SlotContract_2, {}> = {};
+      void __vize_required_slots_2;
+    },
+    () => {
+      (undefined as unknown as __Lone_Check_3)({
+        ...{} as { "onFooBar": never },
+      });
+      type $SlotContract_3 = $StructuralSlots<typeof Lone>;
+      const __vize_required_slots_3: $RequiredSlots<$SlotContract_3, {}> = {};
+      void __vize_required_slots_3;
+    },
+    () => {
+      (undefined as unknown as __Literal_Check_4)({
+        ...{} as { "onFooBar": never },
+      });
+      type $SlotContract_4 = $StructuralSlots<typeof Literal>;
+      const __vize_required_slots_4: $RequiredSlots<$SlotContract_4, {}> = {};
+      void __vize_required_slots_4;
+    },
+    () => {
+      (undefined as unknown as __Plain_Check_5)({
+      });
+      type $SlotContract_5 = $StructuralSlots<typeof Plain>;
+      const __vize_required_slots_5: $RequiredSlots<$SlotContract_5, {}> = {};
+      void __vize_required_slots_5;
+    },
+    () => {
+      (undefined as unknown as __Child_Check_6)({
+      });
+      type $SlotContract_6 = $StructuralSlots<typeof Child>;
+      const __vize_required_slots_6: $RequiredSlots<$SlotContract_6, {}> = {};
+      void __vize_required_slots_6;
+    },
+    () => {
+      (undefined as unknown as __Child_Check_7)({
+        ...{} as { "onPick": never },
+      });
+      type $SlotContract_7 = $StructuralSlots<typeof Child>;
+      const __vize_required_slots_7: $RequiredSlots<$SlotContract_7, {}> = {};
+      void __vize_required_slots_7;
+    },
+  ];
+
+  // Component props in v-for scope: row in rows
+  {
+  const __vize_v_for_source_12 = __vForList(rows);
+  for (const [row] of __vize_v_for_source_12) {
+    void row;
+    // @vize-map: prop -> 1187:1199
+    const __vize_prop_check_13_value: $AttrValue<__Pair_Props_13, "value", typeof Pair, __Pair_13_prop_value> = row satisfies __Pair_13_prop_value;
+    void __vize_prop_check_13_value;
+    // @vize-map: prop -> 1200:1210
+    const __vize_prop_check_13_other: $AttrValue<__Pair_Props_13, "other", typeof Pair, __Pair_13_prop_other> = 2 satisfies __Pair_13_prop_other;
+    void __vize_prop_check_13_other;
+    // @ts-ignore Inference-only gate.
+    type __vize_check_bound_13_ctor = typeof Pair extends { readonly __vizeComponentMarker: true } ? any : typeof Pair; type __vize_check_bound_13_length = globalThis.ConstructorParameters<__vize_check_bound_13_ctor>["length"]; type __vize_check_bound_13 = number extends __vize_check_bound_13_length ? false : 0 extends __vize_check_bound_13_length ? false : 1 extends __vize_check_bound_13_length ? true : 2 extends __vize_check_bound_13_length ? true : false; type __vize_check_bound_13_input = __vize_check_bound_13 extends true ? globalThis.ConstructorParameters<__vize_check_bound_13_ctor>[0] : never;
+    // @ts-ignore Inference-only bound instance; the mapped whole-props call owns diagnostics.
+    const __vize_check_bound_13_instance = new (undefined as unknown as (__vize_check_bound_13 extends true ? typeof Pair : any))({
+      "value": row,
+      "other": 2,
+    });
+    // @ts-ignore An instance may lack the member.
+    type __Pair_Check_13_bound = __vize_check_bound_13 extends true ? 0 extends (1 & (typeof __vize_check_bound_13_instance)["$props"]) ? __Pair_Check_13 : $PropChecker<typeof Pair, (typeof __vize_check_bound_13_instance)["$props"] & $EmitListeners<typeof Pair>, $ComponentCheckTail<typeof Pair>> : __Pair_Check_13;
+    (undefined as unknown as __Pair_Check_13_bound)({
+      "value": row,
+      "other": 2,
+    });
+    type $SlotContract_13 = $StructuralSlots<typeof Pair>;
+    const __vize_required_slots_13: $RequiredSlots<$SlotContract_13, {}> = {};
+    void __vize_required_slots_13;
+  }
+  }
+  type __Pair_slot_contract = $StructuralSlots<typeof Pair>;
+
+}

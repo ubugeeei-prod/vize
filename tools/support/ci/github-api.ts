@@ -52,7 +52,7 @@ export interface RunJob {
 // A run here has about 100 jobs, and a full page of them is answered with 502.
 const jobPage = 30;
 
-/** Every job of an explicit attempt, or the latest attempt for a live health report. */
+/** Every job of an explicit attempt; callers without a captured snapshot can request latest. */
 export async function listRunJobs(
   repository: Repository,
   run: number,

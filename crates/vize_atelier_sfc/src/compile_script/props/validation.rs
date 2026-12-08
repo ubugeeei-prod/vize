@@ -13,7 +13,10 @@ use crate::types::SfcError;
 use super::runtime_type::resolve_prop_js_type;
 use super::text_resolve::extract_prop_types_from_type_with_context;
 
-pub(crate) fn validate_props_destructure_mode(
+mod model_names;
+pub(crate) use model_names::validate as validate_model_names;
+
+pub(crate) fn validate_script_analysis_facts(
     facts: &crate::script::ScriptAnalysisFacts,
     block_start: usize,
     source: &str,
@@ -37,20 +40,38 @@ pub(crate) fn validate_props_destructure_mode(
         None
     };
     if let Some((span, message, code)) = diagnostic {
-        let start = prepared_runs
-            .and_then(|runs| runs.lookup(span.start as usize))
-            .unwrap_or(block_start + span.start as usize);
-        let end = prepared_runs
-            .and_then(|runs| runs.lookup((span.end as usize).saturating_sub(1)))
-            .map(|last| last + 1)
-            .unwrap_or(block_start + span.end as usize);
-        return Err(SfcError {
-            message: message.into(),
-            code: Some(code.into()),
-            loc: Some(block_location_for_span(source, start, end)),
-        });
+        return Err(analysis_error(
+            span,
+            message.into(),
+            code,
+            block_start,
+            source,
+            prepared_runs,
+        ));
     }
-    Ok(())
+    validate_model_names(facts, block_start, source, prepared_runs)
+}
+
+fn analysis_error(
+    span: oxc_span::Span,
+    message: String,
+    code: &str,
+    block_start: usize,
+    source: &str,
+    prepared_runs: Option<&crate::module_map::Runs>,
+) -> SfcError {
+    let start = prepared_runs
+        .and_then(|runs| runs.lookup(span.start as usize))
+        .unwrap_or(block_start + span.start as usize);
+    let end = prepared_runs
+        .and_then(|runs| runs.lookup((span.end as usize).saturating_sub(1)))
+        .map(|last| last + 1)
+        .unwrap_or(block_start + span.end as usize);
+    SfcError {
+        message,
+        code: Some(code.into()),
+        loc: Some(block_location_for_span(source, start, end)),
+    }
 }
 
 mod macro_scope;
@@ -109,7 +130,7 @@ pub fn validate_script_setup_semantics_with_parses(
             false,
             crate::types::PropsDestructure::True,
         );
-        validate_props_destructure_mode(&facts, block_start, sfc_source, None)?;
+        validate_script_analysis_facts(&facts, block_start, sfc_source, None)?;
         validate_macro_scope_references_in_program(&ctx, &parsed.program, block_start, sfc_source)?;
         validate_props_destructure_default_types(&ctx, block_start, sfc_source)
     })

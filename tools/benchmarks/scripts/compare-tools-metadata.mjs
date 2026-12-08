@@ -128,6 +128,9 @@ export function buildMetadata({ args, inputDir, files, totalBytes, taskList, opt
       runs: options.runs,
       warmups: options.warmups,
       tasks: taskList,
+      // Every Node process the lanes start inherits this; it is recorded so a
+      // raised heap limit is disclosed beside the timings it allowed.
+      nodeOptions: process.env.NODE_OPTIONS?.trim() || null,
     },
     commands: buildCommands(files.length, options),
     fairness: buildFairnessNotes(files.length, taskList.includes("vite-dev")),

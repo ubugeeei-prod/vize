@@ -32,6 +32,7 @@ export const NATIVE_RUNTIME_FILES = [
   "index.d.ts",
   "language-projection.js",
   "language-projection.d.ts",
+  "locale-catalogs.js",
   "native-binding.js",
   "native-binding-identity.js",
   "native-targets.js",

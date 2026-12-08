@@ -305,38 +305,70 @@
           "src/UiLibraries.vue": "42d6df807c4b1206b744374f8c9c6959a3140154c37439baae80b2cc351a07f0"
         }
       }
+    },
+    {
+      "qualificationRun": "https://github.com/ubugeeei-prod/vize/actions/runs/47781715246",
+      "source": "5c87a4323943ecbbfd7eeb965711d3e1004297e2",
+      "supersededBy": "overloaded generic binding reads in component props literals",
+      "unchanged": "All authored input hashes, complete diagnostics, exit statuses and byte-exact restored packets. The qualification run generated 33 baseline reads as the overloaded `(undefined as unknown as { <__V extends () => unknown>(__v: __V): __V; ... })(name)` call; replacing that prefix with the previous `(<__V,>(__v: __V) => __v)(` reproduces every previous baseline, negative and positive hash byte for byte, so the only generated change is the prefix of bare script-binding reads in component props literals.",
+      "virtualTsSha256Delta": {
+        "baseline": {
+          "src/ComposablesAndRouting.vue": "e07e1e9f775a708aab73997a788cdc39c45ed57729bde4469a65239281621918",
+          "src/GraphAnd3D.vue": "1ee1a074aaab9b3be5c51f10a66d38bfbc4401339121598b52b3c39be97a334d",
+          "src/MediaAndDataViz.vue": "75a65e771b7f632a26464b874efd85ac127c4ff333d562cfc78b135f269dedb5",
+          "src/NaiveUiOptionsApi.vue": "b18a944bfdce57f029a56ffdb38c53970c17edae62894dd06944ef7d68c0afbb",
+          "src/PrimeVueOptionsApi.vue": "28f5480fcefec540e9496a1b4ca92615bf724882d70efd91471b257c09ac1d1d",
+          "src/UiLibraries.vue": "7e8ec1d852e724e96862e1c8a864d4e6bfbfd6686c4223f7edfaec7ec48ca1e2"
+        },
+        "negative": {
+          "src/ComposablesAndRouting.vue": "3a9d14423e8ca22776cdec4194a525aaedab3ae38cdf3b2d594e7fc6ac8ca511",
+          "src/GraphAnd3D.vue": "c9e6e2be9dfc56e7e0b28dcf4d2a46a47379eec24c954264d3b79710e3c98663",
+          "src/MediaAndDataViz.vue": "c8a8b7383cda57fc45f8fdc17acd3f3fea4c2e561dfc6e0704303383a4076b79",
+          "src/NaiveUiOptionsApi.vue": "ab248d5155ff179dfb7d7aa257dc41ebbe6bc42bc1f656a72e78d63c6b559355",
+          "src/PrimeVueOptionsApi.vue": "d90c2f30f82b9d6a0cc9e66092997014dcb122bd0bf400512371a73eb5213c96",
+          "src/UiLibraries.vue": "e349a92ca6d5a552780760f08404f427600403939c5110c5f36b5ad9910974d8"
+        },
+        "positive": {
+          "src/ComposablesAndRouting.vue": "e07e1e9f775a708aab73997a788cdc39c45ed57729bde4469a65239281621918",
+          "src/GraphAnd3D.vue": "b7a5322bd2d10b220fca2e3d47d663baeef05bcf11b273128d343344bf0924ae",
+          "src/MediaAndDataViz.vue": "75a65e771b7f632a26464b874efd85ac127c4ff333d562cfc78b135f269dedb5",
+          "src/NaiveUiOptionsApi.vue": "b18a944bfdce57f029a56ffdb38c53970c17edae62894dd06944ef7d68c0afbb",
+          "src/PrimeVueOptionsApi.vue": "28f5480fcefec540e9496a1b4ca92615bf724882d70efd91471b257c09ac1d1d",
+          "src/UiLibraries.vue": "12a450fdf55d040a50e097ac0ed4b0e18cd5815902d67af3a13810ce200e6d60"
+        }
+      }
     }
   ],
   "virtualTsSha256": {
     "baseline": {
-      "src/ComposablesAndRouting.vue": "e07e1e9f775a708aab73997a788cdc39c45ed57729bde4469a65239281621918",
-      "src/GraphAnd3D.vue": "1ee1a074aaab9b3be5c51f10a66d38bfbc4401339121598b52b3c39be97a334d",
-      "src/MediaAndDataViz.vue": "75a65e771b7f632a26464b874efd85ac127c4ff333d562cfc78b135f269dedb5",
-      "src/NaiveUiOptionsApi.vue": "b18a944bfdce57f029a56ffdb38c53970c17edae62894dd06944ef7d68c0afbb",
-      "src/PrimeVueOptionsApi.vue": "28f5480fcefec540e9496a1b4ca92615bf724882d70efd91471b257c09ac1d1d",
-      "src/UiLibraries.vue": "7e8ec1d852e724e96862e1c8a864d4e6bfbfd6686c4223f7edfaec7ec48ca1e2",
+      "src/ComposablesAndRouting.vue": "13915b481c20a7ce4cbb24985f6e31517ae6ff5165559283c0031f9f540fa4bf",
+      "src/GraphAnd3D.vue": "0df4ae4c4d8a9a4bc0a1d3ece658af69f29af8abc421c86dcfe36b78f083d093",
+      "src/MediaAndDataViz.vue": "b3beb70f3ffc081a825cddf64e30034d9f2f0dacee88af3d6c2ff66d2b41236e",
+      "src/NaiveUiOptionsApi.vue": "11c1c68551dcd3795a9da2d68612cffc3130471f888243a56d70bfeb0a609551",
+      "src/PrimeVueOptionsApi.vue": "6872ded86457d4213ce340d257743cc49e57b558a45ba17e0f65280e3cb8345a",
+      "src/UiLibraries.vue": "d6e7e44b94c81dd8ab8b0f36fb3eb2a811433206285ae8da8ae018426abd238e",
       "src/types.ts": "fd3d5212f52dd73c3ada8bcfd804262bddba7dacf8f9f62e749c4ad072ac773b",
       "src/vendors/nuxt-ui-component.ts": "335393724dae043a042cb96e66622d5b329bb2614bdcda915ca1403e6b4d3429",
       "src/vendors/vue-select.ts": "e2a9154cbef22004c61d9fedb2610eda4842466066b4a20ec8a0933755fc9e57"
     },
     "negative": {
-      "src/ComposablesAndRouting.vue": "3a9d14423e8ca22776cdec4194a525aaedab3ae38cdf3b2d594e7fc6ac8ca511",
-      "src/GraphAnd3D.vue": "c9e6e2be9dfc56e7e0b28dcf4d2a46a47379eec24c954264d3b79710e3c98663",
-      "src/MediaAndDataViz.vue": "c8a8b7383cda57fc45f8fdc17acd3f3fea4c2e561dfc6e0704303383a4076b79",
-      "src/NaiveUiOptionsApi.vue": "ab248d5155ff179dfb7d7aa257dc41ebbe6bc42bc1f656a72e78d63c6b559355",
-      "src/PrimeVueOptionsApi.vue": "d90c2f30f82b9d6a0cc9e66092997014dcb122bd0bf400512371a73eb5213c96",
-      "src/UiLibraries.vue": "e349a92ca6d5a552780760f08404f427600403939c5110c5f36b5ad9910974d8",
+      "src/ComposablesAndRouting.vue": "93d02937aab79c880dc65cd2da6ce0dd01100cc434abc9bf37a47638a53544cd",
+      "src/GraphAnd3D.vue": "928b9b547ab17f5f43fab532f05c61ad5e1fc60dbd868fbf853b53ce7f361ea5",
+      "src/MediaAndDataViz.vue": "7c5771c57e402f788bd21d3427dfae85cbde716c22bf1bb957bc7b59b6717d0e",
+      "src/NaiveUiOptionsApi.vue": "3b53ad7981787ce05fab9d03e2d54ab56fd3553ce424a513ef50865dbb1d3a97",
+      "src/PrimeVueOptionsApi.vue": "472571d4ff0943fff40d08ee4d21a211950ecd9d7b898f6438bab12f738b7716",
+      "src/UiLibraries.vue": "ba9ba5cac841655eff5d29ffa06e8d163ead9a6d4683a0f58a56d2bbbade8d10",
       "src/types.ts": "fd3d5212f52dd73c3ada8bcfd804262bddba7dacf8f9f62e749c4ad072ac773b",
       "src/vendors/nuxt-ui-component.ts": "335393724dae043a042cb96e66622d5b329bb2614bdcda915ca1403e6b4d3429",
       "src/vendors/vue-select.ts": "e2a9154cbef22004c61d9fedb2610eda4842466066b4a20ec8a0933755fc9e57"
     },
     "positive": {
-      "src/ComposablesAndRouting.vue": "e07e1e9f775a708aab73997a788cdc39c45ed57729bde4469a65239281621918",
-      "src/GraphAnd3D.vue": "b7a5322bd2d10b220fca2e3d47d663baeef05bcf11b273128d343344bf0924ae",
-      "src/MediaAndDataViz.vue": "75a65e771b7f632a26464b874efd85ac127c4ff333d562cfc78b135f269dedb5",
-      "src/NaiveUiOptionsApi.vue": "b18a944bfdce57f029a56ffdb38c53970c17edae62894dd06944ef7d68c0afbb",
-      "src/PrimeVueOptionsApi.vue": "28f5480fcefec540e9496a1b4ca92615bf724882d70efd91471b257c09ac1d1d",
-      "src/UiLibraries.vue": "12a450fdf55d040a50e097ac0ed4b0e18cd5815902d67af3a13810ce200e6d60",
+      "src/ComposablesAndRouting.vue": "13915b481c20a7ce4cbb24985f6e31517ae6ff5165559283c0031f9f540fa4bf",
+      "src/GraphAnd3D.vue": "ca576a5dd9a64fe17c1c5974af79d1e4478345da964f00fb5221e3024208985b",
+      "src/MediaAndDataViz.vue": "b3beb70f3ffc081a825cddf64e30034d9f2f0dacee88af3d6c2ff66d2b41236e",
+      "src/NaiveUiOptionsApi.vue": "11c1c68551dcd3795a9da2d68612cffc3130471f888243a56d70bfeb0a609551",
+      "src/PrimeVueOptionsApi.vue": "6872ded86457d4213ce340d257743cc49e57b558a45ba17e0f65280e3cb8345a",
+      "src/UiLibraries.vue": "5ea36706a1ad2effc38a8bdfd35237993516d1e460e5c534b6c06bf8299e07f7",
       "src/types.ts": "fd3d5212f52dd73c3ada8bcfd804262bddba7dacf8f9f62e749c4ad072ac773b",
       "src/vendors/nuxt-ui-component.ts": "335393724dae043a042cb96e66622d5b329bb2614bdcda915ca1403e6b4d3429",
       "src/vendors/vue-select.ts": "e2a9154cbef22004c61d9fedb2610eda4842466066b4a20ec8a0933755fc9e57"

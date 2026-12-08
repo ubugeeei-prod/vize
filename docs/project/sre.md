@@ -14,6 +14,12 @@ Confirm the exact PR head's required checks before merging and inspect the
 resulting main checks. Mainline checks and full/nightly qualification remain
 separate evidence.
 
+Affected native Vue and tsgo runtime lanes run on ordinary PRs before merging.
+They do not depend on a later queue run or a `full-ci` label. Unrelated changes
+keep the compiler baseline without adding native runtime work; shared or unknown
+inputs keep the conservative runtime selection. The heavy canonical/browser tier
+and full/nightly qualification remain separate.
+
 ## CI health and investigation
 
 The [workflow health report](../../.github/workflows/11-workflow-health.yml) runs daily
@@ -27,6 +33,12 @@ current source SHA and check for an existing repair PR before changing a workflo
 Required PR checks, full/nightly qualification, merge-group checks and release
 acceptance are separate evidence. A successful PR check alone does not establish
 full repository health.
+
+Failure details and links use the attempt captured with the run's conclusion.
+A concurrent rerun cannot replace those jobs with a later attempt's results.
+Unavailable attempt details stay explicit; the report does not fall back to
+the latest jobs. Invalid attempt metadata stops generation before a partial
+report is emitted.
 
 For an immediate report, dispatch the workflow from the Actions UI. A dispatch on
 `main` updates the report issue; another branch prints the report to its job summary.
@@ -63,6 +75,12 @@ Capture the report before and after an optimization with comparable events, job
 selection, runner classes and cache conditions. Record both samples and their
 source SHAs in the PR. Keep hypotheses separate from measured improvements.
 
+CI invokes source and branch coverage with `vp run --no-cache` to produce fresh
+native-runtime evidence and summary files. Their task definitions keep the tracked
+runtime environment and Rust inputs. Cargo and sticky-disk caches still reuse
+compilation work; only task-result caching is bypassed because large nextest logs
+can exceed its encoding limit after tests and coverage thresholds succeed.
+
 ## Workflow changes and security audits
 
 Edit a workflow's Pkl source, identified by its generated header, then run:
@@ -85,6 +103,14 @@ records all registry advisory matches, including development tools and fixed
 compatibility oracles. Its successful collection does not mean dependencies are
 healthy; triage the raw paths and source receipts before proposing changes.
 
+The [source selector](../../tools/support/compat/github/plan-source-checks.ts)
+classifies the exact cost/health/inventory reporting commands and their owned
+workflows as tooling inputs. Their [boundary tests](../../tests/tooling/observability-source-scope.test.ts)
+retain the compiler baseline, reporting regressions and all mixed product
+consumers. New helpers, shared workflow inputs and release gates keep conservative
+selection; extending the reporting set requires reviewing its import and product
+consumer boundaries.
+
 Keep token permissions at the job's minimum, pin external actions to immutable
 commits, and disable checkout credentials for read-only checkouts. Inspect changes
 to `pull_request_target`, `workflow_run`, artifact ingestion, publication credentials
@@ -98,6 +124,8 @@ for vulnerabilities; keep sensitive findings out of public operational reports.
   still publish its overview when one failed run's job detail is unavailable.
 - Added offline regression tests for aggregation, pagination, API retry behavior
   and refusing incomplete cost samples.
+- Scoped exact reporting inputs to tooling validation and added subprocess CLI
+  tests for immutable-attempt receipts, failed collection and read-only health reports.
 - Preserved unknown health states and unresolved incidents until an observed recovery.
 - Moved Rust formatting and fast JavaScript checks to hosted runners while
   retaining full native qualification and the original execution contracts.

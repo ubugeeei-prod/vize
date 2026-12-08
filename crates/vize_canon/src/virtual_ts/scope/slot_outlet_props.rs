@@ -10,6 +10,8 @@ mod condition_reads;
 mod emit;
 mod inference;
 mod literal;
+#[cfg(test)]
+mod name_diagnostic_tests;
 pub(crate) use inference::has_inferred_slots;
 
 use vize_carton::{CompactString, FxHashMap, FxHashSet, String, cstr};
@@ -46,6 +48,9 @@ pub(super) struct SlotOutlet {
 pub(super) struct SlotOutletChecks {
     by_scope: FxHashMap<u32, Vec<SlotOutlet>>,
     slots_type: String,
+    name_type: Option<String>,
+    name_helper: String,
+    name_bounds: Vec<(String, String)>,
     infer: bool,
     merge_payloads: bool,
     condition_reads: crate::virtual_ts::expressions::SlotConditionReads,
@@ -86,9 +91,14 @@ impl SlotOutletChecks {
             }
             _ => Default::default(),
         };
+        let name_helper = slot_name_type_alias(summary, "$SlotNameConstraint");
+        let (slots_type, name_type, name_bounds) = slots_type_refs(summary, generic_parameters);
         Self {
             by_scope,
-            slots_type: slots_type_ref(summary, generic_parameters),
+            slots_type,
+            name_type,
+            name_helper,
+            name_bounds,
             infer,
             merge_payloads,
             condition_reads,
@@ -100,7 +110,13 @@ impl SlotOutletChecks {
     }
 
     pub(super) fn emit_helpers(&self, ts: &mut crate::virtual_ts::TextBuf) {
-        emit::emit_slot_outlet_helpers(ts, &self.by_scope);
+        emit::emit_slot_outlet_helpers(
+            ts,
+            &self.by_scope,
+            self.name_type.is_some(),
+            &self.name_helper,
+            &self.name_bounds,
+        );
         if self.infers_slots() && self.merge_payloads {
             inference::emit_inferred_slot_helpers(ts);
         }
@@ -138,32 +154,56 @@ impl SlotOutletChecks {
 /// The type `<slot>` outlet payloads are resolved through. A generic SFC whose
 /// `defineSlots` type references its type parameters, or setup bindings that
 /// may depend on them, exports `Slots` with those parameters re-declared, so
-/// the bare alias would collapse to their defaults (#3065, #10221); instantiate
-/// it with the SFC's own parameters instead.
-fn slots_type_ref(summary: &Croquis, generic_parameters: Option<&GenericParameters>) -> String {
+/// the bare alias would collapse to their defaults (#3065, #10221). The
+/// payload keeps the invocation's parameters; name admission instead uses
+/// their constraints, allowing deferred mapped keys without erasing payloads.
+fn slots_type_refs(
+    summary: &Croquis,
+    generic_parameters: Option<&GenericParameters>,
+) -> (String, Option<String>, Vec<(String, String)>) {
     let slots = crate::virtual_ts::generated_names::declared("$Slots");
     let Some(define_slots) = summary.macros.define_slots() else {
-        return slots;
+        return (slots, None, Vec::new());
     };
-    if super::super::script_facts::contains_binding(summary, "slots") {
-        return String::from("typeof slots");
-    }
-    let Some(generic) = generic_parameters else {
-        return slots;
-    };
-    let generic_names = &generic.names;
-    let names: Vec<String> = generic_names
-        .split(',')
-        .map(str::trim)
-        .filter(|name| !name.is_empty())
-        .map(String::from)
-        .collect();
-    let slots_type = define_slots.type_args.as_deref().unwrap_or_default();
-    if define_slots_type_requires_setup_scope(summary)
-        || references_any_identifier(slots_type, &names)
+    let mut payload = slots.clone();
+    // A bare macro carries no closed contract; only authored type arguments
+    // define the name surface that an outlet can be checked against.
+    let mut names = define_slots.type_args.as_ref().map(|_| slots);
+    let mut bounds = Vec::new();
+    if let Some(generic) = generic_parameters
+        && names.is_some()
     {
-        cstr!("{slots}<{generic_names}>")
-    } else {
-        slots
+        let parameters: Vec<String> = generic.parameter_names().map(String::from).collect();
+        let slots_type = define_slots.type_args.as_deref().unwrap_or_default();
+        if define_slots_type_requires_setup_scope(summary)
+            || references_any_identifier(slots_type, &parameters)
+        {
+            let aliases: Vec<String> = parameters
+                .iter()
+                .enumerate()
+                .map(|(index, _)| slot_name_type_alias(summary, &cstr!("$SlotNameBound{index}")))
+                .collect();
+            bounds = aliases
+                .iter()
+                .cloned()
+                .zip(generic.constraint_types("any", &aliases))
+                .collect();
+            names = Some(cstr!("{payload}<{}>", aliases.join(", ")));
+            payload = cstr!("{payload}<{}>", generic.names);
+        }
     }
+    if super::super::script_facts::contains_binding(summary, "slots") {
+        payload = String::from("typeof slots");
+    }
+    (payload, names, bounds)
+}
+
+fn slot_name_type_alias(summary: &Croquis, base: &str) -> String {
+    let mut name = crate::virtual_ts::generated_names::declared_dynamic(base);
+    let mut suffix = 0;
+    while crate::virtual_ts::helpers::hygiene::authored_binding(summary, &name) {
+        suffix += 1;
+        name = crate::virtual_ts::generated_names::declared_dynamic(&cstr!("{base}_{suffix}"));
+    }
+    name
 }

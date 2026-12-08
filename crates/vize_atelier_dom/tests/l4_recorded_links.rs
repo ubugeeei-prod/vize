@@ -248,6 +248,11 @@ fn recorded_cached_trees_keep_deep_links_on_a_small_stack() {
             source.push_str("{{ msg }}");
         }
         source.push_str("</div>");
+        let pinned = match siblings {
+            1 => include_str!("../../../tests/_fixtures/differential/compiler/cached-static-stack/cached-1-siblings.vue.txt"),
+            _ => include_str!("../../../tests/_fixtures/differential/compiler/cached-static-stack/cached-2-siblings.vue.txt"),
+        };
+        assert_eq!(source.as_str(), pinned, "the original generated input stays byte-identical");
         let reference = compat(&source, &reference_surface.compat).expect("deep compatibility map");
         (siblings, source, reference)
     });

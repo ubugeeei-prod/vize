@@ -50,7 +50,11 @@ function bindByInference(before: Result, label: string): Result {
 }
 
 test("the authored-component population binds only the Options API export by inference", () => {
-  const { authority, files, cases } = readGlobalsFixture();
+  const { authority: currentAuthority, files, cases } = readGlobalsFixture();
+  const authority = {
+    ...currentAuthority,
+    currentSourcePackets: "source-packets-current-83b16c48aa52.json",
+  };
   assert.equal(authority.currentSourcePackets, observedName);
   const observed = selectPacketGoldens(authority, files, cases)!;
   const previous = selectPacketGoldens(

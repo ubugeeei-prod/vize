@@ -14,6 +14,14 @@ import { decodeFrames } from "./lsp-wire.ts";
 import { validateLspWorkspace } from "./lsp-workspace.ts";
 import { sourceSessionUnsupportedLegacy } from "./lsp-source-sessions.ts";
 import {
+  COMPLETION_RESOLVE_IDS,
+  completionNativeProducer,
+} from "./lsp-completion-native-witness.ts";
+import {
+  withCompletionResolveDataSuccessor,
+  type CompletionResolveContext,
+} from "./lsp-completion-resolve-successor.ts";
+import {
   hasCapabilities,
   type JsonRpcMessage,
   type LspFixture,
@@ -34,6 +42,7 @@ function uniqueResponse(messages: JsonRpcMessage[], id: number): JsonRpcMessage 
 export function inspectLspObservation(
   fixture: LspFixture,
   observation: WireObservation,
+  completionContext?: CompletionResolveContext,
 ): ResponseComparison[] {
   assert.equal(observation.exitStatus, 0, "successful shutdown is required");
   assert.equal(observation.signal, null);
@@ -142,7 +151,13 @@ export function inspectLspObservation(
         ? { result: materializeWorkspace(request.result, workspaceUri) }
         : { error: request.error }),
     };
-    return { requestId: id, state: isDeepStrictEqual(response, expected) ? "equal" : "different" };
+    const successor = withCompletionResolveDataSuccessor(
+      fixture,
+      expected,
+      observation,
+      completionContext,
+    );
+    return { requestId: id, state: isDeepStrictEqual(response, successor) ? "equal" : "different" };
   });
   const shutdownId = fixture.requests.length + 2;
   assert.deepEqual(client.at(-2), { jsonrpc: "2.0", id: shutdownId, method: "shutdown" });
@@ -234,7 +249,14 @@ export function validateLspReport(
     } else {
       assert(report.binary, "completed response comparison requires executable identity");
       assert(row.legacy.observation, "complete wire observation required");
-      const comparisons = inspectLspObservation(fixture, row.legacy.observation);
+      const producer = COMPLETION_RESOLVE_IDS.some((id) => id === fixture.id)
+        ? completionNativeProducer(fileURLToPath(new URL("../../", import.meta.url)))
+        : undefined;
+      const comparisons = inspectLspObservation(
+        fixture,
+        row.legacy.observation,
+        producer ? { build: expectedBuild, producer } : undefined,
+      );
       assert.deepEqual(row.legacy.responses, comparisons, "forged response comparison");
       const matched = comparisons.every((comparison) => comparison.state === "equal");
       assert.equal(row.legacy.verdict, matched ? "matched-reference" : "baseline-drift");

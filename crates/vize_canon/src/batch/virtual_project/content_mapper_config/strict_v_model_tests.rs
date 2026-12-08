@@ -95,10 +95,10 @@ fn write_back_owns_the_bound_target_diagnostics() {
     let write_back = text
         .find("state.missing = __vize_model_value")
         .expect("write-back");
-    let literal = text
-        .find("\"modelValue\": state.missing")
-        .expect("props literal")
-        + "\"modelValue\": ".len();
+    let literals = text
+        .match_indices("\"modelValue\": state.missing")
+        .map(|(at, _)| at + "\"modelValue\": ".len())
+        .collect::<Vec<_>>();
     let authored = MISSING.find("state.missing").unwrap();
     let maps_authored = |at: usize| {
         transform.mappings.iter().any(|span| {
@@ -113,8 +113,22 @@ fn write_back_owns_the_bound_target_diagnostics() {
         maps_authored(write_back) && !ignored(&transform, write_back),
         "{text}"
     );
-    assert!(
-        maps_authored(literal) && ignored(&transform, literal),
+    // The inference copy is inert and unmapped. The ordinary props copy keeps
+    // its authored mapping, and both echoes suppress the target diagnostic.
+    assert_eq!(
+        literals
+            .iter()
+            .map(|&at| maps_authored(at))
+            .collect::<Vec<_>>(),
+        [false, true],
+        "{text}"
+    );
+    assert_eq!(
+        literals
+            .iter()
+            .map(|&at| ignored(&transform, at))
+            .collect::<Vec<_>>(),
+        [true, true],
         "{text}"
     );
 }

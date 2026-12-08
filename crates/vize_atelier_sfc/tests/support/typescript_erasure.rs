@@ -6,10 +6,11 @@ use serde_json::Value;
 
 /// Advance an unmapped archived Result of a TypeScript source by its reviewed
 /// per-piece erasure: the module is no longer reprinted whole, so its bytes
-/// change while its JavaScript keeps every archived token. Every other public
+/// change while its saved successor keeps every archived token. This never
+/// adapts an actual compiler output. Every other public
 /// Result field stays immutable.
 #[track_caller]
-pub fn advance(mut reference: Value, actual: &Value) -> Value {
+pub fn advance(mut reference: Value, successor: &Value) -> Value {
     let result = &mut reference["Ok"];
     assert_eq!(
         result["map"],
@@ -17,7 +18,7 @@ pub fn advance(mut reference: Value, actual: &Value) -> Value {
         "mapped archives require an explicit coordinate receipt"
     );
     let archived = result["code"].as_str().expect("archived complete module");
-    let erased = actual["Ok"]["code"].as_str().expect("complete module");
+    let erased = successor["Ok"]["code"].as_str().expect("complete module");
     assert_eq!(
         reprint(erased),
         reprint(archived),

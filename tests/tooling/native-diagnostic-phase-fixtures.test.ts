@@ -27,6 +27,13 @@ const read: Read = (side, path) => {
   try {
     if (side === "head" && path === manifestPath)
       return Buffer.from(JSON.stringify(mergedManifest));
+    // This initial-registration replay consumes the immutable phase actor.
+    // Protocol 7's current source and real consumers are qualified separately.
+    if (
+      side === "head" &&
+      path === "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics.rs"
+    )
+      return fs.readFileSync(`tests/_fixtures/byte-custody/${path}`);
     return side === "head"
       ? fs.readFileSync(path)
       : execFileSync("git", ["show", `${base}:${path}`], { stdio: ["ignore", "pipe", "ignore"] });

@@ -33,6 +33,8 @@ pub use language_code::*;
 #[cfg(feature = "napi")]
 mod lint;
 mod lint_fix;
+#[cfg(feature = "napi")]
+mod locale;
 #[cfg(any(test, feature = "napi"))]
 mod nuxt_template;
 #[cfg(feature = "napi")]

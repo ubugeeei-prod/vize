@@ -15,6 +15,8 @@ import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { sha256 } from "./sha256.ts";
 import { withVueCompletionImportSuccessor } from "./lsp-vue-import-successor.ts";
+import { withCompletionOriginSuccessor } from "./lsp-completion-origin-successor.ts";
+import { withCallHierarchyRangeSuccessor } from "./lsp-call-hierarchy-range-successor.ts";
 import { LspWire } from "./lsp-wire.ts";
 import { INITIALIZE_CAPABILITIES } from "./lsp-manifest.ts";
 import { sourceLspRuntimeEnvironment } from "../tooling/support/lsp/runtime-environment.ts";
@@ -141,10 +143,13 @@ export function loadHistoryManifest(root = repositoryRoot) {
       assert.equal(data.id, entry.id);
       assert.equal(data.commit, entry.commit);
       assert.equal(entry.case, `${caseDirectory(entry.id)}/case.json`);
-      const expected = withVueCompletionImportSuccessor(
+      const imported = withVueCompletionImportSuccessor(root, entry.id, expectedBytes);
+      const previous = withCallHierarchyRangeSuccessor(root, entry.id, expectedBytes, imported);
+      const expected = withCompletionOriginSuccessor(
         root,
         entry.id,
         expectedBytes,
+        previous,
       ) as HistoryRecord[];
       assert.equal(expected.length, recordCount(data), `${entry.id}: one record per step`);
       return { data, expected };

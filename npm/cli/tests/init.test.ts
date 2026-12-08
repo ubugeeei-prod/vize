@@ -101,7 +101,13 @@ test("a Vite+ project is configured through the vite.config lint block", async (
       cwd: root,
     },
   ]);
-  assert.deepEqual(result.written, ["vite.config.ts", ".vscode/extensions.json", "package.json"]);
+  assert.deepEqual(result.written, [
+    "vite.config.ts",
+    ".vscode/extensions.json",
+    "package.json",
+    ".gitignore",
+  ]);
+  assert.equal(read(root, ".gitignore"), ".vize/\n");
   assert.deepEqual(readAll(root, ["vite.config.ts", ".vscode/extensions.json"]), {
     "vite.config.ts": EXPECTED_VITE_PLUS_CONFIG,
     ".vscode/extensions.json": EXPECTED_EXTENSIONS,
@@ -164,6 +170,7 @@ test("a second run of an already-configured project writes and runs nothing", as
       ["fmt", "unchanged"],
       ["typecheck", "unchanged"],
       ["editor", "unchanged"],
+      ["turbo", "skipped"],
     ],
   );
   assert.notEqual(first.written.length, 0);
@@ -205,6 +212,7 @@ export default defineConfig({
     "vite.config.ts",
     ".vscode/extensions.json",
     "package.json",
+    ".gitignore",
   ]);
   assert.deepEqual(readAll(root, ["oxlint.config.ts", "vite.config.ts"]), {
     "oxlint.config.ts": EXPECTED_OXLINT_CONFIG,
@@ -249,7 +257,7 @@ test("--dry-run reports the plan and writes nothing", async () => {
   assert.deepEqual(result.commands, []);
   assert.deepEqual(readAll(root, ["package.json", "vite.config.ts"]), before);
   assert.equal(exists(root, "vize.config.ts"), false);
-  assert.deepEqual(result.plan?.createdFiles, [".vscode/extensions.json"]);
+  assert.deepEqual(result.plan?.createdFiles, [".vscode/extensions.json", ".gitignore"]);
   assert.deepEqual(result.plan?.updatedFiles, ["vite.config.ts", "package.json"]);
   assert.match(
     result.output,

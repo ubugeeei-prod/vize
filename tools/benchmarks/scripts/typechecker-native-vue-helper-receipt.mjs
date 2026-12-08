@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { resolveViteConfigExport } from "../../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+import { assertScopedVueHelperConfig } from "../../support/ci/vue-helper-config.ts";
 
 const root = process.env.VIZE_VUE_HELPER_CAPTURE;
 assert(root, "the required native helper capture is absent");
@@ -138,9 +139,14 @@ for (const name of cases) {
     assert.equal(result.warningCount, 0);
     assert.equal(result.files.length, 5);
     const generated = join(directory, mode, "generated");
-    const config = json(join(generated, "apps/web/tsconfig.json"));
-    assert(config.include.includes("../../apps/web/__vize_helpers.d.ts"));
-    assert(!config.include.includes("../../__vize_helpers.d.ts"));
+    const configFile = join(generated, "apps/web/tsconfig.json");
+    const config = json(configFile);
+    assertScopedVueHelperConfig(
+      config,
+      configFile,
+      join(generated, "apps/web/__vize_helpers.d.ts"),
+      join(generated, "__vize_helpers.d.ts"),
+    );
     const helpers = readFileSync(join(generated, "apps/web/__vize_helpers.d.ts"), "utf8");
     assert(helpers.includes("typeof import('vue')") || helpers.includes('typeof import("vue")'));
     cliControls++;

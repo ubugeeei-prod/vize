@@ -4,6 +4,9 @@ name: Full qualification
 on:
   workflow_call:
     inputs:
+      enforce-v1-complete:
+        type: boolean
+        default: true
       compare-rust-test-profile: { type: boolean, default: false }
 permissions: { contents: read }
 env: { CARGO_TERM_COLOR: always, FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true }
@@ -11,7 +14,7 @@ jobs:
   v1-supported-matrix:
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     uses: ./.github/workflows/v1-supported-matrix.yml
-    with: { enforce_complete: true }
+    with: { enforce_complete: "${{ inputs.enforce-v1-complete != false }}" }
   full-source-cli:
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     uses: ./.github/workflows/full-source-cli.yml
@@ -501,7 +504,7 @@ jobs:
         with:
           tool: cargo-llvm-cov
       - name: Branch coverage report
-        run: vp run --workspace-root coverage:source:branch
+        run: vp run --no-cache --workspace-root coverage:source:branch
       - name: Verify branch coverage summary
         run: . "${{ env.VIZE_CI_FILES }}/verify-branch-coverage-summary.sh"
       - name: Upload branch coverage summary

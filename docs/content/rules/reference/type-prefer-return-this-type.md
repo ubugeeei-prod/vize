@@ -11,7 +11,7 @@ Enforce that `this` is used when only `this` type is returned.
 | --- | --- | --- | --- |
 | `warning` | `nuxt`, `opinionated` | No | None |
 
-Applies to: Type information in Vue SFC scripts and templates, for the constructs shown below.
+Applies to: Type information in Vue SFC scripts and templates only, for the constructs shown below; standalone JavaScript/TypeScript files are not checked, even when selected by the lint input patterns.
 
 This rule reads type information from your TypeScript project (`tsconfig.json`), so the configuration sets `typeAware: true`. `typeAware` does not turn on opt-in rules by itself.
 

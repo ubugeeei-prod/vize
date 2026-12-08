@@ -48,7 +48,7 @@ steps = new Listing {
   new Dynamic {
     name = "Source coverage report"
     env { VIZE_NATIVE_SYNTAX_CAPTURE_DIR = "${{ runner.temp }}/source-coverage-native-syntax" }
-    run = "vp run --workspace-root coverage:source"
+    run = "vp run --no-cache --workspace-root coverage:source"
   }
   new Dynamic {
     name = "Retain raw source coverage native syntax packets"

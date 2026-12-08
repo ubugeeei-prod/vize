@@ -14,6 +14,7 @@ import {
 } from "../../tools/config/vite-plus/tooling-test-scopes.ts";
 import {
   localImportInputs,
+  planToolingTests,
   toolingTestFiles,
 } from "../../tools/support/compat/github/plan-tooling-tests.mjs";
 import { readRepoFile, root } from "./support/github-workflows.ts";
@@ -149,5 +150,19 @@ test("generated project text opens no closure; a missing loadable module still d
     assert.equal(closure(`${sfc}\nimport "../tooling";\n`).complete, false);
   } finally {
     rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test("each generic model fixture selects its built-CLI regression", () => {
+  const regression = "tests/tooling/canon-generic-model-writeback.test.ts";
+  for (const file of ["App.vue.txt", "Comp.vue.txt", "emits.ts.txt"]) {
+    const selected = planToolingTests([
+      `tests/_fixtures/differential/typechecker/generic-model-writeback-14523/${file}`,
+    ]).tests;
+    assert.deepEqual(
+      selected.filter((entry: string) => entry === regression),
+      [regression],
+      file,
+    );
   }
 });

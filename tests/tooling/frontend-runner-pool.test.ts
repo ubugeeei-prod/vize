@@ -1,3 +1,4 @@
+import { beforeCoverageCacheBypass } from "./support/coverage-cache-successor.ts";
 import { restoreComposedSourceReport } from "./support/composed-report-contract.ts";
 import { restoreCiLibraryPaths } from "./support/ci-library-paths.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
@@ -9,6 +10,7 @@ import { test } from "node:test";
 import { parse } from "yaml";
 import { context, evaluate } from "./support/frontend-runner-context.ts";
 import { restoreReviewedCheckout } from "./support/frontend-checkout-contract.ts";
+import { beforeV1ReleaseRouting } from "./support/full-qualification-channel-contract.ts";
 import { plannedRunnerCondition } from "./support/planned-runner.ts";
 import {
   restoreCheckJsCasePacket,
@@ -192,12 +194,22 @@ test("the reviewed frontend runner transition preserves every original job contr
       restoreVpVersionPin(job.steps ?? [], before.jobs[id]?.steps);
     let restoredWildSteps = 0;
     if (specification.name === "check") {
+      for (const site of ["iteration-plan", "full-qualification"] as const)
+        restored.jobs[site] = beforeV1ReleaseRouting(restored.jobs[site], site);
       restoredWildSteps += Object.values(restored.jobs).reduce(
         (count, job) => count + restorePinnedWildAction(job.steps ?? []),
         0,
       );
       for (const site of ["iteration-plan", "test-report"] as const)
         restoreReviewedCheckout(restored.jobs[site], before.jobs[site], site);
+      restored.jobs["source-coverage"] = beforeCoverageCacheBypass(
+        restored.jobs["source-coverage"],
+        "source",
+      );
+      restored.jobs["branch-coverage"] = beforeCoverageCacheBypass(
+        restored.jobs["branch-coverage"],
+        "branch",
+      );
       restoreCoverageBeforeRuntimeProvisioning(restored.jobs["source-coverage"]);
       restoreQueueOnlyInstructionCeilings(restored.jobs["instruction-counts"]);
       restoreCoverageSummaryPublisher(restored.jobs.coverage, before.jobs.coverage);

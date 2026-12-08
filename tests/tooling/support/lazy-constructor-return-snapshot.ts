@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { beforeLazyPublicReturn } from "../../../tools/support/compat/content-mapper/component-constructor-export-transition.ts";
+import { reviewedSource } from "../../../tools/support/compat/content-mapper/reviewed-source.ts";
 
 const root = new URL("../../../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, root));
@@ -15,8 +16,18 @@ assert.equal(archive.length, manifest.predecessors.bytes);
 assert.equal(sha(archive), manifest.predecessors.sha256);
 const predecessors = JSON.parse(gunzipSync(archive).toString("utf8")) as Record<string, string>;
 
+/**
+ * The recorded successor bytes of a native output. An output that has since
+ * moved on is read from its frozen copy. The producer source is read live:
+ * its frozen copy holds the bytes of an older record.
+ */
+export function readLazyConstructorSuccessor(path: string): Buffer {
+  const recorded = manifest.files.some((entry: { path: string }) => entry.path === path);
+  return recorded ? readFileSync(reviewedSource(path, root)) : read(path);
+}
+
 export function readLazyConstructorPredecessor(path: string): Buffer {
-  return restoreRecordedLazyConstructorOutput(path, read(path));
+  return restoreRecordedLazyConstructorOutput(path, readLazyConstructorSuccessor(path));
 }
 
 export function restoreRecordedLazyConstructorOutput(path: string, current: Buffer): Buffer {

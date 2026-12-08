@@ -30,6 +30,9 @@ export type {
   VizePackOptions,
 } from "./vite-plus/types.ts";
 
+export { vize } from "./vite-plus/plugin.ts";
+export type { VitePlusPluginOptions } from "./vite-plus/plugin.ts";
+
 export type StaticVizePlusOptions = Omit<VizePlusOptions, "taskCache" | "tasks">;
 
 /** Add the native Vue toolchain to an ordinary Vite+ export. */

@@ -15,6 +15,8 @@ use vize_carton::{String, ToCompactString, cstr, profile};
 use crate::script_parse::ScriptParseDiagnostic;
 use crate::virtual_ts::VizeMapping;
 
+mod constraints;
+
 pub(crate) type GenericRow = (Range<usize>, Range<usize>);
 
 #[cfg(test)]
@@ -41,6 +43,7 @@ pub(crate) struct GenericParameter {
     pub(crate) name: String,
     pub(crate) is_const: bool,
     dependent_constraint: bool,
+    constraint_references: Vec<(Range<usize>, usize)>,
 }
 
 /// Prepared once, then borrowed by every projection consumer. Invalid input
@@ -175,7 +178,10 @@ impl GenericParameters {
         let symbols: Vec<_> = declaration
             .into_iter()
             .flat_map(|declaration| &declaration.params)
-            .filter_map(|parameter| parameter.name.symbol_id.get())
+            .enumerate()
+            .filter_map(|(index, parameter)| {
+                parameter.name.symbol_id.get().map(|symbol| (symbol, index))
+            })
             .collect();
         let parameters: Vec<_> = declaration
             .into_iter()
@@ -183,17 +189,19 @@ impl GenericParameters {
             .map(|parameter| {
                 let constraint = parameter.constraint.as_ref().map(GetSpan::span);
                 let core_end = constraint.map_or(parameter.name.span.end, |span| span.end);
-                let dependent_constraint = constraint.is_some_and(|constraint| {
-                    symbols.iter().any(|symbol| {
-                        semantic
-                            .scoping()
-                            .get_resolved_references(*symbol)
-                            .any(|reference| {
-                                let span = semantic.nodes().get_node(reference.node_id()).span();
-                                constraint.start <= span.start && span.end <= constraint.end
-                            })
-                    })
-                });
+                let mut constraint_references = Vec::new();
+                if let Some(constraint) = constraint {
+                    for &(symbol, index) in &symbols {
+                        for reference in semantic.scoping().get_resolved_references(symbol) {
+                            let span = semantic.nodes().get_node(reference.node_id()).span();
+                            if constraint.start <= span.start && span.end <= constraint.end {
+                                constraint_references.push((relative(span), index));
+                            }
+                        }
+                    }
+                }
+                constraint_references.sort_by_key(|(range, _)| range.start);
+                constraint_references.dedup();
                 GenericParameter {
                     span: relative(parameter.span),
                     core: relative(Span::new(parameter.name.span.start, core_end)),
@@ -204,7 +212,8 @@ impl GenericParameters {
                     constraint: constraint.map(relative),
                     name: parameter.name.name.as_str().into(),
                     is_const: parameter.r#const,
-                    dependent_constraint,
+                    dependent_constraint: !constraint_references.is_empty(),
+                    constraint_references,
                 }
             })
             .collect();
