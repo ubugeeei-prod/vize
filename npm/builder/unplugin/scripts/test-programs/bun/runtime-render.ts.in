@@ -1,0 +1,6 @@
+import { createSSRApp } from "vue";
+import { renderToString } from "vue/server-renderer";
+import Greeting from @@GREETING@@;
+
+const html = await renderToString(createSSRApp(Greeting, { name: "server" }));
+await Bun.write(@@REPORT@@, JSON.stringify({ html, hasDocument: typeof document !== "undefined" }));

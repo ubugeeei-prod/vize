@@ -10,9 +10,9 @@ title: 実験的なバンドラー統合
 > `@vizejs/unplugin` および `@vizejs/rspack-plugin` はまだ不安定です。
 > 通常は、検証範囲が最も広い `@vizejs/vite-plugin` を使ってください。
 
-Vize は、`rollup`、`webpack`、および `esbuild` 用の実験的な [unplugin](https://unplugin.unjs.io/) パッケージと、専用の `Rspack` パッケージを提供します。
+Vize は、`rollup`、`webpack`、`esbuild`、および `Bun` 用の実験的な [unplugin](https://unplugin.unjs.io/) パッケージと、専用の `Rspack` パッケージを提供します。
 
-- `@vizejs/unplugin` — `rollup` / `webpack` / `esbuild`
+- `@vizejs/unplugin` — `rollup` / `webpack` / `esbuild` / `Bun`
 - `@vizejs/rspack-plugin` — `Rspack` と、Rsbuild・Rslib・Rstest・Rspress 用の `pluginVize`
 
 Rspack では、共有の unplugin 実装を使わず、専用パッケージを使います。
@@ -73,6 +73,23 @@ await build({
   plugins: [vize()],
 });
 ```
+
+## Bun
+
+```typescript
+// build.ts
+import vize from "@vizejs/unplugin/bun";
+
+const result = await Bun.build({
+  entrypoints: ["src/main.ts"],
+  outdir: "dist",
+  plugins: [vize()],
+});
+
+if (!result.success) throw new AggregateError(result.logs);
+```
+
+同じパッケージで `bun test` と `bun run`（`bunfig.toml` に `preload = ["@vizejs/unplugin/bun/preload"]`）、Bun のフルスタック開発サーバー（`[serve.static] plugins = ["@vizejs/unplugin/bun/serve"]`）にも対応します。それぞれの設定、実行時のスタイルの扱い、HMR、Bun の isolated linker については [Bun](./bun.md) を参照してください。
 
 ## Rspack
 

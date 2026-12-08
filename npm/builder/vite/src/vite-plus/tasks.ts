@@ -64,7 +64,8 @@ export function createTasks(
       );
     }
     // Only the package-owned absolute path enters the task shell command.
-    const command = `node ${quote(runner)} ${task}`;
+    // A config evaluated by Bun runs its tasks on Bun, which need not have Node.
+    const command = `${process.versions.bun ? "bun" : "node"} ${quote(runner)} ${task}`;
     result[name] =
       taskCache && readOnlyTasks.has(task)
         ? cachedTask(command, (lockfiles ??= lockfileInputs(packageManager)))
@@ -95,8 +96,11 @@ function lockfileInputs(packageManager?: string): LockfileInput[] {
     const present = useWorkspace ? workspace : local;
     // If installation has not created a lockfile yet, retain every supported
     // name so the first one becomes an input without a config change.
-    selected = present.length > 0 ? present : [...allLockfiles];
+    selected = present.length > 0 ? [...present] : [];
   }
+  // A Bun install also follows bunfig.toml (linker, registries, scopes).
+  if (selected.some((file) => file.startsWith("bun.lock"))) selected.push("bunfig.toml");
+  if (selected.length === 0) selected = [...allLockfiles];
   return useWorkspace ? selected.map((pattern) => ({ pattern, base: "workspace" })) : selected;
 }
 

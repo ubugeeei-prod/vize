@@ -90,6 +90,8 @@ const packages = [
       new URL("builder/unplugin/src/index.ts", npmRoot),
       new URL("builder/unplugin/src/esbuild.ts", npmRoot),
       new URL("builder/unplugin/src/bun.ts", npmRoot),
+      new URL("builder/unplugin/src/bun-preload.ts", npmRoot),
+      new URL("builder/unplugin/src/bun-serve.ts", npmRoot),
       new URL("builder/unplugin/src/rollup.ts", npmRoot),
       new URL("builder/unplugin/src/rolldown.ts", npmRoot),
       new URL("builder/unplugin/src/webpack.ts", npmRoot),

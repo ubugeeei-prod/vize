@@ -138,7 +138,10 @@ fn top_level(
             || name.starts_with("nuxt.config")
             || name.starts_with("router.options")
             || name.starts_with("app.config")
-            || matches!(name, ".npmrc" | "pnpm-workspace.yaml" | "app.html")
+            || matches!(
+                name,
+                ".npmrc" | "pnpm-workspace.yaml" | "bunfig.toml" | "app.html"
+            )
             || Path::new(name)
                 .extension()
                 .and_then(|ext| ext.to_str())

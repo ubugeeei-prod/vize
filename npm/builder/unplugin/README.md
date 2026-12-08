@@ -127,9 +127,31 @@ const result = await Bun.build({
 if (!result.success) throw new AggregateError(result.logs);
 ```
 
-The Bun adapter compiles imported `.vue`, `.jsx`, and `.tsx` modules. Bun emits
-plain and scoped SFC styles through its CSS bundle; install the matching Sass,
+The Bun adapter compiles imported `.vue`, `.jsx`, `.tsx`, and `.tsrx` modules. Bun emits
+plain, scoped, and CSS Module SFC styles through its CSS bundle; install the matching Sass,
 Less, or Stylus package when an SFC selects that preprocessor.
+
+For `bun test` and `bun run`, preload the runtime plugin in `bunfig.toml`. It compiles
+each module when it is imported, and injects component CSS into `document.head` when a
+DOM such as happy-dom is registered (styles are inert without one):
+
+```toml
+preload = ["@vizejs/unplugin/bun/preload"]
+
+[test]
+preload = ["@vizejs/unplugin/bun/preload"]
+```
+
+For Bun's full-stack dev server (`bun ./index.html`, HTML imports in `Bun.serve`), list
+the ready-made plugin object; in development, compiled SFCs carry Vue HMR records:
+
+```toml
+[serve.static]
+plugins = ["@vizejs/unplugin/bun/serve"]
+```
+
+`Bun.plugin(vize(options))` in your own preload passes options to the runtime plugin.
+See the [Bun guide](https://vizejs.dev/guide/bun) for details.
 
 ## Caveats
 

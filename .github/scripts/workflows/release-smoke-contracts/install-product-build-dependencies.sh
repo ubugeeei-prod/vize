@@ -9,4 +9,5 @@ vp install \
   --filter './npm/native...' \
   --filter './npm/cli...' \
   --filter './npm/builder/vite...' \
+  --filter './npm/builder/unplugin...' \
   --filter './npm/linter/oxlint...'

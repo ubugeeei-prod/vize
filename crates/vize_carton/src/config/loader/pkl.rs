@@ -144,13 +144,58 @@ fn push_pkl_command_candidates(commands: &mut Vec<PathBuf>, path: &Path) {
     }
 }
 
-fn local_pkl_candidates(base: &Path) -> [PathBuf; 6] {
+/// Project-local pkl binaries under `base`, most direct first. The `.pnpm` and
+/// `.bun` entries cover pkl installed transitively (through the `vize` CLI
+/// package) by pnpm's and Bun's isolated linkers, whose hoist directories are
+/// `node_modules/.pnpm/node_modules` and `node_modules/.bun/node_modules`.
+fn local_pkl_candidates(base: &Path) -> [PathBuf; 10] {
     [
         base.join("node_modules/.bin/pkl"),
         base.join("node_modules/.bin/pkl.cmd"),
         base.join("node_modules/.pnpm/node_modules/.bin/pkl"),
         base.join("node_modules/.pnpm/node_modules/.bin/pkl.cmd"),
+        base.join("node_modules/.bun/node_modules/.bin/pkl"),
+        base.join("node_modules/.bun/node_modules/.bin/pkl.cmd"),
         base.join("node_modules/@pkl-community/pkl/pkl"),
         base.join("node_modules/@pkl-community/pkl/pkl.exe"),
+        base.join("node_modules/.bun/node_modules/@pkl-community/pkl/pkl"),
+        base.join("node_modules/.bun/node_modules/@pkl-community/pkl/pkl.exe"),
     ]
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::{Path, PathBuf};
+
+    use super::local_pkl_candidates;
+
+    #[test]
+    fn local_pkl_candidates_check_isolated_linker_hoists_after_direct_installs() {
+        let base = Path::new("/workspace");
+        let relative: Vec<PathBuf> = local_pkl_candidates(base)
+            .iter()
+            .map(|candidate| {
+                candidate
+                    .strip_prefix(base)
+                    .expect("candidate should stay under base")
+                    .to_path_buf()
+            })
+            .collect();
+        let expected: Vec<PathBuf> = [
+            "node_modules/.bin/pkl",
+            "node_modules/.bin/pkl.cmd",
+            "node_modules/.pnpm/node_modules/.bin/pkl",
+            "node_modules/.pnpm/node_modules/.bin/pkl.cmd",
+            "node_modules/.bun/node_modules/.bin/pkl",
+            "node_modules/.bun/node_modules/.bin/pkl.cmd",
+            "node_modules/@pkl-community/pkl/pkl",
+            "node_modules/@pkl-community/pkl/pkl.exe",
+            "node_modules/.bun/node_modules/@pkl-community/pkl/pkl",
+            "node_modules/.bun/node_modules/@pkl-community/pkl/pkl.exe",
+        ]
+        .into_iter()
+        .map(PathBuf::from)
+        .collect();
+        assert_eq!(relative, expected);
+    }
 }

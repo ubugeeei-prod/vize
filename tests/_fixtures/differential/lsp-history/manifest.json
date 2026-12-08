@@ -616,7 +616,7 @@
       "commit": "a0e0efd776d16ed02c659ee58c3bc41f041ba299",
       "case": "global-declaration-file-events-3013/case.json",
       "sha256": "9090654862cba202110882e00339a7b02b4891813f606555e812481c9ffa3845",
-      "expectedSha256": "564bdfc47ca0ac4a5de156065ebb84586d9eef64a2f30cd7e3267d778011e972"
+      "expectedSha256": "6bfc037cbbe7b09cc12d4083d5e53cc5b6e75d7294b29d009a0e9ff5de7a756b"
     },
     {
       "id": "lsp/fix-history/hover-signature-first-3907",

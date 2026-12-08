@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
-import { readFile } from "node:fs/promises";
 import type { Compiler as WebpackCompiler } from "webpack";
 import { createUnplugin } from "unplugin";
+import { bunHotReloadCode, isBunHotReload } from "./bun-hot-reload.ts";
 import { createFilter } from "./filter.ts";
 import { compileJsxModule, compileVueModule } from "./compiler.ts";
 import {
@@ -178,6 +178,8 @@ export const vizeUnplugin = createUnplugin<VizeUnpluginInput>((rawOptions = {}, 
   const cache = new Map<string, CachedCompiledModule>();
   const jsxStyles = new Map<string, StyleBlockInfo[]>();
   const webpackStyleFiles = meta.framework === "webpack";
+  const hotReload =
+    meta.framework === "bun" && isBunHotReload(rawOptions) && !options.isProduction && !options.ssr;
   let virtualModules: ReturnType<typeof findVirtualModules>;
   /** A webpack style block is a virtual file the host's rules match (webpack-styles.ts). */
   const writeWebpackStyle = (
@@ -226,13 +228,6 @@ export const vizeUnplugin = createUnplugin<VizeUnpluginInput>((rawOptions = {}, 
     async load(id) {
       if (options.hostCompiler) {
         return null;
-      }
-      // Bun classifies unknown extensions with its `file` loader before an
-      // onLoad hook runs. Returning the authored SFC here lets unplugin retain
-      // this plugin as the loader owner and apply the JavaScript loader after
-      // the ordinary transform hook compiles the file.
-      if (meta.framework === "bun" && (isVueFile(id) || isTsrxFile(id))) {
-        return { code: await readFile(id, "utf8"), map: null };
       }
       if (!isVueStyleRequest(id)) {
         return null;
@@ -344,7 +339,7 @@ export const vizeUnplugin = createUnplugin<VizeUnpluginInput>((rawOptions = {}, 
 
       const transformed = await stripTypeScript(id, generated, options.sourceMap);
       return {
-        code: transformed.code,
+        code: hotReload ? transformed.code + bunHotReloadCode(compiled.scopeId) : transformed.code,
         map: transformed.map,
       };
     },
@@ -398,7 +393,8 @@ export const vizeUnplugin = createUnplugin<VizeUnpluginInput>((rawOptions = {}, 
         return isVueStyleRequest(id) ? "css" : "js";
       },
       setup(build) {
-        if (options.hostCompiler) {
+        // `Bun.plugin`'s runtime builder has no `config` (see bun.ts).
+        if (options.hostCompiler || !build.config) {
           return;
         }
         build.config.define = {

@@ -48,6 +48,7 @@
       "/guide/vue-configuration": "共享 Vue 配置",
       "/guide/vite-scoped-compiler": "分范围的编译器设置",
       "/guide/unplugin": "打包器集成",
+      "/guide/bun": "Bun",
       "/guide/wasm": "WASM 绑定",
       "/guide/static-analysis": "静态分析",
       "/guide/type-checking": "类型检查",

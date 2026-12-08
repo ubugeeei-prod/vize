@@ -49,6 +49,16 @@
       "import": "./dist/bun.mjs",
       "default": "./dist/bun.mjs"
     },
+    "./bun/preload": {
+      "types": "./dist/bun-preload.d.mts",
+      "import": "./dist/bun-preload.mjs",
+      "default": "./dist/bun-preload.mjs"
+    },
+    "./bun/serve": {
+      "types": "./dist/bun-serve.d.mts",
+      "import": "./dist/bun-serve.mjs",
+      "default": "./dist/bun-serve.mjs"
+    },
     "./rollup": {
       "types": "./dist/rollup.d.mts",
       "import": "./dist/rollup.mjs",
@@ -92,6 +102,7 @@
     "@tsdown/css": "catalog:content",
     "@types/node": "catalog:typescript",
     "esbuild": "catalog:bundlers",
+    "happy-dom": "catalog:testing",
     "rollup": "catalog:bundlers",
     "tsdown": "catalog:vite-stack",
     "typescript": "catalog:typescript",

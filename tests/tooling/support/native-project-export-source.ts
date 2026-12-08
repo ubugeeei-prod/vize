@@ -58,7 +58,7 @@ const attemptedTargetsLoop =
   "  attemptedTargets = nativeTargets(loadErrors);\n  for (const target of attemptedTargets) {\n";
 const loadDiagnosticsStart = "// Every Linux GNU binding is linked against this glibc";
 const loadDiagnosticsEnd = "let nativeBinding = loadNativeBinding();\n";
-const loadDiagnosticsSha256 = "339ebee50256785fa10b1ee1e06639f7ced67a98aa443ae1ccf2d69005b8fd39";
+const loadDiagnosticsSha256 = "8b98fc4188bdc4182d0e883f009f32e22fa7951a3d473514af397c566f638f28";
 const originalBuildLoadError = `function buildLoadError() {
   if (loadErrors.length === 0) {
     return new Error("Failed to load native binding");

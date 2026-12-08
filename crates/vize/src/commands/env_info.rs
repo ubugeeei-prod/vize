@@ -11,6 +11,7 @@ fn collect() -> Vec<String> {
         cstr!("OS: {}", os()),
         cstr!("Architecture: {}", std::env::consts::ARCH),
         cstr!("Node.js: {}", command_version("node", &["--version"])),
+        cstr!("Bun: {}", command_version("bun", &["--version"])),
         cstr!("Package manager: {}", package_manager()),
         cstr!("Rust: {}", command_version("rustc", &["--version"])),
     ]
@@ -87,6 +88,7 @@ mod tests {
             "OS: ",
             "Architecture: ",
             "Node.js: ",
+            "Bun: ",
             "Package manager: ",
             "Rust: ",
         ] {

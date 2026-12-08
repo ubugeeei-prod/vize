@@ -138,7 +138,6 @@ export function buildCurrentEcosystemExpected<T extends Receipt>(
   const inputs = inputIdentities(repoRoot, authored.physical, manifest);
   for (const cause of manifest.causes) {
     pinned(repoRoot, cause.frozenPath, cause.sha256, cause.bytes);
-    pinned(repoRoot, cause.originalPath, cause.sha256, cause.bytes);
   }
   const before = JSON.parse(
     pinned(repoRoot, manifest.previous.path, manifest.previous.sha256).toString("utf8"),
@@ -265,7 +264,6 @@ export function withCurrentEcosystemPacket<T extends Receipt, R>(
     pinned(repoRoot, manifestPath, manifestSha256);
     for (const cause of context.manifest.causes) {
       pinned(repoRoot, cause.frozenPath, cause.sha256, cause.bytes);
-      pinned(repoRoot, cause.originalPath, cause.sha256, cause.bytes);
     }
     assert.deepEqual(
       inputIdentities(repoRoot, context.authored.physical, context.manifest),

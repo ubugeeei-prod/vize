@@ -1,0 +1,21 @@
+import page from @@HTML@@;
+
+const server = Bun.serve({
+  port: 0,
+  development: @@DEVELOPMENT@@,
+  routes: { "/": page },
+  fetch: () => new Response("not found", { status: 404 }),
+});
+try {
+  const get = async (pathname: string) => {
+    const response = await fetch(new URL(pathname, server.url));
+    return { status: response.status, text: await response.text() };
+  };
+  const html = await get("/");
+  const assets = (pattern: RegExp) => [...html.text.matchAll(pattern)].map((match) => match[1]);
+  const js = await Promise.all(assets(/<script[^>]*\ssrc="([^"]+)"/g).map(get));
+  const css = await Promise.all(assets(/<link[^>]*\shref="([^"]+\.css)"/g).map(get));
+  await Bun.write(@@REPORT@@, JSON.stringify({ html, js, css }, null, 2));
+} finally {
+  await server.stop(true);
+}

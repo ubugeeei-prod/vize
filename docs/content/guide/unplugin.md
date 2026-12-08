@@ -8,9 +8,9 @@ title: Experimental Bundler Integrations
 > `@vizejs/unplugin` and `@vizejs/rspack-plugin` are still unstable.
 > `@vizejs/vite-plugin` remains the recommended and best-tested bundler integration today.
 
-Vize provides an experimental [unplugin](https://unplugin.unjs.io/) package for `rollup`, `webpack`, and `esbuild`, plus a dedicated `Rspack` package:
+Vize provides an experimental [unplugin](https://unplugin.unjs.io/) package for `rollup`, `webpack`, `esbuild`, and `Bun`, plus a dedicated `Rspack` package:
 
-- `@vizejs/unplugin` — `rollup` / `webpack` / `esbuild`
+- `@vizejs/unplugin` — `rollup` / `webpack` / `esbuild` / `Bun`
 - `@vizejs/rspack-plugin` — `Rspack`, plus `pluginVize` for Rsbuild, Rslib, Rstest and Rspress
 
 Rspack intentionally does **not** go through the shared unplugin path.
@@ -65,6 +65,23 @@ await build({
   plugins: [vize()],
 });
 ```
+
+## Bun
+
+```typescript
+// build.ts
+import vize from "@vizejs/unplugin/bun";
+
+const result = await Bun.build({
+  entrypoints: ["src/main.ts"],
+  outdir: "dist",
+  plugins: [vize()],
+});
+
+if (!result.success) throw new AggregateError(result.logs);
+```
+
+The same package covers `bun test` and `bun run` (`preload = ["@vizejs/unplugin/bun/preload"]` in `bunfig.toml`) and Bun's full-stack dev server (`[serve.static] plugins = ["@vizejs/unplugin/bun/serve"]`). See [Bun](./bun.md) for each setup, style handling at run time, HMR, and Bun's isolated linker.
 
 ## Rspack
 

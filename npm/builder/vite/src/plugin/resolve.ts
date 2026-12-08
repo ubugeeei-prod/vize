@@ -86,13 +86,14 @@ function resolveBareImportFromPnpmHoist(request: string, base: string): string |
       return null;
     }
 
-    const hoistRoot = path.join(current, "node_modules", ".pnpm", "node_modules");
-    const hoistedPackage = path.join(hoistRoot, packageName);
-    if (fs.existsSync(hoistedPackage)) {
+    // pnpm and Bun's isolated linker both keep a hoist directory of their store.
+    for (const store of [".pnpm", ".bun"]) {
+      const hoistRoot = path.join(current, "node_modules", store, "node_modules");
+      if (!fs.existsSync(path.join(hoistRoot, packageName))) continue;
       try {
         return createRequire(path.join(hoistRoot, "__vize_probe__.js")).resolve(request);
       } catch {
-        // Continue looking from parent directories.
+        // Continue with the next store and the parent directories.
       }
     }
     current = path.dirname(current);
@@ -349,8 +350,7 @@ function isVuePackageEntry(id: string): boolean {
     normalized.endsWith("/node_modules/vue/index.js") ||
     normalized.endsWith("/node_modules/vue/dist/vue.runtime.esm-bundler.js") ||
     normalized.endsWith("/node_modules/vue/dist/vue.esm-bundler.js") ||
-    normalized.includes("/node_modules/.pnpm/vue@") ||
-    normalized.includes("/node_modules/.pnpm/@vue+")
+    /\/node_modules\/\.(?:pnpm|bun)\/(?:vue@|@vue\+)/.test(normalized)
   );
 }
 
@@ -386,7 +386,7 @@ function resolveProjectLocalPnpmVueRuntime(
 
   const { request, querySuffix } = splitViteIdQuery(normalizedResolvedId);
   const normalizedRequest = request.split(path.sep).join("/");
-  if (!normalizedRequest.includes("/node_modules/.pnpm/")) {
+  if (!/\/node_modules\/\.(?:pnpm|bun)\//.test(normalizedRequest)) {
     return null;
   }
 

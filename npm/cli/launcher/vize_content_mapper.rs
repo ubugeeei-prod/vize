@@ -45,24 +45,27 @@ fn main() {
             }
         }
     }
-    // The Node launcher: $NODE (npm sets it for scripts), then node on PATH.
+    // The Node launcher: $NODE (npm sets it for scripts), then node on PATH,
+    // then bun on PATH (a Bun-only machine; the launcher runs on Bun).
     let program = ["NODE", "npm_node_execpath"]
         .into_iter()
         .filter_map(env::var_os)
         .find(|path| Path::new(path).is_file())
         .unwrap_or_else(|| OsString::from("node"));
-    let mut node = Command::new(program);
-    node.arg(bin_dir.join("vize"))
-        .arg("content-mapper")
-        .args(&args);
-    let code = run(node).unwrap_or_else(|| {
-        eprintln!(
-            "vize-content-mapper: no native vize executable matches this install, \
-             and no node was found to run the Node launcher (set NODE or PATH)"
-        );
-        127
-    });
-    exit(code);
+    for runtime in [program, OsString::from("bun")] {
+        let mut node = Command::new(runtime);
+        node.arg(bin_dir.join("vize"))
+            .arg("content-mapper")
+            .args(&args);
+        if let Some(code) = run(node) {
+            exit(code);
+        }
+    }
+    eprintln!(
+        "vize-content-mapper: no native vize executable matches this install, \
+         and no node or bun was found to run the Node launcher (set NODE or PATH)"
+    );
+    exit(127);
 }
 
 /// Runs `command` with this process's stdio and returns its whole exit code,

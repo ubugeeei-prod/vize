@@ -163,10 +163,13 @@ function missingHints() {
   const packages = attemptedTargets.map((target) => `@vizejs/native-${target}`);
   const glibc = runtimeGlibcVersion();
   const libc = process.platform === "linux" ? `, ${glibc ? `glibc ${glibc}` : "musl"}` : "";
+  // Bun reports the Node.js version it emulates; name the runtime that runs.
+  const bun = process.versions.bun;
+  const runtime = bun ? `Bun ${bun}` : `Node.js ${process.versions.node}`;
   const hints = [
-    `${packages.join(" or ") || "No platform package"} is not installed (${process.platform}-${process.arch}${libc}, Node.js ${process.versions.node}).`,
+    `${packages.join(" or ") || "No platform package"} is not installed (${process.platform}-${process.arch}${libc}, ${runtime}).`,
   ];
-  const nodeFloor = nodeEngineFloor();
+  const nodeFloor = bun ? null : nodeEngineFloor();
   if (nodeFloor && compareVersions(process.versions.node, nodeFloor) < 0) {
     hints.push(
       `@vizejs/native supports Node.js ${nodeFloor} or newer, and package managers skip its platform package on older Node.js versions. Use Node.js ${nodeFloor} or newer and install again.`,

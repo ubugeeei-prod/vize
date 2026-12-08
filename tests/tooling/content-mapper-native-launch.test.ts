@@ -299,10 +299,21 @@ for (const entry of entries) {
     fs.mkdirSync(noNode, { recursive: true });
     const refused = spawnEntry(layout, entry, undefined, { PATH: noNode });
     assert.equal(refused.status, 127, refused.stdout);
-    assert.match(refused.stderr, /no node was found to run the Node launcher \(set NODE or PATH\)/);
+    assert.match(
+      refused.stderr,
+      /no node or bun was found to run the Node launcher \(set NODE or PATH\)/,
+    );
     if (entry !== "launcher")
       assert.match(refused.stderr, new RegExp(`@vizejs/native-${platform} is not installed`));
     assertNode(layout, entry, undefined, { NODE: fakeNode });
+  });
+
+  test(`${entry}: without node, bun on PATH runs the Node launcher`, options, () => {
+    const layout = hoisted();
+    fs.rmSync(layout.platformPackage, { recursive: true });
+    const bunOnly = path.join(scratch, "bun-only");
+    writeExecutable(path.join(bunOnly, "bun"), '#!/bin/sh\nexec "$@"\n');
+    assertNode(layout, entry, undefined, { PATH: bunOnly });
   });
 
   test(`${entry}: another platform's package is never started`, options, () => {

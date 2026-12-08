@@ -1,0 +1,41 @@
+import { expect, test } from "bun:test";
+import { createApp, nextTick } from "vue";
+import Greeting from @@GREETING@@;
+import Sass from @@SASS@@;
+import JsxApp from @@JSX@@;
+
+test("a preloaded Vize plugin compiles and mounts an SFC under bun test", async () => {
+  const host = document.createElement("div");
+  document.body.appendChild(host);
+  const app = createApp(Greeting, { name: "Bun" });
+  app.mount(host);
+  expect(host.querySelector("h1")?.textContent).toBe("Hello, Bun!");
+  const title = host.querySelector("h1")?.className ?? "";
+  expect(title.length).toBeGreaterThan(0);
+  expect(title).not.toBe("title");
+  host.querySelector("button")?.click();
+  await nextTick();
+  expect(host.querySelector("button")?.textContent).toBe("clicked 1");
+  const attributes = host.querySelector("section")?.getAttributeNames() ?? [];
+  expect(attributes.some((name) => name.startsWith("data-v-"))).toBe(true);
+  const css = [...document.head.querySelectorAll("style")].map((style) => style.textContent).join("\n");
+  expect(css).toMatch(/\.greeting\[data-v-[0-9a-f]{8}\]/);
+  expect(css).toContain("tomato");
+  expect(css).toContain(`.${title}`);
+  expect(css).toContain("rebeccapurple");
+  app.unmount();
+});
+
+test("a block that needs a CSS pipeline loads without its CSS", () => {
+  const host = document.createElement("div");
+  const app = createApp(Sass, { label: "kept" });
+  app.mount(host);
+  expect(host.textContent).toBe("kept");
+  const css = [...document.head.querySelectorAll("style")].map((style) => style.textContent).join("\n");
+  expect(css).not.toContain("navy");
+  app.unmount();
+});
+
+test("JSX modules compile through the Vize JSX compiler", () => {
+  expect(typeof JsxApp).toBe("function");
+});

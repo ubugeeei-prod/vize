@@ -891,6 +891,9 @@ importers:
       esbuild:
         specifier: 0.28.1
         version: 0.28.1
+      happy-dom:
+        specifier: catalog:testing
+        version: 21.0.4
       rollup:
         specifier: catalog:bundlers
         version: 4.68.0
