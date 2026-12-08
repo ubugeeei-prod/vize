@@ -5,8 +5,9 @@ use std::path::Path;
 use super::collect::{is_plain_script_path, is_standalone_html_path};
 use super::tsrx::is_tsrx_path;
 use crate::commands::atomic_write::atomic_write_in_project;
-use vize_l0::{String, ToCompactString, profiler::global_profiler};
-use vize_patina::{JsxLang, LintResult, Linter, TextEdit};
+use vize_l0::{SourceRoot, Span, String, ToCompactString, profiler::global_profiler};
+use vize_l1::edit::VersionedSource;
+use vize_patina::{JsxLang, LintResult, Linter};
 
 const MAX_AUTOFIX_PASSES: usize = 10;
 
@@ -50,28 +51,53 @@ pub(super) fn relint_with_fixes(
 }
 
 pub(super) fn fix_until_stable(
-    mut source: String,
-    mut result: LintResult,
+    source: String,
+    result: LintResult,
     mut lint: impl FnMut(&str) -> LintResult,
 ) -> (String, LintResult) {
     let original_result = result.clone();
-    let mut seen_sources = vec![source.clone()];
+    let mut document = AutofixDocument {
+        revision: 0,
+        source,
+        result,
+    };
+    let mut seen_sources = vec![document.source.clone()];
     for _ in 0..MAX_AUTOFIX_PASSES {
-        let Some(fixed_source) = apply_lint_fixes(&source, &result) else {
+        let Some(fixed_source) = document.apply_fixes() else {
             break;
         };
-        if fixed_source == source {
+        if fixed_source == document.source {
             break;
         }
         if seen_sources.contains(&fixed_source) {
             // Conflicting rules must not alternate file bytes across invocations.
             return (seen_sources.remove(0), original_result);
         }
-        source = fixed_source;
-        result = lint(&source);
-        seen_sources.push(source.clone());
+        document.result = lint(&fixed_source);
+        document.source = fixed_source;
+        document.revision += 1;
+        seen_sources.push(document.source.clone());
     }
-    (source, result)
+    (document.source, document.result)
+}
+
+/// The bytes that produced `result`, owned by the CLI's bounded relint loop.
+/// Each accepted pass advances `revision`; fixes apply only to the snapshot
+/// whose diagnostics proposed them.
+struct AutofixDocument {
+    revision: i32,
+    source: String,
+    result: LintResult,
+}
+
+impl AutofixDocument {
+    fn apply_fixes(&self) -> Option<String> {
+        let root = SourceRoot::new(&self.source).ok()?;
+        apply_selected(
+            VersionedSource::new(self.revision, self.revision, root),
+            &self.result,
+        )
+    }
 }
 
 fn lint_source(linter: &Linter, path: &Path, source: &str, filename: &str) -> LintResult {
@@ -90,46 +116,25 @@ fn lint_source(linter: &Linter, path: &Path, source: &str, filename: &str) -> Li
     }
 }
 
+/// Apply one batch of lint fixes to `source`, for callers without a relint loop.
 pub(super) fn apply_lint_fixes(source: &str, result: &LintResult) -> Option<String> {
-    let mut edits: Vec<&TextEdit> = result
+    apply_selected(
+        VersionedSource::new(0, 0, SourceRoot::new(source).ok()?),
+        result,
+    )
+}
+
+/// Select every fix edit against `snapshot` through the shared L1 selector:
+/// drop invalid ranges, order by (start, end) keeping report order for ties,
+/// keep the first nonoverlapping edits, then build the output in one pass.
+fn apply_selected(snapshot: VersionedSource<'_, i32>, result: &LintResult) -> Option<String> {
+    let candidates = result
         .diagnostics
         .iter()
         .filter_map(|diagnostic| diagnostic.fix.as_ref())
-        .flat_map(|fix| fix.edits.iter())
-        .filter(|edit| {
-            let start = edit.start as usize;
-            let end = edit.end as usize;
-            start <= end
-                && end <= source.len()
-                && source.is_char_boundary(start)
-                && source.is_char_boundary(end)
-        })
-        .collect();
-
-    if edits.is_empty() {
-        return None;
-    }
-
-    edits.sort_by_key(|edit| (edit.start, edit.end));
-    let mut selected = Vec::with_capacity(edits.len());
-    let mut last_end = 0u32;
-    for edit in edits {
-        if edit.start < last_end {
-            continue;
-        }
-        last_end = edit.end;
-        selected.push(edit);
-    }
-
-    if selected.is_empty() {
-        return None;
-    }
-
-    let mut fixed = source.to_compact_string();
-    for edit in selected.into_iter().rev() {
-        fixed.replace_range(edit.start as usize..edit.end as usize, &edit.new_text);
-    }
-    Some(fixed)
+        .flat_map(|fix| &fix.edits)
+        .map(|edit| (Span::new(edit.start, edit.end), edit.new_text.as_str()));
+    snapshot.apply_selected_edits(snapshot, candidates).ok()?
 }
 
 pub(super) fn jsx_lang_for_path(path: &Path) -> Option<JsxLang> {

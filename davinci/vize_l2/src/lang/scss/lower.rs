@@ -1,4 +1,8 @@
-use super::{Property, RuleRun, ScssProgram, ScssRefusal, Variable, VariableUse, syntax};
+use super::{
+    Property, RuleRun, ScssProgram, ScssRefusal, Variable, VariableUse,
+    locals::{LocalPolicy, Mode},
+    syntax,
+};
 use alloc::{collections::BTreeMap, vec::Vec};
 use vize_l0::{Span, String};
 use vize_l1::css::{
@@ -12,22 +16,35 @@ struct Selector {
     group: usize,
 }
 
-struct Variables<'a> {
+struct Variables<'a, const LOCAL_VARIABLES: bool>
+where
+    Mode<LOCAL_VARIABLES>: LocalPolicy<'a>,
+{
     visible: BTreeMap<String, usize>,
     rows: Vec<Variable<'a>>,
     uses: Vec<VariableUse>,
+    locals: <Mode<LOCAL_VARIABLES> as LocalPolicy<'a>>::State,
 }
 
-impl<'a> Variables<'a> {
+impl<'a, const LOCAL_VARIABLES: bool> Variables<'a, LOCAL_VARIABLES>
+where
+    Mode<LOCAL_VARIABLES>: LocalPolicy<'a>,
+{
     fn atom(&mut self, word: &'a str, span: Span) -> Result<&'a str, ScssRefusal> {
         if let Some(name) = word
             .strip_prefix('$')
             .filter(|name| syntax::identifier(name))
         {
-            let declaration = *self
-                .visible
-                .get(&syntax::variable_key(name))
-                .ok_or(ScssRefusal::MissingVariable(span))?;
+            let declaration = if LOCAL_VARIABLES {
+                <Mode<LOCAL_VARIABLES> as LocalPolicy<'a>>::get(&self.locals, name)
+                    .or_else(|| self.visible.get(&syntax::variable_key(name)).copied())
+                    .ok_or(ScssRefusal::MissingVariable(span))?
+            } else {
+                *self
+                    .visible
+                    .get(&syntax::variable_key(name))
+                    .ok_or(ScssRefusal::MissingVariable(span))?
+            };
             let variable = self
                 .rows
                 .get(declaration)
@@ -47,14 +64,24 @@ impl<'a> Variables<'a> {
         span: Span,
         value: &'a str,
         value_span: Span,
+        scope_end: Option<u32>,
     ) -> Result<(), ScssRefusal> {
         let variable = name
             .strip_prefix('$')
             .filter(|name| syntax::identifier(name))
             .ok_or(ScssRefusal::Statement(span))?;
         let value = self.atom(value, value_span)?;
-        self.visible
-            .insert(syntax::variable_key(variable), self.rows.len());
+        if LOCAL_VARIABLES && let Some(end) = scope_end {
+            <Mode<LOCAL_VARIABLES> as LocalPolicy<'a>>::assign(
+                &mut self.locals,
+                variable,
+                self.rows.len(),
+                end,
+            );
+        } else {
+            self.visible
+                .insert(syntax::variable_key(variable), self.rows.len());
+        }
         self.rows.push(Variable { name, span, value });
         Ok(())
     }
@@ -86,9 +113,12 @@ impl<'a> Variables<'a> {
     }
 }
 
-pub(super) fn program<'a>(
+pub(super) fn program<'a, const LOCAL_VARIABLES: bool>(
     style: OriginalStyleStructure<'_, 'a>,
-) -> Result<ScssProgram<'a>, ScssRefusal> {
+) -> Result<ScssProgram<'a>, ScssRefusal>
+where
+    Mode<LOCAL_VARIABLES>: LocalPolicy<'a>,
+{
     if style.language() != StyleLanguage::Scss {
         return Err(ScssRefusal::Language);
     }
@@ -99,10 +129,11 @@ pub(super) fn program<'a>(
     if let Some(comment) = sheet.comments().first() {
         return Err(ScssRefusal::Comment(comment.span()));
     }
-    let mut variables = Variables {
+    let mut variables = Variables::<LOCAL_VARIABLES> {
         visible: BTreeMap::new(),
         rows: Vec::new(),
         uses: Vec::new(),
+        locals: <Mode<LOCAL_VARIABLES> as LocalPolicy<'a>>::EMPTY,
     };
     let mut selectors: Vec<Option<Selector>> = Vec::with_capacity(sheet.nodes().len());
     let mut runs: Vec<RuleRun<'a>> = Vec::new();
@@ -116,6 +147,9 @@ pub(super) fn program<'a>(
             .and_then(|id| selectors.get(id))
             .and_then(Option::as_ref);
         let span = node.prelude();
+        if LOCAL_VARIABLES {
+            <Mode<LOCAL_VARIABLES> as LocalPolicy<'a>>::expire(&mut variables.locals, span.start);
+        }
         let text = sheet.text(span);
         if node.is_interpolated() {
             return Err(ScssRefusal::Statement(span));
@@ -138,6 +172,22 @@ pub(super) fn program<'a>(
             StyleNodeKind::Declaration { name, value } if node.block().is_none() => {
                 let property = sheet.text(name);
                 let raw = sheet.text(value);
+                if LOCAL_VARIABLES && property.starts_with('$') {
+                    let end = match owner {
+                        Some(index) => Some(
+                            sheet
+                                .nodes()
+                                .get(index)
+                                .ok_or(ScssRefusal::Statement(name))?
+                                .span()
+                                .end,
+                        ),
+                        None => None,
+                    };
+                    variables.declare(property, name, raw, value, end)?;
+                    selectors.push(None);
+                    continue;
+                }
                 if let Some(parent) = parent {
                     if !syntax::identifier(property) {
                         return Err(ScssRefusal::Statement(name));
@@ -163,7 +213,7 @@ pub(super) fn program<'a>(
                     });
                     previous = owner;
                 } else {
-                    variables.declare(property, name, raw, value)?;
+                    variables.declare(property, name, raw, value, None)?;
                 }
                 selectors.push(None);
             }
@@ -177,3 +227,20 @@ pub(super) fn program<'a>(
         uses: variables.uses,
     })
 }
+
+// The disabled local policy owns no runtime bytes, initialization call or drop.
+// All three original heap-owning fields retain their exact types and footprint.
+const _: () = {
+    type Disabled = <Mode<false> as LocalPolicy<'static>>::State;
+    type Original = (
+        BTreeMap<String, usize>,
+        Vec<Variable<'static>>,
+        Vec<VariableUse>,
+    );
+    assert!(core::mem::size_of::<Disabled>() == 0);
+    assert!(!core::mem::needs_drop::<Disabled>());
+    assert!(core::mem::size_of::<Variables<'static, false>>() == core::mem::size_of::<Original>());
+    assert!(
+        core::mem::align_of::<Variables<'static, false>>() == core::mem::align_of::<Original>()
+    );
+};

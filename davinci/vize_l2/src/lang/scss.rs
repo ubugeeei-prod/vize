@@ -5,6 +5,7 @@ use alloc::vec::Vec;
 use vize_l0::{SourceBlock, Span, line_index::lsp_breaks};
 use vize_l1::css::lang::OriginalStyleStructure;
 
+mod locals;
 mod lower;
 mod syntax;
 
@@ -47,7 +48,18 @@ impl<'a> ScssProgram<'a> {
     /// Lower the actual structure produced by the selected grammar. It can be
     /// borrowed concurrently by a lint rule and the authored-class analysis.
     pub fn lower(style: OriginalStyleStructure<'_, 'a>) -> Result<Self, ScssRefusal> {
-        lower::program(style)
+        lower::program::<false>(style)
+    }
+
+    /// Lower ordinary style-rule variable declarations from this original tree.
+    /// Global bindings are shadowed; an existing outer-local binding is reassigned,
+    /// as in Dart Sass. New local names expire with their introducing rule.
+    /// Flags, flow control and every other unsupported construct still refuse
+    /// the entire result. The ordinary `lower` entry retains its old grammar.
+    pub fn lower_with_local_variables(
+        style: OriginalStyleStructure<'_, 'a>,
+    ) -> Result<Self, ScssRefusal> {
+        lower::program::<true>(style)
     }
 
     pub fn runs(&self) -> &[RuleRun<'a>] {

@@ -1,0 +1,19 @@
+<script setup lang="ts">
+import Counter from './Counter.vue'
+import GenericCounter from './GenericCounter.vue'
+</script>
+
+<template>
+  <Counter v-slot="{ count }">{{ count.toFixed(1) }}</Counter>
+  <Counter v-slot="{ count }">{{ count.startsWith('x') }}</Counter>
+  <Counter>
+    <template #default="{ count }">{{ count.toFixed(1) }}</template>
+    <template #label="{ text }">{{ text.toUpperCase() }}</template>
+  </Counter>
+  <Counter>
+    <template #default="{ count }">{{ count.startsWith('x') }}</template>
+    <template #label="{ text }">{{ text.toFixed(1) }}</template>
+  </Counter>
+  <GenericCounter :item="1" v-slot="{ count }">{{ count.toFixed(1) }}</GenericCounter>
+  <GenericCounter :item="1" v-slot="{ count }">{{ count.startsWith('x') }}</GenericCounter>
+</template>

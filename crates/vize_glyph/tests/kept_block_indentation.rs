@@ -1,8 +1,10 @@
-//! A block body the formatter keeps as written is rebased to column zero by
-//! the indentation its lines share, and its lines end as the layout does.
-//! Trimming the body used to dedent its first line alone, which re-nests
-//! indentation-based languages (Sass, Stylus, YAML), and left the source's
-//! line endings inside a file laid out with another one.
+//! A script or style body the formatter keeps as written is rebased to
+//! column zero by the indentation its lines share, and its lines end as the
+//! layout does. Trimming the body used to dedent its first line alone, which
+//! re-nests indentation-based languages (Sass, Stylus), and left the source's
+//! line endings inside a file laid out with another one. A custom block body
+//! is an opaque payload instead: it keeps every line's indentation and
+//! terminator, and only loses its blank edge lines.
 
 use vize_glyph::{EndOfLine, FormatOptions, FormatPreset, format_sfc};
 
@@ -28,6 +30,21 @@ fn kept_bodies_keep_their_relative_indentation() {
     assert_formats(INPUT, EXPECTED, &FormatOptions::default());
 }
 
+/// The fixture's custom block body, which keeps the source's terminators.
+const I18N_BODY: &str = "  en:\n    hello: Hello\n  ja:\n    hello: World";
+
+/// [`EXPECTED`] laid out with `layout`, its custom block body ending its
+/// lines with `body`.
+fn expected_with(layout: &str, body: &str) -> std::string::String {
+    let (head, tail) = EXPECTED.split_once(I18N_BODY).unwrap();
+    [
+        head.replace('\n', layout),
+        I18N_BODY.replace('\n', body),
+        tail.replace('\n', layout),
+    ]
+    .concat()
+}
+
 #[test]
 fn kept_bodies_end_their_lines_as_the_layout_does() {
     let crlf = FormatOptions {
@@ -35,14 +52,16 @@ fn kept_bodies_end_their_lines_as_the_layout_does() {
         ..FormatOptions::default()
     };
     let crlf_input = INPUT.replace('\n', "\r\n");
-    let crlf_expected = EXPECTED.replace('\n', "\r\n");
-    // An explicit ending wins over the source's, in both directions.
-    assert_formats(INPUT, &crlf_expected, &crlf);
+    let crlf_expected = expected_with("\r\n", "\r\n");
+    // An explicit ending wins over the source's, in both directions, except
+    // inside the custom block body.
+    assert_formats(INPUT, &expected_with("\r\n", "\n"), &crlf);
     assert_formats(&crlf_input, &crlf_expected, &crlf);
-    assert_formats(&crlf_input, EXPECTED, &FormatOptions::default());
+    let lf_from_crlf = expected_with("\n", "\r\n");
+    assert_formats(&crlf_input, &lf_from_crlf, &FormatOptions::default());
     // A body already at column zero is not rebased, and still converted.
-    assert_formats(&crlf_expected, EXPECTED, &FormatOptions::default());
-    assert_formats(EXPECTED, &crlf_expected, &crlf);
+    assert_formats(&crlf_expected, &lf_from_crlf, &FormatOptions::default());
+    assert_formats(EXPECTED, &expected_with("\r\n", "\n"), &crlf);
     let auto = FormatOptions {
         end_of_line: EndOfLine::Auto,
         ..FormatOptions::default()
@@ -92,7 +111,7 @@ fn indented_sass_and_stylus_bodies_keep_their_nesting() {
 }
 
 #[test]
-fn indented_custom_block_bodies_keep_their_structure() {
+fn indented_custom_block_bodies_stay_as_written() {
     let source = concat!(
         "<i18n lang=\"yaml\">\n",
         "  en:\n",
@@ -107,24 +126,10 @@ fn indented_custom_block_bodies_keep_their_structure() {
         "paragraph\n",
         "</docs>\n",
     );
-    let expected = concat!(
-        "<i18n lang=\"yaml\">\n",
-        "en:\n",
-        "  hello: Hello\n",
-        "ja:\n",
-        "  hello: World\n",
-        "</i18n>\n",
-        "\n",
-        "<docs>\n",
-        "    indented code\n",
-        "\n",
-        "paragraph\n",
-        "</docs>\n",
-    );
-    assert_formats(source, expected, &FormatOptions::default());
+    assert_formats(source, source, &FormatOptions::default());
     assert_formats(
         source,
-        expected,
+        source,
         &FormatOptions::from_preset(FormatPreset::Prettier),
     );
 }
@@ -231,8 +236,8 @@ fn a_shallower_later_line_bounds_the_rebase() {
         "</style>\n",
         "\n",
         "<docs>\n",
-        " on the tag line\n",
-        "next\n",
+        "   on the tag line\n",
+        "  next\n",
         "</docs>\n",
     );
     assert_formats(source, expected, &FormatOptions::default());

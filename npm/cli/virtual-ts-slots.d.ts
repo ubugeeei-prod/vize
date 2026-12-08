@@ -109,13 +109,15 @@ export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never]
       slots: S,
     ) => $HasSlotResolver<C> extends true
       ? S
-      : C extends (...args: any[]) => infer R
-        ? "__ctx" extends keyof R
-          ? S extends { __ctx?: infer X }
-            ? NonNullable<X> extends { slots: infer Slots }
-              ? Slots
+      : [C] extends [{ readonly __vizeComponentMarker: true }]
+        ? S
+        : C extends (...args: any[]) => infer R
+          ? "__ctx" extends keyof R
+            ? S extends { __ctx?: infer X }
+              ? NonNullable<X> extends { slots: infer Slots }
+                ? Slots
+                : any
               : any
-            : any
+            : S
           : S
-        : S
   : <I extends { $slots: any }>(instance: I, slots: unknown) => I["$slots"];
