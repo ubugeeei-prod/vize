@@ -441,6 +441,19 @@ void test("full-only extraction preserves all seventeen complete original job ob
     0,
   );
   assert.equal(restoredVpPins, 7);
+  let restoredFixtureHydrations = 0;
+  for (const job of originalJobs) {
+    for (const step of job.steps ?? []) {
+      if (typeof step.run !== "string") continue;
+      const before = step.run;
+      step.run = step.run.replace(
+        "node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus",
+        "git submodule update --init --force --depth 1 -- tests/_fixtures/_git/element-plus",
+      );
+      if (step.run !== before) restoredFixtureHydrations += 1;
+    }
+  }
+  assert.equal(restoredFixtureHydrations, 2);
   // #7083 extends the authored allocation gate with its helper-rich witness.
   // The complete 17 job objects otherwise stay in authored order.
   assert.equal(Object.keys(original).length, 17);

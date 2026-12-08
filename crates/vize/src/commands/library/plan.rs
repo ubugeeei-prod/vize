@@ -189,7 +189,7 @@ pub fn plan_item(
             kind: source.into(),
             package: registry.manifest.package.name.clone(),
             version: registry.manifest.package.version.clone(),
-            content_hash: item.content_hash.clone(),
+            content_hash: item.selected_content_hash(with_examples),
             dir: dir.into(),
             direct,
             examples: with_examples && !item.examples.is_empty(),

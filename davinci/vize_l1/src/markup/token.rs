@@ -134,6 +134,14 @@ pub trait Sink {
         LexMode::Normal
     }
 
+    /// Whether the driver asks [`Self::mode`] once for every text byte, as
+    /// the original state machine did, instead of once per text run. A sink
+    /// whose callers observe the polls (the public tokenizer facade, whose
+    /// callback stream is frozen) keeps them; every other sink lets the
+    /// driver skip a run in one scan, since no event inside a run can change
+    /// the answer.
+    const POLLS_MODE_PER_TEXT_BYTE: bool = false;
+
     /// Keep directive-head lexical framing in verbatim content. The owner
     /// still interprets these callbacks as opaque attributes. Existing sinks
     /// retain the original plain-attribute callback stream by default.

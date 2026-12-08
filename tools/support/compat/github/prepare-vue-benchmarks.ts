@@ -15,8 +15,15 @@ const selected = planPath
   : ["tests/tooling/vue-benchmarks-current-lint.test.ts"];
 if (selected.includes("tests/tooling/vue-benchmarks-current-lint.test.ts")) {
   const run = spawnSync(
-    "git",
-    ["submodule", "update", "--init", "--depth", "1", "--", "tests/_fixtures/_git/vue-benchmarks"],
+    process.execPath,
+    [
+      "tools/support/compat/fixtures/fixture-fetch.ts",
+      "fetch",
+      "--jobs",
+      "1",
+      "--fixtures",
+      "vue-benchmarks",
+    ],
     { cwd: root, stdio: "inherit" },
   );
   assert.ifError(run.error);

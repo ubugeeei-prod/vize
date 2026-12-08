@@ -24,10 +24,7 @@ test("release-script CI hydrates the pinned create-vue code-action oracle", () =
     `${repoRoot}/.github/actions/test-full-tooling/action.yml`,
     "utf8",
   );
-  assert.match(
-    worker,
-    /git submodule update --init --force --depth 1 --[^\n]*tests\/_fixtures\/_git\/create-vue/,
-  );
+  assert.match(worker, /fixture-fetch\.ts fetch --jobs 4 --fixtures[^\n]*create-vue/);
 });
 
 type CodeAction = {

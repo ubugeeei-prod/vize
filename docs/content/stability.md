@@ -96,6 +96,8 @@ under one version number, so a shared version does not mean two channels share a
 packages also record their channel in `metadata.vize.channel`. The table is generated from
 `tools/support/release/product-channels.ts`.
 
+This table also registers artifacts awaiting their first publication. An npm or JSR entry identifies its distribution channel; it does not mean the package is already available from that registry.
+
 <!-- product-channels:start -->
 
 | Channel | Product | Owner | Artifacts |
@@ -111,7 +113,7 @@ packages also record their channel in `metadata.vize.channel`. The table is gene
 | v0 | Musea | `musea/vize_musea` | npm: `@vizejs/vite-plugin-musea`, `@vizejs/musea-mcp-server`, `@vizejs/musea-nuxt`; crates.io: `vize_musea`; JSR: `@vizejs/vite-plugin-musea`, `@vizejs/musea-mcp-server`, `@vizejs/musea-nuxt`; VS Code Marketplace: `vize-art` |
 | Early development | UI | `ui/@vizejs/ui` | npm: `@vizejs/ui`; JSR: `@vizejs/ui` |
 | Early development | Fresco | `fresco/vize_fresco` | npm: `@vizejs/fresco`, `@vizejs/fresco-native`, `@vizejs/create-fresco`, `@vizejs/tui`; crates.io: `vize_fresco`; JSR: `@vizejs/fresco` |
-| Early development | Application foundations | `library/runtime` | npm: `@vizejs/lib-button`, `@vizejs/lib-events`, `@vizejs/composable`, `@vizejs/data`, `@vizejs/router`, `@vizejs/state`, `@vizejs/devtools`; JSR: `@vizejs/composable`, `@vizejs/data`, `@vizejs/router` |
+| Early development | Application foundations | `library/runtime` | npm: `@vizejs/lib-button`, `@vizejs/lib-dialog`, `@vizejs/lib-events`, `@vizejs/lib-fetch`, `@vizejs/lib-query`, `@vizejs/lib-state`, `@vizejs/lib-validation`, `@vizejs/composable`, `@vizejs/data`, `@vizejs/router`, `@vizejs/state`, `@vizejs/devtools`; JSR: `@vizejs/composable`, `@vizejs/data`, `@vizejs/router` |
 | Early development | Doctor and project analysis | `doctor/vize_doctor` | npm: `@vizejs/doctor`, `@vizejs/curator`; crates.io: `vize_doctor`, `vize_croquis_cf` |
 | v2 preview | JSX and TSRX dialects | `compiler/vize_atelier_jsx` | npm: `@vizejs/compile-jsx`, `@vizejs/compile-tsrx`; crates.io: `vize_atelier_jsx` |
 | v2 preview | Builder, ESLint, Prettier and Volar adapters | `integrations/adapters` | npm: `@vizejs/babel-plugin`, `@vizejs/rspack-plugin`, `@vizejs/turbopack-plugin`, `@vizejs/parcel-transformer`, `@vizejs/parcel-transformer-native`, `eslint-plugin-vize`, `prettier-plugin-vize`, `@vizejs/volar-plugin`; JSR: `@vizejs/babel-plugin`, `@vizejs/rspack-plugin` |
@@ -128,7 +130,7 @@ packages also record their channel in `metadata.vize.channel`. The table is gene
 | Compatibility preview         | `@vizejs/unplugin`, `@vizejs/rspack-plugin`, `@vizejs/nuxt`, `@vizejs/nuxt-lint-config`, `@vizejs/musea-nuxt`                                                                                      | Expected to work for common host setups, but host-framework compatibility can move quickly.                                       |
 | Experimental                  | `oxlint-plugin-vize`, `@vizejs/vite-plugin-musea`, `@vizejs/musea-mcp-server`, `@vizejs/wasm`                                                                                                      | Public packages, but APIs, commands, output, and workflow shape may change during alpha.                                          |
 | Experimental                  | `@vizejs/composable`, `@vizejs/ui`                                                                                                                                                                 | Public libraries, but API families and generated reference data may change during alpha.                                          |
-| Experimental (workspace only) | `@vizejs/lib-button`, `@vizejs/lib-events` | Feature-sized Vue source archives; not yet published. Copy the source into the application to own and maintain it. |
+| Experimental (workspace only) | `@vizejs/lib-button`, `@vizejs/lib-dialog`, `@vizejs/lib-events`, `@vizejs/lib-fetch`, `@vizejs/lib-query`, `@vizejs/lib-state`, `@vizejs/lib-validation` | Feature-sized Vue source archives; not yet published. Copy the source into the application to own and maintain it. |
 | Experimental                  | `@vizejs/lint`, `@vizejs/fmt`, `@vizejs/typecheck`, `@vizejs/content-mapper`, `@vizejs/compile`, `@vizejs/compile-jsx`, `@vizejs/compile-tsrx`, `@vizejs/doctor`, `@vizejs/curator`, `@vizejs/lsp` | Focused entry points into the `vize` release; commands match `vize`, but package layout and dependencies may change during alpha. |
 | Experimental                  | `@vizejs/create-fresco`                                                                                                                                                                            | npm project generator; templates, commands, and generated project shape may change during alpha.                                  |
 | Compatibility preview         | `@vizejs/babel-plugin`                                                                                                                                                                             | Vue JSX transforms for supported Babel 7/8 hosts; host compatibility may change during alpha.                                     |

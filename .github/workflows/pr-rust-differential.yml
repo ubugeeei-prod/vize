@@ -60,7 +60,7 @@ jobs:
         run: node tools/support/github/vp-install.ts --filter vize-workspace --filter './tests...' --filter './npm/ui...'
       - name: Hydrate pinned Element Plus fixture
         if: ${{ matrix.elementPlus }}
-        run: git submodule update --init --depth 1 -- tests/_fixtures/_git/element-plus
+        run: node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus
       - name: Materialize affected Rust plan
         run: . "${{ env.VIZE_CI_FILES }}/materialize-affected-rust-plan.sh"
       - name: Run affected feature and production corpora

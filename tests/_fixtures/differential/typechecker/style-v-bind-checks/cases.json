@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "issue": 14582,
+  "diagnosticContract": {
+    "requiredTier": "T1",
+    "positionBase": 1,
+    "positions": "authored UTF16 start",
+    "comparison": "all production diagnostics in returned order",
+    "missingFields": ["end", "relatedInformation", "raw backend diagnostics"],
+    "native": "unsupported"
+  },
+  "cases": [
+    {
+      "id": "template-scope-reads",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "source": "tsconfig.json.txt"
+        },
+        {
+          "file": "src/StyleVBind.vue",
+          "source": "StyleVBind.vue.txt"
+        },
+        {
+          "file": "src/OptionsVBind.vue",
+          "source": "OptionsVBind.vue.txt"
+        }
+      ],
+      "diagnostics": [
+        {
+          "file": "src/StyleVBind.vue",
+          "line": 16,
+          "column": 22,
+          "severity": 1,
+          "code": 2339,
+          "message": "Property 'nopeColor' does not exist on type '$CssBindInstance'."
+        },
+        {
+          "file": "src/StyleVBind.vue",
+          "line": 17,
+          "column": 31,
+          "severity": 1,
+          "code": 2339,
+          "message": "Property 'nope' does not exist on type '{ color: string; }'."
+        }
+      ]
+    }
+  ]
+}

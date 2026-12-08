@@ -1,0 +1,60 @@
+{
+  "name": "@vizejs/lib-fetch",
+  "version": "0.474.0",
+  "description": "Abortable Web HTTP clients and scoped Vue request state",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ubugeeei-prod/vize.git",
+    "directory": "npm/lib/fetch"
+  },
+  "files": [
+    "src/create-fetch.ts",
+    "src/use-fetch.ts",
+    "registry"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./create-fetch": "./src/create-fetch.ts",
+    "./use-fetch": "./src/use-fetch.ts"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node ../../../tools/commands/lib/build.ts .",
+    "test": "vitest run",
+    "check": "vue-tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:typescript",
+    "@vitejs/plugin-vue": "catalog:vite-stack",
+    "@vitest/browser-playwright": "catalog:testing",
+    "playwright": "catalog:testing",
+    "typescript": "catalog:typescript",
+    "vitest": "catalog:testing",
+    "vitest-browser-vue": "catalog:testing",
+    "vue": "catalog:vue-stable",
+    "vue-tsc": "catalog:typescript"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "metadata": {
+    "vize": {
+      "stability": "experimental",
+      "channel": "early",
+      "stabilityDocs": "https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#package-support-tiers"
+    }
+  },
+  "vize": {
+    "lib": {
+      "kind": "composable",
+      "defaultTargetDirectory": "src/composables/fetch"
+    }
+  }
+}
