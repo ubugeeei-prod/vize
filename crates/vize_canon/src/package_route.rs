@@ -15,6 +15,7 @@ mod cache;
 mod candidates;
 mod graph_inputs;
 mod model;
+mod physical;
 mod scope;
 mod search;
 mod shadow_mapping;
@@ -26,6 +27,7 @@ use candidates::{
     collect_external_import_targets, collect_legacy_candidates, collect_request_targets,
     collect_types_version_candidates,
 };
+use physical::ListedKind;
 use search::{
     PackageRequest, PackageSearchCache, find_package_root, nearest_package_manifest, read_manifest,
 };
@@ -95,7 +97,7 @@ impl PackageSourceOptions {
 /// One directory listing: the exact names, and the ASCII-lowercased names a
 /// case-insensitive filesystem would still match.
 struct DirectoryListing {
-    names: FxHashSet<OsString>,
+    names: FxHashMap<OsString, ListedKind>,
     lowercase: FxHashSet<Vec<u8>>,
     /// Some entry is not ASCII, so case folding can reach an ASCII probe from
     /// outside ASCII (`k.ts` matches a Kelvin-sign `K.ts` on APFS).
@@ -106,15 +108,16 @@ impl DirectoryListing {
     /// `None` when the directory cannot be read in full: an entry error would
     /// leave the listing partial, and a partial listing cannot prove absence.
     fn read(dir: &Path) -> Option<Self> {
-        let mut names = FxHashSet::default();
+        let mut names = FxHashMap::default();
         let mut lowercase = FxHashSet::default();
         let mut non_ascii = false;
         for entry in std::fs::read_dir(dir).ok()? {
-            let name = entry.ok()?.file_name();
+            let entry = entry.ok()?;
+            let name = entry.file_name();
             let bytes = name.as_encoded_bytes();
             non_ascii |= !bytes.is_ascii();
             lowercase.insert(bytes.to_ascii_lowercase());
-            names.insert(name);
+            names.insert(name, ListedKind::of(&entry));
         }
         Some(Self {
             names,
@@ -131,7 +134,7 @@ impl DirectoryListing {
     /// of them; and on Windows a spelling that can open a listed entry under
     /// another name.
     fn lacks(&self, name: &OsStr) -> bool {
-        if self.names.contains(name) {
+        if self.names.contains_key(name) {
             return false;
         }
         let bytes = name.as_encoded_bytes();
@@ -168,20 +171,34 @@ impl PackagePathCache {
     }
 
     /// `path.is_file()`, answered from the parent listing when the entry is
-    /// absent. A listed entry is still checked on disk.
+    /// absent or listed as a file or directory. Links and unlisted
+    /// spellings are checked on disk.
     pub(super) fn is_file(&mut self, path: &Path) -> bool {
-        !self.absent(path) && path.is_file()
+        if self.absent(path) {
+            return false;
+        }
+        match self.listed_kind(path) {
+            Some(ListedKind::File) => true,
+            Some(ListedKind::Dir) => false,
+            Some(ListedKind::Other) | None => path.is_file(),
+        }
     }
 
-    /// Whether a listed ancestor proves that `path` cannot exist.
+    /// Whether a listed ancestor proves that `path` cannot exist: it lacks
+    /// the next component, or lists it as a regular file that `path` would
+    /// have to descend into (`index.js/index.ts`).
     fn absent(&mut self, path: &Path) -> bool {
         let mut child = path;
         for ancestor in path.ancestors().skip(1) {
             let Some(name) = child.file_name() else {
                 return false;
             };
+            let below = child != path;
             match self.listing(ancestor) {
-                Some(listing) => return listing.lacks(name),
+                Some(listing) => {
+                    return listing.lacks(name)
+                        || (below && listing.kind(name) == Some(ListedKind::File));
+                }
                 None => child = ancestor,
             }
         }
@@ -205,6 +222,10 @@ impl PackagePathCache {
             let normalized = vize_carton::path::normalize_windows_verbatim_path(path.to_path_buf());
             self.paths.insert(path.to_path_buf(), normalized.clone());
             return normalized;
+        }
+        if let Some(physical) = self.derive_physical(path) {
+            self.paths.insert(path.to_path_buf(), physical.clone());
+            return physical;
         }
         #[cfg(test)]
         {

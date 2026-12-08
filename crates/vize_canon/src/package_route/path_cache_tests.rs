@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use super::PackagePathCache;
 use vize_carton::path::canonicalize_non_verbatim;
 
@@ -157,4 +159,66 @@ fn windows_opens_listed_entries_through_alias_spellings() {
             probe.display()
         );
     }
+}
+
+#[cfg(unix)]
+#[test]
+fn listed_spellings_derive_the_same_physical_path_and_kind_as_the_filesystem() {
+    let root = tempfile::tempdir().unwrap();
+    let store = root.path().join("store/pkg@1/node_modules/pkg/dist");
+    std::fs::create_dir_all(&store).unwrap();
+    std::fs::write(store.join("index.d.ts"), "export {};\n").unwrap();
+    std::fs::write(store.join("Upper.d.ts"), "export {};\n").unwrap();
+    let modules = root.path().join("app/node_modules");
+    std::fs::create_dir_all(&modules).unwrap();
+    std::os::unix::fs::symlink(
+        root.path().join("store/pkg@1/node_modules/pkg"),
+        modules.join("pkg"),
+    )
+    .unwrap();
+    std::os::unix::fs::symlink(store.join("index.d.ts"), store.join("linked.d.ts")).unwrap();
+    let paths = [
+        store.join("index.d.ts"),
+        store.join("Upper.d.ts"),
+        store.join("upper.d.ts"),
+        store.join("linked.d.ts"),
+        store.clone(),
+        modules.join("pkg/dist/index.d.ts"),
+        modules.join("pkg/dist/./index.d.ts"),
+        modules.join("pkg/dist/../dist/index.d.ts"),
+        PathBuf::from(format!("{}/", store.display())),
+        PathBuf::from(format!("{}//index.d.ts", store.display())),
+        store.join("index.d.ts/"),
+        store.join("missing.d.ts"),
+    ];
+    let mut cache = PackagePathCache::default();
+    for path in &paths {
+        assert_eq!(
+            cache.canonicalize(path),
+            canonicalize_non_verbatim(path),
+            "{}",
+            path.display()
+        );
+        assert_eq!(cache.is_file(path), path.is_file(), "{}", path.display());
+    }
+}
+
+#[test]
+fn probes_beneath_a_listed_file_are_absent_without_touching_the_filesystem() {
+    let root = tempfile::tempdir().unwrap();
+    let built = root.path().join("built");
+    std::fs::create_dir_all(&built).unwrap();
+    std::fs::write(built.join("index.js"), "export {};\n").unwrap();
+    let mut cache = PackagePathCache::default();
+    for probe in [
+        "index.js/index.ts",
+        "index.js/index.d.ts",
+        "index.js/a/b.ts",
+    ] {
+        let path = built.join(probe);
+        assert_eq!(cache.canonicalize(&path), canonicalize_non_verbatim(&path));
+        assert!(!cache.is_file(&path));
+        assert!(!path.is_file());
+    }
+    assert_eq!(cache.canonicalizations, 0);
 }
