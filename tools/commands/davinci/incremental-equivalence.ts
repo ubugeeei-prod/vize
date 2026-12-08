@@ -101,7 +101,7 @@ function parseArguments(root: string, argv: readonly string[]): Arguments {
         const directory = path.join(root, "tests", "_fixtures", "_git", id);
         if (!hasVueFile(directory)) {
           throw new Error(
-            `corpus shard project ${id} is not hydrated. Run:\n  git submodule update --init --depth 1 -- tests/_fixtures/_git/${id}`,
+            `corpus shard project ${id} is not hydrated. Run:\n  git submodule update --init --checkout --depth 1 -- tests/_fixtures/_git/${id}`,
           );
         }
         args.roots.push({ label: id, directory });

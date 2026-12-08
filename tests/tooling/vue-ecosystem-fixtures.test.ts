@@ -55,6 +55,7 @@ interface SubmoduleEntry {
   path?: string;
   url?: string;
   shallow?: string;
+  update?: string;
 }
 
 const requestedFixtures = [
@@ -249,6 +250,7 @@ test("registered fixtures are pinned submodules with declared licenses", () => {
     assert.ok(entry, `${project.id} should be present in .gitmodules`);
     assert.equal(entry?.path, project.fixturePath);
     assert.equal(entry?.url, project.repository);
+    assert.equal(entry?.update, "none", `${project.id} must be opt-in for Cargo git consumers`);
     assert.match(project.revision, /^[0-9a-f]{40}$/);
     assert.equal(gitlinkRevision, project.revision, `${project.id} revision should match gitlink`);
     assert.ok(project.license.spdx.length > 0, `${project.id} should declare an SPDX expression`);

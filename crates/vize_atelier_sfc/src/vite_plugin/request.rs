@@ -57,7 +57,16 @@ pub struct VitePluginRequest {
 /// Classifies a Vite module ID into normalized native facts.
 pub fn classify_vite_plugin_request(id: &str) -> VitePluginRequest {
     let split = split_request(id);
-    let normalized_vue_path = normalize_vue_path(split.path);
+    // The synthetic TypeScript suffix belongs to Vize's virtual protocol.
+    // Another plugin's ordinary `.vue.ts` module is still TypeScript.
+    let has_virtual_protocol = id.starts_with('\0')
+        || (query_has_key(split.query, "vue")
+            && (query_has_key(split.query, "vize") || query_has_key(split.query, "vize-ssr")));
+    let normalized_vue_path = if has_virtual_protocol {
+        normalize_vue_path(split.path)
+    } else {
+        split.path
+    };
     let has_macro_query = query_value_is(split.query, "macro", "true");
     let has_define_page_query = query_has_key(split.query, "definePage");
     let style = classify_style(split.query);

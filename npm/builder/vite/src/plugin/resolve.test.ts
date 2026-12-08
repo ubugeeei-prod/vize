@@ -877,39 +877,6 @@ function expectResolvedId(resolved: Awaited<ReturnType<typeof resolveIdHook>>): 
 }
 
 {
-  const projectRoot = createTempProject("build-vue-compiled-importer");
-  const importer = path.join(projectRoot, "app", "pages", "index.vue");
-  const compiledImporter = `${importer}.ts`;
-  const vueRoot = path.join(projectRoot, "node_modules", "vue");
-  const vueBundlerEntry = path.join(vueRoot, "dist", "vue.runtime.esm-bundler.js");
-  writeFixtureFile(
-    path.join(vueRoot, "package.json"),
-    JSON.stringify({ name: "vue", main: "index.js" }, null, 2),
-  );
-  writeFixtureFile(path.join(vueRoot, "index.js"), "module.exports = {};");
-  writeFixtureFile(vueBundlerEntry, "export const resolveComponent = () => null;");
-
-  const state = createState(projectRoot);
-  state.server = null;
-
-  const resolved = await resolveIdHook(
-    {
-      resolve: async (id) => (id === "vue" ? { id: "#entry" } : null),
-    },
-    state,
-    "vue",
-    compiledImporter,
-    undefined,
-  );
-
-  assert.equal(
-    expectResolvedId(resolved),
-    vueBundlerEntry,
-    "Build imports from compiled .vue.ts modules must not let Nuxt's #entry alias replace Vue runtime imports",
-  );
-}
-
-{
   const projectRoot = createTempProject("build-vue-plain-sfc-importer");
   const importer = path.join(projectRoot, "app", "pages", "index.vue");
   const vueRoot = path.join(projectRoot, "node_modules", "vue");

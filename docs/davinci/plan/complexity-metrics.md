@@ -108,7 +108,7 @@ positions, and exact production/naive agreement on every template.
 Percentiles are nearest-rank. The command that reproduces the table:
 
 ```sh
-git submodule update --init --depth 1 tests/_fixtures/_git
+git submodule update --init --checkout --depth 1 -- tests/_fixtures/_git
 VIZE_DAVINCI_COMPLEXITY_CORPUS=tests/_fixtures/_git \
   cargo test -p vize_l1_to_l2 --test cfg_complexity_oracle \
   the_corpus_shard_agrees_with_the_naive_evaluator -- --exact --nocapture

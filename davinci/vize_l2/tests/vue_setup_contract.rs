@@ -284,8 +284,8 @@ fn rejected_declarations_are_reported() {
 /// no member of an intersection that names a type it cannot read
 /// (`defineProps<Imported & { readonly as?: T }>()`); Vue declares `as`.
 /// ElementPlus' cascader menu intersects `{ nodes; index }` with
-/// `Pick<CascaderCommonProps, …>` the same way. Pinned fixtures are hydrated
-/// only on some CI lanes, so a path counts only when it is present.
+/// `Pick<CascaderCommonProps, …>` the same way. An exception counts only
+/// when the file belongs to the compared corpus, regardless of hydration.
 const CROQUIS_DIFFERENCES: &[&str] = &[
     "npm/ui/src/families/navigation/pagination/pagination.vue",
     "tests/_fixtures/_git/element-plus/packages/components/cascader-panel/src/menu.vue",
@@ -365,7 +365,7 @@ fn every_corpus_props_contract_matches_croquis() {
     let expected = CROQUIS_DIFFERENCES
         .iter()
         .copied()
-        .filter(|path| root.join(path).is_file())
+        .filter(|path| files.contains(&root.join(path)))
         .collect::<Vec<_>>();
     assert_eq!(differences, expected, "{mismatches:#?}");
 }

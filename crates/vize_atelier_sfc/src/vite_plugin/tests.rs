@@ -6,6 +6,7 @@ use super::{
 
 mod middleware;
 mod precompile;
+mod virtual_ownership;
 
 #[test]
 fn snapshots_macro_define_page_request() {
