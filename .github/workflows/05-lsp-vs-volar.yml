@@ -159,7 +159,7 @@ jobs:
         with: { node-version-file: "package.json", package-manager-cache: false }
 
       - name: Validate measurement evidence contracts
-        run: node --test tests/tooling/lsp-vs-volar-evidence.test.ts tests/tooling/lsp-vs-volar-scale.test.ts
+        run: . "${{ env.VIZE_CI_FILES }}/validate-measurement-evidence-contracts.sh"
 
       - name: Build this commit
         run: . "${{ env.VIZE_CI_FILES }}/build-this-commit.sh"

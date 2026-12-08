@@ -70,8 +70,16 @@ test("the real manifest selects the full Art successor with separate authority",
       "art-variant-implicit-component-9854/implicit-and-explicit-props/finite-art-native-display",
       "art-variant-implicit-component-9854/implicit-subject-avoids-unknown-global-diagnostics/finite-art-native-display",
       "component-listener-prop-duplicate-10397/required-boolean-with-listener/finite-open-component-event",
+      "component-render-h-props-9855/missing-and-wrong-props/finite-component-render-h-props",
+      "component-template-ref-expose-4489/unexposed-member-through-use-template-ref/finite-fix-history",
+      "exposed-component-instance-1144/non-exposed-member/finite-fix-history",
+      "imported-component-ref-expose-4250/absent-and-private-members-and-prop-controls/finite-fix-history",
+      "recent-type-regressions-2651/issue-2650-exposed-instance-missing-member/finite-fix-history",
+      "template-key-expression-typing-4240/component-keys-outside-props-and-events/finite-fix-history",
+      "tsx-sfc-component-props-5962/tsx-reserved-key-and-ref-on-sfc/finite-fix-history",
+      "tsx-sfc-component-props-5962/tsx-reserved-key-and-ref-wrong-label-type/finite-fix-history",
     ],
-    "only the three separately authenticated cases select a current diagnostic authority",
+    "only the eleven separately authenticated cases select a current diagnostic authority",
   );
 });
 

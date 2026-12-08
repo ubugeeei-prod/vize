@@ -12,6 +12,64 @@ import { upstreamModulus, upstreamSignature } from "./node-forge-vector.ts";
 
 type Forge = ReturnType<ReturnType<typeof createRequire>>;
 
+export function verifyForgePrivateKeyShapes(forge: Forge, pem: string): void {
+  const key = forge.pki.privateKeyFromPem(pem);
+  const original = forge.pki.privateKeyToAsn1(key);
+  const unsupported: ReturnType<typeof forge.asn1.create>[] = [];
+  for (const [version, extraPrimes] of [
+    [1, false],
+    [1, true],
+    [0, true],
+    [2, false],
+  ] as const) {
+    const encoded = forge.asn1.fromDer(forge.asn1.toDer(original).getBytes());
+    encoded.value[0].value = String.fromCharCode(version);
+    if (extraPrimes) {
+      const integer = () =>
+        forge.asn1.create(forge.asn1.Class.UNIVERSAL, forge.asn1.Type.INTEGER, false, "\x01");
+      const other = forge.asn1.create(forge.asn1.Class.UNIVERSAL, forge.asn1.Type.SEQUENCE, true, [
+        integer(),
+        integer(),
+        integer(),
+      ]);
+      encoded.value.push(
+        forge.asn1.create(forge.asn1.Class.UNIVERSAL, forge.asn1.Type.SEQUENCE, true, [other]),
+      );
+    }
+    unsupported.push(encoded);
+  }
+  // Public toy RSA: p=11,q=13,r=17,n=2431,e=7,d=103. Its CRT values
+  // are valid; no usable private key or generated key bytes are stored.
+  const integer = (value: number) =>
+    forge.asn1.create(
+      forge.asn1.Class.UNIVERSAL,
+      forge.asn1.Type.INTEGER,
+      false,
+      forge.asn1.integerToDer(value).getBytes(),
+    );
+  const sequence = (value: unknown[]) =>
+    forge.asn1.create(forge.asn1.Class.UNIVERSAL, forge.asn1.Type.SEQUENCE, true, value);
+  unsupported.push(
+    sequence([
+      ...[1, 2431, 7, 103, 11, 13, 3, 7, 6].map(integer),
+      sequence([sequence([17, 7, 5].map(integer))]),
+    ]),
+  );
+  for (const encoded of unsupported) {
+    const der = forge.asn1.toDer(encoded).getBytes();
+    const unsupportedPem = forge.pem.encode({ type: "RSA PRIVATE KEY", body: der });
+    const reason = /Only two-prime RSAPrivateKey version 0 is supported/;
+    assert.throws(() => forge.pki.privateKeyFromAsn1(encoded), reason);
+    assert.throws(() => forge.pki.privateKeyFromPem(unsupportedPem), reason);
+    const wrapped = forge.pki.wrapRsaPrivateKey(encoded);
+    assert.throws(() => forge.pki.privateKeyFromAsn1(wrapped), reason);
+    assert.throws(
+      () => forge.pki.privateKeyFromPem(forge.pki.privateKeyInfoToPem(wrapped)),
+      reason,
+    );
+  }
+}
+
 export function verifyForgeSecurity(forge: Forge): void {
   const keys = generateKeyPairSync("rsa", {
     modulusLength: 2048,
@@ -19,6 +77,7 @@ export function verifyForgeSecurity(forge: Forge): void {
     privateKeyEncoding: { type: "pkcs1", format: "pem" },
     publicKeyEncoding: { type: "spki", format: "pem" },
   });
+  verifyForgePrivateKeyShapes(forge, keys.privateKey);
   const privateKey = forge.pki.privateKeyFromPem(keys.privateKey);
   const publicKey = forge.pki.publicKeyFromPem(keys.publicKey);
   const message = "node-forge nested DigestAlgorithm security regression";

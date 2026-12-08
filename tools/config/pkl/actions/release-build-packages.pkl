@@ -51,6 +51,8 @@ runs {
         npm/ui
         npm/plugin-sdk
         npm/builder/babel
+        npm/locale/ja
+        npm/locale/zh
         npm/lib/*
         !npm/**/node_modules
 

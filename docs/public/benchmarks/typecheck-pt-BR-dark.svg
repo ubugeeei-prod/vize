@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="842" viewBox="0 0 720 842" role="img" aria-labelledby="title desc">
+<title id="title">Verificação de tipos · 15,000 SFCs</title><desc id="desc">Mesmos SFCs e templates estritos; todas as linhas relatam 0 diagnósticos. Um só eixo de tempo.</desc>
+<rect width="720" height="842" fill="#141414"/>
+<text x="28.0" y="40.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="13" fill="#9a978f">blacksmith-32vcpu-ubuntu-2404 · 2026-12-07 · p50 × 5</text>
+<text x="28.0" y="82.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="30" font-weight="700" letter-spacing="-0.6" fill="#e8e4dc">Verificação de tipos · 15,000 SFCs</text>
+<text x="28.0" y="110.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="15" fill="#9a978f">Mesmos SFCs e templates estritos; todas as linhas relatam 0 diagnósticos. Um só eixo de tempo.</text>
+<path d="M28 132L692 132" stroke="#34332f" stroke-width="1"/>
+<text x="28.0" y="170.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="19" font-weight="700" letter-spacing="-0.2" fill="#e8e4dc">tsrs --fast + Vize Content Mapper</text>
+<text x="692.0" y="170.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="19" text-anchor="end" fill="#e8e4dc">1.86s</text>
+<text x="28.0" y="224.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="46" fill="#e8e4dc"><tspan font-weight="800" letter-spacing="-1.6">140×</tspan><tspan dx="28" font-size="16" font-weight="400" letter-spacing="0" fill="#9a978f">mais rápido que o vue-tsc</tspan></text>
+<text x="28.0" y="278.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="46" fill="#e8e4dc"><tspan font-weight="800" letter-spacing="-1.6">42.5×</tspan><tspan dx="28" font-size="16" font-weight="400" letter-spacing="0" fill="#9a978f">mais rápido que o mesmo tsrs --fast com @vue/content-mapper</tspan></text>
+<path d="M28 304L692 304" stroke="#34332f" stroke-width="1"/>
+<path d="M28 316L28 782" stroke="#34332f" stroke-width="1"/>
+<text x="28.0" y="802.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="12" fill="#9a978f">0</text>
+<path d="M249.33333333333334 316L249.33333333333334 782" stroke="#34332f" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="249.3" y="802.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="12" text-anchor="middle" fill="#9a978f">100</text>
+<path d="M470.6666666666667 316L470.6666666666667 782" stroke="#34332f" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="470.7" y="802.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="12" text-anchor="middle" fill="#9a978f">200</text>
+<path d="M692 316L692 782" stroke="#34332f" stroke-width="1" stroke-dasharray="3 4"/>
+<text x="692.0" y="802.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="12" text-anchor="end" fill="#9a978f">300</text>
+<text x="692.0" y="822.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="12" text-anchor="end" fill="#9a978f">segundos</text>
+<path d="M37.0 330H40.0L31.0 360H28.0Z" fill="#e8e4dc"/>
+<text x="50.0" y="350.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc"><tspan font-weight="700">tsrs --fast + Vize Content Mapper</tspan><tspan dx="8" font-size="14" font-weight="400" letter-spacing="0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" fill="#9a978f">1.86s</tspan></text>
+<path d="M37.0 376H40.0L31.0 400H28.0Z" fill="#e8e4dc"/>
+<text x="50.0" y="393.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc"><tspan>tsrs + Vize Content Mapper</tspan><tspan dx="8" font-size="14" font-weight="400" letter-spacing="0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" fill="#9a978f">1.83s</tspan></text>
+<path d="M37.0 422H40.0L31.0 446H28.0Z" fill="#e8e4dc"/>
+<text x="50.0" y="439.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc"><tspan>tsgo + Vize Content Mapper</tspan><tspan dx="8" font-size="14" font-weight="400" letter-spacing="0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" fill="#9a978f">2.52s</tspan></text>
+<path d="M37.0 468H44.1L35.1 492H28.0Z" fill="#e8e4dc"/>
+<text x="54.1" y="485.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc"><tspan>vize check</tspan><tspan dx="8" font-size="14" font-weight="400" letter-spacing="0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" fill="#9a978f">7.26s</tspan></text>
+<path d="M37.0 514H202.6L193.6 538H28.0Z" fill="#1f1f1f" stroke="#9a978f" stroke-width="1.25"/>
+<text x="212.6" y="531.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc"><tspan>tsrs --fast + @vue/content-mapper</tspan><tspan dx="8" font-size="14" font-weight="400" letter-spacing="0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" fill="#9a978f">78.90s</tspan></text>
+<path d="M37.0 560H207.3L198.3 584H28.0Z" fill="#1f1f1f" stroke="#9a978f" stroke-width="1.25"/>
+<text x="217.3" y="577.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc"><tspan>tsrs + @vue/content-mapper</tspan><tspan dx="8" font-size="14" font-weight="400" letter-spacing="0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" fill="#9a978f">81.01s</tspan></text>
+<path d="M37.0 606H221.0L212.0 630H28.0Z" fill="#1f1f1f" stroke="#9a978f" stroke-width="1.25"/>
+<text x="231.0" y="623.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc"><tspan>tsgo + @vue/content-mapper</tspan><tspan dx="8" font-size="14" font-weight="400" letter-spacing="0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" fill="#9a978f">87.21s</tspan></text>
+<path d="M37.0 652H134.5L125.5 676H28.0Z" fill="#1f1f1f" stroke="#9a978f" stroke-width="1.25"/>
+<text x="144.5" y="669.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc"><tspan>Golar</tspan><tspan dx="8" font-size="14" font-weight="400" letter-spacing="0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" fill="#9a978f">48.13s</tspan></text>
+<path d="M37.0 698H433.6L424.6 722H28.0Z" fill="#1f1f1f" stroke="#9a978f" stroke-width="1.25"/>
+<text x="45.0" y="715.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc">verter</text>
+<text x="416.6" y="715.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#e8e4dc">183.24s</text>
+<path d="M37.0 744H602.9L593.9 768H28.0Z" fill="#1f1f1f" stroke="#9a978f" stroke-width="1.25"/>
+<text x="45.0" y="761.0" font-family="'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP','Hiragino Kaku Gothic ProN','Yu Gothic',system-ui,sans-serif" font-size="14" fill="#e8e4dc">vue-tsc</text>
+<text x="585.9" y="761.0" font-family="'JetBrains Mono',ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace" font-size="14" text-anchor="end" fill="#e8e4dc">259.76s</text>
+</svg>

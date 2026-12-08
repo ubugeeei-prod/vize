@@ -126,6 +126,7 @@ export function nativeWalkIdentity(receipt) {
     bodySha256: receipt.bodySha256,
     vectorSha256: receipt.vectorSha256,
     boundarySha256: digest(JSON.stringify(receipt.boundary)),
+    ...(receipt.leafEvidenceSha256 ? { leafEvidenceSha256: receipt.leafEvidenceSha256 } : {}),
     ...(receipt.traversal === "finite-physical-edges"
       ? {
           originalVectorSha256: receipt.originalVectorSha256,

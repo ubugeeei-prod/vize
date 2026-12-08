@@ -12,8 +12,11 @@ use oxc_ast::ast::{
     ObjectPropertyKind, Program, Statement,
 };
 use oxc_ast_visit::{Visit, walk};
+use oxc_semantic::Semantic;
 use oxc_span::Span;
-use vize_l0::FxHashMap;
+
+mod owned;
+use vize_l0::{FxHashMap, FxHashSet};
 
 /// Hand each component definition in `program` to `each`, once: the default
 /// export's options first, then every defining or registering call in walk
@@ -32,6 +35,16 @@ pub(super) fn for_each_component_definition<'a>(
 /// [`for_each_component_definition`] hands them over.
 pub(super) fn component_definition_spans(program: &Program<'_>) -> Vec<Span> {
     walk_definitions(program, &mut |_| {})
+}
+
+/// Options owning computed getters, including lexical local registrations.
+/// The shared semantic node table supplies identity without a second AST walk.
+pub(super) fn component_option_spans<'a>(
+    program: &'a Program<'a>,
+    source: &str,
+    semantic: &Semantic<'a>,
+) -> FxHashSet<Span> {
+    owned::spans(program, source, semantic)
 }
 
 /// The one walk behind both entry points. The rule's callback is a trait

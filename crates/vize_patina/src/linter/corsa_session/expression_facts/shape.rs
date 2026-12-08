@@ -34,7 +34,7 @@ const REFERENCE: u32 = 1 << 2;
 // SymbolFlags.Class and SymbolFlags.Interface.
 const SYMBOL_CLASS: u32 = 1 << 5;
 const SYMBOL_INTERFACE: u32 = 1 << 6;
-// TypeScript 7 SyntaxKind values.
+// Canonical TypeScript 7.0 SyntaxKind values; normalize known checker layouts.
 const PROPERTY_DECLARATION: u16 = 173;
 const METHOD_SIGNATURE: u16 = 174;
 const METHOD_DECLARATION: u16 = 175;
@@ -83,6 +83,7 @@ pub(in crate::linter) mod detail {
 pub(super) struct Shapes<'a> {
     session: &'a CheckerMemo<'a>,
     file: &'a str,
+    source_file_kind: Option<u32>,
     /// Shapes by type, with the depth and details they were built with.
     cache: FxHashMap<TypeHandle, (u8, u8, Value)>,
     object_members: Option<FxHashMap<&'static str, Vec<NodeHandle>>>,
@@ -95,10 +96,15 @@ pub(super) struct Shapes<'a> {
 }
 
 impl<'a> Shapes<'a> {
-    pub(super) fn new(session: &'a CheckerMemo<'a>, file: &'a str) -> Self {
+    pub(super) fn new(
+        session: &'a CheckerMemo<'a>,
+        file: &'a str,
+        source_file_kind: Option<u32>,
+    ) -> Self {
         Self {
             session,
             file,
+            source_file_kind,
             cache: FxHashMap::default(),
             object_members: None,
             member_cache: FxHashMap::default(),

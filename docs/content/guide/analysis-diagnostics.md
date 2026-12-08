@@ -76,6 +76,8 @@ Warnings alone leave the exit status at 0. Pass `--max-warnings 0` to fail when 
 | `--locale`     | `en` (default), `ja`, `zh`                                                          | Read messages and help in another language.      |
 | `--quiet`      |                                                                                     | Print only the summary.                          |
 
+`--locale ja` and `--locale zh` need the `@vizejs/locale-ja` or `@vizejs/locale-zh` package in the project. Without it, messages stay in English. See [CLI](cli.md).
+
 `--format plain` keeps one line per diagnostic, which is easier to read in a CI log:
 
 ```diagnostic

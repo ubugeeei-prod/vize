@@ -59,6 +59,7 @@ function copyPackableNativePackage(destination: string): void {
     version: string;
     optionalDependencies?: object;
     devDependencies?: object;
+    peerDependencies?: Record<string, string>;
     scripts?: object;
   };
   for (const file of [...manifest.files, "README.md"]) {
@@ -69,6 +70,13 @@ function copyPackableNativePackage(destination: string): void {
   manifest.version = packageVersion;
   manifest.optionalDependencies = {};
   manifest.devDependencies = {};
+  // Publishing replaces `workspace:*` peers (the opt-in locale catalogs) with the version.
+  manifest.peerDependencies = Object.fromEntries(
+    Object.entries(manifest.peerDependencies ?? {}).map(([name, range]) => [
+      name,
+      range.startsWith("workspace:") ? packageVersion : range,
+    ]),
+  );
   manifest.scripts = {};
   fs.writeFileSync(
     path.join(destination, "package.json"),

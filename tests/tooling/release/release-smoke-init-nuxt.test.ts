@@ -185,6 +185,7 @@ test("the Nuxt init contract pins the complete dry, apply, and idempotent plans"
     output([
       ...configured,
       "[vize init] would create .vscode/extensions.json",
+      "[vize init] would create .gitignore",
       "[vize init] would update nuxt.config.ts",
       "[vize init] would update package.json",
       "[vize init] would add scripts: vize:fmt, vize:fmt:fix, vize:check",
@@ -196,6 +197,7 @@ test("the Nuxt init contract pins the complete dry, apply, and idempotent plans"
     output([
       ...configured,
       "[vize init] will create .vscode/extensions.json",
+      "[vize init] will create .gitignore",
       "[vize init] will update nuxt.config.ts",
       "[vize init] will update package.json",
       "[vize init] will add scripts: vize:fmt, vize:fmt:fix, vize:check",

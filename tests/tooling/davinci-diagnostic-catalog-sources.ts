@@ -25,20 +25,36 @@ export function rustString(literal: string): string {
   });
 }
 
-/** The `(key, en, ja, zh)` tuples of a Rust translation table, in order. */
-export function parseEntries(source: string): Array<[string, Entry]> {
+/** The opt-in Japanese and Chinese catalogs (`i18n/<code>.json`, shipped as
+ * `@vizejs/locale-<code>`): the text of every key in those locales. */
+export function localizedCatalogs(): Record<"ja" | "zh", Record<string, string>> {
+  const catalog = (code: string): Record<string, string> =>
+    JSON.parse(read("crates", "vize_carton", "src", "i18n", `${code}.json`));
+  return { ja: catalog("ja"), zh: catalog("zh") };
+}
+
+/** The `(key, en)` tuples of a Rust translation table, in order, with their
+ * ja and zh text from the opt-in catalogs (empty when a catalog lacks it). */
+export function parseEntries(
+  source: string,
+  catalogs = localizedCatalogs(),
+): Array<[string, Entry]> {
   const tuple = new RegExp(
-    String.raw`\(\s*(${stringLiteral})\s*,\s*(${stringLiteral})\s*,\s*(${stringLiteral})\s*,\s*(${stringLiteral})\s*,?\s*\)`,
+    String.raw`\(\s*(${stringLiteral})\s*,\s*(${stringLiteral})\s*,?\s*\)`,
     "gu",
   );
-  return [...source.matchAll(tuple)].map((match) => [
-    rustString(match[1]),
-    { en: rustString(match[2]), ja: rustString(match[3]), zh: rustString(match[4]) },
-  ]);
+  return [...source.matchAll(tuple)].map((match) => {
+    const key = rustString(match[1]);
+    return [
+      key,
+      { en: rustString(match[2]), ja: catalogs.ja[key] ?? "", zh: catalogs.zh[key] ?? "" },
+    ];
+  });
 }
 
 /** The per-producer Rust catalog tables, in registration order. */
 export function catalogEntries(): Array<[string, Entry]> {
+  const catalogs = localizedCatalogs();
   return [
     "i18n_render.rs",
     "i18n_explain.rs",
@@ -56,25 +72,28 @@ export function catalogEntries(): Array<[string, Entry]> {
     "i18n_croquis_more.rs",
     "i18n_croquis_rest.rs",
     "i18n_croquis_last.rs",
-  ].flatMap((file) => parseEntries(read("crates", "vize_carton", "src", file)));
+  ].flatMap((file) => parseEntries(read("crates", "vize_carton", "src", file), catalogs));
 }
 
-/** Every translation shipped by the older sources: the per-locale JSON files
- * and the `i18n_supplemental*.rs` tables, as `key → partial entry`. */
+/** Every translation shipped by the older sources: `i18n/en.json` and the
+ * `i18n_supplemental*.rs` tables, with their ja and zh text from the opt-in
+ * catalogs, as `key → partial entry`. */
 export function legacyTranslations(): Map<string, Partial<Entry>> {
+  const catalogs = localizedCatalogs();
   const merged = new Map<string, Partial<Entry>>();
-  for (const locale of locales) {
-    const json = JSON.parse(read("crates", "vize_carton", "src", "i18n", `${locale}.json`));
-    for (const [key, value] of Object.entries(json as Record<string, string>)) {
-      merged.set(key, { ...merged.get(key), [locale]: value });
-    }
+  const english = JSON.parse(read("crates", "vize_carton", "src", "i18n", "en.json"));
+  for (const [key, en] of Object.entries(english as Record<string, string>)) {
+    const entry: Partial<Entry> = { en };
+    if (key in catalogs.ja) entry.ja = catalogs.ja[key];
+    if (key in catalogs.zh) entry.zh = catalogs.zh[key];
+    merged.set(key, entry);
   }
   for (const file of [
     "i18n_supplemental.rs",
     "i18n_supplemental_extra.rs",
     "i18n_supplemental_extra2.rs",
   ]) {
-    for (const [key, entry] of parseEntries(read("crates", "vize_carton", "src", file))) {
+    for (const [key, entry] of parseEntries(read("crates", "vize_carton", "src", file), catalogs)) {
       merged.set(key, entry);
     }
   }

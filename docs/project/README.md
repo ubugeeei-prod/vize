@@ -12,6 +12,8 @@ not add another root file.
   principles used when maintainers cannot supply implicit context.
 - [`source-style.md`](./source-style.md) is the house source style for every
   first-party language, with the evidence each kind of style change must carry.
+- [`sre.md`](./sre.md) covers CI health, runner-time measurement, security audits,
+  and the operational improvement record.
 - [`lib/README.md`](./lib/README.md) describes the source distribution workflow,
   directory layout, feature list, and verification requirements for `vize lib`.
 - [`.github/CONTRIBUTING.md`](../../.github/CONTRIBUTING.md) describes the

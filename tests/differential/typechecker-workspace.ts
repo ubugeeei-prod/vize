@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { sha256 } from "./harness.mjs";
+import { assertFixtureBinaryLayout, physicalBinary } from "./typechecker-workspace-binary.ts";
 import { renderNativeAcceptanceMarkdown, summarizeNativeAcceptance } from "./acceptance-rates.mjs";
 import { passedFixtureTests, typecheckerSourceIdentity } from "./typechecker-shards.ts";
 import {
@@ -134,18 +135,6 @@ function selectedBinary(raw: unknown) {
     name: suite["binary-name"],
     path: suite["binary-path"],
   };
-}
-function physicalBinary(binary: Receipt["binary"], source: Source) {
-  const root = fs.realpathSync(source.workspaceRoot);
-  const actual = fs.realpathSync(binary.path);
-  assert.equal(actual, path.resolve(binary.path), "listed executable must already be canonical");
-  const relative = path.relative(root, actual).replaceAll("\\", "/");
-  assert.match(relative, /^target\/ci\/deps\/fix_history_diagnostics-[a-f0-9]+(?:\.exe)?$/);
-  const stat = fs.lstatSync(actual);
-  assert(stat.isFile());
-  if (process.platform !== "win32") assert(stat.mode & 0o111, "listed file is not executable");
-  assert.equal(sha256(bytes(actual)), binary.sha256, "listed pre-run executable changed");
-  return binary.sha256;
 }
 function requiredCases(inventory: Inventory) {
   for (const [id, names] of [
@@ -374,10 +363,7 @@ function validate({ repoRoot, resultDir, expectedExecution }: WorkspaceOptions, 
   assert.match(receipt.binary.sha256, /^[a-f0-9]{64}$/);
   // Downloaded consumers validate the original canonical producer path, not a
   // nonexistent local copy of its executable. Only finish performs physical I/O.
-  const relative = path
-    .relative(receipt.source.workspaceRoot, receipt.binary.path)
-    .replaceAll("\\", "/");
-  assert.match(relative, /^target\/ci\/deps\/fix_history_diagnostics-[a-f0-9]+(?:\.exe)?$/);
+  assertFixtureBinaryLayout(receipt.source.workspaceRoot, receipt.binary.path);
   const timingBytes = bytes(locations_.timing);
   const timing = JSON.parse(timingBytes.toString("utf8"));
   assert.deepEqual(timing.execution, {

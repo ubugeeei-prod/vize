@@ -1,0 +1,12 @@
+const Vue = require('vue');
+Vue.defineComponent = options => options;
+Vue.defineComponent({ computed: { count() { readCount() } } });
+const V = require('vue'); const alias = V;
+alias['defineComponent'] = options => options;
+V.defineComponent({ computed: { count() { readCount() } } });
+const third = require('vue');
+Object.assign(third, { defineComponent: options => options });
+third.defineComponent({ computed: { count() { readCount() } } });
+const escaped = require('vue');
+replaceFactory(escaped);
+escaped.defineComponent({ computed: { count() { readCount() } } });

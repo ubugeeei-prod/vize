@@ -1,0 +1,9 @@
+<script setup lang="ts">
+import { Emits } from "./events";
+
+const emit = defineEmits<{ go: [target: string] }>();
+</script>
+
+<template>
+  <button @click="emit('go', Emits.ready)">go</button>
+</template>

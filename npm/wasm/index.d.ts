@@ -338,6 +338,16 @@ export declare function compileCss(css: string, options?: CssCompileOptions): Cs
 /** Lint a Vue SFC */
 export declare function lintSfc(source: string, options?: LintOptions): LintResult;
 
+/**
+ * Install a locale's flat JSON catalog for this module instance. Only English
+ * is built in: pass the text of `@vizejs/locale-ja/messages.json` (or `-zh`)
+ * to lint in that locale. Returns `true` when this call installed it.
+ */
+export declare function registerLocale(code: "ja" | "zh" | (string & {}), messagesJson: string): boolean;
+
+/** Whether `code`'s messages are available: English always, `ja`/`zh` once registered. */
+export declare function isLocaleRegistered(code: string): boolean;
+
 /** Format a Vue SFC */
 export declare function formatSfc(source: string, options?: FormatOptions): FormatResult;
 

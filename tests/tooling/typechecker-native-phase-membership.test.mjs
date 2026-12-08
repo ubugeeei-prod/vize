@@ -22,6 +22,7 @@ assert.equal(fixture.schema, 1);
 assert.equal(fixture.sourceSha, "6be9ffbbca772b49c76dfae80282349d5f662716");
 
 const phaseDriver = "tools/benchmarks/scripts/typechecker-native-phases.mjs";
+const phaseRunner = "tools/benchmarks/scripts/typechecker-native-phase-runner.mjs";
 // The build-info observer adds two provenance hashes. This exact 51-byte
 // spelling delta is independent of the immutable original membership law.
 const provenanceClause = [
@@ -30,9 +31,38 @@ const provenanceClause = [
 ];
 assert.equal(Buffer.byteLength(provenanceClause[1]) - Buffer.byteLength(provenanceClause[0]), 51);
 
+// Compose only the explicit one-checker invocation and its two provenance
+// fields. The original fixture, whole-source byte equality and all other
+// membership/freshness clauses remain authenticated independently.
+const workerClauses = new Map([
+  [
+    phaseRunner,
+    [
+      [
+        "        wrapped ? wrapper : binaries.native.measuredPath,\n        ...mode.args,\n",
+        '        wrapped ? wrapper : binaries.native.measuredPath,\n        // Phase capture fixes native workers independently of frontend/shard\n        // concurrency. The unsharded production default is eight workers.\n        "--checkers",\n        "1",\n        ...mode.args,\n',
+      ],
+      [
+        "        excludedFromTimings: true,\n",
+        "        requestedNativeCheckers: 1,\n        excludedFromTimings: true,\n",
+      ],
+    ],
+  ],
+  [
+    phaseDriver,
+    [
+      [
+        "      availableParallelism: os.availableParallelism(),\n",
+        "      availableParallelism: os.availableParallelism(),\n      nativeCheckersPerProcess: 1,\n",
+      ],
+    ],
+  ],
+]);
+
 function invertDriver(entry, current) {
   const clauses = [...entry.forwardClauses];
   if (entry.file === phaseDriver) clauses.push(provenanceClause);
+  clauses.push(...(workerClauses.get(entry.file) ?? []));
   for (const [before, after] of clauses.reverse()) {
     assert.equal(current.split(after).length, 2, entry.file);
     current = current.replace(after, before);
@@ -115,6 +145,25 @@ void test("complete original runner and phase provenance source invert with ever
     invertDriver(entry, current);
   }
 });
+
+for (const [path, clauses] of workerClauses) {
+  const entry = fixture.originalDrivers.find((row) => row.file === path);
+  assert(entry);
+  const current = fs.readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+  for (const [index, [before, after]] of clauses.entries()) {
+    for (const [kind, changed] of [
+      ["missing", current.replace(after, before)],
+      ["duplicate", current.replace(after, after + after)],
+      ["foreign count", current.replace(after, after.replace(/\b1\b/u, "8"))],
+      ["unrelated bytes", current + "\n// foreign source\n"],
+    ]) {
+      void test(`one-checker source inversion refuses ${path}/${index}/${kind}`, () => {
+        assert.notEqual(changed, current);
+        assert.throws(() => invertDriver(entry, changed));
+      });
+    }
+  }
+}
 
 const phaseEntry = fixture.originalDrivers.find((entry) => entry.file === phaseDriver);
 assert(phaseEntry);

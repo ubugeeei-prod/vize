@@ -40,8 +40,10 @@ export const portugueseShared: Record<string, string> = {
   "Nuxt configuration files (nuxt.config.ts)": "Arquivos de configuração do Nuxt (nuxt.config.ts)",
   "Reachable project declarations and imported components":
     "Declarações alcançáveis do projeto e componentes importados",
-  "Type information in Vue SFC scripts and templates, for the constructs shown below":
-    "Informações de tipos em scripts e templates de SFCs Vue, para as construções mostradas abaixo",
+  "Type information in Vue SFC scripts and templates and standalone TypeScript (.ts, .mts, .cts, .tsx); declaration files and standalone JavaScript are not checked":
+    "Informações de tipos em scripts e templates de SFCs Vue e arquivos TypeScript independentes (.ts, .mts, .cts, .tsx); arquivos de declaração e JavaScript independente não são verificados",
+  "Type information in Vue SFC scripts and templates only, for the constructs shown below; standalone JavaScript/TypeScript files are not checked, even when selected by the lint input patterns":
+    "Informações de tipos apenas em scripts e templates de SFCs Vue, para as construções mostradas abaixo; arquivos JavaScript/TypeScript independentes não são verificados, mesmo quando selecionados pelos padrões de lint",
   "Vapor-oriented script checks; explicit enablement also applies the restriction to ordinary scripts":
     "Verificações de script voltadas ao Vapor; a ativação explícita também aplica a restrição a scripts comuns",
   "No per-code options; supported CLI findings accept severity overrides":

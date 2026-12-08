@@ -96,7 +96,15 @@ export const PRODUCT_CHANNELS = {
       fr: "Compilateur (VDOM et Vapor)",
       "zh-CN": "编译器（VDOM 与 Vapor）",
     },
-    npm: ["vize", "@vizejs/native", ...NATIVE_PLATFORM_PACKAGES, "@vizejs/wasm", "@vizejs/compile"],
+    npm: [
+      "vize",
+      "@vizejs/native",
+      ...NATIVE_PLATFORM_PACKAGES,
+      "@vizejs/wasm",
+      "@vizejs/compile",
+      "@vizejs/locale-ja",
+      "@vizejs/locale-zh",
+    ],
     crates: [
       "vize_carton",
       "vize_relief",

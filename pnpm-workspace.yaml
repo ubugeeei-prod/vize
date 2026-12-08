@@ -7,6 +7,7 @@ packages:
   - "npm/entry/*"
   - "npm/compose/*"
   - "npm/lib/*"
+  - "npm/locale/*"
   - "editors"
   - "editors/*"
   - "npm/framework/*"
@@ -60,7 +61,7 @@ overrides:
   esbuild: "0.28.1"
   fast-uri: "3.1.9"
   glob@>=9.0.0 <14.0.6: 14.0.6
-  cross-spawn@>=7.0.0 <7.1.0: 7.1.0
+  cross-spawn@>=7.0.0 <7.1.1: 7.1.1
   vite-plus@1.5.0: 1.5.1
   "glob>minimatch": "11.0.10"
   h3: "1.15.11"
@@ -72,7 +73,7 @@ overrides:
   "nanoid@>=3.0.0 <3.3.17": "3.3.17"
   nanotar: "0.3.0"
   nitropack: "2.13.4"
-  node-forge: "1.4.3"
+  node-forge: "1.4.4"
   "postcss@>=8.0.0 <8.5.26": "8.5.26"
   nuxt: "4.6.4"
   qs: "6.16.1"
@@ -163,6 +164,7 @@ catalogs:
     prettier: 3.9.10
     semver: 7.8.6
     tinyglobby: "0.2.17"
+    turbo: 2.11.13
     zigpty: "0.2.1"
 
   # TypeScript toolchain shared across workspace packages.
@@ -232,6 +234,10 @@ catalogs:
   bundlers:
     "@rspack/cli": 2.3.1
     "@rspack/core": 2.3.1
+    "@rsbuild/core": 2.3.8
+    "@rslib/core": 1.1.1
+    "@rstest/core": 0.12.6
+    rstack: 0.10.0
     esbuild: 0.28.2
     rollup: 4.68.0
     webpack: 5.112.2

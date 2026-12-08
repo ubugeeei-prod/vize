@@ -1,0 +1,10 @@
+<script setup lang="ts">
+import { ref } from 'vue'
+import Comp from './Comp.vue'
+
+const role = ref<'a' | 'b'>('a')
+</script>
+
+<template>
+  <Comp v-model="role" />
+</template>

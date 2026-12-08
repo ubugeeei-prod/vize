@@ -125,9 +125,8 @@ test("Rust PRs validate their actual reverse dependency closure without replacin
     ["compiler", "cli-and-integrations"],
   );
   assert.deepEqual(compiler.js.groups, ["builders", "ui", "oxlint"]);
-  // The fast PR tier defers native runtime lanes to the merge queue.
-  assert.deepEqual(compiler.native.matrix, { lane: ["none"] });
-  assert.equal(compiler.native.deferred.length, 8);
+  // Ordinary PRs execute the affected native observations before merging.
+  assert.equal(compiler.native.matrix.lane.length, 8);
   assert.equal(
     plan(["crates/vize_armature/src/lib.rs"], "merge_group").native.matrix.lane.length,
     8,
@@ -140,7 +139,7 @@ test("Rust PRs validate their actual reverse dependency closure without replacin
     cargoMetadata: metadata(),
   });
   assert.equal(fullCi.native.matrix.lane.length, 8);
-  assert.deepEqual(fullCi.native.deferred, []);
+  assert.deepEqual(fullCi.native, compiler.native);
 });
 
 test("unknown, shared, deleted and empty PR inputs retain full workspace validation", () => {
@@ -168,13 +167,8 @@ test("every merge candidate checks all Rust packages without widening actual JS/
       allPackages.flatMap((name) => ["--package", name]),
     );
     assert.deepEqual(merge.js, pr.js, path);
-    // The queue runs exactly the native lanes this PR deferred.
-    assert.deepEqual(
-      merge.native.matrix.lane,
-      pr.native.deferred.length ? pr.native.deferred : pr.native.matrix.lane,
-      path,
-    );
-    assert.deepEqual(merge.native.deferred, [], path);
+    // Event/tier selection cannot replace affected native evidence with a skip.
+    assert.deepEqual(merge.native, pr.native, path);
   }
 });
 

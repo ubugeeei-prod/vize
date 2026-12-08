@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   analysisHostPathLayout,
+  codeRunHostPathLayout,
   hostPathLayoutForOriginalLaw,
   movedHostPathLayout,
   originalHostPathLayout,
@@ -17,6 +18,10 @@ void test("the frozen loader move retains its original layout law", () => {
 });
 
 void test("the exact analysis-module successor reconstructs the original host law", () => {
+  assert.equal(hostPathLayoutForOriginalLaw(analysisHostPathLayout), originalHostPathLayout);
+});
+
+void test("the exact code-run-module successor reconstructs the original host law", () => {
   const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
   const actual = {
     foundation: read("davinci/vize_l0/src/lib.rs"),
@@ -24,7 +29,7 @@ void test("the exact analysis-module successor reconstructs the original host la
     lowerPathExists: true,
     lower: read("davinci/vize_l0/src/path.rs"),
   };
-  assert.deepEqual(actual, analysisHostPathLayout);
+  assert.deepEqual(actual, codeRunHostPathLayout);
   assert.equal(hostPathLayoutForOriginalLaw(actual), originalHostPathLayout);
 });
 
@@ -59,6 +64,13 @@ void test("missing, mixed and unknown source layouts cannot acquire the historic
     { ...analysisHostPathLayout, host: originalHostPathLayout.host },
     { ...analysisHostPathLayout, lower: undefined },
     { ...analysisHostPathLayout, extra: "unknown" },
+    { ...codeRunHostPathLayout, extra: "unknown" },
+    { ...codeRunHostPathLayout, host: originalHostPathLayout.host },
+    { ...codeRunHostPathLayout, lower: undefined },
+    {
+      ...codeRunHostPathLayout,
+      foundation: `${codeRunHostPathLayout.foundation}\npub mod extra;\n`,
+    },
   ]) {
     assert.throws(() => hostPathLayoutForOriginalLaw(changed), { name: "AssertionError" });
   }

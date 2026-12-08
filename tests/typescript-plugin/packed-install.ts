@@ -69,6 +69,9 @@ export function installPackedConsumer(
       scripts: {},
       optionalDependencies: {},
       devDependencies: {},
+      // Locale catalogs are optional workspace peers the release rewrites.
+      peerDependencies: {},
+      peerDependenciesMeta: {},
       files: nativeFiles,
     },
     nativeFiles.map((name) => [path.join(root, "npm/native", name), name]),

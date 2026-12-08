@@ -74,6 +74,7 @@ fn compile_sfc_batch_inner(
 
     let ssr = opts.ssr.unwrap_or(false);
     let vapor = opts.vapor.unwrap_or(false);
+    let props_destructure = super::props_destructure::resolve(opts.props_destructure.as_ref())?;
     let directive_contracts =
         crate::napi::plugin_plan::compile_directives(opts.plugin_plan.as_deref())?;
     let is_ts = opts.is_ts.unwrap_or(false);
@@ -178,6 +179,7 @@ fn compile_sfc_batch_inner(
                 ..Default::default()
             },
             script: ScriptCompileOptions {
+                props_destructure,
                 id: Some(filename.clone()),
                 inline_template: shape.standalone,
                 is_ts,

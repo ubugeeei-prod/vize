@@ -166,6 +166,10 @@ test("builds use the prepared candidate; release gates run before tagging", () =
     // dispatch-verify only dispatches release-verify.yml and checks nothing out.
     if (name === "version" || name === "dispatch-verify") continue;
     assert.ok(needs(name).includes("version"), `${name} needs version`);
+    if (name === "dependency-audit") {
+      assert.equal(job.uses, "./.github/workflows/11-dependency-audit.yml");
+      continue;
+    }
     const checkout = job.steps?.find((step) => step.uses?.startsWith("actions/checkout@"));
     const ref = name === "build-editor-platforms" ? "sha" : prePublish(name) ? "ref" : "tag";
     const expected =
@@ -235,7 +239,10 @@ test("npm exposes every native platform before packages that depend on it", () =
 
   assert.match(run, /^platforms=\(npm\/native\/npm\)$/m);
   assert.match(run, /^native=\(npm\/native\)$/m);
-  assert.match(run, /^dependents=\(npm\/fresco-native npm\/wasm "\$\{js\[@\]\}"\)$/m);
+  assert.match(
+    run,
+    /^dependents=\(npm\/fresco-native npm\/wasm "\$\{js\[@\]\}" "\$\{locales\[@\]\}"\)$/m,
+  );
   assert.equal(platformLine, platformPublish, "waits for every platform package to become visible");
   assert.equal(nativeLine, nativePublish, "waits for the native wrapper to become visible");
   assert.ok(

@@ -1,0 +1,1 @@
+export default { vue: { linter: { preset: 'incremental', typeAware: true, rules: { 'type/no-floating-promises': 'error' } } } }

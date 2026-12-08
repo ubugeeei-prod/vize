@@ -2,7 +2,7 @@
 // Exercise the candidate Vite adapter, source native compiler and CLI in a real
 // Void (@void/vue) app: build, workerd SSR, dev SSR + HMR, check, lint, fmt.
 import assert from "node:assert/strict";
-import { type ChildProcess, spawn, spawnSync } from "node:child_process";
+import { type ChildProcess, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import net from "node:net";
@@ -11,6 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { prepareNuxtSourceBinding } from "../nuxt/source-binding.mjs";
 import { stageSourceNativeEntrypoint } from "../nuxt/source-native-entry.ts";
+import { startViteServer } from "./vite-server.ts";
 
 type Env = Record<string, string | undefined>;
 
@@ -66,24 +67,15 @@ async function freePort(): Promise<number> {
 }
 
 async function serve(name: string, mode: "dev" | "preview", env: Env) {
-  const port = await freePort();
-  const log = fs.openSync(path.join(artifacts, `${name}.log`), "w");
-  const server = spawn(
-    process.execPath,
-    ["node_modules/vite/bin/vite.js", mode, "--host", "127.0.0.1", "--port", String(port)],
-    { cwd: fixture, env: { ...env, NO_COLOR: "1" }, stdio: ["ignore", log, log] },
-  );
-  const origin = `http://127.0.0.1:${port}`;
-  for (let attempt = 0; attempt < 300; attempt++) {
-    try {
-      const response = await fetch(`${origin}/api/health`, { signal: AbortSignal.timeout(1000) });
-      if (response.ok) return { origin, server };
-    } catch {}
-    if (server.exitCode !== null) break;
-    await new Promise((resolve) => setTimeout(resolve, 200));
-  }
-  server.kill();
-  throw new Error(`${name} server never answered; see ${name}.log`);
+  return startViteServer({
+    name,
+    mode,
+    port: await freePort(),
+    cli: path.join(fixture, "node_modules/vite/bin/vite.js"),
+    cwd: fixture,
+    env,
+    logFile: path.join(artifacts, `${name}.log`),
+  });
 }
 
 async function stop(server: ChildProcess) {

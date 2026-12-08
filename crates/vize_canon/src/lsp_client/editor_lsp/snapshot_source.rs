@@ -27,6 +27,15 @@ pub(crate) fn decode_snapshot_text<'a>(
     protocol::source_text(encoded.as_bytes(), expected_name).map(|(text, _, _)| text)
 }
 
+/// Separate RC ABI entry; legacy protocol-9 kind checks remain unchanged.
+pub(crate) fn decode_lifetime_project_snapshot_text<'a>(
+    encoded: &'a EncodedPayload,
+    expected_name: &str,
+) -> Result<&'a str, SourceTextRefusal> {
+    protocol::lifetime_project_source_text(encoded.as_bytes(), expected_name)
+        .map(|(text, _, _)| text)
+}
+
 /// A bounded refusal leaves the entire original response available for audit.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum SourceTextRefusal {

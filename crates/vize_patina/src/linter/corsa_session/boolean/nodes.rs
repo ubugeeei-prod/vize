@@ -10,6 +10,11 @@ pub(in crate::linter) use properties::{Syntax, kind as syntax_kind};
 
 const NODE: usize = 28;
 
+/// Read only the validated root kind; this grants no child-layout capability.
+pub(in crate::linter) fn source_file_kind(data: &[u8]) -> corsa::Result<u32> {
+    Tree::read(data)?.field(1, 0)
+}
+
 fn invalid(reason: &str) -> corsa::CorsaError {
     corsa::CorsaError::Protocol(cstr!("Invalid boolean checker AST: {reason}"))
 }
@@ -322,6 +327,28 @@ mod tests {
                 {"id":14,"flags":32,"objectFlags":0,"isTupleType":false,"value":null,"isThisType":false,"intrinsicName":"string"}
             ])
         );
+    }
+
+    #[test]
+    fn source_kind_matches_captured_checker_numbering() {
+        const STABLE: &[u8] =
+            include_bytes!("../../../../tests/fixtures/checker-declaration-kinds-14520/ts70.bin");
+        const BETA: &[u8] =
+            include_bytes!("../../../../tests/fixtures/checker-declaration-kinds-14520/ts71.bin");
+        assert_eq!(super::source_file_kind(STABLE).unwrap(), 307);
+        assert_eq!(super::source_file_kind(BETA).unwrap(), 308);
+        // Metadata reads preserve the existing node-location path.
+        let source =
+            include_str!("../../../../tests/fixtures/checker-declaration-kinds-14520/members.ts");
+        assert_eq!(
+            locations(STABLE, source, &[]).unwrap(),
+            Vec::<corsa::api::NodeHandle>::new()
+        );
+        assert_eq!(
+            locations(BETA, source, &[]).unwrap(),
+            Vec::<corsa::api::NodeHandle>::new()
+        );
+        assert_eq!(super::source_file_kind(&BETA[..63]).is_err(), true);
     }
 
     #[test]

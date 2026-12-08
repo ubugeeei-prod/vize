@@ -138,15 +138,10 @@ impl SetupPropsPlan {
         // NOT be treated as an existing public alias — otherwise the public
         // `export type Props` consumers need is suppressed.
         let has_models = !summary.macros.models().is_empty();
-        let define_props_is_authored = summary.macros.define_props().is_some();
-        let props_imported_type_only = type_only_imported_names
-            .iter()
-            .any(|name| name.as_str() == "Props");
-        let options_api_props_present = options_api_props.is_some();
         let options_api_props_are_deferred =
             options_api_props.is_some_and(|source| source.deferred_object_source().is_some());
-        let imported_props_would_collide = props_imported_type_only
-            && (define_props_is_authored || has_models || options_api_props_present);
+        let imported_props_would_collide =
+            crate::virtual_ts::props::props_name_is_imported(summary, type_only_imported_names);
         let module_scope_declares_props = props_is_public_export
             || summary
                 .type_exports
@@ -158,8 +153,7 @@ impl SetupPropsPlan {
             && (defer
                 || has_models
                 || crate::virtual_ts::props::hoisted_props_alias_replaced(summary)
-                || (imported_props_would_collide
-                    && (define_props_is_authored || options_api_props_present)));
+                || imported_props_would_collide);
         Self {
             // Resolve through the synthesized intersection when an authored
             // module-level `Props` must absorb models or deferred setup props.

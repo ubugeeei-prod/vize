@@ -1,0 +1,5 @@
+<script setup lang="ts">
+const props = withDefaults(defineProps<{ msg?: string }>(), { msg: "hello" })
+// defineProps({ ignored: Number }) is a comment, not another declaration.
+</script>
+<template><p>{{ props.msg }}</p></template>

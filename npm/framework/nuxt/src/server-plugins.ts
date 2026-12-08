@@ -8,6 +8,8 @@ export interface NuxtNitroPluginVariants {
 
 interface NuxtServerPluginOptions {
   rootDir: string;
+  /** The directory Nuxt's Vite dev server serves; `rootDir` on hosts without one. */
+  srcDir?: unknown;
   nitro?: { virtual?: Record<string, string> };
 }
 
@@ -20,8 +22,10 @@ export async function registerNuxtDevStylesheets(
 ): Promise<void> {
   options.nitro ||= {};
   options.nitro.virtual ||= {};
+  const servedRoot = typeof options.srcDir === "string" ? options.srcDir : options.rootDir;
   options.nitro.virtual["#vizejs/nuxt/dev-stylesheet-links-config"] =
-    `export const devAssetBase = ${JSON.stringify(devAssetBase)};`;
+    `export const devAssetBase = ${JSON.stringify(devAssetBase)};\n` +
+    `export const devServedRoot = ${JSON.stringify(servedRoot)};`;
   await registerNuxtServerPlugin(
     options.rootDir,
     {

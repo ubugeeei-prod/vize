@@ -266,8 +266,9 @@ impl NoBrowserGlobalsInSsr {
 
 impl NoBrowserGlobalsInSsr {
     /// A browser-global name read in the template, unless the component may
-    /// declare it as a prop: template names resolve on the component
-    /// instance, and props declared through an unresolved type count too.
+    /// define it: template names resolve on the component instance. Props
+    /// declared through an unresolved type count, and so do the members of an
+    /// Options API component.
     fn is_template_browser_global(ctx: &LintContext<'_>, name: &str) -> bool {
         Self::is_browser_global_binding(ctx, name)
             && !ctx.analysis().is_some_and(|analysis| {
@@ -277,6 +278,15 @@ impl NoBrowserGlobalsInSsr {
                     .map(|parsed| &parsed.program);
                 crate::rules::props_shape::may_declare_prop(analysis, script_setup, name)
             })
+            && !Self::may_be_options_member(ctx, name)
+    }
+
+    /// Whether the component's options put `name` on the instance: a literal
+    /// `props`, `inject`, `data`, `computed`, `methods` or `setup()` member,
+    /// or any name when `mixins`, `extends` or a spread hide the members.
+    fn may_be_options_member(ctx: &LintContext<'_>, name: &str) -> bool {
+        crate::rules::options_scope::instance_names(ctx)
+            .is_none_or(|names| names.iter().any(|member| member == name))
     }
 }
 
@@ -372,6 +382,8 @@ impl Rule for NoBrowserGlobalsInSsr {
     }
 }
 
+#[cfg(test)]
+mod options_members_tests;
 #[cfg(test)]
 mod prop_evidence_tests;
 #[cfg(test)]

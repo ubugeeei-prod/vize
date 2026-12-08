@@ -32,6 +32,11 @@ micro-profiling = ["vize_l0/micro-profiling"]
 lint-glob = ["dep:globset"]
 # Share matched file scopes across explicit lint and compiler policy queries.
 project-file-policy = ["lint-glob"]
+# Embed the Japanese and Chinese catalogs instead of installing them at
+# runtime from @vizejs/locale-ja / @vizejs/locale-zh. Tests that assert
+# localized output enable it through dev-dependencies; shipped binaries
+# (CLI, NAPI, WASM) never do, so only English is built in.
+embedded-locales = []
 
 [dev-dependencies]
 globset.workspace = true

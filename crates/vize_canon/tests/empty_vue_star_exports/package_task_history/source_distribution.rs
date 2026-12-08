@@ -2,8 +2,8 @@
 use crate::support;
 
 pub(super) fn before_source_distribution(path: &str, body: &[u8]) -> Option<Vec<u8>> {
-    let application = super::application_sources::before_application_sources(path, body);
-    let body = application.as_deref().unwrap_or(body);
+    let security = super::cross_spawn_security::before_cross_spawn_security(path, body);
+    let body = security.as_deref().unwrap_or(body);
     let (current, previous) = match path {
         "pnpm-lock.yaml" => (
             "90b83e6b5324aa048614ab3b4eb5eba6de5e91a5589e778f96c4d5ebd472e6cf",
@@ -37,6 +37,6 @@ pub(super) fn before_source_distribution(path: &str, body: &[u8]) -> Option<Vec<
 
 /// Read a dependency owner while preserving its exact reviewed predecessor.
 pub(crate) fn read_dependency_owner(path: &str) -> std::io::Result<Vec<u8>> {
-    let bytes = std::fs::read(support::repository().join(path))?;
+    let bytes = std::fs::read(support::dependency_owner(path))?;
     Ok(before_source_distribution(path, &bytes).unwrap_or(bytes))
 }

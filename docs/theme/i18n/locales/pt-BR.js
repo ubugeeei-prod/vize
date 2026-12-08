@@ -21,6 +21,7 @@
       "/guide/configuration-reference": "Referência de configuração",
       "/guide/compiler-configuration-reference": "Referência das opções do compilador",
       "/guide/workflows": "Fluxos de trabalho",
+      "/guide/turborepo": "Turborepo",
       "/guide/jsx": "JSX e TSX",
       "/guide/vapor": "Modo Vapor",
       "/guide/jsx-babel-compat": "Compatibilidade com Babel JSX",
@@ -28,6 +29,9 @@
       "/guide/testing": "Testes e feedback",
       "/guide/doctor": "Doctor",
       "/guide/cli": "Referência da CLI",
+      "/guide/standalone-cli-performance": "Desempenho da CLI independente",
+      "/guide/standalone-cli-directory-performance":
+        "Desempenho de imports de tipos na CLI publicada",
       "/guide/jsr": "APIs JavaScript via JSR",
       "/guide/lib-pull": "Distribuição de código-fonte",
       "/guide/auto-imports": "Importações automáticas",

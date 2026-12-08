@@ -2,6 +2,11 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import {
+  invertJsxOptOutSource,
+  jsxOptOutTypedEntry,
+  jsxOptOutTypedSourceSha256,
+} from "./css-hover-jsx-opt-out-source.ts";
+import {
   foregroundTypedSourceSha256,
   initialProjectTypedEntry,
   initialProjectTypedSourceSha256,
@@ -16,7 +21,7 @@ import {
 
 export type SourceTreeEntry = Readonly<{ path: string; mode: string; type: string; oid: string }>;
 type SourceLayer = Readonly<{
-  name: string;
+  name: "same-document-foreground-preparation-11347";
   reviewedRevision: string;
   sourceSha256: string;
   inverseSha256: string;
@@ -48,9 +53,24 @@ type WarmHoverLayer = Readonly<{
   changes: SourceLayer["changes"];
   residentMarkup: ResidentMarkupLayer;
 }>;
+type JsxOptOutLayer = Readonly<{
+  name: "jsx-opt-out-before-ide-context";
+  reviewedRevision: string;
+  sourceSha256: string;
+  inverseSha256: string;
+  intermediateSha256: string;
+  changes: SourceLayer["changes"];
+  warmHover: WarmHoverLayer;
+}>;
 type CheckoutComposition = Readonly<{
   entries: readonly SourceTreeEntry[];
-  layer: SourceLayer | InitialProjectLayer | ResidentMarkupLayer | WarmHoverLayer | null;
+  layer:
+    | SourceLayer
+    | InitialProjectLayer
+    | ResidentMarkupLayer
+    | WarmHoverLayer
+    | JsxOptOutLayer
+    | null;
 }>;
 
 export const typedSourcePath = "crates/vize_maestro/src/server/handlers/typed.rs";
@@ -160,6 +180,29 @@ export function composeForegroundPreparationCheckout(
   if (!original || !current) return { entries: expected, layer: null };
   assert.deepEqual(original, before, "foreign original typed row");
   if (isDeepStrictEqual(current, before)) return { entries: expected, layer: null };
+  if (current.oid === jsxOptOutTypedEntry.oid) {
+    assert.deepEqual(current, jsxOptOutTypedEntry, "foreign JSX opt-out typed row");
+    assert.equal(typeof readSource, "function", "complete typed source reader required");
+    const warmSource = invertJsxOptOutSource(readSource(typedSourcePath));
+    const preceding = composeForegroundPreparationCheckout(
+      expected,
+      actual.map((row) => (row.path === typedSourcePath ? warmHoverTypedEntry : row)),
+      (name) => (name === typedSourcePath ? warmSource : readSource(name)),
+    );
+    assert(preceding.layer?.name === "exact-warm-hover-answer");
+    return {
+      entries: expected.map((row) => (row.path === typedSourcePath ? current : row)),
+      layer: {
+        name: "jsx-opt-out-before-ide-context",
+        reviewedRevision: "0d9600ef78741a9fead8fd0f2ea60844fef653f7",
+        sourceSha256: jsxOptOutTypedSourceSha256,
+        inverseSha256: originalTypedSourceSha256,
+        intermediateSha256: warmHoverTypedSourceSha256,
+        changes: [{ path: typedSourcePath, before: warmHoverTypedEntry, after: current }],
+        warmHover: preceding.layer,
+      },
+    };
+  }
   if (current.oid === warmHoverTypedEntry.oid) {
     assert.deepEqual(current, warmHoverTypedEntry, "foreign warm-hover typed row");
     assert.equal(typeof readSource, "function", "complete typed source reader required");

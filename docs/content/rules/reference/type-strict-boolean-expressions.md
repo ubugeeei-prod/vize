@@ -11,7 +11,7 @@ Require safe boolean expressions in script and template conditions.
 | --- | --- | --- | --- |
 | `warning` | None | No | [Rule options](../options.md) |
 
-Applies to: Type information in Vue SFC scripts and templates, for the constructs shown below.
+Applies to: Type information in Vue SFC scripts and templates only, for the constructs shown below; standalone JavaScript/TypeScript files are not checked, even when selected by the lint input patterns.
 
 Enable typeAware and this rule explicitly. The default disallows nullable numbers, while non-null numbers are allowed.
 

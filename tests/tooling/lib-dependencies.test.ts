@@ -5,6 +5,11 @@ import { test } from "node:test";
 
 import { parseAllDocuments } from "yaml";
 
+import {
+  beforeCrossSpawnSecurity,
+  dependencyOwner,
+  reverseCrossSpawnSecurityLeaves,
+} from "./support/cross-spawn-security-history.ts";
 import { sourceLibraryNames } from "../../tools/support/lib/packages.ts";
 
 const root = new URL("../../", import.meta.url);
@@ -17,10 +22,7 @@ void test("modular libraries add only their importers, browser test tools, and b
   assert.equal(record.nativeAcceptanceCredit, false);
   for (const entry of record.files) {
     const before = read(entry.before.source);
-    const after =
-      entry.path === "pnpm-lock.yaml"
-        ? read("tests/_fixtures/tooling/application-lib-dependencies/pnpm-lock.yaml.before.txt")
-        : read(entry.path);
+    const after = beforeCrossSpawnSecurity(entry.path, dependencyOwner(entry.path));
     for (const [bytes, binding] of [
       [before, entry.before],
       [after, entry.after],
@@ -90,42 +92,64 @@ void test("modular libraries add only their importers, browser test tools, and b
   }
 });
 
-void test("application libraries add only five source importers and preserve the complete frozen predecessor", () => {
-  const record = JSON.parse(
-    read("tests/_fixtures/tooling/application-lib-dependencies/transition.json").toString(),
-  );
-  assert.equal(record.schema, "vize.sourceLibraryImporters.v1");
-  assert.equal(record.nativeAcceptanceCredit, false);
-  assert.deepEqual(
-    record.importers,
-    sourceLibraryNames
-      .filter((name) => name !== "button" && name !== "events")
-      .map((name) => `npm/lib/${name}`),
-  );
-  const before = read(record.before.source);
-  const after = read(record.after.path);
-  for (const [bytes, binding] of [
-    [before, record.before],
-    [after, record.after],
-  ] as const) {
-    assert.equal(bytes.length, binding.bytes);
-    assert.equal(createHash("sha256").update(bytes).digest("hex"), binding.sha256);
+void test("application libraries add source importers that match the modular library graph", () => {
+  const graph = parseAllDocuments(read("pnpm-lock.yaml").toString())
+    .map((document) => document.toJS())
+    .find((document) => document.importers?.tools);
+  const importers = sourceLibraryNames
+    .filter((name) => name !== "button" && name !== "events")
+    .map((name) => `npm/lib/${name}`);
+  assert.deepEqual(importers, [
+    "npm/lib/dialog",
+    "npm/lib/fetch",
+    "npm/lib/query",
+    "npm/lib/state",
+    "npm/lib/validation",
+  ]);
+  for (const importer of importers) {
+    assert.deepEqual(graph.importers[importer], graph.importers["npm/lib/events"], importer);
   }
-  const previous = parseAllDocuments(before.toString()).map((document) => document.toJS());
-  const current = parseAllDocuments(after.toString()).map((document) => document.toJS());
-  const graph = current.find((document) => document.importers?.tools);
-  const prior = previous.find((document) => document.importers?.tools);
-  let inverse = after.toString();
-  for (const importer of record.importers) {
-    assert.equal(prior.importers[importer], undefined);
-    assert.deepEqual(graph.importers[importer], prior.importers["npm/lib/events"]);
-    delete graph.importers[importer];
-    const escaped = importer.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const block = new RegExp(`\\n  ${escaped}:\\n[\\s\\S]*?(?=\\n  \\S|\\npackages:|$)`, "g");
-    const matches = [...inverse.matchAll(block)];
-    assert.equal(matches.length, 1, importer);
-    inverse = inverse.replace(block, "");
+});
+
+void test("cross-spawn security history binds complete owners and preserves unknown bytes", () => {
+  const hash = (body: Buffer) => createHash("sha256").update(body).digest("hex");
+  for (const file of ["pnpm-lock.yaml", "pnpm-workspace.yaml"]) {
+    const current = dependencyOwner(file);
+    const previous = beforeCrossSpawnSecurity(file, current);
+    assert.notEqual(hash(current), hash(previous));
+    assert.equal(beforeCrossSpawnSecurity(file, previous), previous);
+    assert.equal(beforeCrossSpawnSecurity("foreign", current), current);
+    const firstByteChanged = Buffer.from(current);
+    firstByteChanged[0] = firstByteChanged[0]! ^ 1;
+    for (const changed of [Buffer.concat([current, Buffer.from("\n")]), firstByteChanged]) {
+      assert.equal(beforeCrossSpawnSecurity(file, changed), changed);
+      assert.throws(() =>
+        assert.equal(hash(beforeCrossSpawnSecurity(file, changed)), hash(previous)),
+      );
+    }
   }
-  assert.deepEqual(current, previous);
-  assert.equal(inverse, before.toString());
+});
+
+void test("security leaf counts cannot normalize missing, duplicate or unrelated graph changes", () => {
+  const file = "pnpm-lock.yaml";
+  const current = dependencyOwner(file);
+  const body = current.toString();
+  for (const leaf of [
+    "  cross-spawn@>=7.0.0 <7.1.1: 7.1.1\n",
+    "  cross-spawn@7.1.1:\n",
+    "      cross-spawn: 7.1.1\n",
+    "sha512-5C1f5EJPk6MZcJQRmWrfv8T5Vo+9H/OIZTOJdrTAZlmQDeMdmZxMQD6IHJMkvmF253SajbDvJ8UHJy3xjj9tyA==",
+  ]) {
+    assert.ok(body.includes(leaf));
+    assert.throws(() => reverseCrossSpawnSecurityLeaves(file, Buffer.from(body.replace(leaf, ""))));
+    assert.throws(() =>
+      reverseCrossSpawnSecurityLeaves(file, Buffer.from(body.replace(leaf, leaf + leaf))),
+    );
+  }
+  const unrelated = Buffer.from(body.replace("lockfileVersion: '9.0'", "lockfileVersion: '8.0'"));
+  assert.ok(!unrelated.equals(current));
+  assert.ok(reverseCrossSpawnSecurityLeaves(file, unrelated));
+  assert.equal(beforeCrossSpawnSecurity(file, unrelated), unrelated);
+  assert.throws(() => reverseCrossSpawnSecurityLeaves("foreign", current));
+  assert.throws(() => reverseCrossSpawnSecurityLeaves(file, Buffer.from([0xff])));
 });

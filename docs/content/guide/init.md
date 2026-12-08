@@ -12,7 +12,7 @@ Run it from the directory containing your project's `package.json`.
 vpx vize init
 ```
 
-It configures five things, each of which you can take or leave:
+It configures these features, each of which you can take or leave:
 
 | Feature          | What it wires up                                                                             |
 | ---------------- | -------------------------------------------------------------------------------------------- |
@@ -22,8 +22,14 @@ It configures five things, each of which you can take or leave:
 | fmt              | project settings and formatter defaults, plus `vize:fmt` scripts                             |
 | typecheck        | the existing TypeScript project, or a new scaffold when missing, and the `vize:check` script |
 | editor extension | a `.vscode/extensions.json` recommendation                                                   |
+| turbo            | the Vize tasks in the root `turbo.json`; see [Turborepo](./turborepo.md)                     |
 
 The vite plugin and the nuxt module are the same choice: `init` detects which one your project needs.
+
+Whenever lint, typecheck, or turbo is selected, `init` also makes sure `.vize/` is git-ignored:
+type-aware lint and `vize check` keep session state there. An existing rule in any `.gitignore`
+from the package up to the repository root counts; otherwise `.vize/` is appended to the nearest
+existing `.gitignore`, or a new one is created in the package.
 
 Init preserves existing configuration and does not create a dedicated Vize file.
 See [Configuration](./configuration.md) for shared settings and the current
@@ -53,6 +59,23 @@ directory or a missing lockfile before any file is touched:
 | Language        | `tsconfig.json` or a `typescript` dependency identifies TypeScript. Selecting typecheck creates `tsconfig.json` when absent.                                     |
 | Lint command    | `vp lint` when Vite+ is in use, otherwise the `oxlint` binary. **This decides which file the Oxlint configuration goes in.**                                     |
 | Already done    | An existing Vize config, an existing Oxlint config, an existing `lint` block, plugins already wired, and installed dependencies                                  |
+| Workspace       | The nearest directory at or above the project with `pnpm-workspace.yaml`, a `workspaces` field, or a root `turbo.json`; printed only inside a workspace          |
+| Turborepo       | A `turbo.json` or `turbo.jsonc` at or above the project, up to the workspace root. A package config with `extends` is skipped; tasks go into the root config     |
+
+### Monorepos
+
+Run `init` in each Vue package. Inside a workspace the detection report gains two lines:
+
+```console
+  workspace:       package in ../..
+  turborepo:       ../../turbo.json
+```
+
+At a workspace root that has no Vue app of its own (no Vite or Nuxt config and no `.vue`
+sources), `init` does not configure the root as an app. lint, bundler, fmt, and typecheck are
+reported as skipped, with a message to run `vize init` in each Vue package; the Turborepo tasks,
+the `.gitignore` entry, and the editor recommendation can still be configured there. A
+single-package project behaves as before.
 
 ## Which Lint File It Writes
 
@@ -141,6 +164,7 @@ keep their detected defaults; use the negative flags below to exclude features y
 | `--fmt` / `--no-fmt`             | `vize fmt`                                          |
 | `--typecheck` / `--no-typecheck` | `vize check`; creates `tsconfig.json` when absent   |
 | `--editor` / `--no-editor`       | The `.vscode/extensions.json` recommendation        |
+| `--turbo` / `--no-turbo`         | Turborepo tasks; `--turbo` creates `turbo.json`     |
 | `--dry-run`                      | Print the full plan and write nothing               |
 | `--no-install`                   | Write configuration without installing dependencies |
 | `--package-manager <PM>`         | One of `pnpm`, `npm`, `yarn`, `bun`, `vp`           |
@@ -160,6 +184,7 @@ in a Vite+ project:
 [vize init] would create .vscode/extensions.json
 [vize init] would update vite.config.ts
 [vize init] would update package.json
+[vize init] would update .gitignore
 [vize init] would add scripts: vize:lint, vize:fmt, vize:fmt:fix, vize:check
 [vize init] would run: vp add -D @vizejs/vite-plugin oxlint oxlint-plugin-vize vize
 ```

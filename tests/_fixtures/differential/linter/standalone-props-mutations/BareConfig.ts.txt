@@ -1,0 +1,2 @@
+import { defineComponent } from 'vue'
+export default { props: { open: Boolean }, setup(props) { props.open = false; return null } }

@@ -181,6 +181,57 @@ test("reverse dependency impact selects every suite that consumes a changed pack
   assert.deepEqual(result.skipped, []);
 });
 
+function levelMetadata() {
+  const result = metadata({
+    vize_atelier_sfc: ["vize_l4"],
+    vize_atelier_vapor: ["vize_l4"],
+  });
+  const level = {
+    id: "vize_l4@0.1.0",
+    name: "vize_l4",
+    manifest_path: `${repoDir}/davinci/vize_l4/Cargo.toml`,
+  };
+  result.packages.push(level);
+  result.workspace_members.push(level.id);
+  result.resolve.nodes.push({ id: level.id, dependencies: [] });
+  return result;
+}
+
+test("relocated level changes select every dependent compiler suite", () => {
+  const result = selectCriterionSuites({
+    changedPaths: ["davinci/vize_l4/src/targets/dom/artifact/buf/preamble.rs"],
+    metadata: levelMetadata(),
+    repoDir,
+  });
+  assert.equal(result.mode, "scoped");
+  assert.deepEqual(result.selected, ["vize_atelier_sfc", "vize_atelier_vapor"]);
+  assert.match(result.reason, /vize_l4/);
+});
+
+test("hosted infrastructure fallback retains full coverage for level benchmark subjects", () => {
+  for (const subject of ["Cargo.toml", "build.rs", "src/lib.rs", "benches/storage.rs"]) {
+    const result = selectCriterionSuites({
+      changedPaths: ["tools/benchmarks/scripts/criterion-impact.ts", `davinci/vize_l4/${subject}`],
+      metadata: levelMetadata(),
+      repoDir,
+      hostedFallback: true,
+    });
+    assert.equal(result.mode, "full", subject);
+    assert.deepEqual(result.selected, suiteNames, subject);
+  }
+});
+
+test("unowned level paths fail safe to the full inventory", () => {
+  const result = selectCriterionSuites({
+    changedPaths: ["davinci/new_level/src/lib.rs"],
+    metadata: levelMetadata(),
+    repoDir,
+  });
+  assert.equal(result.mode, "full");
+  assert.deepEqual(result.selected, suiteNames);
+  assert.match(result.reason, /not owned/);
+});
+
 test("non-Rust CLI fixture changes skip unrelated Criterion suites", () => {
   const result = selectCriterionSuites({
     changedPaths: ["docs/cli.md"],

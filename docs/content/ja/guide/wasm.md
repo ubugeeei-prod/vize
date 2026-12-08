@@ -184,6 +184,8 @@ wasm-bindgen \
 | `ja`   | 日本語 (日本語)   |
 | `zh`   | 中国語 (中文)     |
 
+WASM モジュールに組み込まれているのは英語だけです。日本語や中国語を使うときは `@vizejs/locale-ja` または `@vizejs/locale-zh` をインストールし、その `messages.json` のテキストを `init()` の後に一度だけ `registerLocale` に渡してください（例: `@vizejs/locale-ja/messages.json` を `messages` として読み込み、`registerLocale("ja", JSON.stringify(messages))`）。登録するまで、そのロケールのメッセージは英語です。
+
 `locale` は `lintSfc` に渡してください。`CompilerOptions` には `locale` がなく、コンパイルと構文解析の診断は既存のメッセージを使います。
 
 ```javascript
