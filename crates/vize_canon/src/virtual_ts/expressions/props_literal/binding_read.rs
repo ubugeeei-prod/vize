@@ -162,30 +162,32 @@ mod tests {
 
     #[test]
     fn reads_in_a_template_function_share_one_declared_alias() {
+        const OVERLOADS: &str = "{ <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V }";
         let mut ts = crate::virtual_ts::TextBuf::with_capacity(0);
         super::open(&mut ts);
-        assert!(
-            ts.as_str()
-                .starts_with("(undefined as unknown as { <__V extends")
-        );
-        let mut ts = crate::virtual_ts::TextBuf::with_capacity(0);
-        super::reset();
-        super::open(&mut ts);
         super::close(&mut ts);
-        super::open(&mut ts);
-        super::close(&mut ts);
-        super::flush(&mut ts);
-        let text = ts.as_str();
         assert_eq!(
-            text.matches("(undefined as unknown as __vize_binding_read)(")
-                .count(),
-            2
+            ts.as_str(),
+            vize_carton::cstr!("(undefined as unknown as {OVERLOADS})()").as_str()
         );
-        assert_eq!(text.matches("type __vize_binding_read = {").count(), 1);
+        let mut ts = crate::virtual_ts::TextBuf::with_capacity(0);
+        super::reset();
+        super::open(&mut ts);
+        super::close(&mut ts);
+        super::open(&mut ts);
+        super::close(&mut ts);
+        super::flush(&mut ts);
+        assert_eq!(
+            ts.as_str(),
+            vize_carton::cstr!(
+                "(undefined as unknown as __vize_binding_read)()(undefined as unknown as __vize_binding_read)()  type __vize_binding_read = {OVERLOADS};\n"
+            )
+            .as_str()
+        );
         let mut ts = crate::virtual_ts::TextBuf::with_capacity(0);
         super::reset();
         super::flush(&mut ts);
-        assert!(ts.as_str().is_empty());
+        assert_eq!(ts.as_str(), "");
     }
 
     #[test]
