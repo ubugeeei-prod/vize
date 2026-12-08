@@ -72,7 +72,7 @@ fn emit(
     options: &ScopeGenerationOptions<'_, '_>,
     expressions: &[crate::virtual_ts::css_bind_expressions::CssBindExpression],
 ) {
-    if !has_script_setup(summary) || options.options_api {
+    if !has_script_setup(summary) {
         return;
     }
     let public_instance = !resolves_on_authored_instance(summary, options)
