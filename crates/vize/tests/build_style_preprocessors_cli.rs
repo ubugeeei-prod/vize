@@ -76,14 +76,55 @@ fn build(dir: &Path, name: &str) -> (Option<i32>, String, serde_json::Value) {
     )
 }
 
-/// Install the Sass stand-in under the `sass-embedded` name only, so the
-/// build takes that package's async compiler.
-fn embedded_only(dir: &Path) {
+const EMBEDDED_COMPILER: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../npm/builder/shared/test-preprocessor-programs/sass-embedded-compiler.cjs"
+);
+
+/// How the `sass-embedded` stand-in exposes its Dart compiler.
+#[derive(Clone, Copy)]
+enum Compiler {
+    /// No `compiler-path.js`: the build loads the package's JavaScript API.
+    PackageOnly,
+    /// A compiler that speaks the embedded protocol.
+    Protocol,
+    /// A compiler that exits at once, so the build falls back to the package.
+    Crashing,
+}
+
+/// Install the Sass stand-in under the `sass-embedded` name only.
+fn embedded_only(dir: &Path, compiler: Compiler) {
     let modules = dir.join("node_modules");
-    fs::rename(modules.join("sass"), modules.join("sass-embedded")).unwrap();
-    let manifest = modules.join("sass-embedded").join("package.json");
+    let package = modules.join("sass-embedded");
+    fs::rename(modules.join("sass"), &package).unwrap();
+    let manifest = package.join("package.json");
     let text = fs::read_to_string(&manifest).unwrap();
-    fs::write(&manifest, text.replace("\"sass\"", "\"sass-embedded\"")).unwrap();
+    let text = text.replace("\"sass\"", "\"sass-embedded\"");
+    let command = match compiler {
+        Compiler::PackageOnly => {
+            fs::write(&manifest, text).unwrap();
+            return;
+        }
+        Compiler::Protocol => {
+            fs::copy(EMBEDDED_COMPILER, package.join("compiler.cjs")).unwrap();
+            "[process.execPath, require(\"node:path\").join(__dirname, \"..\", \"compiler.cjs\")]"
+        }
+        Compiler::Crashing => "[process.execPath, \"-e\", \"process.exit(3)\"]",
+    };
+    fs::write(
+        &manifest,
+        text.replace(
+            "\"version\"",
+            "\"protocol-version\": \"3.3.0\", \"version\"",
+        ),
+    )
+    .unwrap();
+    fs::create_dir_all(package.join("src")).unwrap();
+    fs::write(
+        package.join("src").join("compiler-path.js"),
+        format!("exports.compilerCommand = {command};\n"),
+    )
+    .unwrap();
 }
 
 #[test]
@@ -93,24 +134,36 @@ fn preprocessor_output_is_scoped_bound_and_module_mapped() {
 
 #[test]
 fn embedded_sass_output_matches_sass() {
-    let dir = project(true, "Card.vue", CARD);
-    embedded_only(dir.path());
-    assert_card_output(&dir);
+    for compiler in [
+        Compiler::PackageOnly,
+        Compiler::Protocol,
+        Compiler::Crashing,
+    ] {
+        let dir = project(true, "Card.vue", CARD);
+        embedded_only(dir.path(), compiler);
+        assert_card_output(&dir);
+    }
 }
 
 #[test]
 fn embedded_sass_errors_point_into_the_sfc() {
     let source = "<template><div /></template>\n<style lang=\"scss\">\n.a { color: red; }\n</style>\n<style lang=\"scss\">\n.b {\n  @error \"bad scss\";\n}\n</style>\n";
-    let dir = project(true, "Broken.vue", source);
-    embedded_only(dir.path());
-    let (code, stderr, _) = build(dir.path(), "Broken.vue");
-    assert_eq!(code, Some(1));
-    let reported: Vec<&str> = stderr
-        .lines()
-        .map(str::trim)
-        .filter(|line| line.ends_with("scss error: bad scss"))
-        .collect();
-    assert_eq!(reported, vec!["Broken.vue:7:3: scss error: bad scss"]);
+    for compiler in [
+        Compiler::PackageOnly,
+        Compiler::Protocol,
+        Compiler::Crashing,
+    ] {
+        let dir = project(true, "Broken.vue", source);
+        embedded_only(dir.path(), compiler);
+        let (code, stderr, _) = build(dir.path(), "Broken.vue");
+        assert_eq!(code, Some(1));
+        let reported: Vec<&str> = stderr
+            .lines()
+            .map(str::trim)
+            .filter(|line| line.ends_with("scss error: bad scss"))
+            .collect();
+        assert_eq!(reported, vec!["Broken.vue:7:3: scss error: bad scss"]);
+    }
 }
 
 fn assert_card_output(dir: &tempfile::TempDir) {
