@@ -72,10 +72,11 @@ pub struct SfcModuleShape {
     pub has_sfc_main_defined: bool,
     pub has_named_render_export: bool,
     pub has_named_ssr_render_export: bool,
+    pub named_render_export_local: Option<vize_carton::String>,
+    pub named_ssr_render_export_local: Option<vize_carton::String>,
     /// Start of the `export default` statement.
     pub default_export_start: Option<u32>,
-    /// End of the `export default` keyword pair, i.e. where the exported
-    /// expression begins. The consumer inserts text before this.
+    /// End of the `export default` keyword pair, where the exported expression begins.
     pub default_export_keyword_end: Option<u32>,
     /// End of the whole `export default` statement.
     pub default_export_end: Option<u32>,
@@ -271,10 +272,20 @@ fn shape_from_program(code: &str, program: &Program<'_>) -> Option<SfcModuleShap
                 {
                     shape.has_reexport = true;
                 }
-                for name in exported_names(export) {
-                    match name {
-                        "render" => shape.has_named_render_export = true,
-                        "ssrRender" => shape.has_named_ssr_render_export = true,
+                for (exported, local) in exported_bindings(export) {
+                    match exported {
+                        "render" => {
+                            shape.has_named_render_export = true;
+                            if let Some(local) = local {
+                                shape.named_render_export_local = Some(local.into());
+                            }
+                        }
+                        "ssrRender" => {
+                            shape.has_named_ssr_render_export = true;
+                            if let Some(local) = local {
+                                shape.named_ssr_render_export_local = Some(local.into());
+                            }
+                        }
                         _ => {}
                     }
                 }
@@ -444,42 +455,44 @@ fn declaration_defines_sfc_main(declaration: &Declaration<'_>) -> bool {
     }
 }
 
-/// Names a `export ...` statement introduces, whether through a declaration or
-/// a specifier list.
-fn exported_names<'a>(
+/// Exported names and the local bindings behind them. Re-exported names have
+/// no local binding in this module.
+fn exported_bindings<'a>(
     export: &'a oxc_ast::ast::ExportNamedDeclaration<'a>,
-) -> impl Iterator<Item = &'a str> {
-    let from_declaration = export
-        .declaration
-        .iter()
-        .filter_map(|declaration| match declaration {
+) -> Vec<(&'a str, Option<&'a str>)> {
+    let mut names = Vec::new();
+    if let Some(declaration) = &export.declaration {
+        match declaration {
             Declaration::FunctionDeclaration(function) => {
-                function.id.as_ref().map(|id| id.name.as_str())
+                if let Some(id) = &function.id {
+                    names.push((id.name.as_str(), Some(id.name.as_str())));
+                }
             }
-            Declaration::ClassDeclaration(class) => class.id.as_ref().map(|id| id.name.as_str()),
-            _ => None,
-        });
-    let from_variables = export
-        .declaration
-        .iter()
-        .filter_map(|declaration| match declaration {
-            Declaration::VariableDeclaration(variables) => Some(variables),
-            _ => None,
-        })
-        .flat_map(|variables| {
-            variables
-                .declarations
-                .iter()
-                .filter_map(|declarator| declarator.id.get_binding_identifier())
-                .map(|identifier| identifier.name.as_str())
-        });
-    let from_specifiers = export
-        .specifiers
-        .iter()
-        .map(|specifier| specifier.exported.name().as_str());
-    from_declaration
-        .chain(from_variables)
-        .chain(from_specifiers)
+            Declaration::ClassDeclaration(class) => {
+                if let Some(id) = &class.id {
+                    names.push((id.name.as_str(), Some(id.name.as_str())));
+                }
+            }
+            Declaration::VariableDeclaration(variables) => {
+                names.extend(variables.declarations.iter().filter_map(|declarator| {
+                    declarator.id.get_binding_identifier().map(|identifier| {
+                        (identifier.name.as_str(), Some(identifier.name.as_str()))
+                    })
+                }));
+            }
+            _ => {}
+        }
+    }
+    names.extend(export.specifiers.iter().map(|specifier| {
+        (
+            specifier.exported.name().as_str(),
+            export
+                .source
+                .is_none()
+                .then(|| specifier.local.name().as_str()),
+        )
+    }));
+    names
 }
 
 #[cfg(test)]

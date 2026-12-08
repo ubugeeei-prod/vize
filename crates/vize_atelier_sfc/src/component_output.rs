@@ -71,34 +71,41 @@ pub fn assemble_sfc_component_output_with_shape(
     let mut exports_component = false;
 
     if shape.has_default_export && !shape.has_sfc_main_defined {
-        bind_default_export(&mut output, shape)?;
+        let default_binding = bind_default_export(&mut output, shape)?;
         if let Some(scope_id) = scope_id {
-            push_scope_id_assignment(&mut output, scope_id);
+            push_scope_id_assignment(&mut output, default_binding.component(), scope_id);
         }
-        output.push_str("\nexport default _sfc_main;");
+        default_binding.append_export(&mut output);
         exports_component = true;
     } else if shape.has_default_export {
         exports_component = shape.default_export_is_sfc_main;
         if exports_component && let Some(scope_id) = scope_id {
-            push_scope_id_assignment(&mut output, scope_id);
+            push_scope_id_assignment(&mut output, "_sfc_main", scope_id);
         }
-    } else if !shape.has_sfc_main_defined
-        && (shape.has_named_render_export || shape.has_named_ssr_render_export)
-    {
-        let render = if shape.has_named_render_export {
-            "render"
-        } else {
-            "ssrRender"
-        };
-        output.push_str("\nconst _sfc_main = { ");
-        output.push_str(render);
-        if let Some(scope_id) = scope_id {
-            output.push_str(", __scopeId: \"data-v-");
-            output.push_str(scope_id);
-            output.push('\"');
+    } else if !shape.has_sfc_main_defined {
+        let render = shape
+            .named_render_export_local
+            .as_deref()
+            .map(|local| ("render", local))
+            .or_else(|| {
+                shape
+                    .named_ssr_render_export_local
+                    .as_deref()
+                    .map(|local| ("ssrRender", local))
+            });
+        if let Some((exported, local)) = render {
+            output.push_str("\nconst _sfc_main = { ");
+            output.push_str(exported);
+            output.push_str(": ");
+            output.push_str(local);
+            if let Some(scope_id) = scope_id {
+                output.push_str(", __scopeId: \"data-v-");
+                output.push_str(scope_id);
+                output.push('\"');
+            }
+            output.push_str(" };\nexport default _sfc_main;");
+            exports_component = true;
         }
-        output.push_str(" };\nexport default _sfc_main;");
-        exports_component = true;
     }
 
     Ok(SfcComponentAssembly {
@@ -107,35 +114,57 @@ pub fn assemble_sfc_component_output_with_shape(
     })
 }
 
-fn bind_default_export(
+#[derive(Clone, Copy)]
+enum DefaultBinding<'a> {
+    SfcMain,
+    Live(&'a str),
+}
+
+impl<'a> DefaultBinding<'a> {
+    fn component(self) -> &'a str {
+        match self {
+            Self::SfcMain => "_sfc_main",
+            Self::Live(local) => local,
+        }
+    }
+
+    fn append_export(self, output: &mut vize_carton::String) {
+        match self {
+            Self::SfcMain => output.push_str("\nexport default _sfc_main;"),
+            Self::Live(local) => {
+                output.push_str("\nexport { ");
+                output.push_str(local);
+                output.push_str(" as default };");
+            }
+        }
+    }
+}
+
+fn bind_default_export<'a>(
     output: &mut vize_carton::String,
-    shape: &SfcModuleShape,
-) -> Result<(), SfcComponentAssemblyError> {
+    shape: &'a SfcModuleShape,
+) -> Result<DefaultBinding<'a>, SfcComponentAssemblyError> {
     let (start, keyword_end, end) = validated_export_geometry(output, shape)?;
     if shape.default_export_is_declaration {
         if let Some(local) = shape.default_export_local.as_deref() {
-            // A named `export default function/class` introduces a module
-            // binding in addition to the default export. Keep the declaration
-            // intact and snapshot that binding; replacing the keywords with a
-            // `const` initializer would demote it to an expression-only name.
-            output.insert_str(end, ";");
-            output.insert_str(end, local);
-            output.insert_str(end, "\nconst _sfc_main = ");
+            // A named `export default function/class` introduces a live module
+            // binding. Keep that binding as the default export instead of
+            // snapshotting it into `_sfc_main` before later reassignment.
             let declaration_start = horizontal_space_end(output, keyword_end);
             output.replace_range(start..declaration_start, "");
-        } else {
-            // Anonymous function/class declarations do not need a semicolon in
-            // their original declaration form. As a `const` initializer they do:
-            // otherwise a following parenthesized statement becomes a call.
-            if declaration_needs_terminator(output, end) {
-                output.insert_str(end, ";");
-            }
-            output.replace_range(start..keyword_end, "const _sfc_main =");
+            return Ok(DefaultBinding::Live(local));
         }
+        // Anonymous function/class declarations do not need a semicolon in
+        // their original declaration form. As a `const` initializer they do:
+        // otherwise a following parenthesized statement becomes a call.
+        if declaration_needs_terminator(output, end) {
+            output.insert_str(end, ";");
+        }
+        output.replace_range(start..keyword_end, "const _sfc_main =");
     } else {
         output.replace_range(start..keyword_end, "const _sfc_main =");
     }
-    Ok(())
+    Ok(DefaultBinding::SfcMain)
 }
 
 fn declaration_needs_terminator(code: &str, end: usize) -> bool {
@@ -173,8 +202,10 @@ fn validated_export_geometry(
     Ok((start, keyword_end, end))
 }
 
-fn push_scope_id_assignment(output: &mut vize_carton::String, scope_id: &str) {
-    output.push_str("\n_sfc_main.__scopeId = \"data-v-");
+fn push_scope_id_assignment(output: &mut vize_carton::String, component: &str, scope_id: &str) {
+    output.push('\n');
+    output.push_str(component);
+    output.push_str(".__scopeId = \"data-v-");
     output.push_str(scope_id);
     output.push_str("\";");
 }
