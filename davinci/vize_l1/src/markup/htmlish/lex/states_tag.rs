@@ -316,8 +316,10 @@ impl<P: Profile, S: Sink> Lexer<'_, P, S> {
             // A quoted value ignores every other byte: jump to the quote or
             // `&` and handle it here, as the driver's next iteration would.
             let rest = self.input.get(self.index + 1..).unwrap_or_default();
-            if let Some(at) = self.skip_run_to(super::run_scan::find3(rest, quote, AMP, AMP)) {
-                self.handle_in_attr_value(at, quote, quote_type);
+            match self.skip_run_to(super::run_scan::find3(rest, quote, AMP, AMP)) {
+                Some(at) if at == quote => self.emit_attr_value(quote_type),
+                Some(_) => self.start_entity(),
+                None => {}
             }
         }
     }
