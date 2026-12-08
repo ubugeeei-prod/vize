@@ -368,6 +368,9 @@ test("the mandatory source gate admits only the complete current corrective tran
   // Region-consumer receipts are unrelated to this historical LSP transition.
   // Keep them historical on both sides, so they provide no source coverage.
   before.levelConsumerCases = manifest.levelConsumerCases;
+  // The later project-lifetime correction is historical on both sides here;
+  // only its own real preimage can authorize its newly registered sources.
+  before.projectLifetimeCases = manifest.projectLifetimeCases;
   const sourceRead: Read = (side, path) =>
     side === "base" && path === manifestPath
       ? Buffer.from(JSON.stringify(before))

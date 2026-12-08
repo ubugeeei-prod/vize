@@ -34,13 +34,13 @@ fn proc_names_match_realpath_for_every_spelling() {
 #[cfg(target_os = "linux")]
 #[test]
 fn probes_answer_like_lstat_until_a_directory_earns_a_listing() {
-    // Long-lived snapshots list on the first probe, a request's on the fifth.
-    probe_like_lstat(TypeSourceSnapshot::default(), false);
-    probe_like_lstat(TypeSourceSnapshot::for_request(), true);
+    // Both ordinary type worlds and held request snapshots defer a listing.
+    probe_like_lstat(TypeSourceSnapshot::default());
+    probe_like_lstat(TypeSourceSnapshot::for_request());
 }
 
 #[cfg(target_os = "linux")]
-fn probe_like_lstat(sources: TypeSourceSnapshot, defers: bool) {
+fn probe_like_lstat(sources: TypeSourceSnapshot) {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().canonicalize().unwrap();
     fs::write(root.join("file.ts"), "").unwrap();
@@ -52,7 +52,7 @@ fn probe_like_lstat(sources: TypeSourceSnapshot, defers: bool) {
     assert_eq!(probe("link.ts"), Probe::Unknown);
     assert_eq!(probe("dir.ts"), Probe::Unknown);
     assert_eq!(probe("missing.ts"), Probe::Absent(root.join("missing.ts")));
-    assert_eq!(listed(), !defers);
+    assert!(!listed());
     assert_eq!(probe("file.ts"), Probe::Found(root.join("file.ts")));
     assert!(listed());
     // A listing freezes hits only: later files and links still probe.

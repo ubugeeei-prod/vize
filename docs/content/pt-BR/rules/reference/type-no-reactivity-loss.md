@@ -11,7 +11,7 @@ Proibir cópias estáticas simples de valores reativos em atribuições e chamad
 | --- | --- | --- | --- |
 | `warning` | `nuxt`, `opinionated` | Não | Nenhuma |
 
-Aplicável a: Informações de tipos em scripts e templates de SFCs Vue, para as construções mostradas abaixo.
+Aplicável a: Informações de tipos em scripts e templates de SFCs Vue e arquivos TypeScript independentes (.ts, .mts, .cts, .tsx); arquivos de declaração e JavaScript independente não são verificados.
 
 Esta regra lê informações de tipo do seu projeto TypeScript (`tsconfig.json`), por isso a configuração define `typeAware: true`. `typeAware` sozinho não ativa regras opcionais.
 

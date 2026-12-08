@@ -1,0 +1,18 @@
+<script setup lang="ts">
+import { ref } from "vue";
+import GenericEmits from "./GenericEmits.vue";
+import ImportedEmits from "./ImportedEmits.vue";
+import ModelEmits from "./ModelEmits.vue";
+import ValueEmits from "./ValueEmits.vue";
+import WidenedEmits from "./WidenedEmits.vue";
+
+const text = ref("");
+</script>
+
+<template>
+  <ImportedEmits @imported="(flag) => flag.toFixed()" />
+  <ModelEmits v-model="text" @change="(value) => value.toFixed()" @update:model-value="(value) => value.toFixed()" />
+  <WidenedEmits @change="(value) => value.toFixed()" @close="(code) => code.toUpperCase()" />
+  <ValueEmits @go="(target) => target.toFixed()" />
+  <GenericEmits :items="['a', 'b']" @pick="(value) => value.toFixed()" />
+</template>

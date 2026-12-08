@@ -26,7 +26,7 @@ const count = "nope"
     assert!(
         output
             .code
-            .contains(r#""count": (<__V,>(__v: __V) => __v)(count)"#),
+            .contains(r#""count": (undefined as unknown as { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V })(count)"#),
         "dynamic component props should include authored child props:\n{}",
         output.code
     );

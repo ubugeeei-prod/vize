@@ -134,13 +134,6 @@ export function loadResults() {
   return { measurement, corpora };
 }
 
-const escape = (text: string) =>
-  text.replace(
-    /[&<>"']/gu,
-    (character) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[character] ??
-      character,
-  );
 const laneFor = (corpus: Corpus, host: string) => {
   const lane = corpus.lanes.find((row) => row.host === host && row.variant === "vize-head");
   assert.ok(lane);
@@ -149,49 +142,7 @@ const laneFor = (corpus: Corpus, host: string) => {
 const milliseconds = (lane: Lane) => Math.round(median(lane.samples.map((row) => row[0])));
 const code = (value: string) => "`" + value + "`";
 
-export function renderChart(corpora: Corpus[], japanese = false, mobile = false): string {
-  const width = mobile ? 480 : 960,
-    step = 244,
-    top = mobile ? 140 : 116;
-  const height = top + corpora.length * step + 26;
-  const lines = [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="title desc">`,
-    `<title id="title">${japanese ? "Vue のネイティブ型チェック" : "Native Vue type checking"}</title>`,
-    `<desc id="desc">Same Vize mapper and normalized diagnostics. Seven fresh-cache runs per setting on Blacksmith. Bars normalize within each corpus. Default worker policies; CPU and memory are reported in the table.</desc>`,
-    `<style>:root{--ink:#121212;--muted:#5a5750;--rule:#c6c2b6;--paper:#f4f1e9}text{font:16px 'Helvetica Neue',Helvetica,Arial,'Noto Sans CJK JP',system-ui,sans-serif;fill:var(--ink)}.headline{font-size:26px;font-weight:600;letter-spacing:-.5px}.label{font-size:20px;font-weight:600}.meta{font:13px 'JetBrains Mono',ui-monospace,monospace;fill:var(--muted)}.rule{stroke:var(--rule)}.bar{fill:var(--ink)}.baseline{fill:none;stroke:var(--muted)}.middle{fill:var(--muted)}.paper{fill:var(--paper)}@media(prefers-color-scheme:dark){:root{--ink:#e8e4dc;--muted:#aba79e;--rule:#4b4942;--paper:#141414}}</style>`,
-    `<rect class="paper" width="${width}" height="${height}"/>`,
-    `<path class="rule" d="M24 16.5H${width - 24}"/>`,
-    `<text class="headline" x="24" y="50">${japanese ? "Vue のネイティブ型チェック" : "Native Vue type checking"}</text>`,
-    `<text class="meta" x="24" y="75">${mobile ? "BLACKSMITH / 7 RUNS / SAME VIZE MAPPER" : "BLACKSMITH 32 vCPU / 7 FRESH-CACHE RUNS / SAME VIZE MAPPER / 2026-12-04"}</text>`,
-    `<text class="meta" x="24" y="96">SOURCE-BUILT ADDON / JS LAUNCHER / PINNED SOURCES</text>`,
-  ];
-  for (const [index, corpus] of corpora.entries()) {
-    const y = top + index * step;
-    const max = Math.max(...hosts.map((host) => milliseconds(laneFor(corpus, host))));
-    lines.push(
-      `<text class="label" x="24" y="${y + 12}">${escape(corpus.label)} · ${corpus.sfcs.toLocaleString("en-US")} SFC</text>`,
-    );
-    for (const [at, host] of hosts.entries()) {
-      const lane = laneFor(corpus, host),
-        ms = milliseconds(lane),
-        line = y + 45 + at * 43;
-      lines.push(
-        `<text x="24" y="${line}">${escape(labels[host])}</text>`,
-        `<text x="${width - 24}" y="${line}" text-anchor="end">${ms.toLocaleString("en-US")} ms</text>`,
-        `<rect class="${at === 0 ? "baseline" : at === 3 ? "bar" : "middle"}" x="24" y="${line + 10}" width="${(((width - 48) * ms) / max).toFixed(2)}" height="5"/>`,
-      );
-    }
-    lines.push(
-      `<text class="meta" x="24" y="${y + 222}">${laneFor(corpus, "tsc").diagnostics.toLocaleString("en-US")} MATCHING NORMALIZED DIAGNOSTICS</text>`,
-      `<path class="rule" d="M24 ${y + 234}.5H${width - 24}"/>`,
-    );
-  }
-  lines.push("</svg>");
-  return `${lines.join("\n")}\n`;
-}
-
 function section(measurement: Measurement, corpora: Corpus[], japanese: boolean): string {
-  const language = japanese ? "ja" : "en";
   const rows = corpora.flatMap((corpus) =>
     hosts.map((host) => {
       const lane = laneFor(corpus, host);
@@ -218,8 +169,6 @@ function section(measurement: Measurement, corpora: Corpus[], japanese: boolean)
     japanese
       ? "Vize はソースから release モードでビルドしたネイティブアドオンを、npm の JavaScript マッパーランチャー経由で起動しています。公開パッケージのネイティブ CLI 経路を計測した値ではありません。"
       : "Vize uses a source-built release-mode native addon through the npm JavaScript mapper launcher. This does not measure the published package's native CLI path.",
-    "",
-    `<picture class="benchmark-chart"><source media="(max-width: 1439px)" srcset="/benchmarks/native-vue-checking-${language}-mobile.svg"><img src="/benchmarks/native-vue-checking-${language}.svg" alt="${japanese ? "同じ Vize マッパーを使う各 checker 設定の時間。数値と CPU・メモリは下表。" : "Wall time for every checker configuration using the same Vize mapper; CPU and memory appear in the table below."}" style="width:100%;height:auto"></picture>`,
     "",
     "| Corpus (SFCs) | Checker + Vize mapper | Wall p50 | Process-tree CPU p50 | Largest-process RSS p50 |",
     "| --- | --- | ---: | ---: | ---: |",
@@ -252,15 +201,7 @@ function section(measurement: Measurement, corpora: Corpus[], japanese: boolean)
 export async function publishNativeChecking(check = false): Promise<void> {
   const { measurement, corpora } = loadResults();
   const products = new Map<string, string>();
-  for (const [language, japanese] of [
-    ["en", false],
-    ["ja", true],
-  ] as const) {
-    for (const mobile of [false, true])
-      products.set(
-        `docs/public/benchmarks/native-vue-checking-${language}${mobile ? "-mobile" : ""}.svg`,
-        renderChart(corpora, japanese, mobile),
-      );
+  for (const japanese of [false, true]) {
     const file = `docs/content/${japanese ? "ja/" : ""}guide/content-mapper.md`;
     const current = readFileSync(resolve(root, file), "utf8");
     const start = "<!-- benchmark:native-checking:start -->",
@@ -275,29 +216,6 @@ export async function publishNativeChecking(check = false): Promise<void> {
       ),
     );
   }
-  const readme = "README.md",
-    current = readFileSync(resolve(root, readme), "utf8");
-  const start = "<!-- benchmark:native-checking:start -->",
-    end = "<!-- benchmark:native-checking:end -->";
-  assert.equal(current.split(start).length, 2);
-  assert.equal(current.split(end).length, 2);
-  const rows = corpora.map(
-    (corpus) =>
-      `| ${corpus.label} (${corpus.sfcs}) | ${hosts.map((host) => `${milliseconds(laneFor(corpus, host))} ms`).join(" | ")} |`,
-  );
-  const table = [
-    "Native Vue checking on pinned real-project sources, with the **same source-built Vize mapper and matching normalized diagnostics**. Seven fresh-cache runs on Blacksmith 32 vCPU, recorded 2026-12-04:",
-    "",
-    "| Corpus (SFCs) | Native TS 7.1 beta | tsrs 0.20 default | tsrs 0.20 --fast | tsrs 0.23 --fast |",
-    "| --- | ---: | ---: | ---: | ---: |",
-    ...rows,
-    "",
-    "Median elapsed time; benchmark dependency closures include unresolved imports. Commands use their default worker policies. [Charts, CPU, memory, 144 planted error scenarios, exact versions and raw evidence](https://vizejs.dev/guide/content-mapper#recorded-checker-comparison) explain the measured scope. These are checker-configuration results, not a Vize/Vue mapper speed ranking.",
-  ].join("\n");
-  products.set(
-    readme,
-    current.replace(new RegExp(`${start}[\\s\\S]*?${end}`, "u"), `${start}\n\n${table}\n\n${end}`),
-  );
   for (const [file, contents] of products) {
     const path = resolve(root, file);
     const result = file.endsWith(".md")

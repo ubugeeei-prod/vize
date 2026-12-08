@@ -18,7 +18,7 @@
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, OnceLock, Weak};
 use vize_carton::CompactString;
 
 use super::super::external_types::resolution::path_key;
@@ -32,7 +32,9 @@ pub(super) struct Follow {
     path: PathBuf,
     /// `path_key(path)`: the module's key in every world.
     pub(super) identity: CompactString,
-    slot: OnceLock<Option<Slot>>,
+    // The snapshot owns slots. Strong edges here would retain entire import
+    // cycles after the snapshot and all its world walks have been dropped.
+    slot: OnceLock<Option<Weak<ResolvedSlot>>>,
 }
 
 impl Follow {
@@ -45,8 +47,11 @@ impl Follow {
     }
 
     /// The snapshot's slot for this module. A follow belongs to one snapshot.
-    fn slot(&self, sources: &TypeSourceSnapshot) -> Option<&Slot> {
-        self.slot.get_or_init(|| slot(&self.path, sources)).as_ref()
+    fn slot(&self, sources: &TypeSourceSnapshot) -> Option<Slot> {
+        self.slot
+            .get_or_init(|| slot(&self.path, sources).map(|slot| Arc::downgrade(&slot)))
+            .as_ref()?
+            .upgrade()
     }
 }
 
@@ -125,7 +130,7 @@ pub(super) fn want(follow: &[Follow], sources: &TypeSourceSnapshot) {
             return;
         };
         if slot.get().is_none() && !slot.claimed.load(Ordering::Acquire) {
-            queued.push((follow.path.clone(), Arc::clone(slot)));
+            queued.push((follow.path.clone(), slot));
         }
     }
     if queued.is_empty() {

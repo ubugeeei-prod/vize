@@ -37,7 +37,7 @@ impl MessageLookup for LocaleMessages<'_> {
         }
 
         if self.locale != Locale::En
-            && let Some(msg) = self.translator.messages[0].get(key)
+            && let Some(msg) = self.translator.english.get(key)
         {
             return Cow::Borrowed(*msg);
         }

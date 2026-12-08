@@ -24,7 +24,7 @@ hero:
       text: "ベンチマーク"
       link: /ja/benchmarks.md
     - theme: alt
-      text: "Linux・15,000 SFC・1T: 4.9× 高速（比較: @vue/compiler-sfc (1T)）"
+      text: "Linux・15,000 SFC・1T: 4.8× 高速（比較: @vue/compiler-sfc (1T)）"
       link: /ja/benchmarks.md#sfc-compile
     # benchmark:hero:end
 features:
@@ -52,11 +52,6 @@ features:
 ---
 
 ## ツールチェーンの構成
-
-<picture>
-  <source media="(max-width: 767px)" srcset="/diagrams/vue-toolchain-mobile.svg" />
-  <img src="/diagrams/vue-toolchain.svg" alt="Vue ソースを Vize の Rust 基盤で扱い、コンパイル、lint、format、ネイティブ型チェック、LSP、Vite・Nuxt 連携を個別に導入する図。" style="width:100%;height:auto" />
-</picture>
 
 コンパイル・lint・format・editor tooling は共通の Rust 基盤で動作します。1 つずつ導入できます。
 

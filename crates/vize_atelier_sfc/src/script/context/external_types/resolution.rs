@@ -4,13 +4,15 @@ use std::sync::{LazyLock, RwLock};
 
 use vize_carton::{FxHashMap, String, ToCompactString};
 
-use super::super::batch_epoch::{NO_EPOCH, current_batch_epoch};
+use super::super::batch_epoch::{NO_EPOCH, batch_current_dir, current_batch_epoch};
 use super::work::{Step, count};
 
+mod candidate_probes;
 mod conditions;
 mod exports_patterns;
 pub(crate) mod project;
 
+use self::candidate_probes::resolve_candidate_path;
 use self::exports_patterns::{ExportsTypes, exports_root_types_entry, exports_types_entry};
 
 const RESOLVE_EXTENSIONS: &[&str] = &[
@@ -62,7 +64,7 @@ pub(crate) fn canonical_base_file(filename: &str) -> PathBuf {
     let cwd = if path.is_absolute() {
         PathBuf::new()
     } else {
-        std::env::current_dir().unwrap_or_default()
+        batch_current_dir().unwrap_or_default()
     };
     let key = (cwd, filename.to_compact_string());
     let epoch = current_batch_epoch();
@@ -427,39 +429,6 @@ pub(super) fn resolve_at_src_alias(current_file: &Path, specifier: &str) -> Opti
         .find(|path| path.file_name().is_some_and(|name| name == "src"))?;
 
     resolve_candidate_path(src_dir.join(rest))
-}
-
-fn resolve_candidate_path(candidate: PathBuf) -> Option<PathBuf> {
-    // This resolver only serves type-bearing imports. For runtime
-    // specifiers, prefer the TypeScript/declaration counterpart even when the
-    // published runtime file exists beside it.
-    if let Some(ts_source_path) = resolve_ts_source_path_for_runtime_specifier(&candidate) {
-        return Some(ts_source_path);
-    }
-
-    if candidate.is_file() {
-        return canonicalize_or_original(candidate);
-    }
-
-    for ext in RESOLVE_EXTENSIONS {
-        let mut with_ext = candidate.clone().into_os_string();
-        with_ext.push(ext);
-        let path = PathBuf::from(with_ext);
-        if path.is_file() {
-            return canonicalize_or_original(path);
-        }
-    }
-
-    if candidate.is_dir() {
-        for index_name in INDEX_CANDIDATES {
-            let path = candidate.join(index_name);
-            if path.is_file() {
-                return canonicalize_or_original(path);
-            }
-        }
-    }
-
-    None
 }
 
 fn resolve_ts_source_path_for_runtime_specifier(candidate: &Path) -> Option<PathBuf> {

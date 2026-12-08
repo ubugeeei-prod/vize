@@ -37,6 +37,6 @@ pub(super) fn before_source_distribution(path: &str, body: &[u8]) -> Option<Vec<
 
 /// Read a dependency owner while preserving its exact reviewed predecessor.
 pub(crate) fn read_dependency_owner(path: &str) -> std::io::Result<Vec<u8>> {
-    let bytes = std::fs::read(support::repository().join(path))?;
+    let bytes = std::fs::read(support::dependency_owner(path))?;
     Ok(before_source_distribution(path, &bytes).unwrap_or(bytes))
 }

@@ -227,6 +227,15 @@ impl RawVizeConfig {
         }
     }
 
+    /// The effective formatter `printWidth`, falling back to the legacy `fmt`
+    /// alias as the formatter does.
+    pub(crate) fn formatter_print_width(&self) -> u32 {
+        match &self.legacy_formatter {
+            Some(legacy) if self.formatter.is_unset() => legacy.config.print_width,
+            _ => self.formatter.config.print_width,
+        }
+    }
+
     /// Authored formatter options, falling back to the legacy `fmt` alias.
     pub(crate) fn formatter_profile(&self) -> &FormatterProfile {
         match &self.legacy_formatter {

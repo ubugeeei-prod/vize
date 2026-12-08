@@ -19,8 +19,38 @@ Vize は misskey や n8n などの実プロジェクトで vue-tsc との差分�
 
 以下の例はどれも、同じファイルをネイティブの TypeScript コンパイラーで検査するテストで固定しています。
 出力は Vize が報告する内容で、`vize check` の形式です。TypeScript 7.1 や tsrs でも、同じコードと位置が
-そのコンパイラーの形式で出ます。vue-tsc の出力は vue-tsc 3.3.11、TypeScript 6.0.3、Vue 3.5.44 と
-デフォルトの `vueCompilerOptions` で記録しました。
+そのコンパイラーの形式で出ます。vue-tsc の出力は 2026-12-06 に vue-tsc 3.4.0、TypeScript 6.0.3、
+Vue 3.5.47 で再計測しました。すべての掲載例と修正版について、テンプレートのデフォルト設定と
+`strictTemplates: true` を確認しています。以下の診断ブロックは、デフォルト設定の回帰テストで
+固定した出力です。保存した CLI の出力には、ソース文脈の補足も含まれます。
+
+## 現在の比較
+
+| 例                                 | Vize                                | vue-tsc 3.4.0: デフォルト | vue-tsc 3.4.0: strictTemplates                    |
+| ---------------------------------- | ----------------------------------- | ------------------------- | ------------------------------------------------- |
+| 兄弟の prop 型が未解決             | import とプロパティ読み取りのエラー | import のみ               | import のみ                                       |
+| ネイティブ要素の未知のイベント     | DOM イベントハンドラーの型エラー    | 診断なし                  | 診断なし                                          |
+| 未宣言のスロット名                 | 未知のスロット                      | 診断なし                  | 診断なし                                          |
+| ローカル関数内の template-ref キー | キーの誤字とメンバーのエラー        | メンバーのみ              | メンバーのみ                                      |
+| 静的 component の ref              | `HTMLInputElement` のメンバーの誤字 | 診断なし                  | `component` タグに TS2339。メンバーの誤字は未検出 |
+
+5 例と修正版の vue-tsc デフォルト出力は、以前の基準から変わっていません。strict モードの静的
+component の例は、`selct()` を `select()` に直しても同じタグのエラーが残ります。ローカル関数内の
+template-ref キーを直した場合も、vue-tsc では型が付かないメンバーのエラーが残ります。未解決
+import の例では、プロパティ読み取りを直しても import のエラーは意図的に残しています。診断数を
+比較するときは、これらの違いを含めて判断してください。
+
+[正確なバージョン・全 20 通りの出力](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/vue-tsc-feature-audit-latest.json)と
+[固定した参照環境](https://github.com/ubugeeei-prod/vize/tree/main/tools/benchmarks/vue-tsc-current)を保存しています。
+
+### vue-tsc 3.4.0 で変わったこと
+
+[upstream の 3.4.0 リリース](https://github.com/vuejs/language-tools/releases/tag/v3.4.0)では、
+`vModelPropName` 設定と、ネイティブ要素の `.prop` 束縛に対する DOM 型検査が加わりました。
+ジェネリックコンポーネントの推論と継承属性、model のデフォルト factory と実行時 emits、
+`expose` を持つ Options API のテンプレート、vue-tsc や Vue のコンパイラー設定を変更した際の
+増分ビルド情報の無効化も修正されています。この改善を含む最新版を基準にして、上の 5 例に
+残る差を確認しています。
 
 ## 診断
 
@@ -195,16 +225,19 @@ const open = useModal();
   <dialog ref="dialog">Delete this item?</dialog>
 </template>
 ```
+
 ```diagnostic
 src/ConfirmDialog.vue
   error:5:33 [TS2339] Property 'dialgo' does not exist on type '$TemplateRefs'.
   error:6:30 [TS2339] Property 'showModal' does not exist on type '{}'.
 ```
+
 vue-tsc はキーの打ち間違いを見逃し、型のない ref から生じる `{}` のエラーだけを報告します:
 
 ```diagnostic
 src/ConfirmDialog.vue(6,30): error TS2339: Property 'showModal' does not exist on type '{}'.
 ```
+
 テンプレートが登録しているのは `dialgo` ではなく `dialog` なので、ダイアログは開きません。
 キーを直すと Vize は何も報告せず、`dialog.value` を `HTMLDialogElement | null` と型付けします。
 一方 vue-tsc は、直したコードにも同じ `showModal` のエラーを出し続けます:
@@ -227,6 +260,7 @@ const open = useModal();
   <dialog ref="dialog">Delete this item?</dialog>
 </template>
 ```
+
 `export` した関数の中の呼び出しは Vue 本来のシグネチャのままです。別のモジュールが、別の
 テンプレートを持つコンポーネントから呼ぶことがあるためです。名前空間インポート経由の
 `Vue.useTemplateRef("key")` も同じように読みます。固定しているフィクスチャ:
@@ -254,11 +288,15 @@ function selectAll() {
   <component is="input" ref="field" @focus="selectAll" />
 </template>
 ```
+
 ```diagnostic
 src/SearchBox.vue
   error:7:16 [TS2551] Property 'selct' does not exist on type 'HTMLInputElement'. Did you mean 'select'?
 ```
-vue-tsc はこの ref を `Record<string, any>` と型付けし、何も報告しません。
+
+デフォルト設定の vue-tsc はこの ref を `Record<string, any>` と型付けし、何も報告しません。
+`strictTemplates: true` では、元のファイルと修正版の両方で `component` タグに TS2339 を報告しますが、
+不正なメンバー読み取りは検出しません。
 
 `HTMLInputElement` にあるのは `selct()` ではなく `select()` なので、フィールドにフォーカスした
 時点で呼び出しが例外になります。固定しているフィクスチャ:
@@ -269,6 +307,7 @@ vue-tsc はこの ref を `Record<string, any>` と型付けし、何も報告�
 [言語サーバー](./language-server.md)も同じチェッカーを使います。ここに載せる応答は記録したエディターの
 応答で、Vize のテストが変更のたびに比較しています。Volar の応答は、同じファイルに対して
 Vue - Official (`@vue/language-server` 3.3.11 と `@vue/typescript-plugin`) で確認したものです。
+このエディターの節は 3.3.11 時点の記録で、上の CLI 診断比較は 3.4.0 を基準にしています。
 
 ### コンポーネントタグのホバーで受け取れるものが分かる
 

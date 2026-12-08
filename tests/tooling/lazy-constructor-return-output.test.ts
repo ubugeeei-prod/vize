@@ -8,7 +8,10 @@ import {
   beforeLazyConstructorReturn,
   beforeLazyConstructorSnapshot,
 } from "../_helpers/lazy-constructor-return-output-transition.ts";
-import { restoreRecordedLazyConstructorOutput } from "./support/lazy-constructor-return-snapshot.ts";
+import {
+  readLazyConstructorSuccessor,
+  restoreRecordedLazyConstructorOutput,
+} from "./support/lazy-constructor-return-snapshot.ts";
 import { readContentMapperBaselinePredecessor } from "./support/content-mapper-lazy-return-baselines.ts";
 
 const root = new URL("../../", import.meta.url);
@@ -33,7 +36,7 @@ test("every complete native output preserves its exact immediate predecessor", (
   let diagnostics = 0;
   let displays = 0;
   for (const file of manifest.files) {
-    const current = read(file.path);
+    const current = readLazyConstructorSuccessor(file.path);
     const previous = Buffer.from(predecessors[file.path]!);
     assert.equal(current.length, file.after.bytes, file.path);
     assert.equal(sha(current), file.after.sha256, file.path);

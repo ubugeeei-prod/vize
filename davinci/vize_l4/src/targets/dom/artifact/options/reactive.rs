@@ -35,7 +35,7 @@ impl BindingTable {
         for (name, read) in reads {
             match self
                 .reactive
-                .binary_search_by(|(entry, _)| entry.as_str().cmp(name))
+                .binary_search_by(|(entry, _)| super::name_order(entry, name))
             {
                 Ok(index) => {
                     if let Some(entry) = self.reactive.get_mut(index) {
@@ -52,7 +52,7 @@ impl BindingTable {
     #[must_use]
     pub fn reactive_read(&self, name: &str) -> Option<ReactiveRead> {
         self.reactive
-            .binary_search_by(|(entry, _)| entry.as_str().cmp(name))
+            .binary_search_by(|(entry, _)| super::name_order(entry, name))
             .ok()
             .and_then(|index| self.reactive.get(index))
             .map(|(_, value)| *value)

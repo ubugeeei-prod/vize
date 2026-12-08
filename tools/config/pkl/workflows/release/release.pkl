@@ -60,6 +60,9 @@ env {
   VIZE_RELEASE_BUILD = "1"
   // JS packages built by ./.github/actions/release-build-packages.
   RELEASE_JS_PACKAGES = "npm/cli npm/create-fresco npm/builder/vite npm/linter/oxlint npm/builder/unplugin npm/fresco npm/mcp-musea npm/builder/vite-musea npm/builder/rspack npm/framework/musea-nuxt npm/framework/nuxt-lint-config npm/framework/nuxt npm/compose/core npm/compose/router npm/compose/data npm/ui npm/plugin-sdk npm/builder/babel"
+  // Opt-in locale catalogs (static JSON packages built by ./.github/actions/release-build-packages).
+  // Kept apart from RELEASE_JS_PACKAGES, whose inventory the native-smoke custody binds.
+  RELEASE_LOCALE_PACKAGES = "npm/locale/ja npm/locale/zh"
 }
 jobs {
   version = import("../../parts/release/version.pkl")

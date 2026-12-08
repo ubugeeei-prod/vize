@@ -162,7 +162,7 @@ fn every_corpus_setup_binding_matches_croquis() {
             // (lsp/inactive-imports, lsp/named-sfc-value-hover-11953) and the
             // imported Musea Art targets and gallery metadata helpers: setup
             // constants in Vue, maybe-refs in Croquis.
-            (cstr!("SetupConst <- Some(SetupMaybeRef)"), 1_959),
+            (cstr!("SetupConst <- Some(SetupMaybeRef)"), 1_961),
             (cstr!("SetupConst <- Some(SetupReactiveConst)"), 5),
             (cstr!("SetupMaybeRef <- Some(SetupConst)"), 19),
             (cstr!("SetupMaybeRef <- Some(SetupReactiveConst)"), 4),

@@ -153,6 +153,8 @@ export async function loadWasm(): Promise<WasmModule> {
       lintSfc: wasm.lintSfc,
       getLintRules: () => normalizeLintRules(wasm.getLintRules()),
       getLocales: wasm.getLocales,
+      registerLocale: wasm.registerLocale,
+      isLocaleRegistered: wasm.isLocaleRegistered,
       formatSfc: wasm.formatSfc,
       formatTemplate: wasm.formatTemplate,
       formatScript: wasm.formatScript,

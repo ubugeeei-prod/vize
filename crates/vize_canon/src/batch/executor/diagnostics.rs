@@ -149,7 +149,7 @@ fn uri_to_path(uri: &str) -> PathBuf {
     file_uri_to_path(uri).unwrap_or_else(|| PathBuf::from(uri))
 }
 
-fn parse_diagnostic_code(code: Option<&Value>) -> Option<u32> {
+pub(super) fn parse_diagnostic_code(code: Option<&Value>) -> Option<u32> {
     match code {
         Some(Value::Number(value)) => value.as_u64().and_then(|value| u32::try_from(value).ok()),
         Some(Value::String(value)) => value

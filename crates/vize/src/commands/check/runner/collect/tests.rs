@@ -33,6 +33,7 @@ fn write_file(root: &Path, rel: &str, contents: &str) -> PathBuf {
 }
 
 mod git_metadata;
+mod tool_state;
 
 #[test]
 fn base_dir_from_glob_patterns() {

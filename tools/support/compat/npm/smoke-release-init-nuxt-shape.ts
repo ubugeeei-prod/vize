@@ -117,7 +117,7 @@ export const NUXT_VUE_TS_SHAPE = {
     "  typecheck unchanged  uses tsconfig.json and project settings",
     "  editor    unchanged  .vscode/extensions.json already recommends ubugeeei.vize",
   ],
-  createdFiles: [".vscode/extensions.json"],
+  createdFiles: [".vscode/extensions.json", ".gitignore"],
   updatedFiles: ["nuxt.config.ts", "package.json"],
   addedScripts: ["vize:fmt", "vize:fmt:fix", "vize:check"],
   plannedDependencies: ["@vizejs/nuxt", "vize"],

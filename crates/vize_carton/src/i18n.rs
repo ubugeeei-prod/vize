@@ -11,9 +11,14 @@
 //!
 //! ## Supported Locales
 //!
-//! - `en` - English (default, always available)
-//! - `ja` - Japanese
-//! - `zh` - Chinese (Simplified)
+//! - `en` - English (default, always built in)
+//! - `ja` - Japanese (opt-in: the `@vizejs/locale-ja` catalog)
+//! - `zh` - Chinese, Simplified (opt-in: the `@vizejs/locale-zh` catalog)
+//!
+//! Only English ships inside the binaries. A host installs another locale's
+//! flat JSON catalog once per process with [`install_catalog`]; until then,
+//! and for any key the catalog lacks, lookups fall back to English. The
+//! `embedded-locales` feature embeds every catalog instead (tests use it).
 //!
 //! ## Usage
 //!
@@ -33,13 +38,23 @@ use once_cell::sync::Lazy;
 use rustc_hash::FxHashMap;
 use std::borrow::Cow;
 use std::str::FromStr;
+use std::sync::OnceLock;
 
 use vize_l0::diag::MessageLookup;
 
 mod catalog;
+#[cfg(not(target_arch = "wasm32"))]
+mod discover;
+mod install;
 mod load;
 pub use catalog::LocaleMessages;
+#[cfg(not(target_arch = "wasm32"))]
+pub use discover::{CatalogStatus, LOCALE_DIR_ENV, ensure_catalog, take_missing_warning};
+pub use install::{has_catalog, install_catalog, missing_catalog_warning};
 use load::load_json;
+
+/// One locale's messages, keyed by message key.
+type MessageMap = FxHashMap<&'static str, &'static str>;
 
 /// Supported locales
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
@@ -107,6 +122,27 @@ impl Locale {
             Self::En => "English",
             Self::Ja => "日本語",
             Self::Zh => "中文",
+        }
+    }
+
+    /// The locale's name in English, for messages about the locale itself.
+    #[inline]
+    pub const fn english_name(self) -> &'static str {
+        match self {
+            Self::En => "English",
+            Self::Ja => "Japanese",
+            Self::Zh => "Chinese",
+        }
+    }
+
+    /// The npm package that carries this locale's catalog, or `None` for
+    /// English, which is always built in.
+    #[inline]
+    pub const fn catalog_package(self) -> Option<&'static str> {
+        match self {
+            Self::En => None,
+            Self::Ja => Some("@vizejs/locale-ja"),
+            Self::Zh => Some("@vizejs/locale-zh"),
         }
     }
 
@@ -192,12 +228,15 @@ impl std::fmt::Display for Message {
 
 /// High-performance translator
 ///
-/// Uses a two-level lookup:
-/// 1. Array lookup by locale index (O(1))
-/// 2. HashMap lookup by key (O(1) average)
+/// English is a plain map that every lookup reaches without synchronization.
+/// Japanese and Chinese are each set at most once (a single atomic load to
+/// read), when a host installs their catalog.
+#[derive(Clone)]
 pub struct Translator {
-    /// Messages indexed by [locale][key]
-    messages: [FxHashMap<&'static str, &'static str>; 3],
+    /// The built-in English messages.
+    english: MessageMap,
+    /// The installed Japanese and Chinese catalogs, in that order.
+    localized: [OnceLock<MessageMap>; 2],
 }
 
 impl Translator {
@@ -249,9 +288,25 @@ impl Translator {
             .flat_map(|messages| messages.keys().copied())
     }
 
-    /// The message table of `locale` (one per locale, by its index).
-    fn locale_messages(&self, locale: Locale) -> Option<&FxHashMap<&'static str, &'static str>> {
-        self.messages.get(locale.index())
+    /// The message table of `locale`: English always, another locale once
+    /// its catalog is installed.
+    #[inline]
+    fn locale_messages(&self, locale: Locale) -> Option<&MessageMap> {
+        match self.catalog_slot(locale) {
+            None => Some(&self.english),
+            Some(slot) => slot.get(),
+        }
+    }
+
+    /// The once-set catalog of a non-English locale; `None` for English.
+    #[inline]
+    fn catalog_slot(&self, locale: Locale) -> Option<&OnceLock<MessageMap>> {
+        let [ja, zh] = &self.localized;
+        match locale {
+            Locale::En => None,
+            Locale::Ja => Some(ja),
+            Locale::Zh => Some(zh),
+        }
     }
 }
 
@@ -261,28 +316,22 @@ impl Default for Translator {
     }
 }
 
-impl Clone for Translator {
-    fn clone(&self) -> Self {
-        Self {
-            messages: self.messages.clone(),
-        }
-    }
-}
-
 // Global translator instance (initialized once, lives forever)
 static GLOBAL_TRANSLATOR: Lazy<Translator> = Lazy::new(|| {
-    let mut messages: [FxHashMap<&'static str, &'static str>; 3] = [
-        FxHashMap::default(),
-        FxHashMap::default(),
-        FxHashMap::default(),
-    ];
-
-    // Load embedded translations (JSON + Rust-side supplemental entries)
-    load_json(&mut messages[0], include_str!("i18n/en.json"));
-    load_json(&mut messages[1], include_str!("i18n/ja.json"));
-    load_json(&mut messages[2], include_str!("i18n/zh.json"));
-    crate::i18n_supplemental::register(&mut messages);
-    Translator { messages }
+    // English: the JSON catalog plus the Rust-side `(key, en)` tables.
+    let mut english = MessageMap::default();
+    load_json(&mut english, include_str!("i18n/en.json"));
+    crate::i18n_supplemental::register(&mut english);
+    let translator = Translator {
+        english,
+        localized: Default::default(),
+    };
+    #[cfg(feature = "embedded-locales")]
+    {
+        translator.install(Locale::Ja, include_str!("i18n/ja.json"));
+        translator.install(Locale::Zh, include_str!("i18n/zh.json"));
+    }
+    translator
 });
 
 /// Convenience function to get the global translator
