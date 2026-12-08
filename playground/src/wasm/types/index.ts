@@ -54,6 +54,9 @@ export interface WasmModule {
   lintSfc: (source: string, options: LintOptions) => LintResult;
   getLintRules: () => LintRule[];
   getLocales: () => LocaleInfo[];
+  /** Install an opt-in locale catalog; only English is built in. */
+  registerLocale: (code: string, messagesJson: string) => boolean;
+  isLocaleRegistered: (code: string) => boolean;
   // Glyph (Formatter) functions
   formatSfc: (source: string, options: FormatOptions) => FormatResult;
   formatTemplate: (source: string, options: FormatOptions) => FormatResult;

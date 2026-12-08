@@ -24,15 +24,15 @@ hero:
       text: "Benchmarks"
       link: /benchmarks.md
     - theme: alt
-      text: "Linux · 15,000 SFCs · Vize max: 46.3× faster vs @vue/compiler-sfc (1T)"
+      text: "Linux · 15,000 SFCs · 1T: 4.8× faster vs @vue/compiler-sfc (1T)"
       link: /benchmarks.md#sfc-compile
     # benchmark:hero:end
 features:
   - title: Start with Vite+
     details: Add the Vue compiler and native check tasks to your existing app, with one vite.config.ts.
     link: getting-started.md
-  - title: Type-check with a content mapper
-    details: TypeScript 7.1 runs Vize's mapper with tsc --runExternalCode. tsrs can run the same project.
+  - title: Native type checking for Vue
+    details: Run tsrs or TypeScript 7.1 with Vize's Rust Content Mapper. Check scripts, templates, props, slots, and events in one project.
     link: guide/content-mapper.md
   - title: Migrate existing tools
     details: Compare what changes, move supported options, and copy the exact before/after diffs.
@@ -53,18 +53,19 @@ features:
 
 ## What's in the toolchain
 
-Every tool parses a Vue file once and shares the result. Adopt them one at a time.
+Compilation, linting, formatting, and editor tooling build on the same Rust foundation.
+Adopt them one at a time.
 
-| Tool              | Alternative to       | Command                 | Guide                                         |
-| ----------------- | -------------------- | ----------------------- | --------------------------------------------- |
-| Compiler          | `@vitejs/plugin-vue` | `vp dev`, `vp build`    | [Vite plugin](./guide/vite-plugin.md)         |
-| Linter            | `eslint-plugin-vue`  | `vize lint`             | [Rules](./rules/index.md)                     |
-| Formatter         | Prettier for `.vue`  | `vize fmt`              | [Formatting](./guide/formatter.md)            |
-| Type checker      | `vue-tsc`            | `tsc --runExternalCode` | [Content Mapper](./guide/content-mapper.md)   |
-| Language server   | Vue - Official       | `vize lsp`              | [Language Server](./guide/language-server.md) |
-| Vapor compiler    | —                    | `vue.compiler.vapor`    | [Vapor Mode](./guide/vapor.md)                |
-| Component gallery | Storybook            | `vize musea`            | [Musea](./guide/musea.md)                     |
-| App health report | —                    | `vize doctor`           | [Doctor](./guide/doctor.md)                   |
+| Tool              | Alternative to       | Command                                             | Guide                                         |
+| ----------------- | -------------------- | --------------------------------------------------- | --------------------------------------------- |
+| Compiler          | `@vitejs/plugin-vue` | `vp dev`, `vp build`                                | [Vite plugin](./guide/vite-plugin.md)         |
+| Linter            | `eslint-plugin-vue`  | `vize lint`                                         | [Rules](./rules/index.md)                     |
+| Formatter         | Prettier for `.vue`  | `vize fmt`                                          | [Formatting](./guide/formatter.md)            |
+| Type checker      | `vue-tsc`            | `tsrs --runExternalCode` or `tsc --runExternalCode` | [Content Mapper](./guide/content-mapper.md)   |
+| Language server   | Vue - Official       | `vize lsp`                                          | [Language Server](./guide/language-server.md) |
+| Vapor compiler    | —                    | `vue.compiler.vapor`                                | [Vapor Mode](./guide/vapor.md)                |
+| Component gallery | Storybook            | `vize musea`                                        | [Musea](./guide/musea.md)                     |
+| App health report | —                    | `vize doctor`                                       | [Doctor](./guide/doctor.md)                   |
 
 ## Add Vize to your app
 

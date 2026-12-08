@@ -1,4 +1,5 @@
 import { vueConfigFixtureSource } from "./vue-config-fixture.ts";
+import { currentRuleDocumentationJson } from "./current-rule-documentation.ts";
 // Named corrected-engine outputs; the entire original corpus remains unchanged.
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -153,7 +154,10 @@ export function assertWholeLinterCell(
   assert.equal(row.status, 0);
   assert.equal(row.before, entry.source);
   assert.equal(row.after, entry.source);
-  assert.equal(row.stdout, changed ? changed.wholeStdout : originalStdout);
+  assert.equal(
+    row.stdout,
+    currentRuleDocumentationJson(changed ? changed.wholeStdout : originalStdout),
+  );
   assert.equal(row.stderr, "");
   if (changed) {
     assert.deepEqual(row.args, canonicalArguments(changed.args));

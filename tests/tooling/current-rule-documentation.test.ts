@@ -52,6 +52,13 @@ const histories = [
   ["vue/require-v-for-key", "vue"],
   ["vue/v-slot-style", "vue"],
   ["nuxt/nuxt-config-keys-order", "index"],
+  ["script/no-ref-as-operand", "type-and-script"],
+  ["vue/attribute-hyphenation", "vue"],
+  ["vue/no-child-content", "vue"],
+  ["vue/no-v-html", "vue"],
+  ["vue/valid-v-bind", "vue"],
+  ["vue/valid-v-on", "vue"],
+  ["vue/valid-v-slot", "vue"],
 ] as const;
 const message = (ruleId: string, category: string) => ({
   ruleId,

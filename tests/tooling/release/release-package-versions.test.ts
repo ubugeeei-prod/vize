@@ -20,6 +20,8 @@ const releasePackageJsonPaths = [
   "npm/mcp-musea/package.json",
   "npm/native/package.json",
   "npm/linter/oxlint/package.json",
+  "npm/locale/ja/package.json",
+  "npm/locale/zh/package.json",
   "npm/plugin-sdk/package.json",
   "npm/wasm/package.json",
 ];

@@ -21,8 +21,38 @@ whole tag, not to copy vue-tsc.
 Each example below is backed by a test that runs the native TypeScript compiler on these exact
 files. The output shown is what Vize reports, in the `vize check` format. A TypeScript 7.1 or
 tsrs run reports the same codes and positions in its own format. The vue-tsc output was
-recorded with vue-tsc 3.3.11, TypeScript 6.0.3 and Vue 3.5.44, using default
-`vueCompilerOptions`.
+re-recorded on 2026-12-06 with vue-tsc 3.4.0, TypeScript 6.0.3 and Vue 3.5.47. Both
+default template options and `strictTemplates: true` were checked for every authored and fixed
+example. The diagnostic blocks below use the default template options and the checked regression
+snapshots. The retained CLI output also includes source-context hints.
+
+## Current comparison
+
+| Example                                  | Vize                                     | vue-tsc 3.4.0: default | vue-tsc 3.4.0: strictTemplates                          |
+| ---------------------------------------- | ---------------------------------------- | ---------------------- | ------------------------------------------------------- |
+| Unresolved sibling prop type             | Missing import and invalid property read | Missing import only    | Missing import only                                     |
+| Unknown event on a native element        | Invalid DOM event handler                | No diagnostic          | No diagnostic                                           |
+| Undeclared slot name                     | Unknown slot                             | No diagnostic          | No diagnostic                                           |
+| Template-ref key inside a local function | Misspelled key and invalid member        | Invalid member only    | Invalid member only                                     |
+| Static component ref                     | Misspelled `HTMLInputElement` member     | No diagnostic          | TS2339 on the `component` tag; member typo still missed |
+
+The default vue-tsc transcripts for all five examples and their fixes are unchanged from the
+previous baseline. In strict mode, the static-component example reports the same tag error before
+and after fixing `selct()` to `select()`. Fixing the local template-ref key still leaves vue-tsc
+reporting an untyped member. The unresolved-import example intentionally keeps its missing import
+after fixing the property read. These distinctions matter when interpreting diagnostic counts.
+
+[Exact versions and all 20 combinations](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/vue-tsc-feature-audit-latest.json)
+are retained alongside the [pinned reference provider](https://github.com/ubugeeei-prod/vize/tree/main/tools/benchmarks/vue-tsc-current).
+
+### Changes in vue-tsc 3.4.0
+
+The [upstream 3.4.0 release](https://github.com/vuejs/language-tools/releases/tag/v3.4.0) adds
+`vModelPropName` configuration and checks native `.prop` bindings against DOM types. It also
+fixes generic-component inference and inherited attributes, model default factories and runtime
+emits, Options API templates with `expose`, and incremental build-info invalidation after a
+vue-tsc or Vue compiler-option change. These improvements are part of the current baseline; the
+five examples above describe the differences that remain in the measured cases.
 
 ## Diagnostics
 
@@ -196,16 +226,19 @@ const open = useModal();
   <dialog ref="dialog">Delete this item?</dialog>
 </template>
 ```
+
 ```diagnostic
 src/ConfirmDialog.vue
   error:5:33 [TS2339] Property 'dialgo' does not exist on type '$TemplateRefs'.
   error:6:30 [TS2339] Property 'showModal' does not exist on type '{}'.
 ```
+
 vue-tsc misses the misspelled key and reports only the `{}` that the untyped ref produces:
 
 ```diagnostic
 src/ConfirmDialog.vue(6,30): error TS2339: Property 'showModal' does not exist on type '{}'.
 ```
+
 The template registers `dialog`, not `dialgo`, so the dialog never opens. With the key fixed,
 Vize reports nothing and types `dialog.value` as `HTMLDialogElement | null`, while vue-tsc
 still reports the same `showModal` error on the corrected code:
@@ -228,6 +261,7 @@ const open = useModal();
   <dialog ref="dialog">Delete this item?</dialog>
 </template>
 ```
+
 A call inside an `export`ed function keeps Vue's own signature, because another module can call
 it from a component with a different template. `Vue.useTemplateRef("key")` through a namespace
 import is read the same way. Pinned by
@@ -255,11 +289,15 @@ function selectAll() {
   <component is="input" ref="field" @focus="selectAll" />
 </template>
 ```
+
 ```diagnostic
 src/SearchBox.vue
   error:7:16 [TS2551] Property 'selct' does not exist on type 'HTMLInputElement'. Did you mean 'select'?
 ```
-vue-tsc types the ref as `Record<string, any>` and reports nothing.
+
+With default template options, vue-tsc types the ref as `Record<string, any>` and reports
+nothing. With `strictTemplates: true`, it instead reports TS2339 on the `component` tag in both
+the original and fixed file; it still misses the invalid member read.
 
 `HTMLInputElement` has `select()`, not `selct()`, so the call throws when the field is focused.
 Pinned by
@@ -270,7 +308,8 @@ Pinned by
 The [language server](./language-server.md) uses the same checker. These answers come from
 recorded editor responses, which Vize's tests compare after every change. The Volar answers were
 observed with Vue - Official (`@vue/language-server` 3.3.11 and `@vue/typescript-plugin`) on the
-same files.
+same files. This editor section records the 3.3.11 comparison; the CLI diagnostic comparison
+above uses 3.4.0.
 
 ### Hover on a component tag shows what it accepts
 

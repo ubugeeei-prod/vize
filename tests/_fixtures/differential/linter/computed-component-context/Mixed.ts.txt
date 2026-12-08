@@ -1,0 +1,2 @@
+const config = { computed: { load() { sendTelemetry() } } };
+export default defineComponent({ computed: { count() { readCount() } } })

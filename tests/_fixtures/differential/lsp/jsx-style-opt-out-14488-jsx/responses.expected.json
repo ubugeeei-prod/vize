@@ -1,0 +1,22 @@
+[
+  {
+    "method": "textDocument/completion",
+    "params": {
+      "position": {
+        "line": 0,
+        "character": 38
+      }
+    },
+    "result": null
+  },
+  {
+    "method": "textDocument/hover",
+    "params": {
+      "position": {
+        "line": 0,
+        "character": 38
+      }
+    },
+    "result": null
+  }
+]

@@ -1,5 +1,5 @@
 //! Native element output: the start tag, the content the element's
-//! directives own (`v-html`, `v-text`, `<textarea v-model>`,
+//! directives own (`v-html`, `v-text`, a `<textarea>` value,
 //! `<select v-model>`), and the end tag.
 
 use vize_atelier_core::RuntimeHelper;
@@ -8,6 +8,7 @@ use vize_l2::op as l2;
 use vize_l4::targets::dom::artifact::TransformContent;
 
 use super::{Emitter, Flags, Result, attrs, merged, model, plan_source};
+use crate::codegen::helpers::escape_html;
 use crate::l4::LegacyReason;
 use crate::l4::string_plan::{
     SsrSegmentSource as Source, SsrStringPayloadKind, SsrStringSegment,
@@ -27,8 +28,10 @@ enum Content<'r, 'a> {
     Html(&'r l2::VueHtmlOp<'a>),
     /// `v-text`: the interpolated value, children ignored.
     Text(&'r l2::VueTextOp<'a>),
-    /// `<textarea v-model>`: the interpolated model read.
-    TextareaModel(&'r l2::ModelOp<'a>),
+    /// `<textarea value="…">`: the escaped static value, children ignored.
+    TextareaStatic(vize_l0::String),
+    /// `<textarea :value>` / `<textarea v-model>`: the interpolated value.
+    TextareaValue(&'r vize_l2::expr::ExprRef<'a>),
     /// `<select v-model>`: children see the model read.
     SelectModel(&'r l2::ModelOp<'a>),
 }
@@ -99,6 +102,9 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
             self.ctx.push_string_part_static(" ");
             self.ctx.push_string_part_static(scope_id);
         }
+        if self.ctx.with_slot_scope_id {
+            self.ctx.push_string_part_dynamic("_scopeId");
+        }
         if tag == "option" {
             model::emit_option_selected(self, attached)?;
         }
@@ -151,8 +157,12 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
                     .push_string_part_dynamic(&cstr!("_ssrInterpolate({exp})"));
                 self.skip_children()
             }
-            Content::TextareaModel(model) => {
-                let exp = self.expr(&model.contract.read, TransformContent::Decoded)?;
+            Content::TextareaStatic(value) => {
+                self.ctx.push_string_part_static(&escape_html(&value));
+                self.skip_children()
+            }
+            Content::TextareaValue(value) => {
+                let exp = self.expr(value, TransformContent::Decoded)?;
                 self.ctx.use_ssr_helper(RuntimeHelper::SsrInterpolate);
                 self.ctx
                     .push_string_part_dynamic(&cstr!("_ssrInterpolate({exp})"));
@@ -215,18 +225,30 @@ fn content<'r, 'a>(attached: &[SsrStringSegment<'r, 'a>], tag: &str) -> Content<
     }) {
         return Content::Html(html);
     }
+    // A `<textarea>` renders its `value` as text content, as Vue's
+    // `ssrTransformElement` does.
+    if tag == "textarea"
+        && let Some(value) = attrs::static_value(attached, "value")
+    {
+        return Content::TextareaStatic(value);
+    }
     if let Some(text) = bindings().find_map(|binding| match binding {
         l2::BindingOp::VueText(text) => Some(&**text),
         _ => None,
     }) {
         return Content::Text(text);
     }
+    if tag == "textarea"
+        && let Some(value) = attrs::bound_value(attached, "value")
+    {
+        return Content::TextareaValue(value);
+    }
     let model = bindings().find_map(|binding| match binding {
         l2::BindingOp::Model(model) => Some(&**model),
         _ => None,
     });
     match (tag, model) {
-        ("textarea", Some(model)) => Content::TextareaModel(model),
+        ("textarea", Some(model)) => Content::TextareaValue(&model.contract.read),
         ("select", Some(model)) => Content::SelectModel(model),
         _ => Content::Children,
     }

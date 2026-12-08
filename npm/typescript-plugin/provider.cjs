@@ -13,6 +13,7 @@ const canonicalFiles = [
   "native-targets.js",
   "language-projection.js",
   "language-projection.d.ts",
+  "locale-catalogs.js",
 ];
 const targets = {
   "x86_64-apple-darwin": ["darwin-x64", "vize-vitrine.darwin-x64.node"],
@@ -100,7 +101,7 @@ function bundledProvider(root) {
       !stat.isFile() ||
       stat.isSymbolicLink() ||
       stat.size !== file.bytes ||
-      stat.size > (file.path === receipt.nodeFile ? 100_000_000 : 2_000_000) ||
+      stat.size > (file.path === receipt.nodeFile ? 200_000_000 : 2_000_000) ||
       createHash("sha256").update(fs.readFileSync(filename)).digest("hex") !== file.sha256
     )
       throw new Error(`Bundled native provider changed: ${file.path}`);

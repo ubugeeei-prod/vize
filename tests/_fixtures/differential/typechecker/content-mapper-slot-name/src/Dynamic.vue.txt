@@ -1,0 +1,5 @@
+<script setup lang="ts">
+defineSlots<{ default(): unknown }>()
+const slotName = 'default' as const
+</script>
+<template><slot :name="slotName" /></template>

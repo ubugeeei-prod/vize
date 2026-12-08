@@ -47,6 +47,8 @@ interface WasmEntry {
     }[];
   };
   readonly formatSfc: (source: string, options?: Options) => { code: string; changed: boolean };
+  readonly registerLocale: (code: string, messagesJson: string) => boolean;
+  readonly isLocaleRegistered: (code: string) => boolean;
 }
 
 interface WasmPackageJson {
@@ -80,9 +82,11 @@ const EXPECTED_EXPORTS = [
   "formatSfc",
   "init",
   "isInitialized",
+  "isLocaleRegistered",
   "lintSfc",
   "parseSfc",
   "parseTemplate",
+  "registerLocale",
 ];
 
 function requireArg(argv: readonly string[]): string {
@@ -199,6 +203,7 @@ async function assertEntryPoint(packageDir: string): Promise<void> {
   assert.throws(() => entry.compile("<div />"), /Call `await init\(\)` first/);
   assert.throws(() => entry.lintSfc("<template />"), /Call `await init\(\)` first/);
   assert.throws(() => entry.formatSfc("<template />"), /Call `await init\(\)` first/);
+  assert.throws(() => entry.registerLocale("ja", "{}"), /Call `await init\(\)` first/);
 
   await assert.rejects(() => entry.init(new Uint8Array()), /.+/);
   assert.equal(entry.isInitialized(), false);
@@ -224,6 +229,10 @@ async function assertEntryPoint(packageDir: string): Promise<void> {
   await entry.init(wasm);
   assert.equal(entry.isInitialized(), true);
   assertCompilerOptions(entry);
+  // Only English is built in; ja and zh need their catalog package registered.
+  assert.equal(entry.isLocaleRegistered("en"), true);
+  assert.equal(entry.isLocaleRegistered("ja"), false);
+  assert.equal(entry.registerLocale("ja", "{}"), false);
 
   const source = '<template>\n  <div  id="x"></div>\n</template>\n';
   const formattedSource = '<template>\n  <div id="x"></div>\n</template>\n';

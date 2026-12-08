@@ -18,6 +18,12 @@ impl<'a> L2IrObserver<'a> for Events<'_> {
     fn unit(&mut self, unit: &ScriptUnit) {
         self.rows.push(("unit", unit.span));
     }
+    fn imports(&mut self, entries: &[oxc_syntax::module_record::ImportEntry<'a>]) {
+        for entry in entries {
+            let span = entry.local_name.span;
+            self.rows.push(("imports", Span::new(span.start, span.end)));
+        }
+    }
     fn statement(&mut self, event: StatementEvent<'_, 'a>) {
         self.rows.push(("statement", event.span));
     }
@@ -74,7 +80,14 @@ fn both_observers_see_the_same_events_and_rollback_their_own_subtree() {
             .unwrap();
         let file = producer.finish().unwrap();
         assert_eq!(pair.0.rows, pair.1.rows);
-        for family in ["unit", "declared", "statement", "invocation", "syntax"] {
+        for family in [
+            "unit",
+            "imports",
+            "declared",
+            "statement",
+            "invocation",
+            "syntax",
+        ] {
             assert!(
                 pair.0.rows.iter().any(|(name, _)| *name == family),
                 "{family}"

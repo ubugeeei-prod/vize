@@ -68,6 +68,15 @@ export interface VizeConfig {
  */
 export interface CompilerConfig {
   /**
+   * Script setup compiler options
+   */
+  script?: {
+    /**
+     * Reactive prop reads by default; false keeps JavaScript destructuring, error rejects it
+     */
+    propsDestructure?: boolean | "error";
+  };
+  /**
    * Compilation mode
    */
   mode?: "module" | "function";
@@ -968,7 +977,7 @@ export interface LintRuleOptions {
   };
   "ecosystem/tailwind-enforce-consistent-line-wrapping"?: {
     /**
-     * The longest line a class list may make; defaults to 80
+     * The longest line a class list may make; defaults to the formatter printWidth
      */
     printWidth?: number;
     /**

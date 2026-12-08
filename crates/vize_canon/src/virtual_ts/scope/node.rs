@@ -287,7 +287,7 @@ pub(super) fn generate_scope_node(
 
 pub(super) fn generate_scope_contents(
     ts: &mut crate::virtual_ts::TextBuf,
-    mappings: &mut Vec<VizeMapping>,
+    mappings: &mut ScopeMappings<'_>,
     ctx: &ScopeGenContext<'_, '_>,
     scope: &Scope,
     indent: &str,

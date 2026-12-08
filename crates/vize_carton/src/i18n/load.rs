@@ -3,7 +3,9 @@
 use rustc_hash::FxHashMap;
 
 /// Parse JSON and load into message map
-pub(super) fn load_json(map: &mut FxHashMap<&'static str, &'static str>, json: &'static str) {
+///
+/// Keys and values are copied and leaked: a catalog lives for the process.
+pub(super) fn load_json(map: &mut FxHashMap<&'static str, &'static str>, json: &str) {
     // Fast JSON parsing for flat key-value objects
     // Format: { "key": "value", "key2": "value2", ... }
     let json = json.trim();

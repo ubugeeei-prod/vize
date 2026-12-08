@@ -1,0 +1,169 @@
+{
+  "schema": "vize.ecosystem-independent-cache-postimage",
+  "version": 1,
+  "source": "463bb1ce6fa9ba3354a14314bfbb88d2404db05c",
+  "capture": {
+    "run": 47488310702,
+    "job": 145575014025,
+    "originalFirstSpecPassed": false,
+    "originalProducerDriftSpecPassed": true,
+    "qualificationCredit": false,
+    "nativeBinaryIdentity": "not separately attested in this snapshot artifact; fresh current source replay required"
+  },
+  "credits": {
+    "productFix": false,
+    "publicAcceptance": false,
+    "cm04": false,
+    "cacheCustodyFeature": false,
+    "formatterSdkHeuristic": false
+  },
+  "previous": {
+    "path": "tests/snapshots/check/__snapshots__/ecosystem-products-check.snap",
+    "sha256": "ce667c11ac421faafcdfcefb22774ccb6cdd89be27dc8d01023698d786bf6b15",
+    "receipt": {
+      "diagnosticSha256": "a9f9ae0f2bbee8294ebd92d300895cf772c49b7f62c20d9018a3d3435d2125dc",
+      "emitHelperFiles": [],
+      "errorCount": 2,
+      "fileCount": 9,
+      "files": [
+        "src/ComposablesAndRouting.vue",
+        "src/GraphAnd3D.vue",
+        "src/MediaAndDataViz.vue",
+        "src/NaiveUiOptionsApi.vue",
+        "src/PrimeVueOptionsApi.vue",
+        "src/UiLibraries.vue",
+        "src/types.ts",
+        "src/vendors/nuxt-ui-component.ts",
+        "src/vendors/vue-select.ts"
+      ],
+      "helperHoistProvenance": "#11049 / ac442c78c8dda5dd05ee3c30049fa2d970bd9bc1",
+      "provenance": "#11034 / 1ba0c04fbcc3df3b4b561b6c2fa95dbf49f17c55, #11050 / 3ecd00704e57fdc3bddb06aeb627eda2058aa8ac, #11064 / c2ee0878fec5d53edb7c30e10f374e37ab256f02, and #11049 / ac442c78c8dda5dd05ee3c30049fa2d970bd9bc1",
+      "slotFallbackProvenance": "#11064 / c2ee0878fec5d53edb7c30e10f374e37ab256f02",
+      "slotFallbackFiles": [],
+      "snapshotSha256": "ce667c11ac421faafcdfcefb22774ccb6cdd89be27dc8d01023698d786bf6b15",
+      "warningCount": 0,
+      "unwrapHelperFiles": [
+        "src/ComposablesAndRouting.vue",
+        "src/GraphAnd3D.vue",
+        "src/MediaAndDataViz.vue",
+        "src/NaiveUiOptionsApi.vue",
+        "src/UiLibraries.vue"
+      ]
+    }
+  },
+  "current": {
+    "path": "tests/_fixtures/ecosystem-current-packet-463bb/current-complete.snap",
+    "sha256": "422211db6e9e6429230fe3afef254040f94bb7cbea1149ec5f1c0d82575459e2",
+    "emitHelperFiles": ["src/GraphAnd3D.vue", "src/PrimeVueOptionsApi.vue"]
+  },
+  "cache": {
+    "environment": "VIZE_CANON_CACHE_ROOT",
+    "schemaDocumented": "vize-canon-project-key:v1\\0",
+    "schemaByteHex": "76697a652d63616e6f6e2d70726f6a6563742d6b65793a763100",
+    "exactConfiguredRoot": true,
+    "suffix": ["canon", "projects", "<key>", "src", "vue-global-components"],
+    "literalTarget": "/home/runner/.cache/vize/canon/projects/df37b572e2271837d2b6f918b2d011a8f6eeed4536876d8a1c8adc824c4c0301/src/vue-global-components",
+    "files": [
+      "src/ComposablesAndRouting.vue",
+      "src/GraphAnd3D.vue",
+      "src/NaiveUiOptionsApi.vue",
+      "src/PrimeVueOptionsApi.vue",
+      "src/UiLibraries.vue"
+    ],
+    "actualCaptureCwd": "/home/runner/_work/vize/vize/tests/_fixtures/_projects/ecosystem-products",
+    "knownVector": "df37b572e2271837d2b6f918b2d011a8f6eeed4536876d8a1c8adc824c4c0301",
+    "cacheCustodyReceiptDefaultEnabled": false
+  },
+  "inputs": [
+    {
+      "path": "tests/_fixtures/_projects/ecosystem-products/src/ComposablesAndRouting.vue",
+      "bytes": 5108,
+      "sha256": "81384997abaf81d54836dd2058bd77ca8fbdff8f9204121e333a0d6175832d9f"
+    },
+    {
+      "path": "tests/_fixtures/_projects/ecosystem-products/src/GraphAnd3D.vue",
+      "bytes": 2406,
+      "sha256": "108353622f169dc1db0fb2bde4701bdb6c035d0b34c2cc68ed2c7af536dcf94b"
+    },
+    {
+      "path": "tests/_fixtures/_projects/ecosystem-products/src/MediaAndDataViz.vue",
+      "bytes": 3693,
+      "sha256": "fbd8e8a49a6d317bef2fe247a6c91cfd5b5d072d85399a8787fc7cc7c36a1b20"
+    },
+    {
+      "path": "tests/_fixtures/_projects/ecosystem-products/src/NaiveUiOptionsApi.vue",
+      "bytes": 2951,
+      "sha256": "c7965480f191466ff7378c7fd3c68a65f89a2d3cb0a833ef089532649479253c"
+    },
+    {
+      "path": "tests/_fixtures/_projects/ecosystem-products/src/PrimeVueOptionsApi.vue",
+      "bytes": 1713,
+      "sha256": "6ec0ef530da5c3666e25311ec02d6790d87cd323bacaf1fddea1b281ba1f14ce"
+    },
+    {
+      "path": "tests/_fixtures/_projects/ecosystem-products/src/UiLibraries.vue",
+      "bytes": 6012,
+      "sha256": "6c6882959fd28449603ad9d08031137aa0e55d6d4f73c360f6844b299d94522c"
+    },
+    {
+      "path": "tests/_fixtures/_projects/ecosystem-products/src/shims.d.ts",
+      "bytes": 500,
+      "sha256": "81adcfe34c8ce4270423513616c65809fe6253715c36667d780e4b1b507f9e49"
+    },
+    {
+      "path": "tests/_fixtures/_projects/ecosystem-products/src/types.ts",
+      "bytes": 307,
+      "sha256": "fd3d5212f52dd73c3ada8bcfd804262bddba7dacf8f9f62e749c4ad072ac773b"
+    },
+    {
+      "path": "tests/_fixtures/_projects/ecosystem-products/src/vendors/nuxt-ui-component.ts",
+      "bytes": 306,
+      "sha256": "335393724dae043a042cb96e66622d5b329bb2614bdcda915ca1403e6b4d3429"
+    },
+    {
+      "path": "tests/_fixtures/_projects/ecosystem-products/src/vendors/vue-select.ts",
+      "bytes": 262,
+      "sha256": "e2a9154cbef22004c61d9fedb2610eda4842466066b4a20ec8a0933755fc9e57"
+    },
+    {
+      "path": "tests/_fixtures/_projects/ecosystem-products/src/vue-global-components.d.ts",
+      "bytes": 521,
+      "sha256": "bcfda0ae35f2a8c47bdc62bc48abbd75d73177fa195988697b492eb72f2ad782"
+    },
+    {
+      "path": "tests/_fixtures/_projects/ecosystem-products/tsconfig.json",
+      "bytes": 487,
+      "sha256": "394a093093b4c075453baa818853a30058eea0fecfbb52159698a8861edacfb6"
+    }
+  ],
+  "causes": [
+    {
+      "originalPath": "crates/vize_canon/src/batch/virtual_project/identity.rs",
+      "frozenPath": "tests/_fixtures/byte-custody/crates/vize_canon/src/batch/virtual_project/identity.rs",
+      "bytes": 18310,
+      "sha256": "f0766582d115c5eb9178b3074c2553d6ab5d128987190537cd758bbbdfdc5d02",
+      "gitBlob": "bdd14b369dfabc56c920b26fcf0f113c2cf5844e"
+    },
+    {
+      "originalPath": "crates/vize_canon/src/batch/virtual_project/project.rs",
+      "frozenPath": "tests/_fixtures/byte-custody/crates/vize_canon/src/batch/virtual_project/project.rs",
+      "bytes": 22494,
+      "sha256": "f1570c875a8d6ba48109420c2fb8326ddb7ecabda84b853d1d2bb8784077f1c8",
+      "gitBlob": "b5058364c903ac8e07421a6f30f5ff7ec7229226"
+    },
+    {
+      "originalPath": "crates/vize_canon/src/batch/virtual_project/build.rs",
+      "frozenPath": "tests/_fixtures/byte-custody/crates/vize_canon/src/batch/virtual_project/build.rs",
+      "bytes": 19414,
+      "sha256": "2988d17f4cfe364693b5e6590a48f6569d5769956df1e97ee128f4a683421a11",
+      "gitBlob": "d171af7a74194f921d538280c91a70e42d2cf68d"
+    }
+  ],
+  "unchanged": {
+    "fileCount": 9,
+    "errorCount": 2,
+    "warningCount": 0,
+    "diagnosticSha256": "a9f9ae0f2bbee8294ebd92d300895cf772c49b7f62c20d9018a3d3435d2125dc",
+    "originalSecondSpec": "qualifyEcosystemProducerDrift unchanged, including positive/negative/restored controls and original default child environment"
+  }
+}

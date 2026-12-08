@@ -164,4 +164,5 @@ fn an_explicit_requirement_packet_cannot_enable_the_template_phase_for_full_trav
     assert_eq!(probe.reads.get(), 1);
 }
 
+mod directive_storage_tests;
 mod ordered_headers;

@@ -9,6 +9,7 @@ use vize_l0::{Span, Vec};
 
 use super::{
     Doc, ExpressionRefusal, MAX_EXPRESSION_DOCUMENT_DEPTH,
+    origin::Origin,
     source::{Context, Gap},
 };
 
@@ -34,6 +35,9 @@ impl<'a> Context<'_, 'a> {
             | Expression::StringLiteral(_)
             | Expression::BooleanLiteral(_)
             | Expression::NullLiteral(_) => self.text(span),
+            Expression::RegExpLiteral(_) if matches!(self.original, Origin::Retained(_)) => {
+                self.text(span)
+            }
             Expression::ParenthesizedExpression(parentheses) => {
                 let inner = self.decoded_span(parentheses.expression.span())?;
                 if inner.start <= span.start || inner.end >= span.end {
@@ -80,6 +84,11 @@ impl<'a> Context<'_, 'a> {
             Expression::ArrayExpression(array) => self.array(array, span, depth),
             Expression::ObjectExpression(object) => self.object(object, span, depth),
             Expression::SequenceExpression(sequence) => self.sequence(sequence, span, depth),
+            Expression::TemplateLiteral(template)
+                if matches!(self.original, Origin::Retained(_)) =>
+            {
+                self.template(template, span, depth)
+            }
             Expression::ConditionalExpression(conditional) => {
                 self.conditional(conditional, span, depth)
             }

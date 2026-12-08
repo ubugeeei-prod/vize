@@ -5,7 +5,10 @@ use super::{BuildConfigSettings, CompileFileSettings, load_build_config};
 use crate::commands::build::{BuildArgs, config::CompileStats};
 use vize_atelier_core::{WhitespaceStrategy, parser::with_whitespace_mode};
 use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
-use vize_l0::config::{CompilerConfigEntry, ConfigExperimentalVueFlags, ConfigFeatureFlags};
+use vize_l0::config::{
+    CompilerConfigEntry, CompilerConfigEntryWithScript, ConfigExperimentalVueFlags,
+    ConfigFeatureFlags,
+};
 
 #[test]
 fn imported_type_stats_keep_distinct_project_authority() {
@@ -114,23 +117,35 @@ fn entry_compiler_settings_apply_only_to_matching_files() {
         experimental_vue: ConfigExperimentalVueFlags::default(),
         ssr: None,
         vapor: None,
+        props_destructure: None,
         custom_elements: Vec::new(),
         dialect: None,
         host_compiler: None,
         directive_contracts: vize_l0::config::DirectiveContracts::EMPTY,
-        compiler_entries: vec![CompilerConfigEntry {
-            base_path: None,
-            files: Some(vec!["src/legacy/**".into()]),
-            ignores: Vec::new(),
-            template_syntax: Some("strict"),
-            whitespace: Some("condense".into()),
-            vapor: Some(true),
-            custom_elements: vec!["legacy-*".into()],
-        }],
+        compiler_entries: vec![CompilerConfigEntryWithScript::new(
+            CompilerConfigEntry {
+                base_path: None,
+                files: Some(vec!["src/legacy/**".into()]),
+                ignores: Vec::new(),
+                template_syntax: Some("strict"),
+                whitespace: Some("condense".into()),
+                vapor: Some(true),
+                custom_elements: vec!["legacy-*".into()],
+            },
+            Some(vize_l0::config::CompilerPropsDestructure::False),
+        )],
         config_dir: project.path().to_path_buf(),
     };
     let settings = CompileFileSettings::resolve(&BuildArgs::default(), config);
     let legacy_settings = settings.compiler_for_path(&legacy);
+    assert_eq!(
+        legacy_settings.props_destructure,
+        vize_l0::config::CompilerPropsDestructure::False
+    );
+    assert_eq!(
+        settings.compiler_for_path(&modern).props_destructure,
+        vize_l0::config::CompilerPropsDestructure::True
+    );
     assert_eq!(legacy_settings.whitespace, WhitespaceStrategy::Condense);
     assert_eq!(
         legacy_settings.template_syntax,
@@ -232,4 +247,170 @@ fn shared_stats_cache_keeps_whitespace_modes_and_restores_thread_local_parser_st
     assert_eq!(lengths[0], lengths[5]);
     assert_eq!(lengths[3], lengths[6]);
     assert_eq!(cache.entries.lock().unwrap().len(), 3);
+}
+
+#[test]
+fn props_destructure_modes_reach_normal_stats_and_shared_cache_compilation() {
+    use super::super::compile::compile_file_with_profile;
+    use vize_l0::config::CompilerPropsDestructure;
+    let project = tempfile::tempdir().unwrap();
+    let path = project.path().join("Layout.vue");
+    std::fs::write(&path, "<script setup>const { count: initial = 1 } = defineProps(['count']);</script><template>{{ initial }}</template>").unwrap();
+    let stats = CompileStats::new(8);
+    let shared = StatsCompileCache::default();
+    let mut keys = Vec::new();
+    let mut modules = Vec::new();
+    for mode in [
+        CompilerPropsDestructure::True,
+        CompilerPropsDestructure::False,
+        CompilerPropsDestructure::Error,
+    ] {
+        let mut config = load_build_config(true, None);
+        config.props_destructure = Some(mode);
+        let settings = CompileFileSettings::resolve(&BuildArgs::default(), config);
+        keys.push(settings.cache_bits(&path));
+        let normal = compile_file_with_profile(&path, &settings, &stats);
+        let cached = compile_file_stats_with_cache(&path, &settings, &stats, &shared);
+        if mode == CompilerPropsDestructure::Error {
+            assert_eq!(
+                normal.err().unwrap().error,
+                "Props destructure is explicitly prohibited via config."
+            );
+            assert_eq!(
+                cached.unwrap_err().error,
+                "Props destructure is explicitly prohibited via config."
+            );
+        } else {
+            let (output, _, _) = normal.unwrap();
+            let fresh = compile_file_stats_with_cache(
+                &path,
+                &settings,
+                &stats,
+                &StatsCompileCache::default(),
+            )
+            .unwrap()
+            .0;
+            assert_eq!(cached.unwrap().0, fresh);
+            assert_eq!(output.code.len(), fresh);
+            modules.push(output.code);
+        }
+    }
+    assert_ne!(keys[0], keys[1]);
+    assert_ne!(keys[0], keys[2]);
+    assert_ne!(keys[1], keys[2]);
+    assert_ne!(modules[0], modules[1]);
+    let captures: Vec<_> = modules[1]
+        .lines()
+        .map(str::trim)
+        .filter(|line| line.starts_with("const {"))
+        .collect();
+    assert_eq!(captures, ["const { count: initial = 1 } = __props;"]);
+}
+
+#[test]
+fn with_defaults_modes_match_normal_stats_and_shared_cache_outputs() {
+    use super::super::compile::compile_file_with_profile;
+    use vize_l0::config::CompilerPropsDestructure;
+    let project = tempfile::tempdir().unwrap();
+    let path = project.path().join("Layout.vue");
+    for init in [
+        "withDefaults(defineProps<{ count?: number }>(), { count: 1 })",
+        "(withDefaults)((defineProps)<{ count?: number }>(), { count: 1 })",
+        "withDefaults((defineProps<{ count?: number }>()), { count: 1 })",
+        "withDefaults(defineProps<{ count?: number }>(), { count: 1 }) as any",
+    ] {
+        let source = vize_l0::cstr!(
+            "<script setup lang=\"ts\">const {{ count }} = {init};</script><template>{{{{ count }}}}</template>"
+        );
+        std::fs::write(&path, source.as_bytes()).unwrap();
+        let stats = CompileStats::new(8);
+        let shared = StatsCompileCache::default();
+        let mut modules = Vec::new();
+        for mode in [
+            None,
+            Some(CompilerPropsDestructure::True),
+            Some(CompilerPropsDestructure::False),
+            Some(CompilerPropsDestructure::Error),
+        ] {
+            let mut config = load_build_config(true, None);
+            config.props_destructure = mode;
+            let settings = CompileFileSettings::resolve(&BuildArgs::default(), config);
+            let (normal, _, _) = compile_file_with_profile(&path, &settings, &stats).unwrap();
+            let cached = compile_file_stats_with_cache(&path, &settings, &stats, &shared).unwrap();
+            let fresh = compile_file_stats_with_cache(
+                &path,
+                &settings,
+                &stats,
+                &StatsCompileCache::default(),
+            )
+            .unwrap();
+            assert_eq!(cached.0, fresh.0);
+            assert_eq!(normal.code.len(), fresh.0);
+            modules.push(normal.code);
+        }
+        for module in &modules[1..] {
+            assert_eq!(module, &modules[0]);
+        }
+    }
+}
+
+#[test]
+fn script_only_entry_scopes_reach_normal_stats_and_shared_cache_compilation() {
+    use super::super::compile::compile_file_with_profile;
+    use vize_l0::config::{CompilerPropsDestructure, ConfigDocument};
+    let project = tempfile::tempdir().unwrap();
+    let document: ConfigDocument = serde_json::from_str(
+        r#"{"entries":[
+            {"files":["src/**"],"ignores":["src/ignored/**"],
+             "compiler":{"script":{"propsDestructure":false}}},
+            {"files":["src/modern/**"],"compiler":{"script":{"propsDestructure":true}}},
+            {"files":["src/error/**"],"compiler":{"script":{"propsDestructure":"error"}}}
+        ]}"#,
+    )
+    .unwrap();
+    assert!(document.compiler_entries().is_empty());
+    let mut config = load_build_config(true, None);
+    config.config_dir = project.path().to_path_buf();
+    config.compiler_entries = document.compiler_entries_with_script();
+    let settings = CompileFileSettings::resolve(&BuildArgs::default(), config);
+    let shared = StatsCompileCache::default();
+    let stats = CompileStats::new(4);
+    for (relative, mode) in [
+        ("src/Captured.vue", CompilerPropsDestructure::False),
+        ("src/modern/Reactive.vue", CompilerPropsDestructure::True),
+        ("src/error/Rejected.vue", CompilerPropsDestructure::Error),
+        ("src/ignored/Default.vue", CompilerPropsDestructure::True),
+    ] {
+        let path = project.path().join(relative);
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, "<script setup>const { count } = defineProps(['count']);</script><template>{{ count }}</template>").unwrap();
+        assert_eq!(settings.compiler_for_path(&path).props_destructure, mode);
+        let normal = compile_file_with_profile(&path, &settings, &stats);
+        let cached = compile_file_stats_with_cache(&path, &settings, &stats, &shared);
+        if mode == CompilerPropsDestructure::Error {
+            assert_eq!(
+                normal.err().unwrap().error,
+                "Props destructure is explicitly prohibited via config."
+            );
+            assert_eq!(
+                cached.unwrap_err().error,
+                "Props destructure is explicitly prohibited via config."
+            );
+        } else {
+            let (output, _, _) = normal.unwrap();
+            let fresh = compile_file_stats_with_cache(
+                &path,
+                &settings,
+                &stats,
+                &StatsCompileCache::default(),
+            )
+            .unwrap();
+            assert_eq!(output.code.len(), fresh.0);
+            assert_eq!(cached.unwrap().0, fresh.0);
+        }
+    }
+    assert_ne!(
+        settings.cache_bits(&project.path().join("src/Captured.vue")),
+        settings.cache_bits(&project.path().join("src/modern/Reactive.vue"))
+    );
 }

@@ -184,13 +184,58 @@ impl ContextFingerprint {
         if previous.stamps.is_empty() {
             return false;
         }
-        self.overlay_inputs
-            .keys()
-            .chain(previous.overlay_inputs.keys())
-            .all(|path| {
-                self.overlay_inputs.get(path) == previous.overlay_inputs.get(path)
-                    || !previous.reads_dependency_overlay(path)
-            })
+        // A large graph with only a few open buffers keeps the overlay walk.
+        if previous.stamps.len()
+            > self
+                .overlay_inputs
+                .len()
+                .saturating_add(previous.overlay_inputs.len())
+        {
+            return self
+                .overlay_inputs
+                .keys()
+                .chain(previous.overlay_inputs.keys())
+                .all(|path| {
+                    self.overlay_inputs.get(path) == previous.overlay_inputs.get(path)
+                        || !previous.reads_dependency_overlay(path)
+                });
+        }
+        // Only paths read by the previous graph can invalidate it. Walking
+        // that read set also covers newly opened failed probes; a path absent
+        // from both overlay maps compares None == None without scanning every
+        // unrelated open buffer and binary-searching its dependency status.
+        previous.stamps.iter().all(|stamp| {
+            let path = stamp.path();
+            path == previous.host_path
+                || self.overlay_inputs.get(path) == previous.overlay_inputs.get(path)
+        })
+    }
+
+    /// Source text equality does not make a live root current when one of its
+    /// imported open buffers changed. Keep that dependent root in the rebuild.
+    pub(super) fn dependency_overlays_current(&self, overlays: &FxHashMap<PathBuf, &str>) -> bool {
+        // Probe whichever side is smaller; closed disk inputs compare absent
+        // on both sides, so the read-set walk preserves open/close semantics.
+        if self.stamps.len() > overlays.len().saturating_add(self.overlay_inputs.len()) {
+            return overlays
+                .keys()
+                .chain(self.overlay_inputs.keys())
+                .all(|path| {
+                    !self.reads_dependency_overlay(path)
+                        || overlays
+                            .get(path)
+                            .map(|text| overlay_content_identity(text))
+                            == self.overlay_inputs.get(path).copied()
+                });
+        }
+        self.stamps.iter().all(|stamp| {
+            let path = stamp.path();
+            path == self.host_path
+                || overlays
+                    .get(path)
+                    .map(|text| overlay_content_identity(text))
+                    == self.overlay_inputs.get(path).copied()
+        })
     }
 
     fn reads_dependency_overlay(&self, path: &Path) -> bool {
@@ -199,21 +244,6 @@ impl ContextFingerprint {
                 .stamps
                 .binary_search_by(|stamp| stamp.path().cmp(path))
                 .is_ok()
-    }
-
-    /// Source text equality does not make a live root current when one of its
-    /// imported open buffers changed. Keep that dependent root in the rebuild.
-    pub(super) fn dependency_overlays_current(&self, overlays: &FxHashMap<PathBuf, &str>) -> bool {
-        overlays
-            .keys()
-            .chain(self.overlay_inputs.keys())
-            .all(|path| {
-                !self.reads_dependency_overlay(path)
-                    || overlays
-                        .get(path)
-                        .map(|text| overlay_content_identity(text))
-                        == self.overlay_inputs.get(path).copied()
-            })
     }
 
     pub(super) fn matches_revision(&self, previous: &Self) -> bool {
@@ -308,6 +338,9 @@ fn overlay_content_identity(text: &str) -> u64 {
     text.hash(&mut input);
     input.finish()
 }
+
+#[cfg(test)]
+mod tests;
 
 #[cfg(test)]
 impl super::SessionCache {

@@ -234,7 +234,7 @@ impl Shapes<'_> {
         let kind = property
             .value_declaration
             .as_ref()
-            .and_then(declaration_kind);
+            .and_then(|handle| normalized_declaration_kind(handle, self.source_file_kind));
         let method_like = matches!(kind, Some(METHOD_SIGNATURE | METHOD_DECLARATION));
         let function_property_like = matches!(
             kind,
@@ -271,10 +271,12 @@ impl Shapes<'_> {
         };
         // A property is a method only when initialized with a `function`
         // expression; arrow functions keep their lexical `this`.
-        let is_method = method_like
-            || (function_property_like
-                && signature.declaration.as_ref().and_then(declaration_kind)
-                    == Some(FUNCTION_EXPRESSION));
+        let is_method =
+            method_like
+                || (function_property_like
+                    && signature.declaration.as_ref().and_then(|handle| {
+                        normalized_declaration_kind(handle, self.source_file_kind)
+                    }) == Some(FUNCTION_EXPRESSION));
         let queried_this_parameter = client
             .get_this_parameter_of_signature(
                 snapshot.clone(),
@@ -377,6 +379,17 @@ pub(super) fn declaration_kind(handle: &NodeHandle) -> Option<u16> {
     handle.as_str().split('.').nth(1)?.parse().ok()
 }
 
+/// Declaration kinds follow the added keyword in 7.1. The root kind selects
+/// a known numbering; unfamiliar roots never acquire declaration semantics.
+fn normalized_declaration_kind(handle: &NodeHandle, source_file_kind: Option<u32>) -> Option<u16> {
+    let shift = match source_file_kind? {
+        307 => 0,
+        308 => 1,
+        _ => return None,
+    };
+    declaration_kind(handle)?.checked_sub(shift)
+}
+
 /// typescript-eslint's `isSymbolFromDefaultLibrary`: some declaration of the
 /// symbol lives in a default library file. Declaration merging (`declare
 /// global { interface Math {} }`) adds declarations; it does not move the
@@ -418,6 +431,30 @@ mod tests {
         FUNCTION_EXPRESSION, METHOD_DECLARATION, METHOD_SIGNATURE, PROPERTY_ASSIGNMENT,
         PROPERTY_DECLARATION, declaration_kind,
     };
+
+    #[test]
+    fn checker_root_selects_the_supported_declaration_numbering() {
+        for (root, raw) in [
+            (307, [173, 174, 175, 219, 303]),
+            (308, [174, 175, 176, 220, 304]),
+        ] {
+            let actual = raw.map(|kind| {
+                let handle = NodeHandle::from(vize_l0::cstr!("42.{kind}./fixture.ts").as_str());
+                super::normalized_declaration_kind(&handle, Some(root))
+            });
+            assert_eq!(
+                actual,
+                [Some(173), Some(174), Some(175), Some(219), Some(303)]
+            );
+        }
+        let handle = NodeHandle::from("42.176./fixture.ts");
+        assert_eq!(super::normalized_declaration_kind(&handle, None), None);
+        assert_eq!(super::normalized_declaration_kind(&handle, Some(309)), None);
+        assert_eq!(
+            super::normalized_declaration_kind(&NodeHandle::from("invalid"), Some(308)),
+            None
+        );
+    }
 
     #[test]
     fn typescript_seven_distinguishes_function_expressions_from_arrows() {

@@ -4,6 +4,9 @@ name: Full qualification
 on:
   workflow_call:
     inputs:
+      enforce-v1-complete:
+        type: boolean
+        default: true
       compare-rust-test-profile: { type: boolean, default: false }
 permissions: { contents: read }
 env: { CARGO_TERM_COLOR: always, FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true }
@@ -11,7 +14,7 @@ jobs:
   v1-supported-matrix:
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     uses: ./.github/workflows/v1-supported-matrix.yml
-    with: { enforce_complete: true }
+    with: { enforce_complete: "${{ inputs.enforce-v1-complete != false }}" }
   full-source-cli:
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     uses: ./.github/workflows/full-source-cli.yml
@@ -162,6 +165,8 @@ jobs:
       - uses: ./.github/actions/setup-rust-script
       - name: Install Pkl CLI and hydrate pinned native fixture
         run: . "${{ env.VIZE_CI_FILES }}/install-pkl-cli-and-hydrate-pinned-native-fixture.sh"
+      - name: Prepare the mandatory Content Mapper host
+        run: . "${{ env.VIZE_CI_FILES }}/prepare-the-mandatory-content-mapper-host.sh"
       - name: Install full-workspace nextest
         uses: taiki-e/install-action@184183c2401be73c3bf42c2e61268aa5855379c1 # v2
         with: { tool: cargo-nextest@0.9.146 }
@@ -177,6 +182,14 @@ jobs:
       - name: Preserve full-workspace test results and walltime
         if: ${{ always() }}
         uses: ./.github/actions/upload-rust-full-workspace-results
+      - name: Retain the Content Mapper host proof
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: full-rust-content-mapper-host-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mq-content-mapper-host-proof/
+          if-no-files-found: error
+          retention-days: 7
       - uses: ./.github/actions/retain-sfc-runtime
         if: ${{ always() }}
   full-rust-report:
@@ -491,7 +504,7 @@ jobs:
         with:
           tool: cargo-llvm-cov
       - name: Branch coverage report
-        run: vp run --workspace-root coverage:source:branch
+        run: vp run --no-cache --workspace-root coverage:source:branch
       - name: Verify branch coverage summary
         run: . "${{ env.VIZE_CI_FILES }}/verify-branch-coverage-summary.sh"
       - name: Upload branch coverage summary

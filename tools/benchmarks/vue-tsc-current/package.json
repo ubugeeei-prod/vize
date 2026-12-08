@@ -1,0 +1,9 @@
+{
+  "name": "vize-benchmark-vue-tsc-current",
+  "private": true,
+  "dependencies": {
+    "typescript": "6.0.3",
+    "vue": "3.5.47",
+    "vue-tsc": "3.4.0"
+  }
+}

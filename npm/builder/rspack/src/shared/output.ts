@@ -22,6 +22,8 @@ export interface GenerateOutputOptions {
   rootContext?: string;
   /** Whether Rspack native CSS is handling CSS module exports. @default false */
   nativeCss?: boolean;
+  /** Prefix inline style requests with an `App.vue.<lang>` match resource. @default false */
+  inlineMatchResource?: boolean;
 }
 
 /** Generate JS output with style/custom-block imports and optional HMR code. */
@@ -113,7 +115,14 @@ export function generateOutputWithMap(
           // vue-loader, so its relative references resolve from its directory.
           ...(style.src ? ["src"] : []),
         ];
-        const request = `${style.src ?? options.requestPath}?${queryParts.join("&")}`;
+        const query = queryParts.join("&");
+        const resource = `${style.src ?? options.requestPath}?${query}`;
+        // A match resource routes the block through the bundler's rule for its
+        // language; a `<style src>` file already carries its own extension.
+        const request =
+          options.inlineMatchResource && !style.src
+            ? `${options.requestPath}.${style.lang || "css"}?${query}!=!${resource}`
+            : resource;
 
         if (isCustomElement) {
           return `import _style_${style.index} from ${JSON.stringify(request)};`;

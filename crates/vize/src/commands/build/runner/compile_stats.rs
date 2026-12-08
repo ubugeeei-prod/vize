@@ -219,6 +219,7 @@ pub(super) fn compile_file_stats_with_cache(
             ..Default::default()
         },
         script: ScriptCompileOptions {
+            props_destructure: super::settings::props_destructure_mode(compiler.props_destructure),
             id: Some(source_id),
             is_ts,
             ..Default::default()

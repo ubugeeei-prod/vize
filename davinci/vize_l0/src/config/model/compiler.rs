@@ -86,6 +86,7 @@ pub(crate) struct RawCompilerCompatibilityConfig {
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub(crate) struct RawCompilerConfig {
+    pub(crate) script: RawCompilerScriptConfig,
     /// Explicit SFC SSR mode switch from `compiler.ssr`.
     pub(crate) ssr: Option<bool>,
     /// Explicit SFC Vapor mode switch from `compiler.vapor`.
@@ -114,4 +115,48 @@ where
     raw.filter(|value| value.get().starts_with('"'))
         .map(|value| serde_json::from_str(value.get()).map_err(serde::de::Error::custom))
         .transpose()
+}
+
+/// Reactive props destructure selection from `compiler.script.propsDestructure`.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum CompilerPropsDestructure {
+    /// Keep ordinary JavaScript destructuring semantics.
+    False,
+    /// Rewrite prop reads reactively (the default).
+    #[default]
+    True,
+    /// Reject props destructuring with an authored-source diagnostic.
+    Error,
+}
+
+impl<'de> Deserialize<'de> for CompilerPropsDestructure {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        struct Visitor;
+        impl serde::de::Visitor<'_> for Visitor {
+            type Value = CompilerPropsDestructure;
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("a boolean or \"error\"")
+            }
+            fn visit_bool<E: serde::de::Error>(self, value: bool) -> Result<Self::Value, E> {
+                Ok(if value {
+                    CompilerPropsDestructure::True
+                } else {
+                    CompilerPropsDestructure::False
+                })
+            }
+            fn visit_str<E: serde::de::Error>(self, value: &str) -> Result<Self::Value, E> {
+                match value {
+                    "error" => Ok(CompilerPropsDestructure::Error),
+                    _ => Err(E::invalid_value(serde::de::Unexpected::Str(value), &self)),
+                }
+            }
+        }
+        deserializer.deserialize_any(Visitor)
+    }
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub(crate) struct RawCompilerScriptConfig {
+    pub(crate) props_destructure: Option<CompilerPropsDestructure>,
 }

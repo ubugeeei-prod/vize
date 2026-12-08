@@ -1,0 +1,52 @@
+{
+  "packages": [
+    {
+      "specifier": "vue-sfc-compiler-2-6",
+      "entrySpecifier": "vue-sfc-compiler-2-6/build",
+      "name": "vue-template-compiler",
+      "version": "2.6.14",
+      "package": {
+        "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-template-compiler@2.6.14/node_modules/vue-template-compiler/package.json",
+        "realPath": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-template-compiler@2.6.14/node_modules/vue-template-compiler/package.json",
+        "bytes": 709,
+        "sha256": "4239b6a3f2c693d405fe33499c7761ba5f4fa4686eac24a1599e8aa6100e0342"
+      },
+      "entry": {
+        "path": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-template-compiler@2.6.14/node_modules/vue-template-compiler/build.js",
+        "realPath": "/home/runner/_work/vize/vize/node_modules/.pnpm/vue-template-compiler@2.6.14/node_modules/vue-template-compiler/build.js",
+        "bytes": 145300,
+        "sha256": "c3513f4d8564444f8b4b5ce4039ccf08c3026bae302fa1a7441b61020e4c4f5e"
+      }
+    }
+  ],
+  "shop": {
+    "path": "/home/runner/_work/vize/vize/tests/_fixtures/_git/vue2-elm/src/page/shop/shop.vue",
+    "realPath": "/home/runner/_work/vize/vize/tests/_fixtures/_git/vue2-elm/src/page/shop/shop.vue",
+    "bytes": 67822,
+    "sha256": "5965637d7f4290aeaea07ac7bd8c10c34d35e52fc6635532c1b80cd45dec945f"
+  },
+  "validTemplate": "<svg width=\"16\" height=\"16\" xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\"class=\"specs_cancel\" @click=\"showChooseList\"></svg>",
+  "validErrors": [],
+  "validCompleteGraph": {
+    "path": "/tmp/mapper-snapshot-463bb-47497733145-1/vue2-valid-compiler-result.v8",
+    "realPath": "/tmp/mapper-snapshot-463bb-47497733145-1/vue2-valid-compiler-result.v8",
+    "bytes": 1530,
+    "sha256": "76536cbdd5915a2f7eb73fa0b7b9fa06d33bc60de143bf7f805856f51f9d580d"
+  },
+  "invalidTemplate": "<div v-if=\"(\">invalid</div>",
+  "invalidErrors": [
+    {
+      "msg": "invalid expression: Unexpected token '}' in\n\n    (\n\n  Raw expression: v-if=\"(\"\n",
+      "start": 5,
+      "end": 13
+    }
+  ],
+  "invalidCompleteGraph": {
+    "path": "/tmp/mapper-snapshot-463bb-47497733145-1/vue2-invalid-compiler-result.v8",
+    "realPath": "/tmp/mapper-snapshot-463bb-47497733145-1/vue2-invalid-compiler-result.v8",
+    "bytes": 527,
+    "sha256": "f11c3ce4b1ee95da38e8a7f699549f08c3d5d8b34ca58443d6e852b72c58e533"
+  },
+  "graphEncoding": "node:v8.serialize; complete results including circular AST; deserialize deep equality checked",
+  "qualificationCredit": false
+}

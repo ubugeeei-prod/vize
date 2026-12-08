@@ -20,6 +20,7 @@ import {
 import { isDiagnosticsForUri } from "../../tooling/support/lsp/assertions.ts";
 import type { PublishDiagnosticsParams } from "../../tooling/support/lsp/protocol.ts";
 import { LspSession } from "../../tooling/support/lsp/session.ts";
+import { currentRuleDocumentationPacket } from "../../tooling/support/current-rule-documentation.ts";
 
 const sourcePath = "src/views/dashboard/admin/components/TransactionTable.vue";
 const cleanBinding = ':data="list"';
@@ -405,7 +406,7 @@ function assertCleanLint(result: VizeLintResult): void {
 function assertBrokenLint(result: VizeLintResult): void {
   assert.equal(result.status, 1, result.stderr || result.stdout);
   assert.equal(result.stderr, "");
-  assert.deepEqual(result.report, [
+  const expected = [
     {
       file: sourcePath,
       messages: [
@@ -424,7 +425,8 @@ function assertBrokenLint(result: VizeLintResult): void {
       errorCount: 1,
       warningCount: 0,
     },
-  ]);
+  ];
+  assert.deepEqual(result.report, currentRuleDocumentationPacket(expected));
 }
 
 type VizeLintResult = {

@@ -323,9 +323,17 @@ fn configure(rule: &str, config: &Value) -> Linter {
                 .collect(),
         );
     }
-    if !config["ruleOptions"].is_null() {
-        let options: ConfigLintRuleOptions = serde_json::from_value(config["ruleOptions"].clone())
-            .expect("typed authored rule options");
+    let mut rule_options = config["ruleOptions"].clone();
+    if !config["tailwind"].is_null() {
+        // `linter.tailwind` travels with the rule options, as in config files.
+        if rule_options.is_null() {
+            rule_options = Value::Object(serde_json::Map::new());
+        }
+        rule_options["tailwind"] = config["tailwind"].clone();
+    }
+    if !rule_options.is_null() {
+        let options: ConfigLintRuleOptions =
+            serde_json::from_value(rule_options).expect("typed authored rule options");
         linter = linter.with_config_rule_options(&options);
     }
     linter

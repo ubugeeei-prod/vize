@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "lsp/regression/jsx-style-opt-out-14488-tsx",
+  "provenance": {
+    "fixCommit": "0d9600ef78741a9fead8fd0f2ea60844fef653f7",
+    "witnessPath": "crates/vize_maestro/src/server/handlers/tests/css.rs",
+    "witnessTest": "jsx_style_elements_keep_completion_and_hover_opt_in_precedence",
+    "inputOrigin": "Byte-identical original one-line style literal, language ID and opt-out initialization from the unchanged Rust regression",
+    "contractOrigin": "Original complete None completion and hover responses at the authored color position; the JSX typecheck opt-in remains disabled by default"
+  },
+  "files": [
+    {
+      "source": "Styled.tsx.txt",
+      "runtimePath": "Styled.tsx",
+      "sha256": "386557f3837b5ad495e2b4e4102ef975044d32b8485663cfad387015149fe330"
+    }
+  ],
+  "entry": "Styled.tsx",
+  "languageId": "typescriptreact",
+  "expected": {
+    "source": "responses.expected.json",
+    "sha256": "8274ddee4a8dbd374be36748348d22c220ba49cdc5f66e4c4c579a0251dda23a"
+  },
+  "method": "textDocument/completion",
+  "documentVersion": 1,
+  "initializationOptions": {
+    "completion": true,
+    "hover": true,
+    "typecheck": true,
+    "lint": false
+  },
+  "scope": "Original disabled-JSX file-kind precedence over a resident literal CSS style context; no native whole-product qualification credit"
+}

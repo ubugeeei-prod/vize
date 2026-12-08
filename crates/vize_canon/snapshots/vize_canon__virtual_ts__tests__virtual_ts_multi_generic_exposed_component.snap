@@ -179,7 +179,11 @@ defineExpose<{
   void event;
 
   function __vizeSlotOutlet<S>(slot: S): S extends () => infer R ? (props: {}) => R : NonNullable<S> { return slot as any; }
-  __vizeSlotOutlet((undefined as unknown as $Slots<Mode, TEvent>)["default"])({
+  type $SlotNameConstraint<T> = unknown extends T ? any : T extends object ? T & Record<PropertyKey, unknown> : T;
+  type $SlotNameBound0 = $SlotNameConstraint<'row' | 'cell'>;
+  type $SlotNameBound1 = $SlotNameConstraint<$SlotNameBound0 extends infer Mode extends $SlotNameBound0 ? (Mode) : never>;
+  void (undefined as unknown as { [K in keyof $Slots<$SlotNameBound0, $SlotNameBound1>]: unknown }[/*__vizeSlotNameCheck__*/"default"]);
+  __vizeSlotOutlet((undefined as unknown as $Slots<Mode, TEvent> & Record<string, unknown>)["default"])({
     "mode": props.mode,
     "event": props.event,
   });

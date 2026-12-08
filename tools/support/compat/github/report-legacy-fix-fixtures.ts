@@ -39,6 +39,10 @@ import {
 } from "../../../../tests/differential/compiler-jsx-entry.ts";
 import { newNativeDiagnosticPhaseCases } from "./native-diagnostic-phase-fixtures.ts";
 import { COMPILER_DOM_ID } from "../../../../tests/differential/compiler-dom.ts";
+import {
+  newCompilerDomStackCases,
+  onlyCompilerDomStackChanges,
+} from "./compiler-dom-stack-fixtures.ts";
 
 import { checkCompilerCase as checkCompilerProjectCase } from "./compiler-project-fixture-contract.ts";
 
@@ -53,6 +57,7 @@ import { newNativeDocumentIdentityCases } from "./native-document-identity-fixtu
 import { newNativeIdentitySuccessor } from "./native-document-identity-successor.ts";
 import { newPatinaNativeIrApiCases } from "./patina-native-ir-api-fixtures.ts";
 import { newLevelConsumerCases } from "./level-consumer-fixtures.ts";
+import { nativeDtoCorrections } from "./snapshot-protocol7-fixtures.ts";
 
 export type Product = "compiler" | "formatter" | "linter" | "lsp" | "typechecker";
 type Side = "base" | "head";
@@ -118,6 +123,9 @@ interface Manifest {
   diagnosticPhaseCases?: unknown;
   rustApiCases?: unknown;
   levelConsumerCases?: unknown;
+  compilerDomStackCases?: unknown;
+  snapshotSourceCases?: unknown;
+  projectLifetimeCases?: unknown;
 }
 
 const manifestPath = (product: Product) => `tests/_fixtures/differential/${product}/manifest.json`;
@@ -286,15 +294,6 @@ function checkProduct(
             canonPaths,
           )
         : { ids: [] as string[], sources: new Set<string>() };
-    const currentObserver =
-      product === "typechecker"
-        ? currentNativeBetaDtoObserver(
-            canonPaths,
-            protocolPartition(before?.protocolCases, NATIVE_BETA_DTO_PROTOCOL_ID, true),
-            protocolPartition(manifest.protocolCases, NATIVE_BETA_DTO_PROTOCOL_ID, true),
-            readFile,
-          )
-        : { sources: new Set<string>(), evidence: null };
     const logical =
       product === "typechecker"
         ? newLogicalWorkspaceProtocolCases(
@@ -320,17 +319,14 @@ function checkProduct(
             identitySuccessor.historyRead,
           )
         : { ids: [] as string[], sources: new Set<string>() };
-    const dtoRequired =
-      product === "typechecker" &&
-      canonPaths.some(
-        (path) =>
-          nativeBetaDtoProtocolSource(path) &&
-          !phases.sources.has(path) &&
-          !currentObserver.sources.has(path) &&
-          !logical.sources.has(path) &&
-          !identity.sources.has(path) &&
-          !identitySuccessor.sources.has(path),
-      );
+    const { currentObserver, snapshot7, projectLifetime, dtoRequired } = nativeDtoCorrections(
+      product,
+      before,
+      manifest,
+      readFile,
+      canonPaths,
+      [phases.sources, logical.sources, identity.sources, identitySuccessor.sources],
+    );
     const runtime = newNativeRuntimeCases(
       product,
       before?.runtimeCases,
@@ -356,6 +352,8 @@ function checkProduct(
               !logical.sources.has(path) &&
               !identity.sources.has(path) &&
               !identitySuccessor.sources.has(path) &&
+              !snapshot7.sources.has(path) &&
+              !projectLifetime.sources.has(path) &&
               !(dtoRegistered && nativeBetaDtoProtocolSource(path)) &&
               !(product === "typechecker" && nativeShutdownProtocolSource(path)),
           )
@@ -381,6 +379,16 @@ function checkProduct(
         ? newVaporStyleApiCases(before?.vaporStyleApiCases, manifest.vaporStyleApiCases, readFile)
         : { ids: [] as string[], sources: new Set<string>() };
     const compilerPaths = paths.filter((path) => legacyProducts([path]).includes("compiler"));
+    const domStack =
+      product === "compiler"
+        ? newCompilerDomStackCases(
+            before?.compilerDomStackCases,
+            manifest.compilerDomStackCases,
+            readFile,
+          )
+        : { ids: [] as string[], sources: new Set<string>() };
+    const domStackOnly =
+      product === "compiler" && onlyCompilerDomStackChanges(compilerPaths, domStack);
     const levelConsumerOnly =
       product === "compiler" &&
       levelConsumers.ids.length > 0 &&
@@ -414,7 +422,8 @@ function checkProduct(
     const jsxEntryOnly =
       jsxEntryIds.length > 0 && compilerPaths.length > 0 && compilerPaths.every(jsxEntrySource);
     const registered =
-      (cssOnly ||
+      (domStackOnly ||
+        cssOnly ||
         vaporOnly ||
         jsxOnly ||
         jsxEntryOnly ||
@@ -432,6 +441,7 @@ function checkProduct(
         ...runtime.ids,
         ...rustApi.ids,
         ...levelConsumers.ids,
+        ...domStack.ids,
         ...cssApi,
         ...vaporIds,
         ...jsxIds,
@@ -442,6 +452,8 @@ function checkProduct(
         ...phases.ids,
         ...identity.ids,
         ...identitySuccessor.ids,
+        ...snapshot7.ids,
+        ...projectLifetime.ids,
       ],
       ...(currentObserver.evidence ? { currentObserverSuccessor: currentObserver.evidence } : {}),
     };

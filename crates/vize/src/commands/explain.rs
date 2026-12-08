@@ -51,7 +51,10 @@ pub(crate) fn all_pages(catalog: &LocaleCatalog) -> String {
 }
 
 pub fn run(args: ExplainArgs) {
-    let catalog = LocaleCatalog::new(parse_locale(&args.locale));
+    let locale = parse_locale(&args.locale);
+    let cwd = std::env::current_dir().ok();
+    super::locale_catalog::prepare(locale, cwd.as_deref().as_slice());
+    let catalog = LocaleCatalog::new(locale);
     let mut stdout = std::io::stdout().lock();
     if args.list {
         for subject in subjects::all() {

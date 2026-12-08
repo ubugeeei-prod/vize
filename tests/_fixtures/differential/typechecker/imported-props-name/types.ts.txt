@@ -1,0 +1,6 @@
+export interface Props {
+  label: string;
+  size?: number;
+}
+
+export const Props = { sizes: [1, 2, 3] } as const;

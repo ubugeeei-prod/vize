@@ -14,6 +14,13 @@ use super::{bigint::BigIntFingerprint, format, operands, selected};
 pub(super) enum Syntax {
     Atom(&'static str, std::string::String, std::string::String),
     BigInt(BigIntFingerprint),
+    RegExp(
+        std::string::String,
+        u8,
+        Option<std::string::String>,
+        bool,
+        std::string::String,
+    ),
     Parentheses(std::boxed::Box<Syntax>),
     Unary(&'static str, std::boxed::Box<Syntax>),
     StaticMember(
@@ -42,6 +49,14 @@ pub(super) enum Syntax {
     PropertyKey(&'static str, std::string::String, std::string::String),
     Sequence(std::vec::Vec<Syntax>),
     Array(std::vec::Vec<Syntax>),
+    Template(std::vec::Vec<Syntax>, std::vec::Vec<Syntax>),
+    Quasi(
+        std::string::String,
+        Option<std::string::String>,
+        bool,
+        bool,
+        std::string::String,
+    ),
     Elision(std::string::String),
     Conditional(
         std::boxed::Box<Syntax>,
@@ -73,6 +88,13 @@ pub(super) fn fingerprint(
         Expression::NumericLiteral(number) => {
             Syntax::Atom("number", number.value.to_bits().to_string(), spelling)
         }
+        Expression::RegExpLiteral(literal) => Syntax::RegExp(
+            literal.regex.pattern.text.as_str().to_owned(),
+            literal.regex.flags.bits(),
+            literal.raw.as_ref().map(|raw| raw.as_str().to_owned()),
+            literal.regex.pattern.pattern.is_some(),
+            spelling,
+        ),
         Expression::StringLiteral(string) => {
             Syntax::Atom("string", string.value.as_str().to_owned(), spelling)
         }
@@ -145,6 +167,35 @@ pub(super) fn fingerprint(
                         std::boxed::Box::new(fingerprint(original, &property.value)),
                     )
                 })
+                .collect(),
+        ),
+        Expression::TemplateLiteral(template) => Syntax::Template(
+            template
+                .quasis
+                .iter()
+                .map(|quasi| {
+                    Syntax::Quasi(
+                        quasi.value.raw.as_str().to_owned(),
+                        quasi
+                            .value
+                            .cooked
+                            .as_ref()
+                            .map(|value| value.as_str().to_owned()),
+                        quasi.tail,
+                        quasi.lone_surrogates,
+                        {
+                            let span = original.authored_span(quasi.span).unwrap();
+                            original.source().authored_root()
+                                [span.start as usize..span.end as usize]
+                                .to_owned()
+                        },
+                    )
+                })
+                .collect(),
+            template
+                .expressions
+                .iter()
+                .map(|child| fingerprint(original, child))
                 .collect(),
         ),
         Expression::SequenceExpression(sequence) => Syntax::Sequence(

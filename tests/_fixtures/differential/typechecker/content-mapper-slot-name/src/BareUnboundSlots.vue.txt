@@ -1,0 +1,7 @@
+<script setup lang="ts">
+defineSlots()
+</script>
+<template>
+  <slot />
+  <slot name="other" />
+</template>

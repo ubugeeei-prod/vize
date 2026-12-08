@@ -30,12 +30,12 @@ export function loadCustomBlock(
   const request = classifyVitePluginRequest(id);
   const ssr = !!options?.ssr;
   if (query.src && !ownsSrcBlock(state, request, query.index, ssr)) {
-    const file = requestFile(state, id.slice(0, id.indexOf("?")).replace(/^\0/, ""));
+    const file = getCustomBlockRequestFile(state, id.slice(0, id.indexOf("?")).replace(/^\0/, ""));
     return readSrcFile(state, file, `<${query.type} src>`, ssr, options?.addWatchFile);
   }
   if (!request.isVueSfcPath) return null;
 
-  const owner = requestFile(state, request.path);
+  const owner = getCustomBlockRequestFile(state, request.path);
   // Vite's own load then answers for an owner its `server.fs` rules refuse.
   if (!isServedFileAllowed(state, owner, ssr)) return null;
   const compiled = getCompiledStyleSource(state, owner, ssr);
@@ -53,11 +53,15 @@ function ownsSrcBlock(
   ssr: boolean,
 ): boolean {
   if (!request.isVueSfcPath) return false;
-  const compiled = getCompiledStyleSource(state, requestFile(state, request.path), ssr);
+  const compiled = getCompiledStyleSource(
+    state,
+    getCustomBlockRequestFile(state, request.path),
+    ssr,
+  );
   return !!compiled?.customBlocks?.[index]?.src;
 }
 
-function requestFile(state: VizePluginState, requestPath: string): string {
+export function getCustomBlockRequestFile(state: VizePluginState, requestPath: string): string {
   const owner = requestPath.startsWith("/@fs/") ? requestPath.slice("/@fs".length) : requestPath;
   if (owner.startsWith("/") && !fs.existsSync(owner)) {
     const projectPath = path.resolve(state.root, owner.slice(1));

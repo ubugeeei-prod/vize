@@ -2,7 +2,11 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { advisoryId, verifyInstalledForge } from "../../support/security/node-forge-proof.ts";
+import {
+  advisoryId,
+  rsaPrivateKeyAdvisoryId,
+  verifyInstalledForge,
+} from "../../support/security/node-forge-proof.ts";
 import { assertAuditReport } from "../../support/security/npm-audit-findings.ts";
 import { verifyInstalledBraces } from "../../support/security/braces-proof.ts";
 import { bracesAdvisoryId } from "../../support/security/braces-lock.ts";
@@ -35,9 +39,9 @@ try {
   const dependencies = verifyDependencyIntegrity(root);
   console.log(
     "npm-audit: verified upstream Node listhen Forge source",
-    JSON.stringify({ advisory: advisoryId, ...proof }),
+    JSON.stringify({ advisory: advisoryId, keyAdvisory: rsaPrivateKeyAdvisoryId, ...proof }),
   );
-  console.log("npm-audit: upstream version is 1.4.1; browser dist is outside this Node-only proof");
+  console.log("npm-audit: upstream version is 1.4.4; browser dist is outside this Node-only proof");
   console.log(
     "npm-audit: verified installed Node Braces depth remediation",
     JSON.stringify({ advisory: bracesAdvisoryId, ...braces }),

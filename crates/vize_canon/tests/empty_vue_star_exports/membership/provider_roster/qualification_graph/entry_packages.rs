@@ -169,7 +169,7 @@ mod tests {
             .unwrap()
             .into_bytes();
         let package = fs::read(repository.join("package.json")).unwrap();
-        let workspace = fs::read(repository.join("pnpm-workspace.yaml")).unwrap();
+        let workspace = fs::read(support::dependency_owner("pnpm-workspace.yaml")).unwrap();
         let previous_lock = reconstruct_lock_predecessor(&lock).unwrap();
         let previous_workspace = reconstruct_workspace_predecessor(&workspace).unwrap();
         let root = super::super::super::load();

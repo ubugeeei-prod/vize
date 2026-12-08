@@ -1,0 +1,3 @@
+type RequireFunction = typeof require;
+const { defineComponent: dc } = require('vue');
+module.exports = dc({ computed: { count() { readCount() } } });

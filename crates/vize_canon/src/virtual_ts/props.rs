@@ -93,10 +93,7 @@ pub(crate) fn generate_props_type(
         .and_then(|m| m.type_args.as_ref());
     let define_props_inner_type =
         define_props_type_args.map(|type_args| inner_macro_type(type_args.trim()));
-    let define_props_is_authored = summary.macros.define_props().is_some();
-    let props_imported_type_only = type_only_imported_names.contains("Props");
-    let imported_props_would_collide = props_imported_type_only
-        && (define_props_is_authored || has_models || options_api_props.is_some());
+    let imported_props_would_collide = props_name_is_imported(summary, type_only_imported_names);
     let props_already_defined = summary
         .type_exports
         .iter()
@@ -143,6 +140,14 @@ pub(crate) fn generate_props_type(
                 "$ResolvedProps",
                 false,
             );
+        } else if emission.has_unextracted_options_props() {
+            let record = names::lib("Record");
+            append!(
+                *ts,
+                "type {resolved}{generic_decl} = {record}<string, unknown>;\n"
+            );
+        } else {
+            append!(*ts, "type {resolved}{generic_decl} = {{}};\n");
         }
     } else if props_already_defined {
         if let Some(inner_type) =
@@ -217,6 +222,16 @@ pub(crate) fn generate_props_type(
     }
 
     ts.push('\n');
+}
+
+/// Whether an import binds `Props` at the SFC's module scope. An import owns
+/// the name in every declaration space, with or without `type` and whatever
+/// the macros declare, so the contract is declared beside it.
+pub(crate) fn props_name_is_imported(
+    summary: &Croquis,
+    type_only_imported_names: &FxHashSet<CompactString>,
+) -> bool {
+    type_only_imported_names.contains("Props") || summary.types.definitions().is_imported("Props")
 }
 
 /// A hoisted authored `Props` alias is the component contract only while the
