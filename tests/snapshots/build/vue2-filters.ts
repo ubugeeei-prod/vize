@@ -96,7 +96,7 @@ describe("Vue 2 filter build snapshots (compiler)", () => {
         assert.equal(content.includes(forbidden), false, `${forbidden}\n${content}`);
       }
 
-      assertSnapshot(SNAPSHOT_DIR, "vue2-filters-legacy-filters", content);
+      assertSnapshot(SNAPSHOT_DIR, "vue2-filters-legacy-filters-current-722f41d1", content);
     } finally {
       fs.rmSync(outDir, { recursive: true, force: true });
     }

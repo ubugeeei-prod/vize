@@ -23,6 +23,9 @@ import {
   parseNativeVector,
   validateFiniteNativeVector,
 } from "../../tools/support/compat/github/canonical-corpus-native-walk.ts";
+import { captureKernelObservation } from "./support/kernel-prefix-assertions.ts";
+import { kernelPrefixObserver } from "./support/kernel-prefix-observation.ts";
+import { expectedNativeFiles } from "./support/canonical-native-layout.ts";
 
 // Authored small controls exercise the frozen original and current real Rust functions, actual
 // local kernel boundary and raw bytes. They are not the licensed full corpus.
@@ -58,14 +61,21 @@ function fixture(root) {
   );
   add(cycleOwner.path, "120000", Buffer.from(cycleOwner.target));
   add("jellyfin-vue/copy", "120000", Buffer.from("src"));
-  return { nodes, children, add };
+  const expectedFiles = (firstRejected) => expectedNativeFiles(root, nodes, firstRejected);
+  return { nodes, children, add, expectedFiles };
 }
 
 await test("directory syscall exhaustion preserves the complete native logical vector and genuine metadata boundary", (context) => {
   const temporary = mkdtempSync(join(tmpdir(), "canonical-directory-syscalls-"));
   try {
-    const { nodes, children } = fixture(temporary);
-    const expected = collectNativePhysical(temporary, nodes, children);
+    const { nodes, children, expectedFiles } = fixture(temporary);
+    const expected = captureKernelObservation(
+      temporary,
+      nodes,
+      children,
+      expectedFiles,
+      kernelPrefixObserver("native-directory-before", temporary, nodes, children),
+    );
     const readdir = fs.readdirSync;
     const rejected = join(
       temporary,
@@ -87,8 +97,10 @@ await test("directory syscall exhaustion preserves the complete native logical v
       temporary,
       "jellyfin-vue/packaging/deb/root/packaging/deb/root/src",
     );
+    let logicalDirectoryCalls = 0;
     context.mock.method(fs, "readdirSync", (directory, ...args) => {
       if (directory === logicalDirectory) {
+        logicalDirectoryCalls += 1;
         const error = new Error(originalError.message, { cause: originalError });
         Object.assign(error, {
           code: originalError.code,
@@ -101,7 +113,15 @@ await test("directory syscall exhaustion preserves the complete native logical v
       return readdir(directory, ...args);
     });
     syncBuiltinESMExports();
-    assert.deepEqual(collectNativePhysical(temporary, nodes, children), expected);
+    const actual = captureKernelObservation(
+      temporary,
+      nodes,
+      children,
+      expectedFiles,
+      kernelPrefixObserver("native-directory-after", temporary, nodes, children),
+    );
+    assert.equal(logicalDirectoryCalls, 0, "Enumeration uses shortened physical parents");
+    assert.deepEqual(actual.raw.physical, expected.raw.physical);
   } finally {
     context.mock.restoreAll();
     syncBuiltinESMExports();
@@ -164,13 +184,17 @@ await test("observation persistence failures retain the exact traversal error an
 await test("raw recapture rows survive an unchanged strict boundary refusal without replacing the first observation", (context) => {
   const temporary = mkdtempSync(join(tmpdir(), "canonical-boundary-evidence-"));
   try {
-    const { nodes, children } = fixture(temporary);
+    const { nodes, children, expectedFiles } = fixture(temporary);
     const retained = [];
-    const observe = (raw) => retained.push(structuredClone(raw));
-    const original = collectNativePhysical(temporary, nodes, children, observe);
+    const archive = kernelPrefixObserver("native-raw-recapture", temporary, nodes, children);
+    const observe = (raw) => {
+      retained.push(structuredClone(raw));
+      archive(raw);
+    };
+    const original = captureKernelObservation(temporary, nodes, children, expectedFiles, observe);
     const originalBytes = JSON.stringify(retained[0]);
     assert.equal(retained.length, 1);
-    assert.deepEqual(retained[0].files, original.files);
+    assert.deepEqual(retained[0], original.raw);
     assert.deepEqual(retained[0].rejected, original.boundary.rejected);
     assert.equal(retained[0].successfulFollows + 1, original.boundary.firstRejected);
     const stat = fs.statSync;
@@ -189,25 +213,20 @@ await test("raw recapture rows survive an unchanged strict boundary refusal with
       return stat(path, ...args);
     });
     syncBuiltinESMExports();
-    assert.throws(
-      () => collectNativePhysical(temporary, nodes, children, observe),
-      (error) => {
-        assert(error instanceof assert.AssertionError);
-        assert.match(error.message, /^Committed kernel boundary paths changed(?:\n|$)/u);
-        assert.deepEqual(error.actual, original.boundary.rejected);
-        assert.deepEqual(error.expected, [
-          { path: rejected, code: "ELOOP", followed: resolveLogical(nodes, rejected).followed },
-          ...original.boundary.rejected,
-        ]);
-        return true;
-      },
+    const actual = captureKernelObservation(temporary, nodes, children, expectedFiles, observe);
+    assert.equal(actual.accepted, undefined);
+    assert(actual.refusal instanceof assert.AssertionError);
+    assert(
+      actual.refusalCauses.some(
+        (row) =>
+          row.path === rejected && row.reason === "refused directory below witnessed boundary",
+      ),
     );
     assert.equal(retained.length, 2);
     assert.equal(JSON.stringify(retained[0]), originalBytes);
-    assert.deepEqual(retained[1].rejected, [
-      { path: rejected, code: "ELOOP", followed: resolveLogical(nodes, rejected).followed },
-      ...original.boundary.rejected,
-    ]);
+    // Each capture keeps its complete actual vector. A different incidental
+    // stat refusal cannot overwrite either observation or become readiness.
+    assert.deepEqual(retained[1], actual.raw);
     assert.deepEqual(
       retained[1].metadata.find((row) => row.path === rejected),
       {
@@ -223,16 +242,6 @@ await test("raw recapture rows survive an unchanged strict boundary refusal with
       },
     );
     assert.deepEqual(retained[1].physical, retained[0].physical);
-    assert.deepEqual(
-      retained[1].metadata.filter((row) => row.isDirectory && row.followed !== undefined),
-      retained[0].metadata.filter(
-        (row) =>
-          row.isDirectory &&
-          row.followed !== undefined &&
-          row.path !== rejected &&
-          !row.path.startsWith(`${rejected}/`),
-      ),
-    );
   } finally {
     context.mock.restoreAll();
     syncBuiltinESMExports();

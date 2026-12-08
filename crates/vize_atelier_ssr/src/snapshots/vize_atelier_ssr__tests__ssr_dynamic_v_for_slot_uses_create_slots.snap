@@ -6,7 +6,7 @@ function ssrRender(_ctx, _push, _parent, _attrs) {
   _push(_ssrRenderComponent(_resolveComponent("Child"), _attrs, _createSlots({
     trailing: _withCtx(({ ui }, _push, _parent, _scopeId) => {
       if (_push) {
-        _push(`<div>${_ssrInterpolate(ui)}</div>`)
+        _push(`<div${_scopeId}>${_ssrInterpolate(ui)}</div>`)
       } else {
         return [_createElementVNode("div", null, _toDisplayString(ui), 1 /* TEXT */)]
       }

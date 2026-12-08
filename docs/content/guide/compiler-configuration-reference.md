@@ -50,6 +50,27 @@ export default defineConfig({}).withVue({
 Experimental Vue RFC and backend flags live under top-level `experimentals`; see
 [Experimentals](./experimentals.md). Omitted keys, `false`, and `null` are off.
 
+## Props destructuring
+
+Set `compiler.script.propsDestructure` to `false` to keep ordinary JavaScript
+captures from `defineProps`, or to `"error"` to reject props destructuring at its
+source pattern. The default is `true`: template and script reads follow updated
+props. The CLI build command and Vite shared configuration use this same setting,
+including scoped compiler entries.
+
+`withDefaults(defineProps<T>(), defaults)` keeps ordinary captured locals in every mode, including `"error"`. Reactive destructuring applies to a direct `defineProps` initializer. Parentheses around a macro callee and TypeScript assertions around the initializer retain the same behavior.
+
+```ts
+export default {
+  vue: { compiler: { script: { propsDestructure: false } } },
+};
+```
+
+Direct Vite plugin options use `script.propsDestructure` or
+`features.propsDestructure`. Explicit plugin script settings override shared
+compiler settings, and `features.propsDestructure` takes precedence over script
+settings.
+
 ## Whitespace
 
 `compiler.whitespace` defaults to `"condense"`. Select a mode explicitly when migrating

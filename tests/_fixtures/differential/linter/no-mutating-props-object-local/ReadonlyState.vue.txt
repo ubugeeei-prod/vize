@@ -1,0 +1,11 @@
+<script setup lang="ts">
+import { reactive, readonly } from "vue";
+
+const state = reactive({ count: 0 });
+const props = readonly(state);
+</script>
+
+<template>
+  <button type="button" @click="state.count++">{{ props.count }}</button>
+  <button type="button" @click="props.count++">Refused</button>
+</template>

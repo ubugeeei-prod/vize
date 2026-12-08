@@ -1,0 +1,6 @@
+<style>
+  a {
+    content: "a\
+b";
+  }
+</style>

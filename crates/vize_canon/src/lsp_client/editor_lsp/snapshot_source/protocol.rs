@@ -6,6 +6,7 @@
 
 use super::SourceTextRefusal;
 
+mod protocol7;
 mod protocol9;
 
 const HEADER: usize = 44;
@@ -13,11 +14,26 @@ const NODE: usize = 28;
 const SOURCE_FILE_KIND: u32 = 307;
 const SOURCE_FILE_EXTENDED: usize = 48;
 
+/// TypeScript 7.1.1-rc retains protocol 9 but renumbers SourceFile to 307.
+/// This entry is used only after the native lifetime-handle ABI is proven.
+pub(super) fn lifetime_project_source_text<'a>(
+    bytes: &'a [u8],
+    expected_name: &str,
+) -> Result<(&'a str, &'a str, &'a str), SourceTextRefusal> {
+    if bytes.get(..4) != Some(&(9_u32 << 24).to_le_bytes()) {
+        return Err(SourceTextRefusal::Version);
+    }
+    protocol9::source_text_with_kind(bytes, expected_name, 307)
+}
+
 pub(super) fn source_text<'a>(
     bytes: &'a [u8],
     expected_name: &str,
 ) -> Result<(&'a str, &'a str, &'a str), SourceTextRefusal> {
     use SourceTextRefusal as Refuse;
+    if bytes.get(..4) == Some(&(7_u32 << 24).to_le_bytes()) {
+        return protocol7::source_text(bytes, expected_name);
+    }
     if bytes.get(..4) == Some(&(9_u32 << 24).to_le_bytes()) {
         return protocol9::source_text(bytes, expected_name);
     }

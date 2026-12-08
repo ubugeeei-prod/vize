@@ -15,7 +15,11 @@ type Queue = {
       mergeQueue: {
         entries: {
           pageInfo: { hasNextPage: boolean };
-          nodes: { state: string; headCommit: { oid: string } | null }[];
+          nodes: {
+            state: string;
+            headCommit: { oid: string } | null;
+            pullRequest?: { number: number };
+          }[];
         };
       } | null;
     };
@@ -24,13 +28,14 @@ type Queue = {
 type Api = (endpoint: string, options?: { method?: string; body?: unknown }) => Promise<unknown>;
 export type Cancellation = { run: Run; reason: string; refSha?: string | null };
 const activeStatuses = new Set(["queued", "in_progress", "waiting", "pending", "requested"]);
-const queueBranch = /^gh-readonly-queue\/main\/pr-\d+-[a-f0-9]{40}$/u;
+const queueBranch = /^gh-readonly-queue\/main\/pr-(\d+)-[a-f0-9]{40}$/u;
 
 export async function cancelObsoleteMergeGroup(
   api: Api,
   repository: string,
   runId: number,
   queueHeads: ReadonlySet<string>,
+  unresolvedPullRequests: ReadonlySet<number> = new Set(),
 ): Promise<Cancellation> {
   const prefix = `repos/${repository}`;
   const run = (await api(`${prefix}/actions/runs/${runId}`)) as Run;
@@ -42,6 +47,10 @@ export async function cancelObsoleteMergeGroup(
   ) {
     return result;
   }
+  const number = Number(queueBranch.exec(run.head_branch)![1]);
+  // Protect every historical run for a conflicted entry until its synthetic
+  // identity is known; other PRs can still prove that their runs are obsolete.
+  if (unresolvedPullRequests.has(number)) return { ...result, reason: "unresolved-queue-entry" };
   const ref = (await api(`${prefix}/git/ref/heads/${run.head_branch}`)) as {
     object: { sha: string };
   } | null;
@@ -62,7 +71,7 @@ export async function cancelObsoleteMergeGroup(
   };
 }
 
-async function loadMergeQueueHeads(api: Api, repository: string): Promise<ReadonlySet<string>> {
+async function loadMergeQueueSnapshot(api: Api, repository: string) {
   const [owner, name] = repository.split("/");
   const queue = (await api("graphql", {
     method: "POST",
@@ -70,7 +79,7 @@ async function loadMergeQueueHeads(api: Api, repository: string): Promise<Readon
       query: `query($owner:String!, $name:String!) {
         repository(owner:$owner, name:$name) {
           mergeQueue(branch:"main") {
-            entries(first:100) { pageInfo { hasNextPage } nodes { state headCommit { oid } } }
+            entries(first:100) { pageInfo { hasNextPage } nodes { state headCommit { oid } pullRequest { number } } }
           }
         }
       }`,
@@ -82,18 +91,26 @@ async function loadMergeQueueHeads(api: Api, repository: string): Promise<Readon
     throw new Error("Refusing cancellation with an incomplete queue");
   }
   const heads = new Set<string>();
+  const unresolvedPullRequests = new Set<number>();
   for (const entry of entries.nodes) {
     // Entries beyond the queue's build limit have no synthetic commit yet.
     // They cannot name a running candidate; a fresh ref still protects any
     // candidate materialized after this snapshot.
     if (entry.state === "QUEUED" && entry.headCommit === null) continue;
+    if (entry.state === "UNMERGEABLE" && entry.headCommit === null) {
+      const number = entry.pullRequest?.number;
+      if (typeof number !== "number" || !Number.isSafeInteger(number) || number <= 0)
+        throw new Error("Refusing cancellation with an unidentified unmergeable entry");
+      unresolvedPullRequests.add(number);
+      continue;
+    }
     const oid = entry.headCommit?.oid;
     if (!oid || !/^[a-f0-9]{40}$/u.test(oid)) {
       throw new Error("Refusing cancellation with an unresolved queue head");
     }
     heads.add(oid);
   }
-  return heads;
+  return { heads, unresolvedPullRequests };
 }
 
 export async function cleanObsoleteMergeGroups(
@@ -112,10 +129,18 @@ export async function cleanObsoleteMergeGroups(
     }
   }
   if (ids.size === 0) return [];
-  const queueHeads = await loadMergeQueueHeads(api, repository);
+  const queue = await loadMergeQueueSnapshot(api, repository);
   const results: Cancellation[] = [];
   for (const id of ids) {
-    results.push(await cancelObsoleteMergeGroup(api, repository, id, queueHeads));
+    results.push(
+      await cancelObsoleteMergeGroup(
+        api,
+        repository,
+        id,
+        queue.heads,
+        queue.unresolvedPullRequests,
+      ),
+    );
     record(results);
   }
   return results;

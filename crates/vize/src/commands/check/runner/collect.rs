@@ -13,8 +13,8 @@ use super::super::patterns::{CheckFileOptions, is_supported_check_file};
 use super::ignores::CheckIgnoreSet;
 
 const TARGET_DIR: &str = "target";
-const NODE_MODULES_DIR: &str = "node_modules";
 const VIZE_CACHE_DIR: &str = ".vize";
+const TURBO_STATE_DIR: &str = ".turbo";
 
 #[cfg(test)]
 #[expect(clippy::disallowed_types, reason = "dependency API uses std String")]
@@ -299,11 +299,11 @@ fn normalize_walked_path(root: &Path, normalized_root: &Path, path: &Path) -> Pa
 }
 
 fn should_skip_generated_for_root(root: &Path) -> bool {
-    !path_is_generated_root(root)
+    !is_generated_path(root)
 }
 
 mod generated;
-use generated::{is_generated_path, path_is_generated_root};
+use generated::is_generated_path;
 
 fn is_supported_collect_file(path: &Path, vue_only: bool, options: CheckFileOptions) -> bool {
     if vue_only {

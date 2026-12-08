@@ -53,7 +53,7 @@ mod tests {
 
     #[test]
     fn current_cli_manifest_reconstructs_the_exact_dependency_predecessor() {
-        let current = fs::read_to_string(support::repository().join(MANIFEST)).unwrap();
+        let current = fs::read_to_string(support::dependency_owner(MANIFEST)).unwrap();
         let previous = source_before(MANIFEST, current.clone());
         authenticate(&previous, BEFORE_BYTES, BEFORE_SHA);
         for changed in [format!("{current}\n"), format!("{current}{current}")] {

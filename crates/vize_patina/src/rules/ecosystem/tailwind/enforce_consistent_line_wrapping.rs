@@ -1,15 +1,22 @@
 //! ecosystem/tailwind-enforce-consistent-line-wrapping
 //!
-//! Report a static `class` value whose line is longer than the print width
-//! (80 by default), or a wrapped value that is not wrapped the same way, with
-//! a fix that wraps it: each class line is indented one level deeper than
-//! the attribute's line and filled up to the print width, or holds at most
-//! `classesPerLine` classes. A value that fits on its line is left alone.
+//! Report a static `class` value whose line is longer than the print width,
+//! or a wrapped value that is not wrapped the same way, with a fix that wraps
+//! it: each class line is indented one level deeper than the attribute's line
+//! and filled up to the print width, or holds at most `classesPerLine`
+//! classes. A value that fits on its line is left alone.
+//!
+//! The print width defaults to the formatter's `printWidth`, so `vize fmt`
+//! output passes; without a Vize config it is 80.
+//!
+//! Like the other Tailwind rules, it checks only files that have a Tailwind
+//! CSS entry (`linter.tailwind.entry`); plain class names of other projects
+//! are left alone. The entry file itself is not loaded.
 //!
 //! Only static `class` values can hold line breaks, so `:class` strings and
 //! helper arguments are not wrapped. A formatter that rewrites class values
 //! undoes this layout, so the rule is meant for projects whose formatter
-//! leaves them alone. It needs no Tailwind install.
+//! leaves them alone.
 //!
 //! ## Examples
 //!
@@ -30,13 +37,16 @@
 //! </template>
 //! ```
 
-use super::class_lists::{self, Callees, ClassList};
+use super::class_lists::ClassList;
+use super::document;
+use super::settings::{EntryLookup, TailwindConfig};
 use crate::context::LintContext;
 use crate::diagnostic::{Fix, LintDiagnostic, Severity, TextEdit};
-use crate::markup::{MarkupContext, MarkupElement, MarkupRule, MarkupTraversal};
+use crate::ir::TemplateSyntax;
+use crate::markup::{MarkupContext, MarkupDocument, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleHooks, RuleMeta};
 use vize_l0::{String, cstr};
-use vize_relief::ElementNode;
+use vize_relief::RootNode;
 
 pub(super) static META: RuleMeta = RuleMeta {
     name: "ecosystem/tailwind-enforce-consistent-line-wrapping",
@@ -52,6 +62,7 @@ const DEFAULT_PRINT_WIDTH: usize = 80;
 
 /// Implements the `ecosystem/tailwind-enforce-consistent-line-wrapping` lint rule.
 pub struct TailwindEnforceConsistentLineWrapping {
+    config: TailwindConfig,
     print_width: usize,
     classes_per_line: usize,
 }
@@ -63,18 +74,39 @@ impl Default for TailwindEnforceConsistentLineWrapping {
 }
 
 impl TailwindEnforceConsistentLineWrapping {
-    /// Wrap at `print_width` (80) and, when set, after `classes_per_line` classes.
+    /// Wrap at `print_width` (80) and, when set, after `classes_per_line`
+    /// classes. Without `linter.tailwind` settings it checks nothing.
     pub fn new(print_width: Option<u32>, classes_per_line: Option<u32>) -> Self {
+        Self::configured(TailwindConfig::default(), print_width, classes_per_line)
+    }
+
+    pub(super) fn configured(
+        config: TailwindConfig,
+        print_width: Option<u32>,
+        classes_per_line: Option<u32>,
+    ) -> Self {
         Self {
+            config,
             print_width: print_width.map_or(DEFAULT_PRINT_WIDTH, |width| width as usize),
             classes_per_line: classes_per_line.unwrap_or(0) as usize,
         }
     }
 
-    fn check(&self, ctx: &mut LintContext<'_>, element: &MarkupElement<'_>) {
+    fn check(&self, ctx: &mut LintContext<'_>, document: &MarkupDocument<'_>) {
+        if !document.is_template() {
+            return;
+        }
+        // The same opt-in as the design-system rules: a file without a
+        // Tailwind CSS entry is not a Tailwind file. A configured entry that
+        // is missing still marks one; this rule does not load it.
+        if matches!(
+            self.config.entry_for(ctx.filename),
+            EntryLookup::Unset | EntryLookup::Unmatched
+        ) {
+            return;
+        }
         let source = ctx.source;
-        let mut lists = Vec::new();
-        class_lists::collect(source, element, &Callees::default(), &mut lists);
+        let lists = document::class_lists(source, document, &self.config);
         for list in lists.iter().filter(|list| list.attribute) {
             self.check_list(ctx, source, list);
         }
@@ -183,13 +215,11 @@ impl MarkupRule for TailwindEnforceConsistentLineWrapping {
     }
 
     fn traversal(&self) -> MarkupTraversal {
-        MarkupTraversal::Elements
+        MarkupTraversal::Document
     }
 
-    fn enter_element<'a>(&self, ctx: &mut MarkupContext<'_, 'a>, element: &MarkupElement<'a>) {
-        if ctx.is_template() {
-            self.check(ctx.lint(), element);
-        }
+    fn enter_document(&self, ctx: &mut MarkupContext<'_, '_>, document: &MarkupDocument) {
+        self.check(ctx.lint(), document);
     }
 }
 
@@ -199,15 +229,15 @@ impl Rule for TailwindEnforceConsistentLineWrapping {
     }
 
     fn template_hooks(&self) -> RuleHooks {
-        RuleHooks::ELEMENT
+        RuleHooks::TEMPLATE
     }
 
     fn as_markup_rule(&self) -> Option<&dyn MarkupRule> {
         Some(self)
     }
 
-    fn enter_element<'a>(&self, ctx: &mut LintContext<'a>, element: &ElementNode<'a>) {
-        self.check(ctx, &MarkupElement::new(element));
+    fn run_on_template<'a>(&self, ctx: &mut LintContext<'a>, root: &RootNode<'a>) {
+        self.check(ctx, &MarkupDocument::new(root, TemplateSyntax::Vue));
     }
 }
 

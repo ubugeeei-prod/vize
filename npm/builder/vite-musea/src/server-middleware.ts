@@ -45,16 +45,24 @@ function toViteFsPath(filePath: string): string {
   return encodeURI(`/@fs${filePath.split(path.sep).join("/")}`);
 }
 
+/**
+ * The middleware serves the packed gallery's assets under its own path, so
+ * Vite must neither pre-transform them nor join them onto its `base`: a host
+ * such as Nuxt serves Vite under `/_nuxt/`, where a rewritten stylesheet link
+ * names nothing.
+ */
 export function ignorePackedGalleryAssetTransforms(html: string, basePath: string): string {
   const assetPrefix = `${basePath.replace(/\/+$/, "")}/assets/`;
 
-  return html.replace(/<script\b[^>]*>/giu, (tag) => {
-    const type = /\btype\s*=\s*(["'])module\1/iu.exec(tag);
-    const src = /\bsrc\s*=\s*(["'])([^"']+)\1/iu.exec(tag);
-    if (!type || !src || !src[2].startsWith(assetPrefix) || /\bvite-ignore\b/iu.test(tag)) {
-      return tag;
-    }
-    return tag.replace(/^<script\b/iu, "<script vite-ignore");
+  return html.replace(/<(script|link)\b[^>]*>/giu, (tag, name: string) => {
+    if (/\bvite-ignore\b/iu.test(tag)) return tag;
+    const isScript = name.toLowerCase() === "script";
+    if (isScript && !/\btype\s*=\s*(["'])module\1/iu.test(tag)) return tag;
+    const url = (
+      isScript ? /\bsrc\s*=\s*(["'])([^"']+)\1/iu : /\bhref\s*=\s*(["'])([^"']+)\1/iu
+    ).exec(tag)?.[2];
+    if (!url?.startsWith(assetPrefix)) return tag;
+    return `<${name} vite-ignore${tag.slice(name.length + 1)}`;
   });
 }
 

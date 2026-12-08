@@ -1,0 +1,30 @@
+<template>
+  <p class="title">Scoped</p>
+</template>
+
+<style scoped>
+@font-face {
+  font-family: "Brand";
+  src: url("brand.woff2") format("woff2");
+  font-display: swap
+}
+
+@property --angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@layer components {
+  @media (min-width: 640px) {
+    .title { font-size: 2rem; }
+  }
+  .title { font-family: "Brand"; }
+  .title:hover { color: red; }
+}
+
+@media print {
+  @page { margin: 1in }
+  .title { color: black; }
+}
+</style>

@@ -123,6 +123,16 @@ impl CallHierarchyService {
             Self::map_canonical_item_range(ctx, document, &item.uri, item.selection_range)?;
         let range = Self::map_canonical_item_range(ctx, document, &item.uri, item.range)
             .filter(|range| range.uri == selection.uri)
+            .or_else(|| {
+                corsa_support::map_canonical_declaration_location(
+                    ctx,
+                    document,
+                    &item.uri,
+                    item.range,
+                    item.selection_range,
+                )
+                .filter(|range| range.uri == selection.uri)
+            })
             .unwrap_or_else(|| selection.clone());
         if let Some(raw_item) = raw_item {
             let source = if selection.uri == *ctx.uri {

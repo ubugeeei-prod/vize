@@ -15,8 +15,14 @@ import {
   symlinkVueTypes,
 } from "../../_helpers/realworld-typecheck.ts";
 import { assertSnapshot } from "../../_helpers/snapshot.ts";
+import {
+  readSnapshotSuccessor,
+  retainSnapshotObservation,
+} from "../../_helpers/check-snapshot-successors.ts";
 
 const SNAPSHOT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "__snapshots__");
+const snapshotRepoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const currentSnapshot = readSnapshotSuccessor(snapshotRepoRoot, "vue2-elm-js-mixin", null);
 const APP_PATH = "src/App.vue";
 const CLEAN_IMPORT = "\timport svgIcon from './components/common/svg';\n";
 const BROKEN_IMPORT = `${CLEAN_IMPORT}\tconst vizeLegacyProbe = missingVizeLegacyProbe;\n`;
@@ -46,6 +52,13 @@ async function verifyVue2ElmSnapshot(): Promise<void> {
 
       const first = runVizeCheck(fixture.workspaceDir, corsaPath, ["src/**/*.vue"]);
       const second = runVizeCheck(fixture.workspaceDir, corsaPath, ["src/**/*.vue"]);
+      retainSnapshotObservation(snapshotRepoRoot, "vue2-elm-js-mixin", {
+        first,
+        second,
+        cwd: fixture.workspaceDir,
+        corsaPath,
+        argv: ["src/**/*.vue"],
+      });
 
       assert.equal(first.status, 1, first.stderr || first.stdout);
       assert.equal(first.stderr, "");
@@ -67,11 +80,11 @@ async function verifyVue2ElmSnapshot(): Promise<void> {
       assert.ok(first.report.errorCount > 0, "the legacy surface is intentionally not clean");
       assertDiagnosticsStayInAuthoredBlocks(fixture.workspaceDir, first.report.files);
 
-      // Keep all historical packets frozen. The JS-mixin successor removes only
-      // the real inherited getImgPath method's false positive (#11780).
+      // Preserve the JS-mixin predecessor; the reviewed complete successor
+      // retains every other diagnostic and the original typo/repair controls.
       assertSnapshot(
         SNAPSHOT_DIR,
-        "vue2-elm-js-mixin-check",
+        currentSnapshot.snapshotName,
         `${JSON.stringify(omitProgramEvidence(first.report), null, 2)}\n`,
       );
     },

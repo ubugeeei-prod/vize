@@ -60,6 +60,7 @@ function releasePackageNames(): string[] | null {
     "npm/fresco-native",
     "npm/wasm",
     ...(nonEmptyEnv("RELEASE_JS_PACKAGES") ?? "").split(" "),
+    ...(nonEmptyEnv("RELEASE_LOCALE_PACKAGES") ?? "").split(" "),
   ].filter((value) => value !== "");
   const names = [native.name, ...Object.keys(optional)];
   for (const dir of dirs) {

@@ -83,7 +83,7 @@ test("renders menu-button ARIA, deterministic ids, and pointer-opened content", 
 
 test("selecting an item emits a preventable select, closes the tree, and returns focus", async () => {
   const log: string[] = [];
-  const handle = mountMenu(MenuFixture, { props: { log } });
+  const handle = mountMenu(MenuFixture, { props: { onLog: (entry: string) => log.push(entry) } });
   trigger().focus();
   await press("Enter");
   assert.equal(focusedText(), "New file");
@@ -94,7 +94,9 @@ test("selecting an item emits a preventable select, closes the tree, and returns
   handle.unmount();
 
   const kept: string[] = [];
-  const prevented = mountMenu(MenuFixture, { props: { log: kept, preventSelect: true } });
+  const prevented = mountMenu(MenuFixture, {
+    props: { onLog: (entry: string) => kept.push(entry), preventSelect: true },
+  });
   await mouseClick(trigger());
   await mouseClick(item("Open"));
   assert.deepEqual(kept, ["open:true", "select:open"]);
@@ -104,7 +106,7 @@ test("selecting an item emits a preventable select, closes the tree, and returns
 
 test("disabled items stay focusable, announce aria-disabled, and never select", async () => {
   const log: string[] = [];
-  const handle = mountMenu(MenuFixture, { props: { log } });
+  const handle = mountMenu(MenuFixture, { props: { onLog: (entry: string) => log.push(entry) } });
   trigger().focus();
   await press("ArrowDown");
   await press("ArrowDown");
@@ -123,7 +125,7 @@ test("disabled items stay focusable, announce aria-disabled, and never select", 
 
 test("checkbox items toggle aria-checked, indicators, and honor closeOnSelect", async () => {
   const log: string[] = [];
-  const handle = mountMenu(MenuFixture, { props: { log } });
+  const handle = mountMenu(MenuFixture, { props: { onLog: (entry: string) => log.push(entry) } });
   await mouseClick(trigger());
   const checkbox = item("Show hidden");
   const indicator = checkbox.querySelector('[data-vize-ui="menu-item-indicator"]');
@@ -223,7 +225,7 @@ test("controlled open emits requests without opening until the parent accepts", 
 
 test("outside pointer-down closes without stealing focus; Escape closes and returns focus", async () => {
   const log: string[] = [];
-  const handle = mountMenu(MenuFixture, { props: { log } });
+  const handle = mountMenu(MenuFixture, { props: { onLog: (entry: string) => log.push(entry) } });
   await mouseClick(trigger());
   const outside = one('[data-testid="after"]');
   pointer(document.body, "pointerdown");

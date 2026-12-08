@@ -10,6 +10,7 @@ import { validateLocalResolveSourceSession } from "./lsp-source-sessions.ts";
 import { validateFirstFileWorkspaceSession } from "./lsp-first-file-workspace.ts";
 import { validateAdmittedLinkedSession } from "./lsp-admitted-linked-editing.ts";
 import { validatePendingVirtualSourceSession } from "./lsp-pending-virtual-source.ts";
+import { JSX_STYLE_OPT_OUT_IDS, loadJsxStyleOptOut } from "./lsp-jsx-style-opt-out.ts";
 import { validateNativeCapacitySourceSession } from "./lsp-native-capacity-session.ts";
 import {
   modelBindingSourceUnitDialectInputs,
@@ -150,6 +151,8 @@ export function loadLspManifest(manifestPath: string): LoadedLspManifest {
                   : validateLocalResolveSourceSession;
       validate(data, new Map(files.map((file) => [file.runtimePath, file.bytes])), expected);
       requests = [];
+    } else if (JSX_STYLE_OPT_OUT_IDS.has(data.id)) {
+      requests = loadJsxStyleOptOut(data, files, expected);
     } else if (data.id === VERSIONED_TEMPLATE_SUPPRESSION_ID) {
       requests = loadVersionedTemplateSuppression(packRoot, data, files, expected);
     } else if (data.id === VERSIONED_AUTO_IMPORT_ID) {
@@ -168,6 +171,18 @@ export function loadLspManifest(manifestPath: string): LoadedLspManifest {
       requests = loadBindingOccurrences(packRoot, data, expected);
     } else if (data.id === "lsp/fix-history/document-link-module-resolution-original") {
       requests = loadModuleResolutionLinks(data, expected);
+    } else if (data.method.startsWith("$/")) {
+      assert(Array.isArray(expected) && expected.length > 0, "complete protocol errors required");
+      requests = (expected as LspFixture["requests"]).map((request) => {
+        assert((request.method ?? data.method).startsWith("$/"));
+        assert.deepEqual(
+          Object.keys(request).sort(),
+          request.method === undefined ? ["error", "params"] : ["error", "method", "params"],
+        );
+        assert(request.params !== null && typeof request.params === "object");
+        assert.deepEqual(request.error, { code: -32601, message: "Method not found" });
+        return request;
+      });
     } else if (data.method === "workspace/symbol") {
       assert(Array.isArray(expected) && expected.length === 2);
       requests = expected.map((value: unknown) => {

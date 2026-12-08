@@ -19,6 +19,11 @@ pub(super) fn emit(
             .generic_parameters
             .map_or(alias_parameters, |plan| plan.alias_declaration.as_str()),
     );
+    // A bare `generic` (and so `<script setup vapor>`) declares no type
+    // parameters. `Component` checks a function's context against Vue's
+    // index-signature slots, which lack the keys of required `defineSlots`
+    // slots, so give its context the same attrs-only fallback.
+    let bare_generic = authored_parameters.trim().is_empty();
     let authored_parameters = generic_suffix(authored_parameters);
     let arguments = generic_suffix(names);
     let (emits_name, slots_name, exposed_name) = (
@@ -60,7 +65,8 @@ pub(super) fn emit(
             role: SignatureRole::Component,
             parameters: &authored_parameters,
             arguments: &arguments,
-            vue_component_context: aliases.has_emits_for_props && aliases.slots_is_generic,
+            vue_component_context: bare_generic
+                || aliases.has_emits_for_props && aliases.slots_is_generic,
         }
     );
     // Template-ref probing repeats the authored props only to instantiate this

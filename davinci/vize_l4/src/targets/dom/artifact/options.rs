@@ -111,11 +111,25 @@ impl BindingKind {
     }
 }
 
+/// The order the binding vectors are kept in: length first, then bytes.
+///
+/// Only the lookups read this order, so it need not be lexicographic. Most
+/// probes then end on one integer compare, and only same-length names reach
+/// `memcmp` (a libc call per probe on every platform). The aliases stay
+/// lexicographic: the alias rewrite applies them in that order.
+#[inline]
+pub(super) fn name_order(entry: &str, name: &str) -> core::cmp::Ordering {
+    entry
+        .len()
+        .cmp(&name.len())
+        .then_with(|| entry.as_bytes().cmp(name.as_bytes()))
+}
+
 /// The shipped lane's `BindingMetadata`: names the script analysis
 /// resolved, with the destructured-prop aliases.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct BindingTable {
-    /// `(name, kind)` sorted by name for binary search.
+    /// `(name, kind)` in [`name_order`] for binary search.
     names: StdVec<(String, BindingKind)>,
     /// `(local, prop key)` for `const { key: local } = defineProps()`.
     aliases: StdVec<(String, String)>,
@@ -143,7 +157,7 @@ impl BindingTable {
         for (name, kind) in names {
             match table
                 .names
-                .binary_search_by(|(entry, _)| entry.as_str().cmp(name))
+                .binary_search_by(|(entry, _)| name_order(entry, name))
             {
                 Ok(index) => {
                     if let Some(entry) = table.names.get_mut(index) {
@@ -175,7 +189,7 @@ impl BindingTable {
     #[must_use]
     pub fn kind(&self, name: &str) -> Option<BindingKind> {
         self.names
-            .binary_search_by(|(entry, _)| entry.as_str().cmp(name))
+            .binary_search_by(|(entry, _)| name_order(entry, name))
             .ok()
             .and_then(|index| self.names.get(index))
             .map(|(_, value)| *value)

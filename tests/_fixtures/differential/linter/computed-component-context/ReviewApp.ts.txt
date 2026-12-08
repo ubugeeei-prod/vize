@@ -1,0 +1,3 @@
+import { createApp as mountApp } from 'vue'
+createApp({ computed: { root() { rootRead() } } }, { computed: { props() { propsRead() } } })
+mountApp({ computed: { aliased() { aliasedRead() } } }, {})

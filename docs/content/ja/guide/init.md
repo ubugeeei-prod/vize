@@ -17,19 +17,25 @@ title: プロジェクトの初期設定
 vpx vize init
 ```
 
-選べる機能は次の5つです。ビルド連携には、Vite と Nuxt の2通りがあります。
+選べる機能は次のとおりです。ビルド連携には、Vite と Nuxt の2通りがあります。
 
-| 機能              | 設定する内容                                                                  |
-| ----------------- | ----------------------------------------------------------------------------- |
-| Oxlint プラグイン | lint コマンドが読み込む設定ファイルに `oxlint-plugin-vize` を追加             |
-| Vite プラグイン   | `@vizejs/vite-plugin` を `vite.config.*` に追加                               |
-| Nuxt モジュール   | `@vizejs/nuxt` を `nuxt.config.*` に追加                                      |
-| フォーマット      | プロジェクトの設定と既定値を使い、`vize:fmt` スクリプトを追加                 |
-| 型チェック        | 既存の TypeScript 設定を使うか、なければ作成し、`vize:check` スクリプトを追加 |
-| エディター        | `.vscode/extensions.json` に推奨する拡張機能を追加                            |
+| 機能              | 設定する内容                                                                     |
+| ----------------- | -------------------------------------------------------------------------------- |
+| Oxlint プラグイン | lint コマンドが読み込む設定ファイルに `oxlint-plugin-vize` を追加                |
+| Vite プラグイン   | `@vizejs/vite-plugin` を `vite.config.*` に追加                                  |
+| Nuxt モジュール   | `@vizejs/nuxt` を `nuxt.config.*` に追加                                         |
+| フォーマット      | プロジェクトの設定と既定値を使い、`vize:fmt` スクリプトを追加                    |
+| 型チェック        | 既存の TypeScript 設定を使うか、なければ作成し、`vize:check` スクリプトを追加    |
+| エディター        | `.vscode/extensions.json` に推奨する拡張機能を追加                               |
+| Turborepo         | ルートの `turbo.json` に Vize のタスクを追加。[Turborepo](./turborepo.md) を参照 |
 
 Vite プラグインと Nuxt モジュールは、どちらも「ビルド連携」の選択肢です。
 `init` がプロジェクトを検出し、使用する連携方法を選びます。
+
+lint、型チェック、Turborepo のいずれかを選ぶと、`init` は `.vize/` が Git の管理対象外になっているかも確認します。
+型情報を使う lint と `vize check` は、このディレクトリにセッションの状態を保存するためです。
+パッケージからリポジトリのルートまでのどこかの `.gitignore` にすでに規則があれば、そのままにします。
+なければ最も近い既存の `.gitignore` に `.vize/` を追記し、`.gitignore` がひとつもなければパッケージに作成します。
 
 init は既存の設定を保ちながら編集し、専用の Vize 設定ファイルは新規作成しません。
 共通設定と、使用しているリリースでの対応状況は[設定ガイド](./configuration.md)で確認してください。
@@ -60,6 +66,24 @@ init は既存の設定を保ちながら編集し、専用の Vize 設定ファ
 | 言語                   | `tsconfig.json` または `typescript` の依存関係があれば TypeScript と判定。型チェックを選ぶと、まだない場合は `tsconfig.json` を作成します                                                       |
 | lint コマンド          | Vite+ なら `vp lint`、それ以外は `oxlint`。**この判定によって、Oxlint の設定を書き込むファイルが決まります**                                                                                    |
 | 設定済みの機能         | 既存の Vize 設定、Oxlint 設定、`lint` ブロック、プラグインの登録、依存パッケージの有無を確認します                                                                                              |
+| ワークスペース         | プロジェクトから上にたどり、`pnpm-workspace.yaml`、`workspaces` フィールド、ルートの `turbo.json` のいずれかがある最も近いディレクトリ。ワークスペース内でのみ表示されます                      |
+| Turborepo              | プロジェクトからワークスペースのルートまでにある `turbo.json` または `turbo.jsonc`。`extends` を持つパッケージ用の設定は対象外で、タスクはルートの設定に追加します                              |
+
+<span id="monorepos"></span>
+
+### モノレポでの実行
+
+`init` は Vue を使う各パッケージで実行します。ワークスペース内では、検出結果に次の2行が加わります。
+
+```console
+  workspace:       package in ../..
+  turborepo:       ../../turbo.json
+```
+
+Vue アプリを持たないワークスペースのルート（Vite や Nuxt の設定も `.vue` ファイルもない場所）で実行した場合、
+`init` はルートをアプリとして設定しません。lint、ビルド連携、フォーマット、型チェックはスキップされ、
+各 Vue パッケージで `vize init` を実行するよう案内が表示されます。Turborepo のタスク、`.gitignore` の設定、
+エディターの推奨設定は、ルートでも設定できます。単一パッケージのプロジェクトでの動作は変わりません。
 
 <span id="which-lint-file-it-writes"></span>
 
@@ -142,19 +166,20 @@ vpx vize init --yes --lint --vite --fmt --typecheck --editor
 代わりに Nuxt モジュールの選択肢を使ってください。機能のフラグは検出結果を上書きします。
 指定していない機能は検出時の選択を引き継ぐため、不要な機能は次の表の無効化用フラグで除外します。
 
-| オプション                      | 動作                                                                       |
-| ------------------------------- | -------------------------------------------------------------------------- |
-| `-y`、`--yes`                   | 対話せずに選択を承認                                                       |
-| `--lint`／`--no-lint`           | Oxlint プラグインを有効化／無効化                                          |
-| `--vite`                        | Nuxt が検出されても Vite プラグインを選択                                  |
-| `--nuxt`                        | Nuxt モジュールを選択                                                      |
-| `--bundler`／`--no-bundler`     | 自動検出された Vite または Nuxt の連携を有効化／無効化                     |
-| `--fmt`／`--no-fmt`             | `vize fmt` の設定を有効化／無効化                                          |
-| `--typecheck`／`--no-typecheck` | `vize check` の設定を有効化／無効化。まだない場合は `tsconfig.json` を作成 |
-| `--editor`／`--no-editor`       | `.vscode/extensions.json` の推奨設定を有効化／無効化                       |
-| `--dry-run`                     | 変更予定を表示し、ファイルを書き込まずに終了                               |
-| `--no-install`                  | 依存パッケージのインストールを省略。設定ファイルは書き込みます             |
-| `--package-manager <PM>`        | `pnpm`、`npm`、`yarn`、`bun`、`vp` のいずれかを使用                        |
+| オプション                      | 動作                                                                         |
+| ------------------------------- | ---------------------------------------------------------------------------- |
+| `-y`、`--yes`                   | 対話せずに選択を承認                                                         |
+| `--lint`／`--no-lint`           | Oxlint プラグインを有効化／無効化                                            |
+| `--vite`                        | Nuxt が検出されても Vite プラグインを選択                                    |
+| `--nuxt`                        | Nuxt モジュールを選択                                                        |
+| `--bundler`／`--no-bundler`     | 自動検出された Vite または Nuxt の連携を有効化／無効化                       |
+| `--fmt`／`--no-fmt`             | `vize fmt` の設定を有効化／無効化                                            |
+| `--typecheck`／`--no-typecheck` | `vize check` の設定を有効化／無効化。まだない場合は `tsconfig.json` を作成   |
+| `--editor`／`--no-editor`       | `.vscode/extensions.json` の推奨設定を有効化／無効化                         |
+| `--turbo`／`--no-turbo`         | Turborepo のタスクを有効化／無効化。`--turbo` は `turbo.json` がなければ作成 |
+| `--dry-run`                     | 変更予定を表示し、ファイルを書き込まずに終了                                 |
+| `--no-install`                  | 依存パッケージのインストールを省略。設定ファイルは書き込みます               |
+| `--package-manager <PM>`        | `pnpm`、`npm`、`yarn`、`bun`、`vp` のいずれかを使用                          |
 
 `--dry-run` は機能を選んだ後、変更予定を表示して終了します。ファイルの書き込みや
 依存パッケージのインストールは行いませんが、自動承認を指定しなければ通常どおり対話が必要です。
@@ -171,6 +196,7 @@ vpx vize init --yes --lint --vite --fmt --typecheck --editor
 [vize init] would create .vscode/extensions.json
 [vize init] would update vite.config.ts
 [vize init] would update package.json
+[vize init] would update .gitignore
 [vize init] would add scripts: vize:lint, vize:fmt, vize:fmt:fix, vize:check
 [vize init] would run: vp add -D @vizejs/vite-plugin oxlint oxlint-plugin-vize vize
 ```

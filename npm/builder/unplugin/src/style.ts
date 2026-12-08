@@ -99,8 +99,11 @@ export function generateOutput(compiled: CompiledModule, options: GenerateOutput
   let output = componentModule(compiled.code, compiled.hasScoped ? scopeId : null);
 
   if (hostCss !== "none") {
+    // One list in block order: a stylesheet's place in the cascade is its
+    // import's place in the module, CSS Module or not.
     const styleImports: string[] = [];
-    const cssModuleImports: string[] = [];
+    const cssModuleLocals: string[] = [];
+    let hasCssModule = false;
 
     for (const block of compiled.styles) {
       if (block.src) {
@@ -117,27 +120,24 @@ export function generateOutput(compiled: CompiledModule, options: GenerateOutput
           // css-loader exports class names as named exports (v7 default) or
           // on the default export, depending on its options.
           const namespace = `__vize_css_module_${block.index}__`;
-          cssModuleImports.push(
-            `import * as ${namespace} from ${JSON.stringify(styleFile)};`,
-            `const ${bindingName} = ${CSS_MODULE_LOCALS}(${namespace});`,
-          );
+          styleImports.push(`import * as ${namespace} from ${JSON.stringify(styleFile)};`);
+          cssModuleLocals.push(`const ${bindingName} = ${CSS_MODULE_LOCALS}(${namespace});`);
         } else {
-          cssModuleImports.push(`import ${bindingName} from ${JSON.stringify(styleId)};`);
+          styleImports.push(`import ${bindingName} from ${JSON.stringify(styleId)};`);
         }
+        hasCssModule = true;
       } else {
         styleImports.push(`import ${JSON.stringify(styleId)};`);
       }
     }
 
-    if (cssModuleImports.some((line) => line.includes(CSS_MODULE_LOCALS))) {
-      cssModuleImports.unshift(CSS_MODULE_LOCALS_HELPER);
-    }
-    const allImports = [...styleImports, ...cssModuleImports].join("\n");
+    if (cssModuleLocals.length > 0) cssModuleLocals.unshift(CSS_MODULE_LOCALS_HELPER);
+    const allImports = [...styleImports, ...cssModuleLocals].join("\n");
     if (allImports) {
       output = `${allImports}\n${output}`;
     }
 
-    if (cssModuleImports.length > 0) {
+    if (hasCssModule) {
       const cssModuleSetup = compiled.styles
         .filter(isCssModule)
         .map((block) => {

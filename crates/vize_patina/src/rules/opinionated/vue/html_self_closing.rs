@@ -186,6 +186,9 @@ fn check_element<'a>(
     }
 
     let (style, message) = match classify_element(element) {
+        // JSX closes every element, so `<input />` is the only spelling of a
+        // void element there: without the slash the file would not parse.
+        SelfClosingElementKind::VoidHtml if ctx.is_jsx_file() => return,
         SelfClosingElementKind::VoidHtml => {
             (options.html.void, ctx.t("vue/html-self-closing.void"))
         }

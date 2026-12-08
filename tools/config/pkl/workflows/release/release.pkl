@@ -60,9 +60,21 @@ env {
   VIZE_RELEASE_BUILD = "1"
   // JS packages built by ./.github/actions/release-build-packages.
   RELEASE_JS_PACKAGES = "npm/cli npm/create-fresco npm/builder/vite npm/linter/oxlint npm/builder/unplugin npm/fresco npm/mcp-musea npm/builder/vite-musea npm/builder/rspack npm/framework/musea-nuxt npm/framework/nuxt-lint-config npm/framework/nuxt npm/compose/core npm/compose/router npm/compose/data npm/ui npm/plugin-sdk npm/builder/babel"
+  // Opt-in locale catalogs (static JSON packages built by ./.github/actions/release-build-packages).
+  // Kept apart from RELEASE_JS_PACKAGES, whose inventory the native-smoke custody binds.
+  RELEASE_LOCALE_PACKAGES = "npm/locale/ja npm/locale/zh"
 }
 jobs {
   version = import("../../parts/release/version.pkl")
+  // Dependency-change CI can be green before a new advisory is published.
+  // Re-audit the exact stamped candidate, including npm publication resumes.
+  `dependency-audit` {
+    needs = "version"
+    `if` = "${{ needs.version.outputs.sha != '' }}"
+    uses = "./.github/workflows/11-dependency-audit.yml"
+    permissions { contents = "read" }
+    with { source = "${{ needs.version.outputs.sha }}" }
+  }
   `build-cli` = import("../../parts/release/build-cli.pkl")
   `build-native` = import("../../parts/release/build-native.pkl")
   `build-packages` = import("../../parts/release/build-packages.pkl")

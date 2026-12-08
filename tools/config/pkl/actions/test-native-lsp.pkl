@@ -34,6 +34,33 @@ runs {
       run = ci.actionScript("require-complete-source-lsp-feature-and-project-responses.sh")
     }
     new Dynamic {
+      name = "Provision the locked Rust completion runtime"
+      shell = "bash"
+      run = ci.actionScript("prepare-rust-completion-runtime.sh")
+    }
+    new Dynamic {
+      name = "Require native Rust completion origin and literal responses"
+      shell = "bash"
+      env { VIZE_TEST_REQUIRE_TSGO = "1" }
+      run = ci.actionScript("require-rust-completion-regressions.sh")
+    }
+    new Dynamic {
+      name = "Retain native Rust completion runtime and results"
+      `if` = "${{ always() }}"
+      uses = ci.uploadArtifact
+      with {
+        name = "native-rust-completions-${{ github.run_id }}-${{ github.run_attempt }}"
+        path = """
+        target/nextest/full/native-runtime-provider.json
+        ${{ runner.temp }}/native-lsp/rust-completions/
+        target/ci/vize.differential-build.json
+
+        """
+        `if-no-files-found` = "error"
+        `retention-days` = 7
+      }
+    }
+    new Dynamic {
       name = "Preserve complete original template ref type admission"
       `if` = "${{ always() }}"
       uses = ci.uploadArtifact

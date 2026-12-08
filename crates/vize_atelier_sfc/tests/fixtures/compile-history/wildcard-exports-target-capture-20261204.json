@@ -1,0 +1,69 @@
+{
+  "schema": "vize.compiler.fix-history-target-capture",
+  "version": 1,
+  "fixCommit": "88fcf50776defe1e33b58a69f4161d57cea5b0b6",
+  "caseId": "c8-wildcard-exports-types-3843",
+  "source": {
+    "source": "ad83acba388c14d9f1a95f86dab37226cecf45f1",
+    "tree": "09939fcb45ec8d4c357f0611e353f90c1e9ddbd9",
+    "driver": "19debef97d201f68c4ed6a077f231461b768ca34",
+    "lockSha256": "4a14a7573c5feff07aaf0fbb289be93f0c7b25b997762e90bdbc39fa88fac947",
+    "testSourceSha256": "7775ce3c8985a604c38ac7df88c18dc2918af79e949491d0769f7d8d58cdcd17"
+  },
+  "actions": {
+    "run": "https://github.com/ubugeeei-prod/vize/actions/runs/47357869247",
+    "job": 145127152809,
+    "artifact": 15852024004,
+    "artifactName": "compiler-wildcard-target-history",
+    "artifactBytes": 35760,
+    "artifactSha256": "0da336f9d8801ceb9759c459c4c73896dd9e011417c34be03b326986913aa24f",
+    "overallConclusion": "failure",
+    "failedStage": "clippy"
+  },
+  "toolchain": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0\nLLVM version: 23.1.5\n",
+  "executable": {
+    "original": "/home/runner/_work/vize/vize/target/ci/build/vize_atelier_sfc/d90ed1e873989bd6/out/compile_history-d90ed1e873989bd6",
+    "copied": "/home/runner/_work/_temp/compiler-wildcard-history-test",
+    "bytes": 108167832,
+    "sha256": "412e77d01224a0b57c7243f388c7b42a2f86e69172e77dcd4491388a17a8406d"
+  },
+  "commandsSha256": "e1aabbef0fe21e966110a5158ee8ca458de46f5ee4689e680980580a9e11d9ab",
+  "observations": [
+    {
+      "stdout": "first-matrix.stdout",
+      "stdoutSha256": "a7459bd00ce0cee455d4b60a5b96b41c2ef1c90d11cc4cd83a30c5d08266e6f4",
+      "stderr": "first-matrix.stderr",
+      "stderrSha256": "2fc6321a36c96ea531faeea3c39415a5cbd7cc8804ad8be389b9274a3a6b2195",
+      "status": 0
+    },
+    {
+      "stdout": "repeat-matrix.stdout",
+      "stdoutSha256": "e9b06b9157273d24b9ea2d05226f81c0ae37bdb74a2aabc5fab403481476ac72",
+      "stderr": "repeat-matrix.stderr",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": 0
+    },
+    {
+      "stdout": "unchanged-current-history.stdout",
+      "stdoutSha256": "3b055e0f1c799ff2ba0fc5810a700fbf1a2083a2517ade9117da293d96b2807b",
+      "stderr": "unchanged-current-history.stderr",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": 0
+    }
+  ],
+  "snapshots": [
+    {
+      "path": "crates/vize_atelier_sfc/tests/snapshots/compile_history__wildcard_exports_types_3843_ssr.snap",
+      "sha256": "589aeed5c25bdfbb291c0f41cd6c18853f40fdcc8db31b5aabea4996d42c41b2"
+    },
+    {
+      "path": "crates/vize_atelier_sfc/tests/snapshots/compile_history__wildcard_exports_types_3843_vapor.snap",
+      "sha256": "731d6270618af8a6c639a223c440239880f16ad44f2f6d17e89c90bb7bfb1c19"
+    }
+  ],
+  "limitations": [
+    "The capture and repeat tests passed, as did the unchanged 1810-case current-API history test. The same run subsequently failed strict test-target Clippy; this is not a passing whole-run certificate.",
+    "Only the original no-project-config wildcard type export input and public DOM/SSR/Vapor target options are covered. No native acceptance or whole compiler-history completion is claimed.",
+    "New goldens are copied from these actual observations. Later helper repairs must match them without snapshot updates."
+  ]
+}

@@ -8,6 +8,8 @@ use serde_json::json;
 use crate::support::lsp_authored_rename as authored;
 use authored::{capture, edit, expected, location, observe, project};
 
+mod implicit_default;
+
 macro_rules! source {
     ($name:literal) => {
         include_str!(concat!(

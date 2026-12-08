@@ -232,7 +232,7 @@ fn one_observer_refuses_a_second_program() {
     );
 }
 
-/// `(native keys, unclassified)` of a `<script setup lang="ts">` body.
+/// `(decoded native keys, authored unclassified)` of a setup body.
 fn runtime_keys(script: &str) -> Option<(Vec<String>, Vec<String>)> {
     let source = cstr!("<script setup lang=\"ts\">{script}</script>");
     let (content, base, facts) = observe(&source)?;
@@ -244,7 +244,17 @@ fn runtime_keys(script: &str) -> Option<(Vec<String>, Vec<String>)> {
             .collect()
     };
     Some((
-        slices(facts.runtime_prop_keys()),
+        facts
+            .runtime_prop_keys()
+            .iter()
+            .map(|span| {
+                facts
+                    .decoded_name(*span)
+                    .map(String::from)
+                    .or_else(|| slice(&content, base, *span))
+                    .unwrap_or_default()
+            })
+            .collect(),
         slices(facts.unclassified()),
     ))
 }
@@ -272,7 +282,7 @@ fn runtime_prop_keys_are_read_like_vue() {
     assert_eq!(keys("defineProps<{ i: string }>()"), Some(Vec::new()));
     assert_eq!(
         runtime_keys("defineProps({ 'a\\u0062': String, c: String })"),
-        Some((vec![text("c")], vec![text("'a\\u0062'")]))
+        Some((vec![text("ab"), text("c")], Vec::new()))
     );
 }
 
@@ -305,7 +315,13 @@ fn every_corpus_runtime_prop_key_matches_croquis() {
         let mut native: Vec<String> = facts
             .runtime_prop_keys()
             .iter()
-            .map(|span| slice(&content, base, *span).unwrap_or_default())
+            .map(|span| {
+                facts
+                    .decoded_name(*span)
+                    .map(String::from)
+                    .or_else(|| slice(&content, base, *span))
+                    .unwrap_or_default()
+            })
             .collect();
         let mut oracle: Vec<String> = parsed
             .macros

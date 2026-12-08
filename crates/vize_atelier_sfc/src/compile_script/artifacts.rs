@@ -104,12 +104,8 @@ pub(crate) fn extract_macro_artifacts(
     artifacts
 }
 
-pub(crate) fn erase_artifact_macro_statements(content: &str) -> Option<String> {
-    erase_artifact_macro_statements_traced(content, false).map(|(erased, _)| erased)
-}
-
-/// [`erase_artifact_macro_statements`] with the erased text's provenance in
-/// `content` (Davinci P3-9 source maps).
+/// Erase artifact statements while preserving their provenance in `content`
+/// (Davinci P3-9 source maps).
 pub(crate) fn erase_artifact_macro_statements_traced(
     content: &str,
     nuxt_page_meta: bool,
@@ -207,10 +203,7 @@ fn unwrap_call_expression<'a>(expr: &'a Expression<'a>) -> Option<&'a CallExpres
 }
 
 fn call_name<'a>(call: &'a CallExpression<'a>) -> Option<&'a str> {
-    match &call.callee {
-        Expression::Identifier(id) => Some(id.name.as_str()),
-        _ => None,
-    }
+    vize_l2::framework::vue::direct_callee(call).map(|id| id.name.as_str())
 }
 
 fn argument_source(arg: &Argument<'_>, source: &str) -> String {

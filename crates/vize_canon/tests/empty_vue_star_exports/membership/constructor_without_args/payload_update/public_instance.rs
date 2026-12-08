@@ -195,9 +195,8 @@ fn authenticate(bodies: &[String], update: &Value) {
         .iter()
         .chain(std::iter::once(&update["packageManifest"]))
     {
-        let path = support::relative(record["path"].as_str().unwrap());
-        let body = fs::read_to_string(support::repository().join(path)).unwrap();
         let path = record["path"].as_str().unwrap();
+        let body = fs::read_to_string(support::dependency_owner(path)).unwrap();
         let body = super::forwarded_slot_exports::source_before(path, body);
         let current = super::public_base_keys::source_before(path, body);
         image(&current, record);

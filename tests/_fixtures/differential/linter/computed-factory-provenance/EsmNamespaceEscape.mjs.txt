@@ -1,0 +1,3 @@
+import * as Vue from 'vue';
+readNamespace(Vue);
+export default Vue.defineComponent({ computed: { count() { readCount() } } });

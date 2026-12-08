@@ -21,14 +21,21 @@ export function stageSourceNativeEntrypoint(root: string, fixture: string, artif
   const sourceEntry = fs.realpathSync(path.join(source, "index.js"));
   assert.notEqual(installedEntry, sourceEntry, "the fixture must own its published entrypoint");
   const installed = path.dirname(installedEntry);
-  const loaders = ["native-binding.js", "native-binding-identity.js", "native-targets.js"];
+  const loaders = [
+    "native-binding.js",
+    "native-binding-identity.js",
+    "native-targets.js",
+    "locale-catalogs.js",
+  ].filter((name) => fs.existsSync(path.join(source, name)));
   // A loader the source changed since the fixture's pinned release is paired
   // from source as well, so the source binary never runs behind a mix of
   // published and source loaders. Unchanged loaders keep their published bytes.
+  // A loader newer than the pinned release has no published bytes to restore.
   const pairedLoaders = loaders.flatMap((name) => {
-    const published = fs.readFileSync(path.join(installed, name));
+    const installedLoader = path.join(installed, name);
+    const published = fs.existsSync(installedLoader) ? fs.readFileSync(installedLoader) : null;
     const sourceLoader = fs.readFileSync(path.join(source, name));
-    return published.equals(sourceLoader) ? [] : [{ name, published, source: sourceLoader }];
+    return published?.equals(sourceLoader) ? [] : [{ name, published, source: sourceLoader }];
   });
   const loaderHashes = Object.fromEntries(
     loaders.map((name) => [name, hash(fs.readFileSync(path.join(source, name)))]),
@@ -39,12 +46,15 @@ export function stageSourceNativeEntrypoint(root: string, fixture: string, artif
   fs.writeFileSync(path.join(artifacts, "source-native-index.js"), current, { flag: "wx" });
   for (const loader of pairedLoaders) {
     const published = path.join(artifacts, `published-${loader.name}`);
-    fs.writeFileSync(published, loader.published, { flag: "wx" });
+    if (loader.published) fs.writeFileSync(published, loader.published, { flag: "wx" });
     fs.writeFileSync(path.join(artifacts, `source-${loader.name}`), loader.source, { flag: "wx" });
   }
   const restoreLoaders = () => {
-    for (const loader of pairedLoaders)
-      fs.writeFileSync(path.join(installed, loader.name), loader.published);
+    for (const loader of pairedLoaders) {
+      const target = path.join(installed, loader.name);
+      if (loader.published) fs.writeFileSync(target, loader.published);
+      else fs.rmSync(target, { force: true });
+    }
   };
   const verify = () => {
     assert.deepEqual(fs.readFileSync(installedEntry), current, "source entrypoint changed");

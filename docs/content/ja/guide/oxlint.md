@@ -219,7 +219,7 @@ Oxlint のバージョンを固定している場合は、新しいバージョ�
 }
 ```
 
-- `locale` は診断の言語を指定します。
+- `locale` は診断の言語を指定します。`"ja"` と `"zh"` には、プロジェクトに `@vizejs/locale-ja` または `@vizejs/locale-zh` が必要です。ないときはプラグインが警告を 1 回表示し、英語で報告します。
 - `preset` には `"general-recommended"`/`"happy-path"`、`"essential"`、`"ecosystem"`、`"incremental"`、
   `"opinionated"`、`"nuxt"`、`"all"` を指定できます。
 - 実行時の `preset` がない場合、明示的に設定したルールだけを `"incremental"` として実行します。

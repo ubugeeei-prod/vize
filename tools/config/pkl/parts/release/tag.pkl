@@ -3,6 +3,7 @@ import "../../../../ci/lib/Actions.pkl" as ci
 name = "Tag the release"
 needs = new Listing {
   "version"
+  "dependency-audit"
   "smoke"
   "smoke-glibc-floor"
   "smoke-editor-artifacts"

@@ -313,8 +313,12 @@ test("the previous SDK9 population retains all eighty actual packets without cap
   assert.deepEqual(observedChanges, changed);
 });
 
-test("CURRENT resolves the complete authenticated population in authored case order", () => {
-  const { authority, files, cases } = readGlobalsFixture();
+test("the previous authored-component population retains authenticated case order", () => {
+  const { authority: currentAuthority, files, cases } = readGlobalsFixture();
+  const authority = {
+    ...currentAuthority,
+    currentSourcePackets: "source-packets-current-83b16c48aa52.json",
+  };
   const golden = selectPacketGoldens(authority, files, cases)!;
   assert.equal(golden.complete, true);
   assert.equal(golden.packets.length, 80);

@@ -4,6 +4,10 @@ name = "Full qualification"
 on {
   workflow_call {
     inputs {
+      `enforce-v1-complete` {
+        type = "boolean"
+        ["default"] = true
+      }
       `compare-rust-test-profile` {
         type = "boolean"
         ["default"] = false

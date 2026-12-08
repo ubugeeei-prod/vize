@@ -7,6 +7,7 @@
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
+use vize_carton::i18n::{Locale, install_catalog};
 
 use serde::Deserialize;
 use serde_json::Value;
@@ -63,6 +64,26 @@ struct Case {
 }
 
 fn ledger() -> Corpus {
+    // The corpus asserts Japanese output. Shipped bindings load that catalog
+    // from @vizejs/locale-ja at runtime; these tests install the source copy.
+    for (locale, catalog) in [
+        (
+            Locale::Ja,
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../vize_carton/src/i18n/ja.json"
+            )),
+        ),
+        (
+            Locale::Zh,
+            include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../vize_carton/src/i18n/zh.json"
+            )),
+        ),
+    ] {
+        install_catalog(locale, catalog);
+    }
     serde_json::from_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../tests/_fixtures/differential/lint/oxlint-original-html-operation-7903/cases.json"

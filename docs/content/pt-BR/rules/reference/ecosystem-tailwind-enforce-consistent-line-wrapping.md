@@ -46,6 +46,9 @@ export default defineConfig({}).withVue({
     "preset": "incremental",
     "rules": {
       "ecosystem/tailwind-enforce-consistent-line-wrapping": "warn"
+    },
+    "tailwind": {
+      "entry": "./src/app.css"
     }
   },
 });

@@ -107,6 +107,38 @@ function originalNativeBinding(text: string): string {
     .replace(attemptedTargetsLoop, "  for (const target of nativeTargets(loadErrors)) {\n");
 }
 
+// Opt-in locale catalogs: two registration exports in their generated
+// positions and the trailing wrapper that loads a requested catalog package.
+const localeExports: [string, string, string][] = [
+  [
+    "module.exports.isBuiltinViteDefine = nativeBinding.isBuiltinViteDefine;\n",
+    "module.exports.isLocaleRegistered = nativeBinding.isLocaleRegistered;\n",
+    "module.exports.isSfcImportableAssetUrl = nativeBinding.isSfcImportableAssetUrl;\n",
+  ],
+  [
+    "module.exports.printCssAst = nativeBinding.printCssAst;\n",
+    "module.exports.registerLocale = nativeBinding.registerLocale;\n",
+    "module.exports.registerPluginPlan = nativeBinding.registerPluginPlan;\n",
+  ],
+];
+const localeWrapper = '\nrequire("./locale-catalogs").wrapLocaleCalls(nativeBinding);\n';
+
+/** `text` without the locale-catalog additions, each checked in place first. */
+function withoutLocaleCatalogs(text: string): string {
+  if (!text.includes(localeWrapper)) return text;
+  assert.ok(text.endsWith(localeWrapper), "locale catalog wrapper closes the facade");
+  let stripped = text.slice(0, -localeWrapper.length);
+  for (const [before, added, after] of localeExports) {
+    assert.equal(
+      stripped.split(before + added + after).length,
+      2,
+      "locale catalog exports retain their canonical initialization position",
+    );
+    stripped = stripped.replace(added, "");
+  }
+  return stripped;
+}
+
 /** Keep the original authenticated loader law through the exact public additions. */
 export function originalNativeLoaderModule(name: string, body: Buffer): Buffer {
   const reference = nativeLoaderProgram.modules.find((module) => module.name === name);
@@ -119,8 +151,8 @@ export function originalNativeLoaderModule(name: string, body: Buffer): Buffer {
     return original;
   }
   assert.equal(name, "index.js", "only the public project API facade changed");
-  const text = body.toString("utf8");
-  assert.deepEqual(Buffer.from(text), body);
+  assert.deepEqual(Buffer.from(body.toString("utf8")), body);
+  const text = withoutLocaleCatalogs(body.toString("utf8"));
   assert.equal(
     text.split(
       'const nativeBinding = require("./native-binding");\n\n' +

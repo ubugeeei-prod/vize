@@ -234,8 +234,10 @@ export function generateOutputWithMap(
   if (useStyleImports) {
     // --- Delegated style handling ---
     // Emit virtual style imports for all blocks so Vite handles them uniformly.
+    // One list in block order: a stylesheet's place in the cascade is its
+    // import's place in the module, CSS Module or not.
     const styleImports: string[] = [];
-    const cssModuleImports: string[] = [];
+    let hasCssModule = false;
     const customElementStyleBindings: string[] = [];
 
     for (const block of compiled.styles!) {
@@ -269,7 +271,8 @@ export function generateOutputWithMap(
         const bindingName = typeof block.module === "string" ? block.module : "$style";
         params.set("module", typeof block.module === "string" ? block.module : "");
         const importUrl = createStyleImportUrl(filePath, params, root, isProduction, block);
-        cssModuleImports.push(`import ${bindingName} from ${JSON.stringify(importUrl)};`);
+        styleImports.push(`import ${bindingName} from ${JSON.stringify(importUrl)};`);
+        hasCssModule = true;
       } else {
         // Side-effect import: Vite will inject the CSS
         const importUrl = createStyleImportUrl(filePath, params, root, isProduction, block);
@@ -280,7 +283,7 @@ export function generateOutputWithMap(
     // Keep component/user imports before the SFC's own styles. This matches
     // plugin-vue's cascade order, so parent classes passed to child roots can
     // override child component defaults.
-    const allImports = [...styleImports, ...cssModuleImports].join("\n");
+    const allImports = styleImports.join("\n");
     if (allImports) {
       emitted.edit(insertAfterStaticImports(emitted.code, allImports));
     }
@@ -292,7 +295,7 @@ export function generateOutputWithMap(
       emitted.edit(
         `${emitted.code}\n_sfc_main.styles = [${customElementStyleBindings.join(", ")}];`,
       );
-    } else if (exportsSfcMain && cssModuleImports.length > 0) {
+    } else if (exportsSfcMain && hasCssModule) {
       // Extract binding names from the CSS module imports
       const moduleBindings: { name: string; bindingName: string }[] = [];
       for (const block of compiled.styles!) {

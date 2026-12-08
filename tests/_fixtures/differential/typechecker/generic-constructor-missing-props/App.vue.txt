@@ -1,0 +1,38 @@
+<script setup lang="ts">
+import Child from "./Child.vue";
+type Zero = new () => { $props: {}; $emit: (event: 'other', value: number) => void };
+type Generic = new <T>(props: { value: T }) => {
+  $props: typeof props;
+  $emit: (event: 'fooBar', value: T) => void;
+};
+declare const Over: Zero & Generic;
+declare const Lone: Generic;
+declare const Literal: new <T extends string | number>(props: { value: T }) => {
+  $props: typeof props;
+  $emit: (event: 'fooBar', value: T) => void;
+};
+declare const Pair: new <T>(props: { value: T; other: T }) => { $props: typeof props };
+declare const Plain: new (props: { value: string }) => { $props: typeof props };
+function takeString(value: string) { return value; }
+declare const visible: boolean;
+const rows = ["a", "b"];
+</script>
+<template>
+  <Over @fooBar="takeString($event)" />
+  <Over />
+  <Lone />
+  <Lone @fooBar="takeString($event)" />
+  <Literal @foo-bar="takeString($event)" />
+  <Plain />
+  <Child />
+  <Child @pick="takeString($event)" />
+  <Over value="text" />
+  <Pair value="text" />
+  <Pair value="text" :other="1" />
+  <Pair value="text" other="x" />
+  <Pair v-if="visible" :value="1" />
+  <Pair v-for="row in rows" :key="row" :value="row" :other="2" />
+  <Pair :value="1" :other="2" @click="() => {}" />
+  <Plain :value="1" />
+  <Lone :value="'one'" @fooBar="takeString($event)" />
+</template>

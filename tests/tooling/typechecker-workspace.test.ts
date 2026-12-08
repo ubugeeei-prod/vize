@@ -22,6 +22,7 @@ import {
 } from "../differential/typechecker-workspace.ts";
 import { normalizeWorkspaceInventory } from "../../tools/support/compat/github/rust-workspace-inventory.ts";
 import { dialectReadiness } from "./support/typechecker-dialect-readiness.ts";
+import { checkBinaryLayouts } from "./support/typechecker-workspace-binary-layouts.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const execution = { runId: 53, runAttempt: 2 };
@@ -95,7 +96,7 @@ function controlled(t: { after: (callback: () => void) => void }) {
   };
   for (const [file, value] of Object.entries(sourceFiles)) write(file, value);
   const git = (...args: string[]) =>
-    execFileSync("git", args, {
+    execFileSync("git", ["-c", "gc.auto=0", ...args], {
       cwd: repoRoot,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "pipe"],
@@ -189,7 +190,7 @@ function controlled(t: { after: (callback: () => void) => void }) {
       nextestVersion: "0.9.146",
       environment,
     });
-  const complete = () => {
+  const complete = (capturedBinary = binary) => {
     const receipt = fs.readFileSync(path.join(resultDir, "typechecker-workspace-receipt.json"));
     const captures = Object.entries(TYPECHECKER_TESTS).map(([pack, name]) => {
       const fixtures = loaded.cases.filter((item) => item.pack === pack);
@@ -201,8 +202,8 @@ function controlled(t: { after: (callback: () => void) => void }) {
         test: name,
         fixturePackSha256: fixtures[0].packReference.sha256,
         workspaceReceiptSha256: sha256(receipt),
-        binaryPath: binary,
-        binarySha256: sha256(fs.readFileSync(binary)),
+        binaryPath: capturedBinary,
+        binarySha256: sha256(fs.readFileSync(capturedBinary)),
         missingFields: ["end", "relatedInformation", "raw backend diagnostics"],
         matchedContract: "batch-start-diagnostics-v1",
         unbaselinedFields: ["diagnostics[].blockType", "exitCode", "success"],
@@ -299,6 +300,7 @@ function controlled(t: { after: (callback: () => void) => void }) {
   };
 }
 type Fixture = ReturnType<typeof controlled>;
+checkBinaryLayouts(controlled);
 const artifact = (f: Fixture, name: string) => path.join(f.resultDir, name);
 void test("workspace producer/consumer bind physical bytes, all registered bodies, complete JUnit and raw TS40 without native credit", (t) => {
   const f = controlled(t);

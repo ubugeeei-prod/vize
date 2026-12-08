@@ -5,9 +5,10 @@ interpreter = "bash"
 commands {
   #"""
   read -ra js <<< "$RELEASE_JS_PACKAGES"
+  read -ra locales <<< "$RELEASE_LOCALE_PACKAGES"
   platforms=(npm/native/npm)
   native=(npm/native)
-  dependents=(npm/fresco-native npm/wasm "${js[@]}")
+  dependents=(npm/fresco-native npm/wasm "${js[@]}" "${locales[@]}")
   node tools/support/release/publish_npm_package_dirs/main.ts "${platforms[@]}" --concurrency 8 --provenance
   node tools/support/release/publish_npm_package_dirs/main.ts "${native[@]}" --concurrency 1 --provenance
   node tools/support/release/publish_npm_package_dirs/main.ts "${dependents[@]}" --concurrency 16 --provenance --no-wait

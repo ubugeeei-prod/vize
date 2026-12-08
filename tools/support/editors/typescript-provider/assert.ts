@@ -7,6 +7,7 @@ import {
   checkBuildReceipt,
   compareNames,
   digest,
+  nativeImageLimit,
   providerFiles,
   providerPrefix,
   providerSchema,
@@ -17,7 +18,7 @@ import {
   type ProviderReceipt,
 } from "./artifacts.ts";
 
-export const zipBytes = (vsix: string, name: string, maximum = 100_000_000): Buffer =>
+export const zipBytes = (vsix: string, name: string, maximum = nativeImageLimit): Buffer =>
   execFileSync(
     "unzip",
     [

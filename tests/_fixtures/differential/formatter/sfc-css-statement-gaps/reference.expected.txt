@@ -1,0 +1,24 @@
+<template>
+  <button class="btn">Save</button>
+</template>
+
+<style scoped>
+@tailwind base;
+@tailwind components;
+
+@tailwind utilities;
+.btn {
+  @apply px-4 py-2 rounded;
+  color: var(--btn-fg);
+}
+.card {
+  color: red;
+  @apply shadow;
+
+  margin: 0;
+  &:hover {
+    @apply underline;
+    color: blue;
+  }
+}
+</style>

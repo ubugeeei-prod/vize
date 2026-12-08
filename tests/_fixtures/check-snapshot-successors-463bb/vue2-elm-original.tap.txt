@@ -1,0 +1,58 @@
+✖ vue2-elm vize check surface over the pinned Vue 2 app stays exact (1056.867636ms)
+✔ vue2-elm accepts the defined JS mixin method and rejects a misspelled call (745.884743ms)
+✔ vue2-elm detects and repairs an exact authored JavaScript type error (880.722183ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2734.321922
+
+✖ failing tests:
+
+test at tests/snapshots/check/.mapper-observe-vue2-elm.ts:83:1
+✖ vue2-elm vize check surface over the pinned Vue 2 app stays exact (1056.867636ms)
+  Error: Snapshot mismatch: /home/runner/_work/vize/vize/tests/snapshots/check/__snapshots__/vue2-elm-js-mixin-check.snap
+  Complete actual result: /home/runner/_work/vize/vize/tests/snapshots/check/__snapshots__/vue2-elm-js-mixin-check.snap.actual
+  Run with UPDATE_SNAPSHOTS=1 to update.
+  
+    Line 9:
+      -       "diagnostics": [
+      +       "diagnostics": []
+    Line 10:
+      -         "error:28:22 [TS2339] Property '$emit' does not exist on type '$This'."
+      +     },
+    Line 11:
+      -       ]
+      +     {
+    Line 12:
+      -     },
+      +       "file": "src/components/common/buyCart.vue",
+    Line 13:
+      -     {
+      +       "diagnostics": [
+    Line 14:
+      -       "file": "src/components/common/buyCart.vue",
+      +         "error:35:42 [TS2307] Cannot find module 'vuex' or its corresponding type declarations.",
+    Line 15:
+      -       "diagnostics": [
+      +         "error:53:46 [TS2339] Property 'cartList' does not exist on type '$This'.",
+    Line 16:
+      -         "error:35:42 [TS2307] Cannot find module 'vuex' or its corresponding type declarations.",
+      +         "error:62:37 [TS2339] Property 'num' does not exist on type 'unknown'.",
+    Line 17:
+      -         "error:53:46 [TS2339] Property 'cartList' does not exist on type '$This'.",
+      +         "error:78:26 [TS2339] Property 'REDUCE_CART' does not exist on type '$This'.",
+    Line 18:
+      -         "error:62:37 [TS2339] Property 'num' does not exist on type 'unknown'.",
+      +         "error:83:22 [TS2551] Property 'ADD_CART' does not exist on type '$This'. Did you mean 'addToCart'?"
+      at assertSnapshot (file:///home/runner/_work/vize/vize/tests/_helpers/snapshot.ts:44:11)
+      at file:///home/runner/_work/vize/vize/tests/snapshots/check/.mapper-observe-vue2-elm.ts:74:7
+      at withPinnedFixtureWorkspace (file:///home/runner/_work/vize/vize/tests/_helpers/realworld-patch.ts:104:18)
+      at TestContext.verifyVue2ElmSnapshot (file:///home/runner/_work/vize/vize/tests/snapshots/check/.mapper-observe-vue2-elm.ts:43:9)
+      at Test.runInAsyncScope (node:async_hooks:228:14)
+      at Test.run (node:internal/test_runner/test:1118:25)
+      at Test.start (node:internal/test_runner/test:1015:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)

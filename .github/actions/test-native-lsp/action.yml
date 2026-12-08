@@ -26,6 +26,25 @@ runs:
         VIZE_EDITOR_CONFIG_CAPTURE: ${{ runner.temp }}/native-lsp/editor-config
         VIZE_PRIVATE_IMPORT_CAPTURE: ${{ runner.temp }}/native-lsp/private-imports
       run: . "$GITHUB_ACTION_PATH/scripts/require-complete-source-lsp-feature-and-project-responses.sh"
+    - name: Provision the locked Rust completion runtime
+      shell: bash
+      run: . "$GITHUB_ACTION_PATH/scripts/prepare-rust-completion-runtime.sh"
+    - name: Require native Rust completion origin and literal responses
+      shell: bash
+      env:
+        VIZE_TEST_REQUIRE_TSGO: "1"
+      run: . "$GITHUB_ACTION_PATH/scripts/require-rust-completion-regressions.sh"
+    - name: Retain native Rust completion runtime and results
+      if: ${{ always() }}
+      uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      with:
+        name: native-rust-completions-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |
+          target/nextest/full/native-runtime-provider.json
+          ${{ runner.temp }}/native-lsp/rust-completions/
+          target/ci/vize.differential-build.json
+        if-no-files-found: error
+        retention-days: 7
     - name: Preserve complete original template ref type admission
       if: ${{ always() }}
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

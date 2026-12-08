@@ -6,6 +6,9 @@ use super::ignores::FmtIgnoreSet;
 use super::patterns::{is_format_target, is_unimplemented_document};
 
 const NODE_MODULES_DIR: &str = "node_modules";
+/// Tool state a walk never descends into: Vize's `.vize/` sessions and
+/// Turborepo's `.turbo/` logs. A walk rooted inside one still formats it.
+const TOOL_STATE_DIRS: [&str; 2] = [".vize", ".turbo"];
 
 pub(crate) fn collect_files(
     patterns: &[impl AsRef<str>],
@@ -112,6 +115,7 @@ fn collect_walked_files(walk: &Walk, ignore_set: Option<&FmtIgnoreSet>, files: &
         .filter_entry(|entry| {
             !vize_carton::path::is_git_metadata_path(entry.path())
                 && !is_dependency_path(entry.path())
+                && !(entry.depth() > 0 && is_tool_state_dir(entry))
         })
         .build();
 
@@ -224,6 +228,13 @@ fn contains_glob_char(pattern: &str) -> bool {
 fn is_dependency_path(path: &Path) -> bool {
     path.components()
         .any(|component| component.as_os_str() == NODE_MODULES_DIR)
+}
+
+fn is_tool_state_dir(entry: &ignore::DirEntry) -> bool {
+    entry.file_type().is_some_and(|kind| kind.is_dir())
+        && TOOL_STATE_DIRS
+            .iter()
+            .any(|name| entry.file_name() == *name)
 }
 
 #[inline]

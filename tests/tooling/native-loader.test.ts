@@ -133,6 +133,11 @@ test("generated native entrypoint shares imported-type validation for one JavaSc
       toolingProgram("native/turn-binding.cjs"),
       path.join(tempDir, "native-binding.js"),
     );
+    // The entrypoint closes by wrapping the calls that load locale catalogs.
+    fs.copyFileSync(
+      path.join(nativePackageDir, "locale-catalogs.js"),
+      path.join(tempDir, "locale-catalogs.js"),
+    );
     const synchronized = run(process.execPath, [entrypointSyncScript, entrypoint], { cwd: root });
     assertSucceeded(synchronized, "sync turn-scoped NAPI entrypoint");
     const probe = run(

@@ -9,6 +9,7 @@ import {
   readsProse,
 } from "../../tools/support/compat/github/plan-tooling-tests.mjs";
 import { restoreReviewedCheckout } from "./support/frontend-checkout-contract.ts";
+import { beforeV1ReleaseRouting } from "./support/full-qualification-channel-contract.ts";
 
 type Step = { uses?: string; with?: Record<string, unknown>; [key: string]: unknown };
 type Job = { steps: [Step, ...Step[]] };
@@ -41,10 +42,14 @@ function paths(job: Job) {
 
 test("the exact reviewed checkouts invert without changing another runtime step", () => {
   for (const site of ["iteration-plan", "test-report"] as const) {
-    const job = structuredClone(selected(current, site));
+    const previous =
+      site === "iteration-plan"
+        ? beforeV1ReleaseRouting(selected(current, site), site)
+        : selected(current, site);
+    const job = structuredClone(previous);
     restoreReviewedCheckout(job, selected(archived, site), site);
     assert.deepEqual(job.steps[0], selected(archived, site).steps[0]);
-    assert.deepEqual(job.steps.slice(1), selected(current, site).steps.slice(1));
+    assert.deepEqual(job.steps.slice(1), previous.steps.slice(1));
   }
 });
 
@@ -79,7 +84,10 @@ test("checkout inversion refuses missing, duplicated and unreviewed inputs", () 
         job.steps.unshift(structuredClone(job.steps[0]));
       },
     ]) {
-      const job = structuredClone(selected(current, site));
+      const job =
+        site === "iteration-plan"
+          ? beforeV1ReleaseRouting(selected(current, site), site)
+          : structuredClone(selected(current, site));
       mutate(job);
       assert.throws(() => restoreReviewedCheckout(job, selected(archived, site), site));
     }

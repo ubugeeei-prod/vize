@@ -75,12 +75,12 @@ test("VS Code and Zed agree on language ids, display names, and extensions", () 
 });
 
 // The Vue TextMate grammar embeds sub-languages by `include`-ing their root
-// scope (source.* / text.*); VS Code only highlights an embedded region if the
-// same scope is also declared in the grammar contribution's embeddedLanguages
-// map. A scope that is included but unmapped (or mapped but never included)
-// silently breaks highlighting, so the minimum agreed embed set must appear in
-// BOTH. editor-integrations.test.ts checks individual embeddedLanguages values
-// but never reconciles them against the grammar's include graph.
+// scope (source.* / text.*). An include does not put that root scope on the
+// tokens: VS Code resolves the language at a position from the scopes a rule
+// assigns (`name` / `contentName`), looked up in the grammar contribution's
+// embeddedLanguages map. So each embedding rule must assign a scope of its own
+// and the map must name that scope; the minimum agreed embed set is reconciled
+// across BOTH. vscode-embedded-languages.test.ts checks the resolved language.
 test("scopeName / TextMate embed scopes align with declared embeddedLanguages", () => {
   const vscode = readJson<VscodeManifest>("editors/vscode/package.json");
   const vueGrammarContribution = (vscode.contributes?.grammars ?? []).find(
@@ -90,7 +90,8 @@ test("scopeName / TextMate embed scopes align with declared embeddedLanguages", 
   assert.equal(vueGrammarContribution.scopeName, "source.vue");
 
   const grammar = readJson<unknown>("editors/vscode/syntaxes/vue.tmLanguage.json");
-  const grammarIncludes = new Set<string>();
+  // Scope assigned by each embedding rule -> the sub-grammars that rule includes.
+  const embeddedIncludes = new Map<string, string[]>();
   const walk = (node: unknown): void => {
     if (Array.isArray(node)) {
       for (const child of node) walk(child);
@@ -98,10 +99,13 @@ test("scopeName / TextMate embed scopes align with declared embeddedLanguages", 
     }
     if (node != null && typeof node === "object") {
       const record = node as Record<string, unknown>;
-      const include = record.include;
-      // Strip any `#fragment` so `source.ts#expression` counts as `source.ts`.
-      if (typeof include === "string" && /^(?:source|text)\./.test(include)) {
-        grammarIncludes.add(include.split("#")[0]);
+      if (typeof record.contentName === "string" && Array.isArray(record.patterns)) {
+        const includes = record.patterns
+          .map((pattern: { include?: unknown }) => pattern.include)
+          // Strip any `#fragment` so `source.ts#expression` counts as `source.ts`.
+          .filter((include) => typeof include === "string" && /^(?:source|text)\./.test(include))
+          .map((include) => String(include).split("#")[0]);
+        embeddedIncludes.set(record.contentName, includes);
       }
       for (const value of Object.values(record)) walk(value);
     }
@@ -109,20 +113,23 @@ test("scopeName / TextMate embed scopes align with declared embeddedLanguages", 
   walk(grammar);
 
   const embeddedLanguages = vueGrammarContribution.embeddedLanguages ?? {};
-  const requiredEmbedScopes = [
-    "source.ts",
-    "source.tsx",
-    "source.css.scss",
-    "source.json",
-    "text.pug",
-    "source.graphql",
-  ].sort();
+  const requiredEmbeds = [
+    ["meta.embedded.block.typescript", "source.ts", "typescript"],
+    ["meta.embedded.block.tsx", "source.tsx", "typescriptreact"],
+    ["meta.embedded.block.scss", "source.css.scss", "scss"],
+    ["meta.embedded.block.json", "source.json", "json"],
+    ["meta.embedded.block.pug", "text.pug", "jade"],
+    ["meta.embedded.block.graphql", "source.graphql", "graphql"],
+  ];
 
-  const includedSubset = requiredEmbedScopes.filter((scope) => grammarIncludes.has(scope)).sort();
-  const mappedSubset = requiredEmbedScopes.filter((scope) => scope in embeddedLanguages).sort();
-
-  // Every required scope is reachable from the grammar's include graph AND has a
-  // declared editor language mapping.
-  assert.deepEqual(includedSubset, requiredEmbedScopes);
-  assert.deepEqual(mappedSubset, requiredEmbedScopes);
+  // Every required sub-grammar is included by a rule that assigns a scope of its
+  // own AND that scope has a declared editor language mapping.
+  assert.deepEqual(
+    requiredEmbeds.map(([scope, include]) => [
+      scope,
+      embeddedIncludes.get(scope)?.includes(include),
+      embeddedLanguages[scope],
+    ]),
+    requiredEmbeds.map(([scope, , language]) => [scope, true, language]),
+  );
 });

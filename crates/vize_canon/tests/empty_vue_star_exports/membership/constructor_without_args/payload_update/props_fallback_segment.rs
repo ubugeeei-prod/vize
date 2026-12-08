@@ -184,7 +184,7 @@ mod tests {
 
     /// The physical image with only the newer template-ref target layer removed.
     fn current(path: &str) -> String {
-        let body = std::fs::read_to_string(super::support::repository().join(path)).unwrap();
+        let body = std::fs::read_to_string(super::support::dependency_owner(path)).unwrap();
         super::super::shared_kebab_case::source_before(path, body)
     }
 
