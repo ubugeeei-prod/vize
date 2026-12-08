@@ -626,7 +626,13 @@ npm/framework/nuxt-lint-config/test/nuxt-version-compat/process-flags.ts	sha256:
 npm/fresco-native/scripts/package.json	sha256:609158e6c5fbc237939fa3ddf7faab80ab690bdc0c8d584414a885130103c4e8	enforced	tests/_fixtures/differential/lsp/manifest.json tests/_fixtures/differential/lsp/package-vue-subpath-native-custom-13940/case.json tests/_fixtures/differential/lsp/package-vue-subpath-native-types-13940/case.json
 npm/lib/button/src/button-example.vue	sha256:89c3c539cac547be0fc76c278dd4b9222a967910b2ab2c28699926465618e7bb	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/source-libraries.json
 npm/lib/button/src/button.vue	sha256:feb66ee21d88c108f0c877d87ec673714dfca247cc691afff29db567379c7074	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/source-libraries.json
+npm/lib/dialog/src/dialog-example.vue	sha256:3c5befe074fc4932a3bdd287b870169e25262311d55bb9c0f817ea67dbcf5694	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/source-libraries.json
+npm/lib/dialog/src/dialog.vue	sha256:80ba57a35d7dce93aae4a227605661aee2dc7e2e50db7e56aba19630ba7db536	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/source-libraries.json
 npm/lib/events/src/use-event-listener-example.vue	sha256:02586f1649cfa436dc3eefd6e010c6215f0cd23aa1b23d8a87ffd2f1269c3828	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/source-libraries.json
+npm/lib/fetch/src/use-fetch-example.vue	sha256:c5adfc47c63d3ec909ead2b516d354212a8e854a4fa878395a77466a0c0f58c2	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/source-libraries.json
+npm/lib/query/src/use-query-example.vue	sha256:0b95ea6a98ec0b5567fd5372fbb346de1514e0eaf6c34cdada9934395a0092fb	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/source-libraries.json
+npm/lib/state/src/use-atom-example.vue	sha256:235a0581f57fe0642422885128361b105c96bc9e4d864f8fe8402e8421ef6484	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/source-libraries.json
+npm/lib/validation/src/use-validation-example.vue	sha256:de2f2ae8e1b74d014c2c4061dd1f6b8f0a0593a0d6f76bf8363f6f7672fcf8e8	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/source-libraries.json
 npm/linter/oxlint/src/component-name-source-successor.json	sha256:4370a7472aa136dbf9718505036c28bc1ee2d4f0d328dd71178c618fc5a1602d	enforced	npm/linter/oxlint/src/component-name-source.ts
 npm/linter/oxlint/src/format.ts	sha256:767b7f689ae84c1d4f29b6c57685a3c416d7e35b6156a21ef4878241c331bbe4	record-only	docs/davinci/decisions/2026-10-05-nuxt-oxlint-root-config.md
 npm/native-host-fixture/src/App.vue	sha256:7d7a89845f0cbab3be6eb572ed59159f94260c66137def20901999dcafcd6f7f	enforced	davinci/vize_l2/tests/fixtures/vue-setup-additions/native-host.json

@@ -4,6 +4,10 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { parse } from "yaml";
+
+import { sourceLibraryNames } from "../../tools/support/lib/packages.ts";
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const read = (file: string) => fs.readFileSync(path.join(root, file), "utf8");
 
@@ -34,10 +38,24 @@ test("the registered Babel package is published and smoked with the native compi
     /^          npm\/builder\/babel$/m,
     "the built Babel package enters the npm artifact",
   );
-  for (const source of ["npm/lib/button", "npm/lib/events"]) {
+  for (const source of sourceLibraryNames.map((name) => `npm/lib/${name}`)) {
     assert.equal(packages.includes(source), false, "unpublished sources cannot block npm release");
-    assert.ok(build.includes(`          ${source}\n`), "source archive remains a build artifact");
   }
+  const action = parse(build);
+  const artifact = action.runs.steps.find((step: { uses?: string }) =>
+    step.uses?.startsWith("actions/upload-artifact@"),
+  );
+  assert.ok(
+    artifact?.with.path
+      .split(/\r?\n/)
+      .map((entry: string) => entry.trim())
+      .includes("npm/lib/*"),
+    "every modular source archive remains a build artifact",
+  );
+  assert.ok(
+    build.includes("node tools/commands/lib/build.ts --all"),
+    "every registered source archive is generated",
+  );
   const babel = JSON.parse(read("npm/builder/babel/package.json"));
   const native = JSON.parse(read("npm/native/package.json"));
   assert.equal(
