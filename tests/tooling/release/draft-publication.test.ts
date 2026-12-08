@@ -343,11 +343,8 @@ test("reads retry a GitHub 5xx in place; a dropped write repeats the whole idemp
   let closed = false;
   const closing: typeof fetch = async (input, init) => {
     const response = await dropped.fetcher(input, init);
-    if (
-      !closed &&
-      init?.method === "POST" &&
-      String(input).startsWith(uploadConfiguration.uploads)
-    ) {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    if (!closed && init?.method === "POST" && url.startsWith(uploadConfiguration.uploads)) {
       closed = true;
       throw new TypeError("terminated");
     }
