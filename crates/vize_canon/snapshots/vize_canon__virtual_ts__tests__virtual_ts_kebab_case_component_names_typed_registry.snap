@@ -257,17 +257,18 @@ function handleUpdate(value: string) {
   // @ts-ignore Inference-only bound instance; the mapped whole-props call owns diagnostics.
   const __vize_check_bound_0_instance = new (undefined as unknown as (__vize_check_bound_0 extends true ? typeof my_widget : any))({
     ...{} as { "onUpdate:modelValue": never },
-    "label": (undefined as unknown as { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V })(value),
+    "label": (undefined as unknown as __vize_binding_read)(value),
   });
   // @ts-ignore An instance may lack the member.
   type __my_widget_Check_0_bound = __vize_check_bound_0 extends true ? 0 extends (1 & (typeof __vize_check_bound_0_instance)["$props"]) ? __my_widget_Check_0 : $PropChecker<typeof my_widget, (typeof __vize_check_bound_0_instance)["$props"] & $EmitListeners<typeof my_widget>, $ComponentCheckTail<typeof my_widget>> : __my_widget_Check_0;
   (undefined as unknown as __my_widget_Check_0_bound)({
     ...{} as { "onUpdate:modelValue": never },
-    "label": (undefined as unknown as { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V })(value),
+    "label": (undefined as unknown as __vize_binding_read)(value),
   });
   type $SlotContract_0 = $StructuralSlots<typeof my_widget>;
   const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, {}> = {};
   void __vize_required_slots_0;
+  type __vize_binding_read = { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V };
 
   // Mark used components as referenced
   void my_widget;

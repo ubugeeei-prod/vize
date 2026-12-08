@@ -263,12 +263,13 @@ const handler = () => {}
   (undefined as unknown as __Child_Check_0)({
     ...{} as { "onSave": never },
     ...{ [(undefined as unknown as <S extends PropertyKey>(name: S) => S extends string ? $CamelizedPropKey_0<S> extends keyof __Child_Props_0 ? $CamelizedPropKey_0<S> : S : S)(propName)]: dynamicValue },
-    "staticProp": (undefined as unknown as { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V })(staticValue),
+    "staticProp": (undefined as unknown as __vize_binding_read)(staticValue),
   });
   type $CamelizedPropKey_0<S extends string> = S extends `${infer H}-${infer C}${infer T}` ? `${H}${Capitalize<C>}${$CamelizedPropKey_0<T>}` : S;
   type $SlotContract_0 = $StructuralSlots<typeof Child>;
   const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, {}> = {};
   void __vize_required_slots_0;
+  type __vize_binding_read = { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V };
 
   // Mark used components as referenced
   void Child;
