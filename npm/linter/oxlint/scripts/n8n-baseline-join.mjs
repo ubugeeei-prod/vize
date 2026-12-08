@@ -9,15 +9,17 @@ import {
 import { effectiveRules, manifest, sha256, verifyCorpus } from "./n8n-replay-inputs.mjs";
 
 export function joinBaselinePartitions(inventory, custody, jobs, output) {
-  assert.equal(jobs.length, 2);
   assert.deepEqual(verifyCorpus(), inventory);
   const partitions = baselinePartitions(inventory.files.length);
+  assert.equal(jobs.length, partitions.length);
+  const catalog = fs.readFileSync(path.join(jobs[0].output, "bridge/catalog.json"));
   const vectorBytes = [],
     nativeBytes = [];
   const totals = {};
   let limits;
   for (const [index, job] of jobs.entries()) {
     assert.deepEqual(job.partition, partitions[index]);
+    assert.deepEqual(fs.readFileSync(path.join(job.output, "bridge/catalog.json")), catalog);
     assert.deepEqual(
       JSON.parse(fs.readFileSync(path.join(job.output, "bridge/inventory.json"))),
       inventory,
@@ -68,10 +70,6 @@ export function joinBaselinePartitions(inventory, custody, jobs, output) {
         fs.constants.COPYFILE_EXCL,
       );
   }
-  assert.deepEqual(
-    fs.readFileSync(path.join(jobs[0].output, "bridge/catalog.json")),
-    fs.readFileSync(path.join(jobs[1].output, "bridge/catalog.json")),
-  );
   for (const name of ["inventory.json", "catalog.json"])
     fs.copyFileSync(
       path.join(jobs[0].output, "bridge", name),

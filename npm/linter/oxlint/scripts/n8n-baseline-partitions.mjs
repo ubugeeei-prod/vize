@@ -21,14 +21,19 @@ export function baselineMode(environment = process.env) {
   return mode;
 }
 
-// Fixed contiguous ranges preserve the original input/mode order in the join.
+export const maxBaselineWorkers = 4;
+
+// Four bounded, contiguous ranges preserve the original input/mode order in the
+// join without letting either old half exhaust the shared campaign deadline.
 export function baselinePartitions(length) {
   assert.ok(Number.isSafeInteger(length) && length >= 2);
-  const split = Math.ceil(length / 2);
-  return [
-    { index: 0, start: 0, end: split, controls: false },
-    { index: 1, start: split, end: length, controls: true },
-  ];
+  const count = Math.min(length, maxBaselineWorkers);
+  return Array.from({ length: count }, (_, index) => ({
+    index,
+    start: Math.ceil((length * index) / count),
+    end: Math.ceil((length * (index + 1)) / count),
+    controls: index === count - 1,
+  }));
 }
 
 export function admittedPartition(inventory, environment = process.env) {
@@ -36,7 +41,10 @@ export function admittedPartition(inventory, environment = process.env) {
   if (raw === undefined) return null;
   const candidate = JSON.parse(raw);
   const parts = baselinePartitions(inventory.files.length);
-  assert.ok([0, 1].includes(candidate.index), "unknown fixed partition");
+  assert.ok(
+    Number.isInteger(candidate.index) && candidate.index >= 0 && candidate.index < parts.length,
+    "unknown fixed partition",
+  );
   const expected = parts[candidate.index];
   assert.deepEqual(candidate, expected, "fixed original input partition only");
   return expected;
@@ -72,7 +80,7 @@ export function validatePartitionRows(inventory, partition, rows, rulesFor) {
   return totals;
 }
 
-// Fully finish each original backing file in the parent before either child.
+// Fully finish each original backing file in the parent before any child.
 // Exclusive create alone would allow a sibling to read a partially written file.
 export function seedOriginalSources(inventory, directory, checkDeadline = () => {}) {
   checkDeadline();
