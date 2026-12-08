@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { test } from "node:test";
+import { reviewedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
 
 interface Packet {
   filePath: string;
@@ -106,7 +107,7 @@ await test("parameter vectors keep authored coordinates, reference differences a
   const consumers = read("consumers.json");
   const golden = read("independent.json");
   for (const [file, digest] of Object.entries(controls.preservedOriginalInputs)) {
-    const current = fs.readFileSync(path.join(root, file));
+    const current = fs.readFileSync(reviewedSource(file));
     const transition = transitions.records.find((record) => record.path === file);
     const original = transition ? preservedSource(transition, current, digest as string) : current;
     assert.equal(sha256(original), digest, file);
