@@ -26937,6 +26937,42 @@
       }
     },
     {
+      "id": "linter/restricted-static-value-14655",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "restricted-static-value-14655",
+        "files": [
+          {
+            "path": "Inputs.vue.txt",
+            "role": "issue-authored-reproduction",
+            "sha256": "a0f48f7750dc08cffd84ccbbf601e898521158d22a7afbeff7ac788f5a0923da"
+          },
+          {
+            "path": "options.json",
+            "role": "rule-options",
+            "sha256": "5287733249fb938ba7ee892dd668daf086ab50e79e0832b2c45d3dc2a2933ffb"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
+            "selector": "structured static attribute value predicate and native control"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/retained-projection-10440",
       "state": "active",
       "targets": [

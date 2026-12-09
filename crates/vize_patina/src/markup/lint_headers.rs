@@ -38,7 +38,7 @@ pub(crate) struct LintHeaderAttribute<'a> {
 
 impl<'a> LintHeader<'a> {
     pub(crate) fn tag(&self) -> &str {
-        match self.inner {
+        match &self.inner {
             HeaderInner::Surface { element, .. } => element.tag(),
             HeaderInner::Markup(element) => element.tag(),
         }

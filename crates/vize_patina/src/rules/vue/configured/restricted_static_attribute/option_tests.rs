@@ -76,3 +76,32 @@ fn name_and_element_patterns_first_match_and_empty_values_follow_upstream() {
             .is_empty()
     );
 }
+
+#[test]
+fn reported_configuration_is_accepted_and_only_the_date_input_is_reported() {
+    let source = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/linter/restricted-static-value-14655/Inputs.vue.txt"
+    ));
+    let options: vize_l0::config::ConfigLintRuleOptions =
+        serde_json::from_str(include_str!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../tests/_fixtures/differential/linter/restricted-static-value-14655/options.json"
+        )))
+        .unwrap();
+    let configured = options.configured_vue();
+    let mut registry = RuleRegistry::new();
+    registry.register(Box::new(NoRestrictedStaticAttribute::from_options(
+        configured.no_restricted_static_attribute.as_ref().unwrap(),
+    )));
+    let result = Linter::with_registry(registry).lint_sfc(source, "Inputs.vue");
+    assert_eq!(result.diagnostics.len(), 1);
+    assert_eq!(
+        result.diagnostics[0].message,
+        "Use a date picker component."
+    );
+    assert_eq!(
+        result.diagnostics[0].start as usize,
+        source.find("type").unwrap()
+    );
+}
