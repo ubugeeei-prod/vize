@@ -22,6 +22,8 @@ pub mod statement_sections;
 #[expect(clippy::disallowed_macros, reason = "insta and fixtures use format!")]
 mod tests;
 pub mod typescript;
+#[cfg(test)]
+mod typescript_tests;
 
 use crate::types::{BindingMetadata, ScriptCompileOptions, SfcDescriptor, SfcError};
 
