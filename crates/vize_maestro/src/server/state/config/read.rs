@@ -1,13 +1,42 @@
 //! Actual configuration read helpers, with unchanged public visibility.
 use super::{
     super::{LspFeatureConfig, ServerState},
-    host::ProjectModel,
+    host::{LoadedLspConfig, ProjectModel},
 };
 
 #[cfg(all(test, feature = "native"))]
 mod tests;
 
 impl ServerState {
+    /// Vite policy paths keep their authored root; an inherited policy does not
+    /// replace the child TypeScript project's checker and module-resolution root.
+    pub(super) fn checker_project_root(
+        directory: &std::path::Path,
+        loaded: &LoadedLspConfig,
+    ) -> std::path::PathBuf {
+        let inherited = loaded
+            .source_path
+            .as_deref()
+            .and_then(std::path::Path::parent)
+            .is_some_and(|base| {
+                let directory = directory
+                    .canonicalize()
+                    .unwrap_or_else(|_| directory.to_path_buf());
+                let base = base.canonicalize().unwrap_or_else(|_| base.to_path_buf());
+                directory != base && directory.starts_with(base)
+            });
+        if inherited {
+            directory.to_path_buf()
+        } else {
+            loaded
+                .project
+                .project_root
+                .as_deref()
+                .unwrap_or(directory)
+                .to_path_buf()
+        }
+    }
+
     /// Effective project Vue version used by type checking and formatting.
     #[cfg(any(
         test,
