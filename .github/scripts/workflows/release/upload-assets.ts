@@ -106,18 +106,30 @@ export async function uploadDraftAssets(
     }
     throw new Error("unreachable release request retry");
   }
+  async function readJson<T>(response: Response, operation: string): Promise<T> {
+    try {
+      return (await response.json()) as T;
+    } catch (error) {
+      if (error instanceof SyntaxError)
+        throw new TransientReleaseError(`GitHub ${operation}: invalid JSON response`, {
+          cause: error,
+        });
+      throw error;
+    }
+  }
   async function json<T>(method: string, endpoint: string, body?: object): Promise<T> {
     const response = await request(method, `${root}/${endpoint}`, body && JSON.stringify(body));
     assert.ok(response.ok, `GitHub ${method} ${endpoint} failed: HTTP ${response.status}`);
-    return (await response.json()) as T;
+    return readJson<T>(response, `${method} ${endpoint}`);
   }
-  async function pages<T>(endpoint: string, found?: (row: T) => boolean): Promise<T[]> {
+  async function pages<T>(endpoint: string, found?: (row: T) => boolean, size = 100): Promise<T[]> {
     const result: T[] = [];
-    for (let page = 1; page <= 100; page++) {
-      const rows = await json<T[]>("GET", `${endpoint}?per_page=100&page=${page}`);
+    // Keep the existing 10,000-row inventory bound while limiting release response bodies.
+    for (let page = 1; page <= 10_000 / size; page++) {
+      const rows = await json<T[]>("GET", `${endpoint}?per_page=${size}&page=${page}`);
       assert.ok(Array.isArray(rows), "GitHub inventory must be an array");
       result.push(...rows);
-      if (rows.length < 100 || (found && rows.some(found))) return result;
+      if (rows.length < size || (found && rows.some(found))) return result;
     }
     throw new Error("GitHub inventory pagination exceeded its bound");
   }
@@ -129,13 +141,13 @@ export async function uploadDraftAssets(
   let release: Release | undefined;
   if (tagged.status === 404) {
     const matches = (
-      await pages<Release>("releases", (row) => row.tag_name === configuration.tag)
+      await pages<Release>("releases", (row) => row.tag_name === configuration.tag, 10)
     ).filter((row) => row.tag_name === configuration.tag);
     assert.ok(matches.length <= 1, "multiple releases for the selected tag");
     release = matches[0];
   } else {
     assert.ok(tagged.ok, `GitHub release lookup failed: HTTP ${tagged.status}`);
-    release = (await tagged.json()) as Release;
+    release = await readJson<Release>(tagged, "GET release tag");
   }
   const metadata = {
     tag_name: configuration.tag,

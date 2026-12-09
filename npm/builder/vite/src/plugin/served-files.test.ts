@@ -220,7 +220,7 @@ void test("the dev server answers for an outside SFC as Vite does for any outsid
   // The entry imports the linked SFC, so Vite now serves it.
   const entry = await (await fetch(`${origin}/entry.js`)).text();
   const linkedImport = /from\s+"([^"]*Linked\.vue[^"]*)"/.exec(entry)?.[1];
-  assert.equal(linkedImport, `${linked}?vue&vize`);
+  assert.equal(linkedImport, linked);
   assert.equal(await status(linkedImport), 200);
   assert.equal(await status(outside), 403);
 });

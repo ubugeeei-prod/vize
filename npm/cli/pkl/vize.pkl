@@ -261,7 +261,7 @@ class LintRuleOptions {
   `vue/no-restricted-custom-event`: LintRuleOptionTypes.RestrictedNames? = null
   `vue/no-restricted-html-elements`: LintRuleOptionTypes.RestrictedHtmlElements? = null
   `vue/no-restricted-props`: LintRuleOptionTypes.RestrictedNames? = null
-  `vue/no-restricted-static-attribute`: LintRuleOptionTypes.RestrictedNames? = null
+  `vue/no-restricted-static-attribute`: LintRuleOptionTypes.RestrictedStaticAttributes? = null
   `vue/no-restricted-v-on`: LintRuleOptionTypes.RestrictedVOn? = null
   `vue/no-unsupported-features`: LintRuleOptionTypes.UnsupportedFeaturesOptions? = null
   `type/await-thenable`: LintRuleOptionTypes.AwaitThenableOptions? = null

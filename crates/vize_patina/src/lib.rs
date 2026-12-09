@@ -150,6 +150,7 @@ pub use markup::{
 pub type L2Template<'a> = markup::LintL2Template<'a>;
 pub use output::{
     OutputFormat, format_results, format_summary, register_plugin_rule_docs, rule_docs_path,
+    use_public_rule_docs,
 };
 pub use preset::LintPreset;
 pub use rule::{Rule, RuleCategory, RuleHooks, RuleMeta, RuleRegistry};

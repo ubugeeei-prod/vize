@@ -11,7 +11,7 @@ use crate::String;
 
 /// Read one entry: a name, or an object as `T`. Only a JSON object is the
 /// object form; a derived struct would also read a list positionally.
-fn entry<'de, D, T, E>(
+pub(super) fn entry<'de, D, T, E>(
     deserializer: D,
     name: fn(String) -> E,
     spec: fn(T) -> E,

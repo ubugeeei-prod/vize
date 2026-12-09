@@ -202,6 +202,7 @@ export interface VizeRuleOptions {
     selectors?: Array<string | { selector: string; message?: string }>;
   };
   "vue/no-restricted-html-elements"?: string | RestrictedHtmlElementEntry[];
+  "vue/no-restricted-static-attribute"?: string | RestrictedStaticAttributeEntry[];
   "vue/no-restricted-v-on"?: string | RestrictedVOnEntry[];
   "vue/quote-props"?: "as-needed";
   "vue/sort-keys"?: {
@@ -310,3 +311,7 @@ export interface SingleScriptMap {
    */
   scriptStart: LineColumn;
 }
+
+export type RestrictedStaticAttributeEntry =
+  | string
+  | { key: string; value?: string | true; element?: string; message?: string };

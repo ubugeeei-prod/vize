@@ -45,6 +45,7 @@ import { isServedFileAllowed, servedStylesheetRoots } from "./served-files.ts";
 import { loadedSfcModule } from "./tree-shaking.ts";
 import { TYPE_PROJECT_CHANGED_MESSAGE, watchTypeProject } from "./type-project-watches.ts";
 import { evictCompiledModule } from "./compiled-module-cache.ts";
+import { recordSfcLoad, recordSfcTransform } from "./sfc-source-history.ts";
 import { siblingTargetFor, type BuildEnvironment } from "./sibling-compiles.ts";
 import { findSfcJsxScript, lowerSfcJsx } from "./sfc-jsx.ts";
 import { devRequestFacts, requestClassifier, type Classify } from "./request-facts.ts";
@@ -179,6 +180,8 @@ export function loadSfcModuleSource(
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
     throw error;
   }
+  if (state.server !== null)
+    recordSfcLoad(getEnvironmentCache(state, sfc.ssrId || ssr), sfc.realPath, source);
   // A load is a request too: a rebuild can load a module it resolved in an earlier build.
   requestSfc(state, sfc, ssr);
   if (!compileOptions(state, sfc.ssrId || ssr, sfc.realPath).sourceMap) return source;
@@ -225,6 +228,7 @@ export async function transformSfcModule(
   const isSsr = sfc.ssrId || environmentSsr;
   const currentBase = environmentSsr ? state.serverViteBase : state.clientViteBase;
   const cache = getEnvironmentCache(state, isSsr);
+  if (state.server !== null) recordSfcTransform(cache, realPath, code);
   const customElement = isPluginVueCustomElement(state.mergedOptions, realPath);
   const extractCss = shouldExtractCssForRequest(state, isSsr) && !customElement;
   const logWarnings = shouldLogSfcWarnings(state, realPath);
@@ -324,8 +328,7 @@ export async function transformSfcModule(
     isSsr,
     compiled,
   );
-  if (!sfc.virtual) return result;
   // Define replacements stay within a line, so the compiled map still holds.
-  const defined = await transformVizeVirtualModule(state, result.code, realPath, environmentSsr);
+  const defined = await transformVizeVirtualModule(state, result.code, realPath, isSsr);
   return defined ? { ...result, code: defined.code } : result;
 }

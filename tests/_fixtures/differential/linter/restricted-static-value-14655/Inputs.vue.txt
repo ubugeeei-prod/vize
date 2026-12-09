@@ -1,0 +1,4 @@
+<template>
+  <input type="date" />
+  <input type="text" />
+</template>

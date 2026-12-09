@@ -13,7 +13,7 @@ use crate::commands::atomic_write::atomic_write_in_project;
 use crate::commands::lint::cross_file::CliLintFileResult;
 use crate::commands::lint::fix::apply_lint_fixes;
 
-/// Each pass is one more sidecar crossing over the changed files only.
+/// Each active policy crosses once per pass, over the changed files only.
 const MAX_PLUGIN_FIX_PASSES: usize = 5;
 
 impl PluginLint {

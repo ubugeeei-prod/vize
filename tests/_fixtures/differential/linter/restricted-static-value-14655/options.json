@@ -1,0 +1,9 @@
+{
+  "vue/no-restricted-static-attribute": [
+    {
+      "key": "type",
+      "value": "/^(date|month)$/",
+      "message": "Use a date picker component."
+    }
+  ]
+}

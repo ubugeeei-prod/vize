@@ -147,6 +147,8 @@ struct Report {
     node: u32,
     message: String,
     #[serde(default)]
+    attribute: Option<String>,
+    #[serde(default)]
     fix: Option<String>,
 }
 
@@ -213,15 +215,25 @@ pub fn diagnostics(
                 node: report.node,
             });
         };
-        let (line, column) = document.position(node.start);
-        let (end_line, end_column) = document.position(node.end);
+        let span = node
+            .report_span(report.attribute.as_deref())
+            .ok_or_else(|| HostError::BadReports {
+                plugin: plugin.to_owned(),
+                detail: format!(
+                    "node {} has no static attribute `{}`",
+                    node.id,
+                    report.attribute.as_deref().unwrap_or_default()
+                ),
+            })?;
+        let (line, column) = document.position(span.start);
+        let (end_line, end_column) = document.position(span.end);
         out.push(PluginDiagnostic {
             rule_id: format!("{plugin}/{}", report.rule),
             plugin: plugin.to_owned(),
             message: report.message,
             fix: report.fix,
-            start: node.start,
-            end: node.end,
+            start: span.start,
+            end: span.end,
             line,
             column,
             end_line,
@@ -248,10 +260,12 @@ pub fn valid_cached(document: &PluginDocument, plugin: &str, found: &[PluginDiag
                     .rule_id
                     .strip_prefix(plugin)
                     .is_some_and(|rule| rule.starts_with('/') && rule.len() > 1)
-                && document
-                    .nodes
-                    .iter()
-                    .any(|node| node.start == diagnostic.start && node.end == diagnostic.end)
+                && document.nodes.iter().any(|node| {
+                    (node.start == diagnostic.start && node.end == diagnostic.end)
+                        || node.attribute_spans.iter().any(|span| {
+                            span.start == diagnostic.start && span.end == diagnostic.end
+                        })
+                })
                 && document
                     .source
                     .get(diagnostic.start as usize..diagnostic.end as usize)
@@ -324,3 +338,6 @@ mod tests {
         assert!(!valid_cached(&document, "team", &found));
     }
 }
+
+#[cfg(test)]
+mod attribute_report_tests;

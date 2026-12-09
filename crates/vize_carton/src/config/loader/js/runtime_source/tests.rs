@@ -26,11 +26,11 @@ fn complete_product_sources_and_native_assembly_keep_their_exact_postimages() {
     );
     assert_eq!(
         digest(super::super::VITE_RUNTIME.as_bytes()),
-        "f1cd339f42832f44ca19704995beeaade70b0e02d07d4c97f43beaf212e74e13"
+        "1279aea74c08a8879cdb595aecf973e67f403cd04b9445acc0782d619b7af22b"
     );
     assert_eq!(
         digest(vite_runtime().unwrap().as_bytes()),
-        "a0416d20f1134fd573fe13f2c6f453090cf4ee3b873225eb59c23583ed118b97"
+        "c4f8a06391725b6bd3009a907bd63dec823ebbc1a57a2fc3b2aeefabfd4058b0"
     );
 }
 
@@ -229,5 +229,43 @@ process.stdout.write(JSON.stringify(rows));
             "vue.linter.ruleOptions.vue/no-bare-strings-in-template.directives: must be array",
             "vue.linter.ruleOptions.vue/no-bare-strings-in-template: unknown option \"elements\""
         ])
+    );
+}
+
+#[test]
+fn restricted_static_options_reach_the_actual_private_runtime() {
+    const ORIGINAL: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/linter/restricted-static-value-14655/vite-runtime.original.mjs.txt"
+    ));
+    assert_eq!(
+        digest(ORIGINAL.as_bytes()),
+        "43a8b2e0a13a77fe35f3821a26e7aea1665806077ef0d3c718aac26c147b35fb"
+    );
+    let mut script = vite_runtime().unwrap();
+    script.push_str(r#"
+const policy = [{key:"type",value:"/^(date|month)$/",message:"Use a date picker component."},{key:"disabled",value:true,element:"input"}];
+const input = {vue:{linter:{ruleOptions:{"vue/no-restricted-static-attribute":policy}}}};
+const result = await projectViteConfigSource(input);
+process.stdout.write(JSON.stringify(result));
+"#);
+    assert_eq!(
+        run(&script),
+        serde_json::json!({"typeChecker":{"jsxTypecheck":true},"linter":{"ruleOptions":{"vue/no-restricted-static-attribute":[{"key":"type","value":"/^(date|month)$/","message":"Use a date picker component."},{"key":"disabled","value":true,"element":"input"}]}}})
+    );
+}
+
+#[test]
+fn pre_target_static_attribute_runtime_keeps_its_whole_historical_postimage() {
+    let runtime = include_str!(
+        "../../../../../../../tests/_fixtures/differential/linter/no-bare-strings-target-options-14662/vite-runtime.before-targets.mjs.txt"
+    );
+    assert_eq!(
+        digest(runtime.as_bytes()),
+        "dd94de9558c58c00232750210afbfcbe40e3abfe37a6c6413a016ab09cd969f2"
+    );
+    assert_eq!(
+        digest(super::assemble(runtime, false).unwrap().as_bytes()),
+        "7f83d00bf32f06195f11f380e48d84f37e83471963709ab349f5e1b2d4f37485"
     );
 }
