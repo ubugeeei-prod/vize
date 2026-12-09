@@ -13,7 +13,7 @@ struct JobCost {
     js_ns: f64,
 }
 
-/// What the plugin pass cost: work per job, the one sidecar crossing, totals.
+/// What the plugin pass cost: work per job, the shared sidecar crossings, totals.
 pub(crate) struct PluginLintReceipt {
     jobs: Vec<JobCost>,
     /// Vue documents lowered to plugin records.

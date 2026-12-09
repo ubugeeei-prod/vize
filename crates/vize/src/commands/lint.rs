@@ -62,7 +62,7 @@ pub fn run(mut args: LintArgs) {
         features: linter_features,
         project_root,
         custom_elements,
-        plugins: plugin_lint,
+        plugins: mut plugin_lint,
     } = config_load::load(&mut args);
     let config_time = start.elapsed();
     crate::config::write_schema_for_config(loaded_config.source_path.as_deref());
@@ -143,6 +143,14 @@ pub fn run(mut args: LintArgs) {
     };
     let resolved_rules =
         LinterRuleResolver::new(linter_plan, config_dir, &cwd).resolve_files(&files, &cwd);
+    if let Some(plugins) = plugin_lint.as_mut() {
+        plugins
+            .set_scopes(&resolved_rules, &files)
+            .unwrap_or_else(|error| {
+                eprintln!("\x1b[31mError:\x1b[0m {error}");
+                std::process::exit(2);
+            });
+    }
     let linters = resolved_rules.build_linters(
         preset,
         help_level,

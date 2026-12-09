@@ -1,0 +1,3 @@
+<template>
+  <UAlert v-bind="$attrs" />
+</template>

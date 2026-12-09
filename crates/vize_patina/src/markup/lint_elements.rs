@@ -6,10 +6,9 @@
 
 use super::element::MarkupElementInner;
 use super::l2::L2ElementOp;
-use super::{MarkupDocument, MarkupDocumentInner, MarkupElement, MarkupElementKind};
+use super::{MarkupDocument, MarkupDocumentInner, MarkupElement};
 use crate::ir::ByteRange;
 use std::cell::Cell;
-use vize_relief::ElementType;
 
 pub(crate) struct LintElement<'a> {
     element: MarkupElement<'a>,
@@ -19,20 +18,6 @@ pub(crate) struct LintElement<'a> {
 impl LintElement<'_> {
     pub(crate) fn tag(&self) -> &str {
         self.element.tag()
-    }
-
-    pub(crate) fn is_plain(&self) -> bool {
-        match self.element.inner {
-            MarkupElementInner::Relief(node) => node.tag_type == ElementType::Element,
-            MarkupElementInner::L2 {
-                op: L2ElementOp::Component(component),
-                doc,
-                ..
-            } => doc
-                .jsx_syntax
-                .is_some_and(|syntax| syntax.component_was_intrinsic(component)),
-            _ => self.element.kind() == MarkupElementKind::Element,
-        }
     }
 
     pub(crate) fn range(&self) -> ByteRange {

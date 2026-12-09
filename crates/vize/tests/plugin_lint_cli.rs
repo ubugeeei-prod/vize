@@ -6,7 +6,9 @@
 use serde_json::{Value, json};
 use std::{fs, path::Path, process::Command};
 
-const BUTTON: &str = "<template>\n  <button :color=\"'red'\">Go</button>\n</template>\n";
+const BUTTON: &str = include_str!(
+    "../../../tests/_fixtures/differential/linter/plugin-rule-entry-scopes-14656/Button.vue.txt"
+);
 
 fn repo(path: &str) -> String {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -313,24 +315,7 @@ fn a_plan_that_changes_between_evaluations_fails_closed() {
     assert_eq!(refusal, Some("plan-stale"), "{stderr}");
 }
 
-#[test]
-fn plugin_rules_are_configured_at_the_root_only() {
-    let dir = project("{}", "{ token: \"$brand\" }");
-    let config = fs::read_to_string(dir.path().join("vite.config.mjs")).unwrap().replace(
-        "linter: { preset: \"essential\", rules: {} }",
-        "linter: { preset: \"essential\", rules: {} }, entries: [{ files: [\"*.vue\"], linter: { rules: { \"@acme/design/no-raw-color\": \"off\" } } }]",
-    );
-    fs::write(dir.path().join("vite.config.mjs"), config).unwrap();
-    let output = vize(dir.path(), &["lint", "Button.vue"]);
-    assert_eq!(output.status.code(), Some(2));
-    let stderr = String::from_utf8_lossy(&output.stderr);
-    assert_eq!(
-        stderr.lines().last(),
-        Some(
-            "\u{1b}[31mError:\u{1b}[0m Plugin lint rules are configured in the root vue.linter.rules, not in entries[]: @acme/design/no-raw-color"
-        )
-    );
-}
+mod entry_scopes;
 
 #[test]
 fn fix_applies_safe_plugin_fixes_and_relints_the_changed_files() {

@@ -228,8 +228,21 @@ try {
   let native: unknown;
   try {
     await assertSsr(dev.origin, false);
-    // Precompilation sees the authored page; the SSR compiler also sees Void's island rewrite.
+    // @void/vue 1.1.12's pages-transform is an enforce:pre /\.vue$/ hook.
+    // Plain authored IDs let it strip the Props type argument before compilation.
+    // Derive its exact documented rewrite from the authored inputs, independently
+    // of the compiler observation; all other bytes and fixture checks stay exact.
+    const pageTransforms = ["pages/index.vue", "pages/users/index.vue", "pages/users/[id].vue"].map(
+      (relative) => {
+        const filename = fs.realpathSync(path.join(fixture, relative));
+        const original = fs.readFileSync(filename, "utf8");
+        assert.equal(original.split("defineProps<Props>()").length, 2);
+        return { filename, source: original.replace("defineProps<Props>()", "defineProps()") };
+      },
+    );
+    // Precompilation sees authored pages; the SSR compiler also sees these host rewrites.
     native = binding.verify([
+      ...pageTransforms,
       {
         filename: fs.realpathSync(path.join(fixture, "pages/stats/index.island.vue")),
         source: fs.readFileSync(

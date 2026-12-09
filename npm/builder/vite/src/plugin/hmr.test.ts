@@ -10,7 +10,7 @@ import {
   VIZE_COMPONENTS_CSS_FILE,
 } from "./hmr.ts";
 import { compileFile } from "../compiler.ts";
-import { toPluginVisibleVirtualId, toVirtualId } from "../virtual.ts";
+import { toVirtualId } from "../virtual.ts";
 
 function createState(): VizePluginState {
   return {
@@ -110,7 +110,7 @@ assert.equal(
   const vueFile = "/src/App.vue";
   const dependencyFile = "/src/imported.css";
   const nullVirtualModule = { url: toVirtualId(vueFile) };
-  const visibleVirtualModule = { url: toPluginVisibleVirtualId(vueFile) };
+  const visibleVirtualModule = { url: `${vueFile}?vue&vize` };
   const visibleVirtualFileModule = { url: `${vueFile}.ts?vue&vize` };
   const rawVueModule = { url: vueFile };
   const invalidatedModules: unknown[] = [];
@@ -137,7 +137,7 @@ assert.equal(
   } as unknown as VizePluginState;
   const modulesByFile = new Map<string, Set<unknown>>([
     [toVirtualId(vueFile), new Set([nullVirtualModule])],
-    [toPluginVisibleVirtualId(vueFile), new Set([visibleVirtualModule])],
+    [`${vueFile}?vue&vize`, new Set([visibleVirtualModule])],
     [`${vueFile}.ts`, new Set([visibleVirtualFileModule])],
     [vueFile, new Set([rawVueModule])],
   ]);
