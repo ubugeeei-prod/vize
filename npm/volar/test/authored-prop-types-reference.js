@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { listenerWrapperReference } from "./listener-wrapper-reference.js";
+import { publicInstanceReference } from "./public-instance-reference.js";
 
 const digest = (input) => createHash("sha256").update(input).digest("hex");
 const before = "f9c8ec10cb0a54edad788184496cefe6d55447afd86b55b585e2dbde113e107b";
@@ -28,4 +30,9 @@ export function authoredPropTypesReference(packets) {
   target.messageText = related(currentType);
   assert.equal(digest(JSON.stringify(out)), after, "closed current packet image");
   return out;
+}
+
+/** The archived packets advanced through every reviewed successor, in order. */
+export function currentPacketReference(packets) {
+  return authoredPropTypesReference(listenerWrapperReference(publicInstanceReference(packets)));
 }
