@@ -16,6 +16,7 @@ export function createOxlintDiagnostic(
   scriptMap: SingleScriptMap | null,
   helpLevel: HelpLevel,
   program: { range: [number, number] },
+  preserveMessage = false,
 ): Diagnostic {
   const loc = state.usesOriginalLocations
     ? createOriginalSfcLoc(diagnostic)
@@ -25,6 +26,7 @@ export function createOxlintDiagnostic(
     hasMappedLocation: loc !== null,
     blockLabel: formatBlockLabel(block),
     helpLevel,
+    preserveMessage,
   });
   // An empty `<script>` has no line for a column to land on. Oxlint rejects
   // that line/column pair with RangeError, so anchor the report on the program
