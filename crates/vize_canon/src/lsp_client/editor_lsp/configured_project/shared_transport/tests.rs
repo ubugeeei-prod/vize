@@ -1,4 +1,4 @@
-use super::supports_shared_editor_project;
+use super::{prefers_disk_documents, supports_shared_editor_project};
 use std::path::Path;
 
 #[test]
@@ -83,3 +83,22 @@ mod native;
 
 #[cfg(target_os = "linux")]
 mod logical_currentness;
+
+#[test]
+fn only_an_authored_workspace_keeps_explicit_overlays_for_every_document() {
+    // (materialized, shared, authored) -> admits exact disk baselines
+    let cases = [
+        ((false, false, true), false),
+        ((true, false, true), true),
+        ((false, true, true), true),
+        ((false, false, false), true),
+        ((true, true, false), true),
+    ];
+    for ((materialized, shared, authored), expected) in cases {
+        assert_eq!(
+            prefers_disk_documents(materialized, shared, authored),
+            expected,
+            "materialized={materialized} shared={shared} authored={authored}"
+        );
+    }
+}

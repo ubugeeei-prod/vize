@@ -41,6 +41,24 @@ pub(in crate::lsp_client) fn try_shared_editor_project(
     }
 }
 
+/// Whether the editor may take exact disk bytes as a document's baseline
+/// instead of opening it.
+///
+/// A shared editor already owns the configured on-disk project even when the
+/// outer client does not label that project as a materialized fallback, and a
+/// client without authored-workspace names runs against the session-private
+/// root that Canon materializes byte for byte. Each of these physical projects
+/// reads a closed member from exactly the bytes a `didOpen` would carry;
+/// synchronize.rs promotes every changed baseline to an explicit overlay. Only
+/// an authored workspace keeps explicit overlays for every document.
+fn prefers_disk_documents(
+    materialized_project_session: bool,
+    shared_editor_transport: bool,
+    authored_workspace: bool,
+) -> bool {
+    materialized_project_session || shared_editor_transport || !authored_workspace
+}
+
 mod logical_attachment;
 #[cfg(test)]
 mod tests;
@@ -135,13 +153,11 @@ impl CorsaProjectClient {
     }
 
     fn configure_editor_disk_documents(&mut self) {
-        // A shared editor already owns the configured on-disk project even
-        // when the outer client does not label that project as a materialized
-        // fallback. Admit exact baseline bytes from either kind of physical
-        // project; synchronize.rs promotes every changed baseline to an
-        // explicit editor overlay.
-        let prefer_disk_documents =
-            self.materialized_project_session || self.shared_editor_transport;
+        let prefer_disk_documents = prefers_disk_documents(
+            self.materialized_project_session,
+            self.shared_editor_transport,
+            self.authored_workspace,
+        );
         if let Some(editor) = self.editor_lsp.as_mut() {
             self.editor_lsp_documents_dirty |= editor.prefer_disk_documents(prefer_disk_documents);
         }
