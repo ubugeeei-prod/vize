@@ -8,9 +8,9 @@ use super::Drawer;
 use crate::croquis::TemplateBindingReads;
 use crate::scope::{ScopeData, ScopeKind};
 
-/// The binding relations a template walk was asked for. Unused candidates
-/// exist only under the unused demand, so a walk with neither demand tests
-/// this one byte where main tested the candidate list, and runs main's code.
+/// The binding relations a drawer was asked for. Initializer capture shares
+/// the demand byte, but does not enable the template read join. Unused
+/// candidates exist only under the unused demand.
 #[derive(Clone, Copy, Default)]
 pub(crate) struct BindingDemand(u8);
 
@@ -18,10 +18,11 @@ impl BindingDemand {
     pub(crate) const NONE: Self = Self(0);
     const UNUSED: u8 = 1;
     const READS: u8 = 2;
+    const INITIALIZERS: u8 = 4;
 
     #[inline(always)]
-    pub(crate) const fn any(self) -> bool {
-        self.0 != 0
+    pub(crate) const fn has_template_demand(self) -> bool {
+        self.0 & (Self::UNUSED | Self::READS) != 0
     }
 
     #[inline(always)]
@@ -32,6 +33,15 @@ impl BindingDemand {
     #[inline(always)]
     pub(crate) const fn reads(self) -> bool {
         self.0 & Self::READS != 0
+    }
+
+    #[inline(always)]
+    pub(crate) const fn initializers(self) -> bool {
+        self.0 & Self::INITIALIZERS != 0
+    }
+
+    pub(crate) fn demand_initializers(&mut self) {
+        self.0 |= Self::INITIALIZERS;
     }
 
     pub(crate) fn demand_unused(&mut self) {
@@ -47,7 +57,7 @@ impl Drawer {
     /// Whether a tag, directive or `ref` read has a relation to join.
     #[inline(always)]
     fn joins_setup_reads(&self) -> bool {
-        self.binding_demand.any()
+        self.binding_demand.has_template_demand()
             && (self.binding_demand.reads() || !self.croquis.unused_bindings.is_empty())
     }
 

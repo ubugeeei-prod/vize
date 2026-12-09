@@ -55,7 +55,6 @@ pub struct Drawer {
     /// both the parse and any clone.
     pub(crate) ident_cache: FxHashMap<CompactString, Vec<CompactString>>,
     pub(super) occurrence_capture: Option<Box<super::occurrences::OccurrenceCapture>>,
-    pub(super) binding_initializers: bool,
     pub(super) module_export_capture: Option<crate::script_parser::ModuleExportCapture>,
     pub(super) template_semantic_reuse: Option<Box<super::TemplateSemanticReuse>>,
 }
@@ -91,7 +90,6 @@ impl Drawer {
             ident_cache: FxHashMap::default(),
             occurrence_capture: None,
             module_export_capture: None,
-            binding_initializers: false,
             template_semantic_reuse: None,
         }
     }
@@ -120,7 +118,6 @@ impl Drawer {
             ident_cache: FxHashMap::default(),
             occurrence_capture: None,
             module_export_capture: None,
-            binding_initializers: false,
             template_semantic_reuse: None,
         };
         match packet {
@@ -137,7 +134,7 @@ impl Drawer {
 
     /// Capture direct lexical setup initializer calls during the existing script walk.
     pub fn with_binding_initializers(mut self) -> Self {
-        self.binding_initializers = true;
+        self.binding_demand.demand_initializers();
         self
     }
 

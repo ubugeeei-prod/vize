@@ -218,7 +218,7 @@ impl Drawer {
         scope_vars: &[CompactString],
         note_occurrences: bool,
     ) {
-        if self.binding_demand.any() {
+        if self.binding_demand.has_template_demand() {
             self.check_expression_text_refs_in::<true>(
                 content,
                 retained,
