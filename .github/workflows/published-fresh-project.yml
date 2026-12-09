@@ -17,6 +17,8 @@ on:
       - tools/support/release/verify_published/lsp_client.ts
       - tools/support/release/verify_published/package_managers.ts
       - tools/support/release/verify_published/package_manager_projects.ts
+      - tests/tooling/release/windows-js-config-public.test.ts
+      - tools/config/pkl/workflows/release/published-fresh-project.pkl
       - tests/tooling/release/published-fresh-project.test.ts
       - tests/tooling/release/release-workflow.test.ts
   workflow_call:
@@ -107,6 +109,11 @@ jobs:
           VIZE_PUBLISHED_FRESH_EVIDENCE: ${{ runner.temp }}/published-fresh-project/receipt.json
         run: >-
           node tools/support/release/verify_published/fresh_project.ts "${{ needs.resolve.outputs.version }}"
+      - name: Verify original Windows public consumers
+        if: runner.os == 'Windows'
+        env:
+          VIZE_PUBLIC_VERSION: ${{ needs.resolve.outputs.version }}
+        run: node --test tests/tooling/release/windows-js-config-public.test.ts
       - name: Verify reported component augmentations from public npm
         if: github.event_name != 'pull_request' && contains(fromJSON('["linux-x64-gnu","darwin-arm64","win32-x64-msvc"]'), matrix.platform)
         env:

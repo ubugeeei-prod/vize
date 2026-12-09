@@ -1,0 +1,11 @@
+<script lang="ts">
+import { defineComponent } from 'vue';
+
+const Mixin = defineComponent({ emits: ['foo'] });
+
+export default defineComponent({ mixins: [Mixin], props: { label: String } });
+</script>
+
+<template>
+  <span>{{ label }}</span>
+</template>

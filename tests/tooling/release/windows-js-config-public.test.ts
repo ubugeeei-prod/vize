@@ -69,7 +69,11 @@ void test(
   { skip: process.platform !== "win32" },
   (t) => {
     assert.match(publicVersion ?? "", /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u);
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-windows-tsrs-14636-"));
+    // GitHub's TEMP can use an 8.3 alias. Give the child the same physical
+    // project path its canonical input/config paths use, so reports are relative.
+    const root = fs.realpathSync.native(
+      fs.mkdtempSync(path.join(os.tmpdir(), "vize-windows-tsrs-14636-")),
+    );
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
     fs.writeFileSync(
       path.join(root, "package.json"),
@@ -162,7 +166,12 @@ void test(
           },
         ],
         programs: [
-          { root: ".", tsconfig: "tsconfig.json", compilerOptions, files: ["src/Counter.vue"] },
+          {
+            root: ".",
+            tsconfig: "tsconfig.json",
+            compilerOptions,
+            files: [path.join("src", "Counter.vue")],
+          },
         ],
         errorCount: broken ? 1 : 0,
         warningCount: 0,
@@ -245,7 +254,7 @@ void test(
       assert.deepEqual(packet, reference);
     }
     assert.deepEqual(reference, [
-      { file: path.join("src", "App.vue"), messages: [], errorCount: 0, warningCount: 0 },
+      { file: "src/App.vue", messages: [], errorCount: 0, warningCount: 0 },
     ]);
   },
 );

@@ -377,6 +377,14 @@
   },
   {
     "code": 2353,
+    "column": 22,
+    "file": "src/Parent3.vue",
+    "line": 17,
+    "message": "Object literal may only specify known properties, and '\"onFocus\"' does not exist in type 'VNodeProps & AllowedComponentProps & ComponentCustomProps'.",
+    "severity": 1
+  },
+  {
+    "code": 2353,
     "column": 36,
     "file": "src/Parent1.vue",
     "line": 23,

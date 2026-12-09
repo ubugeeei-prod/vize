@@ -6,6 +6,7 @@ mod jsx_required_keys;
 mod jsx_union_spread;
 mod lazy_constructor_return;
 mod mixed_vue2;
+mod normal_script_emits;
 mod readonly_public_props;
 mod receipt;
 mod shared_dom_types;
@@ -286,10 +287,12 @@ fn public_instance_slot_packets_remain_authenticated() {
     capture_golden("options-api-slots.record", &record);
     assert_eq!(
         record.as_str(),
-        lazy_constructor_return::slots(readonly_public_props::slots(wrapper_props::slots(
-            jsx_required_keys::slots(shared_dom_types::slots(jsx_union_spread::slots(
-                unextracted_options_props::slots(unowned_successor)
+        normal_script_emits::slots(lazy_constructor_return::slots(
+            readonly_public_props::slots(wrapper_props::slots(jsx_required_keys::slots(
+                shared_dom_types::slots(jsx_union_spread::slots(unextracted_options_props::slots(
+                    unowned_successor
+                )))
             )))
-        )))
+        ))
     );
 }

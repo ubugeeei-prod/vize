@@ -154,7 +154,8 @@ pub fn hint(id: &str) -> Option<&'static Hint> {
 /// `…Attributes & ReservedProps` for a native element, and for a listener the
 /// event-key object Vize projects from the component's emits
 /// (`{ [K in keyof ComponentEvents<…> as `on${…}`]?: unknown }`, printed as
-/// `{ onUpload?: unknown; }`). An `onX` key checked against any other type —
+/// `{ onUpload?: unknown; }`), or Vue's public props alone for a component
+/// that declares no events. An `onX` key checked against any other type —
 /// a nested object literal in a binding — is not a listener and stays
 /// unclassified.
 #[must_use]
@@ -163,12 +164,14 @@ pub fn for_template_type_diagnostic(code: Option<u32>, message: &str) -> Option<
         return None;
     }
     let (key, target) = excess_property(message)?;
-    let id = if vize_canon::component_check_display::names_component_props(target) {
+    // A component without props or events prints both checks as Vue's public
+    // attrs alone; the listener key tells the event check apart.
+    let id = if is_listener_key(key) && (is_event_keys_type(target) || target == VUE_PUBLIC_PROPS) {
+        ids::UNDECLARED_COMPONENT_EVENT
+    } else if vize_canon::component_check_display::names_component_props(target) {
         ids::UNDECLARED_COMPONENT_ATTR
     } else if target.contains("ReservedProps>") {
         ids::UNKNOWN_ELEMENT_ATTR
-    } else if is_listener_key(key) && is_event_keys_type(target) {
-        ids::UNDECLARED_COMPONENT_EVENT
     } else {
         return None;
     };
@@ -184,6 +187,9 @@ pub fn for_template_error(code: &str, message: &str) -> Option<&'static Hint> {
         .then(|| hint(ids::STRICT_SELF_CLOSING))
         .flatten()
 }
+
+/// The listener surface of a component without events: Vue's public props.
+const VUE_PUBLIC_PROPS: &str = "VNodeProps & AllowedComponentProps & ComponentCustomProps";
 
 /// `(key, type)` of TypeScript's
 /// `Object literal may only specify known properties, and 'KEY' does not exist in type 'TYPE'.`
@@ -249,6 +255,15 @@ mod tests {
             ),
             Some(ids::UNDECLARED_COMPONENT_ATTR)
         );
+        // A child without props prints its attribute check as the public
+        // attrs alone, like the listener check of a child without events.
+        assert_eq!(
+            id(
+                2353,
+                "Object literal may only specify known properties, and '\"depressed\"' does not exist in type 'VNodeProps & AllowedComponentProps & ComponentCustomProps'."
+            ),
+            Some(ids::UNDECLARED_COMPONENT_ATTR)
+        );
         assert_eq!(
             id(
                 2353,
@@ -267,6 +282,7 @@ mod tests {
             "Object literal may only specify known properties, and '\"onClick\"' does not exist in type '{ onUpload?: unknown; }'.",
             "Object literal may only specify known properties, and '\"onClick\"' does not exist in type '{ \"onUpdate:modelValue\"?: unknown; }'.",
             "Object literal may only specify known properties, and '\"onClick\"' does not exist in type '{ onChange?: unknown; ... 3 more ...; onKeydown?: unknown; }'.",
+            "Object literal may only specify known properties, and '\"onFoo\"' does not exist in type 'VNodeProps & AllowedComponentProps & ComponentCustomProps'.",
         ] {
             assert_eq!(
                 id(2353, message),
