@@ -40,6 +40,7 @@ pub fn use_public_rule_docs() {
     PUBLIC_RULE_DOCS.store(true, std::sync::atomic::Ordering::Relaxed);
 }
 
+/// Return a rule documentation reference, using public URLs when opted in.
 pub fn rule_docs_path(rule_name: &str) -> String {
     let page = rule_docs_reference(rule_name);
     if PUBLIC_RULE_DOCS.load(std::sync::atomic::Ordering::Relaxed) {
