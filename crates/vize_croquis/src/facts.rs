@@ -177,8 +177,8 @@ impl<'c> CroquisFacts<'c> {
 mod tests {
     use super::{Analysis, AnalysisConsumer, Bindings, CROQUIS_FACTS, CroquisFacts, Demand};
     use super::{
-        AnalysisError, ComponentUsages, ProvideInject, RaceConditions, Reactivity, UndefinedRefs,
-        UnusedBindings,
+        AnalysisError, BindingInitializers, ComponentUsages, ProvideInject, RaceConditions,
+        Reactivity, UndefinedRefs, UnusedBindings,
     };
     use crate::Croquis;
     use vize_l0::analysis::ids;
@@ -201,6 +201,7 @@ mod tests {
                 .with(ids::REACTIVITY)
                 .with(ids::PROVIDE_INJECT)
                 .with(ids::RACE_CONDITIONS)
+                .with(ids::BINDING_INITIALIZERS)
         );
         assert_eq!(
             (
@@ -211,6 +212,7 @@ mod tests {
                 Reactivity::ID,
                 ProvideInject::ID,
                 RaceConditions::ID,
+                BindingInitializers::ID,
             ),
             (
                 ids::BINDINGS,
@@ -220,6 +222,7 @@ mod tests {
                 ids::REACTIVITY,
                 ids::PROVIDE_INJECT,
                 ids::RACE_CONDITIONS,
+                ids::BINDING_INITIALIZERS,
             )
         );
     }
