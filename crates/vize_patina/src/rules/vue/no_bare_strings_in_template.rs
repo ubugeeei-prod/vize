@@ -138,17 +138,29 @@ impl NoBareStringsInTemplate {
                     value_range(ctx.source, binding),
                     ctx.t("vue/no-bare-strings-in-template.help"),
                 );
-            } else if self.directives.is_target(&binding)
-                && let Some(value) = directive_string(ctx, &binding)
-                && self.has_bare_string(&value)
-            {
-                ctx.warn_at_with_help(
-                    ctx.t("vue/no-bare-strings-in-template.message"),
-                    value_range(ctx.source, binding),
-                    ctx.t("vue/no-bare-strings-in-template.help"),
-                );
+            } else {
+                self.check_directive(ctx, binding);
             }
         });
+        // `walk_bindings` leaves out `v-if` / `v-else-if` / `v-for`, which
+        // upstream checks like any other directive. The default `v-text` is
+        // never structural, so only a configured list needs them.
+        if matches!(self.directives, TargetDirectives::Custom(_)) {
+            element.walk_structural_bindings(&mut |binding| self.check_directive(ctx, binding));
+        }
+    }
+
+    fn check_directive(&self, ctx: &mut LintContext<'_>, binding: MarkupBinding<'_>) {
+        if self.directives.is_target(&binding)
+            && let Some(value) = directive_string(ctx, &binding)
+            && self.has_bare_string(&value)
+        {
+            ctx.warn_at_with_help(
+                ctx.t("vue/no-bare-strings-in-template.message"),
+                value_range(ctx.source, binding),
+                ctx.t("vue/no-bare-strings-in-template.help"),
+            );
+        }
     }
 
     fn check_text(&self, ctx: &mut LintContext<'_>, text: &MarkupText<'_>, raw: bool) {

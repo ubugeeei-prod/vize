@@ -128,6 +128,38 @@ fn authored_directives_replace_the_default_v_text() {
 }
 
 #[test]
+fn listed_structural_directives_are_checked_like_any_other() {
+    let cases: &[(&str, usize)] = &[
+        (r#"<p v-if="'Save'"></p>"#, 1),
+        (r#"<p v-if="ok"></p><p v-else-if="'Save'"></p>"#, 1),
+        (r#"<p v-if="ok"></p><p v-else></p>"#, 0),
+        (r#"<template v-if="'Save'"><p></p></template>"#, 1),
+        (r#"<p v-if="'-'"></p>"#, 0),
+        (r#"<p v-for="item in items"></p>"#, 0),
+        (r#"<div v-pre><p v-if="'Save'"></p></div>"#, 0),
+    ];
+    let listed = configured(serde_json::json!({
+        "directives": ["v-if", "v-else-if", "v-for"]
+    }));
+    assert_warnings(&listed, cases);
+    for (source, expected) in cases {
+        let sfc = format!("<template>{source}</template>");
+        let result = listed.lint_sfc(&sfc, "App.vue");
+        assert_eq!(
+            result.warning_count, *expected,
+            "{sfc}: {:?}",
+            result.diagnostics
+        );
+    }
+
+    // The default `v-text` target leaves structural directives alone.
+    assert_warnings(
+        &configured(serde_json::json!({})),
+        &[(r#"<p v-if="'Save'"></p>"#, 0)],
+    );
+}
+
+#[test]
 fn directive_entries_need_the_v_prefix() {
     let linter = configured(serde_json::json!({ "directives": ["text", "html"] }));
     assert_warnings(
