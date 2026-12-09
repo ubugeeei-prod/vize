@@ -55,7 +55,8 @@ function snapshotBody(bytes: Buffer) {
 }
 
 const CURRENT_REPORT_SOURCES = new Set([
-  // CLI opts into public URLs; the library report contract remains unchanged.
+  "ced15d89731a6169a3be3ccb28cf48ff36307a47a6707e5f8eca9da972830ebe",
+  // CLI terminal reports opt into public URLs; structured and library reports retain paths.
   "a1af296dfa8821fe2a3382c47fdfeb7daf721ab6452074d060a8d7679821dd7e",
   "a7ce0e286f170bc397974ac2900a5bbdf4ec7e15feb614132d6c633e36b9e85f",
   "5d3ea2929558085dffa8d1cec43d3ba8677cd72ab648fba13535214ade5c7493",

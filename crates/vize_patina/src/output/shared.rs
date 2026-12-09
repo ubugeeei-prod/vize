@@ -27,26 +27,25 @@ pub fn register_plugin_rule_docs(docs: FxHashMap<&'static str, String>) {
     let _ = PLUGIN_RULE_DOCS.set(docs);
 }
 
-/// Return the rule's own documentation page.
-///
-/// The slug matches `ruleSlug`: non-alphanumeric runs become a single `-`,
-/// ASCII letters are lowercased, and leading or trailing hyphens are dropped.
-/// `vue/require-v-for-key` is `docs/content/rules/reference/vue-require-v-for-key.md`.
+/// Whether terminal reports should link to the public documentation.
 static PUBLIC_RULE_DOCS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
-/// Use public repository URLs for documentation emitted by this CLI process.
-/// Library callers retain repository paths unless they opt in explicitly.
+/// Use public repository URLs in terminal reports emitted by this CLI process.
+/// Structured reports and library callers retain their established path contract.
 pub fn use_public_rule_docs() {
     PUBLIC_RULE_DOCS.store(true, std::sync::atomic::Ordering::Relaxed);
 }
 
-/// Return a rule documentation reference, using public URLs when opted in.
+/// Return the rule's documentation page, preserving plugin-owned references.
 pub fn rule_docs_path(rule_name: &str) -> String {
-    let page = rule_docs_reference(rule_name);
+    rule_docs_reference(rule_name)
+}
+
+pub(super) fn terminal_rule_docs_reference(page: &str) -> String {
     if PUBLIC_RULE_DOCS.load(std::sync::atomic::Ordering::Relaxed) {
-        public_rule_docs_reference(&page)
+        public_rule_docs_reference(page)
     } else {
-        page
+        String::from(page)
     }
 }
 
@@ -381,7 +380,7 @@ mod public_reference_tests {
         ] {
             assert_eq!(
                 public_rule_docs_reference(page).as_str(),
-                format!("https://github.com/ubugeeei-prod/vize/blob/main/{page}")
+                vize_l0::cstr!("https://github.com/ubugeeei-prod/vize/blob/main/{page}")
             );
         }
         let external = "https://example.com/team-rules/no-ualert#usage";

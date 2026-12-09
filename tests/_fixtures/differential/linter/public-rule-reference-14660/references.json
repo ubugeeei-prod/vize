@@ -4,7 +4,7 @@
   "formats": [
     "plain",
     "stylish",
-    "text",
-    "json"
-  ]
+    "text"
+  ],
+  "jsonRuleDocsPath": "docs/content/rules/reference/vue-no-v-html.md"
 }

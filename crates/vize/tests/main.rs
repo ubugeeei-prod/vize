@@ -264,6 +264,7 @@ mod lint_nuxt_auto_imports_cli;
 mod lint_nuxt_render_dirs_cli;
 mod lint_pinia_dependency_cli;
 mod lint_plain_script_ownership_cli;
+mod lint_public_references;
 mod lint_prefixed_suppressions_cli;
 mod lint_preset_scope_cli;
 mod lint_preset_validation_cli;
