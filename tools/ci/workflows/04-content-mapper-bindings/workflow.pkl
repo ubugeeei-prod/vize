@@ -1,0 +1,49 @@
+import "../../lib/Actions.pkl" as ci
+
+name = "Content Mapper v1 bindings"
+
+// Re-reads every Content Mapper v1 binding receipt from the run that produced
+// it. Fail-closed: a missing or expired artifact or log, a closed owner issue,
+// or a cited artifact that expires within 14 days fails the run, so receipts
+// are rebound before they expire.
+on {
+  schedule = new Listing {
+    // Daily, after the 04:21 UTC Content Mapper Conformance run.
+    new Dynamic { cron = "47 6 * * *" }
+  }
+  workflow_dispatch = null
+}
+
+concurrency {
+  group = "content-mapper-bindings-${{ github.ref }}"
+  `cancel-in-progress` = true
+}
+
+permissions {
+  actions = "read"
+  contents = "read"
+}
+
+jobs {
+  verify {
+    name = "Verify Content Mapper v1 binding receipts"
+    `runs-on` = ci.linuxSmall
+    `timeout-minutes` = 20
+    steps = new Listing {
+      new Dynamic {
+        name = "Checkout Vize"
+        uses = ci.checkout
+        with { `persist-credentials` = false }
+      }
+      ci.workspaceVp()
+      ci.command("Install JS dependencies", "vp install --frozen-lockfile --prefer-offline")
+      new Dynamic {
+        name = "Verify binding receipts and their expiry"
+        env {
+          GH_TOKEN = "${{ github.token }}"
+        }
+        run = "node tools/commands/release/verify-content-mapper-bindings.ts --repo \"$GITHUB_REPOSITORY\" --expiry-margin-days 14"
+      }
+    }
+  }
+}

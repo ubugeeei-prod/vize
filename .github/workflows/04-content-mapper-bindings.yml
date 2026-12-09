@@ -1,0 +1,35 @@
+# DO NOT EDIT. Generated from tools/ci/workflows/04-content-mapper-bindings/workflow.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+name: Content Mapper v1 bindings
+on:
+  schedule:
+    - cron: 47 6 * * *
+  workflow_dispatch: null
+concurrency:
+  group: content-mapper-bindings-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    name: Verify Content Mapper v1 binding receipts
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    timeout-minutes: 20
+    steps:
+      - name: Checkout Vize
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa
+        with:
+          version: 1.8.0
+          node-version-file: package.json
+          cache: true
+          run-install: false
+      - name: Install JS dependencies
+        run: vp install --frozen-lockfile --prefer-offline
+      - name: Verify binding receipts and their expiry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/commands/release/verify-content-mapper-bindings.ts --repo "$GITHUB_REPOSITORY" --expiry-margin-days 14
