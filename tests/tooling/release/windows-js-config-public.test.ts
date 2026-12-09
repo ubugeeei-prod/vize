@@ -162,7 +162,12 @@ void test(
           },
         ],
         programs: [
-          { root: ".", tsconfig: "tsconfig.json", compilerOptions, files: ["src/Counter.vue"] },
+          {
+            root: ".",
+            tsconfig: path.join(root, "tsconfig.json"),
+            compilerOptions,
+            files: [filename],
+          },
         ],
         errorCount: broken ? 1 : 0,
         warningCount: 0,
