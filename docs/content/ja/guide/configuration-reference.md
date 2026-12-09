@@ -110,6 +110,37 @@ TypeScript 標準の `extends`（パッケージと配列の形式を含む）�
 
 `optionsWrapper` は未対応です。Vue ツールではコードを前後から包む prefix/suffix を指定するもので、Options API のスイッチではありません。Vize の既存の Options API 検査は別の `vue.typeChecker.optionsApi` で設定します。ここに挙げた対応は限定的なマッピングで、すべての `vue-tsc` オプションとの同等性を示すものではありません。
 
+### strictTemplates とコンポーネント属性
+
+Vize の `strictTemplates` は、コンポーネントに実在する HTML 属性名を許す互換動作を
+維持します。たとえば、props に宣言されていない `inert`・`title`・`href` も、SFC と
+ライブラリのコンポーネントで通ることがあります。vue-tsc の標準の厳密な属性チェック
+とは異なるため、`strictTemplates` だけでは両者の診断が一致しない場合があります。
+
+宣言された props と Vue の公開コンポーネント属性だけを使い、HTML 属性の一括許可と
+ルート属性の暗黙的な推論を止めるには、両方のオプションを明示します。
+
+```json
+{
+  "vueCompilerOptions": {
+    "strictTemplates": true,
+    "strictComponentAttrs": true,
+    "fallthroughAttributes": false
+  }
+}
+```
+
+`strictComponentAttrs: true` は HTML 属性の一括許可を外します。ただし、
+`fallthroughAttributes` を省略すると SFC のルート属性を推論するため、それも止めるには
+`false` を明示します。`true` なら実際に転送されるルートの属性を維持します。
+`key`・`ref`・`class`・`style` と、`ComponentCustomProps` の型拡張は利用できます。
+`checkUnknownProps: false` の明示は、この設定を含む未知の props のチェックを無効にします。
+
+この2つの設定で #14677 の `Foo`・`Panel` にある6か所の未宣言属性を検出します。
+診断の提案コードや文面は TypeScript エンジン間で異なる場合があります。この設定は
+許可される属性名の差を扱うもので、型チェッカー全体の診断一致を保証するものではありません。
+
+
 ### Options API と旧 Vue の互換性
 
 `vue.typeChecker.optionsApi` は、Vue 3 の Options API を使ったコンポーネントのテンプレートで、`data`・`computed`・`methods`・`inject`・`setup`・`props` のバインディングを解決します。通常の `<script> export default { ... }` が対象です。標準ビルドに含まれ、`vue-tsc` と同じく **デフォルトで有効**です。`<script setup>` のコンポーネントではこの処理を実行しないため、その経路に追加のコストはかかりません。無効にするには `optionsApi: false` を設定します。
