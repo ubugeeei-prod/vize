@@ -1,0 +1,5 @@
+export type User = { id: number };
+export declare class C {
+  private x: number;
+}
+export type UserBox = C;
