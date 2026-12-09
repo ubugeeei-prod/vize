@@ -229,7 +229,9 @@ fn configured_cross_file_findings_keep_complete_reports_and_input_bytes() {
             let expected_stdout = if format == "json" {
                 crate::support::current_rule_documentation::json_stdout(&historical_stdout)
             } else {
-                crate::support::current_rule_documentation::plain(&historical_stdout)
+                crate::support::terminal_rule_references::expected(
+                    &crate::support::current_rule_documentation::plain(&historical_stdout),
+                )
             };
             assert_eq!(
                 output.stdout,
