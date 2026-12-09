@@ -78,7 +78,9 @@ import OptionalProp from './OptionalProp.vue'
         })
         .collect();
 
-    let param_type = "$ComponentCheckProps<Props, $FallthroughAttrs>";
+    let tail = " & VNodeProps & AllowedComponentProps & ComponentCustomProps & <fallthrough attrs>";
+    let single = cstr!("{{ readonly someValue: number; }}{tail}");
+    let pair = cstr!("{{ readonly someValue: number; readonly other: string; }}{tail}");
     assert_eq!(
         snapshot,
         vec![
@@ -86,28 +88,28 @@ import OptionalProp from './OptionalProp.vue'
                 String::from("src/Parent.vue"),
                 Some(2345),
                 cstr!(
-                    "10:4:error Argument of type '{{ other: string; }}' is not assignable to parameter of type '{param_type}'.\nProperty 'someValue' is missing in type '{{ other: string; }}' but required in type '{{ readonly someValue: number; readonly other: string; }}'."
+                    "10:4:error Argument of type '{{ other: string; }}' is not assignable to parameter of type '{pair}'.\nProperty 'someValue' is missing in type '{{ other: string; }}' but required in type '{{ readonly someValue: number; readonly other: string; }}'."
                 ),
             ),
             (
                 String::from("src/Parent.vue"),
                 Some(2345),
                 cstr!(
-                    "7:4:error Argument of type '{{}}' is not assignable to parameter of type '{param_type}'.\nProperty 'someValue' is missing in type '{{}}' but required in type '{{ readonly someValue: number; }}'."
+                    "7:4:error Argument of type '{{}}' is not assignable to parameter of type '{single}'.\nProperty 'someValue' is missing in type '{{}}' but required in type '{{ readonly someValue: number; }}'."
                 ),
             ),
             (
                 String::from("src/Parent.vue"),
                 Some(2345),
                 cstr!(
-                    "8:4:error Argument of type '{{}}' is not assignable to parameter of type '{param_type}'.\nType '{{}}' is missing the following properties from type '{{ readonly someValue: number; readonly other: string; }}': someValue, other"
+                    "8:4:error Argument of type '{{}}' is not assignable to parameter of type '{pair}'.\nType '{{}}' is missing the following properties from type '{{ readonly someValue: number; readonly other: string; }}': someValue, other"
                 ),
             ),
             (
                 String::from("src/Parent.vue"),
                 Some(2345),
                 cstr!(
-                    "9:4:error Argument of type '{{ someValue: number; }}' is not assignable to parameter of type '{param_type}'.\nProperty 'other' is missing in type '{{ someValue: number; }}' but required in type '{{ readonly someValue: number; readonly other: string; }}'."
+                    "9:4:error Argument of type '{{ someValue: number; }}' is not assignable to parameter of type '{pair}'.\nProperty 'other' is missing in type '{{ someValue: number; }}' but required in type '{{ readonly someValue: number; readonly other: string; }}'."
                 ),
             ),
         ],

@@ -56,5 +56,6 @@ fn undeclared_attribute_message_keeps_the_type_text_of_its_witness() {
     );
 }
 
-/// The message `main` reported before the witness became a shared alias.
-const EXPECTED: &str = r#"6:18:error Object literal may only specify known properties, and '"p0"' does not exist in type '$SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; "accent-height"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; } & { ...; }'."#;
+/// The message `main` reported before the witness became a shared alias,
+/// with the child's props printed as authored.
+const EXPECTED: &str = r#"6:18:error Object literal may only specify known properties, and '"p0"' does not exist in type '{ bar: "a"; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; "accent-height"?: unknown; accentHeight?: unknown; ... 678 more ...; zoomAndPan?: unknown; } & { ...; } & { ...; }'."#;

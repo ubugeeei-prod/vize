@@ -176,7 +176,6 @@ export type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $Requ
 ] extends [never]
   ? {}
   : { [K in keyof __F as K extends __K ? K : never]: __F[K] };
-type $ComponentCheckProps<P, T> = { readonly [K in keyof P]: P[K] } & T;
 type $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I
   ? $IsAny<__I> extends true
     ? Record<string, unknown>
@@ -296,22 +295,23 @@ export type $UsageNativeFallthroughBox<C> =
         : [__F]
       : []
     : [];
+// The checked parameter is spelled inline: an alias would print its generated name in diagnostics.
 export type $PropChecker<C, P, T> =
   $IsAny<C> extends true
     ? (props: { readonly [K in keyof P]: P[K] } & Record<string, unknown>) => void
     : C extends { __vizeCheck: infer __F }
       ? $IsAny<__F> extends true
-        ? (props: $ComponentCheckProps<P, T>) => void
+        ? (props: { readonly [K in keyof P]: P[K] } & T) => void
         : unknown extends __F
-          ? (props: $ComponentCheckProps<P, T>) => void
+          ? (props: { readonly [K in keyof P]: P[K] } & T) => void
           : __F extends (...args: any[]) => any
             ? __F
-            : (props: $ComponentCheckProps<P, T>) => void
+            : (props: { readonly [K in keyof P]: P[K] } & T) => void
       : $IsLibraryGenericExport<C> extends true
         ? [$LiteralKeys<T>] extends [never]
           ? C | ((props: T) => void)
           : C
-        : (props: $ComponentCheckProps<P, T>) => void;
+        : (props: { readonly [K in keyof P]: P[K] } & T) => void;
 export type $PropValue<
   P,
   K extends PropertyKey,

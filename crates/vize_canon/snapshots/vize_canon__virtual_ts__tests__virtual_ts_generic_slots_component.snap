@@ -153,9 +153,10 @@ function onClick(): void {
 
 
   // Setup-scoped props type artifact
-  type $SetupProps = {
+  const __vize_setup_props_type = undefined as unknown as {
   value?: T;
 };
+  type $SetupProps = typeof __vize_setup_props_type;
   const __vize_setup_props = undefined as unknown as $SetupProps;
   // ========== Template Scope (inherits from setup) ==========
   ;(function __template() {

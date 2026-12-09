@@ -148,7 +148,8 @@ pub fn hint(id: &str) -> Option<&'static Hint> {
 /// TS2353 is TypeScript's excess-property error. In a template it is reported
 /// on the props object Vize's projection builds for one element, so its key
 /// is an authored attribute or listener and its type says whose props were
-/// checked: `$ComponentCheckProps<…>` for a component, Vue's
+/// checked: the component's props joined with Vue's public attrs
+/// ([`names_component_props`]) for a component, Vue's
 /// `…Attributes & ReservedProps` for a native element, and for a listener the
 /// event-key object Vize projects from the component's emits
 /// (`{ [K in keyof ComponentEvents<…> as `on${…}`]?: unknown }`, printed as
@@ -161,7 +162,7 @@ pub fn for_template_type_diagnostic(code: Option<u32>, message: &str) -> Option<
         return None;
     }
     let (key, target) = excess_property(message)?;
-    let id = if target.contains("$ComponentCheckProps<") {
+    let id = if names_component_props(target) {
         ids::UNDECLARED_COMPONENT_ATTR
     } else if target.contains("ReservedProps>") {
         ids::UNKNOWN_ELEMENT_ATTR
@@ -171,6 +172,24 @@ pub fn for_template_type_diagnostic(code: Option<u32>, message: &str) -> Option<
         return None;
     };
     hint(id)
+}
+
+/// Vue's public component attrs as TypeScript prints them in a component's
+/// checked props. Every closed component props check joins the component's
+/// own props with exactly these three, in this order, as vue-tsc does.
+const VUE_PUBLIC_COMPONENT_ATTRS: &str =
+    "VNodeProps & AllowedComponentProps & ComponentCustomProps";
+/// The same attrs joined after the component's own props.
+const JOINED_VUE_PUBLIC_COMPONENT_ATTRS: &str =
+    " & VNodeProps & AllowedComponentProps & ComponentCustomProps";
+
+/// Whether a printed type is a component's closed props check: the
+/// component's own props (printed first, absent when it declares none), then
+/// Vue's public attrs.
+#[must_use]
+pub fn names_component_props(type_text: &str) -> bool {
+    type_text.starts_with(VUE_PUBLIC_COMPONENT_ATTRS)
+        || type_text.contains(JOINED_VUE_PUBLIC_COMPONENT_ATTRS)
 }
 
 /// The hint for one error a template gate listed (`ErrorCode` variant name and
@@ -236,9 +255,23 @@ mod tests {
         assert_eq!(
             id(
                 2353,
-                "Object literal may only specify known properties, and '\"behavior\"' does not exist in type '$ComponentCheckProps<{}, $PublicComponentAttrs & { abbr?: unknown; }>'."
+                "Object literal may only specify known properties, and '\"behavior\"' does not exist in type 'VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; }'."
             ),
             Some(ids::UNDECLARED_COMPONENT_ATTR)
+        );
+        assert_eq!(
+            id(
+                2353,
+                "Object literal may only specify known properties, and '\"depressed\"' does not exist in type '{ readonly title: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; ... 679 more ...; zoomAndPan?: unknown; }'."
+            ),
+            Some(ids::UNDECLARED_COMPONENT_ATTR)
+        );
+        assert_eq!(
+            id(
+                2353,
+                "Object literal may only specify known properties, and '\"depressed\"' does not exist in type 'MyVNodeProps & AllowedComponentProps & ComponentCustomProps'."
+            ),
+            None
         );
         assert_eq!(
             id(

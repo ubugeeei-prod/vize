@@ -62,9 +62,9 @@ fn standard_tsgo_keeps_required_literals_through_value_preserving_wrappers() {
         concat!(
             "src/AsBoolean.vue(6,9): error TS18048: 'label' is possibly 'undefined'.\n",
             "src/Controls.vue(8,9): error TS18048: 'label' is possibly 'undefined'.\n",
-            "src/Parent.vue(8,4): error TS2345: Argument of type '{ asConst: string; angleConst: string; parenthesized: string; satisfied: string; }' is not assignable to parameter of type 'ComponentPropsForTemplate<Props, VueTemplatePublicAttrsType & Record<string, unknown>>'.\n",
+            "src/Parent.vue(8,4): error TS2345: Argument of type '{ asConst: string; angleConst: string; parenthesized: string; satisfied: string; }' is not assignable to parameter of type '{ readonly asConst: string; readonly angleConst: string; readonly parenthesized: string; readonly satisfied: string; readonly asTrue: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\n",
             "  Property '\"asTrue\"' is missing in type '{ asConst: string; angleConst: string; parenthesized: string; satisfied: string; }' but required in type '{ readonly asConst: string; readonly angleConst: string; readonly parenthesized: string; readonly satisfied: string; readonly asTrue: string; }'.\n",
-            "src/Parent.vue(7,4): error TS2345: Argument of type '{}' is not assignable to parameter of type 'ComponentPropsForTemplate<Props, VueTemplatePublicAttrsType & Record<string, unknown>>'.\n",
+            "src/Parent.vue(7,4): error TS2345: Argument of type '{}' is not assignable to parameter of type '{ readonly label: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\n",
             "  Property '\"label\"' is missing in type '{}' but required in type '{ readonly label: string; }'.\n",
         ),
         "{}",

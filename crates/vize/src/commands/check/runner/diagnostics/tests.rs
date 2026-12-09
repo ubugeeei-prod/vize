@@ -59,18 +59,18 @@ fn json_vue_script_diagnostic_stays_concise() {
 }
 
 #[test]
-fn missing_required_prop_hides_setup_props_type() {
-    let message = "Argument of type '{ items: number[]; }' is not assignable to parameter of type '$SetupProps<{ readonly headers: string[]; readonly items: number[]; }, $PublicComponentAttrs & { zoomAndPan?: string; }>'.\nProperty 'headers' is missing in type '{ items: number[]; }' but required in type '{ readonly headers: string[]; readonly items: number[]; }'.";
+fn missing_required_prop_of_a_generic_child_is_named() {
+    let message = "Argument of type '{ value: \"a\"; }' is not assignable to parameter of type '{ value: \"a\"; count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; } & ... & Record<...>'.\nProperty 'count' is missing in type '{ value: \"a\"; }' but required in type '{ value: \"a\"; count: number; }'.";
 
     assert_eq!(
         user_facing_type_message(true, message),
-        "Missing required prop `headers`."
+        "Missing required prop `count`."
     );
 }
 
 #[test]
-fn missing_required_prop_hides_component_check_props_type() {
-    let message = "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<{ readonly text: string; }, $PublicComponentAttrs>'.\nProperty 'text' is missing in type '{}' but required in type '{ readonly text: string; }'.";
+fn missing_required_prop_of_a_component_is_named() {
+    let message = "Argument of type '{}' is not assignable to parameter of type '{ readonly text: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'text' is missing in type '{}' but required in type '{ readonly text: string; }'.";
 
     assert_eq!(
         user_facing_type_message(true, message),
@@ -79,25 +79,38 @@ fn missing_required_prop_hides_component_check_props_type() {
 }
 
 #[test]
+fn missing_required_prop_of_an_opaque_component_is_named() {
+    let message = "Argument of type '{}' is not assignable to parameter of type '{ readonly to: string; } & Record<string, unknown>'.\nProperty 'to' is missing in type '{}' but required in type '{ readonly to: string; }'.";
+
+    assert_eq!(
+        user_facing_type_message(true, message),
+        "Missing required prop `to`."
+    );
+}
+
+#[test]
 fn type_message_simplification_is_narrow() {
     let ordinary_message =
         "Property 'headers' is missing in type '{}' but required in type '{ headers: string[]; }'.";
-    let plural_message = "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<{}>'. Type '{}' is missing the following properties: headers, items";
+    let plural_message = "Argument of type '{}' is not assignable to parameter of type '{ readonly headers: string[]; readonly items: number[]; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'. Type '{}' is missing the following properties: headers, items";
+    let function_message = "Argument of type '{}' is not assignable to parameter of type 'Options'.\nProperty 'headers' is missing in type '{}' but required in type 'Options'.";
+    let component_message = "Argument of type '{}' is not assignable to parameter of type '{ readonly text: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'.\nProperty 'text' is missing in type '{}' but required in type '{ readonly text: string; }'.";
 
     assert_eq!(
         user_facing_type_message(true, ordinary_message),
         ordinary_message
     );
     assert_eq!(
-        user_facing_type_message(
-            false,
-            "$SetupProps Property 'headers' is missing in type {}"
-        ),
-        "$SetupProps Property 'headers' is missing in type {}"
+        user_facing_type_message(false, component_message),
+        component_message
     );
     assert_eq!(
         user_facing_type_message(true, plural_message),
         plural_message
+    );
+    assert_eq!(
+        user_facing_type_message(true, function_message),
+        function_message
     );
 }
 

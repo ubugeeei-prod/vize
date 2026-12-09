@@ -62,7 +62,7 @@ defineProps<{ modelValue?: string }>();
         "fallthrough-component-root-strict",
         &report,
         &[
-            r#"error:4:29 [TS2353] Object literal may only specify known properties, and '"modelValue"' does not exist in type '$ComponentCheckProps<Props, $CheckTail>'. (source: <template><Child title="ok" model-value="draft" data-test-id="base-input" /></template>)"#,
+            r#"error:4:29 [TS2353] Object literal may only specify known properties, and '"modelValue"' does not exist in type '{ readonly title: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & <check tail>'. (source: <template><Child title="ok" model-value="draft" data-test-id="base-input" /></template>)"#,
         ],
     );
     // With `fallthroughAttributes`, the root component's props are `Child`'s.
@@ -87,7 +87,7 @@ defineProps<{ modelValue?: string }>();
         "fallthrough-component-root-unknown",
         &report,
         &[
-            r#"error:4:75 [TS2353] Object literal may only specify known properties, and '"w48px"' does not exist in type '$ComponentCheckProps<Props, $CheckTail>'. (source: <template><Child title="ok" model-value="draft" data-test-id="base-input" w-48px /></template>)"#,
+            r#"error:4:75 [TS2353] Object literal may only specify known properties, and '"w48px"' does not exist in type '{ readonly title: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & <check tail>'. (source: <template><Child title="ok" model-value="draft" data-test-id="base-input" w-48px /></template>)"#,
         ],
     );
     let _ = std::fs::remove_dir_all(project_root);

@@ -9,6 +9,7 @@ const TSGO_ENV: &str = "VIZE_TEST_CONTENT_MAPPER_TSGO";
 const JAVASCRIPT_TSC_ENV: &str = "VIZE_TEST_CONTENT_MAPPER_JAVASCRIPT_TSC";
 const VUE_ENV: &str = "VIZE_TEST_CONTENT_MAPPER_VUE";
 
+mod authored_prop_types;
 mod class_prop_constructor_13112;
 mod commented_vif_11378;
 mod component_function_ref_contract;

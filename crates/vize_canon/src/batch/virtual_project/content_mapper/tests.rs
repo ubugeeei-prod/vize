@@ -84,7 +84,7 @@ const café = ref(<span />)
 }
 
 #[test]
-fn component_input_diagnostics_use_public_display_names() {
+fn component_input_checks_print_props_without_generated_aliases() {
     let source = r#"<script setup lang="ts">
 import Child from './Child.vue'
 const $ComponentCheckProps = 1
@@ -103,31 +103,36 @@ const $ComponentCheckProps = 1
         "authored identifiers must remain byte-identical:\n{}",
         result.text
     );
+    // The checked parameter is written inline and the public attrs are an
+    // intersection, so TypeScript prints the props and Vue's own attr types
+    // instead of a generated alias name.
     assert_eq!(
         (
+            result.text.matches("type $ComponentCheckProps<").count(),
             result
                 .text
                 .matches("type ComponentPropsForTemplate<")
                 .count(),
             result
                 .text
+                .matches("interface $PublicComponentAttrs")
+                .count(),
+            result
+                .text
                 .matches("interface VueTemplatePublicAttrsType")
                 .count(),
         ),
-        (1, 1),
-        "generated diagnostic types need public display names:\n{}",
+        (0, 0, 0, 0),
+        "no generated alias may name a component's checked props:\n{}",
         result.text
     );
     assert_eq!(
-        (
-            result.text.matches("type $ComponentCheckProps<").count(),
-            result
-                .text
-                .matches("interface $PublicComponentAttrs")
-                .count(),
-        ),
-        (0, 0),
-        "internal helper names must not reach TypeScript diagnostics:\n{}",
+        result
+            .text
+            .matches(" = ({ v: $VueVNodeProps } extends { v: { readonly __vizeUnresolved: true } } ? {} : $VueVNodeProps) & ({ v: $VueAllowedComponentProps } extends { v: { readonly __vizeUnresolved: true } } ? {} : $VueAllowedComponentProps) & ({ v: $VueComponentCustomProps } extends { v: { readonly __vizeUnresolved: true } } ? {} : $VueComponentCustomProps);")
+            .count(),
+        1,
+        "Vue's public attrs stay an intersection of Vue's types:\n{}",
         result.text
     );
 }

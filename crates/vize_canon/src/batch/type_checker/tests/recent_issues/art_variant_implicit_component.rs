@@ -92,7 +92,8 @@ defineArt(MyCard, { title: "MyCard" });
         normalize_native_attribute_pretty_print(diagnostic_body(&explicit_missing.2, "7:28:"));
     let missing_title = concat!(
         "error Argument of type '{ elevated: true; }' is not assignable to parameter of type ",
-        "'$ComponentCheckProps<Props, $PublicComponentAttrs & <native attributes>>'.\n",
+        "'{ readonly title: string; readonly elevated?: boolean | undefined; } & ",
+        "VNodeProps & AllowedComponentProps & ComponentCustomProps & <native attributes>'.\n",
         "Property 'title' is missing in type '{ elevated: true; }' but required in type ",
         "'{ readonly title: string; readonly elevated?: boolean | undefined; }'.",
     );
@@ -109,9 +110,10 @@ fn diagnostic_body<'a>(message: &'a str, site: &str) -> &'a str {
 fn normalize_native_attribute_pretty_print(message: &str) -> String {
     const PREFIX: &str = concat!(
         "error Argument of type '{ elevated: true; }' is not assignable to parameter of type ",
-        "'$ComponentCheckProps<Props, $PublicComponentAttrs",
+        "'{ readonly title: string; readonly elevated?: boolean | undefined; } & ",
+        "VNodeProps & AllowedComponentProps & ComponentCustomProps",
     );
-    const SUFFIX: &str = ">'.\n";
+    const SUFFIX: &str = "'.\n";
     let body = message
         .strip_prefix(PREFIX)
         .expect("missing-prop diagnostic keeps the component-check prefix");
@@ -125,19 +127,20 @@ fn normalize_native_attribute_pretty_print(message: &str) -> String {
 fn native_attribute_pretty_print_normalization_keeps_the_exact_prop_error() {
     const PREFIX: &str = concat!(
         "error Argument of type '{ elevated: true; }' is not assignable to parameter of type ",
-        "'$ComponentCheckProps<Props, $PublicComponentAttrs",
+        "'{ readonly title: string; readonly elevated?: boolean | undefined; } & ",
+        "VNodeProps & AllowedComponentProps & ComponentCustomProps",
     );
     const PROPERTY: &str = concat!(
         "Property 'title' is missing in type '{ elevated: true; }' but required in type ",
         "'{ readonly title: string; readonly elevated?: boolean | undefined; }'.",
     );
-    let expected = format!("{PREFIX} & <native attributes>>'.\n{PROPERTY}");
+    let expected = format!("{PREFIX} & <native attributes>'.\n{PROPERTY}");
 
     for native_attributes in [
         " & { [x: string]: unknown; } & { [x: `data${string}`]: unknown; } & Record<string, unknown>",
         " & { abbr?: unknown; ... 673 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>",
     ] {
-        let message = format!("{PREFIX}{native_attributes}>'.\n{PROPERTY}");
+        let message = format!("{PREFIX}{native_attributes}'.\n{PROPERTY}");
         assert_eq!(normalize_native_attribute_pretty_print(&message), expected);
     }
 }

@@ -95,8 +95,8 @@ const stringHandler = (_value: string) => {}
     // was optional, and all four were silent.
     let flattened =
         "{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; }";
-    let props_parameter = "$ComponentCheckProps<Props, $PublicComponentAttrs & { [x: string]: unknown; } & { [x: `data${Capitalize<string>}`]: unknown; [x: `data-${string}`]: unknown; }>";
-    let inline_parameter = "$ComponentCheckProps<{ count: number; onSave?: ((value: string) => void) | undefined; }, $PublicComponentAttrs & { [x: string]: unknown; } & { [x: `data${Capitalize<string>}`]: unknown; [x: `data-${string}`]: unknown; }>";
+    let props_parameter = "{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; }";
+    let inline_parameter = "{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; }";
     assert_eq!(
         snapshot,
         vec![
