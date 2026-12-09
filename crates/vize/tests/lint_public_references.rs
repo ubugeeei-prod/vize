@@ -6,7 +6,7 @@ fn cli_rule_references_are_absolute_in_terminal_and_machine_formats() {
     let root = tempfile::tempdir().unwrap();
     fs::write(
         root.path().join("App.vue"),
-        r#"<template><main v-html="html"/></template>"#,
+        include_str!("../../../tests/_fixtures/differential/linter/public-rule-reference-14660/Reference.vue.txt"),
     )
     .unwrap();
     for format in ["plain", "stylish", "text", "json"] {
