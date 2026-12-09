@@ -1,0 +1,8 @@
+{
+  "name": "kit",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    "./app": { "types": "./app.d.ts", "default": "./app.js" }
+  }
+}

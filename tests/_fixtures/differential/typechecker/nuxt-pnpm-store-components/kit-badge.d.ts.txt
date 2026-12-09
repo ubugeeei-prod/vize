@@ -1,0 +1,3 @@
+import { DefineSetupFnComponent } from "vue";
+declare const _default: DefineSetupFnComponent<{ label: string }>;
+export default _default;

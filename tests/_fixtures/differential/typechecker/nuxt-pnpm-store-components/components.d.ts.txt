@@ -1,0 +1,10 @@
+interface _GlobalComponents {
+  KitTime: typeof import("../../node_modules/.pnpm/kit@1.0.0/node_modules/kit/dist/components/time.vue")['default']
+  KitBadge: typeof import("../../node_modules/.pnpm/kit@1.0.0/node_modules/kit/dist/components/badge")['default']
+}
+
+declare module 'vue' {
+  export interface GlobalComponents extends _GlobalComponents { }
+}
+
+export {}

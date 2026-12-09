@@ -1,0 +1,6 @@
+export interface KitTimeProps {
+    datetime: string | number | Date;
+}
+declare const __VLS_export: import("vue").DefineComponent<KitTimeProps, {}, {}, {}, {}, import("vue").ComponentOptionsMixin, import("vue").ComponentOptionsMixin, {}, string, import("vue").PublicProps, Readonly<KitTimeProps> & Readonly<{}>, {}, {}, {}, {}, string, import("vue").ComponentProvideOptions, false, {}, any>;
+declare const _default: typeof __VLS_export;
+export default _default;

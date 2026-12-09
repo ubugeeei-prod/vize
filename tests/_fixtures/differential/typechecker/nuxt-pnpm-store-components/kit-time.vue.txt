@@ -1,0 +1,7 @@
+<script setup lang="ts">
+defineProps<{ datetime: string | number | Date }>();
+</script>
+
+<template>
+  <time>{{ datetime }}</time>
+</template>

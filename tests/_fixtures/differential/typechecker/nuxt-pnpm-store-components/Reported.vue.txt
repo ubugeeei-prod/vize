@@ -1,0 +1,4 @@
+<template>
+  <KitTime :datetime="{}" />
+  <KitBadge :label="1" />
+</template>

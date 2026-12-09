@@ -1,0 +1,3 @@
+/// <reference types="kit/app" />
+/// <reference path="types/components.d.ts" />
+export {}

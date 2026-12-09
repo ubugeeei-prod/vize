@@ -66839,6 +66839,91 @@
       }
     },
     {
+      "id": "typechecker/nuxt-pnpm-store-components/store-declared-component-props",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "check_nuxt_manifest_ambient_cli::pnpm_store_components::components_declared_in_a_pnpm_store_entry_keep_their_props",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "nuxt-pnpm-store-components/tsconfig.json.txt",
+          "sha256": "512ad43b6c359ce354a041eb219a7c8e9dec8fdc750ebfd0bceaf02ff41546a9"
+        },
+        {
+          "file": "nuxt.config.ts",
+          "path": "nuxt-pnpm-store-components/nuxt.config.ts.txt",
+          "sha256": "2189fa994891ed46f10fbcd98ebfcd2d2178e871753ae2d2d6b09f6e24b282ad"
+        },
+        {
+          "file": ".nuxt/nuxt.d.ts",
+          "path": "nuxt-pnpm-store-components/nuxt.d.ts.txt",
+          "sha256": "fb85a509dfd7aa06f8829f463c6301fef86350505038d99248f2dd4b3dc2e8f4"
+        },
+        {
+          "file": ".nuxt/types/components.d.ts",
+          "path": "nuxt-pnpm-store-components/components.d.ts.txt",
+          "sha256": "6c93dbf9937daf2de51623e9ec0adb9b44460e2f062e7d7fb67f848adc75ad6c"
+        },
+        {
+          "file": "app/Reported.vue",
+          "path": "nuxt-pnpm-store-components/Reported.vue.txt",
+          "sha256": "6cacfd914f33caa76115de9bf7088db7cf8dab1389720abf903ed9811c63b397"
+        },
+        {
+          "file": "app/Valid.vue",
+          "path": "nuxt-pnpm-store-components/Valid.vue.txt",
+          "sha256": "baa6255c25e3aa07c920cc1758535fe22d129c9b0ada85042ce901036c9fb22e"
+        },
+        {
+          "file": "node_modules/.pnpm/kit@1.0.0/node_modules/kit/package.json",
+          "path": "nuxt-pnpm-store-components/kit-package.json.txt",
+          "sha256": "0157f23683fe1754815ea7d3537fdc70a1eff9438c58f1390903c47fbf3fc965"
+        },
+        {
+          "file": "node_modules/.pnpm/kit@1.0.0/node_modules/kit/app.d.ts",
+          "path": "nuxt-pnpm-store-components/kit-app.d.ts.txt",
+          "sha256": "db8e26b83e6708b250200435440c326d84dd9f07114c72b33775569486bebd0b"
+        },
+        {
+          "file": "node_modules/.pnpm/kit@1.0.0/node_modules/kit/dist/index.d.ts",
+          "path": "nuxt-pnpm-store-components/kit-index.d.ts.txt",
+          "sha256": "4489eaf5b6e33eb2f6d10db4bd2f082e48739de72fdab9aee7de9c92fae35696"
+        },
+        {
+          "file": "node_modules/.pnpm/kit@1.0.0/node_modules/kit/dist/components/time.vue",
+          "path": "nuxt-pnpm-store-components/kit-time.vue.txt",
+          "sha256": "69a3845a22a6608dcc97679ba46cfaf7ae23d4bb949390d1f21c41a16b11f7d0"
+        },
+        {
+          "file": "node_modules/.pnpm/kit@1.0.0/node_modules/kit/dist/components/time.vue.d.ts",
+          "path": "nuxt-pnpm-store-components/kit-time.vue.d.ts.txt",
+          "sha256": "7f8b2e369b0fa9d636b11bd2677917156d93fe6e0b3dee377fbe5d6edc8ea2b1"
+        },
+        {
+          "file": "node_modules/.pnpm/kit@1.0.0/node_modules/kit/dist/components/badge.d.ts",
+          "path": "nuxt-pnpm-store-components/kit-badge.d.ts.txt",
+          "sha256": "ffc640a010954a6d052c4b923d014001f977190c141568f018e1ea8e27f86454"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "check_nuxt_manifest_ambient_cli::pnpm_store_components::components_declared_in_a_pnpm_store_entry_keep_their_props; a pnpm-linked package whose generated Nuxt component manifest names a store-path `.vue` component typed by its `.vue.d.ts`, with a store-path non-SFC control. vue-tsc 3.4.1 reports the same two rows. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/nuxt-referenced-import-manifest-template-ref/default-layout",
       "state": "active",
       "targets": [
