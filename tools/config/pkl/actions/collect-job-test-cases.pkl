@@ -23,7 +23,7 @@ runs {
         name = "${{ inputs.artifact }}"
         path = "${{ env.VIZE_TEST_CASES }}"
         `if-no-files-found` = "error"
-        `retention-days` = 7
+        `retention-days` = ci.receiptRetentionDays
       }
     }
   }

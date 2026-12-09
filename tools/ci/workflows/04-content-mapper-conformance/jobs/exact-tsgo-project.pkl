@@ -181,7 +181,7 @@ steps = new Listing {
 
       """
       `if-no-files-found` = "error"
-      `retention-days` = 7
+      `retention-days` = ci.receiptRetentionDays
     }
   }
 }
