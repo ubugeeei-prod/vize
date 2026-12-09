@@ -73908,6 +73908,61 @@
       }
     },
     {
+      "id": "typechecker/regression/windows-long-build-info-14459",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "check_removed_node_modules_package_cli::long_build_info_cache_survives_cold_warm_and_edited_checks",
+      "inputs": [
+        {
+          "file": "src/App.vue",
+          "path": "windows-long-build-info-14459/App.broken.vue.txt",
+          "role": "App.broken.vue",
+          "sha256": "13516a8850266b2c6b002fb5097b9b75b3a20fdb35aabdb9808e3cb952b97524"
+        },
+        {
+          "file": "src/App.vue",
+          "path": "windows-long-build-info-14459/App.clean.vue.txt",
+          "role": "App.clean.vue",
+          "sha256": "77c2dedf706063299fe1af85c583f698ad5d80a9d7b833b5adca46829257d70c"
+        },
+        {
+          "file": "node_modules/reporter-child/Child.vue",
+          "path": "windows-long-build-info-14459/Child.vue.txt",
+          "role": "Child.vue",
+          "sha256": "23459a88f4c17c2cef70088b35e08661ad5bcfee99cca24a0e0403e9ab4419a5"
+        },
+        {
+          "file": "node_modules/reporter-child/package.json",
+          "path": "windows-long-build-info-14459/child-package.json.txt",
+          "role": "child-package.json",
+          "sha256": "ae0a23452c8c64253dbc6704aa74dc6f4630f42959deddc49d71639617a74631"
+        },
+        {
+          "file": "tsconfig.json",
+          "path": "windows-long-build-info-14459/tsconfig.json.txt",
+          "role": "tsconfig.json",
+          "sha256": "b62a01da89d627edc5d5d0fdeabcbcd207280d60b8b579a85c7a9bba306934ca"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "Real Windows CLI with explicit Corsa path and installed Vue child; cold/warm/edited/warm-error/repaired checks, complete warm JSON identity and private receipt paths longer than 260 UTF-16 units."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/windows-verbatim-overlay-11145",
       "state": "active",
       "targets": [
