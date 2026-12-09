@@ -1,6 +1,6 @@
 {
   "name": "@vizejs/locale-ja",
-  "version": "0.474.0",
+  "version": "0.867.0",
   "description": "Japanese messages for Vize diagnostics (opt-in locale catalog)",
   "keywords": [
     "i18n",
