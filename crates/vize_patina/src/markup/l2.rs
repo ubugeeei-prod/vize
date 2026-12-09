@@ -140,6 +140,10 @@ impl<'a> L2Markup<'a> {
         }
     }
 
+    pub(super) fn decodes_attribute_values(&self) -> bool {
+        self.allocator.is_some()
+    }
+
     /// An authored static attribute value as the template parser presents
     /// it: entity-decoded with the tokenizer's attribute-context rules.
     pub(super) fn decode_attribute(&self, value: &'a str) -> &'a str {

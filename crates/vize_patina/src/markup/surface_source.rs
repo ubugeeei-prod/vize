@@ -114,6 +114,10 @@ pub(crate) struct DecodedSource<'a> {
 }
 
 impl<'a> DecodedSource<'a> {
+    pub(crate) fn attribute_text(value: &'a str) -> Self {
+        Self::decoded(value, 0, EntityContext::Attribute)
+    }
+
     pub(crate) fn from_text_token(source: &'a str, token: &'a Token<'a>) -> Option<Self> {
         Some(Self::decoded(
             token.text,

@@ -22,7 +22,9 @@ pub(super) fn policies(names: &[&str]) -> (Box<dyn Rule>, Box<dyn Rule>) {
     let options = options.no_restricted_static_attribute.as_ref().unwrap();
     (
         Box::new(NoRestrictedStaticAttribute::from_options(options)),
-        Box::new(original::NoRestrictedStaticAttribute::from_options(options)),
+        Box::new(original::NoRestrictedStaticAttribute::from_options(
+            &serde_json::from_value(serde_json::json!(names)).unwrap(),
+        )),
     )
 }
 

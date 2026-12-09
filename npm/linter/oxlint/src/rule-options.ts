@@ -11,6 +11,7 @@ import { getPropNameCasingOptions } from "./prop-name-options.js";
 import { getComponentNameCasingOptions } from "./component-name-options.js";
 import {
   getRestrictedHtmlElementsOptions,
+  getRestrictedStaticAttributeOptions,
   getRestrictedVOnOptions,
 } from "./restricted-entry-options.js";
 import {
@@ -130,6 +131,8 @@ export function getRuleOptions(
       return getRestrictedHtmlElementsOptions(options);
     case "vue/no-restricted-v-on":
       return getRestrictedVOnOptions(options);
+    case "vue/no-restricted-static-attribute":
+      return getRestrictedStaticAttributeOptions(options);
     case "vue/attribute-hyphenation":
       return getAttributeHyphenationOptions(options);
     case "vue/block-lang":

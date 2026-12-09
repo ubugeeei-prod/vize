@@ -110,6 +110,38 @@ impl<'a> MarkupAttribute<'a> {
         }
     }
 
+    /// Prefer the exact authored literal for headers. JSX fallback Relief values
+    /// retain entities while Vue Relief values are cooked; the parser-owned value
+    /// span lets either lane decode the original literal exactly once.
+    pub(super) fn lint_header_value<'s>(&'s self, source: &'s str) -> (Option<&'s str>, bool) {
+        if let MarkupAttributeInner::Relief(node) = self.inner
+            && let Some(value) = &node.value
+            && let Some(raw) =
+                source.get(value.loc.span.start as usize..value.loc.span.end as usize)
+            && (!raw.is_empty() || value.content.is_empty())
+        {
+            let literal = raw
+                .strip_prefix('"')
+                .and_then(|text| text.strip_suffix('"'))
+                .or_else(|| {
+                    raw.strip_prefix('\'')
+                        .and_then(|text| text.strip_suffix('\''))
+                })
+                .unwrap_or(raw);
+            return (Some(literal), false);
+        }
+        (self.value(), self.value_is_decoded())
+    }
+
+    pub(super) fn value_is_decoded(&self) -> bool {
+        match self.inner {
+            MarkupAttributeInner::Relief(_) => true,
+            MarkupAttributeInner::L2 { doc, .. } | MarkupAttributeInner::Surface { doc, .. } => {
+                doc.decodes_attribute_values()
+            }
+        }
+    }
+
     /// Whether the attribute value is dynamic.
     pub fn is_dynamic(&self) -> bool {
         false
