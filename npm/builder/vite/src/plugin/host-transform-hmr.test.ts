@@ -13,7 +13,7 @@ const transformed = authored.replace("<{count:number}>", "");
 const compile = (source: string) =>
   compileFile(file, new Map(), { sourceMap: false, ssr: false, vapor: false }, source);
 
-test("host-transformed template saves compare two actual transformed compiler inputs", async () => {
+await test("host-transformed template saves compare two actual transformed compiler inputs", async () => {
   const cache = new Map([[file, compile(transformed)]]);
   recordSfcLoad(cache, file, authored);
   recordSfcTransform(cache, file, transformed);
