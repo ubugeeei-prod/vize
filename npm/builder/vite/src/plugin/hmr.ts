@@ -3,6 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 import type { VizePluginState } from "./state.ts";
+import type { CompiledModule } from "../types.ts";
+import { wasSfcRewritten } from "./sfc-source-history.ts";
 import { evictCompiledModule, ownersOfDependency, ownersOfFile } from "./compiled-module-cache.ts";
 import {
   detectHmrUpdateType,
@@ -58,6 +60,8 @@ type HotUpdateHookOptions = {
   onRecompileError?: (error: unknown) => void;
   /** The dev server's resolver, for the SFC's `src` module requests. */
   resolve?: HostResolve;
+  /** Re-run Vite's complete source pipeline when a host changed the compiler input. */
+  compileTransformedSfc?: (file: string, modules: Set<ModuleNode>) => Promise<CompiledModule>;
 };
 
 /**
@@ -225,7 +229,16 @@ async function handleVueFileHotUpdate(
     compiled: newCompiled,
     repeated,
     ssr: ssrCompiled,
-  } = await compileHotUpdatedSfc(state, file, source).catch((error: unknown) => {
+  } = await (
+    prevCompiled && options.compileTransformedSfc && wasSfcRewritten(state.cache, file)
+      ? options
+          .compileTransformedSfc(
+            file,
+            initialModules ?? collectModulesByFile(server, getVueModuleFileCandidates(file)),
+          )
+          .then((compiled) => ({ compiled, repeated: false, ssr: undefined }))
+      : compileHotUpdatedSfc(state, file, source)
+  ).catch((error: unknown) => {
     // Keep the last good client product to classify repairs and preserve setup
     // state. An exact undo still needs an update to dismiss the error (#14326).
     let failed = failedHotUpdates.get(state.cache);

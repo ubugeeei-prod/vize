@@ -18,7 +18,7 @@ test("App HMR observers consume the actual Vite-visible module producer", async 
   const { toPluginVisibleVirtualId } = await import("../../npm/builder/vite/src/virtual.ts");
   for (const suffix of suffixes) {
     const moduleId = toPluginVisibleVirtualId(`/authored${suffix}`);
-    assert.equal(moduleId, `/authored${suffix}?vue&vize`);
+    assert.equal(moduleId, `/authored${suffix}`);
     assert.equal(isVizeClientModuleUrl(`${origin}${moduleId}`, suffix, origin), true);
     const hotId = toPluginVisibleVirtualId(`/authored${suffix}`, false, "?t=123");
     assert.equal(hotId, `/authored${suffix}?vue&vize&t=123`);
@@ -34,7 +34,14 @@ test("App HMR observers reject stale virtual TypeScript suffixes", () => {
 
 test("App HMR observers reject raw, SSR, and incomplete query identities", () => {
   for (const suffix of suffixes) {
-    for (const query of ["", "?vue", "?vize", "?vue&vize-ssr", "?vue&vize&vize-ssr"]) {
+    for (const query of [
+      "?raw",
+      "?vue",
+      "?vize",
+      "?vue&vize-ssr",
+      "?vue&vize&vize-ssr",
+      "?type=style",
+    ]) {
       assert.equal(isVizeClientModuleUrl(`${origin}${suffix}${query}`, suffix, origin), false);
     }
   }
@@ -143,5 +150,26 @@ test("completion URLs follow the configured Vite base at root, non-root and esca
       isVizeClientCompletion(message, origin + base + path, origin + "/different/"),
       false,
     );
+  }
+});
+
+test("authored component identities retain exact completion, origin and hot timestamp checks", () => {
+  for (const suffix of suffixes) {
+    const url = `${origin}${suffix}`;
+    assert.equal(isVizeClientModuleUrl(url, suffix, origin), true);
+    assert.equal(isVizeClientModuleUrl(url, suffix, origin, true), false);
+    assert.equal(isVizeClientModuleUrl(`${url}?t=123`, suffix, origin, true), true);
+    assert.equal(isVizeClientCompletion(`[vite] hot updated: ${suffix}`, url, `${origin}/`), true);
+    for (const other of [
+      `${suffix}?raw`,
+      `${suffix}?t=123`,
+      `${suffix}?vue&vize`,
+      `${suffix}.__vize_style_0.css`,
+    ]) {
+      assert.equal(
+        isVizeClientCompletion(`[vite] hot updated: ${other}`, url, `${origin}/`),
+        false,
+      );
+    }
   }
 });

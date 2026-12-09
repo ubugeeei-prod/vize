@@ -38,7 +38,7 @@ function hostCompiledTransform(seen: string[]): Plugin {
     name: "host:compiled",
     enforce: "post",
     transform(code, id) {
-      if (/\.vue\?vue&vize/.test(id)) seen.push(code);
+      if (/\.vue(?:\?|$)/.test(id)) seen.push(code);
       return null;
     },
   };

@@ -248,7 +248,7 @@ fixed.run("warm");
 const warmAgain = fixed.run("warm-again");
 assert.match(
   warmAgain.stderr,
-  /\[read\].*Hello\.vue\?vue&vize.*is cached/,
+  /\[read\].*Hello\.vue(?:\?vue&vize)?\s+is cached/,
   "the compiled SFC itself must be served from the persistent cache",
 );
 fixed.run("genuine-assertion-failure", "deliberately incorrect", "assertion-failure");
@@ -259,7 +259,7 @@ assert.ok(original.includes("Hello {{ name }}"));
 fs.writeFileSync(component, original.replace("Hello {{ name }}", "Updated {{ name }}"));
 const changed = fixed.run("changed-sfc", "Updated vize");
 assert.equal(changed.execution?.text, "Updated vize");
-assert.match(changed.stderr, /\[write\].*Hello\.vue\?vue&vize.*is cached/);
+assert.match(changed.stderr, /\[write\].*Hello\.vue(?:\?vue&vize)?\s+is cached/);
 assert.ok(
   changed.after.some((file) => !changed.before.some((old) => old.file === file.file)),
   "changing only the SFC must create a new content cache identity",
