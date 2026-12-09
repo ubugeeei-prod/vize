@@ -4,7 +4,7 @@ import { fromPluginVisibleVirtualId, toPluginVisibleVirtualId } from "../virtual
 import { resolveBuildStartSsr, resolveHookSsr } from "./index-helpers.ts";
 
 void test("client/server share Vue identity while SSR follows the execution environment", () => {
-  assert.equal(toPluginVisibleVirtualId("/app/Page.vue"), "/app/Page.vue?vue&vize");
+  assert.equal(toPluginVisibleVirtualId("/app/Page.vue"), "/app/Page.vue");
   assert.equal(
     toPluginVisibleVirtualId("/app/Page.vue", true),
     toPluginVisibleVirtualId("/app/Page.vue"),

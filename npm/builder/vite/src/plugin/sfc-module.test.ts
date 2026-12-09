@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import type { VizePluginState } from "./state.ts";
 import { transformHook } from "./load.ts";
-import { toPluginVisibleVirtualId, toVirtualId } from "../virtual.ts";
+import { toVirtualId } from "../virtual.ts";
 import { loadSfcModule, transformCachedSfcModule } from "../test/sfc-module.ts";
 
 const ENV_FLAGS = "/src/EnvFlags.vue";
@@ -62,7 +62,7 @@ void test("the compile stage, not the pre stage, inlines a virtual SFC module's 
     null,
   );
 
-  for (const id of [toVirtualId(ENV_FLAGS), toPluginVisibleVirtualId(ENV_FLAGS)]) {
+  for (const id of [toVirtualId(ENV_FLAGS), `${ENV_FLAGS}?vue&vize`]) {
     const compiled = await transformCachedSfcModule(state, id, { ssr: false });
     assert.doesNotMatch(
       compiled.code,
