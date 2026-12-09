@@ -338,3 +338,59 @@ await test("a real SDK rule joins model bindings to native lexical initializer f
     },
   ]);
 });
+
+test("static attribute reports keep exact native ranges, fixes and cached diagnostics", () => {
+  const source = readFileSync(
+    new URL(
+      "../_fixtures/differential/linter/plugin-static-attribute-14658/Alert.vue.txt",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  const rule = definePlugin({
+    name: "attribute-team",
+    version: "1",
+    visit: ["ui.component"],
+    demands: [],
+    cacheInputs: [],
+    rules: {
+      remove(ctx) {
+        for (const node of ctx.nodes)
+          if (node.name === "Alert")
+            ctx.report(node, "Remove variant.", { attribute: "variant", fix: 'variant="solid"' });
+      },
+    },
+  });
+  const output = lint(source, [rule], { cache: true, validateDeterminism: true });
+  assert.deepEqual(output.diagnostics, [
+    {
+      ruleId: "attribute-team/remove",
+      plugin: "attribute-team",
+      severity: "warning",
+      message: "Remove variant.",
+      start: 44,
+      end: 60,
+      line: 2,
+      column: 29,
+      endLine: 2,
+      endColumn: 45,
+    },
+  ]);
+  assert.deepEqual(output.fixes, [
+    {
+      ruleId: "attribute-team/remove",
+      plugin: "attribute-team",
+      start: 44,
+      end: 60,
+      text: 'variant="solid"',
+    },
+  ]);
+  assert.equal(
+    applyFixes(source, output.fixes),
+    '<!-- head -->\n<template><Alert title="🙂" variant="solid" disabled :tone="tone" /></template>\n',
+  );
+  const hit = lint(source, [rule], { cache: true, validateDeterminism: true });
+  assert.equal(hit.plugins[0].cached, true);
+  assert.deepEqual(hit.diagnostics, output.diagnostics);
+  assert.deepEqual(hit.fixes, output.fixes);
+});

@@ -21,11 +21,11 @@ fn complete_product_sources_and_native_assembly_keep_their_exact_postimages() {
     );
     assert_eq!(
         digest(super::super::VITE_RUNTIME.as_bytes()),
-        "43a8b2e0a13a77fe35f3821a26e7aea1665806077ef0d3c718aac26c147b35fb"
+        "dd94de9558c58c00232750210afbfcbe40e3abfe37a6c6413a016ab09cd969f2"
     );
     assert_eq!(
         digest(vite_runtime().unwrap().as_bytes()),
-        "e913b539851d5e16027f376f47a53b197c4edf05a75e91c2226837f7b013d6ac"
+        "5adf39a66d55b293e995918e096cd66ec6c856b4757477cbb1ed896cb22b988f"
     );
 }
 
@@ -170,4 +170,27 @@ process.stdout.write(JSON.stringify(modes));
 "#,
     );
     assert_eq!(run(&source), serde_json::json!([false, true, "error"]));
+}
+
+#[test]
+fn restricted_static_options_reach_the_actual_private_runtime() {
+    const ORIGINAL: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/linter/restricted-static-value-14655/vite-runtime.original.mjs.txt"
+    ));
+    assert_eq!(
+        digest(ORIGINAL.as_bytes()),
+        "43a8b2e0a13a77fe35f3821a26e7aea1665806077ef0d3c718aac26c147b35fb"
+    );
+    let mut script = vite_runtime().unwrap();
+    script.push_str(r#"
+const policy = [{key:"type",value:"/^(date|month)$/",message:"Use a date picker component."},{key:"disabled",value:true,element:"input"}];
+const input = {vue:{linter:{ruleOptions:{"vue/no-restricted-static-attribute":policy}}}};
+const result = await projectViteConfigSource(input);
+process.stdout.write(JSON.stringify(result));
+"#);
+    assert_eq!(
+        run(&script),
+        serde_json::json!({"typeChecker":{"jsxTypecheck":true},"linter":{"ruleOptions":{"vue/no-restricted-static-attribute":[{"key":"type","value":"/^(date|month)$/","message":"Use a date picker component."},{"key":"disabled","value":true,"element":"input"}]}}})
+    );
 }

@@ -2,7 +2,7 @@
 
 use crate::linter::LintResult;
 use crate::output::format_summary;
-use crate::output::shared::{diagnostic_views, result_counts};
+use crate::output::shared::{diagnostic_views, result_counts, terminal_rule_docs_reference};
 use vize_l0::{String, append};
 
 pub(super) fn format_stylish(results: &[LintResult], sources: &[(String, String)]) -> String {
@@ -40,7 +40,7 @@ pub(super) fn format_stylish(results: &[LintResult], sources: &[(String, String)
             view.severity_name(),
             view.rule_id,
             view.message,
-            view.rule_docs_path,
+            terminal_rule_docs_reference(&view.rule_docs_path),
             rule_width = rule_width,
         );
     }

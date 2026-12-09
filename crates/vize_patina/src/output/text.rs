@@ -3,6 +3,7 @@
 use crate::diagnostic::{HelpRenderTarget, LintDiagnostic, Severity, render_help};
 use crate::linter::LintResult;
 use crate::output::rule_docs_path;
+use crate::output::shared::terminal_rule_docs_reference;
 use miette::{Diagnostic, SourceCode};
 use oxc_diagnostics::{GraphicalReportHandler, GraphicalTheme, NamedSource, OxcDiagnostic};
 use oxc_span::Span;
@@ -179,7 +180,7 @@ fn to_oxc_diagnostic(diagnostic: &LintDiagnostic, help_target: HelpRenderTarget)
 
     diag = diag.with_label(Span::new(diagnostic.start, diagnostic.end).primary());
 
-    let docs_path = rule_docs_path(diagnostic.rule_name);
+    let docs_path = terminal_rule_docs_reference(&rule_docs_path(diagnostic.rule_name));
     let help = diagnostic
         .help
         .as_ref()
