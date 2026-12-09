@@ -1,0 +1,3 @@
+<template>
+  <button :color="'red'">Go</button>
+</template>

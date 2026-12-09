@@ -58,7 +58,7 @@ pub(super) fn load(args: &mut LintArgs) -> LoadedLintConfig {
         .map(|plugin_plan| {
             super::plugins::PluginLint::plan(
                 plugin_plan,
-                &plan.plan.base.rules,
+                &super::plugins::possible_severities(&plan.plan),
                 loaded.source_path.as_deref(),
             )
         })

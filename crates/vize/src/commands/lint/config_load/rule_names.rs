@@ -19,21 +19,6 @@ pub(super) fn validate(plan: &LinterConfigPlan, plugin_rules: &[String]) -> Resu
     if root.is_empty() && entries.is_empty() {
         return Ok(());
     }
-    // Plugin rule severities are planned once, from the root rules only.
-    let mut scoped = entries
-        .iter()
-        .filter(|name| plugin_rules.contains(name))
-        .map(String::as_str)
-        .collect::<Vec<_>>();
-    if !scoped.is_empty() {
-        scoped.sort_unstable();
-        scoped.dedup();
-        return Err(cstr!(
-            "Plugin lint rules are configured in the root vue.linter.rules, not in entries[]: {}",
-            scoped.join(", ")
-        ));
-    }
-
     let mut registry = RuleRegistry::with_all();
     registry.register_opt_in_rules();
     let mut nuxt = RuleRegistry::with_nuxt();
