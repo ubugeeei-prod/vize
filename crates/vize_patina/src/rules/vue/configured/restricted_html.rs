@@ -84,9 +84,6 @@ impl NoRestrictedHtmlElements {
         }
         let mut findings = Vec::new();
         document.walk_lint_elements(false, &mut |element| {
-            if !element.is_plain() {
-                return;
-            }
             let Some(message) = self.message_for(element.tag()) else {
                 return;
             };
@@ -118,3 +115,6 @@ impl MarkupRule for NoRestrictedHtmlElements {
         self.check_document(ctx.lint(), document);
     }
 }
+
+#[cfg(test)]
+mod component_tests;
