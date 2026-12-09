@@ -1,0 +1,11 @@
+<script setup lang="ts">
+const label: string = "hi";
+</script>
+
+<template>
+  <div>{{ label }}</div>
+</template>
+
+<style>
+div { color: red; }
+</style>

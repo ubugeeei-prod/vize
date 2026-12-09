@@ -214,4 +214,5 @@ mod format_oracle;
 mod ignores;
 mod marker_lifecycle;
 mod native;
+mod tsconfig_policy;
 mod workspace_operations;
