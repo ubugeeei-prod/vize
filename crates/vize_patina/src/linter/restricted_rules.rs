@@ -44,11 +44,15 @@ impl Linter {
         self
     }
 
-    /// Configure the exact bare-string allowlist without enabling the rule.
-    pub fn with_no_bare_strings_allowlist(mut self, allowlist: Option<Vec<String>>) -> Self {
+    /// Configure every `vue/no-bare-strings-in-template` option without
+    /// enabling the rule.
+    pub fn with_no_bare_strings_options(
+        mut self,
+        options: &vize_l0::config::NoBareStringsInTemplateOptions,
+    ) -> Self {
         if self.registry.has_rule("vue/no-bare-strings-in-template") {
             self.registry.replace(Box::new(
-                crate::rules::vue::NoBareStringsInTemplate::with_allowlist(allowlist),
+                crate::rules::vue::NoBareStringsInTemplate::with_options(options),
             ));
         }
         self

@@ -101,9 +101,13 @@ class WarnCustomDirectiveOptions {
   ignore: Listing<String> = new Listing {}
 }
 
-/// Literal strings and `/pattern/flags` entries accepted in authored text.
+/// Allowed text plus the attributes and directives checked for bare strings.
 class NoBareStringsInTemplateOptions {
   allowlist: Listing<String>? = null
+  /// Static attributes checked per element name or `/pattern/flags` selector.
+  attributes: Mapping<String, Listing<String>>? = null
+  /// Directives, with their `v-` prefix, whose string-literal value is checked.
+  directives: Listing<String>? = null
 }
 
 /// Components and directives that provide an anchor's accessible content.

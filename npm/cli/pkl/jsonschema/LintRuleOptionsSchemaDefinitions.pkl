@@ -151,10 +151,9 @@ lintRuleOptionsDef: JsonSchema = new JsonSchema {
     ["vue/no-bare-strings-in-template"] = new JsonSchema {
       type = "object"
       properties {
-        ["allowlist"] = new JsonSchema {
-          type = "array"
-          items = new JsonSchema { type = "string" }
-        }
+        ["allowlist"] = new JsonSchema { type = "array"; items = new JsonSchema { type = "string" } }
+        ["attributes"] = new JsonSchema { type = "object"; additionalProperties = new JsonSchema { type = "array"; items = new JsonSchema { type = "string" } } }
+        ["directives"] = new JsonSchema { type = "array"; items = new JsonSchema { type = "string"; pattern = "^v-" } }
       }
       additionalProperties = false
     }

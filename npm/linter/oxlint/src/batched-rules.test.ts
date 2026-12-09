@@ -282,7 +282,11 @@ it("projects the component definition name casing into the typed option map", ()
 it("projects real-project allowance options into the typed option map", () => {
   const authored = {
     "vue/warn-custom-directive": { ignore: ["hover-tooltip"] },
-    "vue/no-bare-strings-in-template": { allowlist: ["Cancel", "/^[DRWXYmvx]$/u"] },
+    "vue/no-bare-strings-in-template": {
+      allowlist: ["Cancel", "/^[DRWXYmvx]$/u"],
+      attributes: { "/.+/": ["title"], input: ["placeholder"] },
+      directives: ["v-text"],
+    },
     "a11y/anchor-has-content": { accessibleChildren: ["RetryImage"] },
     "a11y/label-has-for": { controlComponents: ["CInputField"] },
   };

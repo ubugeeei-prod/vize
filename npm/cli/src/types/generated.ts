@@ -337,6 +337,10 @@ export interface LintRuleOptions {
   };
   "vue/no-bare-strings-in-template"?: {
     allowlist?: string[];
+    attributes?: {
+      [k: string]: string[];
+    };
+    directives?: string[];
   };
   "a11y/anchor-has-content"?: {
     components?: string[];

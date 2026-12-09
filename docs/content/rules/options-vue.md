@@ -476,6 +476,8 @@ const ruleOptions = { "vue/no-bare-strings-in-template": { allowlist: ["Cancel",
 Bad: `<span>Submit</span>`
 Good: `<span>Cancel</span>`
 
+`attributes` maps an element name or a `/pattern/flags` selector to the static attributes checked on it; a kebab-case element also reads its PascalCase entry. When present it replaces the upstream default, `{ "/.+/": ["title", "aria-label", "aria-placeholder", "aria-roledescription", "aria-valuetext"], input: ["placeholder"], img: ["alt"] }`. `directives` lists the directives, with their `v-` prefix, whose string-literal value is checked; it replaces the default `["v-text"]`, and `[]` checks none. For example, `{ attributes: { "/.+/": ["title", "aria-label"], input: ["placeholder"] }, directives: ["v-text"] }` keeps `<input placeholder="Search">` reported and lets `<img alt="Company logo">` pass.
+
 The content options of `a11y/anchor-has-content` and `a11y/heading-has-content` are under
 [content options](./options.md#a11y-content-options).
 
