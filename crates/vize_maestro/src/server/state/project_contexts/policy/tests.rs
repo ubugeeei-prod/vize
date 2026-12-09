@@ -299,3 +299,97 @@ fn retired_child_and_intermediate_configs_keep_migration_errors_and_repair_depen
         }
     }
 }
+
+#[test]
+fn non_regular_child_and_intermediate_configs_keep_the_canonical_failure_and_repair() {
+    let (fixture, state, leaf, _) = fixture();
+    std::fs::write(
+        fixture.path().join("vite.config.mjs"),
+        "export default {vue:{linter:{preset:'all'}}}",
+    )
+    .unwrap();
+    let middle = fixture.path().join("packages");
+    for (directory, traversed) in [
+        (&leaf, vec![(leaf.as_path(), false)]),
+        (
+            &middle,
+            vec![(leaf.as_path(), true), (middle.as_path(), false)],
+        ),
+    ] {
+        for name in VITE {
+            let path = directory.join(name);
+            let missing = state.load_observed_context_config(&leaf);
+            assert_eq!(missing.loaded.linter.preset.as_deref(), Some("all"));
+            std::fs::create_dir(&path).unwrap();
+            assert_eq!(missing.before.changed_paths(), vec![path.clone()]);
+            let canonical = super::super::load_observed_lsp_config_snapshot(
+                Some(directory),
+                &state.configuration_evaluation_session(),
+            );
+            assert!(!canonical.loaded.valid);
+            let rejected = state.load_observed_context_config(&leaf);
+            assert_eq!(rejected.loaded.valid, canonical.loaded.valid);
+            assert_eq!(rejected.loaded.error, canonical.loaded.error);
+            assert_eq!(rejected.loaded.source_path, canonical.loaded.source_path);
+            assert_policy_candidates(&rejected, &traversed);
+            std::fs::remove_dir(&path).unwrap();
+            assert_eq!(rejected.before.changed_paths(), vec![path]);
+            let repaired = state.load_observed_context_config(&leaf);
+            assert!(repaired.loaded.valid);
+            assert_eq!(repaired.loaded.linter.preset.as_deref(), Some("all"));
+        }
+    }
+}
+
+#[test]
+fn a_child_config_replaced_by_a_directory_retains_its_last_good_policy_and_repairs() {
+    use tower_lsp::lsp_types::{FileChangeType, FileEvent};
+    let (fixture, state, leaf, uri) = fixture();
+    std::fs::write(
+        fixture.path().join("vite.config.mjs"),
+        "export default {vue:{linter:{preset:'all'}}}",
+    )
+    .unwrap();
+    let path = leaf.join("vite.config.mjs");
+    std::fs::write(&path, "export default {vue:{linter:{preset:'essential'}}}").unwrap();
+    state.load_workspace_config(fixture.path());
+    let good = state.document_project_state(&uri).unwrap();
+    assert_eq!(
+        good.get_linter_config().preset.as_deref(),
+        Some("essential")
+    );
+    let event = FileEvent {
+        uri: Url::from_file_path(&path).unwrap(),
+        typ: FileChangeType::CHANGED,
+    };
+    std::fs::remove_file(&path).unwrap();
+    std::fs::create_dir(&path).unwrap();
+    state.observe_project_config_events(std::slice::from_ref(&event));
+    let retained = state.document_project_state(&uri).unwrap();
+    assert_eq!(
+        retained.get_linter_config().preset.as_deref(),
+        Some("essential")
+    );
+    assert!(Arc::ptr_eq(&good, &retained));
+    assert_eq!(
+        retained.native_checker_settings().2.root(),
+        Some(leaf.as_path())
+    );
+    std::fs::remove_dir(&path).unwrap();
+    std::fs::write(
+        &path,
+        "export default {vue:{linter:{preset:'incremental'}}}",
+    )
+    .unwrap();
+    state.observe_project_config_events(&[event]);
+    let repaired = state.document_project_state(&uri).unwrap();
+    assert_eq!(
+        repaired.get_linter_config().preset.as_deref(),
+        Some("incremental")
+    );
+    assert!(!Arc::ptr_eq(&retained, &repaired));
+    assert_eq!(
+        repaired.native_checker_settings().2.root(),
+        Some(leaf.as_path())
+    );
+}

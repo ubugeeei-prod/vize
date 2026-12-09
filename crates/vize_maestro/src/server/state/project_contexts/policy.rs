@@ -62,7 +62,7 @@ impl ServerState {
                 // or evaluating JS, and retain it for creation/deletion and watcher repair.
                 before.extend(&ConfigurationObservations::capture(&candidates));
                 paths.extend(candidates);
-                if VITE.iter().any(|name| candidate.join(name).is_file())
+                if VITE.iter().any(|name| candidate.join(name).exists())
                     || RETIRED
                         .iter()
                         .any(|name| std::fs::symlink_metadata(candidate.join(name)).is_ok())
