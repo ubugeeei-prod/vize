@@ -1,0 +1,10 @@
+<script setup lang="ts">
+import { kitVersion } from 'kit/app';
+
+const now = Date.now();
+</script>
+
+<template>
+  <KitTime :datetime="now" />
+  <KitBadge :label="kitVersion" />
+</template>

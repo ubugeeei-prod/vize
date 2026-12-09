@@ -80,14 +80,29 @@ impl VirtualProject {
     /// beside a file of that very package. Such a file therefore owns only
     /// itself, exactly like a passthrough copy (#9690). Package shadows, which
     /// do own their package directory, are separate maps.
+    ///
+    /// The mirror places a file at its real path, while the program may name
+    /// it through a linked package (pnpm's `node_modules/<pkg>` points into
+    /// `node_modules/.pnpm`). Such a file is compared by its real path too;
+    /// otherwise the mirror would claim the whole `.pnpm` store entry and
+    /// hide every sibling the copy does not carry.
     fn installed_file_mirrors(&self) -> impl Iterator<Item = PathBuf> + '_ {
         self.virtual_files.values().filter_map(|file| {
             let relative = file.virtual_path.strip_prefix(&self.virtual_root).ok()?;
             let installed = relative
                 .components()
                 .any(|component| component.as_os_str() == "node_modules");
-            (installed && file.original_path.strip_prefix(&self.project_root).ok()? == relative)
-                .then(|| file.virtual_path.clone())
+            if !installed {
+                return None;
+            }
+            let at_own_coordinates = file
+                .original_path
+                .strip_prefix(&self.project_root)
+                .is_ok_and(|original| original == relative)
+                || canonical_path(&file.original_path)
+                    .strip_prefix(&self.project_root)
+                    .is_ok_and(|original| original == relative);
+            at_own_coordinates.then(|| file.virtual_path.clone())
         })
     }
 
