@@ -220,9 +220,12 @@ fn sdk_without_its_vue_peer_reports_the_installation_problem_and_recovers() {
     assert_eq!(diagnostics[0]["code"], 4);
     assert_eq!(diagnostics[0]["path"], json!([]));
     let message = diagnostics[0]["messageText"].as_str().unwrap();
-    assert!(message.starts_with("Cannot resolve vue from the installed Vize SDK at "));
-    assert!(message.contains(sdk.package.to_string_lossy().as_ref()));
-    assert!(message.contains("Install vue alongside vize"));
+    let package = sdk.package.canonicalize().unwrap();
+    let expected = vize_l0::cstr!(
+        "Cannot resolve vue from the installed Vize SDK at {}. Install vue alongside vize, or install vize in the project being checked. The Vize SDK declarations cannot be loaded safely from this installation.",
+        package.display()
+    );
+    assert_eq!(message, expected.as_str());
 
     std::fs::rename(&project_vue, &shared_vue).unwrap();
     assert!(sdk.open_result().get("optionDiagnostics").is_none());
