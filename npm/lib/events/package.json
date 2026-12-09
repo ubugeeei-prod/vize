@@ -1,6 +1,6 @@
 {
   "name": "@vizejs/lib-events",
-  "version": "0.474.0",
+  "version": "0.870.0",
   "description": "Scoped event subscriptions for Vue applications",
   "license": "MIT",
   "repository": {
