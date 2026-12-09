@@ -1,0 +1,5 @@
+---
+source: crates/vize_atelier_sfc/src/embedding/tests.rs
+expression: "result.css.as_deref().expect(\"scoped SFC emits CSS\")"
+---
+p[data-v-7282445b]{ color: red; }

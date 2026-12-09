@@ -1,0 +1,20 @@
+---
+source: crates/vize_atelier_sfc/src/embedding/tests.rs
+expression: result.code.as_str()
+---
+import { openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+
+const _sfc_main = {
+  __name: 'anonymous',
+  setup(__props) {
+
+const Message = () => <p>hello</p>;
+
+return (_ctx, _cache) => {
+  return (_openBlock(), _createBlock(Message))
+}
+}
+
+}
+export default _sfc_main;

@@ -294,3 +294,45 @@ fn the_first_of_two_default_exports_is_reported() {
     assert!(!shape.default_export_is_sfc_main);
     assert_eq!(shape.default_export_local, None);
 }
+
+#[test]
+fn sfc_main_collision_detection_covers_module_binding_forms() {
+    for code in [
+        "import _sfc_main from './Base.js';\nexport default {};\n",
+        "import { Base as _sfc_main } from './Base.js';\nexport default {};\n",
+        "import * as _sfc_main from './Base.js';\nexport default {};\n",
+        "function _sfc_main() {}\nexport default {};\n",
+        "class _sfc_main {}\nexport default {};\n",
+        "const { _sfc_main } = base;\nexport default {};\n",
+        "const [_sfc_main] = base;\nexport default {};\n",
+        "export function _sfc_main() {}\nexport default {};\n",
+        "export class _sfc_main {}\nexport default {};\n",
+        "{ var _sfc_main = {}; }\nexport default {};\n",
+    ] {
+        assert!(shape(code).has_sfc_main_defined, "{code}");
+    }
+}
+
+#[test]
+fn a_nested_lexical_sfc_main_does_not_conflict_with_the_module_binding() {
+    let shape = shape("function local() { const _sfc_main = {}; }\nexport default {};\n");
+    assert!(!shape.has_sfc_main_defined);
+}
+
+#[test]
+fn default_export_declaration_shape_distinguishes_declarations_from_expressions() {
+    let function_shape = shape("export default function Widget() {}\n");
+    assert!(function_shape.default_export_is_declaration);
+    assert_eq!(
+        function_shape.default_export_local.as_deref(),
+        Some("Widget")
+    );
+
+    let class_shape = shape("export default class Widget {}\n");
+    assert!(class_shape.default_export_is_declaration);
+    assert_eq!(class_shape.default_export_local.as_deref(), Some("Widget"));
+
+    let object_shape = shape("export default {};\n");
+    assert!(!object_shape.default_export_is_declaration);
+    assert_eq!(object_shape.default_export_local, None);
+}
