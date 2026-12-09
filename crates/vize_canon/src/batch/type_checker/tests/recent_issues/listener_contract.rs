@@ -139,11 +139,23 @@ fn shared_listener_contracts_keep_every_payload_diagnostic() {
     .unwrap();
     let snapshot = snapshot_project_diagnostics(&root);
     let _ = std::fs::remove_dir_all(&root);
-    // Valid.vue stays clean; each wrong payload keeps its code, text and anchor,
-    // exactly as the per-event alias chain reported them.
+    // Valid.vue reports only the callbacks of the native listeners its
+    // root-input child does not declare, as vue-tsc does; each wrong payload
+    // keeps its code, text and anchor, exactly as the per-event alias chain
+    // reported them.
     assert_eq!(
         snapshot,
         Some(vec![
+            (
+                "src/Valid.vue".into(),
+                Some(7006),
+                "19:32:error Parameter 'event' implicitly has an 'any' type.".into(),
+            ),
+            (
+                "src/Valid.vue".into(),
+                Some(7006),
+                "19:65:error Parameter 'event' implicitly has an 'any' type.".into(),
+            ),
             (
                 "src/Wrong.vue".into(),
                 Some(2322),

@@ -183,7 +183,7 @@ const handler = () => {}
   type __Child_8__props_members = __Child_8__props extends infer __B ? __B extends [infer __P] ? [__P] : never : never;
   type __Child_8_save_prop_arrays = __Child_8__props_members extends infer __B ? __B extends [infer __P] ? $IsAny<__P> extends true ? never : __P extends { onSave?: infer __H } ? Extract<NonNullable<__H>, readonly unknown[]> : never : never : never;
   type __Child_8_save_listener = unknown[] extends __Child_8_save_args ? ((...args: any[]) => any) : ((...args: __Child_8_save_args) => __Child_8_save_return);
-  type __Child_8_save_handler = unknown[] extends __Child_8_save_args ? ((...args: any[]) => any) : __Child_8_save_listener;
+  type __Child_8_save_handler = unknown[] extends __Child_8_save_args ? __vize_listener_untyped<__Child_8_save_args, __Child_8_save_prop_args, __Child_8__library, false, __Child_8__props, "onSave"> : __Child_8_save_listener;
   void ((...__vize_args: Parameters<__Child_8_save_listener>) => {
     const __vize_event = (__vize_args as unknown[])[0] as __Child_8_save_event; void __vize_event;
     const __vize_handler_8_68: __Child_8_save_handler | __Child_8_save_prop_arrays | null | undefined = (handler);
@@ -269,6 +269,8 @@ const handler = () => {}
   type $SlotContract_0 = $StructuralSlots<typeof Child>;
   const __vize_required_slots_0: $RequiredSlots<$SlotContract_0, {}> = {};
   void __vize_required_slots_0;
+  type __vize_listener_owner<__B, __K extends string | number | symbol> = __B extends [infer __P] ? [__P] extends [never] ? true : unknown extends __P ? true : __P extends unknown ? __K extends keyof __P ? true : false : never : false;
+  type __vize_listener_untyped<__A, __Prop, __L, __Loose, __PB, __K extends string | number | symbol> = unknown[] extends __A ? 0 extends 1 & __Prop[number & keyof __Prop] ? ((...args: any[]) => any) : [__L, __Loose] extends [false, false] ? [__PB] extends [[unknown]] ? true extends __vize_listener_owner<__PB, __K> ? ((...args: any[]) => any) : unknown : ((...args: any[]) => any) : ((...args: any[]) => any) : never;
   type __vize_binding_read = { <__V extends () => unknown>(__v: __V): __V; <__V extends (...__a: never[]) => unknown>(__v: __V): [__V][__V extends unknown ? 0 : never]; <__V>(__v: __V): __V };
 
   // Mark used components as referenced

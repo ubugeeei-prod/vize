@@ -1,0 +1,8 @@
+<script setup lang="ts">
+defineOptions({ inheritAttrs: false });
+defineEmits<{ bar: [value: number] }>();
+</script>
+
+<template>
+  <button type="button"><slot /></button>
+</template>

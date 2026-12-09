@@ -139,6 +139,7 @@ mod template_ref_parse_recovery;
 mod template_ref_slot_vnode_handlers;
 mod ts_extension_substitution;
 mod tsx_catch_all_emits;
+mod undeclared_component_listener;
 mod undeclared_instance_globals;
 mod undeclared_listener_index_signature;
 mod union_props_model_precedence;

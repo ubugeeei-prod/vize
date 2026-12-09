@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 export const genericConstructorBoundInstanceRecord =
   "tests/_fixtures/tooling/generic-constructor-bound-instance.json";
-const recordSha256 = "08e280e82d280974e7602e1e26a625fd22735b579e7195d07c3ff297c07c7cb8";
+const recordSha256 = "d6a71df7f1909d889b9ec04c184393e56632624befca5125b9568660c30ed658";
 
 type Identity = { bytes: number; sha256: string };
 interface Transition {

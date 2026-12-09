@@ -170,7 +170,7 @@ const take = (value: string) => value
   type __Child_8__props_members = __Child_8__props extends infer __B ? __B extends [infer __P] ? [__P] : never : never;
   type __Child_8_pick_prop_arrays = __Child_8__props_members extends infer __B ? __B extends [infer __P] ? $IsAny<__P> extends true ? never : __P extends { onPick?: infer __H } ? Extract<NonNullable<__H>, readonly unknown[]> : never : never : never;
   type __Child_8_pick_listener = unknown[] extends __Child_8_pick_args ? ((...args: any[]) => any) : ((...args: __Child_8_pick_args) => __Child_8_pick_return);
-  type __Child_8_pick_handler = unknown[] extends __Child_8_pick_args ? ((...args: any[]) => any) : __Child_8_pick_listener;
+  type __Child_8_pick_handler = unknown[] extends __Child_8_pick_args ? __vize_listener_untyped<__Child_8_pick_args, __Child_8_pick_prop_args, __Child_8__library, false, __Child_8__props, "onPick"> : __Child_8_pick_listener;
   void ((...__vize_args: Parameters<__Child_8_pick_listener>) => {
     const __vize_event = (__vize_args as unknown[])[0] as __Child_8_pick_event; void __vize_event;
     const __vize_handler_8_14: __Child_8_pick_handler | __Child_8_pick_prop_arrays | null | undefined = ((v) => take(v));
@@ -240,6 +240,8 @@ const take = (value: string) => value
       void __vize_required_slots_0;
     },
   ];
+  type __vize_listener_owner<__B, __K extends string | number | symbol> = __B extends [infer __P] ? [__P] extends [never] ? true : unknown extends __P ? true : __P extends unknown ? __K extends keyof __P ? true : false : never : false;
+  type __vize_listener_untyped<__A, __Prop, __L, __Loose, __PB, __K extends string | number | symbol> = unknown[] extends __A ? 0 extends 1 & __Prop[number & keyof __Prop] ? ((...args: any[]) => any) : [__L, __Loose] extends [false, false] ? [__PB] extends [[unknown]] ? true extends __vize_listener_owner<__PB, __K> ? ((...args: any[]) => any) : unknown : ((...args: any[]) => any) : ((...args: any[]) => any) : never;
 
   // Mark used components as referenced
   void Child;

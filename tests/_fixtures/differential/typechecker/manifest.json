@@ -76119,6 +76119,195 @@
       }
     },
     {
+      "id": "typechecker/undeclared-component-listener/content-mapper-sequence",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "undeclared-component-listener/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "undeclared-component-listener/tsconfig-strict-templates.json.txt",
+          "sha256": "95a149fd5a25d557ca496025afa8bbfda12adde41d498e88ca672719ebd15752",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "undeclared-component-listener/Child.vue.txt",
+          "sha256": "60f6035bf7cbf99198bcb25bd95dea47a3bf0fb9a3a5597e566926d080d550ed",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "undeclared-component-listener/NoAttrs.vue.txt",
+          "sha256": "390b650f1b446d4324bb284c612730987cc01f4b97d6b56acf291d18f7892246",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "undeclared-component-listener/NoEmits.vue.txt",
+          "sha256": "1e8da05e793464393675a886f967e5e38fc4fbdfc86423bd8f397ec042d5f85e",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "undeclared-component-listener/Open.vue.txt",
+          "sha256": "55c78004cf22f95b5a4d2bd6030103f27062f1e7201a85ecf4bf85284c577a7c",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "undeclared-component-listener/Parent.vue.txt",
+          "sha256": "4f5bef0c29d5e46f0aab051f4fd4240ac67cedbad15be9d835d482beeedcb08e",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "undeclared-component-listener/GenericParent.vue.txt",
+          "sha256": "1d5270993e338031623115cf0076de4d05376370f7982b6b20e978733b8f088a",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "undeclared-component-listener/Usage.vue.txt",
+          "sha256": "57fc127e86294bc90a64b6bd6055f781df0c63ccc7c4d1d9e83056fba9caeb3b",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "content_mapper_tsgo_cli::undeclared_component_listener::undeclared_component_listener_parameters_are_implicitly_any and content_mapper_tsgo_cli::undeclared_component_listener::undeclared_component_listener_follows_the_child_declaration; standard tsgo through the Content Mapper, with inline helpers and with the installed SDK, reports vue-tsc's TS7006 rows (and TS2353 under strictTemplates) for the undeclared listeners, and a declared listener goes clean, broken when the child stops declaring the event, and clean again when it is restored. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/undeclared-component-listener/implicit-any-parameters",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::undeclared_component_listener::undeclared_component_listener_parameters_are_implicitly_any",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "undeclared-component-listener/tsconfig.json.txt",
+          "sha256": "a4fdcbdc5bf4f4b94f97041df67c33ec2ce139a1790e22587adfd0bbb4c9e30f"
+        },
+        {
+          "file": "src/Child.vue",
+          "path": "undeclared-component-listener/Child.vue.txt",
+          "sha256": "60f6035bf7cbf99198bcb25bd95dea47a3bf0fb9a3a5597e566926d080d550ed"
+        },
+        {
+          "file": "src/NoAttrs.vue",
+          "path": "undeclared-component-listener/NoAttrs.vue.txt",
+          "sha256": "390b650f1b446d4324bb284c612730987cc01f4b97d6b56acf291d18f7892246"
+        },
+        {
+          "file": "src/NoEmits.vue",
+          "path": "undeclared-component-listener/NoEmits.vue.txt",
+          "sha256": "1e8da05e793464393675a886f967e5e38fc4fbdfc86423bd8f397ec042d5f85e"
+        },
+        {
+          "file": "src/Open.vue",
+          "path": "undeclared-component-listener/Open.vue.txt",
+          "sha256": "55c78004cf22f95b5a4d2bd6030103f27062f1e7201a85ecf4bf85284c577a7c"
+        },
+        {
+          "file": "src/Parent.vue",
+          "path": "undeclared-component-listener/Parent.vue.txt",
+          "sha256": "4f5bef0c29d5e46f0aab051f4fd4240ac67cedbad15be9d835d482beeedcb08e"
+        },
+        {
+          "file": "src/GenericParent.vue",
+          "path": "undeclared-component-listener/GenericParent.vue.txt",
+          "sha256": "1d5270993e338031623115cf0076de4d05376370f7982b6b20e978733b8f088a"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::undeclared_component_listener::undeclared_component_listener_parameters_are_implicitly_any; under strict, a component listener for an event the child's props do not declare (also on an inheritAttrs: false child, a child without emits and inside a generic parent) has no contextual type, so its untyped handler parameters report TS7006 at the same eight positions vue-tsc 3.3.14 reports. Declared payloads, a declared zero-argument emit, a kebab emit, open emits, an annotated parameter, a method reference, a statement handler, a native element and a native-root event stay clean. Before the fix the handler was contextually typed (...args: any[]) => any and nothing was reported. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
+      "id": "typechecker/undeclared-component-listener/strict-templates",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "batch::type_checker::tests::recent_issues::undeclared_component_listener::undeclared_component_listener_reports_under_strict_templates",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "undeclared-component-listener/tsconfig-strict-templates.json.txt",
+          "sha256": "95a149fd5a25d557ca496025afa8bbfda12adde41d498e88ca672719ebd15752"
+        },
+        {
+          "file": "src/Child.vue",
+          "path": "undeclared-component-listener/Child.vue.txt",
+          "sha256": "60f6035bf7cbf99198bcb25bd95dea47a3bf0fb9a3a5597e566926d080d550ed"
+        },
+        {
+          "file": "src/NoAttrs.vue",
+          "path": "undeclared-component-listener/NoAttrs.vue.txt",
+          "sha256": "390b650f1b446d4324bb284c612730987cc01f4b97d6b56acf291d18f7892246"
+        },
+        {
+          "file": "src/NoEmits.vue",
+          "path": "undeclared-component-listener/NoEmits.vue.txt",
+          "sha256": "1e8da05e793464393675a886f967e5e38fc4fbdfc86423bd8f397ec042d5f85e"
+        },
+        {
+          "file": "src/Open.vue",
+          "path": "undeclared-component-listener/Open.vue.txt",
+          "sha256": "55c78004cf22f95b5a4d2bd6030103f27062f1e7201a85ecf4bf85284c577a7c"
+        },
+        {
+          "file": "src/Parent.vue",
+          "path": "undeclared-component-listener/Parent.vue.txt",
+          "sha256": "4f5bef0c29d5e46f0aab051f4fd4240ac67cedbad15be9d835d482beeedcb08e"
+        },
+        {
+          "file": "src/GenericParent.vue",
+          "path": "undeclared-component-listener/GenericParent.vue.txt",
+          "sha256": "1d5270993e338031623115cf0076de4d05376370f7982b6b20e978733b8f088a"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "batch::type_checker::tests::recent_issues::undeclared_component_listener::undeclared_component_listener_reports_under_strict_templates; with vueCompilerOptions.strictTemplates the unknown listener itself reports TS2353 and its untyped handler keeps vue-tsc's TS7006. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/undeclared-listener-index-signature/fallthrough-listeners",
       "state": "active",
       "targets": [
