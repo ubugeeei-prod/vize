@@ -1,3 +1,4 @@
+import { cliPublicRuleReferences } from "./support/cli-public-rule-references.ts";
 import { currentCssCases } from "./support/current-css-documentation.ts";
 import { vueConfigFixtureSource, writeVueConfigFixture } from "./support/vue-config-fixture.ts";
 import assert from "node:assert/strict";
@@ -80,6 +81,7 @@ await test("source CLI preserves whole compound global ownership and refusal rep
           const raw = run(row, `${id}-json-${pass}`, args, config, currentExpected);
           assert.deepEqual(JSON.parse(raw.stdout), currentExpected, row.id);
         }
+        const expectedPlain = cliPublicRuleReferences(row.expectedPlain);
         const plainArgs = [
           "lint",
           "-f",
@@ -91,8 +93,8 @@ await test("source CLI preserves whole compound global ownership and refusal rep
           row.filename,
         ];
         assert.equal(
-          run(row, id + "-plain", plainArgs, config, row.expectedPlain).stdout,
-          row.expectedPlain,
+          run(row, id + "-plain", plainArgs, config, expectedPlain).stdout,
+          expectedPlain,
           row.id,
         );
         const offConfig = JSON.parse(config);
