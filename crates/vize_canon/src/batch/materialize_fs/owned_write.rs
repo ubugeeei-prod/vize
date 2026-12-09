@@ -33,10 +33,15 @@ pub(in crate::batch) fn replace(path: &Path, content: &[u8]) -> io::Result<()> {
         Ok(())
     })();
     match result {
-        Ok(()) => global_profiler().record_fs_write(content.len()),
-        Err(_) => global_profiler().record_fs_write_failure(content.len()),
+        Ok(()) => {
+            global_profiler().record_fs_write(content.len());
+            Ok(())
+        }
+        Err(error) => {
+            global_profiler().record_fs_write_failure(content.len());
+            Err(crate::batch::error::io_error_at("replace", path, error))
+        }
     }
-    result
 }
 
 #[cfg(test)]

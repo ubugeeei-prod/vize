@@ -4,6 +4,8 @@ use std::{fs, io::ErrorKind};
 
 use vize_carton::{FxHashSet, profiler::global_profiler};
 
+use super::error::io_error_at;
+
 #[cfg(test)]
 mod link_removal_tests;
 mod owned_write;
@@ -17,7 +19,7 @@ pub(super) fn ensure_dir(path: &Path) -> io::Result<()> {
         }
         Err(error) => {
             global_profiler().record_fs_create_dir_all_failure();
-            Err(error)
+            Err(io_error_at("create directory", path, error))
         }
     }
 }
@@ -32,7 +34,7 @@ pub(super) fn ensure_materialize_root(path: &Path) -> io::Result<()> {
             ensure_dir(path)
         }
         Err(error) if error.kind() == ErrorKind::NotFound => ensure_dir(path),
-        Err(error) => Err(error),
+        Err(error) => Err(io_error_at("inspect", path, error)),
     }
 }
 
@@ -61,7 +63,7 @@ pub(super) fn write_if_changed(path: &Path, content: &[u8]) -> io::Result<()> {
         }
         Ok(_) => {}
         Err(error) if error.kind() == ErrorKind::NotFound => {}
-        Err(error) => return Err(error),
+        Err(error) => return Err(io_error_at("inspect", path, error)),
     }
 
     write_file(path, content)
@@ -75,7 +77,7 @@ pub(super) fn write_file(path: &Path, content: &[u8]) -> io::Result<()> {
         }
         Err(error) => {
             global_profiler().record_fs_write_failure(content.len());
-            Err(error)
+            Err(io_error_at("write", path, error))
         }
     }
 }
@@ -95,7 +97,7 @@ fn file_bytes_match(path: &Path, expected: &[u8]) -> io::Result<bool> {
             profiler.record_counter("io.read.failures", 1);
             profiler.record_counter("syscall.fs.read.calls", 1);
             profiler.record_counter("syscall.fs.read.failures", 1);
-            Err(error)
+            Err(io_error_at("read", path, error))
         }
     }
 }
@@ -189,8 +191,7 @@ pub(super) fn remove_path(path: &Path) -> io::Result<()> {
 /// Keep the OS error kind but name the cache entry, so a failed sync points
 /// at the exact mirror path instead of a bare `os error`.
 fn removal_error(path: &Path, error: io::Error) -> io::Error {
-    let message = vize_carton::cstr!("failed to remove cache entry {}: {error}", path.display());
-    io::Error::new(error.kind(), message.as_str())
+    io_error_at("remove cache entry", path, error)
 }
 
 /// Retire one previously owned cache file without following a new package
@@ -290,17 +291,19 @@ fn prune_dir(
     let entries = match fs::read_dir(dir) {
         Ok(entries) => entries,
         Err(error) if error.kind() == ErrorKind::NotFound => return Ok(()),
-        Err(error) => return Err(error),
+        Err(error) => return Err(io_error_at("list", dir, error)),
     };
 
     for entry in entries {
-        let entry = entry?;
+        let entry = entry.map_err(|error| io_error_at("list", dir, error))?;
         let path = entry.path();
         if preserved_roots.contains(&path) {
             continue;
         }
 
-        let file_type = entry.file_type()?;
+        let file_type = entry
+            .file_type()
+            .map_err(|error| io_error_at("inspect", &path, error))?;
         if file_type.is_dir() && !file_type.is_symlink() {
             if expected_files.contains(&path) {
                 remove_path(&path)?;
@@ -367,6 +370,19 @@ mod tests {
         assert_eq!(
             std::fs::read_to_string(replacement.join("live.ts")).unwrap(),
             "new live owner\n"
+        );
+    }
+
+    #[test]
+    fn a_write_below_a_missing_directory_names_the_mirror_path() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("missing/App.vue.ts");
+        let bare = std::fs::write(&path, b"export {};\n").unwrap_err();
+        let error = super::write_if_changed(&path, b"export {};\n").unwrap_err();
+        assert_eq!(error.kind(), bare.kind());
+        assert_eq!(
+            error.to_string(),
+            vize_carton::cstr!("failed to write {}: {bare}", path.display()).as_str()
         );
     }
 
