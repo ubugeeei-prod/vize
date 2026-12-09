@@ -1,3 +1,4 @@
+import { cliPublicRuleReferences } from "./support/cli-public-rule-references.ts";
 import { writeVueConfigFixture } from "./support/vue-config-fixture.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -85,9 +86,13 @@ await test("source-built CLI locates every original and authored CSS ID selector
           "5cc3f4660cc685b4a25450a08ff8481f2834494a9dfe9194f70f531740c33337",
         );
       }
-      const expected = authoredCurrent
+      const canonicalExpected = authoredCurrent
         ? { ...original, plain: currentCssPlain(original.plain) }
         : currentCssReport(original);
+      const expected = {
+        ...canonicalExpected,
+        plain: cliPublicRuleReferences(canonicalExpected.plain),
+      };
       fs.writeFileSync(path.join(directory, entry.filename), source);
       for (const format of entry.id === "original-7981"
         ? ["json", "plain", "json"]

@@ -1,3 +1,4 @@
+import { cliPublicRuleReferences } from "./support/cli-public-rule-references.ts";
 import { writeVueConfigFixture } from "./support/vue-config-fixture.ts";
 import { currentContentDirectivePacket } from "./support/current-content-directive-documentation.ts";
 import assert from "node:assert/strict";
@@ -148,7 +149,9 @@ await test("source-built lint matches complete original and configured content-d
     assert.equal(plain.status, 1);
     assert.equal(
       plain.stdout,
-      "Patina lint report: 1 error in 1 file\n\nNotice.vue\n  Notice.vue:10:5 error html/no-empty-palpable-content <p> element is empty but expects visible content\n    Reference: docs/content/rules/reference/html-no-empty-palpable-content.md\n",
+      cliPublicRuleReferences(
+        "Patina lint report: 1 error in 1 file\n\nNotice.vue\n  Notice.vue:10:5 error html/no-empty-palpable-content <p> element is empty but expects visible content\n    Reference: docs/content/rules/reference/html-no-empty-palpable-content.md\n",
+      ),
     );
     for (const row of source.inputs) {
       if (row.path !== "vize.config.json")

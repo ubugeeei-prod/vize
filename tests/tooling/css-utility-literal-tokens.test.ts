@@ -1,3 +1,4 @@
+import { cliPublicRuleReferences } from "./support/cli-public-rule-references.ts";
 import { vueConfigFixtureSource, writeVueConfigFixture } from "./support/vue-config-fixture.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -103,9 +104,13 @@ await test("whole original utility-class reports exclude literal CSS tokens", as
         const expectedBytes = fs.readFileSync(path.join(fixture, entry.expected));
         assert.equal(expectedBytes.length, entry.expectedBytes);
         assert.equal(sha256(expectedBytes), entry.expectedSha256);
-        const expected = currentCssReport(
+        const canonicalExpected = currentCssReport(
           JSON.parse(expectedBytes.toString("utf8")) as { json: unknown; plain: string },
         );
+        const expected = {
+          ...canonicalExpected,
+          plain: cliPublicRuleReferences(canonicalExpected.plain),
+        };
         const physical = path.join(directory, entry.filename);
         fs.writeFileSync(physical, source);
         const captures: TokenRun[] = [];
