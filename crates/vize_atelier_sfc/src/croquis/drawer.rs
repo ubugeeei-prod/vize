@@ -134,6 +134,11 @@ fn analyze_scripts_impl<D: ScriptDemand>(
 }
 
 fn demand_unused(drawer: Drawer, options: SfcCroquisOptions) -> Drawer {
+    let drawer = if options.binding_initializers {
+        drawer.with_binding_initializers()
+    } else {
+        drawer
+    };
     if options.unused_bindings {
         drawer.with_unused_bindings()
     } else {

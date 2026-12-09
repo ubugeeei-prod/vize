@@ -10,6 +10,15 @@ const HISTORICAL_RUNTIME: &str = include_str!(
     "../../../../../../../tests/_fixtures/byte-custody/crates/vize_carton/src/config/loader/vite-runtime.mjs"
 );
 
+// These historical runtime bodies were assembled with this exact registry.
+// Adding a current fact group must not silently rewrite their old postimages.
+const HISTORICAL_REGISTRY: &str = include_str!(
+    "../../../../../../../tests/_fixtures/differential/linter/no-bare-strings-target-options-14662/plugin-registry.before-initializers.json"
+);
+const BEFORE_INITIALIZER_RUNTIME: &str = include_str!(
+    "../../../../../../../tests/_fixtures/differential/linter/no-bare-strings-target-options-14662/vite-runtime.before-initializers.mjs.txt"
+);
+
 fn digest(bytes: &[u8]) -> vize_l0::String {
     let mut hex = vize_l0::String::with_capacity(64);
     for byte in Sha256::digest(bytes) {
@@ -30,7 +39,7 @@ fn complete_product_sources_and_native_assembly_keep_their_exact_postimages() {
     );
     assert_eq!(
         digest(vite_runtime().unwrap().as_bytes()),
-        "c4f8a06391725b6bd3009a907bd63dec823ebbc1a57a2fc3b2aeefabfd4058b0"
+        "803398ffaf42d9513e3fe320e92ded582353b76923105e0ccd9da8e09e75e89a"
     );
 }
 
@@ -42,7 +51,7 @@ fn historical_product_runtime_keeps_its_frozen_source_and_assembly() {
     );
     assert_eq!(
         digest(
-            super::assemble(HISTORICAL_RUNTIME, false)
+            super::assemble_with_registry(HISTORICAL_RUNTIME, false, HISTORICAL_REGISTRY)
                 .unwrap()
                 .as_bytes()
         ),
@@ -265,7 +274,31 @@ fn pre_target_static_attribute_runtime_keeps_its_whole_historical_postimage() {
         "dd94de9558c58c00232750210afbfcbe40e3abfe37a6c6413a016ab09cd969f2"
     );
     assert_eq!(
-        digest(super::assemble(runtime, false).unwrap().as_bytes()),
+        digest(
+            super::assemble_with_registry(runtime, false, HISTORICAL_REGISTRY)
+                .unwrap()
+                .as_bytes()
+        ),
         "7f83d00bf32f06195f11f380e48d84f37e83471963709ab349f5e1b2d4f37485"
+    );
+}
+
+#[test]
+fn pre_initializer_runtime_keeps_its_whole_target_option_postimage() {
+    assert_eq!(
+        digest(HISTORICAL_REGISTRY.as_bytes()),
+        "0a4b26703408149d6be2d8381d1ba7e3c570ba1d69c453e0a27ecf78a2e502bd"
+    );
+    assert_eq!(
+        digest(BEFORE_INITIALIZER_RUNTIME.as_bytes()),
+        "1279aea74c08a8879cdb595aecf973e67f403cd04b9445acc0782d619b7af22b"
+    );
+    assert_eq!(
+        digest(
+            super::assemble_with_registry(BEFORE_INITIALIZER_RUNTIME, false, HISTORICAL_REGISTRY)
+                .unwrap()
+                .as_bytes()
+        ),
+        "c4f8a06391725b6bd3009a907bd63dec823ebbc1a57a2fc3b2aeefabfd4058b0"
     );
 }

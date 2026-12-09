@@ -73,7 +73,8 @@
     "emit-types",
     "slot-types",
     "reactivity-classes",
-    "component-references"
+    "component-references",
+    "binding-initializers"
   ],
   "reservedDirectives": [
     "bind",

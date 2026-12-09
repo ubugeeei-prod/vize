@@ -204,7 +204,7 @@ fn binding_spans_map_reordered_split_scripts_without_changing_primary_facts() {
             Some(&json!([start, start + name.len()]))
         );
     }
-    let analysis = document.production.analysis(source).unwrap();
+    let analysis = document.production.analysis(source, false).unwrap();
     let raw = analysis
         .context
         .croquis

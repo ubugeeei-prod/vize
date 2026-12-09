@@ -65,6 +65,12 @@ impl Croquis {
             re_export.start = re_export.start.saturating_add(delta);
             re_export.end = re_export.end.saturating_add(delta);
         }
+        if let Some(initializers) = self.binding_initializers.as_mut() {
+            for fact in initializers.values_mut() {
+                fact.span.0 = fact.span.0.saturating_add(delta);
+                fact.span.1 = fact.span.1.saturating_add(delta);
+            }
+        }
         for span in self.binding_spans.values_mut() {
             span.0 = span.0.saturating_add(delta);
             span.1 = span.1.saturating_add(delta);

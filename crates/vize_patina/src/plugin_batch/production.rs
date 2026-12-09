@@ -8,6 +8,8 @@
 mod alpha;
 #[cfg(test)]
 mod alpha_tests;
+#[cfg(test)]
+mod binding_initializers_tests;
 mod components;
 mod flow;
 mod reactivity;
@@ -26,8 +28,9 @@ use vize_croquis::sfc::{SfcDescriptor, SfcParseOptions};
 use vize_croquis::{
     Croquis,
     facts::{
-        Analysis, AnalysisConsumer, AnalysisManager, BindingKey, Bindings, CROQUIS_FACTS,
-        ComponentUsages, ProvideInject, RaceConditions, Reactivity, UndefinedRefs, UnusedBindings,
+        Analysis, AnalysisConsumer, AnalysisManager, BindingInitializers, BindingKey, Bindings,
+        CROQUIS_FACTS, ComponentUsages, ProvideInject, RaceConditions, Reactivity, UndefinedRefs,
+        UnusedBindings,
     },
 };
 use vize_l0::Allocator;
@@ -37,6 +40,7 @@ use vize_l2::summary::{AlphaPages, Facet};
 /// Production (Croquis) fact groups a plugin may demand.
 pub const GROUPS: &[&str] = &[
     Bindings::NAME,
+    BindingInitializers::NAME,
     UndefinedRefs::NAME,
     ComponentUsages::NAME,
     Reactivity::NAME,
@@ -59,7 +63,8 @@ struct ProductionAnalysis {
 
 /// The document's production analysis, computed on the first demand.
 pub struct ProductionDocument {
-    croquis: OnceLock<Result<ProductionAnalysis, HostError>>,
+    croquis: OnceLock<Result<Box<ProductionAnalysis>, HostError>>,
+    initializer_croquis: OnceLock<Result<Box<ProductionAnalysis>, HostError>>,
     alpha: OnceLock<Result<AlphaPages, HostError>>,
     manager: Mutex<AnalysisManager<'static, Croquis>>,
 }
@@ -67,6 +72,7 @@ impl Default for ProductionDocument {
     fn default() -> Self {
         Self {
             croquis: OnceLock::new(),
+            initializer_croquis: OnceLock::new(),
             alpha: OnceLock::new(),
             manager: Mutex::new(AnalysisManager::new(&CROQUIS_FACTS)),
         }
@@ -76,7 +82,10 @@ impl core::fmt::Debug for ProductionDocument {
     fn fmt(&self, formatter: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         formatter
             .debug_struct("ProductionDocument")
-            .field("initialized", &self.croquis.get().is_some())
+            .field(
+                "initialized",
+                &(self.croquis.get().is_some() || self.initializer_croquis.get().is_some()),
+            )
             .finish()
     }
 }
@@ -87,14 +96,14 @@ impl ProductionDocument {
     ///
     /// Refuses sources the production analysis cannot read.
     pub fn get(&self, source: &str) -> Result<&Croquis, HostError> {
-        self.analysis(source)
+        self.analysis(source, false)
             .map(|analysis| &analysis.context.croquis)
     }
 
     fn pages(&self, source: &str, filename: &str) -> Result<&AlphaPages, HostError> {
         self.alpha
             .get_or_init(|| {
-                let analysis = self.analysis(source)?;
+                let analysis = self.analysis(source, false)?;
                 analysis
                     .context
                     .croquis
@@ -107,8 +116,16 @@ impl ProductionDocument {
             .map_err(Clone::clone)
     }
 
-    fn analysis(&self, source: &str) -> Result<&ProductionAnalysis, HostError> {
-        self.croquis
+    fn analysis(&self, source: &str, initializers: bool) -> Result<&ProductionAnalysis, HostError> {
+        // Keep the ordinary profile free of initializer collection. A later
+        // explicit demand gets its own once-cell; an already rich profile can
+        // also answer ordinary facts without parsing the same document again.
+        let cache = if initializers || self.initializer_croquis.get().is_some() {
+            &self.initializer_croquis
+        } else {
+            &self.croquis
+        };
+        cache
             .get_or_init(|| {
                 let descriptor = parse_sfc(source, SfcParseOptions::default())
                     .map_err(|error| HostError::Split(error.message.to_string()))?;
@@ -138,18 +155,22 @@ impl ProductionDocument {
                     .as_ref()
                     .and_then(|script| script.attrs.get("generic"))
                     .map(|generic| generic.as_ref().to_owned());
-                let context = analyze_sfc_descriptor_with_context(
-                    &descriptor,
-                    root.as_ref(),
-                    SfcCroquisOptions::full().with_unused_bindings(),
-                );
-                Ok(ProductionAnalysis {
+                let options = SfcCroquisOptions::full().with_unused_bindings();
+                let options = if initializers {
+                    options.with_binding_initializers()
+                } else {
+                    options
+                };
+                let context =
+                    analyze_sfc_descriptor_with_context(&descriptor, root.as_ref(), options);
+                Ok(Box::new(ProductionAnalysis {
                     context,
                     descriptor: descriptor.into_owned(),
                     generic,
-                })
+                }))
             })
             .as_ref()
+            .map(Box::as_ref)
             .map_err(Clone::clone)
     }
 }
@@ -159,6 +180,7 @@ impl AnalysisConsumer for PluginFacts {
     const NAME: &'static str = "js-plugin-production-facts";
     const DEMAND: Demand = Demand::NONE
         .with(Bindings::ID)
+        .with(BindingInitializers::ID)
         .with(UndefinedRefs::ID)
         .with(ComponentUsages::ID)
         .with(Reactivity::ID)
@@ -201,7 +223,9 @@ pub fn project(
     if demand.is_empty() {
         return Ok(output);
     }
-    let analysis = document.production.analysis(&document.source)?;
+    let analysis = document
+        .production
+        .analysis(&document.source, demand.contains(BindingInitializers::ID))?;
     let croquis = &analysis.context.croquis;
     let authored_span = |(start, end)| {
         (
@@ -233,6 +257,10 @@ pub fn project(
             }
         };
     }
+    group!(
+        BindingInitializers,
+        |(name, fact)| json!([name.as_str(), {"callee": fact.callee.as_str(), "span": authored_span(fact.span)}])
+    );
     group!(Bindings, |(key, value)| match key {
         BindingKey::ScriptSetup => json!(["@script-setup", {"scriptSetup": true}]),
         BindingKey::Name(name) =>

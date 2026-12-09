@@ -21,7 +21,9 @@ pub(super) fn execution_facts(
         let aliases: FxHashSet<CompactString> = visitor
             .vue_callbacks
             .into_iter()
-            .filter(|name| visitor.bindings.get(name) == Some(&1) && !visitor.writes.contains(name))
+            .filter(|name| {
+                visitor.bindings.get(name.as_str()) == Some(&1) && !visitor.writes.contains(name)
+            })
             .collect();
         let callbacks = (!visitor.intrinsic_override && !aliases.is_empty()).then(|| {
             Box::new(ReexecutedCallbacks {
@@ -38,16 +40,18 @@ pub(super) fn execution_facts(
 }
 
 #[derive(Default)]
-struct ExecutionVisitor<const CALLBACKS: bool> {
+struct ExecutionVisitor<'a, const CALLBACKS: bool> {
     function_depth: usize,
     found_await: bool,
     intrinsic_override: bool,
-    bindings: FxHashMap<CompactString, u32>,
+    // Counts never outlive this visit, so their keys can borrow the Program's
+    // atoms. Only the returned callback aliases need owned names.
+    bindings: FxHashMap<&'a str, u32>,
     writes: FxHashSet<CompactString>,
     vue_callbacks: FxHashSet<CompactString>,
 }
 
-impl<'a, const CALLBACKS: bool> Visit<'a> for ExecutionVisitor<CALLBACKS> {
+impl<'a, const CALLBACKS: bool> Visit<'a> for ExecutionVisitor<'a, CALLBACKS> {
     fn visit_function(&mut self, it: &Function<'a>, flags: ScopeFlags) {
         self.function_depth += 1;
         walk::walk_function(self, it, flags);
@@ -101,10 +105,7 @@ impl<'a, const CALLBACKS: bool> Visit<'a> for ExecutionVisitor<CALLBACKS> {
 
     fn visit_binding_identifier(&mut self, it: &BindingIdentifier<'a>) {
         if CALLBACKS {
-            *self
-                .bindings
-                .entry(CompactString::new(it.name.as_str()))
-                .or_default() += 1;
+            *self.bindings.entry(it.name.as_str()).or_default() += 1;
         }
     }
 

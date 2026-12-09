@@ -29,7 +29,10 @@ impl DocumentServer<'_> {
             if let Some(response) = self.local_completion_response(&params)? {
                 return self.authored_response(Ok(response));
             }
-            return self.native_request(self.completion_request(params)).await;
+            // Keep the native admission future out of this dispatcher's inline
+            // state: debug builds otherwise construct a large nested future on
+            // the caller's stack even for opted-out JSX requests.
+            return Box::pin(self.native_request(self.completion_request(params))).await;
         }
 
         let ctx = match self.prepare_completion(&params)? {
@@ -38,8 +41,7 @@ impl DocumentServer<'_> {
             }
             PreparedCompletion::Backend(ctx) => ctx,
         };
-        self.native_request(self.prepared_completion_request(ctx))
-            .await
+        Box::pin(self.native_request(self.prepared_completion_request(ctx))).await
     }
 
     /// Build one completion context, then consume every source-only fast path.
