@@ -58,6 +58,7 @@ try {
   );
   const transported = runOxlint(project, ["Button.vue", "Static.vue"], true);
   assert.equal(transported.exitCode, 1, transported.output);
+  assert.ok(transported.output.length > 0, transported.stderr);
   const carried = report(transported.output);
   assert.equal(carried.length, 3, transported.output);
   assert.deepEqual([...new Set(carried.map((row) => row.filename))].sort(), [
@@ -93,6 +94,8 @@ console.log("oxlint-plugin-vize plugin rule tests passed!");
 function createFixture(name: string, failure: string): string {
   const fixture = path.join(fixtureRoot, name);
   fs.mkdirSync(fixture, { recursive: true });
+  fs.mkdirSync(path.join(fixture, "node_modules/oxlint/bin"), { recursive: true });
+  fs.symlinkSync(oxlint, path.join(fixture, "node_modules/oxlint/bin/oxlint"));
   const log = JSON.stringify(path.join(fixture, "evaluations.log"));
   fs.writeFileSync(
     path.join(fixture, "vite.config.mjs"),
@@ -170,7 +173,7 @@ function runOxlint(
   fixture: string,
   files: string[],
   wrapper = false,
-): { exitCode: number; output: string } {
+): { exitCode: number; output: string; stderr: string } {
   const env = { ...process.env };
   delete env.GITHUB_ACTIONS;
   const result = spawnSync(
@@ -192,5 +195,9 @@ function runOxlint(
     },
   );
   if (result.error) throw result.error;
-  return { exitCode: result.status ?? 1, output: result.stdout.trim() };
+  return {
+    exitCode: result.status ?? 1,
+    output: result.stdout.trim(),
+    stderr: result.stderr.trim(),
+  };
 }
