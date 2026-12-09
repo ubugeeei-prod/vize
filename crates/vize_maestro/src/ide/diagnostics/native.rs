@@ -236,8 +236,8 @@ pub(super) fn native_script_syntax(
 }
 
 /// The authored component check already reports the missing prop on the tag.
-/// A native TS2345 for the generated checker call repeats it and exposes
-/// internal helper types, especially after an unsaved dependency edit.
+/// A native TS2345 for the generated checker call repeats it, especially
+/// after an unsaved dependency edit.
 fn without_duplicate_required_props(
     corsa: Vec<NativeDiagnostic>,
     authored: &[Diagnostic],
@@ -261,8 +261,8 @@ fn without_duplicate_required_props(
                     diagnostic.code.as_ref(),
                     Some(tower_lsp::lsp_types::NumberOrString::Number(2345))
                 )
-                && diagnostic.message.contains("$ComponentCheckProps")
-                && diagnostic.message.contains("is missing")
+                && vize_canon::component_check_display::missing_component_prop(&diagnostic.message)
+                    .is_some()
                 && required_tags.iter().any(|tag| {
                     diagnostic.range.start.line == tag.start.line
                         && diagnostic.range.start.character >= tag.start.character.saturating_sub(1)

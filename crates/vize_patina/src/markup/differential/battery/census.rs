@@ -282,6 +282,8 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         // Slot fallbacks in template loops lint through one loop-driven call
         // and one helper-driven call in place of their literal call.
         + 1
+        // Restricted component tags add three fixture/loop-driven source calls.
+        + 3
         // The bare-string target option tests lint through one helper-driven
         // call.
         + 1,
@@ -362,6 +364,8 @@ pub const PINNED_BATTERY_CENSUS: BatteryCensus = BatteryCensus {
         + 1
         // The slot fallback loop and helper remain explicit scanner skips.
         + 2
+        // Restricted component tag inputs are asserted by their dedicated units.
+        + 3
         // The bare-string target option helper is one scanner skip.
         + 1,
     matrix: 90,

@@ -241,12 +241,14 @@ fn component_known_attributes_follow_the_fallthrough_root() {
             actual.push((name, diagnostic));
         }
     }
-    let unknown = |file: &str, column: u32, key: &str| -> Diagnostic {
+    let unknown_in = |file: &str, column: u32, key: &str, checked: &str| -> Diagnostic {
         let message = vize_carton::cstr!(
-            "6:{column}:error Object literal may only specify known properties, and '\"{key}\"' does not exist in type '{UNKNOWN_ATTRIBUTE_TYPE}'."
+            "6:{column}:error Object literal may only specify known properties, and '\"{key}\"' does not exist in type '{checked}'."
         );
         (file.into(), Some(2353), message)
     };
+    let unknown =
+        |file: &str, column: u32, key: &str| unknown_in(file, column, key, UNKNOWN_ATTRIBUTE_TYPE);
     let listener = |file: &str, known: &str| -> Diagnostic {
         let message = vize_carton::cstr!(
             "6:9:error Object literal may only specify known properties, and '\"onKeydown\"' does not exist in type '{known}'."
@@ -320,12 +322,13 @@ fn component_known_attributes_follow_the_fallthrough_root() {
     expect("strict-no-inherit", no_inherit);
     // `v-bind="$attrs"` names the root explicitly.
     expect("strict-bound-attrs", inferred);
-    // A component root contributes its own props.
+    // A component root contributes its own props, printed after the rest.
+    let component_root = vize_carton::cstr!("{UNKNOWN_ATTRIBUTE_TYPE} & {{ ...; }}");
     expect(
         "strict-component-root",
         vec![
-            unknown("src/Attribute.vue", 8, "baz"),
-            unknown("src/BoundAttribute.vue", 9, "baz"),
+            unknown_in("src/Attribute.vue", 8, "baz", &component_root),
+            unknown_in("src/BoundAttribute.vue", 9, "baz", &component_root),
             payload(),
         ],
     );
@@ -463,4 +466,4 @@ const CASES: [&str; 9] = [
 
 /// The type the unknown-prop check prints for `Bar`: its props, Vue's public
 /// attributes and every attribute a native element declares.
-const UNKNOWN_ATTRIBUTE_TYPE: &str = "$ComponentCheckProps<Props, $PublicComponentAttrs & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; accentHeight?: unknown; accept?: unknown; acceptcharset?: unknown; accesskey?: unknown; accumulate?: unknown; action?: unknown; additive?: unknown; align?: unknown; ... 671 more ...; zoomAndPan?: unknown...";
+const UNKNOWN_ATTRIBUTE_TYPE: &str = "{ readonly variant?: string | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; ... 681 more ...; zoomAndPan?: unknown; } & { ...; }";

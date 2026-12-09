@@ -150,10 +150,11 @@ const activeItem = ref<T | null>(null)
 
 
   // Setup-scoped props type artifact
-  type $SetupProps = {
+  const __vize_setup_props_type = undefined as unknown as {
   items: T[]
   selected?: T
 };
+  type $SetupProps = typeof __vize_setup_props_type;
   const __vize_setup_props = undefined as unknown as $SetupProps;
   // ========== Template Scope (inherits from setup) ==========
   // Anchor before the template scope shadows `props`

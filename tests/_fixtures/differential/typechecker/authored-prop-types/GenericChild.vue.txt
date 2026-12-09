@@ -1,0 +1,7 @@
+<script setup lang="ts" generic="T extends string">
+defineProps<{ value: T; count: number }>();
+</script>
+
+<template>
+  <div>{{ value }}</div>
+</template>

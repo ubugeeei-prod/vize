@@ -1,0 +1,8 @@
+<script setup lang="ts">
+defineProps<{ count: number }>();
+defineSlots<{ default(props: { item: string }): unknown }>();
+</script>
+
+<template>
+  <div><slot item="x" /></div>
+</template>

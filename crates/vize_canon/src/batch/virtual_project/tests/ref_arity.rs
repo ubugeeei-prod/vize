@@ -219,7 +219,7 @@ const MODULE_LOCAL_VUE_PUBLIC_ATTRS: &[&str] = &[
     "type $VueVNodeProps = import('vue').VNodeProps;",
     "type $VueAllowedComponentProps = import('vue').AllowedComponentProps;",
     "type $VueComponentCustomProps = import('vue').ComponentCustomProps;",
-    "interface $PublicComponentAttrs extends $VueVNodeProps, $VueAllowedComponentProps, $VueComponentCustomProps {}",
+    "type $PublicComponentAttrs = ({ v: $VueVNodeProps } extends { v: { readonly __vizeUnresolved: true } } ? {} : $VueVNodeProps) & ({ v: $VueAllowedComponentProps } extends { v: { readonly __vizeUnresolved: true } } ? {} : $VueAllowedComponentProps) & ({ v: $VueComponentCustomProps } extends { v: { readonly __vizeUnresolved: true } } ? {} : $VueComponentCustomProps);",
 ];
 const MODULE_LOCAL_EXPOSED_UNWRAP: &str = "type $ShallowUnwrapRef<T> = { [K in keyof T]: T[K] extends import('vue').Ref<infer __V> ? __V : T[K] };";
 

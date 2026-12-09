@@ -55,7 +55,7 @@ const count = 1
   type $VueVNodeProps = import('vue').VNodeProps;
   type $VueAllowedComponentProps = import('vue').AllowedComponentProps;
   type $VueComponentCustomProps = import('vue').ComponentCustomProps;
-  interface $PublicComponentAttrs extends $VueVNodeProps, $VueAllowedComponentProps, $VueComponentCustomProps {}
+  type $PublicComponentAttrs = ({ v: $VueVNodeProps } extends { v: { readonly __vizeUnresolved: true } } ? {} : $VueVNodeProps) & ({ v: $VueAllowedComponentProps } extends { v: { readonly __vizeUnresolved: true } } ? {} : $VueAllowedComponentProps) & ({ v: $VueComponentCustomProps } extends { v: { readonly __vizeUnresolved: true } } ? {} : $VueComponentCustomProps);
   type $AllowedFallthroughAttrs<C> = import("vize:virtual-ts").$HasFallthroughProps<C> extends true ? Record<string, unknown> : {};
   type $ComponentCheckTail<C> = import("vize:virtual-ts").$IsGeneratedComponent<C> extends true ? $PublicComponentAttrs & import("vize:virtual-ts").ComponentGlobalHtmlAttrs & $AllowedFallthroughAttrs<C> : $PublicComponentAttrs & import("vize:virtual-ts").ComponentGlobalHtmlAttrs;
   type $IsAny<T> = 0 extends (1 & T) ? true : false;

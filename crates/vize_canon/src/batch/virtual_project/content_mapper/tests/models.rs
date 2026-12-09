@@ -88,7 +88,7 @@ defineModel<string>("title", { required: true });
 "#;
     let result =
         generate_vue_content_mapper_transform(Path::new("ScopedModel.vue"), source).expect("model");
-    let marker = "type $SetupProps = { value: typeof schema } & {\n  \"title\"";
+    let marker = "const __vize_setup_props_type = undefined as unknown as { value: typeof schema } & {\n  \"title\"";
     let generated = result.text.find(marker).expect("setup-scoped model prop") + marker.len()
         - "\"title\"".len();
     let original = source.find("\"title\"").unwrap();

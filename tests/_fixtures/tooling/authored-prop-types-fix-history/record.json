@@ -1,0 +1,774 @@
+{
+  "schema": "vize.authoredPropTypesFixHistory.v1",
+  "qualificationCredit": false,
+  "cases": [
+    {
+      "pack": "art-variant-implicit-component-9854",
+      "case": "implicit-and-explicit-props",
+      "frozenPackSha256": "bdf1c89cf693d30a0c5778ae10f7fb207f1a867242b7c1f490d40eac4c692834",
+      "changes": [
+        {
+          "index": 1,
+          "before": "Argument of type '{ elevated: true; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; accentHeight?: unknown; accept?: unknown; acceptcharset?: unknown; accesskey?: unknown; accumulate?: unknown; action?: unknown; additive?: unknown; align?: unknown; ... 671 more ...; zoomAndPan?: unknown...'.\nProperty 'title' is missing in type '{ elevated: true; }' but required in type '{ readonly title: string; readonly elevated?: boolean | undefined; }'.",
+          "after": "Argument of type '{ elevated: true; }' is not assignable to parameter of type '{ readonly title: string; readonly elevated?: boolean | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; }'.\nProperty 'title' is missing in type '{ elevated: true; }' but required in type '{ readonly title: string; readonly elevated?: boolean | undefined; }'."
+        },
+        {
+          "index": 3,
+          "before": "Argument of type '{ elevated: true; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; accentHeight?: unknown; accept?: unknown; acceptcharset?: unknown; accesskey?: unknown; accumulate?: unknown; action?: unknown; additive?: unknown; align?: unknown; ... 671 more ...; zoomAndPan?: unknown...'.\nProperty 'title' is missing in type '{ elevated: true; }' but required in type '{ readonly title: string; readonly elevated?: boolean | undefined; }'.",
+          "after": "Argument of type '{ elevated: true; }' is not assignable to parameter of type '{ readonly title: string; readonly elevated?: boolean | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; }'.\nProperty 'title' is missing in type '{ elevated: true; }' but required in type '{ readonly title: string; readonly elevated?: boolean | undefined; }'."
+        }
+      ]
+    },
+    {
+      "pack": "check-unknown-props-config-4918",
+      "case": "inherited-check-unknown-props-reports-unknown-extras",
+      "frozenPackSha256": "4a859cdb7a271d40bc821d7c675907670bcdb0a5e9689d289ea12eeb33fc018d",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Object literal may only specify known properties, and '\"gradient\"' does not exist in type '$ComponentCheckProps<Props, $PublicComponentAttrs & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; accentHeight?: unknown; accept?: unknown; acceptcharset?: unknown; accesskey?: unknown; accumulate?: unknown; action?: unknown; additive?: unknown; align?: unknown; ... 671 more ...; zoomAndPan?: unknown...'.",
+          "after": "Object literal may only specify known properties, and '\"gradient\"' does not exist in type '{ readonly height?: number | undefined; readonly start?: string | undefined; readonly end?: string | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; }'."
+        }
+      ]
+    },
+    {
+      "pack": "check-unknown-props-config-4918",
+      "case": "strict-templates-keeps-native-root-fallthrough-open",
+      "frozenPackSha256": "4a859cdb7a271d40bc821d7c675907670bcdb0a5e9689d289ea12eeb33fc018d",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Object literal may only specify known properties, and '\"gradient\"' does not exist in type '$ComponentCheckProps<Props, $PublicComponentAttrs & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; accentHeight?: unknown; accept?: unknown; acceptcharset?: unknown; accesskey?: unknown; accumulate?: unknown; action?: unknown; additive?: unknown; align?: unknown; ... 671 more ...; zoomAndPan?: unknown...'.",
+          "after": "Object literal may only specify known properties, and '\"gradient\"' does not exist in type '{ readonly height?: number | undefined; readonly start?: string | undefined; readonly end?: string | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; }'."
+        }
+      ]
+    },
+    {
+      "pack": "class-component-prop-usage-contracts-3318",
+      "case": "hello-decorator-missing-and-mismatched-prop",
+      "frozenPackSha256": "918be5f98e2970ffbdf66297a887787c5d06892b225f5a0484968364ba5a8258",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Argument of type '{ nme: string; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty '\"name\"' is missing in type '{ nme: string; }' but required in type '{ readonly name: string; }'.",
+          "after": "Argument of type '{ nme: string; }' is not assignable to parameter of type '{ readonly name: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty '\"name\"' is missing in type '{ nme: string; }' but required in type '{ readonly name: string; }'."
+        }
+      ]
+    },
+    {
+      "pack": "class-component-prop-usage-contracts-3318",
+      "case": "optional-default-and-annotated-props-mismatched",
+      "frozenPackSha256": "918be5f98e2970ffbdf66297a887787c5d06892b225f5a0484968364ba5a8258",
+      "changes": [
+        {
+          "index": 2,
+          "before": "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty '\"items\"' is missing in type '{}' but required in type '{ readonly items: { id: number; }[]; readonly offset?: number | undefined; }'.",
+          "after": "Argument of type '{}' is not assignable to parameter of type '{ readonly items: { id: number; }[]; readonly offset?: number | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty '\"items\"' is missing in type '{}' but required in type '{ readonly items: { id: number; }[]; readonly offset?: number | undefined; }'."
+        }
+      ]
+    },
+    {
+      "pack": "content-mapper-diagnostics-10187",
+      "case": "duplicate-and-missing-props",
+      "frozenPackSha256": "a98b924f856c5c1380b00e61adceba6e4d9c3aab3e06f0a953c2f722c968e924",
+      "changes": [
+        {
+          "index": 2,
+          "before": "Argument of type '{ label: string; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'count' is missing in type '{ label: string; }' but required in type '{ readonly count: number; readonly label?: string | undefined; }'.",
+          "after": "Argument of type '{ label: string; }' is not assignable to parameter of type '{ readonly count: number; readonly label?: string | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty 'count' is missing in type '{ label: string; }' but required in type '{ readonly count: number; readonly label?: string | undefined; }'."
+        }
+      ]
+    },
+    {
+      "pack": "content-mapper-musea-art-10186",
+      "case": "bound-component-props",
+      "frozenPackSha256": "095eb74ba440062aa257747ac492f83a8287f83517a1194f17a139a87cb38c8a",
+      "changes": [
+        {
+          "index": 1,
+          "before": "Argument of type '{ elevated: true; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; accentHeight?: unknown; accept?: unknown; acceptcharset?: unknown; accesskey?: unknown; accumulate?: unknown; action?: unknown; additive?: unknown; align?: unknown; ... 671 more ...; zoomAndPan?: unknown...'.\nProperty 'title' is missing in type '{ elevated: true; }' but required in type '{ readonly title: string; readonly elevated?: boolean | undefined; }'.",
+          "after": "Argument of type '{ elevated: true; }' is not assignable to parameter of type '{ readonly title: string; readonly elevated?: boolean | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; }'.\nProperty 'title' is missing in type '{ elevated: true; }' but required in type '{ readonly title: string; readonly elevated?: boolean | undefined; }'."
+        }
+      ]
+    },
+    {
+      "pack": "define-model-props-emits-1133",
+      "case": "parent-missing-required-model",
+      "frozenPackSha256": "ca8b6ee1fa0c32fdec5d8ed1727a5d2cafb9e212196aaee0938fccdc9fd216ee",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Argument of type '{ \"onUpdate:count\": never; count: number; }' is not assignable to parameter of type '$ComponentCheckProps<__Child_CheckProps_0, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty '\"modelValue\"' is missing in type '{ \"onUpdate:count\": never; count: number; }' but required in type '{ readonly modelValue: string; readonly modelModifiers?: Partial<Record<string, true>> | undefined; readonly count?: number | undefined; readonly countModifiers?: Partial<Record<...>> | undefined; readonly \"onUpdate:count\"?: ((value: number) => any) | undefined; readonly \"onUpdate:modelValue\"?: ((value: string) => a...'.",
+          "after": "Argument of type '{ \"onUpdate:count\": never; count: number; }' is not assignable to parameter of type '{ readonly modelValue: string; readonly modelModifiers?: Partial<Record<string, true>> | undefined; readonly count?: number | undefined; readonly countModifiers?: Partial<...> | undefined; readonly \"onUpdate:count\"?: ((value: number) => any) | undefined; readonly \"onUpdate:modelValue\"?: ((value: string) => any) | un...'.\nProperty '\"modelValue\"' is missing in type '{ \"onUpdate:count\": never; count: number; }' but required in type '{ readonly modelValue: string; readonly modelModifiers?: Partial<Record<string, true>> | undefined; readonly count?: number | undefined; readonly countModifiers?: Partial<Record<...>> | undefined; readonly \"onUpdate:count\"?: ((value: number) => any) | undefined; readonly \"onUpdate:modelValue\"?: ((value: string) => a...'."
+        }
+      ]
+    },
+    {
+      "pack": "dynamic-directive-names-2797",
+      "case": "kebab-runtime-prop-name-value-checked",
+      "frozenPackSha256": "91feaefa09b2effc48674bf816689e5146b3de750bec20dead506ba7b82a9bd2",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Argument of type '{ someMessage: number; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{ someMessage: number; }' is not assignable to type '{ readonly someMessage: string; }'.\nTypes of property 'someMessage' are incompatible.\nType 'number' is not assignable to type 'string'.",
+          "after": "Argument of type '{ someMessage: number; }' is not assignable to parameter of type '{ readonly someMessage: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nType '{ someMessage: number; }' is not assignable to type '{ readonly someMessage: string; }'.\nTypes of property 'someMessage' are incompatible.\nType 'number' is not assignable to type 'string'."
+        }
+      ]
+    },
+    {
+      "pack": "dynamic-directive-names-2797",
+      "case": "runtime-prop-name-value-checked-against-its-prop",
+      "frozenPackSha256": "91feaefa09b2effc48674bf816689e5146b3de750bec20dead506ba7b82a9bd2",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Argument of type '{ someMessage: number; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{ someMessage: number; }' is not assignable to type '{ readonly someMessage: string; }'.\nTypes of property 'someMessage' are incompatible.\nType 'number' is not assignable to type 'string'.",
+          "after": "Argument of type '{ someMessage: number; }' is not assignable to parameter of type '{ readonly someMessage: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nType '{ someMessage: number; }' is not assignable to type '{ readonly someMessage: string; }'.\nTypes of property 'someMessage' are incompatible.\nType 'number' is not assignable to type 'string'."
+        }
+      ]
+    },
+    {
+      "pack": "dynamic-directive-names-2797",
+      "case": "string-prop-name-supplies-no-required-prop",
+      "frozenPackSha256": "91feaefa09b2effc48674bf816689e5146b3de750bec20dead506ba7b82a9bd2",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Argument of type '{ [x: string]: string; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'someMessage' is missing in type '{ [x: string]: string; }' but required in type '{ readonly someMessage: string; }'.",
+          "after": "Argument of type '{ [x: string]: string; }' is not assignable to parameter of type '{ readonly someMessage: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'someMessage' is missing in type '{ [x: string]: string; }' but required in type '{ readonly someMessage: string; }'."
+        }
+      ]
+    },
+    {
+      "pack": "empty-usage-required-props-3567",
+      "case": "empty-usages-missing-required-props",
+      "frozenPackSha256": "1df0a3929d668b994cf1c103e430276436c56a205de6828b7b071f358b86848f",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'count' is missing in type '{}' but required in type '{ readonly count: number; }'.",
+          "after": "Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'count' is missing in type '{}' but required in type '{ readonly count: number; }'."
+        },
+        {
+          "index": 1,
+          "before": "Argument of type '{ [x: string]: number; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'count' is missing in type '{ [x: string]: number; }' but required in type '{ readonly count: number; }'.",
+          "after": "Argument of type '{ [x: string]: number; }' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'count' is missing in type '{ [x: string]: number; }' but required in type '{ readonly count: number; }'."
+        },
+        {
+          "index": 2,
+          "before": "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<__External_CheckProps_5, Record<string, unknown>>'.\nProperty 'count' is missing in type '{}' but required in type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 8 more ...; readonly count: number; }'.",
+          "after": "Argument of type '{}' is not assignable to parameter of type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 8 more ...; readonly count: number; } & Record<...>'.\nProperty 'count' is missing in type '{}' but required in type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 8 more ...; readonly count: number; }'."
+        }
+      ]
+    },
+    {
+      "pack": "exact-optional-component-props-3525",
+      "case": "explicit-undefined-optional-prop-exact",
+      "frozenPackSha256": "6a82f377883c4bd1132339d41ff657e37ca2e7846ee77f54e9bc7c44d75afcff",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Argument of type '{ label: undefined; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.\nType '{ label: undefined; }' is not assignable to type '{ readonly label?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.\nTypes of property 'label' are incompatible.\nType 'undefined' is not assignable to type 'string'.",
+          "after": "Argument of type '{ label: undefined; }' is not assignable to parameter of type '{ readonly label?: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.\nType '{ label: undefined; }' is not assignable to type '{ readonly label?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.\nTypes of property 'label' are incompatible.\nType 'undefined' is not assignable to type 'string'."
+        }
+      ]
+    },
+    {
+      "pack": "fallthrough-attrs-required-props-3579",
+      "case": "fallthrough-only-usages-missing-required-props",
+      "frozenPackSha256": "9691b9a4cef19202047abdea176a59a96847315a02d09d651b6ac0d35da1bac4",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Argument of type '{ class: string; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'count' is missing in type '{ class: string; }' but required in type '{ readonly count: number; }'.",
+          "after": "Argument of type '{ class: string; }' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'count' is missing in type '{ class: string; }' but required in type '{ readonly count: number; }'."
+        },
+        {
+          "index": 1,
+          "before": "Argument of type '{ class: string; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'count' is missing in type '{ class: string; }' but required in type '{ readonly count: number; }'.",
+          "after": "Argument of type '{ class: string; }' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'count' is missing in type '{ class: string; }' but required in type '{ readonly count: number; }'."
+        },
+        {
+          "index": 2,
+          "before": "Argument of type '{ dataId: string; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'count' is missing in type '{ dataId: string; }' but required in type '{ readonly count: number; }'.",
+          "after": "Argument of type '{ dataId: string; }' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'count' is missing in type '{ dataId: string; }' but required in type '{ readonly count: number; }'."
+        },
+        {
+          "index": 3,
+          "before": "Argument of type '{ style: { display: string; }; }' is not assignable to parameter of type '$ComponentCheckProps<__External_CheckProps_4, Record<string, unknown>>'.\nProperty 'count' is missing in type '{ style: { display: string; }; }' but required in type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 8 more ...; readonly count: number; }'.",
+          "after": "Argument of type '{ style: { display: string; }; }' is not assignable to parameter of type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 8 more ...; readonly count: number; } & Record<...>'.\nProperty 'count' is missing in type '{ style: { display: string; }; }' but required in type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 8 more ...; readonly count: number; }'."
+        }
+      ]
+    },
+    {
+      "pack": "generic-component-global-attrs",
+      "case": "closed-generic-unknown-attrs-rejected",
+      "frozenPackSha256": "ff1ae41002c6f969abba5286c1944a927402c6ece36b9eb94de0bb63db578e01",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Object literal may only specify known properties, and '\"database\"' does not exist in type '$SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; }'.",
+          "after": "Object literal may only specify known properties, and '\"database\"' does not exist in type '{ value: { id: number; }; label: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; }'."
+        },
+        {
+          "index": 1,
+          "before": "Object literal may only specify known properties, and '\"depressed\"' does not exist in type '$SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; }'.",
+          "after": "Object literal may only specify known properties, and '\"depressed\"' does not exist in type '{ value: { id: number; }; label: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; }'."
+        }
+      ]
+    },
+    {
+      "pack": "imported-component-ref-expose-4250",
+      "case": "absent-and-private-members-and-prop-controls",
+      "frozenPackSha256": "e93dde95aa3509e2d55cb39527e35648e1f0ecd1704f91c6f5db7644705136e9",
+      "changes": [
+        {
+          "index": 2,
+          "before": "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'label' is missing in type '{}' but required in type '{ readonly label: string; readonly count?: number | undefined; }'.",
+          "after": "Argument of type '{}' is not assignable to parameter of type '{ readonly label: string; readonly count?: number | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty 'label' is missing in type '{}' but required in type '{ readonly label: string; readonly count?: number | undefined; }'."
+        }
+      ]
+    },
+    {
+      "pack": "imported-intersection-template-props-941",
+      "case": "undeclared-template-name",
+      "frozenPackSha256": "40c097e770fcbda8fa5e4922366a776f9382f6caec053e6443ec30fdf95b1ee8",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Property 'autoLoading' does not exist on type 'Readonly<$MappedOmit<$SetupProps, \"autoLoad\" | \"direction\">> & { readonly direction: \"down\" | \"up\"; readonly autoLoad: boolean; } & {} & { ...; }'. Did you mean 'autoLoad'?",
+          "after": "Property 'autoLoading' does not exist on type 'Readonly<$MappedOmit<PaginationOptions & { item: T; }, \"autoLoad\" | \"direction\">> & { readonly direction: \"down\" | \"up\"; readonly autoLoad: boolean; } & {} & { ...; }'. Did you mean 'autoLoad'?"
+        }
+      ]
+    },
+    {
+      "pack": "misskey-generated-inference-9516",
+      "case": "authored-unknown-prop-control",
+      "frozenPackSha256": "1593755adba322f2a7532fd1d2ecee15e6307a710b1c226bcdb4d033d9c79070",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Object literal may only specify known properties, and '\"definitelyNotAProp\"' does not exist in type '$ComponentCheckProps<Props, $PublicComponentAttrs & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; accentHeight?: unknown; accept?: unknown; acceptcharset?: unknown; accesskey?: unknown; accumulate?: unknown; action?: unknown; additive?: unknown; align?: unknown; ... 671 more ...; zoomAndPan?: unknown...'.",
+          "after": "Object literal may only specify known properties, and '\"definitelyNotAProp\"' does not exist in type '{ readonly known?: string | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; ... 680 more ...; zoomAndPan?: unknown; } & { ...; }'."
+        }
+      ]
+    },
+    {
+      "pack": "normalized-public-instance-refs-4111",
+      "case": "template-ref-historical-generic-instance-consumer",
+      "frozenPackSha256": "8504d633cf0cf32bd73cf80139fe01156bbe5812cdc38ab2c665a7d3ef49bb37",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Type '{ __vizeCheck: <T extends string = string>(props: $SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; } & Record<...>) => void; ... 10 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' does not satisfy the constraint 'abstract new (...args: any) => any'.\nType '{ __vizeCheck: <T extends string = string>(props: $SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; } & Record<...>) => void; ... 10 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' provides no match for the signature 'new (...args: any): any'.",
+          "after": "Type '{ __vizeCheck: <T extends string = string>(props: { item: T; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; ... 681 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>) => void; ... 10 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' does not satisfy the constraint 'abstract new (...args: any) => any'.\nType '{ __vizeCheck: <T extends string = string>(props: { item: T; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; ... 681 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>) => void; ... 10 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' provides no match for the signature 'new (...args: any): any'."
+        }
+      ]
+    },
+    {
+      "pack": "open-native-root-fallthrough-4920",
+      "case": "native-root-unknown-attr-obligations",
+      "frozenPackSha256": "8fec44c3a8bff4607006664027ca2121260789120a5b6b461f344431388a7397",
+      "changes": [
+        {
+          "index": 1,
+          "before": "Argument of type '{ disable: boolean; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'label' is missing in type '{ disable: boolean; }' but required in type '{ readonly label: string; readonly disabled?: boolean | undefined; }'.",
+          "after": "Argument of type '{ disable: boolean; }' is not assignable to parameter of type '{ readonly label: string; readonly disabled?: boolean | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty 'label' is missing in type '{ disable: boolean; }' but required in type '{ readonly label: string; readonly disabled?: boolean | undefined; }'."
+        }
+      ]
+    },
+    {
+      "pack": "options-api-props-beside-imported-props-6403",
+      "case": "deferred-object-props-missing-required",
+      "frozenPackSha256": "58dc362334084af24e68a9b0ee4db8a0984015284f45689891f9572d24188e85",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<__Child_CheckProps_0, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'meta' is missing in type '{}' but required in type '{ readonly meta: Record<string, any>; }'.",
+          "after": "Argument of type '{}' is not assignable to parameter of type '{ readonly meta: Record<string, any>; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty 'meta' is missing in type '{}' but required in type '{ readonly meta: Record<string, any>; }'."
+        }
+      ]
+    },
+    {
+      "pack": "public-instance-contract-alignment-6027",
+      "case": "public-instance-exact-emit-and-constraint-controls",
+      "frozenPackSha256": "7bf8482fb48df57256cc840a4ab8a17f804e80af3b4709fcab5675b1c9a5adfe",
+      "changes": [
+        {
+          "index": 1,
+          "before": "Type '{ __vizeCheck: <T extends string = string>(props: $SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; } & Record<...>) => void; ... 10 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' does not satisfy the constraint 'abstract new (...args: any) => any'.\nType '{ __vizeCheck: <T extends string = string>(props: $SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; } & Record<...>) => void; ... 10 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' provides no match for the signature 'new (...args: any): any'.",
+          "after": "Type '{ __vizeCheck: <T extends string = string>(props: { item: T; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; ... 681 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>) => void; ... 10 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' does not satisfy the constraint 'abstract new (...args: any) => any'.\nType '{ __vizeCheck: <T extends string = string>(props: { item: T; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; ... 681 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>) => void; ... 10 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' provides no match for the signature 'new (...args: any): any'."
+        }
+      ]
+    },
+    {
+      "pack": "public-instance-contract-alignment-6027",
+      "case": "public-instance-satisfies-component-public-instance",
+      "frozenPackSha256": "7bf8482fb48df57256cc840a4ab8a17f804e80af3b4709fcab5675b1c9a5adfe",
+      "changes": [
+        {
+          "index": 1,
+          "before": "Type '{ __vizeCheck: <T extends string = string>(props: $SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; } & Record<...>) => void; ... 10 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' does not satisfy the constraint 'abstract new (...args: any) => any'.\nType '{ __vizeCheck: <T extends string = string>(props: $SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; } & Record<...>) => void; ... 10 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' provides no match for the signature 'new (...args: any): any'.",
+          "after": "Type '{ __vizeCheck: <T extends string = string>(props: { item: T; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; ... 681 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>) => void; ... 10 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' does not satisfy the constraint 'abstract new (...args: any) => any'.\nType '{ __vizeCheck: <T extends string = string>(props: { item: T; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; ... 681 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>) => void; ... 10 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' provides no match for the signature 'new (...args: any): any'."
+        }
+      ]
+    },
+    {
+      "pack": "recent-type-canon-regressions-2495",
+      "case": "generic-sfc-value-rejects-extra-type-argument",
+      "frozenPackSha256": "588a1a606bacd0cc3fd565fc017315f4ac608a331fef70c821c408ff1f24866c",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Type '{ __vizeCheck: <T = string>(props: $SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; } & Record<...>) => void; ... 7 more ...; readonly __vizeFallthroughProps?: Partial<...> | undefined; } & $GenericComponent' has no signatures for which the type argument list is applicable.",
+          "after": "Type '{ __vizeCheck: <T = string>(props: { modelValue?: T | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; } & Record<...>) => void; ... 7 more ...; readonly __vizeFallthroughProps?: Partial<...> | undefined; } & $GenericComponent' has no signatures for which the type argument list is applicable."
+        }
+      ]
+    },
+    {
+      "pack": "recent-type-regressions-2651",
+      "case": "issue-2645-generic-sfc-missing-required-prop-in-tsx",
+      "frozenPackSha256": "6cbf4872769ea028a76de54382315e57c82dc8dc224e3955cebc206e0a11f482",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Type '{}' is not assignable to type 'IntrinsicAttributes & $SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps'.\nProperty 'value' is missing in type '{}' but required in type '$SetupProps'.",
+          "after": "Type '{}' is not assignable to type 'IntrinsicAttributes & { value: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'.\nProperty 'value' is missing in type '{}' but required in type '{ value: string; }'."
+        }
+      ]
+    },
+    {
+      "pack": "required-camel-case-props-3791",
+      "case": "omitted-required-camel-props",
+      "frozenPackSha256": "ce4976b0508bc79cef38ad3fa375e5fce24cafe8fbd29e8b799060b6f5fb90d7",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Argument of type '{ someValue: number; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'other' is missing in type '{ someValue: number; }' but required in type '{ readonly someValue: number; readonly other: string; }'.",
+          "after": "Argument of type '{ someValue: number; }' is not assignable to parameter of type '{ readonly someValue: number; readonly other: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty 'other' is missing in type '{ someValue: number; }' but required in type '{ readonly someValue: number; readonly other: string; }'."
+        },
+        {
+          "index": 1,
+          "before": "Argument of type '{ other: string; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'someValue' is missing in type '{ other: string; }' but required in type '{ readonly someValue: number; readonly other: string; }'.",
+          "after": "Argument of type '{ other: string; }' is not assignable to parameter of type '{ readonly someValue: number; readonly other: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty 'someValue' is missing in type '{ other: string; }' but required in type '{ readonly someValue: number; readonly other: string; }'."
+        },
+        {
+          "index": 2,
+          "before": "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'someValue' is missing in type '{}' but required in type '{ readonly someValue: number; }'.",
+          "after": "Argument of type '{}' is not assignable to parameter of type '{ readonly someValue: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'someValue' is missing in type '{}' but required in type '{ readonly someValue: number; }'."
+        },
+        {
+          "index": 3,
+          "before": "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{}' is missing the following properties from type '{ readonly someValue: number; readonly other: string; }': someValue, other",
+          "after": "Argument of type '{}' is not assignable to parameter of type '{ readonly someValue: number; readonly other: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{}' is missing the following properties from type '{ readonly someValue: number; readonly other: string; }': someValue, other"
+        }
+      ]
+    },
+    {
+      "pack": "required-camel-case-props-3791",
+      "case": "wide-props-missing-required-title",
+      "frozenPackSha256": "ce4976b0508bc79cef38ad3fa375e5fce24cafe8fbd29e8b799060b6f5fb90d7",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Argument of type '{ variant0: \"solid\"; onSelect3: (_value: string, _index: number) => void; class: string; }' is not assignable to parameter of type '$ComponentCheckProps<__Wide_CheckProps_0, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'title' is missing in type '{ variant0: \"solid\"; onSelect3: (_value: string, _index: number) => void; class: string; }' but required in type '{ readonly title: string; readonly variant0?: \"ghost\" | \"link\" | \"outline\" | \"solid\" | undefined; readonly onSelect0?: ((value: string, index: number) => void) | undefined; readonly itemList0?: readonly { ...; }[] | undefined; ... 118 more ...; readonly onClose?: (() => any) | undefined; }'.",
+          "after": "Argument of type '{ variant0: \"solid\"; onSelect3: (_value: string, _index: number) => void; class: string; }' is not assignable to parameter of type '{ readonly title: string; readonly variant0?: \"ghost\" | \"link\" | \"outline\" | \"solid\" | undefined; readonly onSelect0?: ((value: string, index: number) => void) | undefined; readonly itemList0?: readonly { ...; }[] | undefined; ... 118 more ...; readonly onClose?: (() => any) | undefined; } & VNodeProps & AllowedComp...'.\nProperty 'title' is missing in type '{ variant0: \"solid\"; onSelect3: (_value: string, _index: number) => void; class: string; }' but required in type '{ readonly title: string; readonly variant0?: \"ghost\" | \"link\" | \"outline\" | \"solid\" | undefined; readonly onSelect0?: ((value: string, index: number) => void) | undefined; readonly itemList0?: readonly { ...; }[] | undefined; ... 118 more ...; readonly onClose?: (() => any) | undefined; }'."
+        }
+      ]
+    },
+    {
+      "pack": "required-default-props",
+      "case": "required-props-without-default-stay-required",
+      "frozenPackSha256": "c6f89c54bb50809aa8959bd4667c61a97277dc27757652eb7333bcbf2ba33ef1",
+      "changes": [
+        {
+          "index": 1,
+          "before": "Argument of type '{ title: string; }' is not assignable to parameter of type '$ComponentCheckProps<__OptionsChild_CheckProps_0, $PublicComponentAttrs & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; accentHeight?: unknown; accept?: unknown; acceptcharset?: unknown; ... 676 more ...; zoomAndPan?: unknown; } & { ...; }>'.\nProperty 'flag' is missing in type '{ title: string; }' but required in type '{ readonly label?: string | undefined; readonly flag: boolean; readonly title: string; }'.",
+          "after": "Argument of type '{ title: string; }' is not assignable to parameter of type '{ readonly label?: string | undefined; readonly flag: boolean; readonly title: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; }'.\nProperty 'flag' is missing in type '{ title: string; }' but required in type '{ readonly label?: string | undefined; readonly flag: boolean; readonly title: string; }'."
+        },
+        {
+          "index": 3,
+          "before": "Argument of type '{ title: string; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; accentHeight?: unknown; accept?: unknown; acceptcharset?: unknown; accesskey?: unknown; accumulate?: unknown; action?: unknown; additive?: unknown; align?: unknown; ... 671 more ...; zoomAndPan?: unknown...'.\nProperty '\"flag\"' is missing in type '{ title: string; }' but required in type '{ readonly label?: string | undefined; readonly flag: boolean; readonly title: string; }'.",
+          "after": "Argument of type '{ title: string; }' is not assignable to parameter of type '{ readonly label?: string | undefined; readonly flag: boolean; readonly title: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; }'.\nProperty '\"flag\"' is missing in type '{ title: string; }' but required in type '{ readonly label?: string | undefined; readonly flag: boolean; readonly title: string; }'."
+        },
+        {
+          "index": 5,
+          "before": "Argument of type '{ title: string; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; accentHeight?: unknown; accept?: unknown; acceptcharset?: unknown; accesskey?: unknown; accumulate?: unknown; action?: unknown; additive?: unknown; align?: unknown; ... 671 more ...; zoomAndPan?: unknown...'.\nProperty '\"flag\"' is missing in type '{ title: string; }' but required in type '{ readonly title: string; readonly label?: string | undefined; readonly flag: boolean; }'.",
+          "after": "Argument of type '{ title: string; }' is not assignable to parameter of type '{ readonly title: string; readonly label?: string | undefined; readonly flag: boolean; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; }'.\nProperty '\"flag\"' is missing in type '{ title: string; }' but required in type '{ readonly title: string; readonly label?: string | undefined; readonly flag: boolean; }'."
+        }
+      ]
+    },
+    {
+      "pack": "required-props-edges",
+      "case": "complete-attribute-boundaries",
+      "frozenPackSha256": "b53ed665bd086e10d76cb99af50ab3038d7ccee83af6672e09795160eda9c70c",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Argument of type '{ count: number; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'label' is missing in type '{ count: number; }' but required in type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }'.",
+          "after": "Argument of type '{ count: number; }' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty 'label' is missing in type '{ count: number; }' but required in type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }'."
+        },
+        {
+          "index": 2,
+          "before": "Argument of type '{ dataId: string; }' is not assignable to parameter of type '$ComponentCheckProps<__UnionChild_CheckProps_#, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{ dataId: string; }' is not assignable to type '{ readonly kind: \"count\"; readonly count: number; } & $PublicComponentAttrs & Record<string, unknown>'.\nType '{ dataId: string; }' is missing the following properties from type '{ readonly kind: \"count\"; readonly count: number; }': kind, count",
+          "after": "Argument of type '{ dataId: string; }' is not assignable to parameter of type '({ readonly kind: \"text\"; readonly text: string; } | { readonly kind: \"count\"; readonly count: number; }) & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{ dataId: string; }' is not assignable to type '{ readonly kind: \"count\"; readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{ dataId: string; }' is missing the following properties from type '{ readonly kind: \"count\"; readonly count: number; }': kind, count"
+        },
+        {
+          "index": 3,
+          "before": "Argument of type '{ count: number; style: { color: string; }; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'label' is missing in type '{ count: number; style: { color: string; }; }' but required in type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }'.",
+          "after": "Argument of type '{ count: number; style: { color: string; }; }' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty 'label' is missing in type '{ count: number; style: { color: string; }; }' but required in type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }'."
+        },
+        {
+          "index": 4,
+          "before": "Argument of type '{ count: string; label: string; class: string; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{ count: string; label: string; class: string; }' is not assignable to type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }'.\nTypes of property 'count' are incompatible.\nType 'string' is not assignable to type 'number'.",
+          "after": "Argument of type '{ count: string; label: string; class: string; }' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{ count: string; label: string; class: string; }' is not assignable to type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }'.\nTypes of property 'count' are incompatible.\nType 'string' is not assignable to type 'number'."
+        },
+        {
+          "index": 5,
+          "before": "Argument of type '{ ref_for: true; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{ ref_for: true; }' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label",
+          "after": "Argument of type '{ ref_for: true; }' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{ ref_for: true; }' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label"
+        },
+        {
+          "index": 6,
+          "before": "Argument of type '{ ref_key: string; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{ ref_key: string; }' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label",
+          "after": "Argument of type '{ ref_key: string; }' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{ ref_key: string; }' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label"
+        },
+        {
+          "index": 7,
+          "before": "Argument of type '{ onVnodeMounted: () => void; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{ onVnodeMounted: () => void; }' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label",
+          "after": "Argument of type '{ onVnodeMounted: () => void; }' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{ onVnodeMounted: () => void; }' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label"
+        },
+        {
+          "index": 8,
+          "before": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '$ComponentCheckProps<__EventChild_CheckProps_#, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'count' is missing in type '{ onSave: (_value: string) => void; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => any) | undefined; }'.",
+          "after": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '{ readonly count: number; readonly onSave?: ((value: string) => any) | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty 'count' is missing in type '{ onSave: (_value: string) => void; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => any) | undefined; }'."
+        },
+        {
+          "index": 9,
+          "before": "Argument of type '{ globalToken: string; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{ globalToken: string; }' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label",
+          "after": "Argument of type '{ globalToken: string; }' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{ globalToken: string; }' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label"
+        },
+        {
+          "index": 10,
+          "before": "Argument of type '{ onVnodeMounted: () => void; }' is not assignable to parameter of type '$ComponentCheckProps<__ExternalEventChild_CheckProps_#, Record<string, unknown>>'.\nType '{ onVnodeMounted: () => void; }' is missing the following properties from type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; }': count, label",
+          "after": "Argument of type '{ onVnodeMounted: () => void; }' is not assignable to parameter of type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; } & Record<...>'.\nType '{ onVnodeMounted: () => void; }' is missing the following properties from type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; }': count, label"
+        },
+        {
+          "index": 11,
+          "before": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '$ComponentCheckProps<__ExternalEventChild_CheckProps_#, Record<string, unknown>>'.\nType '{ onSave: (_value: string) => void; }' is missing the following properties from type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; }': count, label",
+          "after": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; } & Record<...>'.\nType '{ onSave: (_value: string) => void; }' is missing the following properties from type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; }': count, label"
+        },
+        {
+          "index": 12,
+          "before": "Argument of type '{ globalToken: string; }' is not assignable to parameter of type '$ComponentCheckProps<__ExternalEventChild_CheckProps_#, Record<string, unknown>>'.\nType '{ globalToken: string; }' is missing the following properties from type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; }': count, label",
+          "after": "Argument of type '{ globalToken: string; }' is not assignable to parameter of type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; } & Record<...>'.\nType '{ globalToken: string; }' is missing the following properties from type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; }': count, label"
+        },
+        {
+          "index": 13,
+          "before": "Argument of type '{ onCancel: (_value: string) => void; }' is not assignable to parameter of type '$ComponentCheckProps<__ExternalEventChild_CheckProps_#, Record<string, unknown>>'.\nType '{ onCancel: (_value: string) => void; }' is missing the following properties from type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; }': count, label",
+          "after": "Argument of type '{ onCancel: (_value: string) => void; }' is not assignable to parameter of type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; } & Record<...>'.\nType '{ onCancel: (_value: string) => void; }' is missing the following properties from type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; }': count, label"
+        },
+        {
+          "index": 15,
+          "before": "Argument of type '{ onXML: (_value: string) => void; }' is not assignable to parameter of type '$ComponentCheckProps<__ExternalEventChild_CheckProps_#, Record<string, unknown>>'.\nType '{ onXML: (_value: string) => void; }' is missing the following properties from type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; }': count, label",
+          "after": "Argument of type '{ onXML: (_value: string) => void; }' is not assignable to parameter of type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; } & Record<...>'.\nType '{ onXML: (_value: string) => void; }' is missing the following properties from type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; }': count, label"
+        },
+        {
+          "index": 16,
+          "before": "Argument of type '{ kind: \"text\"; }' is not assignable to parameter of type '$ComponentCheckProps<__UnionChild_CheckProps_#, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{ kind: \"text\"; }' is not assignable to type '{ readonly kind: \"text\"; readonly text: string; } & $PublicComponentAttrs & Record<string, unknown>'.\nProperty 'text' is missing in type '{ kind: \"text\"; }' but required in type '{ readonly kind: \"text\"; readonly text: string; }'.",
+          "after": "Argument of type '{ kind: \"text\"; }' is not assignable to parameter of type '({ readonly kind: \"text\"; readonly text: string; } | { readonly kind: \"count\"; readonly count: number; }) & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{ kind: \"text\"; }' is not assignable to type '{ readonly kind: \"text\"; readonly text: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'text' is missing in type '{ kind: \"text\"; }' but required in type '{ readonly kind: \"text\"; readonly text: string; }'."
+        },
+        {
+          "index": 18,
+          "before": "Argument of type '{ count: number; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'label' is missing in type '{ count: number; }' but required in type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }'.",
+          "after": "Argument of type '{ count: number; }' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty 'label' is missing in type '{ count: number; }' but required in type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }'."
+        },
+        {
+          "index": 19,
+          "before": "Argument of type '{ count: number; class: string; dataId: string; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'label' is missing in type '{ count: number; class: string; dataId: string; }' but required in type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }'.",
+          "after": "Argument of type '{ count: number; class: string; dataId: string; }' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty 'label' is missing in type '{ count: number; class: string; dataId: string; }' but required in type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }'."
+        },
+        {
+          "index": 21,
+          "before": "Argument of type '{ \"data-id\": number; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{ \"data-id\": number; }' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label",
+          "after": "Argument of type '{ \"data-id\": number; }' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{ \"data-id\": number; }' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label"
+        },
+        {
+          "index": 22,
+          "before": "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{}' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label",
+          "after": "Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{}' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label"
+        },
+        {
+          "index": 23,
+          "before": "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{}' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label",
+          "after": "Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{}' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label"
+        }
+      ]
+    },
+    {
+      "pack": "runtime-mixin-required-props-3582",
+      "case": "required-runtime-and-mixin-props-missing",
+      "frozenPackSha256": "3535ed752b1bada24d5ec425ea9feba642f47d99af4a0446a57cd0c5c3445fa7",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<__RuntimeRequired_CheckProps_0, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'count' is missing in type '{}' but required in type '{ readonly count: number; }'.",
+          "after": "Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'count' is missing in type '{}' but required in type '{ readonly count: number; }'."
+        },
+        {
+          "index": 1,
+          "before": "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<__MixinRequired_CheckProps_2, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'count' is missing in type '{}' but required in type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 8 more ...; readonly count: number; }'.",
+          "after": "Argument of type '{}' is not assignable to parameter of type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 8 more ...; readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty 'count' is missing in type '{}' but required in type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 8 more ...; readonly count: number; }'."
+        },
+        {
+          "index": 2,
+          "before": "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<__DirectAndMixin_CheckProps_5, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'inherited' is missing in type '{}' but required in type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 9 more ...; readonly own?: string | undefined; }'.",
+          "after": "Argument of type '{}' is not assignable to parameter of type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 9 more ...; readonly own?: string | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty 'inherited' is missing in type '{}' but required in type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 9 more ...; readonly own?: string | undefined; }'."
+        }
+      ]
+    },
+    {
+      "pack": "spread-reserved-prop-rewrite-3554",
+      "case": "v-for-reserved-local-spread-string",
+      "frozenPackSha256": "c797e1179f557ae247adf90ccb3e86b2e52adf551889928111b3d595de5fc29a",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Argument of type '{ as: string; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{ as: string; }' is not assignable to type '{ readonly as: number; }'.\nTypes of property 'as' are incompatible.\nType 'string' is not assignable to type 'number'.",
+          "after": "Argument of type '{ as: string; }' is not assignable to parameter of type '{ readonly as: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nType '{ as: string; }' is not assignable to type '{ readonly as: number; }'.\nTypes of property 'as' are incompatible.\nType 'string' is not assignable to type 'number'."
+        }
+      ]
+    },
+    {
+      "pack": "strict-html-fallthrough-literal-dedup-4992",
+      "case": "unknown-attr-stays-strict-invalid",
+      "frozenPackSha256": "736d51c15a644ead1f2d2d7b56cd26c786067a6128e49b4fd4604ef216b7a5ea",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Object literal may only specify known properties, and '\"depressed\"' does not exist in type '$ComponentCheckProps<Props, $PublicComponentAttrs & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; accentHeight?: unknown; accept?: unknown; acceptcharset?: unknown; accesskey?: unknown; accumulate?: unknown; action?: unknown; additive?: unknown; align?: unknown; ... 671 more ...; zoomAndPan?: unknown...'.",
+          "after": "Object literal may only specify known properties, and '\"depressed\"' does not exist in type '{ readonly label?: string | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; ... 680 more ...; zoomAndPan?: unknown; } & { ...; }'."
+        }
+      ]
+    },
+    {
+      "pack": "strict-template-diagnostics-alignment",
+      "case": "spread-listener-prop-stays-checked-invalid",
+      "frozenPackSha256": "29e4ec542d634cf29610bec58f0a8a60b8ce4755dad0c8680e76c8f85ff120e0",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Argument of type '{ onClick: string; onKeydown: never; }' is not assignable to parameter of type '$ComponentCheckProps<$EmitPropsFromOptions<{ keydown: (event: KeyboardEvent) => any; click: () => any; }>, $PublicComponentAttrs & Record<...>>'.\nType '{ onClick: string; onKeydown: never; }' is not assignable to type '{ readonly onClick?: (() => any) | undefined; readonly onKeydown?: ((event: KeyboardEvent) => any) | undefined; }'.\nTypes of property 'onClick' are incompatible.\nType 'string' is not assignable to type '() => any'.",
+          "after": "Argument of type '{ onClick: string; onKeydown: never; }' is not assignable to parameter of type '{ readonly onClick?: (() => any) | undefined; readonly onKeydown?: ((event: KeyboardEvent) => any) | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{ onClick: string; onKeydown: never; }' is not assignable to type '{ readonly onClick?: (() => any) | undefined; readonly onKeydown?: ((event: KeyboardEvent) => any) | undefined; }'.\nTypes of property 'onClick' are incompatible.\nType 'string' is not assignable to type '() => any'."
+        }
+      ]
+    },
+    {
+      "pack": "v-bind-object-prop-spread-3526",
+      "case": "wrong-and-missing-spreads",
+      "frozenPackSha256": "bd0ebae77f1d02d7aca1bd9b1bb9ebcbd6bcbc17b103113d7917dd753247edb2",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Argument of type '{ count: string; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{ count: string; }' is not assignable to type '{ readonly count: number; }'.\nTypes of property 'count' are incompatible.\nType 'string' is not assignable to type 'number'.",
+          "after": "Argument of type '{ count: string; }' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nType '{ count: string; }' is not assignable to type '{ readonly count: number; }'.\nTypes of property 'count' are incompatible.\nType 'string' is not assignable to type 'number'."
+        },
+        {
+          "index": 1,
+          "before": "Argument of type '{ [x: string]: unknown; class?: ClassValue; style?: StyleValue; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'count' is missing in type '{ [x: string]: unknown; class?: ClassValue; style?: StyleValue; }' but required in type '{ readonly count: number; }'.",
+          "after": "Argument of type '{ [x: string]: unknown; class?: ClassValue; style?: StyleValue; }' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'count' is missing in type '{ [x: string]: unknown; class?: ClassValue; style?: StyleValue; }' but required in type '{ readonly count: number; }'."
+        }
+      ]
+    },
+    {
+      "pack": "whole-props-check-display-3906",
+      "case": "generic-emit-overloads-missing-required-count",
+      "frozenPackSha256": "5a3629220cfecbc02d12fc3023a12793708c5e452e0df05a2b8f8c39bf83b5b9",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '$ComponentCheckProps<Props, Record<string, unknown>>'.\nProperty 'count' is missing in type '{ onSave: (_value: string) => void; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; }'.",
+          "after": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; } & Record<string, unknown>'.\nProperty 'count' is missing in type '{ onSave: (_value: string) => void; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; }'."
+        },
+        {
+          "index": 1,
+          "before": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '$ComponentCheckProps<Props, Record<string, unknown>>'.\nProperty 'count' is missing in type '{ onSave: (_value: string) => void; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; }'.",
+          "after": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; } & Record<string, unknown>'.\nProperty 'count' is missing in type '{ onSave: (_value: string) => void; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; }'."
+        },
+        {
+          "index": 2,
+          "before": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '$ComponentCheckProps<Props, Record<string, unknown>>'.\nProperty 'count' is missing in type '{ onSave: (_value: string) => void; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; }'.",
+          "after": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; } & Record<string, unknown>'.\nProperty 'count' is missing in type '{ onSave: (_value: string) => void; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; }'."
+        },
+        {
+          "index": 3,
+          "before": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '$ComponentCheckProps<{ count: number; onSave?: ((value: string) => void) | undefined; }, Record<string, unknown>>'.\nProperty 'count' is missing in type '{ onSave: (_value: string) => void; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; }'.",
+          "after": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; } & Record<string, unknown>'.\nProperty 'count' is missing in type '{ onSave: (_value: string) => void; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; }'."
+        }
+      ]
+    },
+    {
+      "pack": "whole-props-check-display-3906",
+      "case": "sfc-emit-listener-missing-required-count",
+      "frozenPackSha256": "5a3629220cfecbc02d12fc3023a12793708c5e452e0df05a2b8f8c39bf83b5b9",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '$ComponentCheckProps<__Child_CheckProps_0, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'count' is missing in type '{ onSave: (_value: string) => void; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => any) | undefined; }'.",
+          "after": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '{ readonly count: number; readonly onSave?: ((value: string) => any) | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty 'count' is missing in type '{ onSave: (_value: string) => void; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => any) | undefined; }'."
+        },
+        {
+          "index": 1,
+          "before": "Argument of type '{ onSave: never; }' is not assignable to parameter of type '$ComponentCheckProps<__Child_CheckProps_0, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'count' is missing in type '{ onSave: never; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => any) | undefined; }'.",
+          "after": "Argument of type '{ onSave: never; }' is not assignable to parameter of type '{ readonly count: number; readonly onSave?: ((value: string) => any) | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty 'count' is missing in type '{ onSave: never; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => any) | undefined; }'."
+        }
+      ]
+    },
+    {
+      "pack": "whole-props-checker-bounds-3634",
+      "case": "attribute-only-required-props-edges",
+      "frozenPackSha256": "6264ee1a16c75d708b643795d79689c5b14b238484cb77686a8201905164b8e6",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Argument of type '{ count: number; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'label' is missing in type '{ count: number; }' but required in type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }'.",
+          "after": "Argument of type '{ count: number; }' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty 'label' is missing in type '{ count: number; }' but required in type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }'."
+        },
+        {
+          "index": 2,
+          "before": "Argument of type '{ dataId: string; }' is not assignable to parameter of type '$ComponentCheckProps<__UnionChild_CheckProps_3, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{ dataId: string; }' is not assignable to type '{ readonly kind: \"count\"; readonly count: number; } & $PublicComponentAttrs & Record<string, unknown>'.\nType '{ dataId: string; }' is missing the following properties from type '{ readonly kind: \"count\"; readonly count: number; }': kind, count",
+          "after": "Argument of type '{ dataId: string; }' is not assignable to parameter of type '({ readonly kind: \"text\"; readonly text: string; } | { readonly kind: \"count\"; readonly count: number; }) & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{ dataId: string; }' is not assignable to type '{ readonly kind: \"count\"; readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{ dataId: string; }' is missing the following properties from type '{ readonly kind: \"count\"; readonly count: number; }': kind, count"
+        },
+        {
+          "index": 3,
+          "before": "Argument of type '{ count: number; style: { color: string; }; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'label' is missing in type '{ count: number; style: { color: string; }; }' but required in type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }'.",
+          "after": "Argument of type '{ count: number; style: { color: string; }; }' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty 'label' is missing in type '{ count: number; style: { color: string; }; }' but required in type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }'."
+        },
+        {
+          "index": 4,
+          "before": "Argument of type '{ count: string; label: string; class: string; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{ count: string; label: string; class: string; }' is not assignable to type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }'.\nTypes of property 'count' are incompatible.\nType 'string' is not assignable to type 'number'.",
+          "after": "Argument of type '{ count: string; label: string; class: string; }' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{ count: string; label: string; class: string; }' is not assignable to type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }'.\nTypes of property 'count' are incompatible.\nType 'string' is not assignable to type 'number'."
+        },
+        {
+          "index": 5,
+          "before": "Argument of type '{ ref_for: true; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{ ref_for: true; }' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label",
+          "after": "Argument of type '{ ref_for: true; }' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{ ref_for: true; }' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label"
+        },
+        {
+          "index": 6,
+          "before": "Argument of type '{ ref_key: string; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{ ref_key: string; }' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label",
+          "after": "Argument of type '{ ref_key: string; }' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{ ref_key: string; }' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label"
+        },
+        {
+          "index": 7,
+          "before": "Argument of type '{ onVnodeMounted: () => void; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{ onVnodeMounted: () => void; }' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label",
+          "after": "Argument of type '{ onVnodeMounted: () => void; }' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{ onVnodeMounted: () => void; }' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label"
+        },
+        {
+          "index": 8,
+          "before": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '$ComponentCheckProps<__EventChild_CheckProps_13, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'count' is missing in type '{ onSave: (_value: string) => void; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => any) | undefined; }'.",
+          "after": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '{ readonly count: number; readonly onSave?: ((value: string) => any) | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty 'count' is missing in type '{ onSave: (_value: string) => void; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => any) | undefined; }'."
+        },
+        {
+          "index": 9,
+          "before": "Argument of type '{ globalToken: string; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{ globalToken: string; }' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label",
+          "after": "Argument of type '{ globalToken: string; }' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{ globalToken: string; }' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label"
+        },
+        {
+          "index": 10,
+          "before": "Argument of type '{ onVnodeMounted: () => void; }' is not assignable to parameter of type '$ComponentCheckProps<__ExternalEventChild_CheckProps_15, Record<string, unknown>>'.\nType '{ onVnodeMounted: () => void; }' is missing the following properties from type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; }': count, label",
+          "after": "Argument of type '{ onVnodeMounted: () => void; }' is not assignable to parameter of type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; } & Record<...>'.\nType '{ onVnodeMounted: () => void; }' is missing the following properties from type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; }': count, label"
+        },
+        {
+          "index": 11,
+          "before": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '$ComponentCheckProps<__ExternalEventChild_CheckProps_15, Record<string, unknown>>'.\nType '{ onSave: (_value: string) => void; }' is missing the following properties from type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; }': count, label",
+          "after": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; } & Record<...>'.\nType '{ onSave: (_value: string) => void; }' is missing the following properties from type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; }': count, label"
+        },
+        {
+          "index": 12,
+          "before": "Argument of type '{ globalToken: string; }' is not assignable to parameter of type '$ComponentCheckProps<__ExternalEventChild_CheckProps_15, Record<string, unknown>>'.\nType '{ globalToken: string; }' is missing the following properties from type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; }': count, label",
+          "after": "Argument of type '{ globalToken: string; }' is not assignable to parameter of type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; } & Record<...>'.\nType '{ globalToken: string; }' is missing the following properties from type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; }': count, label"
+        },
+        {
+          "index": 13,
+          "before": "Argument of type '{ onCancel: (_value: string) => void; }' is not assignable to parameter of type '$ComponentCheckProps<__ExternalEventChild_CheckProps_15, Record<string, unknown>>'.\nType '{ onCancel: (_value: string) => void; }' is missing the following properties from type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; }': count, label",
+          "after": "Argument of type '{ onCancel: (_value: string) => void; }' is not assignable to parameter of type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; } & Record<...>'.\nType '{ onCancel: (_value: string) => void; }' is missing the following properties from type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; }': count, label"
+        },
+        {
+          "index": 15,
+          "before": "Argument of type '{ onXML: (_value: string) => void; }' is not assignable to parameter of type '$ComponentCheckProps<__ExternalEventChild_CheckProps_15, Record<string, unknown>>'.\nType '{ onXML: (_value: string) => void; }' is missing the following properties from type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; }': count, label",
+          "after": "Argument of type '{ onXML: (_value: string) => void; }' is not assignable to parameter of type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; } & Record<...>'.\nType '{ onXML: (_value: string) => void; }' is missing the following properties from type '{ readonly key?: PropertyKey | undefined; readonly ref?: VNodeRef | undefined; readonly ref_for?: boolean | undefined; readonly ref_key?: string | undefined; ... 13 more ...; readonly onXML?: ((_value: string) => any) | undefined; }': count, label"
+        },
+        {
+          "index": 16,
+          "before": "Argument of type '{ kind: \"text\"; }' is not assignable to parameter of type '$ComponentCheckProps<__UnionChild_CheckProps_3, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{ kind: \"text\"; }' is not assignable to type '{ readonly kind: \"text\"; readonly text: string; } & $PublicComponentAttrs & Record<string, unknown>'.\nProperty 'text' is missing in type '{ kind: \"text\"; }' but required in type '{ readonly kind: \"text\"; readonly text: string; }'.",
+          "after": "Argument of type '{ kind: \"text\"; }' is not assignable to parameter of type '({ readonly kind: \"text\"; readonly text: string; } | { readonly kind: \"count\"; readonly count: number; }) & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{ kind: \"text\"; }' is not assignable to type '{ readonly kind: \"text\"; readonly text: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\nProperty 'text' is missing in type '{ kind: \"text\"; }' but required in type '{ readonly kind: \"text\"; readonly text: string; }'."
+        },
+        {
+          "index": 18,
+          "before": "Argument of type '{ count: number; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'label' is missing in type '{ count: number; }' but required in type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }'.",
+          "after": "Argument of type '{ count: number; }' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty 'label' is missing in type '{ count: number; }' but required in type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }'."
+        },
+        {
+          "index": 19,
+          "before": "Argument of type '{ count: number; class: string; dataId: string; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'label' is missing in type '{ count: number; class: string; dataId: string; }' but required in type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }'.",
+          "after": "Argument of type '{ count: number; class: string; dataId: string; }' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nProperty 'label' is missing in type '{ count: number; class: string; dataId: string; }' but required in type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }'."
+        },
+        {
+          "index": 20,
+          "before": "Argument of type '{ \"data-id\": number; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{ \"data-id\": number; }' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label",
+          "after": "Argument of type '{ \"data-id\": number; }' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{ \"data-id\": number; }' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label"
+        },
+        {
+          "index": 21,
+          "before": "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{}' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label",
+          "after": "Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{}' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label"
+        },
+        {
+          "index": 22,
+          "before": "Argument of type '{}' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\nType '{}' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label",
+          "after": "Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<...>'.\nType '{}' is missing the following properties from type '{ readonly count: number; readonly label: string; readonly tone?: \"danger\" | \"info\" | undefined; }': count, label"
+        }
+      ]
+    },
+    {
+      "pack": "whole-props-checker-bounds-3634",
+      "case": "generic-emit-guard-missing-count",
+      "frozenPackSha256": "6264ee1a16c75d708b643795d79689c5b14b238484cb77686a8201905164b8e6",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '$ComponentCheckProps<Props, Record<string, unknown>>'.\nProperty 'count' is missing in type '{ onSave: (_value: string) => void; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; }'.",
+          "after": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; } & Record<string, unknown>'.\nProperty 'count' is missing in type '{ onSave: (_value: string) => void; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; }'."
+        },
+        {
+          "index": 1,
+          "before": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '$ComponentCheckProps<Props, Record<string, unknown>>'.\nProperty 'count' is missing in type '{ onSave: (_value: string) => void; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; }'.",
+          "after": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; } & Record<string, unknown>'.\nProperty 'count' is missing in type '{ onSave: (_value: string) => void; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; }'."
+        },
+        {
+          "index": 2,
+          "before": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '$ComponentCheckProps<Props, Record<string, unknown>>'.\nProperty 'count' is missing in type '{ onSave: (_value: string) => void; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; }'.",
+          "after": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; } & Record<string, unknown>'.\nProperty 'count' is missing in type '{ onSave: (_value: string) => void; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; }'."
+        },
+        {
+          "index": 3,
+          "before": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '$ComponentCheckProps<{ count: number; onSave?: ((value: string) => void) | undefined; }, Record<string, unknown>>'.\nProperty 'count' is missing in type '{ onSave: (_value: string) => void; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; }'.",
+          "after": "Argument of type '{ onSave: (_value: string) => void; }' is not assignable to parameter of type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; } & Record<string, unknown>'.\nProperty 'count' is missing in type '{ onSave: (_value: string) => void; }' but required in type '{ readonly count: number; readonly onSave?: ((value: string) => void) | undefined; }'."
+        }
+      ]
+    },
+    {
+      "pack": "whole-props-checker-bounds-3634",
+      "case": "wide-props-missing-required-title",
+      "frozenPackSha256": "6264ee1a16c75d708b643795d79689c5b14b238484cb77686a8201905164b8e6",
+      "changes": [
+        {
+          "index": 0,
+          "before": "Argument of type '{ variant0: \"solid\"; onSelect3: (_value: string, _index: number) => void; class: string; }' is not assignable to parameter of type '$ComponentCheckProps<__Wide_CheckProps_0, $PublicComponentAttrs & Record<string, unknown>>'.\nProperty 'title' is missing in type '{ variant0: \"solid\"; onSelect3: (_value: string, _index: number) => void; class: string; }' but required in type '{ readonly title: string; readonly variant0?: \"ghost\" | \"link\" | \"outline\" | \"solid\" | undefined; readonly onSelect0?: ((value: string, index: number) => void) | undefined; readonly itemList0?: readonly { ...; }[] | undefined; ... 118 more ...; readonly onClose?: (() => any) | undefined; }'.",
+          "after": "Argument of type '{ variant0: \"solid\"; onSelect3: (_value: string, _index: number) => void; class: string; }' is not assignable to parameter of type '{ readonly title: string; readonly variant0?: \"ghost\" | \"link\" | \"outline\" | \"solid\" | undefined; readonly onSelect0?: ((value: string, index: number) => void) | undefined; readonly itemList0?: readonly { ...; }[] | undefined; ... 118 more ...; readonly onClose?: (() => any) | undefined; } & VNodeProps & AllowedComp...'.\nProperty 'title' is missing in type '{ variant0: \"solid\"; onSelect3: (_value: string, _index: number) => void; class: string; }' but required in type '{ readonly title: string; readonly variant0?: \"ghost\" | \"link\" | \"outline\" | \"solid\" | undefined; readonly onSelect0?: ((value: string, index: number) => void) | undefined; readonly itemList0?: readonly { ...; }[] | undefined; ... 118 more ...; readonly onClose?: (() => any) | undefined; }'."
+        }
+      ]
+    }
+  ]
+}

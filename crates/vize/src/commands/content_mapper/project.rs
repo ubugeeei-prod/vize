@@ -29,6 +29,8 @@ const OPTION_CODE_NOT_AN_OBJECT: i32 = 1;
 const OPTION_CODE_UNKNOWN_OPTION: i32 = 2;
 /// Mapper diagnostic code for a recognized option holding the wrong type.
 const OPTION_CODE_INVALID_TYPE: i32 = 3;
+/// The installed helper SDK cannot resolve its Vue peer.
+const OPTION_CODE_SDK_VUE_UNRESOLVED: i32 = 4;
 
 /// Mapper settings resolved when TypeScript opens a project.
 #[derive(Clone, Debug)]
@@ -236,6 +238,13 @@ fn resolve_in_scope(
         Path::new(params.config_file_name.as_str()),
         &params.compiler_options,
     );
+    if let Some(message_text) = shared_helpers.resolution_error {
+        diagnostics.push(OptionDiagnostic {
+            path: Vec::new(),
+            message_text,
+            code: OPTION_CODE_SDK_VUE_UNRESOLVED,
+        });
+    }
     let mut watched_files = configuration.watched_files;
     watched_files.extend(
         ambient_declarations

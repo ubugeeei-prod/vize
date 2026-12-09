@@ -33,18 +33,18 @@ fn check(name: &str, foo: &str, app: &str) -> Vec<Diagnostic> {
 }
 
 /// The attributes `Foo` forwards from `Bar`'s `<button>` root, as the strict
-/// attribute check prints them.
-const BUTTON_ROOT_ATTRS: &str = "$PublicComponentAttrs & { about?: unknown; accesskey?: unknown; \"aria-activedescendant\"?: unknown; \"aria-atomic\"?: unknown; \"aria-autocomplete\"?: unknown; \"aria-busy\"?: unknown; \"aria-checked\"?: unknown; \"aria-colcount\"?: unknown; ... 187 more ...; vocab?: unknown; }";
+/// attribute check prints them after `Foo`'s empty props and Vue's public attrs.
+const BUTTON_ROOT_ATTRS: &str = " & { about?: unknown; accesskey?: unknown; \"aria-activedescendant\"?: unknown; \"aria-atomic\"?: unknown; ... 191 more ...; vocab?: unknown; }";
 
 /// What a component that forwards nothing accepts beyond its props.
-const NO_FORWARDED_ATTRS: &str = "$PublicComponentAttrs";
+const NO_FORWARDED_ATTRS: &str = "";
 
 fn undeclared(name: &str, attrs: &str) -> Vec<Diagnostic> {
     vec![(
         "App.vue".into(),
         Some(2353),
         vize_carton::cstr!(
-            "6:8:error Object literal may only specify known properties, and '\"{name}\"' does not exist in type '$ComponentCheckProps<Props, {attrs}>'."
+            "6:8:error Object literal may only specify known properties, and '\"{name}\"' does not exist in type '{{}} & VNodeProps & AllowedComponentProps & ComponentCustomProps{attrs}'."
         ),
     )]
 }

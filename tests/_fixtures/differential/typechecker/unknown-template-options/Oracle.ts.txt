@@ -5,10 +5,10 @@ type $NativeElements = NativeElements;
 type $AttrCamel<S extends string> = S extends `${infer H}-${infer T}` ? `${H}${Capitalize<$AttrCamel<T>>}` : S;
 type $NativeAttrNames = { [K in keyof $NativeElements & string]: keyof $NativeElements[K] }[keyof $NativeElements & string] & string;
 type $GlobalHtmlAttrs = $IsAny<$NativeElements> extends true ? {} : { [K in $NativeAttrNames as K | $AttrCamel<K>]?: unknown } & { [K in `data${string}`]?: unknown };
-interface $PublicComponentAttrs extends VNodeProps, AllowedComponentProps, ComponentCustomProps {}
+type $PublicComponentAttrs = VNodeProps & AllowedComponentProps & ComponentCustomProps;
 type Props = { label: string };
-type $ComponentCheckProps<P, T> = { readonly [K in keyof P]: P[K] } & T;
-declare const check: (props: $ComponentCheckProps<Props, $PublicComponentAttrs & $GlobalHtmlAttrs>) => void;
+// The checked parameter is inline, so the message prints the props as authored.
+declare const check: (props: { readonly [K in keyof Props]: Props[K] } & $PublicComponentAttrs & $GlobalHtmlAttrs) => void;
 check({ "label": "ok", "unknownProp": 1 });
 const { "NotImported": missingComponent } = {} as {};
 const { "vNotADirective": missingDirective } = {} as {};

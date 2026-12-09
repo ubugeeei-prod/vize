@@ -1,0 +1,24 @@
+<script setup lang="ts">
+import Child from "./Child.vue";
+import EmitsChild from "./EmitsChild.vue";
+import ModelChild from "./ModelChild.vue";
+import SlotChild from "./SlotChild.vue";
+import GenericChild from "./GenericChild.vue";
+import InterfaceChild from "./InterfaceChild.vue";
+</script>
+
+<template>
+  <Child :count="'x'" />
+  <Child />
+  <EmitsChild :count="'x'" />
+  <EmitsChild />
+  <ModelChild :model-value="'x'" />
+  <ModelChild />
+  <SlotChild :count="'x'" />
+  <SlotChild />
+  <GenericChild value="a" :count="'x'" />
+  <GenericChild value="a" />
+  <InterfaceChild :count="'x'" />
+  <InterfaceChild />
+  <Child :count="1" bogus="y" />
+</template>

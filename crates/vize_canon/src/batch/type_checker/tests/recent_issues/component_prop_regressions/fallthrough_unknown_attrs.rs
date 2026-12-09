@@ -102,20 +102,22 @@ const uiLocked = true
         return;
     };
 
-    let unknown_disable = |line: u32, column: u32| {
+    let unknown_disable = |line: u32, column: u32, checked: &str| {
         (
             String::from("src/Parent.vue"),
             Some(2353),
             cstr!(
-                "{line}:{column}:error Object literal may only specify known properties, and '\"disable\"' does not exist in type '$ComponentCheckProps<Props, $PublicComponentAttrs & {{ disabled?: unknown; type?: unknown; }} & {{ [x: `data${{Capitalize<string>}}`]: unknown; [x: `data-${{string}}`]: unknown; }}>'."
+                "{line}:{column}:error Object literal may only specify known properties, and '\"disable\"' does not exist in type '{checked}'."
             ),
         )
     };
+    let native_button = "{ readonly label: string; readonly disabled?: boolean | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; }";
     // `:disable` is unknown on both components. One diagnostic per binding:
     // the fresh literal's per-prop rendering
     // (`Type '"bad"'`) collapses into the widened elaboration `vue-tsc`
-    // reports (#4966). The check-tail text carries the pinned native attr
-    // surface plus the custom `data-*` map that same fix admits.
+    // reports (#4966). The checked type prints the child's props, then Vue's
+    // public attrs and the check tail: the pinned native attr surface plus the
+    // custom `data-*` map that same fix admits.
     assert_eq!(
         snapshot,
         vec![
@@ -124,9 +126,13 @@ const uiLocked = true
                 Some(2322),
                 cstr!("10:30:error Type 'string' is not assignable to type 'boolean | undefined'."),
             ),
-            unknown_disable(11, 18),
-            unknown_disable(12, 33),
-            unknown_disable(9, 30),
+            unknown_disable(11, 18, native_button),
+            unknown_disable(
+                12,
+                33,
+                "{ readonly label: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { disabled?: unknown; type?: unknown; } & { [x: `data${Capitalize<string>}`]: unknown; [x: `data-${string}`]: unknown; }",
+            ),
+            unknown_disable(9, 30, native_button),
         ],
         "an attribute no element declares is unknown with or without a fallthrough target"
     );
@@ -188,7 +194,7 @@ const uiLocked = true
                 String::from("src/Parent.vue"),
                 Some(2353),
                 cstr!(
-                    "9:46:error Object literal may only specify known properties, and '\"disable\"' does not exist in type '$SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps & {{ disabled?: unknown; type?: unknown; }} & {{ [x: `data${{Capitalize<string>}}`]: unknown; [x: `data-${{string}}`]: unknown; }} & {{ ...; }}'."
+                    "9:46:error Object literal may only specify known properties, and '\"disable\"' does not exist in type '{{ value: {{ id: number; }}; label: string; }} & VNodeProps & AllowedComponentProps & ComponentCustomProps & {{ disabled?: unknown; type?: unknown; }} & {{ ...; }} & {{ ...; }}'."
                 ),
             ),
         ],

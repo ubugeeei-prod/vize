@@ -45,6 +45,7 @@
 mod authored_sfc;
 pub mod binding_origins;
 mod checker;
+pub mod component_check_display;
 mod context;
 #[cfg(feature = "native")]
 pub mod corsa_profile;

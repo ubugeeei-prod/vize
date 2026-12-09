@@ -61,15 +61,15 @@ impl HoverService {
 /// TypeScript names the canonical setup function as the owner of a generic
 /// parameter and prints its generated return type. Keep the authored part of
 /// that quick info while retaining any documentation after the code fence.
+/// The return type names the generated `__vize_setup_props` member; its type
+/// prints as authored, so only the member name marks the generated owner.
 fn authored_setup_type_parameter(value: &str) -> Option<String> {
     let fenced = value.strip_prefix("```typescript\n")?;
     let (code, documentation) = fenced.split_once("\n```")?;
     let owner = setup_owner_delimiter(code)?;
     let authored = code.get(..owner)?;
     let generated = code.get(owner + " in __setup<".len()..)?;
-    if !authored.starts_with("(type parameter) ")
-        || !generated.contains("__vize_setup_props: $SetupProps;")
-    {
+    if !authored.starts_with("(type parameter) ") || !generated.contains("__vize_setup_props: ") {
         return None;
     }
 
@@ -168,6 +168,15 @@ mod tests {
         assert_eq!(
             HoverService::decorate_corsa_hover_markdown(native),
             "```typescript\n(type parameter) T extends Item\n```\n\nThe item type."
+        );
+    }
+
+    #[test]
+    fn setup_type_parameter_hides_a_structurally_printed_return_type() {
+        let native = "```typescript\n(type parameter) T extends string in __setup<T extends string>(): {\n    __vize_setup_props: {\n        value: T;\n    };\n}\n```";
+        assert_eq!(
+            HoverService::decorate_corsa_hover_markdown(native),
+            "```typescript\n(type parameter) T extends string\n```"
         );
     }
 

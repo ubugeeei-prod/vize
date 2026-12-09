@@ -321,7 +321,11 @@ fn binding_parts(binding: &BindingOp<'_>) -> (Span, Option<String>, Option<Strin
             static_name(on.name.as_ref()),
             value(on.expression().as_ref()),
         ),
-        BindingOp::Model(model) => (model.span, static_name(model.argument.as_ref()), None),
+        BindingOp::Model(model) => (
+            model.span,
+            static_name(model.argument.as_ref()),
+            Some(expr_text(&model.contract.read)),
+        ),
         BindingOp::SlotContent(slot) => (
             slot.span,
             static_name(slot.name.as_ref()),
@@ -395,3 +399,6 @@ mod tests {
 
 #[cfg(feature = "plugin-template-facts")]
 mod observed;
+
+#[cfg(test)]
+mod model_expression_tests;
