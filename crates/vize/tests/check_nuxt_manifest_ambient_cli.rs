@@ -5,6 +5,7 @@
 #![expect(clippy::disallowed_types, reason = "fixtures use std strings")]
 #![expect(clippy::disallowed_macros, reason = "fixtures use std strings")]
 
+mod auto_imported_type_identity;
 mod pnpm_store_components;
 mod unexported_types;
 

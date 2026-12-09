@@ -216,39 +216,65 @@ impl VirtualProject {
 
     /// `./relative` for an absolute project specifier whose script module is
     /// mirrored at the same relative path, keeping the authored extension form.
+    /// A lowered `.tsx`/`.jsx` module is named by its `.ts` mirror instead,
+    /// the file a direct import of it is rewritten to.
     fn stub_mirror(&self, specifier: &str) -> Option<CompactString> {
         let path = std::path::Path::new(specifier);
         if !path.is_absolute() || specifier.contains("/node_modules/") {
             return None;
         }
         let relative = path.strip_prefix(&self.project_root).ok()?;
-        let mirrored = mirror_candidates(specifier)
+        let mirror = mirror_candidates(specifier)
             .into_iter()
-            .any(|(stem, extension)| self.mirrors_at_same_path(stem, extension));
-        mirrored.then(|| {
-            let mut rendered = CompactString::from("./");
-            rendered.push_str(&relative.to_string_lossy().replace('\\', "/"));
-            rendered
-        })
+            .find_map(|(stem, extension)| self.stub_mirror_target(stem, extension))?;
+        let relative = match mirror {
+            StubMirror::SamePath => relative,
+            StubMirror::Lowered(virtual_path) => {
+                virtual_path.strip_prefix(&self.virtual_root).ok()?
+            }
+        };
+        let mut rendered = CompactString::from("./");
+        rendered.push_str(&relative.to_string_lossy().replace('\\', "/"));
+        Some(rendered)
     }
 
-    /// Whether the project file `{stem}{extension}` exists and is mirrored
-    /// at the same path under the virtual root.
-    fn mirrors_at_same_path(&self, stem: &str, extension: &str) -> bool {
-        let Ok(relative) = std::path::Path::new(stem).strip_prefix(&self.project_root) else {
-            return false;
-        };
+    /// Where the project file `{stem}{extension}` is mirrored, when it is
+    /// mirrored under the virtual root at its own path or, lowered, at that
+    /// path with `.ts` appended. Paths compare by component: a Windows
+    /// specifier reaches here with `/` separators, its mirror with `\`.
+    fn stub_mirror_target(&self, stem: &str, extension: &str) -> Option<StubMirror<'_>> {
+        let relative = std::path::Path::new(stem)
+            .strip_prefix(&self.project_root)
+            .ok()?;
         let mut candidate = std::ffi::OsString::from(stem);
         candidate.push(extension);
         let candidate = std::path::PathBuf::from(candidate);
-        let mut virtual_candidate = self.virtual_root.join(relative).into_os_string();
-        virtual_candidate.push(extension);
-        candidate.is_file()
-            && self
-                .original_index
-                .get(&candidate)
-                .is_some_and(|virtual_path| virtual_path.as_os_str() == virtual_candidate)
+        let virtual_path = self.original_index.get(&candidate)?;
+        if !candidate.is_file() {
+            return None;
+        }
+        let mut same_path = self.virtual_root.join(relative).into_os_string();
+        same_path.push(extension);
+        if virtual_path.as_path() == std::path::Path::new(&same_path) {
+            return Some(StubMirror::SamePath);
+        }
+        let lowered = candidate
+            .extension()
+            .is_some_and(|extension| extension == "tsx" || extension == "jsx");
+        same_path.push(".ts");
+        (lowered && virtual_path.as_path() == std::path::Path::new(&same_path))
+            .then_some(StubMirror::Lowered(virtual_path))
     }
+}
+
+/// How a stub reaches the mirror of the project module it names.
+enum StubMirror<'project> {
+    /// The mirror sits at the module's own path, so the authored spelling
+    /// resolves to it.
+    SamePath,
+    /// The module is lowered to this `.ts` file, which no spelling of the
+    /// original path resolves to.
+    Lowered(&'project std::path::Path),
 }
 
 /// The files a specifier can name, as `(stem, extension)`: the path itself,

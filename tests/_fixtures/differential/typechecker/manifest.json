@@ -66973,6 +66973,91 @@
       }
     },
     {
+      "id": "typechecker/nuxt-type-reexport-module-identity/auto-imported-types-keep-direct-import-identity",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "check_nuxt_manifest_ambient_cli::auto_imported_type_identity::auto_imported_types_load_the_module_a_direct_import_loads",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "nuxt-type-reexport-module-identity/tsconfig.json.txt",
+          "sha256": "c3ba5e45562a03d6a74f8b8fba91828d816514ac4caf26bc9517de415933fc0c"
+        },
+        {
+          "file": "nuxt.config.ts",
+          "path": "nuxt-type-reexport-module-identity/nuxt.config.ts.txt",
+          "sha256": "eca945117f88bce7e207f1c14b1a593750df0a3fc4b9da19283e082d6708112e"
+        },
+        {
+          "file": "app/Reported.vue",
+          "path": "nuxt-type-reexport-module-identity/Reported.vue.txt",
+          "sha256": "e21a4e8a68c67fada2ebc51279e6a0e288f0612c81f9875bba45680a6b8c3452"
+        },
+        {
+          "file": "app/Identity.vue",
+          "path": "nuxt-type-reexport-module-identity/Identity.vue.txt",
+          "sha256": "1871386194c41d3e65da4aee09186d9d42694038302e7a27873086890d720e11"
+        },
+        {
+          "file": "app/types/user.d.ts",
+          "path": "nuxt-type-reexport-module-identity/user.d.ts.txt",
+          "sha256": "d9679ae7dedd745bc0dcfdc1861cacb67f916c4b0d28f7ae04473b82250dea07"
+        },
+        {
+          "file": "app/types/model.ts",
+          "path": "nuxt-type-reexport-module-identity/model.ts.txt",
+          "sha256": "be4475afee889a9d8cc81923028408a328deb1c940d499acefdc80d86960219d"
+        },
+        {
+          "file": "app/types/model.tsx",
+          "path": "nuxt-type-reexport-module-identity/model.tsx.txt",
+          "sha256": "43b0771a61e65f93ca9ca54f1a6f9646580ad85beb048105a73ac46e57f191ee"
+        },
+        {
+          "file": "app/types/widget.tsx",
+          "path": "nuxt-type-reexport-module-identity/widget.tsx.txt",
+          "sha256": "5d200c6db3952da153baeb7c10555499f5a06e0adc23ce03845a133a96c68eb6"
+        },
+        {
+          "file": "app/types/fmt.mts",
+          "path": "nuxt-type-reexport-module-identity/fmt.mts.txt",
+          "sha256": "ece770dfddffad0a1a640652558fc309508871f5b0751065a5ac15e791f76c69"
+        },
+        {
+          "file": "app/types/legacy.cts",
+          "path": "nuxt-type-reexport-module-identity/legacy.cts.txt",
+          "sha256": "2c4d4696ed5002beadc1c6309c523ffdfae3fc51d7fcb6f29d496a5927f87ef3"
+        },
+        {
+          "file": "app/types/shape.d.mts",
+          "path": "nuxt-type-reexport-module-identity/shape.d.mts.txt",
+          "sha256": "6c835db75e12657920629069e0592fb9fa3c7b224ed1db98896e7733d006fee5"
+        },
+        {
+          "file": "app/types/decl.d.cts",
+          "path": "nuxt-type-reexport-module-identity/decl.d.cts.txt",
+          "sha256": "31094dbef5f14bb1f9504ea33853d337330a51ad3b7cabd0cfc99867b1614781"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "check_nuxt_manifest_ambient_cli::auto_imported_type_identity::auto_imported_types_load_the_module_a_direct_import_loads; a Nuxt project without generated types whose `app/types` holds a `.d.ts`, `.mts`, `.cts`, `.d.mts` and `.d.cts` module, a lone `.tsx` module and a `model.ts`/`model.tsx` pair sharing a stem, each exporting a type alias and a class with a private member that the app also imports directly. tsc 5.9 and tsgo report the same eight rows for the same re-exports declared globally. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/options-api-inherited-template-members/declared-member-types",
       "state": "active",
       "targets": [

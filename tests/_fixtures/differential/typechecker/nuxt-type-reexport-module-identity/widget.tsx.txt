@@ -1,0 +1,5 @@
+export type Widget = boolean;
+export class C {
+  private x = 1;
+}
+export type WidgetBox = C;

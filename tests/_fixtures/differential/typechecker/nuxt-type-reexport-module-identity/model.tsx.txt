@@ -1,0 +1,5 @@
+export type ModelB = number;
+export class C {
+  private x = 1;
+}
+export type ModelBBox = C;

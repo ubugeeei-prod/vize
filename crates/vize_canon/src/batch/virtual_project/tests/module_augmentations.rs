@@ -175,7 +175,8 @@ fn type_reexport_stubs_load_mirrored_script_modules() {
     .unwrap();
 
     let mut project = VirtualProject::new(&case_dir).unwrap();
-    let root = project.project_root().to_string_lossy().into_owned();
+    // Spelled as the stub spells it: with `/` separators on Windows too.
+    let root = project.project_root().to_string_lossy().replace('\\', "/");
     let mut options = VirtualTsOptions::default();
     options.auto_import_stubs.push(
         format!(
@@ -247,7 +248,8 @@ fn type_reexport_stubs_load_mirrored_declaration_and_format_modules() {
     });
 
     let mut project = VirtualProject::new(&case_dir).unwrap();
-    let root = project.project_root().to_string_lossy().into_owned();
+    // Spelled as the stub spells it: with `/` separators on Windows too.
+    let root = project.project_root().to_string_lossy().replace('\\', "/");
     let mut options = VirtualTsOptions::default();
     options.auto_import_stubs.push(
         format!(
@@ -286,4 +288,85 @@ fn type_reexport_stubs_load_mirrored_declaration_and_format_modules() {
     );
 
     let _ = fs::remove_dir_all(&case_dir);
+}
+
+/// With JSX type-checking on, a `.tsx` module is lowered to `<name>.tsx.ts`,
+/// and a direct import of it is rewritten to that file. A type re-exported
+/// from it must load the same file, by either spelling: the original would be
+/// a second module instance, and a class with a private member from one is
+/// not assignable to the other. Off, the module is mirrored at its own path.
+/// `model.ts` and `model.tsx` share a stem and keep separate mirrors.
+#[test]
+fn type_reexport_stubs_load_lowered_tsx_mirrors() {
+    for (jsx_typecheck, model_b, widget) in [
+        (true, "model.tsx.ts", "widget.tsx.ts"),
+        (false, "model.tsx", "widget"),
+    ] {
+        let case_dir = unique_case_dir(if jsx_typecheck {
+            "type-reexport-lowered-tsx"
+        } else {
+            "type-reexport-verbatim-tsx"
+        });
+        let _ = fs::remove_dir_all(&case_dir);
+        let types = case_dir.join("app/types");
+        fs::create_dir_all(&types).unwrap();
+        let modules = [
+            (
+                "model.ts",
+                "export class C { private x = 1 }\nexport type ModelA = C;\n",
+            ),
+            (
+                "model.tsx",
+                "export class C { private x = 1 }\nexport type ModelB = C;\n",
+            ),
+            (
+                "widget.tsx",
+                "export class C { private x = 1 }\nexport type Widget = C;\n",
+            ),
+        ]
+        .map(|(name, source)| {
+            let path = types.join(name);
+            fs::write(&path, source).unwrap();
+            path
+        });
+
+        let mut project = VirtualProject::new(&case_dir).unwrap();
+        project.set_jsx_typecheck(jsx_typecheck);
+        let root = project.project_root().to_string_lossy().replace('\\', "/");
+        let mut options = VirtualTsOptions::default();
+        options.auto_import_stubs.push(
+            format!(
+                "{MODULE_AUGMENTATION_STUB_PREFIX}declare global {{\n  \
+                 export type {{ ModelA }} from '{root}/app/types/model.ts'\n  \
+                 export type {{ ModelB }} from '{root}/app/types/model.tsx'\n  \
+                 export type {{ Widget }} from '{root}/app/types/widget'\n\
+                 }}\n"
+            )
+            .into(),
+        );
+        project.set_virtual_ts_options(options);
+        for path in &modules {
+            project.register_path(path).unwrap();
+        }
+        project.materialize().unwrap();
+
+        let augmentations =
+            fs::read_to_string(project.virtual_root().join(MODULE_AUGMENTATION_STUBS_FILE))
+                .unwrap();
+        assert_eq!(
+            augmentations,
+            format!(
+                "// @ts-nocheck\n\
+                 // External module augmentations for resolved framework packages.\n\
+                 export {{}};\n\
+                 declare global {{\n  \
+                 export type {{ ModelA }} from './app/types/model.ts'\n  \
+                 export type {{ ModelB }} from './app/types/{model_b}'\n  \
+                 export type {{ Widget }} from './app/types/{widget}'\n\
+                 }}\n\n"
+            )
+        );
+
+        let _ = fs::remove_dir_all(&case_dir);
+    }
 }

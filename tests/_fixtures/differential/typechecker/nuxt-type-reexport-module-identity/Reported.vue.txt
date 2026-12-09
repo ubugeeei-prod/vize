@@ -1,0 +1,13 @@
+<script setup lang="ts">
+const user: User = { id: 'x' }
+const modelA: ModelA = 1
+const modelB: ModelB = 'x'
+const widget: Widget = 1
+const fmt: Fmt = 1
+const legacy: Legacy = 1
+const shape: Shape = { s: 2 }
+const decl: Decl = { d: 2 }
+console.log(user, modelA, modelB, widget, fmt, legacy, shape, decl)
+</script>
+
+<template><div /></template>

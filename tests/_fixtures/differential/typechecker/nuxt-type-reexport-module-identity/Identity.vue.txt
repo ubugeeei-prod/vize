@@ -1,0 +1,49 @@
+<script setup lang="ts">
+import type { C as DirectUser } from './types/user'
+import type { C as DirectModelA } from './types/model'
+import type { C as DirectModelB } from './types/model.tsx'
+import type { C as DirectWidget } from './types/widget'
+import type { C as DirectFmt } from './types/fmt.mjs'
+import type { C as DirectLegacy } from './types/legacy.cjs'
+import type { C as DirectShape } from './types/shape.mjs'
+import type { C as DirectDecl } from './types/decl.cjs'
+
+// A class with a private member is assignable only to itself, so each pair
+// type-checks only when the auto-imported alias and the direct import load
+// the same module.
+function same<T>(left: T, right: T): [T, T] {
+  return [left, right]
+}
+function check(pairs: {
+  user: [UserBox, DirectUser]
+  modelA: [ModelABox, DirectModelA]
+  modelB: [ModelBBox, DirectModelB]
+  widget: [WidgetBox, DirectWidget]
+  fmt: [FmtBox, DirectFmt]
+  legacy: [LegacyBox, DirectLegacy]
+  shape: [ShapeBox, DirectShape]
+  decl: [DeclBox, DirectDecl]
+}) {
+  return [
+    same<DirectUser>(...pairs.user),
+    same<DirectModelA>(...pairs.modelA),
+    same<DirectModelB>(...pairs.modelB),
+    same<DirectWidget>(...pairs.widget),
+    same<DirectFmt>(...pairs.fmt),
+    same<DirectLegacy>(...pairs.legacy),
+    same<DirectShape>(...pairs.shape),
+    same<DirectDecl>(...pairs.decl),
+    same<UserBox>(...pairs.user),
+    same<ModelABox>(...pairs.modelA),
+    same<ModelBBox>(...pairs.modelB),
+    same<WidgetBox>(...pairs.widget),
+    same<FmtBox>(...pairs.fmt),
+    same<LegacyBox>(...pairs.legacy),
+    same<ShapeBox>(...pairs.shape),
+    same<DeclBox>(...pairs.decl),
+  ]
+}
+console.log(check)
+</script>
+
+<template><div /></template>
