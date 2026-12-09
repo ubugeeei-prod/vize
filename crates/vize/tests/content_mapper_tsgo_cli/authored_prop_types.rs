@@ -98,7 +98,7 @@ fn content_mapper_prints_checked_props_in_authored_terms() {
     // `modelModifiers` prop and the attribute surface of the generic child's
     // native root. `bogus` is an open attribute here.
     let expected = concat!(
-        "src/Parent.vue(20,4): error TS2345: Argument of type '{ value: \"a\"; }' is not assignable to parameter of type '{ value: \"a\"; count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & ... & Record<...>'.\n",
+        "src/Parent.vue(20,4): error TS2345: Argument of type '{ value: \"a\"; }' is not assignable to parameter of type '{ value: \"a\"; count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>'.\n",
         "  Property 'count' is missing in type '{ value: \"a\"; }' but required in type '{ value: \"a\"; count: number; }'.\n",
         "src/Parent.vue(21,20): error TS2322: Type 'string' is not assignable to type 'number'.\n",
         "src/Parent.vue(12,4): error TS2345: Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\n",
@@ -125,21 +125,23 @@ fn content_mapper_prints_strict_checked_props_in_authored_terms() {
     };
     // The closed tail adds the native attribute surface after Vue's public
     // attrs. Where the props are long, TypeScript elides the tail, never the
-    // props, and the excess-property row names the same checked type.
+    // props, and the excess-property row names the same checked type. The
+    // rows are the exact upstream checker's; the 7.1 beta elides `{ ...; }`
+    // members to `...`.
     let expected = concat!(
-        "src/Parent.vue(20,4): error TS2345: Argument of type '{ value: \"a\"; }' is not assignable to parameter of type '{ value: \"a\"; count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & ... & ...'.\n",
+        "src/Parent.vue(20,4): error TS2345: Argument of type '{ value: \"a\"; }' is not assignable to parameter of type '{ value: \"a\"; count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; } & { ...; }'.\n",
         "  Property 'count' is missing in type '{ value: \"a\"; }' but required in type '{ value: \"a\"; count: number; }'.\n",
         "src/Parent.vue(21,20): error TS2322: Type 'string' is not assignable to type 'number'.\n",
-        "src/Parent.vue(23,21): error TS2353: Object literal may only specify known properties, and '\"bogus\"' does not exist in type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & ...'.\n",
-        "src/Parent.vue(12,4): error TS2345: Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & ...'.\n",
+        "src/Parent.vue(23,21): error TS2353: Object literal may only specify known properties, and '\"bogus\"' does not exist in type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; }'.\n",
+        "src/Parent.vue(12,4): error TS2345: Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; }'.\n",
         "  Property 'count' is missing in type '{}' but required in type '{ readonly count: number; }'.\n",
-        "src/Parent.vue(14,4): error TS2345: Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; readonly onChange?: ((value: number) => any) | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & ... & ...'.\n",
+        "src/Parent.vue(14,4): error TS2345: Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; readonly onChange?: ((value: number) => any) | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; }'.\n",
         "  Property 'count' is missing in type '{}' but required in type '{ readonly count: number; readonly onChange?: ((value: number) => any) | undefined; }'.\n",
-        "src/Parent.vue(16,4): error TS2345: Argument of type '{}' is not assignable to parameter of type '{ readonly modelValue: number; readonly modelModifiers?: Partial<Record<string, true>> | undefined; readonly \"onUpdate:modelValue\"?: ((value: number) => any) | undefined; } & ... 4 more ... & ...'.\n",
+        "src/Parent.vue(16,4): error TS2345: Argument of type '{}' is not assignable to parameter of type '{ readonly modelValue: number; readonly modelModifiers?: Partial<Record<string, true>> | undefined; readonly \"onUpdate:modelValue\"?: ((value: number) => any) | undefined; } & ... 4 more ... & { ...; }'.\n",
         "  Property '\"modelValue\"' is missing in type '{}' but required in type '{ readonly modelValue: number; readonly modelModifiers?: Partial<Record<string, true>> | undefined; readonly \"onUpdate:modelValue\"?: ((value: number) => any) | undefined; }'.\n",
-        "src/Parent.vue(18,4): error TS2345: Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & ...'.\n",
+        "src/Parent.vue(18,4): error TS2345: Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; }'.\n",
         "  Property 'count' is missing in type '{}' but required in type '{ readonly count: number; }'.\n",
-        "src/Parent.vue(22,4): error TS2345: Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & ...'.\n",
+        "src/Parent.vue(22,4): error TS2345: Argument of type '{}' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; }'.\n",
         "  Property 'count' is missing in type '{}' but required in type '{ readonly count: number; }'.\n",
     );
     assert_eq!(
