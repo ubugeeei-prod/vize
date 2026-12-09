@@ -52,6 +52,35 @@ pub enum CorsaError {
 /// Result type for Corsa-backed batch operations.
 pub type CorsaResult<T> = Result<T, CorsaError>;
 
+/// Name the failed operation and its path on an IO error, keeping its kind.
+///
+/// An operating-system error alone does not say which of a project's many
+/// mirror paths failed, or that it was not the user's own file.
+pub(crate) fn io_error_at(operation: &str, path: &Path, error: std::io::Error) -> std::io::Error {
+    std::io::Error::new(
+        error.kind(),
+        cstr!("failed to {operation} {}: {error}", path.display()).as_str(),
+    )
+}
+
+/// An IO error from starting the native type checker, naming the executable
+/// and the directory it was started in.
+pub(crate) fn checker_start_error(
+    program: &Path,
+    current_dir: &Path,
+    error: std::io::Error,
+) -> std::io::Error {
+    std::io::Error::new(
+        error.kind(),
+        cstr!(
+            "failed to start the type checker {} in {}: {error}",
+            program.display(),
+            current_dir.display()
+        )
+        .as_str(),
+    )
+}
+
 /// Package manager type.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PackageManager {
@@ -250,7 +279,39 @@ fn detect_package_manager_in(project_root: &Path) -> Option<PackageManager> {
 )]
 #[cfg(test)]
 mod tests {
-    use super::{CorsaNotFoundError, PackageManager, detect_package_manager};
+    use super::{
+        CorsaError, CorsaNotFoundError, PackageManager, checker_start_error,
+        detect_package_manager, io_error_at,
+    };
+    use std::path::Path;
+
+    #[test]
+    fn io_errors_name_the_operation_and_path_and_keep_their_kind() {
+        let error = io_error_at(
+            "create directory",
+            Path::new("/cache/vize/canon/projects/key/src"),
+            std::io::Error::new(std::io::ErrorKind::NotFound, "missing parent"),
+        );
+        assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
+        assert_eq!(
+            CorsaError::Io(error).to_string(),
+            "IO error: failed to create directory /cache/vize/canon/projects/key/src: missing parent"
+        );
+    }
+
+    #[test]
+    fn checker_start_errors_name_the_executable_and_directory() {
+        let error = checker_start_error(
+            Path::new("/project/node_modules/@typescript/typescript-linux-x64/lib/tsc"),
+            Path::new("/cache/vize/canon/projects/key"),
+            std::io::Error::new(std::io::ErrorKind::NotFound, "no such file"),
+        );
+        assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
+        assert_eq!(
+            CorsaError::Io(error).to_string(),
+            "IO error: failed to start the type checker /project/node_modules/@typescript/typescript-linux-x64/lib/tsc in /cache/vize/canon/projects/key: no such file"
+        );
+    }
 
     #[test]
     fn workspace_package_uses_the_workspace_package_manager() {

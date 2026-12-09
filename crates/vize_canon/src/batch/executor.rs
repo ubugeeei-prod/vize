@@ -8,7 +8,7 @@ use std::process::Command;
 use std::sync::Mutex;
 
 use super::declaration_path::is_declaration_file;
-use super::error::{CorsaError, CorsaNotFoundError, CorsaResult};
+use super::error::{CorsaError, CorsaNotFoundError, CorsaResult, checker_start_error, io_error_at};
 use super::import_rewriter::ImportRewriter;
 use super::materialize_lock::MaterializeLock;
 use super::type_checker::{
@@ -136,7 +136,8 @@ impl CorsaExecutor {
         servers: Option<usize>,
     ) -> CorsaResult<TypeCheckResult> {
         let _materialize_lock = MaterializeLock::acquire(project.virtual_root())?;
-        profile!("canon.executor.materialize", project.materialize_for_cli())?;
+        profile!("canon.executor.materialize", project.materialize_for_cli())
+            .map_err(|error| in_virtual_project(project, error))?;
 
         // The generated config is sanitized, so it cannot carry the user's own
         // `compilerOptions` diagnostics; a separate input-less program does
@@ -256,6 +257,9 @@ impl CorsaExecutor {
                 .arg("--project")
                 .arg(&config_path)
                 .output()
+                .map_err(|error| {
+                    checker_start_error(&self.corsa_path, project.virtual_root(), error)
+                })
         )?;
 
         if !output.status.success()
@@ -342,6 +346,20 @@ fn collect_declaration_outputs(
 
     files.sort_by(|left, right| left.path.cmp(&right.path));
     Ok(files)
+}
+
+/// Name the virtual project a bare operating-system error came from.
+/// Materialization makes many filesystem calls; the shared helpers name their
+/// own paths, and an error they already describe is passed through unchanged.
+fn in_virtual_project(project: &VirtualProject, error: CorsaError) -> CorsaError {
+    match error {
+        CorsaError::Io(error) if error.get_ref().is_none() => CorsaError::Io(io_error_at(
+            "write the virtual project",
+            project.virtual_root(),
+            error,
+        )),
+        error => error,
+    }
 }
 
 fn map_corsa_error(message: String) -> CorsaError {

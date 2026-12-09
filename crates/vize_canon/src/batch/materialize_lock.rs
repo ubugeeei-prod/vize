@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::thread;
 use std::time::{Duration, Instant};
 
-use super::error::CorsaResult;
+use super::error::{CorsaResult, io_error_at};
 use vize_carton::cstr;
 
 const LOCK_RETRY_DELAY: Duration = Duration::from_millis(25);
@@ -41,7 +41,8 @@ impl MaterializeLock {
         let cache_lock = super::cache_lock::acquire_shared(virtual_root)?;
         let path = lock_path_for(virtual_root);
         if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent)?;
+            fs::create_dir_all(parent)
+                .map_err(|error| io_error_at("create directory", parent, error))?;
         }
 
         let file = fs::OpenOptions::new()
@@ -49,7 +50,8 @@ impl MaterializeLock {
             .read(true)
             .truncate(false)
             .write(true)
-            .open(&path)?;
+            .open(&path)
+            .map_err(|error| io_error_at("open", &path, error))?;
         let started = Instant::now();
         wait_for_lock(
             &path,
@@ -80,7 +82,7 @@ fn wait_for_lock(
         match try_lock() {
             Ok(()) => return Ok(()),
             Err(TryLockError::Error(error)) if error.kind() == ErrorKind::Interrupted => {}
-            Err(TryLockError::Error(error)) => return Err(error),
+            Err(TryLockError::Error(error)) => return Err(io_error_at("lock", path, error)),
             Err(TryLockError::WouldBlock) => {}
         }
 
@@ -200,7 +202,7 @@ mod tests {
             |_| panic!("I/O errors must not be retried"),
         )
         .unwrap_err();
-        assert_eq!(error.to_string(), "boom");
+        assert_eq!(error.to_string(), "failed to lock lock: boom");
     }
 
     #[test]

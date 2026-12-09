@@ -5,13 +5,18 @@ use std::fs::{self, File, OpenOptions, TryLockError};
 use std::io;
 use std::path::{Path, PathBuf};
 
+use super::error::io_error_at;
+
 const CACHE_LOCK_SUFFIX: &str = ".lock";
 
 /// Keep cache maintenance from replacing a per-project lock between opening
 /// its path and acquiring the lock on that inode.
 pub(super) fn acquire_shared(virtual_root: &Path) -> io::Result<File> {
     let file = open(virtual_root)?;
-    file.lock_shared()?;
+    file.lock_shared().map_err(|error| {
+        let path = lock_path(virtual_root).unwrap_or_else(|| virtual_root.to_path_buf());
+        io_error_at("lock", &path, error)
+    })?;
     Ok(file)
 }
 
@@ -34,14 +39,16 @@ fn open(virtual_root: &Path) -> io::Result<File> {
         )
     })?;
     if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent)?;
+        fs::create_dir_all(parent)
+            .map_err(|error| io_error_at("create directory", parent, error))?;
     }
     OpenOptions::new()
         .create(true)
         .read(true)
         .truncate(false)
         .write(true)
-        .open(path)
+        .open(&path)
+        .map_err(|error| io_error_at("open", &path, error))
 }
 
 fn lock_path(virtual_root: &Path) -> Option<PathBuf> {

@@ -5,7 +5,7 @@ use std::{
 
 use super::super::{TypeCheckResult, VirtualProject};
 use crate::batch::declaration_path::is_declaration_file;
-use crate::batch::error::{CorsaError, CorsaResult};
+use crate::batch::error::{CorsaError, CorsaResult, checker_start_error, io_error_at};
 use crate::batch::executor::diagnostics::DiagnosticMapper;
 use vize_carton::{FxHashMap, profile};
 use vize_carton::{String, cstr};
@@ -103,7 +103,8 @@ fn run_cli_for_config(
         receipt.reused_stale_diagnostics(&build_info, project)
     )? {
         // Corsa reused diagnostics computed without the new declarations.
-        std::fs::remove_file(&build_info)?;
+        std::fs::remove_file(&build_info)
+            .map_err(|error| io_error_at("remove", &build_info, error))?;
         output = run_cli_command(corsa_path, project, config_path, &build_info, checkers)?;
     }
     cli_result(&output, project, owns)
@@ -213,7 +214,9 @@ fn run_cli_command(
         let receipt = lexical_dollar_receipt::requested(&command, project, config_path);
         #[cfg(feature = "cache-custody")]
         let cache_receipt = cache_custody_receipt::requested(&command, project, config_path);
-        let output = command.output();
+        let output = command
+            .output()
+            .map_err(|error| checker_start_error(corsa_path, project.virtual_root(), error));
         #[cfg(test)]
         lexical_dollar_receipt::completed(receipt, &output);
         #[cfg(feature = "cache-custody")]

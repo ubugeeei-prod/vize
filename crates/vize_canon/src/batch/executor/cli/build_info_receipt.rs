@@ -24,6 +24,7 @@ use vize_carton::String;
 use super::global_scope::{global_scope_changed, program_files};
 use crate::batch::VirtualProject;
 use crate::batch::declaration_path::is_declaration_file;
+use crate::batch::error::io_error_at;
 use crate::corsa_session_cache::corsa_build_identity;
 use augmentations::{Augmentations, Sources};
 
@@ -135,7 +136,8 @@ impl BuildInfoReceipt {
             key: key.clone(),
             augmentations,
         };
-        std::fs::write(&self.path, serde_json::to_vec(&receipt)?)?;
+        std::fs::write(&self.path, serde_json::to_vec(&receipt)?)
+            .map_err(|error| io_error_at("write", &self.path, error))?;
         Ok(stale)
     }
 }
@@ -195,7 +197,9 @@ fn vize_build_identity() -> &'static str {
 
 fn remove_if_present(path: &Path) -> std::io::Result<()> {
     match std::fs::remove_file(path) {
-        Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
+        Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+            Err(io_error_at("remove", path, error))
+        }
         _ => Ok(()),
     }
 }

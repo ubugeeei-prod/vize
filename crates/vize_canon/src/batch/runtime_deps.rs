@@ -145,6 +145,17 @@ fn symlink_path(source: &Path, target: &Path) -> std::io::Result<()> {
 
     remove_path(target)?;
 
+    create_link(source, target).map_err(|error| {
+        let message = vize_carton::cstr!(
+            "failed to link {} to {}: {error}",
+            target.display(),
+            source.display()
+        );
+        std::io::Error::new(error.kind(), message.as_str())
+    })
+}
+
+fn create_link(source: &Path, target: &Path) -> std::io::Result<()> {
     #[cfg(unix)]
     {
         std::os::unix::fs::symlink(source, target)

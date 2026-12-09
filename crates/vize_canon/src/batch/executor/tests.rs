@@ -33,6 +33,34 @@ fn unique_case_dir(name: &str) -> PathBuf {
 }
 
 #[test]
+fn bare_materialization_errors_name_the_virtual_project_and_described_ones_pass_through() {
+    let temp_dir = TempDir::new().unwrap();
+    let project = crate::batch::VirtualProject::new(temp_dir.path()).unwrap();
+    let root = cstr!("{}", project.virtual_root().display());
+
+    for bare in [
+        std::io::Error::from(std::io::ErrorKind::NotFound),
+        std::io::Error::from_raw_os_error(2),
+    ] {
+        let expected = cstr!("IO error: failed to write the virtual project {root}: {bare}");
+        let wrapped = super::in_virtual_project(&project, CorsaError::Io(bare));
+        assert_eq!(wrapped.to_string(), expected.as_str());
+    }
+
+    let described = super::in_virtual_project(
+        &project,
+        CorsaError::Io(std::io::Error::new(
+            std::io::ErrorKind::InvalidData,
+            "Workspace package alias requires owned directories",
+        )),
+    );
+    assert_eq!(
+        described.to_string(),
+        "IO error: Workspace package alias requires owned directories"
+    );
+}
+
+#[test]
 fn collects_virtual_type_script_files_only() {
     let temp_dir = TempDir::new().unwrap();
     let root = temp_dir.path();
