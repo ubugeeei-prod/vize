@@ -34,6 +34,8 @@ export function getVueModuleFileCandidates(vueFile: string): readonly string[] {
     toPluginVisibleVirtualId(vueFile, true),
     toPluginVisibleVirtualId(vueFile).split("?")[0],
     vueFile,
+    `${vueFile}?vue&vize`,
+    `${vueFile}?vue&vize-ssr`,
     `${vueFile}.ts`,
     `${vueFile}.ts?vue&vize`,
     `${vueFile}.ts?vue&vize-ssr`,
@@ -94,7 +96,8 @@ export function preferAcceptingClientModules(
 ): Set<ModuleNode> {
   const accepting = [...modules].filter(
     (module) =>
-      isClientVirtualId(module.url) || (byId && !!module.id && isClientVirtualId(module.id)),
+      isClientVirtualId(module.url) ||
+      (byId && !!module.id && (module.id.endsWith(".vue") || isClientVirtualId(module.id))),
   );
   if (accepting.length > 0) return new Set(accepting);
   return requireAcceptingClientModule ? new Set() : modules;

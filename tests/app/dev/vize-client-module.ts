@@ -56,11 +56,14 @@ export function isVizeClientModuleUrl(
   } catch {
     return false;
   }
+  const authored = [...url.searchParams.keys()].every((key) => key === "t");
+  const legacy = url.searchParams.has("vue") && url.searchParams.has("vize");
   return (
     url.origin === origin &&
     url.pathname.endsWith(moduleSuffix) &&
-    url.searchParams.has("vue") &&
-    url.searchParams.has("vize") &&
+    (authored || legacy) &&
+    !url.searchParams.has("raw") &&
+    !url.searchParams.has("type") &&
     !url.searchParams.has("vize-ssr") &&
     (!hot || url.searchParams.has("t"))
   );

@@ -55,8 +55,8 @@ const visibleTsxVirtualId = "/repo/app/components/Foo.vue.tsx?vue&vize";
 
 assert.equal(
   visibleVirtualId,
-  "/repo/app/components/Foo.vue?vue&vize",
-  "Plugin-visible virtual IDs should keep the Vue query without using a null-byte prefix",
+  "/repo/app/components/Foo.vue",
+  "Plain SFCs keep their authored identity for upstream host transforms",
 );
 assert.equal(
   visibleSsrVirtualId,
@@ -65,8 +65,8 @@ assert.equal(
 );
 assert.equal(
   fromPluginVisibleVirtualId(visibleVirtualId),
-  "/repo/app/components/Foo.vue",
-  "Plugin-visible virtual IDs should resolve back to the real .vue path",
+  null,
+  "A plain authored SFC is not a marked virtual request",
 );
 assert.equal(
   fromPluginVisibleVirtualId(visibleTsxVirtualId),
