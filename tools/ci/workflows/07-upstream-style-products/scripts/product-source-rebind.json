@@ -12,8 +12,8 @@
     }
   },
   "candidate": {
-    "source": "025171a5ac4b0b907aeea71cd0d989c6b3a7b8a6",
-    "tree": "3604c4c1198c058df6855e8d01facb6fa20f61ab",
+    "source": "77bab46731c4ca904836e02b3e12f0af9162f90b",
+    "tree": "654f0bcb79c7bb3da8fd4ca1ea6cbecd79e2a6d7",
     "locks": {
       "Cargo.lock": "f5e32ec84d6a26e639c71ed848aacf5eebfe68d78b54513b55fcd1cf40751a0a",
       "crates/vize_incremental/providers/graph/Cargo.lock": "7a77a529969c0fc5f4b955b13e6341a9f369a5eaa7f2ebb10e25bcf2f7de2a6a",
