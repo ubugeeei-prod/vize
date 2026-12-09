@@ -53,49 +53,31 @@ const PROTOCOL_TEST = "vize_canon batch::virtual_project::content_mapper::tests:
 const MAPPER_TEST = "vize commands::content_mapper::";
 const CLI = "content_mapper_tsgo_cli::";
 
-/** One main commit with a green merge group and a green conformance run. */
-const CANDIDATE = "571125939f48cfee02d11296c42ac315d5628499";
-const MERGE_GROUP = {
+/**
+ * One commit on main with a green Check run and a green Content Mapper
+ * Conformance run. The merge queue is off, so the Check run is the
+ * pull_request run of the commit's own PR; conformance was dispatched at the
+ * same commit. Both keep their artifacts for 90 days.
+ */
+const CANDIDATE = "c6e6215128fb61301bdcd6a1cae74b2b49d71439";
+const CHECK = {
   workflow: ".github/workflows/check.yml",
-  runId: 46264227321,
+  runId: 48276386819,
   runAttempt: 1,
 } as const;
 const CONFORMANCE = {
   workflow: ".github/workflows/04-content-mapper-conformance.yml",
-  runId: 46268086727,
+  runId: 48276385564,
   runAttempt: 1,
   job: "exact-tsgo-project",
-  artifact: "content-mapper-owner-46268086727-1",
-  digest: "sha256:435f1926d79ce037ce62b15cec5c35c110e24bbce63643e21ef6066d5aec37d4",
-} as const;
-
-/** A later main commit whose scheduled conformance run is green. */
-const LATER_CANDIDATE = "e0489ebde616c1fc13ef11834c9c6424f6cbb42b";
-const LATER_CONFORMANCE = {
-  workflow: ".github/workflows/04-content-mapper-conformance.yml",
-  runId: 48096654977,
-  runAttempt: 1,
-  job: "exact-tsgo-project",
-  artifact: "content-mapper-owner-48096654977-1",
-  digest: "sha256:6c25d3d8d1e08db8670e296dd7eccbc7ade505902906fed7e4da75b0f5eb8154",
+  artifact: "content-mapper-owner-48276385564-1",
+  digest: "sha256:c1669414cd32261acae20aa636abc94592bd9c7f21a347b4c5b6efe3123f252b",
 } as const;
 
 /** Cases run through the exact pinned tsgo Content Mapper host. */
 function host(...cases: string[]): ContentMapperV1Receipt {
-  return hostRun(CONFORMANCE, cases);
-}
-
-/** Cases run through the exact pinned tsgo host at the later candidate. */
-function laterHost(...cases: string[]): ContentMapperV1Receipt {
-  return hostRun(LATER_CONFORMANCE, cases);
-}
-
-function hostRun(
-  run: typeof CONFORMANCE | typeof LATER_CONFORMANCE,
-  cases: string[],
-): ContentMapperV1Receipt {
   return {
-    ...run,
+    ...CONFORMANCE,
     steps: ["Run standard project and declaration conformance"],
     cases: [],
     log: {
@@ -109,11 +91,11 @@ function hostRun(
 /** Cases that require the authenticated TypeScript beta host and fail without it. */
 function betaHost(...cases: string[]): ContentMapperV1Receipt {
   return {
-    ...MERGE_GROUP,
+    ...CHECK,
     job: "PR source checks / Native runtime (canon)",
     steps: [],
     artifact: "test-cases-native-canon-1",
-    digest: "sha256:11626eaed8eb192c4bb778ca625a89ea47834975ea8807954417fe15911ff321",
+    digest: "sha256:ad852bc468215ce96ae81162af5750e4275cc277944868816ac9a32fc2fbf4cc",
     cases: cases.map((name) => `Native runtime cargo test (vize) › ${name}`),
     log: null,
   };
@@ -121,11 +103,11 @@ function betaHost(...cases: string[]): ContentMapperV1Receipt {
 
 function cliCohort(...cases: string[]): ContentMapperV1Receipt {
   return {
-    ...MERGE_GROUP,
+    ...CHECK,
     job: "PR source checks / PR Rust workspace products / Rust tests (CLI and integrations)",
     steps: [],
     artifact: "test-cases-rust-cli-and-integrations-1",
-    digest: "sha256:fed6d5b962d0b0ca914e75d9b36fd97bd73f41292792f6ec0c1691bf584e1662",
+    digest: "sha256:17c13802168d44f90a91ffaf22c387de02bb42113bcf84af63a96b11877bf5dd",
     cases,
     log: null,
   };
@@ -157,16 +139,14 @@ export const CONTENT_MAPPER_V1_BINDINGS: readonly ContentMapperV1Binding[] = [
       "DocumentSymbols",
       "CodeLens",
     ],
-    candidateSource: "9be6799ade47abf2a2e43de2dd540c8b44f8f92d",
+    candidateSource: CANDIDATE,
     receipts: [
       {
-        workflow: ".github/workflows/check.yml",
-        runId: 46124973647,
-        runAttempt: 1,
+        ...CHECK,
         job: "PR source checks / PR Rust workspace products / Rust tests (Type checker)",
         steps: [],
         artifact: "test-cases-rust-typechecker-1",
-        digest: "sha256:a1b99ab89796745e8f55229f1d2a2b8462c88820560e4b5d6254feffdeb8b16c",
+        digest: "sha256:f83a4837d828129bbe4f3eff6bf1b54fdfe1fa3e7b3a3c6c43ffa826b40e9abb",
         cases: [
           `${PROTOCOL_TEST}protocol_v1_feature_constants_match_the_pinned_upstream_shape`,
           `${PROTOCOL_TEST}feature_masks_have_positive_and_negative_bit_oracles`,
@@ -334,11 +314,11 @@ export const CONTENT_MAPPER_V1_BINDINGS: readonly ContentMapperV1Binding[] = [
         log: null,
       },
       {
-        ...MERGE_GROUP,
+        ...CHECK,
         job: "PR source checks / PR JS packages / PR JS package tests (builders)",
         steps: ["Test content mapper capability launch on Bun"],
         artifact: "test-cases-js-builders-1",
-        digest: "sha256:5cdf2102a4f0070367a91aaab72fb4379b5ac3431bf5551a35ad8f7e33796e2d",
+        digest: "sha256:ad387f4767c75900dbb9ea03a4583f8e59a6385a74099dcf2a12d0c9f2c4646d",
         cases: [],
         log: {
           command: "bun test npm/cli/tests/content-mapper-bun.test.ts",
@@ -352,9 +332,9 @@ export const CONTENT_MAPPER_V1_BINDINGS: readonly ContentMapperV1Binding[] = [
     // Each test checks a broken, a malformed and a repaired project with LF
     // and CRLF sources; the unmapped project is the boundary.
     obligations: ["aliases"],
-    candidateSource: LATER_CANDIDATE,
+    candidateSource: CANDIDATE,
     receipts: [
-      laterHost(
+      host(
         `${CLI}project_contracts::aliases::path_import_and_template_aliases_resolve_through_the_project`,
       ),
     ],
@@ -363,9 +343,9 @@ export const CONTENT_MAPPER_V1_BINDINGS: readonly ContentMapperV1Binding[] = [
     // `strictCssModules` on and off is the boundary; an unterminated module
     // block is the malformed edit.
     obligations: ["css-modules"],
-    candidateSource: LATER_CANDIDATE,
+    candidateSource: CANDIDATE,
     receipts: [
-      laterHost(
+      host(
         `${CLI}project_contracts::css_modules::css_module_names_and_classes_keep_their_authored_contract`,
       ),
     ],
@@ -374,9 +354,9 @@ export const CONTENT_MAPPER_V1_BINDINGS: readonly ContentMapperV1Binding[] = [
     // `checkJs` off is the boundary. Unclosed JSX elements and fragments are
     // reported as the same text in a plain module reports them.
     obligations: ["vue-sfc-jsx-tsx"],
-    candidateSource: LATER_CANDIDATE,
+    candidateSource: CANDIDATE,
     receipts: [
-      laterHost(
+      host(
         `${CLI}project_contracts::jsx_scripts::jsx_and_tsx_scripts_keep_script_and_template_diagnostics`,
         `${CLI}script_syntax_isolation::script_syntax_errors_equal_the_same_text_in_a_module`,
         `${CLI}tsx_script_syntax::standard_tsgo_checks_ts_only_generic_arrows_and_assertions`,
@@ -390,9 +370,9 @@ export const CONTENT_MAPPER_V1_BINDINGS: readonly ContentMapperV1Binding[] = [
     // nowhere in generated code; a compile error and type errors are reported
     // together; unmapped scaffolding is the only thing a directive table hides.
     obligations: ["generated-file-filtering"],
-    candidateSource: LATER_CANDIDATE,
+    candidateSource: CANDIDATE,
     receipts: [
-      laterHost(
+      host(
         `${CLI}script_syntax_isolation::script_syntax_errors_equal_the_same_text_in_a_module`,
         `${CLI}script_syntax_isolation::two_scripts_that_do_not_parse_are_both_reported`,
         `${CLI}semantic_compile_errors_12522::a_compile_error_reports_beside_every_type_error_of_the_project`,
