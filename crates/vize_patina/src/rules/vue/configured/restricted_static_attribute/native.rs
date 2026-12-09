@@ -46,7 +46,12 @@ impl NativeTemplateRule for NoRestrictedStaticAttribute {
                     });
                 }
             };
-            if let Some(message) = self.message_for(name) {
+            if let Some(message) = self.message_for(
+                name,
+                attribute.value(),
+                element.original().surface().tag(),
+                false,
+            ) {
                 context.warn_static_attribute_name(attribute, message)?;
             }
         }

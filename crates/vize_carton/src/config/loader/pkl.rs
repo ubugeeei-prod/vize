@@ -198,4 +198,60 @@ mod tests {
         .collect();
         assert_eq!(relative, expected);
     }
+
+    fn copy_pkl(source: &std::path::Path, target: &std::path::Path) {
+        std::fs::create_dir_all(target).unwrap();
+        for entry in std::fs::read_dir(source).unwrap() {
+            let entry = entry.unwrap();
+            if entry.file_type().unwrap().is_dir() {
+                copy_pkl(&entry.path(), &target.join(entry.file_name()));
+            } else {
+                std::fs::copy(entry.path(), target.join(entry.file_name())).unwrap();
+            }
+        }
+    }
+
+    #[test]
+    fn pkl_static_attribute_options_load_from_both_schema_entries() {
+        for schema in ["VizeConfig.pkl", "vize.pkl"] {
+            let option_schema = if schema == "VizeConfig.pkl" {
+                "LinterConfig.pkl"
+            } else {
+                "vize.pkl"
+            };
+            let dir = tempfile::tempdir().unwrap();
+            copy_pkl(
+                &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../npm/cli/pkl"),
+                &dir.path().join("node_modules/vize/pkl"),
+            );
+            let path = dir.path().join("serialized-config.pkl");
+            std::fs::write(
+                &path,
+                crate::cstr!(
+                    r#"amends "node_modules/vize/pkl/{schema}"
+import "node_modules/vize/pkl/{option_schema}" as Options
+import "node_modules/vize/pkl/LintRuleOptionTypes.pkl" as Types
+linter {{ ruleOptions = new Options.LintRuleOptions {{ `vue/no-restricted-static-attribute` = new Listing {{
+  new Types.RestrictedStaticAttributeSpec {{ key = "disabled"; value = true; message = "" }}
+}} }} }}
+"#
+                )
+                .as_str(),
+            )
+            .unwrap();
+            let document = super::parse_pkl_config(&path).unwrap();
+            let options = document.lint_rule_options();
+            let configured = options.configured_vue();
+            assert_eq!(
+                serde_json::to_value(configured.no_restricted_static_attribute.as_ref().unwrap())
+                    .unwrap(),
+                serde_json::json!([{"key":"disabled","value":true,"message":""}])
+            );
+            let invalid = std::fs::read_to_string(&path)
+                .unwrap()
+                .replace("value = true", "value = false");
+            std::fs::write(&path, invalid).unwrap();
+            assert!(super::parse_pkl_config(&path).is_err());
+        }
+    }
 }

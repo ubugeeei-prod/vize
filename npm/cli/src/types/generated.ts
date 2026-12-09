@@ -413,7 +413,17 @@ export interface LintRuleOptions {
           }
       )[];
   "vue/no-restricted-props"?: string | string[];
-  "vue/no-restricted-static-attribute"?: string | string[];
+  "vue/no-restricted-static-attribute"?:
+    | string
+    | (
+        | string
+        | {
+            key: string;
+            value?: string | true;
+            element?: string;
+            message?: string;
+          }
+      )[];
   "vue/no-restricted-v-on"?:
     | string
     | (

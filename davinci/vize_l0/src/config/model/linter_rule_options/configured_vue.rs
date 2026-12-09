@@ -14,6 +14,11 @@ use super::v_on_handler_style::VOnHandlerStyleConfig;
 use crate::String;
 
 mod restricted_entries;
+mod restricted_static;
+pub use restricted_static::{
+    RestrictedStaticAttribute, RestrictedStaticAttributeSpec, RestrictedStaticAttributes,
+    RestrictedStaticValue,
+};
 
 pub use restricted_entries::{
     RestrictedHtmlElement, RestrictedHtmlElementSpec, RestrictedHtmlElements, RestrictedVOn,
@@ -183,7 +188,7 @@ pub struct ConfiguredVueRuleOptions {
         rename = "vue/no-restricted-static-attribute",
         skip_serializing_if = "Option::is_none"
     )]
-    pub no_restricted_static_attribute: Option<RestrictedNames>,
+    pub no_restricted_static_attribute: Option<RestrictedStaticAttributes>,
     /// `vue/no-restricted-v-on`.
     #[serde(
         rename = "vue/no-restricted-v-on",
