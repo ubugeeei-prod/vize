@@ -1,0 +1,134 @@
+{
+  "schema": "vize.lsp.authored-prop-types-successor.v1",
+  "credit": {
+    "wholeProductNative": false,
+    "parity": false
+  },
+  "cases": [
+    {
+      "id": "lsp/fix-history/tc-dynamic-directive-names-2797-runtime-prop-name-value-checked-against-its-prop",
+      "changes": [
+        {
+          "at": [
+            0,
+            "diagnostics",
+            0,
+            "message"
+          ],
+          "before": "Argument of type '{ someMessage: number; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\n  Type '{ someMessage: number; }' is not assignable to type '{ readonly someMessage: string; }'.\n    Types of property 'someMessage' are incompatible.\n      Type 'number' is not assignable to type 'string'.",
+          "after": "Argument of type '{ someMessage: number; }' is not assignable to parameter of type '{ readonly someMessage: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\n  Type '{ someMessage: number; }' is not assignable to type '{ readonly someMessage: string; }'.\n    Types of property 'someMessage' are incompatible.\n      Type 'number' is not assignable to type 'string'."
+        }
+      ]
+    },
+    {
+      "id": "lsp/fix-history/tc-dynamic-directive-names-2797-string-prop-name-supplies-no-required-prop",
+      "changes": [
+        {
+          "at": [
+            0,
+            "diagnostics",
+            0,
+            "message"
+          ],
+          "before": "Argument of type '{ [x: string]: string; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\n  Property 'someMessage' is missing in type '{ [x: string]: string; }' but required in type '{ readonly someMessage: string; }'.",
+          "after": "Argument of type '{ [x: string]: string; }' is not assignable to parameter of type '{ readonly someMessage: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\n  Property 'someMessage' is missing in type '{ [x: string]: string; }' but required in type '{ readonly someMessage: string; }'."
+        }
+      ]
+    },
+    {
+      "id": "lsp/fix-history/tc-generic-component-global-attrs-closed-generic-unknown-attrs-rejected",
+      "changes": [
+        {
+          "at": [
+            0,
+            "diagnostics",
+            0,
+            "message"
+          ],
+          "before": "Object literal may only specify known properties, and '\"database\"' does not exist in type '$SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; }'.",
+          "after": "Object literal may only specify known properties, and '\"database\"' does not exist in type '{ value: { id: number; }; label: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; }'."
+        },
+        {
+          "at": [
+            0,
+            "diagnostics",
+            1,
+            "message"
+          ],
+          "before": "Object literal may only specify known properties, and '\"depressed\"' does not exist in type '$SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; }'.",
+          "after": "Object literal may only specify known properties, and '\"depressed\"' does not exist in type '{ value: { id: number; }; label: string; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; ... 679 more ...; zoomAndPan?: unknown; } & { ...; }'."
+        }
+      ]
+    },
+    {
+      "id": "lsp/fix-history/tc-public-instance-contract-alignment-6027-public-instance-exact-emit-and-constraint-controls",
+      "changes": [
+        {
+          "at": [
+            0,
+            "diagnostics",
+            1,
+            "message"
+          ],
+          "before": "Type '{ __vizeCheck: <T extends string = string>(props: $SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; } & Record<...>) => void; ... 13 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' does not satisfy the constraint 'abstract new (...args: any) => any'.\n  Type '{ __vizeCheck: <T extends string = string>(props: $SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; } & Record<...>) => void; ... 13 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' provides no match for the signature 'new (...args: any): any'.",
+          "after": "Type '{ __vizeCheck: <T extends string = string>(props: { item: T; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; ... 681 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>) => void; ... 13 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' does not satisfy the constraint 'abstract new (...args: any) => any'.\n  Type '{ __vizeCheck: <T extends string = string>(props: { item: T; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; ... 681 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>) => void; ... 13 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' provides no match for the signature 'new (...args: any): any'."
+        }
+      ]
+    },
+    {
+      "id": "lsp/fix-history/tc-public-instance-contract-alignment-6027-public-instance-satisfies-component-public-instanc",
+      "changes": [
+        {
+          "at": [
+            0,
+            "diagnostics",
+            1,
+            "message"
+          ],
+          "before": "Type '{ __vizeCheck: <T extends string = string>(props: $SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; } & Record<...>) => void; ... 13 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' does not satisfy the constraint 'abstract new (...args: any) => any'.\n  Type '{ __vizeCheck: <T extends string = string>(props: $SetupProps & VNodeProps & AllowedComponentProps & ComponentCustomProps & { ...; } & { ...; } & Record<...>) => void; ... 13 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' provides no match for the signature 'new (...args: any): any'.",
+          "after": "Type '{ __vizeCheck: <T extends string = string>(props: { item: T; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; ... 681 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>) => void; ... 13 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' does not satisfy the constraint 'abstract new (...args: any) => any'.\n  Type '{ __vizeCheck: <T extends string = string>(props: { item: T; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; ... 681 more ...; zoomAndPan?: unknown; } & { ...; } & Record<...>) => void; ... 13 more ...; readonly __vizeFallthroughProps?: Record<...> | undefined; } & $GenericComponent' provides no match for the signature 'new (...args: any): any'."
+        }
+      ]
+    },
+    {
+      "id": "lsp/fix-history/tc-strict-html-fallthrough-literal-dedup-4992-unknown-attr-stays-strict-invalid",
+      "changes": [
+        {
+          "at": [
+            0,
+            "diagnostics",
+            0,
+            "message"
+          ],
+          "before": "Object literal may only specify known properties, and '\"depressed\"' does not exist in type '$ComponentCheckProps<Props, $PublicComponentAttrs & { abbr?: unknown; about?: unknown; \"accent-height\"?: unknown; accentHeight?: unknown; accept?: unknown; acceptcharset?: unknown; accesskey?: unknown; accumulate?: unknown; action?: unknown; additive?: unknown; align?: unknown; ... 671 more ...; zoomAndPan?: unknown...'.",
+          "after": "Object literal may only specify known properties, and '\"depressed\"' does not exist in type '{ readonly label?: string | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & { abbr?: unknown; about?: unknown; ... 680 more ...; zoomAndPan?: unknown; } & { ...; }'."
+        }
+      ]
+    },
+    {
+      "id": "lsp/fix-history/tc-v-bind-object-prop-spread-3526-wrong-and-missing-spreads",
+      "changes": [
+        {
+          "at": [
+            0,
+            "diagnostics",
+            0,
+            "message"
+          ],
+          "before": "Argument of type '{ count: string; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\n  Type '{ count: string; }' is not assignable to type '{ readonly count: number; }'.\n    Types of property 'count' are incompatible.\n      Type 'string' is not assignable to type 'number'.",
+          "after": "Argument of type '{ count: string; }' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\n  Type '{ count: string; }' is not assignable to type '{ readonly count: number; }'.\n    Types of property 'count' are incompatible.\n      Type 'string' is not assignable to type 'number'."
+        },
+        {
+          "at": [
+            0,
+            "diagnostics",
+            1,
+            "message"
+          ],
+          "before": "Argument of type '{ [x: string]: unknown; class?: ClassValue; style?: StyleValue; }' is not assignable to parameter of type '$ComponentCheckProps<Props, $PublicComponentAttrs & Record<string, unknown>>'.\n  Property 'count' is missing in type '{ [x: string]: unknown; class?: ClassValue; style?: StyleValue; }' but required in type '{ readonly count: number; }'.",
+          "after": "Argument of type '{ [x: string]: unknown; class?: ClassValue; style?: StyleValue; }' is not assignable to parameter of type '{ readonly count: number; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.\n  Property 'count' is missing in type '{ [x: string]: unknown; class?: ClassValue; style?: StyleValue; }' but required in type '{ readonly count: number; }'."
+        }
+      ]
+    }
+  ]
+}

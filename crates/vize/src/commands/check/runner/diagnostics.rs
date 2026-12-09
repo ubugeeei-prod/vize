@@ -20,41 +20,13 @@ pub(super) use suppressions::is_suppressed_false_positive;
 /// Replace TypeScript's missing-prop error on a component's whole-props check
 /// with the component-facing information that the author can act on.
 pub(super) fn user_facing_type_message(is_ts2345: bool, message: &str) -> CompactString {
-    if is_ts2345 && let Some(property) = missing_component_prop(message) {
+    if is_ts2345
+        && let Some(property) = vize_canon::component_check_display::missing_component_prop(message)
+    {
         return cstr!("Missing required prop `{property}`.");
     }
 
     message.into()
-}
-
-/// The prop a component's whole-props check reports missing.
-///
-/// The check's parameter prints the component's props first, joined with the
-/// attribute tail (`{ readonly count: number; } & VNodeProps & …`), and the
-/// elaboration names those props as the type the prop is required in. When
-/// truncation hides the tail, the props still lead the parameter; a parameter
-/// that neither leads with them nor names Vue's public attrs is some other
-/// call.
-fn missing_component_prop(message: &str) -> Option<&str> {
-    let (head, elaboration) = message.split_once('\n')?;
-    let parameter = head
-        .strip_prefix("Argument of type '")?
-        .rsplit_once("' is not assignable to parameter of type '")?
-        .1
-        .strip_suffix("'.")?;
-    let (property, rest) = elaboration
-        .lines()
-        .find_map(|line| line.strip_prefix("Property '"))?
-        .split_once("' is missing in type '")?;
-    let required_in = rest
-        .rsplit_once("' but required in type '")?
-        .1
-        .strip_suffix("'.")?;
-    let names_props_first = parameter
-        .strip_prefix(required_in)
-        .is_some_and(|tail| tail.starts_with(" & "));
-    (names_props_first || crate::render::hints::names_component_props(parameter))
-        .then_some(property)
 }
 
 pub(super) fn emit_json_output(json_output: JsonOutput) -> Result<(), CompactString> {

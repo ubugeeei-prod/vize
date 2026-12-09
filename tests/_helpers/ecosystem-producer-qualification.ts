@@ -5,6 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { CORSA_BIN, VIZE_BIN, ecosystemProductsApp } from "./apps.ts";
+import { beforeAuthoredPropTypes } from "./authored-prop-types-transition.ts";
 import {
   beforeAuthoredOptionsMetadata,
   beforeSharedInstanceProps,
@@ -283,7 +284,9 @@ function assertRun(
     ...receipt.parsed,
     files: receipt.parsed.files.map((file) => ({
       ...file,
-      virtualTs: beforeAuthoredOptionsMetadata(beforeSharedInstanceProps(file.virtualTs ?? "")),
+      virtualTs: beforeAuthoredOptionsMetadata(
+        beforeSharedInstanceProps(beforeAuthoredPropTypes(file.virtualTs ?? "")),
+      ),
     })),
   };
   assert.deepEqual(generatedSourceHashes(historical), virtualTsSha256);

@@ -176,6 +176,7 @@ export type $RequiredFallthroughProps<C, __F = $FallthroughProps<C>, __K = $Requ
 ] extends [never]
   ? {}
   : { [K in keyof __F as K extends __K ? K : never]: __F[K] };
+type $ComponentCheckProps<P, T> = { readonly [K in keyof P]: P[K] } & T;
 type $PublicProps<C> = C extends abstract new (...args: any[]) => infer __I
   ? $IsAny<__I> extends true
     ? Record<string, unknown>
