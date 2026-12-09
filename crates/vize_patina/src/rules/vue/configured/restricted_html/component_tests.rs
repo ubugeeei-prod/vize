@@ -2,7 +2,7 @@ use super::NoRestrictedHtmlElements;
 use crate::Linter;
 use crate::rule::RuleRegistry;
 use serde_json::json;
-use vize_l0::config::RestrictedHtmlElements;
+use vize_l0::{CompactString, config::RestrictedHtmlElements};
 
 fn linter(options: serde_json::Value) -> Linter {
     let options: RestrictedHtmlElements = serde_json::from_value(options).unwrap();
@@ -20,7 +20,13 @@ fn configured_raw_names_match_components_and_elements_in_every_entry_shape() {
         json!([{"element":["UDashboardNavbar","marquee"],"message":"Use a wrapper."}]),
     ] {
         let lint = linter(options);
-        for input in [source.to_owned(), format!("<template>{source}</template>")] {
+        for input in [
+            CompactString::new(source),
+            CompactString::new(include_str!(concat!(
+                env!("CARGO_MANIFEST_DIR"),
+                "/../../tests/_fixtures/differential/linter/restricted-component-tags-14654/Page.vue.txt"
+            ))),
+        ] {
             let result = if input.starts_with("<template>") {
                 lint.lint_sfc(&input, "Page.vue")
             } else {
@@ -32,7 +38,7 @@ fn configured_raw_names_match_components_and_elements_in_every_entry_shape() {
                 .iter()
                 .zip(["UDashboardNavbar", "marquee"])
             {
-                let start = input.find(&format!("<{name}")).unwrap() as u32;
+                let start = input.find(&vize_l0::cstr!("<{name}")).unwrap() as u32;
                 assert_eq!(finding.start, start);
                 assert!(finding.end > finding.start);
             }
