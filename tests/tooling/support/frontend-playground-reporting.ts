@@ -60,7 +60,7 @@ export function restorePlaygroundCaseReporting(workflow: Workflow, original: Wor
       name: "test-cases-playground-${{ github.run_attempt }}",
       path: "${{ runner.temp }}/test-cases-playground.json",
       "if-no-files-found": "error",
-      "retention-days": 7,
+      "retention-days": 90,
     },
   });
   steps.splice(vrtIndex + 1, 2);

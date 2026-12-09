@@ -200,7 +200,7 @@ jobs {
           name = "test-cases-rust-source-${{ matrix.lane }}-${{ github.run_attempt }}"
           path = "${{ env.VIZE_TEST_CASES }}"
           `if-no-files-found` = "error"
-          `retention-days` = 7
+          `retention-days` = ci.receiptRetentionDays
         }
       }
     }

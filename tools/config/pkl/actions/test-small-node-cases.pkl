@@ -38,7 +38,7 @@ runs {
         name = "test-cases-${{ inputs.packet }}-${{ github.run_attempt }}"
         path = "${{ runner.temp }}/test-cases-${{ inputs.packet }}.json"
         `if-no-files-found` = "error"
-        `retention-days` = 7
+        `retention-days` = ci.receiptRetentionDays
       }
     }
   }

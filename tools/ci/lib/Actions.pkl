@@ -8,6 +8,11 @@ typealias ScriptName = String(matches(Regex("[A-Za-z0-9_][A-Za-z0-9_.-]*")))
 checkout: ActionPin = "actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd"
 uploadArtifact: ActionPin = "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a"
 downloadArtifact: ActionPin = "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c"  // v8.0.1
+/// Days GitHub keeps an artifact that a v1 binding receipt can cite: every
+/// test-case report and the Content Mapper conformance owner packet.
+/// `verify-content-mapper-bindings.ts` fails once a cited artifact is gone,
+/// so this is the repository maximum.
+receiptRetentionDays = 90
 setupRust: ActionPin = "dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0"
 setupNode: ActionPin = "actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38"
 setupVp: ActionPin = "voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa"

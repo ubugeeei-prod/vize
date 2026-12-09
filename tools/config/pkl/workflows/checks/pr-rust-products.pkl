@@ -173,7 +173,7 @@ jobs {
           name = "test-cases-rust-${{ matrix.cohort }}-${{ github.run_attempt }}"
           path = "${{ runner.temp }}/test-cases-rust-${{ matrix.cohort }}.json"
           `if-no-files-found` = "error"
-          `retention-days` = 7
+          `retention-days` = ci.receiptRetentionDays
         }
       }
       new Dynamic {

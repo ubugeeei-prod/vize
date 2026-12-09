@@ -156,7 +156,7 @@ jobs:
             ${{ runner.temp }}/content-mapper-native-host.json
             ${{ runner.temp }}/content-mapper-editor-stress
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 90
   nuxt-generated-membership:
     name: Nuxt generated declaration membership
     if: ${{ github.event_name == 'schedule' || inputs.targeted-test == 'full' }}

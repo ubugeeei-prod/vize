@@ -94,7 +94,7 @@ steps = new Listing {
       name = "test-cases-js-${{ matrix.group }}-${{ github.run_attempt }}"
       path = "${{ runner.temp }}/test-cases-js-${{ matrix.group }}.json"
       `if-no-files-found` = "error"
-      `retention-days` = 7
+      `retention-days` = ci.receiptRetentionDays
     }
   }
   new Dynamic {

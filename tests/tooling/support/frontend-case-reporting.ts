@@ -98,7 +98,7 @@ export function restoreHistoryToolchainSelection(job: Job, original: Job) {
       name: "test-cases-ci-selection-${{ github.run_attempt }}",
       path: "${{ runner.temp }}/test-cases-ci-selection.json",
       "if-no-files-found": "error",
-      "retention-days": 7,
+      "retention-days": 90,
     },
   });
   steps.splice(upload.index, 1);

@@ -117,7 +117,7 @@ runs {
         name = "test-cases-tooling-${{ inputs.shard }}-${{ github.run_attempt }}"
         path = "${{ runner.temp }}/test-cases-tooling-${{ inputs.shard }}.json"
         `if-no-files-found` = "error"
-        `retention-days` = 7
+        `retention-days` = ci.receiptRetentionDays
       }
     }
     new Dynamic {

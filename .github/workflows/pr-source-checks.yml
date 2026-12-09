@@ -225,7 +225,7 @@ jobs:
           name: test-cases-ci-selection-${{ github.run_attempt }}
           path: ${{ runner.temp }}/test-cases-ci-selection.json
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 90
       - name: Retain complete kernel prefix unit observations
         if: ${{ !cancelled() && steps.cases.outcome != 'skipped' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
@@ -477,7 +477,7 @@ jobs:
           name: test-cases-playground-${{ github.run_attempt }}
           path: ${{ runner.temp }}/test-cases-playground.json
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 90
       - name: Upload VRT report
         if: failure() && steps.vrt.outcome == 'failure'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

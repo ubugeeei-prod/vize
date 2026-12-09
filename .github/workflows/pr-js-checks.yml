@@ -97,7 +97,7 @@ jobs:
           name: test-cases-js-${{ matrix.group }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/test-cases-js-${{ matrix.group }}.json
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 90
       - name: Test Vite+ rule catalog custody on Bun
         if: ${{ inputs.run-js && matrix.group == 'builders' }}
         run: bun test npm/builder/vite/src/vite-plus/runtime.test.ts
