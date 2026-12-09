@@ -26023,9 +26023,10 @@
             "kind": "source-inspection",
             "dialects": [
               "vue3-sfc",
-              "html-template"
+              "html-template",
+              "js"
             ],
-            "selector": "plugin model and binding expressions with exact authored spans"
+            "selector": "linter manifest pinned authored sources"
           }
         ]
       }
