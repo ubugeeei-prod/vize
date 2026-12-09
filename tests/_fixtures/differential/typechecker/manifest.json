@@ -75749,6 +75749,74 @@
       }
     },
     {
+      "id": "typechecker/tsx-prop-values-overlapping-unions/required-values-and-matching-members",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "test": "content_mapper_tsgo_cli::tsx_prop_values_overlapping_unions::standard_tsgo_checks_prop_values_and_overlapping_union_discriminants",
+      "inputs": [
+        {
+          "file": "tsconfig.json",
+          "path": "tsx-prop-values-overlapping-unions/tsconfig.json.txt",
+          "role": "strict-tsx-content-mapper-config",
+          "sha256": "55637d38a4a56a8ae111408268920c2e7f098fed56a369506386b433d254451f"
+        },
+        {
+          "file": "tsconfig.exact.json",
+          "path": "tsx-prop-values-overlapping-unions/tsconfig.exact.json.txt",
+          "role": "exact-optional-content-mapper-config",
+          "sha256": "9656561e46a1b1209afea30b456835daca2ed7b80434961d0b95910221799fea"
+        },
+        {
+          "file": "src/Count.vue",
+          "path": "tsx-prop-values-overlapping-unions/src/Count.vue.txt",
+          "role": "required-optional-and-undefined-props-component",
+          "sha256": "7e73195bb2e1a581268d5e82bf0a1eb3bed728b91c79e819aa806e38f5315cba"
+        },
+        {
+          "file": "src/Kind.vue",
+          "path": "tsx-prop-values-overlapping-unions/src/Kind.vue.txt",
+          "role": "discriminated-union-props-component",
+          "sha256": "11224c03ffd33ce83a1d5808bdcda69270a866ae51cca935b1e902c1cc4ac69b"
+        },
+        {
+          "file": "src/Tag.vue",
+          "path": "tsx-prop-values-overlapping-unions/src/Tag.vue.txt",
+          "role": "overlapping-discriminant-union-props-component",
+          "sha256": "3f349a2a44354604fe227298422eeaf5177fa93ebe24c6e92aa7c93a238248d3"
+        },
+        {
+          "file": "src/Tri.vue",
+          "path": "tsx-prop-values-overlapping-unions/src/Tri.vue.txt",
+          "role": "three-member-overlapping-union-props-component",
+          "sha256": "de55fbfa810cdb2fb41784e4e75cc8e68c002fb6491dec32d344aedcd80e2166"
+        },
+        {
+          "file": "src/use.tsx",
+          "path": "tsx-prop-values-overlapping-unions/src/use.tsx.txt",
+          "role": "tsx-prop-values-and-overlapping-unions-regression",
+          "sha256": "c47c80ac54026a1b0124d3e4fc701f2176b4bf5d69748ff98fb5348edc6387bc"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts",
+              "tsx"
+            ],
+            "selector": "content_mapper_tsgo_cli::tsx_prop_values_overlapping_unions::standard_tsgo_checks_prop_values_and_overlapping_union_discriminants; an explicit or possibly undefined TSX value for a required prop is rejected as in vue-tsc 3.3.14 (TS2322 at the attribute, both exactOptionalPropertyTypes modes), and a union whose discriminant value matches several members admits the keys of every matching member, typed by them, as TypeScript narrows an object literal; missing, wrong-typed and unknown keys and strictly discriminated unions keep their errors. Input-only registration; no native parity claim."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/tsx-script-syntax-projection/typescript-only-syntax",
       "state": "active",
       "targets": [

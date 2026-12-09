@@ -217,33 +217,60 @@ type $IsUnit<T> = [T] extends [string | number | bigint | boolean | symbol | nul
     ? true
     : false
   : false;
-type $JsxStrict<T, K = keyof T> = string extends (T extends unknown ? keyof T : never)
-  ? unknown
-  : K extends keyof T
-    ? true extends $IsPropKeyUnion<T extends unknown ? [T[K]] : never>
-      ? true extends (T extends unknown ? $IsUnit<T[K]> : never)
-        ? unknown
-        : never
+type $JsxDiscriminants<T, K = keyof T> = K extends keyof T
+  ? true extends $IsPropKeyUnion<T extends unknown ? [T[K]] : never>
+    ? true extends (T extends unknown ? $IsUnit<T[K]> : never)
+      ? K
       : never
-    : never;
+    : never
+  : never;
+type $JsxStrict<T> = string extends (T extends unknown ? keyof T : never)
+  ? unknown
+  : [$JsxDiscriminants<T>] extends [never]
+    ? never
+    : unknown;
+type $JsxMatches<T, S, K> = K extends keyof S
+  ? [Extract<S[K], T[K & keyof T]>] extends [never]
+    ? false
+    : true
+  : true;
+type $JsxMatching<T, U, S, K = $JsxDiscriminants<U>> = unknown extends S
+  ? never
+  : [K] extends [never]
+    ? never
+    : false extends $JsxMatches<T, S, K>
+      ? never
+      : U extends unknown
+        ? false extends $JsxMatches<U, S, K>
+          ? never
+          : U & $KebabProps<U>
+        : never;
+type $JsxMemberKeys<V> = V extends unknown ? keyof V : never;
+type $JsxExtraProps<X, V> = {
+  [P in X & string]?: (V extends unknown ? (P extends keyof V ? V[P] : never) : never) | undefined;
+};
 type $ComponentInputGuard<
   T,
   D,
   A,
   U,
+  S,
   X = Exclude<keyof A, keyof $ComponentInputProps<T, D>>,
-  M = $MissingRequiredInputKeys<T, A>,
+  N = Exclude<$RequiredKeys<T>, keyof A>,
+  M = $MissingRequiredInputKeys<T, A, N>,
   O = $JsxWeakKeys<T, A>,
   W = U extends unknown ? U & $KebabProps<U> : never,
-> = [M | (X extends $JsxStrict<U> ? X : never)] extends [never]
-  ? [X | O] extends [never]
-    ? {}
-    : {
-        [P in X & string]?:
-          | (W extends unknown ? (P extends keyof W ? W[P] : never) : never)
-          | undefined;
-      } & Pick<T, O & keyof T>
-  : { readonly __vizeInvalidComponentProps: { readonly missing: M; readonly extra: X } };
+  Y = X extends $JsxStrict<U> ? X : never,
+> = [M | Y] extends [never]
+  ? [X | O | N] extends [never]
+    ? T
+    : $JsxExtraProps<X, W> & ([O | N] extends [never] ? T : Pick<T, (O | keyof A) & keyof T>)
+  : [
+        M | ([M] extends [never] ? Exclude<Y, $JsxMemberKeys<$JsxMatching<T, U, S>>> : never),
+      ] extends [never]
+    ? $JsxExtraProps<X, $JsxMatching<T, U, S>> &
+        ([O | N] extends [never] ? T : Pick<T, (O | keyof A) & keyof T>)
+    : { readonly __vizeInvalidComponentProps: { readonly missing: M; readonly extra: X } };
 type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx, Src = unknown, U = T> =
   $IsAny<Authored> extends true
     ? I
@@ -270,7 +297,8 @@ type $ComponentInstanceFor<I, O, B, T, Declared, Authored, Jsx, Src = unknown, U
                                 T,
                                 Declared,
                                 Jsx,
-                                U
+                                U,
+                                Src
                               >;
                             }[0]
                         : never))
@@ -392,7 +420,12 @@ export type {
   $AuthoredKeyWitness,
   $JsxWeakKeys,
   $IsUnit,
+  $JsxDiscriminants,
   $JsxStrict,
+  $JsxMatches,
+  $JsxMatching,
+  $JsxMemberKeys,
+  $JsxExtraProps,
   $ComponentInputGuard,
   $ComponentInstanceFor,
   $IsUnknown,
