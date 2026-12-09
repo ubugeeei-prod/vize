@@ -26954,6 +26954,11 @@
             "path": "options.json",
             "role": "rule-options",
             "sha256": "5287733249fb938ba7ee892dd668daf086ab50e79e0832b2c45d3dc2a2933ffb"
+          },
+          {
+            "path": "vite-runtime.original.mjs.txt",
+            "role": "original-runtime-producer",
+            "sha256": "43a8b2e0a13a77fe35f3821a26e7aea1665806077ef0d3c718aac26c147b35fb"
           }
         ]
       },
@@ -26965,9 +26970,10 @@
             "kind": "source-inspection",
             "dialects": [
               "vue3-sfc",
-              "html-template"
+              "html-template",
+              "js"
             ],
-            "selector": "structured static attribute value predicate and native control"
+            "selector": "linter manifest pinned authored sources"
           }
         ]
       }

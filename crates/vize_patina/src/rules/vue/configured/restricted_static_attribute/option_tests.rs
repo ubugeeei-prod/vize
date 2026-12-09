@@ -30,7 +30,7 @@ fn value_patterns_boolean_values_and_custom_messages_match_the_report() {
         3
     );
     let native = lint.lint_native_template(source, "Inputs.vue").unwrap();
-    assert_eq!(format!("{native:?}"), format!("{result:?}"));
+    assert_eq!(vize_l0::cstr!("{native:?}"), vize_l0::cstr!("{result:?}"));
     let twice = r#"<input type="d&amp;#97;te"/>"#;
     assert!(
         lint.lint_template(twice, "Inputs.vue")
