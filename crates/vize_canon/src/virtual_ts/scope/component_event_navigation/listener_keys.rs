@@ -12,9 +12,10 @@ pub(super) const CHECKED_LISTENER_KEYS: &str = "$CheckedListenerKeys";
 /// public props alone (vnode hooks and `ComponentCustomProps`). Each member
 /// of a union counts on its own, so a union stays open while one member
 /// declares events. An authored normal-script default export, whose options
-/// may declare the events, and any component Vize did not generate stay
-/// open. Each usage is one reference to it, cached per surface and
-/// component, instead of its own conditional types.
+/// may declare the events, a root that forwards open attributes, and any
+/// component Vize did not generate stay open. Each usage is one reference to
+/// it, cached per surface and component, instead of its own conditional
+/// types.
 pub(in crate::virtual_ts::scope) fn append_checked_listener_keys(
     ts: &mut crate::virtual_ts::TextBuf,
     hoist_shared_preamble: bool,
@@ -22,8 +23,15 @@ pub(in crate::virtual_ts::scope) fn append_checked_listener_keys(
 ) {
     vize_l0::emit_ts!(
         ts,
-        "  type {CHECKED_LISTENER_KEYS}<E, C> = keyof E extends never ? [C extends {{ readonly __vizeComponentMarker: true; readonly __vizeAuthoredOptions?: never }} ? keyof ("
+        "  type {CHECKED_LISTENER_KEYS}<E, C> = keyof E extends never ? [C extends {{ readonly __vizeComponentMarker: true; readonly __vizeAuthoredOptions?: never }} ? "
     );
+    if fallthrough_listener_events {
+        // A root whose own attributes are open (a component root without a
+        // closed surface) accepts any listener, though it names none.
+        let fallthrough_props = fallthrough_props(hoist_shared_preamble);
+        vize_l0::emit_ts!(ts, "string extends keyof {fallthrough_props}<C> ? 0 : ");
+    }
+    ts.push_str("keyof (");
     push_event_surface(ts, hoist_shared_preamble, fallthrough_listener_events, "C");
     ts.push_str(
         ") : 0] extends [never] ? $VueVNodeProps & $VueAllowedComponentProps & $VueComponentCustomProps : unknown : keyof import('vue').ComponentCustomProps extends never ? E : E & { [K in keyof import('vue').ComponentCustomProps]?: unknown };\n",
@@ -43,14 +51,18 @@ pub(super) fn push_event_surface(
         .select(hoist_shared_preamble);
     vize_l0::emit_ts!(ts, "{listener_keys}<{component}>");
     if fallthrough_listener_events {
-        let fallthrough_props = if hoist_shared_preamble {
-            "import(\"vize:virtual-ts\").$FallthroughProps"
-        } else {
-            "$FallthroughProps"
-        };
+        let fallthrough_props = fallthrough_props(hoist_shared_preamble);
         vize_l0::emit_ts!(
             ts,
             " & {{ [K in keyof {fallthrough_props}<{component}> & string as K extends `on${{string}}` ? $ComponentAttrCamel<K> : never]?: unknown }}"
         );
+    }
+}
+
+fn fallthrough_props(hoist_shared_preamble: bool) -> &'static str {
+    if hoist_shared_preamble {
+        "import(\"vize:virtual-ts\").$FallthroughProps"
+    } else {
+        "$FallthroughProps"
     }
 }

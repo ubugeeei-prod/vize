@@ -6,32 +6,49 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const source = fs.readFileSync(
-  path.join(root, "crates/vize_canon/src/virtual_ts/scope/component_event_navigation.rs"),
-  "utf8",
+const read = (file: string) =>
+  fs.readFileSync(path.join(root, "crates/vize_canon/src/virtual_ts/scope", file), "utf8");
+const navigation = read("component_event_navigation.rs");
+const checks = navigation.slice(
+  navigation.indexOf("fn emit_event_name_checks("),
+  navigation.indexOf("fn emit_resolved_events("),
 );
-const checks = source.slice(
-  source.indexOf("fn emit_event_name_checks("),
-  source.indexOf("fn emit_resolved_events("),
-);
+const keys = read("component_event_navigation/listener_keys.rs");
 // Read the actual producer's type fragments; the Rust project test covers
 // generation, while this test isolates their installed Vue type semantics.
 const start = /"(\{indent\}const __vize_event_keys_[^\n]+)"/u.exec(checks);
-const inherited = /"( & \{\{ \[K in keyof \{fallthrough_props\}[^\n]+)"/u.exec(checks);
-const end = /ts\.push_str\(\s*"([^\n]* = \{\\n)"/u.exec(checks);
-assert.ok(start && inherited && end);
+const end = /"(, \{component\}> = \{\{\\n)"/u.exec(checks);
+const surface = /"(\{listener_keys\}<\{component\}>)"/u.exec(keys);
+const inherited = /"( & \{\{ \[K in keyof \{fallthrough_props\}[^\n]+)"/u.exec(keys);
+const aliasStart = /"(  type \{CHECKED_LISTENER_KEYS\}<E, C> = [^\n]+)"/u.exec(keys);
+const openRoot = /"(string extends keyof \{fallthrough_props\}<C> \? 0 : )"/u.exec(keys);
+const surfaceKeys = /ts\.push_str\("(keyof \()"\)/u.exec(keys);
+const aliasEnd = /ts\.push_str\(\s*"(\) : 0\][^\n]+)"/u.exec(keys);
+assert.ok(start && end && surface && inherited && aliasStart && openRoot && surfaceKeys && aliasEnd);
 const unescape = (text: string) => JSON.parse(`"${text}"`) as string;
-function declaration(component: string, fallthrough: boolean) {
-  return (unescape(start![1]!) + (fallthrough ? unescape(inherited![1]!) : "") + unescape(end![1]!))
-    .replaceAll("{indent}", "")
-    .replaceAll("{idx}", component)
-    .replaceAll("{component_ref}", component)
-    .replaceAll("{component_events}", "$ComponentEvents")
+const fill = (text: string, component: string) =>
+  unescape(text)
+    .replaceAll("{CHECKED_LISTENER_KEYS}", "$CheckedListenerKeys")
     .replaceAll("{listener_keys}", "$ComponentListenerKeys")
     .replaceAll("{fallthrough_props}", "$FallthroughProps")
-    .replaceAll("{capitalize}", "Capitalize")
+    .replaceAll("{component}", component)
     .replaceAll("{{", "{")
     .replaceAll("}}", "}");
+const eventSurface = (component: string, fallthrough: boolean) =>
+  fill(surface[1]!, component) + (fallthrough ? fill(inherited[1]!, component) : "");
+// The relation each template scope declares once, with Vue's public props.
+function relation(fallthrough: boolean) {
+  return `type $VueVNodeProps = import("vue").VNodeProps;
+type $VueAllowedComponentProps = import("vue").AllowedComponentProps;
+type $VueComponentCustomProps = import("vue").ComponentCustomProps;
+${fill(aliasStart[1]!, "C").trimStart()}${fallthrough ? fill(openRoot[1]!, "C") : ""}${unescape(surfaceKeys[1]!)}${eventSurface("C", fallthrough)}${unescape(aliasEnd[1]!)}`;
+}
+function declaration(component: string, fallthrough: boolean) {
+  return (
+    fill(start[1]!, `typeof ${component}`).replaceAll("{indent}", "").replaceAll("{idx}", component) +
+    eventSurface(`typeof ${component}`, fallthrough) +
+    fill(end[1]!, `typeof ${component}`)
+  );
 }
 
 for (const fallthrough of [false, true]) {
@@ -43,7 +60,11 @@ type $ComponentAttrCamel<S extends string> = S;
 declare const Loose: Component;
 declare const Typed: { __vizeRawEmits: { save: (value: number) => void }; __vizeEventMap: {} };
 declare const Root: { readonly __vizeComponentMarker: true; readonly __vizeHasFallthroughProps: true; readonly __vizeFallthroughProps?: { onClick?: () => void } };
+declare const Emitless: { readonly __vizeComponentMarker: true };
+${relation(fallthrough)}
 ${declaration("Loose", fallthrough)} "onClick": undefined as never, "onAnything": undefined as never };
+${declaration("Emitless", fallthrough)} "onVnodeMounted": undefined as never, "onGlobalSave": undefined as never };
+${declaration("Emitless", fallthrough).replaceAll("keys_Emitless", "keys_invalid_emitless")} "onFoo": undefined as never }; // error 2353
 ${declaration("Typed", fallthrough)} "onSave": undefined as never, "onGlobalSave": undefined as never };
 ${declaration("Typed", fallthrough).replaceAll("keys_Typed", "keys_invalid")} "onBogus": undefined as never }; // error 2353
 ${
