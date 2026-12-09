@@ -274,17 +274,20 @@ export function sourceGuard(source: string, artifacts: string): SourceGuard {
   const contract = selectSourceContract(changes);
   // The disposition names the exact candidate and the contract it is held to
   // before either contract's checks run, so a refusal keeps its own receipt.
-  writeJson(join(artifacts, "source-contract.json"), {
-    contract,
-    sourceSha,
-    sourceTree,
-    driver,
-    reviewedProductSource: coreSource,
-    reviewedProductTree: coreTree,
-    changedPaths: changes.length,
-    nonObserverPaths: changes.filter((path) => !observerPath(path)),
-    productPaths: changes.filter(productPath),
-  });
+  writeJson(
+    join(artifacts, "source-contract.json"),
+    json({
+      contract,
+      sourceSha,
+      sourceTree,
+      driver,
+      reviewedProductSource: coreSource,
+      reviewedProductTree: coreTree,
+      changedPaths: changes.length,
+      nonObserverPaths: changes.filter((path) => !observerPath(path)),
+      productPaths: changes.filter(productPath),
+    }),
+  );
   const helperOrigin = keys(
     readJson(join(source, prefix, "scripts/helper-origin.json")),
     [
