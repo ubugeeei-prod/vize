@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "lsp/regression/nested-tsconfig-policy-14635",
+  "provenance": {
+    "fixCommit": "328fd0e619ff1855263ee5c44a02f818eb4ccf32",
+    "witness": {
+      "path": "crates/vize/tests/project_config_cli/nested_lsp/tsconfig_policy.rs",
+      "sha256": "8e560e9b6813ab8f92e95be270149c957f845abdc058834bef3b674868bec63b"
+    }
+  },
+  "documentVersion": 1,
+  "openDocument": false,
+  "initializationOptions": {
+    "editor": true,
+    "lint": true,
+    "typecheck": false
+  },
+  "files": [
+    {
+      "source": "tsconfig.json.txt",
+      "runtimePath": "tsconfig.json",
+      "sha256": "73dce63e9c962f5ea05146f97d84b62433681083fd4b033d0c0b21f466c0045c"
+    },
+    {
+      "source": "vite.config.ts.txt",
+      "runtimePath": "vite.config.ts",
+      "sha256": "5c909cf9de71c22fd07e4ae50d232375453878941b39e4cce5c7e9299116da4e"
+    },
+    {
+      "source": "packages/app/tsconfig.json.txt",
+      "runtimePath": "packages/app/tsconfig.json",
+      "sha256": "3eaece88abf7eca5d2cdefe21b1dc8e64bfffb808ffdc8b2fd5e3570eea033cc"
+    },
+    {
+      "source": "packages/app/src/Widget.vue.txt",
+      "runtimePath": "packages/app/src/Widget.vue",
+      "sha256": "87839e8f0f6def0c2a4e39c1fc069a6e4a9f5b09bb4730e8f7ea205e8db8c422"
+    }
+  ],
+  "entry": "packages/app/src/Widget.vue",
+  "expected": {
+    "source": "reports.expected.json",
+    "sha256": "653db56b313c319a7b19948a5224b20a5bc97d33fb8a35612f46d78d7b6f51db"
+  },
+  "method": "source-session/reported-nested-tsconfig-policy-unit",
+  "sourceSession": {
+    "kind": "reported-nested-tsconfig-policy-source-unit-v1",
+    "state": "source-inspected",
+    "executor": "crates/vize/tests/project_config_cli/nested_lsp/tsconfig_policy.rs",
+    "test": "project_config_cli::nested_lsp::tsconfig_policy::nested_tsconfig_preserves_complete_cli_and_editor_lint_reports",
+    "sourceVariants": 2,
+    "plannedClientRpcCount": 0,
+    "nativeParityChecked": 0,
+    "capturedSessions": 0,
+    "qualified": false
+  }
+}

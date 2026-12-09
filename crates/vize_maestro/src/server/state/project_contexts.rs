@@ -297,12 +297,9 @@ impl ServerState {
             state.apply_retained_workspace_config(root, prepared.applied.clone());
             *state.project_contexts.loaded_config.write() = Some(prepared.authored.clone());
         } else {
-            let loaded = snapshot.cloned().unwrap_or_else(|| {
-                load_observed_lsp_config_snapshot(
-                    Some(root),
-                    &self.configuration_evaluation_session(),
-                )
-            });
+            let loaded = snapshot
+                .cloned()
+                .unwrap_or_else(|| self.load_observed_context_config(root));
             state.apply_observed_workspace_config_snapshot(root, loaded);
         }
         if snapshot_failed {
@@ -465,6 +462,7 @@ mod lock_order_tests;
 #[cfg(feature = "retained-program")]
 mod navigation;
 mod paths;
+mod policy;
 mod pool;
 #[cfg(test)]
 mod reference_tests;

@@ -77,7 +77,7 @@ impl ServerState {
         loaded: &mut LoadedLspConfig,
         observations: &mut vize_canon::ConfigurationObservations,
     ) -> Result<Arc<vize_canon::CompilerConfigurationSnapshot>, vize_l0::String> {
-        let root = loaded.project.project_root.as_deref().unwrap_or(directory);
+        let root = Self::checker_project_root(directory, loaded);
         let base = loaded
             .source_path
             .as_deref()
@@ -140,7 +140,7 @@ impl ServerState {
             loaded.config.type_checker.tsconfig =
                 Some(selected.to_string_lossy().into_owned().into());
             let attempt =
-                vize_canon::CompilerConfigurationSnapshot::capture_attempt(root, Some(selected));
+                vize_canon::CompilerConfigurationSnapshot::capture_attempt(&root, Some(selected));
             loaded.watch_dependencies.extend(attempt.dependencies);
             observations.extend(&attempt.observations);
             let snapshot = attempt.outcome.map_err(|error| vize_l0::cstr!("{error}"))?;
@@ -164,9 +164,9 @@ impl ServerState {
         } else {
             loaded.config.type_checker.tsconfig = None;
             let attempt = if inferred {
-                vize_canon::CompilerConfigurationSnapshot::capture_inferred_attempt(root)
+                vize_canon::CompilerConfigurationSnapshot::capture_inferred_attempt(&root)
             } else {
-                vize_canon::CompilerConfigurationSnapshot::capture_attempt(root, None)
+                vize_canon::CompilerConfigurationSnapshot::capture_attempt(&root, None)
             };
             loaded.watch_dependencies.extend(attempt.dependencies);
             observations.extend(&attempt.observations);

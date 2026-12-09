@@ -59,7 +59,7 @@ fn nested_vite_and_tsconfig_markers_create_repair_and_delete_without_watch_notif
         assert!(refresh(&state, &a).errors.is_empty());
         let selected = state.document_project_state(&a).unwrap();
         assert!(!Arc::ptr_eq(&previous, &selected));
-        assert!(selected.lsp_features().hover);
+        assert_eq!(selected.lsp_features().hover, name != "tsconfig.json");
         assert_eq!(
             selected.type_checker_vue_version().as_str(),
             if name == "tsconfig.json" { "2.7" } else { "3" }
