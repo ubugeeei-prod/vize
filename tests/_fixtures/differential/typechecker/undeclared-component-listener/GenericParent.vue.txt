@@ -1,0 +1,10 @@
+<script setup lang="ts" generic="T extends string">
+import Child from './Child.vue';
+
+defineProps<{ value: T }>();
+</script>
+
+<template>
+  <Child @foo="(e) => e" />
+  <Child @bar="(value) => value.toFixed()" />
+</template>

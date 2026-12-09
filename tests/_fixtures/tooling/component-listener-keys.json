@@ -28,6 +28,23 @@
       ]
     },
     {
+      "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-listener-args.d.ts.txt",
+      "before": {
+        "bytes": 6449,
+        "sha256": "0f2810ab12c4476e7ca6b77d329a15009e221961ab3eaee4b8785bbb46dee7ae"
+      },
+      "after": {
+        "bytes": 7396,
+        "sha256": "d7811959e4f3168b4ba8c2778445e45b0b75fdd428353e8372e07d0b0d4c6351"
+      },
+      "hunks": [
+        {
+          "before": "  type $ListenerShape<__Args, __Return, __Arrays, __Listener = unknown[] extends __Args ? ((...args: any[]) => any) : ((...args: __Args extends unknown[] ? __Args : never) => __Return)> = { event: $ListenerEvent<__Args>; listener: __Listener; handler: unknown[] extends __Args ? ((...args: any[]) => any) : __Listener; looseHandler: unknown[] extends __Args ? unknown : __Listener; arrays: __Arrays };\n  type $ListenerContractOf<__PB, __FB, __K extends string | number | symbol, __Raw extends string | number | symbol, __Prop, __Static, __Inferred, __Loose> = $ListenerShape<$ListenerPayload<__Prop, __Static, $ListenerFallthroughArgs<__FB, __K, __Raw>, __Inferred, __Loose>, $ListenerReturn<__Prop, __PB, $ListenerFallthroughReturn<__FB, __K>, __K>, $ListenerArrays<__PB, __K>>;\n  export type $ListenerContract<__L, __PB, __EB, __FB, __K extends string | number | symbol, __Raw extends string | number | symbol, __Inferred, __Loose> = $ListenerContractOf<__PB, __FB, __K, __Raw, $ListenerPropArgs<__L, __PB, __K, __Raw>, $ListenerStaticArgs<__EB, __K>, __Inferred, __Loose>;\n",
+          "after": "  // An untyped listener whose key the resolved component's props lack has no contextual type, as in vue-tsc's props object literal.\n  type $ListenerOwner<__B, __K extends string | number | symbol> = __B extends [infer __P] ? [__P] extends [never] ? true : unknown extends __P ? true : __P extends unknown ? __K extends keyof __P ? true : false : never : false;\n  type $ListenerUntypedHandler<__A, __Prop, __L, __Loose, __PB, __K extends string | number | symbol> = unknown[] extends __A ? 0 extends 1 & __Prop[number & keyof __Prop] ? ((...args: any[]) => any) : [__L, __Loose] extends [false, false] ? [__PB] extends [[unknown]] ? true extends $ListenerOwner<__PB, __K> ? ((...args: any[]) => any) : unknown : ((...args: any[]) => any) : ((...args: any[]) => any) : never;\n  type $ListenerShape<__Args, __Return, __Arrays, __Untyped, __Listener = unknown[] extends __Args ? ((...args: any[]) => any) : ((...args: __Args extends unknown[] ? __Args : never) => __Return)> = { event: $ListenerEvent<__Args>; listener: __Listener; handler: unknown[] extends __Args ? __Untyped : __Listener; looseHandler: unknown[] extends __Args ? unknown : __Listener; arrays: __Arrays };\n  type $ListenerContractOf<__L, __PB, __FB, __K extends string | number | symbol, __Raw extends string | number | symbol, __Prop, __Static, __Inferred, __Loose> = $ListenerShape<$ListenerPayload<__Prop, __Static, $ListenerFallthroughArgs<__FB, __K, __Raw>, __Inferred, __Loose>, $ListenerReturn<__Prop, __PB, $ListenerFallthroughReturn<__FB, __K>, __K>, $ListenerArrays<__PB, __K>, $ListenerUntypedHandler<$ListenerPayload<__Prop, __Static, $ListenerFallthroughArgs<__FB, __K, __Raw>, __Inferred, __Loose>, __Prop, __L, __Loose, __PB, __K | __Raw>>;\n  export type $ListenerContract<__L, __PB, __EB, __FB, __K extends string | number | symbol, __Raw extends string | number | symbol, __Inferred, __Loose> = $ListenerContractOf<__L, __PB, __FB, __K, __Raw, $ListenerPropArgs<__L, __PB, __K, __Raw>, $ListenerStaticArgs<__EB, __K>, __Inferred, __Loose>;\n"
+        }
+      ]
+    },
+    {
       "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-slot-resolver.d.ts.txt",
       "before": {
         "bytes": 3941,
@@ -79,6 +96,55 @@
       ]
     },
     {
+      "path": "crates/vize_canon/src/virtual_ts/scope/component_events.rs",
+      "before": {
+        "bytes": 22953,
+        "sha256": "d69b697f7699c5234660f1e0647cff28d83acd101f9e7912dcc94294b8f489bf"
+      },
+      "after": {
+        "bytes": 22042,
+        "sha256": "4642a29e51e82c95498a2485cfe8f1cebedb934a29acf5abfac7cc17bde41682"
+      },
+      "hunks": [
+        {
+          "before": "use crate::virtual_ts::template_binding_access::TemplateBindingAccess;\nuse crate::virtual_ts::{expressions::ComponentPropSource, types::VizeMapping};\n",
+          "after": "use crate::virtual_ts::types::VizeMapping;\n"
+        },
+        {
+          "before": "",
+          "after": "mod event_type_context;\n"
+        },
+        {
+          "before": "",
+          "after": "mod listener_owner;\n"
+        },
+        {
+          "before": "",
+          "after": "pub(super) use event_type_context::ComponentEventTypeContext;\n"
+        },
+        {
+          "before": "",
+          "after": "pub(crate) use listener_owner::{\n    flush as flush_untyped_listeners, reset as reset_untyped_listeners,\n};\n"
+        },
+        {
+          "before": "use vize_carton::{CompactString, FxHashMap, FxHashSet, String, cstr};\nuse vize_croquis::{Croquis, EventHandlerScopeData, Scope};\n",
+          "after": "use vize_carton::{String, cstr};\n"
+        },
+        {
+          "before": "use crate::virtual_ts::helpers::{to_safe_identifier, to_safe_identifier_fragment};\nuse crate::virtual_ts::types::VirtualTsOptions;\nuse generic_inference::{\n",
+          "after": "use crate::virtual_ts::helpers::{to_safe_identifier, to_safe_identifier_fragment};\nuse generic_inference::{\n"
+        },
+        {
+          "before": "    pub(super) listener_type_expr: String,\n}\n\npub(super) struct ComponentEventTypeContext<'a, 'template> {\n    pub(super) summary: &'a Croquis,\n    pub(super) virtual_ts_options: &'a VirtualTsOptions,\n    pub(super) data: &'a EventHandlerScopeData,\n    pub(super) scope: &'a Scope,\n    pub(super) syntactic_type_only_imported_names: &'a FxHashSet<CompactString>,\n    pub(super) template_binding_access: &'a TemplateBindingAccess<'a>,\n    pub(super) template_ast: Option<&'a vize_relief::RootNode<'template>>,\n    pub(super) source_context: ComponentPropSource<'a>,\n    pub(super) legacy_vue2: bool,\n    pub(super) hoist_shared_preamble: bool,\n    pub(super) share_listener_relations: bool,\n    pub(super) needs_typed_handler_assignment: bool,\n    /// `fallthroughAttributes`: a listener the child neither declares nor\n    /// emits may still be typed from its root's forwarded props.\n    pub(super) fallthrough_listeners: bool,\n    /// An omitted Vue 3 option accepts only an immediate native-root payload.\n    pub(super) native_fallthrough_only: bool,\n    /// The `@vue-generic` binding this listener's component resolves through.\n    pub(super) explicit_generic: Option<&'a str>,\n    /// Logical guard that keeps listener contracts scoped to their authored\n    /// branch, even when the inference call needs its own physical wrapper.\n    pub(super) enclosing_vif_guard: Option<&'a str>,\n    /// Guard already wrapped around the emitted inference call. Only this may\n    /// be subtracted from the call's own `v-if` guard.\n    pub(super) inference_outer_vif_guard: Option<&'a str>,\n    pub(super) event_inference_usages: &'a EmitInferenceDeclarations,\n    pub(super) event_contracts: &'a std::cell::RefCell<FxHashMap<EventContractKey, u32>>,\n    pub(super) indent: &'a str,\n    /// A props-independent emit-props call checks its literal against `any`.\n    pub(super) gated_inference: bool,\n}\n",
+          "after": "    pub(super) listener_type_expr: String,\n}\n"
+        },
+        {
+          "before": "                cstr!(\"unknown[] extends {args_type} ? ((...args: any[]) => any) : {listener_type}\")\n",
+          "after": "                // Explicit `fallthroughAttributes` may type the listener from\n                // the root's forwarded props, so its key stays open.\n                let untyped = if contextual_props.is_some() {\n                    String::from(\"((...args: any[]) => any)\")\n                } else {\n                    let loose = inferred_emit_args\n                        .as_ref()\n                        .and_then(|inference| inference.contextless_listener.as_deref());\n                    listener_owner::untyped_handler(&listener_owner::Owner {\n                        args: args_type.as_str(),\n                        prop_args: prop_args.as_str(),\n                        library: library.as_str(),\n                        loose: loose.unwrap_or(\"false\"),\n                        props_box: props_box.as_str(),\n                        listener_key: listener_key.as_str(),\n                        raw_listener_key: raw_listener_key.as_str(),\n                    })\n                };\n                cstr!(\"unknown[] extends {args_type} ? {untyped} : {listener_type}\")\n"
+        }
+      ]
+    },
+    {
       "path": "npm/cli/virtual-ts-globals.d.ts",
       "before": {
         "bytes": 22194,
@@ -92,6 +158,43 @@
         {
           "before": "  type $FallthroughKeyWitness<F> = [{ [K in keyof F as string extends K ? never : K]?: unknown }];\n  // Declared fallthrough keys of a component no native HTML attribute covers;\n",
           "after": "  type $FallthroughKeyWitness<F> = [{ [K in keyof F as string extends K ? never : K]?: unknown }];\n  // Share the listener-name witness while preserving the event map's common\n  // keys for union components, before camel-casing their names.\n  type $ComponentListenerKeyMap<E> = keyof E extends infer __K\n    ? { [K in __K & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown }\n    : never;\n  // Declared fallthrough keys of a component no native HTML attribute covers;\n"
+        }
+      ]
+    },
+    {
+      "path": "npm/cli/virtual-ts-listeners.d.ts",
+      "before": {
+        "bytes": 7686,
+        "sha256": "3b7c607e4e610ee416dbb80bbbd1409ca90ab695d8be5ad61ce86993f43cde1e"
+      },
+      "after": {
+        "bytes": 8828,
+        "sha256": "b25cddf278048cf443d4a569f394d1b5c9b83a86796ab9b2b2138defb13c611d"
+      },
+      "hunks": [
+        {
+          "before": "",
+          "after": "// An untyped listener whose key the resolved component's props lack has no contextual type, as in vue-tsc's props object literal.\ntype $ListenerOwner<__B, __K extends string | number | symbol> = __B extends [infer __P]\n  ? [__P] extends [never]\n    ? true\n    : unknown extends __P\n      ? true\n      : __P extends unknown\n        ? __K extends keyof __P\n          ? true\n          : false\n        : never\n  : false;\ntype $ListenerUntypedHandler<\n  __A,\n  __Prop,\n  __L,\n  __Loose,\n  __PB,\n  __K extends string | number | symbol,\n> = unknown[] extends __A\n  ? 0 extends 1 & __Prop[number & keyof __Prop]\n    ? (...args: any[]) => any\n    : [__L, __Loose] extends [false, false]\n      ? [__PB] extends [[unknown]]\n        ? true extends $ListenerOwner<__PB, __K>\n          ? (...args: any[]) => any\n          : unknown\n        : (...args: any[]) => any\n      : (...args: any[]) => any\n  : never;\n"
+        },
+        {
+          "before": "",
+          "after": "  __Untyped,\n"
+        },
+        {
+          "before": "  handler: unknown[] extends __Args ? (...args: any[]) => any : __Listener;\n",
+          "after": "  handler: unknown[] extends __Args ? __Untyped : __Listener;\n"
+        },
+        {
+          "before": "type $ListenerContractOf<\n  __PB,\n",
+          "after": "type $ListenerContractOf<\n  __L,\n  __PB,\n"
+        },
+        {
+          "before": "  $ListenerArrays<__PB, __K>\n",
+          "after": "  $ListenerArrays<__PB, __K>,\n  $ListenerUntypedHandler<\n    $ListenerPayload<\n      __Prop,\n      __Static,\n      $ListenerFallthroughArgs<__FB, __K, __Raw>,\n      __Inferred,\n      __Loose\n    >,\n    __Prop,\n    __L,\n    __Loose,\n    __PB,\n    __K | __Raw\n  >\n"
+        },
+        {
+          "before": "> = $ListenerContractOf<\n  __PB,\n",
+          "after": "> = $ListenerContractOf<\n  __L,\n  __PB,\n"
         }
       ]
     },
@@ -184,8 +287,8 @@
         "sha256": "14b61453adc9bca9d38ebacfa505667660bed7ac25a243b17e5f908f2ea3f22e"
       },
       "after": {
-        "bytes": 62867,
-        "sha256": "23be926479ff63b9354355120aa27e9f579171b7ecd9c6913ba37140c93373dd"
+        "bytes": 63814,
+        "sha256": "483d3ffcc0c06446ae71bdbcbee426823deb538e3fc9dc95811b38b55537589b"
       },
       "hunks": [
         {
@@ -199,6 +302,10 @@
         {
           "before": "  export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : C extends (...args: any[]) => infer R ? \"__ctx\" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n",
           "after": "  export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : [C] extends [{ readonly __vizeComponentMarker: true }] ? S : C extends (...args: any[]) => infer R ? \"__ctx\" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n"
+        },
+        {
+          "before": "  type $ListenerShape<__Args, __Return, __Arrays, __Listener = unknown[] extends __Args ? ((...args: any[]) => any) : ((...args: __Args extends unknown[] ? __Args : never) => __Return)> = { event: $ListenerEvent<__Args>; listener: __Listener; handler: unknown[] extends __Args ? ((...args: any[]) => any) : __Listener; looseHandler: unknown[] extends __Args ? unknown : __Listener; arrays: __Arrays };\n  type $ListenerContractOf<__PB, __FB, __K extends string | number | symbol, __Raw extends string | number | symbol, __Prop, __Static, __Inferred, __Loose> = $ListenerShape<$ListenerPayload<__Prop, __Static, $ListenerFallthroughArgs<__FB, __K, __Raw>, __Inferred, __Loose>, $ListenerReturn<__Prop, __PB, $ListenerFallthroughReturn<__FB, __K>, __K>, $ListenerArrays<__PB, __K>>;\n  export type $ListenerContract<__L, __PB, __EB, __FB, __K extends string | number | symbol, __Raw extends string | number | symbol, __Inferred, __Loose> = $ListenerContractOf<__PB, __FB, __K, __Raw, $ListenerPropArgs<__L, __PB, __K, __Raw>, $ListenerStaticArgs<__EB, __K>, __Inferred, __Loose>;\n",
+          "after": "  // An untyped listener whose key the resolved component's props lack has no contextual type, as in vue-tsc's props object literal.\n  type $ListenerOwner<__B, __K extends string | number | symbol> = __B extends [infer __P] ? [__P] extends [never] ? true : unknown extends __P ? true : __P extends unknown ? __K extends keyof __P ? true : false : never : false;\n  type $ListenerUntypedHandler<__A, __Prop, __L, __Loose, __PB, __K extends string | number | symbol> = unknown[] extends __A ? 0 extends 1 & __Prop[number & keyof __Prop] ? ((...args: any[]) => any) : [__L, __Loose] extends [false, false] ? [__PB] extends [[unknown]] ? true extends $ListenerOwner<__PB, __K> ? ((...args: any[]) => any) : unknown : ((...args: any[]) => any) : ((...args: any[]) => any) : never;\n  type $ListenerShape<__Args, __Return, __Arrays, __Untyped, __Listener = unknown[] extends __Args ? ((...args: any[]) => any) : ((...args: __Args extends unknown[] ? __Args : never) => __Return)> = { event: $ListenerEvent<__Args>; listener: __Listener; handler: unknown[] extends __Args ? __Untyped : __Listener; looseHandler: unknown[] extends __Args ? unknown : __Listener; arrays: __Arrays };\n  type $ListenerContractOf<__L, __PB, __FB, __K extends string | number | symbol, __Raw extends string | number | symbol, __Prop, __Static, __Inferred, __Loose> = $ListenerShape<$ListenerPayload<__Prop, __Static, $ListenerFallthroughArgs<__FB, __K, __Raw>, __Inferred, __Loose>, $ListenerReturn<__Prop, __PB, $ListenerFallthroughReturn<__FB, __K>, __K>, $ListenerArrays<__PB, __K>, $ListenerUntypedHandler<$ListenerPayload<__Prop, __Static, $ListenerFallthroughArgs<__FB, __K, __Raw>, __Inferred, __Loose>, __Prop, __L, __Loose, __PB, __K | __Raw>>;\n  export type $ListenerContract<__L, __PB, __EB, __FB, __K extends string | number | symbol, __Raw extends string | number | symbol, __Inferred, __Loose> = $ListenerContractOf<__L, __PB, __FB, __K, __Raw, $ListenerPropArgs<__L, __PB, __K, __Raw>, $ListenerStaticArgs<__EB, __K>, __Inferred, __Loose>;\n"
         }
       ]
     },
@@ -209,8 +316,8 @@
         "sha256": "189ffa989175f6623e415a45a51b3fa0b6d45a937724db94988187f1bf6a42bb"
       },
       "after": {
-        "bytes": 62658,
-        "sha256": "e00ca282c3fc2348e28f3d6f8b6caa593bc0d1417331271e373068a2f5c29c58"
+        "bytes": 63605,
+        "sha256": "9337c2bb1d703f8600b5f1d56e861dedf53ede89b6ff41ae00a2fafeb2885e0d"
       },
       "hunks": [
         {
@@ -224,6 +331,10 @@
         {
           "before": "  export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : C extends (...args: any[]) => infer R ? \"__ctx\" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n",
           "after": "  export type $SlotHostSelector<C> = [$DirectSlotConstructor<C>] extends [never] ? <S>(instance: unknown, slots: S) => $HasSlotResolver<C> extends true ? S : [C] extends [{ readonly __vizeComponentMarker: true }] ? S : C extends (...args: any[]) => infer R ? \"__ctx\" extends keyof R ? S extends { __ctx?: infer X } ? NonNullable<X> extends { slots: infer Slots } ? Slots : any : any : S : S : <I extends { $slots: any }>(instance: I, slots: unknown) => I[\"$slots\"];\n"
+        },
+        {
+          "before": "  type $ListenerShape<__Args, __Return, __Arrays, __Listener = unknown[] extends __Args ? ((...args: any[]) => any) : ((...args: __Args extends unknown[] ? __Args : never) => __Return)> = { event: $ListenerEvent<__Args>; listener: __Listener; handler: unknown[] extends __Args ? ((...args: any[]) => any) : __Listener; looseHandler: unknown[] extends __Args ? unknown : __Listener; arrays: __Arrays };\n  type $ListenerContractOf<__PB, __FB, __K extends string | number | symbol, __Raw extends string | number | symbol, __Prop, __Static, __Inferred, __Loose> = $ListenerShape<$ListenerPayload<__Prop, __Static, $ListenerFallthroughArgs<__FB, __K, __Raw>, __Inferred, __Loose>, $ListenerReturn<__Prop, __PB, $ListenerFallthroughReturn<__FB, __K>, __K>, $ListenerArrays<__PB, __K>>;\n  export type $ListenerContract<__L, __PB, __EB, __FB, __K extends string | number | symbol, __Raw extends string | number | symbol, __Inferred, __Loose> = $ListenerContractOf<__PB, __FB, __K, __Raw, $ListenerPropArgs<__L, __PB, __K, __Raw>, $ListenerStaticArgs<__EB, __K>, __Inferred, __Loose>;\n",
+          "after": "  // An untyped listener whose key the resolved component's props lack has no contextual type, as in vue-tsc's props object literal.\n  type $ListenerOwner<__B, __K extends string | number | symbol> = __B extends [infer __P] ? [__P] extends [never] ? true : unknown extends __P ? true : __P extends unknown ? __K extends keyof __P ? true : false : never : false;\n  type $ListenerUntypedHandler<__A, __Prop, __L, __Loose, __PB, __K extends string | number | symbol> = unknown[] extends __A ? 0 extends 1 & __Prop[number & keyof __Prop] ? ((...args: any[]) => any) : [__L, __Loose] extends [false, false] ? [__PB] extends [[unknown]] ? true extends $ListenerOwner<__PB, __K> ? ((...args: any[]) => any) : unknown : ((...args: any[]) => any) : ((...args: any[]) => any) : never;\n  type $ListenerShape<__Args, __Return, __Arrays, __Untyped, __Listener = unknown[] extends __Args ? ((...args: any[]) => any) : ((...args: __Args extends unknown[] ? __Args : never) => __Return)> = { event: $ListenerEvent<__Args>; listener: __Listener; handler: unknown[] extends __Args ? __Untyped : __Listener; looseHandler: unknown[] extends __Args ? unknown : __Listener; arrays: __Arrays };\n  type $ListenerContractOf<__L, __PB, __FB, __K extends string | number | symbol, __Raw extends string | number | symbol, __Prop, __Static, __Inferred, __Loose> = $ListenerShape<$ListenerPayload<__Prop, __Static, $ListenerFallthroughArgs<__FB, __K, __Raw>, __Inferred, __Loose>, $ListenerReturn<__Prop, __PB, $ListenerFallthroughReturn<__FB, __K>, __K>, $ListenerArrays<__PB, __K>, $ListenerUntypedHandler<$ListenerPayload<__Prop, __Static, $ListenerFallthroughArgs<__FB, __K, __Raw>, __Inferred, __Loose>, __Prop, __L, __Loose, __PB, __K | __Raw>>;\n  export type $ListenerContract<__L, __PB, __EB, __FB, __K extends string | number | symbol, __Raw extends string | number | symbol, __Inferred, __Loose> = $ListenerContractOf<__L, __PB, __FB, __K, __Raw, $ListenerPropArgs<__L, __PB, __K, __Raw>, $ListenerStaticArgs<__EB, __K>, __Inferred, __Loose>;\n"
         }
       ]
     }

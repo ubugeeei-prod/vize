@@ -7,6 +7,55 @@
   },
   "files": [
     {
+      "path": "crates/vize_canon/src/virtual_ts/scope/component_events.rs",
+      "before": {
+        "bytes": 22953,
+        "sha256": "d69b697f7699c5234660f1e0647cff28d83acd101f9e7912dcc94294b8f489bf"
+      },
+      "after": {
+        "bytes": 22042,
+        "sha256": "4642a29e51e82c95498a2485cfe8f1cebedb934a29acf5abfac7cc17bde41682"
+      },
+      "hunks": [
+        {
+          "before": "use crate::virtual_ts::template_binding_access::TemplateBindingAccess;\nuse crate::virtual_ts::{expressions::ComponentPropSource, types::VizeMapping};\n",
+          "after": "use crate::virtual_ts::types::VizeMapping;\n"
+        },
+        {
+          "before": "",
+          "after": "mod event_type_context;\n"
+        },
+        {
+          "before": "",
+          "after": "mod listener_owner;\n"
+        },
+        {
+          "before": "",
+          "after": "pub(super) use event_type_context::ComponentEventTypeContext;\n"
+        },
+        {
+          "before": "",
+          "after": "pub(crate) use listener_owner::{\n    flush as flush_untyped_listeners, reset as reset_untyped_listeners,\n};\n"
+        },
+        {
+          "before": "use vize_carton::{CompactString, FxHashMap, FxHashSet, String, cstr};\nuse vize_croquis::{Croquis, EventHandlerScopeData, Scope};\n",
+          "after": "use vize_carton::{String, cstr};\n"
+        },
+        {
+          "before": "use crate::virtual_ts::helpers::{to_safe_identifier, to_safe_identifier_fragment};\nuse crate::virtual_ts::types::VirtualTsOptions;\nuse generic_inference::{\n",
+          "after": "use crate::virtual_ts::helpers::{to_safe_identifier, to_safe_identifier_fragment};\nuse generic_inference::{\n"
+        },
+        {
+          "before": "    pub(super) listener_type_expr: String,\n}\n\npub(super) struct ComponentEventTypeContext<'a, 'template> {\n    pub(super) summary: &'a Croquis,\n    pub(super) virtual_ts_options: &'a VirtualTsOptions,\n    pub(super) data: &'a EventHandlerScopeData,\n    pub(super) scope: &'a Scope,\n    pub(super) syntactic_type_only_imported_names: &'a FxHashSet<CompactString>,\n    pub(super) template_binding_access: &'a TemplateBindingAccess<'a>,\n    pub(super) template_ast: Option<&'a vize_relief::RootNode<'template>>,\n    pub(super) source_context: ComponentPropSource<'a>,\n    pub(super) legacy_vue2: bool,\n    pub(super) hoist_shared_preamble: bool,\n    pub(super) share_listener_relations: bool,\n    pub(super) needs_typed_handler_assignment: bool,\n    /// `fallthroughAttributes`: a listener the child neither declares nor\n    /// emits may still be typed from its root's forwarded props.\n    pub(super) fallthrough_listeners: bool,\n    /// An omitted Vue 3 option accepts only an immediate native-root payload.\n    pub(super) native_fallthrough_only: bool,\n    /// The `@vue-generic` binding this listener's component resolves through.\n    pub(super) explicit_generic: Option<&'a str>,\n    /// Logical guard that keeps listener contracts scoped to their authored\n    /// branch, even when the inference call needs its own physical wrapper.\n    pub(super) enclosing_vif_guard: Option<&'a str>,\n    /// Guard already wrapped around the emitted inference call. Only this may\n    /// be subtracted from the call's own `v-if` guard.\n    pub(super) inference_outer_vif_guard: Option<&'a str>,\n    pub(super) event_inference_usages: &'a EmitInferenceDeclarations,\n    pub(super) event_contracts: &'a std::cell::RefCell<FxHashMap<EventContractKey, u32>>,\n    pub(super) indent: &'a str,\n    /// A props-independent emit-props call checks its literal against `any`.\n    pub(super) gated_inference: bool,\n}\n",
+          "after": "    pub(super) listener_type_expr: String,\n}\n"
+        },
+        {
+          "before": "                cstr!(\"unknown[] extends {args_type} ? ((...args: any[]) => any) : {listener_type}\")\n",
+          "after": "                // Explicit `fallthroughAttributes` may type the listener from\n                // the root's forwarded props, so its key stays open.\n                let untyped = if contextual_props.is_some() {\n                    String::from(\"((...args: any[]) => any)\")\n                } else {\n                    let loose = inferred_emit_args\n                        .as_ref()\n                        .and_then(|inference| inference.contextless_listener.as_deref());\n                    listener_owner::untyped_handler(&listener_owner::Owner {\n                        args: args_type.as_str(),\n                        prop_args: prop_args.as_str(),\n                        library: library.as_str(),\n                        loose: loose.unwrap_or(\"false\"),\n                        props_box: props_box.as_str(),\n                        listener_key: listener_key.as_str(),\n                        raw_listener_key: raw_listener_key.as_str(),\n                    })\n                };\n                cstr!(\"unknown[] extends {args_type} ? {untyped} : {listener_type}\")\n"
+        }
+      ]
+    },
+    {
       "path": "crates/vize_canon/src/virtual_ts/scope/component_events/emit_props_gate.rs",
       "before": {
         "bytes": 10302,

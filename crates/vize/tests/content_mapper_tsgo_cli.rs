@@ -91,6 +91,7 @@ mod tsx_script_syntax;
 mod tsx_union_props_spread;
 mod type_only_import_use;
 mod typed_context_undefined;
+mod undeclared_component_listener;
 mod unicode_prop_bindings;
 mod unknown_options_10218;
 mod vfor_const_listener_narrowing_11973;

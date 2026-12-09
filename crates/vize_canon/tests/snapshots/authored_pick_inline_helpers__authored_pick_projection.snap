@@ -194,7 +194,7 @@ const handler = ref(named)
   type __loose_8__props_members = __loose_8__props extends infer __B ? __B extends [infer __P] ? [__P] : never : never;
   type __loose_8_pick_prop_arrays = __loose_8__props_members extends infer __B ? __B extends [infer __P] ? $IsAny<__P> extends true ? never : __P extends { onPick?: infer __H } ? Extract<NonNullable<__H>, readonly unknown[]> : never : never : never;
   type __loose_8_pick_listener = unknown[] extends __loose_8_pick_args ? ((...args: any[]) => any) : ((...args: __loose_8_pick_args) => __loose_8_pick_return);
-  type __loose_8_pick_handler = unknown[] extends __loose_8_pick_args ? ((...args: any[]) => any) : __loose_8_pick_listener;
+  type __loose_8_pick_handler = unknown[] extends __loose_8_pick_args ? __vize_listener_untyped<__loose_8_pick_args, __loose_8_pick_prop_args, __loose_8__library, __loose_8_pick_contextless_listener, __loose_8__props, "onPick"> : __loose_8_pick_listener;
   void ((...__vize_args: Parameters<__loose_8_pick_listener>) => {
     const __vize_event = (__vize_args as unknown[])[0] as __loose_8_pick_event; void __vize_event;
     const __vize_handler_8_31 = ({ __vize_listener: (handler) } satisfies { __vize_listener: __loose_8_pick_contextless_listener extends true ? unknown : (__loose_8_pick_handler | __loose_8_pick_prop_arrays | null | undefined) }).__vize_listener;
@@ -264,6 +264,8 @@ const handler = ref(named)
       void __vize_required_slots_0;
     },
   ];
+  type __vize_listener_owner<__B, __K extends string | number | symbol> = __B extends [infer __P] ? [__P] extends [never] ? true : unknown extends __P ? true : __P extends unknown ? __K extends keyof __P ? true : false : never : false;
+  type __vize_listener_untyped<__A, __Prop, __L, __Loose, __PB, __K extends string | number | symbol> = unknown[] extends __A ? 0 extends 1 & __Prop[number & keyof __Prop] ? ((...args: any[]) => any) : [__L, __Loose] extends [false, false] ? [__PB] extends [[unknown]] ? true extends __vize_listener_owner<__PB, __K> ? ((...args: any[]) => any) : unknown : ((...args: any[]) => any) : ((...args: any[]) => any) : never;
 
   // Mark used components as referenced
   void loose;

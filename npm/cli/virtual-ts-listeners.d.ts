@@ -92,21 +92,53 @@ type $ListenerArrays<__PB, __K extends string | number | symbol> = __PB extends 
       ? Extract<NonNullable<__H>, readonly unknown[]>
       : never
   : never;
+// An untyped listener whose key the resolved component's props lack has no contextual type, as in vue-tsc's props object literal.
+type $ListenerOwner<__B, __K extends string | number | symbol> = __B extends [infer __P]
+  ? [__P] extends [never]
+    ? true
+    : unknown extends __P
+      ? true
+      : __P extends unknown
+        ? __K extends keyof __P
+          ? true
+          : false
+        : never
+  : false;
+type $ListenerUntypedHandler<
+  __A,
+  __Prop,
+  __L,
+  __Loose,
+  __PB,
+  __K extends string | number | symbol,
+> = unknown[] extends __A
+  ? 0 extends 1 & __Prop[number & keyof __Prop]
+    ? (...args: any[]) => any
+    : [__L, __Loose] extends [false, false]
+      ? [__PB] extends [[unknown]]
+        ? true extends $ListenerOwner<__PB, __K>
+          ? (...args: any[]) => any
+          : unknown
+        : (...args: any[]) => any
+      : (...args: any[]) => any
+  : never;
 type $ListenerShape<
   __Args,
   __Return,
   __Arrays,
+  __Untyped,
   __Listener = unknown[] extends __Args
     ? (...args: any[]) => any
     : (...args: __Args extends unknown[] ? __Args : never) => __Return,
 > = {
   event: $ListenerEvent<__Args>;
   listener: __Listener;
-  handler: unknown[] extends __Args ? (...args: any[]) => any : __Listener;
+  handler: unknown[] extends __Args ? __Untyped : __Listener;
   looseHandler: unknown[] extends __Args ? unknown : __Listener;
   arrays: __Arrays;
 };
 type $ListenerContractOf<
+  __L,
   __PB,
   __FB,
   __K extends string | number | symbol,
@@ -124,7 +156,21 @@ type $ListenerContractOf<
     __Loose
   >,
   $ListenerReturn<__Prop, __PB, $ListenerFallthroughReturn<__FB, __K>, __K>,
-  $ListenerArrays<__PB, __K>
+  $ListenerArrays<__PB, __K>,
+  $ListenerUntypedHandler<
+    $ListenerPayload<
+      __Prop,
+      __Static,
+      $ListenerFallthroughArgs<__FB, __K, __Raw>,
+      __Inferred,
+      __Loose
+    >,
+    __Prop,
+    __L,
+    __Loose,
+    __PB,
+    __K | __Raw
+  >
 >;
 export type $ListenerContract<
   __L,
@@ -136,6 +182,7 @@ export type $ListenerContract<
   __Inferred,
   __Loose,
 > = $ListenerContractOf<
+  __L,
   __PB,
   __FB,
   __K,

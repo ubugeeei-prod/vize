@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use std::fs;
 
 const RECORD: &str = "tests/_fixtures/tooling/generic-constructor-bound-instance.json";
-const RECORD_SHA: &str = "08e280e82d280974e7602e1e26a625fd22735b579e7195d07c3ff297c07c7cb8";
+const RECORD_SHA: &str = "d6a71df7f1909d889b9ec04c184393e56632624befca5125b9568660c30ed658";
 
 fn record() -> Value {
     let bytes = fs::read(support::repository().join(RECORD)).unwrap();

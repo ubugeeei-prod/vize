@@ -1965,7 +1965,7 @@ function handleTest(value1: string, value2: number) {
 
     assert!(
         output.code.contains(
-            "type __Test_8_test_handler = unknown[] extends __Test_8_test_args ? ((...args: any[]) => any) : __Test_8_test_listener;"
+            "type __Test_8_test_handler = unknown[] extends __Test_8_test_args ? __vize_listener_untyped<__Test_8_test_args, __Test_8_test_prop_args, __Test_8__library, false, __Test_8__props, \"onTest\"> : __Test_8_test_listener;"
         ) && output.code.contains(
             "const __vize_handler_8_13: __Test_8_test_handler | __Test_8_test_prop_arrays | null | undefined = (handleTest);"
         ),

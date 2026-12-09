@@ -1,0 +1,26 @@
+<script setup lang="ts">
+import Child from './Child.vue';
+import NoAttrs from './NoAttrs.vue';
+import NoEmits from './NoEmits.vue';
+import Open from './Open.vue';
+
+const onValue = (value: number) => value;
+</script>
+
+<template>
+  <Child @foo="(e) => e" />
+  <Child @foo="function (e) { return e; }" />
+  <Child @foo="(a, b) => [a, b]" />
+  <Child @foo="(e: number) => e" />
+  <Child @foo="onValue" />
+  <Child @foo="console.log($event)" />
+  <Child @bar="(value) => value.toFixed()" />
+  <Child @none="() => 1" />
+  <Child @foo-bar="(count) => count.toFixed()" />
+  <Child @click="(e) => e.clientX" />
+  <NoAttrs @foo="(e) => e" />
+  <NoAttrs @click="(e) => e" />
+  <NoEmits @foo="(e) => e" />
+  <Open @foo="(e) => e" />
+  <div @click="(e) => e.clientX" />
+</template>

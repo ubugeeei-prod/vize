@@ -292,10 +292,21 @@ fn component_known_attributes_follow_the_fallthrough_root() {
     let mut inferred = attributes();
     inferred.push(payload());
     expect("strict-fallthrough", inferred.clone());
+    // An explicitly closed root types no listener either, so the unknown
+    // listener's callback parameter is implicitly `any`, as in vue-tsc.
+    let implicit_any = |file: &str| -> Diagnostic {
+        (
+            file.into(),
+            Some(7006),
+            "6:19:error Parameter 'event' implicitly has an 'any' type.".into(),
+        )
+    };
     let mut explicit_false = attributes();
     explicit_false.extend([
         listener("src/Listener.vue", emits),
+        implicit_any("src/Listener.vue"),
         listener("src/ListenerPayload.vue", emits),
+        implicit_any("src/ListenerPayload.vue"),
     ]);
     expect("strict-no-fallthrough", explicit_false);
     expect("strict-props-unchecked", vec![payload()]);
