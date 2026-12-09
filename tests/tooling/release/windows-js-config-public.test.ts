@@ -123,7 +123,17 @@ void test(
     const env = { ...process.env };
     // Package discovery must supply the engine; no machine-local override may rescue it.
     for (const key of Object.keys(env)) {
-      if (["TSRS_PATH", "CORSA_PATH", "TSGO_PATH", "NODE_PATH"].includes(key.toUpperCase()))
+      if (
+        [
+          "TSRS_PATH",
+          "TSRS_EXECUTABLE",
+          "CORSA_PATH",
+          "CORSA_EXECUTABLE",
+          "TSGO_PATH",
+          "TSGO_EXECUTABLE",
+          "NODE_PATH",
+        ].includes(key.toUpperCase())
+      )
         delete env[key];
     }
     for (const broken of [true, false, true]) {
@@ -145,7 +155,7 @@ void test(
       assert.deepEqual(JSON.parse(checked.stdout), {
         files: [
           {
-            file: "src/Counter.vue",
+            file: path.join("src", "Counter.vue"),
             diagnostics: broken
               ? ["error:2:7 [TS2322] Type 'string' is not assignable to type 'number'."]
               : [],
@@ -235,7 +245,7 @@ void test(
       assert.deepEqual(packet, reference);
     }
     assert.deepEqual(reference, [
-      { file: "src/App.vue", messages: [], errorCount: 0, warningCount: 0 },
+      { file: path.join("src", "App.vue"), messages: [], errorCount: 0, warningCount: 0 },
     ]);
   },
 );
