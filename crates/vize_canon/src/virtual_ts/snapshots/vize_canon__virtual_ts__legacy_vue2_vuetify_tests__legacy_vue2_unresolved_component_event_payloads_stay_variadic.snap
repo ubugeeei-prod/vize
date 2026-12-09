@@ -127,7 +127,7 @@ function submitHooks(hooks: { before?: () => void; after?: () => void }) {
   type __CalendarRange_9_range_change_args = unknown[] extends __CalendarRange_9_range_change_prop_args ? (unknown[] extends __CalendarRange_9_range_change_emit_args ? unknown[] : __CalendarRange_9_range_change_emit_args) : __CalendarRange_9_range_change_prop_args;
   type __CalendarRange_9_range_change_event = __CalendarRange_9_range_change_args extends infer __A extends unknown[] ? [__A] extends [[]] ? any : unknown[] extends __A ? any : $Vue2LooseEventArg<__A[0]> : never;
   type __CalendarRange_9_range_change_legacy_args = __CalendarRange_9_range_change_args extends [] ? any[] : unknown[] extends __CalendarRange_9_range_change_args ? any[] : $Vue2LooseEmitArgs<__CalendarRange_9_range_change_args>;
-  type __CalendarRange_9_range_change_listener = (...args: __CalendarRange_9_range_change_legacy_args) => unknown;
+  type __CalendarRange_9_range_change_listener = ((...args: __CalendarRange_9_range_change_legacy_args) => unknown) & unknown;
   void ((...__vize_args: Parameters<__CalendarRange_9_range_change_listener>) => {
     const __vize_event = (__vize_args as unknown[])[0] as __CalendarRange_9_range_change_event; void __vize_event;
     const __vize_handler_9_30: __CalendarRange_9_range_change_listener | null | undefined = (updateRange);
@@ -142,7 +142,7 @@ function submitHooks(hooks: { before?: () => void; after?: () => void }) {
   type __CalendarRange_10_submit_args = unknown[] extends __CalendarRange_10_submit_prop_args ? (unknown[] extends __CalendarRange_10_submit_emit_args ? unknown[] : __CalendarRange_10_submit_emit_args) : __CalendarRange_10_submit_prop_args;
   type __CalendarRange_10_submit_event = __CalendarRange_10_submit_args extends infer __A extends unknown[] ? [__A] extends [[]] ? any : unknown[] extends __A ? any : $Vue2LooseEventArg<__A[0]> : never;
   type __CalendarRange_10_submit_legacy_args = __CalendarRange_10_submit_args extends [] ? any[] : unknown[] extends __CalendarRange_10_submit_args ? any[] : $Vue2LooseEmitArgs<__CalendarRange_10_submit_args>;
-  type __CalendarRange_10_submit_listener = (...args: __CalendarRange_10_submit_legacy_args) => unknown;
+  type __CalendarRange_10_submit_listener = ((...args: __CalendarRange_10_submit_legacy_args) => unknown) & unknown;
   void ((...__vize_args: Parameters<__CalendarRange_10_submit_listener>) => {
     const __vize_event = (__vize_args as unknown[])[0] as __CalendarRange_10_submit_event; void __vize_event;
     const __vize_handler_10_52: __CalendarRange_10_submit_listener | null | undefined = (submitHooks);

@@ -11,10 +11,11 @@ use super::{TSGO_ENV, check_project, install_mapper_manifest, output_text, works
 const FIXTURE: &str = "tests/_fixtures/differential/typechecker/content-mapper-vue27-dialect";
 
 /// The files, positions and codes vue-tsc 3.3.14 reports for the broken
-/// components. vue-tsc names the listener type `(id: number) => void`.
+/// components. Both print the listener's own signature; vue-tsc's returns
+/// `void` where Vize's returns `unknown`.
 const BROKEN: [&str; 7] = [
     "src/App.vue(13,13): error TS2322: Type 'string' is not assignable to type 'number'.",
-    "src/App.vue(14,27): error TS2322: Type '(id: string) => string' is not assignable to type '__Setup_11_pick_listener'.",
+    "src/App.vue(14,27): error TS2322: Type '(id: string) => string' is not assignable to type '(id: number) => unknown'.",
     "src/App.vue(15,37): error TS2339: Property 'nope' does not exist on type 'string'.",
     "src/Child.vue(16,42): error TS2339: Property 'gone' does not exist on type 'string'.",
     "src/Setup.vue(6,30): error TS18048: 'props.size' is possibly 'undefined'.",
