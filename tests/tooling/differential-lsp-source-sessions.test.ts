@@ -23,6 +23,10 @@ import {
   MODEL_BINDING_UNIT_ID,
   MODEL_BINDING_UNIT_SESSION,
 } from "../differential/lsp-model-binding-source-unit.ts";
+import {
+  NESTED_POLICY_UNIT_ID,
+  NESTED_POLICY_UNIT_SESSION,
+} from "../differential/lsp-nested-tsconfig-policy.ts";
 import { FIRST_FILE_WORKSPACE_ID } from "../differential/lsp-first-file-workspace.ts";
 import { ADMITTED_LINKED_ID } from "../differential/lsp-admitted-linked-editing.ts";
 import { PENDING_VIRTUAL_ID } from "../differential/lsp-pending-virtual-source.ts";
@@ -132,6 +136,7 @@ test("unsupported transitions get no synthetic wire, reference match or native c
   assert.deepEqual(row.legacy, sourceSessionUnsupportedLegacy());
   const summary = validateLspReport(loaded, report, build);
   const unsupportedIds = [
+    NESTED_POLICY_UNIT_ID,
     MODEL_BINDING_UNIT_ID,
     ADMITTED_LINKED_ID,
     FIRST_FILE_WORKSPACE_ID,
@@ -154,6 +159,14 @@ test("unsupported transitions get no synthetic wire, reference match or native c
   assert.deepEqual(
     report.rows.find(({ id }) => id === MODEL_BINDING_UNIT_ID)?.legacy,
     sourceSessionUnsupportedLegacy(MODEL_BINDING_UNIT_SESSION),
+  );
+  const nestedPolicy = loaded.cases.find(({ id }) => id === NESTED_POLICY_UNIT_ID);
+  assert.ok(nestedPolicy);
+  assert.deepEqual(nestedPolicy.requests, []);
+  assert.throws(() => referenceObservation(nestedPolicy), /cannot use synthetic/);
+  assert.deepEqual(
+    report.rows.find(({ id }) => id === NESTED_POLICY_UNIT_ID)?.legacy,
+    sourceSessionUnsupportedLegacy(NESTED_POLICY_UNIT_SESSION),
   );
   assert.deepEqual(
     report.rows.filter(({ legacy }) => legacy.state === "unsupported").map(({ id }) => id),
