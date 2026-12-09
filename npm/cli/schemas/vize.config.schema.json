@@ -719,6 +719,22 @@
               "items": {
                 "type": "string"
               }
+            },
+            "attributes": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "directives": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^v-"
+              }
             }
           },
           "additionalProperties": false

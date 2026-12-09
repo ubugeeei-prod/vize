@@ -1,0 +1,100 @@
+{
+  "schema": "vize.patina.template-rule-options",
+  "version": 1,
+  "reference": "eslint-plugin-vue.original.json",
+  "cases": [
+    {
+      "id": "no-bare-strings-in-template/default",
+      "file": "Targets.vue.txt",
+      "rule": "vue/no-bare-strings-in-template",
+      "options": null
+    },
+    {
+      "id": "no-bare-strings-in-template/empty",
+      "file": "Targets.vue.txt",
+      "rule": "vue/no-bare-strings-in-template",
+      "options": {}
+    },
+    {
+      "id": "no-bare-strings-in-template/attributes-without-img-alt",
+      "file": "Targets.vue.txt",
+      "rule": "vue/no-bare-strings-in-template",
+      "options": {
+        "attributes": {
+          "/.+/": [
+            "title",
+            "aria-label"
+          ],
+          "input": [
+            "placeholder"
+          ]
+        }
+      }
+    },
+    {
+      "id": "no-bare-strings-in-template/attributes-empty",
+      "file": "Targets.vue.txt",
+      "rule": "vue/no-bare-strings-in-template",
+      "options": {
+        "attributes": {}
+      }
+    },
+    {
+      "id": "no-bare-strings-in-template/attributes-component-names",
+      "file": "Targets.vue.txt",
+      "rule": "vue/no-bare-strings-in-template",
+      "options": {
+        "attributes": {
+          "MyWidget": [
+            "caption"
+          ],
+          "/^section-/": [
+            "heading"
+          ]
+        }
+      }
+    },
+    {
+      "id": "no-bare-strings-in-template/directives-empty",
+      "file": "Targets.vue.txt",
+      "rule": "vue/no-bare-strings-in-template",
+      "options": {
+        "directives": []
+      }
+    },
+    {
+      "id": "no-bare-strings-in-template/directives-listed",
+      "file": "Targets.vue.txt",
+      "rule": "vue/no-bare-strings-in-template",
+      "options": {
+        "directives": [
+          "v-html",
+          "v-bind",
+          "v-if",
+          "v-else-if"
+        ]
+      }
+    },
+    {
+      "id": "no-bare-strings-in-template/allowlist-with-targets",
+      "file": "Targets.vue.txt",
+      "rule": "vue/no-bare-strings-in-template",
+      "options": {
+        "allowlist": [
+          "OK"
+        ],
+        "attributes": {
+          "button": [
+            "title"
+          ],
+          "img": [
+            "alt"
+          ]
+        },
+        "directives": [
+          "v-text"
+        ]
+      }
+    }
+  ]
+}

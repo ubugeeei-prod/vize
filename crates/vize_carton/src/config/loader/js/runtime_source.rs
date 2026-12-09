@@ -47,21 +47,29 @@ pub(in crate::config::loader) fn vite_tools_runtime() -> Result<vize_l0::String,
 }
 
 fn assemble(runtime: &str, tools: bool) -> Result<vize_l0::String, &'static str> {
+    assemble_with_registry(runtime, tools, REGISTRY)
+}
+
+fn assemble_with_registry(
+    runtime: &str,
+    tools: bool,
+    registry: &str,
+) -> Result<vize_l0::String, &'static str> {
     let mut source = vize_l0::String::with_capacity(VALIDATION.len() + runtime.len() + 1);
     for (_, module) in OWNED {
-        append_module(module, &OWNED, true, &mut source)?;
+        append_module(module, &OWNED, true, &mut source, registry)?;
         source.push('\n');
     }
     let mut body = vize_l0::String::with_capacity(runtime.len());
-    append_module(runtime, &OWNED, false, &mut body)?;
+    append_module(runtime, &OWNED, false, &mut body, registry)?;
     if body.contains(PLUGIN_HOST_IMPORT) {
         body = body
-            .replace(PLUGIN_HOST_IMPORT, &lazy_import(&PLUGIN_HOST)?)
+            .replace(PLUGIN_HOST_IMPORT, &lazy_import(&PLUGIN_HOST, registry)?)
             .into();
     }
     if body.contains(PLUGIN_TOOLS_IMPORT) {
         let replacement = if tools {
-            lazy_import(&PLUGIN_TOOLS)?
+            lazy_import(&PLUGIN_TOOLS, registry)?
         } else {
             TOOLS_UNAVAILABLE.into()
         };
@@ -73,10 +81,10 @@ fn assemble(runtime: &str, tools: bool) -> Result<vize_l0::String, &'static str>
 
 /// A dynamic import of one bundled module. The source travels as a JSON string
 /// literal and is URL-encoded only when the import actually runs.
-fn lazy_import(modules: &[(&str, &str)]) -> Result<vize_l0::String, &'static str> {
+fn lazy_import(modules: &[(&str, &str)], registry: &str) -> Result<vize_l0::String, &'static str> {
     let mut bundle = vize_l0::String::default();
     for (_, module) in modules {
-        append_module(module, modules, true, &mut bundle)?;
+        append_module(module, modules, true, &mut bundle, registry)?;
         bundle.push('\n');
     }
     let literal = serde_json::to_string(bundle.as_str())
@@ -95,6 +103,7 @@ fn append_module(
     owned: &[(&str, &str)],
     is_owned: bool,
     output: &mut vize_l0::String,
+    registry: &str,
 ) -> Result<(), &'static str> {
     let mut rest = module;
     while !rest.is_empty() {
@@ -130,7 +139,7 @@ fn append_module(
             output.push_str("const ");
             output.push_str(binding);
             output.push_str(" = ");
-            output.push_str(REGISTRY.trim_end());
+            output.push_str(registry.trim_end());
             output.push_str(";\n");
         } else if !owned.iter().any(|(name, _)| *name == specifier) {
             return Err("unowned relative import in the product runtime");
