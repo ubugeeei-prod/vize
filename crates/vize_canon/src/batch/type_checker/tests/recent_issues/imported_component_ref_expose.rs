@@ -49,6 +49,20 @@ fn check(case: &str, files: &[(&str, &str)]) -> Vec<ReportedDiagnostic> {
     diagnostics
 }
 
+/// `MkModalWindow` declares no `click` event, so under `strictTemplates` (the
+/// harness default) the `@click` listener in `MkImgPreviewDialog.vue` is an
+/// unknown event, which vue-tsc 3.3.14 reports at the same anchor. Both cases
+/// below share that file.
+fn unknown_click_listener() -> ReportedDiagnostic {
+    (
+        "src/MkImgPreviewDialog.vue".into(),
+        Some(2353),
+        "Object literal may only specify known properties, and '\"onClick\"' does not exist in type 'VNodeProps & AllowedComponentProps & ComponentCustomProps'.".into(),
+        13,
+        31,
+    )
+}
+
 fn shared_files() -> Vec<(&'static str, &'static str)> {
     vec![
         ("src/MkModalWindow.vue", MK_MODAL_WINDOW),
@@ -73,6 +87,7 @@ fn imported_component_refs_match_the_vue_tsc_public_surface() {
     assert_eq!(
         check("issue-4150-imported-component-ref-expose", &files),
         vec![
+            unknown_click_listener(),
             (
                 "src/NegativeControls.vue".into(),
                 Some(2322),
@@ -138,8 +153,8 @@ fn repairing_the_member_names_clears_every_diagnostic() {
 
     assert_eq!(
         check("issue-4150-imported-component-ref-expose-repaired", &files),
-        vec![],
-        "the repaired sources are clean under vue-tsc, so they must be clean here"
+        vec![unknown_click_listener()],
+        "the repaired sources report only the unknown listener vue-tsc also reports"
     );
 }
 

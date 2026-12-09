@@ -7,10 +7,10 @@ use vize_croquis::{Analyzer, AnalyzerOptions};
 #[test]
 fn listener_key_helper_is_declared_only_for_checked_event_names() {
     for (template, check_unknown_events, expected) in [
-        (r#"<Child @click="() => {}" />"#, false, (0, 0)),
-        (r#"<Child @click="() => {}" />"#, true, (1, 1)),
-        (r#"<Child @vue:mounted="() => {}" />"#, true, (0, 0)),
-        (r#"<Child @[name]="() => {}" />"#, true, (0, 0)),
+        (r#"<Child @click="() => {}" />"#, false, (0, 0, 0)),
+        (r#"<Child @click="() => {}" />"#, true, (1, 1, 1)),
+        (r#"<Child @vue:mounted="() => {}" />"#, true, (0, 0, 0)),
+        (r#"<Child @[name]="() => {}" />"#, true, (0, 0, 0)),
     ] {
         let script = "import Child from './Child.vue'; const name = 'click';";
         let allocator = vize_carton::Allocator::new();
@@ -39,7 +39,9 @@ fn listener_key_helper_is_declared_only_for_checked_event_names() {
         assert_eq!(
             (
                 code.matches("type $ComponentListenerKeys<").count(),
-                code.matches("($ComponentListenerKeys<typeof").count(),
+                code.matches("type $CheckedListenerKeys<").count(),
+                code.matches(": $CheckedListenerKeys<$ComponentListenerKeys<typeof")
+                    .count(),
             ),
             expected,
             "{template}, checkUnknownEvents={check_unknown_events}",

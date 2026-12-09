@@ -2,7 +2,9 @@
 
 use vize_croquis::croquis::ComponentUsage;
 
+use super::super::component_event_navigation::append_checked_listener_keys;
 use super::super::component_ref_props::append_ref_callback_helper;
+use super::super::context::ComponentPropsContext;
 use super::is_inline_callback_prop;
 use crate::virtual_ts::helpers::is_component_aria_prop_name;
 
@@ -74,40 +76,43 @@ fn append_vue_public_component_attrs(ts: &mut crate::virtual_ts::TextBuf) {
     );
 }
 
+/// Whether some usage checks its listener names against the event surface.
+fn checks_listener_keys(usages: &[(usize, &ComponentUsage)], check_unknown_events: bool) -> bool {
+    check_unknown_events
+        && usages.iter().any(|(_, usage)| {
+            super::super::component_event_navigation::has_event_name_checks(usage)
+        })
+}
+
 /// The shared type helpers every per-usage prop check resolves through, emitted
 /// once per template scope that has at least one checkable component usage.
 /// Keep this set small; the child's own props type carries the contract.
 pub(in crate::virtual_ts::scope) fn append_prop_check_helpers(
     ts: &mut crate::virtual_ts::TextBuf,
     usages: &[(usize, &ComponentUsage)],
-    check_unknown_props: bool,
-    check_unknown_events: bool,
-    check_unknown_fallthrough_props: bool,
-    strict_component_attrs: bool,
-    (typed_fallthrough_values, hoist_shared_preamble): (bool, bool),
+    ctx: &ComponentPropsContext<'_, '_>,
 ) {
-    if !crate::virtual_ts::generated_names::rewrites_lib_text() {
+    let write = |ts: &mut crate::virtual_ts::TextBuf| {
         append_prop_check_helpers_text(
             ts,
             usages,
-            check_unknown_props,
-            check_unknown_events,
-            check_unknown_fallthrough_props,
-            strict_component_attrs,
-            (typed_fallthrough_values, hoist_shared_preamble),
+            ctx.check_unknown_props,
+            ctx.check_unknown_events,
+            ctx.check_unknown_fallthrough_props,
+            ctx.strict_component_attrs,
+            (
+                ctx.typed_fallthrough_values,
+                ctx.hoist_shared_preamble,
+                ctx.fallthrough_listener_events,
+            ),
         );
+    };
+    if !crate::virtual_ts::generated_names::rewrites_lib_text() {
+        write(ts);
         return;
     }
     let mut helpers = crate::virtual_ts::TextBuf::default();
-    append_prop_check_helpers_text(
-        &mut helpers,
-        usages,
-        check_unknown_props,
-        check_unknown_events,
-        check_unknown_fallthrough_props,
-        strict_component_attrs,
-        (typed_fallthrough_values, hoist_shared_preamble),
-    );
+    write(&mut helpers);
     crate::virtual_ts::generated_names::push_lib_text(ts, &helpers);
 }
 
@@ -118,7 +123,11 @@ fn append_prop_check_helpers_text(
     check_unknown_events: bool,
     check_unknown_fallthrough_props: bool,
     strict_component_attrs: bool,
-    (typed_fallthrough_values, hoist_shared_preamble): (bool, bool),
+    (typed_fallthrough_values, hoist_shared_preamble, fallthrough_listener_events): (
+        bool,
+        bool,
+        bool,
+    ),
 ) {
     let needs_aria_prop_value = usages.iter().any(|(_, usage)| {
         usage
@@ -161,6 +170,9 @@ fn append_prop_check_helpers_text(
         ts.push_str(
             "  type $ComponentNavigationProps<P> = $IsAny<P> extends true ? Record<string, unknown> : unknown extends P ? {} : P;\n",
         );
+        if checks_listener_keys(usages, check_unknown_events) {
+            append_checked_listener_keys(ts, true, fallthrough_listener_events);
+        }
         append_ref_callback_helper(ts, usages, true);
         return;
     }
@@ -299,14 +311,11 @@ fn append_prop_check_helpers_text(
             "  type $ComponentEvents<C> = C extends { __vizeRawEmits?: infer __R; __vizeEventMap?: infer __E } ? [keyof NonNullable<__R>] extends [never] ? NonNullable<__E> : NonNullable<__R> & $KebabEventAliases<NonNullable<__R>> : { [K in keyof (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {}) & string as $EventName<K>]: (C extends { new (...args: any[]): { $props: infer __P } } ? __P : C extends (props: infer __P, ...args: any[]) => any ? __P : {})[K] };\n",
         );
     }
-    if check_unknown_events
-        && usages.iter().any(|(_, usage)| {
-            super::super::component_event_navigation::has_event_name_checks(usage)
-        })
-    {
+    if checks_listener_keys(usages, check_unknown_events) {
         ts.push_str(
             "  type $ComponentListenerKeys<C> = keyof $ComponentEvents<C> extends infer __K ? { [K in __K & string as `on${Capitalize<$ComponentAttrCamel<K>>}`]?: unknown } : never;\n",
         );
+        append_checked_listener_keys(ts, false, fallthrough_listener_events);
     }
     // A generic SFC compiled by vue-tsc (a library such as reka-ui) is a
     // function returning `VNode & { __ctx?: ... }`. Extracting its props

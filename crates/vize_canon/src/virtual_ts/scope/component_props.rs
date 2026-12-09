@@ -85,15 +85,7 @@ pub(super) fn generate_component_props(
     if !original_usages.is_empty() {
         // Generic children expose `__vizeCheck<T>(props)`; fallback contextual
         // typing is limited to inline function props to avoid duplicate errors.
-        append_prop_check_helpers(
-            ts,
-            original_usages,
-            ctx.check_unknown_props,
-            ctx.check_unknown_events,
-            ctx.check_unknown_fallthrough_props,
-            ctx.strict_component_attrs,
-            (ctx.typed_fallthrough_values, ctx.hoist_shared_preamble),
-        );
+        append_prop_check_helpers(ts, original_usages, ctx);
         append_component_slot_check_helpers(
             ts,
             ctx.experimental_strict_slot_children,
