@@ -35,7 +35,7 @@ const semanticObligations = [
   {
     id: "vue-lines",
     requirement: "Vue 2.7 host and current Vue 3 SFC diagnostics remain exact.",
-    issues: [13018],
+    issues: [13018, 14150],
     evidenceCandidates: [
       ".github/workflows/04-content-mapper-conformance.yml",
       "crates/vize/tests/check_vue2_vuetify_props_cli.rs",
@@ -181,7 +181,7 @@ const diagnosticObligations = [
     id: "authored-packets-and-spans",
     requirement:
       "Codes, categories, messages, files, authored spans, ordering and exit status are exact.",
-    issues: [11655, 13018],
+    issues: [11655, 13018, 14150],
     evidenceCandidates: [
       "tests/tooling/content-mapper-replay.test.ts",
       "crates/vize/tests/content_mapper_tsgo_cli/unicode_prop_bindings.rs",
@@ -191,7 +191,7 @@ const diagnosticObligations = [
     id: "related-information",
     requirement:
       "Related information retains its authored file and range without generated leakage.",
-    issues: [13018],
+    issues: [13018, 14150],
     evidenceCandidates: [
       ".github/workflows/04-content-mapper-conformance.yml",
       "tests/tooling/content-mapper-admission-hosts.test.ts",

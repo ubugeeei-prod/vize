@@ -69,10 +69,33 @@ const CONFORMANCE = {
   digest: "sha256:435f1926d79ce037ce62b15cec5c35c110e24bbce63643e21ef6066d5aec37d4",
 } as const;
 
+/** A later main commit whose scheduled conformance run is green. */
+const LATER_CANDIDATE = "e0489ebde616c1fc13ef11834c9c6424f6cbb42b";
+const LATER_CONFORMANCE = {
+  workflow: ".github/workflows/04-content-mapper-conformance.yml",
+  runId: 48096654977,
+  runAttempt: 1,
+  job: "exact-tsgo-project",
+  artifact: "content-mapper-owner-48096654977-1",
+  digest: "sha256:6c25d3d8d1e08db8670e296dd7eccbc7ade505902906fed7e4da75b0f5eb8154",
+} as const;
+
 /** Cases run through the exact pinned tsgo Content Mapper host. */
 function host(...cases: string[]): ContentMapperV1Receipt {
+  return hostRun(CONFORMANCE, cases);
+}
+
+/** Cases run through the exact pinned tsgo host at the later candidate. */
+function laterHost(...cases: string[]): ContentMapperV1Receipt {
+  return hostRun(LATER_CONFORMANCE, cases);
+}
+
+function hostRun(
+  run: typeof CONFORMANCE | typeof LATER_CONFORMANCE,
+  cases: string[],
+): ContentMapperV1Receipt {
   return {
-    ...CONFORMANCE,
+    ...run,
     steps: ["Run standard project and declaration conformance"],
     cases: [],
     log: {
@@ -323,6 +346,60 @@ export const CONTENT_MAPPER_V1_BINDINGS: readonly ContentMapperV1Binding[] = [
           cases: ["Bun preserves negotiated content mapper capability arguments"],
         },
       },
+    ],
+  },
+  {
+    // Each test checks a broken, a malformed and a repaired project with LF
+    // and CRLF sources; the unmapped project is the boundary.
+    obligations: ["aliases"],
+    candidateSource: LATER_CANDIDATE,
+    receipts: [
+      laterHost(
+        `${CLI}project_contracts::aliases::path_import_and_template_aliases_resolve_through_the_project`,
+      ),
+    ],
+  },
+  {
+    // `strictCssModules` on and off is the boundary; an unterminated module
+    // block is the malformed edit.
+    obligations: ["css-modules"],
+    candidateSource: LATER_CANDIDATE,
+    receipts: [
+      laterHost(
+        `${CLI}project_contracts::css_modules::css_module_names_and_classes_keep_their_authored_contract`,
+      ),
+    ],
+  },
+  {
+    // `checkJs` off is the boundary. Unclosed JSX elements and fragments are
+    // reported as the same text in a plain module reports them.
+    obligations: ["vue-sfc-jsx-tsx"],
+    candidateSource: LATER_CANDIDATE,
+    receipts: [
+      laterHost(
+        `${CLI}project_contracts::jsx_scripts::jsx_and_tsx_scripts_keep_script_and_template_diagnostics`,
+        `${CLI}script_syntax_isolation::script_syntax_errors_equal_the_same_text_in_a_module`,
+        `${CLI}tsx_script_syntax::standard_tsgo_checks_ts_only_generic_arrows_and_assertions`,
+        `${CLI}tsx_required_spread_keys::standard_tsgo_checks_required_props_through_spread_and_kebab_keys`,
+        `${CLI}tsx_inline_union_spread::standard_tsgo_checks_inline_union_spreads_member_by_member`,
+      ),
+    ],
+  },
+  {
+    // A script that does not parse is reported at its authored positions and
+    // nowhere in generated code; a compile error and type errors are reported
+    // together; unmapped scaffolding is the only thing a directive table hides.
+    obligations: ["generated-file-filtering"],
+    candidateSource: LATER_CANDIDATE,
+    receipts: [
+      laterHost(
+        `${CLI}script_syntax_isolation::script_syntax_errors_equal_the_same_text_in_a_module`,
+        `${CLI}script_syntax_isolation::two_scripts_that_do_not_parse_are_both_reported`,
+        `${CLI}semantic_compile_errors_12522::a_compile_error_reports_beside_every_type_error_of_the_project`,
+        `${CLI}sfc_failure_isolation::a_failing_sfc_never_hides_an_unrelated_project_diagnostic`,
+        `${CLI}sfc_failure_isolation::an_sfc_script_syntax_error_hides_only_what_a_module_syntax_error_hides`,
+        `${CLI}directive_tables::directive_tables_keep_files_checked_and_hide_only_unmapped_scaffolding`,
+      ),
     ],
   },
 ];

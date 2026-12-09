@@ -24687,7 +24687,7 @@
       {
         "id": "vue-lines",
         "requirement": "Vue 2.7 host and current Vue 3 SFC diagnostics remain exact.",
-        "issues": [13018],
+        "issues": [13018, 14150],
         "evidenceCandidates": [
           ".github/workflows/04-content-mapper-conformance.yml",
           "crates/vize/tests/check_vue2_vuetify_props_cli.rs"
@@ -24999,10 +24999,36 @@
         "issues": [13018],
         "evidenceCandidates": ["tests/tooling/canon-css-module-contracts.test.ts"],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "e0489ebde616c1fc13ef11834c9c6424f6cbb42b",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 48096654977,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 48096654977,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-48096654977-1",
+            "digest": "sha256:6c25d3d8d1e08db8670e296dd7eccbc7ade505902906fed7e4da75b0f5eb8154",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_cli::project_contracts::css_modules::css_module_names_and_classes_keep_their_authored_contract"
+              ]
+            }
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "native-elements-events",
@@ -25056,10 +25082,36 @@
           "crates/vize/tests/check_default_imports_cli/aliased_diagnostics.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "e0489ebde616c1fc13ef11834c9c6424f6cbb42b",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 48096654977,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 48096654977,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-48096654977-1",
+            "digest": "sha256:6c25d3d8d1e08db8670e296dd7eccbc7ade505902906fed7e4da75b0f5eb8154",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_cli::project_contracts::aliases::path_import_and_template_aliases_resolve_through_the_project"
+              ]
+            }
+          }
+        ],
+        "qualification": "bound"
       },
       {
         "id": "package-exports",
@@ -25254,10 +25306,40 @@
         "issues": [13018],
         "evidenceCandidates": ["crates/vize/tests/content_mapper_tsgo_cli/tsx_script_syntax.rs"],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "e0489ebde616c1fc13ef11834c9c6424f6cbb42b",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 48096654977,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 48096654977,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-48096654977-1",
+            "digest": "sha256:6c25d3d8d1e08db8670e296dd7eccbc7ade505902906fed7e4da75b0f5eb8154",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_cli::project_contracts::jsx_scripts::jsx_and_tsx_scripts_keep_script_and_template_diagnostics",
+                "content_mapper_tsgo_cli::script_syntax_isolation::script_syntax_errors_equal_the_same_text_in_a_module",
+                "content_mapper_tsgo_cli::tsx_script_syntax::standard_tsgo_checks_ts_only_generic_arrows_and_assertions",
+                "content_mapper_tsgo_cli::tsx_required_spread_keys::standard_tsgo_checks_required_props_through_spread_and_kebab_keys",
+                "content_mapper_tsgo_cli::tsx_inline_union_spread::standard_tsgo_checks_inline_union_spreads_member_by_member"
+              ]
+            }
+          }
+        ],
+        "qualification": "bound"
       }
     ],
     "protocolFeatures": [
@@ -25986,7 +26068,7 @@
       {
         "id": "authored-packets-and-spans",
         "requirement": "Codes, categories, messages, files, authored spans, ordering and exit status are exact.",
-        "issues": [11655, 13018],
+        "issues": [11655, 13018, 14150],
         "evidenceCandidates": [
           "tests/tooling/content-mapper-replay.test.ts",
           "crates/vize/tests/content_mapper_tsgo_cli/unicode_prop_bindings.rs"
@@ -26000,7 +26082,7 @@
       {
         "id": "related-information",
         "requirement": "Related information retains its authored file and range without generated leakage.",
-        "issues": [13018],
+        "issues": [13018, 14150],
         "evidenceCandidates": [
           ".github/workflows/04-content-mapper-conformance.yml",
           "tests/tooling/content-mapper-admission-hosts.test.ts"
@@ -26034,10 +26116,41 @@
           "crates/vize/tests/content_mapper_tsgo_cli/semantic_compile_errors_12522.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
-        "candidateSource": null,
-        "candidateRuns": [],
-        "receipts": [],
-        "qualification": "unbound"
+        "candidateSource": "e0489ebde616c1fc13ef11834c9c6424f6cbb42b",
+        "candidateRuns": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 48096654977,
+            "runAttempt": 1
+          }
+        ],
+        "receipts": [
+          {
+            "workflow": ".github/workflows/04-content-mapper-conformance.yml",
+            "runId": 48096654977,
+            "runAttempt": 1,
+            "job": "exact-tsgo-project",
+            "artifact": "content-mapper-owner-48096654977-1",
+            "digest": "sha256:6c25d3d8d1e08db8670e296dd7eccbc7ade505902906fed7e4da75b0f5eb8154",
+            "steps": ["Run standard project and declaration conformance"],
+            "cases": [],
+            "log": {
+              "command": "run-standard-project-and-declaration-conformance.sh",
+              "environment": {
+                "VIZE_TEST_CONTENT_MAPPER_TSGO": "/home/runner/_work/_temp/tsgo"
+              },
+              "cases": [
+                "content_mapper_tsgo_cli::script_syntax_isolation::script_syntax_errors_equal_the_same_text_in_a_module",
+                "content_mapper_tsgo_cli::script_syntax_isolation::two_scripts_that_do_not_parse_are_both_reported",
+                "content_mapper_tsgo_cli::semantic_compile_errors_12522::a_compile_error_reports_beside_every_type_error_of_the_project",
+                "content_mapper_tsgo_cli::sfc_failure_isolation::a_failing_sfc_never_hides_an_unrelated_project_diagnostic",
+                "content_mapper_tsgo_cli::sfc_failure_isolation::an_sfc_script_syntax_error_hides_only_what_a_module_syntax_error_hides",
+                "content_mapper_tsgo_cli::directive_tables::directive_tables_keep_files_checked_and_hide_only_unmapped_scaffolding"
+              ]
+            }
+          }
+        ],
+        "qualification": "bound"
       }
     ],
     "lifecycle": [
@@ -26220,8 +26333,8 @@
       "lifecycle": 1,
       "performance": 1,
       "runtimeAndCorpus": 2,
-      "unbound": 12,
-      "bound": 32,
+      "unbound": 8,
+      "bound": 36,
       "complete": 0
     }
   },
