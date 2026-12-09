@@ -155,7 +155,7 @@ void test(
       assert.deepEqual(JSON.parse(checked.stdout), {
         files: [
           {
-            file: path.join("src", "Counter.vue"),
+            file: filename,
             diagnostics: broken
               ? ["error:2:7 [TS2322] Type 'string' is not assignable to type 'number'."]
               : [],
@@ -245,7 +245,7 @@ void test(
       assert.deepEqual(packet, reference);
     }
     assert.deepEqual(reference, [
-      { file: path.join("src", "App.vue"), messages: [], errorCount: 0, warningCount: 0 },
+      { file: "src/App.vue", messages: [], errorCount: 0, warningCount: 0 },
     ]);
   },
 );
