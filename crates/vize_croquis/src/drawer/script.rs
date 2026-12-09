@@ -121,6 +121,12 @@ impl Drawer {
     /// This is the parse-free equivalent of [`Self::draw_script_setup_with_generic`]
     /// for callers that already parsed the source with a dialect Croquis should
     /// not reparse, such as JSX/TSX.
+    ///
+    /// When initializer facts are requested, the caller must have checked that
+    /// the original parser result neither panicked nor reported diagnostics.
+    /// A bare `Program` carries no parser admission information. For recovered
+    /// or potentially malformed input, use [`Self::draw_script_setup_parsed`],
+    /// which retains that information and refuses initializer facts on errors.
     pub fn draw_script_setup_program(
         &mut self,
         program: &Program<'_>,

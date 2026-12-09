@@ -140,4 +140,34 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn errored_parser_results_never_expose_initializer_facts_on_either_admitted_route() {
+        let source = "const tab = useQueryRef('tab'); const broken = ;";
+        let allocator = oxc_allocator::Allocator::default();
+        let parsed =
+            oxc_parser::Parser::new(&allocator, source, oxc_span::SourceType::ts()).parse();
+        assert!(!parsed.diagnostics.is_empty());
+        for caller_parsed in [false, true] {
+            let mut drawer =
+                Drawer::with_options(crate::DrawerOptions::full()).with_binding_initializers();
+            if caller_parsed {
+                drawer.draw_script_setup_parsed(source, None, &parsed);
+            } else {
+                drawer.draw_script_setup(source);
+            }
+            let croquis = drawer.finish();
+            let mut facts = CroquisFacts::new(&croquis);
+            assert_eq!(
+                facts
+                    .prepare::<Reader>()
+                    .get::<BindingInitializers>()
+                    .unwrap()
+                    .iter()
+                    .map(|(name, fact)| (name.clone(), fact.clone()))
+                    .collect::<Vec<_>>(),
+                Vec::new()
+            );
+        }
+    }
 }
