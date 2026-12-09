@@ -161,3 +161,81 @@ void test(
     }
   },
 );
+
+void test(
+  "published Vize retains a nested project's own Vite+ when NODE_PATH includes it",
+  { skip: process.platform !== "win32" },
+  (t) => {
+    assert.match(publicVersion ?? "", /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u);
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-windows-node-path-14646-"));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const child = path.join(root, "child");
+    fs.mkdirSync(child);
+    for (const [cwd, name, version] of [
+      [root, "parent", "1.9.0"],
+      [child, "child", "1.10.0"],
+    ]) {
+      assert.ok(cwd && name && version);
+      fs.writeFileSync(
+        path.join(cwd, "package.json"),
+        JSON.stringify({
+          name,
+          private: true,
+          type: "module",
+          devDependencies: {
+            "vite-plus": version,
+            ...(cwd === child ? { vize: publicVersion } : {}),
+          },
+        }) + "\n",
+      );
+      const install = spawnSync("npm install --no-audit --no-fund", {
+        cwd,
+        encoding: "utf8",
+        shell: true,
+        timeout: 120_000,
+      });
+      assert.equal(install.error, undefined);
+      assert.equal(install.signal, null);
+      assert.equal(install.status, 0, install.stdout + install.stderr);
+      assert.equal(
+        JSON.parse(fs.readFileSync(path.join(cwd, "node_modules/vite-plus/package.json"), "utf8"))
+          .version,
+        version,
+      );
+    }
+    assert.equal(
+      JSON.parse(fs.readFileSync(path.join(child, "node_modules/vize/package.json"), "utf8"))
+        .version,
+      publicVersion,
+    );
+    fs.writeFileSync(path.join(child, "vite.config.ts"), "export default {};\n");
+    fs.mkdirSync(path.join(child, "src"));
+    fs.writeFileSync(path.join(child, "src/App.vue"), "<template><div /></template>\n");
+    const env = { ...process.env };
+    for (const key of Object.keys(env)) if (key.toUpperCase() === "NODE_PATH") delete env[key];
+    const modulePath = path.join(child, "node_modules");
+    let reference: unknown;
+    for (const nodePath of [undefined, modulePath, modulePath.replaceAll("\\", "/")]) {
+      const checked = spawnSync(
+        process.execPath,
+        [path.join(child, "node_modules/vize/bin/vize"), "lint", "-f", "json", "src/App.vue"],
+        {
+          cwd: child,
+          env: { ...env, ...(nodePath === undefined ? {} : { NODE_PATH: nodePath }) },
+          encoding: "utf8",
+          timeout: 60_000,
+        },
+      );
+      assert.equal(checked.error, undefined);
+      assert.equal(checked.signal, null);
+      assert.equal(checked.status, 0, checked.stdout + checked.stderr);
+      assert.equal(checked.stderr, "");
+      const packet: unknown = JSON.parse(checked.stdout);
+      if (nodePath === undefined) reference = packet;
+      assert.deepEqual(packet, reference);
+    }
+    assert.deepEqual(reference, [
+      { file: "src/App.vue", messages: [], errorCount: 0, warningCount: 0 },
+    ]);
+  },
+);
