@@ -205,3 +205,26 @@ fn a_nearer_install_that_appears_is_seen_once_the_known_installs_expire() {
     assert!(!opened.admits_at(&file, expired));
     assert!(!scope().admits_at(&file, start));
 }
+
+#[test]
+fn sdk_without_its_vue_peer_reports_the_installation_problem_and_recovers() {
+    let sdk = InstalledSdk::new();
+    let shared_vue = sdk._directory.path().join("node_modules/vue");
+    let project_vue = sdk.config.parent().unwrap().join("node_modules/vue");
+    std::fs::create_dir_all(project_vue.parent().unwrap()).unwrap();
+    std::fs::rename(&shared_vue, &project_vue).unwrap();
+
+    let opened = sdk.open_result();
+    let diagnostics = opened["optionDiagnostics"].as_array().unwrap();
+    assert_eq!(diagnostics.len(), 1);
+    assert_eq!(diagnostics[0]["code"], 4);
+    assert_eq!(diagnostics[0]["path"], json!([]));
+    let message = diagnostics[0]["messageText"].as_str().unwrap();
+    assert!(message.starts_with("Cannot resolve vue from the installed Vize SDK at "));
+    assert!(message.contains(sdk.package.to_string_lossy().as_ref()));
+    assert!(message.contains("Install vue alongside vize"));
+
+    std::fs::rename(&project_vue, &shared_vue).unwrap();
+    assert!(sdk.open_result().get("optionDiagnostics").is_none());
+    sdk.assert_projection(Mode::Shared);
+}
