@@ -22,7 +22,7 @@ use crate::rules::vue::{
     SfcElementOrder, SfcElementOrderOptions, SlotNameCasingStyle, VBindStyle, VBindStyleOption,
     VOnStyle, VOnStyleOption, VSlotStyle,
 };
-use vize_l0::String;
+use vize_l0::{String, config::NoBareStringsInTemplateOptions as BareStringsOptions};
 
 impl Linter {
     /// Configure exact component-name exemptions without enabling the rule.
@@ -45,10 +45,18 @@ impl Linter {
     }
 
     /// Configure the exact bare-string allowlist without enabling the rule.
-    pub fn with_no_bare_strings_allowlist(mut self, allowlist: Option<Vec<String>>) -> Self {
+    pub fn with_no_bare_strings_allowlist(self, allowlist: Option<Vec<String>>) -> Self {
+        self.with_no_bare_strings_options(&BareStringsOptions {
+            allowlist,
+            ..BareStringsOptions::default()
+        })
+    }
+
+    /// Configure every `vue/no-bare-strings-in-template` option without enabling the rule.
+    pub fn with_no_bare_strings_options(mut self, options: &BareStringsOptions) -> Self {
         if self.registry.has_rule("vue/no-bare-strings-in-template") {
             self.registry.replace(Box::new(
-                crate::rules::vue::NoBareStringsInTemplate::with_allowlist(allowlist),
+                crate::rules::vue::NoBareStringsInTemplate::with_options(options),
             ));
         }
         self

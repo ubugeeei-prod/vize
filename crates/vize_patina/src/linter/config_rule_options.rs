@@ -112,7 +112,7 @@ impl Linter {
             self = self.with_warn_custom_directive_ignore(value.ignore.clone());
         }
         if let Some(value) = options.no_bare_strings_in_template() {
-            self = self.with_no_bare_strings_allowlist(value.allowlist.clone());
+            self = self.with_no_bare_strings_options(value);
         }
         if let Some(value) = options.anchor_has_content() {
             self = self.with_anchor_has_content_options(value);

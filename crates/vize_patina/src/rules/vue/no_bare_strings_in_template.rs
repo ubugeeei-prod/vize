@@ -17,9 +17,9 @@
 //! in raw text are not decoded. A `v-text` string literal is compared by its
 //! value, with escapes decoded.
 //!
-//! Mirrors eslint's `vue/no-bare-strings-in-template` (with its default target
-//! attributes). It is opt-in: it only runs when a project explicitly enables the
-//! i18n rule set.
+//! Mirrors eslint's `vue/no-bare-strings-in-template`, including its
+//! `allowlist`, `attributes` and `directives` options and their defaults. It is
+//! opt-in: it only runs when a project explicitly enables the i18n rule set.
 //!
 //! ## Examples
 //!
@@ -50,6 +50,8 @@ use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::rules::name_patterns::compile_pattern;
 use oxc_ast::ast::Expression;
 use regex::Regex;
+use targets::{TargetAttributes, TargetDirectives};
+use vize_l0::config::NoBareStringsInTemplateOptions;
 use vize_l0::{Span, String};
 use vize_relief::{ElementNode, RootNode, TemplateChildNode};
 
@@ -61,20 +63,11 @@ static META: RuleMeta = RuleMeta {
     default_severity: Severity::Warning,
 };
 
-/// Attribute names whose raw string value is user-facing and should be
-/// internationalized. Matches eslint `vue/no-bare-strings-in-template`'s default
-/// target attributes.
-const COMMON_TARGET_ATTRIBUTES: &[&str] = &[
-    "title",
-    "aria-label",
-    "aria-placeholder",
-    "aria-roledescription",
-    "aria-valuetext",
-];
-
 /// Disallow raw human-readable text directly in the template.
 pub struct NoBareStringsInTemplate {
     allowlist: BareStringAllowlist,
+    attributes: TargetAttributes,
+    directives: TargetDirectives,
 }
 
 enum BareStringAllowlist {
@@ -92,6 +85,8 @@ enum BareStringAllowlist {
 /// Default `vue/no-bare-strings-in-template` rule using the upstream allowlist.
 pub const NoBareStringsInTemplate: NoBareStringsInTemplate = NoBareStringsInTemplate {
     allowlist: BareStringAllowlist::Default,
+    attributes: TargetAttributes::Default,
+    directives: TargetDirectives::Default,
 };
 
 impl Default for NoBareStringsInTemplate {
@@ -101,21 +96,40 @@ impl Default for NoBareStringsInTemplate {
 }
 
 impl NoBareStringsInTemplate {
+    #[cfg(test)]
     pub(crate) fn with_allowlist(allowlist: Option<Vec<vize_l0::String>>) -> Self {
-        let Some(allowlist) = allowlist else {
-            return Self::default();
-        };
+        Self::with_options(&NoBareStringsInTemplateOptions {
+            allowlist,
+            ..NoBareStringsInTemplateOptions::default()
+        })
+    }
+
+    /// Configure the rule from its eslint-plugin-vue-shaped options. Omitted
+    /// options keep the upstream defaults.
+    pub(crate) fn with_options(options: &NoBareStringsInTemplateOptions) -> Self {
         Self {
-            allowlist: compile_allowlist(&allowlist),
+            allowlist: options
+                .allowlist
+                .as_deref()
+                .map_or(BareStringAllowlist::Default, compile_allowlist),
+            attributes: options
+                .attributes
+                .as_ref()
+                .map_or(TargetAttributes::Default, TargetAttributes::custom),
+            directives: options
+                .directives
+                .clone()
+                .map_or(TargetDirectives::Default, TargetDirectives::Custom),
         }
     }
 
     fn check_bindings(&self, ctx: &mut LintContext<'_>, element: &MarkupElement<'_>) {
-        // Bare string in a user-facing static attribute. Bound attributes
-        // (`:title="..."`) are directives, so they are skipped here.
+        // Bare string in a user-facing static attribute, or a string literal
+        // in a checked directive. Bound attributes (`:title="..."`) are
+        // `v-bind` directives, checked only when `directives` lists it.
         element.walk_bindings(&mut |binding| {
             if binding.kind() == MarkupBindingKind::Attribute
-                && is_target_attribute(element.tag(), &binding)
+                && self.attributes.is_target(element.tag(), &binding)
                 && let Some(value) = binding.static_value()
                 && self.has_bare_string(value)
             {
@@ -124,18 +138,29 @@ impl NoBareStringsInTemplate {
                     value_range(ctx.source, binding),
                     ctx.t("vue/no-bare-strings-in-template.help"),
                 );
-            } else if binding.kind() == MarkupBindingKind::Custom
-                && binding.is_unqualified_arg_exact("text")
-                && let Some(value) = v_text_string(ctx, &binding)
-                && self.has_bare_string(&value)
-            {
-                ctx.warn_at_with_help(
-                    ctx.t("vue/no-bare-strings-in-template.message"),
-                    value_range(ctx.source, binding),
-                    ctx.t("vue/no-bare-strings-in-template.help"),
-                );
+            } else {
+                self.check_directive(ctx, binding);
             }
         });
+        // `walk_bindings` leaves out `v-if` / `v-else-if` / `v-for`, which
+        // upstream checks like any other directive. The default `v-text` is
+        // never structural, so only a configured list needs them.
+        if matches!(self.directives, TargetDirectives::Custom(_)) {
+            element.walk_structural_bindings(&mut |binding| self.check_directive(ctx, binding));
+        }
+    }
+
+    fn check_directive(&self, ctx: &mut LintContext<'_>, binding: MarkupBinding<'_>) {
+        if self.directives.is_target(&binding)
+            && let Some(value) = directive_string(ctx, &binding)
+            && self.has_bare_string(&value)
+        {
+            ctx.warn_at_with_help(
+                ctx.t("vue/no-bare-strings-in-template.message"),
+                value_range(ctx.source, binding),
+                ctx.t("vue/no-bare-strings-in-template.help"),
+            );
+        }
     }
 
     fn check_text(&self, ctx: &mut LintContext<'_>, text: &MarkupText<'_>, raw: bool) {
@@ -257,9 +282,9 @@ const RAW_TEXT_ELEMENTS: &[&str] = &[
     "style", "xmp", "iframe", "noembed", "noframes", "noscript", "script",
 ];
 
-/// A `v-text` value eslint-plugin-vue checks: a string literal, compared by
+/// A directive value eslint-plugin-vue checks: a string literal, compared by
 /// its value with escapes decoded.
-fn v_text_string(ctx: &mut LintContext<'_>, binding: &MarkupBinding<'_>) -> Option<String> {
+fn directive_string(ctx: &mut LintContext<'_>, binding: &MarkupBinding<'_>) -> Option<String> {
     let string = |expression: &Expression<'_>| match expression.without_parentheses() {
         Expression::StringLiteral(literal) => Some(String::from(literal.value.as_str())),
         _ => None,
@@ -270,14 +295,6 @@ fn v_text_string(ctx: &mut LintContext<'_>, binding: &MarkupBinding<'_>) -> Opti
     let source = binding.expression()?;
     let range = binding.range();
     string(ctx.compatibility_expression(Span::new(range.start, range.end), source)?)
-}
-
-fn is_target_attribute(tag: &str, binding: &MarkupBinding<'_>) -> bool {
-    COMMON_TARGET_ATTRIBUTES
-        .iter()
-        .any(|target| binding.is_unqualified_arg_exact(target))
-        || (tag == "input" && binding.is_unqualified_arg_exact("placeholder"))
-        || (tag == "img" && binding.is_unqualified_arg_exact("alt"))
 }
 
 fn default_has_bare_string(text: &str) -> bool {
@@ -349,8 +366,13 @@ fn value_range(source: &str, binding: MarkupBinding<'_>) -> ByteRange {
     ByteRange::new(range.start + (equal + 1 + whitespace) as u32, range.end)
 }
 
+mod targets;
+
 #[cfg(test)]
 mod allowlist_tests;
+
+#[cfg(test)]
+mod target_tests;
 
 #[cfg(test)]
 mod tests;

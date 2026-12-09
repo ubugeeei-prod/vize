@@ -1,0 +1,593 @@
+{
+  "schema": 1,
+  "provider": {
+    "eslint-plugin-vue": "10.12.0",
+    "eslint": "9.39.5",
+    "vue-eslint-parser": "10.4.2"
+  },
+  "ruleSourceSha256": {
+    "vue/no-bare-strings-in-template": "38d43682a19d0f4273211e05b2d2579b5015649cf6f1c28ebd1787199b4907a6"
+  },
+  "rows": [
+    {
+      "id": "no-bare-strings-in-template/default",
+      "findings": [
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 2,
+          "column": 14,
+          "endLine": 2,
+          "endColumn": 26,
+          "start": 24,
+          "end": 36
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `aria-label`.",
+          "line": 2,
+          "column": 38,
+          "endLine": 2,
+          "endColumn": 51,
+          "start": 48,
+          "end": 61
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `alt`.",
+          "line": 3,
+          "column": 14,
+          "endLine": 3,
+          "endColumn": 26,
+          "start": 99,
+          "end": 111
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 3,
+          "column": 33,
+          "endLine": 3,
+          "endColumn": 48,
+          "start": 118,
+          "end": 133
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `placeholder`.",
+          "line": 4,
+          "column": 24,
+          "endLine": 4,
+          "endColumn": 37,
+          "start": 160,
+          "end": 173
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 4,
+          "column": 44,
+          "endLine": 4,
+          "endColumn": 58,
+          "start": 180,
+          "end": 194
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 5,
+          "column": 46,
+          "endLine": 5,
+          "endColumn": 59,
+          "start": 243,
+          "end": 256
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `v-text`.",
+          "line": 8,
+          "column": 15,
+          "endLine": 8,
+          "endColumn": 33,
+          "start": 360,
+          "end": 378
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 14,
+          "column": 19,
+          "endLine": 14,
+          "endColumn": 23,
+          "start": 675,
+          "end": 679
+        }
+      ]
+    },
+    {
+      "id": "no-bare-strings-in-template/empty",
+      "findings": [
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 2,
+          "column": 14,
+          "endLine": 2,
+          "endColumn": 26,
+          "start": 24,
+          "end": 36
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `aria-label`.",
+          "line": 2,
+          "column": 38,
+          "endLine": 2,
+          "endColumn": 51,
+          "start": 48,
+          "end": 61
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `alt`.",
+          "line": 3,
+          "column": 14,
+          "endLine": 3,
+          "endColumn": 26,
+          "start": 99,
+          "end": 111
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 3,
+          "column": 33,
+          "endLine": 3,
+          "endColumn": 48,
+          "start": 118,
+          "end": 133
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `placeholder`.",
+          "line": 4,
+          "column": 24,
+          "endLine": 4,
+          "endColumn": 37,
+          "start": 160,
+          "end": 173
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 4,
+          "column": 44,
+          "endLine": 4,
+          "endColumn": 58,
+          "start": 180,
+          "end": 194
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 5,
+          "column": 46,
+          "endLine": 5,
+          "endColumn": 59,
+          "start": 243,
+          "end": 256
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `v-text`.",
+          "line": 8,
+          "column": 15,
+          "endLine": 8,
+          "endColumn": 33,
+          "start": 360,
+          "end": 378
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 14,
+          "column": 19,
+          "endLine": 14,
+          "endColumn": 23,
+          "start": 675,
+          "end": 679
+        }
+      ]
+    },
+    {
+      "id": "no-bare-strings-in-template/attributes-without-img-alt",
+      "findings": [
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 2,
+          "column": 14,
+          "endLine": 2,
+          "endColumn": 26,
+          "start": 24,
+          "end": 36
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `aria-label`.",
+          "line": 2,
+          "column": 38,
+          "endLine": 2,
+          "endColumn": 51,
+          "start": 48,
+          "end": 61
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 3,
+          "column": 33,
+          "endLine": 3,
+          "endColumn": 48,
+          "start": 118,
+          "end": 133
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `placeholder`.",
+          "line": 4,
+          "column": 24,
+          "endLine": 4,
+          "endColumn": 37,
+          "start": 160,
+          "end": 173
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 4,
+          "column": 44,
+          "endLine": 4,
+          "endColumn": 58,
+          "start": 180,
+          "end": 194
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 5,
+          "column": 46,
+          "endLine": 5,
+          "endColumn": 59,
+          "start": 243,
+          "end": 256
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `v-text`.",
+          "line": 8,
+          "column": 15,
+          "endLine": 8,
+          "endColumn": 33,
+          "start": 360,
+          "end": 378
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 14,
+          "column": 19,
+          "endLine": 14,
+          "endColumn": 23,
+          "start": 675,
+          "end": 679
+        }
+      ]
+    },
+    {
+      "id": "no-bare-strings-in-template/attributes-empty",
+      "findings": [
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `v-text`.",
+          "line": 8,
+          "column": 15,
+          "endLine": 8,
+          "endColumn": 33,
+          "start": 360,
+          "end": 378
+        }
+      ]
+    },
+    {
+      "id": "no-bare-strings-in-template/attributes-component-names",
+      "findings": [
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `caption`.",
+          "line": 5,
+          "column": 24,
+          "endLine": 5,
+          "endColumn": 39,
+          "start": 221,
+          "end": 236
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `caption`.",
+          "line": 6,
+          "column": 23,
+          "endLine": 6,
+          "endColumn": 39,
+          "start": 282,
+          "end": 298
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `heading`.",
+          "line": 7,
+          "column": 27,
+          "endLine": 7,
+          "endColumn": 41,
+          "start": 328,
+          "end": 342
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `v-text`.",
+          "line": 8,
+          "column": 15,
+          "endLine": 8,
+          "endColumn": 33,
+          "start": 360,
+          "end": 378
+        }
+      ]
+    },
+    {
+      "id": "no-bare-strings-in-template/directives-empty",
+      "findings": [
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 2,
+          "column": 14,
+          "endLine": 2,
+          "endColumn": 26,
+          "start": 24,
+          "end": 36
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `aria-label`.",
+          "line": 2,
+          "column": 38,
+          "endLine": 2,
+          "endColumn": 51,
+          "start": 48,
+          "end": 61
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `alt`.",
+          "line": 3,
+          "column": 14,
+          "endLine": 3,
+          "endColumn": 26,
+          "start": 99,
+          "end": 111
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 3,
+          "column": 33,
+          "endLine": 3,
+          "endColumn": 48,
+          "start": 118,
+          "end": 133
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `placeholder`.",
+          "line": 4,
+          "column": 24,
+          "endLine": 4,
+          "endColumn": 37,
+          "start": 160,
+          "end": 173
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 4,
+          "column": 44,
+          "endLine": 4,
+          "endColumn": 58,
+          "start": 180,
+          "end": 194
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 5,
+          "column": 46,
+          "endLine": 5,
+          "endColumn": 59,
+          "start": 243,
+          "end": 256
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 14,
+          "column": 19,
+          "endLine": 14,
+          "endColumn": 23,
+          "start": 675,
+          "end": 679
+        }
+      ]
+    },
+    {
+      "id": "no-bare-strings-in-template/directives-listed",
+      "findings": [
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 2,
+          "column": 14,
+          "endLine": 2,
+          "endColumn": 26,
+          "start": 24,
+          "end": 36
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `aria-label`.",
+          "line": 2,
+          "column": 38,
+          "endLine": 2,
+          "endColumn": 51,
+          "start": 48,
+          "end": 61
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `alt`.",
+          "line": 3,
+          "column": 14,
+          "endLine": 3,
+          "endColumn": 26,
+          "start": 99,
+          "end": 111
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 3,
+          "column": 33,
+          "endLine": 3,
+          "endColumn": 48,
+          "start": 118,
+          "end": 133
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `placeholder`.",
+          "line": 4,
+          "column": 24,
+          "endLine": 4,
+          "endColumn": 37,
+          "start": 160,
+          "end": 173
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 4,
+          "column": 44,
+          "endLine": 4,
+          "endColumn": 58,
+          "start": 180,
+          "end": 194
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 5,
+          "column": 46,
+          "endLine": 5,
+          "endColumn": 59,
+          "start": 243,
+          "end": 256
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `v-html`.",
+          "line": 9,
+          "column": 15,
+          "endLine": 9,
+          "endColumn": 33,
+          "start": 396,
+          "end": 414
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `v-bind`.",
+          "line": 10,
+          "column": 18,
+          "endLine": 10,
+          "endColumn": 33,
+          "start": 435,
+          "end": 450
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `v-bind`.",
+          "line": 10,
+          "column": 52,
+          "endLine": 10,
+          "endColumn": 72,
+          "start": 469,
+          "end": 489
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `v-if`.",
+          "line": 11,
+          "column": 16,
+          "endLine": 11,
+          "endColumn": 32,
+          "start": 508,
+          "end": 524
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `v-else-if`.",
+          "line": 12,
+          "column": 21,
+          "endLine": 12,
+          "endColumn": 37,
+          "start": 570,
+          "end": 586
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `title`.",
+          "line": 14,
+          "column": 19,
+          "endLine": 14,
+          "endColumn": 23,
+          "start": 675,
+          "end": 679
+        }
+      ]
+    },
+    {
+      "id": "no-bare-strings-in-template/allowlist-with-targets",
+      "findings": [
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `alt`.",
+          "line": 3,
+          "column": 14,
+          "endLine": 3,
+          "endColumn": 26,
+          "start": 99,
+          "end": 111
+        },
+        {
+          "ruleId": "vue/no-bare-strings-in-template",
+          "message": "Unexpected non-translated string used in `v-text`.",
+          "line": 8,
+          "column": 15,
+          "endLine": 8,
+          "endColumn": 33,
+          "start": 360,
+          "end": 378
+        }
+      ]
+    }
+  ]
+}

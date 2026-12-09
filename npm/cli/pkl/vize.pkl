@@ -126,6 +126,8 @@ class WarnCustomDirectiveOptions {
 
 class NoBareStringsInTemplateOptions {
   allowlist: Listing<String>? = null
+  attributes: Mapping<String, Listing<String>>? = null
+  directives: Listing<String>? = null
 }
 
 class AnchorHasContentOptions extends LintRuleOptionTypes.HasContentOptions {}

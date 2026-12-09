@@ -154,6 +154,49 @@ impl<'a> MarkupElement<'a> {
         }
     }
 
+    /// Visit the structural directives (`v-if`, `v-else-if`, `v-else`,
+    /// `v-for`) written on this Vue element, in source order.
+    ///
+    /// [`Self::walk_bindings`] leaves them out because the facade consumes them
+    /// into scopes. A rule that checks an authored directive value by name
+    /// reads them here. A frozen (`v-pre`) element keeps them as plain
+    /// attributes, and JSX has none, so both yield nothing.
+    pub fn walk_structural_bindings(&self, visitor: &mut impl FnMut(MarkupBinding<'a>)) {
+        match self.inner {
+            MarkupElementInner::Relief(node) => {
+                for prop in &node.props {
+                    if let PropNode::Directive(dir) = prop
+                        && relief_scopes::is_structural_directive(dir)
+                    {
+                        visitor(MarkupBinding::from_relief_directive(dir));
+                    }
+                }
+            }
+            MarkupElementInner::Authored {
+                element,
+                doc,
+                frozen: false,
+                ..
+            }
+            | MarkupElementInner::L2 {
+                surface: Some(element),
+                doc,
+                frozen: false,
+                ..
+            }
+            | MarkupElementInner::L2Carrier { element, doc, .. } => {
+                for attr in &element.open.attrs {
+                    if SurfaceDirective::parse(attr.name.text)
+                        .is_some_and(|directive| directive.is_structural())
+                    {
+                        visitor(MarkupBinding::from_surface(attr, doc, None));
+                    }
+                }
+            }
+            MarkupElementInner::Authored { .. } | MarkupElementInner::L2 { .. } => {}
+        }
+    }
+
     pub(in crate::markup) fn walk_l2_items(&self, visitor: &mut impl FnMut(L2Item<'a>)) {
         match self.inner {
             MarkupElementInner::L2 {

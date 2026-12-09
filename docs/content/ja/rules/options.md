@@ -90,7 +90,7 @@ export default defineConfig({}).withVue({
 | `vue/quote-props` | `"as-needed"` | 保持されたテンプレート式にある不要な引用符付きオブジェクトキーを禁止します。 |
 | `vue/sort-keys` | `{ order?: "asc" \| "desc"; caseSensitive?: boolean; natural?: boolean }` | 既定は昇順・大文字小文字を区別する辞書順です。対応するコンポーネントオプション内のオブジェクトキーを検査します。 |
 | `vue/warn-custom-directive` | `{ ignore?: string[] }` | 既定は空のリストです。`ignore` の正確なディレクティブ名を登録済みとして扱います。 |
-| `vue/no-bare-strings-in-template` | `{ allowlist?: string[] }` | 省略時は上流の既定 allowlist を使い、明示したリストはそれを置き換えます。リテラルまたは Rust の正規表現構文を使う `/pattern/flags` を指定でき、無効なパターンはリテラルのまま扱います。 |
+| `vue/no-bare-strings-in-template` | `{ allowlist?: string[]; attributes?: Record<string, string[]>; directives?: string[] }` | 省略時は上流の既定 allowlist を使い、明示したリストはそれを置き換えます。リテラルまたは Rust の正規表現構文を使う `/pattern/flags` を指定でき、無効なパターンはリテラルのまま扱います。`attributes` と `directives` を指定すると、上流の既定の検査対象属性と `["v-text"]` を置き換えます。 |
 | `a11y/anchor-has-content` | `{ components?: string[]; accessibleChildren?: string[]; accessibleDirectives?: string[] }` | どのリストも既定は空です。`components` はリンクとして検査し、`accessibleChildren` は内容として扱います。`accessibleDirectives`（`v-` を除いた名前）のディレクティブが付いた要素は内容を持つとみなします。[内容のオプション](#a11y-content-options)を参照してください。 |
 | `a11y/heading-has-content` | `{ components?: string[]; accessibleChildren?: string[]; accessibleDirectives?: string[] }` | `a11y/anchor-has-content` と同じオプションを `<h1>` から `<h6>` に適用します。 |
 | `a11y/label-has-for` | `{ controlComponents?: string[] }` | 既定は空のリストです。指定したコンポーネントをラベルのコントロールとして扱います。 |

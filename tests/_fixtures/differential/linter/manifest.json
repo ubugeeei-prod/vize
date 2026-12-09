@@ -23154,6 +23154,47 @@
       }
     },
     {
+      "id": "linter/no-bare-strings-target-options-14662",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "no-bare-strings-target-options-14662",
+        "files": [
+          {
+            "path": "Targets.vue.txt",
+            "role": "attribute-and-directive-target-input",
+            "sha256": "86c4ecb35d620340166e3dcb0afefe699801ac484dde5d7f488715f9f3c6e279"
+          },
+          {
+            "path": "cases.json",
+            "role": "pinned-option-corpus",
+            "sha256": "0e4650500885f73022ca0153af236a300ddfe1c97c8e01937afbd8e8323adf49"
+          },
+          {
+            "path": "eslint-plugin-vue.original.json",
+            "role": "independent-eslint-reference",
+            "sha256": "a8d2b18bd16edfe1873504a3c23081899e4c96e6ea2f2b1a8d0591374fefe494"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/no-base-to-string-record-index-13004",
       "state": "active",
       "targets": [

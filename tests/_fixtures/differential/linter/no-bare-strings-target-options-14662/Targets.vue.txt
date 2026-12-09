@@ -1,0 +1,16 @@
+<template>
+  <div title="Panel hint" aria-label="Panel label" data-note="Panel note">
+    <img alt="Brand logo" title="Brand picture" />
+    <input placeholder="Search here" title="Search field" />
+    <my-widget caption="Kebab caption" title="Kebab title" />
+    <MyWidget caption="Pascal caption" />
+    <section-card heading="Card heading" />
+    <p v-text="'Text directive'" />
+    <p v-html="'Html directive'" />
+    <span :title="'Bound title'" v-bind:aria-label="'Long bound label'" />
+    <span v-if="'Shown branch'">{{ $t('shown') }}</span>
+    <span v-else-if="'Other branch'">{{ $t('other') }}</span>
+    <span v-else>{{ $t('fallback') }}</span>
+    <button title="OK">{{ $t('save') }}</button>
+  </div>
+</template>

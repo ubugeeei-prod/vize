@@ -4,6 +4,11 @@ use sha2::{Digest, Sha256};
 const CONTROLS: &str = include_str!(
     "../../../../../../../tests/_fixtures/differential/linter/attribute-hyphenation-ignore-6097/runtime-controls.original.json"
 );
+/// The product runtime before the `vue/no-bare-strings-in-template` target
+/// options, frozen with the custody procedure.
+const HISTORICAL_RUNTIME: &str = include_str!(
+    "../../../../../../../tests/_fixtures/byte-custody/crates/vize_carton/src/config/loader/vite-runtime.mjs"
+);
 
 fn digest(bytes: &[u8]) -> vize_l0::String {
     let mut hex = vize_l0::String::with_capacity(64);
@@ -21,11 +26,27 @@ fn complete_product_sources_and_native_assembly_keep_their_exact_postimages() {
     );
     assert_eq!(
         digest(super::super::VITE_RUNTIME.as_bytes()),
-        "dd94de9558c58c00232750210afbfcbe40e3abfe37a6c6413a016ab09cd969f2"
+        "1279aea74c08a8879cdb595aecf973e67f403cd04b9445acc0782d619b7af22b"
     );
     assert_eq!(
         digest(vite_runtime().unwrap().as_bytes()),
-        "7f83d00bf32f06195f11f380e48d84f37e83471963709ab349f5e1b2d4f37485"
+        "c4f8a06391725b6bd3009a907bd63dec823ebbc1a57a2fc3b2aeefabfd4058b0"
+    );
+}
+
+#[test]
+fn historical_product_runtime_keeps_its_frozen_source_and_assembly() {
+    assert_eq!(
+        digest(HISTORICAL_RUNTIME.as_bytes()),
+        "43a8b2e0a13a77fe35f3821a26e7aea1665806077ef0d3c718aac26c147b35fb"
+    );
+    assert_eq!(
+        digest(
+            super::assemble(HISTORICAL_RUNTIME, false)
+                .unwrap()
+                .as_bytes()
+        ),
+        "54533f26e396fac7fd90db0fe22ffffcde13a35189d94b2a117a42c4199ae720"
     );
 }
 
@@ -173,6 +194,45 @@ process.stdout.write(JSON.stringify(modes));
 }
 
 #[test]
+fn bare_string_target_options_reach_the_actual_private_config_runtime() {
+    let mut source = vite_runtime().unwrap();
+    source.push_str(
+        r#"
+const rows = [];
+const project = (options) => projectViteConfigSource({
+  vue: {linter: {ruleOptions: {"vue/no-bare-strings-in-template": options}}},
+});
+const authored = {
+  allowlist: ["OK"],
+  attributes: {"/.+/": ["title"], input: ["placeholder"]},
+  directives: ["v-text", "v-if"],
+};
+rows.push((await project(authored)).linter.ruleOptions["vue/no-bare-strings-in-template"]);
+rows.push((await project({attributes: {}, directives: []})).linter.ruleOptions["vue/no-bare-strings-in-template"]);
+for (const invalid of [{attributes: {img: "alt"}}, {directives: "v-text"}, {elements: []}]) {
+  try { await project(invalid); rows.push("accepted"); }
+  catch (error) { rows.push(error.message); }
+}
+process.stdout.write(JSON.stringify(rows));
+"#,
+    );
+    assert_eq!(
+        run(&source),
+        serde_json::json!([
+            {
+                "allowlist": ["OK"],
+                "attributes": {"/.+/": ["title"], "input": ["placeholder"]},
+                "directives": ["v-text", "v-if"]
+            },
+            {"attributes": {}, "directives": []},
+            "vue.linter.ruleOptions.vue/no-bare-strings-in-template.attributes.img: must be array",
+            "vue.linter.ruleOptions.vue/no-bare-strings-in-template.directives: must be array",
+            "vue.linter.ruleOptions.vue/no-bare-strings-in-template: unknown option \"elements\""
+        ])
+    );
+}
+
+#[test]
 fn restricted_static_options_reach_the_actual_private_runtime() {
     const ORIGINAL: &str = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -192,5 +252,20 @@ process.stdout.write(JSON.stringify(result));
     assert_eq!(
         run(&script),
         serde_json::json!({"typeChecker":{"jsxTypecheck":true},"linter":{"ruleOptions":{"vue/no-restricted-static-attribute":[{"key":"type","value":"/^(date|month)$/","message":"Use a date picker component."},{"key":"disabled","value":true,"element":"input"}]}}})
+    );
+}
+
+#[test]
+fn pre_target_static_attribute_runtime_keeps_its_whole_historical_postimage() {
+    let runtime = include_str!(
+        "../../../../../../../tests/_fixtures/differential/linter/no-bare-strings-target-options-14662/vite-runtime.before-targets.mjs.txt"
+    );
+    assert_eq!(
+        digest(runtime.as_bytes()),
+        "dd94de9558c58c00232750210afbfcbe40e3abfe37a6c6413a016ab09cd969f2"
+    );
+    assert_eq!(
+        digest(super::assemble(runtime, false).unwrap().as_bytes()),
+        "7f83d00bf32f06195f11f380e48d84f37e83471963709ab349f5e1b2d4f37485"
     );
 }
