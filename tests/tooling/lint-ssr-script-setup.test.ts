@@ -1,3 +1,4 @@
+import { cliPublicRuleReferences } from "./support/cli-public-rule-references.ts";
 import { writeVueConfigFixture } from "./support/vue-config-fixture.ts";
 import {
   currentRuleDocumentationJson,
@@ -140,7 +141,10 @@ await test(
                 `  WidthLabel.vue:${line}:${column} warning ${rule} ${message(name)}\n    Reference: docs/content/rules/ssr.md\n`,
             )
             .join("");
-        assert.deepEqual(plain, Buffer.from(currentRuleDocumentationPlain(expectedPlain, rule)));
+        assert.deepEqual(
+          plain,
+          Buffer.from(cliPublicRuleReferences(currentRuleDocumentationPlain(expectedPlain, rule))),
+        );
       }
       for (const [file, expectedNames] of [
         ["DocsBad.vue.txt", ["window"]],
