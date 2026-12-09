@@ -16,15 +16,19 @@ const checks = navigation.slice(
 const keys = read("component_event_navigation/listener_keys.rs");
 // Read the actual producer's type fragments; the Rust project test covers
 // generation, while this test isolates their installed Vue type semantics.
-const start = /"(\{indent\}const __vize_event_keys_[^\n]+)"/u.exec(checks);
-const end = /"(, \{component\}> = \{\{\\n)"/u.exec(checks);
-const surface = /"(\{listener_keys\}<\{component\}>)"/u.exec(keys);
-const inherited = /"( & \{\{ \[K in keyof \{fallthrough_props\}[^\n]+)"/u.exec(keys);
-const aliasStart = /"(  type \{CHECKED_LISTENER_KEYS\}<E, C> = [^\n]+)"/u.exec(keys);
-const openRoot = /"(string extends keyof \{fallthrough_props\}<C> \? 0 : )"/u.exec(keys);
-const surfaceKeys = /ts\.push_str\("(keyof \()"\)/u.exec(keys);
-const aliasEnd = /ts\.push_str\(\s*"(\) : 0\][^\n]+)"/u.exec(keys);
-assert.ok(start && end && surface && inherited && aliasStart && openRoot && surfaceKeys && aliasEnd);
+const capture = (text: string, pattern: RegExp) => {
+  const value = pattern.exec(text)?.[1];
+  assert.ok(value !== undefined, `producer fragment not found: ${pattern}`);
+  return value;
+};
+const start = capture(checks, /"(\{indent\}const __vize_event_keys_[^\n]+)"/u);
+const end = capture(checks, /"(, \{component\}> = \{\{\\n)"/u);
+const surface = capture(keys, /"(\{listener_keys\}<\{component\}>)"/u);
+const inherited = capture(keys, /"( & \{\{ \[K in keyof \{fallthrough_props\}[^\n]+)"/u);
+const aliasStart = capture(keys, /"(  type \{CHECKED_LISTENER_KEYS\}<E, C> = [^\n]+)"/u);
+const openRoot = capture(keys, /"(string extends keyof \{fallthrough_props\}<C> \? 0 : )"/u);
+const surfaceKeys = capture(keys, /ts\.push_str\("(keyof \()"\)/u);
+const aliasEnd = capture(keys, /ts\.push_str\(\s*"(\) : 0\][^\n]+)"/u);
 const unescape = (text: string) => JSON.parse(`"${text}"`) as string;
 const fill = (text: string, component: string) =>
   unescape(text)
@@ -35,19 +39,19 @@ const fill = (text: string, component: string) =>
     .replaceAll("{{", "{")
     .replaceAll("}}", "}");
 const eventSurface = (component: string, fallthrough: boolean) =>
-  fill(surface[1]!, component) + (fallthrough ? fill(inherited[1]!, component) : "");
+  fill(surface, component) + (fallthrough ? fill(inherited, component) : "");
 // The relation each template scope declares once, with Vue's public props.
 function relation(fallthrough: boolean) {
   return `type $VueVNodeProps = import("vue").VNodeProps;
 type $VueAllowedComponentProps = import("vue").AllowedComponentProps;
 type $VueComponentCustomProps = import("vue").ComponentCustomProps;
-${fill(aliasStart[1]!, "C").trimStart()}${fallthrough ? fill(openRoot[1]!, "C") : ""}${unescape(surfaceKeys[1]!)}${eventSurface("C", fallthrough)}${unescape(aliasEnd[1]!)}`;
+${fill(aliasStart, "C").trimStart()}${fallthrough ? fill(openRoot, "C") : ""}${unescape(surfaceKeys)}${eventSurface("C", fallthrough)}${unescape(aliasEnd)}`;
 }
 function declaration(component: string, fallthrough: boolean) {
   return (
-    fill(start[1]!, `typeof ${component}`).replaceAll("{indent}", "").replaceAll("{idx}", component) +
+    fill(start, `typeof ${component}`).replaceAll("{indent}", "").replaceAll("{idx}", component) +
     eventSurface(`typeof ${component}`, fallthrough) +
-    fill(end[1]!, `typeof ${component}`)
+    fill(end, `typeof ${component}`)
   );
 }
 
