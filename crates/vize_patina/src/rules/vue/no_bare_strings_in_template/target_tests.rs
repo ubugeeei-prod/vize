@@ -66,6 +66,7 @@ fn element_selectors_match_exact_names_and_regular_expressions() {
         "attributes": {
             "/^app-/": ["label"],
             "/^UI/i": ["hint"],
+            "/foo/y": ["caption"],
             "div": ["Title"]
         }
     }));
@@ -78,6 +79,10 @@ fn element_selectors_match_exact_names_and_regular_expressions() {
             // Attribute names compare exactly, like the upstream `Set` lookup.
             (r#"<div title="Close" Title="Close"></div>"#, 1),
             (r#"<span Title="Close"></span>"#, 0),
+            // Upstream tests from `lastIndex` 0, so a sticky selector only
+            // matches at the start of the element name.
+            (r#"<foo-bar caption="Note"></foo-bar>"#, 1),
+            (r#"<x-foo caption="Note"></x-foo>"#, 0),
         ],
     );
 }

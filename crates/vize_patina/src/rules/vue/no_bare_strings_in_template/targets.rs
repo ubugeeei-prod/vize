@@ -2,7 +2,7 @@
 //! checks, following eslint-plugin-vue's `attributes` and `directives` options.
 
 use regex::Regex;
-use vize_l0::{FxHashMap, String};
+use vize_l0::{FxHashMap, String, cstr};
 
 use crate::markup::{MarkupBinding, MarkupBindingKind};
 use crate::rules::name_patterns::compile_pattern;
@@ -90,7 +90,14 @@ impl TargetAttributes {
 
 impl NameSelector {
     fn new(entry: &str) -> Self {
-        compile_pattern(entry).map_or_else(|| Self::Exact(entry.into()), Self::Pattern)
+        let anchored =
+            sticky_pattern(entry).map(|(pattern, flags)| cstr!("/^(?:{pattern})/{flags}"));
+        compile_pattern(
+            anchored
+                .as_ref()
+                .map_or(entry, |anchored| anchored.as_str()),
+        )
+        .map_or_else(|| Self::Exact(entry.into()), Self::Pattern)
     }
 
     fn matches(&self, name: &str) -> bool {
@@ -99,6 +106,18 @@ impl NameSelector {
             Self::Pattern(pattern) => pattern.is_match(name),
         }
     }
+}
+
+/// The pattern and flags of a `/pattern/flags` selector with the sticky flag.
+/// Upstream tests a selector from `lastIndex` 0, so `y` anchors the match at
+/// the start of the element name.
+fn sticky_pattern(entry: &str) -> Option<(&str, &str)> {
+    let end = entry
+        .rfind('/')
+        .filter(|&end| end > 0 && entry.starts_with('/'))?;
+    let flags = entry.get(end + 1..)?;
+    let pattern = entry.get(1..end)?;
+    flags.contains('y').then_some((pattern, flags))
 }
 
 impl TargetDirectives {
